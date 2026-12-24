@@ -26,7 +26,7 @@
   import { provideEmbedLive } from '../../embed/preview.svelte'
   import { startOrbit } from '../../model3d/ui.svelte'
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
-  import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
+  import { clickToolbar, holdForMenu, openCanvasMenu, openTextMenu } from './contextMenu'
   import {
     comeUp,
     fitCanvas,
@@ -58,7 +58,8 @@
   import { beginFlowMove, flowMove, reordersOnDrag } from './flowMove.svelte'
   import { inAutoLayout } from '../responsive/ops'
   import { canvasClipboard } from './middlePaste'
-  import { markCopy, pasteRoute } from '../../slides/paste-route'
+  import { GLAD_CLIPBOARD, markCopy, pasteRoute } from '../../slides/paste-route'
+  import { copiedElements } from '../../store/shared-copy'
   import {
     IMAGE_DRAG_MIME,
     fillPlaceholder,
@@ -598,7 +599,6 @@
     }
 
     const raw = targetOf(e)
-    // commit any text edit session when clicking elsewhere
     if (editor.editingTextId && raw !== editor.editingTextId) editor.stopTextEdit()
     if (editor.croppingId && raw !== editor.croppingId) {
       editor.stopCrop()
@@ -781,19 +781,15 @@
       const picture = await pictureOf(file)
       if (picture) placed.push(picture)
     }
-    for (const { src, aspect } of placed) {
-      const width = 480
-      editor.addElements([
-        createImage({
-          src,
-          naturalAspect: aspect,
-          x: point.x - width / 2,
-          y: point.y - width / aspect / 2,
-          width,
-          height: width / aspect,
-        }),
-      ])
-    }
+    for (const picture of placed)
+      addPicture(picture, point.x - PICTURE_WIDTH / 2, point.y - PICTURE_WIDTH / picture.aspect / 2)
+  }
+
+  /** the width a dropped or pasted picture starts with */
+  const PICTURE_WIDTH = 480
+  function addPicture({ src, aspect }: { src: string; aspect: number }, x: number, y: number) {
+    const size = { width: PICTURE_WIDTH, height: PICTURE_WIDTH / aspect }
+    editor.addElements([createImage({ src, naturalAspect: aspect, x, y, ...size })])
   }
 
   $effect(() => {
@@ -811,7 +807,7 @@
         text,
       })
       if (route === 'text') return
-      if (route === 'own' && editor.paste()) {
+      if (route === 'own' && editor.paste(data!.getData(GLAD_CLIPBOARD))) {
         e.preventDefault()
         return
       }
@@ -830,7 +826,7 @@
     }
     const pasteTable = async (html: string, text: string) => {
       const { createPastedTable, tableFromClipboard } = await import('../../slides/paste-table')
-      const cells = tableFromClipboard(html, text)
+      const cells = tableFromClipboard(html, text, true)
       if (cells) insertElements([createPastedTable(cells, editor.doc)])
       return !!cells
     }
@@ -855,21 +851,11 @@
         // a .json that is no Lottie animation: the rest of the clipboard
         if (picture === null) continue
         if (!picture) return
-        const { src, aspect } = picture
-        editor.addElements([
-          createImage({
-            src,
-            naturalAspect: aspect,
-            width: 480,
-            height: 480 / aspect,
-            x: 120,
-            y: 120,
-          }),
-        ])
+        addPicture(picture, 120, 120)
         return
       }
-      // priority: image file (handled above) > internal clipboard > plain text
-      if (editor.paste()) {
+      // our own copy where the browser kept only its text (WebKit), else what is there now
+      if (text === copiedElements.get()?.text && editor.paste()) {
         e?.preventDefault()
         return
       }
@@ -920,6 +906,7 @@
   bind:this={node}
   {@attach canvasWheel}
   {@attach canvasClipboard}
+  {@attach holdForMenu}
   role="application"
   tabindex="-1"
   data-file-drop

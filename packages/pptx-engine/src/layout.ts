@@ -24,7 +24,7 @@ export interface LayoutPlaceholder {
   type: string
   /** ph idx */
   idx: string
-  /** Geometry (EMU; read directly from the layout) */
+  /** Geometry (EMU; the layout's, else its master's) */
   x: number
   y: number
   cx: number
@@ -68,8 +68,23 @@ function parseLayoutType(xml: string): string {
   return m?.[1] ?? 'custom'
 }
 
-/** Parse all placeholder geometry from the layout XML (only non-functional placeholders with an xfrm) */
-export function parseLayoutPlaceholders(xml: string): LayoutPlaceholder[] {
+const TITLE_TYPES = new Set(['title', 'ctrTitle'])
+
+/** The placeholders of a layout part, with the frames it takes from its master (GladOffice) */
+export function layoutPlaceholders(archive: PackageArchive, path: string): LayoutPlaceholder[] {
+  const rels = [...archive.readRels(path).values()]
+  const rel = rels.find((r) => r.type.endsWith('/slideMaster'))
+  const master = rel && archive.readText(resolveTarget(path, rel.target))
+  const inherited = master ? parseLayoutPlaceholders(master) : []
+  return parseLayoutPlaceholders(archive.readText(path) ?? '', inherited)
+}
+
+/** Parse all placeholder geometry from the layout XML (only non-functional placeholders); one
+ * without an xfrm has that of the `master`'s title or body, else it is left out */
+export function parseLayoutPlaceholders(
+  xml: string,
+  master: LayoutPlaceholder[] = [],
+): LayoutPlaceholder[] {
   const results: LayoutPlaceholder[] = []
   for (const spMatch of xml.matchAll(
     /<p:sp>([\s\S]*?)<\/p:sp>|<p:graphicFrame>([\s\S]*?)<\/p:graphicFrame>|<p:pic>([\s\S]*?)<\/p:pic>/g,
@@ -83,11 +98,15 @@ export function parseLayoutPlaceholders(xml: string): LayoutPlaceholder[] {
     const type = typeM?.[1] ?? ''
     const idx = idxM?.[1] ?? ''
     if (FUNCTION_TYPES.has(type)) continue
-    // Try to parse the xfrm (may come from the layout or the master)
+    const hint = PH_HINT_MAP[type] ?? 'Click to add text'
     const xfrmM =
       /<a:xfrm\b[^>]*>([\s\S]*?)<\/a:xfrm>/.exec(sp) ??
       /<p:xfrm\b[^>]*>([\s\S]*?)<\/p:xfrm>/.exec(sp)
-    if (!xfrmM) continue
+    if (!xfrmM) {
+      const from = master.find((m) => TITLE_TYPES.has(m.type) === TITLE_TYPES.has(type))
+      if (from) results.push({ ...from, type, idx, hint })
+      continue
+    }
     const xfrmContent = xfrmM[1]!
     const offM = /<a:off\b([^>]*)\/?/.exec(xfrmContent)
     const extM = /<a:ext\b([^>]*)\/?/.exec(xfrmContent)
@@ -98,7 +117,7 @@ export function parseLayoutPlaceholders(xml: string): LayoutPlaceholder[] {
     const cx = parseInt(/\bcx="([^"]*)"/.exec(ext)?.[1] ?? '', 10)
     const cy = parseInt(/\bcy="([^"]*)"/.exec(ext)?.[1] ?? '', 10)
     if (isNaN(x) || isNaN(y) || isNaN(cx) || isNaN(cy)) continue
-    results.push({ type, idx, x, y, cx, cy, hint: PH_HINT_MAP[type] ?? 'Click to add text' })
+    results.push({ type, idx, x, y, cx, cy, hint })
   }
   return results
 }
@@ -122,7 +141,7 @@ export function listSlideLayouts(archive: PackageArchive): SlideLayoutInfo[] {
     const fileName = path.slice(path.lastIndexOf('/') + 1, -4)
     const name = parseLayoutName(xml, fileName)
     const layoutType = parseLayoutType(xml)
-    const placeholders = parseLayoutPlaceholders(xml)
+    const placeholders = layoutPlaceholders(archive, path)
     return { path, name, layoutType, placeholders }
   })
 }
@@ -222,7 +241,7 @@ export function prepareInsertSlideWithLayout(
     path: layoutPath,
     name: parseLayoutName(layoutXml, ''),
     layoutType: parseLayoutType(layoutXml),
-    placeholders: parseLayoutPlaceholders(layoutXml),
+    placeholders: layoutPlaceholders(archive, layoutPath),
   }
   const newSlideXml = buildSlideXmlWithPlaceholders(layoutInfo.placeholders)
 

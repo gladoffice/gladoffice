@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Spelling in the documents editor (docs/spec/desktop-electron.md, Spelling in the documents
 // editor): the page checks words through the preload; languages and the dictionary are here.
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import type { Session } from 'electron'
 
 type SpellSession = Pick<
@@ -9,6 +10,8 @@ type SpellSession = Pick<
   | 'getSpellCheckerLanguages'
   | 'setSpellCheckerLanguages'
   | 'addWordToSpellCheckerDictionary'
+  | 'listWordsInSpellCheckerDictionary'
+  | 'removeWordFromSpellCheckerDictionary'
   | 'setSpellCheckerDictionaryDownloadURL'
 >
 
@@ -41,7 +44,19 @@ export function withoutSpelling<S extends SpellSession>(session: S): S {
   return session
 }
 
+function savedLanguages(file: string, available: string[]): string[] {
+  try {
+    const saved = JSON.parse(readFileSync(file, 'utf8')) as unknown
+    return Array.isArray(saved) ? saved.filter((code) => available.includes(code)) : []
+  } catch {
+    return [] // none chosen yet
+  }
+}
+
 /**
+ * `file` keeps the chosen languages. The sessions without spelling save their empty list in the
+ * same profile, and with it that spelling is off: the next start has the app's language alone and
+ * marks nothing until `resume()` sets a list again (seen 2026-12-23, Electron 45.7.0).
  * `changed`: every open tab keeps its own answers, so each is told to check again. On Linux
  * the languages in use wait for `resume()`: the session would download their dictionaries at
  * once, before the no-network switch is read.
@@ -49,13 +64,14 @@ export function withoutSpelling<S extends SpellSession>(session: S): S {
 export function spellCommands(
   session: SpellSession,
   platform: NodeJS.Platform,
+  file: string,
   changed: () => void = () => {},
 ) {
   session.setSpellCheckerDictionaryDownloadURL(address)
-  const held = platform === 'linux' ? session.getSpellCheckerLanguages() : []
-  if (held.length) session.setSpellCheckerLanguages([])
   // macOS ignores the setter and picks the language itself
   const fixed = platform === 'darwin'
+  const used = fixed ? [] : session.getSpellCheckerLanguages()
+  if (platform === 'linux' && used.length) session.setSpellCheckerLanguages([])
   const languages = () =>
     fixed
       ? { active: [], available: [] }
@@ -65,15 +81,51 @@ export function spellCommands(
         }
   return {
     resume() {
-      if (held.length && !session.getSpellCheckerLanguages().length)
-        session.setSpellCheckerLanguages(held)
+      if (fixed) return
+      const saved = savedLanguages(file, session.availableSpellCheckerLanguages)
+      if (saved.length || used.length) session.setSpellCheckerLanguages(saved.length ? saved : used)
     },
-    spell_languages: languages,
+    /**
+     * While a language in use has no dictionary, Chromium accepts every word, whatever the others
+     * say. It is dropped for this run; `file` keeps the choice, and the next start tries again.
+     */
+    downloadFailed(language: string) {
+      const left = session.getSpellCheckerLanguages().filter((code) => code !== language)
+      if (!left.length || left.length === session.getSpellCheckerLanguages().length) return
+      session.setSpellCheckerLanguages(left)
+      changed()
+    },
+    /** Clear all data: no added words, and the app's language as at a first start. */
+    async forget(locale: string) {
+      for (const word of await session.listWordsInSpellCheckerDictionary())
+        session.removeWordFromSpellCheckerDictionary(word)
+      if (!fixed) {
+        const available = session.availableSpellCheckerLanguages
+        const first =
+          available.find((code) => code === locale) ??
+          available.find((code) => code.split('-')[0] === locale.split('-')[0])
+        session.setSpellCheckerLanguages(first ? [first] : [])
+      }
+      rmSync(file, { force: true })
+    },
+    // the added words go with them, as `webFrame.isWordMisspelled` refuses those still (seen
+    // 2026-12-23, Electron 45.7.0): the page accepts them itself
+    spell_languages: async () => ({
+      ...languages(),
+      words: await session.listWordsInSpellCheckerDictionary(),
+    }),
     spell_set_languages(wanted: string[]) {
       const kept = fixed
         ? []
         : wanted.filter((code) => session.availableSpellCheckerLanguages.includes(code))
-      if (kept.length) session.setSpellCheckerLanguages(kept)
+      if (kept.length) {
+        session.setSpellCheckerLanguages(kept)
+        try {
+          writeFileSync(file, JSON.stringify(kept))
+        } catch {
+          // a full disk: the choice holds for this run
+        }
+      }
       changed()
       return languages()
     },

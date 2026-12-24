@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three'
 import { OP_USAGE, SceneDoc, type Recipe, type RecipeBuilder } from '../src/doc/index'
@@ -721,6 +721,34 @@ describe('the model library and pictures', () => {
     ])
     expect(none).toMatchObject({ applied: false, failure: { error: LIBRARY_NOT_INSTALLED } })
     expect(doc.describe()).toHaveLength(1)
+  })
+
+  test('Undo run keeps what the person added while a library model loaded', async () => {
+    const doc = newDoc()
+    const library = await fakeLibrary()
+    const bytes = library.bytes
+    let loading: (() => void) | undefined
+    library.bytes = async (id) => {
+      await new Promise<void>((resolve) => (loading = resolve))
+      return bytes(id)
+    }
+    const agent = createSceneAgentSurface(doc, { library })
+    await agent.beginRun({ runId: 'r', attachmentIds: [] })
+    const add = (node: object) =>
+      agent.execute({
+        runId: 'r',
+        call: { id: 'c', name: 'model3d_apply', input: { ops: [{ op: 'add', node }] } },
+      })
+    value(await add({ kind: 'primitive', shape: 'box' }))
+    const model = add({ kind: 'model', library: 'kenney-test-box' })
+    await vi.waitFor(() => expect(loading).toBeDefined())
+    await doc.apply([{ op: 'add', id: 'mine', node: { kind: 'primitive', shape: 'sphere' } }])
+    loading!()
+    expect(value(await model).mutated).toBe(true)
+    await agent.endRun({ runId: 'r' })
+    expect(value(await agent.undoRun({ runId: 'r' }))).toBe('not-latest')
+    expect(doc.describe()).toHaveLength(3)
+    agent.dispose()
   })
 
   test('model3d_library_search lists library models, and says when the library is not installed', async () => {

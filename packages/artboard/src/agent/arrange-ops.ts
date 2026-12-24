@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
-import {
-  SLIDE_STEPS,
-  type ArtboardDocument,
-  type Shadow,
-  type SlideStep,
-  type TransitionEffect,
-} from '../types'
+import { SHOW_STEPS, type ArtboardDocument, type Shadow, type TransitionEffect } from '../types'
 import { GLAD_TRANSITIONS } from '../export/glad-transitions'
 import { resolveKind } from '../export/html/kind'
 import {
@@ -272,7 +266,7 @@ export const ARRANGE_OP_SCHEMAS = {
                 .describe('the arrival an app screen plays when reached through this link'),
             })
             .strict(),
-          z.object({ show: z.enum(SLIDE_STEPS as [SlideStep, ...SlideStep[]]) }).strict(),
+          z.object({ show: z.enum(SHOW_STEPS) }).strict(),
         ])
         .nullable()
         .describe(

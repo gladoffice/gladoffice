@@ -41,19 +41,20 @@ function openedAt(
 }
 
 /**
- * `moves`, what moved in the sheet since it opened, only chooses the field to compare with: a
+ * `moves`, what moved in the sheet since it opened (asked for each cell, as a line may be
+ * inserted while a save reads), only chooses the field to compare with: a
  * field is written for a cell it opens as, so even a wrong one never writes another value.
  */
 export function csvSourceField(
   text: string,
   delimiter: string,
-  moves: readonly CellMove[] = [],
+  moves: () => readonly CellMove[] | undefined = () => undefined,
 ): CsvSourceField {
   const rows = parseCsv(text, delimiter, true)
   const formats = regionCsvFormats()
   return (row, column, cell, format) => {
     // an undo can fill inserted lines with the file's cells again
-    const [fileRow, fileColumn] = openedAt(moves, row, column) ?? [row, column]
+    const [fileRow, fileColumn] = openedAt(moves() ?? [], row, column) ?? [row, column]
     const own = rows[fileRow]?.[fileColumn]
     if (!own) return undefined
     const field = own.replace(/\r\n?/g, '\n')

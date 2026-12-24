@@ -85,6 +85,18 @@ describe('the GladOffice island', () => {
     }
   });
 
+  it('the tab is busy while the PDF is converted, not while a font loads', async () => {
+    const ctx = { ...context(), onBusy: vi.fn() };
+    handle = await mountEditor(document.body.appendChild(document.createElement('div')), ctx);
+    ctx.onBusy.mockClear();
+    uiStore.getState().setBusy('convert');
+    expect(ctx.onBusy).toHaveBeenLastCalledWith('Working…');
+    uiStore.getState().setBusy(null);
+    expect(ctx.onBusy).toHaveBeenLastCalledWith(null);
+    uiStore.getState().setBusy('textFonts');
+    expect(ctx.onBusy).toHaveBeenLastCalledWith(null);
+  });
+
   it('PDF quick access follows the history and the unsaved state', async () => {
     // docs/spec/shell.md, Quick access
     const target = document.body.appendChild(document.createElement('div'));

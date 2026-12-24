@@ -17,6 +17,7 @@ import {
   markAreaRedaction,
   OFF_PAGE_AREA,
   onVisiblePage,
+  redactedText,
 } from '../engine/pdfium/redact';
 import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
 import { redactExactText } from '../engine/pdfdoc/page-tools-redaction';
@@ -26,6 +27,8 @@ import { PENDING_MARKS, SIGNED_REDACTION } from '../app/ai/redaction-tools';
 interface BatchState {
   doc: PdfDocument;
   edited: boolean;
+  /** what was redacted, looked for in the finished PDF (apply.ts) */
+  redacted: Set<string>;
 }
 type Run = (
   input: Record<string, unknown>,
@@ -83,6 +86,7 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
         target.find!,
         env.password,
       );
+    for (const target of targets) state.redacted.add(target.find!);
     state.doc.dispose();
     state.doc = await PdfDocument.open(bytes, env.password);
     state.edited = true;
@@ -99,8 +103,8 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
       if (!onVisiblePage(doc, pageIndex(page, doc), rect)) refuse(OFF_PAGE_AREA);
       markAreaRedaction(doc, pageIndex(page, doc), rect);
     }
-    if (!applyRedactions(doc, { rasterizePages: false }))
-      refuse('The areas could not be redacted.');
+    for (const text of redactedText(doc)) state.redacted.add(text);
+    if (!applyRedactions(doc)) refuse('The areas could not be redacted.');
     await reopenScrubbed(state, env);
     return `redacted ${plural(areas.length, 'area')}`;
   },
@@ -109,6 +113,7 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
     redactable(doc);
     const count = listRedactions(doc).length;
     if (!count) refuse('There are no pending redaction marks.');
+    for (const text of redactedText(doc)) state.redacted.add(text);
     applyRedactions(doc, { rasterizePages: input.rasterizePages === true });
     await reopenScrubbed(state, env);
     return `applied ${plural(count, 'redaction mark')}`;

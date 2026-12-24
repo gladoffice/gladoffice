@@ -330,6 +330,7 @@ export function createSheetsAgentSurface(
                   return { ok: false, reason: (error as Error).message }
                 }
                 assertCurrent()
+                run.assertPlaces()
                 const ctx = context()
                 const outcome = await applyChangePlan(plan, ctx, {
                   images,
@@ -501,6 +502,17 @@ export function createSheetsAgentSurface(
     systemPrompt: () => (merging() && editable() ? `${PROMPT}\n\n${MERGE_PROMPT}` : PROMPT),
     tools,
     editable,
+    // any step of the person's: a row moves the addresses, a value may stand where the AI writes
+    places: {
+      now() {
+        const ctx = options.executorContext()
+        return ctx ? undoStack(ctx).at(-1) : undefined
+      },
+      used: (call) => call.name === 'propose_operations',
+      shown: /^(get_workbook_context|read_\w+|find_cells)$/,
+      words: 'cell addresses',
+      read: 'read_range',
+    },
     selection: options.selection,
     summarize: (selection) => `${selection.sheetId}!${selection.a1}`,
     document: (selection) => buildWorkbookContext(readers(selection)).slice(0, 64_000),

@@ -309,7 +309,6 @@ export default {
   removeRecoveryFailed: 'Не удалось удалить копию для восстановления: {error}',
   unsupportedType:
     '«{name}» — неподдерживаемый тип файла. Откройте DOCX, XLSX, PPTX, PDF, Markdown или HTML.',
-  newerRecovery: 'Есть более новая локальная копия «{name}» для восстановления. Восстановить её?',
   openNamedFailed: 'Не удалось открыть «{name}»: {error}',
   compositionOpened: '«{name}» открыт как новое видео.',
   compositionLeftOut: '«{name}» открыт как новое видео. Пропущено: {items}',
@@ -530,6 +529,7 @@ export default {
   installMarkOffline: 'Работает без интернета после установки',
   installMarkOnUse: 'Загружается при первом использовании, затем работает без интернета',
   installWithSize: 'Установить (около {size})',
+  installAppImageNote: 'AppImage: сначала разрешите в свойствах файла запускать его как программу.',
   installWindowsNote:
     'Подписи пока нет: если Windows покажет предупреждение, выберите Подробнее › Выполнить в любом случае.',
   installMetered:
@@ -600,12 +600,14 @@ export default {
   appUpdatesFailed:
     'Не удалось проверить наличие обновлений. Проверьте подключение и повторите попытку.',
   appUpdatesAvailable: 'Доступен GladOffice {version}.',
+  appUpdatesCannotReplace:
+    'Доступен GladOffice {version}. Здесь GladOffice не может заменить собственный файл, поэтому скачайте новую версию.',
   appUpdatesInstall: 'Скачать и установить',
   appUpdatesDownload: 'Скачать',
   appUpdatesSystemUpdater:
     'Доступен GladOffice {version}. Обновите его с помощью средства обновления ПО вашей системы.',
   appUpdatesDownloading: 'Загрузка GladOffice {version}…',
-  appUpdatesReady: 'GladOffice {version} будет установлен при следующем запуске GladOffice.',
+  appUpdatesReady: 'GladOffice {version} будет установлен, когда вы закроете GladOffice.',
   appUpdatesSetting: 'Обновления',
   appUpdatesMode_auto: 'Проверять и устанавливать автоматически',
   appUpdatesMode_notify: 'Проверять и уведомлять',

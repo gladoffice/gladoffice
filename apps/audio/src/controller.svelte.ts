@@ -35,6 +35,7 @@ import {
   cancelled,
   HeardMix,
   PREVIEW,
+  taskText,
   type Heard,
   type Selection,
   type SpeechMade,
@@ -90,7 +91,7 @@ export class AudioController {
   /** writes each range label's file through the shell's export (the mount sets it) */
   exportLabels: (() => Promise<void>) | undefined
   /** a take starts, or ends as a track or as its own bytes, `failed` to decode (the mount's) */
-  onTake: ((recording: boolean, failed?: Blob) => void) | undefined
+  onTake: ((recording: boolean, failed?: Blob) => void | Promise<void>) | undefined
   player = new Player()
   /** the shell's library opener (EditorContext.openLibrary), when the host has one */
   openLibrary: EditorContext['openLibrary']
@@ -99,8 +100,8 @@ export class AudioController {
   #recording: Recording | undefined
   /** aborted when the editor closes: a microphone request still pending then never records */
   #closed = new AbortController()
-  /** Record was pressed and the microphone request has not settled */
-  #starting = false
+  /** the microphone request has not settled, or the last take is not in the document or saved */
+  recordWaits = $state(false)
   #clock: ReturnType<typeof setInterval> | undefined
   #frame = 0
   #mix = new HeardMix()
@@ -123,13 +124,7 @@ export class AudioController {
 
   /** the running task's step and its share done, as the toolbar and a dialog show it */
   get taskText(): string {
-    const task = this.task
-    if (!task) return ''
-    const share =
-      task.progress === undefined
-        ? ''
-        : ` ${new Intl.NumberFormat(this.lang, { style: 'percent', maximumFractionDigits: 0 }).format(task.progress)}`
-    return task.label() + share
+    return this.task ? taskText(this.task, this.lang) : ''
   }
 
   /** the toolbar's line: what went wrong with the last command */
@@ -186,13 +181,12 @@ export class AudioController {
   }
 
   /** the ops' view of the selection, the clipboard and the noise profile */
-  #env(load?: AudioOpEnv['load'], speak?: AudioOpEnv['speak']): AudioOpEnv {
+  #env(host: Partial<AudioOpEnv> = {}): AudioOpEnv {
     return {
       selection: { ...this.selection },
       ...(this.clipboard ? { clipboard: this.clipboard } : {}),
       ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
-      ...(load ? { load } : {}),
-      ...(speak ? { speak } : {}),
+      ...host,
     }
   }
 
@@ -220,18 +214,14 @@ export class AudioController {
    * A batch of ops (docs/spec/audio.md, AI): one undo step, or nothing and the failing
    * op's index. The agent edits through this, as the effects do.
    */
-  async apply(
-    ops: readonly unknown[],
-    load?: AudioOpEnv['load'],
-    speak?: AudioOpEnv['speak'],
-  ): Promise<AudioOpsResult> {
+  async apply(ops: readonly unknown[], host?: Partial<AudioOpEnv>): Promise<AudioOpsResult> {
     this.stop()
     this.busy = true
     this.message = ''
     try {
       // "Working…" shows before the work holds the page (docs/spec/shell.md, Long actions)
       await nextPaint()
-      return this.#took(await applyAudioOps(this.doc, ops, this.#env(load, speak)))
+      return this.#took(await applyAudioOps(this.doc, ops, this.#env(host)))
     } finally {
       this.busy = false
     }
@@ -601,7 +591,7 @@ export class AudioController {
   /**
    * An effect on the selection (or the whole track), one undo step: its op on a copy of
    * the part in a Worker, with its step, its share done and Cancel (docs/spec/audio.md,
-   * Long actions). False when it failed or was cancelled.
+   * Long actions). False when it failed, was cancelled or its track changed meanwhile.
    */
   async applyEffect(effect: Effect, values: number[]): Promise<boolean> {
     // at the cursor, not on a range: quick, on the page
@@ -617,6 +607,8 @@ export class AudioController {
     this.stop()
     this.message = ''
     const op = effectOp(effect, values)
+    const clips = () => this.doc.tracks.find((t) => t.id === track)?.clips
+    const before = clips()
     try {
       const out = await this.runTask(
         () => this.t('applyingEffect', { effect: this.t(effect.id) }),
@@ -631,6 +623,11 @@ export class AudioController {
             { signal, progress },
           ),
       )
+      // Undo, Cut or Paste meanwhile: the result fits no part of the track any more
+      if (clips() !== before) {
+        this.message = this.t('effectOutdated', { effect: this.t(effect.id) })
+        return false
+      }
       this.doc.replace(track, a, b, out)
       this.#changed()
       this.select({ track, start: a, end: a + (out[0]?.length ?? 0) })
@@ -940,16 +937,19 @@ export class AudioController {
       const recording = this.#recording
       this.#recording = undefined
       this.recording = false
+      this.recordWaits = true
       clearInterval(this.#clock)
       const take = await recording.stop()
       const channels = await this.#load(take, false)
       if (channels) this.#recorded(channels)
-      return this.onTake?.(false, channels ? undefined : take)
+      await this.onTake?.(false, channels ? undefined : take)
+      this.recordWaits = false
+      return
     }
     // a second Record while the browser still asks for the microphone does nothing: one
     // request, one recorder, which Stop or the editor's close then ends
-    if (this.#starting) return
-    this.#starting = true
+    if (this.recordWaits) return
+    this.recordWaits = true
     this.stop()
     this.message = ''
     try {
@@ -957,22 +957,28 @@ export class AudioController {
       // decoder that cannot load at Stop
       await import('./decode')
     } catch (error) {
-      this.#starting = false
+      this.recordWaits = false
       this.message = error instanceof Error ? error.message : String(error)
       return
     }
     try {
       const { startRecording } = await import('./recorder')
-      this.#recording = await startRecording((level) => (this.level = level), this.#closed.signal)
-      this.#starting = false
+      const recording = await startRecording((level) => (this.level = level), this.#closed.signal)
+      this.#recording = recording
+      // a microphone that disappears ends the recording as Stop does
+      void recording.done.then(() => {
+        if (this.#recording === recording && !this.#closed.signal.aborted)
+          return this.toggleRecord()
+      })
+      this.recordWaits = false
       this.recording = true
       this.onTake?.(true)
       this.#recordStart = performance.now()
       this.elapsed = 0
-      this.#recording.meter(this.#front)
+      recording.meter(this.#front)
       this.#tickClock()
     } catch (error) {
-      this.#starting = false
+      this.recordWaits = false
       if (this.#closed.signal.aborted) return
       // the user or the page's settings said no: say where to allow it
       const blocked = error instanceof DOMException && error.name === 'NotAllowedError'

@@ -9,7 +9,14 @@
  * type's own fields are glad-schema-types.ts, the document's and page's glad-schema-doc.ts.
  */
 import { POSTER_DATA } from './glad-unknown'
-import { DECO_KINDS, ICON_LIBRARIES, ICON_WEIGHTS, ORNAMENT_KINDS, TEXTURE_KINDS } from '../types'
+import {
+  DECO_KINDS,
+  ICON_LIBRARIES,
+  ICON_WEIGHTS,
+  ORNAMENT_KINDS,
+  SHOW_STEPS,
+  TEXTURE_KINDS,
+} from '../types'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { ELEMENT_ROLES, SECTION_KINDS } from '../roles'
 import { EASING_IDS } from '../animation/easing'
@@ -242,7 +249,7 @@ const link: Schema = {
     obj({ page: str, element: str, transition: transition(positive) }, ['page']),
     obj({ url: linkUrl }, ['url']),
     // a deck's slide step (editors/design-editing.md, Slide links)
-    obj({ show: oneOf(['first', 'last', 'next', 'previous']) }, ['show']),
+    obj({ show: oneOf([...SHOW_STEPS]) }, ['show']),
   ],
 }
 

@@ -19,6 +19,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { fallbackRuns } from '@gladoffice/fonts/fallback'
 import { widthFamily } from '@gladoffice/fonts/width'
+import { SHOW_ACTIONS } from './show-links'
 import { emu, hexColor, ptFromPx } from './units'
 import { addEffects, effectXml } from './export-shapes'
 import { offset, rotate } from './export-paint'
@@ -30,7 +31,7 @@ import { offset, rotate } from './export-paint'
 export function engineRunLink(href: string, pages: readonly string[]): string | undefined {
   const link = hrefLink(href)
   if (!link) return undefined
-  if ('show' in link) return `action:${link.show}slide`
+  if ('show' in link) return `action:${SHOW_ACTIONS[link.show]}`
   if ('url' in link) return link.url
   const at = pages.indexOf(link.page)
   return at >= 0 ? `slide:${at}` : undefined

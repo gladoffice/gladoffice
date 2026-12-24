@@ -10,5 +10,8 @@
   "localWarning": "N’autorisez que les adresses que vous avez saisies vous-même, comme celle d’un serveur local de modèles d’IA.",
   "permissionTitle": "Autoriser cette action de l’agent ?",
   "permissionLead": "Un agent d’IA local demande votre autorisation :",
-  "projectFolder": "GladOffice n’utilise ni votre dossier personnel, ni ses dossiers parents, ni les dossiers cachés. Choisissez plutôt un dossier de projet."
+  "projectFolder": "GladOffice n’utilise ni votre dossier personnel, ni ses dossiers parents, ni les dossiers cachés. Choisissez plutôt un dossier de projet.",
+  "pageStopped": "GladOffice a cessé de fonctionner à plusieurs reprises. Voulez-vous essayer de le rouvrir ?",
+  "tryAgain": "Réessayer",
+  "close": "Fermer"
 }

@@ -123,14 +123,15 @@ describe('PDF → images / text', () => {
   it('pages drawn to print or export give the thread back between pages', async () => {
     const doc = await PdfDocument.open(await makeFixture('two-pages'));
     try {
-      let tasks = 0;
+      let yields = 0;
+      vi.stubGlobal('scheduler', { yield: async () => void yields++ });
       const seen: number[] = [];
       await renderPages(doc, [0, 1, 0], 36, () => {
-        seen.push(tasks);
-        setTimeout(() => tasks++, 0);
+        seen.push(yields);
       });
       expect(seen).toEqual([0, 1, 2]);
     } finally {
+      vi.unstubAllGlobals();
       doc.dispose();
     }
   });
@@ -442,5 +443,21 @@ describe('JPEG orientation (docs/spec/conversions.md, 8. PDF)', () => {
         expect(embedded!.bytes.length, label).toBe(jpeg.length);
         doc.dispose();
       }
+  });
+
+  it("a photo's camera data stays out of the PDF, its orientation does not", async () => {
+    const photo = withOrientation(6, true);
+    const note = new TextEncoder().encode('CAMERA-DATA');
+    const jpeg = new Uint8Array([
+      ...photo.subarray(0, 2),
+      ...[0xff, 0xfe, 0, note.length + 2, ...note],
+      ...photo.subarray(2),
+    ]);
+    const bytes = await imagesToPdf([{ width: 16, height: 32, jpeg }]);
+    expect(Buffer.from(bytes).includes('CAMERA-DATA')).toBe(false);
+    const doc = await PdfDocument.open(bytes);
+    const bmp = renderPage(doc, 0, { scale: 4 });
+    expect(colourAt(bmp, bmp.width / 4, bmp.height / 4)).toBe(SEEN[6]![0]);
+    doc.dispose();
   });
 });

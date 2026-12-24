@@ -7,6 +7,7 @@ import {
   type OfficeFile,
   isPlatformCancellation,
   platform,
+  sameFileContent,
 } from '@gladoffice/platform'
 import { Tab, activate, workspace } from './state.svelte'
 import {
@@ -17,7 +18,7 @@ import {
   supportedExtensions,
 } from '../../file-kind'
 import { contentDigest } from './editor'
-import { createTab, openFileWith, replaceTab } from './tabs'
+import { createTab, openFileWith, reopenTab, replaceTab } from './tabs'
 import { historyStep } from '../history-queue'
 import { settingsClosed, ui } from '../ui.svelte'
 import { fromTemplate, isTemplate } from '../../templates'
@@ -49,6 +50,22 @@ async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
   const digest = await contentDigest(file.bytes)
   for (const tab of alike) if ((await tab.openedAs!.digest) === digest) return tab
   return undefined
+}
+
+/**
+ * The open tab's file as another program left it since the tab read or wrote it, when `file`,
+ * just read, says so (docs/spec/shell.md, A file changed on disk). Only a file with a handle: a
+ * stored copy may be older than the tab's own.
+ */
+async function changedUnder(tab: Tab, file: OfficeFile): Promise<OfficeFile | undefined> {
+  const own = tab.file
+  if (own?.id !== file.id || tab.saveRunning || !(await platform.files.recall?.(file.id))) return
+  const bytes = await (tab.base ?? own.bytes)
+  const same = (now: OfficeFile) => !!bytes && sameFileContent(now, { ...own, bytes })
+  if (await same(file)) return
+  // read again: a save may have ended since
+  const now = (await platform.files.get(file.id, { disk: true, quick: true })) ?? file
+  return (await same(now)) || tab.saveRunning || tab.file !== own ? undefined : now
 }
 
 /** what a composition's import left out, in a notice (docs/spec/video.md, 5, Import) */
@@ -113,6 +130,17 @@ export async function openFile(
   }
   const existing = await findOpenTab(file)
   if (existing && (!chosen || existing.kind === chosen)) {
+    // storage that refuses the look tells nothing: a Save still checks the file itself
+    const changed = await changedUnder(existing, file).catch(() => undefined)
+    if (changed && !existing.dirty) {
+      const { kind, chosen: asChosen } = existing
+      const fresh = await reopenTab(existing, kind, changed, false, { front: show })
+      if (fresh) {
+        fresh.chosen = asChosen
+        return fresh
+      }
+    } else if (changed)
+      notify(() => t('changedOnDiskOpen', { name: existing.title }), false, [], { stay: true })
     if (show) activate(existing.id)
     return existing
   }
@@ -128,11 +156,17 @@ export async function openFile(
       t('looksLike', { name: file.name, format: sniffed.label, app: t(`label_${kind}`) }),
     )
   try {
-    const recovery = await platform.autosave.get(file.id)
+    // storage that refused the file's copy can refuse this read too: there is no recovery copy
+    const recovery = await platform.autosave.get(file.id).catch((error: unknown) => {
+      if (!platform.files.notKept?.(opened.id)) throw error
+      return undefined
+    })
     if (hasRecoveryChanges(file, recovery)) {
+      let discard = false
       const recover = await askConfirmAnswer({
-        message: t('newerRecovery', { name: file.name }),
+        message: t('recoveryAvailable', { name: file.name }),
         confirm: t('restore'),
+        other: { label: t('discardRecovery'), pick: () => (discard = true) },
       })
       if (recover) {
         // the file stays the tab's own; the editor shows the copy (shell.md, Save state)
@@ -147,9 +181,10 @@ export async function openFile(
         restored.named = true
         return restored
       }
-      // a question a newer one replaced was never answered: nothing opens and the copy stays
-      if (recover === undefined) return
-      // declined: the copy goes, unless another window has replaced it meanwhile
+      // closed or replaced by a newer question: nothing opens, as edits in the file would
+      // replace the copy, and opening the file asks again
+      if (!discard) return
+      // the copy goes, unless another window has replaced it meanwhile
       await platform.autosave.remove(file.id, recovery)
     }
     const tab = createTab(kind, file, undefined, show)

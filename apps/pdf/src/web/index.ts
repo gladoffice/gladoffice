@@ -4,6 +4,7 @@
  * its same-origin editor frame and calls mountEditor once per tab: one
  * document per frame, while the shell owns tabs, files, language and theme.
  */
+import { letterKey } from '@gladoffice/ui/letter-key';
 import { showToast } from '@gladoffice/ui/toast-bus';
 import { mount, unmount } from 'svelte';
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform';
@@ -113,7 +114,7 @@ export async function mountEditor(
       event.altKey ||
       event.shiftKey ||
       !(event.ctrlKey || event.metaKey) ||
-      event.key.toLowerCase() !== 'n' ||
+      letterKey(event) !== 'n' ||
       !canCreateNewPdf()
     )
       return;
@@ -179,6 +180,12 @@ export async function mountEditor(
     const pages = state.pages.map((page) => page.revision).join();
     if (state.dirty && pages !== editorPages) changed();
     editorPages = pages;
+  });
+
+  // a page operation or a conversion; the wait for a text font is no work closing would stop
+  const stopBusy = uiStore.subscribe(({ busy }, previous) => {
+    if (busy !== previous.busy)
+      context.onBusy?.(busy && busy !== 'textFonts' ? t('status.working') : null);
   });
 
   let userSaveGeneration = 0;
@@ -458,6 +465,7 @@ export async function mountEditor(
       window.removeEventListener('gladoffice-save-complete', onSaveComplete);
       stopDocument();
       stopEditor();
+      stopBusy();
       void unmount(root);
       releaseScreenTips();
       releaseCjkPreferences();

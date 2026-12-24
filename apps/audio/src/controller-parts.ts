@@ -88,6 +88,13 @@ export interface Task {
   cancel?: () => void
 }
 
+/** the task's step and its share done, as the toolbar and a dialog show it */
+export function taskText(task: Task, lang: string): string {
+  if (task.progress === undefined) return task.label()
+  const percent = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 })
+  return `${task.label()} ${percent.format(task.progress)}`
+}
+
 /** the sound last played, for a seek or a resume that goes on with it */
 export interface Heard {
   channels: Channels

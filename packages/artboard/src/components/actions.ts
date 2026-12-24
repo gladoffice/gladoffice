@@ -117,14 +117,22 @@ export function insertElements(els: CanvasElement[], opts: { edit?: boolean } = 
   if (opts.edit && els.length === 1 && els[0].type === 'text') editor.startTextEdit(els[0].id)
 }
 
+/** The toast of the change just made, with an Undo that only ever takes back that change. */
+export function toastWithUndo(message: string, duration?: number) {
+  const target = editor.undoTarget
+  toast(message, {
+    action: { label: t('Undo'), onClick: () => editor.undo() },
+    stale: () => editor.undoTarget !== target,
+    ...(duration ? { duration } : {}),
+  })
+}
+
 /** Delete with an "Undo" affordance in the toast. */
 export function deleteWithUndo(ids: string[]) {
   const count = ids.filter((id) => findElement(editor.page, id)).length
   if (!count) return
   editor.deleteElements(ids)
-  toast(count === 1 ? t('Element deleted') : t('{count} elements deleted', { count }), {
-    action: { label: t('Undo'), onClick: () => editor.undo() },
-  })
+  toastWithUndo(count === 1 ? t('Element deleted') : t('{count} elements deleted', { count }))
 }
 
 export function copyStyleAction() {
@@ -148,9 +156,7 @@ export function deletePageWithUndo(index: number) {
   if (editor.doc.pages.length <= 1) return
   const scene = isVideo(editor.doc)
   editor.deletePage(index)
-  toast(scene ? t('Scene deleted') : t('Page deleted'), {
-    action: { label: t('Undo'), onClick: () => editor.undo() },
-  })
+  toastWithUndo(scene ? t('Scene deleted') : t('Page deleted'))
 }
 
 /** Format Background from a menu: the page toolbar's own popover (nothing selected) */

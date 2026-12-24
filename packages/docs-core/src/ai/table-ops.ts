@@ -17,8 +17,7 @@ import {
 } from '@tiptap/pm/tables'
 import type { CellBorder, CellBorders, StyleInfo, TableLook } from '@gladoffice/docx-engine'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
-import { cellContentWithText } from './inherit-formatting'
-import { runCellCommand } from './table-cells'
+import { runCellCommand, setCellText } from './table-cells'
 export { describeTable, type TableSummary } from './table-cells'
 import { setTableAutoFit } from '../editor/table-properties'
 import { distributeSelectedColumns } from '../editor/table-sizing'
@@ -863,9 +862,8 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
           throw new Error(
             `row ${top}, column ${left} is a display-only grid slot. Choose a Word table cell.`,
           )
-        const content = cellContentWithText(cell, op.text as string)
-        if (!content) return tableResult(op.op, 0)
-        env.tr.replaceWith(pos + 2 + offset, pos + offset + cell.nodeSize, content)
+        if (!setCellText(env, pos + 2 + offset, cell, op.text as string))
+          return tableResult(op.op, 0)
         h.markChanged(env.tr, pos, env.ctx)
         return tableResult(op.op, 1)
       },

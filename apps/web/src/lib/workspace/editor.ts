@@ -131,6 +131,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     // the shell made marks a revision saved (docs/spec/shell.md, Save state)
     const rev = data.type === 'edit' ? data.rev : data.dirty ? tab.editRev + 1 : tab.editRev
     if (rev > tab.editRev) {
+      // its save and recovery code, while the host still has it (shell.md, Idle preload)
+      void prefetchEditor(tab.kind, 'work')
       tab.editRev = rev
       tab.untouched = false
       // an edit is input, even from a frame whose keys the shell cannot see
@@ -489,6 +491,7 @@ export async function mountInPage(
   tab.newerFormat = undefined
   let handle: EditorHandle | undefined
   let disposed = false
+  const closed = new AbortController()
   const previousMount = tab.agentMount,
     previousChannel = tab.channel
   const sessionId = previousMount ? crypto.randomUUID() : tab.agentSessionId
@@ -588,6 +591,7 @@ export async function mountInPage(
         container.dispatchEvent(new CustomEvent('gladoffice-print-request', { cancelable: true }))
       else if (message.type === 'dispose') {
         disposed = true
+        closed.abort()
         endpoint.dispose()
         handle?.dispose()
       }
@@ -611,6 +615,7 @@ export async function mountInPage(
       platform,
       lang: currentLang(),
       front: front.signal,
+      closed: closed.signal,
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
       onEdit: (rev) => receiveMounted({ type: 'edit', rev }),
       onReverted: () => receiveMounted({ type: 'reverted' }),
@@ -661,6 +666,7 @@ export async function mountInPage(
     if (compare) receiveMounted({ type: 'compare-formats', extensions: compare })
     receiveMounted({ type: 'mounted' })
   } catch (error) {
+    if (disposed) return
     if (isStaleChunkError(error)) receiveMounted({ type: 'stale-build' })
     const { stack } = errorDetails(error)
     receiveMounted({
@@ -673,10 +679,21 @@ export async function mountInPage(
   }
 }
 
+const digests = new WeakMap<Uint8Array, Promise<string>>()
+
 /**
  * A file's SHA-256 (the opened file's, to find its tab again), its code loaded on first use:
  * the shell's first load, and so the image editor's first open, does not carry it
- * (config/shared-helpers.ts).
+ * (config/shared-helpers.ts). Counted once per array.
  */
-export const contentDigest = (bytes: Uint8Array): Promise<string> =>
-  import('@gladoffice/platform/content-digest').then((module) => module.contentDigest(bytes))
+export function contentDigest(bytes: Uint8Array): Promise<string> {
+  const known = digests.get(bytes)
+  if (known) return known
+  const digest = import('@gladoffice/platform/content-digest').then((module) =>
+    module.contentDigest(bytes),
+  )
+  digests.set(bytes, digest)
+  // its code did not load: asked again next time
+  digest.catch(() => digests.delete(bytes))
+  return digest
+}

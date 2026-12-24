@@ -7,14 +7,18 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
-import { editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import { dropOn, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
+import { cell } from './sheets-helpers'
+import { api, select } from './sheets-nightly-helpers'
 
 type Prints = Window & { __prints?: string[] }
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.addInitScript(() => {
+    // A4, with the same number format as the US
+    localStorage.setItem('gladoffice.ui.region', 'GB')
     // Headless browsers print silently; record which document asked instead.
     window.print = () => {
       const top = window.top as Prints
@@ -86,6 +90,40 @@ test("Ctrl+P and File › Print print the sheet's pages, not the app", async ({ 
   await expect.poll(() => prints(page)).toEqual(['pages', 'pages'])
 })
 
+test('a value typed but not entered is in the print and in an export, with its formula', async ({
+  page,
+}, testInfo) => {
+  const frame = await openSheet(page, 'orders.csv')
+  await api(frame, "api.getActiveWorkbook().getActiveSheet().getRange('C2').setFormula('=B2*2')")
+  await expect.poll(() => cell(frame, 'C2')).toBe(2)
+  const type = async (value: string) => {
+    await select(frame, 'B2')
+    await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+    await page.keyboard.type(value)
+    await expect
+      .poll(() => api<boolean>(frame, 'return api.getActiveWorkbook().isCellEditing()'))
+      .toBe(true)
+  }
+  await type('777')
+  await page.keyboard.press('ControlOrMeta+p')
+  const row = frame.frameLocator('iframe.sheets-print').locator('.sheet-page tbody tr').nth(1)
+  await expect(row.locator('td')).toHaveText(['Item 1', '777', '1554'])
+  await expect.poll(() => prints(page)).toEqual(['pages'])
+
+  await type('888')
+  const next = page.waitForEvent('download')
+  await fileMenu(frame, /^Export CSV/)
+  const path = testInfo.outputPath('orders-exported.csv')
+  await (await next).saveAs(path)
+  expect(await readFile(path, 'utf8')).toContain('Item 1,888,1776')
+
+  // entered, and printed before the formula has calculated
+  await type('999')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('ControlOrMeta+p')
+  await expect(row.locator('td')).toHaveText(['Item 1', '999', '1998'])
+})
+
 test('File › Export PDF saves one PDF page per print page', async ({ page }, testInfo) => {
   const frame = await openSheet(page, 'ledger.csv', 120)
   await fileMenu(frame, /^Print/)
@@ -104,7 +142,7 @@ test('File › Export PDF saves one PDF page per print page', async ({ page }, t
   expect(bytes.subarray(0, 5).toString('latin1')).toBe('%PDF-')
   const pdf = await PDFDocument.load(bytes)
   expect(pdf.getPageCount()).toBe(pages)
-  // A4 portrait, the default page setup
+  // portrait on the region's paper, the default page setup
   const { width, height } = pdf.getPage(0).getSize()
   expect(Math.round(width)).toBe(595)
   expect(Math.round(height)).toBe(842)
@@ -113,6 +151,14 @@ test('File › Export PDF saves one PDF page per print page', async ({ page }, t
   expect(text).toContain('Item 1')
   expect(text).toContain('Item 120')
   await expect(frame.locator('.status-msg')).toContainText('ledger.pdf')
+
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.region', 'US'))
+  const letter = page.waitForEvent('download')
+  await fileMenu(frame, /^Export PDF/)
+  const letterPath = testInfo.outputPath('letter.pdf')
+  await (await letter).saveAs(letterPath)
+  const size = (await PDFDocument.load(await readFile(letterPath))).getPage(0).getSize()
+  expect([Math.round(size.width), Math.round(size.height)]).toEqual([612, 792])
 })
 
 test("Export PDF prints fixture 02's overflowing text on a second page across", async ({
@@ -192,6 +238,24 @@ test('Insert › Screenshot inserts the captured screen as a picture', async ({
   // PNG header, then the IHDR width and height
   const view = new DataView(png.buffer, png.byteOffset)
   expect([view.getUint32(16), view.getUint32(20)]).toEqual([320, 200])
+})
+
+test('a picture dropped on the grid lands in the sheet; a workbook dropped there opens in its own tab', async ({
+  page,
+}, testInfo) => {
+  const frame = await openSheet(page, 'drop.csv')
+  const tabs = await page.locator('.tab').count()
+  const canvas = frame.locator('canvas[id^="univer-sheet-main-canvas"]')
+  const file = (path: string) => readFile(resolve(repoRoot, 'e2e/fixtures/conversion-matrix', path))
+  await dropOn(canvas, 'pic.png', 'image/png', await file('pic.png'))
+  await expect(frame.locator('.status-msg')).toContainText('Image inserted')
+  await expect(page.locator('.tab')).toHaveCount(tabs)
+  const saved = await saveDownload(page, testInfo, 'drop.xlsx', 'xlsx')
+  const zip = await JSZip.loadAsync(saved.bytes)
+  expect(Object.keys(zip.files).filter((name) => name.startsWith('xl/media/'))).toHaveLength(1)
+
+  await dropOn(canvas, 'other.csv', 'text/csv', Buffer.from('a,b\n1,2\n'))
+  await expect(page.locator('.tab')).toHaveCount(tabs + 1)
 })
 
 test('Insert › Screenshot does nothing when the picker is closed', async ({ page }) => {

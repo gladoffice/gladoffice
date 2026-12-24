@@ -44,7 +44,10 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
   save. The tab holds that copy
   for its file id until a record of that file has succeeded: a first record that fails (an
   IndexedDB error) is retried with the same copy by the tab's next save, which would otherwise
-  read the already overwritten file.
+  read the already overwritten file. A later save that replaces a file another program
+  changed, by the person's choice (shell.md, A file changed on disk), keeps what it replaced
+  too, read from the disk before the write. In a git folder it is not kept: versions there
+  are commits of what GladOffice saves.
 - **A save never waits for a version.** The version is written after the save has finished;
   a failure says so in a notice ("Could not keep a version of {name}: {error}") and the
   save itself has still succeeded. A browser with no local storage at all is not told again:

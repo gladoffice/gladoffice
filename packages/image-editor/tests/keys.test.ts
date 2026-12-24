@@ -5,7 +5,7 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { shownKeys } from '../src/key-sections'
-import { formatCombo, keyTable } from '../src/keys'
+import { eventKey, formatCombo, keyTable } from '../src/keys'
 import { BUILTIN, railGroups } from '../src/tools/registry'
 import { pickColor, railWells } from './color-field'
 import { at, boxMask, found, mountEditor, press, solid, stubBrowser } from './harness'
@@ -19,6 +19,16 @@ afterEach(() => {
 const value = (el: Element | null) => Number((el as HTMLInputElement).value)
 
 describe('keys', () => {
+  it('a letter is the layout’s own, by its place only on a layout without Latin letters', () => {
+    const key = (k: string, code: string) =>
+      eventKey(new KeyboardEvent('keydown', { key: k, code }))
+    expect(key('a', 'KeyQ')).toBe('A')
+    expect(key('и', 'KeyB')).toBe('B')
+    // AZERTY's comma is on the M key: the previous brush preset, not the marquee
+    expect(key(',', 'KeyM')).toBe(',')
+    expect(key('&', 'Digit1')).toBe('1')
+  })
+
   it('brackets change the brush size and number keys the opacity', async () => {
     const { doc, $, component } = mountEditor()
     // the slider fields load right after the first paint (Budgets)

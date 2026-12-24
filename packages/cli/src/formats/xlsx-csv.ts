@@ -93,7 +93,13 @@ export async function fileVisuals(path: string): Promise<Map<string, FileVisual>
  */
 export async function sheetToCsv(
   path: string,
-  opts: { sheet?: string; format?: SheetTextFormat; formatted?: boolean },
+  opts: {
+    sheet?: string
+    format?: SheetTextFormat
+    formatted?: boolean
+    /** leaves hidden rows and columns out, as HTML does; CSV, TSV and JSON keep them, as Excel's CSV */
+    visibleOnly?: boolean
+  },
 ): Promise<SheetCsv> {
   const format = opts.format ?? 'csv'
   const delimiter = format === 'tsv' ? '\t' : regionCsvDelimiter()
@@ -117,10 +123,11 @@ export async function sheetToCsv(
         ? wb.sheets.filter((s) => s.name !== meta.name && !s.chartSheet && !s.hidden)
         : []
     const columnStyles = new Map<number, number>()
+    const hiddenColumns = new Set<number>()
     for (const span of meta.columnWidths ?? []) {
-      if (span.styleIndex === undefined) continue
       for (let c = span.startColumn; c <= span.endColumn && c < meta.columnCount; c++) {
-        columnStyles.set(c, span.styleIndex)
+        if (span.styleIndex !== undefined) columnStyles.set(c, span.styleIndex)
+        if (span.hidden && opts.visibleOnly) hiddenColumns.add(c)
       }
     }
     const lines: string[] = []
@@ -190,8 +197,13 @@ export async function sheetToCsv(
             )
           }
         }
+        const hiddenRows = new Set(
+          opts.visibleOnly ? r.rows?.filter((row) => row.hidden).map((row) => row.row) : [],
+        )
         for (const [i, row] of grid.entries()) {
-          const line = row.map((text) => csvField(text, delimiter)).join(delimiter) + '\r\n'
+          if (hiddenRows.has(band.startRow + i)) continue
+          const shownCells = row.filter((_, column) => !hiddenColumns.has(column))
+          const line = shownCells.map((text) => csvField(text, delimiter)).join(delimiter) + '\r\n'
           chars += line.length
           if (chars > MAX_CSV_CHARS) throw tooLarge(format)
           if (format === 'json') {

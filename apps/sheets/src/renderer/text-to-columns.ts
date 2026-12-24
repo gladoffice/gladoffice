@@ -4,14 +4,18 @@
  * column past the split fields (clearing it) and reads its own row index as an
  * absolute row, so a selection below row 1 is not split at all. This is that command
  * corrected: each row writes exactly the fields it splits into, a blank row writes
- * nothing, and the change is one undo step.
+ * nothing, and the change is one undo step. A field is read as if it were typed: by the
+ * Region (region-typing.ts).
  */
 import {
+  CellValueType,
   CommandType,
   ICommandService,
   IUndoRedoService,
   IUniverInstanceService,
   ObjectMatrix,
+  getNumfmtParseValueFilter,
+  isTextFormat,
   sequenceExecute,
   type ICellData,
   type ICommand,
@@ -28,6 +32,16 @@ import {
   splitRangeText,
   type SplitDelimiterEnum,
 } from '@univerjs/sheets'
+import { numberCell, regionTypedCell } from './region-typing'
+
+/** A text a command writes, read as if typed: by the Region, then as Univer reads en-US. */
+export function typedText(text: string, pattern: string | undefined, date1904: boolean): ICellData {
+  if (isTextFormat(pattern)) return { v: text, t: CellValueType.STRING }
+  const cell = regionTypedCell({ v: text }, pattern, date1904)!
+  const read = cell.t ? null : getNumfmtParseValueFilter(text.trim())
+  // a plain number needs no format: the grid reads it, and keeps a long one whole
+  return read?.z ? numberCell(cell, { v: Number(read.v), z: read.z }, pattern, date1904) : cell
+}
 
 export const SPLIT_TEXT_TO_COLUMNS_ID = 'gladoffice.command.split-text-to-columns'
 
@@ -38,6 +52,7 @@ export interface SplitTextToColumnsParams {
   delimiter?: SplitDelimiterEnum
   customDelimiter?: string
   treatMultipleDelimitersAsOne?: boolean
+  date1904?: boolean
 }
 
 const splitTextToColumnsCommand: ICommand<SplitTextToColumnsParams> = {
@@ -86,9 +101,11 @@ const splitTextToColumnsCommand: ICommand<SplitTextToColumnsParams> = {
       // a blank cell, or text without the delimiter, stays as it is
       if (!fields || fields.length < 2) return
       const row = range.startRow + offset
-      fields.forEach((field, i) =>
-        cells.setValue(row, column + i, { v: field || null, p: null, f: null, si: null }),
-      )
+      fields.forEach((field, i) => {
+        const pattern = worksheet.getComposedCellStyle(row, column + i)?.n?.pattern
+        const read = field ? typedText(field, pattern, params.date1904 === true) : { v: null }
+        cells.setValue(row, column + i, { ...read, p: null, f: null, si: null })
+      })
     })
     const values = { unitId, subUnitId, cellValue: cells.getMatrix() }
     redo.push({ id: SetRangeValuesMutation.id, params: values })

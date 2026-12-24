@@ -23,12 +23,16 @@ interface HbSubset {
   hb_subset_input_create_or_fail(): number
   hb_subset_input_destroy(input: number): void
   hb_subset_input_unicode_set(input: number): number
+  hb_subset_input_glyph_set(input: number): number
+  hb_subset_input_set_flags(input: number, flags: number): void
   hb_subset_input_pin_all_axes_to_default(input: number, face: number): number
   hb_subset_input_pin_axis_location(input: number, face: number, tag: number, value: number): number
   hb_subset_or_fail(face: number, input: number): number
 }
 
 const HB_MEMORY_MODE_WRITABLE = 2
+/** HB_SUBSET_FLAGS_RETAIN_GIDS and HB_SUBSET_FLAGS_NO_LAYOUT_CLOSURE */
+const ONLY_GLYPHS = 0x202
 /** HB_TAG('w','g','h','t') */
 const WGHT = 0x77676874
 
@@ -55,6 +59,8 @@ export interface SubsetOptions {
    * are ignored; the rest stay at their defaults.
    */
   axes?: Record<string, number>
+  /** Glyphs to keep besides the text's, when it is laid out already: all keep their numbers */
+  glyphs?: number[]
   /** The face to cut out of a collection (`.ttc`); 0 for a single font */
   faceIndex?: number
 }
@@ -94,6 +100,11 @@ function cut(hb: HbSubset, font: Uint8Array, text: string, options: SubsetOption
   try {
     const unicodes = hb.hb_subset_input_unicode_set(input)
     for (const char of text) hb.hb_set_add(unicodes, char.codePointAt(0)!)
+    if (options.glyphs) {
+      hb.hb_subset_input_set_flags(input, ONLY_GLYPHS)
+      const glyphs = hb.hb_subset_input_glyph_set(input)
+      for (const glyph of options.glyphs) hb.hb_set_add(glyphs, glyph)
+    }
     if (options.weight !== undefined || options.axes) {
       // a static font has no axes: these calls leave it as it is
       hb.hb_subset_input_pin_all_axes_to_default(input, face)

@@ -26,7 +26,7 @@
 
   let dialog = $state<HTMLDialogElement>()
   let info = $state<UpdateInfo>()
-  const line = $derived(info && updateLine(info.status))
+  const line = $derived(info && updateLine(info.status, info.package))
   const working = $derived(
     info?.status.state === 'checking' || info?.status.state === 'downloading',
   )

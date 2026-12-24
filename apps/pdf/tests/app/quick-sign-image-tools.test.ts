@@ -17,11 +17,11 @@ import { addSignatureField } from '@/engine/sign';
 import { captureVisualSignatureTarget } from '@/app/forms/signature-placement';
 import { readAnnotations, ANNOT } from '@/engine/pdfium/annots';
 import { FIELD_FLAG, updateField } from '@/engine/pdfium/forms';
-import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePicking';
+import { decodeToRgba, pickImageFile } from '@/engine/text/util/imagePicking';
 
 vi.mock('@/engine/text/util/imagePicking', () => ({
   pickImageFile: vi.fn(),
-  decodeImageForEmbed: vi.fn(),
+  decodeToRgba: vi.fn(),
 }));
 const pixels = {
   width: 3,
@@ -103,9 +103,7 @@ beforeEach(async () => {
   vi.mocked(pickImageFile).mockResolvedValue(
     new File(['image'], 'signature.png', { type: 'image/png' }),
   );
-  vi.mocked(decodeImageForEmbed).mockResolvedValue({ decoded: pixels } as Awaited<
-    ReturnType<typeof decodeImageForEmbed>
-  >);
+  vi.mocked(decodeToRgba).mockResolvedValue(pixels);
   viewStore.getState().setTool('hand');
 });
 afterEach(async () => {

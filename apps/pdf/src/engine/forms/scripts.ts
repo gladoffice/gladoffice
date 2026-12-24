@@ -15,8 +15,8 @@ import { get, readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/
 import {
   FIELD,
   readFields,
-  refreshFieldAppearance,
   setFieldValue,
+  storedValue,
   type FieldType,
   type FormField,
 } from '../pdfium/forms';
@@ -35,6 +35,7 @@ interface ScriptedField {
   widgets: { pageIndex: number; index: number }[];
   calculate?: string;
   validate?: string;
+  decimalComma?: true;
 }
 
 interface FormScripts {
@@ -70,6 +71,9 @@ const TYPE_NAME: Record<number, ScriptFieldValue['type']> = {
   [FIELD.SIGNATURE]: 'signature',
 };
 
+/** AFNumber_Format(decimals, style, …): styles 2 and 3 write 1.234,56 and 1234,56. */
+const DECIMAL_COMMA = /AF(?:Number|Percent)_Format\s*\(\s*\d+\s*,\s*[23]\b/;
+
 /** Calculations may only write fields that hold free text. */
 const WRITABLE = new Set<number>([FIELD.TEXTFIELD, FIELD.COMBOBOX]);
 
@@ -101,11 +105,19 @@ export function readFormScripts(doc: PdfDocument): FormScripts {
         if (object <= 0) continue;
         let entry = fields.get(object);
         if (!entry) {
-          entry = { object, name: field.name, type: field.type, value: field.value, widgets: [] };
+          entry = {
+            object,
+            name: field.name,
+            type: field.type,
+            value: storedValue(field),
+            widgets: [],
+          };
           const calculate = fieldScript(doc, annot, AACTION.CALCULATE);
           const validate = fieldScript(doc, annot, AACTION.VALIDATE);
           if (calculate) entry.calculate = calculate;
           if (validate) entry.validate = validate;
+          if (DECIMAL_COMMA.test(fieldScript(doc, annot, AACTION.FORMAT)))
+            entry.decimalComma = true;
           fields.set(object, entry);
         }
         if (field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON) {
@@ -150,7 +162,7 @@ function snapshot(form: FormScripts): Record<string, ScriptFieldValue> {
   return Object.fromEntries(
     [...form.fields.values()].map((f) => [
       f.name,
-      { value: f.value, type: TYPE_NAME[f.type] ?? 'text' },
+      { value: f.value, type: TYPE_NAME[f.type] ?? 'text', decimalComma: f.decimalComma },
     ]),
   );
 }
@@ -166,12 +178,10 @@ function proposedValue(
     : String(value);
 }
 
-/** Set a field's value on its first widget and refresh the appearance of all its widgets. */
 function writeField(doc: PdfDocument, field: ScriptedField, value: string): void {
-  const [first, ...rest] = field.widgets;
+  const [first] = field.widgets;
   if (!first) return;
-  setFieldValue(doc, first.pageIndex, first.index, value);
-  for (const w of rest) refreshFieldAppearance(doc, w.pageIndex, w.index);
+  setFieldValue(doc, first.pageIndex, first.index, value, field.type === FIELD.COMBOBOX);
   field.value = value;
 }
 

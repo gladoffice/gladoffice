@@ -55,7 +55,7 @@ export function configureFallbackFonts(
   }
   setRareHanFontSource({
     ...rareHan,
-    sha256: '7349b5c24e496755ed5be6148e7d1aa73e7eb21dd67866d4e2fbb5151bfcd058',
+    sha256: '27e89add57725e677c0b4b8a87b5bc945ccc0556fabe258c017b9f9ddf770773',
   });
 }
 
@@ -111,11 +111,16 @@ export function isGladOfficeFamily(family: string): boolean {
 }
 
 let engineSubsetter: Promise<Subsetter> | null = null;
-async function subsetOf(bytes: Uint8Array, chars: string): Promise<Uint8Array> {
+/** `bytes` cut down to `chars` and `glyphs` (which keep their numbers). */
+export async function subsetOf(
+  bytes: Uint8Array,
+  chars: string,
+  glyphs?: number[],
+): Promise<Uint8Array> {
   engineSubsetter ??= import('@gladoffice/pdf-text/subset').then(({ fetchSubsetWasm, subsetter }) =>
     subsetter(() => (getSubsetWasmSource() ?? fetchSubsetWasm)()),
   );
-  return (await engineSubsetter).subset(bytes, chars);
+  return (await engineSubsetter).subset(bytes, chars, { glyphs });
 }
 
 const oneFile: () => Promise<FileOf> = async () => () => '';
@@ -378,7 +383,8 @@ export async function ensureFontsForText(text: string): Promise<void> {
   // a Latin face that could not load (offline) leaves Cyrillic or Greek to no font at all
   const latinFailed =
     configured(latin) && !!(await prepare(programShelf(latin, 'Noto Sans'), text));
-  if (hasCjk(text) && uncovered()) {
+  // it has symbols too, such as arrows and units
+  if (uncovered()) {
     const region = getCjkRegion();
     const source = getRegionalFontSource(region);
     if (await prepare(programShelf(source, REGIONAL_FAMILIES[region]), uncovered()))
@@ -386,7 +392,7 @@ export async function ensureFontsForText(text: string): Promise<void> {
   }
   if (!uncovered()) return;
   const rareHan = getRareHanFontSource();
-  if (hasCjk(text) && configured(rareHan)) {
+  if (hasCjk(uncovered()) && configured(rareHan)) {
     if (await prepare(programShelf(rareHan, 'GladOffice Rare Han'), uncovered()))
       throw new FallbackFontError('download', uncovered());
   }

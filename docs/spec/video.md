@@ -715,9 +715,17 @@ dimmed`.
     the take and the muted preview start together at the playhead) and `onRecordStop()`;
     the timeline then plays the preview from there with `timeline.play({ muted: true })`
     (no clips, effect sounds or media sound) and pauses it.
-    Stop (or Esc) adds the take at the playhead, named "Voice recording"; a denied
+    Stop (or Esc, or the microphone disappearing: `a microphone that disappears ends the
+recording and adds the take`) adds the take at the playhead, named "Voice recording"; a denied
     permission, no microphone or an empty take is said inline. While recording, a click
-    outside does not close the popover.
+    outside does not close the popover. A take the lane refuses (over 50 MB) says why and is
+    offered as a file of its own bytes ("Voice recording.webm"; `a recording over 50 MB says so and
+is offered as a file`). When the save is cancelled or fails, a dialog offers **Save** again beside
+    **Delete**; closing the dialog drops the take too (`a refused recording is offered again after
+Cancel or a failed save, until it is deleted`). A screen recording the design cannot take is offered the same way
+    (`a recording too large for the design is offered as a file, and the tab is busy until
+then`). From the count-in's end until the take is added, offered or dropped the tab is busy
+    (shell.md, Long actions; `the tab is busy while a take records, until it is added or dropped`).
   - Voice: **Generate narration from text…** (below Upload audio, `data-voice-narration`;
     docs/spec/tts.md, 7) closes the popover and opens the speech dialog
     (`@gladoffice/tts-ui`, loaded only on this click, as is `@gladoffice/tts`). Its
@@ -966,7 +974,9 @@ sounds.ts`), a video element's own sound staying on its clip.
 - **Mix**: each source read once (`export/video/audio-read.ts`): decoded with
   `decodeAudioData`, built-in sounds rendered by `@gladoffice/music-core/sfx`, synthesized
   clips (section 1) by `@gladoffice/audio-core/sound-clip` (each distinct sound once), at 48 kHz
-  stereo (resampled with `@gladoffice/audio-core`); then mixed (`export/video/audio-mix.ts`):
+  stereo (resampled with `@gladoffice/audio-core`; a surround sound mixed down by its `remap`,
+  audio.md, Formats, so the centre channel's speech is heard as in the preview: `a 5.1 sound is
+mixed down with its centre, usually the speech`, `export/video/audio-mix.test.ts`); then mixed (`export/video/audio-mix.ts`):
   gains and linear fades applied, the sum soft-limited at 0 dBFS, cut at the video's end.
   The mix is pure maths that imports only types, so the encoder chunk the SVG editor's
   video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
@@ -2575,7 +2585,10 @@ edge stops at the scene end while its source goes on is cut by the scene`). **Sp
   export decodes the clip's frames from `offset` at `rate` (WebCodecs; a clip that cannot
   be decoded shows its poster, with the notice); the audio plan plays its sound from
   `offset`, with the volume and fades, resampled for the rate (pitch follows the speed,
-  as in simple editors; no time-stretching in this step) and silent when muted. The
+  as in simple editors; no time-stretching in this step) and silent when muted. The players of
+  the preview, the canvas and the HTML export are told so (`preservesPitch` false), since a
+  browser keeps the pitch by itself: `a clip at another speed plays with the speed's pitch, as
+the export writes it` (`components/video/PreviewStage-sounds.test.ts`). The
   HyperFrames export writes `data-media-start`, `data-playback-rate`, `data-volume`,
   `data-fade-in`/`-out` and `muted`/`data-has-audio`; its import reads them back.
 - **AI and CLI.** `design read` shows a media element's clip (offset, rate, muted, fades)

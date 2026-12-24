@@ -58,6 +58,8 @@ export const DocProtected = Node.create({
     // image and size, and every other payload (XML, revisions, indexes) stays default.
     return htmlInert({
       docxIndex: { default: null as number | null },
+      /** the opened block a pasted block comes from: the save writes that block's XML */
+      copyOf: { default: null as number | null },
       blockRevision: { default: null as Record<string, string> | null },
       blockType: { default: 'passthrough' },
       /** w:pStyle of field/TOC paragraphs: doc style CSS (spacing/line-height) targets data-style */

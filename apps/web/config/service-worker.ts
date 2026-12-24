@@ -90,6 +90,14 @@ function withoutFallbackPage(url, response) {
   if (url.pathname.endsWith('.html') || !isHtml(response)) return response;
   return new Response(null, { status: 404, statusText: 'Not Found' });
 }
+// The host marks every answer under a hashed folder as kept for a year, a 404 too (its header
+// rules know the path only), so a browser that once asked for a file that was gone would never
+// see it come back: a failed answer is asked for once more, past the browser's cache.
+async function fromHost(url, request) {
+  const response = withoutFallbackPage(url, await fetch(request));
+  if (response.ok || !BUILT.some(folder => url.href.startsWith(folder))) return response;
+  return withoutFallbackPage(url, await fetch(request, { cache: 'reload' }));
+}
 // Cloudflare's html_handling answers /index.html, /editor.html and a converter's runner.html
 // with a redirect to the address without .html. A navigation (a page load, an editor or
 // converter frame) refuses a response that went through a redirect, so such a response is
@@ -388,7 +396,7 @@ self.addEventListener('fetch', event => {
         const cached = await fromOtherRelease(request);
         if (cached) return cached;
       } catch { await warnCacheUnavailable(); }
-      return withoutFallbackPage(url, await fetch(request));
+      return fromHost(url, request);
     })());
     return;
   }
@@ -407,7 +415,7 @@ self.addEventListener('fetch', event => {
         return kept;
       }
     } catch { await warnCacheUnavailable(); }
-    const response = withoutFallbackPage(url, await fetch(request));
+    const response = await fromHost(url, request);
     // Answer at once and store the copy meanwhile: the page sees the bytes as they
     // arrive (the shell's download progress), not only once the whole file is stored.
     if (response.ok && response.type === 'basic' && assets)

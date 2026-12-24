@@ -14,6 +14,8 @@ import type { FontEmbedSetting, FontEmbedState } from './font-embed'
 import type { DirectoryHandleLike } from './directory-handle'
 import type { NewerFormat } from './newer-format'
 import type { FrontSignal } from './front'
+export type * from './agent-host'
+
 export type EditorKind =
   | 'docs'
   | 'sheets'
@@ -65,6 +67,11 @@ export interface OfficeFile {
    * copy without it (an older version's) never does so unasked.
    */
   keepsTags?: true
+  /**
+   * A recovery copy's: the digest of the file its edits were made on, so that a file changed on
+   * disk is not taken for it after a restart (docs/spec/shell.md, A file changed on disk).
+   */
+  base?: string
 }
 
 /** What a linked tab writes back to (docs/spec/shell.md, Linked tabs). */
@@ -136,6 +143,11 @@ export interface EditorContext {
    * exports and playing sound (docs/spec/shell.md, Background tabs rest).
    */
   front?: FrontSignal
+  /**
+   * Aborted when the tab closes, also before `mountEditor` has answered: a long opening stops
+   * and rejects, and the shell reports nothing.
+   */
+  closed?: AbortSignal
   /**
    * A long action runs that closing the tab would stop (an export): what closing stops,
    * as a sentence in the user's language; null when it ends. Closing the tab then asks
@@ -214,8 +226,9 @@ export interface EditorContext {
   /**
    * Save an export (a PNG, a zip…) through the shell: the save picker, a download or
    * the desktop dialog. True once written; false if the user closed the dialog.
+   * `notices` (what the format could not keep) are shown once it is written.
    */
-  exportFile(file: OfficeFile): Promise<boolean>
+  exportFile(file: OfficeFile & { notices?: string[] }): Promise<boolean>
   /**
    * Lay out a Word, Excel or PowerPoint file (any format Docs, Sheets or Slides opens) in its
    * own editor, out of sight, and hand back that editor's PDF export (docs/spec/editors.md,
@@ -401,6 +414,8 @@ export interface SaveFormat {
    * own notice (a `.docm` as `.odt`; docs/spec/conversions.md, 11)
    */
   macros?: true
+  /** set by the shell on every type of an edited signed file: its caution comes last */
+  signed?: true
   /** written as a copy: the tab keeps its file, name, format and saved state (an icon too small for the picture) */
   export?: true
   /**
@@ -624,6 +639,14 @@ export interface SaveOptions {
    * Dialog start folder).
    */
   startFrom?: string
+  /**
+   * The file as the tab last read or wrote it, null when that is not known: a plain Save over
+   * any other content fails with `changed-on-disk` (docs/spec/shell.md, A file changed on
+   * disk). Without it the stored copy counts.
+   */
+  base?: Uint8Array | null
+  /** the user chose to replace the file as it is on disk now */
+  replace?: true
 }
 export type RenameOutcome = 'save-as' | 'none'
 export interface SaveResult {
@@ -661,10 +684,14 @@ export interface Platform {
      */
     export(file: OfficeFile): Promise<ExportMethod>
     /**
-     * A stored file. `ask`: the user opens it, so one kept on disk only may ask for permission,
-     * says why it cannot be read, and is stored again.
+     * A stored file. `ask`: the user opens it; one kept on disk only may ask for permission, says
+     * why it cannot be read, and is stored again. `ask` and `disk`: as on disk now, if readable
+     * unasked, else the copy. `quick` (`ask` too): not waiting for a drive that never answers.
      */
-    get(id: string, options?: { ask?: boolean }): Promise<OfficeFile | undefined>
+    get(
+      id: string,
+      options?: { ask?: boolean; disk?: boolean; quick?: boolean },
+    ): Promise<OfficeFile | undefined>
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`
      * knows it (a git folder's history; docs/spec/git-folder.md). Whether it has one.
@@ -804,79 +831,6 @@ export interface GitFolderHost {
   compare(path: string, version: string): Promise<GitComparison>
   /** an empty note removes it */
   setNote(path: string, version: string, note: string): Promise<void>
-}
-
-/** ACP's stdio MCP server entry, as an agent host gives it (docs/spec/ai-acp.md). */
-export interface AgentHostMcp {
-  name: string
-  command: string
-  args: string[]
-  env: { name: string; value: string }[]
-}
-/**
- * What an agent host says about a running agent (`agent_line`, `agent_exit`); `answered`: the
- * host's own dialog answered the agent's permission question `id` (`asksPermissions`).
- */
-export type AgentHostEvent =
-  | { type: 'line'; line: string }
-  | {
-      type: 'exit'
-      code: number | null
-      reason: 'exited' | 'not-found' | 'failed' | 'stopped' | 'too-large' | 'refused'
-    }
-  | { type: 'answered'; id: unknown }
-/**
- * The local agents the user turned on outside the page (`LocalAgentSettings` of
- * @gladoffice/bridge-protocol; docs/spec/ai-acp.md, Turning local agents on).
- */
-export interface AgentHostSettings {
-  enabled: boolean
-  /** Ids of the agent list (`codex`, …, `custom`). */
-  agents: string[]
-  /** The custom agent's command line. */
-  custom: string
-}
-/** A probe's answer: the switch, the ticked agents with their programs' paths, the MCP server. */
-export interface AgentHostFound {
-  enabled: boolean
-  found: { entry: string; path: string | null }[]
-  /** Whether agents get our MCP server. */
-  mcp: boolean
-}
-/**
- * Finds, starts and stops the user's own agent programs and moves their JSON-RPC lines
- * (docs/spec/ai-acp.md, Agent host messages); it reads a line only to pin the agent's MCP
- * servers and folder (Pinned lines). The page names an agent of the list; the host takes
- * its program from the user's settings.
- */
-export interface AgentHost {
-  probe(): Promise<AgentHostFound>
-  /**
-   * Start a ticked agent without a shell. Resolves once it runs (`cwd`, `mcp` for
-   * `session/new`); an agent that cannot start rejects with an Error whose message is the
-   * exit reason (`refused`: off or not ticked; `not-found`, `failed`), and no event follows.
-   */
-  start(
-    entry: string,
-    onEvent: (event: AgentHostEvent) => void,
-  ): Promise<{ cwd: string; mcp: AgentHostMcp | null; send(line: string): void; stop(): void }>
-  /** The browser extension's: open its options page, where the user turns agents on. */
-  openSettings?(): void
-  /**
-   * The desktop app's: it asks each permission question in its own dialog and answers the
-   * agent itself; the page's answers never reach the agent (docs/spec/ai-acp.md).
-   */
-  asksPermissions?: boolean
-  /**
-   * The desktop app's: its settings, changed only on the user's click in the AI settings.
-   * A change that widens what can be started is saved only after the user allows it in the
-   * app's native dialog, worded in `language` (an @gladoffice/i18n code); `save` rejects with
-   * an Error whose message is `cancelled` when the user cancels it, else `failed`.
-   */
-  settings?: {
-    read(): Promise<AgentHostSettings>
-    save(settings: AgentHostSettings, language?: string): Promise<AgentHostSettings>
-  }
 }
 
 /** Named entries of GladOffice's own keychain service; the app allows only known names. */

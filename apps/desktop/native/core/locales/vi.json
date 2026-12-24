@@ -10,5 +10,8 @@
   "localWarning": "Chỉ cho phép địa chỉ bạn tự nhập, chẳng hạn như địa chỉ máy chủ mô hình AI cục bộ.",
   "permissionTitle": "Cho phép tác nhân thực hiện hành động này?",
   "permissionLead": "Một tác nhân AI cục bộ đang xin phép:",
-  "projectFolder": "GladOffice không dùng thư mục chính của bạn, bất kỳ thư mục nào chứa thư mục đó hay thư mục ẩn. Hãy chọn một thư mục dự án."
+  "projectFolder": "GladOffice không dùng thư mục chính của bạn, bất kỳ thư mục nào chứa thư mục đó hay thư mục ẩn. Hãy chọn một thư mục dự án.",
+  "pageStopped": "GladOffice đã nhiều lần ngừng hoạt động. Bạn muốn thử mở lại không?",
+  "tryAgain": "Thử lại",
+  "close": "Đóng"
 }

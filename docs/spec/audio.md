@@ -37,6 +37,15 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   `mp3Trim` in audio-core's sniffer; the samples FFmpeg keeps). Any other length means the
   decoder trimmed it, fully or in part (an MP3 stream-copied out of an MP4, whose Lavf tag
   Firefox trims only by the decoder's 529 samples), and it is never cut again.
+  The decoder is asked for the rate the file's header names (`sniffRate`), else 48 kHz. An
+  `.aac` (ADTS) or `.mp3` names it in its first frame that another follows at its length, as a
+  recorded stream starts inside a frame, whose bytes can read as a header by chance. An AAC's
+  24 kHz and less, there and in an M4A's sample entry, may be the core of an
+  HE-AAC that plays at twice the rate, so it opens at 48 kHz, which loses nothing; `info` gives
+  both rates (`core_sample_rate`). An M4A above
+  65,535 Hz has 0 in its sample entry and gives its track's timescale. Acceptance
+  (`packages/audio-core/tests/misc.test.ts`): `an AAC file (ADTS) gives its own rate, never a
+chance match further in`, `an M4A above 65,535 Hz gives the rate its track counts time in`.
 - A WAV is read by audio-core's own reader in every browser and in the CLI: PCM (8 to 32
   bits), float and WAVE_FORMAT_EXTENSIBLE, in a RIFF, RF64 or BW64 file (the over-4-GB
   form recorders write; its 0xFFFFFFFF data size reads as the bytes there are).
@@ -104,8 +113,8 @@ bitrate is its first frame's, or its Xing average`; `packages/audio-core/tests/e
   editor dialog on an AI save) and the agent's export ask nothing and take that rate; a
   save given `settings.bitrate` (Batch convert, conversions.md 10.3) takes that rate when
   the format offers it, else that rate. Acceptance: `Save As MP3 takes the given bitrate`. The MP3 WASM takes
-  the rate as `encode_mp3`'s fourth argument (0 is 192: tools/mp3-wasm/README.md) and the
-  channel count as its fifth (1 is mono; 0, from a host passing four, stereo); the
+  the rate in `open_mp3` (0 is 192: tools/mp3-wasm/README.md) and the channel count with
+  each piece of the sound (`push_mp3`; 1 is mono); the
   dialog is a lazy chunk. Acceptance: `Save As MP3 and Opus asks the bitrate, 192 and 160
 kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bitrate is
 160 kbit/s unless Save As chose another`; Rust: `writes_the_asked_constant_bitrate`. MP3, M4A and OGG are `lossy`:
@@ -515,10 +524,14 @@ closed is released at once and never records`). A second Record while the browse
   asks does nothing: one request, one recorder (`a second Record while the microphone is
 asked for asks nothing more, and the close stops the one recorder`). From Record until the
   take is a track the tab is busy (`EditorContext.onBusy`, "Recording…"), so closing the tab
-  asks first (shell.md, Long actions). A take that does not decode is offered as a download
-  of its own bytes (`EditorContext.exportFile`, "Recording 1.webm", the extension by the
+  asks first (shell.md, Long actions). A microphone that disappears (a headset disconnects)
+  ends the recording at once, as Stop does, with the take in the document (`a microphone that
+disappears ends the recording and keeps the take`). A recorder that cannot start after the
+  microphone was given releases it (`a recording that cannot start releases the microphone`). A take that does not decode is offered as
+  a download of its own bytes (`EditorContext.exportFile`, "Recording 1.webm", the extension by the
   recorder's type), with
-  the decoder's message: a take is never lost to its decoding (area review, 2026-12-17).
+  the decoder's message: a take is never lost to its decoding (area review, 2026-12-17). Until it
+  is a track or saved the tab stays busy and Record waits.
   Acceptance (`apps/audio/tests/save-safety.test.ts`): `the tab is busy while recording`, `a
 take that does not decode is offered as a download`.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
@@ -616,7 +629,9 @@ back as the unchanged file`). The
     page; its result replaces the range as one undo step and becomes the selection. Noise
     reduction, Tempo and Pitch count their frames and add the share done ("Applying Noise
     reduction… 40%", the UI language's number format); the quick effects show the step
-    alone. The dialog stays in front with Apply showing the same text, and its Cancel (or
+    alone. An edit of the track meanwhile (Undo, Delete, Cut, Paste) stands: the result is
+    dropped and a message says so (`effectOutdated`; `an edit made while an effect runs
+stands and the effect says it was not applied`). The dialog stays in front with Apply showing the same text, and its Cancel (or
     Escape) stops the effect: the Worker is terminated and the dialog closes, as Cancel
     always does. Without Workers (tests) the effect runs on the page.
   - **Import audio and Join** (`decoding`, "Decoding…"): the browser's decoder cannot be
@@ -635,11 +650,14 @@ back as the unchanged file`). The
     the shell (`EditorSaveOptions.onProgress`), so a long save never hits the shell's
     capture timeout (area review, 2026-12-17). Acceptance
     (`apps/audio/tests/save-safety.test.ts`): `a long save reports progress to the shell,
-and a beat every 20 seconds`. An MP3 too long for the encoder's 4 GiB WebAssembly memory says `mp3TooLong` ("This sound is too long to save as MP3. Save it as
-    FLAC or WAV."), never the WebAssembly's "unreachable"; the encoder takes the samples it
-    is given without a second copy (`encode_owned`). Acceptance
-    (`packages/audio-core/tests/mp3-native.test.ts`): `the WebAssembly encoder takes the
-samples over, and a sound past its memory says so`.
+and a beat every 20 seconds`. The samples go into the MP3 encoder in pieces of 2^18 per
+    channel, so its WebAssembly memory holds the MP3 and never the whole sound: one block there is
+    at most 2 GiB, 93 minutes of 48 kHz stereo, and two-hour recordings are common. The file is
+    byte for byte that of one piece. An MP3 that still does not fit says `mp3TooLong` ("This
+    sound is too long to save as MP3. Save it as FLAC or WAV."), never the WebAssembly's
+    "unreachable". Acceptance
+    (`packages/audio-core/tests/mp3-native.test.ts`): `the WebAssembly encoder takes a long
+sound in pieces, and a sound past its memory says so`; Rust: `pieces_encode_as_one_push`.
   - **Opening** (`decoding`): a WAV our own reader takes opens at once, read in slices
     (quality.md, Long tasks yield; `a long WAV is read a step at a time`, `a long WAV opens a
 step at a time: other tasks run meanwhile`, `a cancelled WAV stops, and is not given to the

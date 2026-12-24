@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-//! One-shot mono or stereo CBR encoder. `encode_mp3` takes over the PCM the host filled; the
-//! host owns the returned MP3 handle. The desktop app
+//! Mono or stereo CBR encoder. The host pushes the PCM in pieces (`open_mp3`, `push_mp3`,
+//! `finish_mp3`) and owns the returned MP3 handle. The desktop app
 //! calls `encode` natively (docs/spec/native-compute.md, MP3 encoding).
 use rusty_mp3::encode::lametag;
 use rusty_mp3::{Error, Mp3Encoder, Mp3EncoderConfig};
@@ -31,19 +31,33 @@ pub fn encode_owned(
     rate: u32,
     kbps: u32,
 ) -> Result<Vec<u8>, Error> {
+    let mut encoder = open(kbps);
+    push(&mut encoder, &mut pcm, channels, rate)?;
+    drop(pcm);
+    finish(encoder)
+}
+
+fn open(kbps: u32) -> Mp3Encoder {
+    Mp3Encoder::new(Mp3EncoderConfig {
+        bitrate_kbps: if kbps == 0 { DEFAULT_KBPS } else { kbps },
+        vbr_quality: None,
+    })
+}
+
+/// Encodes the next piece of the sound, sanitized in place; pieces of any whole number of
+/// samples per channel give the file of one push.
+fn push(encoder: &mut Mp3Encoder, pcm: &mut [f32], channels: u16, rate: u32) -> Result<(), Error> {
     // upstream reads any count past two as stereo frames of that many interleaved samples
     if !(1..=2).contains(&channels) {
         return Err(Error::unsupported("mp3 encode: one or two channels"));
     }
-    for value in &mut pcm {
+    for value in pcm.iter_mut() {
         *value = sanitize(*value);
     }
-    let mut encoder = Mp3Encoder::new(Mp3EncoderConfig {
-        bitrate_kbps: if kbps == 0 { DEFAULT_KBPS } else { kbps },
-        vbr_quality: None,
-    });
-    encoder.push_pcm_f32(&pcm, channels, rate)?;
-    drop(pcm);
+    encoder.push_pcm_f32(pcm, channels, rate)
+}
+
+fn finish(mut encoder: Mp3Encoder) -> Result<Vec<u8>, Error> {
     // Finish flushes the audio and completes the queued tag before we drain it.
     encoder.finish();
     let mut bytes = Vec::new();
@@ -83,41 +97,48 @@ pub extern "C" fn alloc_pcm(samples: usize) -> *mut f32 {
     Box::into_raw(vec![0.0f32; samples].into_boxed_slice()) as *mut f32
 }
 
-/// # Safety
-/// `ptr` and `samples` must describe a live allocation returned by alloc_pcm.
+/// An encoder of constant `kbps` (snapped to the nearest rate of the MPEG version the sound's
+/// rate chooses; 0 is 192), for `push_mp3` and then `finish_mp3`.
 #[cfg(target_arch = "wasm32")]
 #[no_mangle]
-pub unsafe extern "C" fn free_pcm(ptr: *mut f32, samples: usize) {
-    drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut(
-        ptr, samples,
-    )));
+pub extern "C" fn open_mp3(kbps: u32) -> *mut Mp3Encoder {
+    Box::into_raw(Box::new(open(kbps)))
 }
 
+/// False when the encoder refuses the rate.
+///
 /// # Safety
-/// `ptr` and `samples` must describe a live allocation returned by alloc_pcm, filled with
-/// f32 values, one channel or two interleaved. It is taken over and freed here, so the host
-/// never calls free_pcm on it: a long sound is not copied a second time (`encode_owned`).
-/// `kbps` is the constant bitrate (snapped to the nearest rate of the MPEG version `rate`
-/// chooses); 0, as a host that passes only three arguments gives, is 192. `channels` 1 is
-/// mono; any other, 0 from a host that passes four, stereo.
+/// `encoder` must be live, from open_mp3. `ptr` and `samples` must describe a live allocation
+/// returned by alloc_pcm, filled with f32 values, one channel (`channels` 1) or two
+/// interleaved; the host keeps it and may fill it again.
 #[cfg(target_arch = "wasm32")]
 #[no_mangle]
-pub unsafe extern "C" fn encode_mp3(
+pub unsafe extern "C" fn push_mp3(
+    encoder: *mut Mp3Encoder,
     ptr: *mut f32,
     samples: usize,
     rate: u32,
-    kbps: u32,
     channels: u32,
-) -> *mut Vec<u8> {
-    let pcm = Box::from_raw(std::ptr::slice_from_raw_parts_mut(ptr, samples)).into_vec();
-    match encode_owned(pcm, if channels == 1 { 1 } else { 2 }, rate, kbps) {
+) -> bool {
+    let pcm = std::slice::from_raw_parts_mut(ptr, samples);
+    push(&mut *encoder, pcm, if channels == 1 { 1 } else { 2 }, rate).is_ok()
+}
+
+/// The MP3 file's handle, or null.
+///
+/// # Safety
+/// `encoder` must be live, from open_mp3; it is taken over and freed here.
+#[cfg(target_arch = "wasm32")]
+#[no_mangle]
+pub unsafe extern "C" fn finish_mp3(encoder: *mut Mp3Encoder) -> *mut Vec<u8> {
+    match finish(*Box::from_raw(encoder)) {
         Ok(bytes) => Box::into_raw(Box::new(bytes)),
         Err(_) => std::ptr::null_mut(),
     }
 }
 
 /// # Safety
-/// `handle` must be a live handle returned by encode_mp3.
+/// `handle` must be a live handle returned by finish_mp3.
 #[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn mp3_ptr(handle: *const Vec<u8>) -> *const u8 {
@@ -125,19 +146,11 @@ pub unsafe extern "C" fn mp3_ptr(handle: *const Vec<u8>) -> *const u8 {
 }
 
 /// # Safety
-/// `handle` must be a live handle returned by encode_mp3.
+/// `handle` must be a live handle returned by finish_mp3.
 #[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn mp3_len(handle: *const Vec<u8>) -> usize {
     (*handle).len()
-}
-
-/// # Safety
-/// `handle` must be returned by encode_mp3 and freed exactly once.
-#[cfg(target_arch = "wasm32")]
-#[no_mangle]
-pub unsafe extern "C" fn free_mp3(handle: *mut Vec<u8>) {
-    drop(Box::from_raw(handle));
 }
 
 #[cfg(test)]
@@ -382,6 +395,24 @@ mod tests {
                 encode_owned(pcm.clone(), channels, 44100, 128).unwrap(),
                 encode(&pcm, channels, 44100, 128).unwrap()
             );
+        }
+    }
+
+    #[test]
+    fn pieces_encode_as_one_push() {
+        for (channels, rate, kbps) in [(2u16, 44100, 192), (1, 22050, 64), (2, 48000, 320)] {
+            for frames in [0, 1, 5000, 48000] {
+                let pcm = tone(frames, channels);
+                let mut encoder = open(kbps);
+                push(&mut encoder, &mut [], channels, rate).unwrap();
+                for piece in pcm.clone().chunks_mut(1001 * usize::from(channels)) {
+                    push(&mut encoder, piece, channels, rate).unwrap();
+                }
+                assert!(
+                    finish(encoder).unwrap() == encode(&pcm, channels, rate, kbps).unwrap(),
+                    "{channels} ch {rate} Hz {frames} samples"
+                );
+            }
         }
     }
 

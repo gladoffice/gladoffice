@@ -310,7 +310,6 @@ export default {
   removeRecoveryFailed: 'Não foi possível remover a cópia de recuperação: {error}',
   unsupportedType:
     '“{name}” não é um tipo de arquivo compatível. Abra DOCX, XLSX, PPTX, PDF, Markdown ou HTML.',
-  newerRecovery: 'Há uma cópia de recuperação local mais recente de “{name}”. Restaurá-la?',
   openNamedFailed: 'Não foi possível abrir “{name}”: {error}',
   compositionOpened: '“{name}” aberto como novo vídeo.',
   compositionLeftOut: '“{name}” aberto como novo vídeo. Omitido: {items}',
@@ -534,6 +533,8 @@ export default {
   installMarkOffline: 'Funciona offline após a instalação',
   installMarkOnUse: 'Baixa no primeiro uso e depois funciona offline',
   installWithSize: 'Instalar (cerca de {size})',
+  installAppImageNote:
+    'AppImage: antes, permita a execução como programa nas propriedades do arquivo.',
   installWindowsNote:
     'Ainda sem assinatura: se o Windows exibir um aviso, escolha Mais informações › Executar assim mesmo.',
   installMetered: 'Esta conexão pode gerar cobrança de dados. Baixar cerca de {size} agora?',
@@ -601,13 +602,14 @@ export default {
   appUpdatesFailed:
     'Não foi possível verificar se há atualizações. Verifique a conexão e tente novamente.',
   appUpdatesAvailable: 'O GladOffice {version} está disponível.',
+  appUpdatesCannotReplace:
+    'O GladOffice {version} está disponível. Aqui o GladOffice não consegue substituir o próprio arquivo, então baixe a nova versão.',
   appUpdatesInstall: 'Baixar e instalar',
   appUpdatesDownload: 'Baixar',
   appUpdatesSystemUpdater:
     'O GladOffice {version} está disponível. Atualize-o com o atualizador de programas do seu sistema.',
   appUpdatesDownloading: 'Baixando o GladOffice {version}…',
-  appUpdatesReady:
-    'O GladOffice {version} será instalado na próxima vez que você iniciar o GladOffice.',
+  appUpdatesReady: 'O GladOffice {version} será instalado quando você fechar o GladOffice.',
   appUpdatesSetting: 'Atualizações',
   appUpdatesMode_auto: 'Verificar e instalar automaticamente',
   appUpdatesMode_notify: 'Verificar e me avisar',

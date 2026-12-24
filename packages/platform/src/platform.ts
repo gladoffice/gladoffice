@@ -2,6 +2,7 @@
 import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browser'
 import { awayMutations, forgetMutations, keepMutations, recentFiles } from './recent-files'
 import { equalFileContent, IndexedDbStorage } from './storage'
+import { sameBytes } from './same-bytes'
 import { isTextFile } from './text'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
 import type { RangeReader } from './write-guard'
@@ -100,6 +101,7 @@ export function copyOfficeFile(file: OfficeFile): OfficeFile {
     ...(file.form === 'folder' ? { form: 'folder' as const } : {}),
     ...(file.saveAsFirst === true ? { saveAsFirst: true as const } : {}),
     ...(file.keepsTags === true ? { keepsTags: true as const } : {}),
+    ...(file.base ? { base: file.base } : {}),
   }
 }
 
@@ -138,6 +140,25 @@ async function openTarget(
     if ((error as { name?: unknown } | null)?.name === 'NotFoundError') return undefined
     throw error
   }
+}
+
+/** Whether `disk` holds what is `known` of it, a package folder whatever its own line ends. */
+export async function sameFileContent(disk: OfficeFile, known: OfficeFile): Promise<boolean> {
+  if (sameBytes(disk.bytes, known.bytes)) return true
+  if (disk.form !== 'folder' || known.form !== 'folder') return false
+  return (await import('./folder-changes')).sameEntries(disk.bytes, known.bytes)
+}
+
+/** a network drive or a cloud folder may never answer */
+const DISK_WAIT_MS = 3000
+
+/** What `read` gives, or nothing when that takes too long. */
+async function within<T>(ms: number, read: Promise<T>): Promise<T | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => resolve(undefined), ms)
+  })
+  return Promise.race([read, late]).finally(() => clearTimeout(timer))
 }
 
 function extensionOf(name: string): string {
@@ -276,7 +297,20 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       await storage.write(mutations)
       for (const { file } of opened) kept(file.id)
     } catch (cause) {
-      if (platformError(cause, 'Keep a copy').code !== 'quota-exceeded') throw cause
+      const reason = platformError(cause, 'Keep a copy')
+      const reads = await storage.get('files', opened[0]!.file.id).then(
+        () => true,
+        () => false,
+      )
+      if (!reads) {
+        for (const { file } of opened) {
+          unkept.set(file.id, reason)
+          unstoredHandles.add(file.id)
+        }
+        return
+      }
+      // storage that still reads may hold an older copy, which a restart would open as the file
+      if (reason.code !== 'quota-exceeded') throw cause
       if (opened.length > 1) {
         for (const entry of opened) await keepOpened([entry])
         return
@@ -321,7 +355,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (handle) return (await importHandles([handle]))[0]!
     const id = imported.get(file)
     if (id) {
-      const previous = await storage.get<StoredFile>('files', id)
+      const previous = await storage.get<StoredFile>('files', id).catch(() => undefined)
       if (previous) return copyOfficeFile(previous.file)
     }
     const officeFile = await readInput(file)
@@ -391,7 +425,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     selected: (BrowserFileHandle | DirectoryHandleLike)[],
   ): Promise<OfficeFile[]> {
     if (!selected.length) return []
-    const known = await storage.all<StoredHandle>('handles')
+    const known = await storage.all<StoredHandle>('handles').catch((): StoredHandle[] => [])
     // and the files open here whose handle storage had no room for either
     for (const id of unstoredHandles) {
       const handle = handles.get(id)
@@ -455,12 +489,16 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     bytes: Uint8Array,
     /** a plain Save to the tab's own document */
     own = false,
+    /** the only contents such a Save may replace */
+    expected?: readonly Uint8Array[],
   ): Promise<Map<string, Uint8Array> | undefined> {
     await ensureWritable(handle)
     // a package folder: only the entries that changed are written; its entries as it holds
     // them now come back
-    if (isDirectoryHandle(handle))
+    if (isDirectoryHandle(handle)) {
+      if (expected) await (await import('./folder-changes')).assertFolderUnchanged(handle, expected)
       return (await import('./package-folder')).writeFolderHandle(handle, bytes)
+    }
     // no file is written over an audio project of a newer version, in any format
     // (gladaudio.md, Versions): only its project.json is read, by ranges
     const guard = await import('./write-guard')
@@ -468,8 +506,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       kind: 'file',
       name: handle.name,
       open: () => openTarget(handle, guard.blobReader, own),
+      expected,
     })
-    const writer = await handle.createWritable()
+    const writer = await handle.createWritable().catch((error: unknown) => {
+      throw guard.folderMissing(handle.name, error)
+    })
     try {
       await writer.write(new Uint8Array(bytes))
       await writer.close()
@@ -576,7 +617,16 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     let method: SaveResult['method']
     saveOptions.onWrite?.()
     if (handle) {
-      const entries = await writeTarget(handle, file.bytes, own)
+      let expected: Uint8Array[] | undefined
+      if (own && !saveOptions.replace) {
+        const base =
+          saveOptions.base === undefined
+            ? (await storage.get<StoredFile>('files', input.id).catch(() => undefined))?.file.bytes
+            : saveOptions.base
+        // the bytes to write count too: a save written though it was reported as failed
+        expected = [...(base ? [base] : []), file.bytes]
+      }
+      const entries = await writeTarget(handle, file.bytes, own, expected)
       if (entries) saveOptions.onEntries?.(entries)
       handles.set(file.id, handle)
       method = 'file-system'
@@ -629,12 +679,40 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   }
 
   /**
-   * A file's stored copy, or the file itself where storage had no room for one and its handle
-   * may be read without asking.
+   * The file on disk where another program changed it since its copy was stored, and it may be
+   * read without asking: the copy follows it.
    */
-  async function storedFile(id: string, ask = false): Promise<OfficeFile | undefined> {
+  async function changedFile(
+    id: string,
+    copy: OfficeFile,
+    quick: boolean,
+  ): Promise<OfficeFile | undefined> {
+    const stored = await storage.get<StoredHandle>('handles', id)
+    if (!stored || (!isDirectoryHandle(stored.handle) && stored.handle.writeOnly)) return undefined
+    const leave = (await stored.handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
+    if (leave !== 'granted') return undefined
+    // moved, deleted or emptied since (a save picker empties its file): the copy is what there is
+    const read = readHandle(stored.handle, id)
+    const file = await (quick ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
+    if (!file?.bytes.length || (await sameFileContent(file, copy))) return undefined
+    await keepOpened([{ file, handle: stored }])
+    handles.set(id, stored.handle)
+    return copyOfficeFile(file)
+  }
+
+  /**
+   * A file's stored copy, or the file itself where storage had no room for one and its handle
+   * may be read without asking. When the user opens it (`ask`), or with `disk`, the file on
+   * disk comes first.
+   */
+  async function storedFile(
+    id: string,
+    { ask = false, disk = ask, quick = ask }: Parameters<Platform['files']['get']>[1] = {},
+  ): Promise<OfficeFile | undefined> {
     const entry = await storage.get<StoredFile>('files', id)
     if (entry) {
+      const changed = disk ? await changedFile(id, entry.file, quick) : undefined
+      if (changed) return changed
       await recents.correct(entry)
       if (ask) await recents.opened(id, now())
       return copyOfficeFile(entry.file)
@@ -643,8 +721,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (!handle) return undefined
     if (ask) return openAway({ id, handle })
     const leave = (await handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
+    if (leave !== 'granted') return undefined
+    const read = readHandle(handle, id)
     // moved or deleted since, or on a platform that never reads a document back
-    return leave === 'granted' ? readHandle(handle, id).catch(() => undefined) : undefined
+    return (quick ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
   }
 
   /** The user opens a file kept on disk only: its copy is stored again. */
@@ -766,7 +846,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         return pending
       },
       export: (file) => visible('Export file', () => exportFile(copyOfficeFile(file))),
-      get: (id, { ask } = {}) => visible('Read file', () => storedFile(id, ask)),
+      get: (id, getOptions) => visible('Read file', () => storedFile(id, getOptions)),
       recent: (soFar) => visible('Read recent files', () => recents.list(soFar)),
       notKept: (id) => unkept.get(id),
       limitCopies: (bytes, inUse) =>

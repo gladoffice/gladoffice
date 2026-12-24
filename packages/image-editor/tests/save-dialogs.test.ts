@@ -169,11 +169,20 @@ describe('saving', () => {
     handle.saved!(file('two.psd', 'image/vnd.adobe.photoshop'))
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(notice()).toBe('')
-    // an animated GIF keeps them as frames
-    handle.saved!(file('two.gif', 'image/gif'))
-    await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(notice()).toBe('')
     handle.saved!(file('two.png', 'image/png'))
+    await vi.waitFor(() => expect(notice()).toMatch(/flat image.*PSD/))
+  })
+
+  it('a still GIF saved with a second layer says so too', async () => {
+    const { handle, notice } = await open()
+    await press('N', { ctrlKey: true, altKey: true, shiftKey: true })
+    // an AI's Save As writes one picture too
+    requests.length = 0
+    const saved = await handle.save({ format: 'gif', agent: true })
+    const [asked] = requests as { op: string; layers: unknown[] }[]
+    expect(asked!.op).toBe('encode-gif')
+    expect(asked!.layers).toHaveLength(1)
+    handle.saved!(saved)
     await vi.waitFor(() => expect(notice()).toMatch(/flat image.*PSD/))
   })
 })

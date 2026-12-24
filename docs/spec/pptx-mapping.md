@@ -38,7 +38,11 @@ Classes used in the tables:
      (R/build-slide.ts:134, options at :74). That gives `viewport.scale = 1.5`, so every
      `RenderNode.box` is already in artboard px.
    - The render tree has already done the hard work:
-     - placeholder transforms are inherited from the layout or master;
+     - placeholder transforms are inherited from the layout or master (the boxes of
+       `doc.layouts` too, `layoutPlaceholders`: PowerPoint's own layouts leave out the
+       frame of a title or body that is where the master has it; `a moved title stays a
+title, and New Slide has its boxes, on a layout whose placeholders have the master's
+frame`);
      - group `chOff`/`chExt` scaling is applied (children are group-local, R/render-tree.ts:372);
      - rotation and flips are on `PlacedBox` (R/coords.ts:95);
      - preset geometry is resolved to `cornerRadiusPx`, `polygonPoints` or `pathData`
@@ -254,6 +258,13 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
   not the raster fallback: the engine's `blipMediaRef` (E/parse.ts) points `mediaRef` at the
   SVG part, so `src` is an `image/svg+xml` data URL. Acceptance: `export then import gives
 back the SVG, not the PNG`.
+- **Alternative text:** `p:cNvPr descr` ↔ `alt`, both ways, so a picture written again (replaced,
+  or on a slide written afresh) keeps it. An equation's is its LaTeX (`equation`), and the
+  engine's own marks (`aislides-…`) are not text. A picture marked as decorative has an empty
+  `alt`, and an empty one is written with that mark. A line break is written as `&#10;`, as an
+  attribute keeps no other (`line breaks in alt text open as such and are written as
+references, and a decorative picture stays one`, `a picture's description is its alt text,
+kept when it is replaced or its slide is duplicated`).
 - **Natural size:** `naturalAspect` comes from `imageSizeFromBytes` (R/image-dpi.ts:105).
 - **EMF and WMF:** browsers cannot draw them. Rasterise them with `metafileToDataUrl`
   (`@gladoffice/docx-engine/metafile`, packages/docx-engine/src/metafile.ts:92). Pass it in as
@@ -486,6 +497,11 @@ Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimatio
 | Paragraph builds: one effect per paragraph (`paragraph`, `pgRg`) on a text box      | one effect with `byParagraph: true` (a range `st != end` or a shape that is not a text box: the whole box, approx)     | (a)                                                               |
 | Other media commands                                                                | none                                                                                                                   | (c) hard trigger                                                  |
 
+PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) is unmodelled, and its
+nearest effect is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written again
+has a Basic Zoom. Acceptance: `a Zoom stays a Zoom when another shape of its slide is written
+again` (`packages/pptx-artboard/tests/motion.test.ts`).
+
 The play order follows the main sequence:
 
 - `onClick` starts a new click step: `trigger: 'click'` and `order = step`.
@@ -493,6 +509,15 @@ The play order follows the main sequence:
 - `afterPrev` joins too: same `order`, `delay = previous delay + previous duration + own delay`.
 - `withPrev` and `afterPrev` before the first click go to `trigger: 'auto'`.
 - `durationMs` and `delayMs` copy directly.
+
+**Triggers** (2026-12-24): effects that a click on an object, or a bookmark in a clip, starts are
+sequences of their own (`nodeType="interactiveSeq"`). They do not import: the effects never play
+and what they would bring in is visible from the start. The import report lists them with their
+slide (`animation.trigger`, lost, one count per effect), and a save keeps the sequences. The one
+PowerPoint writes for every clip, a click on the clip that plays or pauses it, is not listed: the
+clip's own player does that. Acceptance (`packages/pptx-artboard/tests/motion.test.ts`): `the
+import report names the slide of a click-triggered animation, and a save keeps it`, `a clip's
+own click to play, which PowerPoint writes for every video, is no trigger`.
 
 Sounds: an effect's `p:subTnLst` sound (`p:sndTgt`) and a transition's `p:sndAc` import as
 `ElementAnimation.sound` and `Page.transitionSound` and export the same way
@@ -507,6 +532,14 @@ without its background step keeps its bldGraphic when another animation changes`
 build takes its bldGraphic along when other animations stay`, `the written build lists follow the
 schema`.
 
+### Threaded comments
+
+PowerPoint 365 keeps its comments in a part of its own (relationship `…/office/2018/10/relationships/comments`).
+They are not shown yet: the import report counts a slide's comments and replies
+(`comment.threaded`, lost), the strip says "Threaded comments (kept in the file, not shown)", and
+a save keeps the part. Acceptance: `the import report counts a slide's threaded comments of
+PowerPoint 365, and a save keeps them` (`packages/pptx-artboard/tests/comments.test.ts`).
+
 ### Hyperlinks
 
 Element links come from `getElementLink(opened, slideIndex, elementId)`
@@ -514,10 +547,10 @@ Element links come from `getElementLink(opened, slideIndex, elementId)`
 
 - `{kind:'url'}` → `{ url }`, kept only if `safeLinkUrl` (A/utils/links.ts) accepts it;
 - `{kind:'slide', slideIndex}` → `{ page: pages[slideIndex].id }`;
-- `{kind:'action'}` `firstslide`, `lastslide`, `nextslide`, `previousslide` → `{ show:
-'first' | 'last' | 'next' | 'previous' }` (a run: `href` `show:<step>`), written back as
-  the same action (editors/design-editing.md, Slide links); `lastslideviewed`, `endshow` →
-  (c) info.
+- `{kind:'action'}` `firstslide`, `lastslide`, `nextslide`, `previousslide`,
+  `lastslideviewed`, `endshow` → `{ show: 'first' | 'last' | 'next' | 'previous' |
+'last-viewed' | 'end' }` (a run: `href` `show:<step>`), written back as the same action
+  (src/show-links.ts; editors/design-editing.md, Slide links).
 
 ## Model extensions (class b)
 
@@ -545,7 +578,8 @@ everything Slides does not change keeps its bytes. Every attribute the engine re
 patches is found in either quote style (XML allows both): comments, animations, layout
 and master names, placeholders, header and footer switches, colours, pasted relationships
 and offsets, content types. Acceptance: `comments, animations, layout and master names,
-colours and footers read the same in either quote style`.
+colours and footers read the same in either quote style`. The thumbnail and `app.xml`'s lists of
+titles and links go once the deck changed (office-hidden-data.md, Every changed save).
 
 Export › PowerPoint (and the workspace control's `exportAs('pptx')`) of such a deck writes
 through the same save onto the package, so what the editor shows but cannot edit (a
@@ -575,7 +609,28 @@ layout`.
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
 - **Save** (`savePptxOnto(doc, base)`), on the parsed base package:
   1. Slides no page comes from are deleted; slides are moved into page order
-     (`deleteSlide`, `moveSlide`). A page without a source (new, duplicated or pasted)
+     (`deleteSlide`, `moveSlide`). What pointed at a deleted slide goes with it, since
+     PowerPoint repairs a file with a relationship to a part it has not got: click and hover
+     links on slides, notes, layouts, masters and in SmartArt (their text, shape or picture
+     stays), its places in custom shows, sections and the outline view, and a slide zoom, which becomes its picture
+     (`deleting a slide others link to leaves no link to it, and keeps the text that was
+linked`; engine: `removes what pointed at the slide elsewhere, and keeps its text, shapes and
+pictures`, `removes the links to the slide from SmartArt and its place in the outline view`).
+     So a link counts as part of the snapshot only when the snapshot has its page: a slide
+     deleted, saved and brought back by Undo has its links written again (`a slide deleted,
+saved and brought back has the links to it again`). A page that is a copy of a slide of the original (Duplicate, or Paste in the
+     same deck) starts as a copy of that slide (`duplicateSlide`, without its notes and
+     comments), and the page's changes are saved onto it as onto any slide: what the page
+     does not hold stays (SmartArt, click triggers, hover links, End Show actions, a chart's
+     workbook). A page does not say what it was copied from: its elements are paired with
+     those of each slide on its layout by type and name, and it is a copy of the slide with
+     the most pairs that differ at most in their frame, when these are at least half of the
+     slide's own elements (`copiedFrom`); one changed more is written as a new page, and
+     loses those parts, as a renamed element of a copy loses its own (`a duplicated slide keeps
+them when an element was added, one removed and others moved before the save`, `a duplicated slide keeps its SmartArt, triggers, hover links, show
+actions and workbooks`, `a duplicated slide keeps its comments apart from those of its
+original`, `a duplicated slide names no comments part of PowerPoint 365 it has not got`, `a new
+slide with the elements of another by type and name, their content changed, is written afresh`). Another page without a source (new, or pasted from another deck)
      becomes a new slide after the previous one, on the layout `Page.layout` names when
      the package has that layout (`insertSlideWithLayout`; the layout's empty
      placeholders are not kept, the page's own are written, as that layout's: below). A
@@ -614,11 +669,16 @@ it`, `a macro-enabled deck with no slides keeps its VBA project when slides are 
      their stacking position (`reorderElement`). New shapes take the next free
      `p:cNvPr id` of the slide, group children included (`nextCNvPrId`; `an added
 table gets a shape id no shape on the slide has, group children included`). Background, notes, transition and
-     hidden are written only when they differ from the snapshot. A picture changed only
-     in its frame (moved, resized, turned) is not written again: its original shape's
-     `xfrm` moves by the change in place, so a chart, an OLE object or an SVG picture
-     stays what it is (`a moved or resized chart keeps its chart, only its frame
-changes`, `a moved object without a picture stays on its slide`). A text box on the
+     hidden are written only when they differ from the snapshot. A picture or a chart
+     changed only in its frame (moved, resized, turned) or its animations is not written
+     again: its original shape's `xfrm` moves by the change in place, so a chart keeps its
+     embedded workbook, style and colour parts, and an OLE object or an SVG picture stays
+     what it is (`a moved or resized chart keeps its chart, only its frame
+changes`, `a moved, resized or animated Office chart keeps its workbook and its chart part`,
+     `a moved object without a picture stays on its slide`). A chart changed in more (its
+     data, its look) is written again without a workbook: the old one would contradict it.
+     The save's notice says so when it had one (`a chart whose data changed is written without
+its old workbook, and the save says so`). A text box on the
      slide whose only change is typed text (the same paragraphs, each run formatted as
      before, in its frame) is not written again either, when its original shape's runs
      spell the text it had and the typing in each paragraph falls inside one of them, inside
@@ -786,7 +846,12 @@ the save`, `a slide with a bare ampersand stops the save, a reference does not`.
   page on request (SVG and WebP become PNG; a worker has no `Image`). Where workers are
   missing, or the worker fails, saves run on the page from the base the page also
   keeps. Acceptance: `saves in the worker and falls back to the page when it fails`
-  (unit), and every Slides save E2E runs through the worker.
+  (unit), and every Slides save E2E runs through the worker. The page sends a plain copy of
+  the document made in one step (`plainCopy`): the same data as a JSON copy, but never the
+  JSON text, which took over a second for a deck with tens of MB of pictures. Acceptance:
+  `a Slides open and save copy the deck without writing it as JSON` (`mount.test.ts`), `a
+plain copy holds what a JSON copy holds, in the same order, without making the text`
+  (`packages/artboard/src/utils/plain-copy.test.ts`).
 - A deck without a source (blank, template, `.glad`) exports from a blank package as
   before.
 - The corpus sweep (`CORPUS_DIRS`) also checks: import, then save onto the original
@@ -1016,7 +1081,8 @@ file. The editor's toast (Export › PowerPoint, where it is the closing toast i
 "Exported", and a save onto a .pptx, the save worker's included) says both in one:
 `{count} elements could not be exported to PowerPoint` and `PowerPoint plays {count}
 animation effects as others or leaves them out` (each effect counted once, as
-`exportLosses` lists them; `export/pptx-notice.ts`). A recovery capture says nothing, and
+`exportLosses` lists them; `export/pptx-notice.ts`), and, on a save onto a .pptx,
+`Changed charts saved without their Excel data: {count}` (Saving onto the original). A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture
 already wrote those slides): `saving onto a PowerPoint file says when it plays animations as
 others`, `mount.test.ts`. An element without a name of its own is written under PowerPoint's default name

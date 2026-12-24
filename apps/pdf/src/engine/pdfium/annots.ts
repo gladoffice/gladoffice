@@ -195,7 +195,7 @@ export function newAnnotName(): string {
   return `otp-${hex()}-${hex()}`;
 }
 
-function readOpacity(doc: PdfDocument, annot: number): number {
+export function readOpacity(doc: PdfDocument, annot: number): number {
   const m = doc.m;
   return withAlloc(m, 4, (p) => (m.EPDFAnnot_GetOpacity(annot, p) ? readI32(m, p) / 255 : 1));
 }
@@ -310,7 +310,7 @@ function writeCallout(doc: PdfDocument, annot: number, box: Rect, line: Point[],
 type Margins = [number, number, number, number];
 
 /** A FreeText's /RD: the box inside a /Rect widened for its callout line (zeros without one). */
-function rectDifferences(doc: PdfDocument, annot: number): Margins {
+export function rectDifferences(doc: PdfDocument, annot: number): Margins {
   const m = doc.m;
   return withAlloc(m, 16, (p) =>
     m.EPDFAnnot_GetRectangleDifferences(annot, p, p + 4, p + 8, p + 12)
@@ -613,7 +613,7 @@ export function createAnnotation(
           m.EPDFAnnot_SetIntent(annot, 'FreeTextCallout');
           m.EPDFAnnot_SetLineEndings(annot, LINE_ENDING.None, LINE_ENDING.OpenArrow);
         }
-        drawFreeText(doc, annot, spec.color ?? null);
+        drawFreeText(doc, pageIndex, annot, spec.color ?? null, true);
         break;
       }
       case ANNOT.SQUARE:
@@ -872,7 +872,7 @@ export function updateAnnotation(
         );
     }
     setStr(doc, annot, 'M', pdfDate());
-    if (freeText) drawFreeText(doc, annot, stroke);
+    if (freeText) drawFreeText(doc, pageIndex, annot, stroke, patch.contents !== undefined);
     else if (subtype !== ANNOT.STAMP) m.EPDFAnnot_GenerateAppearance(annot);
   });
 }

@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Descargarla",
-          "text": "Pulsen **Descargas y almacenamiento** en la barra superior. La columna «Aplicación de escritorio» ofrece un instalador para Windows y dos descargas para Linux, una AppImage y un `.deb`, con su sistema en primer lugar."
+          "text": "Pulsen **Descargas y almacenamiento** en la barra superior. La columna «Aplicación de escritorio» ofrece un instalador para Windows y dos descargas para Linux, un `.deb` para Debian y Ubuntu y una AppImage para otros sistemas, con su sistema en primer lugar."
         },
         {
           "title": "En Windows",
@@ -18,7 +18,7 @@
         },
         {
           "title": "En Linux",
-          "text": "Instalen el `.deb` con su gestor de software, o ejecuten `sudo apt install ./GladOffice-linux-amd64.deb` en la carpeta donde lo descargaron. El paquete añade el repositorio de paquetes de GladOffice para que el actualizador del sistema mantenga la aplicación al día; si antes se lo preguntan, pueden decir que no. Una AppImage no necesita instalación: hagan el archivo ejecutable y ábranlo."
+          "text": "Instalen el `.deb` con su gestor de software, o ejecuten `sudo apt install ./GladOffice-linux-amd64.deb` en la carpeta donde lo descargaron. El paquete añade el repositorio de paquetes de GladOffice para que el actualizador del sistema mantenga la aplicación al día; si antes se lo preguntan, pueden decir que no. Una AppImage no necesita instalación: permitan en las propiedades del archivo, o con `chmod +x GladOffice-linux-x86_64.AppImage`, que se ejecute como programa, y después ábranla."
         }
       ],
       "list": [

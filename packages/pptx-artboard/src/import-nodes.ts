@@ -16,7 +16,6 @@ import {
   textParagraphs,
   linkHref,
   safeLinkUrl,
-  slideStep,
   uid,
   type CanvasElement,
   type GroupElement,
@@ -25,6 +24,7 @@ import {
   type LineElement,
 } from '@gladoffice/artboard/model'
 import {
+  decodeNumericCharRefs,
   elementSpid,
   type PictureElement as PptxPicture,
   type SlideElement,
@@ -51,6 +51,7 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { tableFrom, type ImportedCell } from './table'
 import { keepTableStyle, styledTable } from './table-styles'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
+import { stepOfAction } from './show-links'
 import { EMU_PER_PX } from './units'
 import { pictureRecolor } from './recolor'
 import { frameFields } from './frame'
@@ -653,10 +654,8 @@ export function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement 
   const link = ctx.links.get(node.sourceId)
   if (el && link) {
     if (link.kind === 'action') {
-      // first, last, next and previous slide are slide steps; last viewed and end show are not kept
-      const step = slideStep(link.action.replace(/slide$/, ''))
-      if (step && link.action.endsWith('slide')) el.link = { show: step }
-      else note(ctx, 'link.action', 'approx')
+      const step = stepOfAction(link.action)
+      if (step) el.link = { show: step }
     } else if (link.kind === 'slide') {
       const page = ctx.pageIds[link.slideIndex]
       if (page) el.link = { page }
@@ -669,16 +668,18 @@ export function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement 
     const zoom = zoomOf(src)
     if (zoom) el.zoom = zoom
   }
-  // an equation GladOffice saved: a picture named Equation, its LaTeX the alternative text
-  if (
-    el?.type === 'image' &&
-    src?.type === 'picture' &&
-    /^Equation\b/.test(src.name ?? '') &&
-    src.descr
-  )
-    el.equation = src.descr
+  // an equation GladOffice saved: a picture named Equation, its LaTeX the alternative text;
+  // the engine's own marks (ink, its charts and 3D models) are not text for a reader
+  if (el?.type === 'image' && src?.descr) {
+    const descr = decodeNumericCharRefs(src.descr)
+    if (src.type === 'picture' && /^Equation\b/.test(src.name ?? '')) el.equation = descr
+    else if (!descr.startsWith('aislides-')) el.alt = descr
+  } else if (el?.type === 'image' && src?.type === 'picture' && isDecorative(src)) el.alt = ''
   return el
 }
+
+const isDecorative = (src: SlideElement) =>
+  /<\w+:decorative\b[^>]*\bval="(?:1|true)"/.test(src.anchor?.originalXml ?? '')
 
 /**
  * A linked picture that is a zoom: PowerPoint's slide or section zoom (whose fallback

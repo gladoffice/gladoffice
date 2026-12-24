@@ -3,6 +3,7 @@
 // part that exists (an unreferenced dangling one is dropped), relationship ids are unique.
 import { append, attr, children, decode, parse, serialize, setAttr, touch, type El } from './xml'
 import { escapeAttribute, officeRelationshipKind, resolveTarget } from './opc'
+import { SIGNATURE_PART } from './has-signature'
 export { resolveTarget }
 
 const O = 'application/vnd.openxmlformats-officedocument.'
@@ -162,6 +163,12 @@ export function repairPackageParts(
         overrides.set(part.toLowerCase(), el)
         overrides.set(unescaped.toLowerCase(), el)
       }
+    } else if (
+      /\.digital-signature-origin$/.test(attr(el, 'ContentType') ?? '') &&
+      ![...names].some((name) => SIGNATURE_PART.test(name))
+    ) {
+      root.kids.splice(root.kids.indexOf(el), 1)
+      dirty = true
     } else if (el.name.endsWith('Default'))
       defaults.add(decode(attr(el, 'Extension') ?? '').toLowerCase())
   }

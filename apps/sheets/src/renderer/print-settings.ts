@@ -9,6 +9,7 @@
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookPagePrintSettings } from '../shared/desktop-api'
 import type { HeaderFooterParts, PageSetupJournalState, StructuralJournalOp } from './edit-journal'
+import { regionPaperSize } from './paper-sizes'
 import { fileRangeToScreenRange, fileToScreen } from './view-transform'
 
 export interface PrintMargins {
@@ -52,6 +53,9 @@ export interface EffectivePageSetup {
   readonly printAreas: readonly string[]
   /// Rows repeated at the top of every page ("1:2"), or null.
   readonly printTitles: string | null
+  /// Manual page breaks: the 0-based row or column each new page starts with.
+  readonly rowBreaks?: readonly number[]
+  readonly colBreaks?: readonly number[]
   /// The odd-page (default) header/footer.
   readonly header: HeaderFooterParts | null
   readonly footer: HeaderFooterParts | null
@@ -193,7 +197,7 @@ export function resolveEffectivePageSetup(
       : null
   return {
     orientation: journal.orientation ?? file?.orientation ?? 'portrait',
-    paperSize: journal.paperSize ?? file?.paperSize ?? 9,
+    paperSize: journal.paperSize ?? file?.paperSize ?? regionPaperSize(),
     scale: journal.scale ?? file?.scale ?? 100,
     fitToWidth,
     fitToHeight,

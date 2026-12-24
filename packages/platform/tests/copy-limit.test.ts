@@ -129,9 +129,17 @@ it('a file changed on disk since keeps its copy, also after it was opened again 
   // of the same length, but later than the copy
   disk.set('edited.txt', 'abcdefghij')
   changed.set('edited.txt', 1000)
+  // the file may not be read without asking: the copy opens, no newer than it was
+  permission = 'prompt'
   await platform.files.get('edited', { ask: true })
+  permission = 'granted'
+  await platform.files.get('emptied', { ask: true })
   await limit(1)
   expect(await copies()).toEqual(['edited', 'emptied'])
+  // read, its copy is what the disk holds
+  await platform.files.get('edited', { ask: true })
+  await limit(1)
+  expect(await copies()).toEqual(['emptied'])
 })
 
 it('the desktop app compares sizes only, as its files tell no date', async () => {

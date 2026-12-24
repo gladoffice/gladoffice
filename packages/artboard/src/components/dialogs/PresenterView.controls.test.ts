@@ -7,8 +7,9 @@
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import { createDocument, createPage } from '../../utils/factory'
+import { createDocument, createPage, createShape } from '../../utils/factory'
 import { locale } from '../../i18n/locale.svelte'
+import type { ElementLink } from '../../types'
 import { ui } from '../uiState.svelte'
 import PresenterView from './PresenterView.svelte'
 
@@ -229,6 +230,90 @@ describe('presenter view controls', () => {
     // the click goes full screen; it does not turn the page
     expect(shownIndex()).toBe('0')
     Reflect.deleteProperty(document.documentElement, 'requestFullscreen')
+  })
+
+  const fullScreenPage = () =>
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: document.documentElement,
+    })
+  /** the first slide with one linked shape */
+  const linked = (link: ElementLink) =>
+    editor.mapDocument((d) => (d.pages[0]!.elements = [{ ...createShape({ id: 'link' }), link }]), {
+      noHistory: true,
+    })
+  const theirLink = () => document.querySelector('[data-audience-slide] [data-el-id="link"]')
+  const myLink = () => console_().querySelector('[data-presenter-slide] [data-el-id="link"]')
+
+  // docs/spec/editors/presentation.md, Presenter view, Links
+  it('a link in the presenter window goes to its slide in both windows', async () => {
+    editor.mapDocument((d) => (d.pages[2]!.hidden = true), { noHistory: true })
+    for (const [link, to] of [
+      [{ page: editor.doc.pages[2]!.id }, '2'],
+      [{ show: 'last' }, '3'],
+      [{ show: 'next' }, '1'],
+      [{ page: 'deleted' }, '0'],
+    ] as [ElementLink, string][]) {
+      linked(link)
+      await start()
+      // the pen draws over a link
+      press(byLabel('Pen'))
+      press(myLink())
+      expect(shownIndex()).toBe('0')
+      press(byLabel('Pen'))
+      press(myLink())
+      expect(shownIndex()).toBe(to)
+      expect(console_().textContent).toContain(`Notes ${Number(to) + 1}`)
+      void unmount(app!)
+      app = null
+    }
+  })
+
+  it('Last Slide Viewed and End Show links work in the presenter window', async () => {
+    linked({ show: 'last-viewed' })
+    await start()
+    press(myLink())
+    expect(shownIndex()).toBe('0')
+    for (const k of ['End', 'Home']) window.dispatchEvent(new KeyboardEvent('keydown', { key: k }))
+    flushSync()
+    expect(shownIndex()).toBe('0')
+    press(myLink())
+    expect(shownIndex()).toBe('3')
+    void unmount(app!)
+    app = null
+    linked({ show: 'end' })
+    await start()
+    press(myLink())
+    expect(ui.presenter).toBe(false)
+  })
+
+  it('a link on the audience page goes to its slide once it is full screen', async () => {
+    linked({ show: 'last' })
+    await start()
+    press(theirLink())
+    expect(shownIndex()).toBe('0')
+    fullScreenPage()
+    press(byLabel('Laser pointer'))
+    press(theirLink())
+    expect(shownIndex()).toBe('0')
+    press(byLabel('Laser pointer'))
+    press(theirLink())
+    expect(shownIndex()).toBe('3')
+  })
+
+  it('a web link opens from the window clicked', async () => {
+    linked({ url: 'https://example.com/' })
+    await start()
+    const theirs = vi.fn()
+    Object.assign(presenter, { open: theirs })
+    open.mockClear()
+    press(myLink())
+    expect(theirs).toHaveBeenCalledWith('https://example.com/', '_blank', 'noopener')
+    expect(open).not.toHaveBeenCalled()
+    fullScreenPage()
+    press(theirLink())
+    expect(open).toHaveBeenCalledWith('https://example.com/', '_blank', 'noopener')
+    expect(shownIndex()).toBe('0')
   })
 
   it('the slides page takes the keys from a field that had the focus', async () => {

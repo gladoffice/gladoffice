@@ -42,7 +42,8 @@ Many subpath exports (see `package.json`); the ones that matter:
   (docs/spec/accessibility.md, No trap).
 - `./svelte/ViewTools.svelte`: Hand and Zoom before a zoom group's Zoom out, Zoom's mode in a
   long-press menu (the image editor and SVG; docs/spec/editors.md, View tools); `ZoomGroup`
-  re-exports it, so it loads with the group. `./press-menu`: the long press that opens a
+  re-exports it, so it loads with the group. `./long-press`: a finger held still
+  as a right click (the design canvas, the 3D outliner, the Sheets grid). `./press-menu`: the long press that opens a
   button's menu (`pressStep`, the pure state machine; `startPress`), used by it and by the image
   editor's rail flyouts.
 - `./zoom-keys`: the zoom keys of Music, the image editor and SVG (`zoomKey`, `editorZoomKey`;

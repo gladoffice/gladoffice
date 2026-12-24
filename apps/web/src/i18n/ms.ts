@@ -309,7 +309,6 @@ export default {
   removeRecoveryFailed: 'Tidak dapat mengalih keluar salinan pemulihan: {error}',
   unsupportedType:
     '“{name}” bukan jenis fail yang disokong. Buka DOCX, XLSX, PPTX, PDF, Markdown atau HTML.',
-  newerRecovery: 'Salinan pemulihan setempat yang lebih baharu untuk “{name}” tersedia. Pulihkan?',
   openNamedFailed: 'Tidak dapat membuka “{name}”: {error}',
   compositionOpened: '“{name}” dibuka sebagai video baharu.',
   compositionLeftOut: '“{name}” dibuka sebagai video baharu. Ditinggalkan: {items}',
@@ -530,6 +529,7 @@ export default {
   installMarkOffline: 'Berfungsi di luar talian selepas dipasang',
   installMarkOnUse: 'Dimuat turun pada penggunaan pertama, kemudian berfungsi di luar talian',
   installWithSize: 'Pasang (kira-kira {size})',
+  installAppImageNote: 'AppImage: benarkan dahulu ia dijalankan sebagai program dalam sifat fail.',
   installWindowsNote:
     'Belum ditandatangani: jika Windows memberi amaran, pilih Maklumat lanjut › Jalankan juga.',
   installMetered: 'Sambungan ini mungkin dikenakan caj data. Muat turun kira-kira {size} sekarang?',
@@ -595,13 +595,14 @@ export default {
   appUpdatesCurrent: 'GladOffice sudah dikemas kini.',
   appUpdatesFailed: 'Tidak dapat menyemak kemas kini. Semak sambungan anda dan cuba lagi.',
   appUpdatesAvailable: 'GladOffice {version} tersedia.',
+  appUpdatesCannotReplace:
+    'GladOffice {version} tersedia. GladOffice tidak dapat menggantikan failnya sendiri di sini, jadi muat turun versi baharu.',
   appUpdatesInstall: 'Muat turun dan pasang',
   appUpdatesDownload: 'Muat turun',
   appUpdatesSystemUpdater:
     'GladOffice {version} tersedia. Kemas kininya dengan pengemas kini perisian sistem anda.',
   appUpdatesDownloading: 'Memuat turun GladOffice {version}…',
-  appUpdatesReady:
-    'GladOffice {version} akan dipasang pada kali seterusnya anda memulakan GladOffice.',
+  appUpdatesReady: 'GladOffice {version} akan dipasang apabila anda menutup GladOffice.',
   appUpdatesSetting: 'Kemas kini',
   appUpdatesMode_auto: 'Semak dan pasang secara automatik',
   appUpdatesMode_notify: 'Semak dan beritahu saya',

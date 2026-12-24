@@ -4,8 +4,9 @@
 import { writePsdUint8Array, type Layer as PsdLayer, type Psd } from 'ag-psd'
 import { zlibSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import { riffChunk, riffWebp, writeAnimatedWebp } from '@gladoffice/platform/animated-image'
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
-import { lossesOf } from '../src/formats/losses'
+import { lossesOf, toldBy } from '../src/formats/losses'
 import { pngLosses } from '../src/formats/png-info'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { ascii, avifFile, box, icc, jpegFile, page, tiffBlock } from './file-parts'
@@ -19,6 +20,20 @@ const pngOf = (depth: number, ...chunks: Uint8Array[]) => {
   return png
 }
 const iccp = (profile: Uint8Array) => pngChunk('iCCP', concat([ascii('P\0\0'), zlibSync(profile)]))
+
+const losslessWebp = (webp: Uint8Array) => !!toldBy(webp).chosen
+
+it('a lossless WebP is told by its picture chunk, in an animation by a frame', () => {
+  for (const [chunk, lossless] of [
+    ['VP8L', true],
+    ['VP8 ', false],
+  ] as const) {
+    const webp = riffWebp([riffChunk(chunk, [1, 2, 3])])
+    expect(losslessWebp(webp)).toBe(lossless)
+    expect(losslessWebp(writeAnimatedWebp([{ webp, delay: 50 }], 4, 4, 0))).toBe(lossless)
+  }
+  expect(losslessWebp(still)).toBe(false)
+})
 
 describe('lossesOf', () => {
   it('a multi-page TIFF, an animated AVIF, 16 bits and AVIF metadata are named', async () => {
@@ -142,6 +157,37 @@ describe('a PSD', () => {
       pixels,
     )
     expect(decodePsd(ours).loses).toEqual([])
+  })
+
+  it('a PSD names Fill opacity, Blend If, mask density and feather, and parts outside', () => {
+    expect(psd({ fillOpacity: 0.4 })).toEqual(['fill'])
+    expect(psd({ fillOpacity: 1 })).toEqual([])
+    const all = [0, 0, 255, 255]
+    const blendingRanges = (dest: number[], channel = all) => ({
+      compositeGrayBlendSource: all,
+      compositeGraphBlendDestinationRange: dest,
+      ranges: [{ sourceRange: all, destRange: channel }],
+    })
+    expect(psd({ blendingRanges: blendingRanges([120, 160, 255, 255]) })).toEqual(['blendIf'])
+    expect(psd({ blendingRanges: blendingRanges(all, [0, 0, 90, 90]) })).toEqual(['blendIf'])
+    // what Photoshop writes for a layer without Blend If
+    expect(psd({ blendingRanges: blendingRanges(all) })).toEqual([])
+    const mask = { top: 0, left: 0, right: 4, bottom: 4, defaultColor: 0, imageData: pixels }
+    expect(psd({ mask: { ...mask, userMaskDensity: 0.5 } })).toEqual(['maskEdges'])
+    expect(psd({ mask: { ...mask, userMaskFeather: 8 } })).toEqual(['maskEdges'])
+    expect(psd({ mask: { ...mask, userMaskDensity: 1, userMaskFeather: 0 } })).toEqual([])
+    expect(psd({ left: -1 })).toEqual(['outside'])
+    expect(psd({ top: 2 })).toEqual(['outside'])
+    // nothing to see out there: no loss
+    expect(psd({ left: 2, imageData: solid(4, 4, [0, 0, 0, 0]) })).toEqual([])
+    // a group's own settings count too
+    expect(
+      psd({
+        imageData: undefined,
+        children: [{ name: 'in', imageData: pixels }],
+        fillOpacity: 0.5,
+      }),
+    ).toEqual(['fill'])
   })
 
   it('a 16-bit PSD is named', () => {

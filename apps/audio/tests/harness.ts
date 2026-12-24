@@ -85,7 +85,13 @@ export function pickNext(file: File) {
   })
 }
 
-export const ui: { host: HTMLElement; handle: EditorHandle | undefined; ctx: EditorContext } = {
+export const ui: {
+  host: HTMLElement
+  handle: EditorHandle | undefined
+  ctx: EditorContext
+  /** the recorder `stubMicrophone` gave */
+  recorder?: { stop(): void }
+} = {
   host: undefined!,
   handle: undefined,
   ctx: undefined!,
@@ -225,11 +231,19 @@ export function stubMicrophone(
   vi.stubGlobal(
     'MediaRecorder',
     class {
+      constructor() {
+        ui.recorder = this
+      }
+      state = 'inactive'
       mimeType = 'audio/wav'
       ondataavailable: ((e: { data: Blob }) => void) | null = null
       onstop: (() => void) | null = null
-      start() {}
+      start() {
+        this.state = 'recording'
+      }
       stop() {
+        if (this.state === 'inactive') return
+        this.state = 'inactive'
         this.ondataavailable?.({ data: new Blob([take.slice()]) })
         this.onstop?.()
       }

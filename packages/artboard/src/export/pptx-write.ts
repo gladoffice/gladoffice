@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Every PowerPoint write embeds the fonts the document's setting chooses (font-embedding.md)
 // and carries the document's Info (document-info.md; the same bytes when the file holds it).
-import type { EditorConfig } from '../components/config'
+import type { ArtboardDocument } from '../types'
 
-type PptxWrite = NonNullable<EditorConfig['toPptx']>
+type PptxWrite<T> = (doc: ArtboardDocument) => Promise<T>
 
 /**
  * `write` with the fonts and the Info. `onto`: it writes onto the PowerPoint file the deck was
@@ -11,7 +11,7 @@ type PptxWrite = NonNullable<EditorConfig['toPptx']>
  * them; a fresh file has none to clear.
  */
 export const withFontsAndInfo =
-  (write: PptxWrite, onto: boolean): PptxWrite =>
+  <T extends { bytes: Uint8Array }>(write: PptxWrite<T>, onto: boolean): PptxWrite<T> =>
   async (doc) => {
     let written = await write(doc)
     if (doc.fonts) {

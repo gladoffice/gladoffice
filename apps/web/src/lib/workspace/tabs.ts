@@ -32,7 +32,7 @@ import {
 import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
-import { captureTab, restoredFrom, saveTab } from './save'
+import { captureTab, noteBase, restoredFrom, saveTab } from './save'
 import { contentDigest } from './editor'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../../doc-name'
 import { currentLang, t } from '../../i18n/runtime.svelte'
@@ -263,6 +263,8 @@ export async function reopenUnsaved(
     next.saveAsFirst = tab.saveAsFirst
     next.versionKept = tab.versionKept
     next.firstReplaced = tab.firstReplaced
+    next.base = tab.base ?? Promise.resolve(own.bytes)
+    void noteBase(next)
   }
   return next
 }
@@ -362,7 +364,7 @@ export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<
   if (!choice?.editors.includes(kind)) return
   const open = workspace.tabs.find((tab) => tab.file?.id === file.id)
   if (open) {
-    if (open.kind === kind) activate(open.id)
+    if (open.kind === kind) await openFile(file, { kind })
     else await openWith(open, kind, true)
     return
   }
@@ -566,8 +568,9 @@ export function createTab(
       name: file.name,
       lastModified: file.lastModified,
       size: file.bytes.byteLength,
-      digest: contentDigest(file.bytes),
+      digest: contentDigest(tab.file!.bytes),
     }
+  void noteBase(tab)
   // only formats two editors open need the original (a copy of each would double memory)
   if (file && !saved && editorChoiceFor(file.name)) tab.source = copyOfficeFile(file)
   workspace.tabs.push(tab)

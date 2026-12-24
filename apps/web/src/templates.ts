@@ -2,6 +2,9 @@
 // Office templates open as new documents, as Office does (docs/spec/architecture.md,
 // File formats): the package's main part becomes a document, under a new id and name.
 import type { OfficeFile } from '@gladoffice/platform'
+import { isProtectedPackage } from '@gladoffice/platform/compound-file'
+import { openErrorText } from '@gladoffice/ui/open-errors'
+import { currentLang } from './i18n/runtime.svelte'
 
 const OOXML = 'application/vnd.openxmlformats-officedocument'
 type Template = { ext: string; from: string; to: string; mimeType: string; plain?: string }
@@ -50,6 +53,7 @@ export const isTemplate = (name: string) => extension(name) in TEMPLATES
 export async function fromTemplate(file: OfficeFile): Promise<OfficeFile> {
   const template = TEMPLATES[extension(file.name)]
   if (!template) return file
+  if (isProtectedPackage(file)) throw new Error(await openErrorText(currentLang(), 'needsPassword'))
   const [{ unzipSync, zipSync, strFromU8, strToU8 }, { assertZipInflatesWithinLimits }] =
     await Promise.all([import('fflate'), import('@gladoffice/zip-gate')])
   // the engines' zip bomb limits, before anything is inflated in memory

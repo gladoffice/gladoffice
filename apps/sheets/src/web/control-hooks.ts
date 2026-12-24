@@ -28,6 +28,9 @@ export const SHEETS_EXPORT_FORMATS: readonly SaveFormat[] = [
 const FORMULAS_PENDING =
   'The formulas were still calculating after 30 seconds; the PDF shows the results the grid had then.'
 
+const VISUALS_MISSING =
+  'Some charts or pictures were not ready and are missing from the PDF; export again.'
+
 const opening = () => new AgentSurfaceError('stale', 'The workbook is still opening.')
 
 export function sheetsControlHooks(
@@ -66,10 +69,14 @@ export function sheetsControlHooks(
           options?.onProgress?.({ done, total }),
         )
         const pdf = file(request.fileName, bytes, 'application/pdf')
-        return request.formulasPending ? { ...pdf, notices: [FORMULAS_PENDING] } : pdf
+        const notices = [
+          ...(request.formulasPending ? [FORMULAS_PENDING] : []),
+          ...(request.visualsMissing ? [VISUALS_MISSING] : []),
+        ]
+        return notices.length ? { ...pdf, notices } : pdf
       }
       if (format === 'csv' || format === 'tsv') {
-        const request = actions().csvExportRequest(format)
+        const request = await actions().csvExportRequest(format)
         if (!request) throw opening()
         if (typeof request === 'string') throw new AgentSurfaceError('invalid', request)
         const { mimeType } = SHEETS_EXPORT_FORMATS.find((entry) => entry.id === format)!

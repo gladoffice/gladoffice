@@ -93,7 +93,8 @@ Acceptance criteria:
 - `Svelte context menu supports keyboard, touch and viewport placement`
 - `Svelte context menu opened with the mouse focuses no entry until an arrow key`
 - `Docs context menu shows the focus ring only when opened from the keyboard, inside the item`
-  (`e2e/web/docs-context-menu.spec.ts`)
+  (Chromium) and `Docs context menu opened with the mouse shows no focus ring until an arrow key`
+  (every browser; both `e2e/web/docs-context-menu.spec.ts`)
 - `Svelte context menu reclamps measured growth and submenus and releases observers`
 - `Svelte context menu preserves focused entries in all 21 languages`
 - `Svelte context menu closes once and releases editor and window listeners`

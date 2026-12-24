@@ -10,5 +10,8 @@
   "localWarning": "Permita apenas endereços inseridos por você, como o de um servidor local de modelos de IA.",
   "permissionTitle": "Permitir esta ação do agente?",
   "permissionLead": "Um agente local de IA pede permissão:",
-  "projectFolder": "O GladOffice não usa sua pasta pessoal, pastas acima dela nem pastas ocultas. Escolha uma pasta de projeto."
+  "projectFolder": "O GladOffice não usa sua pasta pessoal, pastas acima dela nem pastas ocultas. Escolha uma pasta de projeto.",
+  "pageStopped": "O GladOffice parou de funcionar várias vezes. Tentar abri-lo novamente?",
+  "tryAgain": "Tentar novamente",
+  "close": "Fechar"
 }

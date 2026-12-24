@@ -10,11 +10,24 @@ const MP3_RATES = [
   [44100, 48000, 32000], // MPEG 1
 ]
 
+/** an ADTS header's rates, by index */
+const ADTS_RATES = [
+  96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350,
+]
+const MPEG1_KBPS = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
+const MPEG1_LAYER2_KBPS = [0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384]
+const MPEG2_KBPS = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]
+
 const text = (b: Uint8Array, at: number, n: number) =>
   String.fromCharCode(...b.subarray(at, at + n))
 
-/** the rate, or undefined when the header says nothing we know */
-export function sniffRate(b: Uint8Array): number | undefined {
+/**
+ * The rate, or undefined when the header says nothing we know. An AAC's of 24 kHz or less may
+ * be the core's of an HE-AAC, half the rate it plays at, and decoding at it would lose the
+ * treble: it is given only with `core`
+ */
+export function sniffRate(b: Uint8Array, core = false): number | undefined {
+  const aac = (rate = 0) => (core || rate > 24000 ? rate || undefined : undefined)
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
   if (b.length < 32) return undefined
   if (text(b, 0, 4) === 'fLaC') return (b[18]! << 12) | (b[19]! << 4) | (b[20]! >> 4)
@@ -33,19 +46,60 @@ export function sniffRate(b: Uint8Array): number | undefined {
   // MP4: the first audio sample entry carries the rate as 16.16
   for (const entry of ['mp4a', 'alac', 'Opus', 'fLaC']) {
     const at = indexOf(b, entry, 4)
-    if (at > 0 && at + 30 < b.length && text(b, 4, 4) === 'ftyp') return view.getUint16(at + 28)
+    if (at > 0 && at + 30 < b.length && text(b, 4, 4) === 'ftyp') {
+      const rate = view.getUint16(at + 28) || trackRate(b, at)
+      return entry === 'mp4a' ? aac(rate) : rate
+    }
   }
-  // MP3: past an ID3v2 tag, the first frame header
+  // past an ID3v2 tag
   let at = 0
   if (text(b, 0, 3) === 'ID3') at = 10 + ((b[6]! << 21) | (b[7]! << 14) | (b[8]! << 7) | b[9]!)
-  for (const end = Math.min(b.length - 4, at + 65536); at < end; at++)
-    if (b[at] === 0xff && (b[at + 1]! & 0xe0) === 0xe0) {
-      const version = (b[at + 1]! >> 3) & 3
-      const layer = (b[at + 1]! >> 1) & 3
-      const index = (b[at + 2]! >> 2) & 3
-      if (version !== 1 && layer && index < 3) return MP3_RATES[version]![index]
-    }
+  // AAC (ADTS) or MP3: the first frame that another of its kind, or the file's end, follows. A
+  // recorded stream starts inside a frame, whose bytes can read as a header by chance
+  for (const end = Math.min(b.length, at + 65536); at < end; at++) {
+    const length = frameLength(b, at)
+    const next = at + length
+    if (!length || next > b.length) continue
+    if (
+      next < b.length &&
+      (b[next] !== 0xff || b[next + 1] !== b[at + 1] || (b[next + 2]! ^ b[at + 2]!) & 0x0c)
+    )
+      continue
+    return isAdts(b, at)
+      ? aac(ADTS_RATES[(b[at + 2]! >> 2) & 15])
+      : MP3_RATES[(b[at + 1]! >> 3) & 3]![(b[at + 2]! >> 2) & 3]
+  }
   return undefined
+}
+
+/** AAC's frame header: MPEG audio's with the layer bits 0 */
+const isAdts = (b: Uint8Array, at: number) => b[at] === 0xff && (b[at + 1]! & 0xf6) === 0xf0
+
+/** the bytes of the AAC (ADTS) or MPEG layer II or III frame at `at`, 0 when none starts there */
+function frameLength(b: Uint8Array, at: number): number {
+  if (isAdts(b, at)) return ((b[at + 3]! & 3) << 11) | (b[at + 4]! << 3) | (b[at + 5]! >> 5)
+  if (b[at] !== 0xff || (b[at + 1]! & 0xe0) !== 0xe0) return 0
+  const version = (b[at + 1]! >> 3) & 3
+  const layer = 4 - ((b[at + 1]! >> 1) & 3)
+  const rate = MP3_RATES[version]![(b[at + 2]! >> 2) & 3]
+  const table = version !== 3 ? MPEG2_KBPS : layer === 2 ? MPEG1_LAYER2_KBPS : MPEG1_KBPS
+  const kbps = table[b[at + 2]! >> 4]
+  if (!rate || !kbps || (layer !== 2 && layer !== 3)) return 0
+  const perKbit = version === 3 || layer === 2 ? 144 : 72
+  return Math.floor((perKbit * kbps * 1000) / rate) + ((b[at + 2]! >> 1) & 1)
+}
+
+/**
+ * an MP4's rate above the 65,535 Hz its sample entry at `entry` can hold (written as 0): the
+ * units a second of the media header (`mdhd`) before it, which for sound are samples
+ */
+function trackRate(b: Uint8Array, entry: number): number | undefined {
+  let at = -1
+  for (let i = indexOf(b, 'mdhd', 8); i > 0 && i < entry; i = indexOf(b, 'mdhd', i + 4)) at = i
+  if (at < 0) return undefined
+  // version 1 has 64-bit times before it
+  const rate = new DataView(b.buffer, b.byteOffset).getUint32(at + (b[at + 4] ? 24 : 16))
+  return rate > 65535 && rate <= 192000 ? rate : undefined
 }
 
 function indexOf(b: Uint8Array, s: string, from: number): number {
@@ -150,9 +204,6 @@ function firstFrame(b: Uint8Array) {
   return { at, version, tag: at + 4 + side }
 }
 
-const MPEG1_KBPS = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
-const MPEG2_KBPS = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]
-
 /**
  * An MP3's bitrate in kbit/s, for an encode back into it (docs/spec/audio.md, Bitrate): a
  * file's average from its Xing tag's frame and byte counts, else its first audio
@@ -170,16 +221,14 @@ function fileKbps(b: Uint8Array): number | undefined {
   const frame = firstFrame(b)
   if (!frame) return undefined
   const { at, version, tag } = frame
-  const base = [44100, 48000, 32000][(b[at + 2]! >> 2) & 3]
-  const rate = base && base / (version === 3 ? 1 : version === 2 ? 2 : 4)
+  const rate = MP3_RATES[version]![(b[at + 2]! >> 2) & 3]
   const kbpsAt = (i: number) =>
     (version === 3 ? MPEG1_KBPS : MPEG2_KBPS)[(b[i + 2] ?? 0) >> 4] || undefined
   const kbps = kbpsAt(at)
   if (!rate || !kbps) return kbps
   const kind = text(b, tag, 4)
   // the tag's own frame: no audio, and often at another bitrate
-  const length =
-    Math.floor(((version === 3 ? 144 : 72) * kbps * 1000) / rate) + ((b[at + 2]! >> 1) & 1)
+  const length = frameLength(b, at)
   if (kind === 'Xing' && tag + 16 <= b.length) {
     const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
     const frames = view.getUint32(tag + 8)

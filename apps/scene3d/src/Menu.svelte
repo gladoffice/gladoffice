@@ -45,6 +45,8 @@
   let open = $state(false)
   let trigger = $state<HTMLButtonElement>()
   let panel = $state<HTMLDivElement>()
+  /** a context menu's row, which gets the focus back */
+  let opener: Element | null = null
   const shown = $derived(open || Boolean(at))
 
   const items = () => [
@@ -61,7 +63,7 @@
   function close(refocus = true) {
     open = false
     onClose?.()
-    if (refocus) trigger?.focus()
+    if (refocus) (trigger ?? (opener as HTMLElement | null))?.focus()
   }
 
   // a context menu at the pointer, a button's menu under the button; fixed, so a scrolling
@@ -75,7 +77,10 @@
 
   $effect(() => {
     if (!shown) return
-    if (at) void tick().then(() => items()[0]?.focus())
+    if (at) {
+      opener = document.activeElement
+      void tick().then(() => items()[0]?.focus())
+    }
     return onPressOutside(
       () => [panel, trigger],
       () => close(false),

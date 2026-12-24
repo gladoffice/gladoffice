@@ -42,6 +42,7 @@ import { dedicatedFor } from '../exports/dedicated'
 import { markupFlag } from '../exports/office-routes'
 import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
+import { hasLegacyMacros } from '@gladoffice/platform/compound-file'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { isRegion } from '@gladoffice/platform/region'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
@@ -157,7 +158,7 @@ async function convertFile(
   if (result.detail.macros_removed)
     ctx.warn({
       code: 'macros_removed',
-      message: `the macros (VBA project) of ${basename(input)} are not kept in .${to}; they were never run`,
+      message: `the macros of ${basename(input)} are not kept in .${to}; they were never run`,
       ...(KEEPS_MACROS[from]
         ? { suggestion: `convert to .${KEEPS_MACROS[from]} to keep them` }
         : {}),
@@ -569,7 +570,8 @@ async function produce(
     }
   }
   const r = await convertLegacyWorkbook(input, output)
-  return { detail: { sheets: r.sheets } }
+  const macros = hasLegacyMacros(readInput(input))
+  return { detail: { sheets: r.sheets, ...(macros ? { macros_removed: true } : {}) } }
 }
 
 /** MusicXML and MIDI both ways; what the conversion dropped or approximated is detail.report. */

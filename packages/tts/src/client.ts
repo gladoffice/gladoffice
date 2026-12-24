@@ -52,7 +52,7 @@ async function* ask(
   options: Parameters<SpeechEngine['speak']>[1] = {},
   whole = false,
 ): AsyncGenerator<Answer> {
-  const { signal, onDownload } = options
+  const { signal, onDownload, onSpoken } = options
   if (signal?.aborted) throw abortError()
   if (!folder()) throw new Error('Speech is not available in this build')
   const id = ++next
@@ -86,6 +86,7 @@ async function* ask(
         // the desktop app reads the files from disk: nothing downloads, no progress to show
         if (!filesInApp()) onDownload?.({ loaded: reply.loaded, total: reply.total })
       } else if (reply.type === 'chunk') yield { type: 'chunk', chunk: reply.chunk }
+      else if (reply.type === 'spoken') onSpoken?.()
       else if (reply.type === 'result') yield { type: 'result', result: reply.result }
       else if (reply.type === 'done') return
       else throw reply.message === 'AbortError' ? abortError() : new Error(reply.message)

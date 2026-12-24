@@ -21,8 +21,9 @@ import { isPdfError } from '../engine/errors';
 import { COMPRESS_PRESETS } from '../app/document/compress-presets';
 import { compressDocument, type JpegEncoder } from '../engine/pdfium/compress';
 import { createBlankDocument } from '../engine/pdfium/create';
-import { resetFallbackFonts } from '../engine/fonts/fallback';
+import { FallbackFontError, resetFallbackFonts } from '../engine/fonts/fallback';
 import { PdfDocument } from '../engine/pdfium/document';
+import { drawUndrawnText } from '../engine/pdfium/undrawn-text';
 import { pageHasText } from '../engine/pdfium/page-content';
 import type { ImageSource } from '../engine/pdfium/objects';
 import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
@@ -38,7 +39,7 @@ import {
   deletePages,
   extractPageRanges,
   extractPages,
-  importPages,
+  importFilePages,
   replacePages,
   rotatePages,
 } from '../engine/pdfium/pages';
@@ -47,7 +48,8 @@ import { readFormScripts } from '../engine/forms/scripts';
 import { writePdfInfo, type PdfInfo } from '../engine/pdfium/info';
 import { PDF_INFO_OP, pdfInfoPatch } from '../app/ai/info-op';
 import { pdfHeadlessOps, pdfOpUsage, type PdfHeadlessOp } from './catalog';
-import { FIRST_PAGE_OPS, runEditOp, runPageTool } from './edit-ops';
+import { FIRST_PAGE_OPS, reopenSaved, runEditOp, runPageTool } from './edit-ops';
+import { findTextPlaces, placesNote } from '../engine/pdfium/text-places';
 import { REDACTION_EXECUTORS } from './redact';
 import { openPdfForExport } from './convert';
 import { Rejected, plural } from './rejected';
@@ -167,6 +169,7 @@ export interface PdfApplyState {
   doc: PdfDocument;
   /** whether any op changed the PDF */
   edited: boolean;
+  redacted: Set<string>;
   decorationPagesLeft: number;
   /** the file as it was read; null for a new PDF */
   input: Uint8Array | null;
@@ -305,8 +308,8 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     const path = input.file as string;
     const { bytes, count } = await otherPdf(path, env);
     const picked = input.pages ? indexes(input.pages as number[], count, path) : undefined;
-    const inserted = await importPages(doc, bytes, after, picked);
-    state.edited = true;
+    const inserted = await importFilePages(doc, bytes, after, picked);
+    await reopenSaved(state, env);
     return `inserted ${plural(inserted, 'page')} of ${path} after page ${after}`;
   },
   async pdf_pages_replace(input, state, env) {
@@ -317,7 +320,7 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
       ? indexes(input.sourcePages as number[], count, path)
       : undefined;
     await replacePages(state.doc, targets, bytes, picked);
-    state.edited = true;
+    await reopenSaved(state, env);
     return `replaced ${plural(targets.length, 'page')} with ${plural(picked?.length ?? count, 'page')} of ${path}`;
   },
   async pdf_pages_extract(input, state, _env, out) {
@@ -462,7 +465,12 @@ function failure(index: number, op: string, err: unknown, def?: PdfHeadlessOp): 
   const usage = def ? { usage: pdfOpUsage(def) } : {};
   if (err instanceof Rejected)
     return { index, op, error: err.message, reason: err.reason, ...usage, ...err.extra };
-  const message = isPdfError(err) ? err.message : ((err as Error)?.message ?? String(err));
+  const message =
+    err instanceof FallbackFontError && err.reason === 'coverage'
+      ? `The text could not render these characters: ${err.characters}.`
+      : isPdfError(err)
+        ? err.message
+        : ((err as Error)?.message ?? String(err));
   return { index, op, error: message, reason: 'op_rejected', ...usage };
 }
 
@@ -511,6 +519,7 @@ async function applyOps(
   const state: State = {
     doc: await PdfDocument.open(bytes ?? (await createBlankDocument(0)), env.password),
     edited: false,
+    redacted: new Set(),
     decorationPagesLeft: MAX_PAGE_ARGUMENTS,
     input: bytes,
   };
@@ -574,6 +583,7 @@ async function applyOps(
               ? await pageOp(op, input, state, env, out)
               : (await runEditOp(op, input, state, env))!,
         );
+        await drawUndrawnText(state.doc);
       } catch (err) {
         return { ok: false, failure: failure(index, op, err, def) };
       }
@@ -583,6 +593,10 @@ async function applyOps(
       const op = String((ops[last] as { op?: unknown } | undefined)?.op ?? '(none)');
       return { ok: false, failure: failure(last, op, new Rejected(NO_PAGES)) };
     }
+    // only now: a later op of the batch may have taken the text out there too
+    const places = findTextPlaces(state.doc, state.redacted);
+    if (places.length)
+      out.warnings.push({ code: 'redacted_text_elsewhere', message: placesNote(places) });
     return {
       ok: true,
       bytes: state.edited ? saveDocument(state.doc) : null,

@@ -31,7 +31,7 @@ Part of [editors.md](../editors.md).
   pages. In the show a click follows it as the keys would (`data-link-show` on the node), with
   the fly-through's jump animation where the deck has a fly-through (docs/spec/fly-through.md, 11.1).
   PowerPoint: `ppaction://hlinkshowjump?jump=firstslide|lastslide|nextslide|previousslide`
-  both ways (element and run; `lastslideviewed` and `endshow` stay an import notice) and a
+  both ways (element and run) and a
   chosen slide as `ppaction://hlinksldjump` as before. HTML export of a deck: the four are
   in-page anchors the deck runtime turns into its own moves (`#first`, `#last`, `#next`,
   `#previous`; a fly-through deck flies, 5); a website page has no slide steps (the four are
@@ -42,8 +42,19 @@ Part of [editors.md](../editors.md).
 slide in a deck` (`toolbar/LinkPopover.test.ts`), `a slide-step link in the show goes
 where the keys would` (`dialogs/PresentMode.controls.test.ts`), `an exported deck follows a
 slide-step link` (`export/html`).
+  PowerPoint's **Last Slide Viewed** and **End Show** links (2026-12-24) are two more steps,
+  `last-viewed` and `end` (`SHOW_STEPS`; `lastslideviewed` and `endshow` both ways). In the
+  show and the presenter view the first goes to the slide shown before this one (nothing on the
+  first slide shown), the second ends the show; an exported deck's page cannot close, so there
+  End Show leaves full screen. The popover shows them only for a link that is one already.
+  Acceptance: `End Show and Last Slide Viewed links come in and are saved back`
+  (`packages/pptx-artboard`), `a Last Slide Viewed link goes back to the slide before, an End
+Show link ends the show` (`dialogs/PresentMode.controls.test.ts`), `Last Slide Viewed and End
+Show links work in the presenter window` (`dialogs/PresenterView.controls.test.ts`), `an
+exported deck follows Last Slide Viewed and End Show links` (`export/html`), `the Link popover
+names an End Show link a PowerPoint file brought` (`toolbar/LinkPopover.test.ts`).
   **Templates:** an element of a presentation template (a deck) may carry `{ "show": <step> }`
-  with exactly one of the four steps and no other key (`page`, `url`, `element` and
+  with exactly one of the four steps above and no other key (`page`, `url`, `element` and
   `transition` are not allowed with it); a website, a mobile app and every other non-deck
   template may not (a website page has no slide steps, above). The template validator
   (`template-rules/validate-rules.mjs`, with its own list of the four steps) checks this.
@@ -314,8 +325,9 @@ slide looks: it only adds `masters` and `layouts` and marks what the slides alre
 - **Deterministic and idempotent:** the same deck gives the same masters (ids
   `glad-master`, `glad-layout-<id>`, placeholder ids from them), and a deck that has
   masters is not derived again. Opening Slide Master view and closing it without an edit
-  leaves the deck as it was (the derived masters are not kept, and there is no undo
-  step); after an edit the masters, layouts and the slides' links and marks are kept, and
+  leaves the deck as it was (the derived masters are not kept, there is no undo
+  step and Redo is still there: `closing master view without a change keeps Redo, an edit in
+it does not`, `masters/masters.test.ts`); after an edit the masters, layouts and the slides' links and marks are kept, and
   closing propagates the edit as above.
 - **Acceptance** (`packages/artboard/src/masters/derive.test.ts`, on the templates
   `presentation-nderuva-judo-beginners-g34251`, `presentation-neighbour-paws-g31352`,
@@ -338,7 +350,8 @@ template's own design`.
   Slide (the next layout), Duplicate, Delete; Add Section; Reset Slide; Format
   Background (the page toolbar's popover), Change Background Image (a picture file,
   stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. A
-  copied slide is shared with the app's other editor frames (`BroadcastChannel`), so it
+  copied slide is shared with the app's other editor frames, also with one opened later
+  (Copied elements and the clipboard, below), so it
   pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
   uses the destination theme: the pasted slide takes the background and background
   picture of the slide it lands after, and the background graphics of its layout here
@@ -956,6 +969,32 @@ is not cancelled`, `a keyboard paste right after a middle release is not cancell
 middle press inside an editable is not guarded`; E2E (`e2e/web/middle-paste.spec.ts`,
 Chromium): `Design: a middle-button drag pans and the paste it triggers adds nothing`,
 `Design: Ctrl+V after a middle-button pan still pastes text`.
+
+### Copied elements and the clipboard (Design, Website & App, Slides, Whiteboard)
+
+Copied elements and slides stay in the app (`store/shared-copy.ts`): in the frame's memory,
+sent to the app's other frames and tabs over a same-origin `BroadcastChannel`, given by the
+frame that made it to a frame that opens later, and, under a million characters, kept in the
+tab's `sessionStorage`, so a cut survives closing the document it came from. The system clipboard
+gets the copy's id (`application/x-gladoffice-elements`) and the elements' plain text, never
+their data: no page or program can bring elements in through the clipboard.
+
+A paste takes the copied elements only when the clipboard carries that copy's id, or no more
+than its text where a browser drops the id; anything newer pastes as itself, and an unknown
+id pastes the text beside it. Copy with nothing selected changes nothing. Paste in the
+right-click menu reads the system clipboard and goes the same way; where reading is refused
+(always in the desktop app), it pastes the editor's own copy, else says which keys paste.
+
+**Acceptance** (`components/canvas/clipboard.test.ts`): `text copied in another program after
+an element pastes as that text`, `a copied element pastes as the element, also when only its
+text reached the clipboard`, `Ctrl+C with nothing selected leaves the clipboard and the last
+copy alone`, `a mark that names no copy of ours pastes the text beside it, never an older
+copy`, `Paste in the menu reads the system clipboard, and where it may not, takes our own
+copy`, `Paste in the menu names the keys when it may read nothing and nothing was copied
+here`; (`store/shared-copy.test.ts`): `elements paste into a tab opened after the copy, and still once the first is closed`,
+`a copy too large for the session store reaches a tab opened later from the open one`,
+`slides copied before the other deck is opened paste there`; E2E
+(`e2e/web/slides-paste.spec.ts`): `words copied elsewhere after a box paste as words`.
 
 ### Canvas clipboard keys in Safari (Design, Website & App, Slides, Whiteboard)
 

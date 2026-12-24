@@ -38,12 +38,12 @@ describe('Install dialog', () => {
     )
     expect(desktopLinks('linux', shipped)).toEqual([
       {
-        format: 'AppImage',
-        href: 'https://github.com/gladoffice/gladoffice/releases/download/v1.0.0-alpha.2/GladOffice-linux-x86_64.AppImage',
-      },
-      {
         format: '.deb',
         href: 'https://github.com/gladoffice/gladoffice/releases/download/v1.0.0-alpha.2/GladOffice-linux-amd64.deb',
+      },
+      {
+        format: 'AppImage',
+        href: 'https://github.com/gladoffice/gladoffice/releases/download/v1.0.0-alpha.2/GladOffice-linux-x86_64.AppImage',
       },
     ])
     expect(desktopLinks('windows', shipped)).toEqual([

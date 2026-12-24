@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Lang } from '@gladoffice/i18n'
+  import { tabListKeydown } from '@gladoffice/ui/tab-keys'
+  import { tick } from 'svelte'
   import { groupByBlock, scriptsOf } from './blocks'
   import { text, type Key, type Strings } from './i18n'
   import type { FontInfo } from './sfnt'
@@ -57,6 +59,46 @@
   const first = $derived(Math.max(0, Math.floor(scrollTop / CELL) - OVERSCAN))
   const last = $derived(Math.min(rows.length, Math.ceil((scrollTop + height) / CELL) + OVERSCAN))
 
+  let grid = $state<HTMLDivElement>()
+  /** the glyph the arrow keys are on: the grid's one Tab stop, else the first one drawn */
+  let current = $state<number>()
+  const stop = $derived.by(() => {
+    const drawn = rows.slice(first, last).flatMap((row) => ('chars' in row ? row.chars : []))
+    return drawn.includes(current ?? -1) ? current : drawn[0]
+  })
+
+  /** arrows, Home and End (of the row), Page Up and Down move through the glyphs */
+  async function glyphKey(event: KeyboardEvent, from: number, at: number) {
+    if (!grid || event.altKey || event.ctrlKey || event.metaKey) return
+    const cells = (index: number) => {
+      const row = rows[index]
+      return row && 'chars' in row ? row.chars : undefined
+    }
+    const page = Math.max(1, Math.floor(height / CELL) - 1)
+    const forth = getComputedStyle(grid).direction === 'rtl' ? -1 : 1
+    const along = { ArrowLeft: -forth, ArrowRight: forth }[event.key]
+    const down = { ArrowUp: -1, ArrowDown: 1, PageUp: -page, PageDown: page }[event.key]
+    let row = from
+    let column = { Home: 0, End: Infinity }[event.key] ?? at + (along ?? 0)
+    if (!along && !down && column === at && !/^(Home|End)$/.test(event.key)) return
+    event.preventDefault()
+    const step = down ?? (column < 0 ? -1 : along && column >= cells(from)!.length ? 1 : 0)
+    if (step) {
+      // row 0 is a heading; every heading has glyph rows on both sides but that one
+      row = Math.min(rows.length - 1, Math.max(1, from + step))
+      if (!cells(row)) row = Math.max(1, row + Math.sign(step))
+      if (along && row !== from) column = step < 0 ? Infinity : 0
+    }
+    const line = cells(row)!
+    current = line[Math.min(line.length - 1, Math.max(0, column))]!
+    const top = row * CELL
+    if (top < grid.scrollTop) grid.scrollTop = top
+    else if (top + CELL > grid.scrollTop + height) grid.scrollTop = top + CELL - height
+    scrollTop = grid.scrollTop
+    await tick()
+    grid.querySelector<HTMLElement>('.vf-glyph[tabindex="0"]')?.focus({ preventScroll: true })
+  }
+
   const hex = (c: number) => `U+${c.toString(16).toUpperCase().padStart(4, '0')}`
 
   async function copy(c: number) {
@@ -82,16 +124,32 @@
 </script>
 
 <div class="vf" style:--vf-family="'{family}', var(--font-ui)" style:--vf-variation={variation}>
-  <div class="vf-tabs" role="tablist" aria-label={t('sections')}>
+  <div
+    class="vf-tabs"
+    role="tablist"
+    tabindex="-1"
+    aria-label={t('sections')}
+    onkeydown={(event) =>
+      tabListKeydown(
+        event,
+        [...event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')],
+        getComputedStyle(event.currentTarget).direction === 'rtl',
+      )}
+  >
     {#each sections as id (id)}
-      <button type="button" role="tab" aria-selected={section === id} onclick={() => (section = id)}
-        >{t(id)}</button
+      <button
+        type="button"
+        role="tab"
+        aria-selected={section === id}
+        tabindex={section === id ? 0 : -1}
+        onclick={() => (section = id)}>{t(id)}</button
       >
     {/each}
   </div>
 
   {#if section === 'info'}
-    <div class="vf-panel vf-scroll" role="tabpanel">
+    <!-- no control inside: the panel takes the focus, so the keys scroll it (WCAG 2.1.1) -->
+    <div class="vf-panel vf-scroll" role="tabpanel" tabindex="0" aria-label={t('info')}>
       <dl class="vf-facts">
         {#each facts as [key, value] (key)}
           <dt>{t(key)}</dt>
@@ -144,6 +202,7 @@
     <div
       class="vf-panel vf-grid"
       role="tabpanel"
+      bind:this={grid}
       bind:clientHeight={height}
       bind:clientWidth={width}
       onscroll={(event) => (scrollTop = event.currentTarget.scrollTop)}
@@ -157,12 +216,15 @@
             {#if 'heading' in row}
               <h3 class="vf-block">{row.heading}</h3>
             {:else}
-              {#each row.chars as c (c)}
+              {#each row.chars as c, column (c)}
                 <button
                   type="button"
                   class="vf-glyph vf-font"
                   title={hex(c)}
                   aria-label={hex(c)}
+                  tabindex={c === stop ? 0 : -1}
+                  onkeydown={(event) => glyphKey(event, first + i, column)}
+                  onfocus={() => (current = c)}
                   onclick={() => copy(c)}>{String.fromCodePoint(c)}</button
                 >
               {/each}
@@ -278,6 +340,10 @@
     width: 3.5em;
     color: var(--text-tertiary);
     font-size: var(--text-sm);
+  }
+  .vf-scroll:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
   .vf-sample {
     margin: var(--space-2) 0;

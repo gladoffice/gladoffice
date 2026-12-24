@@ -685,8 +685,8 @@ export const kindBuild = {
       },
       {
         module:
-          /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/find-feature\.ts$/,
-        why: "Find (⌘F): the panel, Univer's find plugins and the app's find bridges",
+          /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/(?:find-feature|region-paste|text-to-columns)\.ts$/,
+        why: "Find (⌘F): the panel, Univer's find plugins, the app's find bridges; reading a paste",
       },
       {
         module:
@@ -707,8 +707,8 @@ export const kindBuild = {
     onUseAfterOpen: [
       {
         module:
-          /\/apps\/sheets\/src\/renderer\/shape-draw\.ts$|\/packages\/ui\/src\/shape-library\.ts$/,
-        why: 'Insert > Shapes: the gallery and the draw mode with their preset geometry',
+          /\/apps\/sheets\/src\/renderer\/(?:shape-draw|touch-scroll)\.ts$|\/packages\/ui\/src\/shape-library\.ts$/,
+        why: 'Insert > Shapes: the gallery and draw mode with their geometry; a finger on the grid',
       },
       colorField,
     ],
@@ -748,8 +748,9 @@ export const kindBuild = {
     onUseAfterOpen: [
       libraryAgentTools,
       {
-        module: /\/apps\/pdf\/src\/app\/components\/dialogs\/SignDialog\.svelte$/,
-        why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own), out of the first open but there offline',
+        module:
+          /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/SignDialog\.svelte|engine\/pdfium\/missing-text\.ts)$/,
+        why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own) and the text a field’s font lacks (editors/pdf.md, Text in any script), out of the first open but there offline',
       },
       {
         module:

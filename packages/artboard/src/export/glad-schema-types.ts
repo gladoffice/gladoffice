@@ -75,7 +75,11 @@ const runStyle: Fields = {
   baseline,
   textTransform,
   href: {
-    anyOf: [pattern(/^page:[\w-]+$/), pattern(/^show:(first|last|next|previous)$/), linkUrl],
+    anyOf: [
+      pattern(/^page:[\w-]+$/),
+      pattern(/^show:(first|last|next|previous|last-viewed|end)$/),
+      linkUrl,
+    ],
   },
   highlight: color,
 }

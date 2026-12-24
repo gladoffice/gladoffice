@@ -202,6 +202,13 @@ mod unix {
             Ok(stat_of(&st))
         }
 
+        /// Whether the user may write the file: a rename over it asks only its folder.
+        pub fn check_writable(&self, name: &OsStr) -> io::Result<()> {
+            let name = c_name(name)?;
+            // SAFETY: `name` is NUL-terminated and alive for the call
+            done(unsafe { libc::faccessat(self.fd.as_raw_fd(), name.as_ptr(), libc::W_OK, 0) })
+        }
+
         pub fn rename(&self, from: &OsStr, to: &OsStr) -> io::Result<()> {
             let (from, to) = (c_name(from)?, c_name(to)?);
             let fd = self.fd.as_raw_fd();

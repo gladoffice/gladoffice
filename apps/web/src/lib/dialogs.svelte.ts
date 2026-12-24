@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { OfficeFile, SaveFormat, SaveOptions } from '@gladoffice/platform'
 import { platform } from '@gladoffice/platform'
+import { t } from '../i18n/runtime.svelte'
 import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
 
 export type CloseAnswer = 'cancel' | 'discard' | 'save'
@@ -15,6 +16,8 @@ export const dialogs = $state<{
     message: string
     confirm: string
     alone?: boolean
+    /** a third way, between Cancel and the primary button */
+    other?: { label: string; pick(): void }
     /** one text field, for `askText` (a version's note: docs/spec/git-folder.md) */
     field?: { label: string; value: string }
     answer(value: boolean | undefined): void
@@ -66,11 +69,26 @@ interface ConfirmText {
   message: string
   confirm: string
   alone?: boolean
+  other?: { label: string; pick(): void }
 }
 
 /**
- * `askConfirm` for a question whose no discards something: a question a newer one cancels
- * resolves undefined, never answered (a recovery copy stays).
+ * Before a Save replaces a file another program changed (docs/spec/shell.md, A file changed on
+ * disk): Save As is the primary button, so Enter never replaces the file.
+ */
+export async function askChangedOnDisk(name: string): Promise<'replace' | 'save-as' | undefined> {
+  let replace = false
+  const saveAs = await askConfirm({
+    message: `${t('errorChangedOnDisk', { name })} ${t('changedOnDiskAsk')}`,
+    confirm: t('saveAs'),
+    other: { label: t('changedOnDiskReplace'), pick: () => (replace = true) },
+  })
+  return replace ? 'replace' : saveAs ? 'save-as' : undefined
+}
+
+/**
+ * `askConfirm` that tells a no from a question a newer one cancels, never answered, which
+ * resolves undefined.
  */
 export function askConfirmAnswer(text: ConfirmText): Promise<boolean | undefined> {
   // a message waits for any dialog shown (two editor reports, Save As): each must be read

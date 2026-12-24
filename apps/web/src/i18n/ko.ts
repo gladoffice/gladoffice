@@ -306,7 +306,6 @@ export default {
   removeRecoveryFailed: '복구 사본을 삭제할 수 없습니다: {error}',
   unsupportedType:
     '“{name}”은(는) 지원하지 않는 파일 형식입니다. DOCX, XLSX, PPTX, PDF, Markdown 또는 HTML을 여세요.',
-  newerRecovery: '“{name}”의 더 최신 로컬 복구 사본이 있습니다. 복원할까요?',
   openNamedFailed: '“{name}”을(를) 열 수 없습니다: {error}',
   compositionOpened: '“{name}”을(를) 새 동영상으로 열었습니다.',
   compositionLeftOut: '“{name}”을(를) 새 동영상으로 열었습니다. 제외됨: {items}',
@@ -524,6 +523,7 @@ export default {
   installMarkOffline: '설치 후 오프라인에서 사용 가능',
   installMarkOnUse: '처음 사용할 때 다운로드한 뒤 오프라인에서 사용 가능',
   installWithSize: '설치(약 {size})',
+  installAppImageNote: 'AppImage: 먼저 파일 속성에서 프로그램으로 실행할 수 있도록 허용하세요.',
   installWindowsNote:
     '아직 서명되지 않았습니다. Windows에서 경고가 표시되면 추가 정보 › 실행을 선택하세요.',
   installMetered: '이 연결은 데이터 요금이 부과될 수 있습니다. 지금 약 {size}를 다운로드할까요?',
@@ -584,12 +584,14 @@ export default {
   appUpdatesCurrent: 'GladOffice가 최신 버전입니다.',
   appUpdatesFailed: '업데이트를 확인할 수 없습니다. 연결 상태를 확인한 후 다시 시도하세요.',
   appUpdatesAvailable: 'GladOffice {version} 버전을 사용할 수 있습니다.',
+  appUpdatesCannotReplace:
+    'GladOffice {version} 버전을 사용할 수 있습니다. 이 위치에서는 GladOffice가 자체 파일을 교체할 수 없으므로 새 버전을 다운로드하세요.',
   appUpdatesInstall: '다운로드 및 설치',
   appUpdatesDownload: '다운로드',
   appUpdatesSystemUpdater:
     'GladOffice {version} 버전을 사용할 수 있습니다. 시스템의 소프트웨어 업데이터로 업데이트하세요.',
   appUpdatesDownloading: 'GladOffice {version} 버전을 다운로드하는 중…',
-  appUpdatesReady: 'GladOffice {version} 버전은 다음에 GladOffice를 시작할 때 설치됩니다.',
+  appUpdatesReady: 'GladOffice {version} 버전은 GladOffice를 닫을 때 설치됩니다.',
   appUpdatesSetting: '업데이트',
   appUpdatesMode_auto: '자동으로 확인하고 설치',
   appUpdatesMode_notify: '확인 후 알림',

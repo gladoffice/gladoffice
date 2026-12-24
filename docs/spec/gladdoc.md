@@ -146,8 +146,9 @@ left, not removed`, `a folder holding a link is never removed, nor the link`).
   - **Known limits: a folder changed by another program during the save** (owner decision,
     2026-12-07: concurrent hostile processes are out of scope). The folder is checked when the
     save plans (a file the plan reads must still be the one listed: `a package file another
-editor replaced after the plan is never written over`), not again before each write, removal
-    or folder creation: a file another
+editor replaced after the plan is never written over`), and the CLI compares every file it
+    read once more before the first write (agent-connector.md, A file changed since it was read),
+    not again before each write, removal or folder creation: a file another
     program saves meanwhile can be overwritten, a folder swapped for a link meanwhile written
     through. Past a failed write the save is not transactional either: one that stops while it
     replaces files or removes them (the app quit, a removal refused) leaves the folder part

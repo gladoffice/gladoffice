@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   createEditJournal,
@@ -13,10 +13,15 @@ import {
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 
 describe('printablePagePt', () => {
-  it('defaults to A4 portrait with normal margins', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("defaults to the region's paper, portrait with normal margins", () => {
+    vi.stubGlobal('localStorage', { getItem: () => 'DE' })
     const page = printablePagePt({})
     expect(page.width).toBeCloseTo((8.27 - 1.4) * 72, 5)
     expect(page.height).toBeCloseTo((11.69 - 1.5) * 72, 5)
+    vi.stubGlobal('localStorage', { getItem: () => 'US' })
+    expect(printablePagePt({}).height).toBeCloseTo((11 - 1.5) * 72, 5)
   })
 
   it('swaps the axes in landscape and honors paper/margin choices', () => {

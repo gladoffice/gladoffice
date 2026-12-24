@@ -118,6 +118,7 @@ test('the updater installs a signed AppImage from a local latest.json and refuse
     expect(await readFile(installed, 'utf8')).toBe('the running version')
     const cache = join(env.XDG_CACHE_HOME, 'gladoffice-updater', 'pending')
     expect((await readdir(cache)).filter((file) => file.endsWith('.AppImage'))).toEqual([])
+    expect(await readdir(join(work, 'installed'))).toEqual([NAME])
 
     await sign(NEW_PACKAGE)
     expect(await invoke(launched.page, 'updates_check')).toEqual(offered)

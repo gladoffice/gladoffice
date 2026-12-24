@@ -442,9 +442,10 @@ describe('audio editor', () => {
 
   it('an MP3 the decoder gives with its encoder delay and padding is trimmed to its length', async () => {
     // the head of a 1 s MP3 at 8 kHz from ffmpeg's LAME: an MPEG 2.5 Layer III mono frame
-    // whose Info tag counts 16 frames, and a LAME tag of 576 samples' delay and 640 padding
-    const mp3 = new Uint8Array(96)
-    mp3.set([0xff, 0xe3, 0x48, 0xc0])
+    // whose Info tag counts 16 frames, and a LAME tag of 576 samples' delay and 640 padding;
+    // the frame is 288 bytes and the next one follows
+    const mp3 = new Uint8Array(2 * 288)
+    for (const at of [0, 288]) mp3.set([0xff, 0xe3, 0x48, 0xc0], at)
     mp3.set(ascii('Info'), 13)
     mp3.set([0, 0, 0, 1, 0, 0, 0, 16], 17)
     mp3.set(ascii('Lavc62.11'), 25)
@@ -990,6 +991,17 @@ describe('audio editor usability', () => {
     expect(button('Cut').disabled).toBe(true)
     press('a', { ctrlKey: true })
     expect(button('Cut').disabled).toBe(false)
+  })
+
+  it('a Russian layout selects all, cuts and undoes by the place of the key', async () => {
+    await open(wavFile())
+    press('ф', { ctrlKey: true, code: 'KeyA' })
+    expect(button('Cut').disabled).toBe(false)
+    expect(button('Undo').disabled).toBe(true)
+    press('ч', { ctrlKey: true, code: 'KeyX' })
+    expect(button('Undo').disabled).toBe(false)
+    press('я', { ctrlKey: true, code: 'KeyZ' })
+    expect(button('Undo').disabled).toBe(true)
   })
 
   it('Space presses a focused button and Play/Pause keeps the focus', async () => {

@@ -305,7 +305,6 @@ export default {
   removeRecoveryFailed: 'रिकवरी कॉपी हटाई नहीं जा सकी: {error}',
   unsupportedType:
     '“{name}” समर्थित फ़ाइल प्रकार नहीं है। DOCX, XLSX, PPTX, PDF, Markdown या HTML खोलें।',
-  newerRecovery: '“{name}” की एक नई लोकल रिकवरी कॉपी उपलब्ध है। उसे वापस लाएँ?',
   openNamedFailed: '“{name}” नहीं खुल सका: {error}',
   compositionOpened: '“{name}” को नए वीडियो के रूप में खोला गया।',
   compositionLeftOut: '“{name}” को नए वीडियो के रूप में खोला गया। छोड़ा गया: {items}',
@@ -525,6 +524,8 @@ export default {
   installMarkOffline: 'इंस्टॉल के बाद ऑफ़लाइन काम करता है',
   installMarkOnUse: 'पहली बार उपयोग पर डाउनलोड होता है, फिर ऑफ़लाइन काम करता है',
   installWithSize: 'इंस्टॉल करें (लगभग {size})',
+  installAppImageNote:
+    'AppImage: पहले फ़ाइल की प्रॉपर्टीज़ में इसे प्रोग्राम के रूप में चलाने की अनुमति दें।',
   installWindowsNote:
     'अभी साइन नहीं किया गया है: अगर Windows चेतावनी दे, तो अधिक जानकारी › फिर भी चलाएँ चुनें।',
   installMetered: 'इस कनेक्शन पर डेटा शुल्क लग सकता है। अभी लगभग {size} डाउनलोड करें?',
@@ -586,12 +587,14 @@ export default {
   appUpdatesCurrent: 'GladOffice अप-टू-डेट है।',
   appUpdatesFailed: 'अपडेट नहीं जाँचे जा सके। कनेक्शन देखें और फिर कोशिश करें।',
   appUpdatesAvailable: 'GladOffice {version} उपलब्ध है।',
+  appUpdatesCannotReplace:
+    'GladOffice {version} उपलब्ध है। GladOffice यहाँ अपनी फ़ाइल नहीं बदल सकता, इसलिए नया वर्शन डाउनलोड करें।',
   appUpdatesInstall: 'डाउनलोड और इंस्टॉल करें',
   appUpdatesDownload: 'डाउनलोड करें',
   appUpdatesSystemUpdater:
     'GladOffice {version} उपलब्ध है। इसे अपने सिस्टम के सॉफ़्टवेयर अपडेटर से अपडेट करें।',
   appUpdatesDownloading: 'GladOffice {version} डाउनलोड हो रहा है…',
-  appUpdatesReady: 'GladOffice {version} अगली बार GladOffice शुरू करने पर इंस्टॉल होगा।',
+  appUpdatesReady: 'GladOffice बंद करने पर GladOffice {version} इंस्टॉल होगा।',
   appUpdatesSetting: 'अपडेट',
   appUpdatesMode_auto: 'अपने आप जाँचें और इंस्टॉल करें',
   appUpdatesMode_notify: 'जाँचें और मुझे बताएँ',

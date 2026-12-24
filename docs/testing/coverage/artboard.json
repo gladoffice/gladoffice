@@ -4819,11 +4819,12 @@
       "id": "dialog.bulk.Undo",
       "label": "Undo",
       "surface": "dialog",
-      "defined": "packages/artboard/src/components/dialogs/BulkCreateDialog.svelte",
+      "defined": "packages/artboard/src/components/actions.ts",
       "tests": [
         "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Bulk create's toast Undo takes the created pages back"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "dialog.bulk.Bulk create",

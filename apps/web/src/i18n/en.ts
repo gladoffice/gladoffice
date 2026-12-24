@@ -199,6 +199,7 @@ export const en = {
   saveFormatTitle: 'Save As',
   saveFormatLabel: 'Save as type',
   saveFormatNoticeMacros: 'Macros are not saved in this format.',
+  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.',
   saveFormatNoticeConverter:
@@ -363,7 +364,6 @@ export const en = {
   removeRecoveryFailed: 'Could not remove the recovery copy: {error}',
   unsupportedType:
     '“{name}” is not a supported file type. Open DOCX, XLSX, PPTX, PDF, Markdown or HTML.',
-  newerRecovery: 'A newer local recovery copy of “{name}” is available. Restore it?',
   openNamedFailed: 'Could not open “{name}”: {error}',
   compositionOpened: 'Opened “{name}” as a new video.',
   compositionLeftOut: 'Opened “{name}” as a new video. Left out: {items}',
@@ -386,7 +386,7 @@ export const en = {
   convertReasonNoVideo: 'This browser cannot write video',
   storageUnavailable: 'Browser storage is unavailable: {error}',
   errorPermissionDenied:
-    'The browser denied permission. Your document is still open; allow access or use Save As.',
+    'Permission to write the file was denied. Your document is still open; allow access or use Save As.',
   errorReadDenied: 'Reading the file was not allowed. Open it again and allow access.',
   errorStorageFull:
     'Browser storage is full. Download your document before clearing storage or closing this tab.',
@@ -403,11 +403,22 @@ export const en = {
   errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
   errorUncheckedTarget:
     '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
+  // another program changed the file since it was opened here (docs/spec/shell.md, A file
+  // changed on disk); the question follows this sentence, with Replace, Save As and Cancel
+  errorChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  changedOnDiskAsk: 'Replace it with your version, or save your version under another name?',
+  changedOnDiskReplace: 'Replace',
+  // the file was opened again while its tab has unsaved changes
+  changedOnDiskOpen:
+    '“{name}” was changed on disk by another program. This tab keeps your unsaved changes, and Save asks before it replaces the file.',
   // a desktop save on Windows refused: a rename would drop the file's own permissions
   // (docs/spec/desktop-atomic-save.md)
   errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
   // a desktop save on Windows refused: another program holds the file (a sharing violation)
   errorFileInUse: 'The file is in use by another program — try again.',
+  // the drive is unplugged, the share offline, or the folder was renamed; follows "Could not save …:"
+  errorFolderMissing:
+    'Its drive or folder cannot be found. Connect it and try again, or save an open document elsewhere with Save As.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -424,6 +435,8 @@ export const en = {
   newVersionReload: 'A new version of GladOffice is available. Reload to continue.',
   reload: 'Reload',
   reloadConfirm: 'Some files have unsaved changes. Save your work before reloading. Reload anyway?',
+  reloadLosesWork:
+    'No recovery copy of the latest changes could be made in: {names}. A reload would lose them. Reload anyway?',
   offlineCacheFull:
     'Offline caching is unavailable or full. You can keep working online; save important files to your device.',
   offlineCacheFailed: 'Offline caching is unavailable: {error}',
@@ -510,6 +523,7 @@ export const en = {
   importAnimations: 'Animations',
   importSlides: 'Transitions and slide settings',
   importObjects: 'Charts (now images) and unsupported objects',
+  importComments: 'Threaded comments (kept in the file, not shown)',
   starFile: 'Star “{name}”',
   unstarFile: 'Remove the star from “{name}”',
   removeRecent: 'Remove “{name}” from the list',
@@ -567,6 +581,7 @@ export const en = {
   installMarkOffline: 'Works offline after install',
   installMarkOnUse: 'Downloads on first use, then works offline',
   installWithSize: 'Install (about {size})',
+  installAppImageNote: 'AppImage: allow it to run as a program in its file properties first.',
   installWindowsNote: 'Not signed yet: if Windows warns, choose More info › Run anyway.',
   installCurrent: 'Installed',
   installSwitchFull: 'Switch to full',
@@ -627,12 +642,14 @@ export const en = {
   appUpdatesCurrent: 'GladOffice is up to date.',
   appUpdatesFailed: 'Could not check for updates. Check the connection and try again.',
   appUpdatesAvailable: 'GladOffice {version} is available.',
+  appUpdatesCannotReplace:
+    'GladOffice {version} is available. GladOffice cannot replace its own file here, so download the new version.',
   appUpdatesInstall: 'Download and install',
   appUpdatesDownload: 'Download',
   appUpdatesSystemUpdater:
     "GladOffice {version} is available. Update it with your system's software updater.",
   appUpdatesDownloading: 'Downloading GladOffice {version}…',
-  appUpdatesReady: 'GladOffice {version} installs the next time you start GladOffice.',
+  appUpdatesReady: 'GladOffice {version} installs when you close GladOffice.',
   appUpdatesSetting: 'Updates',
   appUpdatesMode_auto: 'Check and install automatically',
   appUpdatesMode_notify: 'Check and tell me',

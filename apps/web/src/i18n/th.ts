@@ -304,7 +304,6 @@ export default {
   removeRecoveryFailed: 'ลบสำเนากู้คืนไม่ได้: {error}',
   unsupportedType:
     '“{name}” ไม่ใช่ประเภทไฟล์ที่รองรับ โปรดเปิดไฟล์ DOCX, XLSX, PPTX, PDF, Markdown หรือ HTML',
-  newerRecovery: 'มีสำเนากู้คืนในเครื่องของ “{name}” ที่ใหม่กว่า ต้องการกู้คืนหรือไม่?',
   openNamedFailed: 'เปิด “{name}” ไม่ได้: {error}',
   compositionOpened: 'เปิด “{name}” เป็นวิดีโอใหม่แล้ว',
   compositionLeftOut: 'เปิด “{name}” เป็นวิดีโอใหม่แล้ว ข้ามไป: {items}',
@@ -519,6 +518,7 @@ export default {
   installMarkOffline: 'ใช้งานแบบออฟไลน์ได้หลังติดตั้ง',
   installMarkOnUse: 'ดาวน์โหลดเมื่อใช้ครั้งแรก จากนั้นใช้งานแบบออฟไลน์ได้',
   installWithSize: 'ติดตั้ง (ประมาณ {size})',
+  installAppImageNote: 'AppImage: ก่อนเปิด โปรดอนุญาตให้เรียกใช้เป็นโปรแกรมในคุณสมบัติของไฟล์',
   installWindowsNote:
     'ยังไม่ได้ลงนาม: หากมีคำเตือนจาก Windows ให้เลือก ข้อมูลเพิ่มเติม › เรียกใช้อยู่ดี',
   installMetered: 'การเชื่อมต่อนี้อาจมีค่าบริการข้อมูล ดาวน์โหลดประมาณ {size} ตอนนี้หรือไม่',
@@ -580,12 +580,14 @@ export default {
   appUpdatesCurrent: 'GladOffice เป็นเวอร์ชันล่าสุดแล้ว',
   appUpdatesFailed: 'ตรวจหาการอัปเดตไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
   appUpdatesAvailable: 'GladOffice {version} พร้อมใช้งาน',
+  appUpdatesCannotReplace:
+    'GladOffice {version} พร้อมใช้งาน GladOffice แทนที่ไฟล์ของตัวเองในตำแหน่งนี้ไม่ได้ โปรดดาวน์โหลดเวอร์ชันใหม่',
   appUpdatesInstall: 'ดาวน์โหลดและติดตั้ง',
   appUpdatesDownload: 'ดาวน์โหลด',
   appUpdatesSystemUpdater:
     'GladOffice {version} พร้อมใช้งาน อัปเดตได้ด้วยตัวปรับปรุงซอฟต์แวร์ของระบบ',
   appUpdatesDownloading: 'กำลังดาวน์โหลด GladOffice {version}…',
-  appUpdatesReady: 'GladOffice {version} จะติดตั้งเมื่อคุณเปิด GladOffice ครั้งถัดไป',
+  appUpdatesReady: 'GladOffice {version} จะติดตั้งเมื่อคุณปิด GladOffice',
   appUpdatesSetting: 'การอัปเดต',
   appUpdatesMode_auto: 'ตรวจหาและติดตั้งอัตโนมัติ',
   appUpdatesMode_notify: 'ตรวจหาแล้วแจ้งให้ฉันทราบ',

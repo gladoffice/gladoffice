@@ -532,7 +532,7 @@ export async function mountEditor(
     }
   })
   // an export stops with the tab: closing it asks first (shell.md, Long actions)
-  let exporting = false
+  let busy: string | null = null
   const stopSounding = $effect.root(() => {
     $effect(() => {
       void [player.playing, player.waiting, player.paused, player.at, player.duration]
@@ -540,11 +540,13 @@ export async function mountEditor(
     })
     $effect(() => {
       const format = props.busy?.params?.format
-      if (format === undefined && !exporting) return
-      exporting = format !== undefined
-      context.onBusy?.(
-        exporting ? translate(props.strings, 'closeStopsExport', { format: String(format) }) : null,
-      )
+      const message =
+        format === undefined
+          ? controller.taking
+          : translate(props.strings, 'closeStopsExport', { format: String(format) })
+      if (message === busy) return
+      busy = message
+      context.onBusy?.(busy)
     })
   })
   context.onTitle(tabName())
@@ -664,10 +666,7 @@ export async function mountEditor(
       unwatchFront?.()
       stopSounding()
       sound.dispose()
-      if (exporting) {
-        exporting = false
-        context.onBusy?.(null)
-      }
+      if (busy) context.onBusy?.(null)
       player.dispose()
       disposed = true
       controller.referenceWatch?.close()

@@ -32,6 +32,7 @@ export type TtsRequest =
 export type TtsReply =
   | { type: 'progress'; id: number; loaded: number; total: number }
   | { type: 'chunk'; id: number; chunk: SpeechChunk }
+  | { type: 'spoken'; id: number }
   | { type: 'result'; id: number; result: SpeechResult }
   | { type: 'done'; id: number }
   | { type: 'error'; id: number; message: string }
@@ -78,7 +79,13 @@ export function speechHandler(
         })
         const speech = await opened
         if (message.whole) {
-          const result = await speakWhole(speakOpened(speech, request, signal))
+          const told = async function* () {
+            for await (const chunk of speakOpened(speech, request, signal)) {
+              post({ type: 'spoken', id })
+              yield chunk
+            }
+          }
+          const result = await speakWhole(told())
           post({ type: 'result', id, result }, [
             result.audio.buffer as ArrayBuffer,
             result.wav.buffer as ArrayBuffer,

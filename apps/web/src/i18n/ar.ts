@@ -303,7 +303,6 @@ export default {
   removeRecoveryFailed: 'تعذّرت إزالة نسخة الاسترداد: {error}',
   unsupportedType:
     '«{name}» ليس نوع ملف مدعومًا. افتح ملف DOCX أو XLSX أو PPTX أو PDF أو Markdown أو HTML.',
-  newerRecovery: 'تتوفر نسخة استرداد محلية أحدث من «{name}». هل تريد استعادتها؟',
   openNamedFailed: 'تعذّر فتح «{name}»: {error}',
   compositionOpened: 'تم فتح «{name}» كفيديو جديد.',
   compositionLeftOut: 'تم فتح «{name}» كفيديو جديد. تم تخطي: {items}',
@@ -519,6 +518,7 @@ export default {
   installMarkOffline: 'يعمل دون اتصال بعد التثبيت',
   installMarkOnUse: 'يُنزَّل عند أول استخدام ثم يعمل دون اتصال',
   installWithSize: 'تثبيت (نحو {size})',
+  installAppImageNote: 'AppImage: اسمح أولًا بتشغيله كبرنامج من خصائص الملف.',
   installWindowsNote:
     'غير موقّع بعد: إذا ظهر تحذير من Windows، فاختر مزيد من المعلومات › تشغيل على أي حال.',
   installMetered: 'قد يؤدي هذا الاتصال إلى رسوم على البيانات. هل تريد تنزيل نحو {size} الآن؟',
@@ -580,13 +580,14 @@ export default {
   appUpdatesCurrent: 'GladOffice محدَّث إلى أحدث إصدار.',
   appUpdatesFailed: 'تعذر التحقق من وجود تحديثات. تحقق من الاتصال وحاول مرة أخرى.',
   appUpdatesAvailable: 'الإصدار {version} من GladOffice متاح.',
+  appUpdatesCannotReplace:
+    'الإصدار {version} من GladOffice متاح. يتعذّر على GladOffice استبدال ملفه هنا، لذا نزّل الإصدار الجديد.',
   appUpdatesInstall: 'تنزيل وتثبيت',
   appUpdatesDownload: 'تنزيل',
   appUpdatesSystemUpdater:
     'الإصدار {version} من GladOffice متاح. حدّثه باستخدام مُحدِّث البرامج في نظامك.',
   appUpdatesDownloading: 'جارٍ تنزيل GladOffice {version}…',
-  appUpdatesReady:
-    'سيتم تثبيت الإصدار {version} من GladOffice عند تشغيل GladOffice في المرة التالية.',
+  appUpdatesReady: 'سيتم تثبيت الإصدار {version} من GladOffice عند إغلاق GladOffice.',
   appUpdatesSetting: 'التحديثات',
   appUpdatesMode_auto: 'التحقق والتثبيت تلقائيًا',
   appUpdatesMode_notify: 'التحقق وإعلامي',

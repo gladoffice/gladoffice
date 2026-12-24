@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest'
 import {
   paragraphRevisionXml,
   readParagraphRevision,
+  readTableRevision,
   splitSdtShell,
+  tableRevisionXml,
+  unwrapBlockRevision,
 } from '../src/block-revision-xml'
 import { generateTableModelXml, parseDocx, saveDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
@@ -398,5 +401,58 @@ describe('namespaces of written markup', () => {
     expect(xml).toMatch(
       /<w:document\b[^>]*\sxmlns:r="http:\/\/schemas\.openxmlformats\.org\/officeDocument\/2006\/relationships"/,
     )
+  })
+})
+
+describe('whole-table revisions in Word form', () => {
+  const para = (text: string) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`
+  const row = (cell: string, trPr = '') => `<w:tr>${trPr}<w:tc><w:tcPr/>${cell}</w:tc></w:tr>`
+  const header = '<w:trPr><w:cantSplit/></w:trPr>'
+  const table = (...rows: string[]) => `<w:tbl><w:tblPr/><w:tblGrid/>${rows.join('')}</w:tbl>`
+  let id = 0
+  const nextId = () => String(++id)
+
+  it('marks every row and the paragraphs in it, nested tables too, and reads it back', () => {
+    const plain = table(row(para('a'), header), row(table(row(para('in'))) + '<w:p/>'))
+    const revised = tableRevisionXml(plain, mark, nextId)
+    expect(revised).toContain('<w:trPr><w:cantSplit/><w:del w:id=')
+    expect(revised.match(/<w:trPr>/g)).toHaveLength(3)
+    expect(revised).toMatch(/<w:del [^>]*><w:r><w:delText>in<\/w:delText><\/w:r><\/w:del>/)
+    expect(revised).not.toMatch(/<w:t[\s>]|<w:del [^>]*><w:(?:tbl|p)[\s>]/)
+    const ids = [...revised.matchAll(/w:id="(\d+)"/g)].map((m) => m[1])
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(readTableRevision(revised)?.mark).toMatchObject({ kind: 'del', author: 'Ann & Co' })
+    // the empty paragraph and the bare row come back spelled out
+    expect(unwrapBlockRevision(revised)).toBe(plain.replace('<w:p/>', '<w:p></w:p>'))
+  })
+
+  it("keeps another reviewer's revisions in the table apart from its own", () => {
+    const theirs = (kind: string, tag: string) =>
+      `<w:${kind} w:id="90" w:author="Bo"><w:r><w:${tag}>x</w:${tag}></w:r></w:${kind}>`
+    const plain = table(row(`<w:p>${theirs('ins', 't')}${theirs('del', 'delText')}</w:p>`))
+    expect(unwrapBlockRevision(tableRevisionXml(plain, mark, nextId))).toBe(plain)
+  })
+
+  it('reads a table with one row left unmarked, or marked by another, as row revisions', () => {
+    const marked = (author: string) =>
+      row(para('a'), `<w:trPr><w:ins w:id="1" w:author="${author}"/></w:trPr>`)
+    expect(readTableRevision(table(marked('A'), row(para('b'))))).toBeNull()
+    expect(readTableRevision(table(marked('A'), marked('B')))).toBeNull()
+    expect(readTableRevision(table(marked('A'), marked('A')))?.mark.author).toBe('A')
+  })
+
+  it('a save writes a tracked table as marked rows, which reopen as one block revision', async () => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: para('x') }))
+    const xml = generateTableModelXml({ rows: [[{ paras: ['one'] }], [{ paras: ['two'] }]] })
+    const saved = await saveDocx(parsed, [
+      { kind: 'xml', xml, revision: { kind: 'ins', author: 'Bo' } },
+    ])
+    const body = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    expect(body).not.toMatch(/<w:ins [^>]*><w:tbl/)
+    expect(body.match(/<w:trPr><w:ins /g)).toHaveLength(2)
+    const [block] = (await parseDocx(saved)).blocks
+    expect(block).toMatchObject({ type: 'table', blockRevision: { kind: 'ins', author: 'Bo' } })
+    expect(block!.table?.rowRevisions).toBeUndefined()
+    expect(block!.table?.rows[0]![0]!.paras).toEqual(['one'])
   })
 })

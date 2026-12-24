@@ -23,6 +23,7 @@ import {
   deleteSlide,
   deleteSlideComment,
   duplicateSlide,
+  getSlideNotes,
   insertBlankSlide,
   insertSlideWithLayout,
   autofitGeneratedTextBoxes,
@@ -56,6 +57,7 @@ import {
   type HeaderFooterOptions,
   type SectionInfo,
   type Slide,
+  type SlideElement,
   type ThemeSpec,
   type SlideAnimation,
   type SlideTransitionKind,
@@ -604,6 +606,39 @@ register({
 
 // ── deck-level ──────────────────────────────────────────────────────────
 
+/** Where the text is still read in the slides searched, though findReplace does not reach it. */
+function remainingMatches(ctx: OpContext, op: Op): string[] {
+  if (op.elementId != null || op.firstOnly) return []
+  const fold = (s: string) => (op.matchCase ? s : s.toLowerCase())
+  const has = (texts: Array<string | undefined>) =>
+    texts.some((text) => text && fold(text).includes(fold(String(op.find))))
+  const textOf = (el: SlideElement): string[] => {
+    if (el.type === 'group') return el.children.flatMap(textOf)
+    if (el.type !== 'text' && el.type !== 'shape') return []
+    return (el.text?.paragraphs ?? []).map((p) => p.runs.map((r) => r.text).join(''))
+  }
+  const { archive, deck } = ctx.opened
+  return deck.slides.flatMap((slide, i) => {
+    if (op.slideIndex != null && op.slideIndex !== i) return []
+    const inside = (el: SlideElement): string[] => {
+      if (el.type === 'group') return el.children.flatMap(inside)
+      if (el.type === 'chart') {
+        const { title, categories, series } = el.chart
+        const texts = [title, ...categories, ...series.map((s) => s.name)]
+        return has(texts) ? [`chart ${el.id} on slide ${i}`] : []
+      }
+      if (el.type !== 'passthrough' || !has((el.previewShapes ?? []).flatMap(textOf))) return []
+      return [`SmartArt ${el.id} on slide ${i}`]
+    }
+    return [
+      ...(has([getSlideNotes(archive, slide.path)])
+        ? [`speaker notes of slide ${i} (setNotes)`]
+        : []),
+      ...slide.elements.flatMap(inside),
+    ]
+  })
+}
+
 register({
   name: 'findReplace',
   validate(op) {
@@ -619,10 +654,15 @@ register({
       slideIndex: op.slideIndex as number | undefined,
       elementId: op.elementId as string | undefined,
     })
+    const remaining = remainingMatches(ctx, op)
     if (!count) {
-      throw new GuidedError(`op "findReplace": "${op.find}" was not found anywhere in the deck.`)
+      throw new GuidedError(
+        remaining.length
+          ? `op "findReplace": "${op.find}" is only where findReplace does not reach: ${remaining.join(', ')}.`
+          : `op "findReplace": "${op.find}" was not found anywhere in the deck.`,
+      )
     }
-    return { op, after: { count } }
+    return { op, after: { count }, ...(remaining.length ? { remaining } : {}) }
   },
 })
 

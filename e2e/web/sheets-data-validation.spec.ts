@@ -2,11 +2,12 @@
 // docs/spec/sheets-agent.md, Data validation: the Stop dialog takes the rule's error title
 // (installStopAlertTitle). It rests on Univer's reject-input-dialog id and the cell editor's
 // edit location, which the unit test stubs, so a real refused entry guards it here.
-import { expect, test } from '@playwright/test'
-import { writeFile } from 'node:fs/promises'
+import { expect, test, type Page } from '@playwright/test'
+import { readFile, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { fallbackFileApis } from './helpers'
 import { cell, openSheet } from './sheets-helpers'
+import { api } from './sheets-nightly-helpers'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -14,8 +15,11 @@ const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const PART = 'application/vnd.openxmlformats-officedocument.spreadsheetml'
 
-/** One sheet whose A1:A5 takes 1 to 10 only, at Stop with its own title (no list: its dropdown takes the Enter). */
-async function workbook(): Promise<Buffer> {
+/**
+ * One sheet whose A1:A5 takes 1 to 10 only, at Stop with its own title (no list: its dropdown
+ * takes the Enter); `limit` is the 10, or a reference to C1, which holds it.
+ */
+async function workbook(limit = '10'): Promise<Buffer> {
   const zip = new JSZip()
   zip.file(
     '[Content_Types].xml',
@@ -42,10 +46,12 @@ async function workbook(): Promise<Buffer> {
   )
   zip.file(
     'xl/worksheets/sheet1.xml',
-    `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="${MAIN}"><sheetData/>` +
+    `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="${MAIN}">` +
+      '<sheetData><row r="1"><c r="C1"><v>10</v></c></row></sheetData>' +
       '<dataValidations count="1"><dataValidation type="whole" allowBlank="1" showErrorMessage="1" ' +
       'errorTitle="Out of range" error="Give a whole number from 1 to 10" sqref="A1:A5">' +
-      '<formula1>1</formula1><formula2>10</formula2></dataValidation></dataValidations></worksheet>',
+      '<formula1>1</formula1>' +
+      `<formula2>${limit}</formula2></dataValidation></dataValidations></worksheet>`,
   )
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }
@@ -61,11 +67,12 @@ type SheetsWindow = Window & {
   }
 }
 
-test("a refused entry's Stop dialog carries the rule's error title", async ({ page }) => {
+/** The workbook open with 99 typed in A1, not yet entered. */
+async function typed99(page: Page, limit?: string) {
   await fallbackFileApis(page)
   await page.goto('/')
   const path = test.info().outputPath('regions.xlsx')
-  await writeFile(path, await workbook())
+  await writeFile(path, await workbook(limit))
   const frame = await openSheet(page, path)
   const cellEditor = frame.locator('#univer-container [contenteditable="true"]').first()
   await expect(cellEditor).toBeAttached()
@@ -76,9 +83,42 @@ test("a refused entry's Stop dialog carries the rule's error title", async ({ pa
   })
   await cellEditor.focus()
   await page.keyboard.type('99')
-  await page.keyboard.press('Enter')
+  await expect
+    .poll(() => api<boolean>(frame, 'return api.getActiveWorkbook().isCellEditing()'))
+    .toBe(true)
   const dialog = frame.getByRole('dialog').filter({ hasText: 'Give a whole number from 1 to 10' })
+  return { frame, dialog }
+}
+
+test("a refused entry's Stop dialog carries the rule's error title", async ({ page }) => {
+  const { frame, dialog } = await typed99(page)
+  await page.keyboard.press('Enter')
   await expect(dialog).toBeVisible()
   await expect(dialog).toContainText('Out of range')
   expect(await cell(frame, 'A1')).not.toBe(99)
+})
+
+test('an open entry its rule refuses stops the export, though the limit is in a cell', async ({
+  page,
+}) => {
+  const { frame, dialog } = await typed99(page, '$C$1')
+  const saved: string[] = []
+  page.on('download', (download) => saved.push(download.suggestedFilename()))
+  const exportCsv = async () => {
+    await frame.locator('.gladoffice-file-menu-trigger').click()
+    await frame.getByRole('menuitem', { name: /^Export CSV/ }).click()
+  }
+  await exportCsv()
+  await expect(dialog).toBeVisible()
+  await expect.poll(() => cell(frame, 'A1')).not.toBe(99)
+  await dialog.getByRole('button', { name: 'OK' }).click()
+  await expect(dialog).toBeHidden()
+
+  // asked again, the export has the cell as it was
+  const next = page.waitForEvent('download')
+  await exportCsv()
+  const path = test.info().outputPath('regions.csv')
+  await (await next).saveAs(path)
+  expect(await readFile(path, 'utf8')).not.toContain('99')
+  expect(saved).toEqual(['regions.csv'])
 })

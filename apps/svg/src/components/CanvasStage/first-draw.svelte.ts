@@ -2,42 +2,55 @@
 // A large drawing's first draw in steps (docs/spec/svg-editor.md, A large drawing opens in steps).
 import { untrack } from 'svelte'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
-import type { Project } from '../../model/types'
+import { drawnChildren } from '../../model/clip'
+import type { NodeId, Project } from '../../model/types'
 
 /** Svelte context key of the canvas's `FirstDraw`. */
 export const FIRST_DRAW = Symbol('first-draw')
 
-/** how many entries of each layer list the first step draws */
-const FIRST_STEP = 100
+/** how many layers of the whole drawing the first step draws */
+const FIRST_STEP = 500
 
 export class FirstDraw {
   #drawn = $state(Infinity)
+  /** each layer's place in the drawing order when it opened */
+  #places = new Map<NodeId, number>()
 
   /** Call in a component's setup: the steps end with it. */
   constructor(project: () => Project) {
     const { rootIds, nodes } = untrack(project)
-    let longest = rootIds.length
-    for (const node of Object.values(nodes))
-      if (node.type === 'group') longest = Math.max(longest, node.children.length)
-    if (longest <= FIRST_STEP) return
+    const place = (ids: NodeId[]) => {
+      for (const id of ids) {
+        // a layer listed twice, or a group inside itself, is walked once
+        if (this.#places.has(id)) continue
+        this.#places.set(id, this.#places.size)
+        const node = nodes[id]
+        if (node?.type === 'group') place(drawnChildren({ nodes }, node))
+      }
+    }
+    place(rootIds)
+    const { size } = this.#places
+    if (size <= FIRST_STEP) return
     this.#drawn = FIRST_STEP
     $effect(() => {
       let ended = false
       void (async () => {
-        // half as many more each turn: a list's cost grows with what is drawn already
-        for (let next = FIRST_STEP; next < longest;) {
+        // half as many more each turn: every turn also paints what is drawn already, so
+        // equal steps take far longer to the whole drawing
+        for (let next = FIRST_STEP; next < size;) {
           await yieldToMain()
           if (ended) return
           next = Math.ceil(next * 1.5)
-          this.#drawn = next < longest ? next : Infinity
+          this.#drawn = next < size ? next : Infinity
         }
       })()
       return () => (ended = true)
     })
   }
 
-  /** the part of a layer list drawn so far */
-  of<T>(list: T[]): T[] {
-    return this.#drawn < list.length ? list.slice(0, this.#drawn) : list
+  /** the part of a layer list drawn so far; a layer added since it opened is drawn at once */
+  of(list: NodeId[]): NodeId[] {
+    const drawn = this.#drawn
+    return drawn === Infinity ? list : list.filter((id) => !(this.#places.get(id)! >= drawn))
   }
 }

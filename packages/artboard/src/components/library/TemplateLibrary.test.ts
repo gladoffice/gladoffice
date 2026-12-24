@@ -7,6 +7,7 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
+import { copiedElements } from '../../store/shared-copy'
 import type { ArtboardDocument, DocKind, Template } from '../../types'
 import { createDocument, createPage, createText } from '../../utils/factory'
 import { loadLazyParts } from '../lazy-parts'
@@ -170,7 +171,7 @@ it("the library over the editor keeps the editor's shortcuts from the selection 
   const paste = (target: EventTarget) => {
     const e = new Event('paste', { bubbles: true, cancelable: true })
     Object.defineProperty(e, 'clipboardData', {
-      value: { types: [], items: [], getData: () => '' },
+      value: { types: [], items: [], getData: () => copiedElements.get()!.text },
     })
     target.dispatchEvent(e)
   }

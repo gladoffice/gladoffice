@@ -1,0 +1,256 @@
+// SPDX-License-Identifier: Apache-2.0
+// A Save never replaces a file another program changed (docs/spec/shell.md, Saving, A file
+// changed on disk).
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { strToU8 } from 'fflate'
+import { createPlatform } from '../src/platform'
+import type { BrowserFileHandle, OfficeFile, Platform } from '../src/types'
+import { fsaDirectory, packPackage, unpackPackage, writePackageFolder } from '../src/package-folder'
+import { assertWritableTarget } from '../src/write-guard'
+import { fsaHandle } from './fsa-memory'
+import { MemoryStorage } from './memory-storage'
+import './doc-format'
+
+const edited = (file: OfficeFile, content: string): OfficeFile => ({
+  ...file,
+  bytes: strToU8(content),
+})
+
+let disk: string | undefined
+let reads: number
+let ranges: boolean
+let storage: MemoryStorage
+let platform: Platform
+let handle: BrowserFileHandle
+const start = () => (platform = createPlatform({ storage, now: () => 5 }))
+const open = async () => (await platform.files.openHandles([handle]))[0]!
+
+beforeEach(() => {
+  disk = 'monday'
+  reads = 0
+  ranges = false
+  handle = {
+    name: 'report.txt',
+    isSameEntry: async (other) => other === handle,
+    queryPermission: async () => 'granted',
+    async getFile() {
+      if (disk === undefined) throw new DOMException('gone', 'NotFoundError')
+      // every date is the same: only the content tells
+      return new File([disk], 'report.txt', { lastModified: 1 })
+    },
+    createWritable: async () => {
+      let pending = ''
+      return {
+        write: async (bytes) => void (pending = new TextDecoder().decode(bytes)),
+        close: async () => void (disk = pending),
+      }
+    },
+    get ranges() {
+      if (!ranges) return undefined
+      return async () => {
+        const bytes = strToU8(disk!)
+        return {
+          size: bytes.length,
+          read: async (from: number, to: number) => {
+            reads += 1
+            return bytes.slice(from, to)
+          },
+        }
+      }
+    },
+  } as BrowserFileHandle
+  storage = new MemoryStorage()
+  start()
+})
+
+describe('a file changed on disk', () => {
+  it.each([
+    ['a browser file', false],
+    ['a desktop file, read by ranges', true],
+  ])('a Save refuses to replace %s, also at the same size', async (_, byRanges) => {
+    ranges = byRanges
+    const opened = await open()
+    disk = 'friday'
+    await expect(
+      platform.files.save(edited(opened, 'mine'), { base: opened.bytes }),
+    ).rejects.toMatchObject({ code: 'changed-on-disk', params: { name: 'report.txt' } })
+    expect(disk).toBe('friday')
+    expect(reads > 0).toBe(byRanges)
+  })
+
+  it('a Save to a drive or folder that is gone says so', async () => {
+    const opened = await open()
+    disk = undefined
+    handle.createWritable = async () => {
+      throw new DOMException('gone', 'NotFoundError')
+    }
+    await expect(
+      platform.files.save(edited(opened, 'mine'), { base: opened.bytes }),
+    ).rejects.toMatchObject({ code: 'folder-missing' })
+    const folder = fsaHandle('Report.gladdoc')
+    folder.values = () => {
+      throw new DOMException('gone', 'NotFoundError')
+    }
+    await expect(
+      assertWritableTarget({ kind: 'folder', name: folder.name, dir: fsaDirectory(folder) }),
+    ).rejects.toMatchObject({ code: 'folder-missing' })
+  })
+
+  it('a large file is read no further than its first difference', async () => {
+    ranges = true
+    const piece = 'x'.repeat(4 << 20)
+    disk = piece + piece + piece
+    const opened = await open()
+    disk = piece + `y${piece.slice(1)}` + piece
+    reads = 0
+    await expect(
+      platform.files.save(edited(opened, 'mine'), { base: opened.bytes }),
+    ).rejects.toMatchObject({ code: 'changed-on-disk' })
+    // its first bytes, for the version check, then two pieces of three
+    expect(reads).toBe(3)
+  })
+
+  it('asks for the write permission before it compares', async () => {
+    const opened = await open()
+    const order: string[] = []
+    const getFile = handle.getFile.bind(handle)
+    handle.getFile = () => (order.push('read'), getFile())
+    handle.queryPermission = async () => 'prompt'
+    handle.requestPermission = async () => (order.push('permission'), 'granted')
+    await platform.files.save(edited(opened, 'mine'), { base: opened.bytes })
+    expect(order).toEqual(['permission', 'read'])
+  })
+
+  it('replaces it when the person says so', async () => {
+    const opened = await open()
+    disk = 'friday'
+    await platform.files.save(edited(opened, 'mine'), { base: opened.bytes, replace: true })
+    expect(disk).toBe('mine')
+  })
+
+  it('a caller that names no base is held to the stored copy, after a restart too', async () => {
+    const opened = await open()
+    disk = 'friday'
+    start()
+    await expect(platform.files.save(edited(opened, 'mine'))).rejects.toMatchObject({
+      code: 'changed-on-disk',
+    })
+  })
+
+  it('a base that is not known refuses any other content', async () => {
+    const opened = await open()
+    await expect(platform.files.save(edited(opened, 'mine'), { base: null })).rejects.toMatchObject(
+      { code: 'changed-on-disk' },
+    )
+  })
+
+  it('its own writes never raise the question: saves in a row, the same bytes there already', async () => {
+    const opened = await open()
+    const one = await platform.files.save(edited(opened, 'one'), { base: opened.bytes })
+    await Promise.all([
+      platform.files.save(edited(one, 'two')),
+      platform.files.save(edited(one, 'three')),
+    ])
+    expect(disk).toBe('three')
+    // a save that was written though it was reported as failed
+    disk = 'four'
+    await platform.files.save(edited(one, 'four'), { base: one.bytes })
+    expect(disk).toBe('four')
+  })
+
+  it('is what Recent files opens, unless reading it would ask', async () => {
+    const { id } = await open()
+    disk = 'friday'
+    const read = async (options?: { ask?: boolean; disk?: boolean }) =>
+      new TextDecoder().decode((await start().files.get(id, options))!.bytes)
+    expect(await read()).toBe('monday')
+    handle.queryPermission = async () => 'prompt'
+    expect(await read({ ask: true })).toBe('monday')
+    handle.queryPermission = async () => 'granted'
+    expect(await read({ ask: true })).toBe('friday')
+    // its copy follows it
+    expect(await read()).toBe('friday')
+    // emptied (a save picker does so), moved or deleted: the copy is what there is
+    for (const gone of ['', undefined]) {
+      disk = gone
+      expect(await read({ disk: true })).toBe('friday')
+      expect(await read()).toBe('friday')
+    }
+  })
+
+  it('on a drive that does not answer opens from its stored copy after a few seconds', async () => {
+    const { id } = await open()
+    start()
+    disk = 'tuesday'
+    let answer = () => {}
+    const { getFile } = handle
+    handle.getFile = () => new Promise((resolve) => (answer = () => resolve(getFile.call(handle))))
+    const text = async (file: Promise<OfficeFile | undefined>) =>
+      new TextDecoder().decode((await file)?.bytes)
+    vi.useFakeTimers()
+    try {
+      for (const options of [{ ask: true }, { disk: true, quick: true }]) {
+        const read = text(platform.files.get(id, options))
+        await vi.advanceTimersByTimeAsync(3000)
+        expect(await read).toBe('monday')
+        // what comes too late changes nothing
+        answer()
+        await vi.advanceTimersByTimeAsync(0)
+        expect(await text(platform.files.get(id))).toBe('monday')
+      }
+      // what Replace keeps as a version is the file itself, however long it takes
+      const read = text(platform.files.get(id, { disk: true }))
+      await vi.advanceTimersByTimeAsync(60_000)
+      answer()
+      expect(await read).toBe('tuesday')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a file deleted meanwhile is written again', async () => {
+    const opened = await open()
+    disk = undefined
+    await platform.files.save(edited(opened, 'mine'), { base: opened.bytes })
+    expect(disk).toBe('mine')
+  })
+})
+
+describe('a package folder changed on disk', () => {
+  const DOC = 'application/vnd.gladoffice.document+zip'
+  const zip = (body: string) =>
+    packPackage(
+      new Map(
+        Object.entries({
+          mimetype: DOC,
+          'body.gdt': body,
+          'document.json': '{"parts":[{"file":"body.gdt"}]}',
+        }).map(([name, content]) => [name, strToU8(content)]),
+      ),
+    )
+  it('a Save refuses to replace a changed entry, and not one with other line ends', async () => {
+    const folder = fsaHandle('Report.gladdoc')
+    const dir = fsaDirectory(folder)
+    const body = async () => new TextDecoder().decode(await dir.read('body.gdt'))
+    await writePackageFolder(dir, unpackPackage(zip('one\n')))
+    const [opened] = await platform.files.openHandles([folder])
+    const saved = await platform.files.save(
+      { ...opened!, bytes: zip('two\n') },
+      { base: opened!.bytes },
+    )
+    // a checkout that gives the text CRLF line ends changed nothing
+    await dir.write('body.gdt', strToU8('two\r\n'))
+    const again = await platform.files.save(
+      { ...saved, bytes: zip('three\n') },
+      { base: saved.bytes },
+    )
+    await dir.write('body.gdt', strToU8('theirs\n'))
+    const mine = { ...again, bytes: zip('mine\n') }
+    await expect(platform.files.save(mine, { base: again.bytes })).rejects.toMatchObject({
+      code: 'changed-on-disk',
+    })
+    expect(await body()).toBe('theirs\n')
+    await platform.files.save(mine, { base: again.bytes, replace: true })
+    expect(await body()).toBe('mine\n')
+  })
+})

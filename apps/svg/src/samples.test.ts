@@ -501,10 +501,17 @@ describe('sample files and gallery entries', () => {
     const all = [...many, dog]
     // before the index: the search's own order
     expect(searchSvgAssets(all, 'dog')[0]).toBe(many[0])
-    const timers = vi.spyOn(globalThis, 'setTimeout')
-    await prepareSvgNames(all)
-    expect(timers.mock.calls.length).toBeGreaterThan(1)
-    timers.mockRestore()
+    const yielded = vi.fn(async () => {
+      // between two slices the index is not there yet
+      expect(searchSvgAssets(all, 'dog')[0]).toBe(many[0])
+    })
+    vi.stubGlobal('scheduler', { yield: yielded })
+    try {
+      await prepareSvgNames(all)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+    expect(yielded.mock.calls.length).toBeGreaterThan(1)
     expect(searchSvgAssets(all, 'dog')[0]).toBe(dog)
   })
 

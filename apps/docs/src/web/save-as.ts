@@ -239,13 +239,14 @@ async function plainText(document: JSONContent, notes?: DocumentNotes): Promise<
 /**
  * A Word package as another family: the main content type changes, and a family
  * without macros loses the VBA project, its relationships and content types (the one
- * `dropMacros` Sheets and the CLI use too, docs/spec/gladsheet.md, Macros).
+ * `dropMacros` Sheets and the CLI use too, docs/spec/gladsheet.md, Macros). A changed package is
+ * repaired: a document nobody edited comes as its own file, which may be signed.
  */
 async function repackage(source: Uint8Array, target: DocsFamily): Promise<DocsEncoded> {
   const diagnostics: MarkdownDiagnostic[] = []
   let bytes = source
+  const { dropMacros, hasMacros, repairPackage } = await import('@gladoffice/ooxml-repair')
   if (!macroFormats.has(target)) {
-    const { dropMacros, hasMacros } = await import('@gladoffice/ooxml-repair')
     if (hasMacros(source)) {
       bytes = await dropMacros(source)
       diagnostics.push({ code: 'macros-removed', path: 'word/vbaProject.bin', severity: 'warning' })
@@ -258,12 +259,11 @@ async function repackage(source: Uint8Array, target: DocsFamily): Promise<DocsEn
   if (!main) throw new DocsFormatError('The document has no main part.', 'appDocsInvalidPackage')
   const changed = main.getAttribute('ContentType') !== docsMainContentType(target)
   main.setAttribute('ContentType', docsMainContentType(target))
-  if (!changed) return { bytes, diagnostics }
-  zip.file('[Content_Types].xml', types.serialize())
-  return {
-    bytes: await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }),
-    diagnostics,
+  if (changed) {
+    zip.file('[Content_Types].xml', types.serialize())
+    bytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
   }
+  return { bytes: bytes === source ? source : await repairPackage(bytes, 'docx'), diagnostics }
 }
 
 async function xmlPart(zip: JSZip, path: string) {

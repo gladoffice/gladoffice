@@ -67,6 +67,29 @@ describe('shared Sheets agent', () => {
     expect(sheet.getRange('A1').getValue()).toBe(7)
     expect(sheet.getRange('B1').getValue()).toBe(99)
   })
+  it('cell addresses after a manual edit are refused until the agent reads again', async () => {
+    const f = fixture()
+    await f.begin()
+    value(await f.execute(edit('A2', 5)))
+    const sheet = f.workbook.getSheetBySheetId('data')!
+    // the person inserts a row by hand: what was A2 is A3 now
+    sheet.insertRowBefore(0)
+    expect(sheet.getRange('A3').getValue()).toBe(5)
+    const refused = await f.execute(edit('A2', 6))
+    expect(refused).toMatchObject({ ok: false, code: 'stale' })
+    expect(!refused.ok && refused.message).toContain('read_range')
+    expect(sheet.getRange('A2').getValue()).toBe(2)
+    value(
+      await f.surface.execute({
+        runId: 'run',
+        call: { id: 'read', name: 'read_range', input: { range: 'A1:A3' } },
+      }),
+    )
+    expect(value(await f.execute(edit('A3', 6))).mutated).toBe(true)
+    // the run's own edits never count
+    expect(value(await f.execute(edit('A4', 7))).mutated).toBe(true)
+    expect(sheet.getRange('A3').getValue()).toBe(6)
+  })
   it('Sheets edits apply in a streaming workbook', async () => {
     const f = fixture(false)
     await f.begin()

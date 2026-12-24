@@ -34,6 +34,18 @@ describe('provider failures are classified by status and body', () => {
     [403, '', 'key'],
     [429, '', 'rate-limit'],
     [404, '<html>Not Found</html>', 'not-found'],
+    // OpenRouter: a model it does not serve; no provider of the model takes tools, or pictures
+    [404, '{"error":{"message":"No endpoints found for acme/nova-2:free.","code":404}}', 'model'],
+    [
+      404,
+      '{"error":{"message":"No endpoints found that support tool use. To learn more about provider routing, visit: https://openrouter.ai/docs/provider-routing","code":404}}',
+      'bad-request',
+    ],
+    [
+      404,
+      '{"error":{"message":"No endpoints found that support image input","code":404}}',
+      'bad-request',
+    ],
     [404, '{"error":{"message":"The model `x` does not exist"}}', 'model'],
     [400, '{"error":{"message":"Model Not Exist"}}', 'model'],
     [400, "This model's maximum context length is 131072 tokens", 'too-large'],
@@ -80,6 +92,31 @@ describe('provider failures are classified by status and body', () => {
     expect(error).toMatchObject({ kind: 'endpoint', problem: 'model' })
     expect((error as Error).message).not.toMatch(/PRIVATE_KEY|Not Exist/)
   })
+  it.each([
+    // OpenRouter gives the HTTP status, Anthropic and OpenAI a name
+    [custom, { error: { code: 429, message: 'Rate limited' }, choices: [] }, 'rate-limit'],
+    [custom, { error: { code: 502, message: 'Provider returned error' } }, 'server'],
+    [custom, { error: { code: 'rate_limit_exceeded', message: 'Slow down' } }, 'rate-limit'],
+    [custom, { error: { message: 'failed' } }, 'invalid-response'],
+    [
+      { ...custom, provider: 'anthropic' },
+      { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } },
+      'server',
+    ],
+  ] as const)(
+    'an error sent inside a stream says what went wrong (%#)',
+    async (config, data, problem) => {
+      const error = await readProviderStream(
+        config,
+        new Response(`${'type' in data ? 'event: error\n' : ''}data: ${JSON.stringify(data)}\n\n`, {
+          headers: { 'content-type': 'text/event-stream' },
+        }),
+        () => undefined,
+      ).catch((e: unknown) => e)
+      expect(error).toMatchObject({ problem })
+      expect((error as Error).message).not.toMatch(/Slow down|Overloaded|Provider returned/)
+    },
+  )
   it('a stream that breaks off is a lost connection', async () => {
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
