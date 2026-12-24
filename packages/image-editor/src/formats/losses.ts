@@ -6,6 +6,8 @@ import { jpegSegments } from '@gladoffice/ooxml-repair/jpeg'
 import { webpChunks } from '@gladoffice/ooxml-repair/webp'
 import { boxes } from './heif-boxes'
 import { latin1 as text, Tiff, tiffAt, viewOf, type Entry } from './ifd'
+import type { SaveType } from '../codec'
+import type { SaveOptions } from './save-options'
 
 /**
  * `colors`: outside sRGB, converted as the picture opens, and `hdr`, a phone photo's gain map:
@@ -99,12 +101,22 @@ function webp(b: Uint8Array): Loss[] {
   return icc ? profileLoss(b.subarray(icc.start + 8, icc.end)) : []
 }
 
-/** whether a WebP is lossless, a frame of an animation too: its Save starts lossless (Save options) */
-export const losslessWebp = (b: Uint8Array): boolean =>
-  (webpChunks(b)?.list ?? []).some(
+/** whether a WebP's picture, or a frame of its animation, is lossless */
+const losslessWebp = (b: Uint8Array): boolean =>
+  !!webpChunks(b)?.list.some(
     // a frame's own chunks start after its 16 bytes of place and time
-    (c) => c.type === 'VP8L' || (c.type === 'ANMF' && text(b, c.start + 24, c.start + 28) === 'VP8L'),
+    (c) =>
+      c.type === 'VP8L' || (c.type === 'ANMF' && text(b, c.start + 24, c.start + 28) === 'VP8L'),
   )
+
+/**
+ * what an opened file's bytes tell the editor (codec.ts, decode): its losses, and the save options
+ * it was written with, which its Save starts with (Save options)
+ */
+export const toldBy = (b: Uint8Array): { loses: Loss[]; chosen?: [SaveType, SaveOptions][] } => ({
+  loses: lossesOf(b),
+  ...(losslessWebp(b) ? { chosen: [['image/webp', { lossless: true }]] } : {}),
+})
 
 /** the pages of a TIFF: its directories, without the reduced copies and masks of another page */
 function pages(tiff: Tiff, first: number): Map<number, Entry>[] {

@@ -4242,9 +4242,9 @@ reduce`): then nothing plays until Play is pressed. Play composes every frame fi
     original timing is off. An APNG is always full colour (PNG's Colors is for a still PNG:
     an APNG's frames share one header and palette).
   - Every other format saves the picture as the Layers panel composes it, as before.
-  - A picture with several layers and no Frames group still saves as an animated GIF as
-    before (a frame for each visible layer, each drawn over the ones before, 100 ms or its
-    own delay); the rest of this section is for a picture with a Frames group.
+  - A picture with several layers and no Frames group saves as an animated GIF only when a
+    Save As asks for frames or its layers have a GIF's delays (Save options): a frame for each
+    visible layer, each drawn over the ones before, 100 ms or its own delay; the rest of this section is for a picture with a Frames group.
   - The writer of APNG and animated WebP (chunks only; the browser encodes each frame) is
     shared with the artboard's video export: `@gladoffice/platform/animated-image`
     (frames with a delay in ms each, and a loop count). The artboard's export keeps its
@@ -5226,7 +5226,8 @@ mirrored as its irot and imir say, once`.
   effects other than ours (Layer styles), smart objects and vector masks are not (the layer's
   pixels are), and the tab says so (What a file holds beside the picture, above). It saves every
   layer the same way, with the flattened picture for programs that read only that.
-- **GIF out** (gifenc, MIT): one visible layer makes a still picture; more make an
+- **GIF out** (gifenc, MIT): one visible layer makes a still picture, and so does a plain
+  Save of more (Full image editor → Formats, Save options); a Save As of more makes an
   animation, a frame for each visible layer from the bottom, each drawn over the frames
   before it, looping, each frame shown for its layer's own delay (a GIF opened with its
   frames) or 100 ms; 256 colours a frame unless the save options say fewer, 1-bit

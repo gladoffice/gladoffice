@@ -74,8 +74,8 @@ export interface Decoded {
   info?: ImageInfo
   /** the paper a PNG or PSD was painted on (Brush options UI › Paper is the picture's) */
   paper?: PaperId
-  /** a lossless WebP: its save options start lossless */
-  lossless?: true
+  /** the save options its file was written with, by type (formats/losses.ts, writtenWith) */
+  chosen?: [SaveType, SaveOptions][]
   /** what the file holds that a save in its format drops (formats/losses.ts) */
   loses?: Loss[]
 }
@@ -242,21 +242,12 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const decoded = await decodeFile(blob, all, options)
   // a camera RAW is a TIFF that is never saved over
   if (decoded.rawPreview) return decoded
-  let loses: Loss[]
   // a PNG's Info (docs/spec/image-editor.md, Formats › Info), paper and colour profile
-  if (pngParts(all)) {
-    const { runFormat } = await import('./formats/run')
-    const read = await runFormat<PngReply>({ op: 'read-png', bytes: all })
-    if (read.info) decoded.info = read.info
-    if (read.paper) decoded.paper = read.paper
-    loses = read.loses
-  } else {
-    const { lossesOf, losslessWebp } = await import('./formats/sniff')
-    loses = lossesOf(all)
-    if (losslessWebp(all)) decoded.lossless = true
-  }
-  if (loses.length) decoded.loses = loses
-  return decoded
+  const { loses, ...told } = pngParts(all)
+    ? await (await import('./formats/run')).runFormat<PngReply>({ op: 'read-png', bytes: all })
+    : (await import('./formats/sniff')).toldBy(all)
+  // a layered file's own losses stay
+  return Object.assign(decoded, told, loses.length && { loses })
 }
 
 /**
@@ -482,32 +473,11 @@ export async function encode(
   return blob
 }
 
-/** whether a Frames group saves as frames in `type`: an APNG, animated WebP or GIF */
-const animates = (layers: readonly LayerData[], type: SaveType) =>
-  (type === 'image/png' || type === 'image/webp' || type === 'image/gif') &&
-  layers.some((l) => l.kind === 'group' && l.anim)
-
-/**
- * whether a GIF of plain layers has a frame for each: they carry a GIF's delays, or a Save As
- * chose a Frame delay. A plain Save of a still picture stays still.
- */
-const framed = (layers: readonly LayerData[], o: SaveOptions) =>
-  o.delay !== undefined || layers.some((l) => l.delay !== undefined)
-
-/** whether a file of `type` holds the layers, or their frames, and not one flat picture */
-export const keepsLayers = (
-  layers: readonly LayerData[],
-  type: SaveType,
-  options: SaveOptions = {},
-): boolean =>
-  type === 'image/vnd.adobe.photoshop' ||
-  animates(layers, type) ||
-  (type === 'image/gif' && framed(layers, options))
-
 /**
  * encodes a layered picture: PSD keeps the layers, an animation (a Frames group) saves as
  * APNG, animated WebP or GIF, a GIF of plain layers makes a frame of each visible layer when
- * asked for frames (`framed`), the others save the layers flattened (`options` as for `encode`)
+ * they carry a GIF's delays or `options` has a delay, the others save the layers flattened
+ * (`options` as for `encode`)
  */
 export async function encodeLayers(
   layers: readonly LayerData[],
@@ -521,15 +491,23 @@ export async function encodeLayers(
   const o = optionsOf(options)
   const flat = async () => withoutHiddenColour(await flatLayers(layers, width, height))
   // an animation (a Frames group) as APNG, animated WebP or GIF (src/animation/, loaded only for one)
-  if (animates(layers, type))
+  if (
+    (type === 'image/png' || type === 'image/webp' || type === 'image/gif') &&
+    layers.some((l) => l.kind === 'group' && l.anim)
+  )
     return (await import('./animation/encode')).encodeAnimation(
       asLayers(layers),
       width,
       height,
-      type as 'image/png' | 'image/webp' | 'image/gif',
+      type,
       o,
     )
-  if (byCanvas(type, o)) return encode(await flat(), type, o)
+  if (
+    byCanvas(type, o) ||
+    // a GIF is one picture until frames are asked for (save-options.ts, keepsLayers)
+    (type === 'image/gif' && layers[1] && !o.delay && !layers.some((l) => l.delay !== undefined))
+  )
+    return encode(await flat(), type, o)
   // BMP and ICO: our own small writers, on the page
   if (type === 'image/bmp')
     return new Blob([(await import('./formats/bmp')).encodeBmp(await flat()).slice()], { type })
@@ -570,9 +548,7 @@ export async function encodeLayers(
             : type === 'image/gif'
               ? {
                   op: 'encode-gif',
-                  layers: framed(layers, o)
-                    ? plain(layers.filter((l) => !l.kind))
-                    : [{ name: '', visible: true, opacity: 1, pixels: await flat() }],
+                  layers: plain(layers.filter((l) => !l.kind)),
                   width,
                   height,
                   options: o,

@@ -63,7 +63,8 @@ describe("a Save keeps the root's own size", () => {
     const undone = resize.invert(project)
     expect(saved(undone)).toBe('width="100mm" height="50mm" viewBox="0 0 100 50"')
     expect(saved(SetArtboardCommand({ width: 100 }).apply(resized))).toBe(saved(undone))
-    const wide = (root: string) => saved(SetArtboardCommand({ width: 200 }).apply(open(root).project))
+    const wide = (root: string) =>
+      saved(SetArtboardCommand({ width: 200 }).apply(open(root).project))
     expect(wide('width="100%" viewBox="0 0 100 50"')).toBe('width="100%" viewBox="0 0 200 50"')
     expect(wide('width="100%"')).toBe('width="200" height="600" viewBox="0 0 200 600"')
   })
@@ -112,7 +113,7 @@ describe("a Save keeps a web picture's address", () => {
     expect(drawn).toMatchObject({ type: 'image', href: '' })
     for (const svg of [
       exportStaticSvg(project),
-      exportAnimatedSvg(project),
+      exportAnimatedSvg(project, { loop: true }),
       frameSvg(project, 0, null),
       await optimizedSvg(project, DEFAULT_OPTIMIZE_OPTIONS),
     ])
