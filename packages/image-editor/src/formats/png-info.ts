@@ -86,6 +86,9 @@ function wellFormed(b: Uint8Array): boolean {
 
 const TEXT_CHUNKS = new Set(['tEXt', 'zTXt', 'iTXt'])
 
+/** the chunk holds the XMP, which only `carried` (carry.ts) writes, without what an edit took out */
+const isXmp = (c: Chunk) => c.type === 'iTXt' && keywordOf(c) === 'XML:com.adobe.xmp'
+
 /** the chunk is whole: its declared length inside the file and its CRC right */
 function whole(b: Uint8Array, c: Chunk): boolean {
   const length = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(c.start)
@@ -185,7 +188,7 @@ function inflated(
  * whose text changed; the chunks of an unchanged keyword (a compressed or a localized
  * variant included) keep their bytes and place. `source`: the PNG the picture was opened
  * from when `png` is a new encode of it, whose text chunks (tEXt, zTXt, iTXt, Info or not)
- * the new file takes, byte for byte, after IHDR; a damaged one, or a source whose chunks do
+ * the new file takes, byte for byte, after IHDR (not the XMP: `isXmp`); a damaged one, or a source whose chunks do
  * not account for every byte up to IEND, throws PngTextError.
  */
 export function withPngInfo(
@@ -203,11 +206,11 @@ export function withPngInfo(
     const head = chunks[0]?.end ?? 8
     const rest = chunks
       .slice(1)
-      .filter((c) => !TEXT_CHUNKS.has(c.type))
+      .filter((c) => !TEXT_CHUNKS.has(c.type) || isXmp(c))
       .map((c) => png.subarray(c.start, c.end))
     const joined = concat([
       png.subarray(0, head),
-      ...carried.map((c) => source.subarray(c.start, c.end)),
+      ...carried.filter((c) => !isXmp(c)).map((c) => source.subarray(c.start, c.end)),
       ...rest,
     ])
     return withPngInfo(joined, info)
@@ -286,7 +289,7 @@ export function readPngInfo(png: Uint8Array): ImageInfo | undefined {
   return infoOf(pngTexts(png).texts)
 }
 
-/** the most a colour profile is inflated to (a printer's is about 2 MB) */
+/** the most a colour profile (a printer's is about 2 MB) or an XMP is inflated to */
 const MAX_PROFILE = 4 * 1024 * 1024
 
 /** a PNG's ICC profile (iCCP: a name, NUL, compression method 0, zlib data) */
@@ -307,17 +310,17 @@ export function pngLosses(png: Uint8Array): Loss[] {
   }
 }
 
-/** what a PNG holds beside its picture and Info: EXIF, XMP (uncompressed, as it is specified) and profile */
+/** what a PNG holds beside its picture and Info: EXIF, XMP and profile */
 export function pngParts(png: Uint8Array) {
   const chunks = chunksOf(png)
-  const xmp = chunks.find((c) => c.type === 'iTXt' && keywordOf(c) === 'XML:com.adobe.xmp')?.data
+  const xmp = chunks.find(isXmp)?.data
   // after the keyword: NUL, two compression bytes, an empty language tag and translated keyword
-  const text =
-    xmp?.[18] === 0 ? xmp.subarray(xmp.indexOf(0, xmp.indexOf(0, 20) + 1) + 1) : undefined
+  const text = xmp?.subarray(xmp.indexOf(0, xmp.indexOf(0, 20) + 1) + 1)
   return {
     exif: chunks.find((c) => c.type === 'eXIf')?.data,
-    xmp: text,
+    xmp: text && xmp?.[18] ? inflated(text, { bytes: MAX_PROFILE }, MAX_PROFILE) : text,
     icc: pngProfile(png),
+    density: chunks.find((c) => c.type === 'pHYs')?.data,
   }
 }
 

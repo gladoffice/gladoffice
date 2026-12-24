@@ -1342,6 +1342,12 @@ export const it = {
     'La cartella di lavoro salvata supererebbe il limite di 256 MiB del browser per i dati decompressi e non si potrebbe riaprire.',
   appSaveOverPartLimit:
     'La cartella di lavoro salvata supererebbe il limite di 10.000 componenti del browser e non si potrebbe riaprire.',
+  appCsvSavedUtf8:
+    'Salvato come UTF-8 perché la codifica {encoding} non supporta alcuni caratteri.',
+  appInvalidBytes:
+    'Alcuni byte non sono testo {encoding} e vengono mostrati come �. Al primo salvataggio viene chiesto dove salvare, così l’originale resta com’è.',
+  appRecoveryTextCut:
+    'La copia di ripristino conserva solo 32.767 caratteri di una cella. Salva il file per conservare tutto il testo.',
   appCsvOpenedDecimal: 'Il file è stato aperto usando la virgola come separatore decimale.',
   appCsvOpenSeparators: 'Riapri usando le virgole come delimitatori di colonna',
   appCsvReopenAsk: 'Riaprire il file? Le modifiche apportate dopo l’apertura andranno perse.',

@@ -621,7 +621,7 @@ function definitionKey(definition: Node, theme: Theme | undefined): string {
   return JSON.stringify(resolved, (key, value: unknown) => {
     if (key === '@_styleId' || key === '@_styleName' || key.startsWith('@_xmlns')) return undefined
     return value && typeof value === 'object' && !Array.isArray(value)
-      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)))
+      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b, 'en')))
       : value
   })
 }

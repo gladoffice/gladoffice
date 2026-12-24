@@ -18,6 +18,7 @@ import { overlays } from '../overlays.svelte'
 import { openCanvasMenu } from '../canvas/contextMenu'
 import RemoveBackgroundDialog from './RemoveBackgroundDialog.svelte'
 import { loadLazyParts } from '../lazy-parts'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 // the dialogs and panels load when first shown; the app's idle preload fetches them early
 beforeAll(() => loadLazyParts())
@@ -27,6 +28,7 @@ afterEach(() => {
   shared.openRemoveBackground.mockReset()
   imageEditor.openImageEditor.mockReset()
   overlays.menu = null
+  clearToast()
   document.body.replaceChildren()
 })
 
@@ -158,4 +160,25 @@ it('Edit picture opens the picture in a linked tab from the menu and from the mo
   } finally {
     linkHost.openLinked = undefined
   }
+})
+
+it('Remove background or Edit image whose code cannot load says so and gives the keys back', async () => {
+  withPicture()
+  render(RemoveBackgroundDialog)
+  const offline = new TypeError('Failed to fetch dynamically imported module')
+  shared.openRemoveBackground.mockRejectedValue(offline)
+  imageEditor.openImageEditor.mockRejectedValue(offline)
+  for (const kind of ['remove-background', 'edit-picture'] as const) {
+    clearToast()
+    ui.dialog = kind
+    flushSync()
+    await vi.waitFor(() =>
+      expect(lastToast()?.text).toBe(
+        'The image could not be edited. Check your connection and try again.',
+      ),
+    )
+    // the shortcuts wait while a dialog is named
+    expect(ui.dialog).toBe(null)
+  }
+  expect(src()).toBe('data:image/png;base64,AA==')
 })

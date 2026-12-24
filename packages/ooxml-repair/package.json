@@ -24,6 +24,7 @@
     "./xml": "./src/xml.ts",
     "./formula-shift": "./src/formula-shift.ts",
     "./opc": "./src/opc.ts",
+    "./main-part": "./src/main-part.ts",
     "./old-content": "./src/old-content.ts"
   },
   "scripts": {

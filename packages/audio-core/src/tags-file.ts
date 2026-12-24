@@ -3,7 +3,7 @@
  * A sound file's own tags (docs/format/gladaudio.md, The project's tags; docs/spec/audio.md,
  * Tags). `readSoundTags` reads them back into a document's `meta` when the file opens, and
  * strictly: WAV `LIST INFO`, FLAC Vorbis comments, the comment packet of an Ogg Opus or
- * Vorbis (assembled across pages) and an ID3v2.3 or 2.4 tag before an MP3. A damaged or
+ * Vorbis (assembled across pages), an ID3v2.3 or 2.4 tag before an MP3 and an M4A's `ilst`. A damaged or
  * ambiguous tag, or a file whose kind of tags this version does not read, is reported
  * unreadable, never as no tags: an encode over the file would lose them. `soundInfo` adds
  * which files have their Info edited: only a WAV or a FLAC, whose Info is written by
@@ -36,12 +36,13 @@ import {
 /**
  * the tags read but not mapped, which an encode carries byte for byte into a file with the
  * same kind of tags (docs/format/gladaudio.md, One save rule): each one's id and its bytes as
- * that kind writes them (tags.ts, Carried)
+ * that kind writes them (tags.ts, Carried), `chunks` for a WAV's own
  */
 export interface KeptTags {
   kind: Kind
   ids: string[]
   items: Uint8Array[]
+  chunks: Uint8Array[]
 }
 
 /**
@@ -65,12 +66,13 @@ interface Read {
   found: Found
   ids: string[]
   items: Uint8Array[]
+  chunks: Uint8Array[]
   lost: string[]
 }
-const emptyRead = (): Read => ({ found: [], ids: [], items: [], lost: [] })
+const emptyRead = (): Read => ({ found: [], ids: [], items: [], chunks: [], lost: [] })
 
 /** tags an edit makes wrong or that only name a program: left out without a word */
-const LEFT_OUT = new Set(['TSSE', 'TLEN', 'ENCODER', 'ISFT'])
+const LEFT_OUT = new Set(['TSSE', 'TLEN', 'ENCODER', 'ISFT', '©too', 'iTunSMPB'])
 
 /** why a tag is not read; thrown and caught inside this module */
 class TagError extends Error {}
@@ -222,17 +224,21 @@ export function groupValue(meta: ProjectMeta, fields: readonly Field[]): string 
 const WAV_IDS = [...TAG_IDS.wav.filter(Boolean)]
 
 /**
- * the top-level chunks a WAV may have to be read: the sound's, our tags', our labels' (`cue `
- * and `LIST adtl`) and filler; anything else (an `id3 ` or `bext` chunk, another LIST) may
- * hold tags or sound this version does not know
+ * the chunks an encode writes itself (the sound's, our tags', our labels'), then filler, and
+ * peaks and a checksum of the old sound. Any other (`smpl` loops, `bext`, `acid`, `id3 `) is
+ * carried, as a FLAC's cue sheet is, even when an edit moves the sound under it
  */
-const WAV_CHUNKS = ['fmt ', 'fact', 'data', 'LIST', 'cue ', 'JUNK', 'PAD ']
+const WAV_CHUNKS = ['fmt ', 'fact', 'data', 'LIST INFO', 'LIST adtl', 'cue ']
+const WAV_OUT = [...WAV_CHUNKS, 'JUNK', 'junk', 'PAD ', 'FLLR', 'PEAK', 'levl', 'MD5 ']
+/** another layout of the sound, or ours in a recovery copy */
+const WAV_REFUSED = ['LIST wavl', 'slnt', 'plst', 'gSrc']
 
 /**
  * A RIFF WAVE's LIST INFO items, strictly: the RIFF size is the file's and every chunk whole
- * with its pad byte; an RF64 or BW64 WAV, a damaged LIST INFO or two fail
+ * with its pad byte; an RF64 or BW64 WAV, a damaged LIST INFO or two fail. The chunks to
+ * carry go into `read`, and the loss of a cue point's note beside its label
  */
-function parseWav(b: Uint8Array): Span[] {
+function parseWav(b: Uint8Array, read: Read): Span[] {
   const head = ascii(b, 0)
   if (head === 'RF64' || head === 'BW64')
     fail(`it is an ${head} WAV, whose tags this version does not read`)
@@ -240,6 +246,7 @@ function parseWav(b: Uint8Array): Span[] {
   if (8 + le(b, 4) !== b.length) fail('its RIFF size does not match the file')
   let info: Span[] | undefined
   let data = 0
+  const cues = { labl: new Set<number>(), note: new Set<number>() }
   for (let at = 12; at < b.length;) {
     if (at + 8 > b.length) fail('a chunk header is cut off')
     const id = ascii(b, at)
@@ -248,9 +255,16 @@ function parseWav(b: Uint8Array): Span[] {
     if (id === 'LIST' && size < 4) fail('a LIST chunk is too short to name its type')
     const list = id === 'LIST' ? ascii(b, at + 8) : ''
     const name = list ? `LIST ${list}` : id
-    if (!WAV_CHUNKS.includes(id) || (list && list !== 'INFO' && list !== 'adtl'))
+    if (WAV_REFUSED.includes(name))
       fail(`it has a ${name.trim()} chunk, whose tags or layout this version does not read`)
     if (body + (size & 1) > b.length) fail(`its ${name.trim()} chunk runs past the file`)
+    if (!WAV_OUT.includes(name)) {
+      read.ids.push(name.trim())
+      read.chunks.push(b.subarray(at, body + (size & 1)))
+    }
+    if (list === 'adtl')
+      for (let item = at + 12; item + 12 < body; item += 8 + le(b, item + 4) + (b[item + 4]! & 1))
+        cues[ascii(b, item) as keyof typeof cues]?.add(le(b, item + 8))
     if (id === 'data') data++
     if (list === 'INFO') {
       if (info) fail('it has two LIST INFO chunks')
@@ -259,6 +273,7 @@ function parseWav(b: Uint8Array): Span[] {
     at = body + (size & 1)
   }
   if (data !== 1) fail('it has no data chunk or two')
+  if ([...cues.note].some((cue) => cues.labl.has(cue))) read.lost.push('cue notes')
   return info ?? []
 }
 
@@ -276,9 +291,9 @@ function infoItems(b: Uint8Array, from: number, end: number): Span[] {
   return items
 }
 
-function wavRead(b: Uint8Array, items: Span[]): Read {
+function wavRead(b: Uint8Array): Read {
   const read = emptyRead()
-  for (const item of items)
+  for (const item of parseWav(b, read))
     if (WAV_IDS.includes(item.id))
       read.found.push([item.id, decodeText(untilNul(b.subarray(item.at + 8, item.end)))])
     else if (!LEFT_OUT.has(item.id)) {
@@ -601,20 +616,51 @@ function id3Read(b: Uint8Array): Read {
 
 // ── M4A ────────────────────────────────────────────────────────────────
 
-/** an M4A's tags are not read: one that may hold some (a udta or meta box) is unreadable */
-function m4aRead(b: Uint8Array): Read {
-  for (let at = 0; at + 8 <= b.length;) {
-    let size = be(b, at)
-    const type = ascii(b, at + 4)
-    if (size === 1) size = at + 16 <= b.length ? be(b, at + 8) * 2 ** 32 + be(b, at + 12) : 0
-    else if (size === 0) size = b.length - at
-    if (size < 8 || at + size > b.length) fail('an M4A box runs past the file')
-    const inside = () => new TextDecoder('latin1').decode(b.subarray(at + 8, at + size))
-    if (type === 'meta' || type === 'udta' || (type === 'moov' && /udta|meta|ilst/.test(inside())))
-      fail('its M4A tags are not read')
+/** the MP4 boxes from `from` to `end`; only the file's last may leave its size open */
+function mp4Boxes(b: Uint8Array, from: number, end: number) {
+  const boxes: { id: string; body: number; end: number }[] = []
+  for (let at = from; at + 8 <= end;) {
+    const long = be(b, at) === 1
+    const body = at + (long ? 16 : 8)
+    const size = long
+      ? be(b, at + 8) * 2 ** 32 + be(b, at + 12)
+      : be(b, at) || (from ? 0 : end - at)
+    if (size < body - at || at + size > end) fail('an M4A box runs past the file')
+    boxes.push({ id: ascii(b, at + 4), body, end: at + size })
     at += size
   }
-  return emptyRead()
+  return boxes
+}
+
+/** an M4A's `ilst` items we map; its others, its cover and its chapters only by name */
+function m4aRead(b: Uint8Array): Read {
+  const read = emptyRead()
+  const inside = (box = { body: 0, end: 0 }) => mp4Boxes(b, box.body, box.end)
+  const top = mp4Boxes(b, 0, b.length)
+  const movie = top.find((box) => box.id === 'moov')
+  const moov = inside(movie)
+  if ([...top, ...moov].some((box) => box.id === 'meta') || top.some((box) => box.id === 'udta'))
+    fail('its M4A tags are not where this version reads them')
+  const udta = moov.find((box) => box.id === 'udta')
+  const names: Record<string, string> = { covr: 'cover', chpl: 'chapters' }
+  for (const box of inside(udta)) {
+    if (!['meta', 'free', 'skip'].includes(box.id)) read.ids.push(names[box.id] ?? box.id)
+    if (box.id !== 'meta') continue
+    // QuickTime's has no version before its boxes
+    const from = box.body + (ascii(b, box.body + 4) === 'hdlr' ? 0 : 4)
+    for (const item of inside(mp4Boxes(b, from, box.end).find((list) => list.id === 'ilst'))) {
+      const parts = inside(item)
+      const value = (id: string, skip: number) =>
+        parts.filter((p) => p.id === id).map((p) => decodeText(b.subarray(p.body + skip, p.end)))
+      const id = item.id === '----' ? (value('name', 4)[0] ?? item.id) : item.id
+      if (TAG_IDS.mp4.includes(id)) read.found.push([id, value('data', 8).join('; ')])
+      else if (!LEFT_OUT.has(id)) read.ids.push(names[id] ?? id)
+    }
+  }
+  // or in a track of their own
+  const tracks = new TextDecoder('latin1').decode(b.subarray(movie?.body, movie?.end ?? 0))
+  if (/tref[^]{4}chap/.test(tracks) && !read.ids.includes('chapters')) read.ids.push('chapters')
+  return read
 }
 
 // ── the file ───────────────────────────────────────────────────────────
@@ -634,18 +680,17 @@ export function readSoundTags(given: Uint8Array): SoundTagsRead {
         ? splitNames(writableText(text)).map((name) => ({ name, role }))
         : []
     }),
-    kept: { kind, ids: read.ids, items: read.items },
+    kept: { kind, ids: read.ids, items: read.items, chunks: read.chunks },
     // each id once: a file has a frame for every chapter
     lost: [...new Set(read.lost)],
   })
   try {
     const head = ascii(bytes, 0)
-    if (head === 'RIFF' || head === 'RF64' || head === 'BW64')
-      return done(wavRead(bytes, parseWav(bytes)), 'wav')
+    if (head === 'RIFF' || head === 'RF64' || head === 'BW64') return done(wavRead(bytes), 'wav')
     if (head === 'fLaC') return done(flacRead(bytes), 'vorbis')
     if (head === 'OggS') return done(oggRead(bytes), 'vorbis')
     if (ascii(bytes, 0, 3) === 'ID3' || isMpegFrame(bytes)) return done(id3Read(bytes), 'id3')
-    if (ascii(bytes, 4) === 'ftyp') return done(m4aRead(bytes), 'id3')
+    if (ascii(bytes, 4) === 'ftyp') return done(m4aRead(bytes), 'mp4')
     return fail('the tags of this file type are not read')
   } catch (err) {
     return { unreadable: err instanceof TagError ? err.message : 'its tags are damaged' }
@@ -689,5 +734,13 @@ export function soundInfo(given: Uint8Array): SoundInfo {
   const head = ascii(bytes, 0)
   if (head !== 'RIFF' && head !== 'fLaC')
     return { meta: read.meta, locked: `its tags are shown as read, not checked. ${INFO_REFUSED}` }
+  // a name cleared from the Info would stay in any chunk but these, unseen
+  const named = read.kept.chunks.map((c) => ascii(c, 0).trim())
+  const other = named.filter((id) => !['smpl', 'inst', 'acid', 'strc'].includes(id)).join(', ')
+  if (other)
+    return {
+      meta: read.meta,
+      locked: `this WAV may also hold its tags in its ${other} chunk, which an edit would leave as it was: export it as FLAC, or save it as a .gladaudio project, and edit the Info there`,
+    }
   return { meta: read.meta }
 }

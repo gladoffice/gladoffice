@@ -56,7 +56,7 @@ export async function openLinkedMusic(
         const score = bytesToDataUrl(file.bytes, GLADMUSIC_MIME)
         if (!clipById(id)) return 'gone'
         // the clip, the score it was rendered from and its trim change together, one undo step
-        editor.mapDocument((draft) => {
+        editor.mapApart((draft) => {
           for (const page of draft.pages) {
             const target = findElement(page, id)
             if (target?.type === 'media' && target.music) {

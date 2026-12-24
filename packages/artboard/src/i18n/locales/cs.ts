@@ -1525,6 +1525,8 @@ export default {
   'The AI reply had no HTML file.': 'Odpověď AI neobsahovala soubor HTML.',
   Gray: 'Šedá',
   'Dark red': 'Tmavě červená',
+  'The image could not be edited. Check your connection and try again.':
+    'Obrázek se nepodařilo upravit. Zkontrolujte připojení a zkuste to znovu.',
   'Could not draw the equation': 'Rovnici se nepodařilo vykreslit',
   Hue: 'Odstín',
   'Saturation {s}%, brightness {v}%': 'Sytost {s} %, jas {v} %',

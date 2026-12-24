@@ -254,11 +254,13 @@ function conversionGaps(): string[] {
     !!routes[from]?.includes(to) && (kind === 'code' || !DATA_EXPORTS.routes[from]?.includes(to))
   return conversions.flatMap(({ kind, opens, targets }) =>
     targets
-      .filter(({ id, ext }) => {
+      .filter(({ id, ext, from: only }) => {
         const owned = id !== ext && targets.some((t) => t.id === ext && t.ext === ext)
         const name = owned ? id : ext
-        // a target in the kind's own format converts the other formats it opens (FB2 → EPUB)
-        const sources = own(opens).filter((from) => from !== ext)
+        // a target in the kind's own format converts the other formats it opens (FB2 → EPUB);
+        // one the editor offers only for that format itself converts nothing (a .ppsx's own type)
+        const itself = only?.length === 1 && only[0] === ext
+        const sources = itself ? [] : own(opens).filter((from) => from !== ext)
         return sources.length > 0 && !sources.some((from) => routed(kind, from, name))
       })
       .map(({ id }) => `convert:${kind}:${id}`),

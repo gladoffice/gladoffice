@@ -40,6 +40,7 @@ import {
   savedAs,
   saveFlags,
   warnLosses,
+  warnUndrawn,
   writePreview,
   WRITES,
 } from '../formats/image-file'
@@ -111,8 +112,9 @@ async function read(
       reason: 'invalid_argument',
       suggestion: 'choose another --preview path',
     })
-  const { doc, format, loses } = await loadPicture(path, browser, ctx)
+  const { doc, format, loses, undrawn } = await loadPicture(path, browser, ctx)
   warnLosses(ctx, path, loses)
+  warnUndrawn(ctx, path, undrawn)
   const head = `${basename(path)}: ${formatName(format)}, ${doc.width} × ${doc.height} px, ${doc.layers.length} layer(s)`
   const preview = await writePreview(doc, previewAt)
   const seen = `preview: ${preview.path} (${preview.width} × ${preview.height} px PNG; ${preview.text})`
@@ -341,8 +343,10 @@ async function apply(
     flags.colors === undefined &&
     ran.length > 0 &&
     ran.every((op) => (op as { op?: string } | null)?.op === INFO_OP || reads(op))
+  // a crop, a turn or a new size took them (image-editor.md, Kept, not drawn)
+  if (picture.layers.some((l) => l.psdKept?.artboard && l.psdKept.moved)) loses.push('artboards')
   if (!infoOnly && !readsOnly)
-    warnLosses(ctx, path, target === 'psd' ? loses : [...loses, ...undrawn])
+    warnLosses(ctx, path, target === 'psd' ? loses : [...new Set([...loses, ...undrawn])])
   if (flagBool(args, 'dry-run'))
     return done({
       summary: `dry run: ${applied} op(s) validated, nothing written`,

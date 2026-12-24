@@ -9,6 +9,7 @@
   import { getChrome } from '../context'
   import type { SheetsKey } from '../i18n'
   import Dialog from './Dialog.svelte'
+  import { onDestroy } from 'svelte'
 
   // Icon colours are the inserted picture's content, not chrome.
   const COLORS: readonly (readonly [string, SheetsKey])[] = [
@@ -34,6 +35,8 @@
   let query = $state('')
   let color = $state(COLORS[0]![0])
   let busy = $state(false)
+  let closed = false
+  onDestroy(() => (closed = true))
   const trimmed = $derived(query.trim().toLowerCase())
   const shown = $derived(
     trimmed === ''
@@ -48,6 +51,7 @@
     busy = true
     rasterizeIcon(icon, color)
       .then((dataUrl) => {
+        if (closed) return
         chrome.actions.insertIcon(dataUrl, INSERT_SIZE, name)
         chrome.closeDialog()
       })

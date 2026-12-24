@@ -296,7 +296,23 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   the failure (`an HTML, EPUB or images export whose code fails to load says it failed`,
   `apps/docs/tests/file-export-load-failure.test.ts`; Sheets' Page Layout, Print and Export
   as PDF, `a Page Layout command, Print or Export as PDF whose code fails to load says why`,
-  `apps/sheets/tests/page-layout-load.test.ts`).
+  `apps/sheets/tests/page-layout-load.test.ts`; PDF to Office and OCR,
+  `apps/pdf/tests/app/convert-load-failure.test.ts`; 3D's Render image, `Render image whose
+code cannot load says so and can be tried again`, `apps/scene3d/tests/render-load-failure.test.ts`).
+- **Late results.** What a person chose for one element goes into that element, also when
+  another one is selected before it arrives (a library picture, an icon's weight, a shape's
+  picture fill: `packages/artboard/src/components/toolbar/late-picture.test.ts` and
+  `picture-fill.test.ts`; Living Photo's Fill, Detect and Freeze subject: `LivingPanel.test.ts`).
+  A dialog closed while it works changes nothing when the work ends, says nothing and leaves
+  a dialog opened since alone (background music, the equation, Print; Sheets' equation and
+  icons: `apps/sheets/tests/late-picture-dialogs.test.ts`).
+- **A failed download is tried again.** Code that keeps a downloaded engine or font for the
+  session forgets it when the download fails, so the next use asks again, with no reload:
+  the PDF font subsetter (`a font is embedded once the network is back, after its first try
+failed`, `packages/pdf-text/tests/subset-retry.test.ts`), Music's notation font (`the
+notation font is asked for again after its download failed`,
+  `apps/music/tests/notation-font-retry.test.ts`), the picture editor's AVIF encoder and
+  PDFium (`packages/image-editor/tests/formats-retry.test.ts`).
 - **Templates stop after 30 s without bytes.** The template JSON and its translation
   shard have a 30 s quiet limit, including a request that never sends headers. A failed
   translation keeps the original language, as usual. Each non-empty body chunk restarts
@@ -1301,6 +1317,21 @@ preview worker, within its gzip budget`.
     `a bracketed or destructured read of a global is counted, a local binding is not`,
     `the allowlist holds a count that may only shrink`,
     `the allowlist may not grow against the base branch`.
+- **The computer's locale.** A date, a number or a comparison without a locale takes the
+  computer's, so the same document shows other dates (`24/12/2569` in Thai), digits or row
+  orders elsewhere. A date written into a document or an export is `writtenDate`
+  (`@gladoffice/platform/region`): the document's language or, without one, the Region,
+  always Gregorian with Latin digits. An order that is saved or compared takes `'en'`; a list on
+  screen, the interface language; a sort of the user's own cells, the Region
+  (editors/spreadsheet.md, Region formats). A time a file keeps without its zone (Word's `w:date`, a ZIP
+  entry's date, a calendar event without a zone) goes through `@gladoffice/platform/wall-time`.
+  `bun run check:locale-calls` (`tools/check-locale-calls.mjs`, in CI and `test:affected`)
+  refuses `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString` and `Intl` formats and
+  collators without a locale (`undefined`, `null`, `void 0` and `[]` are none), and
+  `localeCompare` without its second argument, in `apps/*/src`, `packages/*/src` and
+  `apps/desktop/electron`. Acceptance, `tools/tests/check-locale-calls.test.mjs`:
+  `a call that takes the computer's locale is refused`,
+  `a named locale and the computer's time zone are fine`.
 - **Replacement text.** `.replace(from, to)` with a string `to` expands `$&`, `$'`, `$1` and
   `$$` in it, so a user's `US$'000` or a sheet named `a$&b` breaks the part it is written to.
   Text that is not a literal goes in as a function: `.replace(from, () => to)`.

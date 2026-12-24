@@ -1534,6 +1534,8 @@ export default {
   'The AI reply had no HTML file.': 'A resposta da IA não continha nenhum arquivo HTML.',
   Gray: 'Cinza',
   'Dark red': 'Vermelho escuro',
+  'The image could not be edited. Check your connection and try again.':
+    'Não foi possível editar a imagem. Verifique a conexão e tente novamente.',
   'Could not draw the equation': 'Não foi possível desenhar a equação',
   Hue: 'Matiz',
   'Saturation {s}%, brightness {v}%': 'Saturação {s}%, brilho {v}%',

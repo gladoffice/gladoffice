@@ -65,7 +65,9 @@
 
   const files = new LibraryFiles()
   const player = new PreviewPlayer()
+  let closed = false
   onDestroy(() => {
+    closed = true
     player.dispose()
     if (upload) URL.revokeObjectURL(upload.url)
   })
@@ -230,6 +232,7 @@
     try {
       const o = clampMusicOptions(options, duration)
       const { source, seconds, ...bytes } = await clip(pick, o)
+      if (closed) return
       if (onclip) onclip({ ...bytes, source, options: o, seconds })
       else
         editor.setBackgroundMusic(
@@ -243,7 +246,7 @@
         )
       close()
     } catch (error) {
-      errorToast(t('The music could not be added.'), error)
+      if (!closed) errorToast(t('The music could not be added.'), error)
     } finally {
       busy = false
       done = null

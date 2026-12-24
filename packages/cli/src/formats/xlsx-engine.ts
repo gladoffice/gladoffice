@@ -6,7 +6,7 @@ import { textFunction } from '@gladoffice/sheets-core/display-text'
 import { at } from '@gladoffice/platform/zip-names'
 import { heldBytes } from '../fs'
 import { xlsxWasmPath } from '../resources'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 import { csvToXlsx, sheetNameFromStem } from './csv'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 
@@ -49,6 +49,8 @@ interface RecalcInput {
 /** One engine instance per call; sessions are closed by `stop()`. */
 export class XlsxEngineClient {
   private engine: XlsxEngine | null = null
+  /** what opening a CSV lost, once for each open */
+  readonly warnings: Warning[] = []
   /** recalculation needs an open session; one per file for the client's lifetime */
   private readonly recalcSessions = new Map<string, { id: string; date1904: boolean }>()
 
@@ -73,9 +75,9 @@ export class XlsxEngineClient {
     const ext = extname(path).toLowerCase()
     if ((ext === '.csv' || ext === '.tsv') && !at(bytes, 0, [0x50, 0x4b, 0x03, 0x04])) {
       const stem = basename(path, extname(path))
-      // a sheet read has no warning channel here; convert and create warn `csv_truncated`
       const delimiter = csv.delimiter ?? (ext === '.tsv' ? '\t' : undefined)
-      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), () => {}, { ...csv, delimiter })
+      const warn = (warning: Warning) => void this.warnings.push(warning)
+      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), warn, { ...csv, delimiter })
       name = `${stem}.xlsx`
     }
     return engine.open(bytes, name, locale, shortDateFormat)

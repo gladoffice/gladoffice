@@ -518,14 +518,17 @@ describe('audio editor', () => {
     // a recovery copy is not a save
     await expect(handle!.save({ background: true })).resolves.toMatchObject({ name: 'song.ogg' })
     const saved = await saveAs('ogg')
+    // the stand-in's one page has no valid checksum, so its tags do not read
+    const unread =
+      'This format cannot hold any tags of the original (an Ogg page checksum is wrong), so the file was written without them.'
     expect(saved).toMatchObject({
       name: 'song.ogg',
       mimeType: 'audio/ogg',
-      notices: ['Ogg Vorbis cannot be written; the file is saved as Ogg Opus.'],
+      notices: ['Ogg Vorbis cannot be written; the file is saved as Ogg Opus.', unread],
     })
     expect(encodeOpus).toHaveBeenCalled()
     // another type says nothing about Opus
-    expect((await handle!.save({ format: 'wav' })).notices).toBeUndefined()
+    expect((await handle!.save({ format: 'wav' })).notices).toEqual([unread])
     // once written as Opus, Save saves in place
     handle!.saved!({ ...saved, name: 'song.ogg' })
     await expect(handle!.save()).resolves.toMatchObject({ name: 'song.ogg' })

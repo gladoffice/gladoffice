@@ -78,7 +78,8 @@ export interface Layer {
   locked?: boolean
   /**
    * what a PSD says of the layer (or, on a mask, of the mask) that is not drawn here: Fill
-   * opacity, Blend If, a mask's density and feather, as ag-psd has them, written back unchanged
+   * opacity, Blend If, a mask's density and feather, as ag-psd has them, written back unchanged.
+   * `moved` once the picture was cropped, turned or resized: what holds places is no longer true
    */
   psdKept?: Readonly<Record<string, unknown>>
 }
