@@ -11,6 +11,8 @@ import {
   type ExportSettings,
   type PdfMarkup,
 } from '@gladoffice/platform/export-settings'
+import { exportContent } from '@gladoffice/docs-core/export-content'
+import { noteMarkText } from '@gladoffice/docs-core/note-format'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { t, getLang } from '@gladoffice/docs-core/i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
@@ -27,11 +29,26 @@ import {
   type ExportCtx,
 } from './file-export'
 
-/** The document's notes for the list after the text. */
-const notesOf = ({ footnotes = [], endnotes = [] }: ExportCtx) => ({
-  footnote: footnotes,
-  endnote: endnotes,
-})
+/** What the page alone does not tell of the document: its notes, and the bookmarks links lead to. */
+function besidePage({ doc, editor, footnotes, endnotes }: ExportCtx) {
+  const { blocks, noteNumbers } = doc!.parsed
+  const { document, notes } = exportContent(
+    editor!.getJSON(),
+    { footnote: footnotes, endnote: endnotes },
+    blocks,
+  )
+  return {
+    notes: notes.map((note) => ({
+      ...note,
+      label: noteMarkText(note.kind, noteNumbers?.[`${note.kind}:${note.id}`] ?? 1),
+    })),
+    targets: new Map(
+      document.content!.flatMap(({ attrs }): [string, string[]][] =>
+        attrs?.targets ? [[String(attrs.docxIndex), attrs.targets]] : [],
+      ),
+    ),
+  }
+}
 
 /** PNG resolution of "Export as Images" (2x the 96 dpi screen page) */
 const IMAGE_EXPORT_DPI = 192
@@ -218,7 +235,7 @@ export async function exportEpubFrom(
   // the content's markup now: later edits do not change this export
   const html = buildBookHtml(editor.view.dom as HTMLElement, {
     styles: doc.parsed.styles,
-    notes: notesOf(ctx),
+    ...besidePage(ctx),
   })
   const title = fileStem(doc.fileName)
   const name = `${title}.epub`
@@ -289,7 +306,7 @@ export async function exportHtmlFrom(
     ),
     textWidthPx: Number.isFinite(textWidthPx) ? textWidthPx : root.clientWidth,
     styles: doc.parsed.styles,
-    notes: notesOf(ctx),
+    ...besidePage(ctx),
   })
   const name =
     format === 'folder' ? `${fileStem(doc.fileName)}-html.zip` : `${fileStem(doc.fileName)}.html`

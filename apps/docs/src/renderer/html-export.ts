@@ -6,7 +6,7 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { readImageBytes } from '../web/image-bytes'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { noteText, notesHtml, type DocumentNotes } from '@gladoffice/docs-core/export-content'
+import { notesHtml, type ExportNote } from '@gladoffice/docs-core/export-content'
 
 /** The same serialized document and resources, inline or laid out as a website folder. */
 export async function htmlExportFiles(
@@ -444,12 +444,13 @@ interface HtmlExportOptions {
   textWidthPx?: number
   /** the document's styles, to recognize Word's built-ins under localized ids */
   styles?: StyleMap
-  /** the document's notes: those whose marks are written follow the text */
-  notes?: DocumentNotes
+  /** the notes to list (exportContent), `label` for a mark the page shows no number of */
+  notes?: ExportNote[]
+  /** the bookmarks links lead to that the page does not have, by `data-idx` */
+  targets?: Map<string, string[]>
 }
 
-type NoteKind = 'footnote' | 'endnote'
-type ContentOptions = Pick<HtmlExportOptions, 'styles' | 'notes'>
+type ContentOptions = Pick<HtmlExportOptions, 'styles' | 'notes' | 'targets'>
 
 const SCREEN_ONLY_CLASSES = ['page-dark', 'show-marks', 'workspace-dark', 'rev-display-original']
 
@@ -488,12 +489,17 @@ interface Walk {
   root: HTMLElement
   styleElement: StyleElement
   book: boolean
-  notes: ContentOptions['notes']
-  /** the notes whose marks were written, in the document's order */
-  marked: { kind: NoteKind; anchor: string; label: string; text: string }[]
+  notes: ExportNote[]
+  targets: Map<string, string[]>
+  /** the labels of the notes whose marks were written, by anchor */
+  marked: Map<string, string>
+  /** the bookmarks written */
+  ids: Set<string>
 }
 
-/** The page's blocks, then the notes: footnotes and endnotes, each in the order of its marks. */
+const anchorOf = ({ kind, id }: { kind?: string; id?: string }) => `${kind}-${id}`
+
+/** The page's blocks, then the notes. */
 function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean): string {
   const win = root.ownerDocument.defaultView
   if (!win) return ''
@@ -502,12 +508,18 @@ function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean
     const element = id ? STYLE_ELEMENTS[id] : undefined
     return element && element.from === el.tagName.toLowerCase() ? element : undefined
   }
-  const walk: Walk = { win, root, styleElement, book, notes: opts.notes, marked: [] }
+  const { notes = [], targets = new Map() } = opts
+  const page = { win, root, styleElement, book, notes, targets }
+  const walk: Walk = { ...page, marked: new Map(), ids: new Set() }
   const body: string[] = []
   const rootCs = win.getComputedStyle(root)
   for (const child of Array.from(root.childNodes)) serializeNode(child, rootCs, body, walk)
-  const of = (kind: NoteKind) => walk.marked.filter((note) => note.kind === kind)
-  return body.join('') + notesHtml([...of('footnote'), ...of('endnote')])
+  const listed = notes.flatMap((note) => {
+    const anchor = anchorOf(note)
+    const label = walk.marked.get(anchor)
+    return label === undefined ? [] : { label, anchor, text: note.text }
+  })
+  return body.join('') + notesHtml(listed)
 }
 
 function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
@@ -549,15 +561,17 @@ function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
 type StyleElement = (el: Element) => (typeof STYLE_ELEMENTS)[string] | undefined
 
 /** A note mark's note, remembered for the list; none when the document has no such note. */
-function markedNote(el: HTMLElement, walk: Walk): { anchor: string; first: boolean } | null {
-  const { noteRef: id, noteKind } = el.dataset
-  const kind: NoteKind = noteKind === 'endnote' ? 'endnote' : 'footnote'
-  const note = id === undefined ? undefined : walk.notes?.[kind]?.find((n) => n.id === id)
+function markedNote(el: HTMLElement, walk: Walk) {
+  const { noteRef: id, noteKind: kind } = el.dataset
+  if (id === undefined) return null
+  const anchor = anchorOf({ kind, id })
+  const note = walk.notes.find((each) => anchorOf(each) === anchor)
   if (!note) return null
-  const anchor = `${kind}-${id}`
-  const first = !walk.marked.some((n) => n.anchor === anchor)
-  if (first) walk.marked.push({ kind, anchor, label: el.textContent ?? '', text: noteText(note) })
-  return { anchor, first }
+  const first = !walk.marked.has(anchor)
+  // a caption's mark is drawn without its number
+  const shown = el.textContent ? '' : `<sup>${escapeMarkup(note.label)}</sup>`
+  if (first) walk.marked.set(anchor, el.textContent || note.label)
+  return { anchor, first, shown }
 }
 
 // a book's direction is its dir attribute: EPUB allows no CSS direction
@@ -640,9 +654,9 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   }
   const note = markedNote(el, walk)
   // a mark inside a link has no link of its own: HTML nests none
-  const linked = note && !el.parentElement?.closest('a[href]')
+  const linked = note && !el.closest('a[href]')
   const before = note
-    ? linked && `<a href="#note-${escapeMarkup(note.anchor)}">`
+    ? (linked ? `<a href="#note-${escapeMarkup(note.anchor)}">` : '') + note.shown
     : leader
       ? ''
       : pseudo(el, cs, '::before', walk)
@@ -676,12 +690,17 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
     out.push(`<${tag}${attrs.join('')}${style}>`)
     return
   }
+  // the bookmarks starting here, for the links to them
+  const names = [
+    ...(el.dataset.bookmarks?.split(' ') ?? []),
+    ...(walk.targets.get(el.dataset.idx ?? '') ?? []),
+  ].filter((name) => !walk.ids.has(name) && walk.ids.add(name))
+  const ids = names.map((name) => `<span id="${escapeMarkup(name)}"></span>`).join('')
   // a code block is <pre><code>, as HTML marks one up
   const inner = tag === 'pre' ? 'code' : ''
-  out.push(`<${tag}${attrs.join('')}${style}>${inner && `<${inner}>`}`)
-  // the bookmarks starting here, for the links to them
-  for (const name of el.dataset.bookmarks?.split(' ') ?? [])
-    out.push(`<span id="${escapeMarkup(name)}"></span>`)
+  const open = `<${tag}${attrs.join('')}${style}>${inner && `<${inner}>`}`
+  // a table has no place for them itself
+  out.push(tag === 'table' ? ids + open : open + ids)
   if (before) out.push(before)
   for (const child of Array.from(el.childNodes)) serializeNode(child, cs, out, walk)
   if (after) out.push(after)

@@ -107,6 +107,7 @@ export const DocNoteRef = Node.create({
       label: { default: null as string | null },
       /** the custom mark's own run content, as read (never from pasted HTML); it takes no number */
       mark: { default: null as string | null, parseHTML: () => null },
+      hidden: { default: null as true | null, parseHTML: () => null },
     }
   },
   parseHTML() {
@@ -118,7 +119,7 @@ export const DocNoteRef = Node.create({
       {
         'data-note-ref': String(node.attrs.id),
         'data-note-kind': String(node.attrs.kind),
-        class: 'doc-note-ref',
+        class: `doc-note-ref${node.attrs.hidden ? ' doc-left-out' : ''}`,
         title: node.attrs.kind === 'footnote' ? t('editorFootnote') : t('editorEndnote'),
       },
       // bare superscript number, matching Word; hover/selection accents live in CSS
@@ -795,6 +796,8 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   // inline pictures inside textbox paragraphs (form checkboxes): without the
   // node the sub-editor drops them on load and the first commit loses them
   DocInlineImage,
+  // a note's mark in a box, which without the node loads empty
+  DocNoteRef,
   BoldMark,
   ItalicMark,
   UnderlineMark,

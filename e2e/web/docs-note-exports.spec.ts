@@ -11,7 +11,10 @@ import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const occurrences = (text: string, part: string) => text.split(part).length - 1
 
-/** the notes fixture with note 1's mark deleted by Track Changes, and hidden text */
+/**
+ * the notes fixture with note 1's mark deleted by Track Changes, hidden text in the body and in
+ * note 2, notes marked in a caption and a text box, and a link to one of Word's own bookmarks
+ */
 async function reviewed(): Promise<Buffer> {
   const zip = unzipSync(
     await readFile(resolve(repoRoot, 'fixtures/docs/12-footnotes-endnotes.docx')),
@@ -20,13 +23,32 @@ async function reviewed(): Promise<Buffer> {
     '<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:id="1"/></w:r>'
   const xml = strFromU8(zip['word/document.xml']!)
   expect(xml).toContain(mark)
+  const hidden = '<w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENTEXT</w:t></w:r>'
+  const char = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+  const caption =
+    `<w:p>${char('begin')}<w:r><w:instrText> SEQ Figure </w:instrText></w:r>${char('separate')}` +
+    `<w:r><w:t>7</w:t></w:r>${char('end')}<w:r><w:t> Caption</w:t></w:r>` +
+    '<w:r><w:footnoteReference w:id="5"/></w:r></w:p>'
+  const box =
+    '<w:p><w:r><w:pict xmlns:v="urn:schemas-microsoft-com:vml"><v:shape style="width:120pt;height:60pt">' +
+    '<v:textbox><w:txbxContent><w:p><w:r><w:t>Boxed words</w:t></w:r>' +
+    '<w:r><w:footnoteReference w:id="4"/></w:r></w:p></w:txbxContent></v:textbox></v:shape></w:pict></w:r></w:p>'
+  const link =
+    '<w:p><w:hyperlink w:anchor="_Ref77"><w:r><w:t>To the target</w:t></w:r></w:hyperlink></w:p>' +
+    '<w:p><w:bookmarkStart w:id="977" w:name="_Ref77"/><w:r><w:t>Target</w:t></w:r><w:bookmarkEnd w:id="977"/></w:p>'
   zip['word/document.xml'] = strToU8(
-    xml.replace(
-      mark,
-      `<w:del w:id="950" w:author="Ann">${mark}<w:r><w:delText>DELETEDTEXT</w:delText></w:r></w:del>` +
-        '<w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENTEXT</w:t></w:r>',
-    ),
+    xml
+      .replace(
+        mark,
+        `<w:del w:id="950" w:author="Ann">${mark}<w:r><w:delText>DELETEDTEXT</w:delText></w:r></w:del>` +
+          hidden,
+      )
+      .replace('<w:tbl>', `${caption}${box}${link}<w:tbl>`),
   )
+  const notes = strFromU8(zip['word/footnotes.xml']!)
+  const words = 'supplier’s calorific value.</w:t></w:r>'
+  expect(notes).toContain(words)
+  zip['word/footnotes.xml'] = strToU8(notes.replace(words, words + hidden))
   return Buffer.from(zipSync(zip))
 }
 
@@ -56,8 +78,12 @@ for (const format of ['HTML (single file)', 'EPUB (.epub)'])
     expect(text.indexOf('Energy includes electricity')).toBeGreaterThan(
       text.indexOf('As noted in footnote'),
     )
-    // each mark leads to its note and back, the one in a table cell too
-    for (const anchor of ['footnote-2', 'footnote-6', 'endnote-1'])
-      for (const part of [`id="ref-${anchor}"`, `#note-${anchor}"`, `id="note-${anchor}"`])
+    // each mark leads to its note and back, one in a table cell, a caption or a text box too
+    for (const anchor of ['footnote-2', 'footnote-4', 'footnote-5', 'footnote-6', 'endnote-1'])
+      for (const part of [`id="ref-${anchor}"`, `id="note-${anchor}"`])
         expect(occurrences(text, part), part).toBe(1)
+    expect(text).toMatch(/#note-footnote-5"[^>]*><sup>\d+<\/sup>/)
+    expect(text).toContain('Boxed words')
+    expect(occurrences(text, 'id="_Ref77"')).toBe(1)
+    expect(text).toMatch(/href="[^"]*#_Ref77"/)
   })

@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { t } from '@gladoffice/docs-core/i18n/locale'
-import { hasHiddenText, keptLines, readerContent } from '@gladoffice/docs-core/export-content'
+import {
+  exportContent,
+  type DocumentNotes,
+  type ExportNote,
+} from '@gladoffice/docs-core/export-content'
 import type { JSONContent } from '@tiptap/core'
 import {
   decodeText,
@@ -66,6 +70,8 @@ export type MarkdownExportResult =
       bytes: Uint8Array
       markdown: string
       diagnostics: MarkdownDiagnostic[]
+      /** the notes whose marks the text has */
+      notes?: ExportNote[]
     }
 interface Plan {
   source: JSONContent
@@ -450,11 +456,10 @@ const QUOTE_STYLES = new Set(['Quote', 'IntenseQuote'])
 const isFormulaSource = (node: JSONContent) =>
   node.marks?.some((mark) => mark.type === 'markdownFormula')
 
-/** The nodes without tracked deletions, a formula's source in one node however marks split it. */
-function liveNodes(nodes: JSONContent[] = []): JSONContent[] {
+/** The nodes, a formula's source in one node however marks split it. */
+function joinedFormulas(nodes: JSONContent[] = []): JSONContent[] {
   const live: JSONContent[] = []
   for (const node of nodes) {
-    if (node.marks?.some((mark) => mark.type === 'del')) continue
     const last = live.at(-1)
     if (last && isFormulaSource(last) && isFormulaSource(node))
       live[live.length - 1] = { ...last, text: `${last.text}${node.text}` }
@@ -467,17 +472,18 @@ interface MarkdownExportOptions {
   lossy?: boolean
   /** the document's styles, to recognize Word's built-ins under localized ids */
   styles?: StyleMap
-  /** the text of a note mark; without it a mark has no Markdown form */
-  noteRef?: (kind: unknown, id: unknown) => string
+  /** the document's notes, whose marks notesMarkdown or notesInHtml writes; without them a mark
+   * has no Markdown form */
+  notes?: DocumentNotes
 }
 
 function exportInline(
   nodes: JSONContent[] | undefined,
   diagnostics: MarkdownDiagnostic[],
   path: string,
-  { styles, noteRef }: MarkdownExportOptions,
+  { styles }: MarkdownExportOptions,
 ): JSONContent[] {
-  return liveNodes(nodes).flatMap((node): JSONContent[] => {
+  return joinedFormulas(nodes).flatMap((node): JSONContent[] => {
     if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
     if (node.type === 'docInlineMath') {
       const latex = inlineMathLatex(node.attrs)
@@ -494,8 +500,6 @@ function exportInline(
       }
       return [{ type: 'image', attrs: { src, alt: '', title: null } }]
     }
-    if (node.type === 'docNoteRef' && noteRef)
-      return [{ type: 'text', text: noteRef(node.attrs?.kind, node.attrs?.id) }]
     if (node.type !== 'text') {
       diagnostics.push(diagnostic('unsupported-node', path))
       const text = plain(node)
@@ -607,8 +611,11 @@ function exportBlock(
     const blockLatex = formulaLatex(node.attrs?.formulaDisplay)
     if (blockLatex) return { type: 'blockMath', attrs: { latex: blockLatex } }
     diagnostics.push(diagnostic('unsupported-node', path))
-    return textParagraph({ type: 'text', text: keptLines(node).join(' ') })
+    const tokens = node.attrs?.formulaDisplay?.tokens ?? []
+    return textParagraph({ type: 'text', text: tokens.join(' ') })
   }
+  // a text box, caption or form line, as text
+  if (node.attrs?.kept) diagnostics.push(diagnostic('unsupported-node', path))
   if (!['docParagraph', 'docHeading', 'docListItem'].includes(node.type ?? '')) {
     diagnostics.push(diagnostic('unsupported-node', path))
     return textParagraph(node)
@@ -671,8 +678,8 @@ export async function exportMarkdownFile(
   // a file's equations have their LaTeX read from the OMML with the parser's reader
   await latexParserReady
   const diagnostics: MarkdownDiagnostic[] = [...(source.warnings ?? [])]
-  if (hasHiddenText(edited)) diagnostics.push(diagnostic('unsupported-mark', 'doc'))
-  const document = readerContent(edited)
+  const { document, notes, hidden } = exportContent(edited, options.notes)
+  if (hidden) diagnostics.push(diagnostic('unsupported-mark', 'doc'))
   if (!options.lossy && document.attrs?.markdownId !== source.id)
     return failed([diagnostic('missing-metadata', '')])
   const root: JSONContent = { type: 'doc', content: [] }
@@ -798,6 +805,7 @@ export async function exportMarkdownFile(
       markdown,
       bytes: await encodeSource(markdown, source),
       diagnostics,
+      notes,
     }
   } catch {
     return failed([...diagnostics, diagnostic('conversion-failed', '')])

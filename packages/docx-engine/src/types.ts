@@ -148,6 +148,8 @@ export interface Run {
     id: string
     /** w:customMarkFollows: the run's own mark after the reference, as read; it takes no number */
     mark?: string
+    /** the mark is hidden text (w:vanish): an export has neither it nor its note */
+    hidden?: true
   }
   /**
    * An index entry (XE) field attached AFTER this run's text. Invisible in
@@ -1054,8 +1056,16 @@ export type FieldRun = Pick<
   | 'del'
 >
 
-/** A hidden (w:vanish) or moved-away piece of a text, and the text right before it. */
-export type LeftOutText = { text: string; before: string; hidden: boolean }
+/**
+ * A hidden (w:vanish) or moved-away piece of a text, and the text right before it; or, without
+ * text, a note's mark at that place, which an export shows.
+ */
+export type LeftOutText = {
+  text: string
+  before: string
+  hidden: boolean
+  note?: { kind: 'footnote' | 'endnote'; id: string }
+}
 
 /** Display/edit model for a protected field paragraph. */
 export interface FieldDisplay {

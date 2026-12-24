@@ -4304,7 +4304,14 @@ function extractRuns(
             .replace(/(<\/?w:)delText\b/g, '$1t')
           text = plainText(mark) || (mark && '*')
         }
-        const noteRef = { kind, id, ...(mark === undefined ? {} : { mark }) } as const
+        const rPr = findChild(node, 'w:rPr')
+        const hidden = (rPr && onOffOf(rPr, 'w:vanish')) ?? paraVanish
+        const noteRef = {
+          kind,
+          id,
+          ...(mark === undefined ? {} : { mark }),
+          ...(hidden ? { hidden } : {}),
+        } as const
         pushRun({ text, noteRef, ...(link ? { link } : {}) }, rev)
         return
       }

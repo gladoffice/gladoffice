@@ -141,7 +141,12 @@ describe('buildStandaloneHtml', () => {
     style.remove()
   })
 
-  const note = (id: string, text: string) => ({ id, text })
+  const note = (id: string, text: string, kind: 'footnote' | 'endnote' = 'footnote') => ({
+    kind,
+    id,
+    label: '7',
+    text,
+  })
   const mark = (kind: string, id: string, shown: string) =>
     `<sup class="doc-note-ref" data-note-ref="${id}" data-note-kind="${kind}">${shown}</sup>`
 
@@ -150,18 +155,13 @@ describe('buildStandaloneHtml', () => {
       `<p>One${mark('footnote', '1', '*')}<span class="doc-del">${mark('footnote', '2', '1')}</span>` +
         ` two${mark('endnote', '1', 'i')} again${mark('footnote', '1', '*')} lost${mark('footnote', '9', '3')}</p>`,
     )
-    const notes = {
+    const notes = [
       // the page has no mark of note 4
-      footnote: [
-        note('4', 'UNMARKED'),
-        {
-          ...note('1', 'First SECRET\n<second>'),
-          leftOut: [{ text: ' SECRET', before: 'First', hidden: true }],
-        },
-        note('2', 'DELETEDNOTE'),
-      ],
-      endnote: [note('1', 'The end')],
-    }
+      note('4', 'UNMARKED'),
+      note('1', 'First\n<second>'),
+      note('2', 'DELETEDNOTE'),
+      note('1', 'The end', 'endnote'),
+    ]
     const page = new DOMParser().parseFromString(
       buildStandaloneHtml(root, { title: 'T', notes }),
       'text/html',
@@ -180,15 +180,33 @@ describe('buildStandaloneHtml', () => {
     expect(page.querySelectorAll('.doc > p a')).toHaveLength(3)
   })
 
+  it('a mark drawn without its number, as in a caption, is written with it', () => {
+    const root = mount(
+      '<div>Figure 1<span data-note-ref="1" data-note-kind="footnote"></span> site</div>',
+    )
+    const out = buildBookHtml(root, { notes: [note('1', 'First')] })
+    expect(out).toContain(
+      'Figure 1<span id="ref-footnote-1"><a href="#note-footnote-1"><sup>7</sup></a></span> site',
+    )
+    expect(out).toContain('<a href="#ref-footnote-1">7</a>. First</li>')
+  })
+
   it('a note mark in a link does not cut it, and links reach their bookmarks', () => {
     const root = mount(
-      `<p><a href="#here">linked${mark('footnote', '1', '1')} tail</a></p><p data-bookmarks="here there">Target</p>`,
+      `<p><a href="#here">linked${mark('footnote', '1', '1')} tail</a></p>` +
+        '<p data-idx="1" data-bookmarks="here there">Target</p>' +
+        '<table data-idx="2"><tbody><tr><td>Cell</td></tr></tbody></table>',
     )
-    const notes = { footnote: [note('1', 'First')], endnote: [] }
-    const out = buildStandaloneHtml(root, { title: 'T', notes })
+    const notes = [note('1', 'First')]
+    const targets = new Map([
+      ['1', ['here', '_Toc1']],
+      ['2', ['_Ref2']],
+    ])
+    const out = buildStandaloneHtml(root, { title: 'T', notes, targets })
+    expect(out).toMatch(/<span id="_Ref2"><\/span><table/)
     const page = new DOMParser().parseFromString(out, 'text/html')
     expect(page.querySelector('.doc a')!.textContent).toBe('linked1 tail')
-    for (const name of ['ref-footnote-1', 'here', 'there'])
+    for (const name of ['ref-footnote-1', 'here', 'there', '_Toc1', '_Ref2'])
       expect(page.querySelectorAll(`[id="${name}"]`)).toHaveLength(1)
     expect(page.getElementById('here')!.parentElement!.textContent).toBe('Target')
   })

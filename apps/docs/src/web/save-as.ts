@@ -12,8 +12,7 @@ import type { DocsExportFormat } from '../renderer/file-export'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { latexParserReady } from '@gladoffice/docs-core/editor/equation'
 import {
-  noteMarker,
-  noteNumbering,
+  notesInHtml,
   notesMarkdown,
   type DocumentNotes,
 } from '@gladoffice/docs-core/export-content'
@@ -183,24 +182,22 @@ export async function encodeDocsAs(
   }
   const document = input.document!()
   if (target === 'txt') return plainText(document, input.notes?.())
-  const numbering = noteNumbering(input.notes?.())
-  const { markdown, diagnostics } = await lossyMarkdown(document, {
+  const { markdown, diagnostics, notes } = await lossyMarkdown(document, {
     styles: input.styles?.(),
-    // a Web Page has no notes: a placeholder would join an address before it
-    noteRef: target === 'md' ? (kind, id) => noteMarker(numbering.label(kind, id)) : undefined,
+    notes: input.notes?.() ?? {},
   })
   let text: string
-  if (target === 'md') text = notesMarkdown(markdown, numbering.list())
+  if (target === 'md') text = notesMarkdown(markdown, notes!)
   else {
     const { markdownToHtml } = await import('@gladoffice/markdown-docx')
-    text = await markdownToHtml(markdown, input.title)
+    text = notesInHtml(await markdownToHtml(markdown, input.title), notes!)
   }
   return { bytes: new TextEncoder().encode(text), diagnostics }
 }
 
 async function lossyMarkdown(
   document: JSONContent,
-  options: { styles?: StyleMap; noteRef?: (kind: unknown, id: unknown) => string },
+  options: { styles?: StyleMap; notes: DocumentNotes },
 ) {
   // the Markdown writer loads on the first such save (docs-text chunk)
   const { exportMarkdownFile } = await import('../renderer/markdown-files')

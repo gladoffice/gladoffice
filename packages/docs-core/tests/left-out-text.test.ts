@@ -7,7 +7,8 @@ import { strFromU8, unzipSync } from 'fflate'
 import { buildDocx } from '../../docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { editorExtensions } from '../src/editor/extensions'
-import { hasHiddenText, keptLines } from '../src/export-content'
+import { exportContent, type DocumentNotes } from '../src/export-content'
+import { documentPlainText } from '../src/plain-text'
 
 const STYLES =
   '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -42,6 +43,11 @@ async function open(paragraph: string) {
   const node = doc.content![0]!
   return { parsed, doc, node, left: (node.attrs!.fieldDisplay as FieldDisplay | null)?.left }
 }
+
+const docOf = (node: PmNode) => ({ type: 'doc', content: [node] })
+const hasHiddenText = (node: PmNode) => exportContent(docOf(node)).hidden
+const keptLines = (node: PmNode, notes?: DocumentNotes) =>
+  documentPlainText(docOf(node), notes).text.split('\n').filter(Boolean)
 
 /** what a reader's edit of the drawn text commits (wireFieldEditing) */
 function retype(node: PmNode, from: string, to: string) {
@@ -122,4 +128,44 @@ it('the text of a kept block is told apart from its hidden and moved-away pieces
   expect(keptLines(gone.node)).toEqual(['3'])
   expect(hasHiddenText(gone.node)).toBe(false)
   expect(drawn(gone.doc).querySelector('.doc-toc-title')!.textContent).toBe('Chapter')
+})
+
+it('a note marked in a caption or a text box is listed, where its mark stands', async () => {
+  const mark = (id: number, rPr = '') =>
+    `<w:r><w:rPr>${rPr}</w:rPr><w:footnoteReference w:id="${id}"/></w:r>`
+  const note = (id: string) => ({ id, text: `Note ${id}` })
+  const notes = { footnote: ['1', '2', '3', '4'].map(note) }
+  const cap = await open(
+    caption(
+      run(' The old') +
+        mark(2) +
+        hidden(' SECRET') +
+        mark(3, '<w:vanish/>') +
+        run(' site') +
+        moved('GONE') +
+        tracked('moveFrom', mark(4)) +
+        mark(1),
+    ),
+  )
+  const list = ['[1] Note 2', '[2] Note 1']
+  expect(keptLines(cap.node, notes)).toEqual(['Figure 1 The old[1] site[2]', ...list])
+  // the words before a mark retyped: it stays with the text
+  retype(cap.node, 'old', 'new')
+  expect(keptLines(cap.node, notes)).toEqual([
+    'Figure 1 The new site[1][2]',
+    '[1] Note 1',
+    '[2] Note 2',
+  ])
+  const marks = [...drawn(cap.doc).querySelectorAll('[data-note-ref]')]
+  expect(marks.map((el) => [el.getAttribute('data-note-ref'), el.textContent])).toEqual([
+    ['1', ''],
+    ['2', ''],
+  ])
+
+  const boxed = await open(run('Beside') + box(run('Boxed') + mark(2) + mark(3, '<w:vanish/>')))
+  expect(keptLines(boxed.node, notes)).toEqual(['Boxed[1]', 'Beside', '[1] Note 2'])
+  const page = drawn(boxed.doc)
+  expect(page.textContent).toContain('Boxed')
+  expect(page.querySelector('[data-note-ref="2"]')!.textContent).toBe('1')
+  expect(page.querySelector('[data-note-ref="3"]')!.classList).toContain('doc-left-out')
 })
