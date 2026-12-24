@@ -3,11 +3,11 @@
 import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
 import type { EditorContext } from '@gladoffice/platform'
-import { DEFAULTS, FakeDoc, FakeView, node } from './fake-doc'
+import { DEFAULTS, FakeDoc, FakeView } from './fake-doc'
 
 vi.mock('../src/core', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/core')>()),
-  createDoc: () => new FakeDoc([node('box')]),
+  createDoc: () => new FakeDoc(),
   createView: (_root: unknown, options: import('../src/core').ViewOptions) => new FakeView(options),
   primitiveDefaults: (shape: string) => DEFAULTS[shape] ?? {},
 }))
