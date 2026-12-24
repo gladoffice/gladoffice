@@ -410,10 +410,13 @@ export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate
   /** pictures the clipboard names but does not hold (paste-word.ts) */
   let missingPictures = 0
   const noteLinkedPictures = (count = linkedPictures) => {
-    const missing = missingPictures
+    // one notice, as a second one would take its place
+    const said = [
+      ...(missingPictures ? [t('editorPastedMissingPictures')] : []),
+      ...(count ? [t('editorPastedRemotePictures')] : []),
+    ]
     linkedPictures = missingPictures = 0
-    if (missing) showToast(t('editorPastedMissingPictures'), 'info')
-    else if (count) showToast(t('editorPastedRemotePictures'), 'info')
+    if (said.length) showToast(said.join(' '), 'info')
   }
   /**
    * The HTML of a Markdown paste, inserted at the selection as it is now; false when it

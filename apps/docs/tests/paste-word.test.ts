@@ -5,6 +5,7 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import { setDefaultPasteMode } from '@gladoffice/docs-core/editor/paste-options'
+import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
 import { mockClipboard } from './helpers/clipboard'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
 
@@ -120,8 +121,8 @@ it('a picture in a table copied from Word stays in its cell', async () => {
 
 it('a picture cropped in Word pastes whole, not squeezed into the cropped size', async () => {
   const { paste, pictures } = await open()
-  // half of its 3000 twips is cut away, so the 200 px shown are half of it
-  const cropped = pict('pngblip', hex(PNG), '\\piccropl500\\piccropr1000\\piccropt0\\piccropb0')
+  // half of its 3000 twips is cut away and the rest drawn at 200 %: the 200 px shown
+  const cropped = pict('pngblip', hex(PNG), '\\picscalex200\\piccropl500\\piccropr1000')
   paste(word(p(`x ${img(1)}`)), rtf(cropped))
   expect(pictures()).toEqual([[`data:image/png;base64,${PNG}`, 400, 100]])
 })
@@ -137,6 +138,59 @@ it.each([
   expect(editor.state.doc.textContent).toMatch(/Before .*middle.*after/)
   expect(pictures()).toHaveLength(kept)
   expect(said).toEqual([expect.stringMatching(/^Some images are missing/)])
+})
+
+it('a footnote’s picture never takes the place of one in the text', async () => {
+  const { paste, pictures } = await open()
+  const small = img(2).replace('width=200 height=100', 'width=20 height=20')
+  const note = pict('jpegblip', hex(JPEG))
+    .replace('goal3000', 'goal300')
+    .replace('goal1500', 'goal300')
+  paste(
+    word(p(`Text ${img(1)}`) + `<div style='mso-element:footnote-list'>${p(small)}</div>`),
+    rtf(`Text{\\footnote ${note}} ${pict('pngblip', hex(PNG))}`),
+  )
+  expect(pictures()).toEqual([[`data:image/png;base64,${PNG}`, 200, 100]])
+  expect(said).toEqual([expect.stringMatching(/^Some images are missing/)])
+})
+
+it('a picture whose size in the RTF is another one is left out and named', async () => {
+  const { paste, pictures } = await open()
+  const other = pict('pngblip', hex(PNG)).replace('goal3000', 'goal600')
+  paste(MIXED, rtf(`${other}${pict('jpegblip', hex(JPEG))}`))
+  expect(pictures()).toEqual([[`data:image/jpeg;base64,${JPEG}`, 200, 100]])
+  expect(said).toEqual([expect.stringMatching(/^Some images are missing/)])
+})
+
+it('a floating picture has the size of its shape', async () => {
+  const { paste, pictures } = await open()
+  const shape = `{\\shp{\\*\\shpinst\\shpleft100\\shptop0\\shpright3100\\shpbottom1500{\\sp{\\sn pib}{\\sv {\\pict\\picwgoal6000\\pichgoal3000\\pngblip ${hex(PNG)}}}}}{\\shprslt${pict('pngblip', '00')}}}`
+  paste(word(p(`x ${img(1)}`)), rtf(shape))
+  expect(pictures()).toEqual([[`data:image/png;base64,${PNG}`, 200, 100]])
+})
+
+it('missing pictures and linked ones are both named', async () => {
+  const { paste } = await open()
+  paste(word(p(`a ${img(1)} <img src="https://example.com/a.png" alt="Web">`)))
+  expect(said).toEqual([
+    expect.stringMatching(/^Some images are missing.* were pasted as links\.$/),
+  ])
+})
+
+it('a header names the pictures a Word paste leaves out', async () => {
+  await open()
+  const strip = mountHfEditor(document.body.appendChild(document.createElement('div')), {
+    value: { text: '', paras: [{ runs: [{ text: 'H' }] }] } as never,
+    pageNo: '1',
+    pageTotal: '1',
+    spellcheck: false,
+    onCommit() {},
+    onExit() {},
+  })
+  strip.editor.view.pasteHTML(word(p(`Before ${img(1)}`)), new Event('paste') as ClipboardEvent)
+  expect(strip.editor.getText()).toContain('Before')
+  expect(said).toEqual([expect.stringMatching(/^Some images are missing/)])
+  strip.discard()
 })
 
 it('Keep Text Only names no missing pictures', async () => {
@@ -165,7 +219,7 @@ it('a table copied from Word keeps the borders of its cells', async () => {
           'a',
         ) +
         td('border:double #C00000 2.25pt;border-left:none;border-bottom:dashed white 1.5pt', 'b') +
-        '<td>c</td></tr></table>',
+        '<td style="border-top:1px solid #000">c</td></tr></table>',
     ),
   )
   const borders: unknown[] = []
@@ -182,6 +236,7 @@ it('a table copied from Word keeps the borders of its cells', async () => {
       bottom: { style: 'dashed', szEighths: 12, color: 'ffffff' },
       left: { style: 'none' },
     },
-    null,
+    // 1 px is how this editor draws, and copies, ½ pt
+    { top: { style: 'single', szEighths: 4, color: '000000' } },
   ])
 })

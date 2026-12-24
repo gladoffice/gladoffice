@@ -69,14 +69,8 @@ describe('docs-core boundary', () => {
           continue
         }
         // the subpath module itself must not reach React either (one hop is enough:
-        // the allowed subpaths only import @gladoffice/i18n, pptx-render geometry and
-        // neighbours that import nothing themselves)
-        const file = join(ui, target)
-        const deps = specifiers(readFileSync(file, 'utf8')).filter(
-          (d) =>
-            !d.startsWith('./') ||
-            specifiers(readFileSync(join(file, '..', `${d}.ts`), 'utf8')).length,
-        )
+        // the allowed subpaths only import @gladoffice/i18n and pptx-render geometry)
+        const deps = specifiers(readFileSync(join(ui, target), 'utf8'))
         if (deps.some((d) => REACT.test(d) || /\.tsx?$/.test(d) || d.startsWith('.')))
           bad.push(`${relative(pkg, f)} -> ${s} (reaches ${deps.join(', ')})`)
       }

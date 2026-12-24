@@ -253,7 +253,7 @@ test('Docs paste from Word keeps its pictures and cell borders', async ({ page }
     const hex = [...atob(canvas.toDataURL('image/png').split(',')[1]!)]
       .map((c) => c.charCodeAt(0).toString(16).padStart(2, '0'))
       .join('')
-    const picture = `{\\*\\shppict{\\pict\\picwgoal360\\pichgoal180\\pngblip\\bliptag7 ${hex}}}{\\nonshppict{\\pict\\wmetafile8 0100}}`
+    const picture = `{\\*\\shppict{\\pict\\picscalex200\\picscaley200\\picwgoal360\\pichgoal180\\pngblip\\bliptag7 ${hex}}}{\\nonshppict{\\pict\\wmetafile8 0100}}`
     const img = '<img width=48 height=24 src="file:///C:/Temp/msohtmlclip1/01/clip_image001.png">'
     const data = new DataTransfer()
     data.setData(

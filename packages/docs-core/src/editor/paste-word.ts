@@ -7,18 +7,22 @@
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { formatColor, parseColor } from '@gladoffice/ui/color'
+import { showToast } from '@gladoffice/ui/toast-bus'
+import { t } from '../i18n/locale'
 import { isForeignPasteHtml } from './paste-web-html'
 
 interface RtfPicture {
   /** null for a kind no page shows (a metafile) or bytes that are none */
   dataUrl: string | null
-  /** the whole picture's size over the size its crop leaves */
-  scale: { width: number; height: number }
+  /** each side as drawn, in px, and the whole picture's over what its crop leaves */
+  width: { shown: number; scale: number }
+  height: { shown: number; scale: number }
 }
 
 /** RTF groups whose pictures the HTML does not show: second copies for old readers, list
- *  bullets, headers and footers. */
-const NOT_IN_HTML = /^(?:nonshppict|shprslt|listpicture|background|header[lrf]?|footer[lrf]?)$/
+ *  bullets, headers and footers; and notes and comments, which it shows in another place. */
+const NOT_IN_HTML =
+  /^(?:nonshppict|shprslt|listpicture|background|header[lrf]?|footer[lrf]?|footnote|annotation)$/
 const RTF_TOKEN = /\\([a-z]+)(-?\d+)? ?|\\[^a-z]|[{}]/g
 
 function hexBytes(text: string): Uint8Array | null {
@@ -39,31 +43,42 @@ function rtfPictures(rtf: string): RtfPicture[] {
   let depth = 0
   let skipped = Infinity
   let pict: { depth: number; words: Map<string, number>; bytesFrom: number } | null = null
+  // a floating picture is drawn at its shape's size
+  let shape: { depth: number; words: Map<string, number> } | null = null
   for (const { 0: token, 1: word, 2: value, index } of rtf.matchAll(RTF_TOKEN)) {
     if (token === '{') depth++
     else if (token === '}') {
       if (pict?.depth === depth) {
         const { words, bytesFrom } = pict
-        const of = (name: string) => words.get(name) ?? 0
-        const whole = (goal: number, cut: number) => (goal > cut ? goal / (goal - cut) : 1)
+        const side = (axis: 'w' | 'h', from: string, to: string) => {
+          const of = (name: string) => words.get(name) ?? 0
+          const goal = of(`pic${axis}goal`)
+          const left = goal - of(`piccrop${from[0]}`) - of(`piccrop${to[0]}`)
+          const percent = words.get(axis === 'w' ? 'picscalex' : 'picscaley') ?? 100
+          const twips = shape
+            ? (shape.words.get(`shp${to}`) ?? 0) - (shape.words.get(`shp${from}`) ?? 0)
+            : (left * percent) / 100
+          return { shown: twips / 15, scale: goal / left }
+        }
         const mime = words.has('pngblip') ? 'png' : words.has('jpegblip') ? 'jpeg' : null
         const bytes = mime && hexBytes(rtf.slice(bytesFrom, index))
         found.push({
           dataUrl: bytes && bytesToDataUrl(bytes, `image/${mime}`),
-          scale: {
-            width: whole(of('picwgoal'), of('piccropl') + of('piccropr')),
-            height: whole(of('pichgoal'), of('piccropt') + of('piccropb')),
-          },
+          width: side('w', 'left', 'right'),
+          height: side('h', 'top', 'bottom'),
         })
         pict = null
       }
       if (depth === skipped) skipped = Infinity
+      if (depth === shape?.depth) shape = null
       depth--
     } else if (word && pict) {
       if (pict.depth === depth) pict.words.set(word, Number(value ?? 1))
     } else if (word && skipped === Infinity) {
       if (NOT_IN_HTML.test(word)) skipped = depth
       else if (word === 'pict') pict = { depth, words: new Map(), bytesFrom: 0 }
+      else if (word === 'shpinst') shape = { depth, words: new Map() }
+      else if (shape?.depth === depth) shape.words.set(word, Number(value ?? 1))
     }
     // the bytes are what follows the last word or inner group
     if (pict) pict.bytesFrom = index + token.length
@@ -74,7 +89,8 @@ function rtfPictures(rtf: string): RtfPicture[] {
 /**
  * Pasted HTML with the pictures it only names by an address no page can read (Word's `file:`)
  * filled in from the RTF beside it, and how many stay `missing`. The two hold them in the same
- * order; when their numbers differ, none is taken, as each could be another one's.
+ * order, notes apart. A wrong picture is worse than none: when their numbers differ none is
+ * taken, and one only at the size the HTML gives it.
  */
 export function withRtfPictures(html: string, rtf: string): { html: string; missing: number } {
   if (!/<img\b/i.test(html) || !isForeignPasteHtml(html)) return { html, missing: 0 }
@@ -82,26 +98,39 @@ export function withRtfPictures(html: string, rtf: string): { html: string; miss
   const unread = [...doc.querySelectorAll<HTMLImageElement>('img[src]')].filter(
     (img) => !/^\s*(?:https?:|data:|\/\/|$)/i.test(img.getAttribute('src')!),
   )
-  const held = unread.length && rtf ? rtfPictures(rtf) : []
-  if (held.length !== unread.length) return { html, missing: unread.length }
-  let missing = 0
-  unread.forEach((img, i) => {
-    const { dataUrl, scale } = held[i]!
-    if (!dataUrl) {
-      missing++
-      return
-    }
-    img.setAttribute('src', dataUrl)
+  const inText = unread.filter(
+    (img) => !img.closest('[style*="note-list"],[style*="comment-list"]'),
+  )
+  const held = inText.length && rtf ? rtfPictures(rtf) : []
+  if (held.length !== inText.length) return { html, missing: unread.length }
+  let missing = unread.length
+  inText.forEach((img, i) => {
+    const picture = held[i]!
+    const agrees = (['width', 'height'] as const).every((side) => {
+      const shown = Number(img.getAttribute(side))
+      return shown > 0 && Math.abs(shown - picture[side].shown) <= Math.max(2, shown * 0.03)
+    })
+    if (!picture.dataUrl || !agrees) return
+    missing--
+    img.setAttribute('src', picture.dataUrl)
     // in the line of text, as in Word, and so also in a table cell
     img.setAttribute('data-inline-image', '1')
-    for (const side of ['width', 'height'] as const) {
-      const shown = Number(img.getAttribute(side))
-      if (shown > 0) img.setAttribute(side, String(Math.round(shown * scale[side])))
-    }
+    for (const side of ['width', 'height'] as const)
+      img.setAttribute(
+        side,
+        String(Math.round(Number(img.getAttribute(side)) * picture[side].scale)),
+      )
   })
   return missing < unread.length
     ? { html: doc.documentElement.outerHTML, missing }
     : { html, missing }
+}
+
+/** transformPastedHTML of the header and text-box editors, which take no pictures from the RTF:
+ *  they say so. */
+export function namePastedMissing(html: string): string {
+  if (withRtfPictures(html, '').missing) showToast(t('editorPastedMissingPictures'), 'info')
+  return html
 }
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const
@@ -117,7 +146,9 @@ function borderOf(value: string): Border {
   for (const word of value.toLowerCase().match(/[a-z]+\([^)]*\)|\S+/g) ?? []) {
     const width = /^([\d.]+)(pt|px)$/.exec(word)
     const color = !width && parseColor(word)
-    if (width) points = Number(width[1]) * (width[2] === 'px' ? 0.75 : 1)
+    // 1 px is how this editor draws, and copies, Word's usual ½ pt
+    if (word === '1px') points = 0.5
+    else if (width) points = Number(width[1]) * (width[2] === 'px' ? 0.75 : 1)
     else if (color) border.color = formatColor({ ...color, a: 1 }).slice(1)
     else if (/^(?:solid|double|dotted|dashed|inset|outset|groove|ridge)$/.test(word))
       border.style = STYLES[word] ?? 'single'

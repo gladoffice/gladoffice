@@ -209,16 +209,20 @@ What cannot be had, on the web or in the desktop app:
   asynchronous clipboard has no RTF);
 - a picture the RTF holds only as a metafile (EMF, WMF: some charts and drawings);
 - all of them when the RTF and the HTML show different numbers of pictures, for example with
-  several pictures in one drawing: matched by order, one could take another's place.
+  several pictures in one drawing, and any one whose size in the RTF is not the HTML's (over 2 px
+  and 3 % apart): a wrong picture is worse than a missing one;
+- the pictures of footnotes, endnotes and comments, which the two hold in different places;
+- pictures pasted into a header, a footer or a text box, whose editors take none from the RTF.
 
 HTML of nothing but one such picture then pastes the bitmap that is on the clipboard, on an
 empty line too. Every other paste leaves the picture out, keeps the text, and says: "Some images
 are missing: the clipboard did not hold them for this page. Paste with the keyboard, copy each
-image on its own, or open the original file." Keep Text Only says nothing.
+image on its own, or open the original file." When pictures also became links, the same notice
+says both. Keep Text Only says nothing.
 
 **Word's tables.** A pasted table cell keeps its borders from its inline style (`border`,
 `border-top`…, and Word's `mso-border-alt`, which holds the real width): single, double,
-dotted, dashed or none, ¼ to 12 pt, a colour as six hex digits. A cell that declares none, and
+dotted, dashed or none, ¼ to 12 pt (1 px is ½ pt), a colour as six hex digits. A cell that declares none, and
 the table's own borders, stay as they were.
 
 Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
@@ -229,6 +233,11 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `a picture in a table copied from Word stays in its cell`
 - `a picture cropped in Word pastes whole, not squeezed into the cropped size`
 - `pictures the clipboard does not hold are named: <case>`
+- `a footnote’s picture never takes the place of one in the text`
+- `a picture whose size in the RTF is another one is left out and named`
+- `a floating picture has the size of its shape`
+- `missing pictures and linked ones are both named`
+- `a header names the pictures a Word paste leaves out`
 - `Keep Text Only names no missing pictures`
 - `text between Word pictures survives beside a picture from another site`
 - `a table copied from Word keeps the borders of its cells`
