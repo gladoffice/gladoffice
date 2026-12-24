@@ -1382,7 +1382,8 @@ library controls are links to the library route that handle only a plain click`
   `the PDFium wasm package brings in the licenses of the libraries it links`.
   `bun run check:licence-headers` (`tools/check-licence-headers.mjs`) holds AGENTS.md ›
   Licenses: a source file at a path that exists in the GenOffice clone base (UPSTREAM.md;
-  `cd185020b5` in this history) and changed since then starts with
+  `cd185020b5` in this history; for an engine package, its last vendor commit) and changed
+  since then starts with
   `SPDX-License-Identifier: Apache-2.0`, then `Modified by GladOffice.`; a new source file has
   an `SPDX-License-Identifier` line. Gaining only the SPDX line is no change; vendored,
   generated and fixture folders are not checked; a GenOffice file rewritten so that no
@@ -1397,6 +1398,16 @@ library controls are links to the library route that handle only a plain click`
   `a changed GenOffice file without Apache-2.0 and the notice fails`,
   `a new file needs an SPDX line; vendored code, generated output and data are not checked`,
   `the command compares with the base commit and names each problem`.
+- **Distance from upstream** (decision 2026-12-24). The engine packages stay GenOffice's code
+  plus a small, listed set of our own changes, so that an update is a `git merge` with few
+  conflicts. UPSTREAM.md says where a change goes, how an update works and what each engine
+  has changed; `bun run check:upstream` (`tools/upstream.mjs`) counts the lines changed in
+  upstream's files against the engine's last vendor commit. Acceptance
+  (`tools/tests/upstream.test.mjs`):
+  `the check passes at the recorded distance and fails above it or for an unlisted file`,
+  `an update keeps both sides where they do not meet, and records the new commit`,
+  `the first vendor commit changes no file and is an ancestor afterwards`,
+  `licence headers compare an engine with its vendor commit, not with the clone base`.
 - **Home-folder paths** (push-day rehearsal, 2026-12-14). No tracked text file names a
   contributor's home folder (`/home/<name>/`, `/Users/<name>/`): it names their machine and
   account, and every version of the file is published with the history. A path to work files
