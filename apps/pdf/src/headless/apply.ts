@@ -38,7 +38,7 @@ import {
   deletePages,
   extractPageRanges,
   extractPages,
-  importPages,
+  importFilePages,
   replacePages,
   rotatePages,
 } from '../engine/pdfium/pages';
@@ -47,7 +47,7 @@ import { readFormScripts } from '../engine/forms/scripts';
 import { writePdfInfo, type PdfInfo } from '../engine/pdfium/info';
 import { PDF_INFO_OP, pdfInfoPatch } from '../app/ai/info-op';
 import { pdfHeadlessOps, pdfOpUsage, type PdfHeadlessOp } from './catalog';
-import { FIRST_PAGE_OPS, runEditOp, runPageTool } from './edit-ops';
+import { FIRST_PAGE_OPS, reopenSaved, runEditOp, runPageTool } from './edit-ops';
 import { REDACTION_EXECUTORS } from './redact';
 import { openPdfForExport } from './convert';
 import { Rejected, plural } from './rejected';
@@ -305,8 +305,8 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     const path = input.file as string;
     const { bytes, count } = await otherPdf(path, env);
     const picked = input.pages ? indexes(input.pages as number[], count, path) : undefined;
-    const inserted = await importPages(doc, bytes, after, picked);
-    state.edited = true;
+    const inserted = await importFilePages(doc, bytes, after, picked);
+    await reopenSaved(state, env);
     return `inserted ${plural(inserted, 'page')} of ${path} after page ${after}`;
   },
   async pdf_pages_replace(input, state, env) {
@@ -317,7 +317,7 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
       ? indexes(input.sourcePages as number[], count, path)
       : undefined;
     await replacePages(state.doc, targets, bytes, picked);
-    state.edited = true;
+    await reopenSaved(state, env);
     return `replaced ${plural(targets.length, 'page')} with ${plural(picked?.length ?? count, 'page')} of ${path}`;
   },
   async pdf_pages_extract(input, state, _env, out) {

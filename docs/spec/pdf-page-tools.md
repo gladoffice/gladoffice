@@ -117,6 +117,23 @@ be rewritten gives the pages as before, without the form.
 - `PDF Extract keeps the form fields of the extracted pages fillable`
 - `PDF Split gives each part only the fields of its own pages`
 
+## Form fields in added pages
+
+Insert, Combine and Replace (`importFilePages`, also `pdf_pages_insert_file` and
+`pdf_pages_replace`) copy pages of another PDF into the open one the same way as Extract, so
+the added pages get their fields as extracted pages do (`withCopiedFields`), at each full
+save. They join the form the file already has: its `/Fields`, its calculation order (`/CO`)
+and, where a name is free, its `/DR`; the other form's `/DA` and `/Q` go on the added fields. A
+comment's pop-up names its comment in the new file. The added PDF stays open until the document
+closes, since PDFium's copies of its annotations refer to it; one whose pages have no
+annotations (scans, plain pages) is closed at once, so combining many of them holds none. In a
+protected document (its strings are encrypted for their own object) the added widgets stay
+without their parent fields, and a signed document, saved as an incremental update, gets none
+of this.
+
+- `PDF merge keeps fields with a parent and comments with pop-ups of the added file`
+- `PDF merge into a protected PDF leaves no field pointing at an unrelated object`
+
 ## Dialog and operation lifetime
 
 - `PDF paper dialog submits every preset in portrait or landscape`

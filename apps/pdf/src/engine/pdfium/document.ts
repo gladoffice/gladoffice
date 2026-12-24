@@ -7,10 +7,11 @@
 import { PdfError } from '../errors';
 import { getPdfium, type Pdfium } from './module';
 import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
-import { rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
+import { readCanonicalPdf, rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
 import { closeXrefGaps } from './xref';
 import { stringEncryptor } from '../pdfdoc/stringSecurity';
 import { scrubCopies, type Scrub } from '../pdfdoc/scrub';
+import { withCopiedFields } from '../pdfdoc/form-copy';
 import { separateCopiedFields } from '../pdfdoc/form-duplicate';
 
 export type Rotation = 0 | 1 | 2 | 3;
@@ -47,6 +48,7 @@ export class PdfDocument {
   private scrub: Scrub = { pages: new Set(), xfa: false, xmp: false };
   private fieldTooltips = new Map<number, string>();
   private copiedFields = new Map<number, string>();
+  private sources: { doc: PdfDocument; pages: [number, number][] }[] = [];
   private passwords = new Set<string>();
   private disposed = false;
   private formInfo: number;
@@ -249,10 +251,21 @@ export class PdfDocument {
     for (const [num, name] of names) this.copiedFields.set(num, name);
   }
 
+  /**
+   * Keep a PDF whose `pages` were copied into this one (each with its copy, by object number)
+   * open until this one closes: PDFium's copies of fields and pop-ups still refer to its
+   * objects. Each full save then copies the fields they belong to.
+   */
+  keepSource(doc: PdfDocument, pages: [number, number][]): void {
+    this.sources.push({ doc, pages });
+  }
+
   private finishSave(bytes: Uint8Array, incremental: boolean): Uint8Array {
-    // never in an incremental save: the rewrite would break the signatures it keeps
-    if (this.copiedFields.size && !incremental)
-      bytes = separateCopiedFields(bytes, this.copiedFields);
+    // a rewrite would break the signatures an incremental save keeps
+    if (incremental) return bytes;
+    if (this.copiedFields.size) bytes = separateCopiedFields(bytes, this.copiedFields);
+    for (const { doc, pages } of this.sources)
+      bytes = withCopiedFields(bytes, () => readCanonicalPdf(doc.saveWithoutSecurity()), pages);
     if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;
     return rewriteCanonicalPdf(bytes, {
       removed: this.redactedObjects ?? undefined,
@@ -323,6 +336,8 @@ export class PdfDocument {
     for (const font of this.fonts.values()) this.m.FPDFFont_Close(font);
     this.fonts.clear();
     this.m.FPDF_CloseDocument(this.handle);
+    for (const { doc } of this.sources) doc.dispose();
+    this.sources = [];
     free(this.m, this.bufferPtr);
     this.bufferPtr = 0;
   }

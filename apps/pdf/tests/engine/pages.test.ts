@@ -8,7 +8,7 @@ import {
   deletePages,
   extractPages,
   getPageBoxes,
-  importPages,
+  importFilePages,
   insertBlankPage,
   parsePageRanges,
   replacePages,
@@ -69,7 +69,7 @@ describe('page operations', () => {
 
   it('imports, replaces and extracts pages', async () => {
     const doc = await PdfDocument.open(await distinctPages(2));
-    const inserted = await importPages(doc, await makeFixture('two-pages'), 2);
+    const inserted = await importFilePages(doc, await makeFixture('two-pages'), 2);
     expect(inserted).toBe(2);
     expect(widths(doc)).toEqual([100, 200, 595, 842]);
     await replacePages(doc, [0], await distinctPages(3), [2]);

@@ -63,65 +63,65 @@ export function rotatePages(doc: PdfDocument, indices: number[], quarterTurns: n
   }
 }
 
-function withSource<T>(
-  source: Uint8Array | PdfDocument,
-  password: string | undefined,
-  fn: (src: PdfDocument) => Promise<T> | T,
-): Promise<T> {
-  if (source instanceof PdfDocument) return Promise.resolve(fn(source));
-  return PdfDocument.open(source, password).then(async (src) => {
-    try {
-      return await fn(src);
-    } finally {
-      src.dispose();
-    }
-  });
-}
-
-/**
- * Import pages from another PDF at `insertIndex`. `indices` selects source
- * pages (all when omitted). Returns how many pages were inserted.
- */
-export async function importPages(
+/** Copy pages of `src`, which must stay open as long as `doc` when they have annotations. */
+export function importPages(
   doc: PdfDocument,
-  source: Uint8Array | PdfDocument,
+  src: PdfDocument,
   insertIndex: number,
-  indices?: number[],
-  password?: string,
-): Promise<number> {
+  list: number[],
+): number {
   if (insertIndex < 0 || insertIndex > doc.pageCount) {
     throw new PdfError('INVALID_ARGUMENT', `Insert index ${insertIndex} out of range`);
   }
-  return withSource(source, password, (src) => {
-    const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
-    for (const i of list) {
-      if (i < 0 || i >= src.pageCount)
-        throw new PdfError('INVALID_ARGUMENT', `Source page ${i} out of range`);
-    }
-    if (list.length === 0) return 0;
-    doc.releaseAllPages();
-    const ok = withAlloc(doc.m, list.length * 4, (ptr) => {
-      list.forEach((v, k) => writeI32(doc.m, ptr + k * 4, v));
-      return doc.m.FPDF_ImportPagesByIndex(doc.handle, src.handle, ptr, list.length, insertIndex);
-    });
-    if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
-    doc.invalidatePageInfo();
-    return list.length;
+  for (const i of list) {
+    if (i < 0 || i >= src.pageCount)
+      throw new PdfError('INVALID_ARGUMENT', `Source page ${i} out of range`);
+  }
+  if (list.length === 0) return 0;
+  doc.releaseAllPages();
+  const ok = withAlloc(doc.m, list.length * 4, (ptr) => {
+    list.forEach((v, k) => writeI32(doc.m, ptr + k * 4, v));
+    return doc.m.FPDF_ImportPagesByIndex(doc.handle, src.handle, ptr, list.length, insertIndex);
   });
+  if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
+  doc.invalidatePageInfo();
+  return list.length;
 }
 
-/** Pages of another PDF (Insert pages from file, Replace pages): its copy permission must allow it. */
-export function importFilePages(
+/**
+ * Import pages of another PDF at `insertIndex` (Insert pages from file, Replace pages,
+ * Combine), `indices` or all, with their form fields (pdf-page-tools.md, Form fields in added
+ * pages). Its copy permission must allow it. Returns how many pages were inserted.
+ */
+export async function importFilePages(
   doc: PdfDocument,
-  source: Uint8Array | PdfDocument,
+  source: Uint8Array,
   insertIndex: number,
   indices?: number[],
   password?: string,
 ): Promise<number> {
-  return withSource(source, password, (src) => {
+  const src = await PdfDocument.open(source, password);
+  let kept = false;
+  try {
     assertCopyAllowed(src);
-    return importPages(doc, src, insertIndex, indices);
-  });
+    const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
+    const count = importPages(doc, src, insertIndex, list);
+    const m = doc.m;
+    // only annotations refer back to their file: scans and plain pages free its memory now
+    if (list.some((i) => m.EPDFPage_GetAnnotCountRaw(src.handle, i) > 0)) {
+      doc.keepSource(
+        src,
+        list.map((i, k) => [
+          m.EPDFDoc_GetPageObjectNumberByIndex(src.handle, i),
+          m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, insertIndex + k),
+        ]),
+      );
+      kept = true;
+    }
+    return count;
+  } finally {
+    if (!kept) src.dispose();
+  }
 }
 
 /** Insert `count` empty pages of `size` at `index`. */
@@ -143,7 +143,7 @@ export async function duplicatePages(doc: PdfDocument, indices: number[]): Promi
   const at = sorted[sorted.length - 1]! + 1;
   if (!hasForm(doc) || isEncrypted(doc)) return importPages(doc, doc, at, sorted);
   const taken = new Set(allFields(doc).map(({ field }) => field.name));
-  const count = await importPages(doc, doc, at, sorted);
+  const count = importPages(doc, doc, at, sorted);
   const renamed = new Map<string, string>();
   const names = new Map<number, string>();
   sorted.forEach((index, k) => {
@@ -174,7 +174,7 @@ export async function duplicatePages(doc: PdfDocument, indices: number[]): Promi
 export async function replacePages(
   doc: PdfDocument,
   indices: number[],
-  source: Uint8Array | PdfDocument,
+  source: Uint8Array,
   sourceIndices?: number[],
   password?: string,
 ): Promise<void> {
@@ -200,20 +200,13 @@ export async function extractPageRanges(
   doc: PdfDocument,
   ranges: number[][],
 ): Promise<Uint8Array[]> {
-  let source: CanonicalPdf | null | undefined;
+  let parsed: CanonicalPdf | undefined;
+  const source = () => (parsed ??= readCanonicalPdf(doc.saveWithoutSecurity()));
   const out: Uint8Array[] = [];
   for (const indices of ranges) {
     const { bytes, pages } = copyPages(doc, indices);
-    if (hasForm(doc) && indices.some((i) => readFields(doc, i).length)) {
-      if (source === undefined) {
-        try {
-          source = readCanonicalPdf(doc.saveWithoutSecurity());
-        } catch {
-          source = null;
-        }
-      }
-      out.push(source ? withCopiedFields(bytes, source, pages) : bytes);
-    } else out.push(bytes);
+    const form = hasForm(doc) && indices.some((i) => readFields(doc, i).length);
+    out.push(form ? withCopiedFields(bytes, source, pages) : bytes);
   }
   return out;
 }
