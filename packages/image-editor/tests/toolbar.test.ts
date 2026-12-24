@@ -520,6 +520,111 @@ describe('packs', () => {
     await click()
     expect(downs).toEqual([10])
   })
+
+  /** Crop and Gradient, whose code arrives when the test says; `starts` lists each start */
+  function slowTools() {
+    const starts: string[] = []
+    const loads: Record<string, { arrive: () => void; fail: () => void }[]> = {
+      crop: [],
+      gradient: [],
+    }
+    const slow = (id: 'crop' | 'gradient') =>
+      defineTool(id, {
+        load: () =>
+          new Promise((resolve, reject) => {
+            const handler = { activate: () => void starts.push(id), down() {}, move() {}, up() {} }
+            loads[id]!.push({
+              arrive: () => resolve(() => handler),
+              fail: () => reject(new Error('offline')),
+            })
+          }),
+      })
+    const pack: Pack = { tools: [slow('crop'), slow('gradient')], commands: [], panels: [] }
+    return { starts, loads, pack }
+  }
+  const busy = ($: (s: string) => HTMLElement | null) =>
+    $('[data-pe-canvas]')!.getAttribute('aria-busy')
+
+  it('a tool whose code failed to load is tried again by the next press', async () => {
+    const { starts, loads, pack } = slowTools()
+    const { root, $ } = mountEditor({ packs: [pack] })
+    // the app tells the person of the failed file (stale-build.ts); here it is only kept from failing the run
+    const failed = vi.fn()
+    process.on('unhandledRejection', failed)
+    try {
+      await press('c')
+      await press('c')
+      expect(loads.crop).toHaveLength(1)
+      loads.crop![0]!.fail()
+      await waitFor(() => expect(busy($)).toBeNull())
+      await waitFor(() => expect(failed).toHaveBeenCalledOnce())
+    } finally {
+      process.off('unhandledRejection', failed)
+    }
+    await press('c')
+    expect(loads.crop).toHaveLength(2)
+    loads.crop![1]!.arrive()
+    await waitFor(() => expect(starts).toEqual(['crop']))
+    expect(pressed(root)).toBe('crop')
+    await press('c')
+    expect(loads.crop).toHaveLength(2)
+  })
+
+  it('tools chosen in turn while their code loads: the last one starts, once, and the canvas is busy until then', async () => {
+    const { starts, loads, pack } = slowTools()
+    const { $ } = mountEditor({ packs: [pack] })
+    await press('c')
+    await press('g')
+    loads.crop![0]!.arrive()
+    await new Promise((done) => setTimeout(done))
+    expect(starts).toEqual([])
+    expect(busy($)).toBe('true')
+    await press('c')
+    await press('g')
+    for (const load of [...loads.crop!, ...loads.gradient!]) load.arrive()
+    await waitFor(() => expect(busy($)).toBeNull())
+    await new Promise((done) => setTimeout(done))
+    expect(starts).toEqual(['gradient'])
+    // a tool of the first open is ready at once, whatever still loads
+    await press('c')
+    await press('b')
+    expect(busy($)).toBeNull()
+  })
+
+  it('a mode asked for twice while its code loads starts once', async () => {
+    const log: string[] = []
+    let arrive!: () => void
+    const code = new Promise<void>((resolve) => (arrive = resolve))
+    const pack: Pack = {
+      tools: [],
+      commands: [],
+      panels: [],
+      modes: [
+        {
+          id: 'meshWarp',
+          name: 'warp',
+          tool: 'move',
+          load: () =>
+            code.then(() => () => ({
+              activate: () => void log.push('on'),
+              deactivate: () => void log.push('off'),
+              down() {},
+              move() {},
+              up() {},
+            })),
+        },
+      ],
+    }
+    const { $ } = mountEditor({ packs: [pack] })
+    await press('v')
+    const button = $('[data-pe-mode="meshWarp"]')!
+    await fireEvent.click(button)
+    await fireEvent.click(button)
+    arrive()
+    await waitFor(() => expect(busy($)).toBeNull())
+    await new Promise((done) => setTimeout(done, 20))
+    expect(log).toEqual(['on'])
+  })
 })
 
 describe('focus', () => {

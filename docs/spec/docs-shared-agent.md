@@ -393,7 +393,8 @@ Laziness and budget (2026-12-01, follow-up): none of this is in Docs' first open
 the names. `ai/more-op-catalog.ts` lists the ops' names and keys (the op list and the
 field checks read them at once). Their signatures, guide recipes, checks and changes
 (`ai/more-ops.ts`: list-ops, tab-ops, table-row-ops, and since 2026-12-07 setCoverPage with
-the cover gallery, arrangeObject and deleteBookmark) load when an `apply_ops` call holds
+the cover gallery, arrangeObject and deleteBookmark, and since 2026-12-24 field-ops:
+insertField, insertBookmark and updateFields) load when an `apply_ops` call holds
 one of them, as the 3D ops do, and before the guide tool answers; the Design tab's theme
 presets that `set_design` names load before its first call (`AiDesignAccess.presetsReady`); the ops guide is built
 on each read (`opsGuide()`), and the command line loads them with its other modules. The
@@ -409,7 +410,9 @@ saved definition is the preset`). All sit in the `docs-text` chunk, fetched whil
 recipe for each (`the ops guide shows the list, tab-stop and row-height recipes`). Without
 that access (a mount with no stores) `defineList`,
 `editListLevel` and `setNumberingValue` fail with "list definitions are not available
-here"; `setListLevel` needs none.
+here"; `setListLevel` needs none. Acceptance of the field ops
+(`packages/docs-core/tests/more-ops-alias-load.test.ts`): `insertField, insertBookmark and
+updateFields are listed at once and load with their first apply_ops`.
 
 `insert_image` (download a URL) stays CLI-only: in the app, pictures come only from run
 attachments, because a browser fetch of a model-chosen URL is a third-party request the
