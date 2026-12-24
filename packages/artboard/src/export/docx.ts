@@ -25,6 +25,7 @@ import type {
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { pageHeight } from '../utils/pages'
 import { isGradient } from '../utils/fills'
+import { shownPages } from './print'
 import { withRenderedPage } from './rasterize'
 import { pictureFonts } from '@gladoffice/fonts/picture'
 import {
@@ -110,7 +111,7 @@ export async function readDocxPages(
     import('./filter-bake'),
   ])
   const scale = opts.scale ?? 2
-  const indexes = (opts.pageIndexes ?? original.pages.map((_, i) => i)).filter(
+  const indexes = (opts.pageIndexes ?? shownPages(original)).filter(
     (i) => i >= 0 && i < original.pages.length,
   )
   // Word smooths every picture: pixel art on the exported pages goes pre-scaled by a whole

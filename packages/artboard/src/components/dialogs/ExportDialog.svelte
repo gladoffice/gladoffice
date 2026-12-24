@@ -24,6 +24,7 @@
   } from '../../export/dialog-exports'
   import { GLADOFFICE_MIME, htmlOutputFor } from '../../export/formats'
   import { exportPdf } from '../../export/pdf'
+  import { shownPages } from '../../export/print'
   import { safeFileName } from '../../export/gladoffice-file'
   import { exportStem } from '../../utils/first-title'
   import { aiGenerationNow, copiesPrompt } from '../../host/ai-mode'
@@ -90,6 +91,10 @@
   // a generated standard page shown is not exported: the last designed page stands for it
   const currentIndex = $derived(ui.exportDoc ? 0 : Math.min(editor.pageIndex, doc.pages.length - 1))
   const multiPage = $derived(doc.pages.length > 1)
+  /** hidden slides stay out unless this export asks for them, as in Print */
+  let withHidden = $state(false)
+  const allPages = $derived(withHidden ? doc.pages.map((_, i) => i) : shownPages(doc))
+  const chosenPages = $derived(range === 'all' && multiPage ? allPages : [currentIndex])
   // a notice, never blocking (docs/spec/editors/website-app.md, Semantic HTML export)
   const noAlt = $derived(
     format === 'html' || format === 'astro'
@@ -108,6 +113,7 @@
 
   const close = () => {
     ui.dialog = null
+    withHidden = false
   }
   /** Escape, ✕ or the backdrop: ignored while a video is being made, which only the progress
    *  row's Cancel stops (docs/spec/video.md, 4; shell.md, Closing never cancels silently) */
@@ -164,12 +170,9 @@
   /** frames done while a video is made */
   let frames = $state<{ done: number; total: number; realtime: boolean } | null>(null)
   const animated = $derived(format === 'video' || format === 'gif')
-  const videoPages = $derived(
-    range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [currentIndex],
-  )
   /** what plays, as the options stand */
   const plan = $derived(
-    animated ? planVideo(doc, { pages: videoPages, perPage: Number(perPage) * 1000 }) : null,
+    animated ? planVideo(doc, { pages: chosenPages, perPage: Number(perPage) * 1000 }) : null,
   )
   /** the sound planner, loaded with Video or GIF (never in an editor's first open: video.md, 2) */
   let audioPlan = $state.raw<typeof import('../../export/video/audio-plan') | null>(null)
@@ -190,7 +193,7 @@
           : Number(videoRes === 'page' ? '1080' : videoRes),
     fps: Number(format === 'gif' ? gifFps : videoFps),
     perPage: Number(perPage) * 1000,
-    pages: videoPages,
+    pages: chosenPages,
     sound: format === 'video' && soundOn,
     captions: captionsOn,
   })
@@ -378,7 +381,7 @@
         await fontsSettled()
         const { exportDocx } = await import('../../export/docx')
         const blob = await exportDocx(doc, {
-          pageIndexes: range === 'all' && multiPage ? undefined : [pageIndex],
+          pageIndexes: chosenPages,
           onProgress: (done, total) =>
             (progress = t('Exporting page {n}/{total}…', { n: done, total })),
         })
@@ -388,6 +391,7 @@
         const { exportHandouts } = await import('../../export/handouts')
         const blob = await exportHandouts(doc, {
           label: (n) => t('Slide {n}', { n }),
+          pages: allPages,
           onProgress: (done, total) =>
             (progress = t('Exporting page {n}/{total}…', { n: done, total })),
         })
@@ -413,8 +417,7 @@
         saved = await save(out.blob, out.file)
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'svg') {
-        const pages = range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [pageIndex]
-        const out = await svgExport(doc, name, pages, { onMissingFonts, fontScope })
+        const out = await svgExport(doc, name, chosenPages, { onMissingFonts, fontScope })
         saved = await save(out.blob, out.file)
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'video' || format === 'gif') {
@@ -486,7 +489,7 @@
         saved = await save(new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME }), `${name}.glad`)
       } else if (format === 'pdf') {
         const blob = await exportPdf(doc, {
-          pageIndexes: range === 'current' ? [pageIndex] : undefined,
+          pageIndexes: chosenPages,
           scale: parseInt(scale, 10),
           onProgress: (done, total) =>
             (progress = t('Exporting page {n}/{total}…', { n: done, total })),
@@ -509,6 +512,7 @@
                 return nextPaint()
               },
             },
+            allPages,
           )
           saved = await save(out.blob, out.file)
         } else {
@@ -703,7 +707,7 @@
           },
           {
             value: 'all',
-            label: t('All ({count})', { count: doc.pages.length }),
+            label: t('All ({count})', { count: allPages.length }),
             command: 'dialog.export.pages-all',
           },
         ]}
@@ -711,6 +715,22 @@
         onChange={(r) => (range = r)}
       />
     </div>
+  {/if}
+
+  {#if !animated && (format === 'handouts' || (['pdf', 'png', 'jpeg', 'svg', 'docx'].includes(format) && range === 'all')) && shownPages(doc).length < doc.pages.length}
+    <label class="artboard-toggle-row spaced">
+      <span class="artboard-option-label">{t('Print hidden slides')}</span>
+      <input
+        type="checkbox"
+        class="sr-only"
+        bind:checked={withHidden}
+        data-testid="export-hidden"
+        data-command="dialog.export.hidden-slides"
+      />
+      <span aria-hidden="true" class="artboard-checkbox" class:on={withHidden}>
+        <Icon icon={Check} size={12} strokeWidth={3} />
+      </span>
+    </label>
   {/if}
 
   <!-- the progress, Export and a failure stay in view below the options (Modal's footer) -->

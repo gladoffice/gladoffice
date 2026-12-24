@@ -115,8 +115,18 @@ Two fields PowerPoint decks need most, both optional and absent by default
   exports and the HTML export place the text alike. The text panel shows Top, Middle
   and Bottom next to the horizontal alignment while the box has a fixed height.
 - `Page.hidden?: boolean`: the slide stays in the deck and the editor but is skipped
-  when presenting and in the HTML deck export. The slide rail dims it and its menu has
+  when presenting and in every export below. The slide rail dims it and its menu has
   Hide slide / Show slide.
+- **Hidden slides in exports:** PDF, pictures, SVG, Word, handouts, HTML and video take the
+  shown slides only (`shownPages`, `export/print.ts`, one list for the Export dialog,
+  `exportAs`, Batch convert, the CLI and MCP); a deck whose slides are all hidden exports them
+  all. Handouts keep each slide’s own number; picture files are numbered as they go out. **Current page** exports the slide on
+  screen, hidden or not. The Export dialog offers Print's switch, Print hidden slides, for
+  All and for Handouts when the deck has a hidden slide; it is off again for the next
+  export, and All shows the number that goes out. In a typed range of the CLI, MCP and an agent (`pages`) a hidden slide goes out
+  only when named by its own number: `2` takes it, `1-3` runs past it. Print has the switch
+  instead and leaves it out of any range. The CLI names the slides it left out in
+  `detail.hidden_left_out`. PowerPoint and the project file keep hidden slides, marked hidden.
 - `ShapeElement.path?: string` (with `fillRule?: 'evenodd'`): the shape's own outline,
   an SVG path in the library's 0 0 100 100 viewBox that stretches with the box. It
   overrides `shapeId` (kept as the nearest library shape for the panel). PowerPoint's
@@ -159,6 +169,12 @@ Two fields PowerPoint decks need most, both optional and absent by default
     `grouping stops where a group would nest deeper than a design file holds`
   - `a refused design file names the page, the element and the reason`
   - `a fixed-height text box aligns its text top, middle or bottom`
+  - `the whole document is its shown pages; all of them when every one is hidden`, `a range
+runs past a hidden slide, a slide named by its number goes out` (`print.test.ts`)
+  - `every export leaves hidden slides out unless asked; the current page always goes out`
+    (`ExportDialog.test.ts`), `a hidden slide stays out of PDF, SVG and handouts unless
+--pages names it` (cli `design-exports.test.ts`), E2E `hidden slides stay out of a deck’s
+handouts and pictures until asked for` (`slides-conversions.spec.ts`)
   - `hidden slides are skipped when presenting`
   - `pptx anchors and hidden slides round-trip`
   - `a shape draws its own path and exports it`

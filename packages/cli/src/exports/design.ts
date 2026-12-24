@@ -12,6 +12,7 @@ import { unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
 import { exportsToSlides } from '@gladoffice/artboard/export/formats'
 import { writeGlad } from '@gladoffice/artboard/export/glad-package'
+import { shownPages } from '@gladoffice/artboard/export/print'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
 import { missingAlt, missingAltList } from '@gladoffice/artboard/export/html/missing-alt'
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
@@ -51,10 +52,25 @@ const OPTIONS: Record<string, readonly string[]> = {
   pages: ['pdf', 'png', 'jpg', 'svg', 'docx', ...MOTION_FORMATS],
 }
 
+/** the numbers of the hidden slides an export of the whole deck leaves out (design-slides-more.md) */
+async function hiddenLeftOut({ input, from, to, args }: ExportCall) {
+  const paged = ['pdf', 'png', 'jpg', 'svg', 'docx', 'handouts'].includes(to)
+  if (args.flags.pages !== undefined || !(paged || (to === 'zip' && from !== 'glad'))) return {}
+  const doc = await openDesign(input)
+  const shown = new Set(shownPages(doc))
+  const hidden = doc.pages.flatMap((_, i) => (shown.has(i) ? [] : [i + 1]))
+  return hidden.length ? { hidden_left_out: hidden } : {}
+}
+
+export async function produce(call: ExportCall): Promise<Produced> {
+  const made = await produceFile(call)
+  return { ...made, detail: { ...made.detail, ...(await hiddenLeftOut(call)) } }
+}
+
 /** `--pages`: the pages an export takes (headless-export.ts) */
 const pages = (args: ExportCall['args']) => ({ pages: flagString(args, 'pages') })
 
-export async function produce(call: ExportCall): Promise<Produced> {
+async function produceFile(call: ExportCall): Promise<Produced> {
   const { input, from, to, output, args, ctx } = call
   // only some pages written as the whole document would be a wrong file, not a lost choice
   if (args.flags.pages !== undefined && !OPTIONS.pages!.includes(to))

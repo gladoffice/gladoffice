@@ -529,7 +529,9 @@ exports as an HTML page`.
 
 - **Handouts (Word)** in the Slides Export dialog: one row per slide in a two-column
   table, the slide's thumbnail (PNG, 960 px wide) on the left and its notes on the right,
-  the slide number above; built with the existing DOCX writers (`markdown-docx` or
+  the slide number above (a hidden slide stays out,
+  [editors/design-slides-more.md](editors/design-slides-more.md), Hidden slides in exports);
+  built with the existing DOCX writers (`markdown-docx` or
   `docx-engine`), loaded on the export.
 - **All pages as one ZIP**: PNG and JPG export of more than one page gives one ZIP
   (`fflate`) of `<name>-01.png` …; a single page is still one picture.
@@ -994,7 +996,8 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
       formats whose dialog offers Current page or All pages: PDF, PNG (the first page of it),
       the pictures ZIP, SVG, Word, video and the animated pictures. They are indexes into the
       whole document, so a slide number keeps its page's number. A range that is no range of
-      the document is refused, and so is `pages` for any other format and for a Video
+      the document is refused, as is one with only hidden slides that names none by its own
+      number (design-slides-more.md, Hidden slides in exports), and so is `pages` for any other format and for a Video
       document's video (always all its scenes, as in the dialog: its sound and captions run
       on the whole video's clock).
     - `transparent`, a design's PNG (one page or the ZIP) as the dialog's Transparent

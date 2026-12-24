@@ -792,7 +792,7 @@ export async function mountEditor(
       else if (format === 'svg')
         ({ blob, file } = await (
           await dialog()
-        ).svgExport(doc, name, pages ?? doc.pages.map((_, i) => i), { onMissingFonts, zip: true }))
+        ).svgExport(doc, name, pages, { onMissingFonts, zip: true }))
       else if (format === 'html')
         ({ blob, file } = await (
           await dialog()
