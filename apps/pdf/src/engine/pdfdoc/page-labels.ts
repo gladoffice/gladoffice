@@ -4,7 +4,7 @@ import type { PdfDocument } from '../pdfium/document';
 import { get, parseValue, rewriteCanonicalPdf, set, type Value } from './compact';
 import { stringEncryptor } from './stringSecurity';
 
-/** What readers call the pages, by page object number; `used` once a file really has labels. */
+/** What readers call the pages, by page object number; `used` once a label is not the page's number. */
 export interface PageLabels {
   names: Map<number, string>;
   used: boolean;
@@ -17,7 +17,7 @@ const objectOf = (doc: PdfDocument, index: number) =>
 export function keepLabels(doc: PdfDocument): PageLabels {
   if (doc.pageLabels) return doc.pageLabels;
   const infos = doc.allPageInfos();
-  const used = infos.some(({ label }) => label);
+  const used = infos.some(({ label }, i) => label && label !== String(i + 1));
   // without labels a reader shows the page's number, and the page keeps that beside labelled ones
   const name = (i: number) => infos[i]!.label ?? (used ? '' : String(i + 1));
   const names = new Map(infos.map((_, i) => [objectOf(doc, i), name(i)]));

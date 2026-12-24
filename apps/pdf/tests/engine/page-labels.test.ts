@@ -97,6 +97,18 @@ describe('page labels', () => {
     expect(await labels(await buildPdf(pieces))).toBe('i ii iii 1 2 3 A-1 A-2 1 2');
   });
 
+  it('that only repeat the page numbers stay the page numbers', async () => {
+    const usual = () => file(4, '0 << /S /D >>');
+    expect(await after(usual(), (doc) => deletePages(doc, [0]))).toBe('1 2 3');
+    expect(await after(usual(), (doc) => insertBlankPages(doc, 1, 1, SIZE))).toBe('1 2 3 4 5');
+    expect(await after(usual(), (doc) => importFilePages(doc, usual(), 4))).toBe('1 2 3 4 5 6 7 8');
+    expect(await labels(await reorderPages(usual(), [3, 2, 1, 0]))).toBe('1 2 3 4');
+    // beside other labels they are kept
+    expect(await after(usual(), (doc) => importFilePages(doc, appendix(), 1))).toBe(
+      '1 附9 附10 2 3 4',
+    );
+  });
+
   it('move with the pages, on the command line too', async () => {
     expect(await labels(await reorderPages(book(), [7, 0, 1, 2, 3, 4, 5, 6]))).toBe(
       'A-2 i ii iii 1 2 3 A-1',

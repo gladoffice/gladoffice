@@ -84,10 +84,12 @@ export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<
   if (labels) {
     const doc = await PdfDocument.open(bytes);
     const names = labelNames(doc);
+    const { used } = keepLabels(doc);
     doc.dispose();
     const moved = order.map((i) => names[i]!);
     const tree = labelTree(moved, textValue);
-    objects.push({ num: pdf.rootNum, body: fromLatin1(spliceValue(root!, labels, tree)) });
+    if (used)
+      objects.push({ num: pdf.rootNum, body: fromLatin1(spliceValue(root!, labels, tree)) });
   }
 
   const out = appendRevision(pdf, objects);

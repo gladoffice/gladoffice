@@ -177,10 +177,13 @@ writes the same ones.
   had there, which is what readers show for it; a copied page has the label of its original. An empty page
   has no label. Adobe's PDF Library merges the label trees of both files on insert; what
   Acrobat itself writes for an empty page or a file without labels has not been compared.
-- Where no file has labels, none are written.
+- Where no file has labels, none are written. Labels that all only repeat the page numbers, as
+  LaTeX writes them, count as none: after a change the pages count 1, 2, 3 again. One label that
+  differs keeps them all.
 - Pages whose numbers follow each other share a range; Roman numerals and letters are written out
   as text, so they look the same but no longer count on by themselves.
-- A signed document only grows by a revision, and its labels stay as they were.
+- A signed document only grows by a revision: Reorder and Reverse write the labels anew in theirs,
+  and after any other change of the pages the labels stay as they were.
 
 - `page labels` (`apps/pdf/tests/engine/page-labels.test.ts`)
 - `random operations, undos and redos have the bytes of the same done on the page`, with labelled
