@@ -4,7 +4,7 @@
 import { isEncryptedPackage } from '@gladoffice/platform/magic'
 import { flagString, type ParsedArgs } from '../args'
 import { ensureDom } from '../dom'
-import { extension, readInput, resolveInput, withHeldInput, type PathContext } from '../fs'
+import { extension, readInput, resolveInputPath, withHeldInput, type PathContext } from '../fs'
 import { assertPackageWithinLimits, FAMILY } from '../limits'
 import { CliError, EXIT } from '../result'
 import { assertOfficeInput, isEncryptedFile, type OfficeFamily } from '../sniff'
@@ -15,7 +15,10 @@ export interface OfficePackage {
   encrypt?: (plain: Uint8Array) => Promise<Uint8Array>
 }
 
-/** The package of the Office file at `abs`: an encrypted one decrypted with `password`. */
+/**
+ * The package of the Office file at `abs`: an encrypted one decrypted with `password`, or with
+ * Excel's own, which Excel asks nobody for.
+ */
 export async function officePackage(
   abs: string,
   password: string | undefined,
@@ -23,16 +26,16 @@ export async function officePackage(
 ): Promise<OfficePackage> {
   const bytes = readInput(abs)
   if (!isEncryptedPackage(bytes)) return { plain: bytes }
-  if (password === undefined)
-    throw new CliError(EXIT.usage, `the .${family} is encrypted`, undefined, {
-      reason: 'missing_argument',
-      suggestion: 'pass --password <pw>',
-    })
   // the EncryptionInfo XML is read with the DOM's parser
   await ensureDom()
-  const { decryptDocx, DocxCryptoError } = await import('@gladoffice/docs-core/docx-crypto')
+  const { decryptDocx, DocxCryptoError, unaskedPassword } =
+    await import('@gladoffice/docs-core/docx-crypto')
   try {
-    const { plain, encrypt } = await decryptDocx(bytes, password)
+    const { plain, encrypt } = await decryptDocx(bytes, password).catch((err: unknown) => {
+      const own = unaskedPassword(`.${family}`)
+      if (!own || !(err instanceof DocxCryptoError) || err.reason !== 'wrong-password') throw err
+      return decryptDocx(bytes, own)
+    })
     assertPackageWithinLimits(plain, family)
     assertOfficeInput(abs, extension(abs), family, { source: plain, size: plain.length })
     return {
@@ -43,6 +46,11 @@ export async function officePackage(
     }
   } catch (err) {
     if (!(err instanceof DocxCryptoError)) throw err
+    if (err.reason === 'wrong-password' && password === undefined)
+      throw new CliError(EXIT.usage, `the .${family} is encrypted`, undefined, {
+        reason: 'missing_argument',
+        suggestion: 'pass --password <pw>',
+      })
     throw err.reason === 'wrong-password'
       ? new CliError(EXIT.usage, `wrong password for this .${family}`, undefined, {
           reason: 'invalid_argument',
@@ -74,7 +82,11 @@ export const withInputPassword = <T>(
   args: ParsedArgs,
   ctx: PathContext,
   run: () => Promise<T>,
-): Promise<T> => {
-  const password = flagString(args, 'password')
-  return withOfficePassword(resolveInput(args.positionals[0], ctx, 'any', password), password, run)
-}
+  options?: { keep?: boolean },
+): Promise<T> =>
+  withOfficePassword(
+    resolveInputPath(args.positionals[0], ctx),
+    flagString(args, 'password'),
+    run,
+    options,
+  )
