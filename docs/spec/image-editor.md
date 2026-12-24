@@ -3557,7 +3557,8 @@ one as the canvas writes it`).
     animation: it has a Frames group, layers with a GIF's delays, or was saved with a Frame
     delay chosen on the card (which shows it for more than one layer). So a still GIF with a
     second layer stays still (2026-12-24; `tests/save-options.test.ts`: `a still GIF with a
-second layer saves as one picture, until a Frame delay is chosen`).
+second layer saves as one picture, until a Frame delay is chosen`), an AI's Save As GIF too
+    (`tests/save-dialogs.test.ts`).
   - **TIFF: Compression**, None (default, as before), LZW or Deflate, both with the
     horizontal predictor. UTIF.js writes uncompressed TIFF only, so the strips are
     compressed by our own code (LZW in `src/formats/lzw.ts`, Deflate through fflate) with

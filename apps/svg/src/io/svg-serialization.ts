@@ -788,7 +788,9 @@ function rootSize(project: Project, kept?: Record<string, string>): Attributes {
   if (!(w0 > 0 && h0 > 0)) return artboard
   const same = n(w0) === artboard.width && n(h0) === artboard.height
   if (!origin.length)
-    return same ? { width: kept?.width, height: kept?.height, viewBox: undefined } : artboard
+    return same && kept?.width && kept.height
+      ? { width: kept.width, height: kept.height, viewBox: undefined }
+      : artboard
   const scaled = (value: string | undefined, by: number) =>
     same || value?.endsWith('%')
       ? value

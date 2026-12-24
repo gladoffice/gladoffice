@@ -2,6 +2,7 @@
 // What a plain Save writes back as it was opened (docs/spec/svg-editor.md, Imported size and
 // Import safety): the root's own size and the address of a picture that is not loaded.
 import { describe, expect, it } from 'vitest'
+import { describeSvg } from '../agent/describe'
 import type { Project } from '../model/types'
 import { SetArtboardCommand } from '../store/project-commands'
 import { exportAnimatedSvg } from './animated-svg-export'
@@ -53,6 +54,17 @@ describe("a Save keeps the root's own size", () => {
     expect(saved(open('width="0" height="0" viewBox="0 0 100 50"').project)).toBe(
       'viewBox="0 0 100 50"',
     )
+  })
+
+  it('without a viewBox, one side alone is written as the artboard', () => {
+    // the other side would be the window's, or 150 px in a page
+    for (const root of ['width="100"', 'height="2in"', 'width="50%"', '']) {
+      const { project } = open(root)
+      const { width, height } = project
+      expect(saved(project)).toBe(
+        `width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"`,
+      )
+    }
   })
 
   it("a resized artboard scales it, and undo brings the file's own size back", () => {
@@ -121,6 +133,22 @@ describe("a Save keeps a web picture's address", () => {
     // the file an export writes has it
     const optimized = await optimizedSvg(project, DEFAULT_OPTIMIZE_OPTIONS)
     expect(loads(withWebAddresses(optimized))).toBe(true)
+  })
+
+  it('kept markup has no address under the inert name, which would be a second href', () => {
+    const { project } = open(
+      'viewBox="0 0 9 9"',
+      '<defs><pattern id="p"><image href="#a" data-gladoffice-href="https://x.example/a.png"/></pattern></defs>' +
+        '<use href="#p" data-gladoffice-href="https://x.example/b.png"/>',
+    )
+    const file = serializeSvgFile(project)
+    expect(file).not.toContain('x.example')
+    expect(readSvgFile(file, 'a.svg').markupDiffers).toBe(false)
+  })
+
+  it("an AI's outline of the drawing has the address", () => {
+    const { project } = open('viewBox="0 0 9 9"', image('href="https://x.example/a.png"'))
+    expect(describeSvg(project)).toContain('"href":"https://x.example/a.png"')
   })
 
   it('a picture put in its place takes over, and an address that runs is still removed', () => {

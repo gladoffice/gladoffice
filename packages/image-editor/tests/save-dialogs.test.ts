@@ -176,7 +176,13 @@ describe('saving', () => {
   it('a still GIF saved with a second layer says so too', async () => {
     const { handle, notice } = await open()
     await press('N', { ctrlKey: true, altKey: true, shiftKey: true })
-    handle.saved!(file('two.gif', 'image/gif'))
+    // an AI's Save As writes one picture too
+    requests.length = 0
+    const saved = await handle.save({ format: 'gif', agent: true })
+    const [asked] = requests as { op: string; layers: unknown[] }[]
+    expect(asked!.op).toBe('encode-gif')
+    expect(asked!.layers).toHaveLength(1)
+    handle.saved!(saved)
     await vi.waitFor(() => expect(notice()).toMatch(/flat image.*PSD/))
   })
 })

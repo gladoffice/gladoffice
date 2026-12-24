@@ -302,6 +302,8 @@ function hasForeignObjectAncestor(element: Element): boolean {
 /** Whether `element` keeps attribute `attribute`. */
 function keepsAttribute(element: Element, attribute: Attr): boolean {
   const tag = element.localName
+  // the name of a modelled picture's address: a written file would have it as a second href
+  if (attribute.name.toLowerCase() === WEB_ADDRESS) return false
   if (element.namespaceURI === XHTML_NAMESPACE) {
     const name = attribute.name.toLowerCase()
     const allowed =

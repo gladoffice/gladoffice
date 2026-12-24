@@ -58,7 +58,12 @@ export function startOptions(type: SaveType, timed = false): SaveOptions {
     case 'image/avif':
       return { quality: QUALITY_START[type]! }
     case 'image/gif':
-      return { colors: 256, dither: false, delay: FRAME_MS, original: timed }
+      // a delay asks for frames (keepsLayers): the card chooses one, an AI's save does not
+      return {
+        colors: 256,
+        dither: false,
+        ...(timed ? { delay: FRAME_MS, original: true } : {}),
+      }
     case 'image/tiff':
       return { compression: 'none' }
     default:

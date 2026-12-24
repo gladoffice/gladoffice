@@ -296,14 +296,14 @@ recolours: the merged model keeps both`. Every animated sample, library asset an
 CSS px when there is no viewBox` (test depth, 2026-11-19).
   **A save writes the root's own size back** (2026-12-24): its `width` and `height` as they
   were written, units and percentages included, and none where the file had none; a size of 0
-  is not kept. The `viewBox` is the artboard; a root that had none gets one only where its size
-  is fixed (px or a physical unit). A resized artboard scales the lengths, each side by its own
+  is not kept. The `viewBox` is the artboard; a root that had none gets one where its size is
+  fixed (px or a physical unit), and the artboard's px as its size too unless it gave both sides. A resized artboard scales the lengths, each side by its own
   factor (a percentage stays), so undoing the resize gives the first size again; a root with
   neither a `viewBox` nor a fixed size then gets the artboard's px. The model keeps them in
   `preserved.rootAttributes`, where `viewBox` is the artboard they were written for (two
   numbers in place of four when the file had none); older versions read past them. The CLI,
-  Code mode and SVG exports write the same; frames for PNG, video and PDF have the artboard's
-  px. Acceptance: `io/svg-save-keeps.test.ts`, `a Save keeps the root's own size`.
+  Code mode and SVG exports write the same; frames for PNG, video and PDF, and of an
+  animated drawing in a Design video (`artwork.test.ts`), have the artboard's px. Acceptance: `io/svg-save-keeps.test.ts`, `a Save keeps the root's own size`.
 - **Import safety** (2026-11-23 audit of opened files; owner decisions 2026-11-23 and
   2026-11-24). Everything an opened, pasted or library SVG brings that reaches the canvas
   (markup the editor keeps as it is, `<defs>`, kept attributes, the metadata model's
@@ -330,7 +330,8 @@ frame onto the page`). Dropping them is no stripping: no notice;
     fragment or an embedded picture. A modelled `<image>` from another
     site (or with a `file:` or root path) shows nothing and keeps its address as inert data
     (`data-gladoffice-href` in the layer's `attrs`), which the canvas, previews and rendered
-    frames never have as an `href`; a saved file, an exported SVG and Code mode's text do
+    frames never have as an `href`; a saved file, an exported SVG and Code mode's text do,
+    and `svg_read` reports it; kept markup loses an attribute of that name
     (2026-12-24, `io/svg-save-keeps.test.ts`: `a Save keeps a web picture's address`). An
     `<image>` in a `<pattern>`, a `<symbol>` or other kept markup still loses it, with the
     notice below;
