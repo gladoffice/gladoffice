@@ -90,6 +90,10 @@ formula keeps the grid's last result").
   say that the part before the failure stayed. The rollback also drops what the plan
   registered for the save: a table it added frees its name and range again, as Ctrl/Cmd+Z
   on an added table does.
+- `mergeCells` keeps the first value of the range and clears the others, as the ribbon does. Its
+  result names the range and how many other filled cells were cleared, and nothing when no value is
+  lost. Acceptance (`apps/sheets/tests/merge-notice.test.ts`): `the assistant's merge_cells reports
+the cleared cells in its result, not in a toast`.
 - A table and the sheet's auto-filter never overlap: a table keeps its own filter, and
   the save refuses a table over the sheet auto-filter. `addTable` (and Home › Format as
   Table) over the auto-filter is refused with the workbook unchanged, `setFilter` over a
