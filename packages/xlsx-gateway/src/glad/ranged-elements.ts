@@ -13,10 +13,10 @@ import {
   type Axis,
   type Shift,
   moveRefRange,
-  translateSharedFormula,
-  parseA1,
   lettersToColumn,
 } from '../gateway/xlsx-structure'
+import { editFormulaLocations } from './formula-locations'
+import { areasOf, offsetInRule, ownCell, type Rule } from './move-references'
 
 /// Where the line now at `position` stood before the shift (an inserted line never is asked for).
 function positionBefore(position: number, shift: Shift): number {
@@ -74,22 +74,36 @@ export function moveRangeList(value: string, shift: Shift, axis: Axis): string |
   return moved.length === 0 ? null : moved.join(' ')
 }
 
-/// A rule's formulas are written for the first cell of its first range (`from`, before the
-/// shift). When the shift leaves another cell first in `to`, they are written for that cell, so
-/// that moving them keeps what the rule says of every cell.
+/// A rule's formulas are written for one cell of its ranges (`from`, before the shift). When the
+/// shift leaves another in its place in `to`, they are written for that cell, so that moving them
+/// keeps what the rule says of every cell.
 export function forFirstCell(
+  kind: Rule['kind'],
   from: string,
   to: string,
   shift: Shift,
   axis: Axis,
 ): ((formula: string) => string) | null {
-  const [was, now] = [from, to].map((list) => parseA1(list.trim().split(/[\s:]/)[0] ?? ''))
-  if (!was || !now) return null
-  const rows = axis === 'row' ? positionBefore(now.row, shift) - was.row : now.row - was.row
-  const columns =
-    axis === 'column' ? positionBefore(now.column, shift) - was.column : now.column - was.column
-  if (rows === 0 && columns === 0) return null
-  return (formula) => translateSharedFormula(formula, rows, columns) ?? formula
+  const [old, moved] = [areasOf(from), areasOf(to)]
+  if (old.length === 0 || moved.length === 0) return null
+  const [was, now] = [ownCell(kind, old), ownCell(kind, moved)]
+  const before = (line: number, along: Axis) =>
+    axis === along ? positionBefore(line + 1, shift) - 1 : line
+  const rows = before(now.startRow, 'row') - was.startRow
+  const columns = before(now.startColumn, 'column') - was.startColumn
+  return rows === 0 && columns === 0 ? null : (formula) => offsetInRule(formula, rows, columns)
+}
+
+/// A validation that loses some of its ranges, its formulas written for the first cell of
+/// those it keeps.
+export function onFewerRanges(entry: string, was: string[], now: string[]): string {
+  const [from, to] = [was, now].map((ranges) => areasOf(ranges.join(' '))[0])
+  if (!from || !to) return entry
+  const rows = to.startRow - from.startRow
+  const columns = to.startColumn - from.startColumn
+  return editFormulaLocations(entry, (text) => offsetInRule(text, rows, columns), {
+    fragment: true,
+  })
 }
 
 const SQREF_OWNERS = new Set(['sparkline', 'dataValidation', 'conditionalFormatting'])
@@ -133,7 +147,8 @@ export function shiftSqrefElements(xml: string, shift: Shift, axis: Axis): strin
       if (owner !== undefined) removed.push(owner)
       continue
     }
-    const rewrite = owner && forFirstCell(element.text, moved, shift, axis)
+    const kind = owner?.local === 'conditionalFormatting' ? 'format' : 'validation'
+    const rewrite = owner && forFirstCell(kind, element.text, moved, shift, axis)
     if (rewrite && owner.local !== 'sparkline') {
       for (const { local, start, text, contentStart, contentEnd } of elements) {
         if (local !== 'f' || text === undefined || !inside(owner, start)) continue

@@ -37,6 +37,7 @@ import type { JournalEntry } from '../../src/renderer/edit-journal'
 import { installCachedValueFallbackInterceptor } from '../../src/renderer/formula-cached-fallback'
 import { installFormulaExcelFixes } from '../../src/renderer/formula-excel-fixes'
 import { installDateFunctions } from '../../src/renderer/formula-functions'
+import { installFormatRules } from '../../src/renderer/format-rules'
 import { installFormulaLexerFix } from '../../src/renderer/formula-lexer-fix'
 import { installFormulaNullResultFix } from '../../src/renderer/formula-null-result'
 import {
@@ -54,6 +55,7 @@ import {
   type UniverRuntime,
 } from '../../src/renderer/univer-state'
 import { createSheetsBridge } from '../../src/web/bridge'
+import { installFormatControllers } from './format-grid'
 import { InProcessWorker } from './in-process-worker'
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms))
@@ -127,6 +129,8 @@ export async function liveWorkbook(bytes: Uint8Array, name = 'book.xlsx') {
   )
   installFormulaLexerFix(runtime)
   installFormulaNullResultFix(runtime)
+  installFormatRules(runtime)
+  installFormatControllers(runtime)
   const chrome = { openDialog() {}, closeDialog() {}, dialog: null }
   installJournalListener({
     runtime,

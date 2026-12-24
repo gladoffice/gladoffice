@@ -14,7 +14,7 @@ import {
   THRESHOLD_RANGE_CELL_CAP,
 } from '../cf-thresholds'
 import { iconSetConfigs, type CfValueConfig } from '@gladoffice/sheets-core/cf-scale-rules'
-import { formatInGrid } from '@gladoffice/xlsx-gateway/glad/format-origin'
+import { formatInFile } from '@gladoffice/xlsx-gateway/glad/format-origin'
 import type {
   WorkbookCfState,
   WorkbookRangeResult,
@@ -419,14 +419,15 @@ export function buildConditionalRule(
       .setRanges(ranges)
       .build()
   }
-  const { cell, formulas } = formatInGrid(ranges, rule.formulas)
+  const { own: origin, cell } = formatInFile(ranges)
   const coveredCells = ranges.reduce(
     (sum, r) => sum + (r.endRow - r.startRow + 1) * (r.endColumn - r.startColumn + 1),
     0,
   )
-  const highlight = buildHighlightCondition(builder, { ...rule, formulas }, cell, coveredCells)
+  const highlight = buildHighlightCondition(builder, rule, cell, coveredCells)
   if (!highlight) return null
   const built = applyDxfFormat(highlight, dxfStyles, rule.dxfIndex).setRanges(ranges).build()
+  Object.assign(built.rule, { origin })
   patchBuiltHighlightRule(
     built.rule as BuiltHighlightRule,
     rule.ruleType,
@@ -455,16 +456,16 @@ export type BuiltHighlightRule = {
 
 /// IHighlightCell supports more than the facade builder exposes: style is an
 /// IStyleBase (the paint path merges its n and bd verbatim), and the
-/// error-presence text operators have no setter at all. Patch the built rule
-/// for a dxf number format, dxf borders, and containsErrors /
-/// notContainsErrors (built as a placeholder text condition in
-/// buildHighlightCondition).
+/// error-presence text operators have no setter at all; its "empty" compares
+/// with "", which a cell of spaces is not. Patch the built rule for a dxf
+/// number format, dxf borders, and the blank and error operators (built as a
+/// placeholder text condition in buildHighlightCondition).
 export function patchBuiltHighlightRule(
   target: BuiltHighlightRule,
   ruleType: string,
   dxf: WorkbookCellStyle | undefined,
 ): void {
-  if (ruleType === 'containsErrors' || ruleType === 'notContainsErrors') {
+  if (/^(c|notC)ontains(Blank|Error)s$/.test(ruleType)) {
     target.operator = ruleType
     delete target.value
   }

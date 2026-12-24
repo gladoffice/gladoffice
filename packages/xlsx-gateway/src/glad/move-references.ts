@@ -529,7 +529,7 @@ function relativeTo({ row, column }: Part, formula: string): string {
   })
 }
 
-const areasOf = (ranges: string): Area[] =>
+export const areasOf = (ranges: string): Area[] =>
   ranges.split(/\s+/).flatMap((ref) => readAddress(ref)?.area ?? [])
 
 const areaText = ({ startRow, endRow, startColumn, endColumn }: Area): string => {

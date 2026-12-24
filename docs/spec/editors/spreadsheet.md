@@ -2704,11 +2704,21 @@ saves its drawing and undoes`;
   for one cell, and the others count from it. In a file that is the corner of the box around
   all its ranges, also when it lies in none of them (`B3:C6 F1:G2`: B1), as in all rules
   Excel wrote in the corpus that tell (53; not opened in Excel); Univer takes the first cell of
-  the topmost range. The formulas are rewritten on the way into the grid and on the way into
-  the file (`packages/xlsx-gateway/src/glad/format-origin.ts`), so the cells painted here are
-  Excel's and a save leaves the other rules of the sheet for the cell they had. A validation
-  counts from the first cell of its first range, here and in the file: no workbook tells what
-  Excel does. Acceptance (`apps/sheets/tests/cf-origin.test.ts`):
+  the topmost range. A rule in the grid says which cell its formula is written for, and has its
+  ranges in the order topmost, then leftmost. One function writes the formula for the cell it is
+  to count from (`packages/xlsx-gateway/src/glad/format-origin.ts`), and it is called at two
+  places: where any rule enters Univer's model, be it from a file, the dialog, a paste, a fill,
+  the format painter, Clear, moved cells or Undo (`apps/sheets/src/renderer/format-rules.ts`),
+  and where a rule is written to the file. So the cells painted here are Excel's, also after the
+  rule got or lost cells. A validation counts from the first cell of its first range, here and in
+  the file: no workbook tells what Excel does. When another selection takes over its first range,
+  its formulas are written for the first cell it keeps. "Blank" and "Not blank" are Excel's own
+  rules, for which a cell of spaces is blank. Acceptance
+  (`apps/sheets/tests/format-rules.test.ts`): the cases of
+  `a rule of several ranges, the topmost not the first` and `a rule that gets or loses cells`,
+  `"blank" and "not blank" are Excel's own, for which spaces are blank`;
+  (`packages/xlsx-gateway/tests/dv-sqref-replace.test.ts`)
+  `writes the formulas for the first cell a rule keeps`; (`apps/sheets/tests/cf-origin.test.ts`)
   `is saved as Excel wrote it, and as it was saved`,
   `a formula paints the cells it is true for and is saved unchanged beside a new rule`,
   `is saved for the cell Excel counts from when it is made here`; (E2E,

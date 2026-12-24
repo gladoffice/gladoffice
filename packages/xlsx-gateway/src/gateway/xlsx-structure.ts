@@ -1739,7 +1739,9 @@ function transformRangedFeatures(xml: string, shift: Shift, axis: Axis): string 
       let rewrite: ReturnType<typeof forFirstCell> = null
       const edited = editAnchor(element, attribute, (value) => {
         const moved = moveRangeList(value, shift, axis)
-        if (moved !== null && tag !== 'hyperlink') rewrite = forFirstCell(value, moved, shift, axis)
+        const kind = tag === 'dataValidation' ? 'validation' : 'format'
+        if (moved !== null && tag !== 'hyperlink')
+          rewrite = forFirstCell(kind, value, moved, shift, axis)
         return moved
       })
       return rewrite ? editFormulaLocations(edited, rewrite, { fragment: true }) : edited

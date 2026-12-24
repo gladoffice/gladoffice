@@ -5,14 +5,23 @@ import { FConditionalFormattingBuilder } from '@univerjs/sheets-conditional-form
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { applyCfRules } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
+import { formatInGrid } from '@gladoffice/xlsx-gateway/glad/format-origin'
 import { settleConditionalFormats } from '../src/renderer/cf-settle'
 import { buildConditionalRule } from '../src/renderer/univer-sync'
 import { EXCEL_FORMAT_RULES } from './helpers/excel-format-rules'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 
 const areas = (ranges: string) => ranges.split(' ').map(parseRange)
+/** The topmost first, then the leftmost: as every rule of the grid has its ranges. */
+const inOrder = (ranges: string) =>
+  ranges
+    .split(' ')
+    .map((text) => ({ text, ...parseRange(text) }))
+    .sort((a, b) => a.startRow - b.startRow || a.startColumn - b.startColumn)
+    .map(({ text }) => text)
+    .join(' ')
 const plain = (xml: string) =>
   xml.replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>')
 /** The formats in the XML of a sheet, each as `ranges → formula`. */
@@ -30,7 +39,7 @@ describe('a conditional format of several ranges', () => {
     } as unknown as Parameters<typeof buildConditionalRule>[0]
     /** The section a save writes for a rule of a file, by way of the grid. */
     const saved = (ruleType: string, ranges: string, formula: string) => {
-      const { ranges: shown, rule } = buildConditionalRule(worksheet, [], {
+      const built = buildConditionalRule(worksheet, [], {
         ruleType,
         ranges: areas(ranges),
         formulas: [formula],
@@ -43,6 +52,7 @@ describe('a conditional format of several ranges', () => {
         iconReverse: false,
         showValue: true,
       })!
+      const { ranges: shown, rule } = formatInGrid(built)
       return applyCfRules(
         '<worksheet><sheetData/></worksheet>',
         [{ ranges: shown, stopIfTrue: false, rule: { ...rule } }],
@@ -51,10 +61,8 @@ describe('a conditional format of several ranges', () => {
     }
     for (const [type, ranges, formula] of EXCEL_FORMAT_RULES) {
       const once = saved(type, ranges, formula)
-      // "not blank" is saved as `cellIs notEqual ""`, which names no cell
-      const expected = `${ranges} → ${type === 'notContainsBlanks' ? '""' : formula}`
+      const expected = `${inOrder(ranges)} → ${formula}`
       expect(formats(once)).toEqual([expected])
-      if (type === 'notContainsBlanks') continue
       const savedType = /<cfRule type="(\w+)"/.exec(once)![1]!
       expect(formats(saved(savedType, ranges, formula))).toEqual([expected])
     }
@@ -123,7 +131,7 @@ describe('a conditional format of several ranges', () => {
           .addConditionalFormattingRule(
             rule(live).whenNumberGreaterThan(7).setBold(true).setRanges(areas('K20:K22')).build(),
           )
-        expect(await savedFormats(live)).toEqual(['K20:K22 → 7', `${RANGES} → ${formula}`])
+        expect(await savedFormats(live)).toEqual(['K20:K22 → 7', `${inOrder(RANGES)} → ${formula}`])
       }, 60_000)
 
     it('is saved for the cell Excel counts from when it is made here', async () => {
@@ -140,10 +148,10 @@ describe('a conditional format of several ranges', () => {
         await live.run('sheet.command.add-conditional-rule', { ...live.at('Sheet1'), rule: made }),
       ).toBe(true)
       expect(await savedFormats(live)).toEqual([
-        'E12:E14 B9:B10 → RIGHT(B9,LEN("e"))="e"',
+        'B9:B10 E12:E14 → RIGHT(B9,LEN("e"))="e"',
         'E9:E10 B12:B14 → B9>5',
-        'E12:E14 B9:B10 → NOT(ISERROR(SEARCH("late",B9)))',
-        `${RANGES} → B1="BAC"`,
+        'B9:B10 E12:E14 → NOT(ISERROR(SEARCH("late",B9)))',
+        `${inOrder(RANGES)} → B1="BAC"`,
       ])
     }, 60_000)
   })

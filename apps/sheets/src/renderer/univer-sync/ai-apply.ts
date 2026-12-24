@@ -12,7 +12,11 @@ import { t } from '../i18n/locale'
 import type { LazyWorkbookState, UniverWorksheet, UniverRuntime } from '../univer-state'
 import { cfScaleRule } from '@gladoffice/sheets-core/cf-scale-rules'
 import { dvRuleModel } from '@gladoffice/sheets-core/data-validation'
-import type { CfHighlightBuilder } from './conditional-format'
+import {
+  patchBuiltHighlightRule,
+  type BuiltHighlightRule,
+  type CfHighlightBuilder,
+} from './conditional-format'
 import { setRangeStyleKey } from './load'
 
 /// Normalizes dialog input into the wire target format: '#Sheet!A1' for
@@ -124,7 +128,14 @@ export function applyAiConditionalFormat(
   if (rule.format.fontColor !== undefined) styled = styled.setFontColor(rule.format.fontColor)
   if (rule.format.bold) styled = styled.setBold(true)
   if (rule.format.italic) styled = styled.setItalic(true)
-  worksheet.addConditionalFormattingRule(styled.setRanges(ranges).build())
+  const built = styled.setRanges(ranges).build()
+  if (rule.kind === 'blank')
+    patchBuiltHighlightRule(
+      built.rule as BuiltHighlightRule,
+      rule.blank ? 'containsBlanks' : 'notContainsBlanks',
+      undefined,
+    )
+  worksheet.addConditionalFormattingRule(built)
 }
 
 function buildAiHighlight(

@@ -73,6 +73,7 @@ import {
 import { installCachedValueFallbackInterceptor } from '../formula-cached-fallback'
 import { installSupportedFunctionProbe } from '../function-registry-probe'
 import { installCellFilenameFunction } from '../cell-function'
+import { installFormatRules } from '../format-rules'
 import { installFormulaLexerFix } from '../formula-lexer-fix'
 import { installErrorValueAlignment } from '../error-value-align'
 import { installCellWriteRule } from '../cell-write-rule'
@@ -357,6 +358,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // Hold the formula engine's per-chunk recalculation while file data streams
   // in; one merged cycle follows once the chunks stop.
   installFormulaStreamHold(runtime)
+  installFormatRules(runtime)
   // Pull any shell-queued workbook ourselves: the shell's 'open' nudge loop
   // gives up after 30s, and on slow dev cold starts Univer mounts later than
   // that — the tab would strand as a blank in-memory workbook (no save, no
