@@ -588,3 +588,98 @@ fn external_link_formulas_keep_their_cached_values() {
         ("94", true)
     );
 }
+
+/// Writes the workbook at `path` again with one part changed by `edit`.
+fn change_part(path: &Path, part: &str, edit: impl Fn(&str) -> String) {
+    use std::io::{Read, Write};
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(path).unwrap()).unwrap();
+    let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let options = zip::write::SimpleFileOptions::default();
+    let mut changed = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index).unwrap();
+        let mut content = String::new();
+        entry.read_to_string(&mut content).unwrap();
+        let name = entry.name().unwrap().into_owned();
+        writer.start_file(name.as_str(), options).unwrap();
+        if name == part {
+            let edited = edit(&content);
+            changed = edited != content;
+            content = edited;
+        }
+        writer.write_all(content.as_bytes()).unwrap();
+    }
+    assert!(changed, "{part} was not changed");
+    std::fs::write(path, writer.finish().unwrap().into_inner()).unwrap();
+}
+
+fn read_columns(path: &Path, end_row: usize, column: usize) -> Vec<String> {
+    let range = CellRange {
+        start_row: 0,
+        end_row,
+        start_column: column,
+        end_column: column,
+    };
+    let read = RecalcRead {
+        sheet: "Sheet1".into(),
+        range,
+    };
+    let result = recalc_cells(&mut RecalcCache::new(), path, &[], &[read]).unwrap();
+    result
+        .cells
+        .into_iter()
+        .map(|cell| cell.formatted)
+        .collect()
+}
+
+/// Upstream's fix cb76f9df1b: a cell without a value is blank, whatever type it
+/// names; a 0 the file holds stays a value.
+#[test]
+fn valueless_cells_read_as_blank_like_excel() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("valueless.xlsx");
+    fixture(&path);
+    change_part(&path, "xl/worksheets/sheet1.xml", |xml| {
+        let start = xml.find("<sheetData").unwrap();
+        let end = xml.find("</sheetData>").unwrap();
+        let rows = concat!(
+            r#"<sheetData><row r="1"><c r="A1" s="0" t="n"></c><c r="B1"><f>COUNTA(A1:A5)</f></c></row>"#,
+            r#"<row r="2"><c r="A2"><v></v></c><c r="B2"><f>ISBLANK(A1)</f></c></row>"#,
+            r#"<row r="3"><c r="A3"><v>0</v></c><c r="B3"><f>A2=""</f></c></row>"#,
+            r#"<row r="4"><c r="A4" t="s"><v/></c><c r="B4"><f>ISBLANK(A4)</f></c></row>"#,
+            r#"<row r="5"><c r="A5" t="str"/><c r="B5"><f>ISBLANK(A3)</f></c></row>"#,
+        );
+        format!("{}{rows}{}", &xml[..start], &xml[end..])
+    });
+    assert_eq!(
+        read_columns(&path, 4, 1),
+        ["1", "TRUE", "TRUE", "TRUE", "FALSE"]
+    );
+}
+
+/// Upstream's fix 51c3e2abb8: `xfId` is optional, and Open XML SDK writers leave
+/// it out; line breaks between the formats count as none of them.
+#[test]
+fn a_workbook_whose_formats_omit_xf_id_recalculates() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("no-xf-id.xlsx");
+    fixture(&path);
+    change_part(&path, "xl/styles.xml", |xml| {
+        let start = xml.find("<cellXfs").unwrap();
+        let end = xml.find("</cellXfs>").unwrap();
+        let formats = concat!(
+            "<cellXfs count=\"2\">\n<xf numFmtId=\"0\" fontId=\"0\"/>\n",
+            "<xf numFmtId=\"9\" fontId=\"0\"/>\n",
+        );
+        format!("{}{formats}{}", &xml[..start], &xml[end..])
+    });
+    change_part(&path, "xl/worksheets/sheet1.xml", |xml| {
+        let cell = xml.find(r#"r="A1""#).unwrap();
+        format!(
+            "{}s=\"1\" {}",
+            &xml[..cell],
+            &xml[cell..].replacen("s=\"0\"", "", 1)
+        )
+    });
+    assert_eq!(read_columns(&path, 2, 0), ["1000%", "20", "30"]);
+}

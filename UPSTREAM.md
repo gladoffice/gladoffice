@@ -235,7 +235,9 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   patched 0.7.1 in `packages/xlsx-wasm/vendor`. Goes when that is updated. Test:
   `src/glad/recalc_tests.rs`.
 - `src/external_links.rs`, `src/valueless_cells.rs`, `src/rels_normalize.rs`: left out, as only
-  upstream's recalculation calls them.
+  upstream's recalculation calls them. Two of its fixes are in our copy of IronCalc's importer instead
+  (`packages/xlsx-wasm/vendor/README.md`): a cell without a value is blank (cb76f9df1b), and a workbook
+  whose formats omit `xfId` recalculates (51c3e2abb8). Test: `src/glad/recalc_tests.rs`.
 - `src/chunks.rs`: left out for `src/glad/chunks.rs`: a block of cells stays in memory as it is.
 - `src/lib.rs`: files in memory; no clock to wait by in a browser worker; which tabs are chart or dialog
   sheets (`src/glad/chart_sheets.rs`); the workbook's date system for ISO dates. Tests:

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use std::{collections::HashMap, io::Read};
 
 use ironcalc_base::types::{
@@ -286,8 +288,8 @@ pub(super) fn load_styles<R: Read + std::io::Seek>(
         .children()
         .filter(|n| n.has_tag_name("cellXfs"))
         .collect::<Vec<Node>>()[0];
-    for xfs in cell_xfs_nodes.children() {
-        let xf_id = get_attribute(&xfs, "xfId")?.parse::<i32>()?;
+    for xfs in cell_xfs_nodes.children().filter(|n| n.is_element()) {
+        let xf_id = get_number(xfs, "xfId");
         let num_fmt_id = get_number(xfs, "numFmtId");
         let font_id = get_number(xfs, "fontId");
         let fill_id = get_number(xfs, "fillId");
