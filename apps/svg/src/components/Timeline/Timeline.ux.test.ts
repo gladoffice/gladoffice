@@ -7,6 +7,7 @@ import App from '../../App.svelte'
 import { makeProject, rect } from '../../bones/testing'
 import type { AnimTrack, Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
+import { loadLazyParts } from '../../lazy-parts'
 import { enterMode } from '../../store/mode'
 import Timeline from './Timeline.svelte'
 
@@ -123,7 +124,8 @@ describe('Timeline labels and controls', () => {
 })
 
 describe('Animate shortcut hint', () => {
-  it('the playback shortcuts hint sits in the transport bar', () => {
+  it('the playback shortcuts hint sits in the transport bar', async () => {
+    await loadLazyParts()
     const editor = new Editor()
     editor.document.replaceProject(project(), true)
     enterMode(editor, 'animate')

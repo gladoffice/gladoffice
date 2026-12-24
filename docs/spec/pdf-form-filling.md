@@ -26,6 +26,11 @@ whatever page, is redrawn with it (`setFieldValue`, which form scripts, XFDF imp
 and the CLI fill through too). Acceptance (`apps/pdf/tests/engine/form-text.test.ts`): `a field
 shown on two pages shows the typed value on both`.
 
+Forms › Reset, like `reset` in `pdf apply`, empties every field: texts and drop-downs, check
+marks and radio choices, and lists of one or several choices. Acceptance
+(`apps/pdf/tests/engine/forms.test.ts`): `Reset clears list boxes of one and of several choices,
+chosen or not`.
+
 A drop-down shows the label of its choice and stores the choice's export value (`FR` for
 France), as Acrobat does: the control, the appearance and `pdf_read` give the label, and the
 file, XFDF and form scripts have the export value. A fill takes either: the label first, and the

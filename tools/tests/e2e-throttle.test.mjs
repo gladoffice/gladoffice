@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
+  checkFound,
   checkInputs,
   markdown,
   nameInList,
@@ -43,6 +44,18 @@ test('an entry picks its file and the titles that match, and one that finds noth
   assert.throws(() => pick('b.spec.ts'), /No test matches: b\.spec\.ts/)
   assert.throws(() => pick('opens'), /Not a spec file/)
   assert.throws(() => pick(' \n'), /No tests given/)
+})
+
+test('a test that --test-list does not find fails before any run', () => {
+  const names = ['a.spec.ts › opens', 'a.spec.ts ›  › closes']
+  checkFound(names, names)
+  assert.throws(() => checkFound(names, [names[0]]), /does not find: a\.spec\.ts › {2}› closes$/)
+})
+
+test('a test that was skipped is not a pass', () => {
+  const skipped = { suites: [{ title: 'a.spec.ts', specs: [spec('opens', 'passed', 'skipped')] }] }
+  const [row] = summarise(skipped, ['a.spec.ts › opens'], 2)
+  assert.deepEqual([row.passed, row.skipped, row.ok], [1, 1, false])
 })
 
 test('a listed test keeps its name whatever browser it runs in', () => {

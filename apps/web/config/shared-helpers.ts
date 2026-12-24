@@ -183,6 +183,10 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'settings'
+  // The SVG editor's timeline is one chunk with its number field, which the onion skin's settings
+  // use too: they show in the timeline's own settings row, so the timeline is there before them.
+  if (/\/apps\/svg\/src\/components\/Timeline\/[\w-]+\.(?:svelte|ts)(?:\?|$)/.test(path))
+    return 'svg-timeline'
   // The canvas's right-click layer menu joins the Layers panel's chunk, which shows it too.
   if (
     /\/apps\/svg\/src\/components\/LayersPanel\/(?:LayersPanel|LayerContextMenu)\.svelte(?:\?|$)/.test(

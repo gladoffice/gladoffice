@@ -16,12 +16,29 @@ export const workerStaticImports: Record<string, string[]> = {}
 /** the chunks each worker chunk loads with `import()` */
 export const workerDynamicImports: Record<string, string[]> = {}
 
-/** the modules each worker module loads with `import()` */
-export const workerModuleImports: Record<string, string[]> = {}
+/** the modules a module imports, statically and with `import()`, as `moduleProvenance` names them */
+export interface ModuleImports {
+  still: string[]
+  lazy: string[]
+}
 
-/** the modules `id` loads with `import()`, as `moduleProvenance` names them */
-export function lazyImports(context: PluginContext, id: string): string[] {
-  return (context.getModuleInfo(id)?.dynamicallyImportedIds ?? []).map(moduleProvenance)
+/** what each worker module imports */
+export const workerModuleImports: Record<string, ModuleImports> = {}
+
+/** those of a build, with the modules that only re-export, which are in no chunk */
+export function allModuleImports(context: PluginContext): Record<string, ModuleImports> {
+  return Object.fromEntries(
+    [...context.getModuleIds()].map((id) => {
+      const { importedIds = [], dynamicallyImportedIds = [] } = context.getModuleInfo(id) ?? {}
+      return [
+        moduleProvenance(id),
+        {
+          still: importedIds.map(moduleProvenance),
+          lazy: dynamicallyImportedIds.map(moduleProvenance),
+        },
+      ]
+    }),
+  )
 }
 
 /**
@@ -48,13 +65,12 @@ export function captureWorkerGraph(): Plugin {
   return {
     name: 'gladoffice-worker-provenance',
     generateBundle(_options, bundle) {
+      Object.assign(workerModuleImports, allModuleImports(this))
       for (const entry of Object.values(bundle)) {
         if (entry.type !== 'chunk') continue
         workerModuleGraph[`worker:${entry.fileName}`] = Object.keys(entry.modules).map(
           moduleProvenance,
         )
-        for (const id of Object.keys(entry.modules))
-          workerModuleImports[moduleProvenance(id)] = lazyImports(this, id)
         workerImportGraph[`worker:${entry.fileName}`] = [...entry.imports, ...entry.dynamicImports]
         workerStaticImports[`worker:${entry.fileName}`] = [...entry.imports]
         workerDynamicImports[`worker:${entry.fileName}`] = [...entry.dynamicImports]
