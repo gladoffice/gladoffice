@@ -66,7 +66,10 @@ export function roomFor(installed: string, cache: string): boolean {
   }
 }
 
-/** Moves a download beside the installed file, on the disk before it is answered. */
+/**
+ * Copies a download beside the installed file, on the disk before it is answered. The download
+ * stays until the app quits: a computer shut down before that would download it again every day.
+ */
 export async function stage(download: string, installed: string): Promise<string> {
   const staged = stagedPath(installed)
   try {
@@ -77,9 +80,8 @@ export async function stage(download: string, installed: string): Promise<string
     return staged
   } catch (error) {
     await rm(staged, { force: true })
-    throw error
-  } finally {
     await rm(download, { force: true })
+    throw error
   }
 }
 

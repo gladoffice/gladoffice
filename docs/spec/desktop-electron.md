@@ -871,7 +871,7 @@ domain" for this request, and AGENTS.md says so.
   `<package URL>.minisig` and the addon checks the downloaded file against the public key
   compiled into it and the version the feed offered (`updatesVerify`, `minisign-verify`);
   only a valid signature leads to an install. A signature left from an earlier run is deleted
-  before the new one is fetched. A missing or bad signature deletes the download and its signature, logs it, shows
+  before the new one is fetched. A missing or bad signature deletes the checked file and its signature, logs it, shows
   the failure in the dialog and never installs. electron-updater's own SHA-512 check stays
   as a second check. A development run (not packaged) takes another public key from
   `GLADOFFICE_UPDATE_PUBLIC_KEY`, for the end-to-end test; a packaged app never does.
@@ -914,14 +914,17 @@ domain" for this request, and AGENTS.md says so.
   then moves the new one out of the cache, often from another disk: a full disk or a power cut
   in between leaves no app. So for an AppImage electron-updater only downloads, and
   `electron/appimage.ts` installs. The download is copied beside the installed file
-  (`.<its name>.<user id>.update`, as two accounts may share one AppImage), written to the disk, given the installed file's mode, and deleted
-  from the cache; the signature check reads that copy, the file that is installed. When the app
+  (`.<its name>.<user id>.update`, as two accounts may share one AppImage), written to the disk, and given the installed file's mode; the signature check reads that copy, the file that is installed. When the app
   quits, one rename puts it in the installed file's place, under the name the user gave it, and
   Update now starts it (the old version, if the rename failed), unpacked by its runtime
   (`APPIMAGE_EXTRACT_AND_RUN`) when the old one ran so, as without FUSE. The rename replaces
   only the file the app started from, known by its device and inode: one the user deleted,
   moved or replaced meanwhile is left as it is and the copy is deleted. A copy left by a run that did
-  not quit normally is deleted at the next start; a package cleaned away while it waited, on
+  not quit normally is deleted at the next start. The download itself stays in the cache until that
+  quit, so the next check copies it again and downloads nothing (electron-updater compares its
+  SHA-512 with the feed's): a computer shut down with the app open would else download the
+  whole package again every day. The quit deletes the cache folder, whether the rename
+  succeeded or not, and a copy that fails deletes the download. A package cleaned away while it waited, on
   Windows too, is downloaded again by Update now.
 - **An AppImage that cannot be replaced.** Before the download and on Update now the app looks
   whether its folder takes a new file, whether the file is still the one the app started from,
@@ -1038,7 +1041,8 @@ of FUSE, starts its new version unpacked too`, `an AppImage in a folder it canno
 the download page, before anything is downloaded`, `a new AppImage that cannot be put beside the installed one offers the download
 page and quits nothing`, `without room for the new AppImage, or in a sticky folder where another
 account owns the file, nothing is downloaded`, `a version that could not be installed is only
-offered by hand, after a restart too, and a newer one installs again`, `a verified package cleaned away meanwhile is downloaded again, and
+offered by hand, after a restart too, and a newer one installs again`, `an update that waited when
+the computer was shut down is not downloaded again, and its download goes once installed`, `a verified package cleaned away meanwhile is downloaded again, and
 one a crash left is deleted at start`.
 Installer (`scripts/file-associations.test.mjs`): `the installer opens the app after a first
 install and Update now, not after an update at closing`, `the installer and the uninstaller ask an

@@ -12,6 +12,7 @@ import {
   truncateSync,
   writeFileSync,
 } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -224,7 +225,6 @@ describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
     expect(options.fetchSignature).toHaveBeenCalledWith(
       'http://127.0.0.1:4190/feed/GladOffice-linux-x86_64.AppImage.minisig',
     )
-    expect(existsSync(file)).toBe(false)
     const { ino } = statSync(staged)
     updates.quitting()
     // a rename: the same file, never half written under the installed name
@@ -381,6 +381,45 @@ describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
     expect(status().state).toBe('ready')
     again.quitting()
     expect(readFileSync(appImage, 'utf8')).toBe(NEW)
+  })
+
+  it('an update that waited when the computer was shut down is not downloaded again, and its download goes once installed', async () => {
+    const { updates, updater, options, settled, status, appImage, staged } = installed('install')
+    // electron-updater's own class says whether a download of an earlier run still counts
+    const { DownloadedUpdateHelper } = createRequire(import.meta.url)(
+      'electron-updater/out/DownloadedUpdateHelper.js',
+    )
+    const info = { sha512: createHash('sha512').update(NEW).digest('base64') }
+    const pending = join(options.cache, 'pending', 'new.AppImage')
+    let requests = 0
+    updater.downloadUpdate.mockImplementation(async () => {
+      const helper = new DownloadedUpdateHelper(options.cache)
+      const file = { info }
+      const found = await helper.validateDownloadedPath(pending, {}, file, { info() {}, warn() {} })
+      if (found) return [found]
+      requests += 1
+      mkdirSync(dirname(pending), { recursive: true })
+      writeFileSync(pending, NEW)
+      await helper.setDownloadedFile(pending, null, {}, file, 'new.AppImage', true)
+      return [pending]
+    })
+    await updates.check(true)
+    await settled()
+    expect(status().state).toBe('ready')
+
+    // no `quitting`: the next run finds the app as it was
+    const again = new Updates(options)
+    vi.useFakeTimers()
+    again.start()
+    vi.useRealTimers()
+    expect(existsSync(staged)).toBe(false)
+    await again.check(true)
+    await settled()
+    expect(status().state).toBe('ready')
+    expect(requests).toBe(1)
+    again.quitting()
+    expect(readFileSync(appImage, 'utf8')).toBe(NEW)
+    expect(existsSync(pending)).toBe(false)
   })
 
   it('a verified package cleaned away meanwhile is downloaded again, and one a crash left is deleted at start', async () => {
