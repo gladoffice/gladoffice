@@ -381,7 +381,8 @@ export const OVERRIDES = [
   ['哪个应用', '哪個應用程式'],
   ['应用和编辑器', '應用程式和編輯器'],
   ['应用的离线', '應用程式的離線'],
-  ['应用窗口', '應用程式視窗'],
+  // not the bare phrase: the packed SVG library (packs.json) was generated without it
+  ['在应用窗口', '在應用程式視窗'],
   ['“应用”设置', '「應用程式」設定'],
   ['应用才会', '應用程式才會'],
   ['第三方应用', '第三方應用程式'],
