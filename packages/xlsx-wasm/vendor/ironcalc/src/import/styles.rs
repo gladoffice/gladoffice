@@ -271,7 +271,7 @@ pub(super) fn load_styles<R: Read + std::io::Seek>(
         .children()
         .filter(|n| n.has_tag_name("cellStyles"))
         .collect::<Vec<Node>>()[0];
-    for cell_style in cell_style_nodes.children() {
+    for cell_style in cell_style_nodes.children().filter(|n| n.is_element()) {
         let name = cell_style.attribute("name").unwrap_or("").to_string();
         let xf_id = get_number(cell_style, "xfId");
         let builtin_id = get_number(cell_style, "builtinId");
