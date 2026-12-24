@@ -200,7 +200,10 @@ SmartArt round-trips through PowerPoint as its shapes and text`.
 - **PowerPoint:** an equation saves as its picture named Equation, its LaTeX the
   picture's alternative text, so it comes back as an equation; OMML is not written
   (PowerPoint shows the picture, not an editable equation). PowerPoint's own equations
-  show as their stored picture and are listed as `text-layout` (not editable yet).
+  show as their stored picture and are listed as `text-layout` (not editable yet); moved,
+  resized, turned, animated or restacked, they stay equations in the saved file, and any
+  other change leaves the picture, which the save says (pptx-mapping.md, Saving onto the
+  original).
 - **Acceptance:** `equations round-trip through PowerPoint as pictures with their LaTeX`,
   `the equation dialog inserts and updates a formula`, `a formula the parser rejects says
 so in the UI language, not the parser’s`, `an equation that cannot be drawn says so and

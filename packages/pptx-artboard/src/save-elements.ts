@@ -69,6 +69,9 @@ export const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
     (el.type === 'model3d' && was.type === 'model3d')) &&
   same(unframed(el), unframed(was))
 
+/** Whether a shape's XML holds a PowerPoint equation, which the model has only a picture of. */
+export const hasEquation = (xml: string | undefined): boolean => !!xml && /<m:oMath\b/.test(xml)
+
 /** Whether a chart in `xml` on this slide has the workbook PowerPoint's Edit Data opens. */
 export function hasWorkbook({ archive }: OpenedPptx, slide: string, xml: string): boolean {
   const rels = archive.readRels(slide)
@@ -419,6 +422,8 @@ export async function patchGroup(
     if (!removed) return
     if (xml && hasWorkbook(opened, slide().path, removed))
       notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
+    if (xml && hasEquation(removed))
+      notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
     cleanupSupersededSlideResources(opened, slide(), removed, patchSlideXml(slide()))
     const ids = cNvPrIdsInXml(removed)
     // a clip's timing node is found by its exact spelling (as on the slide)

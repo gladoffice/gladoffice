@@ -72,6 +72,7 @@ import {
   findBySpid,
   frameOnly,
   fromFrame,
+  hasEquation,
   hasMissingPicture,
   hasWorkbook,
   loadModel3dFrames,
@@ -79,6 +80,7 @@ import {
   patchGroup,
   same,
   typedTextXml,
+  unframed,
 } from './save-elements'
 
 export { type PptxBase } from './save-slides'
@@ -209,9 +211,17 @@ export async function savePptxOnto(
       if (!stays(mapped)) continue
       if (was && mapped && same(el, was)) kept.add(el.id)
       // a picture or chart only moved, resized or turned, or a group only moved or turned,
-      // keeps its original (a chart's workbook, an OLE object, an SVG): its frame is
-      // patched in place
-      else if (was && Array.isArray(mapped) && mapped.length === 1 && frameOnly(el, was)) {
+      // keeps its original (a chart's workbook, an OLE object, an SVG), as does a shape
+      // that holds an equation: its frame is patched in place
+      else if (
+        was &&
+        Array.isArray(mapped) &&
+        mapped.length === 1 &&
+        (frameOnly(el, was) ||
+          (el.type !== 'group' &&
+            same(unframed(el), unframed(was)) &&
+            hasEquation(findBySpid(opened, index, mapped[0]!)?.anchor.originalXml)))
+      ) {
         const live = findBySpid(opened, index, mapped[0]!)
         if (live) {
           if (moveFrame(live, el, was)) opened.deck.slides[index]!.structureDirty = true
@@ -329,6 +339,8 @@ export async function savePptxOnto(
         const own = elements.filter((e) => mapped.includes(elementSpid(e) ?? -1))
         if (written.length && own.some((e) => hasWorkbook(opened, path, e.anchor.originalXml)))
           notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
+        if (written.length && own.some((e) => hasEquation(e.anchor.originalXml)))
+          notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
         remove(mapped)
       }
       writeLinks(opened, index, doc, written)
