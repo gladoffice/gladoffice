@@ -39,8 +39,11 @@ import {
 } from './revision-fields'
 import { lastGrapheme } from './word-range'
 import {
+  composedStep,
+  inlineText,
   NEW_PARAGRAPH,
   ownBlock,
+  type PendingIme,
   placesOf,
   recordable,
   restoreJoin,
@@ -589,36 +592,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
     // base/mapping snapshot the pre-composition doc: the flush diffs the final
     // span against it, because PM's IME DOM re-reads can replace far more than
     // the composed text (runs whose marks don't round-trip the DOM)
-    let pendingIme: { from: number; to: number; base: PmNode; mapping: Mapping } | null = null
-    // inline content of [from,to) as 1 char per position, else null (not a
-    // single textblock / exotic inline node): lets the flush diff by text
-    const inlineText = (
-      doc: PmNode,
-      from: number,
-      to: number,
-    ): { text: string; children: PmNode[] } | null => {
-      if (from >= to) return { text: '', children: [] }
-      const $from = doc.resolve(from)
-      if (!$from.sameParent(doc.resolve(to)) || !$from.parent.isTextblock) return null
-      let ok = true
-      let text = ''
-      const children: PmNode[] = []
-      doc.nodesBetween(from, to, (node, pos) => {
-        if (!node.isInline) return true
-        if (node.isText) {
-          const a = Math.max(from - pos, 0)
-          const b = Math.min(to - pos, node.text!.length)
-          const cut = a > 0 || b < node.text!.length ? node.cut(a, b) : node
-          text += cut.text
-          children.push(cut)
-        } else if (node.isLeaf && node.nodeSize === 1) {
-          text += '￼'
-          children.push(node)
-        } else ok = false
-        return false
-      })
-      return ok ? { text, children } : null
-    }
+    let pendingIme: PendingIme | null = null
     return [
       new Plugin({
         key: new PluginKey('trackChangesRecorder'),
@@ -640,13 +614,6 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
             pendingIme = null
             return null
           }
-          if (pendingIme) {
-            for (const transaction of transactions) {
-              pendingIme.from = transaction.mapping.map(pendingIme.from, -1)
-              pendingIme.to = transaction.mapping.map(pendingIme.to, 1)
-              pendingIme.mapping.appendMapping(transaction.mapping)
-            }
-          }
           const tracked = transactions.filter(
             (t) => t.docChanged && !t.getMeta(TRACK_IGNORE) && !t.getMeta('history$'),
           )
@@ -662,18 +629,28 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           if (!composing && tracked.length > 0 && tracked.every((t) => t.getMeta('composition'))) {
             composing = true
           }
-          const flush = composing ? null : pendingIme
+          const composed = !composing && pendingIme && composedStep(pendingIme, oldState.doc)
+          if (pendingIme) {
+            for (const transaction of transactions) {
+              pendingIme.from = transaction.mapping.map(pendingIme.from, -1)
+              pendingIme.to = transaction.mapping.map(pendingIme.to, 1)
+              pendingIme.mapping.appendMapping(transaction.mapping)
+            }
+          }
+          const flush = composing || composed ? null : pendingIme
           if (!composing) pendingIme = null
-          if (tracked.length === 0 && !flush) return null
+          if (tracked.length === 0 && !flush && !composed) return null
+          const oldDoc = composed ? composed.docBefore : oldState.doc
 
           const insType = newState.schema.marks.ins
           const delType = newState.schema.marks.del
           if (!insType || !delType) return null
 
           // flatten steps across transactions with a shared mapping to the final doc
-          const steps = tracked.flatMap((t) =>
-            t.steps.map((step, i) => ({ step, docBefore: t.docs[i] })),
-          )
+          const steps = [
+            ...(composed ? [composed] : []),
+            ...tracked.flatMap((t) => t.steps.map((step, i) => ({ step, docBefore: t.docs[i] }))),
+          ]
           const mapping = new Mapping(steps.map(({ step }) => step.getMap()))
 
           // Affected span in final-doc coordinates: the scans below only visit
@@ -729,7 +706,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           let oldTo = 0
           if (unbounded) {
             newTo = newState.doc.content.size
-            oldTo = oldState.doc.content.size
+            oldTo = oldDoc.content.size
           } else if (spanFrom <= spanTo) {
             newFrom = Math.max(0, spanFrom - 1)
             newTo = Math.min(newState.doc.content.size, spanTo + 1)
@@ -737,7 +714,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
             // anchor diff below would mistake one-sided coverage for a delete/insert
             const inverted = mapping.invert()
             oldFrom = Math.max(0, inverted.map(newFrom, -1))
-            oldTo = Math.min(oldState.doc.content.size, inverted.map(newTo, 1))
+            oldTo = Math.min(oldDoc.content.size, inverted.map(newTo, 1))
           }
 
           const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
@@ -753,11 +730,8 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           // Comparing mapped textblocks catches alignment, spacing, indentation,
           // styles, heading conversions, and list level/type changes without
           // depending on the command's concrete ProseMirror step class.
-          const fullMapping = new Mapping(
-            tracked.flatMap((transaction) => transaction.steps.map((step) => step.getMap())),
-          )
           const { kept, originalAfter, joined } = splitsAndJoins(steps, mapping, newState.doc)
-          const places = placesOf(oldState.doc, oldFrom, oldTo, newState.doc, fullMapping)
+          const places = placesOf(oldDoc, oldFrom, oldTo, newState.doc, mapping)
           const taken = new Set(places.values())
           const movedTo = new Map<number, number>()
           newState.doc.nodesBetween(newFrom, newTo, (node, pos) => {
@@ -772,12 +746,12 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           // block now sits at their mapped position
           const deletedOldPositions = new Set<number>()
           const pushDeleted = (node: PmNode, oldPos: number) => {
-            const $at = newState.doc.resolve(fullMapping.map(oldPos, -1))
+            const $at = newState.doc.resolve(mapping.map(oldPos, -1))
             // the last first: of those deleted at one place, each goes in before the one after it
             deletedBlocks.unshift({ node, pos: $at.depth ? $at.after(1) : $at.pos })
             deletedOldPositions.add(oldPos)
           }
-          oldState.doc.nodesBetween(oldFrom, oldTo, (before, oldPos) => {
+          oldDoc.nodesBetween(oldFrom, oldTo, (before, oldPos) => {
             const index = before.attrs?.docxIndex
             const ownInsertion =
               (before.attrs?.blockRevision as { kind?: string } | null)?.kind === 'ins'
@@ -793,11 +767,11 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
               return false
             }
             // after what was inserted right in front of it
-            const mapped = fullMapping.map(oldPos, 1)
+            const mapped = mapping.map(oldPos, 1)
             // a non-empty block whose whole range collapsed to one point was
             // deleted outright; the block now at `mapped` is its next sibling
             const collapsed =
-              before.content.size > 0 && mapped === fullMapping.map(oldPos + before.nodeSize, -1)
+              before.content.size > 0 && mapped === mapping.map(oldPos + before.nodeSize, -1)
             const after = collapsed ? null : newState.doc.nodeAt(mapped)
             if (
               after &&
@@ -839,7 +813,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           // Native table row commands preserve the table anchor. Record the
           // single contiguous row span they insert/delete using trPr revisions.
           for (const [oldPos, pos] of places) {
-            const [oldTable, nextTable] = [oldState.doc.nodeAt(oldPos)!, newState.doc.nodeAt(pos)!]
+            const [oldTable, nextTable] = [oldDoc.nodeAt(oldPos)!, newState.doc.nodeAt(pos)!]
             if (oldTable.type.name !== 'docTable' || nextTable.type.name !== 'docTable') continue
             const oldRows = [...oldTable.content.content]
             const newRows = [...nextTable.content.content]
@@ -898,10 +872,10 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
             }
           }
 
-          oldState.doc.nodesBetween(oldFrom, oldTo, (before, oldPos) => {
+          oldDoc.nodesBetween(oldFrom, oldTo, (before, oldPos) => {
             if (!PARAGRAPH_NODE_TYPES.has(before.type.name)) return
             if (deletedOldPositions.has(oldPos) || ownBlock(before, storage.author)) return false
-            const place = places.get(oldPos) ?? fullMapping.map(oldPos, 1)
+            const place = places.get(oldPos) ?? mapping.map(oldPos, 1)
             const newPos = originalAfter.get(place) ?? place
             const after = newState.doc.nodeAt(newPos)
             if (

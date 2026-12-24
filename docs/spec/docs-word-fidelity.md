@@ -697,6 +697,9 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   text goes with the deletion; Enter there is not a change. A deletion from text into a table cell,
   out of one or between two cells is refused: no revision can hold it. Word records each of these as an
   inserted or deleted paragraph mark; that model is still to come.
+- **An input method** (Chinese, Japanese, Korean) that types over a selection across paragraphs is
+  recorded at the end of its composition as ordinary typing over it is: the selected text struck,
+  the typed text inserted, and one Undo brings the text back.
 - **Backspace behind struck text** steps over it and strikes the character before it, whole: an
   emoji of several code points is one character.
 - List numbers follow the view: in Original a list item whose mark is deleted or moved away
@@ -733,6 +736,10 @@ text once and keeps the paragraphs apart`, `in a table cell strikes the text and
 paragraphs`, `of whole paragraphs keeps their order`, `into a table cell, out of one or between two
 is refused`, …), and `Backspace behind struck text` (`deletes a whole emoji, and Reject All puts
 it back`)
+- `apps/docs/tests/revisions.test.ts`: `a composition over several paragraphs` (`strikes the selected
+text and inserts the typed text, as typing does`, `Reject All and one Undo bring the text back,
+Accept All leaves the typed text`); in a browser `e2e/web/docs-review.spec.ts`, `an input method
+that types over paragraphs while tracking strikes them, and one Undo brings them back`
 - `apps/docs/tests/tracked-random-edits.test.ts`: seeded random edits of plain paragraphs, a list,
   sections and another author's changes, each rejected, accepted, undone, saved and reopened
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a whole-paragraph revision and a

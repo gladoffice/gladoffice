@@ -1151,6 +1151,58 @@ describe('IME composition deferral', () => {
   })
 })
 
+describe('a composition over several paragraphs', () => {
+  const lines = (editor: Editor) => {
+    const out: string[] = []
+    editor.state.doc.forEach((node) => out.push(node.textContent))
+    return out
+  }
+  const BEFORE = ['Alpha one', 'Between', 'Beta two']
+  /** an input method types 你 over "one … Beta", its first letter replacing the selection */
+  function typedOver(): Editor {
+    const editor = createEditor(BEFORE.map((s) => para(text(s))))
+    Object.assign(editor.storage.trackChanges, { enabled: true, author: 'Tester' })
+    let composing = true
+    Object.defineProperty(editor.view, 'composing', { get: () => composing, configurable: true })
+    const compose = (s: string, from: number, to: number) =>
+      editor.view.dispatch(editor.state.tr.insertText(s, from, to).setMeta('composition', 1))
+    editor.commands.setTextSelection({ from: 7, to: 25 })
+    compose('n', 7, 25)
+    compose('ni', 7, 8)
+    composing = false
+    compose('你', 7, 9)
+    editor.view.dispatch(editor.state.tr) // the compositionend poke
+    return editor
+  }
+
+  it('strikes the selected text and inserts the typed text, as typing does', () => {
+    const editor = typedOver()
+    const typed = createEditor(BEFORE.map((s) => para(text(s))))
+    Object.assign(typed.storage.trackChanges, { enabled: true, author: 'Tester' })
+    typed.view.dispatch(typed.state.tr.insertText('你', 7, 25))
+    expect(lines(editor)).toEqual(['Alpha 你one', 'Between', 'Beta two'])
+    const kinds = (e: Editor) => collectRevisions(e.state.doc).map((r) => [r.kind, r.from, r.to])
+    expect(kinds(editor)).toEqual(kinds(typed))
+    expect(editor.state.selection.from).toBe(8)
+    editor.destroy()
+    typed.destroy()
+  })
+
+  it('Reject All and one Undo bring the text back, Accept All leaves the typed text', () => {
+    const rejected = typedOver()
+    rejectAllRevisions(rejected)
+    expect(lines(rejected)).toEqual(BEFORE)
+    const undone = typedOver()
+    undone.commands.undo()
+    expect(lines(undone)).toEqual(BEFORE)
+    expect(collectRevisions(undone.state.doc)).toHaveLength(0)
+    const accepted = typedOver()
+    acceptAllRevisions(accepted)
+    expect(accepted.state.doc.textContent).toBe('Alpha 你 two')
+    for (const editor of [rejected, undone, accepted]) editor.destroy()
+  })
+})
+
 describe('repeated backspace under track changes', () => {
   function trackingEditor(content: JsonNode[]): Editor {
     const editor = createEditor(content)

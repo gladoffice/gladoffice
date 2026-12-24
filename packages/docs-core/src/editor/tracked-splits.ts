@@ -25,6 +25,59 @@ export const NEW_PARAGRAPH = {
   paraMarkIns: null,
 }
 
+/** the range an input method changed in `base`, the document before the composition */
+export interface PendingIme {
+  from: number
+  to: number
+  base: PmNode
+  mapping: Mapping
+}
+
+/** inline content of [from,to) as 1 char per position, else null (not a single textblock, or an
+ *  exotic inline node): lets the end of a composition diff by text */
+export const inlineText = (
+  doc: PmNode,
+  from: number,
+  to: number,
+): { text: string; children: PmNode[] } | null => {
+  if (from >= to) return { text: '', children: [] }
+  const $from = doc.resolve(from)
+  if (!$from.sameParent(doc.resolve(to)) || !$from.parent.isTextblock) return null
+  let ok = true
+  let text = ''
+  const children: PmNode[] = []
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (!node.isInline) return true
+    if (node.isText) {
+      const a = Math.max(from - pos, 0)
+      const b = Math.min(to - pos, node.text!.length)
+      const cut = a > 0 || b < node.text!.length ? node.cut(a, b) : node
+      text += cut.text
+      children.push(cut)
+    } else if (node.isLeaf && node.nodeSize === 1) {
+      text += '￼'
+      children.push(node)
+    } else ok = false
+    return false
+  })
+  return ok ? { text, children } : null
+}
+
+/**
+ * A composition over several paragraphs as one typed replacement in the document before it, so
+ * that it is recorded like one; null: inside one paragraph, whose text is compared instead.
+ */
+export function composedStep(pending: PendingIme, doc: PmNode): TrackedStep | null {
+  const { from, to, base, mapping } = pending
+  const back = mapping.invert()
+  const [start, end] = [back.map(from, -1), back.map(to, 1)]
+  if (inlineText(base, start, end)) return null
+  const step = new ReplaceStep(start, end, doc.slice(from, to))
+  // the positions after it must be the document's own
+  const size = step.apply(base).doc?.content.size
+  return size === doc.content.size ? { step, docBefore: base } : null
+}
+
 const isParagraph = (node: PmNode | null | undefined): node is PmNode =>
   !!node && PARAGRAPH_NODE_TYPES.has(node.type.name)
 
