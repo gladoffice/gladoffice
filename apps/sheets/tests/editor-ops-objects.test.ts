@@ -600,7 +600,8 @@ it('refresh_pivot grows output for a new category and records the relaid range f
   ])
   expect(f.state.pivotDefinitions.get(path)?.outputRef).toBe('E1:F5')
   expect(f.state.editJournal.pivotCacheRefresh.has(cachePath)).toBe(true)
-  expect(f.state.editJournal.pivotRefreshUpdates.get(cachePath)).toMatchObject({
+  expect(f.state.editJournal.pivotRefreshUpdates.get(path)).toMatchObject({
+    cachePath,
     sheetId: 'total',
     newOutputRef: 'E1:F5',
   })
@@ -625,6 +626,6 @@ it('refresh_pivot undo restores the prior pivot bounds definition and cache save
   ])
   expect(f.state.pivotDefinitions.get(path)).toEqual(definition)
   expect(f.state.file.sheets.find((s) => s.id === 'total')!.pivotTables[0]?.outputRef).toBe('E1:F4')
-  expect(f.state.editJournal.pivotRefreshUpdates.has(cachePath)).toBe(false)
+  expect(f.state.editJournal.pivotRefreshUpdates.has(path)).toBe(false)
   expect(f.state.editJournal.pivotCacheRefresh.has(cachePath)).toBe(false)
 })

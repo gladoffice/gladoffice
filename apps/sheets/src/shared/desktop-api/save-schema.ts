@@ -659,6 +659,7 @@ export const workbookSaveRequestSchema = z
       .array(
         z
           .object({
+            path: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
             cachePath: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
             sheetId: z.string().min(1),
             newOutputRef: z.string().min(3).max(64),

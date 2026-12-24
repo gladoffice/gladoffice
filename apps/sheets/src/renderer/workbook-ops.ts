@@ -566,6 +566,7 @@ export function applyAiPivotAdd(
     recordPivotCacheRefresh(state.editJournal, relayout.cachePath)
     recordPivotRefreshUpdate(
       state.editJournal,
+      relayout.pivotPath,
       relayout.cachePath,
       targetSheetId,
       newOutputRef,

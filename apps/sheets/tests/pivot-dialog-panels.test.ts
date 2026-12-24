@@ -131,7 +131,7 @@ describe('Edit PivotTable dialog', () => {
     ])
     expect(meta.outputRef).toBe('D1:E5')
     expect(f.state.editJournal.pivotCacheRefresh.has(CACHE)).toBe(true)
-    expect(f.state.editJournal.pivotRefreshUpdates.get(CACHE)).toMatchObject({
+    expect(f.state.editJournal.pivotRefreshUpdates.get(PIVOT)).toMatchObject({
       sheetId: 'total',
       newOutputRef: 'D1:E5',
     })
@@ -166,7 +166,7 @@ describe('Edit PivotTable dialog', () => {
         targetCell: 'D1',
       }),
     ).toBeNull()
-    const update = f.state.editJournal.pivotRefreshUpdates.get(CACHE)
+    const update = f.state.editJournal.pivotRefreshUpdates.get(PIVOT)
     expect(update?.relayout?.values.map((value) => value.numFmt)).toEqual(['"$"#,##0.0'])
     // Ann: 1 + 4, drawn in the kept format
     expect(total.getRange('E2').getDisplayValue()).toBe('$5.0')
