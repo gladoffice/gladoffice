@@ -257,7 +257,7 @@ export function writeBlocks(
     // a box in a numbered list is text here, but not to every reader
     else if (was[i] && /^\s*\d+[.)]\s+\[[ xX]\]\s/.test(raw))
       body = body.replace(/^\\\[([ xX])\\\] /, '[$1] ')
-    body = body.replace(/\n(?=[^\n])/g, '\n'.padEnd(prefix.replace('\t', '   ').length + 1))
+    body = body.replace(/\n(?=[^\n])/g, () => '\n'.padEnd(prefix.replace('\t', '   ').length + 1))
     // marked takes a marker with nothing but a space after it for text
     return /^(?:\n|$)/.test(body) ? prefix.trimEnd() + body : prefix + body
   }
