@@ -1134,7 +1134,9 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
   underscore marks the previous syllable: a hyphen makes it `begin`/`middle`, so a word's
   last syllable (`end`) becomes `middle` again, an underscore sets its `extend`; "previous" is the nearest earlier sung note with a
   syllable in the verse). Moving on past the last sung note of the track, or Shift+Tab
-  in its first bar, stays on that note. Text longer than 40 characters (the
+  in its first bar, stays on that note, the caret after its text, so a word typed on joins the
+  written syllable instead of replacing it (`apps/music/tests/editor.test.ts`: `a word past the
+last note joins the last syllable instead of replacing it`). Text longer than 40 characters (the
   model's limit, a line of Chinese for instance) is written as a pasted line,
   spread over the notes from this one (format-ops.md, `setLyrics`); what finds no note is left
   out, so the track's last note keeps the first 40.
