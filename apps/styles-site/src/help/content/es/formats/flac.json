@@ -52,7 +52,7 @@
       "h2": "Qué escribe GladOffice como FLAC",
       "paragraphs": [
         "Audio tiene un codificador FLAC propio, con predictores fijos y LPC y codificación Rice. Conserva todos los canales, hasta ocho, y la frecuencia de muestreo; escribe 16 o 24 bits. Al descodificar recuperas todas las muestras.",
-        "Guardar conserva la profundidad de bits del archivo abierto, 16 o 24 bits, que se lee en su cabecera. Guardar como ofrece **Audio FLAC, 16 bits** y **Audio FLAC, 24 bits**, con la profundidad original en primer lugar. El único bloque de metadatos es `STREAMINFO`, que contiene la suma MD5. No se guardan etiquetas ni carátula."
+        "Guardar conserva la profundidad de bits del archivo abierto, 16 o 24 bits, que se lee en su cabecera. Guardar como ofrece **Audio FLAC, 16 bits** y **Audio FLAC, 24 bits**, con la profundidad original en primer lugar. Las etiquetas del archivo abierto se escriben como bloque `VORBIS_COMMENT`."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "¿Se conservan etiquetas y portada?",
-      "a": "No después de editar. El FLAC que escribe Audio solo tiene el bloque `STREAMINFO`. Guardar sin cambios vuelve a escribir el archivo original."
+      "a": "Sí, cuando guardas un FLAC como FLAC, también después de editar. Guardado como WAV, MP3 u Ogg Opus, conserva el título, artista y álbum pero no la portada, y como M4A nada de ello; un aviso indica qué se omite."
     }
   ],
   "related": ["formats/wav", "formats/mp3", "formats/ogg"]

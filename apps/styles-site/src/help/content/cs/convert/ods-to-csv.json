@@ -51,7 +51,7 @@
     },
     {
       "q": "Mohu jako oddělovač zvolit středník?",
-      "a": "Ne, Exportovat CSV vždy používá čárky. Soubor › Exportovat TSV… místo nich zapisuje tabulátory."
+      "a": "Ano, přes Nastavení › Oblast: Oblast s desetinnou čárkou, například Německo nebo Francie, dává středníky. Soubor › Exportovat TSV… místo nich zapisuje tabulátory."
     }
   ],
   "related": [

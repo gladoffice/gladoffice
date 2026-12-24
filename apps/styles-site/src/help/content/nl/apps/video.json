@@ -63,7 +63,7 @@
           "text": "Met WebCodecs kan beeld of geluid met een codec die in de nieuwe indeling past, zonder hercodering worden gekopieerd. Dat werkt als het opgeslagen gedeelte aan het begin van de video start."
         },
         {
-          "text": "Anders gebruikt MP4 H.264-video en AAC-audio, of Opus als je browser geen AAC kan coderen. WebM gebruikt VP9-video, of VP8 als VP9 niet beschikbaar is voor codering, met Opus- of Vorbis-audio."
+          "text": "Anders gebruikt MP4 H.264-video en AAC-audio, of Opus-audio als noch je browser noch de encoder in GladOffice AAC kan maken. WebM gebruikt VP9-video, of VP8 als VP9 niet beschikbaar is voor codering, met Opus- of Vorbis-audio."
         },
         {
           "text": "Kan je browser geen enkele audiocodec van de nieuwe indeling coderen? Dan wordt het bestand zonder geluid opgeslagen en zie je een melding."

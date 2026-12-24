@@ -44,7 +44,7 @@
       "text": "I messaggi vocali sono spesso codificati a basso bitrate, quindi l’MP3 in genere occupa diverse volte più spazio del file `.opus`, anche a 96 kbit/s."
     },
     {
-      "text": "I tag nell'intestazione `OpusTags` non vengono copiati."
+      "text": "Titolo, artista e album nell'intestazione `OpusTags` vengono copiati; l'immagine di copertina no."
     }
   ],
   "sections": [

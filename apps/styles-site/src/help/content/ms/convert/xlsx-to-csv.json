@@ -47,7 +47,7 @@
       "text": "Formula menjadi hasilnya, dan pemformatan, sel bercantum, carta serta imej ditinggalkan."
     },
     {
-      "text": "Pembatas sentiasa koma, dan baris berakhir dengan pengakhiran baris Windows (CRLF)."
+      "text": "Pembatas ialah koma, atau koma bernoktah jika Rantau anda menulis perpuluhan dengan koma, seperti dalam Excel. Baris berakhir dengan pengakhiran baris Windows (CRLF)."
     },
     {
       "text": "Helaian dengan teks melebihi 64 juta aksara terlalu besar untuk dieksport, dan aplikasi memaklumkannya."
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Bolehkah saya mendapatkan CSV dengan koma bernoktah dan bukan koma?",
-      "a": "Eksport CSV sentiasa menggunakan koma. Program yang memerlukan koma bernoktah biasanya membolehkan anda menetapkan pembatas ketika import. Jika tab sesuai, gunakan Fail › Eksport TSV…."
+      "a": "Ya. Eksport CSV menggunakan koma bernoktah apabila Tetapan › Rantau ialah negara yang menulis perpuluhan dengan koma, seperti Jerman, dan koma jika tidak. Jika tab sesuai, gunakan Fail › Eksport TSV…."
     },
     {
       "q": "Mengapa tarikh atau nombor saya kelihatan berbeza dalam CSV?",

@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Ngày tháng được đọc như văn bản và giữ nguyên dạng ban đầu."
+      "text": "Ngày tháng chỉ trở thành ngày khi được viết theo kiểu của Khu vực trong Cài đặt; với Hoa Kỳ, chúng vẫn là văn bản."
     },
     {
-      "text": "Số dùng dấu phẩy thập phân, như `3,14`, vẫn là văn bản."
+      "text": "Số dùng dấu phẩy thập phân, như `3,14`, vẫn là văn bản trừ khi Khu vực của bạn viết như vậy."
     },
     {
       "text": "Các hàng sau 1,048,576 không được mở và ứng dụng sẽ thông báo."

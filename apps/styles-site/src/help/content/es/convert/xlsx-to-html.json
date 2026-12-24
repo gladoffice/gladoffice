@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Se omiten hojas ocultas y hojas de gráficos, además de imágenes y gráficos."
+      "text": "Se omiten las hojas ocultas, las filas y columnas ocultas, las filas que oculta un filtro y las hojas de gráficos, además de imágenes y gráficos."
     },
     {
       "text": "La tabla es fija: no funcionan fórmulas, ordenación ni filtros en la página."

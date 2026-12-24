@@ -40,7 +40,7 @@
       "text": "8位WAV写为16位FLAC。"
     },
     {
-      "text": "FLAC不含标签或封面；唯一的元数据块是`STREAMINFO`，包含声音的MD5校验和。"
+      "text": "WAV的`LIST`块中的标题、艺术家和专辑会变为FLAC标签。"
     }
   ],
   "sections": [

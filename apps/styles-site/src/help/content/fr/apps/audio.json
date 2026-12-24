@@ -85,13 +85,13 @@
       "h2": "Enregistrement et exportation",
       "list": [
         {
-          "text": "**WAV** : PCM non compressé, 16 ou 24 bits, avec tous les canaux et la fréquence d’échantillonnage du document. C’est le seul format qui conserve les repères sous forme de points de calage reconnus par d’autres éditeurs audio."
+          "text": "**WAV** : PCM non compressé, 16 ou 24 bits, avec tous les canaux et la fréquence d’échantillonnage du document. C’est le seul format audio qui conserve les repères sous forme de points de calage reconnus par d’autres éditeurs audio."
         },
         {
           "text": "**FLAC** : sans perte, 16 ou 24 bits. Enregistrer conserve la profondeur de l’original ; Enregistrer sous la propose en premier."
         },
         {
-          "text": "**MP3** : stéréo à 32, 44,1 ou 48 kHz. Enregistrer sous vous laisse choisir le débit entre 96 et 320 kbit/s et propose 192 par défaut."
+          "text": "**MP3** : stéréo à 32, 44,1 ou 48 kHz. Enregistrer sous vous laisse choisir le débit entre 96 et 320 kbit/s et propose 192 par défaut. Enregistrer sur un MP3 ouvert conserve sa fréquence d’échantillonnage et garde en mono un son mono."
         },
         {
           "text": "**M4A** : AAC-LC à 192 kbit/s, mono ou stéréo, à 44.1 ou 48 kHz."
@@ -103,7 +103,7 @@
           "text": "**Ogg Opus** : stéréo à 48 kHz. Enregistrer sous vous laisse choisir le débit entre 64 et 256 kbit/s et propose 160 par défaut."
         },
         {
-          "text": "Aucun format ne reçoit de titre, artiste, album ou pochette : l’application écrit uniquement le son. Un fichier ouvert puis enregistré sans modification est réécrit à l’identique, avec ses métadonnées."
+          "text": "WAV, FLAC, MP3 et Ogg Opus reçoivent le titre, l’artiste, l’album et les autres métadonnées textuelles du fichier ouvert ; M4A n’en reçoit aucune. Une pochette n’est conservée que de FLAC vers FLAC ou de MP3 vers MP3, et un avis indique ce qui est laissé de côté. Un fichier ouvert puis enregistré sans modification est réécrit à l’identique, avec ses métadonnées."
         },
         {
           "text": "Le fichier enregistré correspond au mixage que vous entendez. Les pistes muettes sont exclues ; en mode solo, seules les pistes en solo sont conservées. L’application indique le nombre de pistes exclues."
@@ -114,7 +114,7 @@
       "h2": "Prise en charge des navigateurs",
       "paragraphs": [
         "L’application Audio ouvre les fichiers avec le décodeur du navigateur, sauf les WAV qu’elle lit elle-même. Si le navigateur ne peut pas décoder un fichier, le message « Ce navigateur ne peut pas décoder » apparaît avec son nom.",
-        "M4A et Ogg Opus utilisent l’encodeur audio WebCodecs du navigateur. Les formats que celui-ci ne sait pas écrire, comme M4A dans Firefox ou dans Chrome sous Linux, ne figurent pas dans Enregistrer sous. WAV, FLAC et MP3 restent disponibles.",
+        "Tous les navigateurs actuels peuvent enregistrer en WAV, FLAC, MP3 et M4A : si le navigateur n’a pas d’encodeur AAC, comme Firefox, l’application utilise celui qui est fourni avec GladOffice. Ogg Opus exige l’encodeur audio WebCodecs du navigateur ; s’il manque, Ogg Opus ne figure pas dans Enregistrer sous.",
         "Insérer une voix utilise WebAssembly et fonctionne dans tous les navigateurs actuels. À la première utilisation, la boîte de dialogue indique la taille du téléchargement : le modèle vocal (42 Mo), ses données de prononciation chinoise et anglaise et une voix proviennent du site de GladOffice. Chaque voix supplémentaire, d’environ 0,5 Mo, se télécharge à sa première sélection. Le navigateur conserve ensuite les fichiers pour une utilisation hors ligne."
       ]
     }

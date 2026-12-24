@@ -41,7 +41,7 @@
           "text": "`.tsv` selalu dibuka dengan tab sebagai pemisah. Set karakter dideteksi seperti CSV."
         },
         {
-          "text": "Simpan menulis kembali sebagai TSV: nilai tampilan lembar aktif, dalam UTF-8 dengan penanda urutan byte."
+          "text": "Simpan menulis kembali sebagai TSV: nilai tampilan lembar aktif, dalam set karakter dan dengan akhir baris milik berkas semula. TSV baru memakai UTF-8 dengan penanda urutan byte."
         },
         {
           "text": "Bidang yang memuat tab, baris baru, atau kutip diapit kutip ganda, seperti CSV."

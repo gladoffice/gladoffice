@@ -37,7 +37,7 @@
       "text": "Obrazy większe niż 4096 pikseli na dłuższym boku są zmniejszane do 4096."
     },
     {
-      "text": "Tagi TIFF, takie jak rozdzielczość (dpi), EXIF i profile kolorów, nie są kopiowane."
+      "text": "Tagi TIFF, takie jak rozdzielczość (dpi) i EXIF, nie są kopiowane; dane XMP i profil kolorów RGB są."
     }
   ],
   "sections": [

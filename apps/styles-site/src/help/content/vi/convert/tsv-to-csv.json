@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Tab giữa các trường thành dấu phẩy."
+      "text": "Tab giữa các trường thành dấu phẩy, hoặc dấu chấm phẩy nếu Khu vực của bạn viết số thập phân bằng dấu phẩy."
     },
     {
       "text": "Hàng kết thúc bằng ký tự xuống dòng Windows (CRLF), bất kể TSV dùng loại nào."

@@ -44,7 +44,7 @@
           "text": "Il set di caratteri viene rilevato dal primo megabyte: indicatore dell'ordine dei byte, UTF-8 o UTF-16, poi GB18030, Shift_JIS, Big5, EUC-KR o Windows-1252."
         },
         {
-          "text": "I numeri semplici diventano numeri. Zeri iniziali (`007`), segni `+` e interi oltre 15 cifre restano testo, così codici, numeri di telefono e identificativi vengono conservati. Le date restano testo."
+          "text": "I numeri semplici diventano numeri. Zeri iniziali (`007`), segni `+` e interi oltre 15 cifre restano testo, così codici, numeri di telefono e identificativi vengono conservati. Le date restano testo quando Impostazioni › Regione è Stati Uniti; con un'altra Regione, date e numeri scritti secondo il suo uso vengono letti come tali."
         },
         {
           "text": "Si aprono fino a 1,048,576 righe e 16,384 colonne, come in Excel. Se il file è più lungo, l'app apre le prime righe e lo segnala."
@@ -54,7 +54,7 @@
     {
       "h2": "Come GladOffice salva un CSV",
       "paragraphs": [
-        "Salva riscrive il file in CSV: i valori visualizzati del foglio attivo, in UTF-8 con indicatore dell'ordine dei byte e terminatori di riga Windows, letti correttamente da Excel. Se la cartella contiene più di semplici valori (formule, formattazione, altri fogli), l'app chiede prima se mantenere CSV o salvare in `.xlsx`.",
+        "Salva riscrive il file in CSV: i valori visualizzati del foglio attivo, con il delimitatore, il set di caratteri e i terminatori di riga che aveva il file. Se un nuovo carattere non rientra in quel set di caratteri, il file diventa UTF-8 e un avviso lo segnala. Un nuovo CSV creato da un altro formato è in UTF-8 con indicatore dell'ordine dei byte e terminatori di riga Windows, letti correttamente da Excel. Se la cartella contiene più di semplici valori (formule, formattazione, altri fogli), l'app chiede prima se mantenere CSV o salvare in `.xlsx`.",
         "Dati › Da testo/CSV importa un CSV nella selezione corrente di un'altra cartella di lavoro, fino a 50,000 celle."
       ]
     }

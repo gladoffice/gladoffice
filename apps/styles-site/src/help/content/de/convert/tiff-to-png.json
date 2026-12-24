@@ -37,7 +37,7 @@
       "text": "Bilder mit mehr als 4096 Pixeln an der längeren Seite werden auf 4096 verkleinert."
     },
     {
-      "text": "TIFF-Tags wie Auflösung (dpi), EXIF und Farbprofile werden nicht übernommen."
+      "text": "TIFF-Tags wie Auflösung (dpi) und EXIF werden nicht übernommen; XMP-Daten und ein RGB-Farbprofil schon."
     }
   ],
   "sections": [

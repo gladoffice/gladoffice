@@ -40,7 +40,7 @@
       "text": "El detalle omitido por el codificador MP3 no se recupera: el WAV suena igual que el MP3."
     },
     {
-      "text": "La etiqueta ID3 con título, artista y portada no se copia al WAV."
+      "text": "El título, el artista y el álbum de la etiqueta ID3 se copian al WAV; la portada no."
     }
   ],
   "sections": [

@@ -37,7 +37,7 @@
       "text": "WAV je mnohem větší: přibližně 10 MB na minutu stereofonního zvuku při 44,1 kHz a 16 bitech."
     },
     {
-      "text": "Název, interpret, obrázek obalu ani kapitoly se nekopírují."
+      "text": "Název, interpret a album se zkopírují; obrázek obalu a kapitoly ne."
     },
     {
       "text": "Detaily odstraněné z M4A s AAC se nevrátí."
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Mohu převádět M4A ve Firefoxu?",
-      "a": "Ano. Převod z M4A vyžaduje jen to, aby ho prohlížeč dekódoval, což současné prohlížeče u AAC zvládají. Kodér AAC, který Firefox nemá, je potřeba jen při ukládání jako M4A."
+      "a": "Ano. Převod z M4A vyžaduje jen to, aby ho prohlížeč dekódoval, což současné prohlížeče u AAC zvládají."
     }
   ],
   "related": [

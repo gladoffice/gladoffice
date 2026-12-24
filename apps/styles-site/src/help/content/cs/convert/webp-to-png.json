@@ -34,7 +34,7 @@
       "text": "PNG bývá větší než WebP, u fotografií často několikanásobně."
     },
     {
-      "text": "Metadata WebP (EXIF, XMP, barevný profil) se nekopírují."
+      "text": "Metadata WebP (EXIF, XMP) se zkopírují, ale barevný profil ne: barvy se převedou do sRGB."
     }
   ],
   "sections": [

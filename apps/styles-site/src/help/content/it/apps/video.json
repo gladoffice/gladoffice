@@ -63,7 +63,7 @@
           "text": "Con WebCodecs, se la parte salvata inizia dall’inizio del video, le immagini o il suono che usano già un codec del nuovo formato vengono copiati senza ricodifica."
         },
         {
-          "text": "Negli altri casi, MP4 usa video H.264 e audio AAC, oppure audio Opus se il browser non codifica AAC. WebM usa video VP9, o VP8 se il browser non codifica VP9, e audio Opus o Vorbis."
+          "text": "Negli altri casi, MP4 usa video H.264 e audio AAC, oppure audio Opus se né il browser né l'encoder di GladOffice possono produrre AAC. WebM usa video VP9, o VP8 se il browser non codifica VP9, e audio Opus o Vorbis."
         },
         {
           "text": "Se il browser non codifica l’audio con nessuno dei codec audio del nuovo formato, il file viene scritto senza suono e compare un avviso."

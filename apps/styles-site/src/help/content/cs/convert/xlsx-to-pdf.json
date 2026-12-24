@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Exportuje se pouze aktivní list."
+      "text": "Exportuje se pouze aktivní list, bez svých skrytých řádků a sloupců a řádků skrytých filtrem."
     },
     {
       "text": "Do jednoho exportu se vejde nejvýše 50 000 buněk. Větší list potřebuje menší Oblast tisku a aplikace to oznámí."
@@ -72,7 +72,7 @@
     },
     {
       "q": "Jakou velikost papíru PDF používá?",
-      "a": "Tu nastavenou v sešitu. Sešit bez velikosti papíru používá A4 na výšku při 100 %. Změňte ji přes Rozložení stránky › Velikost."
+      "a": "Tu nastavenou v sešitu. List bez velikosti papíru použije velikost podle vaší Oblasti v Nastavení, Letter nebo A4. Změňte ji přes Rozložení stránky › Velikost."
     }
   ],
   "related": [

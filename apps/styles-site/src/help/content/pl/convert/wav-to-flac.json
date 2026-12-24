@@ -40,7 +40,7 @@
       "text": "8-bitowy WAV jest zapisywany jako 16-bitowy FLAC."
     },
     {
-      "text": "FLAC nie ma tagów ani okładki; jego jedynym blokiem metadanych jest `STREAMINFO` z sumą MD5 dźwięku."
+      "text": "Tytuł, wykonawca i album z bloku `LIST` pliku WAV stają się znacznikami FLAC."
     }
   ],
   "sections": [

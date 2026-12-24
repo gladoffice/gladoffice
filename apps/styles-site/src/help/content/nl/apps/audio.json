@@ -85,13 +85,13 @@
       "h2": "Opslaan en exporteren",
       "list": [
         {
-          "text": "**WAV**: ongecomprimeerde PCM, 16 of 24 bits, met alle kanalen en de samplefrequentie van het document. Dit is het enige formaat dat labels bewaart als cuepunten die andere audio-editors kunnen lezen."
+          "text": "**WAV**: ongecomprimeerde PCM, 16 of 24 bits, met alle kanalen en de samplefrequentie van het document. Dit is het enige geluidsformaat dat labels bewaart als cuepunten die andere audio-editors kunnen lezen."
         },
         {
           "text": "**FLAC**: verliesvrij, 16 of 24 bits. Opslaan behoudt de bitdiepte van het geopende bestand; Opslaan als zet die bitdiepte bovenaan de lijst."
         },
         {
-          "text": "**MP3**: stereo op 32, 44,1 of 48 kHz. Opslaan als vraagt om een bitsnelheid tussen 96 en 320 kbit/s, met 192 als beginwaarde."
+          "text": "**MP3**: stereo op 32, 44,1 of 48 kHz. Opslaan als vraagt om een bitsnelheid tussen 96 en 320 kbit/s, met 192 als beginwaarde. Opslaan van een geopende MP3 behoudt de samplefrequentie en houdt monogeluid mono."
         },
         {
           "text": "**M4A**: AAC-LC op 192 kbit/s, mono of stereo, op 44.1 of 48 kHz."
@@ -103,7 +103,7 @@
           "text": "**Ogg Opus**: stereo op 48 kHz. Opslaan als vraagt om een bitsnelheid tussen 64 en 256 kbit/s, met 160 als beginwaarde."
         },
         {
-          "text": "Geen formaat krijgt een titel, artiest, album of hoesafbeelding: de app schrijft alleen geluid. Een bestand dat je opent en ongewijzigd opslaat wordt ongewijzigd teruggeschreven, met de tags."
+          "text": "WAV, FLAC, MP3 en Ogg Opus krijgen de titel, artiest, het album en de andere teksttags van het geopende bestand; M4A krijgt er geen. Een hoesafbeelding blijft alleen behouden van FLAC naar FLAC of van MP3 naar MP3, en een melding noemt wat wordt weggelaten. Een bestand dat je opent en ongewijzigd opslaat wordt ongewijzigd teruggeschreven, met de tags."
         },
         {
           "text": "Het opgeslagen bestand bevat de mix die je hoort. Gedempte sporen worden weggelaten. Als een of meer sporen op solo staan, worden alle andere sporen weggelaten. De app toont hoeveel dat er zijn."
@@ -114,7 +114,7 @@
       "h2": "Browserondersteuning",
       "paragraphs": [
         "De app Audio opent een bestand met de eigen decoder van je browser, behalve WAV, dat de app zelf leest. Als de browser het bestand niet kan decoderen, verschijnt de melding dat deze browser het genoemde bestand niet kan decoderen.",
-        "M4A en Ogg Opus worden weggeschreven met de WebCodecs-audio-encoder van de browser. Een formaat dat niet kan worden weggeschreven, zoals M4A in Firefox of in Chrome op Linux, staat niet in Opslaan als. WAV, FLAC en MP3 blijven beschikbaar.",
+        "Elke actuele browser kan WAV, FLAC, MP3 en M4A opslaan: heeft de browser geen AAC-encoder, zoals Firefox, dan gebruikt de app de encoder die met GladOffice wordt meegeleverd. Ogg Opus heeft de WebCodecs-audio-encoder van de browser nodig; ontbreekt die, dan staat Ogg Opus niet in Opslaan als.",
         "Spraak invoegen gebruikt WebAssembly en werkt in elke moderne browser. Bij het eerste gebruik downloadt de app het spraakmodel (42 MB), Chinese en Engelse uitspraakgegevens en één stem van de eigen site van GladOffice. Het dialoogvenster toont vooraf de grootte. Elke andere stem, ongeveer 0,5 MB, wordt gedownload zodra je die voor het eerst kiest. De bestanden blijven daarna in je browser en werken ook offline."
       ]
     }

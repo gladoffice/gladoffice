@@ -44,7 +44,7 @@
           "text": "Znaková sada se rozpoznává z prvního megabajtu: značka pořadí bajtů, UTF-8 či UTF-16, potom GB18030, Shift_JIS, Big5, EUC-KR nebo Windows-1252."
         },
         {
-          "text": "Prostá čísla se změní na čísla. Úvodní nuly (`007`), znaménko `+` a celá čísla delší než 15 číslic zůstanou textem, takže kódy, telefony a identifikátory přežijí. Data zůstanou textem."
+          "text": "Prostá čísla se změní na čísla. Úvodní nuly (`007`), znaménko `+` a celá čísla delší než 15 číslic zůstanou textem, takže kódy, telefony a identifikátory přežijí. Data zůstanou textem, když je v Nastavení › Oblast zvoleno Spojené státy; s jinou Oblastí se data a čísla zapsaná jejím způsobem přečtou jako data a čísla."
         },
         {
           "text": "Otevře se až 1 048 576 řádků a 16 384 sloupců jako v Excelu. Pokud je soubor delší, aplikace otevře první řádky a oznámí to."
@@ -54,7 +54,7 @@
     {
       "h2": "Jak GladOffice ukládá CSV",
       "paragraphs": [
-        "Uložit zapíše soubor zpět jako CSV: zobrazené hodnoty aktivního listu v UTF-8 se značkou pořadí bajtů a konci řádků Windows, které Excel čte správně. Pokud sešit obsahuje víc než prosté hodnoty (vzorce, formátování, další listy), aplikace se nejprve zeptá, zda ponechat CSV, nebo uložit jako `.xlsx`.",
+        "Uložit zapíše soubor zpět jako CSV: zobrazené hodnoty aktivního listu, s oddělovačem, znakovou sadou a konci řádků, které soubor měl. Pokud se nový znak do té znakové sady nevejde, soubor se změní na UTF-8 a upozornění to oznámí. Nové CSV vytvořené z jiného formátu je v UTF-8 se značkou pořadí bajtů a konci řádků Windows, které Excel čte správně. Pokud sešit obsahuje víc než prosté hodnoty (vzorce, formátování, další listy), aplikace se nejprve zeptá, zda ponechat CSV, nebo uložit jako `.xlsx`.",
         "Data › Z textu/CSV importuje CSV do aktuálního výběru jiného sešitu, až 50 000 buněk."
       ]
     }

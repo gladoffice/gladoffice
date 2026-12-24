@@ -43,7 +43,7 @@
       "text": "Un MP3 mono devient un Ogg Opus stéréo."
     },
     {
-      "text": "Les métadonnées ID3 ne sont pas copiées ; les métadonnées Ogg nomment seulement l’encodeur, GladOffice."
+      "text": "Le titre, l’artiste et l’album passent de l’étiquette ID3 aux métadonnées Ogg ; la pochette, non."
     }
   ],
   "sections": [

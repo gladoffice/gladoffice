@@ -41,7 +41,7 @@
           "text": "Tệp `.tsv` luôn mở với tab làm dấu phân tách. Bộ ký tự được nhận diện như với CSV."
         },
         {
-          "text": "Lưu ghi lại tệp TSV: các giá trị đang hiển thị của trang tính hiện hành, bằng UTF-8 có dấu thứ tự byte."
+          "text": "Lưu ghi lại tệp TSV: các giá trị đang hiển thị của trang tính hiện hành, với bộ ký tự và kết thúc dòng mà tệp vốn có. TSV mới là UTF-8 có dấu thứ tự byte."
         },
         {
           "text": "Trường chứa tab, xuống dòng hoặc dấu nháy được đặt trong dấu nháy kép, như CSV."

@@ -131,7 +131,7 @@
     },
     {
       "q": "Adakah pemadaman kandungan selamat?",
-      "a": "Ya. Pemadaman kandungan membuang teks dan imej di bawah kotak hitam daripada fail itu sendiri, bukan sekadar menutupinya. Anda boleh menyemak dengan mencari perkataan yang dibuang dalam PDF tersimpan. Satu kesan boleh tertinggal: fon di dalam PDF menyimpan bentuk semua huruf yang disertakan bersamanya, jadi orang yang memeriksa fail itu mungkin dapat melihat huruf yang digunakan oleh teks yang dibuang, tetapi bukan perkataannya."
+      "a": "Ya. Pemadaman kandungan membuang teks dan imej di bawah kotak hitam daripada fail itu sendiri, bukan sekadar menutupinya. Anda boleh menyemak dengan mencari perkataan yang dibuang dalam PDF tersimpan. Penanda halaman, sifat dokumen dan fail yang dilampirkan tidak diubah; selepas **Gunakan**, mesej menamakan tempat yang masih mengandungi perkataan itu atau yang tidak dapat dicari. Halaman yang tandanya menyentuh lebih daripada teks dan garisan biasa ditukar menjadi gambar. Satu kesan boleh tertinggal: fon di dalam PDF menyimpan bentuk semua huruf yang disertakan bersamanya, jadi orang yang memeriksa fail itu mungkin dapat melihat huruf yang digunakan oleh teks yang dibuang, tetapi bukan perkataannya."
     },
     {
       "q": "Adakah tandatangan daripada Tandatangan ialah tandatangan digital?",

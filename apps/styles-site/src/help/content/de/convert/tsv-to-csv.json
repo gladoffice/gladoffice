@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Tabulatoren zwischen Feldern werden zu Kommas."
+      "text": "Tabulatoren zwischen Feldern werden zu Kommas, oder zu Semikolons, wenn Ihre Region Dezimalzahlen mit Komma schreibt."
     },
     {
       "text": "Zeilen enden mit Windows-Zeilenenden (CRLF), unabhängig von denen der TSV."

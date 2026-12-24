@@ -49,7 +49,7 @@
       "text": "A profundidade de bits de um WAV de 24 bits ou ponto flutuante não é transferida: MP3 não tem profundidade própria."
     },
     {
-      "text": "Etiquetas do WAV, como um título em um bloco `LIST`, não são gravadas no MP3."
+      "text": "Etiquetas do WAV, como um título em um bloco `LIST`, viram tags ID3 no MP3."
     }
   ],
   "sections": [

@@ -55,7 +55,7 @@
       "h2": "Jak GladOffice otevírá ODT",
       "paragraphs": [
         "Aplikace Dokument upravuje dokumenty jako DOCX. ODT prochází převodníkem dokumentů, LibreOffice sestaveným pro WebAssembly, který běží v prohlížeči: při otevření se změní na DOCX a při uložení zpět na ODT. Uložit zachová formát `.odt`.",
-        "Převodník má asi 35 MB a při prvním otevření či uložení takového souboru se stáhne z vlastního webu GladOffice, pak se uchová pro použití offline. Při převodu tam a zpět se může některé formátování změnit a převodník zatím nevypisuje, co se nepřeneslo."
+        "Převodník má asi 35 MB a při prvním otevření či uložení takového souboru se stáhne z vlastního webu GladOffice, pak se uchová pro použití offline. Při převodu tam a zpět se může některé formátování změnit. Co se nepřeneslo, se vyjmenuje při otevření souboru a první Uložit se zeptá, kam uložit."
       ]
     }
   ],

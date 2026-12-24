@@ -38,7 +38,7 @@
       "text": "Obrázky s delší stranou přes 4096 pixelů se při otevření zmenší na 4096."
     },
     {
-      "text": "Data EXIF fotografie (datum pořízení, fotoaparát, poloha) se do PNG nekopírují."
+      "text": "Data EXIF fotografie (datum pořízení, fotoaparát, poloha) se do PNG zkopírují. PNG bez nich vytvoříte přes Soubor › Hromadný převod…."
     }
   ],
   "sections": [

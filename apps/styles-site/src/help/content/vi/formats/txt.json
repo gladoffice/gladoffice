@@ -60,7 +60,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Mở và lưu bằng một trong tám bảng mã, với dấu kết thúc dòng LF hoặc CRLF, tìm kiếm, kiểm tra chính tả và in."
+      "text": "Mở và lưu bằng một trong 20 bảng mã, với dấu kết thúc dòng LF hoặc CRLF, tìm kiếm, kiểm tra chính tả và in."
     },
     {
       "app": "doc",
