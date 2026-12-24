@@ -1072,6 +1072,34 @@ describe('copy and paste inside one document', () => {
       expect(xml.split('</w:sdt>')).toHaveLength(2)
     }
   })
+
+  it('Docs a paragraph moved above the first of its control saves well formed, and Undo puts it back', async () => {
+    const lines = ['One', 'Two', 'Three'].map((text) => para(run(text)))
+    const controller = await open(
+      `<w:sdt><w:sdtPr>${ID76}</w:sdtPr><w:sdtContent>${lines.join('')}</w:sdtContent></w:sdt>`,
+    )
+    const { editor } = controller
+    const { xml: opened } = await saved(controller)
+    const inControl = async () => {
+      const { xml } = await saved(controller)
+      expect([xml.split('<w:sdt>').length, controlIds(xml)]).toEqual([2, ['76']])
+      const inside = xml.slice(xml.indexOf('<w:sdt>'), xml.indexOf('</w:sdt>'))
+      return all(inside, /<w:t(?: [^>]*)?>([^<]*)</g)
+    }
+    selectText(editor, 'Three', 1)
+    act(() => void moveBlocks(editor, -1))
+    act(() => void moveBlocks(editor, -1))
+    expect(await inControl()).toEqual(['Three', 'One', 'Two'])
+    // past the paragraph before the control, which then stands in it
+    act(() => void moveBlocks(editor, -1))
+    expect(await inControl()).toEqual(['Three', 'Start', 'One', 'Two'])
+    for (let i = 0; i < 3; i++) act(() => editor.commands.undo())
+    expect((await saved(controller)).xml).toBe(opened)
+
+    selectNode(editor, 3)
+    dragTo(editor, editor.state.doc.child(0).nodeSize, false)
+    expect(await inControl()).toEqual(['Three', 'One', 'Two'])
+  })
 })
 
 describe('tokens of another copy', () => {

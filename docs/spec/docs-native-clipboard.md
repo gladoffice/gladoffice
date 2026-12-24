@@ -107,8 +107,11 @@ A protected block (equation, text box, chart, table of contents) remembers the o
 it comes from (`copyOf`) and saves from that block's XML, with the changes made to it. When
 the opened block is gone from the document, the pasted one takes its place, a chart's changed
 data included. A pasted block stands outside a content control over several blocks, which
-stays well formed around the blocks that stay. Pasted note marks are numbered again in
-document order, which Track Changes does not record.
+stays well formed around the blocks that stay. Moved instead (Alt+Shift+Up, a drag, the
+`moveBlocks` op), a block stays in its control: every control, a nested one too, is saved from its
+first block to its last in the order they now have, with what stands between them inside. Two
+controls whose blocks were mixed are saved one inside the other. Pasted note marks are numbered
+again in document order, which Track Changes does not record.
 
 Known limits:
 
@@ -171,6 +174,12 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs paste of a copy leaves the bookmark and revision ids with the original`
 - `Docs saves the text changed in a pasted copy of a text box, and leaves the original`
 - `Docs keeps a control over several blocks well formed when a block is moved or copied`
+- `Docs a paragraph moved above the first of its control saves well formed, and Undo puts it back`
+- `saves well formed with each block in its control` (every order of the blocks, also with one
+  deleted or changed) and `a protected block cut out of an inner control leaves its tags behind`
+  (`apps/docs/tests/sdt-toc.test.ts`)
+- `docs apply moves the last block of a content control above its first and keeps the control`
+  (`packages/cli/tests/docx-move-control.test.ts`)
 - `Docs paste restores nothing from a forged or stale token`
 - `Docs paste takes nothing from a copy whose text was changed outside`
 - `Docs paste in a header leaves no copy to a later paste in the body`
