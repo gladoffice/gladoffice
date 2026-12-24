@@ -4,10 +4,8 @@
 import { z } from 'zod'
 import { MAX_SAVE_EDITS } from '../ipc-channels'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
-import {
-  PIVOT_AGGREGATIONS,
-  PIVOT_SHOW_DATA_AS,
-} from '@gladoffice/xlsx-gateway/domain/pivot-value-modes'
+import { PIVOT_AGGREGATIONS } from '@gladoffice/xlsx-gateway/domain/pivot-value-modes'
+import { savedShowDataAs } from '@gladoffice/xlsx-gateway/glad/pivot-show-as'
 import {
   workbookStyleEditSchema,
   richRunSchema,
@@ -604,7 +602,7 @@ export const workbookPivotAddSchema = z
             /// Optional Excel number format string, e.g. "#,##0.00"
             numFmt: z.string().min(1).max(255).optional(),
             /// "Show values as" mode; absent = plain aggregate value.
-            showDataAs: z.enum(PIVOT_SHOW_DATA_AS).optional(),
+            showDataAs: savedShowDataAs.optional(),
             /// Its base field (an index into fieldNames, on rows or columns) and base item
             /// (an index into that field's member list), for the modes that have them.
             baseFieldIndex: z.number().int().nonnegative().max(199).optional(),

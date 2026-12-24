@@ -936,8 +936,8 @@ export function buildPivotTableXml(
     `<pivotFields count="${pivotFieldCount}">${pivotFields}${calcPivotFields}</pivotFields>` +
     rowFieldsXml +
     rowItems +
-    pageFieldsXml +
     columnPart +
+    pageFieldsXml +
     `<dataFields count="${addition.values.length}">${dataFields}</dataFields>` +
     '<pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" ' +
     'showRowStripes="0" showColStripes="0" showLastColumn="1"/>' +

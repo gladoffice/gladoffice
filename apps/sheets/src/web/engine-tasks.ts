@@ -125,6 +125,24 @@ export const sheetsTasks = {
     )
     return [root!, ...(wanted.length ? await client.readEntries(bytes, wanted) : [])]
   },
+  /** The sheets that cannot be duplicated: sheet id → why (glad/sheet-copy.ts in the gateway). */
+  async copyProblems(
+    context: EngineTaskContext,
+    bytes: Uint8Array,
+    sheetNames: [id: string, name: string][],
+    generated: boolean,
+  ): Promise<Map<string, string>> {
+    const { browserEntrySource } = await import('./archive-source')
+    const { sheetCopyProblems } = await import('@gladoffice/xlsx-gateway/glad/sheet-copy')
+    const source = await browserEntrySource(archiveClient(context, generated), bytes)
+    const problems = await sheetCopyProblems(source)
+    return new Map(
+      sheetNames.flatMap(([id, name]) => {
+        const problem = problems.get(name)
+        return problem === undefined ? [] : [[id, problem] as const]
+      }),
+    )
+  },
   /** A save request planned and written against the session's archive. */
   async planSave(
     context: EngineTaskContext,

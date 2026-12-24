@@ -2172,8 +2172,13 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     none is. A duplicated sheet's relationships are those of its own part's `_rels` part,
     wherever the part is stored. The copy gets its own charts, tables (under new names),
     notes and threads, and shares pictures with its source; its printer settings are left
-    out. A sheet with a PivotTable, slicer, form control, embedded object or a table loaded
-    from a query is not duplicated. What the reader does not show yet, no save loses
+    out. Its charts (the full ranges of a filtered one too), sparklines and linked text boxes
+    read the copy's cells; a cell's formula keeps the sheet it names. A sheet with a PivotTable,
+    slicer, form control, embedded object or a table loaded from a query is not duplicated: the
+    editor refuses the copy with the reason the save would give (`sheetCopyProblem`,
+    `src/glad/sheet-copy.ts` in the gateway). A copy shows its charts, pictures and shapes once
+    saved and reopened, as the file has them, and the editor says so
+    (`packages/xlsx-gateway/tests/sheet-copy.test.ts`). What the reader does not show yet, no save loses
     (`src/glad/unread-parts.ts` in the gateway): a full list of validation rules is refused
     for a sheet with extended (x14) rules, a new rule that names another sheet is written in
     the plain form, and the edited note of a thread leaves the thread as it is

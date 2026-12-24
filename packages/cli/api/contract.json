@@ -23723,17 +23723,11 @@
                     "percentOfTotal",
                     "percentOfRow",
                     "percentOfCol",
-                    "percentOfParentRow",
-                    "percentOfParentCol",
                     "index",
                     "percentOf",
-                    "percentOfParent",
                     "difference",
                     "percentDiff",
-                    "runTotal",
-                    "percentOfRunningTotal",
-                    "rankAscending",
-                    "rankDescending"
+                    "runTotal"
                   ],
                   "type": "string"
                 }

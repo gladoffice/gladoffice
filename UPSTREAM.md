@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 5435          |
+| xlsx-gateway | `6f20ab6380`    | 5522          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -159,6 +159,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-gateway.ts`: the save calls our steps (`src/glad/save-parts.ts`, kept formula
   results, table growth, spilled formulas) and keeps untouched parts byte for byte. Tests:
   `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`.
+- `src/gateway/xlsx-sheet-clone.ts`: a copy's sparklines, linked text boxes and filtered charts read the
+  copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
+- `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
+  (`src/glad/pivot-show-as.ts`); goes when upstream writes the others as Excel does.
 - `src/gateway/xlsx-structure.ts`: deleted cells become `#REF!` in place of a refused save; every
   part with a formula follows. Tests: `tests/structural-deleted-references.test.ts`,
   `tests/structural-cross-sheet.test.ts` and `tests/structural-pivot-source.test.ts`.

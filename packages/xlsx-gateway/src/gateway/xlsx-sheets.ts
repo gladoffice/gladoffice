@@ -145,15 +145,16 @@ export function renameSheetReferencesInWorksheet(
   )
 }
 
-/// Rewrites qualified references in chart series: `<c:f>` / `<cx:f>` bodies,
-/// whatever prefix the producer bound the chart namespace to.
+/// Rewrites qualified references in chart series: `<c:f>` / `<cx:f>` bodies and the full
+/// ranges of a filtered chart (`<c15:sqref>`), whatever prefix the producer bound the
+/// namespace to.
 export function renameSheetReferencesInChart(
   chartXml: string,
   oldName: string,
   newName: string,
 ): string {
   return chartXml.replace(
-    /(<((?:[A-Za-z_][\w.-]*:)?f)(?:\s[^>]*)?>)([\s\S]*?)(<\/\2>)/g,
+    /(<((?:[A-Za-z_][\w.-]*:)?(?:f|sqref))(?:\s[^>]*)?>)([\s\S]*?)(<\/\2>)/g,
     (_full, open: string, _tag: string, body: string, close: string) =>
       `${open}${escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName))}${close}`,
   )

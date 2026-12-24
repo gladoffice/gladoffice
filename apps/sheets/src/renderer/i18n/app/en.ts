@@ -319,6 +319,10 @@ export const en = {
     'Editing data validation needs this sheet fully indexed first — try again in a moment.',
   appPivotSheetNoDuplicate:
     'This sheet contains a PivotTable — duplicating it is not supported yet.',
+  appDuplicateObjects:
+    'This sheet has slicers, form controls, embedded objects or a table loaded from a query — duplicating it is not supported yet.',
+  appDuplicateVisuals:
+    'The copy shows its charts, pictures and shapes once the workbook is saved and opened again, as they are in the file now.',
   appDuplicateScopedNames:
     'This sheet has sheet-scoped defined names — duplicating it is not supported yet.',
   appMoveRowsColsUnsaved:

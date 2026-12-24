@@ -126,6 +126,7 @@ import {
 } from './xlsx-defined-names'
 import { applyDvRules, type DvCellArea, type DvWireRule } from './xlsx-dv'
 import { unreadRules } from '../glad/unread-parts'
+import { sparklinesOfCopy } from '../glad/sheet-copy'
 import { applyPageSetupState, applyPrintAreas, type SheetPageSetupState } from './xlsx-page-setup'
 import {
   applyProtectedRanges,
@@ -1304,6 +1305,7 @@ export async function planCellEditsToXlsx(
     )
     if (parts.droppedPrinterSettings) cloneXml = stripPageSetupRelIds(cloneXml)
     cloneXml = renameTablesInWorksheet(cloneXml, parts.tableNames)
+    cloneXml = sparklinesOfCopy(cloneXml, sourceSheetName, addition.name)
     if (parts.relsXml !== null) pkg.add(relsPathFor(addition.path), parts.relsXml)
     pkg.write(addition.path, cloneXml)
   }

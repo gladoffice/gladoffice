@@ -208,6 +208,8 @@ export interface DesktopApi {
   recalcWorkbook(request: WorkbookRecalcRequest): Promise<WorkbookRecalcResult>
   readWorkbookMedia(request: WorkbookMediaRequest): Promise<WorkbookMediaResult>
   readPivotDefinition(request: WorkbookPivotRequest): Promise<WorkbookPivotDefinition>
+  /// The sheets a save cannot duplicate, by id, each with the reason the save would give.
+  readSheetCopyProblems?(sessionId: string): Promise<ReadonlyMap<string, string>>
   readLocalImage(request: LocalImageRequest): Promise<LocalImageResult>
   /// null when the source vanished between listing and capture.
   captureScreenSource(request: ScreenCaptureRequest): Promise<ScreenCaptureResult | null>

@@ -579,6 +579,14 @@ export async function createSheetsBridge(
         (id) => styles.get(id) ?? ids.builtinNumberFormat(id),
       )
     },
+    readSheetCopyProblems: async (id: string) => {
+      const { file, sheetNames, officeInput } = sessionFor(id)
+      return client.run<Map<string, string>>('copyProblems', [
+        client.hold(file.bytes),
+        [...sheetNames],
+        officeInput === null,
+      ])
+    },
     saveWorkbookEdits: write,
     closeWorkbook: async (id: string) => {
       if (id === current.metadata.sessionId) return

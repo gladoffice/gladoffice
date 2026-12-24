@@ -18,6 +18,13 @@ import {
   escapeXmlText,
 } from '../gateway/xlsx-structure'
 
+/// a text box's or threshold's formula and a link's place stand in an attribute
+const FORMULA_ATTRIBUTES = new Map([
+  ['cfvo', 'val'],
+  ['hyperlink', 'location'],
+  ['sp', 'textlink'],
+])
+
 const FORMULA_ELEMENTS = new Set([
   'f',
   'formula',
@@ -29,10 +36,11 @@ const FORMULA_ELEMENTS = new Set([
 
 export type FormulaLocationKind = 'formula' | 'location'
 
-/// Every place a worksheet, table or chart part keeps formula text, through `edit`:
+/// Every place a worksheet, table, chart or drawing part keeps formula text, through `edit`:
 /// elements named f in any prefix (<f>, <xm:f> of x14 validation, formatting and
 /// sparklines, <c:f> or a default-namespace chart <f>), formula, formula1 and formula2,
-/// a table's calculatedColumnFormula and totalsRowFormula and cfvo@val (kind formula), and
+/// a table's calculatedColumnFormula and totalsRowFormula, cfvo@val and the textlink of a
+/// linked text box (kind formula), and
 /// the location of a hyperlink that stays in this workbook (kind location; one with an r:id
 /// opens another file). Read with the package's XML reader: named and numeric character
 /// references and CDATA decoded, attributes in either quote; written back escaped. An
@@ -50,7 +58,7 @@ export function editFormulaLocations(
 ): string {
   const elements = scanElements(
     xml,
-    (local) => FORMULA_ELEMENTS.has(local) || local === 'cfvo' || local === 'hyperlink',
+    (local) => FORMULA_ELEMENTS.has(local) || FORMULA_ATTRIBUTES.has(local),
     options.fragment,
   )
   if (elements === null) throw new Error('A part could not be read to rewrite its formulas.')
@@ -83,13 +91,13 @@ export function editFormulaLocations(
       continue
     }
     const attributes = strictTagAttributes(element.tag) ?? unreadable()
-    const name = element.local === 'cfvo' ? 'val' : 'location'
+    const name = FORMULA_ATTRIBUTES.get(element.local)!
     const value = attributes.get(name)
     if (value === undefined) continue
     // r:id (any prefix): the link opens another file, its location is that file's
     if (element.local === 'hyperlink' && [...attributes.keys()].some((key) => /:id$/.test(key)))
       continue
-    const edited = edit(value, element.local === 'cfvo' ? 'formula' : 'location')
+    const edited = edit(value, element.local === 'hyperlink' ? 'location' : 'formula')
     if (edited !== value) {
       spans.push({
         start: element.start,

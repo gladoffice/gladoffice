@@ -13,6 +13,7 @@ import {
 } from '../univer-sync'
 import {
   journalSuppression,
+  holdsVisuals,
   inheritDuplicateFileState,
   lazySheetMeta,
   type UniverRuntime,
@@ -222,6 +223,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
           if (pendingCopySource !== undefined) {
             recordSheetDuplicate(state.editJournal, id, name, pendingCopySource)
             inheritDuplicateFileState(state, id, pendingCopySource)
+            if (holdsVisuals(state, pendingCopySource)) setMessage(t('appDuplicateVisuals'))
             if (
               lazySheetMeta(state, pendingCopySource) &&
               !(state.formulaMode && state.flags.preloadComplete)
@@ -897,6 +899,11 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       if (sheet && sheet.pivotRanges.length > 0) {
         event.cancel = true
         setMessage(t('appPivotSheetNoDuplicate'))
+        return
+      }
+      if (sheet && state.sheetCopyProblems?.has(sheet.id)) {
+        event.cancel = true
+        setMessage(t('appDuplicateObjects'))
         return
       }
       // The save clones the worksheet part with its hidden and _xlnm.*

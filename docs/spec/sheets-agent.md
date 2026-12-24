@@ -352,6 +352,10 @@ caption GladOffice wrote after a source header is renamed`).
   dialog dropped it and the edit saved the field as General
   (`apps/sheets/tests/pivot-dialog-panels.test.ts`: `Edit PivotTable keeps a value field's
 number format`).
+- **Show values as.** `showDataAs` takes the modes the data field's attribute can hold; rank, %
+  of parent and % running total, which Excel keeps in an extension of the field, are refused in
+  words (`src/glad/pivot-show-as.ts` in the gateway; `addPivot refuses a Show values as mode the
+file could not hold, in words`).
 - **References to another sheet.** `addPivot.sourceRange` and a `listRef` data validation's
   `range` take `Sheet!A1:E10` and `'Sheet name'!A1:E10`. The pivot reads its source from that
   sheet (a sheet named both ways must agree with the op's `sheet`); the list keeps the sheet in
