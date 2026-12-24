@@ -296,7 +296,23 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   the failure (`an HTML, EPUB or images export whose code fails to load says it failed`,
   `apps/docs/tests/file-export-load-failure.test.ts`; Sheets' Page Layout, Print and Export
   as PDF, `a Page Layout command, Print or Export as PDF whose code fails to load says why`,
-  `apps/sheets/tests/page-layout-load.test.ts`).
+  `apps/sheets/tests/page-layout-load.test.ts`; PDF to Office and OCR,
+  `apps/pdf/tests/app/convert-load-failure.test.ts`; 3D's Render image, `Render image whose
+code cannot load says so and can be tried again`, `apps/scene3d/tests/render-load-failure.test.ts`).
+- **Late results.** What a person chose for one element goes into that element, also when
+  another one is selected before it arrives (a library picture, an icon's weight, a shape's
+  picture fill: `packages/artboard/src/components/toolbar/late-picture.test.ts` and
+  `picture-fill.test.ts`; Living Photo's Fill and Freeze subject: `LivingPanel.test.ts`).
+  A dialog closed while it works changes nothing when the work ends, says nothing and leaves
+  a dialog opened since alone (background music, the equation, Print; Sheets' equation and
+  icons: `apps/sheets/tests/late-picture-dialogs.test.ts`).
+- **A failed download is tried again.** Code that keeps a downloaded engine or font for the
+  session forgets it when the download fails, so the next use asks again, with no reload:
+  the PDF font subsetter (`a font is embedded once the network is back, after its first try
+failed`, `packages/pdf-text/tests/subset-retry.test.ts`), Music's notation font (`the
+notation font is asked for again after its download failed`,
+  `apps/music/tests/notation-font-retry.test.ts`), the picture editor's AVIF encoder and
+  PDFium (`packages/image-editor/tests/formats-retry.test.ts`).
 - **Templates stop after 30 s without bytes.** The template JSON and its translation
   shard have a 30 s quiet limit, including a request that never sends headers. A failed
   translation keeps the original language, as usual. Each non-empty body chunk restarts

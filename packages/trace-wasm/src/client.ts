@@ -38,6 +38,8 @@ export class TraceClient {
   })
   #next = 0
   #disposed = false
+  /** why the worker answers no more */
+  #dead: Error | undefined
   #pending = new Map<number, { resolve(r: Response): void; reject(e: Error): void }>()
   /** the desktop app's native tracer turned on in the worker before its first request */
   #ready = nativeCaps().then(
@@ -56,7 +58,7 @@ export class TraceClient {
       else call?.resolve(data)
     }
     this.#worker.onerror = (event) =>
-      this.#fail(new Error(event.message || 'The trace worker failed'))
+      this.#fail((this.#dead = new Error(event.message || 'The trace worker failed')))
   }
 
   async request<T extends Response['type']>(
@@ -66,6 +68,7 @@ export class TraceClient {
     const id = this.#next++
     await this.#ready
     if (this.#disposed) throw new DOMException('Cancelled', 'AbortError')
+    if (this.#dead) throw this.#dead
     return new Promise((resolve, reject) => {
       this.#pending.set(id, { resolve: resolve as (r: Response) => void, reject })
       this.#worker.postMessage({ ...request, id }, transfer)

@@ -679,6 +679,8 @@ export const en = {
   LaTeX: 'LaTeX',
   'Type LaTeX, e.g. a^2 + b^2 = c^2': 'Type LaTeX, e.g. a^2 + b^2 = c^2',
   'The formula shows here as you type.': 'The formula shows here as you type.',
+  'The image could not be edited. Check your connection and try again.':
+    'The image could not be edited. Check your connection and try again.',
   'Could not draw the equation': 'Could not draw the equation',
   Update: 'Update',
   'Slide Zoom': 'Slide Zoom',
