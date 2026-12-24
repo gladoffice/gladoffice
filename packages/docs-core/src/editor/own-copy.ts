@@ -54,6 +54,8 @@ function renewed(node: PmNode, rename: Rename): PmNode {
     commentEnds: list('comment', from.commentEnds),
     blockRevision: noId(from.blockRevision),
     rowRevision: noId(from.rowRevision),
+    // a row and a cell take their raw properties along, a table does not
+    prChange: node.type.name === 'docTable' ? null : from.prChange,
     pPrChange: from.pPrChange && JSON.stringify(noId(JSON.parse(from.pPrChange))),
   }
   const id = node.type.name === 'docNoteRef' && rename(from.kind, String(from.id))

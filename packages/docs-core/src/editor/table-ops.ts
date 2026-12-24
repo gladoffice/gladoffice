@@ -119,6 +119,7 @@ const blankRowAttrs = (row: PmNode): Record<string, unknown> => ({
   cantSplitEdited: true,
   rawTrPr: null,
   rowRevision: null,
+  prChange: null,
 })
 
 /**

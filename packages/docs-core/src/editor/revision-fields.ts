@@ -23,6 +23,7 @@ export interface RevisionRange {
     | 'del'
     | 'both'
     | 'pPrChange'
+    | 'tablePrChange'
     | 'moveFrom'
     | 'moveTo'
     | 'rPrChange'

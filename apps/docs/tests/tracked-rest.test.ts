@@ -188,3 +188,85 @@ describe('two authors on one thing', () => {
     }
   })
 })
+
+describe('properties', () => {
+  const change = (name: string, old: string) =>
+    `<w:${name}Change ${by('Bob')}><w:${name}>${old}</w:${name}></w:${name}Change>`
+
+  for (const [name, body, old] of [
+    [
+      'a table',
+      table(
+        row(p('cell')),
+        `<w:jc w:val="center"/>${change('tblPr', '<w:tblW w:w="900" w:type="dxa"/><w:jc w:val="right"/>')}`,
+      ) + TAIL,
+      '<w:jc w:val="right"/>',
+    ],
+    [
+      'a row',
+      table(
+        row(
+          p('cell'),
+          `<w:trHeight w:val="900" w:hRule="atLeast"/>${change('trPr', '<w:trHeight w:val="400" w:hRule="atLeast"/>')}`,
+        ),
+      ) + TAIL,
+      '<w:trHeight w:val="400" w:hRule="atLeast"/>',
+    ],
+    [
+      'a cell',
+      table(
+        row(p('cell')).replace(
+          '</w:tcPr>',
+          `<w:vAlign w:val="center"/>${change('tcPr', '<w:tcW w:w="900" w:type="dxa"/><w:vAlign w:val="bottom"/>')}</w:tcPr>`,
+        ),
+      ) + TAIL,
+      '<w:vAlign w:val="bottom"/>',
+    ],
+    [
+      'a paragraph, also what the editor has no field for',
+      p(
+        'Text',
+        `<w:jc w:val="center"/>${change('pPr', '<w:kinsoku w:val="0"/><w:jc w:val="right"/>')}`,
+      ) + TAIL,
+      '<w:kinsoku w:val="0"/>',
+    ],
+  ] as const)
+    it(`${name}: the change is listed and settled`, async () => {
+      await act(body, (editor) => {
+        expect(collectRevisions(editor.state.doc)).toHaveLength(1)
+      })
+      const [accepted, rejected] = [
+        await act(body, acceptAllRevisions),
+        await act(body, rejectAllRevisions),
+      ]
+      expect(accepted).not.toMatch(CHANGE)
+      expect(accepted).not.toContain(old)
+      expect(rejected).not.toMatch(CHANGE)
+      expect(rejected).toContain(old)
+      // what stands in the editor is what the saved file gives
+      const shown = async (xml: string, settle: (editor: Editor) => void = () => {}) => {
+        let doc = ''
+        await act(xml, (editor) => {
+          settle(editor)
+          doc = JSON.stringify(editor.getJSON(), (key, value) =>
+            /^original|^tblPrSettled$/.test(key) ? null : value,
+          )
+        })
+        return JSON.parse(doc)
+      }
+      expect(await shown(body, acceptAllRevisions)).toEqual(await shown(open(accepted)))
+      expect(await shown(body, rejectAllRevisions)).toEqual(await shown(open(rejected)))
+    })
+
+  it('a row inserted by one and given a height by another: each settles alone', async () => {
+    const height = `<w:trHeight w:val="900" w:hRule="atLeast"/>${ins('Ann', 1)}${change('trPr', '')}`
+    const body = table(row(p('Stay')) + row(p('Row'), height)) + TAIL
+    const bob = await act(body, (editor) => applyRevisionsBy(editor, 'Bob', 'reject'))
+    expect(bob).toContain(ins('Ann', 1))
+    expect(bob).not.toMatch(/trHeight|trPrChange/)
+    const ann = await act(body, (editor) => applyRevisionsBy(editor, 'Ann', 'accept'))
+    expect(ann).toContain('<w:trPrChange')
+    expect(ann).toContain('w:val="900"')
+    expect(ann).not.toContain('<w:ins ')
+  })
+})

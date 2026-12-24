@@ -176,6 +176,8 @@ declare module '../types' {
   }
 
   interface TableModel {
+    /** the table with the old properties of its tracked changes (w:tblPrChange, w:trPrChange, w:tcPrChange) */
+    before?: TableModel
     /**
      * per row, the index of the original table's row (top-level w:tr of the original table
      * XML) that an edit left as it was: regeneration writes that row's bytes instead of

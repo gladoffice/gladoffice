@@ -31,6 +31,7 @@ export const tableCellAttrs = {
   rawTcPr: { default: null as string | null },
   /** tcPr w:cellIns/w:cellDel cell revision ({kind, author, ...} | null) */
   cellRevision: { default: null as Record<string, string> | null },
+  prChange: { default: null as object | null },
   cellMar: { default: null as Record<string, number> | null },
   /** display-only: drawn px of the collapsed left/right lines incl. a neighbour's (convert.ts) */
   collapsedBw: { default: null as Record<string, number> | null },

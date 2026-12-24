@@ -5,6 +5,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
+import { resolvePropChangeXml } from '@gladoffice/docx-engine'
 import { renumberAfterLoss } from '../ai/note-ops'
 import {
   EAST_ASIAN_FIELDS,
@@ -91,6 +92,13 @@ function settleMarks(tr: Transaction, marks: SettledMark[]): void {
   }
 }
 
+/** where a row and a cell keep their raw properties, and the change those hold */
+const RAW_PROPS = {
+  docTableRow: ['rawTrPr', 'w:trPrChange'],
+  docTableCell: ['rawTcPr', 'w:tcPrChange'],
+  docTableHeader: ['rawTcPr', 'w:tcPrChange'],
+} as const
+
 export function applyRevisions(
   editor: Editor,
   ranges: RevisionRange[],
@@ -103,10 +111,11 @@ export function applyRevisions(
   const tr = state.tr
   tr.setMeta(TRACK_IGNORE, true)
   const marks: SettledMark[] = []
-  const formats = ranges.filter((r) => r.kind === 'rPrChange')
-  const others = ranges.filter((r) => r.kind !== 'rPrChange').sort((a, b) => b.from - a.from)
-  // a text's format first, as its insertion or deletion may take it away; then in reverse order,
-  // which keeps earlier positions valid while later ranges mutate
+  const isFormat = ({ kind }: RevisionRange) => kind === 'rPrChange' || kind === 'tablePrChange'
+  const formats = ranges.filter(isFormat)
+  const others = ranges.filter((r) => !isFormat(r)).sort((a, b) => b.from - a.from)
+  // the format of a text or a table first, as its insertion or deletion may take it away; then in
+  // reverse order, which keeps earlier positions valid while later ranges mutate
   for (const r of [...formats, ...others]) {
     // changes inside it, settled above, may have made it shorter
     const to = tr.mapping.map(r.to, -1)
@@ -217,6 +226,19 @@ export function applyRevisions(
       continue
     }
 
+    if (r.kind === 'tablePrChange') {
+      const node = tr.doc.nodeAt(r.from)!
+      const part = RAW_PROPS[node.type.name as keyof typeof RAW_PROPS]
+      const raw = part && resolvePropChangeXml(node.attrs[part[0]] ?? '', part[1], mode)
+      tr.setNodeMarkup(r.from, undefined, {
+        ...node.attrs,
+        ...(mode === 'reject' ? node.attrs.prChange.old : {}),
+        ...(part ? { [part[0]]: raw || null } : { tblPrSettled: mode }),
+        prChange: null,
+      })
+      continue
+    }
+
     if (
       r.kind === 'rowIns' ||
       r.kind === 'rowDel' ||
@@ -225,7 +247,7 @@ export function applyRevisions(
     ) {
       const isRow = r.kind === 'rowIns' || r.kind === 'rowDel'
       const revKind = r.kind === 'rowIns' || r.kind === 'cellIns' ? 'ins' : 'del'
-      const node = state.doc.nodeAt(r.from)
+      const node = tr.doc.nodeAt(r.from)
       if (!node) continue
       const over = node.attrs.rowRevision?.over ?? null
       const removeNode = mode === 'accept' ? revKind === 'del' : revKind === 'ins' || (all && over)

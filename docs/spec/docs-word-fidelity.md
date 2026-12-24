@@ -751,8 +751,16 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   recorded at the end of its composition as ordinary typing over it is: the selected text struck,
   the typed text inserted, and one Undo brings the text back.
 - **Accept All and Reject All** say so when the body still holds tracked changes that Docs cannot
-  settle: table, row, cell and section property changes, and changes inside protected blocks. They
+  settle: section property changes, vertical merges of cells (`w:cellMerge`), a row's exceptions
+  (`w:tblPrEx`), a table's column grid, and changes inside protected blocks and nested tables. They
   stay in the file as written.
+- **Property changes of a table, a row or a cell** (`w:tblPrChange`, `w:trPrChange`,
+  `w:tcPrChange`) are read from a file, listed and settled; Docs records none itself. The table is
+  read a second time with its old properties, and each part with a change keeps what differs
+  (`prChange`): Reject puts that back. The raw bytes are settled beside it, the table's own by the
+  save. Rejecting a paragraph's format change gives the old `w:pPr` of the file's record, with what
+  Docs has no field for; where the record differs from the paragraph only in that, both answers keep
+  the paragraph as it is.
 - **Two authors on the same content.** Deleting a block another author's pending change inserted
   marks it deleted and keeps that insertion under the deletion, in the file too (a table's rows
   carry both marks), and so does deleting one row: its `w:trPr` keeps the row's own properties. A
@@ -785,7 +793,8 @@ and settled`, the same for `a deletion over two paragraphs`, `a deletion of the 
 paragraph` and `an alignment`, `the marks of a file
 are listed, settled and kept by an edit beside them`), `two authors on one thing` (`a row inserted by one
 and deleted by another`, `deleting another author's row keeps the insertion under it`, `a picture
-inserted by one and deleted by another`)
+inserted by one and deleted by another`), `properties` (`a table: the change is listed and settled`,
+  the same for `a row`, `a cell` and `a paragraph, also what the editor has no field for`)
 - `apps/docs/tests/tracked-model.test.ts`: `a Word file with tracked text and paragraph marks`
   (seeded random files: `Accept All gives what Word gives, and so does the saved file`, the same for
   Reject All, `accepting one change after another ends like settling all`, …), `a paragraph mark`
@@ -820,7 +829,7 @@ table, and rejecting it leaves the insertion pending`, the same for a paragraph,
 marks no paragraph after it as reformatted`); `apps/docs/tests/revisions.test.ts`: `changes by two
 authors on the same content`
 - `apps/docs/tests/revisions-left.test.ts`: `accept all says all when the file keeps no change`, `accept
-all names what stays: table and cell properties`, the same for reject
+all names what stays: a section's page setup and a table's grid`, the same for reject
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `deleted and inserted paragraph
 marks are marked for the Markup views`
 - `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs

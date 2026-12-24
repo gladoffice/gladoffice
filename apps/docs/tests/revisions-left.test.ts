@@ -29,7 +29,7 @@ async function said(body: string, action: 'accept' | 'reject') {
       )
     }),
   )
-  return { status, left: /<w:(?:ins|del|tblPrChange|tcPrChange)\b/.test(xml) }
+  return { status, left: /<w:(?:ins|del|\w+Change)\b/.test(xml) }
 }
 
 for (const action of ['accept', 'reject'] as const) {
@@ -39,6 +39,8 @@ for (const action of ['accept', 'reject'] as const) {
     for (const body of [
       PLAIN,
       table('', ''),
+      table(`<w:tblPrChange ${by}><w:tblPr/></w:tblPrChange>`, ''),
+      table('', `<w:tcPrChange ${by}><w:tcPr/></w:tcPrChange>`),
       table('', '').replace('<w:p>', `<w:p>${mark}`),
       `<w:p>${mark}${inserted}</w:p><w:p>${run('Tail')}</w:p>`,
       `<w:p>${mark}${run('Text ')}${inserted}</w:p><w:p>${run('Tail')}</w:p>`,
@@ -46,10 +48,13 @@ for (const action of ['accept', 'reject'] as const) {
       expect(await said(body, action)).toEqual({ status: t(all), left: false })
   })
 
-  it(`${action} all names what stays: table and cell properties`, async () => {
+  it(`${action} all names what stays: a section's page setup and a table's grid`, async () => {
     for (const body of [
-      table(`<w:tblPrChange ${by}><w:tblPr/></w:tblPrChange>`, ''),
-      table('', `<w:tcPrChange ${by}><w:tcPr/></w:tcPrChange>`),
+      `<w:p><w:pPr><w:sectPr><w:pgSz w:w="9000" w:h="12000"/><w:sectPrChange ${by}><w:sectPr/></w:sectPrChange></w:sectPr></w:pPr>${run('One')}</w:p><w:p>${run('Tail')}</w:p>`,
+      table('', '').replace(
+        '</w:tblGrid>',
+        '<w:tblGridChange w:id="9"><w:tblGrid/></w:tblGridChange></w:tblGrid>',
+      ),
     ])
       expect(await said(body, action)).toEqual({ status: t('appRevisionsLeft'), left: true })
   })

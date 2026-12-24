@@ -29,6 +29,7 @@ export function tableStructureSignature(table: PmNode): string {
     tblCaption: table.attrs?.tblCaption ?? null,
     tblDescription: table.attrs?.tblDescription ?? null,
     tblAltEdited: table.attrs?.tblAltEdited ?? false,
+    tblPrSettled: table.attrs?.tblPrSettled ?? null,
     rows: (table.content ?? []).map(rowStructure),
   })
 }
@@ -444,6 +445,9 @@ export function pmTableToModel(table: PmNode): TableModel {
     ...(colWidthsTwips ? { colWidthsTwips } : {}),
     ...(table.attrs?.cellSpacingTwips
       ? { cellSpacingTwips: Number(table.attrs.cellSpacingTwips) }
+      : {}),
+    ...(table.attrs?.tblPrSettled
+      ? { tblPrChange: { author: '', resolved: table.attrs.tblPrSettled as 'accept' | 'reject' } }
       : {}),
     ...(table.attrs?.tblFill ? { fill: String(table.attrs.tblFill) } : {}),
     ...(rowHeightsTwips.some((h) => h !== null) ? { rowHeightsTwips, rowHeightRules } : {}),

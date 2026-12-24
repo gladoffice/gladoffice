@@ -4,6 +4,7 @@ import {
   effectiveCellBorders,
   effectiveCellFill,
   type Block,
+  type PropChangeInfo,
   type TableCell,
   type TableModel,
   type TableParagraph,
@@ -262,10 +263,36 @@ export function cellClipTwips(
   return Math.max(0, h - padTop - padBottom - borderTwips)
 }
 
+/** attributes that are not a property's: the raw bytes are settled by themselves, columns stay */
+const NOT_OLD = /^(?:raw|original|colspan|rowspan|colwidth|colWidths|widthPx|prChange)|Revision$/
+
+const trackedProps = (info: PropChangeInfo | null | undefined) =>
+  info ? { author: info.author, date: info.date, old: {} } : null
+
+/** Gives each tracked property change of a table, its rows and cells the attributes it had before. */
+function keepOldProps(node: PmNode, before: PmNode | undefined): void {
+  if (!before || node.content?.length !== before.content?.length) return
+  const { attrs = {} } = node
+  if (attrs.prChange)
+    (attrs.prChange as { old: object }).old = Object.fromEntries(
+      Object.entries(before.attrs ?? {}).filter(
+        ([name, was]) => !NOT_OLD.test(name) && JSON.stringify(was) !== JSON.stringify(attrs[name]),
+      ),
+    )
+  if (attrs.gridGap === undefined)
+    node.content?.forEach((child, i) => keepOldProps(child, before.content![i]))
+}
+
 /** free side beside a text-anchored float below which Word's side text is only word fragments */
 const FLOAT_SIDE_MIN_TWIPS = 1440
 
-export function tableModelToPmNode(
+export function tableModelToPmNode(...[model, ...rest]: Parameters<typeof tableNode>): PmNode {
+  const table = tableNode(model, ...rest)
+  if (model.before) keepOldProps(table, tableNode(model.before, ...rest))
+  return table
+}
+
+function tableNode(
   model: TableModel,
   docxIndex: number | null = null,
   blockRevision: Block['blockRevision'] | null = null,
@@ -353,6 +380,7 @@ export function tableModelToPmNode(
     attrs: {
       docxIndex,
       blockRevision,
+      prChange: trackedProps(model.tblPrChange),
       colWidthsPct: model.colWidthsPct ?? null,
       colWidthsTwips: model.colWidthsTwips ?? null,
       // never narrower than the grid: Word's autofit columns hold their widest
@@ -414,6 +442,7 @@ export function tableModelToPmNode(
         cantSplitEdited: false,
         rawTrPr: model.rawTrPrs?.[rowIndex] ?? null,
         rowRevision: model.rowRevisions?.[rowIndex] ?? null,
+        prChange: trackedProps(model.rowPrChanges?.[rowIndex]),
         vMergeEnd: mergeEnds.has(rowIndex),
       },
       content: row.flatMap((cell, cellIndex) => {
@@ -446,6 +475,7 @@ export function tableModelToPmNode(
               collapsedBw: collapsedCellBw(row, cellIndex),
               rawTcPr: cell.rawTcPr ?? null,
               cellRevision: cell.cellRevision ?? null,
+              prChange: trackedProps(cell.tcPrChange),
             },
             content: cellContentNodes(cell),
           },

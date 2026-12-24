@@ -97,6 +97,10 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
 
   // First pass: collect paragraph revisions at any depth, including table cells.
   doc.descendants((node, pos) => {
+    if (node.attrs.prChange) {
+      const { author, date } = node.attrs.prChange as RevisionInfo
+      out.push({ from: pos, to: pos + node.nodeSize, kind: 'tablePrChange', author, date })
+    }
     if (!isParagraph(node)) return
     const pPrChange = node.attrs?.pPrChange as string | null
     if (pPrChange) {

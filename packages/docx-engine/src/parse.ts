@@ -409,6 +409,7 @@ import {
 } from './glad/paragraph-parts'
 import { RUN_PICTURES } from './glad/picture-runs'
 import { bandsInRow, fillShortRows } from './glad/rows'
+import { tableBeforeXml } from './glad/table-before'
 import { vmlPictureSize, vmlPictureStyle } from './glad/vml-picture'
 
 export { resolveMainDocumentPath } from './parse-package'
@@ -6441,6 +6442,8 @@ function extractTable(xml: string, ctx: BuildContext, docOffset?: number): Table
     const rawTrPrs: Array<string | null> = model.rows.map(() => null)
     attachRawTablePr(xml, model, rawTrPrs)
     if (rawTrPrs.some((r) => r !== null)) model.rawTrPrs = rawTrPrs
+    const before = tableBeforeXml(xml)
+    if (before) model.before = extractTable(before, ctx, docOffset)
     return model
   } catch {
     return undefined
