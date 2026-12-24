@@ -330,6 +330,24 @@ describe('zoom and pan on the canvas', () => {
     }
   })
 
+  it('a held finger that shakes moves nothing, and a slide after the menu moves nothing', async () => {
+    await openEditor([box('a', 100, 100)])
+    const finger = (type: string, x: number) =>
+      pointer(type === 'pointerdown' ? nodeOf('a') : window, type, x, 150, { pointerType: 'touch' })
+    const steps = editor.past.length
+    finger('pointerdown', 150)
+    finger('pointermove', 158)
+    // Android's own long press comes before the timer's
+    nodeOf('a').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+    flushSync()
+    expect(overlays.menu).not.toBeNull()
+    finger('pointermove', 300)
+    finger('pointerup', 300)
+    overlays.menu = null
+    expect(at('a')).toEqual({ x: 100, y: 100 })
+    expect(editor.past.length).toBe(steps)
+  })
+
   it('Space+drag pans the canvas and selects nothing', async () => {
     await openEditor([box('a', 100, 100)])
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true }))

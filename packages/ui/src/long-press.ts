@@ -13,7 +13,7 @@ export function longPress(down: PointerEvent, open: () => void): () => void {
     window.removeEventListener('pointermove', move, true)
   }
   const move = (event: PointerEvent) => {
-    if (Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) > 10) stop()
+    if (Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) >= 10) stop()
   }
   const timer = setTimeout(() => {
     stop()

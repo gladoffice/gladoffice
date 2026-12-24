@@ -54,8 +54,6 @@ export function holdForMenu(canvas: HTMLElement) {
     if (!e.isPrimary || ui.pen || ui.drawShape || isEditableTarget(e.target)) return
     const { target, clientX, clientY } = e
     end = longPress(e, () => {
-      // what the press began to move or pan stops where it is
-      cancelAllDrags()
       target?.dispatchEvent(
         new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX, clientY }),
       )
@@ -63,9 +61,12 @@ export function holdForMenu(canvas: HTMLElement) {
   }
   // on the way in: the selection's handles keep their presses to themselves
   canvas.addEventListener('pointerdown', press, true)
+  // what the press began to move or pan stops as a menu opens, Android's own long press too
+  canvas.addEventListener('contextmenu', cancelAllDrags, true)
   return () => {
     end()
     canvas.removeEventListener('pointerdown', press, true)
+    canvas.removeEventListener('contextmenu', cancelAllDrags, true)
   }
 }
 

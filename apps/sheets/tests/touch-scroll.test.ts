@@ -52,6 +52,7 @@ const send = (type: string, clientX: number, clientY: number, init: PointerEvent
       bubbles: true,
       pointerId: 1,
       pointerType: 'touch',
+      isPrimary: (init.pointerId ?? 1) === 1,
       clientX,
       clientY,
       ...init,
@@ -102,6 +103,16 @@ describe('a finger on the grid', () => {
     vi.advanceTimersByTime(1000)
     send('pointerup', 100, 400)
     expect(got).toEqual(['pointerdown 100,300', 'pointermove 100,400', 'pointerup 100,400'])
+    expect(executeCommand).not.toHaveBeenCalled()
+  })
+
+  it('a second finger while the first one selects leaves the first its release', () => {
+    send('pointerdown', 100, 300)
+    vi.advanceTimersByTime(500)
+    send('pointerdown', 200, 300, { pointerId: 2 })
+    send('pointermove', 100, 400)
+    send('pointerup', 100, 400)
+    expect(got.slice(-2)).toEqual(['pointermove 100,400', 'pointerup 100,400'])
     expect(executeCommand).not.toHaveBeenCalled()
   })
 

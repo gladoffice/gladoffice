@@ -1165,7 +1165,9 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
     Undo and Redo) step through the session in order: the typing since the last style
     command is one step, each style command another. The browser's text history is not
     used, as it knows only the typing. Each step restores the box's text, runs and selection.
-  - An edit session, including its style commands, is one undo step once it ends.
+  - An edit session, including its style commands, is one undo step once it ends; one that
+    leaves the document as it was (`a composition cancelled with Escape leaves no undo step`)
+    is none.
 - **Rendering and exports:** the canvas, thumbnails, PNG/JPG, PDF and HTML export use the
   one `PageRenderer`, which renders runs as spans with only their overrides. SVG export
   reads glyph positions from that renderer and writes one `tspan` per run segment with the

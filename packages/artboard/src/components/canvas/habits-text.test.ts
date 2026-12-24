@@ -130,3 +130,21 @@ it('Escape of an input method keeps the text edit open; the next Escape ends it'
   expect(editor.editingTextId).toBeNull()
   expect(elements()[0]).toMatchObject({ text: 'Sale' })
 })
+
+it('a composition cancelled with Escape leaves no undo step', async () => {
+  const text = createText({ id: 'text', text: 'Your headline' })
+  await openEditor([text])
+  const steps = editor.past.length
+  const box = editText(text.id)
+  const line = box.firstElementChild!.firstChild as Text
+  box.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+  for (const now of ['Your headline ni', 'Your headline']) {
+    line.data = now
+    box.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }))
+  }
+  box.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))
+  editor.stopTextEdit()
+  flushSync()
+  expect(elements()[0]).toMatchObject({ text: 'Your headline' })
+  expect(editor.past.length).toBe(steps)
+})

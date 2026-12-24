@@ -515,9 +515,10 @@ class EditorStore {
     const start = this.#gestureStart
     this.#gestureStart = null
     this.snapLines = []
-    // a no-op gesture (no mutation) must NOT create a phantom undo step,
+    // a no-op gesture (none, or one taken back) must NOT create a phantom undo step,
     // wipe the redo stack, or flip the dirty flag
-    if (start && this.doc !== start) {
+    if (start && sameTree({ ...this.doc, updatedAt: start.updatedAt }, start)) this.doc = start
+    else if (start) {
       this.past = [...this.past.slice(-(HISTORY_LIMIT - 1)), start]
       this.#dropFuture()
       this.dirty = true

@@ -40,7 +40,8 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
   const onPointer = (event: PointerEvent) => {
     if (handingOn || event.pointerType !== 'touch') return
     if (!press) {
-      if (event.type !== 'pointerdown' || host.classList.contains('sheet-shape-drawing')) return
+      if (event.type !== 'pointerdown' || !event.isPrimary) return
+      if (host.classList.contains('sheet-shape-drawing')) return
       const scene = cellsUnder(event)
       if (!scene) return
       press = { down: event, scene, x: event.clientX, y: event.clientY, moved: false }
@@ -49,7 +50,7 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
       if (event.type === 'pointermove') {
         const dx = press.x - event.clientX
         const dy = press.y - event.clientY
-        press.moved ||= Math.hypot(dx, dy) > 10
+        press.moved ||= Math.hypot(dx, dy) >= 10
         if (press.moved) {
           press.x = event.clientX
           press.y = event.clientY

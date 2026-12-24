@@ -754,6 +754,8 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     }
   }
   const onSelectionPointerDown = (event: PointerEvent): void => {
+    // a finger's press handed on again (touch-scroll.ts) began here already
+    if (!event.isTrusted) return
     if (event.button !== 0 || gridHost?.classList.contains('sheet-shape-drawing')) return
     setAiSelectionAskAnchor(null)
     selectionDragRef.current = {

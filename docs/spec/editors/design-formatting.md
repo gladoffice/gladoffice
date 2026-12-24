@@ -88,9 +88,10 @@ gesture closes`.
   paste key.
 - **By touch:** a finger held still for 500 ms opens the menu, as a right click does
   (`@gladoffice/ui/long-press`; Safari on iPhone and iPad sends no `contextmenu`). A move of
-  more than 10 px, a second finger, the pen tools and text being edited (there the
+  10 px or more (from there a finger drags), a second finger, the pen tools and text being edited (there the
   browser's own long press selects) open none.
-- **Acceptance:** `a finger held still on the canvas opens its context menu`
+- **Acceptance:** `a finger held still on the canvas opens its context menu`,
+  `a held finger that shakes moves nothing, and a slide after the menu moves nothing`
   (`canvas-gestures.test.ts`), `context menus follow PowerPoint's order, and text has its own` (E2E),
   `edit points moves a vertex with its curve handles`, `edit points saves as custom
 geometry`, `set as default shape styles the shapes inserted after it`, `the default
