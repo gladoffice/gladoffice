@@ -88,18 +88,20 @@ describe('offline files', () => {
     expect(await offlineDownloadsSize(broken)).toBe(0)
   })
 
-  it("counts speech's and the shared runtime's caches as tool files and clears them", async () => {
+  it("counts speech's, the shared runtime's and the separately downloaded models' caches as tool files and clears them", async () => {
     const sized = (bytes: number) =>
       new Response('x', { headers: { 'Content-Length': String(bytes) } })
     const store = storage({
       'gladoffice-tts': { 'https://gladoffice.test/tts/a/model.onnx.0.gz': sized(20_000_000) },
       'gladoffice-ort': { 'https://gladoffice.test/ort/b/ort-wasm-simd-threaded.wasm': sized(12) },
+      'gladoffice-models': { 'https://gladoffice.test/models/c/stt/vad.onnx': sized(100) },
     })
     const caches = store as unknown as CacheStorage
-    expect(await offlineDownloadGroups(caches)).toEqual({ app: 0, content: 0, tools: 20_000_012 })
-    expect(await clearOfflineDownloads(caches)).toBe(20_000_012)
+    expect(await offlineDownloadGroups(caches)).toEqual({ app: 0, content: 0, tools: 20_000_112 })
+    expect(await clearOfflineDownloads(caches)).toBe(20_000_112)
     expect(store.has('gladoffice-tts')).toBe(false)
     expect(store.has('gladoffice-ort')).toBe(false)
+    expect(store.has('gladoffice-models')).toBe(false)
   })
 
   it("clearing offline downloads deletes every cache but the shell's and nothing else", async () => {

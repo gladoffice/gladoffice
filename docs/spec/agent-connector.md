@@ -399,7 +399,7 @@ Skills are meant to be, so an agent loads only what its task needs:
   reference file.
 - **Reference files** beside it, one per domain: `docs.md`, `sheets.md`, `slides.md`,
   `design.md` (designs and video), `music.md`, `pdf.md`, `image.md`, `svg.md`, `audio.md`
-  (with `tts`), `text.md`, `viewers.md`, and the cross-cutting `files.md` (convert, export,
+  (with `tts`), `subtitles.md`, `text.md`, `viewers.md`, and the cross-cutting `files.md` (convert, export,
   render, merge, inspect, clean), `live.md` (the open app and the MCP server) and
   `errors.md` (error codes, warnings, stability). They hold the full command rows, op
   behaviour, pitfalls and examples of their domain; nothing is said only in a reference

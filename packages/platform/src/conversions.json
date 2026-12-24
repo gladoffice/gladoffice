@@ -953,6 +953,48 @@
       ]
     },
     {
+      "kind": "subtitles",
+      "category": "subtitles",
+      "opens": ["srt", "vtt", "ass", "ssa", "sbv", "ttml", "dfxp", "lrc"],
+      "targets": [
+        {
+          "id": "srt",
+          "ext": "srt",
+          "via": "save"
+        },
+        {
+          "id": "vtt",
+          "ext": "vtt",
+          "via": "save"
+        },
+        {
+          "id": "ass",
+          "ext": "ass",
+          "via": "save"
+        },
+        {
+          "id": "ssa",
+          "ext": "ssa",
+          "via": "save"
+        },
+        {
+          "id": "sbv",
+          "ext": "sbv",
+          "via": "save"
+        },
+        {
+          "id": "ttml",
+          "ext": "ttml",
+          "via": "save"
+        },
+        {
+          "id": "lrc",
+          "ext": "lrc",
+          "via": "save"
+        }
+      ]
+    },
+    {
       "kind": "ebook",
       "category": "ebook",
       "opens": ["epub", "mobi", "azw3", "azw", "fb2", "fbz", "cbz"],
@@ -1220,6 +1262,10 @@
     {
       "extensions": ["json"],
       "editors": ["code", "sheets"]
+    },
+    {
+      "extensions": ["srt", "vtt"],
+      "editors": ["subtitles", "code"]
     },
     {
       "extensions": ["glb", "gltf", "obj", "stl"],

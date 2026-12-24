@@ -1,0 +1,31 @@
+{
+  "name": "@gladoffice/subtitles-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "GladOffice subtitles: SRT, WebVTT, ASS, SSA, SBV, TTML and LRC read and written without loss, and conversion (DOM-free; docs/spec/subtitles.md)",
+  "exports": {
+    ".": "./src/cues.ts",
+    "./document": "./src/document.ts",
+    "./file": "./src/file.ts",
+    "./edit": "./src/edit.ts",
+    "./check": "./src/check.ts",
+    "./ops": "./src/ops.ts"
+  },
+  "scripts": {
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/platform": "*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "~6.0.3",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

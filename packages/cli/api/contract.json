@@ -372,7 +372,7 @@
         "query": "value",
         "surface": "value"
       },
-      "usage": "guide [<slides|docs|sheets|design|text|music|svg|audio|image|pdf|viewers|export> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide search \"<words>\" | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]"
+      "usage": "guide [<slides|docs|sheets|design|text|music|svg|audio|subtitles|image|pdf|viewers|export> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide search \"<words>\" | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]"
     },
     "image": {
       "options": {
@@ -600,6 +600,19 @@
       },
       "usage": "slides <read|apply|audit|replace> <file.pptx> [options] | slides check <outline.json|page.json>"
     },
+    "subtitles": {
+      "options": {
+        "count": "value",
+        "dry-run": "switch",
+        "fail-on": "value",
+        "force": "switch",
+        "from": "value",
+        "mode": "value",
+        "ops": "value",
+        "out": "value"
+      },
+      "usage": "subtitles read <file> [--from id] [--count n] | subtitles apply <file> --ops <file|-> [--dry-run] [--out <path>] [--force] | subtitles check <file>"
+    },
     "svg": {
       "options": {
         "asset": "value",
@@ -642,6 +655,17 @@
         "range": "value"
       },
       "usage": "text read <file> [--range a-b] [--max-lines n] | text apply <file> --ops <file|-> [--dry-run] [--out <path>] [--force] | text diff <file> --from <older>"
+    },
+    "transcribe": {
+      "options": {
+        "force": "switch",
+        "format": "value",
+        "lang": "value",
+        "model": "value",
+        "out": "value",
+        "traditional": "switch"
+      },
+      "usage": "transcribe <media> [--out file.srt|vtt|ass|txt|json] [--format srt|vtt|ass|txt|json] [--lang auto|en|zh|…] [--model base|small] [--traditional] [--force]"
     },
     "tts": {
       "options": {
@@ -1195,6 +1219,13 @@
     "chart_ref",
     "clipping",
     "content_inside_field",
+    "cue_empty",
+    "cue_gap",
+    "cue_line",
+    "cue_order",
+    "cue_overlap",
+    "cue_speed",
+    "cue_times",
     "dc-offset",
     "defined_name_broken",
     "empty-form",
@@ -11661,6 +11692,24 @@
           }
         },
         "group": "tables"
+      },
+      "transcribeCaptions": {
+        "fields": {
+          "from": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "model": {
+            "enum": [
+              "base",
+              "small"
+            ],
+            "type": "string"
+          }
+        },
+        "group": "video"
       },
       "tts": {
         "fields": {
@@ -27299,6 +27348,221 @@
         "group": "element"
       }
     },
+    "subtitles": {
+      "addCue": {
+        "fields": {
+          "after": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "end": {
+            "minimum": 0,
+            "required": true,
+            "type": "number"
+          },
+          "start": {
+            "minimum": 0,
+            "required": true,
+            "type": "number"
+          },
+          "text": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "cues"
+      },
+      "deleteCues": {
+        "fields": {
+          "ids": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "cues"
+      },
+      "mergeCues": {
+        "fields": {
+          "ids": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            "minItems": 2,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "cues"
+      },
+      "replaceText": {
+        "fields": {
+          "find": {
+            "required": true,
+            "type": "string"
+          },
+          "ids": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "matchCase": {
+            "type": "boolean"
+          },
+          "regex": {
+            "type": "boolean"
+          },
+          "replace": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "cues"
+      },
+      "setCue": {
+        "fields": {
+          "end": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "id": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "required": true,
+            "type": "integer"
+          },
+          "start": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "group": "cues"
+      },
+      "shift": {
+        "fields": {
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "ids": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "seconds": {
+            "required": true,
+            "type": "number"
+          }
+        },
+        "group": "timing"
+      },
+      "sortCues": {
+        "fields": {},
+        "group": "cues"
+      },
+      "splitCue": {
+        "fields": {
+          "at": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "first": {
+            "type": "string"
+          },
+          "id": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "required": true,
+            "type": "integer"
+          }
+        },
+        "group": "cues"
+      },
+      "stretch": {
+        "fields": {
+          "factor": {
+            "required": true,
+            "type": "number"
+          },
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "ids": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "group": "timing"
+      },
+      "sync": {
+        "fields": {
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "ids": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "properties": {
+                "id": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "required": true,
+                  "type": "integer"
+                },
+                "start": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "timing"
+      }
+    },
     "svg": {
       "addBone": {
         "fields": {
@@ -32510,6 +32774,10 @@
     },
     {
       "mimeType": "text/plain",
+      "uri": "gladoffice://guide/subtitles"
+    },
+    {
+      "mimeType": "text/plain",
       "uri": "gladoffice://guide/svg"
     },
     {
@@ -34922,6 +35190,83 @@
         }
       }
     },
+    "subtitles_apply": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "dry_run": {
+          "type": "boolean"
+        },
+        "file": {
+          "required": true,
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "mode": {
+          "enum": [
+            "strict",
+            "best-effort"
+          ],
+          "type": "string"
+        },
+        "ops": {
+          "items": {
+            "properties": {
+              "op": {
+                "required": true,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "ops_file": {
+          "type": "string"
+        },
+        "out": {
+          "type": "string"
+        }
+      }
+    },
+    "subtitles_check": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "params": {
+        "file": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
+    "subtitles_read": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "params": {
+        "count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "file": {
+          "required": true,
+          "type": "string"
+        },
+        "from": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        }
+      }
+    },
     "svg_apply": {
       "annotations": {
         "openWorldHint": false,
@@ -35353,6 +35698,8 @@
     "edited_meanwhile",
     "editor_notice",
     "elements_skipped",
+    "encoding_changed",
+    "encoding_doubtful",
     "entries_skipped",
     "faces_dropped",
     "files_skipped",
@@ -35411,6 +35758,7 @@
     "stand_in",
     "stems_lowered",
     "stored_value_kept",
+    "subtitle_losses",
     "svg_import",
     "svg_pages_zip",
     "temporary_install",

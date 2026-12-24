@@ -50,22 +50,23 @@ Never guess op names or fields: the guide is generated from the validator `apply
 
 ## Reference files
 
-| Domain                                                  | File                     |
-| ------------------------------------------------------- | ------------------------ |
-| Word: .docx, .gladdoc                                   | [docs.md](docs.md)       |
-| Excel: .xlsx, .gladsheet, CSV data                      | [sheets.md](sheets.md)   |
-| PowerPoint: .pptx, a new deck from a brief              | [slides.md](slides.md)   |
-| Designs, decks, sites, apps, video: .glad               | [design.md](design.md)   |
-| Music: .gladmusic, MusicXML, MIDI, ABC                  | [music.md](music.md)     |
-| PDF                                                     | [pdf.md](pdf.md)         |
-| Pictures: PNG, JPEG, WebP, PSD…                         | [image.md](image.md)     |
-| SVG drawings and animations                             | [svg.md](svg.md)         |
-| Sound and speech: .wav, .flac, .gladaudio, `tts`        | [audio.md](audio.md)     |
-| Plain text, source and config files                     | [text.md](text.md)       |
-| E-books, email, notebooks, calendars, archives, fonts   | [viewers.md](viewers.md) |
-| `guide`, convert, export, render, merge, inspect, clean | [files.md](files.md)     |
-| The open app (`live`), the MCP server, `setup`, `skill` | [live.md](live.md)       |
-| Results, error codes, warnings, API stability           | [errors.md](errors.md)   |
+| Domain                                                  | File                         |
+| ------------------------------------------------------- | ---------------------------- |
+| Word: .docx, .gladdoc                                   | [docs.md](docs.md)           |
+| Excel: .xlsx, .gladsheet, CSV data                      | [sheets.md](sheets.md)       |
+| PowerPoint: .pptx, a new deck from a brief              | [slides.md](slides.md)       |
+| Designs, decks, sites, apps, video: .glad               | [design.md](design.md)       |
+| Music: .gladmusic, MusicXML, MIDI, ABC                  | [music.md](music.md)         |
+| PDF                                                     | [pdf.md](pdf.md)             |
+| Pictures: PNG, JPEG, WebP, PSD…                         | [image.md](image.md)         |
+| SVG drawings and animations                             | [svg.md](svg.md)             |
+| Sound and speech: .wav, .flac, .gladaudio, `tts`        | [audio.md](audio.md)         |
+| Subtitles: .srt, .vtt, .ass, .ttml, .lrc…               | [subtitles.md](subtitles.md) |
+| Plain text, source and config files                     | [text.md](text.md)           |
+| E-books, email, notebooks, calendars, archives, fonts   | [viewers.md](viewers.md)     |
+| `guide`, convert, export, render, merge, inspect, clean | [files.md](files.md)         |
+| The open app (`live`), the MCP server, `setup`, `skill` | [live.md](live.md)           |
+| Results, error codes, warnings, API stability           | [errors.md](errors.md)       |
 
 ## Path rules
 

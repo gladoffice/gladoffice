@@ -236,6 +236,7 @@ it("the shell control creates a video, a picture and a sound as Home's cards do"
     ['video', 'design', 'untitled_movie'],
     ['image', 'image', 'untitled_image'],
     ['audio', 'audio', 'untitled_audio'],
+    ['subtitles', 'subtitles', 'untitled_subtitles'],
   ] as const) {
     const before = new Set(workspace.workspace.tabs)
     const pending = control.call('document_new', { kind })

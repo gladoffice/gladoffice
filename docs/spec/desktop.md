@@ -29,6 +29,7 @@ script the mobile app builds with:
 | OCR language data, all 21 languages (`pdf/tessdata/`)                                                                          | in the app                                                                    |
 | Remove Background's model and the image editor's AI fill model, MI-GAN, and Smart Upscale & Enhance's, Real-ESRGAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
 | The image editor's Colorize model (DDColor tiny, 135 MB) and Smart Denoise model (NAFNet, 59 MB)                               | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
+| Speech to text's Whisper models (base 70 MB, small 191 MB; [stt.md](stt.md), 3)                                                | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
 | Speech's model, its twelve voices and the G2P data (`tts/`)                                                                    | in the app (when the `tts` pack was there at build)                           |
 | The onnxruntime-web runtime shared by those models and speech (`ort/`)                                                         | in the app                                                                    |
 | Templates, their pictures, the image library                                                                                   | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |

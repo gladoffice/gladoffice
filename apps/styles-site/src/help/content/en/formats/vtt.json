@@ -55,7 +55,7 @@
           "text": "File › Save As… › SubRip Subtitles (.srt) converts the file. Cues are numbered, times get a `,` before the milliseconds and always show the hours, and `&amp;`, `&lt;`, `&gt;` and `&nbsp;` become characters.",
           "src": [
             "docs/spec/conversions.md §5 Subtitles",
-            "packages/platform/src/subtitles.ts vttToSrt",
+            "packages/subtitles-core/src/document.ts convertText",
             "apps/web/src/i18n/en.ts saveFormat_srt"
           ]
         },
@@ -63,7 +63,7 @@
           "text": "Towards SRT, the header, cue identifiers, cue settings, and `NOTE`, `STYLE` and `REGION` blocks are dropped. `<i>`, `<b>` and `<u>` are kept; voice and class tags are removed.",
           "src": [
             "docs/spec/conversions.md §5 Subtitles",
-            "packages/platform/src/subtitles.ts cleanLine"
+            "packages/subtitles-core/src/cues.ts cleanLine"
           ]
         }
       ]
@@ -77,7 +77,7 @@
         "docs/spec/video.md › 10. Captions (Timeline, Subtitle files, Export)",
         "packages/artboard/src/i18n/en.ts Import subtitles…, Export subtitles (.vtt)",
         "packages/artboard/src/components/video/captions-io.ts",
-        "packages/platform/src/subtitles.ts readSubtitles"
+        "packages/subtitles-core/src/document.ts readDocument, convertText"
       ]
     }
   ],

@@ -2,6 +2,7 @@
 // AI inference in the native ONNX Runtime (docs/spec/native-compute.md, ONNX Runtime): the
 // library shipped beside the app, opened once; sessions the page opens with the model's
 // bytes and runs with raw tensors.
+use std::collections::HashMap;
 #[cfg(windows)]
 use std::path::Path;
 use std::path::PathBuf;
@@ -9,7 +10,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
 use ort::ep::{self, ExecutionProvider, ExecutionProviderDispatch};
-use ort::session::Session;
+use ort::session::{Session, SessionInputValue};
 use ort::value::{DynValue, Tensor, TensorElementType, ValueType};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -17,6 +18,10 @@ use serde_json::{json, Value};
 /// Sessions kept open at once; the least recently used one closes first (each holds its
 /// model's weights, on the GPU too).
 const MAX_SESSIONS: usize = 4;
+
+/// Names a session keeps outputs under (native-compute.md, Commands, Kept values): a decoder
+/// needs six, and each may hold a model's whole attention cache.
+const MAX_KEPT: usize = 8;
 
 /// The pinned runtime's file name, as `scripts/onnxruntime.mjs` stages it.
 #[cfg(target_os = "linux")]
@@ -158,7 +163,7 @@ fn directml_present() -> bool {
 /// The probe's `onnx` part (native-compute.md, Capability probe).
 pub fn caps() -> Value {
     match providers() {
-        Some(list) => json!({ "providers": list, "unorm8": true }),
+        Some(list) => json!({ "providers": list, "unorm8": true, "keep": true }),
         None => Value::Null,
     }
 }
@@ -175,6 +180,8 @@ fn dispatch(provider: &str) -> Option<ExecutionProviderDispatch> {
 struct Open {
     id: u32,
     session: Arc<Mutex<Session>>,
+    /// outputs that stay here between runs, by the caller's names
+    kept: HashMap<String, Arc<DynValue>>,
 }
 
 /// The open sessions, the most recently used last.
@@ -203,6 +210,7 @@ impl Sessions {
         self.open.push(Open {
             id: self.next,
             session: Arc::new(Mutex::new(session)),
+            kept: HashMap::new(),
         });
         self.next
     }
@@ -213,6 +221,27 @@ impl Sessions {
         let session = open.session.clone();
         self.open.push(open);
         Some(session)
+    }
+
+    /// A value session `id` keeps, which counts as a use of that session.
+    fn kept(&mut self, id: u32, name: &str) -> Option<Arc<DynValue>> {
+        self.take(id)?;
+        self.open.last()?.kept.get(name).cloned()
+    }
+
+    fn keep(&mut self, id: u32, values: Vec<(String, DynValue)>) -> Result<(), String> {
+        let open = self.open.iter_mut().find(|open| open.id == id);
+        let kept = &mut open.ok_or("The session is not open.")?.kept;
+        let new = values.iter().filter(|(name, _)| !kept.contains_key(name));
+        if kept.len() + new.count() > MAX_KEPT {
+            return Err(format!("A session keeps at most {MAX_KEPT} values."));
+        }
+        kept.extend(
+            values
+                .into_iter()
+                .map(|(name, value)| (name, Arc::new(value))),
+        );
+        Ok(())
     }
 
     fn release(&mut self, id: u32) {
@@ -320,13 +349,26 @@ fn load(model: &[u8], meta: &LoadMeta) -> Result<Value, String> {
 #[derive(Deserialize)]
 struct TensorMeta {
     name: String,
+    /// a value a session keeps: the other fields are then absent
+    kept: Option<KeptMeta>,
+    #[serde(default)]
     dtype: String,
+    #[serde(default)]
     dims: Vec<i64>,
+    #[serde(default)]
     offset: usize,
+    #[serde(default)]
     length: usize,
     /// a float32 input sent as one byte an element (native-compute.md, Commands)
     #[serde(default)]
     unorm8: bool,
+}
+
+/// The value session `session` keeps under `name`.
+#[derive(Deserialize)]
+struct KeptMeta {
+    session: u32,
+    name: String,
 }
 
 #[derive(Deserialize)]
@@ -336,6 +378,25 @@ struct RunMeta {
     outputs: Option<Vec<String>>,
     /// the block side the float32 outputs are answered as bytes over
     unorm8: Option<usize>,
+    /// outputs that stay in this session under the names given, instead of being answered
+    #[serde(default)]
+    keep: HashMap<String, String>,
+}
+
+/// An input: its bytes from the body, or a value that never left.
+enum Input {
+    Sent(DynValue),
+    Kept(Arc<DynValue>),
+}
+
+fn input_of(meta: &TensorMeta, body: &[u8]) -> Result<Input, String> {
+    match &meta.kept {
+        Some(from) => sessions()
+            .kept(from.session, &from.name)
+            .map(Input::Kept)
+            .ok_or_else(|| format!("The value {} is not kept.", from.name)),
+        None => tensor(meta, body).map(Input::Sent),
+    }
 }
 
 fn size_of(dtype: &str) -> Option<usize> {
@@ -492,7 +553,7 @@ fn run(meta: &RunMeta, body: &[u8]) -> Result<Vec<u8>, String> {
     let inputs = meta
         .inputs
         .iter()
-        .map(|t| Ok((t.name.clone(), tensor(t, body)?)))
+        .map(|t| Ok((t.name.clone(), input_of(t, body)?)))
         .collect::<Result<Vec<_>, String>>()?;
     // a panic mid-run leaves its session in an unknown state: it is closed, and the page
     // loads the model again on this answer
@@ -506,10 +567,21 @@ fn run(meta: &RunMeta, body: &[u8]) -> Result<Vec<u8>, String> {
             .outputs()
             .iter()
             .map(|o| o.name().to_string())
+            .filter(|name| !meta.keep.contains_key(name))
             .collect(),
     };
+    let feeds: Vec<(&str, SessionInputValue)> = inputs
+        .iter()
+        .map(|(name, input)| {
+            let value = match input {
+                Input::Sent(value) => value,
+                Input::Kept(value) => value.as_ref(),
+            };
+            (name.as_str(), value.into())
+        })
+        .collect();
     let start = Instant::now();
-    let mut results = session.run(inputs).map_err(|e| e.to_string())?;
+    let mut results = session.run(feeds).map_err(|e| e.to_string())?;
     let ms = start.elapsed().as_secs_f64() * 1e3;
     let mut bytes = Vec::new();
     let mut outputs = Vec::with_capacity(names.len());
@@ -526,6 +598,16 @@ fn run(meta: &RunMeta, body: &[u8]) -> Result<Vec<u8>, String> {
             "name": name, "dtype": dtype, "dims": dims,
             "offset": offset, "length": bytes.len() - offset,
         }));
+    }
+    let mut kept = Vec::with_capacity(meta.keep.len());
+    for (name, under) in &meta.keep {
+        let value = results
+            .remove(name.as_str())
+            .ok_or_else(|| format!("The model has no output {name}."))?;
+        kept.push((under.clone(), value));
+    }
+    if !kept.is_empty() {
+        sessions().keep(meta.session, kept)?;
     }
     super::encode_frame(&json!({ "outputs": outputs, "ms": ms }), &bytes)
 }

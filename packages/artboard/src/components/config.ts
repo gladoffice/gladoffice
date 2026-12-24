@@ -89,6 +89,8 @@ export interface EditorConfig {
    * nothing says data lives in the browser (My templates' note)
    */
   desktop?: boolean
+  /** aborted when the editor closes: work that goes on behind it stops */
+  closed?: AbortSignal
   /** the unsaved-changes flag changed */
   onDirty?: (dirty: boolean) => void
   /** the design was renamed (also called once on open) */

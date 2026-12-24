@@ -30,6 +30,8 @@ test('a JSON file saves as a YAML copy that opens as YAML', async ({ page }, inf
 })
 
 test('an SRT file saves as VTT', async ({ page }, info) => {
+  // it opens in the Subtitle editor unless Open with said Code & Text (subtitles.md, 9)
+  await page.evaluate(() => localStorage.setItem('gladoffice.shell.openWith:subtitles', 'code'))
   await dropFile(
     page,
     'film.srt',

@@ -88,6 +88,7 @@ export type TypedKey =
   | 'model3d-ops'
   | 'svg-ops'
   | 'audio-ops'
+  | 'subtitles-ops'
   | 'image-ops'
   | 'pdf-ops'
   | 'cells'
@@ -126,6 +127,7 @@ export async function computeTypedSchemas(): Promise<TypedSchemas> {
     'model3d-ops': opsArray(),
     'svg-ops': opsArray(),
     'audio-ops': opsArray(),
+    'subtitles-ops': opsArray(),
     'image-ops': opsArray(),
     'pdf-ops': opsArray(),
     cells: cellsSchema(),

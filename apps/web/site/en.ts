@@ -115,6 +115,8 @@ export const en = {
     'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     "Kokoro, CMUdict, jieba and pypinyin (offline text to speech; the training data of Kokoro's Chinese voices was licensed from LongMaoData);",
+  builtOnSpeechToText:
+    'Whisper, Silero VAD and OpenCC (offline speech to text; OpenAI trained Whisper on 680,000 hours of audio and transcripts collected from the internet, which it has not published);',
   enginesText:
     'Their licences and credits are in {notices}; further acknowledgements are in {notice}.',
   mtxText:

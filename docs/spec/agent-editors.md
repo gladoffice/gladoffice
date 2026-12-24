@@ -205,6 +205,8 @@ and the file is written as the apply writes any file (its format from its extens
 - Audio: `setLength {seconds}` on a missing `.wav`, `.flac` or `.mp3` starts from the app's
   New audio (48 kHz stereo, one empty track), so the sound ops then place sounds on it
   (audio.md, Blank sounds).
+- Subtitles: `addCue` on a missing subtitle file starts from an empty one of its extension's
+  format (subtitles.md, 8).
 
 Acceptance (`packages/cli/tests/new-files.test.ts`): `image apply makes a blank picture and
 edits it in one batch`, `a missing file without a creating first op is not found, and newImage

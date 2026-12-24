@@ -69,9 +69,16 @@ unknown-file routing, the shell's own text checks (`kindForFile` for a textual M
 Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
 
 - `TextEncodingName` is `utf-8`, `utf-16le`, `utf-16be`, `gb18030`, `big5`, `shift_jis`,
-  `euc-kr` or `windows-1252`. The UI names them UTF-8, UTF-16 LE, UTF-16 BE, GBK
-  (GB18030), Big5, Shift-JIS, EUC-KR and Western (Windows-1252); these names are not
-  translated.
+  `euc-kr`, `windows-1252`, or one that is only ever chosen, never detected: `windows-1250`
+  (Central European), `-1251` (Cyrillic), `-1253` (Greek), `-1254` (Turkish), `-1255` (Hebrew),
+  `-1256` (Arabic) and `windows-874` (Thai). The UI names them UTF-8, UTF-16 LE, UTF-16 BE, GBK
+  (GB18030), Big5, Shift-JIS, EUC-KR, Western (Windows-1252), Cyrillic (Windows-1251) and so on;
+  these names are not translated.
+- `isDoubtful(decoded)` says that a legacy encoding found by `decodeText` is only a guess: more
+  than a tenth of a Windows-1252 text's accented letters are foreign to every one Western
+  language, or fewer than a fifth of the East Asian characters are frequent ones. Text in the
+  encodings that are never detected comes out so. The Subtitle editor and the CLI's subtitle
+  commands use it ([subtitles.md](subtitles.md), 5).
 - `decodeText(bytes, preferred?)` tries, in order: a BOM; strict UTF-8; UTF-16 without a
   BOM (NUL bytes almost only at even or only at odd offsets, and the text decodes); then
   binary is refused (a NUL anywhere, or more than a few C0 control bytes other than tab,
@@ -363,8 +370,8 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
 | `vtt`           | SRT                       |
 
 - `apps/code/src/convert/` holds the mapping (own code): `data.ts` (text → value →
-  text), `xml.ts`, `csv.ts`; subtitles go through `@gladoffice/platform/subtitles`
-  (`srtToVtt`, `vttToSrt`), the reader and writers the video editor uses too. `yaml` (ISC) and `smol-toml` (BSD-3-Clause)
+  text), `xml.ts`, `csv.ts`; subtitles go through `@gladoffice/subtitles-core`
+  (`convertText` of `/document`; [subtitles.md](subtitles.md)). `yaml` (ISC) and `smol-toml` (BSD-3-Clause)
   parse and write YAML and TOML; both load only when a conversion needs them. XML reads
   through `DOMParser` and writes through our own serializer.
 - **Value rules.** JSON output is indented by two spaces. CSV out needs a list of records
@@ -414,7 +421,8 @@ out`). CSV ↔ TSV skips the value: the same rows of text cells with the
   unless the tab has no file of its own yet, which then reopens on the saved file). The file's
   own format is never an export format. Acceptance: `only JSON to YAML is a lossless
 conversion; every other one writes a copy`.
-- `.srt` and `.vtt` open in Code & Text (viewers.md, More formats; this package adds the
+- `.srt` and `.vtt` open in the Subtitle editor, or in Code & Text through Open with
+  (subtitles.md, 9; viewers.md, More formats; this package adds the
   two extensions only when that one has not landed).
 
 Acceptance (`apps/code/tests/convert.test.ts`):
@@ -427,7 +435,7 @@ Acceptance (`apps/code/tests/convert.test.ts`):
 - `Save As writes the matrix subtitles as the CLI convert does` (on
   `e2e/fixtures/conversion-matrix/matrix.srt` and `matrix.vtt`; the CLI matrix rows
   `srt→vtt` and `vtt→srt` expect the same text)
-- `packages/platform/tests/subtitles.test.ts`: `with basic tags, <i>, <b> and <u> stay and
+- `packages/subtitles-core/tests/cues.test.ts`: `with basic tags, <i>, <b> and <u> stay and
 the text around them is escaped`, `SRT to WebVTT and back keep basic tags and write LF`
 - `Save As offers the conversions of the open file's format`
 - `only JSON to YAML is a lossless conversion; every other one writes a copy`
@@ -1151,7 +1159,7 @@ The Batch convert page shows what converts to what with the Help site's conversi
   Pictures (no group of their own), and so is an animated PNG (`apng`, beside `gif` and
   `webp`); Visio drawings (`vsd`, `vsdx`) and Publisher (`pub`) are
   Vector and design; Lottie (`lottie`) is Video; `fbz` is E-books; `glad` stays in Vector and
-  design, subtitles (`srt`, `vtt`) in Text. A new format goes at the end of its category's
+  design, subtitles (`srt`, `vtt`, `ass`, `ssa`, `sbv`, `ttml`, `lrc`) in Text. A new format goes at the end of its category's
   list (the Help icons' shade order).
 - **Collapsed by default.** At the top of the page, under the heading, one `<details>` line
   "Which formats are supported?" (`convertMapToggle`). The map's code (the component, the

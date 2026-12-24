@@ -242,8 +242,8 @@ export function removeCaption(id: string): void {
 }
 
 /** replace every cue (an imported subtitle file) */
-export function replaceCaptions(cues: CueInput[]): void {
-  editor.mapDocument((d) => setCaptions(d, replaceCues(d, cues)))
+export function replaceCaptions(cues: CueInput[], within?: { start: number; end: number }): void {
+  editor.mapDocument((d) => setCaptions(d, replaceCues(d, cues, within)))
 }
 
 /** change the caption style; a field set to undefined goes back to its default */

@@ -11,7 +11,13 @@ import { PNG } from 'pngjs'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { encodeTga } from '@gladoffice/image-editor/formats/tga'
 import { parseMusicFile } from '@gladoffice/music-core'
-import { ROUTES } from '../src/commands/convert'
+import {
+  convertText,
+  plainText,
+  readDocument,
+  type SubtitleFormat,
+} from '@gladoffice/subtitles-core/document'
+import { ROUTES, SUBTITLES } from '../src/commands/convert'
 import { DATA_EXPORTS } from '../src/exports/data-routes'
 import { DESIGN_EXPORTS } from '../src/exports/design-routes'
 import { PDF_EXPORTS } from '../src/exports/pdf-routes'
@@ -1136,6 +1142,11 @@ beforeAll(async () => {
   })
   const sfnt = new Uint8Array(readFileSync(CARLITO))
   writeFileSync(FONTS.woff!, storedWoff(sfnt))
+  for (const to of [...SUBTITLES, 'dfxp'] as (SubtitleFormat | 'dfxp')[])
+    writeFileSync(
+      join(dir, `subtitles.${to}`),
+      convertText(text(fx('matrix.srt')), 'srt', to === 'dfxp' ? 'ttml' : to).text,
+    )
   writeFileSync(FONTS.woff2!, await sfntToWoff2(sfnt))
   writeFileSync(FONTS.ttc!, fontCollection(sfnt))
   writeFileSync(FONTS.otc!, fontCollection(sfnt))
@@ -1147,6 +1158,23 @@ beforeAll(async () => {
   )
   await ensureDom()
 })
+
+/** every subtitle format from every other: the SRT fixture's two cues, their times and italic */
+const SUBTITLE_ROWS: Row[] = [...SUBTITLES, 'dfxp'].flatMap((from) =>
+  SUBTITLES.filter((to) => to !== from && !`${from} ${to}`.match(/^(?:srt vtt|vtt srt)$/)).map(
+    (to) => ({
+      source: join(dir, `subtitles.${from}`),
+      to,
+      check: (out, detail) => {
+        const doc = readDocument(text(out), to as SubtitleFormat)
+        expect(detail.cues).toBe(2)
+        expect(doc.cues.map((cue) => cue.start)).toEqual([1000, 4000])
+        expect(plainText(doc.format, doc.cues[0]!.text)).toBe('Conversion Matrix & subtitles')
+      },
+    }),
+  ),
+)
+ROWS.push(...SUBTITLE_ROWS)
 
 describe('conversion matrix (gladoffice convert)', () => {
   it('every ROUTES pair has a row', () => {

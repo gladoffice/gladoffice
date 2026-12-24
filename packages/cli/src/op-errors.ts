@@ -166,7 +166,17 @@ export const RESEND_ALL = 'then send the ops again; nothing was written'
 export function opSuggestion(
   f: OpFailure,
   domain:
-    'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | '3d' | 'svg' | 'audio' | 'pdf',
+    | 'slides'
+    | 'docs'
+    | 'sheets'
+    | 'design'
+    | 'text'
+    | 'music'
+    | '3d'
+    | 'svg'
+    | 'audio'
+    | 'subtitles'
+    | 'pdf',
   /** how the batch goes on: a call without modes (create_pptx) says it without `--mode` */
   resend = RESEND,
 ): string {

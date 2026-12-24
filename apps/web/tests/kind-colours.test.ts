@@ -71,6 +71,7 @@ const kinds = [
   'scene3d',
   'movie',
   ...(Object.keys(viewers) as (keyof typeof viewers)[]),
+  'subtitles',
   'convert',
 ] as const
 
@@ -181,6 +182,17 @@ describe('kind colours', () => {
 
   it("the 3D editor's orange reads as text on the editor's grey panel", () => {
     expect(contrast(light['--kind-scene3d-accent']!, '#f6f7f9')).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it("the Subtitle editor's blue grey reads as text on the editor's grey panel", () => {
+    // proposed 2026-12-24, to be confirmed (shell.md, Kind colours)
+    expect(light['--kind-subtitles']).toBe('#546e7a')
+    expect(contrast(light['--kind-subtitles-accent']!, '#f6f7f9')).toBeGreaterThanOrEqual(4.5)
+    expect(block(shellCss, '.subtitles {')).toEqual({
+      '--file-color': 'var(--kind-subtitles-accent)',
+      '--file-tile': 'var(--kind-subtitles)',
+      '--file-on': 'var(--kind-subtitles-on-accent)',
+    })
   })
 
   it('the svg kind has its tile, tab icon and File button colour', () => {

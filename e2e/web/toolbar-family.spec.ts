@@ -64,6 +64,11 @@ const editors: { name: string; kind: Kind; open(page: Page): Promise<void> }[] =
   { name: 'svg', kind: 'svg', open: (page) => page.goto('/#/new/svg').then(() => {}) },
   { name: 'image', kind: 'image', open: (page) => page.goto('/#/new/image').then(() => {}) },
   { name: 'audio', kind: 'audio', open: (page) => page.goto('/#/new/audio').then(() => {}) },
+  {
+    name: 'subtitles',
+    kind: 'subtitles',
+    open: (page) => page.goto('/#/new/subtitles').then(() => {}),
+  },
   { name: 'music', kind: 'music', open: (page) => page.goto('/#/new/music').then(() => {}) },
   { name: 'code', kind: 'code', open: (page) => page.goto('/#/new/text').then(() => {}) },
   {

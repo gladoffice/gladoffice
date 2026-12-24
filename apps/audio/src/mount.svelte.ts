@@ -36,7 +36,7 @@ import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { playbackReporter } from '@gladoffice/platform/playback'
 import { sameBytes } from '@gladoffice/platform/same-bytes'
-import { withBeat } from './alive'
+import { withBeat } from '@gladoffice/platform/with-beat'
 
 function pickFile(): Promise<File | null> {
   return new Promise((resolve) => {

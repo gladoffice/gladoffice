@@ -11,6 +11,7 @@
 | `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                                                                                    | Apache-2.0       |
 | `apps/pdf`                 | The owner's PDF editor, Svelte 5 UI in an editor frame                                                                                                                                                                                       | Apache-2.0       |
 | `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                                                                            | Apache-2.0       |
+| `apps/subtitles`           | Subtitle editor (Svelte 5): cues, timing, a linked video or sound ([subtitles.md](subtitles.md), 9)                                                                                                                                          |
 | `apps/svg`                 | SVG editor (Svelte 5), behind `FEATURE_SVG` ([svg-editor.md](svg-editor.md))                                                                                                                                                                 | Apache-2.0       |
 | `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                                                                                     | Apache-2.0       |
 | `packages/sheets-core`     | Grid-free Sheets rules the editor and the CLI share (conditional-format scales and icon sets; outline, subtotal and text to columns; chart axes)                                                                                             | Apache-2.0       |
@@ -1204,6 +1205,8 @@ when the page finished loading before the call`). The desktop app registers none
       apps also use (desktop.md, What the app carries); a full or blocked cache only costs the
       next use a download, the checked pieces still run (`packages/heavy-files/tests/download.test.ts`:
       `a verified download still runs when Cache Storage is full`).
+      Speech to text's models (docs/spec/stt.md, 3) are listed there and kept the same way, their
+      content gzipped in the `stt` pack.
     - `tts/<hash>/` (gzipped): speech's model, voices and G2P data (docs/spec/tts.md, 6);
       absent when the build has none (`packages/tts/files/` empty), and speech then
       reports `missing`.
@@ -3217,7 +3220,7 @@ The code shared by the web app, the desktop app, the npm packages and the CLI li
 **core packages**. They run in Node without a browser and without a UI framework:
 
 - `agent-core`, `audio-core`, `bridge-protocol`, `docs-core`, `gladdoc`, `gladformat`, `gladsheet`, `i18n`, `markdown-docx`,
-  `geo`, `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`, `sheets-core`;
+  `geo`, `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`, `sheets-core`, `subtitles-core`;
 - the engines: `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`,
   `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`.
 

@@ -1345,9 +1345,23 @@
       "status": "covered",
       "tests": [
         "e2e/web/video-captions.spec.ts › an imported SRT shows in the preview at its times",
-        "packages/platform/tests/subtitles.test.ts › SRT and VTT read and write the same cues"
+        "packages/subtitles-core/tests/cues.test.ts › SRT and VTT read and write the same cues"
       ],
       "label": "Import subtitles…",
+      "surface": "menu",
+      "defined": "packages/artboard/src/components/video/CaptionRow.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.transcribe",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › Transcribe speech replaces the captions, one undo step",
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › a video changed while it was transcribed asks before its captions go in",
+        "e2e/web/video-transcribe.spec.ts › Transcribe speech runs behind the editor, and Cancel stops it",
+        "e2e/web/video-transcribe.spec.ts › Transcribe speech replaces the captions with the words of a narration"
+      ],
+      "label": "Transcribe speech…",
       "surface": "menu",
       "defined": "packages/artboard/src/components/video/CaptionRow.svelte",
       "manual": true

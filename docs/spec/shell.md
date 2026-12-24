@@ -382,6 +382,7 @@ both themes` (`e2e/web/site-pages.spec.ts`).
   | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
   | Image         | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
   | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
+  | Subtitles     | `#546E7A`   | `#455A64`     | `#37474F`    | `#B0BEC5`    | `#CFD8DC`   |
   | SVG           | `#795548`   | `#6D4C41`     | `#5D4037`    | `#BCAAA4`    | `#D7CCC8`   |
   | Video         | `#4F52E5`   | `#4347D9`     | `#3337B8`    | `#9FA5FF`    | `#B9BDFF`   |
   | 3D            | `#F57C00`   | `#B34A00`     | `#8F3B00`    | `#FFA94D`    | `#FFC078`   |
@@ -1277,12 +1278,12 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   Video ([video.md](video.md), 2), PDF, Image ([image-editor.md](image-editor.md);
   kind id `image`; owner decisions, 2026-11-11), SVG Vector ([svg-editor.md](svg-editor.md); kind id `svg`; named on 2026-11-14), Code & Text,
-  Music ([music/interchange.md](music/interchange.md)), Audio ([audio.md](audio.md)),
-  3D ([scene3d.md](scene3d.md)) and, last, Other viewers
+  Music ([music/interchange.md](music/interchange.md)), Audio ([audio.md](audio.md)), Subtitles
+  ([subtitles.md](subtitles.md)), 3D ([scene3d.md](scene3d.md)) and, last, Other viewers
   ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11; Image and SVG Vector before
   Code & Text, owner decision, 2026-11-14). Video, SVG and 3D are there
   only with their feature switches on ([architecture.md](architecture.md), Feature switches),
-  so the Alpha build (3D off) shows thirteen cards and a build with every switch on fourteen.
+  so the Alpha build (3D off) shows fourteen cards and a build with every switch on fifteen.
   Acceptance: `home lists the categories in order` (`e2e/web/design.spec.ts`). All cards are one
   balanced grid (every visible card counts; Balanced create rows above). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles. A card's accessible name is the title
@@ -1290,10 +1291,10 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   the accessible description (accessibility.md, Label in name). Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
   `#/new/video`, `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
-  `#/new/photo` as aliases), `#/new/audio`); a plain click
+  `#/new/photo` as aliases), `#/new/audio`, `#/new/subtitles`); a plain click
   makes the document in place. Other viewers is a link to the viewers page (`#/viewers`)
   and has no format bubbles and no count; a viewer's extensions are on no card. A layout
-  saved before Audio and Other viewers existed gets them after Image and last; one saved
+  saved before Audio, Subtitles and Other viewers existed gets them after Image, after Audio and last; one saved
   before Video gets it after Website & App. Video's card id is `movie` (its i18n keys
   `label_movie`, `action_movie`, `description_movie`, `untitled_movie`, its tile and CSS
   class), because `video` is the Video viewer's kind; a design tab holding a video
@@ -1403,6 +1404,7 @@ full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
         | Code & Text       | its text formats, `.csv .tsv`                                                          | its text formats but the exports                  | `.docx .epub .json .yaml .toml .xml .csv .tsv .srt .vtt`               |
         | Music             | `.musicxml .gladmusic .mid .mxl .abc .xml`                                             | `.gladmusic`                                      | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png`         |
         | Audio             | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v`                            | `.mp3 .wav .m4a .flac .ogg .opus`                 | none                                                                   |
+        | Subtitles         | `.srt .vtt .ass .ssa .sbv .ttml .lrc`                                                  | the same                                          | none                                                                   |
         | 3D (off in Alpha) | `.glb .gltf .obj .stl`                                                                 | `.glb`                                            | `.obj .stl .png .jpg .webp .mp4 .webm .gif`                            |
 
         Music saves `.gladmusic` only: an opened MusicXML, MIDI or ABC file becomes a new
@@ -5303,6 +5305,7 @@ The editors per format, the first being the default, are one list,
 | `.svg`                          | SVG (edits it as a drawing), Code & Text, Image (rasterised)  |
 | `.txt`                          | Code & Text, Docs (conversions.md, 8. PDF)                    |
 | `.json`                         | Code & Text, Sheets (a JSON table; conversions.md, 6. Sheets) |
+| `.srt`, `.vtt`                  | Subtitles, Code & Text (subtitles.md, 9)                      |
 | `.mp4`, `.webm`, `.mov`, `.m4v` | the Video viewer, Audio (its sound; viewers.md, Video)        |
 
 A HyperFrames composition is not an editor choice: an `.html`/`.htm` file with a
@@ -5462,7 +5465,7 @@ itself.
 
 1. **Office:** Docs, Sheets and PDF, the ribbon editors (Ribbon tabs, below).
 2. **Artboard:** Design, Slides, Website & App and Video, on the artboard's top bar.
-3. **SVG family:** Image, Audio, Music, Code & Text, SVG Vector and every Other viewer.
+3. **SVG family:** Image, Audio, Subtitles, Music, Code & Text, SVG Vector and every Other viewer.
    Their top row follows the SVG Vector editor's, which is the reference.
 
 The SVG family's row is the File row (above): File, then Quick access right after it, then

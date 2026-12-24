@@ -167,11 +167,11 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
 
 ## 5. Captions with word timing
 
-- Subtitle writers stay in one module, `@gladoffice/platform/subtitles`
-  (`packages/platform/src/subtitles.ts`, where the parity audit moved them): it gains
+- Subtitle writers stay in one module, `@gladoffice/subtitles-core`
+  (`packages/subtitles-core/src/cues.ts`): it gains
   an **ASS** writer (Advanced SubStation Alpha, with per-word karaoke timing `{\k}` from the
   word times) beside SRT and VTT. Tests: `writes an ASS file with a karaoke tag per word`,
-  `ASS times round to centiseconds and never overlap` (`packages/platform/tests/subtitles.test.ts`).
+  `ASS times round to centiseconds and never overlap` (`packages/subtitles-core/tests/cues.test.ts`).
 - Words are grouped into cues of at most about 42 characters (English) or 20 characters
   (Chinese), breaking at sentence and clause marks first, each cue at least 200 ms.
 - A caption cue may carry `words?: { t0, t1, text }[]` (ms on the video's clock, the
@@ -181,11 +181,11 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
   time (all its tokens zero frames) joins the next word's text (the last one the word
   before); a cue that would end within 200 ms of its start joins the next, so cues never
   overlap. Tests: `cues from speech never overlap and their words keep the caption word
-rules` (platform), `keep every cue and its word times through fitCues`
+rules` (subtitles-core), `keep every cue and its word times through fitCues`
   (`packages/artboard/src/video/subtitles.test.ts`).
 
 - **As built:** `wordsToCues(words, lang, at = 0)` and `writeAss(cues, { width, height })` in
-  `@gladoffice/platform/subtitles` (pure); artboard's `video/subtitles.ts`
+  `@gladoffice/subtitles-core` (pure); artboard's `video/subtitles.ts`
   `captionsFile(doc, 'ass')` writes a document's captions with it. Every sentence end cuts a
   cue; a cue that would grow past its length is cut after its last clause mark, else before
   the word; words are joined with a space except next to Chinese or Japanese. ASS: white
@@ -337,7 +337,7 @@ narration.ts`, pure) → `{ doc, clip }` or `{ refusal }` (`ClipRefusal` of
   with `src` the speech as 16-bit mono WAV (`@gladoffice/audio-core/wav` `writeWav`) in a
   data URL and `duration` the speech's length; every caption that overlaps
   `[at, at + duration)` is removed and `cues` (from `wordsToCues(words, lang, at)` of
-  `@gladoffice/platform/subtitles`, with `words` in ms) are added. The caller asks first when
+  `@gladoffice/subtitles-core`, with `words` in ms) are added. The caller asks first when
   `overlappingCues(doc, at, duration)` finds any, then applies the result with one
   `editor.mapDocument` (one undo step). The clip's name is the text's first 40
   characters (an ellipsis when cut). The agent op (9) calls the same `addNarration`.
@@ -470,7 +470,7 @@ through the lead.
 - `@gladoffice/tts-ui`: `openSpeechDialog({ mode: 'narration' | 'insert', lang, text?, target?,
 signal? }) → Promise<{ speech, text, voice, speed, speechLang } | null>`; the dialog holds
   the first-use download (size, progress, Cancel, Retry). Loaded only when opened.
-- Subtitles (`@gladoffice/platform/subtitles`): `writeSrt`, `writeVtt`, `writeAss`
+- Subtitles (`@gladoffice/subtitles-core`): `writeSrt`, `writeVtt`, `writeAss`
   (cues with optional `words`), `wordsToCues(words, lang, at = 0)` (ms cues with `words` in ms);
   artboard's `video/subtitles.ts` `captionsFile(doc, 'srt' | 'vtt' | 'ass')`.
 - A `WordTime`'s text carries the marks after the word ("there."), so captions keep the

@@ -308,6 +308,10 @@ async function load(
   if (domain === '3d') return { catalog: sceneOpCatalog(), text: sceneGuideText }
   if (domain === 'svg') return { catalog: svgOpCatalog(), text: svgGuideText }
   if (domain === 'audio') return { catalog: audioOpCatalog(), text: audioGuideText }
+  if (domain === 'subtitles') {
+    const { subtitleGuideText, subtitleOpCatalog } = await import('../formats/subtitles')
+    return { catalog: subtitleOpCatalog(), text: subtitleGuideText }
+  }
   if (domain === 'image') {
     const { imageOpCatalog, imageGuideText } = await import('../formats/image')
     return { catalog: await imageOpCatalog(), text: imageGuideText }

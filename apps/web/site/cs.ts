@@ -113,6 +113,8 @@ export default {
     'Real-ESRGAN (zvětšování obrázků; autoři model natrénovali na sadách obrázků DF2K a OST, přičemž sada DIV2K, která je součástí DF2K, je „zpřístupněna pouze pro účely akademického výzkumu“);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba a pypinyin (offline převod textu na řeč; trénovací data čínských hlasů Kokoro byla licencována od LongMaoData).',
+  builtOnSpeechToText:
+    'Whisper, Silero VAD and OpenCC (offline speech to text; OpenAI trained Whisper on 680,000 hours of audio and transcripts collected from the internet, which it has not published);',
   enginesText:
     'Jejich licence a autorské údaje jsou v dokumentu {notices}; další poděkování jsou v dokumentu {notice}.',
   mtxText:

@@ -500,6 +500,21 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     return { command: 'audio', file: 'a.wav' }
   },
 
+  async subtitles(dir) {
+    // the examples name cues 3, 7, 12 and 310, a text to split and a word to replace
+    const texts: Record<number, string> = {
+      3: 'The colour of the sky',
+      7: 'I never said that. Not once.',
+    }
+    const clock = (s: number) => `${new Date(s * 1000).toISOString().slice(11, 19)},000`
+    const cues = Array.from({ length: 310 }, (_, i) => {
+      const start = clock((i + 1) * 8)
+      return `${i + 1}\n${start} --> ${clock((i + 1) * 8 + 4)}\n${texts[i + 1] ?? `Line ${i + 1}`}\n`
+    })
+    writeFileSync(join(dir, 'film.srt'), cues.join('\n'))
+    return { command: 'subtitles', file: 'film.srt' }
+  },
+
   async image(dir) {
     png(dir, 'photo.png', 1280, 960)
     png(dir, 'logo.png', 64, 64)

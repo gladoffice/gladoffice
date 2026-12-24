@@ -1306,7 +1306,8 @@ dark ground the viewer opens with (`@gladoffice/viewer-cad/svg`).
   vsdx fails only here (cause not found). Impress +259 KB, Calc +28 KB (brotli). New E2E guard
   `a Visio drawing whose reading throws and catches inside libvisio opens in Design`
   (`e2e/web/convert-rare.spec.ts`, authored file); details in `tools/lo-wasm/README.md`.
-- **Code & Text** also opens `tex`, `sql`, `srt`, `vtt`, `c`, `cpp`, `cc`, `h`, `hpp`,
+- **Code & Text** also opens `tex`, `sql`, `srt` and `vtt` (through Open with: they open in the
+  Subtitle editor, subtitles.md 9), `c`, `cpp`, `cc`, `h`, `hpp`,
   `java`, `kt`, `go`, `rs`, `rb`, `php`, `swift`, `cs`, `lua`, `r`, `pl`, `bat`, `ps1`,
   and the files named `Dockerfile` and `Makefile` (by name, any case); syntax
   highlighting comes from the CodeMirror language packages already in the repository or

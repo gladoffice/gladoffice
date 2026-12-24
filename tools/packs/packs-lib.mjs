@@ -61,6 +61,8 @@ export const FOLDERS = {
   'svg-library': 'apps/svg/library/',
   // offline speech: the model, voices and G2P data (docs/spec/tts.md, 6. Files on use)
   tts: 'packages/tts/files/',
+  // speech to text: the Whisper and VAD models, gzipped (docs/spec/stt.md, 3)
+  stt: 'packages/stt/files/',
   // the image editor's AI fill model (docs/spec/image-editor.md, Content-aware fill, AI mode)
   inpaint: 'packages/cutout/inpaint/',
   // the image editor's Colorize model (docs/spec/image-editor.md, Colorize)

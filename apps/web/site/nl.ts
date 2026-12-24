@@ -112,6 +112,8 @@ export default {
     'Real-ESRGAN (voor het vergroten van afbeeldingen; de makers hebben het model getraind met de beeldverzamelingen DF2K en OST. DIV2K, onderdeel van DF2K, is ‘uitsluitend beschikbaar gesteld voor academisch onderzoek’);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba en pypinyin (offline tekst-naar-spraak; de trainingsdata van de Chinese stemmen van Kokoro is in licentie verkregen van LongMaoData).',
+  builtOnSpeechToText:
+    'Whisper, Silero VAD and OpenCC (offline speech to text; OpenAI trained Whisper on 680,000 hours of audio and transcripts collected from the internet, which it has not published);',
   enginesText:
     'Hun licenties en naamsvermeldingen staan in {notices}; verdere dankbetuigingen staan in {notice}.',
   mtxText:

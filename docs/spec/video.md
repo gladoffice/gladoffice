@@ -2375,14 +2375,14 @@ background?, position? }`: the font family (absent: the document's body font), t
 - **Timeline.** A **Captions** row above the audio rows: each cue a block with its text;
   drag to move, an edge to trim, double-click or Enter to edit the text in place, Delete
   removes, `+` adds a two-second cue at the playhead (cut at the next cue). Snapping and
-  the keyboard as for clips. The row's menu: Import subtitles (`.srt`, `.vtt`), Export
-  subtitles (`.srt`, `.vtt`), Caption style (the fields above, in a small popover with a
+  the keyboard as for clips. The row's menu: Import subtitles (`.srt`, `.vtt`), Transcribe
+  speech ([stt.md](stt.md), 4), Export subtitles (`.srt`, `.vtt`), Caption style (the fields above, in a small popover with a
   live preview on the stage; beside Text color, Spoken words and Words to come set
   `readColor` and `unreadColor`, each showing the text colour while absent; acceptance
   `Spoken words and Words to come set readColor and unreadColor`,
   `components/video/CaptionRow-menu.test.ts`), Remove all captions. Every change is one
   undo step.
-- **Subtitle files** (`@gladoffice/platform/subtitles`, pure; `video/subtitles.ts` keeps
+- **Subtitle files** (`@gladoffice/subtitles-core`, pure; `video/subtitles.ts` keeps
   only the document's captions as a file): reads and writes SubRip (`.srt`) and
   WebVTT (`.vtt`), and writes ASS (`.ass`, karaoke tags from word times; docs/spec/tts.md, 5): times, text, line breaks; inline tags and cue settings are dropped on
   reading; a byte-order mark, CRLF and comma or dot decimals are accepted. Code & Text's
@@ -2504,7 +2504,7 @@ words and refuse a broken word table`.
   the user's own AI provider), several caption tracks or languages, per-cue styles, a word
   pop or scale (only the colour changes).
 
-Acceptance (`video/captions.test.ts`, `packages/platform/tests/subtitles.test.ts`, `export/video/captions.test.ts`,
+Acceptance (`video/captions.test.ts`, `packages/subtitles-core/tests/cues.test.ts`, `export/video/captions.test.ts`,
 `export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, `components/video/
 CaptionRow.test.ts`, `video/ops.test.ts`, `packages/cli/tests/design-video.test.ts`, E2E
 `e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue added at a

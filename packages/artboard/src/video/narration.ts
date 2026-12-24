@@ -6,7 +6,7 @@ import type { ArtboardDocument, AudioClip, CaptionCue } from '../types'
 import { addClip, audioDataUrl, clipFromAudio, type ClipRefusal } from './clips'
 import { replaceCues } from './captions'
 
-/** a caption made from speech (`wordsToCues` of @gladoffice/platform/subtitles): ms on the video's clock */
+/** a caption made from speech (`wordsToCues` of @gladoffice/subtitles-core): ms on the video's clock */
 export type NarrationCue = Omit<CaptionCue, 'id'>
 
 /** what narration needs of the speech (`SpeechResult` of `@gladoffice/tts`) */
@@ -52,7 +52,6 @@ export function addNarration<D extends ArtboardDocument>(
   if (!made.ok) return { refusal: made.reason }
   const clip = made.clip
   const withClip = addClip(doc, clip)
-  const gone = new Set(overlappingCues(doc, clip.start, clip.duration).map((c) => c.id))
-  const kept = (doc.captions?.cues ?? []).filter((c) => !gone.has(c.id))
-  return { doc: replaceCues(withClip, [...kept, ...cues]), clip }
+  const under = { start: clip.start, end: clip.start + clip.duration }
+  return { doc: replaceCues(withClip, cues, under), clip }
 }

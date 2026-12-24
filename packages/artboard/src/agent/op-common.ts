@@ -11,6 +11,7 @@ import {
   type Fill,
   type Page,
 } from '../types'
+import type { CueInput } from '../video/model'
 import { textureBase, textureSpec } from '../textures'
 import { textureFill } from '../textures/procedural'
 import { designScaleOf } from '../utils/pages'
@@ -200,6 +201,8 @@ export interface OpRecord {
   warnings?: string[]
   /** recolorDesign: the text boxes whose font changed (`changed`: the colours moved) */
   fonts?: number
+  /** transcribeCaptions: the speech's language (video-transcribe.ts) */
+  language?: string
 }
 
 /** audio a host read for an op before the batch runs (video-ops.ts addAudioClip) */
@@ -234,6 +237,24 @@ export interface ResolvedSpeech {
   wav: Uint8Array
 }
 
+/** what a video's `transcribeCaptions` op asks the host for (video-transcribe.ts) */
+export interface TranscribeRequest {
+  language?: string
+  model?: 'base' | 'small'
+  /** Chinese in traditional characters; absent: the host's choice */
+  traditional?: boolean
+  /** `speechPlan`'s (export/video/speech-sound.ts); absent: all speech */
+  from?: string
+}
+
+/** a host's transcript of a video's speech as caption cues, ms on the video's clock */
+export interface ResolvedTranscript {
+  language: string
+  cues: CueInput[]
+  /** the captions it replaces: those that show between these times (one clip); absent: all */
+  within?: { start: number; end: number }
+}
+
 /** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */
 /** an equation drawn by the app (picture-host.ts): a PNG data URL and its size, CSS px */
 export interface DrawnEquation {
@@ -246,6 +267,8 @@ export interface OpContext {
   audio?: ReadonlyMap<string, ResolvedAudio>
   /** speech made for the batch's `tts` ops, by `speechKey` (video-speech.ts) */
   speech?: ReadonlyMap<string, ResolvedSpeech>
+  /** the video's speech transcribed for the batch's `transcribeCaptions` ops, by `transcribeKey` */
+  transcripts?: ReadonlyMap<string, ResolvedTranscript>
   /**
    * `importDesignMd`: the document in a DESIGN.md's design (docs/spec/stylepick.md 8.1), given
    * by a host that has the engine (the CLI); the in-app agent runs the op on its own instead

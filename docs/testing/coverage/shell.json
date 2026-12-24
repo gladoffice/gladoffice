@@ -5,7 +5,7 @@
     {
       "id": "home-new-cards",
       "files": [
-        "apps/web/src/shell-registry.ts"
+        "apps/web/src/home-cards.ts"
       ],
       "pattern": "id: '([a-z0-9]+)',\\s+kind: '",
       "prefix": "home.new-",
@@ -14,7 +14,7 @@
     {
       "id": "home-page-cards",
       "files": [
-        "apps/web/src/shell-registry.ts"
+        "apps/web/src/home-cards.ts"
       ],
       "pattern": "\\{ id: '([a-z]+)', route: '#/",
       "prefix": "home.page-",
@@ -227,7 +227,7 @@
       "id": "home.new-docs",
       "label": "New Doc",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
         "e2e/web/new-links.spec.ts › /new/doc opens a new document"
@@ -238,7 +238,7 @@
       "id": "home.new-sheets",
       "label": "New Sheet",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
         "e2e/web/new-links.spec.ts › /new/xlsx saves as .xlsx"
@@ -249,7 +249,7 @@
       "id": "home.new-slides",
       "label": "New Slides",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
         "e2e/web/slides-import.spec.ts › New Slides opens a blank deck in Slides"
@@ -260,7 +260,7 @@
       "id": "home.new-design",
       "label": "New Design",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/shell.spec.ts › the Design card opens a",
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
@@ -271,7 +271,7 @@
       "id": "home.new-web",
       "label": "New Website",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
         "apps/web/tests/components/command-palette.test.ts › New Website opens a website"
@@ -282,7 +282,7 @@
       "id": "home.new-movie",
       "label": "New Video",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/video-kind.spec.ts › Home has a Video card that opens a 16:9 video document"
       ],
@@ -292,7 +292,7 @@
       "id": "home.new-pdf",
       "label": "New PDF",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/shell-new-pdf.spec.ts › New PDF opens a blank page that saves as a PDF",
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
@@ -303,7 +303,7 @@
       "id": "home.new-image",
       "label": "New Image",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
       ],
@@ -313,7 +313,7 @@
       "id": "home.new-svg",
       "label": "New SVG Vector",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/svg.spec.ts › Home shows the SVG Vector card and it creates a blank drawing"
       ],
@@ -323,7 +323,7 @@
       "id": "home.new-code",
       "label": "New Text",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
         "e2e/web/new-links.spec.ts › /new/md saves as .md"
@@ -334,7 +334,7 @@
       "id": "home.new-music",
       "label": "New Score",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
         "e2e/web/new-links.spec.ts › /new/music opens a new song"
@@ -345,9 +345,19 @@
       "id": "home.new-audio",
       "label": "New Audio",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-subtitles",
+      "label": "New Subtitles",
+      "surface": "home",
+      "defined": "apps/web/src/home-cards.ts",
+      "tests": [
+        "e2e/web/file-button-colour.spec.ts › the File button is the kind colour"
       ],
       "status": "covered"
     },
@@ -355,7 +365,7 @@
       "id": "home.new-scene3d",
       "label": "New 3D",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/scene3d.spec.ts › a new 3D scene gets a cube and a light, saves as GLB and opens again"
       ],
@@ -365,7 +375,7 @@
       "id": "home.page-viewers",
       "label": "Other viewers",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/viewers.spec.ts › Other viewers card opens the viewers page",
         "apps/web/tests/components/home.test.ts › the Other viewers card is a link to the viewers page"
@@ -376,7 +386,7 @@
       "id": "home.page-convert",
       "label": "Batch convert",
       "surface": "home",
-      "defined": "apps/web/src/shell-registry.ts",
+      "defined": "apps/web/src/home-cards.ts",
       "tests": [
         "e2e/web/batch-convert.spec.ts › the Home card opens Batch convert at #/convert"
       ],

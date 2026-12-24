@@ -316,6 +316,12 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     const speech = ops.some((op) => (op as { op?: unknown } | null)?.op === 'tts')
       ? await (await import('../formats/speech')).readSpeech(ops, ctx.env)
       : undefined
+    // the video's speech as captions, transcribed before the batch runs (docs/spec/stt.md, 5)
+    const transcripts = ops.some(
+      (op) => (op as { op?: unknown } | null)?.op === 'transcribeCaptions',
+    )
+      ? await (await import('../formats/transcription')).readTranscripts(ops, doc, ctx.env)
+      : undefined
     // a fly-through's layer preset copies its SVGs from the checkout's asset library (fly-through.md 12.7)
     const flyThroughPresets = await prepareFlyThroughPresets(ops, readSvgAsset)
     const pictures = await designCutouts(ops, doc, ctx)
@@ -330,6 +336,7 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
       mediaLengths,
       designMd: designMdDesign,
       ...(speech ? { speech } : {}),
+      ...(transcripts ? { transcripts } : {}),
       ...(flyThroughPresets ? { flyThroughPresets } : {}),
     })
     if ('failure' in r) return { failure: r.failure }

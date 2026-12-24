@@ -8,6 +8,7 @@ import { textTools } from '@gladoffice/code/agent/tools'
 import { TEXT_RENDER } from '@gladoffice/code/agent/render'
 import { musicTools } from '@gladoffice/music/agent/surface'
 import { audioTools } from '@gladoffice/audio/agent/surface'
+import { subtitleTools } from '@gladoffice/subtitles/agent/surface'
 import { artboardTools } from '@gladoffice/artboard/agent/tools'
 import { ARTBOARD_RENDER } from '@gladoffice/artboard/agent/render'
 import { pictureSearchTool } from '@gladoffice/platform/library-search-tools'
@@ -72,6 +73,7 @@ export function appToolNames(): string[] {
       ...[...textTools(), TEXT_RENDER].map((t) => t.tool.name),
       ...musicTools().map((t) => t.tool.name),
       ...audioTools().map((t) => t.tool.name),
+      ...subtitleTools().map((t) => t.tool.name),
       ...Object.values(artboardTools())
         .flat()
         .map((t) => t.tool.name),

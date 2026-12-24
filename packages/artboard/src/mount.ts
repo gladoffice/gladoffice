@@ -448,7 +448,9 @@ export async function mountEditor(
   /** the exports and recordings running: one that ends leaves the others reported */
   const running: string[] = []
   const tellBusy = () => context.onBusy?.(running.at(-1) ?? null)
+  const closed = new AbortController()
   const config: EditorConfig = {
+    closed: closed.signal,
     onBusy: (message) => {
       running.push(message)
       tellBusy()
@@ -593,6 +595,7 @@ export async function mountEditor(
   const dispose = () => {
     if (disposed) return
     disposed = true
+    closed.abort()
     sound.stop()
     annotating()
     unwatchFront?.()

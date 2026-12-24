@@ -2,15 +2,23 @@
 /**
  * What the in-app agent reads for a video batch before it runs: the music pieces its
  * addAudioClip ops name (docs/spec/video.md, 6) and the speech its tts ops ask for
- * (docs/spec/tts.md, 9), made by the browser client loaded on use
+ * (docs/spec/tts.md, 9) and the transcripts its transcribeCaptions ops ask for
+ * (docs/spec/stt.md, 5), made by the browser clients loaded on use
  * (`@gladoffice/tts-ui/agent-speech`, which refuses until the person has downloaded the
  * speech files once). A file path is the CLI's.
  */
 import { isAttachmentReference } from '@gladoffice/platform/agent-attachment'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
-import { message, type OpContext, type ResolvedAudio, type ResolvedSpeech } from './op-common'
+import {
+  message,
+  type OpContext,
+  type ResolvedAudio,
+  type ResolvedSpeech,
+  type ResolvedTranscript,
+} from './op-common'
 import { audioRequests } from './video-ops'
 import { speechRequests } from './video-speech'
+import { noSpeechSound, transcribeRequests } from './video-transcribe'
 import type { ArtboardDocument } from '../types'
 import { storedScore } from '../video/clips'
 
@@ -28,9 +36,11 @@ export async function videoContext(
   ops: readonly unknown[],
   run: { signal: AbortSignal; progress?(progress: { done: number }): void },
   piece: (id: string, score?: string) => Promise<ResolvedAudio> = renderPiece,
-  doc?: Pick<ArtboardDocument, 'audio' | 'pages'>,
+  doc?: ArtboardDocument,
   file?: (reference: string) => Promise<ResolvedAudio>,
-): Promise<Required<Pick<OpContext, 'audio' | 'speech'>> | { failure: OpFailure } | 'stopped'> {
+): Promise<
+  Required<Pick<OpContext, 'audio' | 'speech' | 'transcripts'>> | { failure: OpFailure } | 'stopped'
+> {
   const { signal } = run
   const audio = new Map<string, ResolvedAudio>()
   for (const request of audioRequests(ops)) {
@@ -77,5 +87,41 @@ export async function videoContext(
       }
     }
   }
-  return { audio, speech }
+  const transcripts = new Map<string, ResolvedTranscript>()
+  const asked = transcribeRequests(ops)
+  if (asked.length && doc) {
+    const [{ transcriber }, { transcribeVideo }, { locale }] = await Promise.all([
+      import('@gladoffice/stt/client'),
+      import('../video/transcribe'),
+      import('../i18n'),
+    ])
+    for (const { index, key, request } of asked) {
+      if (transcripts.has(key)) continue
+      const failure = (error: string) => ({
+        failure: { index, op: 'transcribeCaptions', error, reason: 'op_rejected' as const },
+      })
+      try {
+        // as for tts, the agent never starts the first-use download: the person decides
+        // about it in the Transcribe speech dialog
+        const found = await transcriber.availability(request.model)
+        if (found.state === 'missing')
+          return failure('speech to text is not available in this build')
+        if (found.state === 'download')
+          return failure(
+            'the speech model is not downloaded: Transcribe speech… on the Captions row downloads it once',
+          )
+        const made = await transcribeVideo(
+          doc,
+          { traditional: locale.current === 'zh-TW', ...request },
+          { signal },
+        )
+        if (!made) return failure(noSpeechSound(request))
+        transcripts.set(key, made)
+      } catch (error) {
+        if (signal.aborted) return 'stopped'
+        return failure(`transcribeCaptions: ${message(error)}`)
+      }
+    }
+  }
+  return { audio, speech, transcripts }
 }

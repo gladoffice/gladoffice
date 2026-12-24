@@ -7,7 +7,13 @@ import {
   isTextFile as isUnicodeTextFile,
   LEGACY_ENCODING_BY_LANG,
 } from '../src/text'
-import { decodeText, detectLegacyEncoding, encodeText, isTextFile } from '../src/text-legacy'
+import {
+  decodeText,
+  detectLegacyEncoding,
+  encodeText,
+  isDoubtful,
+  isTextFile,
+} from '../src/text-legacy'
 
 const bytes = (...values: number[]) => new Uint8Array(values)
 
@@ -106,6 +112,46 @@ describe('text files', () => {
           bom: false,
         })
       }
+    }
+  })
+
+  it('text in an encoding that is never detected is doubtful, and reads and writes in it', () => {
+    const samples = [
+      ['windows-874', 'สวัสดีครับ คุณเป็นอย่างไรบ้าง\nเราต้องไปเดี๋ยวนี้ ก่อนที่มันจะสายเกินไป\n'],
+      ['windows-1251', 'Привет, как дела?\nНам нужно идти прямо сейчас, пока не поздно.\n'],
+      ['windows-1253', 'Γεια σου, τι κάνεις;\nΠρέπει να φύγουμε τώρα.\n'],
+      ['windows-1255', 'שלום, מה שלומך?\nאני לא יודע מה לעשות\n'],
+      ['windows-1256', 'مرحبا، كيف حالك؟\nلا أعرف ماذا أفعل\n'],
+      ['windows-1254', 'Ne yapacağımı bilmiyorum.\nÇok geç olmadan şimdi gitmemiz gerekiyor.\n'],
+      ['windows-1250', 'Cześć, jak się masz?\nMusimy iść teraz, zanim będzie za późno.\n'],
+      ['windows-1250', 'Nevím, co mám dělat.\nMusíme jít hned, než bude příliš pozdě.\n'],
+    ] as const
+    for (const [encoding, text] of samples) {
+      const encoded = encodeText(text, encoding, false)!
+      const read = decodeText(encoded)!
+      expect(isDoubtful(read) || read.text.includes('\uFFFD'), text).toBe(true)
+      expect(decodeTextAs(encoded, encoding).text).toBe(text)
+    }
+  })
+
+  it('text whose encoding is found is not doubtful', () => {
+    const samples = [
+      ['windows-1252', 'Wir müssen jetzt gehen, bevor es zu spät ist. Das Café schließt.\n'],
+      ['windows-1252', 'Où est-elle ? « Déjà vu », ça ne va pas. Ma chère sœur…\n'],
+      ['windows-1252', '¿Cómo estás? ¡No sé qué hacer, señor!\n'],
+      ['windows-1252', 'Não sei o que fazer, irmão. Você está à parte.\n'],
+      ['windows-1252', 'Þakka þér fyrir allt. Ég veit ekki hvað ég á að gera.\n'],
+      ['windows-1252', 'Jeg ved ikke, hvad jeg skal gøre på øen.\n'],
+      ['gb18030', '我们现在必须走，不然就太晚了。\n'],
+      ['big5', '我們現在必須走，不然就太晚了。\n'],
+      ['shift_jis', '手遅れになる前に行かなければ。\n'],
+      ['euc-kr', '너무 늦기 전에 지금 가야 해요.\n'],
+      ['utf-8', 'Привет\n'],
+    ] as const
+    for (const [encoding, text] of samples) {
+      const read = decodeText(encodeText(text, encoding, false)!)!
+      expect(read, text).toEqual({ text, encoding, bom: false })
+      expect(isDoubtful(read), text).toBe(false)
     }
   })
 

@@ -313,6 +313,7 @@ it('Home create cards and template counts are links to their routes', async () =
         'text',
         'music',
         'audio',
+        'subtitles',
         '3d',
       ].map((type) => `#/new/${type}`),
       '#/viewers',
@@ -1106,10 +1107,10 @@ it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => 
     (card) => card.dataset.kind,
   )
   // Image and SVG before Code & Text (owner, 2026-11-14)
-  expect(ids.slice(-8)).toEqual([
-    ...['image', 'svg', 'code', 'music', 'audio', 'scene3d', 'viewers', 'convert'],
+  expect(ids.slice(-9)).toEqual([
+    ...['image', 'svg', 'code', 'music', 'audio', 'subtitles', 'scene3d', 'viewers', 'convert'],
   ])
-  // one balanced grid: every card counts (fifteen here with 3D on: three rows of five)
+  // one balanced grid: every card counts (sixteen here with 3D on)
   expect(
     target.querySelector<HTMLElement>('.create-grid')!.style.getPropertyValue('--columns-7'),
   ).toBe(String(Math.ceil(ids.length / Math.ceil(ids.length / 7))))
@@ -1247,7 +1248,7 @@ it('Home ends with Other viewers and Batch convert, both page cards from the reg
 
 it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and Other viewers last', () => {
   const before = homeCards.filter(
-    (id) => !['movie', 'svg', 'audio', 'scene3d', 'viewers', 'convert'].includes(id),
+    (id) => !['movie', 'svg', 'audio', 'subtitles', 'scene3d', 'viewers', 'convert'].includes(id),
   )
   const moved = [before[1]!, before[0]!, ...before.slice(2)]
   localStorage.setItem(
@@ -1269,6 +1270,7 @@ it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and O
       'svg',
       ...moved.slice(7),
       'audio',
+      'subtitles',
       'scene3d',
       'viewers',
       'convert',
@@ -1499,12 +1501,12 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   }
   expect(within(target).queryByRole('button', { name: 'Move Document left' })).toBeNull()
   expect(within(target).queryByRole('button', { name: 'Move Batch convert right' })).toBeNull()
-  expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(14)
-  expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(14)
+  expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(15)
+  expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(15)
   click('Move Code & Text left')
   expect(order()).toEqual([
     ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'svg'],
-    ...['music', 'audio', 'scene3d', 'viewers', 'convert'],
+    ...['music', 'audio', 'subtitles', 'scene3d', 'viewers', 'convert'],
   ])
   click('Hide Code & Text')
   click('Move Music & Scores left')
@@ -1512,7 +1514,7 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   click('Restore')
   expect(order()).toEqual([
     ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
-    ...['svg', 'audio', 'scene3d', 'viewers', 'convert'],
+    ...['svg', 'audio', 'subtitles', 'scene3d', 'viewers', 'convert'],
   ])
   click('Hide Document')
   expect(within(target).queryByRole('button', { name: 'Move Spreadsheet left' })).toBeNull()
@@ -1522,13 +1524,13 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   target = showHome()
   expect(order()).toEqual([
     ...['sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
-    ...['svg', 'audio', 'scene3d', 'viewers', 'convert'],
+    ...['svg', 'audio', 'subtitles', 'scene3d', 'viewers', 'convert'],
   ])
   click('Hidden (1)')
   click('Restore')
   expect(order()).toEqual([
     ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
-    ...['svg', 'audio', 'scene3d', 'viewers', 'convert'],
+    ...['svg', 'audio', 'subtitles', 'scene3d', 'viewers', 'convert'],
   ])
 })
 

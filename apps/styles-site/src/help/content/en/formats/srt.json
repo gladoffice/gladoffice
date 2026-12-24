@@ -54,7 +54,7 @@
           "text": "File › Save As… › WebVTT Subtitles (.vtt) converts the file. The times get a `.` before the milliseconds, the cue numbers are dropped, and `<i>`, `<b>` and `<u>` are kept; other tags such as `<font>` are dropped.",
           "src": [
             "docs/spec/conversions.md §5 Subtitles",
-            "packages/platform/src/subtitles.ts srtToVtt",
+            "packages/subtitles-core/src/document.ts convertText",
             "apps/web/src/i18n/en.ts saveFormat_vtt"
           ]
         }
@@ -69,7 +69,7 @@
         "docs/spec/video.md › 10. Captions (Timeline, Subtitle files)",
         "packages/artboard/src/i18n/en.ts Import subtitles…, Export subtitles (.srt)",
         "packages/artboard/src/components/video/captions-io.ts",
-        "packages/platform/src/subtitles.ts readSubtitles cleanLine"
+        "packages/subtitles-core/src/cues.ts cleanLine"
       ]
     },
     {

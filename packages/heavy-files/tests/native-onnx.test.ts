@@ -143,6 +143,40 @@ describe('native ONNX session', () => {
     expect(calls).toEqual([{ cmd: 'native_onnx_release', meta: { session: 9 } }])
   })
 
+  it('keeps outputs with their session as feeds of later runs, and sends only the rest', async () => {
+    const { invoke, calls } = echoRuntime()
+    const session = await NativeSession.create(invoke, new Uint8Array(1))
+    const a = new NativeTensor('float32', Float32Array.from([1]), [1])
+    await session.run({ a }, { keep: { cache: 'step' }, outputs: ['out_b'] })
+    expect(calls[1]!.meta).toMatchObject({ keep: { cache: 'step' }, outputs: ['out_b'] })
+    const b = new NativeTensor('float32', Float32Array.from([2]), [1])
+    const sent: Uint8Array[] = []
+    const echo: NativeInvoke = async (cmd, bytes, meta) => {
+      if (cmd !== 'native_onnx_run') return invoke(cmd, bytes, meta)
+      sent.push(bytes)
+      calls.push({ cmd, meta })
+      return frame({ outputs: [], ms: 1 })
+    }
+    await (await NativeSession.create(echo, new Uint8Array(1))).run({ a: session.kept('step'), b })
+    expect((calls.at(-1)!.meta as { inputs: unknown }).inputs).toEqual([
+      { name: 'a', kept: { session: 7, name: 'step' } },
+      { name: 'b', dtype: 'float32', dims: [1], offset: 0, length: 4 },
+    ])
+    expect(sent.map((bytes) => bytes.length)).toEqual([4])
+  })
+
+  it('opens on the processor when asked for it, and says which provider runs', async () => {
+    const { invoke, calls } = echoRuntime()
+    const cpu: NativeInvoke = async (cmd, bytes, meta) => {
+      if (cmd !== 'native_onnx_load') return invoke(cmd, bytes, meta)
+      calls.push({ cmd, meta })
+      return json({ session: 9, provider: 'cpu', inputs: [], outputs: [] })
+    }
+    const session = await nativeOrt(cpu, ['cpu']).InferenceSession.create(new Uint8Array(1))
+    expect(session.provider).toBe('cpu')
+    expect(calls).toEqual([{ cmd: 'native_onnx_load', meta: { providers: ['cpu'] } }])
+  })
+
   it('opens the model again, once, when the app closed its session', async () => {
     const { invoke, calls } = echoRuntime()
     let closed = true
@@ -217,7 +251,11 @@ describe('the page serves a worker its native calls', () => {
   })
 
   /** the page in a desktop app whose ONNX Runtime has `providers` */
-  async function inApp(providers: string[], unorm8?: boolean) {
+  async function inApp(
+    providers: string[],
+    unorm8?: boolean,
+    { keep, cpu }: { keep?: boolean; cpu?: boolean } = {},
+  ) {
     vi.resetModules()
     let session = 0
     // the desktop app's native compute (its compute port, platform's native-compute.ts)
@@ -230,7 +268,7 @@ describe('the page serves a worker its native calls', () => {
       ...(await load<typeof import('@gladoffice/platform/native-compute')>()),
       nativeCaps: async () => ({
         version: 1,
-        onnx: { providers, unorm8 },
+        onnx: { providers, unorm8, keep },
         sheets: false,
         libreoffice: null,
       }),
@@ -243,7 +281,7 @@ describe('the page serves a worker its native calls', () => {
       postMessage: (message: never) => void posted.push(message),
       terminate: terminated,
     } as unknown as Worker
-    serve(worker)
+    serve(worker, { cpu })
     await vi.waitFor(() => expect(posted).toHaveLength(1))
     return { invoke, port: posted[0]!.port, unorm8: posted[0]!.unorm8, worker, terminated }
   }
@@ -285,6 +323,13 @@ describe('the page serves a worker its native calls', () => {
 
   it('in the desktop app with only the CPU, says there is none', async () => {
     expect((await inApp(['cpu'])).port).toBeNull()
+  })
+
+  it('serves a worker that runs on the processor too, unless the app cannot keep values', async () => {
+    const { port } = await inApp(['cpu'], true, { keep: true, cpu: true })
+    expect(port).not.toBeNull()
+    port!.close()
+    expect((await inApp(['cuda', 'cpu'], true, { cpu: true })).port).toBeNull()
   })
 
   it('in the desktop app, hands the worker a port to the ONNX commands only', async () => {

@@ -26,6 +26,7 @@ export type AgentDomain =
   | 'scene3d'
   | 'svg'
   | 'audio'
+  | 'subtitles'
   | 'image'
   | 'viewer'
   /** the shell conversation: Home and tabs without an agent surface (docs/spec/shell.md, Agent dock) */

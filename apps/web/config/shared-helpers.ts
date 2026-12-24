@@ -79,9 +79,12 @@ export const editorHelpers =
  * 682 of 680, the hex viewer 651 of 650); no existing chunk is shared by those four openings
  * alone (op-catalog would bring 2.6 KB into the video viewer's), so it is an exception to "a
  * new lazy module joins an existing chunk" (AGENTS.md, pitfall 9). The four load it with
- * their opening at the same level: a request more, no round trip more.
+ * their opening at the same level: a request more, no round trip more. The Subtitle editor opens
+ * with it too, and the keep-alive of a long save (`with-beat`, about 0.1 KB), which Audio opens
+ * with and the Subtitle editor's question before a save shares, joins it: on its own it was a
+ * request more in Audio's first open.
  */
-export const playbackReport = /\/packages\/platform\/src\/playback\.ts$/
+export const playbackReport = /\/packages\/platform\/src\/(?:playback|with-beat)\.ts$/
 
 /**
  * The `render` tool's catalog entry (`@gladoffice/platform/agent-render-tool`, under 0.5 KB)

@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Subtitle files in and out of a video document (docs/spec/video.md, 10): Import subtitles
 // on the Captions row and an .srt or .vtt dropped on the canvas replace the captions (after
-// a confirmation when there are any); Export subtitles saves them through the host.
+// a confirmation when there are any), as does a transcript of the video's speech; Export
+// subtitles saves them through the host.
 import { t } from '../../i18n'
 import { editor } from '../../store/editorStore.svelte'
 import { exportStem } from '../../utils/first-title'
 import { replaceCaptions } from '../../video/ops'
-import { readSubtitles, type SubtitleCue } from '@gladoffice/platform/subtitles'
+import type { ResolvedTranscript } from '../../agent/op-common'
+import { readSubtitles, type SubtitleCue } from '@gladoffice/subtitles-core'
 import { captionsFile, SUBTITLE_TYPES, type SubtitleFormat } from '../../video/subtitles'
 import { choiceDialog, toast } from '../overlays.svelte'
 
@@ -46,6 +48,17 @@ export async function importSubtitles(file: File): Promise<boolean> {
     }),
   )
   return true
+}
+
+/** A transcript into the captions as one undo step (docs/spec/stt.md, 4); null: nothing was heard. */
+export function applyTranscript(result: ResolvedTranscript | null): void {
+  if (!result?.cues.length) return toast(t('No speech was heard in this video.'))
+  replaceCaptions(result.cues, result.within)
+  toast(
+    t('{count, plural, one {Transcribed # caption} other {Transcribed # captions}}', {
+      count: result.cues.length,
+    }),
+  )
 }
 
 /** the captions as a subtitle file, named after the document */

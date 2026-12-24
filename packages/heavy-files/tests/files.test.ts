@@ -61,6 +61,18 @@ describe('heavy file folders', () => {
     )
   })
 
+  it('the dev server answers a model by its name after the hash, folders included', () => {
+    const [base, small] = ['base', 'small'].map((name) => {
+      writeFileSync(join(dir, name), name)
+      return join(dir, name)
+    })
+    const models = modelFiles(() => ({ 'stt/base/a.onnx': base!, 'stt/small/a.onnx': small! }))
+    expect([...models.dev.served()].map(([name, bytes]) => [name, String(bytes)])).toEqual([
+      ['stt/base/a.onnx', 'base'],
+      ['stt/small/a.onnx', 'small'],
+    ])
+  })
+
   it('a folder with nothing to serve is empty and writes nothing', () => {
     const none = heavyFolder('tts', () => ({}))
     expect(none.folder()).toBe('')
