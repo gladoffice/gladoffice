@@ -397,6 +397,8 @@ export class EditorState {
     join: Step | null
     /** the layer's pixels outside the canvas where the frame puts them now (Pixels outside the canvas) */
     outside?: Outside
+    /** no pixel of the layer would be kept at the frame: the commit cancels */
+    stays?: boolean
   } | null>(null)
   /** a drag of the Move tool (`rotate`: just outside a corner of the frame); `duplicate`: an Alt-drag without a selection, the layer duplicated once the pointer moves */
   grab: {

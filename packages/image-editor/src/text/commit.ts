@@ -5,7 +5,7 @@
 // `box` carries what a pack's Text options add (vertical text, stroke, shadow) and the CSS the
 // live text box gets for it.
 import { fontExtents } from '@gladoffice/ui/css-baseline'
-import type { Step, TileEdit } from '../history'
+import { weightOf, type Step, type TileEdit } from '../history'
 import type { Layer, Pixels } from '../pixels'
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import {
@@ -394,7 +394,7 @@ function redraw(
   const tiles = edit.finish()
   const step: Step = {
     label,
-    bytes: tiles?.bytes ?? 0,
+    ...weightOf(tiles),
     undo: () => {
       tiles?.undo()
       Object.assign(layer, before)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Undo and redo (docs/spec/image-editor.md, Document): pixel edits keep only the 64 × 64
 // tiles they touched, before and after; layer changes are steps of their own. At most
-// `maxSteps` steps and `maxBytes` of tiles are kept; the oldest go first.
+// `maxSteps` steps and `maxBytes` are kept; the oldest go first.
 import type { Key } from './i18n'
 import type { Pixels } from './pixels'
 
@@ -10,8 +10,10 @@ export const TILE = 64
 export interface Step {
   undo(): void
   redo(): void
-  /** memory the step holds, in bytes */
+  /** memory the step alone holds, in bytes */
   bytes: number
+  /** whole buffers it holds that other steps may hold too: the history counts each once */
+  holds?: readonly ArrayBufferLike[]
   /** its name, a dictionary key (the tool or command: Brush, Crop, Merge down…) */
   label: Key
   /** shown before the name, as "AI: Levels" (a step the AI made, `PictureDoc.group`) */
@@ -21,6 +23,12 @@ export interface Step {
   /** the selection before and after the step (`PictureDoc.record` adds it; undo and redo restore it) */
   selection?: readonly [before: Uint8Array | null, after: Uint8Array | null]
 }
+
+/** the memory of `steps` made one */
+export const weightOf = (...steps: (Step | null | undefined)[]) => ({
+  bytes: steps.reduce((sum, s) => sum + (s?.bytes ?? 0), 0),
+  holds: steps.flatMap((s) => s?.holds ?? []),
+})
 
 export class History {
   /** The state before the oldest retained step, without keeping evicted pixel tiles alive. */
@@ -51,7 +59,8 @@ export class History {
     return this.done.length
   }
   get bytes(): number {
-    return this.done.reduce((sum, s) => sum + s.bytes, 0)
+    const { bytes, holds } = weightOf(...this.done)
+    return [...new Set(holds)].reduce((sum, b) => sum + b.byteLength, bytes)
   }
   /** every step kept, oldest first: the done ones, then the undone ones */
   get steps(): readonly Step[] {
@@ -97,12 +106,9 @@ export class History {
     this.revisions.set(step, ++this.nextRevision)
     this.done.push(step)
     this.undone = []
-    let bytes = this.bytes
-    while (this.done.length > this.maxSteps || (bytes > this.maxBytes && this.done.length > 1)) {
-      const evicted = this.done.shift()!
-      bytes -= evicted.bytes
-      this.baseRevision = this.revisions.get(evicted)!
-    }
+    // the newest two stay whatever they weigh: a crop of a large picture and the Move after it
+    while (this.done.length > this.maxSteps || (this.done.length > 2 && this.bytes > this.maxBytes))
+      this.baseRevision = this.revisions.get(this.done.shift()!)!
   }
   undo(): boolean {
     if (!this.mayWrite()) return false

@@ -103,6 +103,21 @@ describe('history', () => {
     expect(big.size).toBe(2)
   })
 
+  it('a buffer several steps hold counts once, and the newest two steps stay whatever they weigh', () => {
+    const steps = new History(10, 100)
+    const [a, b, c] = [30, 30, 30].map((n) => new ArrayBuffer(n))
+    const push = (bytes: number, ...holds: ArrayBuffer[]) =>
+      steps.push({ label: 'move', bytes, holds, undo() {}, redo() {} })
+    push(0, a!, b!)
+    push(0, b!, c!)
+    push(5, c!, a!)
+    expect([steps.size, steps.bytes]).toEqual([3, 95])
+    push(1000, a!)
+    expect(steps.size).toBe(2)
+    push(1000, b!)
+    expect(steps.size).toBe(2)
+  })
+
   it('layer changes undo and redo', () => {
     const doc = new PictureDoc(8, 8)
     doc.addLayer(blank(8, 8), 'Two')

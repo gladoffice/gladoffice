@@ -8,7 +8,7 @@ import type { FilterDef, FilterValues } from './filters/def'
 import type { TileEdit } from './history'
 import type { Key } from './i18n'
 import { beyond, blank, over, type Layer, type Pixels } from './pixels'
-import { liftPixels, placePixels, transformPixels, type Box, type Quad } from './transform'
+import { boxQuad, liftPixels, placePixels, transformPixels, type Box, type Quad } from './transform'
 
 /** the largest picture any engine edits (src/doc.ts, editorLimits) */
 export const LARGEST = { side: 8192, area: 50_000_000 }
@@ -63,25 +63,40 @@ const union = (a: Box, b: Box): Box => [
   Math.max(a[3], b[3]),
 ]
 
-/** one side [lo, hi) grown from the canvas side [0, size) no further than `most` in all */
-function capSide(lo: number, hi: number, size: number, most: number): [number, number] {
-  const room = Math.max(0, Math.floor(most) - size)
-  const before = Math.max(0, -lo)
-  const after = Math.max(0, hi - size)
-  if (before + after <= room) return [Math.min(0, lo), Math.max(size, hi)]
-  const b = Math.min(before, Math.max(Math.ceil(room / 2), room - after))
-  return [-b, size + Math.min(after, room - b)]
+/** the largest whole number up to `most` that `fits`, as every smaller one does; 0 when none does */
+function largest(most: number, fits: (n: number) => boolean): number {
+  let [lo, hi] = [0, most]
+  while (lo < hi) {
+    const n = Math.ceil((lo + hi) / 2)
+    if (fits(n)) lo = n
+    else hi = n - 1
+  }
+  return lo
 }
 
 /**
  * The one rule for how far a layer reaches past its canvas: the box round the canvas and `box`,
- * whole while it is within `most`, else cut to it. Every step that sets an outside, and every
- * reader, goes through it (`splitWhole`), so what the editor holds opens again as it was.
+ * whole while it is within `most`, else cut from the sides farthest from the canvas. Every
+ * step that sets an outside, and every reader, goes through it (`splitWhole`), so what the
+ * editor holds opens again as it was.
  */
 export function keptBox(box: Box, width: number, height: number, most = LARGEST_LAYER): Box {
-  const [x0, x1] = capSide(box[0], box[2], width, Math.min(most.side, most.area / height))
-  const [y0, y1] = capSide(box[1], box[3], height, Math.min(most.side, most.area / (x1 - x0)))
-  return [x0, y0, x1, y1]
+  // how far the box goes past each edge, an axis held to the side first, then both to the area
+  const past = (n: number) => Math.min(most.side, Math.max(0, n))
+  const along = (size: number, before: number, after: number) => {
+    const reach = (r: number) => size + Math.min(r, before) + Math.min(r, after)
+    const r = largest(Math.max(before, after), (n) => reach(n) <= most.side)
+    return [Math.min(r, before), Math.min(r, after)] as const
+  }
+  const [l, r] = along(width, past(-box[0]), past(box[2] - width))
+  const [t, b] = along(height, past(-box[1]), past(box[3] - height))
+  const at = (n: number) => [l, t, r, b].map((side) => Math.min(n, side)) as Box
+  const n = largest(Math.max(l, t, r, b), (n) => {
+    const [l, t, r, b] = at(n)
+    return (width + l + r) * (height + t + b) <= most.area
+  })
+  const cut = at(n)
+  return [0 - cut[0], 0 - cut[1], width + cut[2], height + cut[3]]
 }
 
 /** the box round `quad` on whole pixels */
@@ -215,8 +230,10 @@ export function withOutside(edit: TileEdit, layer: Layer, after: Outside | undef
         ...step,
         // both: the step that made `before` may be gone from the history (its oldest steps
         // dropped) or never there (a file's own), and this one still holds it
-        bytes:
-          step.bytes + (after?.pixels.data.byteLength ?? 0) + (before?.pixels.data.byteLength ?? 0),
+        holds: [
+          ...(step.holds ?? []),
+          ...[before, after].flatMap((o) => (o ? [o.pixels.data.buffer] : [])),
+        ],
         undo: () => (step.undo(), set(before)),
         redo: () => (step.redo(), set(after)),
       }
@@ -322,7 +339,8 @@ export const reachesOut = (layer: Holder, q: Quad): boolean =>
 /**
  * `box`'s selected pixels of `layer` moved onto `quad` inside `edit` (all of the layer touched
  * already), its outside too, as the Move tool commits them (the AI's move, transform, Align and
- * Flip); returns the moved selection
+ * Flip); returns the moved selection, or null when the layer stays where it is, as all of it
+ * would land past what a layer keeps
  */
 export function moveInEdit(
   edit: TileEdit,
@@ -330,7 +348,7 @@ export function moveInEdit(
   mask: Uint8Array | null,
   box: Box,
   quad: Quad,
-): Uint8Array {
+): Uint8Array | null {
   const p = layer.pixels
   if (!reachesOut(layer, quad)) return transformPixels(p, mask, box, quad)
   const r = transformWhole(
@@ -343,6 +361,7 @@ export function moveInEdit(
     false,
     false,
   )
+  if (!r) return null
   withOutside(edit, layer, r.outside)
   return r.moved
 }
@@ -351,7 +370,8 @@ export function moveInEdit(
  * The Move tool's transform of a layer that reaches past the canvas (it has an outside, or the
  * frame leaves the canvas): the selected pixels (the whole box without a selection) of the
  * layer made of `base` (its canvas pixels before the move) and `outside` move from `box` onto
- * `quad`. Writes the canvas part into `p`; returns the new outside and the moved selection.
+ * `quad`. Writes the canvas part into `p`; returns the new outside and the moved selection, or
+ * null, nothing written, when no pixel of the layer would be kept.
  */
 function transformWhole(
   p: Pixels,
@@ -363,9 +383,29 @@ function transformWhole(
   copy: boolean,
   nearest: boolean,
   fill: Fill = 0,
-): { outside?: Outside; moved: Uint8Array } {
+): { outside?: Outside; moved: Uint8Array } | null {
   const { width, height } = p
   const before = { pixels: { width, height, data: base }, ...(outside ? { outside } : {}) }
+  const landed = (whole: Whole, moved: Uint8Array) => {
+    const split = splitWhole(whole, width, height, fill)
+    if (!contentBounds(split) && contentBounds(before)) return null
+    p.data.set(split.pixels.data)
+    return { ...(split.outside ? { outside: split.outside } : {}), moved }
+  }
+  const to = quadBounds(quad)
+  const [dx, dy] = [quad[0][0] - box[0], quad[0][1] - box[1]]
+  // a layer moved by whole pixels is copied: what sampling gives, at a fraction of its time
+  if (
+    !mask &&
+    !fill &&
+    Number.isInteger(dx) &&
+    Number.isInteger(dy) &&
+    quad.every(([x, y], i) => x === boxQuad(box)[i]![0] + dx && y === boxQuad(box)[i]![1] + dy)
+  ) {
+    const [x0, y0, x1, y1] = keptBox(to, width, height)
+    const { pixels } = wholeLayer(before, fill, [x0 - dx, y0 - dy, x1 - dx, y1 - dy])
+    return landed({ x: x0, y: y0, pixels }, new Uint8Array(width * height))
+  }
   const from = wholeLayer(before, fill)
   let wideMask: Uint8Array | null = null
   if (mask) {
@@ -383,7 +423,6 @@ function transformWhole(
     [box[0] - from.x, box[1] - from.y, box[2] - from.x, box[3] - from.y],
     copy,
   )
-  const to = quadBounds(quad)
   // without a selection `box` holds all the layer has, so where it was takes no room
   const rest = mask || fill ? union(wholeBox(before), to) : to
   const work = keptBox(rest, width, height)
@@ -402,15 +441,13 @@ function transformWhole(
     undefined,
     nearest,
   )!
-  const split = splitWhole(whole, width, height, fill)
-  p.data.set(split.pixels.data)
   const moved = new Uint8Array(width * height)
   for (let y = 0; y < height; y++)
     moved.set(
       movedWide.subarray((y - whole.y) * w - whole.x, (y - whole.y) * w - whole.x + width),
       y * width,
     )
-  return { ...(split.outside ? { outside: split.outside } : {}), moved }
+  return landed(whole, moved)
 }
 
 /** what the Move tool moves (the editor's `moving`): its layer, the layer's pixels before the move, and the frame */
@@ -421,6 +458,8 @@ interface Moving {
   box: Box
   copy: boolean
   outside?: Outside
+  /** no pixel of the layer would be kept at the frame: it stays, and the commit cancels */
+  stays?: boolean
 }
 
 /**
@@ -435,10 +474,12 @@ export function movedOut(
   nearest: boolean,
 ): Uint8Array | null {
   delete moving.outside
+  delete moving.stays
   const { layer, base, mask, box, copy } = moving
+  const { width, height } = layer.pixels
   if (!reachesOut(layer, quad)) return null
   const fill = fillOf(doc, layer)
-  const { outside, moved } = transformWhole(
+  const made = transformWhole(
     layer.pixels,
     base,
     layer.outside,
@@ -449,8 +490,12 @@ export function movedOut(
     nearest,
     fill,
   )
-  if (outside) moving.outside = outside
-  return moved
+  if (!made) {
+    moving.stays = true
+    return mask ?? new Uint8Array(width * height)
+  }
+  if (made.outside) moving.outside = made.outside
+  return made.moved
 }
 
 beyond.code = { contentBounds, mergeOutside, movedOut, withOutside }

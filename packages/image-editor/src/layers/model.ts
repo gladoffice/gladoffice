@@ -4,7 +4,7 @@
 // layers, each one undo step with a name. The stack is flat, bottom first; a group sits right
 // above its layers, which name it as `parent` (see `Layer` in `src/pixels.ts`).
 import { makeLayer, type FullModel, type PictureDoc } from '../doc'
-import type { Step } from '../history'
+import { weightOf, type Step } from '../history'
 import type { Key } from '../i18n'
 import { mergeOutside } from '../outside'
 import { blank, clone, type BlendMode, type Layer, type LayerStyle, type Pixels } from '../pixels'
@@ -48,6 +48,7 @@ export function restructure(
   const after = snapshot()
   doc.record({
     label,
+    ...weightOf(pixels),
     bytes: bytes + (pixels?.bytes ?? 0),
     undo: () => {
       pixels?.undo()

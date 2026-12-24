@@ -166,6 +166,7 @@ async function placeLayer(
   if (!e) return null
   e.touchAll()
   const moved = moveInEdit(e, layer, mask, box, quad)
+  if (!moved) return null
   if (!mask && layer.shape) shapeMoves.map?.(doc, e, box, quad, layer)
   else if (!mask && layer.text && !shapeMoves.text?.(doc, e, box, quad, layer)) withShape(e, layer)
   doc.commit(e)

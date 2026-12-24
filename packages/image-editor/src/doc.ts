@@ -3,7 +3,7 @@
 // one, the selection and the history. Layer objects stay the same across undo and redo,
 // so a tile step can always find its buffer.
 import type { Decoded } from './codec'
-import { History, TileEdit, type Step } from './history'
+import { History, TileEdit, weightOf, type Step } from './history'
 import type { Key } from './i18n'
 import {
   beyond,
@@ -55,6 +55,12 @@ export const fitScale = (width: number, height: number, limits = LIMITS): number
     1,
     limits.side / Math.max(width, height, 1),
     Math.sqrt(limits.area / Math.max(width * height, 1)),
+  )
+
+/** the buffers of layers' pixels, those outside the canvas too */
+const buffersOf = (list: readonly { pixels: Pixels; outside?: Outside | undefined }[]) =>
+  list.flatMap(({ pixels, outside }) =>
+    [pixels, ...(outside ? [outside.pixels] : [])].map((p) => p.data.buffer),
   )
 
 let nextId = 1
@@ -317,7 +323,7 @@ export class PictureDoc {
     const start = () => set({ width: first.width, height: first.height, layers }, null)
     if (this.grouped) {
       const selection = this.selection
-      this.structural('newImage', start, () => set(before, selection), first.data.byteLength)
+      this.structural('newImage', start, () => set(before, selection), buffersOf(layers))
       return
     }
     start()
@@ -366,6 +372,7 @@ export class PictureDoc {
       label: step.label,
       ...(step.prefix ? { prefix: step.prefix } : {}),
       ...(step.noPixels ? { noPixels: true } : {}),
+      ...weightOf(step),
       bytes: step.bytes + (after && after !== before ? after.byteLength : 0),
       selection: [before, after],
       undo: () => {
@@ -442,7 +449,7 @@ export class PictureDoc {
       label,
       ...(prefix ? { prefix } : {}),
       ...(steps.every((s) => s.noPixels) ? { noPixels: true } : {}),
-      bytes: steps.reduce((sum, s) => sum + s.bytes, 0),
+      ...weightOf(...steps),
       undo: () => {
         for (const s of [...steps].reverse()) s.undo()
       },
@@ -507,7 +514,7 @@ export class PictureDoc {
     const joined = this.withSelection(
       {
         label: step.label,
-        bytes: step.bytes + next.bytes,
+        ...weightOf(step, next),
         undo: () => {
           next.undo()
           step.undo()
@@ -536,13 +543,19 @@ export class PictureDoc {
   }
 
   /** a structural change as one step: `apply` does it, `revert` undoes it */
-  private structural(label: Key, apply: () => void, revert: () => void, bytes = 0): void {
+  private structural(
+    label: Key,
+    apply: () => void,
+    revert: () => void,
+    holds: Step['holds'] = [],
+  ): void {
     if (!this.mayWrite()) return
     this.settle()
     apply()
     this.record({
       label,
-      bytes,
+      bytes: 0,
+      holds,
       undo: () => {
         revert()
         this.active = Math.min(this.active, this.layers.length - 1)
@@ -565,7 +578,7 @@ export class PictureDoc {
         this.layers.splice(this.layers.indexOf(layer), 1)
         this.active = previous
       },
-      pixels.data.byteLength,
+      buffersOf([layer]),
     )
     return layer
   }
@@ -596,7 +609,7 @@ export class PictureDoc {
         this.layers.splice(i, 0, layer)
         this.active = i
       },
-      layer.pixels.data.byteLength,
+      buffersOf([layer]),
     )
   }
   moveLayer(from: number, to: number): void {
@@ -657,7 +670,8 @@ export class PictureDoc {
     this.active = i - 1
     this.record({
       label: 'mergeDown',
-      bytes: (step?.bytes ?? 0) + top.pixels.data.byteLength,
+      bytes: step?.bytes ?? 0,
+      holds: [...(step?.holds ?? []), ...buffersOf([top])],
       undo: () => {
         step?.undo()
         this.layers.splice(i, 0, top)
@@ -739,10 +753,7 @@ export class PictureDoc {
           before.layers,
           selection !== undefined ? before.selection : null,
         ),
-      [...before.layers, ...next].reduce(
-        (sum, l) => sum + l.pixels.data.byteLength + (l.outside?.pixels.data.byteLength ?? 0),
-        0,
-      ),
+      buffersOf([...before.layers, ...next]),
     )
   }
 

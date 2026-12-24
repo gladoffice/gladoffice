@@ -652,6 +652,7 @@ async function other(
       if (!e) return ''
       e.touchAll()
       const moved = moveInEdit(e, layer, doc.selection, box, quad)
+      if (!moved) throw fail('too large: too far from the canvas to keep', def, 'out_of_range')
       if (text && def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad, layer))
         withShape(e, layer)
       doc.commit(e)

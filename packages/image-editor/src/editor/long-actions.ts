@@ -20,7 +20,7 @@ import { draw } from './canvas'
 import { choose } from './commands'
 import type { EditorState } from './state.svelte'
 import { textClick } from './text.svelte'
-import { mapShape, renderTransform, startTransform } from './transform'
+import { cancelTransform, mapShape, renderTransform, startTransform } from './transform'
 
 /** Patch: the selection takes the texture under the dragged outline, blended at its edge */
 export async function finishPatch(
@@ -301,15 +301,26 @@ export function nudgePixels(ed: EditorState, layer: Layer, dx: number, dy: numbe
   const mask = run ? run.mask : doc.selection
   const started = startTransform(ed, 'move', false, false, layer, mask)
   if (!started) return
-  const quad = started.quad.map(([x, y]) => [x + ox + dx, y + oy + dy]) as Quad
-  ed.moving = { ...started, quad }
-  renderTransform(ed)
-  const { edit } = started
-  withOutside(edit, layer, ed.moving?.outside)
+  let offset: readonly [number, number] = [ox + dx, oy + dy]
+  const place = () => {
+    const quad = started.quad.map(([x, y]) => [x + offset[0], y + offset[1]]) as Quad
+    ed.moving = { ...started, quad }
+    renderTransform(ed)
+    return ed.moving
+  }
+  let placed = place()
+  // nothing of the layer would be kept there: it stays where the run had brought it
+  if (placed.stays) {
+    if (!run) return cancelTransform(ed)
+    offset = run.offset
+    placed = place()
+  }
+  const { quad, edit, outside } = placed
+  withOutside(edit, layer, outside)
   ed.moving = null
   mapShape(ed, layer, edit, started.box, quad, started.mask)
   const step = doc.commitInto(edit)
-  ed.nudged = { time: performance.now(), step, layer, offset: [ox + dx, oy + dy], mask }
+  ed.nudged = { time: performance.now(), step, layer, offset, mask }
 }
 
 /** the Move tool's double-click on text layer `i`: the Text tool opens its box (Tools › Move, Double-click on a text) */

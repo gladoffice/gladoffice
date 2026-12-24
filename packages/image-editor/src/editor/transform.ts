@@ -140,8 +140,11 @@ export function commitTransform(ed: EditorState) {
   // a commit during a drag (Enter, Apply, a step) applies the frame where it is now
   if (ed.grab) renderTransform(ed)
   const { edit, quad, box, join, mask, layer, outside } = ed.moving
-  // every adjustment stepped back: nothing to apply
-  if (quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1]))
+  // every adjustment stepped back, or a frame no pixel can be kept at: nothing to apply
+  if (
+    ed.moving.stays ||
+    quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1])
+  )
     return cancelTransform(ed)
   ed.moving = null
   ed.grab = null

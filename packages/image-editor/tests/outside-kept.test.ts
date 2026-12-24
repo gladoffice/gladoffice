@@ -2,6 +2,7 @@
 // How far a layer reaches past the canvas (docs/spec/image-editor.md, Pixels outside the
 // canvas › Limit): one rule for every step, writer and reader.
 import { describe, expect, it } from 'vitest'
+import { applyImageOps } from '../src/agent'
 import { PictureDoc } from '../src/doc'
 import {
   gladImageEntries,
@@ -156,6 +157,43 @@ describe('how far a layer reaches past the canvas', () => {
     // the canvas's corner shows what was 10 px to its left: x = 1990
     expect([...doc.layer.pixels.data.subarray(0, 4)]).toEqual([1990 % 256, 1990 >> 8, 0, 255])
     expect(contentBounds(doc.layer)).toEqual([-1990, 0, 2010, 30])
+  })
+
+  it('a crop is undone after a Move, however large the picture', () => {
+    const doc = new PictureDoc(4000, 30, marked(4000, 30))
+    // a limit the crop alone goes past
+    Object.assign(doc.history, { maxBytes: 1000 })
+    crop(doc, [2000, 0, 2100, 30])
+    move(doc, 10, 0)
+    doc.undo()
+    doc.undo()
+    expect([doc.width, doc.layer.outside]).toEqual([4000, undefined])
+    expect(seen(doc.layer)).toEqual(marksAt(4000, 30, 0, 0))
+  })
+
+  it('a box over the limit is cut from its farthest sides, a near one whole', () => {
+    // 12,000 px to the right and 1,000 down of 8,192 × 6,100: the right side gives way alone
+    const [x0, y0, x1, y1] = keptBox([-100, 0, 20_192, 7100], 1500, 1500)
+    expect([x0, y0, y1]).toEqual([-100, 0, 7100])
+    expect((x1 - x0) * (y1 - y0)).toBeGreaterThan(LARGEST_LAYER.area - 7100)
+  })
+
+  it('a layer no part of which could be kept stays where it is', async () => {
+    const doc = new PictureDoc(8000, 4000, marked(8000, 4000))
+    crop(doc, [0, 0, 100, 100])
+    const before = doc.layer.outside
+    const { failure } = (await applyImageOps(doc, [{ op: 'move', dx: 4000, dy: 4000 }])) as {
+      failure?: unknown
+    }
+    expect(failure).toBeUndefined()
+    const kept = doc.layer.outside
+    const refused = await applyImageOps(doc, [
+      { op: 'move', dx: 4000, dy: 4000 },
+      { op: 'move', dx: 4000, dy: 4000 },
+    ])
+    expect(JSON.stringify(refused)).toContain('too far from the canvas')
+    expect(doc.layer.outside).toBe(kept)
+    expect(kept).not.toBe(before)
   })
 
   it('a move past the limit cuts what lies past it alone, and the file opens with the rest', () => {

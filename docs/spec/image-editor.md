@@ -161,7 +161,8 @@ down as the app does`; test depth, 2026-11-19).
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
   touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
-  256 MB. Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
+  256 MB, a buffer that several steps hold counted once; the newest two steps stay whatever
+  they weigh. Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
   panel lists them (History panel, below). While an operation is pending (a free
   transform, a crop frame, a warp, an outline), Ctrl/⌘+Z steps back inside it first and
   never undoes a step before it (Pending operations, below).
@@ -1117,7 +1118,9 @@ released before the code has loaded waits for it and keeps what left the canvas`
 - **Limit** (memory): one rule, `keptBox` in `src/outside.ts`. A layer's box, the canvas
   included, is kept whole up to twice the largest picture any engine edits: 16,384 px a side
   and 100 megapixels (`LARGEST_LAYER`), on every device alike, as a file moves between them.
-  What a step puts past that is dropped when it lands, the room shared between the two ends.
+  What a step puts past that is dropped when it lands, from the sides farthest from the
+  canvas. A move or a transform that would leave nothing of the layer is refused: the layer
+  stays where it is (the frame is cancelled; the AI's op says it is too large).
   Every step that sets an outside and every reader (PSD, `.gladimage`) cuts through it
   (`splitWhole`) and no writer has a bound of its own, so what the editor holds, a file holds
   and opens again. A crop or a smaller canvas never makes the box larger, so it never deletes
@@ -1126,12 +1129,16 @@ layer’s box is kept whole within twice the largest picture, else cut to it, th
 in it`, `random crops, moves and undo keep every pixel, and .gladimage and PSD open with the
 same`, `a large crop saves a .gladimage and a PSD that open with every cropped pixel`, `Move
 after a large crop moves the picture, not a cut of it stretched`, `a move past the limit cuts
-what lies past it alone, and the file opens with the rest`. Each step counts both outsides
-  it holds, the one it replaces and the one it sets (the step that made the first may be gone,
-  or it came with the file), so the history's memory limit (Document) covers them; an outside
-  two steps hold is counted twice, an upper bound. Acceptance: `a crop keeps what the old
-canvas kept, however far past the new edge`, `a step counts both the outside it replaces
-and the one it sets against the history’s memory`.
+what lies past it alone, and the file opens with the rest`, `a box over the limit is cut from
+its farthest sides, a near one whole`, `a layer no part of which could be kept stays where it
+is`, `a nudge that would leave nothing of the layer keeps the run’s last place and its step`, `a
+crop is undone after a Move, however large the picture`. Each step holds both
+  outsides, the one it replaces and the one it sets (the step that made the first may be gone,
+  or it came with the file), and the history's memory limit (Document) counts each once over
+  all its steps. Acceptance: `a crop keeps what the old canvas kept, however far past the new
+edge`, `the history counts the outside a step replaces and the one it sets, each once`, `a
+buffer several steps hold counts once, and the newest two steps stay whatever they weigh`
+  (`tests/core.test.ts`).
 - **Move and free transform** without a selection take the whole layer: the frame is the
   box round its content outside the canvas included, and the pixels the frame takes past an
   edge are kept. Moving a layer off the canvas and back brings every pixel back. With a

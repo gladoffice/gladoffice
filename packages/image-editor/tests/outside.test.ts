@@ -8,7 +8,7 @@ import { applyImageOps, imageOpCatalogBody } from '../src/agent'
 import type { ApplyEnv } from '../src/agent/apply'
 import { makeLayer, PictureDoc } from '../src/doc'
 import { decodePsd, encodePsd } from '../src/formats/psd'
-import { contentBounds } from '../src/outside'
+import { LARGEST_LAYER, contentBounds } from '../src/outside'
 import { canvasSize } from '../src/size/canvas'
 import { fitCanvas } from '../src/size/fit'
 import { readImage } from '../src/agent/read'
@@ -145,14 +145,19 @@ describe('pixels outside the canvas', () => {
     expect(contentBounds(doc.layers[0]!)).toEqual([-5, 0, 35, 23])
   })
 
-  it('a step counts both the outside it replaces and the one it sets against the history’s memory', async () => {
+  it('the history counts the outside a step replaces and the one it sets, each once', async () => {
     const doc = picture()
     // an outside the layer came with (as a file's), made by no step
     red(doc).outside = { x: 40, y: 0, pixels: solid(1000, 30, RED) }
+    const start = doc.history.bytes
     await ok(doc, [{ op: 'move', dx: -1 }])
-    const step = doc.history.steps.at(-1)!
-    const after = red(doc).outside!.pixels.data.byteLength
-    expect(step.bytes).toBeGreaterThanOrEqual(1000 * 30 * 4 + after)
+    const size = () => red(doc).outside!.pixels.data.byteLength
+    const tiles = doc.history.steps.at(-1)!.bytes
+    const first = start + 1000 * 30 * 4 + size()
+    expect(doc.history.bytes).toBe(tiles + first)
+    // the second step replaces the outside the first one set
+    await ok(doc, [{ op: 'move', dx: -1 }])
+    expect(doc.history.bytes).toBe(2 * tiles + first + size())
   })
 
   it('Image size scales the outside with the picture', async () => {
@@ -294,6 +299,25 @@ describe('pixels outside the canvas', () => {
     const o = doc.layers[0]!.outside!
     expect([o.x, o.y]).toEqual([47, 4])
     expect(at(o.pixels, 48 - o.x, 5 - o.y)).toEqual(RED)
+  })
+
+  it('a nudge that would leave nothing of the layer keeps the run’s last place and its step', async () => {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [0, 0, 0, 0]))
+    const box = () => contentBounds(doc.layer)
+    doc.layer.outside = { x: LARGEST_LAYER.side - 14, y: 0, pixels: solid(4, 4, RED) }
+    const start = box()!
+    mountEditor({ doc })
+    await press('v')
+    await press('ArrowRight', { shiftKey: true })
+    const last = [start[0] + 10, 0, start[2] + 10, 4]
+    await waitFor(() => expect(box()).toEqual(last))
+    await press('ArrowRight', { shiftKey: true })
+    // a nudge the other way lands after it, so it is no longer on its way
+    await press('ArrowLeft')
+    await waitFor(() => expect(box()).toEqual([last[0]! - 1, 0, last[2]! - 1, 4]))
+    expect(doc.history.steps).toHaveLength(1)
+    await press('z', { ctrlKey: true })
+    await waitFor(() => expect(box()).toEqual(start))
   })
 
   it('the Move tool’s nudges take a layer past the edge and back, and Image › Reveal All shows it', async () => {
