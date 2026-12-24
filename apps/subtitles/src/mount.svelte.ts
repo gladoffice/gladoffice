@@ -12,7 +12,12 @@ import type {
   OfficeFile,
 } from '@gladoffice/platform'
 import { playbackReporter } from '@gladoffice/platform/playback'
-import { LEGACY_ENCODING_BY_LANG, TEXT_ENCODING_LABELS } from '@gladoffice/platform/text'
+import {
+  isUnicodeEncoding,
+  LEGACY_ENCODING_BY_LANG,
+  TEXT_ENCODING_LABELS,
+  type TextEncodingName,
+} from '@gladoffice/platform/text'
 import {
   convertDocument,
   newDocument,
@@ -35,7 +40,7 @@ import SubtitleEditor from './SubtitleEditor.svelte'
 const base = (name: string) => name.replace(/\.[^.]+$/, '')
 const UTF8: SubtitleEncoding = { encoding: 'utf-8', bom: false }
 
-/** what a save changes besides the user's edits: a loss, a lacking character, unreadable bytes */
+/** what a save changes besides the user's edits: a loss, a lacking character, text badly read */
 type Problem = Loss | 'encoding' | 'bytes'
 
 /** a document's file and what writing it lost */
@@ -76,6 +81,7 @@ export async function mountEditor(
   const controller = new SubtitleController(opened.doc, () => {
     rev += 1
     props.unsaved = controller.doc !== savedDoc
+    props.canReread = !props.unsaved
     if (context.onEdit) context.onEdit(rev)
     else context.onDirty(true)
   })
@@ -84,14 +90,42 @@ export async function mountEditor(
     title: name,
     unsaved: !!context.unsaved,
     front: context.front?.front ?? true,
+    // only a file whose encoding had to be found out offers another one
+    encoding: isUnicodeEncoding(encoding.encoding) && exact ? undefined : encoding.encoding,
+    onEncoding: (chosen: TextEncodingName) => void reread(chosen),
+    canReread: true,
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
   })
   controller.strings = strings
   controller.lang = context.lang
-  const unread = opened.doc.badTimes.length
-  if (unread) controller.say(controller.t('badTimes', { count: unread }))
+  const badlyRead = () =>
+    controller.t('unsureEncoding', { encoding: TEXT_ENCODING_LABELS[encoding.encoding] })
+  function sayRead() {
+    const count = controller.doc.badTimes.length
+    if (!exact) controller.say(badlyRead(), true)
+    else controller.say(count ? controller.t('badTimes', { count }) : '')
+  }
+  sayRead()
+
+  /** the file read again in the encoding the user says it is in */
+  async function reread(chosen: TextEncodingName) {
+    const file = original!
+    const read = await openSubtitles(file.bytes, file.name, undefined, chosen).catch(() => null)
+    // edited or saved meanwhile
+    if (original !== file || controller.doc !== savedDoc) return
+    if (read?.doc.format !== format)
+      return controller.say(controller.t('cannotOpen', { name: file.name }), true)
+    savedDoc = read.doc
+    encoding = { encoding: read.encoding, bom: read.bom }
+    exact = read.exact
+    // what was accepted was about the old reading
+    accepted.delete('bytes')
+    props.encoding = read.encoding
+    controller.reread(read.doc)
+    sayRead()
+  }
 
   const app = mount(SubtitleEditor, { target: container, props })
   context.onTitle(name)
@@ -128,7 +162,7 @@ export async function mountEditor(
       problems: [
         ...losses,
         ...(bytes ? [] : (['encoding'] as const)),
-        ...(own && !exact ? (['bytes'] as const) : []),
+        ...(exact ? [] : (['bytes'] as const)),
       ],
       doc,
       format: target,
@@ -180,19 +214,23 @@ export async function mountEditor(
     async save(options): Promise<EditorCapture> {
       const captured = rev
       const { doc } = controller
-      /** bytes for somewhere else than the tab's own file: nobody is asked, `saved` never follows */
+      /** bytes for somewhere else than the tab's own file: `saved` never follows */
       const aside = options?.background || options?.copy
+      // a person's Save As in another format is such a copy too; Duplicate names no format
+      const silent = options?.agent || options?.background || (options?.copy && !options.format)
       const target = (formatById(options?.format ?? format)?.id ?? format) as SubtitleFormat
       if (original && doc === savedDoc && target === format) {
         if (!aside) last = undefined
         return { ...original, rev: captured }
       }
+      // garbage is written over the file only when a person says so
+      if (options?.agent && original && !exact && target === format) throw new Error(badlyRead())
       const file = await write(doc, target)
-      if (!aside && !options?.agent) await ask(file, options)
+      if (!silent) await ask(file, options)
       if (!aside) last = file
       const type = formatById(target)!
       const own = target === format
-      const notices = options?.agent || options?.copy ? file.problems.map(sentence) : []
+      const notices = silent && !options?.background ? file.problems.map(sentence) : []
       return {
         id: original?.id ?? untitledId,
         name: own ? name : `${base(name)}.${type.extensions[0]}`,
@@ -218,6 +256,8 @@ export async function mountEditor(
         for (const problem of last.problems) accepted.add(problem)
       } else if (savedRev === undefined || savedRev === rev) savedDoc = controller.doc
       props.unsaved = controller.doc !== savedDoc
+      props.canReread = !props.unsaved
+      if (props.encoding) props.encoding = encoding.encoding
       props.title = name
       context.onTitle(name)
     },

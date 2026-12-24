@@ -29,8 +29,12 @@ import {
 } from '../op-catalog'
 import { CliError, EXIT, type Warning } from '../result'
 
-/** the codes `subtitles apply` and `convert` warn with */
-export const SUBTITLE_WARNING_CODES = ['subtitle_losses', 'encoding_changed'] as const
+/** the codes `subtitles read`, `subtitles apply` and `convert` warn with */
+export const SUBTITLE_WARNING_CODES = [
+  'subtitle_losses',
+  'encoding_changed',
+  'encoding_doubtful',
+] as const
 export const SUBTITLE_CHECKS = CUE_CHECKS.map((code) => `cue_${code}`)
 
 /** the format a file name asks for */
@@ -91,6 +95,16 @@ export const lossWarnings = (format: SubtitleFormat, losses: readonly Loss[]): W
         },
       ]
     : []
+
+export const doubtWarnings = ({ exact, encoding }: OpenedSubtitles): Warning[] =>
+  exact
+    ? []
+    : [
+        {
+          code: 'encoding_doubtful',
+          message: `the text does not read well as ${encoding}: make the file UTF-8 first`,
+        },
+      ]
 
 /** the document in the encoding it was read in, or in UTF-8 when that lacks a character */
 export async function encodeSubtitles(

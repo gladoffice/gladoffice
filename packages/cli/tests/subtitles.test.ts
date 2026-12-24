@@ -123,6 +123,22 @@ describe('gladoffice subtitles', () => {
     expect(readFileSync(latin, 'utf8')).toContain('Café 好')
   })
 
+  it('says when the encoding is only guessed, and does not write over such a file', async () => {
+    const text = '1\n00:00:01,000 --> 00:00:02,000\nПривет, как дела?\n'
+    const bytes = (await encodeText(text, 'windows-1251', false))!
+    const path = file(bytes, 'ru.srt')
+    const codes = async (args: string[]) =>
+      (await run([...args, '--json'])).json().warnings.map(({ code }: { code: string }) => code)
+    expect(await codes(['subtitles', 'read', path])).toEqual(['encoding_doubtful'])
+    const r = await apply(path, [{ op: 'shift', seconds: 1 }])
+    expect(r.json()).toMatchObject({ code: 'invalid_file' })
+    expect(new Uint8Array(readFileSync(path))).toEqual(bytes)
+    const vtt = join(tempDir(), 'ru.vtt')
+    expect(await codes(['convert', path, '--to', 'vtt', '--out', vtt])).toContain(
+      'encoding_doubtful',
+    )
+  })
+
   it('checks, and fails a script when asked', async () => {
     const path = file(VTT.replace('00:03.000', '00:04.500'))
     const r = await run(['subtitles', 'check', path, '--fail-on', 'warning', '--json'])

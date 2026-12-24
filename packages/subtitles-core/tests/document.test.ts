@@ -10,6 +10,7 @@ import {
   subtitleFormat,
   SUBTITLE_FORMATS,
   SubtitleReadError,
+  tidy,
   writeDocument,
   type Cue,
   type SubtitleDoc,
@@ -224,6 +225,16 @@ describe('an edited file', () => {
     expect(writeDocument(without(readDocument(odd, 'srt'), 1))).toBe(
       odd.slice(odd.indexOf('2\n00:00:03')),
     )
+    // a new cue is numbered by its place there, as an SRT cue has a number
+    const cue: Cue = { id: 9, start: 7000, end: 8000, text: 'New' }
+    expect(writeDocument(insert(readDocument(odd, 'srt'), 3, cue))).toBe(
+      `${odd}\n4\n00:00:07,000 --> 00:00:08,000\nNew\n`,
+    )
+    // leading zeros stay
+    const padded = SRT.replace(/^([123])$/gm, '000$1')
+    const zeros = readDocument(padded, 'srt')
+    expect(writeDocument(edit(zeros, 3, { text: 'End' }))).toBe(padded.replace('Last', 'End'))
+    expect(writeDocument(without(zeros, 1))).toMatch(/^0001\n00:00:03,000[^]*\n0002\n/)
   })
 
   it('a new cue gets blank lines around it, also after a file without a last line end', () => {
@@ -328,6 +339,21 @@ describe('an edited file', () => {
       'lineBreaks',
       'overlaps',
     ])
+  })
+
+  it('empty LRC stamps that end no line stay', () => {
+    const text =
+      '[ti:x]\n[00:00.00]\n[00:01.00]First\n[00:03.00]\n[00:03.50]\n[00:05.00]\n[00:05.00]Last\n[00:07.00]\n[00:09.00]\n'
+    const doc = readDocument(text, 'lrc')
+    expect(times(doc)).toEqual([
+      [1000, 3000, 'First'],
+      [5000, 7000, 'Last'],
+    ])
+    expect(writeDocument(edit(doc, 2, { text: 'End' }))).toBe(text.replace('Last', 'End'))
+  })
+
+  it('a line break of any kind in a new text is one of the format', () => {
+    for (const format of SUBTITLE_FORMATS) expect(tidy(format, 'a\r\nb\rc')).toBe('a\nb\nc')
   })
 
   it('right-to-left text and its direction marks stay', () => {
@@ -437,6 +463,19 @@ describe('bytes', () => {
       SubtitleReadError,
     )
     expect((await openSubtitles(new Uint8Array(), 'a.vtt')).doc.format).toBe('vtt')
+  })
+
+  it('a file in an encoding that is only guessed says so, and reads in the one chosen', async () => {
+    const text = '1\n00:00:01,000 --> 00:00:02,000\nПривет, как дела?\n'
+    const bytes = encodeText(text, 'windows-1251', false)!
+    expect(await openSubtitles(bytes, 'a.srt')).toMatchObject({
+      encoding: 'windows-1252',
+      exact: false,
+    })
+    const read = await openSubtitles(bytes, 'a.srt', undefined, 'windows-1251')
+    expect(read).toMatchObject({ encoding: 'windows-1251', exact: true })
+    expect(read.doc.cues[0]!.text).toBe('Привет, как дела?')
+    expect(await subtitleBytes(read.doc, read)).toEqual(bytes)
   })
 
   it('a file of no bytes gets the header of its format with its first cue', async () => {

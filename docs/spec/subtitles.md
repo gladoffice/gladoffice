@@ -76,10 +76,13 @@ notices.
 ## 5. Encodings
 
 An edited file stays in the encoding it was read in (UTF-8, UTF-16, GB18030, Big5, Shift-JIS,
-EUC-KR, Windows-1252), byte-order mark included. `subtitleBytes` answers null when that encoding
+EUC-KR, the Windows ones), byte-order mark included. `subtitleBytes` answers null when that encoding
 lacks a character of the edited text; the caller then asks where to save and writes UTF-8.
-`exact: false` says that some bytes meant nothing in the encoding, so writing the file again
-changes them: Save asks then too. A TTML file written in UTF-8 says so in its XML prolog.
+`exact: false` says that the text may not be what the file says: some bytes mean nothing in the
+encoding, or the encoding is only a guess (`isDoubtful`, [conversions.md](conversions.md), 1), as
+for Cyrillic, Greek, Turkish, Arabic, Hebrew, Thai and Central European files, which are not
+detected. Such a file is never written over unless a person says so. `openSubtitles` takes the
+encoding the user chose instead. A TTML file written in UTF-8 says so in its XML prolog.
 
 ## 6. Edits
 
@@ -114,8 +117,8 @@ One catalogue (domain `subtitles`, times in seconds): group `cues` (`setCue`, `a
   `subtitles_check`. A read lists 500 cues and says where to go on.
 - `apply` writes in place in the file's encoding, or `--out` in the format its extension names.
   Warnings: `subtitle_losses` names what that format cannot hold; `encoding_changed` says the
-  file was written in UTF-8. A file with bytes that mean nothing in its encoding is not written
-  in place. `addCue` first makes a file that does not exist.
+  file was written in UTF-8; `encoding_doubtful` (`read` and `convert` too) that the text does not
+  read well (5), and such a file is not written in place. `addCue` first makes a file that does not exist.
 - `convert` turns every format into every other, a cue without a length left out.
 
 ## 9. The editor
@@ -134,17 +137,22 @@ with; ASS, SSA, SBV, TTML (`.dfxp`) and LRC open in it alone. A new document is
 - **Problems**: the findings of 7 show at their cue; the status line counts them, and Next
   problem goes to the next one.
 - **Media** (Timing › Link video or sound): a file of the user's, for the session only and never
-  stored. The cue at the playhead shows on the picture. A sound of up to 2 hours is decoded at
+  stored. The cue at the playhead shows on the picture. A sound of up to 20 minutes is decoded at
   8 kHz for the waveform, on which the selected cue's ends can be dragged; without one (longer,
-  over 500 MB, or not decodable) the player works alone. `[` and `]` put the selected cue's
+  over 200 MB, or not decodable) the player works alone. The browser decodes a file in one piece,
+  460 MB for 20 minutes, so a longer one needs a decoder that works in pieces. `[` and `]` put the selected cue's
   start and end at the playhead. A selected cue moves the playhead while nothing plays.
-- **Opening** says how many lines have times that cannot be read; they stay in the file.
+- **Opening** says how many lines have times that cannot be read; they stay in the file. A file
+  that is not plainly UTF-8 or UTF-16 shows its encoding in the status line, where another one can
+  be chosen while nothing is edited, from the list of Code & Text; when the text does not read
+  well (5), opening says so.
 - **Save** gives an unedited file back byte for byte. A Save that would lose something (4, or
-  bytes that mean nothing in the encoding, or a character the encoding lacks) says what and goes
+  text that does not read well, or a character the encoding lacks) says what and goes
   on only through Save As, so the opened file is never written over without the user choosing
   it. Save As in a format that cannot hold something names it before the file is chosen; what was
-  accepted for a file is not asked again. Another format is written in UTF-8. An AI's save asks
-  nothing and returns the same sentences as notices; a recovery copy that lost something makes
+  accepted for a file is not asked again. Another format is written in UTF-8. An AI's save and
+  Duplicate ask nothing and return the same sentences as notices, and an AI's save over a file
+  that does not read well is refused; a recovery copy that lost something makes
   the restored tab ask where to save.
 - **AI**: `subtitles_read`, `subtitles_apply` (one undo step), `subtitles_check` and `guide`,
   over the catalogue of 8. Deleting more than half of the cues asks first.
@@ -156,22 +164,28 @@ translation.
 
 `packages/subtitles-core/tests/document.test.ts`, by test name: `keeps every byte, with LF, CRLF
 and mixed line ends`, `an odd SRT reads whole`, `an SRT keeps the bytes of every other cue`,
-`SRT numbers that ran in order go on so, others stay`, `a WebVTT keeps notes, styles and
+`SRT numbers that ran in order go on so, others stay`, `empty LRC stamps that end no line stay`, `a WebVTT keeps notes, styles and
 settings, also when the cue after a note is deleted`, `an ASS file keeps styles, comments, fonts
 and the fields of a line it changes`, `a TTML file reads its clocks, frames, durations and
 containers, and stays XML`, `an LRC line ends at the next one or at an empty stamp, and its
 offset holds`, `every format turns into every other with its times, text and basic styles`,
-`names what the other format cannot hold`, `a gb18030 file stays in its encoding`.
+`names what the other format cannot hold`, `a gb18030 file stays in its encoding`, `a file in an encoding that is only guessed says so, and
+reads in the one chosen`.
 `packages/subtitles-core/tests/edit.test.ts` and `ops.test.ts`: `splits at a caret or a time and
 keeps the tags of both halves whole`, `shifts all or some cues, word times too, and never before
 zero`, `replaces outside markup only`, `reads speed and line length by script, without markup`,
 `every op of the catalogue runs, by its example or here`. `packages/cli/tests/subtitles.test.ts`:
 `edits in place and leaves the rest of the file as it is`, `writes another format and names what
-it cannot hold`, `keeps a GB18030 file in its encoding, and in UTF-8 what that lacks`.
+it cannot hold`, `keeps a GB18030 file in its encoding, and in UTF-8 what that lacks`, `says when
+the encoding is only guessed, and does not write over such a file`.
 `apps/subtitles/tests/editor.test.ts` and `save.test.ts`: `draws only the rows in view of 5,000
-cues`, `typing in a cue is one undo step`, `splits at the caret`, `shifts the chosen cues`,
+cues`, `typing in a cue is one undo step`, `a typed time or length is of the cue it was typed for,
+whichever row is pressed next`, `splits at the caret`, `shifts the chosen cues`,
 `an unedited file is saved byte for byte`, `a Save that would lose something goes on through
 Save As`, `Save As names what the format cannot hold`, `a recovery copy that lost something asks
-where to save`, `an AI's save and a copy ask nothing and say what was lost`. `agent.test.ts`: `reads
+where to save`, `an AI's save and a Duplicate ask nothing and say what was lost`, `a file that does not read
+well says so, and reads again in the encoding chosen`, `a file that does not read well is written
+over only when a person says so`. `wave.test.ts`: `a sound too long or too large to decode at once
+is not read`. `agent.test.ts`: `reads
 the cues and edits them as one undo step`. `e2e/web/subtitles.spec.ts`: `opens an SRT, edits a cue and
 saves only that`, `Save As in LRC names what it loses before the file`.

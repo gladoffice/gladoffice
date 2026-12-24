@@ -127,13 +127,13 @@ async function produce(
   if (FONT_FILES.includes(from)) return saveFont(bytes, to, ctx)
   if (SUBTITLES.includes(from) || from === 'dfxp') {
     // the same writer as Code & Text's Save As, so both give the same file
-    const [{ convertToText }, { lossWarnings, namedFormat, readSubtitleFile }] = await Promise.all([
-      import('@gladoffice/subtitles-core/document'),
-      import('./subtitles'),
-    ])
-    const { doc } = await readSubtitleFile(bytes, input)
-    const { text, cues, losses } = convertToText(doc, namedFormat(`.${to}`))
-    lossWarnings(namedFormat(`.${to}`), losses).forEach((warning) => ctx.warn(warning))
+    const [{ convertToText }, { doubtWarnings, lossWarnings, namedFormat, readSubtitleFile }] =
+      await Promise.all([import('@gladoffice/subtitles-core/document'), import('./subtitles')])
+    const opened = await readSubtitleFile(bytes, input)
+    const format = namedFormat(`.${to}`)
+    const { text, cues, losses } = convertToText(opened.doc, format)
+    for (const warning of [...doubtWarnings(opened), ...lossWarnings(format, losses)])
+      ctx.warn(warning)
     return { bytes: utf8(text), detail: { cues } }
   }
   if (from === 'dxf') {

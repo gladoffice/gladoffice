@@ -6,6 +6,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
 import { checkResult } from '../check'
 import {
+  doubtWarnings,
   encodeSubtitles,
   lossWarnings,
   namedFormat,
@@ -65,7 +66,9 @@ async function read(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, encoding } = await load(file, ctx)
+  const { path, ...opened } = await load(file, ctx)
+  const { doc, encoding } = opened
+  const warnings = doubtWarnings(opened)
   const from = wholeNumber(args, 'from')
   const total = doc.cues.length
   if (from !== undefined && from > total)
@@ -90,6 +93,7 @@ async function read(
       ...(detail.more ? [`… more: --from ${detail.more.from}`] : []),
     ].join('\n'),
     detail: { encoding, ...detail },
+    ...(warnings.length ? { warnings } : {}),
   }
 }
 
@@ -128,7 +132,7 @@ async function apply(
     // another format is a new file: UTF-8, which WebVTT must be
     format === opened.doc.format ? opened : { encoding: 'utf-8', bom: false },
   )
-  const warnings = [...lossWarnings(format, losses), ...encoding]
+  const warnings = [...doubtWarnings(opened), ...lossWarnings(format, losses), ...encoding]
   const result = {
     ...(warnings.length ? { warnings } : {}),
     detail: {
@@ -150,9 +154,12 @@ async function apply(
   if (!opened.exact && out === undefined)
     throw new CliError(
       EXIT.file,
-      `${basename(opened.path)}: some bytes mean nothing in ${opened.encoding}, so writing it again would change them`,
+      `${basename(opened.path)}: the text does not read well as ${opened.encoding}, so the file is not written over`,
       undefined,
-      { reason: 'invalid_file', suggestion: 'give --out another file' },
+      {
+        reason: 'invalid_file',
+        suggestion: 'make the file UTF-8 first, or give --out another file',
+      },
     )
   const output = path && out === undefined ? path : inPlaceOutput(args, ctx, opened.path)
   await writeChecked(output, bytes)

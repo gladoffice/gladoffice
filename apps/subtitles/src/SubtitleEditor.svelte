@@ -13,10 +13,16 @@
   import { Clapperboard, Combine, Plus, Search, Split, Trash2 } from 'lucide'
   import type { IconNode } from 'lucide'
   import { IS_MAC, platformShortcuts } from '@gladoffice/i18n'
+  import {
+    TEXT_ENCODING_LABELS,
+    TEXT_ENCODINGS,
+    type TextEncodingName,
+  } from '@gladoffice/platform/text'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { focusFirstRow } from '@gladoffice/ui/svelte/menu'
   import MenuBar, { type MenuBarMenu, type MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
@@ -32,6 +38,9 @@
     title,
     unsaved,
     front,
+    encoding,
+    canReread,
+    onEncoding,
     onOpen,
     onSave,
     onSaveAs,
@@ -42,6 +51,11 @@
     unsaved: boolean
     /** the tab is in front */
     front: boolean
+    /** the encoding a file was read in that is not plainly Unicode: another one can be chosen */
+    encoding: TextEncodingName | undefined
+    /** the file can be read again: nothing was edited */
+    canReread: boolean
+    onEncoding: (encoding: TextEncodingName) => void
     onOpen: () => void
     onSave: () => void
     onSaveAs: () => void
@@ -58,6 +72,7 @@
   const keys = (shortcut: string) => platformShortcuts(shortcut, uiLang(c.lang))
   const some = $derived(c.selected.size > 0)
   const none = $derived(!c.doc.cues.length)
+  const encodings = TEXT_ENCODINGS.map((value) => ({ value, label: TEXT_ENCODING_LABELS[value] }))
 
   /** a part that did not load says why; the command can be run again */
   async function withPart(part: { load(): Promise<unknown> }, open: () => void) {
@@ -292,6 +307,18 @@
         data-command="status.nextProblem"
         onclick={() => c.nextProblem()}>{c.t('nextProblem')}</button
       >
+    {/if}
+    {#if encoding}
+      <Select
+        action
+        label={c.t('encoding')}
+        title={c.t('encoding')}
+        value={encoding}
+        options={encodings}
+        disabled={!canReread}
+        data-command="status.encoding"
+        onchange={(event) => onEncoding(event.currentTarget.value as TextEncodingName)}
+      />
     {/if}
     <!-- in the page before its first message, so a screen reader hears that one too -->
     <span class="su-message" class:su-failed={c.failed} role="status">{c.message}</span>

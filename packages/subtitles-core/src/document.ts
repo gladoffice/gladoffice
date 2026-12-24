@@ -148,7 +148,12 @@ function textBlock(doc: SubtitleDoc, cue: Cue, number: number | undefined): stri
   const name =
     !named || (format === 'vtt' && src.at < 0)
       ? ''
-      : (number === undefined ? first : first.replace(/\d+/, String(number))) + firstEnd
+      : (number === undefined
+          ? first
+          : // 0001 stays four digits
+            first.replace(/\d+/, (old) =>
+              String(number).padStart(old.startsWith('0') ? old.length : 0, '0'),
+            )) + firstEnd
   const [, indent, start, arrow, end, after = ''] = timeLine(times, format)!
   const line =
     indent! +
@@ -169,7 +174,9 @@ export function writeDocument(doc: SubtitleDoc): string {
   doc.cues.forEach((cue, i) => {
     const { src } = cue
     const at = src && src.at >= 0 ? src.at : undefined
-    const number = doc.firstNumber === undefined ? undefined : doc.firstNumber + i
+    // among numbers out of order a new cue still needs one, as SRT has it
+    const first = doc.firstNumber ?? (src || doc.format !== 'srt' ? undefined : 1)
+    const number = first === undefined ? undefined : first + i
     near =
       at !== undefined && untouched(cue) && doc.format !== 'srt'
         ? src!.block
@@ -209,14 +216,14 @@ export function convertDocument(
 }
 
 /** a cue's text as its format can hold it: a blank line would end a cue of these */
-export const tidy = (format: SubtitleFormat, text: string): string =>
-  format === 'srt' || format === 'vtt' || format === 'sbv'
-    ? text
-        .split('\n')
-        .map((line) => line.trimEnd())
-        .filter(Boolean)
-        .join('\n')
-    : text
+export const tidy = (format: SubtitleFormat, text: string): string => {
+  const lines = text.split(/\r\n?|\n/)
+  const kept =
+    format === 'srt' || format === 'vtt' || format === 'sbv'
+      ? lines.map((line) => line.trimEnd()).filter(Boolean)
+      : lines
+  return kept.join('\n')
+}
 
 /**
  * A file's text in another format, as Code & Text's Save As and the CLI's `convert` write it: a

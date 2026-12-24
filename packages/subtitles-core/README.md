@@ -14,7 +14,8 @@ TTML and LRC. Used by the video editor's captions, speech, Code & Text's Save As
   `readDocument`, `writeDocument`, `newDocument`, `convertDocument` (with the `losses` it names),
   `convertText` (`convertToText` for a file already read), `plainText`, `tidy`; `readTime` and
   `writeTime` for a time as text.
-- `./file`: bytes in and out in the file's own encoding: `openSubtitles`, `subtitleBytes`.
+- `./file`: bytes in and out in the file's own encoding: `openSubtitles` (its `exact`
+  is false when the encoding is only a guess), `subtitleBytes`.
 - `./edit`: `setCue`, `addCue`, `deleteCues`, `splitCue`, `mergeCues`, `sortCues`, `shift`,
   `stretch`, `sync`, `replaceText`: a document in, a new one out; `findText` gives the ids of the
   cues whose text matches.

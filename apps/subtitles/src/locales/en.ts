@@ -99,6 +99,8 @@ export const en = {
   cannotOpen: '{name} cannot be read as subtitles.',
   badTimes:
     '{count, plural, one {# line has times that cannot be read. It stays in the file.} other {# lines have times that cannot be read. They stay in the file.}}',
+  encoding: 'Reopen with encoding',
+  unsureEncoding: 'The text does not read well as {encoding}. Choose the encoding of the file.',
   cannotHold: '.{format} cannot hold everything',
   saveChanges: 'Saving changes more than your edits',
   losesIntro: 'The saved file will not have:',
@@ -119,7 +121,7 @@ export const en = {
   loss_precision: 'milliseconds',
   loss_badTimes: 'lines whose times cannot be read',
   loss_encoding: 'its encoding: {encoding} lacks a character of the text, so UTF-8 is used',
-  loss_bytes: 'bytes that mean nothing in {encoding}',
+  loss_bytes: 'the text that does not read well as {encoding}',
 
   // what an AI did, in the editor's own words
   aiEdited: 'Edited the subtitles ({count, plural, one {# change} other {# changes}})',

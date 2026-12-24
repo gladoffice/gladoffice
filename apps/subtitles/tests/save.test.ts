@@ -2,6 +2,7 @@
 // Saving loses nothing silently (docs/spec/subtitles.md, 9).
 import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
+import { encodeText } from '@gladoffice/platform/text-legacy'
 import { editDuringSave } from '../../../tools/testing/edit-during-save.mjs'
 import {
   close,
@@ -12,6 +13,7 @@ import {
   setup,
   srt,
   subtitleFile,
+  text,
   type,
   ui,
   written,
@@ -69,16 +71,18 @@ it('a new document is an empty SRT, and its cue saves', async () => {
 
 it('Save As names what the format cannot hold', async () => {
   await open(subtitleFile(ASS, 'film.ass'))
-  const cancelled = ui.handle.save({ format: 'srt' })
+  // the shell writes another format than the opened file's as a copy
+  const cancelled = ui.handle.save({ format: 'srt', copy: true })
   expect(await losses()).toEqual(['styles', 'positions'])
   expect(one('[data-su-dialog]').textContent).toContain('.srt cannot hold everything')
   answer('cancel')
   await expect(cancelled).rejects.toMatchObject({ name: 'AbortError' })
-  const saving = ui.handle.save({ format: 'srt' })
+  const saving = ui.handle.save({ format: 'srt', copy: true })
   await losses()
   answer('action')
   const file = await saving
   expect(file.name).toBe('film.srt')
+  expect(file.notices).toBeUndefined()
   expect(new TextDecoder().decode(file.bytes)).toContain('00:00:01,000 --> 00:00:02,000\nHello\n')
   expect(ui.ctx.request).not.toHaveBeenCalled()
 })
@@ -115,13 +119,54 @@ it('a recovery copy that lost something asks where to save', async () => {
   expect((await ui.handle.save({ background: true })).saveAsFirst).toBeUndefined()
 })
 
-it("an AI's save and a copy ask nothing and say what was lost", async () => {
+it("an AI's save and a Duplicate ask nothing and say what was lost", async () => {
   await open(subtitleFile(ASS, 'film.ass'))
-  for (const options of [{ agent: true }, { copy: true }]) {
-    const file = await ui.handle.save({ format: 'vtt', ...options })
-    expect(file.notices).toEqual(['styles', 'positions'])
-    expect(one('[data-su-dialog]')).toBeNull()
-  }
+  const file = await ui.handle.save({ format: 'vtt', agent: true })
+  expect(file.notices).toEqual(['styles', 'positions'])
+  close()
+  await open(subtitleFile(CAFE))
+  type('咖啡')
+  expect((await ui.handle.save({ copy: true })).notices).toHaveLength(1)
+  expect(one('[data-su-dialog]')).toBeNull()
+})
+
+/** a Cyrillic file, which reads as Western letters */
+const RUSSIAN = '1\n00:00:01,000 --> 00:00:02,000\nПривет, как дела?\n'
+const CYRILLIC = encodeText(RUSSIAN, 'windows-1251', false)!
+
+it('a file that does not read well says so, and reads again in the encoding chosen', async () => {
+  await open(subtitleFile(CYRILLIC))
+  expect(one('[role="status"]').textContent).toContain('does not read well as Western')
+  const picker = () => one<HTMLButtonElement>('[data-command="status.encoding"]')
+  picker().click()
+  flushSync()
+  const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((row) =>
+    row.textContent!.includes('Cyrillic'),
+  )!
+  option.click()
+  await vi.waitFor(() => expect(text().value).toBe('Привет, как дела?'))
+  flushSync()
+  expect(one('[role="status"]').textContent).toBe('')
+  expect(ui.ctx.onDirty).not.toHaveBeenCalled()
+  expect((await ui.handle.save()).bytes).toEqual(CYRILLIC)
+  type('Пока')
+  expect(picker().disabled).toBe(true)
+  // the file's own encoding again, and nobody has to be asked
+  expect((await ui.handle.save()).bytes).toEqual(
+    encodeText(RUSSIAN.replace('Привет, как дела?', 'Пока'), 'windows-1251', false),
+  )
+})
+
+it('a file that does not read well is written over only when a person says so', async () => {
+  await open(subtitleFile(CYRILLIC))
+  type('Edited')
+  await expect(ui.handle.save({ agent: true })).rejects.toThrow('does not read well')
+  const saving = ui.handle.save()
+  saving.catch(() => {})
+  expect(await losses()).toEqual(['the text that does not read well as Western (Windows-1252)'])
+  answer('cancel')
+  await expect(saving).rejects.toMatchObject({ name: 'AbortError' })
+  expect((await ui.handle.save({ background: true })).saveAsFirst).toBe(true)
 })
 
 it('a save that did not end is not the saved document', async () => {

@@ -50,7 +50,7 @@
 
 ### Added
 
-- `subtitles read`, `apply` and `check` (MCP `subtitles_read`, `subtitles_apply`, `subtitles_check`, `guide subtitles`) for SRT, WebVTT, ASS, SSA, SBV, TTML and LRC files, and `convert` between all of them; new warnings `subtitle_losses` and `encoding_changed` (docs/spec/subtitles.md).
+- `subtitles read`, `apply` and `check` (MCP `subtitles_read`, `subtitles_apply`, `subtitles_check`, `guide subtitles`) for SRT, WebVTT, ASS, SSA, SBV, TTML and LRC files, and `convert` between all of them; new warnings `subtitle_losses`, `encoding_changed` and `encoding_doubtful` (docs/spec/subtitles.md).
 - `create --type docx --from x.html` reads the formulas of our own HTML exports (`data-latex`) and MathML that carries its LaTeX as Word equations; the new warning `formulas_as_text` counts the formulas that stay text.
 - `convert x.docx --to txt` writes equations as `$LaTeX$` (`$$LaTeX$$` for a display equation); it dropped them.
 - Pictures: the new warnings `content_not_kept` (what the file holds that a written file does not keep) and `colors_converted` (colours outside sRGB were converted). A JPEG, WebP, PNG or PSD written from an opened file keeps its EXIF and XMP (upright, without the thumbnail), a JPEG, TIFF or PSD its IPTC, a TIFF from a TIFF its text tags and resolution, a PSD from a PSD its resolution, a PNG from a PNG its gamma and primaries, and an RGB colour profile goes with samples that were not converted. A PNG whose EXIF turns it opens upright.

@@ -3,6 +3,7 @@
 // was read in, GBK and Big5 included, while that encoding has its characters.
 import {
   decodeText as decodeUnicode,
+  decodeTextAs,
   encodeText,
   type TextEncodingName,
 } from '@gladoffice/platform/text'
@@ -22,8 +23,8 @@ export interface SubtitleEncoding {
 export interface OpenedSubtitles extends SubtitleEncoding {
   doc: SubtitleDoc
   /**
-   * false: some bytes mean nothing in the encoding and read as U+FFFD, so writing the file
-   * again changes them even where no cue changed
+   * false: the text may not be what the file says. Some bytes mean nothing in the encoding and
+   * read as U+FFFD, or the encoding is only a guess. Such a file is never written over unasked.
    */
   exact: boolean
 }
@@ -34,20 +35,23 @@ const legacy = () => import('@gladoffice/platform/text-legacy')
 
 /**
  * A file's bytes as a document. `preferred` settles a tie between legacy encodings (the
- * interface language's, `LEGACY_ENCODING_BY_LANG`). `SubtitleReadError` when it is no text or
- * no subtitle format we read.
+ * interface language's, `LEGACY_ENCODING_BY_LANG`); `chosen` is the encoding the user says the
+ * file is in. `SubtitleReadError` when it is no text or no subtitle format we read.
  */
 export async function openSubtitles(
   bytes: Uint8Array,
   name: string,
   preferred?: string,
+  chosen?: TextEncodingName,
 ): Promise<OpenedSubtitles> {
-  const decoded = decodeUnicode(bytes) ?? (await legacy()).decodeText(bytes, preferred)
+  const unicode = chosen ? decodeTextAs(bytes, chosen) : decodeUnicode(bytes)
+  const decoded = unicode ?? (await legacy()).decodeText(bytes, preferred)
   if (!decoded) throw new SubtitleReadError('not a text file')
   const format = subtitleFormat(decoded.text, name)
   if (!format) throw new SubtitleReadError('not a subtitle file')
   const { text, encoding, bom } = decoded
-  return { doc: readDocument(text, format), encoding, bom, exact: !text.includes('\uFFFD') }
+  const exact = !text.includes('\uFFFD') && (!!unicode || !(await legacy()).isDoubtful(decoded))
+  return { doc: readDocument(text, format), encoding, bom, exact }
 }
 
 /** the document's file in `encoding`, or null when that encoding lacks one of its characters */
