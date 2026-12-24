@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { dropMacros, hasMacros, templateAsDocument } from '../src/index'
+import { documentAsTemplate, dropMacros, hasMacros, templateAsDocument } from '../src/index'
 
 const RELS = 'http://schemas.openxmlformats.org/package/2006/relationships'
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -185,6 +185,20 @@ describe('dropMacros', () => {
     expect(converted['word/vbaProject.bin']).toBeDefined()
     const plain = docm()
     expect(await templateAsDocument(plain)).toBe(plain)
+  })
+
+  it('documentAsTemplate gives a main part typed only by the Default for .xml its own type', async () => {
+    // as the Open XML SDK writes a .docx
+    const parts = unzipSync(docm())
+    const OOXML = 'application/vnd.openxmlformats-officedocument'
+    const document = `${OOXML}.wordprocessingml.document.main+xml`
+    const contentTypes = `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="${document}"/>`
+    const made = await documentAsTemplate(
+      zipSync({ ...parts, '[Content_Types].xml': strToU8(`${contentTypes}</Types>`) }),
+    )
+    expect(strFromU8(unzipSync(made)['[Content_Types].xml']!)).toBe(
+      `${contentTypes}<Override PartName="/word/document.xml" ContentType="${OOXML}.wordprocessingml.template.main+xml"/></Types>`,
+    )
   })
 
   it('dropMacros gives a macro-enabled package without a VBA project its plain content type', async () => {

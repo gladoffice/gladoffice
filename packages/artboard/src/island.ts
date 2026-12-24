@@ -115,12 +115,22 @@ async function fromPptx(
   // the deck's own fonts, before anything draws (and before the missing-font list)
   await registerDeckFonts(fonts)
   // each save writes onto the previous one, in a worker so a large deck does not freeze
-  const saver = pptxSaver({ bytes, source, snapshot: doc }, loadPicture, createPptxSaveWorker)
+  // the deck's own pictures stay as they are; one added since loses its camera data
+  // (docs/spec/office-hidden-data.md)
+  let original = doc
+  let own: Set<string> | undefined
+  const picture = async (src: string) => {
+    const loaded = await loadPicture(src)
+    return own?.has(src) ? loaded : (await import('./export/picture-metadata')).upright(loaded)
+  }
+  const saver = pptxSaver({ bytes, source, snapshot: doc }, picture, createPptxSaveWorker)
   return {
     doc,
-    loaded: (loaded) => saver.loaded(loaded),
+    loaded: (loaded) => saver.loaded((original = loaded)),
     save: async (current) => {
-      const saved = await saver.save(await withStills(current))
+      const { stringsOf, inlineBlobImages } = await import('./export/picture-metadata')
+      const deck = await inlineBlobImages(await withStills(current), (own ??= stringsOf(original)))
+      const saved = await saver.save(deck)
       return { ...saved, bytes: await officeRepaired(saved.bytes) }
     },
     report: {

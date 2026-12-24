@@ -5,6 +5,8 @@ export default {
   'app.untitled': 'Naamloos.pdf',
   'app.largeFile': '“{name}” is een groot bestand ({size} MB). Openen en bewerken kan traag zijn.',
   'app.saveFailed': 'De PDF kan niet worden opgeslagen. Uw wijzigingen blijven geopend.',
+  'app.signedSaveKeeps':
+    'Aan een ondertekende PDF wordt alleen toegevoegd: wat je sinds de ondertekening hebt verwijderd, staat nog in het bestand.',
   'app.signedSaveUndo':
     'Opgeslagen als een nieuwe revisie van de ondertekende PDF. Bewerkingen van tekst en afbeeldingen die vóór het opslaan zijn uitgevoerd, kunnen niet meer ongedaan worden gemaakt.',
   'welcome.open': 'PDF openen',

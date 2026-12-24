@@ -10,6 +10,7 @@ import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
 import { nextNoteId, type CommentInfo, type NoteInfo } from '@gladoffice/docx-engine'
+import { wordNow } from '@gladoffice/platform/wall-time'
 import { currentDocGeneration } from './file-actions'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { parseDocxOffThread } from './parse-off-thread'
@@ -282,7 +283,7 @@ export function submitNewComment(ctx: ReviewContext, text: string): void {
     ctx.setCommentComposing(false)
     return
   }
-  const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+  const now = wordNow()
   ctx.setComments((prev) => [...prev, { id, author: 'User', date: now, text }])
   ctx.setCommentsDirty(true)
   ctx.setCommentComposing(false)
@@ -301,7 +302,7 @@ export function addCommentAt(
   if (!ctx.editor) return null
   const id = newCommentId(ctx)
   if (!addCommentToRange(ctx.editor, range.from, range.to, id)) return null
-  const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+  const now = wordNow()
   ctx.setComments((prev) => [
     ...prev,
     { id, author, date: now, text, ...(initials ? { initials } : {}) },
@@ -325,7 +326,7 @@ export function replyToComment(
     ctx.setStatus(t('appCommentAnchorGone'))
     return false
   }
-  const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+  const now = wordNow()
   ctx.setComments((prev) => [...prev, { id, author, date: now, text, parentId }])
   ctx.setCommentsDirty(true)
   ctx.dirtyRef.current = true

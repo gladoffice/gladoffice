@@ -20,6 +20,8 @@ export async function ensureDom(): Promise<void> {
   })
   const w = dom.window as unknown as Record<string, unknown>
   const g = globalThis as unknown as Record<string, unknown>
+  // the computer's region is read from these (platform/region.ts); jsdom's say en-US
+  Object.defineProperty(w.navigator, 'languages', { value: globalThis.navigator?.languages })
   for (const key of ['window', 'document', 'navigator']) {
     Object.defineProperty(g, key, {
       value: key === 'window' ? w : w[key],

@@ -3,10 +3,12 @@
 // spreadsheet.md, Region formats): the app sets it from Settings › Region, the CLI from
 // `--region`; en-US until then.
 import * as numfmt from 'numfmt'
+import { regionLocale } from '@gladoffice/platform/region'
 import {
   DEFAULT_SHORT_DATE,
   shortDatePatternForSystemLocale,
 } from '@gladoffice/xlsx-gateway/shared/short-date'
+import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 
 export interface RegionFormats {
   /** numfmt's locale: separators and day and month names */
@@ -50,19 +52,21 @@ export const regionCsvMarks = (decimal?: string): string | undefined => {
   return formats && formats.decimal + formats.group
 }
 
-/** Formats for a two-letter region (its main language's), en-US for none. */
+/** Formats and Sort's order for a two-letter region (its main language's), en-US for none. */
 export function useRegionFormats(region: string | undefined): void {
+  setSortLocale('en')
   if (!region || region === 'US') {
     current = EN_US
     return
   }
   let locale: string
   try {
-    locale = `${new Intl.Locale(`und-${region}`).maximize().language}-${region}`
+    locale = regionLocale(region)
   } catch {
     current = EN_US
     return
   }
+  setSortLocale(locale)
   // numfmt writes a locale it has no tables for in English
   if (!numfmt.getLocale(locale)) numfmt.addLocale(intlLocale(locale), locale)
   // the separators are Intl's, for numfmt too where its own differ (it knows `es-MX` only as

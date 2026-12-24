@@ -55,7 +55,9 @@ export function tiffBlock(dirs: Tag[][], tail: Uint8Array = new Uint8Array()): U
       const e = 2 + k * 12
       view.setUint16(e, tag, true)
       view.setUint16(e + 2, type, true)
-      view.setUint32(e + 4, typeof value === 'number' ? 1 : value.length, true)
+      // a DOUBLE has eight bytes
+      const count = typeof value === 'number' ? 1 : value.length / (type === 12 ? 8 : 1)
+      view.setUint32(e + 4, count, true)
       if (typeof value === 'number') view.setUint32(e + 8, value, true)
       else if (value.length <= 4) b.set(value, e + 8)
       else {

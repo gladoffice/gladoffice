@@ -426,7 +426,8 @@ export function createBackground(api: BackgroundApi) {
         return reply(msg, {
           type: 'pages',
           ...(msg.id ? { id: msg.id } : {}),
-          pages: pageList(),
+          // a title names the person's file, and clients ask before the person allows them
+          pages: pageList().map((page) => ({ ...page, title: '' })),
         })
       case 'hello': {
         const page = msg.pageId !== undefined ? pages.get(msg.pageId) : defaultPage()

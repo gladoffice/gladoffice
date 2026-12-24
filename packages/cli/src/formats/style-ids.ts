@@ -44,7 +44,7 @@ export function closestStyles(wanted: string, ids: readonly string[], n = 5): st
   }
   return ids
     .map((id) => ({ id, score: id.includes(w) || w.includes(id) ? -1 : distance(w, id) }))
-    .sort((a, b) => a.score - b.score || a.id.localeCompare(b.id))
+    .sort((a, b) => a.score - b.score || a.id.localeCompare(b.id, 'en'))
     .slice(0, n)
     .map((x) => x.id)
 }

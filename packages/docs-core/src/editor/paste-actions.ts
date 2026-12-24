@@ -23,7 +23,7 @@ export type ClipboardPayload = {
   html: string
   text: string
   image: Blob | null
-  /** reading was refused (always in the desktop app): only the paste keys paste */
+  /** reading was refused: only the paste keys paste */
   refused?: true
 }
 

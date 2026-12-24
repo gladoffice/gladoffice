@@ -7,6 +7,7 @@ import {
   deleteField,
   FIELD,
   flattenForms,
+  freeSignatureName,
   readFields,
   resetFields,
   setFieldValue,
@@ -277,13 +278,10 @@ export const formActions = {
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     const { doc } = documentStore.getState();
-    // Names are document-wide: two fields of one name are one logical field.
-    const taken = new Set(doc ? allFields(doc).map((f) => f.field.name) : []);
-    let n = 1;
-    while (taken.has(`Signature${n}`)) n++;
+    const fieldName = name ?? (doc ? freeSignatureName(doc) : 'Signature1');
     return runBytesOp(
       'field',
-      (bytes) => addSignatureField(bytes, pageIndex, rect, name ?? `Signature${n}`),
+      (bytes) => addSignatureField(bytes, pageIndex, rect, fieldName),
       guard,
     );
   },

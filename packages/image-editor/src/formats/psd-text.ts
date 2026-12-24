@@ -110,6 +110,23 @@ export function textToPsd(source: TextSource, pixels: Pixels): LayerTextData {
   }
 }
 
+/**
+ * a text opened from the type layer `raw`: that layer, moved or turned, until its text or style is
+ * changed, as it holds what the editor has no setting for (tracking, leading, justification, caps,
+ * the font's own face). A changed one is written as the editor draws it, without them
+ */
+export function textOverPsd(source: TextSource, pixels: Pixels, raw: LayerTextData): LayerTextData {
+  const now = textToPsd(source, pixels)
+  const read = textFromPsd(raw, pixels)
+  if (!read || JSON.stringify(read.spec) !== JSON.stringify(source.spec)) return now
+  const was = textToPsd(read, pixels)
+  const t = raw.transform ?? [1, 0, 0, 1, 0, 0]
+  // our sizes have the scale of the type layer's transform in them (textFromPsd)
+  const scale = Math.hypot(t[2]!, t[3]!) || 1
+  const by = (i: number) => (now.transform![i]! - was.transform![i]!) * (i < 4 ? scale : 1)
+  return { ...raw, transform: t.map((v, i) => v + by(i)) }
+}
+
 /** what a PSD's type layer cannot hold of a text, kept in the file's XMP: a path, a vertical paragraph frame */
 export interface TextRecord {
   path?: OnPath

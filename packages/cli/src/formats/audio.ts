@@ -20,7 +20,7 @@ import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
 import { soundInfo } from '@gladoffice/audio-core/tags-file'
-import { InfoNotWritten, writeSoundInfo } from '@gladoffice/audio-core/sound-write'
+import { InfoNotWritten, writeSoundInfo, type HowWritten } from '@gladoffice/audio-core/sound-write'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops-catalog'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -251,7 +251,7 @@ export async function encodeMix(
    * `toSource`: the destination is the opened file itself, so every field must fit (One save
    * rule); `source`: the opened file's bytes, whose FLAC pictures a FLAC carries
    */
-  how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
+  how: HowWritten = { toSource: false },
 ): Promise<Tagged> {
   const bytes = await encodeSound(mix(doc), doc.sampleRate, format, {
     ...(typeof depth === 'number' ? { bits: depth } : { float: depth.float }),
@@ -260,7 +260,8 @@ export async function encodeMix(
     // Bitrate); a file the batch creates has no source and is written as any new MP3
     inPlace: how.toSource && !!how.source,
   })
-  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags, how)
+  const labelled = format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes
+  return tagged(labelled, format, tags, { ...how, from: doc })
 }
 
 /** a sound file written with Info, and the fields its format could not hold */
@@ -286,7 +287,7 @@ export function tagged(
   bytes: Uint8Array,
   format: string,
   tags: SoundTags | undefined,
-  how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
+  how: HowWritten = { toSource: false },
 ): Tagged {
   try {
     return writeSoundInfo(bytes, tags ?? {}, how)
@@ -306,6 +307,7 @@ export async function encodeLabelParts(
   bits: 16 | 24,
   kbps?: number,
   tags?: SoundTags,
+  source?: Uint8Array,
 ): Promise<({ name: string } & Tagged)[]> {
   const parts = []
   for (const part of labelParts(doc))
@@ -315,6 +317,7 @@ export async function encodeLabelParts(
         await encodeSound(part.channels, doc.sampleRate, format, { bits, kbps }),
         format,
         tags,
+        { toSource: false, source, from: doc },
       ),
     })
   return parts

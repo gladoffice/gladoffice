@@ -5,11 +5,14 @@
 // with a role or a kind keeps it, and an unsure one gets nothing.
 import { DECO_CONFIDENT, inferDeco } from '../template-rules/infer-deco-core.mjs'
 import type { ArtboardDocument, CanvasElement, DecoKind, OrnamentKind } from '../types'
+import { hasPrint } from './sample'
 
 /** fills `deco` (and `ornamentKind`) in place where the inference is sure; returns the count */
 export function fillDeco(doc: ArtboardDocument): number {
   let filled = 0
   for (const page of doc.pages) {
+    // it came after the kinds, and one written into it would pass for the user's edit
+    if ([page, ...page.elements].some(hasPrint)) continue
     const found = inferDeco(page, { width: doc.width, height: page.height ?? doc.height })
     const visit = (els: CanvasElement[]) => {
       for (const el of els) {
