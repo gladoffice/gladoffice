@@ -30,6 +30,7 @@ async function deck(dir: string): Promise<string> {
 }
 interface Shape {
   id: string
+  kind?: string
   name?: string
 }
 const json = async (dir: string, argv: string[]) =>
@@ -50,6 +51,7 @@ describe('shapes that share an id', () => {
     const { detail } = await json(dir, ['slides', 'read', 'a.pptx'])
     const [one, two, three] = ours(detail.pages[1].elements)
     expect(one!.id).toBe('e_40')
+    expect(one!.kind).toBe('rect')
     expect(new Set([one!.id, two!.id, three!.id]).size).toBe(3)
     const at = (el: string) => ({ slide: 1, el })
     const r = await apply(dir, [
