@@ -78,7 +78,6 @@ beforeEach(() => {
       ],
     },
     loadedRanges: new Map(),
-    streamAliases: new Map(),
     loadingKeys: new Map(),
     retryTimers: new Map(),
     appliedMerges: new Map(),

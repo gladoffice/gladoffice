@@ -328,6 +328,8 @@ export const ko = {
     '통합 문서를 저장한 후 다시 열면 복사본에 차트, 그림, 도형이 현재 파일에 있는 상태 그대로 표시됩니다.',
   appDuplicateScopedNames:
     '이 시트에는 시트 범위로 정의된 이름이 있어 아직 시트 복제를 지원하지 않습니다.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     '전체 열 이동은 가져온 통합 문서에 아직 저장할 수 없습니다 — 전체 행 이동은 지원됩니다.',
   // Preview / apply / undo

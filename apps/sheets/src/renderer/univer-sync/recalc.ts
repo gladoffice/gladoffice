@@ -4,7 +4,6 @@ import { changesStructure, isSheetRemoved, toRecalcUserInput } from '../edit-jou
 import { cellKey, recalcReadRanges, closureFetchRanges } from '../formula-closure'
 import { t } from '../i18n/locale'
 import {
-  lazyFileSheetId,
   type UniverRuntime,
   type LazyWorkbookState,
   type PinnedClosureCell,
@@ -113,10 +112,9 @@ async function recalcFormulaCellKeys(
 /// still give up, and the recalc overlay only carries values.
 export function storeFormulaText(
   state: LazyWorkbookState,
-  sheet: string,
+  sheetId: string,
   cells: readonly { row: number; column: number; formula?: string | undefined }[],
 ): void {
-  const sheetId = lazyFileSheetId(state, sheet)
   let bySheet = state.formulaText.get(sheetId)
   if (!bySheet) {
     bySheet = new Map()

@@ -416,13 +416,6 @@ describe('ensureLazyRangeLoaded', () => {
     await loadRange(runtime as never, { current: state }, worksheet as never, inserted, () => {})
     expect(written).toEqual([])
     expect(state.loadedRanges.get('sheet-1')).toEqual(all)
-    // a copy made while it was loading has only what was there then
-    const copied = { ...state, streamAliases: new Map([['copy', 'sheet-1']]) }
-    copied.loadedRanges.set('copy', all)
-    copied.editJournal.structuralOps.set('copy', state.editJournal.structuralOps.get('sheet-1')!)
-    const copy = { ...worksheet, getSheetId: () => 'copy' }
-    await loadRange(runtime as never, { current: copied }, copy as never, inserted, () => {})
-    expect(copied.loadedRanges.get('copy')).toEqual(inserted)
   })
 
   it('replays journal cells when the range is entirely journal-owned', async () => {

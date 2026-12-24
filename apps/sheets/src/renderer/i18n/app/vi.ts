@@ -326,6 +326,8 @@ export const vi = {
     'Bản sao sẽ hiển thị các biểu đồ, hình ảnh và hình dạng của nó sau khi sổ làm việc được lưu và mở lại, đúng như hiện có trong tệp.',
   appDuplicateScopedNames:
     'Trang tính này có các tên đã xác định trong phạm vi trang tính — chưa hỗ trợ nhân bản trang tính.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Di chuyển toàn bộ cột hiện chưa thể lưu vào sổ làm việc đã nhập — hỗ trợ di chuyển toàn bộ hàng.',
   appNoWorkbookOpen: 'Không có sổ làm việc nào đang mở.',

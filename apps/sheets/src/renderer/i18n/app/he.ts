@@ -303,6 +303,8 @@ export const he = {
   appDuplicateVisuals:
     'העותק יציג את התרשימים, התמונות והצורות שלו לאחר שמירת חוברת העבודה ופתיחתה מחדש, כפי שהם כעת בקובץ.',
   appDuplicateScopedNames: 'גיליון זה מכיל שמות מוגדרים ברמת הגיליון — שכפולו אינו נתמך עדיין.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'הזזת עמודות שלמות אינה ניתנת לשמירה עדיין בחוברות עבודה מיובאות — הזזת שורות שלמות כבר נתמכת.',
   appNoWorkbookOpen: 'אין חוברת עבודה פתוחה.',

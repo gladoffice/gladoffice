@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { type IRange, CellValueType } from '@univerjs/core'
 import type { WorkbookRangeResult, WorkbookFile } from '../../shared/desktop-api'
-import { fromNeutralStyle, journalCellContentAt } from '../edit-journal'
+import { fromNeutralStyle, journalCellContentAt, resolveDuplicateSource } from '../edit-journal'
 import { operationsOf, timeOf } from '../edit-journal-moves'
 import { fileCellsIn, hasMovedCells, placeByLines } from '../file-cells'
 import { keyRow, keyColumn, closureFetchRanges, cellKey } from '../formula-closure'
@@ -13,12 +13,7 @@ import {
   mapRangeResultToScreen,
   indexedThroughScreenRow,
 } from '../view-transform'
-import {
-  type LazyWorkbookState,
-  lazySheetMeta,
-  type UniverRuntime,
-  lazyFileSheetId,
-} from '../univer-state'
+import { type LazyWorkbookState, lazySheetMeta, type UniverRuntime } from '../univer-state'
 import { SIDECAR_RANGE_CELL_LIMIT } from './range-loading'
 import {
   recordRowStyleKeys,
@@ -400,7 +395,7 @@ async function readFileRange(
   const read = (rows: { startRow: number; endRow: number }) =>
     window.desktopApi.readWorkbookRange({
       sessionId: state.file.sessionId,
-      sheetId: lazyFileSheetId(state, sheetId),
+      sheetId,
       range: { ...range, ...rows },
     })
   const width = range.endColumn - range.startColumn + 1
@@ -454,10 +449,10 @@ async function readSheetRangeMappedOnce(
   if (moved) {
     const parts = []
     for (const [from, { area, place }] of fileCellsIn(state, sheetId, screenRange)) {
-      const meta = state.file.sheets.find(({ id }) => id === lazyFileSheetId(state, from))
+      const meta = lazySheetMeta(state, resolveDuplicateSource(state.editJournal, from) ?? from)
       const there = meta && inFile(area, meta)
       if (there)
-        parts.push(mapRangeResultToScreen(ops, await readFileRange(state, from, there), place))
+        parts.push(mapRangeResultToScreen(ops, await readFileRange(state, meta.id, there), place))
     }
     screen = {
       rows: lines ? screen.rows : [],

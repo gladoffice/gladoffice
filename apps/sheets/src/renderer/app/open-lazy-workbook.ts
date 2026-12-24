@@ -132,7 +132,6 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
       file: selected,
       generation: Date.now(),
       loadedRanges: new Map(),
-      streamAliases: new Map(),
       loadingKeys: new Map(),
       retryTimers: new Map(),
       appliedMerges: new Map(),

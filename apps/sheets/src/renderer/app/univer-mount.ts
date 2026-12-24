@@ -52,6 +52,7 @@ import { installCrossHighlight } from '../cross-highlight'
 import { installLineMoves } from '../line-moves'
 import { isSelectionDrag } from '../ai/selection-ask'
 import {
+  GRID_CONFIG,
   SET_RANGE_VALUES_MUTATION,
   SET_NUMFMT_MUTATION,
   REMOVE_NUMFMT_MUTATION,
@@ -247,9 +248,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
           zoomSlider: false,
         },
         statusBarStatistic: true,
-        // OOXML resolves style defaults as cell over row over column; the
-        // render skeleton defaults to column-wins unless this flag is set.
-        sheets: { isRowStylePrecedeColumnStyle: true },
+        sheets: GRID_CONFIG,
       }),
       UniverSheetsDrawingPreset(),
       UniverSheetsConditionalFormattingPreset(),

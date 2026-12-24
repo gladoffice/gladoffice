@@ -317,6 +317,8 @@ export const ar = {
     'ستعرض النسخة مخططاتها وصورها وأشكالها بعد حفظ المصنف وفتحه من جديد، كما هي في الملف الآن.',
   appDuplicateScopedNames:
     'تحتوي هذه الورقة على أسماء معرفة على مستوى الورقة — تكرارها غير مدعوم بعد.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'لا يمكن بعد حفظ نقل أعمدة كاملة في المصنفات المستوردة — أما نقل صفوف كاملة فمدعوم.',
   appNoWorkbookOpen: 'لا يوجد مصنف مفتوح.',

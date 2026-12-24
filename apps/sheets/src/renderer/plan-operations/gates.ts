@@ -220,7 +220,7 @@ export function lazyGateFailure(
     return null
   }
   if (FILTER_GATED_OPS.has(operation.op)) {
-    if (!isAddedSheet && (!state.formulaMode || !state.flags.preloadComplete)) {
+    if (!isWholeInGrid(state, sheetId)) {
       return state.formulaMode
         ? {
             reason:
@@ -254,15 +254,19 @@ export function lazyGateFailure(
   }
   // Same data-dependency gate as the ribbon's Remove Duplicates: partially
   // streamed rows would dedupe against data that is not in the grid.
-  if (
-    operation.op === 'remove_duplicates' &&
-    !isAddedSheet &&
-    (!state.formulaMode || !state.flags.preloadComplete)
-  ) {
+  if (operation.op === 'remove_duplicates' && !isWholeInGrid(state, sheetId)) {
     return {
       reason:
         'Remove Duplicates needs the whole workbook loaded — retry after loading completes; a workbook too large to load fully cannot remove duplicates.',
       messageKey: 'appDedupeNeedsFullLoad',
+    }
+  }
+  // while a smaller workbook loads, the copy waits
+  if (operation.op === 'duplicate_sheet' && !isAddedSheet && !state.formulaMode) {
+    return {
+      reason:
+        'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+      messageKey: 'appDuplicateNeedsFullLoad',
     }
   }
   const formats =

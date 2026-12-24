@@ -25,6 +25,7 @@ import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
 import '@univerjs/sheets-table/lib/facade'
 import { createPlatform } from '@gladoffice/platform'
 import { vi } from 'vitest'
+import { GRID_CONFIG } from '../../src/renderer/app-constants'
 import { lazyWorkbookOpener } from '../../src/renderer/app/open-lazy-workbook'
 import {
   installJournalListener,
@@ -72,7 +73,12 @@ export async function closeWorkbooks() {
     .forEach((close) => close())
 }
 
-export async function liveWorkbook(bytes: Uint8Array, name = 'book.xlsx') {
+/** `whileLoading` runs when the grid has the first rows only, of a sheet of over 1,000. */
+export async function liveWorkbook(
+  bytes: Uint8Array,
+  name = 'book.xlsx',
+  whileLoading?: (runtime: UniverRuntime) => Promise<unknown>,
+) {
   vi.stubGlobal('Worker', InProcessWorker)
   window.matchMedia ??= (() => ({
     matches: false,
@@ -94,11 +100,12 @@ export async function liveWorkbook(bytes: Uint8Array, name = 'book.xlsx') {
   const univer = new Univer({
     logLevel: LogLevel.SILENT,
     locale: LocaleType.EN_US,
-    locales: { [LocaleType.EN_US]: {} },
+    // without it Univer looks for ever for a name a second copy could have
+    locales: { [LocaleType.EN_US]: { sheets: { tabs: { sheetCopy: '(Copy{0})' } } } },
   })
   univer.registerPlugin(UniverRenderEnginePlugin)
   univer.registerPlugin(UniverFormulaEnginePlugin)
-  univer.registerPlugin(UniverSheetsPlugin, { isRowStylePrecedeColumnStyle: true })
+  univer.registerPlugin(UniverSheetsPlugin, GRID_CONFIG)
   univer.registerPlugin(UniverSheetsFormulaPlugin)
   univer.registerPlugin(UniverSheetsNumfmtPlugin)
   univer.registerPlugin(UniverDrawingPlugin)
@@ -197,13 +204,22 @@ export async function liveWorkbook(bytes: Uint8Array, name = 'book.xlsx') {
     bridge.dispose()
     disposeUniver(univer)
   })
+  const read = window.desktopApi.readWorkbookRange
+  let goOn = () => {}
+  const held = new Promise<void>((done) => (goOn = done))
+  vi.spyOn(window.desktopApi, 'readWorkbookRange').mockImplementation(async (request) => {
+    if (whileLoading && request.range.endRow > 1000) await held
+    return read(request)
+  })
   await new Promise<void>((done) => {
     void opener.openLazyWorkbook(file, { onInitialRangeLoaded: done })
   })
+  univer.__getInjector().get(IUniverInstanceService).focusUnit(`file-${file.sha256}`)
+  await whileLoading?.(runtime)
+  goOn()
   await vi.waitFor(() => {
     if (!lazy.current?.flags.preloadComplete) throw new Error('still loading')
   }, 20_000)
-  univer.__getInjector().get(IUniverInstanceService).focusUnit(`file-${file.sha256}`)
 
   /** Until the engine has been quiet for a moment: past the hold after the load (1 s) too. */
   const settle = async (ms = 700) => {

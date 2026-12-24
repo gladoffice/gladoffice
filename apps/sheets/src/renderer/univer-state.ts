@@ -52,10 +52,6 @@ export interface LazyWorkbookState {
   file: WorkbookFile
   readonly generation: number
   readonly loadedRanges: Map<string, IRange>
-  /// Sheets duplicated this session from a streaming source: Univer's copy
-  /// cloned only the resident window, so the copy streams from its source's
-  /// worksheet part (the save clones that part) until the workbook reloads.
-  readonly streamAliases: Map<string, string>
   readonly loadingKeys: Map<string, string>
   readonly retryTimers: Map<string, ReturnType<typeof setTimeout>>
   readonly appliedMerges: Map<string, Set<string>>
@@ -191,24 +187,12 @@ export interface PinnedClosureCell {
   readonly isError?: boolean
 }
 
-/// The file sheet a grid sheet streams from: itself, or the end of its
-/// duplicate chain.
-export function lazyFileSheetId(state: LazyWorkbookState, sheetId: string): string {
-  let current = sheetId
-  for (let hops = 0; hops < 64; hops += 1) {
-    const source = state.streamAliases?.get(current)
-    if (source === undefined) break
-    current = source
-  }
-  return current
-}
-
 /// Whether the grid has every cell of the sheet with its formula: a sheet made here, or a fully
-/// loaded one. A copy made of a sheet still loading is read by its window for good.
-export const isWholeInGrid = (state: LazyWorkbookState, sheetId: string): boolean =>
-  !state.streamAliases?.has(sheetId) &&
-  (state.editJournal.sheets.added.has(sheetId) ||
-    (state.formulaMode && state.flags.preloadComplete))
+/// loaded one.
+export const isWholeInGrid = (
+  { editJournal, formulaMode, flags }: LazyWorkbookState,
+  sheetId: string,
+): boolean => editJournal.sheets.added.has(sheetId) || (formulaMode && flags.preloadComplete)
 
 /// Whether the sheet has charts, pictures or shapes, the file's or this session's: its
 /// duplicate shows none before it is saved and opened again, then the file's.
@@ -264,8 +248,7 @@ export function lazySheetMeta(
   state: LazyWorkbookState,
   sheetId: string,
 ): WorkbookFile['sheets'][number] | undefined {
-  const fileSheetId = lazyFileSheetId(state, sheetId)
-  return state.file.sheets.find((candidate) => candidate.id === fileSheetId)
+  return state.file.sheets.find((candidate) => candidate.id === sheetId)
 }
 
 /// Budget for closure mode: formula cells plus every precedent they read.

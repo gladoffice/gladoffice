@@ -168,7 +168,6 @@ export function workbookFixture(
     },
     appliedDvSheets: new Set(['data', 'total']),
     filterOrigins: new Map(),
-    streamAliases: new Map(),
     sheetProtections: new Map(
       ['data', 'total'].map((id) => [id, { protected: false, hasPassword: false }]),
     ),

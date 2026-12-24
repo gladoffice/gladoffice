@@ -338,6 +338,8 @@ export const ru = {
     'Диаграммы, изображения и фигуры появятся в копии после сохранения и повторного открытия книги — в том виде, в каком они сейчас в файле.',
   appDuplicateScopedNames:
     'Этот лист содержит определённые имена уровня листа — его дублирование пока не поддерживается.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Перемещение целых столбцов пока нельзя сохранить в импортированных книгах — перемещение целых строк уже поддерживается.',
   appNoWorkbookOpen: 'Нет открытой книги.',

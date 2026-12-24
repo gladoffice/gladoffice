@@ -2992,10 +2992,16 @@ saves its drawing and undoes`;
     sheet is replayed and then left out. For a copy made in the session that is the sheet it
     was copied from.
   - Cells are sorted and moved only where the grid has all of them: on a sheet made here and on
-    one fully loaded. A copy made of a sheet still loading has the rows loaded then and reads
-    the others from the file as they come into view, so it stays without both until the file is
-    opened again (`apps/sheets/tests/stream-alias.test.ts`:
-    `is never whole in the grid, so its cells are not sorted or moved, unlike a sheet made here`).
+    one fully loaded. So no sheet is made of a part of another: Copy Sheet waits until the
+    workbook is loaded, and has every cell from the start; in a workbook too large to load it is
+    refused, in the menu and to the assistant alike. Delete Sheet waits too, as Undo brings back
+    the cells the grid had. Acceptance (`apps/sheets/tests/copy-sheet-live.test.ts`):
+    `a sheet copied while the workbook loads has all its cells at once`,
+    `a sheet deleted while the workbook loads comes back whole`;
+    (`apps/sheets/tests/editor-ops-layout.test.ts`)
+    `a sheet is copied, or deleted, once the workbook has loaded`,
+    `a workbook too large to load keeps its sheets from being copied, and one made here not`,
+    `a deleted sheet back in a large workbook is read as it is seen, not taken as loaded`.
     Acceptance (`apps/sheets/tests/formula-model.test.ts`):
     `a run of edits saves every formula and value where it belongs` (random runs against an
     oracle that shares no code with the app; `SEEDS` and `FROM` run more by hand),

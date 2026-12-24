@@ -60,6 +60,7 @@ import {
 } from '../edit-journal'
 import {
   COPY_SHEET_COMMAND,
+  REMOVE_SHEET_COMMAND,
   ROW_COLUMN_MUTATIONS,
   MERGE_MUTATIONS,
   AXIS_ATTR_MUTATIONS,
@@ -96,6 +97,7 @@ import {
   STRUCTURE_LOCK_COMMANDS,
   BLOCKED_COMMAND_PATTERN,
 } from '../app-constants'
+import { afterFullLoad } from '../after-full-load'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { holdsArrayResults } from '../held-formulas'
 import { laysTableOnTable, onlyFollows } from '../line-moves'
@@ -230,24 +232,11 @@ export function installJournalListener(deps: JournalListenerDeps) {
             recordSheetDuplicate(state.editJournal, id, name, pendingCopySource)
             inheritDuplicateFileState(state, id, pendingCopySource)
             if (holdsVisuals(state, pendingCopySource)) setMessage(t('appDuplicateVisuals'))
-            if (
-              lazySheetMeta(state, pendingCopySource) &&
-              !(state.formulaMode && state.flags.preloadComplete)
-            ) {
-              state.streamAliases.set(id, pendingCopySource)
-              const resident = state.loadedRanges.get(pendingCopySource)
-              if (resident) state.loadedRanges.set(id, resident)
-              // The copy becomes active before this handler ran; its
-              // first viewport load found no meta and bailed.
-              setTimeout(() => {
-                if (lazyWorkbookRef.current !== state) return
-                const copy = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(id)
-                if (copy) void loadVisibleRange(runtime, lazyWorkbookRef, copy, setMessage)
-              }, 0)
-            }
             pendingCopySource = undefined
           } else {
             recordSheetInsert(state.editJournal, id, name)
+            // back from a deletion, it lacks the rows that were loaded meanwhile
+            if (!state.formulaMode && lazySheetMeta(state, id)) state.flags.preloadComplete = false
           }
         }
       } else if (event.id === 'sheet.mutation.remove-sheet') {
@@ -536,19 +525,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
         })
       }
       setPendingEdits(journalSize(state.editJournal))
-      return
-    }
-    // Copy-sheet batches a large source's cellData into follow-up chunk
-    // mutations; the save clones the worksheet part, so journaling them
-    // as edits would duplicate (and re-encode) content the clone covers.
-    // A >20k-cell paste (and its undo/redo) splits into chunks with the
-    // same flag but runs them as plain mutations; copy-sheet's real local
-    // pass is the idle re-run, which carries onlyLocal.
-    const chunkOptions = event.options as { onlyLocal?: boolean } | undefined
-    if (
-      (event.params as { __splitChunk__?: boolean } | undefined)?.__splitChunk__ &&
-      chunkOptions?.onlyLocal
-    ) {
       return
     }
     // the journal has the edits of the deleted lines back; their other cells are the file's
@@ -881,14 +857,21 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       setMessage(t('appWorkbookStructureLocked'))
       return
     }
+    // A copy, and a deleted sheet that Undo brings back, have the cells the grid had then.
+    const afterLoad = (waiting: string, subUnitId: string | undefined) => {
+      event.cancel = true
+      const run = () => runtime.univerAPI.executeCommand(event.id, { ...event.params, subUnitId })
+      afterFullLoad({ lazyWorkbookRef, setMessage }, waiting, run).catch(() => {})
+    }
+    if (event.id === REMOVE_SHEET_COMMAND && state.flags.preloadRunning) {
+      afterLoad('', (event.params as { subUnitId?: string } | undefined)?.subUnitId)
+      return
+    }
     if (event.id === COPY_SHEET_COMMAND) {
       const subUnitId =
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
       const isAddedSheet = subUnitId !== undefined && state.editJournal.sheets.added.has(subUnitId)
-      // The Univer-side copy clones only the resident window of a
-      // streamed source; the insert-sheet handler below aliases the copy
-      // to its source so the rest streams in like any other sheet.
       const sheet = subUnitId === undefined ? undefined : lazySheetMeta(state, subUnitId)
       if (sheet && sheet.pivotRanges.length > 0) {
         event.cancel = true
@@ -913,6 +896,15 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       if (!isAddedSheet && scopedNames) {
         event.cancel = true
         setMessage(t('appDuplicateScopedNames'))
+        return
+      }
+      if (sheet && !isWholeInGrid(state, sheet.id)) {
+        if (state.formulaMode && state.flags.preloadRunning)
+          afterLoad(t('appCopyLoadingRange', { range: sheet.name }), sheet.id)
+        else {
+          event.cancel = true
+          setMessage(t('appDuplicateNeedsFullLoad'))
+        }
         return
       }
       if (subUnitId !== undefined) pendingCopySource = subUnitId
