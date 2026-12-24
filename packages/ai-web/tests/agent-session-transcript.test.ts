@@ -147,6 +147,39 @@ it('Continue joins the run it continues, and Undo run takes both back', async ()
   expect(state.document()).toBe('base')
 })
 
+// Hear an AI edit before it is kept (docs/spec/ai.md)
+it('a Continue shows After first and names the run it continues', async () => {
+  await setConfiguration(config)
+  const state = editor()
+  const asked: string[] = []
+  state.surface.listen = vi.fn(async ({ show }) => {
+    asked.push(`listen ${show}`)
+    return { ok: true as const, value: null }
+  })
+  const inspect = vi.mocked(state.surface.inspect).getMockImplementation()!
+  vi.mocked(state.surface.inspect).mockImplementation((request) => {
+    asked.push('inspect')
+    return inspect(request)
+  })
+  const fetch = vi.fn<typeof globalThis.fetch>(async () => response('Done'))
+  for (let i = 0; i < 3; i++)
+    fetch.mockResolvedValueOnce(response('', true)).mockResolvedValueOnce(response('Part'))
+  const { agent } = session(fetch, state)
+  const first = await agent.send({ text: 'Append' })
+  expect(asked).toEqual(['inspect'])
+  const second = await agent.send({ text: 'Continue', continues: true })
+  expect(asked).toEqual(['inspect', 'listen after', 'inspect'])
+  await agent.send({ text: 'Continue', continues: true })
+  await agent.send({ text: 'Something else' })
+  expect(vi.mocked(state.surface.beginRun).mock.calls.map(([run]) => run.continues)).toEqual([
+    undefined,
+    first.runId,
+    second.runId,
+    undefined,
+  ])
+  expect(state.surface.listen).toHaveBeenCalledTimes(2)
+})
+
 it('Undo run says so when only the later part of a continued run could be undone', async () => {
   await setConfiguration(config)
   const state = editor()
