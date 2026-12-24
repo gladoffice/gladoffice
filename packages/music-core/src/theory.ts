@@ -84,9 +84,11 @@ function fromParts(letter: number, alt: number, midi: number): Spelled {
 /**
  * A MIDI pitch as the key spells it: a scale note by its scale name; in a minor key the
  * raised sixth and seventh as their scale letter raised (D minor's C#, G# minor's F##);
- * others by the key's side (docs/spec/music/format-ops.md, pitch spelling).
+ * others by the key's side (docs/spec/music/format-ops.md, pitch spelling). `written` are the
+ * event's own names (`NoteEvent.spelled`), which stand before the key's.
  */
-export function spell(midi: number, key: KeyInfo): Spelled {
+export function spell(midi: number, key: KeyInfo, written: string[] = []): Spelled {
+  for (const name of written) if (parsePitchName(name) === midi) return parseSpelled(name)!
   const chroma = ((midi % 12) + 12) % 12
   const inScale = key.scale.find((n) => getNote(n).chroma === chroma)
   if (inScale) return fromParts(letterIndex(inScale), altOf(inScale), midi)
@@ -110,7 +112,8 @@ export const accidental = (alt: number) =>
 export function spelledName(s: Spelled): string {
   return `${LETTERS[s.letter]}${accidental(s.alt)}${s.octave}`
 }
-export const pitchName = (midi: number, key: KeyInfo) => spelledName(spell(midi, key))
+export const pitchName = (midi: number, key: KeyInfo, written?: string[]) =>
+  spelledName(spell(midi, key, written))
 
 /**
  * An ornament's auxiliary (docs/spec/music.md, Schema 3): the letter above (1) or below
@@ -144,14 +147,32 @@ export function staffPitch(letter: number, octave: number, key: KeyInfo): number
   return midiOf({ letter, octave, alt: keyAlt(key, letter) })
 }
 
-/** "F#5", "c4", "Bb3" → MIDI, or undefined. */
-export function parsePitchName(text: string): number | undefined {
+/** "F#5", "c4", "Bb3" → its letter, accidental and octave, or undefined. */
+function parseSpelled(text: string): Spelled | undefined {
   const match = /^\s*([A-Ga-g])(#{1,2}|b{1,2})?(-?\d)\s*$/.exec(text)
   if (!match) return undefined
   const letter = letterIndex(match[1]!.toUpperCase())
   const alt = match[2] ? (match[2][0] === '#' ? 1 : -1) * match[2].length : 0
-  const midi = midiOf({ letter, alt, octave: Number(match[3]) })
+  return { letter, alt, octave: Number(match[3]) }
+}
+
+/** "F#5", "c4", "Bb3" → MIDI, or undefined. */
+export function parsePitchName(text: string): number | undefined {
+  const spelled = parseSpelled(text)
+  const midi = spelled ? midiOf(spelled) : -1
   return midi >= 0 && midi <= 127 ? midi : undefined
+}
+
+/** Pitch names as a key spells them, one table per key. */
+const spellings = new Map<string, string[]>()
+export function namesFor(key: string): string[] {
+  let names = spellings.get(key)
+  if (!names) {
+    const info = parseKey(key) ?? parseKey('C major')!
+    names = Array.from({ length: 128 }, (_, midi) => pitchName(midi, info))
+    spellings.set(key, names)
+  }
+  return names
 }
 
 export interface ChordInfo {

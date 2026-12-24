@@ -267,6 +267,7 @@ export function toRest(event: NoteEvent): void {
     'tie',
     'vel',
     'chord',
+    'spelled',
     'chordVel',
     'blend',
     'lyric',
@@ -280,16 +281,31 @@ export function toRest(event: NoteEvent): void {
 
 /**
  * Every pitch of the event moved by `move`: its chord, ties, ornament auxiliaries and the
- * pitches its kept MusicXML elements stand on (score-model.md, Kept MusicXML elements).
+ * pitches its kept MusicXML elements stand on (score-model.md, Kept MusicXML elements). The
+ * key spells them anew.
  */
 export function movePitches(event: NoteEvent, move: (pitch: number) => number): void {
   if (event.pitch === null) return
+  delete event.spelled
   event.pitch = move(event.pitch)
   if (event.chord) event.chord = event.chord.map(move)
   if (Array.isArray(event.tie)) event.tie = event.tie.map(move)
   if (event.orn?.upper !== undefined) event.orn.upper = move(event.orn.upper)
   if (event.orn?.lower !== undefined) event.orn.lower = move(event.orn.lower)
   movePitchExtra(event, move)
+}
+/** Changes a key; the notes of the bars it holds in are spelled by it (format-ops.md, Event strings). */
+export function changeKey(doc: MusicDoc, change: () => void): void {
+  const keys = () => doc.sections.map((s) => sectionContexts(doc, s).map((c) => c.key))
+  const before = keys()
+  change()
+  keys().forEach((section, s) =>
+    section.forEach((key, b) => {
+      if (key !== before[s]![b])
+        for (const event of Object.values(doc.sections[s]!.bars[b]!.notes).flat())
+          delete event.spelled
+    }),
+  )
 }
 /** The kept elements on one pitch, or on any pitch `move` moves, follow it. */
 export function movePitchExtra(event: NoteEvent, move: (pitch: number) => number): void {

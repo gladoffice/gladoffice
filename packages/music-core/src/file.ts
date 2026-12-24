@@ -12,7 +12,14 @@ import {
   lyricVersionsProblem,
   type LyricVersions,
 } from './lyric-versions'
-import { BAR_KEY, MusicFileError, keepsXml, readMusicFileText, writeMusicText } from './file-text'
+import {
+  BAR_KEY,
+  MusicFileError,
+  WRITTEN_PITCH,
+  keepsXml,
+  readMusicFileText,
+  writeMusicText,
+} from './file-text'
 import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import { readMusicMeta } from './file-meta'
 import { sectionMixFields } from './section-mix'
@@ -167,6 +174,7 @@ export const rampSchema = z.strictObject({
 export const noteEventSchema = z.strictObject({
   pitch: midi.nullable(),
   chord: z.array(midi).min(1).max(15).optional(),
+  spelled: z.array(z.string().regex(WRITTEN_PITCH)).min(1).max(16).optional(),
   dur: durationSchema,
   tie: z.union([z.literal(true), z.array(midi).min(1).max(16)]).optional(),
   vel: vel.optional(),

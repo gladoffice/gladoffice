@@ -46,6 +46,7 @@ import {
   chordParts,
   setChordParts,
   movePitches,
+  changeKey,
 } from './helpers'
 
 /** Note, tuplet, grace, expression, bar and chord ops. */
@@ -78,6 +79,7 @@ export function applyNoteOp(
       checkNote(events, op.note)
       const event = events[op.note - 1]!
       if (op.pitch !== undefined) {
+        delete event.spelled
         if (op.pitch === null) {
           if (event.grace)
             throw rejected('a grace note is not a rest; deleteNote removes it', op.op)
@@ -392,8 +394,8 @@ export function applyNoteOp(
         const key = parseKey(op.key)
         if (!key)
           throw rejected(`unknown key "${op.key}" (write it as "D major" or "B minor")`, op.op)
-        put('key', keyName(key))
-      } else put('key', op.key)
+        changeKey(doc, () => put('key', keyName(key)))
+      } else changeKey(doc, () => put('key', op.key))
       put('timeSig', op.timeSig && [op.timeSig[0], op.timeSig[1]])
       put('tempo', op.tempo)
       put(
