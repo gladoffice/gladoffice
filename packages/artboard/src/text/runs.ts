@@ -266,6 +266,23 @@ export function formatParagraphs(
   )
 }
 
+/**
+ * A paragraph turned to the given direction. An alignment is a side of the page whatever the
+ * direction (PowerPoint's `algn`), so text at the edge it starts from moves to the new one, as
+ * PowerPoint's own buttons do; centred and justified text, and one that has that direction, stay.
+ */
+export function directed<P extends ParagraphProps>(
+  p: P,
+  rtl: boolean,
+  box: Pick<TextElement, 'align'>,
+): P {
+  if (!!p.rtl === rtl) return p
+  const { rtl: _was, ...rest } = p
+  const [from, to] = rtl ? (['left', 'right'] as const) : (['right', 'left'] as const)
+  const align = (p.align ?? box.align) === from ? { align: to } : {}
+  return { ...rest, ...align, ...(rtl ? { rtl } : {}) } as P
+}
+
 /** Align the whole box: paragraphs aligned on their own follow it (mutates `el`). */
 export function alignBox(el: TextElement, align: TextElement['align']): void {
   el.align = align

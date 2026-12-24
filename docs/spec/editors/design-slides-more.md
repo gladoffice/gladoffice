@@ -23,9 +23,21 @@ Part of [editors.md](../editors.md).
   `@gladoffice/i18n/direction`; `text/typed-direction.ts`): Arabic or Hebrew right to left, any
   other script left to right. Only its first letters decide (typed over the old text too), so a
   paragraph that keeps a letter it had, as in an opened file, stays as it is; and a box whose
-  direction the menu set, also while it was empty, is left alone. Its alignment stays. The SVG
+  direction the menu set, also while it was empty, is left alone. The SVG
   export lays right-to-left paragraphs out left to right (approx).
+  **Alignment and direction:** left and right are sides of the page whatever the direction, as
+  PowerPoint's `algn`; `algn="l" rtl="1"` stands at the left, also when the master says so, and
+  without any `algn` a right-to-left paragraph starts at the right. So a paragraph that turns,
+  by the menu, by typing or by the AI's `formatParagraphs` without `align`, takes its alignment
+  along when it stood at the edge it started from (left becomes right, and back), as
+  PowerPoint's buttons write `algn="r" rtl="1"`; centred and justified text stays (`directed`,
+  `text/runs.ts`). A marker and its indent are measured from the edge the paragraph starts at,
+  and a list's text starts at the same place while it is edited.
 - **Acceptance:** `paragraph commands touch the selected paragraphs only`,
+  `a paragraph that turns keeps to the edge it starts at; centred and justified text stays`,
+  `Arabic in a list goes to the right with its bullets, inside the box`, `a list's text starts
+where it does on the slide while it is edited`, `a right-to-left list opens on PowerPoint's side, its
+bullets measured from the right` (`packages/pptx-artboard/tests/textbox.test.ts`),
   `align and indent paragraphs from the toolbar and the keyboard` (E2E), `right-to-left
 paragraphs round-trip through PowerPoint`, `a paragraph's direction keeps in the
 model and the editor`, `a typed paragraph takes the direction of its first letters, and one that

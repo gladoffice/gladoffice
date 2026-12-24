@@ -8,7 +8,7 @@ function typed(before: string, ...lines: string[]) {
     ...(line.startsWith('<') ? { rtl: true } : {}),
     runs: [{ text: line.replace('<', '') }],
   }))
-  const turned = turnTyped(before, paragraphs)
+  const turned = turnTyped(before, paragraphs, { align: 'left' })
   return [turned, ...paragraphs.map((p) => ('rtl' in p ? 'rtl' : 'ltr'))]
 }
 

@@ -5,7 +5,7 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { TextElement } from '../../types'
 import { createShape, createText } from '../../utils/factory'
-import { directText } from '../toolbar/textStyle'
+import { directText, shownParagraph } from '../toolbar/textStyle'
 import {
   closeEditor,
   cmd,
@@ -68,7 +68,7 @@ it('a list shows its bullets while it is edited', async () => {
     ['First item', 'bullet'],
     ['Second item', 'bullet'],
   ])
-  expect(blocks[1]?.style.marginInlineStart).toBe('1.4em')
+  expect(blocks.map((block) => block.style.marginInlineStart)).toEqual(['1.4em', '2.8em'])
   // the marker itself, inline on the block (no stylesheet in the editor's opening)
   expect(blocks.map((block) => [block.style.display, block.style.listStyleType])).toEqual([
     ['list-item', 'disc'],
@@ -180,6 +180,51 @@ it('a direction set by hand stays, in an empty box too', async () => {
   flushSync()
   type(box, 'ש')
   expect(firstRtl()).toBe(undefined)
+})
+
+it('Arabic in a list goes to the right with its bullets, inside the box', async () => {
+  await openEditor([createText({ id: 'text', text: 'First item', listStyle: 'bullet' })])
+  const paragraph = () => {
+    const el = elements()[0] as TextElement
+    return [el.paragraphs?.[0]?.rtl, el.paragraphs?.[0]?.align ?? el.align]
+  }
+  const box = editText('text')
+  type(box, 'البند')
+  expect(paragraph()).toEqual([true, 'right'])
+  // the room of the bullet is on the side the paragraph starts at, not on the box's left
+  const line = box.firstElementChild as HTMLElement
+  expect([line.style.textAlign, line.style.marginInlineStart]).toEqual(['right', '1.4em'])
+  expect(box.style.paddingLeft).toBe('')
+  type(box, 'Item')
+  expect(paragraph()).toEqual([undefined, 'left'])
+  editor.stopTextEdit()
+  // the menu's command does the same, and the toolbar shows it
+  directText(['text'], true)
+  flushSync()
+  expect(paragraph()).toEqual([true, 'right'])
+  expect(shownParagraph(elements()[0] as TextElement).align).toBe('right')
+  expect(nodeOf('text').querySelector<HTMLElement>('[data-list-marker]')!.style.textAlign).toBe(
+    'start',
+  )
+})
+
+it("a list's text starts where it does on the slide while it is edited", async () => {
+  const marker = { text: '•', x: 20, indent: 65, width: 10, height: 10 }
+  const runs = [{ text: 'Item' }]
+  await openEditor([
+    createText({ id: 'text', text: 'Item\nItem', paragraphs: [{ marker, runs }, { runs }] }),
+  ])
+  const shown = [...nodeOf('text').querySelectorAll<HTMLElement>('[data-para-index]')]
+  const starts = shown.map((row) => {
+    const width = row.querySelector<HTMLElement>('[data-list-marker]')!.style.width
+    return [row.style.paddingInlineStart, width]
+  })
+  expect(starts).toEqual([
+    ['20px', '45px'],
+    ['', '1.4em'],
+  ])
+  const lines = [...editText('text').children] as HTMLElement[]
+  expect(lines.map((line) => line.style.marginInlineStart)).toEqual(['65px', '1.4em'])
 })
 
 it('Escape out of a text gives the canvas the focus', async () => {
