@@ -21,7 +21,6 @@ import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-d
 import { hasGatewayPayloads, type GatewayPayloads } from '../formats/xlsx-gateway-ops'
 import { readInput, resolveInput, resolveOutput } from '../fs'
 import { assertOfficeOut } from '../in-place-output'
-import { noteRead } from '../read-files'
 import {
   docInfoFailures,
   docInfoPatch,
@@ -78,7 +77,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     case 'apply':
       return apply(file, args, ctx)
     case 'check':
-      return check(file, ctx)
+      return check(file, flagString(args, 'password'), ctx)
     default:
       throw new CliError(
         EXIT.usage,
@@ -108,8 +107,12 @@ function packageIssue(i: GladsheetIssue): IssueDraft {
 }
 
 /** Findings never fail the command: the exit code is 0 and the agent decides what to fix. */
-async function check(file: string | undefined, ctx: CommandContext): Promise<CommandResult> {
-  const path = resolveInput(file, ctx, 'xlsx')
+async function check(
+  file: string | undefined,
+  password: string | undefined,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const path = resolveInput(file, ctx, 'xlsx', password)
   // a .gladsheet is checked as a package first (a merge left a conflict marker or moved rows
   // on both branches): its errors come alone, as its workbook cannot be decoded until they
   // are fixed; its other issues come before the workbook's
@@ -119,8 +122,10 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
     gladsheet?.form === 'folder' ? withUnreadNames(path, gladsheet.files) : gladsheet?.files
   const own = files ? checkGladsheet(files).map(packageIssue) : []
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, SHEET_CHECKS)
-  const { issues } = await withSheetFile(path, (xlsx) =>
-    checkWorkbook(readInput(xlsx), (cells) => computeFormulaCells(xlsx, cells)),
+  const { issues } = await withSheetFile(
+    path,
+    (xlsx) => checkWorkbook(readInput(xlsx), (cells) => computeFormulaCells(xlsx, cells)),
+    { password },
   )
   return checkResult(
     path,
@@ -135,7 +140,8 @@ async function read(
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx, 'xlsx')
+  const password = flagString(args, 'password')
+  const path = resolveInput(file, ctx, 'xlsx', password)
   const where = readWhere(flagString(args, 'where'))
   const stats = flagBool(args, 'stats')
   const options = {
@@ -158,7 +164,7 @@ async function read(
       // package limits; a .gladsheet's in full
       info: sheetInfo({ path, xlsx, gladsheet }),
     }),
-    { computed: true },
+    { computed: true, password },
   )
   for (const warning of warnings ?? []) ctx.warn(warning)
   const filled = rows.filter((r) => r.some((v) => v !== null)).length
@@ -235,7 +241,8 @@ async function apply(
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx, 'xlsx')
+  const password = flagString(args, 'password')
+  const path = resolveInput(file, ctx, 'xlsx', password)
   assertOfficeOut(args, 'xlsx', path, 'gladsheet')
   const cellsSpec = flagString(args, 'cells')
   const opsSpec = flagString(args, 'ops')
@@ -244,10 +251,16 @@ async function apply(
       reason: 'missing_argument',
     })
   // a .gladsheet is edited as its decoded workbook and written back (writeSheet)
-  return withSheetFile(path, (xlsx, gladsheet) => {
-    const input = { path, xlsx, gladsheet }
-    return opsSpec ? applyOps(input, opsSpec, args, ctx) : applyCells(input, cellsSpec!, args, ctx)
-  })
+  return withSheetFile(
+    path,
+    (xlsx, gladsheet) => {
+      const input = { path, xlsx, gladsheet }
+      return opsSpec
+        ? applyOps(input, opsSpec, args, ctx)
+        : applyCells(input, cellsSpec!, args, ctx)
+    },
+    { password },
+  )
 }
 
 /** The input of `apply`: its path, the xlsx the engine reads, and the `.gladsheet` it was. */
@@ -304,6 +317,12 @@ async function writeSheet<W>(
   })
 }
 
+/** `readInput` as the Buffer the workbook writer takes, not copied. */
+function workbookBuffer(xlsx: string): Buffer {
+  const { buffer, byteOffset, byteLength } = readInput(xlsx)
+  return Buffer.from(buffer, byteOffset, byteLength)
+}
+
 function readJsonList(spec: string, flag: string, ctx: CommandContext): unknown[] {
   const text =
     spec === '-' ? readFileSync(0, 'utf-8') : readFileSync(resolveInput(spec, ctx), 'utf-8')
@@ -338,8 +357,7 @@ async function applyOps(
 ): Promise<CommandResult> {
   const { path } = input
   const { ops, aliased } = await canonicalOps(readJsonList(spec, '--ops', ctx), 'sheets')
-  const source = readFileSync(input.xlsx)
-  noteRead(input.xlsx, source)
+  const source = workbookBuffer(input.xlsx)
   const mode = batchMode(args)
   const { outcome: r, failures, applied } = await runBatch(source, ops, mode, args, ctx, input.xlsx)
   const info = docInfoPatch(ops)
@@ -565,8 +583,7 @@ async function applyCells(
       sheetNotFoundHints(unknown.sheetName, [...known]),
     )
   }
-  const source = readFileSync(input.xlsx)
-  noteRead(input.xlsx, source)
+  const source = workbookBuffer(input.xlsx)
   const { written: r, gladsheet } = await writeSheet(
     input,
     output,

@@ -51,10 +51,14 @@ language download in a browser, never in the desktop app`
   in page order, the progress still reads page n of count (count of pages done), a page
   that fails to read is left without text while the others keep theirs and the closing
   message says how many could not be read (the run fails only when no page was read),
+  a word the fallback fonts cannot write (Arabic, Hebrew, Thai, Korean; or any script without a
+  connection) is added all the same, in a font without outlines that only says which
+  characters it stands for (`src/engine/ocr/glyphless.ts`), so it is found and copied,
   and Cancel (the busy overlay's, or the AI run's stop) ends every
   worker at once. Acceptance: `OCR keeps one Tesseract worker between runs and lets it go when
 idle`, `OCR recognises pages on several workers and adds the text in page order`,
-  `OCR keeps the other pages when one page fails`, `cancelling OCR ends every worker`,
+  `OCR keeps the other pages when one page fails`, `OCR adds text in scripts the fallback fonts
+lack, and a page that cannot be written fails alone`, `cancelling OCR ends every worker`,
   `the OCR dialog names the pages that could not be read` (`tests/app/pdf-agent-ocr.test.ts`), `OCR renders through the caller's renderer when given one`
   (`tests/engine/ocr-warm.test.ts`), `PDF OCR renders in the worker's copy of the open
 document` (`tests/app/page-mirror.test.ts`).
@@ -187,6 +191,39 @@ field`, `apps/pdf/tests/engine/formScripts.test.ts`). A
   Filled auto-size form fields keep a valid default font and their text appearance
   when flattened. Annotation rectangles use PDFium's native left/top/right/bottom
   memory order while the document model exposes named coordinates.
+- **Text in any script** (fields and text boxes). PDFium draws a form field or a text box in
+  the field's own font and leaves out the characters that font lacks. The editor, the CLI and
+  the MCP server then draw that text themselves (`engine/pdfium/missing-text.ts`), before the
+  document is saved: PDFium's frame, fill, colour, alignment, comb cells and rotation stay, and
+  the text is set in subsets of the fallback fonts (Noto Sans, the regional Noto Sans CJK, the
+  Rare Han, and for Arabic, Hebrew, Thai, Devanagari and Hangul the fonts of
+  `@gladoffice/fonts/scripts`) with a ToUnicode map, by the module the visible signature uses
+  (`engine/fonts/embedded-text.ts`). Arabic letters are joined and right-to-left text is
+  ordered. Each field embeds the glyphs of its own text only. Lines wrap at words, or inside a
+  word wider than the box; an automatic size is the largest of PDFium's steps that fits. The stored value stays as it was typed. A field that its
+  own font can draw is left to PDFium, and no font is loaded for it.
+  - `/NeedAppearances` asks readers to draw every field again in its own font, which would undo
+    this. When the form has it, all its text, drop-down and list fields are drawn as such a
+    reader would, once, and the saved file no longer asks for it; an incremental save writes
+    that as part of its new revision, so signatures stay valid.
+    Open: an amount a format script wrote (`$1,234.50`) then shows as its bare value (`1234.5`),
+    as PDFium shows it in any such form.
+  - A typed character that no font has refuses the change with the message that names the font
+    problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
+  - A font that cannot be downloaded refuses the change with the connection message. The field
+    is not left empty.
+  - Open: a field whose `/DA` names a font the form does not define stays empty in every script,
+    Latin too, because PDFium draws no text in it.
+  - Acceptance (`apps/pdf/tests/engine/form-text.test.ts`): `a Japanese value shows in a text
+field` (and Polish and Cyrillic, Arabic, Hebrew, Thai, Korean), `joined letters take their
+shapes and right-to-left text runs from the right`, `long text wraps in a multi-line field,
+and an automatic size fits the box`, `alignment and comb cells are those of the field`,
+    `a list box and a drop-down show choices in any script`, `a text box shows text in any
+script`, `a syllable typed as separate Korean letters shows whole`, `a field whose own font is a
+subset shows the characters outside it`, `a form that has readers draw its fields again keeps
+the text drawn here`, `a field carries its own characters only, not those of the fields before
+it`, `a character no font has is refused by name, and shows as ? when the file already
+had it`, `without a connection the fill fails with a message, not with an empty field`.
 - **Acceptance:**
   - `pdf opens, annotates, edits text and saves`
   - `pdf edits existing text in place and saves`
@@ -375,17 +412,22 @@ dialog stays open with what the user entered, so a mistyped owner password or ra
 correction away. Closed while the work runs, it ends without closing a dialog opened since
 (`whileMounted`, `@gladoffice/ui/while-mounted`); Watermark, Header & footer and Page numbers
 abort their work instead (`decorationOperation`), and Create ID then opens no Sign dialog either.
-Insert, Delete, Replace, Rotate, Crop, Header & footer, Bates numbering, Page numbers, Watermark and
-Background are off in a PDF whose permissions forbid changing it, even one that allows assembling
-pages, and Extract and Split in one that forbids copying. Home's Insert, Rotate and Delete, the Pages
+Insert, Delete, Replace, Rotate and Reverse are off in a PDF whose permissions allow neither changing
+it nor assembling its pages (that permission is for exactly these: turning, adding, deleting and
+moving pages; protection of revision 2 has no such permission); Crop, Page size, Header & footer,
+Bates numbering, Page numbers, Watermark and Background in one that forbids changing it, even where
+it allows assembling; Extract and Split in one that forbids copying. The assistant and the command
+line still ask for the change permission in all of these. Home's Insert, Rotate and Delete, the Pages
 panel's menu (Insert blank page and Duplicate too), its "+" and dragging of thumbnails, Extract's
-"Delete the pages" option and command search follow the same condition (`documentAllows`); files
+"Delete the pages" option and command search follow the condition of assembling (`documentAllows`); files
 dropped between thumbnails there are refused with a message before any is converted (`PDF Insert
 refuses a document that forbids changes, before any file is converted, and Create still works`,
 `apps/pdf/tests/app/add-files-build.test.ts`):
 `PDF page buttons are off where the permissions of the document forbid their work`
 (`apps/pdf/tests/app/ribbon.test.ts`), `PDF Pages panel menu rows are off only where the
-document forbids their work` (`apps/pdf/tests/app/cov-pages-panel-menu.test.ts`). Print, OCR, Extract images and To images close first: a progress overlay
+document forbids their work` (`apps/pdf/tests/app/cov-pages-panel-menu.test.ts`), `PDF that allows only
+assembling pages can turn, add, delete, replace and move them, and nothing else`
+(`apps/pdf/tests/app/page-tools-actions.test.ts`). Print, OCR, Extract images and To images close first: a progress overlay
 follows them. Acceptance: `PDF <name> dialog stays open when its work is refused and closes once
 it is done` and `PDF <name> dialog closed while its work runs
 leaves the dialog opened since` (one per dialog), `PDF Extract pages dialog stays open when the save is cancelled, and
@@ -568,6 +610,14 @@ Home › Zoom menu keeps its steps).
 Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
   - E2E (`e2e/web/pdf-reading.spec.ts`, `pdf-open.spec.ts`, `pdf-mobile.spec.ts`) use the
     percentage instead of the old drop-down.
+
+### Undo
+
+Undo takes back the last 20 operations on the document (pages, comments, forms, decorations,
+protection). Each step holds the whole file from before it, so the oldest is dropped without a
+message, and the help page names the number. In edit mode the text editor has its own history of 200
+steps, which Undo uses first; the next operation turns those edits into one of the 20.
+Acceptance: `keeps the last 20 steps and drops the oldest` (`apps/pdf/tests/app/history.test.ts`).
 
 ### Keys in fields (2026-11-20)
 

@@ -23,6 +23,7 @@ describe('platform errors are shown in the shell language', () => {
     ['unsupported', 'errorUnsupported'],
     ['permissions-not-kept', 'errorPermissionsNotKept'],
     ['file-in-use', 'errorFileInUse'],
+    ['folder-missing', 'errorFolderMissing'],
   ] as const)('%s', (code, key) => {
     expect(messageForError(failure(code))).toBe(en[key])
   })

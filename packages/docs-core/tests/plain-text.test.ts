@@ -49,6 +49,47 @@ describe('plain text', () => {
     })
   })
 
+  it('plain text writes the text of a text box, shape, caption or form line, and the notes', () => {
+    const kept = (previewText: string, attrs = {}) => ({
+      type: 'docProtected',
+      attrs: { blockType: 'passthrough', previewText, ...attrs },
+    })
+    const mark = (kind: string, id: string, num: number, marks: object[] = []) => ({
+      type: 'docNoteRef',
+      attrs: { kind, id, num },
+      marks,
+    })
+    const line = (...content: object[]) => ({ type: 'docParagraph', content })
+    const doc = {
+      type: 'doc',
+      content: [
+        kept('The review\u00a0covers  a year.\nNew!\n\nBox'),
+        kept('Figure 1. The site'),
+        kept('A photo', { blockType: 'image' }),
+        kept('GONE', { blockRevision: { kind: 'del' } }),
+        line({ type: 'text', text: 'Costs' }, mark('endnote', '4', 1), mark('footnote', '7', 2), {
+          type: 'docRuby',
+          attrs: { base: '漢字', text: 'かんじ' },
+        }),
+        line({ type: 'text', text: 'Old' }, mark('footnote', '6', 1, [{ type: 'del' }])),
+        { type: 'docTable', attrs: { blockRevision: { kind: 'del' } }, content: [] },
+      ],
+    }
+    const notes = {
+      // no mark of note 9 is written
+      footnote: [
+        { id: '9', text: 'UNMARKED' },
+        { id: '6', text: 'Deleted' },
+        { id: '7', text: 'Two\nlines' },
+      ],
+      endnote: [{ id: '4', text: 'End' }],
+    }
+    expect(documentPlainText(doc, notes).text).toBe(
+      'The review covers a year.\nNew!\nBox\nFigure 1. The site\n\nCosts[i][1]漢字\nOld\n' +
+        '\n[1] Two\nlines\n[i] End\n',
+    )
+  })
+
   it('plain text keeps display equations apart, two in a paragraph and one beside text', async () => {
     await latexParserReady
     const para = (latex: string) =>

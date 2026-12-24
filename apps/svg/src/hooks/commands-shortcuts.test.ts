@@ -8,6 +8,7 @@ import { makeProject, rect } from '../bones/testing'
 import { loadLazyParts } from '../lazy-parts'
 import { Editor } from '../store/editor.svelte'
 import { enterMode } from '../store/mode'
+import { clipboardEvent } from './test/app-testing'
 
 // the layer menu and the shape handles load on first use (lazy-parts.ts): here at once
 beforeAll(loadLazyParts)
@@ -126,7 +127,8 @@ describe('standard commands', { timeout: 30_000 }, () => {
     key({ key: 'x', ctrlKey: true })
     expect(editor.document.project.nodes.b).toBeUndefined()
     expect(editor.selection.selectedIds).toEqual([])
-    key({ key: 'v', ctrlKey: true })
+    expect(key({ key: 'v', ctrlKey: true }).defaultPrevented).toBe(false)
+    clipboardEvent('paste', editor.keyTarget)
     expect(editor.selection.selectedIds).toHaveLength(1)
     key({ key: 'z', ctrlKey: true })
     key({ key: 'z', ctrlKey: true })

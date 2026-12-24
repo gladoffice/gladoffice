@@ -1342,7 +1342,7 @@ no reason`). A new number input starts at 0, or at its nearest bound when 0 is o
     `setLink {id, link}` (a URL is normalized as the Link box does; `{page}` links a page
     by index or id, with `element` an element of that page to scroll to and `transition`
     `{effect, duration?, params?}` the arrival an app screen plays (motion.md, 9.20);
-    `{show: first|last|next|previous}` a deck's slide step; the full `ElementLink` model,
+    `{show: first|last|next|previous|last-viewed|end}` a deck's slide step; the full `ElementLink` model,
     test `setLink takes the whole link model: an in-page anchor, a link transition and a
 slide step`).
   - Pictures (`setImageFill`, `setBackground.picture`) are an embedded `data:image`

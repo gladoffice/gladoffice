@@ -3,8 +3,57 @@
 // element; a canvas editor moves the focus to a hidden text area for the key's own event
 // (docs/spec/editors/design-editing.md, Canvas clipboard keys in Safari).
 import { isEditableTarget } from './editable-target'
+import { letterKey } from './letter-key'
+import { inModal } from './modal'
 
 const KEYS = new Set(['c', 'x', 'v'])
+
+/**
+ * A canvas's copy and cut: what was just copied there marks the system clipboard with its id
+ * (as `type`) and puts its text there; its content stays in the app. Not in a field, a text
+ * selection or a modal dialog over the editor (the template library), which keep their own.
+ */
+export function markCopy(
+  type: string,
+  copied: { unmarked(): { id: string; text?: string } | null; marked(): void },
+  e: ClipboardEvent,
+): void {
+  if (inModal(e) || isEditableTarget(e.target) || !e.clipboardData) return
+  if (document.getSelection()?.toString()) return
+  const copy = copied.unmarked()
+  // nothing was selected: the clipboard keeps what it has
+  if (!copy) return
+  e.clipboardData.setData(type, copy.id)
+  if (copy.text) e.clipboardData.setData('text/plain', copy.text)
+  e.preventDefault()
+  copied.marked()
+}
+
+/** A menu's Paste: what the system clipboard holds, as a paste event on `target`; false where
+ * it may not be read. */
+export async function pasteFromMenu(target: EventTarget): Promise<boolean> {
+  const data: Record<string, string> = {}
+  const files: File[] = []
+  try {
+    for (const item of await navigator.clipboard.read())
+      for (const type of item.types) {
+        const blob = await item.getType(type)
+        if (type.startsWith('text/')) data[type] = await blob.text()
+        else files.push(new File([blob], 'clipboard', { type }))
+      }
+  } catch {
+    return false
+  }
+  const clipboardData = {
+    types: [...Object.keys(data), ...(files.length ? ['Files'] : [])],
+    getData: (type: string) => data[type] ?? '',
+    items: files.map((file) => ({ getAsFile: () => file })),
+    files,
+  }
+  const event = new Event('paste', { bubbles: true, cancelable: true })
+  target.dispatchEvent(Object.assign(event, { clipboardData }))
+  return true
+}
 
 /**
  * Puts the clipboard target into `host` and moves the focus to it for a clipboard key that
@@ -35,7 +84,7 @@ export function clipboardTarget(host: HTMLElement): () => void {
   // bubble phase on the window: a handler that took the key (the slide rail) has run
   const down = (e: KeyboardEvent) => {
     if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return
-    const k = e.key.toLowerCase()
+    const k = letterKey(e)
     if (!KEYS.has(k)) return
     const active = doc.activeElement as HTMLElement | null
     // another canvas's target in this document already has it

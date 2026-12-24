@@ -110,6 +110,15 @@ export function touch(el: El | null): void {
   for (; el && !el.dirty; el = el.parent) el.dirty = true
 }
 
+/** Take `el` out of its parent. */
+export function removeEl(el: El): void {
+  const parent = el.parent
+  if (!parent) return
+  const i = parent.kids.indexOf(el)
+  if (i >= 0) parent.kids.splice(i, 1)
+  touch(parent)
+}
+
 /** `el` and every element below it, in document order */
 export function walk(el: El): El[] {
   const out: El[] = []

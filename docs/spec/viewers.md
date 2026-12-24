@@ -504,7 +504,10 @@ fetched for Save As PDF`).
   export gain "EPUB (.epub)": the cover is the first picture if it stands before any
   text, chapters split at Heading 1, the table of contents lists Heading 1 and 2. They
   use `@gladoffice/ebook/html-epub` (the HTML as a book, then `epub-write`) loaded on use.
-  Code & Text's item is **Export as EPUB…**, beside Export as Word.
+  Code & Text's item is **Export as EPUB…**, beside Export as Word. Docs hands it the
+  content its HTML export writes
+  ([docs-export-lifecycle.md](docs-export-lifecycle.md), What an export leaves out). A link to
+  a place in another chapter names that chapter; one whose target the book lacks is plain text.
 
 Acceptance (`packages/ebook/tests/`):
 
@@ -523,7 +526,7 @@ an EPUB with a page per picture`
 - `formats.test.ts`: `comic pages with upper-case extensions are read in natural order`,
   `an FBZ opens as the FB2 inside it`, `an FBZ saves as EPUB with its chapters`
 - `html-epub.test.ts`: `the first picture before any text is the cover; chapters split at
-Heading 1`
+Heading 1`, `a link reaches its target in another chapter, and one without a target is plain text`
 - E2E (`e2e/web/ebook.spec.ts`): `an EPUB opens, turns pages and remembers its place`,
   `Save As AZW3 writes a file that opens again as the same book`, `a Docs document exports
 to EPUB`.
@@ -541,6 +544,9 @@ filters are listed but say they cannot be unpacked. No RAR. Encrypted archives (
 entry with the encryption flag or WinZip AES, a 7z with AES, headers or not) are refused
 with a plain reason.
 
+- A zip's names are UTF-8; those that are not, as Chinese Windows writes them in GBK, are read
+  together in the encoding the platform's legacy text detection finds (`text-legacy`,
+  conversions.md, Text encodings).
 - A list of entries as a tree: name, size, packed size, modified; folders fold; sort by a
   column; a filter box.
 - **Open** on an entry (double click or Enter) opens it in its editor or viewer in a new
@@ -591,7 +597,8 @@ is skipped, never the whole run`); the CLI writes the other files too, then fail
 
 Acceptance (`packages/viewer-archive/tests/`): `a zip lists its entries as a tree with
 sizes`, `a tar and a tar.gz list their entries`, `a 7z lists and unpacks its entries`,
-`an entry path can never leave the chosen folder`, `an encrypted archive is refused`, `an
+`an entry path can never leave the chosen folder`, `names a Chinese Windows wrote in a zip are read, beside UTF-8 ones`,
+`an encrypted archive is refused`, `an
 oversized entry is listed but never unpacked`, `Save As ZIP holds every entry`, `Save As ZIP
 leaves out a bad entry and keeps the rest`, `Extract all writes every entry it can unpack
 and names the others`, `Save As ZIP leaves out what cannot be unpacked and says so`,

@@ -4,6 +4,7 @@ import english from '@univerjs/sheets-formula/locale/en-US'
 import french from '@univerjs/sheets-formula/locale/fr-FR'
 import { editor, fallbackFileApis } from './helpers'
 import { cell } from './sheets-helpers'
+import { api, newSheet } from './sheets-nightly-helpers'
 
 test.use({ serviceWorkers: 'block', actionTimeout: 30_000 })
 
@@ -296,6 +297,38 @@ test('Enter enters the formula while the suggestions show, unless the arrows cho
   await page.keyboard.type('A1:A2,A1:A2,1)')
   await page.keyboard.press('Enter')
   await expect.poll(() => formula(frame, 'A5')).toBe('=SUMIFS(A1:A2,A1:A2,1)')
+})
+
+test("Enter accepts the first suggestion in a rule's formula field", async ({ page }) => {
+  const frame = await newSheet(page)
+  const ruleFormula = () =>
+    api<string>(
+      frame,
+      "return api.getActiveWorkbook().getActiveSheet().getRange('A1').getDataValidations()[0]?.rule.formula1",
+    )
+  await api(
+    frame,
+    `const range = api.getActiveWorkbook().getActiveSheet().getRange('A1')
+     range.setDataValidation(api.newDataValidation().requireFormulaSatisfied('=B1').build())`,
+  )
+  await expect.poll(ruleFormula).toBe('=B1')
+  await api(
+    frame,
+    `const rule = api.getActiveWorkbook().getActiveSheet().getRange('A1').getDataValidations()[0].rule
+     api.executeCommand('data-validation.operation.open-validation-panel', { ruleId: rule.uid })`,
+  )
+  // the panel's fields are canvases: the range's, then the formula's
+  const field = frame.locator('[data-u-comp="data-validation-detail"] canvas').last()
+  await field.click()
+  await page.keyboard.press('End')
+  await page.keyboard.type('+SU')
+  const rows = frame.locator('ul[data-u-comp="sheets-formula-editor"] li')
+  await expect(rows.first()).toBeVisible()
+  const first = (await rows.first().locator('span').first().innerText()).trim()
+  await page.keyboard.press('Enter')
+  await expect(rows).toHaveCount(0)
+  await page.keyboard.type('1,2)')
+  await expect.poll(ruleFormula).toBe(`=B1+${first}(1,2)`)
 })
 
 test('Suggestions in the formula bar, by mouse and during an IME composition', async ({ page }) => {

@@ -71,6 +71,12 @@ export class RemoteDiagramError extends Error {
 const CSS_PARTS =
   /(?:^|;)[ \t]*(?:style|classDef|linkStyle)\b.*$|%%\{[\s\S]*?\}%%|^---\r?\n[\s\S]*?\n---/gim
 
+// a node's metadata, whose quoted strings may hold a brace
+const NODE_METADATA = /@\{(?:"[^"]*"|[^"}])*/g
+// a sequence diagram's `properties A: {"icon": …}` becomes an image, except Mermaid's own `@name`
+// icons; the JSON may hide the key behind an escape, markup or an entity Mermaid takes out first
+const REMOTE_ICON = /\bproperties\s[^:]*:[^\n]*?\{[^\n]*(?:[\\<&]|"icon"\s*:\s*"(?!\s*@))/i
+
 /**
  * Mermaid draws on the app's own page, before any sanitising, and fetches an image node's
  * `img` there; its styles, `classDef`s and `themeCSS` become CSS on that page. Quotes in
@@ -79,7 +85,8 @@ const CSS_PARTS =
  * names such as `src(…)` are not CSS and stay drawable.
  */
 const loadsWhileDrawn = (source: string) =>
-  /@\{[^}]*(?:img|\\)/i.test(source) ||
+  (source.match(NODE_METADATA) ?? []).some((data) => /img|\\/i.test(data)) ||
+  REMOTE_ICON.test(source) ||
   (source.match(CSS_PARTS) ?? []).some((part) => cssLoads(part.replace(/["'`]/g, ' ')))
 
 /** The diagram's SVG, unsanitised (callers sanitise every drawing with `sanitizeSvg`). */

@@ -7,6 +7,7 @@ import { safeLinkHref } from '../../editor/link-actions'
 import { blockRangePositions, isTrackedDeleted } from '../doc-utils'
 import { clip } from './context'
 import { formulaLatex, inlineMathLatex } from '../../editor/equation'
+import { readerContent } from '../../export-content'
 import { CODE_BLOCK_PRESET, QUOTE_BLOCK_PRESET } from './parse-html'
 
 // ---- blocks -> restricted HTML ----
@@ -189,6 +190,7 @@ function tableToHtml(table: TableModel): string {
 }
 
 function cellRunToHtml(run: Run): string {
+  if (run.noteRef && noteRefMarkup) return noteRefMarkup(run.noteRef.kind, run.noteRef.id)
   const text = escapeHtml(run.math ? (inlineMathLatex(run.math) ?? run.text) : run.text)
   return run.math && text ? `<formula>${text}</formula>` : text
 }
@@ -208,12 +210,14 @@ export function serializeRangeToHtml(
     noteRef?: (kind: string, id: string) => string
     /** markup for a picture inside a paragraph (an export); the model sees none */
     inlineImage?: (attrs: Record<string, unknown>) => string
+    /** an export: hidden text and deleted rows stay out (export-content.ts); the model sees them */
+    reader?: boolean
   } = {},
 ): string {
   noteRefMarkup = opts.noteRef ?? null
   inlineImageMarkup = opts.inlineImage ?? null
   try {
-    return serializeRange(editor, startIndex, endIndex, sel)
+    return serializeRange(editor, startIndex, endIndex, sel, opts.reader)
   } finally {
     noteRefMarkup = null
     inlineImageMarkup = null
@@ -225,9 +229,11 @@ function serializeRange(
   startIndex: number,
   endIndex: number,
   sel?: { from: number; to: number } | null,
+  reader = false,
 ): string {
   const json = editor.getJSON() as PmNode
-  const children = (json.content ?? []).slice(startIndex, endIndex + 1)
+  const range = (json.content ?? []).slice(startIndex, endIndex + 1)
+  const children = reader ? range.map(readerContent) : range
   const parts: string[] = []
   // open lists, outermost first; a deeper item nests inside the item above it, whose
   // </li> waits until the next item at its level or above (parseHtmlFragment reads

@@ -124,6 +124,47 @@ describe.skipIf(!browser)('design and deck exports (convert)', () => {
     expect(r.json().detail).toMatchObject({ format: 'pdf', pages: 3, text_in_picture: [] })
   }, 120_000)
 
+  it('a hidden slide stays out of PDF, SVG and handouts unless --pages names it', async () => {
+    const hidden = await design(
+      'hidden',
+      'deck',
+      '1920x1080',
+      [
+        { op: 'addPage' },
+        { op: 'addPage' },
+        ...[0, 1, 2].map((i) => text(i, `t${i}`, `Slide${i}`)),
+      ],
+      (doc) => {
+        doc.pages[1].hidden = true
+        doc.pages[1].notes = 'SECRETNOTES'
+      },
+    )
+    const to = async (target: string, ...more: string[]) => {
+      const r = await convert([
+        hidden,
+        '--to',
+        target,
+        '--out',
+        join(dir, `hidden.${target}`),
+        ...more,
+      ])
+      expect(r.code, r.stdout).toBe(0)
+      return r.json().detail
+    }
+    expect(await to('pdf')).toMatchObject({ pages: 2, hidden_left_out: [2] })
+    expect(await to('svg')).toMatchObject({ pages: 2, hidden_left_out: [2] })
+    const handouts = await run([
+      ...['convert', hidden, '--to', 'handouts', '--out', join(dir, 'hidden.docx'), '--json'],
+    ])
+    expect(handouts.json().detail).toMatchObject({ slides: 2, hidden_left_out: [2] })
+    const xml = strFromU8(unzipSync(readFileSync(join(dir, 'hidden.docx')))['word/document.xml']!)
+    expect(xml).toContain('Slide 3')
+    expect(xml).not.toMatch(/Slide 2|SECRETNOTES/)
+    const named = await to('pdf', '--pages', '2', '--force')
+    expect(named.pages).toBe(1)
+    expect(named).not.toHaveProperty('hidden_left_out')
+  }, 240_000)
+
   it('convert glad→pdf takes --pages and glad→png --transparent', async () => {
     const out = join(dir, 'some.pdf')
     const r = await convert([deck, '--to', 'pdf', '--pages', '2-3', '--out', out])

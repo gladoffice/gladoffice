@@ -20,6 +20,7 @@ const DETAIL_KEYS: Record<string, ShellKey> = {
   slide: 'importSlides',
   background: 'importSlides',
   object: 'importObjects',
+  comment: 'importComments',
 }
 
 interface ImportStrip {

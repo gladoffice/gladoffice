@@ -309,7 +309,6 @@ export default {
   removeRecoveryFailed: '復元用コピーを削除できませんでした: {error}',
   unsupportedType:
     '「{name}」は対応していないファイル形式です。DOCX、XLSX、PPTX、PDF、Markdown、HTMLを開いてください。',
-  newerRecovery: '「{name}」の新しいローカル復元用コピーがあります。復元しますか？',
   openNamedFailed: '「{name}」を開けませんでした: {error}',
   compositionOpened: '「{name}」を新しいビデオとして開きました。',
   compositionLeftOut: '「{name}」を新しいビデオとして開きました。省略：{items}',

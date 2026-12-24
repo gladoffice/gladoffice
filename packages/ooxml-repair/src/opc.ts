@@ -11,6 +11,10 @@ import { decode, parse, type El } from './xml'
 
 export { decode as decodeXml, scanElements, type ScannedElement } from './xml'
 
+/** the last segment of a relationship's type, a strict package's names as a usual one's */
+export const relType = (type: string): string =>
+  type.slice(type.lastIndexOf('/') + 1).replace(/^(extended|custom)Properties$/, '$1-properties')
+
 /** the part a relationship target names, from the .rels part that holds it */
 export function resolveTarget(relsPart: string, target: string): string {
   let t: string

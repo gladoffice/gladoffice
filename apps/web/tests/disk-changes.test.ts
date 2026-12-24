@@ -42,7 +42,7 @@ import {
   packPackage,
   unpackPackage,
   writePackageFolder,
-} from '../../../packages/platform/src/package-folder'
+} from '@gladoffice/platform/package-folder'
 
 type Shell = typeof import('../src/lib/workspace.svelte')
 type Tab = import('../src/lib/workspace.svelte').Tab
@@ -318,6 +318,16 @@ it('a save that ends while the changed file is opened again leaves the tab as it
   }
   expect(await pick()).toBe(tab)
   expect(textOf(tab.file)).toBe('mine')
+})
+
+it('a file opened again shows its tab when storage refuses the look for a change', async () => {
+  const tab = await pick()
+  const recall = vi.spyOn(files, 'recall').mockRejectedValue(new Error('denied'))
+  expect(await pick()).toBe(tab)
+  recall.mockRestore()
+  disk['report.txt'] = 'tuesday'
+  vi.spyOn(files, 'get').mockRejectedValue(new Error('denied'))
+  expect(await pick()).toBe(tab)
 })
 
 it('files on a drive that does not answer are waited for together, and open as last stored', async () => {

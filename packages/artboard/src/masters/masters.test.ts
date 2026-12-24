@@ -149,6 +149,24 @@ describe('the Slide Master view in the editor', () => {
     expect(editor.doc.pages).toHaveLength(2)
   })
 
+  it('closing master view without a change keeps Redo, an edit in it does not', async () => {
+    const { editor } = await import('../store/editorStore.svelte')
+    editor.loadDoc(deck())
+    editor.updateElements([editor.page.elements[0]!.id], { x: 77 })
+    editor.undo()
+    editor.enterMasterView()
+    // Redo in the view is the view's own
+    expect(editor.future).toHaveLength(0)
+    editor.closeMasterView()
+    editor.redo()
+    expect(editor.doc.pages[0]!.elements[0]!.x).toBe(77)
+    editor.undo()
+    editor.enterMasterView()
+    editor.updateElements([editor.page.elements[0]!.id], { x: 88 })
+    editor.closeMasterView()
+    expect(editor.future).toHaveLength(0)
+  })
+
   it('closing master view matches master pages by id, not by position', async () => {
     const { editor } = await import('../store/editorStore.svelte')
     const doc = deck()

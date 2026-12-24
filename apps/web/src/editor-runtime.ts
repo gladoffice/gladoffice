@@ -84,10 +84,17 @@ const entries = import.meta.glob<EditorModule>([
   '../../pdf/src/web/index.ts',
   './artboard-island.ts',
 ])
+interface ProtectedModule {
+  mountProtected(
+    container: HTMLElement,
+    context: EditorContext,
+    mountEditor: EditorModule['mountEditor'],
+  ): Promise<EditorHandle>
+}
 /** the password prompt around Sheets and Slides (docs/spec/docs-encrypted-files.md) */
-const protectedFile = import.meta.glob<typeof import('../../docs/src/web/protected-file')>(
-  '../../docs/src/web/protected-file.ts',
-)['../../docs/src/web/protected-file.ts']!
+const protectedFile = import.meta.glob<ProtectedModule>('../../docs/src/web/protected-file.ts')[
+  '../../docs/src/web/protected-file.ts'
+]!
 const sources: Partial<Record<EditorKind, string>> = {
   docs: '../../docs/src/web/index.ts',
   sheets: '../../sheets/src/web/index.ts',

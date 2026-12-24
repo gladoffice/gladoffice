@@ -11,11 +11,14 @@ import { mimeTypeForName } from './browser'
 import { appIpc } from './desktop-window'
 import { PlatformError, UnsupportedCapabilityError } from './errors'
 
-/** How the native save starts a refusal (apps/desktop/native/core/src/atomic_save.rs,
- * `PERMISSIONS_NOT_KEPT`, `FILE_IN_USE`), by the platform error code it is shown as. */
-const SAVE_REFUSALS = [
+/** How the native file commands start a refusal (apps/desktop/native/core/src/atomic_save.rs,
+ * `PERMISSIONS_NOT_KEPT`, `FILE_IN_USE`, `PERMISSION_DENIED`; grants.rs, `FOLDER_MISSING`), by
+ * the platform error code it is shown as. */
+const REFUSALS = [
   ['permissions-not-kept:', 'permissions-not-kept'],
   ['file-in-use:', 'file-in-use'],
+  ['permission-denied:', 'permission-denied'],
+  ['folder-missing:', 'folder-missing'],
 ] as const
 import { IndexedDbStorage } from './storage'
 import type {
@@ -95,6 +98,19 @@ export function invoke<T>(
     )
   return tauri()!.invoke<T>(command, body, headers && { headers })
 }
+
+/** `invoke` for a file command, whose refusal has its own code. */
+const fileCommand: typeof invoke = <T>(
+  command: string,
+  args?: Record<string, unknown>,
+  body?: Uint8Array,
+) =>
+  invoke<T>(command, args, body).catch((error: unknown) => {
+    const text = String(error)
+    const refusal = REFUSALS.find(([start]) => text.startsWith(start))
+    if (!refusal) throw error
+    throw new PlatformError(text, refusal[1], 'Save file', { cause: error })
+  })
 
 /** Hears a desktop app event: the listener gets its payload. The mobile app sends none. */
 async function listen(event: string, listener: (payload: unknown) => void): Promise<void> {
@@ -223,18 +239,18 @@ function pathHandle(path: string): PathHandle {
     name,
     path,
     async getFile() {
-      const bytes = await invoke<ArrayBuffer>('read_file', { path })
+      const bytes = await fileCommand<ArrayBuffer>('read_file', { path })
       return new File([bytes], name, { type: mimeTypeForName(name), lastModified: Date.now() })
     },
     // a save's check reads only the ranges it needs, never the whole file
     async ranges() {
-      const size = await invoke<number | null>('file_size', { path })
+      const size = await fileCommand<number | null>('file_size', { path })
       if (size === null) return undefined
       return {
         size,
         read: async (from: number, to: number) =>
           new Uint8Array(
-            await invoke<ArrayBuffer>('read_file_range', {
+            await fileCommand<ArrayBuffer>('read_file_range', {
               path,
               offset: from,
               length: Math.max(0, to - from),
@@ -256,15 +272,9 @@ function pathHandle(path: string): PathHandle {
         },
         // The native side writes a sibling file and renames it, so a failed
         // save never truncates the original; one it refuses (Windows: the file's
-        // permissions cannot be kept, or another program holds it;
+        // permissions cannot be kept, or another program holds it; a read-only file or folder;
         // docs/spec/desktop-atomic-save.md) has its own code.
-        close: () =>
-          invoke<void>('write_file', { path }, pending).catch((error: unknown) => {
-            const text = String(error)
-            const refusal = SAVE_REFUSALS.find(([start]) => text.startsWith(start))
-            if (!refusal) throw error
-            throw new PlatformError(text, refusal[1], 'Save file', { cause: error })
-          }),
+        close: () => fileCommand<void>('write_file', { path }, pending),
       }
     },
   }
@@ -279,7 +289,7 @@ export function droppedFileHandle(file: File): PathHandle | undefined {
 /** A package folder's handle by its path; the folder code loads only for a folder. */
 async function pathDirectoryHandle(path: string): Promise<DirectoryHandleLike> {
   return (await import('./desktop-folder')).pathDirectoryHandle(path, {
-    invoke,
+    invoke: fileCommand,
     fileHandle: pathHandle,
   })
 }

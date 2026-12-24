@@ -1520,7 +1520,24 @@ but not for ever`). A picture set to move but not size with the cells shrinks to
       `fit to page counts the rows and columns that print`,
       `only the cells that print count against the limit of 50,000`,
       `a chart shrinks by the hidden rows and columns under it and goes with them`,
-      `text in a hidden row or column adds no column for its run-on`.
+      `text in a hidden row or column adds no column for its run-on`,
+      `Page Break Preview gives hidden rows and columns no size` (they took their full size
+      there until 2026-12-24).
+    - **A chart that is not ready.** Print, Export PDF and the AI's printed render wait 3
+      seconds for the charts, pictures and shapes (15 for a picture's bytes) and then go on
+      without the ones still missing. The status after the print or export says so, as do the
+      notice of an agent's export and the text of the AI's render; until 2026-12-24 nothing did.
+      One outside the print area is not counted. Acceptance (unit,
+      `apps/sheets/tests/ribbon-layout-page-setup.test.ts`): `a chart that is not ready is said
+to be missing from Print and Export PDF, unless it is outside the print area`.
+    - **Paper of a sheet that names none.** A sheet whose file has no paper size, and none
+      chosen on Page Layout › Size, uses the Region's paper (Letter or A4; shell.md, Region) in
+      Print, Export PDF, the AI's printed render and Page Break Preview; it was always A4 until
+      2026-12-24. Nothing is written to the file for it. Acceptance (unit):
+      `a sheet without a paper size prints on the region's paper`
+      (`apps/sheets/tests/print-settings.test.ts`), `defaults to the region's paper, portrait
+with normal margins` (`apps/sheets/tests/page-break-preview.test.ts`); (E2E,
+      `e2e/web/sheets-output.spec.ts`) `File › Export PDF saves one PDF page per print page`.
     - **Manual page breaks on paper.** Print, Export PDF and the AI's printed render start a
       page at each manual page break, across and down: the file's, moved with the rows and
       columns inserted or removed since, and those of Page Layout › Breaks (they showed in
@@ -1744,7 +1761,8 @@ user's reach the print, but not with fit to pages`.
     local name together (an extension's `ext:control` is no object); a cell, formula,
     value or inline string (`c`, `f`, `v`, `is`) refuses there even inside an object
     (Codex review 13). An AlternateContent around other vocabularies only
-    stays (Excel's `x15ac:absPath`, in 997 of the 3,200 corpus workbooks). The rule
+    is read (Excel's `x15ac:absPath`, in 997 of the 3,200 corpus workbooks; a changed save
+    drops that one, office-hidden-data.md, Every changed save). The rule
     refuses 2 corpus worksheets (a data validation's formula in a Fallback) and keeps the
     16 with check boxes and the 4 with comments; the whole scan refuses 14 of 3,200 files;
     SpreadsheetML (Transitional or Strict) only as
@@ -2702,7 +2720,9 @@ the function just typed, before the list has followed the last key`).
   Escape closes the list and keeps the text; the list stays closed until the formula or the
   caret changes (Shift+Enter or the end of a composition just before opened it again). A new list starts at
   its first row again (2026-12-23; `Enter enters the formula while the suggestions show, unless the arrows chose
-one`; `Suggestions in the formula bar, by mouse and during an IME composition`). The 300 ms
+one`; `Suggestions in the formula bar, by mouse and during an IME composition`). A formula field
+  of a data validation or conditional formatting rule has nothing to enter: there Enter takes the
+  first row too (2026-12-24; `Enter accepts the first suggestion in a rule's formula field`). The 300 ms
   stay: until the list shows, Tab keeps `=TRUE` or a defined name as typed, and with the list
   it accepts the first row, so a faster list would change those quick entries.
 - **Language and theme.** The chrome reads the language from its store; the island

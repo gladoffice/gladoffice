@@ -7,11 +7,12 @@
 import type { PDFDocument, PDFFont, PDFImage, PDFName, PDFOperator, PDFPage } from 'pdf-lib'
 import { fromBase64 } from '@gladoffice/platform/base64'
 import { displayProjectAt } from '../engine/apply'
-import { pathDataToCubicPaths } from '../engine/path'
+import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
 import { shapeToPathData } from '../engine/to-path'
 import { hasBackground } from '../model/background'
+import { clipShapeOf, drawnChildren } from '../model/clip'
 import { matrixForTransform, multiplyMatrices, type Matrix } from '../model/geometry'
-import type { Paint, Project, SceneNode, Stroke, TextNode } from '../model/types'
+import type { Paint, Project, SceneNode, Stroke, TextNode, Vec2 } from '../model/types'
 import type { TranslationMessage } from '../i18n'
 import { keepsPreservedPaint, type SvgText } from './svg-serialization'
 import { gradientPattern, rgbaOf, stopsHaveAlpha, type Rgba } from './pdf-paint'
@@ -36,6 +37,12 @@ export interface PdfExportResult {
 
 type Lib = typeof import('pdf-lib')
 
+interface DrawnImage {
+  image: PDFImage
+  /** the turn a JPEG's Exif orientation gives it */
+  turn?: { rotDeg: number; flipH: boolean; flipV: boolean } | undefined
+}
+
 interface Writer {
   lib: Lib
   pdf: PDFDocument
@@ -46,7 +53,7 @@ interface Writer {
   pageMatrix: Matrix
   alphaStates: Map<string, PDFName>
   fonts: Map<string, PDFFont>
-  images: Map<string, PDFImage | null>
+  images: Map<string, DrawnImage | null>
   notes: Set<string>
   textFamilies: Set<string>
   patternCount: number
@@ -148,21 +155,37 @@ async function drawNode(
     lib.concatTransformationMatrix(local.a, local.b, local.c, local.d, local.e, local.f),
   )
   if (node.type === 'group') {
-    for (const child of node.children) await drawNode(w, project, child, world, opacity, seen)
+    const shape = clipShapeOf(project, node)
+    if (shape) clipTo(w, shape)
+    for (const child of drawnChildren(project, node))
+      await drawNode(w, project, child, world, opacity, seen)
   } else if (node.type === 'image') {
     await drawImage(w, node.href, node.width, node.height, node.attrs, opacity)
   } else if (node.type === 'text' && w.text?.outlines?.get(node.id) === undefined) {
     await drawText(w, node, opacity)
   } else {
-    const d =
-      node.type === 'path'
-        ? node.d
-        : node.type === 'text'
-          ? w.text!.outlines!.get(node.id)!
-          : shapeToPathData(node)
-    drawShape(w, node, d, world, opacity)
+    drawShape(w, node, outlineOf(w, node)!, world, opacity)
   }
   w.ops.push(lib.popGraphicsState())
+}
+
+/** The outline of a shape, a path or a text with outlines, in its own space. */
+function outlineOf(
+  w: Writer,
+  node: Exclude<SceneNode, { type: 'group' | 'image' | 'foreign' }>,
+): string | undefined {
+  if (node.type === 'path') return node.d
+  return node.type === 'text' ? w.text?.outlines?.get(node.id) : shapeToPathData(node)
+}
+
+/** Clips what the group draws to its clipping shape, until the group's state is restored. */
+function clipTo(w: Writer, shape: NonNullable<ReturnType<typeof clipShapeOf>>): void {
+  const d = outlineOf(w, shape)
+  if (d === undefined) return void w.notes.add('keptMarkup')
+  tracePaths(w, pathDataToCubicPaths(d) ?? [], matrixForTransform(shape.transform))
+  const N = w.lib.PDFOperatorNames
+  const evenOdd = (shape.attrs?.['clip-rule'] ?? '').trim() === 'evenodd'
+  w.ops.push(w.lib.PDFOperator.of(evenOdd ? N.ClipEvenOdd : N.ClipNonZero), w.lib.endPath())
 }
 
 /** The path's fill and stroke, in the node's own space. */
@@ -180,26 +203,7 @@ function drawShape(w: Writer, node: SceneNode, d: string, world: Matrix, opacity
   const strokeAlpha = stroke ? setPaint(w, strokePaint!, true, world) : 1
   setAlpha(w, opacity * fillAlpha, opacity * strokeAlpha)
   if (stroke) setStroke(w, stroke)
-  for (const path of paths) {
-    const { vertices: v, inTangents: tin, outTangents: tout } = path
-    w.ops.push(lib.moveTo(v[0]!.x, v[0]!.y))
-    const segment = (from: number, to: number) =>
-      w.ops.push(
-        lib.appendBezierCurve(
-          v[from]!.x + tout[from]!.x,
-          v[from]!.y + tout[from]!.y,
-          v[to]!.x + tin[to]!.x,
-          v[to]!.y + tin[to]!.y,
-          v[to]!.x,
-          v[to]!.y,
-        ),
-      )
-    for (let i = 1; i < v.length; i++) segment(i - 1, i)
-    if (path.closed) {
-      if (v.length > 1) segment(v.length - 1, 0)
-      w.ops.push(lib.closePath())
-    }
-  }
+  tracePaths(w, paths)
   const evenOdd = (node.attrs?.['fill-rule'] ?? '').trim() === 'evenodd'
   const N = lib.PDFOperatorNames
   const name = filled
@@ -212,6 +216,27 @@ function drawShape(w: Writer, node: SceneNode, d: string, world: Matrix, opacity
         : N.FillNonZero
     : N.StrokePath
   w.ops.push(lib.PDFOperator.of(name))
+}
+
+/** The paths as the current path of the page, through `m`. */
+function tracePaths(w: Writer, paths: CubicPath[], m: Matrix = IDENTITY): void {
+  const { lib } = w
+  const at = ({ x, y }: Vec2, by: Vec2 = { x: 0, y: 0 }): [number, number] => {
+    const [px, py] = [x + by.x, y + by.y]
+    return [m.a * px + m.c * py + m.e, m.b * px + m.d * py + m.f]
+  }
+  for (const { vertices: v, inTangents: tin, outTangents: tout, closed } of paths) {
+    w.ops.push(lib.moveTo(...at(v[0]!)))
+    const segment = (from: number, to: number) =>
+      w.ops.push(
+        lib.appendBezierCurve(...at(v[from]!, tout[from]!), ...at(v[to]!, tin[to]!), ...at(v[to]!)),
+      )
+    for (let i = 1; i < v.length; i++) segment(i - 1, i)
+    if (closed) {
+      if (v.length > 1) segment(v.length - 1, 0)
+      w.ops.push(lib.closePath())
+    }
+  }
 }
 
 /** A paint the editor keeps verbatim (a pattern, an unmapped gradient): left out, said once. */
@@ -335,38 +360,62 @@ async function drawImage(
   opacity: number,
 ): Promise<void> {
   if (!href || width <= 0 || height <= 0) return
-  let image = w.images.get(href)
-  if (image === undefined) {
+  let drawn = w.images.get(href)
+  if (drawn === undefined) {
     const match = /^data:image\/(png|jpe?g);base64,(.*)$/is.exec(href.trim())
-    image = null
+    drawn = null
     if (match)
       try {
         const bytes = fromBase64(match[2]!.replace(/\s+/g, ''))
-        image =
-          match[1]!.toLowerCase() === 'png'
-            ? await w.pdf.embedPng(bytes)
-            : await w.pdf.embedJpg(bytes)
+        if (match[1]!.toLowerCase() === 'png') drawn = { image: await w.pdf.embedPng(bytes) }
+        else {
+          const { jpegUpright, stripJpegMetadata } = await import('@gladoffice/ooxml-repair/jpeg')
+          const jpeg = stripJpegMetadata(bytes)
+          // PDF viewers ignore Exif: the page turns the picture itself
+          const turn = jpegUpright(jpeg) ?? undefined
+          drawn = { image: await w.pdf.embedJpg(turn?.bytes ?? jpeg), turn }
+        }
       } catch {
-        image = null
+        drawn = null
       }
-    w.images.set(href, image)
+    w.images.set(href, drawn)
   }
-  if (!image) {
+  if (!drawn) {
     w.notes.add('pictures')
     return
   }
   const { lib } = w
+  const { image, turn } = drawn
+  const sideways = !!turn && turn.rotDeg % 180 !== 0
   let [x, y, iw, ih] = [0, 0, width, height]
   if ((attrs?.preserveAspectRatio ?? '').trim() !== 'none') {
-    const k = Math.min(width / image.width, height / image.height)
-    iw = image.width * k
-    ih = image.height * k
+    const [seenWidth, seenHeight] = sideways
+      ? [image.height, image.width]
+      : [image.width, image.height]
+    const k = Math.min(width / seenWidth, height / seenHeight)
+    iw = seenWidth * k
+    ih = seenHeight * k
     x = (width - iw) / 2
     y = (height - ih) / 2
   }
   const name = w.page.node.newXObject('GoI', image.ref)
   w.ops.push(lib.pushGraphicsState())
   setAlpha(w, opacity, opacity)
+  if (turn) {
+    // about the middle of the box, the flip before the turn: the last matrix applies first
+    const [cos, sin] = [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ][turn.rotDeg / 90]!
+    w.ops.push(
+      lib.concatTransformationMatrix(cos!, sin!, -sin!, cos!, x + iw / 2, y + ih / 2),
+      lib.concatTransformationMatrix(turn.flipH ? -1 : 1, 0, 0, turn.flipV ? -1 : 1, 0, 0),
+    )
+    if (sideways) [iw, ih] = [ih, iw]
+    ;[x, y] = [-iw / 2, -ih / 2]
+  }
   w.ops.push(
     // a picture's rows run top-down in this y-down space
     lib.concatTransformationMatrix(iw, 0, 0, -ih, x, y + ih),

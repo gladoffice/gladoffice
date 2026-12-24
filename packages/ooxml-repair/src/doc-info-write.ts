@@ -8,6 +8,7 @@ import {
   OFFICE_FIELDS,
   PROPERTY_PARTS,
   fieldElements,
+  holdsPlace,
   readOfficeValues,
   toOfficeValues,
   type DocInfo,
@@ -16,6 +17,7 @@ import {
 } from './doc-info'
 import { writableText } from '@gladoffice/gladformat/metadata'
 import { Pkg, removeEl } from './hidden-data/pkg'
+import { dropSavedFolders } from './old-content'
 import type { Kind } from './package'
 import { append, attr, children, escapeText, make, textOf, touch, type El } from './xml'
 
@@ -68,7 +70,7 @@ function setField(root: El, place: DocInfoPlace, value: string): void {
     first.kids = [content(value)]
     touch(first)
   } else {
-    const prefix = [...root.scope].find(([, ns]) => ns === place.ns)?.[0]
+    const prefix = [...root.scope].find(([, ns]) => holdsPlace(ns, place))?.[0]
     const tag =
       prefix === undefined
         ? `${place.prefix}:${place.name}`
@@ -109,5 +111,7 @@ export async function writeDocInfo(
     if (root)
       for (const field of fields) setField(root, DOC_INFO_PLACES[field], values[field] ?? '')
   }
+  const workbook = kind === 'xlsx' && pkg.xml(pkg.main)
+  if (workbook) dropSavedFolders(workbook)
   return pkg.save(kind)
 }

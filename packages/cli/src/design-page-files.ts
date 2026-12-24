@@ -8,6 +8,7 @@ import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { exportPdf } from '@gladoffice/artboard/export/pdf'
 import { exportDocx } from '@gladoffice/artboard/export/docx'
 import { exportHandouts } from '@gladoffice/artboard/export/handouts'
+import { shownPages } from '@gladoffice/artboard/export/print'
 import {
   astroExport,
   htmlExport,
@@ -26,11 +27,11 @@ function begin(): void {
   useArtboardCss()
 }
 
-/** `--pages`: the page indexes asked (headless-export.ts), else every page */
+/** `--pages`: the page indexes asked (headless-export.ts), else every page not hidden */
 interface Paged {
   pages?: number[]
 }
-const count = (doc: ArtboardDocument, o: Paged) => o.pages?.length ?? doc.pages.length
+const count = (doc: ArtboardDocument, o: Paged) => (o.pages ?? shownPages(doc)).length
 
 /** Keeps `blob` for the CLI; its size in bytes. */
 const keep = async (blob: Blob) => keepExport(new Uint8Array(await blob.arrayBuffer()))
@@ -105,10 +106,9 @@ async function exportSvgFile(doc: ArtboardDocument, o: Paged) {
   begin()
   exportProgress(0, 1)
   let missing: string[] = []
-  const pages = o.pages ?? doc.pages.map((_, i) => i)
-  const out = await svgExport(doc, 'page', pages, { onMissingFonts: (f) => (missing = f) })
+  const out = await svgExport(doc, 'page', o.pages, { onMissingFonts: (f) => (missing = f) })
   exportProgress(1, 1)
-  return { bytes: await keep(out.blob), pages: pages.length, missingFonts: missing }
+  return { bytes: await keep(out.blob), pages: count(doc, o), missingFonts: missing }
 }
 
 /** The dialog's Word export (docs/spec/design-docx-export.md); what the conversion noticed. */
@@ -130,7 +130,7 @@ async function exportHandoutsFile(doc: ArtboardDocument) {
     label: (n) => `Slide ${n}`,
     onProgress: exportProgress,
   })
-  return { bytes: await keep(blob), pages: doc.pages.length }
+  return { bytes: await keep(blob), pages: count(doc, {}) }
 }
 
 /** A website or app as an Astro project (a ZIP); the fonts it does not carry. */

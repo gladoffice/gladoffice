@@ -25,6 +25,7 @@ import { pictureTransformFns, quarterTurnInsetPx, quarterTurnMarginCss } from '.
 import { dkBackground, dkBorder, dkColor, type DkBorderSide } from '../dark-page'
 import { hfCellGeometry, hfCellParaStyle, hfRowStyle, wordArtSvgParts } from '../hf-dom'
 import { INLINE_RULE_CLASS, inlineRuleDecls } from '../inline-rule'
+import { leftOutSplitter } from '../left-out'
 import { safeLinkHref } from '../link-actions'
 import { textColorDecls } from '../text-color'
 import { revisionDisplayState, runAsOriginal } from '../revision-view'
@@ -248,6 +249,19 @@ export function padSegments(
   return out
 }
 
+/** Text an export leaves out: in view, what was deleted or moved away struck through. */
+const leftOutSpec = (hidden: boolean, content: unknown[]): DomSpec => {
+  const style = hidden ? '' : 'text-decoration:line-through'
+  return ['span', { class: 'doc-left-out', style }, ...content]
+}
+
+/** Draws a kept block's texts in their order, given what an export leaves out of them. */
+export function textSpecs(pieces: unknown) {
+  const split = leftOutSplitter(pieces)
+  return (value = ''): unknown[] =>
+    split(value).map((p) => (p.before === undefined ? p.text : leftOutSpec(p.hidden, [p.text])))
+}
+
 /** run → styled <span> (+ inline <img>) specs, shared by textbox and table-cell rendering */
 export function runSpanSpecs(
   run: Run,
@@ -279,7 +293,7 @@ export function runSpanSpecs(
     if (styles.length) attrs.style = styles.join(';')
     out.push(['img', attrs])
   }
-  return out
+  return run.del || run.vanish ? [leftOutSpec(!run.del, out)] : out
 }
 
 export function textSpanSpec(

@@ -103,6 +103,7 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/video-categories',
   '@gladoffice/platform/text',
   '@gladoffice/platform/text-legacy',
+  '@gladoffice/platform/composed-text',
   '@gladoffice/platform/escape',
   '@gladoffice/platform/expression',
   '@gladoffice/platform/part-path',

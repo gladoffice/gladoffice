@@ -36,7 +36,7 @@ import {
 } from './bone-commands'
 import type { Command } from './commands'
 import { forAll, SetNodePropsCommand } from './commands'
-import { copySelection } from './editor-actions'
+import { copySelection, pasteClipboard } from './clipboard'
 import { Editor } from './editor.svelte'
 import { enterMode } from './mode'
 import { RemoveNodesCommand } from './structure-commands'
@@ -512,8 +512,10 @@ describe('bones and layers', () => {
   it('copying drops boneId; deleting a part leaves the bone; the dropdown attaches and detaches', () => {
     editor.selection.select(['upper'])
     copySelection(editor)
-    expect(editor.clipboard!.nodes.upper.boneId).toBeUndefined()
     expect(editor.document.project.nodes.upper.boneId).toBe('arm')
+    pasteClipboard(editor)
+    const [copy] = editor.selection.selectedIds
+    expect(editor.document.project.nodes[copy!]!.boneId).toBeUndefined()
 
     editor.document.execute(RemoveNodesCommand(['upper']))
     expect(editor.document.project.bones!.arm).toBeDefined()

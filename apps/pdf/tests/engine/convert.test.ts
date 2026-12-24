@@ -444,4 +444,20 @@ describe('JPEG orientation (docs/spec/conversions.md, 8. PDF)', () => {
         doc.dispose();
       }
   });
+
+  it("a photo's camera data stays out of the PDF, its orientation does not", async () => {
+    const photo = withOrientation(6, true);
+    const note = new TextEncoder().encode('CAMERA-DATA');
+    const jpeg = new Uint8Array([
+      ...photo.subarray(0, 2),
+      ...[0xff, 0xfe, 0, note.length + 2, ...note],
+      ...photo.subarray(2),
+    ]);
+    const bytes = await imagesToPdf([{ width: 16, height: 32, jpeg }]);
+    expect(Buffer.from(bytes).includes('CAMERA-DATA')).toBe(false);
+    const doc = await PdfDocument.open(bytes);
+    const bmp = renderPage(doc, 0, { scale: 4 });
+    expect(colourAt(bmp, bmp.width / 4, bmp.height / 4)).toBe(SEEN[6]![0]);
+    doc.dispose();
+  });
 });

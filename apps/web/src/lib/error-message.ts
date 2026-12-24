@@ -20,6 +20,7 @@ const keys: Partial<Record<PlatformErrorCode, ShellKey>> = {
   'other-kind': 'errorOtherKind',
   'permissions-not-kept': 'errorPermissionsNotKept',
   'file-in-use': 'errorFileInUse',
+  'folder-missing': 'errorFolderMissing',
 }
 
 /**

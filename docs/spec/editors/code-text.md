@@ -67,7 +67,8 @@ icon buttons`, `the syntax menu picks the syntax` (`apps/code/tests/chrome.test.
   fonts self-hosted and handed to the preview as data URLs); prices such as `$5 and 10$` stay text. ` ```mermaid ` blocks render
   as diagrams (Mermaid loaded on the first one, strict security, shown as an image; a
   block that does not parse shows its error above its source). Mermaid draws in the app's
-  page, so a block that names a picture (`img:`) or whose text the CSS check below finds a
+  page, so a block that names a picture (`img:`, or an `icon` in a sequence diagram's `properties`
+  other than Mermaid's own `@name` icons) or whose text the CSS check below finds a
   load in (`url()` in a `style` or `classDef`, an `@import` in `themeCSS`) is not drawn: it
   shows its source, the line above the preview says "Content from other sites is not
   loaded in this preview.", and Word export keeps it as code. HTML and SVG previews refuse text over the Markdown size

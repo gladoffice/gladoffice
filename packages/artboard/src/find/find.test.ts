@@ -47,6 +47,25 @@ describe('find and replace', () => {
     expect(a.text).toBe('Revenue grew. deals\nWholesales')
   })
 
+  it('an accent stored as its own character is found, and exactly it is replaced', () => {
+    const d = createDocument({ width: 800, height: 600 })
+    const el = createText({ id: 'x', text: 'cafe\u0301, caf\u00e9, cafe\u0301ine, cafe' })
+    d.pages[0]!.elements = [el]
+    const matches = findMatches(d, 'caf\u00e9')
+    expect(matches.map((m) => [m.start, m.end])).toEqual([
+      [0, 5],
+      [7, 11],
+      [13, 18],
+    ])
+    expect(findMatches(d, 'cafe\u0301', { wholeWords: true })).toHaveLength(2)
+    // the letter alone is not the accented letter
+    expect(findMatches(d, 'cafe')).toHaveLength(1)
+    expect(replaceMatch(d, matches[2]!, 'caf\u00e9', 'th\u00e9')).toBe(true)
+    expect(el.text).toBe('cafe\u0301, caf\u00e9, th\u00e9ine, cafe')
+    expect(replaceAll(d, 'caf\u00e9', 'tea')).toBe(2)
+    expect(el.text).toBe('tea, tea, th\u00e9ine, cafe')
+  })
+
   it('a match across runs keeps the style of every other run in the box', () => {
     const d = createDocument({ width: 800, height: 600 })
     const el = createText({ id: 'x', text: 'Hello world' })

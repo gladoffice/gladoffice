@@ -92,18 +92,32 @@ export function parseRange(text: string, count: number): number[] | null {
 }
 
 /**
+ * The pages an export of the whole document takes: a hidden slide stays out, unless every one
+ * is hidden (docs/spec/editors/design-slides-more.md, Hidden slides).
+ */
+export function shownPages(doc: Pick<ArtboardDocument, 'pages'>): number[] {
+  const all = doc.pages.map((_, i) => i)
+  const shown = all.filter((i) => !doc.pages[i]!.hidden)
+  return shown.length ? shown : all
+}
+
+/**
  * The page indexes of an agent's or the CLI's `pages` for an export, or why it is refused.
  * Indexes into the whole document, never a copy with fewer pages: a slide number on page 3
- * stays 3. A Video document's video is always all its scenes, as in the dialog: its sound and
+ * stays 3. A hidden slide goes out only when named by its own number, not inside `1-3`. A
+ * Video document's video is always all its scenes, as in the dialog: its sound and
  * captions run on the whole video's clock (docs/spec/video.md, 4).
  */
 export function exportPages(doc: ArtboardDocument, range: string, motion: boolean) {
   if (motion && doc.kind === 'video') return "a Video document's video is always all its scenes"
   const count = doc.pages.length
-  return (
-    parseRange(range, count) ??
-    `"${range}" is not a page range of this document (1-${count}), such as 1-3, 5`
-  )
+  const picked = parseRange(range, count)
+  if (!picked) return `"${range}" is not a page range of this document (1-${count}), such as 1-3, 5`
+  const named = new Set(range.split(',').map((part) => Number(part) - 1))
+  const pages = picked.filter((i) => !doc.pages[i]!.hidden || named.has(i))
+  return pages.length
+    ? pages
+    : `every slide in "${range}" is hidden: name one by its number, such as 5`
 }
 
 /** The pages that print, in order. */

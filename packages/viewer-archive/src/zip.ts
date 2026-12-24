@@ -9,17 +9,25 @@ import { inSlices } from '@gladoffice/platform/slices'
 import { ArchiveError, type Entry } from './archive'
 
 const utf8 = new TextDecoder('utf-8', { fatal: true })
-const latin1 = new TextDecoder('latin1')
 
-function text(bytes: Uint8Array, isUtf8: boolean): string {
-  if (!isUtf8) {
-    try {
-      return utf8.decode(bytes)
-    } catch {
-      return latin1.decode(bytes)
-    }
+/** a name in UTF-8; undefined when it is in an encoding the zip does not say */
+function utf8Name(bytes: Uint8Array, isUtf8: boolean): string | undefined {
+  if (isUtf8) return new TextDecoder().decode(bytes)
+  try {
+    return utf8.decode(bytes)
+  } catch {
+    return undefined
   }
-  return new TextDecoder().decode(bytes)
+}
+
+/**
+ * The decoder of names Windows wrote in its own encoding (GBK on Chinese Windows), told from
+ * all of them together: one short name says too little.
+ */
+async function legacyNames(names: Uint8Array[]): Promise<TextDecoder> {
+  const { detectLegacyEncoding } = await import('@gladoffice/platform/text-legacy')
+  const found = detectLegacyEncoding(new Uint8Array(names.flatMap((name) => [...name, 10])))
+  return new TextDecoder(found.startsWith('utf-') ? 'latin1' : found)
 }
 
 function dosDate(time: number, date: number): Date | undefined {
@@ -37,7 +45,7 @@ function dosDate(time: number, date: number): Date | undefined {
 const u64 = (view: DataView, at: number) =>
   view.getUint32(at, true) + view.getUint32(at + 4, true) * 2 ** 32
 
-export function readZip(bytes: Uint8Array): Entry[] {
+export async function readZip(bytes: Uint8Array): Promise<Entry[]> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   let eocd = -1
   for (let at = bytes.length - 22; at >= Math.max(0, bytes.length - 22 - 0xffff); at--) {
@@ -59,6 +67,7 @@ export function readZip(bytes: Uint8Array): Entry[] {
     }
   }
   const entries: Entry[] = []
+  const legacy: { entry: Entry; name: Uint8Array }[] = []
   let at = offset
   for (let i = 0; i < count; i++) {
     if (at + 46 > bytes.length || view.getUint32(at, true) !== 0x02014b50)
@@ -74,7 +83,8 @@ export function readZip(bytes: Uint8Array): Entry[] {
     let local = view.getUint32(at + 42, true)
     // traditional or strong encryption, or WinZip AES
     if (flags & 0x41 || method === 99) throw new ArchiveError('encrypted')
-    const path = text(bytes.subarray(at + 46, at + 46 + nameLength), (flags & 0x800) !== 0)
+    const name = bytes.subarray(at + 46, at + 46 + nameLength)
+    const path = utf8Name(name, (flags & 0x800) !== 0)
     // zip64: the sizes and offset that did not fit, in this order
     let extra = at + 46 + nameLength
     const extraEnd = extra + extraLength
@@ -95,10 +105,9 @@ export function readZip(bytes: Uint8Array): Entry[] {
       }
       extra += 4 + length
     }
-    const dir = path.endsWith('/')
     const entry: Entry = {
-      path: dir ? path.slice(0, -1) : path,
-      dir,
+      path: path?.replace(/\/$/, '') ?? '',
+      dir: name.at(-1) === 0x2f,
       size,
       packed,
       modified: dosDate(view.getUint16(at + 12, true), view.getUint16(at + 14, true)),
@@ -108,7 +117,12 @@ export function readZip(bytes: Uint8Array): Entry[] {
       },
     }
     entries.push(entry)
+    if (path === undefined) legacy.push({ entry, name })
     at = extraEnd + commentLength
+  }
+  if (legacy.length) {
+    const decoder = await legacyNames(legacy.map(({ name }) => name))
+    for (const { entry, name } of legacy) entry.path = decoder.decode(name).replace(/\/$/, '')
   }
   return entries
 }

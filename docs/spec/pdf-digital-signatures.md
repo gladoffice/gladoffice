@@ -89,12 +89,12 @@ signatures both count), without the trust check.
 - `/Name`, `/Reason`, `/Location`, `/ContactInfo` and the field name keep every character
   (a UTF-16 text string when they are not plain ASCII). The visible box draws a line
   Helvetica can draw (WinAnsi) in Helvetica; any other line is drawn piece by piece in the
-  editor's fallback fonts (Noto Sans, the regional Noto Sans CJK, the Rare Han), each embedded
-  as the subset the editor has made of it in this session (as text edits embed it): a
+  editor's fallback fonts (Noto Sans, the regional Noto Sans CJK, the Rare Han, and the fonts for
+  Arabic, Hebrew, Thai, Devanagari and Hangul, joined and in right-to-left order as fields draw
+  them: editors/pdf.md, Text in any script), each embedded as the subset the editor has made of it in this session (as text edits embed it): a
   composite font (Identity-H) with its widths and a ToUnicode map, so the text can be copied.
-  A character no font has shows as `?`, and so does one of the Latin Noto Sans when that font
-  cannot be loaded; when the Chinese/Japanese font cannot be downloaded, signing stops and
-  says so.
+  A character no font has shows as `?`; when a font the box needs cannot be downloaded, signing
+  stops and says so.
 - A created digital ID has the purposes digital signature and non-repudiation, extended key
   usages email protection and document signing, and UTF-8 names.
 - A PKCS#12 file: the signer is the first private key with a matching certificate; a file

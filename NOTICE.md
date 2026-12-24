@@ -684,9 +684,8 @@ inputs (`docs/spec/desktop-native-notices.md`).
 
 The Linux AppImage starts with the AppImage project's runtime (type2-runtime 20251108,
 https://github.com/AppImage/type2-runtime, MIT, Copyright (c) 2004-23 probonopd), which contains
-libfuse 3.15.0 (LGPL-2.1), squashfuse, musl, zstd, zlib and mimalloc, and carries libXss, libXtst,
-libnotify, GConf, libappindicator and libindicator from Ubuntu 18.04, all as electron-builder's
-AppImage toolset ships them. Their full licences and the places of their source code are in
+libfuse 3.15.0 (LGPL-2.1), squashfuse, musl, zstd, zlib and mimalloc, and carries libnotify
+(LGPL-2.1) from Ubuntu 18.04, all as electron-builder's AppImage toolset ships them. Their full licences and the places of their source code are in
 `resources/licenses/APPIMAGE-NOTICES.txt` in every Linux package
 (`apps/desktop/licenses/APPIMAGE-NOTICES.txt`).
 

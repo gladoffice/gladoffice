@@ -68,6 +68,7 @@ test('a name counts only as the title of a test that runs', () => {
     "it.skipIf(!tool)('copies it', () => {})",
     "test.describe('copies it', () => {})",
     "for (const [id, title] of [\n  ['a', 'copies it'],\n])\n  test(title, () => {})",
+    "it(name, () => {})\ntest('copies it', () => {})\nit.each(['a'])('pastes: %s', () => {})",
   ])
     assert.equal(problems(text), 0, text)
   for (const text of [

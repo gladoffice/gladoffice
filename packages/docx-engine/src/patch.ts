@@ -2159,6 +2159,15 @@ export async function saveDocx(
   }
   await cleanupDocxOwnedResources(out, docPath)
   if (scrubPersonalInfo) await scrubPersonalMetadata(out)
+  const { dropOldContent } = await import('@gladoffice/ooxml-repair/old-content')
+  await dropOldContent(
+    {
+      read: async (name) => out.file(name)?.async('string'),
+      write: (name, xml) => void out.file(name, xml),
+      remove: async (name) => void out.remove(name),
+    },
+    'docx',
+  )
   return out.generateAsync({
     type: 'uint8array',
     compression: 'DEFLATE',

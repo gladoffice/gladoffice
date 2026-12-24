@@ -40,7 +40,7 @@
 
   const doc = $derived(editor.doc)
   const margin = $derived(full ? 0 : VIDEO_FIT_MARGIN)
-  const plan = $derived(planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: 5000 }))
+  const plan = $derived(planVideo(doc, { perPage: 5000 }))
   const moment = $derived(plan.pages.length ? videoAt(plan, timeline.playhead) : null)
 
   let box = $state({ width: 0, height: 0 })

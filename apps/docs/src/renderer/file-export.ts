@@ -210,7 +210,8 @@ export function runUserExport(ctx: FileActionContext, kind: PdfExportKind): Prom
 // open (quality.md, Budgets). The click's feedback and the document it exports are taken here,
 // at once, so a document replaced while that code loads is not exported (shell.md, Long actions).
 const more = () => import('./file-export-more')
-type ExportCtx = Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' | 'host'>
+export type ExportCtx = Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' | 'host'> &
+  Partial<Pick<FileActionContext, 'footnotes' | 'endnotes'>>
 
 /** `run` once that code is here; a load that fails (offline) replaces "Exporting…" with why
  * (quality.md, Nothing spins forever) */

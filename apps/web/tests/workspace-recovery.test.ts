@@ -24,10 +24,14 @@ vi.mock('@gladoffice/platform', async (original) => ({
 }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
-let confirmAnswer: boolean | undefined = true
+let confirmAnswer: boolean | 'other' | undefined = true
 vi.mock('../src/lib/dialogs.svelte', () => ({
   askConfirm: vi.fn(async () => confirmAnswer),
-  askConfirmAnswer: vi.fn(async () => confirmAnswer),
+  askConfirmAnswer: vi.fn(async (text: { other?: { pick(): void } }) => {
+    if (confirmAnswer !== 'other') return confirmAnswer
+    text.other?.pick()
+    return false
+  }),
   askClose: vi.fn(async () => 'discard'),
   askGesture: vi.fn(),
   askSaveGesture: vi.fn(),
@@ -699,6 +703,21 @@ it.each([
   },
 )
 
+it.each([
+  ['image', 'Photo.jpg', undefined, true],
+  ['scene3d', 'Chair.glb', undefined, true],
+  ['image', 'Photo.jpg', 'known', false],
+  ['docs', 'Report.docx', undefined, false],
+] as const)(
+  'a picture or 3D model restored from an older copy without its base asks where to save (%s %s, base %s)',
+  async (kind, name, base, asks) => {
+    const { restoredFrom } = await import('../src/lib/workspace/save')
+    const tab = workspace.createTab(kind, officeFile('own', name, 'original'))
+    restoredFrom(tab, { ...officeFile('own', name, 'edited'), ...(base ? { base } : {}) })
+    expect(tab.saveAsFirst).toBe(asks)
+  },
+)
+
 it('the next recovery copy of a tab that saves as a new file keeps that mark', async () => {
   await platform.autosave.put({
     ...officeFile('report', 'Report.docx', 'unchecked work'),
@@ -744,9 +763,9 @@ it('a restored import keeps the file it was imported from', async () => {
   ])
 })
 
-it('a declined recovery copy is not restored after a reload', async () => {
+it('a discarded recovery copy is not restored after a reload', async () => {
   await platform.autosave.put(officeFile('report', 'Report.docx', 'declined work'))
-  confirmAnswer = false
+  confirmAnswer = 'other'
   try {
     await workspace.openFile((await platform.files.get('report'))!)
   } finally {
@@ -773,9 +792,12 @@ it('a recovery copy accepted when its file opens keeps that file as the tab’s 
   expect(tab.named).toBe(true)
 })
 
-it('a recovery question a newer question replaced keeps the copy', async () => {
+it.each([
+  ['Cancel, × or Escape', false],
+  ['a newer question', undefined],
+])('a recovery question closed by %s keeps the copy and asks again', async (_, answer) => {
   await platform.autosave.put(officeFile('report', 'Report.docx', 'unanswered work'))
-  confirmAnswer = undefined
+  confirmAnswer = answer
   try {
     await workspace.openFile((await platform.files.get('report'))!)
   } finally {
@@ -783,6 +805,9 @@ it('a recovery question a newer question replaced keeps the copy', async () => {
   }
   expect(workspace.workspace.tabs).toHaveLength(0)
   expect(text(await platform.autosave.get('report'))).toBe('unanswered work')
+  // opened again and restored this time
+  const tab = await workspace.openFile((await platform.files.get('report'))!)
+  expect(text(tab!.recoveryFile)).toBe('unanswered work')
 })
 
 it('two different files with the same name, time and size open in two tabs', async () => {

@@ -4,7 +4,6 @@
 // file-export.ts so they load on first use (quality.md, Budgets); file-export.ts begins each
 // export in the click and hands over the document's owner.
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import type { Editor } from '@tiptap/core'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import type { ExportedFile } from '../web/host'
 import {
@@ -25,9 +24,14 @@ import {
   exportPdf,
   fileStem,
   type DocsExportFormat,
+  type ExportCtx,
 } from './file-export'
 
-type ExportCtx = Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' | 'host'>
+/** The document's notes for the list after the text. */
+const notesOf = ({ footnotes = [], endnotes = [] }: ExportCtx) => ({
+  footnote: footnotes,
+  endnote: endnotes,
+})
 
 /** PNG resolution of "Export as Images" (2x the 96 dpi screen page) */
 const IMAGE_EXPORT_DPI = 192
@@ -206,14 +210,18 @@ export async function exportEpubFrom(
   const { doc, editor } = ctx
   if (!doc || !editor) return false
   await nextPaint()
-  await waitForFullContent(editor.view)
+  const [{ buildBookHtml }] = await Promise.all([
+    import('./html-export'),
+    waitForFullContent(editor.view),
+  ])
   if (!isCurrent()) return false
   // the content's markup now: later edits do not change this export
-  const html = (editor.view.dom as HTMLElement).innerHTML
-  const stem = fileStem(doc.fileName)
-  const heading = options.headingTitle ? firstHeading(editor) : ''
-  const title = heading || stem
-  const name = `${stem}.epub`
+  const html = buildBookHtml(editor.view.dom as HTMLElement, {
+    styles: doc.parsed.styles,
+    notes: notesOf(ctx),
+  })
+  const title = fileStem(doc.fileName)
+  const name = `${title}.epub`
   try {
     const [{ htmlToEpub }, { documentLanguage }] = await Promise.all([
       import('@gladoffice/ebook/html-epub'),
@@ -223,7 +231,12 @@ export async function exportEpubFrom(
       editor.state.doc.textBetween(0, editor.state.doc.content.size, '\n'),
       getLang(),
     )
-    const bytes = await htmlToEpub(html, { title, language: lang, toc: options.toc })
+    const bytes = await htmlToEpub(html, {
+      title,
+      language: lang,
+      toc: options.toc,
+      headingTitle: options.headingTitle,
+    })
     if (!isCurrent()) return false
     const ok = await (take ?? ctx.host.exportFile)({
       name,
@@ -242,20 +255,6 @@ export async function exportEpubFrom(
     )
     return false
   }
-}
-
-/** The text of the document's first heading, or '' when it has none. */
-function firstHeading(editor: Editor): string {
-  let text = ''
-  editor.state.doc.descendants((node) => {
-    if (text) return false
-    if (node.type.name === 'docHeading') {
-      text = node.textContent.trim()
-      return false
-    }
-    return true
-  })
-  return text
 }
 
 /** Resolves true only when the HTML file reached its destination (or `take` took it). */
@@ -290,6 +289,7 @@ export async function exportHtmlFrom(
     ),
     textWidthPx: Number.isFinite(textWidthPx) ? textWidthPx : root.clientWidth,
     styles: doc.parsed.styles,
+    notes: notesOf(ctx),
   })
   const name =
     format === 'folder' ? `${fileStem(doc.fileName)}-html.zip` : `${fileStem(doc.fileName)}.html`

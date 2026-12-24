@@ -87,8 +87,8 @@ export async function askChangedOnDisk(name: string): Promise<'replace' | 'save-
 }
 
 /**
- * `askConfirm` for a question whose no discards something: a question a newer one cancels
- * resolves undefined, never answered (a recovery copy stays).
+ * `askConfirm` that tells a no from a question a newer one cancels, never answered, which
+ * resolves undefined.
  */
 export function askConfirmAnswer(text: ConfirmText): Promise<boolean | undefined> {
   // a message waits for any dialog shown (two editor reports, Save As): each must be read

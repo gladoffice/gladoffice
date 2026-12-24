@@ -305,7 +305,6 @@ export default {
   removeRecoveryFailed: 'रिकवरी कॉपी हटाई नहीं जा सकी: {error}',
   unsupportedType:
     '“{name}” समर्थित फ़ाइल प्रकार नहीं है। DOCX, XLSX, PPTX, PDF, Markdown या HTML खोलें।',
-  newerRecovery: '“{name}” की एक नई लोकल रिकवरी कॉपी उपलब्ध है। उसे वापस लाएँ?',
   openNamedFailed: '“{name}” नहीं खुल सका: {error}',
   compositionOpened: '“{name}” को नए वीडियो के रूप में खोला गया।',
   compositionLeftOut: '“{name}” को नए वीडियो के रूप में खोला गया। छोड़ा गया: {items}',

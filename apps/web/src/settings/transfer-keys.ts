@@ -122,6 +122,7 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   'gladoffice-math-clipboard',
   'gladoffice-elements',
   'gladoffice-slides',
+  'gladoffice-svg-layers',
   'gladoffice-scene3d-timeline-height',
   'shell.session',
   'shell.thumbnails',

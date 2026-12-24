@@ -4,6 +4,7 @@
      Code mode and kept, hidden, so a draft and its undo history stay for the tab's life. -->
 <script lang="ts">
   import type { CodeField } from '@gladoffice/code'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import { drawingFromMarkup, serializeSvgFile } from '../../io/svg-file'
   import { getEditor } from '../../store/editor.svelte'
   import { ReplaceProjectCommand } from '../../utils/file-operations'
@@ -65,7 +66,7 @@
 
   // the field's own history undoes the typing; the drawing's must not run as well
   function keepUndo(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && !event.altKey && /^[yz]$/i.test(event.key))
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && /^[yz]$/.test(letterKey(event)))
       event.stopPropagation()
   }
 </script>

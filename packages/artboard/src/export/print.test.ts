@@ -12,6 +12,7 @@ import {
   PRINT_DEFAULTS,
   sheetSize,
   sheetsOf,
+  shownPages,
 } from './print'
 
 const deck = (n: number) => {
@@ -54,6 +55,28 @@ describe('a page range parses and clamps', () => {
     expect(printedPages(doc, { ...o, range: 'current' }, 1)).toEqual([1])
     expect(printedPages(doc, { ...o, range: 'custom', custom: '2-4' }, 0)).toEqual([2, 3])
     expect(printedPages(doc, { ...o, range: 'custom', custom: 'x' }, 0)).toEqual([])
+  })
+})
+
+describe('hidden slides stay out of an export', () => {
+  const hiddenDeck = () => {
+    const doc = deck(4)
+    doc.pages[1]!.hidden = true
+    return doc
+  }
+  it('the whole document is its shown pages; all of them when every one is hidden', () => {
+    const doc = hiddenDeck()
+    expect(shownPages(doc)).toEqual([0, 2, 3])
+    for (const page of doc.pages) page.hidden = true
+    expect(shownPages(doc)).toEqual([0, 1, 2, 3])
+  })
+  it('a range runs past a hidden slide, a slide named by its number goes out', () => {
+    const doc = hiddenDeck()
+    expect(exportPages(doc, '1-3', false)).toEqual([0, 2])
+    expect(exportPages(doc, '1-3, 2', false)).toEqual([0, 1, 2])
+    expect(exportPages(doc, '2', false)).toEqual([1])
+    doc.pages[2]!.hidden = true
+    expect(exportPages(doc, '2-3', false)).toMatch(/hidden: name one by its number/)
   })
 })
 

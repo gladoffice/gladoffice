@@ -82,7 +82,7 @@ export async function readArchive(name: string, bytes: Uint8Array): Promise<Arch
   const head = ascii(bytes, 0, 6)
   let archive: Archive
   if (head.startsWith('PK\x03\x04') || head.startsWith('PK\x05\x06')) {
-    archive = { format: 'zip', entries: (await import('./zip')).readZip(bytes) }
+    archive = { format: 'zip', entries: await (await import('./zip')).readZip(bytes) }
   } else if (head === '7z\xbc\xaf\x27\x1c') {
     archive = { format: '7z', entries: (await import('./sevenzip')).read7z(bytes) }
   } else if (bytes[0] === 0x1f && bytes[1] === 0x8b) {

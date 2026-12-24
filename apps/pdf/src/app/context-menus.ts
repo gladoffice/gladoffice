@@ -17,7 +17,7 @@ export interface ContextMenuRow<C extends string = string> {
   destructive?: true;
 }
 
-const locked = () => !documentAllows('modify');
+const locked = () => !documentAllows('assemble');
 
 export const PAGES_MENU = [
   { command: 'pages-menu.rotateRight', label: 'layout.menu.rotateRight', disabled: locked },

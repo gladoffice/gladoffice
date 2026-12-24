@@ -877,8 +877,13 @@ domain" for this request, and AGENTS.md says so.
   moved or replaced meanwhile is left as it is and the copy is deleted. A copy left by a run that did
   not quit normally is deleted at the next start; a package cleaned away while it waited, on
   Windows too, is downloaded again by Update now.
-- **An AppImage that cannot be replaced.** When its folder takes no new file or the file is no
-  longer the one the app started from (looked at before the download and on Update now), or the copy fails (a full disk), nothing quits and nothing is installed: the
+- **An AppImage that cannot be replaced.** Before the download and on Update now the app looks
+  whether its folder takes a new file, whether the file is still the one the app started from,
+  whether the folder is sticky and both belong to another account (the rename would be refused),
+  and whether the disks have room for the download and its copy, each as large as the installed
+  file. When one of these says no, or the copy fails, nothing quits and nothing is installed. A
+  version whose copy or rename at quit failed is noted in the updater's cache folder
+  (`not-installed`) and not downloaded again; a newer version is tried anew. In each case the
   status becomes `available` with the action `download`, and the notice and the dialog say
   "GladOffice {version} is available. GladOffice cannot replace its own file here, so download
   the new version." with **Download**, the release page.
@@ -985,7 +990,9 @@ quit`, `Update now starts the new AppImage, or the old one when it could not be 
 that share one AppImage keep their updates apart`, `an AppImage that runs unpacked, for want
 of FUSE, starts its new version unpacked too`, `an AppImage in a folder it cannot write offers
 the download page, before anything is downloaded`, `a new AppImage that cannot be put beside the installed one offers the download
-page and quits nothing`, `a verified package cleaned away meanwhile is downloaded again, and
+page and quits nothing`, `without room for the new AppImage, or in a sticky folder where another
+account owns the file, nothing is downloaded`, `a version that could not be installed is only
+offered by hand, after a restart too, and a newer one installs again`, `a verified package cleaned away meanwhile is downloaded again, and
 one a crash left is deleted at start`.
 Installer (`scripts/file-associations.test.mjs`): `the installer opens the app after a first
 install and Update now, not after an update at closing`; on Windows the desktop suite runs the
@@ -1099,8 +1106,8 @@ com.gladoffice.GladOffice.desktop`, the Linux app id: desktop.md, The Linux app 
   where that fails, as it does where user namespaces are off: an AppImage's `chrome-sandbox`
   cannot be setuid root, and Chromium would end at once. Tried by hand on 2026-12-24 in an
   Ubuntu 24.04 root without libfuse2 (404.3 MiB, stand-in web build). `verify-appimage.mjs`, which `package.mjs` runs, fails a build whose
-  runtime is not static. The licences of the runtime and of the libraries the toolset puts in
-  `usr/lib` are in `resources/licenses/APPIMAGE-NOTICES.txt` (in the `.deb` too, as both hold
+  runtime is not static. The licences of the runtime and of libnotify, the one library of the
+  toolset packed in `usr/lib` ([desktop-native-notices.md](desktop-native-notices.md)), are in `resources/licenses/APPIMAGE-NOTICES.txt` (in the `.deb` too, as both hold
   the same app). Acceptance (`verify-appimage.test.mjs`): `an AppImage with a static runtime
 passes`, `an AppImage whose runtime loads system libraries is refused`, `a file that is no
 type 2 AppImage is refused`, `the AppImage is built with the static runtime its notices
@@ -1136,7 +1143,8 @@ describe`.
   (`gladoffice.desktop.systemRegion`): the packaged layout's window, page and addon, which
   the E2E projects (the development layout) never run. The unpacked folder runs with
   `--no-sandbox` (its `chrome-sandbox` is not setuid root); the release workflow runs the
-  same check on the installed `.deb` (`/usr/bin/gladoffice`), with its sandbox. Acceptance
+  same check on the installed `.deb` (`/usr/bin/gladoffice`), with its sandbox, and on the
+  AppImage, mounted by its own runtime. Acceptance
   (`launch-check.test.mjs`): `a packaged app passes once its page has stored the region the
 addon gave`, `a packaged app that ends before its page runs fails with what it said`, `a
 packaged app that runs without a page fails at the time limit`, `the time limit ends the
@@ -1404,6 +1412,8 @@ What it decides:
 - Until step 3 told the page it runs in the desktop app, it tried to register its service
   worker, which `app://` refuses with a notice, and drew no window buttons on the frameless
   window (Page transport).
+- A start of the app that hangs is killed after a minute and tried once more, with a line in the log
+  (`e2e/desktop/electron.ts`); a start that fails and every test step are not repeated.
 - Playwright's Electron launcher adds `--no-sandbox`: the E2E project checks the page's
   isolation, not Chromium's OS sandbox, which only a packaged run (step 8) shows.
 - Bun does not run Electron's install script in this repository: after `bun install`,

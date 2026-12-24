@@ -7,7 +7,12 @@
  * the cascade itself is exercised on the real app).
  */
 import { describe, expect, it } from 'vitest'
-import { buildStandaloneHtml, htmlExportFiles, resolveContent } from '../src/renderer/html-export'
+import {
+  buildBookHtml,
+  buildStandaloneHtml,
+  htmlExportFiles,
+  resolveContent,
+} from '../src/renderer/html-export'
 
 function mount(html: string): HTMLElement {
   const root = document.createElement('div')
@@ -78,6 +83,111 @@ describe('buildStandaloneHtml', () => {
     expect(out).not.toContain('⚑')
     expect(out).not.toContain('page 2')
     expect(out).not.toMatch(/class="doc-/)
+  })
+
+  it('drops rows, cells and blocks deleted with Track Changes, index marks and field codes', () => {
+    const root = mount(
+      '<p class="doc-block-del">BLOCK</p><p>Kept' +
+        '<span class="doc-xe-mark" title="TERM"></span>' +
+        '<span class="doc-field-result-hidden">result</span></p>' +
+        '<table><tbody><tr class="row-rev-del"><td>ROW</td></tr>' +
+        '<tr><td>cell</td><td class="cell-rev-del">CELL</td></tr></tbody></table>',
+    )
+    const out = buildStandaloneHtml(root, { title: 'T' })
+    expect(out).toContain('<p>Keptresult</p>')
+    expect(out).toContain('cell</td></tr>')
+    expect(out).not.toMatch(/BLOCK|TERM|ROW|CELL/)
+  })
+
+  it('a table of contents line keeps its text with a drawn leader, and no editor hint or author', () => {
+    const root = mount(
+      '<div class="doc-toc-line" title="Ctrl+Click"><span class="doc-toc-title">Intro</span>' +
+        `<span class="doc-toc-dots">${'.'.repeat(220)}</span><span class="doc-toc-page">3</span></div>` +
+        '<table><tbody><tr class="row-rev-ins" title="Ann"><td>new</td></tr></tbody></table>',
+    )
+    const out = buildStandaloneHtml(root, { title: 'T' })
+    expect(out).toMatch(/Intro<\/span><span style="flex:1[^"]*dotted[^"]*"><\/span><span[^>]*>3</)
+    expect(out).not.toMatch(/\.{3}|Ctrl|Ann/)
+    expect(buildBookHtml(root, {})).toMatch(/Intro<\/span> <span[^>]*>3</)
+  })
+
+  it('the Original view exports the same document: insertions in, deletions out', () => {
+    const root = mount('<p>A <span class="doc-ins">new</span><span class="doc-del">old</span></p>')
+    root.classList.add('rev-display-original')
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent = '.rev-display-original .doc-ins{display:none}'
+    expect(buildStandaloneHtml(root, { title: 'T' })).toContain('<p>A new</p>')
+    style.remove()
+  })
+
+  const note = (id: string, text: string) => ({ id, text })
+  const mark = (kind: string, id: string, shown: string) =>
+    `<sup class="doc-note-ref" data-note-ref="${id}" data-note-kind="${kind}">${shown}</sup>`
+
+  it('lists the notes after the text, linked with their marks; a deleted mark takes its note along', () => {
+    const root = mount(
+      `<p>One${mark('footnote', '1', '*')}<span class="doc-del">${mark('footnote', '2', '1')}</span>` +
+        ` two${mark('endnote', '1', 'i')} again${mark('footnote', '1', '*')} lost${mark('footnote', '9', '3')}</p>`,
+    )
+    const notes = {
+      // the page has no mark of note 4
+      footnote: [note('4', 'UNMARKED'), note('1', 'First\n<second>'), note('2', 'DELETEDNOTE')],
+      endnote: [note('1', 'The end')],
+    }
+    const page = new DOMParser().parseFromString(
+      buildStandaloneHtml(root, { title: 'T', notes }),
+      'text/html',
+    )
+    const items = [...page.querySelectorAll('.doc > ol.notes > li')]
+    expect(items.map((li) => li.textContent)).toEqual(['*. First<second>', 'i. The end'])
+    for (const item of items) {
+      const back = item.querySelector('a')!.getAttribute('href')!.slice(1)
+      expect(page.querySelectorAll(`[id="${back}"]`)).toHaveLength(1)
+      expect(page.getElementById(back)!.querySelector('a')!.getAttribute('href')).toBe(
+        `#${item.id}`,
+      )
+    }
+    // a mark whose note the document does not have stays a plain number
+    expect(page.querySelector('.doc > p')!.textContent).toBe('One* twoi again* lost3')
+    expect(page.querySelectorAll('.doc > p a')).toHaveLength(3)
+  })
+
+  it('a note mark in a link does not cut it, and links reach their bookmarks', () => {
+    const root = mount(
+      `<p><a href="#here">linked${mark('footnote', '1', '1')} tail</a></p><p data-bookmarks="here there">Target</p>`,
+    )
+    const notes = { footnote: [note('1', 'First')], endnote: [] }
+    const out = buildStandaloneHtml(root, { title: 'T', notes })
+    const page = new DOMParser().parseFromString(out, 'text/html')
+    expect(page.querySelector('.doc a')!.textContent).toBe('linked1 tail')
+    for (const name of ['ref-footnote-1', 'here', 'there'])
+      expect(page.querySelectorAll(`[id="${name}"]`)).toHaveLength(1)
+    expect(page.getElementById('here')!.parentElement!.textContent).toBe('Target')
+  })
+
+  it('a page reference has the number the layout computed', () => {
+    const root = mount(
+      '<p>Page <span class="doc-field-cached" style="display:none">3</span>' +
+        '<span class="ProseMirror-widget doc-field-result">12</span></p>',
+    )
+    expect(buildStandaloneHtml(root, { title: 'T' })).toMatch(/Page <span[^>]*>12<\/span><\/p>/)
+  })
+
+  it('a book keeps relative sizes and leaves face, line height and width to the reader', () => {
+    const root = mount(
+      '<h1 style="margin:0;font-size:30px;font-family:Arial;line-height:2;color:red;width:300px">Head</h1>' +
+        '<p style="margin:0">Text <span style="direction:ltr;unicode-bidi:isolate">abc</span></p>',
+    )
+    root.style.fontSize = '20px'
+    root.style.direction = 'rtl'
+    const out = buildBookHtml(root, {})
+    // top level, so that Heading 1 starts a chapter
+    expect(out).toMatch(
+      /^<h1 dir="rtl" style="[^"]*">Head<\/h1><p dir="rtl">Text <span dir="ltr">abc<\/span><\/p>$/,
+    )
+    expect(out).toContain('font-size:1.5em')
+    expect(out).toContain('color:')
+    expect(out).not.toMatch(/font-family|line-height|width|px/)
   })
 
   it('keeps links, images, table spans and inline widths', () => {

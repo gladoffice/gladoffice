@@ -108,7 +108,6 @@ export const MAX_ZOOM = 5
 
 export type { ReorderOp }
 import type { PanelId } from './panel-id'
-export type { PanelId }
 
 export interface UpdateOpts {
   /** part of an ongoing gesture — no new history entry */
@@ -189,6 +188,7 @@ class EditorStore {
     slides: Page[]
     pageIndex: number
     past: ArtboardDocument[]
+    future: ArtboardDocument[]
     before: ArtboardDocument
     /** the master pages as the view opened (made then for a deck that had none) */
     masters: MasterPage[]
@@ -394,6 +394,7 @@ class EditorStore {
       slides: opened.pages,
       pageIndex: this.pageIndex,
       past: this.past,
+      future: this.future,
       before,
       masters,
     }
@@ -404,7 +405,7 @@ class EditorStore {
     }
     // the visit is one undo step: history inside it starts empty
     this.past = []
-    this.#dropFuture()
+    this.future = []
     this.pageIndex = Math.min(1, this.doc.pages.length - 1)
     this.selection = []
   }
@@ -444,8 +445,11 @@ class EditorStore {
     this.masterView = null
     this.doc = changed ? closed : view.before
     this.past = changed ? [...view.past, view.before].slice(-HISTORY_LIMIT) : view.past
-    this.future = []
-    if (changed) this.dirty = true
+    this.future = view.future
+    if (changed) {
+      this.#dropFuture()
+      this.dirty = true
+    }
     this.pageIndex = clamp(view.pageIndex, 0, this.doc.pages.length - 1)
     this.selection = []
   }

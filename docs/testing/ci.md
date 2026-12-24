@@ -595,7 +595,7 @@ keeps the packages as artifacts (macOS, the `.rpm` and a Flatpak are Beta):
    the region the addon gave (`apps/desktop/scripts/launch-check.mjs /usr/bin/gladoffice`,
    desktop-electron.md, Launch check; a packaged app quits on
    Playwright's debugging switches, so the suite's `electron` project drives the development
-   build); the Windows installer was installed and uninstalled by the suite;
+   build), and the AppImage starts the same way; the Windows installer was installed and uninstalled by the suite;
 4. `updates`, the only job that writes to the release, runs in the Environment
    `desktop-release` (the owner approves it; the updater and apt keys are its secrets), one
    run at a time across tags (`desktop-release-publish`). Before anything goes up it signs
