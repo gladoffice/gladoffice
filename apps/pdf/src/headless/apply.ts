@@ -598,7 +598,7 @@ async function applyOps(
       return { ok: false, failure: failure(last, op, new Rejected(NO_PAGES)) };
     }
     // only now: a later op of the batch may have taken the text out there too
-    const places = findTextPlaces(state.doc, state.redacted);
+    const places = await findTextPlaces(state.doc, state.redacted);
     if (places.length)
       out.warnings.push({ code: 'redacted_text_elsewhere', message: placesNote(places) });
     return {

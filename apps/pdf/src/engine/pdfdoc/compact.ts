@@ -133,6 +133,8 @@ export interface CanonicalPdf {
   object(num: number): { value: Value; stream?: Uint8Array; gen: number };
 }
 
+export const parseValue = (source: string): Value => new Reader(source, 0).value();
+
 export function resolveValue(pdf: CanonicalPdf, value: Value | undefined): Value | undefined {
   const seen = new Set<number>();
   while (value?.kind === 'ref') {

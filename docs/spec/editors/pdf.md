@@ -336,7 +336,7 @@ command line (pdf-agent.md).
 - **Elsewhere**: a redaction removes nothing outside the drawn content of the page but says
   where the redacted text still stands (`findTextPlaces`): bookmarks, document properties,
   attachments and the pages by number, never the text itself. **Every string and stream of the
-  file is searched for certain, or its place is named as not searched, but for the list "Not looked at".** One walk visits every
+  file is searched for certain, or its place is named as not searched, but for the list "Neither searched nor named".** One walk visits every
   object; an object belongs to the page that reaches it first (its annotations, fields, links,
   layers, a page's alternative texts), else to the bookmarks (outline, named destinations),
   the attachments, or the properties (Info, XMP of every object, scripts, page labels and
@@ -344,26 +344,30 @@ command line (pdf-agent.md).
   - Read: strings (PDFDocEncoding, UTF-16, UTF-8; an address also with its escapes decoded; rich
     text also without its tags), names of destinations and button states, XMP that is
     well-formed XML in UTF-8 or marked UTF-16, attached `.txt`, `.csv` and `.tsv` files in those
-    encodings, the text PDFium reads on each page.
+    encodings, the text PDFium reads on each page, and in each form and pattern by itself: the
+    drawing of a field, a stamp or a signature, whatever its value says. A field on no page counts as a property.
+    Resources that pages share belong to the first of them, but a form in them is named only for words
+    that no page's own text has, so a page is not named for what only another one draws.
   - Named as not searched: attached files of any other kind (by name, with `…` for redacted
     words) and those that are not surely text; XMP that cannot be read, as in a protected
     PDF, whose XMP PDFium does not decrypt; a JPEG or JPEG 2000 whose own bytes hold Exif, XMP, IPTC
-    or a comment; a stamp or another comment drawn with words of its own; every other stream (a script or a field value
+    or a comment; every other stream (a script or a field value
     kept as a stream, a program's private data, sound, 3D). A place that is already named as holding the text is not
     named again. When the file's structure cannot be read, every place is named.
-  - Not looked at, as they hold no words: fonts, colour spaces, functions, patterns, dates,
-    ids, language and appearance settings. Drawing instructions are read only as the text PDFium
-    finds on the page: an alternative text (`/Alt`) written inside them, and a form object no page
-    draws, are neither searched nor named. A field's or text box's own drawing counts as
-    saying what its value says.
+  - Neither searched nor named: two things that only a drawing's instructions say, **the
+    alternative text (`/Alt`) of marked content** and **text drawn under another replacement
+    text (`/ActualText`)**, for which PDFium gives the replacement; text in a font without a map to
+    letters; and what holds no words: fonts, colour spaces, functions, dates, ids, language and
+    appearance settings.
   - Bounds: one text is held at a time, all terms are looked for in one pass over it, and one search decodes at
     most 16 MB; a stream past that is named.
 
   The app says it in the toast after Apply, the assistant in the tool's answer, the command line and MCP once for
   the finished batch as the warning `redacted_text_elsewhere`. It looks for each redacted run
-  of text from two characters on, whatever its case and spacing, and for a title or property (in XMP a Dublin Core value) of
+  of text from two characters on, whatever its case (ß is SS, İ is I), spacing, ligatures, kinds of
+  apostrophe and quotation mark, and hyphens, also one at the end of a line, and for a title or property (in XMP a Dublin Core value) of
   four characters or more that stands whole inside a longer redacted run. **No message does not
-  prove the text is gone**: a part of a redacted line that stands elsewhere among other words
+  prove the text is gone** outside the redacted places: a part of a redacted line that stands elsewhere among other words
   and text in pictures are not found.
 
 - **Areas** must overlap the page's visible area (its crop box, inherited from the page
@@ -382,7 +386,9 @@ command line (pdf-agent.md).
   first (a dialog saying so, Cancel or Remove metadata), and Compress shows the same warning
   under Remove document metadata while it is ticked; the assistant's and the command
   line's `pdf_metadata_remove`, and `pdf_compress` with `removeMetadata`, refuse a signed
-  source, as redaction does.
+  source, as redaction does there.
+- **Signed PDFs**: the assistant and the command line refuse to redact one. In the app Apply
+  redactions goes on: its dialog says that signatures become invalid, and the person decides.
 - **Tests** (`apps/pdf/tests/engine/redaction-scrub.test.ts`): `redaction drops the thumbnail
 and alternate text of a redacted page and keeps the others`, `redaction scrubs every page a
 removed field's widgets were on`, `a batch that redacts and then copies a page keeps no
@@ -394,7 +400,8 @@ refused`, `remove metadata drops the XMP and rewrites a signed PDF so no revisio
 old Info`, `remove metadata drops the XMP streams of the
 document, its pages and pictures`; (`apps/pdf/tests/engine/text-places.test.ts`): a table of
   every place and encoding, and `a word hidden in any place, encoding and object stream is found,
-or its place is named`; command line
+or its place is named`; (`apps/pdf/tests/app/redaction-gone.test.ts`): `a redacted word is gone
+from the saved file, or its place is named`; command line
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
 signed source`, `pdf apply refuses an area outside the visible page`; assistant
   (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal

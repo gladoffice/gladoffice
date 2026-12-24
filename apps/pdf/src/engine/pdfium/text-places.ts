@@ -5,13 +5,14 @@
  * every object; what it meets is searched for certain, or its place is named as not searched.
  */
 import { parseXml, textOf, walk } from '@gladoffice/gladformat';
-import { get, name, pageNumbers, readCanonicalPdf, resolveValue, set } from '../pdfdoc/compact';
+import { get, name, pageNumbers, parseValue, readCanonicalPdf } from '../pdfdoc/compact';
+import { resolveValue, rewriteCanonicalPdf, set } from '../pdfdoc/compact';
 import type { CanonicalPdf, Value } from '../pdfdoc/compact';
 import { xmpStreams } from '../pdfdoc/scrub';
 import { isText, readText } from '../pdfdoc/stringSecurity';
 import { fromLatin1 } from '../text/pdfdoc/bytes';
 import { decodeFormContent } from '../text/pdfdoc/formContent';
-import type { PdfDocument } from './document';
+import { PdfDocument } from './document';
 import { readMetadata } from './metadata';
 import { extractPageText } from './text';
 
@@ -20,10 +21,12 @@ const PARTS = ['bookmarks', 'properties', 'attachments'] as const;
 export type Place = (typeof PARTS)[number] | number;
 /** Where the text still stands, or what was not surely read (of an attached file, its name). */
 export type TextPlace = Place | { unsearched: Place; file?: string };
-type Look = (text: string, place: Place, title?: boolean) => void;
+/** A title, the text of a page, or that of a form its resources name, which another may draw. */
+type Kind = 'title' | 'page' | 'form';
+type Look = (text: string, place: Place, kind?: Kind) => void;
 type Say<T> = (place: Place, file?: string) => T;
-/** A value in the entry `key`, of an attached `file` or a `stamp`: an annotation drawn with words. */
-type Item = { value: Value; key: string; place: Place; file?: string; stamp?: boolean };
+/** A value in the entry `key`, perhaps of an attached `file`. */
+type Item = { value: Value; key: string; place: Place; file?: string; kind?: Kind };
 
 /** What one search decodes in all; a stream past it is not searched. */
 const MAX_DECODED = 16 * 1024 * 1024;
@@ -31,45 +34,62 @@ const MAX_NAMED = 8;
 /** Entries without words: how things are drawn, dates, ids, ways to other parts of the file. */
 const WORDLESS =
   /^(Font|ColorSpace|CS|DecodeParms|OutputIntents|DA|DS|M|CreationDate|ModDate|LastModified|NM|ID|Lang|S[ED])$/;
-/** Streams that only draw: the page's text has what they show. */
-const DRAWS = ['BBox', 'FunctionType', 'ShadingType', 'HalftoneType'];
+/** Streams that draw without words. */
+const DRAWS = ['FunctionType', 'ShadingType', 'HalftoneType'];
 /** What a picture's own Exif, XMP, IPTC or comment starts with. */
 const PICTURE_DATA = /Exif\0|http:\/\/ns\.adobe|Photoshop 3|uuid|xml |\xff[\xfe\x64]/;
 
-const INVISIBLE = /\p{Cf}/gu;
-const GAPS = /\s\s+|[^\S ]/g;
+/** One form for every way to write the same words; PDFium's hyphen at a line's end is U+0002. */
 const plain = (text: string) =>
-  text.normalize('NFKC').replace(INVISIBLE, '').replace(GAPS, ' ').trim().toLowerCase();
+  text
+    .replaceAll('\x02', '-')
+    .replace(/[‘’‚‛ʼ′´]/g, "'")
+    .replace(/[“”„‟«»″]/g, '"')
+    .normalize('NFKC')
+    // both, as ß is SS and ς is Σ
+    .toLowerCase()
+    .toUpperCase()
+    .replace(/[\p{Pd}\u2212\ufffe](?:[\r\n]\s*)?|[\p{Cf}\u0307]/gu, '')
+    .replace(/\s\s+|[^\S ]/g, ' ')
+    .trim();
 
-export function findTextPlaces(doc: PdfDocument, terms: Iterable<string>): TextPlace[] {
+export async function findTextPlaces(
+  doc: PdfDocument,
+  terms: Iterable<string>,
+): Promise<TextPlace[]> {
   // a single letter or digit would be found everywhere
   const wanted = [...new Set([...terms].map(plain))].filter((term) => term.length > 1);
   if (!wanted.length) return [];
   const lines = wanted.join('\n');
-  const any = new RegExp(lines.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&').replaceAll('\n', '|'));
+  const any = new RegExp(lines.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&').replaceAll('\n', '|'), 'g');
   const words = /[\p{L}\p{M}\p{N}]+/gu;
-  const redacted = new Set(lines.match(words));
+  const redacted = new Set([...terms].join('\n').match(words)?.map(plain));
   const found = new Set<Place>();
   const missed = new Map<string, Exclude<TextPlace, Place>>();
-  const look: Look = (text, place, title) => {
+  const onPages = new Set<string>();
+  const look: Look = (text, place, kind) => {
     const said = plain(text);
+    const hits = said.match(any) ?? [];
+    if (kind === 'page') for (const hit of hits) onPages.add(hit);
     // a title can also stand whole inside a longer redacted line
-    if (any.test(said) || (title && said.length > 3 && lines.includes(said))) found.add(place);
+    const inside = kind === 'title' && said.length > 3 && lines.includes(said);
+    if (inside || hits.some((hit) => kind !== 'form' || !onPages.has(hit))) found.add(place);
   };
   const miss: Say<void> = (unsearched, named) => {
     const file = named?.replace(words, (word) => (redacted.has(plain(word)) ? '…' : word));
     missed.set(`${file} ${unsearched}`, { unsearched, file });
   };
   const pages = Array.from({ length: doc.pageCount }, (_, index) => index + 1);
+  for (const page of pages) look(extractPageText(doc, page - 1), page, 'page');
   const { title, author, subject, keywords, custom } = readMetadata(doc);
   for (const text of [title, author, subject, keywords, ...Object.values(custom)])
-    look(text, 'properties', true);
+    look(text, 'properties', 'title');
   try {
-    searchObjects(readCanonicalPdf(doc.saveWithoutSecurity()), look, miss);
+    const bytes = doc.saveWithoutSecurity();
+    await lookInForms(bytes, searchObjects(readCanonicalPdf(bytes), look, miss), look);
   } catch {
     for (const place of [...PARTS, ...pages]) miss(place);
   }
-  for (const page of pages) if (!found.has(page)) look(extractPageText(doc, page - 1), page);
   return [
     ...[...PARTS, ...pages].filter((place) => found.has(place)),
     ...[...missed]
@@ -78,8 +98,11 @@ export function findTextPlaces(doc: PdfDocument, terms: Iterable<string>): TextP
   ];
 }
 
-function searchObjects(pdf: CanonicalPdf, look: Look, miss: Say<void>): void {
+/** Returns the forms, which only PDFium can read, and the pictures. */
+function searchObjects(pdf: CanonicalPdf, look: Look, miss: Say<void>) {
   let left = MAX_DECODED;
+  const forms = new Map<number, Item>();
+  const pictures = new Set<number>();
   const streamText = (num: number) => {
     try {
       const bytes = fromLatin1(decodeFormContent(pdf, pdf.object(num), left));
@@ -89,14 +112,17 @@ function searchObjects(pdf: CanonicalPdf, look: Look, miss: Say<void>): void {
       return null;
     }
   };
-  const lookInStream = (num: number, { key, place, file }: Item) => {
+  const lookInStream = (num: number, item: Item) => {
+    const { key, place, file } = item;
     const { value, stream } = pdf.object(num);
     if (file !== undefined) {
       const text = /\.(txt|csv|tsv)$/i.test(file) ? streamText(num) : null;
       // a spreadsheet's export doubles the quotes of a cell
       if (text !== null) look(text.replaceAll('""', '"'), place);
       else miss(place, file);
-    } else if (get(value, 'Width')) {
+    } else if (get(value, 'BBox')) forms.set(num, item);
+    else if (get(value, 'Width')) {
+      pictures.add(num);
       const filters = JSON.stringify(resolveValue(pdf, get(value, 'Filter')) ?? '');
       const says = () => PICTURE_DATA.test(new TextDecoder('latin1').decode(stream));
       if (/DCT|JPX/.test(filters) && (filters.includes(',{') || says())) miss('properties');
@@ -130,7 +156,7 @@ function searchObjects(pdf: CanonicalPdf, look: Look, miss: Say<void>): void {
         todo.push({ ...item, value: entry, key: /^D(est)?$/.test(key) ? '' : key });
     } else if (value.kind === 'atom') {
       const text = isText(value) ? readText(value) : /^(D|D?V|Dest)$/.test(key) ? value.raw : '';
-      look(text, item.place, key === 'Title');
+      look(text, item.place, key === 'Title' ? 'title' : undefined);
       if (/[%#+]/.test(text)) look(unescaped(text), item.place);
       if (/^R[CV]$/.test(key) && !lookInXml(`<x>${text}</x>`, item.place, look)) miss(item.place);
     } else {
@@ -139,21 +165,60 @@ function searchObjects(pdf: CanonicalPdf, look: Look, miss: Say<void>): void {
       const fileName = named && isText(named) ? readText(named) : '';
       const attached = get(value, 'EF') || key === 'EmbeddedFiles';
       const own = attached ? 'attachments' : page?.kind === 'ref' && pages.get(page.num);
-      const says = /\/(Widget|FreeText)"/.test(JSON.stringify(get(value, 'Subtype') ?? ''));
       for (const pair of value.pairs) {
         const entry = name(pair.key);
         const place = /^(Outlines|Dests)$/.test(entry) ? 'bookmarks' : own || item.place;
         // the states of a button and the older kind of named destinations
         if (/^(N|Dests)$/.test(key) && !/^(Names|Kids|Limits)$/.test(entry))
           look(unescaped(entry), place);
-        if (entry === 'Font' && item.stamp) miss(place);
-        // a field's other kids may be on other pages
-        if (WORDLESS.test(entry) || (entry === 'Kids' && typeof place === 'number')) continue;
+        if (WORDLESS.test(entry)) continue;
         const file = entry === 'EF' ? fileName : item.file;
-        const stamp = item.stamp || (entry === 'AP' && !says);
-        todo.push({ value: pair.value, key: entry, place, file, stamp });
+        // a field's other kids belong to their own pages, those on none to the document
+        if (entry === 'Kids' && typeof place === 'number')
+          todo.unshift({ value: pair.value, key: entry, place: 'properties' });
+        else
+          todo.push({
+            value: pair.value,
+            key: entry,
+            place,
+            file,
+            kind: key === 'XObject' ? 'form' : undefined,
+          });
       }
     }
+  }
+  return { forms, pictures };
+}
+
+/** Has PDFium read each form and pattern, drawn or not, as a page of its own. */
+async function lookInForms(
+  bytes: Uint8Array,
+  { forms, pictures }: ReturnType<typeof searchObjects>,
+  look: Look,
+): Promise<void> {
+  const pages = rewriteCanonicalPdf(bytes, {
+    removed: pictures,
+    mutate({ trailer, object, add }) {
+      const draw = add(parseValue('<</Length 5>>'), fromLatin1('/X Do')).num;
+      const kids = [...forms.keys()].map((num) => {
+        set(object(num).value, 'Subtype', parseValue('/Form'));
+        const resources = `<</XObject<</X ${num} ${object(num).gen} R>>>>`;
+        const page = `<</Type/Page/Contents ${draw} 0 R/Resources${resources}>>`;
+        return `${add(parseValue(page)).num} 0 R`;
+      });
+      const tree = `<</Type/Pages/Count ${kids.length}/Kids[${kids.join(' ')}]>>`;
+      const root = `<</Type/Catalog/Pages ${add(parseValue(tree)).num} 0 R>>`;
+      set(trailer, 'Root', add(parseValue(root)));
+    },
+  });
+  const doc = await PdfDocument.open(pages);
+  try {
+    for (const [index, { place, kind }] of [...forms.values()].entries()) {
+      look(extractPageText(doc, index), place, kind);
+      doc.releasePage(index);
+    }
+  } finally {
+    doc.dispose();
   }
 }
 
@@ -165,8 +230,9 @@ function lookInXml(source: string | null, place: Place, look: Look): boolean {
     const root = parseXml(source);
     look(`${source}\n${source.replace(/<[^>]*>/g, '')}\n${textOf(root)}`, place);
     walk(root, (el) => {
-      for (const [key, value] of el.attrs) look(value, place, key.startsWith('dc:'));
-      if (el.name.startsWith('dc:')) walk(el, (part) => look(textOf(part), place, true));
+      for (const [key, value] of el.attrs)
+        look(value, place, key.startsWith('dc:') ? 'title' : undefined);
+      if (el.name.startsWith('dc:')) walk(el, (part) => look(textOf(part), place, 'title'));
     });
     return true;
   } catch {

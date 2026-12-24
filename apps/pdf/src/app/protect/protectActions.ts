@@ -28,7 +28,8 @@ import {
 } from '@/engine/sign';
 import type { SignOptions } from '@/engine/sign';
 import { getPlatform, hostFetch, type OpenedFile } from '@/platform';
-import { runBytesOp, runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
+import { readDocument, runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import type { DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { errorMessage } from '@/app/error-message';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { documentStore } from '@/app/stores/documentStore';
@@ -149,7 +150,7 @@ export const protectActions = {
       },
       guard,
     );
-    return ok ? findTextPlaces(documentStore.getState().doc!, text) : null;
+    return ok ? readDocument('redactApply', (doc) => findTextPlaces(doc, text)) : null;
   },
 
   // --- signatures -------------------------------------------------------

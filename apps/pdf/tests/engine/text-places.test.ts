@@ -38,7 +38,7 @@ const pdf = (parts: Parts) => buildClassicPdf(objects(parts), 1);
 async function places(source: Uint8Array, terms = [W], password?: string): Promise<string> {
   const doc = await PdfDocument.open(source, password);
   try {
-    const list = findTextPlaces(doc, terms);
+    const list = await findTextPlaces(doc, terms);
     const left = list.filter((place) => typeof place !== 'object').join(', ');
     const rest = list.flatMap((place) =>
       typeof place === 'object'
@@ -209,17 +209,22 @@ const outline = (item: string) => ({
     { num: 21, body: `<< /Parent 20 0 R ${item} >>` },
   ],
 });
-const drawn = (resources: string): Obj => ({
-  num: 15,
-  body: streamBody(`/Type /XObject /Subtype /Form /BBox [0 0 9 9] ${resources}`, ''),
-});
 const FONTS = '/Resources << /Font << /F1 6 0 R >> >>';
+const drawn = (num: number, text = '', resources = FONTS): Obj => ({
+  num,
+  body: streamBody(
+    `/Type /XObject /Subtype /Form /BBox [0 0 9 9] ${resources}`,
+    text ? `BT /F1 12 Tf 9 9 Td (${text}) Tj ET` : '',
+  ),
+});
 const TEXT = '/FT /Tx';
 
 const PLACES: [string, Parts, string, string?][] = [
   ['nothing', {}, ''],
   ['a field value', field(`${TEXT} /V (${W})`), '2'],
-  ['a field value that is a stream', field(`${TEXT} /V 16 0 R`), '? 2'],
+  // PDFium draws the field anew from it
+  ['a field value that is a stream', field(`${TEXT} /V 16 0 R`), '2'],
+  ['a default value that is a stream', field(`${TEXT} /DV 16 0 R`), '? 2'],
   ['a default value', field(`${TEXT} /DV (${W}) /V (Other)`), '2'],
   ['a choice not taken', field(`/FT /Ch /Ff 131072 /Opt [(${W}) (Other)] /V (Other)`), '2'],
   ['an export value', field(`/FT /Ch /Opt [[(${W}) (Shown)] [(b) (Other)]] /V (b)`), '2'],
@@ -257,7 +262,41 @@ const PLACES: [string, Parts, string, string?][] = [
     '2',
   ],
   ['a note without its file', annot('/Subtype /FileAttachment'), ''],
-  ['a stamp drawn with words', { ...annot('/Subtype /Stamp /AP << /N 15 0 R >>') }, '? 2'],
+  ['a stamp drawn without words', annot('/Subtype /Stamp /AP << /N 15 0 R >>'), ''],
+  ['a stamp drawn with words', annot('/Subtype /Stamp /AP << /N 17 0 R >>'), '2'],
+  ['a button drawn with words', field('/FT /Btn /Ff 65536 /AP << /N 17 0 R >>'), '2'],
+  ['a field drawn otherwise than its value', field(`${TEXT} /V (x) /AP << /N 17 0 R >>`), '2'],
+  ['a form no page draws', { page2: '/Resources << /XObject << /X 17 0 R >> >>' }, '2'],
+  ['a form in a form', { page2: '/Resources << /XObject << /X 18 0 R >> >>' }, '2'],
+  [
+    'a pattern',
+    {
+      page2: '/Resources << /Pattern << /P 19 0 R >> >>',
+      more: [
+        {
+          num: 19,
+          body: streamBody(
+            `/PatternType 1 /PaintType 1 /TilingType 1 /BBox [0 0 9 9] /XStep 9 /YStep 9 ${FONTS}`,
+            `BT /F1 12 Tf 9 9 Td (${W}) Tj ET`,
+          ),
+        },
+      ],
+    },
+    '2',
+  ],
+  [
+    'a field on no page whose sibling is on one',
+    {
+      root: '/AcroForm << /Fields [20 0 R] >>',
+      page2: '/Annots [21 0 R]',
+      more: [
+        { num: 20, body: '<< /T (a) /Kids [21 0 R 22 0 R] >>' },
+        { num: 21, body: '<< /Subtype /Widget /Rect [9 9 90 30] /T (b) /FT /Tx /Parent 20 0 R >>' },
+        { num: 22, body: `<< /T (c) /FT /Tx /V (${W}) /Parent 20 0 R >>` },
+      ],
+    },
+    'properties',
+  ],
   ['a sound', annot('/Subtype /Sound /Sound 16 0 R'), '? 2'],
   ['a bookmark', outline(`/Title (${W})`), 'bookmarks'],
   ['a bookmark in a longer line', outline('/Title (John Smith)'), 'bookmarks', 'With John Smith'],
@@ -286,7 +325,9 @@ const PLACES: [string, Parts, string, string?][] = [
 it.each(PLACES)('%s', async (_place, parts, said, term = W) => {
   const more = [
     ...(parts.more ?? []),
-    drawn(FONTS),
+    drawn(15),
+    drawn(17, W),
+    drawn(18, '', '/Resources << /XObject << /X 17 0 R >> >>'),
     { num: 16, body: streamBody('/Private true', W) },
   ];
   expect(await places(pdf({ ...parts, more }), [term])).toBe(said);
@@ -327,6 +368,31 @@ it('damaged and odd files are read, or every place is named', async () => {
     .replace(/startxref\n\d+/, 'startxref\n7')
     .replace(/\d{10} 00000 n/g, '0000000099 00000 n');
   expect(await places(fromLatin1(broken))).toBe('properties ? "a.docx"');
+});
+
+it.each([
+  ['O’Brien', "Offer to O'Brien, May"],
+  ["O'Brien", 'O’Brien'],
+  ['Smith–Jones', 'Smith-Jones, May'],
+  ['Smith-Jones', 'SmithJones'],
+  ['Hauptstraße 5', 'HAUPTSTRASSE 5'],
+  ['İstanbul', 'to istanbul'],
+  ['Istanbul', 'İSTANBUL'],
+  ['ΟΔΟΣ', 'οδος 5'],
+  ['Griffin', 'Griﬃn'],
+  ['Smithson', 'Smith\u00adson'],
+  ['Smithson', 'we met Smith-\r\nson in May'],
+  ['the “Fox” deal', 'The "Fox" Deal'],
+])('%j is found as %j', async (term, written) => {
+  const title = `/Title <${hex(utf16(written, true))}>`;
+  expect(await places(pdf(outline(title)), [term])).toBe('bookmarks');
+});
+
+it('a word hyphenated over two lines of a page is found', async () => {
+  const data = 'BT /F1 12 Tf 20 150 Td (we met Smith-) Tj 0 -14 Td (son in May) Tj ET';
+  const page2 = '/Resources << /Font << /F1 6 0 R >> >> /Contents 13 0 R';
+  const more = [{ num: 13, body: streamBody('', data) }];
+  expect(await places(pdf({ page2, more }), ['Smithson'])).toBe('2');
 });
 
 it('all terms are looked for, whatever signs they hold', async () => {
@@ -440,7 +506,7 @@ it('a word hidden in any place, encoding and object stream is found, or its plac
       source = buildXrefStreamPdf([...rest, holder], 1, numbers);
     }
     const doc = await PdfDocument.open(source);
-    const places = findTextPlaces(doc, ['nothing', text]);
+    const places = await findTextPlaces(doc, ['nothing', text]);
     doc.dispose();
     // only a stream may be named instead
     const said = places.map((found) =>

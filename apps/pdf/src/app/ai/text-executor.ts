@@ -3,7 +3,7 @@ import type { AgentToolDef } from '@gladoffice/platform';
 import { redactExactText } from '@/engine/pdfdoc/page-tools-redaction';
 import { findTextPlaces, type TextPlace } from '@/engine/pdfium/text-places';
 import { PdfError } from '@/engine/errors';
-import { runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
+import { readDocument, runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { ensureFontsForText } from '@/engine/fonts/fallback';
 import { openForEditing, readPage, serialize } from '@/engine/text/session';
@@ -199,9 +199,6 @@ export async function executePdfRedaction(
     },
     guard,
   );
-  if (!ok) return null;
-  return findTextPlaces(
-    documentStore.getState().doc!,
-    operations.map((operation) => operation.find),
-  );
+  const found = operations.map((operation) => operation.find);
+  return ok ? readDocument('redactApply', (doc) => findTextPlaces(doc, found)) : null;
 }
