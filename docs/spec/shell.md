@@ -2993,7 +2993,10 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       prompt: from Recent files, and as a tab without unsaved work comes back after a restart;
       the stored copy follows it. Where reading it would ask, the stored copy opens and the
       check above protects the file. So it does for a file that is gone or was emptied (a save
-      picker empties the file it is given): the copy may be the only one left. Opening a changed file that a tab already shows (a double
+      picker empties the file it is given): the copy may be the only one left. A network drive or
+      a cloud folder that does not answer is given 3 s, then the stored copy opens too; the last
+      session's files are read together, so several such files are waited for once. Only the read
+      for the version Replace keeps has no limit. Opening a changed file that a tab already shows (a double
       click, a pick, Recent files) opens it again in that tab's place when the tab has no
       unsaved changes, and else keeps them and says so (`changedOnDiskOpen`).
     - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package

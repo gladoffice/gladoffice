@@ -674,11 +674,14 @@ export interface Platform {
      */
     export(file: OfficeFile): Promise<ExportMethod>
     /**
-     * A stored file. `ask`: the user opens it, so one kept on disk only may ask for permission,
-     * says why it cannot be read, and is stored again. That and `disk` give the file as it is
-     * on disk now, where it may be read without asking, else the stored copy.
+     * A stored file. `ask`: the user opens it; one kept on disk only may ask for permission, says
+     * why it cannot be read, and is stored again. `ask` and `disk`: as on disk now, if readable
+     * unasked, else the copy. `quick` (`ask` too): not waiting for a drive that never answers.
      */
-    get(id: string, options?: { ask?: boolean; disk?: boolean }): Promise<OfficeFile | undefined>
+    get(
+      id: string,
+      options?: { ask?: boolean; disk?: boolean; quick?: boolean },
+    ): Promise<OfficeFile | undefined>
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`
      * knows it (a git folder's history; docs/spec/git-folder.md). Whether it has one.

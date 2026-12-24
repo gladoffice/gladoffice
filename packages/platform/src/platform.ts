@@ -142,11 +142,23 @@ async function openTarget(
   }
 }
 
-/** Whether two reads of a file hold the same, a package folder's whatever their line ends. */
-export async function sameFileContent(a: OfficeFile, b: OfficeFile): Promise<boolean> {
-  if (sameBytes(a.bytes, b.bytes)) return true
-  if (a.form !== 'folder' || b.form !== 'folder') return false
-  return (await import('./folder-changes')).sameEntries(a.bytes, b.bytes)
+/** Whether `disk` holds what is `known` of it, a package folder whatever its own line ends. */
+export async function sameFileContent(disk: OfficeFile, known: OfficeFile): Promise<boolean> {
+  if (sameBytes(disk.bytes, known.bytes)) return true
+  if (disk.form !== 'folder' || known.form !== 'folder') return false
+  return (await import('./folder-changes')).sameEntries(disk.bytes, known.bytes)
+}
+
+/** a network drive or a cloud folder may never answer */
+const DISK_WAIT_MS = 3000
+
+/** What `read` gives, or nothing when that takes too long. */
+async function within<T>(ms: number, read: Promise<T>): Promise<T | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => resolve(undefined), ms)
+  })
+  return Promise.race([read, late]).finally(() => clearTimeout(timer))
 }
 
 function extensionOf(name: string): string {
@@ -655,13 +667,18 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
    * The file on disk where another program changed it since its copy was stored, and it may be
    * read without asking: the copy follows it.
    */
-  async function changedFile(id: string, copy: OfficeFile): Promise<OfficeFile | undefined> {
+  async function changedFile(
+    id: string,
+    copy: OfficeFile,
+    quick: boolean,
+  ): Promise<OfficeFile | undefined> {
     const stored = await storage.get<StoredHandle>('handles', id)
     if (!stored || (!isDirectoryHandle(stored.handle) && stored.handle.writeOnly)) return undefined
     const leave = (await stored.handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
     if (leave !== 'granted') return undefined
     // moved, deleted or emptied since (a save picker empties its file): the copy is what there is
-    const file = await readHandle(stored.handle, id).catch(() => undefined)
+    const read = readHandle(stored.handle, id)
+    const file = await (quick ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
     if (!file?.bytes.length || (await sameFileContent(file, copy))) return undefined
     await keepOpened([{ file, handle: stored }])
     handles.set(id, stored.handle)
@@ -675,11 +692,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
    */
   async function storedFile(
     id: string,
-    { ask = false, disk = ask }: { ask?: boolean; disk?: boolean } = {},
+    { ask = false, disk = ask, quick = ask }: Parameters<Platform['files']['get']>[1] = {},
   ): Promise<OfficeFile | undefined> {
     const entry = await storage.get<StoredFile>('files', id)
     if (entry) {
-      const changed = disk ? await changedFile(id, entry.file) : undefined
+      const changed = disk ? await changedFile(id, entry.file, quick) : undefined
       if (changed) return changed
       await recents.correct(entry)
       if (ask) await recents.opened(id, now())
@@ -689,8 +706,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (!handle) return undefined
     if (ask) return openAway({ id, handle })
     const leave = (await handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
+    if (leave !== 'granted') return undefined
+    const read = readHandle(handle, id)
     // moved or deleted since, or on a platform that never reads a document back
-    return leave === 'granted' ? readHandle(handle, id).catch(() => undefined) : undefined
+    return (quick ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
   }
 
   /** The user opens a file kept on disk only: its copy is stored again. */

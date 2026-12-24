@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A Save never replaces a file another program changed (docs/spec/shell.md, Saving, A file
 // changed on disk).
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { strToU8 } from 'fflate'
 import { createPlatform } from '../src/platform'
 import type { BrowserFileHandle, OfficeFile, Platform } from '../src/types'
@@ -156,6 +156,36 @@ describe('a file changed on disk', () => {
       disk = gone
       expect(await read({ disk: true })).toBe('friday')
       expect(await read()).toBe('friday')
+    }
+  })
+
+  it('on a drive that does not answer opens from its stored copy after a few seconds', async () => {
+    const { id } = await open()
+    start()
+    disk = 'tuesday'
+    let answer = () => {}
+    const { getFile } = handle
+    handle.getFile = () => new Promise((resolve) => (answer = () => resolve(getFile.call(handle))))
+    const text = async (file: Promise<OfficeFile | undefined>) =>
+      new TextDecoder().decode((await file)?.bytes)
+    vi.useFakeTimers()
+    try {
+      for (const options of [{ ask: true }, { disk: true, quick: true }]) {
+        const read = text(platform.files.get(id, options))
+        await vi.advanceTimersByTimeAsync(3000)
+        expect(await read).toBe('monday')
+        // what comes too late changes nothing
+        answer()
+        await vi.advanceTimersByTimeAsync(0)
+        expect(await text(platform.files.get(id))).toBe('monday')
+      }
+      // what Replace keeps as a version is the file itself, however long it takes
+      const read = text(platform.files.get(id, { disk: true }))
+      await vi.advanceTimersByTimeAsync(60_000)
+      answer()
+      expect(await read).toBe('tuesday')
+    } finally {
+      vi.useRealTimers()
     }
   })
 

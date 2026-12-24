@@ -61,10 +61,10 @@ async function changedUnder(tab: Tab, file: OfficeFile): Promise<OfficeFile | un
   const own = tab.file
   if (own?.id !== file.id || tab.saveRunning || !(await platform.files.recall?.(file.id))) return
   const bytes = await (tab.base ?? own.bytes)
-  const same = (now: OfficeFile) => !!bytes && sameFileContent({ ...own, bytes }, now)
+  const same = (now: OfficeFile) => !!bytes && sameFileContent(now, { ...own, bytes })
   if (await same(file)) return
   // read again: a save may have ended since
-  const now = (await platform.files.get(file.id, { disk: true })) ?? file
+  const now = (await platform.files.get(file.id, { disk: true, quick: true })) ?? file
   return (await same(now)) || tab.saveRunning || tab.file !== own ? undefined : now
 }
 

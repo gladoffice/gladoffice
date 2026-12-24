@@ -34,7 +34,15 @@ vi.mock('../src/prefetch', () => ({
   downloadEditor: vi.fn(async () => {}),
 }))
 vi.mock('../src/versions/store', () => ({ versionStore: () => ({ record: f.record }) }))
+import { strToU8 } from 'fflate'
+import { fsaHandle } from '../../../packages/platform/tests/fsa-memory'
 import { MemoryStorage } from '../../../packages/platform/tests/memory-storage'
+import {
+  fsaDirectory,
+  packPackage,
+  unpackPackage,
+  writePackageFolder,
+} from '../../../packages/platform/src/package-folder'
 
 type Shell = typeof import('../src/lib/workspace.svelte')
 type Tab = import('../src/lib/workspace.svelte').Tab
@@ -42,6 +50,8 @@ const bytesOf = (value: string) => new Uint8Array(new TextEncoder().encode(value
 const textOf = (file: OfficeFile | undefined) => file && new TextDecoder().decode(file.bytes)
 
 let disk: Record<string, string>
+/** reads of a drive that does not answer */
+let hanging: string[] | undefined
 let storage: MemoryStorage
 let shell: Shell
 let files: Platform['files']
@@ -51,7 +61,10 @@ function handleOf(name: string) {
     name,
     queryPermission: async () => 'granted',
     isSameEntry: async (other: { name?: string }) => other.name === name,
-    getFile: async () => new File([disk[name] ?? ''], name, { lastModified: 1 }),
+    getFile: async () => {
+      if (hanging) return new Promise<never>(() => hanging!.push(name))
+      return new File([disk[name] ?? ''], name, { lastModified: 1 })
+    },
     createWritable: async () => {
       let pending: Uint8Array = new Uint8Array()
       return {
@@ -124,6 +137,7 @@ beforeEach(async () => {
   vi.stubGlobal('requestAnimationFrame', (run: () => void) => setTimeout(run, 0))
   storage = new MemoryStorage()
   disk = { 'report.txt': 'monday' }
+  hanging = undefined
   await start()
   // the shell's modules, on a busy machine
 }, 60_000)
@@ -304,4 +318,66 @@ it('a save that ends while the changed file is opened again leaves the tab as it
   }
   expect(await pick()).toBe(tab)
   expect(textOf(tab.file)).toBe('mine')
+})
+
+it('files on a drive that does not answer are waited for together, and open as last stored', async () => {
+  disk = { 'a.txt': 'a', 'b.txt': 'b', 'c.txt': 'c' }
+  const opened = await files.openHandles(Object.keys(disk).map(handleOf) as never)
+  await (f.platform as unknown as Platform).autosave.put({ ...opened[2]!, bytes: bytesOf('mine') })
+  await start()
+  await (f.platform as unknown as Platform).settings.set('shell.session', {
+    tabs: opened.map(({ id, name }) => ({
+      id: name,
+      kind: 'code',
+      fileId: id,
+      title: name,
+      dirty: name === 'c.txt',
+    })),
+    active: 'home',
+  })
+  hanging = []
+  const restored = shell.restoreSession('home')
+  await vi.waitFor(() => expect(hanging).toEqual(['a.txt', 'b.txt']))
+  await restored
+  expect(shell.workspace.tabs.map((tab) => [textOf(tab.file), tab.dirty])).toEqual([
+    ['a', false],
+    ['b', false],
+    ['c', true],
+  ])
+  expect(textOf(shell.workspace.tabs[2]!.recoveryFile)).toBe('mine')
+}, 30_000)
+
+it('a package folder with CRLF line ends, saved here and opened again, keeps its tab', async () => {
+  const zip = (body: string) =>
+    packPackage(
+      new Map(
+        Object.entries({
+          mimetype: 'application/vnd.gladoffice.document+zip',
+          'body.gdt': body,
+          'document.json': '{"parts":[{"file":"body.gdt"}]}',
+        }).map(([name, content]) => [name, strToU8(content)]),
+      ),
+    )
+  // the format, in the shell's own module graph
+  await import('../../../packages/platform/tests/doc-format')
+  const folder = fsaHandle('Report.gladdoc')
+  Object.assign(folder, {
+    isSameEntry: async (other: { name?: string }) => other.name === folder.name,
+  })
+  const dir = fsaDirectory(folder)
+  await writePackageFolder(dir, unpackPackage(zip('one\n')))
+  await dir.write('body.gdt', strToU8('one\r\n'))
+  const open = async () =>
+    (await shell.openFile((await files.openHandles([folder]))[0]!, { kind: 'code' }))!
+  const tab = await open()
+  await shell.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async () => ({
+      save: async () => ({ ...tab.file!, bytes: zip('two\n') }),
+      dispose() {},
+    }),
+  }))
+  tab.dirty = true
+  expect(await shell.saveTab(tab)).toBe(true)
+  expect(new TextDecoder().decode(await dir.read('body.gdt'))).toBe('two\r\n')
+  expect(await open()).toBe(tab)
 })
