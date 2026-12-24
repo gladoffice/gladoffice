@@ -613,6 +613,8 @@ export const DocHardBreak = Node.create({
       colBreak: { default: false },
       // text wrapping break (w:br w:type="textWrapping" w:clear="all"): the next line starts below the floats
       wrapBreak: { default: false },
+      // a line end of a Markdown source: shown as one, a space to the agent and in Word
+      softBreak: { default: false },
     }
   },
   parseHTML() {
@@ -620,17 +622,17 @@ export const DocHardBreak = Node.create({
       { tag: 'br.doc-page-br', attrs: { pageBreak: true } },
       { tag: 'br.doc-col-br', attrs: { colBreak: true } },
       { tag: 'br.doc-wrap-br', attrs: { wrapBreak: true } },
+      {
+        tag: 'br.doc-soft-br',
+        // pasted into any other document it is the break it is shown as
+        getAttrs: () => !!this.editor?.state.doc.attrs.markdownId && { softBreak: true },
+      },
       { tag: 'br' },
     ]
   },
   renderHTML({ node }) {
-    return node.attrs.pageBreak
-      ? ['br', { class: 'doc-page-br' }]
-      : node.attrs.colBreak
-        ? ['br', { class: 'doc-col-br' }]
-        : node.attrs.wrapBreak
-          ? ['br', { class: 'doc-wrap-br' }]
-          : ['br']
+    const kind = ['page', 'col', 'wrap', 'soft'].find((name) => node.attrs[`${name}Break`])
+    return kind ? ['br', { class: `doc-${kind}-br` }] : ['br']
   },
   addKeyboardShortcuts() {
     return {

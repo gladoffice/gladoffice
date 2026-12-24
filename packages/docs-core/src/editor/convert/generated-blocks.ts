@@ -272,13 +272,17 @@ export function inlineToRuns(content: PmNode[]): Run[] {
   const runs: Run[] = []
   for (const node of content) {
     if (node.type === 'hardBreak') {
+      // a soft line end is one space with the space before it
+      if (node.attrs?.softBreak && runs.at(-1)?.text.endsWith(' ')) continue
       const ch = node.attrs?.pageBreak
         ? '\f'
         : node.attrs?.colBreak
           ? '\v'
           : node.attrs?.wrapBreak
             ? '\u001e'
-            : '\n'
+            : node.attrs?.softBreak
+              ? ' '
+              : '\n'
       // a break without marks came from a plain run (Word writes <w:r><w:br/></w:r>):
       // it stays plain rather than joining a styled run before it; mergeRuns below
       // joins it to plain neighbours

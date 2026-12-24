@@ -237,8 +237,6 @@ describe('markdown pipeline', () => {
       ['- y', '\\- y'],
       ['1. z', '1\\. z'],
       ['12) z', '12\\) z'],
-      ['A. Smith', 'A\\. Smith'],
-      ['iii) z', 'iii\\) z'],
       ['+ a', '\\+ a'],
       ['---', '\\---'],
       ['| a |', '\\| a |'],
@@ -247,6 +245,7 @@ describe('markdown pipeline', () => {
       // and nothing that Markdown does not read as a block
       ['#x -y 1.5 a - b', '#x -y 1.5 a - b'],
       ['-5 | 3', '-5 | 3'],
+      ['A. Smith', 'A. Smith'],
     ] as const)
       expect(await written([text(t)])).toBe(md)
     expect(await written([text('a'), { type: 'hardBreak' }, text('- b')])).toBe('a  \n\\- b')
@@ -495,6 +494,59 @@ describe('markdown pipeline', () => {
     expect(strFromU8(files['word/document.xml']!)).toMatch(
       /<w:hyperlink [^>]*>(?:(?!<\/w:hyperlink>)[\s\S])*The logo/,
     )
+  })
+
+  it('a list item keeps its wrapped lines and its code at each save', async () => {
+    for (const markdown of [
+      '- [ ] do **this\n  and** that\n- [x] done\n  - [ ] in\n    it',
+      '1. Run it:\n   ```js\n   let a\n     let b\n   ```',
+      '9. nine\n   more\n10. **ten**\n    more',
+      '- [ ] do\n\n  this',
+      '- [ ] do\n  ```\n  code\n  ```\n- [ ] \n- [x] done',
+      '- plain\n\n- [ ] do\n  this',
+      '- [ ] do\n  - [x] in\n\n    more\n  - [ ] last',
+      '1. one\n   1. in it\n      more',
+    ]) {
+      const once = await serializeMarkdown(await parseMarkdown(markdown))
+      expect(once.trim().replace(/^ +$/gm, '')).toBe(markdown)
+    }
+    // a numbered item is no task: its box stays text
+    expect(await serializeMarkdown(await parseMarkdown('1. [ ] a'))).toBe('1. \\[ \\] a')
+    // a fence further in than the text of its item
+    expect(
+      await serializeMarkdown(await parseMarkdown('1. Run:\n\n    ```sh\n    a\n      b\n    ```')),
+    ).toBe('1. Run:\n   ```sh\n   a\n     b\n   ```')
+    // under the text of the task, not under its box
+    expect(await serializeMarkdown(await parseMarkdown('- [ ] do\n      this'))).toBe(
+      '- [ ] do\n  this',
+    )
+  })
+
+  it('only a box the reader calls one makes a task', async () => {
+    const items = async (markdown: string) =>
+      (await parseMarkdown(markdown)).content!.flatMap((list) =>
+        list.content!.map(({ type, attrs }) => (type === 'taskItem' ? attrs!.checked : type)),
+      )
+    for (const text of ['`[x]` means done', '**[x]** done', '[[x]](https://a.b) c', '\\[ \\] text'])
+      expect(await items(`- ${text}\n`), text).toEqual(['listItem'])
+    expect(await items('- [x]\n\n[x]: https://a.b')).toEqual(['listItem'])
+    expect(await items('- [ ] a\n- [X] b\n- [ ]\n- [x]\n  c\n- d')).toEqual([
+      false,
+      true,
+      false,
+      true,
+      'listItem',
+    ])
+    expect(await items('- [ ] a\n\n- [x] # b\n\n- c\n')).toEqual([false, true, 'listItem'])
+    expect(await items('1. [ ] a\n')).toEqual(['listItem'])
+  })
+
+  it('a line end inside a paragraph is a space in Word, a forced break stays one', async () => {
+    const xml = documentXml(await markdownToDocx('one\n  two  \nthree\n\n- a\n  b\n'))
+    expect(xml.match(/<w:br\/>/g)).toHaveLength(1)
+    expect(xml).toMatch(/one two/)
+    expect(documentXml(await markdownToDocx('one \ntwo'))).toMatch(/one two/)
+    expect(xml).toMatch(/a b/)
   })
 
   it('converts between Markdown and HTML', async () => {
