@@ -868,7 +868,7 @@ it.each(['discard', 'restore'] as const)(
       answer === 'discard' ? ['word, edited'] : ['word', 'word, edited'],
     )
     // its newer edit still counts as in no copy
-    expect(tab.editRev).toBeGreaterThan(tab.copiedRev)
+    expect(tab.editRev).toBeGreaterThan(tab.copy!.rev)
     // saved, it takes no place of the file's
     vi.spyOn(platform.files, 'save').mockImplementation(async (file) => file)
     expect(await workspace.saveTab(tab)).toBe(true)
