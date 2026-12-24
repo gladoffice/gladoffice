@@ -13,6 +13,7 @@ import {
 } from './inherit-formatting'
 import { withHeadingStyles } from './heading-style'
 import { TRACK_IGNORE } from '../editor/revisions'
+import { deletedBlock } from '../editor/tracked-splits'
 import { countWords } from '../word-count'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { opSignatures } from './ops'
@@ -418,17 +419,8 @@ export function replaceBlockRange(
     editor.state.doc.nodesBetween(from, to, (node, _pos, parent) => {
       // the author's own pending insertion goes for good: struck through, a rejection would keep it
       if (parent === editor.state.doc && !insertedBy(node, track.author)) {
-        oldNodes.push(
-          node.type.create(
-            {
-              ...node.attrs,
-              aiChanged: false,
-              blockRevision: { kind: 'del', author: track.author, date },
-            },
-            node.content,
-            node.marks,
-          ),
-        )
+        const live = node.type.create({ ...node.attrs, aiChanged: false }, node.content, node.marks)
+        oldNodes.push(deletedBlock(live, track.author, date))
       }
       return false
     })

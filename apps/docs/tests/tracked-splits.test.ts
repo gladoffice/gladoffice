@@ -5,6 +5,7 @@ import {
   acceptAllRevisions,
   collectRevisions,
   rejectAllRevisions,
+  rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
 import { Fragment, Slice } from '@tiptap/pm/model'
@@ -64,6 +65,63 @@ async function outcomes(body: string, edit: (editor: Editor) => void) {
     rejected: await settled(rejectAllRevisions),
   }
 }
+
+describe("a deletion of another author's pending block", () => {
+  const cell = (text: string) =>
+    `<w:tc><w:tcPr><w:tcW w:w="900" w:type="dxa"/></w:tcPr>${p(text)}</w:tc>`
+  const bob = 'w:author="Bob" w:date="2026-12-01T00:00:00Z"'
+  const table = (mark: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/><w:gridCol w:w="900"/></w:tblGrid><w:tr>${mark && `<w:trPr>${mark}</w:trPr>`}${cell('c1')}${cell('c2')}</w:tr></w:tbl>`
+  const INSERTED = table(`<w:ins w:id="70" ${bob}/>`)
+  const PARAGRAPH = `<w:p><w:pPr><w:rPr><w:ins w:id="70" ${bob}/></w:rPr></w:pPr><w:ins w:id="71" ${bob}>${run('Bob wrote')}</w:ins></w:p>`
+  const deleteSecond = (editor: Editor) => {
+    track(editor)
+    const { doc } = editor.state
+    editor.view.dispatch(
+      editor.state.tr.delete(doc.child(0).nodeSize, doc.child(0).nodeSize + doc.child(1).nodeSize),
+    )
+  }
+  const changes = (editor: Editor) =>
+    collectRevisions(editor.state.doc).map((r) => `${r.kind} ${r.author}`)
+
+  for (const [name, block] of Object.entries({ table: INSERTED, paragraph: PARAGRAPH }))
+    it(`marks the ${name}, and rejecting it leaves the insertion pending`, async () => {
+      const body = p('First') + block + p('Tail', '<w:jc w:val="center"/>')
+      const { xml } = saved(
+        await editAndSave(body, (editor) => {
+          deleteSecond(editor)
+          expect(changes(editor)).toEqual(['blockDel Me'])
+        }),
+      )
+      expect(xml).toMatch(/<w:ins [^>]*w:author="Bob"/)
+      expect(xml).toMatch(/<w:del [^>]*w:author="Me"/)
+      const back = saved(
+        await editAndSave(body, (editor) => {
+          deleteSecond(editor)
+          editor.commands.setTextSelection(after(editor, 'First') + 3)
+          rejectCurrentRevision(editor)
+          expect(changes(editor)).toEqual(['blockIns Bob'])
+        }),
+      )
+      expect(back.xml).toMatch(/<w:ins [^>]*w:author="Bob"/)
+      expect(back.xml).not.toContain('<w:del')
+      await editAndSave(body, (editor) => {
+        deleteSecond(editor)
+        rejectAllRevisions(editor)
+        expect(lines(editor)).toEqual(['First', 'Tail'])
+      })
+    })
+
+  it('a deleted table marks no paragraph after it as reformatted', async () => {
+    await editAndSave(
+      p('First') + table('') + p('Tail', '<w:jc w:val="center"/>') + p('End'),
+      (editor) => {
+        deleteSecond(editor)
+        expect(changes(editor)).toEqual(['blockDel Me'])
+      },
+    )
+  })
+})
 
 const LIST = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
 const paste = (editor: Editor, ...texts: string[]) => {

@@ -40,6 +40,7 @@ import {
 import { lastGrapheme } from './word-range'
 import {
   composedStep,
+  deletedBlock,
   inlineText,
   NEW_PARAGRAPH,
   ownBlock,
@@ -212,25 +213,28 @@ export function applyRevisions(
   editor: Editor,
   ranges: RevisionRange[],
   mode: 'accept' | 'reject',
-  everyParagraphMark = false,
+  /** Accept All or Reject All: an insertion under a deletion goes with it, and every inserted mark */
+  all = false,
 ): void {
-  if (ranges.length === 0 && !everyParagraphMark) return
+  if (ranges.length === 0 && !all) return
   const { state } = editor
   const tr = state.tr
   tr.setMeta(TRACK_IGNORE, true)
-  const markInsAt = acceptedParagraphMarks(state.doc, ranges, mode, everyParagraphMark)
+  const markInsAt = acceptedParagraphMarks(state.doc, ranges, mode, all)
   // reverse order keeps earlier positions valid while later ranges mutate
   for (const r of [...ranges].sort((a, b) => b.from - a.from)) {
     if (r.kind === 'blockIns' || r.kind === 'blockDel') {
       const revisionKind = r.kind === 'blockIns' ? 'ins' : 'del'
-      const removeNode = mode === 'accept' ? revisionKind === 'del' : revisionKind === 'ins'
       const nodePos = tr.mapping.map(r.from, -1)
       const node = tr.doc.nodeAt(nodePos)
       if (!node) continue
+      const over = node.attrs.blockRevision?.over ?? null
+      const removeNode =
+        mode === 'accept' ? revisionKind === 'del' : revisionKind === 'ins' || (all && over)
       if (removeNode) {
         if (tr.doc.childCount > 1) tr.delete(nodePos, nodePos + node.nodeSize)
       } else {
-        tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, blockRevision: null })
+        tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, blockRevision: over })
         // text of the same kind inside is no change of its own (collectRevisions leaves it out)
         tr.removeMark(nodePos, nodePos + node.nodeSize, state.schema.marks[revisionKind])
       }
@@ -404,7 +408,10 @@ export function applyRevisions(
       continue
     }
 
-    const removeText = mode === 'accept' ? r.kind !== 'ins' : r.kind !== 'del'
+    // rejecting one author's deletion of text another inserted leaves that insertion pending
+    const insertion = state.doc.nodeAt(r.from)?.marks.find((m) => m.type.name === 'ins')
+    const deletionOnly = r.kind === 'del' || (!all && insertion?.attrs.author !== r.author)
+    const removeText = mode === 'accept' ? r.kind !== 'ins' : r.kind === 'ins' || !deletionOnly
     if (removeText) {
       // a revision covering a block's entire content removes the block itself
       // (Word: rejecting an inserted paragraph deletes the paragraph, not just
@@ -449,7 +456,7 @@ export function acceptAllRevisions(editor: Editor): void {
 }
 
 export function rejectAllRevisions(editor: Editor): void {
-  applyRevisions(editor, collectRevisions(editor.state.doc), 'reject')
+  applyRevisions(editor, collectRevisions(editor.state.doc), 'reject', true)
 }
 
 /** accept / reject only the revisions of one author (e.g. the AI assistant) */
@@ -753,8 +760,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           }
           oldDoc.nodesBetween(oldFrom, oldTo, (before, oldPos) => {
             const index = before.attrs?.docxIndex
-            const ownInsertion =
-              (before.attrs?.blockRevision as { kind?: string } | null)?.kind === 'ins'
+            const ownInsertion = ownBlock(before, storage.author)
             if (joined.some((r) => oldPos < r.to && oldPos + before.nodeSize > r.from)) {
               deletedOldPositions.add(oldPos)
               return false
@@ -784,17 +790,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
             return false
           })
           for (const { node, pos } of deletedBlocks.sort((a, b) => b.pos - a.pos)) {
-            tr.insert(
-              tr.mapping.map(pos, -1),
-              node.type.create(
-                {
-                  ...node.attrs,
-                  blockRevision: { kind: 'del', author: storage.author, date: now },
-                },
-                node.content,
-                node.marks,
-              ),
-            )
+            tr.insert(tr.mapping.map(pos, -1), deletedBlock(node, storage.author, now))
             changed = true
           }
           newState.doc.nodesBetween(newFrom, newTo, (node, pos) => {
@@ -873,8 +869,10 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           }
 
           oldDoc.nodesBetween(oldFrom, oldTo, (before, oldPos) => {
+            // before the type check: a deleted table's cells have no place to compare with
+            if (deletedOldPositions.has(oldPos)) return false
             if (!PARAGRAPH_NODE_TYPES.has(before.type.name)) return
-            if (deletedOldPositions.has(oldPos) || ownBlock(before, storage.author)) return false
+            if (ownBlock(before, storage.author)) return false
             const place = places.get(oldPos) ?? mapping.map(oldPos, 1)
             const newPos = originalAfter.get(place) ?? place
             const after = newState.doc.nodeAt(newPos)

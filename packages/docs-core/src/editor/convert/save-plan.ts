@@ -346,12 +346,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   }
 
   const planNode = (node: PmNode) => {
-    const revision = node.attrs?.blockRevision as {
-      kind: 'ins' | 'del'
-      author: string
-      date?: string
-      id?: string
-    } | null
+    const revision = node.attrs?.blockRevision as SaveBlock['revision'] | null
     const pushBlock = (block: SaveBlock) => {
       recordSdtEmit(node, block, saveBlocks.length)
       const savedRevision =

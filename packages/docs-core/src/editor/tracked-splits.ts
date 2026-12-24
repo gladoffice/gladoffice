@@ -192,6 +192,18 @@ export function placesOf(old: PmNode, from: number, to: number, doc: PmNode, map
 export const ownBlock = (node: PmNode, author: string) =>
   node.attrs.blockRevision?.kind === 'ins' && node.attrs.blockRevision.author === author
 
+/** The block tracked as deleted. Another's pending insertion stays pending under it (`over`), so
+ *  that rejecting the deletion does not accept the block; a deletion stays its author's. */
+export const deletedBlock = (node: PmNode, author: string, date: string) => {
+  const held = node.attrs.blockRevision
+  const revision = { kind: 'del', author, date, ...(held?.kind === 'ins' ? { over: held } : {}) }
+  return node.type.create(
+    { ...node.attrs, blockRevision: held?.kind === 'del' ? held : revision },
+    node.content,
+    node.marks,
+  )
+}
+
 /**
  * Put back what a deletion over paragraphs took, at the join `at`: the paragraphs stand apart
  * again, their text struck, those between them deleted blocks. A paragraph made since the file
@@ -246,13 +258,9 @@ export function restoreJoin(
     return insert([...strike(first.content), ...strike(last.content)])
   }
   const struck = (node: PmNode) => node.copy(Fragment.from(strike(node.content)))
-  const deleted = (node: PmNode) =>
-    node.type.create(
-      { ...node.attrs, blockRevision: node.attrs.blockRevision ?? { kind: 'del', author, date } },
-      node.content,
-      node.marks,
-    )
-  const middle = topLevel ? between.map(deleted) : nodes.slice(1, -1).map(struck)
+  const middle = topLevel
+    ? between.map((node) => deletedBlock(node, author, date))
+    : nodes.slice(1, -1).map(struck)
   const back = [struck(first), ...middle, struck(last)]
   // a cell cannot save a deleted paragraph; its paragraphs join when no text goes with them
   if (!topLevel && back.every((node) => !node.content.size)) return null
