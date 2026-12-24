@@ -4,7 +4,12 @@
 // tests, then a search of every part.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { unzipSync } from 'fflate'
+import {
+  assembleWithJsZip,
+  createBufferEntrySource,
+  planCellEditsToXlsx,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 
@@ -114,3 +119,66 @@ describe.each(['xlsx', 'gladsheet'])('sheet apply on .%s', (format) => {
     60_000,
   )
 })
+
+/** The marked workbook with pictures in cells, a text box linked to A2, and a chart on another
+ *  workbook that says A2's text too. */
+async function withCopies(): Promise<Uint8Array> {
+  const picture = (sheetName: string, row: number, word: string) => ({
+    sheetName,
+    row,
+    column: 0,
+    mediaType: 'image/png' as const,
+    base64: Buffer.from(word).toString('base64'),
+  })
+  const marked = readFileSync(MARKED)
+  const pictures = [
+    picture('Main', 29, 'TKfirstKT'),
+    picture('Main', 30, 'TKsecondKT'),
+    picture('Main', 31, 'TKkeptKT'),
+    picture('TKsheetnameKT', 29, 'TKthirdKT'),
+  ]
+  // the pictures are the 28th argument
+  const none = Array.from({ length: 25 })
+  const plan = await planCellEditsToXlsx(
+    ...([await createBufferEntrySource(marked), [], ...none, pictures] as unknown as Parameters<
+      typeof planCellEditsToXlsx
+    >),
+  )
+  const parts = unzipSync(new Uint8Array((await assembleWithJsZip(marked, plan)).buffer))
+  const edit = (part: string, from: string | RegExp, to: string) => {
+    const text = strFromU8(parts[part]!)
+    expect(text).toMatch(from)
+    parts[part] = strToU8(text.replace(from, () => to))
+  }
+  edit(
+    'xl/drawings/drawing1.xml',
+    '</xdr:wsDr>',
+    '<xdr:twoCellAnchor><xdr:from><xdr:col>9</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>70</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>10</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>72</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:sp macro="" textlink="$A$2"><xdr:nvSpPr><xdr:cNvPr id="90" name="Box"/><xdr:cNvSpPr txBox="1"/></xdr:nvSpPr><xdr:spPr/><xdr:txBody><a:bodyPr/><a:p><a:r><a:t>box TKcellplainKT</a:t></a:r></a:p></xdr:txBody></xdr:sp><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>',
+  )
+  edit('xl/charts/chart1.xml', /<c:f>Main!\$A\$2:[^<]*/, '<c:f>[1]Data!$A$2:$A$4')
+  return zipSync(parts)
+}
+
+it('sheet apply clears copies in other parts, and no copy of another workbook', async () => {
+  const file = join(tempDir(), 'copies.xlsx')
+  writeFileSync(file, await withCopies())
+  const list = join(tempDir(), 'ops.json')
+  const ops = [
+    main('clearCell', { address: 'A2' }),
+    main('setCell', { address: 'A30', value: 'new' }),
+    main('deleteRows', { row: 31, count: 1 }),
+    { op: 'deleteSheet', sheet: 'TKsheetnameKT' },
+  ]
+  writeFileSync(list, JSON.stringify(ops))
+  const chart = unzipSync(new Uint8Array(readFileSync(file)))['xl/charts/chart1.xml']!
+  const external = /\[1\]Data![\s\S]*?<\/c:strCache>/.exec(strFromU8(chart))![0]
+  expect(external).toContain('TKcellplainKT')
+  const applied = await run(['sheet', 'apply', file, '--ops', list])
+  expect(applied.code, applied.stderr + applied.stdout).toBe(0)
+  const parts = unzipSync(new Uint8Array(readFileSync(file)))
+  expect(strFromU8(parts['xl/charts/chart1.xml']!)).toContain(external)
+  const after = words(file).replace(external, '')
+  const gone = ['TKcellplainKT', 'TKfirstKT', 'TKsecondKT', 'TKthirdKT']
+  expect(gone.filter((word) => after.includes(word))).toEqual([])
+  expect(after).toContain('TKkeptKT')
+}, 60_000)

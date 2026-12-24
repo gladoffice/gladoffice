@@ -2935,7 +2935,9 @@ function applyEditToCellXml(
     const baseIndex = (cellXml === '' ? undefined : readCellStyleIndex(cellXml, address)) ?? 0
     styleOverride = stylesheet.resolveStyle(baseIndex, edit.style)
   }
-  if (edit.writeValue) {
+  // GladOffice: Undo writes back what stands for a picture in a cell; the picture is still there
+  const same = edit.cell.value === '#VALUE!' && /\svm="\d+"[^>]*>\s*<v>#VALUE!</.test(cellXml)
+  if (edit.writeValue && !same) {
     if (cellXml !== '') {
       return patchCellKeepingStyle(cellXml, address, edit.cell, styleOverride, edit.rich)
     }

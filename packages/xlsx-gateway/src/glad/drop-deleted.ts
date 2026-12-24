@@ -3,9 +3,10 @@
 // spreadsheet.md, Deleted content). It compares the file as opened with the file as planned and
 // never asks which operation ran. What was unreachable before, and what cannot be read, stays.
 import { holdsRelationships, relType, withoutSpans } from '@gladoffice/ooxml-repair/opc'
-import { relsPathFor } from '../gateway/xlsx-drawing-add'
+import { relsPathFor, type MutablePackage } from '../gateway/xlsx-drawing-add'
 import type { EntrySource } from '../gateway/xlsx-gateway'
 import { cellCopies } from './cell-copies'
+import { blankCellPictures, CELL_PICTURE } from './cell-pictures'
 import { relationshipsOf, type SavePackage, type WorkbookReader } from './save-parts'
 import { PartNames, removePartOverrides } from './xlsx-part-names'
 
@@ -38,7 +39,7 @@ async function reachable(reader: WorkbookReader, known = reader) {
 }
 
 const namedBy = (xml: string, pattern: RegExp) =>
-  new Set(Array.from(xml.matchAll(pattern), ([, value]) => value!))
+  new Set(Array.from(xml.matchAll(pattern), ([, value, name]) => (value ?? name)!))
 
 /** Empties the items of `free`; every index stays. */
 function emptyStrings(xml: string, free: ReadonlySet<string>): string {
@@ -51,7 +52,7 @@ function emptyStrings(xml: string, free: ReadonlySet<string>): string {
 }
 
 export async function dropDeleted(
-  pkg: SavePackage & { removedPaths(): readonly string[] },
+  pkg: SavePackage & MutablePackage & { removedPaths(): readonly string[] },
   source: EntrySource,
   refreshedPivots: readonly string[],
   touched: Set<string>,
@@ -73,6 +74,10 @@ export async function dropDeleted(
     table && (await pkg.has(table)) && (await readable(table)) ? pkg.readText(table) : ''
   const holders = values ? before : new Map()
   const writeCopies = await cellCopies(pkg, source, holders, readable, strings)
+  const pictures = kinds.has('richValueRel') || kinds.has('cellImage')
+  /** What the cells of a sheet name: shared strings and pictures. */
+  const namedIn = (xml: string) =>
+    new Set([...namedBy(xml, STRING_CELL), ...(pictures ? namedBy(xml, CELL_PICTURE) : [])])
   const free = new Set<string>()
 
   for (const [part, { kind }] of before) {
@@ -85,8 +90,8 @@ export async function dropDeleted(
     source.releaseText?.(part)
     let now = planned ? await pkg.readText(part) : ''
     if (sheet) {
-      const still = namedBy(now, STRING_CELL)
-      for (const name of namedBy(was, STRING_CELL)) if (!still.has(name)) free.add(name)
+      const still = namedIn(now)
+      for (const name of namedIn(was)) if (!still.has(name)) free.add(name)
       await writeCopies(part, was, now, write)
       now = planned ? await pkg.readText(part) : ''
     }
@@ -131,11 +136,12 @@ export async function dropDeleted(
     if (untouched) source.releaseText?.(part)
     // a comment or CDATA between a cell's tags hides what it names
     if (xml.includes('<!')) free.clear()
-    for (const name of namedBy(xml, STRING_CELL)) free.delete(name)
+    for (const name of namedIn(xml)) free.delete(name)
   }
   if (free.size > 0) {
     const [old, kept] = [await strings(), emptyStrings(await strings(), free)]
     if (kept !== old) write(table!, kept)
+    if (pictures) await blankCellPictures(pkg, kinds, free, touched)
   }
 
   const after = await reachable(pkg)
