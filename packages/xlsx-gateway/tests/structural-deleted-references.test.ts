@@ -111,7 +111,7 @@ describe('references whose cells are deleted', () => {
 })
 
 describe('the edge of the grid', () => {
-  it('a column format to the last column stays inside the grid', () => {
+  it('a column format to the last column stays inside the grid, a merged row stays whole', () => {
     const xml = applyStructuralOps(
       sheet(
         '',
@@ -126,7 +126,7 @@ describe('the edge of the grid', () => {
     expect(
       applyStructuralOps(one, [{ kind: 'remove-cols', index: 1, count: 1 }], 'Data'),
     ).not.toContain('<cols')
-    expect(xml).toContain('<mergeCells count="1"><mergeCell ref="B5:XFD5"/></mergeCells>')
+    expect(xml).toContain('<mergeCells count="1"><mergeCell ref="A5:XFD5"/></mergeCells>')
   })
 
   it('an insert that pushes a value off the grid is refused, a format goes', () => {

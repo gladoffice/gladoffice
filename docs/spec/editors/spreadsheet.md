@@ -2297,7 +2297,10 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     (`refuses to replace rules it could not show, and keeps them when rules are added`).
     Order of a sheet's elements: Excel repairs a sheet part whose elements stand in another
     order than the schema's, so one function (`placeSheetChild`, `src/glad/sheet-children.ts`)
-    puts every new one in its place among the sheet's own. An element of the same name inside
+    puts every new one in its place among the sheet's own, by the order table of
+    `ooxml-repair`, and one (`sheetChild`) asks for one of them
+    (`a saved view's filter is not the sheet's: a table may stand there`,
+    `a new filter goes after the scenarios and before what sorts by it`). An element of the same name inside
     a data bar's rule or a saved custom view is never taken for the sheet's, and page setup and
     filter edits leave the views as they are
     (`goes to its place, a data bar and a saved view stay as they are`). Every sheet the
@@ -2486,7 +2489,7 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a rule whose first row is deleted is written for the first cell that stays`,
     `a rule stays with its cells when its first row moves inside it`,
     `an x14 rule whose first row is deleted is written for the first cell that stays`,
-    `a column format to the last column stays inside the grid`,
+    `a column format to the last column stays inside the grid, a merged row stays whole`,
     `an insert that pushes a value off the grid is refused, a format goes`,
     `a range whose second end is a name keeps its first end`,
     `a range written as two qualified ends shrinks as one range when its first row goes`,
@@ -2496,7 +2499,7 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `an x14 range ending at the last row stays inside the grid`,
     `a deleted row takes its sparklines with it before the others move`,
     `a range written high to low survives a deletion elsewhere as written`,
-    `a row move that would split a link destination is still refused`,
+    `a link destination follows a row moved out of it as a formula does`,
     `appending a validation keeps a rule whose anchor is single-quoted`,
     `an x14 rule list keeps its count equal to its rules when one goes with a row`,
     `a sparkline moves with its row`,
@@ -2546,8 +2549,8 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
   that the Undo is its exact inverse; if not, the Undo is recorded as an operation. So the
   save writes the file as if nothing had been deleted, with its charts, pictures, links,
   row heights and tables. What the session had changed on those lines before the delete
-  (cells, fills, links, page breaks), the places of pictures, the references of charts and
-  which sheets count as having changed rules, notes or filters are again as they were; the
+  (cells, fills, links, page breaks), the places of pictures, allow-edit ranges and the
+  filter, and the references of charts are again as they were; the
   other cells an undo step writes, as after an AI batch, are recorded like any edit. Rows
   or columns inserted by hand where some were deleted are blank ones. Acceptance:
   `random edits with a height, undone and redone: the save writes what the grid shows`, the
@@ -2560,7 +2563,8 @@ giving the lines back`, `Redo deletes the lines again, and Undo brings them back
 more`, `rows inserted by hand where rows were deleted stay blank rows`, `one Undo of a batch
 that wrote cells and then deleted rows takes the cells back too`, `a picture added this
 session stands where it stood, whatever was inserted and undone meanwhile`, `rules and notes
-that a delete moved count as unchanged after its Undo, and as changed when they were`; in
+that a delete and its Undo move count as changed only when they were`, `allow-edit ranges cut or
+deleted with their rows are whole again after Undo`; in
   the whole app
   `a deleted row brought back by Undo saves the charts and the sheet as they were`
   (`e2e/web/sheets-undo-delete.spec.ts`).
@@ -2815,24 +2819,82 @@ saves its drawing and undoes`;
   `names a writer only before exactly their words`,
   `gives no name to words of two people when one of them is gone`,
   `are known in a copied sheet by the thread they were copied from, where rows moved too`,
+  `of a copied sheet stay the note of their thread, moved and edited before the save`,
   `are a copied sheet's own, and a deleted one leaves the copy only`,
-  `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
+  `notes of a moved block are the file's own where they moved, over the notes that were there, and back with Undo`,
   `notes of a moved block are saved with the row a sort or an inserted row gave them`,
   `keeps the author of a file note that moved, edited or not`,
   `a thread and its replies follow the cell of its note`,
   `notes that only moved keep their fonts, their box and that they are shown`,
   `a removed note goes with its box and leaves the other one as it was`.
+- **What moves with rows and columns.** A conditional format, validation, note, filter or
+  name of the file stays the file's until the user edits it: rows or columns inserted, deleted
+  or dragged are no edit of it. The save moves the file's own (its formulas, Excel 2010 rules,
+  sort order and top-ten filters with it), and an Undo leaves nothing to save. On the screen
+  the rules of every sheet move by the same function (`moveRule`, Moved references), in place
+  of Univer's own movers, which kept a rule's formulas as they were and split its ranges
+  (`line-moves.ts`). An edit of a rule writes the sheet's whole set, so it waits until the file
+  has given its own; rules read after rows moved are put where they are now
+  (`moved-file-state.ts`). Acceptance (`line-moves.test.ts`):
+  `the file is saved as the CLI saves it, and Undo leaves nothing to save` (six workbooks, each
+  move), `is an edit, also after rows moved and came back` and `is an edit after a moved row`
+  (each kind of edit); `rules read after rows moved stand where the save will have them`
+  (`protected-ranges.test.ts`),
+  `blocks changes of conditional formats until the file has given its own`
+  (`lazy-gate.test.ts`).
+  A link stands with its cell on the screen too, and opens the cells it opened, from every
+  sheet; an Undo of deleted rows brings both back (`moveLinks`, `edit-journal-structure.ts`).
+  Acceptance (`moved-block-save.test.ts`):
+  `stand with their cells and open the cells they opened, also from another sheet`,
+  `go with a deleted row and come back with Undo, their own place too`,
+  `open the cells of a moved block where it went`. So do a print area and title rows set before
+  the save (`edit-journal.test.ts`:
+  `a print area and title rows set in the session follow rows and columns, also with Undo`).
+  In the file one function moves every place of a sheet that holds a cell position
+  (`moveSheetParts`, `src/glad/move-sheet.ts`): one line of a table for each element, so that a
+  new one is one more line. Beside merges, links, rules and sparklines these are allow-edit
+  ranges, ignored errors, watched cells, scenarios, the filter with its columns and sort, page
+  breaks, consolidation sources and the cells of a control. A list that loses its last entry
+  goes with it. Outside the sheet follow linked text boxes, charts of both kinds with the ranges
+  of a filtered chart, form controls, the input cells of a data table, and a pivot table, which
+  goes with its first cell and keeps its size. A name, formula or text box whose cell is deleted
+  reads `#REF!`; a filter whose header row is deleted goes and shows the rows it hid; a break on
+  a deleted line goes. An insert that would push content past the last row or column is
+  refused, one that pushes only formats is not. An array formula cut in two is refused too.
+  Rows deleted around rows a filter hides leave these their notes
+  (`rows deleted around rows a filter hides leave the notes of these`).
+  Every note goes to its new cell before the editor's list of notes is written, so notes with
+  the same words keep each its own look and picture. Acceptance (`move-sheet.test.ts` and
+  `move-save.test.ts` in the gateway):
+  `in linked text boxes, whose own sheet is the one they stand on`,
+  `in charts of both kinds and in the ranges of a filtered chart`,
+  `in the cells of a form control, and leaves those of another sheet`,
+  `in the place of a pivot table, which keeps its size`,
+  `in the input cell of a data table, which is marked when it is deleted`,
+  `and a name, formula or text box whose cell is deleted reads #REF!`,
+  `keep each its own look when the first is deleted`,
+  `a moved note keeps its picture when another one is written`.
 - **Moved blocks.** What belongs to a block of cells follows it when it is moved on its
   sheet (a drag, a cut and paste, cells inserted or deleted), on the screen, in the file and
   back with Undo: its links, the chart ranges and names wholly inside it, its notes, data
-  validation and conditional formats. A range only partly inside stays, and so does a chart
-  that reads cells the block covers. The journal keeps the move as one `move-range`
+  validation and conditional formats. A reference in a formula or a name to a range only partly
+  inside stays, and so does a chart that reads cells the block covers. Rules belong to cells: of
+  a validation or conditional format the block takes only a part of, that part goes along and
+  the range is split (B3:B5 moved out of B2:B9 to F3 leaves `B2 F3:F5 B6:B9`), and the cells it
+  covers lose theirs, as in Excel
+  (`takes along the part of a rule whose cells move, and drops the part a block covers`). A table
+  wholly inside goes along with its filter and its sort, also one made in the same session, and so
+  does the sheet's own filter; of one the block takes only a part of nothing moves but the cells.
+  A drag that touches the sheet's own filter is an edit of that filter: the save writes it and the
+  rows it hides as the screen has them. A drag that would lay a table over another or over that
+  filter is refused at once, and by the save; what overlapped before it, as a filter inside its
+  table does, refuses none. The journal keeps the move as one `move-range`
   operation in order with inserted and deleted rows, and an Undo takes it out again (a block
   dragged there and back by hand is two moves); the
   moved cells and formulas are cell edits. The save moves the links (a link the block
   covered goes), every reference of the chart parts and the names the editor cannot hold;
-  print areas, print titles and filters stay where they were. One rule serves both sides
-  (`xlsx-move-range.ts`). A block moved to another sheet takes only its cells and
+  print areas, print titles and page breaks stay where they were. Both sides ask the
+  same function (`move-references.ts`). A block moved to another sheet takes only its cells and
   formats along; its notes stay on the old sheet. Acceptance (`moved-block-save.test.ts`):
   `links and chart ranges of a moved block follow it on the screen and come back with Undo`,
   `links and chart ranges of a moved block Undo brings back what the block covered, and leaves the chart that reads it alone`,
@@ -2841,8 +2903,44 @@ saves its drawing and undoes`;
   `links and chart ranges of a moved block are saved as one move, in order with the inserted rows`,
   `a moved block in the file takes its links along, over the links that were there`,
   `a moved block in the file takes along the chart ranges and names wholly inside it`;
+  (`line-moves.test.ts`: such a move is no edit of the rules and notes)
+  `a dragged block takes its rules and notes along in the file, and Undo leaves nothing to save`;
+  (`table-drag.test.ts`) `Undo and Redo take the table back and forth`,
+  `a part of a table leaves it where it is, with its filter`,
+  `a table made in the same session goes along, and none lands on another`,
+  `a column inserted in it stays in its place, and formulas go on reading it by name`,
+  `the filter of the sheet goes along with a block that holds it, on the screen and in the file`,
+  `the filter of the sheet takes in the rows of a block laid over its end, on the screen and in the file`,
+  `the filter of the sheet switched on inside a table keeps no drag from the sheet, and goes along with that table`,
+  `the filter of the sheet and a table are not laid over each other, and go along together`;
+  (`table-headers.test.ts`, a table on a dragged block)
+  `goes along with its filter and its sort, and keeps its columns`,
+  `is refused where another table stands`;
   (E2E, `sheets-notes.nightly.spec.ts`)
   `Sheets a moved block takes its conditional format, link and note along in the saved file`.
+- **Table headers.** A table's header cell and its column's name are one text in the file, or
+  Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
+  for a table made in the same session) renames the `tableColumn` and every structured
+  reference to it (`Sales[Old]`, `Sales[[#This Row],[Old]]`) in cell formulas, calculated
+  columns and defined names. As in Excel, a header is always text, unique and never empty: a
+  number or date becomes the text the cell shows, a duplicate gets a
+  number (`Amount2`), an emptied one the first free `ColumnN`; the save writes that text into
+  the cell too. Where a block of cells was dragged on the sheet, a name that still stands over a
+  column of the table keeps its formulas. A line break is `_x000a_` in the column's name. A
+  table without a header row (`headerRowCount="0"`) keeps its names, and so does a column whose
+  header is a formula: a save does not know results. On the screen the formulas go on naming the
+  column as it was until the file is opened again; they calculate the same. Acceptance
+  (`table-headers.test.ts`):
+  `a renamed header renames the table column and every formula that names it`,
+  `two headers that change places keep each formula on its own column`,
+  `a header dragged over another keeps the formulas that name it, and the lost one is renamed`,
+  `an emptied header gets a ColumnN name, a duplicate one a number, as in Excel`,
+  `a number or a date as header becomes the text the cell shows`,
+  `a formula as header stays, with the column name it had`,
+  `a large sheet that names the column refuses the save instead of keeping the lost name`,
+  `a line break is written in the column name as Excel writes it`,
+  `a table with a hidden header row, and an edit below the header, keep the names`,
+  `a header typed after the table was made in the same session names its column`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,
