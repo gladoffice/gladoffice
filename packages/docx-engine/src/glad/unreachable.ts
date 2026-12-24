@@ -143,7 +143,8 @@ async function dropEntries(was: Package, out: Package): Promise<void> {
       return ''
     }
     // the second pass takes the replies that stand before their comment
-    const left = xml.replace(elements(entry), drop).replace(elements(entry), drop)
+    const pass = (text: string) => text.replace(elements(entry), (found) => drop(found))
+    const left = pass(pass(xml))
     if (left === xml) continue
     out.write(path, left)
     if (kind === 'comments') await dropThreads(out, goneParas)
