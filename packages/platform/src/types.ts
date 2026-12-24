@@ -68,6 +68,11 @@ export interface OfficeFile {
    */
   keepsTags?: true
   /**
+   * A recovery copy's: its file is protected with a password and signed inside, which the copy
+   * no longer is, so a Save still says so (docs/spec/conversions.md, 11).
+   */
+  signedInside?: true
+  /**
    * A recovery copy's: the digest of the file its edits were made on, so that a file changed on
    * disk is not taken for it after a restart (docs/spec/shell.md, A file changed on disk).
    */

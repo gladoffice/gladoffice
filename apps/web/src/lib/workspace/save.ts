@@ -108,7 +108,8 @@ export function serialize(
   // a legacy editor's capture holds at least what it reported before it was asked
   const asked = tab.editRev
   return new Promise<OfficeFile>((resolve, reject) => {
-    const resolved = ({ rev, ...file }: EditorCapture) => {
+    // the mark is the tab's to give: an editor may answer with the fields of the copy it opened
+    const resolved = ({ rev, signedInside: _, ...file }: EditorCapture) => {
       // a recovery capture that answers with the very bytes of a capture the host keeps (an
       // unchanged SVG) never takes that capture's id: the host keeps only the other one
       if (ArrayBuffer.isView(file.bytes) && !(background && captures.has(file.bytes)))
@@ -192,6 +193,7 @@ export async function noteBase(tab: Tab): Promise<void> {
 export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
   tab.recoveryFile = recovery
   tab.copiedRev = tab.editRev
+  if (recovery.signedInside) tab.signedInside = true
   // its edits were made on another file than the tab's: a Save asks first
   const own = tab.file?.bytes
   if (own && recovery.base) {
@@ -250,6 +252,7 @@ export function autosaveWhenIdle(tab: Tab, wanted: () => boolean): void {
 export const recoveryCopy = (tab: Tab, captured: OfficeFile): OfficeFile => ({
   ...captured,
   ...(tab.saveAsFirst ? { saveAsFirst: true as const } : {}),
+  ...(tab.signedInside ? { signedInside: true as const } : {}),
   ...(tab.baseDigest ? { base: tab.baseDigest } : {}),
 })
 

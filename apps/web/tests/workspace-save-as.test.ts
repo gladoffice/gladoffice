@@ -21,7 +21,7 @@ const f = vi.hoisted(() => ({
     set: vi.fn(async () => {}),
   },
   autosave: {
-    put: vi.fn(async () => {}),
+    put: vi.fn(async (_copy: unknown) => {}),
     remove: vi.fn(async () => {}),
     get: vi.fn(async (): Promise<unknown> => undefined),
     list: vi.fn(async () => []),
@@ -922,6 +922,43 @@ it('a signed file reopened on other bytes, its hidden data removed or an earlier
     expect.anything(),
     expect.objectContaining({ saveAs: true }),
   )
+})
+
+it('a protected file whose package is signed still says so when its recovery copy is restored', async () => {
+  const mountSigned = (tab: ReturnType<typeof workspace.createTab>) =>
+    workspace.mountInPage(tab, document.createElement('div'), async () => ({
+      mountEditor: async (_container: HTMLElement, context: EditorContext) => {
+        // the copy the editor saved holds no signature
+        if (context.file!.bytes === tab.file?.bytes) context.onSigned?.()
+        return { save, saveFormats: () => formats, dispose: vi.fn() }
+      },
+    }))
+  const tab = workspace.createTab('sheets', source)
+  await mountSigned(tab)
+  tab.dirty = true
+  await workspace.autosave(tab)
+  const copy = f.autosave.put.mock.calls.at(-1)![0] as OfficeFile
+  const { restoredFrom } = await import('../src/lib/workspace/save')
+  tab.dirty = false
+  await workspace.closeTab(tab)
+  const restored = workspace.createTab('sheets', source, {
+    id: 'restored',
+    kind: 'sheets',
+    fileId: source.id,
+    title: source.name,
+    dirty: true,
+  })
+  restoredFrom(restored, copy)
+  await mountSigned(restored)
+  f.askSaveFormat.mockImplementationOnce(async (_name, list: SaveFormat[]) => list[0])
+  expect(await workspace.saveTab(restored)).toBe(true)
+  expect(f.askSaveFormat.mock.calls[0]?.[1]).toEqual(
+    formats.map((format) => ({ ...format, signed: true })),
+  )
+  // what it wrote is not signed, nor are its later copies
+  restored.dirty = true
+  await workspace.autosave(restored)
+  expect(f.autosave.put.mock.calls.at(-1)![0]).not.toHaveProperty('signedInside')
 })
 
 it('a signed file nobody edited is saved as its own bytes, its signature kept', async () => {
