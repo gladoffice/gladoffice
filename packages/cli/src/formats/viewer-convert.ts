@@ -221,15 +221,10 @@ async function toEpub(
   ctx: CommandContext,
 ): Promise<Converted> {
   // the EPUB embeds only data: and blob: pictures: files beside the source become data URLs
-  const { inlineLocalImages, renderMathInHtml } = await import('./markdown')
+  const { inlineLocalImages, picturesDropped, renderMathInHtml } = await import('./markdown')
   const images = async (html: string) => {
     const inlined = await inlineLocalImages(html, { file: input, ctx })
-    if (inlined.dropped.length)
-      ctx.warn({
-        code: 'pictures_dropped',
-        message: `${inlined.dropped.length} picture(s) could not be read and are left out with their alt text: ${inlined.dropped.slice(0, 3).join(', ')}${inlined.dropped.length > 3 ? ', …' : ''}`,
-        suggestion: 'put the pictures next to the source file, or embed them as data: URLs',
-      })
+    if (inlined.dropped.length) ctx.warn(picturesDropped(inlined.dropped))
     return inlined.html
   }
   await ensureDom()
