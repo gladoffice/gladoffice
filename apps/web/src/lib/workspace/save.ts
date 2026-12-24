@@ -91,7 +91,7 @@ export const captureRev = (file: OfficeFile): number | undefined => captures.get
  * (an outside agent's `document_mark_saved`, a linked tab's save); otherwise the bytes go along,
  * and an editor that did not capture them marks nothing saved (docs/spec/image-editor.md, Busy).
  */
-export function savedMessage(captured: OfficeFile, written: OfficeFile, clean: boolean) {
+function savedMessage(captured: OfficeFile, written: OfficeFile, clean: boolean) {
   const capture = captures.get(captured.bytes)
   const { bytes: _bytes, ...meta } = written
   return capture
