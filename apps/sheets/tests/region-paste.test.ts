@@ -1,0 +1,197 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files: Univer's own
+// clipboard service and paste hooks over a live grid.
+import {
+  CellValueType,
+  ICommandService,
+  IUndoRedoService,
+  IUniverInstanceService,
+  LocaleService,
+} from '@univerjs/core'
+import { SheetsSelectionsService } from '@univerjs/sheets'
+import { SheetsNumfmtCellContentController } from '@univerjs/sheets-numfmt'
+import {
+  ISheetClipboardService,
+  PREDEFINED_HOOK_NAME_PASTE,
+  SheetClipboardController,
+  SheetClipboardService,
+  type ISheetClipboardHook,
+} from '@univerjs/sheets-ui'
+import { afterEach, expect, it } from 'vitest'
+import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
+import { provideRegionPaste } from '../src/renderer/region-paste-loader'
+import { disposeGrids, openedCsv } from './helpers/live-grid'
+
+afterEach(() => {
+  disposeGrids()
+  useRegionFormats(undefined)
+})
+
+// jsdom gives a style in a shadow root no sheet, which Univer reads
+Object.defineProperty(HTMLStyleElement.prototype, 'sheet', { get: () => ({ cssRules: [] }) })
+
+type AnyClass = new (...args: unknown[]) => Record<string, (...args: unknown[]) => unknown>
+
+async function grid(region: string | undefined, date1904 = false) {
+  useRegionFormats(region)
+  const { runtime, sheet } = await openedCsv('x,y\n')
+  const injector = runtime.univer.__getInjector()
+  injector.get(SheetsNumfmtCellContentController).setNumfmtLocal(regionFormats().locale)
+  let copied = { text: '', html: '' }
+  const clipboard = new (SheetClipboardService as unknown as AnyClass)(
+    { error() {}, log() {} },
+    injector.get(IUniverInstanceService),
+    injector.get(SheetsSelectionsService),
+    { write: async (text: string, html: string) => void (copied = { text, html }) },
+    injector.get(IUndoRedoService),
+    injector.get(ICommandService),
+    { removeAllShapes() {}, removeShape() {}, addShape: () => 'mark' },
+    { show() {} },
+    {},
+    { getRenderById: () => null, getRenderUnitById: () => null },
+    { getColorFromTheme: () => '#000000' },
+    injector.get(LocaleService),
+    { emit() {} },
+    injector,
+  )
+  const controller = Object.create(SheetClipboardController.prototype, {
+    _injector: { value: injector },
+    _instanceService: { value: injector.get(IUniverInstanceService) },
+    _configService: { value: { getConfig: () => undefined } },
+    _getWorksheet: { value: () => sheet.getSheet() },
+  }) as {
+    _initPastingHook(): ISheetClipboardHook
+    _initSpecialPasteHooks(): ISheetClipboardHook[]
+  }
+  for (const hook of [controller._initPastingHook(), ...controller._initSpecialPasteHooks()])
+    clipboard.addClipboardHook!(hook)
+  injector.add([
+    ISheetClipboardService,
+    { useValue: clipboard as unknown as ISheetClipboardService },
+  ])
+  const messages: string[] = []
+  provideRegionPaste(
+    runtime,
+    () => date1904,
+    (message) => messages.push(message),
+  )
+  return {
+    sheet,
+    undo: () => runtime.univerAPI.undo(),
+    copy: async (address: string) => {
+      sheet.getRange(address).activate()
+      await clipboard.copy!()
+      return copied
+    },
+    paste: async (address: string, text: string, html = '') => {
+      sheet.getRange(address).activate()
+      expect(await clipboard.legacyPaste!(html, text, undefined), String(messages)).toBe(true)
+    },
+    pasteAs: async (address: string, html: string, type: string) => {
+      sheet.getRange(address).activate()
+      expect(await clipboard._pasteHTML!(html, type)).toBe(true)
+    },
+    raw: (address: string) => {
+      const range = sheet.getRange(address)
+      return sheet.getSheet().getCellRaw(range.getRow(), range.getColumn())
+    },
+    // the app draws a format's spaces as no-break ones
+    shown: (address: string) => sheet.getRange(address).getDisplayValue().replaceAll('\u00a0', ' '),
+  }
+}
+
+const COLUMN = ['1.234', '1,5', '1.234,56', '1.5.2024', '5,50 €', '007', 'Preis 1.5']
+
+it('a column pasted in Germany is read as Germany writes it', async () => {
+  const g = await grid('DE')
+  await g.paste('B2', `${COLUMN.join('\n')}\n`)
+  const cells = COLUMN.map((_, i) => g.raw(`B${i + 2}`)?.v)
+  expect(cells).toEqual([1234, 1.5, 1234.56, 45413, 5.5, 7, 'Preis 1.5'])
+  expect(COLUMN.map((_, i) => g.shown(`B${i + 2}`))).toEqual([
+    '1.234',
+    '1,5',
+    '1.234,56',
+    '1.5.2024',
+    '5,50 €',
+    '7',
+    'Preis 1.5',
+  ])
+})
+
+it('a value pasted alone is read as the Region writes it, and Undo takes it back', async () => {
+  const g = await grid('GB')
+  g.sheet.getRange('B2').setValue(7)
+  g.sheet.getRange('B2').setNumberFormat('0.00')
+  g.sheet.getRange('B2').setFontWeight('bold')
+  await g.paste('B2', '3/4/2024')
+  expect(g.raw('B2')).toMatchObject({ v: 45385, t: CellValueType.NUMBER })
+  expect(g.shown('B2')).toBe('03/04/2024')
+  expect(g.sheet.getRange('B2').getCellStyleData()?.bl).toBe(1)
+  await g.undo()
+  expect(g.shown('B2')).toBe('7.00')
+  // a date in the United States only: it stays text, without a date's format
+  await g.paste('B2', '5/15/2024')
+  expect(g.raw('B2')).toMatchObject({ v: '5/15/2024', t: CellValueType.FORCE_STRING })
+  expect(g.sheet.getRange('B2').getNumberFormat()).toBe('0.00')
+})
+
+it("a web table and Excel's cells are read by the Region and keep their formatting", async () => {
+  const g = await grid('DE')
+  await g.paste(
+    'B2',
+    '',
+    '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><style>.xl1{mso-number-format:"Short Date"}</style>' +
+      '<table><tr><td style="font-weight:bold">1.234</td><td class="xl1">01.05.2024</td><td>192.168.1.1</td></tr></table></html>',
+  )
+  expect(g.raw('B2')).toMatchObject({ v: 1234, t: CellValueType.NUMBER })
+  expect(g.sheet.getRange('B2').getCellStyleData()?.bl).toBe(1)
+  expect(g.raw('C2')).toMatchObject({ v: 45413, t: CellValueType.NUMBER })
+  expect(g.shown('C2')).toBe('1.5.2024')
+  expect(g.raw('D2')?.v).toBe('192.168.1.1')
+  await g.undo()
+  expect(['B2', 'C2', 'D2'].map((address) => g.raw(address)?.v ?? null)).toEqual([null, null, null])
+  expect(g.sheet.getRange('B2').getCellStyleData()?.bl).not.toBe(1)
+})
+
+it('Paste Values keeps the format of the cell, and a Text cell keeps the text', async () => {
+  const g = await grid('DE')
+  g.sheet.getRange('B2').setNumberFormat('0.000')
+  g.sheet.getRange('C2').setNumberFormat('@')
+  const html = '<table><tr><td>1.234,5</td><td>1.234</td><td>1.5.2024</td></tr></table>'
+  await g.pasteAs('B2', html, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_VALUE)
+  expect(g.shown('B2')).toBe('1234,500')
+  expect(g.raw('C2')).toMatchObject({ v: '1.234', t: CellValueType.STRING })
+  expect(g.shown('D2')).toBe('1.5.2024')
+})
+
+it('cells copied inside GladOffice keep their values', async () => {
+  const g = await grid('DE')
+  g.sheet.getRange('A3').setValue({ v: '1.234', t: CellValueType.FORCE_STRING })
+  g.sheet.getRange('B3').setValue(1.23456)
+  g.sheet.getRange('B3').setNumberFormat('0.00')
+  const { text, html } = await g.copy('A3:B3')
+  await g.paste('C5', text, html)
+  expect(g.raw('C5')).toMatchObject({ v: '1.234', t: CellValueType.FORCE_STRING })
+  expect(g.raw('D5')).toMatchObject({ v: 1.23456, t: CellValueType.NUMBER })
+})
+
+it('en-US reads a paste as before, and money and brackets as numbers', async () => {
+  const g = await grid(undefined)
+  await g.paste('B2', '1,234\n3/4/2024\n1,5\n-$1,234.50\n(1,234)\n25:30\n')
+  expect([2, 3, 4, 5, 6, 7].map((row) => g.raw(`B${row}`)?.v)).toEqual([
+    1234,
+    45355,
+    '1,5',
+    -1234.5,
+    -1234,
+    1.0625,
+  ])
+  expect([5, 6, 7].map((row) => g.shown(`B${row}`))).toEqual(['-$1,234.50', '(1,234)', '25:30'])
+})
+
+it('a date pasted into a 1904 workbook counts from 1904', async () => {
+  const g = await grid('DE', true)
+  await g.paste('B2', '9.3.2016')
+  expect(g.raw('B2')?.v).toBe(40976)
+})

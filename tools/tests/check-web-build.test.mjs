@@ -226,6 +226,18 @@ test('Sheets first open excludes Find and Replace', () => {
   }
 })
 
+test('Sheets first open excludes the reader of a paste', () => {
+  for (const module of ['region-paste']) {
+    const build = {
+      ...report([]),
+      firstOpen: { sheets: ['assets/sheets.js'] },
+      sizes: [{ file: 'assets/sheets.js', brotli: 1024 }],
+      modules: { 'assets/sheets.js': [`apps/sheets/src/renderer/${module}.ts`] },
+    }
+    assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+  }
+})
+
 test('Sheets first open excludes the workbook visuals', () => {
   const build = {
     ...report([]),
