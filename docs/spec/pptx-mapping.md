@@ -589,7 +589,17 @@ layout`.
      places in custom shows and sections, and a slide zoom, which becomes its picture
      (`deleting a slide others link to leaves no link to it, and keeps the text that was
 linked`; engine: `removes what pointed at the slide elsewhere, and keeps its text, shapes and
-pictures`). A page without a source (new, duplicated or pasted)
+pictures`). A page that is a copy of a slide of the original (Duplicate, or Paste in the
+     same deck) starts as a copy of that slide (`duplicateSlide`, without its notes and
+     comments), and the page's changes are saved onto it as onto any slide: what the page
+     does not hold stays (SmartArt, click triggers, hover links, End Show actions, a chart's
+     workbook). A page does not say what it was copied from: it is a copy when it has the
+     layout and the elements of a slide, by type and name in order, with at least half of the
+     slide's own unchanged (`copiedFrom`); one changed more is written as a new page, and
+     loses those parts (`a duplicated slide keeps its SmartArt, triggers, hover links, show
+actions and workbooks`, `a duplicated slide keeps its comments apart from those of its
+original`, `a new slide with the elements of another by type and name, none of them the same,
+is written afresh`). Another page without a source (new, or pasted from another deck)
      becomes a new slide after the previous one, on the layout `Page.layout` names when
      the package has that layout (`insertSlideWithLayout`; the layout's empty
      placeholders are not kept, the page's own are written, as that layout's: below). A

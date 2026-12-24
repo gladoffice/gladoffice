@@ -101,7 +101,7 @@ export async function savePptxOnto(
   // GLB part (scene3d-embed.md, Budgets)
   await loadModel3dFrames(opened)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
-  arrangeSlides(opened, doc, base, layouts)
+  const copies = arrangeSlides(opened, doc, base, layouts)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
     writeSlideSize(opened, emu(doc.width), emu(doc.height))
@@ -109,8 +109,8 @@ export async function savePptxOnto(
   const source: PptxSource = { pages: {} }
 
   for (const [index, page] of doc.pages.entries()) {
-    const from = base.source.pages[page.id]
-    const old = before.get(page.id)
+    const from = base.source.pages[page.id] ?? copies.get(page.id)?.from
+    const old = before.get(page.id) ?? copies.get(page.id)?.old
     const map: PptxSource['pages'][string]['elements'] = {}
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,

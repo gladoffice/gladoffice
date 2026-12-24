@@ -17,6 +17,7 @@ import {
   type CanvasElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
+import { clonePageWithNewIds } from '@gladoffice/artboard/utils/resize'
 import { createBlankPptx, getSlideAdvanceTime, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { writeSlideSettings } from '../src/export'
@@ -356,6 +357,91 @@ describe('saving new slides onto the original', () => {
       ['title', 'New title'],
       ['subtitle', 'Typed'],
     ])
+  })
+
+  // what the page does not hold is in the slide it was copied from
+  it('a duplicated slide keeps its SmartArt, triggers, hover links, show actions and workbooks', async () => {
+    const kept: Record<string, RegExp> = {
+      '06-smartart': /<dgm:relIds/g,
+      '09-transitions-animations': /nodeType="interactiveSeq"/g,
+      '10-notes-sections-links': /<a:hlinkHover|jump=endshow/g,
+      '05-charts': /<c:chart\b/g,
+    }
+    for (const [name, pattern] of Object.entries(kept)) {
+      const original = new Uint8Array(readFileSync(resolve(repo, `fixtures/slides/${name}.pptx`)))
+      const { doc, base } = await load(original)
+      // every slide duplicated, and the title of each copy changed
+      doc.pages = doc.pages.flatMap((page) => {
+        const copy = clonePageWithNewIds(page)
+        const title = copy.elements.find((e) => e.type === 'text' && e.placeholder === 'title')
+        if (title) Object.assign(title, { text: 'Copy', paragraphs: undefined })
+        return [page, copy]
+      })
+      const saved = await savePptxOnto(doc, base)
+      expect(saved.notice, name).toEqual([])
+      const { deck, archive } = await openPptx(saved.bytes)
+      const xml = deck.slides.map((s) => archive.readText(s.path)!)
+      const count = (x: string) => x.match(pattern)?.length ?? 0
+      expect(
+        xml.reduce((n, x) => n + count(x), 0),
+        name,
+      ).toBeGreaterThan(1)
+      for (let i = 0; i < xml.length; i += 2) {
+        expect(count(xml[i + 1]!), `${name}, slide ${i / 2 + 1}`).toBe(count(xml[i]!))
+        expect(xml[i]).toBe(strFromU8(unzipSync(original)[deck.slides[i]!.path]!))
+      }
+      const back = (await importPptx(saved.bytes)).doc.pages
+      expect(back.map((p) => p.notes)).toEqual(doc.pages.map((p) => p.notes))
+      expect(back.map((p) => p.elements.length)).toEqual(doc.pages.map((p) => p.elements.length))
+      if (xmllintAvailable()) expect(await validatePptx(saved.bytes), name).toEqual([])
+      // saved again, nothing changed: the copies are slides of the file now
+      const again = await savePptxOnto(structuredClone(doc), {
+        bytes: saved.bytes,
+        source: saved.source,
+        snapshot: doc,
+      })
+      const second = await openPptx(again.bytes)
+      expect(second.deck.slides.map((s) => second.archive.readText(s.path))).toEqual(xml)
+    }
+  })
+
+  it('a duplicated slide keeps its comments apart from those of its original', async () => {
+    const { doc, base } = await load(zipSync(fixture()))
+    const note = (text: string) => ({
+      id: uid(),
+      author: 'Ann',
+      text,
+      x: 10,
+      y: 10,
+      at: '2026-12-24T10:00:00.000Z',
+    })
+    doc.pages[1]!.comments = [note('First')]
+    const first = await savePptxOnto(doc, base)
+    const next = structuredClone(doc)
+    const copy = clonePageWithNewIds(next.pages[1]!)
+    copy.comments = [note('Second')]
+    next.pages.push(copy)
+    const { bytes } = await savePptxOnto(next, {
+      bytes: first.bytes,
+      source: first.source,
+      snapshot: doc,
+    })
+    const back = (await importPptx(bytes)).doc.pages
+    expect(back[1]!.comments!.map((c) => c.text)).toEqual(['First'])
+    expect(back.at(-1)!.comments!.map((c) => c.text)).toEqual(['Second'])
+  })
+
+  // a new slide that only looks like one of the original is not a copy of it
+  it('a new slide with the elements of another by type and name, none of them the same, is written afresh', async () => {
+    const { doc, base } = await load(
+      new Uint8Array(readFileSync(resolve(repo, 'fixtures/slides/09-transitions-animations.pptx'))),
+    )
+    const copy = clonePageWithNewIds(doc.pages[4]!)
+    for (const e of copy.elements) e.x += 5
+    doc.pages.push(copy)
+    const saved = await savePptxOnto(doc, base)
+    const { deck, archive } = await openPptx(saved.bytes)
+    expect(archive.readText(deck.slides.at(-1)!.path)).not.toContain('interactiveSeq')
   })
 
   // PowerPoint's own layouts leave the frame of a title or body like the master's out

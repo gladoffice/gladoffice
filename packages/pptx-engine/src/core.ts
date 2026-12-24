@@ -356,7 +356,10 @@ export {
   type TableStylePreset,
 } from './table-edit'
 export { listMasterParts, parseMasterPart, type MasterPartInfo } from './master-edit'
-export { removePartWithOwnedResources } from './resource-cleanup'
+export {
+  removePartWithOwnedResources,
+  removeRelationshipAndCollectOwnedTarget,
+} from './resource-cleanup'
 
 // The following functions are implemented in this file and exposed directly via
 // export function (see below): editPictureSrcRect, setSlideBackground,
