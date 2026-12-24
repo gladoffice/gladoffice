@@ -75,6 +75,18 @@ describe('classifyFormatCode', () => {
     expect(classifyFormatCode('hh:mm;yyyy-mm-dd')).toMatchObject({ date: false, time: true })
     expect(classifyFormatCode('\\";yyyy-mm-dd')).toBeNull()
   })
+
+  it.each(['\\"', '_"', '*"'])(
+    'keeps a literal quote from exposing quoted date letters after %s',
+    (quote) => {
+      expect(classifyFormatCode(`0.00${quote} "days"`)).toBeNull()
+    },
+  )
+
+  it('keeps time tokens between escaped literal quotes', () => {
+    expect(classifyFormatCode('\\"hh:mm\\"')).toMatchObject({ date: false, time: true })
+    expect(classifyFormatCode('\\"[h]:mm\\"')).toMatchObject({ elapsed: true, time: true })
+  })
 })
 
 describe('builtinDateFormat', () => {
@@ -109,11 +121,28 @@ describe('formatSerial', () => {
     expect(formatSerial(43830, date, true)).toBe('2024-01-01') // 1900-system 45292 minus the 1462-day offset
   })
 
+  it('does not round a date-only value into the following day', () => {
+    expect(formatSerial(45292.9999999, date, false)).toBe('2024-01-01')
+    expect(formatSerial(59.9999999, date, false)).toBe('1900-02-28')
+    expect(formatSerial(60.9999999, date, false)).toBe('1900-02-29')
+    expect(formatSerial(0.9999999, date, true)).toBe('1904-01-01')
+  })
+
   it('renders time fractions, rounding to the second and carrying past midnight', () => {
     expect(formatSerial(45292.5, dateTime, false)).toBe('2024-01-01 12:00:00')
     expect(formatSerial(0.75, time, false)).toBe('18:00')
     expect(formatSerial(45292.9999999, dateTime, false)).toBe('2024-01-02 00:00:00')
     expect(formatSerial(1.5, elapsed, false)).toBe('36:00:00')
+  })
+
+  it('returns null past the last representable calendar day', () => {
+    expect(formatSerial(45000, date, false)).toBe('2023-03-15')
+    expect(formatSerial(2958465, date, false)).toBe('9999-12-31')
+    expect(formatSerial(2958466, date, false)).toBeNull()
+    expect(formatSerial(1e9, date, false)).toBeNull()
+    expect(formatSerial(2957003, date, true)).toBe('9999-12-31')
+    expect(formatSerial(2957004, date, true)).toBeNull()
+    expect(formatSerial(1e9, date, true)).toBeNull()
   })
 
   it('renders elapsed durations in their own unit, not always h:mm:ss (#1479)', () => {
@@ -127,6 +156,9 @@ describe('formatSerial', () => {
     expect(secs).toMatchObject({ elapsed: true, elapsedUnit: 's' })
     expect(formatSerial(0.0625, secs, false)).toBe('5400')
     expect(formatSerial(1.5, classifyFormatCode('[h]:mm:ss')!, false)).toBe('36:00:00')
+    expect(formatSerial(1.5, classifyFormatCode('[h]:mm')!, false)).toBe('36:00')
+    expect(formatSerial(1.5, classifyFormatCode('[h]')!, false)).toBe('36')
+    expect(formatSerial(1.5, classifyFormatCode('[hh]:mm')!, false)).toBe('36:00')
   })
 })
 
@@ -177,6 +209,27 @@ describe('xlsxToText date cells', () => {
     expect(await xlsxToText(bytes)).toContain('12:00 | 100 | 2024-01-01 12:00')
   })
 
+  it('extracts numeric and time cells with literal quotes without changing the workbook', async () => {
+    const bytes = await workbook({
+      numFmts:
+        '<numFmt numFmtId="164" formatCode="0.00\\&quot; &quot;days&quot;"/>' +
+        '<numFmt numFmtId="165" formatCode="0.00_&quot; &quot;days&quot;"/>' +
+        '<numFmt numFmtId="166" formatCode="0.00*&quot; &quot;days&quot;"/>' +
+        '<numFmt numFmtId="167" formatCode="\\&quot;hh:mm\\&quot;"/>',
+      xfs: '<xf numFmtId="164"/><xf numFmtId="165"/><xf numFmtId="166"/>' + '<xf numFmtId="167"/>',
+      sheetXml:
+        '<row r="1">' +
+        '<c r="A1" s="0"><v>100</v></c>' +
+        '<c r="B1" s="1"><v>100</v></c>' +
+        '<c r="C1" s="2"><v>100</v></c>' +
+        '<c r="D1" s="3"><v>0.5</v></c>' +
+        '</row>',
+    })
+    const original = bytes.slice()
+    expect(await xlsxToText(bytes)).toContain('100 | 100 | 100 | 12:00')
+    expect(bytes).toEqual(original)
+  })
+
   it('renders date-styled serials as ISO dates and leaves other numbers alone', async () => {
     const bytes = await workbook({
       numFmts:
@@ -211,6 +264,26 @@ describe('xlsxToText date cells', () => {
       sheetXml: '<row r="1"><c r="A1" s="0"><v>0</v></c><c r="B1" s="0"><v>43830</v></c></row>',
     })
     expect(await xlsxToText(bytes)).toContain('1904-01-01 | 2024-01-01')
+  })
+
+  it('keeps the stored calendar day when a date-only cell is close to midnight', async () => {
+    const bytes = await workbook({
+      xfs: '<xf numFmtId="14"/><xf numFmtId="22"/>',
+      sheetXml:
+        '<row r="1"><c r="A1" s="0"><v>45292.9999999</v></c>' +
+        '<c r="B1" s="1"><v>45292.9999999</v></c></row>',
+    })
+    expect(await xlsxToText(bytes)).toBe('# S\n2024-01-01 | 2024-01-02 00:00')
+  })
+
+  it('keeps the raw serial when a date value is past the calendar range', async () => {
+    const bytes = await workbook({
+      xfs: '<xf numFmtId="14"/>',
+      sheetXml:
+        '<row r="1"><c r="A1" s="0"><v>1000000000</v></c>' +
+        '<c r="B1" s="0"><v>45000</v></c></row>',
+    })
+    expect(await xlsxToText(bytes)).toContain('1000000000 | 2023-03-15')
   })
 
   it('keeps the raw serial when the style index is out of range or the value is not numeric', async () => {

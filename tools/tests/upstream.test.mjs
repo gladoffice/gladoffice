@@ -90,6 +90,13 @@ test('an engine that runs in the browser imports the Buffer it uses', () => {
   assert.equal(vendorText('pptx-engine', 'packages/pptx-engine/tests/a.ts', source), source)
 })
 
+test('an engine runs its tests with one temp folder that is removed after them', () => {
+  assert.equal(
+    vendorText('zip-gate', 'packages/zip-gate/vitest.config.ts', 'x({\n  test: {\n    a: 1,\n'),
+    `${HEADER}x({\n  test: {\n    globalSetup: ['../../tools/vitest-temp.mjs'],\n    a: 1,\n`,
+  )
+})
+
 test('a manifest gets our toolchain and the notice, and nothing else', () => {
   const manifest =
     '{\n  "name": "@genoffice/zip-gate",\n  "files": ["src"],\n  "scripts": {\n    "typecheck": "tsc --noEmit"\n  },\n' +
