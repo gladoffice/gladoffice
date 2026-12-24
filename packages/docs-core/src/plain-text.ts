@@ -3,6 +3,13 @@
 // `convert x.docx --to txt` (docs/spec/conversions.md, CLI matrix).
 import type { JSONContent } from '@tiptap/core'
 import { displayMathAlign } from '@gladoffice/docx-engine'
+import {
+  hasHiddenText,
+  keptLines,
+  noteNumbering,
+  readerContent,
+  type DocumentNotes,
+} from './export-content'
 import { equationsOf, formulaLatex, inlineMathLatex } from './editor/equation'
 
 // the paragraph attributes a reader sees; the others are bookkeeping for the save (block-attrs.ts)
@@ -26,28 +33,36 @@ const styled = (attrs: Record<string, unknown> = {}) =>
 
 /**
  * The text of each block, table cells separated by tabs, equations as `$LaTeX$`, without
- * tracked deletions; `formatted` says the document had something plain text cannot keep.
+ * tracked deletions and hidden text; `formatted` says the document had something plain text
+ * cannot keep. A block the editor keeps as it is (text boxes, captions, form lines) gives its
+ * visible text, a note mark is `[1]`, and the notes follow the text.
  * Await `latexParserReady` first: it reads the LaTeX of a file's equations.
  */
-export function documentPlainText(document: JSONContent): { text: string; formatted: boolean } {
-  let formatted = false
+export function documentPlainText(
+  document: JSONContent,
+  notes: DocumentNotes = {},
+): { text: string; formatted: boolean } {
+  let formatted = hasHiddenText(document)
+  const numbering = noteNumbering(notes)
   const text = (node: JSONContent): string => {
     if (node.type === 'text') {
       if (node.marks?.length) formatted = true
-      return node.marks?.some((mark) => mark.type === 'del') ? '' : (node.text ?? '')
+      return node.text ?? ''
     }
     if (node.type === 'hardBreak') return '\n'
     formatted = true
     if (node.type === 'docInlineMath') {
-      if (node.marks?.some((mark) => mark.type === 'del')) return ''
       const latex = inlineMathLatex(node.attrs)
       const mark = displayMathAlign(String(node.attrs?.omml ?? '')) ? '$$' : '$'
       return latex ? `${mark}${latex}${mark}` : String(node.attrs?.text ?? '')
     }
+    if (node.type === 'docRuby') return String(node.attrs?.base ?? '')
+    if (node.type === 'docNoteRef') return `[${numbering.label(node.attrs?.kind, node.attrs?.id)}]`
     return inline(node)
   }
   const inline = (node: JSONContent) => (node.content ?? []).map(text).join('')
-  const lines = (document.content ?? []).flatMap((block): string[] => {
+  const reader = readerContent(document)
+  const lines = (reader.content ?? []).flatMap((block): string[] => {
     if (block.type === 'docParagraph') {
       if (styled(block.attrs)) formatted = true
       return [inline(block)]
@@ -55,17 +70,21 @@ export function documentPlainText(document: JSONContent): { text: string; format
     formatted = true
     if (block.type === 'docTable')
       return (block.content ?? []).map((row) =>
-        (row.content ?? []).map((cell) => (cell.content ?? []).map(inline).join(' ')).join('\t'),
+        (row.content ?? [])
+          .map((cell) => (cell.content ?? []).map(inline).filter(Boolean).join(' '))
+          .join('\t'),
       )
     const equation = block.attrs?.formulaDisplay
     if (equation) {
-      if (block.attrs?.blockRevision?.kind === 'del') return []
       return equationsOf(equation).map((each) => {
         const latex = formulaLatex(each)
         return latex ? `$$${latex}$$` : (each.tokens ?? []).join(' ')
       })
     }
-    return [inline(block)]
+    const kept = keptLines(block)
+    return kept.length ? kept : [inline(block)]
   })
+  const list = numbering.list().map(({ label, text }) => `[${label}] ${text}`)
+  if (list.length) lines.push('', ...list)
   return { text: lines.join('\n') + '\n', formatted }
 }

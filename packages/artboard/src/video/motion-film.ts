@@ -325,10 +325,7 @@ export function filmOf(
   fps = 30,
 ): Film {
   const video = { id: '', ...doc, kind: 'video' } as ArtboardDocument
-  const plan = planVideo(video, {
-    pages: doc.pages.map((_, i) => i),
-    perPage: 5000,
-  })
+  const plan = planVideo(video, { perPage: 5000 })
   const { width, height } = doc
   const scenes: FilmScene[] = plan.pages.map((p) => {
     const page = doc.pages[p.index]!

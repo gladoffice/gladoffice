@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { strFromU8, unzipSync } from 'fflate'
 import { Editor } from '@tiptap/core'
 import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
+import { setPageGaps } from '@gladoffice/docs-core/editor/pagination-gaps'
 import type { DocsHost } from '../src/web/host'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
@@ -69,6 +70,78 @@ it('Docs exports EPUB without its dialog, with a table of contents and the first
   nav = strFromU8(zip['OEBPS/nav.xhtml']!)
   expect(nav).not.toContain('Am Ufer')
   expect(nav).toContain('Das Haus am Fluss')
+})
+
+it('an EPUB has the accepted text and its notes, without deletions, headers and page notes', async () => {
+  setModuleLang('en')
+  const deleted = [{ type: 'del', attrs: { author: 'Ann' } }]
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+    content: {
+      type: 'doc',
+      content: [
+        {
+          type: 'docHeading',
+          attrs: { level: 1 },
+          content: [{ type: 'text', text: 'OLDTITLE ', marks: deleted }, ...text('Prices')],
+        },
+        {
+          type: 'docParagraph',
+          content: [
+            ...text('The price is '),
+            { type: 'text', text: 'DELETEDTEXT', marks: deleted },
+            { type: 'text', text: '1470', marks: [{ type: 'ins', attrs: { author: 'Ann' } }] },
+            { type: 'docNoteRef', attrs: { kind: 'footnote', id: '7', num: 1 } },
+          ],
+        },
+        { type: 'docHeading', attrs: { level: 1 }, content: text('Second') },
+        { type: 'docParagraph', content: text('Next page.') },
+      ],
+    },
+  })
+  editors.push(editor)
+  const strip = (className: string, value: string) =>
+    Object.assign(document.createElement('div'), { className, textContent: value })
+  setPageGaps(editor.view, [
+    {
+      el: editor.view.dom.children[2] as HTMLElement,
+      metrics: { marginTop: 96, marginBottom: 96, marginLeft: 90, marginRight: 90 },
+      notes: strip('page-gap-notes', '1 PAGENOTE'),
+      hfEls: [strip('page-hf page-hf-header page-gap-hf', 'HEADERTEXT')],
+    },
+  ] as unknown as Parameters<typeof setPageGaps>[1])
+  const ctx = {
+    editor,
+    doc: {
+      parsed: await parseDocx(await buildBlankDocx()),
+      filePath: null,
+      fileName: 'a.docx',
+      hash: '',
+    },
+    footnotes: [{ id: '7', text: 'Without tax.' }],
+    endnotes: [],
+    host: { exportFile: vi.fn(async () => true) },
+    setStatus: vi.fn(),
+  } as unknown as FileActionContext
+  const zip = unzipSync((await exportFile(ctx, 'epub'))!.bytes)
+  const book = Object.keys(zip)
+    .filter((name) => /\.(xhtml|opf|ncx)$/.test(name))
+    .map((name) => strFromU8(zip[name]!))
+    .join('')
+  expect(book).not.toMatch(/DELETEDTEXT|OLDTITLE|HEADERTEXT|PAGENOTE|doc-ins|page-gap/)
+  expect(strFromU8(zip['OEBPS/content.opf']!)).toContain('<dc:title>Prices</dc:title>')
+  const first = strFromU8(zip['OEBPS/chapter-1.xhtml']!)
+  const last = strFromU8(zip['OEBPS/chapter-2.xhtml']!)
+  expect(first).toContain('The price is 1470')
+  // the notes stand at the end, linked both ways across the chapters
+  expect(first).toContain('href="chapter-2.xhtml#note-footnote-7"')
+  expect(last).toContain('Without tax.')
+  expect(last).toContain('href="chapter-1.xhtml#ref-footnote-7"')
+  // the HTML export lists it too
+  const page = new TextDecoder().decode((await exportFile(ctx, 'html'))!.bytes)
+  expect(page).toContain('Without tax.')
+  expect(page).not.toMatch(/DELETEDTEXT|HEADERTEXT|PAGENOTE/)
 })
 
 it('a document with headings saves as an EPUB with a table of contents', async () => {

@@ -14,6 +14,15 @@ const scales = () => rasterizePage.mock.calls.map((call) => (call[3] as { scale?
 
 beforeEach(() => rasterizePage.mockClear())
 
+it('a ZIP of every page leaves the hidden ones out; the page on screen goes out', async () => {
+  const deck = { ...(doc as object), pages: [{ id: 'a' }, { id: 'b', hidden: true }] } as never
+  const drawn = () => rasterizePage.mock.calls.map((call) => (call[0] as { id: string }).id)
+  await exportedPictures(deck, 'Deck', 'zip', undefined, 0, undefined)
+  expect(drawn()).toEqual(['a'])
+  await exportedPictures(deck, 'Deck', 'png', undefined, 1, undefined)
+  expect(drawn()).toEqual(['a', 'b'])
+})
+
 it("a design's PNG takes the given scale, one page or a ZIP", async () => {
   expect(await exportedPictures(doc, 'Deck', 'png', { scale: 3 }, 1, undefined)).toMatchObject({
     file: 'Deck.png',

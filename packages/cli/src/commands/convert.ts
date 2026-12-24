@@ -208,7 +208,8 @@ export const convertCommand: CommandDef = {
     {
       name: 'pages',
       value: 'range',
-      description: '.glad, .pptx (not html, zip): only these pages, such as 1-3,5',
+      description:
+        '.glad, .pptx (not html, zip): only these pages, such as 1-3,5; a hidden slide goes out only by its own number',
     },
     { name: 'transparent', description: '.glad, .pptx→png: no page background' },
     {

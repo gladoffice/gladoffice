@@ -39,7 +39,8 @@ import {
   trailingTitlePg,
   type HfDocStrips,
 } from '@gladoffice/docs-core/editor/hf-sections'
-export { documentHtml, notesHtml, notesMarkdown, fillFromHtml } from './docx-html'
+export { documentHtml, warnHiddenText, fillFromHtml } from './docx-html'
+export { notesHtml, notesMarkdown } from '@gladoffice/docs-core/export-content'
 export { importDesignMdDocx, applyDocOps } from './docx-apply'
 export type { DocOpsOutcome } from './docx-apply'
 export {

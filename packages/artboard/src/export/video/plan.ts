@@ -8,6 +8,7 @@ import { buildTimeline, groupEnd, pageContext, type Timeline } from '../../anima
 import { playedTransition } from '../../animation/transition-frame'
 import { slidesOf } from '../../fly-through/slides'
 import { documentSeed } from '../../animation/random'
+import { shownPages } from '../print'
 import { VIDEO_MAX, isVideo, sceneLength } from '../../video/model'
 import {
   flyThroughMove,
@@ -23,8 +24,8 @@ export const CLICK_GAP = 1000
 export const HOLD = 1500
 
 interface VideoSettings {
-  /** the document's page indexes to play, in order (hidden slides are skipped) */
-  pages: number[]
+  /** the document's page indexes to play, in order; without it every page but the hidden ones */
+  pages?: number[]
   /** ms a page without its own time (`advanceAfter`) stays */
   perPage: number
 }
@@ -100,9 +101,9 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
   const flyThrough = videoFlyThrough(doc)
   const flat = slidesOf(flyThrough?.flyThrough) === 'flat'
   let start = 0
-  for (const index of settings.pages) {
+  for (const index of settings.pages ?? shownPages(doc)) {
     const page = doc.pages[index]
-    if (!page || page.hidden) continue
+    if (!page) continue
     const timeline = buildTimeline(page, pageContext(doc, page))
     // a video's scene lasts its length exactly, its clicks played as automatic steps, and
     // the video stops at 30 minutes (docs/spec/video.md, 1)

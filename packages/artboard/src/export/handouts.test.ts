@@ -21,6 +21,35 @@ const PNG = Uint8Array.from(
 )
 
 describe('handouts', () => {
+  it('handouts leave out a hidden slide and its notes, and the others keep their numbers', async () => {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.pages = [0, 1, 2].map((i) => ({
+      ...structuredClone(doc.pages[0]!),
+      id: `p${i}`,
+      notes: `Notes ${i + 1}`,
+      hidden: i === 1,
+    }))
+    const progress: [number, number][] = []
+    const table = async (pages?: number[]) => {
+      const blob = await exportHandouts(doc, {
+        label: (n) => `Slide ${n}`,
+        render: async () => new Blob([PNG], { type: 'image/png' }),
+        onProgress: (done, total) => progress.push([done, total]),
+        pages,
+      })
+      return strFromU8(unzipSync(new Uint8Array(await blob.arrayBuffer()))['word/document.xml']!)
+    }
+    const xml = await table()
+    expect(xml).toContain('Slide 3')
+    expect(xml).toContain('Notes 3')
+    expect(xml).not.toMatch(/Slide 2|Notes 2/)
+    expect(progress).toEqual([
+      [1, 2],
+      [2, 2],
+    ])
+    expect(await table([0, 1, 2])).toContain('Notes 2')
+  }, 60_000)
+
   it('handouts hold one table row per slide with its picture and notes', async () => {
     const doc = createDocument({ width: 1920, height: 1080 })
     doc.name = 'Quarterly review'

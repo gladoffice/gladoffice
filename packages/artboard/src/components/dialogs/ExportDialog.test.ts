@@ -27,8 +27,14 @@ vi.mock('../../export/dialog-exports', async (original) => ({
     handed.push(['png', ids(doc), [index]])
     return new Blob()
   },
-  pagesZip: async (doc: ArtboardDocument, name: string) => {
-    handed.push(['png', ids(doc), undefined])
+  pagesZip: async (
+    doc: ArtboardDocument,
+    name: string,
+    _picture: unknown,
+    _hooks: unknown,
+    pages: number[],
+  ) => {
+    handed.push(['png', ids(doc), pages])
     return { blob: new Blob(), file: `${name}.zip` }
   },
   svgExport: async (doc: ArtboardDocument, name: string, pages: number[]) => {
@@ -39,6 +45,12 @@ vi.mock('../../export/dialog-exports', async (original) => ({
 vi.mock('../../export/pdf', () => ({
   exportPdf: async (doc: ArtboardDocument, o: { pageIndexes?: number[] }) => {
     handed.push(['pdf', ids(doc), o.pageIndexes])
+    return new Blob()
+  },
+}))
+vi.mock('../../export/handouts', () => ({
+  exportHandouts: async (doc: ArtboardDocument, o: { pages?: number[] }) => {
+    handed.push(['handouts', ids(doc), o.pages])
     return new Blob()
   },
 }))
@@ -254,12 +266,63 @@ it('the HTML export of a website lists pictures without alt text and still expor
   expect(saveExport).toHaveBeenLastCalledWith(expect.anything(), 'Project-astro.zip')
 })
 
-it('PNG, PDF and SVG leave generated pages out, and Current page is the last designed one', async () => {
-  // jsdom has no FontFaceSet: every font loaded
+/** jsdom has no FontFaceSet: every font loaded */
+const fontsLoaded = () =>
   Object.defineProperty(document, 'fonts', {
     configurable: true,
     value: Object.assign(new Set<FontFace>(), { ready: Promise.resolve() }),
   })
+/** Export as `format` with the Pages choice `range`; `hidden`: the hidden slides too */
+const exportAs = async (format: string, range: RegExp | null, hidden = false) => {
+  ui.dialog = 'export'
+  flushSync()
+  await tick()
+  await fireEvent.click(document.querySelector(`[data-export-format="${format}"]`)!)
+  const button = [...document.querySelectorAll('button')].find((b) =>
+    range?.test(b.textContent ?? ''),
+  )
+  if (button) await fireEvent.click(button)
+  if (hidden) await fireEvent.click(document.querySelector('[data-testid="export-hidden"]')!)
+  await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
+  await vi.waitFor(() => expect(ui.dialog).toBeNull())
+}
+
+it('every export leaves hidden slides out unless asked; the current page always goes out', async () => {
+  fontsLoaded()
+  const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
+  const pages = [doc.pages[0]!, { ...createPage('#ffffff'), hidden: true }, createPage('#ffffff')]
+  editor.loadDoc({ ...doc, kind: 'deck', pages })
+  editor.pageIndex = 1
+  render(ExportDialog)
+  handed.length = 0
+  await exportAs('png', /^Current page$/)
+  await exportAs('png', /^All \(2\)$/)
+  await exportAs('pdf', /^All \(2\)$/)
+  await exportAs('svg', /^All \(2\)$/)
+  await exportAs('handouts', null)
+  await exportAs('pdf', /^All \(2\)$/, true)
+  // the choice is for that export only
+  await exportAs('handouts', null)
+  expect(handed.map(([format, , indexes]) => [format, indexes])).toEqual([
+    ['png', [1]],
+    ['png', [0, 2]],
+    ['pdf', [0, 2]],
+    ['svg', [0, 2]],
+    ['handouts', [0, 2]],
+    ['pdf', [0, 1, 2]],
+    ['handouts', [0, 2]],
+  ])
+  // a deck without hidden slides has no such switch
+  ui.dialog = 'export'
+  editor.loadDoc({ ...doc, kind: 'deck', pages: [doc.pages[0]!, createPage('#ffffff')] })
+  flushSync()
+  await tick()
+  await fireEvent.click(document.querySelector('[data-export-format="pdf"]')!)
+  expect(document.querySelector('[data-testid="export-hidden"]')).toBeNull()
+}, 60_000)
+
+it('PNG, PDF and SVG leave generated pages out, and Current page is the last designed one', async () => {
+  fontsLoaded()
   await openOn('site')
   ui.dialog = null
   flushSync()
@@ -272,26 +335,14 @@ it('PNG, PDF and SVG leave generated pages out, and Current page is the last des
   // the editor shows a generated page
   editor.pageIndex = editor.doc.pages.length - 1
   handed.length = 0
-  const exportAs = async (format: string, range: RegExp) => {
-    ui.dialog = 'export'
-    flushSync()
-    await tick()
-    await fireEvent.click(document.querySelector(`[data-export-format="${format}"]`)!)
-    const button = [...document.querySelectorAll('button')].find((b) =>
-      range.test(b.textContent ?? ''),
-    )
-    if (button) await fireEvent.click(button)
-    await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
-    await vi.waitFor(() => expect(ui.dialog).toBeNull())
-  }
   await exportAs('png', /^Current page$/)
   await exportAs('png', /^All \(2\)$/)
   await exportAs('pdf', /^All \(2\)$/)
   await exportAs('svg', /^Current page$/)
   expect(handed).toEqual([
     ['png', designed, [1]],
-    ['png', designed, undefined],
-    ['pdf', designed, undefined],
+    ['png', designed, [0, 1]],
+    ['pdf', designed, [0, 1]],
     ['svg', designed, [1]],
   ])
   // a website has no PowerPoint tile

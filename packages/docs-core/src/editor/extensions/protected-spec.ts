@@ -22,6 +22,7 @@ import {
   renderTableSpec,
   renderTextboxSpec,
   runSpanSpecs,
+  textSpecs,
 } from '../protected-render'
 import { svgPictureSrc } from '../svg-picture'
 import {
@@ -56,6 +57,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     blockType,
     label,
     previewText,
+    leftOut,
     imageDataUrl,
     docxIndex,
     table,
@@ -683,7 +685,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     if (chartAlign === 'center' || chartAlign === 'right')
       attrs.class += ` doc-chart-align-${chartAlign}`
     // caption text sharing the chart's paragraph (SEQ figure numbers) sits under the plot
-    const caption = fieldDisplay ? renderFieldSpec(fieldDisplay as FieldDisplay) : null
+    const caption = fieldDisplay ? renderFieldSpec(fieldDisplay as FieldDisplay, leftOut) : null
     const chartH = (chartDisplay as ChartDisplay).heightPx
     if (chartH) attrs.style = `${attrs.style ? `${attrs.style};` : ''}--doc-obj-h:${chartH}px`
     // text written before an inline chart shares its line, ahead of the plot
@@ -702,7 +704,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     ]
   }
   if (fieldDisplay) {
-    const spec = renderFieldSpec(fieldDisplay as FieldDisplay)
+    const spec = renderFieldSpec(fieldDisplay as FieldDisplay, leftOut)
     if (spec) {
       attrs.class += ' doc-protected-field'
       const field = fieldDisplay as FieldDisplay
@@ -800,7 +802,8 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       oleCaption ?? String(label || t('editorProtectedContent')),
     ],
   ]
-  if (previewText) children.push(['span', { class: 'doc-protected-preview' }, String(previewText)])
+  const preview = textSpecs(leftOut)(String(previewText))
+  if (previewText) children.push(['span', { class: 'doc-protected-preview' }, ...preview])
   return ['div', attrs, ...children]
 }
 

@@ -235,10 +235,7 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
     media.set(path, data.bytes)
     return path
   }
-  const plan = planVideo(doc, {
-    pages: doc.pages.map((_, i) => i),
-    perPage: opts.perPage ?? PER_PAGE,
-  })
+  const plan = planVideo(doc, { perPage: opts.perPage ?? PER_PAGE })
   const css: string[] = []
   const clips: string[] = []
   const lossy: LossyItem[] = []

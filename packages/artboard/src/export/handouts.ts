@@ -11,6 +11,7 @@ import type { ArtboardDocument, Page } from '../types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { pageHeight } from '../utils/pages'
+import { shownPages } from './print'
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 /** the thumbnail's width in pixels */
@@ -26,6 +27,8 @@ interface HandoutsOptions {
   /** the slide number's label, in the UI language ("Slide 3") */
   label: (n: number) => string
   onProgress?: (done: number, total: number) => void
+  /** page indexes to include, default `shownPages` */
+  pages?: number[]
   /** draws a page; default: the editor's own renderer (`rasterizePage`) */
   render?: RenderPage
 }
@@ -35,7 +38,9 @@ export async function exportHandouts(doc: ArtboardDocument, opts: HandoutsOption
   const render = opts.render ?? (await defaultRender())
   const scale = THUMBNAIL_PX / doc.width
   const rows: TableCell[][] = []
-  for (const [i, page] of doc.pages.entries()) {
+  const pages = opts.pages ?? shownPages(doc)
+  for (const i of pages) {
+    const page = doc.pages[i]!
     const height = pageHeight(doc, page)
     const png = await render(page, doc.width, height, scale)
     const shown = { widthPx: SHOWN_PX, heightPx: Math.round((SHOWN_PX * height) / doc.width) }
@@ -45,7 +50,7 @@ export async function exportHandouts(doc: ArtboardDocument, opts: HandoutsOption
     ])
     // each slide's progress paints before the next slide is drawn
     if (opts.onProgress) {
-      opts.onProgress(i + 1, doc.pages.length)
+      opts.onProgress(rows.length, pages.length)
       await nextPaint()
     }
   }

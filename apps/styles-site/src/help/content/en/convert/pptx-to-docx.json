@@ -74,9 +74,9 @@
       ]
     },
     {
-      "text": "Hidden slides are included. Animations and video show as a still image.",
+      "text": "Hidden slides are left out unless you turn on Include hidden slides. Animations and video show as a still image.",
       "src": [
-        "packages/artboard/src/export/handouts.ts exportHandouts (every page of doc.pages)",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte (Include hidden slides)",
         "packages/artboard/src/export/rasterize.ts"
       ]
     },

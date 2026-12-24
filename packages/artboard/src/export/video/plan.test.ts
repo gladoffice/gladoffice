@@ -90,9 +90,11 @@ describe('planVideo', () => {
   const doc = deck(pages)
 
   it("a deck's timeline becomes frame times: auto, timed clicks, fixed-interval clicks, transitions", () => {
-    const plan = planVideo(doc, { pages: [0, 1, 2, 3], perPage: 4000 })
-    // the hidden slide is skipped
+    const plan = planVideo(doc, { perPage: 4000 })
+    // the hidden slide is skipped, unless its number was given
     expect(plan.pages.map((p) => p.index)).toEqual([0, 1, 3])
+    const named = planVideo(doc, { pages: [2], perPage: 4000 })
+    expect(named.pages.map((p) => p.index)).toEqual([2])
     expect(plan.pages.map((p) => p.start)).toEqual([0, 4000, 7000])
     expect(plan.duration).toBe(11000)
     // the first page exported plays no transition; Morph plays as a fade

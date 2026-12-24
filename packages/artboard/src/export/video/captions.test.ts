@@ -51,7 +51,7 @@ function video(): ArtboardDocument {
 describe('captions in the video export', () => {
   it('cues are placed on the scenes the export plays', () => {
     const doc = video()
-    const plan = planVideo(doc, { pages: [0, 1, 2], perPage: 1000 })
+    const plan = planVideo(doc, { perPage: 1000 })
     // the hidden scene is not on the video's clock: the third scene starts at 1000
     expect(captionSpans(doc, plan)).toEqual([
       { start: 200, end: 600, cue: 0 },
@@ -152,7 +152,7 @@ describe('captions in the video export', () => {
       { t0: 1000, t1: 1100, text: 'the' },
       { t0: 1200, t1: 1400, text: 'cut' },
     ]
-    const plan = planVideo(doc, { pages: [0, 1, 2], perPage: 1000 })
+    const plan = planVideo(doc, { perPage: 1000 })
     // no karaoke colours: one span a cue, as before
     expect(captionSpans(doc, plan).filter((s) => s.cue === 1)).toEqual([
       { start: 800, end: 1000, cue: 1 },
@@ -184,7 +184,7 @@ describe('captions in the video export', () => {
       { t0: 1200, t1: 1400, text: 'cut' },
     ]
     doc.captions!.style = { readColor: '#FFD400', unreadColor: '#FFFFFF' }
-    const plan = planVideo(doc, { pages: [0, 1, 2], perPage: 1000 })
+    const plan = planVideo(doc, { perPage: 1000 })
     // the span holding 1100 ms on the export's clock: two words spoken
     const span = captionSpans(doc, plan).find((s) => s.start <= 1100 && 1100 < s.end)!
     expect(span.read).toBe(2)
@@ -197,6 +197,8 @@ describe('captions in the video export', () => {
     expect(runs.at(-1)).toMatchObject({ color: '#FFFFFF' })
     expect(runs.at(-1)!.text.trim().endsWith('cut')).toBe(true)
     // the HyperFrames export draws the cue whole in one colour
-    expect((captionPage(doc, 1100, undefined, false)!.elements[0] as TextElement).paragraphs).toBeUndefined()
+    expect(
+      (captionPage(doc, 1100, undefined, false)!.elements[0] as TextElement).paragraphs,
+    ).toBeUndefined()
   })
 })

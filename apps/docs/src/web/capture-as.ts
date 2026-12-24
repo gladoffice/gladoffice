@@ -83,6 +83,10 @@ export async function captureAs(
       onSnapshot?.()
       return document
     },
+    notes: () => {
+      const { footnotes, endnotes } = mount.controller()!.fileCtxRef.current
+      return { footnote: footnotes, endnote: endnotes }
+    },
     styles: () => mount.controller()!.ribbonStyles,
     info: () => infoToSave(mount.controller()!.fileCtxRef.current) ?? null,
     convert: (format, bytes) =>

@@ -504,7 +504,10 @@ fetched for Save As PDF`).
   export gain "EPUB (.epub)": the cover is the first picture if it stands before any
   text, chapters split at Heading 1, the table of contents lists Heading 1 and 2. They
   use `@gladoffice/ebook/html-epub` (the HTML as a book, then `epub-write`) loaded on use.
-  Code & Text's item is **Export as EPUB…**, beside Export as Word.
+  Code & Text's item is **Export as EPUB…**, beside Export as Word. Docs hands it the
+  content its HTML export writes
+  ([docs-export-lifecycle.md](docs-export-lifecycle.md), What an export leaves out). A link to
+  a place in another chapter names that chapter; one whose target the book lacks is plain text.
 
 Acceptance (`packages/ebook/tests/`):
 
@@ -523,7 +526,7 @@ an EPUB with a page per picture`
 - `formats.test.ts`: `comic pages with upper-case extensions are read in natural order`,
   `an FBZ opens as the FB2 inside it`, `an FBZ saves as EPUB with its chapters`
 - `html-epub.test.ts`: `the first picture before any text is the cover; chapters split at
-Heading 1`
+Heading 1`, `a link reaches its target in another chapter, and one without a target is plain text`
 - E2E (`e2e/web/ebook.spec.ts`): `an EPUB opens, turns pages and remembers its place`,
   `Save As AZW3 writes a file that opens again as the same book`, `a Docs document exports
 to EPUB`.

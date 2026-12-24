@@ -193,7 +193,7 @@ async function drawMoment(
   doc: ArtboardDocument,
   time: number,
 ): Promise<{ width: number; height: number; index: number; local: number; idle?: boolean }> {
-  const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: PER_PAGE_MS })
+  const plan = planVideo(doc, { perPage: PER_PAGE_MS })
   const at = videoAt(plan, time)
   const index = plan.pages[at.current]!.index
   if (plan.flyThrough && at.move && at.previous) return renderFlyThroughMove(doc, plan, at)
