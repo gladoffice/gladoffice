@@ -37,11 +37,12 @@ import { toUniverBorder } from './style-map'
 /// declarative save payload. Color filters have no XLSX mapping here and
 /// abort the save.
 /// Snapshots the full CF rule set of every dirty sheet (Univer's model is
-/// the wire format; the gateway maps it to OOXML and fails closed on shapes
-/// it cannot represent).
+/// the wire format; the gateway maps it to OOXML). What has no form there
+/// goes to `fault` with its place and never stops the save.
 export function collectCfStates(
   runtime: UniverRuntime | null,
   state: LazyWorkbookState,
+  fault: Parameters<typeof savedFormats>[4] = () => {},
 ): WorkbookCfState[] {
   const workbook = runtime?.univerAPI.getActiveWorkbook()
   if (!workbook) return []
@@ -52,9 +53,10 @@ export function collectCfStates(
     if (!worksheet) continue
     const file = state.appliedCfSheets.get(sheetId) ?? []
     const { sheet, moves } = movesFor(state, sheetId)
+    const rules = worksheet.getConditionalFormattingRules()
     states.push({
       sheetId,
-      rules: savedFormats(worksheet.getConditionalFormattingRules(), file, sheet, moves),
+      rules: savedFormats(rules, file, sheet, moves, fault),
       shown: file.map(({ n, type, priority }) => ({ n, type, priority })),
     })
   }
@@ -104,9 +106,11 @@ export async function applyConditionalRules(
   state.appliedCfSheets.set(sheetId, shown)
   // Lower xlsx priority number = higher precedence; Univer's addRule
   // unshifts, so the rule added LAST sits first and wins conflicts — add in
-  // descending priority. Installing the file's own rules must not mark the
-  // sheet's CF as edited.
-  const ordered = [...dropShadowedPaintOnceRules(rules)].sort((a, b) => b.priority - a.priority)
+  // descending priority, and of equals the first in the file last. Installing the file's own
+  // rules must not mark the sheet's CF as edited.
+  const ordered = dropShadowedPaintOnceRules(rules)
+    .reverse()
+    .sort((a, b) => b.priority - a.priority)
   // Resolve name/reference cfvos to numbers BEFORE the suppression window —
   // the sidecar round-trips must not sit inside journalSuppression.
   const prepared = []
@@ -132,11 +136,14 @@ export async function applyConditionalRules(
         if (!built) continue
         const opened = formatInGrid(built)
         const as = structuredClone(savedFormat(opened))
+        const id = built.cfId
         // each with an id of its own
-        for (const part of movedFormat(opened, sheet, moves) ?? [opened])
-          worksheet.addConditionalFormattingRule({ ...part, cfId: build()!.cfId })
+        const parts = movedFormat(opened, sheet, moves) ?? [opened]
+        for (const [at, part] of parts.entries())
+          worksheet.addConditionalFormattingRule({ ...part, cfId: at === 0 ? id : build()!.cfId })
         const { ruleType: type, priority, dxfIndex: dxfId } = rule
-        shown.push({ n, type, priority, dxfId, as })
+        const linked = rule.negativeSameAsPositive !== undefined
+        shown.push({ n, id, linked, type, priority, dxfId, as })
       } catch {
         // An unsupported rule must not break the rest of the sheet.
       }

@@ -3,9 +3,10 @@
 // of the file goes only when the grid showed it and no longer has it as it was. This runs before
 // rows and columns move, while the rules still have the places the reader gave them.
 import { setAttribute, strictTagAttributes } from '@gladoffice/ooxml-repair/opc'
-import { CfEditError, linkedMessage, removeX14CfTwins, type CfWireRule } from '../gateway/xlsx-cf'
+import { applyCfRules, removeX14CfTwins, type CfWireRule, type DxfSink } from '../gateway/xlsx-cf'
 import type { SheetCfState } from '../gateway/xlsx-gateway'
-import { areasOf } from './move-references'
+import { areaText } from './move-references'
+import { resizeFormats } from './move-sheet'
 
 // an open tag read quote by quote, so a '>' inside an attribute value never ends it
 const TAG_BODY = String.raw`(?:[^>"']|"[^"]*"|'[^']*')*`
@@ -15,6 +16,7 @@ const elementsNamed = (tag: string) =>
 
 interface FileRule {
   readonly own: number
+  readonly place: number
   readonly type: string | undefined
   readonly text: string
   /** empty for one the reader does not count */
@@ -23,6 +25,9 @@ interface FileRule {
 type NewRule = { readonly own: number | undefined; readonly made: CfWireRule }
 
 const isLinked = ({ text }: FileRule) => /<extLst\b/.test(text)
+/** Equal numbers go by their place. */
+const isAfter = (one: FileRule, other: FileRule) =>
+  one.own > other.own || (one.own === other.own && one.place > other.place)
 const attribute = (element: string, name: string) =>
   strictTagAttributes(OPEN_TAG.exec(element)?.[0] ?? '')?.get(name)
 
@@ -31,22 +36,27 @@ function editRules(xml: string, edit: (rule: string, sqref: string) => string): 
   return xml
     .replace(elementsNamed('conditionalFormatting'), (block) => {
       const sqref = attribute(block, 'sqref') ?? ''
-      const counted = areasOf(sqref).length > 0 ? sqref : ''
+      // the reader passes over whole columns and rows
+      const counted = /[A-Z]\$?\d/i.test(sqref) ? sqref : ''
       const next = block.replace(elementsNamed('cfRule'), (rule) => edit(rule, counted))
       return next === block || next.includes('<cfRule') ? next : ''
     })
     .replace(/<x14:cfRule\b[^>]*\spriority="[^>]*>/g, (tag) => edit(tag, ''))
 }
 
-/** Takes the rules that go out of a sheet; the state keeps those still to be written. */
-export function keepFileFormats(state: SheetCfState, sheets: Map<string, string>): SheetCfState {
-  const { sheetName, rules, shown } = state
+/** Takes the rules that go out of a sheet, and numbers those that stay and those that come. What it
+ *  returns writes the rest once the cells have moved. */
+export function keepFileFormats(
+  { sheetName, rules, shown, append, remove }: SheetCfState,
+  sheets: Map<string, string>,
+): (xml: string, dxfs: DxfSink) => string {
   const xml = sheets.get(sheetName)
-  if (state.append || xml === undefined) return state
+  if (xml === undefined || (append && rules.length === 0))
+    return (moved, dxfs) => applyCfRules(moved, [], dxfs, remove)
   const all: FileRule[] = []
   editRules(xml, (text, sqref) => {
     const own = Number(attribute(text, 'priority') ?? 0)
-    all.push({ own, type: attribute(text, 'type'), text, sqref })
+    all.push({ own, place: all.length, type: attribute(text, 'type'), text, sqref })
     return text
   })
   const file = all.filter(({ sqref }) => sqref !== '')
@@ -57,22 +67,30 @@ export function keepFileFormats(state: SheetCfState, sheets: Map<string, string>
   const at = (n = -1) => (known ? file[n] : undefined)
   const same = new Set(rules.filter((rule) => rule.same).map((rule) => at(rule.file)))
   const seen = shown ? file.filter((_, n) => shown.some((rule) => rule.n === n)) : file
-  const gone = new Set(known ? seen.filter((rule) => !same.has(rule)) : [])
+  const gone = new Set(known && !append ? seen.filter((rule) => !same.has(rule)) : [])
 
   // the grid's order, which the person may have changed; what it does not show by its own number
   const order = rules.flatMap((made): (FileRule | NewRule)[] => {
     const old = at(made.file)
     if (made.same) return old ? [old] : []
-    if (old && isLinked(old)) throw new CfEditError(linkedMessage(old.text))
     return [{ own: old?.own, made }]
   })
   for (const rule of all) {
     if (gone.has(rule) || order.includes(rule)) continue
-    const next = order.findIndex(({ own }) => own !== undefined && own > rule.own)
+    const next = order.findIndex((each) =>
+      'text' in each ? isAfter(each, rule) : each.own !== undefined && each.own > rule.own,
+    )
     order.splice(next < 0 ? order.length : next, 0, rule)
   }
+  const wider = rules.flatMap(({ same, file: n, ranges }) => {
+    const rule = at(n)
+    return same && ranges && rule ? [{ rule, to: ranges.map(areaText).join(' ') }] : []
+  })
+  // a wider one is found by its number, so that has to be its own
+  const follows = (rule: FileRule, other: FileRule) =>
+    wider.length === 0 ? isAfter(rule, other) : rule.own > other.own
   const numbered = order.every(
-    (rule, index) => 'text' in rule && rule.own >= (order[index - 1]?.own ?? 0),
+    (rule, at) => 'text' in rule && (at === 0 || follows(rule, order[at - 1] as FileRule)),
   )
   let place = 0
   const kept = editRules(xml, (text) => {
@@ -83,8 +101,11 @@ export function keepFileFormats(state: SheetCfState, sheets: Map<string, string>
     return numbered ? text : setAttribute(open, 'priority', priority) + text.slice(open.length)
   })
   sheets.set(sheetName, removeX14CfTwins(kept, [...gone].filter(isLinked)))
-  const written = order.flatMap((rule, index) =>
+  const resized = new Map(
+    wider.map(({ rule, to }) => [numbered ? rule.own : order.indexOf(rule) + 1, to]),
+  )
+  const made = order.flatMap((rule, index) =>
     'made' in rule ? [{ ...rule.made, priority: index + 1 }] : [],
   )
-  return { ...state, rules: written }
+  return (moved, dxfs) => applyCfRules(resizeFormats(moved, resized), made, dxfs, remove)
 }

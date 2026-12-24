@@ -8,8 +8,18 @@ import {
   applyStructuralOps,
   type StructuralOp,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import { applyAiConditionalFormat } from '../src/renderer/univer-sync/ai-apply'
-import { changeLines, fileRules, formatBook, gridRules, painted } from './helpers/format-grid'
+import {
+  changeLines,
+  fileRules,
+  formatBook,
+  gridRules,
+  painted,
+  paintFormat,
+  paste,
+  select,
+} from './helpers/format-grid'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 
 afterEach(closeWorkbooks)
@@ -68,9 +78,9 @@ const original = async () =>
 const moved = async (ops: StructuralOp[]) =>
   fileRules(applyStructuralOps(await original(), ops, SHEET))
 
-const make = (live: Live, sheet = SHEET) =>
+const make = (live: Live, sheet = SHEET, range = 'H2:H4') =>
   applyAiConditionalFormat(live.sheet(sheet), {
-    range: 'H2:H4',
+    range,
     rule: { kind: 'number', operator: 'greaterThan', value: 5, format: { bold: true } },
   } as Parameters<typeof applyAiConditionalFormat>[1])
 const madeRule = 'H2:H4 <cfRule type="cellIs" dxfId="2" operator="greaterThan"><formula>5</formula>'
@@ -79,8 +89,170 @@ const ruleOn = (live: Live, startColumn: number) =>
   gridRules(live, SHEET).find(({ ranges }) => ranges[0]!.startColumn === startColumn)!
 const insertRow = (live: Live, index: number, sheet = SHEET) =>
   changeLines(live, sheet, { kind: 'insert-rows', index, count: 1 })
+/** The bar's cells in the rule and in its part of the extension list. */
+const barCells = (xml: string) => [
+  /sqref="([^"]*)"><cfRule type="dataBar"/.exec(xml)?.[1],
+  /<xm:sqref>([^<]*)/.exec(xml)?.[1],
+]
+const over = (ranges: string, formula: string, dxf = 0, priority = 1) =>
+  block(
+    ranges,
+    `<cfRule type="expression" dxfId="${dxf}" priority="${priority}"><formula>${formula}</formula></cfRule>`,
+  )
+const range = (startRow: number, endRow: number, startColumn: number) => ({
+  startRow,
+  endRow,
+  startColumn,
+  endColumn: startColumn,
+})
+/** What the save said about formats it could not write. */
+async function saveSaying(live: Live) {
+  const said: string[] = []
+  setToastEmitter(({ text }) => said.push(text))
+  try {
+    return { xml: xmlOf(await live.save()), said }
+  } finally {
+    setToastEmitter(null)
+  }
+}
+
+const ONE_CELL: Record<string, readonly [(live: Live) => unknown, cells: string]> = {
+  'a cell pasted into it': [(live) => paste(live, SHEET, 'K20', 'B4'), 'B2:B3 B5:B9'],
+  'the format painter on it': [
+    (live) => {
+      select(live, SHEET, 'K20')
+      paintFormat(live, SHEET, range(3, 3, 1))
+    },
+    'B2:B3 B5:B9',
+  ],
+  'one of its cells cleared': [
+    (live) => {
+      select(live, SHEET, 'B4')
+      return live.run('sheet.command.clear-selection-all', {
+        ...live.at(SHEET),
+        ranges: [range(3, 3, 1)],
+      })
+    },
+    'B2:B3 B5:B9',
+  ],
+  'one of its cells pasted elsewhere': [(live) => paste(live, SHEET, 'B4', 'B12'), 'B2:B9 B12'],
+  'cells inserted in it': [
+    (live) =>
+      live.run('sheet.command.insert-range-move-down', {
+        ...live.at(SHEET),
+        range: range(3, 3, 1),
+      }),
+    'B2:B10',
+  ],
+  'one of its cells deleted': [
+    (live) =>
+      live.run('sheet.command.delete-range-move-up', {
+        ...live.at(SHEET),
+        range: range(3, 3, 1),
+      }),
+    'B2:B8',
+  ],
+}
+
+describe('an Excel data bar keeps its part in the extension list with', () => {
+  it.each(Object.keys(ONE_CELL))(
+    '%s',
+    async (name) => {
+      const [edit, cells] = ONE_CELL[name]!
+      const live = await open()
+      await edit(live)
+      await live.settle()
+      const { xml, said } = await saveSaying(live)
+      const [own, listed] = barCells(xml).map((list) => list?.split(' ').sort().join(' '))
+      expect(own).toBe(cells.split(' ').sort().join(' '))
+      expect(listed).toBe(own)
+      expect(xml).toContain('gradient="0"')
+      expect(said).toEqual([])
+    },
+    60_000,
+  )
+})
 
 describe('the rules of the file', () => {
+  it("a data bar with another colour is named, stays the file's and stops no save", async () => {
+    const live = await open()
+    const { cfId, ranges, rule, stopIfTrue } = ruleOn(live, 1)
+    const changed = structuredClone(rule) as unknown as { config: { positiveColor: string } }
+    changed.config.positiveColor = '#00FF00'
+    live.sheet(SHEET).setConditionalFormattingRule(cfId, {
+      cfId,
+      ranges,
+      stopIfTrue,
+      rule: changed as unknown as typeof rule,
+    })
+    make(live)
+    const { xml, said } = await saveSaying(live)
+    expect(said).toEqual([expect.stringContaining(`${SHEET}!B2:B9: `)])
+    const saved = fileRules(xml)
+    expect(saved.filter((entry) => !entry.startsWith(madeRule))).toEqual(await moved([]))
+    expect(saved).toHaveLength((await moved([])).length + 1)
+  }, 60_000)
+
+  it('a new one on the cells of a deleted data bar is a new one', async () => {
+    const live = await open()
+    live.sheet(SHEET).deleteConditionalFormattingRule(ruleOn(live, 1).cfId)
+    make(live, SHEET, 'B2:B9')
+    const { xml, said } = await saveSaying(live)
+    expect(said).toEqual([])
+    expect(xml).not.toContain('<extLst')
+    expect(fileRules(xml)).toContainEqual(expect.stringMatching(/^B2:B9 <cfRule type="cellIs"/))
+  }, 60_000)
+
+  it('read a renamed sheet by its new name after rows were inserted there', async () => {
+    const live = await liveWorkbook(await formatBook({ A2: 1 }, over('A2:A9', 'A2&gt;Data!$A$1')))
+    const book = live.runtime.univerAPI.getActiveWorkbook()!
+    expect(await live.run('sheet.command.insert-sheet', { sheet: { name: 'Data' } })).toBe(true)
+    const again = await liveWorkbook(await live.save(), 'two.xlsx')
+    expect(book).toBeTruthy()
+    again.runtime.univerAPI.getActiveWorkbook()!.getSheetByName('Data')!.setName('Zahlen')
+    await insertRow(again, 0, 'Zahlen')
+    make(again)
+    expect(fileRules(xmlOf(await again.save()))[0]).toContain('<formula>A2&gt;Zahlen!$A$2<')
+  }, 90_000)
+
+  it('stay beside a new one, however many ranges or rules there are', async () => {
+    const odd = Array.from({ length: 150 }, (_, at) => `B${2 * at + 1}`)
+    const many = Array.from({ length: 520 }, (_, at) =>
+      over(`C${at + 1}`, `C${at + 1}=3`, 0, at + 2),
+    )
+    const live = await liveWorkbook(
+      await formatBook({ B1: 3 }, over(odd.join(' '), 'B1=3') + many.join('')),
+    )
+    make(live)
+    expect(fileRules(xmlOf(await live.save()))).toHaveLength(522)
+  }, 120_000)
+
+  it('of one priority change places', async () => {
+    const live = await liveWorkbook(
+      await formatBook(
+        { A2: 5 },
+        over('A2:A9', 'A2&gt;1', 0) + over('A2:A9', 'A2&gt;2', 1),
+        STYLES,
+      ),
+    )
+    const [first, second] = gridRules(live, SHEET)
+    live.sheet(SHEET).moveConditionalFormattingRule(second!.cfId, first!.cfId, 'before')
+    const xml = xmlOf(await live.save())
+    expect(
+      [...xml.matchAll(/priority="(\d)"><formula>([^<]*)/g)].map(([, p, f]) => `${p} ${f}`),
+    ).toEqual(['2 A2&gt;1', '1 A2&gt;2'])
+  }, 60_000)
+
+  it('are told apart beside one on a whole column, which the grid does not have', async () => {
+    const live = await liveWorkbook(
+      await formatBook({ B2: 5 }, over('A:A', 'A1&gt;1') + over('B2:B9', 'B2&gt;2', 0, 2)),
+    )
+    live.sheet(SHEET).deleteConditionalFormattingRule(ruleOn(live, 1).cfId)
+    expect(fileRules(xmlOf(await live.save()))).toEqual([
+      expect.stringContaining('<formula>A1&gt;1</formula>'),
+    ])
+  }, 60_000)
+
   it('stay as they are when one is made, which comes first', async () => {
     const live = await open()
     make(live)

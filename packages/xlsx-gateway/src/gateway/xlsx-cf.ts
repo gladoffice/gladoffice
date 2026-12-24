@@ -25,13 +25,20 @@ export interface CfWireRule {
   readonly ranges: readonly CfCellArea[]
   readonly stopIfTrue: boolean
   readonly rule: Record<string, unknown>
-  /** the rule of the file it was, by its place there, and whether it still is that */
+  /** the rule of the file it was, by its place there */
   readonly file?: number | undefined
-  readonly same?: boolean | undefined
+  readonly same?: undefined
   /** the file's own style, when the rule still has it */
   readonly dxfId?: number | undefined
   /** given by glad/file-formats.ts */
   readonly priority?: number
+}
+
+/** A rule of the file that stays as the file has it, but for its ranges when they are given. */
+export interface CfKeptRule {
+  readonly file: number
+  readonly same: true
+  readonly ranges?: readonly CfCellArea[] | undefined
 }
 
 export interface DxfSink {
@@ -132,7 +139,8 @@ export function applyCfRules(
 }
 
 function removeCfSections(xml: string, remove: readonly CfCellArea[]): string {
-  return xml.replace(CF_BLOCK_RE, (block) => {
+  const gone: LinkedBlock[] = []
+  const left = xml.replace(CF_BLOCK_RE, (block) => {
     const sqref = /\bsqref="([^"]*)"/.exec(block)?.[1] ?? ''
     const touched = sqref
       .split(/\s+/)
@@ -142,9 +150,10 @@ function removeCfSections(xml: string, remove: readonly CfCellArea[]): string {
         return area !== null && remove.some((other) => areasOverlap(area, other))
       })
     if (!touched) return block
-    if (/<extLst\b/.test(block)) throw new CfEditError(linkedMessage(block))
+    if (/<extLst\b/.test(block)) gone.push({ sqref, text: block })
     return ''
   })
+  return removeX14CfTwins(left, gone)
 }
 
 /** null for the forms parseRange does not read (whole rows or columns): such a section stays. */
@@ -158,12 +167,6 @@ function sqrefArea(part: string): CfCellArea | null {
 
 function insertBeforeTail(xml: string, body: string): string {
   return placeSheetChild(xml, 'conditionalFormatting', body)
-}
-
-export function linkedMessage(block: string): string {
-  return block.includes('type="dataBar"')
-    ? 'This range has a data-bar extension format (x14) that cannot be modified yet'
-    : 'This range has extended conditional formatting (x14) that cannot be modified yet'
 }
 
 /// The worksheet extLst extension carrying x14 conditional formatting.

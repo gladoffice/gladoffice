@@ -2,7 +2,8 @@
 // The conditional formats of the file and those of the grid in one save
 // (docs/spec/editors/spreadsheet.md, Rules of the file).
 import { describe, expect, it } from 'vitest'
-import { applyCfRules, type CfWireRule } from '../src/gateway/xlsx-cf'
+import { parseRange } from '../src/domain/cell-address'
+import type { CfKeptRule, CfWireRule } from '../src/gateway/xlsx-cf'
 import type { SheetCfState } from '../src/gateway/xlsx-gateway'
 import { keepFileFormats } from '../src/glad/file-formats'
 
@@ -36,13 +37,24 @@ const made: CfWireRule = {
   stopIfTrue: false,
   rule: { type: 'highlightCell', subType: 'number', operator: 'greaterThan', value: 5, style: {} },
 }
-const same = (file: number): CfWireRule => ({ ...made, file, same: true })
+const same = (file: number): CfKeptRule => ({ file, same: true })
+const resized = (file: number, ...ranges: string[]): CfKeptRule => ({
+  file,
+  same: true,
+  ranges: ranges.map(parseRange),
+})
 const bar = { type: 'dataBar', priority: 2 }
 
-function save(xml: string, rules: CfWireRule[], shown?: SheetCfState['shown']) {
+function save(
+  xml: string,
+  rules: SheetCfState['rules'],
+  shown?: SheetCfState['shown'],
+  append = false,
+) {
   const sheets = new Map([['S', xml]])
-  const state = keepFileFormats({ sheetName: 'S', rules, ...(shown ? { shown } : {}) }, sheets)
-  return applyCfRules(sheets.get('S')!, state.rules, { internDxf: () => 9 })
+  const state = { sheetName: 'S', rules, append, ...(shown ? { shown } : {}) }
+  const write = keepFileFormats(state, sheets)
+  return write(sheets.get('S')!, { internDxf: () => 9 })
 }
 /** Priority, type and style of the rules, as they stand in the file. */
 const rulesOf = (xml: string) =>
@@ -117,10 +129,52 @@ describe('the rules of the file in a save', () => {
     expect(save(xml, [], [{ n: 0, ...bar }])).toBe(sheet(''))
   })
 
-  it('one whose settings are in the extension list cannot be changed', () => {
-    const xml = sheet(block('C1:C5', BAR), extension(TWIN))
-    expect(() => save(xml, [{ ...made, file: 0 }], [{ n: 0, ...bar }])).toThrow(
-      /data-bar extension format/,
+  it('one with other cells keeps all else, also its part in the extension list', () => {
+    const xml = sheet(block('C1:C5', BAR, date(3)), extension(TWIN + STARS))
+    expect(save(xml, [resized(0, 'C1:C2', 'D4')], [{ n: 0, ...bar }])).toBe(
+      sheet(
+        block('C1:C2 D4', BAR) + block('C1:C5', date(3)),
+        extension(TWIN.replace('C1:C5', 'C1:C2 D4') + STARS),
+      ),
     )
+  })
+
+  it('a formula is written for the first of the new cells', () => {
+    const over = (cell: string) =>
+      `<cfRule type="expression" dxfId="7" priority="4"><formula>${cell}&gt;$F$1</formula></cfRule>`
+    const shown = [{ n: 0, type: 'expression', priority: 4 }]
+    expect(save(sheet(block('A1:A5', over('B1'))), [resized(0, 'C4:C5', 'B9')], shown)).toBe(
+      sheet(block('C4:C5 B9', over('C4'))),
+    )
+  })
+
+  it('those with one number go by the order the person gave them', () => {
+    const tied = sheet(block('A1:A5', below(0, 1)) + block('B1', below(1, 1)))
+    const shown = [cell(0, 1), cell(1, 1)]
+    expect(save(tied, [same(0), same(1)], shown)).toBe(tied)
+    expect(rulesOf(save(tied, [same(1), same(0)], shown))).toEqual(['2 cellIs 7', '1 cellIs 7'])
+    // one that is found by its number again gets one of its own
+    expect(save(tied, [same(0), resized(1, 'B2')], shown)).toBe(
+      sheet(block('A1:A5', below(0, 1)) + block('B2', below(1, 2))),
+    )
+  })
+
+  it('whole columns are none the reader counts', () => {
+    const whole = block('A:A', below(8, 5))
+    expect(save(sheet(whole + TWO), [same(2)], [cell(0, 1), cell(2, 3)])).toBe(
+      sheet(whole + block('A1:A5', date(2)) + block('B1 B3', below(1, 3))),
+    )
+  })
+
+  it('stay behind those a caller adds', () => {
+    const xml = save(sheet(TWO), [made, made], undefined, true)
+    expect(rulesOf(xml)).toEqual([
+      '3 cellIs 7',
+      '4 timePeriod 3',
+      '5 cellIs 7',
+      '1 cellIs 9',
+      '2 cellIs 9',
+    ])
+    expect(save(sheet(TWO), [], undefined, true)).toBe(sheet(TWO))
   })
 })

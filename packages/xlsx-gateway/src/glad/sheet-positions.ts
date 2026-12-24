@@ -12,8 +12,6 @@ import {
   type MoveAxis,
 } from './move-references'
 
-export { areaText }
-
 /** The name of a sheet that is deleted after its cells moved to another one: by then a new or
  *  renamed sheet may have its own. '?' is never legal in a name. */
 export const REMOVED_SHEET = 'GladOffice?removed?'

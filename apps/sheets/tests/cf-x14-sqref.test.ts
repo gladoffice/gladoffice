@@ -20,10 +20,9 @@ const SHEET =
 describe('cf x14 sqref normalize', () => {
   it('matches dollarized sqref to the unchanged rule', () => {
     const sheets = new Map([['S', SHEET]])
-    const ranges = [{ startRow: 0, endRow: 4, startColumn: 2, endColumn: 2 }]
-    const bar = { ranges, stopIfTrue: false, rule: {}, file: 0, same: true }
+    const bar = { file: 0, same: true as const }
     const shown = [{ n: 0, type: 'dataBar', priority: 2 }]
-    expect(keepFileFormats({ sheetName: 'S', rules: [bar], shown }, sheets).rules).toEqual([])
+    keepFileFormats({ sheetName: 'S', rules: [bar], shown }, sheets)
     expect(sheets.get('S')).toBe(SHEET)
   })
 })

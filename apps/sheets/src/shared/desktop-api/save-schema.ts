@@ -16,7 +16,7 @@ import {
   workbookChartEditSchema,
   workbookVisualEditSchema,
 } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
-import { cellScalarSchema, cellAreaSchema } from './file-schema'
+import { cellScalarSchema, cellAreaSchema, MAX_RANGE_CELLS } from './file-schema'
 import { filterColumnStateSchema } from './range-schema'
 
 export const workbookCellEditSchema = z
@@ -179,25 +179,33 @@ export const workbookStructuralOpSchema = z.union([
 /// set in evaluation order (empty = remove all rules). Each `rule` carries
 /// the Univer rule-config JSON; the gateway maps it strictly to OOXML and
 /// fails the save on shapes it cannot represent. A rule that is the `same` as
-/// one of the file (`file`: its place there) stays the file's, as do those the
-/// grid never had (`shown`: the others).
+/// one of the file (`file`: its place there) stays the file's, with `ranges` when
+/// only those changed, as do those the grid never had (`shown`: the others).
 export const workbookCfStateSchema = z
   .object({
     sheetId: z.string().min(1),
     rules: z
       .array(
-        z
-          .object({
-            ranges: z.array(cellAreaSchema).min(1).max(100),
-            stopIfTrue: z.boolean(),
-            rule: z.record(z.string(), z.unknown()),
-            file: z.number().int().nonnegative().optional(),
-            same: z.boolean().optional(),
-            dxfId: z.number().int().nonnegative().optional(),
-          })
-          .strict(),
+        z.union([
+          z
+            .object({
+              file: z.number().int().nonnegative(),
+              same: z.literal(true),
+              ranges: z.array(cellAreaSchema).min(1).max(MAX_RANGE_CELLS).optional(),
+            })
+            .strict(),
+          z
+            .object({
+              ranges: z.array(cellAreaSchema).min(1).max(MAX_RANGE_CELLS),
+              stopIfTrue: z.boolean(),
+              rule: z.record(z.string(), z.unknown()),
+              file: z.number().int().nonnegative().optional(),
+              dxfId: z.number().int().nonnegative().optional(),
+            })
+            .strict(),
+        ]),
       )
-      .max(500),
+      .max(MAX_RANGE_CELLS),
     shown: z.array(
       z.object({ n: z.number().int(), type: z.string(), priority: z.number() }).strict(),
     ),

@@ -2856,13 +2856,21 @@ saves its drawing and undoes`;
   - When the file's rules cannot be told apart for sure (the reader counted them otherwise), all of
     them stay.
   - An edited rule keeps the style of the file, with the borders and number format the grid does
-    not show. One whose settings are in the extension list (most data bars of Excel) cannot be
-    edited: the save is refused with a message that says so. It can be deleted, and its part of the
-    extension list goes too. The ends of a data bar's scale are computed once, when the file is
+    not show. One that only gets other cells (a paste, Clear, the format painter, cells inserted
+    or deleted) stays the file's too, with its part in the extension list; the save writes the new
+    ranges in both and its formulas for the first of them. The rule is known by its id in the
+    grid, not by its ranges.
+  - No conditional format stops a save. What cannot be written is named with its sheet and range
+    in a notice, and everything else is saved: an edit of a rule whose settings are in the
+    extension list (most data bars of Excel), of which the file keeps its own version with the
+    cells it has now, and a rule Excel's format has no form for. Such a rule can be deleted, and
+    its part of the extension list goes too.
+  - The ends of a data bar's scale are computed once, when the file is
     opened: the grid keeps them when a row with the largest value goes, and an edited bar is saved
     with these numbers. An untouched one keeps "lowest" and "highest" in the file.
-  - The order is the grid's, a new rule first; what the grid does not show keeps its place among the
-    others. When that changes a number, all rules of the sheet are numbered from 1, as Excel does.
+  - The order is the grid's, a new rule first, in the CLI and MCP too; what the grid does not show
+    keeps its place among the others, and of rules with the same number the first in the file is
+    first. When that changes a number, all rules of the sheet are numbered from 1, as Excel does.
   - Written from the grid with the file's style, as the save does not know the move: rules moved by
     inserted or deleted cells or by a block that went to another sheet.
     Acceptance: (`packages/xlsx-gateway/tests/file-formats.test.ts`) the cases of

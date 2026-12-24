@@ -12,13 +12,14 @@ import type { WorkbookStyleEdit } from '../shared/edit-schemas'
 import { decodeXml, escapeElementText } from '@gladoffice/ooxml-repair/opc'
 import { parseRange } from '../domain/cell-address'
 import {
+  areaText,
   moveFormula,
   moveRange as moveRef,
   offsetSharedFormula,
   type Move,
 } from '../glad/move-references'
 import { moveSheetParts, pushedOffGrid, showRowsOfLostFilter } from '../glad/move-sheet'
-import { areaText, isCellMove, moveOf, type CellMoveOp } from '../glad/sheet-positions'
+import { isCellMove, moveOf, type CellMoveOp } from '../glad/sheet-positions'
 import { withTornGroupsWritten } from '../glad/torn-groups'
 import { editDefinedNameBodies } from '../glad/xlsx-workbook-xml'
 import { moveFormulaLocations } from '../glad/formula-locations'

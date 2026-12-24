@@ -79,7 +79,12 @@ for (const [file, sheets] of BOOKS)
         const part = `xl/worksheets/sheet${place + 1}.xml`
         const bytes = new Uint8Array(readFileSync(path.join(FIXTURES, file)))
         const rules = alone(strFromU8(unzipSync(bytes)[part]!))
-        const linked = new Set(rules.flatMap((rule, n) => (rule.includes('<extLst') ? [n] : [])))
+        const linked = new Map(
+          rules.flatMap((rule, n) => {
+            const id = /<x14:id>([^<]*)/.exec(rule)?.[1]
+            return id === undefined ? [] : [[n, id]]
+          }),
+        )
         const live = await liveWorkbook(bytes)
         select(live, sheet, 'A1')
         const shown = live.state().appliedCfSheets.get(live.at(sheet).subUnitId)!
@@ -113,8 +118,31 @@ for (const [file, sheets] of BOOKS)
             for (const kept of fileRules(movedInFile(rule, now.ops, sheet)))
               expect(saved, `${n} after ${log.join(', ')}`).toContain(kept)
           }
+          // a bar given other cells keeps its part in the extension list, for the same cells
+          for (const { n, ranges } of gridRules(live, sheet) as Marked[]) {
+            const id = linked.get(n ?? -1)
+            if (id === undefined) continue
+            const cells = ranges.map(areaText).sort().join(' ')
+            const [own, part] = ['<x14:id>' + id, `id="${id}"`].map((text) =>
+              saved.filter((rule) => rule.includes(text)),
+            )
+            expect(
+              own!.map((rule) => rule.split(' <')[0]),
+              log.join(', '),
+            ).toEqual([cells])
+            const listed = part!.map((rule) => /<xm:sqref>([^<]*)/.exec(rule)![1]!)
+            expect(listed.map((list) => list.split(' ').sort().join(' '))).toEqual([cells])
+          }
         }
 
+        const bar = opened.find(({ n }) => linked.has(n ?? -1))
+        if (bar) {
+          const { startRow, startColumn: column } = bar.ranges[0]!
+          await step('paste into a bar', () =>
+            paste(live, sheet, 'Z40', a1({ row: startRow + 2, column })),
+          )
+          await save()
+        }
         for (let turn = 0; turn < STEPS; turn++) {
           const does = pick(20)
           if (does < 8) {
@@ -126,24 +154,10 @@ for (const [file, sheets] of BOOKS)
             log.push(JSON.stringify(op))
           } else if (does < 12) {
             const [from, to] = [cell(), cell()]
-            // the settings a data bar has in the extension list go with it nowhere
-            const bars = (gridRules(live, sheet) as Marked[]).filter(({ n }) => linked.has(n!))
-            const inBar = bars.some(({ ranges }) =>
-              ranges.some(
-                ({ startRow, endRow, startColumn, endColumn }) =>
-                  startRow <= to.row &&
-                  to.row <= endRow &&
-                  startColumn <= to.column &&
-                  to.column <= endColumn,
-              ),
-            )
             // From a formula: Univer takes a rule on formulas that gets another column for a
             // formula of the sheet, sees a circle, and computes it too early in the file opened.
-            // Onto one: the edit journal keeps a moved formula that an empty cell replaced.
-            const formula = [from, to].some((at) =>
-              String(live.cell(sheet, a1(at))).startsWith('='),
-            )
-            if (!inBar && !formula)
+            const formula = String(live.cell(sheet, a1(from))).startsWith('=')
+            if (!formula)
               await step(`paste ${a1(from)} ${a1(to)}`, () => paste(live, sheet, a1(from), a1(to)))
           } else if (does < 14) {
             const { row, column } = cell()

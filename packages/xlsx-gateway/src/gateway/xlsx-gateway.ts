@@ -119,7 +119,7 @@ import {
 } from './xlsx-sheets'
 import { pivotCacheReadsFromTable } from '../glad/pivot-sources'
 import type { StructuralOp } from './xlsx-structure'
-import { applyCfRules, type CfCellArea, type CfWireRule } from './xlsx-cf'
+import type { CfCellArea, CfKeptRule, CfWireRule } from './xlsx-cf'
 import {
   applyDefinedNamesState,
   DefinedNameError,
@@ -262,10 +262,10 @@ export interface SheetHyperlinkEdits {
 
 export interface SheetCfState {
   readonly sheetName: string
-  readonly rules: readonly CfWireRule[]
+  readonly rules: readonly (CfWireRule | CfKeptRule)[]
   /** the rules of the file the grid shows, by their place there; without it, all of them */
   readonly shown?: readonly { n: number; type: string; priority: number }[]
-  /** add to the sheet's existing rules instead of replacing them */
+  /** add to the sheet's existing rules, before them, instead of replacing them */
   readonly append?: boolean
   /** append mode: the existing rules touching these areas go away */
   readonly remove?: readonly CfCellArea[]
@@ -1378,7 +1378,9 @@ export async function planCellEditsToXlsx(
     pkg.releaseSourceText(worksheetPath)
   }
 
-  cfStates = cfStates.map((state) => keepFileFormats(state, worksheetXmls))
+  const formats = cfStates.map(
+    (state) => [state.sheetName, keepFileFormats(state, worksheetXmls)] as const,
+  )
 
   // Pivot layout expansion: conflict-check and update pivotTableDefinition
   // location refs before any cell edits are applied, so the worksheetXml
@@ -1716,13 +1718,10 @@ export async function planCellEditsToXlsx(
 
   // Conditional formatting: the rules the file does not have as they are now
   // (final coordinates).
-  for (const state of cfStates) {
-    const worksheetXml = worksheetXmls.get(state.sheetName)
+  for (const [sheetName, write] of formats) {
+    const worksheetXml = worksheetXmls.get(sheetName)
     if (worksheetXml === undefined || stylesheet === null) continue
-    worksheetXmls.set(
-      state.sheetName,
-      applyCfRules(worksheetXml, state.rules, stylesheet, state.remove),
-    )
+    worksheetXmls.set(sheetName, write(worksheetXml, stylesheet))
   }
 
   // Data validation follows the same declarative rewrite.

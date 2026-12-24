@@ -24,6 +24,7 @@ import {
   toSaveVisualAdds,
   toSaveVisualEdits,
 } from './edit-journal'
+import type { FormatFault } from './format-rules'
 import { t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import {
@@ -85,7 +86,10 @@ export async function handleSave(
   } catch (error: unknown) {
     return fail(error instanceof Error ? error.message : t('appFilterSnapshotFailed'))
   }
-  const cfStates = collectCfStates(ctx.univerRef.current, state)
+  const faults = new Map<FormatFault, string[]>()
+  const cfStates = collectCfStates(ctx.univerRef.current, state, (kind, place) =>
+    faults.set(kind, [...(faults.get(kind) ?? []), place]),
+  )
   const dvStates = collectDvStates(ctx.univerRef.current, state)
   const sheetProtections = [...state.editJournal.sheetProtection]
     .filter(([sheetId]) => !isSheetRemoved(state.editJournal, sheetId))
@@ -257,6 +261,7 @@ export async function handleSave(
       if (threads > (saidThreads.get(state) ?? 0))
         showToast(t('appThreadsBecameNotes', { count: threads }), 'info')
       saidThreads.set(state, threads)
+      for (const [kind, places] of faults) showToast(`${places.join(', ')}: ${t(kind)}`, 'info')
     }
     return 'saved'
   } catch (error: unknown) {
@@ -272,8 +277,6 @@ const SAVE_ERROR_PATTERNS = [
   ['cannot shift here', 'appStructuralShiftBlocked'],
   ['extended (x14) data validation', 'appSaveErrX14Dv'],
   ['Multi-select list rules', 'appSaveErrMultiSelectList'],
-  ['extended conditional formatting (x14)', 'appSaveErrX14Cf'],
-  ['data-bar extension format (x14)', 'appSaveErrX14Cf'],
   ['A new pivot cannot be saved together with sheet management', 'appSaveErrPivotWithSheetOps'],
   ['A new pivot cannot be saved together with row/column', 'appSaveErrPivotWithRowCol'],
   ['reads its source data from', 'appSaveErrPivotSourceShift'],
