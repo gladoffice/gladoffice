@@ -19,6 +19,7 @@ import {
   isTemplate,
 } from '../../file-kind'
 import { contentDigest } from './editor'
+import { removeCopies } from './save'
 import { createTab, openFileWith, reopenTab, replaceTab } from './tabs'
 import { historyStep } from '../history-queue'
 import { settingsClosed, ui } from '../ui.svelte'
@@ -176,8 +177,7 @@ export async function openFile(
       // closed or replaced by a newer question: nothing opens, as edits in the file would
       // replace the copy, and opening the file asks again
       if (!discard) return
-      // the copy goes, unless another window has replaced it meanwhile
-      await platform.autosave.remove(file.id, recovery)
+      await removeCopies(undefined, [{ file: recovery!, rev: 0 }])
     }
     const tab = createTab(kind, file, undefined, show)
     if (chosen) tab.chosen = true

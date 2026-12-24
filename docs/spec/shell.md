@@ -3512,12 +3512,12 @@ removes that copy`.
     close) are offered once, in one notice for all of them, as Word's Document
     Recovery and Chrome's Restore pages do: with one copy it names the file, with more
     it counts them. **Restore** opens them all as unsaved tabs; **Discard** removes
-    them (each only if no window rewrote it since). Dismissing the notice keeps them for
+    them (each only if no window rewrote it since, and none that another window edits). Dismissing the notice keeps them for
     the next start. Test: `recovery copies no tab claims are offered in one notice,
 to restore or discard`.
   - Opening a file that has a recovery copy asks, with Restore, Discard and Cancel. Only
-    **Discard** removes the copy (unless another window replaced it meanwhile) and opens the
-    saved file, also after a reload. Cancel, × and Escape open nothing, as edits made in the
+    **Discard** removes the copy (unless another window replaced it meanwhile, or edits the
+    file: the copy is then that window's) and opens the saved file, also after a reload. Cancel, × and Escape open nothing, as edits made in the
     file would replace the copy, and keep it: opening the file asks again, and the next start
     offers it in the notice above. Tests: `a discarded recovery copy is not restored after a
 reload`, `a recovery question closed by Cancel, × or Escape keeps the copy and asks again`.
@@ -3551,7 +3551,8 @@ as newer`.
     closed or not. Tests: `a tab that stays open once its
 recovery copy was removed gets one again`, `a Remove given up on a document without unsaved work
 leaves no recovery copy`, `a read-only window's Remove leaves the editing window's recovery copy`,
-    `Discard in a read-only window leaves the editing window's recovery copy`, `unsaved work that goes on in a reopened tab is in a
+    `Discard in a read-only window leaves the editing window's recovery copy`, `Discard of an offered
+recovery copy leaves another window's`, `unsaved work that goes on in a reopened tab is in a
 recovery copy at every moment`, `a linked tab's recovery copy goes only once its document has one
 with the edit` (`apps/web/tests/save-state.test.ts`), `a linked tab closed right after its Save
 leaves its work in a copy until its document has one`, `a linked tab's copy does not outlive its

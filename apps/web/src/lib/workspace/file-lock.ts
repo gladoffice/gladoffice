@@ -23,8 +23,10 @@ const claims = new Map<string, Claim>()
 const LOCK_PREFIX = 'gladoffice-file:'
 
 /** The browser's Web Locks, where it has them (secure contexts only). */
-const lockManager = (): LockManager | undefined =>
-  (globalThis.navigator as Partial<Navigator> | undefined)?.locks
+function lockManager(): LockManager | undefined {
+  // hoisted: save.ts, in a cycle with this module, can ask before the module has run (Vitest)
+  return (globalThis.navigator as Partial<Navigator> | undefined)?.locks
+}
 
 function setElsewhere(tab: Tab, elsewhere: boolean): void {
   if (tab.openElsewhere === elsewhere) return

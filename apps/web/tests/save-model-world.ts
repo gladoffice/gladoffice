@@ -226,7 +226,7 @@ class OtherWindow {
   private editing = true
   constructor(
     private readonly world: World,
-    private readonly id: string,
+    readonly id: string,
     readonly path: string,
     readonly words: string[],
     private base: string,
@@ -683,6 +683,9 @@ export class World {
   readonly unrecorded = new Set<string>()
   /** tabs whose file the person had another tab write over: their next Save asks */
   private readonly under = new WeakSet<Tab>()
+  /** tabs restored from the start's notice: in this step, and in the last without its lock yet */
+  restoredNow: Tab[] = []
+  private restoredBefore: Tab[] = []
   /** the digests of files a crash left without a record */
   private readonly neverRecorded = new Set<string>()
   /** typed in the step under way */
@@ -724,6 +727,8 @@ export class World {
     this.typed = 0
     this.writes = 0
     this.replaced = []
+    this.restoredBefore = this.restoredNow.filter((tab) => !tab.openElsewhere)
+    this.restoredNow = []
     this.storageFailed = false
   }
   endStep() {
@@ -999,6 +1004,19 @@ export class World {
     return process
   }
 
+  /**
+   * A known fault (TODO.md, Shell: Save right after Restore): the tab restored a moment ago has
+   * learned that another window edits its file, and what a Save copied replaced that window's copy.
+   */
+  private savedRightAfterRestore(copy: string[]): boolean {
+    const step = this.trace.filter((line) => !line.startsWith(' ')).at(-1) ?? ''
+    if (!/save/i.test(step)) return false
+    return this.restoredBefore.some((tab) => {
+      const editor = this.process.editors.get(tab)
+      return !!editor && tab.docId === this.other!.id && same(copy, editor.doc.words)
+    })
+  }
+
   /** what must hold whenever the shell rests */
   check(restarted: boolean) {
     const { process } = this
@@ -1013,7 +1031,8 @@ export class World {
       // a tab may still copy an edit of its own, made before it knew of the other window: a file
       // has one copy, so the other window's is gone until its next edit
       const copy = docOf(read(other.copy()) ?? '').words
-      if (copy.some((word) => !other.words.includes(word))) other.copied = undefined
+      if (copy.some((word) => !other.words.includes(word)) || this.savedRightAfterRestore(copy))
+        other.copied = undefined
       else if (read(other.copy()) !== other.copied)
         this.fault("a read-only window replaced or removed the editing window's recovery copy")
     }

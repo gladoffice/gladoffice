@@ -260,10 +260,12 @@ async function restart(world: World) {
 }
 /** the person takes what the app offers to restore */
 async function offered(world: World, process: Process) {
+  const before = process.open()
   for (const { text, actions } of world.notices)
     if (text.startsWith('recoveryAvailable')) actions[0]!.run()
   world.notices = []
   await process.settle()
+  world.restoredNow = process.open().filter((tab) => !before.includes(tab))
   await process.mountAll()
   await process.settle()
 }
@@ -826,6 +828,30 @@ it("Discard in a read-only window leaves the editing window's recovery copy", as
   await process.shell.closeTab(tab, { discard: true })
   expect(tab.closed).toBe(true)
   expect(await process.platform.autosave.list()).toHaveLength(1)
+})
+
+it("Discard of an offered recovery copy leaves another window's", async () => {
+  const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
+  world.type(editor)
+  await process.advance(20_000)
+  await world.otherOpens(tab, 'a.docx')
+  await process.shell.closeTab(tab, { discard: true })
+  await world.other!.edit()
+  const theirs = world.other!.copy()!
+  // the question as the file opens
+  world.random = { ...random(1), pick: (() => 'other') as never }
+  await openDisk(world, process, 'a.docx')
+  await process.settle()
+  expect(world.trace).toContain('  discards the recovery copy')
+  expect(world.other!.copy()).toEqual(theirs)
+  await process.shell.closeTab(process.open()[0]!)
+  await process.advance(300)
+  process.end()
+  // the notice at the start
+  const next = await world.start()
+  world.notices.find(({ text }) => text.startsWith('recoveryAvailable'))!.actions[1]!.run()
+  await next.settle()
+  expect(world.other!.copy()).toEqual(theirs)
 })
 
 it('Open with after Inspect document or Restore opens the file, not the work just discarded', async () => {

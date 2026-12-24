@@ -487,11 +487,16 @@ function forgetCopies(tab: Tab, gone: RecoveryCopy[]): void {
   tab.handed = tab.handed.filter((copy) => !gone.includes(copy))
 }
 
-/** Remove copies, each only while it is still that one: another window may hold newer work. */
-export async function removeCopies(tab: Tab, gone: RecoveryCopy[]): Promise<void> {
-  // where another window edits the file, the copy is that window's
-  if (!tab.openElsewhere) for (const { file } of gone) await platform.autosave.remove(file.id, file)
-  forgetCopies(tab, gone)
+/**
+ * Remove copies, each only while it is still that one, and none that another window edits: it is
+ * that window's. Without a tab here (a Discard of a copy just offered) its lock tells.
+ */
+export async function removeCopies(tab: Tab | undefined, gone: RecoveryCopy[]): Promise<void> {
+  const shown = tab ? [] : await (await import('./file-lock')).openInAnyWindow()
+  for (const { file } of gone)
+    if (!tab?.openElsewhere && !shown?.includes(file.id))
+      await platform.autosave.remove(file.id, file)
+  if (tab) forgetCopies(tab, gone)
 }
 
 /** Remove the copies the tab's saved file made obsolete; a failure is reported, never thrown. */

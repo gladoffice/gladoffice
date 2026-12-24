@@ -26,7 +26,15 @@ import { historyStep } from '../history-queue'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
-import { autosave, autosaveWhenIdle, copyHidden, restoredFrom, saveTab, unsavedEdit } from './save'
+import {
+  autosave,
+  autosaveWhenIdle,
+  copyHidden,
+  removeCopies,
+  restoredFrom,
+  saveTab,
+  unsavedEdit,
+} from './save'
 import { watchInput } from '../../idle'
 import { prefetchEditor } from '../../prefetch'
 import {
@@ -765,7 +773,7 @@ function offerRecovery(
         label: () => t('discardRecovery'),
         run: () => {
           for (const { recovery } of unclaimed)
-            void platform.autosave.remove(recovery.id, recovery).catch(() => {})
+            void removeCopies(undefined, [{ file: recovery, rev: 0 }]).catch(() => {})
         },
       },
     ],
