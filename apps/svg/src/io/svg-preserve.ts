@@ -160,6 +160,9 @@ const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'backgrou
 /** Pictures a `data:` address may carry; `blob:` addresses are this page's own. */
 const SAFE_IMAGE_URL = /^(data:image\/(png|jpe?g|gif|webp|avif|bmp|svg\+xml)[;,]|blob:)/
 
+/** Fonts a `data:` address may carry, in an `@font-face` only. */
+const SAFE_FONT_URL = /^data:(font\/|application\/(x-)?font-)/
+
 /** A path relative to the file: no scheme, not `//host` or `/\host`, not the site root. */
 const RELATIVE_PATH = /^(?![a-z][a-z\d+.-]*:)(?![/\\])/
 
@@ -199,11 +202,11 @@ function urlTargets(value: string): string[] {
   )
 }
 
-/** A `url(…)` reference to anything but a fragment or an embedded picture. */
-function hasRemoteUrl(value: string): boolean {
+/** A `url(…)` reference to anything but a fragment or an embedded picture (or `font`). */
+function hasRemoteUrl(value: string, font = false): boolean {
   return urlTargets(value).some((target) => {
     const url = compact(target)
-    return !url.startsWith('#') && !SAFE_IMAGE_URL.test(url)
+    return !url.startsWith('#') && !SAFE_IMAGE_URL.test(url) && !(font && SAFE_FONT_URL.test(url))
   })
 }
 
@@ -216,17 +219,22 @@ function cssUnescaped(css: string): string {
 
 /**
  * A stylesheet or a `style` attribute without anything that loads or runs: no `@import`,
- * no `url(…)` but a fragment or an embedded picture, no `image-set()`, no `expression()`,
- * `behavior` or `-moz-binding`. `@keyframes`, `animation` and every other rule stay as
- * they are. Returns the text unchanged when there is nothing to drop.
+ * no `url(…)` but a fragment, an embedded picture or an `@font-face`'s embedded font, no
+ * `image-set()`, no `expression()`, `behavior` or `-moz-binding`. `@keyframes`, `animation`
+ * and every other rule stay as they are. Returns the text unchanged when there is nothing to drop.
  */
 export function sanitizeCss(css: string): { css: string; stripped: boolean } {
+  const withoutLoads = (text: string, font: boolean) =>
+    text.replace(/url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)/gi, (whole) =>
+      hasRemoteUrl(whole, font) ? 'none' : whole,
+    )
   const clean = (text: string) =>
     text
       .replace(/@import\b[^;]*;?/gi, '')
-      .replace(/url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)/gi, (whole) =>
-        hasRemoteUrl(whole) ? 'none' : whole,
-      )
+      // every second part is an @font-face rule, whose `src` alone takes an address
+      .split(/(@font-face\s*\{[^{}]*\})/i)
+      .map((part, index) => withoutLoads(part, index % 2 === 1))
+      .join('')
       .replace(/(?:-webkit-)?image(?:-set)?\((?:[^()]|\([^()]*\))*\)/gi, 'none')
       .replace(/expression\s*\(/gi, 'none(')
       .replace(/(?:behavior|-moz-binding)\s*:[^;}]*;?/gi, '')

@@ -138,6 +138,24 @@ test('large SVGs opened together, one closed while it loads, open whole', async 
   expect(errors).toEqual([])
 })
 
+test('an SVG nested as deep as the limit opens, a deeper one says why not', async ({
+  page,
+}, testInfo) => {
+  test.skip(!featureSvg, featureSvgOff)
+  /** the root and the shape are levels too */
+  const nested = (groups: number) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30">${'<g>'.repeat(groups)}` +
+    `<rect width="9" height="9"/>${'</g>'.repeat(groups)}</svg>`
+  await page.goto('/')
+  await open(page, testInfo, 'deep.svg', nested(498))
+  const layers = (await editor(page, 'svg')).locator('.artboard [data-node-id]')
+  await expect(layers).toHaveCount(499)
+  await open(page, testInfo, 'deeper.svg', nested(2000))
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-error')).toContainText(
+    'nested more than 500 levels deep',
+  )
+})
+
 test('a large STL opens from the same worker', async ({ page }, testInfo) => {
   await page.goto('/')
   const worker = page.waitForEvent('worker', (w) => /obj\.worker/.test(w.url()))
