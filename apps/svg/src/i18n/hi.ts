@@ -314,8 +314,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'क्लिप पाथ, मास्क, फ़िल्टर और अन्य रखे गए SVG मार्कअप PDF में शामिल नहीं किए जाते।',
-  'export.pdf.textFont':
-    '{fonts} में लिखा टेक्स्ट Helvetica में बनाया जाता है; जो वर्ण उसमें नहीं हैं, वे छोड़ दिए जाते हैं।',
+  'export.pdf.textFont': '{fonts} में लिखा टेक्स्ट Helvetica में बनाया जाता है।',
+  'export.pdf.leftOut': 'जो वर्ण Helvetica में नहीं हैं, वे छोड़ दिए जाते हैं: {characters}',
   'export.pdf.pictures': 'PNG और JPEG के अलावा अन्य इमेज PDF में शामिल नहीं की जातीं।',
   'export.pdf.stopOpacity': 'ग्रेडिएंट स्टॉप की पारदर्शिता PDF में अपारदर्शी रूप में बनाई जाती है।',
   'export.png.outputSize': '{width}×{height} px',

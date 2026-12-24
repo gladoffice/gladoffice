@@ -316,8 +316,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Đường dẫn cắt, mặt nạ, bộ lọc và markup SVG được giữ lại khác không được đưa vào PDF.',
-  'export.pdf.textFont':
-    'Văn bản trong {fonts} được vẽ bằng Helvetica; ký tự mà Helvetica không có sẽ bị bỏ qua.',
+  'export.pdf.textFont': 'Văn bản trong {fonts} được vẽ bằng Helvetica.',
+  'export.pdf.leftOut': 'Các ký tự mà Helvetica không có sẽ bị bỏ qua: {characters}',
   'export.pdf.pictures': 'Hình ảnh không phải PNG hoặc JPEG không được đưa vào PDF.',
   'export.pdf.stopOpacity': 'Độ trong suốt của điểm dừng gradient sẽ được vẽ thành đục trong PDF.',
   'export.png.outputSize': '{width}×{height} px',
