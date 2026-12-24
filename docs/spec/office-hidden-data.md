@@ -70,6 +70,13 @@ A Word document's HTML (one file, website folder, Save As, the CLI's), EPUB and 
 cut it too (`stripPicturesIn`, on the text that holds the pictures as data URLs), and so do Code
 & Text's EPUB books. A Markdown file saved as itself keeps its pictures as they are.
 
+A video in those design exports loses what the phone wrote beside the film too (MP4 and MOV only,
+`stripVideoMetadata`): the user data (`udta`, with `©xyz` and `loci`), the QuickTime keys
+(`meta`: `com.apple.quicktime.location.ISO6709`, the device, the title) and an XMP box become
+`free` boxes of zeros of the same length, so no offset moves and nothing is coded again. A track
+keeps its other user data. Not cut: the dates in the film's own headers (`mvhd`), and a location
+recorded as a track of its own, as action cameras do.
+
 ## Categories
 
 | Id                    | Kinds            | What is found                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Remove                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -218,7 +225,8 @@ changed save drops the thumbnail, the title lists and the folder path, a plain o
 as last saved` and `inspect names a workbook's folder path and clean removes it`
 (`packages/cli/tests/hidden-data.test.ts`).
 
-Pictures in exports: `packages/artboard/src/export/picture-metadata.test.ts`; `a photo's camera
+Pictures and videos in exports: `packages/artboard/src/export/picture-metadata.test.ts`,
+`packages/ooxml-repair/tests/video-metadata.test.ts`; `a photo's camera
 data stays out of the PDF, its orientation does not` (`apps/pdf/tests/engine/convert.test.ts`);
 `an inserted photo's camera data is cut before it is embedded` and `a photo the camera turned is
 embedded upright, as it is seen` (`apps/pdf/tests/app/image-picking.test.ts`); `a photo's camera data stays out of the PDF`

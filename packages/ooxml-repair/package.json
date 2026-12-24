@@ -14,6 +14,7 @@
     "./jpeg": "./src/hidden-data/jpeg.ts",
     "./webp": "./src/hidden-data/webp.ts",
     "./picture": "./src/hidden-data/picture.ts",
+    "./video": "./src/hidden-data/video.ts",
     "./doc-info": "./src/doc-info.ts",
     "./doc-info-fields": "./src/doc-info-fields.ts",
     "./doc-info-write": "./src/doc-info-write.ts",

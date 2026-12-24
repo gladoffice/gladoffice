@@ -37,6 +37,9 @@ CLI).
 the picture-metadata category reads; `stripPictureUrl`, for its data URL (design and website
 exports), and `stripPicturesIn`, for every one in HTML or Markdown (Word to HTML, EPUB, Markdown).
 
+`./video` (`src/hidden-data/video.ts`): `stripVideoMetadata`, an MP4 or MOV without its user data
+and QuickTime keys (the location, the device), every byte in its place (design and website exports).
+
 `./old-content` (`src/old-content.ts`): `dropOldContent` and `dropOldContentFrom` (parts in a
 `Map`), which every save that changed something calls: the thumbnail, `app.xml`'s lists of
 titles and links and a workbook's folder path go.
