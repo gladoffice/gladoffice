@@ -86,6 +86,9 @@ describe('a header paragraph with a picture and text', () => {
       [text('Acme ') + picture() + text(' Ltd'), 'The Acme  Ltd', 'The Acme [1] Ltd'],
       [picture(1) + text('Acme') + picture(2), 'Beta', '[1]Beta[2]'],
       [`<w:r>${drawing(1)}<w:t>Acme</w:t></w:r>`, 'Beta', '[1]Beta'],
+      // the line does not show it, so text deleted round it does not take it along
+      [text('Acme') + picture() + text('Ltd'), 'Bo', 'Bo[1]'],
+      [`<w:r><w:t>Ac</w:t>${drawing(1)}<w:t>me</w:t></w:r>`, '', '[1]'],
     ]
     for (const [original, typed, result] of cases) {
       const { inner, doc } = await save(await open(paragraph(original) + TEL), type(0, typed))
@@ -111,6 +114,19 @@ describe('a header paragraph with a picture and text', () => {
     expect(inner).toContain(mark)
     expect(inner.match(/ PAGE /g)).toHaveLength(1)
     expect(lines(doc)).toEqual([`No. ${PAGE_MARK}`, 'Tel 1'])
+  })
+
+  it('an edited line keeps its original XML, and what is deleted goes', async () => {
+    const run = (value: string) =>
+      `<w:r w:rsidR="00AA0002"><w:rPr><w:rStyle w:val="Strong"/></w:rPr><w:t>${value}</w:t></w:r>`
+    const line = (first: string, second: string) =>
+      `<w:p w:rsidR="00AA0001"><w:pPr><w:jc w:val="right"/></w:pPr><w:proofErr w:type="spellStart"/>${first && run(first)}${run(second)}<w:proofErr w:type="spellEnd"/>` +
+      `<w:fldSimple w:instr=" PAGE  \\* ROMAN ">${run('7')}</w:fldSimple></w:p>`
+    const parsed = await open(line('One', 'Two') + TEL)
+    const typed = await save(parsed, type(0, `OneTwoX${PAGE_MARK}`))
+    expect(typed.inner).toBe(line('One', 'TwoX') + TEL)
+    const deleted = await save(parsed, type(0, `Two${PAGE_MARK}`))
+    expect(deleted.inner).toBe(line('', 'Two') + TEL)
   })
 
   it('a picture in a content control keeps the control, in a line or around it', async () => {

@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
 | xlsx-gateway | `6f20ab6380`    | 5999          |
-| docx-engine  | `6f20ab6380`    | 3049          |
+| docx-engine  | `6f20ab6380`    | 3059          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -288,6 +288,7 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `tests/compare-leftovers.test.ts`, `tests/compare-merged-columns.test.ts`,
   `tests/compare.test.ts`: a changed table is its old rows deleted and its new rows inserted, as
   Word writes it, not one wrapper around the table (docs/spec/docs-source-roundtrip.md).
+- `tests/out-of-body-revisions.test.ts`: a header line beside an edit keeps the file's own bytes.
 - `tests/blank-template.test.ts`, `tests/bugfix-regressions.test.ts`,
   `tests/built-in-doc-defaults.test.ts`, `tests/caption-number-format.test.ts`,
   `tests/chart-insert.test.ts`, `tests/comments.test.ts`,

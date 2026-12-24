@@ -47,7 +47,7 @@ import {
 import { markerXml } from './glad/block-revision-xml'
 import { editedCell } from './glad/cell'
 import { soundFormat } from './glad/format-values'
-import { withStrayCode } from './glad/markers'
+import { editedParagraph } from './glad/paragraph-merge'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
@@ -1067,6 +1067,8 @@ function patchNestedInCell(
  */
 export interface TextboxParaPatch {
   runs: Run[]
+  /** the runs the paragraph was opened with */
+  opened?: Run[]
   align?: 'left' | 'center' | 'right' | 'justify' | 'distribute' | null
   /** list membership write-back: sets or clears the paragraph's w:numPr.
    * Always explicit (null clears) so leaving a list lands in the file. */
@@ -1199,7 +1201,10 @@ function patchTxbxContent(
     }
     // no rel allocation inside textboxes: only links that already have an rId
     // survive re-generation, new links degrade to plain text
-    parts.push(withStrayCode(originals[i] ?? '', `<w:p>${pPr}${runsXml(patch.runs, null)}</w:p>`))
+    const now = `<w:p>${pPr}${runsXml(patch.runs, null)}</w:p>`
+    const was =
+      patch.opened && `<w:p>${rawPprOfParagraph(template)}${runsXml(patch.opened, null)}</w:p>`
+    parts.push(i < originals.length ? editedParagraph(originals[i], was, now) : now)
   }
   return open + boxContent(segXml, parts) + '</w:txbxContent>'
 }

@@ -3,8 +3,7 @@
 // paragraph in the place of the original it came from, inside the content control that held it.
 import type { CellParaPatch } from '../generate'
 import type { TableParagraph } from '../types'
-import { lostMarkers, withMarkers } from './markers'
-import { joinedParagraph, mergeParagraph } from './paragraph-merge'
+import { editedParagraph, joinedParagraph } from './paragraph-merge'
 import { EMPTY_SDT } from './values'
 
 type Seg = { start: number; end: number }
@@ -84,10 +83,7 @@ export function editedCell(
     const original = joinedParagraph(originals.slice(from, to), i - from)
     const now = write(entry, originals[i]!)
     const runs = opened.slice(from, to).flatMap((paragraph) => paragraph.runs)
-    return (
-      mergeParagraph(original, write({ runs }, originals[i]!), now, carried) ??
-      withMarkers(now, lostMarkers(original, now, { carried }))
-    )
+    return editedParagraph(original, write({ runs }, originals[i]!), now, carried)
   }
 
   let out = ''

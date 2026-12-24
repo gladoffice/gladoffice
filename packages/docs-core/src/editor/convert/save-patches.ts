@@ -417,7 +417,7 @@ export function textboxParasPatch(node: PmNode, original: Block): TextboxParasPa
           return null
         }
         // align is always explicit so a removed alignment also clears w:jc
-        return { runs: mergeRuns(p.runs), align: p.align ?? null }
+        return { runs: mergeRuns(p.runs), opened: origParas[j]?.runs, align: p.align ?? null }
       })
     } else if (origBox.shapeId) {
       inject.push({

@@ -48,6 +48,7 @@ describe('inline content controls', () => {
           kind: 'generated',
           docxIndex: doc.blocks[0]!.docxIndex!,
           block: { type: 'paragraph', runs: [{ text: 'typed text' }] },
+          opened: { type: 'paragraph', runs: doc.blocks[0]!.runs! },
         },
       ])
       const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
@@ -74,6 +75,7 @@ describe('inline content controls', () => {
           type: 'paragraph' as const,
           runs: block.runs!.map((r) => ({ ...r, text: `${r.text}x` })),
         },
+        opened: { type: 'paragraph' as const, runs: block.runs! },
       })),
     )
     const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')

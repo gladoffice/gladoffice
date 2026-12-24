@@ -124,10 +124,9 @@ rules those cases hold:
 - Header and footer lines (2026-12-22). `hfPartParagraphs` numbers the part's paragraphs, also
   those in content controls, on the original XML; the reader gives each line its number
   (`HfParagraph.source`) and the save uses the same numbers. A line as read keeps its
-  paragraph's bytes, whatever is in it. An edited one is written in the paragraph's place with
-  its properties, its bookmarks and the run children the model does not show (drawings, an
-  emoji's `mc:AlternateContent`), each at its place in the text; split, the first part has
-  them; deleted, a paragraph with them stays. Everything else in the part keeps its bytes:
+  paragraph's bytes, whatever is in it. An edited one is its original XML with the edit in it
+  (An edited paragraph); split, the first part is; deleted, a paragraph with the pictures the
+  line does not show stays. Everything else in the part keeps its bytes:
   tables, content controls (one whose text changed, around the line or in it, loses its data
   binding, or Word would put the old text back) and paragraphs without a line. Text in a text box, floating or in line,
   is edited in the box.
@@ -333,7 +332,7 @@ one; an unedited paragraph costs nothing.
   deletion change what is round a character, not the character: marks between the characters stay.
 - **Deleted text goes, and what stood unseen inside it** (a proofing mark, an object the reader
   does not know). The ends of a range and the parts of a field begun in another paragraph stay,
-  as their other end is elsewhere. A bookmark goes when the document no longer has it. A comment
+  as their other end is elsewhere, and so does a picture the text does not show (a header's logo). A bookmark goes when the document no longer has it. A comment
   stays at the place of its text until it is deleted or its text stands in another paragraph.
 - **Typed text** goes in place of the text it replaces, or into the run beside it with the
   same look, never into the run of a field's begin or end.
@@ -341,12 +340,17 @@ one; an unedited paragraph costs nothing.
 - **When the original cannot be told piece by piece from the paragraph as opened** (an XML
   comment before its properties, `xml:space` on the part's root), or the edit cuts a
   control or a simple field in two, or deletes from a link the file has as a field, the paragraph
-  is written as a whole (Writer hygiene).
+  is written as a whole, and what only the original has goes to its ends with its ids: ranges, its
+  part of another paragraph's field, empty controls, objects the reader does not show.
 - **In a table cell** (`packages/docx-engine/src/glad/cell.ts`) each paragraph is merged the same
   way, at its original's place and in the content control that holds it. A paragraph taken out
   or joined to another leaves what stands beside its text with the paragraph before it. A row
   written again (other paragraph properties, a pasted paragraph, a changed table) and the text
   of a nested table are not merged.
+- **A header or footer line and a paragraph of a text box** are merged too. A page number keeps
+  the result the file has. A box paragraph whose page number shows another number than the one
+  written is written as a whole.
+- **A note or a comment** changes only the text of its own `w:t`, and needs no merge.
 - **Not merged:** the second half of a paragraph split by Enter is a new paragraph; the first
   keeps the original. Joined paragraphs of the body keep the original of the first.
 

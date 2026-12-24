@@ -27,6 +27,8 @@ const CHARS: Record<string, string> = {
 }
 const BREAKS: Record<string, string> = { page: '\f', column: '\v' }
 
+const UNSEEN = /^(?:w:fldChar|code|w:drawing$|w:pict$|w:object$|mc:AlternateContent$)/
+
 /** the spaces of a field's code, which the writer may write otherwise than the file */
 const CODE_SPACE = 'code '
 const codeKey = (char: string) => (/\s/.test(char) ? CODE_SPACE : `code${char}`)
@@ -207,21 +209,50 @@ function strayParts(items: readonly Item[]): Item[] {
   })
 }
 
+/** each piece of the original by the one the writer made of it; null when they cannot be told */
+function reading(inner: string, own: readonly Item[], was: readonly Item[]) {
+  const wasOf = pairs(keyed(own), keyed(was), kindOf)
+  const read = new Set(wasOf.values())
+  const told =
+    written(own) === inner &&
+    objects(was).every((item) => read.has(item)) &&
+    !own.some(
+      (item) => (item.key.startsWith('char') && !wasOf.has(item)) || item.xml.startsWith('<w:pPr'),
+    )
+  return told ? wasOf : null
+}
+
+/** whether `opened`, as the writer writes it, has each character of the paragraph `original` */
+export function isReadAs(original: string, opened: string): boolean {
+  const inner = partsOf(original)[2]
+  return !!reading(inner, itemsOf(inner), itemsOf(partsOf(opened)[2]))
+}
+
+/** the paragraph `original` with the edit that made `now` of `opened` */
+export const editedParagraph = (
+  original: string,
+  opened: string | undefined,
+  now: string,
+  carried?: ReadonlySet<string>,
+): string =>
+  (opened === undefined ? null : mergeParagraph(original, opened, now, carried)) ??
+  overParagraph(original, opened, now, carried)
+
 /**
  * `now` for an `original` that cannot be merged: written whole, and at its ends, starts first,
  * what only the original has: its ranges with their ids, its part of a field of another
  * paragraph, its empty controls and the objects the reader does not show. As in the merge, a
- * range the person took away, one `opened` had, does not come back.
+ * range the person took away, one `opened` had, does not come back; without `opened`, none does.
  */
 export function overParagraph(
   original: string,
-  opened: string,
+  opened: string | undefined,
   now: string,
   carried: ReadonlySet<string> = new Set(),
 ): string {
   const [open, , inner] = partsOf(original)
   const [, pPr, isInner] = partsOf(now)
-  const [own, was, is] = [itemsOf(inner), itemsOf(partsOf(opened)[2]), itemsOf(isInner)]
+  const [own, was, is] = [itemsOf(inner), itemsOf(partsOf(opened ?? now)[2]), itemsOf(isInner)]
   const [wasMarks, isMarks] = [marksOf(was), marksOf(is)]
   const wasOf = pairs(keyed(own), keyed(was), kindOf)
   const read = new Set(wasOf.values())
@@ -232,7 +263,11 @@ export function overParagraph(
   // a bookmark keeps the original's ids: its other end may be in another paragraph
   const bookmark = (item: Item) => /^w:bookmark\w+:(.*)/.exec(item.mark ?? '')?.[1]
   const names = new Set(own.map(bookmark))
-  const rest = is.filter((item) => bookmark(item) === undefined || !names.has(bookmark(item)))
+  const ownXml = new Map(own.map((item) => [item.mark, item.xml]))
+  const rest = is.flatMap((item) => {
+    if (bookmark(item) === undefined || !names.has(bookmark(item))) return [item]
+    return ownXml.has(item.mark) ? [{ ...item, xml: ownXml.get(item.mark)! }] : []
+  })
   const extra = own.flatMap((item): Item[] => {
     const { key, mark, path } = item
     if (!key && !mark) {
@@ -241,11 +276,10 @@ export function overParagraph(
       return lost ? [{ ...item, path: path.slice(empty) }] : []
     }
     const stays = mark
-      ? isMarks.has(mark)
-        ? bookmark(item) !== undefined
-        : mark.startsWith('w:comment')
+      ? !isMarks.has(mark) &&
+        (mark.startsWith('w:comment')
           ? !carried.has(mark.replace(/.*:/, ''))
-          : !wasMarks.has(mark)
+          : opened !== undefined && !wasMarks.has(mark))
       : stray.has(item)
         ? !held.has(item)
         : seen && !wasOf.has(item) && !/^(?:char|code|w:fldChar)/.test(key)
@@ -292,17 +326,8 @@ export function mergeParagraph(
       if (!kept(item)) item.key = item.mark
 
   // each piece of the original by the one the writer made of it, and that by what it is now
-  const wasOf = pairs(keyed(own), keyed(was), kindOf)
-  const read = new Set(wasOf.values())
-  if (
-    written(own) !== inner ||
-    written(is) !== isInner ||
-    objects(was).some((item) => !read.has(item)) ||
-    own.some(
-      (item) => (item.key.startsWith('char') && !wasOf.has(item)) || item.xml.startsWith('<w:pPr'),
-    )
-  )
-    return null
+  const wasOf = reading(inner, own, was)
+  if (!wasOf || written(is) !== isInner) return null
   const readFrames = new Set([...wasOf.keys()].flatMap((item) => item.path))
   for (const item of own)
     if (item.key === CODE_SPACE && !wasOf.has(item) && readFrames.has(item.path.at(-1)!))
@@ -372,8 +397,9 @@ export function mergeParagraph(
     out.push(...made.splice(0, withLast))
     between.forEach((item, i) => {
       if (i === first) out.push(...made.splice(0))
-      // in deleted text only the ends of ranges and the parts of a field stay
-      const inside = i > first && i < end && !item.mark && !/^(?:w:fldChar|code)/.test(item.key)
+      // in deleted text only the ends of ranges, the parts of a field and a picture nobody saw stay
+      const stays = item.mark || UNSEEN.test(item.key)
+      const inside = i > first && i < end && !stays
       const cut = item.mark && wasMarks.has(item.mark) && !isMarks.has(item.mark) && !kept(item)
       ;(gone[i] || inside || cut ? lost : out).push(item)
     })
