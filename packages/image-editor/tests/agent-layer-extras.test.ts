@@ -213,6 +213,10 @@ describe('edit text', () => {
       'sans-serif',
       'sans-serif',
     ])
+    // a Photoshop text's own settings: the result names what the drawing here loses
+    layer.psdKept = { text: { text: 'Hi', style: { tracking: 100 } } }
+    const told = await applyImageOps(doc, [{ op: 'editText', layer: 1, font: 'serif' }], env)
+    expect(told).toMatchObject({ summary: [expect.stringContaining('tracking')] })
   })
 
   it('edit text sets italic, underline, vertical, stroke and shadow', async () => {

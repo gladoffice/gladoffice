@@ -493,8 +493,18 @@ colour and size and undo brings the text back`.
   with it. A text opened from a PSD goes back as the type layer it was, also when it was moved,
   scaled or turned (`textOverPsd`): it holds what the editor has no setting for (tracking, leading,
   justification, caps, strikethrough, baseline shift, horizontal scale, paragraph spacing,
-  anti-aliasing, the font's own face). Once its text or style is changed, or the picture is resized,
-  it is saved as the editor draws it, without them. Acceptance (`tests/text-edit.test.ts`): `a committed text keeps its source on its
+  anti-aliasing, the font's own face). In a picture resized by one factor, or scaled down on opening,
+  the type layer's transform is scaled, as Photoshop does. Where a text has settings that show
+  (`psdOnly`, `src/text/psd-only.ts`: tracking, leading, justification, caps, strikethrough,
+  baseline shift, character scale), a scale, turn or flip keeps the transformed pixels, as drawing the text again
+  would lose its look, and a box opened and closed without a change is no step. Once its text or
+  style is changed or it is warped, it is drawn and saved as the editor draws it, without them. The
+  notice line says so at that moment (`lossTextSettings`), `editText` in its result, and undo brings
+  them back. Acceptance (`tests/psd-kept.test.ts`): `a text of a resized picture is scaled by its
+transform`; (`tests/text-edit.test.ts`): `a Photoshop text opened and closed as it was changes nothing`,
+  `a scaled Photoshop text keeps its letters as they were drawn`, `a Photoshop text drawn again loses its
+settings, which is told once, and undo brings them back`, `the notice line says what an edited Photoshop text
+loses`, `a committed text keeps its source on its
 layer`, `a click with the Text tool on a text layer reopens its text and settings`,
   `editing a text redraws its layer in one undo step that brings back the old text`, `Escape
 or an empty text leaves the text layer as it was`, `a moved text reopens where it is now`,

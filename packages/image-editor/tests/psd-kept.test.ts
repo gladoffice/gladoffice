@@ -10,7 +10,7 @@ import { decodePsd, encodePsd } from '../src/formats/psd'
 import { forPsd, fromPsd } from '../src/layers/psd'
 import { turnImage } from '../src/size/turn'
 import { fitLayersToEditor } from '../src/size/fit-editor'
-import { baseStyle, fromRuns, runsOf } from '../src/text/runs'
+import { scaleSource } from '../src/size/scale-sources'
 import { solid } from './harness'
 
 const [W, H] = [40, 30]
@@ -178,16 +178,14 @@ describe('type layers', () => {
     expect(after.text).toEqual({ ...before.text, transform: [0, 2, -2, 0, 5, 12] })
   })
 
-  it('an edited text is saved as the editor draws it', async () => {
-    const { after } = await resaved([layer], ([l]) => {
-      const { spec } = l!.text!
-      const [one, ...rest] = runsOf(spec)
-      const runs = [{ ...one!, text: 'Hallo ' }, ...rest]
-      l!.text = { ...l!.text!, spec: { ...spec, ...fromRuns(runs, baseStyle(spec)) } }
+  it('a text of a resized picture is scaled by its transform', async () => {
+    const { before, after } = await resaved([layer], ([l]) => {
+      l!.text = scaleSource(l!.text!, 1.5)
+      const larger = solid(W, H, [0, 0, 0, 0])
+      larger.data.set([1, 2, 3, 255], (15 * W + 12) * 4)
+      l!.pixels = larger
     })
-    expect(after.text!.text).toBe('Hallo World\nsecond')
-    expect(after.text!.style!.fontSize).toBe(12)
-    expect(after.text!.style!.tracking ?? 0).toBe(0)
+    expect(after.text).toEqual({ ...before.text, transform: [3, 0, 0, 3, 7.5, 18] })
   })
 
   it('a text turned into pixels is no type layer', async () => {
