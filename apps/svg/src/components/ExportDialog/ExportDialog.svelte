@@ -187,6 +187,11 @@
   let backgroundMode = $state<BackgroundMode>('project')
   let customBackground = $state(untrack(() => project.background))
   let busy = $state(false)
+  $effect(() => {
+    if (!busy) return
+    editor.host.onBusy?.(t('export.preparing'))
+    return () => editor.host.onBusy?.(null)
+  })
   let fps = $state(untrack(() => project.fps))
   /** The frame export in progress: the footer shows it with Cancel. */
   let progress = $state<{ frame: number; total: number; realtime: boolean } | null>(null)

@@ -57,6 +57,7 @@ export async function mountEditor(
     keyTarget: container,
     host: {
       request: (command) => context.request?.(command),
+      onBusy: (message) => context.onBusy?.(message),
       exportFile: (file) =>
         context.exportFile({
           id: crypto.randomUUID(),

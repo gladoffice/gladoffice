@@ -17,6 +17,8 @@ import ExportDialog from './ExportDialog.svelte'
 const saved = vi.hoisted(() => ({
   files: [] as { blob: Blob; name: string }[],
   fail: null as Error | null,
+  /** what the tab says it is doing, first to last */
+  busy: [] as (string | null)[],
 }))
 vi.mock('../config', () => ({
   getEditorConfig: () => ({
@@ -24,6 +26,10 @@ vi.mock('../config', () => ({
       if (saved.fail) throw saved.fail
       saved.files.push({ blob, name })
       return true
+    },
+    onBusy: (message: string) => {
+      saved.busy.push(message)
+      return () => void saved.busy.push(null)
     },
   }),
 }))
@@ -106,6 +112,19 @@ const exportNow = async () => {
   await click('dialog.export.Export')
   await vi.waitFor(() => expect(ui.dialog).toBe(null))
 }
+
+it('the tab is busy while an export runs', async () => {
+  twoPages()
+  await openDialog()
+  saved.busy.length = 0
+  await exportNow()
+  expect(saved.busy).toEqual(['Exporting…', null])
+  // a failed one ends it too
+  saved.fail = new Error('The disk is full')
+  await openDialog()
+  await click('dialog.export.Export')
+  await vi.waitFor(() => expect(saved.busy).toEqual(['Exporting…', null, 'Exporting…', null]))
+})
 
 it('Transparent background writes the PNG without the page background', async () => {
   twoPages()

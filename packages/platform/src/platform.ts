@@ -297,7 +297,20 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       await storage.write(mutations)
       for (const { file } of opened) kept(file.id)
     } catch (cause) {
-      if (platformError(cause, 'Keep a copy').code !== 'quota-exceeded') throw cause
+      const reason = platformError(cause, 'Keep a copy')
+      const reads = await storage.get('files', opened[0]!.file.id).then(
+        () => true,
+        () => false,
+      )
+      if (!reads) {
+        for (const { file } of opened) {
+          unkept.set(file.id, reason)
+          unstoredHandles.add(file.id)
+        }
+        return
+      }
+      // storage that still reads may hold an older copy, which a restart would open as the file
+      if (reason.code !== 'quota-exceeded') throw cause
       if (opened.length > 1) {
         for (const entry of opened) await keepOpened([entry])
         return
@@ -342,7 +355,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (handle) return (await importHandles([handle]))[0]!
     const id = imported.get(file)
     if (id) {
-      const previous = await storage.get<StoredFile>('files', id)
+      const previous = await storage.get<StoredFile>('files', id).catch(() => undefined)
       if (previous) return copyOfficeFile(previous.file)
     }
     const officeFile = await readInput(file)
@@ -412,7 +425,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     selected: (BrowserFileHandle | DirectoryHandleLike)[],
   ): Promise<OfficeFile[]> {
     if (!selected.length) return []
-    const known = await storage.all<StoredHandle>('handles')
+    const known = await storage.all<StoredHandle>('handles').catch((): StoredHandle[] => [])
     // and the files open here whose handle storage had no room for either
     for (const id of unstoredHandles) {
       const handle = handles.get(id)

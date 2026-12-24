@@ -22,7 +22,7 @@
     type ClipResult,
   } from '../../../video/clips'
   import { CLIP_MAX_BYTES, videoLength } from '../../../video/model'
-  import { toast } from '../../overlays.svelte'
+  import { overlays, toast } from '../../overlays.svelte'
   import { ui } from '../../uiState.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
@@ -51,6 +51,8 @@
     anchor,
     onRecordStart,
     onRecordStop,
+    onRefused,
+    onBusy,
     onlibrary,
     onclose,
   }: {
@@ -63,6 +65,10 @@
     onRecordStart?: (at: number) => void
     /** the recording stopped */
     onRecordStop?: () => void
+    /** a recording the video cannot take, offered as a file */
+    onRefused?: (take: Blob, name: string) => Promise<void>
+    /** a recording runs, in words, until the function given back */
+    onBusy?: (message: string) => () => void
     /** Sound effects: open the host's sound effects library to insert (none without it) */
     onlibrary?: () => void
     onclose: () => void
@@ -203,8 +209,15 @@
       return
     }
     rec = { state: 'recording', since: performance.now() }
+    // a microphone that disappears ends the recording as Stop does
+    const recording = takeNow
+    void recording.done.then(() => {
+      if (recording === takeNow) return stop()
+    })
     onRecordStart?.(at)
   }
+  const taking = $derived(rec.state === 'recording' || rec.state === 'saving')
+  $effect(() => (taking ? onBusy?.(t('Recording')) : undefined))
   // the meter and the clock run while recording in front; behind, the take records on
   // (docs/spec/shell.md, Background tabs rest)
   $effect(() => {
@@ -241,19 +254,20 @@
       error = t('Nothing was recorded.')
       return
     }
-    const bytes = new Uint8Array(await blob.arrayBuffer())
-    // a recorder's WebM carries no length: the decoded audio's, else the time it ran
-    const length = await seconds(bytes).catch(() => wall)
+    const name = t('Voice recording')
+    let made: ClipResult = { ok: false, reason: 'too-big' }
+    if (blob.size <= CLIP_MAX_BYTES) {
+      const bytes = new Uint8Array(await blob.arrayBuffer())
+      // a recorder's WebM carries no length: the decoded audio's, else the time it ran
+      const length = await seconds(bytes).catch(() => wall)
+      const src = audioDataUrl(bytes, blob.type)
+      made = clipFromAudio(editor.doc, { lane, name, src, seconds: length || wall, at })
+    }
+    if (!take(made)) {
+      const ext = /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm'
+      await onRefused?.(blob, `${name}.${ext}`)
+    }
     rec = { state: 'idle' }
-    take(
-      clipFromAudio(editor.doc, {
-        lane,
-        name: t('Voice recording'),
-        src: audioDataUrl(bytes, blob.type),
-        seconds: length || wall,
-        at,
-      }),
-    )
   }
 
   /** end everything without keeping a take */
@@ -302,6 +316,8 @@
     const opener = document.activeElement as HTMLElement | null
     panel.querySelector<HTMLElement>('button, input')?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
+      // the dialog that offers a refused take again has the keys
+      if (overlays.dialog) return
       if (e.key === 'Escape') {
         e.stopPropagation()
         e.preventDefault()

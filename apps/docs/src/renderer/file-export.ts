@@ -196,9 +196,11 @@ let userExport: Promise<boolean> | null = null
 export function runUserExport(ctx: FileActionContext, kind: PdfExportKind): Promise<boolean> {
   if (userExport) return userExport
   ctx.setExportBusy?.(true)
+  ctx.host.onBusy?.(t(BUSY_KEY[kind]))
   const promise = (kind === 'pdf' ? exportPdf(ctx) : exportImages(ctx)).finally(() => {
     if (userExport === promise) userExport = null
     ctx.setExportBusy?.(false)
+    ctx.host.onBusy?.(null)
   })
   userExport = promise
   return promise

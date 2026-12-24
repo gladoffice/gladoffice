@@ -2172,7 +2172,10 @@ drafts of its own.
 - **Crash or kill.** No `beforeunload` work is needed: the tab list (`shell.session`)
   and the copies are already stored. On the next start each tab comes back, unsaved
   when its copy differs from its saved file; copies no tab claims are offered in one
-  notice. At most the last 15 s of edits are lost (more in the cases below).
+  notice. At most the last 15 s of edits are lost (more in the cases below). A recording
+  under way (Audio, a video's Voice lane, a screen recording) lives in memory only until it
+  stops and is in the document: a crash or kill loses all of it. Closing or reloading asks
+  first (shell.md, Long actions).
 - **Deferred captures.** A background capture waits while it would interrupt the user:
   Sheets while a cell is being edited or a pointer is down, Slides only while a pointer is
   down (a drag), Docs while a header, footer or text box is edited in place, Image while a
