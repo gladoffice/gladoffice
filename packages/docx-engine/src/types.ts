@@ -454,6 +454,11 @@ export interface CharIndents {
   hanging?: number
 }
 
+export interface SpacingLines {
+  before?: number
+  after?: number
+}
+
 export interface ParaFormat {
   /** w:jc */
   align?: ParaAlign
@@ -482,6 +487,16 @@ export interface ParaFormat {
    *  writes the matching `*Chars="0"` for them (mergePPrFormat), or Word keeps
    *  preferring the character indent over the new twips value on reload. */
   charIndents?: CharIndents
+  /** character-unit indents to write on a rebuilt w:ind next to their twips twins,
+   *  set by an edit in characters (the parser never sets it: it fills charIndents) */
+  indentChars?: CharIndents
+  /** spacing in hundredths of a line to write on a rebuilt w:spacing next to its twips
+   *  twins, set by an edit in lines (the parser never sets it: it fills linesInForce) */
+  spacingLines?: SpacingLines
+  /** the nonzero line values (style chain under direct) spaceBefore / spaceAfter were
+   *  resolved from. Parse-side only: a save that rebuilds w:spacing keeps the unchanged
+   *  ones and cancels the rest with `*Lines="0"`, like charIndents. */
+  linesInForce?: SpacingLines
   /** space above the paragraph in twips (w:spacing w:before) */
   spaceBefore?: number
   /** space below the paragraph in twips (w:spacing w:after) */
@@ -2071,6 +2086,8 @@ export interface StyleDisplay {
   /** character-unit indents from the style definition; their twips value depends
    *  on each paragraph's text, so the parser resolves them per paragraph */
   indentChars?: CharIndents
+  /** w:beforeLines / w:afterLines from the style definition (zeros kept); resolved per paragraph */
+  spacingLines?: SpacingLines
   /** F1: keepNext from style definition */
   keepNext?: boolean
   /** keepLines from style definition */

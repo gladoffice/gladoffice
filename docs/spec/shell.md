@@ -4458,7 +4458,13 @@ the Inter Latin slice, once, before their CSS`.
   it (90°, 50%, 1.5×), in the field (the room `UnitBox` keeps before the unit) and wherever a
   value is written with its unit in text. The symbols are the same in every UI language and
   are never translated: pt, px, cm, mm, in, pi, em, °, %, s, ms, × (a label that only
-  repeated the unit, such as "Size (pt)", drops it). Typing a
+  repeated the unit, such as "Size (pt)", drops it). The one exception is Docs' characters
+  and lines (owner decision, 2026-12-10): `ch` and `line` in every language but Chinese,
+  Japanese and Korean, which show the words Word's Paragraph dialog uses there (the
+  character and line words of Simplified and Traditional Chinese, Japanese and Korean); one
+  table holds them (`CJK_LABELS` and `unitLabel` in `packages/ui/src/units.ts`), so a
+  change of wording is one line, and every one of them parses when typed
+  (docs-format-dialogs-ui.md, Indents in characters, spacing in lines). Typing a
   value with a unit converts it to the field's unit, with or without a space: `16px`,
   `12 px`, `0.5cm`, `12pt`, `12` with the Chinese point word, `1in`, `2,5 cm`,
   and the localized unit words a user may type (Chinese, Japanese, Korean, Russian, Hebrew,

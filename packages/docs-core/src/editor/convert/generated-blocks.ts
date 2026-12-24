@@ -23,6 +23,7 @@ import type { PmMark, PmNode } from '../convert'
 import { WRAPPER_MARKS } from './to-pm-inline'
 import { indentSame, normalizedFormat } from './signatures'
 import { stripTrackMarker } from '../revision-fields'
+import { unitsFormat } from '../para-units'
 
 /**
  * High-fidelity pPr passthrough for in-place paragraph edits: text-only edits
@@ -41,13 +42,13 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     // indents: an indent edit must also write their cancel attributes
     // (w:firstLineChars="0"…), which only mergePPrFormat knows how to do —
     // the generator's plain rebuild would let the style indent win on reload
-    if (
-      !original.format?.charIndents ||
-      !structureSame ||
-      generated.type !== 'paragraph' ||
-      indentSame(original.format, generated.format)
-    )
-      return
+    const { charIndents, linesInForce, spaceBefore, spaceAfter } = original.format ?? {}
+    const chars = charIndents && !indentSame(original.format, generated.format)
+    // the same for the style's line spacing (w:beforeLines…) against an edit in points
+    const lines =
+      linesInForce &&
+      (spaceBefore !== generated.format?.spaceBefore || spaceAfter !== generated.format?.spaceAfter)
+    if ((!chars && !lines) || !structureSame || generated.type !== 'paragraph') return
     let built = mergePPrFormat('', generated.format, original.format)
     if (generated.pPrChange) built = setPPrChange(built, generated.pPrChange)
     generated.rawPPr = built
@@ -103,6 +104,7 @@ export function nodeFormat(node: PmNode): ParaFormat | undefined {
     format.indentFirstLine = Number(node.attrs.indentFirstLine)
   if (node.attrs?.spaceBefore != null) format.spaceBefore = Number(node.attrs.spaceBefore)
   if (node.attrs?.spaceAfter != null) format.spaceAfter = Number(node.attrs.spaceAfter)
+  if (node.attrs?.paraUnits) Object.assign(format, unitsFormat(node.attrs))
   if (node.attrs?.spaceBeforeAuto != null)
     format.spaceBeforeAuto = node.attrs.spaceBeforeAuto as boolean
   if (node.attrs?.spaceAfterAuto != null)

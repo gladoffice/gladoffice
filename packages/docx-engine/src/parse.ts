@@ -197,6 +197,8 @@ import {
   ptabDisplayStops,
   rawPPrOf,
   resolveCharIndents,
+  resolveLineSpacing,
+  spacingLinesOf,
   type CharUnits,
   rubyFragmentsOf,
   rubyPartText,
@@ -2198,6 +2200,16 @@ function buildTextParagraph(
   // list item?
   const listRef = listRefOf(ctx, pPr, styleId)
   format = withCharIndents(format, ctx, pNode, pPr, styleId, runs, { list: !!listRef, docOffset })
+  // a line value from the style chain stays in force under a direct twips w:before,
+  // as a style's *Chars does under a direct w:firstLine; only a *Lines attribute replaces it
+  format = resolveLineSpacing(
+    format,
+    {
+      ...(styleId ? ctx.styles.get(styleId) : ctx.defaultParaStyle)?.display?.spacingLines,
+      ...spacingLinesOf(pPr && findChild(pPr, 'w:spacing')),
+    },
+    docOffset !== undefined ? ctx.sectionAt?.(docOffset).docGrid : undefined,
+  )
   const markSz = listRef ? emptyParaSizeHalfPoints(pNode, pPr, true) : undefined
   if (markSz) format = { ...(format ?? {}), markSizeHalfPoints: markSz }
   /** extra revision fields shared across all return paths */

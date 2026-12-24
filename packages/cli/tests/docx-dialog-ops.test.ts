@@ -61,6 +61,30 @@ describe('docs apply dialog fields', () => {
   )
 
   it(
+    'docs apply writes indents in characters and spacing in lines',
+    async () => {
+      // docs/spec/docs-format-dialogs-ui.md, Indents in characters, spacing in lines
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'First paragraph.\n')
+      const r = await apply(dir, docx, [
+        {
+          op: 'setParagraphFormat',
+          target: { blockIndexes: [0] },
+          indentFirstLine: '2ch',
+          spaceAfter: '0.5line',
+        },
+      ])
+      expect(r.code, r.stdout).toBe(0)
+      const first = documentXml(docx)
+        .match(/<w:p\b[\s\S]*?<\/w:p>/g)!
+        .find((p) => /paragraph\./.test(p))!
+      expect(first).toContain('w:firstLineChars="200"')
+      expect(first).toContain('w:afterLines="50"')
+    },
+    T,
+  )
+
+  it(
     'docs apply findReplace takes whole words and regular expressions',
     async () => {
       const dir = tempDir()

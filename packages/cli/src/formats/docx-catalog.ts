@@ -127,6 +127,7 @@ const CONTENT_NOTES: Record<ContentTool, string> = {
 const EXAMPLES: Record<string, string[]> = {
   setParagraphFormat: [
     '{"op":"setParagraphFormat","target":{"blockIndexes":[1]},"spaceAfter":"12pt","lineSpacing":1.15,"indentFirstLine":"0.5cm"}',
+    '{"op":"setParagraphFormat","target":{"nodeType":"paragraph"},"indentFirstLine":"2ch","spaceBefore":"0.5line"}',
   ],
   setFont: ['{"op":"setFont","target":{"nodeType":"heading"},"color":"#1F4E79","fontSize":20}'],
   insertTableRow: ['{"op":"insertTableRow","target":{"nodeType":"table"},"row":0,"count":2}'],

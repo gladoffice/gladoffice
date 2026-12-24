@@ -5,6 +5,7 @@ import type { StyleInfo } from '@gladoffice/docx-engine'
 import { closeHistory } from '@tiptap/pm/history'
 import { alignAttrFor, effectiveBidi } from '@gladoffice/docs-core/editor/direction'
 import { runUiOps, type Op } from '@gladoffice/docs-core/ai/ops'
+import type { ParaUnits } from '@gladoffice/docs-core/editor/para-units'
 import { activeParaAttrs } from './style-actions'
 import {
   lineSpacingAttrs,
@@ -54,11 +55,39 @@ export interface ParagraphDraft {
   indentLeft: number
   indentRight: number
   special: SpecialState
+  /** in `spaceUnits` (pt, or lines: docs-format-dialogs-ui.md, Indents in characters, spacing in lines) */
   spaceBefore: number
   spaceAfter: number
+  spaceUnits: Record<'spaceBefore' | 'spaceAfter', 'pt' | 'line'>
+  /** indent fields in characters (the field shows `ch`); absent = the length field */
+  chars: Partial<Record<'indentLeft' | 'indentRight' | 'special', number>>
   flags: Record<FlagKey, boolean>
 }
-export type ParagraphField = Exclude<keyof ParagraphDraft, 'flags'> | FlagKey
+export type ParagraphField =
+  Exclude<keyof ParagraphDraft, 'flags' | 'spaceUnits' | 'chars'> | FlagKey
+
+/** the indent fields the paragraph holds in characters */
+function charsDraft(attrs: Record<string, unknown>): ParagraphDraft['chars'] {
+  const units = attrs.paraUnits as ParaUnits | null
+  const first = Number(attrs.indentFirstLine) || 0
+  const out: ParagraphDraft['chars'] = {}
+  if (units?.left && units.left[1] === Number(attrs.indentLeft))
+    out.indentLeft = units.left[0] / 100
+  if (units?.right && units.right[1] === Number(attrs.indentRight))
+    out.indentRight = units.right[0] / 100
+  if (units?.firstLine && units.firstLine[1] === first) out.special = units.firstLine[0] / 100
+  if (units?.hanging && units.hanging[1] === -first) out.special = units.hanging[0] / 100
+  return out
+}
+
+/** a spacing side the paragraph holds in lines, as the field shows it */
+function spaceDraft(attrs: Record<string, unknown>, key: 'spaceBefore' | 'spaceAfter') {
+  const units = attrs.paraUnits as ParaUnits | null
+  const side = units?.[key === 'spaceBefore' ? 'before' : 'after']
+  return side && side[1] === Number(attrs[key])
+    ? { value: side[0] / 100, unit: 'line' as const }
+    : { value: (Number(attrs[key]) || 0) / 20, unit: 'pt' as const }
+}
 export function paragraphDraft(editor: Editor, styles?: Map<string, StyleInfo>): ParagraphDraft {
   const attrs = activeParaAttrs(editor)
   const style =
@@ -72,8 +101,13 @@ export function paragraphDraft(editor: Editor, styles?: Map<string, StyleInfo>):
     indentLeft: Number(attrs.indentLeft) || 0,
     indentRight: Number(attrs.indentRight) || 0,
     special: specialFromFirstLine(attrs.indentFirstLine),
-    spaceBefore: (Number(attrs.spaceBefore) || 0) / 20,
-    spaceAfter: (Number(attrs.spaceAfter) || 0) / 20,
+    spaceBefore: spaceDraft(attrs, 'spaceBefore').value,
+    spaceAfter: spaceDraft(attrs, 'spaceAfter').value,
+    spaceUnits: {
+      spaceBefore: spaceDraft(attrs, 'spaceBefore').unit,
+      spaceAfter: spaceDraft(attrs, 'spaceAfter').unit,
+    },
+    chars: charsDraft(attrs),
     flags: Object.fromEntries(
       FLAG_KEYS.map((key) => [key, resolvedFlag(attrs, key, style)]),
     ) as Record<FlagKey, boolean>,
@@ -90,11 +124,25 @@ export function applyParagraphDraft(
   const changed = (key: ParagraphField) => touched.has(key)
   const attrs: Record<string, unknown> = {}
   if (changed('line')) Object.assign(attrs, lineSpacingAttrs(draft.line))
-  if (changed('indentLeft')) attrs.indentLeft = draft.indentLeft
-  if (changed('indentRight')) attrs.indentRight = draft.indentRight
-  if (changed('special')) attrs.indentFirstLine = firstLineFromSpecial(draft.special)
-  if (changed('spaceBefore')) attrs.spaceBefore = Math.round(draft.spaceBefore * 20)
-  if (changed('spaceAfter')) attrs.spaceAfter = Math.round(draft.spaceAfter * 20)
+  // a field in characters or lines goes through setParagraphFormat, which resolves and records them
+  const inLines: Record<string, string> = {}
+  for (const key of ['indentLeft', 'indentRight'] as const) {
+    if (!changed(key)) continue
+    const chars = draft.chars[key]
+    if (chars !== undefined) inLines[key] = `${chars}ch`
+    else attrs[key] = draft[key]
+  }
+  if (changed('special')) {
+    const chars = draft.chars.special
+    if (chars !== undefined && draft.special.special !== 'none')
+      inLines.indentFirstLine = `${draft.special.special === 'hanging' ? -chars : chars}ch`
+    else attrs.indentFirstLine = firstLineFromSpecial(draft.special)
+  }
+  for (const key of ['spaceBefore', 'spaceAfter'] as const) {
+    if (!changed(key)) continue
+    if (draft.spaceUnits[key] === 'line') inLines[key] = `${draft[key]}line`
+    else attrs[key] = Math.round(draft[key] * 20)
+  }
   for (const key of FLAG_KEYS) if (changed(key)) attrs[key] = draft.flags[key]
   const targets = new Map<number, { pos: number; attrs: Record<string, unknown>; image: boolean }>()
   for (const range of editor.state.selection.ranges) {
@@ -119,6 +167,8 @@ export function applyParagraphDraft(
       : attrs
     if (Object.keys(own).length)
       ops.push({ op: 'setParagraphAttrs', target: { range }, attrs: own })
+    if (!target.image && Object.keys(inLines).length)
+      ops.push({ op: 'setParagraphFormat', target: { range }, ...inLines })
     if (!target.image && changed('outline'))
       ops.push({ op: 'setOutlineLevel', target: { range }, level: draft.outline })
   }

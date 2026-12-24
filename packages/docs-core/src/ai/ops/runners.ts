@@ -11,6 +11,7 @@ import { charSpacingAttrs, setTextStyleWithScale } from '../../editor/font-dialo
 import { dirFlipAttrs, effectiveBidi } from '../../editor/direction'
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
 import { parseTwips } from '../lengths'
+import { charLineAttrs, parseCharLine, type ParaUnits } from '../../editor/para-units'
 import { runPictureView, setPictureAttrs } from '../../editor/run-picture'
 import { loadedPlace } from '../more-op-catalog'
 import { PARA_KEYS, PARA_LENGTH_KEYS, PICTURE_WRAPS, present, normalizeHex } from './validate'
@@ -43,6 +44,7 @@ function applyParagraphPatch(
   imageAlign?: unknown,
   direction?: 'ltr' | 'rtl',
   touched = new Set<number>(),
+  perParagraph?: (node: PmDocNode, blockIndex: number) => Record<string, unknown>,
 ): OpResult {
   const { tr, ctx, sel } = env
   const target = targetOf(op)
@@ -70,7 +72,11 @@ function applyParagraphPatch(
         direction !== undefined &&
         p.node.attrs.bidi !== undefined &&
         effectiveBidi(p.node.attrs) !== bidi
-      const attrs = { ...(flip ? dirFlipAttrs(p.node.attrs, bidi) : p.node.attrs), ...patch }
+      const attrs = {
+        ...(flip ? dirFlipAttrs(p.node.attrs, bidi) : p.node.attrs),
+        ...patch,
+        ...perParagraph?.(p.node, b.index),
+      }
       const dirty = Object.keys(attrs).some((k) => attrs[k] !== p.node.attrs[k])
       if (!dirty) continue
       tr.setNodeMarkup(p.pos, undefined, changedAttrs(ctx, attrs))
@@ -201,8 +207,18 @@ export function runSetFont(op: Op, env: RunEnv): OpResult {
   return { op: 'setFont', matched: matched.length, changed, skippedProtected }
 }
 
+type LengthKey = (typeof PARA_LENGTH_KEYS)[number]
+const SIDES_OF: Record<LengthKey, (keyof ParaUnits)[]> = {
+  indentLeft: ['left'],
+  indentRight: ['right'],
+  indentFirstLine: ['firstLine', 'hanging'],
+  spaceBefore: ['before'],
+  spaceAfter: ['after'],
+}
+
 export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
   const patch: Record<string, unknown> = {}
+  const unitKeys = new Map<LengthKey, NonNullable<ReturnType<typeof parseCharLine>>>()
   for (const k of present(op, PARA_KEYS)) {
     if (k === 'direction' || k === 'outlineLevel') continue
     if (k === 'shadingFill') patch.shadingFill = normalizeHex(op.shadingFill, op.op, 'shadingFill')
@@ -224,15 +240,39 @@ export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
     else if (k === 'dropCap') {
       const d = op.dropCap as { type: string; lines?: number } | null
       patch.dropCap = d ? JSON.stringify({ type: d.type, lines: d.lines ?? 3 }) : null
-    } else if ((PARA_LENGTH_KEYS as readonly string[]).includes(k))
-      patch[k] = op[k] == null ? null : parseTwips(op[k])
-    else patch[k] = op[k] ?? null
+    } else if ((PARA_LENGTH_KEYS as readonly string[]).includes(k)) {
+      const unit = parseCharLine(op[k])
+      if (unit) unitKeys.set(k as LengthKey, unit)
+      else patch[k] = op[k] == null ? null : parseTwips(op[k])
+    } else patch[k] = op[k] ?? null
   }
   const direction = op.direction as 'ltr' | 'rtl' | undefined
   // the passes may change different paragraphs; neither moves one (attrs and node type only),
   // so a position written by both is one paragraph
   const touched = new Set<number>()
-  const result = applyParagraphPatch(env, op, patch, undefined, direction, touched)
+  const lengthKeys = PARA_LENGTH_KEYS.filter((k) => op[k] !== undefined)
+  // characters and lines resolve per paragraph: a first-line character is its first run's
+  // size, a left or right one Normal's, a line its section's grid pitch
+  const perParagraph = lengthKeys.length
+    ? (node: PmDocNode, blockIndex: number) => {
+        const units: ParaUnits = { ...((node.attrs.paraUnits as ParaUnits | null) ?? {}) }
+        const out: Record<string, unknown> = {}
+        const scale = {
+          normalHalfPoints: env.ctx.normalSizeHalfPoints,
+          lineTwips: env.ctx.lineUnitTwips?.(blockIndex) ?? undefined,
+        }
+        for (const k of lengthKeys) {
+          for (const side of SIDES_OF[k]) delete units[side]
+          const unit = unitKeys.get(k)
+          if (unit) Object.assign(out, charLineAttrs(node, k, unit, units, scale))
+        }
+        const before = (node.attrs.paraUnits as ParaUnits | null) ?? null
+        const next = Object.keys(units).length ? units : null
+        out.paraUnits = JSON.stringify(next) === JSON.stringify(before) ? before : next
+        return out
+      }
+    : undefined
+  const result = applyParagraphPatch(env, op, patch, undefined, direction, touched, perParagraph)
   if (op.outlineLevel === undefined) return result
   // the dialog's Outline level: a body paragraph becomes an outline-only heading (and back)
   runSetOutlineLevel({ ...op, level: op.outlineLevel }, env, touched)

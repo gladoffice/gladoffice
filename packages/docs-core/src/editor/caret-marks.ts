@@ -67,6 +67,7 @@ export const PARA_FORMAT_ATTRS = [
   'indentFirstLine',
   'spaceBefore',
   'spaceAfter',
+  'paraUnits',
   'spaceBeforeAuto',
   'spaceAfterAuto',
   'contextualSpacing',

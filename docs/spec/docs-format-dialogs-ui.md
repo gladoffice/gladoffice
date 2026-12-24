@@ -43,6 +43,66 @@ Explicitly selecting or entering the displayed value applies it to every selecte
 paragraph, even when it matches the active paragraph or the user changed it and
 then restored it. Untouched fields and individual pagination flags stay unchanged.
 
+### Indents in characters, spacing in lines (Beta; owner 2026-12-05)
+
+CJK documents say "first line 2 characters" and "1 line before": `w:ind`
+`w:leftChars`, `w:rightChars`, `w:firstLineChars`, `w:hangingChars` and `w:spacing`
+`w:beforeLines`, `w:afterLines`, in hundredths of a character or a line. GladOffice
+keeps them as such on open, edit and save:
+
+- **Layout.** A character indent supersedes its twips twin; first line and hanging
+  count the first text run's size, left and right the Normal style's (Word for Mac
+  probe 2026-09-02, `packages/docx-engine/tests/char-unit-indents.test.ts`). A line
+  value overrides its twips twin (ECMA-376 Part 1, 17.3.1.33 `spacing`); one line
+  is the section's `w:docGrid` `w:linePitch` when the grid is `lines` or
+  `linesAndChars` (17.6.5 `docGrid`), otherwise 240 twips (12 pt, the single line
+  LibreOffice's DOCX import uses for `beforeLines`, `writerfilter` DomainMapper).
+  A zero in either unit is Word's "not in this unit" marker and leaves the twips
+  value in force. The 12 pt fallback and the grid pitch are not yet probed in Word
+  (TODO). Line values layer through the style chain per side; only a `…Lines`
+  attribute replaces an inherited one (a direct twips `w:before` does not), as with
+  character indents (not probed in Word).
+- **Save.** An unedited paragraph keeps its bytes. An edit keeps every unit it did
+  not change: a component whose twips value is unchanged is written again in
+  characters or lines next to its twips twin; a component the user set in points
+  is written in twips with the explicit `…Chars="0"` / `…Lines="0"` Word writes, so
+  the value from the style chain no longer wins. An edit in characters or lines
+  (`indentChars`, `spacingLines` in the paragraph format) writes those attributes
+  and their resolved twips; the sides it does not set keep the file's units, side
+  by side. An op sizes the twips the way the parser does: a first-line character is
+  the first run's size (else Normal's), a left or right one Normal's, a line the
+  section's grid pitch; the hosts pass Normal's size and the grid.
+- **Dialog and ops.** The Paragraph dialog's indent fields can switch between the
+  length unit and characters, the spacing fields between pt and lines. The unit is
+  written in the field like any other unit, with the one CJK exception (shell.md,
+  Units inside number fields): `ch` and `line`, or Word's words for them in Chinese,
+  Japanese and Korean UIs. Typing a value in the other unit (`2ch`, `1 line`, a
+  CJK word, or a length in a field in characters) switches the field. A paragraph
+  whose file holds a side in characters or lines shows it in points until it is
+  set in characters or lines in this session (TODO.md). The agent ops and the CLI
+  and MCP accept the same values (`"2ch"`, `"1line"`), at most 100 of either, as the
+  dialog's fields do.
+
+Acceptance criteria (test names):
+
+- `a paragraph indented in characters keeps w:firstLineChars through an edit and a save`
+- `a line is 12 pt without a line grid and the grid pitch with one`
+- `a line value overrides its twips twin and a zero leaves the twips in force`
+- `an edit in points cancels the character unit it replaces`
+- `an edit in characters and lines writes them next to their twips twins`
+- `an unedited paragraph keeps every character and line attribute byte for byte`
+- `setParagraphFormat in characters and lines saves w:firstLineChars and w:beforeLines`
+- `a later edit in points replaces the characters`
+- `characters set where the twips are the same already are saved`
+- `docs apply writes indents in characters and spacing in lines`
+- `an edit of one side in characters or lines keeps the other sides in theirs`
+- `an op on one side keeps the file other sides in characters and lines`
+- `an edit keeps an unchanged style line value and cancels a changed one`
+- `an op in characters and lines sizes the paragraph with Normal and the section grid`
+- `the Paragraph dialog sets spacing in lines and shows it in lines again`
+- `the Paragraph dialog sets indents in characters and shows them in characters again`
+- `characters and lines show as Word writes them in Chinese, Japanese and Korean only`
+
 Each dialog captures the active editor and selection when opened. A changed
 selection, document, active editor, read-only state or destroyed editor fences
 late writes. Controls become disabled when the captured edit is no longer valid.

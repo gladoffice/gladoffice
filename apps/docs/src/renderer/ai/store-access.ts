@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
+import { normalSizeOf } from '@gladoffice/docs-core/editor/para-units'
 import {
   type StyleUpsert,
   applyPageNumType,
@@ -271,6 +272,9 @@ function accesses(
     extras: {
       // apply_ops { id } targets: the opened file's paragraph ids (agent-editors.md, Docs block ids)
       paraIdOf: (docxIndex) => paraIdsOf(file.doc?.parsed.blocks)(docxIndex),
+      get normalSizeHalfPoints() {
+        return file.doc ? normalSizeOf(file.doc.parsed) : undefined
+      },
       // pending list numbering, carried by the run's store step (docs-shared-agent.md, List numbering)
       lists: {
         parsed: () => file.doc?.parsed.numbering,
