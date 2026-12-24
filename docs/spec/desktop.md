@@ -696,9 +696,11 @@ comparison table:
   **Clear all data…** asks the same confirmation, then the page clears its storage and the
   app turns local agents off and stops them (their settings back to the defaults,
   docs/spec/ai-acp.md), deletes the keychain's AI entry, the update setting and any downloaded installer,
-  the granted paths, the dialogs' last folder ([Dialog start folder](#dialog-start-folder))
-  and every bit of Chromium's web data (`clear_app_data`, with `clearStorageData()`), and Home
-  reloads.
+  the granted paths, the dialogs' last folder ([Dialog start folder](#dialog-start-folder)),
+  every bit of Chromium's web data (`clear_app_data`, with `clearStorageData()`) and the words
+  the user added to the spelling dictionary, which Chromium keeps apart from it
+  (`e2e/desktop/clear-data.spec.ts`: `Clear all data forgets the words added to the
+dictionary`), and Home reloads.
 - **How to uninstall**, for the running package: Windows, Settings › Apps › Installed apps
   › GladOffice › Uninstall; `.deb`, `sudo apt remove gladoffice`; AppImage, delete the
   file (all three for a build of unknown kind).

@@ -535,6 +535,9 @@ function serveCommands(
       await native.clear_app_data()
       await session.defaultSession.clearStorageData()
       await session.defaultSession.clearCache()
+      // neither clears the words the person added to the spelling dictionary
+      for (const word of await session.defaultSession.listWordsInSpellCheckerDictionary())
+        session.defaultSession.removeWordFromSpellCheckerDictionary(word)
       await offline?.remove()
       await offline?.setNoNetwork(false)
       spellingNetwork(session.defaultSession, true)
