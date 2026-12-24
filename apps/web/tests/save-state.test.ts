@@ -576,6 +576,63 @@ it('a tab that stays open once its recovery copy was removed gets one again', as
   expect(f.autosave.put).toHaveBeenLastCalledWith(copyOf(2))
 })
 
+it('unsaved work that goes on in a reopened tab is in a recovery copy at every moment', async () => {
+  const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
+  const { tab, editor } = await mounted(file('deck', 'Deck.docx'))
+  editor.edit()
+  await workspace.autosave(tab)
+  f.autosave.put.mockClear()
+  // an edit made while the new copy is stored: the tab stays, and so does its work
+  const rev = tab.editRev
+  const canClose = () => tab.editRev <= rev
+  f.autosave.put.mockImplementationOnce(async () => editor.edit())
+  const cleaned = file('cleaned', 'Deck.docx', [9])
+  expect(await reopenUnsaved(tab, cleaned, { carried: true, canClose })).toBeUndefined()
+  await vi.waitFor(() =>
+    expect(f.autosave.put).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: 'deck', bytes: new Uint8Array([2]) }),
+    ),
+  )
+  const next = (await reopenUnsaved(tab, cleaned, { carried: true }))!
+  expect(f.autosave.put).toHaveBeenLastCalledWith(
+    expect.objectContaining({ id: 'deck', name: 'Deck.docx', bytes: new Uint8Array([9]) }),
+  )
+  expect(f.autosave.remove).not.toHaveBeenCalled()
+  expect([next.dirty, next.opens?.bytes]).toEqual([true, new Uint8Array([9])])
+  // its own from now on: a Save removes it
+  await workspace.mountInPage(next, document.createElement('div'), async () => ({
+    mountEditor: async () => ({ save: async () => cleaned, dispose: vi.fn() }),
+  }))
+  expect(await workspace.saveTab(next)).toBe(true)
+  expect(f.autosave.remove).toHaveBeenCalledOnce()
+})
+
+it("a linked tab's recovery copy goes only once its document has one with the edit", async () => {
+  const host = await mounted(file('report', 'Report.docx'))
+  const { tab, editor } = await mounted(file('picture', 'photo.png', [2]), { kind: 'image' })
+  editor.edit()
+  await workspace.autosave(tab)
+  f.autosave.put.mockClear()
+  host.editor.context.openLinked!(file('part', 'photo.png'), {
+    label: 'photo.png',
+    save: async () => {
+      host.editor.edit()
+      return 'saved'
+    },
+  })
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(3))
+  tab.link = workspace.workspace.tabs[2]!.link
+  // the document cannot be copied now: the picture's copy is all there is
+  f.autosave.put.mockRejectedValueOnce(new Error('denied'))
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await vi.waitFor(() => expect(f.autosave.put).toHaveBeenCalledOnce())
+  expect(f.autosave.remove).not.toHaveBeenCalled()
+  editor.edit()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await vi.waitFor(() => expect(f.autosave.remove).toHaveBeenCalledOnce())
+  expect(f.autosave.put).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'report' }))
+})
+
 it('a refused save keeps the file and its notice offers Save As', async () => {
   const { tab, editor } = await mounted(file('book', 'Book.docx'))
   editor.edit()

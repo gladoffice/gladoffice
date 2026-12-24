@@ -246,16 +246,18 @@ export function autosaveWhenIdle(tab: Tab, wanted: () => boolean): void {
   )
 }
 
+/** `captured` as the tab's recovery copy: what its next Save asks first stays so when restored. */
+export const recoveryCopy = (tab: Tab, captured: OfficeFile): OfficeFile => ({
+  ...captured,
+  ...(tab.saveAsFirst ? { saveAsFirst: true as const } : {}),
+  ...(tab.baseDigest ? { base: tab.baseDigest } : {}),
+})
+
 async function persistRecovery(tab: Tab): Promise<void> {
   try {
     const captured = await serialize(tab, true)
     if (tab.closed) return
-    // a tab that never saves over its file unasked stays so when restored from this copy
-    const file = {
-      ...captured,
-      ...(tab.saveAsFirst ? { saveAsFirst: true as const } : {}),
-      ...(tab.baseDigest ? { base: tab.baseDigest } : {}),
-    }
+    const file = recoveryCopy(tab, captured)
     await platform.autosave.put(file)
     // a separate record: never the tab's own file (docs/spec/shell.md, Save state)
     tab.recoveryFile = file
