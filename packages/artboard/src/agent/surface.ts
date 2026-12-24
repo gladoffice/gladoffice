@@ -395,12 +395,8 @@ export function createArtboardAgentSurface(
   const fitted = <R extends KeepResult>(run: (measurer?: LineMeasurer) => R | null) =>
     keepFitted((measurer) => (store.masterView ? null : run(measurer)))
   /** Install `next` (from immer on the current document) as one history step. */
-  const install = (next: ArtboardDocument, settled = false) => {
-    if (!store.replaceDocument(next, { settled })) return false
-    // an edit that removed pages (removePage, removeSection) keeps a page on show
-    if (store.pageIndex >= store.doc.pages.length) store.setPageIndex(store.doc.pages.length - 1)
-    return true
-  }
+  const install = (next: ArtboardDocument, settled = false) =>
+    store.replaceDocument(next, { settled })
   /** Run one store change and count it in the run's history steps (`whole`: it came in whole) */
   const edit = (runId: string, change: () => boolean, whole = false) => {
     const before = store.doc
@@ -415,7 +411,6 @@ export function createArtboardAgentSurface(
     // forget runs whose start left the history for good (a new document, the history limit)
     const live = new Set([...store.past, ...store.future, store.doc])
     for (const [id, entry] of runs) if (id !== runId && !live.has(entry.first)) runs.delete(id)
-    // a change merged into a user's gesture has no history step of its own
     const stepped = store.past !== past && store.past.at(-1) === before
     runs.set(runId, {
       first: previous?.first ?? before,
@@ -1413,6 +1408,8 @@ export function createArtboardAgentSurface(
       if (!entry) return 'gone'
       if (store.masterView)
         throw new AgentSurfaceError('forbidden', 'Close Slide Master view before undoing.')
+      // else Undo steps back in the open text box only
+      endGestures(store)
       if (entry.split || store.gestureChanged() || !latest(entry)) return 'not-latest'
       for (let k = 0; k < entry.steps; k++) store.undo()
       runs.delete(runId)

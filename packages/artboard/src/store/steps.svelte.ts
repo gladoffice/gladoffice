@@ -135,14 +135,34 @@ export class Steps {
     this.split()
     const { gestureStart, session } = this
     this.gestureStart = null
-    const done = change()
-    if (gestureStart && this.session === session) this.gestureStart = this.doc
-    return done
+    try {
+      return change()
+    } finally {
+      if (gestureStart && this.session === session) this.gestureStart = this.doc
+    }
+  }
+
+  /** back to the document before the open gesture; one saved meanwhile is unsaved again */
+  protected takeBack() {
+    if (this.gestureChanged()) this.dirty = true
+    this.doc = this.gestureStart ?? this.doc
+  }
+
+  /** the page on show stays on show; one that goes takes the open session with it */
+  #followPage(next: ArtboardDocument) {
+    const shown = this.doc.pages[this.pageIndex]?.id
+    if (next.pages[this.pageIndex]?.id === shown) return
+    const at = next.pages.findIndex((page) => page.id === shown)
+    this.pageIndex = at < 0 ? clamp(this.pageIndex, 0, next.pages.length - 1) : at
+    if (at >= 0) return
+    this.selection = []
+    this.clearModes()
   }
 
   /** the document becomes `next`: by an edit (`own`: the open session's), or `quiet`ly, no edit */
   protected commit(next: ArtboardDocument, quiet: boolean, own: boolean) {
     const before = this.doc
+    this.#followPage(next)
     if (quiet) {
       // no part of a gesture that changed nothing yet; derived data never flips `dirty`
       if (this.gestureStart === before) this.gestureStart = next

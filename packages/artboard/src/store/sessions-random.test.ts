@@ -48,9 +48,11 @@ function play(seed: number) {
     if (open.start !== from) push(open.start)
     open = { ...open, start: from, undo: [], redo: [], joins: false }
   }
-  const boxId = () => `box${editor.pageIndex}`
-  const textId = () => `text${editor.pageIndex}`
+  const idOf = (type: string) => editor.page.elements.find((el) => el.type === type)?.id ?? 'none'
+  const boxId = () => idOf('shape')
+  const textId = () => idOf('text')
   const has = (id: string) => !!findElement(editor.page, id)
+  const anyPage = () => random(editor.doc.pages.length)
   let count = 0
   const move = () => editor.updateElements([boxId()], { x: ++count }, { transient: true })
   /** `edit` is a step of its own beside whatever is open */
@@ -69,6 +71,24 @@ function play(seed: number) {
     else editor.stopTextEdit()
     split(now())
     open = null
+  }
+  /** the document once the open text session ends: an emptied box goes */
+  const ended = () => {
+    const { doc, editingTextId: id } = editor
+    const box = id && findElement(editor.page, id)
+    if (!box || box.type !== 'text' || box.text.trim()) return now()
+    const pages = doc.pages.map((p) => ({ ...p, elements: p.elements.filter((e) => e !== box) }))
+    return serializeDoc({ ...doc, pages })
+  }
+  /** a page command ends the text session, then is a step of its own */
+  const pageCommand = (command: () => void) => {
+    if (open?.kind === 'drag') return
+    const [was, before] = [now(), ended()]
+    command()
+    if (now() === was) return
+    split(before)
+    open = null
+    push(before)
   }
   /** a change of the text being typed */
   const inText = (edit: () => void, typed: boolean) => {
@@ -130,14 +150,25 @@ function play(seed: number) {
     ai: () =>
       beside(() =>
         editor.apart(() =>
-          editor.mapDocument((d) => void (d.pages[random(2)]!.notes = `note ${++count}`)),
+          editor.mapDocument((d) => void (d.pages[anyPage()]!.notes = `note ${++count}`)),
         ),
       ),
+    aiRemove() {
+      if (editor.doc.pages.length < 2) return
+      const at = anyPage()
+      const shown = editor.page.id
+      const gone = at === editor.pageIndex
+      beside(() => editor.apart(() => editor.mapDocument((d) => void d.pages.splice(at, 1))))
+      if (!gone) expect(editor.page.id).toBe(shown)
+      else if (open?.kind === 'text') open = null
+    },
+    deletePage: () => pageCommand(() => editor.deletePage(anyPage())),
+    movePage: () => pageCommand(() => editor.movePage(anyPage(), anyPage())),
+    duplicatePage: () => pageCommand(() => editor.duplicatePage(anyPage())),
     blur: end,
     page() {
       if (open?.kind === 'drag') return
-      const to = 1 - editor.pageIndex
-      editor.setPageIndex(to)
+      editor.setPageIndex(anyPage())
       split(now())
       open = null
     },
@@ -202,6 +233,7 @@ function play(seed: number) {
     const expected = history ? (target(name) ?? now()) : null
     actions[name]!()
     if (expected !== null) expect(now(), where).toBe(expected)
+    expect(editor.page, where).toBeDefined()
     expect(editor.past.length, where).toBe(past.length)
     expect(editor.future.length, where).toBe(future.length)
     expect(editor.editingTextId !== null, where).toBe((open as Open | null)?.kind === 'text')

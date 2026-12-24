@@ -244,6 +244,70 @@ describe('edits beside an open session', () => {
   })
 })
 
+describe('a page command during a session', () => {
+  it.each([
+    ['a slide deleted', () => editor.deletePage(0), 1],
+    ['a slide duplicated', () => editor.duplicatePage(1), 3],
+    ['a slide moved', () => editor.movePage(1, 0), 2],
+    ['a slide added', () => editor.addPage(), 3],
+  ])('%s ends the session first, each its own step', (_, command, pages) => {
+    editor.setPageIndex(1)
+    editor.addElements([createText({ id: 'last', text: 'Last' })])
+    const before = steps()
+    editor.startTextEdit('last')
+    type('Last words', 'last')
+    command()
+    expect([editor.editingTextId, editor.doc.pages.length, steps()]).toEqual([
+      null,
+      pages,
+      before + 2,
+    ])
+    expect(editor.page).toBeDefined()
+    editor.undo()
+    expect([editor.doc.pages.length, find<TextElement>('last')!.text]).toEqual([2, 'Last words'])
+    editor.undo()
+    expect(find<TextElement>('last')!.text).toBe('Last')
+  })
+})
+
+it('a crop saved while open and then cancelled is unsaved', () => {
+  editor.addElements([createImage({ id: 'pic', src: 'data:,x', width: 100, height: 100 })])
+  editor.startCrop('pic')
+  editor.updateElements(['pic'], { cropScale: 2 })
+  editor.markSaved()
+  editor.stopCrop(true)
+  expect([find<ImageElement>('pic')!.cropScale === 2, editor.dirty]).toEqual([false, true])
+  editor.markSaved()
+  editor.startCrop('pic')
+  editor.stopCrop(true)
+  expect(editor.dirty).toBe(false)
+})
+
+it('a linked change that lands during a drag is its own step', () => {
+  editor.beginGesture()
+  move(20)
+  editor.mapApart((doc) => void (doc.pages[1]!.name = 'Late'))
+  move(30)
+  editor.endGesture()
+  expect(steps()).toBe(4)
+  editor.undo()
+  expect([x(), editor.doc.pages[1]!.name]).toEqual([20, 'Late'])
+})
+
+it('an AI edit that fails leaves the typing after it one step', () => {
+  editor.startTextEdit('text')
+  type('Hello y')
+  const refuse = () => {
+    throw new Error('refused')
+  }
+  expect(() => editor.apart(refuse)).toThrow('refused')
+  const before = steps()
+  type('Hello yo')
+  type('Hello you')
+  editor.stopTextEdit()
+  expect(steps() - before).toBe(1)
+})
+
 describe('an AI edit during a session', () => {
   const run = async (ops: unknown[]) => {
     const agent = createArtboardAgentSurface()
@@ -278,6 +342,38 @@ describe('an AI edit during a session', () => {
     type('Hello you')
     expect(await undoRun()).toBe('not-latest')
     expect([text(), x()]).toEqual(['Hello you', 40])
+  })
+
+  it('Undo run takes the run back once the words typed after it are taken back', async () => {
+    editor.startTextEdit('text')
+    const undoRun = await run([{ op: 'move', id: 'box', x: 40, y: 50 }])
+    type('Hello you')
+    type('Hello')
+    expect(await undoRun()).toBe('undone')
+    expect([text(), x()]).toEqual(['Hello', 11])
+  })
+
+  it('that removes another slide leaves the text open on its slide', async () => {
+    editor.setPageIndex(1)
+    editor.addElements([createText({ id: 'last', text: 'Last' })])
+    editor.startTextEdit('last')
+    type('Last words', 'last')
+    await run([{ op: 'removePage', page: 0 }])
+    expect([editor.pageIndex, editor.editingTextId]).toEqual([0, 'last'])
+    type('Last words typed', 'last')
+    editor.stopTextEdit()
+    expect(find<TextElement>('last')!.text).toBe('Last words typed')
+  })
+
+  it('that removes the slide being typed on ends the session', async () => {
+    editor.setPageIndex(1)
+    editor.addElements([createText({ id: 'last', text: 'Last' })])
+    editor.startTextEdit('last')
+    type('Last words', 'last')
+    await run([{ op: 'removePage', page: 1 }])
+    expect([editor.pageIndex, editor.editingTextId, editor.selection]).toEqual([0, null, []])
+    editor.undo()
+    expect(find<TextElement>('last')!.text).toBe('Last words')
   })
 
   it('during a drag is its own step too', async () => {

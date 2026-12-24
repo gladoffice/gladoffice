@@ -73,7 +73,7 @@ export function placePixelPicture(src: string, width: number, height: number): v
 /** the empty frame made a video element in place, in one undo step (video.md, 11, Slots) */
 export function fillWithVideo(id: string, video: VideoSource): void {
   const pageIndex = editor.pageIndex
-  editor.mapDocument((d) => {
+  editor.mapApart((d) => {
     const el = findElement(d.pages[pageIndex]!, id)
     if (el?.type === 'image') becomeVideo(el, video)
   })
@@ -90,7 +90,7 @@ export async function fillImageFromFile(id: string, file: File | Blob): Promise<
   }
   if (await placeAssetFile(file, { placeholderId: id })) return
   const { src, aspect } = await importImageFile(file)
-  editor.setImageSource([id], src, aspect)
+  editor.apart(() => editor.setImageSource([id], src, aspect))
 }
 
 /**
@@ -133,7 +133,7 @@ export async function fillPlaceholder(id: string, file: File): Promise<boolean> 
 export async function replaceImageFromFile(ids: string[], file: File): Promise<boolean> {
   try {
     const { src, aspect } = await importImageFile(file)
-    editor.setImageSource(ids, src, aspect)
+    editor.apart(() => editor.setImageSource(ids, src, aspect))
     return true
   } catch (error) {
     errorToast(t('Could not import {name}', { name: file.name }), error)

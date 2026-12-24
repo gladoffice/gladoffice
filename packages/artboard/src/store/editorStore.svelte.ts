@@ -171,11 +171,17 @@ class EditorStore extends Steps {
   soundToLane: ((media: MediaElement) => boolean) | null = null
 
   /** Mutate the document immutably via immer */
-  #mutate(fn: (doc: ArtboardDocument) => void, opts: UpdateOpts = {}, own = false) {
+  #mutate(fn: (doc: ArtboardDocument) => void, opts: UpdateOpts = {}, own = false): void {
     // fn's return value is dropped: immer would take a returned value as the new document
     let next = produce(this.doc, (draft) => {
       fn(draft)
     })
+    // a page command ends the open session first, as its own step (the AI's, apart, does not)
+    const ids = (doc: ArtboardDocument) => doc.pages.map((page) => page.id).join()
+    if (!opts.noHistory && this.session && this.gestureStart && ids(next) !== ids(this.doc)) {
+      endGestures(this)
+      return this.#mutate(fn, opts)
+    }
     // glued connector ends follow the elements they join: those of the changed elements only
     const route =
       next.pages[this.pageIndex] &&
@@ -498,6 +504,11 @@ class EditorStore extends Steps {
   /** rewrite the whole document (recolor, templates, animations) in one undo step */
   mapDocument(fn: (doc: ArtboardDocument) => void, opts?: UpdateOpts) {
     this.#mutate(fn, opts)
+  }
+
+  /** a change that lands late (a file read, another tab's save): its own step, also in a drag */
+  mapApart(fn: (doc: ArtboardDocument) => void) {
+    this.apart(() => this.mapDocument(fn))
   }
 
   /**
@@ -939,7 +950,6 @@ class EditorStore extends Steps {
   removeSection(id: string, withSlides = false) {
     if (this.masterView) return
     this.#mutate((d) => removeSectionFrom(d, id, withSlides))
-    this.pageIndex = clamp(this.pageIndex, 0, this.doc.pages.length - 1)
     this.pageRange = []
   }
   removeAllSections() {
@@ -949,12 +959,7 @@ class EditorStore extends Steps {
   }
   moveSection(id: string, by: -1 | 1) {
     if (this.masterView) return
-    const current = this.page?.id
     this.#mutate((d) => moveSectionIn(d, id, by))
-    this.pageIndex = Math.max(
-      0,
-      this.doc.pages.findIndex((p) => p.id === current),
-    )
   }
 
   /**
@@ -1088,15 +1093,9 @@ class EditorStore extends Steps {
    */
   movePages(indexes: number[], slot: number): boolean {
     if (this.masterView) return false
-    const shown = this.doc.pages[this.pageIndex]?.id
     const before = this.doc
     this.#mutate((d) => void movePagesIn(d, indexes, slot))
-    if (this.doc === before) return false
-    this.pageIndex = Math.max(
-      0,
-      this.doc.pages.findIndex((p) => p.id === shown),
-    )
-    return true
+    return this.doc !== before
   }
 
   /** a slide's speaker notes; empty notes are removed */
@@ -1296,8 +1295,7 @@ class EditorStore extends Steps {
     const el = findElement(this.page, id)
     const start = this.gestureStart?.pages[this.pageIndex]
     // a text made for this edit (a shape's) and left empty: the page as it was, no undo step
-    if (el?.type === 'text' && !el.text.trim() && start && !findElement(start, id))
-      this.doc = this.gestureStart!
+    if (el?.type === 'text' && !el.text.trim() && start && !findElement(start, id)) this.takeBack()
     if (el?.type === 'text' && !el.placeholder && !el.text.trim()) this.deleteElements([id])
     this.endGesture()
   }
@@ -1312,7 +1310,7 @@ class EditorStore extends Steps {
   stopCrop(cancel = false /* back as it was when cropping began, no undo step */) {
     if (!this.croppingId) return
     this.croppingId = null
-    if (cancel && this.gestureStart) this.doc = this.gestureStart
+    if (cancel) this.takeBack()
     this.endGesture()
   }
 

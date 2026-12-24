@@ -1217,6 +1217,14 @@ What is one undo step in Design, Slides, Video and Website & App (`store/steps.s
   that emptied it.
 - **An edit beside it**, of anything else, is a step of its own and leaves the session open; what
   the session changed before it is a step too, and Undo in the box no longer goes back past it.
+- **A page command** (a page added, deleted, moved or duplicated) ends the session first, as its own
+  step. The page on show stays on show; when the AI removes it, the session on it ends.
+  Acceptance: `%s ends the session first, each its own step`, `that removes another slide leaves the
+text open on its slide`, `that removes the slide being typed on ends the session`.
+- **What lands late** (a picture file read, a linked tab's save) is a step of its own, also in a
+  drag. Acceptance: `a linked change that lands during a drag is its own step`.
+- **Cancel** in a crop gives back what was there when it began; saved meanwhile, the document is
+  unsaved again. Acceptance: `a crop saved while open and then cancelled is unsaved`.
 - **Undo** in a session with no step of its own left takes back the last step of the document and
   ends the session; typing notes after it begins a new one. During a drag it takes back the drag so
   far, and the drag goes on. Undo and Redo show the page they brought back, or the one page they
@@ -1227,7 +1235,7 @@ folded sections`, `a new name during a text session is no part of its step`, `Sl
 closed with no edit keeps the new name`.
 - **Save** reads the document with the words typed so far and changes neither it nor the session.
 - **The AI's edit** is a step of its own, in a session and in a drag, which both go on after it. A
-  text it changed is drawn again in the open box. Undo run takes back the run alone, and answers
+  text it changed is drawn again in the open box. Undo run ends the session, takes back the run alone, and answers
   `not-latest` once the person changed something after it, words still being typed included.
 - **Acceptance** (`store/sessions.test.ts`): `a colour picked with a click on a swatch, or typed as
 HEX, is one undo step`, `a pixel picture put in an empty frame is one undo step`, `%s ends the text
