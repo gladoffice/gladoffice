@@ -3,7 +3,7 @@
 # @gladoffice/subtitles-core
 
 The one reader and writer of subtitle files (docs/spec/subtitles.md): SRT, WebVTT, ASS, SSA, SBV,
-TTML and LRC. Used by the video editor's captions, speech, Code & Text's Save As and the CLI.
+TTML and LRC. Used by the video editor's captions, speech, Code & Text's Save As, the CLI and the MCP server.
 
 ## Public API
 
@@ -12,8 +12,18 @@ TTML and LRC. Used by the video editor's captions, speech, Code & Text's Save As
   `words`), `wordsToCues` (speech's word times as cues).
 - `./document`: a whole file kept byte for byte but for what is edited. `subtitleFormat`,
   `readDocument`, `writeDocument`, `newDocument`, `convertDocument` (with the `losses` it names),
-  `convertText`, `plainText`, `tidy`.
+  `convertText` (`convertToText` for a file already read), `plainText`, `tidy`; `readTime` and
+  `writeTime` for a time as text.
 - `./file`: bytes in and out in the file's own encoding: `openSubtitles`, `subtitleBytes`.
+- `./edit`: `setCue`, `addCue`, `deleteCues`, `splitCue`, `mergeCues`, `sortCues`, `shift`,
+  `stretch`, `sync`, `replaceText`: a document in, a new one out; `findText` gives the ids of the
+  cues whose text matches.
+- `./check`: `checkDocument` with `DEFAULT_LIMITS`, `cueSpeed`, `measureCue`.
+- `./ops`: the agents' catalogue: `subtitleOpCatalogBody`, `applySubtitleOps`,
+  `describeSubtitles`, `checkSubtitles`.
+
+To write captions from speech, `wordsToCues` and then `writeSrt`, `writeVtt` or `writeAss` of `.`
+are all that is needed. For another format, give the SRT text to `convertText`.
 
 ## Layout
 

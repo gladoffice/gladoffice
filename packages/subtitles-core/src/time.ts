@@ -4,6 +4,9 @@
 /** a clock time inside a pattern: `00:01:02,500`, `01:02.500`, `1:02:03.5`, `00:00:01:500` */
 export const CLOCK = String.raw`\d+(?::\d{1,2}){1,2}(?:[.,:]\d{1,3})?`
 
+/** a word's time in a cue's text (WebVTT, LRC): `<00:12.340>` */
+export const INLINE_STAMP = /<(\d+(?::\d{1,2}){1,2}(?:[.:]\d{1,3})?)>/g
+
 const PARTS = /^(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:([.,:])(\d{1,3}))?$/
 
 /** a clock time in ms, or NaN */

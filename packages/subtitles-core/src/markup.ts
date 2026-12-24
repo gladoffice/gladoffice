@@ -4,9 +4,45 @@
 // is named in `lost`.
 import { assCharacters, cleanLine, decodeReferences, escapeCue, unescapeCue } from './cues'
 import type { Loss, SubtitleFormat } from './model'
+import { INLINE_STAMP } from './time'
 
 type Style = 'i' | 'b' | 'u'
 const TAG = /<(?=[/a-z0-9])[^<>]*>/gi
+
+const MARKUP: Readonly<Record<SubtitleFormat, RegExp | undefined>> = {
+  srt: /<(?=[/a-z0-9])[^<>]*>|\{\\[^}]*\}/gi,
+  vtt: TAG,
+  ttml: /<[^<>]*>/g,
+  ass: /\{[^}]*\}/g,
+  ssa: /\{[^}]*\}/g,
+  lrc: INLINE_STAMP,
+  sbv: undefined,
+}
+
+export interface TextPart {
+  text: string
+  /** its place in the cue's text */
+  at: number
+  /** a tag or an override block, not text that is read */
+  markup: boolean
+}
+
+/** a cue's text cut into its markup and what stands between */
+export function markupParts(format: SubtitleFormat, text: string): TextPart[] {
+  const parts: TextPart[] = []
+  let done = 0
+  const add = (to: number, markup: boolean) => {
+    if (to > done) parts.push({ text: text.slice(done, to), at: done, markup })
+    done = to
+  }
+  const pattern = MARKUP[format]
+  for (const tag of pattern ? text.matchAll(pattern) : []) {
+    add(tag.index, false)
+    add(tag.index + tag[0].length, true)
+  }
+  add(text.length, false)
+  return parts
+}
 
 const mapLines = (text: string, line: (text: string) => string) =>
   text.split('\n').map(line).join('\n')
@@ -106,7 +142,7 @@ export function toBasic(format: SubtitleFormat, text: string, lost: Set<Loss>): 
   if (format === 'sbv') return escapeCue(text)
   if (format === 'lrc')
     return escapeCue(
-      text.replace(/<\d+:\d{1,2}(?:[.:]\d{1,3})?>[ \t]?/g, () => {
+      text.replace(new RegExp(`${INLINE_STAMP.source}[ \t]?`, 'g'), () => {
         lost.add('wordTimes')
         return ''
       }),

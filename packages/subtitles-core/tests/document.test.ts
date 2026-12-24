@@ -439,6 +439,19 @@ describe('bytes', () => {
     expect((await openSubtitles(new Uint8Array(), 'a.vtt')).doc.format).toBe('vtt')
   })
 
+  it('a file of no bytes gets the header of its format with its first cue', async () => {
+    const { doc } = await openSubtitles(new Uint8Array(), 'new.vtt')
+    const cue = { id: 1, start: 0, end: 1000, text: 'Hi' }
+    expect(writeDocument({ ...doc, cues: [cue] })).toMatch(/^WEBVTT\n\n00:00:00\.000 --> /)
+  })
+
+  it('a TTML file written in UTF-8 says so in its prolog', async () => {
+    const ttml =
+      '<?xml version="1.0" encoding="gb2312"?>\n<tt xmlns="http://www.w3.org/ns/ttml"><body><div><p begin="1s" end="2s">A</p></div></body></tt>'
+    const bytes = (await subtitleBytes(readDocument(ttml, 'ttml')))!
+    expect(new TextDecoder().decode(bytes)).toBe(ttml.replace('gb2312', 'UTF-8'))
+  })
+
   it('5,000 cues read back as they were written', () => {
     const doc = {
       ...newDocument('srt'),

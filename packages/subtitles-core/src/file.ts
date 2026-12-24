@@ -55,7 +55,13 @@ export async function subtitleBytes(
   doc: SubtitleDoc,
   { encoding, bom }: SubtitleEncoding = UTF8,
 ): Promise<Uint8Array | null> {
-  const text = writeDocument(doc)
+  let text = writeDocument(doc)
+  // the prolog names the encoding the bytes are in, whichever the file was read in
+  if (doc.format === 'ttml' && encoding === 'utf-8')
+    text = text.replace(
+      /^(<\?xml[^>]*?\bencoding\s*=\s*["'])(?!utf-8["'])[^"']*/i,
+      (_, before: string) => `${before}UTF-8`,
+    )
   return encoding === 'utf-8'
     ? encodeText(text, encoding, bom)
     : (await legacy()).encodeText(text, encoding, bom)
