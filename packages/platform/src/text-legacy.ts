@@ -83,7 +83,7 @@ function sniffUtf16WithoutBom(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | null
 
 /**
  * Chinese, Japanese or Korean UTF-16 without a BOM: it has few NUL bytes, some at the other
- * parity (一, the full-width space), and its characters' low bytes look like controls. Nearly
+ * parity (U+4E00, the full-width space), and its characters' low bytes look like controls. Nearly
  * all of it then reads as everyday characters in one byte order. Two ASCII letters read as an
  * ideograph too, so some characters must have a byte that is not ASCII.
  */
