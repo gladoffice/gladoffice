@@ -30,6 +30,7 @@ import {
   finitePt,
   linesBetween,
   mergeMaps,
+  pageBreakLines,
   shownLines,
   shownVisual,
   usedArea,
@@ -320,6 +321,14 @@ export function buildSheetPrintPayload(
     // Printed height of the row just laid out by bodyRow (saved height, or
     // taller when a cell's text line does not fit it).
     let printedRowHeightPt = 0
+    // manual page breaks, marked for the page cutter (print-pages.ts)
+    const isTitle = (row: number) => titles !== null && row >= titles.start && row <= titles.end
+    const breakRows = pageBreakLines(
+      areaRows.filter((row) => !isTitle(row)),
+      setup.rowBreaks,
+    )
+    const breakColumns = pageBreakLines(areaColumns, setup.colBreaks)
+    const breakMark = (starts: boolean) => (starts ? ' data-page-break' : '')
     const bodyRow = (row: number): string => {
       const cells: string[] = []
       let textHeightPt = 0
@@ -394,7 +403,7 @@ export function buildSheetPrintPayload(
       }
       const heightPt = Math.max(finitePt(worksheet.getRowHeight(row), 20) * 0.75, 10)
       printedRowHeightPt = Math.max(heightPt, textHeightPt)
-      return `<tr style="height:${round(heightPt)}pt">${cells.join('')}</tr>`
+      return `<tr${breakMark(breakRows.has(row))} style="height:${round(heightPt)}pt">${cells.join('')}</tr>`
     }
 
     const headParts: string[] = []
@@ -417,7 +426,7 @@ export function buildSheetPrintPayload(
     const rowHeightsPt: number[] = []
     for (let row = area.startRow; row <= area.endRow; row += 1) {
       // Title rows already repeat via the table header.
-      if (titles && row >= titles.start && row <= titles.end) continue
+      if (isTitle(row)) continue
       rowTopPt.set(row, topPt)
       if (!lines.row(row)) continue
       bodyParts.push(bodyRow(row))
@@ -437,7 +446,10 @@ export function buildSheetPrintPayload(
     )
 
     const colgroup = `<colgroup>${headings ? `<col class="hd" style="width:${rowHeaderPt}pt">` : ''}${areaColumns
-      .map((c) => `<col style="width:${round(columnWidthsPt[c - area.startColumn]!)}pt">`)
+      .map(
+        (c) =>
+          `<col${breakMark(breakColumns.has(c))} style="width:${round(columnWidthsPt[c - area.startColumn]!)}pt">`,
+      )
       .join('')}</colgroup>`
     // As wide as its columns: a fixed table never widens a column for its text.
     const tableWidthPt = rowHeaderPt + columnWidthsPt.reduce((total, width) => total + width, 0)

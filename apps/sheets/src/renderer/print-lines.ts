@@ -44,6 +44,17 @@ export function linesBetween(start: number, end: number, shown: Shown): number[]
   return lines
 }
 
+/// The printed lines that start a page: for each manual break (the line after it), the first
+/// printed line from there on. A break before the first line or after the last adds no page.
+export function pageBreakLines(lines: readonly number[], breaks: readonly number[] = []) {
+  const starts = new Set<number>()
+  for (const at of breaks) {
+    const index = lines.findIndex((line) => line >= at)
+    if (index > 0) starts.add(lines[index]!)
+  }
+  return starts
+}
+
 /// Excel's default print range covers the cells and the drawings over them.
 export function usedArea(
   worksheet: PrintWorksheet,

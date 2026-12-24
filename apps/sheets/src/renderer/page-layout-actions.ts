@@ -343,13 +343,15 @@ export async function sheetPrintPayload(
     import('./print-visuals'),
   ])
   const chartSheet = fileSheet?.chartSheet === true
+  // Excel ignores manual page breaks while the sheet is fitted to pages
+  const breaks = state && !setup.fitToPage ? effectivePageBreaks(state, sheetId) : null
   // Excel prints a chart sheet in landscape unless its page setup says otherwise.
   const orientation = chartSheet
     ? (journal.orientation ?? fileSetup?.orientation ?? 'landscape')
     : setup.orientation
   return buildSheetPrintPayload(
     worksheet as unknown as PrintWorksheet,
-    { ...setup, orientation, ...(printAreas ? { printAreas } : {}) },
+    { ...setup, ...breaks, orientation, ...(printAreas ? { printAreas } : {}) },
     `${baseName}.pdf`,
     worksheet.getSheetName(),
     pictures,

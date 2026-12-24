@@ -1436,6 +1436,18 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       `fit to page counts the rows and columns that print`,
       `a chart shrinks by the hidden rows and columns under it and goes with them`,
       `text in a hidden row or column adds no column for its run-on`.
+    - **Manual page breaks on paper.** Print, Export PDF and the AI's printed render start a
+      page at each manual page break, across and down: the file's, moved with the rows and
+      columns inserted or removed since, and those of Page Layout › Breaks (they showed in
+      Page Break Preview only until 2026-12-24). The break counts for the first printed row
+      or column from it on, so one on a hidden row still breaks; one before or after the
+      print area, or at its first row, adds no blank page. While the sheet is fitted to
+      pages the manual breaks are ignored, as in Excel. Acceptance (unit,
+      `apps/sheets/tests/print-pages.test.ts`): `a manual page break starts a page, down and
+across`, `a manual page break outside the printed rows adds no page`, `a manual page break on
+a hidden row starts the page at the next row that prints`;
+      (`apps/sheets/tests/ribbon-layout-page-setup.test.ts`) `the file's page breaks and the
+user's reach the print, but not with fit to pages`.
     - The print layout keeps Excel's cell geometry (checked against Excel 2024's PDFs of
       `fixtures/sheets/02` and `03`, 2026-11-03): every column is exactly its sheet
       width (the table is as wide as its columns, so long text never widens a column);

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { t } from '../src/renderer/i18n/locale'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
-import { handlePageLayoutCommand } from '../src/renderer/page-layout-actions'
+import { handlePageLayoutCommand, sheetPrintPayload } from '../src/renderer/page-layout-actions'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 const fixtures: ReturnType<typeof ribbonOpsFixture>[] = []
@@ -215,6 +215,25 @@ describe('Page Layout print titles on an opened file', () => {
 })
 
 describe('Page Layout page breaks on an opened file', () => {
+  it("the file's page breaks and the user's reach the print, but not with fit to pages", async () => {
+    const f = fixture()
+    withFileBreaks(f, [1])
+    f.select('B3')
+    await f.run('page-layout:breaks:insert')
+    const marked = async () => {
+      const { html } = await sheetPrintPayload({}, f.sheet(), f.state)
+      const doc = new DOMParser().parseFromString(html, 'text/html')
+      const at = (selector: string) =>
+        Array.from(doc.querySelectorAll(selector)).flatMap((line, index) =>
+          line.hasAttribute('data-page-break') ? [index] : [],
+        )
+      return { rows: at('tbody > tr'), columns: at('col') }
+    }
+    expect(await marked()).toEqual({ rows: [1, 2], columns: [1] })
+    await f.run('page-layout:fit-width:1')
+    expect(await marked()).toEqual({ rows: [], columns: [] })
+  })
+
   /** The file's own breaks, as the open read them (screen rows/columns). */
   const withFileBreaks = (f: Fixture, rowBreaks: number[] = [], colBreaks: number[] = []) => {
     f.state.sheetPageBreaks.set('data', { rowBreaks, colBreaks } as never)
