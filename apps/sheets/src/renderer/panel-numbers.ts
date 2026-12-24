@@ -26,7 +26,11 @@ type NumberField = {
 
 /** The field the patched filter panel takes for a condition on numbers. */
 const TYPED_VALUE = 'gladoffice-typed-value'
-const CF_DESCRIBE = 'sheets-conditional-formatting-ui.preview.describe.'
+/** The rule list's lines with numbers; the others hold the text a rule looks for. */
+const CF_NUMBERS =
+  /^sheets-conditional-formatting-ui\.preview\.describe\.(?!begins|ends|contains|notContains)/
+/** The library keeps digits, a point and a minus of what the reader returns: `1e-7` would be lost. */
+const digits = new Intl.NumberFormat('en-US', { useGrouping: false, maximumFractionDigits: 20 })
 
 const numberField = InputNumber as unknown as NumberField
 const drawNumberField = numberField.render
@@ -42,13 +46,21 @@ export function installPanelNumbers(injector: Injector, date1904: () => boolean)
   }
 
   // every number field of the library; half a number (`1.` of `1.234`) must be one too, as a panel
-  // writes 0 over a text that is none
-  const parser = (text: string) => {
-    const read = Number(plain(text))
-    return String(Number.isNaN(read) ? (typedNumber(text)?.value ?? text) : read)
+  // writes 0 over a text that is none. A lone minus is -0, which that 0 does not replace.
+  const number = (text: string) => {
+    const read = Number(text.trim() === '-' ? '-0' : plain(text))
+    return Number.isNaN(read) ? typedNumber(text)?.value : read
   }
-  numberField.render = (props, ref) =>
-    drawNumberField({ parser, formatter: shown, ...props } as typeof props, ref)
+  numberField.render = (props, ref) => {
+    // Univer gives these limits to its fields of plain numbers. The others count in a unit, per
+    // cent or lines, so a percent sign there is no division by a hundred.
+    const plainField = props.max === Number.MAX_SAFE_INTEGER
+    const parser = (text: string) => {
+      const read = number(plainField ? text : text.replace(/\s*%\s*$/, ''))
+      return read === undefined ? text : digits.format(read)
+    }
+    return drawNumberField({ parser, formatter: shown, ...props } as typeof props, ref)
+  }
 
   /** Text fields: what is typed stays as typed while it means the value held. */
   const useTyped = (values: Texts, onChange: (next: Texts) => void) => {
@@ -107,5 +119,5 @@ export function installPanelNumbers(injector: Injector, date1904: () => boolean)
   }
   const locale = injector.get(LocaleService)
   const say = locale.t
-  locale.t = (key, ...args) => say(key, ...(key.startsWith(CF_DESCRIBE) ? args.map(shown) : args))
+  locale.t = (key, ...args) => say(key, ...(CF_NUMBERS.test(key) ? args.map(shown) : args))
 }

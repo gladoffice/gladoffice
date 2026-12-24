@@ -20,7 +20,7 @@ import { InputNumber } from '@univerjs/design'
 import { UniverSheetsDataValidationUIPlugin } from '@univerjs/preset-sheets-data-validation'
 import { UniverSheetsFilterUIPlugin } from '@univerjs/preset-sheets-filter'
 import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
-import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
+import { UniverSheetsFilterPlugin, type CustomFilterOperator } from '@univerjs/sheets-filter'
 import '@univerjs/sheets-filter/facade'
 import { ComponentManager, IUIPartsService, RediContext, UIPartsService } from '@univerjs/ui'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
@@ -103,7 +103,9 @@ it("a number field reads what is typed as a cell does and shows the Region's dec
   function Field() {
     const [value, setValue] = useState(1.5)
     const onChange = (next: number | null) => setValue((stored = next || 0))
-    return createElement(InputNumber, { value, onChange })
+    // the limits its fields of plain numbers have
+    const [min, max] = [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER]
+    return createElement(InputNumber, { min, max, value, onChange })
   }
   const { shown, type, leave } = show(injector, createElement(Field))
   expect(shown()).toEqual(['1,5'])
@@ -114,6 +116,8 @@ it("a number field reads what is typed as a cell does and shows the Region's dec
     ['12,5 %', 0.125],
     ['24.12.2026', 46380],
     ['2,5 kg', 2.5],
+    ['-3,5', -3.5],
+    ['0,0000001', 1e-7],
   ] as const) {
     type(text)
     expect([text, stored, shown()]).toEqual([text, number, [text]])
@@ -124,6 +128,25 @@ it("a number field reads what is typed as a cell does and shows the Region's dec
   useRegionFormats('US')
   type('1,234.5')
   expect(stored).toBe(1234.5)
+})
+
+it('a field that counts in per cent takes a percent sign as its unit', () => {
+  const { injector, date1904 } = validationBook()
+  installPanelNumbers(injector, date1904)
+  // a data bar's limit, the top ten's number, an icon set's limit
+  for (const limits of [{ min: 0, max: 100 }, { min: 1, max: 1000 }, {}]) {
+    let stored: number | null = null
+    const onChange = (next: number | null) => (stored = next)
+    const { type } = show(injector, createElement(InputNumber, { ...limits, onChange }))
+    for (const [text, number] of [
+      ['50%', 50],
+      ['12,5 %', 12.5],
+      ['10', 10],
+    ] as const) {
+      type(text)
+      expect([limits, text, stored]).toEqual([limits, text, number])
+    }
+  }
 })
 
 it('Data Validation takes a decimal comma and keeps the plain number', async () => {
@@ -253,17 +276,20 @@ it("the rule list writes a rule's number as the Region does", () => {
   const describe = 'sheets-conditional-formatting-ui.preview.describe'
   locale.load({
     [locale.getCurrentLocale()]: {
-      'sheets-conditional-formatting-ui': { preview: { describe: { between: '{0} … {1}' } } },
+      'sheets-conditional-formatting-ui': {
+        preview: { describe: { between: '{0} … {1}', containsText: 'has {0}' } },
+      },
     },
   } as never)
   expect(locale.t(`${describe}.between`, '2.5', '30')).toBe('2,5 … 30')
+  expect(locale.t(`${describe}.containsText`, '2.5')).toBe('has 2.5')
 })
 
-it('a filter an older version saved with a decimal comma is read as its number', () => {
+it('a filter read from a file compares sizes with its number and keeps every other text as written', () => {
   const f = ribbonOpsFixture(true, (univer) => univer.registerPlugin(UniverSheetsFilterPlugin))
   ends.push(() => f.dispose())
   const sheet = f.sheet()
-  const read = (val: string) => {
+  const read = (val: string, operator?: `${CustomFilterOperator}`) => {
     f.state.appliedFilterSheets.clear()
     applySheetFilter(
       f.runtime,
@@ -271,10 +297,29 @@ it('a filter an older version saved with a decimal comma is read as its number',
       f.state,
       sheet.getSheetId(),
       { startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 },
-      [{ colId: 0, customs: { filters: [{ val, operator: 'greaterThan' }] } }],
+      [{ colId: 0, customs: { filters: [{ val, operator }] } }],
     )
-    return sheet.getFilter()!.getColumnFilterCriteria(0)!.customFilters!.customFilters[0].val
+    f.state.editJournal.filterDirty.add(sheet.getSheetId())
+    // any change of a filter compares every row again
+    expect(() => sheet.getFilter()!.getFilteredOutRows()).not.toThrow()
+    const model = sheet.getFilter()!.getColumnFilterCriteria(0)!.customFilters!.customFilters[0].val
+    const saved = collectFilterStates(f.runtime, f.state)[0]!.filter!.columns[0]!.customs!
+      .filters[0]
+    return [model, saved!.val]
   }
-  // 1.234 is the file's plain number, not Germany's 1234
-  expect(['2,5', '1.234', '1.234,5', '*2,5*'].map(read)).toEqual([2.5, '1.234', 1234.5, '*2,5*'])
+  // 1.234 is the file's plain number, not Germany's 1234; 3.5 is one too, not 3 May
+  for (const [text, number] of [
+    ['2,5', 2.5],
+    ['0,0', 0],
+    ['1.234,5', 1234.5],
+    ['1.234', '1.234'],
+    ['3.5', '3.5'],
+    ['1-2-2020', '1-2-2020'],
+    ['24.12.2026', '24.12.2026'],
+    ['50%', '50%'],
+  ] as const) {
+    expect(read(text, 'greaterThan')[0]).toBe(number)
+    for (const operator of [undefined, 'equal', 'notEqual'] as const)
+      expect([text, operator, ...read(text, operator)]).toEqual([text, operator, text, text])
+  }
 })

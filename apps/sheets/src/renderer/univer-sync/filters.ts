@@ -3,7 +3,8 @@
 import { type IRange, BooleanNumber, RANGE_TYPE } from '@univerjs/core'
 import type { IFilterColumn } from '@univerjs/preset-sheets-filter'
 import { SheetsFilterService, type CustomFilterOperator } from '@univerjs/sheets-filter'
-import { regionValue } from '@gladoffice/sheets-core/region-input'
+import { readNumber } from '@gladoffice/platform/region-number'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { columnIndex, columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookRangeResult, WorkbookFilterState } from '../../shared/desktop-api'
 import { isSheetRemoved } from '../edit-journal'
@@ -101,8 +102,9 @@ function restoreFilterCriteria(
           }
         : undefined
     const toCustom = (custom: { val: string | number; operator?: string | undefined }) => ({
-      // versions before 2026-12-24 saved a typed `2,5` as it was
-      val: (Number.isNaN(Number(custom.val)) && regionValue(`${custom.val}`)?.v) || custom.val,
+      // Versions before 2026-12-24 saved a typed `2,5` as it was. The other conditions compare
+      // texts too, so theirs stays as written (spreadsheet-screen.md, Numbers typed in …)
+      val: /^(?:greater|less)Than/.test(custom.operator ?? '') ? sizeLimit(custom.val) : custom.val,
       ...(custom.operator === undefined || custom.operator === 'equal'
         ? {}
         : { operator: custom.operator as CustomFilterOperator }),
@@ -144,6 +146,12 @@ function restoreFilterCriteria(
       ranges: rowIndexRanges(worksheet, [...claimed]),
     })
   }
+}
+
+/** The plain number a text is in the Region, never a date; one Excel reads itself stays as it is. */
+function sizeLimit(val: string | number): string | number {
+  if (!Number.isNaN(Number(val))) return val
+  return readNumber(`${val}`, false, regionFormats())?.v ?? val
 }
 
 /// Whole-row IRanges (RANGE_TYPE.ROW) for a set of row indexes, one per
