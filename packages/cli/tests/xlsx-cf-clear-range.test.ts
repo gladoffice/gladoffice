@@ -68,7 +68,7 @@ it('a ranged clear touching one range of a rule removes the rule with all its ra
   ])
   expect((await apply(file, [rule('A2:A3', 1), rule('B2:B3', 2)])).code).toBe(0)
   await withSheetXml(file, (xml) => xml.replace('sqref="A2:A3"', 'sqref="A2:A3 C2:C3"'))
-  expect(await sections(file)).toEqual(['A2:A3 C2:C3 1', 'B2:B3 2'])
+  expect(await sections(file)).toEqual(['B2:B3 2', 'A2:A3 C2:C3 1'])
 
   const cleared = await apply(file, [
     { op: 'clearConditionalFormats', sheet: 'table', range: 'C3' },

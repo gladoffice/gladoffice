@@ -463,7 +463,8 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(more.code).toBe(0)
     const appended = (await parts(out)).get('xl/worksheets/sheet1.xml')!
     expect(appended.match(/<conditionalFormatting\b/g)).toHaveLength(5)
-    expect(appended).toMatch(/type="containsBlanks"[^>]*priority="5"/)
+    // the newest is asked first, as in Excel
+    expect(appended).toMatch(/type="containsBlanks"[^>]*priority="1"/)
 
     const reset = await apply(out, [
       { op: 'clearConditionalFormats' },
