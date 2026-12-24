@@ -853,6 +853,14 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         setMessage(t('appPivotSheetNoMove'))
         return
       }
+      if (
+        RANGE_SHIFT_COMMAND_PATTERN.test(event.id) &&
+        pivotSourceSheetName(state, subUnitId ?? '') !== null
+      ) {
+        event.cancel = true
+        setMessage(t('appPivotSourceNoStructural'))
+        return
+      }
       if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, event, subUnitId ?? '')) {
         event.cancel = true
         const locale = runtime.univer.__getInjector().get(LocaleService)

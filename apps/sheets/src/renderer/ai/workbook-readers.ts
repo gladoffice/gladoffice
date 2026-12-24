@@ -15,7 +15,7 @@ import type { CellFormatState, CellScalar } from '@gladoffice/xlsx-gateway/domai
 import { HT_DISTRIBUTED_LAST } from '../distributed-align'
 import { toSelectionFormat } from '../selection-format'
 import { lazyCellReader } from '../univer-sync'
-import { pivotDefinition, sheetPivots } from '../sheet-pivots'
+import { pivotDefinition, pivotSourceSheetId, sheetPivots } from '../sheet-pivots'
 import { lazySheetScreenExtent, type LazyWorkbookState, type UniverRuntime } from '../univer-state'
 import type { ActiveSheetInfo, FrozenSelection } from './tools'
 
@@ -90,9 +90,10 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
         .map((field) => definition.fields[field]?.name)
         .filter(Boolean)
       const values = definition.dataFields.map((dataField) => dataField.name)
+      const source = workbook.getSheetBySheetId(pivotSourceSheetId(state!, pivot.path) ?? '')
       lines.push(
         `- ${pivot.outputRef}: rows[${rows.join(',')}] cols[${cols.join(',')}] values[${values.join(',')}]` +
-          ` source=${definition.sourceSheet}!${definition.sourceRef}` +
+          ` source=${source?.getSheetName() ?? definition.sourceSheet}!${definition.sourceRef}` +
           (definition.unsupported.length > 0
             ? ` (recompute unsupported: ${definition.unsupported.join('; ')})`
             : ' (recomputable)'),

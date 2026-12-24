@@ -73,6 +73,7 @@ const PIVOT_SOURCE_SHIFT_OPS = new Set([
   'delete_cols',
   'insert_cells',
   'delete_cells',
+  'subtotal',
 ])
 
 const PIVOT_GATED_OPS = new Set([

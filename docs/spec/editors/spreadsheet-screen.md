@@ -106,14 +106,20 @@ statistics, whichever they are`.
 - The same limits hold: its cells are not edited, and on its sheet and the sheet of its source no
   row, column or cell is inserted or deleted. The refusal says why and what helps: another sheet or
   a copy of the data. Until then a row inserted above it was accepted, and the save wrote the
-  PivotTable at its old cells.
+  PivotTable at its old cells. Subtotal, which inserts rows, is refused before it writes: beside a
+  PivotTable of the file, or in its source, it wrote its totals over the data.
+- A PivotTable, new or the file's, reads its source sheet whatever the sheet is called now, also when
+  another sheet has taken the old name (`pivotSourceSheetId`). Until 2026-12-25 it said that the
+  sheet was missing, or read the other one.
 - Not offered until the file is opened again: a slicer or timeline on one of its report filters.
 - Acceptance (unit): `a new PivotTable reads as its file will`, `what a refresh finds is kept by a
 new PivotTable` (`packages/xlsx-gateway/tests/pivot-definition.test.ts`); `a slicer on a new
 PivotTable filters it, on screen and in the file`, `Edit PivotTable lays a new PivotTable out anew,
 and the file has it once`, `Refresh of a new PivotTable takes a region its source has since`, `Undo
 takes the slicer back, then the PivotTable, which no command finds any more`, `GETPIVOTDATA reads a
-new PivotTable`, `the assistant is told of a new PivotTable`, `rows do not move and
+new PivotTable`, `the assistant is told of a new PivotTable`, `Subtotal beside a PivotTable or in its
+source is refused before it writes`, `a PivotTable reads its source sheet by any name, not the sheet
+that took the old one`, `rows do not move and
 the sheet is not copied under a new PivotTable, as under a file's`
   (`apps/sheets/tests/new-pivot.test.ts`).
 

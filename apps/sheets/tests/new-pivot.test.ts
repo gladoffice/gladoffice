@@ -5,6 +5,7 @@ import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivo
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { readSheetFeatures } from '../src/renderer/ai/workbook-readers'
+import { handleCreateSubtotal } from '../src/renderer/data-tools-actions'
 import { installExtraFunctions } from '../src/renderer/formula-extra-functions'
 import { t } from '../src/renderer/i18n/locale'
 import type { PivotFieldPicker, SlicerUiState } from '../src/renderer/panel-models'
@@ -17,7 +18,12 @@ import {
   pivotEditInitial,
   type PivotActionContext,
 } from '../src/renderer/pivot-actions'
-import { pivotDefinitionsOf } from '../src/renderer/sheet-pivots'
+import {
+  pivotDefinition,
+  pivotDefinitionsOf,
+  pivotSourceSheetId,
+  sheetPivots,
+} from '../src/renderer/sheet-pivots'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
 import { computeWorkbook } from './helpers/univer-formulas'
@@ -102,6 +108,56 @@ async function saved() {
       }
     })
 }
+
+it('Subtotal beside a PivotTable or in its source is refused before it writes', async () => {
+  const refused = async () => {
+    const before = cells('A1:C9')
+    f.select('A1:C5')
+    const dialog = handleCreateSubtotal(f.data, { groupCol: 0, valueCol: 2, agg: 'sum' })
+    const { ok } = await f.runOps([
+      {
+        op: 'subtotal',
+        sheetId: 'data',
+        range: 'A1:C5',
+        groupBy: 'A',
+        columns: ['C'],
+        function: 'sum',
+      },
+    ])
+    expect(cells('A1:C9')).toEqual(before)
+    return { dialog, op: ok }
+  }
+  const [pivot] = f.state.editJournal.pivotAdds
+  f.state.editJournal.pivotAdds[0] = { ...pivot!, sourceSheetId: 'total' }
+  expect(await refused()).toEqual({ dialog: t('appPivotSheetNoStructural'), op: false })
+  f.state.editJournal.pivotAdds[0] = { ...pivot!, sheetId: 'total' }
+  expect(await refused()).toEqual({ dialog: t('appPivotSourceNoStructural'), op: false })
+  f.messages.length = 0
+  const range = { startRow: 1, endRow: 1, startColumn: 0, endColumn: 2 }
+  await f.command('sheet.command.insert-range-move-down', { range })
+  expect(f.messages).toEqual([t('appPivotSourceNoStructural')])
+  expect(cells('A2:C2')).toEqual([['East', 'Ann', 1]])
+})
+
+it('a PivotTable reads its source sheet by any name, not the sheet that took the old one', async () => {
+  // the same as one of the file, whose definition keeps the file's name
+  const [path] = sheetPivots(f.state, 'data').map((pivot) => pivot.path)
+  f.state.pivotDefinitions.set('xl/pivotTables/pivotTable1.xml', pivotDefinition(f.state, path!)!)
+  const rename = (subUnitId: string, name: string) =>
+    f.command('sheet.command.set-worksheet-name', { subUnitId, name })
+  await rename('data', 'Sales 2026')
+  await rename('total', 'Data')
+  f.worksheet.getRange('C5').setValue(9)
+  f.select('F2')
+  expect(handleRefreshPivot(ctx)).toBeNull()
+  expect(cells('F2:G4').map((row) => row[1])).toEqual([3, 13, 16])
+  messages.length = 0
+  const { id, members } = slicer()
+  handleSlicerToggle(ctx, id, members[0]!.member)
+  expect(cells('F2:G3').map((row) => row[1])).toEqual([13, 13])
+  expect(pivotSourceSheetId(f.state, 'xl/pivotTables/pivotTable1.xml')).toBe('data')
+  expect(readSheetFeatures(f.refs, 'data')).toContain(' source=Sales 2026!A1:C5 ')
+})
 
 describe.each([
   ['before a save', false],

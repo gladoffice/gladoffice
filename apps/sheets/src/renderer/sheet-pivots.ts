@@ -47,6 +47,16 @@ export function pivotDefinition(
   return newPivotDefinition(add, sheetOf(state, add.sourceSheetId)?.name ?? '')
 }
 
+/** The sheet a PivotTable reads. A definition names it as the file does, which a rename does not
+ *  change, and another sheet may have that name since. */
+export function pivotSourceSheetId(state: LazyWorkbookState, path: string): string | undefined {
+  const add = state.editJournal.pivotAdds[newPivotIndex(state, path)]
+  const name = state.pivotDefinitions.get(path)?.sourceSheet.toLowerCase()
+  return (
+    add?.sourceSheetId ?? state.file.sheets.find((sheet) => sheet.name.toLowerCase() === name)?.id
+  )
+}
+
 /** The definitions of a sheet's PivotTables that are loaded, for GETPIVOTDATA. */
 export const pivotDefinitionsOf = (state: LazyWorkbookState | null, sheetId: string) =>
   state ? sheetPivots(state, sheetId).flatMap(({ path }) => pivotDefinition(state, path) ?? []) : []

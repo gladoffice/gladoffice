@@ -38,6 +38,7 @@ import {
   newPivotIndex,
   pivotAreas,
   pivotDefinition,
+  pivotSourceSheetId,
   sheetPivots,
   type SheetPivot,
 } from './sheet-pivots'
@@ -214,9 +215,7 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
     if (!definition) {
       throw new Error(t('appPivotDefNotLoaded'))
     }
-    const sourceSheet = workbook
-      .getSheets()
-      .find((sheet) => sheet.getSheetName() === definition.sourceSheet)
+    const sourceSheet = workbook.getSheetBySheetId(pivotSourceSheetId(state, pivot.path) ?? '')
     if (!sourceSheet) {
       throw new Error(t('appPivotSourceSheetMissing', { name: definition.sourceSheet }))
     }
@@ -380,8 +379,8 @@ export function pivotEditTarget(
   if (definition.dataFields.some((dataField) => !supportedAggs.has(dataField.subtotal))) {
     return { refusal: 'appPivotEditAggUnsupported' }
   }
-  const sourceSheet = state.file.sheets.find((sheet) => sheet.name === definition.sourceSheet)
-  if (!sourceSheet || !runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sourceSheet.id)) {
+  const sourceSheetId = pivotSourceSheetId(state, pivot.path)
+  if (!sourceSheetId || !runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sourceSheetId)) {
     return { refusal: 'appPivotSourceSheetNotFound', params: { name: definition.sourceSheet } }
   }
   const sourceBounds = parseRange(definition.sourceRef)
@@ -394,7 +393,7 @@ export function pivotEditTarget(
   }))
   return {
     context: {
-      sourceSheetId: sourceSheet.id,
+      sourceSheetId,
       targetSheetId: sheetId,
       sourceRange: definition.sourceRef,
       pivotPath: pivot.path,
@@ -688,9 +687,7 @@ function applySlicerSelection(
   if (!target) return t('appSlicerSheetMissing')
   const definition = pivotDefinition(state, pivot.path)
   if (!definition) return t('appPivotDefNotLoaded')
-  const sourceSheet = workbook
-    .getSheets()
-    .find((sheet) => sheet.getSheetName() === definition.sourceSheet)
+  const sourceSheet = workbook.getSheetBySheetId(pivotSourceSheetId(state, pivot.path) ?? '')
   if (!sourceSheet) return t('appPivotSourceSheetMissing', { name: definition.sourceSheet })
   try {
     const sourceValues = readPivotSourceGrid(
