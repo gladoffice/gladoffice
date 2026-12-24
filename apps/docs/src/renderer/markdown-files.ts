@@ -12,6 +12,7 @@ import {
 import { buildBlankDocx, parseDocx, saveDocx, type NewImage } from '@gladoffice/docx-engine'
 import { withoutHtmlCode } from '@gladoffice/markdown-docx/html-code'
 import { matchInlineMath } from '@gladoffice/markdown-docx/math-syntax'
+import type { SourceBlock } from '@gladoffice/markdown-docx'
 import {
   MARKUP_LIMITS,
   isMarkupLimitError,
@@ -47,6 +48,8 @@ export interface MarkdownSource {
   bom: boolean
   newline: '\n' | '\r\n' | '\r'
   warnings: MarkdownDiagnostic[]
+  /** the document as it was read, with the text of its blocks (docs/spec/docs-markdown-ui.md) */
+  read?: SourceBlock
 }
 type Failure = { ok: false; diagnostics: MarkdownDiagnostic[] }
 export type MarkdownImportResult =
@@ -120,7 +123,7 @@ function containsRawHtml(markdown: string): boolean {
 
 function orderedStarts(document: JSONContent): number[] {
   return [
-    ...(document.type === 'orderedList' ? [Number(document.attrs?.start) || 1] : []),
+    ...(document.type === 'orderedList' ? [Number(document.attrs?.start ?? 1)] : []),
     ...(document.content ?? []).flatMap(orderedStarts),
   ]
 }
@@ -342,7 +345,10 @@ function enrich(node: PmNode, plan: Plan, diagnostics: MarkdownDiagnostic[], pat
           }
           return {
             ...cell,
-            attrs: { ...cell.attrs, markdown: { header: original.type === 'tableHeader' } },
+            attrs: {
+              ...cell.attrs,
+              markdown: { header: original.type === 'tableHeader', align: original.attrs?.align },
+            },
             content: (original.content ?? []).map((paragraph) => ({
               type: 'docParagraph',
               content: importInline(paragraph.content, diagnostics, `${path}/${r}/${c}`),
@@ -415,15 +421,7 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
     const document = await parseMarkdownOffThread(body)
     const plans = planBlocks(document, diagnostics)
     if (hasErrors(diagnostics)) return failed(diagnostics)
-    if (
-      plans.some((plan) => plan.metadata.containers.some((parent) => /List$/.test(parent.type))) &&
-      /\n[ \t]*\n[ \t]*(?:[-*+]|\d+[.)])\s/.test(body)
-    ) {
-      const warning = diagnostic('list-spacing-normalized', '', 'warning')
-      diagnostics.push(warning)
-      source.warnings.push(warning)
-    }
-    const { mapDocToSaveBlocks } = await import('@gladoffice/markdown-docx')
+    const { mapDocToSaveBlocks, withSource } = await import('@gladoffice/markdown-docx')
     const blank = await parseDocx(await buildBlankDocx({ paperSize: defaultPaper() }))
     const mapping = await mapDocToSaveBlocks(document, blank, inlineImage)
     // The shared DOCX exporter starts every ordered list at one. Preserve the authored
@@ -449,6 +447,7 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
       enrich(node, plans[index], diagnostics, String(index)),
     )
     if (hasErrors(diagnostics)) return failed(diagnostics)
+    if (document.source) source.read = withSource(markdownTree(editing, []), document.source)
     return { ok: true, docxBytes, parsed, document: editing, source, diagnostics }
   } catch (error) {
     return limitFailure(error) ?? failed([...diagnostics, diagnostic('conversion-failed', '')])
@@ -595,6 +594,7 @@ function exportBlock(
             diagnostics.push(diagnostic('unsupported-table', `${path}/${r}/${c}`))
           return {
             type: (cell.attrs?.markdown?.header ?? r === 0) ? 'tableHeader' : 'tableCell',
+            attrs: { align: cell.attrs?.markdown?.align },
             content: [
               {
                 type: 'paragraph',
@@ -708,6 +708,46 @@ export async function exportMarkdownFile(
   const document = readerContent(edited)
   if (!options.lossy && document.attrs?.markdownId !== source.id)
     return failed([diagnostic('missing-metadata', '')])
+  const root = markdownTree(document, diagnostics, options)
+  if (options.lossy) {
+    const seen = new Set<string>()
+    const findings = diagnostics.filter((item) => {
+      const key = `${item.code} ${item.path}`
+      return !seen.has(key) && !!seen.add(key)
+    })
+    diagnostics.splice(
+      0,
+      diagnostics.length,
+      ...findings.map((item) => ({ ...item, severity: 'warning' as const })),
+    )
+  } else if (hasErrors(diagnostics)) return failed(diagnostics)
+  try {
+    const { serializeMarkdown } = await import('@gladoffice/markdown-docx')
+    let body = await serializeMarkdown(root, source.read)
+    // a copy in another format; a Markdown file's own save keeps its pictures as they are
+    if (options.lossy)
+      body = (await import('@gladoffice/ooxml-repair/picture')).stripPicturesIn(body)
+    const markdown =
+      source.frontmatter +
+      (/[^\r\n]$/.test(source.frontmatter) ? source.newline : '') +
+      (source.read ? body : `${body.trimEnd()}\n`).replace(/\r\n?|\n/g, source.newline)
+    return {
+      ok: true,
+      markdown,
+      bytes: await encodeSource(markdown, source),
+      diagnostics,
+    }
+  } catch {
+    return failed([...diagnostics, diagnostic('conversion-failed', '')])
+  }
+}
+
+/** The document as the shared parser's tree, its containers rebuilt from the metadata. */
+function markdownTree(
+  document: JSONContent,
+  diagnostics: MarkdownDiagnostic[],
+  options: MarkdownExportOptions = {},
+): JSONContent {
   const root: JSONContent = { type: 'doc', content: [] }
   let stack: { id: string; node: JSONContent }[] = []
   let lastGroup: string | undefined
@@ -805,35 +845,5 @@ export async function exportMarkdownFile(
     lastGroup = metadata?.group
     lastStyledCode = styledCode
   }
-  if (options.lossy) {
-    const seen = new Set<string>()
-    const findings = diagnostics.filter((item) => {
-      const key = `${item.code} ${item.path}`
-      return !seen.has(key) && !!seen.add(key)
-    })
-    diagnostics.splice(
-      0,
-      diagnostics.length,
-      ...findings.map((item) => ({ ...item, severity: 'warning' as const })),
-    )
-  } else if (hasErrors(diagnostics)) return failed(diagnostics)
-  try {
-    const { serializeMarkdown } = await import('@gladoffice/markdown-docx')
-    let body = await serializeMarkdown(root)
-    // a copy in another format; a Markdown file's own save keeps its pictures as they are
-    if (options.lossy)
-      body = (await import('@gladoffice/ooxml-repair/picture')).stripPicturesIn(body)
-    const markdown =
-      source.frontmatter +
-      (/[^\r\n]$/.test(source.frontmatter) ? source.newline : '') +
-      (body.replace(/\r\n?/g, '\n').trimEnd() + '\n').replace(/\n/g, source.newline)
-    return {
-      ok: true,
-      markdown,
-      bytes: await encodeSource(markdown, source),
-      diagnostics,
-    }
-  } catch {
-    return failed([...diagnostics, diagnostic('conversion-failed', '')])
-  }
+  return root
 }

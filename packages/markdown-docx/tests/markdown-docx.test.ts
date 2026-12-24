@@ -522,10 +522,30 @@ describe('markdown pipeline', () => {
     )
   })
 
+  it('only a box the reader calls one makes a task', async () => {
+    const items = async (markdown: string) =>
+      (await parseMarkdown(markdown)).content!.flatMap((list) =>
+        list.content!.map(({ type, attrs }) => (type === 'taskItem' ? attrs!.checked : type)),
+      )
+    for (const text of ['`[x]` means done', '**[x]** done', '[[x]](https://a.b) c', '\\[ \\] text'])
+      expect(await items(`- ${text}\n`), text).toEqual(['listItem'])
+    expect(await items('- [x]\n\n[x]: https://a.b')).toEqual(['listItem'])
+    expect(await items('- [ ] a\n- [X] b\n- [ ]\n- [x]\n  c\n- d')).toEqual([
+      false,
+      true,
+      false,
+      true,
+      'listItem',
+    ])
+    expect(await items('- [ ] a\n\n- [x] # b\n\n- c\n')).toEqual([false, true, 'listItem'])
+    expect(await items('1. [ ] a\n')).toEqual(['listItem'])
+  })
+
   it('a line end inside a paragraph is a space in Word, a forced break stays one', async () => {
     const xml = documentXml(await markdownToDocx('one\n  two  \nthree\n\n- a\n  b\n'))
     expect(xml.match(/<w:br\/>/g)).toHaveLength(1)
     expect(xml).toMatch(/one two/)
+    expect(documentXml(await markdownToDocx('one \ntwo'))).toMatch(/one two/)
     expect(xml).toMatch(/a b/)
   })
 

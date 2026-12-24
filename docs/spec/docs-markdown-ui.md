@@ -36,7 +36,7 @@ needs it (`\|` in a cell, `&amp;`, `&lt;`); a line break by reference (`&#10;`) 
 space. In code a reference stays as written. A link's address and title and a picture's address,
 title and alt text are read the same way, before addresses are checked, and saved with what
 Markdown needs escaped. A paragraph's text that starts like a block (`# x`, `- y`, `1. z`,
-`A. z`, `---`, `| a`, an indent; after a line break in it too) saves with an escape and stays a
+`---`, `| a`, an indent; after a line break in it too) saves with an escape and stays a
 paragraph. An address in text that GFM links by itself (http, https, ftp, `www.`, e-mail) saves
 without escapes (`https://x.y/a_b`), so the next reader links the same address; one that would
 not read back bare (`[a]` or `&copy;` in it, inside bold text, more text right after it) saves as
@@ -59,14 +59,44 @@ and paste within a Markdown file; the agent and Word get a space, so a paragraph
 has no break it did not write, and in any other document it pastes as the break it is shown as. In a
 list item, a task too, it is written under the item's text. Lists are read as CommonMark reads them
 (the shared parser's own marked, not Tiptap's readers), so code in a numbered item keeps its indent and "A. Smith" is text.
+A task is an item marked calls one, or one with nothing but the box on its first line: `[x]` as
+code, in bold, as a link or escaped is text. A numbered list may start at 0, and letters or roman
+numbers (`<ol type="a">` from HTML or an e-book) are written as numbers.
 A wrapped line the user empties, but for a space, is not written, since a blank
 line would end the paragraph, and a heading takes a space there, being one line. The space or line
 end between two pictures of a paragraph is kept too.
 
+### Source text of blocks
+
+A save writes the file's own text of every block that is still what was read, and only the other
+blocks anew, so one changed word changes one line or one paragraph.
+
+- **What is remembered.** The parse notes on each block its text in the file (`raw`) and what
+  follows it up to the next block (`gap`: blank lines and link definitions). `MarkdownSource.read`
+  holds the document as it was read, as the serializer's tree, with these texts; the items of a list
+  and the blocks of a quote have theirs too. It stays beside the document, never in it: undo, copy
+  and paste, split, join, the assistant and the recovery copy have nothing to keep up, and no
+  `.docx`, HTML or clipboard can hold it.
+- **What is unchanged.** At a save the edited document's tree is compared with the one read, by what
+  the writer makes of each block without its source, so no change a file can show is missed. An equal block is written as its source wherever it stands now, a copy too; any
+  other block takes the place of the block of its kind that is missing there. A changed list, item,
+  quote or table is compared in the same way inside, so only the item, inner block or table row that
+  changed is written anew, with the list's own markers and spacing, the table's alignment and the
+  code's own fence.
+- **Between blocks.** Two blocks that followed each other in the file keep what stood between them;
+  any others get a blank line. A link definition whose place is gone goes to the end of the file for
+  as long as a `[label]` in the text needs it.
+- **Where a source would read otherwise** in its new place (an indent under a list, a fence that only
+  the end of the file closes, an item whose number moved), the block is written anew.
+- A document the texts do not fit (another number of blocks than were read) is written anew as a
+  whole, as is one that never was a Markdown file (HTML, e-books, a Word document's Save As).
+  A file that mixes line ends is saved with its first kind once it is edited.
+
+The code is `packages/markdown-docx/src/source-blocks.ts`, which loads with Markdown files only.
+
 YAML frontmatter stays outside the editing canvas and is retained verbatim,
 with the blank lines that follow it (a save adds none).
-Edited files retain source text encoding, BOM and line-ending convention. Markdown
-syntax is canonicalized only on edited saves. The host returns the original file's
+Edited files retain source text encoding, BOM and line-ending convention. The host returns the original file's
 exact bytes when untouched; calling the serializer is not an identity operation.
 
 Import and export return explicit diagnostics. Unsupported content, a missing
@@ -117,7 +147,17 @@ Acceptance criteria (test names):
 - `Markdown lists preserve native item splitting and newly inserted nested lists`
 - `Markdown files refuse merged tables, edited image placeholders and foreign source metadata`
 - `Markdown raw HTML is diagnosed while code containing HTML stays editable`
-- `Markdown files disclose loose item spacing normalization and reject unsafe links`
+- `Markdown files keep the space between list items and reject unsafe links`
+- `a document that was not changed is written as the file has it`
+- `one changed word changes its line only`
+- `a block keeps its source where it goes, and a new one stands between blank lines`
+- `every attribute and mark a file can show is saved when it changes`
+- `the items of a numbered list keep counting`
+- `any edits of a file read back as what was edited`
+- `only a box the reader calls one makes a task`
+- `a list may start at 0, and lettered lists are written with numbers`
+- `a save changes nothing but what was edited, through undo, moves, copies and paste`
+- `the source of a Markdown file is not in its document`
 - `Markdown files preserve list toggles and diagnose unsupported structure edits`
 
 ## Host integration
@@ -154,9 +194,6 @@ stable codes; any later user-facing strings follow the delegated translation rul
 
 ## Limits and diagnostics
 
-- The shared parser does not retain the tight/loose flag for single-paragraph
-  list items. Blank item spacing may normalize; `list-spacing-normalized` is a
-  persistent warning. Multiple paragraphs within one item remain separate.
 - Task items use editable checkbox glyphs and retained task metadata. This block
   adds no new task toolbar or task-specific Enter behavior. Removing the marker
   returns `edited-task-marker`; it never silently turns the task into prose.

@@ -72,6 +72,7 @@ export const MarkdownMetadata = Extension.create({
         'docProtected',
         'docTable',
         'docTableCell',
+        'docTableHeader',
       ],
       // pasted HTML never supplies Markdown metadata (html-inert.ts)
       attributes: htmlInert({ markdown: { default: null, rendered: false } }),
