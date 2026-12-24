@@ -65,7 +65,10 @@ page (a PNG too), a turned PNG an op of `gladoffice pdf apply` names goes in wit
 turned, and a turned JPEG put on a page (inserted, replaced, a stamp or a watermark) is coded
 again upright, at quality 95. The person's own document and photo keep everything: only
 the exported copy is cut. PNG and PDF exports of a design are drawn anew and never had it.
-PowerPoint exports keep the pictures as they are; Inspect document covers them.
+A PowerPoint export of a design or of a deck in our own format (`toPptx`: the app, the CLI and
+MCP) cuts it too, and draws a JPEG its Exif orientation turns upright, as not every reader
+applies it. A deck opened from PowerPoint is written onto its own file, by Save and by Export,
+and keeps its pictures byte for byte; Inspect document covers them.
 
 A Word document's HTML (one file, website folder, Save As, the CLI's), EPUB and Markdown copies
 cut it too (`stripPicturesIn`, on the text that holds the pictures as data URLs), and so do Code
@@ -228,7 +231,10 @@ changed save drops the thumbnail, the title lists and the folder path, a plain o
 as last saved` and `inspect names a workbook's folder path and clean removes it`
 (`packages/cli/tests/hidden-data.test.ts`).
 
-Pictures and videos in exports: `packages/artboard/src/export/picture-metadata.test.ts`,
+Pictures and videos in exports: `packages/artboard/src/export/picture-metadata.test.ts` (`a
+PowerPoint export carries its photos without it`, `a photo the camera turned is drawn upright in a
+PowerPoint export`); `a deck opened from PowerPoint exports PowerPoint onto its own file, keeping
+what it cannot edit` (`packages/artboard/src/mount.test.ts`);
 `packages/ooxml-repair/tests/video-metadata.test.ts`; `a photo's camera
 data stays out of the PDF, its orientation does not` (`apps/pdf/tests/engine/convert.test.ts`);
 `an inserted photo's camera data is cut before it is embedded` and `a photo the camera turned is

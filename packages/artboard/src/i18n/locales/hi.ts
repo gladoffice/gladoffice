@@ -1526,6 +1526,8 @@ export default {
   'The AI reply had no HTML file.': 'AI के उत्तर में कोई HTML फ़ाइल नहीं थी।',
   Gray: 'स्लेटी',
   'Dark red': 'गहरा लाल',
+  'The image could not be edited. Check your connection and try again.':
+    'इमेज संपादित नहीं की जा सकी। कनेक्शन जाँचें और फिर कोशिश करें।',
   'Could not draw the equation': 'समीकरण नहीं बनाया जा सका',
   Hue: 'रंगत',
   'Saturation {s}%, brightness {v}%': 'संतृप्ति {s}%, चमक {v}%',
@@ -1575,12 +1577,8 @@ export default {
   'Keeps your content': 'आपकी सामग्री बनी रहती है',
   'Use the template’s sample content': 'टेम्पलेट की नमूना सामग्री इस्तेमाल करें',
   'Replaces every slide': 'हर स्लाइड को बदल देता है',
-  'Template applied. Moved to the notes: {count}.':
-    'टेम्पलेट लागू किया गया। नोट्स में ले जाया गया: {count}।',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'टेम्पलेट लागू किया गया। बिना फ़्रेम वाली इमेज या ऑब्जेक्ट, अपने आकार में रखे गए: {count}।',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'टेम्पलेट लागू किया गया। नोट्स में ले जाया गया: {notes}। अपने आकार में रखी गई इमेज या ऑब्जेक्ट: {placed}।',
   'Apply to every page': 'हर पेज पर लागू करें',
   'Apply to this page': 'इस पेज पर लागू करें',
   'Template applied. Text with no place in it is on new pages: {count}.':

@@ -225,7 +225,7 @@
     },
     {
       "q": "Is redaction safe?",
-      "a": "Yes. Redaction removes the text and images underneath the black box from the file itself, not just covers them. You can check by searching the saved PDF for the removed words.",
+      "a": "Yes. Redaction removes the text and images underneath the black box from the file itself, not just covers them. You can check by searching the saved PDF for the removed words. One trace can stay: a font inside the PDF keeps the shapes of all the letters it came with, so someone who examines the file may see which letters the removed text used, but not the words.",
       "src": [
         "docs/spec/editors/pdf.md › Acceptance (redaction removes content)",
         "apps/pdf/src/locales/en.json ribbon.protect"

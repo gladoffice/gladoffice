@@ -71,9 +71,9 @@ it('a FreeText callout draws its fill, its stroke on the border and line, and it
       expect(pixel(190, 630)).toEqual([200, 0, 0]);
       expect(hasNavyText(pixel)).toBe(true);
       // other viewers laying the text out again read its colour from /DA's rg
-      expect(text).toMatch(/\/DA\(0\.7843 0 0 RG 0 0 \.50196081 rg \/Helv 24 Tf\)/);
-      expect(text).toMatch(/\/C\[ 1 \.95294118 \.76862746\]/);
-      expect(text).toMatch(/\/IC\[ 1 \.95294118 \.76862746\]/);
+      expect(text).toMatch(/\/DA ?\(0\.7843 0 0 RG 0 0 \.50196081 rg \/Helv 24 Tf\)/);
+      expect(text).toMatch(/\/C ?\[ ?1 \.95294118 \.76862746\]/);
+      expect(text).toMatch(/\/IC ?\[ ?1 \.95294118 \.76862746\]/);
       expect(readAnnotation(saved, 0, 0)).toMatchObject({
         color: STROKE,
         interiorColor: FILL,
@@ -101,7 +101,7 @@ it("editing a FreeText callout's fill and stroke redraws them and keeps the text
       expect(pixel(290, 660)).toEqual([200, 0, 0]);
       expect(pixel(190, 630)).toEqual([200, 0, 0]);
       expect(hasNavyText(pixel)).toBe(true);
-      expect(text).toMatch(/\/DA\(0\.7843 0 0 RG 0 0 \.50196081 rg \/Helv 20 Tf\)/);
+      expect(text).toMatch(/\/DA ?\(0\.7843 0 0 RG 0 0 \.50196081 rg \/Helv 20 Tf\)/);
       expect(readAnnotation(saved, 0, 0)).toMatchObject({ color: STROKE, interiorColor: FILL });
     });
     updateAnnotation(doc, 0, 0, { interiorColor: null, color: null });
@@ -109,8 +109,8 @@ it("editing a FreeText callout's fill and stroke redraws them and keeps the text
       const pixel = pixels(saved);
       expect(pixel(370, 610)).toEqual([255, 255, 255]);
       expect(pixel(290, 660)).toEqual([0, 0, 128]);
-      expect(text).not.toMatch(/\/C\[/);
-      expect(text).toMatch(/\/DA\(0 0 \.50196081 rg \/Helv 20 Tf\)/);
+      expect(text).not.toMatch(/\/C ?\[/);
+      expect(text).toMatch(/\/DA ?\(0 0 \.50196081 rg \/Helv 20 Tf\)/);
     });
   } finally {
     doc.dispose();
@@ -127,7 +127,7 @@ it('a FreeText without a callout line draws its fill and keeps its border in the
       expect(pixel(370, 610)).toEqual([255, 243, 196]);
       expect(pixel(290, 659)).toEqual([0, 0, 128]);
       expect(hasNavyText(pixel)).toBe(true);
-      expect(text).toMatch(/\/DA\(0 0 \.50196081 rg \/Helv 24 Tf\)/);
+      expect(text).toMatch(/\/DA ?\(0 0 \.50196081 rg \/Helv 24 Tf\)/);
       const info = readAnnotation(saved, 0, 0);
       expect(info).toMatchObject({ color: NAVY, interiorColor: FILL });
       expect(info.callout).toBeUndefined();

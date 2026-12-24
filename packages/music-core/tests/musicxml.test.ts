@@ -116,6 +116,58 @@ describe('MusicXML', () => {
     expect((await importMusicXml(two(0))).report.map((n) => n.what)).toContain(conflict)
   })
 
+  it('music MusicXML writes a chord symbol’s bass after its added degrees', async () => {
+    const { doc, report } = await importMusicXml(
+      score(
+        `<measure number="1">${attrs}<harmony><root><root-step>C</root-step></root><kind>major-seventh</kind><bass><bass-step>G</bass-step></bass><degree><degree-value>11</degree-value><degree-alter>1</degree-alter><degree-type>add</degree-type></degree></harmony>${note().repeat(4)}</measure>`,
+      ),
+    )
+    expect(report).toEqual([])
+    const chords = [{ beat: 1, symbol: 'Cmaj7#11/G' }]
+    expect(doc.sections[0]!.bars[0]!.chords).toEqual(chords)
+    const back = await importMusicXml(exportMusicXml(doc).text)
+    expect(back.doc.sections[0]!.bars[0]!.chords).toEqual(chords)
+  })
+
+  it('music MusicXML moves a transposing part’s chord symbols to concert pitch with its notes', async () => {
+    const harmony = (root: string, more: string) =>
+      `<harmony><root><root-step>${root}</root-step></root>${more}</harmony>`
+    const { doc } = await importMusicXml(
+      score(
+        `<measure number="1"><attributes><divisions>12</divisions><key><fifths>-1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><transpose><chromatic>-2</chromatic></transpose></attributes>${harmony('F', '<kind>major</kind>')}${note().repeat(2)}${harmony('C', '<kind>dominant</kind><bass><bass-step>E</bass-step></bass>')}${note().repeat(2)}</measure>` +
+          // a part an octave down keeps its symbols as written
+          `<measure number="2"><attributes><transpose><chromatic>0</chromatic><octave-change>-1</octave-change></transpose></attributes>${harmony('G', '<root/><kind>none</kind>')}${note().repeat(2)}<harmony><root><root-step>G</root-step><root-alter>1</root-alter></root><kind>minor</kind></harmony>${note().repeat(2)}</measure>`,
+      ),
+    )
+    const chords = (d: MusicDoc) => d.sections[0]!.bars.map((b) => b.chords!.map((c) => c.symbol))
+    // written F major for a B-flat clarinet is E-flat major sounding
+    expect(doc.global.key).toBe('Eb major')
+    expect(chords(doc)).toEqual([
+      ['Eb', 'Bb7/D'],
+      ['N.C.', 'G#m'],
+    ])
+    expect(chords((await importMusicXml(exportMusicXml(doc).text)).doc)).toEqual(chords(doc))
+  })
+
+  it('music MusicXML reads the number of a tempo written with words', async () => {
+    const read = (perMinute: string) =>
+      importMusicXml(
+        score(
+          `<measure number="1">${attrs}<direction><direction-type><metronome><beat-unit>half</beat-unit><per-minute>${perMinute}</per-minute></metronome></direction-type></direction>${note().repeat(4)}</measure>`,
+        ),
+      )
+    for (const text of ['c. 72', 'ca. 72-76', '(72)']) {
+      const { doc, report } = await read(text)
+      expect(doc.global.bpm).toBe(144)
+      expect(report).toMatchObject([{ kind: 'approximated', what: `tempo "${text}" read as 72` }])
+      expect((await importMusicXml(exportMusicXml(doc).text)).doc.global.bpm).toBe(144)
+    }
+    // a mark without a number is reported and the file opens
+    const none = await read('Allegro')
+    expect(none.doc.global.bpm).toBe(100)
+    expect(none.report.map((n) => n.what)).toContain('unsupported metronome relation')
+  })
+
   it('music MusicXML drops what the file cannot hold instead of failing its own schema', async () => {
     const half = (step: string, extra = '') =>
       `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>24</duration><type>half</type>${extra}</note>`

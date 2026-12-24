@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * What Word's clipboard holds beyond plain HTML (docs/spec/docs-native-clipboard.md, Word's
- * pictures and Word's tables): the pictures' bytes, in the RTF beside the HTML, and the
- * borders of table cells.
+ * pictures and Word's tables): the pictures' bytes, in the RTF beside the HTML, the borders of
+ * table cells, and content controls.
  */
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { formatColor, parseColor } from '@gladoffice/ui/color'
@@ -122,6 +123,37 @@ export function withRtfPictures(html: string, rtf: string): { html: string; miss
   return missing < unread.length
     ? { html: doc.documentElement.outerHTML, missing }
     : { html, missing }
+}
+
+// apart from the keys an opened file's controls count up from 0
+let pastedControls = 0
+const madeControls = new WeakMap<Element, Record<string, unknown>>()
+
+/**
+ * The content control Word's `<w:Sdt Title SdtTag Text ShowingPlcHdr>` names, as a new one:
+ * its title and tag, whether it holds plain text and whether it shows its placeholder, inside
+ * the one around it. An unnamed one round what Word generated (a table of contents) is left out.
+ */
+export function pastedControl(el: HTMLElement): Record<string, unknown> | false {
+  if (el.localName !== 'w:sdt') return false
+  const has = (name: string) => el.getAttribute(name)?.toLowerCase() === 't'
+  const named = (tag: string, name: string) => {
+    // a character no XML may hold would leave a file Word cannot open
+    const value = el.getAttribute(name)?.replace(/[\p{Cc}\ufffe\uffff]/gu, '')
+    return value ? `<w:${tag} w:val="${escapeMarkup(value)}"/>` : ''
+  }
+  const names = named('alias', 'title') + named('tag', 'sdttag')
+  if (!names && has('sdtdocpart')) return false
+  const pr =
+    names + (has('showingplchdr') ? '<w:showingPlcHdr/>' : '') + (has('text') ? '<w:text/>' : '')
+  // the save keeps the placeholder while the text is this one, which the paste collapses
+  const text = el.textContent.replace(/[ \t\r\n\f]+/g, ' ').replace(/^ | $/g, '')
+  let outer = el.parentElement
+  while (outer && !madeControls.has(outer)) outer = outer.parentElement
+  const parent = outer && madeControls.get(outer)
+  const control = { key: --pastedControls, pr: `<w:sdtPr>${pr}</w:sdtPr>`, text, parent }
+  madeControls.set(el, control)
+  return control
 }
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const

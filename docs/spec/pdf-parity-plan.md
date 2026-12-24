@@ -665,7 +665,10 @@ Now the saved receipt is handled by whether the document is signed:
   original bytes stay a byte-identical prefix, so the existing signatures still cover
   them), the saved bytes are adopted, and the text/image history starts again. When
   that drops editor steps, an info toast says that text and image edits made before
-  the save can no longer be undone (`app.signedSaveUndo`). Page, form, annotation,
+  the save can no longer be undone (`app.signedSaveUndo`). A save that changed anything
+  also says that what was deleted since the signing is still in the file
+  (`app.signedSaveKeeps`; `PDF Save of a signed document says that what was deleted stays
+in the file, without text history too`). Page, form, annotation,
   decoration and agent operations keep their Undo across Save in both cases.
 
 Replaying commands on a reopened copy, or keeping the original and rebuilding each

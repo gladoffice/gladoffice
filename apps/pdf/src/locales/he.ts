@@ -5,6 +5,7 @@ export default {
   'app.untitled': 'ללא שם.pdf',
   'app.largeFile': '“{name}” הוא קובץ גדול ({size} MB). פתיחה ועריכה שלו עשויות להיות איטיות.',
   'app.saveFailed': 'לא ניתן היה לשמור את ה-PDF. העריכות שלך עדיין פתוחות.',
+  'app.signedSaveKeeps': 'ל-PDF חתום אפשר רק להוסיף: מה שמחקתם מאז החתימה עדיין נמצא בקובץ.',
   'app.signedSaveUndo':
     'נשמר כגרסה חדשה של ה-PDF החתום. לא ניתן עוד לבטל עריכות טקסט ותמונות שבוצעו לפני השמירה.',
   'welcome.open': 'פתח PDF',
@@ -220,6 +221,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '“{name}” משתמש במטפל אבטחה שאינו נתמך.',
   'dialogs.error.outOfMemory':
     '“{name}” גדול מדי לפתיחה עם הזיכרון הזמין. סגור כרטיסיות אחרות ונסה שוב.',
+  'dialogs.error.tooLarge':
+    'התוצאה תהיה גדולה מדי לשמירה, ולכן שום דבר לא השתנה. יש לפצל את ה-PDF ולנסות שוב עם כל חלק בנפרד.',
   'dialogs.error.unexpected': 'לא ניתן היה להשלים את הפעולה. נסה שוב.',
   'dialogs.error.copyNotAllowed':
     'ההרשאות של קובץ ה-PDF הזה אינן מאפשרות להעתיק את עמודיו ללא סיסמת הבעלים.',
@@ -377,8 +380,11 @@ export default {
     'מסיר כל אובייקט טקסט ווקטור בעמודים אלה כך שלא ניתן לשחזר דבר, במחיר אובדן האפשרות לחפש בטקסט.',
   'dialogs.applyRedactions.submit': 'החל',
   'dialogs.applyRedactions.done': '{count} השחרות הוחלו.',
+  'dialogs.applyRedactions.pictures':
+    'הומר לתמונות, כי סימון שם נוגע ביותר מטקסט רגיל וקווים: עמודים: {pages}',
+  'dialogs.applyRedactions.removed': 'הוסרו גם שדות טפסים והערות: {items}',
   'dialogs.applyRedactions.elsewhere': 'הטקסט שהושחר עדיין מופיע ב: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'לא נערך חיפוש במקומות הבאים: {places}',
   'dialogs.removeMetadata.signed':
     'קובץ PDF זה חתום בחתימה דיגיטלית. הסרת המטא-נתונים תגרום לכתיבה מחדש של הקובץ כולו, ולכן החתימות לא יהיו תקפות עוד.',
   'dialogs.createId.title': 'זהות דיגיטלית חדשה',

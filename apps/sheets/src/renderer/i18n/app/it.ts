@@ -310,6 +310,10 @@ export const it = {
     'Formula registrata — verrà salvata nel file, ma il risultato sullo schermo potrebbe essere incompleto perché questa cartella di lavoro di grandi dimensioni viene caricata parzialmente in streaming.',
   appFormulaTooExpensive:
     "Questa formula valuta un intervallo ampio per ogni elemento: il calcolo bloccherebbe l'app ed è stato annullato. Riduci l'intervallo di riferimento e riprova.",
+  appMergeCleared:
+    'L’unione conserva solo il primo valore. {count, plural, one {# cella svuotata} many {# di celle svuotate} other {# celle svuotate}}. Annulla ripristina i valori.',
+  appMergeClearedNoUndo:
+    'L’unione conserva solo il primo valore. {count, plural, one {# cella svuotata} many {# di celle svuotate} other {# celle svuotate}}. L’operazione è troppo grande per essere annullata.',
   appPivotSheetNoStructural:
     'Questo foglio contiene una tabella pivot — le modifiche strutturali non sono ancora supportate.',
   appPivotSourceNoStructural:

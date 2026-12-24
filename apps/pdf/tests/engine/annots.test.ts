@@ -20,6 +20,11 @@ import {
 import { extractPageText } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
+import { get, readCanonicalPdf } from '@/engine/pdfdoc/compact';
+import { readText } from '@/engine/pdfdoc/stringSecurity';
+import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
+import { decodeFormContent } from '@/engine/text/pdfdoc/formContent';
+import { buildClassicPdf, streamBody } from './text/pdfFixtures';
 
 async function reopen(doc: PdfDocument): Promise<PdfDocument> {
   const bytes = doc.save();
@@ -253,3 +258,46 @@ describe('image stamps with transparency', () => {
     doc.dispose();
   });
 });
+
+it.each(['Text', 'FreeText', 'Highlight', 'Line'])(
+  'a changed %s note keeps its old words nowhere, also not in its formatted copy or its drawing',
+  async (subtype) => {
+    const look = 'BT /F1 12 Tf 2 5 Td (Old words) Tj ET';
+    const bytes = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 300] >>' },
+        { num: 3, body: '<< /Type /Page /Parent 2 0 R /Annots [4 0 R] >>' },
+        {
+          num: 4,
+          body: `<< /Type /Annot /Subtype /${subtype} /Contents (Old words) /RC 5 0 R /AP << /N 6 0 R >> /DA (/Helv 12 Tf 0 g) /L [20 20 90 90] /QuadPoints [20 90 90 90 20 20 90 20] /F 4 /Rect [20 20 90 90] >>`,
+        },
+        { num: 5, body: '(<body><p>Old words</p></body>)' },
+        {
+          num: 6,
+          body: streamBody(
+            '/Type /XObject /Subtype /Form /BBox [0 0 70 70] /Resources << /Font << /F1 7 0 R >> >>',
+            look,
+          ),
+        },
+        { num: 7, body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>' },
+      ],
+      1,
+    );
+    const doc = await PdfDocument.open(bytes);
+    updateAnnotation(doc, 0, 0, { contents: 'New & <short>\ntext' });
+    const saved = doc.save();
+    doc.dispose();
+    expect(toLatin1(bytes)).toContain('Old words');
+    const pdf = readCanonicalPdf(saved);
+    for (const num of pdf.numbers) {
+      const object = pdf.object(num);
+      expect(JSON.stringify(object.value)).not.toContain('Old words');
+      if (object.stream) expect(decodeFormContent(pdf, object)).not.toContain('Old words');
+    }
+    const note = pdf.numbers.map((num) => pdf.object(num).value).find((value) => get(value, 'RC'));
+    expect(readText(get(note!, 'RC')!)).toContain(
+      '<p>New &amp; &lt;short&gt;</p><p>text</p></body>',
+    );
+  },
+);

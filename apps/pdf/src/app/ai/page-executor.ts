@@ -46,7 +46,7 @@ export type { PdfAgentPermissions };
 export function pdfPermissions(): PdfAgentPermissions {
   const { doc, loading } = documentStore.getState();
   if (!doc || doc.isDisposed || loading)
-    return { modify: false, copy: false, annotate: false, fillForms: false };
+    return { modify: false, copy: false, annotate: false, fillForms: false, assemble: false };
   return userPermissions(doc);
 }
 

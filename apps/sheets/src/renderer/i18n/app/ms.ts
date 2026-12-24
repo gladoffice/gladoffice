@@ -291,6 +291,10 @@ export const ms = {
     'Formula direkodkan — ia disimpan ke fail, tetapi hasil pada skrin mungkin tidak lengkap kerana buku kerja besar ini distrim sebahagian.',
   appFormulaTooExpensive:
     'Formula ini menilai julat besar bagi setiap elemen — pengiraan akan membekukan aplikasi, jadi ia dibatalkan. Kecilkan julat yang dirujuk dan cuba lagi.',
+  appMergeCleared:
+    'Penggabungan hanya mengekalkan nilai pertama. {count, plural, other {# sel}} dikosongkan. Buat asal untuk mengembalikan nilai.',
+  appMergeClearedNoUndo:
+    'Penggabungan hanya mengekalkan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk dibuat asal.',
   appPivotSheetNoStructural:
     'Helaian ini mengandungi Jadual Pangsi — perubahan struktur belum disokong.',
   appPivotSourceNoStructural:
