@@ -230,9 +230,13 @@ export function lazyGateFailure(
               'Filter changes need the fully-loaded mode — this workbook is too large and streams partially, so filters cannot be edited.',
           }
     }
-    if (state.filterOrigins.get(sheetId)?.origin === 'table') {
+    if (
+      operation.op !== 'set_filter_criteria' &&
+      state.filterOrigins.get(sheetId)?.origin === 'table'
+    ) {
       return {
-        reason: "This sheet's auto-filter belongs to a table — table filters cannot be edited yet.",
+        reason:
+          "This sheet's auto-filter belongs to a table and stays on it — only its criteria can be set.",
         messageKey: 'appTableFilterNoEdit',
       }
     }
@@ -279,20 +283,29 @@ export function lazyGateFailure(
 }
 
 /// Name of the first table (file or added this session) whose range
-/// intersects `bounds` on the sheet, or null. File tables move through the
-/// journaled structural ops by the same rule shiftTablePart applies at save
-/// (not fileRangeToScreenRange, which drops rows inserted inside the table);
-/// session-added tables are recorded in current coordinates already.
+/// intersects `bounds` on the sheet, or null; with `reachingBeyond` a table
+/// that holds all of `bounds` does not count, if its header can carry the
+/// filter. File tables move through the journaled structural ops by the same
+/// rule shiftTablePart applies at save (not fileRangeToScreenRange, which
+/// drops rows inserted inside the table); session-added tables are recorded in
+/// current coordinates already.
 export function tableOverlapping(
   state: LazyWorkbookState,
   sheetId: string,
   bounds: RangeBounds,
+  reachingBeyond = false,
 ): string | null {
-  const overlaps = (area: RangeBounds): boolean =>
+  const inside = (area: RangeBounds): boolean =>
+    bounds.startRow >= area.startRow &&
+    bounds.endRow <= area.endRow &&
+    bounds.startColumn >= area.startColumn &&
+    bounds.endColumn <= area.endColumn
+  const overlaps = (area: RangeBounds, header = true): boolean =>
     bounds.startRow <= area.endRow &&
     bounds.endRow >= area.startRow &&
     bounds.startColumn <= area.endColumn &&
-    bounds.endColumn >= area.startColumn
+    bounds.endColumn >= area.startColumn &&
+    !(reachingBeyond && header && inside(area))
   const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
   const ops = state.editJournal.structuralOps.get(sheetId) ?? []
   for (const table of sheetMeta?.tables ?? []) {
@@ -304,7 +317,7 @@ export function tableOverlapping(
       if (error instanceof StructuralShiftError) return table.name ?? '(unnamed)'
       throw error
     }
-    if (area !== null && overlaps(area)) return table.name ?? '(unnamed)'
+    if (area !== null && overlaps(area, table.headerRowCount > 0)) return table.name ?? '(unnamed)'
   }
   for (const table of state.editJournal.tableAdds) {
     if (table.sheetId === sheetId && overlaps(table.area)) return table.name

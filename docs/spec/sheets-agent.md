@@ -97,9 +97,9 @@ the cleared cells in its result, not in a toast`.
 - A table and the sheet's auto-filter never overlap: a table keeps its own filter, and
   the save refuses a table over the sheet auto-filter. `addTable` (and Home › Format as
   Table) over the auto-filter is refused with the workbook unchanged, `setFilter` over a
-  table is refused, and `setFilterCriteria` on a sheet whose only filter is a table's
-  says that table filters cannot be set yet. Such a batch used to leave the workbook
-  unsaveable (recovery and Save As failed).
+  table is refused, and `setFilterCriteria` in a table whose filter is not the grid's (editors/
+  spreadsheet-screen.md, The filter of a file's table) says that it cannot be set yet. Such a
+  batch used to leave the workbook unsaveable (recovery and Save As failed).
 - **Names of new tables and PivotTables.** Without a name a table is Table1, Table2, … and a
   PivotTable Pivot1, Pivot2, … (PivotTable1, … in `sheet apply`): the first that is free
   (`@gladoffice/sheets-core/free-name`). Taken are the names of the file and of the session, in any

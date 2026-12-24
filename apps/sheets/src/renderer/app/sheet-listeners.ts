@@ -21,6 +21,7 @@ import {
   type LazyWorkbookState,
   pivotSourceSheetName,
 } from '../univer-state'
+import { tableOverlapping } from '../plan-operations/gates'
 import { recordRangeMove } from '../range-move'
 import { pivotAreas } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
@@ -89,6 +90,7 @@ import {
   STRUCTURAL_EDIT_COMMAND_PATTERN,
   CF_RULE_COMMAND_PATTERN,
   SORT_COMMAND_PATTERN,
+  FILTER_AREA_COMMAND_PATTERN,
   FILTER_COMMAND_PATTERN,
   REFILTER_COMMAND_PATTERN,
   OPEN_FILTER_PANEL_OPERATION,
@@ -409,9 +411,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
       return
     }
     if (FILTER_MUTATIONS.has(event.id)) {
-      // a table's filter is never edited, and goes along with its table
-      if (!onlyFollows(params) && state.filterOrigins.get(params.subUnitId)?.origin !== 'table')
-        recordFilterChange(state.editJournal, params.subUnitId)
+      if (!onlyFollows(params)) recordFilterChange(state.editJournal, params.subUnitId)
       if (pageBreakLayersRef.current.has(params.subUnitId)) installPageBreakLayers(params.subUnitId)
       setPendingEdits(journalSize(state.editJournal))
       return
@@ -867,13 +867,14 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         setMessage(locale.t('sheets-table-ui.tableRangeWithOtherTableError'))
         return
       }
-      if (
-        FILTER_COMMAND_PATTERN.test(event.id) &&
-        subUnitId !== undefined &&
-        state.filterOrigins.get(subUnitId)?.origin === 'table'
-      ) {
+      if (FILTER_AREA_COMMAND_PATTERN.test(event.id) && subUnitId !== undefined) {
+        const range = (event.params as { range?: IRange } | undefined)?.range
+        // the save has no place for a sheet's filter that reaches beyond a table
+        const reaches = !!range && tableOverlapping(state, subUnitId, range, true) !== null
+        const ofTable = state.filterOrigins.get(subUnitId)?.origin === 'table'
+        if (!reaches && !ofTable) return
         event.cancel = true
-        showToast(t('appTableFilterNoEdit'), 'info')
+        showToast(t(ofTable ? 'appTableFilterNoEdit' : 'appAutoFilterCreateFailed'), 'info')
       }
       return
     }

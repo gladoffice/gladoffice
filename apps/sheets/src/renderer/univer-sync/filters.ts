@@ -42,15 +42,16 @@ export function applySheetFilter(
 ): void {
   if (state.appliedFilterSheets.has(sheetId)) return
   const sheet = state.file.sheets.find((candidate) => candidate.id === sheetId)
-  // Excel allows one filter per sheet: worksheet autoFilter wins, else the
-  // first table's own filter range.
-  const area = autoFilter ?? sheet?.tables[0]?.range
+  // The grid holds one filter per sheet: worksheet autoFilter wins, else that of the
+  // first table with a header, without its totals.
+  const table = autoFilter ? undefined : sheet?.tables.find((each) => each.headerRowCount > 0)
+  const area = autoFilter ?? table?.range
   if (!area) return
   state.appliedFilterSheets.add(sheetId)
   const range: IRange = {
     startRow: area.startRow,
     startColumn: area.startColumn,
-    endRow: area.endRow,
+    endRow: area.endRow - (table?.totalsRowCount ?? 0),
     endColumn: area.endColumn,
   }
   state.filterOrigins.set(sheetId, {
@@ -62,14 +63,16 @@ export function applySheetFilter(
   try {
     worksheet
       .getRange(
-        area.startRow,
-        area.startColumn,
-        area.endRow - area.startRow + 1,
-        area.endColumn - area.startColumn + 1,
+        range.startRow,
+        range.startColumn,
+        range.endRow - range.startRow + 1,
+        range.endColumn - range.startColumn + 1,
       )
       .createFilter()
-    const columns = [...autoFilterColumns, ...fileCriteria(autoFilterXml)]
-    if (autoFilter && columns.length > 0) {
+    const columns = table
+      ? [...(table.filterColumns ?? []), ...fileCriteria(table.autoFilterXml)]
+      : [...autoFilterColumns, ...fileCriteria(autoFilterXml)]
+    if (columns.length > 0) {
       restoreFilterCriteria(runtime, worksheet, state, sheetId, range, columns)
     }
   } catch {

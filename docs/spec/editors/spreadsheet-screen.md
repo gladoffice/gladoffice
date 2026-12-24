@@ -76,14 +76,32 @@ the format of its neighbour, not the colour a rule shows`.
 
 ### The filter of a file's table
 
-- It cannot be changed yet, as a save does not write it. The panel's Confirm says so in a notice; a
-  line at the foot of the window alone looked as if filtering were broken.
-- Only a sheet's first table shares the sheet's filter. The button of every other table, and of one
-  made since the file was opened, is that of Univer's tables, whose choice no save reads: until
-  2026-12-24 it hid rows that came back with the file. It is refused in the same words.
-- Acceptance (unit): `a filter of a file's table that cannot be changed says so where it is seen`
-  (`apps/sheets/tests/table-filter-notice.test.ts`), `a choice in the button of a table that no save
-writes is refused where it is made` (`apps/sheets/tests/table-filter-choice.test.ts`).
+- On a sheet without a filter of its own, the grid's filter is that of the first table, from the top
+  and then the left, that has a header. A choice in it, from its button, Clear, or
+  `set_filter_criteria`, is saved in the table, with the rows it hides. It opens with the choice the
+  file holds, its totals row is outside it, and what the grid has no form for stays in the file (a
+  date group, a hidden button, the sort), as in the sheet's own filter. Until 2026-12-24 no choice in
+  it was taken, as a save would have lost the criteria of the other columns.
+- It cannot be turned off or laid elsewhere, which a notice says. A line at the foot of the window
+  alone looked as if filtering were broken.
+- The button of every other table, and of one made since the file was opened, is that of Univer's
+  tables, whose choice no save reads: until 2026-12-24 it hid rows that came back with the file. It
+  is refused in the same words.
+- Filter (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for
+  such a filter; until 2026-12-24 only the save said so. Within a table made since the file was
+  opened it filters that table.
+- Acceptance (unit): `a choice in one column of a file's table keeps the other column's, on screen, in
+the file and opened again`, `what the grid has no form for stays in a table's filter: a date group, a
+hidden button, a sort`, `Clear takes a table's criteria away and shows its rows, and the button
+stays`, `the Undo of a choice in a table's filter leaves nothing to save`, `a choice in a table that
+an inserted row moved is written where the table is`, `a table without a header has no filter, as no
+save could write one`, `the assistant sets a table's filter as its
+button does` (`apps/sheets/tests/table-filter-edit.test.ts`); `the filter of a file's table is not
+turned off, which is said where it is seen` (`apps/sheets/tests/table-filter-notice.test.ts`); `a
+choice in the button of a table that no save writes is refused where it is made`, `Ctrl+Shift+L over
+cells that reach beyond a table is refused, and on the table it is saved`
+  (`apps/sheets/tests/table-filter-choice.test.ts`); Rust:
+  `a_tables_filter_comes_as_the_file_writes_it`.
 
 ### Statistics in the status bar
 

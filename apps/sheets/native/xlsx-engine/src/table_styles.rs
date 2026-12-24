@@ -1,3 +1,4 @@
+// Modified by GladOffice.
 //! Table (`<tableParts>`) and pivot style palettes: built-in and custom
 //! table styles calibrated against Excel, plus the per-sheet table reader.
 
@@ -705,8 +706,13 @@ pub(crate) fn read_sheet_tables(
         let mut in_auto_filter = false;
         let mut filter_column: Option<FilterColumnCriteria> = None;
         let mut filter_columns: Vec<FilterColumnCriteria> = Vec::new();
+        let mut auto_filter_xml = quick_xml::Writer::new(Vec::new());
         loop {
-            match reader.read_event()? {
+            let event = reader.read_event()?;
+            if in_auto_filter {
+                auto_filter_xml.write_event(event.borrow())?;
+            }
+            match event {
                 // The criteria parsing arms come first: the flag arm below
                 // would otherwise swallow <filters>/<customFilters> before
                 // the per-column values are read.
@@ -800,9 +806,7 @@ pub(crate) fn read_sheet_tables(
                 {
                     filter_active = true;
                 }
-                Event::Start(element) | Event::Empty(element)
-                    if element.local_name().as_ref() == "autoFilter" =>
-                {
+                Event::Start(element) if element.local_name().as_ref() == "autoFilter" => {
                     in_auto_filter = true;
                 }
                 Event::End(element)
@@ -876,6 +880,8 @@ pub(crate) fn read_sheet_tables(
                 show_column_stripes,
                 filter_active,
                 filter_columns,
+                auto_filter_xml: String::from_utf8(auto_filter_xml.into_inner())
+                    .unwrap_or_default(),
                 name,
                 columns,
                 style_name,
@@ -911,5 +917,7 @@ pub(crate) fn read_sheet_tables(
             });
         }
     }
+    // the first one shares the sheet's filter in the grid, and the paths come in no order
+    tables.sort_by_key(|table| (table.range.start_row, table.range.start_column));
     Ok(tables)
 }

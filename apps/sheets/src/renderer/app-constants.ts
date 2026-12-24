@@ -181,6 +181,9 @@ export const DV_EDIT_COMMAND_PATTERN =
   /^sheets?\.command\.(addDataValidation|updateDataValidationRuleRange|update-data-validation-(?:setting|options)|clear-range-data-validation|remove-data-validation-rule|remove-all-data-validation)$/
 export const FILTER_COMMAND_PATTERN =
   /^sheet\.command\.(set-filter-criteria|set-filter-range|smart-toggle-filter|clear-filter-criteria|remove-sheet-filter|re-calc-filter)$/
+/// Those that turn a filter on or off or lay it elsewhere, not the ones that choose in it.
+export const FILTER_AREA_COMMAND_PATTERN =
+  /^sheet\.command\.(set-filter-range|smart-toggle-filter|remove-sheet-filter)$/
 // The commands that change a sheet's filter, its area or the rows it hides. By their whole names:
 // those that ask a question first (remove-row-confirm) wait for the answer, then run one of these.
 export const REFILTER_COMMAND_PATTERN = new RegExp(

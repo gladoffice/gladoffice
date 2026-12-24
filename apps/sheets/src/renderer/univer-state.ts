@@ -100,8 +100,8 @@ export interface LazyWorkbookState {
   readonly hyperlinkTargets: Map<string, Map<string, string>>
   readonly frozenStripKeys: Map<string, string>
   /// Where each sheet's filter button came from: the worksheet's own
-  /// autoFilter (saveable) or a table part (whose filter lives in the table
-  /// XML — editing it is blocked).
+  /// autoFilter or a table part (whose filter lives in the table XML: its
+  /// choices are edited, the filter itself stays on).
   readonly filterOrigins: Map<string, { origin: 'worksheet' | 'table'; range: IRange }>
   /// Data-row span of a filter whose file criteria were restored at install:
   /// the filter model owns row visibility there, so streamed hidden="1" rows

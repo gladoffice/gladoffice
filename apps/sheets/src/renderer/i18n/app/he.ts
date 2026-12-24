@@ -293,7 +293,7 @@ export const he = {
   appDialogCancel: 'ביטול',
   appPivotSheetNoMove: 'גיליון זה מכיל טבלת ציר — הזזת טווחים אינה נתמכת עדיין.',
   appMergeOverTable: 'הבחירה חופפת לטבלת Excel — מיזוג תאים בתוך טבלה עדיין אינו נתמך.',
-  appTableFilterNoEdit: 'המסנן של גיליון זה שייך לטבלת Excel — לא ניתן עדיין לשמור את העריכה.',
+  appTableFilterNoEdit: 'המסנן הזה שייך לטבלת Excel — לא ניתן עדיין לשמור את השינוי הזה בו.',
   appAutofillStreaming: 'מילוי אוטומטי לאזור שעדיין נטען בהזרמה אינו מותר עדיין.',
   appDvNeedsIndexed:
     'עריכת אימות נתונים דורשת שגיליון זה יסיים תחילה את יצירת האינדקס — נסה שוב בעוד רגע.',
