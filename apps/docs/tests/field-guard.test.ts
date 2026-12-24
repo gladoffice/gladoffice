@@ -118,12 +118,12 @@ const partAfter = (bytes: Uint8Array, path: string, edit: (xml: string) => strin
   files[path] = strToU8(edit(strFromU8(files[path]!)))
   return zipSync(files)
 }
+const NAME_END = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
 const refusal = { code: 'paragraph-markup-kept' }
 
 describe('the fields the editor does not model', () => {
-  it('reads formulas, mail merge, captions, IF, form fields and locked fields, under any prefix', () => {
+  it('reads formulas, captions, IF, form fields and locked fields, under any prefix', () => {
     const xml =
-      field('MERGEFIELD Name \\* MERGEFORMAT', '«Name»') +
       field('=50*40', '2000') +
       simple(' SEQ Figure \\* ARABIC ', '1') +
       ifField(field('=A10', '3'), 'yes') +
@@ -133,7 +133,6 @@ describe('the fields the editor does not model', () => {
       ) +
       field('DATE \\@ "d.M.yyyy"', '7.12.2026', ' w:fldLock="true"')
     const expected = [
-      'MERGEFIELD Name \\* MERGEFORMAT',
       '=50*40',
       'SEQ Figure \\* ARABIC',
       '=A10',
@@ -158,6 +157,8 @@ describe('the fields the editor does not model', () => {
       field('XE "Dog"', '') +
       field('ADDIN ZOTERO_ITEM CSL_CITATION {}', '(A, 2024)') +
       field('STYLEREF "Heading 1"', 'H') +
+      field('MERGEFIELD Name \\* MERGEFORMAT', '«Name»') +
+      ifField(field('MERGEFIELD Sum', '3'), 'yes') +
       toc
     expect(unmodeledFields(xml)).toEqual([])
   })
@@ -168,18 +169,17 @@ describe('the fields the editor does not model', () => {
       field('STYLEREF 1', 'H') +
       field('DATE', '2026') +
       field('MERGEFIELD Name', 'Ann')
-    expect(unmodeledFields(xml, true)).toEqual(['MERGEFIELD Name'])
+    expect(unmodeledFields(xml, 'hf')).toEqual(['MERGEFIELD Name'])
   })
 
   it('a file without field markup is not read further', async () => {
     const source = await buildDocx({ bodyXml: `<w:p>${run('Text')}</w:p>` })
-    expect(() => checkFields(source, new Uint8Array())).not.toThrow()
+    expect(() => checkFields(source, new Uint8Array(), [])).not.toThrow()
   })
 })
 
 describe('a field the editor does not model, lost, refuses', () => {
   it.each([
-    ['a MERGEFIELD', field('MERGEFIELD Customer', '«Customer»')],
     ['a formula', field('=50*40', '2000')],
     ['a caption number', field('SEQ Abbildung \\* ARABIC', '1')],
     ['an IF', field('IF 1 = 1 "yes" "no"', 'yes')],
@@ -232,14 +232,14 @@ describe('a field the editor does not model, lost, refuses', () => {
 
   it('a footer link held as a HYPERLINK field, written as its text, refuses', async () => {
     const source = await hf('footer', field('HYPERLINK "https://example.com/guide"', 'Guide'))
-    expect(() => checkFields(source, partAfter(source, 'word/footer1.xml', frozen))).toThrow(
+    expect(() => checkFields(source, partAfter(source, 'word/footer1.xml', frozen), [])).toThrow(
       expect.objectContaining(refusal),
     )
   })
 
   it('a note holding a MERGEFIELD, written without it, refuses', async () => {
     const source = await notes({ '1': field('MERGEFIELD Name', '«Name»') })
-    expect(() => checkFields(source, partAfter(source, 'word/footnotes.xml', frozen))).toThrow(
+    expect(() => checkFields(source, partAfter(source, 'word/footnotes.xml', frozen), [])).toThrow(
       expect.objectContaining(refusal),
     )
   })
@@ -253,6 +253,39 @@ describe('a field the editor does not model, lost, refuses', () => {
       },
     )
     expect(outcome.refused).toMatch(/=SUM\(ABOVE\)/)
+  })
+})
+
+describe('a field whose paragraph can be edited', () => {
+  const nested = ifField(field('MERGEFIELD Sum', '3'), 'yes')
+  it.each([
+    ['a citation', field('CITATION Lee24 \\l 1033', '(Lee, 2024)')],
+    ['a MERGEFIELD', field('MERGEFIELD Name', '«Name»')],
+    ['a simple MERGEFIELD', simple('MERGEFIELD Name', '«Name»')],
+    ['a MERGEREC', field('MERGEREC', '1')],
+    ['a NEXT', field('NEXT', '')],
+    ['an ASK', field('ASK Who "Who?"', 'Ann')],
+    ['a FILLIN', field('FILLIN "Who?"', 'Ann')],
+    ['a SET', field('SET Who "Ann"', '')],
+    ['a TA', field('TA \\l "Case" \\c 1', '')],
+    ['an IF over a merge field', nested],
+  ])('%s: deleting it saves, its paragraph and its text', async (_name, inner) => {
+    const body = `<w:p>${run('Before ')}${inner}${run(' after')}</w:p><w:p>${run('Last')}</w:p>`
+    const whole = saved(
+      await editAndSave(body, (editor) => {
+        editor.commands.deleteRange({ from: 0, to: editor.state.doc.firstChild!.nodeSize })
+      }),
+    )
+    expect(whole.xml).not.toContain('w:instrText')
+    const text = saved(
+      await editAndSave(body, (editor) => {
+        editor.commands.deleteRange({
+          from: after(editor, 'Before '),
+          to: after(editor, ' after', 0),
+        })
+      }),
+    )
+    expect(text.xml).not.toMatch(/w:instrText|w:fldSimple/)
   })
 })
 
@@ -278,6 +311,8 @@ describe('the recovery copy', () => {
           saveBlocks: plan.saveBlocks,
           options: {},
           pmJson,
+          heldFields: [],
+          addedFields: () => null,
           chartPatches: [],
           recovery,
         })
@@ -315,7 +350,7 @@ describe('edits that keep every field save (review round 3)', () => {
     const written = partAfter(source, 'word/header1.xml', (xml) =>
       xml.replace('</w:p>', `${field('PAGE', '1')}${field('DATE', '2026')}</w:p>`),
     )
-    expect(() => checkFields(source, written)).not.toThrow()
+    expect(() => checkFields(source, written, [])).not.toThrow()
   })
 
   it('Enter between two fields saves', async () => {
@@ -368,7 +403,39 @@ describe('edits that keep every field save (review round 3)', () => {
     const written = partAfter(source, 'word/footnotes.xml', () =>
       notesXml({ '1': run('New'), '2': merge, '3': run('Plain') }),
     )
-    expect(() => checkFields(source, written)).not.toThrow()
+    expect(() => checkFields(source, written, [])).not.toThrow()
+  })
+
+  const NAME = field('MERGEFIELD Name', 'Ann')
+  const twice = finisher((xml) => xml.replace(NAME_END, `${NAME_END}${NAME}`))
+  it.each([
+    ['in the body', `<w:p>${run('Dear ')}${NAME}</w:p>`],
+    ['in a table cell', table([[`${run('Dear ')}${NAME}`, run('x')]])],
+    [
+      'without a result',
+      `<w:p>${run('Dear ')}${field('MERGEFIELD Name', '').replace(run(''), '')}</w:p>`,
+    ],
+  ])('a field %s the writer writes twice refuses', async (_name, body) => {
+    const outcome = await editAndSave(
+      body,
+      (e) => void e.commands.insertContentAt(after(e, 'Dear'), '!'),
+      twice,
+    )
+    expect(outcome.refused).toBe('word/document.xml: MERGEFIELD Name')
+  })
+
+  it('a field the person copies, or whose result Enter splits, saves', async () => {
+    const body = `<w:p>${run('Dear ')}${NAME}</w:p>${table([[NAME, run('x')]])}`
+    const copied = await editAndSave(body, (e) => {
+      const { doc, tr } = e.state
+      e.view.dispatch(tr.insert(doc.content.size, doc.child(0)))
+    })
+    expect(unmodeledFields(saved(copied).xml, 'all')).toHaveLength(3)
+    const split = await editAndSave(body, (e) => {
+      e.commands.setTextSelection(after(e, 'Ann', 2))
+      e.commands.splitBlock()
+    })
+    expect(unmodeledFields(saved(split).xml, 'all')).toHaveLength(3)
   })
 
   it('a field lost in one place and the same written twice elsewhere passes (a known limit)', async () => {
@@ -396,7 +463,7 @@ describe('edits that keep every field save (review round 4)', () => {
   it('a link whose quoted target holds two spaces, its paragraph centred, saves', async () => {
     const link = field('HYPERLINK "file:///Shared/Budget  Final.docx"', 'Budget')
     saved(await editAndSave(`<w:p>${link}</w:p>`, (e) => align(e, 'Budget')))
-    expect(unmodeledFields(field('MERGEFIELD  "A  B"', 'x'))).toEqual(['MERGEFIELD "A  B"'])
+    expect(unmodeledFields(field('DOCPROPERTY  "A  B"', 'x'))).toEqual(['DOCPROPERTY "A  B"'])
   })
 
   it('a field-stored link given a new target refuses (a known limit)', async () => {
@@ -425,6 +492,6 @@ describe('edits that keep every field save (review round 4)', () => {
 
   it('bytes written as read are not unpacked', () => {
     const notAZip = strToU8('fldChar')
-    expect(() => checkFields(notAZip, notAZip.slice())).not.toThrow()
+    expect(() => checkFields(notAZip, notAZip.slice(), [])).not.toThrow()
   })
 })

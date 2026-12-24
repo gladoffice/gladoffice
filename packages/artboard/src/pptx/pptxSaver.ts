@@ -11,7 +11,8 @@ export type ToSaver =
   | { kind: 'open'; base: PptxBase }
   | { kind: 'loaded'; snapshot: ArtboardDocument }
   | { kind: 'save'; id: number; doc: ArtboardDocument }
-  | { kind: 'picture'; id: number; picture: Picture }
+  /** `failed`: why the picture could not be loaded; the save fails, and the next one writes it */
+  | { kind: 'picture'; id: number; picture: Picture; failed?: string }
 
 /**
  * the saved file, how many objects or changes it could not hold, the elements whose
@@ -33,7 +34,7 @@ interface PptxSaver {
 
 /**
  * A saver that writes each save onto the previous one, in a worker when there is one
- * (`createWorker`: pptx-artboard's `createPptxSaveWorker`, from the `pptx()` capability).
+ * (`createWorker`: pptx-artboard's `createPptxSaveWorker`, from the `pptxOpen()` capability).
  * The worker starts with the first save, so a deck only read never loads it.
  */
 export function pptxSaver(
@@ -60,13 +61,11 @@ export function pptxSaver(
     w.addEventListener('message', async (event: MessageEvent<FromSaver>) => {
       const m = event.data
       if (m.kind === 'picture') {
-        let picture: Picture = null
-        try {
-          picture = await loadImage(m.src)
-        } catch {
-          /* a picture that cannot be read is left out, as on the page */
-        }
-        w.postMessage({ kind: 'picture', id: m.id, picture } satisfies ToSaver)
+        const answer = await loadImage(m.src).then(
+          (picture) => ({ picture }),
+          (error) => ({ picture: null, failed: String(error?.message ?? error) }),
+        )
+        w.postMessage({ kind: 'picture', id: m.id, ...answer } satisfies ToSaver)
         return
       }
       const job = pending.get(m.id)

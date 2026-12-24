@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: Apache-2.0
+// What GladOffice uses of the engine beyond upstream's index.ts.
+export { blockRunGroups } from '../parse-block-passes'
+export {
+  convertibleHyperlink,
+  onlyXeFields,
+  SIMPLE_INLINE_FIELD_RE,
+  themedRFonts,
+} from '../parse-props'
+export {
+  paragraphRevisionXml,
+  readParagraphRevision,
+  setMarkRevisions,
+  unwrapBlockRevision,
+} from './block-revision-xml'
+export { PLUGIN_CITATION_FIELD_RE, RUN_GROUP_FIELD_RE } from './citation-fields'
+export type { DocumentPass } from './document-pass'
+export { drawingRunImage, hfDrawingImage } from './drawing-images'
+export { isAnchorRun } from './hf-picture-lines'
+export { emptyFieldLabel } from './field-code'
+export { LINKED_PICTURE_PLACEHOLDER } from './linked-picture'
+export { displayMathAlign } from './math'
+export {
+  BLANK_BULLET_NUM_ID,
+  BLANK_ORDERED_NUM_ID,
+  customLevelFromNumberingLevel,
+  lumHex,
+  nextNoteId,
+  numberingLevelFromCustom,
+  pictureWatermarkPreviewImage,
+  tocLevelOf,
+} from './page-helpers'
+export type { AnchorPlacement, InlineSdt, LeftOutText, WordArtPaint } from './model'
+export type { EditorSaveBlock } from './new-pictures'
+export { paraIdOf } from './para-id'
+export { onPicture } from './picture-runs'
+export { docxPartBase64 } from './read-part'
+export { firstElement } from './values'

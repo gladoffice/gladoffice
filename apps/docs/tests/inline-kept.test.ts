@@ -32,7 +32,7 @@ it('a custom footnote mark stays when its paragraph is edited, and takes no numb
       expect(again.map((mark) => mark.textContent)).toEqual(['1', '†', '*', '2'])
     }),
   )
-  expect(xml).toMatch(/<w:footnoteReference w:customMarkFollows="1" w:id="2"\/><w:t>†<\/w:t>/)
+  expect(xml).toMatch(/<w:footnoteReference w:customMarkFollows="1" w:id="2"\/><w:t[^>]*>†<\/w:t>/)
   expect(xml).toContain(`<w:footnoteReference w:customMarkFollows="1" w:id="3"/>${SYMBOL}`)
   expect(xml).toContain('<w:footnoteReference w:id="4"/>')
 })
@@ -51,8 +51,8 @@ it('a custom footnote mark is deleted text inside a tracked deletion only', asyn
       editor.commands.deleteRange({ from: after(editor, 'A'), to: after(editor, 'A') + 1 })
     }),
   )
-  expect(struck.xml).toContain('<w:delText>†</w:delText>')
-  expect(struck.xml).not.toContain('<w:t>†')
+  expect(struck.xml).toMatch(/<w:delText[^>]*>†<\/w:delText>/)
+  expect(struck.xml).not.toMatch(/<w:t[ >][^<]*†/)
 })
 
 it('an index entry keeps its switches when its paragraph is edited', async () => {
@@ -67,6 +67,106 @@ it('an index entry keeps its switches when its paragraph is edited', async () =>
     }),
   )
   expect(xml).toContain(`>${code}</w:instrText>`)
+})
+
+const char = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+const field = (instr: string, result = '') =>
+  `${char('begin')}<w:r><w:instrText xml:space="preserve"> ${instr} </w:instrText></w:r>` +
+  `${result && char('separate') + result}${char('end')}`
+const fields = (xml: string) => xml.match(/<w:instrText|fldCharType="\w+"/g)
+
+describe("Word's own citation", () => {
+  // the source name's space and the citation are two runs, as Word writes them
+  const result =
+    '<w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve"> </w:t></w:r>' +
+    '<w:r w:rsidRPr="00B12345"><w:rPr><w:noProof/></w:rPr><w:t>(Lee, 2024)</w:t></w:r>'
+  const body = p(run('Tides rise') + field('CITATION Lee24 \\l 1033', result) + run(' each day'))
+
+  it('its paragraph is written as it was when nothing in it changed', async () => {
+    expect(saved(await editAndSave(body, () => {})).xml).toContain(body)
+  })
+
+  it('stays one field when its paragraph is edited', async () => {
+    const { xml } = saved(
+      await editAndSave(body, (editor) => {
+        editor.commands.insertContentAt(after(editor, 'Tides'), '!')
+      }),
+    )
+    expect(fields(xml)).toEqual(fields(body))
+    expect(textOf(xml)).toBe('Tides! rise CITATION Lee24 \\l 1033  (Lee, 2024) each day')
+  })
+})
+
+it('two mail-merge rules side by side stay two when their paragraph is edited', async () => {
+  const body = p(run('Lead') + field('NEXT') + field('NEXT') + run(' end'))
+  const { xml } = saved(
+    await editAndSave(body, (editor) => {
+      editor.commands.insertContentAt(after(editor, 'Lead'), '!')
+    }),
+  )
+  expect(fields(xml)).toEqual(fields(body))
+})
+
+describe('a field without a result', () => {
+  const simple = (instr: string) => `<w:fldSimple w:instr=" ${instr} "/>`
+  it.each([
+    ['a MERGEFIELD', field('MERGEFIELD Name')],
+    ['a MERGEFIELD with a separate', field('MERGEFIELD "First Name"', '<w:r/>')],
+    ['a simple MERGEFIELD', simple('MERGEFIELD Name')],
+    ['a REF', field('REF Target \\h')],
+    ['a simple REF', simple('REF Target')],
+    ['a DATE', field('DATE')],
+    ['a simple PAGE', simple('PAGE')],
+    ['a CITATION', field('CITATION Lee24 \\l 1033')],
+  ])('%s gets none when its paragraph is edited', async (_name, inner) => {
+    const { xml } = saved(
+      await editAndSave(p(run('Lead') + inner + run('end')), (editor) => {
+        editor.commands.insertContentAt(after(editor, 'Lead'), '!')
+      }),
+    )
+    expect([...xml.matchAll(/<w:t[ >][^<]*</g)].map((m) => m[0].replace(/<[^>]*>|</g, ''))).toEqual(
+      ['Lead!', 'end'],
+    )
+    expect(xml).toContain(/MERGEFIELD|REF|DATE|PAGE|CITATION/.exec(inner)![0])
+  })
+})
+
+it('a font for the high ANSI range alone stays when its paragraph is edited', async () => {
+  const fonts = '<w:rFonts w:hAnsi="Georgia"/>'
+  const body = p(`<w:r><w:rPr>${fonts}</w:rPr><w:t>Lead</w:t></w:r>`)
+  const { xml } = saved(
+    await editAndSave(body, (editor) => {
+      editor.commands.insertContentAt(after(editor, 'Lead'), '!')
+    }),
+  )
+  expect(xml).toContain(fonts)
+})
+
+describe('a content control inserted with Track Changes', () => {
+  const by = 'w:author="Ann" w:date="2026-01-01T00:00:00Z"'
+  const range = (type: string, id: number) => `<w:customXmlInsRange${type} w:id="${id}" ${by}/>`
+  const line = (id: number, text: string) =>
+    `<w:p><w:pPr><w:rPr><w:ins w:id="${id}" ${by}/></w:rPr></w:pPr>` +
+    `<w:ins w:id="${id + 1}" ${by}>${run(text)}</w:ins></w:p>`
+  const body =
+    `${range('Start', 30)}<w:sdt><w:sdtPr><w:id w:val="123"/></w:sdtPr><w:sdtContent>` +
+    `${range('End', 30)}${line(11, 'first')}${line(21, 'second')}${range('Start', 31)}` +
+    `</w:sdtContent></w:sdt>${range('End', 31)}${p(run('end'))}`
+  // the runs aside: text typed without tracking stands outside Ann's insertion
+  const tags = (xml: string) =>
+    [...xml.matchAll(/<(\/?[\w:]+)[^>]*?(\/?)>/g)]
+      .map((m) => m[1]! + m[2]!)
+      .filter((tag) => !/^\/?w:(?:r|t|ins)$/.test(tag))
+
+  it.each(['first', 'second'])('keeps its markup when its %s paragraph is edited', async (text) => {
+    const { xml } = saved(
+      await editAndSave(body, (editor) => {
+        editor.commands.insertContentAt(after(editor, text), '!')
+      }),
+    )
+    expect(textOf(xml)).toBe('firstsecondend'.replace(text, `${text}!`))
+    expect(tags(xml.replace('<w:body>', ''))).toEqual(tags(body))
+  })
 })
 
 describe('inline custom XML', () => {

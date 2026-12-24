@@ -476,6 +476,8 @@ test('Docs first open holds none of the parts it loads on use', () => {
     'packages/docx-engine/src/metafile.ts',
     'packages/docx-engine/src/tiff.ts',
     'packages/docx-engine/src/patch.ts',
+    'packages/docx-engine/src/parse.ts',
+    'node_modules/jszip/dist/jszip.min.js',
     'apps/docs/src/web-svelte/Insert.svelte',
     'apps/docs/src/web-svelte/FontDialog.svelte',
     'apps/docs/src/web-svelte/NavigationPane.svelte',
@@ -489,7 +491,8 @@ test('Docs first open holds none of the parts it loads on use', () => {
       /Docs loads on use entered Docs first open/,
     )
   for (const module of [
-    'packages/docx-engine/src/image-decoders.ts',
+    'packages/docx-engine/src/glad/image-decoders.ts',
+    'packages/docx-engine/src/parse.ts?slice',
     'apps/docs/src/web-svelte/Find.svelte',
     'apps/docs/src/web-svelte/Ribbon.svelte',
   ])

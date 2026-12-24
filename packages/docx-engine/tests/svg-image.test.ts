@@ -16,7 +16,7 @@ describe('new images with an SVG', () => {
         image: {
           base64: TINY_PNG_BASE64,
           mime: 'image/png',
-          svg: btoa(SVG),
+          svgBase64: btoa(SVG),
           widthPx: 100,
           heightPx: 60,
           altText: 'diagram',
@@ -50,7 +50,7 @@ async function openedSvgPicture() {
       image: {
         base64: TINY_PNG_BASE64,
         mime: 'image/png',
-        svg: btoa(SVG),
+        svgBase64: btoa(SVG),
         widthPx: 100,
         heightPx: 60,
       },
@@ -77,8 +77,8 @@ describe('opened pictures with an SVG', () => {
   it('a picture with an svgBlip opens with its SVG beside the PNG', async () => {
     const { block } = await openedSvgPicture()
     expect(block.imageDataUrl).toMatch(/^data:image\/png;base64,/)
-    expect(block.imageSvgDataUrl).toMatch(/^data:image\/svg\+xml;base64,/)
-    expect(decodeSvg(block.imageSvgDataUrl!)).toBe(SVG)
+    expect(block.imageVectorUrl).toMatch(/^data:image\/svg\+xml;base64,/)
+    expect(decodeSvg(block.imageVectorUrl!)).toBe(SVG)
   })
 
   it('a resized picture keeps its svgBlip', async () => {
@@ -99,7 +99,7 @@ describe('opened pictures with an SVG', () => {
         {
           kind: 'xml',
           xml: block.originalXml!,
-          replaceImage: { base64: TINY_PNG_BASE64, mime: 'image/png', svg: btoa(next) },
+          replaceImage: { base64: TINY_PNG_BASE64, mime: 'image/png', svgBase64: btoa(next) },
         },
       ]),
     )

@@ -9,7 +9,11 @@ import {
   pmDocToSavePlan,
   type PmNode,
 } from '@gladoffice/docs-core/editor/convert'
-import { checkFields } from '@gladoffice/docs-core/editor/convert/field-check'
+import {
+  addedFields,
+  checkFields,
+  heldFields,
+} from '@gladoffice/docs-core/editor/convert/field-check'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { Model3dPictures } from '@gladoffice/docs-core/model3d/picture'
@@ -39,16 +43,19 @@ export const finisher =
   }
 
 /**
- * `docx` (a body, or the file's options) opened in an editor, `act` done in it (returning its
+ * `docx` (a body, the file's options, or a file) opened in an editor, `act` done in it (returning its
  * save options, if any), saved as the app saves; `finish` changes the writer's bytes before
  * the check
  */
 export async function editAndSave(
-  docx: string | BuildOptions,
-  act: (editor: Editor) => SaveOptions | void,
+  docx: string | BuildOptions | Uint8Array,
+  act: (editor: Editor, parsed: Awaited<ReturnType<typeof parseDocx>>) => SaveOptions | void,
   finish?: (bytes: Uint8Array) => Promise<Uint8Array>,
 ): Promise<Outcome> {
-  const source = await buildDocx(typeof docx === 'string' ? { bodyXml: docx } : docx)
+  const source =
+    docx instanceof Uint8Array
+      ? docx
+      : await buildDocx(typeof docx === 'string' ? { bodyXml: docx } : docx)
   const parsed = await parseDocx(source)
   const editor = new Editor({
     element: document.createElement('div'),
@@ -57,12 +64,14 @@ export async function editAndSave(
     content: blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)) as never,
   })
   try {
-    const options = act(editor) ?? {}
+    const options = act(editor, parsed) ?? {}
     const doc = editor.getJSON() as PmNode
     const plan = pmDocToSavePlan(doc, parsed.blocks, parsed.extras.elements)
     const written = await saveDocx(parsed, plan.saveBlocks, options)
     const bytes = finish ? await finish(written) : written
-    checkFields(source, bytes)
+    checkFields(source, bytes, heldFields(doc), () =>
+      addedFields(doc, blocksToPmDoc(parsed.blocks)),
+    )
     const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
     return { xml: xml.slice(xml.indexOf('<w:body>'), xml.lastIndexOf('<w:sectPr')), bytes }
   } catch (error) {

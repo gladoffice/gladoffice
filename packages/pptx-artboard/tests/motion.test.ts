@@ -15,7 +15,17 @@ import {
   effectsOf,
   type TextElement,
 } from '@gladoffice/artboard/model'
-import { elementSpid, getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
+import {
+  elementSpid,
+  getSlideAnimations,
+  getSlideTransition,
+  openPptx,
+  savePptx,
+  setSlideAnimations,
+  setSlideTransition,
+  type AnimEffectKind,
+  type SlideTransitionKind,
+} from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 import { ANIMATION_EFFECTS, MEDIA_EFFECTS } from '@gladoffice/artboard/animation/effects'
@@ -705,10 +715,12 @@ describe('animations started by a click on an object (docs/spec/pptx-mapping.md,
   const ENTRANCE = 'presetID="10" presetClass="entr" presetSubtype="0"'
   const TOGGLE = 'presetID="2" presetClass="mediacall" presetSubtype="0"'
 
-  /** a deck of two slides, the second with two shapes and these sequences */
+  /** a deck of two slides, the second with three shapes and these sequences */
   async function deck(sequences: (question: number, answer: number) => string) {
     const doc = createDocument({ width: 1920, height: 1080 })
-    const shapes = ['Question', 'Answer'].map((name) => createShape({ shapeId: 'rect', name }))
+    const shapes = ['Question', 'Answer', 'Other'].map((name) =>
+      createShape({ shapeId: 'rect', name }),
+    )
     doc.pages.push({ ...createPage(), elements: shapes })
     const made = (await exportPptx(doc)).bytes
     const { elements } = (await openPptx(made)).deck.slides[1]!
@@ -744,9 +756,78 @@ describe('animations started by a click on an object (docs/spec/pptx-mapping.md,
     expect(saved.match(/nodeType="interactiveSeq"/g)).toHaveLength(2)
   })
 
+  it('a click-triggered animation stays when the slide gets an animation of its own', async () => {
+    const { bytes, imported } = await deck((question, answer) =>
+      sequence(question, ENTRANCE, answer, 3),
+    )
+    const { doc, source } = imported
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    doc.pages[1]!.elements[2]!.animation = fx('zoom', { trigger: 'click', order: 1 })
+    const { bytes: saved } = await savePptxOnto(doc, base)
+    const slide = (await openPptx(saved)).deck.slides[1]!
+    const [question, answer] = slide.elements.map((el) => elementSpid(el)!)
+    const [own, triggered] = getSlideAnimations(slide)
+    expect(own!.effect).toBe('zoom')
+    expect(own!.triggerSpid).toBeUndefined()
+    expect(triggered).toMatchObject({ effect: 'fade', spid: answer, triggerSpid: question })
+  })
+
   it("a clip's own click to play, which PowerPoint writes for every video, is no trigger", async () => {
     const { imported } = await deck((_question, clip) => sequence(clip, TOGGLE, clip, 3))
     expect(imported.report.items.map((item) => item.code)).not.toContain('animation.trigger')
+  })
+})
+
+describe('effects only PowerPoint has (docs/spec/pptx-mapping.md, Animations)', () => {
+  it('an animation of its gallery plays as the nearest of its class', async () => {
+    const nearest = { blinds: 'fade', wave: 'pulse', blindsOut: 'fade-out', fadedZoom: 'zoom' }
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.pages[0]!.elements = Object.keys(nearest).map((name) =>
+      createShape({ shapeId: 'rect', name }),
+    )
+    const opened = await openPptx((await exportPptx(doc)).bytes)
+    const slide = opened.deck.slides[0]!
+    setSlideAnimations(
+      slide,
+      Object.keys(nearest).map((effect, i) => ({
+        spid: elementSpid(slide.elements[i]!)!,
+        effect: effect as AnimEffectKind,
+        trigger: 'onClick',
+        durationMs: 500,
+        delayMs: 0,
+      })),
+    )
+    const { doc: back, report } = await importPptx(await savePptx(opened))
+    expect(back.pages[0]!.elements.map((el) => el.animation?.effect)).toEqual(
+      Object.values(nearest),
+    )
+    expect(report.items).toContainEqual({
+      code: 'animation.effect',
+      severity: 'approx',
+      slide: 0,
+      count: 4,
+    })
+  })
+
+  it('a transition of its gallery plays as the one it names for older versions', async () => {
+    const kinds: SlideTransitionKind[] = ['vortex', 'shred', 'split', 'zoom']
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.pages = kinds.map(() => createPage())
+    const opened = await openPptx((await exportPptx(doc)).bytes)
+    kinds.forEach((kind, i) => setSlideTransition(opened.deck.slides[i]!, kind))
+    const back = (await importPptx(await savePptx(opened))).doc
+    expect(back.pages.map((p) => p.transition?.effect)).toEqual(['fade', 'fade', 'split', 'fade'])
+  })
+
+  it('Circle, which it calls Shape, is written and read back', async () => {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.pages[0]!.transition = { effect: 'circle', duration: 750 }
+    const { bytes } = await exportPptx(doc)
+    expect(getSlideTransition((await openPptx(bytes)).deck.slides[0]!)).toBe('shape')
+    expect((await importPptx(bytes)).doc.pages[0]!.transition).toEqual({
+      effect: 'circle',
+      duration: 750,
+    })
   })
 })
 
@@ -930,11 +1011,11 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     if (xmllintAvailable()) expect(await validatePptx(on)).toEqual([])
     expect(showPr(on).match(/\sloop\s*=/g)).toHaveLength(1)
     expect(showPr(on)).toContain('loop="1"')
-    expect(showPr(on)).toContain("showNarration='1'")
+    expect(showPr(on)).toContain('showNarration="1"')
     expect((await importPptx(on)).doc.show).toEqual({ loop: true })
     const off = await saveLoop(withPresProps("<p:showPr loop='1' showNarration='1'/>"), false)
     expect(showPr(off)).not.toContain('loop')
-    expect(showPr(off)).toContain("showNarration='1'")
+    expect(showPr(off)).toContain('showNarration="1"')
   })
 
   it('show loop leaves a Strict part alone and writes a missing part where its link points', async () => {

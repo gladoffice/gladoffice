@@ -12,13 +12,20 @@ import {
   editTableCellText,
   editTableStructure,
   ensureTableStylePart,
+  findGroupMember,
   markChartEditable,
+  cleanupSupersededSlideResources,
   mergeTableCells,
+  patchSlideXml,
   setTableCellAnchor,
+  setTableCellMargins,
+  setTableCellVert,
   setTableColWidth,
   setTableRowHeight,
   TABLE_STYLE_PRESETS,
   EMU_PER_PT,
+  type Slide,
+  type SlideElement,
   type TableElement,
   type TableMergeOp,
   type TableStructureOp,
@@ -31,8 +38,18 @@ import {
 } from '@gladoffice/pptx-engine'
 import type { EditParagraph } from '../types'
 import { applyEditParagraphs, collectParagraphFormatPatches } from '../edit-text'
-import { GuidedError, register, resolveElement, type Op, type OpRecord } from './registry'
-import { chartPatch } from './chart-fields'
+import {
+  GuidedError,
+  register,
+  requireRunColorSchemes,
+  resolveElement,
+  resolveGroup,
+  resolveGroupChildId,
+  resolveSlide,
+  type Op,
+  type OpContext,
+  type OpRecord,
+} from './registry'
 
 /** PowerPoint's line weight ceiling. */
 const MAX_BORDER_WIDTH_PT = 1584
@@ -67,6 +84,11 @@ function resolveStyleCells(raw: unknown): TableStyleEdit['cells'] | undefined {
   })
 }
 
+const cellList = (raw: unknown): raw is Array<{ row: number; col: number }> =>
+  Array.isArray(raw) &&
+  raw.length > 0 &&
+  raw.every((c) => Number.isInteger(c?.row) && Number.isInteger(c?.col))
+
 register({
   name: 'setTableCell',
   validate(op, ctx) {
@@ -74,6 +96,7 @@ register({
     if (typeof op.row !== 'number' || typeof op.col !== 'number' || !Array.isArray(op.paragraphs)) {
       throw new GuidedError('op "setTableCell" needs "row", "col" and "paragraphs".')
     }
+    requireRunColorSchemes(op.paragraphs, 'setTableCell')
   },
   apply(op, ctx): OpRecord {
     const { slide, el } = resolveElement(ctx, op, { types: ['table'] })
@@ -85,6 +108,7 @@ register({
     // (size, color, font, bold, bullets, theme links) stay with the cell instead
     // of falling back to the table-style defaults.
     const cell = (el as TableElement).rows[row]?.[col]
+    const previousXml = patchSlideXml(slide)
     const edited = op.paragraphs as EditParagraph[]
     const paragraphs = applyEditParagraphs(cell?.text?.paragraphs ?? [], edited)
     // Bullets, spacing and direction toggled during the edit session ride along
@@ -103,6 +127,8 @@ register({
         `op "setTableCell": cell (${op.row}, ${op.col}) does not exist on table "${el.id}".`,
       )
     }
+    // a Fallback picture that went with the table's last equation leaves no relationship behind
+    cleanupSupersededSlideResources(ctx.opened, slide, previousXml, patchSlideXml(slide))
     return { op }
   },
 })
@@ -114,6 +140,17 @@ register({
     if (typeof op.kind !== 'string' || typeof op.row !== 'number' || typeof op.col !== 'number') {
       throw new GuidedError('op "tableMerge" needs "kind", "row" and "col".')
     }
+    if (op.kind === 'merge-range' && (typeof op.row2 !== 'number' || typeof op.col2 !== 'number')) {
+      throw new GuidedError('op "tableMerge" with kind "merge-range" needs "row2" and "col2".')
+    }
+    if (op.kind === 'split' && (op.cols !== undefined || op.rows !== undefined)) {
+      const count = (v: unknown) => v === undefined || (Number.isInteger(v) && (v as number) >= 1)
+      if (!count(op.cols) || !count(op.rows) || (op.cells !== undefined && !cellList(op.cells))) {
+        throw new GuidedError(
+          'op "tableMerge" with kind "split": "cols" and "rows" are whole numbers from 1, "cells" a list of {row, col}.',
+        )
+      }
+    }
   },
   apply(op, ctx): OpRecord {
     const { index, el } = resolveElement(ctx, op, { types: ['table'] })
@@ -121,6 +158,10 @@ register({
       kind: op.kind,
       row: op.row,
       col: op.col,
+      ...(op.kind === 'merge-range' ? { row2: op.row2, col2: op.col2 } : {}),
+      ...(op.kind === 'split' && op.cols !== undefined ? { cols: op.cols } : {}),
+      ...(op.kind === 'split' && op.rows !== undefined ? { rows: op.rows } : {}),
+      ...(op.kind === 'split' && op.cells ? { cells: op.cells } : {}),
     } as TableMergeOp)
     if (!r) {
       throw new GuidedError(
@@ -141,17 +182,28 @@ register({
   },
   apply(op, ctx): OpRecord {
     const { index, el } = resolveElement(ctx, op, { types: ['table'] })
-    const r = editTableStructure(ctx.opened, index, el.id, {
-      kind: op.kind,
-      index: op.index,
-      ...(op.before ? { before: true } : {}),
-    } as TableStructureOp)
-    if (!r) {
-      throw new GuidedError(
-        `op "tableStructure": ${op.kind} at index ${op.index} failed (merges crossing the boundary?).`,
+    const failed = () =>
+      new GuidedError(
+        `op "tableStructure": ${op.kind} at index ${op.index} failed (index outside the table, or the last row/column?).`,
       )
+    // several rows or columns at once: deleted one by one from `index` on, or inserted one by one beside it
+    const deleting = op.kind === 'delete-row' || op.kind === 'delete-col'
+    const count = Number.isInteger(op.count) && (op.count as number) > 1 ? op.count : 1
+    const table = el as TableElement
+    const total = op.kind === 'delete-row' ? table.rowHeights.length : table.colWidths.length
+    if (deleting && (op.index as number) + (count as number) > total) throw failed()
+    if (deleting && (count as number) >= total) throw failed()
+    let elementId = el.id
+    for (let i = 0; i < (count as number); i++) {
+      const r = editTableStructure(ctx.opened, index, elementId, {
+        kind: op.kind,
+        index: op.index,
+        ...(op.before ? { before: true } : {}),
+      } as TableStructureOp)
+      if (!r) throw failed()
+      elementId = r.elementId
     }
-    return { op, after: { elementId: r.elementId } }
+    return { op, after: { elementId } }
   },
 })
 
@@ -182,6 +234,9 @@ register({
     if (!['top', 'middle', 'bottom'].includes(String(op.anchor))) {
       throw new GuidedError('op "setTableCellAnchor" needs "anchor": top/middle/bottom.')
     }
+    if (op.centered !== undefined && typeof op.centered !== 'boolean') {
+      throw new GuidedError('op "setTableCellAnchor": "centered" must be true or false.')
+    }
   },
   apply(op, ctx): OpRecord {
     const { slide, el } = resolveElement(ctx, op, { types: ['table'] })
@@ -192,10 +247,70 @@ register({
         op.row as number,
         op.col as number,
         op.anchor as 'top' | 'middle' | 'bottom',
+        op.centered as boolean | undefined,
       )
     ) {
       throw new GuidedError(
         `op "setTableCellAnchor": cell (${op.row}, ${op.col}) does not exist on "${el.id}".`,
+      )
+    }
+    return { op }
+  },
+})
+
+register({
+  name: 'setTableCellMargins',
+  validate(op, ctx) {
+    resolveElement(ctx, op, { types: ['table'] })
+    const cells = op.cells as Array<{ row?: unknown; col?: unknown }> | undefined
+    if (
+      !Array.isArray(cells) ||
+      !cells.length ||
+      cells.some((c) => typeof c?.row !== 'number' || typeof c?.col !== 'number')
+    ) {
+      throw new GuidedError('op "setTableCellMargins" needs "cells": [{row, col}, …].')
+    }
+    if (op.margins === null) return
+    const m = op.margins as Record<string, unknown> | undefined
+    const sides = ['l', 'r', 't', 'b'].filter((k) => m?.[k] !== undefined)
+    if (!m || !sides.length || sides.some((k) => !Number.isFinite(m[k]) || (m[k] as number) < 0)) {
+      throw new GuidedError(
+        'op "setTableCellMargins" needs "margins": any of {l, r, t, b} in EMU (0 or more), or null for the default margins.',
+      )
+    }
+  },
+  apply(op, ctx): OpRecord {
+    const { slide, el } = resolveElement(ctx, op, { types: ['table'] })
+    const cells = op.cells as Array<{ row: number; col: number }>
+    const margins = op.margins as Partial<Record<'l' | 'r' | 't' | 'b', number>> | null
+    if (!setTableCellMargins(slide, el.id, cells, margins)) {
+      throw new GuidedError(`op "setTableCellMargins": a cell given does not exist on "${el.id}".`)
+    }
+    return { op }
+  },
+})
+
+const CELL_VERTS = ['horz', 'vert', 'vert270', 'wordArtVert', 'eaVert'] as const
+
+register({
+  name: 'setTableCellTextDirection',
+  validate(op, ctx) {
+    resolveElement(ctx, op, { types: ['table'] })
+    if (!cellList(op.cells)) {
+      throw new GuidedError('op "setTableCellTextDirection" needs "cells": [{row, col}, …].')
+    }
+    if (!CELL_VERTS.includes(op.vert as (typeof CELL_VERTS)[number])) {
+      throw new GuidedError(
+        `op "setTableCellTextDirection" needs "vert": ${CELL_VERTS.join(' / ')}.`,
+      )
+    }
+  },
+  apply(op, ctx): OpRecord {
+    const { slide, el } = resolveElement(ctx, op, { types: ['table'] })
+    const cells = op.cells as Array<{ row: number; col: number }>
+    if (!setTableCellVert(slide, el.id, cells, op.vert as (typeof CELL_VERTS)[number])) {
+      throw new GuidedError(
+        `op "setTableCellTextDirection": a cell given does not exist on "${el.id}".`,
       )
     }
     return { op }
@@ -292,11 +407,11 @@ function resolveTableStyle(op: Op): ResolvedTableStyle {
   if (
     op.shadingColor != null &&
     op.shadingColor !== 'none' &&
-    !HEX_RE.test(String(op.shadingColor))
+    !HEX_RE.test(String(op.shadingColor).trim())
   ) {
     throw new GuidedError('op "setTableStyle": shadingColor must be #RRGGBB or "none".')
   }
-  if (op.borderColor != null && !HEX_RE.test(String(op.borderColor))) {
+  if (op.borderColor != null && !HEX_RE.test(String(op.borderColor).trim())) {
     throw new GuidedError('op "setTableStyle": borderColor must be #RRGGBB.')
   }
   if (op.borderWidthPt != null) {
@@ -322,8 +437,8 @@ function resolveTableStyle(op: Op): ResolvedTableStyle {
       ...(op.bandCol != null ? { bandCol: Boolean(op.bandCol) } : {}),
       ...(op.bandRow != null ? { bandRow: Boolean(op.bandRow) } : {}),
       ...(op.rtl != null ? { rtl: Boolean(op.rtl) } : {}),
-      ...(op.shadingColor != null ? { shadingColor: String(op.shadingColor) } : {}),
-      ...(op.borderColor != null ? { borderColor: String(op.borderColor) } : {}),
+      ...(op.shadingColor != null ? { shadingColor: String(op.shadingColor).trim() } : {}),
+      ...(op.borderColor != null ? { borderColor: String(op.borderColor).trim() } : {}),
       ...(op.borderWidthPt != null
         ? { borderWidthEmu: Math.round(Number(op.borderWidthPt) * EMU_PER_PT) }
         : {}),
@@ -350,25 +465,58 @@ register({
   },
 })
 
+export function resolveChart(
+  ctx: OpContext,
+  op: Op,
+): { index: number; slide: Slide; el: SlideElement; groupId?: string } {
+  if (!op.group) return resolveElement(ctx, op, { types: ['chart'] })
+  const { index, slide } = resolveSlide(ctx, op)
+  const groupId = resolveGroup(op, index, slide.elements)
+  const ref = String(op.target?.el ?? '')
+  const el = findGroupMember(slide, groupId, resolveGroupChildId(slide, groupId, ref))?.chain.at(-1)
+  if (el?.type !== 'chart') {
+    throw new GuidedError(
+      `op "${op.op}": no chart "${ref}" in group "${String(op.group)}" on slide ${index}; target.el is a chart member of that group, at any depth.`,
+    )
+  }
+  return { index, slide, el, groupId }
+}
+
 // ── setChart ────────────────────────────────────────────────────────────
 // The chart part XML (and embedded workbook) is rewritten wholesale; the
 // import-confirmation dialog is UI and stays in the shim.
 register({
   name: 'setChart',
   validate(op, ctx) {
-    resolveElement(ctx, op, { types: ['chart'] })
-    chartPatch(op)
+    resolveChart(ctx, op)
+    if (typeof op.patch !== 'object' || op.patch === null) {
+      throw new GuidedError('op "setChart" needs "patch": a chart edit object.')
+    }
+    const shapes = (op.patch as { seriesShapes?: unknown }).seriesShapes
+    if (shapes !== undefined) {
+      const known = ['box', 'cylinder', 'cone', 'coneToMax', 'pyramid', 'pyramidToMax']
+      if (
+        typeof shapes !== 'object' ||
+        shapes === null ||
+        Object.values(shapes).some((v) => !known.includes(v as string))
+      ) {
+        throw new GuidedError(
+          `op "setChart": "seriesShapes" maps a series index to one of ${known.join(', ')}.`,
+        )
+      }
+    }
   },
   apply(op, ctx): OpRecord {
-    const { index, slide, el } = resolveElement(ctx, op, { types: ['chart'] })
+    const { index, slide, el, groupId } = resolveChart(ctx, op)
     // Mark aislides-chart on first edit (the conversion itself is lossless; no re-prompt after one confirmation)
-    markChartEditable(slide, el.id)
+    markChartEditable(slide, el.id, groupId)
     if (
       !editChartElement(
         ctx.opened,
         index,
         el.id,
-        chartPatch(op) as Parameters<typeof editChartElement>[3],
+        op.patch as Parameters<typeof editChartElement>[3],
+        groupId,
       )
     ) {
       throw new GuidedError(`op "setChart": chart "${el.id}" rejected the edit.`)

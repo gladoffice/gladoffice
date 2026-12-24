@@ -153,10 +153,11 @@ export function editorPreload(
   // (artboard-island.ts) also holds the editor's capability loaders: of those the SVG
   // editor's and the image editor's load on use, as when the editor imported them
   // itself (docs/spec/architecture.md, Artboard capabilities), and so does a .pptx save's
-  // last step.
+  // last step. The page's PowerPoint code comes while idle (`artboardLikely`, kind-build-rules.ts):
+  // the workers open and save.
   const island = findSourceChunk(chunks, editorSources.design!)
   const loadedOnUse =
-    /\/apps\/svg\/src\/|\/packages\/image-editor\/src\/|\/artboard\/src\/export\/glad-package\.ts$/
+    /\/apps\/svg\/src\/|\/packages\/image-editor\/src\/|\/packages\/pptx-artboard\/src\/index\.ts$|\/artboard\/src\/export\/glad-package\.ts$/
   const islandLazy = (island?.dynamicImports ?? []).filter((lazy) => {
     const target = bundle[lazy]
     return !(

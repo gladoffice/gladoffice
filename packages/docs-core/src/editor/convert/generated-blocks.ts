@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
-  CITATION_FIELD_RE,
+  RUN_GROUP_FIELD_RE,
   firstElement,
   mergePPrFormat,
   parseLazyMediaUrl,
@@ -15,6 +15,7 @@ import {
   type InlineSdt,
   type NewImage,
   type ParaFormat,
+  type RevisionInfo,
   type Run,
 } from '@gladoffice/docx-engine'
 import { symbolFontCovers } from '../../font-check'
@@ -23,8 +24,8 @@ import { parseTextOutlineAttr } from '../text-outline'
 import { parseGlowAttr, parseTextEffectAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
 import { WRAPPER_MARKS } from './to-pm-inline'
+import { keptKey, keptLink, keptRun } from './run-kept'
 import { indentSame, normalizedFormat } from './signatures'
-import { markRevision } from '../revision-fields'
 
 /**
  * High-fidelity pPr passthrough for in-place paragraph edits: text-only edits
@@ -52,7 +53,7 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
       return
     let built = mergePPrFormat('', generated.format, original.format)
     if (generated.pPrChange) built = setPPrChange(built, generated.pPrChange)
-    generated.rawPPr = setMarkRevisions(built, generated)
+    generated.rawPPr = withMarks(built, generated)
     return
   }
   if (!structureSame) {
@@ -65,14 +66,54 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     JSON.stringify(normalizedFormat(generated.format))
   let rawPPr = formatSame
     ? original.rawPPr
-    : mergePPrFormat(original.rawPPr, generated.format, original.format)
+    : mergePPrFormat(
+        original.rawPPr,
+        { ...unmodelledFormat(original.format, generated.format), ...generated.format },
+        original.format,
+      )
   // Strip pPrChange when the user accepted/rejected it (pPrChange: null in generated block)
   if (generated.pPrChange === null && original.pPrChangeInfo !== undefined) {
     rawPPr = stripPPrChange(rawPPr)
   } else if (generated.pPrChange) {
     rawPPr = setPPrChange(rawPPr, generated.pPrChange)
   }
-  generated.rawPPr = setMarkRevisions(rawPPr, generated)
+  generated.rawPPr = withMarks(rawPPr, generated)
+}
+
+/** `rawPPr` with the tracked changes the editor holds for the paragraph's mark */
+function withMarks(rawPPr: string, { paraMarkIns, paraMarkDel }: GeneratedBlock): string {
+  const read = (json: string | null | undefined): RevisionInfo | null =>
+    json ? (JSON.parse(json) as RevisionInfo) : null
+  return setMarkRevisions(rawPPr, { ins: read(paraMarkIns), del: read(paraMarkDel) })
+}
+
+/** paragraph settings the editor shows or ignores but never sets */
+const UNMODELLED_FORMAT = [
+  'snapToGrid',
+  'adjustRightInd',
+  'suppressAutoHyphens',
+  'mirrorIndents',
+  'collapsed',
+  'autoSpaceDE',
+  'autoSpaceDN',
+  'wordWrapDirect',
+  'overflowPunctDirect',
+  'kinsoku',
+  'topLinePunct',
+  'textAlignment',
+] as const satisfies ReadonlyArray<keyof ParaFormat>
+
+/** The original's settings the editor never sets: mergePPrFormat reads a missing one as reset by the user. */
+function unmodelledFormat(
+  original: ParaFormat | undefined,
+  edited: ParaFormat | undefined,
+): Partial<ParaFormat> {
+  if (!original) return {}
+  const kept: Array<keyof ParaFormat> = [...UNMODELLED_FORMAT]
+  if (original.shadingFill === edited?.shadingFill) kept.push('shadingPattern')
+  return Object.fromEntries(
+    kept.flatMap((key) => (original[key] === undefined ? [] : [[key, original[key]]])),
+  )
 }
 
 const PAGINATION_FLAG_KEYS = [
@@ -179,8 +220,8 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
       })()
     : undefined
   const marks = {
-    paraMarkIns: markRevision(node, 'ins'),
-    paraMarkDel: markRevision(node, 'del'),
+    paraMarkIns: (node.attrs?.paraMarkIns as string | null | undefined) ?? null,
+    paraMarkDel: (node.attrs?.paraMarkDel as string | null | undefined) ?? null,
   }
   if (node.type === 'docHeading') {
     const pPrChange = node.attrs?.pPrChange as string | null | undefined
@@ -253,7 +294,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   }
 }
 
-function nodeBookmarks(
+export function nodeBookmarks(
   node: PmNode,
   attr: 'bookmarks' | 'hiddenBookmarks' | 'commentStarts' | 'commentEnds',
 ): string[] | undefined {
@@ -290,28 +331,52 @@ export function inlineToRuns(content: PmNode[]): Run[] {
       continue
     }
     if (node.type === 'docNoteRef') {
+      const kept = keptRun(node.attrs)
       runs.push({
         ...wrappersOf(node),
+        ...kept,
         text: node.attrs?.label != null ? String(node.attrs.label) : String(node.attrs?.num ?? 1),
         noteRef: {
+          ...kept.noteRef,
           kind: (node.attrs?.kind as 'footnote' | 'endnote') ?? 'footnote',
           id: String(node.attrs?.id ?? ''),
-          ...(node.attrs?.mark != null ? { mark: String(node.attrs.mark) } : {}),
+          ...(node.attrs?.mark != null ? { customMark: String(node.attrs.mark) } : {}),
           ...(node.attrs?.hidden ? { hidden: true } : {}),
         },
       })
       continue
     }
+    if (node.type === 'docEqLayout') {
+      const eqLayout = node.attrs?.layout as Run['eqLayout'] | null
+      const kept = keptRun(node.attrs)
+      if (eqLayout || kept.mathTypeFieldXml !== undefined)
+        runs.push({
+          ...wrappersOf(node),
+          ...kept,
+          text: String(node.attrs?.base),
+          ...(eqLayout ? { eqLayout } : {}),
+        })
+      continue
+    }
     if (node.type === 'docXeMark') {
       const { term, switches } = node.attrs ?? {}
       const xeSwitches = switches ? { xeSwitches: String(switches) } : {}
-      runs.push({ ...wrappersOf(node), xeTerm: String(term ?? ''), ...xeSwitches })
+      runs.push({
+        ...wrappersOf(node),
+        xeTerm: String(term ?? ''),
+        ...xeSwitches,
+        ...keptRun(node.attrs),
+      })
       continue
     }
     if (node.type === 'docInlineMath') {
       const omml = String(node.attrs?.omml ?? '')
       if (omml)
-        runs.push({ ...wrappersOf(node), text: String(node.attrs?.text ?? ''), math: { omml } })
+        runs.push({
+          ...wrappersOf(node),
+          text: String(node.attrs?.text ?? ''),
+          math: { ...keptRun(node.attrs).math, omml },
+        })
       continue
     }
     if (node.type === 'docRuby') {
@@ -402,8 +467,10 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
         tooltip: (mark.attrs?.tooltip as string) ?? undefined,
         ...(mark.attrs?.plain ? { plain: true } : {}),
         ...(mark.attrs?.field ? { field: true } : {}),
+        ...keptLink(mark.attrs),
       }
     } else if (mark.type === 'refField') {
+      Object.assign(run, keptRun(mark.attrs))
       run.refField = String(mark.attrs?.name ?? '')
       if (mark.attrs?.instr) run.refInstr = String(mark.attrs.instr)
       if (mark.attrs?.dirty === true) run.fldDirty = true
@@ -415,6 +482,7 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       if (run.text === symbolPuaChar(run.sym.char))
         run.text = symbolGlyph(run.sym.font, run.sym.char) ?? run.text
     } else if (mark.type === 'instrField') {
+      Object.assign(run, keptRun(mark.attrs))
       run.instrField = String(mark.attrs?.instr ?? '')
       if (mark.attrs?.beginXml) run.fldBeginXml = String(mark.attrs.beginXml)
       if (mark.attrs?.dirty === true) run.fldDirty = true
@@ -422,9 +490,9 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       if (typeof mark.attrs?.simple === 'string') run.fldSimple = mark.attrs.simple
       // a kept field whose result runs on past its paragraph (its end stays where it is)
       if (mark.attrs?.fieldPart === 'begin') run.zoteroFieldPart = 'begin'
-      if (CITATION_FIELD_RE.test(run.instrField)) {
-        const fieldId = Number(mark.attrs?.fieldId)
-        if (Number.isSafeInteger(fieldId) && fieldId > 0) run.zoteroFieldId = fieldId
+      const fieldId = Number(mark.attrs?.fieldId)
+      if (Number.isSafeInteger(fieldId) && fieldId > 0) run.zoteroFieldId = fieldId
+      if (RUN_GROUP_FIELD_RE.test(run.instrField)) {
         const fieldPart = mark.attrs?.fieldPart
         if (
           fieldPart === 'single' ||
@@ -455,8 +523,9 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
     } else if (mark.type === 'ins' || mark.type === 'del') {
       const info: NonNullable<Run['ins']> = { author: String(mark.attrs?.author ?? '') }
       if (mark.attrs?.date) info.date = String(mark.attrs.date)
+      if (mark.attrs?.dateUtc) info.dateUtc = String(mark.attrs.dateUtc)
       if (mark.attrs?.id) info.id = String(mark.attrs.id)
-      if (mark.attrs?.move) info.move = mark.attrs.move as NonNullable<Run['ins']>['move']
+      if (typeof mark.attrs?.move === 'string') info.move = mark.attrs.move
       if (mark.type === 'ins') run.ins = info
       else run.del = info
     } else if (mark.type === 'docTextStyle') {
@@ -514,6 +583,8 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       run.rPrChange = {
         author: String(mark.attrs?.author ?? ''),
         ...(mark.attrs?.date ? { date: String(mark.attrs.date) } : {}),
+        ...(mark.attrs?.dateUtc ? { dateUtc: String(mark.attrs.dateUtc) } : {}),
+        ...(typeof mark.attrs?.oldRPr === 'string' ? { oldRPr: mark.attrs.oldRPr } : {}),
         ...(mark.attrs?.id ? { id: String(mark.attrs.id) } : {}),
         ...(mark.attrs?.old ? { old: mark.attrs.old as NonNullable<Run['rPrChange']>['old'] } : {}),
       }
@@ -532,12 +603,17 @@ export function mergeRuns(runs: Run[]): Run[] {
       run.noteRef ||
       run.xeTerm !== undefined ||
       run.instrField !== undefined ||
+      run.refField !== undefined ||
       run.sdtCheckboxXml !== undefined ||
       run.math ||
       run.sym ||
       run.ptab ||
       run.ruby ||
+      run.eqLayout ||
+      run.mathTypeFieldXml !== undefined ||
       run.image ||
+      prev?.eqLayout ||
+      prev?.mathTypeFieldXml !== undefined ||
       prev?.noteRef ||
       prev?.xeTerm !== undefined ||
       prev?.instrField !== undefined ||
@@ -602,6 +678,7 @@ function runStyleKey(run: Run): string {
     run.sym ? [run.sym.font, run.sym.char] : null,
     run.ptab ?? null,
     run.ruby?.xml ?? null,
+    ...keptKey(run),
   ])
 }
 

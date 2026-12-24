@@ -50,6 +50,8 @@
 
 ### Added
 
+- `slides read` (MCP `slides_read`) lists a SmartArt diagram's items, each with the `node` and the `id` that `editSmartArtNode` takes, and whether all of the diagram can be edited or its text only (`diagram: { edit: "all" | "text", items }`); and the deck's custom shows, whose `id` a `setAction` link names (`customShows`).
+- `slides apply` (MCP `slides_apply`) on a real SmartArt diagram: `convertToSmartArt` makes one of a text box, `editSmartArtNode` adds, moves, renames and deletes its items, `setSmartArtLayout`, `setSmartArtDirection`, `setSmartArtBranch`, `setSmartArtColors` and `setSmartArtStyle` change it, `resetSmartArt` takes its formatting off and `convertSmartArt` turns it into shapes or text; `addSmartArt` with `real: true` writes one. Also `rerouteConnectors`, `mergeShapes`, `setAction`, `setTableCellTextDirection` and `setTableCellMargins`.
 - `convert drawing.svg --to jpg|tif|bmp` (MCP `convert`, `export`): a frame in the picture formats Save As offers, with `--time`, `--width`, `--height`, `--scale`, `--background` and, for JPEG, `--quality`; a local Chrome draws it.
 - `slides read` (MCP `slides_read`) gives a shape's preset geometry as `kind` (`ellipse`, `roundRect`), the word `addElement` takes.
 - A cell's text over 32,767 characters, a CSV's field in `convert` or `create`, is cut there with the new warning `cell_text_cut`; the `.xlsx` held it whole, which Excel calls damaged.
@@ -88,7 +90,7 @@
 - `sheet apply` failures: `sheet_not_found` and `unknown_op` carry `did_you_mean` (`Expense` → `Expenses`; `setNumberFormat` → `formatRange`, `setHeading` → `applyCellStyle`), and a field error names the op the caller sent instead of `operations.0`.
 - Slides and design take each other's field names: slides `setTransition.effect`, `addChart.type`, `addMedia.src` and `addMedia.path`; design `setTransition.kind`, `addChart.kind`, `addElement.element.bytes` and `updateElement.set.bytes`. Slides `setTransition` takes `duration` (ms), written as PowerPoint's speed.
 - `slides read --full` gives a chart's data (`chart: {kind, barDir?, categories, series}`); a picture that is a clip or a 3D model says `media: "video" | "audio" | "model3d"`.
-- `convert` to pptx names each element it left out by slide and kind (`elements_skipped`, `detail.lost`) and counts only those; animation effects PowerPoint plays otherwise are the new warning `animations_changed`.
+- `convert` to pptx names each element it left out by slide and kind (`elements_skipped`, `detail.lost`) and counts only those; animation effects PowerPoint plays otherwise are the new warning `animations_changed`, and charts of an imported deck that get a new workbook of their values `chart_workbooks_replaced`.
 
 - `render x.docx --markup all|none` (MCP `render.markup`) draws the pages of the PDF `convert --markup` writes, `all` by default.
 - `convert x.docx --to pdf --markup all|none` (MCP `convert.markup`): `none` writes the final text, with deletions left out and no comment pane; `all`, the default, keeps the comments in the margin and the revisions marked (docs/spec/docs-pdf-export.md, Markup). Word to PDF now lays its text out in the metric-compatible faces the PDF draws: table fills, borders and revision marks no longer sit above their text.
@@ -306,6 +308,9 @@
 
 ### Changed
 
+- `slides apply` (MCP `slides_apply`) `setChart`: a second one in the same batch keeps what the first set (title, legend, labels, colours, kind); it went back to the chart as the file had it.
+- `guide slides <group>` (MCP `guide`) shows the ops its catalogue lists and no other; it also showed `addModel3d`, `insertSlidePptx`, `pasteElements` and `setAnimations`, which only the app uses, marked `not-ai-callable`.
+- `docs read`, `info` and `convert` leave out the label Word shows for a field without a result (`«Name»`, a cross-reference's bookmark): it is no text of the file. `docs read --fields` lists the field, with an empty `result`.
 - `sheet apply` (MCP `sheet_apply`) `removeDuplicates`, `copyRange` with `filterColumn`, `subtotal` and `setFilterCriteria` read the results of formulas as the local engine computes them, or refuse the op and name the cells it cannot compute, as `sortRange` does for its key and `addPivot` for its source; they read an empty value, so rows that differ were removed or hidden.
 - `sheet apply` `mergeCells` keeps the first value of the range and clears the other cells, as the app does, with a warning that names them; their values stayed in the file under the merge and still counted in sums.
 - `sheet check` (MCP `sheet_check`) reports a formula as `formula_not_evaluated` when it calls a function the local engine lacks or refers over several sheets or into another workbook, also inside `IFERROR` and the like; it took the engine's answer for the result.
