@@ -759,7 +759,8 @@ export class Walk {
           break
         }
         try {
-          queue.unshift(...(await this.visit(task)))
+          // level by level: a walk that is cut off has seen the first level everywhere
+          queue.push(...(await this.visit(task)))
         } catch (error) {
           this.part.missed.push({
             name: task.path.map((s) => s.name).join(' › '),

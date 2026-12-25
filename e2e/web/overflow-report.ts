@@ -2,15 +2,21 @@
 // After an overflow walk (docs/testing/overflow.md, Output): every part in the output folder
 // becomes finds.jsonl, and its finds grouped by cause become groups.json and GROUPS.md.
 // `bun e2e/web/overflow-report.ts <output folder>`
-import { globSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Find, Part } from './overflow-walk'
 
 const out = resolve(process.argv[2] ?? '.')
 const root = resolve(import.meta.dirname, '../..')
-const parts = readdirSync(join(out, 'parts'))
-  .filter((name) => name.endsWith('.json'))
-  .map((name) => JSON.parse(readFileSync(join(out, 'parts', name), 'utf8')) as Part)
+/** a folder's parts by file name, their crops named from the output folder */
+const partsOf = (folder: string) =>
+  globSync('*.json', { cwd: join(out, folder, 'parts') }).map((name): [string, Part] => {
+    const part = JSON.parse(readFileSync(join(out, folder, 'parts', name), 'utf8')) as Part
+    for (const find of part.finds) if (find.crop) find.crop = join(folder, find.crop)
+    return [name, part]
+  })
+// the first pass (each editor as it opens) speaks for an editor the walk did not come to
+const parts = [...new Map([...partsOf('first'), ...partsOf('')]).values()]
 const all = parts.flatMap((part) => part.finds)
 // long content is to blame only for what the same place does not do with its own English text
 const inEnglish = new Set(
@@ -35,6 +41,7 @@ interface Group {
   kind: string
   selector: string
   by?: string
+  /** the places: one text of one editor, in however many languages, widths and surfaces */
   finds: number
   editors: string[]
   widths: number[]
@@ -47,12 +54,13 @@ interface Group {
   crops: string[]
 }
 const groups = new Map<string, Group>()
+const places = new Set<string>()
 const add = <T>(list: T[], item: T | undefined, most = Infinity) => {
   if (item !== undefined && list.length < most && !list.includes(item)) list.push(item)
 }
 for (const find of finds) {
   // the component's element is the cause, wherever it stands
-  const id = `${find.kind}|${find.selector}|${find.wide ?? ''}`
+  const id = `${find.kind}|${find.selector}`
   let group = groups.get(id)
   if (!group)
     groups.set(
@@ -73,7 +81,9 @@ for (const find of finds) {
         crops: [],
       }),
     )
-  group.finds++
+  const place = `${id}|${find.editor.split('+')[0]}|${find.key ?? find.text}`
+  if (!places.has(place)) group.finds++
+  places.add(place)
   if (rank(find) < group.rank) group.rank = rank(find)
   group.english ||= find.variant === 'en'
   group.over = Math.max(group.over, find.over)
@@ -133,7 +143,7 @@ const lines = [
   ...(['P1', 'P2', 'P3'] as const).flatMap((r) => [
     `## ${r}`,
     '',
-    '| n | kind | element | over | widths | variants | editors | text | crop |',
+    '| places | kind | element | over | widths | variants | editors | text | crop |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...sorted
       .filter((group) => group.rank === r)

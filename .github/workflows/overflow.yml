@@ -2,7 +2,7 @@
 # The overflow walk (docs/testing/overflow.md): every editor, the shell and long user content in
 # five text variants, on a dev server, where a test can answer for the dictionaries. By hand, or
 # by a push to a branch check/overflow-*. A report, not a gate. It shares the account's 20 Linux
-# jobs, so it takes at most 15.
+# jobs with the push and release runs, so it takes 5.
 name: Overflow walk
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ on:
       minutes:
         description: The most minutes for one editor at one width
         type: string
-        default: '40'
+        default: '13'
       kinds:
         description: Editors and pages, separated by ","; empty for all
         type: string
@@ -25,10 +25,9 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 15
+      max-parallel: 5
       matrix:
-        # prettier-ignore
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,25 +41,32 @@ jobs:
       - name: The Noto fonts
         shell: bash
         run: sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk
+      # every editor and page as it opens, in all variants, before any is walked deeper; the step
+      # ends before the job does, so what it has is kept
       - name: The walk, shard ${{ matrix.shard }}
         shell: bash
+        timeout-minutes: 300
         env:
-          SHARD: ${{ matrix.shard }}
+          GLADOFFICE_OVERFLOW_SHARD: ${{ matrix.shard }}/5
           WAIT_SECONDS: '600'
           GLADOFFICE_TEST_URL: http://127.0.0.1:4351
           GLADOFFICE_OVERFLOW_OUT: ${{ github.workspace }}/overflow
-          GLADOFFICE_OVERFLOW_MINUTES: ${{ inputs.minutes || '40' }}
+          GLADOFFICE_OVERFLOW_MINUTES: ${{ inputs.minutes || '13' }}
           GLADOFFICE_OVERFLOW_KINDS: ${{ inputs.kinds }}
         run: |
           (cd apps/web && exec bunx vite --config vite.config.ts --port 4351 --strictPort --host 127.0.0.1) > dev.log 2>&1 &
           tools/ci/wait-for-url.sh dev.log http://127.0.0.1:4351/
-          bunx playwright test -c e2e/web/overflow.config.ts --shard="$SHARD/30" --pass-with-no-tests
+          GLADOFFICE_OVERFLOW_OUT="$GLADOFFICE_OVERFLOW_OUT/first" GLADOFFICE_OVERFLOW_MINUTES=0 \
+            bunx playwright test -c e2e/web/overflow.config.ts --pass-with-no-tests editors shell || true
+          bunx playwright test -c e2e/web/overflow.config.ts --pass-with-no-tests
       - name: Keep the shard
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: overflow-${{ matrix.shard }}
           path: |
+            overflow/first/parts
+            overflow/first/crops
             overflow/parts
             overflow/crops
             dev.log

@@ -4,7 +4,7 @@
 import type { Page } from '@playwright/test'
 import { narrowBar, openAiSettings, openBarMenu } from './bar-menu-helpers'
 import { appMounted, editor } from './helpers'
-import { leave, minutes, openPage, out, say, test, wanted, widths } from './overflow-fixture'
+import { dealt, leave, minutes, openPage, out, say, test, wanted, widths } from './overflow-fixture'
 import { longWord, Walk } from './overflow-walk'
 
 const route = (hash: string) => async (page: Page) => {
@@ -43,8 +43,9 @@ const pages: { id: string; open: (page: Page) => Promise<unknown>; scope?: strin
   },
 ]
 
+const mine = dealt()
 for (const { id, open, scope = 'body' } of pages.filter(wanted))
-  for (const width of widths)
+  for (const width of widths.filter(mine))
     test(`${id} at ${width}`, async ({ browser, prepared }) => {
       const page = await openPage(browser, prepared, width)
       const fresh = async () => {

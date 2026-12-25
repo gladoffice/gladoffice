@@ -16,14 +16,19 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4351 GLADOFFICE_OVERFLOW_KINDS=sheets \
 bun e2e/web/overflow-report.ts ../tmp/overflow
 ```
 
-| variable                      | default                                 | meaning                                   |
-| ----------------------------- | --------------------------------------- | ----------------------------------------- |
-| `GLADOFFICE_TEST_URL`         | `http://127.0.0.1:4351`                 | a dev server; a build does not work       |
-| `GLADOFFICE_OVERFLOW_OUT`     | `../tmp/overflow/` next to the checkout | where the finds and crops go              |
-| `GLADOFFICE_OVERFLOW_KINDS`   | all                                     | a comma list of editors and shell pages   |
-| `GLADOFFICE_OVERFLOW_MINUTES` | `40`                                    | the most time for one editor at one width |
+| variable                      | default                                 | meaning                                                                    |
+| ----------------------------- | --------------------------------------- | -------------------------------------------------------------------------- |
+| `GLADOFFICE_TEST_URL`         | `http://127.0.0.1:4351`                 | a dev server; a build does not work                                        |
+| `GLADOFFICE_OVERFLOW_OUT`     | `../tmp/overflow/` next to the checkout | where the finds and crops go                                               |
+| `GLADOFFICE_OVERFLOW_KINDS`   | all                                     | a comma list of editors and shell pages                                    |
+| `GLADOFFICE_OVERFLOW_MINUTES` | `13`                                    | the most time for one editor at one width; `0` shows each only as it opens |
+| `GLADOFFICE_OVERFLOW_SHARD`   | `1/1`                                   | `2/5`: the second of five shards                                           |
 
 It needs the Noto Sans family on the system (`fonts-noto-core`, `fonts-noto-cjk`).
+
+On GitHub five shards first show every editor and page as it opens (`overflow/first/`), then walk
+each for 13 minutes at most. A whole walk of a large editor takes 30 to 60 minutes: start the
+workflow by hand with `minutes` and a few `kinds`, as a shard ends after five hours.
 
 ## Variants
 
@@ -48,8 +53,8 @@ it (it did not follow the live switch), else hard-coded or the user's own.
 ## Surfaces
 
 `overflow-walk.ts` finds menus, tabs, folds, dialogs and popovers by what the controls say of
-themselves, with the UI sweep's clicking and deny-list ([`ui-sweep.md`](ui-sweep.md)), four levels
-deep, then the context menus of one of each kind of row, tab and canvas, then the same again with
+themselves, with the UI sweep's clicking and deny-list ([`ui-sweep.md`](ui-sweep.md)), level by
+level, four deep, then the context menus of one of each kind of row, tab and canvas, then the same again with
 a table, a picture or a shape selected (`overflow-samples.ts`). A surface stays open through the
 language switch; one that closes is opened again in that language. What it did not open is listed
 in `missed` with the reason. The report also counts the components that draw a menu, a dialog or a
@@ -75,6 +80,6 @@ not see text drawn on a canvas or by CSS `content`.
 
 `parts/<editor>-<width>.json` per walk, `crops/`, and from the report script `finds.jsonl` (one
 find a line), `groups.json` and `GROUPS.md`: the finds by cause, that is by component line and
-kind. P1: a control cannot be reached; P2: text cut or overlapping; P3: an ellipsis without the
+kind, one text of one editor counted once for all languages, widths and surfaces. P1: a control cannot be reached; P2: text cut or overlapping; P3: an ellipsis without the
 full text, a field's hint, or only with wider letters. A person looks at the crops before a group
 counts.

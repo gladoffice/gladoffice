@@ -8,12 +8,23 @@ import { prepare, root, serveVariants, type Prepared } from './overflow-variants
 import type { Part } from './overflow-walk'
 
 export const out = resolve(process.env.GLADOFFICE_OVERFLOW_OUT ?? resolve(root, '../tmp/overflow'))
-/** the time for one editor at one width */
-export const minutes = Number(process.env.GLADOFFICE_OVERFLOW_MINUTES ?? 40)
+/** the most time for one editor at one width; 0 shows each only as it opens */
+export const minutes = Number(process.env.GLADOFFICE_OVERFLOW_MINUTES ?? 13)
 export const widths = [1280, 390]
 const only = process.env.GLADOFFICE_OVERFLOW_KINDS?.split(',').filter(Boolean) ?? []
 /** whether this run is to walk the editor or page */
 export const wanted = ({ id }: { id: string }) => !only.length || only.includes(id)
+/**
+ * Whether this shard (`2/5`) runs the next test of a file: every fifth one, as Playwright's own
+ * shards are neighbours, and one would get all the large editors.
+ */
+export function dealt(): () => boolean {
+  const [shard = 1, of = 1] = (process.env.GLADOFFICE_OVERFLOW_SHARD || '1/1')
+    .split('/')
+    .map(Number)
+  let n = 0
+  return () => n++ % of === shard - 1
+}
 
 export const test = base.extend<object, { prepared: Prepared }>({
   prepared: [
