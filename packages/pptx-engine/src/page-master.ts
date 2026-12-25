@@ -7,7 +7,7 @@ import { Buffer } from 'buffer'
  * Everything is archive surgery on the part's bytes, so what is not modelled
  * here passes through untouched.
  */
-import { resolveTarget, type PackageArchive } from './zip'
+import { relsPathFor, resolveTarget, type PackageArchive } from './zip'
 import { addContentTypeOverride, appendRelationship } from './part-registry'
 import type { SlideSize } from './types'
 
@@ -237,6 +237,9 @@ function addThemeCopy(archive: PackageArchive, masterPath: string): void {
   if (!bytes) return
   const path = `ppt/theme/theme${Math.max(0, ...themes.map(partNum)) + 1}.xml`
   archive.entries.set(path, bytes.slice())
+  // a theme that fills with pictures names them in its relationships
+  const rels = archive.readBytes(relsPathFor(source ?? themes[0] ?? ''))
+  if (rels) archive.entries.set(relsPathFor(path), rels.slice())
   addContentTypeOverride(archive, path, `${CT_BASE}.theme+xml`)
   appendRelationship(archive, masterPath, `${REL_BASE}/theme`, `../${path.slice(4)}`)
 }

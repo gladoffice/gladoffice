@@ -14,6 +14,7 @@ export const samplePdf = resolve(repoRoot, 'e2e/web/fixtures/pdf/sample.pdf')
 export const scriptedPdf = resolve(repoRoot, 'e2e/web/fixtures/pdf/form-scripts.pdf')
 export const subsetPdf = resolve(repoRoot, 'apps/pdf/tests/fixtures/subset-fonts.pdf')
 export const chromiumPdf = resolve(repoRoot, 'apps/pdf/tests/fixtures/chromium-subset.pdf')
+export const paragraphsPdf = resolve(repoRoot, 'apps/pdf/tests/fixtures/libreoffice-paragraphs.pdf')
 
 export async function openPdf(page: Page, path = samplePdf): Promise<FrameLocator> {
   await openFile(page, path)

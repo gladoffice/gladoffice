@@ -10,6 +10,8 @@
     height: number,
     transparent: boolean,
   ) {
+    // before the card goes, and its button with the focus
+    ed.canvas?.focus({ preventScroll: true })
     ed.starting = false
     const first = blank(width, height)
     if (!transparent) first.data.fill(255)

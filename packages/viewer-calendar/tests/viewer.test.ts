@@ -3,7 +3,9 @@
 import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
 import { flushSync } from 'svelte'
 import { afterEach, expect, test, vi } from 'vitest'
+import { parseIcs } from '../src/ics'
 import { mountEditor } from '../src/index'
+import { calendarReader } from '../src/reader'
 
 HTMLElement.prototype.showPopover ??= () => {}
 HTMLElement.prototype.hidePopover ??= () => {}
@@ -75,6 +77,18 @@ test('an ics opens as a list and a month view with event details', async () => {
   expect(xlsx.name).toBe('classes.xlsx')
   expect([...xlsx.bytes.subarray(0, 2)]).toEqual([0x50, 0x4b])
   handle.dispose()
+})
+
+test('the to-dos of an ics are said to be left out, to the reader and the agent', async () => {
+  const todo = ['BEGIN:VTODO', 'SUMMARY:Buy a mat', 'END:VTODO', 'END:VCALENDAR'].join('\r\n')
+  const root = host()
+  const ics = ICS.replace('END:VCALENDAR', todo)
+  const handle = await mountEditor(root, context(file(ics, 'classes.ics')))
+  expect(root.querySelectorAll('[data-calendar-event]')).toHaveLength(1)
+  expect(root.textContent).toContain('To-dos in this file, which are not shown or exported: 1')
+  handle.dispose()
+  const info = await calendarReader(parseIcs(ics)).info()
+  expect(info).toEqual({ events: 1, todosLeftOut: 1, parts: ['entries'] })
 })
 
 test('a vcf opens as a list of contacts with details', async () => {

@@ -193,7 +193,9 @@ export function textElement(
 
   // the box takes the most common alignment; paragraphs that differ keep their own
   const aligns = new Map<string, number>()
-  for (const p of source) aligns.set(p.align ?? 'left', (aligns.get(p.align ?? 'left') ?? 0) + 1)
+  // without an alignment, not even an inherited one, a text starts at the edge of its direction
+  const alignOf = (p: (typeof source)[number]) => p.align ?? (p.rtl ? 'right' : 'left')
+  for (const p of source) aligns.set(alignOf(p), (aligns.get(alignOf(p)) ?? 0) + 1)
   const boxAlign = [...aligns].sort((a, b) => b[1] - a[1])[0]![0] as TextElement['align']
   const pt = base.fontSize / 2
   const lineHeight = p0.lineExact
@@ -307,9 +309,9 @@ export function textElement(
     const glyph = first ? laid?.runs.find((r) => r.isBullet) : undefined
     // Wingdings' check code has no glyph in ordinary fonts; keep its Unicode equivalent.
     const check = glyph?.fontFamily === 'Wingdings' && glyph.text === '\uf0fc'
-    // where the layout put a centred or right-aligned line is not its indent: take the
-    // paragraph's own (docs/spec/pptx-mapping.md, SmartArt)
-    const aligned = !p.align || p.align === 'left' || p.align === 'justify'
+    // where the layout put a centred, right-aligned or right-to-left line is not its indent:
+    // take the paragraph's own (docs/spec/pptx-mapping.md, SmartArt)
+    const aligned = !p.rtl && (!p.align || p.align === 'left' || p.align === 'justify')
     const marL = (p.marL ?? 0) / EMU_PER_PX
     const at = {
       x: round(aligned ? (glyph?.x ?? 0) : Math.max(0, marL + (p.indent ?? 0) / EMU_PER_PX)),
@@ -341,7 +343,7 @@ export function textElement(
         : undefined
     return {
       ...(marker ? { marker } : {}),
-      align: p.align ?? 'left',
+      align: alignOf(p),
       ...(before ? { spaceBefore: before } : {}),
       ...(after ? { spaceAfter: after } : {}),
       ...(p.level ? { level: Math.min(8, p.level) } : {}),

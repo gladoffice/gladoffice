@@ -188,6 +188,8 @@ export default {
     'Una vez que has permitido una herramienta así, lee sin volver a preguntarte. Eso incluye dos listas. Tus pestañas abiertas en GladOffice: el nombre y el tipo de cada una, si tiene cambios sin guardar, los formatos en los que se puede guardar y qué está reproduciendo. Tus archivos recientes: el nombre, el tipo, el tamaño y la fecha del último cambio de cada uno, si lo marcaste con una estrella y si está abierto. Las listas no contienen nada de lo que hay dentro de los archivos.',
   extensionOpenCheck:
     'Un programa de tu ordenador que nombre un archivo por su ruta completa puede saber, sin preguntarte, si ese archivo está abierto en GladOffice y tiene cambios sin guardar. Así se evita que sobrescriba tu trabajo.',
+  extensionLimitedUse:
+    'El uso de la información por parte de GladOffice Bridge cumple la Política de Datos de Usuario de Chrome Web Store, incluidos los requisitos de uso limitado (Limited Use).',
   desktopHeading: 'Aplicaciones de escritorio y móviles, línea de comandos',
   desktopText:
     'Las aplicaciones de escritorio y para móviles y la herramienta de línea de comandos no recopilan ningún dato. En las aplicaciones, la IA funciona como se ha descrito, salvo que las solicitudes se envían desde la aplicación y no desde un navegador, y las claves que decidas recordar se guardan en el almacenamiento seguro del sistema. Aproximadamente una vez al día, la aplicación de escritorio busca una versión nueva en GitHub, donde se publican sus versiones. No envía ningún identificador aparte del número de versión. En Actualizaciones y almacenamiento puedes elegir que se te avise antes o que no se busquen actualizaciones. La herramienta de línea de comandos no realiza solicitudes de red por su cuenta.',

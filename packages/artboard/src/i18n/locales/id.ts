@@ -298,6 +298,8 @@ export default {
     'PowerPoint mengganti {count} efek animasi dengan efek lain atau melewatinya',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     'Bagan yang diubah hanya menyimpan nilainya di Excel, tanpa rumus atau lembar lain: {count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    'Disimpan ke PowerPoint sebagai gambar, tidak dapat diedit lagi di sana: {count}',
   'Pictures without alt text: {list}': 'Gambar tanpa teks alternatif: {list}',
   'Picture|missing alt text': 'Gambar',
   '{count} more|missing alt text': '{count} lainnya',
@@ -1563,6 +1565,8 @@ export default {
   'This text is too long for a QR code': 'Teks ini terlalu panjang untuk kode QR',
   'A chart holds at most 1,000 categories and 255 series':
     'Satu bagan memuat paling banyak 1.000 kategori dan 255 seri',
+  'Titles and names in a chart hold at most 500 characters':
+    'Judul dan nama dalam bagan memuat paling banyak 500 karakter',
   'Pages scaled to fit slides of 1 to 56 inches':
     'Halaman diskalakan agar pas dengan slide berukuran 1 hingga 56 inci',
   'A PowerPoint chart holds at most 255 series':

@@ -10,6 +10,7 @@ import { localPrefs } from '@gladoffice/platform/local-pref'
 import { ownPageRunner } from '@gladoffice/office-convert/page-runner'
 // the package formats a folder save asks, each loaded on its first save (docs/spec/gladdoc.md)
 import './package-formats'
+import { setFolderWork } from '@gladoffice/platform/package-formats'
 import '@gladoffice/ui/tokens.css'
 // the UI fonts with the page, not in the tokens' chunk that every editor's first open counts
 // (docs/spec/shell.md, One UI font); editor.html loads them in editor-runtime.ts
@@ -92,6 +93,7 @@ if (new URLSearchParams(location.search).has('quickbar')) void loadQuickBar()
 else {
   // the shared converter runner, owned by the shell before any editor iframe imports the converter
   ownPageRunner()
+  setFolderWork(async () => (await import('./folder-work')).folderWork)
   // before anything awaits: Chromium offers its install prompt once, early
   watchInstall()
   startErrorReports(

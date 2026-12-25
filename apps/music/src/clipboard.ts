@@ -7,7 +7,6 @@
 import {
   CLIP_MIME,
   MUSICXML_CLIP_MIME,
-  clipFromMusicXml,
   chordNote,
   clipToMusicXml,
   copySelection,
@@ -96,20 +95,33 @@ export function writeClip(data: DataTransfer, texts: { json: string; xml: string
   data.setData('text/plain', texts.json)
 }
 
-/** A clip from a paste event: our JSON first, then MusicXML from another application. */
-export function readClip(data: DataTransfer | null): MusicClip | undefined {
-  if (!data) return undefined
-  const json = data.getData(CLIP_MIME) || data.getData('text/plain')
+/**
+ * The clip a paste event carries: our JSON, else MusicXML from another application, else `last`,
+ * the editor's own last copy. The MusicXML reader loads with the first such paste, not with the
+ * editor (quality.md, First-open time); a failed load rejects, never pastes `last` in its place.
+ */
+export function readClip(
+  data: DataTransfer | null,
+  last?: MusicClip,
+): MusicClip | Promise<MusicClip | undefined> | undefined {
+  const json = data?.getData(CLIP_MIME) || data?.getData('text/plain')
   const clip = json ? parseClip(json) : undefined
-  if (clip) return clip
-  const xml = data.getData(MUSICXML_CLIP_MIME)
-  if (!xml) return undefined
+  const xml = clip ? '' : data?.getData(MUSICXML_CLIP_MIME)
+  return xml ? readXmlClip(xml).then((read) => read ?? last) : (clip ?? last)
+}
+
+async function readXmlClip(xml: string): Promise<MusicClip | undefined> {
+  const { clipFromMusicXml } = await import('./import-score')
   try {
     return clipFromMusicXml(xml)
   } catch {
     return undefined
   }
 }
+
+/** Whether a paste with `room` bars left in the section left some of the clip out. */
+export const pasteWasCut = (clip: MusicClip, room: number, summary: string[]): boolean =>
+  clip.kind === 'bars' ? clip.bars.length > room : /cut at the section's end/.test(summary.join())
 
 /** The paste op at the selection: a notes clip at the selected event, a bars clip at its bar. */
 export function pasteOp(clip: MusicClip, track: string, at: Address): Record<string, unknown> {

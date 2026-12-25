@@ -10,6 +10,7 @@ import type {
   SlideLayout,
   TextElement,
 } from '../types'
+import { contrastRatio, firstColour } from '../utils/color'
 import { cloneElement } from '../utils/factory'
 
 const isPlaceholder = (el: CanvasElement): el is TextElement =>
@@ -184,6 +185,7 @@ export function placeOnLayout(doc: ArtboardDocument, page: Page, layout: SlideLa
       (b): b is TextElement => isPlaceholder(b) && b.placeholder === el.placeholder,
     )
     if (box) Object.assign(el, { fontFamily: box.fontFamily, color: box.color, italic: box.italic })
+    else if (contrastRatio(el.color, firstColour(page.background)) < 3) el.color = '#ffffff'
   }
   if (!copies) return
   const hidden = page.elements.some((el) => el.master && el.hidden)

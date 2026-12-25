@@ -192,6 +192,26 @@ describe('editor prefetch', () => {
     expect(browser.fetched).toEqual([`${base}assets/code-a.js`])
   })
 
+  it('a file that did not arrive for an opening is not counted as there, so its import asks again', async () => {
+    installBrowser({ code: ['assets/code-a.js', 'assets/code-b.js'] })
+    const working = globalThis.fetch
+    vi.stubGlobal('fetch', async (input: URL | string) => {
+      if (String(input).endsWith('code-b.js')) throw new TypeError('Failed to fetch')
+      return working(input)
+    })
+    vi.stubGlobal('gladofficeArrived', undefined)
+    const arrived = () => (globalThis as { gladofficeArrived?: Set<string> }).gladofficeArrived
+    const { downloadEditor } = await import('../src/prefetch')
+    const lost = downloadEditor('code', () => {})
+    // from its first moment: the tab's own code is imported while the editor's downloads
+    expect(arrived()).toEqual(new Set())
+    await lost
+    expect(arrived()).toEqual(new Set([`${base}assets/code-a.js`]))
+    vi.stubGlobal('fetch', working)
+    await downloadEditor('code', () => {})
+    expect(arrived()).toEqual(new Set([`${base}assets/code-a.js`, `${base}assets/code-b.js`]))
+  })
+
   it('an opening download without a preload list resolves at once', async () => {
     installBrowser()
     vi.stubGlobal('fetch', async () => new Response('', { status: 404 }))

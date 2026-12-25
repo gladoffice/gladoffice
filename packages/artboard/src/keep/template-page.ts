@@ -46,11 +46,11 @@ export function addTemplatePage(
   )
   linkToDocument(page!, template, doc)
   const replaced = replaceEmpty && isEmptyPage(doc, doc.pages[at]!)
-  // the replacement takes the empty page's id, so every link to that page still arrives
+  // the page keeps its own id, which says that its notes are samples (utils/sample.ts)
   if (replaced) {
     const { id } = doc.pages[at]!
-    remapPageLinks([page!], new Map([[page!.id, id]]))
-    replacePage(doc, at, [{ ...page!, id }])
+    replacePage(doc, at, [page!])
+    remapPageLinks(doc.pages, new Map([[id, page!.id]]))
   } else doc.pages.splice(at + 1, 0, page!)
   return { index: replaced ? at : at + 1, replaced }
 }

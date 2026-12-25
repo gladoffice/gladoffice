@@ -169,6 +169,17 @@ describe('reorderPages', () => {
     }
   });
 
+  it('a page of a later generation is named by it', async () => {
+    let row = 0;
+    const file = sound(buildClassicPdf)
+      .replace('4 0 obj', '4 2 obj')
+      .replace('4 0 R', '4 2 R')
+      .replace(/ 00000 n/g, (entry) => (++row === 4 ? ' 00002 n' : entry));
+    const bytes = await reorderPages(fromLatin1(file), [2, 1, 0]);
+    // PDFium opens a page by its number alone; poppler and others leave it out
+    expect(toLatin1(bytes)).toContain('/Kids [ 5 0 R 4 2 R 3 0 R ]');
+  });
+
   it('flattens a nested page tree and materialises inherited boxes', async () => {
     const pdf = buildClassicPdf(
       [

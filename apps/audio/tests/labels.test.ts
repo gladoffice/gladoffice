@@ -7,7 +7,7 @@ import { unzipSync } from 'fflate'
 import { readWav } from '@gladoffice/audio-core'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import { withTags } from '@gladoffice/audio-core/tags'
-import { readSoundTags } from '@gladoffice/audio-core/tags-file'
+import { readSoundTags, soundInfo } from '@gladoffice/audio-core/tags-file'
 import {
   RATE,
   button,
@@ -125,7 +125,7 @@ describe('audio labels', () => {
     expect(left()).toBeCloseTo(before + 40, 0)
   })
 
-  it('a WAV opens with its labels and saves them back; another format says it leaves them out', async () => {
+  it('a WAV opens with its labels and saves them back, a FLAC keeps them as chapters', async () => {
     const labels = [
       { id: 'l1', at: 0, end: 4000, text: 'Intro' },
       { id: 'l2', at: 8000, end: 8000, text: 'Cue' },
@@ -137,9 +137,29 @@ describe('audio labels', () => {
     const saved = await ui.handle!.save({ format: 'wav24' })
     expect(readWavLabels(saved.bytes)).toEqual(labels)
     const flac = await ui.handle!.save({ format: 'flac' })
-    expect(flac.notices).toContain(
-      'Labels are kept only in WAV files; this file was saved without them.',
-    )
+    expect(flac.notices).toBeUndefined()
+    expect(soundInfo(flac.bytes).chapters).toEqual([
+      { at: 0, end: 0.5, text: 'Intro' },
+      { at: 1, end: 1, text: 'Cue' },
+    ])
+  })
+
+  it('a cut moves the labels, and one that goes with its sound is named until Undo brings it back', async () => {
+    const labels = [
+      { id: 'l1', at: 2000, end: 2000, text: 'Gone' },
+      { id: 'l2', at: 8000, end: 8000, text: 'Cue' },
+    ]
+    const file = soundFile([ramp(2), ramp(2)])
+    await open({ ...file, bytes: withWavLabels(file.bytes, labels) })
+    await strip()
+    selectFrames(1000, 4000)
+    click('toolbar.cut')
+    expect(labelButtons().map((b) => b.textContent)).toEqual(['Cue'])
+    expect(ui.host.textContent).toContain('1 label went with the sound: Gone. Undo restores them.')
+    const saved = await ui.handle!.save({ format: 'wav24' })
+    expect(readWavLabels(saved.bytes)).toEqual([{ id: 'l1', at: 5000, end: 5000, text: 'Cue' }])
+    click('quick.undo')
+    expect(labelButtons().map((b) => b.textContent)).toEqual(['Gone', 'Cue'])
   })
 
   it('Export label ranges writes a ZIP of one WAV per range label', async () => {
@@ -191,10 +211,10 @@ describe('audio labels', () => {
     expect(readWav(files['01 Label 1.wav']!).channels[0]!.length).toBe(4000)
   })
 
-  it('a label range carries the chunks of the WAV it is from, and the export names their old places', async () => {
+  it('a label range carries the chunks of the WAV it is from but its loops, which the export names', async () => {
     const file = soundFile([ramp(2), ramp(2)])
-    const smpl = Uint8Array.of(0x73, 0x6d, 0x70, 0x6c, 2, 0, 0, 0, 1, 2)
-    const bytes = new Uint8Array([...file.bytes, ...smpl])
+    const chunk = (id: string) => [...new TextEncoder().encode(id), 2, 0, 0, 0, 1, 2]
+    const bytes = new Uint8Array([...file.bytes, ...chunk('smpl'), ...chunk('acid')])
     new DataView(bytes.buffer).setUint32(4, bytes.length - 8, true)
     await open({ ...file, bytes })
     selectFrames(0, 4000)
@@ -202,9 +222,10 @@ describe('audio labels', () => {
     await strip()
     key(ui.host.querySelector('.au-label-field')!, 'Enter')
     const zip = await ui.handle!.exportAs!('labels')
-    expect(zip.infoDropped).toEqual(['new places for its smpl chunks'])
+    expect(zip.infoDropped).toEqual(['smpl', 'new places for its acid chunks'])
     const part = unzipSync(zip.bytes)['01 Label 1.wav']!
-    expect(new TextDecoder('latin1').decode(part)).toContain('smpl')
+    const text = new TextDecoder('latin1').decode(part)
+    expect([text.includes('acid'), text.includes('smpl')]).toEqual([true, false])
   })
 
   it('a sound file opens with its own tags, and each exported label range carries them', async () => {

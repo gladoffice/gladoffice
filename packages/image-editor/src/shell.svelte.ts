@@ -121,13 +121,15 @@ export async function mountEditor(
   // a file that only opens here is unsaved until it is saved as PNG; one scaled down on
   // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
   let converted = Boolean((original && !saves(original.name)) || decoded?.scaled)
+  // in no file yet, whatever its history says (docs/spec/shell.md, Quick access)
+  let unkept = !!context.unsaved
   // a converted file is a change from the file (docs/spec/shell.md, Save state)
   const edits = pictureEdits(doc, context, converted ? 1 : 0)
   const openLibrary = context.openLibrary?.bind(context)
   const props = $state({
     doc,
     lang: context.lang,
-    unsaved: converted,
+    unsaved: converted || unkept,
     canUndo: false,
     canRedo: false,
     editor: undefined as
@@ -160,7 +162,7 @@ export async function mountEditor(
       props.canRedo = can.redo
     },
     onChange() {
-      props.unsaved = doc.dirty || converted
+      props.unsaved = doc.dirty || converted || unkept
       edits()
     },
     openPicture: pickPicture,
@@ -327,9 +329,9 @@ export async function mountEditor(
     try {
       const point = doc.savePoint()
       if (!background) doc.filed = true
-      const { width, height, active, paper, info } = doc
+      const { width, height, active, paper, info, moved } = doc
       const picture = background
-        ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info }
+        ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info, moved }
         : doc
       const { recoveryBytes, saveBytes } = await codec()
       bytes = await (background && !small ? recoveryBytes : saveBytes)(
@@ -402,7 +404,9 @@ export async function mountEditor(
         // editor dialog on an AI save)
         const [cards, askOptions] = await Promise.all([
           choosing ? saveOptions() : null,
-          choosing && !options?.agent ? loadOnUse().then((m) => m.askOptions()) : null,
+          choosing && !options?.agent
+            ? import('./formats/ask-options').then((m) => m.askOptions)
+            : null,
         ])
         if (cards?.hasOptions(type)) {
           const answer = askOptions
@@ -466,7 +470,7 @@ export async function mountEditor(
         context.onTitle(name)
         if (!point) return
         original = file
-        converted = false
+        converted = unkept = false
         recovered = false
         doc.markSaved(point)
       }
@@ -474,10 +478,14 @@ export async function mountEditor(
       else adopt()
       // a layered image saved to a flat format: said once that only a PSD keeps the layers
       if (!saidFlat && doc.layers.length > 1)
-        void saveOptions().then(({ keepsLayers }) => {
+        void saveOptions().then(async ({ keepsLayers }) => {
           if (keepsLayers(doc.layers, typeFor(file.name), chosen)) return
           saidFlat = true
-          void sayOnce([['savedFlat']])
+          const lang = uiLang(props.lang)
+          // a save's part, so not through on-use.ts (docs/spec/shell.md, Idle preload)
+          const { default: Notice } = await import('./formats/Notice.svelte')
+          const message = text(await stringsFor(lang), lang, 'savedFlat')
+          props.editor?.openDialog(Notice, { message })
         })
     },
     focus: () => container.querySelector<HTMLElement>('[data-pe-canvas]')?.focus(),

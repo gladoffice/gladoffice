@@ -668,7 +668,8 @@ Now the saved receipt is handled by whether the document is signed:
   the save can no longer be undone (`app.signedSaveUndo`). A save that changed anything
   also says that what was deleted since the signing is still in the file
   (`app.signedSaveKeeps`; `PDF Save of a signed document says that what was deleted stays
-in the file, without text history too`). Page, form, annotation,
+in the file, without text history too`; no word of it for an unsigned one: `PDF Save of an
+unsigned document says nothing of signed ones, without text history too`). Page, form, annotation,
   decoration and agent operations keep their Undo across Save in both cases.
 
 Replaying commands on a reopened copy, or keeping the original and rebuilding each

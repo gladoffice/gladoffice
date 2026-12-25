@@ -159,7 +159,7 @@
         </div>
       </div>
       {#if codeErrors[el.id]}
-        <p class="error" data-code-error>{codeErrors[el.id]}</p>
+        <p class="error" role="alert" data-code-error>{codeErrors[el.id]}</p>
       {/if}
       <div class="row">
         <IconBtn

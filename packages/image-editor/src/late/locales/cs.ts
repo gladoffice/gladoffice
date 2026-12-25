@@ -277,12 +277,15 @@ export default {
   lossArtboardsMoved:
     'Oříznutí, otočení, překlopení nebo změna velikosti obrázku odstraní kreslicí plátna.',
   lossGuides: 'vodítka',
+  lossGuidesMoved: 'Oříznutí, otočení, překlopení nebo změna velikosti obrázku odstraní vodítka.',
   lossChannels: 'alfa kanály',
   lossPaths: 'uložené cesty',
   lossComps: 'kompozice vrstev',
   lossGeo: 'poloha na mapě (GeoTIFF)',
   lossMotion: 'video pohyblivé fotografie',
   lossUndrawn: 'Obrázek se zobrazuje bez těchto částí, ale uložení jako PSD je zachová: {items}.',
+  lossTextSettings:
+    'Tento text přišel o nastavení z Photoshopu, která tento editor nemá, například prostrkání písmen, řádkování a zarovnání. Příkaz Zpět je vrátí.',
   lossHdr: 'Uložení vynechá mapu zisku HDR, takže fotografie na obrazovce HDR vypadá méně jasně.',
   restoredFlat: 'Obnoveno z kopie pro obnovení. Tyto korekční vrstvy jsou nyní pixely: {layers}',
   lossColors: 'Barvy mimo sRGB byly převedeny do sRGB; při uložení se zapíšou převedené barvy.',

@@ -12,10 +12,12 @@
 
   /**
    * Slide Sorter (docs/spec/editors.md, Views): every slide in a grid; drag one to move it,
-   * double-click (or Enter) to edit it. Hidden slides are marked.
+   * double-click (or Enter) to edit it, a click or Space chooses it. Hidden slides are marked.
    */
   const doc = $derived(editor.doc)
   const drag = new PageDrag(() => 'x')
+  const choose = (i: number, e: MouseEvent | KeyboardEvent) =>
+    editor.choosePage(i, e.shiftKey ? 'extend' : e.ctrlKey || e.metaKey ? 'toggle' : 'only')
   const open = (i: number) => {
     editor.setPageIndex(i)
     ui.sorter = false
@@ -41,19 +43,21 @@
           data-sorter-slide={i}
           data-page-index={i}
           data-chosen={chosen || i === editor.pageIndex || undefined}
+          aria-current={i === editor.pageIndex}
+          aria-pressed={chosen || i === editor.pageIndex}
           data-hidden-slide={page.hidden || undefined}
           draggable="true"
           aria-label={t('Page {n}', { n: i + 1 })}
           ondragstart={(e) => drag.start(e, i)}
           ondragend={() => drag.end()}
-          onclick={(e) =>
-            editor.choosePage(
-              i,
-              e.shiftKey ? 'extend' : e.ctrlKey || e.metaKey ? 'toggle' : 'only',
-            )}
+          onclick={(e) => choose(i, e)}
           ondblclick={() => open(i)}
           onkeydown={(e) => {
             if (e.key === 'Enter') open(i)
+            else if (e.key === ' ') {
+              e.preventDefault()
+              choose(i, e)
+            }
           }}
           class="thumb {i === editor.pageIndex
             ? 'current'

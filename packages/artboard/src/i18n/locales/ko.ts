@@ -295,6 +295,8 @@ export default {
     'PowerPoint에서는 애니메이션 효과 {count}개가 다른 효과로 대체되거나 생략됩니다',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     '변경된 차트는 Excel에서 수식이나 다른 시트 없이 값만 유지합니다: {count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    'PowerPoint에 이미지로 저장되어 그곳에서 더 이상 편집할 수 없는 개체: {count}',
   'Pictures without alt text: {list}': '대체 텍스트가 없는 이미지: {list}',
   'Picture|missing alt text': '이미지',
   '{count} more|missing alt text': '외 {count}개',
@@ -1557,6 +1559,8 @@ export default {
   'This text is too long for a QR code': '이 텍스트는 QR 코드에 넣기에 너무 깁니다',
   'A chart holds at most 1,000 categories and 255 series':
     '차트 하나에는 항목 1,000개와 계열 255개까지 넣을 수 있습니다',
+  'Titles and names in a chart hold at most 500 characters':
+    '차트의 제목과 이름은 각각 최대 500자까지 넣을 수 있습니다',
   'Pages scaled to fit slides of 1 to 56 inches':
     '1~56인치 슬라이드에 맞게 페이지 크기를 조정했습니다',
   'A PowerPoint chart holds at most 255 series':

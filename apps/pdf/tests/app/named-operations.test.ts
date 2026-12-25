@@ -438,6 +438,40 @@ it.each(['nup', 'splitGrid'] as const)(
   },
 );
 
+it.each([
+  ['nup', tools.nup, false],
+  ['reorder', () => pageActions.reverse(), true],
+] as const)(
+  'a worker that could not load the code of the operations is replaced for the next one (%s)',
+  async (name, ask, onPage) => {
+    await openForTools();
+    let offline: FakePdfiumWorker | null = null;
+    FakePdfiumWorker.hold = (start) => {
+      offline ??= FakePdfiumWorker.last;
+      if (FakePdfiumWorker.last !== offline) return start();
+      throw new Error('Failed to fetch dynamically imported module: /assets/operations-a.js');
+    };
+    expect(await ask()).toBe(onPage);
+    expect(offline!.stopped).toBe(true);
+    expect(await ask()).toBe(true);
+    expect(FakePdfiumWorker.ran).toEqual([name, name]);
+    expect(FakePdfiumWorker.last!.stopped).toBe(false);
+  },
+);
+
+it('a worker that dies in N-up as the document changes is replaced, so later operations have one', async () => {
+  await openForTools();
+  const op = await begin(tools.nup);
+  const lost = FakePdfiumWorker.last!;
+  await documentStore.getState().replaceBytes(bytesNow().slice());
+  lost.fail();
+  expect(await op.done).toBe(false);
+  expect(FakePdfiumWorker.last).not.toBe(lost);
+  expect(await pageActions.reverse()).toBe(true);
+  expect(names()).toEqual(BACK);
+  expect(FakePdfiumWorker.ran).toEqual(['nup', 'reorder']);
+});
+
 it.each(['is refused', 'fails before its script runs'] as const)(
   'N-up is done on the page where a worker %s',
   async (how) => {

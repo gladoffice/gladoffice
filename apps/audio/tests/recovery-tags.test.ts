@@ -184,6 +184,26 @@ describe('a restored sound tab', () => {
     expect((await ui.handle!.save()).bytes).toBe(saved.bytes)
   })
 
+  it('leaves out and names the cue sheet of a FLAC whose sound was moved before the crash, at the same length', async () => {
+    const file = flacFile()
+    const bytes = withTags(encodeFlacFile([ramp(1)], RATE, 16), meta, {
+      blocks: [{ type: 5, body: new Uint8Array(432) }],
+    })
+    for (const [effect, dropped] of [
+      ['effect.reverse', ['CUESHEET']],
+      ['effect.gain', undefined],
+    ] as const) {
+      await open({ ...file, bytes })
+      await applyEffect(effect, effect === 'effect.gain' ? [-1] : [])
+      await restore(await recovery())
+      // and from the copy of a copy
+      await restore(await recovery())
+      const saved = await ui.handle!.save({ format: 'flac', ownFormat: true })
+      expect(saved.infoDropped).toEqual(dropped)
+      ui.handle!.dispose()
+    }
+  })
+
   it('keeps the tags and the cover through one cut, whose two clips adjoin', async () => {
     const file = flacFile()
     await open(file)

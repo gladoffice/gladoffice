@@ -8,6 +8,7 @@ import { flagBool, parseArgs, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
 import { withWrites } from './fs'
 import { failOnExit, failOnLevel } from './check'
+import { runFingerprinted } from './fingerprint'
 import { convertCommand } from './commands/convert'
 import { docsCommand } from './commands/docs'
 import { gladdocCommand } from './commands/gladdoc'
@@ -261,7 +262,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     })
   try {
     const failOn = failOnLevel(args, tool)
-    const run = await withWrites(() => withOpenScope(ctx, () => def.run(args, ctx)))
+    const run = await withWrites(() => withOpenScope(ctx, () => runFingerprinted(def, args, ctx)))
     const result = warnings.length
       ? { ...run, warnings: [...(run.warnings ?? []), ...warnings] }
       : run

@@ -216,6 +216,8 @@ export default {
   'dialogs.error.fontDownload':
     'לא ניתן היה לטעון גופן שנדרש לטקסט הזה. העריכה לא הוחלה. יש להתחבר לאינטרנט ולנסות שוב.',
   'dialogs.error.fontCoverage': 'הגופן אינו מכסה את כל התווים הללו. העריכה לא הוחלה.',
+  'dialogs.error.fontLettersLeftOut':
+    'לא ניתן היה לטעון גופן לתווים אלה, ולכן הם הושמטו: {characters}',
   'dialogs.error.title': 'משהו השתבש',
   'dialogs.error.invalidFile': '“{name}” אינו קובץ PDF תקין.',
   'dialogs.error.unsupportedSecurity': '“{name}” משתמש במטפל אבטחה שאינו נתמך.',

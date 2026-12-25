@@ -13,6 +13,7 @@ import {
   type MusicDoc,
 } from '@gladoffice/music-core'
 import type { MusicController } from '../src/controller.svelte'
+import { sungNotes } from '../src/lyrics'
 import { Player } from '../src/player.svelte'
 import { en, type MusicStrings } from '../src/strings'
 import { open, score, setupEditor, unmountAll } from './editor-open'
@@ -1669,6 +1670,23 @@ describe('music lyrics entry', () => {
     input = await field(host)
     expect(input.value).toBe('Hel')
     expect(document.activeElement).toBe(input)
+  })
+
+  it('a word past the last note joins the last syllable instead of replacing it', async () => {
+    const { host, controller, key, surface } = await open()
+    surface.focus()
+    const last = sungNotes(controller.doc, controller.track).at(-1)!
+    controller.select(last)
+    flushSync()
+    key('l')
+    let input = await field(host)
+    input.value = 'end'
+    key(' ', {}, input)
+    input = await field(host)
+    // the field stays there with nothing selected, so typing goes on after the word
+    expect(input.value).toBe('end')
+    expect([input.selectionStart, input.selectionEnd]).toEqual([3, 3])
+    expect(lyrics(controller, last.bar)[last.note - 1]).toBe('1:end')
   })
 
   it('the lyrics field is named by its verse, bar and note and Escape returns focus to the score', async () => {

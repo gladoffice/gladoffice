@@ -220,7 +220,8 @@ export async function mountEditor(
     if (!detail.clean || receipt.changes !== pdfEdits.rev || state.doc !== receipt.document) return;
     // An unsigned document stays open as it is, so its text and image edits keep their
     // Undo across the save (docs/spec/pdf-parity-plan.md, Acceptance ‡).
-    if (state.doc && isEditorAttached() && !isSigned(state.doc)) {
+    const signed = !!state.doc && isSigned(state.doc);
+    if (state.doc && isEditorAttached() && !signed) {
       editorStore.markSaved();
       documentStore.getState().markSaved({ name: file.name, bytes: receipt.bytes });
       return;
@@ -251,7 +252,7 @@ export async function mountEditor(
         now.setDirty(false);
         const notices = [
           ...(dropsEditorHistory ? [t('app.signedSaveUndo')] : []),
-          ...(state.dirty ? [t('app.signedSaveKeeps')] : []),
+          ...(state.dirty && signed ? [t('app.signedSaveKeeps')] : []),
         ];
         if (notices.length) showToast(notices.join(' '), 'info');
       })
@@ -373,7 +374,8 @@ export async function mountEditor(
       if (!background)
         lastSaved = {
           ...read,
-          bytes: bytes.slice(),
+          // not copied: only the shell's, below, may be given away or changed
+          bytes,
           sourceGeneration: target.sourceGeneration,
           generation,
         };

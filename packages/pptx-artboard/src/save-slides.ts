@@ -2,10 +2,12 @@
 // Saving onto the original: slide order, layouts, placeholders, connectors, size, new pages and masters (save.ts).
 import {
   masterGraphicsFor,
+  routeConnectors,
   type ArtboardDocument,
   type CanvasElement,
   type Page,
 } from '@gladoffice/artboard/model'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
   patchConnectionXml,
   deleteElement,
@@ -41,7 +43,8 @@ import {
 import type { ChartBooks } from './chart'
 import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
-import { canonical, cxnRef, moveFrame, placementOf, same, unframed } from './save-elements'
+import { canonical, graphic, same, unframed } from './save-compare'
+import { cxnRef, moveFrame, placementOf } from './save-elements'
 import { masterOfOwnIds } from './shape-ids'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
@@ -117,16 +120,33 @@ type Origin = { from: PptxSource['pages'][string]; old: Page }
 
 /**
  * The slide of the original a new page is a copy of (Duplicate, Paste), as if the page came
- * from it: the snapshot's page with the ids of the copy's elements of the same type and name.
- * A copy has the layout of its slide, and at least half of its elements but for their frame.
+ * from it: the snapshot's page with the ids of the copy's elements. `copied` says what each
+ * was copied from. A page it does not have, or a copy of such a page of `doc`, is a copy of a
+ * slide on its layout with at least half of its elements but for their frame, paired by type
+ * and name.
  */
-function copiedFrom(page: Page, base: PptxBase): Origin | null {
+function copiedFrom(
+  page: Page,
+  doc: ArtboardDocument,
+  base: PptxBase,
+  copied: ReadonlyMap<string, string>,
+): Origin | null {
+  /** the one of `known` that `id` was copied from, over copies of copies */
+  const originOf = (id: string, known: Set<string>) => {
+    let at = copied.get(id)
+    while (at && !known.has(at)) at = copied.get(at)
+    return at
+  }
+  const idsOf = (pages: Page[]) => new Set(pages.map((p) => p.id))
+  const origin = originOf(page.id, idsOf(base.snapshot.pages))
+  const unrecorded = idsOf(doc.pages.filter((p) => !copied.has(p.id)))
+  const recorded = copied.has(page.id) && (!!origin || !originOf(page.id, unrecorded))
   const now = new Map(page.elements.map((e) => [e.id, e]))
   let best: Origin | null = null
   let most = 0
   for (const was of base.snapshot.pages) {
     const source = base.source.pages[was.id]
-    if (!source || was.layout !== page.layout) continue
+    if (!source || (recorded ? was.id !== origin : was.layout !== page.layout)) continue
     const ids = new Map<string, string>()
     const pair = (a: CanvasElement[], b: CanvasElement[]) => {
       const left = [...b]
@@ -138,7 +158,18 @@ function copiedFrom(page: Page, base: PptxBase): Origin | null {
         if (e.type === 'group') pair(e.children, (x as typeof e).children)
       }
     }
-    pair(was.elements, page.elements)
+    if (recorded) {
+      const known = new Set<string>()
+      forEachElement(was, (e) => known.add(e.id))
+      forEachElement(page, (e) => {
+        const old = originOf(e.id, known)
+        if (old) ids.set(old, e.id)
+      })
+    }
+    // on a recorded page only the layout's graphics that Paste brings have no record
+    const paired = new Set([...ids].flat())
+    const open = (e: CanvasElement) => !recorded || (e.master && !paired.has(e.id))
+    pair(was.elements.filter(open), page.elements.filter(open))
     const old = JSON.parse(
       JSON.stringify(was, (_key, v) => (typeof v === 'string' ? (ids.get(v) ?? v) : v)),
     ) as Page
@@ -152,7 +183,7 @@ function copiedFrom(page: Page, base: PptxBase): Origin | null {
       const x = now.get(e.id)
       return x && same(unframed(e), unframed(x))
     }).length
-    if (equal < own.length / 2 || equal <= most) continue
+    if (!recorded && (equal < own.length / 2 || equal <= most)) continue
     const renamed = <T>(map: Record<string, T> = {}) =>
       Object.fromEntries(Object.entries(map).map(([id, v]) => [ids.get(id) ?? id, v]))
     most = equal
@@ -214,6 +245,7 @@ export function arrangeSlides(
   doc: ArtboardDocument,
   base: PptxBase,
   layouts: Set<string>,
+  copied: ReadonlyMap<string, string> = new Map(),
 ): Map<string, Origin> {
   const copies = new Map<string, Origin>()
   doc.pages.forEach((page, k) => {
@@ -223,7 +255,7 @@ export function arrangeSlides(
       if (current !== k) moveSlide(opened, current, k)
       return
     }
-    const origin = copiedFrom(page, base)
+    const origin = copiedFrom(page, doc, base, copied)
     if (origin && insertCopy(opened, k, origin.from.slide)) {
       copies.set(page.id, origin)
       return
@@ -301,6 +333,39 @@ export function placeAbove(opened: OpenedPptx, index: number, spid: number, belo
     const target = below == null ? -1 : els.findIndex((e) => elementSpid(e) === below)
     if (at <= target + 1 || at <= 0) return
     if (!reorderElement(opened.deck.slides[index]!, els[at]!.id, 'backward')) return
+  }
+}
+
+/** The page with each connector that only followed a height the canvas measured (`canonical`)
+ * as it was: nobody moved it. */
+export function unrouted(page: Page, was: Page | undefined): Page {
+  const before = new Map(was?.elements.map((e) => [e.id, e]))
+  const moved = page.elements.filter(
+    (e) => e.type === 'line' && e.connector && before.has(e.id) && !same(e, before.get(e.id)),
+  )
+  if (!was || !moved.length) return page
+  const now = new Map(page.elements.map((e) => [e.id, e]))
+  // the page as it was, at the heights of now
+  const shown = was.elements.map((e) => {
+    if (e.type === 'line') return e.connector ? { ...e, connector: { ...e.connector } } : e
+    return same(now.get(e.id), e) ? now.get(e.id)! : e
+  })
+  routeConnectors({ ...was, elements: shown })
+  // a free end routed at one height after another comes back a rounding error away
+  const near = (e: CanvasElement, s: CanvasElement) =>
+    (['x', 'y', 'width', 'height'] as const).every((k) => Math.abs(e[k] - s[k]) < 0.01) &&
+    same(e, { ...s, x: e.x, y: e.y, width: e.width, height: e.height })
+  const only = new Set(
+    moved.filter((e) =>
+      near(
+        e,
+        shown.find((s) => s.id === e.id)!,
+      ),
+    ),
+  )
+  return {
+    ...page,
+    elements: page.elements.map((e) => (only.has(e) ? before.get(e.id)! : e)),
   }
 }
 
@@ -395,7 +460,7 @@ export function rebindConnectors(
         if (one != null && was?.id !== one) patch[which] = { id: one, idx: glued!.site }
         continue
       }
-      const was = live!.connection?.[which]
+      const was = cxnRef(live!.anchor.originalXml, which === 'end' ? 'end' : 'st')
       let next: { id: number; idx: number } | null | undefined
       if (one != null)
         // the file's own site stays while the glue still names that shape
@@ -441,16 +506,6 @@ export function writeSlideSize(opened: OpenedPptx, cx: number, cy: number) {
     .replace(/\s+type=["'][^"']*["']/, '')
   opened.archive.entries.set(path, new TextEncoder().encode(xml.replace(tag, () => sized)))
   opened.deck.size = { cx, cy }
-}
-
-/** A master graphic as slides compare it: without its ids or what a .pptx does not hold
- * (an unlocked one is the same graphic), and a slide number or date without the number or
- * date it shows (each slide shows its own). */
-function graphic(el: CanvasElement): unknown {
-  const { id: _id, locked: _locked, role: _role, section: _section, ...rest } = el
-  if (el.type === 'group') return { ...rest, children: el.children.map(graphic) }
-  if (el.type === 'text' && el.field) return { ...rest, text: '', paragraphs: undefined }
-  return rest
 }
 
 /**
@@ -577,7 +632,7 @@ export async function writeMasters(
         continue
       }
       map[el.id] = spids
-      if (!same(placementOf(el), placementOf(was))) moveFrame(live, el, was)
+      if (!same(el, was) && !same(placementOf(el), placementOf(was))) moveFrame(live, el, was)
     }
     if (
       !same(mp.page.background, old.page.background) ||

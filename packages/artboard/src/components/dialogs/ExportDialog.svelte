@@ -355,7 +355,7 @@
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
-        const { bytes, skipped, effects, workbooks, flyThroughLosses, scaled } =
+        const { bytes, skipped, effects, workbooks, flyThroughLosses, scaled, pictures } =
           await config.toPptx(pptxDocument(doc))
         saved = await save(
           new Blob([bytes.slice()], {
@@ -364,7 +364,7 @@
           `${name}.pptx`,
         )
         // the closing toast, in place of "Exported"
-        losses = pptxLossNotice(skipped, effects, workbooks, flyThroughLosses, scaled)
+        losses = pptxLossNotice(skipped, effects, workbooks, flyThroughLosses, scaled, pictures)
       } else if (format === 'docx') {
         // Design → Word (docs/spec/design-docx-export.md): the converter loads on this
         // export; the document's fonts load first, or text is measured in fallback faces

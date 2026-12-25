@@ -45,7 +45,8 @@ export { importDesignMdDocx, applyDocOps } from './docx-apply'
 export type { DocOpsOutcome } from './docx-apply'
 export {
   listNotes,
-  listFields,
+  readFields,
+  headerFooterFields,
   headerFooterState,
   listStyles,
   listComments,
@@ -264,18 +265,29 @@ function sideStateOf(parsed: Parsed): Omit<SideState, 'numbering'> {
 /** docs-core's 3D picture passes (docs/spec/docs-model3d.md), loaded for a file with a model */
 const model3dPasses = () => import('@gladoffice/docs-core/model3d/docx')
 
-export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
+/**
+ * `use: 'read'` for a caller that edits nothing: the editor then draws no page. Drawing in
+ * jsdom takes most of the time and memory of a long document, minutes and gigabytes for the
+ * tables of a converted PDF.
+ */
+export async function openDocument(
+  bytes: Uint8Array,
+  use: 'read' | 'edit' = 'edit',
+): Promise<OpenDocument> {
   const mods = await docsModules()
   const { mayHoldModel3d } = await import('@gladoffice/docs-core/model3d/picture')
   const passes = mayHoldModel3d(bytes) ? await model3dPasses() : null
   const pass = passes?.openModel3dDocx(bytes) ?? null
   const parsed = await parseDocx(pass?.bytes ?? bytes, { documentPass: refreshDataBindings })
   const editor = new mods.Editor({
-    element: document.createElement('div'),
+    element: use === 'edit' ? document.createElement('div') : null,
     extensions: mods.extensions.editorExtensions,
   })
   const json = mods.convert.blocksToPmDoc(parsed.blocks, readSections(parsed))
   if (pass && passes) passes.attachModel3d(json as never, parsed.blocks, pass.found)
+  // the drawn editor puts a paragraph below a last table: both count the same blocks
+  if (use === 'read' && json.content?.at(-1)?.type === 'docTable')
+    json.content.push({ type: 'docParagraph' })
   editor.commands.setContent(json as never)
   editor.storage.listNumbering.styles = parsed.styles
   editor.storage.listNumbering.docDefaults = parsed.docDefaults

@@ -75,7 +75,10 @@ Transpose dialog takes the keyboard focus and Cancel gives it back to the button
   `apps/music/tests/ui2.test.ts`). A control that goes away or gets disabled by its own press
   never drops it on the page's body: `PDF Home › Edit from the keyboard hands the focus to the
 Edit tab it opens` (`apps/pdf/tests/app/ribbon.test.ts`), `PDF Forms buttons keep the keyboard
-focus after their work` (`apps/pdf/tests/app/form-fill-host.test.ts`), and the image editor's
+focus after their work` (`apps/pdf/tests/app/form-fill-host.test.ts`), `Escape out of a text
+gives the canvas the focus` (Design and Slides, the text box still selected, the canvas named by
+  the status bar's "Page 2 / 15";
+  `packages/artboard/src/components/canvas/habits-text.test.ts`), and the image editor's
   Add mask, off once the layer has its mask, hands it to the next button
   (`packages/image-editor/tests/frame2.test.ts`). A control that is drawn anew or folded away
   under the focus keeps it too, or hands it to what replaced it, unless the user has put it
@@ -105,7 +108,28 @@ button gives it back`, `apps/sheets/tests/keyboard-focus.test.ts`).
   In SVG Vector's Layers and Bones lists and Audio's label strip a deleted row gives it to the
   same control of the row after, else the one before, else the canvas or the editor, a mouse's
   focus too: their keys work only inside the editor; a deleted keyframe gives it to the timeline.
-  Only the keyboard's focus is handed on: after a mouse press a later Space must run nothing.
+  Every side panel of Design, Slides, Website & App and Video does it (a deleted comment, upload or
+  animation), as do their rail of slides or pages, Music's panel (a deleted track) and the Image
+  editor's layers column. Delete on a row of the Layers panel gives the focus to the row that takes
+  its place (`a deleted comment hands the keyboard focus to the next one, the last to what follows the list`,
+  `Delete on a layer hands the focus to the row that takes its place`,
+  `packages/artboard/src/components/panels/panel-effects.test.ts`; `Delete on a thumbnail hands the
+focus to the next slide, and keeps it in the rail`, `rail.test.ts` beside it; `Delete track hands the
+keyboard focus to the next track`, `apps/music/tests/panel-controls.test.ts`; `Delete layer, turned
+off once one layer is left, hands the keyboard focus on`,
+  `packages/image-editor/tests/toolbar.test.ts`).
+  Only the keyboard's focus is handed on: after a mouse press a later Space must run nothing, and
+  Enter or Space still held never presses the control that was handed the focus (`a key still held
+does not press the control that was handed the focus`, `packages/ui/tests/keep-focus.test.ts`).
+  A field that a dialog turns off while it works waits on the dialog itself, not on Cancel, and
+  what is turned on again gets the focus back unless the user has gone on since; Close is never
+  handed the focus; an editor whose frame has lost the focus takes nothing back from the shell
+  (the same test file).
+  Every dialog of the shared modal contract does it (`keeps the focus of a control its own press
+turns off, until it closes`, `packages/ui/tests/modal.test.ts`), and so do SVG Vector's Export, the
+  Remove background and Upscale dialogs, Settings, the update question and Music's popovers, of
+  which Record melody also takes the focus and gives it back (`Record melody takes the keyboard
+focus, keeps it when Stop goes away and gives it back`, `apps/music/tests/hum-front.svelte.test.ts`).
   Tab out of a menu that closes on it stays the browser's.
   The Undo and Redo buttons beside File give it to the next of the group still on, else the one
   before, else File; Save gives it to File, so a second Enter never undoes, and Enter held on
@@ -141,8 +165,11 @@ footer while a video is made and after Cancel`
 - **Composite widgets** follow their ARIA pattern: menus and menu bars move with the arrow keys
   (shell.md, Menus); a tab list moves with Right and Left (mirrored right to left, wrapping),
   Home and End, and Enter or Space picks the tab; only the picked tab is in the Tab order
-  (`tabListKeydown`, `@gladoffice/ui/tab-keys`): the Docs, Sheets and PDF ribbons, SVG Vector's
-  inspector, Music's panel, the e-book reader's side panel and the Font viewer's sections. A toolbar keeps plain Tab between its controls (an editor's
+  (`{@attach tabList}` does it all, `tabListKeydown` the keys alone, `@gladoffice/ui/tab-keys`):
+  every ribbon, panel and dialog with tabs (`every tab list has a name and moves with the arrow keys`,
+  `packages/ui/tests/a11y-markup.test.ts`; `tabList gives a tab list the arrow keys and one Tab
+stop, the picked tab`, `packages/ui/tests/tab-keys.test.ts`). In the Slide Sorter Space chooses the
+  slide, with Shift and Ctrl as a click does, and Enter opens it. A toolbar keeps plain Tab between its controls (an editor's
   toolbar has many groups, and Tab through it is what the owner tested). Acceptance:
   `arrows move the focus to the next and previous tab and wrap at the ends`, `Home and End go
 to the ends; right-to-left mirrors the arrows` (`packages/ui/tests/tab-keys.test.ts`), `PDF
@@ -236,9 +263,15 @@ the top layer, above a modal dialog` (`packages/ui/tests/screentip-a11y.test.ts`
   `aria-label`); menus are `role="menu"` with `menuitem`, `menuitemcheckbox` or
   `menuitemradio` rows.
 - Toggles expose their state: `aria-pressed` on toggle buttons, `aria-expanded` on disclosure
-  and menu buttons, `aria-checked` on checkable menu rows and switches, `aria-selected` on tabs.
+  and menu buttons, `aria-checked` on checkable menu rows and switches, `aria-selected` on tabs,
+  `aria-current` on the slide, page or comment shown (`a button drawn as the chosen one says that
+it is`, `packages/ui/tests/a11y-markup.test.ts`, over every component).
+- A tooltip describes a control, it does not name it (`a tooltip is not the only name of a field`,
+  the same file).
 - Toasts and progress are live regions: the shared toast is `role="status"` (`alert` for an
-  error); a long action's progress text is `role="status"` or `aria-live="polite"`.
+  error); a long action's progress text is `role="status"` or `aria-live="polite"`. A dialog's error
+  is an `alert`; the preview of an equation, which changes with each key, is a `status` (`an error
+message is announced, or has an id for its field to name it by`, the same file).
 
 ## Automated scan (release check)
 
@@ -289,6 +322,8 @@ Acceptance:
 - `a toast's Undo works while a modal dialog is open`
 - `Sheets: the ribbon tabs take the arrow keys, and the Watch Window takes the focus and gives
 it back`
+- `Sheets: a dialog's tabs take the arrow keys, and Delete in Name Manager keeps the focus in the
+dialog`
 - `Sheets: the Gridlines button of the sheet bar shows the focus ring`
 - `e-book: Tab goes through the page to Next page and on, and Escape in the side panel gives the
 focus back to its button`
