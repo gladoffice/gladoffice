@@ -14,6 +14,7 @@ import {
 } from '@gladoffice/docx-engine'
 import type { NoteKind } from '../../note-format'
 import { TRACK_IGNORE } from '../revision-fields'
+import { PHASED_APPEND } from '../streaming-tail-guard'
 
 /** on the transaction that writes the numbers */
 export const NOTE_NUMBERS = 'noteNumbers'
@@ -21,6 +22,8 @@ export const NOTE_NUMBERS = 'noteNumbers'
 interface NoteNumbersStorage {
   /** the opened file: its sections say where the numbers start, and start again */
   file: ParsedDoc | null
+  /** a mark changed since the file was opened: what is still to load has other numbers than read */
+  edited: boolean
 }
 
 declare module '@tiptap/core' {
@@ -29,9 +32,21 @@ declare module '@tiptap/core' {
   }
 }
 
+type NoteRef = Pick<NonNullable<Run['noteRef']>, 'kind' | 'id' | 'customMark'>
+
+/** the marks of a block whose model has no runs, such as the caption beside a kept picture */
+const refsIn = (xml: string): NoteRef[] =>
+  [...xml.matchAll(/<w:(footnote|endnote)Reference\b[^>]*>/g)].flatMap(([tag, kind]) => {
+    const id = /\bw:id=["']([^"']+)/.exec(tag)?.[1]
+    const own = /\bw:customMarkFollows=["'](?:1|true|on)["']/.test(tag)
+    return id ? { kind: kind as NoteKind, id, ...(own && { customMark: '' }) } : []
+  })
+
 /** the note references of a block that is drawn as read, or of a table in a cell */
-export function noteRefsOf({ runs = [], table }: Pick<Block, 'runs' | 'table'>) {
-  const all: Run[] = [...runs]
+export function noteRefsOf(block: Pick<Block, 'runs' | 'table'> & Partial<Block>): NoteRef[] {
+  const { runs, table, originalXml } = block
+  if (!runs && !table) return refsIn(originalXml ?? '')
+  const all: Run[] = [...(runs ?? [])]
   const walk = (inner: typeof table): void => {
     for (const cell of inner?.rows.flat() ?? []) {
       for (const p of cell.richParas ?? []) all.push(...p.runs)
@@ -42,15 +57,18 @@ export function noteRefsOf({ runs = [], table }: Pick<Block, 'runs' | 'table'>) 
   return all.flatMap(({ noteRef }) => noteRef ?? [])
 }
 
-/** whether an edit puts in or takes out a mark; a document that is loaded has its numbers as read */
+/** whether an edit puts in or takes out a mark, a section's end or a block drawn as read; a document that is loaded has its numbers as read */
 function changesMarks(tr: Transaction): boolean {
-  if (tr.getMeta('history$') || tr.getMeta('addToHistory') === false) return false
+  if (tr.getMeta('addToHistory') === false) return false
   // set by setContent alone
   if (tr.getMeta('preventUpdate') !== undefined) return false
   let found = false
   const look = (doc: PmNode, from: number, to: number) =>
-    doc.nodesBetween(from, to, ({ type }) => {
-      found ||= type.name === 'docNoteRef'
+    doc.nodesBetween(from, to, ({ type, attrs, nodeSize }, pos) => {
+      const whole = from <= pos || to >= pos + nodeSize
+      found ||=
+        type.name === 'docNoteRef' ||
+        (whole && (type.name === 'docProtected' || !!attrs.sectionBreak))
       return !found
     })
   tr.steps.forEach((step, i) =>
@@ -117,13 +135,20 @@ export const NoteNumbers = Extension.create<object, NoteNumbersStorage>({
   name: 'noteNumbers',
   // after Track Changes, which puts deleted marks back
   priority: 40,
-  addStorage: () => ({ file: null }),
+  addStorage: () => ({ file: null, edited: false }),
   addProseMirrorPlugins() {
     const { storage } = this
     return [
       new Plugin({
-        appendTransaction: (transactions, _old, state) =>
-          transactions.some(changesMarks) ? numbered(state, storage.file) : null,
+        appendTransaction: (transactions, _old, state) => {
+          const has = (meta: string) => transactions.some((tr) => tr.getMeta(meta) !== undefined)
+          if (has('preventUpdate')) storage.edited = false
+          const changed = transactions.some(changesMarks)
+          storage.edited ||= changed
+          // Undo gives back the numbers of what was there, not of what came later
+          const late = storage.edited && (has(PHASED_APPEND) || has('history$'))
+          return changed || late ? numbered(state, storage.file) : null
+        },
       }),
     ]
   },

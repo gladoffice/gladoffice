@@ -5,6 +5,7 @@ import { Editor } from '@tiptap/core'
 import { nextNoteId, parseDocx, type NoteInfo } from '@gladoffice/docx-engine'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { notesPart } from './helpers/notes'
 import { deleteNote, submitNote, type ReviewContext } from '../src/renderer/review-actions'
@@ -208,6 +209,75 @@ describe('the numbers after a mark comes or goes', () => {
       ['1', 1],
       ['4', 3],
     ])
+    editor.destroy()
+  })
+
+  it('a note marked in the caption of a kept picture or chart is counted', async () => {
+    const field = '<w:fldSimple w:instr=" SEQ Figure "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+    const picture =
+      '<w:r><w:drawing><wp:inline><wp:extent cx="9525" cy="9525"/><a:graphic><a:graphicData><pic:pic><pic:blipFill><a:blip r:embed="rIdImg1"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'
+    const caption = `<w:p>${picture}<w:r><w:t>Figure </w:t></w:r>${field}${ref(2)}</w:p>`
+    const editor = await openBody(
+      para('a', ref(1)) + caption + para('b', ref(3)) + para('c', ref(4)),
+    )
+    expect(editor.state.doc.child(1).type.name).toBe('docProtected')
+    takeOut(editor, '4')
+    expect(nums(editor)).toEqual([
+      ['1', 1],
+      ['3', 3],
+    ])
+    takeOut(editor, '1')
+    expect(nums(editor)).toEqual([['3', 2]])
+    // the caption goes, and its note with it
+    editor.commands.setNodeSelection(editor.state.doc.child(0).nodeSize)
+    editor.commands.deleteSelection()
+    expect(nums(editor)).toEqual([['3', 1]])
+    editor.destroy()
+  })
+
+  it('a section break that goes without a mark takes its restart along', async () => {
+    const editor = await openBody(
+      para('a', ref(1)) + para('end', '', BREAK) + para('c', ref(3)),
+      RESTART,
+    )
+    expect(nums(editor).map(([, num]) => num)).toEqual([1, 1])
+    const from = editor.state.doc.child(0).nodeSize
+    editor.view.dispatch(editor.state.tr.delete(from, from + editor.state.doc.child(1).nodeSize))
+    expect(nums(editor).map(([, num]) => num)).toEqual([1, 2])
+    editor.commands.undo()
+    expect(nums(editor).map(([, num]) => num)).toEqual([1, 1])
+    editor.destroy()
+  })
+
+  it('what loads after a mark was put in follows it, also after Undo', async () => {
+    const editor = await openBody(para('a', ref(1)) + para('b'))
+    const late = editor.schema.nodes.docNoteRef!.create({ kind: 'footnote', id: '2', num: 2 })
+    editor.view.dispatch(
+      editor.state.tr.insert(
+        1,
+        editor.schema.nodes.docNoteRef!.create({ kind: 'footnote', id: '9', num: 1 }),
+      ),
+    )
+    const para2 = editor.schema.nodes.docParagraph!.create(null, late)
+    const { tr } = editor.state
+    editor.view.dispatch(
+      tr
+        .insert(tr.doc.content.size, para2)
+        .setMeta('addToHistory', false)
+        .setMeta(PHASED_APPEND, true),
+    )
+    expect(nums(editor)).toEqual([
+      ['9', 1],
+      ['1', 2],
+      ['2', 3],
+    ])
+    editor.commands.undo()
+    expect(nums(editor)).toEqual([
+      ['1', 1],
+      ['2', 2],
+    ])
+    editor.commands.redo()
+    expect(nums(editor).map(([, num]) => num)).toEqual([1, 2, 3])
     editor.destroy()
   })
 
