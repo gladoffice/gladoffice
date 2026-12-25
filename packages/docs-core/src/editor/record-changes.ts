@@ -153,7 +153,24 @@ export const recordable = (tr: Transaction): boolean =>
   })
 
 function keptBy(edit: TrackedEdit, after: PmNode) {
-  let kept: Kept[] = [{ old: 0, at: 0, size: edit.before.content.size }]
+  // what is kept, before and after the place of the last step: a Replace All goes from hit to hit, and
+  // none of its thousands of steps may move all the stretches behind it. The nearest are at the ends,
+  // and those behind stand `shift` further than they say.
+  const left: Kept[] = []
+  const right: Kept[] = [{ old: 0, at: 0, size: edit.before.content.size }]
+  let shift = 0
+  /** the last stretch that opens before `at`, all those before it on the left */
+  const upTo = (at: number): Kept | undefined => {
+    while (right.length && right.at(-1)!.at + shift < at) {
+      const range = right.pop()!
+      left.push({ ...range, at: range.at + shift })
+    }
+    while (left.length && left.at(-1)!.at >= at) {
+      const range = left.pop()!
+      right.push({ ...range, at: range.at - shift })
+    }
+    return left.at(-1)
+  }
   /** of the old document, what an ignored step took; of the new one, what it put in */
   const taken: Range[] = []
   let given: Range[] = []
@@ -162,36 +179,30 @@ function keptBy(edit: TrackedEdit, after: PmNode) {
   for (const tracked of edit.steps) {
     if (restyles(tracked.step) || restylesBlock(tracked)) {
       const mark = (tracked.step as ReplaceAroundStep).to - 1
-      const range = kept.find(({ at, size }) => at <= mark && mark < at + size)
-      if (range && !tracked.ignored) restyled.add(range.old + mark - range.at)
+      const range = upTo(mark + 1)
+      if (range && mark < range.at + range.size && !tracked.ignored)
+        restyled.add(range.old + mark - range.at)
       continue
     }
     const map = tracked.step.getMap()
-    const cuts: Range[] = []
     given = given.map(({ from, to }) => ({ from: map.map(from, 1), to: map.map(to, -1) }))
-    map.forEach((from, to, newFrom, newTo) => {
-      cuts.push({ from, to })
-      if (tracked.ignored) given.push({ from: newFrom, to: newTo })
-    })
-    kept = kept.flatMap((range) => {
-      const out: Kept[] = []
-      const end = range.at + range.size
-      let at = range.at
-      const keep = (to: number) => {
-        if (to > at) out.push({ old: range.old + at - range.at, at: map.map(at, 1), size: to - at })
+    // a step's ranges come from the first to the last: `from` counts what those before it did
+    map.forEach((start, end, from, newTo) => {
+      const to = from + end - start
+      if (tracked.ignored) given.push({ from, to: newTo })
+      for (let range = upTo(to); range && range.at + range.size > from; range = left.at(-1)) {
+        const { old, at, size } = range
+        const [head, tail] = [Math.max(from - at, 0), Math.min(to - at, size)]
+        if (tracked.ignored && head < tail) taken.push({ from: old + head, to: old + tail })
+        left.pop()
+        if (head) left.push({ old, at, size: head })
+        // only the last can go on behind what was taken
+        if (tail < size) right.push({ old: old + tail, at: to - shift, size: size - tail })
       }
-      for (const { from, to } of cuts) {
-        if (to < at || from >= end) continue
-        keep(from)
-        const next = Math.min(Math.max(at, to), end)
-        const [oldFrom, oldTo] = [Math.max(at, from), next].map((p) => range.old + p - range.at)
-        if (tracked.ignored && oldFrom! < oldTo!) taken.push({ from: oldFrom!, to: oldTo! })
-        at = next
-      }
-      keep(end)
-      return out
+      shift += newTo - to
     })
   }
+  const kept = [...left, ...right.reverse().map((range) => ({ ...range, at: range.at + shift }))]
   return {
     kept: edit.composed ? readAgain(kept, edit.before, after) : kept,
     taken,
@@ -277,12 +288,16 @@ function itemsOf({ container, start, from, to }: Flow): Item[] {
   return out
 }
 
+/** `items` in their order, the texts parted at the places `at` */
 function cut(items: Item[], at: number[]): Item[] {
   const places = [...new Set(at)].sort((a, b) => a - b)
+  let next = 0
   return items.flatMap((item) => {
     if (!item.node.isText) return item
     const end = item.pos + item.size
-    const inside = places.filter((p) => p > item.pos && p < end)
+    while (places[next]! <= item.pos) next++
+    const inside: number[] = []
+    while (places[next]! < end) inside.push(places[next++]!)
     if (!inside.length) return item
     return [item.pos, ...inside].map((pos, i) => {
       const size = (inside[i] ?? end) - pos
@@ -307,15 +322,33 @@ export function recordChanges(
   const json = (more = {}) => JSON.stringify({ author, date, ...more })
   const caret = state.selection.empty ? state.selection.from : null
 
-  const stretch = (old: number) => kept.find((k) => k.old <= old && old < k.old + k.size)
+  /** how many stretches open at or before a place; they stand in the same order in both documents */
+  const opened = (side: 'old' | 'at', place: number) => {
+    let [low, high] = [0, kept.length]
+    while (low < high) {
+      const middle = (low + high) >> 1
+      if (kept[middle]![side] <= place) low = middle + 1
+      else high = middle
+    }
+    return low
+  }
+  const holding = (side: 'old' | 'at', place: number) => {
+    const range = kept[opened(side, place) - 1]
+    return range && place < range[side] + range.size ? range : undefined
+  }
   const placeOf = (old: number) => {
-    const range = stretch(old)
+    const range = holding('old', old)
     return range && range.at + old - range.old
   }
   const cameFrom = (at: number) => {
-    const range = kept.find((k) => k.at <= at && at < k.at + k.size)
+    const range = holding('at', at)
     return range && range.old + at - range.at
   }
+  /** the edges of the stretches in a flow, which may be one cell of thousands */
+  const edgesIn = (side: 'old' | 'at', { from, to }: Flow) =>
+    kept
+      .slice(Math.max(opened(side, from) - 1, 0), opened(side, to))
+      .flatMap((range) => [range[side], range[side] + range.size])
   const within = (ranges: Range[], pos: number) => ranges.some((r) => r.from <= pos && pos < r.to)
   const isOwn = ({ kind, node }: Item) => {
     const change =
@@ -333,11 +366,11 @@ export function recordChanges(
     const edges = (items: Item[]) => items.flatMap(({ pos, size }) => [pos, pos + size])
     const has = (place: number | undefined) => (place === undefined ? [] : [place])
     const was = cut(oldRaw, [
-      ...kept.flatMap((k) => [k.old, k.old + k.size]),
+      ...edgesIn('old', old),
       ...edges(newRaw).flatMap((at) => has(cameFrom(at))),
     ])
     const is = cut(newRaw, [
-      ...kept.flatMap((k) => [k.at, k.at + k.size]),
+      ...edgesIn('at', now),
       ...edges(oldRaw).flatMap((at) => has(placeOf(at))),
       ...given.flatMap(({ from, to }) => [from, to]),
     ])
@@ -656,7 +689,7 @@ export function recordChanges(
     for (const mark of source.node.marks)
       if ((mark.type === ins || mark.type === del) && !mark.type.isInSet(node.marks))
         tr.addMark(pos, to, mark)
-    if (!match || !takesFormat(node) || stretch(match.pos)?.read) return
+    if (!match || !takesFormat(node) || holding('old', match.pos)?.read) return
     const old = formatSnapshot(match.node)
     const [was, is] = [old, formatSnapshot(node)].map((format) => JSON.stringify(format))
     if (was === is) return

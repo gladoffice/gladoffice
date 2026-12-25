@@ -79,6 +79,35 @@ it('the pages carry the footnotes whose marks stand in the text now', async () =
   expect(pages().bands).toHaveLength(21)
 })
 
+it('what the file says of a block is read once, and anew when the document goes on from another source', async () => {
+  const { controller } = await openWithFootnotes()
+  const doc = controller.doc!
+  const { parsed } = doc
+  const block = parsed.blocks.find(
+    (b) => b.type === 'paragraph' && !b.runs?.some((r) => r.noteRef),
+  )!
+  const metaOf = () => controller.blockMetaOf(block.docxIndex!)
+  const goesOnFrom = (blocks: typeof parsed.blocks, styles = parsed.styles) => {
+    controller.fileCtxRef.current.setDoc({ ...doc, parsed: { ...parsed, blocks, styles } })
+    flushSync()
+  }
+  const apart = { ...block, styleId: 'Apart', format: { ...block.format, keepLines: true } }
+  const blocks = parsed.blocks.map((b) => (b === block ? apart : b))
+  goesOnFrom(blocks)
+  expect(metaOf()).toMatchObject({ keepLines: true })
+  expect(metaOf()!.keepNext).toBeUndefined()
+  expect(metaOf()).toBe(metaOf())
+  controller.editor.commands.insertContentAt(1, 'typed')
+  flushSync()
+  expect(metaOf()).toMatchObject({ keepLines: true })
+  const style = { ...[...parsed.styles.values()][0]!, styleId: 'Apart' }
+  const styles = new Map(parsed.styles).set('Apart', { ...style, display: { keepNext: true } })
+  goesOnFrom(blocks, styles)
+  expect(metaOf()).toMatchObject({ keepLines: true, keepNext: true })
+  goesOnFrom(parsed.blocks)
+  expect(metaOf()?.keepLines).toBeUndefined()
+})
+
 it.each(['footnote', 'endnote'] as const)(
   'a %s leaves the foot of the page with its mark, and comes back with it',
   async (kind) => {
