@@ -519,6 +519,9 @@ it.each<[string, () => unknown, string, boolean]>([
   'a picture in a cell, %s: the screen and the save have it where the cell is',
   async (_name, step, place, stays) => {
     f.state.file.sheets[0]!.cellImages.push({ id: 'image', row: 29, column: 0 })
+    // the test grid draws no element over a cell
+    Object.assign(f.runtime.univerAPI, { registerComponent: () => ({ dispose() {} }) })
+    Object.assign(f.sheet().constructor.prototype, { addFloatDomToRange: () => null })
     f.sheet().getRange('J30').setValue('kept')
     await settle()
     await step()

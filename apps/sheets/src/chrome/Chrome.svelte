@@ -205,6 +205,7 @@
 <svelte:window bind:innerWidth={windowWidth} />
 <main class="app-shell" inert={s.openingWorkbook} aria-busy={s.openingWorkbook}>
   <header class="excel-header {collapse.rootClass}" bind:this={header}>
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <nav
       class="ribbon-tabs gladoffice-file-row"
       aria-label={t('appScopeWorkbook')}

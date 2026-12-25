@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import {
-  ICommandService,
-  IUndoRedoService,
-  IUniverInstanceService,
-  type IUndoRedoItem,
-} from '@univerjs/core'
+import { IUndoRedoService, IUniverInstanceService, type IUndoRedoItem } from '@univerjs/core'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { aiBulkUndoGate, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 import { preserveStyleReplay } from './style-replay-undo'

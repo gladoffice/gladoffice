@@ -395,9 +395,7 @@ export function ImageVisual({
 
   if (linked) {
     const note = t('appRemotePictureNotLoaded')
-    return (
-      <img className="xlsx-image xlsx-image-note" src={remotePicturePlaceholder(note)} alt={note} />
-    )
+    return <img className="xlsx-image" src={remotePicturePlaceholder(note)} alt={note} />
   }
   if (unavailable) return <div className="xlsx-visual-unavailable" />
   if (!source) return <div className="xlsx-visual-loading">{t('appImageLoading')}</div>
@@ -436,7 +434,8 @@ export function ImageVisual({
         src={source}
         onContextMenu={openMenu}
         alt={visual.name ?? t('appWorkbookImageAlt')}
-        style={opacity}
+        // as Excel draws it, also one stretched by an edge
+        style={{ objectFit: 'fill', ...opacity }}
       />
       {contextMenu}
     </>

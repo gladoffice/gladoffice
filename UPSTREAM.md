@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 211           |
 | pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 2367          |
+| xlsx-gateway | `6f20ab6380`    | 2368          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3531          |
 
@@ -353,8 +353,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   and workbook-xml-writers.test.ts.
 - `src/gateway/xlsx-hyperlinks.ts`, `src/gateway/xlsx-namespace.ts`, `src/gateway/xlsx-defined-names.ts`,
   `src/gateway/xlsx-protection.ts`: ours run instead of upstream's writers (`src/glad/sheet-parts.ts`,
-  `src/glad/workbook-protection.ts`; XML reader): any prefix, strict files, names the editor does not model kept by their sheet. Tests:
-  `tests/sheet-list-ours.test.ts`, `tests/xml-attribute-edits.test.ts`,
+  `src/glad/workbook-protection.ts`; XML reader): any prefix, strict files, names the editor does not model kept by their sheet; a
+  password beside protection that is off goes. Tests: `tests/sheet-list-ours.test.ts`, `tests/idle-password.test.ts`, `tests/xml-attribute-edits.test.ts`,
   apps/sheets/tests/scoped-names-save.test.ts and xlsx-prefixed-namespace.test.ts.
 - `src/gateway/xlsx-page-setup.ts`: ours run for the print names (`src/glad/page-setup.ts`; XML reader);
   the settings of a saved custom view stay; the tab's colour. Tests: `tests/feature-parts-ours.test.ts`,

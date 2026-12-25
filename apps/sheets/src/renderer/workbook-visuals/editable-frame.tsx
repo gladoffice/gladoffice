@@ -18,6 +18,7 @@ import {
   type AnchorMarker,
   trackVisualDrag,
   keptSizes,
+  type KeptSize,
   markerFrom,
   walkMarker,
   EMU_PER_PIXEL,
@@ -231,7 +232,8 @@ export function anchorMarkers(
   worksheet: UniverWorksheet,
   anchor: Anchor,
   sizes: ReturnType<typeof lineSizes> = lineSizes(worksheet),
-  kept = keptSizes.get(anchor),
+  /** null: where its own ends are */
+  kept: KeptSize | null | undefined = keptSizes.get(anchor),
 ) {
   const { editAs, explicitTo = false } = anchor
   const { row: rowHeight, column: columnWidth } =
@@ -265,7 +267,7 @@ export function keptAnchor(
 ): Anchor | null {
   if (!keptSizes.has(anchor) || ops?.every((op) => !reaches(op, anchor))) return null
   const sizes = lineSizes(worksheet)
-  const [now, own] = [keptSizes.get(anchor), {}].map((kept) => {
+  const [now, own] = [keptSizes.get(anchor), null].map((kept) => {
     const { fromX, fromY, toX, toY } = anchorMarkers(worksheet, anchor, sizes, kept)
     return { fromX, fromY, toX, toY }
   })

@@ -230,7 +230,11 @@ function mergeIntoJournal(
   }
   const reset =
     resets && mutation && !undone?.length
-      ? { by: mutation, style: previous?.style, styleReset: previous?.styleReset }
+      ? {
+          by: mutation,
+          ...(previous?.style && { style: previous.style }),
+          ...(previous?.styleReset && { styleReset: true }),
+        }
       : previous?.reset
   const merged = mergeCellIntoEntry(previous, row, column, cell)
   if (!merged) {

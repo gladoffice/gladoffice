@@ -183,19 +183,6 @@ describe('applySheetProtection', () => {
     expect(applySheetProtection(protectedXml, { protected: false, verified: true })).toBe(SHEET)
   })
 
-  it('drops a password beside protection that is off when it is switched on', () => {
-    for (const off of ['', ' sheet="0"']) {
-      const idle = SHEET.replace(
-        '</sheetData>',
-        `</sheetData><sheetProtection password="CBEB"${off} formatCells="0"/>`,
-      )
-      const on = applySheetProtection(idle, true)
-      expect(on).toContain('<sheetProtection sheet="1" formatCells="0"/>')
-      expect(applySheetProtection(on, false)).toBe(SHEET)
-      expect(applySheetProtection(idle, false)).toBe(SHEET)
-    }
-  })
-
   it('replaces an existing element when flags are given and keeps it on a bare toggle', () => {
     const existing = SHEET.replace(
       '</sheetData>',

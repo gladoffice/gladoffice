@@ -4,6 +4,7 @@ import type { RefObject, Dispatch, SetStateAction } from 'react'
 import {
   cellValueBounds,
   loadVisibleRange,
+  hasCellVisuals,
   queueSparklineInstall,
   RECALC_MAX_FAILURES,
   queueFormulaRecalc,
@@ -63,6 +64,7 @@ import {
   recordSheetRename,
   journalSize,
   mutationNumber,
+  sameMutation,
   recordDefinedNamesChange,
   recordNoteChange,
   recordStructuralOp,
@@ -171,22 +173,15 @@ export function installJournalListener(deps: JournalListenerDeps) {
   /** the step an Undo or Redo is in, or else the newest one, still on top of the history */
   const topStep = () => runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
   const isUndo = (params: unknown) =>
-    topStep()?.undoMutations.some(
-      ({ params: past }) => past && mutationNumber(past) === mutationNumber(params as object),
-    ) ?? false
+    topStep()?.undoMutations.some((past) => sameMutation(past.params, params)) ?? false
   /** the Undo that brings deleted rows or columns back; its next cell write fills them */
   let restoring: { step: unknown; filled: boolean } | undefined
   const restore = () => (restoring?.step === topStep() ? restoring : undefined)
   const report = (state: LazyWorkbookState, event: GridChange) =>
     setPendingEdits(journalSize(state.editJournal), placeOf(runtime, event))
-  /** sparklines read the grid's values, a picture in a cell goes where the cell goes */
-  const redrawCellVisuals = ({ editJournal, file }: LazyWorkbookState) => {
-    if (
-      editJournal.sparklineAdds.length > 0 ||
-      file.sheets.some((sheet) => sheet.sparklines.length > 0 || sheet.cellImages.length > 0)
-    )
-      queueSparklineInstall(runtime, lazyWorkbookRef, sparklineDisposablesRef, sparklineTimerRef)
-  }
+  const redrawCellVisuals = (state: LazyWorkbookState) =>
+    hasCellVisuals(state) &&
+    queueSparklineInstall(runtime, lazyWorkbookRef, sparklineDisposablesRef, sparklineTimerRef)
   /** between the mark that cells will be inserted or deleted and the one that they were */
   let movingCells = false
   installFilterRows(runtime, lazyWorkbookRef)

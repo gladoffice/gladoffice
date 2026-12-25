@@ -100,6 +100,9 @@ export function mutationNumber(params: object): number {
   mutationNumbers.set(params, number)
   return number
 }
+/// Whether a history's `past` params are those of the mutation that runs.
+export const sameMutation = (past: object | undefined, params: unknown): boolean =>
+  !!past && mutationNumber(past) === mutationNumber(params as object)
 /// `params` stands for the mutation of `of`, which runs it.
 export const actsFor = (params: object, of: object): unknown =>
   mutationNumbers.set(params, mutationNumber(of))

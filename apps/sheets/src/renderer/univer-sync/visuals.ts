@@ -588,6 +588,11 @@ export function queueVisualInstall(
   }, 100)
 }
 
+/** Whether cells hold drawings: sparklines read the grid's values, a picture goes with its cell. */
+export const hasCellVisuals = ({ editJournal, file }: LazyWorkbookState): boolean =>
+  editJournal.sparklineAdds.length > 0 ||
+  file.sheets.some((sheet) => sheet.sparklines.length > 0 || sheet.cellImages.length > 0)
+
 /// Sparklines install separately from the floating visuals: dragging a
 /// chart re-installs the visual pool, and rebuilding up to 200 sparkline
 /// float DOMs with it would make every drag commit crawl.
