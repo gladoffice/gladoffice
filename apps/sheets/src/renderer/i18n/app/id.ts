@@ -328,7 +328,7 @@ export const id = {
   appDuplicateScopedNames:
     'Lembar ini memiliki nama terdefinisi berlingkup lembar — menduplikasinya belum didukung.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'Menduplikasi lembar memerlukan mode muat penuh — buku kerja ini terlalu besar dan dimuat sebagian secara streaming.',
   appMoveRowsColsUnsaved:
     'Memindahkan seluruh kolom belum dapat disimpan pada buku kerja yang diimpor — memindahkan seluruh baris sudah didukung.',
   appNoWorkbookOpen: 'Tidak ada buku kerja yang terbuka.',

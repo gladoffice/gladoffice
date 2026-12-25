@@ -352,7 +352,7 @@ export const pt = {
   appDuplicateScopedNames:
     'Esta planilha tem nomes definidos no escopo da planilha — duplicá-la ainda não é suportado.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'Duplicar uma planilha exige o modo de carregamento completo — esta pasta de trabalho é muito grande e é carregada parcialmente por streaming.',
   appMoveRowsColsUnsaved:
     'Mover colunas inteiras ainda não pode ser salvo em pastas de trabalho importadas — mover linhas inteiras já é suportado.',
   appNoWorkbookOpen: 'Nenhuma pasta de trabalho aberta.',

@@ -331,7 +331,7 @@ export const hi = {
   appDuplicateScopedNames:
     'इस शीट में शीट-स्तरीय परिभाषित नाम हैं — इसकी प्रतिलिपि बनाना अभी समर्थित नहीं है।',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'शीट की प्रतिलिपि बनाने के लिए पूर्ण-लोड मोड चाहिए — यह कार्यपुस्तिका बहुत बड़ी है और आंशिक रूप से स्ट्रीम होती है।',
   appMoveRowsColsUnsaved:
     'पूरे स्तंभ स्थानांतरित करना अभी आयातित कार्यपुस्तिकाओं में सहेजा नहीं जा सकता — पूरी पंक्तियाँ स्थानांतरित करना समर्थित है।',
   appNoWorkbookOpen: 'कोई कार्यपुस्तिका खुली नहीं है।',

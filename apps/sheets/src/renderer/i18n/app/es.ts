@@ -347,7 +347,7 @@ export const es = {
   appDuplicateScopedNames:
     'Esta hoja tiene nombres definidos con ámbito de hoja: duplicarla aún no es compatible.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'Duplicar una hoja requiere el modo de carga completa — este libro es demasiado grande y se carga parcialmente de forma progresiva.',
   appMoveRowsColsUnsaved:
     'Mover columnas enteras aún no se puede guardar en libros importados — mover filas enteras ya es compatible.',
   appNoWorkbookOpen: 'No hay ningún libro abierto.',
