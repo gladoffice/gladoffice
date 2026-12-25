@@ -145,6 +145,12 @@ Save, quick access) first ends the text edit in progress, as a click elsewhere w
 so the saved file has the wrap that ending the edit applies. A background save leaves
 the caret where it is.
 
+The caret keeps its place in the text each time the box is drawn anew, on every line: right after
+a line is broken for its width the box shows plain text until the page is read again, and a line
+end counts as one character there too (`round-trips every offset through the line ends of plain
+text`, `apps/pdf/tests/app/text/overlayPainter.test.ts`; `pdf words replaced across a line end
+stay in the paragraph`, `e2e/web/pdf-edit.spec.ts`).
+
 A word an input method is still composing is no edit until it ends, but it is not lost: it
 lands as it stands when its page is unloaded (scrolled far away) and before the document is
 serialised (a save, a recovery copy, a document operation; `commitComposition`). After a

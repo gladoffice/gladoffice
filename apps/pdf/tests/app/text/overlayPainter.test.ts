@@ -159,6 +159,21 @@ describe('caret offsets', () => {
     expect(plainCaretOffset(el)).toBe(5);
   });
 
+  it('round-trips every offset through the line ends of plain text', () => {
+    const el = host();
+    // what innerText, which jsdom lacks, writes for 'one\ntwo\n\nthree'
+    el.innerHTML = 'one<br>two<br><br>three';
+    const text = readOverlayText(el);
+    for (let offset = 0; offset <= text.length; offset += 1) {
+      restoreCaretOffset(el, offset);
+      expect(plainCaretOffset(el)).toBe(offset);
+    }
+    // the caret of a word on the second line stays in that word
+    restoreCaretOffset(el, text.indexOf('wo'));
+    const { focusNode, focusOffset } = window.getSelection()!;
+    expect([focusNode?.textContent, focusOffset]).toEqual(['two', 1]);
+  });
+
   it('clamps past the end instead of throwing', () => {
     const el = host();
     paintLines(el, [line('abc')], OPTS);
