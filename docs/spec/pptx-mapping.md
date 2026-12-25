@@ -201,7 +201,7 @@ paragraph 0, and the report lists boxes whose paragraphs differ. Later, the (b) 
 | Alignment              | `align` (E/types.ts:301)                                            | `align`; per paragraph `TextParagraph.align`                                                 | (a) when uniform, else (b).                                                                                   |
 | Bullets                | `bullet {type:'char', char, font, color, sizePct}` (E/types.ts:322) | `listStyle: 'bullet'` (artboard always draws "•")                                            | (a) for any char bullet. A custom glyph, font, colour or size is approx. `type:'blip'` is approx.             |
 | Numbering              | `bullet {type:'number', numType, startAt}`                          | `listStyle: 'number'` (artboard draws "1.")                                                  | (a) for `arabicPeriod`. Other `numType` values (`arabicParenR`, roman, alpha…) and `startAt != 1` are approx. |
-| Level, indent          | `level`, `marL`, `indent` (E/types.ts:313, :345, :349)              | the list indent is fixed at 1.4 em (A/components/canvas/bridge.ts:30); `TextParagraph.level` | (b). Without it: approx.                                                                                      |
+| Level, indent          | `level`, `marL`, `indent` (E/types.ts:313, :345, :349)              | the list indent is fixed at 1.4 em (A/text/list.ts, as `LIST_INDENT`); `TextParagraph.level` | (b). Without it: approx.                                                                                      |
 | Line spacing           | `lineHeight`, `lineExact`                                           | `lineHeight` (see [Units](#units))                                                           | (a) when uniform, else (b) `TextParagraph.lineHeight`.                                                        |
 | Space before and after | `spaceBefore`/`After` (pt), `*Pct` (E/types.ts:318-321)             | `TextParagraph.spaceBefore`/`spaceAfter` (px)                                                | (b). Without it: approx.                                                                                      |
 | Tabs                   | `tabStops`, `defTabSz`                                              | none                                                                                         | (c) approx.                                                                                                   |
@@ -738,6 +738,19 @@ its picture`, `locking an object does not write it again`.
 - **Snapshot.** The editor keeps the document as loaded (after the store normalised it)
   and compares pages and top-level elements with a canonical deep equality (key order
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
+  Showing a slide is no edit either: the comparison (`canonical`) leaves out what the canvas
+  measures and stores in an element (a picture's natural aspect, the height of a text box that
+  fits its text, a 3D model's drawn poster), wherever the element is: on a slide, in a group,
+  among the layout's graphics, on a master, in a copied slide. A glued connector that only
+  followed such a height is as it was (`unrouted`). Typing that makes a box grow is an edit: the
+  box's frame takes the new height in place. Acceptance (`tests/save-looked.test.ts`): `showing a
+slide changes nothing of it in the file`, `text typed on a slide that was shown leaves its embedded
+object, and its box takes the new height`, `an embedded object moved after it was shown stays an
+object`, `a slide duplicated after it was shown keeps its embedded object`;
+  (`tests/save-group.test.ts`) `a group that was shown and scaled keeps its objects, nested ones too`.
+  An embedded Excel or Word object whose picture is changed in more than its frame, or copied, is
+  a picture in the file, and counts in the notice as not exported (`an embedded object changed in
+more, or copied, is a picture, and the save says so`).
 - **Save** (`savePptxOnto(doc, base)`), on the parsed base package:
   1. Slides no page comes from are deleted; slides are moved into page order
      (`deleteSlide`, `moveSlide`). What pointed at a deleted slide goes with it, since

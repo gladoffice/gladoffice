@@ -632,13 +632,14 @@ export const codeDiff = /\/(?:apps\/code\/src\/DiffView\.svelte|node_modules\/@c
 
 /**
  * Audio's sound model with what it opens with (docs/spec/audio.md, Budgets): the document
- * model (`audio-core/src/model.ts`), its peaks, its resampler and the range effects, ONE
- * chunk, `peaks`, in Audio's first open. The effects and the resampler are also imported by
- * the parts loaded on use (the effect runner, speech's loudness), which otherwise cut each
- * into a chunk of its own, one request more each in the opening. None imports anything
- * outside the four at run time.
+ * model (`audio-core/src/model.ts`, with `label-moves.ts`), its peaks, its resampler and the
+ * range effects, ONE chunk, `peaks`, in Audio's first open. The effects and the resampler are
+ * also imported by the parts loaded on use (the effect runner, speech's loudness), which
+ * otherwise cut each into a chunk of its own, one request more each in the opening. None
+ * imports anything outside the five at run time.
  */
-export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resample|effects)\.ts$/
+export const audioModelParts =
+  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects)\.ts$/
 
 /**
  * A sound file's tag reader and the one writer of Info into sound files (docs/format/
@@ -650,15 +651,16 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  * src/shell-registry.ts; the static import of review r11 put Audio's first open at 873 ms of
  * its 810 ms budget); the Music editor's audio export loads the writer with its reader on
  * use, one request instead of two. A WAV's cue-point reader and writer (`wav-labels.ts`, about
- * 1 KB, used only beside them) joins it: left to Rollup it sat in the 500 KB MP3 encoder's
- * chunk, which a WAV with cue points then loaded and the offline copy lacked. Music's compressed
- * audio encoder (`apps/music/src/audio-encode.ts`, about 1 KB, out of Music's first open) joins
- * it too: every compressed export loads both, so one request instead of a chunk of its own.
+ * 1 KB, used only beside them) and the chapters' and a project's tags (`chapters.ts`,
+ * `text-tags.ts`) join it: left to Rollup the first sat in the 500 KB MP3 encoder's chunk, which
+ * a WAV with cue points then loaded and the offline copy lacked. Music's compressed audio
+ * encoder (`apps/music/src/audio-encode.ts`, about 1 KB, out of Music's first open) joins it
+ * too: every compressed export loads both, so one request instead of a chunk of its own.
  * So do the header sniffers (`sniff.ts`, about 2 KB): the writer and the decoder read them, and
  * Audio's opening held them for an MP3 save's bitrate alone.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels|sniff)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels|sniff|chapters|text-tags)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
 
 /**
  * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner

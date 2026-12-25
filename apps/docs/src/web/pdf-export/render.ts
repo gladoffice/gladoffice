@@ -15,6 +15,7 @@ import {
   fetchSubsetWasm,
   loadFontkit,
   pagePicture,
+  pictureTexts,
   readWords,
   subsetter,
   type Word,
@@ -34,10 +35,14 @@ class PdfExportCancelled extends Error {
   }
 }
 
-/** A rendered PDF and the document families drawn in another face for want of bytes. */
+/**
+ * A rendered PDF, the document families drawn in another face for want of bytes, and the
+ * texts that are in the page pictures only.
+ */
 interface RenderedPdf {
   bytes: Uint8Array
   substituted: string[]
+  pictureTexts: string[]
 }
 
 /**
@@ -67,6 +72,7 @@ export async function renderSheets(
   const chooseFaces = faceChooser(prepared.fonts)
   const drawn: { page: PDFPage; words: Word[]; pxToPt: number }[] = []
   const headings: OutlineHeading[] = []
+  const inPicture: string[] = []
   const holder = createHolder(preview)
   const pictures = pagePictures(holder, fontCss, ownOriginDataUrl)
   // a page's picture decodes and encodes while the next pages are copied and read
@@ -83,6 +89,7 @@ export async function renderSheets(
       const marks = bookmarks ? sheetHeadings(copy) : []
       let hidden: Text[] = []
       const words = await readWords(copy, chooseFaces, load, (nodes) => (hidden = nodes))
+      inPicture.push(...pictureTexts(copy, new Set(hidden)))
       const svg = await pictures.svg(copy, hidden)
       const page = pdf.addPage([size.width, size.height])
       addLinks(page, links, pxToPt)
@@ -119,7 +126,7 @@ export async function renderSheets(
     if (name) substituted.add(name)
   }
   addOutline(pdf, headings)
-  return { bytes: await pdf.save(), substituted: [...substituted] }
+  return { bytes: await pdf.save(), substituted: [...substituted], pictureTexts: inPicture }
 }
 
 /** Page pictures drawn at once, each behind the page being copied and read. */

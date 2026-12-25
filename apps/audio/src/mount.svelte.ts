@@ -54,8 +54,11 @@ function pickFile(): Promise<File | null> {
 
 const base = (name: string) => name.replace(/\.[^.]+$/, '')
 
-/** only a WAV keeps labels, as cue points (docs/spec/audio.md, Labels) */
-const holdsLabels = (encoding: EncodingId | undefined) => !!encoding?.startsWith('wav')
+/**
+ * a label alone is saved into a WAV and a FLAC; an MP3 or an Ogg keeps labels too, but is never
+ * encoded again for them alone (docs/spec/audio.md, Labels)
+ */
+const holdsLabels = (encoding: EncodingId | undefined) => /^(?:wav|flac)/.test(encoding ?? '')
 
 type TagParts = (typeof import('./sound-info'))['soundInfoParts']
 let tagParts: TagParts | undefined
@@ -125,6 +128,8 @@ export async function mountEditor(
   let codec: string | undefined
   // a project's own fields (docs/spec/audio.md, Project file); absent for a sound file
   let info: ProjectInfo | undefined
+  // an opened sound's text tags for the project made of it, and what a project cannot hold
+  let otherTags: ReturnType<TagParts['projectTags']> = { left: [] }
   // what the project's reader found, shown once the editor is up
   let warnings: ProjectWarning[] = []
   // the sound file on disk holds this document's sound: a save with no sound or Info edit
@@ -133,6 +138,8 @@ export async function mountEditor(
   let onDisk = false
   // the Info the sound file on disk holds, as read
   let diskMeta: AudioDoc['meta'] = {}
+  // the labels it holds
+  let diskLabels: AudioDoc['labels'] = []
   // the sound file's actual encoding, sniffed from its bytes (soundEncoding): what a plain
   // Save keeps and encodes into, never the one its name says
   let sourceEncoding: EncodingId | undefined
@@ -200,12 +207,13 @@ export async function mountEditor(
     const file = original
     // the decoder and the tag reader load together, out of the first open (loadTagParts;
     // docs/spec/audio.md, Budgets)
-    const [decoded, { soundInfo, soundEncoding, recoverySource }] = await Promise.all([
+    const [decoded, parts] = await Promise.all([
       opening(file, async (signal, decoding) =>
         (await import('./decode')).decodeAudio(file.bytes, { signal, decoding }),
       ),
       loadTagParts(),
     ])
+    const { chapterLabels, projectTags, soundInfo, soundEncoding, recoverySource } = parts
     bits = decoded.bits
     codec = decoded.codec
     const kept = recoverySource(file.bytes)
@@ -232,12 +240,18 @@ export async function mountEditor(
     const tags = soundInfo(restored?.head ?? bytes)
     const meta = restored?.meta ?? tags.meta
     sourceEncoding = soundEncoding(bytes)
-    if (decoded.labels || Object.keys(meta ?? {}).length)
-      doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels, meta)
+    // a WAV's cue points or a compressed file's chapters; a restored tab's are in its WAV copy
+    const chapters = restored ? undefined : tags.chapters
+    const labels =
+      decoded.labels ?? (chapters && chapterLabels(chapters, doc.sampleRate, doc.length))
+    if (labels || Object.keys(meta ?? {}).length)
+      doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, labels, meta)
     if (tags.locked) doc.infoLocked = tags.locked
+    otherTags = projectTags(restored?.head ?? bytes)
     doc.labelsHeld = holdsLabels(sourceEncoding)
     onDisk = true
     diskMeta = doc.meta
+    diskLabels = doc.labels
   } else
     doc = new AudioDoc(48000, 2, [AudioDoc.newTrack(text(strings, lang, 'trackName', { n: 1 }))])
 
@@ -290,7 +304,7 @@ export async function mountEditor(
   ) => {
     const { writeSoundInfo, InfoNotWritten } = tags()
     try {
-      return writeSoundInfo(bytes, meta, how)
+      return writeSoundInfo(bytes, meta, { tags: info?.tags, ...how })
     } catch (error) {
       if (!(error instanceof InfoNotWritten)) throw error
       throw new Error(controller.t('infoNotWritten', { reason: error.message }), { cause: error })
@@ -298,8 +312,10 @@ export async function mountEditor(
   }
   /** the toolbar note naming the fields a file written could not hold, or '' */
   const droppedNote = (dropped: Iterable<string>) => {
-    const fields = [...new Set(dropped)]
-    return fields.length ? controller.t('infoDropped', { fields: fields.join(', ') }) : ''
+    const fields = new Set(dropped)
+    const labels = fields.delete('labels') ? controller.t('labelsNotKept') : ''
+    const info = fields.size ? controller.t('infoDropped', { fields: [...fields].join(', ') }) : ''
+    return [info, labels].filter(Boolean).join(' ')
   }
 
   const props = $state({
@@ -320,6 +336,18 @@ export async function mountEditor(
       // the tab stays unsaved until a save, even when undo comes back to the saved sound, as
       // the shell's does
       props.unsaved ||= doc.dirty || converted
+      const { labelsGone } = doc
+      if (labelsGone.length)
+        controller.inform(
+          controller.t('labelsGone', {
+            count: labelsGone.length,
+            names:
+              labelsGone
+                .slice(0, 3)
+                .map((l) => l.text)
+                .join(', ') + (labelsGone.length > 3 ? '…' : ''),
+          }),
+        )
     },
     () => sound.update(),
     pickFile,
@@ -480,9 +508,9 @@ export async function mountEditor(
         )
         // its sounds' first FLAC encode counts nothing
         const bytes = await withBeat(onProgress, async () =>
-          (await import('./project')).saveProject(frozen, info ?? { bits }, signal),
+          (await import('./project')).saveProject(frozen, projectInfo(), signal),
         )
-        return { bytes, state, rev: at, dropped: [] }
+        return { bytes, state, rev: at, dropped: info ? [] : otherTags.left }
       }
       return quiet ? write() : controller.runTask(() => controller.t('saving'), write)
     }
@@ -502,11 +530,15 @@ export async function mountEditor(
         source: ownSource(),
         tagSource: tagSource(),
         diskMeta,
+        diskLabels,
         tagged,
       },
     )
   }
 
+  /** what a project keeps beside the document: its own, or for one made of a sound its text tags */
+  const projectInfo = (): ProjectInfo =>
+    info ?? { bits, ...(otherTags.tags ? { tags: otherTags.tags } : {}) }
   /** the opened file's bytes, when the file on disk holds this document's sound */
   const ownSource = () =>
     original && onDisk && !foreign && !converted && !adoptedUnknown ? original.bytes : undefined
@@ -534,7 +566,7 @@ export async function mountEditor(
 
   /** Save As MP3 or Ogg Opus: the bitrate, asked in a dialog loaded on use; null on Cancel */
   const askBitrate = async (id: FormatId, onProgress?: () => void) =>
-    (await import('./ask-bitrate')).askBitrate(
+    (await (await loadTagParts()).bitrateDialog()).askBitrate(
       container,
       BITRATES[id]!,
       bitrateOf(id)!,
@@ -638,6 +670,7 @@ export async function mountEditor(
         // the file as it is: the Info it does not hold is named again, derived from what it
         // holds (diskMeta, read back), so every Save says what the file lacks (review r12)
         const lacking = onDisk ? tags().unheld(doc.meta, diskMeta) : []
+        if (onDisk && !tags().sameLabels(doc.labels, diskLabels)) lacking.push('labels')
         const note = options?.background ? '' : droppedNote(lacking)
         return {
           ...original,
@@ -699,7 +732,6 @@ export async function mountEditor(
         })
       // a recovery copy is never adopted as the saved file
       if (!options?.background) handOut(bytes, mixed)
-      const wav = writing === 'wav' || writing === 'wav24'
       const project = isProjectFormat(writing)
       const mimeType = FORMATS.find((f) => f.id === writing)!.mimeType
       const file = {
@@ -718,8 +750,6 @@ export async function mountEditor(
       // the Info fields left out, in the user's language for the shell and Batch Convert
       const note = options?.background ? '' : droppedNote(dropped)
       if (note) notices.push(note)
-      if (!wav && !project && doc.labels.length && !options?.background)
-        notices.push(controller.t('labelsNotKept'))
       if (chosen && writing === foreign)
         notices.unshift(
           controller.t('cannotWrite', {
@@ -755,7 +785,7 @@ export async function mountEditor(
       // saved as this version's project, or as a sound file the tab now edits: editable from
       // now on, written in place (a newer project's own file is never handed back as saved)
       if (isProjectFormat(format) || info?.newer) {
-        const { newer: _newer, ...own } = info ?? { bits }
+        const { newer: _newer, ...own } = projectInfo()
         info = own
         doc.readOnly = false
       }
@@ -779,6 +809,7 @@ export async function mountEditor(
         doc.labelsHeld = holdsLabels(sourceEncoding)
         doc.soundEdited = doc.soundDiffers(doc, mixed.state)
         if (before?.bytes !== file.bytes) {
+          diskLabels = held.chapters || sourceEncoding?.startsWith('wav') ? mixed.state.labels : []
           doc.infoLocked = held.locked
           doc.infoCheck = held.locked ? undefined : checkInfo
         }

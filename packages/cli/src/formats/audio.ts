@@ -15,6 +15,7 @@ import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
 import { encodeAudio, nativeMp3 } from '@gladoffice/audio-core/encoders/encode'
 import { invokeNative, nativeCaps, withNativeFallback } from '@gladoffice/platform/native-compute'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
+import { chapterLabels } from '@gladoffice/audio-core/chapters'
 import { isFlac } from '@gladoffice/audio-core/hum-audio'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
@@ -124,15 +125,17 @@ export async function openAudio(
   const { channels, sampleRate, bits, format } = decoded
   noted(channels, bytes, file, decoded)
   const one = AudioDoc.fromChannels(channels, sampleRate, basename(file).replace(/\.[^.]+$/, ''))
-  // a WAV's cue points are its labels (docs/spec/audio.md, Labels), the file's tags its meta
-  // (docs/format/gladaudio.md, The project's tags)
-  const labels = isWav(bytes) ? readWavLabels(bytes) : []
   // Info is edited only in a WAV or FLAC whose tags read with certainty (docs/spec/audio.md,
   // Tags); what it writes is checked when `apply` writes the file, all of it or nothing
   const info = soundInfo(bytes)
+  // a WAV's cue points or a compressed file's chapters are its labels (docs/spec/audio.md,
+  // Labels), the file's tags its meta (docs/format/gladaudio.md, The project's tags)
+  const labels = isWav(bytes)
+    ? readWavLabels(bytes)
+    : chapterLabels(info.chapters ?? [], sampleRate, one.length)
   const doc = new AudioDoc(sampleRate, channels.length, one.tracks, labels, info.meta)
   if (info.locked) doc.infoLocked = info.locked
-  doc.labelsHeld = isWav(bytes)
+  doc.labelsHeld = isWav(bytes) || isFlac(bytes)
   return { doc, format, bits, bytes }
 }
 
@@ -239,7 +242,7 @@ export const MP3_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224
  * The mix in a format: WAV and FLAC at 16 or 24 bits (a WAV in 32-bit float with `float`,
  * every sample as it is), MP3 at `kbps` (default 192 kbit/s) with the editor's encoder, M4A
  * (AAC-LC at 192 kbit/s) with the bundled AAC encoder the app uses where the browser has
- * none. A WAV keeps the labels as cue points.
+ * none. A WAV keeps the labels as cue points, an MP3 and a FLAC as chapters.
  */
 export async function encodeMix(
   doc: AudioDoc,
@@ -261,7 +264,7 @@ export async function encodeMix(
     inPlace: how.toSource && !!how.source,
   })
   const labelled = format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes
-  return tagged(labelled, format, tags, { ...how, from: doc })
+  return tagged(labelled, format, tags, { ...how, from: doc, marked: doc })
 }
 
 /** a sound file written with Info, and the fields its format could not hold */
@@ -307,7 +310,8 @@ export async function encodeLabelParts(
   bits: 16 | 24,
   kbps?: number,
   tags?: SoundTags,
-  source?: Uint8Array,
+  /** the opened sound's bytes, or the opened project's other tags */
+  carried?: Pick<HowWritten, 'source' | 'tags'>,
 ): Promise<({ name: string } & Tagged)[]> {
   const parts = []
   for (const part of labelParts(doc))
@@ -317,7 +321,7 @@ export async function encodeLabelParts(
         await encodeSound(part.channels, doc.sampleRate, format, { bits, kbps }),
         format,
         tags,
-        { toSource: false, source, from: doc },
+        { toSource: false, ...carried, from: doc },
       ),
     })
   return parts

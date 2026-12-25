@@ -318,8 +318,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Uitknippaden, maskers, filters en andere behouden SVG-markup worden niet in de PDF opgenomen.',
-  'export.pdf.textFont':
-    'Tekst in {fonts} wordt in Helvetica getekend; tekens die ontbreken, worden weggelaten.',
+  'export.pdf.textFont': 'Tekst in {fonts} wordt in Helvetica getekend.',
+  'export.pdf.leftOut': 'Tekens die Helvetica niet heeft, worden weggelaten: {characters}',
   'export.pdf.pictures': 'Afbeeldingen die geen PNG of JPEG zijn, worden niet in de PDF opgenomen.',
   'export.pdf.stopOpacity':
     'De transparantie van stops in een verloop wordt in de PDF ondoorzichtig getekend.',

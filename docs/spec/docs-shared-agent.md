@@ -307,11 +307,13 @@ bookmark around its label and number, and check finds it`.
   Cover Page with one of the gallery's 12 presets by id (`COVER_PRESETS`,
   `editor/cover-pages.ts`), at the start of the document and replacing an earlier gallery
   cover, as the gallery does (`setCoverPageTr`, shared with it); `title`, `subtitle` and
-  `author` replace the preset's placeholder text where it has that line. `preset: null` is
+  `author` replace the preset's placeholder text where it has that line, and `""` leaves it
+  out; the answer names the fields whose sample text is left on the cover. `preset: null` is
   Remove Current Cover Page; without a gallery cover it is refused. The ops guide sends a
   cover request to `setCoverPage`, never to plain paragraphs and a page break, which it
   could not remove. Acceptance (`packages/docs-core/tests/cover-page-op.test.ts`):
   `setCoverPage inserts a gallery cover with the given texts, replaces it and removes it`,
+  `setCoverPage names the sample text it leaves on the cover, and an empty text leaves it out`,
   `setCoverPage refuses an unknown preset and a removal without a cover`,
   `the Docs guide's cover advice goes through setCoverPage, never plain paragraphs`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
@@ -719,7 +721,11 @@ Acceptance:
   status stays `ok` and the file is written. `batchCounts` takes the no-op count for any
   `*_apply` with that notion; `sheet apply` already words its no-ops (`clearFilter` on
   a sheet without a filter) as `op_warning`s with their index, and `slides apply`
-  rejects them (`applyHeaderFooter`: nothing changed).
+  rejects them (`applyHeaderFooter`: nothing changed). A `findReplace` that finds nothing is
+  rejected in documents and slides, where one op reads the whole file. In a sheet it is an
+  `op_no_change` with "0 replaced": an op there covers at most 2,000 cells, so a large sheet
+  takes several, and a part without a match is normal (`a replace that finds nothing warns, and
+the batch goes on`, `packages/cli/tests/xlsx.test.ts`).
 - **Track Changes switched on.** `docs apply` without `--track` on a document whose settings
   switch Track Changes on (`w:trackRevisions`) makes the edits untracked, as asked, and
   gives the warning `track_changes_on`, with `--dry-run` too. Comment ops, accepting or

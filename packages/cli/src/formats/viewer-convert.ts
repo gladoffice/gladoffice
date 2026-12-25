@@ -111,15 +111,15 @@ async function produce(
       import('@gladoffice/viewer-calendar/locales/en'),
     ])
     const text = await fileText(bytes)
-    const rows =
-      from === 'ics'
-        ? table.eventRows(
-            (await import('@gladoffice/viewer-calendar/ics')).parseIcs(text).events,
-            en,
-            'en',
-          )
-        : table.contactRows((await import('@gladoffice/viewer-calendar/vcard')).parseVcf(text), en)
-    const detail = { rows: rows.length - 1 }
+    const calendar =
+      from === 'ics' && (await import('@gladoffice/viewer-calendar/ics')).parseIcs(text)
+    const rows = calendar
+      ? table.eventRows(calendar.events, en, 'en')
+      : table.contactRows((await import('@gladoffice/viewer-calendar/vcard')).parseVcf(text), en)
+    const detail = {
+      rows: rows.length - 1,
+      ...(calendar && calendar.todos ? { todos_left_out: calendar.todos } : {}),
+    }
     if (to === 'csv') return { bytes: table.writeCsv(rows), detail }
     const { writeXlsx } = await import('@gladoffice/viewer-calendar/xlsx')
     return { bytes: writeXlsx(rows, from === 'ics' ? en.events : en.contacts), detail }

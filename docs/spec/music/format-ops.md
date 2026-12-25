@@ -403,10 +403,24 @@ Pitches are spelled as the bar's key spells them (`pitchName`, the names `music_
 shows); any spelling of a pitch reads. A scale note takes its scale name; in a minor key
 the raised sixth and seventh (melodic and harmonic minor) take the scale letter raised,
 so D minor writes C♯ and B♮, G minor F♯ and E♮, G♯ minor F𝄪 (2026-12-11 trial: D minor
-showed C♯ as D♭); any other note takes sharps in a sharp key and flats in a flat key. The
-model keeps MIDI numbers only, so every file, op and import shows this one spelling.
-Steps and ornaments follow it: in D minor C♯ a diatonic step up is D♯ (its offset from the
-key signature kept), a trill on C♯ goes to D and a mordent to B♭. A number is written as JSON writes it, rounded to
+showed C♯ as D♭); any other note takes sharps in a sharp key and flats in a flat key.
+
+A note written another way keeps its spelling (2026-12-24, Purcell's G minor written as B♭
+major, whose F♯ was shown and saved as G♭): `NoteEvent.spelled` holds the event's pitch
+names that are not the key's, such as `["F#4"]`; the file, `music_read`, the score and the
+MusicXML and ABC exports write them. A pitch stays a MIDI number: a name only says how that
+pitch is written, and a name of none of the event's pitches says nothing. The file has no
+field for it: it writes the name, which every reader of 2.0 reads, so there is no newer
+minor, and a score without such a note is written as before. An older GladOffice shows the
+note by the key and saves it so. An op keeps a name it is given (`setNote`, `insertNote`,
+`insertGrace`, and `setBarNotes`, whose text is the file's); a MIDI number takes the name the
+note has for that pitch, else the key's. A move by semitones drops the spelling, and a new key
+drops it in the bars whose key changes.
+
+Steps and ornaments go from the letter the note is written on, the key's or its own: in D
+minor C♯ a diatonic step up is D♯ (its offset from the key signature kept), a trill on C♯ goes
+to D and a mordent to B♭; in B♭ major a kept F♯ steps up to G♯, a name it keeps too, and its
+trill goes to G. A number is written as JSON writes it, rounded to
 six decimals, and read only in JSON's number syntax (`-?(0|[1-9][0-9]*)(.[0-9]+)?`, then
 an optional exponent): `0x10`, `.5`, `+1`, `01` or `Infinity` is a grammar error. A
 whole number (a voice, a duration, a tuplet, a slur, a verse, a beat, a tremolo, an
@@ -730,7 +744,7 @@ ticks?}` is the drag of selected notes: `steps` moves each note diatonically in 
   auxiliaries, as `transpose` does); rests are left alone. Pitches are stored as MIDI
   numbers and spelled from the bar's key wherever they are shown, so a moved note is
   spelled as the key spells it (E up a semitone in C major is F, F up one is F♯, B♭
-  major spells it G♭ instead). `ticks` moves the onset of one note (plain, outside a
+  major spells it G♭ instead), but for a step from a kept name (Event strings). `ticks` moves the onset of one note (plain, outside a
   tuplet, not a grace note) inside its bar by that many ticks (192 a whole): its old
   place becomes rests and it is written over the new place as `paste` overwrites (what
   it covers goes, a note it cuts into keeps the part before it); the note must stay in

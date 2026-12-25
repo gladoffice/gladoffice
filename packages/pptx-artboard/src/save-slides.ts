@@ -2,6 +2,7 @@
 // Saving onto the original: slide order, layouts, placeholders, connectors, size, new pages and masters (save.ts).
 import {
   masterGraphicsFor,
+  routeConnectors,
   type ArtboardDocument,
   type CanvasElement,
   type Page,
@@ -304,6 +305,35 @@ export function placeAbove(opened: OpenedPptx, index: number, spid: number, belo
   }
 }
 
+/** The page with each connector that only followed a height the canvas measured (`canonical`)
+ * as it was: nobody moved it. */
+export function unrouted(page: Page, was: Page | undefined): Page {
+  const before = new Map(was?.elements.map((e) => [e.id, e]))
+  const moved = page.elements.filter(
+    (e) => e.type === 'line' && e.connector && before.has(e.id) && !same(e, before.get(e.id)),
+  )
+  if (!was || !moved.length) return page
+  const now = new Map(page.elements.map((e) => [e.id, e]))
+  // the page as it was, at the heights of now
+  const shown = was.elements.map((e) => {
+    if (e.type === 'line') return e.connector ? { ...e, connector: { ...e.connector } } : e
+    return same(now.get(e.id), e) ? now.get(e.id)! : e
+  })
+  routeConnectors({ ...was, elements: shown })
+  const only = new Set(
+    moved.filter((e) =>
+      same(
+        e,
+        shown.find((s) => s.id === e.id),
+      ),
+    ),
+  )
+  return {
+    ...page,
+    elements: page.elements.map((e) => (only.has(e) ? before.get(e.id)! : e)),
+  }
+}
+
 /**
  * Connector glue onto the shapes as saved: PowerPoint's stCxn/endCxn name shape ids, and an
  * element written again has new ones. An end the document glues goes to its element; an
@@ -577,7 +607,7 @@ export async function writeMasters(
         continue
       }
       map[el.id] = spids
-      if (!same(placementOf(el), placementOf(was))) moveFrame(live, el, was)
+      if (!same(el, was) && !same(placementOf(el), placementOf(was))) moveFrame(live, el, was)
     }
     if (
       !same(mp.page.background, old.page.background) ||

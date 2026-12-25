@@ -1410,7 +1410,7 @@ package without macros as it is`, `dropMacros gives a macro-enabled package with
 project its plain content type`, `dropMacros with asDocument gives a template its document
 content type and leaves the default alone`, `dropMacros with asDocument makes a dotx, xltx
 or potx the document Office makes from it`, `dropMacros reads a prefixed ct:Override as an
-Override`, `dropMacros with asDocument makes a ppsm or potm a pptx`; `a .ppsm or .potm opens as a new
+Override`, `dropMacros with asDocument makes a ppsx, ppsm or potm a pptx`; `a .ppsm or .potm opens as a new
 .pptm, its macros kept` (`apps/web/tests/templates.test.ts`), `templateAsDocument makes a dotm a docm, its VBA project kept`
 (`packages/ooxml-repair/tests/macros.test.ts`); `a format
 list keeps the macros caution` (`apps/web/tests/save-intent.test.ts`); `Docs save formats
@@ -1530,11 +1530,20 @@ tool takes `sheet` and `formatted` the same way. Tests (`packages/cli/tests/xlsx
 `gladoffice create --type xlsx --from data.csv` starts from the same workbook and then
 writes only what the command adds on top of a plain open, as cell edits: an ISO date or
 date-time becomes a date with a `yyyy-mm-dd` format and a cell starting with `=` a formula.
+The day numbers are Excel's, which counts a 29 February 1900 (1900-02-28 is 59, 1900-03-01 is
+61); Excel shows `####` for a date before 1900-01-01, so it stays text (`gives the day numbers
+Excel shows for early 1900 and none before`, `xlsx.test.ts`).
 Numbers are the open's: `--decimal auto|point|comma` is `convert`'s choice, read by the engine
 (`comma`: `1.234,5` is 1234.5, and a dot number such as `3.5` stays text); the older `,` and `.`
 are refused with the new names. The rows split as the open splits them (its delimiter rules, the prose guard
 included: a single-column note whose lines hold semicolons stays one column, where `create`
 used to split it). The sheet is named after the file as before (`sheetNameFromStem`).
+
+In a `.json` table (MCP `create_xlsx` `data`) text stays text, a date too, as the author chose the
+type of every cell: a date is the cell `{ "date": "2026-01-15" }`, with an optional time
+(`2026-01-15 09:30`), written with the same formats as a CSV's. An earlier date than 1900-01-01
+and any other object are refused with the cell (`create --type xlsx writes a { "date" } cell as a date and refuses any other object`,
+`xlsx.test.ts`). The sheets guide says how `sheet apply` writes one: its day number and a number format.
 
 Acceptance (`packages/cli/tests/csv-open.test.ts`): `convert csv→xlsx writes the cells Sheets
 opens from the CSV`, `convert csv→xlsx writes an empty CSV as an empty sheet`, `create
@@ -2019,7 +2028,18 @@ existing size budget.
 The PowerPoint-to-PDF route reports whether the output has selectable text.
 `detail.text_layer: false` identifies picture-only exports, and
 `detail.text_in_picture` lists the fonts whose unavailable font data kept
-their text in the picture. The PNG guide records the exact size and output name
+their text in the picture. `text_layer: true` says that some text is selectable, not all:
+the warning `text_in_picture` (a design, a deck or a Word file to PDF) names the texts that show on a page and are in its picture only, where
+search and copy do not find them: a chart's words, table cells in a font the renderer has no
+file of, turned text, a line with letters no embedded face has (Arabic, Hebrew, Hindi or Thai
+in a Word file), the words of an SVG picture (an imported deck's 3-D or stacked line chart is
+one). `pictureTexts` (`@gladoffice/pdf-text`) reads them off the laid-out page, so
+nothing is listed by kind; a text wholly under another shape is named too. The texts are given
+once each, the first five, words before numbers. Acceptance:
+`lists the words that show and are in the page picture only`, `lists the words of an SVG
+picture that shows` (`packages/pdf-text/tests/undrawn.test.ts`), `names the texts search does
+not find, each once, the first five`, `names words before the numbers of an axis`
+(`packages/cli/tests/text-in-picture.test.ts`). The PNG guide records the exact size and output name
 for a single 1080 × 1080 page at scale 1. Acceptance
 (`packages/cli/tests/export-front.test.ts`): `discloses raster slide PDFs and exact single-page PNG output`.
 

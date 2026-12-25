@@ -13,6 +13,7 @@ export { fileVisuals, type FileChart, type FileVisual, sheetToCsv } from './xlsx
 export {
   FORMAT_ONLY_STYLE,
   isoDateSerial,
+  typedTable,
   blankWorkbook,
   csvTable,
   cellEditsFromTable,

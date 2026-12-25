@@ -6,6 +6,7 @@ import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { saveBytes } from '../src/codec'
 import { PictureDoc } from '../src/doc'
 import { readPngInfo, readPngPaper } from '../src/formats/png-info'
+import { imageSize } from '../src/size/resize'
 import { exifBlock, jpegFile } from './file-parts'
 import { solid } from './harness'
 
@@ -103,6 +104,36 @@ describe('saveBytes', () => {
     expect(Buffer.from(bytes).includes('Kamera')).toBe(true)
     const bmp = await saveBytes(picture(), 'image/bmp', undefined, photo)
     expect(Buffer.from(bmp).includes('Kamera')).toBe(false)
+  })
+
+  it('the people marked in a photo go once it is cut or turned, and stay when it is scaled', async () => {
+    const xmp =
+      '<x:xmpmeta><rdf:Description dc:title="Harbour">' +
+      '<mwg-rs:Regions rdf:parseType="Resource"><mwg-rs:RegionList><rdf:Bag><rdf:li ' +
+      'mwg-rs:Name="Ada"/></rdf:Bag></mwg-rs:RegionList></mwg-rs:Regions>' +
+      '<MP:RegionInfo><rdf:Description><MPRI:Regions><rdf:li MPReg:PersonDisplayName="Ada"/>' +
+      '</MPRI:Regions></rdf:Description></MP:RegionInfo></rdf:Description></x:xmpmeta>'
+    const photo = jpegFile({ xmp })
+    const doc = picture()
+    // scaled without the canvas
+    doc.pixelArt = true
+    const names = async () => {
+      const saved = Buffer.from(await saveBytes(doc, 'image/png', undefined, photo))
+      expect(saved.includes('Harbour')).toBe(true)
+      return saved.toString('latin1').split('Ada').length - 1
+    }
+    expect(await names()).toBe(2)
+    imageSize(doc, 4, 4)
+    expect(await names()).toBe(2)
+    doc.resize(2, 4, () => solid(2, 4, [0, 0, 0, 255]), 'crop')
+    expect(await names()).toBe(0)
+    imageSize(doc, 4, 8)
+    expect(await names()).toBe(0)
+    doc.undo()
+    doc.undo()
+    expect(await names()).toBe(2)
+    doc.redo()
+    expect(await names()).toBe(0)
   })
 
   it('a plain PNG and a JPEG are the bytes the encoder wrote', async () => {

@@ -3,7 +3,7 @@
 // field, one Word document of a section per record, and the file names of --split.
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { tagAttributes } from '@gladoffice/ooxml-repair/opc'
+import { tagAttributes, withoutFallbacks } from '@gladoffice/ooxml-repair/opc'
 import { CliError, EXIT } from '../result'
 
 /** a record's array fields by their dotted key (`items`, `order.lines`) */
@@ -113,10 +113,8 @@ export function joinDocx(copies: readonly Uint8Array[]): Uint8Array {
 function sharedBookmark(body: string): void {
   const names = new Set<string>()
   const ids = new Set<string>()
-  // a text box's VML fallback repeats its choice's bookmarks; Word reads one of the two
-  // (an empty one, `<mc:Fallback/>`, skipped at once: no search for a close tag)
-  const read = body.replace(/<mc:Fallback\b(?:[^>]*\/>|[\s\S]*?<\/mc:Fallback>)/g, '')
-  for (const [tag] of read.matchAll(/<w:bookmarkStart\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
+  const starts = /<w:bookmarkStart\b(?:[^>"']|"[^"]*"|'[^']*')*>/g
+  for (const [tag] of withoutFallbacks(body).matchAll(starts)) {
     const attributes = tagAttributes(tag)
     const name = attributes.get('w:name') ?? ''
     const id = attributes.get('w:id') ?? ''

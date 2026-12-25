@@ -372,6 +372,20 @@ describe('docs apply runs the assistant tools headless', () => {
       expect((await comments())[0]!.done).toBeFalsy()
       const missing = await apply(dir, docx, [{ op: 'editComment', id: '99', text: 'x' }])
       expect(missing.code).not.toBe(0)
+      expect(missing.stdout).toContain('docs read --comments')
+      expect(missing.stdout).not.toContain('read_comments')
+      // --author names who comments too; an op's own author wins
+      const comment = { op: 'addComment', blockIndex: 0, comment: 'Seen.' }
+      const reply = { op: 'replyComment', parentId: first!.id, text: 'Done.' }
+      const ops = [comment, { ...comment, author: 'Ada' }, reply]
+      const by = await apply(dir, docx, ops, '--author', 'Lee')
+      expect(by.code, by.stdout).toBe(0)
+      expect((await comments()).map((c) => (c as { author?: string }).author).sort()).toEqual([
+        'AI Assistant',
+        'Ada',
+        'Lee',
+        'Lee',
+      ])
     },
     T,
   )

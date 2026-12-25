@@ -621,12 +621,13 @@ export interface EditorHandle {
    * `settings` are a dialog export's options (Batch convert; conversions.md 10.7): the
    * editor takes what fits its format and its defaults (`exportSettingsFor`) for the rest.
    * `notices`: what the caller should know about the file (a workbook's formulas still
-   * calculating when its PDF was laid out).
+   * calculating when its PDF was laid out). `pictureTexts`: the texts of a PDF that are in its
+   * page pictures only, where search does not find them.
    */
   exportAs?(
     format: string,
     options?: AgentCallOptions & { settings?: ExportSettings },
-  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[] }>
+  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[]; pictureTexts?: string[] }>
 }
 
 export interface OpenOptions {
@@ -725,6 +726,8 @@ export interface Platform {
       id: string,
       options?: { ask?: boolean; disk?: boolean; quick?: boolean; signal?: AbortSignal },
     ): Promise<OfficeFile | undefined>
+    /** Whether `get` gave this stored copy because the file itself could not be read. */
+    isUnreadCopy?(file: OfficeFile): boolean
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`
      * knows it (a git folder's history; docs/spec/git-folder.md). Whether it has one.
