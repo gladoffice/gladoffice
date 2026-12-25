@@ -395,6 +395,9 @@ export async function runWorkbookDsl(
           (message) => rejected(index, normalized.op, message),
         )
       : undefined
+    const sheetName = imported.sheetNamesById[String(normalized.sheetId)] ?? ''
+    if (normalized.op === 'subtotal' && meta.sheets.get(sheetName)?.feedsPivot)
+      rejected(index, 'subtotal', 'a pivot reads this sheet and would count the totals as data')
     // convertToValues expands into several ops that all pin the caller's index
     let expanded: NormalizedOp[] = []
     if (TABLE_OPS.has(normalized.op)) {

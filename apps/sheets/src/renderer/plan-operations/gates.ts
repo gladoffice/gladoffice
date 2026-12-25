@@ -68,9 +68,8 @@ export function findReplaceAfterWriteError(
   return null
 }
 
-/** Ops that shift cells, which the save refuses on a file pivot's source sheet. */
+/** Ops that shift cells other than by inserted rows, which alone a pivot's source follows. */
 const PIVOT_SOURCE_SHIFT_OPS = new Set([
-  'insert_rows',
   'delete_rows',
   'insert_cols',
   'delete_cols',

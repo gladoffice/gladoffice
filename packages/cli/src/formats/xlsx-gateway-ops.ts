@@ -150,6 +150,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       passwordProtected: false,
       notes: [],
       pivots: [],
+      feedsPivot: false,
     }
   const sheetAfter = (sheetId: string): WorksheetState | undefined =>
     after.sheets.find((s) => s.id === sheetId)

@@ -45,6 +45,10 @@ export const isCellMove = (op: { readonly kind: string }): op is CellMoveOp =>
 export const isLineMove = (op: { readonly kind: string }): boolean =>
   /^(insert|remove|move)-(rows|cols)$/.test(op.kind)
 
+/** Whether the only lines that move are inserted rows, which a pivot's source follows. */
+export const onlyInsertsRows = (ops: readonly { readonly kind: string }[]): boolean =>
+  ops.every((op) => !isLineMove(op) || op.kind === 'insert-rows')
+
 /** The operations in runs of one sheet, each move of cells in a run of its own. */
 export function runsOf(
   sheets: readonly SheetStructuralOps[],

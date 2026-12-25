@@ -107,6 +107,20 @@ describe('sheet apply: the trial ops', () => {
     expect((await apply(out, [filtered, { ...second, targetCell: 'C11' }])).code).toBe(0)
   })
 
+  it('rows go into the source of a pivot, a subtotal does not', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    const cache = 'xl/pivotCache/pivotCacheDefinition1.xml'
+    const sheet = 'Expenses'
+    const subtotal = { op: 'subtotal', sheet, range: 'A1:C4', groupBy: 'A', columns: ['C'] }
+    const refused = await apply(out, [{ ...subtotal, function: 'sum' }])
+    expect(refused.json().message).toContain('a pivot reads this sheet')
+    expect((await apply(out, [{ op: 'deleteRows', sheet, row: 2, count: 1 }])).code).not.toBe(0)
+    const inserted = await apply(out, [{ op: 'insertRows', sheet, row: 3, count: 2 }])
+    expect(inserted.code, inserted.stdout).toBe(0)
+    expect(await part(out, cache)).toContain('ref="A1:C6"')
+  })
+
   it('addPivot applies numFmt to every value cell', async () => {
     const out = await budget()
     expect((await apply(out, [PIVOT])).code).toBe(0)

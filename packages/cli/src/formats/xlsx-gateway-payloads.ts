@@ -110,6 +110,8 @@ export interface SheetFileState {
   passwordProtected: boolean
   notes: SheetNote[]
   pivots: { name: string; range: RangeBounds }[]
+  /** a pivot of the workbook reads its data here */
+  feedsPivot: boolean
 }
 
 /** A pivot output cell the batch writes next to the pivot definition. */

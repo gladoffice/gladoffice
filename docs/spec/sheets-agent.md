@@ -132,10 +132,11 @@ name has, in any case`.
   cell keeps its formula in the grid and in the saved file (test: "assistant format ops
   keep formulas", "set_hyperlink keeps the formula"). They used to rewrite each cell with
   its value.
-- Inserting or deleting rows, columns or cells on a sheet a file PivotTable reads
-  its data from is refused before it applies (AI ops and the grid's own row/column
-  commands alike, from the pivot definitions loaded at open): the save cannot
-  rewrite the pivot cache's source range, so such a change used to leave the
+- Inserting columns or cells, or deleting rows, columns or cells, on a sheet a PivotTable
+  reads its data from is refused before it applies (AI ops and the grid's own row/column
+  commands alike, from the pivot definitions loaded at open). Inserted rows alone are taken:
+  the source goes with them (editors/spreadsheet-screen.md, A new PivotTable). The save
+  rewrites the pivot cache's source range for nothing else, so such a change used to leave the
   workbook unsaveable (recovery and Save As failed). The save's own refusal, as a
   backstop, is shown translated.
 - `read_range` over cells past the sheet's data extent answers with the part inside

@@ -19,7 +19,6 @@ import type {
 } from '../gateway/xlsx-gateway'
 import type { MutablePackage } from '../gateway/xlsx-drawing-add'
 import {
-  isShiftingOp,
   listTableColumns,
   parseTablePart,
   StructuralShiftError,
@@ -42,7 +41,7 @@ import {
   worksheetPartPaths,
   type SavePackage,
 } from './save-parts'
-import { isCellMove, sheetsOf } from './sheet-positions'
+import { isCellMove, onlyInsertsRows, sheetsOf } from './sheet-positions'
 import { applySheetRenames } from './sheet-renames'
 import { syncTableHeaders, type WrittenCells } from './table-headers'
 import { dropUnnamedPeople } from './threads'
@@ -167,7 +166,7 @@ export async function applyEntry(
   { sheetName, ops }: { readonly sheetName: string; readonly ops: readonly StructuralOp[] },
   pivotCaches: readonly string[],
 ): Promise<{ readonly done: readonly string[]; readonly lines: readonly StructuralOp[] }> {
-  if (pivotCaches.length > 0 && ops.some(isShiftingOp)) {
+  if (pivotCaches.length > 0 && !onlyInsertsRows(ops)) {
     const names = [...(await tablesOnSheet(pkg, path)).values()]
     const tables = new Set(names.map((name) => name.toLowerCase()))
     for (const cache of pivotCaches)

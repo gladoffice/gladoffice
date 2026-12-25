@@ -3,10 +3,15 @@
 import {
   attributeIn,
   OFFICE_RELATIONSHIPS_NAMESPACES,
+  setAttribute,
+  spliceSpans,
   SPREADSHEETML_NAMESPACES,
   xmlElements,
   type XmlElementSpan,
 } from '@gladoffice/ooxml-repair/opc'
+import type { StructuralOp } from '../gateway/xlsx-structure'
+import { moveRange } from './move-references'
+import { moveOf } from './sheet-positions'
 
 /// A pivot cache's sources in this workbook, read by namespace and path (any prefix; a
 /// comment or extension data names none): its worksheetSource and each consolidation
@@ -30,6 +35,26 @@ export function sourcesOnSheet(cacheXml: string, sheetName: string): XmlElementS
   const target = sheetName.toLowerCase()
   return localPivotSources(cacheXml).filter(
     (source) => source.attributes.get('sheet')?.toLowerCase() === target,
+  )
+}
+
+/** The areas those sources name, after `ops` on the sheet; a name or a table is no area. */
+export function moveSourceAreas(
+  cacheXml: string,
+  sheetName: string,
+  ops: readonly StructuralOp[],
+): string {
+  return spliceSpans(
+    cacheXml,
+    sourcesOnSheet(cacheXml, sheetName).flatMap(({ start, contentStart: end, attributes }) => {
+      const ref = attributes.get('ref')
+      const moved = ops.reduce((area, op) => {
+        const move = moveOf(op, '')
+        return (area && move && moveRange(area, '', move)) || area
+      }, ref)
+      if (!moved || moved === ref) return []
+      return [{ start, end, text: setAttribute(cacheXml.slice(start, end), 'ref', moved) }]
+    }),
   )
 }
 

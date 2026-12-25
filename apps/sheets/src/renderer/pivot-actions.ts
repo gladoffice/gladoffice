@@ -163,7 +163,9 @@ function adoptPivotOutput(
     )
     recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
   }
-  state.pivotDefinitions.set(pivot.path, { ...definition, outputRef: newOutputRef })
+  // the source stays where the file has it (pivotDefinition)
+  const { sourceRef } = state.pivotDefinitions.get(pivot.path) ?? definition
+  state.pivotDefinitions.set(pivot.path, { ...definition, sourceRef, outputRef: newOutputRef })
   const staleRange = sheetMeta.pivotRanges.find(
     (range) =>
       range.startRow === bounds.startRow &&

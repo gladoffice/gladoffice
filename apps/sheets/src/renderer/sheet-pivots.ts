@@ -4,8 +4,11 @@
 // alone, which the save writes and Undo keeps: its definition is read from there each time.
 import { type IRange, Rectangle } from '@univerjs/core'
 import { newPivotDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
-import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-api'
+import type { WorkbookFile, WorkbookPivotAdd, WorkbookPivotDefinition } from '../shared/desktop-api'
+import type { StructuralJournalOp } from './edit-journal'
 import {
   CLEAR_COMMAND_PATTERN,
   MOVE_RANGE_COMMAND,
@@ -80,8 +83,12 @@ export function pivotDefinition(
   path: string,
 ): WorkbookPivotDefinition | undefined {
   const add = state.editJournal.pivotAdds[newPivotIndex(state, path)]
-  if (!add) return state.pivotDefinitions.get(path)
-  return newPivotDefinition(add, sheetOf(state, add.sourceSheetId)?.name ?? '')
+  if (add) return newPivotDefinition(add, sheetOf(state, add.sourceSheetId)?.name ?? '')
+  // state.pivotDefinitions names the source where the file has it; a table's or a name's is empty
+  const definition = state.pivotDefinitions.get(path)
+  const ops = state.editJournal.structuralOps.get(pivotSourceSheetId(state, path) ?? '')
+  const area = ops && definition?.sourceRef && shiftCellArea(parseRange(definition.sourceRef), ops)
+  return area ? { ...definition, sourceRef: areaText(area) } : definition
 }
 
 /** The sheet a PivotTable reads. A definition names it as the file does, which a rename does not
@@ -92,6 +99,23 @@ export function pivotSourceSheetId(state: LazyWorkbookState, path: string): stri
   return (
     add?.sourceSheetId ?? state.file.sheets.find((sheet) => sheet.name.toLowerCase() === name)?.id
   )
+}
+
+/** What the journal's PivotTables read on a sheet goes with the rows inserted there, and back with
+ *  Undo; for one of the file pivotDefinition moves it. */
+export function movePivotSources(
+  { editJournal: { pivotAdds, pivotRefreshUpdates } }: LazyWorkbookState,
+  sheetId: string,
+  op: StructuralJournalOp,
+): void {
+  const moved = (add: WorkbookPivotAdd): WorkbookPivotAdd =>
+    add.sourceSheetId === sheetId
+      ? { ...add, sourceArea: shiftCellArea(add.sourceArea, [op]) ?? add.sourceArea }
+      : add
+  for (const [at, add] of pivotAdds.entries()) pivotAdds[at] = moved(add)
+  for (const [path, update] of pivotRefreshUpdates)
+    if (update.relayout)
+      pivotRefreshUpdates.set(path, { ...update, relayout: moved(update.relayout) })
 }
 
 /** The definitions of a sheet's PivotTables that are loaded, for GETPIVOTDATA. */

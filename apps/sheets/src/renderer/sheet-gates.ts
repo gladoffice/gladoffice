@@ -64,8 +64,8 @@ export function pivotSourceFailure(state: LazyWorkbookState, sheetId: string): G
   if (source !== null)
     return {
       reason:
-        `A PivotTable reads its source data from "${source}" — inserting or deleting rows, ` +
-        'columns or cells there cannot be saved. Change the values in place, or work on a copy of the data on another sheet.',
+        `A PivotTable reads its source data from "${source}" — rows can be inserted there, but ` +
+        'not columns, cells or subtotals, and nothing can be deleted. Change the values in place, or work on a copy of the data on another sheet.',
       messageKey: 'appPivotSourceNoStructural',
     }
   return null

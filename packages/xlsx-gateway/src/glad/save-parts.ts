@@ -26,7 +26,8 @@ import {
 import type { StructuralOp } from '../gateway/xlsx-structure'
 import { canonicalKind, canonicalPart, NonCanonicalPart, packagePart } from './canonical-xml'
 import { areaText, moveRange } from './move-references'
-import { moveOf } from './sheet-positions'
+import { moveSourceAreas } from './pivot-sources'
+import { moveOf, onlyInsertsRows } from './sheet-positions'
 import {
   FormulaResultsError,
   STORED_TWICE,
@@ -157,6 +158,28 @@ export async function partsOfSheet(
     if (part !== undefined) out.add(part)
   }
   return out
+}
+
+/** Moves the areas that `caches` read on a sheet with the rows inserted there. Returns the caches
+ *  still to be checked: all of them where other lines move, which no source follows. One in `placed`
+ *  is written by this save, with its final area. */
+export async function movePivotSources(
+  pkg: SavePackage,
+  { sheetName, ops }: { readonly sheetName: string; readonly ops: readonly StructuralOp[] },
+  caches: readonly string[],
+  placed: readonly { readonly cachePath: string; readonly relayout?: unknown }[],
+  touched: Set<string>,
+): Promise<readonly string[]> {
+  if (!onlyInsertsRows(ops)) return caches
+  for (const path of caches) {
+    if (placed.some(({ cachePath, relayout }) => relayout && cachePath === path)) continue
+    const xml = await pkg.readText(path)
+    const moved = moveSourceAreas(xml, sheetName, ops)
+    if (moved === xml) continue
+    pkg.write(path, moved)
+    touched.add(path)
+  }
+  return []
 }
 
 /// A pivot table goes with the cells it is written in and keeps its size, which its fields

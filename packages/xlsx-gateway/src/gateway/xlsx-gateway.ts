@@ -1437,7 +1437,13 @@ export async function planCellEditsToXlsx(
     : []
   for (const { sheetName, ops } of ours.runsOf(structuralOps)) {
     if (ops.length === 0) continue
-    for (const cachePath of ops.some(isShiftingOp) ? pivotCacheDefinitionPaths : []) {
+    for (const cachePath of await ours.movePivotSources(
+      pkg,
+      { sheetName, ops },
+      pivotCacheDefinitionPaths,
+      pivotRefreshUpdates,
+      touchedEntries,
+    )) {
       if (pivotCacheReadsFromSheet(await pkg.readText(cachePath), sheetName)) {
         throw new StructuralShiftError(
           `A pivot table reads its source data from "${sheetName}" — ` +
