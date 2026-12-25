@@ -1,0 +1,33 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Corrections to Univer's own controls. */
+
+/* Univer's toasts (sonner) on a phone: the full width plus both offsets is too wide, and a
+   right-to-left page lets the excess, with the icon, run off the left edge. */
+@media (max-width: 600px) {
+  html [data-sonner-toaster] {
+    width: auto;
+  }
+  html [data-sonner-toaster] [data-sonner-toast] {
+    width: 100%;
+  }
+}
+
+/* Univer moves a number box's + and - to the left under a right-to-left page, but its
+   workbench stays left to right, where the number is on the left too. */
+[dir='rtl'] [dir='ltr'] .rtl\:univer-left-px.rtl\:univer-rounded-l-md {
+  right: 1px;
+  left: auto;
+  border-width: 0 0 0 1px;
+  border-radius: 0 6px 6px 0;
+}
+
+/* Univer's menu items (its Radix dropdown and context menus) set univer-cursor-default;
+   every menu item shows the pointer (docs/spec/shell.md, Pointer cursor). */
+.univer-cursor-default:is(
+    [data-slot='dropdown-menu-item'],
+    [data-slot='dropdown-menu-sub-trigger'],
+    [data-slot='dropdown-menu-checkbox-item'],
+    [data-slot='dropdown-menu-radio-item']
+  ):not([data-disabled]) {
+  cursor: pointer;
+}
