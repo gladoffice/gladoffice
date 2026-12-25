@@ -2205,7 +2205,8 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
     background) is hidden: the template's shows. A frame drawn round the page is not.
   - **A link the user put on a group** that is taken apart, their own or a card of the template,
     goes to the words, pictures and other content in it that have none, which are the user's then.
-    Where all have one, the first of the template's, or with a link to a page, takes it.
+    Where all have one, the first of the template's, or with a link to a page, takes it. A group
+    with nothing but drawings leaves it to them.
   - **Content with no slot** is a text in the style of the template page's first body text
     (else its first text), or the picture, table, chart, video or collection as it was. A
     collection takes a slot only when every part of its cards finds a place in the new cards.

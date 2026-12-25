@@ -215,7 +215,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] An SVG asset file that lands late, during a drag, joins the drag's Undo step (by report)
     - [ ] The unused `transient` option of artboard edits is still there
     - [ ] Two addresses in one setLink become one address (`https://a.com/x%20https://b.com/y`)
-    - [ ] A template change takes apart a person's group that holds an element with a role: its name goes, and its link too when the group holds only shapes
+    - [ ] A template change takes apart a person's group that holds an element with a role: its name goes
     - [ ] A template page that takes an empty slide keeps that slide's id, so its sample notes count as the person's (keep/template-page.ts)
     - [ ] Templates data (gladoffice/assets): video-the-glass-house-new-play-g35328 has the invalid fillRule "nonzero" and mobile-video-streak-habit-app-g35031 an icon path with NaN; correct both and add the check to the validator
   - SVG
