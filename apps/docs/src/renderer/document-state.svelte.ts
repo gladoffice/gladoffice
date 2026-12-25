@@ -402,6 +402,11 @@ export function createDocumentState(options: DocumentControllerOptions, late: Do
     // opened again (or closed for good) while hidden for an export: it shows as asked
     previewHidden = false
   }
+  // the preview takes the page gaps off the canvas: each one closed asks for a new layout
+  let previewsClosed = $state.raw(0)
+  $effect(() => {
+    if (showPagePreview) return () => (previewsClosed += 1)
+  })
   // the print preview measures the canvas: whatever the view, it is in Print Layout meanwhile.
   // Derived, so that opening it from Print Layout changes neither and starts no new layout
   const shownView = $derived<ViewMode>(showPagePreview ? 'print' : viewMode)
@@ -592,6 +597,9 @@ export function createDocumentState(options: DocumentControllerOptions, late: Do
       return showPagePreview
     },
     setShowPagePreview,
+    get previewsClosed() {
+      return previewsClosed
+    },
     get exportBusy() {
       return exportBusy
     },
