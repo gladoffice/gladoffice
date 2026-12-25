@@ -377,6 +377,8 @@ export const ko = {
   // Tables
   appTableNeedsRows: '표에는 머리글 행과 데이터 행이 하나 이상 필요합니다.',
   appTableTotalsRow: '표의 요약 행은 삭제하거나 이동할 수 없습니다.',
+  appTableMoveAcrossSheets:
+    'Sheets에서는 이 표를 다른 시트로 이동할 수 없습니다. 원래 표를 유지하려면 복사를 사용하세요.',
   appTableTooWide: '표는 최대 1,000개 열까지 지원합니다.',
   appTableNameUsed: '이 통합 문서에는 이름이 "{name}"인 표 또는 정의된 이름이 이미 있습니다.',
   appTableOverlapsSession: '이 범위는 이번 세션에서 만든 표 "{name}"과(와) 겹칩니다.',

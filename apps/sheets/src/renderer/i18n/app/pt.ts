@@ -400,6 +400,8 @@ export const pt = {
   appTableNeedsRows:
     'Uma tabela precisa de uma linha de cabeçalho e pelo menos uma linha de dados.',
   appTableTotalsRow: 'Não é possível excluir nem mover a linha de totais de uma tabela.',
+  appTableMoveAcrossSheets:
+    'O Sheets não pode mover esta tabela para outra planilha. Use Copiar para manter a tabela original.',
   appTableTooWide: 'Uma tabela pode ter no máximo 1.000 colunas.',
   appTableNameUsed:
     'Já existe uma tabela ou um nome definido chamado "{name}" nesta pasta de trabalho.',

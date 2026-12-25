@@ -345,6 +345,8 @@ export const he = {
   appPictureInserted: 'תמונה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
   appTableNeedsRows: 'טבלה דורשת שורת כותרות ולפחות שורת נתונים אחת.',
   appTableTotalsRow: 'לא ניתן למחוק או להזיז את שורת הסיכום של טבלה.',
+  appTableMoveAcrossSheets:
+    'Sheets לא יכול להעביר את הטבלה הזו לגיליון אחר. יש להשתמש ב״העתק״ כדי לשמור על הטבלה המקורית.',
   appTableTooWide: 'טבלה יכולה להשתרע על 1,000 עמודות לכל היותר.',
   appTableNameUsed: 'בחוברת העבודה הזו כבר יש טבלה או שם מוגדר בשם "{name}".',
   appTableOverlapsSession: 'הטווח חופף לטבלה "{name}" שנוצרה בהפעלה זו.',

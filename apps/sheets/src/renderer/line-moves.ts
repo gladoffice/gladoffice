@@ -12,6 +12,7 @@ import {
   CommandType,
   ICommandService,
   LocaleService,
+  Rectangle,
   UniverInstanceType,
   type ICommandInfo,
   type IMutation,
@@ -71,17 +72,17 @@ import { movedFormat } from './format-rules'
 import { sheetFilterOn } from './univer-sync/grid-filters'
 import { installFormulaMoves } from './formula-moves'
 import { gridMoveOf, type GridMove } from './grid-moves'
-import type { StringKey } from './i18n/locale'
+import { t, type StringKey } from './i18n/locale'
 import { movedRule } from './moved-file-state'
 import { tablesOn } from './table-references'
 import { nameFilter, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 
-/** The parameters of the mutations that only follow rows or columns: Undo and Redo run the
- *  same objects again. */
-const followers = new WeakSet<object>()
+// Univer spreads formula mutation parameters when it merges a paste.
+const follower = Symbol()
+const follows = (params: object) => Object.assign(params, { [follower]: true })
 /** A silent one is the note plugin's second pass over notes that have moved. */
 export const onlyFollows = (params: unknown): boolean =>
-  followers.has(params as object) || (params as { silent?: boolean }).silent === true
+  follower in (params as object) || (params as { silent?: boolean }).silent === true
 
 type Mutations = { redos: IMutationInfo[]; undos: IMutationInfo[] }
 
@@ -276,9 +277,7 @@ function moveTables(injector: Injector, unitId: string, known: GridMove | undefi
 /** Univer's own text for it. */
 export const TABLE_ON_TABLE = 'sheets-table-ui.tableRangeWithOtherTableError'
 
-/** Whether a dragged block would lay a table over another or the sheet's filter, which no file can
- *  hold; one that already stands there, as a filter does in its table, may. */
-export function laysTableOnTable(
+export function tableMoveRefusal(
   runtime: UniverRuntime,
   state: LazyWorkbookState | null,
   info: ICommandInfo,
@@ -286,17 +285,28 @@ export function laysTableOnTable(
   const workbook = runtime.univerAPI.getActiveWorkbook()!
   const injector = runtime.univer.__getInjector()
   const known = gridMoveOf(info, undefined, injector)
+  if (known?.op?.kind !== 'move-range') return
+  if (known.op.toSheet && state) {
+    const { from } = known.op
+    for (const { area, headers, totals } of tablesOn(state, known.sheetId)) {
+      if (!area || !areasOverlap(from, area)) continue
+      const header = headers && from.startRow < area.startRow + headers
+      const total = totals && from.endRow > area.endRow - totals
+      if (header || total || Rectangle.contains(from, area)) return t('appTableMoveAcrossSheets')
+    }
+    return
+  }
   const places = moveTables(injector, workbook.getId(), known)
-  if (!known?.op || known.op.kind === 'remove-sheet' || places.length === 0) return false
+  if (!places.length) return
   const was = state && sheetFilterOn(runtime, state, known.sheetId)?.range
   if (was) places.push({ was, area: shiftCellArea(was, [known.op])!, redos: [], undos: [] })
-  return places.some((a, at) =>
+  const overlap = places.some((a, at) =>
     places.slice(at + 1).some((b) => areasOverlap(a.area, b.area) && !areasOverlap(a.was, b.was)),
   )
+  if (overlap) return injector.get(LocaleService).t(TABLE_ON_TABLE)
 }
 
-/** A cut block pasted that would do so is refused as the drag is: Univer pastes it as a move, but
- *  runs no command for it. On another sheet the table stays behind. */
+/** Univer pastes a cut as a move without running the command. */
 export function refuseTablePaste(
   runtime: UniverRuntime,
   state: { readonly current: LazyWorkbookState | null },
@@ -304,21 +314,31 @@ export function refuseTablePaste(
 ): void {
   const injector = runtime.univer.__getInjector()
   type Place = { subUnitId: string }
-  const clipboard = injector.get(ISheetClipboardService) as unknown as {
+  const clipboard = injector.get(ISheetClipboardService) as ISheetClipboardService & {
     _pasteUSM(
       data: unknown,
       target: Place & { pastedRange: IDiscreteRange },
       type: string,
-      source?: Place & { range: IDiscreteRange; copyType: string },
+      source?: Place & { range: IDiscreteRange & { bounds: IRange }; copyType: string },
     ): boolean
+  }
+  // The cached rows omit filtered rows, even at the ends of the cut.
+  const generate = clipboard.generateCopyContent.bind(clipboard)
+  clipboard.generateCopyContent = (book, sheet, range, options) => {
+    const content = generate(book, sheet, range, options)
+    if (options?.copyType === 'CUT') Object.assign(content!.discreteRange, { bounds: range })
+    return content
   }
   const paste = clipboard._pasteUSM
   clipboard._pasteUSM = function (data, target, type, source) {
-    if (source?.copyType === 'CUT' && source.subUnitId === target.subUnitId) {
+    if (source?.copyType === 'CUT') {
       const [fromRange, toRange] = [source.range, target.pastedRange].map(discreteRangeToRange)
-      const params = { subUnitId: source.subUnitId, fromRange, toRange }
-      if (laysTableOnTable(runtime, state.current, { id: MOVE_RANGE_COMMAND, params })) {
-        setMessage(injector.get(LocaleService).t(TABLE_ON_TABLE))
+      const { subUnitId } = source
+      const params = { subUnitId, toSubUnitId: target.subUnitId, fromRange, toRange }
+      if (subUnitId !== target.subUnitId) params.fromRange = source.range.bounds
+      const refusal = tableMoveRefusal(runtime, state.current, { id: MOVE_RANGE_COMMAND, params })
+      if (refusal) {
+        setMessage(refusal)
         return false
       }
     }
@@ -388,11 +408,7 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
   const own = interceptors.onCommandExecute.bind(interceptors)
   /** the command the plugins are asked about */
   let current: GridMove | undefined
-  installFormulaMoves(
-    runtime,
-    () => current,
-    (params) => followers.add(params),
-  )
+  installFormulaMoves(runtime, () => current, follows)
   // Univer hands the deletes on without the sheet they were asked for; a dragged row has none
   let asked: string | undefined
   const listener = runtime.univerAPI.addEvent(
@@ -469,7 +485,7 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
       // named now: the command itself may select cells that have another filter
       if (FILTER_MUTATIONS.has(mutation.id)) nameFilter(mutation.params)
       if (isMark(mutation) && !(dragged && FILTER_MUTATIONS.has(mutation.id)))
-        followers.add(mutation.params as object)
+        follows(mutation.params as object)
     }
     return all
   }

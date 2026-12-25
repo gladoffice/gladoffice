@@ -393,6 +393,8 @@ export const ja = {
   // Tables
   appTableNeedsRows: 'テーブルにはヘッダー行と少なくとも1行のデータが必要です。',
   appTableTotalsRow: 'テーブルの集計行は削除も移動もできません。',
+  appTableMoveAcrossSheets:
+    'Sheetsでは、このテーブルを別のシートに移動できません。元のテーブルを残すには「コピー」を使用してください。',
   appTableTooWide: 'テーブルは最大1,000列までです。',
   appTableNameUsed:
     'このブックには"{name}"という名前のテーブルまたは定義された名前が既にあります。',

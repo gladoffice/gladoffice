@@ -394,6 +394,8 @@ export const es = {
   appPictureInserted: 'Imagen insertada — se escribe en el archivo al guardar (⌘S).',
   appTableNeedsRows: 'Una tabla necesita una fila de encabezado más al menos una fila de datos.',
   appTableTotalsRow: 'La fila de totales de una tabla no se puede eliminar ni mover.',
+  appTableMoveAcrossSheets:
+    'Sheets no puede mover esta tabla a otra hoja. Usa Copiar para conservar la tabla original.',
   appTableTooWide: 'Una tabla puede abarcar como máximo 1.000 columnas.',
   appTableNameUsed: 'En este libro ya hay una tabla o un nombre definido llamado "{name}".',
   appTableOverlapsSession: 'El rango se superpone con la tabla "{name}" creada en esta sesión.',
