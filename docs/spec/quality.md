@@ -1764,8 +1764,11 @@ the page` (`packages/platform/tests/platform-folders.test.ts`).
   same bytes are found equal on the page, without a copy), and makes the format's two checks: what
   the previous package owns, and why the reader would refuse the folder as the save leaves it. Only
   then does the page write, file by file, so a worker that fails has written nothing, and each part
-  it fails is done on the page. The bytes are unpacked before the look at the disk, which stays
-  right before the write (shell.md, A file changed on disk). An audio project is unpacked on the
+  it fails is done on the page. The bytes are unpacked before the look at the disk (shell.md, A
+  file changed on disk), but the format's checks come between that look and the first write, and
+  they wait for any other folder's job in the one worker: a change on disk in that time is not
+  noticed. A worker whose script neither loads nor fails holds each job for the 60 s load allowance
+  before the page does it. An audio project is unpacked on the
   page: its sounds are views of the bytes. Longest time the page was held in one Save in Chromium on
   a busy machine, before and after (2026-12-25, a folder in memory): a design of 400 pictures, 80 MB,
   0.28 to 0.45 s and 0.10 to 0.18 s; a document of 1,106 entries with 420 pictures, 98 MB, 0.8 to
