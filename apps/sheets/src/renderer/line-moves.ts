@@ -302,10 +302,10 @@ export function refuseTablePaste(
 }
 
 /** The rows or columns a command deletes, without the rows a filter hides. */
-export function deletedLines({ univer }: UniverRuntime, { id, params }: ICommandInfo) {
-  const asked = { id: id.replace(/-by-range$/, ''), params }
+export function deletedLines({ univer }: UniverRuntime, command: ICommandInfo) {
+  const asked = { ...command, id: command.id.replace(/-by-range$/, '') }
   const moves = gridMoveOf(asked, undefined, univer.__getInjector())?.moves ?? []
-  return moves.filter((move) => move.kind === 'delete')
+  return moves.flatMap((move) => (move.kind === 'delete' ? [move] : []))
 }
 
 /** Whether dragged rows would part a table from its header, which the save refuses. */
