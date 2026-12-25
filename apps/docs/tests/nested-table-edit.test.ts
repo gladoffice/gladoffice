@@ -7,6 +7,7 @@ import { parseDocx, saveDocx, type TableModel } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { t } from '@gladoffice/docs-core/i18n/locale'
+import { contextMenuItems } from '../src/renderer/context-menu-model'
 import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import { buildDocx, NESTED_TABLE_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
 
@@ -192,6 +193,36 @@ describe('a picture in a cell of a nested table', () => {
     expect((await save()).alts).toEqual(['Alt1'])
     editor.destroy()
   })
+})
+
+it('Delete Table of the menu of a nested table deletes that table, never the one round it', async () => {
+  const { editor } = await openNestedDoc()
+  const names = () => {
+    const found: string[] = []
+    editor.state.doc.descendants((node) => void found.push(node.type.name))
+    return found
+  }
+  let at = -1
+  editor.state.doc.descendants(
+    (node, pos) => void (node.type.name === 'docNestedTable' && (at = pos)),
+  )
+  editor.commands.setTextSelection(4)
+  const item = (nestedTable?: number) =>
+    contextMenuItems(
+      { editor, menu: { x: 0, y: 0, nestedTable } } as Parameters<typeof contextMenuItems>[0],
+      'en',
+      true,
+    )
+      .find(({ id }) => id === 'tableDelete')!
+      .children!.find(({ id }) => id === 'deleteTable')!
+  // a table inside the nested one has no place of its own in the document
+  expect(item(-1).disabled).toBe(true)
+  await item(at).run!()
+  expect(names()).toContain('docTable')
+  expect(names()).not.toContain('docNestedTable')
+  await item().run!()
+  expect(names()).not.toContain('docTable')
+  editor.destroy()
 })
 
 describe('nested table editing end to end', () => {

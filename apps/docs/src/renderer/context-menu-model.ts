@@ -246,7 +246,15 @@ export function contextMenuItems(
     const deletion: ContextMenuItem[] = [
       tableAction('deleteRow', 'ribbonDeleteRow', deleteRow),
       tableAction('deleteColumn', 'ribbonDeleteColumn', deleteColumn),
-      tableAction('deleteTable', 'ribbonDeleteTable', deleteTable),
+      menu.nestedTable === undefined
+        ? tableAction('deleteTable', 'ribbonDeleteTable', deleteTable)
+        : edit('deleteTable', 'ribbonDeleteTable', {
+            disabled: menu.nestedTable < 0,
+            run: () => {
+              const at = menu.nestedTable!
+              editor.view.dispatch(editor.state.tr.delete(at, at + 1))
+            },
+          }),
     ]
     if (props.onTableDialog) {
       insert.push(

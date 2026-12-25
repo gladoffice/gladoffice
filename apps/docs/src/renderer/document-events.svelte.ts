@@ -165,6 +165,11 @@ export function createDocumentEvents(
       // the old selection: the menu then greyed out (docs-context-menu-ui.md)
       if (editor && !fromKeyboard)
         (editor.view as unknown as { domObserver: { flush(): void } }).domObserver.flush()
+      const table = (e.target as HTMLElement).closest('table')
+      const nested = table?.closest('.doc-nested-table')
+      const isOuter = nested?.querySelector('table') === table
+      const nestedTable =
+        editor && nested ? (isOuter ? editor.view.posAtDOM(nested, 0, -1) : -1) : undefined
       let imageSrc: string | null = null
       // Word behavior: right-clicking outside the selection moves the cursor there first (menu items act on the clicked block)
       if (editor && inBody) {
@@ -244,6 +249,7 @@ export function createDocumentEvents(
         seq: ++panels.ctxSeq,
         pos,
         imageSrc,
+        nestedTable,
         link,
         keyboard: fromKeyboard,
         state: editor?.state,

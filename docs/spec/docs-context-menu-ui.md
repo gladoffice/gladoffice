@@ -99,4 +99,6 @@ Acceptance criteria:
 - `Svelte context menu preserves focused entries in all 21 languages`
 - `Svelte context menu closes once and releases editor and window listeners`
 - `Docs context menu table actions preserve selection and undo`
+- `Delete Table of the menu of a nested table deletes that table, never the one round it`
+  (`apps/docs/tests/nested-table-edit.test.ts`); off in a table inside the nested one
 - `Docs context menu keyboard routes field editing and safe links`
