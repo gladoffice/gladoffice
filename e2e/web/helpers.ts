@@ -285,7 +285,12 @@ export const SAVE_ITEM = /^Save( (Ctrl\+|⌘)S)?$/
 /** File › `name`, or File › `submenu` ▸ `name` (Music's File › Export ▸) */
 export async function fileMenuItem(page: Page, name: RegExp, submenu?: RegExp): Promise<void> {
   const frame = await activeEditor(page)
-  await frame.locator('.gladoffice-file-menu-trigger').click()
+  const trigger = frame.locator('.gladoffice-file-menu-trigger')
+  // a notice strip of the opened file (similar fonts) can move File away under the press
+  await expect(async () => {
+    if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true', { timeout: 3_000 })
+  }).toPass({ timeout: EDITOR_OPEN_MS })
   if (submenu) await frame.getByRole('menuitem', { name: submenu }).click()
   await frame.getByRole('menuitem', { name }).click()
 }
