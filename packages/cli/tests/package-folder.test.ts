@@ -733,6 +733,12 @@ describe('package folders', () => {
     const kept = `unsaved-${sha('b').slice(0, 8)}-b.txt`
     expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype', kept])
     expect(readFileSync(join(dir, kept), 'utf-8')).toBe('b')
+    // cut off again after that copy, which the user has changed since
+    writeFileSync(join(dir, 'b.txt'), 'b')
+    writeFileSync(join(dir, kept), 'edited')
+    note(11)
+    await writePackageFolder(dir, next, undefined, noPackage)
+    expect(readFileSync(join(dir, kept), 'utf-8')).toBe('edited')
   })
 
   it('a save refused because another began in the folder meanwhile is stale, exit 2', async () => {

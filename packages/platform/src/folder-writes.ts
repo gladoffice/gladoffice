@@ -214,8 +214,11 @@ export async function writeAll(
     // package under a name no reader takes for its own
     for (const [path, bytes] of old) {
       if (!bytes.length || !hidden.includes(path) || !before.includes(` ${path}\n`)) continue
-      created.push(`unsaved-${sha256Hex(bytes).slice(0, 8)}-${path.split('/').pop()}`)
-      await files.write(created.at(-1)!, bytes)
+      const kept = `unsaved-${sha256Hex(bytes).slice(0, 8)}-${path.split('/').pop()}`
+      // there from a save cut off after it: the user may have changed it since
+      if (await files.read(kept).catch(() => undefined)) continue
+      created.push(kept)
+      await files.write(kept, bytes)
     }
     for (; copied < copies.length; copied++) {
       await renewNote()
