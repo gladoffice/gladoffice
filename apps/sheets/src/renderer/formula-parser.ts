@@ -36,7 +36,6 @@ export const engineChanged = () => void (engineVersion += 1)
 export const fileNames = new Map<string, boolean>()
 
 interface FormulaParser {
-  has(name: string): boolean
   /** null for what the engine cannot read: everything, until it has its own functions */
   parse(formula: string): BaseAstNode | null
 }
@@ -46,8 +45,6 @@ let parser: FormulaParser | null = null
 /** undefined without an engine */
 export const parseFormula = (formula: string): BaseAstNode | null | undefined =>
   parser?.parse(formula)
-
-export const engineHasFunction = (name: string): boolean => parser?.has(name.toUpperCase()) ?? false
 
 const CELLS =
   /"[^"]*"|'[^']*'|\[[^[\]]*\]|(?<![\p{L}\p{N}_.\\])\$?[A-Z]{1,2}\$?\d{1,6}(?![\p{L}\p{N}_.\\([!])/gu
@@ -94,7 +91,6 @@ export function installFormulaParser(runtime: UniverRuntime): { dispose(): void 
   }
   const names = injector.get(IDefinedNamesService).update$.subscribe(engineChanged)
   parser = {
-    has: (name) => functions.hasExecutor(name),
     parse(formula) {
       if (!functions.hasExecutor(FUNCTION_NAMES_MATH.SUM)) return null
       // Univer knows whose names it reads only while it calculates
