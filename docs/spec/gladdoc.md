@@ -174,7 +174,7 @@ be undone keeps its new files, which the old ones may name`), also on a full dis
     (`@gladoffice/platform/folder-writes`). A temporary
     file's name is short, so a 255-byte name is written (`a name of 255 bytes is written: the
 temporary file name stays short`). Each removal is an owned entry, never recursive; a
-    medium that cannot be removed, or in the app an emptied folder, stays and the save stands; a
+    medium that cannot be removed, or an emptied folder, stays and the save stands; a
     folder goes only when it is left empty (`a folder that gained an entry after the listing is
 left, not removed`, `a folder holding a link is never removed, nor the link`).
   - **Known limits: a folder changed by another program during the save** (owner decision,
@@ -646,13 +646,12 @@ not read`). The CLI lists a folder to at most 100,000 files and folders, a bound
     the listing less the removed files and the folders they leave empty, plus the written files
     and their new folders; `a save never leaves the folder over what a listing walks`; `a save
 that leaves the folder exactly at what a listing walks is made, emptied folders taken off`). A
-    folder the save leaves empty but cannot remove fails the save, named, never a silent
-    success (`a folder the save leaves empty but cannot remove fails the save, named`); a folder
+    folder the save leaves empty but cannot remove stays, named on stderr, and the save stands, for
+    every file is saved by then (`a folder the save leaves empty but cannot remove stays, named, and the save stands`); a folder
     is removed only once it is seen empty, so one the save keeps is never tried, whatever its
     parent's permissions (`a folder the save keeps is never tried, whatever its parent’s
 permissions`); each folder a removal touched is looked at once, deepest first, after all
-    removals, and one it cannot list fails the save, named (`an emptied folder the save cannot
-list fails the save, named`); a concurrent change stays a known limit.
+    removals, and one it cannot list stays the same way (`an emptied folder the save cannot list stays, named, and the save stands`); a concurrent change stays a known limit.
     Every path counts a package's entries one way, its files and the folders that hold
     them (`entryCount`: `a previous package over its entry limit with its folders counted owns
 nothing: nothing removed`). A previous

@@ -458,17 +458,16 @@ function assertNoLink(dir: string, name: string): void {
 
 /**
  * Remove `dir` and its parents up to `root` while they are empty: never recursive. A folder
- * that is not empty is left without an error, never tried; one that is empty but cannot be
- * removed fails the save, named: the save counted it gone (`finalListing`).
+ * that is not empty is left without an error, never tried. One that is empty but cannot be
+ * removed stays, named on stderr: every file is saved by then.
  */
 function pruneEmpty(folders: Iterable<string>, root: string): void {
-  const failed = (folder: string, error: unknown, what: string) =>
-    new CliError(
-      EXIT.file,
-      `${folder}: the folder the save emptied could not be ${what} (${(error as NodeJS.ErrnoException).code ?? 'error'})`,
-      undefined,
-      { reason: 'conversion_failed', suggestion: 'check the folder permissions, then save again' },
+  const stays = (folder: string, error: unknown, what: string) => {
+    const code = (error as NodeJS.ErrnoException).code ?? 'error'
+    process.stderr.write(
+      `gladoffice: ${folder}: the folder the save emptied could not be ${what} (${code}); it stays\n`,
     )
+  }
   const inside = (dir: string) => dir.length > root.length && dir.startsWith(root + sep)
   // each folder looked at once, deepest first, after everything below it was
   const pending = new Set([...folders].filter(inside))
@@ -476,22 +475,23 @@ function pruneEmpty(folders: Iterable<string>, root: string): void {
     const dir = [...pending].reduce((a, b) => (b.length > a.length ? b : a))
     pending.delete(dir)
     // only a folder seen empty is removed: one that is not (the plan kept it, or something
-    // appeared in it) is left alone, whatever its parent's permissions; one that cannot be
-    // listed fails the save, named
+    // appeared in it) is left alone, whatever its parent's permissions
     let left: string[]
     try {
       left = readdirSync(dir)
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue
-      throw failed(dir, error, 'listed')
+      stays(dir, error, 'listed')
+      continue
     }
     if (left.length) continue
     try {
       rmdirSync(dir)
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code
-      if (code === 'ENOTEMPTY' || code === 'EEXIST' || code === 'ENOENT') continue
-      throw failed(dir, error, 'removed')
+      if (code !== 'ENOTEMPTY' && code !== 'EEXIST' && code !== 'ENOENT')
+        stays(dir, error, 'removed')
+      continue
     }
     if (inside(dirname(dir))) pending.add(dirname(dir))
   }

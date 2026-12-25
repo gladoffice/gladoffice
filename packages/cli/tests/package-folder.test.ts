@@ -21,7 +21,7 @@ import { GLADDOC_MIMETYPE } from '@gladoffice/gladdoc/sniff'
 import { gladsheetFolderFormat, packGladsheet, xlsxToGladsheet } from '@gladoffice/gladsheet'
 import type { PackageFormat } from '@gladoffice/platform/package-entries'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { isGladFolder } from '../src/fs'
 import {
   GLAD_LIMITS,
@@ -401,33 +401,40 @@ describe('package folders with the production codecs', () => {
     expect(existsSync(join(empty, 'mimetype'))).toBe(false)
   })
 
-  it.skipIf(!canChmod)('an emptied folder the save cannot list fails the save, named', async () => {
-    const dir = join(tempDir(), 'pkg')
-    const own = (names: readonly string[]) => new Set(names)
-    const mime = bytes('application/x-test')
-    await writePackageFolder(
-      dir,
-      new Map([
-        ['mimetype', mime],
-        ['parts/old/last.bin', bytes('x')],
-      ]),
-      undefined,
-      listing(own),
-    )
-    // old/ can be written and entered, not listed: last.bin goes, old/ cannot be looked at
-    const old = join(dir, 'parts', 'old')
-    const plan = listing((names) => {
-      chmodSync(old, 0o300)
-      return own(names)
-    })
-    try {
-      await expect(
-        writePackageFolder(dir, new Map([['mimetype', mime]]), undefined, plan),
-      ).rejects.toThrow(/parts\/old: the folder the save emptied could not be listed/)
-    } finally {
-      chmodSync(old, 0o755)
-    }
-  })
+  it.skipIf(!canChmod)(
+    'an emptied folder the save cannot list stays, named, and the save stands',
+    async () => {
+      const dir = join(tempDir(), 'pkg')
+      const own = (names: readonly string[]) => new Set(names)
+      const mime = bytes('application/x-test')
+      await writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', mime],
+          ['parts/old/last.bin', bytes('x')],
+        ]),
+        undefined,
+        listing(own),
+      )
+      // old/ can be written and entered, not listed: last.bin goes, old/ cannot be looked at
+      const old = join(dir, 'parts', 'old')
+      const plan = listing((names) => {
+        chmodSync(old, 0o300)
+        return own(names)
+      })
+      const said = vi.spyOn(process.stderr, 'write').mockReturnValue(true)
+      try {
+        const saved = await writePackageFolder(dir, new Map([['mimetype', mime]]), undefined, plan)
+        expect(saved.removed).toEqual(['parts/old/last.bin'])
+        expect(said.mock.calls.join()).toMatch(
+          /parts\/old: the folder the save emptied could not be listed/,
+        )
+      } finally {
+        said.mockRestore()
+        chmodSync(old, 0o755)
+      }
+    },
+  )
 
   it('a convert into a folder holding case twins is refused, before its mimetype exists', async () => {
     const dir = join(tempDir(), 'out.gladdoc')
@@ -478,7 +485,7 @@ describe('package folders with the production codecs', () => {
   )
 
   it.skipIf(!canChmod)(
-    'a folder the save leaves empty but cannot remove fails the save, named',
+    'a folder the save leaves empty but cannot remove stays, named, and the save stands',
     async () => {
       const dir = join(tempDir(), 'pkg')
       const own = (names: readonly string[]) => new Set(names)
@@ -494,11 +501,14 @@ describe('package folders with the production codecs', () => {
       )
       // parts/ read-only: the file in old/ goes, old/ itself cannot
       chmodSync(join(dir, 'parts'), 0o555)
+      const said = vi.spyOn(process.stderr, 'write').mockReturnValue(true)
+      const next = new Map([['mimetype', mime]])
       try {
-        await expect(
-          writePackageFolder(dir, new Map([['mimetype', mime]]), undefined, listing(own)),
-        ).rejects.toThrow(/parts\/old.*could not be removed/)
+        await writePackageFolder(dir, next, undefined, listing(own))
+        expect(said.mock.calls.join()).toMatch(/parts\/old.*could not be removed/)
+        expect(readPackageFolder(dir)).toEqual(next)
       } finally {
+        said.mockRestore()
         chmodSync(join(dir, 'parts'), 0o755)
       }
     },
