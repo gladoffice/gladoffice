@@ -100,7 +100,8 @@ it.each([
     const red = '<w:tcPr><w:shd w:val="clear" w:fill="FF0000"/></w:tcPr>'
     const right = PLAIN.replace('<w:p>', '<w:p><w:pPr><w:jc w:val="right"/></w:pPr>')
     const bodyXml =
-      table(`<w:tc>${PLAIN}${goes}${PLAIN}${stays}<w:p/></w:tc><w:tc>${red}${right}</w:tc>`) + PLAIN
+      table(`<w:tc>${PLAIN}${goes}${PLAIN}${stays}<w:p/></w:tc><w:tc>${red}${right}</w:tc>`) +
+      `<w:p>${text('t', 'Last')}${both}</w:p>`
     for (const edit of [false, true]) {
       const { controller, bytes, parts, all, serialize } = await open('nested table', () => ({
         bodyXml,
@@ -115,6 +116,8 @@ it.each([
       const xml = after['word/document.xml']!
       expect(xml).not.toContain('Gone')
       expect(xml.match(/FF0000|w:val="right"|Kept/g)).toHaveLength(3)
+      // a change the editor lists, behind the table that went
+      expect(editor.state.doc.lastChild!.textContent).toBe(`Last${word}${edit ? '!' : ''}`)
       // the editor shows what the file holds
       const again = await fixture(new Uint8Array((await serialize()).bytes))
       expect(editor.getJSON()).toEqual(again.controller.editor.getJSON())
