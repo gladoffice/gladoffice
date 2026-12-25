@@ -21,9 +21,9 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 211           |
 | pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 4474          |
+| xlsx-gateway | `6f20ab6380`    | 4485          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
-| docx-engine  | `6f20ab6380`    | 3386          |
+| docx-engine  | `6f20ab6380`    | 3506          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -485,7 +485,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   takes out what a save left without a reference (one call in `src/patch.ts`). Tests: `tests/replace-image-vml.test.ts`, `tests/glad/unreachable.test.ts`.
 - `src/run-picture.ts`: turned and resized in one step. Test: `tests/image-edit.test.ts`.
 - `src/revision-xml.ts`: a table that loses its last row goes; a rejected property change writes the old
-  properties in front of a marker that stays, and the marker once. Test: `tests/glad/upstream-corrections.test.ts`.
+  properties in front of a marker that stays, and the marker once. Test: `tests/glad/upstream-corrections.test.ts`; its walk
+  over the elements is exported for `src/glad/replace-text.ts` (`tests/replace-outside.test.ts`).
 - `src/media-reduce.ts`: the pictures of a plan have a fixed order (`check:locale-calls`).
 - `src/blank.ts`, `src/chart.ts`: JSZip loads with the first zip they write or patch, and
   `src/index.ts`: the small helpers Docs' first open calls come from `src/glad/page-helpers.ts`
