@@ -60,7 +60,8 @@ describe('expandToPrimitiveOps', () => {
   it('refuses a sheet password instead of dropping it', () => {
     const op = { op: 'protect_sheet', sheetId: 's', protected: true }
     expect(workbookOperationSchema.safeParse(op).success).toBe(true)
-    for (const extra of [{ password: 'secret' }, { allow: { sort: true } }]) {
+    expect(workbookOperationSchema.safeParse({ ...op, allow: { sort: true } }).success).toBe(true)
+    for (const extra of [{ password: 'secret' }, { allow: { sorting: true } }]) {
       expect(workbookOperationSchema.safeParse({ ...op, ...extra }).success).toBe(false)
     }
   })

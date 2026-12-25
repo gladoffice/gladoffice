@@ -775,7 +775,8 @@ export interface Platform {
   autosave: {
     put(file: OfficeFile): Promise<void>
     get(id: string): Promise<OfficeFile | undefined>
-    list(): Promise<OfficeFile[]>
+    /** fails when one cannot be read, unless `unreadable` takes it: the others are listed then */
+    list(unreadable?: (id: string, error: unknown) => void): Promise<OfficeFile[]>
     remove(id: string, ifFileEquals?: OfficeFile): Promise<void>
   }
   dialogs: {

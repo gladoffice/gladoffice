@@ -13,7 +13,8 @@ import {
 import { DataValidatorRegistryService } from '@univerjs/data-validation'
 import { UpdateSheetDataValidationOptionsCommand } from '@univerjs/sheets-data-validation'
 import { ComponentManager } from '@univerjs/ui'
-import { DV_LIST_MAX, DV_TEXT_MAX } from '@gladoffice/sheets-core/data-validation'
+import { DV_TEXT_MAX } from '@gladoffice/sheets-core/data-validation'
+import { DV_LIST_MAX, isListChoice, typedChoices } from '@gladoffice/xlsx-gateway/glad/dv-list'
 import { t } from './i18n/locale'
 
 const TEXTS = Object.entries(DV_TEXT_MAX) as [keyof typeof DV_TEXT_MAX, number][]
@@ -32,11 +33,23 @@ export function installValidationLimits(injector: Injector): void {
     // a rule that fails here is not stored, and Done says why
     list.validatorFormula = (rule, unitId, subUnitId) => {
       const { formula1 = '' } = rule
-      return isFormulaString(formula1) || formula1.length <= DV_LIST_MAX
-        ? check(rule, unitId, subUnitId)
+      const choices = typedChoices(formula1)
+      if (choices && !choices.every(isListChoice))
+        return { success: false, formula1: t('appDvListChoice') }
+      // as text, so that a list without choices is blank to Univer, whose JSON never is
+      const text = choices?.join(',') ?? formula1
+      // Univer finds the cell A3 in the choice XA3: choices meet no range
+      const ranges = isFormulaString(text) ? rule.ranges : []
+      return isFormulaString(text) || text.length <= DV_LIST_MAX
+        ? check({ ...rule, formula1: text, ranges }, unitId, subUnitId)
         : { success: false, formula1: t('appDvListTooLong', { max: DV_LIST_MAX }) }
     }
   }
+
+  // the panel's list of types; Excel has no list of several choices for a cell
+  const byScope = registry.getValidatorsByScope.bind(registry)
+  registry.getValidatorsByScope = (scope) =>
+    byScope(scope)?.filter(({ id }) => id !== DataValidationType.LIST_MULTIPLE)
 
   injector.get(ICommandService).beforeCommandExecuted(({ id, params }) => {
     if (id !== UpdateSheetDataValidationOptionsCommand.id) return

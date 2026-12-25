@@ -259,15 +259,19 @@ describe('sheet remove save', () => {
     expect(rels).not.toContain('sheet2.xml')
   })
 
-  it('fails closed when formulas, charts, or defined names still reference the sheet', async () => {
-    await expect(
-      applyCellEditsToXlsx(await buildSheetsFixture(), [], [], [], {
-        renames: [],
-        additions: [],
-        removals: ['My Sheet'],
-        order: ['Data', 'Other'],
-      }),
-    ).rejects.toThrow('reference "My Sheet"')
+  it('leaves #REF! in formulas that read the sheet, and fails closed for a chart that does', async () => {
+    const { buffer } = await applyCellEditsToXlsx(await buildSheetsFixture(), [], [], [], {
+      renames: [],
+      additions: [],
+      removals: ['My Sheet'],
+      order: ['Data', 'Other'],
+    })
+    expect(await entryText(buffer, 'xl/worksheets/sheet1.xml')).toContain('<f>#REF!*2</f>')
+    expect(await entryText(buffer, 'xl/worksheets/sheet2.xml')).toContain(
+      '<f>Data!A1+SUM(#REF!)</f>',
+    )
+    // the name that belonged to the sheet goes with it
+    expect(await entryText(buffer, 'xl/workbook.xml')).not.toContain('LocalMy')
     await expect(
       applyCellEditsToXlsx(await buildSheetsFixture(), [], [], [], {
         renames: [],
@@ -324,7 +328,9 @@ describe('sheet remove save', () => {
       'xl/media/image \u4e00.png',
     )
     expect(() => resolveRelTarget('xl/workbook.xml', 'worksheets/%ZZ.xml')).toThrow()
-    expect(() => resolveRelTarget('xl/workbook.xml', '../../outside.xml')).toThrow()
+    // a step above the root is dropped (RFC 3986, 5.2.4)
+    expect(resolveRelTarget('xl/workbook.xml', '../../outside.xml')).toBe('outside.xml')
+    expect(resolveRelTarget('xl/workbook.xml', '..%2f..%5c../etc/passwd')).toBe('etc/passwd')
     expect(relsPathFor('xl/drawings/drawing1.xml')).toBe('xl/drawings/_rels/drawing1.xml.rels')
     expect(partPathForRels('xl/drawings/_rels/drawing1.xml.rels')).toBe('xl/drawings/drawing1.xml')
     expect(partPathForRels('_rels/.rels')).toBe('')

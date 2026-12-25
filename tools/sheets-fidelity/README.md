@@ -30,7 +30,7 @@ corpus tools of [`tools/corpus`](../corpus/README.md).
      (50,000) grid cells is recalculated in one forced pass, as the editor does once it has loaded it;
      a larger one shows the file's cached values, so its formulas are not compared (`mode: cached`).
      A formula the editor keeps the value of (a function Univer lacks, an array master with a cached value,
-     a defined name: `formulaCellKeepsCache`) is installed as that value (`kept`); a result that is an
+     a table reference: `formulaCellKeepsCache`) is installed as that value (`kept`); a result that is an
      error shows the cached value instead (`fallback`, unless it is plain arithmetic's own `#VALUE!`:
      `formula-cached-fallback.ts`). Both show the right value; the grid is wrong only where the
      engine answers a value that differs;

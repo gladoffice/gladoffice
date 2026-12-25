@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useSyncExternalStore, useLayoutEffect } fr
 import { createPortal } from 'react-dom'
 import { useDismissablePopover, Dropdown } from '@gladoffice/ui'
 import { menuAt } from '@gladoffice/ui/menu-position'
+import { blanksOf } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import {
   applyChartStateEdit,
   chartCategoryFormat,
@@ -134,6 +135,7 @@ export function ChartVisual({
     number,
     {
       values: readonly number[] | null
+      blanks?: number[]
       categories: readonly string[] | null
       name: string | null
     }
@@ -142,67 +144,38 @@ export function ChartVisual({
     if (!needsHydration || !readVector) return
     let cancelled = false
     void (async () => {
-      // The lazy sheet may still be indexing right after open; retry briefly.
-      for (let attempt = 0; attempt < 8 && !cancelled; attempt += 1) {
-        const entries = new Map<
-          number,
-          {
-            values: readonly number[] | null
-            categories: readonly string[] | null
-            name: string | null
-          }
-        >()
-        let retry = false
-        for (const [index, series] of sourceChart.series.entries()) {
-          const valuesRef = series.values.length === 0 ? series.valuesRef : undefined
-          const categoriesRef = series.categories.length === 0 ? series.categoriesRef : undefined
-          const nameRef = series.nameRef
-          if (valuesRef === undefined && categoriesRef === undefined && nameRef === undefined) {
-            continue
-          }
-          try {
-            const values = valuesRef === undefined ? null : await readVector(editKey, valuesRef)
-            // A failed categories read only aborts (and retries) when it is
-            // the sole target; alongside values it stays best-effort.
-            const categories =
-              categoriesRef === undefined
-                ? null
-                : valuesRef === undefined
-                  ? await readVector(editKey, categoriesRef)
-                  : await readVector(editKey, categoriesRef).catch(() => null)
-            // The name (an uncached c:tx cell reference) throws into the
-            // retry loop when it is the sole target — a still-indexing sheet
-            // must not freeze the SeriesN placeholder. Alongside other reads
-            // it stays best-effort: the placeholder already stands in.
-            const name =
-              nameRef === undefined
-                ? null
-                : valuesRef === undefined && categoriesRef === undefined
-                  ? await readVector(editKey, nameRef)
-                  : await readVector(editKey, nameRef).catch(() => null)
-            if (values === null && categories === null && name === null) continue
-            const nameText = String(name?.vector[0] ?? '').slice(0, 255)
-            entries.set(index, {
-              values:
-                values?.vector.map((value) => {
-                  const numeric =
-                    typeof value === 'number' ? value : Number(String(value ?? '').trim())
-                  return Number.isFinite(numeric) ? numeric : 0
-                }) ?? null,
-              categories:
-                categories?.vector.map((value) => String(value ?? '').slice(0, 255)) ?? null,
-              name: nameText === '' ? null : nameText,
-            })
-          } catch {
-            retry = true
-          }
+      // the reader waits until the sheet has loaded; what fails is a reference nothing answers
+      const read = (ref: string | undefined) =>
+        ref === undefined ? null : readVector(editKey, ref).catch(() => null)
+      const entries = new Map<
+        number,
+        {
+          values: readonly number[] | null
+          blanks?: number[]
+          categories: readonly string[] | null
+          name: string | null
         }
-        if (!retry) {
-          if (!cancelled && entries.size > 0) setHydration(entries)
-          return
-        }
-        await new Promise((resolve) => setTimeout(resolve, 900))
+      >()
+      for (const [index, series] of sourceChart.series.entries()) {
+        const values = await read(series.values.length === 0 ? series.valuesRef : undefined)
+        const categories = await read(
+          series.categories.length === 0 ? series.categoriesRef : undefined,
+        )
+        const name = await read(series.nameRef)
+        if (values === null && categories === null && name === null) continue
+        const nameText = String(name?.vector[0] ?? '').slice(0, 255)
+        entries.set(index, {
+          ...blanksOf(values?.vector ?? []),
+          values:
+            values?.vector.map((value) => {
+              const numeric = typeof value === 'number' ? value : Number(String(value ?? '').trim())
+              return Number.isFinite(numeric) ? numeric : 0
+            }) ?? null,
+          categories: categories?.vector.map((value) => String(value ?? '').slice(0, 255)) ?? null,
+          name: nameText === '' ? null : nameText,
+        })
       }
+      if (!cancelled && entries.size > 0) setHydration(entries)
     })()
     return () => {
       cancelled = true
@@ -216,7 +189,9 @@ export function ChartVisual({
           if (!entry) return series
           return {
             ...series,
-            ...(entry.values && series.values.length === 0 ? { values: [...entry.values] } : {}),
+            ...(entry.values && series.values.length === 0
+              ? { values: [...entry.values], blanks: entry.blanks }
+              : {}),
             ...(series.categories.length === 0 && entry.categories
               ? { categories: [...entry.categories] }
               : {}),
@@ -677,7 +652,7 @@ function useChartTextBox(
   chartKey: string,
 ): ChartTextBox | undefined {
   const [box, setBox] = useState<ChartTextBox | undefined>(undefined)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const body = bodyRef.current
     const svg = body?.querySelector('svg.chart-svg')
     const figure = body?.parentElement

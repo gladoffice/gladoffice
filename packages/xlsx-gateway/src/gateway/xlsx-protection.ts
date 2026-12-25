@@ -62,7 +62,8 @@ export const DEFAULT_SHEET_PROTECTION_ALLOW: SheetProtectionAllow = {
 export interface SheetProtectionWrite {
   readonly protected: boolean
   /// Absent together with `password`: keep the file's own flags (legacy toggle).
-  readonly allow?: SheetProtectionAllow | undefined
+  /// GladOffice: a permission it leaves out is as Excel's dialog starts.
+  readonly allow?: { readonly [K in SheetProtectionPermission]?: boolean | undefined } | undefined
   readonly password?: SheetPasswordHash | null | undefined
   /// The caller checked the file's password; unprotecting may drop the hash.
   readonly verified?: boolean | undefined
@@ -179,20 +180,24 @@ export function applySheetProtection(
 ): string {
   const write: SheetProtectionWrite = typeof state === 'boolean' ? { protected: state } : state
   const existing = ELEMENT_PATTERN.exec(worksheetXml)
-  if (!write.protected) {
-    if (!existing) return worksheetXml
-    if (!write.verified && /\b(?:password|hashValue)="/.test(existing[0])) {
-      throw new SheetProtectionError(
-        'This sheet is protected with a password — removing its protection is not ' + 'supported.',
-      )
-    }
-    return worksheetXml.replace(existing[0], '')
+  // GladOffice: either quote; new permissions would drop the password too
+  if (
+    existing &&
+    !write.verified &&
+    (!write.protected || (write.allow && !write.password)) &&
+    /\s(?:password|hashValue)\s*=/.test(existing[0])
+  ) {
+    throw new SheetProtectionError(
+      'This sheet is protected with a password — removing its protection or changing what it ' +
+        'permits is not supported.',
+    )
   }
+  if (!write.protected) return existing ? worksheetXml.replace(existing[0], '') : worksheetXml
   const element =
     write.allow === undefined && write.password === undefined
       ? null
       : sheetProtectionElement(
-          write.allow ?? DEFAULT_SHEET_PROTECTION_ALLOW,
+          { ...DEFAULT_SHEET_PROTECTION_ALLOW, ...write.allow } as SheetProtectionAllow,
           write.password ?? null,
         )
   if (existing) {

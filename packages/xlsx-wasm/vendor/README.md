@@ -6,9 +6,11 @@ Source: crates.io `ironcalc` 0.7.1 and `ironcalc_base` 0.7.1; original repositor
 
 ## ironcalc
 
-The source is retained unchanged except for three edits, each marked Modified by GladOffice. `ironcalc/Cargo.toml` changes only the ZIP dependency to `default-features = false, features = ["deflate"]`. OOXML ZIPs use DEFLATE/STORED. This excludes unused bzip2/zstd C build dependencies and AES encryption from the browser module; password-encrypted/other-codec files are not supported. Since 2026-12-23 it is `zip` 9.1 or later instead of 0.6 (advisories GHSA-m665-v7pm-7grj, GHSA-q7v9-x93c-xqv3 and GHSA-8hxf-qr8p-62x4), the version calamine and our own reader use, so every reader of a workbook in the engine resolves an archive the same way; `ironcalc/src/export/mod.rs` names the options type `SimpleFileOptions` for it.
+The source is retained unchanged except for five edits, each marked Modified by GladOffice. `ironcalc/Cargo.toml` changes only the ZIP dependency to `default-features = false, features = ["deflate"]`. OOXML ZIPs use DEFLATE/STORED. This excludes unused bzip2/zstd C build dependencies and AES encryption from the browser module; password-encrypted/other-codec files are not supported. Since 2026-12-23 it is `zip` 9.1 or later instead of 0.6 (advisories GHSA-m665-v7pm-7grj, GHSA-q7v9-x93c-xqv3 and GHSA-8hxf-qr8p-62x4), the version calamine and our own reader use, so every reader of a workbook in the engine resolves an archive the same way; `ironcalc/src/export/mod.rs` names the options type `SimpleFileOptions` for it.
 
 `ironcalc/src/import/worksheets.rs` (2026-11-19, owner-approved): the worksheet relationships loop skips non-element children (`.filter(|node| node.is_element())`). Upstream reads every child of `<Relationships>`, so the whitespace text LibreOffice writes between the elements failed the import with `Missing "Type" XML attribute` for any LibreOffice workbook with a table, comments or a drawing. Reported for upstream (IronCalc `xlsx/src/import/worksheets.rs`, `load_sheet_rels`); drop this edit when a release carries the fix.
+
+`ironcalc/src/import/worksheets.rs` (2026-12-24): a cell with neither a value nor a formula is blank, whatever type it names (`<c t="n"></c>` from openpyxl, `<v></v>`); it was read as 0. `ironcalc/src/import/styles.rs` (2026-12-24): `xfId` of a cell format is optional, as in the standard, and the text between two formats is not one; a workbook without it could not be recalculated. IronCalc 0.9.1 has the second one.
 
 ## ironcalc_base
 

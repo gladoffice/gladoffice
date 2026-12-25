@@ -40,7 +40,7 @@
     },
     {
       "text": "Sample IDs, codes and phone numbers with leading zeros or more than 15 digits, kept as text.",
-      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"]
+      "src": ["apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value"]
     },
     {
       "text": "Up to 1,048,576 rows and 16,384 columns.",
@@ -52,7 +52,7 @@
       "text": "Dates become dates only when they are written as your Region in Settings writes them; with United States they stay text.",
       "src": [
         "docs/spec/editors/spreadsheet.md › Region formats (CSV; not in en-US)",
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value",
+        "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value",
         "docs/spec/editors.md › Spreadsheet › Large CSVs"
       ]
     },

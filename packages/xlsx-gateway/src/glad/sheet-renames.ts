@@ -11,6 +11,9 @@ import {
   validateSheetName,
   type SheetEditPlan,
 } from '../gateway/xlsx-sheets'
+import { moveFormulaLocations } from './formula-locations'
+import { moveFormula, type Move } from './move-references'
+import { REMOVED_SHEET } from './sheet-positions'
 import {
   FORMULA_PARTS,
   mayReferenceSheet,
@@ -18,7 +21,7 @@ import {
   worksheetPartPaths,
   type SavePackage,
 } from './save-parts'
-import { workbookElements } from './xlsx-workbook-xml'
+import { editDefinedNameBodies, workbookElements } from './xlsx-workbook-xml'
 
 /// Never a legal sheet name ('?'): a temporary name cannot meet a real one.
 const RENAME_TEMPORARY = 'GladOffice?rename?'
@@ -46,7 +49,7 @@ export async function applySheetRenames(
   const fileNames = parseSheetElements(workbookXml).map((element) => element.name)
   const renameByOriginal = new Map(plan.renames.map((rename) => [rename.sheetName, rename.newName]))
   for (const rename of plan.renames) {
-    validateSheetName(rename.newName)
+    if (!rename.newName.startsWith(REMOVED_SHEET)) validateSheetName(rename.newName)
     if (!fileNames.includes(rename.sheetName)) {
       throw new SheetEditError(`Sheet "${rename.sheetName}" was not found in the workbook.`)
     }
@@ -129,4 +132,33 @@ export async function applySheetRenames(
     pkg.write(workbookPath, result)
     touchedEntries.add(workbookPath)
   }
+}
+
+/// What still reads a deleted sheet reads #REF!, as in Excel: the formulas of `paths` and the
+/// names of the workbook, whose text comes back. `sheets` is the tab order with the deleted ones.
+export async function forgetSheets(
+  pkg: SavePackage,
+  removals: readonly string[],
+  sheets: readonly string[],
+  paths: readonly string[],
+  workbookXml: string,
+  touchedEntries: Set<string>,
+): Promise<string> {
+  const moves: Move[] = removals.map((sheet, index) => ({
+    kind: 'remove-sheet',
+    sheet,
+    sheets: sheets.filter((name) => !removals.slice(0, index).includes(name)),
+  }))
+  if (moves.length === 0) return workbookXml
+  for (const path of paths) {
+    if (!(await pkg.canPatch(path))) continue
+    const xml = await pkg.readText(path)
+    const edited = moves.reduce((text, move) => moveFormulaLocations(text, '', move), xml)
+    if (edited === xml) continue
+    pkg.write(path, edited)
+    touchedEntries.add(path)
+  }
+  return editDefinedNameBodies(workbookXml, (formula) =>
+    moves.reduce((text, move) => moveFormula(text, '', move), formula),
+  )
 }

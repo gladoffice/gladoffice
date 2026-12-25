@@ -36,13 +36,17 @@ describe('applySheetProtection', () => {
     expect(applySheetProtection(already, true)).toBe(already)
   })
 
-  it('fails closed when unprotecting a password-protected sheet', () => {
+  it('fails closed when a password would be dropped: unprotecting, or new permissions', () => {
     for (const attrs of [
+      "sheet='1' password='83AF'",
       'sheet="1" password="83AF"',
       'sheet="1" algorithmName="SHA-512" hashValue="x" saltValue="y" spinCount="100000"',
     ]) {
       const xml = `<worksheet><sheetData/><sheetProtection ${attrs}/></worksheet>`
       expect(() => applySheetProtection(xml, false)).toThrow(SheetProtectionError)
+      const permissions = { protected: true, allow: { sort: true } }
+      expect(() => applySheetProtection(xml, permissions)).toThrow(SheetProtectionError)
+      expect(applySheetProtection(xml, { ...permissions, verified: true })).toContain('sort="0"')
     }
   })
 

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sheets on screen (docs/spec/editors/spreadsheet-screen.md): Find with accents, Page Break
-// Preview of a landscape file, and Paste where the browser refuses the clipboard.
+// Preview of a landscape file, the statistics, and Paste where the browser refuses the clipboard.
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis, openFile } from './helpers'
-import { api, newSheet, select } from './sheets-nightly-helpers'
+import { api, fill, newSheet, select } from './sheets-nightly-helpers'
 
 test.use(clipboardTestOptions)
 
@@ -96,6 +96,36 @@ test('Find and Replace All find an accent stored as its own character', async ({
       ),
     )
     .toEqual(['tea noir', 'tea', 'cafe'])
+})
+
+test('a sheet renamed quickly at its tab is not left in a drag', async ({ page }) => {
+  const frame = await newSheet(page)
+  // Univer's long press is half a second: this one, set at the same presses, ends after it
+  const longPresses = await frame.locator('body').evaluateHandle(() => {
+    const ended = { count: 0 }
+    addEventListener('pointerdown', () => setTimeout(() => ended.count++, 700), true)
+    return ended
+  })
+  const tab = frame.locator('[data-u-comp="slide-tab-bar"] [data-u-comp="slide-tab-item"]')
+  await tab.dblclick()
+  await expect(tab.locator('span[contenteditable="true"]')).toBeFocused()
+  await page.keyboard.press('ControlOrMeta+A')
+  await page.keyboard.type('Costs')
+  await page.keyboard.press('Enter')
+  await expect
+    .poll(() => api(frame, 'return api.getActiveWorkbook().getActiveSheet().getSheetName()'))
+    .toBe('Costs')
+  await expect.poll(() => longPresses.evaluate(({ count }) => count)).toBe(2)
+  await expect(tab).toHaveText('Costs')
+  await expect(tab).not.toHaveCSS('position', 'fixed')
+})
+
+test('selected numbers show Average, Count and Sum in the status bar', async ({ page }) => {
+  const frame = await newSheet(page)
+  await fill(frame, 'A1', [[1], [2], [3]])
+  await select(frame, 'A1:A3')
+  for (const text of ['Average: 2', 'Count: 3', 'Sum: 6'])
+    await expect(frame.getByText(text, { exact: true })).toBeVisible()
 })
 
 test('Paste says that the browser refuses the clipboard, and pastes nothing', async ({

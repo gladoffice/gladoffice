@@ -22,7 +22,6 @@ import {
   recordStructuralOp,
   journalSize,
   removeStructuralOp,
-  recordNeutralStyleRange,
   NO_FILL_STYLE,
   recordSparklineAdd,
   removeSparklineAdd,
@@ -43,6 +42,7 @@ import {
 } from '../univer-sync'
 import {
   type ActiveWorkbook,
+  isWholeInGrid,
   type UniverRuntime,
   BORDER_COMMAND_TYPES,
   BORDER_LINE_STYLE_TYPES,
@@ -220,8 +220,7 @@ export function handleStyleCommand(
         break
       }
       case 'cellprot': {
-        // No Univer model for cell protection — journal the neutral delta
-        // directly. File-only: not rendered, not undoable.
+        // No Univer model for cell protection: the op journals it, with an undo step.
         const state = ctx.lazyWorkbookRef.current
         if (!state) {
           ctx.setMessage(t('appSettingNeedsFile'))
@@ -233,25 +232,15 @@ export function handleStyleCommand(
           ctx.setMessage(t('appTooManyCellsForSetting'))
           return
         }
-        const delta: WorkbookStyleEdit = {}
-        if (argument === 'locked-on') delta.protectionLocked = true
-        else if (argument === 'locked-off') delta.protectionLocked = false
-        if (extra === 'hidden-on') delta.protectionHidden = true
-        else if (extra === 'hidden-off') delta.protectionHidden = false
-        if (Object.keys(delta).length === 0) return
-        recordNeutralStyleRange(
-          state.editJournal,
-          sheetId,
-          {
-            startRow: range.getRow(),
-            endRow: range.getRow() + range.getHeight() - 1,
-            startColumn: range.getColumn(),
-            endColumn: range.getColumn() + range.getWidth() - 1,
-          },
-          delta,
+        const format = {
+          ...(argument && { locked: argument === 'locked-on' }),
+          ...(extra && { hidden: extra === 'hidden-on' }),
+        }
+        if (Object.keys(format).length === 0) return
+        void ctx.runOps(
+          [{ op: 'format_range', sheetId, range: range.getA1Notation(), format }],
+          t('appProtectionFlagsRecorded'),
         )
-        ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} cells locked or hidden`)
-        ctx.setMessage(t('appProtectionFlagsRecorded'))
         return
       }
       case 'merge': {
@@ -512,11 +501,7 @@ export function handleStyleCommand(
         const sheetId = worksheet.getSheetId()
         // Same data-dependency gate as sorting: partially streamed rows
         // would dedupe against data the user never saw.
-        if (
-          state &&
-          !state.editJournal.sheets.added.has(sheetId) &&
-          (!state.formulaMode || !state.flags.preloadComplete)
-        ) {
+        if (state && !isWholeInGrid(state, sheetId)) {
           ctx.setMessage(t('appDedupeNeedsFullLoad'))
           return
         }
