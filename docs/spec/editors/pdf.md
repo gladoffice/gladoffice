@@ -718,7 +718,7 @@ command line (pdf-agent.md).
   - Named as not searched: attached files of any other kind (by name, with `…` for redacted
     words) and those that are not surely text; XMP that cannot be read, as in a protected
     PDF, whose XMP PDFium does not decrypt; a JPEG or JPEG 2000 whose own bytes hold Exif, XMP, IPTC
-    or a comment (an Exif block of numbers only, as Word writes the gamma and the pixel size, holds no words); every other stream (a script or a field value
+    or a comment; every other stream (a script or a field value
     kept as a stream, a program's private data, sound, 3D). A place that is already named as holding the text is not
     named again. When the file's structure cannot be read, every place is named.
   - Neither searched nor named: two things that only a drawing's instructions say, **the
