@@ -327,21 +327,34 @@ impl Drop for TemporaryFile {
 /// Publish complete bytes by replacing the destination with an owned sibling.
 /// Failure before replacement leaves the previous destination untouched.
 pub fn write_atomically(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    write_with(path, false, |file| file.write_all(bytes))
+    write_with(path, false, true, |file| file.write_all(bytes))
+}
+
+/// `write_atomically` for a note that may be lost: it never waits for the disk.
+pub(crate) fn write_unsynced(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    write_with(path, false, false, |file| file.write_all(bytes))
 }
 
 /// `write_atomically` for a resolved path a grant check allowed: its folder is opened refusing
 /// links and every step works in it (desktop-file-access.md, Checked, then used).
 pub(crate) fn write_checked(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    write_with(path, true, |file| file.write_all(bytes))
+    // a folder save's staged copy only holds room: it is removed before its file is replaced
+    // (packages/platform/src/folder-writes.ts)
+    let staged = path.file_name().is_some_and(|name| name.to_string_lossy().starts_with(".gladoffice-save-"));
+    write_with(path, true, !staged, |file| file.write_all(bytes))
 }
 
-fn write_with(path: &Path, checked: bool, write: impl FnOnce(&mut File) -> io::Result<()>) -> Result<(), String> {
+fn write_with(
+    path: &Path,
+    checked: bool,
+    synced: bool,
+    write: impl FnOnce(&mut File) -> io::Result<()>,
+) -> Result<(), String> {
     let mut temporary = TemporaryFile::create(path, &NEXT_TEMPORARY, checked)?;
     #[cfg(not(unix))]
     temporary.keep_permissions(path);
     let file = temporary.file.as_mut().expect("new temporary file has an open handle");
-    write(file).and_then(|()| sync(file)).map_err(|error| cannot_write(path, error))?;
+    write(file).and_then(|()| if synced { sync(file) } else { Ok(()) }).map_err(|error| cannot_write(path, error))?;
     temporary.replace(path)
 }
 
@@ -453,7 +466,7 @@ mod tests {
         let scratch = Scratch::new();
         let path = scratch.path("document.txt");
         std::fs::write(&path, b"original").unwrap();
-        let refused = write_with(&path, false, |file| {
+        let refused = write_with(&path, false, true, |file| {
             file.write_all(b"new")?;
             *file = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_PATH).open(&path)?;
             Ok(())
@@ -660,7 +673,7 @@ mod tests {
         std::fs::write(&path, b"original").unwrap();
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
         let mut seen = None;
-        write_with(&path, false, |file| {
+        write_with(&path, false, true, |file| {
             seen = Some(file.metadata()?.permissions().mode() & 0o777);
             file.write_all(b"saved")
         })
@@ -702,7 +715,7 @@ mod tests {
             std::fs::rename(&folder, root.join(moved)).unwrap();
             std::os::unix::fs::symlink(&outside, &folder).unwrap();
         };
-        write_with(&folder.join("a.txt"), true, |file| {
+        write_with(&folder.join("a.txt"), true, true, |file| {
             swap("moved");
             file.write_all(b"saved")
         })
@@ -713,7 +726,7 @@ mod tests {
         // a write that fails after the swap removes its temporary file from the folder it opened
         std::fs::remove_file(&folder).unwrap();
         std::fs::create_dir(&folder).unwrap();
-        let error = write_with(&folder.join("a.txt"), true, |_| {
+        let error = write_with(&folder.join("a.txt"), true, true, |_| {
             swap("moved-again");
             Err(io::Error::other("injected"))
         })
@@ -865,7 +878,7 @@ mod tests {
         let scratch = Scratch::new();
         let path = scratch.path("document.txt");
         std::fs::write(&path, b"original").unwrap();
-        let error = write_with(&path, false, |file| {
+        let error = write_with(&path, false, true, |file| {
             file.write_all(b"partial")?;
             Err(io::Error::other("injected disk write failure"))
         })
