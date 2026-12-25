@@ -14,6 +14,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import { useLiveState } from './app/live-state'
 import type { SheetsChrome } from '../chrome/store.svelte'
 import type { ChromeActions, ChromeSnapshot } from '../chrome/types'
 
@@ -242,12 +243,12 @@ export function App({
   const [, setVisualEditTick] = useState(0)
   /// In-session slicers (OOXML slicer part persistence: see the TODO in
   /// panel-models.ts).
-  const [slicers, setSlicers] = useState<readonly SlicerUiState[]>([])
+  const [slicers, setSlicers, slicersRef] = useLiveState<readonly SlicerUiState[]>([])
   const [watchOpen, setWatchOpen] = useState(false)
   const [watchCells, setWatchCells] = useState<readonly WatchCell[]>([])
   const [calcManual, setCalcManual] = useState(false)
   /// In-session timelines (same session-only model as slicers).
-  const [timelines, setTimelines] = useState<readonly TimelineUiState[]>([])
+  const [timelines, setTimelines, timelinesRef] = useLiveState<readonly TimelineUiState[]>([])
   const closeSaveRef = useRef<(background: boolean) => Promise<void>>(() => Promise.resolve())
   const commitActiveEditor = useCallback(async (): Promise<boolean> => {
     const editor = univerRef.current?.univerAPI.getActiveWorkbook() as
@@ -280,9 +281,9 @@ export function App({
       univerRef,
       lazyWorkbookRef,
       pivotEditContextRef,
-      slicers,
+      slicers: slicersRef.current,
       setSlicers,
-      timelines,
+      timelines: timelinesRef.current,
       setTimelines,
       openFieldPicker: (filter, picker) =>
         chrome.openDialog({ kind: 'pivot-field-picker', filter, picker }),

@@ -282,7 +282,10 @@ describe.each([
           rowFields: [['Region', 'Rep'][field]!],
           values: [{ field: 'Sales', agg: 'sum' }],
         } as const
-        const context = { ...f.executorContext(), pivotContext: () => ctx }
+        const context = {
+          ...f.executorContext(), // a copy, as the App's
+          pivotContext: () => ({ ...ctx }),
+        }
         const plan = planFromOps([op as never], f.workbook, 'Edit')
         const { ok } = await applyChangePlan(plan, context, { userFacing: true })
         return ok ? null : 'refused'
