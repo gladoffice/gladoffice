@@ -509,6 +509,8 @@ interface Vertical {
   canvasDiffers?: true
   /** the texts of its footnotes, 1, 2, 3… */
   notes?: string[]
+  /** further properties of its section */
+  section?: string
   /** it ends the document */
   last?: true
 }
@@ -518,6 +520,7 @@ const noted = (tag: string, count: number, first = 1) =>
   Array.from({ length: count }, (_, i) =>
     upright(`${tag}${i}`, 1).replace('</w:p>', `${mark(first + i)}</w:p>`),
   ).join('')
+const twoColumns = '<w:cols w:num="2" w:space="720"/>'
 const VERTICAL: Record<string, Vertical> = {
   'paragraphs that run over page ends': { body: upright('Upright', 14) },
   'landscape pages, filled further than they are high': {
@@ -587,6 +590,14 @@ const VERTICAL: Record<string, Vertical> = {
     body: upright('Before', 2) + noted('Noted', 1),
     notes: [NOTE.repeat(180)],
     last: true,
+  },
+  'two columns, after one without a page break': {
+    body:
+      noted('One', 2) +
+      `<w:p><w:pPr>${sectPr(false).replace('</w:sectPr>', '<w:textDirection w:val="tbRl"/></w:sectPr>')}</w:pPr></w:p>` +
+      noted('Two', 10, 3),
+    notes: Array(12).fill(NOTE),
+    section: `<w:type w:val="continuous"/>${twoColumns}`,
   },
   'a picture and a text box over the text': {
     pictures: 1,
@@ -793,7 +804,7 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
     await page.goto('/')
     const sect = sectPr(landscape).replace(
       '</w:sectPr>',
-      `<w:textDirection w:val="${direction}"/></w:sectPr>`,
+      `${kind.section ?? ''}<w:textDirection w:val="${direction}"/></w:sectPr>`,
     )
     const docs = kind.last
       ? await openBody(

@@ -85,7 +85,8 @@ What GladOffice does, alike on the canvas, on the sheets and in the PDF:
   late, a page may so end some lines earlier than on the sheets, and the canvas may count a page more.
 - In a vertical paragraph with spaces, digits or Latin letters no stop hangs at a line's end: it goes
   to the next line with the character before it.
-- Vertical text in two or more columns is laid out as horizontal text.
+- Columns are not drawn: a vertical section with two or more is laid out in one, its lines as long
+  as the page's text area is high. Word sets them as bands, one above the other. The file keeps its columns.
 
 ## Acceptance
 
@@ -107,6 +108,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `no pass resumes on the page that shows the rest of a note`
 - `the notes stand at the end of the text area, as high as the lines are long`
 - `the last paragraph keeps its room without the room of its notes`
+- `a vertical section with columns is laid out in one, so no column is lost`
 
 `last-page-footnotes.test.ts`: `a vertical note that began on an earlier page shows its end on the
 last page`.
@@ -116,7 +118,7 @@ text`: paragraphs that run over page ends, landscape pages, Chinese without spac
 lines from the left, a picture and a text box over the text, a table, paragraphs with space above them
 after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box,
 footnotes (also on landscape pages, beside lines from the left, on the document's last page, half a page long,
-longer than two pages with and without text after them).
+longer than two pages with and without text after them), and two columns after one without a page break.
 With footnotes, their words stand on the sheets once and in order, and the canvas has each page's notes
 at the same place.
 Each of them also looks at every vertical line on every sheet: within the page's margins, from its

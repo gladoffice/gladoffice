@@ -131,6 +131,8 @@ export function docCharSpacePt(sections: SectionInfo[]): number | null {
 
 /** Column count of a section (w:cols w:num; covers equal and explicit-width columns) */
 export function sectionColumns(s: SectionInfo): number {
+  // vertical text is set in one column, whatever the file asks (docs-vertical-text.md, Known gaps)
+  if (sectionVertical(s.settings)) return 1
   return Math.max(1, s.settings.columns ?? 1)
 }
 

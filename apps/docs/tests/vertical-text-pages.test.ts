@@ -385,6 +385,12 @@ describe('footnotes of vertical text', () => {
     const [spec] = verticalTextSpecs(blocks, slices, [vertical], [geom])
     expect(spec.vertical!.marginBottomPx + LINE).toBeCloseTo(200)
   })
+
+  it('a vertical section with columns is laid out in one, so no column is lost', () => {
+    const [two] = sectionGeoms([section({ textDirection: 'tbRl', columns: 2 })])
+    expect(two).toMatchObject({ vertical: 'tbRl', contentWidth: LINE })
+    expect(two.cols ?? 1).toBe(1)
+  })
 })
 
 describe('vertical-text sections (sectPr w:textDirection)', () => {
