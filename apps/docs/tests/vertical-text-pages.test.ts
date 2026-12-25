@@ -54,6 +54,29 @@ const ruleOf = (css: string, page: number, idx: number) =>
     )
     .join('\n')
 
+describe('pages with a vertical alignment', () => {
+  it('the drawings that hang from a paragraph move with the text', () => {
+    const picture = paragraph(1, 'doc-img-float')
+    const image = picture.appendChild(document.createElement('div'))
+    const secs = [section({ vAlign: 'center' })]
+    const geoms = sectionGeoms(secs)
+    const dy = (geoms[0].contentHeight - 100) / 2
+    const beside = paragraph(2)
+    const pinned = paragraph(3)
+    const blocks = [
+      block(0, 0, 100, { el: paragraph(0) }),
+      block(2, 20, 40, { el: beside, floated: true }),
+      block(3, 20, 40, { el: pinned, floated: true, pageRelVyPx: 10 }),
+    ]
+    const floats = [
+      { el: image, top: 60, height: 60, anchorTop: 50, pinned: false, pageRelV: false },
+    ]
+    const slices: PageSlice[] = [{ start: 0, end: 100, section: 0 }]
+    const specs = vAlignShiftSpecs(blocks, slices, secs, geoms, floats)
+    expect(specs).toEqual([blocks[0].el, beside, picture].map((el) => ({ el, dx: 0, dy })))
+  })
+})
+
 describe('vertical-text pages', () => {
   it('a paragraph that runs over a page end keeps its whole room, so what follows it stays in place', () => {
     const blocks = [block(0, 0, 500), block(1, 500, 200), block(2, 700, 50)]

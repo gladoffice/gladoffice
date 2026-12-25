@@ -634,18 +634,21 @@ export function sectionCharSpaceSpecs(
  * full page height, so shifted blocks stay inside their page). 'both'
  * (justified) keeps top alignment, as does a page where a block crosses either
  * boundary (shifting one half of a split block would tear it) and multi-column
- * pages.
+ * pages. The paragraphs that only carry floating drawings are no blocks, but move too.
  */
 export function vAlignShiftSpecs(
   blocks: BlockBox[],
   slices: PageSlice[],
   sections: SectionInfo[],
   geoms: SectionGeom[],
+  floats: FloatBox[] = [],
 ): ColumnBlockPlacement[] {
   const specs: ColumnBlockPlacement[] = []
   if (!sections.some((s) => s.settings.vAlign === 'center' || s.settings.vAlign === 'bottom'))
     return specs
-  for (const slice of slices) {
+  const carriers = floatCarriers(floats, slices)
+  for (const b of blocks) if (b.el) carriers.delete(b.el)
+  for (const [i, slice] of slices.entries()) {
     const va = sections[slice.section]?.settings.vAlign
     if (va !== 'center' && va !== 'bottom') continue
     // vertical-text pages: contentHeight is the sideways fill, not free vertical space
@@ -663,10 +666,12 @@ export function vAlignShiftSpecs(
         whole = false
         break
       }
-      if (!b.el || b.floated) continue
+      if (!b.el || (b.floated && b.pageRelVyPx !== undefined)) continue
       page.push({ el: b.el, dx: 0, dy })
     }
-    if (whole) specs.push(...page)
+    if (!whole) continue
+    specs.push(...page)
+    for (const [el, carrier] of carriers) if (carrier.page === i) specs.push({ el, dx: 0, dy })
   }
   return specs
 }
@@ -727,6 +732,16 @@ const FLOAT_CARRIER = '.doc-protected-floating, .doc-img-float'
 export const besideBoxes = (el: HTMLElement) =>
   el.querySelector<HTMLElement>(':scope > .doc-textbox-stray')
 
+/** The paragraphs that carry floating drawings, each with its page and its place in the flow. */
+function floatCarriers(floats: FloatBox[], slices: PageSlice[]) {
+  const carriers = new Map<HTMLElement, { page: number; top: number }>()
+  for (const { el, anchorTop: top } of floats) {
+    const carrier = el.closest<HTMLElement>(FLOAT_CARRIER)
+    if (carrier) carriers.set(carrier, { page: pinnedFloatPage(slices, top), top })
+  }
+  return carriers
+}
+
 /**
  * The paragraphs that only carry floating drawings on vertical-text pages, which are no vertical
  * text: each one's page and the shift that takes its drawings to the page's text area.
@@ -737,12 +752,10 @@ export function verticalFloatCarriers(
   geoms: SectionGeom[],
 ): Map<HTMLElement, { page: number; dy: number }> {
   const carriers = new Map<HTMLElement, { page: number; dy: number }>()
-  for (const f of floats) {
-    const el = f.el.closest<HTMLElement>(FLOAT_CARRIER)
-    const page = pinnedFloatPage(slices, f.anchorTop)
+  for (const [el, { page, top }] of floatCarriers(floats, slices)) {
     const slice = slices[page]
-    if (el && !besideBoxes(el) && slice && !slice.regions && geoms[slice.section]?.vertical)
-      carriers.set(el, { page, dy: slice.start - f.anchorTop })
+    if (!besideBoxes(el) && slice && !slice.regions && geoms[slice.section]?.vertical)
+      carriers.set(el, { page, dy: slice.start - top })
   }
   return carriers
 }

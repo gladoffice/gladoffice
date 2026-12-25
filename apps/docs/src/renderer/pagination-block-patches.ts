@@ -221,7 +221,7 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
   // sectPr w:vAlign pages ride the same visual-translate channel
   const vaSpecs =
     viewMode === 'print' && !readMode && secList && hfHs
-      ? vAlignShiftSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs))
+      ? vAlignShiftSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs), floats)
       : []
   // sections whose content width differs from the canvas section: per-block wrap widths
   const secWSpecs =

@@ -213,6 +213,9 @@ export function syncFloatShifts(
         }
       }
     }
+    // a box that hangs from the text goes where the page's alignment or a column takes its paragraph
+    const carrier = abs ? null : f.el.closest<HTMLElement>('.doc-col-block')
+    above += (parseFloat(carrier?.style.getPropertyValue('--col-dy') ?? '') || 0) * factor
     // page-edge V offsets count from the pgMar top, not the header-pushed flow start
     const rel = f.pageRelV ? f.top - (f.anchorTop ?? 0) - (f.pageRelFromPage ? pagePush : 0) : f.top
     const desired = origin + (pageStart + rel) * factor + above

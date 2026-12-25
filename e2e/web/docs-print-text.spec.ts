@@ -319,6 +319,49 @@ for (const [name, kind] of Object.entries(KINDS)) {
   })
 }
 
+test('Docs vertical alignment moves the drawings that hang from the text, not those of the page', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const onMargin = picture(60, 40, 400, 'wrapNone').replace(
+    'relativeFrom="paragraph"',
+    'relativeFrom="margin"',
+  )
+  const middle = sectPr(false).replace('</w:sectPr>', '<w:vAlign w:val="center"/></w:sectPr>')
+  const docs = await openBody(
+    page,
+    p('Middle words') +
+      p('Beside words', '', picture(160, 60, 300)) +
+      `<w:p>${picture(80, 50, 100, 'wrapNone')}</w:p><w:p>${textBox('Box words', 120, 60, 20)}</w:p>` +
+      `<w:p>${onMargin}</w:p>${p('Middle end')}<w:p><w:pPr>${middle}</w:pPr></w:p>` +
+      lines('Last again', 45),
+    sectPr(false),
+  )
+  /** the tops of the pictures and the box, from the first line of the text */
+  const places = (root: string) =>
+    docs.locator(root).evaluate((el) => {
+      const line = Array.from(el.querySelectorAll('p')).find((x) =>
+        x.textContent?.startsWith('Middle words'),
+      )!
+      const top = line.getBoundingClientRect().top
+      const drawn = Array.from(el.querySelectorAll('img, .doc-textbox')).filter(
+        (x) => x.getBoundingClientRect().height > 20,
+      )
+      return drawn.map((x) => Math.round(x.getBoundingClientRect().top - top))
+    })
+  const onCanvas = await places('.editor-scroll .doc-page >> nth=0')
+  await docs.locator('.editor-scroll .tiptap').first().press('ControlOrMeta+p')
+  const sheet = '.pagination-preview .pv-page >> nth=0'
+  await expect(docs.locator(sheet).locator('img').first()).toBeAttached()
+  const onSheet = await places(sheet)
+  expect(onSheet).toHaveLength(4)
+  onSheet.forEach((top, i) => expect(Math.abs(top - onCanvas[i]), `drawing ${i}`).toBeLessThan(3))
+  // the page's own picture stays at the top, far above the text in the middle
+  expect(onSheet[3]).toBeLessThan(-200)
+  expect(Math.min(...onSheet.slice(0, 3))).toBeGreaterThan(0)
+})
+
 /** paragraphs of several lines, so that page ends fall inside them */
 const upright = (tag: string, count: number, repeat = 5) =>
   Array.from({ length: count }, (_, i) =>

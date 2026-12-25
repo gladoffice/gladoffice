@@ -441,6 +441,10 @@ their VML twins, as Word draws them.
   picture: against the margin box, the page, or (single-column section) the column. An in-column
   square-wrapped box aligned this way floats at that place, the body text flowing on its wider
   side.
+- **Vertically aligned sections** (`w:vAlign` `center` or `bottom`). The text moves down on its page,
+  and the pictures and boxes that hang from a paragraph or a line move with it; those placed from
+  the page or the margin stay. The canvas, print and PDF export place them alike (E2E
+  `Docs vertical alignment moves the drawings that hang from the text, not those of the page`).
 - **Top-and-bottom pictures at an offset.** A picture wrapped top and bottom with a numeric
   `wp:positionH` offset sits at that X (from the column, or from the page edge for
   `relativeFrom="page"`), not centred (`strict`: a page-anchored logo 1 in from the page edge
