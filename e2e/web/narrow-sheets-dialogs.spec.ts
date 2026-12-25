@@ -258,7 +258,11 @@ test('Sheets phone tables pivots slicers and timelines remain operable', async (
   await clickReachable(pivot.getByRole('button', { name: /Add value/i }))
   await inspectPhoneDialog(pivot)
   await clickReachable(
-    pivot.locator('.pivot-fieldset').last().getByRole('button', { name: '✕', exact: true }).last(),
+    pivot
+      .locator('.pivot-fieldset')
+      .last()
+      .getByRole('button', { name: /^Delete: Values/ })
+      .last(),
   )
   const rows = pivot.locator('.pivot-fieldset').first()
   await clickReachable(rows.getByRole('button', { name: '+ Add field', exact: true }))
