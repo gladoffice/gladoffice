@@ -209,6 +209,10 @@
       class="ribbon-tabs gladoffice-file-row"
       aria-label={t('appScopeWorkbook')}
       ondblclick={collapse.onTabsDoubleClick}
+      onkeydown={(event) => {
+        // an open menu's Escape does not come here
+        if (event.key === 'Escape' && !event.defaultPrevented) chrome.actions.focusGrid()
+      }}
     >
       <FileMenu
         lang={chrome.lang}

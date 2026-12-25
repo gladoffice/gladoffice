@@ -3654,8 +3654,9 @@ one`; `Suggestions in the formula bar, by mouse and during an IME composition`).
   on another cell. The menus have the roles of accessibility.md (Names, roles and states), set by
   the `@univerjs/ui` patch, a count box is named by the words around it, and a closed menu is
   hidden. Shift+F6 in the grid goes to the selected sheet's tab, as Tab there moves to the next
-  cell; ← and → switch sheets, Escape goes back to the grid, and F6 or Shift+F6 goes on to the top
-  bar; while a cell is edited Shift+F6 is F6 (accessibility.md, No trap). The menus are Univer's,
+  cell; ← and → switch sheets, Escape goes back to the grid, as it does from the File button and the
+  row it is in (`Escape on the File button goes back to the grid, with its menu open to the button`,
+  `keyboard-focus.test.ts`), and F6 or Shift+F6 goes on to the top bar; while a cell is edited Shift+F6 is F6 (accessibility.md, No trap). The menus are Univer's,
   which opens them for a pointer only: `apps/sheets/src/renderer/univer-menu-keys.ts` moves the
   focus, with the shared `menuRowsKey` (`@gladoffice/ui/svelte/menu`), opens a submenu with a
   click on its row, and closes it as the pointer leaving it does. Acceptance
