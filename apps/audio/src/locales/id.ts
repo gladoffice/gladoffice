@@ -166,7 +166,7 @@ export default {
     '{count, plural, other {Versi ini tidak dapat memutar # suara dalam proyek. Klip yang menggunakannya tidak berbunyi di sini.}}',
   mixTooLong: 'Proyek ini terlalu panjang untuk dicampur di memori.',
   infoNotWritten: 'Info dokumen tidak dapat ditulis ke file ini: {reason}',
-  infoDropped: 'Format ini tidak dapat memuat {fields}, jadi file disimpan tanpa bidang tersebut.',
+  infoDropped: 'File disimpan tanpa: {fields}.',
   shortcuts: 'Pintasan keyboard',
   scPlayPause: 'Putar atau jeda',
   scMoveCursor: 'Pindahkan kursor',

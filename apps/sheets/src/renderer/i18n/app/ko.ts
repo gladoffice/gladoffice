@@ -298,7 +298,7 @@ export const ko = {
   appPivotSheetNoStructural:
     '이 시트의 피벗 테이블은 셀과 함께 이동하지 않습니다 — 여기서는 행과 열을 삽입하거나 삭제할 수 없고, 셀을 병합할 수도 없습니다. 데이터 사본처럼 피벗 테이블이 없는 시트에서 변경하세요.',
   appPivotSourceNoStructural:
-    '피벗 테이블은 이 시트에서 데이터를 가져옵니다 — 여기서는 행, 열, 셀을 삽입하거나 삭제할 수 없습니다. 값은 그 자리에서 변경하거나, 다른 시트에 복사본을 만들어 작업하세요.',
+    '피벗 테이블은 이 시트에서 데이터를 가져옵니다 — 여기서는 행은 삽입할 수 있지만 열이나 셀은 삽입할 수 없고, 아무것도 삭제할 수 없습니다. 값은 그 자리에서 변경하거나, 다른 시트에 복사본을 만들어 작업하세요.',
   appSaveErrPivotSourceShift:
     '피벗 테이블은 행 또는 열이 삽입되거나 삭제된 시트에서 데이터를 가져옵니다 — 이 상태로는 저장할 수 없습니다. 해당 변경을 실행 취소한 후 저장하세요.',
   appSaveSerializeFailed: '통합 문서를 저장할 수 없습니다. 편집 내용은 열린 상태로 유지됩니다',
@@ -376,6 +376,7 @@ export const ko = {
   appPictureInserted: '이미지를 삽입했습니다 — 저장할 때 파일에 기록됩니다(⌘S).',
   // Tables
   appTableNeedsRows: '표에는 머리글 행과 데이터 행이 하나 이상 필요합니다.',
+  appTableTotalsRow: '표의 요약 행은 삭제하거나 이동할 수 없습니다.',
   appTableTooWide: '표는 최대 1,000개 열까지 지원합니다.',
   appTableNameUsed: '이 통합 문서에는 이름이 "{name}"인 표 또는 정의된 이름이 이미 있습니다.',
   appTableOverlapsSession: '이 범위는 이번 세션에서 만든 표 "{name}"과(와) 겹칩니다.',
@@ -608,6 +609,8 @@ export const ko = {
     '편집한 메모 스레드는 날짜와 ‘해결됨’ 표시 없이 노트로 저장되었습니다: {count}',
   appFormulaTooLong:
     'Excel 수식에는 최대 8,192자까지 넣을 수 있습니다. 이 수식은 입력되지 않았습니다.',
+  appFormulaNoTable:
+    '여기서 [ ] 안의 열에는 Items[@Cost]처럼 표 이름이 필요합니다. 수식이 텍스트로 입력되었습니다.',
   appCellTextCut:
     'Excel 셀 하나에는 최대 32,767자까지 넣을 수 있습니다. 텍스트는 그 지점에서 잘렸으며 텍스트 안의 서식은 제외되었습니다.',
   appHfTooLong:

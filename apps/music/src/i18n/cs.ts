@@ -146,6 +146,7 @@ export default {
   pitchOutOfRange: 'Tato nota by byla mimo hratelný rozsah.',
   tempoRange: 'Tempo musí být mezi {min} a {max}.',
   pasteCut: 'Vložení skončilo na konci části; zbytek zkopírovaného obsahu byl vynechán.',
+  lyricsCut: 'Ve stopě už nejsou další noty pro text písně; zbytek slov byl vynechán.',
   timeSigRemoved:
     'Noty, které se již nevejdou do nového taktového označení, byly odstraněny: {count}. Zpět je vrátí.',
   editRefused: 'Tuto změnu se nepodařilo provést.',

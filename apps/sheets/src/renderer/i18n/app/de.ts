@@ -314,7 +314,7 @@ export const de = {
   appPivotSheetNoStructural:
     'Eine PivotTable auf diesem Blatt würde nicht mit ihren Zellen mitwandern — hier können keine Zeilen und Spalten eingefügt oder gelöscht und keine Zellen verbunden werden. Nehmen Sie die Änderung auf einem Blatt ohne PivotTable vor, zum Beispiel in einer Kopie der Daten.',
   appPivotSourceNoStructural:
-    'Eine PivotTable liest ihre Daten aus diesem Blatt — Zeilen, Spalten und Zellen können hier nicht eingefügt oder gelöscht werden. Ändern Sie Werte direkt oder arbeiten Sie mit einer Kopie auf einem anderen Blatt.',
+    'Eine PivotTable liest ihre Daten aus diesem Blatt — Zeilen können hier eingefügt werden, Spalten und Zellen jedoch nicht, und gelöscht werden kann nichts. Ändern Sie Werte direkt oder arbeiten Sie mit einer Kopie auf einem anderen Blatt.',
   appSaveErrPivotSourceShift:
     'Eine PivotTable liest ihre Daten aus einem Blatt, in dem Zeilen oder Spalten eingefügt oder gelöscht wurden — das lässt sich nicht speichern. Machen Sie diese Änderungen rückgängig und speichern Sie dann.',
   appSaveSerializeFailed:
@@ -398,6 +398,7 @@ export const de = {
   appPictureBadType: 'Nur PNG-, JPEG- oder GIF-Bilder werden unterstützt.',
   appPictureInserted: 'Bild eingefügt — wird beim Speichern in die Datei geschrieben (⌘S).',
   appTableNeedsRows: 'Eine Tabelle benötigt eine Kopfzeile plus mindestens eine Datenzeile.',
+  appTableTotalsRow: 'Die Ergebniszeile einer Tabelle kann nicht gelöscht oder verschoben werden.',
   appTableTooWide: 'Eine Tabelle kann höchstens 1.000 Spalten umfassen.',
   appTableNameUsed:
     'In dieser Arbeitsmappe gibt es bereits eine Tabelle oder einen Namen „{name}“.',
@@ -647,6 +648,8 @@ export const de = {
     'Bearbeitete Kommentarthreads wurden als Notizen gespeichert, ohne Datumsangaben und die Markierung „Erledigt“: {count}',
   appFormulaTooLong:
     'Excel erlaubt höchstens 8.192 Zeichen in einer Formel. Diese wurde nicht eingegeben.',
+  appFormulaNoTable:
+    'Eine Spalte in [ ] braucht hier den Namen ihrer Tabelle, wie in Items[@Cost]. Die Formel wurde als Text eingegeben.',
   appCellTextCut:
     'Excel fasst höchstens 32.767 Zeichen in einer Zelle. Der Text wurde dort abgeschnitten, und Formatierungen innerhalb des Textes wurden weggelassen.',
   appHfTooLong:

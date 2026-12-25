@@ -315,7 +315,7 @@ export const pt = {
   appPivotSheetNoStructural:
     'Uma Tabela Dinâmica desta planilha não se moveria junto com suas células — não é possível inserir nem excluir linhas e colunas aqui, nem mesclar células. Faça a alteração em uma planilha sem Tabela Dinâmica, por exemplo em uma cópia dos dados.',
   appPivotSourceNoStructural:
-    'Uma Tabela Dinâmica lê seus dados desta planilha — não é possível inserir nem excluir linhas, colunas ou células aqui. Altere os valores diretamente ou trabalhe em uma cópia em outra planilha.',
+    'Uma Tabela Dinâmica lê seus dados desta planilha — é possível inserir linhas aqui, mas não colunas nem células, e nada pode ser excluído. Altere os valores diretamente ou trabalhe em uma cópia em outra planilha.',
   appSaveErrPivotSourceShift:
     'Uma Tabela Dinâmica lê seus dados de uma planilha em que linhas ou colunas foram inseridas ou excluídas — isso não pode ser salvo. Desfaça essas alterações e depois salve.',
   appSaveSerializeFailed:
@@ -399,6 +399,7 @@ export const pt = {
   appPictureInserted: 'Imagem inserida — gravada no arquivo ao salvar (⌘S).',
   appTableNeedsRows:
     'Uma tabela precisa de uma linha de cabeçalho e pelo menos uma linha de dados.',
+  appTableTotalsRow: 'Não é possível excluir nem mover a linha de totais de uma tabela.',
   appTableTooWide: 'Uma tabela pode ter no máximo 1.000 colunas.',
   appTableNameUsed:
     'Já existe uma tabela ou um nome definido chamado "{name}" nesta pasta de trabalho.',
@@ -643,6 +644,8 @@ export const pt = {
     'Os tópicos de comentários editados foram salvos como anotações, sem as datas e a marca “resolvido”: {count}',
   appFormulaTooLong:
     'O Excel aceita no máximo 8.192 caracteres em uma fórmula. Esta não foi inserida.',
+  appFormulaNoTable:
+    'Aqui, uma coluna entre [ ] precisa do nome da sua tabela, como em Items[@Cost]. A fórmula foi inserida como texto.',
   appCellTextCut:
     'O Excel comporta no máximo 32.767 caracteres em uma célula. O texto foi cortado nesse ponto, e as formatações dentro dele foram deixadas de fora.',
   appHfTooLong:

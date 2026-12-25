@@ -147,6 +147,8 @@ export default {
   pitchOutOfRange: 'Die noot zou buiten het speelbare bereik vallen.',
   tempoRange: 'Het tempo moet tussen {min} en {max} liggen.',
   pasteCut: 'Het plakken stopte aan het einde van de sectie; de rest van de clip is weggelaten.',
+  lyricsCut:
+    'Het spoor heeft geen noten meer voor de songtekst; de rest van de woorden is weggelaten.',
   timeSigRemoved:
     'Noten die niet meer in de nieuwe maatsoort passen, zijn verwijderd: {count}. Met Ongedaan maken komen ze terug.',
   editRefused: 'Die wijziging kan niet worden uitgevoerd.',

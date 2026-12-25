@@ -141,6 +141,7 @@ export default {
   pitchOutOfRange: '이 음은 연주 가능한 음역을 벗어납니다.',
   tempoRange: '템포는 {min}에서 {max} 사이여야 합니다.',
   pasteCut: '붙여넣기가 구간 끝에서 멈췄습니다. 클립의 나머지는 제외되었습니다.',
+  lyricsCut: '트랙에 가사를 넣을 음표가 더 없어 나머지 가사는 제외되었습니다.',
   timeSigRemoved:
     '새 박자표에 맞지 않게 된 음표를 제거했습니다: {count}개. 실행 취소하면 되돌릴 수 있습니다.',
   editRefused: '변경할 수 없습니다.',

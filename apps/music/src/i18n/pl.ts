@@ -149,6 +149,7 @@ export default {
   tempoRange: 'Tempo musi mieścić się w zakresie od {min} do {max}.',
   pasteCut:
     'Wklejanie zatrzymało się na końcu sekcji; reszta skopiowanego fragmentu została pominięta.',
+  lyricsCut: 'Na ścieżce nie ma już nut dla tekstu piosenki; pozostałe słowa pominięto.',
   timeSigRemoved:
     'Usunięto nuty, które nie mieszczą się już w nowym metrum: {count}. Cofnięcie przywraca je.',
   editRefused: 'Nie udało się wprowadzić tej zmiany.',

@@ -165,7 +165,7 @@ export default {
     '{count, plural, one {Tato verze neumí přehrát # zvuk v projektu. Jeho klipy zde zůstávají tiché.} few {Tato verze neumí přehrát # zvuky v projektu. Jejich klipy zde zůstávají tiché.} many {Počet zvuků v projektu, které tato verze neumí přehrát: #. Jejich klipy zde zůstávají tiché.} other {Tato verze neumí přehrát # zvuků v projektu. Jejich klipy zde zůstávají tiché.}}',
   mixTooLong: 'Tento projekt je příliš dlouhý na smíchání v paměti.',
   infoNotWritten: 'Informace o dokumentu nelze do tohoto souboru zapsat: {reason}',
-  infoDropped: 'Tento formát nepodporuje následující pole: {fields}. Soubor byl uložen bez nich.',
+  infoDropped: 'Do souboru nebylo zapsáno: {fields}.',
   shortcuts: 'Klávesové zkratky',
   scPlayPause: 'Přehrát nebo pozastavit',
   scMoveCursor: 'Posunout kurzor',

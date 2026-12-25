@@ -166,7 +166,7 @@ export default {
     '{count, plural, other {このバージョンで再生できない音声が#件あります。それらを使うクリップはここでは無音になります。}}',
   mixTooLong: 'プロジェクトが長すぎるため、メモリ内でミックスできません。',
   infoNotWritten: 'このファイルに文書情報を書き込めませんでした：{reason}',
-  infoDropped: 'この形式では{fields}を保持できないため、それらを除いてファイルに書き込みました。',
+  infoDropped: '次の項目はファイルに書き込まれませんでした：{fields}。',
   shortcuts: 'キーボードショートカット',
   scPlayPause: '再生または一時停止',
   scMoveCursor: 'カーソルを移動',
