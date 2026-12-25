@@ -2805,7 +2805,7 @@ Vitest, tsc and the CLI build resolve those as before.
 - **Which packages.** The list is `PUBLISHABLE` in `tools/pack-packages.mjs`: `zip-gate`,
   `agent-core`, `bridge-protocol`, `ooxml-repair`, `platform`, `pptx-engine`,
   `pptx-render`, `docx-engine`, `pptx-ops`, `pipelines`, `xlsx-gateway`, `gladformat` and `music-core`.
-  `platform` is in it only as a dependency of `xlsx-gateway` and `music-core`,
+  `platform` is in it only as a dependency of `xlsx-gateway`, `docx-engine` and `music-core`,
   and `gladformat` only as a dependency of `music-core`. `music-core`
   needs its synthesizer data (`packages/music-core/models`) only to render sound; the data
   is not in the package, and the caller passes it with `setDataSource`. A package
