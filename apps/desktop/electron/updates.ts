@@ -365,9 +365,15 @@ export class Updates {
       const signed = await this.request(() => this.options.fetchSignature(url)).catch(
         (error: unknown) => console.error(`GladOffice: no update signature at ${url}`, error),
       )
-      // without one the addon's check fails and deletes the download
+      // without one the addon's check fails and deletes the file it checked
       if (signed) writeFileSync(signature, signed)
-      await addon.updatesVerify(file, signature, version, this.options.key)
+      await addon
+        .updatesVerify(file, signature, version, this.options.key)
+        .catch((error: unknown) => {
+          // an AppImage's check read the copy: the refused download goes too
+          rmSync(download, { force: true })
+          throw error
+        })
       this.ready = { version, file }
       this.installAtQuit = restart
       status = { state: 'ready', version }
