@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type {
   BorderPatch,
   CellFormatPatch,
@@ -9,7 +11,7 @@ import type {
   LayoutOperation,
   SortRangeOperation,
   StructuralOperation,
-} from './workbook-dsl'
+} from '../glad/workbook-dsl'
 import type { SheetVisual } from './chart-visual'
 
 export type CellScalar = string | number | boolean | null

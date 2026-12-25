@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import {
   copyTargetBounds,
   expandToPrimitiveOps,
@@ -17,7 +19,7 @@ import {
   type StyleColorInput,
   type LayoutOperation,
   type StructuralOperation,
-} from './workbook-dsl'
+} from '../glad/workbook-dsl'
 import {
   fillDisplayColor,
   normalizeStyleColor,

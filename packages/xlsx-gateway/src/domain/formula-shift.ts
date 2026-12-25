@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
 import { columnIndex, columnLabel } from './cell-address'
-import type { StructuralOperation } from './workbook-dsl'
+import type { StructuralOperation } from '../glad/workbook-dsl'
 
 /**
  * Rewrites A1-style references in a formula after rows/columns shift, the way

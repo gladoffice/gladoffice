@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { allowedByValueFilter, matchesLabelFilter, type PivotFilterDef } from './pivot-filters'
 import { evaluatePivotFormula, parsePivotFormula } from './pivot-formula'
 import { groupValue, type PivotFieldGrouping } from './pivot-grouping'
@@ -10,7 +12,7 @@ import {
   type PivotAggregation,
   type PivotShowDataAs,
 } from './pivot-value-modes'
-import type { AddPivotOperation } from './workbook-dsl'
+import type { AddPivotOperation } from '../glad/workbook-dsl'
 
 export type PivotScalar = string | number | boolean | null
 

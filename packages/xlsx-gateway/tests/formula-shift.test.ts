@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import {
   offsetFormulaRefs,
@@ -5,7 +7,7 @@ import {
   shiftIndex,
   shiftSpecForOp,
 } from '../src/domain/formula-shift'
-import type { StructuralOperation } from '../src/domain/workbook-dsl'
+import type { StructuralOperation } from '../src/glad/workbook-dsl'
 import { applyDefinedNamesState } from '../src/gateway/xlsx-defined-names'
 import { spillsDynamicArray, withFutureFunctionMarkers } from '../src/gateway/future-functions'
 
