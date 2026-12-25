@@ -81,6 +81,8 @@ const glad = {
     'packages/artboard/src/export/pptx-pages.ts': export_,
     'packages/artboard/src/components/dialogs/export-formats.ts': export_,
     'packages/artboard/src/library-insert.ts': 'what a library inserts',
+    'packages/pdf-text/src/subset.ts':
+      'cuts a font no save has embedded before, 195 KB: made offline, a save leaves it a name',
     ...fontkit,
   },
   never: notText,
