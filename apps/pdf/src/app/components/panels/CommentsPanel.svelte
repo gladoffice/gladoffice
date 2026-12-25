@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { Reply, Trash2 } from 'lucide';
   import { ANNOT, type AnnotationInfo } from '@/engine/pdfium/annots';
   import { fromPdfDate } from '@/engine/pdfium/metadata';
@@ -43,16 +44,26 @@
     groups.reduce((n, g) => n + g.items.filter((a) => !a.inReplyTo).length, 0),
   );
   const when = (s: string) => fromPdfDate(s)?.toLocaleString(lang()) ?? '';
-  async function submitReply(pageIndex: number, a: AnnotationInfo) {
+  let panel: HTMLElement;
+  /** after a field closed by the keyboard: back to the control of its comment that opened it */
+  async function backTo(pageIndex: number, index: number, control: string) {
+    await tick();
+    panel
+      .querySelector<HTMLElement>(`[data-testid="comment-${pageIndex}-${index}"] ${control}`)
+      ?.focus();
+  }
+  async function submitReply(pageIndex: number, a: AnnotationInfo, keyboard: boolean) {
     const text = draft.trim();
     replyTo = null;
     draft = '';
+    // after a mouse press a later Space must run nothing
+    if (keyboard) await backTo(pageIndex, a.index, '.reply-link');
     if (text) await annotationActions.reply(pageIndex, a.index, text);
   }
 </script>
 
 <!-- Every annotation in the document, grouped by page, with replies. -->
-<div class="comments" data-testid="comments-panel">
+<div class="comments" data-testid="comments-panel" bind:this={panel}>
   <div class="comment-count">
     {t('comments.count', { count: total })}
   </div>
@@ -91,9 +102,17 @@
                 {@attach (input) => input.focus()}
                 data-testid="comment-editor"
                 class="comment-editor"
+                aria-label={t('comments.contents')}
                 defaultValue={a.contents}
                 onclick={(event) => event.stopPropagation()}
+                onkeydown={(event) => {
+                  if (event.key !== 'Escape' || isComposing(event)) return;
+                  editing = null;
+                  void backTo(g.pageIndex, a.index, '.note-text');
+                }}
                 onblur={(event) => {
+                  // Escape gave the text up: its field also blurs as it goes
+                  if (editing !== a.name) return;
                   editing = null;
                   if (event.currentTarget.value !== a.contents)
                     void annotationActions.update(g.pageIndex, a.index, {
@@ -152,16 +171,20 @@
                   oninput={(event) => (draft = event.currentTarget.value)}
                   onkeydown={(event) => {
                     if (isComposing(event)) return;
-                    if (event.key === 'Enter') void submitReply(g.pageIndex, a);
-                    if (event.key === 'Escape') replyTo = null;
+                    if (event.key === 'Enter') void submitReply(g.pageIndex, a, true);
+                    if (event.key === 'Escape') {
+                      replyTo = null;
+                      void backTo(g.pageIndex, a.index, '.reply-link');
+                    }
                   }}
                   placeholder={t('comments.replyPlaceholder')}
+                  aria-label={t('comments.replyPlaceholder')}
                 />
                 <button
                   type="button"
                   class="reply-submit"
                   data-command="comments.reply.submit"
-                  onclick={() => void submitReply(g.pageIndex, a)}
+                  onclick={(event) => void submitReply(g.pageIndex, a, event.detail === 0)}
                   data-testid="reply-submit">{t('comments.reply')}</button
                 >
               </div>

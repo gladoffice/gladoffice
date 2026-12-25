@@ -141,6 +141,7 @@ export default {
   pitchOutOfRange: 'Nốt đó sẽ nằm ngoài âm vực cho phép.',
   tempoRange: 'Nhịp độ phải nằm trong khoảng từ {min} đến {max}.',
   pasteCut: 'Thao tác dán đã dừng ở cuối đoạn; phần còn lại của nội dung đã sao chép bị bỏ qua.',
+  lyricsCut: 'Rãnh không còn nốt nào cho lời bài hát; phần lời còn lại đã bị bỏ qua.',
   timeSigRemoved:
     'Các nốt không còn vừa với số chỉ nhịp mới đã bị xóa: {count}. Hoàn tác sẽ khôi phục lại.',
   editRefused: 'Không thể thực hiện thay đổi đó.',

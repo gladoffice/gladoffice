@@ -42,6 +42,7 @@ const size = (editor: { state: { doc: { firstChild: unknown } } }) =>
 
 it.each([
   ['shrink-font', 'Comma', ',', { shiftKey: true }, 22],
+  ['Dvorak shrink-font', 'KeyW', '<', { shiftKey: true }, 22],
   ['grow-font-1pt', 'BracketRight', ']', {}, 26],
   ['shrink-font-1pt', 'BracketLeft', '[', {}, 22],
 ] as const)(
@@ -61,6 +62,7 @@ it.each([
   ['superscript', 'Period', '.', {}, 'superscript'],
   ['superscript', 'Equal', '+', { shiftKey: true }, 'superscript'],
   ['subscript', 'Comma', ',', {}, 'subscript'],
+  ['Dvorak superscript', 'KeyE', '.', {}, 'superscript'],
 ] as const)(
   'Docs %s key %s toggles the vertical alignment of the selection',
   async (_id, code, key, extra, vertAlign) => {

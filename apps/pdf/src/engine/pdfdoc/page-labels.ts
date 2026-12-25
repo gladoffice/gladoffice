@@ -29,6 +29,8 @@ export function keepLabels(doc: PdfDocument): PageLabels {
  * `at` on, the labels of their originals.
  */
 export function copyLabels(doc: PdfDocument, src: PdfDocument, pages: number[]) {
+  // pages without labels are numbered as they stand now: some may have gone or moved since
+  if (!doc.pageLabels?.used) doc.pageLabels = undefined;
   const [to, from] = [keepLabels(doc), keepLabels(src)];
   const copied = pages.map((page) => from.names.get(objectOf(src, page)) ?? '');
   return (at: number): void => {

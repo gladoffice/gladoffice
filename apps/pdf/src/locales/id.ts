@@ -225,6 +225,8 @@ export default {
   'dialogs.error.invalidFile': '"{name}" bukan file PDF yang valid.',
   'dialogs.error.unsupportedSecurity':
     '"{name}" menggunakan penangan keamanan yang tidak didukung.',
+  'dialogs.error.unsupportedKey':
+    'ID digital ini menggunakan kunci yang tidak didukung. Gunakan ID dengan kunci RSA.',
   'dialogs.error.outOfMemory':
     '"{name}" terlalu besar untuk dibuka dengan memori yang tersedia. Tutup tab lain lalu coba lagi.',
   'dialogs.error.tooLarge':
@@ -794,6 +796,10 @@ export default {
   'convert.pageProgress': 'Halaman {page} dari {total}',
   'convert.scannedNotice':
     'Sebagian besar halaman adalah gambar hasil pindaian, sehingga tetap berupa gambar di file baru. Jalankan OCR terlebih dahulu untuk mendapatkan teks yang dapat diedit.',
+  'convert.pagesAsImages':
+    'Dikonversi menjadi gambar, bukan teks yang dapat diedit: halaman {pages}',
+  'convert.pagesLeftOut':
+    'Tidak dikonversi menjadi sel: halaman {pages}. Jika suatu halaman adalah hasil pindaian, jalankan OCR terlebih dahulu.',
   'convert.noImages': 'Gambar tidak ditemukan',
   'imageTools.crop': 'Pangkas gambar',
   'imageTools.cutout': 'Hapus latar belakang',

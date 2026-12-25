@@ -459,6 +459,8 @@ export const ru = {
   appReplacePlaceholder: 'Заменить на',
   appReplace: 'Заменить',
   appReplaceAll: 'Заменить все',
+  appReplacedCount: 'Заменено: {count}.',
+  appStillElsewhere: 'Еще есть в других местах: {places}.',
   appUseWildcards: 'Подстановочные знаки (? * [ ] < >)',
   appUseRegex: 'Регулярные выражения',
   appMatchWidth: 'Различать полу-/полноширинные',

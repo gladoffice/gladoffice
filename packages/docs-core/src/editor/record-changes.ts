@@ -9,6 +9,7 @@ import { ReplaceAroundStep, ReplaceStep, type Step } from '@tiptap/pm/transform'
 import {
   formatSnapshot,
   isParagraph,
+  isFromFile,
   joinedAnchors,
   markRevision,
   PARAGRAPH_ANCHORS,
@@ -69,6 +70,8 @@ interface Item {
   own?: Item
   /** made by this edit */
   fresh?: boolean
+  /** an own mark whose anchors went to the old one it was put in front of */
+  bare?: boolean
 }
 
 interface Flow {
@@ -82,7 +85,7 @@ interface Flow {
 type Attrs = Record<string, unknown>
 
 /** what belongs to a paragraph's mark, whatever a command makes of the paragraph */
-const MARK_ATTRS = ['docxIndex', 'sectionBreak', 'paraMarkIns', 'paraMarkDel', 'pPrChange']
+const MARK_ATTRS = 'docxIndex sectionBreak paraMarkIns paraMarkDel pPrChange pPrRejected'.split(' ')
 /** the properties a paragraph takes on when its end is joined to another's start */
 const PROPERTIES = [...PARAGRAPH_FORMAT_FIELDS, ...PARAGRAPH_STRUCTURE_FIELDS, 'outlineOnly']
 
@@ -458,6 +461,28 @@ export function recordChanges(
     }
   }
 
+  /** An own mark, rejected, joins the next old one: the anchors it holds are that one's. When this
+   *  edit puts another between the two, they go to it now. */
+  function passAnchors(olds: Item[], news: Item[], struck: Map<Item | null, Item[]>) {
+    const nextOf = (items: Item[]) => {
+      const next = items.find(({ kind }) => kind !== 'inline')
+      return next?.kind === 'mark' ? next : undefined
+    }
+    news.forEach((item, i) => {
+      const own = item.kind === 'mark' && item.own
+      if (!own || !PARAGRAPH_ANCHORS.some((name) => own.node.attrs[name]?.length)) return
+      const was = nextOf(olds.filter(({ pos }) => pos > own.pos))
+      const behind = [...news.slice(i + 1), null].flatMap((now) => [
+        ...(struck.get(now) ?? []),
+        ...(now?.match ? [now.match] : now?.kind === 'block' ? [now] : []),
+      ])
+      if (!was || nextOf(behind) === was) return
+      const attrs = { ...was.node.attrs, ...joinedAnchors(own.node, was.node) }
+      was.node = was.node.type.create(attrs, was.node.content)
+      item.bare = true
+    })
+  }
+
   function recordFlow(old: Flow, now: Flow, inCell: boolean) {
     const [olds, news] = align(old, now)
     /** what goes back in front of an item, or at the end */
@@ -473,6 +498,7 @@ export function recordChanges(
       if (gap.length) struck.set(item?.match ?? null, gap)
       gap = []
     }
+    passAnchors(olds, news, struck)
     const anchorsOf = anchorKeeper([...struck.values()].flat(), news)
 
     /** the paragraphs and blocks of what goes back, and the text after its last mark */
@@ -591,11 +617,25 @@ export function recordChanges(
     const result = type.create(next.attrs)
     if (!paragraphPropertiesChanged(old.node, result)) return next
     // the last author's, with the properties before the first change
-    const record = held
-      ? { ...held, author, date, id: undefined }
-      : { old: paragraphSnapshot(old.node) }
-    const back = JSON.stringify(record.old) === JSON.stringify(paragraphSnapshot(result))
-    next.attrs.pPrChange = back ? null : json(record)
+    const before = paragraphSnapshot(old.node)
+    const record = !held
+      ? { old: before }
+      : {
+          ...held,
+          author,
+          date,
+          id: undefined,
+          dateUtc: undefined,
+          ofFile: isFromFile(held) || undefined,
+          over: held.author === author ? held.over : { change: held, now: before },
+        }
+    const isBack = (to: unknown) => JSON.stringify(to) === JSON.stringify(paragraphSnapshot(result))
+    const { over } = record
+    if (over) next.attrs.pPrChange = isBack(over.now) ? JSON.stringify(over.change) : json(record)
+    else if (isBack(record.old)) {
+      next.attrs.pPrChange = null
+      next.attrs.pPrRejected ||= isFromFile(held) || null
+    } else next.attrs.pPrChange = json(record)
     return next
   }
 
@@ -621,7 +661,14 @@ export function recordChanges(
     if (was === is) return
     const held = rprChange!.isInSet(node.marks) as Mark | undefined
     if (!held) tr.addMark(pos, to, rprChange!.create({ author, date, old }))
-    else if (held.attrs.author === author && JSON.stringify(held.attrs.old) === is) {
+    else if (held.attrs.author !== author) {
+      const { old: first, oldRPr } = held.attrs
+      const over = { change: held.attrs, now: old }
+      tr.addMark(pos, to, rprChange!.create({ author, date, old: first, oldRPr, over }))
+    } else if (held.attrs.over) {
+      const { change, now } = held.attrs.over
+      if (JSON.stringify(now) === is) tr.addMark(pos, to, rprChange!.create(change))
+    } else if (JSON.stringify(held.attrs.old) === is) {
       // a change the file holds stays in the run's properties until it is settled
       const style = node.marks.find((mark) => mark.type.name === 'docTextStyle')
       if (!String(style?.attrs.rawRPr ?? '').includes('<w:rPrChange')) tr.removeMark(pos, to, held)
@@ -738,11 +785,10 @@ function anchorKeeper(gone: Item[], news: Item[]) {
     const marks = news.filter(({ kind }) => kind === 'mark')
     // the paragraphs' own first: a copy a split made comes after them
     const source = (item: Item) => (item.match ?? item.own)?.node.attrs[name] ?? []
-    for (const item of marks)
-      held.set(item, {
-        ...held.get(item),
-        [name]: place([...new Set([...(item.node.attrs[name] ?? []), ...source(item)])]),
-      })
+    for (const item of marks) {
+      const names = item.bare ? [] : [...(item.node.attrs[name] ?? []), ...source(item)]
+      held.set(item, { ...held.get(item), [name]: place([...new Set(names)]) })
+    }
   }
   return (item: Item): Attrs => held.get(item) ?? {}
 }

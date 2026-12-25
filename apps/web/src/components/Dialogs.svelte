@@ -126,13 +126,15 @@
 
 <dialog
   id="close-dialog"
+  aria-labelledby="close-title"
+  aria-describedby="close-message"
   class="shell-dialog gladoffice-dialog {kindClass(dialogs.close?.kind)}"
   bind:this={closeDialog}
   onclose={() => dialogs.close?.answer((closeDialog!.returnValue || 'cancel') as CloseAnswer)}
 >
   <form method="dialog">
     <div class="gladoffice-dialog-header">
-      <h2 class="gladoffice-dialog-title">{t('closeTitle')}</h2>
+      <h2 id="close-title" class="gladoffice-dialog-title">{t('closeTitle')}</h2>
       <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
       ></button>
     </div>
@@ -147,13 +149,15 @@
 
 <dialog
   id="save-dialog"
+  aria-labelledby="save-ready-title"
+  aria-describedby="save-ready-message"
   class="shell-dialog gladoffice-dialog {kindClass(dialogs.saveReady?.kind)}"
   bind:this={saveDialog}
   onclose={() => dialogs.saveReady?.cancel()}
 >
   <form method="dialog">
     <div class="gladoffice-dialog-header">
-      <h2 class="gladoffice-dialog-title">{t('saveReadyTitle')}</h2>
+      <h2 id="save-ready-title" class="gladoffice-dialog-title">{t('saveReadyTitle')}</h2>
       <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
       ></button>
     </div>

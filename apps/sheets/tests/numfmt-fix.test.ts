@@ -19,6 +19,11 @@ import {
 
 const NBSP = ' '
 
+it('the grid reads a comma before the decimal point as thousands', () => {
+  // the third argument is Univer's own text
+  expect(fixFormattedValue('#,.#,', 1234567, '1,234.6')).toBe('1.2')
+})
+
 describe('expandAsteriskFill', () => {
   const NBSP_CHAR = ' '
   const ACCOUNTING = '_("$"* #,##0.00_);_("$"* \\(#,##0.00\\);_("$"* "-"??_);_(@_)'

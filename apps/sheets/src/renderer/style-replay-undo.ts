@@ -38,6 +38,7 @@ import {
 import { IActiveDirtyManagerService } from '@univerjs/engine-formula'
 import type { FRange } from '@univerjs/sheets/facade'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
+import { actsFor } from './edit-journal'
 import type { UniverRuntime } from './univer-state'
 
 const STYLE_REPLAY_MUTATION = 'gladoffice.mutation.replay-style'
@@ -68,6 +69,7 @@ function ensureStyleReplayMutation(runtime: UniverRuntime): void {
       type: CommandType.MUTATION,
       handler: (accessor, payload) => {
         const { runs, ...params } = payload as ReplayParams
+        actsFor(params, payload as object)
         const done = accessor
           .get(ICommandService)
           .syncExecuteCommand(SET_RANGE_VALUES_MUTATION, params, { onlyLocal: true })

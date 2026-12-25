@@ -1,22 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { numPoints } from '../glad/chart-values'
-import { placeSheetChild } from '../glad/sheet-children'
 import { Buffer } from 'buffer'
 /// Persists visuals created in the editor (charts for now) as brand-new
 /// OOXML parts: a chart part, a drawing part (created or extended), the
 /// worksheet/drawing relationships, and the [Content_Types].xml overrides.
 
-import {
-  addDefault,
-  addOverride,
-  addRelationship,
-  readDefaultExtensions,
-  readOverrides,
-  readRelationships,
-} from '@gladoffice/ooxml-repair/opc'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { nextFreeRelationshipId } from './xlsx-sheets'
+import * as ours from '../glad/chart-values'
+import * as parts from '../glad/package-parts'
+import { GLAD } from '../glad/switch'
 
 export class VisualAddError extends Error {}
 
@@ -297,19 +290,39 @@ export async function ensureSheetDrawing(
   return { path: drawingPath }
 }
 
+/// `<drawing>` sits near the end of CT_Worksheet — before the trailing
+/// optional members if any of them are present.
+const AFTER_DRAWING_ELEMENTS = [
+  'legacyDrawing',
+  'legacyDrawingHF',
+  'picture',
+  'oleObjects',
+  'controls',
+  'webPublishItems',
+  'tableParts',
+  'extLst',
+] as const
+
 async function insertWorksheetDrawingElement(
   pkg: MutablePackage,
   worksheetPath: string,
   relId: string,
   touchedEntries: Set<string>,
 ): Promise<void> {
+  if (GLAD) return parts.insertWorksheetDrawingElement(pkg, worksheetPath, relId, touchedEntries)
   let xml = await pkg.readText(worksheetPath)
   if (/<drawing[\s/>]/.test(xml)) {
     throw new VisualAddError(`${worksheetPath} already has a drawing element but no drawing rel.`)
   }
-  xml = ensureRelationshipNamespace(xml, worksheetPath)
+  xml = ensureRelationshipNamespace(xml)
   const element = `<drawing r:id="${escapeXmlAttribute(relId)}"/>`
-  pkg.write(worksheetPath, placeSheetChild(xml, 'drawing', element))
+  let insertAt = xml.lastIndexOf('</worksheet>')
+  if (insertAt < 0) throw new VisualAddError(`${worksheetPath} has no closing worksheet tag.`)
+  for (const name of AFTER_DRAWING_ELEMENTS) {
+    const match = xml.search(new RegExp(`<${name}[\\s/>]`))
+    if (match >= 0 && match < insertAt) insertAt = match
+  }
+  pkg.write(worksheetPath, xml.slice(0, insertAt) + element + xml.slice(insertAt))
   touchedEntries.add(worksheetPath)
 }
 
@@ -926,6 +939,11 @@ function strPoints(values: readonly string[]): string {
     .join('')
 }
 
+function numPoints(values: readonly number[], blanks?: readonly number[]): string {
+  if (GLAD) return ours.numPoints(values, blanks)
+  return values.map((value, i) => `<c:pt idx="${i}"><c:v>${String(value)}</c:v></c:pt>`).join('')
+}
+
 // ---- package plumbing ----
 
 /// Next free `<prefix>N<suffix>` path, scanning current entries (including
@@ -970,9 +988,13 @@ export function relativeTarget(fromPart: string, toPart: string): string {
 }
 
 function matchRelationship(relsXml: string, type: string): { id: string; target: string } | null {
-  // read as XML: either quote, any prefix, end tags, decoded values
-  for (const { id, target, type: relType } of readRelationships(relsXml)) {
-    if (relType === type && id && target) return { id, target }
+  if (GLAD) return parts.matchRelationship(relsXml, type)
+  for (const match of relsXml.matchAll(/<Relationship\b[^>]*\/?>(?:<\/Relationship>)?/g)) {
+    const tag = match[0]
+    if (!tag.includes(`Type="${type}"`)) continue
+    const id = /\bId=(["'])([^"']+)\1/.exec(tag)?.[2]
+    const target = /\bTarget=(["'])([^"']+)\1/.exec(tag)?.[2]
+    if (id && target) return { id, target }
   }
   return null
 }
@@ -1024,16 +1046,20 @@ export async function appendRelationship(
   target: string,
   targetMode?: 'External',
 ): Promise<string> {
+  if (GLAD) return parts.appendRelationship(pkg, relsPath, type, target, targetMode)
   const exists = await pkg.has(relsPath)
-  const xml = exists ? await pkg.readText(relsPath) : undefined
-  const id = nextFreeRelationshipId(xml ?? '')
-  let patched: string
-  try {
-    // inside the root, with its prefix (@gladoffice/ooxml-repair/opc)
-    patched = addRelationship(xml, { id, type, target, external: targetMode === 'External' })
-  } catch {
-    throw new VisualAddError(`${relsPath} is not a relationships part.`)
-  }
+  const xml = exists
+    ? await pkg.readText(relsPath)
+    : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '</Relationships>'
+  const id = nextFreeRelationshipId(xml)
+  const element =
+    `<Relationship Id="${id}" Type="${escapeXmlAttribute(type)}" ` +
+    `Target="${escapeXmlAttribute(target)}"${targetMode ? ` TargetMode="${targetMode}"` : ''}/>`
+  const closeAt = xml.lastIndexOf('</Relationships>')
+  if (closeAt < 0) throw new VisualAddError(`${relsPath} is not a relationships part.`)
+  const patched = xml.slice(0, closeAt) + element + xml.slice(closeAt)
   if (exists) pkg.write(relsPath, patched)
   else pkg.add(relsPath, patched)
   return id
@@ -1046,14 +1072,16 @@ export async function registerContentTypeDefault(
   contentType: string,
   touchedEntries: Set<string>,
 ): Promise<void> {
+  if (GLAD) return parts.registerContentTypeDefault(pkg, extension, contentType, touchedEntries)
   const path = '[Content_Types].xml'
   const xml = await pkg.readText(path)
-  if (readDefaultExtensions(xml).has(extension.toLowerCase())) return
-  try {
-    pkg.write(path, addDefault(xml, extension, contentType))
-  } catch {
-    throw new VisualAddError('[Content_Types].xml is malformed.')
-  }
+  if (new RegExp(`<Default[^>]*Extension="${extension}"`, 'i').test(xml)) return
+  const closeAt = xml.lastIndexOf('</Types>')
+  if (closeAt < 0) throw new VisualAddError('[Content_Types].xml is malformed.')
+  const element =
+    `<Default Extension="${escapeXmlAttribute(extension)}" ` +
+    `ContentType="${escapeXmlAttribute(contentType)}"/>`
+  pkg.write(path, xml.slice(0, closeAt) + element + xml.slice(closeAt))
   touchedEntries.add(path)
 }
 
@@ -1063,15 +1091,17 @@ export async function registerContentTypeOverride(
   contentType: string,
   touchedEntries: Set<string>,
 ): Promise<void> {
+  if (GLAD) return parts.registerContentTypeOverride(pkg, partPath, contentType, touchedEntries)
   const path = '[Content_Types].xml'
   const xml = await pkg.readText(path)
-  const wanted = partPath.toLowerCase()
-  if (readOverrides(xml).some((override) => override.partName.toLowerCase() === wanted)) return
-  try {
-    pkg.write(path, addOverride(xml, partPath, contentType))
-  } catch {
-    throw new VisualAddError('[Content_Types].xml is malformed.')
-  }
+  const partName = `/${partPath}`
+  if (xml.includes(`PartName="${partName}"`)) return
+  const closeAt = xml.lastIndexOf('</Types>')
+  if (closeAt < 0) throw new VisualAddError('[Content_Types].xml is malformed.')
+  const element =
+    `<Override PartName="${escapeXmlAttribute(partName)}" ` +
+    `ContentType="${escapeXmlAttribute(contentType)}"/>`
+  pkg.write(path, xml.slice(0, closeAt) + element + xml.slice(closeAt))
   touchedEntries.add(path)
 }
 
@@ -1079,6 +1109,6 @@ export function escapeXmlText(input: string): string {
   return input.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-function escapeXmlAttribute(input: string): string {
+export function escapeXmlAttribute(input: string): string {
   return escapeXmlText(input).replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 }

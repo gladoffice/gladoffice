@@ -124,16 +124,32 @@ test('Home music search submits from its inset button and Enter into the library
   await expect(words).toHaveValue('')
 })
 
-test('Home music search shrinks beside See all on a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto('/')
-  const heading = page.locator('[data-home-section="music"] .home-music-heading')
-  await expect(heading.locator('[data-see-all]')).toHaveText(/\d/)
-  const [field, seeAll] = await Promise.all([
-    page.locator('.music-search').boundingBox(),
-    heading.locator('[data-see-all]').boundingBox(),
-  ])
-  expect(Math.abs(field!.y + field!.height / 2 - (seeAll!.y + seeAll!.height / 2))).toBeLessThan(6)
-  expect(seeAll!.x + seeAll!.width).toBeLessThanOrEqual(375)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+test('Home searches take a row of their own on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const lang of ['en', 'ru']) {
+    await page.addInitScript((code) => localStorage.setItem('gladoffice.ui.language', code), lang)
+    await page.goto('/')
+    for (const name of ['templates', 'music']) {
+      const section = page.locator(`section[data-home-section="${name}"]`)
+      const link = section.locator('[data-see-all]')
+      await expect(link).toHaveText(/\d/)
+      const [field, seeAll] = await Promise.all([
+        section.getByRole('searchbox').boundingBox(),
+        link.boundingBox(),
+      ])
+      expect(field!.width, `${lang} ${name}`).toBeGreaterThan(300)
+      expect(field!.x).toBeGreaterThanOrEqual(0)
+      expect(field!.x + field!.width).toBeLessThanOrEqual(390)
+      expect(seeAll!.y).toBeGreaterThanOrEqual(field!.y + field!.height)
+      expect(seeAll!.x).toBeGreaterThanOrEqual(0)
+      expect(seeAll!.x + seeAll!.width).toBeLessThanOrEqual(390)
+    }
+    // the section holds its rows, so its strip stays clear of the recent files under it
+    const music = page.locator('section[data-home-section="music"]')
+    await expect(music.locator('li').first()).toBeAttached()
+    expect(
+      await music.evaluate((section) => section.scrollHeight - section.clientHeight),
+    ).toBeLessThanOrEqual(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  }
 })

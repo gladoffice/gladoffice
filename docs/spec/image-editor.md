@@ -3647,7 +3647,11 @@ second layer says so too`).
   width and height. It is one undo step, named as its row, through the same step that
   changes the picture's size (`doc.resize`, as Crop and Image size); undo and redo bring the
   pixels and the size back exactly. The selection turns or mirrors with the image, so it
-  still covers the same pixels; undo brings back the selection the step started with. A
+  still covers the same pixels; undo brings back the selection the step started with. A text
+  layer's source goes with its pixels in the same step, as it does through a crop, Fit canvas,
+  Canvas size and Rotate by angle…, so its next edit and a saved PSD's type layer stand where the
+  picture shows the lettering (`src/size/map-texts.ts`; `tests/map-texts.test.ts`: `… stands in the
+saved PSD where the picture shows it`). A
   pending edit (a Move frame, a text box, a crop, a mode) is applied first, as Enter would.
   The turn is lossless (whole pixels moved, no resampling) and loads on use
   (`src/size/turn.ts`); the AI's `flip` and `rotate` ops use the same code (`rotate`'s

@@ -201,6 +201,7 @@
       bind:this={strip}
       class="tablist"
       role="tablist"
+      aria-label={t(`ribbon.tabs.${tab}`)}
       tabindex="-1"
       onkeydown={(event) =>
         tabListKeydown(

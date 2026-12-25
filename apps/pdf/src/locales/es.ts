@@ -225,6 +225,8 @@ export default {
   'dialogs.error.invalidFile': '"{name}" no es un archivo PDF válido.',
   'dialogs.error.unsupportedSecurity':
     '"{name}" usa un controlador de seguridad que no es compatible.',
+  'dialogs.error.unsupportedKey':
+    'Este ID digital usa una clave que no es compatible. Usa uno con una clave RSA.',
   'dialogs.error.outOfMemory':
     '"{name}" es demasiado grande para abrirse con la memoria disponible. Cierra otras pestañas e inténtalo de nuevo.',
   'dialogs.error.tooLarge':
@@ -797,6 +799,9 @@ export default {
   'convert.pageProgress': 'Página {page} de {total}',
   'convert.scannedNotice':
     'La mayoría de las páginas son imágenes escaneadas, por lo que seguirán siendo imágenes en el nuevo archivo. Ejecuta OCR primero para obtener texto editable.',
+  'convert.pagesAsImages': 'Convertido en imágenes, no en texto editable: página {pages}',
+  'convert.pagesLeftOut':
+    'No se ha convertido en celdas: página {pages}. Si una página es un escaneo, ejecuta OCR primero.',
   'convert.noImages': 'No se encontraron imágenes',
   'imageTools.crop': 'Recortar imagen',
   'imageTools.cutout': 'Quitar fondo',

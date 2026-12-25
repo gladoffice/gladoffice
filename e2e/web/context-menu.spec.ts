@@ -74,7 +74,9 @@ const custom: {
   {
     kind: 'sheets',
     open: () => (page) => page.locator('.create-card.sheets').click(),
-    target: '#univer-container canvas',
+    // the grid's own canvas: the first one of the page is the formula bar's
+    target: '#univer-container canvas[id^="univer-sheet-main-canvas"]',
+    at: () => ({ x: 160, y: 80 }),
     item: 'Copy',
   },
 ]
@@ -84,8 +86,11 @@ for (const item of custom) {
     await item.open()(page)
     const frame = await editor(page, item.kind)
     await page.waitForTimeout(1000)
+    // the ribbon may hold the same words, hidden or shown
+    const entries = frame.getByText(item.item, { exact: true }).filter({ visible: true })
+    const before = await entries.count()
     expect(await rightClick(page, frame, item.target, [], item.at)).toBe(true)
-    await expect(frame.getByText(item.item, { exact: true }).first()).toBeVisible()
+    await expect.poll(() => entries.count()).toBeGreaterThan(before)
   })
 }
 

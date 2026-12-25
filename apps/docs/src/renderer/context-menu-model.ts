@@ -11,7 +11,6 @@ import {
   deleteRow,
   deleteTable,
   mergeCells,
-  splitCell,
 } from '@tiptap/pm/tables'
 import type { Lang, Params } from '@gladoffice/i18n'
 import type { TextboxDisplay } from '@gladoffice/docx-engine'
@@ -235,8 +234,10 @@ export function contextMenuItems(
     edit('paragraph', 'appParagraphMenu', { shortcut: '⌥⌘M', run: props.onParagraphDialog }),
   )
   if (inTableOrSelected(editor.state)) {
+    // the commands know the outer table alone, which is not the one under the pointer
+    const disabled = menu.nestedTable !== undefined
     const tableAction = (id: string, key: StringKey, command: Command) =>
-      edit(id, key, { run: () => runTable(command) })
+      edit(id, key, { disabled, run: () => runTable(command) })
     const insert: ContextMenuItem[] = [
       tableAction('insertAbove', 'ribbonInsertAbove', addRowBefore),
       tableAction('insertBelow', 'ribbonInsertBelow', addRowAfter),
@@ -246,16 +247,26 @@ export function contextMenuItems(
     const deletion: ContextMenuItem[] = [
       tableAction('deleteRow', 'ribbonDeleteRow', deleteRow),
       tableAction('deleteColumn', 'ribbonDeleteColumn', deleteColumn),
-      tableAction('deleteTable', 'ribbonDeleteTable', deleteTable),
+      menu.nestedTable === undefined
+        ? edit('deleteTable', 'ribbonDeleteTable', { run: () => runTable(deleteTable) })
+        : edit('deleteTable', 'ribbonDeleteTable', {
+            disabled: menu.nestedTable < 0,
+            run: () => {
+              const at = menu.nestedTable!
+              editor.view.dispatch(editor.state.tr.delete(at, at + 1))
+            },
+          }),
     ]
     if (props.onTableDialog) {
       insert.push(
         edit('insertCells', 'ribbonInsertCells', {
+          disabled,
           run: () => props.onTableDialog?.('insertCells'),
         }),
       )
       deletion.push(
         edit('deleteCells', 'ribbonDeleteCells', {
+          disabled,
           run: () => props.onTableDialog?.('deleteCells'),
         }),
       )
@@ -277,23 +288,24 @@ export function contextMenuItems(
         ),
       }),
       edit('mergeCells', 'ribbonMergeCells', {
-        disabled: !mergeCells(editor.state),
+        disabled: disabled || !mergeCells(editor.state),
         run: () => runTable(mergeCells),
       }),
       edit('splitCells', 'ribbonSplitCellsDialog', {
+        disabled,
         run: () => {
           enterFirstTableCell(editor)
-          if (props.onTableDialog) props.onTableDialog('splitCells')
-          else runTable(splitCell)
+          props.onTableDialog?.('splitCells')
         },
       }),
       edit('splitTable', 'ribbonSplitTable', {
-        disabled: !splitTableAtSelection()(editor.state),
+        disabled: disabled || !splitTableAtSelection()(editor.state),
         run: () => runTable(splitTableAtSelection()),
       }),
       edit('tableDistribute', 'ribbonDistribute', {
         children: [
           edit('distributeRows', 'ribbonDistributeRows', {
+            disabled,
             run: () => {
               enterFirstTableCell(editor)
               distributeRowsEvenly(editor.view)
@@ -335,6 +347,7 @@ export function contextMenuItems(
     if (props.onTableDialog)
       items.push(
         edit('tableProperties', 'ribbonTableProperties', {
+          disabled,
           run: () => {
             enterFirstTableCell(editor)
             props.onTableDialog?.('properties')

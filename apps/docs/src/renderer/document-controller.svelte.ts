@@ -260,7 +260,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
   }
 
-  const view = createDocumentView(st, panels, ed, layout, agent, ribbon)
+  const view = createDocumentView(st, panels, ed, hf, layout, agent, ribbon)
   const own = {
     serializeDocument,
     captureSaveReceipt,
@@ -384,9 +384,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get revisionDisplay() {
       return panels.revisionDisplay
     },
-    get delSectBreaks() {
-      return panels.delSectBreaks
-    },
+    sectionEnds: hf.sectionEnds,
     get protection() {
       return panels.protection
     },
@@ -726,6 +724,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get onDocClick() {
       return events.onDocClick
     },
+    onDocMouseDown: events.onDocMouseDown,
     get onDocContextMenu() {
       return events.onDocContextMenu
     },

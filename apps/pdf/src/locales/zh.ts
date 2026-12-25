@@ -218,6 +218,7 @@ export default {
   'dialogs.error.title': '出了点问题',
   'dialogs.error.invalidFile': '“{name}”不是有效的PDF文件。',
   'dialogs.error.unsupportedSecurity': '“{name}”使用了不受支持的安全处理程序。',
+  'dialogs.error.unsupportedKey': '此数字身份使用的密钥不受支持。请使用带RSA密钥的数字身份。',
   'dialogs.error.outOfMemory': '“{name}”太大，可用内存不足，无法打开。请关闭其他标签页后重试。',
   'dialogs.error.tooLarge':
     '结果文件过大，无法保存，因此未做任何更改。请拆分此PDF，然后分别处理各部分。',
@@ -761,6 +762,8 @@ export default {
   'convert.pageProgress': '第{page}页，共{total}页',
   'convert.scannedNotice':
     '大部分页面是扫描图像，在新文件中仍会保留为图像。请先运行OCR以获得可编辑的文字。',
+  'convert.pagesAsImages': '以下页面已转换为图像，而非可编辑文字：第{pages}页',
+  'convert.pagesLeftOut': '以下页面未转换为单元格：第{pages}页。如果某页是扫描件，请先运行OCR。',
   'convert.noImages': '未找到图片',
   'imageTools.crop': '裁剪图片',
   'imageTools.cutout': '去背景（抠图）',

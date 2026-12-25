@@ -793,7 +793,8 @@
   }
   .pe-notices {
     position: absolute;
-    inset-inline-start: 50%;
+    /* not inset-inline-start: the translate below has one direction in every language */
+    left: 50%;
     bottom: 12px;
     transform: translateX(-50%);
     display: flex;

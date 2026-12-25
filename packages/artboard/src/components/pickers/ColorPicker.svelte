@@ -52,11 +52,11 @@
     onPattern?: (pattern: PatternFill | null) => void
     /** a procedural texture fill; with `onTexture` the picker offers the Texture tab */
     texture?: BackgroundImage | null
-    onTexture?: (image: BackgroundImage | null, transient?: boolean) => void
+    onTexture?: (image: BackgroundImage | null) => void
     /** a hand-drawn fill; with `onSketch` the picker offers the Sketch tab */
     sketch?: SketchFill | null
     /** `keep`: a shape that already has a hand-drawn fill keeps its own */
-    onSketch?: (sketch: SketchFill | null, transient?: boolean, keep?: boolean) => void
+    onSketch?: (sketch: SketchFill | null, keep?: boolean) => void
   } = $props()
 
   const gradient = $derived(isGradient(value) ? value : null)
@@ -222,7 +222,7 @@
               // a hachure fill with the defaults (or the one shown) for every selected shape
               // without one; the owner gives each a solid colour of its own so it draws
               // (utils/sketchFill.ts, sketchInk), and a shape that has one keeps it
-              onSketch?.(sketch ?? { style: 'hachure' }, false, true)
+              onSketch?.(sketch ?? { style: 'hachure' }, true)
             } else if (mode === 'texture') void switchToTexture()
             else if (mode === 'gradient') switchToGradient()
             else if (mode === 'pattern') switchToPattern()

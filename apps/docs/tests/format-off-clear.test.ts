@@ -69,6 +69,18 @@ describe('format off-switch clearing on toggle (task#426)', () => {
     expect(textStyleOf(node.marks)!.boldOff).toBe(false)
   })
 
+  it('clears it in a tracked edit of more than a thousand steps too', () => {
+    const editor = offEditor({ boldOff: true })
+    editor.storage.trackChanges.enabled = true
+    const { tr, schema } = editor.state
+    for (let i = 0; i < 1001; i++) tr.insertText('x', 1)
+    editor.view.dispatch(tr.addMark(1, tr.doc.content.size - 1, schema.marks.bold!.create()))
+    editor.state.doc.firstChild!.forEach((node) => {
+      expect(textStyleOf(node.marks)?.boldOff ?? false).toBe(false)
+    })
+    expect(textStyleOf(editor.state.doc.firstChild!.lastChild!.marks)!.boldOff).toBe(false)
+  })
+
   it('italic toggle clears italicOff the same way', () => {
     const editor = offEditor({ italicOff: true })
     editor.commands.setTextSelection({ from: 1, to: 6 })

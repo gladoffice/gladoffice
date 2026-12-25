@@ -167,7 +167,7 @@ export default {
     '{count, plural, one {Esta versión no puede reproducir # sonido del proyecto. Los clips que lo usan no suenan aquí.} many {Esta versión no puede reproducir # sonidos del proyecto. Los clips que los usan no suenan aquí.} other {Esta versión no puede reproducir # sonidos del proyecto. Los clips que los usan no suenan aquí.}}',
   mixTooLong: 'Este proyecto es demasiado largo para mezclarlo en memoria.',
   infoNotWritten: 'No se pudo guardar la información en este archivo: {reason}',
-  infoDropped: 'Este formato no admite {fields}, así que el archivo se guardó sin esos datos.',
+  infoDropped: 'El archivo se guardó sin lo siguiente: {fields}.',
   shortcuts: 'Atajos de teclado',
   scPlayPause: 'Reproducir o pausar',
   scMoveCursor: 'Mover el cursor',

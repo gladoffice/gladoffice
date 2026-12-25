@@ -48,6 +48,7 @@
       {@attach keepOpen}
       oncancel={(event) => event.preventDefault()}
       class={cls}
+      aria-label={t('status.working')}
       data-testid="busy"
     >
       {@render progress()}

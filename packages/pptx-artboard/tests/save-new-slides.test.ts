@@ -594,6 +594,18 @@ describe('saving new slides onto the original', () => {
       expect(saved.notice).toEqual([])
     })
 
+    it('a copy of a copy made before a reload, whose own slide is deleted, says that its SmartArt is loose shapes', async () => {
+      const { doc, base, page } = await boxed('06-smartart')
+      const first = clonePageWithNewIds(page)
+      copiedIds.clear()
+      doc.pages.push(clonePageWithNewIds(first))
+      const saved = await savePptxOnto(doc, base, { copied: copiedIds })
+      expect((await slidesOf(saved.bytes)).at(-1)!.xml).not.toMatch(/<dgm:relIds/)
+      expect(saved.notice.map((n) => [n.page, n.kind])).toEqual([
+        [doc.pages.length - 1, 'smartart'],
+      ])
+    })
+
     it('a slide pasted from another deck is not taken for a slide of this one', async () => {
       const { doc, base } = await boxed('06-smartart')
       const other = await boxed('06-smartart')

@@ -294,7 +294,7 @@ export const vi = {
   appPivotSheetNoStructural:
     'PivotTable trên trang tính này sẽ không di chuyển cùng các ô của nó — không thể chèn hoặc xóa hàng và cột, cũng không thể hợp nhất ô tại đây. Hãy thực hiện thay đổi trên trang tính không có PivotTable, ví dụ trong một bản sao của dữ liệu.',
   appPivotSourceNoStructural:
-    'PivotTable đọc dữ liệu từ trang tính này — không thể chèn hoặc xóa hàng, cột và ô tại đây. Hãy đổi giá trị ngay tại chỗ, hoặc làm việc trên bản sao ở trang tính khác.',
+    'PivotTable đọc dữ liệu từ trang tính này — có thể chèn hàng tại đây, nhưng không thể chèn cột hoặc ô, và không thể xóa bất cứ thứ gì. Hãy đổi giá trị ngay tại chỗ, hoặc làm việc trên bản sao ở trang tính khác.',
   appSaveErrPivotSourceShift:
     'PivotTable đọc dữ liệu từ một trang tính có hàng hoặc cột đã bị chèn hoặc xóa — không thể lưu như vậy. Hãy hoàn tác các thay đổi đó, rồi lưu.',
   appSaveSerializeFailed:
@@ -327,7 +327,7 @@ export const vi = {
   appDuplicateScopedNames:
     'Trang tính này có các tên đã xác định trong phạm vi trang tính — chưa hỗ trợ nhân bản trang tính.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'Nhân bản trang tính cần chế độ tải đầy đủ — sổ làm việc này quá lớn và được tải từng phần theo luồng.',
   appMoveRowsColsUnsaved:
     'Di chuyển toàn bộ cột hiện chưa thể lưu vào sổ làm việc đã nhập — hỗ trợ di chuyển toàn bộ hàng.',
   appNoWorkbookOpen: 'Không có sổ làm việc nào đang mở.',
@@ -370,6 +370,7 @@ export const vi = {
   appPictureBadType: 'Chỉ hỗ trợ hình ảnh PNG, JPEG hoặc GIF.',
   appPictureInserted: 'Đã chèn hình ảnh — sẽ ghi vào tệp khi lưu (⌘S).',
   appTableNeedsRows: 'Một bảng cần một hàng tiêu đề cùng ít nhất một hàng dữ liệu.',
+  appTableTotalsRow: 'Không thể xóa hoặc di chuyển hàng tổng của bảng.',
   appTableTooWide: 'Một bảng có thể mở rộng tối đa 1.000 cột.',
   appTableNameUsed: 'Sổ làm việc này đã có bảng hoặc tên "{name}".',
   appTableOverlapsSession: 'Vùng chọn chồng chéo với bảng "{name}" được tạo trong phiên này.',
@@ -594,6 +595,8 @@ export const vi = {
     'Các chuỗi nhận xét đã sửa được lưu thành ghi chú, không kèm ngày và dấu “đã giải quyết”: {count}',
   appFormulaTooLong:
     'Excel chỉ nhận tối đa 8.192 ký tự trong một công thức. Công thức này chưa được nhập.',
+  appFormulaNoTable:
+    'Tại đây, cột trong [ ] cần có tên bảng của nó, như trong Items[@Cost]. Công thức đã được nhập dưới dạng văn bản.',
   appCellTextCut:
     'Excel chỉ chứa tối đa 32.767 ký tự trong một ô. Văn bản đã bị cắt tại đó và các định dạng bên trong đã bị bỏ.',
   appHfTooLong:

@@ -557,6 +557,8 @@ export default {
     'Části šablony stylů načítané mimo soubor, například propojené písmo, byly odstraněny.',
   'io.svg.scriptStripped':
     'Skripty a obslužné rutiny událostí byly z importovaného kódu odstraněny.',
+  'io.svg.outsideStripped':
+    'Části kresby načítané mimo soubor, například obrázek uvedený ve stylu, byly odstraněny.',
   'io.svg.nestedTooDeep':
     'Tuto kresbu nelze otevřít: skupiny jsou v ní vnořené do více než {levels} úrovní. V aplikaci, ve které vznikla, některá seskupení zrušte.',
   'io.svg.linkedPictures':

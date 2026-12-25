@@ -463,6 +463,8 @@ export const nl = {
   appReplacePlaceholder: 'Vervangen door',
   appReplace: 'Vervangen',
   appReplaceAll: 'Alles vervangen',
+  appReplacedCount: 'Vervangen: {count}.',
+  appStillElsewhere: 'Staat nog op andere plaatsen: {places}.',
   appUseWildcards: 'Jokertekens gebruiken (? * [ ] < >)',
   appUseRegex: 'Reguliere expressies gebruiken',
   appMatchWidth: 'Halve/volle breedte onderscheiden',

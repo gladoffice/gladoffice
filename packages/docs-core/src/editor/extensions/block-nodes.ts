@@ -174,6 +174,8 @@ export const DocListItem = Node.create({
       kind: { default: 'bullet' as 'bullet' | 'ordered' },
       numId: { default: null as string | null },
       ilvl: { default: 0 },
+      /** the paragraph's own w:outlineLvl as a heading level, 0 for body text (headings.ts) */
+      outlineLevel: { default: null as number | null },
     }
   },
   parseHTML() {

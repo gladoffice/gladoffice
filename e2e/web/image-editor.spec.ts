@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Image editor kind (docs/spec/image-editor.md): a new picture from Home, a picture
 // file opening in it, drawing, undo, Save As writing a PNG, and the formats loaded on use.
+import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { platformShortcuts } from '@gladoffice/i18n'
@@ -290,6 +291,23 @@ test('a PSD opens with its layers and saves as TIFF', async ({ page }, testInfo)
   expect(String.fromCharCode(...gif.bytes.subarray(0, 6))).toBe('GIF89a')
   const psd = await saveDownload(page, testInfo, 'layers.psd', 'psd')
   expect(String.fromCharCode(...psd.bytes.subarray(0, 4))).toBe('8BPS')
+})
+
+test('the Pixel art mode notice closes on a phone in Arabic', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => localStorage.setItem('gladoffice.ui.language', 'ar'))
+  await page.goto('/')
+  const picture = await readFile(resolve(repoRoot, 'e2e/fixtures/conversion-matrix/pic.png'))
+  await dropFile(page, 'pic.png', picture, 'image/png')
+  const close = page.locator('[data-pe-notice-close]')
+  await expect(close).toBeVisible({ timeout: 60_000 })
+  for (const part of [page.locator('.pe-notice'), close]) {
+    const box = (await part.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(390)
+  }
+  await close.click()
+  await expect(close).toHaveCount(0)
 })
 
 test('a HEIC opens where the browser decodes HEVC, and says why where it does not', async ({

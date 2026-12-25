@@ -166,6 +166,7 @@
     <textarea
       bind:this={control}
       {...fillProps}
+      aria-label={field.alternateName || field.name}
       class={['control multiline', field.flags & FIELD_FLAG.PASSWORD && 'secret']}
       style={`${style}; ${font}`}
       defaultValue={field.value}
@@ -177,6 +178,7 @@
     <input
       bind:this={control}
       {...fillProps}
+      aria-label={field.alternateName || field.name}
       type={!choices && field.flags & (1 << 13) ? 'password' : 'text'}
       list={choices}
       class="control padded"
@@ -212,6 +214,7 @@
   <select
     bind:this={control}
     {...fillProps}
+    aria-label={field.alternateName || field.name}
     class="control dropdown"
     style={`${style}; ${font}`}
     {@attach (element) => untrack(() => setControlValue(element, field.value))}
@@ -228,6 +231,7 @@
   <select
     bind:this={control}
     {...fillProps}
+    aria-label={field.alternateName || field.name}
     multiple={multi}
     size={Math.max(2, field.options?.length ?? 2)}
     class="control padded"

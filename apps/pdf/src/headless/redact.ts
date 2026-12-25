@@ -10,7 +10,8 @@
  */
 import { PdfError } from '../engine/errors';
 import type { JpegEncoder } from '../engine/pdfium/compress';
-import { PdfDocument } from '../engine/pdfium/document';
+import type { PdfDocument } from '../engine/pdfium/document';
+import { openToWrite } from '../engine/text/pdfdoc/prepareForEditing';
 import type { Rect } from '../engine/pdfium/links';
 import { clearMetadata, SIGNED_METADATA } from '../engine/pdfium/metadata';
 import {
@@ -62,7 +63,7 @@ function pageIndex(page: number, doc: PdfDocument): number {
 async function reopenScrubbed(state: BatchState, env: { password?: string }): Promise<void> {
   const bytes = state.doc.save();
   state.doc.dispose();
-  state.doc = await PdfDocument.open(bytes, env.password);
+  state.doc = await openToWrite(bytes, env.password);
   state.edited = true;
 }
 
@@ -99,7 +100,7 @@ export async function applyMarks(
     tell(out, done.pictures, done.removed);
     for (const term of done.terms) state.redacted.add(term);
     state.doc.dispose();
-    state.doc = await PdfDocument.open(done.bytes, env.password);
+    state.doc = await openToWrite(done.bytes, env.password);
     state.edited = true;
   } catch (error) {
     const refused = error instanceof PdfError && marks[error.detail as number];

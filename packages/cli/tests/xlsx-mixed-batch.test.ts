@@ -321,7 +321,7 @@ describe('sheet apply: structural and content ops in one batch', () => {
       { op: 'setFilterCriteria', sheet: 'table', column: 'A', values: ['5'] },
     ])
     expect(criteria.code).toBe(1)
-    expect(criteria.json().message).toContain('table has no filter; run setFilter first')
+    expect(criteria.json().message).toContain('table: the sheet has no filter; run setFilter first')
 
     const r = await apply(out, dir, [
       { op: 'deleteSheet', sheet: 'table' },

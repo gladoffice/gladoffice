@@ -254,14 +254,18 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   set their own background the layout's or the master's (fill and picture). A slide on a
   layout these master pages do not have (another master of an imported deck) and that
   master's entries in `layouts` stay as they are. `layouts` are rebuilt from the
-  layout pages. Render-time linkage (a slide drawing its master live) is not done: the
+  layout pages, without the boxes hidden there: those are no boxes of a new slide
+  (`masters/masters.test.ts`: `a box hidden on its layout is not a new slide’s`; for a file's
+  own layouts `pptx-artboard/tests/masters.test.ts`: `are no boxes of a new slide`).
+  Render-time linkage (a slide drawing its master live) is not done: the
   canvas, thumbnails, show, print and every export draw slides as they are.
 - **PowerPoint:** import reads the first slide master and its layouts as master pages
   (`listMasterParts`, `parseMasterPart`, the same renderer as slides; the master's
   shapes a layout shows belong to the master page only; a layout's `showMasterSp="0"` is
   `hidesMaster`). Saving onto the original writes
-  back to a changed master or layout part its background and the moves, resizes and
-  deletions of its own shapes and placeholders (engine byte surgery, untouched bytes
+  back to a changed master or layout part its background and the moves, resizes,
+  deletions and hiding of its own shapes and placeholders, also of one in a group (`tests/masters.test.ts`:
+  `is hidden in the master part, and shown again by a later save`, engine byte surgery, untouched bytes
   kept). Everything else an edit changed reaches PowerPoint through the slides: a slide
   whose background graphics changed carries its own copies (`showMasterSp="0"`), and
   placeholders sit where the slide has them. Export (a deck with no original to save
@@ -313,7 +317,9 @@ slide looks: it only adds `masters` and `layouts` and marks what the slides alre
   nothing: on every slide no element below it that is not shared overlaps its box (its
   rotated bounds, 24 px wider each way), and the shared ones keep their order. Only
   decoration and the roles `brand`, `logo`, `footer` and `page-number` qualify; never a
-  hidden element, one with an animation or a link, a table, chart, media, embed or form,
+  hidden element, one with an animation or a link, one whose click starts an effect (`a button whose
+click starts an effect is never shared, alone or in a group`; clicked on one slide only, it stays
+  that slide's own: `a button whose click starts an effect on one slide of many stays on that slide`), a table, chart, media, embed or form,
   nor, on a slide with a camera move, one the camera moves (a depth other than 0 or
   fixed). When the slides having every master shape are under 80%, the least common
   shape is dropped until they are not. A layout with a slide that lacks one hides the

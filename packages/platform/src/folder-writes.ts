@@ -6,6 +6,18 @@
 import { HASH_NAMED } from './package-entries'
 import { sameBytes } from './same-bytes'
 
+/** the manifests a package's reader starts from: written after every file they name */
+const MANIFESTS = ['document.json', 'workbook.json']
+
+/** `mimetype` first, the manifests last, the rest by name */
+export function writeOrder(names: Iterable<string>): string[] {
+  const rank = (path: string) => (path === 'mimetype' ? 0 : MANIFESTS.includes(path) ? 2 : 1)
+  return [...names].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0))
+}
+
+/** a medium is named by its bytes: left behind it stops no save, and it is too large to hold */
+const isMedium = (path: string) => path.startsWith('media/')
+
 /** a copy a save writes beside a file it replaces: a dot-file, so no reader lists it */
 export const STAGED_COPY = '.gladoffice-save-'
 
@@ -34,32 +46,45 @@ export const isLeftover = async (
 ): Promise<boolean> =>
   HASH_NAMED.test(path) && (size === 0 || (size === bytes.length && sameBytes(await read(), bytes)))
 
-const quiet = (done: Promise<void>) =>
-  done.then(
-    () => true,
-    () => false,
-  )
+const quiet = (done: Promise<void>) => done.catch(() => {})
+
+/** nothing is there to put back: gone, or a folder now (a browser's names, then Node's) */
+const isGone = ({ name, code }: { name?: string; code?: string }) =>
+  name === 'NotFoundError' || name === 'TypeMismatchError' || code === 'ENOENT'
 
 /**
  * The new files first, then a copy of each replacing file beside it, so a full disk is met
  * before anything is replaced; a copy goes just before its file is replaced, freeing the room it
- * needs. A failure (a full disk, a file another program holds) puts the replaced files back and
- * takes away the new ones and the folders `made` for them (parents first): left there, the
+ * needs. The `removals` go last, media once nothing else can fail: one left there harms nothing.
+ * A failure (a full disk, a file another program holds) puts the replaced and removed files back
+ * and takes away the new ones and the folders `made` for them (parents first): left there, the
  * folder's old manifest would not list them, and every later save would refuse them as someone
- * else's.
+ * else's. The last change is put back first and a manifest last, and the first that fails ends it:
+ * until then the new manifest is there, and so is every file it names.
  */
 export async function writeAll(
   files: FolderFiles,
   writes: readonly FolderWrite[],
   made: readonly string[],
+  removals: readonly string[],
 ): Promise<void> {
   const fresh = writes.filter((w) => w.fresh)
   const replacing = writes.filter((w) => !w.fresh)
   const copies = replacing.map(
     ({ path }, i) => `${path.slice(0, path.lastIndexOf('/') + 1)}${STAGED_COPY}${i}`,
   )
+  // a medium is replaced only when damaged (its name is its hash): never read, never put back
+  const texts = [...replacing.map(({ path }) => path), ...removals].filter((p) => !isMedium(p))
+  const old = new Map<string, Uint8Array>()
+  for (const path of texts)
+    try {
+      old.set(path, await files.read(path))
+    } catch (error) {
+      if (!isGone(error as object)) throw error
+    }
   const created: string[] = []
-  const replaced: { path: string; old: Uint8Array }[] = []
+  /** noted before each change: a network drive can make one and still report a failure */
+  const touched: string[] = []
   let copied = 0
   try {
     for (const { path, bytes } of fresh) {
@@ -69,21 +94,34 @@ export async function writeAll(
     for (; copied < copies.length; copied++)
       await files.write(copies[copied]!, replacing[copied]!.bytes)
     for (const [i, { path, bytes }] of replacing.entries()) {
-      // a medium is replaced only when damaged (its name is its hash): never read, never put back
-      const old = path.startsWith('media/') ? undefined : await files.read(path)
       await files.remove(copies[i]!, 'file')
+      touched.push(path)
       await files.write(path, bytes)
-      if (old) replaced.push({ path, old })
+    }
+    for (const path of removals.filter((path) => !isMedium(path))) {
+      touched.push(path)
+      await files.remove(path, 'file')
     }
   } catch (error) {
     for (const path of copies.slice(0, copied + 1)) await quiet(files.remove(path, 'file'))
-    let undone = true
-    for (const { path, old } of replaced) undone = (await quiet(files.write(path, old))) && undone
-    // a new text still there may name a new picture: then that stays too
-    if (undone) {
-      for (const path of created) await quiet(files.remove(path, 'file'))
-      for (const path of [...made].reverse()) await quiet(files.remove(path, 'directory'))
+    const isManifest = (path: string) => Number(MANIFESTS.includes(path))
+    for (const path of touched.reverse().sort((a, b) => isManifest(a) - isManifest(b))) {
+      const bytes = old.get(path)
+      if (!bytes) continue
+      try {
+        // the change that failed may not have been made: a file in use cannot be written either
+        const there = await files.read(path).catch(() => undefined)
+        if (!there || !sameBytes(there, bytes)) await files.write(path, bytes)
+      } catch {
+        // the new files stay: the new texts still there name them
+        const value = `${(error as Error).message} ("${path}" could not be put back: the folder may hold files of both versions)`
+        // defined, not set: a browser's DOMException has only a getter
+        throw Object.defineProperty(error as Error, 'message', { value })
+      }
     }
+    for (const path of created) await quiet(files.remove(path, 'file'))
+    for (const path of [...made].reverse()) await quiet(files.remove(path, 'directory'))
     throw error
   }
+  for (const path of removals.filter(isMedium)) await quiet(files.remove(path, 'file'))
 }

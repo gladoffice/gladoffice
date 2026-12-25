@@ -58,5 +58,6 @@ export default {
   scNote: 'Notatka',
   scSheet: 'Nowy arkusz',
   scCommandSearch: 'Szukaj poleceń',
+  scOpenMenu: 'Otwórz menu',
   scRegions: 'Przełącz się między górnym paskiem a edytorem',
 } satisfies Record<keyof typeof en, string>

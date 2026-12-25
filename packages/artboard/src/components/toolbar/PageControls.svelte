@@ -45,9 +45,9 @@
   label="Page background color"
   allowGradient
   value={editor.page.background}
-  onChange={(fill) => editor.setPageBackground(fill, { transient: true })}
+  onChange={(fill) => editor.setPageBackground(fill)}
   texture={editor.page.backgroundImage?.texture ? editor.page.backgroundImage : null}
-  onTexture={(image, transient) => editor.setPageBackgroundImage(image ?? undefined, { transient })}
+  onTexture={(image) => editor.setPageBackgroundImage(image ?? undefined)}
 />
 <!-- Format Background: a picture, background graphics, reset, apply to all -->
 <Popover width={264}>

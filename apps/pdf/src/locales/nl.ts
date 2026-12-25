@@ -225,6 +225,8 @@ export default {
   'dialogs.error.invalidFile': '“{name}” is geen geldig PDF-bestand.',
   'dialogs.error.unsupportedSecurity':
     '“{name}” gebruikt een beveiligingshandler die niet wordt ondersteund.',
+  'dialogs.error.unsupportedKey':
+    'Dit digitale ID gebruikt een sleutel die niet wordt ondersteund. Gebruik er een met een RSA-sleutel.',
   'dialogs.error.outOfMemory':
     '“{name}” is te groot om te openen met het beschikbare geheugen. Sluit andere tabbladen en probeer het opnieuw.',
   'dialogs.error.tooLarge':
@@ -801,6 +803,9 @@ export default {
   'convert.pageProgress': 'Pagina {page} van {total}',
   'convert.scannedNotice':
     'De meeste pagina’s zijn gescande afbeeldingen en blijven afbeeldingen in het nieuwe bestand. Voer eerst OCR uit om bewerkbare tekst te krijgen.',
+  'convert.pagesAsImages': 'Omgezet naar afbeeldingen, niet naar bewerkbare tekst: pagina {pages}',
+  'convert.pagesLeftOut':
+    'Niet omgezet naar cellen: pagina {pages}. Als een pagina een scan is, voer dan eerst OCR uit.',
   'convert.noImages': 'Geen afbeeldingen gevonden',
   'imageTools.crop': 'Afbeelding bijsnijden',
   'imageTools.cutout': 'Achtergrond verwijderen',

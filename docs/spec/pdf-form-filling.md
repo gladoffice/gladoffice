@@ -117,8 +117,11 @@ included, stays in Compress › Flatten annotations and form fields. The flatten
 their values leave the file too (PDFium keeps them in `/AcroForm /Fields`, where any tool
 could still read a value, a hidden field's included), by the full rewrite `deleteField`
 uses; on a signed document they stay, since that rewrite would break the signatures.
+A form with `/NeedAppearances` is drawn first as a save draws it (editors/pdf.md, Text in any
+script), so an amount, a date and a telephone number keep their formats; a value with another format script is baked in bare.
 
 - `PDF Flatten bakes the fields into the page and keeps the comments`
+- `Flatten bakes in the number and date formats in a form that has readers draw its fields`
 
 ## Source-session identity
 
@@ -131,6 +134,7 @@ These lifetime checks are shared by forms, XFA and root save/mutation integratio
 
 ## Form-data export authority
 
+Export writes XFDF; Import data takes XFDF and FDF.
 XFDF is a derived copy of field data. Export requires copy permission or an
 owner-unlocked source; permission to fill fields alone does not authorize copying
 their values. Capture the live source session, document, revision/page revisions
@@ -148,14 +152,25 @@ whose name has one state also takes any other word for on, and no, false, 0 and 
 value that no button or option has changes nothing; the number of fields said to be filled leaves it
 out, as it does push buttons and signatures. The file is read as XML (`parseXml`), so line breaks in
 tags, prefixes, entities, CDATA and comments are what XML says, and an empty `<value/>` empties the
-field. Binary FDF is not read: that import, like one of a file that is no XML, fails with the error
-dialog and changes nothing.
+field.
+
+FDF, the older form of the same data, is told by its `%FDF-` header and read by `parseFdfValues`
+(`engine/forms/fdf.ts`): the values of `/Fields` with their `/Kids`, as names, texts and lists, also
+where the objects are packed in object streams. It
+fills by the same rules, but a button's value there is the name of its state, as in the PDF, so
+that goes before the export value. A file that is neither, or a protected FDF, fails with the
+error dialog and changes nothing.
 
 - `XFDF carries the chosen button of a radio group, whichever it is`
 - `XFDF has the export value of every choice in a list, and fills by it`
 - `buttons whose values stand in /Opt can be ticked, and XFDF fills them by state or by value`
+- `of two buttons with one value in /Opt, the one that is ticked is on`: PDFium's value setter ticks
+  the first button that has the value, so the later one is ticked by a press of Space. Form data
+  names the value only, and ticks the first.
 - `XFDF ticks a check box by any word for on, and counts only the fields it filled`
 - `XFDF is read as XML, however another program writes it`
+- `FDF fills the fields it names, nested, in Unicode and in lists`
+- `FDF is read with its values as raw bytes, and with its objects packed`
 - `XFDF export refuses fill-only documents and accepts an owner-unlocked source`
 - `XFDF export cancels stale source, revision and permission captures before delivery`
 - `XFDF export delivers current field values without changing source identity or history`

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * What Acrobat's own number formats show for a stored value (docs/spec/editors/pdf.md, Text in
+ * What Acrobat's own number, date and special formats show for a stored value (docs/spec/editors/pdf.md, Text in
  * any script). The call is read, never run: a form's scripts need the user's leave.
  */
 
@@ -22,8 +22,65 @@ export const typedNumber = (value: string, script: string): string =>
     ? value.replace(/^([^\d.,]*[1-9]\d{0,2})\.(\d{3}[^\d.,]*)$/, '$1$2')
     : value;
 
+const DATE = /^\s*AFDate_FormatEx\s*\(\s*(["'])([^"'\\]+)\1\s*\)\s*;?\s*$/;
+const SPECIAL = /^\s*AFSpecial_Format\s*\(\s*([0-3])\s*\)\s*;?\s*$/;
+/** ZIP code, ZIP+4, telephone (seven digits or ten) and social security number. */
+const SPECIALS = [
+  /^()(\d{5})$/,
+  /^(\d{5})(\d{4})$/,
+  /^(?:(\d{3}))?(\d{3})(\d{4})$/,
+  /^(\d{3})(\d\d)(\d{4})$/,
+] as const;
+
 /** `value` as the format `script` shows it; `value` itself when either is anything else. */
-export function formattedNumber(value: string, script: string): string {
+export function formattedValue(value: string, script: string): string {
+  const date = DATE.exec(script);
+  if (date) return formattedDate(value, date[2]!);
+  const kind = SPECIAL.exec(script)?.[1];
+  if (!kind) return formattedNumber(value, script);
+  const parts = /^[\d\s().-]+$/.test(value) && SPECIALS[+kind]!.exec(value.replace(/\D/g, ''));
+  if (!parts) return value;
+  const [first, ...rest] = parts.slice(1);
+  if (kind === '2') return (first ? `(${first}) ` : '') + rest.join('-');
+  return [first, ...rest].filter(Boolean).join('-');
+}
+
+/** A date of numbers, in the order of the format's day, month and year, or year first. */
+function formattedDate(value: string, format: string): string {
+  const parts = format.match(/m+|d+|y+|[^mdy]+/g)!;
+  // ddd and dddd are the day of the week
+  const order = parts.flatMap((part) => (/^([my]+|dd?)$/.test(part) ? [part[0]!] : []));
+  const numbers = /^(\d{1,4})([-./ ]+)(\d{1,2})\2(\d{1,4})$/.exec(value.trim());
+  // a time or a word in the format is not read here
+  if (!numbers || [...order].sort().join('') !== 'dmy' || /[a-ce-ln-xz]/i.test(format))
+    return value;
+  const iso = numbers[1]!.length > 2;
+  const at = (letter: string) =>
+    Number(numbers[[1, 3, 4][(iso ? ['y', 'm', 'd'] : order).indexOf(letter)]!]);
+  const [day, month, short] = [at('d'), at('m'), at('y')];
+  // Acrobat's turn of the century
+  const year = short < 50 ? short + 2000 : short < 100 ? short + 1900 : short;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return value;
+  const named = (options: Intl.DateTimeFormatOptions) =>
+    date.toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
+  const two = (number: number) => String(number).padStart(2, '0');
+  const shown: Record<string, string> = {
+    d: String(day),
+    dd: two(day),
+    ddd: named({ weekday: 'short' }),
+    dddd: named({ weekday: 'long' }),
+    m: String(month),
+    mm: two(month),
+    mmm: named({ month: 'short' }),
+    mmmm: named({ month: 'long' }),
+    yy: two(year % 100),
+    yyyy: String(year),
+  };
+  return parts.map((part) => shown[part] ?? part).join('');
+}
+
+function formattedNumber(value: string, script: string): string {
   const call = CALL.exec(script);
   if (!call) return value;
   const [, kind, decimals, style, negative, quoted = '""', before] = call;

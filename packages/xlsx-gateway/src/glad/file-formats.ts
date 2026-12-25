@@ -3,8 +3,9 @@
 // of the file goes only when the grid showed it and no longer has it as it was. This runs before
 // rows and columns move, while the rules still have the places the reader gave them.
 import { setAttribute, strictTagAttributes } from '@gladoffice/ooxml-repair/opc'
-import { applyCfRules, removeX14CfTwins, type CfWireRule, type DxfSink } from '../gateway/xlsx-cf'
+import { removeX14CfTwins, type CfWireRule, type DxfSink } from '../gateway/xlsx-cf'
 import type { SheetCfState } from '../gateway/xlsx-gateway'
+import { applyCfRules } from './cf-rules'
 import { areaText } from './move-references'
 import { resizeFormats } from './move-sheet'
 

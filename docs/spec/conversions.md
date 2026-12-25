@@ -695,6 +695,10 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   exception is a line that is only a page number and counts with the pages: when it cannot
   become a PAGE field (numbering from 5, or i, ii, iii), it is removed from Word's text and
   kept in Excel's cells (2026-12-22).
+- **Links in PDF → Excel** (`packages/pdf2docx/src/glad/cell-links.ts`, 2026-12-25): a cell links to
+  the site or page that its text links to; a page is cell A1 of the sheet that holds it. A cell
+  holds one link in Excel, so the first is kept, and one longer than 2,079 characters is left out,
+  as Excel calls such a file damaged. The converter's notes count the links left out.
 - **Headings in PDF → Word**: a line that is bold as a whole and at least a tenth larger than
   the line beside it is a paragraph of its own. Where every paragraph is one line, all gaps are
   equally wide and do not tell where a paragraph ends
@@ -709,6 +713,7 @@ Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.t
 - `a text file offers Docs under Open with`
 - `a PDF page’s running header stays on its slide in PowerPoint`
 - `Excel carries the running header as each sheet’s print header, page number as &P`
+- `PDF to Excel keeps links to sites and to pages, one to a cell, and counts those left out`
 - `a two-page letterhead loses only the lines that became the header` and
   `only numbers that count with the pages are page numbers without a seat`
   (`packages/pdf2docx/tests/glad/furniture.test.ts`)
@@ -1952,7 +1957,7 @@ drops, as `annotations_dropped` with the count by type (`3 annotations are not k
 Highlight, 1 FreeText, 1 Stamp`; links and form widgets are not counted); form fields, whose
 values become plain text without their field names, as `form_fields_flattened` with the
 count. One rule for every target, in the app, the CLI and MCP: what a field shows on its page is
-page text (`shownText`): a text field's value as its number format shows it, read-only or not,
+page text (`shownText`): a text field's value as its number, date or special format shows it, read-only or not,
 the chosen labels of a drop-down or list, ☒ ☐ for a check box and ◉ ○ for a radio button; a
 hidden field and a password show nothing. The Office converter reads text fields, check boxes
 and radio buttons itself, so `withShownFields` hands it a copy whose drop-downs and lists are

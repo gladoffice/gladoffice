@@ -15,6 +15,7 @@ import {
   signDocument,
   verifySignatures,
   type DigitalId,
+  type RsaDigitalId,
 } from '@/engine/sign';
 import { makeFixture } from './helpers/fixtures';
 
@@ -100,11 +101,11 @@ describe('digital IDs', () => {
     });
     expect(id.subject).toBe('Alice Example');
     expect(id.selfSigned).toBe(true);
-    const loaded = loadPkcs12(p12, 'secret');
+    const loaded = (await loadPkcs12(p12, 'secret')) as RsaDigitalId;
     expect(loaded.subject).toBe('Alice Example');
     expect(loaded.email).toBe('alice@example.com');
     expect(loaded.serialNumber).toBe(id.serialNumber);
-    expect(() => loadPkcs12(p12, 'nope')).toThrow();
+    await expect(loadPkcs12(p12, 'nope')).rejects.toThrow();
   });
 });
 

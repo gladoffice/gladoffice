@@ -536,6 +536,7 @@ export default {
   'io.svg.cssUnsupported': '不支持的CSS规则已保留为样式表：{selectors}。',
   'io.svg.cssStripped': '样式表中从文件外部加载的部分（例如链接的字体）已移除。',
   'io.svg.scriptStripped': '已从导入的标记中移除脚本和事件处理程序。',
+  'io.svg.outsideStripped': '绘图中从文件外部加载的部分（例如样式中指定的图片）已移除。',
   'io.svg.nestedTooDeep':
     '无法打开此绘图：其中的编组嵌套超过{levels}层。请在制作它的应用中取消部分编组。',
   'io.svg.linkedPictures': '{count}张链接图片未加载，显示为空白。它们的地址仍保留在文件中。',

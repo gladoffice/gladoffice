@@ -197,8 +197,11 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     const criteriaOnExisting = await apply(out, [
       { op: 'setFilterCriteria', column: 'B', values: ['120'] },
     ])
-    expect(criteriaOnExisting.code).toBe(1)
-    expect(criteriaOnExisting.json().message).toContain('already has criteria')
+    // column A's own criterion stays: only North (120) meets both
+    expect(criteriaOnExisting.code).toBe(0)
+    sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
+    expect(sheet).toContain('<filter val="West"/></filters></filterColumn><filterColumn colId="1">')
+    expect(sheet).toMatch(/<row r="4"[^>]*hidden="1"/)
 
     // a fresh filter over the same range shows every row again, so new criteria can be set
     const refilter = await apply(out, [
@@ -216,7 +219,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       { op: 'setFilterCriteria', column: 'A', values: ['North'] },
     ])
     expect(clearedThenCriteria.code).toBe(1)
-    expect(clearedThenCriteria.json().message).toContain('cleared earlier in this batch')
+    expect(clearedThenCriteria.json().message).toContain('has no filter; run setFilter first')
 
     const cleared = await apply(out, [{ op: 'clearFilter' }])
     expect(cleared.code).toBe(0)
@@ -225,36 +228,150 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(sheet).not.toMatch(/hidden="1"/)
   })
 
-  it("refuses an op that would lose the criteria of a table's filter, and names the table", async () => {
-    const out = await book(tempDir())
-    expect((await apply(out, [{ op: 'addTable', range: 'A1:B4', name: 'Sales' }])).code).toBe(0)
-    const setCriteria = { op: 'setFilterCriteria', column: 'A', values: ['North'] }
-    // a table without criteria takes a choice
-    const chosen = [{ op: 'setFilter', range: 'A1:B4' }, setCriteria]
-    expect((await apply(out, chosen)).code).toBe(0)
-    const table = (await parts(out)).get('xl/tables/table1.xml')
-    expect(table).toContain('<filterColumn colId="0"><filters><filter val="North"/>')
-
-    const before = readFileSync(out)
-    for (const ops of [
-      [{ op: 'setFilter', range: 'A1:B4' }],
-      [{ op: 'setFilter', range: 'A1:C4' }],
-      [{ op: 'clearFilter' }],
-      [setCriteria],
-      // the table is looked for where the batch has moved it
-      [
-        { op: 'insertRows', row: 1, count: 5 },
-        { op: 'setFilter', range: 'A6:B9' },
-      ],
-    ]) {
-      const refused = await apply(out, ops)
-      expect(refused.code).toBe(1)
-      expect(refused.json().message).toMatch(/table "Sales" has filter criteria.*GladOffice app/)
-      expect(readFileSync(out).equals(before)).toBe(true)
+  const TABLES = [
+    ['a', 'n', '', 'b', 'm'],
+    ['x', 1, '', 'p', 10],
+    ['y', 2, '', 'q', 20],
+    ['x', 3, '', 'p', 30],
+    ['z', 4, '', 'r', 40],
+  ]
+  const [LEFT, RIGHT] = ['A1:B5', 'D1:E5'].map((range, at) => ({
+    op: 'addTable',
+    range,
+    name: ['Left', 'Right'][at],
+  }))
+  const criteria = (tableName: string, column: string, ...values: string[]) => ({
+    op: 'setFilterCriteria',
+    tableName,
+    column,
+    values,
+  })
+  const state = async (path: string) => {
+    const saved = await parts(path)
+    return {
+      left: saved.get('xl/tables/table1.xml')!,
+      right: saved.get('xl/tables/table2.xml')!,
+      sheet: saved.get('xl/worksheets/sheet1.xml')!,
+      hidden: [...saved.get('xl/worksheets/sheet1.xml')!.matchAll(/<row [^>]*hidden="1"/g)].map(
+        ([row]) => Number(/\br="(\d+)"/.exec(row)?.[1]),
+      ),
     }
-    // beside the table nothing is lost
-    expect((await apply(out, [{ op: 'setFilter', range: 'C1:C4' }])).code).toBe(0)
-    expect((await parts(out)).get('xl/tables/table1.xml')).toBe(table)
+  }
+  const tableFilters = async (path: string) =>
+    (await run(['sheet', 'read', path, '--json']))
+      .json()
+      .detail.features.tables.map(({ filter }: { filter: string }) => filter)
+  const done = async (path: string, ops: unknown[]) => {
+    const result = await apply(path, ops)
+    expect(result.json().message).toBeUndefined()
+    expect(result.code).toBe(0)
+    return state(path)
+  }
+
+  it('two tables of a sheet keep their own filters: set with their table, changed, reapplied, cleared', async () => {
+    const out = await book(tempDir(), TABLES)
+    let now = await done(out, [
+      LEFT,
+      RIGHT,
+      criteria('Left', 'A', 'x'),
+      criteria('Right', 'D', 'p'),
+    ])
+    expect(now.left).toContain('<filterColumn colId="0"><filters><filter val="x"/>')
+    expect(now.right).toContain('<filterColumn colId="0"><filters><filter val="p"/>')
+    expect(await tableFilters(out)).toEqual(['active', 'active'])
+    expect(now.sheet).not.toContain('<autoFilter')
+    expect(now.hidden).toEqual([3, 5])
+
+    // one more column in one table; the rows the other hides stay hidden
+    now = await done(out, [criteria('Left', 'B', '1', '2')])
+    expect(now.left).toMatch(/colId="0".*val="x".*colId="1".*val="2"/)
+    expect(now.right).toContain('val="p"')
+    expect(now.hidden).toEqual([3, 4, 5])
+
+    now = await done(out, [{ op: 'clearFilter', tableName: 'left' }])
+    expect(now.left).toContain('<autoFilter ref="A1:B5"/>')
+    expect(await tableFilters(out)).toEqual(['on', 'active'])
+    expect(now.right).toContain('val="p"')
+    expect(now.hidden).toEqual([3, 5])
+
+    await done(out, [{ op: 'setCell', address: 'D3', value: 'p' }])
+    now = await done(out, [{ op: 'reapplyFilter' }])
+    expect(now.hidden).toEqual([5])
+
+    // rows and columns that move take the criteria along
+    now = await done(out, [
+      { op: 'insertCols', column: 'E', count: 1 },
+      criteria('Right', 'F', '10'),
+    ])
+    expect(now.right).toMatch(/ref="D1:F5".*colId="0".*val="p".*colId="2".*val="10"/)
+    expect(now.hidden).toEqual([3, 4, 5])
+  })
+
+  it('an op that several tables fit is refused with their names, and an unknown table too', async () => {
+    const out = await book(tempDir(), TABLES)
+    await done(out, [LEFT, RIGHT])
+    for (const [op, message] of [
+      [{ op: 'clearFilter' }, /give tableName: "Left", "Right"/],
+      [criteria('Nope', 'A', 'x'), /no table "Nope".*"Left", "Right"/],
+      [criteria('Left', 'D', 'x'), /column D is outside/],
+    ] as const) {
+      const refused = await apply(out, [op])
+      expect(refused.code).toBe(1)
+      expect(refused.json().message).toMatch(message)
+    }
+    // the column alone says which
+    const { op, column, values } = criteria('', 'E', '10')
+    expect((await done(out, [{ op, column, values }])).right).toContain('colId="1"')
+  })
+
+  it('a colour, dynamic or date criterion stays in the file until its column is changed', async () => {
+    const out = await book(tempDir(), TABLES)
+    await done(out, [LEFT])
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const path = 'xl/tables/table1.xml'
+    const colour = '<filterColumn colId="0"><colorFilter dxfId="0"/></filterColumn>'
+    const above =
+      '<filterColumn colId="1"><dynamicFilter type="aboveAverage" val="2.5"/></filterColumn>'
+    const xml = await zip.file(path)!.async('string')
+    const old = xml.replace(
+      /<autoFilter[^>]*>/,
+      `<autoFilter ref="A1:B5">${colour}${above}</autoFilter>`,
+    )
+    zip.file(path, old)
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+
+    let now = await done(out, [{ op: 'reapplyFilter' }])
+    expect(now.left).toBe(old)
+    expect(now.hidden).toEqual([2, 3])
+    now = await done(out, [{ op: 'setFilterCriteria', column: 'A', values: ['x'] }])
+    expect(now.left).not.toContain('colorFilter')
+    expect(now.left).toContain(above)
+    expect(now.hidden).toEqual([2, 3, 5])
+  })
+
+  it("side by side, a choice or Clear in one table leaves the rows the other's colour hides", async () => {
+    const out = await book(tempDir(), TABLES)
+    await done(out, [LEFT, RIGHT, criteria('Left', 'A', 'x')])
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const edit = async (path: string, from: RegExp, to: string) =>
+      zip.file(path, (await zip.file(path)!.async('string')).replace(from, to))
+    const colour = '<filterColumn colId="0"><colorFilter dxfId="0"/></filterColumn>'
+    await edit(
+      'xl/tables/table2.xml',
+      /<autoFilter[^>]*>/,
+      `<autoFilter ref="D1:E5">${colour}</autoFilter>`,
+    )
+    // rows 3 and 5 are hidden by the left table; row 4 only by the colour
+    await edit('xl/worksheets/sheet1.xml', /<row r="4"/, '<row r="4" hidden="1"')
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+
+    expect((await state(out)).hidden).toEqual([3, 4, 5])
+    expect((await done(out, [criteria('Left', 'A', 'x', 'y')])).hidden).toEqual([4, 5])
+    const now = await done(out, [{ op: 'clearFilter', tableName: 'Left' }])
+    expect(now.hidden).toEqual([4])
+    expect(now.right).toContain(colour)
+    // once the colour is no criterion any more, nothing keeps the row
+    expect((await done(out, [criteria('Right', 'D', 'p', 'q', 'r')])).hidden).toEqual([])
   })
 
   it('setFilter on a table takes all its rows and never its totals row', async () => {

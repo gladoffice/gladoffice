@@ -150,6 +150,8 @@ export default {
   tempoRange: 'Das Tempo muss zwischen {min} und {max} liegen.',
   pasteCut:
     'Das Einfügen wurde am Ende des Abschnitts beendet; der Rest des kopierten Inhalts wurde ausgelassen.',
+  lyricsCut:
+    'Die Spur hat keine weiteren Noten für den Liedtext; die restlichen Wörter wurden ausgelassen.',
   timeSigRemoved:
     'Noten, die nicht mehr zur neuen Taktart passen, wurden entfernt: {count}. Mit „Rückgängig“ kommen sie zurück.',
   editRefused: 'Diese Änderung konnte nicht vorgenommen werden.',

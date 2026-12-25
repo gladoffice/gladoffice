@@ -456,9 +456,9 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
           editor.storage.trackChanges.enabled = true
           edit(editor, seed, 1 + (seed % 3), 'Bob')
           const { state } = editor
-          // a new format takes the place of Bob's in his record; Backspace takes a list item's
+          // Backspace takes a list item's format
           if (!name.includes('list')) {
-            edit(editor, seed + 900, 1 + (seed % 4), 'Me', 5)
+            edit(editor, seed + 900, 1 + (seed % 4))
             applyRevisionsBy(editor, 'Me', 'reject')
             expect(whole(editor.state.doc), `#${seed}: mine rejected`).toEqual(whole(state.doc))
             editor.view.updateState(state)

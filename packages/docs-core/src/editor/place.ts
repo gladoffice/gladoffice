@@ -50,8 +50,10 @@ export function caretAt(tr: Transaction, pos: number): Transaction {
 /** a chain's step before it inserts at the selection: the caret goes to the selection's end */
 export function besideSelection({ tr }: { tr: Transaction }): boolean {
   const { empty, $to } = tr.selection
+  // a range of table cells ends behind the last paragraph of a cell
+  const pos = $to.nodeBefore?.isTextblock ? $to.pos - 1 : $to.pos
   // an unmoved caret keeps the format chosen for the next letter
-  if (!empty || !$to.parent.isTextblock) caretAt(tr, $to.pos)
+  if (!empty || !$to.parent.isTextblock) caretAt(tr, pos)
   return true
 }
 

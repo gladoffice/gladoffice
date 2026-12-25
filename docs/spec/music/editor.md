@@ -540,9 +540,12 @@ was left out`. These shortcuts reach the native clipboard in Chromium,
   then `paste`); the new bars are selected. This is how "copy these bars to the end" is
   one step. The paste op's own `insert` mode is not used for it: it inserts before a
   bar and cuts a notes clip at the bar line. The menu item reads the system clipboard
-  where the browser lets it (`navigator.clipboard.readText`), else the editor's last
-  copy; with nothing to paste the status line says "Copy notes or bars first, then paste
-  them." (`pasteNothing`). Test (`apps/music/tests/editor.test.ts`): `paste as new bars
+  where the browser lets it (`navigator.clipboard.readText`), and pastes nothing when that holds no
+  clip of ours; where the browser refuses, it takes the editor's last copy, unless the window lost the focus or a field's text was copied since: something newer may
+  then be on the clipboard, and an older copy is never pasted for it. With nothing to paste
+  the status line says "Copy notes or bars first, then paste them." (`pasteNothing`), which
+  then helps too. Test (`apps/music/tests/paste-musicxml.test.ts`): `pastes the last copy, but
+never one that may be older than the clipboard`. Test (`apps/music/tests/editor.test.ts`): `paste as new bars
 inserts the clip after the selected bar instead of overwriting`.
 - **Second voice**: the palette's voice toggle (and V) edits voice 2 of the staff. A
   bar without voice 2 offers a full-bar rest there to write into; clicking a note of the
@@ -554,7 +557,11 @@ inserts the clip after the selected bar instead of overwriting`.
 - **Phone layout**: at 760 px and below the side panel is a bottom sheet that starts
   collapsed to its tab strip, so the score gets most of the screen; a tab, its handle
   (an expand button with `aria-expanded`) or the Marks button opens it, up to 60 % of
-  the height, and the handle collapses it again.
+  the height, and the handle collapses it again. Where 60 % would leave little more than
+  the tabs, as with the piano keyboard open, it takes up to 168 px. In the status bar a
+  long note name takes lines of its own above the key, the time and the zoom. E2E
+  (`e2e/web/music-phone-listen.spec.ts`): `music phone: the Marks panel shows its note above
+the piano keyboard`.
 - **Desktop: select first, kept** (owner decision #8, M-N12, "try first, then pick with
   evidence", 2026-11-14). Both rules were tried against the review's observations
   (the Alpha music usability review of 2026-11-13, findings 1.2, 1.6 and 8.3) as
@@ -1147,7 +1154,8 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
 last note joins the last syllable instead of replacing it`). Text longer than 40 characters (the
   model's limit, a line of Chinese for instance) is written as a pasted line,
   spread over the notes from this one (format-ops.md, `setLyrics`); what finds no note is left
-  out, so the track's last note keeps the first 40.
+  out, so the track's last note keeps the first 40, and the status line says so (`lyricsCut`:
+  `pasted words that find no note are named in the status line`).
   The keys that pick an input method candidate (Chinese, Japanese, Korean) only pick it:
   while composing, and Safari's commit key after it (`isComposing` false, `keyCode` 229),
   Enter and Space neither end the syllable nor move the field.

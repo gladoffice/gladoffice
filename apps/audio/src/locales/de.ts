@@ -168,8 +168,7 @@ export default {
   mixTooLong: 'Dieses Projekt ist zu lang, um es im Arbeitsspeicher abzumischen.',
   infoNotWritten:
     'Die Dokumentinformationen konnten nicht in diese Datei geschrieben werden: {reason}',
-  infoDropped:
-    'Dieses Format unterstützt folgende Felder nicht: {fields}. Die Datei wurde ohne sie gespeichert.',
+  infoDropped: 'Nicht in die Datei geschrieben: {fields}.',
   shortcuts: 'Tastenkürzel',
   scPlayPause: 'Abspielen oder pausieren',
   scMoveCursor: 'Cursor verschieben',

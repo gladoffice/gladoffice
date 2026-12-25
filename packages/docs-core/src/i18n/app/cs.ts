@@ -453,6 +453,8 @@ export const cs = {
   appReplacePlaceholder: 'Nahradit čím',
   appReplace: 'Nahradit',
   appReplaceAll: 'Nahradit vše',
+  appReplacedCount: 'Nahrazeno: {count}.',
+  appStillElsewhere: 'Stále se vyskytuje jinde: {places}.',
   appUseWildcards: 'Použít zástupné znaky (? * [ ] < >)',
   appUseRegex: 'Použít regulární výrazy',
   appMatchWidth: 'Rozlišovat poloviční/plnou šířku',

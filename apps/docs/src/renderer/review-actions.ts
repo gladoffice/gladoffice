@@ -34,7 +34,6 @@ import {
 import { pendingCommentPluginKey } from '@gladoffice/docs-core/editor/extensions'
 import type { InkAnnotation } from '@gladoffice/docs-core/editor/ink'
 import { besideSelection } from '@gladoffice/docs-core/editor/place'
-import { renumber } from '@gladoffice/docs-core/ai/note-ops'
 import {
   TRACK_IGNORE,
   applyRevisions,
@@ -147,18 +146,13 @@ export function submitNote(ctx: ReviewContext, text: string): void {
       .chain()
       .focus()
       .command(besideSelection)
-      .insertContent({ type: 'docNoteRef', attrs: { kind, id: newId, num: 1 } })
-      // the mark can land above marks that are already in the body
-      .command(({ tr }) => {
-        renumber(tr, kind)
-        return true
-      })
+      .insertContent({ type: 'docNoteRef', attrs: { kind, id: newId } })
       .run()
   }
   ctx.setNotesDirty(true)
 }
 
-/** delete a note, remove its in-text marker, renumber the remaining markers */
+/** delete a note and its in-text marker */
 export function deleteNote(ctx: ReviewContext, kind: 'footnote' | 'endnote', id: string): void {
   const list = kind === 'footnote' ? ctx.footnotes : ctx.endnotes
   const next = list.filter((n) => n.id !== id)
@@ -175,10 +169,6 @@ export function deleteNote(ctx: ReviewContext, kind: 'footnote' | 'endnote', id:
     }
   })
   for (const { pos, size } of removals.reverse()) tr.delete(pos, pos + size)
-  // number the survivors by where they sit in the body, the order submitNote
-  // uses; the list order is not the document order once a note has been
-  // inserted above one that was already there
-  renumber(tr, kind)
   if (tr.docChanged) editor.view.dispatch(tr)
 }
 

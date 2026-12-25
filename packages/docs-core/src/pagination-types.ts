@@ -50,7 +50,7 @@ export interface BlockBox {
   domHeight?: number
   /** the block's docxIndex (DOM data-idx; new unsaved blocks lack one) */
   docxIndex?: number
-  /** owning section index (filled by assignSections) */
+  /** owning section index */
   section?: number
   /** horizontal margin/padding/border total read while measuring (vertical-text
    *  blocks: their writing-mode decoration would remap those margins later) */
@@ -520,9 +520,6 @@ export interface MeasuredContent {
   totalHeight: number
   /** absolutely-positioned boxes of floating-textbox anchors (virtual coords, shift-neutral) */
   floats: FloatBox[]
-  /** docxIndex of section-break chips present in the DOM but excluded from the block
-   *  list (zero-height in Word): liveSections must still see their boundaries */
-  sectBreaks: Set<number>
 }
 
 /** one floating textbox/shape box: DOM element + gapless virtual position */
@@ -574,6 +571,8 @@ export interface PageNoteItem {
       strike?: boolean
       /** a tracked deletion: drawn struck through */
       del?: object
+      /** hidden text: not drawn */
+      hidden?: true
       color?: string
       sizeHalfPoints?: number
       fontAscii?: string

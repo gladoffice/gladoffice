@@ -476,6 +476,8 @@ export const ja = {
   appReplacePlaceholder: '置換後の文字列',
   appReplace: '置換',
   appReplaceAll: 'すべて置換',
+  appReplacedCount: '{count}件を置換しました。',
+  appStillElsewhere: '他の場所にはまだ残っています：{places}。',
   appUseWildcards: 'ワイルドカードを使用（? * [ ] < >）',
   appUseRegex: '正規表現を使用',
   appMatchWidth: '半角と全角を区別',

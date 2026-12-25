@@ -310,7 +310,7 @@ export const ja = {
   appPivotSheetNoStructural:
     'このシートのピボットテーブルはセルと一緒に移動しません — ここでは行や列の挿入と削除、セルの結合はできません。ピボットテーブルのないシート（データのコピーなど）で変更してください。',
   appPivotSourceNoStructural:
-    'ピボットテーブルはこのシートからデータを読み込んでいます — ここでは行、列、セルの挿入や削除はできません。値はそのまま変更するか、別のシートにコピーして作業してください。',
+    'ピボットテーブルはこのシートからデータを読み込んでいます — ここでは行は挿入できますが、列やセルは挿入できず、何も削除できません。値はそのまま変更するか、別のシートにコピーして作業してください。',
   appSaveErrPivotSourceShift:
     'ピボットテーブルは、行または列が挿入または削除されたシートからデータを読み込んでいます — このままでは保存できません。これらの変更を元に戻してから保存してください。',
   appSaveSerializeFailed: 'ブックを保存できませんでした。編集内容は開いたままです',
@@ -344,7 +344,7 @@ export const ja = {
   appDuplicateScopedNames:
     'このシートにはシート スコープの定義済み名前があるため、複製はまだサポートされていません。',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'シートの複製には完全読み込みモードが必要です。このブックは大きすぎるため、ストリーミング読み込みのみ行われました。',
   appMoveRowsColsUnsaved:
     '列全体の移動は、インポートしたブックには現時点では保存できません——行全体の移動には対応しています。',
   // Preview / apply / undo
@@ -392,6 +392,7 @@ export const ja = {
   appPictureInserted: '画像を挿入しました — 保存時にファイルへ書き込まれます（⌘S）。',
   // Tables
   appTableNeedsRows: 'テーブルにはヘッダー行と少なくとも1行のデータが必要です。',
+  appTableTotalsRow: 'テーブルの集計行は削除も移動もできません。',
   appTableTooWide: 'テーブルは最大1,000列までです。',
   appTableNameUsed:
     'このブックには"{name}"という名前のテーブルまたは定義された名前が既にあります。',
@@ -630,6 +631,8 @@ export const ja = {
   appThreadsBecameNotes:
     '編集したコメント スレッドはメモとして保存されました。日付と「解決済み」のマークは含まれません：{count}',
   appFormulaTooLong: 'Excelの数式は8,192文字までです。この数式は入力されませんでした。',
+  appFormulaNoTable:
+    'ここでは、[ ]で囲んだ列にはItems[@Cost]のようにテーブル名が必要です。数式は文字列として入力されました。',
   appCellTextCut:
     'Excelの1つのセルに入るのは32,767文字までです。テキストはそこで切り捨てられ、テキスト内の書式は除かれました。',
   appHfTooLong:

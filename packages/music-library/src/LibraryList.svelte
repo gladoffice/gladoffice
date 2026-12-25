@@ -62,6 +62,26 @@
     /** the Download menu's formats (Download); absent, no menu */
     download?: (piece: LibraryPiece, format: 'gladmusic' | 'mxl') => Promise<void>
   } = $props()
+
+  let moodHead = $state<HTMLElement>()
+  /** the Mood column's width; 0 while the column is hidden */
+  let moodRoom = $state(0)
+  const tagWidth = $derived.by(() => {
+    const pen = document.createElement('canvas').getContext('2d')
+    if (pen && moodHead) pen.font = getComputedStyle(moodHead).font
+    // the tag's padding and border, and a pixel for rounding
+    return (text: string) => (pen?.measureText(text).width ?? 0) + 17
+  })
+  /** the tags that fit whole and the "+1" that counts the others; else the first tag alone */
+  function moodsThatFit(tags: string[]): { fits: number; more: number } {
+    for (let fits = tags.length; fits > 0; fits--) {
+      const more = tags.length - fits
+      const row = more ? [...tags.slice(0, fits), `+${more}`] : tags
+      if (!moodRoom || row.reduce((sum, tag) => sum + tagWidth(tag) + 4, -4) <= moodRoom)
+        return { fits, more }
+    }
+    return { fits: 1, more: 0 }
+  }
 </script>
 
 {#snippet playIcon(state: 'play' | 'stop' | 'loading')}
@@ -80,14 +100,21 @@
   {/if}
 {/snippet}
 
-<section class="ml-list" aria-label={t('libraryTitle')} bind:this={list}>
+<section
+  class="ml-list"
+  aria-label={t('libraryTitle')}
+  style:--ml-length={JSON.stringify(t('columnLength'))}
+  style:--ml-tempo={JSON.stringify(t('columnTempo'))}
+  bind:this={list}
+>
   <div class="ml-row ml-head" aria-hidden="true">
     <span></span><span>{t('columnName')}</span><span class="ml-col-style">{t('columnStyle')}</span
-    ><span class="ml-col-moods">{t('columnMood')}</span><span class="ml-col-num"
-      >{t('columnLength')}</span
-    ><span class="ml-col-num">{t('columnTempo')}</span><span class="ml-col-author"
-      >{t('columnAuthor')}</span
-    ><span></span><span></span>
+    ><span class="ml-col-moods" bind:this={moodHead} bind:clientWidth={moodRoom}
+      >{t('columnMood')}</span
+    ><span class="ml-col-num">{t('columnLength')}</span><span class="ml-col-num ml-tempo"
+      >{t('columnTempo')}</span
+    ><span class="ml-col-author">{t('columnAuthor')}</span><span class="ml-open">{t('open')}</span
+    ><span></span>
   </div>
   {#if !shown.length}
     <p class="ml-state">{t('noResults')}</p>
@@ -104,6 +131,8 @@
             ? catalog.composerIds?.[piece.author] || author
             : modelOf(author),
         )}
+        {@const tags = piece.moods.slice(0, 3).map((mood) => valueLabel('mood', mood))}
+        {@const { fits, more } = moodsThatFit(tags)}
         {@const active = player.current === piece.id}
         {@const state = active
           ? player.status === 'loading'
@@ -153,15 +182,19 @@
             })}</span
           >
           <span class="ml-col-moods"
-            >{#each piece.moods.slice(0, 3) as mood (mood)}<a
+            >{#each piece.moods.slice(0, fits) as mood, index (mood)}<a
                 class="ml-tag"
+                title={more || fits > 1 ? tags[index] : tags.join(', ')}
                 href={href(valueView('mood', mood))}
-                onclick={(event) => follow(event, valueView('mood', mood))}
-                >{valueLabel('mood', mood)}</a
-              >{/each}</span
+                onclick={(event) => follow(event, valueView('mood', mood))}>{tags[index]}</a
+              >{/each}{#if more}<span
+                class="ml-tag ml-tag-rest"
+                data-more-moods
+                title={tags.slice(fits).join(', ')}>+{more}</span
+              >{/if}</span
           >
           <span class="ml-col-num">{formatLength(piece.seconds)}</span>
-          <span class="ml-col-num" title={t('bpmValue', { n: number.format(piece.bpm) })}
+          <span class="ml-col-num ml-tempo" title={t('bpmValue', { n: number.format(piece.bpm) })}
             >{number.format(piece.bpm)}</span
           >
           <!-- a composer's short name where space is tight; the full one on hover and for readers -->
@@ -246,8 +279,12 @@
     color: var(--text-secondary);
   }
   .ml-list {
-    --ml-columns: 36px minmax(130px, 2fr) minmax(100px, 1.3fr) minmax(60px, 1.6fr) 52px 48px 130px
-      64px 120px;
+    /* a column that grows with its words has the same words in every row (.ml-col-num::after),
+       so the rows, each its own grid, stay aligned */
+    --ml-numbers: minmax(52px, max-content) minmax(48px, max-content);
+    --ml-buttons: minmax(64px, max-content) 120px;
+    --ml-columns: 36px minmax(130px, 2fr) minmax(100px, 1.3fr) minmax(60px, 1.6fr) var(--ml-numbers)
+      130px var(--ml-buttons);
     flex: 1;
     min-width: 0;
     overflow-y: auto;
@@ -376,7 +413,10 @@
     line-height: 1.35;
   }
   .ml-tag {
-    flex: none;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     padding: 1px 7px;
     border-radius: 999px;
     background: var(--surface-subtle);
@@ -392,6 +432,29 @@
     color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
     text-align: end;
+  }
+  /* the header's word, unseen, keeps every row's column as wide as the header's */
+  .ml-col-num::after {
+    content: var(--ml-length);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-size: 12px;
+  }
+  .ml-tempo::after {
+    content: var(--ml-tempo);
+  }
+  .ml-tag-rest {
+    flex: none;
+  }
+  .ml-head .ml-open {
+    visibility: hidden;
+    height: 0;
+    padding-block: 0;
+    border-block: 0;
+    /* the rows' size: the hidden button is as wide as theirs */
+    font-size: 13px;
   }
   .ml-open {
     padding: 5px 14px;
@@ -429,7 +492,7 @@
 
   @media (max-width: 1040px) {
     .ml-list {
-      --ml-columns: 36px minmax(140px, 2fr) minmax(110px, 1.3fr) 52px 48px 64px 120px;
+      --ml-columns: 36px minmax(140px, 2fr) minmax(110px, 1.3fr) var(--ml-numbers) var(--ml-buttons);
     }
     .ml-col-moods,
     .ml-col-author {

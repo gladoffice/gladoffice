@@ -144,7 +144,8 @@ async function parseInline(
 async function parseSource(source: ParseSource): Promise<Parsed> {
   const paper = defaultPaper()
   const w = getWorker()
-  if (!w) return parseInline(source, paper)
+  // a new document does not wait for a large file in the worker
+  if (!w || ('blank' in source && pending.size)) return parseInline(source, paper)
   const response = await new Promise<ParseResult>((resolve) => {
     const id = ++nextId
     pending.set(id, { source, resolve })

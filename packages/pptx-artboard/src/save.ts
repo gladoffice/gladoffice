@@ -47,14 +47,7 @@ import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
 import { nearestEffect } from './nearest-effect'
 import { writeNotes } from './notes'
-import {
-  asMain,
-  dropParagraphEffects,
-  holdSequences,
-  releaseSequences,
-  triggerIds,
-  triggerSequences,
-} from './triggers'
+import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
 import { writeComments } from './comments'
 import { hideInPlace, packPptx, slideWithHidden } from './hidden'
 import { slideOfOwnIds } from './shape-ids'
@@ -89,6 +82,7 @@ import {
 } from './save-slides'
 import {
   findBySpid,
+  followShape,
   fromFrame,
   hasMissingPicture,
   loadModel3dFrames,
@@ -97,9 +91,10 @@ import {
   moveFrame,
   notWritten,
   patchGroup,
+  UNPLAYED,
 } from './save-elements'
 import { fitsText, same, unlabelled } from './save-compare'
-import { keepXml, tidy } from './save-in-place'
+import { keepXml } from './save-in-place'
 
 export { type PptxBase } from './save-slides'
 
@@ -279,8 +274,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         live.anchor.originalXml = kept
         slide.structureDirty = true
         inPlace = true
-        tidy(opened, index, xml)
-        dropParagraphEffects(slide, spid, kept)
+        followShape(opened, index, spid, [xml, kept], !!effectsOf(el).length, notice)
       }
       // a box only moved keeps its height, which the canvas measured with its own fonts
       const only = same(unlabelled(el), unlabelled(was)) && el.width === was.width
@@ -450,7 +444,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       const own = map[id] ?? children[id]
       return Array.isArray(own) ? own : (groups.get(id)?.flatMap((c) => shapesOf(c.id)) ?? [])
     }
-    const spidOf = (id: string) => shapesOf(id)[0]
+    const spidOf = (id: string) => (map[id] === 'decoration' ? null : shapesOf(id)[0])
     const animationsChanged =
       !same(page.camera, old.camera) ||
       // a sequence went with its object: its effects are plain click steps now
@@ -488,6 +482,11 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         notice.push({ page: index, kind: 'animation-effect', element: effect }),
       )
       writeTiming(opened, index, [...camera, ...animated], notice, spidOf)
+      // written from the model, a list's build has every paragraph; one in a kept sequence has not
+      const build = /<p:spTgt held="\d+"\s*>\s*<p:txEl>/.test(opened.deck.slides[index]!.bodySuffix)
+      const unplayed = (n: ExportNotice) =>
+        !build && n.page === index && n.kind === 'animation-effect' && n.element === UNPLAYED
+      notice.splice(0, Infinity, ...notice.filter((n) => !unplayed(n)))
       // a preset we do not have is now the effect it plays as: the save says so
       const replacedIn = (els: CanvasElement[]) => {
         for (const el of els) {

@@ -28,7 +28,13 @@ import type {
 } from '../model/types'
 import type { TranslationMessage } from '../i18n'
 import { modelInfo, readModelInfo } from './svg-info'
-import { isSafeImageHref, isUnsafeAttribute, sanitizeMarkup } from './svg-preserve'
+import {
+  isSafeImageHref,
+  isUnsafeAttribute,
+  sanitizeMarkup,
+  strippedKey,
+  type StrippedKey,
+} from './svg-preserve'
 
 type JsonObject = Record<string, unknown>
 const SVG_FORMAT = 'glad-svg'
@@ -106,22 +112,24 @@ const EASING_PRESETS = new Set([
   'easeOutElastic',
 ])
 
-function warnStripped(warnings: WarningList): void {
-  warnings.legacy.push('Scripts and event handlers were removed from the imported markup.')
-  warnings.messages.push({ key: 'io.svg.scriptStripped' })
+function warnStripped(warnings: WarningList, keys: Iterable<StrippedKey>): void {
+  for (const key of keys) {
+    warnings.legacy.push('Parts of the markup that run or load something were removed.')
+    warnings.messages.push({ key })
+  }
 }
 
 /** Markup from a project file reaches the canvas verbatim, so it is sanitised too. */
 function sanitized(markup: string, warnings: WarningList): string {
   const result = sanitizeMarkup(markup)
-  if (result.stripped) warnStripped(warnings)
+  warnStripped(warnings, result.stripped)
   return result.markup
 }
 
 /** A picture from another site is not loaded: its address is dropped. */
 function safeImageHref(href: string, warnings: WarningList): string {
   if (isSafeImageHref(href)) return href
-  warnStripped(warnings)
+  warnStripped(warnings, [strippedKey('href', href)])
   return ''
 }
 
@@ -131,12 +139,12 @@ function sanitizedAttrs(
   warnings: WarningList,
 ): Record<string, string> {
   const safe: Record<string, string> = {}
-  let stripped = false
+  const stripped = new Set<StrippedKey>()
   for (const [name, value] of Object.entries(attrs)) {
-    if (isUnsafeAttribute(name, value)) stripped = true
+    if (isUnsafeAttribute(name, value)) stripped.add(strippedKey(name, value))
     else safe[name] = value
   }
-  if (stripped) warnStripped(warnings)
+  warnStripped(warnings, stripped)
   return safe
 }
 

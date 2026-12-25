@@ -6,6 +6,7 @@ import { askConfirm } from '../dialogs.svelte'
 import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
 import { recent, workspace } from './state.svelte'
+import { scheduleIdle } from '../../idle'
 import { t } from '../../i18n/runtime.svelte'
 
 /** what the copies kept for Recent files take in all (docs/spec/shell.md, Recent files) */
@@ -48,6 +49,8 @@ export function refreshRecent(ready?: Promise<void>): Promise<void> {
       if (kept.length !== recent.starred.length) await saveStars(kept)
       const total = files.reduce((sum, file) => sum + (file.away ? 0 : file.size), 0)
       const grew = keptBytes !== undefined && total > keptBytes
+      if (keptBytes === undefined)
+        scheduleIdle(() => void platform.files.sweep?.().catch(() => {}), 10_000)
       keptBytes = total
       if (grew && total > COPY_LIMIT)
         void import('./copy-limit')

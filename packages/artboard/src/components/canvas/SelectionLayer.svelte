@@ -164,13 +164,9 @@
         const values = def.move
           ? def.move(name, x, y, box.w, box.h, adjustmentsOf(el.shapeId, el.adjust)!)
           : { [name]: Math.round(def.set!(name, x, y, box.w, box.h)) }
-        editor.updateElements(
-          [el.id],
-          (d) => {
-            if (d.type === 'shape') d.adjust = { ...adjustmentsOf(d.shapeId, d.adjust), ...values }
-          },
-          { transient: true },
-        )
+        editor.updateElements([el.id], (d) => {
+          if (d.type === 'shape') d.adjust = { ...adjustmentsOf(d.shapeId, d.adjust), ...values }
+        })
       },
       onEnd: () => editor.endGesture(),
     })
@@ -192,18 +188,14 @@
         glueAt = snap?.at ?? null
         const moved = snap?.at ?? pointer
         const box = which === 'start' ? connectorBox(moved, fixed) : connectorBox(fixed, moved)
-        editor.updateElements(
-          [el.id],
-          (d) => {
-            if (d.type !== 'line' || !d.connector) return
-            Object.assign(d, { x: box.x, y: box.y, width: box.width, height: box.height })
-            d.connector.flipH = box.flipH || undefined
-            d.connector.flipV = box.flipV || undefined
-            if (snap) d.connector[which] = { id: snap.id, site: snap.site }
-            else delete d.connector[which]
-          },
-          { transient: true },
-        )
+        editor.updateElements([el.id], (d) => {
+          if (d.type !== 'line' || !d.connector) return
+          Object.assign(d, { x: box.x, y: box.y, width: box.width, height: box.height })
+          d.connector.flipH = box.flipH || undefined
+          d.connector.flipV = box.flipV || undefined
+          if (snap) d.connector[which] = { id: snap.id, site: snap.site }
+          else delete d.connector[which]
+        })
       },
       onEnd: () => {
         glueAt = null
@@ -233,40 +225,36 @@
         })
         const f = next.width / start.width
         liveSize = { width: next.width, height: next.height }
-        editor.updateElements(
-          [el.id],
-          (draft) => {
-            if (draft.type === 'text' && el.type === 'text') {
-              resizeTextBox(draft, el, handle, next, !keepAspectFor(el, handle, ev.shiftKey))
-              return
-            }
-            draft.x = next.x
-            draft.y = next.y
-            draft.width = next.width
-            draft.height = next.height
-            // a table's columns and rows stretch with its box
-            if (draft.type === 'table' && startTable)
-              scaleTableFrom(draft, startTable, next.width, next.height)
-            if (draft.type === 'group' && startChildren) {
-              const fy = next.height / start.height
-              draft.children = JSON.parse(JSON.stringify(startChildren))
-              const scaleEl = (c: CanvasElement, sx: number, sy: number) => {
-                c.x *= sx
-                c.y *= sy
-                c.width *= sx
-                c.height *= sy
-                if (c.type === 'text') {
-                  c.fontSize = Math.max(2, c.fontSize * sx)
-                  scaleRunSizes(c, sx, 2)
-                }
-                if (c.type === 'group') for (const g of c.children) scaleEl(g, sx, sy)
-                if (c.type === 'table') scaleTable(c, c.width, c.height)
+        editor.updateElements([el.id], (draft) => {
+          if (draft.type === 'text' && el.type === 'text') {
+            resizeTextBox(draft, el, handle, next, !keepAspectFor(el, handle, ev.shiftKey))
+            return
+          }
+          draft.x = next.x
+          draft.y = next.y
+          draft.width = next.width
+          draft.height = next.height
+          // a table's columns and rows stretch with its box
+          if (draft.type === 'table' && startTable)
+            scaleTableFrom(draft, startTable, next.width, next.height)
+          if (draft.type === 'group' && startChildren) {
+            const fy = next.height / start.height
+            draft.children = JSON.parse(JSON.stringify(startChildren))
+            const scaleEl = (c: CanvasElement, sx: number, sy: number) => {
+              c.x *= sx
+              c.y *= sy
+              c.width *= sx
+              c.height *= sy
+              if (c.type === 'text') {
+                c.fontSize = Math.max(2, c.fontSize * sx)
+                scaleRunSizes(c, sx, 2)
               }
-              for (const c of draft.children) scaleEl(c, f, fy)
+              if (c.type === 'group') for (const g of c.children) scaleEl(g, sx, sy)
+              if (c.type === 'table') scaleTable(c, c.width, c.height)
             }
-          },
-          { transient: true },
-        )
+            for (const c of draft.children) scaleEl(c, f, fy)
+          }
+        })
       },
       onEnd: () => {
         liveSize = null
@@ -307,15 +295,11 @@
           kind === 'column'
             ? (dx * Math.cos(rad) - dy * Math.sin(rad)) * (t.rtl ? -1 : 1)
             : dx * Math.sin(rad) + dy * Math.cos(rad)
-        editor.updateElements(
-          [t.id],
-          (draft) => {
-            if (draft.type !== 'table') return
-            if (kind === 'column') resizeColumn(draft, start, i, along)
-            else resizeRow(draft, start, i, along)
-          },
-          { transient: true },
-        )
+        editor.updateElements([t.id], (draft) => {
+          if (draft.type !== 'table') return
+          if (kind === 'column') resizeColumn(draft, start, i, along)
+          else resizeRow(draft, start, i, along)
+        })
       },
       onEnd: () => editor.endGesture(),
     })
@@ -341,40 +325,36 @@
         const fx = Math.abs(pointer.x - anchor.x) / Math.max(startBox.width, 1)
         const fy = Math.abs(pointer.y - anchor.y) / Math.max(startBox.height, 1)
         const f = Math.max(0.02, Math.max(fx, fy))
-        editor.updateElements(
-          [...startEls.keys()],
-          (draft) => {
-            const s = startEls.get(draft.id)
-            if (!s) return
-            const scaleEl = (d: CanvasElement, src: CanvasElement) => {
-              d.width = src.width * f
-              d.height = src.height * f
-              if (d.type === 'text' && src.type === 'text') {
-                scaleTextFrom(d, src, f, 2)
-              }
-              if (d.type === 'table' && src.type === 'table') {
-                scaleTableFrom(d, src, d.width, d.height)
-                d.fontSize = Math.max(2, src.fontSize * f)
-              }
-              if (d.type === 'group' && src.type === 'group') {
-                d.children.forEach((c, i) => {
-                  const sc = src.children[i]
-                  c.x = sc.x * f
-                  c.y = sc.y * f
-                  scaleEl(c, sc)
-                })
-              }
+        editor.updateElements([...startEls.keys()], (draft) => {
+          const s = startEls.get(draft.id)
+          if (!s) return
+          const scaleEl = (d: CanvasElement, src: CanvasElement) => {
+            d.width = src.width * f
+            d.height = src.height * f
+            if (d.type === 'text' && src.type === 'text') {
+              scaleTextFrom(d, src, f, 2)
             }
-            const cx = s.x + s.width / 2
-            const cy = s.y + s.height / 2
-            const ncx = anchor.x + (cx - anchor.x) * f
-            const ncy = anchor.y + (cy - anchor.y) * f
-            scaleEl(draft, s)
-            draft.x = ncx - draft.width / 2
-            draft.y = ncy - draft.height / 2
-          },
-          { transient: true },
-        )
+            if (d.type === 'table' && src.type === 'table') {
+              scaleTableFrom(d, src, d.width, d.height)
+              d.fontSize = Math.max(2, src.fontSize * f)
+            }
+            if (d.type === 'group' && src.type === 'group') {
+              d.children.forEach((c, i) => {
+                const sc = src.children[i]
+                c.x = sc.x * f
+                c.y = sc.y * f
+                scaleEl(c, sc)
+              })
+            }
+          }
+          const cx = s.x + s.width / 2
+          const cy = s.y + s.height / 2
+          const ncx = anchor.x + (cx - anchor.x) * f
+          const ncy = anchor.y + (cy - anchor.y) * f
+          scaleEl(draft, s)
+          draft.x = ncx - draft.width / 2
+          draft.y = ncy - draft.height / 2
+        })
       },
       onEnd: () => editor.endGesture(),
     })
@@ -399,7 +379,7 @@
         const snapped = Math.round(next / 15) * 15
         if (ev.shiftKey || Math.abs(next - snapped) < 3) next = normalizeDeg(snapped)
         rotatingAngle = Math.round(next)
-        editor.updateElements([el.id], { rotation: next }, { transient: true })
+        editor.updateElements([el.id], { rotation: next })
       },
       onEnd: () => {
         rotatingAngle = null

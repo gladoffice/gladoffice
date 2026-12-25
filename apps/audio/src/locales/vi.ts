@@ -164,8 +164,7 @@ export default {
     '{count, plural, other {Phiên bản này không phát được # âm thanh trong dự án. Các đoạn dùng những âm thanh này sẽ không có tiếng tại đây.}}',
   mixTooLong: 'Dự án quá dài nên không thể trộn âm thanh trong bộ nhớ.',
   infoNotWritten: 'Không thể ghi thông tin tài liệu vào tệp này: {reason}',
-  infoDropped:
-    'Định dạng này không chứa được {fields}, nên tệp đã được lưu mà không có các trường đó.',
+  infoDropped: 'Tệp đã được lưu mà không có: {fields}.',
   shortcuts: 'Phím tắt',
   scPlayPause: 'Phát hoặc tạm dừng',
   scMoveCursor: 'Di chuyển con trỏ',

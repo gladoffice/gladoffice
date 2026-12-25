@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet-screen.md, The filter of a file's table: what a choice in
 // it changes in the saved file, and what it leaves.
-import { ICommandService } from '@univerjs/core'
+import { ICommandService, RANGE_TYPE } from '@univerjs/core'
+import { SheetsSelectionsService } from '@univerjs/sheets'
 import { SmartToggleSheetsFilterCommand } from '@univerjs/sheets-filter'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
@@ -288,6 +289,39 @@ it('the totals row never joins the filter of its table: typed into, undone, belo
   await f.command('sheet.command.clear-filter-criteria')
   expect(hiddenOnScreen()).toEqual([])
   expect((await saved()).hidden).toEqual([])
+})
+
+it('a filter has all rows of its table after the totals row is deleted and undone, and rows moved to just above it', async () => {
+  const area = () => f.worksheet.getFilter()?.getRange().getA1Notation()
+  const rows = (startRow: number, endRow = startRow) => ({
+    startRow,
+    endRow,
+    startColumn: 0,
+    endColumn: 25,
+    rangeType: RANGE_TYPE.ROW,
+  })
+  await open(withTable('', []))
+  await f.command('sheet.command.remove-row', { range: rows(9) })
+  await f.command('univer.command.undo')
+  expect(area()).toBe('A1:C9')
+  await choose(0, '20')
+  expect(hiddenOnScreen()).toEqual([3, 4, 5, 6, 7, 8, 9])
+  expect((await saved()).table).toContain('<autoFilter ref="A1:C9">')
+  f.dispose()
+
+  await open(withTable('', []))
+  const [from, to] = [rows(2, 3), rows(9, 10)]
+  const selections = f.runtime.univer.__getInjector().get(SheetsSelectionsService)
+  selections.setSelections([{ range: from, primary: null, style: null }])
+  await f.command('sheet.command.move-rows', { range: from, fromRange: from, toRange: to })
+  // the rows of 30 and 40 are the last two now
+  expect(f.worksheet.getRange('A9').getValue()).toBe(40)
+  expect(area()).toBe('A1:C9')
+  await choose(0, '30')
+  expect(hiddenOnScreen()).toEqual([2, 3, 4, 5, 6, 7, 9])
+  await f.command('univer.command.undo')
+  await f.command('univer.command.undo')
+  expect(area()).toBe('A1:C9')
 })
 
 it('what is typed below a table stays out of its filter, as the table does not grow, and the save takes it', async () => {

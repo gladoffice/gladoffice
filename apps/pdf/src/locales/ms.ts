@@ -224,6 +224,8 @@ export default {
   'dialogs.error.invalidFile': '"{name}" bukan fail PDF yang sah.',
   'dialogs.error.unsupportedSecurity':
     '"{name}" menggunakan pengendali keselamatan yang tidak disokong.',
+  'dialogs.error.unsupportedKey':
+    'ID digital ini menggunakan kunci yang tidak disokong. Gunakan ID dengan kunci RSA.',
   'dialogs.error.outOfMemory':
     '"{name}" terlalu besar untuk dibuka dengan memori yang ada. Tutup tab lain dan cuba lagi.',
   'dialogs.error.tooLarge':
@@ -794,6 +796,9 @@ export default {
   'convert.pageProgress': 'Halaman {page} daripada {total}',
   'convert.scannedNotice':
     'Kebanyakan halaman ialah imej imbasan, jadi ia kekal sebagai imej dalam fail baharu. Jalankan OCR dahulu untuk mendapatkan teks yang boleh disunting.',
+  'convert.pagesAsImages': 'Ditukar kepada imej, bukan teks yang boleh disunting: halaman {pages}',
+  'convert.pagesLeftOut':
+    'Tidak ditukar kepada sel: halaman {pages}. Jika sesuatu halaman ialah imbasan, jalankan OCR dahulu.',
   'convert.noImages': 'Tiada imej ditemui',
   'imageTools.crop': 'Pangkas imej',
   'imageTools.cutout': 'Buang latar belakang',

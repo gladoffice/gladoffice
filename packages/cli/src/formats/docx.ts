@@ -11,8 +11,10 @@ import {
   parseDocx,
   readSections,
   saveDocx,
+  replaceOutside,
   settleOutside,
   type CommentInfo,
+  type FindHits,
   type HeaderFooter,
   type NoteInfo,
   type SaveOptions,
@@ -282,6 +284,7 @@ export async function openDocument(
   editor.commands.setContent(json as never)
   editor.storage.listNumbering.styles = parsed.styles
   editor.storage.listNumbering.docDefaults = parsed.docDefaults
+  editor.storage.noteNumbers.file = parsed
   const { numIds, numbering } = listNumIds(parsed, mods.protocol.findNumId)
   return { parsed, editor, numIds, mods, side: { ...sideStateOf(parsed), numbering } }
 }
@@ -291,23 +294,37 @@ export async function settleElsewhere(
   doc: OpenDocument,
   mode: 'accept' | 'reject',
 ): Promise<boolean> {
-  const { editedInText, holdsElsewhere, takeSettled } = doc.mods.elsewhere
+  if (!doc.mods.elsewhere.holdsElsewhere(doc.parsed)) return false
+  const done = await rewriteElsewhere(doc, mode, (bytes, kept) => settleOutside(bytes, mode, kept))
+  return done !== null
+}
+
+/** findReplace over the whole document, in the same places; how many it replaced */
+export const replaceElsewhere = async (doc: OpenDocument, hits: FindHits, author?: string) =>
+  (await rewriteElsewhere(doc, null, (bytes, kept) => replaceOutside(bytes, hits, author, kept))) ??
+  0
+
+async function rewriteElsewhere(
+  doc: OpenDocument,
+  mode: 'accept' | 'reject' | null,
+  rewrite: (bytes: Uint8Array, kept: string) => ReturnType<typeof settleOutside>,
+): Promise<number | null> {
+  const { editedInText, takeSettled } = doc.mods.elsewhere
   const { parsed, editor, side } = doc
-  if (!holdsElsewhere(parsed)) return false
   const inText = editedInText(editor.state.doc)
   const hfEdited =
     inText.includes('header footer') || Object.keys({ ...side.hfEdits, ...side.hfLinks }).length > 0
   const kept = `${hfEdited ? 'header footer' : ''} ${side.notesDirty ? 'footnotes endnotes' : ''} ${side.commentsDirty ? 'comments' : ''} ${side.sectPr.size || side.titlePgDirty || inText.includes('sections') ? 'sections' : ''}`
-  const bytes = await settleOutside(parsed.internal.originalBytes, mode, kept)
-  if (!bytes) return false
-  doc.parsed = await parseDocx(bytes, { documentPass: refreshDataBindings })
-  editor.view.dispatch(takeSettled(editor.state.tr, parsed, doc.parsed))
+  const done = await rewrite(parsed.internal.originalBytes, kept)
+  if (!done) return null
+  doc.parsed = await parseDocx(done.bytes, { documentPass: refreshDataBindings })
+  editor.view.dispatch(takeSettled(editor.state.tr, parsed, doc.parsed, mode))
   const { hfDoc, comments, footnotes, endnotes, titlePg } = sideStateOf(doc.parsed)
   if (!hfEdited) side.hfDoc = hfDoc
   if (!side.commentsDirty) side.comments = comments
   if (!side.notesDirty) Object.assign(side, { footnotes, endnotes })
   if (!side.titlePgDirty) side.titlePg = titlePg
-  return true
+  return done.count
 }
 
 export async function blankDocument(): Promise<OpenDocument> {

@@ -31,13 +31,15 @@ interface DocumentState {
   openBytes(file: OpenedFile, password?: string): Promise<void>;
   /**
    * Replace the current document with freshly saved bytes (keeps the file
-   * identity). `password`: undefined keeps the stored one, null clears it.
+   * identity). `password`: undefined keeps the stored one, null clears it. PDFium opens `repaired`
+   * instead, which never becomes the file.
    */
   replaceBytes(
     bytes: Uint8Array,
     password?: string | null,
     assertCurrent?: () => void,
     onCommitted?: (document: PdfDocument) => void,
+    repaired?: Uint8Array,
   ): Promise<PdfDocument | null>;
   close(): void;
   /** Signal that a page (or the whole document when omitted) changed. */
@@ -110,11 +112,11 @@ export const documentStore = createStore<DocumentState>((set, get) => ({
     }
   },
 
-  async replaceBytes(bytes, password, assertCurrent, onCommitted) {
+  async replaceBytes(bytes, password, assertCurrent, onCommitted, repaired = bytes) {
     const { file, doc: previous, sourceGeneration, loading } = get();
     if (!file || !previous || loading) return null;
     const pw = password === undefined ? get().password : password === null ? undefined : password;
-    const doc = await PdfDocument.open(bytes, pw);
+    const doc = await PdfDocument.open(repaired, pw);
     if (
       get().sourceGeneration !== sourceGeneration ||
       get().doc !== previous ||

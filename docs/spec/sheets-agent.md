@@ -88,10 +88,9 @@ formula keeps the grid's last result").
 - What the person does while a plan waits (rows that stream in, results, Goal Seek's
   recalculations) stops it there, a header or a page setup as much as a cell
   ([agent-rpc.md](agent-rpc.md), Places). Nothing is rolled back then: the part of the plan that
-  landed stays, the tool says so, and Undo run is not offered for it. Univer has one undo step for
-  the open plan and puts what the person does meanwhile into the same step, so taking back the plan
-  would take the person's words with it. For the same reason one Ctrl/Cmd+Z of the person's takes
-  back both.
+  landed stays, the tool says so, and Undo run is not offered for it. The assistant's change goes
+  only to its own entry of the history, and each edit of the person's to one of its own (decision
+  2026-12-25): the first Ctrl/Cmd+Z takes back the person's, the next the part of the plan.
 - Goal Seek stopped by the person leaves no guess behind: the changing cell gets its number back
   while it still holds the last guess. When the person typed in that very cell, theirs stays.
 - An operation of a plan changes the workbook before its first wait, or in parts of its own after
@@ -99,7 +98,9 @@ formula keeps the grid's last result").
 - A plan that fails part-way (an operation the grid refuses after others landed) is
   rolled back with the batch's own undo item: the workbook is unchanged and the tool
   says so. Only when the batch was too large for the undo history does the result
-  say that the part before the failure stayed. The rollback also drops what the plan
+  say that the part before the failure stayed: such a plan has no entry of its own, so neither the
+  rollback nor Undo run takes anything back, the person's last edit least of all (`a plan that
+grows too large for the history in a later part`). The rollback also drops what the plan
   registered for the save: a table it added frees its name and range again, as Ctrl/Cmd+Z
   on an added table does.
 - `mergeCells` keeps the first value of the range and clears the others, as the ribbon does. Its
@@ -108,10 +109,10 @@ formula keeps the grid's last result").
 the cleared cells in its result, not in a toast`.
 - A table and the sheet's auto-filter never overlap: a table keeps its own filter, and
   the save refuses a table over the sheet auto-filter. `addTable` (and Home › Format as
-  Table) over the auto-filter is refused with the workbook unchanged, `setFilter` over a
-  table is refused, and `setFilterCriteria` in a table whose filter is not the grid's (editors/
-  spreadsheet-screen.md, The filter of a file's table) says that it cannot be set yet. Such a
-  batch used to leave the workbook unsaveable (recovery and Save As failed).
+  Table) over the auto-filter is refused with the workbook unchanged, and so is `setFilter` over
+  a range that reaches beyond a table; in a table it means the table's filter. Such a batch used to
+  leave the workbook unsaveable (recovery and Save As failed). Which filter an op means:
+  editors/spreadsheet-screen.md, The filters of a sheet and its tables.
 - **Names of new tables and PivotTables.** Without a name a table is Table1, Table2, … and a
   PivotTable Pivot1, Pivot2, … (PivotTable1, … in `sheet apply`): the first that is free
   (`@gladoffice/sheets-core/free-name`). Taken are the names of the file and of the session, in any
@@ -132,10 +133,11 @@ name has, in any case`.
   cell keeps its formula in the grid and in the saved file (test: "assistant format ops
   keep formulas", "set_hyperlink keeps the formula"). They used to rewrite each cell with
   its value.
-- Inserting or deleting rows, columns or cells on a sheet a file PivotTable reads
-  its data from is refused before it applies (AI ops and the grid's own row/column
-  commands alike, from the pivot definitions loaded at open): the save cannot
-  rewrite the pivot cache's source range, so such a change used to leave the
+- Inserting columns or cells, or deleting rows, columns or cells, on a sheet a PivotTable
+  reads its data from is refused before it applies (AI ops and the grid's own row/column
+  commands alike, from the pivot definitions loaded at open). Inserted rows alone are taken:
+  the source goes with them (editors/spreadsheet-screen.md, A new PivotTable). The save
+  rewrites the pivot cache's source range for nothing else, so such a change used to leave the
   workbook unsaveable (recovery and Save As failed). The save's own refusal, as a
   backstop, is shown translated.
 - `read_range` over cells past the sheet's data extent answers with the part inside
@@ -200,7 +202,7 @@ laid out as printed, or, while the workbook still loads, the call answers "busy"
 
 ## Editor operations
 
-`propose_operations` takes the workbook DSL (`packages/xlsx-gateway/src/domain/workbook-dsl.ts`),
+`propose_operations` takes the workbook DSL (`packages/xlsx-gateway/src/glad/workbook-dsl.ts`),
 the one op catalog shared by the dock, the harness and the CLI (`gladoffice sheet apply`). An op
 added for the editor runs the editor's own command or store function, records what the save
 needs in the edit journal, and is one step of the run's undo. Ops the CLI cannot apply headless
@@ -275,7 +277,9 @@ one step`).
   selected, the rest is locked. Without `allow` a sheet keeps the permissions it has, in the
   file or from an earlier op. `allow` with `protected: false` is refused.
   No op takes a password (agent-editors.md, Not offered; `refuses a sheet password instead of
-dropping it`). On a sheet the file protects with a password, an op neither removes the
+dropping it`). A password beside protection that is off guards nothing: it goes when the protection is
+  switched on (`drops a password beside protection that is off when it is switched on`). On a sheet the
+  file protects with a password, an op neither removes the
   protection nor changes its permissions, which would drop the password: the refusal names a
   program that takes the password. Such a sheet's cells are not unlocked (`formatRange` with
   `locked: false`) and its edit ranges not set by an op either, as Excel refuses both: `nothing opens
@@ -491,7 +495,7 @@ Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an exi
   no R²) in the series before its data, or removes it. Bar, column, line and scatter series.
 - **Where the writers live.** The chart part is the engine's (`xlsx-chart.ts`); the three
   writers are GladOffice code in `@gladoffice/sheets-core/chart-axes`. The engine's hook is
-  `setChartPartPatch` (marked Modified by GladOffice): `applyChartEdit` runs the installed patch
+  `setChartPartPatch` (`glad/chart-patch.ts`): `applyChartEdit` runs the installed patch
   after its own edits when an edit carries one of the three fields, and fails closed without
   one. The CLI (`xlsx-write.ts`) and the editor's save (`web/save-plan.ts`) install
   `chartAxesPatch`; the chart edit schema (`shared/edit-schemas.ts`) carries the fields, and
@@ -814,13 +818,12 @@ never both.
   (`<customFilters>`), and `customFiltersMatch` decides a row's visibility the way the
   editor's filter does (Univer's custom filters): `equal` matches text with `*` and `?`
   wildcards, letter case ignored; `notEqual` with a number compares numbers, with text the
-  text; the four comparisons need a number on both sides, so a text cell fails them. The CLI
-  hides the rows it fails, as the editor does.
-- The CLI still refuses criteria on a file filter that already has some (as for `values`).
-- Where a table's own filter has criteria, `sheet apply` and MCP refuse `setFilter` over the table,
-  `setFilterCriteria` and `clearFilter`, as this writer cannot keep them. The refusal names the table
-  and sends the user to the app or Excel. A table without criteria takes a choice. `setFilter`
-  inside a table covers all its rows and never its totals row, as the table's saved filter does.
+  text; the four comparisons compare numbers with a number and texts with a text, in the order
+  Sort has. The CLI hides the rows it fails, as the editor does.
+- The sheet's own filter and each table's are set, changed, cleared and reapplied one by one, with
+  `tableName` where several fit (editors/spreadsheet-screen.md, The filters of a sheet and its
+  tables). `setFilter` inside a table covers all its rows and never its totals row, as the table's
+  saved filter does.
 
 Acceptance (test names):
 
@@ -829,9 +832,10 @@ filter on numbers, text and wildcards`.
 - `apps/sheets/tests/editor-ops-data.test.ts › set_filter_criteria with conditions filters
 by a comparison in grid and save with undo`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › filters by condition: amount > 100 hides
-the other rows and saves the custom filter`, `refuses an op that would lose the criteria of a
-table's filter, and names the table`, `setFilter on a table takes all its rows and never its totals
-row`.
+the other rows and saves the custom filter`, `two tables of a sheet keep their own filters: set with
+their table, changed, reapplied, cleared`, `an op that several tables fit is refused with their
+names, and an unknown table too`, `a colour, dynamic or date criterion stays in the file until its
+column is changed`, `setFilter on a table takes all its rows and never its totals row`.
 
 ### Format Cells parity
 

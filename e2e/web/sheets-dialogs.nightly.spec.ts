@@ -2,7 +2,7 @@
 // The Sheets Find and Replace panel against Univer's real find service: Find Next and
 // Find Previous step the current match (highlighted and scrolled to; the selection stays,
 // as in Univer), Replace changes only the current match. Controls are picked by their coverage id (`data-command`).
-import { expect, test, type FrameLocator } from '@playwright/test'
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import JSZip from 'jszip'
 import { saveDownload } from './helpers'
 import {
@@ -96,34 +96,68 @@ test('Sheets ribbon Reset Zoom sets the sheet back to 100 %', async ({ page }) =
   await expect.poll(zoom).toBe(1)
 })
 
+/** Drags over the cells of one column, from one row to another. */
+async function drag(page: Page, frame: FrameLocator, column: number, from: number, to: number) {
+  const start = await gridPoint(frame, { row: from, column })
+  const end = await gridPoint(frame, { row: to, column })
+  await page.mouse.move(start.x, start.y)
+  await page.mouse.down()
+  await page.mouse.move(end.x, end.y, { steps: 4 })
+  await page.mouse.up()
+}
+
+const ranges = (frame: FrameLocator) =>
+  api<string[]>(
+    frame,
+    `return api.getActiveWorkbook().getActiveSheet().getSelection().getActiveRangeList()
+      .map((range) => range.getA1Notation())`,
+  )
+
+// docs/spec/editors/spreadsheet.md, Several ranges with the mouse
+test('Sheets Cmd adds a range with the mouse, on the grid and in a formula', async ({ page }) => {
+  const frame = await newSheet(page)
+  await drag(page, frame, 4, 7, 8)
+  await expect.poll(() => ranges(frame)).toEqual(['E8:E9'])
+  await page.keyboard.down('Meta')
+  await drag(page, frame, 1, 4, 5)
+  await expect.poll(() => ranges(frame)).toEqual(['E8:E9', 'B5:B6'])
+  const header = await gridPoint(frame, { column: 3 })
+  await page.mouse.click(header.x, header.y)
+  await expect.poll(async () => (await ranges(frame)).length).toBe(3)
+  await page.keyboard.up('Meta')
+
+  // without a key the next press starts again
+  const first = await gridPoint(frame, { row: 0, column: 0 })
+  await page.mouse.click(first.x, first.y)
+  await expect.poll(() => ranges(frame)).toEqual(['A1'])
+  await page.keyboard.type('=SUM(')
+  // the function's help shows once the editor has read the formula
+  await expect(frame.getByText('SUM(', { exact: false }).first()).toBeVisible()
+  await drag(page, frame, 1, 4, 5)
+  await page.keyboard.down('Meta')
+  await drag(page, frame, 4, 7, 8)
+  await page.keyboard.up('Meta')
+  await page.keyboard.type(')')
+  await page.keyboard.press('Enter')
+  await expect
+    .poll(() =>
+      api(frame, "return api.getActiveWorkbook().getActiveSheet().getRange('A1').getFormula()"),
+    )
+    .toBe('=SUM(B5:B6,E8:E9)')
+})
+
 // docs/spec/editors/spreadsheet.md, Formats of several ranges
 test('Sheets a format made in the dialog for two ranges is saved for the cell Excel counts from', async ({
   page,
   browserName,
 }, info) => {
   const frame = await newSheet(page)
-  const drag = async (column: number, from: number, to: number) => {
-    const [start, end] = [
-      await gridPoint(frame, { row: from, column }),
-      await gridPoint(frame, { row: to, column }),
-    ]
-    await page.mouse.move(start.x, start.y)
-    await page.mouse.down()
-    await page.mouse.move(end.x, end.y, { steps: 4 })
-    await page.mouse.up()
-  }
-  const ranges = () =>
-    api<string[]>(
-      frame,
-      `return api.getActiveWorkbook().getActiveSheet().getSelection().getActiveRangeList()
-        .map((range) => range.getA1Notation())`,
-    )
-  await drag(4, 7, 8)
-  await expect.poll(ranges).toEqual(['E8:E9'])
+  await drag(page, frame, 4, 7, 8)
+  await expect.poll(() => ranges(frame)).toEqual(['E8:E9'])
   await page.keyboard.down(modKey(browserName))
-  await drag(1, 4, 5)
+  await drag(page, frame, 1, 4, 5)
   await page.keyboard.up(modKey(browserName))
-  await expect.poll(ranges).toEqual(['E8:E9', 'B5:B6'])
+  await expect.poll(() => ranges(frame)).toEqual(['E8:E9', 'B5:B6'])
 
   await (await ribbonControl(frame, 'ribbon.cf-open')).click()
   // Univer's panel: the list of rules, then a new rule, "Text contains" at first
@@ -143,6 +177,7 @@ test('Sheets a format made in the dialog for two ranges is saved for the cell Ex
   const { bytes } = await saveDownload(page, info, 'ranges.xlsx')
   const saved = await JSZip.loadAsync(bytes)
   const sheet = await saved.file('xl/worksheets/sheet1.xml')!.async('string')
-  expect(sheet).toContain('<conditionalFormatting sqref="E8:E9 B5:B6">')
+  // the topmost range first
+  expect(sheet).toContain('<conditionalFormatting sqref="B5:B6 E8:E9">')
   expect(sheet).toMatch(/SEARCH\((?:"|&quot;)late(?:"|&quot;),B5\)/)
 })

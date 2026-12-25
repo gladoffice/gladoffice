@@ -56,8 +56,7 @@ export const en = {
   appNewDocCreated: 'Blank document created. Describe what to write in the AI pane.',
   appNewFailed: 'Failed to create document: {error}',
   appSaveFailed: 'Save failed: {error}',
-  appSectionBreakInserted:
-    'Section break inserted ({type}); the pages show it after you save the file and open it again',
+  appSectionBreakInserted: 'Section break inserted ({type})',
   appBreakNextPage: 'Next Page',
   appBreakContinuous: 'Continuous',
   appBreakEvenPage: 'Even Page',
@@ -452,6 +451,8 @@ export const en = {
   appReplacePlaceholder: 'Replace with',
   appReplace: 'Replace',
   appReplaceAll: 'Replace All',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'Use wildcards (? * [ ] < >)',
   appUseRegex: 'Use regular expressions',
   appMatchWidth: 'Match half/full width',

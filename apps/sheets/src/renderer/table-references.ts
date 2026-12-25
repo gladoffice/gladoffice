@@ -10,7 +10,7 @@ import { isCellMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { editTableReferences, tableRequest } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { START_MUTATION } from './calc-options'
-import type { EditJournal } from './edit-journal'
+import { resolveDuplicateSource, type EditJournal } from './edit-journal'
 import { engineChanged } from './formula-parser'
 import { nameNow } from './moved-file-state'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -21,6 +21,8 @@ type Column = readonly [name: string, at: number | null]
 interface EngineTable extends TableNow {
   readonly sheet: string
   readonly columns: ReadonlyMap<string, number | null>
+  /** every header is a text of its own, so the save names no column otherwise than the grid */
+  readonly plain: boolean
 }
 
 /** Of the open workbook, by name; all names in lower case. */
@@ -44,30 +46,52 @@ function placeNow({ sheets, structuralOps }: EditJournal, sheetId: string, range
   return area && { area, columns: columns.map((column) => column?.startColumn ?? null) }
 }
 
+const fileTables = ({ file, editJournal }: LazyWorkbookState, source?: string, sheetId = source!) =>
+  (file.sheets.find(({ id }) => id === source)?.tables ?? []).map(
+    ({ name = '', range, columns = [], headerRowCount, totalsRowCount }) => {
+      const now = placeNow(editJournal, sheetId, range)
+      const counts = { headers: headerRowCount, totals: totalsRowCount ?? 0 }
+      const known = columns.map(
+        (column, at) => [decodeXlsxEscapes(column), now?.columns[at] ?? null] as Column,
+      )
+      return { name, sheetId, area: now?.area, ...counts, known, isNew: false }
+    },
+  )
+
+const sessionTables = ({ editJournal }: LazyWorkbookState) =>
+  editJournal.tableAdds.map(({ sheetId, name, area, columnNames }) => ({
+    name,
+    sheetId,
+    area: editJournal.sheets.removed.has(sheetId) ? undefined : area,
+    headers: 1,
+    totals: 0,
+    known: columnNames.map((column, at) => [column, area.startColumn + at] as Column),
+    isNew: true,
+  }))
+
 /** The tables of the file and of the session as they are now; one that is deleted has no `area`. */
-export function tablesNow({ file, editJournal }: LazyWorkbookState) {
-  return [
-    ...file.sheets.flatMap(({ id: sheetId, tables: inFile }) =>
-      inFile.map(({ name = '', range, columns = [], headerRowCount, totalsRowCount }) => {
-        const now = placeNow(editJournal, sheetId, range)
-        const counts = { headers: headerRowCount, totals: totalsRowCount ?? 0 }
-        const known = columns.map(
-          (column, at) => [decodeXlsxEscapes(column), now?.columns[at] ?? null] as Column,
-        )
-        return { name, sheetId, area: now?.area, ...counts, known, isNew: false }
-      }),
-    ),
-    ...editJournal.tableAdds.map(({ sheetId, name, area, columnNames }) => ({
-      name,
-      sheetId,
-      area: editJournal.sheets.removed.has(sheetId) ? undefined : area,
-      headers: 1,
-      totals: 0,
-      known: columnNames.map((column, at) => [column, area.startColumn + at] as Column),
-      isNew: true,
-    })),
-  ]
-}
+export const tablesNow = (state: LazyWorkbookState) => [
+  ...state.file.sheets.flatMap(({ id }) => fileTables(state, id)),
+  ...sessionTables(state),
+]
+
+/** Those of one sheet, also of a duplicated one, whose copies have the names of their sources. */
+export const tablesOn = (state: LazyWorkbookState, sheetId: string) => [
+  ...fileTables(state, resolveDuplicateSource(state.editJournal, sheetId), sheetId),
+  ...sessionTables(state).filter((table) => table.sheetId === sheetId),
+]
+
+/** The table a cell stands in; none on a copied sheet, whose tables get their names in the save. */
+export const tableAt = (state: LazyWorkbookState, sheetId: string, row: number, column: number) =>
+  tablesNow(state).find(
+    ({ sheetId: on, area }) =>
+      on === sheetId &&
+      area &&
+      row >= area.startRow &&
+      row <= area.endRow &&
+      column >= area.startColumn &&
+      column <= area.endColumn,
+  )
 
 /** The table with the headers the grid has. A formula of the file has the names of the file, also
  *  after a header was changed. */
@@ -75,38 +99,58 @@ function forEngine(runtime: UniverRuntime, state: LazyWorkbookState, table: Tabl
   const { sheetId, area, headers, known, isNew } = table
   const cells = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)?.getSheet()
   const written: Column[] = []
+  let plain = true
   for (let at = area?.startColumn ?? 1; headers > 0 && at <= (area?.endColumn ?? 0); at += 1) {
     const cell = cells?.getCellRaw(area!.startRow, at)
     const text = cell?.p?.body?.dataStream.replace(/\r\n$/, '') ?? String(cell?.v ?? '')
+    plain &&= typeof cell?.v === 'string' && cell.v !== '' && !cell.f && !cell.si
     written.push([text.replace(/\r/g, '\n'), at])
   }
-  // of two equal names the first counts
-  const names = (isNew ? [...written, ...known] : [...known, ...written]).reverse()
-  const columns = new Map(names.map(([name, at]) => [name.toLowerCase(), at]))
-  return { ...table, sheet: nameNow(state, sheetId), columns }
+  const lower = ([name]: Column) => name.toLowerCase()
+  plain &&= new Set(written.map(lower)).size === written.length
+  // of two equal names the first counts; a deleted column's may stand over another one now
+  const stand = known.filter(([, at]) => at !== null)
+  const names = isNew ? [...written, ...known] : [...stand, ...written, ...known]
+  const columns = new Map(names.reverse().map((column) => [lower(column), column[1]]))
+  return { ...table, sheet: nameNow(state, sheetId), columns, plain }
 }
 
-/** The engine's own reference to a table's row reads the row of its formula: a table over a whole
- *  sheet, whose columns are named by their number. Univer takes no '_' in its name. */
+/** The engine's own reference to a table's row reads the row of its formula: a table of its own as
+ *  wide as the sheet, whose columns are named by their number. Univer takes no '_' in its name. */
 export const TABLE_ROWS = 'GladofficeRows'
-const rowsOf = (sheetId: string) => `${TABLE_ROWS}${sheetId.replace(/[^A-Za-z0-9]/g, 'Z')}`
+const rowsOf = (table: string) =>
+  TABLE_ROWS + Array.from(table.toLowerCase(), (letter) => letter.codePointAt(0)!).join('x')
+
+/** The table's name alone, for its data. */
+const BARE_NAME =
+  /"[^"]*"|'(?:[^']|'')*'|\[(?:'[^]|[^[\]']|\[(?:'[^]|[^\]'])*\])*\]|(?<![\p{L}\p{N}_.\\!\]#])([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)(?![\p{L}\p{M}\p{N}_.\\([!])/gu
 const EVERY_COLUMN = new Map(Array.from({ length: 16_384 }, (_, at) => [`c${at}`, at]))
 
 /** The formula with the cells its table references stand for; `used` gets the tables. */
-export function expandTables(formula: string, used?: Set<string>): string {
+export function expandTables(
+  formula: string,
+  used?: Set<string>,
+  isName: (name: string) => boolean = () => false,
+): string {
   if (tables.size === 0) return formula
-  return editTableReferences(formula, (name, asked) => {
+  // a variable may be spelled like a table
+  const named = /\b(?:LET|LAMBDA)\s*\(/i.test(formula)
+    ? formula
+    : formula.replace(BARE_NAME, (match, name?: string) =>
+        name && tables.has(name.toLowerCase()) && !isName(name) ? `${name}[]` : match,
+      )
+  return editTableReferences(named, (name, asked) => {
     const table = tables.get(name.toLowerCase())
     const { parts, columns: names } = tableRequest(asked)
     if (!table || names.some((column) => !table.columns.has(column))) return undefined
     used?.add(table.name)
-    const { sheet, sheetId, area } = table
+    const { sheet, area } = table
     const asks = names.map((column) => table.columns.get(column)!)
     if (!area || asks.includes(null as never)) return '#REF!'
     const columns = asks.length > 0 ? asks : [area.startColumn, area.endColumn]
     const [startColumn, endColumn] = [Math.min(...columns), Math.max(...columns)]
     if (parts.includes('#this row'))
-      return `${rowsOf(sheetId)}[[#This Row],[c${startColumn}]:[c${endColumn}]]`
+      return `${rowsOf(table.name)}[[#This Row],[c${startColumn}]:[c${endColumn}]]`
     const [first, last] = [area.startRow + table.headers, area.endRow - table.totals]
     const rows = (parts.length > 0 ? parts : ['#data']).map(
       (part) =>
@@ -126,6 +170,45 @@ export function expandTables(formula: string, used?: Set<string>): string {
   })
 }
 
+export const namesTable = (formula: string) => expandTables(formula) !== formula
+
+/** Called before a deletion of lines, gives what notes after it the tables that are narrower or gone:
+ *  a column inserted and deleted again leaves no other trace in the journal. */
+export function watchCutTables(state: LazyWorkbookState): () => void {
+  const width = ({ area }: TableNow) => (area ? area.endColumn - area.startColumn : -1)
+  const before = tablesNow(state)
+  return () => {
+    const now = new Map(tablesNow(state).map((table) => [table.name, width(table)]))
+    for (const table of before)
+      if ((now.get(table.name) ?? -1) < width(table))
+        state.editJournal.cutTables.add(table.name.toLowerCase())
+  }
+}
+
+/** A formula as a save writes it: `#REF!` for what names a deleted table, or no column of a table
+ *  that lost one, which Excel would repair the file for. What is not certain is left as it is
+ *  written. The grid and the journal keep the words, for an Undo. */
+export function deletedAsErrors(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+): (formula: string) => string {
+  const now = new Map(
+    tablesNow(state).map((table) => [table.name.toLowerCase(), forEngine(runtime, state, table)]),
+  )
+  return (formula) =>
+    editTableReferences(formula, (name, asked) => {
+      const table = now.get(name.toLowerCase())
+      const cut = state.editJournal.cutTables.has(name.toLowerCase())
+      if (!table) return cut ? '#REF!' : undefined
+      // a space or '#' at an end may belong to the writing, and without headers the save names columns
+      const gone = (column: string) =>
+        table.columns.get(column) === null ||
+        (cut && table.headers > 0 && !table.columns.has(column) && !/^[\s#]|\s$/.test(column))
+      const lost = !table.area || (table.plain && tableRequest(asked).columns.some(gone))
+      return lost ? '#REF!' : undefined
+    })
+}
+
 /** Finds the tables anew; the names of those that changed. */
 export function readTables(runtime: UniverRuntime, state: LazyWorkbookState | null): string[] {
   const before = tables
@@ -134,11 +217,17 @@ export function readTables(runtime: UniverRuntime, state: LazyWorkbookState | nu
   const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
   if (unitId && now.length > 0) {
     const service = runtime.univer.__getInjector().get(ISuperTableService)
-    for (const { sheetId } of now)
-      if (!service.getTable(unitId, rowsOf(sheetId)))
-        service.registerTable(unitId, rowsOf(sheetId), {
+    for (const { name, sheetId, area, headers, totals } of now)
+      if (area)
+        service.registerTable(unitId, rowsOf(name), {
           sheetId,
-          range: { startRow: 0, endRow: 1_048_575, startColumn: 0, endColumn: 16_383 },
+          // Univer takes the first row for the headers
+          range: {
+            startRow: area.startRow + headers - 1,
+            endRow: area.endRow - totals,
+            startColumn: 0,
+            endColumn: 16_383,
+          },
           titleMap: EVERY_COLUMN,
         })
   }

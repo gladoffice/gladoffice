@@ -326,7 +326,7 @@ export const fr = {
   appPivotSheetNoStructural:
     'Un tableau croisé dynamique de cette feuille ne se déplacerait pas avec ses cellules — il est impossible ici d’insérer ou de supprimer des lignes et des colonnes, ou de fusionner des cellules. Effectuez la modification sur une feuille sans tableau croisé dynamique, par exemple sur une copie des données.',
   appPivotSourceNoStructural:
-    "Un tableau croisé dynamique lit ses données dans cette feuille — il est impossible d'y insérer ou d'y supprimer des lignes, des colonnes ou des cellules. Modifiez les valeurs sur place, ou travaillez sur une copie dans une autre feuille.",
+    'Un tableau croisé dynamique lit ses données dans cette feuille — il est possible d’y insérer des lignes, mais pas des colonnes ni des cellules, et rien ne peut y être supprimé. Modifiez les valeurs sur place, ou travaillez sur une copie dans une autre feuille.',
   appSaveErrPivotSourceShift:
     'Un tableau croisé dynamique lit ses données dans une feuille où des lignes ou des colonnes ont été insérées ou supprimées — cela ne peut pas être enregistré. Annulez ces modifications, puis enregistrez.',
   appSaveSerializeFailed:
@@ -363,7 +363,7 @@ export const fr = {
   appDuplicateScopedNames:
     'Cette feuille contient des noms définis limités à la feuille — sa duplication n’est pas encore prise en charge.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'La duplication d’une feuille nécessite le mode de chargement complet — ce classeur est trop volumineux et est chargé partiellement en flux.',
   appMoveRowsColsUnsaved:
     'Le déplacement de colonnes entières ne peut pas encore être enregistré dans les classeurs importés — le déplacement de lignes entières est pris en charge.',
   appNoWorkbookOpen: "Aucun classeur n'est ouvert.",
@@ -409,6 +409,7 @@ export const fr = {
   appPictureBadType: 'Seules les images PNG, JPEG ou GIF sont prises en charge.',
   appPictureInserted: "Image insérée — écrite dans le fichier à l'enregistrement (⌘S).",
   appTableNeedsRows: "Un tableau nécessite une ligne d'en-tête plus au moins une ligne de données.",
+  appTableTotalsRow: 'La ligne des totaux d’un tableau ne peut être ni supprimée ni déplacée.',
   appTableTooWide: 'Un tableau peut comporter au maximum 1 000 colonnes.',
   appTableNameUsed: 'Un tableau ou un nom « {name} » existe déjà dans ce classeur.',
   appTableOverlapsSession: 'La plage chevauche le tableau « {name} » créé pendant cette session.',
@@ -660,6 +661,8 @@ export const fr = {
     'Les fils de commentaires modifiés ont été enregistrés comme notes, sans les dates ni la marque « résolu » : {count}',
   appFormulaTooLong:
     'Excel accepte au plus 8\u00a0192 caractères dans une formule. Celle-ci n’a pas été saisie.',
+  appFormulaNoTable:
+    'Ici, une colonne entre [ ] doit être précédée du nom de son tableau, comme dans Items[@Cost]. La formule a été saisie comme texte.',
   appCellTextCut:
     'Excel accepte au plus 32\u00a0767 caractères dans une cellule. Le texte a été coupé à cet endroit et sa mise en forme interne a été retirée.',
   appHfTooLong:

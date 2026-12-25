@@ -1,25 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Browser JPEG encoder for the compressor (canvas.toBlob); null when unavailable. */
+/** The browser's JPEG encoder, the same on the page and in a worker; null when unavailable. */
 export async function encodeJpegInBrowser(
   rgba: Uint8Array,
   width: number,
   height: number,
   quality: number,
 ): Promise<Uint8Array | null> {
-  if (typeof document === 'undefined') return null;
+  if (typeof OffscreenCanvas === 'undefined') return null;
   try {
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    const canvas = new OffscreenCanvas(width, height);
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     const data = new Uint8ClampedArray(new ArrayBuffer(rgba.length));
     data.set(rgba);
     ctx.putImageData(new ImageData(data, width, height), 0, 0);
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/jpeg', Math.max(0.05, Math.min(1, quality / 100))),
-    );
-    if (!blob) return null;
+    const blob = await canvas.convertToBlob({
+      type: 'image/jpeg',
+      quality: Math.max(0.05, Math.min(1, quality / 100)),
+    });
     return new Uint8Array(await blob.arrayBuffer());
   } catch {
     return null;

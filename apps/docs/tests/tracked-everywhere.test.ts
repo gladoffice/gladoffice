@@ -2,13 +2,20 @@
 // Accept All and Reject All in every place a Word file keeps tracked changes
 // (docs-word-fidelity.md, 10).
 import { countTrackedChangesXml, settleOutside } from '@gladoffice/docx-engine'
+import type { Node } from '@tiptap/pm/model'
 import JSZip from 'jszip'
 import { flushSync } from 'svelte'
-import { expect, it, vi } from 'vitest'
-import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { withoutPictures } from '@gladoffice/docs-core/editor/convert/pm-table-model'
+import { placeless } from '@gladoffice/docs-core/editor/drag-copy'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  buildDocx,
+  IMAGE_PARAGRAPH_XML,
+} from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { PLACES, PLAIN } from '../../../packages/docx-engine/tests/helpers/tracked-places'
 import { fixture } from './helpers/agent-controller-fixture'
 
+const BY = 'w:id="9" w:author="Bob" w:date="2026-12-01T00:00:00Z"'
 const ALL = { accept: 'All changes accepted', reject: 'All changes rejected' }
 
 /** the parts of the file as text */
@@ -147,7 +154,7 @@ it.each([
       // as its node view commits a cell typed in
       const model = structuredClone(node.attrs.model)
       Object.assign(model.rows[0][1], { paras: ['Text!'], richParas: undefined })
-      tr.setNodeMarkup(pos, undefined, { model }).insertText('Outer ', pos + node.nodeSize + 1)
+      tr.setNodeAttribute(pos, 'model', model).insertText('Outer ', pos + node.nodeSize + 1)
     })
     view.dispatch(tr)
     await all(action)
@@ -204,6 +211,58 @@ it.each([
     expect(await parts()).toEqual(after)
   },
 )
+
+it.each([
+  ['accept', 'new', /<w:p><w:pPr><w:jc w:val="center"\/><\/w:pPr><w:r><w:t>Mine<\/w:t>/],
+  ['reject', 'old', /<w:p><w:pPr><w:jc w:val="right"\/><\/w:pPr><w:r><mc:/],
+] as const)(
+  '%s all settles the paragraph a text box stands in, its own words and format too',
+  async (action, word, start) => {
+    const { controller, parts, all } = await open('text box', ({ bodyXml }) => ({
+      bodyXml: bodyXml!.replace(
+        '<w:p><w:r><mc:',
+        `<w:p><w:pPr><w:jc w:val="center"/><w:pPrChange ${BY}><w:pPr><w:jc w:val="right"/></w:pPr></w:pPrChange></w:pPr><w:ins ${BY}><w:r><w:t>Mine</w:t></w:r></w:ins><w:r><mc:`,
+      ),
+    }))
+    expect(controller.revisionsElsewhere).toEqual([['body', 4]])
+    await all(action)
+    expect(controller.revisionsElsewhere).toEqual([])
+    const after = await parts()
+    expect(pending(after)).toEqual([])
+    expect(words(after)).toEqual([word])
+    expect(after['word/document.xml']).toMatch(start)
+  },
+)
+
+it("a text box's changes are counted once when it has an older copy", async () => {
+  const { controller, parts, all } = await open('text box', ({ bodyXml }) => {
+    const text = /<w:txbxContent>.*<\/w:txbxContent>/.exec(bodyXml!)![0]
+    const older = `<mc:Fallback><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml"><v:textbox>${text}</v:textbox></v:shape></w:pict></mc:Fallback>`
+    return { bodyXml: bodyXml!.replace('</mc:AlternateContent>', `${older}$&`) }
+  })
+  expect(controller.revisionsElsewhere).toEqual([['body', 2]])
+  await all('accept')
+  expect(pending(await parts())).toEqual([])
+})
+
+it('a nested table copied before Accept All and pasted after it is named as left', async () => {
+  const { controller, call, all } = await open('nested table')
+  const { editor } = controller
+  const nested = () => {
+    const at: [Node, number][] = []
+    editor.state.doc.descendants(
+      (node, pos) => void (node.type.name === 'docNestedTable' && at.push([node, pos])),
+    )
+    return at[0]!
+  }
+  const [copied] = nested()
+  await call('accept_changes', { all: true })
+  expect((await call('read_revisions', {})).output).not.toContain('also stay')
+  const [node, pos] = nested()
+  const copy = copied.type.create(placeless(copied))
+  editor.view.dispatch(editor.state.tr.insert(pos + node.nodeSize, copy))
+  await all('accept', 'some tracked changes stay in the file')
+})
 
 it('a source that cannot be read again: nothing is changed, and one message says so', async () => {
   const { controller, bytes, parts, call } = await open('header', (options) => ({
@@ -292,8 +351,267 @@ it.each([
   },
 )
 
+it.each([
+  ['accept', 'del', 'new'],
+  ['reject', 'ins', 'old'],
+] as const)(
+  '%s all settles the tracked rows of nested tables side by side, one typed into',
+  async (action, goes, word) => {
+    const by = 'w:id="7" w:author="Bob"'
+    const cell = (text: string) => `<w:tc>${PLAIN.replace('Text', text)}</w:tc>`
+    const row = (first: string, second: string, ...marks: string[]) =>
+      `<w:tr><w:trPr>${marks.map((mark) => `<w:${mark} ${by}/>`).join('')}</w:trPr>${cell(first)}${cell(second)}</w:tr>`
+    const table = (rows: string) =>
+      `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>${rows}</w:tbl>`
+    const both = /<w:ins .*<\/w:del>/.exec(PLACES['nested table']!.bodyXml)![0]
+    const changed = row('Kept', 'Second').replace('</w:p>', `${both}</w:p>`)
+    const stay = goes === 'del' ? 'ins' : 'del'
+    const nested = [
+      table(row('Gone1', 'Gone2', goes)),
+      table(changed.replace('Kept', 'Beside')),
+      table(
+        row('Gone3', 'Gone4', 'ins', 'del') +
+          row('Gone5', 'Gone6', goes) +
+          row('Stays', 'Third', stay) +
+          changed,
+      ),
+      table(row('Gone7', 'Gone8', goes)),
+    ]
+    const outer = (inner: string) =>
+      table(`<w:tr><w:tc>${inner}<w:p/></w:tc>${cell('Right')}</w:tr>`)
+    const last = `<w:p w:rsidR="00AB12CD"><w:r><w:t>Last</w:t></w:r></w:p>`
+    const { controller, parts, all, serialize } = await open('nested table', () => ({
+      bodyXml: outer(nested.join('')) + last,
+    }))
+    const { state, view } = controller.editor
+    const { tr } = state
+    const typed: [number, number, string][] = [
+      [2, 3, 'Typed'],
+      [3, 0, 'Lost'],
+    ]
+    let at = -1
+    state.doc.descendants((node, pos) => {
+      if (node.type.name !== 'docNestedTable') return
+      at++
+      const model = structuredClone(node.attrs.model)
+      // as its node view commits a cell typed in
+      for (const [table, row, paras] of typed)
+        if (table === at)
+          Object.assign(model.rows[row][1], { paras: [paras], richParas: undefined })
+      tr.setNodeAttribute(pos, 'model', model)
+    })
+    view.dispatch(tr)
+    const edited = await parts()
+    await all(action)
+    const after = await parts()
+    expect(pending(after)).toEqual([])
+    expect(words(after)).toEqual([word])
+    const xml = after['word/document.xml']!
+    expect(xml.match(/(?<=<w:t[^>]*>)[^<]+/g)!.join(' ')).toBe(
+      `Beside ${word} Second Stays Third Kept ${word} Typed Right Last`,
+    )
+    expect(xml.replace(/ w14:paraId="\w+"/g, '')).toContain(last)
+    expect(Object.keys(after).filter((name) => after[name] !== edited[name])).toEqual([
+      'word/document.xml',
+    ])
+    const again = await fixture(new Uint8Array((await serialize()).bytes))
+    expect(again.controller.revisionsElsewhere).toEqual([])
+    controller.editor.commands.undo()
+    flushSync()
+    expect(await parts()).toEqual(edited)
+    controller.editor.commands.redo()
+    flushSync()
+    expect(await parts()).toEqual(after)
+  },
+)
+
+describe('nested tables: what is saved and settled is what stands there', () => {
+  const by = (author: string) => `w:id="7" w:author="${author}"`
+  const cell = (text: string, tcPr = '') =>
+    `<w:tc><w:tcPr>${tcPr}</w:tcPr>${PLAIN.replace('Text', text)}</w:tc>`
+  const row = (cells: string, mark = '') =>
+    `<w:tr>${mark && `<w:trPr>${mark}</w:trPr>`}${cells}</w:tr>`
+  const table = (...rows: string[]) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>${rows.join('')}</w:tbl>`
+  const outer = (inner: string, right = '') =>
+    table(`<w:tr><w:tc>${inner}<w:p/></w:tc><w:tc>${right}${PLAIN}</w:tc></w:tr>`) + PLAIN
+  const ins = `<w:ins ${by('Bob')}/>`
+  const del = `<w:del ${by('Ann')}/>`
+  const added = `<w:cellIns ${by('Bob')}/>`
+  const red = '<w:shd w:val="clear" w:fill="FF0000"/>'
+  const plain = row(cell('K1') + cell('K2'))
+  const struck = row(cell('D1', red) + cell('D2'), del)
+
+  const start = async (bodyXml: string) => {
+    const file = await open('nested table', () => ({ bodyXml, withImage: true }))
+    const { editor } = file.controller
+    const nested = () => {
+      const found: { node: typeof editor.state.doc; pos: number }[] = []
+      editor.state.doc.descendants(
+        (node, pos) => void (node.type.name === 'docNestedTable' && found.push({ node, pos })),
+      )
+      return found
+    }
+    const xml = async () => (await file.parts())['word/document.xml']!
+    return { ...file, editor, nested, xml }
+  }
+  /** the text of each cell of the nested tables, rows apart */
+  const shown = (xml: string) =>
+    xml
+      .slice(xml.indexOf('<w:tbl>') + 7)
+      .match(/<w:tbl>|<\/w:tr>|(?<=<w:t(?: [^>]*)?>)[^<]+/g)!
+      .join(' ')
+      .replaceAll('</w:tr>', '/')
+      .replaceAll('<w:tbl>', '#')
+
+  it.each([
+    ['', 0, 1, 'A TYPED / C D /'],
+    [ins, 0, 1, 'A TYPED / C D /'],
+    [ins, 1, 0, 'TYPED B / C D /'],
+  ])(
+    'Reject All after Shift cells down %s keeps a cell typed in (%i, %i)',
+    async (mark, r, c, want) => {
+      const down = table(
+        row(cell('NEW', added) + cell('B')),
+        row(cell('A') + cell('D')),
+        row(cell('C') + cell('NEW2', added), mark),
+      )
+      const { editor, nested, xml, all } = await start(outer(down))
+      const [{ node, pos }] = nested() as [{ node: typeof editor.state.doc; pos: number }]
+      const model = structuredClone(node.attrs.model)
+      Object.assign(model.rows[r][c], { paras: ['TYPED'], richParas: undefined })
+      editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, 'model', model))
+      await all('reject')
+      // B was typed over at 0, 1; A, moved down by the change, at 1, 0
+      expect(shown(await xml())).toContain(`# ${want}`)
+      const { rows } = nested()[0]!.node.attrs.model
+      expect(
+        rows
+          .flat()
+          .map((one: { paras: string[] }) => one.paras[0])
+          .join(' '),
+      ).toBe(want.replaceAll(' /', ''))
+    },
+  )
+
+  it.each([
+    ['', 'Words'],
+    [' and a word typed', 'Typed'],
+  ])('Accept All leaves out a picture deleted from a nested cell%s', async (_, text) => {
+    const drawing = /<w:r>.*<\/w:r>/.exec(IMAGE_PARAGRAPH_XML)![0]
+    const picture = (alt: string) =>
+      drawing.replace('<a:graphic ', `<wp:docPr id="1" name="P" descr="${alt}"/>$&`)
+    const word = (tag: string, rest: string) => `<w:${tag} ${by('Ann')}>${rest}</w:${tag}>`
+    const old = word('del', '<w:r><w:delText>old</w:delText></w:r>')
+    // the text struck before them moves the pictures' runs when it goes
+    const cellOf = (gone: string) =>
+      `<w:tc><w:p>${old}<w:r><w:t>Words</w:t></w:r>${picture('One')}${gone}</w:p></w:tc>`
+    for (const isTracked of [false, true]) {
+      const two = isTracked ? word('del', picture('Two')) : picture('Two')
+      const { editor, nested, xml, all } = await start(
+        outer(table(struck, row(cellOf(two) + cell('K2')))),
+      )
+      const [{ node, pos }] = nested() as [{ node: typeof editor.state.doc; pos: number }]
+      const model = structuredClone(node.attrs.model)
+      const own = model.rows[1][0]
+      const runs = own.richParas[0].runs as { image?: unknown }[]
+      const gonePictures = [runs.findIndex((run) => run.image)]
+      Object.assign(own, {
+        gonePictures,
+        ...(text === 'Typed'
+          ? { paras: [text], richParas: undefined }
+          : { richParas: withoutPictures(own.richParas, gonePictures) }),
+      })
+      editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, 'model', model))
+      expect((await xml()).match(/descr="\w+"/g)).toEqual(['descr="Two"'])
+      // with a picture settled away no telling which is which: the table keeps its changes
+      await all('accept', isTracked ? 'some tracked changes stay in the file' : ALL.accept)
+      const after = await xml()
+      expect(/<w:del /.test(after)).toBe(isTracked)
+      expect(after).not.toContain('descr="One"')
+      expect(after).toContain(`${text}</w:t>`)
+      if (!isTracked) expect(after).toContain('descr="Two"')
+    }
+  })
+
+  it('a nested table that Reject cannot settle leaves its neighbour alone', async () => {
+    const merged = table(
+      row(cell('G1', `<w:cellMerge ${by('Bob')} w:vMerge="rest"/>`) + cell('G2'), ins),
+    )
+    const beside = table(plain, row(cell('I1') + cell('I2'), ins))
+    const { xml, all } = await start(outer(merged + PLAIN + beside))
+    await all('reject', 'some tracked changes stay in the file')
+    expect(shown(await xml())).toContain('# G1 G2 / Text # K1 K2 /')
+  })
+
+  it.each([
+    ['moved in its table', true, false],
+    ['moved to another table', true, true],
+    ['copied', false, false],
+  ])('one %s keeps its tracked rows in the file, and is settled', async (_, cut, far) => {
+    const { editor, nested, xml, all } = await start(outer(table(plain, struck)) + outer(''))
+    const { node, pos } = nested()[0]!
+    const cells: number[] = []
+    editor.state.doc.descendants(
+      (one, at) => void (one.type.name === 'docTableCell' && cells.push(at)),
+    )
+    const tr = editor.state.tr.insert(cells[far ? 3 : 1]! + 1, node.type.create(placeless(node)))
+    editor.view.dispatch(cut ? tr.delete(pos, pos + 1) : tr)
+    const before = await xml()
+    expect(before.match(/<w:trPr>.*?<w:del [^>]*w:author="Ann"/g)).toHaveLength(cut ? 1 : 2)
+    if (cut) expect(before).toContain(red)
+    await all('accept')
+    expect(await xml()).toContain('K1')
+    expect(await xml()).not.toMatch(/D1|<w:del /)
+  })
+
+  it('after Accept All took one away, typing and deleting act on the tables that are left', async () => {
+    const [b, c] = [table(row(cell('B1', red) + cell('B2'))), table(row(cell('C1') + cell('C2')))]
+    const tables = [table(struck), b, c].join(PLAIN)
+    const { editor, nested, xml, all } = await start(outer(tables))
+    await all('accept')
+    expect(nested()).toHaveLength(2)
+    const { node, pos } = nested()[0]!
+    const model = structuredClone(node.attrs.model)
+    Object.assign(model.rows[0][0], { paras: ['TYPED'], richParas: undefined })
+    editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, 'model', model))
+    const last = nested()[1]!.pos
+    editor.view.dispatch(editor.state.tr.delete(last, last + 1))
+    const saved = await xml()
+    expect(shown(saved)).toContain('# TYPED B2 /')
+    expect(saved).toContain(red)
+    expect(saved).not.toMatch(/>(B1|C1|C2)</)
+  })
+
+  it('two alike that changed places take their own bytes along', async () => {
+    const { editor, nested, xml, all } = await start(outer(table(struck) + PLAIN + table(plain)))
+    const [one, two] = nested()
+    const { tr } = editor.state
+    tr.setNodeMarkup(one!.pos, undefined, two!.node.attrs)
+    editor.view.dispatch(tr.setNodeMarkup(two!.pos, undefined, one!.node.attrs))
+    const saved = await xml()
+    expect(shown(saved)).toContain('# K1 K2 / Text # D1 D2 /')
+    expect(saved.indexOf('FF0000')).toBeGreaterThan(saved.indexOf('K2'))
+    await all('accept')
+    expect(shown(await xml())).toContain('# K1 K2 / Text')
+  })
+
+  it('a table in a text box beside it is not taken for it', async () => {
+    const box = PLACES['text box']!.bodyXml!.replace(
+      /<w:p><w:r><w:t[^>]*>Kept.*?<\/w:p>/,
+      `${table(plain)}$&`,
+    )
+    const { editor, xml } = await start(outer(box + table(plain, struck)))
+    editor.commands.insertContentAt(3, 'Typed')
+    const saved = await xml()
+    expect(saved).toContain('Typed')
+    expect(saved).toMatch(/<w:trPr><w:del [^>]*w:author="Ann"/)
+    expect(saved).toContain(red)
+  })
+})
+
 it('the settled file is compressed as the opened one was', async () => {
   const long = PLAIN.repeat(2000)
   const bytes = new Uint8Array(await buildDocx({ ...PLACES.header, bodyXml: long }))
-  expect((await settleOutside(bytes, 'accept'))!.length).toBeLessThan(long.length)
+  expect((await settleOutside(bytes, 'accept'))!.bytes.length).toBeLessThan(long.length)
 })

@@ -334,14 +334,15 @@
 
 ### Changed
 
+- `sheet apply`: `insertRows` on a sheet a pivot reads its data from is written if no pivot stands on that sheet, and the pivot's source goes with the rows; merged cells there are written too. Both were refused. `subtotal` and all other ops that move cells there stay refused.
 - `create --type xlsx` from a CSV: a date before 1900-01-01 stays text, as Excel shows `####` for it, and one in January or February 1900 is no longer a day late.
 - `docs apply --author` (MCP `docs_apply`'s `author`) signs comments and replies too, where the op names no author.
 - `clean` says that a formula which read a removed hidden sheet gives `#REF!`; a rejected `pdf apply` op shows an example in its `usage`; a `CHROME_PATH` that does not exist is named on stderr, once; a missing comment id names `docs read --comments` (MCP `docs_read` with comments).
 - `convert` of an `.svg` to PDF names the characters it leaves out (`pdf_export`), and says that some are missing only when some are.
-- `convert --region US` (MCP `convert`'s `region`) reads a CSV as the United States write it: `12/31/2026` is a date and `"1,234.56"` a number. Without a region they stay text, as before.
+- `convert --region US` (MCP `convert`'s `region`) reads a CSV as the United States write it: `12/31/2026` is a date. Without a region it stays text, as before; numbers with groups (`"1,234.56"`), money, numbers in brackets and percents are read as en-US writes them either way.
 - `pdf apply` (MCP `pdf_apply`): `pdf_redact_text` and `pdf_redact_area` ops that follow one another in a batch are applied together, with `best-effort` too; the first could make the page a picture without text, and the next was refused. On a page that is a picture, `pdf_redact_text` answers that its text cannot be searched and that the words may be visible; it said that they are not in the text. A refusal names the op that caused it, so `best-effort` redacts every other phrase of the page, and a phrase of which an earlier op took a part says so and quotes that op's phrase.
 - `sheet read` (MCP `sheet_read`): a workbook with a hidden or grouped column of no stated width, or with rows or cells that do not state their address, keeps its formula results; the local engine refused such a file whole.
-- `sheet apply` (MCP `sheet_apply`) refuses `setFilter` over a table whose own filter has criteria, and `setFilterCriteria` and `clearFilter` on such a table's sheet, and names the table; `setFilter` used to drop the criteria. Change them in the GladOffice app or Excel.
+- `sheet apply` (MCP `sheet_apply`) sets, changes and clears the sheet's own filter and each table's: `setFilterCriteria` and `clearFilter` take `tableName`, and the new op `reapplyFilter` hides rows anew after cells changed. Where several tables fit, the op is refused and names them. Criteria it has no form for (a colour, an icon, a date group) stay in the file until their column is changed.
 - `sheet apply` (MCP `sheet_apply`) `setFilter` inside a table covers all the table's rows without its totals row, as the table's saved filter does; criteria could hide the totals row.
 - `sheet apply` (MCP `sheet_apply`) `deleteSheet` takes a sheet that formulas, names or rules elsewhere read, by its cells or by a table on it: they read `#REF!` afterwards, as in Excel. It refused; a chart or PivotTable with its data there still does.
 - A formula with `Table[@Column]` is written as `Table[[#This Row],[Column]]`, the form a file has; as typed, Excel calls the file damaged.

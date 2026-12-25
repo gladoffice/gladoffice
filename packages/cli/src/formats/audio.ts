@@ -276,7 +276,7 @@ interface Tagged {
 /** the warning that names the Info fields a file written could not hold (One save rule) */
 export const infoDroppedWarning = (format: string, dropped: readonly string[]): Warning => ({
   code: 'info_dropped',
-  message: `a .${format} file cannot hold ${[...new Set(dropped)].join(', ')}, so it was written without them`,
+  message: `the .${format} file was written without ${[...new Set(dropped)].join(', ')}`,
   suggestion: 'give --out x.gladaudio to keep every field in a project',
 })
 

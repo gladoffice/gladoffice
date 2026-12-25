@@ -340,6 +340,13 @@ describe('one template page', () => {
   })
 
   it("Use this layout keeps the template page's responsive layout", () => {
+    const autoLayout: Page['autoLayout'] = {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    }
     const responsive = {
       width: 960,
       height: 540,
@@ -348,14 +355,14 @@ describe('one template page', () => {
           ...page('r', [
             createText({ text: 'Head', role: 'title', x: 40, y: 20, width: 880, height: 80 }),
           ]),
-          autoLayout: { direction: 'vertical' } as unknown as Page['autoLayout'],
+          autoLayout,
           responsive: { phone: {} } as unknown as Page['responsive'],
         },
       ],
     }
     const site = doc([page('a', [createText({ text: 'Mine', role: 'title' })])], 'site')
     const result = layoutPage(site, responsive, 0, 0)!
-    expect(result.pages[0]!.autoLayout).toEqual({ direction: 'vertical' })
+    expect(result.pages[0]!.autoLayout).toEqual(autoLayout)
     expect(result.pages[0]!.responsive).toEqual({ phone: {} })
   })
 

@@ -169,7 +169,7 @@ beforeEach(async () => {
   workspace = await import('../src/lib/workspace.svelte')
   loaded.push(workspace)
 })
-afterEach(() => {
+afterEach(async () => {
   // A tab left open keeps its real timers (a recovery copy 3 s after the last input), and the
   // platform mock points at the next test's storage: closed, it writes nothing there.
   for (const shell of loaded.splice(0)) {
@@ -183,6 +183,8 @@ afterEach(() => {
   // a test that failed between useFakeTimers and useRealTimers must not leave them to the next
   vi.useRealTimers()
   endShellTimers()
+  // a part the shell loads after a save would load into the next test's modules, half-way
+  await vi.dynamicImportSettled()
   vi.unstubAllGlobals()
 })
 

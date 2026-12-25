@@ -58,5 +58,6 @@ export default {
   scNote: 'Примечание',
   scSheet: 'Новый лист',
   scCommandSearch: 'Поиск команд',
+  scOpenMenu: 'Открыть меню',
   scRegions: 'Переключиться между верхней панелью и редактором',
 } satisfies Record<keyof typeof en, string>

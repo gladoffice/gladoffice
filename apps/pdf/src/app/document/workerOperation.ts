@@ -4,15 +4,24 @@ import { isStaleChunkError } from '@gladoffice/platform/stale-chunk';
 import { openDocumentWorker, restartDocumentWorker } from '@/app/render/pageMirror';
 import { isPdfError } from '@/engine/errors';
 import { SMALL } from './finishedSave';
-import { operate, type OperationArgs, type OperationName } from './operations';
+import {
+  LONG,
+  operate,
+  type OperationArgs,
+  type OperationName,
+  type OperationResult,
+} from './operations';
 
 const MINUTE = 60_000;
+/** Those whose work the size of the document does not tell. */
+const ANY_SIZE: readonly OperationName[] = ['insert', 'replace', 'redact', 'redactTexts'];
 
 /**
  * An operation of `operations.ts`: in the PDFium worker when the file is large, on the page when it
- * is small or the worker fails or gives no answer. N-up and the grid split can take minutes: they
- * have longer, and once a worker runs they are never done on the page, which they would freeze: a
- * dead worker makes way for a new one. `signal` ends those two at once.
+ * is small or the worker fails or gives no answer. Those that can take minutes (`LONG`) have
+ * longer, counted again from each page that a redaction reports. Once a worker runs they are never
+ * done on the page, which they would freeze: a dead worker makes way for a new one. Only a redaction
+ * whose code the worker could not load is, as it changed nothing yet. `signal` ends those at once.
  */
 export async function runOperation<Name extends OperationName>(
   name: Name,
@@ -21,10 +30,9 @@ export async function runOperation<Name extends OperationName>(
   args: OperationArgs<Name>,
   assertCurrent: () => void,
   signal?: AbortSignal,
-): Promise<Uint8Array> {
-  const long = name === 'nup' || name === 'splitGrid';
-  // what is inserted can be large where the document is not
-  const small = bytes.length < SMALL && name !== 'insert' && name !== 'replace';
+): Promise<OperationResult<Name>> {
+  const long = LONG.includes(name);
+  const small = bytes.length < SMALL && !ANY_SIZE.includes(name);
   const shared = small ? null : await openDocumentWorker(long);
   assertCurrent();
   if (shared) {
@@ -32,27 +40,36 @@ export async function runOperation<Name extends OperationName>(
     const copy = bytes.slice();
     let late = false;
     // a browser short of memory can end a worker without a word (finish-off-page.ts)
-    const silent = setTimeout(
-      () => {
-        late = true;
-        worker.dispose();
-      },
-      long ? 5 * MINUTE : MINUTE,
-    );
+    const giveUp = () => {
+      late = true;
+      worker.dispose();
+    };
+    let silent: ReturnType<typeof setTimeout> | undefined;
+    const wait = () => {
+      clearTimeout(silent);
+      silent = setTimeout(giveUp, long ? 5 * MINUTE : MINUTE);
+    };
+    wait();
+    worker.onProgress = wait;
     signal?.addEventListener('abort', restartDocumentWorker, { once: true });
     try {
-      const after = await worker.call<Uint8Array>(
+      const after = await worker.call<OperationResult<Name>>(
         { type: 'run', name, bytes: copy, password, args },
         [copy.buffer],
       );
-      return sameBytes(bytes, after) ? bytes : after;
+      return after instanceof Uint8Array && sameBytes(bytes, after)
+        ? (bytes as OperationResult<Name>)
+        : after;
     } catch (error) {
       // before the check, which throws when the document changed; a worker started since is kept
       if (!worker.alive && (long || isStaleChunkError(error))) void openDocumentWorker(true);
       assertCurrent();
       // the page has no more memory for it than the worker
-      if (isPdfError(error, 'OUT_OF_MEMORY') || (long && (late || worker.started))) throw error;
+      const unloaded = name.startsWith('redact') && isStaleChunkError(error);
+      if (isPdfError(error, 'OUT_OF_MEMORY') || (long && !unloaded && (late || worker.started)))
+        throw error;
     } finally {
+      worker.onProgress = null;
       clearTimeout(silent);
       signal?.removeEventListener('abort', restartDocumentWorker);
     }

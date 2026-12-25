@@ -58,5 +58,6 @@ export default {
   scNote: 'Catatan',
   scSheet: 'Lembar baru',
   scCommandSearch: 'Cari perintah',
+  scOpenMenu: 'Buka menu',
   scRegions: 'Beralih antara bilah atas dan editor',
 } satisfies Record<keyof typeof en, string>

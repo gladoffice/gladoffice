@@ -223,6 +223,7 @@ export default {
   'dialogs.error.title': 'Đã xảy ra lỗi',
   'dialogs.error.invalidFile': '"{name}" không phải là tệp PDF hợp lệ.',
   'dialogs.error.unsupportedSecurity': '"{name}" dùng trình xử lý bảo mật không được hỗ trợ.',
+  'dialogs.error.unsupportedKey': 'ID số này dùng khóa không được hỗ trợ. Hãy dùng ID có khóa RSA.',
   'dialogs.error.outOfMemory':
     '"{name}" quá lớn để mở với bộ nhớ hiện có. Hãy đóng các thẻ khác và thử lại.',
   'dialogs.error.tooLarge':
@@ -785,6 +786,10 @@ export default {
   'convert.pageProgress': 'Trang {page} / {total}',
   'convert.scannedNotice':
     'Hầu hết các trang là hình ảnh quét, nên chúng vẫn là hình ảnh trong tệp mới. Hãy chạy OCR trước để có văn bản chỉnh sửa được.',
+  'convert.pagesAsImages':
+    'Đã chuyển thành hình ảnh, không phải văn bản chỉnh sửa được: trang {pages}',
+  'convert.pagesLeftOut':
+    'Không được chuyển thành ô: trang {pages}. Nếu trang là bản quét, hãy chạy OCR trước.',
   'convert.noImages': 'Không tìm thấy hình ảnh',
   'imageTools.crop': 'Cắt ảnh',
   'imageTools.cutout': 'Xóa nền',

@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
+  nestedTableXmls,
+  newPictureStandIn,
   ommlFragmentsOf,
   parseLazyMediaUrl,
+  patchTableCellTexts,
+  unwrapBlockRevision,
   type CellParaPatch,
   type CellTextsPatch,
   type ShapeStylePatch,
@@ -17,7 +21,6 @@ import {
   type FormulaDisplay,
   type ImageWrap,
   type NewImage,
-  type ParaFormat,
   type TableCell,
   type TableModel,
   type TextboxDisplay,
@@ -27,25 +30,24 @@ import {
 import { replaceEquations } from '../equation'
 import { shapeWrapOf } from '../floating-z-order'
 import type { PmNode } from '../convert'
-import { mergeRuns } from './generated-blocks'
+import { cellAsRejected, mergeRuns } from './generated-blocks'
+import { isTypedIn, withoutPictures } from './pm-table-model'
 import { normalizedFormat, normalizedRuns } from './signatures'
 
-export function tableHasNewImages(table: TableModel): boolean {
-  return table.rows.some((row) =>
-    row.some(
-      (cell) =>
-        cell.richParas?.some((paragraph) =>
-          paragraph.runs.some((run) => run.image?.newImage && !run.image.xml),
-        ) || cell.nestedTables?.some(tableHasNewImages),
-    ),
-  )
+/** gives each picture new to a table a stand-in for its drawing, which the save puts in its place */
+export function placeNewPictures(table: TableModel, next = { n: 0 }): void {
+  for (const cell of table.rows.flat()) {
+    for (const { image } of (cell.richParas ?? cell.typedOver ?? []).flatMap(({ runs }) => runs))
+      if (image?.newImage && !image.xml) image.xml = newPictureStandIn(next.n++)
+    for (const nested of cell.nestedTables ?? []) placeNewPictures(nested, next)
+  }
 }
 
-/** a table's replaced run pictures: their drawings as written, and the new bytes */
+/** a table's new and replaced run pictures: their drawings as written, and the new bytes */
 function retargetedPictures(table: TableModel): { xml: string; image: NewImage }[] {
   return table.rows.flatMap((row) =>
     row.flatMap((cell) => [
-      ...(cell.richParas ?? []).flatMap((paragraph) =>
+      ...(cell.richParas ?? cell.typedOver ?? []).flatMap((paragraph) =>
         paragraph.runs.flatMap((run) =>
           run.image?.xml && run.image.newImage
             ? [{ xml: run.image.xml, image: run.image.newImage }]
@@ -57,7 +59,7 @@ function retargetedPictures(table: TableModel): { xml: string; image: NewImage }
   )
 }
 
-/** a table save block's `retarget`, when the table has replaced run pictures */
+/** a table save block's `retarget`, when the table has new or replaced run pictures */
 export function retargetOf(table: TableModel) {
   const retarget = retargetedPictures(table)
   return retarget.length ? { retarget } : {}
@@ -278,21 +280,64 @@ export function tableTextsPatchFromModel(
   // a join and an Enter in one cell keep its paragraph count, not each one's place
   const moved = (rich: { source?: number }[]) =>
     rich.some((p, i) => p.source !== undefined && p.source !== i)
-  const formatOf = (p: ParaFormat) => JSON.stringify(normalizedFormat(p))
+  const formatOf = (p: TableParagraph) =>
+    JSON.stringify([normalizedFormat(p), p.styleId, p.list, p.pPrChange])
   const marksOf = ({ paraMarkIns, paraMarkDel }: TableParagraph) => ({
     ins: paraMarkIns ?? null,
     del: paraMarkDel ?? null,
   })
+  const namesOf = (p: TableParagraph) => [...(p.hiddenBookmarks ?? []), ...(p.bookmarks ?? [])]
   const look = (p: TableParagraph) =>
-    JSON.stringify([normalizedRuns(p.runs), normalizedFormat(p), marksOf(p)])
+    JSON.stringify([normalizedRuns(p.runs), formatOf(p), marksOf(p), namesOf(p)])
+  // a reply to a comment over several paragraphs; what the file has stays at its place
+  const had = new Set(
+    original.table.rows
+      .flat()
+      .flatMap(({ richParas = [] }) =>
+        richParas.flatMap((p) => [
+          ...(p.commentStarts ?? []),
+          ...(p.commentEnds ?? []),
+          ...p.runs.flatMap((run) => run.commentIds ?? []),
+        ]),
+      ),
+  )
+  const repliesOf = (p: TableParagraph) => ({
+    commentStarts: p.commentStarts?.filter((id) => !had.has(id)),
+    commentEnds: p.commentEnds?.filter((id) => !had.has(id)),
+  })
+  const isReplied = (p: TableParagraph) =>
+    Object.values(repliesOf(p)).some((ids) => ids && ids.length > 0)
   const placedIn =
     (was: TableParagraph[] | undefined) =>
     (p: TableParagraph): CellParaPatch => {
-      const patch = { runs: p.runs, source: p.source, before: p.before, marks: marksOf(p) }
-      const from = rows && was?.[p.source!]
-      if (!from || formatOf(p) === formatOf(from)) return patch
-      return { ...patch, format: p, original: from }
+      const patch = {
+        runs: p.runs,
+        source: p.source,
+        before: p.before,
+        marks: marksOf(p),
+        bookmarks: namesOf(p),
+        shell: p.shell,
+        ...repliesOf(p),
+      }
+      if (!rows) return patch
+      const from = was?.[p.source!]
+      // one from a cell merged into this one counts by that cell
+      if (!from) return { ...patch, source: undefined, format: p }
+      if (formatOf(p) === formatOf(from)) return patch
+      return { ...patch, format: p, original: p.pPrRejected ? cellAsRejected(from) : from }
     }
+  // a model made from the document names them itself: it lacks those of vertically merged cells
+  const openedAt = new Map(
+    original.table.rows
+      .flat()
+      .flatMap((cell) => cell.nestedTables ?? [])
+      .map((table, i) => [table.place ?? `${original.docxIndex}.${i}`, table]),
+  )
+  /** which nested table of the opened cell each one of the cell is, -1 for one from elsewhere */
+  const tablesOf = (cell: TableCell, originalCell: TableCell) =>
+    (cell.nestedTables ?? []).map(({ place }) =>
+      (originalCell.nestedTables ?? []).indexOf(openedAt.get(place ?? '')!),
+    )
   let changed = false
   const now = rows
     ? original.table.rows.map((row, r) => current.rows[rows.indexOf(r)] ?? row)
@@ -310,29 +355,28 @@ export function tableTextsPatchFromModel(
     const textsOf = (cell: TableCell, originalCell: TableCell): CellTextsPatch | null => {
       // nested tables: diff cell texts per table; changes go through the recursive surgical patch
       if (cell.nestedTables?.length && originalCell.nestedTables?.length) {
-        // the cell's own paragraphs beside its nested tables have no patch of their own
-        const own = cell.paras.join('\n')
-        const looks = (paras?: TableParagraph[]) => paras?.map(look).join()
-        if (
-          (own !== originalCell.paras.join('\n') &&
-            own !== parsedCellParaTexts(originalCell).join('\n')) ||
-          (rows && looks(cell.richParas) !== looks(originalCell.richParas))
-        )
-          rebuild(r)
+        const isSame = !rows && cell.paras.join('\n') === originalCell.paras.join('\n')
+        const paras = (!isSame && ownParas(cell, originalCell)) || undefined
+        const from = tablesOf(cell, originalCell)
         const nested = cell.nestedTables.map((nt, i) => {
-          const origNt = originalCell.nestedTables![cell.held?.tables[i] ?? i]
+          const origNt = originalCell.nestedTables![from[i]!]
           if (!origNt) return null
           // a row went when changes were settled: no text patch has a place for the others
           const shape = ({ rows }: TableModel) => rows.map((cells) => cells.length).join()
           if (shape(nt) !== shape(origNt)) rebuild(r)
           return nestedTextsDiff(nt, origNt)
         })
-        if (nested.some((g) => g !== null)) {
-          changed = true
-          return { nested }
-        }
-        return null
+        if (!paras && nested.every((g) => g === null)) return null
+        changed = true
+        return { nested, paras, anchors: cell.nestedTableAnchors }
       }
+      return ownParas(cell, originalCell)
+    }
+    /** the cell's own paragraphs, without its nested tables */
+    const ownParas = (
+      cell: TableCell,
+      originalCell: TableCell,
+    ): readonly CellParaPatch[] | null => {
       const origTexts = parsedCellParaTexts(originalCell)
       const origRich = originalCell.richParas
       const placed = placedIn(origRich)
@@ -340,17 +384,26 @@ export function tableTextsPatchFromModel(
       // differ, keeping the others (and their drawings) as written
       if (rows) {
         const rich = cell.richParas
-        if (!rich || !origRich || rich.length !== origRich.length || moved(rich)) {
-          // paragraphs added, removed or joined: each goes back with its source's controls
-          if (rich?.every((p) => typeof p.source === 'number')) {
+        const read = rich?.filter((p) => p.source !== undefined).length ?? 0
+        if (
+          !rich ||
+          !origRich ||
+          rich.length !== origRich.length ||
+          moved(rich) ||
+          (read > 0 && read < rich.length)
+        ) {
+          // paragraphs added, removed or joined: each goes back with its source's controls;
+          // where all are new they are typed over the old ones, beside what the page does not show
+          if (rich?.length && origRich?.length) {
             changed = true
-            return rich.map(placed)
+            const last = origRich.length - 1
+            return rich.map((p, i) => placed(read ? p : { ...p, source: Math.min(i, last) }))
           }
           rebuild(r)
           return null
         }
         const patch = rich.map((p, i): CellParaPatch =>
-          look(p) === look(origRich[i]!) ? null : placed({ ...p, source: i }),
+          look(p) === look(origRich[i]!) && !isReplied(p) ? null : placed({ ...p, source: i }),
         )
         if (patch.every((p) => p === null)) return null
         changed = true
@@ -378,22 +431,25 @@ export function tableTextsPatchFromModel(
       const patch = textsOf(cell, originalCell)
       const tables = [...(originalCell.nestedTables ?? []).keys()]
       const anchors = originalCell.anchoredBoxAnchors ?? []
-      const held = cell.held ?? { tables, boxes: anchors }
+      const held = tablesOf(cell, originalCell)
+      const heldBoxes = cell.heldBoxes ?? anchors
       // a shape of a group or of VML has no drawing of its own: it stays
       const goneBoxes = (originalCell.anchoredBoxes ?? []).flatMap(({ drawingIndex }, i) =>
-        drawingIndex === undefined || held.boxes.includes(anchors[i]!)
+        drawingIndex === undefined || heldBoxes.includes(anchors[i]!)
           ? []
           : [{ para: anchors[i]!, drawing: drawingIndex }],
       )
-      if (!held.tables.every((n, i) => n >= 0 && (!i || n > held.tables[i - 1]!))) rebuild(r)
-      if (!goneBoxes.length && held.tables.length === tables.length) return patch
+      if (!held.every((n, i) => n >= 0 && (!i || n > held[i - 1]!))) rebuild(r)
+      if (!goneBoxes.length && held.length === tables.length) return patch
       changed = true
-      const kept = patch && 'nested' in patch ? patch.nested : undefined
+      const [kept, paras] =
+        patch && 'nested' in patch
+          ? [patch.nested, patch.paras]
+          : [undefined, (patch as readonly CellParaPatch[] | null) ?? undefined]
       const nested = tables.map((i) =>
-        held.tables.includes(i) ? (kept?.[held.tables.indexOf(i)] ?? null) : 'gone',
+        held.includes(i) ? (kept?.[held.indexOf(i)] ?? null) : 'gone',
       )
-      const paras = kept ? undefined : ((patch as readonly CellParaPatch[] | null) ?? undefined)
-      return { nested, paras, goneBoxes }
+      return { nested, paras, anchors: cell.nestedTableAnchors, goneBoxes }
     })
   })
   return changed ? texts : null
@@ -412,29 +468,80 @@ function parsedCellParaTexts(cell: TableCell): string[] {
     : cell.paras
 }
 
-/** per-cell text diff of one nested table; null = untouched cell, null entry = untouched paragraph */
+/** per-cell diff of one nested table's texts and deleted pictures; null = untouched cell, null entry = untouched paragraph */
 function nestedTextsDiff(
   current: TableModel,
   original: TableModel,
-): (CellParaPatch[] | null)[][] | null {
+): (CellTextsPatch | null)[][] | null {
   if (current.rows.length !== original.rows.length) return null
   let changed = false
   const grid = current.rows.map((row, r) => {
     const origRow = patchableCells(original.rows[r])
-    return patchableCells(row).map((cell, c): CellParaPatch[] | null => {
+    return patchableCells(row).map((cell, c): CellTextsPatch | null => {
       const originalCell = origRow[c]
       if (!originalCell || cell.vMerge === 'continue') return null
       const text = cell.paras.join('\n')
       const richTexts = parsedCellParaTexts(originalCell)
-      if (text === originalCell.paras.join('\n') || text === richTexts.join('\n')) return null
+      const isSame = text === originalCell.paras.join('\n') || text === richTexts.join('\n')
+      if (isSame && !cell.gonePictures) return null
       changed = true
-      if (cell.paras.length !== originalCell.paras.length) return cell.paras
-      return cell.paras.map((p, i) =>
+      const pictures =
+        cell.gonePictures &&
+        withoutPictures(originalCell.richParas, cell.gonePictures).map(({ runs }, source) =>
+          runs.every((run, i) => run === originalCell.richParas![source]!.runs[i])
+            ? null
+            : { runs, source },
+        )
+      if (isSame) return { pictures }
+      if (cell.paras.length !== originalCell.paras.length) return { pictures, paras: cell.paras }
+      const paras = cell.paras.map((p, i) =>
         p === originalCell.paras[i] || p === richTexts[i] ? null : p,
       )
+      return { pictures, paras }
     })
   })
   return changed ? grid : null
+}
+
+/** the tables directly inside a table of the file, null where its XML and its model differ in them */
+export function nestedIn({ table, originalXml, blockRevision }: Block) {
+  const models = table?.rows.flat().flatMap((cell) => cell.nestedTables ?? [])
+  if (!models?.length || !originalXml) return null
+  const xmls = nestedTableXmls(blockRevision ? unwrapBlockRevision(originalXml) : originalXml)
+  return xmls.length === models.length ? { models, xmls } : null
+}
+
+const placesIn = ({ type, attrs, content }: PmNode): unknown[] =>
+  type === 'docNestedTable' ? [attrs?.place] : (content ?? []).flatMap(placesIn)
+
+/**
+ * For the tables of `doc` that are written again from their models: a nested table is written as the
+ * file has it at its place, with the cells typed in, wherever it stands now. A copy, which shares
+ * its place, is generated (docs-source-roundtrip.md, Writer hygiene).
+ */
+export function nestedXmlWriter(doc: PmNode, originals: ReadonlyMap<number, Block>) {
+  const opened = new Map<number, ReturnType<typeof nestedIn>>()
+  let places: unknown[] | undefined
+  const written = (table: TableModel): TableModel => {
+    const [index, i] = (table.place ?? '').split('.').map(Number) as [number, number]
+    const original = originals.get(index)
+    if (!table.place || !original) return table
+    if (!opened.has(index)) opened.set(index, nestedIn(original))
+    const { models, xmls } = opened.get(index) ?? {}
+    places ??= placesIn(doc)
+    const alone = places.indexOf(table.place) === places.lastIndexOf(table.place)
+    if (!models?.[i] || !alone || !isTypedIn(table, models[i])) return table
+    const texts = nestedTextsDiff(table, models[i])
+    return { ...table, xml: texts ? patchTableCellTexts(xmls![i]!, texts, models[i]) : xmls![i] }
+  }
+  return (model: TableModel): TableModel => ({
+    ...model,
+    rows: model.rows.map((row) =>
+      row.map((cell) =>
+        cell.nestedTables ? { ...cell, nestedTables: cell.nestedTables.map(written) } : cell,
+      ),
+    ),
+  })
 }
 
 /** rich-run signature of one textbox paragraph, for per-paragraph change detection */

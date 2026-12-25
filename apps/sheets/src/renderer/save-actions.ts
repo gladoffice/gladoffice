@@ -8,6 +8,7 @@
  * to the original archive, so the live workbook and its journal never change.
  */
 import { FormulaDataModel } from '@univerjs/engine-formula'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { isLineMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { sheetProtectionWrite } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import type { WorkbookFilterState } from '../shared/desktop-api'
@@ -31,6 +32,7 @@ import type { FormatFault } from './format-rules'
 import { fileFormulaAt } from './file-cells'
 import { heldCells } from './held-cells'
 import { t } from './i18n/locale'
+import { deletedAsErrors } from './table-references'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import {
   collectCfStates,
@@ -84,7 +86,11 @@ function withKeptSizes(runtime: UniverRuntime | null, { file, editJournal }: Laz
     const sheet = runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)
     // a size the file states itself needs no marker
     if (!sheet || !visual.anchor.explicitTo) continue
-    const anchor = keptAnchor!(sheet, journal.visualEdits.get(id)?.anchor ?? visual.anchor)
+    const anchor = keptAnchor!(
+      sheet,
+      journal.visualEdits.get(id)?.anchor ?? visual.anchor,
+      journal.filterDirty.has(sheetId) ? undefined : journal.structuralOps.get(sheetId),
+    )
     if (anchor) recordVisualEdit(journal, visual, { anchor })
   }
   return journal
@@ -115,6 +121,9 @@ export async function handleSave(
     // brought back by an undo: the file's own, with all the file has around it
     return edit.style || edit.styleReset ? [{ ...rest, writeValue: false }] : []
   })
+  const runtime = ctx.univerRef.current
+  const asWritten = runtime ? deletedAsErrors(runtime, state) : (formula: string) => formula
+  for (const edit of edits) if (edit.formula) edit.formula = asWritten(edit.formula)
   const bulkConstantFills = toSaveBulkConstantFills(state.editJournal)
   const structuralOps = toSaveStructuralOps(state.editJournal)
   const chartEdits = toSaveChartEdits(state.editJournal)
@@ -152,6 +161,7 @@ export async function handleSave(
     ...(update.relayout === undefined ? {} : { relayout: update.relayout }),
   }))
   const definedNamesState = collectDefinedNamesState(ctx.univerRef.current, state)
+  for (const name of definedNamesState?.names ?? []) name.formula = asWritten(name.formula)
   const workbookProtectionState =
     state.editJournal.workbookProtection.desired === null
       ? null
@@ -186,6 +196,9 @@ export async function handleSave(
   const hasShifts = structuralOps.length > 0 || sheetOps.length > 0
   const heldPivots = hasShifts ? pivotAdditions : []
   const heldTables = structuralOps.some(isLineMove) ? tableAdditions : []
+  // before its table is there a filter would become the sheet's own
+  const isHeld = ({ sheetId, filter }: WorkbookFilterState) =>
+    heldTables.some((to) => to.sheetId === sheetId && filter && areasOverlap(to.area, filter.range))
   const heldNames = hasShifts ? definedNamesState : null
   const splitSave = heldPivots.length > 0 || heldTables.length > 0 || heldNames !== null
   if (splitSave) {
@@ -250,7 +263,7 @@ export async function handleSave(
       pivotAdditions: splitSave && heldPivots.length > 0 ? [] : pivotAdditions,
       sheetOps,
       sheetOrder,
-      filterStates,
+      filterStates: filterStates.filter((one) => !isHeld(one)),
       hyperlinkEdits,
       cfStates,
       dvStates,
@@ -303,7 +316,7 @@ export async function handleSave(
         pivotAdditions: heldPivots,
         sheetOps: [],
         sheetOrder: [],
-        filterStates: [],
+        filterStates: filterStates.filter(isHeld),
         hyperlinkEdits: [],
         cfStates: [],
         dvStates: [],

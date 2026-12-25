@@ -2,7 +2,8 @@
 import type { Node } from '@tiptap/pm/model'
 import type { Block, ParsedDoc } from '@gladoffice/docx-engine'
 import { pmDocToSavePlan, type PmNode } from './convert'
-import { collectRevisions } from './revisions'
+import { tableHasRevisions } from './revision-view'
+import { collectRevisions, hasWayBack } from './revisions'
 
 const CHANGE = /<w:(?:ins|del|moveFrom|moveTo|cellIns|cellDel|cellMerge|\w+Change)\b/
 
@@ -11,12 +12,19 @@ export function placesLeft(doc: Node, parsed: ParsedDoc): string[] {
   const outside = Object.entries(parsed.changesOutsideBody ?? {})
   const places = outside.map(([place, n]) => `${place} (${n})`)
   // what the editor lists is pending, not left, unless it holds no way back
-  const pending = collectRevisions(doc).filter(({ kind, from }) => {
-    return kind !== 'tablePrChange' || doc.nodeAt(from)!.attrs.prChange.old
-  })
+  const pending = collectRevisions(doc).filter((change) => hasWayBack(doc, change))
   if (!pending.length && keepsChanges(doc, parsed.blocks))
     places.push('the body (a text box, a nested table, or section or table layout)')
   return places
+}
+
+/** in a nested table: one copied before its own was settled and pasted since holds them still */
+function nestedHoldsChanges(doc: Node): boolean {
+  let found = false
+  doc.descendants(({ type, attrs }) => {
+    if (type.name === 'docNestedTable' && attrs.model) found ||= tableHasRevisions(attrs.model)
+  })
+  return found
 }
 
 /** Whether a save of `doc` still writes a tracked change, in the body blocks that held one. */
@@ -28,6 +36,7 @@ export function keepsChanges(doc: Node, blocks: Block[]): boolean {
   const { saveBlocks } = pmDocToSavePlan({ type: 'doc', content }, held)
   const kept = new Set(saveBlocks.map((b) => (b.kind === 'original' ? b.docxIndex : null)))
   return (
+    nestedHoldsChanges(doc) ||
     held.some((block) => block.hidden || kept.has(block.docxIndex)) ||
     // a paragraph as it was opened is not written
     saveBlocks.some((block) => CHANGE.test(JSON.stringify({ ...block, opened: undefined })))

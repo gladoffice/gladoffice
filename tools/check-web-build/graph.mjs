@@ -465,10 +465,21 @@ const musicOnUse = [
   [/node_modules\/fflate\//, 'the ZIP code'],
 ]
 
+/**
+ * What the PDF editor loads on use (editors/pdf.md, Loaded on use): node-forge as a whole, for
+ * signatures, and the runner of form scripts, whose Worker holds QuickJS.
+ * @type {[RegExp, string][]}
+ */
+const pdfOnUse = [
+  [/node_modules\/node-forge\/lib\/index\.js$/, 'all of node-forge'],
+  [/apps\/pdf\/src\/engine\/forms\/scriptRunner\.ts$/, 'the runner of form scripts'],
+]
+
 /** @type {[string, string, [RegExp, string][]][]} */
 const onUseOfKinds = [
   ['svg', 'SVG', svgOnUse],
   ['music', 'Music', musicOnUse],
+  ['pdf', 'PDF', pdfOnUse],
 ]
 
 export function onUseOpeningErrors(preload, report) {

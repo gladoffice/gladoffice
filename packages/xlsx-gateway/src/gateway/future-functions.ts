@@ -6,13 +6,8 @@
 /// the markers on read; this restores them when a formula is serialized
 /// back into sheet XML — without the marker Excel repairs the call to
 /// #NAME?.
-import {
-  ELEMENT_WISE_FUNCTIONS,
-  callArguments,
-  mayBeArray,
-  extractsSeveral,
-  returnsSpillReference,
-} from '../glad/spill-rule'
+import * as ours from '../glad/spill-rule'
+import { GLAD } from '../glad/switch'
 
 /// Functions Excel 2007 does not know, keyed by the marker they need.
 const XLWS_FUNCTIONS = new Set(['FILTER', 'SORT'])
@@ -191,7 +186,7 @@ const XLFN_FUNCTIONS = new Set([
 /// spills a stored formula that is marked as a dynamic array (`t="array"` on
 /// the <f> plus `cm="1"` on the cell); an unmarked call is read as `@FILTER`
 /// and returns one value.
-const SPILL_FUNCTIONS = new Set([
+export const SPILL_FUNCTIONS = new Set([
   'BYCOL',
   'BYROW',
   'CHOOSECOLS',
@@ -289,14 +284,8 @@ export function functionCalls(formula: string): FormulaCall[] {
 }
 
 export function spillsDynamicArray(formula: string): boolean {
-  return (
-    functionCalls(formula).some((call) => {
-      const name = call.name.toUpperCase()
-      if (!ELEMENT_WISE_FUNCTIONS.has(name)) return SPILL_FUNCTIONS.has(name)
-      const args = callArguments(formula, call)
-      return args.some(mayBeArray) || (name === 'REGEXEXTRACT' && extractsSeveral(args))
-    }) || returnsSpillReference(formula)
-  )
+  if (GLAD) return ours.spillsDynamicArray(formula)
+  return functionCalls(formula).some((call) => SPILL_FUNCTIONS.has(call.name.toUpperCase()))
 }
 
 /// Prefixes future-function calls with their storage markers, outside

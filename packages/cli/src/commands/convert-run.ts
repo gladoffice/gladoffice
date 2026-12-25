@@ -218,7 +218,7 @@ function inRegion<T>(region: string | undefined, work: () => Promise<T>): Promis
   return turn
 }
 
-/** `--region XX` (spreadsheet.md, Region formats); none shows en-US and reads a CSV by no region */
+/** `--region XX` (spreadsheet.md, Region formats); none is en-US with a CSV's dates left text */
 function regionFlag(args: ParsedArgs): string | undefined {
   const code = flagString(args, 'region')?.toUpperCase()
   if (code !== undefined && !isRegion(code))

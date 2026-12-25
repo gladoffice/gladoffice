@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/** XFDF import/export of form field values. */
+/** Form field values: export as XFDF, import of XFDF and FDF. */
 import type { PdfDocument } from '../pdfium/document';
 import {
   allFields,
@@ -10,6 +10,8 @@ import {
   storedValue,
   type FormField,
 } from '../pdfium/forms';
+import { toLatin1 } from '../text/pdfdoc/bytes';
+import { parseFdfValues } from './fdf';
 import { escapeMarkup } from '@gladoffice/platform/escape';
 import { attr, kidsEl, parseXml, textOf, type XEl } from '@gladoffice/gladformat';
 
@@ -49,17 +51,26 @@ export function exportXfdf(doc: PdfDocument, fileName = ''): string {
   return lines.join('\n');
 }
 
-interface XfdfImportResult {
+interface ImportResult {
   applied: number;
   missing: string[];
 }
 
-/** Parse XFDF (or FDF-like XML) and set matching field values by name. */
-export function importXfdf(doc: PdfDocument, xml: string): XfdfImportResult {
-  const values = parseXfdfValues(xml);
+/** Set field values by name from a form data file, XFDF or FDF. */
+export function importFormData(doc: PdfDocument, bytes: Uint8Array): ImportResult {
+  return toLatin1(bytes.subarray(0, 1024)).includes('%FDF-')
+    ? fill(doc, parseFdfValues(toLatin1(bytes)), true)
+    : importXfdf(doc, new TextDecoder().decode(bytes));
+}
+
+export const importXfdf = (doc: PdfDocument, xml: string): ImportResult =>
+  fill(doc, parseXfdfValues(xml), false);
+
+/** `states`: a button's value is the name of its state, as in a PDF, before its export value. */
+function fill(doc: PdfDocument, values: Map<string, string[]>, states: boolean): ImportResult {
   const fields = allFields(doc);
   const stored = optionReader(doc);
-  const result: XfdfImportResult = { applied: 0, missing: [] };
+  const result: ImportResult = { applied: 0, missing: [] };
   for (const [name, vals] of values) {
     const matches = fields.filter((f) => f.field.name === name);
     if (!matches.length) {
@@ -69,21 +80,25 @@ export function importXfdf(doc: PdfDocument, xml: string): XfdfImportResult {
     const first = vals[0] ?? '';
     const buttons = matches.filter(({ field }) => isButton(field));
     let off = !first || first === 'Off';
-    let on = off
-      ? []
-      : buttons.filter((b) => buttonExport(doc, b.pageIndex, b.field.index) === first);
+    const byState = () => buttons.filter(({ field }) => field.exportValue === first);
+    const byValue = () =>
+      buttons.filter((b) => buttonExport(doc, b.pageIndex, b.field.index) === first);
     // a state of one button can be the value of another (states 0, 1, 2 for the values 1, 2, 3)
-    if (!on.length) on = buttons.filter(({ field }) => !off && field.exportValue === first);
+    let on: typeof buttons = [];
+    for (const find of states ? [byState, byValue] : [byValue, byState])
+      if (!off && !on.length) on = find();
     // another program has words of its own for a check box
-    const states = new Set(buttons.map(({ field }) => field.exportValue));
-    if (!off && !on.length && states.size === 1 && buttons[0]!.field.type === FIELD.CHECKBOX) {
+    const names = new Set(buttons.map(({ field }) => field.exportValue));
+    if (!off && !on.length && names.size === 1 && buttons[0]!.field.type === FIELD.CHECKBOX) {
       off = /^(off|no|false|0)$/i.test(first);
       if (!off) on = buttons;
     }
     if (off || on.length) {
       // off goes first: it is the whole group's value
       for (const { pageIndex, field } of buttons) setFieldValue(doc, pageIndex, field.index, false);
-      for (const { pageIndex, field } of on) setFieldValue(doc, pageIndex, field.index, true);
+      // the last one ticked is on: of two buttons with one value, the first
+      for (const { pageIndex, field } of on.reverse())
+        setFieldValue(doc, pageIndex, field.index, true);
       result.applied += buttons.length;
     }
     for (const { pageIndex, field } of matches) {

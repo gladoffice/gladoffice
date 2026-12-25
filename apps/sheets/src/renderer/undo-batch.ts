@@ -1,15 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import {
-  ICommandService,
-  IUndoRedoService,
-  IUniverInstanceService,
-  type IUndoRedoItem,
-} from '@univerjs/core'
-import { SheetsFilterService } from '@univerjs/sheets-filter'
+import { IUndoRedoService, IUniverInstanceService, type IUndoRedoItem } from '@univerjs/core'
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { aiBulkUndoGate, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 import { preserveStyleReplay } from './style-replay-undo'
 import { attachVisualUndoToLastStep, pushVisualUndo, topUndoElement } from './univer-sync'
+import { filtersOn, type HeldFilter, putFilter } from './univer-sync/grid-filters'
 
 /** A value beside the grid's mutations, and how it is put back (undefined: it was not there). */
 interface Kept {
@@ -85,26 +81,19 @@ function* keptState(runtime: UniverRuntime, state: LazyWorkbookState): Iterable<
       yield* fields(`output ${id} ${at}`, pivot, ['outputRef'])
   }
   yield* members('filter', journal.filterDirty)
-  const workbook = runtime.univerAPI.getActiveWorkbook()
-  const injector = runtime.univer.__getInjector()
-  if (!workbook || !injector.has(SheetsFilterService)) return
-  const filters = injector.get(SheetsFilterService)
-  const unitId = workbook.getId()
-  for (const sheet of workbook.getSheets()) {
+  yield* members('filter of', journal.filtersEdited)
+  const { preloadComplete } = state.flags
+  for (const sheet of runtime.univerAPI.getActiveWorkbook()?.getSheets() ?? []) {
     const sheetId = sheet.getSheetId()
-    const filter = filters.getFilterModel(unitId, sheetId)
-    // The rows are in the step when the edit made the grid calculate them, as its Undo does so
-    // anew, from cells that may have changed since. Where they only moved with inserted or
-    // deleted rows, the grid's Undo moves them back, and those that loaded since with them.
-    const calculated = filter?.getAllFilterColumns().map(([, column]) => column.filteredOutRows)
-    const put = (rows: unknown) => {
-      const now = filters.getFilterModel(unitId, sheetId)
-      if (now && rows) now.filteredOutRows = rows as Set<number>
+    for (const value of filtersOn(runtime, state, sheetId)) {
+      const { table = '', range, columns, rows } = value
+      // The grid's Undo would calculate the rows anew, from cells that may have changed since, and in
+      // the filter it shows. While rows still load it is left to move those that loaded since.
+      const mark = JSON.stringify([columns, ...(preloadComplete ? [areaText(range), ...rows] : [])])
+      const put = (was: unknown) =>
+        putFilter(runtime, state, sheetId, table, was as HeldFilter | undefined)
+      yield [`filter ${sheetId} ${table}`, { value, put, mark }]
     }
-    yield [
-      `hidden ${sheetId}`,
-      { value: filter?.filteredOutRows, put, mark: calculated && [filter, ...calculated] },
-    ]
   }
 }
 
@@ -122,7 +111,7 @@ interface Changes {
   after?: Map<string, Kept>
 }
 const noChanges = (): Changes => ({ before: new Map(), redraws: new Set() })
-/** the changes of the batch that is open */
+/** the changes of the batch whose window is open */
 let open: Changes | null = null
 
 const putAll = (values: [Kept, unknown][], redraws: Set<() => void>) => () => {
@@ -211,6 +200,24 @@ export async function undoLastStep(
   await undone
 }
 
+interface History {
+  _batchingStatus: Map<string, number>
+  _getUndoStack(unitId: string): IUndoRedoItem[] | null
+  _updateStatus(): void
+}
+
+export interface UndoBatch {
+  settle(): void
+  /** The batch's own undo item while it is the newest in the history. */
+  step(): IUndoRedoItem | null
+  /**
+   * Runs a write of a batch that waits: only what is written inside joins the batch. After a step
+   * of somebody else the rest is an item of its own; `under` puts it into the first item all the
+   * same, for what takes a write of the batch back.
+   */
+  own<T>(write: () => T, under?: boolean): T
+}
+
 /**
  * All commands of one batch merge into a single undo item (⌘Z / [Undo] rolls
  * back the whole batch in one step). Settle before reading
@@ -219,101 +226,151 @@ export async function undoLastStep(
  * Undo runs newer commands first and keeps formulas under style-only history
  * intact on Undo/Redo (`style-replay-undo.ts`). `userAction` is for ribbon and
  * dialog actions that issue several native commands (Subtotal, Cell Styles, Merge,
- * font size and colour, borders): it leaves the AI undo cell budget out, so the
- * user's own action stays undoable as its separate commands were.
+ * font size and colour, borders) without a wait: all until `settle` is the batch's,
+ * and the AI undo cell budget is left out, so the user's own action stays undoable as
+ * its separate commands were. Any other batch may wait, and takes only what `own` runs:
+ * what a person does meanwhile has steps of its own.
  */
 export function beginUndoBatch(
   runtime: UniverRuntime,
   options: { userAction?: boolean } = {},
-): { settle(): void; step(): IUndoRedoItem | null } {
-  const batchUnitId = runtime.univerAPI.getActiveWorkbook()?.getId()
-  const service = batchUnitId ? runtime.univer.__getInjector().get(IUndoRedoService) : null
-  /** items that are not this batch's, though they come to the top of the history */
-  const others = new Set<unknown>([service?.pitchTopUndoElement()])
-  const openBatch = () => (batchUnitId ? service?.__tempBatchingUndoRedo(batchUnitId) : null)
-  let undoBatching: { dispose(): void } | null | undefined
-  try {
-    undoBatching = openBatch()
-  } catch (error: unknown) {
-    // Univer allows one batch per unit, and every command pushed for the unit
-    // while it is open joins it. A user action that starts while an AI apply
-    // holds the batch therefore cannot open its own: its commands join the AI
-    // run's undo item, and one Undo reverts both. The AI paths keep failing
-    // loudly.
-    if (!options.userAction) throw error
-    return { settle() {}, step: () => null }
-  }
+): UndoBatch {
+  const unitId = runtime.univerAPI.getActiveWorkbook()?.getId() ?? ''
+  const service = unitId ? runtime.univer.__getInjector().get(IUndoRedoService) : null
+  const history = service as unknown as History | null
+  const stack = () => history?._getUndoStack(unitId) ?? []
+  /** the grid's part of a window: while it is open Univer adds every command to one item */
+  let window: { dispose(): void } | null | undefined
   let entry: IUndoRedoItem | null = null
   let undoCount = 0
-  let changes = (open = noChanges())
+  /** a step of somebody else came after the item, or an Undo took it back */
+  let interrupted = false
+  let changes = noChanges()
+  let settings: { undo(): void; redo(): void } | undefined
+
+  /** The settings are the last mutation both ways: they stand over what the others calculate. */
+  const keepSettings = () => {
+    // a run too large for the history has no step at all
+    if (!changes.before.size || (!options.userAction && aiBulkUndoGate.dropped)) return
+    if (settings && entry) {
+      const redos = entry.redoMutations
+      const at = redos.findIndex(
+        ({ params }) => (params as { step?: unknown } | undefined)?.step === settings,
+      )
+      redos.push(...redos.splice(at, 1))
+      return
+    }
+    const own = changes
+    settings = { undo: () => stepOf(own)?.undo(), redo: () => stepOf(own)?.redo() }
+    pushVisualUndo(runtime, settings, entry)
+    undoCount = entry?.undoMutations.length ?? 0
+  }
+  const finish = () => {
+    // Style-only history replays without clearing the formulas underneath.
+    if (entry) {
+      preserveStyleReplay(runtime, entry.undoMutations)
+      preserveStyleReplay(runtime, entry.redoMutations)
+    }
+    entry = null
+    settings = undefined
+    interrupted = false
+    changes = noChanges()
+  }
   // Univer appends each command's undo group while batching. Undo must run
   // newer commands first (inserting rows or overwriting a cell depends on
   // this), preserving the mutation order inside each command's own group.
-  const subscription = service
-    ? service.undoRedoStatus$.subscribe(() => {
-        const top = service.pitchTopUndoElement()
-        const undone = service.pitchTopRedoElement()
-        if (undone?.unitID === batchUnitId) {
-          // A person pressed Undo while the run waits. What the run does next is a step of its
-          // own: Univer would add it to the item that is on top now.
-          others.add(top).add(undone)
-          if (!entry) return
-          // its cells are back already: the settings follow, and stay with them for a Redo
-          const step = stepOf(changes)
-          if (step) {
-            pushVisualUndo(runtime, step, entry)
-            const { id, params } = entry.undoMutations.at(-1)!
-            runtime.univer.__getInjector().get(ICommandService).syncExecuteCommand(id, params)
-          }
-          changes = open = noChanges()
-          entry = null
-          undoBatching?.dispose()
-          undoBatching = openBatch()
-          return
-        }
-        if (!top || others.has(top) || top.unitID !== batchUnitId) return
-        if (top !== entry) {
-          entry = top
-          undoCount = top.undoMutations.length
-          return
-        }
-        const appended = top.undoMutations.splice(undoCount)
-        top.undoMutations.unshift(...appended)
-        undoCount = top.undoMutations.length
-      })
-    : undefined
-  if (!options.userAction) {
-    aiBulkUndoGate.active = true
+  /** the steps there were when the window opened: a new part too large for the history shows them */
+  let others = new Set<IUndoRedoItem>()
+  const subscription = service?.undoRedoStatus$.subscribe(() => {
+    const top = stack().at(-1)
+    if (!window && entry && top !== entry) interrupted = true
+    if (!window || !top || others.has(top)) return
+    if (top !== entry) {
+      entry = top
+      undoCount = top.undoMutations.length
+      return
+    }
+    const appended = top.undoMutations.splice(undoCount)
+    top.undoMutations.unshift(...appended)
+    undoCount = top.undoMutations.length
+  })
+  const enter = () => {
+    window = service?.__tempBatchingUndoRedo(unitId)
+    open = changes
+    others = new Set(stack())
+    if (entry && entry === stack().at(-1)) {
+      others.delete(entry)
+      history!._batchingStatus.set(unitId, 1)
+    }
+    if (!options.userAction) aiBulkUndoGate.active = true
+  }
+  const leave = () => {
+    try {
+      open = null
+      keepSettings()
+    } finally {
+      window?.dispose()
+      window = null
+      if (!options.userAction) aiBulkUndoGate.active = false
+    }
+  }
+
+  if (options.userAction) {
+    try {
+      enter()
+    } catch {
+      // Univer allows one batch per unit. A user action that an AI operation or another
+      // action runs belongs to that one's item.
+      subscription?.unsubscribe()
+      return { settle() {}, step: () => null, own: (write) => write() }
+    }
+  } else {
     aiBulkUndoGate.dropped = false
     aiBulkUndoGate.cells = 0
     aiBulkUndoGate.pushed = 0
+    aiBulkUndoGate.item = undefined
   }
   let settled = false
   return {
-    /** The batch's own undo item while it is the newest in the history. */
-    step() {
-      return service?.pitchTopUndoElement() === entry ? entry : null
+    step: () => (entry && stack().at(-1) === entry ? entry : null),
+    own(write, under = false) {
+      if (window || settled) return write()
+      const first = under && entry && stack().includes(entry) ? entry : null
+      const parts = { settings, changes }
+      if (interrupted) {
+        if (!first) finish()
+        else [entry, settings, changes] = [null, undefined, noChanges()]
+      }
+      enter()
+      try {
+        return write()
+      } finally {
+        leave()
+        if (first && entry !== first) {
+          const late = entry as IUndoRedoItem | null
+          if (late) {
+            stack().splice(stack().indexOf(late), 1)
+            first.undoMutations.unshift(...late.undoMutations)
+            first.redoMutations.push(...late.redoMutations)
+            history!._updateStatus()
+          }
+          entry = first
+          ;({ settings, changes } = parts)
+          undoCount = first.undoMutations.length
+          keepSettings()
+        }
+      }
     },
     settle() {
       if (settled) return
       settled = true
       try {
-        open = null
-        // a run too large for the history has no step at all
-        const step = options.userAction || !aiBulkUndoGate.dropped ? stepOf(changes) : null
-        if (step) pushVisualUndo(runtime, step, entry)
-        subscription?.unsubscribe()
-        // Style-only history replays without clearing the formulas underneath.
-        if (entry) {
-          preserveStyleReplay(runtime, entry.undoMutations)
-          preserveStyleReplay(runtime, entry.redoMutations)
-        }
+        if (window) leave()
       } finally {
-        try {
-          undoBatching?.dispose()
-        } finally {
-          if (!options.userAction) aiBulkUndoGate.active = false
-        }
+        subscription?.unsubscribe()
+        const done = entry
+        finish()
+        entry = done
       }
     },
   }

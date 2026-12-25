@@ -22,7 +22,7 @@ it('is refused at once where another table stands, a copy and another place are 
   const clipboard = sheetClipboard(injector, () => f.worksheet.getSheet())
   injector.add([ISheetClipboardService, { useValue: clipboard as never }])
   const messages: string[] = []
-  refuseTablePaste(f.runtime, (text) => messages.push(text))
+  refuseTablePaste(f.runtime, { current: f.state }, (text) => messages.push(text))
   for (const [cell, value] of [
     ['A1', 'Item'],
     ['F1', 'Region'],

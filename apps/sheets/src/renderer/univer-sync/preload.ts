@@ -36,6 +36,7 @@ import {
   trackPreIndexMeasuredRows,
 } from './wrap-autofit'
 import { installDecorations } from './decorations'
+import { shareRows } from './grid-filters'
 
 /// Formula mode: pull every sheet block by block and patch cells with their
 /// Record the follower cells of legacy CSE array formulas: every cell
@@ -237,6 +238,7 @@ async function preloadEntireWorkbookInner(
   }
   if (lazyWorkbookRef.current === state) {
     state.flags.preloadComplete = true
+    for (const { id } of state.file.sheets) shareRows(runtime, state, id)
     if (state.formulaMode && !isManualCalculation(runtime)) requestFullRecalcAfterStream()
     setMessage(t('appFullyLoaded'))
   }

@@ -152,7 +152,17 @@ it('a document mostly in East Asian letters writes its dates in its East Asian l
   editor.destroy()
 })
 
-it.each(['EEEE年O月A日', 'ggge年M月d日'])(
+it('a letter that is no code of a date picture is written as it is', () => {
+  const editor = paragraph()
+  const op = { op: 'insertField', target: { blockIndexes: [0] }, type: 'DATE' }
+  executeOps(editor, [{ ...op, args: '\\@ "yyyy-MM-ddTHH:mm"', result: 'old' }])
+  const { results } = executeOps(editor, [{ op: 'updateFields' }])
+  expect(editor.getText()).toBe('Date: 2026-12-24T21:05')
+  expect(results[0]!.detail).toBe('1 recomputed')
+  editor.destroy()
+})
+
+it.each(['EEEE年O月A日', 'ggge年M月d日', 'TT.MM.JJJJ', 'dd-MM-jjjj'])(
   'a date picture with letters we do not know keeps the stored result (%s)',
   (picture) => {
     const editor = paragraph()
@@ -160,7 +170,10 @@ it.each(['EEEE年O月A日', 'ggge年M月d日'])(
     const args = `\\@ "${picture}"`
     expect(executeOps(editor, [{ ...op, args }]).error).toContain('pass result')
     executeOps(editor, [{ ...op, args, result: '二〇二〇年一月二日' }])
-    executeOps(editor, [{ op: 'updateFields' }])
+    const { results } = executeOps(editor, [{ op: 'updateFields' }])
+    expect(results[0]!.detail).toBe(
+      `0 recomputed, 1 DATE/TIME field(s) keep their old text, as only Word can write their picture (${picture})`,
+    )
     expect(editor.getText()).toBe('Date: 二〇二〇年一月二日')
     editor.destroy()
   },

@@ -24,7 +24,9 @@ Part of [editors.md](../editors.md).
   and PowerPoint automatically recognize image-only pages on a temporary copy, using
   the existing same-origin OCR. Recovered text replaces that page's images and artwork;
   see [Scanned PDF to Office](../pdf-office-ocr.md) for image fallback and language rules.
-  Excel keeps its existing scan behavior.
+  Excel keeps its existing scan behavior. A notice names the pages that could not be rebuilt, as "1-3, 5":
+  images in Word and PowerPoint, not converted at all in Excel, which holds no page images
+  (`PDF to Office names the pages it could not rebuild`, `tests/app/convert-notice.test.ts`).
 - **OCR:** tesseract. Every language's data, English included, is fetched from our origin
   the first time it is used (tessdata `fast`, the 21 UI languages; architecture.md, Heavy
   files on use); the desktop app carries all of them (desktop.md, What the app carries).
@@ -94,6 +96,23 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
   thread, which they give back between pages (`yieldToMain`), so the "n / total" count
   paints. Acceptance: `pages drawn to print or export give the thread back between pages`
   (`tests/engine/convert.test.ts`).
+- **Loaded on use** (2026-12-25). Most files are never signed and most forms run no scripts, so
+  the first open holds neither the signing code with node-forge (`engine/sign/index.ts`: a
+  digital ID, signing, the check of signatures) nor the runner of form scripts with its Worker
+  (`engine/forms/scriptRunner.ts`). Both are `onUseAfterOpen` parts: fetched after ten idle
+  seconds, so they work offline too.
+  - PDFium alone says whether a file is signed (`engine/pdfium/signatures.ts`): the status bar
+    shows it at once, and a save keeps the signatures with no code to load.
+  - The strings of an encrypted file are written in the save itself, at once, so the first open
+    keeps node-forge's ciphers and digests, a fifth of it (`engine/pdfdoc/stringSecurity.ts`).
+  - With the line lost before a part is there, the dialog or panel says that it could not be
+    completed, in the interface's language, and nothing changes.
+  - Acceptance (`tests/app/sign-on-use.test.ts`): `the PDF editor's first open holds neither
+signing with its library nor the script runner` (the build checks it too, `onUseOpeningErrors`
+    in `tools/check-web-build/graph.mjs`), `a signed PDF shows that it is signed, and is saved so,
+without the code that checks it`, `the Signatures panel says in our words that the check could
+not load`, `a digital ID whose code cannot load is not called unreadable`, `creating a digital ID
+whose code cannot load says so and creates nothing`.
 - **PDFium off the page thread** (worker audit 2026-11-24, P1 to P5). The PDF editor runs
   in a same-origin frame, so a long PDFium call froze the whole window: a page render took
   30 to 300 ms, and every operation re-rendered the visible pages and thumbnails.
@@ -154,8 +173,7 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     instance. What follows, our own additions and taking out what was deleted, is bytes and
     plain data in, bytes out (`finish-save.ts`), and runs in a worker without PDFium for a Save, a
     recovery copy, an edit-mode save and an operation of 512 KB or more
-    (`app/document/finishedSave.ts`). Apply redactions still finishes its save on the page. The
-    bytes are moved, so at 300 MB the worker holds what PDFium wrote and the result, and the page
+    (`app/document/finishedSave.ts`). The bytes are moved, so at 300 MB the worker holds what PDFium wrote and the result, and the page
     no further copy.
     - The document and its revision are read in one step; an edit made while the worker
       finishes is a later revision, and an operation or undo it overtakes gives way to it.
@@ -201,7 +219,8 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     with Reverse, Crop, Paper size, Duplicate, Flatten forms, Extract, Split, N-up and the grid split
     run whole in the PDFium worker for a document of 512 KB or more, and Insert from files and
     Replace for any, as what is
-    inserted can be large: bytes, password and plain arguments in, finished bytes out. The page
+    inserted can be large, and every redaction (Apply redactions, the assistant's area and text
+    redaction), as a page of 4,400 tiny pictures in a file of 254 KB takes PDFium 14 s: bytes, password and plain arguments in, finished bytes out. The page
     copies the document's bytes for it and opens the result; several files (Split) come as one ZIP.
     The worker and the page run the same
     function, so the bytes are the same, but for what every write makes anew: half of the file ID,
@@ -230,14 +249,24 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       out: that ends every operation with its message. A worker that fails
       or gives no answer for 60 s leaves the operation to the page, which then draws and works alone
       until the file is closed.
-    - N-up and the grid split have 5 minutes and Cancel. After the limit, an error in the worker or
+    - N-up, the grid split and the redactions have 5 minutes and Cancel. After the limit, an error in the worker or
       its death they end with a message and are not begun on the page, which they would freeze; nor
       is the next one. A new worker takes the place of one that Cancel, the limit or a failure
       ended, also when another operation lost it or the document changed meanwhile. A worker that could not load the code of the
       operations, as when the connection was gone, is replaced after any operation: a worker keeps
       a failed `import()` failed for as long as it lives. The page does them only where no worker's script
-      can run at all, and for a document under 512 KB. The assistant's run the same way, under the
-      same overlay, and end with its Stop.
+      can run at all, a redaction also when the worker could not load the operations' code (kept for offline use,
+      `workerPartsOnUse`), and N-up and the grid split for a document under 512 KB. The assistant's run the same way, under the
+      same overlay, and end with its Stop; it is told when the person cancels its redaction, so it does not ask again.
+    - The 5 minutes of a redaction count time without progress: the worker says at each page that it
+      goes on, which starts them again, so long work on a slow device ends by itself or by Cancel,
+      and only a silent worker is given up.
+    - A redaction works on a document of its own and hands over its finished save or nothing: ended by
+      Cancel, the limit, a refusal or the worker's death, the open document keeps its marks and all
+      its content, and there is no step to undo. With the bytes come the pages that became pictures,
+      the fields and notes that went and the redacted words, which the page then looks for elsewhere
+      in the result (What redaction and Remove metadata take out). The JPEG of a marked scan is made
+      by the browser's `OffscreenCanvas`, the same encoder on the page and in the worker.
     - Memory for a 300 MB file: the worker's PDFium grows from 353 MB to 972 MB for Rotate, and to
       1.5 GB for every page duplicated and as large a file inserted, as it holds the copy it draws,
       the operation's and what it writes; the page's stays at 880 MB, where Rotate done there took
@@ -322,7 +351,15 @@ N-up runs in the worker under the overlay, and Stop ends it at once`, `an operat
 operation lost one`, `a worker that could not load the code of the operations is replaced for the
 next one`, `N-up is done on the page where a worker is refused` (or fails before its script
     runs), `a worker that dies in N-up as the document changes is replaced, so later operations have
-one`; `the next version of a file of 100 MB or more gets a new worker, which draws it`
+one`; of the redactions (`tests/app/redaction-worker.test.ts`): `redact ends with a message when its worker
+dies, is short of memory or says nothing for five minutes, and leaves the document as it was` and
+    `redact that goes on is not stopped after five minutes, only once it is silent for as long`,
+    `Cancel ends redact at once and changes nothing` (all for `redactTexts` too), `the assistant's redaction in
+the worker has the bytes of the page, words its refusals and ends with its Stop`, `a redaction tells of each page that it goes on`, `redact is done on the page when the
+worker cannot load its code, as offline` (`redactTexts` too), `the assistant is told that the user cancelled its redaction`, `a JPEG is made where there is
+no document, as in the worker`; `redaction-gone.test.ts` and `redaction-remainder.test.ts` redact each of their
+    files in the worker and on the page and compare the bytes; `Apply redactions runs in the PDFium worker and stores a
+photo as a JPEG` (`e2e/web/pdf-page-tools.spec.ts`); `the next version of a file of 100 MB or more gets a new worker, which draws it`
     (`tests/app/page-mirror.test.ts`); `PDF operations on a large document run in the PDFium worker`
     (`e2e/web/pdf-page-tools.spec.ts`); `a file with a 20 MB attachment, reordered twice and saved,
 grows by the change only`, `a PDF attached uncompressed takes no page from a file with a table that is
@@ -423,8 +460,10 @@ box in a PDF without a form leaves a form dictionary with its /Fields`,
     PDFium draws the bare value of a field with a format script (`1234.5`), already when it
     opens such a form. In this one redraw a field whose whole format script is
     `AFNumber_Format(…)` or `AFPercent_Format(…)` shows its number as that format does
-    (`$1,234.50`), read from the call's arguments without running it (`formattedNumber`); the
-    stored value stays. A negative amount in red shows a minus, in black.
+    (`$1,234.50`), read from the call's arguments without running it (`formattedValue`); the
+    stored value stays. So does one of `AFDate_FormatEx(…)`, for a date of three numbers in the
+    order of the format or with the year first, and of `AFSpecial_Format(…)` (ZIP codes,
+    telephone and social security numbers), when the digits are as many as it takes. A negative amount in red shows a minus, in black.
     The field's length limit counts what is typed and does not cut the formatted number (`the length
 limit of a field does not cut its formatted number`); a comb with too few cells, and a field
     that inherits its limit, show the bare value instead of a cut one. Bare as before: any
@@ -432,8 +471,8 @@ limit of a field does not cut its formatted number`); a comb with too few cells,
     `1.500`, which may be either amount (`a form whose fields are all drawn again keeps the
 number format of the others`, `apps/pdf/tests/engine/form-text.test.ts`; `filling a name in
 another script keeps the number format of the amount beside it`, `e2e/web/pdf-forms.spec.ts`).
-    PDFium draws every field of such a form anew when the page loads, so Flatten still bakes
-    the bare value in; in a form without the entry Flatten keeps the file's own drawing.
+    PDFium draws every field of such a form anew when the page loads, so Flatten does this redraw
+    first; in a form without the entry it keeps the file's own drawing.
   - A typed character that no font has refuses the change with the message that names the font
     problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
   - A font that cannot be downloaded refuses the change with the connection message. The field
@@ -543,8 +582,12 @@ rewrite also takes out what still refers to deleted content:
 - **A page edited in the text editor**: its thumbnail and `/PieceInfo` (a program's private copy of the page), and the `/ActualText`, `/E` and `/T` of its elements,
   which repeat the old text. `/Alt` stays with every picture that is still there.
 - **A changed title, author, subject, keywords or creator**: that entry of the document's XMP, which Acrobat
-  shows. The XMP's other entries stay. An XMP that cannot be read (compressed, UTF-16, or in a protected PDF,
+  shows. The XMP's other entries stay. An XMP that cannot be read (UTF-16, or in a protected PDF,
   whose XMP PDFium does not decrypt) goes whole.
+
+PDFium takes the `/Filter` off a compressed XMP and leaves it compressed, so no reader could read it: the
+rewrite unpacks it (`unpackXmp`; `a compressed XMP is saved readable, and loses only the title that
+changed`).
 
 A signed PDF is saved as a new revision, so its earlier revision keeps everything. A save whose structure
 the rewrite cannot read stays as PDFium wrote it; a redaction fails instead. The rewrite adds about 1.5 seconds for
@@ -553,6 +596,40 @@ Extract and Combine read the fields they copy before the rewrite (`readForCopy`)
 annotations by their place.
 **Tests** (`apps/pdf/tests/app/deleted-content.test.ts`; `tests/engine/pages-merge-forms.test.ts`: `a page that lists
 the pop-up of a deleted note before its fields`).
+
+### What an edit keeps of its page (2026-12-25)
+
+PDFium writes the whole content of a page anew when anything on it changes, and leaves out what it cannot name. Before it opens a
+document whose pages it may write, `liftResources` changes what the pages' resources hold, in memory only; the page draws the same:
+
+- **An inline gradient or pattern** gets an object of its own. PDFium names it by its object number, and an inline one became
+  `0 0 R`: it was gone from the saved file.
+- **A colour space of an array** (`Separation`, `DeviceN` of 1, 3 or 4 inks, `Lab`, `CalRGB`, `CalGray`, `Indexed`) becomes the
+  alternate of an `ICCBased` one whose profile is no profile, only a mark of its own: PDFium takes profiles of equal data for one,
+  and two inks would become the first of them. PDFium writes only device and ICC-based colours; every other fill, line and
+  text became black. It draws with the alternate, as it cannot read the profile, and writes the colour's own numbers. The one
+  function that has PDFium write a file (`writeDocument`) puts every space back (`withSpaces`, `scrub.ts`), so no save, copy,
+  extract or split can hold the mark, and a spot colour stays one. A colour the user chose is the user's, in RGB.
+
+This is done for the text editor (`prepareForEditing`), for a background, header and footer, page numbers, Bates numbers, watermark,
+Compress, OCR, a redaction, the split into a grid and a batch, and for every document the command line changes (`openToWrite`). The file that the app holds
+is never the changed one: without an edit the saved bytes are the opened ones. A file without object streams
+that names no gradient, pattern or such colour space is not parsed at all; of any other, the cross-references, the page tree and
+the pages' resources are read, and the content of the pages that name an `Indexed` or `Lab` space.
+
+Not kept:
+
+- **Signed files** are never changed before they are opened, and neither are files over 96 MB.
+- **Protected files** whose objects are in object streams, and in any protected file an inline value that holds a string.
+- `DeviceN` of 2 or more than 4 inks, as no ICC profile has that many: still black. `Indexed` and `Lab` also stay when a picture
+  within the content of the page, or of a form that the page names, reads its colours by them.
+- An uncoloured pattern on such a space (`[/Pattern [/Separation …]]`): still black.
+- A `Separation` or `DeviceN` space that is chosen without a colour after it (`cs` alone) gets the profile's first colour, 0, not
+  its own, 1: what it draws is then as white as no ink, so it can no longer be seen.
+- Undo of a colour change gives the old colour in RGB.
+
+**Tests** (`apps/pdf/tests/app/text/inline-resources.test.ts`): `a text edit keeps what the page draws with`, `a page written anew
+keeps its gradients and colour spaces`.
 
 ### What redaction and Remove metadata take out (review, 2026-12-16)
 

@@ -249,7 +249,9 @@ until a provider is configured`.
   `.glad` deck of the template's pages (the same stripping as above), named
   `<template name> template.glad`, written through the editor's export path
   (`saveExport`: the save picker, the desktop app's dialog, or a download). Closing the
-  picker writes no file; the browser copy is kept either way. No `.potx`: the export path
+  picker writes no file; the browser copy is kept either way. The toast also tells how many values
+  the `.glad` format cannot hold, as a save does (design.md, Resets are named; `save as template
+says how many values the file leaves out`). No `.potx`: the export path
   writes one file whose bytes are made before the picker opens, so a second format would
   need a dialog of its own (and the PowerPoint writer for a deck of empty frames); Export
   › PowerPoint of a deck made from the template is the way to PowerPoint.
@@ -289,7 +291,8 @@ until a provider is configured`.
   `a deck becomes a template of its visible slides without media, notes or comments`,
   `my templates are stored as .glad files; a stored list of template objects is converted once`,
   `my templates are stored newest first and deleted by id`, `save as template writes a
-template file and keeps a cached copy`, `open template file adds it to My templates and
+template file and keeps a cached copy`, `save as template says how many values the file leaves
+out`, `open template file adds it to My templates and
 opens it on the library preview`, `a file that is not a deck is refused`; `My templates is
 the first category of a deck's library, only when there are some`
   (`packages/artboard/src/components/library/scope.test.ts`); `the web app asks for persistent storage`

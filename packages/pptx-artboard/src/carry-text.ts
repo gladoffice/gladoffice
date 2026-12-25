@@ -191,12 +191,14 @@ interface Piece {
   was: Look
   now: Look
   text: string
+  /** typed beside a field or an equation, whose look it takes: no letter of it */
+  typed: boolean
 }
 
 /** The run, break or field a piece is: the one there is when nothing of it changed. */
 function runOf(piece: Piece, parent: El, link: LinkXml): El | null {
-  const { held, was, now, text } = piece
-  const whole = heldBy(held) === text
+  const { held, was, now, text, typed } = piece
+  const whole = !typed && heldBy(held) === text
   if (whole && (was.key === now.key || text === '\v')) return held
   const run = held.name === 'a:r' || (held.name === 'a:fld' && whole)
   // an equation has no look of its own to take, and is not typed into
@@ -236,29 +238,37 @@ export function carryText(body: El, el: TextElement, was: TextElement, link: Lin
   const propsIn = ({ el }: Held) => children(el, 'a:rPr').map(serialize).join('')
   const opened = held.map(propsIn)
   const from = sources(before, after)
-  // such a break stays one while the lines on both sides are one paragraph's, or as they were: a
-  // paragraph's space before is its first line's alone
-  let next: { key: string; opened: number } | undefined
+  // such a break stays one while a line of its paragraph follows it, and the lines on both sides
+  // look alike or as they did: a paragraph's space before is its first line's alone
+  let next = after.length
   for (let j = after.length - 1; j >= 0; j--) {
-    const letter = after[j]!
+    const { own, look } = after[j]!
     const { at, fresh } = from[j]!
-    if (letter.c !== '\n') continue
-    const key = letter.own!.key
-    const asOpened = !fresh && key === before[at]!.own?.key
-    const both = () => asOpened && next?.opened === before.findIndex((l, i) => i > at && l.own)
-    if (!fresh && held[at]!.c === '\v' && (key === next?.key || both())) letter.c = '\v'
-    next = { key, opened: asOpened ? at : -1 }
+    if (!own) continue
+    const line = from.slice(j + 1, next + 1)
+    const [key, below] = [own.key, after[next]?.own?.key]
+    next = j
+    if (fresh || held[at]!.c !== '\v') continue
+    const end = held.findIndex((l, i) => i > at && l.c === '\n')
+    const [was, wasBelow] = [before[at]!, before.find((l, i) => i > at && l.own)!].map(
+      (l) => l.own!.key,
+    )
+    const alike = key === below && (was === wasBelow || below === wasBelow)
+    const asOpened = key === was && below === wasBelow
+    if (line.some((l) => l.at > at && l.at <= end) && (alike || asOpened))
+      after[j] = { c: '\v', look, own }
   }
   const made: El[] = []
   let pieces: Piece[] = []
   for (const [j, { c, look, own }] of after.entries()) {
-    const { at } = from[j]!
+    const { at, fresh } = from[j]!
     const [source, old] = [held[at]!, before[at]!]
     if (c !== '\n') {
       const last = pieces.at(-1)
       const el = c !== '\v' || source.c === c ? source.el : make(body, '<a:br/>')
-      if (last?.held === el && last.now.key === look.key) last.text += c
-      else pieces.push({ held: el, was: old.look, now: look, text: c })
+      const typed = fresh && !['a:r', 'a:br'].includes(el.name)
+      if (last?.held === el && last.now.key === look.key && last.typed === typed) last.text += c
+      else pieces.push({ held: el, was: old.look, now: look, text: c, typed })
       continue
     }
     const p = source.c === '\n' ? source.el : source.el.parent!

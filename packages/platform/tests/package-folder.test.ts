@@ -1114,6 +1114,25 @@ describe('package folders', () => {
     expect(await readPackageFolder(dir)).toEqual(next('n, edited'))
   })
 
+  it('a file that cannot be removed leaves the folder as it was, and the save goes through later', async () => {
+    const dir = new MemoryDirectory()
+    const all = [{ file: 'a.gdt' }, { file: 'pages/p.gdt' }, { file: 'pages/q.gdt' }]
+    const before = doc({ 'a.gdt': 'a', 'pages/p.gdt': 'p', 'pages/q.gdt': 'q' }, all)
+    await writePackageFolder(dir, before)
+    const pages = (await dir.directory('pages')) as MemoryDirectory
+    const remove = pages.remove.bind(pages)
+    pages.remove = async (name, kind) => {
+      if (name === 'q.gdt') throw new Error(`cannot remove ${name}`)
+      await remove(name, kind)
+    }
+    const next = doc({ 'a.gdt': 'A', 'new.gdt': 'n' }, [all[0]!, { file: 'new.gdt' }])
+    await expect(writePackageFolder(dir, next)).rejects.toThrow('cannot remove q.gdt')
+    expect(await readPackageFolder(dir)).toEqual(before)
+    pages.remove = remove
+    await writePackageFolder(dir, next)
+    expect(await readPackageFolder(dir)).toEqual(next)
+  })
+
   it('a stopped save that cannot be undone keeps its new files, which the old ones may name', async () => {
     const dir = new MemoryDirectory()
     const owned = [{ file: 'a.gdt' }, { file: 'z.gdt' }]

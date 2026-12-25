@@ -16,6 +16,7 @@ import {
 } from '@univerjs/engine-formula'
 import { keptFormulaAt } from './file-cells'
 import { hold, isHeld, withoutHold } from './held-cells'
+import { namesTable } from './table-references'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { hasUsableCachedValue } from './univer-sync'
 import { tellAgain } from './univer-sync/recalc'
@@ -96,7 +97,8 @@ export function installFormulaGuard(
     try {
       const { added } = stateRef.current?.editJournal.sheets ?? {}
       // the save names the tables of a copied sheet: until then these are the source's
-      if (added?.has(service.currentSubUnitId) && fileFormula()?.includes('['))
+      const formula = added?.has(service.currentSubUnitId) && fileFormula()
+      if (formula && (formula.includes('[') || namesTable(formula)))
         throw new Error('no such table')
       setRuntimeData.call(this, result)
       const cell = cellNow()

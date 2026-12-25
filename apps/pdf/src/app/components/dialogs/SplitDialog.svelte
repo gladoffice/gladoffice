@@ -43,6 +43,7 @@
         min={1}
         max={pageCount}
         disabled={mode !== 'every'}
+        aria-label={t('dialogs.split.every')}
         bind:value={() => every, (n) => (every = Math.max(1, Math.round(n)))}
       />
       <span class="unit">{t('dialogs.split.pages')}</span>

@@ -2,6 +2,7 @@
 // Rows of a table, read and written from its model.
 import { xmlSegments } from '../generate'
 import type { TableCondFormat, TableModel, TableStyleDisplay } from '../types'
+import { markerXml, type BlockRevisionMark } from './block-revision-xml'
 import { firstElement } from './values'
 
 /**
@@ -23,6 +24,36 @@ export function keptRows(model: TableModel, originalTableXml?: string): (string 
     return seg && originalTableXml.slice(seg.start, seg.end)
   })
 }
+
+/** `xml`, the table `original` written again, with the bookmark ends that stood between its rows and
+ * cells, by the same row; `settleMarkers` settles those whose other end went */
+export function withBookmarksBetween(
+  xml: string,
+  original: string,
+  keepRows: TableModel['keepRows'] = [],
+): string {
+  const rows = xmlSegments(xml, 'w:tr', 0, xml.length)
+  const after = [rows[0]?.start ?? 0, ...rows.map(({ end }) => end)]
+  const puts: { at: number; tag: string }[] = []
+  let [count, depth, isInRow] = [0, 0, false]
+  for (const [tag, close, name] of original.matchAll(
+    /<(\/?)w:(tr|tc)(?=[\s>])|<w:bookmark(?:Start|End)\b[^>]*?\/>/g,
+  ))
+    if (name === 'tc') depth += close ? -1 : 1
+    else if (name && !depth) [count, isInRow] = [count + +!!close, !close]
+    else if (!name && !depth && !xml.includes(tag)) {
+      // rows before it: an end between the cells of a row goes after that row
+      const n = count + +(isInRow && tag.startsWith('<w:bookmarkEnd'))
+      const near = keepRows.reduce<number>((at, k, i) => (k !== null && k < n ? i : at), -1)
+      const moved = near < 0 ? n : n + near - keepRows[near]!
+      puts.push({ at: after[Math.min(moved, rows.length)]!, tag })
+    }
+  return puts.reduceRight((out, { at, tag }) => out.slice(0, at) + tag + out.slice(at), xml)
+}
+
+/** the tracked marks of a row that has no `rawTrPrs`: one of a nested table that is generated */
+export const rowMarks = (mark: BlockRevisionMark | null | undefined): string =>
+  mark ? rowMarks(mark.over) + markerXml(mark) : ''
 
 /** a table whose last row went with a settled revision goes too: Word reports one without rows */
 export const withoutEmptiedTables = (xml: string): string =>

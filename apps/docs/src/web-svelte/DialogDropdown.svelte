@@ -127,11 +127,9 @@
       if (!wrap.contains(event.relatedTarget as Node)) open = false
     }}
   >
-    <span class="gs-dd-value">{shown ?? selected?.label ?? value}</span>{#if unit}<span
-        class="gs-dd-unit"
-        id="{id}-unit"
-        aria-hidden="true">{unit}</span
-      >{/if}
+    <span class="gs-dd-value" title={shown ?? selected?.label}
+      >{shown ?? selected?.label ?? value}</span
+    >{#if unit}<span class="gs-dd-unit" id="{id}-unit" aria-hidden="true">{unit}</span>{/if}
     <span class="gs-dd-caret" aria-hidden="true"
       ><svg width="11" height="11" viewBox="0 0 24 24" fill="none"
         ><path

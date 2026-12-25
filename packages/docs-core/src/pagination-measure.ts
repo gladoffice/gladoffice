@@ -70,14 +70,16 @@ function bucketByBlock(pm: HTMLElement, selector: string): Map<HTMLElement, HTML
   return byOwner
 }
 
+/** `ends`: the children that end a section, a break's strip without height among them */
 export function measureBlocks(
   pm: HTMLElement,
   origin: number,
   zoomFactor: number,
+  ends?: ReadonlySet<Node | null>,
 ): MeasuredContent {
   const blocks: BlockBox[] = []
   const floats: FloatBox[] = []
-  const sectBreaks = new Set<number>()
+  let ended = 0
   let totalHeight = 0
   let gapAccum = 0
   // float-carry spacer (split floating table): real flow space that moves the
@@ -95,6 +97,8 @@ export function measureBlocks(
     const drawn = el.getBoundingClientRect()
     const turn = linesDown(el)
     const rect = turn(drawn)
+    const section = ended
+    if (ends?.has(el)) ended++
     if (el.classList.contains('page-gap') || el.classList.contains('page-float-host')) {
       gapAccum += rect.height
       continue
@@ -147,17 +151,12 @@ export function measureBlocks(
       })
     }
     // sectPr-only paragraph: the section-break mark itself has no height in Word
-    // (its editor chip must not occupy a page or hold a forced break's page open),
-    // but its boundary must stay visible to liveSections or the section merges away
+    // (its editor chip must not occupy a page or hold a forced break's page open)
     // Word ignores page-type w:br inside table cells, and breaks inside a
     // textbox lay out that box's own text — neither may break the body flow
     const breakEls = (breaksByBlock.get(el) ?? []).filter((b) => !b.closest('td, th, .doc-textbox'))
-    if (el.classList.contains('doc-protected-sectbreak')) {
-      const idx = el.getAttribute('data-idx')
-      if (idx) sectBreaks.add(parseInt(idx, 10))
-      // a page break it holds still turns the page (docs-word-fidelity.md 4)
-      if (breakEls.length === 0) continue
-    }
+    // a page break it holds still turns the page (docs-word-fidelity.md 4)
+    if (el.classList.contains('doc-protected-sectbreak') && breakEls.length === 0) continue
     const hasBreak = breakEls.length > 0
     const colBreakEls = (colBreaksByBlock.get(el) ?? []).filter(
       (b) => !b.closest('td, th, .doc-textbox'),
@@ -332,6 +331,7 @@ export function measureBlocks(
       colBreakAfter: (hasColBreak && !leadingColBreak && trailingColBreak) || undefined,
       breakForce: (hasBreak && rect.height <= 0) || undefined,
       el,
+      ...(ends ? { section } : {}),
       ...(breakOnlyLineH !== undefined ? { breakOnlyLineH } : {}),
       ...(idxAttr ? { docxIndex: parseInt(idxAttr, 10) } : {}),
       ...(carryApplied > 0 ? { carryAppliedPx: carryApplied } : {}),
@@ -371,7 +371,7 @@ export function measureBlocks(
     blocks[0].leadFoldPx = lead
     if (first.pageBandOffsetPx !== undefined) first.pageBandOffsetPx += lead
   }
-  return { blocks, totalHeight, floats, sectBreaks }
+  return { blocks, totalHeight, floats }
 }
 
 /**

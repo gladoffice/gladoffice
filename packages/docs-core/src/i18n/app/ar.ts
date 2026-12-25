@@ -448,6 +448,8 @@ export const ar = {
   appReplacePlaceholder: 'استبدال بـ',
   appReplace: 'استبدال',
   appReplaceAll: 'استبدال الكل',
+  appReplacedCount: 'عدد الاستبدالات: {count}.',
+  appStillElsewhere: 'لا يزال موجودًا في أماكن أخرى: {places}.',
   appUseWildcards: 'استخدام أحرف البدل (? * [ ] < >)',
   appUseRegex: 'استخدام التعبيرات النمطية',
   appMatchWidth: 'التمييز بين نصف العرض والعرض الكامل',

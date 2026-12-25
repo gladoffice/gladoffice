@@ -2,8 +2,9 @@
 // What GladOffice uses of the engine beyond upstream's index.ts.
 export { blockRunGroups } from '../parse-block-passes'
 export { convertibleHyperlink, themedRFonts } from '../parse-props'
-export { settleInBody } from './changes-outside'
-export { settleOutside } from './settle-outside'
+export { countChanges, settleInBody } from './changes-outside'
+export { replaceInPart, type FindHits } from './replace-text'
+export { replaceOutside, settleOutside } from './settle-outside'
 export {
   paragraphRevisionXml,
   readParagraphRevision,
@@ -29,9 +30,11 @@ export {
 } from './page-helpers'
 export type { AnchorPlacement, InlineSdt, LeftOutText, WordArtPaint } from './model'
 export { editedChart, type ChartEdit } from './chart-copy'
-export type { EditorSaveBlock } from './new-pictures'
+export { newPictureStandIn, type EditorSaveBlock } from './new-pictures'
 export { paraIdOf } from './para-id'
 export { onPicture } from './picture-runs'
 export { docxPartBase64 } from './read-part'
+export { typedParas } from './cell'
+export { nestedTableXmls, settledNested, tableCellContents } from './nested-tables'
 export { runSides, withRunSides } from './run-sides'
 export { firstElement } from './values'

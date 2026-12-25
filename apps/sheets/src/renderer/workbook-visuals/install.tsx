@@ -19,7 +19,7 @@ import {
 import {
   CORNER,
   markerSpan,
-  shownLines,
+  lineSizes,
   anchorMarkers,
   floatDomLayout,
   EditableShapeVisual,
@@ -184,7 +184,7 @@ export function installWorkbookVisuals(
     takeOut()
     return []
   }
-  const shown = shownLines(worksheet)
+  const sizes = lineSizes(worksheet)
   for (const visual of file.visuals.filter((candidate) => candidate.sheetId === sheetId)) {
     const componentKey = `xlsx-${file.sessionId}-${visual.id}`
     const editable =
@@ -212,7 +212,7 @@ export function installWorkbookVisuals(
     // Pixel-exact frame (Excel twoCellAnchor semantics): each marker is a
     // cell plus an EMU offset inside it, so the box runs from the `from`
     // marker to the `to` marker — not across the whole cell range.
-    const { columnWidth, rowHeight, ...at } = anchorMarkers(worksheet, visual.anchor, shown)
+    const { columnWidth, rowHeight, ...at } = anchorMarkers(worksheet, visual.anchor, sizes)
     let marginX = at.fromX.offset
     let marginY = at.fromY.offset
     let width = markerSpan(at.fromX, at.toX, columnWidth)
@@ -256,8 +256,7 @@ export function installWorkbookVisuals(
       const aabbHeight =
         Math.abs(extWidth * Math.sin(radians)) + Math.abs(extHeight * Math.cos(radians))
       // it keeps its size over hidden lines, so they count for its centre too
-      const all = { row: () => true, column: () => true }
-      const whole = anchorMarkers(worksheet, visual.anchor, all)
+      const whole = anchorMarkers(worksheet, visual.anchor, { all: sizes.all, shown: sizes.all })
       const fromX = walkMarker(
         { index: fromColumn, offset: marginX },
         (markerSpan(whole.fromX, whole.toX, whole.columnWidth) - aabbWidth) / 2,

@@ -114,9 +114,8 @@ async function fixture(count: number, blockHeight = 500) {
     mirrorMargins: false,
     titlePg: false,
     evenOddHf: false,
-    delSectBreaks: undefined,
+    sectionEnds: () => new Set(),
     endnoteItems: [],
-    hfSections: [],
     pendingWatermarkImage: null,
     watermarkDirty: false,
     singleFirstContentH: undefined,
@@ -274,6 +273,7 @@ it.each([
       },
     ]
   }
+  context.sectionEnds = () => new Set([editor.view.dom.querySelector('[data-idx="55"]')])
   disposals.push(mountPagination(context))
   const queued: (() => void)[] = []
   let clock = 0

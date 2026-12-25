@@ -165,8 +165,7 @@ export default {
     '{count, plural, one {Questa versione non può riprodurre # suono del progetto; qui le clip che lo usano restano mute.} many {Questa versione non può riprodurre # di suoni del progetto; qui le clip che li usano restano mute.} other {Questa versione non può riprodurre # suoni del progetto; qui le clip che li usano restano mute.}}',
   mixTooLong: 'Il progetto è troppo lungo per eseguire il mixaggio in memoria.',
   infoNotWritten: 'Impossibile scrivere le informazioni nel file: {reason}',
-  infoDropped:
-    'Questo formato non può contenere {fields}. Il file è stato salvato senza questi dati.',
+  infoDropped: 'Il file è stato salvato senza questi dati: {fields}.',
   shortcuts: 'Scorciatoie da tastiera',
   scPlayPause: 'Riproduci o metti in pausa',
   scMoveCursor: 'Sposta il cursore',

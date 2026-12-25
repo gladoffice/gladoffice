@@ -11,11 +11,17 @@ import {
   type splitXmlChildren,
 } from '../generate'
 import { resolveRelationshipTargetPath } from '../parse-package'
-import { PAGE_MARK, type HeaderFooter, type HfParagraph, type HfPartInfo } from '../types'
+import { PAGE_MARK, type HeaderFooter, type HfPartInfo } from '../types'
 import { isPictureWatermarkShape, isWatermarkChild, WATERMARK_NS } from '../watermark'
 import { escapeXmlAttr } from '../xml-utils'
 import { hfTextboxPatches } from './hf-boxes'
-import { editedLine, hfPartParagraphs, holdsPicture, lineRunsXml } from './hf-paragraphs'
+import {
+  editedLine,
+  hfPartParagraphs,
+  holdsPicture,
+  lineRunsXml,
+  withIdsOnce,
+} from './hf-paragraphs'
 import { boxesFound } from './textbox-text'
 import { EMPTY_SDT } from './values'
 
@@ -37,7 +43,7 @@ export function hfPartXml(
   // without paragraphs: one centred line, its page number last unless the text places it
   const number = hf.pageNumber && !hf.text.includes(PAGE_MARK) && !hf.text.includes('#')
   const text = hf.text + (number ? (hf.text && ' ') + PAGE_MARK : '')
-  const lines: HfParagraph[] = hf.paras ?? [{ align: 'center', runs: text ? [{ text }] : [] }]
+  const lines = withIdsOnce(hf.paras ?? [{ align: 'center', runs: text ? [{ text }] : [] }])
   const models = new Map(
     (read?.paras ?? []).filter((p) => p.source !== undefined).map((p) => [p.source!, p]),
   )
@@ -107,10 +113,12 @@ export function hfPartXml(
 
   // Only paragraphs are replaced, each where it was; tables, controls and every paragraph
   // without a line keep their bytes. Lines go in the model's order: moved ones fill the places
-  // of the paragraphs they came from, a new one follows the line before it.
+  // of the paragraphs they came from, a new one follows the line before it, and those above a
+  // table that begins the part go to its start.
   const slots = content.flatMap((p) => p.source ?? []).sort((a, b) => a - b)
   const written = new Map<number | undefined, string>(slots.map((i) => [i, '']))
-  let slot = slots[0] ?? models.keys().next().value
+  const top = lines.find((para) => para.cells || models.has(para.source ?? -1))
+  let slot = top?.cells && !lines[0]!.cells ? undefined : (slots[0] ?? models.keys().next().value)
   let next = 0
   for (const { xml, source } of content) {
     if (source !== undefined) slot = slots[next++]

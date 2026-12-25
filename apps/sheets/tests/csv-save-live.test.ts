@@ -185,6 +185,126 @@ describe('a saved CSV is written as its file is', () => {
   )
 })
 
+it('an amount opens as a number in its format, and is saved as the file has it', async () => {
+  useRegionFormats('GB')
+  const file = 'n,d\n£5.50,x\n"(1,234)",x\n"-£1,234.50",x\n$5,x\n£6.00,x\n£5 each,x\n'
+  const { sheet, save } = await opened(file)
+  const values = [2, 3, 4, 5, 6, 7].map((row) => sheet.getRange(`A${row}`).getRawValue())
+  expect(values).toEqual([5.5, -1234, -1234.5, 5, 6, '£5 each'])
+  expect(sheet.getRange('A2').getNumberFormat()).toBe('"£"#,##0.00')
+  expect(await save()).toBe(file)
+  sheet.getRange('A2').setValue(7)
+  expect(await save()).toBe(file.replace('£5.50', '£7.00'))
+  // a form no format writes: an edited cell would be `-45`
+  expect(await (await opened('n,d\n(45.00),x\n')).save()).toBe('n,d\n(45.00),x\n')
+  useRegionFormats('IN')
+  const rupees = await opened('n,d\n"₹1,23,456",x\n"1,23,456",x\n')
+  expect(rupees.sheet.getRange('A2').getRawValue()).toBe(123456)
+  expect(rupees.sheet.getRange('A3').getRawValue()).toBe(123456)
+  expect(await rupees.save()).toBe('n,d\n"₹1,23,456",x\n"1,23,456",x\n')
+})
+
+it('en-US opens amounts as numbers too, and an untouched field is saved as the file has it', async () => {
+  const fields: [field: string, value: string | number][] = [
+    ['$5.50', 5.5],
+    ['"1,234"', 1234],
+    ['"1,234.5678"', 1234.5678],
+    ['"(1,234)"', -1234],
+    ['-$5.50', -5.5],
+    ['($5.50)', -5.5],
+    ['12%', 0.12],
+    ['"1,2345"', '1,2345'],
+    ['"12,34,567"', '12,34,567'],
+    ['007', '007'],
+    ['3/9/2016', '3/9/2016'],
+    ['(555) 123-4567', '(555) 123-4567'],
+  ]
+  const file = `n,d\n${fields.map(([field]) => `${field},x\n`).join('')}`
+  const { sheet, save } = await opened(file)
+  const cell = (index: number) => sheet.getRange(`A${index + 2}`)
+  expect(fields.map((_, index) => cell(index).getRawValue())).toEqual(fields.map(([, v]) => v))
+  expect(cell(1).getNumberFormat()).toBe('#,##0')
+  expect(await save()).toBe(file)
+  sheet.getRange('B2').setValue('y')
+  expect(await save()).toBe(file.replace('$5.50,x', '$5.50,y'))
+  cell(1).setValue(2345)
+  expect(await save()).toContain('\n"2,345",x\n')
+})
+
+it.each<[string, string | undefined, [field: string, value: number, saved: string][]]>([
+  [
+    'US',
+    undefined,
+    [
+      ['1,234', 2345.67, '2345.67'],
+      ['1,234', 2345, '2,345'],
+      ['1,234.50', 0.125, '0.125'],
+      ['12%', 0.125, '0.125'],
+      ['12%', 0.13, '13%'],
+      ['12.34%', 0.1235, '12.35%'],
+      ['$5', 5.25, '5.25'],
+      ['$5', 6, '$6'],
+      ['(1,234)', -1.5, '-1.5'],
+      ['08:30', 8.5 / 24 + 15 / 86_400, '08:30:15'],
+      ['08:30', 9.25 / 24, '9:15'],
+      // the format shows a time of day, `2:00`
+      ['8:30', 26 / 24, '26:00:00'],
+      // and a blank for the bracket a positive number has not, which only money is read with
+      ['(1,234)', 319, '319'],
+      ['($5.50)', 0.75, '$0.75\u00a0'],
+      ['($5.50)', -0.75, '($0.75)'],
+    ],
+  ],
+  [
+    'DE',
+    'DE',
+    [
+      ['1.234', 2345.67, '2345,67'],
+      ['5 €', 5.25, '5,25'],
+    ],
+  ],
+])(
+  '%s: a number over a field keeps the format of the field only where it opens again as that number',
+  async (_name, region, cases) => {
+    useRegionFormats(region)
+    const file = (fields: string[]) => fields.map((field) => `${field}\tx\n`).join('')
+    const { sheet, save } = await opened(file(cases.map(([field]) => field)), { delimiter: '\t' })
+    cases.forEach(([, value], row) => sheet.getRange(row, 0).setValue(value))
+    const text = await save('tsv')
+    expect(text).toBe(file(cases.map(([, , saved]) => saved)))
+    const reopened = await opened(text, { delimiter: '\t' })
+    cases.forEach(([field, value], row) =>
+      expect(reopened.sheet.getRange(row, 0).getRawValue(), field).toBeCloseTo(value, 12),
+    )
+  },
+)
+
+it('a date with a time over a date is saved with its time', async () => {
+  useRegionFormats('GB')
+  const { sheet, save } = await opened('9/3/2016\tx\n9/3/2016\tx\n', { delimiter: '\t' })
+  sheet.getRange('A1').setValue(42565.75)
+  sheet.getRange('A2').setValue(42565)
+  expect(await save('tsv')).toBe('2016-07-14T18:00:00\tx\n14/07/2016\tx\n')
+})
+
+it('an amount moved as a value keeps every decimal', async () => {
+  useRegionFormats('GB')
+  const { sheet, save } = await opened('n,d\n£1.859,x\n£2.50,x\n')
+  const matrix = sheet.getSheet().getCellMatrix()
+  sheet
+    .getRange('A2:A3')
+    .setValues([2, 1].map((row) => [structuredClone(matrix.getValue(row, 0)!)]))
+  expect(await save()).toBe('n,d\n£2.50,x\n£1.859,x\n')
+})
+
+it('hours open as times, and are saved as the file has them', async () => {
+  useRegionFormats('GB')
+  const { sheet, save } = await opened('n,d\n08:30,x\n25:30,x\n')
+  expect(sheet.getRange('A2').getRawValue()).toBe(8.5 / 24)
+  expect(sheet.getRange('A3').getRawValue()).toBe(1.0625)
+  expect(await save()).toBe('n,d\n08:30,x\n25:30,x\n')
+})
+
 it('a file keeps its own delimiter rules: TSV, and a new row and column', async () => {
   const tsv = await opened('a\tb\r\n1.50\t"l1\nl2"\r\nx,y\t2\r\n', { delimiter: '\t' })
   tsv.sheet.getRange('C1').setValue(richText('new column'))

@@ -58,5 +58,6 @@ export default {
   scNote: '메모',
   scSheet: '새 시트',
   scCommandSearch: '명령 검색',
+  scOpenMenu: '메뉴 열기',
   scRegions: '상단 표시줄과 편집기 사이에서 포커스 이동',
 } satisfies Record<keyof typeof en, string>

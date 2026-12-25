@@ -222,6 +222,8 @@ export default {
   'dialogs.error.title': 'حدث خطأ ما',
   'dialogs.error.invalidFile': '“{name}” ليس ملف PDF صالحًا.',
   'dialogs.error.unsupportedSecurity': '“{name}” يستخدم معالج حماية غير مدعوم.',
+  'dialogs.error.unsupportedKey':
+    'تستخدم هذه الهوية الرقمية مفتاحًا غير مدعوم. استخدم هوية بمفتاح RSA.',
   'dialogs.error.outOfMemory':
     '“{name}” كبير جدًا بحيث لا يمكن فتحه بالذاكرة المتاحة. أغلق علامات التبويب الأخرى وحاول مرة أخرى.',
   'dialogs.error.tooLarge':
@@ -775,6 +777,9 @@ export default {
   'convert.pageProgress': 'الصفحة {page} من {total}',
   'convert.scannedNotice':
     'معظم الصفحات صور ممسوحة ضوئيًا، لذا ستبقى صورًا في الملف الجديد. شغّل OCR أولًا للحصول على نص قابل للتحرير.',
+  'convert.pagesAsImages': 'حُوِّلت إلى صور، لا إلى نص قابل للتحرير: الصفحة {pages}',
+  'convert.pagesLeftOut':
+    'لم تُحوَّل إلى خلايا: الصفحة {pages}. إذا كانت الصفحة ممسوحة ضوئيًا، فشغّل OCR أولًا.',
   'convert.noImages': 'لم يتم العثور على صور',
   'imageTools.crop': 'اقتصاص الصورة',
   'imageTools.cutout': 'إزالة الخلفية',

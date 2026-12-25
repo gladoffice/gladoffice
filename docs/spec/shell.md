@@ -1124,9 +1124,11 @@ tab` (`e2e/web/site-pages.spec.ts`).
 - **Layout.** Content keeps to a centred column (at most 1372 px wide). The create cards
   and the whole template strip (its title row, category chips and cards) span the
   whole panel, inside the same side gutter. On a 1366 × 657 window (a common laptop) the template strip's
-  heading shows without scrolling. On narrow phones, the template search shrinks beside
-  See all; at 340 px and below the tools can wrap so Home has no horizontal page scroll.
-  Acceptance: `the create cards and template rows
+  heading shows without scrolling. At 650 px and narrower the template, music and
+  recent-file searches each take a row of their own, as wide as the section (2026-12-25;
+  beside a long See all no typed word showed), and Home has no horizontal page scroll.
+  Acceptance: `Home searches take a row of their own on a phone`
+  (`e2e/web/home-music.spec.ts`), `the create cards and template rows
 span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
 - **Heading first** (2026-11-27, mobile LCP; docs/perf.md). When the app starts, the
@@ -1140,6 +1142,9 @@ window` (`e2e/web/layout.spec.ts`).
   keep the sums of Balanced create rows (6 + 5 at 1366 px, 2026-11-27). A new link
   (`/#/new/<type>`) opens its tab only after that first frame.
   Mounted on its own (the unit tests), Home draws everything at once.
+  The app mounts without waiting for the browser's storage, which another window can hold for
+  seconds; only what is read from it (tabs, Recent files, the AI settings) comes later (`a second
+window opens while the first stores a very large recovery copy`, `e2e/web/multi-tab.spec.ts`).
   On a phone (650 px wide or less) the page's HTML already holds an empty top bar and Home's
   English heading and note (2026-12-10, mobile LCP; docs/perf.md, Heading in the HTML), so
   they paint after the HTML and CSS, before the app's JavaScript has loaded; the app's script
@@ -2164,8 +2169,7 @@ and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/T
   its inline end (owner, 2026-10-31). The **search box** is the Home template search's
   (Template search, below): the same markup (a `role="search"` form, the field with its
   faint bottom border and an inset magnifier submit button), sizes and narrow-phone
-  handling (it shrinks beside See all, and can wrap at 340 px and below, with no horizontal
-  page scroll), its placeholder and
+  handling (a row of its own, Layout above), its placeholder and
   accessible name "Search music". Enter or the magnifier opens the music library over Home
   with the words, trimmed, as its search (`#/music-lib?q=<words>`; empty words open
   it unfiltered). **See all {n} pieces** has the template strip's decorative arrow
@@ -2175,8 +2179,8 @@ and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/T
   opens the library, a modified click is the browser's. Acceptance
   (`apps/web/tests/components/home-music.test.ts`): `the Home music search opens the
 library with its words and See all opens the library`; browser (`e2e/web/home-music.spec.ts`):
-  `Home music search submits from its inset button and Enter into the library`, `Home music
-search shrinks beside See all on a phone`.
+  `Home music search submits from its inset button and Enter into the library`, `Home
+searches take a row of their own on a phone`.
   Directly under its heading row is one horizontally scrolling strip, with
   the template strip's scroll arrows (shown on hover-capable pointers when there is more to
   see in that direction, mirrored in RTL) and touch scrolling; it never wraps.
@@ -3093,6 +3097,9 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       passes (a save written though it was reported as failed), and so does one a sync wrote
       again unchanged. A file no longer there is written anew. A folder's text entries that
       differ only in their line ends are the same.
+    - Reading a large folder and planning its save take a while, so the texts the save replaces or
+      removes are compared once more right before the first write (`a Save looks once more right
+before its first write`, `packages/platform/tests/disk-changes.test.ts`).
     - The question names the file, with **Replace**, **Save As** (the primary button, so Enter
       never replaces) and **Cancel**. Save As opens the picker on that button's own click; if
       the browser no longer counts it, "ready to save" asks for another (above), and closes when
@@ -3126,6 +3133,8 @@ tab is recorded opens in a tab of its own`, also from Recent files). Where readi
       file whose length changes while it is read from Recent files, and for one whose reading fails.
       In all these cases Save asks before it replaces a file that differs from the copy. A network
       drive or a cloud folder that does not answer is given 3 s, then the stored copy opens too.
+      A package folder's drive that was silent once is asked nothing more in that opening (`a folder
+whose listing is asked for again opens from its copy without a second wait`).
       When the copy opens because the file could not be read (no answer, changed while it was read,
       a failed reading, a file that is gone), one notice names the file and says so, and that the
       file may be newer (`openedStoredCopy`; decision 2026-12-25): once per opening, and for the
@@ -3305,7 +3314,9 @@ its Save As under another name too`; until the app is reloaded). An import repor
     - **Restore.** A restored tab starts at `editRev = 0` with `savedRev = 0`, or `-1` when it
       holds unsaved work (the session says so, or its recovery copy differs from its file), and,
       when it shows its recovery copy, `copy.rev = editRev`, so the copy is taken again only
-      after an edit. The session is stored with each recovery copy, not a moment later: a
+      after an edit. The session is stored with each recovery copy and each save, not a moment later:
+      after a crash right after a Save As an older one would ask where to save again (`a crash right
+after a Save As leaves no question where to save`, `save-model.test.ts`), and a
       never-saved tab has no file to compare its copy with, and the page may be going (`a linked
 tab typed in as the page goes comes back unsaved, so closing it asks`,
       `save-model.test.ts`). It also says which tabs had edits (`edited`): one of them that comes
@@ -3809,7 +3820,10 @@ window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The edit
   unsaved state and writes its recovery copy at once if it holds an edit its last copy does
   not; so unsaved work is in the copy by the time the other window edits. A read-only tab
   writes a recovery copy only for an edit made in it (an editor without a read-only mode), so
-  hiding or reloading it never replaces the newer copy the editing window wrote. Closing it
+  hiding or reloading it never replaces the newer copy the editing window wrote. For the moment
+  before a restored tab's lock is refused, a Save that ends without one (cancelled or failed)
+  copies nothing its own copy already holds (`a Save cancelled right after Restore leaves the
+editing window's recovery copy`, `apps/web/tests/save-model.test.ts`). Closing it
   follows Recovery as before: Save is refused, and Discard leaves the recovery copy, which is the
   editing window's.
 - **Without Web Locks** (a page outside a secure context, an old browser): no lock, no strip,
@@ -5291,11 +5305,15 @@ assistant once they prove usable`, `header-open.test.ts`). The user can switch t
     assistant about this page, find any control or let it do the work." (`aiReadyMessage`),
     buttons **Go to AI assistant** (`aiReadyGo`, the dock switches to the assistant tab and
     focuses its composer) and **Cancel** (stays on the key tab).
-  - **Everywhere** (owner, 2026-12-05). The assistant exists on Home and in every editor and
+  - **Everywhere** (owner, 2026-12-05; a tab still opening: 2026-12-25). The assistant exists on Home and in every editor and
     viewer. On an editor tab with an agent surface it is that tab's conversation, with the
     editor's tools and the workspace tools. On Home, and on a tab whose editor has no agent
-    surface (an editor whose `agent-ready` says `available: false`, or one that is still
-    loading), it is the **shell conversation**: one session kept for the page
+    surface (an editor whose `agent-ready` says `available: false`, or whose session could
+    not load, a tab that failed to open), it is the **shell conversation**. A tab still
+    opening shows "Opening your workspace…" and no composer until its own conversation is
+    there, as words typed into the shell's would be swapped away
+    (`a tab still opening waits for its own conversation, never the shell one`).
+    The shell conversation is one session kept for the page
     (`shell-conversation.ts`, domain `shell`, thinking off), with no editor tools, the
     workspace tools of the Home conversation (`dockWorkspace(undefined)`: find and show a
     control, new documents, templates, recent files, tabs; loaded at each Send, as an editor

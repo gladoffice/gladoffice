@@ -166,8 +166,7 @@ export default {
     '{count, plural, other {Versi ini tidak dapat memainkan # bunyi dalam projek. Klip yang menggunakannya tidak berbunyi di sini.}}',
   mixTooLong: 'Projek ini terlalu panjang untuk diadun dalam memori.',
   infoNotWritten: 'Maklumat tidak dapat ditulis ke dalam fail ini: {reason}',
-  infoDropped:
-    'Format ini tidak dapat menyimpan {fields}, jadi fail disimpan tanpa medan tersebut.',
+  infoDropped: 'Fail disimpan tanpa: {fields}.',
   shortcuts: 'Pintasan papan kekunci',
   scPlayPause: 'Main atau jeda',
   scMoveCursor: 'Alihkan kursor',

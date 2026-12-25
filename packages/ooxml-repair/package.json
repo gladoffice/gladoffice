@@ -26,6 +26,7 @@
     "./rules": "./src/rules.ts",
     "./formula-shift": "./src/formula-shift.ts",
     "./opc": "./src/opc.ts",
+    "./shared-strings": "./src/shared-strings.ts",
     "./main-part": "./src/main-part.ts",
     "./old-content": "./src/old-content.ts"
   },

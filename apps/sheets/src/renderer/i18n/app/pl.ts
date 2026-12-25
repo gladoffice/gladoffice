@@ -309,7 +309,7 @@ export const pl = {
   appPivotSheetNoStructural:
     'Tabela przestawna w tym arkuszu nie przesunęłaby się razem ze swoimi komórkami — nie można tu wstawiać ani usuwać wierszy i kolumn ani scalać komórek. Wprowadź zmianę w arkuszu bez tabeli przestawnej, na przykład w kopii danych.',
   appPivotSourceNoStructural:
-    'Tabela przestawna czyta dane z tego arkusza — nie można tu wstawiać ani usuwać wierszy, kolumn i komórek. Zmieniaj wartości w miejscu albo pracuj na kopii w innym arkuszu.',
+    'Tabela przestawna czyta dane z tego arkusza — można tu wstawiać wiersze, ale nie kolumny ani komórki, i niczego nie można usuwać. Zmieniaj wartości w miejscu albo pracuj na kopii w innym arkuszu.',
   appSaveErrPivotSourceShift:
     'Tabela przestawna czyta dane z arkusza, w którym wstawiono lub usunięto wiersze albo kolumny — nie można tego zapisać. Cofnij te zmiany, a potem zapisz.',
   appSaveSerializeFailed:
@@ -346,7 +346,7 @@ export const pl = {
   appDuplicateScopedNames:
     'Ten arkusz zawiera nazwy zdefiniowane o zasięgu arkusza — jego duplikowanie nie jest jeszcze obsługiwane.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'Duplikowanie arkusza wymaga trybu pełnego ładowania — ten skoroszyt jest zbyt duży i jest ładowany częściowo strumieniowo.',
   appMoveRowsColsUnsaved:
     'Przenoszenia całych kolumn nie można jeszcze zapisać w zaimportowanych skoroszytach — przenoszenie całych wierszy jest już obsługiwane.',
   appNoWorkbookOpen: 'Żaden skoroszyt nie jest otwarty.',
@@ -389,6 +389,7 @@ export const pl = {
   appPictureBadType: 'Obsługiwane są tylko obrazy PNG, JPEG lub GIF.',
   appPictureInserted: 'Wstawiono obraz — zostanie zapisany w pliku przy zapisywaniu (⌘S).',
   appTableNeedsRows: 'Tabela wymaga wiersza nagłówka i co najmniej jednego wiersza danych.',
+  appTableTotalsRow: 'Nie można usunąć ani przenieść wiersza sumy w tabeli.',
   appTableTooWide: 'Tabela może obejmować maksymalnie 1000 kolumn.',
   appTableNameUsed: 'W tym skoroszycie jest już tabela lub nazwa „{name}”.',
   appTableOverlapsSession: 'Zakres nakłada się na tabelę „{name}” utworzoną w tej sesji.',
@@ -628,6 +629,8 @@ export const pl = {
     'Edytowane wątki komentarzy zapisano jako notatki, bez dat i oznaczenia „rozwiązane”: {count}',
   appFormulaTooLong:
     'Excel przyjmuje w formule najwyżej 8192 znaki. Ta formuła nie została wprowadzona.',
+  appFormulaNoTable:
+    'Kolumna w nawiasach [ ] wymaga tutaj nazwy swojej tabeli, jak w Items[@Cost]. Formuła została wprowadzona jako tekst.',
   appCellTextCut:
     'Excel mieści w komórce najwyżej 32\u00a0767 znaków. Tekst został w tym miejscu obcięty, a formatowanie wewnątrz niego pominięto.',
   appHfTooLong:

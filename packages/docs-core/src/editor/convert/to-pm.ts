@@ -12,6 +12,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { borderDrawnPx, collapsedEdgePx } from '../border-metrics'
 import type { PmNode, PmDocOptions, RunDefaults } from '../convert'
+import { ownOutlineLevel } from '../headings'
 import {
   formatAttrs,
   type TableWidthBudget,
@@ -80,6 +81,7 @@ export function blockToPmNode(
           kind: block.list?.kind ?? 'bullet',
           numId: block.list?.numId ?? null,
           ilvl: block.list?.ilvl ?? 0,
+          ...ownOutlineLevel(block.rawPPr),
           bookmarks: block.bookmarks ?? null,
           hiddenBookmarks: block.hiddenBookmarks ?? null,
           commentStarts: block.commentStarts ?? null,
@@ -322,6 +324,10 @@ function tableNode(
     )
     model = clampTableColWidths(model, paperTwips ?? availTwips)
   }
+  // counted with those in vertically merged cells, which no node holds
+  const nested = model.rows.flat().flatMap((cell) => cell.nestedTables ?? [])
+  const nestedPlace = (table: TableModel) =>
+    docxIndex === null ? null : `${docxIndex}.${nested.indexOf(table)}`
   const positions = model.rows.map((row) => {
     let column = 0
     return row.map((cell) => {
@@ -480,10 +486,11 @@ function tableNode(
               styleBorders: cell.styleBorders ?? null,
               collapsedBw: collapsedCellBw(row, cellIndex),
               rawTcPr: cell.rawTcPr ?? null,
+              cellPlace: docxIndex === null ? null : `${docxIndex}.${rowIndex}.${cellIndex}`,
               cellRevision: cell.cellRevision ?? null,
               prChange: trackedProps(cell.tcPrChange),
             },
-            content: cellContentNodes(cell),
+            content: cellContentNodes(cell, nestedPlace),
           },
         ]
       }),
@@ -496,7 +503,7 @@ function tableNode(
 }
 
 /** cell paragraphs with nested tables (read-only atoms) spliced in at their anchors */
-function cellContentNodes(cell: TableCell): PmNode[] {
+function cellContentNodes(cell: TableCell, place: (table: TableModel) => string | null): PmNode[] {
   const paraNodes: PmNode[] = (
     cell.richParas?.length
       ? cell.richParas
@@ -511,16 +518,14 @@ function cellContentNodes(cell: TableCell): PmNode[] {
     const tracked = trackedAttrs(paragraph as TableParagraph)
     const cellSdt =
       'control' in paragraph && paragraph.control ? JSON.stringify(paragraph.control) : null
-    const commentEnds = {
-      ...('commentStarts' in paragraph ? { commentStarts: paragraph.commentStarts } : {}),
-      ...('commentEnds' in paragraph ? { commentEnds: paragraph.commentEnds } : {}),
-    }
+    const { commentStarts, commentEnds, bookmarks, hiddenBookmarks } = paragraph as TableParagraph
+    const ranges = { commentStarts, commentEnds, bookmarks, hiddenBookmarks }
     return list
       ? {
           type: 'docListItem',
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
-            ...commentEnds,
+            ...ranges,
             markHidden,
             cellSource: pi,
             cellSdt,
@@ -536,7 +541,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
           type: 'docParagraph',
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
-            ...commentEnds,
+            ...ranges,
             markHidden,
             styleId,
             cellSource: pi,
@@ -552,7 +557,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
   for (let i = 0; i < nested.length; i++) {
     inserts.push({
       at: Math.min(cell.nestedTableAnchors?.[i] ?? paraNodes.length, paraNodes.length),
-      node: { type: 'docNestedTable', attrs: { model: nested[i], cellSource: i } },
+      node: { type: 'docNestedTable', attrs: { model: nested[i], place: place(nested[i]) } },
     })
   }
   // anchored shapes/textboxes (display-only): a zero-width float strut before

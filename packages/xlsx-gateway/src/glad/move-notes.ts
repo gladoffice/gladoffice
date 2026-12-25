@@ -29,7 +29,7 @@ import { sameWords, settleThreads } from './threads'
 /** A note and the cell its comment stands at in the file, where the save knows it. */
 type PlacedNote = SheetNote & { readonly from?: string }
 
-export const NOTE_SHAPES = /<v:shape\b(?![^>]*\/>)[\s\S]*?<\/v:shape>/g
+const NOTE_SHAPES = /<v:shape\b(?![^>]*\/>)[\s\S]*?<\/v:shape>/g
 
 /// Upstream finds a sheet's notes, their threads and the threads' legacy entries by cell, so
 /// what moved goes to its new cell first. `done` when no note is new or edited: the parts are

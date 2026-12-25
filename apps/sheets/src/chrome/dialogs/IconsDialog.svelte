@@ -67,7 +67,12 @@
   title={t('dlgIconsTitle')}
 >
   <div class="icons-toolbar">
-    <input type="search" bind:value={query} placeholder={t('dlgIconsSearch')} />
+    <input
+      type="search"
+      bind:value={query}
+      placeholder={t('dlgIconsSearch')}
+      aria-label={t('dlgIconsSearch')}
+    />
     <div class="icons-colors" role="radiogroup" aria-label={t('dlgIconsColor')}>
       {#each COLORS as [candidate, label] (candidate)}
         <button

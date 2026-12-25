@@ -2,10 +2,26 @@
 // What sits in the mark of a paragraph stays with the paragraph's end: its section break when that
 // is joined, or split by a paste (docs-source-roundtrip.md, Section breaks stay), and the tracked
 // change of the mark when the paragraph is split (docs-word-fidelity.md, 10, Paragraph marks).
+// A join also keeps the bookmarks and comment ends of the paragraph it takes in.
 import { Extension } from '@tiptap/core'
+import type { Node as PmNode } from '@tiptap/pm/model'
 import { Plugin } from '@tiptap/pm/state'
 import { Mapping, ReplaceStep } from '@tiptap/pm/transform'
-import { isIgnored, TRACK_IGNORE } from '../revision-fields'
+import { isIgnored, joinedAnchors, PARAGRAPH_ANCHORS, TRACK_IGNORE } from '../revision-fields'
+
+/** `joined` with what `last` holds and nothing else in the document does, as a drag's copy may */
+function takenAnchors(doc: PmNode, joined: PmNode, last: PmNode) {
+  const all = PARAGRAPH_ANCHORS.map((name) => last.attrs[name] ?? [])
+  if (!all.some((ids) => ids.length)) return null
+  const held = PARAGRAPH_ANCHORS.map(() => new Set<string>())
+  doc.descendants(({ attrs }) =>
+    PARAGRAPH_ANCHORS.forEach((name, i) => attrs[name]?.forEach((id: string) => held[i]!.add(id))),
+  )
+  const left = all.map((ids: string[], i) => ids.filter((id) => !held[i]!.has(id)))
+  if (!left.some((ids) => ids.length)) return null
+  const attrs = Object.fromEntries(PARAGRAPH_ANCHORS.map((name, i) => [name, left[i]]))
+  return joinedAnchors(joined, last.type.create({ ...last.attrs, ...attrs }))
+}
 
 export const SectionBreakKeeper = Extension.create({
   name: 'sectionBreakKeeper',
@@ -42,13 +58,25 @@ export const SectionBreakKeeper = Extension.create({
               }
             const $to = docBefore.resolve(step.to)
             const { sectionBreak, docxIndex } = $to.parent.attrs
-            if ($to.depth !== 1 || !sectionBreak || docxIndex == null) return
+            const breaks = $to.depth === 1 && sectionBreak && docxIndex != null
+            // text of the joined paragraph is left; a cell's writer keeps its anchors at their text
+            const joins =
+              $to.depth === 1 &&
+              step.to < $to.end() &&
+              !docBefore.resolve(step.from).sameParent($to)
+            if (!$to.parent.isTextblock || (!breaks && !joins)) return
             const end = mapping.slice(i).mapResult($to.end(), 1)
             const $end = tr.doc.resolve(end.pos)
-            if (end.deletedAcross || $end.depth !== 1 || !$end.parent.isTextblock) return
+            if (end.deletedAcross || !$end.parent.isTextblock) return
             const { attrs } = $end.parent
-            if (attrs.sectionBreak && attrs.docxIndex === docxIndex) return
-            tr.setNodeMarkup($end.before(), undefined, { ...attrs, docxIndex, sectionBreak })
+            const anchors = joins ? takenAnchors(tr.doc, $end.parent, $to.parent) : null
+            const moved = breaks && !(attrs.sectionBreak && attrs.docxIndex === docxIndex)
+            if (!anchors && (!moved || $end.depth !== 1)) return
+            tr.setNodeMarkup($end.before(), undefined, {
+              ...attrs,
+              ...anchors,
+              ...(moved && $end.depth === 1 && { docxIndex, sectionBreak }),
+            })
           })
           return tr.docChanged ? tr : null
         },

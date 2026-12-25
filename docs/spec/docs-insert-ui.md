@@ -42,7 +42,8 @@ assistant (`editor/place.ts`):
 - An insertion goes after what is selected and never takes it: a note mark, field, citation,
   cross-reference, link or break after the selected words, a caption, table or picture after a
   selected picture or table. Only typing (a symbol is typed), a paste and a link whose words
-  were rewritten in its dialog replace the selection.
+  were rewritten in its dialog replace the selection. After a range of table cells it goes to the
+  end of the text in the cell the range ends in, on no line of its own.
 - Nothing cuts a table in two. With the caret in a cell, what a cell can hold stands in it: a
   picture in the line, no wider than the cell, an equation in the line, a caption as a
   paragraph with its number field, a nested table. The rest (contents, bibliography, index,
@@ -58,8 +59,12 @@ assistant (`editor/place.ts`):
   behind it, in a new empty one), so the next letter never replaces it.
 - The assistant's insertions at a place it names leave the person's caret where it is.
 - A section break (Layout › Breaks) in the paragraph that ends a section makes a section of the
-  text before the caret. The pages show a new section once the file is saved and opened again,
-  as the status line says.
+  text before the caret. The pages, print and PDF show a new section at once, and drop it when
+  its break is deleted: each block is in the section of its place in the text
+  (`the pages have the sections of the text, whatever moved`; E2E `the pages show a new section
+at once and drop it when its break is deleted`). Backspace at the start of the text after a break
+  deletes the break alone, in one press, and Undo brings the section back with its page setup
+  (`Backspace at the start of the text after a break deletes the break alone, and Undo brings it back`).
 - The list of sections is read from the text (`editor/sections-in-text.ts`), and it is the saved
   file's list: a section ends at its break, wherever the break was moved. A second copy of a break
   that is a paragraph of its own is a new break; a copied paragraph with text leaves its break

@@ -46,13 +46,22 @@ import {
   type CellParagraphPropertiesPatch,
 } from './revision-xml'
 import { markerXml, setMarkRevisions } from './glad/block-revision-xml'
-import { editedCell, withoutDrawings, withoutEmptied, type CellDrawing } from './glad/cell'
+import {
+  cellPPr,
+  editedCell,
+  typedParas,
+  withoutDrawings,
+  withoutEmptied,
+  type CellDrawing,
+  type CellParaFormat,
+} from './glad/cell'
 import { soundFormat } from './glad/format-values'
 import { editedParagraph } from './glad/paragraph-merge'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
-import { keptRows, trPrChangeOf } from './glad/rows'
+import { besideNested, cellsOf, nestedSegments, strayEnds } from './glad/nested-tables'
+import { keptRows, rowMarks, trPrChangeOf, withBookmarksBetween } from './glad/rows'
 import { codeIn, withBookmarkEnds, withMarkupRuns } from './glad/run-markup'
 import { boxContent, boxOrdinals, boxParagraphs } from './glad/textbox-text'
 import { firstElement } from './glad/values'
@@ -72,6 +81,8 @@ export interface GenerateContext {
    * keeps them unique among themselves but is not coordinated with a part.
    */
   allocateBookmarkId?: (name: string) => number
+  /** the direction a paragraph takes from its list level or style, when it has none of its own */
+  rtlByStyle?: (styleId?: string, list?: GeneratedBlock['list']) => boolean
   /** Mint w:id for a tracked change that has none; document-wide so two edited paragraphs never share ids */
   allocateRevisionId?: () => string
 }
@@ -653,16 +664,19 @@ export function xmlSegments(
  * behavior (first paragraph's pPr / first run's rPr for every paragraph); rich
  * entries regenerate full runs against their own original paragraph's pPr, and
  * null entries keep the original paragraph bytes untouched.
- * Returns null when the cell is too complex to patch safely (nested table).
+ * Returns null when the cell is too complex to patch safely.
  */
 function patchCellXml(
   tcXml: string,
   paras: readonly CellParaPatch[],
   originalCell?: TableCell,
+  anchors?: readonly number[],
 ): string | null {
   // a nested table of the cell (a table inside a text box in the cell is the box's)
   if (/<w:tbl[\s>]/.test(tcXml.replace(/<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g, '')))
-    return null
+    return anchors
+      ? besideNested(tcXml, (bare) => patchCellXml(bare, paras, originalCell), anchors)
+      : null
   const openTag = /^<w:tc(?: [^>]*)?>/.exec(tcXml)?.[0]
   if (!openTag) return null
   const tcPr = firstElement(tcXml, 'w:tcPr')
@@ -677,9 +691,12 @@ function patchCellXml(
   const edited = editedCell(tcXml, segs, paras, originalCell?.richParas, (entry, template) => {
     if (typeof entry === 'string') return textXml(entry)
     const pPr = pPrOf(template)
-    const own = entry.format ? mergeCellParaFormat(pPr, entry.format, entry.original) : pPr
+    const own = entry.format ? cellPPr(pPr, entry.format, entry.original) : pPr
     const marked = entry.marks ? setMarkRevisions(own, entry.marks) : own
-    return `<w:p>${marked}${entry.xml ?? runsXml(entry.runs, null)}</w:p>`
+    const marks = bookmarksXml(null, entry.bookmarks ?? [], entry.runs)
+    const comments = commentRangeEndsXml(entry)
+    const runs = entry.xml ?? runsXml(withBookmarkEnds(entry.runs, marks.ends), null)
+    return `<w:p>${marked}${marks.starts}${comments.starts}${runs}${comments.ends}</w:p>`
   })
   if (edited !== null) return edited
   // The run model re-emits every drawing it resolved media for (run.image.xml),
@@ -742,7 +759,7 @@ function patchCellXml(
       if (typeof entry === 'string') return textXml(entry)
       const template = originals[Math.min(i, originals.length - 1)] ?? ''
       const own = entry.format
-        ? mergeCellParaFormat(pPrOf(template), entry.format, entry.original)
+        ? cellPPr(pPrOf(template), entry.format, entry.original)
         : pPrOf(template)
       const pPr = entry.marks ? setMarkRevisions(own, entry.marks) : own
       const emitted = entry.xml ?? runsXml(entry.runs, null)
@@ -808,7 +825,7 @@ function keepCellPermMarkers(
 
 /** cell paragraph texts carry tabs/breaks as control chars (extractRuns encoding);
  *  they must go back as real elements, not literal characters inside w:t */
-function cellRunContentXml(text: string): string {
+export function cellRunContentXml(text: string): string {
   const CONTROL: Record<string, string> = {
     '\t': '<w:tab/>',
     '\n': '<w:br/>',
@@ -834,34 +851,43 @@ export type CellParaPatch =
       runs: Run[]
       /** pre-rendered run XML (fields etc.) used instead of runsXml(runs) */
       xml?: string
-      /** paragraph format: only the pPr groups that differ from `original` are rebuilt (mergeCellParaFormat) */
-      format?: ParaFormat
-      original?: ParaFormat
+      /** paragraph format: only the pPr groups that differ from `original` are rebuilt (cellPPr) */
+      format?: CellParaFormat
+      original?: CellParaFormat
       /** index of the cell paragraph this one was opened as (glad/cell.ts) */
       source?: number
       /** made by Enter at the very start of its `source` */
       before?: true
       /** the tracked changes its mark has now (glad/block-revision-xml.ts) */
       marks?: Parameters<typeof setMarkRevisions>[1]
+      /** the bookmarks it starts now, absent when they are not compared */
+      bookmarks?: string[]
+      /** the content control round a paragraph from elsewhere */
+      shell?: TableParagraph['shell']
+      /** the ends of comment ranges the file does not have yet */
+      commentStarts?: string[]
+      commentEnds?: string[]
     }
   | null
 
 type NestedPatch =
-  | ReadonlyArray<ReadonlyArray<readonly CellParaPatch[] | null | undefined> | null | undefined>
-  | 'gone'
-  | null
+  ReadonlyArray<ReadonlyArray<CellTextsPatch | null | undefined> | null | undefined> | 'gone' | null
 
 /** per-cell patch: paragraph patches, or nested-table cell texts by nested index */
 export type CellTextsPatch =
   | readonly CellParaPatch[]
   | {
-      /** this cell's own text (optional; rewriting the outer text of a cell containing a nested table is not supported yet) */
+      /** this cell's own text */
       paras?: readonly CellParaPatch[]
+      /** per nested table left in the cell, how many of `paras` stand before it */
+      anchors?: readonly number[]
       pPrPatches?: readonly CellParagraphPropertiesPatch[]
       /** one cell grid per direct nested table (null = leave that nested table untouched, 'gone' = deleted) */
       nested?: ReadonlyArray<NestedPatch>
       /** the drawings of deleted text boxes */
       goneBoxes?: readonly CellDrawing[]
+      /** the paragraphs with a deleted picture, less the picture: patched before `paras` */
+      pictures?: readonly CellParaPatch[]
     }
 
 /**
@@ -885,7 +911,7 @@ export function patchTableCellTexts(
     const rowTexts = texts[r]
     if (!rowTexts) return
     const originalCells = originalTable?.rows[r]?.filter((cell) => !cell.gridGap)
-    const tcSegs = xmlSegments(tableXml, 'w:tc', tr.start, tr.end)
+    const tcSegs = cellsOf(tableXml, tr.start, tr.end)
     tcSegs.forEach((tc, c) => {
       const entry = rowTexts[c]
       if (entry == null) return
@@ -901,8 +927,11 @@ export function patchTableCellTexts(
       }
       if ('goneBoxes' in entry && entry.goneBoxes?.length)
         patched = withoutDrawings(patched, entry.goneBoxes)
+      if ('pictures' in entry && entry.pictures)
+        patched = take(patchCellXml(patched, entry.pictures, originalCell))
       const paras = 'paras' in entry ? entry.paras : Array.isArray(entry) ? entry : undefined
-      if (paras) patched = take(patchCellXml(patched, paras, originalCell))
+      const anchors = 'anchors' in entry ? entry.anchors : undefined
+      if (paras) patched = take(patchCellXml(patched, paras, originalCell, anchors))
       if (patched === tcXml) return
       out += tableXml.slice(cursor, tc.start) + patched
       cursor = tc.end
@@ -920,10 +949,7 @@ function patchNestedInCell(
   const openTag = /^<w:tc(?: [^>]*)?>/.exec(tcXml)?.[0]
   if (!openTag) return null
   // a text box's own tables are not the cell's
-  const boxes = xmlSegments(tcXml, 'w:txbxContent', openTag.length, tcXml.length)
-  const tblSegs = xmlSegments(tcXml, 'w:tbl', openTag.length, tcXml.length).filter(
-    (seg) => !boxes.some((box) => box.start < seg.start && seg.end < box.end),
-  )
+  const tblSegs = nestedSegments(tcXml, openTag.length)
   // a table the reader left out: no telling which is which
   if (tblSegs.length !== nested.length)
     return nested.some((grid) => grid && grid !== 'gone') ? null : tcXml
@@ -933,7 +959,8 @@ function patchNestedInCell(
     const grid = nested[i]
     if (!grid) return
     out += tcXml.slice(cursor, seg.start)
-    if (grid !== 'gone')
+    if (grid === 'gone') out += strayEnds(tcXml.slice(seg.start, seg.end))
+    else
       out += patchTableCellTexts(
         tcXml.slice(seg.start, seg.end),
         grid,
@@ -2285,7 +2312,15 @@ const CELL_PPR_GROUPS: Array<[tag: string, fields: Array<keyof ParaFormat>]> = [
   ['w:bidi', ['bidi']],
   ['w:jc', ['align', 'bidi']],
   ['w:spacing', ['spaceBefore', 'spaceAfter', 'lineSpacing', 'lineRule', 'lineRawTwips']],
-  ['w:ind', ['indentLeft', 'indentFirstLine']],
+  ['w:ind', ['indentLeft', 'indentRight', 'indentFirstLine']],
+  ['w:pageBreakBefore', ['pageBreakBefore']],
+  ['w:keepNext', ['keepNext']],
+  ['w:keepLines', ['keepLines']],
+  ['w:widowControl', ['widowControl']],
+  ['w:suppressLineNumbers', ['suppressLineNumbers']],
+  ['w:contextualSpacing', ['contextualSpacing']],
+  ['w:pBdr', ['borders', 'borderLines']],
+  ['w:shd', ['shadingFill']],
   ['w:tabs', ['tabStops']],
   ['w:kinsoku', ['kinsoku']],
   ['w:wordWrap', ['wordWrapDirect']],
@@ -2298,8 +2333,7 @@ const CELL_PPR_GROUPS: Array<[tag: string, fields: Array<keyof ParaFormat>]> = [
 /** attributes of w:ind / w:spacing the cell model drives, by group with the
  *  ParaFormat fields that drive it: only a group whose fields changed is rebuilt
  *  (a cleared field goes away with its character-unit and autospacing twins);
- *  the other groups, and attributes outside any group (right indent, …), keep
- *  their raw value — the parser drops explicit zeros, so an untouched
+ *  the other groups, and attributes outside any group, keep their raw value — the parser drops explicit zeros, so an untouched
  *  `w:after="0"` must never be regenerated from the model */
 const CELL_MODELED_ATTR_GROUPS: Record<
   string,
@@ -2307,6 +2341,7 @@ const CELL_MODELED_ATTR_GROUPS: Record<
 > = {
   'w:ind': [
     { attrs: ['w:left', 'w:start', 'w:leftChars', 'w:startChars'], fields: ['indentLeft'] },
+    { attrs: ['w:right', 'w:end', 'w:rightChars', 'w:endChars'], fields: ['indentRight'] },
     {
       attrs: ['w:firstLine', 'w:hanging', 'w:firstLineChars', 'w:hangingChars'],
       fields: ['indentFirstLine'],
@@ -2360,10 +2395,10 @@ function mergeCellElementAttrs(
 
 /**
  * Paragraph format edit inside a layout-table cell: only the groups whose
- * fields differ from `original` are rewritten, so unmodeled pPr children
- * (borders, shading, page break) and style-resolved values the editor
- * merely reports stay as they were. w:bidi / w:jc / w:tabs go through mergePPrFormat;
- * w:ind / w:spacing merge attribute-wise so their unmodeled attributes survive.
+ * fields differ from `original` are rewritten, so unmodeled pPr children and
+ * style-resolved values the editor merely reports stay as they were.
+ * w:ind / w:spacing merge attribute-wise so their unmodeled attributes survive; the
+ * others go through mergePPrFormat.
  */
 export function mergeCellParaFormat(
   rawPPr: string,
@@ -2382,9 +2417,11 @@ export function mergeCellParaFormat(
     tags.delete('w:tabs')
   }
   const viaMerge = new Set(
-    [...tags].filter((t) => /^w:(?:bidi|jc|tabs)$/.test(t) || t in PPR_FLAG_FIELDS),
+    [...tags].filter(
+      (t) => /^w:(?:bidi|jc|tabs|pageBreakBefore|pBdr|shd)$/.test(t) || t in PPR_FLAG_FIELDS,
+    ),
   )
-  if (viaMerge.size > 0) out = mergePPrFormat(out, format, undefined, viaMerge) || '<w:pPr></w:pPr>'
+  if (viaMerge.size > 0) out = mergePPrFormat(out, format, original, viaMerge) || '<w:pPr></w:pPr>'
   const fresh = formatPPrChildren(format)
   for (const tag of ['w:spacing', 'w:ind']) {
     if (!tags.has(tag)) continue
@@ -2738,6 +2775,8 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
     } else styleId = block.styleId ?? ctx.headingStyleIds.get(level)
   } else if (block.type === 'listItem') {
     styleId = block.styleId ?? ctx.listParagraphStyleId
+    if (block.outlineOnly)
+      children.push({ name: 'w:outlineLvl', xml: `<w:outlineLvl w:val="${block.level! - 1}"/>` })
   } else {
     styleId = block.styleId
   }
@@ -2770,8 +2809,8 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
 }
 
 /**
- * Fallback id source for a caller that has no document to coordinate with: a
- * counter, so ids stay unique among themselves. A hash of the name cannot do
+ * Fallback id source for a context that has no document to coordinate with (no context: the
+ * save numbers them, patch.ts pairRangeBookmarks): a counter, so ids stay unique among themselves. A hash of the name cannot do
  * that job: w:id is unique per part, the hash space overlaps the small ids
  * Word itself hands out, and two names collide by birthday at a few tens of
  * thousands of bookmarks — after which Word mis-pairs the bookmarks and a
@@ -2792,9 +2831,10 @@ function bookmarksXml(
   let ends = ''
   for (const name of names) {
     if (fieldBookmarks.has(name)) continue
-    const id = ctx?.allocateBookmarkId?.(name) ?? ++standaloneBookmarkSeq
-    starts += `<w:bookmarkStart w:id="${id}" w:name="${escapeXmlAttr(name)}"/>`
-    ends += `<w:bookmarkEnd w:id="${id}"/>`
+    const id = ctx ? (ctx.allocateBookmarkId?.(name) ?? ++standaloneBookmarkSeq) : ''
+    const named = ` w:name="${escapeXmlAttr(name)}"`
+    starts += `<w:bookmarkStart w:id="${id}"${named}/>`
+    ends += `<w:bookmarkEnd w:id="${id}"${ctx ? '' : named}/>`
   }
   return { starts, ends }
 }
@@ -2984,12 +3024,15 @@ function tableCellXml(
     setTcPrChild(children, 'w:tcFitText', cell.fitText ? '<w:tcFitText/>' : null)
   }
   const tcPr = children.map((c) => c.xml)
+  if (cell.contentXml !== undefined)
+    return `<w:tc><w:tcPr>${tcPr.join('')}</w:tcPr>${cell.contentXml}</w:tc>`
   const paragraphs = cell.richParas?.length
     ? cell.richParas
-    : (cell.paras.length > 0 ? cell.paras : ['']).map((text) => ({
+    : (typedParas(cell) ??
+      (cell.paras.length > 0 ? cell.paras : ['']).map((text) => ({
         align: cell.align,
         runs: text === '' ? [] : [{ text, bold: cell.bold, color: cell.color }],
-      }))
+      })))
   const paraXmls = paragraphs.map((paragraph) => {
     const list = 'list' in paragraph ? paragraph.list : undefined
     const numPr = list
@@ -3021,7 +3064,8 @@ function tableCellXml(
     const comments = commentRangeEndsXml(
       paragraph as { commentStarts?: string[]; commentEnds?: string[] },
     )
-    return `<w:p>${pPr}${marks.starts}${comments.starts}${runsXml(paragraph.runs, null, undefined, ctx ?? null)}${comments.ends}${marks.ends}</w:p>`
+    const { shell } = paragraph as TableParagraph
+    return `${shell?.openXml ?? ''}<w:p>${pPr}${marks.starts}${comments.starts}${runsXml(paragraph.runs, null, undefined, ctx ?? null)}${comments.ends}${marks.ends}</w:p>${shell?.closeXml ?? ''}`
   })
   // nested tables are regenerated from the model at their paragraph anchors (reverse
   // insertion keeps anchor indexes valid); OOXML requires tc to end with w:p
@@ -3029,7 +3073,10 @@ function tableCellXml(
   const items = paraXmls.map((xml) => ({ tbl: false, xml }))
   for (let i = nested.length - 1; i >= 0; i--) {
     const at = Math.min(cell.nestedTableAnchors?.[i] ?? paraXmls.length, paraXmls.length)
-    items.splice(at, 0, { tbl: true, xml: generateTableModelXml(nested[i], undefined, ctx) })
+    items.splice(at, 0, {
+      tbl: true,
+      xml: nested[i].xml ?? generateTableModelXml(nested[i], undefined, ctx),
+    })
   }
   const tail = items.length === 0 || items[items.length - 1].tbl ? '<w:p/>' : ''
   const content = items.map((item) => item.xml).join('')
@@ -3113,7 +3160,12 @@ export function generateTableModelXml(
   ctx?: Pick<GenerateContext, 'allocateBookmarkId'>,
 ): string {
   const xml = tableModelXml(model, originalTableXml, ctx)
-  return originalTableXml ? restoreTablePermMarkers(originalTableXml, xml) : xml
+  if (!originalTableXml) return xml
+  return withBookmarksBetween(
+    restoreTablePermMarkers(originalTableXml, xml),
+    originalTableXml,
+    model.keepRows,
+  )
 }
 
 const PERM_MARKER_RE = /<w:perm(?:Start|End)\b[^>]*?\/>/g
@@ -3286,7 +3338,7 @@ function tableModelXml(
       // replaced/inserted/removed per the model
       let trPr = resolvedProps(model.rawTrPrs?.[ri] ?? '', 'w:trPrChange', model.rowPrChanges?.[ri])
       if (trPr && !trPr.endsWith('</w:trPr>')) trPr = ''
-      const older = trPrChangeOf(trPr)
+      const older = trPr ? trPrChangeOf(trPr) : rowMarks(model.rowRevisions?.[ri])
       trPr = trPr.replace(older, '')
       let tblPrEx = resolvedProps(
         model.rawTblPrExs?.[ri] ?? '',

@@ -447,6 +447,8 @@ export const he = {
   appReplacePlaceholder: 'החלפה ב',
   appReplace: 'החלפה',
   appReplaceAll: 'החלפת הכול',
+  appReplacedCount: 'הוחלפו: {count}.',
+  appStillElsewhere: 'עדיין מופיע במקומות אחרים: {places}.',
   appUseWildcards: 'שימוש בתווים כלליים (? * [ ] < >)',
   appUseRegex: 'שימוש בביטויים רגולריים',
   appMatchWidth: 'הבחנה בין חצי רוחב לרוחב מלא',

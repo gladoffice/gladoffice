@@ -37,6 +37,28 @@ test('music phone opens a score to listen, Edit switches to editing', async ({ b
   await context.close()
 })
 
+test('music phone: the Marks panel shows its note above the piano keyboard', async ({
+  browser,
+}) => {
+  test.setTimeout(180_000)
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 700 },
+    hasTouch: true,
+  })
+  const page = await context.newPage()
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await openFile(page, sample)
+  const music = await editor(page, 'music')
+  await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
+  await music.locator('[data-command="music.editScore"]').click()
+  await music.locator('.music-toolbar').getByRole('button', { name: 'Marks' }).click()
+  await music.locator('[data-command="music.pianoKeyboard"]').click()
+  await expect(music.locator('.music-piano')).toBeVisible()
+  await expect(music.locator('.music-marks-hint')).toBeInViewport({ ratio: 1 })
+  await context.close()
+})
+
 test('music tracks are compact mixer rows with a section scope and styles', async ({ page }) => {
   test.setTimeout(180_000)
   await fallbackFileApis(page)

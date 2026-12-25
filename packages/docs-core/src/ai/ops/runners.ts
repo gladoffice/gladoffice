@@ -21,6 +21,7 @@ import {
   topLevelBlocks,
   blockText,
   matchTarget,
+  refuseCells,
   scopedRange,
   scopedRunPictures,
   paragraphsIn,
@@ -543,6 +544,7 @@ export function runChangeCase(op: Op, env: RunEnv): OpResult {
   const target = targetOf(op)
   const matched = matchTarget(tr.doc, target, sel)
   const scopedAll = scopedRange(target, sel)
+  refuseCells('changeCase', scopedAll, sel)
   const scoped = scopedAll && scopedAll.from < scopedAll.to ? scopedAll : null
   const opStart = tr.mapping.maps.length
   const map = (pos: number, assoc: number) => tr.mapping.slice(opStart).map(pos, assoc)

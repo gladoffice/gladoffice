@@ -5260,7 +5260,7 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:206",
       "tests": [
-        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu merges and splits cells through existing table commands"
+        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu merges cells through the existing table command"
       ],
       "status": "covered"
     },
@@ -5270,12 +5270,11 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:210",
       "tests": [
-        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu merges and splits cells through existing table commands",
         "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves every table dialog route",
         "apps/docs/tests/svelte-table-dialogs.test.ts › Svelte split cells preserves dimensions, merge choice and undo"
       ],
       "status": "covered",
-      "note": "With a host dialog it opens dialog.table-split-cells; without one it runs splitCell (both checked)."
+      "note": "It opens dialog.table-split-cells."
     },
     {
       "id": "context.splitTable",

@@ -5,14 +5,14 @@ import type { Mark } from '@tiptap/pm/model'
 import type { ChartDisplay, NewChart, NoteInfo } from '@gladoffice/docx-engine'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
-import { blockNumber, sectionNumbers, tornRange } from '../block-numbers'
+import { blockNumber, tornRange } from '../block-numbers'
 import { executeOps } from '../ops'
 import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
 import { insertBlock } from '../../editor/place'
 import { withTrackRecorder } from '../../editor/revisions'
 import { hfPictureInput } from '../hf-access'
-import { findText, textOutsideBody } from '../find-tool'
+import { findText } from '../find-tool'
 import { rewriteRefusal, selectionRefusal } from '../held-marks'
 import { BREAK_KINDS, runBreakCommand, type BreakKind } from '../break-tool'
 import { setDesign } from '../design-tool'
@@ -822,8 +822,6 @@ export function executeSyncTool(
         styles: extras?.styles,
         lists: extras?.lists,
         paraIdOf: extras?.paraIdOf,
-        outsideBody: () =>
-          textOutsideBody(hf, notes, comments, sectionNumbers(editor.state.doc, pageSetup?.list())),
         ...(pageSetup
           ? {
               contentWidthPx: (blockIndex: number) => {

@@ -38,12 +38,13 @@ import type { PmNode } from '../convert'
 import {
   tableStructureSignature,
   tableFormattingSignature,
+  addedControls,
+  cellControls,
   patchableRows,
   pmTableToModel,
-  rowSources,
 } from './pm-table-model'
 import {
-  tableHasNewImages,
+  placeNewPictures,
   retargetOf,
   asDrawn,
   offsetsOf,
@@ -59,13 +60,15 @@ import {
   shapeWrapPatchOf,
   fieldTextPatch,
   formulaXmlPatch,
+  nestedXmlWriter,
 } from './save-patches'
-import { applyRawPPr, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
+import { applyRawPPr, asRejected, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
 import { blockToPmNode } from './to-pm'
 import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
 import { keepCommentEnds } from './comment-ends'
+import { cellWriter } from './cell-writer'
 import { groupTags, movedGroups, shellRoundHalves, type Halves } from './sdt-group'
 
 export { normalizeZoteroFieldParts }
@@ -127,19 +130,6 @@ function withoutGroupShell(xml: string, shell?: SdtShell): string {
   return xml.slice(shell.openXml.length, xml.length - shell.closeXml.length)
 }
 
-/** per row, the content controls and custom XML inside its cells, not around them or the row */
-function cellControls(tableXml: string): number[] {
-  let depth = 0
-  const counts: number[] = []
-  for (const [tag] of tableXml.matchAll(/<\/?w:tc[\s>]|<w:(?:tr|sdt|customXml)[\s>]/g)) {
-    if (tag.startsWith('</')) depth--
-    else if (tag.startsWith('<w:tc')) depth++
-    else if (depth === 0 && tag.startsWith('<w:tr')) counts.push(0)
-    else if (depth > 0 && !tag.startsWith('<w:tr')) counts[counts.length - 1]!++
-  }
-  return counts
-}
-
 /**
  * Plan a save (docs/spec/docs-alt-chunks.md). A w:altChunk whose blocks all stay
  * original, in place and in order, is written back as the chunk element. When any
@@ -157,6 +147,18 @@ export function pmDocToSavePlan(
   let step = steps.next()
   while (!step.done) step = steps.next()
   return step.value
+}
+
+/** `model` with the right-to-left direction its paragraphs' styles give, which no editor node holds */
+function asDirected(model: TableModel, { table }: Block): TableModel {
+  model.rows.forEach((row, r) =>
+    row.forEach((cell, c) =>
+      cell.richParas?.forEach((paragraph, p) => {
+        if (table?.rows[r]?.[c]?.richParas?.[p]?.bidiInherited) paragraph.bidiInherited = true
+      }),
+    ),
+  )
+  return model
 }
 
 /** the block as it was opened, by the way an edited one takes: the save compares the two */
@@ -269,6 +271,13 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         ? { ...n, content: n.content.map(reRanked) }
         : n
   const doc = harmonizeZOrders ? reRanked(zoteroDoc) : zoteroDoc
+  const withNestedXml = nestedXmlWriter(doc, originalByIndex)
+  const cells = cellWriter(doc, originalByIndex, (block) => {
+    const node = blockToPmNode(block)
+    return { node, model: asDirected(pmTableToModel(node), block) }
+  })
+  /** `model` of a table that is written again, with what the opened file has for it */
+  const withOpened = (table: PmNode, model: TableModel) => cells.write(table, withNestedXml(model))
   // the re-ranked text boxes of a block whose own rank edits (`ranked`) are already written
   const reRankBoxes = (
     xml: string,
@@ -337,9 +346,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     } else if (sb.kind === 'generated') {
       open = !!sb.block.sdtShell?.openXml
       close = !!sb.block.sdtShell?.closeXml
-    } else if (sb.kind === 'table') {
-      open = !!sb.sdtShell?.openXml
-      close = !!sb.sdtShell?.closeXml
     } else if (sb.kind === 'xml') {
       open = !!shell.openXml && sb.xml.startsWith(shell.openXml)
       close = !!shell.closeXml && sb.xml.endsWith(shell.closeXml)
@@ -373,32 +379,17 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           ? originalByIndex.get(idx)
           : undefined
       const model = pmTableToModel(node)
-      if (tableHasNewImages(model)) {
-        changedCount++
-        if (original) {
-          usedIndexes.add(idx!)
-          mapAnchor(idx!)
-        }
-        pushBlock({
-          kind: 'table',
-          table: model,
-          ...(original
-            ? {
-                docxIndex: idx!,
-                originalXml: original.originalXml ?? undefined,
-                sdtShell: original.sdtShell,
-              }
-            : {}),
-        })
-        return
-      }
+      placeNewPictures(model)
       if (original?.type === 'table') {
         usedIndexes.add(idx!)
         mapAnchor(idx!)
         const structurallyUnchanged =
           node.attrs?.originalStructure === tableStructureSignature(node)
         const was = node.attrs?.originalFormatting
-        const looksAsRead = structurallyUnchanged && was === tableFormattingSignature(node, was)
+        const looksAsRead =
+          structurallyUnchanged &&
+          was === tableFormattingSignature(node, was) &&
+          patchableRows(node).every((row, r) => row === r)
         // edits patch the bare table; a revision it still has is written on it again
         const revisionCleared =
           !!original.blockRevision && original.blockRevision.kind !== revision?.kind
@@ -408,7 +399,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             : original.originalXml
         // the table as it was opened, by the way an edited one takes: the save compares the two
         let read: TableModel | undefined
-        const opened = () => (read ??= pmTableToModel(blockToPmNode(original)))
+        const opened = () =>
+          (read ??= asDirected(pmTableToModel(blockToPmNode(original)), original))
         // the opened rows still there, their cells patched in place; the others are rebuilt
         const sources = looksAsRead ? model.rows.map((_, r) => r) : patchableRows(node)
         const failed = new Set<number>()
@@ -429,16 +421,19 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         } else {
           changedCount++
           // rows the edit left keep their bytes (docs-source-roundtrip.md, Writer hygiene)
-          const xml = generateTableModelXml({ ...model, keepRows: rows }, patched ?? undefined)
+          const again = withOpened(node, { ...model, keepRows: rows })
+          const xml = generateTableModelXml(again, patched ?? undefined)
           // a rebuilt row has no content controls: the save refuses rather than drop one
           // silently (docs-source-roundtrip.md); a deleted row takes its controls with it
-          const [had, has] = [cellControls(baseXml ?? ''), cellControls(xml)]
-          const lost = (row: number | null, r: number) =>
-            row !== null && rows[r] === null && has[r]! < had[row]!
-          if (rowSources(node).some(lost)) throw new Error(t('appDocsCellControlMoved'))
+          const has = cellControls(xml)
+          const lost = (row: PmNode, r: number) =>
+            rows[r] === null && has[r]! - addedControls(model.rows[r]!) < cells.controls(row, idx!)
+          if (node.content?.some(lost)) throw new Error(t('appDocsCellControlMoved'))
+          // a control around the table stays
+          const [before = '', after = ''] = baseXml?.split(/<w:tbl[ >][^]*<\/w:tbl>/) ?? []
           pushBlock({
             kind: 'xml',
-            xml,
+            xml: before + xml + after,
             // the table keeps its first paragraph's id (agent-editors.md, Docs block ids)
             docxIndex: idx!,
             ...retargetOf(model),
@@ -446,7 +441,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         }
       } else {
         changedCount++
-        pushBlock({ kind: 'xml', xml: generateTableModelXml(model) })
+        const xml = generateTableModelXml(withOpened(node, model))
+        pushBlock({ kind: 'xml', xml, ...retargetOf(model) })
       }
       return
     }
@@ -800,27 +796,31 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       // deleted — and may reuse the anchor's original pPr bytes. A split twin
       // (anchor already consumed) gets no rawPPr, so revision records and
       // section props are never duplicated.
+      const base = original && (node.attrs?.pPrRejected ? asRejected(original) : original)
       if (replacesOriginal) {
         usedIndexes.add(idx!)
         mapAnchor(idx!)
-        applyRawPPr(generated, original!)
+        applyRawPPr(generated, base!)
       } else if (original) {
         // A split twin has the settings and the mark's look of its source, but pPrChange and the
-        // section's end belong only to the anchored original, and so do the bookmark/comment
-        // anchors both hold.
+        // section's end belong only to the anchored original.
         delete generated.pPrChange
-        const rawPPr = stripPPrChange(original.rawPPr ?? '')
+        const rawPPr = stripPPrChange(base!.rawPPr ?? '')
         const sectPr = firstElement(rawPPr, 'w:sectPr')
-        if (rawPPr) applyRawPPr(generated, { ...original, rawPPr: rawPPr.replace(sectPr, '') })
-        const held = markHolders.get(idx)?.attrs
-        for (const name of PARAGRAPH_ANCHORS) {
-          const left = generated[name]?.filter((id) => !(held?.[name] as string[])?.includes(id))
-          if (left?.length) generated[name] = left
-          else delete generated[name]
-        }
+        if (rawPPr) applyRawPPr(generated, { ...base!, rawPPr: rawPPr.replace(sectPr, '') })
         // A grouped shell (partial open/close of a multi-block sdt) must be emitted
         // exactly once, by the anchor (shellRoundHalves puts it round all halves).
         if (generated.sdtShell?.group !== undefined) delete generated.sdtShell
+      }
+      // what the original holds is its own, and of new halves the first keeps what a join took in
+      const held = original && !replacesOriginal ? markHolders.get(idx)?.attrs : undefined
+      for (const name of replacesOriginal ? [] : PARAGRAPH_ANCHORS) {
+        const left = generated[name]?.filter(
+          (id) => !(held?.[name] as string[])?.includes(id) && !placed.has(`${name} ${id}`),
+        )
+        left?.forEach((id) => placed.add(`${name} ${id}`))
+        if (left?.length) generated[name] = left
+        else delete generated[name]
       }
       pushBlock({
         kind: 'generated',
@@ -833,6 +833,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   // of the halves of a split paragraph the first with text is the original, unless its mark was
   // inserted or the section ends with the last
   const markHolders = new Map<unknown, PmNode>()
+  /** the anchors written on paragraphs that are not the original */
+  const placed = new Set<string>()
   for (const node of doc.content ?? []) {
     const first = markHolders.get(node.attrs?.docxIndex)
     const held = first?.attrs
@@ -880,11 +882,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       if (side === 'open') gShell.openXml = add + (gShell.openXml ?? '')
       else gShell.closeXml = (gShell.closeXml ?? '') + add
       sb.block.sdtShell = gShell
-    } else if (sb.kind === 'table') {
-      const tShell = sb.sdtShell ?? { ...shell, openXml: '', closeXml: '' }
-      if (side === 'open') tShell.openXml = add + tShell.openXml
-      else tShell.closeXml += add
-      sb.sdtShell = tShell
     } else if (sb.kind === 'xml') {
       sb.xml = side === 'open' ? add + sb.xml : sb.xml + add
     }
@@ -917,11 +914,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       sb.block.sdtShell = shell
     } else if (sb.kind === 'xml') {
       sb.xml = before ? frag + sb.xml : sb.xml + frag
-    } else if (sb.kind === 'table') {
-      const shell = sb.sdtShell ?? { ...sdtGroupShells.get(group)!, openXml: '', closeXml: '' }
-      if (before) shell.openXml = frag + shell.openXml
-      else shell.closeXml += frag
-      sb.sdtShell = shell
     }
   }
   const moved = movedGroups(sdtGroupEmits)
@@ -940,7 +932,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       const bare = hasTags ? withoutGroupShell(xml, sdtShell) : xml
       saveBlocks[at] = { ...base, xml: openXml + bare + closeXml }
     } else if (sb.kind === 'generated') sb.block.sdtShell = { ...sdtShell!, openXml, closeXml }
-    else if (sb.kind === 'table') sb.sdtShell = { ...sdtShell!, openXml, closeXml }
   }
   for (const [group, emits] of sdtGroupEmits) {
     if (moved.has(group)) continue

@@ -164,6 +164,8 @@ declare module '../types' {
     source?: number
     /** made by Enter at the very start of its source: written before it; set by the editor */
     before?: true
+    /** the w:pPrChange it was opened with was rejected; set by the editor */
+    pPrRejected?: true
     /** as Block.paraMarkIns */
     paraMarkIns?: RevisionInfo
     /** as Block.paraMarkDel */
@@ -173,14 +175,23 @@ declare module '../types' {
      *  item, which takes the paragraphs Enter adds in it; first/last = the paragraph opens or
      *  ends the control's content, so Enter at its start or end leaves the control */
     control?: { alias: string; group: number; item?: true; first?: true; last?: true }
+    /** the content control of a paragraph moved or copied into the cell; set by the editor */
+    shell?: Pick<SdtShell, 'openXml' | 'closeXml'>
   }
 
   interface TableCell {
     /** display-only (docs-core autofit): a noWrap line wider than its final columns wraps */
     noWrapSpill?: boolean
-    /** what an edited cell still holds of the opened one: its nested tables by index, its text
-     *  boxes by the paragraph that anchors them; -1 for one from elsewhere */
-    held?: { tables: number[]; boxes: number[] }
+    /** the text boxes an edited cell still holds of the opened one, by the paragraph that anchors
+     *  them; -1 for one from elsewhere */
+    heldBoxes?: number[]
+    /** the paragraphs a cell of a nested table had before it was typed in, for their pictures */
+    typedOver?: TableParagraph[]
+    /** what the cell is written with after its properties; without it that is generated */
+    contentXml?: string
+    /** the pictures deleted from a cell of a nested table: the places of their runs among all of
+     *  the opened cell */
+    gonePictures?: number[]
   }
 
   interface TableModel {
@@ -192,6 +203,10 @@ declare module '../types' {
      * generating it, aligned with rows (docs-source-roundtrip.md, Writer hygiene)
      */
     keepRows?: Array<number | null>
+    /** a nested table: its block in the opened file, and which of the tables in that one it is */
+    place?: string | null
+    /** a nested table: what it is written as; without it it is generated */
+    xml?: string
   }
 
   interface Block {

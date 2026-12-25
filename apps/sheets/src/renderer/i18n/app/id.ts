@@ -297,7 +297,7 @@ export const id = {
   appPivotSheetNoStructural:
     'PivotTable di lembar ini tidak akan ikut berpindah bersama selnya — baris dan kolom tidak dapat disisipkan atau dihapus di sini, dan sel tidak dapat digabungkan. Lakukan perubahan di lembar tanpa PivotTable, misalnya pada salinan data.',
   appPivotSourceNoStructural:
-    'PivotTable membaca datanya dari lembar ini — baris, kolom, dan sel tidak dapat disisipkan atau dihapus di sini. Ubah nilai langsung di tempat, atau kerjakan salinannya di lembar lain.',
+    'PivotTable membaca datanya dari lembar ini — baris dapat disisipkan di sini, tetapi kolom atau sel tidak, dan tidak ada yang dapat dihapus. Ubah nilai langsung di tempat, atau kerjakan salinannya di lembar lain.',
   appSaveErrPivotSourceShift:
     'PivotTable membaca datanya dari lembar yang baris atau kolomnya telah disisipkan atau dihapus — hal ini tidak dapat disimpan. Urungkan perubahan tersebut, lalu simpan.',
   appSaveSerializeFailed:
@@ -328,7 +328,7 @@ export const id = {
   appDuplicateScopedNames:
     'Lembar ini memiliki nama terdefinisi berlingkup lembar — menduplikasinya belum didukung.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'Menduplikasi lembar memerlukan mode muat penuh — buku kerja ini terlalu besar dan dimuat sebagian secara streaming.',
   appMoveRowsColsUnsaved:
     'Memindahkan seluruh kolom belum dapat disimpan pada buku kerja yang diimpor — memindahkan seluruh baris sudah didukung.',
   appNoWorkbookOpen: 'Tidak ada buku kerja yang terbuka.',
@@ -371,6 +371,7 @@ export const id = {
   appPictureBadType: 'Hanya gambar PNG, JPEG, atau GIF yang didukung.',
   appPictureInserted: 'Gambar disisipkan — ditulis ke file saat disimpan (⌘S).',
   appTableNeedsRows: 'Tabel memerlukan satu baris header plus setidaknya satu baris data.',
+  appTableTotalsRow: 'Baris total tabel tidak dapat dihapus atau dipindahkan.',
   appTableTooWide: 'Tabel paling banyak mencakup 1.000 kolom.',
   appTableNameUsed: 'Sudah ada tabel atau nama "{name}" di buku kerja ini.',
   appTableOverlapsSession:
@@ -605,6 +606,8 @@ export const id = {
     'Utas komentar yang diedit disimpan sebagai catatan, tanpa tanggal dan tanda “terselesaikan”: {count}',
   appFormulaTooLong:
     'Excel menerima paling banyak 8.192 karakter dalam rumus. Rumus ini tidak dimasukkan.',
+  appFormulaNoTable:
+    'Kolom dalam [ ] memerlukan nama tabelnya di sini, seperti pada Items[@Cost]. Rumus dimasukkan sebagai teks.',
   appCellTextCut:
     'Excel menampung paling banyak 32.767 karakter dalam satu sel. Teks dipotong di situ, dan format di dalamnya tidak disertakan.',
   appHfTooLong:

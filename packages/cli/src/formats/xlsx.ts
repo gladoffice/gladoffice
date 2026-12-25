@@ -57,6 +57,10 @@ export interface OpenedWorkbook {
       headerRowCount: number
       totalsRowCount?: number
       columns?: string[]
+      /** the table's filter as the file writes it; none: its buttons are off */
+      autoFilterXml?: string
+      /** the filter has criteria */
+      filterActive?: boolean
     }[]
     comments?: { row: number; column: number }[]
     pivotTables?: { path: string; outputRef: string }[]

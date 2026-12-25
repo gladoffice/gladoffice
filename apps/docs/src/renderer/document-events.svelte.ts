@@ -4,6 +4,7 @@ import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
 import { linkTarget } from '@gladoffice/docs-core/editor/link-actions'
 import { findFloatImageAt, runPicturePos } from '@gladoffice/docs-core/editor/extensions'
 import { NodeSelection } from '@tiptap/pm/state'
+import type { EditorView } from '@tiptap/pm/view'
 import type { HfView } from './doc-state'
 import {
   mountHfEditor,
@@ -130,6 +131,34 @@ export function createDocumentEvents(
     }
   })
 
+  // Windows sends contextmenu at the button's release: by then the press may have taken the
+  // selection from a picture, whose ribbon tab is higher, and moved the page under the pointer
+  let pressed: { x: number; y: number; picture: HTMLElement | null; pos?: number } | undefined
+  const onDocMouseDown = (e: DocumentMouseEvent) => {
+    const { clientX: x, clientY: y } = e
+    pressed =
+      e.button === 2 && editor
+        ? {
+            x,
+            y,
+            picture: findFloatImageAt(x, y),
+            pos: editor.view.posAtCoords({ left: x, top: y })?.pos,
+          }
+        : undefined
+  }
+  /** what lay under the pointer as the button went down there, else what lies there now */
+  const underPointer = (view: EditorView, x: number, y: number) => {
+    const press = pressed
+    pressed = undefined
+    // a hand moves a little between press and release
+    return press && Math.hypot(press.x - x, press.y - y) < 4
+      ? press
+      : {
+          picture: findFloatImageAt(x, y),
+          pos: view.posAtCoords({ left: x, top: y })?.pos,
+        }
+  }
+
   const onDocContextMenu = $derived.by(() => {
     void [st.readMode, file.isProtected, editor]
     return (e: DocumentMouseEvent) => {
@@ -165,6 +194,11 @@ export function createDocumentEvents(
       // the old selection: the menu then greyed out (docs-context-menu-ui.md)
       if (editor && !fromKeyboard)
         (editor.view as unknown as { domObserver: { flush(): void } }).domObserver.flush()
+      const table = (e.target as HTMLElement).closest('table')
+      const nested = table?.closest('.doc-nested-table')
+      const isOuter = nested?.querySelector('table') === table
+      const nestedTable =
+        editor && nested ? (isOuter ? editor.view.posAtDOM(nested, 0, -1) : -1) : undefined
       let imageSrc: string | null = null
       // Word behavior: right-clicking outside the selection moves the cursor there first (menu items act on the clicked block)
       if (editor && inBody) {
@@ -178,8 +212,9 @@ export function createDocumentEvents(
         // press hits no glyph, fall through to the picture painted below
         // (Word selects it there too)
         let runImg = (e.target as HTMLElement).closest('img.doc-inline-img')
-        if (!protectedEl && !runImg && !fromKeyboard) {
-          const under = findFloatImageAt(x, y)
+        const at = fromKeyboard ? null : underPointer(editor.view, x, y)
+        if (!protectedEl && !runImg && at) {
+          const under = at.picture
           if (under?.matches('img')) runImg = under
           else if (under) protectedEl = under.closest('.doc-protected') as HTMLElement | null
         }
@@ -210,19 +245,14 @@ export function createDocumentEvents(
             selectedNode = true
           }
         }
-        if (!selectedNode && !fromKeyboard) {
-          const hit = editor.view.posAtCoords({ left: x, top: y })
-          if (hit) {
-            pos = hit.pos
-            const { selection } = editor.state
-            const { from, to } = selection
-            // past the end of a line the "word" Safari on macOS selects is the paragraph break
-            const onlyBreak =
-              hit.pos === from && to - from === 2 && !selection.$from.sameParent(selection.$to)
-            if (hit.pos < from || hit.pos > to || onlyBreak) {
-              editor.commands.setTextSelection(hit.pos)
-            }
-          }
+        if (!selectedNode && at?.pos !== undefined) {
+          pos = at.pos
+          const { selection } = editor.state
+          const { from, to } = selection
+          // past the end of a line the "word" Safari on macOS selects is the paragraph break
+          const onlyBreak =
+            pos === from && to - from === 2 && !selection.$from.sameParent(selection.$to)
+          if (pos < from || pos > to || onlyBreak) editor.commands.setTextSelection(pos)
         }
       }
       const anchorEl = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null
@@ -244,6 +274,7 @@ export function createDocumentEvents(
         seq: ++panels.ctxSeq,
         pos,
         imageSrc,
+        nestedTable,
         link,
         keyboard: fromKeyboard,
         state: editor?.state,
@@ -279,7 +310,8 @@ export function createDocumentEvents(
     const pageIdx = Number(el.dataset.hfPageIdx ?? 0)
     const page = el.dataset.hfPage ?? '1'
     const resolved = hf.hfResolveAt(si, kind, variant)
-    const end = hf.hfSections[si]?.lastBlockIndex
+    const place = () => [hf.hfSections.length, hf.hfSections[si]?.lastBlockIndex].join()
+    const opened = place()
     const value = resolved.value ?? { text: '' }
     let host = el
     let saved = Array.from(el.childNodes)
@@ -294,7 +326,7 @@ export function createDocumentEvents(
       onCommit: (next) => {
         committed = true
         // the assistant may have made a break above since the editor opened
-        if (hf.hfSections[si]?.lastBlockIndex !== end) return
+        if (place() !== opened) return
         // the ribbon may have unlinked the section since then
         commitHfAtRef.current(si, kind, variant, next, resolved.owner)
       },
@@ -343,7 +375,7 @@ export function createDocumentEvents(
   }
 
   const firstPageNoText = $derived(
-    formatPageNumber(st.sections[0]?.pageNumberStart ?? 1, st.sections[0]?.pageNumberFmt),
+    formatPageNumber(hf.hfSections[0]?.pageNumberStart ?? 1, hf.hfSections[0]?.pageNumberFmt),
   )
 
   const lastPageNoText = $derived(st.lastPageNo?.text ?? String(st.pageInfo.total))
@@ -528,6 +560,7 @@ export function createDocumentEvents(
     get onDocClick() {
       return onDocClick
     },
+    onDocMouseDown,
     get onDocContextMenu() {
       return onDocContextMenu
     },

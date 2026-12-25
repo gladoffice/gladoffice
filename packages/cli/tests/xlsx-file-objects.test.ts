@@ -47,7 +47,7 @@ describe('a file’s own tables, shapes and visuals', () => {
   it("sheet apply edits a file's own table rows and columns", async () => {
     const out = await book()
     expect((await apply(out, [{ op: 'addTable', range: 'A1:C4', name: 'Sales' }])).code).toBe(0)
-    expect((await features(out)).tables).toEqual([{ name: 'Sales', range: 'A1:C4' }])
+    expect((await features(out)).tables).toEqual([{ name: 'Sales', range: 'A1:C4', filter: 'on' }])
 
     // inside: a row before data row 2 and a column before table column 2
     const inside = await apply(out, [
@@ -115,7 +115,7 @@ describe('a file’s own tables, shapes and visuals', () => {
     files[rels] = strToU8(strFromU8(files[rels]!).replace('../tables/', '/xl/tables/'))
     writeFileSync(out, zipSync(files))
     expect(part(out, rels)).toContain('Target="/xl/tables/table1.xml"')
-    expect((await features(out)).tables).toEqual([{ name: 'Sales', range: 'A1:C4' }])
+    expect((await features(out)).tables).toEqual([{ name: 'Sales', range: 'A1:C4', filter: 'on' }])
     const grown = await apply(out, [{ op: 'addTableRow', tableName: 'Sales' }])
     expect(grown.code, grown.stdout).toBe(0)
     expect(part(out, 'xl/tables/table1.xml')).toContain('ref="A1:C5"')
@@ -135,7 +135,7 @@ describe('a file’s own tables, shapes and visuals', () => {
     const sheet = part(out, 'xl/worksheets/sheet1.xml')!
     expect(cell(sheet, 'A1')).toBeTruthy()
     expect(cell(sheet, 'C4')).toContain('200')
-    expect((await features(out)).tables).toEqual([{ name: 'Sales', range: 'A1:D4' }])
+    expect((await features(out)).tables).toEqual([{ name: 'Sales', range: 'A1:D4', filter: 'on' }])
   })
 
   it("sheet apply deletes a file's own table", async () => {

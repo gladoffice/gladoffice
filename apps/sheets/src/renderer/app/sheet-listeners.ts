@@ -4,6 +4,7 @@ import type { RefObject, Dispatch, SetStateAction } from 'react'
 import {
   cellValueBounds,
   loadVisibleRange,
+  hasCellVisuals,
   queueSparklineInstall,
   RECALC_MAX_FAILURES,
   queueFormulaRecalc,
@@ -18,12 +19,19 @@ import {
   lazySheetMeta,
   type UniverRuntime,
   type LazyWorkbookState,
-  pivotSourceSheetName,
 } from '../univer-state'
 import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
-import { filterAreaFor, holdTableFilter, tableOverlapping } from '../sheet-gates'
-import { changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
+import { filterAreaFor, holdTableFilter, structuralFailure, tableOverlapping } from '../sheet-gates'
+import {
+  bringForCommand,
+  copyFilters,
+  dragFilters,
+  filterModelOf,
+  installFilterRows,
+  moveFilters,
+} from '../univer-sync/grid-filters'
+import { changesPivotCells, movePivotSources, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import { placeOf, type GridChange } from './change-place'
@@ -55,6 +63,7 @@ import {
   recordSheetRename,
   journalSize,
   mutationNumber,
+  sameMutation,
   recordDefinedNamesChange,
   recordNoteChange,
   recordStructuralOp,
@@ -95,7 +104,6 @@ import {
   SET_ZOOM_COMMAND,
   pixelsToCharacterWidth,
   SET_RANGE_VALUES_COMMAND,
-  SET_TABLE_FILTER_COMMAND,
   STRUCTURAL_EDIT_COMMAND_PATTERN,
   CF_RULE_COMMAND_PATTERN,
   SORT_COMMAND_PATTERN,
@@ -116,9 +124,16 @@ import {
 import { afterFullLoad } from '../after-full-load'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { holdsArrayResults } from '../held-formulas'
-import { laysTableOnTable, onlyFollows, partsTableFromHeader, TABLE_ON_TABLE } from '../line-moves'
+import { watchCutTables } from '../table-references'
+import {
+  deletedLines,
+  laysTableOnTable,
+  onlyFollows,
+  partedTable,
+  TABLE_ON_TABLE,
+} from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
-import { mapFilterRange, mapProtectedRanges } from '../moved-file-state'
+import { mapProtectedRanges } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
 import { t } from '../i18n/locale'
 import { watchKeptState } from '../undo-batch'
@@ -164,16 +179,21 @@ export function installJournalListener(deps: JournalListenerDeps) {
   /** the step an Undo or Redo is in, or else the newest one, still on top of the history */
   const topStep = () => runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
   const isUndo = (params: unknown) =>
-    topStep()?.undoMutations.some((mutation) => mutation.params === params) ?? false
+    topStep()?.undoMutations.some((past) => sameMutation(past.params, params)) ?? false
   /** the Undo that brings deleted rows or columns back; its next cell write fills them */
   let restoring: { step: unknown; filled: boolean } | undefined
   const restore = () => (restoring?.step === topStep() ? restoring : undefined)
   const report = (state: LazyWorkbookState, event: GridChange) =>
     setPendingEdits(journalSize(state.editJournal), placeOf(runtime, event))
+  const redrawCellVisuals = (state: LazyWorkbookState) =>
+    hasCellVisuals(state) &&
+    queueSparklineInstall(runtime, lazyWorkbookRef, sparklineDisposablesRef, sparklineTimerRef)
   /** between the mark that cells will be inserted or deleted and the one that they were */
   let movingCells = false
+  installFilterRows(runtime, lazyWorkbookRef)
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
-    if (event.id === SET_RANGE_VALUES_MUTATION) holdTableFilter(runtime, lazyWorkbookRef, event)
+    if (event.id === SET_RANGE_VALUES_MUTATION || event.id === 'sheet.mutation.set-filter-range')
+      holdTableFilter(runtime, lazyWorkbookRef, event)
     if (journalSuppression.active) return
     // The formula engine re-applies cached results with these execution
     // options; they are derived state, never user edits.
@@ -275,6 +295,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
           if (pendingCopySource !== undefined) {
             recordSheetDuplicate(state.editJournal, id, name, pendingCopySource)
             inheritDuplicateFileState(state, id, pendingCopySource)
+            copyFilters(state, id, pendingCopySource)
             if (holdsVisuals(state, pendingCopySource)) setMessage(t('appDuplicateVisuals'))
             pendingCopySource = undefined
           } else {
@@ -324,7 +345,11 @@ export function installJournalListener(deps: JournalListenerDeps) {
       movingCells = !moved.op
       for (const [sheetId, bounds] of recordCellsMoved(runtime, state, moved))
         queueChartDataSync(sheetId, bounds)
-      if (moved.op) refreshLazyVisuals(state)
+      if (moved.op) {
+        refreshLazyVisuals(state)
+        redrawCellVisuals(state)
+      }
+      dragFilters(state, moved)
       report(state, event)
       queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
       return
@@ -412,7 +437,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
       return
     }
     if (FILTER_MUTATIONS.has(event.id)) {
-      if (!onlyFollows(params)) recordFilterChange(state.editJournal, params.subUnitId)
+      const { table } = state.filterOrigins.get(params.subUnitId) ?? {}
+      if (!onlyFollows(params)) recordFilterChange(state.editJournal, params.subUnitId, table)
       if (pageBreakLayersRef.current.has(params.subUnitId)) installPageBreakLayers(params.subUnitId)
       if (holdsVisuals(state, params.subUnitId)) refreshLazyVisuals(state)
       report(state, event)
@@ -488,6 +514,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
           ?.getSheetBySheetId(structuralSheetId)
           ?.getSheetName() ??
         state.file.sheets.find((sheet) => sheet.id === structuralSheetId)?.name
+      const noteCut = isUndo(params) ? undefined : watchCutTables(state)
       const refills = recordStructuralOp(
         state.editJournal,
         structuralSheetId,
@@ -496,6 +523,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         isUndo(params),
         sheetNamesOf(runtime),
       )
+      noteCut?.()
       restoring = refills ? { step: topStep(), filled: false } : undefined
       holdTableFilter(runtime, lazyWorkbookRef, event)
       // File visuals shift on-screen too (the save shifts the file's own
@@ -510,14 +538,9 @@ export function installJournalListener(deps: JournalListenerDeps) {
         )
       })
       refreshLazyVisuals(state)
-      const filter = state.filterOrigins.get(structuralSheetId)
-      if (filter)
-        state.filterOrigins.set(
-          structuralSheetId,
-          movedWith(structuralOp, 'filter', filter, (origin) =>
-            mapFilterRange(origin, structuralOp),
-          ),
-        )
+      redrawCellVisuals(state)
+      moveFilters(state, structuralSheetId, structuralOp)
+      movePivotSources(state, structuralSheetId, structuralOp)
       // Allow-edit ranges are kept in screen space; the page-break
       // overlay's boundaries moved with the rows/columns too.
       const protectedRanges = state.sheetProtectedRanges.get(structuralSheetId)
@@ -615,13 +638,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         startColumn: Math.min(...valueEntries.map((entry) => entry.column)),
         endColumn: Math.max(...valueEntries.map((entry) => entry.column)),
       })
-      // Sparkline values read live from the grid — re-render them too.
-      if (
-        state.editJournal.sparklineAdds.length > 0 ||
-        state.file.sheets.some((sheet) => sheet.sparklines.length > 0)
-      ) {
-        queueSparklineInstall(runtime, lazyWorkbookRef, sparklineDisposablesRef, sparklineTimerRef)
-      }
+      redrawCellVisuals(state)
     }
     if (
       !state.formulaMode &&
@@ -647,6 +664,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
     const state = lazyWorkbookRef.current
     if (journalSuppression.active || !state) return
+    if (bringForCommand(runtime, state, event)) return
     // a command refused below never ends; the next one starts anew
     if (REFILTER_COMMAND_PATTERN.test(event.id)) endCommandStep = watchKeptState(runtime, state)
     const cut = holdToExcelLimits(event.id, event.params, runtime, state, pendingCopySource)
@@ -750,22 +768,11 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       const subUnitId =
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
-      const sheet = state.file.sheets.find((candidate) => candidate.id === subUnitId)
-      if (subUnitId !== undefined && pivotAreas(state, subUnitId).length > 0) {
-        event.cancel = true
-        setMessage(t('appPivotSheetNoStructural'))
-        return
-      }
-      // The save refuses shifts on a sheet a file's PivotTable reads its data from, and a new
-      // one's area does not move with them.
-      if (
-        sheet &&
-        /^sheet\.command\.(insert|remove)-(row|col)/.test(event.id) &&
-        pivotSourceSheetName(state, sheet.id) !== null
-      ) {
-        event.cancel = true
-        setMessage(t('appPivotSourceNoStructural'))
-      }
+      if (subUnitId === undefined) return
+      const refusal = structuralFailure(state, subUnitId, event.id, deletedLines(runtime, event))
+      if (!refusal) return
+      event.cancel = true
+      setMessage(t(refusal.messageKey!))
       return
     }
     if (changesPivotCells(runtime, state, event)) {
@@ -841,32 +848,29 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         setMessage(t(pivotRefusal))
         return
       }
-      if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, event)) {
+      if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, state, event)) {
         event.cancel = true
         const locale = runtime.univer.__getInjector().get(LocaleService)
         setMessage(locale.t(TABLE_ON_TABLE))
         return
       }
-      if (event.id === MOVE_ROWS_COMMAND && partsTableFromHeader(runtime, event)) {
+      const parted = event.id === MOVE_ROWS_COMMAND && partedTable(runtime, state, event)
+      if (parted) {
         event.cancel = true
-        setMessage(t('appTableNeedsRows'))
+        setMessage(t(parted))
         return
       }
       if (FILTER_AREA_COMMAND_PATTERN.test(event.id) && subUnitId !== undefined) {
         const to = (event.params ?? {}) as { range?: IRange }
         // the save has no place for a sheet's filter that reaches beyond a table
         const reaches = !!to.range && tableOverlapping(state, subUnitId, to.range, true) !== null
-        const ofTable = state.filterOrigins.get(subUnitId)?.origin === 'table'
+        const held = filterModelOf(runtime, subUnitId)
+        const ofTable = held && state.filterOrigins.get(subUnitId)?.origin === 'table'
         if (to.range) to.range = filterAreaFor(state, subUnitId, to.range) ?? to.range
         if (!reaches && !ofTable) return
         event.cancel = true
         showToast(t(ofTable ? 'appTableFilterNoEdit' : 'appAutoFilterCreateFailed'), 'info')
       }
-      return
-    }
-    if (event.id === SET_TABLE_FILTER_COMMAND) {
-      event.cancel = true
-      showToast(t('appTableFilterNoEdit'), 'info')
       return
     }
     if (event.id === AUTO_FILL_COMMAND && !state.flags.preloadComplete) {

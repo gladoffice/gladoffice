@@ -4,7 +4,7 @@
   import { t, lang } from '@/web-svelte/reactive';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  import { UserFacingError, errorMessage } from '@/app/error-message';
+  import { errorMessage } from '@/app/error-message';
   import { getPlatform } from '@/platform';
   import {
     inspectCertificates,
@@ -25,7 +25,7 @@
       pending = (await Promise.all(files.map((f) => inspectCertificates(f.bytes)))).flat();
       error = '';
     } catch (e) {
-      error = e instanceof UserFacingError ? e.message : t('signatures.certificateUnreadable');
+      error = errorMessage(e);
     }
   };
 </script>

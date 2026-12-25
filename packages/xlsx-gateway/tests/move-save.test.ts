@@ -44,7 +44,9 @@ const PARTS: Record<string, string> = {
   'xl/_rels/workbook.xml.rels': rels(
     ['worksheet', 'worksheets/sheet1.xml'],
     ['worksheet', 'worksheets/sheet2.xml'],
+    ['connections', 'connections.xml'],
   ),
+  'xl/connections.xml': `<connections xmlns="${MAIN}"><connection id="1" name="Query" type="1"><dbPr connection="DSN=x"/><parameters count="1"><parameter name="p" parameterType="cell" cell="Data!$A$5"/></parameters></connection></connections>`,
   'xl/worksheets/sheet1.xml': sheet(
     '<row r="5"><c r="A5"><v>1</v></c></row><row r="6"><c r="A6"><v>2</v></c>' +
       '<c r="B6"><f t="dataTable" ref="B6:B7" dt2D="0" dtr="0" r1="A5"/><v>3</v></c></row>' +
@@ -132,6 +134,11 @@ describe('positions outside the sheet part follow the rows', () => {
     expect(control).toContain('fmlaLink="$C$7" fmlaRange="Report!$A$5:$A$6"')
   })
 
+  it('in the cell a query reads its parameter from', async () => {
+    const connections = await (await save([insert]))('xl/connections.xml')
+    expect(connections).toContain('cell="Data!$A$7"')
+  })
+
   it('in the place of a pivot table, which keeps its size', async () => {
     const table = 'xl/pivotTables/pivotTable1.xml'
     expect(await (await save([insert]))(table)).toContain('ref="E7:G11"')
@@ -177,6 +184,12 @@ describe('notes with the same words', () => {
     expect(await part(comments)).toBe(PARTS[comments])
     expect(await part(boxes)).toBe(PARTS[boxes])
     expect(await part('xl/worksheets/sheet2.xml')).toContain('<c r="A5"><v>1</v></c>')
+  })
+
+  it('a note edited and moved in one save keeps its box and picture', async () => {
+    const part = await save([insert], [{ row: 7, text: 'edited' }])
+    expect(await part(comments)).toMatch(/ref="A8"[\s\S]*edited/)
+    expect(await part(boxes)).toMatch(/<v:fill o:relid="rId1"[\s\S]*<x:Row>7<\/x:Row>/)
   })
 
   it('a moved note keeps its picture when another one is written', async () => {

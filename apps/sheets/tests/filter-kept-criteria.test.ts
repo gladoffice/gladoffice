@@ -231,6 +231,7 @@ it('rows of a colour, icon or unknown criterion show once a filter changes, and 
 it.each([
   ['colour', '<colorFilter dxfId="0"/>'],
   ['icon', '<iconFilter iconSet="3Arrows" iconId="1"/>'],
+  ['not understood', '<extLst><ext uri="{1}"/></extLst>'],
 ])(
   'a %s criterion replaced or cleared is saved as the file wrote it after Undo',
   async (_name, criterion) => {
@@ -248,6 +249,13 @@ it.each([
     applyFilterCriteria(f.worksheet, 'A', null)
     expect((await saved()).filter).toBe(filter(LOW + SORT))
     await undo()
+    expect(await saved()).toEqual(file)
+    expect(onScreen()).toEqual([3, 4])
+    f.worksheet.deleteRows(0, 1)
+    expect(onScreen()).toEqual([])
+    expect(await saved()).toMatchObject({ filter: undefined, hidden: [] })
+    await undo()
+    expect(onScreen()).toEqual([3, 4])
     expect(await saved()).toEqual(file)
   },
 )

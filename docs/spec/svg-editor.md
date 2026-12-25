@@ -370,8 +370,8 @@ frame onto the page`). Dropping them is no stripping: no notice;
     `<image>` or `<feImage>` in a `<pattern>`, a `<symbol>` or other kept markup keeps it the
     same way (`a pattern keeps it too, and says the picture is not loaded`). A drawing with
     such pictures says on opening how many are not loaded, as they show empty. An `<img>`
-    inside a `<foreignObject>` and a `url(…)` in CSS still lose the address, with the notice
-    below;
+    inside a `<foreignObject>`, a `url(…)` in CSS and an address of any
+    other element (a `<use>` of another file) still go, with a notice of their own (below);
   - SMIL stays (`<animate>`, `<animateTransform>`, `<animateMotion>`, `<mpath>`,
     `<set>`), except an animation of `href`, `xlink:href`, `src`, `style` or an event
     attribute, or one whose `values`/`to`/`from`/`by` hold `javascript:` or a remote
@@ -396,7 +396,8 @@ no rule of the file outranks it`). A rule of a state (`:hover`, `:focus`…), on
     namespace or an escape, and every at-rule stay as written; of a list that mixes both, only
     the states stay (`keeps only the state of a list that holds one`). An edit changes the
     look at rest: a kept `:hover` or `@media` rule still shows in its own state, over the
-    edit too. A `font` shorthand is read as its longhands (`reads a font shorthand as its
+    edit too. Limit: a kept rule weaker than a resolved one (dark mode's `path{fill}` against
+    `.a{fill}`) wins over it after a save, as the resolved one is an attribute then. A `font` shorthand is read as its longhands (`reads a font shorthand as its
 longhands`); `font: caption` and other forms the model has no parts for stay CSS. A
     consumed rule writes onto the elements only the declarations that work as attributes: SVG 2's presentation attributes (but
     `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
@@ -428,7 +429,10 @@ same file`); a `<style>` inside a `<foreignObject>` stays in the file but is nev
     empty `<g>` before it is attached, so the RDF a file keeps and other programs' private
     elements never reach the editor's page (`an import with RDF metadata and a switch
 attaches no metadata or foreign element to the page`, `io/svg-import-safety.test.ts`);
-  - the import says "Scripts and event handlers were removed" when anything went.
+  - the import says "Scripts and event handlers were removed" when anything that runs went,
+    and "Parts of the drawing that load from outside the file, such as a picture named in a
+    style, were removed." for a style or an address that only loads (`that loads from outside
+says so, not that a script went`, `io/svg-save-keeps.test.ts`).
     `<script>` at the top level stays in the file's kept head, never run in the editor
     (owner, option A, 2026-11-24). **View › Run script preview** (enabled when the drawing
     has such a script) plays the saved drawing with its scripts in a dialog whose frame is

@@ -254,6 +254,19 @@ describe('a save', () => {
     expect(await leftOut({ ...doc, pages } as ArtboardDocument)).toEqual([])
   })
 
+  it("says nothing of a flat cap under SVG's name, which a template may have", async () => {
+    const pages = doc.pages.map((page) => ({
+      ...page,
+      elements: page.elements.map((el) =>
+        el.type === 'shape' ? { ...el, strokeCap: 'butt' as never } : el,
+      ),
+    }))
+    expect(pages[0]!.elements.some((el) => 'strokeCap' in el)).toBe(true)
+    expect(await leftOut({ ...doc, pages })).toEqual([])
+    // the open document itself stays as it is
+    expect(pages[0]!.elements.some((el) => 'strokeCap' in el)).toBe(true)
+  })
+
   it("keeps a library picture's address, also when it resets something else", async () => {
     const picture = createImage({ src: 'asset:scene.webp' })
     for (const columnGap of [20, 2001]) {

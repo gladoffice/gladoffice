@@ -2,6 +2,7 @@
 // Masters derived from the deck's design (docs/spec/editors.md, Masters derived from the
 // deck's design): a template deck's master and layouts, taken from its own slides.
 import { depthOf } from '../animation/depth'
+import { effectsOf } from '../animation/effects'
 import { resolveKind } from '../export/html/kind'
 import { builtinLayouts, layoutsOf, placeholderBox, promptOf } from '../layouts/layouts'
 import type {
@@ -153,8 +154,24 @@ const overlaps = (a: CanvasElement, b: CanvasElement) => {
   return ax < bx2 && bx < ax2 && ay < by2 && by < ay2
 }
 
-/** an element a master or layout may draw instead of the slide */
-function shareable(el: CanvasElement, page: Page, size: { width: number; height: number }) {
+const withChildren = (el: CanvasElement): CanvasElement[] =>
+  el.type === 'group' ? [el, ...el.children.flatMap(withChildren)] : [el]
+
+/** the elements whose click starts an effect: in PowerPoint only a slide's own shape can */
+const clickedOn = (page: Page) =>
+  new Set(page.elements.flatMap(withChildren).flatMap((el) => effectsOf(el).map((a) => a.clickOn)))
+
+type Size = { width: number; height: number }
+
+/** the elements of `page` a master or layout may draw instead of it */
+function shareable(page: Page, size: Size): CanvasElement[] {
+  const clicked = clickedOn(page)
+  return page.elements.filter(
+    (el) => mayShare(el, page, size) && !withChildren(el).some((e) => clicked.has(e.id)),
+  )
+}
+
+function mayShare(el: CanvasElement, page: Page, size: Size) {
   if (!SHARED_TYPES.has(el.type) || !SHARED_ROLES.has(el.role)) return false
   if (el.hidden || el.master || el.animation || el.animations?.length || el.link) return false
   if (el.chrome || (el.type === 'text' && (el.placeholder || el.field))) return false
@@ -175,15 +192,16 @@ function shareable(el: CanvasElement, page: Page, size: { width: number; height:
 function sharedShapes(
   pages: Page[],
   min: number,
-  size: { width: number; height: number },
+  size: Size,
   fixed: (page: Page) => Set<CanvasElement> = () => new Set(),
 ): string[] {
   // each page's shareable elements by signature (a signature twice on a page is not shared)
   const index = pages.map((page) => {
     const at = new Map<string, number>()
     const twice = new Set<string>()
+    const free = new Set(shareable(page, size))
     page.elements.forEach((el, i) => {
-      if (fixed(page).has(el) || !shareable(el, page, size)) return
+      if (fixed(page).has(el) || !free.has(el)) return
       const sig = signature(el)
       if (at.has(sig)) twice.add(sig)
       else at.set(sig, i)
@@ -245,9 +263,9 @@ function sharedShapes(
 }
 
 /** the elements of `page` with these signatures (the shared ones it has) */
-const withSignatures = (page: Page, sigs: string[]) => {
+const withSignatures = (page: Page, sigs: string[], size: Size) => {
   const want = new Set(sigs)
-  return page.elements.filter((el) => want.has(signature(el)))
+  return shareable(page, size).filter((el) => want.has(signature(el)))
 }
 
 const pageOf = (background: Page['background'], id: string, elements: CanvasElement[]): Page => ({
@@ -297,7 +315,7 @@ export function withMasters(doc: ArtboardDocument): ArtboardDocument {
   const masterSigs =
     free.length >= 3 ? sharedShapes(free, Math.max(2, Math.ceil(ALMOST * free.length)), size) : []
   const showing = new Set(
-    free.filter((p) => withSignatures(p, masterSigs).length === masterSigs.length),
+    free.filter((p) => withSignatures(p, masterSigs, size).length === masterSigs.length),
   )
   const masterId = 'glad-master'
   const title = mode(allBoxes('title', free), styleKey)
@@ -318,7 +336,7 @@ export function withMasters(doc: ArtboardDocument): ArtboardDocument {
     kind: 'master',
     page: pageOf(background, `${masterId}-page`, [
       ...(firstShowing
-        ? withSignatures(firstShowing, masterSigs).map((el, i) =>
+        ? withSignatures(firstShowing, masterSigs, size).map((el, i) =>
             copyWithIds(el, `${masterId}-s${i}`),
           )
         : []),
@@ -332,7 +350,7 @@ export function withMasters(doc: ArtboardDocument): ArtboardDocument {
     const layout = `template-${groupId}`
     const id = `glad-layout-${layout}`
     const showsMaster = group.every((p) => showing.has(p))
-    const fixed = (p: Page) => new Set(showsMaster ? withSignatures(p, masterSigs) : [])
+    const fixed = (p: Page) => new Set(showsMaster ? withSignatures(p, masterSigs, size) : [])
     const sigs = group.length >= 2 ? sharedShapes(group, group.length, size, fixed) : []
     const bg = mode(group, (p) => key(p.background))!.background
     const placeholders = (['title', 'subtitle', 'body'] as const).flatMap((role) => {
@@ -347,7 +365,7 @@ export function withMasters(doc: ArtboardDocument): ArtboardDocument {
       ...(key(bg) !== key(background) ? { ownBackground: true } : {}),
       ...(!showsMaster && masterSigs.length ? { hidesMaster: true } : {}),
       page: pageOf(bg, `${id}-page`, [
-        ...withSignatures(group[0]!, sigs).map((el, i) => copyWithIds(el, `${id}-s${i}`)),
+        ...withSignatures(group[0]!, sigs, size).map((el, i) => copyWithIds(el, `${id}-s${i}`)),
         ...placeholders,
       ]),
     })
@@ -356,7 +374,7 @@ export function withMasters(doc: ArtboardDocument): ArtboardDocument {
       page.layout = layout
       for (const [role, el] of Object.entries(boxes.get(page)!))
         el.placeholder = role as PlaceholderRole
-      for (const el of [...fixed(page), ...withSignatures(page, sigs)]) {
+      for (const el of [...fixed(page), ...withSignatures(page, sigs, size)]) {
         el.master = true
         el.locked = true
       }

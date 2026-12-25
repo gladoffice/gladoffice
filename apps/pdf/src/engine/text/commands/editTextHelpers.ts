@@ -19,6 +19,7 @@ import { nearestStandardFont } from '@/engine/text/util/fontFamily';
 import {
   lacksGlyph,
   numbersItsLetters,
+  readsAsCode,
   resetMissingGlyphs,
 } from '@/engine/text/util/missing-glyph';
 import { fallbackFontFor, fallbackSegments, familyFontFor } from '@/engine/fonts/fallback';
@@ -144,9 +145,6 @@ export function sanitizeForBase14(text: string): string {
   return out;
 }
 
-/** `text` without its spaces and control characters. */
-export const visibleLetters = (text: string): string => text.replace(/[\s\p{C}]+/gu, '');
-
 /** Every PDFium pointer that backs a run. */
 export function collectMemberPtrs(run: TextRun): number[] {
   if (run.paragraphLeafPtrs.length > 0) return run.paragraphLeafPtrs;
@@ -248,8 +246,6 @@ interface CreatedTextOptions {
   // so callers that must map pointers back onto the source string cannot guess
   // it - and reading it back costs a full page text extraction per line.
   outTexts?: string[];
-  /** Optional sink for the pointers that lack letters of their text, as no font at hand has them. */
-  shortened?: Set<number>;
   /**
    * Advance of one space when the source face shows none on the page. Callers
    * that lay out the text after this emit pass the value they use, so both
@@ -732,7 +728,6 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       if (!p) return 0;
       setTextOn(m, p, base14Text);
       applyFillAndPos(m, opts.page, p, opts.fill, x, opts.y);
-      if (visibleLetters(base14Text).length < visibleLetters(text).length) opts.shortened?.add(p);
       return p;
     };
     if (!canReuse) {
@@ -1029,7 +1024,6 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
           continue;
         }
         if (ptr) removeAndDestroyObject(m, opts.page.pagePtr, ptr);
-        opts.shortened?.delete(ptr);
       }
       for (const ch of piece.text) {
         const ptr = emitWord(ch, cursor);
@@ -1180,7 +1174,6 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       const split = emitWordInPieces(opts.text, opts.x);
       if (split) {
         removeAndDestroyObject(m, opts.page.pagePtr, ptr);
-        opts.shortened?.delete(ptr);
         opts.outTexts?.push(...split.texts);
         return withRotation(split.ptrs);
       }
@@ -1338,8 +1331,8 @@ export function readObjTexts(
 // so PDFium's SetText cannot write those words and they fell back to Times.
 const probedCodes = new Map<number, Map<string, number>>();
 const PROBE_CODES = 768;
-// Letters whose ASCII code a renumbered font gives to a glyph it has no text for (a part of
-// a Hindi syllable): they read as that ASCII letter and draw the part.
+// Letters whose code a renumbered font gives to a glyph it has no text for (a part of
+// a Hindi syllable): the code reads as that letter and draws the part.
 const foreignLetters = new Set<string>();
 
 function probeFontCodes(
@@ -1382,7 +1375,7 @@ function probeFontCodes(
     const renumbered = numbersItsLetters(texts);
     for (let i = 0; i < ptrs.length; i++) {
       const text = (texts[i] ?? '').replace(/ $/, '');
-      if (renumbered && text === String.fromCharCode(codes[i]! & 0xff)) {
+      if (renumbered && readsAsCode(text, codes[i]!)) {
         foreignLetters.add(`${font}:${text}`);
         continue;
       }
@@ -1407,7 +1400,8 @@ function drawsWrong(
   font: number,
   text: string,
 ): boolean {
-  if (/[!-~]/.test(text)) probeFontCodes(m, docPtr, pagePtr, font);
+  // what the encodings of readsAsCode have, but for signs hardly typed
+  if (/[!-~¡-ÿŒœŠšŽžŸƒ–-•…€™]/.test(text)) probeFontCodes(m, docPtr, pagePtr, font);
   return [...text].some(
     (ch) => !!ch.trim() && (foreignLetters.has(`${font}:${ch}`) || lacksGlyph(m, font, ch)),
   );

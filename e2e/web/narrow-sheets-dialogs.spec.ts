@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
@@ -15,8 +15,28 @@ import { dismissPhoneDialog, inspectPhoneDialog } from './narrow-dialog-helpers'
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, actionTimeout: 30_000 })
 
-async function openSheet(page: Page) {
-  await startMobile(page, 'en')
+/** the matched elements are there, and nothing of them lies past the window's sides */
+async function expectInWindow(elements: Locator) {
+  await expect(elements.first()).toBeVisible()
+  await expect
+    .poll(() =>
+      elements.evaluateAll((nodes) =>
+        // a notice that has closed by itself is not in the window
+        nodes.length
+          ? nodes
+              .filter((node) => {
+                const box = node.getBoundingClientRect()
+                return box.left < -0.5 || box.right > innerWidth + 0.5
+              })
+              .map((node) => node.outerHTML.slice(0, 120))
+          : ['gone'],
+      ),
+    )
+    .toEqual([])
+}
+
+async function openSheet(page: Page, lang: 'en' | 'pl' | 'ar' = 'en') {
+  await startMobile(page, lang)
   await dropFile(
     page,
     'Phone.csv',
@@ -136,6 +156,42 @@ test('Sheets phone: Escape closes the Number format menu and leaves its folded g
   await expect(pop).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(pop).toHaveCount(0)
+})
+
+test('Sheets phone: the colour palettes stay in the window', async ({ page }) => {
+  const frame = await openSheet(page)
+  await clickReachable(frame.locator('.ribbon-group[aria-label="Font"] .ribbon-group-fold'))
+  const pop = frame.locator('.ribbon-group-pop')
+  for (const name of ['Font Color options', 'Fill Color options']) {
+    const caret = pop.getByRole('button', { name })
+    await caret.click()
+    await expectInWindow(frame.locator('.gcp-palette, .gcp-palette button'))
+    await caret.click()
+    await expect(frame.locator('.gcp-palette')).toHaveCount(0)
+  }
+})
+
+test('Sheets phone: every Editing button is in the window in Polish', async ({ page }) => {
+  const frame = await openSheet(page, 'pl')
+  await clickReachable(frame.locator('.ribbon-group[aria-label="Edytowanie"] .ribbon-group-fold'))
+  const buttons = frame.locator('.ribbon-group-pop button')
+  await expect(buttons).toHaveCount(7)
+  await expectInWindow(buttons)
+})
+
+test('Sheets phone: the clipboard permission notice is in the window in Arabic', async ({
+  page,
+}) => {
+  const frame = await openSheet(page, 'ar')
+  await frame.locator('body').evaluate(() => {
+    const refused = () => Promise.reject(new DOMException('refused', 'NotAllowedError'))
+    navigator.clipboard.read = refused
+    navigator.clipboard.readText = refused
+    navigator.permissions.query = () => Promise.resolve({ state: 'denied' } as PermissionStatus)
+  })
+  await clickReachable(frame.locator('.ribbon-group-fold').first())
+  await frame.locator('.ribbon-group-pop [data-command="ribbon.paste"]').click()
+  await expectInWindow(frame.locator('[data-sonner-toast], [data-sonner-toast] *'))
 })
 
 test('Sheets phone insertion dialogs cancel without changing the workbook', async ({ page }) => {
@@ -258,7 +314,11 @@ test('Sheets phone tables pivots slicers and timelines remain operable', async (
   await clickReachable(pivot.getByRole('button', { name: /Add value/i }))
   await inspectPhoneDialog(pivot)
   await clickReachable(
-    pivot.locator('.pivot-fieldset').last().getByRole('button', { name: '✕', exact: true }).last(),
+    pivot
+      .locator('.pivot-fieldset')
+      .last()
+      .getByRole('button', { name: /^Delete: Values/ })
+      .last(),
   )
   const rows = pivot.locator('.pivot-fieldset').first()
   await clickReachable(rows.getByRole('button', { name: '+ Add field', exact: true }))

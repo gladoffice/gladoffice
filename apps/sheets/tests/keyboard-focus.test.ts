@@ -101,6 +101,22 @@ it('the Watch Window takes the focus, and Escape or its close button gives it ba
   expect(focusGrid).toHaveBeenCalledTimes(1)
 })
 
+it('Escape on the File button goes back to the grid, with its menu open to the button', async () => {
+  const focusGrid = vi.fn()
+  mounted = mountChromePart(Chrome, {}, { actions: { focusGrid } })
+  const file = mounted.target.querySelector<HTMLElement>('.ribbon-tabs [aria-haspopup="menu"]')!
+  file.focus()
+  click(file)
+  await tick()
+  expect(file.getAttribute('aria-expanded')).toBe('true')
+  keydown(document.activeElement!, { key: 'Escape' })
+  await tick()
+  expect(file.getAttribute('aria-expanded')).toBe('false')
+  expect(focusGrid).not.toHaveBeenCalled()
+  keydown(file, { key: 'Escape' })
+  expect(focusGrid).toHaveBeenCalledTimes(1)
+})
+
 it('a choice from a ribbon menu gives the focus to the grid', async () => {
   const focusGrid = vi.fn()
   mounted = mountChromePart(Chrome, {}, { actions: { focusGrid } })
@@ -134,6 +150,27 @@ it('a choice from a ribbon menu gives the focus to the grid', async () => {
   click(colour)
   await tick()
   expect(focusGrid).toHaveBeenCalledTimes(2)
+})
+
+it('the function list of Insert Function is one Tab stop that takes the arrow keys', () => {
+  mounted = mountChromePart(
+    InsertFunctionDialog,
+    { initialCategory: 'All' },
+    { actions: { activeCell: () => 'A1', listFunctions: () => [] } },
+  )
+  const list = mounted.target.querySelector<HTMLElement>('[role="listbox"]')!
+  expect(list.getAttribute('aria-label')).toBe('Insert Function')
+  const rows = [...list.querySelectorAll<HTMLElement>('[role="option"]')]
+  expect(rows.length).toBeGreaterThan(5)
+  const stops = () => rows.filter((row) => row.tabIndex === 0)
+  expect(stops()).toEqual([rows[0]])
+  rows[0]!.focus()
+  keydown(rows[0]!, { key: 'End' })
+  flushSync()
+  expect(stops()).toEqual([rows.at(-1)])
+  keydown(rows.at(-1)!, { key: 'Enter' })
+  flushSync()
+  expect(rows.at(-1)!.getAttribute('aria-selected')).toBe('true')
 })
 
 it('the dropdowns of Insert Function, Sort and PivotTable say what they are for', () => {

@@ -132,6 +132,9 @@ export interface Op {
 /** text outside the body that findReplace does not change, named for the model */
 export interface FindPlace {
   name: string
+  /** the Find panel's name for it; null for what a person does not see as text (a description) */
+  kind:
+    'header' | 'footer' | 'footnote' | 'endnote' | 'comment' | 'textBox' | 'chart' | 'field' | null
   text: string
 }
 
@@ -167,8 +170,6 @@ export interface OpContext {
   contentWidthPx?: (blockIndex: number) => number | null
   /** the opened file's w14:paraId by docxIndex, for { id } targets (docs/spec/agent-editors.md, Docs block ids) */
   paraIdOf?: ParaIdLookup
-  /** headers, footers, notes and comments, for findReplace over the whole document */
-  outsideBody?: () => FindPlace[]
 }
 
 export interface OpResult {

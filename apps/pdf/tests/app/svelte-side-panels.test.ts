@@ -56,6 +56,7 @@ function setup(component: typeof LeftPanel = LeftPanel) {
   flushSync();
   return within(target);
 }
+const focusedElement = () => document.activeElement as HTMLElement;
 async function open(pages = 1) {
   await documentStore
     .getState()
@@ -179,6 +180,73 @@ it('PDF comments from the keyboard: the comment is a button that selects it and 
   fireEvent.keyDown(comment, { key: 'F2' });
   flushSync();
   expect(ui.getByTestId('comment-editor')).toHaveFocus();
+});
+
+// docs/spec/accessibility.md, Keyboard: a press never loses the focus
+it('PDF comments keep the keyboard focus after Escape, a reply and a deletion', async () => {
+  await open();
+  const doc = documentStore.getState().doc!;
+  for (const name of ['first', 'second'])
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.SQUARE,
+      name,
+      contents: name,
+      rect: { left: 20, bottom: 20, right: 80, top: 80 },
+    });
+  documentStore.getState().bump();
+  const stage = document.createElement('div');
+  stage.tabIndex = 0;
+  stage.dataset.testid = 'page-stage';
+  document.body.append(stage);
+  const ui = setup();
+  fireEvent.click(ui.getByTestId('panel-comments'));
+  flushSync();
+  const idle = () => waitFor(() => expect(uiStore.getState().busy).toBeNull());
+  const row = (index: number) => within(ui.getByTestId(`comment-0-${index}`));
+
+  fireEvent.keyDown(ui.getByRole('button', { name: 'first' }), { key: 'F2' });
+  flushSync();
+  const field = ui.getByRole('textbox', { name: 'Comment' });
+  fireEvent.input(field, { target: { value: 'given up' } });
+  fireEvent.keyDown(field, { key: 'Escape' });
+  await waitFor(() => expect(ui.getByRole('button', { name: 'first' })).toHaveFocus());
+
+  row(0).getByRole('button', { name: 'Reply' }).click();
+  flushSync();
+  fireEvent.keyDown(ui.getByRole('textbox', { name: 'Write a reply…' }), { key: 'Escape' });
+  await waitFor(() => expect(row(0).getByRole('button', { name: 'Reply' })).toHaveFocus());
+  row(0).getByRole('button', { name: 'Reply' }).click();
+  flushSync();
+  const reply = ui.getByRole('textbox', { name: 'Write a reply…' });
+  fireEvent.input(reply, { target: { value: 'Agreed' } });
+  fireEvent.keyDown(reply, { key: 'Enter' });
+  await waitFor(() => expect(ui.getByText('Agreed')).toBeInTheDocument());
+  await idle();
+  await waitFor(() => expect(row(0).getByRole('button', { name: 'Reply' })).toHaveFocus());
+
+  // the last comment: by the keyboard the one before it takes the focus, by the mouse the page
+  const press = (index: number, keyboard: boolean) => {
+    const button = row(index).getAllByRole('button', { name: 'Delete' }).at(-1)!;
+    // jsdom does not tell the keyboard's focus from the mouse's
+    const matches = button.matches.bind(button);
+    vi.spyOn(button, 'matches').mockImplementation((selector) =>
+      selector === ':focus-visible' ? keyboard : matches(selector),
+    );
+    button.focus();
+    button.click();
+  };
+  press(1, true);
+  await waitFor(() => expect(ui.queryByRole('button', { name: 'second' })).toBeNull());
+  await idle();
+  await waitFor(() => expect(ui.getByTestId('comments-panel')).toContainElement(focusedElement()));
+  // the key still held presses nothing there, a new press does
+  const passes = (repeat: boolean) => fireEvent.keyDown(focusedElement(), { key: 'Enter', repeat });
+  expect(focusedElement()).toHaveAccessibleName('Delete');
+  expect([passes(true), passes(false)]).toEqual([false, true]);
+  press(0, false);
+  await waitFor(() => expect(ui.queryByRole('button', { name: 'first' })).toBeNull());
+  await idle();
+  await waitFor(() => expect(stage).toHaveFocus());
 });
 
 it('PDF field properties edit names and flags and show the restored value after undo', async () => {

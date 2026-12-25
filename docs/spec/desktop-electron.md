@@ -871,7 +871,7 @@ domain" for this request, and AGENTS.md says so.
   `<package URL>.minisig` and the addon checks the downloaded file against the public key
   compiled into it and the version the feed offered (`updatesVerify`, `minisign-verify`);
   only a valid signature leads to an install. A signature left from an earlier run is deleted
-  before the new one is fetched. A missing or bad signature deletes the checked file and its signature, logs it, shows
+  before the new one is fetched. A missing or bad signature deletes the checked file, the download it was copied from and its signature, logs it, shows
   the failure in the dialog and never installs. electron-updater's own SHA-512 check stays
   as a second check. A development run (not packaged) takes another public key from
   `GLADOFFICE_UPDATE_PUBLIC_KEY`, for the end-to-end test; a packaged app never does.
@@ -1043,7 +1043,8 @@ of FUSE, starts its new version unpacked too`, `an AppImage in a folder it canno
 the download page, before anything is downloaded`, `a new AppImage that cannot be put beside the installed one offers the download
 page and quits nothing`, `without room for the new AppImage, or in a sticky folder where another
 account owns the file, nothing is downloaded`, `a version that could not be installed is only
-offered by hand, after a restart too, and a newer one installs again`, `an update that waited when
+offered by hand, after a restart too, and a newer one installs again`, `a refused AppImage leaves
+the cache too, and never takes the installed one’s place`, `an update that waited when
 the computer was shut down is not downloaded again, and its download goes once installed`, `a verified package cleaned away meanwhile is downloaded again, and
 one a crash left is deleted at start`.
 Installer (`scripts/file-associations.test.mjs`): `the installer opens the app after a first

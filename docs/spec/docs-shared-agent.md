@@ -110,7 +110,11 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   comments and bookmarks stay, and Track Changes records it:
   `keeps notes, comments, bookmarks and struck text, and with tracking can be rejected`
   (`docx-track-ops.test.ts`). Slides and Design have no such command: their Uppercase button
-  is a style, `textTransform` in the design ops.
+  is a style, `textTransform` in the design ops. Shift+F3 and
+  the menu change every selected cell of a table and keep the cells selected; the op, which knows
+  a cell selection by its first cell only, refuses one, as `findReplace` does:
+  `changes every cell of a selected table column, and keeps the cells selected`,
+  `changeCase refuses a selection of several table cells and changes nothing`.
 - `insert_break {blockIndex, kind, afterText?}`: Layout › Breaks (page, column, text
   wrapping) and Shift+Enter (line) at the spot `insert_footnote` also uses, with the
   Track Changes recorder on for tracked runs.
@@ -199,14 +203,20 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
 - Numbered headings (2026-12-24). A heading that has its number from its style is a list item
   in the editor's document (`docListItem`), as Word numbers it like one. Whoever asks whether a
   block is a heading, and of which level, asks `headingLevelOf` (`editor/headings.ts`), which
-  knows the styles; no other code compares node types for it. So such a block is a heading in
+  knows the styles; no other code compares node types for it. A numbered paragraph's own outline
+  level (`w:outlineLvl`, the list item's `outlineLevel`) wins over its style's, and 9 there is body
+  text; it stays with the paragraph in a save, and so do the paragraph's other properties
+  (`with an own outline level keeps its other properties when it is centred or split`). Promote and
+  Demote replace it by the style of the new level (`takes the level Promote and Demote give it, also
+over one of its own`). So such a block is a heading in
   the assistant's reads (`<h2>`, without its number, which comes from the style), in targets
   (`nodeType: 'docHeading'` and `headingLevel` match it, `docListItem` does not; `withBlockIndexes`
   resolves both), in `insertToc`, in `docs read` (`type: "heading"` with `level`, and `list`
   besides) and in `docs check`. List ops leave it alone, as every heading, and a rewrite of the
   block keeps its node, style and number. On the page it has `role="heading"` and `aria-level`,
   by which the PDF finds its bookmarks.
-  Acceptance: `apps/docs/tests/numbered-headings.test.ts` and
+  Acceptance: `apps/docs/tests/numbered-headings.test.ts` (`takes the paragraph's own outline level
+before the style's, also after an edit and a save`) and
   `packages/cli/tests/docx-numbered-headings.test.ts`.
 - Lists (apply_ops, 2026-12-01; see List numbering below). Levels are 0-based (0 = the
   top level), as `docs read` shows `list.level`:
@@ -674,10 +684,12 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   `replaceBlocks refuses to drop a note, a comment or a tracked change, and names them`,
   `a tracked rewrite leaves another author's deletion theirs`,
   `an untracked table rewrite refuses when one of two changes by one author would go`.
-- `findReplace` without a target changes body text only. Its answer (and its refusal, when
-  the body holds no match) names the headers, footers, notes, comments and protected blocks
-  where the text is still found:
-  `findReplace over the whole document names where matches remain`.
+- `findReplace` without a target also changes headers, footers, notes and text boxes, by the
+  code of the panel's Replace All (docs-navigation-ui.md); one with a target changes the body
+  only. Its answer (and its refusal, when nothing matched) names the comments, protected blocks
+  and other places where the text is still found:
+  `findReplace over the whole document also changes headers, notes and text boxes, and names what stays`,
+  `the assistant's findReplace without a target does the same, and says where the text stays`.
   In a deck, `remaining` names speaker notes, charts and SmartArt
   (`packages/cli/tests/slides-ops-core.test.ts`):
   `findReplace names the notes and charts where the text is still found`.

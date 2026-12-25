@@ -58,5 +58,6 @@ export default {
   scNote: 'ملاحظة',
   scSheet: 'ورقة جديدة',
   scCommandSearch: 'البحث عن الأوامر',
+  scOpenMenu: 'فتح القائمة',
   scRegions: 'التنقّل بين الشريط العلوي والمحرر',
 } satisfies Record<keyof typeof en, string>

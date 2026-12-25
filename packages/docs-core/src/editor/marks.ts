@@ -444,6 +444,8 @@ export const RprChangeMark = Mark.create({
       old: { default: null as Record<string, unknown> | null, rendered: false },
       /** the previous w:rPr as recorded */
       oldRPr: { default: null as string | null, rendered: false },
+      /** another author's change this one was made over, and the format it gave */
+      over: { default: null as Record<string, unknown> | null, rendered: false },
     }
   },
   parseHTML() {

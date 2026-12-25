@@ -291,7 +291,14 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   limit, so a slow but working connection shows the moving download bar, not a failure.
   A download that keeps dropping ends in the editor or in the failure panel. The
   converter gives up after 3 minutes without a progress report and shows Cancel
-  meanwhile (architecture.md, Heavy files on use). A command whose code loads on use and
+  meanwhile (architecture.md, Heavy files on use). What the page draws by itself, a chart's plot
+  in Docs or the preview of a changed style, has no command to repeat: its code is asked for again
+  when the browser says it is online or the page is shown again; a hidden page asks nothing, and closing
+  the document ends it; meanwhile a chart shows its values (`a chart whose drawing does not load shows
+its values`) (`loadUntilThere`,
+  `packages/docs-core/src/editor/load-until-there.ts`; `a part that did not arrive is asked for
+again once %s`; `a chart opened while the connection is gone gets its plot once it is back`,
+  `apps/docs/tests/chart-caption-render.test.ts`). A command whose code loads on use and
   fails to load (offline before it was cached) replaces its "Exporting…" or "Printing…" with
   the failure (`an HTML, EPUB or images export whose code fails to load says it failed`,
   `apps/docs/tests/file-export-load-failure.test.ts`; Sheets' Page Layout, Print and Export
@@ -996,7 +1003,7 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   - the page's own copy of the engine's parser (`docx-engine/src/parse.ts`) and JSZip
     (2026-12-24, about 100 KB). The parse worker reads every opened file and makes and reads
     every new document (`parseBlankOffThread`, `renderer/parse-off-thread.ts`); the page parses
-    only when the worker cannot, through `renderer/engine-on-use.ts`, which is in `docs-text`
+    only when the worker cannot, or for a new document while the worker still reads a file, through `renderer/engine-on-use.ts`, which is in `docs-text`
     and so comes while idle and is in the offline copy. When it cannot load, the open fails with
     the worker's own reason. The small helpers of large engine modules that the opening calls
     (`glad/drawing-images.ts`, `glad/field-code.ts`, `glad/page-helpers.ts`) get instances of those
@@ -1004,6 +1011,7 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     (`apps/web/config/engine-slices.ts`), as upstream's text does not move to other files.
     Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`,
     `a module variable is a let, or a const that starts empty` (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
+    `a new document does not wait for a file the worker still reads`,
     `a new document is made on the page after a worker crash, which loses a file`, `a file the
 worker refuses shows the worker's reason when the page's parser cannot load`
     (`apps/docs/tests/parse-off-thread.test.ts`);
@@ -1389,9 +1397,11 @@ preview worker, within its gzip budget`.
   editor's sources. A string that cannot hold a `$` (a number, an id we make) may stay with a
   comment `replacement-ok: <reason>` on the call's line or the one before. Uses older than the
   check are counted per file in `tools/replacements-allowlist.json`; a count may only fall.
+  Upstream's text that an `if (GLAD)` hook leaves idle (UPSTREAM.md) is not read.
   Acceptance, `tools/tests/check-replacements.test.mjs`:
   `a replacement that is a variable or a filled template is refused`,
   `a function, a plain literal or an allow comment with a reason is fine`,
+  `only what a hook of ours always leaves idle is passed over`,
   `the counts of older uses may only fall`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
@@ -1494,6 +1504,7 @@ library controls are links to the library route that handle only a plain click`
   `the lines of ours that an update took away are listed`,
   `an export of src/glad that no source uses any more fails the check`,
   `an update keeps both sides where they do not meet, and records the new commit`,
+  `an update shows what upstream changed in the text that ours replaces`,
   `the first vendor commit changes no file and is an ancestor afterwards`,
   `licence headers compare an engine with its vendor commit, not with the clone base`.
 - **Home-folder paths** (push-day rehearsal, 2026-12-14). No tracked text file names a
@@ -1724,7 +1735,9 @@ load`). The shell loads it on first use (the image editor's
   list; so the value of a recovery copy in parts lies in `settings` too, under `[key]`. That tab
   lists a file in parts and says that it cannot be read when opened or renamed; it does not see a
   recovery copy in parts. What it stores itself is whole, and counts as the newer one here. The
-  parts of a file it removes stay until this version stores or removes a file of that id.
+  parts of a file it removes or stores whole are swept once after each start, in idle time and in
+  one transaction (`sweep`); a recovery copy whose value in `settings` is still there stays, as
+  nothing tells that such a tab removed it.
   Reading goes by each part's own length, so the size may change.
   Storing copies each part, so a save and a recovery copy of more than 4 MiB make no snapshot
   either: whoever hands such a file over leaves its bytes unchanged (an editor's capture is a new
@@ -1734,7 +1747,8 @@ load`). The shell loads it on first use (the image editor's
   busy machine, below the 100 ms that a task may take here.
   Acceptance: `stores and reads a large file in parts, one short task each, as one value`, `reads
 a file stored in parts of another size`, `a tab from before parts lists what it can read, and the
-copy it stores is the newer one`, `a removed file leaves the recovery copy in parts of the same
+copy it stores is the newer one`, `the parts of a file an older tab removed or stored whole are
+swept, and no others`, `a removed file leaves the recovery copy in parts of the same
 document`, `a large file whose buffer is given away while it is
 stored is not stored`, `a large recovery copy is compared part by part, and only an equal one is
 removed` (`packages/platform/tests/storage.test.ts`), `a file over 4 MiB is stored in parts and opens
@@ -1753,7 +1767,7 @@ kept for recovery without a copy of its bytes` (`packages/platform/tests/platfor
   load the folder is read again and packed on the page; a listing that fails is made again on the
   page, whose error has its own class; a compare whose worker fails is made on the page. A listing
   is whole or it failed: the first read that fails ends it, in the worker and on the page
-  alike, and nothing half read is opened or replaces the stored copy. The writes of a folder save still run on the page.
+  alike, and nothing half read is opened or replaces the stored copy.
   Acceptance: `a manifest that comes late never opens a folder half read, nor replaces its copy
 so`, `a Save after an open that fell back to the copy removes no file on disk`
   (`apps/web/tests/folder-late.test.ts`), `a manifest that cannot be read once is no manifest that
@@ -1766,6 +1780,25 @@ crashes on them` (`packages/platform/tests/platform-folders.test.ts`), `a folder
 the page when the worker cannot load, and its entries are asked for again`
   (`apps/web/tests/folder-work.test.ts`), `a folder whose worker fails is read again and packed on
 the page` (`packages/platform/tests/platform-folders.test.ts`).
+- **Saving into a package folder** (the same worker; `writeFolderHandle`): the worker unpacks the
+  bytes to save, compares the folder on disk with what the tab last read or wrote (packages of the
+  same bytes are found equal on the page, without a copy), and makes the format's two checks: what
+  the previous package owns, and why the reader would refuse the folder as the save leaves it. Only
+  then does the page write, file by file, so a worker that fails has written nothing, and each part
+  it fails is done on the page. The bytes are unpacked before the look at the disk (shell.md, A
+  file changed on disk), but the format's checks come between that look and the first write, and
+  they wait for any other folder's job in the one worker: a change on disk in that time is not
+  noticed. A worker whose script neither loads nor fails holds each job for the 60 s load allowance
+  before the page does it. An audio project is unpacked on the
+  page: its sounds are views of the bytes. Longest time the page was held in one Save in Chromium on
+  a busy machine, before and after (2026-12-25, a folder in memory): a design of 400 pictures, 80 MB,
+  0.28 to 0.45 s and 0.10 to 0.18 s; a document of 1,106 entries with 420 pictures, 98 MB, 0.8 to
+  0.9 s and 0.07 to 0.14 s; a 0.7 MB workbook 1.2 to 1.5 s and 0.02 s. Acceptance: `a folder Save is
+unpacked, compared and checked in the worker, and writes what the page writes`, `an unchanged folder
+is not copied to the worker to be compared`, `a folder changed on disk while the worker unpacks a
+Save is not written over`, `a folder the worker finds the reader would refuse is left as it was`, `a
+check in the worker that cannot read a file gives the reason the page gives`
+  (`apps/web/tests/folder-work.test.ts`).
 
 The work is the same code the page ran: the same bytes, the same document, the same
 errors. A worker's error comes back with its name and message, so the user sees the same
@@ -1960,7 +1993,8 @@ refused` (`tools/tests/check-composing.test.mjs`). The AI panel's Escape (it sto
   and prints nothing. Docs matches its other shortcuts the same way (`shortcutCode`,
   `@gladoffice/docs-core/commands`): `+ = - / [ ]` by the sign the layout types (German has `-` on
   the US slash key and `+` on the bracket's), the digits it uses and all other keys by their place,
-  and a place that types a letter is never a sign (Dvorak's V is on the full stop). On a Hebrew
+  and a place that types a letter is never a sign (Dvorak's V is on the full stop); a comma or full
+  stop on a letter's place, as on Dvorak's W and E, is that sign. On a Hebrew
   layout the W place, and on a Greek one the Q place, type punctuation, so those two have no
   letter there. Acceptance: `a shortcut letter is the one the layout types, on AZERTY and Dvorak
 too`, `a layout without Latin letters, and Option on macOS, give the letter by its place`, `a key

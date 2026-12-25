@@ -751,6 +751,8 @@ export interface Platform {
      * unsaved work, none that may be the only copy (docs/spec/shell.md, Recent files).
      */
     limitCopies?(bytes: number, inUse: ReadonlySet<string>): Promise<void>
+    /** Remove what an older app's tab left of large files it removed (docs/spec/quality.md). */
+    sweep?(): Promise<void>
     /** Drop files from the recent list, with the copies and handles kept for them. */
     forget(ids: string[]): Promise<void>
     /** How the save of `id` went; read once: the result, a full copy of the bytes, is dropped */
@@ -973,4 +975,6 @@ export interface PlatformStorage {
     keysOf: StoreName[],
     plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
   ): Promise<void>
+  /** Remove the parts of values that a tab from before parts removed or stored whole. */
+  sweep?(): Promise<void>
 }

@@ -355,7 +355,7 @@ describe('the audio project file', () => {
     await vi.waitFor(() => expect(ui.host.querySelector('.au-labels')).not.toBeNull())
     click('toolbar.exportLabels')
     await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalled())
-    await vi.waitFor(() => expect(ui.host.textContent).toContain('cannot hold language'))
+    await vi.waitFor(() => expect(ui.host.textContent).toContain('written without language'))
     const files = unzipSync(vi.mocked(ctx.exportFile).mock.calls[0]![0].bytes)
     expect(readSoundTags(files['01 Intro.wav']!).meta).toEqual({ title: 'Talk' })
   })
@@ -365,7 +365,7 @@ describe('the audio project file', () => {
     await open(await projectFile({ title: 'Talk', source: 'https://example.com/talk' }))
     const saved = await ui.handle!.save({ format: 'wav' })
     expect(readSoundTags(saved.bytes).meta).toEqual({ title: 'Talk' })
-    expect(saved.notices?.join(' ')).toContain('cannot hold source')
+    expect(saved.notices?.join(' ')).toContain('written without source')
   })
 })
 

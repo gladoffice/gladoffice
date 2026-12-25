@@ -5,6 +5,7 @@ import { insertNoteRef } from '@gladoffice/docs-core/ai/note-ops'
 import { rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
+import { notesPart } from './helpers/notes'
 
 const p = (inner: string) => `<w:p>${inner}</w:p>`
 const textOf = (xml: string) => xml.replace(/<[^>]*>/g, '')
@@ -15,7 +16,7 @@ const SYMBOL = '<w:sym w:font="Symbol" w:char="F02A"/>'
 
 it('a custom footnote mark stays when its paragraph is edited, and takes no number', async () => {
   const custom = ' w:customMarkFollows="1"'
-  const body = p(
+  const bodyXml = p(
     run('A') +
       note(2, custom, '<w:t>†</w:t>') +
       run('B') +
@@ -24,7 +25,7 @@ it('a custom footnote mark stays when its paragraph is edited, and takes no numb
       note(4),
   )
   const { xml } = saved(
-    await editAndSave(body, (editor) => {
+    await editAndSave({ bodyXml, ...notesPart('footnote', [2, 3, 4]) }, (editor) => {
       const marks = [...editor.view.dom.querySelectorAll('sup.doc-note-ref')]
       expect(marks.map((mark) => mark.textContent)).toEqual(['†', '*', '1'])
       insertNoteRef(editor, 'footnote', '9', after(editor, 'A'))

@@ -5,7 +5,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { strToU8 } from 'fflate'
 import { createPlatform } from '../src/platform'
 import type { BrowserFileHandle, OfficeFile, Platform } from '../src/types'
-import { fsaDirectory, packPackage, unpackPackage, writePackageFolder } from '../src/package-folder'
+import {
+  fsaDirectory,
+  packPackage,
+  unpackPackage,
+  writeFolderHandle,
+  writePackageFolder,
+} from '../src/package-folder'
+import { assertFolderUnchanged } from '../src/folder-changes'
+import type { PackageFormat } from '../src/package-entries'
+import { packageFormat, setFolderWork } from '../src/package-formats'
 import { assertWritableTarget } from '../src/write-guard'
 import { fsaHandle } from './fsa-memory'
 import { MemoryStorage } from './memory-storage'
@@ -428,6 +437,29 @@ describe('a package folder on a slow drive, opened from Recent files', () => {
     expect(await recent((await changed(100, 3)).id)).toBe('monday')
   })
 
+  it('a folder whose listing is asked for again opens from its copy without a second wait', async () => {
+    const format = (await packageFormat(DOC))!
+    // as the app's worker: a listing that failed there is made again on the page
+    const twice: PackageFormat = {
+      ...format,
+      listedEntries: (listing) =>
+        format.listedEntries(listing).catch(() => format.listedEntries(listing)),
+    }
+    setFolderWork(async () => ({
+      format: () => twice,
+      unpack: async (bytes) => unpackPackage(bytes),
+      pack: async (files) => packPackage(files),
+      same: async () => false,
+    }))
+    try {
+      const { id, asked } = await changed(0, 2)
+      expect(await recent(id)).toBe('monday')
+      expect(asked()).toBe(3)
+    } finally {
+      setFolderWork(undefined)
+    }
+  })
+
   it('a folder given up is read no further', async () => {
     const { id, asked } = await changed(1000)
     const giveUp = new AbortController()
@@ -473,5 +505,23 @@ describe('a package folder changed on disk', () => {
     expect(await body()).toBe('theirs\n')
     await platform.files.save(mine, { base: again.bytes, replace: true })
     expect(await body()).toBe('mine\n')
+  })
+
+  it('a Save looks once more right before its first write', async () => {
+    const folder = fsaHandle('Report.gladdoc')
+    const dir = fsaDirectory(folder)
+    await writePackageFolder(dir, unpackPackage(zip('one\n')))
+    const save = (theirs: string) =>
+      writeFolderHandle(folder, zip('mine\n'), async () => {
+        const look = await assertFolderUnchanged(folder, [zip('one\n')])
+        // another program saves while the save is planned
+        await dir.write('body.gdt', strToU8(theirs))
+        return look
+      })
+    await expect(save('theirs\n')).rejects.toMatchObject({ code: 'changed-on-disk' })
+    expect(new TextDecoder().decode(await dir.read('body.gdt'))).toBe('theirs\n')
+    await dir.write('body.gdt', strToU8('one\n'))
+    await save('one\r\n')
+    expect(new TextDecoder().decode(await dir.read('body.gdt'))).toBe('mine\n')
   })
 })

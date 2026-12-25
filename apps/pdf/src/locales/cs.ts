@@ -223,6 +223,8 @@ export default {
   'dialogs.error.title': 'Něco se nepovedlo',
   'dialogs.error.invalidFile': '„{name}“ není platný soubor PDF.',
   'dialogs.error.unsupportedSecurity': '„{name}“ používá nepodporovaný bezpečnostní modul.',
+  'dialogs.error.unsupportedKey':
+    'Toto digitální ID používá nepodporovaný klíč. Použijte ID s klíčem RSA.',
   'dialogs.error.outOfMemory':
     'Soubor „{name}“ je příliš velký pro otevření s dostupnou pamětí. Zavřete ostatní karty a zkuste to znovu.',
   'dialogs.error.tooLarge':
@@ -789,6 +791,9 @@ export default {
   'convert.pageProgress': 'Stránka {page} z {total}',
   'convert.scannedNotice':
     'Většina stránek jsou naskenované obrázky, takže v novém souboru zůstanou obrázky. Nejprve spusťte OCR, abyste získali upravitelný text.',
+  'convert.pagesAsImages': 'Převedeno na obrázky, nikoli na upravitelný text: strana {pages}',
+  'convert.pagesLeftOut':
+    'Nepřevedeno na buňky: strana {pages}. Pokud je stránka naskenovaná, nejprve spusťte OCR.',
   'convert.noImages': 'Nenalezeny žádné obrázky',
   'imageTools.crop': 'Oříznout obrázek',
   'imageTools.cutout': 'Odstranit pozadí',

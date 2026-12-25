@@ -4,6 +4,7 @@
 // differ do the new bytes take the place of the original's.
 import { decodeEntities } from '../parse-xml-text'
 import { attrsOfTag, closeOf, splitElement, tokens } from './block-revision-xml'
+import { withDropdownText } from './dropdown-text'
 import { firstElement } from './values'
 
 /** an element round some of the text: a tracked change, a link, a control, a run, its text */
@@ -41,6 +42,8 @@ export function itemsOf(xml: string): Item[] {
   const items: Item[] = []
   let path: readonly Frame[] = []
   const names = new Map<string, string>()
+  /** the begin of each field open here, '' once its separate has come */
+  const fields: string[] = []
   const add = (text: string, key = '', mark?: string) => items.push({ xml: text, path, key, mark })
   const toks = tokens(xml)
   for (let i = 0; i < toks.length; i++) {
@@ -109,7 +112,19 @@ export function itemsOf(xml: string): Item[] {
       add(whole, `char${BREAKS[attrs['w:type']!] ?? (attrs['w:clear'] ? '\u001e' : '\n')}`)
     else if (CHARS[name]) add(whole, `char${CHARS[name]}`)
     else if (SHOWN_CHOICE.test(whole)) add(whole, 'w:drawing')
-    else add(whole, SILENT.test(name) ? '' : name + (attrs['w:fldCharType'] ?? ''))
+    else {
+      const type = attrs['w:fldCharType']
+      if (type === 'begin') fields.push(whole)
+      else if (type === 'separate') fields.splice(-1, 1, '')
+      const begin = type === 'end' && fields.pop()
+      // Word leaves out the separate of a form field and a list's chosen entry, the writer does not
+      if (begin) {
+        add('', 'w:fldCharseparate')
+        const [, chosen = ''] = /<w:t>([^<]*)/.exec(withDropdownText(begin)) ?? []
+        for (const char of decodeEntities(chosen)) add('', `char${char}`)
+      }
+      add(whole, SILENT.test(name) ? '' : name + (type ?? ''))
+    }
     i = last
   }
   return items
@@ -273,9 +288,25 @@ function strayParts(items: readonly Item[]): Item[] {
   })
 }
 
+/** each piece of the original with what the writer made of it: a drawing by its kind, as a chart is
+ * not in the editor's model, and by its number where the writer kept those */
+function readPairs(own: readonly Item[], was: readonly Item[]) {
+  const nameOf = ({ key, xml }: Item, re: RegExp) =>
+    /^(?:w:drawing|mc:AlternateContent)$/.test(key) ? `${key} ${re.exec(xml)?.[0]}` : key
+  const kind = (item: Item) => nameOf(item, /<a:graphicData\b[^>]*/)
+  const number = (item: Item) =>
+    kind(item) + nameOf(item, /<wp:docPr\b[^>]*?\bid="[^"]*"/).replace(/^.*\s/, ' ')
+  const numbers = new Set(own.map(number))
+  return pairs(
+    keyed(own),
+    keyed(was),
+    was.every((item) => numbers.has(number(item))) ? number : kind,
+  )
+}
+
 /** each piece of the original by the one the writer made of it; null when they cannot be told */
 function reading(inner: string, own: readonly Item[], was: readonly Item[]) {
-  const wasOf = pairs(keyed(own), keyed(was), kindOf)
+  const wasOf = readPairs(own, was)
   const read = new Set(wasOf.values())
   const told =
     written(own) === inner &&
@@ -321,7 +352,7 @@ export function overParagraph(
   const [, pPr, isInner] = partsOf(now)
   const [own, was, is] = [itemsOf(inner), itemsOf(partsOf(opened ?? now)[2]), itemsOf(isInner)]
   const [wasMarks, isMarks] = [marksOf(was), marksOf(is)]
-  const wasOf = pairs(keyed(own), keyed(was), kindOf)
+  const wasOf = readPairs(own, was)
   const read = new Set(wasOf.values())
   const seen = objects(was).every((item) => read.has(item))
   const stray = new Set(strayParts(own))
@@ -377,6 +408,8 @@ export function typedParagraph(
   original: string,
   text: string,
   write: (text: string) => string,
+  /** the comments that go */
+  cut: ReadonlySet<string> = new Set(),
 ): string {
   const [open, pPr, inner] = partsOf(original)
   const own = itemsOf(inner)
@@ -388,8 +421,12 @@ export function typedParagraph(
     /^(?:$|char)/.test(key) || (UNSEEN.test(key) && !(isWhole && /^(?:code|w:fldChar)/.test(key)))
   const texts = new Set(own.filter(isChar).flatMap((item) => item.path))
   const held = (frame: Frame) => /^w:(?:sdt|fldSimple)$/.test(frame.name) && texts.has(frame)
+  const isCut = ({ mark = '' }: Item) =>
+    mark.startsWith('w:comment') && cut.has(mark.replace(/.*:/, ''))
   const items: Item[] = own.flatMap((item) =>
-    stays(item.key) ? [{ ...item, path: item.path.filter((frame) => !held(frame)) }] : [],
+    stays(item.key) && !isCut(item)
+      ? [{ ...item, path: item.path.filter((frame) => !held(frame)) }]
+      : [],
   )
   const [chars, now] = [items.filter(isChar), [...text]]
   let [from, tail] = [0, 0]

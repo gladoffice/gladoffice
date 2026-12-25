@@ -19,7 +19,7 @@ import {
   type FieldType,
   type FormField,
 } from '@/engine/pdfium/forms';
-import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
+import { exportXfdf, importFormData } from '@/engine/forms/xfdf';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { onPages } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
@@ -40,7 +40,6 @@ import {
   type ScriptOutcome,
 } from '@/engine/forms/scripts';
 import { rangeAlert } from '@/engine/forms/sandbox';
-import { getFormScriptRunner } from '@/engine/forms/scriptRunner';
 import { t } from '@/app/i18n.svelte';
 import { addSignatureField } from '@/engine/sign/placeholder';
 import { getPlatform } from '@/platform';
@@ -203,9 +202,13 @@ function hintAvailableScripts(): void {
   }
 }
 
+/** Loaded on use, with the worker it names: scripts run only once the user allows a document's. */
+const scriptRunner = async () =>
+  (await import('@/engine/forms/scriptRunner')).getFormScriptRunner();
+
 /** Recalculate after a bulk change when the user enabled this document's scripts. */
 async function recalculate(doc: PdfDocument): Promise<ScriptOutcome | null> {
-  return documentStore.getState().formScripts ? runCalculations(doc, getFormScriptRunner()) : null;
+  return documentStore.getState().formScripts ? runCalculations(doc, await scriptRunner()) : null;
 }
 
 /** A rejected or stale field commit never adds a history entry. */
@@ -252,7 +255,7 @@ async function applyFieldValue(
       const typed = typedValue(doc, pageIndex, index, value);
       if (!captured.formScripts) setFieldValue(doc, pageIndex, index, typed);
       else {
-        outcome = await commitFieldValue(doc, pageIndex, index, typed, getFormScriptRunner());
+        outcome = await commitFieldValue(doc, pageIndex, index, typed, await scriptRunner());
         if (!outcome.accepted) throw new DocumentOpCancelled();
       }
     },
@@ -484,13 +487,14 @@ export const formActions = {
     return (await getPlatform().saveAs(name, new TextEncoder().encode(xml), [XFDF_FILTER])).ok;
   },
   async importXfdf(): Promise<boolean> {
-    const [file] = await getPlatform().openFiles({ filters: [XFDF_FILTER] });
+    const [file] = await getPlatform().openFiles({
+      filters: [{ name: 'XFDF, FDF', extensions: ['xfdf', 'fdf', 'xml'] }],
+    });
     if (!file) return false;
-    const xml = new TextDecoder().decode(file.bytes);
     let applied = 0;
     let outcome: ScriptOutcome | null = null;
     const ok = await runDocumentOp('import: form fields', async (doc) => {
-      applied = importXfdf(doc, xml).applied;
+      applied = importFormData(doc, file.bytes).applied;
       outcome = await recalculate(doc);
     });
     if (ok) showToast(t('forms.imported', { count: applied }), applied ? 'success' : 'info');

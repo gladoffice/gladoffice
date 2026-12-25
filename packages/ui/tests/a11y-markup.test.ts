@@ -51,14 +51,12 @@ const place = ({ file, source, element }: Found) =>
 
 const EXCEPT = {
   // the table size under the pointer, not a choice; a popover's button, whose own switches say
-  // which effect is on; the PDF editor's tabs (TODO.md, Accessibility)
-  chosen: /\/(?:ElementsPanel|EffectsPopover|QuickSignDialog)\.svelte/,
+  // which effect is on
+  chosen: /\/(?:ElementsPanel|EffectsPopover)\.svelte/,
   // the open documents' tabs have arrow keys of their own (Header.svelte)
   tabs: /\/TopBar\.svelte/,
-  // the PDF editor's ribbon (TODO.md, Accessibility)
-  names: /^apps\/pdf\//,
-  // the PDF editor's dialogs (TODO.md, Accessibility)
-  errors: /^apps\/pdf\//,
+  // named where they are used: by a label around them or the attributes handed on
+  fields: /\/(?:PasswordInput|NumberInput)\.svelte/,
 }
 
 it('a button drawn as the chosen one says that it is', () => {
@@ -89,7 +87,7 @@ it('every tab list has a name and moves with the arrow keys', () => {
   )
   expect(still.map(place).filter((at) => !EXCEPT.tabs.test(at))).toEqual([])
   const nameless = lists.filter((found) => !has(found, 'aria-label', 'aria-labelledby'))
-  expect(nameless.map(place).filter((at) => !EXCEPT.names.test(at))).toEqual([])
+  expect(nameless.map(place)).toEqual([])
 })
 
 it('an error message is announced, or has an id for its field to name it by', () => {
@@ -103,7 +101,34 @@ it('an error message is announced, or has an id for its field to name it by', ()
       !has(found, 'id') &&
       ![found.element, ...found.parents].some((element) => live(found, element)),
   )
-  expect(silent.map(place).filter((at) => !EXCEPT.errors.test(at))).toEqual([])
+  expect(silent.map(place)).toEqual([])
+})
+
+it('every field, progress bar and dialog has a name; a placeholder is none', () => {
+  const labelled = (found: Found) => {
+    // `{id}` is written without its braces in the tree
+    const bare = (value?: string) => value?.replace(/^\{(.*)\}$/, '$1')
+    const id = bare(attribute(found, found.element, 'id'))
+    return (
+      !!id &&
+      elements.some(
+        (other) =>
+          other.file === found.file &&
+          other.element.name === 'label' &&
+          bare(attribute(other, other.element, 'for')) === id,
+      )
+    )
+  }
+  const nameless = elements.filter(
+    (found) =>
+      ['input', 'textarea', 'select', 'progress', 'dialog'].includes(found.element.name) &&
+      !has(found, 'aria-label', 'aria-labelledby', 'aria-hidden', 'hidden') &&
+      // opened by a button that has the name
+      !/^(?:file|hidden)$/.test(attribute(found, found.element, 'type') ?? '') &&
+      !labelled(found) &&
+      !found.parents.some((parent) => parent.name === 'label'),
+  )
+  expect(nameless.map(place).filter((at) => !EXCEPT.fields.test(at))).toEqual([])
 })
 
 it('a tooltip is not the only name of a field', () => {

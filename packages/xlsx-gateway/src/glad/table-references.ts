@@ -21,6 +21,17 @@ export function editTableReferences(
   )
 }
 
+/** The formula with the table's name for what a person writes without it inside the table:
+ *  `[@Cost]`, `[Cost]`. Before a name or a '!' a bracket is another workbook. */
+export const withTableName = (formula: string, name: string): string =>
+  formula.replace(TOKENS, (match, table?: string, asked?: string, at?: number) =>
+    table !== undefined ||
+    asked === undefined ||
+    /^[\p{L}\p{N}_.\\!']/u.test(formula.slice(Number(at) + match.length))
+      ? match
+      : name + match,
+  )
+
 /** `asked` with `edit`'s text for each `[item]`; undefined when it is one item without brackets. */
 export const editItems = (asked: string, edit: (item: string) => string) =>
   asked.replace(/'[\s\S]/g, '').includes('[')

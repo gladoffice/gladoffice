@@ -3,7 +3,7 @@
 import {
   renameSheetInFormula,
   renameSheetInLinkTarget,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+} from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { isCellMove, type CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { SheetProtectionWish } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import type {
@@ -87,6 +87,8 @@ export interface JournalEntry {
   readonly styleReset?: boolean
   /// The mutations up to the one that gave the file's cell another value (mutationNumber).
   readonly by?: readonly number[]
+  /// The mutation that reset the style, and the style and reset from before it, for its Undo.
+  readonly reset?: Pick<JournalEntry, 'style' | 'styleReset' | 'reset'> & { readonly by: number }
 }
 
 const mutationNumbers = new WeakMap<object, number>()
@@ -98,6 +100,12 @@ export function mutationNumber(params: object): number {
   mutationNumbers.set(params, number)
   return number
 }
+/// Whether a history's `past` params are those of the mutation that runs.
+export const sameMutation = (past: object | undefined, params: unknown): boolean =>
+  !!past && mutationNumber(past) === mutationNumber(params as object)
+/// `params` stands for the mutation of `of`, which runs it.
+export const actsFor = (params: object, of: object): unknown =>
+  mutationNumbers.set(params, mutationNumber(of))
 
 export interface JournalBulkConstantFill extends WorkbookBulkConstantFill {
   readonly journalId: number
@@ -233,6 +241,8 @@ export interface EditJournal {
   /// Tables created this session; the save writes each as a new xl/tables
   /// part registered on its worksheet.
   readonly tableAdds: WorkbookTableAdd[]
+  /// The tables, by name in lower case, that lost a column or went with their deleted lines.
+  readonly cutTables: Set<string>
   /// Pivots created this session; the baked cells ride the normal cell
   /// journal, the save additionally writes native pivot parts.
   readonly pivotAdds: WorkbookPivotAdd[]
@@ -242,6 +252,9 @@ export interface EditJournal {
   /// Sheets whose filter changed; the save snapshots their live filter model
   /// instead of replaying mutations.
   readonly filterDirty: Set<string>
+  /// `sheetId table` of each filter that changed (no table: the sheet's own); the save leaves the
+  /// others as the file has them.
+  readonly filtersEdited: Set<string>
   /// Sheets whose conditional formatting changed; the save snapshots the full
   /// rule set declaratively (same recipe as filters).
   readonly cfDirty: Set<string>
@@ -361,6 +374,7 @@ export function createEditJournal(): EditJournal {
     visualAdds: [],
     visualEdits: new Map(),
     tableAdds: [],
+    cutTables: new Set(),
     pivotAdds: [],
     sparklineAdds: [],
     sheets: {
@@ -371,6 +385,7 @@ export function createEditJournal(): EditJournal {
       orderDirty: false,
     },
     filterDirty: new Set(),
+    filtersEdited: new Set(),
     cfDirty: new Set(),
     dvDirty: new Set(),
     sheetProtection: new Map(),
@@ -518,8 +533,9 @@ export function toSaveHyperlinkEdits(journal: EditJournal): WorkbookHyperlinkEdi
   return edits
 }
 
-export function recordFilterChange(journal: EditJournal, sheetId: string): void {
+export function recordFilterChange(journal: EditJournal, sheetId: string, table = ''): void {
   journal.filterDirty.add(sheetId)
+  journal.filtersEdited.add(`${sheetId} ${table}`)
 }
 
 export function recordSheetInsert(journal: EditJournal, sheetId: string, name: string): void {
@@ -601,6 +617,9 @@ export function recordSheetDuplicate(
   ]) {
     if (marks.has(sourceSheetId)) marks.add(sheetId)
   }
+  for (const key of [...journal.filtersEdited])
+    if (key.startsWith(`${sourceSheetId} `))
+      journal.filtersEdited.add(sheetId + key.slice(sourceSheetId.length))
 }
 
 /// Walks duplicate-of-duplicate chains back to a sheet that exists in the

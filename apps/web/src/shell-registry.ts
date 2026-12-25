@@ -724,11 +724,22 @@ export const kindBuild = {
         why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own) and the text a field’s font lacks (editors/pdf.md, Text in any script), out of the first open but there offline',
       },
       {
+        module: /\/apps\/pdf\/src\/engine\/(?:sign\/index|forms\/scriptRunner)\.ts$/,
+        why: 'signing and the check of signatures with node-forge, and the scripts of a form with their Worker, which most files never use, out of the first open but there offline',
+      },
+      {
         module:
           /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/(?:Bates|Batch|Measure|Compare|Crop|HeaderFooter|PageNumbers|Watermark|Background|ToImages|Print)Dialog|app\/components\/dialogs\/PageToolsHost|app\/add-files\/AddFilesDialog|web-svelte\/CjkRegionMenu)\.svelte$/,
         why: 'the dialogs with a Select (shell.md, Selects are our own), out of the first open but there offline',
       },
       colorField,
+    ],
+    workerPartsOnUse: [
+      {
+        module:
+          /\/apps\/pdf\/src\/(?:app\/document\/operations|engine\/pdfdoc\/page-tools-redaction)\.ts$/,
+        why: 'the operations the PDFium worker does, redactions among them, so a first offline one finds them',
+      },
     ],
   },
   design: {

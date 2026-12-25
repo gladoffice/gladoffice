@@ -145,6 +145,22 @@ it('a picture set not to size with the cells keeps the size it was opened with',
   }
 })
 
+it('the save leaves the ends of a picture alone while its own still give its size', async () => {
+  // the file has the end past its line
+  const f = await open({ ...over, toRowOffset: 45 * EMU_PER_PIXEL })
+  expect(f.size()).toEqual([200, 100])
+  f.sheet.hideRows(20, 2)
+  expect(keptAnchor(f.sheet, f.visual.anchor)).toBeNull()
+  // a row under it that grew with its text, and a merge or a hidden row elsewhere
+  f.sheet.setRowHeightsForced(2, 1, 70)
+  const range = { startRow: 20, endRow: 21, startColumn: 0, endColumn: 1 }
+  const hidden = (start: number) =>
+    ({ kind: 'set-rows-hidden', start, end: start, hidden: true }) as const
+  const elsewhere = [{ kind: 'merge-cells', range }, hidden(20)] as const
+  expect(keptAnchor(f.sheet, f.visual.anchor, elsewhere)).toBeNull()
+  expect(keptAnchor(f.sheet, f.visual.anchor, [...elsewhere, hidden(3)])).not.toBeNull()
+})
+
 it('a picture that sizes with the cells is smaller by hidden lines, on the screen as in print', async () => {
   const { editAs: _, ...sizes } = over
   // hidden in the file, before it is first drawn

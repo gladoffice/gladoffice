@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { Fragment, type Node as PmNode } from '@tiptap/pm/model'
-import { EditorState, type Transaction } from '@tiptap/pm/state'
+import type { Transaction } from '@tiptap/pm/state'
 import {
-  CellSelection,
   TableMap,
   addColSpan,
   removeColumn,
   removeRow,
   rowIsHeader,
-  splitCell,
   tableNodeTypes,
   type Rect,
   type TableRect,
@@ -25,6 +23,7 @@ import {
   setCellProps,
   setCellTextDirection,
   setRowProps,
+  splitGridCell,
   splitTableAtSelection,
 } from '../editor/table-ops'
 
@@ -583,18 +582,11 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     if (Number(cell.attrs.colspan) === 1 && Number(cell.attrs.rowspan) === 1) {
       throw new Error(`${op.op}: the cell at row ${rect.top} col ${rect.left} is not merged`)
     }
-    const abs = pos + 1 + cellPos
-    const state = EditorState.create({
-      doc: env.tr.doc,
-      selection: CellSelection.create(env.tr.doc, abs),
-    })
-    let applied = false
-    splitCell(state, (t) => {
-      for (const step of t.steps) env.tr.step(step)
-      applied = true
-    })
-    if (!applied)
+    const at = { row: rect.top, col: rect.left }
+    const apart = splitGridCell(table, at, Number(cell.attrs.rowspan), Number(cell.attrs.colspan))
+    if (!apart)
       throw new Error(`${op.op}: the cell at row ${rect.top} col ${rect.left} cannot be split`)
+    env.tr.replaceWith(pos, pos + table.nodeSize, apart.table)
     const widths = columnWidthsPx(table, map)
     reflowColumns(env.tr, pos, widths, pctOf(table, map, widths))
     h.markChanged(env.tr, pos, env.ctx)

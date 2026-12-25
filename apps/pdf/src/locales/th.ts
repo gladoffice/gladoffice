@@ -223,6 +223,7 @@ export default {
   'dialogs.error.title': 'เกิดข้อผิดพลาด',
   'dialogs.error.invalidFile': '"{name}" ไม่ใช่ไฟล์ PDF ที่ถูกต้อง',
   'dialogs.error.unsupportedSecurity': '"{name}" ใช้ตัวจัดการความปลอดภัยที่ไม่รองรับ',
+  'dialogs.error.unsupportedKey': 'ID ดิจิทัลนี้ใช้คีย์ที่ไม่รองรับ ใช้ ID ที่มีคีย์ RSA',
   'dialogs.error.outOfMemory':
     '"{name}" มีขนาดใหญ่เกินกว่าจะเปิดได้ด้วยหน่วยความจำที่มีอยู่ ปิดแท็บอื่นแล้วลองอีกครั้ง',
   'dialogs.error.tooLarge':
@@ -780,6 +781,9 @@ export default {
   'convert.pageProgress': 'หน้า {page} จาก {total}',
   'convert.scannedNotice':
     'หน้าส่วนใหญ่เป็นรูปภาพที่สแกน จึงยังคงเป็นรูปภาพในไฟล์ใหม่ เรียกใช้ OCR ก่อนเพื่อให้ได้ข้อความที่แก้ไขได้',
+  'convert.pagesAsImages': 'แปลงเป็นรูปภาพ ไม่ใช่ข้อความที่แก้ไขได้: หน้า {pages}',
+  'convert.pagesLeftOut':
+    'ไม่ได้แปลงเป็นเซลล์: หน้า {pages} หากหน้าใดเป็นภาพสแกน ให้เรียกใช้ OCR ก่อน',
   'convert.noImages': 'ไม่พบรูปภาพ',
   'imageTools.crop': 'ครอบตัดภาพ',
   'imageTools.cutout': 'ลบพื้นหลัง',

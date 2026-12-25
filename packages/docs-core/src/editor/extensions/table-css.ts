@@ -30,6 +30,9 @@ export const tableCellAttrs = {
     parseHTML: (cell: HTMLElement) => pasteReader.cellBorders(cell),
   },
   rawTcPr: { default: null as string | null },
+  /** the block, row and cell of the opened file it was read as (convert/cell-writer.ts) */
+  // '' for a cell made empty beside another: it has none, and nobody rewrote it
+  cellPlace: { default: null as string | null },
   /** tcPr w:cellIns/w:cellDel cell revision ({kind, author, ...} | null) */
   cellRevision: { default: null as Record<string, string> | null },
   prChange: { default: null as object | null },

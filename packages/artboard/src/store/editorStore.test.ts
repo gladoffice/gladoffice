@@ -45,7 +45,7 @@ describe('gestures and undo', () => {
     expect(store().doc).toBe(moved)
     store().undo()
     store().startCrop(a.id)
-    store().updateElements([a.id], { x: 5 }, { transient: true })
+    store().updateElements([a.id], { x: 5 })
     store().undo()
     expect(store().croppingId).toBeNull()
     expect(store().doc).toBe(before)
@@ -283,7 +283,7 @@ describe('elements & history', () => {
     store().addElements([el])
     store().beginGesture()
     for (let i = 1; i <= 25; i++) {
-      store().updateElements([el.id], { x: i * 4 }, { transient: true })
+      store().updateElements([el.id], { x: i * 4 })
     }
     store().endGesture()
     expect((findElement(store().doc.pages[0], el.id) as ShapeElement).x).toBe(100)
@@ -650,8 +650,8 @@ describe('gesture history (lazy checkpoint)', () => {
     const pastLen = store().past.length
 
     store().beginGesture()
-    store().updateElements([el.id], { x: 20 }, { transient: true })
-    store().updateElements([el.id], { x: 40 }, { transient: true })
+    store().updateElements([el.id], { x: 20 })
+    store().updateElements([el.id], { x: 40 })
     store().endGesture()
 
     expect(store().past).toHaveLength(pastLen + 1)

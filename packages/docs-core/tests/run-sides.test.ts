@@ -10,7 +10,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { buildBlankDocx, parseDocx, saveDocx, type SaveOptions } from '@gladoffice/docx-engine'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
-import { insertBlocksAfter, parseHtmlFragment } from '../src/ai/protocol'
+import { insertBlocksAfter, parseHtmlFragment, replaceBlockRange } from '../src/ai/protocol'
 import { loadMoreOps } from '../src/ai/more-op-catalog'
 import { executeOps } from '../src/ai/ops'
 import { setParagraphDirection } from '../src/editor/direction'
@@ -220,6 +220,60 @@ describe('text put in as a whole', () => {
     pasted.view.pasteHTML(`<p>${ARABIC}</p><p>${HEBREW}</p>`, new Event('paste') as ClipboardEvent)
     expect(blocks(pasted).map(latin)).toEqual([LATIN.get(ARABIC), LATIN.get(HEBREW)])
     expect(blocks(pasted).map((node) => node.attrs.bidi)).toEqual([true, true])
+  })
+
+  it('a table after a right-to-left paragraph begins at the right', () => {
+    const table = '<table><tr><td>A</td><td>B</td></tr></table>'
+    const sides = (editor: Editor) =>
+      editor.state.doc.content.content
+        .filter((node) => node.type.name === 'docTable')
+        .map((node) => node.attrs.bidiVisual)
+    const editor = blank()
+    const html = `${table}<p>${ARABIC}</p>${table}<p>English</p>${table}`
+    insertBlocksAfter(editor, 0, parseHtmlFragment(html, { bullet: '1', ordered: '2' }))
+    expect(sides(editor)).toEqual([false, true, false])
+    const beside = editorOf({
+      type: 'doc',
+      content: [{ type: 'docParagraph', attrs: { bidi: true } }],
+    })
+    insertBlocksAfter(beside, 0, parseHtmlFragment(table, { bullet: '1', ordered: '2' }))
+    expect(sides(beside)).toEqual([true])
+    insertBlocksAfter(beside, 1, parseHtmlFragment(table, { bullet: '1', ordered: '2' }))
+    expect(sides(beside)).toEqual([true, true])
+  })
+
+  it('a table that replaces a right-to-left paragraph at the start begins at the right', () => {
+    const table = parseHtmlFragment('<table><tr><td>A</td></tr></table>', {
+      bullet: '1',
+      ordered: '2',
+    })
+    for (const bidi of [true, false]) {
+      const editor = editorOf({
+        type: 'doc',
+        content: [{ type: 'docParagraph', attrs: { bidi } }, { type: 'docParagraph' }],
+      })
+      replaceBlockRange(editor, 0, 0, table)
+      expect(editor.state.doc.firstChild!.attrs.bidiVisual).toBe(bidi)
+    }
+  })
+
+  it('text typed inside a field is marked with its whole result', () => {
+    const field = { type: 'instrField', attrs: { instr: 'DOCPROPERTY Title' } }
+    const editor = editorOf({
+      type: 'doc',
+      content: [
+        {
+          type: 'docParagraph',
+          attrs: { bidi: true },
+          content: [{ type: 'text', text: 'שלום עולם', marks: [field] }],
+        },
+      ],
+    })
+    editor.commands.setTextSelection(4)
+    type(editor, 'ש')
+    const paragraph = blocks(editor)[0]!
+    expect(paragraph.childCount).toBe(1)
+    expect(latin(paragraph)).toEqual([])
   })
 
   it('a replaced word is marked, and a block that only moves is not', async () => {

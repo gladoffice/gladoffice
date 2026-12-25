@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
+import { applyRowAttributes } from './batched-ops'
+
 const COLUMN = /<filterColumn\b([^>]*?)(?:\/>|>([\s\S]*?)<\/filterColumn>)/g
 
-const columnsOf = (filter: string) =>
+export const columnsOf = (filter: string) =>
   Array.from(filter.matchAll(COLUMN), ([, attributes = '', criteria = '']) => ({
     id: Number(/\bcolId="(\d+)"/.exec(attributes)?.[1]),
     attributes: attributes.trimEnd(),
@@ -27,4 +29,22 @@ export function keepFilterParts(file: string, written: string): string {
     .map(({ attributes, criteria }) => `<filterColumn${attributes}>${criteria}</filterColumn>`)
     .join('')
   return `<autoFilter ref="${refOf(written)}">${inside}${rest}</autoFilter>`
+}
+
+/// Declarative row visibility inside the filter's data rows: listed rows are
+/// hidden, every other row in the span is unhidden (matching how Excel
+/// re-evaluates a filter). The header row is never touched.
+export function applyRowVisibility(
+  worksheetXml: string,
+  range: { readonly startRow: number; readonly endRow: number },
+  hiddenRows: readonly number[],
+): string {
+  const kind = 'set-rows-hidden'
+  const start = range.startRow + 1
+  return applyRowAttributes(worksheetXml, [
+    { kind, start, end: range.endRow, hidden: false },
+    ...hiddenRows
+      .filter((row) => row >= start && row <= range.endRow)
+      .map((row) => ({ kind, start: row, end: row, hidden: true }) as const),
+  ])
 }

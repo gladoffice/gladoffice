@@ -2,8 +2,8 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
+import { applyCfRules } from '@gladoffice/xlsx-gateway/glad/cf-rules'
 import {
-  applyCfRules,
   buildDxfXml,
   cfRuleUnsaveableReason,
   iconSetSaveable,

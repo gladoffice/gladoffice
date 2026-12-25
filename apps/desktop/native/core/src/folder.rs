@@ -23,6 +23,13 @@ pub(crate) struct Stat {
     pub len: u64,
     #[cfg_attr(not(unix), allow(dead_code))]
     pub mode: u32,
+    #[cfg(unix)]
+    pub uid: u32,
+    #[cfg(unix)]
+    pub gid: u32,
+    /// seconds since 1970
+    #[cfg(unix)]
+    pub modified: i64,
 }
 
 pub(crate) struct Folder {
@@ -137,7 +144,7 @@ mod unix {
         Ok(dir)
     }
 
-    // st_mode is a u16 on macOS
+    // st_mode is a u16 on macOS, and time_t an i32 on 32-bit Android
     #[allow(clippy::useless_conversion)]
     fn stat_of(st: &libc::stat) -> Stat {
         let kind = match st.st_mode & libc::S_IFMT {
@@ -145,7 +152,14 @@ mod unix {
             libc::S_IFDIR => Kind::Folder,
             _ => Kind::Other,
         };
-        Stat { kind, len: st.st_size as u64, mode: u32::from(st.st_mode) }
+        Stat {
+            kind,
+            len: st.st_size as u64,
+            mode: u32::from(st.st_mode),
+            uid: st.st_uid,
+            gid: st.st_gid,
+            modified: i64::from(st.st_mtime),
+        }
     }
 
     impl Folder {
@@ -222,6 +236,11 @@ mod unix {
             let flags = if folder { libc::AT_REMOVEDIR } else { 0 };
             // SAFETY: `name` is NUL-terminated and alive for the call
             done(unsafe { libc::unlinkat(self.fd.as_raw_fd(), name.as_ptr(), flags) })
+        }
+
+        /// The names in it are on the disk before this returns.
+        pub fn sync(&self) -> io::Result<()> {
+            open_at(self.fd.as_raw_fd(), OsStr::new("."), libc::O_RDONLY | libc::O_DIRECTORY, 0).map(File::from)?.sync_all()
         }
 
         pub fn make_dir(&self, name: &OsStr) -> io::Result<()> {

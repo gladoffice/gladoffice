@@ -2,6 +2,7 @@
 /* the dialogs' shared form controls and frame (shell.md, UI consistency), inlined: no extra request */
 @import '@gladoffice/ui/form-controls.css';
 @import '@gladoffice/ui/dialog-frame.css';
+@import './univer-overrides.css';
 /* Per-app accent (excel-green family) + sheets-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
  * @gladoffice/ui/tokens.css; nothing here may shadow those names. */
@@ -521,7 +522,7 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
   box-shadow: var(--shadow-menu);
 }
 
-.ribbon-group-pop > .ribbon-group-content {
+.ribbon-group-pop :is(.ribbon-group-content, .inline-tools) {
   flex-wrap: wrap;
 }
 
@@ -1182,7 +1183,14 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
     position-try-fallbacks:
       flip-inline,
       flip-block,
-      flip-inline flip-block;
+      flip-inline flip-block,
+      --sheets-color-window;
+  }
+
+  /* a phone has room on neither side of a trigger in the middle: the window's edge */
+  @position-try --sheets-color-window {
+    left: auto;
+    right: 8px;
   }
 
   /* near the right window edge, right-align to the trigger */
@@ -3635,6 +3643,9 @@ textarea:focus {
 }
 /* the name is the row's keyboard control and reads as plain cell text */
 .name-manager-pick {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 0;
   border: 0;
   background: transparent;
@@ -3658,7 +3669,7 @@ textarea:focus {
 }
 .sort-level {
   display: grid;
-  grid-template-columns: 60px 1fr 90px;
+  grid-template-columns: 60px minmax(0, 1fr) 132px;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
@@ -4527,16 +4538,5 @@ body > div:has([data-u-comp='find-replace-dialog']) {
   border-radius: 6px;
   background: var(--surface-subtle);
   color: var(--text);
-  cursor: pointer;
-}
-
-/* Univer's menu items (its Radix dropdown and context menus) set univer-cursor-default;
-   every menu item shows the pointer (docs/spec/shell.md, Pointer cursor). */
-.univer-cursor-default:is(
-    [data-slot='dropdown-menu-item'],
-    [data-slot='dropdown-menu-sub-trigger'],
-    [data-slot='dropdown-menu-checkbox-item'],
-    [data-slot='dropdown-menu-radio-item']
-  ):not([data-disabled]) {
   cursor: pointer;
 }

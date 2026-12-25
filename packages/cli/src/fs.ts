@@ -5,12 +5,15 @@ import { randomBytes } from 'node:crypto'
 import { homedir } from 'node:os'
 import {
   chmodSync,
+  closeSync,
   constants,
   copyFileSync,
   existsSync,
+  fsyncSync,
   linkSync,
   lstatSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -30,6 +33,7 @@ import {
   resolve,
   sep,
 } from 'node:path'
+import { STAGED_COPY } from '@gladoffice/platform/folder-writes'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits, FAMILY } from './limits'
 import { assertOfficeInput, folderMimetype, packageForm, type OfficeFamily } from './sniff'
@@ -194,6 +198,8 @@ export function resolveInput(
 /** Windows: antivirus or the indexer briefly locks the rename target. */
 const RETRYABLE_RENAME = new Set(['EPERM', 'EACCES', 'EBUSY'])
 const RENAME_RETRIES = 4
+/** what a volume that knows no sync answers (EISDIR: Node's name for Windows' invalid function) */
+const NO_SYNC = new Set(['EINVAL', 'ENOSYS', 'ENOTSUP', 'EOPNOTSUPP', 'ENOTTY', 'EISDIR'])
 
 /**
  * The CLI's writer of documents and outputs: a file open in a GladOffice tab is refused
@@ -318,7 +324,15 @@ export function writeOutput(
       suggestion: 'choose another --out path, or make the file writable',
     })
   try {
-    writeFileSync(tmp, bytes, mode === undefined ? {} : { mode })
+    const fd = openSync(tmp, 'wx', mode)
+    try {
+      writeFileSync(fd, bytes)
+      // a folder save's copies only hold room, and go before their files are replaced;
+      // an empty file has no bytes to lose
+      if (bytes.length && !basename(asked).startsWith(STAGED_COPY)) syncFile(fd)
+    } finally {
+      closeSync(fd)
+    }
     if (create) {
       // read, and deleted since: not made anew
       assertUnchanged(realizedPath(abs))
@@ -333,6 +347,20 @@ export function writeOutput(
   scope?.creates.delete(asked)
   forgetRead(realpathSync(abs))
   scope?.written.add(asked)
+}
+
+/**
+ * The file's bytes on the disk itself: a file system may record a rename before the bytes, and a
+ * computer switched off then has an empty file under the document's name
+ * (docs/spec/desktop-atomic-save.md).
+ */
+function syncFile(fd: number): void {
+  try {
+    fsyncSync(fd)
+  } catch (err) {
+    // a volume that knows no such request (some network shares) still takes the file
+    if (!NO_SYNC.has((err as NodeJS.ErrnoException).code ?? '')) throw err
+  }
 }
 
 /** `tmp` as the new file `abs`, which must still not exist: another caller may have made it */

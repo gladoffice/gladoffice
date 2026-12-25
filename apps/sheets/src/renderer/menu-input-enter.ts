@@ -38,6 +38,14 @@ function wrapWithEnterActivation(
         // display:contents keeps the row's flex layout untouched while the
         // div still sees the input's bubbled keydown
         style: { display: 'contents' },
+        // the box gets the focus from the keys: named by the words around it
+        ref: (node: HTMLElement | null) => {
+          const words = [...(node?.firstElementChild?.childNodes ?? [])].filter(
+            (child) => child.nodeType === Node.TEXT_NODE,
+          )
+          const name = words.map((word) => word.textContent).join(' ')
+          node?.querySelector('input')?.setAttribute('aria-label', name)
+        },
         onKeyDown: (event: ReactKeyboardEvent) => {
           if (event.key !== 'Enter') return
           const row = (event.target as HTMLElement).closest('button')

@@ -262,6 +262,15 @@
     gap: 1rem;
   }
 
+  /* the host's search takes a row of its own on a phone (docs/spec/shell.md, Home, Layout) */
+  @media (max-width: 650px) {
+    .strip-tools {
+      flex-wrap: wrap;
+      width: 100%;
+      row-gap: 0.5rem;
+    }
+  }
+
   .see-all {
     display: inline-flex;
     max-width: 100%;
@@ -334,11 +343,5 @@
   .strip-item {
     flex-shrink: 0;
     scroll-snap-align: start;
-  }
-
-  @media (max-width: 340px) {
-    .strip-tools {
-      flex-wrap: wrap;
-    }
   }
 </style>

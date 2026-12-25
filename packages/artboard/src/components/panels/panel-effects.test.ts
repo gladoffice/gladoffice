@@ -68,6 +68,10 @@ it('Remove upload takes the upload out of the panel and out of storage', async (
   const removes = panel.container.querySelectorAll<HTMLButtonElement>(
     '[data-command="panel.uploads.Remove upload"]',
   )
+  const cards = panel.container.querySelectorAll('[data-command="panel.uploads.insert"]')
+  expect([...cards].map((card) => card.getAttribute('aria-label'))).toEqual(['Image 1', 'Image 2'])
+  // Enter on Remove upload is its own, not the card's
+  await fireEvent.keyDown(removes[0]!, { key: 'Enter' })
   await fireEvent.click(removes[0]!)
   flushSync()
   expect(panel.container.querySelectorAll('[data-command="panel.uploads.insert"]')).toHaveLength(1)

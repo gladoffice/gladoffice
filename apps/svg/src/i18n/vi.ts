@@ -553,6 +553,8 @@ export default {
   'io.svg.cssStripped':
     'Đã gỡ các phần của stylesheet được tải từ bên ngoài tệp, chẳng hạn như phông chữ liên kết.',
   'io.svg.scriptStripped': 'Đã gỡ script và trình xử lý sự kiện khỏi markup được nhập.',
+  'io.svg.outsideStripped':
+    'Đã gỡ các phần của bản vẽ được tải từ bên ngoài tệp, chẳng hạn như hình ảnh được chỉ định trong một style.',
   'io.svg.nestedTooDeep':
     'Không thể mở bản vẽ này: các nhóm lồng nhau sâu hơn {levels} cấp. Hãy bỏ bớt một số nhóm trong ứng dụng đã tạo ra bản vẽ.',
   'io.svg.linkedPictures':

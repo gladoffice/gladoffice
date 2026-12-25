@@ -3,9 +3,7 @@
 import { setAttribute, spliceSpans } from '@gladoffice/ooxml-repair/opc'
 import {
   parseSheetElements,
-  renameSheetInPivotCacheSource,
   renameSheetReferencesInChart,
-  renameSheetReferencesInDefinedNames,
   renameSheetReferencesInWorksheet,
   SheetEditError,
   validateSheetName,
@@ -13,6 +11,7 @@ import {
 } from '../gateway/xlsx-sheets'
 import { editFormulaLocations, moveFormulaLocations } from './formula-locations'
 import { moveFormula, type Move } from './move-references'
+import { renameSheetInPivotCacheSource, renameSheetReferencesInDefinedNames } from './sheet-list'
 import { REMOVED_SHEET } from './sheet-positions'
 import {
   FORMULA_PARTS,

@@ -92,7 +92,7 @@ export class XlsxEngineClient {
     csv: Uint8Array,
     skeleton: Uint8Array,
     name: string,
-    region?: { marks: string; shortDate: string },
+    region?: { marks: string; shortDate: string | undefined },
     delimiter?: string,
   ): Promise<{ bytes: Uint8Array; truncatedRows: number; truncatedColumns: boolean }> {
     const engine = await this.instance()

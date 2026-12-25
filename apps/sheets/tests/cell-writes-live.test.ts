@@ -134,7 +134,7 @@ describe('a write that names no value changes neither value nor type', () => {
       const [blank, source, saved] = ['blank', 'source', 'saved'].map((name) =>
         join(folder, `${name}.xlsx`),
       ) as [string, string, string]
-      await writeFile(blank, await blankXlsxBuffer('Sheet1', false))
+      await writeFile(blank, await blankXlsxBuffer('Sheet1'))
       const at = { sheetName: 'Sheet1', column: 0, writeValue: true }
       await files.save({
         sourcePath: blank,

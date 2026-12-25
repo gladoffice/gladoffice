@@ -163,7 +163,9 @@ function adoptPivotOutput(
     )
     recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
   }
-  state.pivotDefinitions.set(pivot.path, { ...definition, outputRef: newOutputRef })
+  // the source stays where the file has it (pivotDefinition)
+  const { sourceRef } = state.pivotDefinitions.get(pivot.path) ?? definition
+  state.pivotDefinitions.set(pivot.path, { ...definition, sourceRef, outputRef: newOutputRef })
   const staleRange = sheetMeta.pivotRanges.find(
     (range) =>
       range.startRow === bounds.startRow &&
@@ -435,7 +437,7 @@ export function handleEditPivotApply(
   const parts = pivotConfigToOpParts(config, context.fields)
   if (typeof parts === 'string') return parts
   try {
-    inOneStep(runtime, state, () =>
+    inOneStep(runtime, state, () => {
       applyAiPivotAdd(
         runtime,
         state,
@@ -454,8 +456,9 @@ export function handleEditPivotApply(
           cachePath: context.cachePath,
           oldBounds: context.oldBounds,
         },
-      ),
-    )
+      )
+      panelsAfterPivotEdit(ctx, context.pivotPath)
+    })
     ctx.setPendingEdits(journalSize(state.editJournal), `${context.targetSheetId} pivot table`)
     ctx.setMessage(t('appPivotLayoutUpdated'))
     return null
@@ -509,7 +512,11 @@ export function isSelectionInPivot(ctx: PivotActionContext): boolean {
 export function handleRefreshAllPivots(ctx: PivotActionContext): string | null {
   const state = ctx.lazyWorkbookRef.current
   if (!ctx.univerRef.current || !state) return t('appOpenXlsxFirst')
-  const pivotSheets = state.file.sheets.filter(({ id }) => sheetPivots(state, id).length > 0)
+  const workbook = ctx.univerRef.current.univerAPI.getActiveWorkbook()
+  // the file still lists a sheet deleted since
+  const pivotSheets = state.file.sheets.filter(
+    ({ id }) => workbook?.getSheetBySheetId(id) && sheetPivots(state, id).length > 0,
+  )
   if (pivotSheets.length === 0) return t('appWorkbookNoPivot')
   let count = 0
   try {
@@ -624,18 +631,11 @@ export function handleOpenSlicerPicker(ctx: PivotActionContext): void {
   })
 }
 
-/// Creates the slicer panel after field selection: members come from the pivot
-/// cache's sharedItems; initial selection = currently visible (unhidden)
-/// members. Returns an error message; null = success.
-export function handleCreateSlicer(
-  ctx: PivotActionContext,
-  picker: PivotFieldPicker,
+/** What a slicer shows of a field: its members and those not hidden; null without any. */
+function slicerMembers(
+  definition: WorkbookPivotDefinition,
   field: number,
-): string | null {
-  const state = ctx.lazyWorkbookRef.current
-  if (!state) return t('appSlicerPivotStale')
-  const definition = pivotDefinition(state, picker.pivotPath)
-  if (!definition) return t('appPivotDefNotLoaded')
+): Pick<SlicerUiState, 'members' | 'selected'> | null {
   const members: SlicerMember[] = []
   const selected: number[] = []
   definition.fieldItems[field]?.forEach((item, member) => {
@@ -648,15 +648,30 @@ export function handleCreateSlicer(
     })
     if (!item.hidden) selected.push(member)
   })
-  if (members.length === 0) return t('appFieldNoMembers')
+  return members.length === 0 ? null : { members, selected }
+}
+
+/// Creates the slicer panel after field selection: members come from the pivot
+/// cache's sharedItems; initial selection = currently visible (unhidden)
+/// members. Returns an error message; null = success.
+export function handleCreateSlicer(
+  ctx: PivotActionContext,
+  picker: PivotFieldPicker,
+  field: number,
+): string | null {
+  const state = ctx.lazyWorkbookRef.current
+  if (!state) return t('appSlicerPivotStale')
+  const definition = pivotDefinition(state, picker.pivotPath)
+  if (!definition) return t('appPivotDefNotLoaded')
+  const shown = slicerMembers(definition, field)
+  if (!shown) return t('appFieldNoMembers')
   const slicer: SlicerUiState = {
     id: `slicer-${Date.now().toString(36)}-${ctx.slicers.length + 1}`,
     sheetId: picker.sheetId,
     pivotPath: picker.pivotPath,
     field,
     fieldName: definition.fields[field]?.name ?? t('appFieldN', { n: field + 1 }),
-    members,
-    selected,
+    ...shown,
   }
   ctx.setSlicers((current) => [...current, slicer])
   ctx.setMessage(t('appSlicerCreated', { name: slicer.fieldName }))
@@ -708,6 +723,51 @@ function applySlicerSelection(
   }
 }
 
+/** Puts a panel's next state in its place (null: takes it away), with Undo. */
+function swapPanel<P extends SlicerUiState | TimelineUiState>(
+  ctx: PivotActionContext,
+  setPanels: (update: (current: readonly P[]) => readonly P[]) => void,
+  panels: readonly P[],
+  panel: P,
+  next: P | null,
+): void {
+  // Select all with all of them selected
+  if (JSON.stringify(next) === JSON.stringify(panel)) return
+  // panels made or taken away since are no part of the step: only this one is put back
+  const at = panels.indexOf(panel)
+  const put = (to: P | null) => () =>
+    setPanels((current) => {
+      const others = current.filter((entry) => entry.id !== panel.id)
+      return to ? [...others.slice(0, at), to, ...others.slice(at)] : others
+    })
+  put(next)()
+  pushVisualUndo(ctx.univerRef.current!, { undo: put(panel), redo: put(next) })
+}
+
+/**
+ * After Edit PivotTable its panels show what the new layout shows. One it has nothing for goes,
+ * as no command could change or remove it: its field is no longer laid out, or the PivotTable is
+ * the file's, whose new definition is read only after a save.
+ */
+export function panelsAfterPivotEdit(ctx: PivotActionContext, pivotPath: string): void {
+  const definition = pivotDefinition(ctx.lazyWorkbookRef.current!, pivotPath)
+  const { slicers, timelines } = ctx
+  for (const slicer of slicers) {
+    if (slicer.pivotPath !== pivotPath) continue
+    const shown = definition ? slicerMembers(definition, slicer.field) : null
+    swapPanel(ctx, ctx.setSlicers, slicers, slicer, shown && { ...slicer, ...shown })
+  }
+  for (const timeline of timelines) {
+    if (timeline.pivotPath !== pivotPath) continue
+    const { sharedItems = [], grouping } = definition?.fields[timeline.field] ?? {}
+    const domain = grouping
+      ? null
+      : timelineDomainOf(sharedItems, definition?.fieldItems[timeline.field] ?? [])
+    const next = domain && { ...timeline, ...domain, range: null }
+    swapPanel(ctx, ctx.setTimelines, timelines, timeline, next)
+  }
+}
+
 /**
  * A panel's new filter on its pivot, and the panel as it is then (null: taken away), as one
  * undo step. A filter that cannot be applied changes neither; the user is told why.
@@ -723,17 +783,7 @@ function filterFromPanel<P extends SlicerUiState | TimelineUiState>(
   const failure = pivotStep(ctx, () => {
     const refused = applySlicerSelection(ctx, panel, selected)
     if (refused !== null) return refused
-    // panels made or taken away since are no part of the step: only this one is put back
-    const at = panels.indexOf(panel)
-    const put = (to: P | null) => () =>
-      setPanels((current) => {
-        const others = current.filter((entry) => entry.id !== panel.id)
-        return to ? [...others.slice(0, at), to, ...others.slice(at)] : others
-      })
-    // Select all with all of them selected
-    if (JSON.stringify(next) === JSON.stringify(panel)) return null
-    put(next)()
-    pushVisualUndo(ctx.univerRef.current!, { undo: put(panel), redo: put(next) })
+    swapPanel(ctx, setPanels, panels, panel, next)
     return null
   })
   if (failure !== null) ctx.setMessage(failure)

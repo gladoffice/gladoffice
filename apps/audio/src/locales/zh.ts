@@ -158,7 +158,7 @@ export default {
     '{count, plural, other {当前版本无法播放项目中的#段声音。使用这些声音的片段在此不会发声。}}',
   mixTooLong: '此项目太长，无法在内存中混音。',
   infoNotWritten: '无法将文档信息写入此文件：{reason}',
-  infoDropped: '此格式不支持{fields}，文件已保存，但未写入这些字段。',
+  infoDropped: '以下内容未写入文件：{fields}。',
   shortcuts: '键盘快捷键',
   scPlayPause: '播放或暂停',
   scMoveCursor: '移动光标',

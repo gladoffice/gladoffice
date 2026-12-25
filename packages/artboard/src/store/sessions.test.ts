@@ -51,7 +51,7 @@ describe('every edit is a step', () => {
     const { container } = render(ColorPicker, {
       value: '#336699',
       allowGradient: false,
-      onChange: (fill) => editor.setPageBackground(fill, { transient: true }),
+      onChange: (fill) => editor.setPageBackground(fill),
     })
     const start = editor.page.background
     const swatch = [...container.querySelectorAll<HTMLElement>('.swatch')].find(
@@ -164,7 +164,7 @@ describe('a session ends as one step', () => {
       value: 400,
       min: 100,
       max: 900,
-      onChange: (v) => styleText(['text'], { fontWeight: v }, { transient: true }),
+      onChange: (v) => styleText(['text'], { fontWeight: v }),
     }).container.querySelector('input')!
     editor.startTextEdit('text')
     type('Hello you')

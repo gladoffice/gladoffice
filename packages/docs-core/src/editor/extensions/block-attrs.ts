@@ -132,6 +132,9 @@ export const anchorAttrs = {
   sdtShell: { default: null as string | null },
   /** JSON {author,date?,id?} when the paragraph has a pPrChange tracked format change */
   pPrChange: { default: null as string | null },
+  /** the file's own w:pPrChange was rejected: the save starts from its old properties, which also
+   *  hold what Docs has no field for */
+  pPrRejected: { default: null as true | null },
   /** JSON {author,date?,id?} when the paragraph mark is a tracked deletion (w:pPr/w:rPr/w:del) */
   paraMarkDel: { default: null as string | null },
   /** the same for a tracked insertion; a mark moved away or here has `move` as well */
@@ -428,6 +431,7 @@ const CLIPBOARD_PARA_ATTR_TYPES: Record<string, 'string' | 'number' | 'boolean'>
   // at another document's numbering table would dangle.
   kind: 'string',
   ilvl: 'number',
+  outlineLevel: 'number',
 }
 
 /** data-para payload for a block node, or null when everything is at defaults */

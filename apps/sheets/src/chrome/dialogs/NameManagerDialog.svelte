@@ -61,11 +61,14 @@
           <!-- The name is the row's keyboard control; a click elsewhere on the row picks it too. -->
           <tr class:selected={isSelected} onclick={() => pick(row)}>
             <td
-              ><button type="button" class="name-manager-pick" aria-pressed={isSelected}
-                >{row.name}</button
+              ><button
+                type="button"
+                class="name-manager-pick"
+                title={row.name}
+                aria-pressed={isSelected}>{row.name}</button
               ></td
             >
-            <td>{row.ref}</td>
+            <td title={row.ref}>{row.ref}</td>
             <td>{row.scopeLabel}</td>
             <td>
               <button

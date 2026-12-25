@@ -12,6 +12,13 @@ import {
   isCalendarDatePattern,
 } from '../src/number-format'
 
+it('reads a comma before the decimal point as thousands', () => {
+  expect(formatCellValue('#,.#,', 1234567)).toBe('1.2')
+  expect(formatCellValue('#,##0,.0;(#,##0,.0)', -1234567)).toBe('(1,234.6)')
+  expect(formatCellValue('0,.00"k0,.0"', 1500)).toBe('1.50k0,.0')
+  expect(formatCellValue('#,##0.0', 1234.5)).toBe('1,234.5')
+})
+
 describe('fixedDecimalText', () => {
   it('rebuilds tiny values numfmt prints in exponent form', () => {
     // functions-excel-2010.xlsx: numfmt prints 0.87e-800000
@@ -145,6 +152,19 @@ describe('excelNumberText', () => {
     expect(formatCellValue('[<1000]0E+00;"big"', 999.5)).not.toBe('big')
     // rounded up, the largest number is no number
     expect(formatCellValue('0.00E+00', 1.797e308)).toBe('1.80E+308')
+  })
+
+  it('scales by every percent sign, and by thousands beside them', () => {
+    expect(formatCellValue('0%%', 0.5)).toBe('5000%%')
+    expect(formatCellValue('0,.0%', 1234)).toBe('123.4%')
+    expect(formatCellValue('0.0%', 0.125)).toBe('12.5%')
+  })
+
+  it('carries a fraction that rounds to one into the integer before it', () => {
+    expect(formatCellValue('# ?/?', 0.96).trim()).toBe('1')
+    expect(formatCellValue('# ??/??', 2.96)).toBe('2 24/25')
+    expect(formatCellValue('# ??/100', 0.98).trim()).toBe('98/100')
+    expect(formatCellValue('# ?/?', 1.5)).toBe('1 1/2')
   })
 
   it('applies the 1904 shift before the corrections', () => {

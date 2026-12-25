@@ -27,6 +27,7 @@
     <input
       class={[input, 'range']}
       placeholder={t('dialogs.scope.rangePlaceholder')}
+      aria-label={t('dialogs.scope.range')}
       bind:value={value.range}
       data-testid="scope-range"
     />

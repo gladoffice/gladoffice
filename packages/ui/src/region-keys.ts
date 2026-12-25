@@ -5,7 +5,8 @@
 
 /**
  * The keys the list shows, in Mac notation for `platformShortcuts`: F6, and Ctrl+F6 where the
- * browser keeps F6 (⌃F6 on a Mac). Shift+F6 does the same, as there are two places.
+ * browser keeps F6 (⌃F6 on a Mac). Shift+F6 does the same, except in Sheets' grid
+ * (the sheet tabs).
  */
 export const REGION_KEYS = ['F6', '⌃F6'] as const
 

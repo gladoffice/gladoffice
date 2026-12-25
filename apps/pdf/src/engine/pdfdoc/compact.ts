@@ -8,7 +8,7 @@
  * Parsing is driven by xref offsets and stream lengths, never by searching inside
  * strings or binary streams for object headers. Unsupported output fails closed.
  */
-import { zlibSync } from 'fflate';
+import { unzlibSync, zlibSync } from 'fflate';
 import { concatBytes, fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 import { PdfError } from '../errors';
 
@@ -124,6 +124,9 @@ class Reader {
     return { kind: 'atom', raw };
   }
 }
+
+/** The key that marks a profile whose alternate is the colour space the file had (liftResources.ts). */
+export const KEPT_SPACE = 'GladOfficeSpace';
 
 export const get = (value: Value, key: string) =>
   value.kind === 'dict' ? value.pairs.find((p) => name(p.key) === key)?.value : undefined;
@@ -284,6 +287,21 @@ export function readCanonicalPdf(bytes: Uint8Array): CanonicalPdf {
 const setLength = (value: Value, stream: Uint8Array) =>
   set(value, 'Length', { kind: 'atom', raw: String(stream.length) });
 
+/** PDFium takes the /Filter off a compressed XMP and leaves it compressed: no reader can read it. */
+export function unpackXmp(object: { value: Value; stream?: Uint8Array }): void {
+  const { value, stream } = object;
+  const type = get(value, 'Type');
+  if (type?.kind !== 'atom' || type.raw !== '/Metadata' || get(value, 'Filter')) return;
+  if (stream?.[0] !== 0x78) return;
+  try {
+    object.stream = unzlibSync(stream);
+  } catch {
+    return;
+  }
+  set(value, 'DecodeParms', undefined);
+  setLength(value, object.stream);
+}
+
 function isPictureOrFont(value: Value): boolean {
   const subtype = get(value, 'Subtype');
   return (
@@ -303,6 +321,8 @@ export function rewriteCanonicalPdf(
     mutate?: (pdf: EditablePdf) => void;
     /** Into object streams, which `readCanonicalPdf` cannot read; not for a protected file. */
     packed?: boolean;
+    /** What nothing refers to stays: a new Info has its place in the trailer only later. */
+    whole?: boolean;
   },
 ): Uint8Array {
   const removed = options.removed ?? new Set<number>();
@@ -315,7 +335,7 @@ export function rewriteCanonicalPdf(
     return { kind: 'ref', num: next++, gen: 0 };
   };
   options.mutate?.({ trailer, numbers: [...offsets.keys()], object, add });
-  const needed = new Set<number>();
+  const needed = new Set(options.whole ? [...offsets.keys()].filter((n) => !removed.has(n)) : []);
   // each object of a protected file is encrypted in its own way
   const isProtected = !!get(trailer, 'Encrypt');
   const alike = new Map<string, { num: number; stream: Uint8Array }[]>();
@@ -383,6 +403,7 @@ export function rewriteCanonicalPdf(
   // Iteration visits references discovered while serialising earlier objects.
   for (const num of needed) {
     const obj = object(num);
+    if (!isProtected) unpackXmp(obj);
     // a length must not be in a pack: a reader needs it to find where a stream ends
     if (packed && obj.stream) setLength(obj.value, obj.stream);
     const body = emit(obj.value);

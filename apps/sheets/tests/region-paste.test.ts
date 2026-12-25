@@ -166,6 +166,13 @@ it("cells of Excel's Text columns stay text and keep the format", async () => {
     await g.pasteAs('B2', html, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_VALUE)
     expect(addresses.map((address) => g.raw(address)?.v)).toEqual(texts)
     expect(g.sheet.getRange('C2').getNumberFormat()).toBe('0.00')
+    // so does Paste Formula, which takes a formula from the other cells
+    const mixed = excelRow(['=1+2', '"\\@"'], ['=1+2', 'General'])
+    await g.pasteAs('B8', mixed, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_FORMULA)
+    expect(['B8', 'C8'].map((at) => [g.raw(at)?.v ?? null, g.raw(at)?.f ?? null])).toEqual([
+      ['=1+2', null],
+      [null, '=1+2'],
+    ])
     // All except borders leaves nothing of the way the format came
     await g.pasteAs('B4', html, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_BESIDES_BORDER)
     expect(g.raw('B4')).toMatchObject({ v: '1.10' })

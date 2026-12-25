@@ -28,7 +28,7 @@ import {
   tableRowsInsert,
 } from '@gladoffice/sheets-core/table-edits'
 import { freeName } from '@gladoffice/sheets-core/free-name'
-import { newPivotIndex } from './sheet-pivots'
+import { newPivotIndex, pivotDefinition, sheetPivots } from './sheet-pivots'
 import { pivotNames, refuseTakenName, tableAndDefinedNames } from './workbook-names'
 import {
   areasOverlap,
@@ -39,7 +39,8 @@ import {
   type PivotLayout,
   type PivotLayoutErrorCode,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
-import { placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { pivotTaken, placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
   recordPivotAdd,
@@ -54,6 +55,7 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { applyFormatPatchToRange } from './univer-sync'
+import { putFilter, sheetFilterOn } from './univer-sync/grid-filters'
 import { aiBulkUndoGate } from './univer-state'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
@@ -88,18 +90,9 @@ export function applyAiTableAdd(
   }
   // The save refuses a table over the sheet auto-filter (a table keeps its own
   // filter), so it is refused here, before anything changes.
-  const filter = worksheet.getFilter()
-  if (filter) {
-    const filterBounds = filter.getRange().getRange()
-    if (
-      bounds.startRow <= filterBounds.endRow &&
-      filterBounds.startRow <= bounds.endRow &&
-      bounds.startColumn <= filterBounds.endColumn &&
-      filterBounds.startColumn <= bounds.endColumn
-    ) {
-      throw new Error(t('appTableOverlapsFilter', { range: filter.getRange().getA1Notation() }))
-    }
-  }
+  const filter = sheetFilterOn(runtime, state, op.sheetId)?.range
+  if (filter && areasOverlap(bounds, filter))
+    throw new Error(t('appTableOverlapsFilter', { range: areaText(filter) }))
   const headerValues =
     worksheet.getRange(bounds.startRow, bounds.startColumn, 1, width).getValues()[0] ?? []
   const columnNames: string[] = []
@@ -167,6 +160,7 @@ export function applyAiTableDelete(
   // not awaited: the table is gone already, and the rest belongs to the same write
   if (live) void workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
   removeTableAdd(journal, op.sheetId, entry.name)
+  putFilter(runtime, state, op.sheetId, entry.name, undefined)
 }
 
 /// AI add_table_row: inserts one or more rows into a session-added table.
@@ -395,26 +389,17 @@ export function applyAiPivotAdd(
     throw new Error(t('appPivotOverlapSource'))
   }
   const targetMeta = state.file.sheets.find((sheet) => sheet.id === targetSheetId)
-  for (const existing of targetMeta?.pivotRanges ?? []) {
-    // When editing itself, overlapping the old output area is expected.
-    if (
-      relayout &&
-      existing.startRow === relayout.oldBounds.startRow &&
-      existing.startColumn === relayout.oldBounds.startColumn &&
-      existing.endRow === relayout.oldBounds.endRow &&
-      existing.endColumn === relayout.oldBounds.endColumn
-    ) {
-      continue
-    }
-    if (areasOverlap(block, existing)) throw new Error(t('appPivotOverlapExisting'))
-  }
   const { pivotAdds } = state.editJournal
   const edited = relayout ? newPivotIndex(state, relayout.pivotPath) : -1
-  for (const [at, pivot] of pivotAdds.entries()) {
-    if (pivot.sheetId !== targetSheetId || at === edited) continue
-    if (areasOverlap(block, pivot.location)) {
-      throw new Error(t('appPivotOverlapSession', { name: pivot.name }))
-    }
+  for (const { path, name, outputRef } of sheetPivots(state, targetSheetId)) {
+    if (path === relayout?.pivotPath) continue
+    const filters = pivotDefinition(state, path)?.pageFields.length ?? 0
+    if (!areasOverlap(block, pivotTaken(parseRange(outputRef), filters))) continue
+    throw new Error(
+      newPivotIndex(state, path) < 0
+        ? t('appPivotOverlapExisting')
+        : t('appPivotOverlapSession', { name: name ?? '' }),
+    )
   }
 
   // When editing a pivot of the file, name is just a placeholder — the saver

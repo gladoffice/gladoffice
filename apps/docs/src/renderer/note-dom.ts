@@ -36,6 +36,7 @@ export function appendNoteRuns(
       if (pi === 0 && !it.noRefMark) paragraph.append(row.firstChild!)
       row.append(paragraph)
       for (const run of para) {
+        if (run.hidden) continue
         const span = document.createElement('span')
         span.textContent = run.label ?? run.text
         if (run.bold) span.style.fontWeight = '600'

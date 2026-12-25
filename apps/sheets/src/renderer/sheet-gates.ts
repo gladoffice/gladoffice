@@ -3,19 +3,18 @@
 /** The gates the grid's own listeners and dialogs ask as well as the planner. Apart from
  *  plan-operations/gates.ts, which loads on use: this module is in the first open. */
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { Rectangle } from '@univerjs/core'
-import { SheetsFilterService } from '@univerjs/sheets-filter'
 import { MAX_PATCH_ENTRY_BYTES } from '../shared/desktop-api'
 import type { StringKey } from './i18n/locale'
 import { pivotAreas } from './sheet-pivots'
-import { tablesNow } from './table-references'
+import { tablesOn } from './table-references'
 import {
   isWholeInGrid,
   type LazyWorkbookState,
   pivotSourceSheetName,
   type UniverRuntime,
 } from './univer-state'
+import { filterModelOf } from './univer-sync/grid-filters'
 
 /** A gate refusal: the model-facing reason plus, where the ribbon shows the
  * same refusal today, its localized status-bar string. */
@@ -60,13 +59,21 @@ export function wholeGridFailure(op: string): GateFailure {
   }
 }
 
-export function pivotSourceFailure(state: LazyWorkbookState, sheetId: string): GateFailure | null {
-  const source = pivotSourceSheetName(state, sheetId)
+/** `op` is an op's name or the grid's command: what a PivotTable reads follows inserted rows alone
+ *  (movePivotSources). */
+export function pivotSourceFailure(
+  state: LazyWorkbookState,
+  sheetId: string,
+  op: string,
+): GateFailure | null {
+  const shifts =
+    /^(sheet\.command\.)?(insert.(col|cells)|(remove|delete).(row|col|cells)|subtotal$)/.test(op)
+  const source = shifts ? pivotSourceSheetName(state, sheetId) : null
   if (source !== null)
     return {
       reason:
-        `A PivotTable reads its source data from "${source}" — inserting or deleting rows, ` +
-        'columns or cells there cannot be saved. Change the values in place, or work on a copy of the data on another sheet.',
+        `A PivotTable reads its source data from "${source}" — rows can be inserted there, but ` +
+        'not columns, cells or subtotals, and nothing can be deleted. Change the values in place, or work on a copy of the data on another sheet.',
       messageKey: 'appPivotSourceNoStructural',
     }
   return null
@@ -86,13 +93,67 @@ export function pivotSheetFailure(state: LazyWorkbookState, sheetId: string): Ga
   return null
 }
 
+/** Rows or columns that lie together, the first counted from 0. */
+interface Lines {
+  readonly axis: 'row' | 'column'
+  readonly at: number
+  readonly count: number
+}
+
+/** Deleting these lines would leave a table of the file without its header or totals row, its data or
+ *  its columns, which the save refuses. One made in this session is dissolved instead. */
+export function tableLinesFailure(
+  state: LazyWorkbookState,
+  sheetId: string,
+  lines: readonly Lines[],
+): GateFailure | null {
+  const deleted = (axis: Lines['axis'], first: number, last: number) =>
+    lines
+      .filter((line) => line.axis === axis)
+      .map(({ at, count }) => Math.min(last, at + count - 1) - Math.max(first, at) + 1)
+      .reduce((sum, overlap) => sum + Math.max(0, overlap), 0)
+  for (const { name, area, headers, totals, isNew } of tablesOn(state, sheetId)) {
+    if (isNew || !area) continue
+    const { startRow, endRow, startColumn, endColumn } = area
+    const [first, last] = [startRow + headers, endRow - totals]
+    if (
+      deleted('row', startRow, first - 1) > 0 ||
+      (first <= last && deleted('row', first, last) === last - first + 1) ||
+      deleted('column', startColumn, endColumn) === endColumn - startColumn + 1
+    )
+      return {
+        reason:
+          `Table "${name}" would lose its header row, all its rows of data or all its columns, ` +
+          'which cannot be saved. Leave these, or clear the cells instead.',
+        messageKey: 'appTableNeedsRows',
+      }
+    if (deleted('row', last + 1, endRow) > 0)
+      return {
+        reason: `Deleting the totals row of table "${name}" cannot be saved. Leave that row.`,
+        messageKey: 'appTableTotalsRow',
+      }
+  }
+  return null
+}
+
+/** Why the grid's command `id` over rows, columns or a merge may not run; `deleted` are its lines. */
+export const structuralFailure = (
+  state: LazyWorkbookState,
+  sheetId: string,
+  id: string,
+  deleted: readonly Lines[],
+): GateFailure | null =>
+  pivotSheetFailure(state, sheetId) ??
+  pivotSourceFailure(state, sheetId, id) ??
+  tableLinesFailure(state, sheetId, deleted)
+
 /** What lazyGateFailure says of a subtotal. */
 export const subtotalFailure = (state: LazyWorkbookState, sheetId: string): GateFailure | null =>
   (state.editJournal.sheets.added.has(sheetId)
     ? null
     : sheetPartFailure(state, sheetId, 'subtotal')) ??
   (isWholeInGrid(state, sheetId) ? null : wholeGridFailure('subtotal')) ??
-  pivotSourceFailure(state, sheetId) ??
+  pivotSourceFailure(state, sheetId, 'subtotal') ??
   pivotSheetFailure(state, sheetId)
 
 /// Name of the first table (file or added this session) whose range
@@ -104,9 +165,8 @@ export function tableOverlapping(
   bounds: RangeBounds,
   reachingBeyond = false,
 ): string | null {
-  const table = tablesNow(state).find(
-    ({ sheetId: on, area, headers }) =>
-      on === sheetId &&
+  const table = tablesOn(state, sheetId).find(
+    ({ area, headers }) =>
       area &&
       bounds.startRow <= area.endRow &&
       bounds.endRow >= area.startRow &&
@@ -117,30 +177,26 @@ export function tableOverlapping(
   return table ? table.name || '(unnamed)' : null
 }
 
-/// Where a filter laid on `range` goes: inside a file's table over that whole table without its
-/// totals, as the save writes it. A new range, as the grid's selection may hold the given one.
+/// Where a filter laid on `range` goes: inside a table over that whole table without its totals, as
+/// the save writes it. A new range, as the grid's selection may hold the given one.
 export function filterAreaFor(state: LazyWorkbookState, sheetId: string, range: RangeBounds) {
-  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
   const first = { ...range, endRow: range.startRow }
-  for (const table of state.file.sheets.find(({ id }) => id === sheetId)?.tables ?? []) {
-    const area = shiftCellArea(table.range, ops)
-    if (area && Rectangle.contains(area, first))
-      return { ...area, endRow: area.endRow - (table.totalsRowCount ?? 0) }
-  }
+  const table = tablesOn(state, sheetId).find(
+    (one) => one.area && Rectangle.contains(one.area, first),
+  )
+  return table && { ...table.area!, endRow: table.area!.endRow - table.totals }
 }
 
 /// Univer spreads a filter over what is written just below it, also as the file loads: the filter of
-/// a file's table is cut back to where the table's rows end now. Univer moves it with rows itself.
+/// a table ends where the table's rows do. Univer moves it with rows itself, but leaves out
+/// those that an Undo brings back or a move puts at its end.
 export function holdTableFilter(
-  { univer, univerAPI }: UniverRuntime,
+  runtime: UniverRuntime,
   { current: state }: { current: LazyWorkbookState | null },
   { params }: { params?: object },
 ): void {
   const { subUnitId: sheetId = '' } = (params ?? {}) as { subUnitId?: string }
-  const injector = univer.__getInjector()
-  const unitId = univerAPI.getActiveWorkbook()?.getId()
-  if (!state || !unitId || !injector.has(SheetsFilterService)) return
-  const model = injector.get(SheetsFilterService).getFilterModel(unitId, sheetId)
+  const model = state && filterModelOf(runtime, sheetId)
   const endRow = model && filterAreaFor(state, sheetId, model.getRange())?.endRow
-  if (endRow && endRow < model.getRange().endRow) model.setRange({ ...model.getRange(), endRow })
+  if (endRow && endRow !== model.getRange().endRow) model.setRange({ ...model.getRange(), endRow })
 }

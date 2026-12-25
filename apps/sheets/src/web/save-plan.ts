@@ -10,7 +10,7 @@ import {
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { REMOVED_SHEET, sheetsOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
-import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
+import { setChartPartPatch } from '@gladoffice/xlsx-gateway/glad/chart-patch'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
 
 // Chart edits' major unit, secondary axes and trendlines (docs/spec/sheets-agent.md, Chart axes)

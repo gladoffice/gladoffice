@@ -45,8 +45,8 @@ describe('parse off the UI thread', () => {
   })
 })
 
-/** the module afresh, with a worker that runs the real handler, or crashes on its first message */
-async function withWorker(crash = false) {
+/** the module afresh, with a worker that runs the real handler, crashes on its first message or stays busy */
+async function withWorker(crash = false, busy = false) {
   const sent: ParseWorkerRequest[] = []
   vi.stubGlobal(
     'Worker',
@@ -59,7 +59,7 @@ async function withWorker(crash = false) {
       postMessage(msg: ParseWorkerRequest, transfer: Transferable[]) {
         const data = structuredClone(msg, { transfer })
         sent.push(data)
-        setTimeout(() => (crash ? this.onerror?.() : this.handle(data)))
+        if (!busy) setTimeout(() => (crash ? this.onerror?.() : this.handle(data)))
       }
       terminate() {}
     },
@@ -84,6 +84,14 @@ describe('a new document', () => {
     expect(parsed.blocks).toHaveLength(2)
     expect(page.sent.map((msg) => 'source' in msg && 'blank' in msg.source)).toEqual([true])
     expect(page.stats()).toEqual({ worker: 1, inline: 0 })
+  })
+
+  it('does not wait for a file the worker still reads', async () => {
+    const page = await withWorker(false, true)
+    void page.parseDocxOffThread(fixture())
+    await vi.waitFor(() => expect(page.sent).toHaveLength(1))
+    expect((await page.parseBlankOffThread()).blocks).toHaveLength(2)
+    expect(page.stats()).toEqual({ worker: 0, inline: 1 })
   })
 
   it('is made on the page after a worker crash, which loses a file', async () => {

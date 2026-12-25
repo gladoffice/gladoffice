@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Every place of a worksheet that holds a formula, read and rewritten by span: cells, rules, validations, links and the x14 extension's.
 import {
+  escapeElementText,
   scanElements,
   setAttribute,
   spliceSpans,
   strictTagAttributes,
 } from '@gladoffice/ooxml-repair/opc'
-import { escapeXmlText } from '../gateway/xlsx-structure'
 import { areasOf, moveFormula, moveLocation, offsetInRule, type Move } from './move-references'
 
 /// a text box's or threshold's formula and a link's place stand in an attribute
@@ -15,6 +15,8 @@ const FORMULA_ATTRIBUTES = new Map([
   ['hyperlink', ['location']],
   ['sp', ['textlink']],
   ['formControlPr', ['fmlaLink', 'fmlaRange', 'fmlaTxbx']],
+  // the cell a query of a connection asks for its value
+  ['parameter', ['cell']],
 ])
 
 const FORMULA_ELEMENTS = new Set([
@@ -81,7 +83,7 @@ export function editFormulaLocations(
         spans.push({
           start: element.contentStart,
           end: element.contentEnd,
-          text: escapeXmlText(edited),
+          text: escapeElementText(edited),
         })
       }
       continue

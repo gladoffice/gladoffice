@@ -316,7 +316,7 @@ export const it = {
   appPivotSheetNoStructural:
     'Una tabella pivot di questo foglio non si sposterebbe insieme alle sue celle — qui non è possibile inserire o eliminare righe e colonne, né unire celle. Esegui la modifica in un foglio senza tabelle pivot, ad esempio in una copia dei dati.',
   appPivotSourceNoStructural:
-    'Una tabella pivot legge i suoi dati da questo foglio — qui non è possibile inserire o eliminare righe, colonne e celle. Modifica i valori direttamente, oppure lavora su una copia in un altro foglio.',
+    'Una tabella pivot legge i suoi dati da questo foglio — qui è possibile inserire righe, ma non colonne o celle, e non è possibile eliminare nulla. Modifica i valori direttamente, oppure lavora su una copia in un altro foglio.',
   appSaveErrPivotSourceShift:
     'Una tabella pivot legge i suoi dati da un foglio in cui sono state inserite o eliminate righe o colonne — in questo stato non è possibile salvare. Annulla queste modifiche, poi salva.',
   appSaveSerializeFailed:
@@ -353,7 +353,7 @@ export const it = {
   appDuplicateScopedNames:
     'Questo foglio contiene nomi definiti a livello di foglio — la duplicazione non è ancora supportata.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'La duplicazione di un foglio richiede la modalità a caricamento completo — questa cartella di lavoro è troppo grande e viene caricata parzialmente in streaming.',
   appMoveRowsColsUnsaved:
     'Lo spostamento di intere colonne non può ancora essere salvato nelle cartelle di lavoro importate — lo spostamento di intere righe è supportato.',
   appNoWorkbookOpen: 'Nessuna cartella di lavoro aperta.',
@@ -398,6 +398,7 @@ export const it = {
   appPictureBadType: 'Sono supportate solo immagini PNG, JPEG o GIF.',
   appPictureInserted: 'Immagine inserita — scritta nel file al salvataggio (⌘S).',
   appTableNeedsRows: 'Una tabella richiede una riga di intestazione più almeno una riga di dati.',
+  appTableTotalsRow: 'La riga dei totali di una tabella non può essere eliminata né spostata.',
   appTableTooWide: 'Una tabella può estendersi al massimo su 1.000 colonne.',
   appTableNameUsed: 'In questa cartella di lavoro esiste già una tabella o un nome "{name}".',
   appTableOverlapsSession:
@@ -637,6 +638,8 @@ export const it = {
     'Le discussioni dei commenti modificate sono state salvate come note, senza le date e il contrassegno «risolto»: {count}',
   appFormulaTooLong:
     'Excel accetta al massimo 8.192 caratteri in una formula. Questa non è stata inserita.',
+  appFormulaNoTable:
+    'Qui una colonna tra [ ] richiede il nome della sua tabella, come in Items[@Cost]. La formula è stata inserita come testo.',
   appCellTextCut:
     'Excel contiene al massimo 32.767 caratteri in una cella. Il testo è stato troncato in quel punto e la formattazione al suo interno è stata esclusa.',
   appHfTooLong:

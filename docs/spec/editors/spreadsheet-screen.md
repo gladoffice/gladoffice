@@ -74,29 +74,48 @@ Part of [editors.md](../editors.md); the other rules of Sheets are in
 shows its style, except over a fill or font colour of the cell`, `an inserted row or column takes
 the format of its neighbour, not the colour a rule shows`.
 
-### The filter of a file's table
+### The filters of a sheet and its tables
 
-- On a sheet without a filter of its own, the grid's filter is that of the first table, from the top
-  and then the left, that has a header and its filter buttons on: with them off the table's part has
-  no `<autoFilter>`, and no choice may write one. A choice in it, from its button, Clear, or
-  `set_filter_criteria`, is saved in the table, with the rows it hides. It opens with the choice the
-  file holds, its totals row is outside it, and what the grid has no form for stays in the file (a
-  date group, a hidden button, the sort), as in the sheet's own filter. Until 2026-12-24 no choice in
-  it was taken, as a save would have lost the criteria of the other columns.
-- It cannot be turned off or laid elsewhere, which a notice says. A line at the foot of the window
-  alone looked as if filtering were broken.
-- The button of every other table, and of one made since the file was opened, is that of Univer's
-  tables, whose choice no save reads: until 2026-12-24 it hid rows that came back with the file. It
-  is refused in the same words.
-- Filter (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for
-  such a filter; until 2026-12-24 only the save said so. Within a table made since the file was
-  opened it filters that table. Within a table of the file it covers the whole table without its
-  totals, as the saved filter does.
-- The filter of a file's table never covers its totals row or anything below the table, whoever writes
+- **Model.** A sheet has its own filter and one for each table that has a header and its filter
+  buttons on. A filter is its table's name (none: the sheet's own), its area and its columns'
+  criteria. The file is the source: `<autoFilter>` in the sheet and in each table's part. A criterion
+  nobody changed is kept as the file writes it, also a colour, icon or dynamic one. What picks a filter
+  for an op and what a criterion says of a cell is `packages/sheets-core/src/sheet-filters.ts`, for the
+  editor, the assistant's ops, the CLI and MCP alike.
+- **Which filter an op means.** `setFilter`: the one its range lies in (a whole table without its
+  totals). `setFilterCriteria`, `clearFilter` and `reapplyFilter` take `tableName`; without it, the
+  sheet's own filter, else the only one there is (for criteria: that has the column). `sheet read` says
+  of each table in `features.tables` whether its filter is `active` (has criteria), `on` (only its
+  buttons) or `off`. Where several
+  fit, the op is refused and the tables are named. `clearFilter` takes the sheet's own filter off; a
+  table's stays on with no criteria. `reapplyFilter` without `tableName` takes every filter of the sheet.
+- **On the screen** the grid library holds one filter for a sheet. It is that of the table the
+  selection is in, else the sheet's own, else the last one; the button of another table brings its
+  filter in. That is only a view: the truth is one entry per filter (area, criteria, the rows it hides;
+  `univer-sync/grid-filters.ts`), and the entries the grid does not show wait as they are. They move
+  with rows, columns and dragged cells, a duplicated sheet gets them too, and a table's goes with its
+  table. A change of filter is no edit: it makes no Undo step and nothing to save. A step names the
+  filter it is in when it is made, and Undo and Redo put the whole entry back. Until all rows are
+  loaded the grid stays with the sheet's own filter, else the first table's.
+- **Rows.** A row is hidden when any filter over it says so: with two tables side by side, Clear in one
+  leaves the rows the other hides. A row that any of them hides is a filtered one: a deletion, Clear and
+  a copy pass over it, and SUBTOTAL leaves it out, whichever filter is in the grid. The file only says
+  that a row is hidden, so once all cells are there each such row is given to the filter whose criteria
+  say so, else to the one with a criterion that has no form here (a colour). The save writes only the
+  filters that were changed, with the rows that are hidden then.
+- With the buttons off the table's part has no `<autoFilter>`, the grid shows none on it, and only
+  Filter or `setFilter` in it writes one. A table's filter cannot be turned off or laid elsewhere, which a notice says. Filter
+  (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for it.
+- A duplicated sheet has the file's tables but none made in this session, nor the filter of one: before
+  the copy the grid goes back to the sheet's own filter, and the tables' entries are copied.
+- Left out: a duplicated sheet applies the sheet's own filter anew, so rows inserted since then hide there; the button of a table whose filter waits looks the same with and without criteria.
+- A block cut to another sheet leaves its table behind, and the filter with it, which stays where it is.
+- The filter of a table, also of one made in this session, never covers its totals row or anything below the table, whoever writes
   there: a person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is
   written just below it, so a choice hid the totals row, in the file too, and Clear did not bring it
-  back once the file was opened again. That growth alone is cut back, to where the table ends now;
-  Univer moves the filter with rows and columns itself. A row inserted above the totals joins the
+  back once the file was opened again. The filter ends where the table's rows end now, also after an
+  Undo brings the totals row back or rows move to just above it, which Univer leaves out; it moves
+  the filter with other rows and columns itself. A row inserted above the totals joins the
   filter once something is written in it. Excel makes a table
   without totals larger when a row is typed straight below it, and its filter with it; here the table
   does not grow, so the row stays outside its filter, as in Excel with that automatic option off.
@@ -105,7 +124,8 @@ the format of its neighbour, not the colour a rule shows`.
   over a table makes a file Excel repairs.
 - Acceptance (unit): `the totals row never joins the filter of its table: typed into, undone, below an
 inserted row, opened again`, `what is typed below a table stays out of its filter, as the table does
-not grow, and the save takes it`, `a table whose filter buttons are off gets no filter, and a later table keeps its
+not grow, and the save takes it`, `a filter has all rows of its table after the totals row is deleted
+and undone, and rows moved to just above it`, `a table whose filter buttons are off gets no filter, and a later table keeps its
 own`, `a filter laid on a table whose buttons are off covers the table's rows without its totals`, `a choice in one column of a file's table keeps the other column's, on screen, in
 the file and opened again`, `what the grid has no form for stays in a table's filter: a date group, a
 hidden button, a sort`, `Clear takes a table's criteria away and shows its rows, and the button
@@ -113,12 +133,34 @@ stays`, `the Undo of a choice in a table's filter leaves nothing to save`, `a ch
 an inserted row moved is written where the table is`, `a table without a header has no filter, as no
 save could write one`, `the assistant sets a table's filter as its
 button does` (`apps/sheets/tests/table-filter-edit.test.ts`); `the filter of a file's table is not
-turned off, which is said where it is seen` (`apps/sheets/tests/table-filter-notice.test.ts`); `a
-choice in the button of a table that no save writes is refused where it is made`, `Ctrl+Shift+L over
+turned off, which is said where it is seen` (`apps/sheets/tests/table-filter-notice.test.ts`); `two
+tables of a sheet keep their own filters: set, saved, opened again, one cleared`, `of two tables side
+by side, Clear in one leaves the rows the other hides`, `the grid has the filter of the table the
+selection is in, which is no edit`, `an Undo and a Redo go to the filter of their table, whichever is
+in the grid`, `a colour or dynamic criterion stays in the file until its column is changed`, `a filter
+that waits moves with an inserted row and hides anew when it is reapplied`, `the sheet's own filter
+and a table's are apart: the one goes, the other stays`, `an op that several tables fit is refused
+with their names, and the assistant reads them all`, `the Undo of a row inserted in a table leaves the
+sheet's own filter where it is`, `rows deleted and cells cleared leave the rows a table hides`,
+  `SUBTOTAL leaves out the rows of every filter, whichever is in the grid`, `a deleted table takes its
+filter with it, and its Undo brings it back`, `a duplicated sheet has the filters of all its tables, on
+screen and in the file`, `the Undo of a dragged table brings its filter back with it, and leaves no
+second one`, `Clear leaves a row that was hidden by hand, also after a look at another table`, `a table
+that was only looked at stays as the file has it`, `side by side, Clear in one table leaves the rows the
+other's colour hides`, `a duplicated sheet, which has no table of this session, does not have its filter
+either`, `the filter of a table made in this session is saved as the table's, also after
+a row went`, `a table made in this session keeps its filter to its rows: typed below, a part of it
+selected, a row inserted`, `a table cut to another sheet stays with its filter, and no other row is
+hidden`, `a table shows filter buttons on the screen when the file has them on, or once it gets a
+filter`, `a choice after a row was inserted hides no row by what another column hid before`
+  (`apps/sheets/tests/table-filters.test.ts`); `a random series of edits leaves
+every filter as the file has it` (`apps/sheets/tests/table-filter-series.test.ts`); `the
+button of a table opens the panel of the grid's filter, which is then the table's`, `Ctrl+Shift+L over
 cells that reach beyond a table is refused, and on the table it is saved`
   (`apps/sheets/tests/table-filter-choice.test.ts`); `finds the table of a Strict Open XML workbook`,
   `never lays a sheet's filter over a table it does not find`
-  (`packages/xlsx-gateway/tests/table-filter-persist.test.ts`); Rust:
+  (`packages/xlsx-gateway/tests/table-filter-persist.test.ts`); `side by side, a choice or Clear in one
+table leaves the rows the other's colour hides` (`packages/cli/tests/xlsx-gateway-ops.test.ts`); Rust:
   `a_tables_filter_comes_as_the_file_writes_it`.
 
 ### Statistics in the status bar
@@ -148,6 +190,8 @@ statistics, whichever they are`.
   gives the library's number field its reader. The filter panel's plain text field takes the
   module's own field instead, for the conditions on numbers
   (`patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch`).
+- The list of conditional formats says "Equal to" of a number and of a text: the number is written as
+  the Region does, the text stays (`patches/@univerjs%2Fsheets-conditional-formatting-ui@0.25.1.patch`).
 - The filter's list of values has the numbers by size, whatever text their format or the Region makes
   of them; Univer sorted the texts, so 30 stood before 1,5 (the same patch).
 - The Advanced Filter dialog reads its values with the same function, but an equality keeps
@@ -193,27 +237,68 @@ and by button, and still takes keys`.
   `packages/xlsx-gateway/src/glad/pivot-definition.ts`) and writes what it changed back there, so
   the save writes it once and Undo takes the change and then the PivotTable back. Until 2026-12-24
   they needed the workbook saved and opened again.
-- The same limits hold: its cells are not edited, and on its sheet and the sheet of its source no
-  row, column or cell is inserted or deleted, and no row dragged. The refusal says why and what helps: another sheet or
+- The same limits hold: its cells are not edited, on its sheet no row, column or cell is inserted or
+  deleted, and no row dragged, nor on the sheet of its source, except inserted rows. The refusal says why and what helps: another sheet or
   a copy of the data. Until then a row inserted above it was accepted, and the save wrote the
   PivotTable at its old cells. Subtotal, which inserts rows, is refused before it writes: beside a
   PivotTable of the file, or in its source, it wrote its totals over the data.
 - The cells of a PivotTable, new or the file's, are not cleared, sorted or split into columns, as in
   Excel; a selection that holds the whole of it can be cleared. Until 2026-12-25 the grid did all of
   it, and Refresh then gave numbers without labels.
+- Rows can be inserted in the source sheet of a PivotTable that stands on another sheet. The area it
+  reads goes with the cells, as a table does: rows above its first row move it, rows between its first
+  and last row widen it, and rows below it change nothing. The editor moves the area where each kind
+  keeps it (`movePivotSources`, `apps/sheets/src/renderer/sheet-pivots.ts`): in the journal for a new
+  one and for one of the file that was edited, which Undo and Redo move back and forth, while the
+  definition read from the file keeps its area and is read with the rows of the journal
+  (`pivotDefinition`). The save moves the area in the PivotTable's cache with the same rows, but not
+  in a cache it writes anew for an edited one, whose area is the final one already; a new one is
+  written after the rows. One rule serves both (`pivotSourceAfter`,
+  `packages/xlsx-gateway/src/glad/sheet-positions.ts`): only inserted rows move the area, so a source
+  that was cut and pasted is still read where it was. The save refuses the rows where any PivotTable
+  stands on that sheet, as the editor does. The new rows count at the next Refresh, and everything else
+  that inserts or deletes there stays refused, also on the sheet of a table that a PivotTable reads by
+  its name, Subtotal too, in the CLI as in the editor.
+- A new PivotTable is not laid over another one, nor over its report filters: they take two columns
+  above its body and the blank row between (`pivotTaken`,
+  `packages/xlsx-gateway/src/glad/pivot-place.ts`, for the editor and the CLI). Until 2026-12-25 only
+  the bodies were compared, and the filters were written over.
 - A PivotTable, new or the file's, reads its source sheet whatever the sheet is called now, also when
   another sheet has taken the old name (`pivotSourceSheetId`). Until 2026-12-25 it said that the
   sheet was missing, or read the other one.
+- Texts of a field that differ only in case are one member, named as the first of them is written, as
+  in Excel; "007" and 7, or "East" with a space behind and without, are two. Making, Refresh, a slicer
+  and the saved records place a row in the same member (`packages/xlsx-gateway/src/glad/pivot-members.ts`).
+  At Refresh a cell that is no member's text goes to the one with the same number, such as 7 shown as
+  7.00 since, or the same text without the spaces around it: "007" or "East " typed since joins 7 or
+  "East" until the PivotTable is laid out anew.
+  Until 2026-12-25 "East" and "east" were two rows, and Refresh wrote the sum of both in each.
+- After Edit PivotTable, by the dialog or the assistant, its slicers show the members that are shown and
+  its timelines no range. A panel goes when the new layout has nothing for it: its field was taken out,
+  or the PivotTable is the file's, whose new definition is read after a save. Undo brings it back. The
+  assistant is registered once, so the panels are read live (`apps/sheets/src/renderer/app/live-state.ts`).
+- Refresh All leaves out the PivotTables of a deleted sheet.
 - Not offered until the file is opened again: a slicer or timeline on one of its report filters.
 - Acceptance (unit): `a new PivotTable reads as its file will`, `what a refresh finds is kept by a
-new PivotTable` (`packages/xlsx-gateway/tests/pivot-definition.test.ts`); `a slicer on a new
+new PivotTable` (`packages/xlsx-gateway/tests/pivot-definition.test.ts`); `PivotTable members`
+  (`packages/xlsx-gateway/tests/pivot-members.test.ts`); `a slicer on a new
 PivotTable filters it, on screen and in the file`, `Edit PivotTable lays a new PivotTable out anew,
 and the file has it once`, `Refresh of a new PivotTable takes a region its source has since`, `Undo
 takes the slicer back, then the PivotTable, which no command finds any more`, `GETPIVOTDATA reads a
 new PivotTable`, `the assistant is told of a new PivotTable`, `Subtotal beside a PivotTable or in its
 source is refused before it writes`, `a PivotTable reads its source sheet by any name, not the sheet
 that took the old one`, `Delete, Clear All and Sort leave the cells of a PivotTable, and a whole one
-can be cleared`, `rows do not move and
+can be cleared`, `members that differ only in case are one, on screen, after Refresh and in the
+records`, `after Edit PivotTable its slicer shows what is shown, or goes with its field`, `rows inserted in the
+source of a new PivotTable on another sheet are read by Refresh and the file, and Undo takes them back`,
+  `rows inserted in the source of the file's PivotTable go into its definition and its cache once`, `a
+definition that comes after rows were inserted reads the moved source` (the save alone:
+  `packages/xlsx-gateway/tests/structural-pivot-source.test.ts`; the CLI: `rows go into the source of a
+pivot, a subtotal does not`, `packages/cli/tests/xlsx-trial-ops.test.ts`), `a PivotTable is not
+laid over the report filters of another one` (the CLI: `addPivot refuses to lie over the report filters
+of one before it in the batch`, `packages/cli/tests/xlsx-trial-ops.test.ts`), `Refresh All
+leaves out a PivotTable whose sheet was deleted`, `a function kept from the first render reads and
+changes the panels there are now` (`apps/sheets/tests/live-state.test.ts`), `rows do not move and
 the sheet is not copied under a new PivotTable, as under a file's`
   (`apps/sheets/tests/new-pivot.test.ts`).
 
@@ -222,4 +307,8 @@ the sheet is not copied under a new PivotTable, as under a file's`
 `e2e/web/sheets-screen.spec.ts`: `Page Break Preview shows the pages of a landscape file and
 follows a filter`, `Find and Replace All find an accent stored as its own character`, `Paste
 says that the browser refuses the clipboard, and pastes nothing`, `a sheet renamed quickly at its
-tab is not left in a drag`, `selected numbers show Average, Count and Sum in the status bar`.
+tab is not left in a drag`, `selected numbers show Average, Count and Sum in the status bar`, `the
+button of each of three tables opens its own values, and the choices hold side by side and in the
+saved file`, `rows deleted by their headers leave the rows a table's filter hides, whichever table
+was selected last`, `an inserted row in a table undone on a sheet with its own filter leaves both
+filters, and the file saves`.

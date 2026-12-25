@@ -35,6 +35,8 @@ function repo(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
   git('init', '-q', '-b', 'up')
+  // git on Windows checks text out with CRLF unless told otherwise
+  git('config', 'core.autocrlf', 'false')
   git('config', 'user.name', 'T')
   git('config', 'user.email', 't@example.com')
   const write = (files) => {
@@ -274,6 +276,53 @@ test('the distance counts changed lines in upstream files, and our own files apa
 
 const record = (count, listed = '`src/a.ts`') =>
   `# Upstream\n\n| engine | upstream commit | changed lines |\n|---|---|---|\n| zip-gate | \`abc\` | ${count} |\n\n### zip-gate\n\n- ${listed}: why. Test: a.test.ts\n`
+
+test('an update shows what upstream changed in the text that ours replaces', (t) => {
+  const r = repo(t)
+  const at = (name) => `packages/pptx-render/src/${name}.ts`
+  const theirs = (n) => `const LIMIT = ${n}
+function helper(x: number) {
+  return x + LIMIT
+}
+export const shared = (x: number) => x * ${n}
+export function taken(x: number) {
+  return helper(shared(x))
+}
+export function same(x: number) {
+  return shared(x)
+}
+export class Reader {
+  read() {
+    this.close()
+    return ${n}
+  }
+  close() {
+    return ${n}
+  }
+}
+`
+  const files = (n) => ({ [at('a')]: theirs(n), [at('build-chart')]: `export const c = ${n}\n` })
+  const first = r.commit(files(1))
+  const second = r.commit(files(2))
+  r.git('update-ref', 'refs/remotes/upstream/main', second)
+  r.git('checkout', '-q', '--orphan', 'main')
+  r.git('rm', '-rfq', '.')
+  const ours = ['taken(x: number)', 'same(x: number)', 'read()'].reduce(
+    (text, head) => text.replace(`${head} {\n`, `${head} {\n  if (GLAD) return ours()\n`),
+    theirs(1),
+  )
+  r.commit({ ...files(1), [at('a')]: ours })
+  init(r.root, 'pptx-render', first)
+  const { conflicts, idle } = update(r.root, 'pptx-render', second)
+  assert.deepEqual(conflicts, [])
+  // LIMIT serves only the replaced `taken`. Not `same`, which upstream left alone, nor `shared`
+  // and `close`, which still run
+  assert.deepEqual(
+    idle.map(({ path, name }) => `${path} ${name}`),
+    [`${at('a')} Reader.read`, `${at('a')} LIMIT`, `${at('build-chart')} (whole file)`],
+  )
+  assert.match(idle[1].diff, /^@@.*\n-const LIMIT = 1\n\+const LIMIT = 2\n$/)
+})
 
 test('the check passes at the recorded distance only, and fails for an unlisted file', (t) => {
   const { root, git, write } = updated(t)

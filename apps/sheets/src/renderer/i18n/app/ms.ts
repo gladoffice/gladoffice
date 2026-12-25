@@ -297,7 +297,7 @@ export const ms = {
   appPivotSheetNoStructural:
     'Jadual Pangsi pada helaian ini tidak akan bergerak bersama selnya — baris dan lajur tidak boleh disisipkan atau dipadam di sini, dan sel tidak boleh dicantumkan. Buat perubahan pada helaian tanpa Jadual Pangsi, contohnya dalam salinan data.',
   appPivotSourceNoStructural:
-    'Jadual Pangsi membaca datanya daripada helaian ini — baris, lajur dan sel tidak boleh disisipkan atau dipadam di sini. Ubah nilai di tempatnya, atau kerjakan salinannya di helaian lain.',
+    'Jadual Pangsi membaca datanya daripada helaian ini — baris boleh disisipkan di sini, tetapi lajur atau sel tidak boleh, dan tiada apa-apa boleh dipadam. Ubah nilai di tempatnya, atau kerjakan salinannya di helaian lain.',
   appSaveErrPivotSourceShift:
     'Jadual Pangsi membaca datanya daripada helaian yang baris atau lajurnya telah disisipkan atau dipadam — ini tidak boleh disimpan. Buat asal perubahan tersebut, kemudian simpan.',
   appSaveSerializeFailed:
@@ -328,7 +328,7 @@ export const ms = {
   appDuplicateScopedNames:
     'Helaian ini mempunyai nama tertakrif berskop helaian — penduaan belum disokong.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'Menduakan helaian memerlukan mod muat penuh — buku kerja ini terlalu besar dan distrim sebahagian.',
   appMoveRowsColsUnsaved:
     'Pengalihan keseluruhan lajur belum boleh disimpan ke buku kerja yang diimport — pengalihan keseluruhan baris sudah disokong.',
   appNoWorkbookOpen: 'Tiada buku kerja dibuka.',
@@ -371,6 +371,7 @@ export const ms = {
   appPictureBadType: 'Hanya imej PNG, JPEG atau GIF disokong.',
   appPictureInserted: 'Imej disisipkan — ditulis ke dalam fail semasa disimpan (⌘S).',
   appTableNeedsRows: 'Jadual memerlukan baris pengepala serta sekurang-kurangnya satu baris data.',
+  appTableTotalsRow: 'Baris jumlah dalam jadual tidak boleh dipadam atau dipindahkan.',
   appTableTooWide: 'Jadual boleh merangkumi paling banyak 1,000 lajur.',
   appTableNameUsed: 'Sudah ada jadual atau nama "{name}" dalam buku kerja ini.',
   appTableOverlapsSession: 'Julat bertindih dengan jadual "{name}" yang dicipta dalam sesi ini.',
@@ -604,6 +605,8 @@ export const ms = {
     'Bebenang komen yang disunting disimpan sebagai nota, tanpa tarikh dan tanda “diselesaikan”: {count}',
   appFormulaTooLong:
     'Excel menerima paling banyak 8,192 aksara dalam formula. Formula ini tidak dimasukkan.',
+  appFormulaNoTable:
+    'Lajur dalam [ ] memerlukan nama jadualnya di sini, seperti dalam Items[@Cost]. Formula itu dimasukkan sebagai teks.',
   appCellTextCut:
     'Excel memuatkan paling banyak 32,767 aksara dalam satu sel. Teks telah dipotong di situ, dan format di dalamnya telah ditinggalkan.',
   appHfTooLong:

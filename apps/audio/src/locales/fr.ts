@@ -167,8 +167,7 @@ export default {
     '{count, plural, one {Cette version ne peut pas lire # son du projet. Les clips qui l’utilisent restent silencieux ici.} many {Cette version ne peut pas lire # sons du projet. Les clips qui les utilisent restent silencieux ici.} other {Cette version ne peut pas lire # sons du projet. Les clips qui les utilisent restent silencieux ici.}}',
   mixTooLong: 'Ce projet est trop long pour être mixé en mémoire.',
   infoNotWritten: 'Impossible d’enregistrer les informations dans ce fichier : {reason}',
-  infoDropped:
-    'Ce format ne prend pas en charge les champs suivants : {fields}. Le fichier a été enregistré sans eux.',
+  infoDropped: 'Le fichier a été enregistré sans les éléments suivants : {fields}.',
   shortcuts: 'Raccourcis clavier',
   scPlayPause: 'Lire ou mettre en pause',
   scMoveCursor: 'Déplacer le curseur',

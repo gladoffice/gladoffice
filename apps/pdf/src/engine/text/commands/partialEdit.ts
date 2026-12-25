@@ -37,13 +37,14 @@ export function setObjText(
 }
 
 /**
- * What an edit did to the page's EXISTING objects, so undo can put them back exactly:
- * removed originals (kept alive, with their index in the page's object list) and
- * translations. Originals are never rewritten in place (PDFium cannot read charcodes
- * back, so a rewrite could not be undone faithfully); changed text is a new object.
+ * What an edit did to the page's EXISTING objects, so undo can put them back exactly: removed
+ * originals (kept alive; their index does not count halves of cut objects), those halves, and
+ * translations. Originals are never rewritten in place (PDFium cannot read charcodes back, so a
+ * rewrite could not be undone faithfully); changed text is a new object.
  */
 export interface EditJournal {
   removed: Array<{ ptr: number; index: number }>;
+  halves: Set<number>;
   moved: Array<{ ptr: number; dx: number; dy: number }>;
   /** False when something happened that the journal cannot reverse (objects in a form XObject). */
   complete: boolean;
@@ -54,7 +55,7 @@ let journal: EditJournal | null = null;
 /** Run `fn` while recording page-object removals and moves for an exact undo. */
 export function recordEdits<T>(fn: () => T): { result: T; journal: EditJournal } {
   const outer = journal;
-  const mine: EditJournal = { removed: [], moved: [], complete: true };
+  const mine: EditJournal = { removed: [], halves: new Set(), moved: [], complete: true };
   journal = mine;
   try {
     return { result: fn(), journal: mine };
@@ -68,10 +69,14 @@ function pageObjectIndex(
   pagePtr: number,
   ptr: number,
 ): number {
-  const n = m.FPDFPage_CountObjects(pagePtr);
-  for (let i = 0; i < n; i++) if (m.FPDFPage_GetObject(pagePtr, i) === ptr) return i;
-  return -1;
+  const count = m.FPDFPage_CountObjects(pagePtr);
+  return Array.from({ length: count }, (_, i) => m.FPDFPage_GetObject(pagePtr, i))
+    .filter((object) => object === ptr || !journal?.halves.has(object))
+    .indexOf(ptr);
 }
+
+/** Remember a half of a cut object, which undo takes off the page. */
+export const recordHalf = (ptr: number) => journal?.halves.add(ptr);
 
 /** Remove an original page object, remembering where it was (it stays alive for undo). */
 export function removeOriginal(
@@ -114,7 +119,7 @@ export function undoJournal(
   inserted: number[],
 ): void {
   // the edit may have moved or taken out again what it added, which is gone from here on
-  const added = new Set(inserted);
+  const added = new Set([...inserted, ...entries.halves]);
   const takenOut = new Set(entries.removed.map(({ ptr }) => ptr));
   for (const ptr of added) {
     if (!ptr) continue;
@@ -178,7 +183,7 @@ export function objBoundsLR(
 // slot's mergedFrom* arrays. `emitted` is emitTextLine's own record of what
 // each ptr holds - it emits per word OR per character, so deriving it from the
 // text mislabels every ptr past the word count.
-export function buildSlotMerged(
+function buildSlotMerged(
   m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   ptrs: number[],
   text: string,

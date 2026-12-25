@@ -227,6 +227,8 @@ export default {
   'dialogs.error.invalidFile': "« {name} » n'est pas un fichier PDF valide.",
   'dialogs.error.unsupportedSecurity':
     '« {name} » utilise un gestionnaire de sécurité non pris en charge.',
+  'dialogs.error.unsupportedKey':
+    'Cet ID numérique utilise une clé non prise en charge. Utilisez-en un avec une clé RSA.',
   'dialogs.error.outOfMemory':
     "« {name} » est trop volumineux pour la mémoire disponible. Fermez d'autres onglets et réessayez.",
   'dialogs.error.tooLarge':
@@ -804,6 +806,9 @@ export default {
   'convert.pageProgress': 'Page {page} sur {total}',
   'convert.scannedNotice':
     'La plupart des pages sont des images numérisées ; elles restent des images dans le nouveau fichier. Lancez d’abord l’OCR pour obtenir du texte modifiable.',
+  'convert.pagesAsImages': 'Conversion en images, et non en texte modifiable : page {pages}',
+  'convert.pagesLeftOut':
+    'Non converti en cellules : page {pages}. S’il s’agit d’une page numérisée, lancez d’abord l’OCR.',
   'convert.noImages': 'Aucune image trouvée',
   'imageTools.crop': 'Recadrer l’image',
   'imageTools.cutout': 'Supprimer l’arrière-plan',

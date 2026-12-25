@@ -140,6 +140,7 @@
               >
               <span class="value">
                 <UnitField
+                  label={k === 'x' ? 'X' : k === 'y' ? 'Y' : t(`edit.properties.${k}`)}
                   value={image.bounds[key]}
                   target={image.id}
                   unit="pt"

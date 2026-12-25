@@ -84,6 +84,7 @@ export {
   a1RowRangeRef,
   resolveRenderedSheetId,
   queueVisualInstall,
+  hasCellVisuals,
   queueSparklineInstall,
 } from './univer-sync/visuals'
 export { absRangeRef } from '@gladoffice/sheets-core/chart-series'

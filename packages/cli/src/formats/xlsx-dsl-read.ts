@@ -17,15 +17,17 @@ import {
   type FillSpec,
   type StyleColor,
 } from '@gladoffice/xlsx-gateway/domain/style-color'
-import {
-  createBufferEntrySource,
-  type CellEdit,
-  type EntrySource,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
+import type { CellEdit, EntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   parseRelationships,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { columnsOf } from '@gladoffice/xlsx-gateway/glad/filter-parts'
+import {
+  pivotCacheReadsFromTable,
+  sourcesOnSheet,
+} from '@gladoffice/xlsx-gateway/glad/pivot-sources'
 import { sheetChild } from '@gladoffice/xlsx-gateway/glad/sheet-children'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
@@ -51,9 +53,7 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   // GladOffice: the gateway's own entries (names normalised as its reader and writer see
   // them) and its one resolver, so the metadata describes the parts the save edits
   // (Codex reviews 13 and 14)
-  const entries = Buffer.isBuffer(source)
-    ? await createBufferEntrySource(source, { checkCRC32: false })
-    : source
+  const entries = Buffer.isBuffer(source) ? await lazyEntrySource(source) : source
   const parts = await workbookParts(entries, { read: true })
   const file: PartFile = async (path) => {
     const entry = parts.entry(path)
@@ -65,6 +65,11 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   const merges = new Map<string, string[]>()
   const states = new Map<string, SheetFileState>()
   const tables: FileTable[] = []
+  const caches = await Promise.all(
+    (await entries.paths())
+      .filter((path) => /\/pivotCacheDefinition[^/]*\.xml$/i.test(path))
+      .map((path) => entries.readText(path)),
+  )
   for (const sheet of sheets) {
     if (!sheet.path) continue
     const xml = await file(sheet.path)
@@ -74,23 +79,40 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
     const refs = [...xml.matchAll(/<mergeCell\b[^>]*\bref="([^"]+)"/g)].map((m) => m[1]!)
     if (refs.length) merges.set(sheet.name, refs)
     const filter = sheetChild(xml, 'autoFilter')
-    const filtered = /\bref="([^"]+)"/.exec(filter ?? '')?.[1]
     states.set(sheet.name, {
       conditionalFormats: (xml.match(/<conditionalFormatting\b/g) ?? []).length,
       validated: /dataValidation\b/.test(xml),
-      autoFilter: filtered
-        ? { range: parseRange(filtered), hasCriteria: /<filterColumn\b/.test(filter!) }
-        : null,
+      filters: [
+        { filterXml: filter },
+        ...own.map(({ name, filterXml }) => ({ table: name, filterXml })),
+      ].flatMap(({ filterXml, ...table }) => {
+        const ref = /\bref="([^"]+)"/.exec(filterXml ?? '')?.[1]
+        const columns = columnsOf(filterXml ?? '').filter(({ criteria }) => criteria !== '')
+        return ref
+          ? {
+              ...table,
+              range: parseRange(ref),
+              columns: columns.map(({ id, criteria }) => ({ colId: id, file: criteria })),
+            }
+          : []
+      }),
       tables: own.map((table) => ({ ...table, range: table.area })),
       hiddenRows: [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*\bhidden="(?:1|true)"/g)].map(
         (m) => Number(m[1]) - 1,
       ),
       ...outlineLevels(xml),
-      passwordProtected: /<(?:[\w.-]+:)?sheetProtection\b[^>]*\s(?:password|hashValue)\s*=/.test(
-        xml,
-      ),
+      // a password beside protection that is off guards nothing
+      passwordProtected:
+        /<(?:[\w.-]+:)?sheetProtection\b(?=[^>]*\ssheet=["'](?:1|true)["'])[^>]*\s(?:password|hashValue)\s*=/.test(
+          xml,
+        ),
       notes: await readNotes(file, sheet.path),
       pivots: await readPivots(file, sheet.path),
+      feedsPivot: caches.some(
+        (cache) =>
+          sourcesOnSheet(cache, sheet.name).length > 0 ||
+          pivotCacheReadsFromTable(cache, new Set(own.map(({ name }) => name.toLowerCase()))),
+      ),
     })
   }
   const tableNames: string[] = []
@@ -162,8 +184,7 @@ async function readTables(
       columns: [...xml.matchAll(/<tableColumn\b[^>]*?\bname="([^"]*)"/g)].map((m) =>
         unescapeXml(m[1]!),
       ),
-      // a column that only hides its button is empty
-      filtered: /<filterColumn\b[^>]*[^/]>\s*<[^/]/.test(xml),
+      filterXml: sheetChild(xml, 'autoFilter'),
     })
   }
   return out

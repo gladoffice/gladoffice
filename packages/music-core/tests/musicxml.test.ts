@@ -1376,21 +1376,24 @@ describe('MusicXML import fidelity (schema 4)', () => {
     await roundTrip(doc)
   })
 
-  it('musicxml says how many notes of a measure it cannot split are left out', async () => {
+  it('musicxml splits a measure of two voices, and it is written back as it was read', async () => {
     const line = Array.from({ length: 70 }, () => note()).join('')
     const { doc, report } = await importMusicXml(
       score(
         `<measure number="1">${attrs}${line}<backup><duration>840</duration></backup>${line.replaceAll('<type>', '<voice>2</voice><type>')}</measure>`,
       ),
     )
-    expect(report).toContainEqual({
-      kind: 'dropped',
-      part: 'Piano',
-      measure: 1,
-      what: '12 notes past the longest bar (16 whole notes) left out',
-    })
-    expect(report.some((r) => r.what.includes('to keep its notes'))).toBe(false)
+    expect(report).toEqual([
+      {
+        kind: 'approximated',
+        part: 'Piano',
+        measure: 1,
+        what: 'measure longer than 16 whole notes split into 2 bars',
+      },
+    ])
+    expect(doc.sections[0]!.bars.map((_, i) => track(doc, 0, i).length)).toEqual([128, 12])
     full(doc)
+    await roundTrip(doc)
   })
 
   it('musicxml silences a notehead-less placeholder and gives its turn to the sounding note', async () => {

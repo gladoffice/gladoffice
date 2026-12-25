@@ -1,14 +1,70 @@
 // SPDX-License-Identifier: Apache-2.0
 // An edited table cell (docs/spec/docs-source-roundtrip.md, An edited paragraph): each written
 // paragraph in the place of the original it came from, inside the content control that held it.
-import { xmlSegments, type CellParaPatch } from '../generate'
-import type { TableParagraph } from '../types'
+import {
+  mergeCellParaFormat,
+  PPR_CHILD_ORDER,
+  setPPrChange,
+  splitXmlChildren,
+  stripPPrChange,
+  xmlSegments,
+  type CellParaPatch,
+} from '../generate'
+import { resolvePropChangeXml } from '../revision-xml'
+import type { ParaFormat, Run, TableCell, TableParagraph } from '../types'
+import { besideNested } from './nested-tables'
 import { editedParagraph, joinedParagraph, textOf, typedParagraph } from './paragraph-merge'
+import { escapeXmlAttr } from '../xml-utils'
 import { EMPTY_SDT } from './values'
 
 type Seg = { start: number; end: number }
 export type CellDrawing = { para: number; drawing: number }
+export type CellParaFormat = ParaFormat &
+  Pick<TableParagraph, 'styleId' | 'list' | 'pPrChange' | 'pPrRejected'>
 type RichPatch = Exclude<CellParaPatch, string | null>
+
+/** a w:pPr with one child put in its place, or taken out (null) */
+function withPPrChild(pPr: string, name: string, xml: string | null): string {
+  const open = /^<w:pPr(?: [^>]*)?>/.exec(pPr)?.[0]
+  const children = open ? splitXmlChildren(pPr.slice(open.length, -'</w:pPr>'.length)) : []
+  const others = children.filter((child) => child.name !== name)
+  if (xml) {
+    const rank = PPR_CHILD_ORDER.indexOf(name)
+    const at = others.findIndex((child) => PPR_CHILD_ORDER.indexOf(child.name) > rank)
+    others.splice(at < 0 ? others.length : at, 0, { name, xml })
+  }
+  if (!others.length) return ''
+  return `${open ?? '<w:pPr>'}${others.map((child) => child.xml).join('')}</w:pPr>`
+}
+
+const inShell = (shell: TableParagraph['shell'], xml: string) =>
+  shell ? shell.openXml + xml + shell.closeXml : xml
+
+/** the properties of a cell paragraph opened as `was`: only what is other in `now` is written */
+export function cellPPr(raw: string, now: CellParaFormat, was: CellParaFormat = {}): string {
+  if (now.pPrRejected) raw = resolvePropChangeXml(raw, 'w:pPrChange', 'reject')
+  const differs = (key: 'styleId' | 'list' | 'pPrChange') =>
+    JSON.stringify(now[key] ?? null) !== JSON.stringify(was[key] ?? null)
+  const style = differs('styleId')
+  // the direction the style gives, which the editor does not hold: left and right turn with it
+  const bidiInherited = !style && was.bidiInherited
+  let out = mergeCellParaFormat(raw, bidiInherited ? { ...now, bidiInherited } : now, was)
+  if (style) {
+    const xml = now.styleId ? `<w:pStyle w:val="${escapeXmlAttr(now.styleId)}"/>` : null
+    out = withPPrChild(out, 'w:pStyle', xml)
+  }
+  // the list of the old style is written with the new one; one the style alone gives is switched off
+  if (differs('list') || (style && now.list)) {
+    const { ilvl, numId } = now.list ?? { ilvl: 0, numId: '0' }
+    // the paragraph's own list may stand over one of its style, which would come back
+    const own = out.includes('<w:numPr>') && !out.includes('<w:pStyle ')
+    const off = !now.list && (style || own)
+    const xml = `<w:numPr><w:ilvl w:val="${ilvl}"/><w:numId w:val="${escapeXmlAttr(numId)}"/></w:numPr>`
+    out = withPPrChild(out, 'w:numPr', off ? null : xml)
+  }
+  if (!differs('pPrChange')) return out
+  return now.pPrChange ? setPPrChange(out, now.pPrChange) : stripPPrChange(out)
+}
 
 /** a paragraph split from one in a content control: inside a repeating-section item, as
  * Word's own Enter there adds to the item; else after the controls that end with it */
@@ -52,22 +108,46 @@ export function withoutEmptied(tcXml: string, out: string): string {
   return /<w:p[\s/>]/.test(out) ? out : out.replace(/<\/w:tc>$/, '<w:p/></w:tc>')
 }
 
+/** a cell typed in is plain text: the pictures it had stand after the text of their paragraph, on
+ * the page and in the file */
+export function typedParas(cell: TableCell): TableParagraph[] | undefined {
+  const { typedOver = [], align, bold, color } = cell
+  const paras = cell.paras.length ? cell.paras : ['']
+  const last = paras.length - 1
+  const pictures = typedOver.flatMap(({ runs }, i) =>
+    runs.flatMap(({ image }) =>
+      image ? [{ at: Math.min(i, last), run: { text: '', image } }] : [],
+    ),
+  )
+  if (!pictures.length) return undefined
+  return paras.map((text, i) => ({
+    align,
+    runs: [
+      ...(text ? [{ text, bold, color }] : []),
+      ...pictures.filter(({ at }) => at === i).map(({ run }) => run),
+    ],
+  }))
+}
+
 /** the cell without those drawings: `drawing` counts as the reader does, past every fallback;
- * whatever else the paragraph holds stays, and all of it beside a nested table */
+ * whatever else the paragraph holds stays, and all of it beside a text box with a table in it */
 export function withoutDrawings(tcXml: string, gone: readonly CellDrawing[]): string {
-  if (/<w:tbl[\s>]/.test(tcXml)) return tcXml
+  if (/<w:tbl[\s>]/.test(tcXml))
+    return besideNested(tcXml, (bare) => withoutDrawings(bare, gone)) ?? tcXml
   const read = tcXml.replace(/<mc:Fallback[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
   const paras = xmlSegments(tcXml, 'w:p', 0, tcXml.length)
-  // with its fallback, but one of several drawings in a choice goes by itself
-  const choices = xmlSegments(tcXml, 'mc:AlternateContent', 0, tcXml.length).filter(
-    ({ start, end }) => xmlSegments(read, 'w:drawing', start, end).length === 1,
-  )
-  return gone
-    .flatMap(({ para, drawing }) => {
-      const p = paras[para]
-      const at = p && xmlSegments(read, 'w:drawing', p.start, p.end)[drawing]
-      return at ? [choices.find((c) => c.start < at.start && at.end < c.end) ?? at] : []
-    })
+  const cuts = gone.flatMap(({ para, drawing }) => {
+    const p = paras[para]
+    return (p && xmlSegments(read, 'w:drawing', p.start, p.end)[drawing]) ?? []
+  })
+  // a choice goes with its fallback once none of its drawings stays
+  const choices = xmlSegments(tcXml, 'mc:AlternateContent', 0, tcXml.length).filter((choice) => {
+    const held = xmlSegments(read, 'w:drawing', choice.start, choice.end)
+    return held.length && held.every(({ start }) => cuts.some((cut) => cut.start === start))
+  })
+  return cuts
+    .filter((cut) => !choices.some((c) => c.start < cut.start && cut.end < c.end))
+    .concat(choices)
     .sort((a, b) => b.start - a.start)
     .reduce((xml, cut) => xml.slice(0, cut.start) + xml.slice(cut.end), tcXml)
 }
@@ -100,14 +180,23 @@ export function editedCell(
   // the original each was opened as; a new one, or one moved before an earlier one, has none
   let last = 0
   const sources = patches.map((entry, i) => {
-    const source = entry ? (entry.source ?? (aligned ? i : -1)) : placeOf(i)
+    const source = entry ? (entry.source ?? (aligned && !entry.format ? i : -1)) : placeOf(i)
     return source >= last && source < segs.length ? (last = source) : undefined
   })
   let place = sources.find((source) => source !== undefined) ?? 0
   const places = sources.map((source) => (place = source ?? place))
-  const carried = new Set(
-    patches.flatMap((entry) => (entry ? entry.runs.flatMap((run) => run.commentIds ?? []) : [])),
-  )
+  const commentsOf = (paragraphs: readonly ({ runs: Run[] } | null)[] = []) =>
+    paragraphs.flatMap((paragraph) => paragraph?.runs.flatMap((run) => run.commentIds ?? []) ?? [])
+  const texts = originals.map(textOf)
+  const left = paras.filter((text) => typeof text === 'string')
+  // plain texts do not tell their originals: one is surely gone when what is left are whole other ones
+  const isSure = !aligned && left.every((text) => !text || texts.includes(text))
+  const isKept = (i: number) =>
+    left.length ? !isSure || left.some((text) => text.includes(texts[i]!)) : places.includes(i)
+  // a comment goes with the paragraph taken out, unless it is on another one of the cell too
+  const stays = commentsOf(opened?.filter((_, i) => isKept(i)))
+  const gone = new Set(commentsOf(opened).filter((id) => !stays.includes(id)))
+  const carried = new Set([...commentsOf(patches), ...gone])
 
   /** patch `w` as the original `i`, with those the edit removed after it (or before the first) */
   const kept = (w: number, i: number) => {
@@ -116,10 +205,14 @@ export function editedCell(
     const from = i === places[0] ? 0 : i
     const to = places.find((at) => at > i) ?? segs.length
     const original = joinedParagraph(originals.slice(from, to), i - from)
-    if (!entry) return typedParagraph(original, text as string, (typed) => write(typed, original))
+    if (!entry)
+      return typedParagraph(original, text as string, (typed) => write(typed, original), gone)
     const now = write(entry, originals[i]!)
     const runs = opened!.slice(from, to).flatMap((paragraph) => paragraph.runs)
-    return editedParagraph(original, write({ runs }, originals[i]!), now, carried)
+    const { bookmarks, hiddenBookmarks } = opened![i]!
+    const names = entry.bookmarks && [...(hiddenBookmarks ?? []), ...(bookmarks ?? [])]
+    const was = write({ runs, bookmarks: names }, originals[i]!)
+    return inShell(entry.shell, editedParagraph(original, was, now, carried))
   }
 
   let out = ''
@@ -134,8 +227,16 @@ export function editedCell(
     // of the parts of an Enter, the first not made at the very start of the original is it
     const own = group.findIndex((w) => sources[w] !== undefined && !patches[w]?.before)
     const lead = own < 0 ? group.length - 1 : own
+    // one put in from elsewhere has settings of its own, and the control it came in
     const fresh = (ws: number[]) =>
-      ws.map((w) => (paras[w] === null ? '' : write(paras[w]!, originals[i]!))).join('')
+      ws
+        .map((w) => {
+          const { source, format, shell } = patches[w] ?? {}
+          const own = source === undefined && format
+          const xml = paras[w] === null ? '' : write(paras[w]!, own ? '' : originals[source ?? i]!)
+          return inShell(shell, xml)
+        })
+        .join('')
     const before = lead ? startAt(tcXml, seg, cursor) : seg.start
     const at = group.length > lead + 1 ? splitAt(tcXml, seg) : seg.end
     out +=

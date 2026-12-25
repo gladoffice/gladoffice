@@ -3,7 +3,7 @@
 // What the AI's gate stands on in Sheets (docs/spec/sheets-agent.md, Edits and undo): a part of a
 // plan changes the workbook and tells of it in one unbroken run. The contract for every editor
 // is agent-gate.test.ts.
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ICommandService } from '@univerjs/core'
 import { FUniver } from '@univerjs/core/lib/facade'
 import { UniverDataValidationPlugin } from '@univerjs/data-validation'
@@ -12,6 +12,7 @@ import '@univerjs/sheets-conditional-formatting/facade'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import '@univerjs/sheets-data-validation/facade'
+import { FWorksheet } from '@univerjs/sheets/facade'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
 import '@univerjs/sheets-filter/facade'
 import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
@@ -68,6 +69,7 @@ const EXAMPLES: { [K in Op]: Example<K> } = {
   protect_sheet: { protected: true },
   set_filter: { range: 'A1:C5' },
   clear_filter: { sheetId: 'total' },
+  reapply_filter: { sheetId: 'total' },
   set_filter_criteria: { sheetId: 'total', column: 'A', values: ['a'] },
   add_conditional_format: {
     range: 'C2:C5',
@@ -340,6 +342,58 @@ describe('the operations of a plan', () => {
   })
 })
 
+describe('a plan that grows too large for the history in a later part', () => {
+  const plan = [
+    { op: 'set_cell', sheetId: 'data', address: 'D1', value: 'Total' },
+    { op: 'format_range', sheetId: 'data', range: 'D1:D1', format: { bold: true } },
+    { op: 'set_formula', sheetId: 'data', address: 'H1', formula: '=A1*2' },
+    { op: 'fill_range', sheetId: 'data', source: 'H1', target: 'I1:I60000' },
+    { op: 'fill_range', sheetId: 'data', source: 'H1', target: 'J1:J60000' },
+  ]
+  /** The person types in A9, then the AI runs the plan and Undo run is pressed. */
+  async function after(operations: object[]) {
+    const f = opened()
+    f.sheet().getSheet().getConfig().rowCount = 70_000
+    f.sheet().getRange('A9').setValue('mine')
+    await settle()
+    await f.begin()
+    const reply = await f.execute({ summary: 'Fill', operations })
+    await f.end()
+    const undone = await f.undo()
+    await settle()
+    const [mine, total] = ['A9', 'D1'].map((cell) => f.sheet().getRange(cell).getValue())
+    return { said: JSON.stringify(reply), undone, mine, total }
+  }
+
+  it("stays whole and says so; Undo run leaves the person's last edit alone", async () => {
+    const { said, ...rest } = await after(plan)
+    expect(rest).toEqual({ undone: 'gone', mine: 'mine', total: 'Total' })
+    expect(said).toContain('too large for the undo history')
+  }, 120_000)
+
+  it("failing after that, it says what stays and takes back nothing of the person's", async () => {
+    const renamed = vi.spyOn(FWorksheet.prototype, 'setName').mockImplementation(() => {
+      throw new Error('refused')
+    })
+    const rename = { op: 'rename_sheet', sheetId: 'data', name: 'AI' }
+    const { said, ...rest } = await after([...plan, rename]).finally(() => renamed.mockRestore())
+    expect(rest).toEqual({ undone: 'gone', mine: 'mine', total: 'Total' })
+    expect(said).toContain('the committed part is too large for the undo history')
+  }, 120_000)
+})
+
+it('a write of a plan that waits is refused', async () => {
+  const f = opened()
+  const renamed = vi
+    .spyOn(FWorksheet.prototype, 'setName')
+    .mockReturnValue(Promise.resolve() as never)
+  await f.begin()
+  const operations = [{ op: 'rename_sheet', sheetId: 'data', name: 'AI' }]
+  const reply = await f.execute({ summary: 'Rename', operations })
+  renamed.mockRestore()
+  expect(JSON.stringify(reply)).toContain('A write inside commit() waits.')
+})
+
 describe('what the person does during a Goal Seek', () => {
   const plan = [
     { op: 'set_tab_color', sheetId: 'data', color: '#FF0000' },
@@ -370,7 +424,7 @@ describe('what the person does during a Goal Seek', () => {
     expect(f.sheet().getRange('I6').getValue()).toBe(77)
   })
 
-  it('is one undo step with what the AI had made, which Undo of the run leaves alone', async () => {
+  it('is an undo step of its own over what the AI had made, which Undo of the run leaves alone', async () => {
     const { f } = await during('A9')
     await f.end()
     expect(await f.undo()).toBe('gone')
@@ -378,6 +432,11 @@ describe('what the person does during a Goal Seek', () => {
     await f.runtime.univerAPI.undo()
     await settle()
     expect(f.sheet().getRange('A9').getValue()).not.toBe(77)
+    expect(f.sheet().getRange('I6').getValue()).toBe(1)
+    expect(f.state.editJournal.pageSetup.get('data')?.tabColor).toBeTruthy()
+    await f.runtime.univerAPI.undo()
+    await settle()
+    expect(f.sheet().getRange('I6').getValue()).toBe(1)
     expect(f.state.editJournal.pageSetup.get('data')?.tabColor).toBeFalsy()
   })
 })

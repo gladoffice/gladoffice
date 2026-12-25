@@ -89,8 +89,15 @@ without a separate editor-owned dialog.
 Slicers and timelines share one scrollable stack so neither covers the other's
 filter and close controls.
 
+A colour palette that does not fit at its button's side keeps to the window's edge. A
+folded ribbon group's rows wrap inside its popover. Univer's notices keep to the window in
+both directions.
+
 Sheets acceptance (`e2e/web/narrow-sheets-dialogs.spec.ts`):
 
+- `Sheets phone: the colour palettes stay in the window`
+- `Sheets phone: every Editing button is in the window in Polish`
+- `Sheets phone: the clipboard permission notice is in the window in Arabic`
 - `Sheets phone Format Cells keeps every tab usable and applies a number format`
 - `Sheets phone insertion dialogs cancel without changing the workbook`
 - `Sheets phone data and formula dialogs keep their fields and actions reachable`

@@ -2402,10 +2402,11 @@ function pPrChangeInfoOf(pPr: XNode | undefined, ctx: BuildContext): Block['pPrC
   if (attrs['w:id']) info.id = attrs['w:id']
   const oldPPr = findChild(pPrChangeEl, 'w:pPr')
   if (!oldPPr) return info
-  const old: NonNullable<NonNullable<Block['pPrChangeInfo']>['old']> = {
-    ...(extractParaFormat(oldPPr) ?? {}),
-  }
   const oldStyleId = attrsOf(findChild(oldPPr, 'w:pStyle') ?? {})['w:val']
+  const oldBidi = styleBidiOf(ctx, oldStyleId, listRefOf(ctx, oldPPr, oldStyleId))
+  const old: NonNullable<NonNullable<Block['pPrChangeInfo']>['old']> = {
+    ...(extractParaFormat(oldPPr, null, oldBidi) ?? {}),
+  }
   if (oldStyleId) old.styleId = oldStyleId
   const oldNumPr = findChild(oldPPr, 'w:numPr')
   const oldNumId = oldNumPr ? attrsOf(findChild(oldNumPr, 'w:numId') ?? {})['w:val'] : undefined
@@ -2964,6 +2965,10 @@ function mathSourceXmlOf(xml: string): string {
       : xml,
   )
 }
+
+/** the phonetic guides of a paragraph read without its XML at hand */
+const rubyOf = (p: XNode): string[] =>
+  hasDeepChild(p, new Set(['w:ruby'])) ? rubyFragmentsOf(mathSourceXmlOf(serializeXNode(p))) : []
 
 function textParagraphNode(xml: string): XNode | undefined | null {
   try {
@@ -7232,7 +7237,7 @@ function extractCell(
       ? paragraphMathFragments(mathSourceXmlOf(serializeXNode(p)), !!fields)
       : []
     const runs = cellAnchoredRuns(
-      extractRuns(p, ctx, mathFragments, [], true, undefined, { eff: eff0, rctx }, fields),
+      extractRuns(p, ctx, mathFragments, rubyOf(p), true, undefined, { eff: eff0, rctx }, fields),
     )
     const eff = eff0.indent.chars
       ? resolveParagraphProps(pPr, rctx, {
@@ -8735,7 +8740,7 @@ function hfParagraphs(
       flushDeferred()
       continue
     }
-    let runs = extractRuns(pNode, ctx)
+    let runs = extractRuns(pNode, ctx, [], rubyOf(pNode))
     // Word lays an inline picture out at its run position (after a tab, on the
     // text line); only a picture sharing its paragraph with text takes this
     // path, picture-only paragraphs stay on the part-level image list
@@ -8744,7 +8749,7 @@ function hfParagraphs(
         pNode,
         { ...ctx, mediaByRid: tableMedia } as BuildContext,
         [],
-        [],
+        rubyOf(pNode),
         true,
       ).flatMap((r) => {
         if (!r.image) return r

@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+// Chart-part writers that live outside this engine (the major unit, secondary axes and trendlines
+// of @gladoffice/sheets-core/chart-axes). The editor and the CLI install one before they save; it
+// runs after the edits of src/gateway/xlsx-chart.ts.
+import { ChartEditError } from '../gateway/xlsx-chart'
+import type { WorkbookChartEdit } from '../shared/edit-schemas'
+
+type ChartPartPatch = (chartXml: string, edit: WorkbookChartEdit) => string
+let chartPartPatch: ChartPartPatch | null = null
+export function setChartPartPatch(patch: ChartPartPatch | null): void {
+  chartPartPatch = patch
+}
+
+export function patchChartPart(xml: string, edit: WorkbookChartEdit): string {
+  if (
+    edit.valueAxis?.majorUnit === undefined &&
+    edit.seriesAxis === undefined &&
+    edit.trendlines === undefined
+  )
+    return xml
+  if (!chartPartPatch)
+    throw new ChartEditError(
+      'Axis units, secondary axes and trendlines need the GladOffice chart writers.',
+    )
+  try {
+    return chartPartPatch(xml, edit)
+  } catch (error) {
+    throw new ChartEditError(error instanceof Error ? error.message : String(error))
+  }
+}
