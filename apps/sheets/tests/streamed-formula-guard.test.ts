@@ -14,6 +14,9 @@ import {
   type StreamedRefSheet,
 } from '../src/renderer/plan-operations'
 import { CLOSURE_MAX_CELLS, type LazyWorkbookState } from '../src/renderer/univer-state'
+import { useEngineParser } from './helpers/engine-parser'
+
+useEngineParser()
 
 /// Streaming-mode formula handling: written formulas stay LIVE — the apply
 /// path loads & pins their referenced file cells into the engine — within a

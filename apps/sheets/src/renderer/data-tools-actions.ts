@@ -45,8 +45,8 @@ import { beginUndoBatch, inOneStep } from './undo-batch'
 import { tableAndDefinedNames } from './workbook-names'
 import { resolveGoToRef, type GoToNameEntry } from './goto'
 import { getLang, t } from './i18n/locale'
-import { lazyGateFailure } from './plan-operations/gates'
 import { regionCsvCell } from './region-typing'
+import { subtotalFailure } from './sheet-gates'
 import { inferContinuousRegion } from './table-actions'
 import {
   a1RangeRef,
@@ -455,16 +455,7 @@ export function handleCreateSubtotal(
   if (!workbook || !worksheet || !range) return t('appSelectSourceRangeFirst')
   // a refused insert does not stop the total rows, which would go over the data
   const state = ctx.lazyWorkbookRef.current
-  const refusal =
-    state &&
-    lazyGateFailure(state, {
-      op: 'subtotal',
-      sheetId: worksheet.getSheetId(),
-      range: range.getA1Notation(),
-      groupBy: columnLabel(config.groupCol),
-      columns: [columnLabel(config.valueCol)],
-      function: config.agg,
-    })
+  const refusal = state && subtotalFailure(state, worksheet.getSheetId())
   if (refusal) return refusal.messageKey ? t(refusal.messageKey) : refusal.reason
   const result = insertSubtotals(
     runtime,

@@ -22,7 +22,7 @@ import {
 } from '../univer-state'
 import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
-import { filterAreaFor, holdTableFilter, tableOverlapping } from '../plan-operations/gates'
+import { filterAreaFor, holdTableFilter, tableOverlapping } from '../sheet-gates'
 import { changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'

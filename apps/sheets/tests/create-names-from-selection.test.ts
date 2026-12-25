@@ -44,7 +44,11 @@ function makeHarness(options: {
   const workbook = {
     getActiveSheet: () => worksheet,
     getActiveRange: () => ({ getRange: () => options.selection }),
-    getDefinedNames: () => (options.existingNames ?? []).map((name) => ({ getName: () => name })),
+    getDefinedNames: () =>
+      (options.existingNames ?? []).map((name) => ({
+        getName: () => name,
+        getLocalSheetId: () => undefined,
+      })),
     insertDefinedName: (name: string, ref: string) => {
       inserted.push({ name, ref })
     },

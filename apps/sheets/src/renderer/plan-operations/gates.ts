@@ -10,20 +10,18 @@ import type {
   WorkbookOperation,
   PrimitiveOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
-import { Rectangle } from '@univerjs/core'
-import { SheetsFilterService } from '@univerjs/sheets-filter'
-import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
 import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
-import { pivotAreas } from '../sheet-pivots'
-import { tablesNow } from '../table-references'
 import {
-  isWholeInGrid,
-  type LazyWorkbookState,
-  pivotSourceSheetName,
-  type UniverRuntime,
-} from '../univer-state'
+  type GateFailure,
+  pivotSheetFailure,
+  pivotSourceFailure,
+  sheetPartFailure,
+  tableOverlapping,
+  wholeGridFailure,
+} from '../sheet-gates'
+import { pivotAreas } from '../sheet-pivots'
+import { isWholeInGrid, type LazyWorkbookState, type UniverRuntime } from '../univer-state'
 
 /** A find_replace over cells an earlier op in the batch writes. Its per-cell
  * expansion reads the grid before the batch, so it would overwrite that
@@ -103,13 +101,6 @@ const SHEET_PART_EXEMPT_OPS = new Set([
  * facade commands these ops dispatch: checked at propose time and re-checked
  * at apply time so a gated op fails with a model-facing error instead of the
  * tool reporting success on a cancelled command. */
-/** A gate refusal: the model-facing reason plus, where the ribbon shows the
- * same refusal today, its localized status-bar string. */
-interface GateFailure {
-  readonly reason: string
-  readonly messageKey?: StringKey
-}
-
 export function lazyGateError(
   state: LazyWorkbookState,
   operation: WorkbookOperation | PrimitiveOperation,
@@ -136,27 +127,8 @@ export function lazyGateFailure(
     !state.editJournal.sheets.added.has(writeSheetId) &&
     !SHEET_PART_EXEMPT_OPS.has(operation.op)
   ) {
-    const sheetMeta = state.file.sheets.find((sheet) => sheet.id === writeSheetId)
-    if (sheetMeta?.chartSheet) {
-      return {
-        reason:
-          operation.op === 'duplicate_sheet'
-            ? `Sheet "${sheetMeta.name}" is a chart sheet and cannot be duplicated. Duplicate its source worksheet instead.`
-            : `Sheet "${sheetMeta.name}" is a chart sheet and has no editable cells. Write to a worksheet instead.`,
-        messageKey:
-          operation.op === 'duplicate_sheet' ? 'appChartSheetNoDuplicate' : 'appChartSheetNoEdit',
-      }
-    }
-    if (sheetMeta !== undefined && (sheetMeta.sourceXmlBytes ?? 0) > MAX_PATCH_ENTRY_BYTES) {
-      return {
-        reason:
-          `Sheet "${sheetMeta.name}" is read-only this session: its worksheet XML is ` +
-          `${Math.round((sheetMeta.sourceXmlBytes ?? 0) / 1024 / 1024)}MB uncompressed, above the ` +
-          `${Math.round(MAX_PATCH_ENTRY_BYTES / 1024 / 1024)}MB save limit, so edits there can never be saved. ` +
-          'Write results to another sheet instead — copy_range (with filterColumn/filterValues to ' +
-          'extract rows) and aggregate_range both read it fine.',
-      }
-    }
+    const failure = sheetPartFailure(state, writeSheetId, operation.op)
+    if (failure) return failure
   }
   // The App's BeforeCommandExecute gate on Text to Columns and the range
   // shifts: content rewrites need every row in the grid, with live formulas.
@@ -170,12 +142,8 @@ export function lazyGateFailure(
       operation.op === 'subtotal' ||
       operation.op === 'goal_seek') &&
     !isWholeInGrid(state, sheetId)
-  ) {
-    return {
-      reason: `${operation.op} needs the whole workbook loaded with live formulas — retry after loading completes; a workbook too large to load fully cannot do this.`,
-      messageKey: 'appNeedFullLoadSort',
-    }
-  }
+  )
+    return wholeGridFailure(operation.op)
   if (
     (operation.op === 'insert_cells' || operation.op === 'delete_cells') &&
     pivotAreas(state, sheetId).length > 0
@@ -186,26 +154,12 @@ export function lazyGateFailure(
     }
   }
   if (PIVOT_SOURCE_SHIFT_OPS.has(operation.op)) {
-    const source = pivotSourceSheetName(state, sheetId)
-    if (source !== null)
-      return {
-        reason:
-          `A PivotTable reads its source data from "${source}" — inserting or deleting rows, ` +
-          'columns or cells there cannot be saved. Change the values in place, or work on a copy of the data on another sheet.',
-        messageKey: 'appPivotSourceNoStructural',
-      }
+    const failure = pivotSourceFailure(state, sheetId)
+    if (failure) return failure
   }
   if (PIVOT_GATED_OPS.has(operation.op)) {
-    if (pivotAreas(state, sheetId).length > 0) {
-      const name = state.file.sheets.find((sheet) => sheet.id === sheetId)?.name ?? sheetId
-      return {
-        reason:
-          `Sheet "${name}" contains a PivotTable — row/column inserts, deletions, and merges ` +
-          'are blocked there because a shift would desync the baked pivot output. ' +
-          'Make the change on a sheet without pivot tables.',
-        messageKey: 'appPivotSheetNoStructural',
-      }
-    }
+    const failure = pivotSheetFailure(state, sheetId)
+    if (failure) return failure
     if (operation.op === 'merge_cells') {
       // The save gateway refuses this (shiftTablePart); fail before the merge
       // is journaled, or every later edit is held hostage by an unsavable one.
@@ -288,56 +242,6 @@ export function lazyGateFailure(
     }
   }
   return null
-}
-
-/// Name of the first table (file or added this session) whose range
-/// intersects `bounds` on the sheet, or null; with `reachingBeyond` a table
-/// that holds all of `bounds` does not count, if its header can carry the filter.
-export function tableOverlapping(
-  state: LazyWorkbookState,
-  sheetId: string,
-  bounds: RangeBounds,
-  reachingBeyond = false,
-): string | null {
-  const table = tablesNow(state).find(
-    ({ sheetId: on, area, headers }) =>
-      on === sheetId &&
-      area &&
-      bounds.startRow <= area.endRow &&
-      bounds.endRow >= area.startRow &&
-      bounds.startColumn <= area.endColumn &&
-      bounds.endColumn >= area.startColumn &&
-      !(reachingBeyond && headers > 0 && Rectangle.contains(area, bounds)),
-  )
-  return table ? table.name || '(unnamed)' : null
-}
-
-/// Where a filter laid on `range` goes: inside a file's table over that whole table without its
-/// totals, as the save writes it. A new range, as the grid's selection may hold the given one.
-export function filterAreaFor(state: LazyWorkbookState, sheetId: string, range: RangeBounds) {
-  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-  const first = { ...range, endRow: range.startRow }
-  for (const table of state.file.sheets.find(({ id }) => id === sheetId)?.tables ?? []) {
-    const area = shiftCellArea(table.range, ops)
-    if (area && Rectangle.contains(area, first))
-      return { ...area, endRow: area.endRow - (table.totalsRowCount ?? 0) }
-  }
-}
-
-/// Univer spreads a filter over what is written just below it, also as the file loads: the filter of
-/// a file's table is cut back to where the table's rows end now. Univer moves it with rows itself.
-export function holdTableFilter(
-  { univer, univerAPI }: UniverRuntime,
-  { current: state }: { current: LazyWorkbookState | null },
-  { params }: { params?: object },
-): void {
-  const { subUnitId: sheetId = '' } = (params ?? {}) as { subUnitId?: string }
-  const injector = univer.__getInjector()
-  const unitId = univerAPI.getActiveWorkbook()?.getId()
-  if (!state || !unitId || !injector.has(SheetsFilterService)) return
-  const model = injector.get(SheetsFilterService).getFilterModel(unitId, sheetId)
-  const endRow = model && filterAreaFor(state, sheetId, model.getRange())?.endRow
-  if (endRow && endRow < model.getRange().endRow) model.setRange({ ...model.getRange(), endRow })
 }
 
 /** Model-facing reasons for the Edit PivotTable refusals. */

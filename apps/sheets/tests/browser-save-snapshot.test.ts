@@ -184,8 +184,12 @@ describe('the save request and its status', () => {
   it('a table on a new sheet is saved at once beside a column width, held only by moved lines', async () => {
     saveWorkbookEdits.mockResolvedValue({})
     const { ctx, journal } = createContext()
-    const workbook = { getSheets: () => [{ getSheetId: () => 'sheet-1' }] }
-    const runtime = { univerAPI: { getActiveWorkbook: () => workbook } }
+    const workbook = { getId: () => 'b', getSheets: () => [{ getSheetId: () => 'sheet-1' }] }
+    const injector = { get: () => ({ getArrayFormulaRange: () => ({}) }) }
+    const runtime = {
+      univer: { __getInjector: () => injector },
+      univerAPI: { getActiveWorkbook: () => workbook },
+    }
     const save = () => handleSave({ ...ctx, univerRef: { current: runtime as never } }, true)
     split(journal)
     journal.sheets.added.set('sheet-1', { name: 'New' })
