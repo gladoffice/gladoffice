@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 const COLUMN = /<filterColumn\b([^>]*?)(?:\/>|>([\s\S]*?)<\/filterColumn>)/g
 
-const columnsOf = (filter: string) =>
+export const columnsOf = (filter: string) =>
   Array.from(filter.matchAll(COLUMN), ([, attributes = '', criteria = '']) => ({
     id: Number(/\bcolId="(\d+)"/.exec(attributes)?.[1]),
     attributes: attributes.trimEnd(),

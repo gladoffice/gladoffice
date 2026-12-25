@@ -24,6 +24,7 @@
     "./numfmt-dbnum": "./src/numfmt-dbnum.ts",
     "./formula-functions": "./src/formula-functions.ts",
     "./filter-conditions": "./src/filter-conditions.ts",
+    "./sheet-filters": "./src/sheet-filters.ts",
     "./workbook-html": "./src/workbook-html.ts",
     "./sheet-refs": "./src/sheet-refs.ts"
   },
