@@ -2686,7 +2686,9 @@ reason and keeps the document`, `e2e/web/offline-saves.spec.ts`).
 fetched while idle, before the other likely parts`, the same file; E2E `a .docx edited on a metered
 line has a recovery copy and saves once the line is gone`, `e2e/web/bad-networks.spec.ts`). Two
       limits: a .docx saved with Embed fonts and a PDF text in a font of ours read a WOFF2 font,
-      which itself comes from the network, as does the code that reads it.
+      which itself comes from the network, as does the code that reads it. On a metered
+      connection a Slides or Design save made offline does not embed fonts it has not embedded
+      before (font-embedding.md, 4; decision 2026-12-25).
     - A connection lost before they came refuses the save, and the next one asks again. On the
       page, an `import()` starts only when its files have been
       read: a browser keeps a failed one as failed until the page is loaded again, also under

@@ -189,7 +189,9 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   the stored face stays as it is.
 - A face that cannot be read (a network error, a file the subsetter refuses) is left out and
   reported in `kept` with `unreadable`; the save still succeeds and its status line names
-  the families kept as names.
+  the families kept as names. On a metered connection a Slides or Design save made offline does
+  not embed fonts it has not embedded before, as the subsetter is not fetched ahead there
+  (shell.md, Idle preload of the main editors; decision 2026-12-25).
 - **Faces Word and PowerPoint use** (the owner's check in Word 2024, 2026-12-05; Verification
   in Office below). Every face written fresh (not a stored face kept as it was) is cut and
   finished so:
