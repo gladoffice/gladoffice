@@ -2848,7 +2848,11 @@ note`, `only remote IMAGE() sources are replaced`.
   click in the grid can still miss (C3:C2 selected, nothing painted); from about 1 s on
   they work. The work Univer defers is creating those few controllers, no download. Acceptance: `the Steady stage follows the first draw at once`, `a grid that
 has drawn already is Steady at once`, `Format Painter clicked right after opening
-paints the next selection` (E2E).
+paints the next selection` (E2E). The formula bar shows about half a second before the first
+  cell is selected; a press on it in that time was lost with an error, and now the edit starts
+  with the cell (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`). Acceptance (E2E,
+  `sheets-focus.spec.ts`): `Sheets Undo in the formula bar takes back the typing by key and by
+button, and still takes keys`, which presses the bar as soon as it shows.
 - **Bridge.** `mountEditor` mounts the Svelte frame first, so `#univer-container`
   exists before Univer starts. The React controller (`App.tsx`) then publishes a state
   snapshot to a `$state` store and renders only what stays React into slots of the
