@@ -106,6 +106,21 @@ it('Update Table lists only the headings inside the bookmark of the b switch', a
   expect(between.lines).toEqual(['TOC2 Two'])
 })
 
+it('Update Table finds a bookmark beside the headings of one content control', async () => {
+  const contents = field('TOC1', 'Old', ' TOC \\o "1-3" \\b Part_B ')
+  const [start, end] = BOOKMARK
+  const control = (content: string) =>
+    `<w:sdt><w:sdtPr><w:id w:val="5"/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+  const [one, two, three] = [heading(1, 'One'), heading(2, 'Two'), heading(3, 'Three')]
+  for (const [body, lines] of [
+    [control(start + one + two + end) + three, ['TOC1 One', 'TOC2 Two']],
+    [control(one + start + two + end) + three, ['TOC2 Two']],
+    [control(start + one + end + two) + three, ['TOC1 One']],
+    [control(start + one + end) + two, ['TOC1 One']],
+  ] as const)
+    expect((await updated(contents + body)).lines).toEqual(lines)
+})
+
 it('Update Table leaves a table whose bookmark it cannot follow', async () => {
   const contents = field('TOC1', 'Old', ' TOC \\o "1-3" \\b Part_B ')
   const [start, end] = BOOKMARK

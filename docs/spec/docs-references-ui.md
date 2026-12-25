@@ -74,7 +74,8 @@ tab stop`, `Update Table lists the paragraphs of the styles the instruction name
   (`apps/docs/tests/toc-update.test.ts`)
 - `Update Table takes the headings of the level when a named style is not in the file`
 - `Update Table writes no page number on the levels of the n switch`, `Update Table lists only the
-headings inside the bookmark of the b switch`, `Update Table leaves a table whose bookmark it cannot
+headings inside the bookmark of the b switch`, `Update Table finds a bookmark beside the headings of
+one content control`, `Update Table leaves a table whose bookmark it cannot
 follow`
 - `References messages go to the status line, not a native alert`
 - `Docs Svelte References inserts notes citations and ordered bibliographies`

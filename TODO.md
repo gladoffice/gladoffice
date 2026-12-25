@@ -113,7 +113,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] The assistant's findReplace drops a comment that starts inside its match (read in code, untested)
     - [ ] The ruler shows no first-line indent beside a lone equation when the indent comes from a style (ruler-model.ts)
     - [ ] Update Table treats a table of captions (TOC \c) as a table of headings (references.ts, tocSources)
-    - [ ] Update Table refuses when the \b bookmark stands round headings inside one block content control
     - [ ] An HTML page loses the id on its <body> without a note (html-page.ts)
     - [ ] Deleting a comment that has no anchor in the text has no Undo step
     - [ ] After Undo of the plain list button the tab counts as clean; check that this is right (read in code, untested)
