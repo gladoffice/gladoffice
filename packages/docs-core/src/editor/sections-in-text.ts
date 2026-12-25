@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: Apache-2.0
+/** The document's sections, read from its text (docs-insert-ui.md, Place). */
+import {
+  firstElement,
+  sectionFromSectPr,
+  type ParsedDoc,
+  type SectionInfo,
+} from '@gladoffice/docx-engine'
+import type { Editor } from '@tiptap/core'
+import type { Node as PmNode } from '@tiptap/pm/model'
+
+export interface SectionInText {
+  /** `lastBlockIndex` names it: the docxIndex of a break in the opened file, -1, -2… for the
+   *  new ones in the order of the text, so true for this state of the document only */
+  info: SectionInfo
+  /** its blocks' places in the text, the break's own included */
+  first: number
+  last: number
+}
+
+const sectPrOf = (xml: string) => firstElement(xml, 'w:sectPr')
+/** a new break's section by its paragraph: typing leaves the node, so the list stays the same */
+const read = new WeakMap<PmNode, SectionInfo>()
+
+/**
+ * A section ends at its break. The opened file's (`saved`) are there while the block the save
+ * writes them in is; a `docProtected` with a w:sectPr of its own, or pasted as a second one, is
+ * a new break. The last section is always there. `deleted`: the breaks a tracked deletion hides.
+ */
+export function sectionsInText(
+  doc: PmNode,
+  saved: readonly SectionInfo[],
+  file?: Pick<ParsedDoc, 'gutterAtTop' | 'paper'>,
+  deleted?: ReadonlySet<number>,
+): SectionInText[] {
+  const breaks = new Map(saved.slice(0, -1).map((info) => [info.lastBlockIndex, info]))
+  // as the save plan has it: of a split paragraph's halves the last with the mark ends the section
+  const holders = new Map<number, number>()
+  doc.children.forEach(({ attrs }, i) => {
+    if (breaks.has(attrs.docxIndex) && (attrs.sectionBreak || !holders.has(attrs.docxIndex)))
+      holders.set(attrs.docxIndex, i)
+  })
+  const out: SectionInText[] = []
+  let first = 0
+  let made = 0
+  const end = (info: SectionInfo, last: number) => {
+    out.push({ info, first, last })
+    first = last + 1
+  }
+  doc.children.forEach((node, i) => {
+    const { docxIndex, copyOf, genXml } = node.attrs
+    const isBlock = node.type.name === 'docProtected'
+    const from = docxIndex ?? (isBlock ? copyOf : null)
+    const opened = breaks.get(from)
+    // a break cut and pasted is the opened file's still
+    if (opened && !holders.has(from)) holders.set(from, i)
+    if (opened && holders.get(from) === i) {
+      if (!deleted?.has(from)) end(opened, i)
+      return
+    }
+    const xml = opened?.sectPrXml ?? (from == null && genXml ? sectPrOf(genXml) : '')
+    if (!isBlock || !xml) return
+    if (!read.has(node)) read.set(node, sectionFromSectPr(xml, 0, 0, file))
+    end({ ...read.get(node)!, lastBlockIndex: --made, pendingBreak: true }, i)
+  })
+  if (saved.length) end(saved.at(-1)!, Math.max(doc.childCount - 1, first))
+  return out
+}
+
+/** the index of the section that holds the block at a place in the text */
+export function sectionAt(list: readonly SectionInText[], place: number): number {
+  const i = list.findIndex(({ last }) => place <= last)
+  return i >= 0 ? i : Math.max(list.length - 1, 0)
+}
+
+/** writes the properties of a new break's section into its paragraph */
+export function setNewBreak(editor: Editor, { last }: SectionInText, sectPrXml: string): void {
+  const { state, view } = editor
+  const pos = state.doc.children.slice(0, last).reduce((at, node) => at + node.nodeSize, 0)
+  const attrs = { ...state.doc.child(last).attrs, copyOf: null, genXml: breakXml(sectPrXml) }
+  view.dispatch(state.tr.setNodeMarkup(pos, undefined, attrs))
+}
+
+export const breakXml = (sectPrXml: string) => `<w:p><w:pPr>${sectPrXml}</w:pPr></w:p>`

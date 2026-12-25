@@ -2,12 +2,20 @@
 // Modified by GladOffice.
 import {
   applySectionStartType,
+  defaultSectPrXml,
   firstElement,
+  readSections,
   sectionFromSectPr,
   type EditorSaveBlock as SaveBlock,
   type SaveOptions,
-  type SectionInfo,
 } from '@gladoffice/docx-engine'
+import {
+  breakXml,
+  sectionAt,
+  sectionsInText,
+  setNewBreak,
+  type SectionInText,
+} from '@gladoffice/docs-core/editor/sections-in-text'
 import type { OpenDocument } from './docx'
 
 import type { AiPageSetupAccess, AiSectionState } from '@gladoffice/docs-core/ai/page-setup'
@@ -17,91 +25,28 @@ import type { HfSectionState } from '@gladoffice/docs-core/editor/hf-sections'
 const sectPrOf = (xml: string) => firstElement(xml, 'w:sectPr')
 const withSectPr = (xml: string, sectPr: string) => xml.replace(sectPrOf(xml), () => sectPr)
 
-/**
- * A section ends at a sectPr: inside an original section-break paragraph, inside
- * a section-break paragraph this batch inserted (genXml), or the trailing hidden
- * one. Edits to original / trailing sectPr wait in `side.sectPr` (by docxIndex)
- * until save; a generated paragraph is patched in place.
- */
-interface Boundary {
-  kind: 'original' | 'generated' | 'trailing'
-  /** top-level PM index of the block carrying the sectPr (childCount for the trailing one) */
-  pmIndex: number
-  docxIndex?: number
-  xml: string
-}
-
-function boundaries(doc: OpenDocument): Boundary[] {
+/** The sections of the text; edits to the opened file's wait in `side.sectPr` until the save. */
+function sections(doc: OpenDocument): SectionInText[] {
   const { parsed, side } = doc
-  const byDocx = new Map<number, string>()
-  for (const b of parsed.blocks) {
-    if (b.docxIndex !== null && b.originalXml?.includes('<w:sectPr')) {
-      byDocx.set(b.docxIndex, sectPrOf(b.originalXml))
-    }
-  }
-  const out: Boundary[] = []
-  const pm = doc.editor.state.doc
-  pm.forEach((node, _offset, index) => {
-    const genXml = node.attrs.genXml
-    if (node.type.name === 'docProtected' && typeof genXml === 'string') {
-      const xml = sectPrOf(genXml)
-      if (xml) out.push({ kind: 'generated', pmIndex: index, xml })
-      return
-    }
-    const di = node.attrs.docxIndex
-    if (typeof di === 'number' && byDocx.has(di)) {
-      out.push({
-        kind: 'original',
-        pmIndex: index,
-        docxIndex: di,
-        xml: side.sectPr.get(di) ?? byDocx.get(di)!,
-      })
-    }
+  const saved = readSections(parsed).map((info) => {
+    const { firstBlockIndex: first, lastBlockIndex: last } = info
+    const xml = side.sectPr.get(last) ?? (info.sectPrXml || defaultSectPrXml(info.settings))
+    return xml === info.sectPrXml ? info : sectionFromSectPr(xml, first, last, parsed)
   })
-  const trailing = parsed.blocks.find((b) => b.hidden && b.originalXml?.includes('<w:sectPr'))
-  if (trailing && trailing.docxIndex !== null) {
-    const original = sectPrOf(trailing.originalXml!)
-    out.push({
-      kind: 'trailing',
-      pmIndex: pm.childCount,
-      docxIndex: trailing.docxIndex,
-      xml: side.sectPr.get(trailing.docxIndex) ?? original,
-    })
-  }
-  return out
-}
-
-/** SectionInfo per section with firstBlockIndex / lastBlockIndex as live PM indexes */
-function sections(doc: OpenDocument): { info: SectionInfo; boundary: Boundary }[] {
-  const count = doc.editor.state.doc.childCount
-  const out: { info: SectionInfo; boundary: Boundary }[] = []
-  let first = 0
-  for (const b of boundaries(doc)) {
-    const last = b.kind === 'trailing' ? Math.max(count - 1, first) : b.pmIndex
-    out.push({ info: sectionFromSectPr(b.xml, first, last, doc.parsed), boundary: b })
-    first = last + 1
-  }
-  return out
+  return sectionsInText(doc.editor.state.doc, saved, parsed)
 }
 
 export function listSections(doc: OpenDocument): AiSectionState[] {
-  return sections(doc).map(({ info }, i) =>
-    doc.mods.pageSetup.describeSection(info, i, info.firstBlockIndex, info.lastBlockIndex),
+  return sections(doc).map(({ info, first, last }, i) =>
+    doc.mods.pageSetup.describeSection(info, i, first, last),
   )
 }
 
-/**
- * Sections as the header/footer model keys them: by the docx index of the block carrying
- * the sectPr, as the save's sectionHf does. A break this batch inserted has none yet, so
- * it gets a negative index that no save option matches.
- */
+/** Sections as the header/footer model keys them: by their ends, as the save's sectionHf does. */
 export function hfState(doc: OpenDocument): HfSectionState {
   const { side } = doc
   return {
-    sections: sections(doc).map(({ info, boundary }) => ({
-      ...info,
-      lastBlockIndex: boundary.docxIndex ?? -1 - boundary.pmIndex,
-    })),
+    sections: sections(doc).map(({ info }) => info),
     edits: side.hfEdits,
     links: side.hfLinks,
     docStrips: side.hfDoc,
@@ -109,19 +54,9 @@ export function hfState(doc: OpenDocument): HfSectionState {
   }
 }
 
-function store(doc: OpenDocument, b: Boundary, xml: string): void {
-  if (b.kind === 'generated') {
-    const pm = doc.editor.state.doc
-    const node = pm.child(b.pmIndex)
-    let pos = 0
-    for (let i = 0; i < b.pmIndex; i++) pos += pm.child(i).nodeSize
-    const genXml = String(node.attrs.genXml).replace(b.xml, xml)
-    doc.editor.view.dispatch(
-      doc.editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, genXml }),
-    )
-    return
-  }
-  doc.side.sectPr.set(b.docxIndex!, xml)
+function store(doc: OpenDocument, section: SectionInText, xml: string): void {
+  if (section.info.pendingBreak) setNewBreak(doc.editor, section, xml)
+  else doc.side.sectPr.set(section.info.lastBlockIndex, xml)
 }
 
 export function pageSetupAccess(doc: OpenDocument): AiPageSetupAccess {
@@ -130,11 +65,12 @@ export function pageSetupAccess(doc: OpenDocument): AiPageSetupAccess {
     list: () => listSections(doc),
     current: (index) => sections(doc)[index]?.info,
     set: (index, resolved) => {
-      const sec = sections(doc)[index]
-      if (!sec) return `section ${index} does not exist`
-      store(doc, sec.boundary, pageSetup.applyResolvedPageSetup(sec.boundary.xml, resolved))
+      const list = sections(doc)
+      const section = list[index]
+      if (!section) return `section ${index} does not exist`
+      store(doc, section, pageSetup.applyResolvedPageSetup(section.info.sectPrXml, resolved))
       // the header/footer tool reads and may re-write the flag; keep both stores agreeing
-      if (sec.boundary.kind === 'trailing' && resolved.titlePg !== undefined) {
+      if (index === list.length - 1 && resolved.titlePg !== undefined) {
         doc.side.titlePg = resolved.titlePg
         doc.side.titlePgDirty = true
       }
@@ -142,10 +78,8 @@ export function pageSetupAccess(doc: OpenDocument): AiPageSetupAccess {
     },
     insertBreak: (type, afterBlockIndex) => {
       const all = sections(doc)
-      if (all.length === 0) return 'the document has no section properties to copy'
-      const owner =
-        all.find((s) => Math.max(afterBlockIndex, 0) <= s.info.lastBlockIndex) ??
-        all[all.length - 1]!
+      const index = sectionAt(all, Math.max(afterBlockIndex, 0))
+      const { sectPrXml } = all[index]!.info
       const pm = doc.editor.state.doc
       let pos = 0
       for (let i = 0; i <= afterBlockIndex && i < pm.childCount; i++) pos += pm.child(i).nodeSize
@@ -158,16 +92,11 @@ export function pageSetupAccess(doc: OpenDocument): AiPageSetupAccess {
             blockType: 'passthrough',
             label: 'Section break paragraph',
             previewText: '',
-            genXml: pageSetup.sectionBreakParagraphXml(owner.boundary.xml),
+            genXml: breakXml(sectPrXml),
           },
         })
         .run()
-      // the inserted paragraph shifted the owner's boundary by one block
-      const shifted =
-        owner.boundary.kind === 'generated' && owner.boundary.pmIndex > afterBlockIndex
-          ? { ...owner.boundary, pmIndex: owner.boundary.pmIndex + 1 }
-          : owner.boundary
-      store(doc, shifted, applySectionStartType(owner.boundary.xml, type))
+      store(doc, sections(doc)[index + 1]!, applySectionStartType(sectPrXml, type))
       return null
     },
   }
@@ -186,11 +115,12 @@ export function applySectionEdits(
 ): { saveBlocks: SaveBlock[]; options: Partial<SaveOptions> } {
   const { parsed, side } = doc
   if (side.sectPr.size === 0) return { saveBlocks: plan.saveBlocks, options: {} }
-  const trailing = parsed.blocks.find((b) => b.hidden && b.originalXml?.includes('<w:sectPr'))
   const options: Partial<SaveOptions> = {}
   const out = [...plan.saveBlocks]
   for (const [docxIndex, xml] of side.sectPr) {
-    if (trailing && docxIndex === trailing.docxIndex) {
+    const block = parsed.blocks.find((b) => b.docxIndex === docxIndex)
+    // the last section ends in no paragraph
+    if (block?.hidden || !block?.originalXml?.includes('<w:sectPr')) {
       options.trailingSectPr = xml
       continue
     }
@@ -198,9 +128,7 @@ export function applySectionEdits(
     const fb = at === undefined ? undefined : out[at]
     if (!fb) continue
     if (fb.kind === 'original') {
-      const block = parsed.blocks.find((b) => b.docxIndex === docxIndex)
-      if (block?.originalXml)
-        out[at!] = { ...fb, kind: 'xml', xml: withSectPr(block.originalXml, xml), docxIndex }
+      out[at!] = { ...fb, kind: 'xml', xml: withSectPr(block.originalXml, xml), docxIndex }
     } else if (fb.kind === 'generated' && fb.block.rawPPr && sectPrOf(fb.block.rawPPr)) {
       out[at!] = { ...fb, block: { ...fb.block, rawPPr: withSectPr(fb.block.rawPPr, xml) } }
     } else if (fb.kind === 'generated' && fb.block.sectPr) {

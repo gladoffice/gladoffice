@@ -530,8 +530,3 @@ export const SECTION_BREAK_TYPES: ReadonlyArray<SectionBreakType> = [
   'evenPage',
   'oddPage',
 ]
-
-/** the sectPr a new section-break paragraph carries: the current section's, minus nothing (Word copies it whole) */
-export function sectionBreakParagraphXml(sectPrXml: string): string {
-  return `<w:p><w:pPr>${sectPrXml}</w:pPr></w:p>`
-}

@@ -60,6 +60,10 @@ assistant (`editor/place.ts`):
 - A section break (Layout › Breaks) in the paragraph that ends a section makes a section of the
   text before the caret. The pages show a new section once the file is saved and opened again,
   as the status line says.
+- The list of sections is read from the text (`editor/sections-in-text.ts`), and it is the saved
+  file's list: a section ends at its break, wherever the break was moved. A second copy of a break
+  that is a paragraph of its own is a new break; a copied paragraph with text leaves its break
+  with the original. Of a split paragraph only the half that holds the break ends the section.
 
 **Headers and footers.** Edit, Remove, the page number places and Remove Page Numbers act on the
 page of the caret: its section and its kind (first page, odd or even), or on the header or footer
@@ -89,7 +93,8 @@ underscore) first, then letters, marks, digits or underscores.
 
 Acceptance tests:
 
-- `insert-beside-selection.test.ts`, `section-break-place.test.ts` (Place)
+- `insert-beside-selection.test.ts`, `section-break-place.test.ts`,
+  `packages/docs-core/tests/sections-in-text.test.ts` (Place)
 - `hf-at-caret.test.ts` (Headers and footers)
 - `Docs Svelte Insert covers pages tables illustrations text links comments headers and symbols`
 - `Docs Svelte Insert applies and removes Drop Cap with undo and redo`
