@@ -32,7 +32,6 @@ import { pictureFonts } from '@gladoffice/fonts/picture'
 import {
   boxToPt,
   buildChar,
-  firstFamily,
   flatHex,
   isPlainRect,
   isRuleBox,
@@ -48,6 +47,7 @@ import {
   type MeasuredGrapheme,
   type PxBox,
 } from './docx-page'
+import { firstFamily } from '../text/runs'
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 

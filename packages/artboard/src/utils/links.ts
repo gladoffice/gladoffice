@@ -3,12 +3,19 @@
 import { SHOW_STEPS, type ArtboardDocument, type ElementLink, type SlideStep } from '../types'
 
 /** A safe link URL from what someone typed, or null (scripts, data URLs, junk) */
-export function normalizeLinkUrl(input: string): string | null {
-  const v = input.trim()
+export const normalizeLinkUrl = (input: string): string | null => safeLinkUrl(typedUrl(input))
+
+function typedUrl(input: string): string | null {
+  // two addresses in one field
+  if (/\S\s+[a-z]+:\/\//i.test(input)) return null
+  // the characters no file keeps in an address, as a browser writes them; a space only after
+  // the host, else a sentence would read as an address
+  const v = input
+    .trim()
+    .replace(/[<>"]/g, encodeURIComponent)
+    .replace(/(?<=^(?:https?:\/\/[^\s/?#]+[/?#]|[^\s/:]+\/).*)\s/gi, '%20')
   if (!v) return null
-  // a file's name may have spaces, which a link has as %20; a host or a second address may not
-  if (/^https?:\/\/\S+\.\S+/i.test(v))
-    return /^https?:\/\/[^\s/]*\s|\s[a-z]+:\/\//i.test(v) ? null : v.replace(/\s/g, '%20')
+  if (/^(https?:\/\/)[^\s]+\.[^\s]+/i.test(v)) return v
   if (/^(mailto|tel):[^\s]+$/i.test(v)) return v
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return `mailto:${v}`
   if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return null // any other scheme

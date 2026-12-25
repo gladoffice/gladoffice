@@ -8,7 +8,7 @@
 import { toBase64 } from '@gladoffice/platform/base64'
 import { drawableDocument } from '../media/unknown-appearance'
 import { t } from '../i18n'
-import { pptx } from '../host/capabilities'
+import { pptx, pptxOpen } from '../host/capabilities'
 import type { ArtboardDocument } from '../types'
 
 export type Picture = { bytes: Uint8Array; ext: string } | null
@@ -17,24 +17,14 @@ export type Picture = { bytes: Uint8Array; ext: string } | null
 let pictures = new Map<string, Promise<Picture>>()
 
 /**
- * A deck as a new PowerPoint file, its slides of one size that PowerPoint takes
- * (`pptxDocument`), its pictures from the document itself (nothing is fetched). A
+ * A deck as PowerPoint, its pictures from the document itself (nothing is fetched). A
  * shader background goes as its still frame, rendered here in the browser
  * (docs/spec/motion.md, 9.14). No picture keeps its camera data (office-hidden-data.md).
  */
 export async function toPptx(source: ArtboardDocument) {
-  const [
-    { exportPptx, exportLosses },
-    { withShaderStills },
-    { inlineBlobImages, upright },
-    { pptxDocument },
-  ] = await Promise.all([
-    pptx(),
-    import('../animation/shader-still'),
-    import('./picture-metadata'),
-    import('./pptx-pages'),
-  ])
-  const doc = await inlineBlobImages(pptxDocument(source))
+  const [{ exportPptx, exportLosses }, { withShaderStills }, { inlineBlobImages, upright }] =
+    await Promise.all([pptx(), import('../animation/shader-still'), import('./picture-metadata')])
+  const doc = await inlineBlobImages(source)
   const previous = pictures
   pictures = new Map()
   // a fly-through: each slide's still and the transition that maps, and what it loses
@@ -48,15 +38,18 @@ export async function toPptx(source: ArtboardDocument) {
     loadImage: (src) => {
       const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src).then(upright)
       pictures.set(src, picture)
+      picture.catch(() => pictures.delete(src))
       return picture
     },
   })
-  const { lost, effects } = exportLosses(notice)
+  const { lost, effects, workbooks, scaled } = exportLosses(notice)
   return {
     bytes: await officeRepaired(bytes),
     skipped: lost.length,
     lost,
     effects,
+    workbooks,
+    scaled,
     flyThroughLosses,
   }
 }
@@ -101,18 +94,23 @@ export async function officeRepaired(bytes: Uint8Array): Promise<Uint8Array> {
 }
 
 /** PowerPoint before Microsoft 365 cannot show webp, nor before 2016 SVG: both become PNG
- * (pptx-artboard writes an SVG's own markup beside its PNG, as asvg:svgBlip). */
+ * (pptx-artboard writes an SVG's own markup beside its PNG, as asvg:svgBlip). null for a picture
+ * that cannot be drawn; code that does not load rejects (pptx-artboard's `LoadImage`). */
 export async function loadPicture(src: string): Promise<Picture> {
   if (src.startsWith('data:image/svg+xml')) return rasterizeSvg(src)
-  const { loadDataUrl } = await pptx()
+  const { loadDataUrl } = await pptxOpen()
   const image = await loadDataUrl(src)
   if (image?.ext !== 'webp') return image
-  const bitmap = await createImageBitmap(new Blob([image.bytes.slice()], { type: 'image/webp' }))
-  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0)
-  bitmap.close()
-  const png = await canvas.convertToBlob({ type: 'image/png' })
-  return { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' }
+  try {
+    const bitmap = await createImageBitmap(new Blob([image.bytes.slice()], { type: 'image/webp' }))
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0)
+    bitmap.close()
+    const png = await canvas.convertToBlob({ type: 'image/png' })
+    return { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' }
+  } catch {
+    return null
+  }
 }
 
 /** An SVG picture's PNG fallback for PowerPoint, at twice its size, its text in its fonts. */
@@ -121,7 +119,11 @@ async function rasterizeSvg(src: string) {
     import('../utils/canvasAtTwice'),
     import('../media/artwork'),
   ])
-  const canvas = await canvasAtTwice(await artworkFonts(src))
-  const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-  return png ? { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' } : null
+  try {
+    const canvas = await canvasAtTwice(await artworkFonts(src))
+    const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+    return png ? { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' } : null
+  } catch {
+    return null
+  }
 }

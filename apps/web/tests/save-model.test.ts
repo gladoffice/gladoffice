@@ -637,6 +637,51 @@ it('a duplicate of a signed file behind a password still asks once it is saved u
   expect([world.disk.get('b.docx'), copy.asks?.signedInside]).toEqual(['docx:locked:a', true])
 })
 
+it('a duplicate of an .odt that lost something warns on its first Save, as the original does', async () => {
+  const { world, process, tab } = await opened({ 'o.odt': 'odt:newer:o' })
+  await process.shell.duplicateTab(tab)
+  await process.settle()
+  await process.mountAll()
+  await process.settle()
+  const asked = vi.fn((_formats: unknown, _current?: unknown) => undefined)
+  world.answerType = asked
+  world.answerPicker = () => 'o.odt'
+  for (const each of process.open()) expect(await process.shell.saveTab(each)).toBe(false)
+  expect(asked).toHaveBeenCalledTimes(2)
+  expect(world.disk.get('o.odt')).toBe('odt:newer:o')
+})
+
+it('a duplicate of an .odt that lost something warns after its Save As under another name too', async () => {
+  const { world, process, tab } = await opened({ 'o.odt': 'odt:newer:o' })
+  world.answerType = (_formats, current) => current
+  world.answerPicker = () => 'moved.odt'
+  expect(await process.shell.saveTab(tab, true)).toBe(true)
+  await process.settle()
+  await process.shell.duplicateTab(process.open()[0]!)
+  await process.settle()
+  await process.mountAll()
+  await process.settle()
+  const asked = vi.fn((_formats: unknown, _current?: unknown) => undefined)
+  world.answerType = asked
+  world.answerPicker = () => 'o.odt'
+  expect(await process.shell.saveTab(process.open()[1]!)).toBe(false)
+  expect(asked).toHaveBeenCalledOnce()
+  expect(world.disk.get('o.odt')).toBe('odt:newer:o')
+})
+
+it('a duplicate of an .odt that lost nothing asks only where to save', async () => {
+  const { world, process, tab } = await opened({ 'o.odt': 'odt::o' })
+  await process.shell.duplicateTab(tab)
+  await process.settle()
+  await process.mountAll()
+  await process.settle()
+  const asked = vi.fn((_formats: unknown, _current?: unknown) => undefined)
+  world.answerType = asked
+  world.answerPicker = () => 'p.odt'
+  expect(await process.shell.saveTab(process.open()[1]!)).toBe(true)
+  expect(asked).not.toHaveBeenCalled()
+})
+
 it('a version restored after Save in its question asks nothing about its own file', async () => {
   const { world, process, tab, editor } = await opened(
     { 'a.docx': 'docx::a' },

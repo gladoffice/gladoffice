@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Eén PDF-pagina per dia, in de volgorde en vorm van de presentatie. Een 16:9-dia wordt een pagina van 13.33 × 7.5 inch, net als in PowerPoint."
+      "text": "Eén PDF-pagina per dia, in de volgorde en vorm van de presentatie. Een 16:9-dia wordt een pagina van 13,33 × 7,5 inch, net als in PowerPoint. Verborgen dia's worden weggelaten, tenzij je **Verborgen dia’s opnemen** aanvinkt."
     },
     {
       "text": "Tekst als echte, selecteerbare en doorzoekbare tekst in het eigen lettertype, waarvan een subset in de PDF wordt opgenomen."

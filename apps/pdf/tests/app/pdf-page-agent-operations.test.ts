@@ -24,7 +24,8 @@ describe('PDF page agent preparation', () => {
     ]);
     expect(PDF_PAGE_TOOL_CATALOG.map(({ effect, permission }) => [effect, permission])).toEqual([
       ['read', 'copy'],
-      ...Array.from({ length: 7 }, () => ['source-edit', 'modify']),
+      ...Array.from({ length: 6 }, () => ['source-edit', 'assemble']),
+      ['source-edit', 'modify'],
       ['new-document', 'copy'],
       ['new-document', 'copy'],
     ]);

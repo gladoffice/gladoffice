@@ -92,8 +92,11 @@ describe('hidden objects', () => {
     expect(shown(els)).toBe('-One [-Two Three] -[Two] Three')
     els[3]!.x += 40
     const saved = slide((await savePptxOnto(doc, base)).bytes)
-    expect(saved).toContain(own)
+    // the engine reads every attribute in double quotes, and an edited slide is written so
+    expect(saved).toContain(own.replaceAll("'", '"'))
     expect(saved).not.toContain('gladHidden')
+    els[3]!.x -= 40
+    expect(slide((await savePptxOnto(doc, base)).bytes)).toBe(slide(base.bytes))
   })
 
   it('hiding or changing one object of a group leaves the group and the others', async () => {

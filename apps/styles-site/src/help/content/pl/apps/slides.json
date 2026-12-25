@@ -98,7 +98,7 @@
       "paragraphs": [
         "Nowa prezentacja zapisuje się jako `.glad`, format GladOffice zachowujący wszystko, co potrafi edytor. Prezentacja otwarta z PowerPoint zapisuje się jako PowerPoint. Zawsze możesz wyeksportować drugi format: PowerPoint przez Plik › Eksportuj projekt lub **Plik projektu** dla `.glad`.",
         "Niektóre funkcje istnieją tylko w `.glad`, np. grubości czcionek inne niż zwykła i pogrubiona oraz animacja maszyny do pisania, która w PowerPoint staje się ścieraniem. Eksport informuje, ilu elementów nie mógł zapisać.",
-        "Eksport MP4 używa dźwięku AAC, jeśli przeglądarka potrafi go kodować, a w przeciwnym razie Opus."
+        "Eksport MP4 ma dźwięk AAC, także w przeglądarkach bez własnego kodera AAC, takich jak Firefox."
       ]
     }
   ],

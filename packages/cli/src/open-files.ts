@@ -216,7 +216,7 @@ export async function assertNotOpen(
     },
     {
       reason: 'file_open_in_app',
-      suggestion: `edit the open document instead: live_connect with app "${hit.app}" and page_id "${hit.pageId}", then live_tab_inspect and live_tab_execute on tab "${hit.tabId}" (command line: \`gladoffice live inspect ${hit.tabId}\`, then \`gladoffice live run ${hit.tabId} <tool> <json>\`), or ask the user to close the tab and try again`,
+      suggestion: `edit the open document instead: live_connect with app "${hit.app}" and page_id "${hit.pageId}", then live_tab_inspect and live_tab_execute on tab "${hit.tabId}" (command line: \`gladoffice live inspect ${hit.tabId}\`, then \`gladoffice live run ${hit.tabId} <tool> <json> --look <the look it printed>\`), or ask the user to close the tab and try again`,
     },
   )
 }
@@ -267,9 +267,12 @@ async function warnUnsavedInputs(current: OpenScope): Promise<void> {
   }
 }
 
+/** A warning of the running command, from a module that has no context of it. */
+export const warnRunning = (warning: Warning): void => scope.getStore()?.warn(warning)
+
 /** The change being written ends the file's digital signature (docs/spec/conversions.md, 11, A signed file). */
 export function warnSignatureRemoved(path: string): void {
-  scope.getStore()?.warn({
+  warnRunning({
     code: 'signature_removed',
     message: `${path} is written without its digital signature, which the change ended`,
   })

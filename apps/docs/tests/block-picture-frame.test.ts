@@ -29,6 +29,8 @@ const position = (h: string, v: string) =>
   `<wp:simplePos x="0" y="0"/><wp:positionH ${h}</wp:positionH><wp:positionV ${v}</wp:positionV>`
 const offset = (from: string, px: number) =>
   `relativeFrom="${from}"><wp:posOffset>${px * EMU}</wp:posOffset>`
+const align = (from: string, value: string) =>
+  `relativeFrom="${from}"><wp:align>${value}</wp:align>`
 
 /** the fixture's picture paragraph, anchored */
 const anchored = (h: string, v: string, wrap = '<wp:wrapSquare wrapText="bothSides"/>') =>
@@ -67,26 +69,31 @@ const picture = (ed: Editor) => {
   return found!
 }
 
-/** the picture dragged by (dx, dy): it is drawn at (left, top) in a paragraph box whose left
- *  margin (its indent) is `indent`; the text paragraphs sit in the column at 40 and 300 */
+/** the picture dragged by (dx, dy): it is drawn at (left, top) in a paragraph box at `line` whose
+ *  left margin (its indent) is `indent`; the text paragraphs sit in the column at 40 and 300.
+ *  `shifts`: how far the column layout moves the three blocks into their text column */
 function drag(
   ed: Editor,
   {
     left,
     top = 100,
+    line = top,
     width = 100,
     indent = 0,
     dx = 0,
     dy = 0,
   }: Record<string, number> & { left: number },
   drawn = '.doc-img-wrap',
+  shifts = [0, 0, 0],
 ) {
   const tops = [40, 300]
-  ed.state.doc.forEach((node, pos) => {
+  ed.state.doc.forEach((node, pos, index) => {
+    const dom = ed.view.nodeDOM(pos) as HTMLElement
+    const shift = shifts[index]!
+    if (shift) dom.style.setProperty('--col-dx', `${shift}px`)
     if (node.type.name !== 'docParagraph') return
     const y = tops.shift()!
-    ;(ed.view.nodeDOM(pos) as HTMLElement).getBoundingClientRect = () =>
-      new DOMRect(COLUMN, y, 600, 20)
+    dom.getBoundingClientRect = () => new DOMRect(COLUMN + shift, y, 600, 20)
   })
   const wrapper = ed.view.nodeDOM(picture(ed).pos) as HTMLElement
   // jsdom resolves no logical margins
@@ -94,7 +101,8 @@ function drag(
   Object.defineProperty(wrapper, 'clientWidth', { value: 600 - indent })
   Object.defineProperty(wrapper.parentElement!, 'clientWidth', { value: 600 })
   wrapper.parentElement!.getBoundingClientRect = () => new DOMRect(COLUMN, 0, 600, 900)
-  wrapper.getBoundingClientRect = () => new DOMRect(COLUMN + indent, top, 600 - indent, 60)
+  wrapper.getBoundingClientRect = () =>
+    new DOMRect(COLUMN + shifts[1]! + indent, line, 600 - indent, 60)
   const box = wrapper.querySelector<HTMLElement>(drawn)!
   box.getBoundingClientRect = () => new DOMRect(left, top, width, 60)
   Object.defineProperty(box, 'offsetWidth', { value: 100 })
@@ -143,14 +151,72 @@ describe('the frame of a picture block', () => {
     expect(await savedAnchor(editor, parsed)).toEqual({ h: ['page', 420], v: ['page', 230] })
   })
 
-  it('a picture block aligned in the margin saves the place it is dragged to', async () => {
-    const align = (value: string) => `relativeFrom="margin"><wp:align>${value}</wp:align>`
-    const { editor, parsed } = await open(anchored(align('left'), align('top')))
-    drag(editor, { left: COLUMN, dx: 40, dy: 10 })
+  it.each(['margin', 'page'])(
+    'a picture block aligned in the %s saves the place it is dragged to',
+    async (from) => {
+      const { editor, parsed } = await open(anchored(align(from, 'left'), align(from, 'top')))
+      drag(editor, { left: COLUMN, dx: 40, dy: 10 })
+      expect(await savedAnchor(editor, parsed)).toEqual({
+        h: ['column', 40],
+        v: ['paragraph', 70],
+      })
+    },
+  )
+
+  // two columns of 280 px, 320 px from edge to edge: the picture stands in the second one
+  it.each([
+    ['its own', [0, 320, 320], 40],
+    ['the first', [0, 320, 0], -200],
+  ])(
+    'a picture in the second text column, dropped in %s, counts from that column',
+    async (_, shifts, dx) => {
+      const { editor, parsed } = await open(
+        anchored(align('margin', 'left'), align('margin', 'top')),
+      )
+      drag(editor, { left: COLUMN + 320, dx, dy: 200 }, undefined, shifts)
+      const column = shifts[2]!
+      expect(await savedAnchor(editor, parsed)).toEqual({
+        h: ['column', 320 + dx - column],
+        v: ['paragraph', 0],
+      })
+    },
+  )
+
+  it('a picture aligned in the page and given the same place in the gallery is aligned in the margin', async () => {
+    const { editor, parsed } = await open(anchored(align('page', 'right'), align('page', 'top')))
+    editor.view.dispatch(
+      editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, picture(editor).pos)),
+    )
+    setPicturePlace(editor, 'right', 'top')
     expect(await savedAnchor(editor, parsed)).toEqual({
-      h: ['column', 40],
-      v: ['paragraph', 70],
+      h: ['margin', 'right'],
+      v: ['margin', 'top'],
     })
+  })
+
+  it('a dragged picture block with a base of its own for each axis is copied where it is', async () => {
+    const { editor, parsed } = await open(
+      anchored('relativeFrom="margin"><wp:align>center</wp:align>', offset('margin', 50)),
+    )
+    drag(editor, { left: COLUMN + 200, dx: 40, dy: 10 })
+    const place = { h: ['column', 240], v: ['margin', 60] }
+    expect(await savedAnchor(editor, parsed)).toEqual(place)
+    const { pos, attrs } = picture(editor)
+    const copied = { ...attrs, docxIndex: null, copyOf: attrs.docxIndex }
+    editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, copied))
+    expect(await savedAnchor(editor, parsed)).toEqual(place)
+  })
+
+  it('a locked picture block aligned in the margin is dragged from where it is drawn', async () => {
+    const { editor, parsed } = await open(
+      anchored(align('margin', 'left'), align('margin', 'top'), '<wp:wrapNone/>').replace(
+        'locked="0"',
+        'locked="1"',
+      ),
+    )
+    // drawn at the margin's top, 60 above its own paragraph
+    drag(editor, { left: COLUMN, top: 40, line: 100, dx: 40, dy: 10 })
+    expect(await savedAnchor(editor, parsed)).toEqual({ h: ['column', 40], v: ['paragraph', -50] })
   })
 
   const placed: [string, (ed: Editor) => void][] = [

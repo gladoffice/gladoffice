@@ -64,6 +64,7 @@ const pageText = (page: number) => (doc: PdfDocument) => extractPageText(doc, pa
 it('PDF agent recognizes scanned pages, reports each page and undoes them with the run', async () => {
   agent = await openAgent(await scanned());
   const action = vi.spyOn(convertActions, 'ocr');
+  await agent.inspect({});
   expect(await agent.beginRun({ runId: 'run', attachmentIds: [] })).toEqual({
     ok: true,
     value: null,
@@ -93,7 +94,10 @@ it('PDF agent recognizes scanned pages, reports each page and undoes them with t
   expect(await saved(pageText(0))).toContain('Scanned page 1');
   expect((await saved(pageText(1))).trim()).toBe('');
   expect(await saved(pageText(2))).toContain('Scanned page 3');
-  expect(historyStore.getState().past.at(-1)).toMatchObject({ label: 'ocr', run: 'run' });
+  expect(historyStore.getState().past.at(-1)).toMatchObject({
+    label: 'ocr: page 1, 3',
+    run: 'run',
+  });
   expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
   expect((await saved(pageText(0))).trim()).toBe('');
 });
@@ -106,6 +110,7 @@ it('PDF agent OCR leaves pages with text alone and checks its languages', async 
     ]),
   );
   const past = historyStore.getState().past.length;
+  await agent.inspect({});
   await agent.beginRun({ runId: 'run', attachmentIds: [] });
   const skipped = await agent.execute({ runId: 'run', call: call('pdf_ocr') });
   const unknown = await agent.execute({
@@ -125,6 +130,7 @@ it('PDF agent OCR leaves pages with text alone and checks its languages', async 
 it('PDF agent OCR stops between pages when the run is stopped', async () => {
   agent = await openAgent(await scanned());
   const before = documentStore.getState().file!.bytes;
+  await agent.inspect({});
   await agent.beginRun({ runId: 'run', attachmentIds: [] });
   let stopping: Promise<unknown> | undefined;
   ocr.pageStarted = (page) => {

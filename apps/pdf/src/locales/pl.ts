@@ -73,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Do PowerPoint',
   'ribbon.convert.toImages': 'Do obrazów',
   'ribbon.convert.toText': 'Do tekstu',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Rozpoznaj tekst',
   'ribbon.convert.extractImages': 'Wyodrębnij obrazy',
   'ribbon.convert.extractText': 'Wyodrębnij tekst',
   'ribbon.review.highlight': 'Zakreślacz',
@@ -225,6 +225,8 @@ export default {
   'dialogs.error.unsupportedSecurity': 'Plik „{name}” używa nieobsługiwanego modułu zabezpieczeń.',
   'dialogs.error.outOfMemory':
     'Plik „{name}” jest zbyt duży, aby go otworzyć przy dostępnej pamięci. Zamknij inne karty i spróbuj ponownie.',
+  'dialogs.error.tooLarge':
+    'Wynik byłby zbyt duży, aby go zapisać, więc nic nie zostało zmienione. Podziel plik PDF i spróbuj ponownie z jego częściami.',
   'dialogs.error.unexpected': 'Nie udało się tego ukończyć. Spróbuj ponownie.',
   'dialogs.error.copyNotAllowed':
     'Uprawnienia tego pliku PDF nie pozwalają kopiować jego stron bez hasła właściciela.',
@@ -256,7 +258,6 @@ export default {
   'dialogs.extract.remove': 'Usuń strony z tego dokumentu po wyodrębnieniu',
   'dialogs.extract.submit': 'Wyodrębnij…',
   'dialogs.extract.notCopied': 'Nie skopiowano z oryginału: {parts}',
-  'dialogs.extract.pageLabels': 'Etykiety stron',
   'dialogs.extract.tags': 'Znaczniki',
   'dialogs.replace.title': 'Zamień strony',
   'dialogs.replace.file': 'Plik zastępczy',
@@ -385,8 +386,11 @@ export default {
     'Usuwa wszystkie obiekty tekstowe i wektorowe na tych stronach, aby nic nie dało się odzyskać, kosztem tekstu z możliwością wyszukiwania.',
   'dialogs.applyRedactions.submit': 'Zastosuj',
   'dialogs.applyRedactions.done': 'Zastosowano oznaczenia usunięcia treści: {count}.',
+  'dialogs.applyRedactions.pictures':
+    'Przekonwertowano na obrazy, ponieważ trzeba było usunąć ukryty tekst lub coś więcej niż zwykły tekst i linie (polecenie Rozpoznaj tekst przywraca możliwość wyszukiwania): strony: {pages}',
+  'dialogs.applyRedactions.removed': 'Usunięto także pola formularza i komentarze: {items}',
   'dialogs.applyRedactions.elsewhere': 'Usunięta treść nadal znajduje się w: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Nie przeszukano: {places}',
   'dialogs.removeMetadata.signed':
     'Ten plik PDF jest podpisany cyfrowo. Usunięcie metadanych spowoduje zapisanie całego pliku od nowa, więc jego podpisy stracą ważność.',
   'dialogs.createId.title': 'Nowy identyfikator cyfrowy',
@@ -615,6 +619,8 @@ export default {
   'forms.signatureHint':
     'Przeciągnij, aby umieścić puste pole podpisu; podpisz je poleceniem Zabezpieczenia ▸ Podpisz.',
   'forms.name': 'Nazwa',
+  'forms.nameTaken': 'Inne pole ma już nazwę „{name}”. Wybierz inną nazwę.',
+  'forms.nameDot': 'Nazwa pola nie może zawierać kropki.',
   'forms.tooltip': 'Podpowiedź',
   'forms.tooltipSigned':
     'Ten plik PDF jest podpisany cyfrowo. Zmiana podpowiedzi pola unieważniłaby jego podpisy, dlatego podpowiedź nie została zmieniona.',
@@ -676,6 +682,8 @@ export default {
   'protect.certifyHint': 'Uwierzytelnij dokument i ogranicz późniejsze zmiany.',
   'protect.redactTextHint': 'Przeciągnij po tekście, aby zaznaczyć go do trwałego usunięcia.',
   'protect.redactAreaHint': 'Zaznacz prostokąt, aby wskazać obszar do trwałego usunięcia.',
+  'protect.redactScan':
+    'Tekst na tej stronie jest ukryty lub leży pod obrazem, więc nie można tu użyć polecenia Zaznacz tekst. Użyj polecenia Zaznacz obszar i narysuj ramkę na słowach.',
   'signatures.none': 'Ten dokument nie zawiera podpisów cyfrowych.',
   'signatures.status.valid': 'Podpis ważny',
   'signatures.status.modified': 'Dokument zmieniono po podpisaniu',

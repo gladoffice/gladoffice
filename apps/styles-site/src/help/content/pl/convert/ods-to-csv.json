@@ -51,7 +51,7 @@
     },
     {
       "q": "Czy mogę wybrać średnik jako separator?",
-      "a": "Nie, Eksportuj CSV zawsze używa przecinków. Plik › Eksportuj TSV… zapisuje zamiast nich tabulatory."
+      "a": "Tak, przez Ustawienia › Region: region z przecinkiem dziesiętnym, np. Niemcy lub Francja, daje średniki. Plik › Eksportuj TSV… zapisuje zamiast nich tabulatory."
     }
   ],
   "related": [

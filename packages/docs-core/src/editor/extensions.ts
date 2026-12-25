@@ -27,7 +27,6 @@ import {
   CtrlCheckboxMark,
   InlineSdtMark,
   DocPtabMark,
-  FormatOffClearExtension,
   InstrFieldMark,
   SymMark,
   ItalicMark,
@@ -39,6 +38,7 @@ import {
   TextStyleMark,
   UnderlineMark,
 } from './marks'
+import { FormatOffClearExtension } from './format-off-clear'
 import {
   DropCapExtension,
   EaHintQuotesExtension,
@@ -68,6 +68,7 @@ import {
   DocNoteRef,
   DocXeMark,
   DocRuby,
+  DocEqLayout,
   DocInlineImage,
   DocInlineMath,
   DocHardBreak,
@@ -238,6 +239,7 @@ export const editorExtensions = withHtmlInertAttributes([
   DocNoteRef,
   DocXeMark,
   DocRuby,
+  DocEqLayout,
   DocInlineImage,
   DocInlineMath,
   DocParagraph,

@@ -47,7 +47,7 @@
       "text": "Formules worden hun resultaten en opmaak, samengevoegde cellen, grafieken en afbeeldingen worden weggelaten."
     },
     {
-      "text": "Het scheidingsteken is altijd een komma en rijen eindigen met Windows-regeleinden (CRLF)."
+      "text": "Het scheidingsteken is een komma, of een puntkomma als je Regio decimalen met een komma schrijft, zoals in Excel. Rijen eindigen met Windows-regeleinden (CRLF)."
     },
     {
       "text": "Een werkblad waarvan de tekst meer dan 64 miljoen tekens bevat, is te groot om te exporteren en de app meldt dat."
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Kan ik een CSV met puntkomma's in plaats van komma's krijgen?",
-      "a": "CSV exporteren gebruikt altijd komma's. Programma's die puntkomma's verwachten, laten meestal het scheidingsteken kiezen bij het importeren. Gebruik Bestand › TSV exporteren… als tabs ook goed zijn."
+      "a": "Ja. CSV exporteren gebruikt puntkomma's als Instellingen › Regio een land is dat decimalen met een komma schrijft, zoals Duitsland, en anders komma's. Gebruik Bestand › TSV exporteren… als tabs ook goed zijn."
     },
     {
       "q": "Waarom zien mijn datums of getallen er anders uit in de CSV?",

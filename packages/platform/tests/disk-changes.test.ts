@@ -218,13 +218,15 @@ describe('a file changed on disk', () => {
         const bytes = strToU8(disk!)
         const size = Math.ceil(bytes.length / 10)
         parts.given = 0
+        let next = 0
         file.stream = () =>
           new ReadableStream({
             async pull(controller) {
               await new Promise((resolve) =>
                 setTimeout(resolve, parts.given >= silent ? 1e9 : every),
               )
-              const at = parts.given++ * size
+              parts.given++
+              const at = next++ * size
               if (at >= bytes.length) controller.close()
               else controller.enqueue(bytes.slice(at, at + size))
             },
@@ -273,6 +275,31 @@ describe('a file changed on disk', () => {
       expect(await platform.files.recent()).toEqual([listed])
       expect(parts.given).toBeLessThan(5)
       expect(new TextDecoder().decode((await platform.files.get(id))!.bytes)).toBe('monday')
+    })
+
+    it('a file opened again while a reading given up still ends opens as it is on disk', async () => {
+      const { id } = await open()
+      start()
+      disk = 'tuesday'
+      slowly(1000)
+      const giveUp = new AbortController()
+      const first = platform.files.get(id, { ask: true, signal: giveUp.signal })
+      await vi.advanceTimersByTimeAsync(500)
+      giveUp.abort()
+      expect(await recent(id)).toBe('tuesday')
+      expect(await first).toBeUndefined()
+    })
+
+    it('a file picked while it is read from Recent files opens there as it is on disk', async () => {
+      const { id } = await open()
+      start()
+      disk = 'tuesday'
+      slowly(1000)
+      const file = platform.files.get(id, { ask: true })
+      await vi.advanceTimersByTimeAsync(500)
+      await open()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(new TextDecoder().decode((await file)!.bytes)).toBe('tuesday')
     })
 
     it('the desktop app reads it in parts, never whole', async () => {

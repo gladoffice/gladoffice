@@ -75,7 +75,10 @@ export function handlePageLayoutCommand(
   if (!sheetId || isSheetRemoved(state.editJournal, sheetId)) return
   const recordDirect = (patch: PageSetupJournalState, note: string): void => {
     recordPageSetup(state.editJournal, sheetId, patch)
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    ctx.setPendingEdits(
+      journalSize(state.editJournal),
+      `${sheetId} page setup: ${JSON.stringify(patch)}`,
+    )
     ctx.setMessage(t('appPageSetupRecorded', { note }))
     ctx.refreshPageBreakPreview?.()
   }
@@ -204,7 +207,7 @@ export function handlePageLayoutCommand(
         ctx.setMessage(t('appThemeNeedsThemePart'))
         return
       }
-      ctx.setPendingEdits(journalSize(state.editJournal))
+      ctx.setPendingEdits(journalSize(state.editJournal), 'the theme')
       ctx.setMessage(t('appThemeApplied', { name: applied.name || value }))
       return
     }
@@ -410,6 +413,20 @@ export async function handleExportPdf(
     ctx.setMessage(error instanceof Error ? error.message : t('appPdfExportFailed'))
     return false
   }
+}
+
+/// The sheets Excel's Entire workbook prints, and the hidden ones; null while opening.
+export function workbookSheets(ctx: PageLayoutContext) {
+  const state = ctx.lazyWorkbookRef.current
+  // an empty sheet prints no page; a chart sheet has a visual and no cells
+  const filled = (s: UniverWorksheet) =>
+    Object.keys(s.getSheet().getCellMatrix().getMatrix()).length > 0 ||
+    sheetVisuals(state, s.getSheetId()).length > 0
+  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
+  const sheets = workbook?.getSheets().filter(filled)
+  const names = (hidden: boolean) =>
+    sheets!.filter((s) => s.isSheetHidden() === hidden).map((s) => s.getSheetName())
+  return sheets ? { shown: names(false), hidden: names(true) } : null
 }
 
 /// Export PDF's request for the active sheet, for the workspace control's export

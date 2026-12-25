@@ -116,8 +116,8 @@ describe('pixel art in finished Office files', () => {
     const { bytes } = await toPptx(deck([pixel]))
     const pngs = media(bytes, 'ppt/media/')
     expect(pngs).toHaveLength(1)
-    // a design's 64 px are 96 of a slide's; at 2 px each: 192 px, 32 × 6
-    expect(pngSize(pngs[0]![1])).toEqual([192, 192])
+    // 64 page px at 2 px each: 128 px, 32 × 4
+    expect(pngSize(pngs[0]![1])).toEqual([128, 128])
     // the flag off: the sprite's own bytes
     const smooth = await toPptx(deck([{ ...pixel, pixelated: undefined }]))
     expect([...media(smooth.bytes, 'ppt/media/')[0]![1]]).toEqual([...dataUrlBytes(src)])

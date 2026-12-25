@@ -530,6 +530,7 @@ describe('scene agent surface', () => {
       runId: string,
       calls: { name: string; input: Record<string, unknown> }[],
     ) => {
+      await agent.inspect({})
       value(await agent.beginRun({ runId, attachmentIds: [] }))
       const out = []
       for (const [i, call] of calls.entries())
@@ -590,7 +591,10 @@ describe('scene agent surface', () => {
       'guide',
     ])
     expect(context.selection?.summary).toBe('n1 "Box"')
-    expect(JSON.parse(context.document)).toMatchObject({ nodes: 2, selected: ['n1'] })
+    // what the user added since is said before the document
+    expect(context.document).toContain('The document changed since')
+    const [document] = context.document.match(/^\{[^]*/m)!
+    expect(JSON.parse(document)).toMatchObject({ nodes: 2, selected: ['n1'] })
     agent.dispose()
   })
 
@@ -604,6 +608,7 @@ describe('scene agent surface', () => {
       })),
     )
     const agent = createSceneAgentSurface(doc)
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const assess = (ops: unknown[]) =>
       agent.assess!({ runId: 'r', call: { id: 'c', name: 'model3d_apply', input: { ops } } })
@@ -733,6 +738,7 @@ describe('the model library and pictures', () => {
       return bytes(id)
     }
     const agent = createSceneAgentSurface(doc, { library })
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r', attachmentIds: [] })
     const add = (node: object) =>
       agent.execute({
@@ -744,10 +750,57 @@ describe('the model library and pictures', () => {
     await vi.waitFor(() => expect(loading).toBeDefined())
     await doc.apply([{ op: 'add', id: 'mine', node: { kind: 'primitive', shape: 'sphere' } }])
     loading!()
-    expect(value(await model).mutated).toBe(true)
+    expect(await model).toMatchObject({ ok: false, code: 'stale' })
     await agent.endRun({ runId: 'r' })
     expect(value(await agent.undoRun({ runId: 'r' }))).toBe('not-latest')
-    expect(doc.describe()).toHaveLength(3)
+    expect(doc.describe()).toHaveLength(2)
+    agent.dispose()
+  })
+
+  test('a batch the person overtook while its model loaded builds nothing', async () => {
+    const build = vi.fn(buildRecipe)
+    const doc = SceneDoc.create({ buildRecipe: build })
+    const library = await fakeLibrary()
+    const { bytes } = library
+    library.bytes = async (id) => {
+      await doc.apply([{ op: 'add', id: 'mine', node: { kind: 'group' } }])
+      return bytes(id)
+    }
+    const agent = createSceneAgentSurface(doc, { library })
+    await agent.inspect({})
+    await agent.beginRun({ runId: 'r', attachmentIds: [] })
+    const ops = [
+      { op: 'add', node: { kind: 'recipe', recipe: TABLE } },
+      { op: 'add', node: { kind: 'model', library: 'kenney-test-box' } },
+    ]
+    const call = { id: 'c', name: 'model3d_apply', input: { ops } }
+    expect(await agent.execute({ runId: 'r', call })).toMatchObject({ ok: false, code: 'stale' })
+    expect(build).not.toHaveBeenCalled()
+    expect(doc.describe().map((node) => node.id)).toEqual(['mine'])
+    agent.dispose()
+  })
+
+  test('Stop ends the download of a library model, and the next run starts', async () => {
+    const doc = newDoc()
+    const library = await fakeLibrary()
+    let asked = false
+    library.bytes = (_id, signal) =>
+      new Promise((_, reject) => {
+        asked = true
+        signal?.addEventListener('abort', () => reject(signal.reason))
+      })
+    const agent = createSceneAgentSurface(doc, { library })
+    await agent.inspect({})
+    await agent.beginRun({ runId: 'r', attachmentIds: [] })
+    const ops = [{ op: 'add', node: { kind: 'model', library: 'kenney-test-box' } }]
+    const call = { id: 'c', name: 'model3d_apply', input: { ops } }
+    const adding = agent.execute({ runId: 'r', call })
+    await vi.waitFor(() => expect(asked).toBe(true))
+    agent.abortRun()
+    await adding
+    await agent.endRun({ runId: 'r' })
+    expect(await agent.beginRun({ runId: 'next', attachmentIds: [] })).toMatchObject({ ok: true })
+    expect(doc.describe()).toEqual([])
     agent.dispose()
   })
 
@@ -756,6 +809,7 @@ describe('the model library and pictures', () => {
     const library = await fakeLibrary()
     const agent = createSceneAgentSurface(doc, { library })
     expect(await toolNames(agent)).toContain('model3d_library_search')
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const call = async (input: Record<string, unknown>) =>
       value(
@@ -792,6 +846,7 @@ describe('the model library and pictures', () => {
       },
     })
     expect(await toolNames(agent)).toContain('model3d_render')
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const render = async (input: Record<string, unknown>) =>
       value(await agent.execute({ runId: 'r', call: { id: 'c', name: 'model3d_render', input } }))

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import './lazy-parts'
 import { expect, vi } from 'vitest'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import type { DocsHost } from '../../src/web/host'
 
 /**
@@ -19,9 +20,13 @@ export async function docsOpened(controller: {
 
 /** A browser host for one test editor: a blank document, no shell behind it. */
 export function testHost(overrides: Partial<DocsHost> = {}): DocsHost {
+  const edits = documentEdits({ onDirty() {} })
   return {
     initialFile: null,
     ready: () => () => {},
+    edits,
+    changed: edits.changed,
+    nobody: edits.nobody,
     onDirty: vi.fn(),
     onTitle: vi.fn(),
     requestSave: vi.fn(),

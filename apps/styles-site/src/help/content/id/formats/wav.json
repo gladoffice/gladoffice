@@ -55,7 +55,7 @@
       "h2": "WAV yang dibaca dan ditulis GladOffice",
       "paragraphs": [
         "Aplikasi Audio membaca WAV sendiri: PCM integer 8, 16, 24, dan 32-bit, floating point 32 dan 64-bit, serta header extensible. Pengodean lain seperti ADPCM atau µ-law dikirim ke decoder browser yang mungkin dapat membukanya atau tidak.",
-        "Aplikasi menulis PCM 16-bit atau 24-bit dengan semua kanal pada laju sampel asli berkas. WAV 24-bit, 32-bit, atau titik mengambang disimpan sebagai 24-bit. WAV 8-bit atau 16-bit disimpan sebagai 16-bit. Label dipertahankan sebagai titik isyarat beserta teks dan durasi rentangnya. Titik isyarat dalam WAV yang dibuka ditampilkan sebagai label. Data `LIST` lainnya, seperti judul, tidak ditulis."
+        "Aplikasi menulis PCM 16-bit atau 24-bit dengan semua kanal pada laju sampel asli berkas. WAV 24-bit, 32-bit, atau titik mengambang disimpan sebagai 24-bit. WAV 8-bit atau 16-bit disimpan sebagai 16-bit. Label dipertahankan sebagai titik isyarat beserta teks dan durasi rentangnya. Titik isyarat dalam WAV yang dibuka ditampilkan sebagai label. Judul, artis, album, dan tag teks lain dari berkas yang Anda buka masuk ke chunk `LIST`."
       ]
     }
   ],

@@ -9,6 +9,7 @@ import {
   type Bookmark,
 } from '@/engine/pdfium/bookmarks';
 import { PdfError } from '@/engine/errors';
+import { get, readCanonicalPdf, type Value } from '@/engine/pdfdoc/compact';
 import { withUtf16 } from '@/engine/pdfium/memory';
 import { addLink, readLinks, removeAnnotation } from '@/engine/pdfium/links';
 import {
@@ -17,7 +18,7 @@ import {
   listAttachments,
   readAttachment,
 } from '@/engine/pdfium/attachments';
-import { makeFixture } from './helpers/fixtures';
+import { encryptFixture, makeFixture } from './helpers/fixtures';
 
 describe('bookmarks', () => {
   it('writes a nested outline that survives a save', async () => {
@@ -75,11 +76,51 @@ describe('bookmarks', () => {
     const { Fit: _gone, ...left } = before;
     expect(deleted.after).toEqual(left);
     const indented = await rewritten(([zoom, fit, ...rest]) => [
-      // a bookmark written anew opens the top of its page
-      { ...zoom!, children: [{ ...fit!, y: 600 }] },
+      { ...zoom!, children: [fit!] },
       ...rest,
     ]);
-    expect({ ...indented.after, Fit: '' }).toEqual({ ...before, Fit: '' });
+    expect(indented.after).toEqual({ ...before, Zoom: before.Zoom + '/Count 1 ' });
+  });
+
+  it('a moved bookmark keeps its target, colour, style and open state, and the counts follow', async () => {
+    const { before, after, count } = await rewritten(([zoom, fit, named, other, red, closed]) => [
+      { ...zoom!, children: [closed!, red!, other!, named!] },
+      fit!,
+    ]);
+    // Zoom is open and shows its four; Closed hides its kid
+    expect(after).toEqual({
+      ...before,
+      Zoom: before.Zoom + '/Count 4 ',
+    });
+    expect(count).toBe('6');
+    const flat = await rewritten((list) =>
+      list.flatMap(({ children, ...b }) => [{ ...b, children: [] }, ...children]),
+    );
+    expect(flat.after).toEqual({ ...before, Closed: before.Closed!.replace('/Count -1 ', '') });
+    expect(flat.count).toBe('7');
+  });
+
+  it('bookmarks moved one after another, and in a protected PDF, keep their colour', async () => {
+    let doc = await PdfDocument.open(
+      await encryptFixture(foreignOutline(), 'secret', 'owner'),
+      'secret',
+    );
+    const [zoom, fit, named, other, red, closed] = readBookmarks(doc);
+    writeBookmarks(doc, [{ ...zoom!, children: [red!] }, fit!, named!, other!, closed!]);
+    // in one document, then in the saved one
+    const [parent, ...rest] = readBookmarks(doc);
+    writeBookmarks(doc, [...parent!.children, { ...parent!, children: [] }, ...rest]);
+    doc = await PdfDocument.open(doc.save(), 'secret');
+    writeBookmarks(doc, [red!, zoom!, { ...fit!, children: [closed!] }, named!, other!]);
+    const again = await PdfDocument.open(doc.save(), 'secret');
+    expect(readBookmarks(again).map((b) => b.title)).toEqual([
+      ...['Red', 'Zoom', 'Fit', 'Named', 'Other file'],
+    ]);
+    const { Red, Closed } = bookmarkObjects(again.saveWithoutSecurity());
+    expect(Red).toContain('/Dest [3 0 R /FitH 450] /C [1 0 0] /F 2 ');
+    expect(Closed).toContain('/Count -1 ');
+    doc.dispose();
+    again.dispose();
   });
 
   it('a bookmark that opens another file still does when it moves in the outline', async () => {
@@ -87,7 +128,7 @@ describe('bookmarks', () => {
       { ...zoom!, children: [other!] },
       ...[fit!, named!, red!, ...rest],
     ]);
-    expect({ ...after, 'Other file': '' }).toEqual({ ...before, 'Other file': '' });
+    expect(after).toEqual({ ...before, Zoom: before.Zoom + '/Count 1 ' });
 
     const doc = await PdfDocument.open(
       foreignOutline((object) =>
@@ -107,6 +148,13 @@ describe('bookmarks', () => {
     delete moved[2]!.children[0]!.file;
     writeBookmarks(again, moved);
     expect(readBookmarks(again)[2]!.children[0]!.file).toEqual({ path: 'part2.pdf', page: 0 });
+    // and so when it moves
+    const { file: _file, ...sent } = moved[2]!.children[0]!;
+    writeBookmarks(again, [sent, moved[0]!]);
+    expect(readBookmarks(again)[0]).toMatchObject({
+      file: { path: 'part2.pdf', page: 0 },
+      children: [{ title: 'Red', file: { path: 'a b.docx' } }],
+    });
     doc.dispose();
     again.dispose();
   });
@@ -191,11 +239,40 @@ function foreignOutline(edit = (object: string) => object): Uint8Array {
 }
 /** each bookmark's object, as the file has it, by title; without the links to its neighbours */
 function bookmarkObjects(bytes: Uint8Array): Record<string, string> {
-  const text = new TextDecoder('latin1').decode(bytes);
-  const objects = [...text.matchAll(/^\d+ 0 obj\s+(<<[^\r\n]*\/Title\(([^)]*)\)[^\r\n]*)/gm)];
-  return Object.fromEntries(
-    objects.map((m) => [m[2]!, m[1]!.replace(/\s*\/(Next|Prev|Parent|First|Last) \d+ 0 R/g, '')]),
-  );
+  const pdf = readCanonicalPdf(bytes);
+  const text = (value: Value): string => {
+    if (value.kind === 'ref') return `${value.num} 0 R`;
+    if (value.kind === 'atom') return value.raw;
+    if (value.kind === 'array') return `[${value.items.map(text).join(' ')}]`;
+    return `<<${value.pairs.map((p) => `${p.key} ${text(p.value)} `).join('')}>>`;
+  };
+  const order = ['/Title', '/Dest', '/A', '/C', '/F', '/Count'];
+  const out: Record<string, string> = {};
+  const visit = (parent: Value): void => {
+    for (let at = get(parent, 'First'); at?.kind === 'ref';) {
+      const { value } = pdf.object(at.num);
+      if (value.kind !== 'dict') return;
+      const title = text(get(value, 'Title')!).slice(1, -1);
+      out[title] = value.pairs
+        .filter(({ key }) => !/^\/(?:Next|Prev|Parent|First|Last)$/.test(key))
+        .sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))
+        .map(({ key, value: held }) => {
+          // PDFium may write a moved target as an object of its own
+          return `${key} ${text(held.kind === 'ref' ? pdf.object(held.num).value : held)} `;
+        })
+        .join('');
+      visit(value);
+      at = get(value, 'Next');
+    }
+  };
+  visit(outline(bytes));
+  return out;
+}
+function outline(bytes: Uint8Array): Value {
+  const pdf = readCanonicalPdf(bytes);
+  const root = get(pdf.trailer, 'Root')!;
+  const list = root.kind === 'ref' && get(pdf.object(root.num).value, 'Outlines');
+  return list && list.kind === 'ref' ? pdf.object(list.num).value : root;
 }
 /** what the outline's objects are before and after `change` */
 async function rewritten(change: (list: Bookmark[]) => Bookmark[]) {
@@ -204,10 +281,14 @@ async function rewritten(change: (list: Bookmark[]) => Bookmark[]) {
   const list = readBookmarks(doc);
   const next = change(list);
   writeBookmarks(doc, next);
-  expect(readBookmarks(doc)).toEqual(next);
-  const after = bookmarkObjects(doc.save());
+  const saved = doc.save();
+  const again = await PdfDocument.open(saved);
+  expect(readBookmarks(again)).toEqual(next);
+  again.dispose();
+  const after = bookmarkObjects(saved);
+  const count = get(outline(saved), 'Count');
   doc.dispose();
-  return { before, after, list };
+  return { before, after, list, count: count?.kind === 'atom' && count.raw };
 }
 
 /** `count` top-level bookmarks */

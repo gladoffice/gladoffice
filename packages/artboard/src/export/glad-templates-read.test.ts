@@ -32,7 +32,7 @@ describe('website templates', () => {
       const text = readFileSync(join(TEMPLATES, file), 'utf8').replace(/"asset:[^"]*"/g, PIXEL)
       const t = JSON.parse(text) as Template
       const notes = newNotes()
-      await readGlad(await writeGlad(docFromTemplate(t)), notes)
+      await readGlad(await writeGlad(docFromTemplate(t), undefined, notes), notes)
       found.push(...(notes.resets ?? []).map((r) => `${file}: ${r}`))
     }
     expect(found).toEqual([])

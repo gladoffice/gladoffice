@@ -246,15 +246,15 @@ it('PDF mounted signature fields open QuickSign with the exact captured document
     'Approval',
   );
   await documentStore.getState().openBytes({ name: 'signature.pdf', bytes });
-  const document = documentStore.getState().doc;
+  const { sourceGeneration } = documentStore.getState();
   const view = renderSvelte(CommentedPageStage, {});
   flushSync(() => {
     fireEvent.click(view.getByTestId('fill-0-0'));
   });
   const dialog = uiStore.getState().dialog;
   expect(dialog?.kind).toBe('quickSign');
-  expect((dialog!.payload!.target as { document: unknown }).document).toBe(document);
   expect(dialog?.payload?.target).toMatchObject({
+    sourceGeneration,
     field: { pageIndex: 0, index: 0, name: 'Approval' },
   });
   uiStore.getState().closeDialog();

@@ -1,8 +1,8 @@
 {
   "title": "Tukar MP3 ke M4A (AAC) percuma dalam pelayar | GladOffice",
-  "description": "Tukar MP3 ke M4A AAC pada 192 kbit/s pada peranti anda dalam pelayar yang mengekod AAC. Percuma, tanpa muat naik. Ketahui pelayar dan perubahan yang terlibat.",
+  "description": "Tukar MP3 ke M4A AAC pada 192 kbit/s pada peranti anda, dalam setiap pelayar semasa. Percuma, tanpa muat naik. Apa yang kekal dan apa yang berubah.",
   "h1": "Tukar MP3 ke M4A",
-  "lead": "Buat salinan M4A bagi MP3 untuk peranti Apple atau program yang meminta AAC. Pelayar anda melakukan pengekodan AAC.",
+  "lead": "Buat salinan M4A bagi MP3 untuk peranti Apple atau program yang meminta AAC. Pengekodan AAC berjalan dalam pelayar anda.",
   "app": "audio",
   "why": {
     "h2": "Mengapa menukar MP3 ke M4A",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai M4A",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio M4A, AAC (.m4a)** dalam Simpan sebagai jenis, dan simpan. Jika M4A tiada dalam senarai, pelayar anda tidak boleh mengekod AAC."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio M4A, AAC (.m4a)** dalam Simpan sebagai jenis, dan simpan."
     }
   ],
   "kept": [
@@ -44,8 +44,8 @@
     {
       "h2": "Pelayar yang boleh menyimpan M4A",
       "paragraphs": [
-        "Pengekod audio WebCodecs pelayar anda melakukan pengekodan AAC, dan aplikasi Audio menulis bekas M4A sendiri. Firefox tiada pengekod AAC, jadi ia tidak menawarkan M4A; dalam pelayar lain, ia bergantung pada pengekod yang disediakan oleh sistem anda. Aplikasi Audio menyemak sebelum menyenaraikan format, jadi M4A muncul dalam Simpan Sebagai hanya di tempat ia berfungsi.",
-        "Jika M4A tiada, simpan sebagai MP3 atau FLAC, atau buka fail dalam pelayar lain."
+        "Semua pelayar semasa. Aplikasi Audio menggunakan pengekod audio WebCodecs pelayar anda untuk AAC atau, dalam pelayar tanpanya, seperti Firefox, pengekod yang disertakan dengan GladOffice, dan menulis bekas M4A sendiri.",
+        "Pengekod itu dimuat turun dari laman GladOffice sendiri apabila mula-mula diperlukan; bunyi anda kekal pada peranti anda."
       ]
     }
   ],

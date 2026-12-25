@@ -578,6 +578,13 @@ function pickImageParagraphAnchor(
   return best
 }
 
+/** how far the column layout moves a block, into a later text column or a narrower page */
+const columnShift = (block: HTMLElement) =>
+  ['--col-dx', '--page-cx'].reduce(
+    (sum, name) => sum + (parseFloat(block.style.getPropertyValue(name)) || 0),
+    0,
+  )
+
 export function floatingObjectDragPlugin(): Plugin {
   return new Plugin({
     props: {
@@ -642,13 +649,17 @@ export function floatingObjectDragPlugin(): Plugin {
           // attrs carry no numeric offset (fresh floats, align presets,
           // inline pictures) it is measured from the column, so the drop
           // lands exactly where the user let go instead of jumping. A given
-          // offset keeps counting from its anchor's own base (imageRelH/V).
+          // offset keeps counting from its anchor's own base (imageRelH/V); an
+          // alignment's base goes with it, as that number is the column's.
           const innerWrap = wrapper.querySelector('.doc-img-wrap') as HTMLElement | null
           const drawn = innerWrap ?? wrapper.querySelector<HTMLElement>('.doc-textbox') ?? wrapper
           const startVisualRect = drawn.getBoundingClientRect()
           const wrapperStartRect = wrapper.getBoundingClientRect()
+          const { imageOffsetXEmu: attrX, imageOffsetYEmu: attrY } = node.attrs
+          const relH = attrX != null ? node.attrs.imageRelH : null
+          const relV = attrY != null ? node.attrs.imageRelV : null
           // a page's place does not change with the paragraph the picture is anchored to
-          const ownAnchor = !!node.attrs.imageAnchorLocked || !!node.attrs.imageRelV
+          const ownAnchor = !!node.attrs.imageAnchorLocked || !!relV
           const paragraphAnchors = isImage && !ownAnchor ? imageParagraphAnchors(view, pos) : []
           let paragraphAnchor: ImageParagraphAnchor | null = null
           const pickAnchor = (e: MouseEvent) => {
@@ -670,7 +681,10 @@ export function floatingObjectDragPlugin(): Plugin {
             frame === wrapper
               ? parseFloat(fcs[`margin${side}`]) || 0
               : -parseFloat(fcs[`padding${side}`]) || 0
-          const colW = frame.clientWidth + inset('Left') + inset('Right')
+          const colW =
+            parseFloat(wrapper.style.getPropertyValue('--col-w')) ||
+            frame.clientWidth + inset('Left') + inset('Right')
+          const startShift = columnShift(wrapper)
           // by the centre, which a turned text box shares with its frame
           const visualX =
             (startVisualRect.left +
@@ -678,13 +692,13 @@ export function floatingObjectDragPlugin(): Plugin {
               frame.getBoundingClientRect().left) /
               zoom -
             drawn.offsetWidth / 2 +
-            inset('Left')
-          const attrX = node.attrs.imageOffsetXEmu
-          const attrY = node.attrs.imageOffsetYEmu
+            inset('Left') -
+            (frame === wrapper ? 0 : startShift)
           // a shape in line with text shows its offset as a shift from where it stands
           const startPxX =
             attrX != null ? Number(attrX) / EMU_PER_PX : isImage || wrapMode ? visualX : 0
-          const startPxY = attrY != null ? Number(attrY) / EMU_PER_PX : 0
+          const visualY = isImage ? (startVisualRect.top - wrapperStartRect.top) / zoom : 0
+          const startPxY = attrY != null ? Number(attrY) / EMU_PER_PX : visualY
 
           // Visual feedback: apply CSS translate during drag. Cropped pictures put
           // rot/flip (and the front/behind offset) on the overflow-hidden crop
@@ -741,8 +755,10 @@ export function floatingObjectDragPlugin(): Plugin {
 
             // Word allows negative offsets (into the page margin / above the
             // anchor paragraph): no clamping
-            const newX = Math.round((startPxX + dx) * EMU_PER_PX)
             pickAnchor(e)
+            // dropped beside a paragraph of another text column, it counts from that one
+            const across = paragraphAnchor ? columnShift(paragraphAnchor.dom) - startShift : 0
+            const newX = Math.round((startPxX + dx - (relH === 'page' ? 0 : across)) * EMU_PER_PX)
             const newY = Math.round(
               (paragraphAnchor
                 ? (startVisualRect.top + (e.clientY - startY) - paragraphAnchor.rect.top) / zoom
@@ -754,12 +770,14 @@ export function floatingObjectDragPlugin(): Plugin {
             // pictures keep their wrap kind, but square/tight/through (and
             // fresh inline conversions) re-pick the wrap side from the drop
             // position — Word wraps text on the open side of the picture
-            const side = colW > 0 && visualX + dx + imgW / 2 > colW / 2 ? 'right' : 'left'
+            const side = colW > 0 && visualX + dx - across + imgW / 2 > colW / 2 ? 'right' : 'left'
             const attrs = {
               ...currentNode.attrs,
               imageWrap: isImage && sideKind ? `${sideKind}-${side}` : (wrapMode ?? 'square-left'),
               imageOffsetXEmu: newX,
               imageOffsetYEmu: newY,
+              imageRelH: relH,
+              imageRelV: relV,
               imagePosH: null,
               imagePosV: null,
             }

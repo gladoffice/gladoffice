@@ -375,6 +375,7 @@ export const pl = {
   ribbonCategoryN: 'Kategoria {n}',
   ribbonSeriesN: 'Seria {n}',
   ribbonChartAddCategory: '+ Kategoria',
+  ribbonChartNotNumbers: 'Wartości, które nie są liczbami: {count}',
   ribbonChartAddSeries: '+ Seria',
   ribbonLinkInsertTitle: 'Wstaw hiperłącze',
   ribbonLinkEditTitle: 'Edytuj hiperłącze',
@@ -621,6 +622,8 @@ export const pl = {
     'Brak nagłówków (Nagłówek 1-6) w dokumencie, nie można wygenerować spisu treści.',
   ribbonTocNotFound:
     'Brak pola spisu treści do zaktualizowania; najpierw wstaw spis przyciskiem „Spis treści”.',
+  ribbonTocFieldUnread:
+    'Nie zaktualizowano spisu treści: nie udało się odczytać zakładki ani poziomów podanych w jego polu.',
   ribbonTocFieldLabel: 'Pole spisu treści',
   ribbonIndexFieldLabel: 'Pole indeksu',
   ribbonFootnote: 'Wstaw przypis dolny',

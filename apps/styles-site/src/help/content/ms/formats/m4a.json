@@ -52,14 +52,14 @@
       "h2": "M4A yang ditulis oleh GladOffice",
       "paragraphs": [
         "Aplikasi Audio menulis AAC-LC pada 192 kbit/s, mono atau stereo, pada 44.1 atau 48 kHz; kadar lain disampel semula kepada 48 kHz. Penulis MP4 sendiri meletakkan perihalan trek sebelum bunyi supaya main balik boleh bermula sebelum seluruh fail dimuatkan, dan menambah senarai suntingan yang melangkau sampel permulaan pengekod.",
-        "Pengekodan AAC dilakukan oleh pengekod WebCodecs pelayar anda. Firefox tiada pengekod AAC, jadi ia tidak menawarkan M4A. Apabila M4A tidak dapat ditulis, Simpan menukar M4A yang dibuka kepada WAV dengan nama sama, dan fail asal kekal seperti sebelumnya."
+        "Pengekodan AAC dilakukan oleh pengekod WebCodecs pelayar anda atau, dalam pelayar tanpanya, seperti Firefox, oleh pengekod yang disertakan dengan GladOffice. Jadi setiap pelayar semasa boleh menyimpan M4A."
       ]
     }
   ],
   "apps": [
     {
       "app": "audio",
-      "text": "Membuka M4A setakat yang dapat dinyahkod oleh pelayar anda, dan menyimpannya sebagai M4A apabila pelayar mengekod AAC, atau sebagai MP3, WAV, FLAC atau Ogg Opus."
+      "text": "Membuka M4A setakat yang dapat dinyahkod oleh pelayar anda, dan menyimpannya sebagai M4A, MP3, WAV, FLAC atau Ogg Opus."
     }
   ],
   "compare": {
@@ -86,7 +86,7 @@
   "faq": [
     {
       "q": "Apakah yang berlaku pada M4A Apple Lossless apabila saya menyimpannya?",
-      "a": "Apabila pelayar anda boleh membukanya dan mengekod AAC, Simpan menulisnya semula sebagai AAC, yang menggunakan pemampatan dengan kehilangan data; apabila AAC tidak dapat dikodkan, Simpan membuat WAV dengan nama sama. Pilih Fail › Simpan Sebagai… dan FLAC atau WAV untuk mengekalkannya tanpa kehilangan data."
+      "a": "Selepas suntingan, Simpan membuka Simpan Sebagai, kerana aplikasi Audio tidak menulis Apple Lossless. M4A di situ menulis AAC, yang menggunakan pemampatan dengan kehilangan data. Pilih FLAC atau WAV untuk mengekalkan bunyi tanpa kehilangan data."
     },
     {
       "q": "Adakah imej kulit dan tag dikekalkan?",

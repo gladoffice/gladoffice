@@ -10,7 +10,7 @@ import { EditorStore } from '@/engine/text/store/EditorStore';
 import { PdfiumTextReader } from '@/engine/text/pdfium/PdfiumTextReader';
 import { PdfiumSave } from '@/engine/text/pdfium/PdfiumSave';
 import { prepareForEditing } from '@/engine/text/pdfdoc/prepareForEditing';
-import { preserveShadings } from '@/engine/text/pdfdoc/passes/preserveShadings';
+import { finishEdit, type RawSave } from '@/engine/pdfdoc/finish-save';
 import type { PageSnapshot } from '@/engine/text/types';
 
 export interface EditSession {
@@ -137,20 +137,18 @@ export async function serialize(
   doc: EditorDocument,
   opts: SerializeOptions = {},
 ): Promise<Uint8Array> {
+  const raw = rawEdit(doc, opts);
+  return raw instanceof Uint8Array ? raw : finishEdit(raw);
+}
+
+/** The part of `serialize` that needs PDFium, or the opened bytes when nothing changed. */
+export function rawEdit(doc: EditorDocument, opts: SerializeOptions = {}): RawSave | Uint8Array {
   if (documentIsPristine(doc)) return doc.openedBytes;
-  const incremental = opts.incremental ?? documentIsSigned(doc);
-  let bytes = PdfiumSave.serialize(doc, { incremental });
-  // Must be read AFTER serialize: serialize is what marks pages regenerated.
-  const regenerated = doc.regeneratedPages();
-  if (regenerated.length > 0 && doc.openedBytes.length > 0) {
-    try {
-      const repaired = await preserveShadings(bytes, doc.openedBytes, { pages: regenerated });
-      if (repaired) bytes = repaired;
-    } catch {
-      /* the unrepaired save is still a correct save */
-    }
-  }
-  return bytes;
+  const raw = PdfiumSave.raw(doc, opts.incremental ?? documentIsSigned(doc));
+  // Must be read AFTER the write, which is what marks pages regenerated.
+  const pages = doc.regeneratedPages();
+  if (!pages.length || !doc.openedBytes.length) return raw;
+  return { ...raw, shadings: { opened: doc.openedBytes, pages } };
 }
 
 function documentIsSigned(doc: EditorDocument): boolean {

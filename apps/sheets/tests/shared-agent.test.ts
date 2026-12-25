@@ -77,7 +77,7 @@ describe('shared Sheets agent', () => {
     expect(sheet.getRange('A3').getValue()).toBe(5)
     const refused = await f.execute(edit('A2', 6))
     expect(refused).toMatchObject({ ok: false, code: 'stale' })
-    expect(!refused.ok && refused.message).toContain('read_range')
+    expect(!refused.ok && refused.message).toContain('Read the document again')
     expect(sheet.getRange('A2').getValue()).toBe(2)
     value(
       await f.surface.execute({
@@ -89,6 +89,22 @@ describe('shared Sheets agent', () => {
     // the run's own edits never count
     expect(value(await f.execute(edit('A4', 7))).mutated).toBe(true)
     expect(sheet.getRange('A3').getValue()).toBe(6)
+  })
+  it('a person who types three times between reads ends the run, and a pause lets it go on', async () => {
+    const f = fixture()
+    await f.begin()
+    const sheet = f.workbook.getSheetBySheetId('data')!
+    const outcomes: boolean[] = []
+    for (let round = 0; round < 6; round++) {
+      const read = { id: 'read', name: 'read_range', input: { range: 'A1:B9' } }
+      value(await f.surface.execute({ runId: 'run', call: read }))
+      if (round < 3) sheet.getRange('A5').setValue(`typed ${round}`)
+      const reply = await f.execute(edit('C1', round))
+      outcomes.push(reply.ok)
+      if (round === 2) expect(!reply.ok && reply.message).toContain('still editing')
+    }
+    expect(outcomes).toEqual([false, false, false, true, true, true])
+    expect(sheet.getRange('A5').getValue()).toBe('typed 2')
   })
   it('Sheets edits apply in a streaming workbook', async () => {
     const f = fixture(false)

@@ -11,7 +11,6 @@ import { basename } from 'node:path'
 import { unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
 import { exportsToSlides } from '@gladoffice/artboard/export/formats'
-import { writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { shownPages } from '@gladoffice/artboard/export/print'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
 import { missingAlt, missingAltList } from '@gladoffice/artboard/export/html/missing-alt'
@@ -22,6 +21,7 @@ import { flagBool, flagString } from '../args'
 import { resolveOutput } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
+import { serializeDesign } from '../formats/design'
 import { missingFontWarning, type FontReport } from '../formats/design-fonts'
 import { designToHyperFrames, openDesign, openPresentation } from '../formats/design-render'
 import { headlessExport } from '../formats/headless-export'
@@ -260,11 +260,19 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
 interface PptxLosses {
   lost: { slide: number; kind: string }[]
   effects: string[]
+  workbooks: number
+  scaled?: boolean
 }
 
 /** The PowerPoint export's notice as warnings, each loss named (pptx-mapping.md, Lossy on export). */
-export function pptxLossWarnings({ lost, effects }: PptxLosses) {
+export function pptxLossWarnings({ lost, effects, workbooks, scaled }: PptxLosses) {
   const warnings = []
+  if (scaled)
+    warnings.push({
+      code: 'pages_scaled',
+      message: 'Pages scaled to fit slides of 1 to 56 inches',
+      suggestion: 'set a page size between 1 and 56 inches to keep the measurements',
+    })
   if (lost.length)
     warnings.push({
       code: 'elements_skipped',
@@ -278,6 +286,12 @@ export function pptxLossWarnings({ lost, effects }: PptxLosses) {
       code: 'animations_changed',
       message: `PowerPoint plays these animation effects as others or leaves them out: ${effects.join(', ')}`,
       suggestion: 'export to HTML (--to html) or a video (--to mp4) to keep them as they are',
+    })
+  if (workbooks)
+    warnings.push({
+      code: 'chart_workbooks_replaced',
+      message: `${workbooks} chart(s) that came from a PowerPoint file have a new Excel workbook with only their values, without the formulas and other sheets of the old one`,
+      suggestion: 'to keep the workbooks, edit the PowerPoint file itself with slides apply',
     })
   return warnings
 }
@@ -440,7 +454,7 @@ async function projectFile({ input, ctx }: ExportCall): Promise<Produced> {
       suggestion: 'open the deck in the GladOffice app and save it as a project file there',
     })
   return {
-    bytes: await writeGlad(doc),
+    bytes: await serializeDesign(doc),
     detail: { format: 'glad', kind: doc.kind, pages: doc.pages.length },
   }
 }
@@ -586,6 +600,7 @@ function warnFonts(ctx: CommandContext, fonts: FontReport): void {
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const DESIGN_EXPORTS_WARNING_CODES = [
   'animations_changed',
+  'chart_workbooks_replaced',
   'elements_skipped',
   'fonts_in_picture',
   'fonts_not_embedded',
@@ -593,6 +608,7 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'form_unsent',
   'cta_no_target',
   'option_ignored',
+  'pages_scaled',
   'pictures_not_converted',
   'fly_through_not_in_pptx',
   'svg_pages_zip',

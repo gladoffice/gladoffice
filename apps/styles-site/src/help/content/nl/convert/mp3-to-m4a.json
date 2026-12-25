@@ -1,8 +1,8 @@
 {
   "title": "MP3 gratis naar M4A (AAC) omzetten in je browser | GladOffice",
-  "description": "Zet MP3 op je apparaat om naar M4A met AAC op 192 kbit/s in browsers met AAC-encoder. Gratis, zonder upload. Welke browsers werken en wat verandert.",
+  "description": "Zet MP3 op je apparaat om naar M4A met AAC op 192 kbit/s, in elke actuele browser. Gratis, zonder upload. Wat behouden blijft en wat verandert.",
   "h1": "MP3 naar M4A omzetten",
-  "lead": "Maak een M4A-kopie van MP3 voor een Apple-apparaat of programma dat AAC vraagt. Je browser doet de AAC-codering.",
+  "lead": "Maak een M4A-kopie van MP3 voor een Apple-apparaat of programma dat AAC vraagt. De AAC-codering draait in je browser.",
   "app": "audio",
   "why": {
     "h2": "Waarom MP3 naar M4A omzetten",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Opslaan als M4A",
-      "text": "Kies Bestand › Opslaan als…, selecteer **M4A-audio, AAC (.m4a)** bij Opslaan als type en sla het bestand op. Ontbreekt M4A, dan kan je browser AAC niet coderen."
+      "text": "Kies Bestand › Opslaan als…, selecteer **M4A-audio, AAC (.m4a)** bij Opslaan als type en sla het bestand op."
     }
   ],
   "kept": [
@@ -44,8 +44,8 @@
     {
       "h2": "Welke browsers M4A kunnen opslaan",
       "paragraphs": [
-        "De WebCodecs-audioencoder van je browser doet de AAC-codering. De app Audio schrijft zelf de M4A-container. Firefox heeft geen AAC-encoder en biedt dus geen M4A. In andere browsers hangt het af van de encoders op je systeem. De app Audio controleert dit voordat het formaat wordt vermeld. M4A verschijnt dus alleen in Opslaan als waar het werkt.",
-        "Waar M4A ontbreekt, sla je op als MP3 of FLAC of open je het bestand in een andere browser."
+        "Alle actuele. De app Audio gebruikt voor AAC de WebCodecs-audioencoder van je browser of, in een browser zonder zo'n encoder, zoals Firefox, de encoder die met GladOffice wordt meegeleverd, en schrijft zelf de M4A-container.",
+        "Die encoder wordt vanaf de eigen site van GladOffice gedownload wanneer hij voor het eerst nodig is; je geluid blijft op je apparaat."
       ]
     }
   ],

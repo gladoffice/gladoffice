@@ -34,7 +34,7 @@
       "text": "De PNG is meestal groter dan de WebP, voor foto's vaak meerdere keren."
     },
     {
-      "text": "Metadata in de WebP (EXIF, XMP, kleurprofiel) worden niet gekopieerd."
+      "text": "Metadata in de WebP (EXIF, XMP) worden gekopieerd, maar niet het kleurprofiel: kleuren worden omgezet naar sRGB."
     }
   ],
   "sections": [

@@ -142,7 +142,7 @@ describe('lossless SVG round-trip', () => {
     expect(headEntry(project, '<title')).toContain('Inkscape sample')
     expect(headEntry(project, 'metadata')).toContain('rdf:RDF')
     const style = headEntry(project, '<style')
-    expect(style).toContain('g > path{fill:#0000ff}')
+    expect(style).not.toContain('g > path')
     expect(style).toContain('@media (max-width: 100px){.cls-1{fill:#00ffff}}')
     expect(style).not.toContain('.cls-1{fill:#ff0000')
     expect(style).not.toContain('#special')
@@ -219,7 +219,8 @@ describe('lossless SVG round-trip', () => {
     expect(svg).toContain('inkscape:version="1.3 (0e150ed6c4, 2023-07-21)"')
     expect(svg).toContain('sodipodi:namedview')
     expect(svg).toContain('id="clipA"')
-    expect(svg).toContain('g > path{fill:#0000ff}')
+    expect(svg).not.toContain('g > path')
+    expect(svg).toContain('@media (max-width: 100px){.cls-1{fill:#00ffff}}')
     expect(svg).toContain('<use')
     expect(svg).toContain('display="none"')
 

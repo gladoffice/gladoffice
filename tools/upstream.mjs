@@ -7,6 +7,7 @@
 //
 //   node tools/upstream.mjs update <engine> <upstream commit>   merge an update, not committed
 //   node tools/upstream.mjs check                               our distance from upstream
+//   node tools/upstream.mjs lost <engine> <commit before>       our changes that are gone since then
 //   node tools/upstream.mjs init <engine> <upstream commit>     the first vendor commit
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, rmSync } from 'node:fs'
@@ -28,6 +29,32 @@ export const ENGINES = [
 /** the engines whose source runs in a browser, where Buffer is a package and no global */
 const BROWSER = new Set(['pptx-engine', 'pptx-ops', 'pptx-render', 'xlsx-gateway'])
 
+/** the engines entered through src/glad/index.ts, which has ours around upstream's */
+const OUR_ENTRY = ['zip-gate', 'pptx-engine', 'pptx-render']
+/**
+ * names in upstream's files that ours stand in for, most of them imports: the files, theirs, ours
+ * @type {[RegExp, RegExp, string][]}
+ */
+const STAND_INS = [
+  [/^packages\/pptx-engine\/src\/[^/]+\.ts$/, /'node:(crypto|zlib)'/g, "'./glad/node-$1'"],
+  [/^packages\/pptx-render\/src\/build-slide\.ts$/, /'\.\/build-chart'/g, "'./glad/chart'"],
+  [/^packages\/pptx-ops\/src\/[^/]+\.ts$/, /'@gladoffice\/docx-engine\/math'/g, "'./glad/math'"],
+  [
+    /^packages\/pptx-ops\/src\/ops\/[^/]+\.ts$/,
+    /'@gladoffice\/docx-engine\/math'/g,
+    "'../glad/math'",
+  ],
+  // names that end up in people's files; src/glad/diagram-ids.ts and the extension's own id
+  // keep the files GenOffice wrote readable
+  [/^packages\/pptx-(?:engine|ops)\//, /urn:genoffice\/officeart/g, 'urn:gladoffice/officeart'],
+  [
+    /^packages\/pptx-engine\//,
+    /http:\/\/genspark\.ai\/office\/drawing\/2026\/main/g,
+    'urn:gladoffice/drawing/original-picture',
+  ],
+]
+const THEIR_ENTRY = new RegExp(`(\\.\\./(?:${OUR_ENTRY.join('|')})/src/)index\\.ts`, 'g')
+
 const UPSTREAM_BRANCH = 'refs/remotes/upstream/main'
 const NOTICE = 'Modified by GladOffice.'
 const NO_HEADER = /\/(?:vendor|generated|fixtures|__snapshots__|snapshots)\//
@@ -48,12 +75,28 @@ export function vendorText(engine, path, source) {
   let text = source.replaceAll('@genoffice/', '@gladoffice/')
   if (path === `packages/${engine}/package.json`)
     return text
+      .replace('".": "./src/index.ts"', (entry) =>
+        OUR_ENTRY.includes(engine) ? '".": "./src/glad/index.ts"' : entry,
+      )
       .replace('"typecheck": "tsc --noEmit"', '"typecheck": "node ../../tools/tsgo.mjs --noEmit"')
       .replace(/"typescript": "[^"]*"/, '"typescript": "~6.0.3"')
+      .replace(/"vitest": "[^"]*"/, '"vitest": "^4.1.12"')
+      .replace('"dependencies": {\n', (open) =>
+        BROWSER.has(engine) && !text.includes('"buffer"')
+          ? `${open}    "buffer": "^6.0.3",\n`
+          : open,
+      )
+      .replace('    "@gladoffice/docx-engine": "*",\n', (dep) =>
+        engine === 'pptx-ops' ? `${dep}    "@gladoffice/math-latex": "*",\n` : dep,
+      )
       .replace(
         /\n\}\n$/,
         `,\n  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; ${NOTICE}"\n}\n`,
       )
+  if (/\/(?:tsconfig\.json|vitest\.config\.ts)$/.test(path))
+    text = text.replace(THEIR_ENTRY, '$1glad/index.ts')
+  for (const [files, theirs, ours] of STAND_INS)
+    if (files.test(path)) text = text.replace(theirs, ours)
   if (path === `packages/${engine}/vitest.config.ts`)
     text = text.replace(
       /^ {2}test: \{\n/m,
@@ -83,16 +126,16 @@ function git(cwd, args, options) {
 }
 
 /**
- * The newest vendor commit of an engine in the history of HEAD, with its upstream commit. A
+ * The newest vendor commit of an engine in the history of a commit, with its upstream commit. A
  * squash or a rebase can carry the trailers into a commit that holds our files: that is none.
  */
-export function vendorCommit(cwd, engine) {
+export function vendorCommit(cwd, engine, of = 'HEAD') {
   const log = git(cwd, [
     'log',
     '--topo-order',
     `--grep=^Upstream-Engine: ${engine}$`,
     '--format=%H %(trailers:key=Upstream-Commit,valueonly,separator=)',
-    'HEAD',
+    of,
   ])
   for (const line of log.split('\n').filter(Boolean)) {
     const [commit, upstream] = line.split(' ')
@@ -183,9 +226,12 @@ export function update(cwd, engine, ref) {
   const last = vendorCommit(cwd, engine)
   if (!last) throw new Error(`${engine} has no vendor commit: run init first`)
   // an older commit would take upstream's later fixes away without a conflict
-  if (upstream === last.upstream || !isAncestor(cwd, last.upstream, upstream))
-    throw new Error(`${ref} is not newer than ${engine}'s ${last.upstream.slice(0, 10)}`)
+  const older = new Error(`${ref} is not newer than ${engine}'s ${last.upstream.slice(0, 10)}`)
+  if (!isAncestor(cwd, last.upstream, upstream)) throw older
   const commit = writeVendorCommit(cwd, engine, upstream, last.commit)
+  // the same commit again brings only what a new rule of vendorText changes
+  if (upstream === last.upstream && !run(cwd, ['diff', '--quiet', last.commit, commit]).status)
+    throw older
   const message = `Upstream: ${engine} to GenOffice ${upstream.slice(0, 10)}`
   // renames off: a similar file elsewhere in the repository must not take an engine's change
   const merge = ['merge', '--no-ff', '--no-commit', '-X', 'no-renames', '-m', message, commit]
@@ -222,6 +268,35 @@ export function distance(cwd, engine) {
   return { ...vendor, changed, own }
 }
 
+/** Our changed lines at a commit that are no change of ours now, each with its file */
+export function lost(cwd, engine, before) {
+  const changes = (at) => {
+    const vendor = vendorCommit(cwd, engine, at)
+    if (!vendor) throw new Error(`${engine} has no vendor commit in the history of ${at}`)
+    const args = [
+      'diff',
+      '-U0',
+      '--no-renames',
+      '--diff-filter=MD',
+      `--relative=packages/${engine}/`,
+    ]
+    let path = ''
+    return git(cwd, [...args, vendor.commit, at, '--'])
+      .split('\n')
+      .flatMap((line) => {
+        if (line.startsWith('--- a/')) path = line.slice(6)
+        return /^[+-](?!--|\+\+).*\S/.test(line) ? [`${path}: ${line}`] : []
+      })
+  }
+  const now = new Map()
+  for (const line of changes('HEAD')) now.set(line, (now.get(line) ?? 0) + 1)
+  return changes(before).filter((line) => {
+    const left = now.get(line) ?? 0
+    now.set(line, left - 1)
+    return left < 1
+  })
+}
+
 const sum = (files) => files.reduce((total, file) => total + file.lines, 0)
 
 /** Compare each engine with its record in UPSTREAM.md */
@@ -255,8 +330,13 @@ export function check(cwd, engines = ENGINES) {
       )
     // not split yet: nothing is listed, so there is nothing to hold it to
     if (row[2] === 'open') continue
-    if (total > +row[2])
-      problems.push(`${engine}: ${total} changed lines, ${row[2]} recorded in UPSTREAM.md`)
+    if (total !== +row[2])
+      problems.push(
+        `${engine}: ${total} changed lines, ${row[2]} recorded in UPSTREAM.md` +
+          (total < +row[2]
+            ? `. Which are gone: node tools/upstream.mjs lost ${engine} <commit before>`
+            : ''),
+      )
     const section = new RegExp(`^### ${engine}\\n([\\s\\S]*?)(?=^##|(?![\\s\\S]))`, 'm').exec(
       record,
     )
@@ -280,15 +360,20 @@ function main([command, engine, ref, ...rest]) {
     )
     return 1
   }
-  if (!ref || rest.length || !['init', 'update'].includes(command)) {
+  if (!ref || rest.length || !['init', 'lost', 'update'].includes(command)) {
     console.error(
-      'Usage: node tools/upstream.mjs check | update <engine> <commit> | init <engine> <commit>',
+      'Usage: node tools/upstream.mjs check | update <engine> <commit> | lost <engine> <commit before>' +
+        ' | init <engine> <commit>',
     )
     return 2
   }
   if (command === 'init') {
     const { commit } = init(cwd, engine, ref)
     console.log(`${engine}: vendor commit ${commit.slice(0, 10)}`)
+    return 0
+  }
+  if (command === 'lost') {
+    console.log(lost(cwd, engine, ref).join('\n'))
     return 0
   }
   const { conflicts, upstream } = update(cwd, engine, ref)

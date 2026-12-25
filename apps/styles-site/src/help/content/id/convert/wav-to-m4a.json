@@ -1,8 +1,8 @@
 {
   "title": "Konversi WAV ke M4A (AAC) gratis tanpa unggah | GladOffice",
-  "description": "Konversi WAV ke M4A dengan AAC 192 kbit/s di perangkat Anda, pada browser yang mengenkode AAC. Gratis, tanpa unggah atau akun. Pelajari hasil dan perubahan.",
+  "description": "Konversi WAV ke M4A dengan AAC 192 kbit/s di perangkat Anda, di semua browser saat ini. Gratis, tanpa unggah atau akun. Pelajari hasil dan perubahan.",
   "h1": "Konversi WAV ke M4A",
-  "lead": "Kompresi WAV menjadi berkas AAC kecil dalam kontainer M4A, format Apple Music dan banyak ponsel. Browser Anda melakukan pengodeannya.",
+  "lead": "Kompresi WAV menjadi berkas AAC kecil dalam kontainer M4A, format Apple Music dan banyak ponsel. Pengodeannya berjalan di browser Anda.",
   "app": "audio",
   "why": {
     "h2": "Alasan mengonversi WAV ke M4A",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai M4A",
-      "text": "Pilih File › Simpan Sebagai…, pilih **Audio M4A, AAC (.m4a)** pada Simpan sebagai jenis, lalu simpan. Jika M4A tidak ada dalam daftar, browser Anda tidak dapat mengenkode AAC."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio M4A, AAC (.m4a)** pada Simpan sebagai jenis, lalu simpan."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Browser yang dapat menyimpan M4A",
       "paragraphs": [
-        "Aplikasi Audio meminta AAC dari encoder WebCodecs browser Anda dan menulis kontainer M4A sendiri, dengan deskripsi trek sebelum suara agar pemutaran langsung dimulai. Firefox tidak memiliki encoder AAC dan tidak menawarkan M4A. Jika M4A tidak tersedia, MP3 adalah pilihan terdekat."
+        "Aplikasi Audio meminta AAC dari encoder WebCodecs browser Anda dan menulis kontainer M4A sendiri, dengan deskripsi trek sebelum suara agar pemutaran langsung dimulai. Browser tanpa encoder AAC, seperti Firefox, memakai encoder yang disertakan dengan GladOffice, sehingga semua browser saat ini dapat menyimpan M4A."
       ]
     }
   ],

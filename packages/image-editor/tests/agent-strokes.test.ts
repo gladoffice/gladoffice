@@ -747,6 +747,7 @@ describe('the editor during a batch', () => {
       undo: () => doc.undo(),
       busy: (on) => void busy.push(on),
     })
+    await surface.inspect({})
     await surface.beginRun({ runId: 'r', attachmentIds: [] })
     const run = (ops: unknown[]) =>
       surface.execute({
@@ -779,6 +780,7 @@ describe('a batch starts after what is under way (Busy)', () => {
       undo: () => doc.undo(),
       busy: (on, signal) => void calls.push(`busy ${on} ${signal instanceof AbortSignal}`),
     })
+    await surface.inspect({})
     await surface.beginRun({ runId: 'r', attachmentIds: [] })
     await surface.execute({
       runId: 'r',
@@ -809,6 +811,7 @@ describe('a batch starts after what is under way (Busy)', () => {
         )
       },
     })
+    await surface.inspect({})
     await surface.beginRun({ runId: 'r', attachmentIds: [] })
     const result = surface.execute({
       runId: 'r',

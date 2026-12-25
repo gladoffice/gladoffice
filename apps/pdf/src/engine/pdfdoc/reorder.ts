@@ -5,14 +5,17 @@
  * so bookmarks, links, form fields and named destinations keep working.
  */
 import { PdfError } from '../errors';
-import type { PdfDocument } from '../pdfium/document';
+import { PdfDocument } from '../pdfium/document';
 import { withAlloc, writeI32 } from '../pdfium/memory';
+import { keepLabels, labelNames, labelTree } from './page-labels';
+import { textValue } from './stringSecurity';
 import { RawPdf, spliceValue } from '../text/pdfdoc/raw';
 import { appendRevision, type RevisionObject } from '../text/pdfdoc/revision';
 import { fromLatin1 } from '../text/pdfdoc/bytes';
 
 /** The same move in a protected PDF, whose bytes cannot be read here: PDFium's own. */
 export function movePages(doc: PdfDocument, order: number[]): void {
+  keepLabels(doc);
   doc.releaseAllPages();
   const moved = withAlloc(doc.m, order.length * 4, (ptr) => {
     order.forEach((index, k) => writeI32(doc.m, ptr + k * 4, index));
@@ -75,6 +78,18 @@ export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<
       if (inherited) next = next.replace(/>>\s*$/, () => ` /${key} ${inherited} >>`);
     }
     objects.push({ num, body: fromLatin1(next) });
+  }
+
+  const labels = pdf.valueSpan(root!, 'PageLabels');
+  if (labels) {
+    const doc = await PdfDocument.open(bytes);
+    const names = labelNames(doc);
+    const { used } = keepLabels(doc);
+    doc.dispose();
+    const moved = order.map((i) => names[i]!);
+    const tree = labelTree(moved, textValue);
+    if (used)
+      objects.push({ num: pdf.rootNum, body: fromLatin1(spliceValue(root!, labels, tree)) });
   }
 
   const out = appendRevision(pdf, objects);

@@ -55,7 +55,7 @@ interface PdfPageToolDefinition {
   description: string;
   inputSchema: Schema;
   effect: PdfPageToolEffect;
-  permission: 'modify' | 'copy';
+  permission: 'modify' | 'copy' | 'assemble';
 }
 
 export const MAX_PAGE_ARGUMENTS = 1000;
@@ -89,7 +89,9 @@ function tool(
     name,
     description,
     effect,
-    permission: effect === 'source-edit' ? 'modify' : 'copy',
+    // as the page buttons: a new page size changes the content (docs/spec/editors/pdf.md)
+    permission:
+      effect !== 'source-edit' ? 'copy' : name === 'pdf_pages_resize' ? 'modify' : 'assemble',
     inputSchema: {
       type: 'object',
       properties,
@@ -129,7 +131,7 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
   ),
   tool(
     'pdf_pages_delete',
-    'Delete explicit one-based pages, retaining at least one page in the document.',
+    'Delete explicit one-based pages, keeping at least one page.',
     'source-edit',
     { pages },
   ),

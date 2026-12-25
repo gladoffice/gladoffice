@@ -63,8 +63,9 @@
   ],
   "changes": [
     {
-      "text": "Dates are read as text, not as dates, so they keep the exact form they had in the file.",
+      "text": "When Settings › Region is United States, dates are read as text and keep the exact form they had in the file. With another Region, dates written its way become dates.",
       "src": [
+        "docs/spec/editors/spreadsheet.md › Region formats (CSV; not in en-US)",
         "docs/spec/editors.md › Spreadsheet › Large CSVs",
         "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
       ]
@@ -74,7 +75,7 @@
       "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs"]
     },
     {
-      "text": "Number formats in other locales, such as `1.234,5`, stay text.",
+      "text": "Numbers written as another Region writes them stay text, such as `1.234,5` when yours is United States.",
       "src": ["packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"]
     }
   ],

@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Ekspor menulis paket baru dari slide, sehingga bentuk master dan tata letak menjadi bentuk biasa pada setiap slide."
+      "text": "Hasil edit Anda ditulis ke isi PPSX itu sendiri, sehingga master dan tata letaknya tetap seperti semula."
     },
     {
-      "text": "Bentuk dengan teks menjadi grup bentuk dan kotak teks."
+      "text": "Objek yang belum dapat diedit oleh editor, seperti objek sematan, masuk ke PPTX tanpa perubahan."
     },
     {
       "text": "Apa pun yang tidak bisa ditulis ekspor dihitung dalam pemberitahuan, misalnya \"3 elemen tidak bisa diekspor ke PowerPoint\"."

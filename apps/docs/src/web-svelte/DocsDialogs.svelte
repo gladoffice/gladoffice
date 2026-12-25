@@ -252,14 +252,15 @@
       editor={editorIdentity}
       canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable && !vm.formatState.sub}
       ilvl={vm.listTarget?.ilvl ?? 0}
-      onApply={(levels, picture) => {
-        if (picture) {
-          const id = listActions.addPictureBullet(vm.numberingCtxRef.current, picture)
-          const at = vm.listTarget?.ilvl ?? 0
-          levels = levels.map((l, i) => (i === at ? { ...l, picBulletId: id } : l))
-        }
-        vm.applyDefinedList(levels, 'bullets')
-      }}
+      onApply={(levels, picture) =>
+        vm.numberingCtxRef.current.withStoreUndo(() => {
+          if (picture) {
+            const id = listActions.addPictureBullet(vm.numberingCtxRef.current, picture)
+            const at = vm.listTarget?.ilvl ?? 0
+            levels = levels.map((l, i) => (i === at ? { ...l, picBulletId: id } : l))
+          }
+          vm.applyDefinedList(levels, 'bullets')
+        })}
       onClose={() => vm.setListDialog(null)}
       {lang}
     />{/if}{/if}{#if vm.doc && vm.listDialog === 'number'}{#if need(docsDialogs.defineNumberFormat) && DefineNumberFormatDialog}<DefineNumberFormatDialog

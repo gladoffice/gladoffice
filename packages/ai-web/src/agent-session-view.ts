@@ -39,9 +39,10 @@ export function createSessionView(
       return { ok: false, code: 'disposed', message: 'This editor session is closed.' }
     if (!options.surface)
       return { ok: false, code: 'unsupported', message: 'The editor has no context to show.' }
-    const reply = await options.surface.inspect(
-      input.selectionId ? { selectionId: input.selectionId } : {},
-    )
+    const reply = await options.surface.inspect({
+      ...(input.selectionId ? { selectionId: input.selectionId } : {}),
+      unseen: true,
+    })
     if (reply.ok && !session.busy?.() && !session.disposed()) {
       session.state().context = structuredClone(reply.value)
       notify()

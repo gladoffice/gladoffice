@@ -11,6 +11,7 @@
   import Dialogs from './components/dialogs/Dialogs.svelte';
   import FindBar from './components/FindBar.svelte';
   import ScannedBar from './components/ScannedBar.svelte';
+  import { letterKey } from '@gladoffice/ui/letter-key';
   import { lazyToastHost } from '@gladoffice/ui/svelte/lazy-part';
   import Busy from './components/Busy.svelte';
   import PropertiesPanel from './components/panels/PropertiesPanel.svelte';
@@ -41,18 +42,30 @@
   $effect(() => {
     if (editing) return listenEditorHotkeys();
   });
+
+  /**
+   * While text waits for its font, the box it is typed in stays open (its edits land in order);
+   * what would act on the document before that text is in it is held back.
+   */
+  function heldForFont(event: KeyboardEvent | InputEvent): boolean {
+    if (uiStore.getState().busy !== 'textFonts') return false;
+    if (!(event.target as Element).closest('.pdf-editor-run')) return true;
+    if (!('key' in event) || event.altKey || !(event.ctrlKey || event.metaKey)) return false;
+    return ['z', 'y', 'd', 'm'].includes(letterKey(event));
+  }
 </script>
 
 <div
   class="pdf-app"
+  inert={uiStore.current.inert}
   onkeydowncapture={(event) => {
-    if (uiStore.getState().busy === 'textFonts') {
+    if (heldForFont(event)) {
       event.preventDefault();
       event.stopPropagation();
     }
   }}
   onbeforeinputcapture={(event) => {
-    if (uiStore.getState().busy === 'textFonts') event.preventDefault();
+    if (heldForFont(event)) event.preventDefault();
   }}
 >
   <Ribbon />
@@ -74,9 +87,10 @@
   <ErrorDialog />
   <Dialogs />
   <XfaWarningHost />
-  <Busy />
   {#if toastHost.component}<toastHost.component />{/if}
 </div>
+<!-- outside, as its Cancel must work while the editor is inert -->
+<Busy />
 
 <style>
   .pdf-app {

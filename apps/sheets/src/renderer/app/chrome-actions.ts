@@ -165,6 +165,8 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     // the PDF layout loads with the first export (page-layout-actions.ts)
     pdfExportRequest: async (sheet) =>
       (await import('../page-layout-actions')).activeSheetPdfRequest(pageLayoutContext(), sheet),
+    pdfSheets: async () =>
+      (await import('../page-layout-actions')).workbookSheets(pageLayoutContext()),
     csvExportRequest: (format) => activeSheetCsvRequest(csvExportContext(), format),
     textSaveRequest: (format, source) =>
       withSaveStatus(csvExportContext(), format, async () => {

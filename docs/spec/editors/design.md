@@ -122,10 +122,8 @@ export shows its error in the dialog` (`panels.test.ts`).
   PowerPoint export use the same rule. PowerPoint: a deck's px stay 6350 EMU; any other
   kind's are 9525 EMU (96 to the inch), the writer taking the document scaled whole by
   144/96 (`pptxDocument`, `export/pptx-pages.ts`; type, text margins, strokes, radii and
-  effects scale with it, as in Resize), so an A4 design is an A4 slide (8.27 × 11.69 in)
-  and 16 px type is 12 pt. PowerPoint's slides are 1 to 56 inches a side: a new file of a
-  design or deck outside these is scaled whole into them (a 728 × 90 banner, 0.94 in high,
-  becomes 1 in high), while a deck opened from PowerPoint keeps its size. A PPTX keeps inches, not px, and no document kind: it opens as
+  effects scale with it, as in Resize, and guides and comments keep their places), so an A4 design is an A4 slide (8.27 × 11.69 in)
+  and 16 px type is 12 pt. A PPTX keeps inches, not px, and no document kind: it opens as
   a deck, at 6350 EMU a px, so a design comes back at its own inches but 1.5 times its px
   (A4 794 × 1123 → 1191 × 1685); a deck comes back at its own px. A PDF page side is at most 200 in
   (14,400 pt, the PDF limit): a longer page (a long website page) scales down as a whole.
@@ -141,9 +139,9 @@ exports at A4: 595.28 × 841.89 pt`, `a US Letter design exports at 612 × 792 p
 sheet is its paper size`; (`ruler.test.ts`) `a design's ruler is in real inches: A4 is 8.27
 in wide`, `a deck's ruler keeps PowerPoint's inches`, `a guide's readout is its distance
 from the centre in the document's inches`; (`pptx-pages.test.ts`) `an A4 design exports as
-an A4 PowerPoint slide, 9525 EMU a px`, `a deck keeps 6350 EMU a px, and its px through
-PowerPoint and back`, `a design too small or too large for a PowerPoint slide is scaled whole into
-its limits`, `a deck out of the limits is scaled with its masters, layouts and comments`; (E2E `design-pdf-size.spec.ts`) `a design's ruler is in real inches,
+an A4 PowerPoint slide, 9525 EMU a px`, `a design's guides and comments keep their places on
+the slide`, `a deck keeps 6350 EMU a px, and its px through
+PowerPoint and back`; (E2E `design-pdf-size.spec.ts`) `a design's ruler is in real inches,
 a deck's in PowerPoint's`; (`conversion-matrix.test.ts`) `the CLI offers no design PDF of its own`.
 - **Export shows its progress at once** (owner rule, 2026-11-12; shell.md, Long actions
   give immediate, visible progress). Export marks its button busy ("Exporting…",
@@ -1062,7 +1060,23 @@ notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip'
   ("pages/intro.json: elements[0].fontSize: "huge" was reset to 24"; `resetsOf`, a
   comparison of the document before and after the checks, written in the file's shape), and
   `gladoffice design check` and the MCP `design_check` report each as a warning. A file
-  GladOffice wrote resets nothing. Acceptance: `the reader names each value it resets or
+  GladOffice wrote resets nothing: `writeGlad` runs the reader's checks on what it is about
+  to write (`readableObject`), writes the document as they leave it, and tells what they reset
+  or dropped (`notes.resets`): the app in a toast on the save or export ("Left out or reset,
+  as the .glad format cannot hold them (values): 2"; a recovery copy says nothing, the next
+  save does; an export an agent asks for has it among its notices), the CLI and MCP with the warning `value_reset`. A document the reader would
+  refuse (a width that is no number) is written as it is, and the reader's sentence is told
+  the same way: a save never fails with the person's work only in the editor. A library
+  picture's address (`asset:<file>`, [ai.md](../ai.md), Template pictures) is written as it is. The ops and the editor's fields take the reader's own limits (`LIMITS`,
+  `glad-limits.ts`; `isFontFamilyName`; `safeLinkUrl`), so a value past one is refused where it
+  is given; still open are the editor's fields for a chart's title, categories and names (500
+  characters in the file). Acceptance (`glad-limits.test.ts`): `an op takes no value
+the file does not keep` (every op at each limit of its schema and one past it), `a chart takes
+1,000 categories and 255 series, and refuses one more`, `a save names what the file cannot
+hold and writes a file that opens`, `a save says nothing of what is only tidied: a style equal
+to its text, an empty list`, `a save of a document its reader refuses is still
+written, and says why`, `a save keeps a library picture's address, also when it resets something
+else`. Acceptance: `the reader names each value it resets or
 drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
   reset.
 - **The published JSON Schema** (`gladSchema()`, `/schema/glad.json` and

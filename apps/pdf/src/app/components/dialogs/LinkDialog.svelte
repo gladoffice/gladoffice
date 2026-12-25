@@ -8,6 +8,7 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { addLink, type Rect } from '@/engine/pdfium/links';
+  import { onPages } from '@/app/document/edits';
   import { runDocumentOp } from '@/app/document/runDocumentOp';
   import { documentStore } from '@/app/stores/documentStore';
   let {
@@ -33,7 +34,7 @@
     const index = pageIndex,
       bounds = rect;
     const target = kind === 'uri' ? { uri: uri.trim() } : { pageIndex: page - 1 };
-    const added = await runDocumentOp('link', (doc) => {
+    const added = await runDocumentOp(`link: ${onPages([index])}`, (doc) => {
       addLink(doc, index, bounds, target);
     });
     if (added) done();

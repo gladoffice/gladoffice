@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Jedna stránka PDF na snímek v pořadí a poměru stran prezentace. Snímek 16:9 se změní na stránku 13,33 × 7,5 palce, stejně jako v PowerPointu."
+      "text": "Jedna stránka PDF na snímek v pořadí a poměru stran prezentace. Snímek 16:9 se změní na stránku 13,33 × 7,5 palce, stejně jako v PowerPointu. Skryté snímky se vynechají, pokud nezaškrtnete **Zahrnout skryté snímky**."
     },
     {
       "text": "Text jako skutečný, označitelný a prohledávatelný text ve vlastním písmu, jehož potřebná podmnožina se vloží do PDF."

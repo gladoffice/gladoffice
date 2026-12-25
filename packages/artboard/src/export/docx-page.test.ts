@@ -4,7 +4,6 @@ import type { LineElement, ShapeElement } from '../types'
 import {
   boxToPt,
   buildChar,
-  firstFamily,
   flatHex,
   isPlainRect,
   newlineChar,
@@ -14,6 +13,7 @@ import {
   segmentPath,
   type CharStyle,
 } from './docx-page'
+import { firstFamily } from '../text/runs'
 
 const LETTER_H = 1056
 

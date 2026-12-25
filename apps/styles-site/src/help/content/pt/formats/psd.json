@@ -77,7 +77,7 @@
           "text": "As camadas de forma preenchidas com um degradê ou um padrão e os objetos inteligentes são abertos como pixels."
         },
         {
-          "text": "Outros efeitos de camada, como sombra interna, chanfro, acetinado ou sobreposição de degradê, não são exibidos e se perdem ao salvar o arquivo."
+          "text": "Outros efeitos de camada, como sombra interna, chanfro, acetinado ou sobreposição de degradê, não são exibidos, mas salvar como PSD os mantém. Efeitos com padrão se perdem."
         },
         {
           "text": "Outras camadas de ajuste, como vibratilidade e exposição, ficam de fora quando o arquivo é aberto."

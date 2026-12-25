@@ -74,7 +74,7 @@
     {
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
-        "Ekspor mencampur semua klip, efek suara, dan trek musik menjadi satu trek audio. Browser mengenkodenya: AAC dalam MP4 jika tersedia, atau Opus. Jika browser tidak dapat mengenkode audio, video disimpan tanpa suara dan pemberitahuan menjelaskannya. GIF animasi tidak pernah memiliki suara."
+        "Ekspor mencampur semua klip, efek suara, dan trek musik menjadi satu trek audio. Dalam MP4 audionya AAC, dari enkoder browser atau yang disertakan dengan GladOffice. Jika browser tidak dapat mengenkode audio, video disimpan tanpa suara dan pemberitahuan menjelaskannya. GIF animasi tidak pernah memiliki suara."
       ]
     },
     {

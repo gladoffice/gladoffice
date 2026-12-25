@@ -3,6 +3,7 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types';
 import { renderPages } from '@/engine/convert';
 import { blocked, readDocument } from './runDocumentOp';
+import { typedCommit, typedIn } from './turns';
 import { uiStore } from '@/app/stores/uiStore';
 import { documentStore } from '@/app/stores/documentStore';
 import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
@@ -26,6 +27,7 @@ let cancelPendingPrint: (() => void) | null = null;
 
 /** Print `pages` at `dpi`. Resolves once the print dialog has been requested. */
 export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
+  if (typedCommit() && !(await typedIn())) return false;
   const source = documentStore.getState();
   const doc = source.doc;
   if (!doc || doc.isDisposed || source.loading || !Number.isFinite(dpi) || dpi <= 0) return false;

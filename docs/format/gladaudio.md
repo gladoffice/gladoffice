@@ -56,8 +56,8 @@ of a newer minor version opens read-only ([README.md](README.md), Status).
 | Extension       | `.gladaudio` (a ZIP file, or a folder conventionally named `<name>.gladaudio`) |
 | Media type      | `application/vnd.gladoffice.audio+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
-| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 0) |
-| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.0.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
+| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 1, which added `tags`) |
+| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.1.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
 | Reader, writer  | `readProject`, `decodeProject`, `writeProject`, `packProject` (`@gladoffice/audio-core/project`, DOM-free, loaded on use) |
 | The two forms   | `packPackage`, `unpackPackage`, `readPackageFolder`, `writePackageFolder` (`@gladoffice/platform/package-folder`, shared with `.glad`, `.gladdoc` and `.gladsheet`) |
 | Checker         | `checkProject` (`@gladoffice/audio-core/project-check`); `gladoffice audio check` |
@@ -248,6 +248,7 @@ A worked example, two tracks, a label and the project's tags:
 | `bits`       | no  | `16` (default) or `24`: the depth the mix is written at when the project is rendered to WAV or FLAC with no depth asked (the depth of the file the project was made from) |
 | `name`       | no  | a label for people, never taken from the file or folder name (renaming changes no byte); kept and written back |
 | `meta`       | no  | the common metadata ([README.md](README.md), Common metadata: `title`, `description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and two fields of a sound's own, `album` and `date` (the recording's date, content and not a save time), strings of at most 1 000 UTF-16 units, as the common metadata counts; in that order (The project's tags, below). Written into the tags of a rendered file where its format has tags. This version keeps and writes it; no dialog edits it yet |
+| `tags`       | no  | minor 1: the text tags of the sound file the project was made from that `meta` has no field for, each a name and its text (The project's other tags) |
 | `sources`    | yes | every sound a clip plays, once each, sorted by `file` (Sources) |
 | `tracks`     | yes | the tracks in their order on screen, top first (Tracks); may be empty |
 | `labels`     | no  | the timeline's labels, in time order (Labels) |
@@ -329,10 +330,9 @@ FLAC's APPLICATION, CUESHEET and PICTURE blocks (cover art) are carried, byte fo
 their order and after the new VORBIS_COMMENT, into every FLAC its document is saved as: an
 Info edit or a sound edit saved into it, the editor's Save As and exports, `audio apply` with
 or without `--out`, and `audio render` (CLI and MCP `audio_render`), so such a FLAC keeps its
-Info editable. A cue sheet is kept as it was even after a sound edit that moves the audio
-under it (a trim, a cut): a stale cue sheet can be fixed in a cue tool, a dropped one would
-be lost without a word. An APPLICATION block that describes the old audio (another program's
-markers or analysis) goes stale the same way, and is kept for the same reason. Tags
+Info editable. A cue sheet is left out, and named, once a sound edit moved the audio
+under it (Carried places). An APPLICATION block that describes the old audio (another program's
+markers or analysis) goes stale the same way, but nothing says that it holds places, so it is kept. Tags
 read but not editable stay the document's `meta`: they are carried into every save and export
 (never replaced by none) and only locked for editing; the `meta` is empty only when the tags are
 unreadable (an Ogg's, MP3's or M4A's are "shown as read, not checked"), `infoLocked` says why, and
@@ -366,7 +366,7 @@ changes nothing (`setTrack` with `pan: 0`), sets the document's `soundEdited`, a
 track list or labels; an undo or redo sets it unless it comes back to the saved tracks and
 labels. What a sound file does not hold is no sound edit (area review, 2026-12-17): a track's
 name or colour (`setTrack` with only those), and, in a document whose file holds no labels
-(`AudioDoc.labelsHeld` false: any file but a WAV), the label ops and a change of the labels.
+(`AudioDoc.labelsHeld` false: any file but a WAV or a FLAC), the label ops and a change of the labels.
 Adding a label to an MP3 and saving keeps the file's bytes and says `labelsNotKept`. An encoding option is the CLI's `--bits`, a bitrate chosen in Save As or an export, and
 in the editor any chosen format (Save As, an export: that format's own encoding; a 24-bit WAV
 is a 24-bit WAV). The destination of a **plain Save** (the editor) or an apply without `--out`
@@ -399,26 +399,29 @@ map are carried byte for byte into a file written with the same kind of tags: un
 frames into the new ID3v2.4 tag (an ID3v2.3 frame with its size made synchsafe), unknown
 Vorbis comments into the new comment list (FLAC and Ogg Opus; a FLAC's picture, cue sheet and
 application blocks as before), unknown `LIST INFO` items into the new `LIST INFO`, and a WAV's
-other chunks into a WAV, as a FLAC's cue sheet is even when an edit moved the sound under it;
+other chunks into a WAV (but see Carried places);
 only filler, and the peaks and checksum of the old sound (`PEAK`, `levl`, `MD5 `), are left
 out without a word. The reader
-names what it read but cannot carry: an ID3 frame with flags set, an ID3v2.3-only frame, an
-ID3v2.3 tag's chapters (`CHAP`, `CTOC`: the frames inside have v2.3 sizes), a second value of a
+names what it read but cannot carry: an ID3 frame with flags set, an ID3v2.3-only frame, a
+damaged chapter, a second table of chapters, a second value of a
 mapped field, the note of a WAV's cue point that has a label too. Such tags refuse an encode in place, as unreadable ones do (Save
 becomes Save As; an Info edit is refused); into another file, or a file with another kind of
-tags, every tag not carried is named in `infoDropped` (an M4A's cover and chapters too, also in an M4A
-written from it), and tags that could not be read are named as such. **The channel layout is
+tags, every tag not carried is named in `infoDropped` (an M4A's cover too, also in an M4A
+written from it, and the labels in any M4A), and tags that could not be read are named as such. **The channel layout is
 kept**: a WAV of more than two channels written from a file that names their speakers (a
 `WAVE_FORMAT_EXTENSIBLE` mask, a FLAC's channel count or its
 `WAVEFORMATEXTENSIBLE_CHANNEL_MASK`) is `WAVE_FORMAT_EXTENSIBLE` with that mask, a FLAC gets the
 comment; a file that names none gets none made up. **What a lossy format's mix loses** is named
 there too: more than two channels, a rate above 48 kHz; not when the lossy file is saved into
-itself. **Carried places**: when an edit moved the sound or changed its length, the `smpl`,
-`bext` and `acid` chunks carried with their old places are named (`new places for its smpl
-chunks`), which refuses no save. A label range's file follows the same rule as a render. The editor's Save says which tags make it a
+itself. **Carried places**: labels, a WAV's cue points and the chapters of the other formats, are written where
+the edit moved them (audio.md, Labels). Where an edit moved any of the sound (a cut, Reverse, another speed) or changed its
+length, also where a later edit made it as long as before, a place it cannot follow is left out
+and named: a WAV's loops (`smpl`) and a FLAC's cue sheet. `bext` and `acid` hold more than a place (the origin, the
+tempo): they are carried and named (`new places for its acid chunks`). None of this refuses a save. A label range's file follows the same rule as a render. The editor's Save says which tags make it a
 Save As (`infoNotWritten`) before the picker opens, and nothing for a coding not written here. Acceptance
 (`packages/audio-core/tests/sound-loss.test.ts`): `its loops, broadcast data and other chunks go
-into a WAV encoded from it, byte for byte`, `a WAV with a channel mask keeps it in a WAV and in
+into a WAV encoded from it, byte for byte`, `an edit that moves the sound and leaves it as long
+leaves out its loops too, until it is undone or saved`, `a WAV with a channel mask keeps it in a WAV and in
 a FLAC, and a FLAC gives it back`, `channels mixed down and a rate cut by a lossy format are
 named`, `its title, artist and album are read, and what another format cannot take is named`.
 An encoder's name (`TSSE`, `ENCODER`,
@@ -473,6 +476,36 @@ write).
 
 Neither the reader nor a writer ever writes into the bytes it is given (a Node `Buffer`
 included, whose `slice` shares memory): each works on its own copy.
+
+### The project's other tags
+
+`tags` (minor 1) keeps what a sound file's tags say in words and `meta` has no field for, such as
+`{ "TRACKNUMBER": "3/12", "GENRE": "Podcast" }`: at most 500 names of 1 to 100 characters, as a Vorbis
+comment allows them (printable ASCII without `=` and `~`), each with a text of at most 65 536 UTF-16
+units. A file that has them is minor 1; any other project stays minor 0, which every reader edits.
+
+A name is the Vorbis comment's; an ID3v2.4 frame and a `LIST INFO` item that say the same have that
+name too: `TRACKNUMBER` (`TRCK`, `ITRK`), `DISCNUMBER` (`TPOS`), `GENRE` (`TCON`, `IGNR`),
+`ALBUMARTIST` (`TPE2`), `CONDUCTOR` (`TPE3`), `REMIXER` (`TPE4`), `GROUPING` (`TIT1`), `SUBTITLE`
+(`TIT3`), `BPM` (`TBPM`), `INITIALKEY` (`TKEY`), `ISRC` (`TSRC`), `PUBLISHER` (`TPUB`). A `TXXX` frame has
+its description as its name; any other text frame or item keeps its own id. A tag given twice keeps
+both texts, with `"; "` between. No tag has the name of what `meta`, the labels or the sound itself say, in any
+kind of file and in either case: `TITLE`, `ARTIST`, `COMPOSER`, `LYRICIST`, `DESCRIPTION`, `LICENSE`, `ALBUM`, `DATE`,
+`LANGUAGE`, `CHAPTER001` and its like; `TIT2`, `TPE1`, `TCOM`, `TEXT`, `COMM`, `TCOP`, `TALB`, `TDRC`, `TYER`, `TDAT`,
+`TIME`; `INAM`, `IART`, `ICMT`, `IKEY`, `ICOP`, `IPRD`, `ICRD`; `METADATA_BLOCK_PICTURE`, `COVERART`,
+`WAVEFORMATEXTENSIBLE_CHANNEL_MASK`. A project with one is refused.
+
+They are filled when a project is made from an opened sound file (Save As, `audio apply --out
+x.gladaudio`), and that save names what is no text and so not in the project (a cover, private data,
+a WAV's own chunks, an M4A's tags, which are read by name only). **A file made from the project has only
+those that say what the piece is**: `ALBUMARTIST`, `TRACKNUMBER`, `TRACKTOTAL`, `DISCNUMBER`, `DISCTOTAL`,
+`GENRE`, `YEAR` and `COPYRIGHT`, and in an MP3 `TLAN`, its language (title, authors, album, date, licence and
+language are `meta`'s). Any other tag (a comment, a place, a program, a private field) may tell of a person, and
+the app does not show it, so it stays in the project. A FLAC and an Ogg have them by these names, an MP3 as `TXXX`
+where ID3 has no frame, a WAV those that `LIST INFO` has an item for, an M4A none. The save names every tag the file does
+not have, as it names a field that a format cannot hold. A sound file saved again, or as another of the same
+kind, keeps its own tags (One save rule).
+The chapters are the project's labels. Nothing edits the tags yet; `audio read` lists them.
 
 ### Sources
 
@@ -623,8 +656,8 @@ other change:
   the clip's tooltip and the CLI's `check` warns `unknown_effect`. A known effect's `params` are
   strict.
 
-The minor that adds `effects` is the first a reader of 1.0 sees as newer: it opens such a file
-read-only, as every newer minor.
+The minor that adds `effects` is a newer one to a reader of 1.1: it opens such a file read-only, as
+every newer minor.
 
 ## Media
 
@@ -638,8 +671,9 @@ its contents").
 MP3 stays that MP3, a 24-bit WAV that WAV with its chunks. Nothing is decoded and encoded again
 on save, so a project costs what its sounds cost and loses nothing. The editor holds each
 source's bytes beside its decoded samples while the project is open: a view into the file it
-opened (a stored entry is not copied), and after a save a view into the file it wrote, so
-the earlier file is let go.
+opened (a stored entry is not copied), the imported file or the render. A save never makes them
+views into the file it wrote: a sound that only the undo history still has is in no later save,
+so it would hold that whole file, one more after every edit and recovery copy.
 
 **Kept only when it reads back the same.** A file is kept as it is only when this reader
 reads it back to the same sound: a format of the table below, not a video, and a WAV or FLAC
@@ -929,8 +963,9 @@ Malformed files).
 - **A sound file stays a sound file.** Opening a WAV and saving writes the WAV, as today.
   **Save As** lists "GladOffice Audio Project (.gladaudio)" and, where the browser or the
   desktop app writes folders, "GladOffice Audio Project Folder (.gladaudio)" beside the sound
-  formats; a project save leaves nothing out, so it carries neither the muted-tracks notice
-  nor the labels notice. From an opened sound file too, the project becomes the tab's
+  formats; a project save keeps every track and label, so it carries neither the muted-tracks notice
+  nor the labels notice, but it names the tags of an opened sound file that are no text (The project's
+  other tags). From an opened sound file too, the project becomes the tab's
   document (owner decision, 2026-12-02). **Save As** WAV, FLAC, MP3, M4A or Ogg
   from a project writes the mix, a copy (the tab stays the project), with the project's
   `meta` as its tags. **Export label ranges** works on a project as on a sound.
@@ -1008,7 +1043,7 @@ Malformed files).
 - `labels and sources keep their extensions, and silent clips their ids and extensions`
 - `a WAV or FLAC is kept only when audio-core reads it to the same length, and a video never`
 - `an ID3 tag before FLAC or AAC does not make the file an MP3`
-- `a project's sounds are views into its file, and after a save into the new file`
+- `a project's sounds are views into its file, and no sound holds a saved copy`
 - `the platform owns the sounds the reader takes, of any version, and writes this version`
 - `a read-only document (a newer minor) refuses every edit, a batch of ops included`
 - `hashing the sounds reports its progress and stops at a cancel`
@@ -1119,8 +1154,7 @@ after it was looked at is refused, never read whole`;
 desktop.ini) is not an entry, and a save never removes it`, `an audio project folder save
 removes the owned sounds it no longer names and keeps every other file`, `a Save As never writes over an
 audio project folder of a newer version`;
-`packages/platform/tests/unzip-capped.test.ts`: `a stored entry the caller picks is a view into
-the zip, not a copy`; `apps/desktop/native/core/src/git_gix_tests.rs`:
+`apps/desktop/native/core/src/git_gix_tests.rs`:
 `a_history_folder_made_before_a_format_gets_its_gitattributes_lines_at_the_next_save`,
 `a_gitattributes_that_links_to_a_file_outside_is_never_updated`,
 `turning_on_never_writes_through_a_dangling_gitattributes_link`,
@@ -1138,6 +1172,14 @@ to every author`.
 `setDocumentInfo sets a project's meta and keeps the fields it does not name`,
 `setDocumentInfo refuses a malformed field and Office's fields in audio`, `setDocumentInfo on
 a sound file tags the file apply writes`.
+
+`packages/audio-core/tests/text-tags.test.ts`: `a project keeps every text tag of the sound it is made
+from, and what is no text is named`, `a FLAC, an MP3 and a WAV made from the project have only
+those that say what the piece is, and name the others`, `the tags of a FLAC and a WAV read by the same names; a chapter is a label and no
+tag`, `a malformed tag is refused with its name, and left out of a newer minor`;
+`apps/audio/tests/project.test.ts`: `Save As .gladaudio keeps the track number and genre, a sound file
+made from it has them, and the save names a cover`; `packages/cli/tests/audio-project.test.ts`: `a
+project made from a sound file keeps its text tags, and a render has them again`.
 
 `packages/audio-core/tests/ops-meta.test.ts`: `setDocumentInfo sets the tags as one undo step
 the editor undoes and redoes`, `setDocumentInfo refuses what every domain's setDocumentInfo

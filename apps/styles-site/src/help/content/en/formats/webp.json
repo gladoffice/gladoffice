@@ -65,7 +65,7 @@
     {
       "h2": "What the Image app does with WebP",
       "paragraphs": [
-        "The Image app opens WebP with the browser's own decoder and saves WebP with transparency, lossy at the quality you choose (90 to start) or, with **Lossless** ticked, keeping every pixel. An animated WebP opens as frames with their delays and is saved back as an animation. When you save a changed image, EXIF and XMP metadata and the colour profile are not written.",
+        "The Image app opens WebP with the browser's own decoder and saves WebP with transparency, lossy at the quality you choose (90 to start) or, with **Lossless** ticked, keeping every pixel. An animated WebP opens as frames with their delays and is saved back as an animation. When you save a changed image, its EXIF and XMP metadata are kept, and its colours are converted to sRGB without the colour profile.",
         "Lossy WebP is written by the browser's own encoder, which Chrome, Edge and Firefox have, so the result can differ a little between them; lossless WebP comes from GladOffice's own encoder. Safari cannot write WebP: there Save As leaves WebP out, and an edited `.webp` is saved as a PNG beside it."
       ],
       "src": [

@@ -313,6 +313,26 @@ it('a save that stops reporting progress times out and an abort rejects at once'
   expect(document.querySelector('.hidden-editor')).toBeNull()
 })
 
+it("a hidden workbook's PDF is of all its visible sheets, for Combine and Batch convert alike", async () => {
+  const exportAs = vi.fn(async () => out('book.pdf'))
+  const handle = {
+    save: async () => out('x'),
+    exportFormats: () =>
+      ['pdf', 'csv'].map((id) => ({ id, extensions: [id], mimeType: 'text/plain' })),
+    exportAs,
+    dispose() {},
+  } satisfies EditorHandle
+  const pageEditor = async () => ({ mountEditor: async () => handle })
+  const editor = await openHidden(source('book.xlsx'), 'sheets', { lang: 'en', pageEditor })
+  await editor.exportAs('pdf')
+  await editor.exportAs('csv')
+  expect(exportAs.mock.calls).toEqual([
+    ['pdf', expect.objectContaining({ settings: { workbook: true } })],
+    ['csv', expect.not.objectContaining({ settings: expect.anything() })],
+  ])
+  await editor.dispose()
+})
+
 it('exportAs passes settings to the editor', async () => {
   const exportAs = vi.fn(
     async (

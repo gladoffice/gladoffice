@@ -16,6 +16,7 @@
  * c:axId) carry secondaryAxis, with the secondary axis style/range parsed into
  * valAxis2.
  */
+import { readLabelStyle, readSeriesStyle } from './glad/chart-style'
 import { XMLParser } from 'fast-xml-parser'
 import { resolveFontRef, type Theme } from './theme'
 import { applyColorMods, resolveColorNode, scaleLuminance } from './color'
@@ -30,7 +31,21 @@ const chartParser = new XMLParser({
 })
 
 export type ChartKind =
-  'line' | 'bar' | 'pie' | 'area' | 'scatter' | 'radar' | 'funnel' | 'sunburst' | 'unknown'
+  | 'line'
+  | 'bar'
+  | 'pie'
+  | 'area'
+  | 'scatter'
+  | 'radar'
+  | 'funnel'
+  | 'sunburst'
+  | 'treemap'
+  | 'waterfall'
+  | 'histogram'
+  | 'pareto'
+  | 'boxWhisker'
+  | 'surface'
+  | 'unknown'
 
 export interface ChartSeries {
   name?: string
@@ -65,6 +80,11 @@ export interface ChartSeries {
     pct?: boolean
     sizePt?: number
     color?: string
+    /** <c:tx><c:rich> literal label text (replaces the composed series/category/value text) */
+    text?: string
+    /** The point's own c:dLblPos, of the positions this app places */
+    pos?: 'inEnd' | 'ctr' | 'r'
+    bold?: boolean
     /** Point dLbl spPr box colors; null = explicit a:noFill (clears the series box) */
     fill?: string | null
     border?: string | null
@@ -83,13 +103,14 @@ export interface ChartSeries {
   /** Whether to draw data point markers (line defaults to false; scatter/radar default
    *  comes from the style; only set when <c:marker><c:symbol> is explicit) */
   marker?: boolean
-  /** The explicit <c:marker><c:symbol> value (circle, square, diamond, none …) */
-  markerSymbol?: string
-  markerSizePt?: number
-  markerColor?: string
+  /** A line series marked only because its plot switches markers on, naming no symbol itself */
+  markerAuto?: boolean
+  /** A stock series' c:marker symbol when it is the dash PowerPoint marks a close with */
+  markerDash?: boolean
+  /** A stock series marked with `dot`, which PowerPoint draws as a tick right of the high-low line; size in points */
+  markerDot?: { size: number }
+  /** A stock or scatter series whose own line is switched off: nothing but its marker stands for it */
   noLine?: boolean
-  /** name: the trendline's own <c:name> (PowerPoint's legend shows "Linear (series)" without one) */
-  linearTrendline?: { color?: string; widthPt?: number; dash?: string; name?: string }
   /** Explicit per-point colors <c:dPt> (common for pies; render layer palette otherwise) */
   pointColors?: Array<string | undefined>
   /** Per-point picture/gradient/pattern fills <c:dPt><c:spPr> (bars painted with a bitmap) */
@@ -104,8 +125,32 @@ export interface ChartSeries {
   pointExplosionPct?: Array<number | undefined>
   /** Combo dual axes: this series is on the secondary value axis (independent right-side range; decided by the plot's c:axId) */
   secondaryAxis?: boolean
+  /** Source cell number format of the values (c:numCache/c:formatCode, omitted for "General"); data-table cells use it */
+  valFmt?: string
   /** Series belongs to c:stockChart: no connecting lines, participates in whisker/up-down-bar roles */
   fromStock?: boolean
+  /** Bubble: c:bubble3D, the bubbles are drawn as spheres */
+  bubble3D?: boolean
+  /** A 3-D bar series' own c:shape, where it differs from a box */
+  shape?: ChartBarShape
+  /** The series' own gradient fill (c:spPr/a:gradFill); the 3-D stage paints its faces with it */
+  gradFill?: Extract<Fill, { type: 'gradient' }>
+}
+
+/** c:shape of a 3-D bar: the solid a bar is drawn as */
+export type ChartBarShape = 'box' | 'cylinder' | 'cone' | 'coneToMax' | 'pyramid' | 'pyramidToMax'
+
+const BAR_SHAPES: ReadonlySet<string> = new Set<ChartBarShape>([
+  'box',
+  'cylinder',
+  'cone',
+  'coneToMax',
+  'pyramid',
+  'pyramidToMax',
+])
+const barShapeOf = (node: any): ChartBarShape | undefined => {
+  const v = node?.['@_val']
+  return typeof v === 'string' && BAR_SHAPES.has(v) ? (v as ChartBarShape) : undefined
 }
 
 export interface ChartAxisStyle {
@@ -123,6 +168,9 @@ export interface ChartAxisStyle {
 
   /** Explicit tick-label rotation from txPr bodyPr rot (degrees, e.g. -45) */
   labelRotDeg?: number
+  /** txPr defRPr cap="all" / spc (letter spacing, pt) on the tick labels */
+  labelCaps?: boolean
+  labelSpcPt?: number
   /** <c:delete val="1"/>: axis hidden (no tick labels or axis line) but its scale still applies */
   hidden?: boolean
   /** Tick labels off (<c:tickLblPos val="none"/>): no labels, no reserved space */
@@ -134,6 +182,10 @@ export interface ChartAxisStyle {
   /** <c:numFmt formatCode>: source-linked data labels format numbers with this (omitted for "General") */
   numFmt?: string
   lineColor?: string
+  /** <c:spPr><a:ln><a:noFill/>: the axis line is not drawn (labels/ticks unaffected) */
+  lineHidden?: boolean
+  /** Major tick marks stand out from the axis line (c:majorTickMark out or cross) */
+  majorTickOut?: boolean
   gridColor?: string
   /** gridColor is the fallback (no explicit spPr color); the render layer picks the real default by hasStylePart */
   gridColorAuto?: boolean
@@ -166,11 +218,31 @@ export interface ChartAxisStyle {
   isDate?: boolean
 }
 
+/** <c:dTable>: the data table PowerPoint draws under the category axis */
+export interface ChartDataTable {
+  showKeys: boolean
+  horzBorder: boolean
+  vertBorder: boolean
+  outline: boolean
+  sizePt?: number
+  textColor?: string
+  lineColor?: string
+}
+
+export interface StockLine {
+  color: string
+  widthPt?: number
+}
+
 export interface ChartModel {
   kind: ChartKind
   /** bar only: col = vertical columns, bar = horizontal bars */
   barDir?: 'col' | 'bar'
   grouping?: 'clustered' | 'stacked' | 'percentStacked' | 'standard'
+  /** Combo with an area group that is not the leading type: that group's own grouping */
+  areaGrouping?: 'stacked' | 'percentStacked' | 'standard'
+  /** Combo: the area group comes before the bars in the file, so it is drawn under them */
+  areaUnderBars?: boolean
   /** Gap between bars (% of bar width, c:gapWidth, default 150) */
   gapWidthPct?: number
   /** Series overlap within a category (% of bar width, c:overlap; negative spreads bars apart) */
@@ -182,6 +254,8 @@ export interface ChartModel {
   /** Legend text size (pt) from c:legend/c:txPr default run properties */
   legendPt?: number
   legendBold?: boolean
+  /** Legend txPr defRPr solid fill (legend text color; absent = axis label color) */
+  legendColor?: string
   /** <c:legend><c:overlay val="1"/>: the legend floats over the plot, reserving no space */
   legendOverlay?: boolean
   /** Series indices in PowerPoint's legend display order with c:legendEntry deletions applied
@@ -203,6 +277,8 @@ export interface ChartModel {
   /** Plot-area inner rectangle (c:plotArea/c:layout/c:manualLayout layoutTarget=inner), fractions of the chart frame */
   plotLayout?: { x: number; y: number; w: number; h: number }
   valAxis?: ChartAxisStyle
+  /** Data table under the plot (c:plotArea/c:dTable) */
+  dataTable?: ChartDataTable
   /** Secondary value axis (right side, combo column+line dual axes; undefined without a right value axis or style info) */
   valAxis2?: ChartAxisStyle
   catAxis?: ChartAxisStyle
@@ -232,15 +308,22 @@ export interface ChartModel {
   dataLabelCatName?: boolean
   /** Data labels omit the value itself (name-only labels) */
   dataLabelNoValue?: boolean
+  /** Where the data labels sit when the file says so (c:dLblPos): inside the end of a bar,
+   *  centred on the point, to its right */
+  dataLabelPos?: 'inEnd' | 'ctr' | 'r'
+  /** A line or area chart drops a line from each category's highest point to the category axis (c:dropLines) */
+  dropLines?: boolean
+  /** A line chart joins each category's highest and lowest point (c:hiLowLines outside a stock chart) */
+  hiLowLines?: boolean
   /** Data-label number format (c:dLbls/c:numFmt formatCode, else the value axis's; omitted for "General") */
   dataLabelFmt?: string
-  /** c:dLbls/c:separator; absent uses the default comma and space. */
-  dataLabelSeparator?: string
-  /** c:dLbls/c:dLblPos (outEnd, bestFit, ctr, inEnd, …); pies draw outEnd and unfitting bestFit labels outside */
-  dataLabelPos?: string
   /** Data-label text size (pt) / bold from c:dLbls/c:txPr */
   dataLabelPt?: number
   dataLabelBold?: boolean
+  /** c:dLbls/c:txPr bodyPr rot (degrees; -90 = reads bottom-to-top) */
+  dataLabelRotDeg?: number
+  dataLabelCaps?: boolean
+  dataLabelSpcPt?: number
   /** Chart title (concatenated rich text of c:chart/c:title) */
   title?: string
   /** Title font size (pt) from c:title/c:txPr default run properties */
@@ -251,6 +334,10 @@ export interface ChartModel {
   titleBold?: boolean
   titleItalic?: boolean
   titleColor?: string
+  titleFontFamily?: string
+  /** Title run cap="all" / spc (letter spacing, pt) */
+  titleCaps?: boolean
+  titleSpcPt?: number
   /** chartSpace-level <c:spPr> fill (whole-chart background, e.g. picture fill) */
   bgFill?: Fill
   /** Plot-area fill (c:plotArea's own spPr) */
@@ -268,7 +355,19 @@ export interface ChartModel {
   /** Bubble: <c:sizeRepresents val="w"/> — size maps to diameter instead of area */
   bubbleSizeIsWidth?: boolean
   /** Stock chart: series are (open,)high,low,close roles in document order */
-  stock?: { hiLowLines: boolean; upDownBars: boolean; gapWidthPct?: number }
+  stock?: {
+    hiLowLines: boolean
+    upDownBars: boolean
+    gapWidthPct?: number
+    /** The line and bar formats the file gives; absent ones take the renderer's defaults */
+    hiLowLine?: StockLine
+    upBar?: { fill?: string; line?: StockLine }
+    downBar?: { fill?: string; line?: StockLine }
+    /** Written by this app: a dash marker is drawn as the close tick and a legend key is the series' own mark */
+    appWritten?: boolean
+  }
+  /** c:surfaceChart (the view from above: a contour) or c:surface3DChart; angles in degrees */
+  surface?: { threeD: boolean; wireframe: boolean; rotX: number; rotY: number }
   /** Sunburst (chartEx): levels leaf-first as stored (levels[0][i] = leaf label of point i,
    *  later levels = ancestors); '' = the point ends at a shallower depth. sizes align by point. */
   sunburst?: {
@@ -276,6 +375,13 @@ export interface ChartModel {
     sizes: Array<number | null>
     pointColors?: Array<string | undefined>
   }
+  /** Waterfall (chartEx): point indices drawn as totals from zero instead of as a change */
+  waterfall?: { subtotals: number[] }
+  /** Histogram (chartEx cx:binning): a fixed bin width or count; neither = Excel's automatic bins.
+   *  closedRight: a bin holds (lo, hi] and the first also its low end */
+  histogram?: { binWidth?: number; binCount?: number; closedRight: boolean }
+  /** Box and whisker (chartEx cx:statistics / cx:visibility) */
+  boxWhisker?: { exclusive: boolean; meanMarker: boolean; meanLine: boolean; outliers: boolean }
   /** chartUserShapes straight-line overlays; coordinates are fractions of the chart frame */
   userLines?: Array<{
     x1: number
@@ -316,6 +422,62 @@ export interface ChartModel {
     gapDepthPct: number
     serAxLabels: boolean
   }
+  /** c:line3DChart: each series is a ribbon in its own row along the depth axis */
+  line3D?: { gapDepthPct: number; serAxLabels: boolean }
+  /** More than one 3-D chart type in the plot area: each with its own grouping, its run of
+   *  `series`, and whether it stands on the series axis the file has */
+  plots3D?: Array<{
+    kind: 'bar' | 'area' | 'line'
+    grouping?: string
+    count: number
+    onSerAx: boolean
+  }>
+  /** c:serAx, when it carries a title */
+  serAxis?: ChartAxisStyle
+  /** c:view3D as the file has it; a child the file leaves out is absent here */
+  view3D?: {
+    rotX?: number
+    rotY?: number
+    rAngAx?: boolean
+    perspective?: number
+    depthPct?: number
+    hPct?: number
+  }
+  /** c:bar3DChart/c:shape: the solid every bar of the chart is drawn as */
+  barShape?: ChartBarShape
+  /** c:floor, c:sideWall and c:backWall of a 3-D chart, where one has a fill, a line or a thickness */
+  walls?: { floor?: ChartWall; side?: ChartWall; back?: ChartWall }
+}
+
+/** A wall of a 3-D chart: its solid fill, its outline and c:thickness (percent) */
+export interface ChartWall {
+  fill?: string
+  line?: string
+  thicknessPct?: number
+}
+
+function parseView3D(node: any): ChartModel['view3D'] {
+  if (node == null || typeof node !== 'object') return undefined
+  const int = (key: string): number | undefined => {
+    const v = parseInt(node[key]?.['@_val'], 10)
+    return Number.isFinite(v) ? v : undefined
+  }
+  const rAng = node['c:rAngAx']
+  const out: NonNullable<ChartModel['view3D']> = {}
+  const set = <K extends keyof typeof out>(key: K, value: (typeof out)[K] | undefined) => {
+    if (value !== undefined) out[key] = value
+  }
+  set('rotX', int('c:rotX'))
+  set('rotY', int('c:rotY'))
+  set('perspective', int('c:perspective'))
+  set('depthPct', int('c:depthPercent'))
+  set('hPct', int('c:hPercent'))
+  // CT_Boolean: an element without val is true
+  if (rAng !== undefined) {
+    const v = typeof rAng === 'object' && rAng !== null ? rAng['@_val'] : undefined
+    out.rAngAx = v !== '0' && v !== 'false'
+  }
+  return out
 }
 
 /** Parse one chartN.xml. Returns null for unrecognized plot types (caller falls back to a placeholder chip). */
@@ -331,6 +493,7 @@ export function parseChartXml(
   } catch {
     return null
   }
+  tailPaddingLeft = MAX_TAIL_PADDING
   const date1904Node = doc['c:chartSpace']?.['c:date1904']
   const date1904Raw =
     typeof date1904Node === 'object' && date1904Node !== null
@@ -363,6 +526,17 @@ export function parseChartXml(
   for (const p of plots(plotArea['c:lineChart'] ?? plotArea['c:line3DChart']))
     cartesian.push({ kind: 'line', plot: p })
   for (const p of plots(stockPlot)) cartesian.push({ kind: 'line', plot: p, stock: true })
+  // Areas written ahead of the columns (PowerPoint's Stacked Area - Clustered Column) keep
+  // that place: their series come first and they are drawn under the columns
+  const plotAt = (...names: string[]) =>
+    Object.keys(plotArea).findIndex((name) => names.includes(name))
+  const areaLeads =
+    cartesian.some((c) => c.kind === 'area') &&
+    cartesian[0]?.kind === 'bar' &&
+    plotAt('c:areaChart', 'c:area3DChart') < plotAt('c:barChart', 'c:bar3DChart')
+  const seriesPlots = areaLeads
+    ? [...cartesian.filter((c) => c.kind === 'area'), ...cartesian.filter((c) => c.kind !== 'area')]
+    : cartesian
 
   // Pie-of-pie / bar-of-pie draw their primary pie only (the secondary breakout is not modelled)
   const piePlot =
@@ -370,6 +544,8 @@ export function parseChartXml(
     plotArea['c:pie3DChart'] ??
     plotArea['c:doughnutChart'] ??
     plotArea['c:ofPieChart']
+
+  const surfacePlot = plots(plotArea['c:surfaceChart'] ?? plotArea['c:surface3DChart'])[0]
 
   const is3D = !!(
     plotArea['c:bar3DChart'] ||
@@ -406,6 +582,9 @@ export function parseChartXml(
   } else if (plotArea['c:radarChart']) {
     kind = 'radar'
     plot = plotArea['c:radarChart']
+  } else if (surfacePlot) {
+    kind = 'surface'
+    plot = surfacePlot
   } else {
     return null
   }
@@ -453,6 +632,8 @@ export function parseChartXml(
       // A numRef with no numCache has no renderable data: PowerPoint plots nothing and
       // omits the series from the legend (external workbook data is never re-fetched)
       if (!s.values.length) continue
+      const valFmt = cacheFormatCode(plotKind === 'scatter' ? ser['c:yVal'] : ser['c:val'])
+      if (valFmt) s.valFmt = valFmt
       if (tagPlotKind) s.plotKind = plotKind as 'line' | 'bar' | 'area'
       // Excel/PowerPoint pick automatic series colors by c:idx, not document order
       const palIdx = parseInt(ser['c:idx']?.['@_val'], 10)
@@ -465,6 +646,14 @@ export function parseChartXml(
         if (xs.length) s.xValues = xs
         const sizes = readNumPoints(ser['c:bubbleSize'])
         if (sizes.length) s.bubbleSizes = sizes
+        const b3d = ser['c:bubble3D']
+        if (
+          sizes.length &&
+          b3d !== undefined &&
+          b3d?.['@_val'] !== '0' &&
+          b3d?.['@_val'] !== 'false'
+        )
+          s.bubble3D = true
       }
       const name = readStrPoints(ser['c:tx'])[0]
       if (name != null) s.name = name
@@ -495,22 +684,7 @@ export function parseChartXml(
         if (labs.some((v) => v)) s.pointLabels = labs
       }
       const serLn = ser['c:spPr']?.['a:ln']
-      if (serLn && 'a:noFill' in serLn) s.noLine = true
-      const marker = ser['c:marker']
-      if (marker?.['c:size']) s.markerSizePt = Number(marker['c:size']['@_val'])
-      s.markerColor = resolveColorNode(marker?.['c:spPr']?.['a:solidFill'], theme)
-      const trend = ser['c:trendline']
-      if (trend?.['c:trendlineType']?.['@_val'] === 'linear') {
-        const ln = trend['c:spPr']?.['a:ln']
-        s.linearTrendline = {
-          color: resolveColorNode(ln?.['a:solidFill'], theme),
-          widthPt: ln?.['@_w'] ? Number(ln['@_w']) / 12700 : undefined,
-          dash: ln?.['a:prstDash']?.['@_val'],
-          ...(typeof trend['c:name'] === 'string' || typeof trend['c:name'] === 'number'
-            ? { name: String(trend['c:name']) }
-            : {}),
-        }
-      }
+      readSeriesStyle(s, ser, theme)
       const serDash = serLn?.['a:prstDash']?.['@_val']
       if (typeof serDash === 'string' && serDash !== 'solid') s.dash = serDash
       const serLnW = parseInt(serLn?.['@_w'], 10)
@@ -521,7 +695,10 @@ export function parseChartXml(
         !!d &&
         typeof d === 'object' &&
         d['c:delete']?.['@_val'] !== '1' &&
-        (d['c:showVal']?.['@_val'] === '1' || d['c:showPercent']?.['@_val'] === '1')
+        (d['c:showVal']?.['@_val'] === '1' ||
+          d['c:showPercent']?.['@_val'] === '1' ||
+          // a pie slice is often labelled by its category name alone
+          (plotKind === 'pie' && d['c:showCatName']?.['@_val'] === '1'))
       const serDl = ser['c:dLbls']
       s.dataLabels = serDl && typeof serDl === 'object' ? dlOn(serDl) : dlOn(plotNode['c:dLbls'])
       if (serDl && typeof serDl === 'object') {
@@ -538,19 +715,34 @@ export function parseChartXml(
           if (!Number.isFinite(idx)) return null
           if (d['c:delete']?.['@_val'] === '1') return { idx, hidden: true }
           const flag = (k: string) => d[k]?.['@_val'] === '1'
-          if (!['c:showVal', 'c:showCatName', 'c:showSerName', 'c:showPercent'].some((k) => k in d))
+          // A rich-text label is authored text: PowerPoint shows it verbatim, styled by its first run
+          const rich = d['c:tx']?.['c:rich']
+          const richText = rich ? collectText(rich) : undefined
+          if (
+            richText == null &&
+            !['c:showVal', 'c:showCatName', 'c:showSerName', 'c:showPercent'].some((k) => k in d)
+          )
             return null
           const dP = d['c:txPr']?.['a:p']
-          const rPr = (Array.isArray(dP) ? dP[0] : dP)?.['a:pPr']?.['a:defRPr']
+          const rP = rich?.['a:p']
+          const rP0 = Array.isArray(rP) ? rP[0] : rP
+          const rR0 = Array.isArray(rP0?.['a:r']) ? rP0['a:r'][0] : rP0?.['a:r']
+          const rPr =
+            rR0?.['a:rPr'] ??
+            rP0?.['a:pPr']?.['a:defRPr'] ??
+            (Array.isArray(dP) ? dP[0] : dP)?.['a:pPr']?.['a:defRPr']
           const sz = parseInt(rPr?.['@_sz'], 10)
           const color = resolveColorNode(rPr?.['a:solidFill'], theme)
           const box = labelBox(d['c:spPr'], theme)
+          const pos = labelPos(d)
           return {
             idx,
+            ...(pos ? { pos } : {}),
             val: flag('c:showVal'),
             cat: flag('c:showCatName'),
             ser: flag('c:showSerName'),
             pct: flag('c:showPercent'),
+            ...(richText != null ? { text: richText, bold: rPr?.['@_b'] === '1' } : {}),
             ...(Number.isFinite(sz) && sz > 0 ? { sizePt: sz / 100 } : {}),
             ...(color ? { color } : {}),
             ...box,
@@ -566,14 +758,15 @@ export function parseChartXml(
           ['c:showVal', 'c:showPercent', 'c:showCatName', 'c:showSerName'].some(
             (k) => serDl[k]?.['@_val'] === '1',
           )
-        if (overrides.some((o) => !o.hidden && (o.val || o.cat || o.ser || o.pct))) {
+        if (
+          overrides.some((o) => !o.hidden && (o.val || o.cat || o.ser || o.pct || o.text != null))
+        ) {
           s.dataLabels = true
           if (!serShowsAny) s.dLblOnlyPoints = true
         }
       }
       const markerSym = ser['c:marker']?.['c:symbol']?.['@_val']
-      if (typeof markerSym === 'string' && markerSym) s.markerSymbol = markerSym
-      if (plotKind === 'line')
+      if (plotKind === 'line') {
         // Stock OHLC series show markers by default (PowerPoint draws marker-only lines);
         // otherwise a series without an explicit c:symbol takes the automatic marker when the
         // plot-level <c:marker val="1"/> is on (PowerPoint's "Line" preset writes symbol=none)
@@ -582,9 +775,35 @@ export function parseChartXml(
           : markerSym != null
             ? markerSym !== 'none'
             : plotMarker
+        if (!fromStock && markerSym == null && plotMarker) s.markerAuto = true
+        // PowerPoint marks a close with `dot`; files this app wrote earlier carry `dash`
+        if (fromStock && (markerSym === 'dash' || markerSym === 'dot')) s.markerDash = true
+        if (fromStock && markerSym === 'dot') {
+          const size = parseInt(ser['c:marker']?.['c:size']?.['@_val'], 10)
+          s.markerDot = { size: Number.isFinite(size) && size > 0 ? size : 5 }
+        }
+        const serLn = ser['c:spPr']?.['a:ln']
+        if (fromStock && serLn && typeof serLn === 'object' && 'a:noFill' in serLn) s.noLine = true
+      }
       // scatter/radar: default marker decided by style; only set for explicit symbol (none → false)
       else if ((plotKind === 'scatter' || plotKind === 'radar') && markerSym != null)
         s.marker = markerSym !== 'none'
+      // a scatter series with its line switched off is markers alone (PowerPoint's Scatter)
+      if (plotKind === 'scatter') {
+        const serLn = ser['c:spPr']?.['a:ln']
+        if (serLn && typeof serLn === 'object' && 'a:noFill' in serLn) s.noLine = true
+        if (!s.color) {
+          const markerColor = resolveColorNode(ser['c:marker']?.['c:spPr']?.['a:solidFill'], theme)
+          if (markerColor) s.color = markerColor
+        }
+      }
+      const serShape = barShapeOf(ser['c:shape'])
+      if (serShape) s.shape = serShape
+      const serSpPr = ser['c:spPr']
+      if (serSpPr && typeof serSpPr === 'object' && 'a:gradFill' in serSpPr) {
+        const grad = resolveFill?.(serSpPr)
+        if (grad?.type === 'gradient') s.gradFill = grad
+      }
       const expl = parseInt(ser['c:explosion']?.['@_val'], 10)
       if (Number.isFinite(expl) && expl > 0) s.explosionPct = expl
       // Per-data-point colors (one color per pie slice)
@@ -663,7 +882,7 @@ export function parseChartXml(
     })
   }
   if (cartesian.length > 1) {
-    for (const c of cartesian)
+    for (const c of seriesPlots)
       parsePlotSeries(
         c.plot,
         c.kind,
@@ -672,7 +891,7 @@ export function parseChartXml(
         !!c.stock,
       )
   } else parsePlotSeries(plot, kind, false, false, !!cartesian[0]?.stock)
-  if (!series.length) return null
+  // A plot with no series is still a chart (PowerPoint draws the frame, blank plot)
   if (!categories.length) {
     // With no category cache, keep names empty (length from the longest series); never inject placeholders
     let n = 0
@@ -718,11 +937,68 @@ export function parseChartXml(
         serAxLabels,
       }
     }
+    const l3 = plots(plotArea['c:line3DChart'])[0]
+    if (l3) model.line3D = { gapDepthPct: num(l3['c:gapDepth'], 150), serAxLabels }
+    const serAxId = serAx?.['c:axId']?.['@_val']
+    const staged = new Set([...plots(b3), ...plots(a3), ...plots(plotArea['c:line3DChart'])])
+    if (cartesian.length > 1 && seriesPlots.every((c) => staged.has(c.plot)))
+      model.plots3D = seriesPlots.map((c, k) => {
+        const grouping = c.plot['c:grouping']?.['@_val']
+        return {
+          kind: c.kind,
+          ...(grouping ? { grouping } : {}),
+          count: plotGroups[k]!.end - plotGroups[k]!.start,
+          onSerAx: serAxId != null && plotAxIds(c.plot).includes(serAxId),
+        }
+      })
+    const serAxStyle = parseAxis(Array.isArray(serAx) ? serAx[0] : serAx, theme)
+    if (serAxStyle?.title) model.serAxis = serAxStyle
+    const shape = barShapeOf(plots(b3)[0]?.['c:shape'])
+    if (shape) model.barShape = shape
+  }
+  const view3D = parseView3D(chart['c:view3D'])
+  if (view3D && (is3D || surfacePlot)) model.view3D = view3D
+  if (is3D) {
+    const wallOf = (node: any): ChartWall | undefined => {
+      const spPr = node?.['c:spPr']
+      const fill = spPr?.['a:solidFill'] ? resolveColorNode(spPr['a:solidFill'], theme) : null
+      const ln = spPr?.['a:ln']
+      const line =
+        ln && typeof ln === 'object' && ln['a:solidFill']
+          ? resolveColorNode(ln['a:solidFill'], theme)
+          : null
+      const thick = parseInt(node?.['c:thickness']?.['@_val'], 10)
+      const wall: ChartWall = {
+        ...(fill ? { fill } : {}),
+        ...(line ? { line } : {}),
+        ...(Number.isFinite(thick) && thick > 0 ? { thicknessPct: thick } : {}),
+      }
+      return Object.keys(wall).length ? wall : undefined
+    }
+    const floor = wallOf(chart['c:floor'])
+    const side = wallOf(chart['c:sideWall'])
+    const back = wallOf(chart['c:backWall'])
+    if (floor || side || back)
+      model.walls = {
+        ...(floor ? { floor } : {}),
+        ...(side ? { side } : {}),
+        ...(back ? { back } : {}),
+      }
   }
 
   if (kind === 'bar' || kind === 'area' || kind === 'line') {
     const grouping = plot['c:grouping']?.['@_val']
     if (grouping) model.grouping = grouping
+    // a second chart type keeps its own grouping: stacked areas beside clustered columns
+    const area = kind === 'area' ? undefined : cartesian.find((c) => c.kind === 'area')
+    const areaGrouping = area?.plot['c:grouping']?.['@_val']
+    if (
+      areaGrouping === 'stacked' ||
+      areaGrouping === 'percentStacked' ||
+      areaGrouping === 'standard'
+    )
+      model.areaGrouping = areaGrouping
+    if (areaLeads) model.areaUnderBars = true
   }
   if (kind === 'bar') {
     const dir = plot['c:barDir']?.['@_val']
@@ -758,14 +1034,53 @@ export function parseChartXml(
     model.radarStyle = st === 'filled' ? 'filled' : st === 'marker' ? 'marker' : 'standard'
   }
 
+  if (kind === 'surface') {
+    const v3 = chart['c:view3D']
+    const deg = (node: any, dflt: number) => {
+      const v = parseInt(node?.['@_val'], 10)
+      return Number.isFinite(v) ? v : dflt
+    }
+    const wire = plot['c:wireframe']
+    model.surface = {
+      threeD: !!plotArea['c:surface3DChart'],
+      // CT_Boolean: an element without val is true
+      wireframe: wire !== undefined && wire?.['@_val'] !== '0' && wire?.['@_val'] !== 'false',
+      rotX: deg(v3?.['c:rotX'], 15),
+      rotY: deg(v3?.['c:rotY'], 20),
+    }
+  }
+
+  if ((kind === 'line' || kind === 'area') && !stockPlot) {
+    if (plot['c:dropLines'] !== undefined) model.dropLines = true
+    if (kind === 'line' && plot['c:hiLowLines'] !== undefined) model.hiLowLines = true
+  }
   if (stockPlot) {
     // Empty elements (<c:hiLowLines/>) parse to "" — presence check must not be truthiness
     const udb = stockPlot['c:upDownBars']
     const gw = parseInt(udb?.['c:gapWidth']?.['@_val'], 10)
+    const lineOf = (spPr: any): StockLine | undefined => {
+      const ln = spPr?.['a:ln']
+      const color = ln && typeof ln === 'object' ? resolveColorNode(ln['a:solidFill'], theme) : null
+      const w = parseInt(ln?.['@_w'], 10)
+      return color
+        ? { color, ...(Number.isFinite(w) && w > 0 ? { widthPt: w / 12700 } : {}) }
+        : undefined
+    }
+    const barOf = (node: any) => {
+      const fill = resolveColorNode(node?.['c:spPr']?.['a:solidFill'], theme)
+      const line = lineOf(node?.['c:spPr'])
+      return fill || line ? { ...(fill ? { fill } : {}), ...(line ? { line } : {}) } : undefined
+    }
+    const hiLowLine = lineOf(stockPlot['c:hiLowLines']?.['c:spPr'])
+    const upBar = barOf(udb?.['c:upBars'])
+    const downBar = barOf(udb?.['c:downBars'])
     model.stock = {
       hiLowLines: stockPlot['c:hiLowLines'] !== undefined,
       upDownBars: udb !== undefined,
       ...(Number.isFinite(gw) && gw >= 0 ? { gapWidthPct: gw } : {}),
+      ...(hiLowLine ? { hiLowLine } : {}),
+      ...(upBar ? { upBar } : {}),
+      ...(downBar ? { downBar } : {}),
     }
   }
 
@@ -804,6 +1119,8 @@ export function parseChartXml(
     const legSz = parseInt(legRPr?.['@_sz'], 10)
     if (Number.isFinite(legSz) && legSz > 0) model.legendPt = legSz / 100
     if (legRPr?.['@_b'] === '1') model.legendBold = true
+    const legColor = resolveColorNode(legRPr?.['a:solidFill'], theme)
+    if (legColor) model.legendColor = legColor
     const legPPr = (Array.isArray(legP) ? legP[0] : legP)?.['a:pPr']
     if (legPPr?.['@_rtl'] === '1') model.legendRtl = true
     // PowerPoint lists entries per plot group; a stacked group next to a side legend runs
@@ -824,10 +1141,10 @@ export function parseChartXml(
     const order = plotGroups.flatMap((g) => {
       const idx: number[] = []
       for (let i = g.start; i < g.end; i++) idx.push(i)
-      // horizontal bars beside a side legend list bottom-up (Series N first), like the
-      // renderer stacks them; above or below the plot they go in series order (PowerPoint's
-      // PDF of fixtures/slides/05-charts.pptx)
-      return ((g.hbar && !catReversed) || g.stacked) && sideLegend ? idx.reverse() : idx
+      // horizontal bars list bottom-up (Series N first), like the renderer stacks them; flat
+      // ones above or below the plot go in series order
+      const bottomUp = sideLegend || !!plotArea['c:bar3DChart']
+      return (g.hbar && !catReversed && bottomUp) || (g.stacked && sideLegend) ? idx.reverse() : idx
     })
     const entriesRaw = legendNode['c:legendEntry']
     const entries: any[] = Array.isArray(entriesRaw) ? entriesRaw : entriesRaw ? [entriesRaw] : []
@@ -940,8 +1257,9 @@ export function parseChartXml(
   }
 
   // Title text: rich text, or the cached cell-linked string (c:tx/c:strRef)
+  // each title paragraph is its own line (PowerPoint never reflows across them)
   const chartTitle =
-    collectText(chart['c:title']?.['c:tx']?.['c:rich']) ||
+    collectText(chart['c:title']?.['c:tx']?.['c:rich'], '\n') ||
     readStrPoints(chart['c:title']?.['c:tx'])[0]
   if (chart['c:title']?.['c:overlay']?.['@_val'] === '1') model.titleOverlay = true
   if (chartTitle) model.title = chartTitle
@@ -981,9 +1299,18 @@ export function parseChartXml(
     const styleAttr = (k: string) => styleLayers.map((l) => l[k]).find((v) => v != null)
     const b = styleAttr('@_b')
     if (b != null) model.titleBold = b === '1'
+    // A typed title whose paragraph has no a:pPr takes none of the chart's title defaults:
+    // PowerPoint draws it regular, in Arial
+    else if (p0 && typeof p0 === 'object' && p0['a:pPr'] == null) {
+      model.titleBold = false
+      if (!r0?.['a:rPr']?.['a:latin']) model.titleFontFamily = 'Arial'
+    }
     if (styleAttr('@_i') === '1') model.titleItalic = true
     const c = resolveColorNode(styleAttr('a:solidFill'), theme)
     if (c) model.titleColor = c
+    if (styleAttr('@_cap') === 'all') model.titleCaps = true
+    const spc = letterSpacingPt(styleAttr('@_spc'))
+    if (spc) model.titleSpcPt = spc
   }
 
   // Data labels: plot-level or any series-level c:dLbls (delete=1 counts as none)
@@ -996,10 +1323,13 @@ export function parseChartXml(
     ser?: boolean
     cat?: boolean
     val?: boolean
+    pos?: 'inEnd' | 'ctr' | 'r'
     fmt?: string
     sizePt?: number
-    pos?: string
     bold?: boolean
+    rotDeg?: number
+    caps?: boolean
+    spcPt?: number
   } => {
     const d = owner?.['c:dLbls']
     if (!d || typeof d !== 'object' || d['c:delete']?.['@_val'] === '1')
@@ -1009,9 +1339,12 @@ export function parseChartXml(
     const showSer = d['c:showSerName']?.['@_val'] === '1'
     const showCat = d['c:showCatName']?.['@_val'] === '1'
     const fmt = d['c:numFmt']?.['@_formatCode']
+    const pos = labelPos(d)
     const dP = d['c:txPr']?.['a:p']
     const dRPr = (Array.isArray(dP) ? dP[0] : dP)?.['a:pPr']?.['a:defRPr']
     const dSz = parseInt(dRPr?.['@_sz'], 10)
+    const dRot = parseInt(d['c:txPr']?.['a:bodyPr']?.['@_rot'], 10)
+    const dSpc = letterSpacingPt(dRPr?.['@_spc'])
     return {
       on: showVal || showPct || showSer || showCat,
       pct: showPct && !showVal,
@@ -1019,19 +1352,24 @@ export function parseChartXml(
       ser: showSer,
       cat: showCat,
       val: showVal || showPct,
+      ...(pos ? { pos } : {}),
       ...(typeof fmt === 'string' && fmt && fmt !== 'General' ? { fmt } : {}),
       ...(Number.isFinite(dSz) && dSz > 0 ? { sizePt: dSz / 100 } : {}),
       ...(dRPr?.['@_b'] === '1' ? { bold: true } : {}),
-      ...(typeof d['c:dLblPos']?.['@_val'] === 'string' ? { pos: d['c:dLblPos']['@_val'] } : {}),
+      ...(Number.isFinite(dRot) && dRot !== 0 && Math.abs(dRot) <= 5400000
+        ? { rotDeg: dRot / 60000 }
+        : {}),
+      ...(dRPr?.['@_cap'] === 'all' ? { caps: true } : {}),
+      ...(dSpc ? { spcPt: dSpc } : {}),
     }
   }
   // Series-level c:dLbls override the plot-level block (PowerPoint reads the series first)
-  const dLblOwners: any[] = (cartesian.length > 1 ? cartesian.map((c) => c.plot) : [plot]).flatMap(
-    (p) => [
-      ...((Array.isArray(p['c:ser']) ? p['c:ser'] : p['c:ser'] ? [p['c:ser']] : []) as any[]),
-      p,
-    ],
-  )
+  const dLblOwners: any[] = (
+    cartesian.length > 1 ? seriesPlots.map((c) => c.plot) : [plot]
+  ).flatMap((p) => [
+    ...((Array.isArray(p['c:ser']) ? p['c:ser'] : p['c:ser'] ? [p['c:ser']] : []) as any[]),
+    p,
+  ])
   const dLblResults = dLblOwners.map(dLblsInfo)
   const latinOf = (txPr: any): string | undefined => {
     const p = txPr?.['a:p']
@@ -1057,23 +1395,24 @@ export function parseChartXml(
   if (fontFamily) model.fontFamily = fontFamily
   const found = dLblResults.find((r) => r.on)
   if (found) {
-    const separator = dLblOwners.find((o) => o?.['c:dLbls']?.['c:separator'] != null)?.['c:dLbls'][
-      'c:separator'
-    ]
-    if (separator != null) model.dataLabelSeparator = String(separator)
+    readLabelStyle(model, dLblOwners)
     model.dataLabels = true
     if (found.pct) model.dataLabelsPct = true
     if (found.valPct) model.dataLabelsValPct = true
     if (found.ser) model.dataLabelSerName = true
     if (found.cat) model.dataLabelCatName = true
     if (found.on && !found.val) model.dataLabelNoValue = true
+    if (found.pos) model.dataLabelPos = found.pos
     const fmt = found.fmt ?? dLblResults.find((r) => r.fmt)?.fmt
     if (fmt) model.dataLabelFmt = fmt
     const sizePt = found.sizePt ?? dLblResults.find((r) => r.sizePt)?.sizePt
     if (sizePt) model.dataLabelPt = sizePt
     if (found.bold ?? dLblResults.some((r) => r.bold)) model.dataLabelBold = true
-    const pos = found.pos ?? dLblResults.find((r) => r.pos)?.pos
-    if (pos) model.dataLabelPos = pos
+    const rotDeg = found.rotDeg ?? dLblResults.find((r) => r.rotDeg)?.rotDeg
+    if (rotDeg) model.dataLabelRotDeg = rotDeg
+    if (found.caps ?? dLblResults.some((r) => r.caps)) model.dataLabelCaps = true
+    const spcPt = found.spcPt ?? dLblResults.find((r) => r.spcPt)?.spcPt
+    if (spcPt) model.dataLabelSpcPt = spcPt
   }
 
   // Axes: scatter charts have dual value axes (x at the bottom axPos=b, y on the left); the x axis goes in the catAxis slot
@@ -1116,7 +1455,48 @@ export function parseChartXml(
   if (model.dataLabels && !model.dataLabelFmt && model.valAxis?.numFmt)
     model.dataLabelFmt = model.valAxis.numFmt
 
+  const dTable = plotArea['c:dTable']
+  if (dTable !== undefined && model.kind !== 'pie') model.dataTable = parseDataTable(dTable, theme)
+
   return model
+}
+
+/** c:dLblPos of a c:dLbls or c:dLbl, when it is one of the positions this app places */
+function labelPos(node: any): 'inEnd' | 'ctr' | 'r' | undefined {
+  const v = node?.['c:dLblPos']?.['@_val']
+  return v === 'inEnd' || v === 'ctr' || v === 'r' ? v : undefined
+}
+
+function parseDataTable(node: any, theme?: Theme): ChartDataTable {
+  const on = (k: string) => node?.[k]?.['@_val'] !== '0'
+  const out: ChartDataTable = {
+    showKeys: on('c:showKeys'),
+    horzBorder: on('c:showHorzBorder'),
+    vertBorder: on('c:showVertBorder'),
+    outline: on('c:showOutline'),
+  }
+  const p = node?.['c:txPr']?.['a:p']
+  const rPr = (Array.isArray(p) ? p[0] : p)?.['a:pPr']?.['a:defRPr']
+  const sz = parseInt(rPr?.['@_sz'], 10)
+  if (Number.isFinite(sz) && sz > 0) out.sizePt = sz / 100
+  const tc = resolveColorNode(rPr?.['a:solidFill'], theme)
+  if (tc) out.textColor = tc
+  const lc = resolveColorNode(node?.['c:spPr']?.['a:ln']?.['a:solidFill'], theme)
+  if (lc) out.lineColor = lc
+  return out
+}
+
+/** a:rPr spc (1/100 pt) as pt; 0/absent → undefined */
+function letterSpacingPt(raw: unknown): number | undefined {
+  const v = parseInt(String(raw ?? ''), 10)
+  return Number.isFinite(v) && v !== 0 ? v / 100 : undefined
+}
+
+/** Non-General c:formatCode of a value cache. */
+function cacheFormatCode(node: any): string | undefined {
+  const fmt = (node?.['c:numRef']?.['c:numCache'] ?? node?.['c:numLit'])?.['c:formatCode']
+  const str = typeof fmt === 'string' ? fmt : fmt?.['#text'] != null ? String(fmt['#text']) : ''
+  return str && str !== 'General' ? str : undefined
 }
 
 /** Numeric cache inside <c:val>/<c:cat>/<c:tx> → number[] (idx order kept, empty points null). */
@@ -1211,37 +1591,55 @@ function formatDateSerial(serial: number, fmt: string, date1904: boolean): strin
   const yyyy = d.getUTCFullYear()
   const mNum = d.getUTCMonth() + 1
   const dayNum = d.getUTCDate()
-  const MONTHS = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ]
+  const month = MONTH_NAMES[d.getUTCMonth()]!
+  const weekday = WEEKDAY_NAMES[d.getUTCDay()]!
+  // One pass over whole m / d runs, so the letters of an inserted name ("May",
+  // "Monday") are never read again as tokens
   return fmt
     .replace(/\\/g, '')
     .replace(/yyyy/gi, String(yyyy))
     .replace(/yy/gi, String(yyyy % 100).padStart(2, '0'))
-    .replace(/mmm/gi, MONTHS[d.getUTCMonth()]!)
-    .replace(/mm/gi, String(mNum).padStart(2, '0'))
-    .replace(/(?<![a-z])m(?![a-z])/gi, String(mNum))
-    .replace(/dd/gi, String(dayNum).padStart(2, '0'))
-    .replace(/(?<![a-z])d(?![a-z])/gi, String(dayNum))
+    .replace(/m+|d+/gi, (run: string, at: number, src: string) => {
+      const n = run.length
+      // a lone m / d inside a word (the M of AM/PM) is literal text
+      const word = /[a-ce-ln-z]/i
+      if (n === 1 && (word.test(src[at - 1] ?? '') || word.test(src[at + 1] ?? ''))) return run
+      if (/^m/i.test(run)) {
+        if (n === 1) return String(mNum)
+        if (n === 2) return String(mNum).padStart(2, '0')
+        if (n === 3) return month.slice(0, 3)
+        return n === 5 ? month[0]! : month
+      }
+      if (n === 1) return String(dayNum)
+      if (n === 2) return String(dayNum).padStart(2, '0')
+      return n === 3 ? weekday.slice(0, 3) : weekday
+    })
 }
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 /** c:pt list → value array ordered by idx. */
 /** Largest point count honored: a hostile ptCount must not allocate the array. */
 const MAX_CHART_POINTS = 1_048_576
-/** How far past the last real point a declared count may pad the array (trailing
- *  empty slots in legit sparse caches; a hostile ptCount stops here). */
-const MAX_TAIL_PADDING = 1024
+/** Empty slots a chart's declared counts may add past their real points, in total.
+ *  One series may still be padded to MAX_CHART_POINTS (a chart over a mostly empty
+ *  range); 256 hostile series declaring a million each share this one budget. */
+const MAX_TAIL_PADDING = MAX_CHART_POINTS
+let tailPaddingLeft = MAX_TAIL_PADDING
 /** Largest series count honored: bounds the series spreads and per-series work. */
 const MAX_CHART_SERIES = 256
 
@@ -1249,23 +1647,16 @@ function readPoints(cache: any): Array<string | null> {
   const ptsRaw = cache?.['c:pt']
   const pts: any[] = Array.isArray(ptsRaw) ? ptsRaw : ptsRaw ? [ptsRaw] : []
   const count = cache?.['c:ptCount']?.['@_val']
-  // Allocation follows the data, not the declaration alone. Legit caches use
-  // ptCount for trailing empty slots (sparse idx, all-gap series), so the
-  // array honors the declared count — but a hostile declaration may only buy
-  // MAX_TAIL_PADDING slots past what the real points occupy. 400 series ×
-  // 1,048,576 declared held 2.3 GB of RSS; each real point now costs what its
-  // own bytes are worth.
+  // Allocation follows the data, not the declaration alone: the declared count
+  // may only pad past the real points while the chart-wide budget lasts.
   const declaredRaw = count != null ? parseInt(count, 10) : pts.length
   const declared = Number.isFinite(declaredRaw) ? Math.max(0, declaredRaw) : pts.length
   const maxIdx = pts.reduce(
     (m: number, pt: any) => Math.max(m, parseInt(pt?.['@_idx'], 10) || 0),
     -1,
   )
-  const n = Math.min(
-    Math.max(declared, maxIdx + 1),
-    maxIdx + 1 + MAX_TAIL_PADDING,
-    MAX_CHART_POINTS,
-  )
+  const n = Math.min(Math.max(declared, maxIdx + 1), maxIdx + 1 + tailPaddingLeft, MAX_CHART_POINTS)
+  tailPaddingLeft -= Math.max(0, n - (maxIdx + 1))
   const out: Array<string | null> = new Array(n).fill(null)
   for (const pt of pts) {
     const idx = parseInt(pt['@_idx'], 10) || 0
@@ -1339,6 +1730,9 @@ function parseAxis(ax: any, theme?: Theme): ChartAxisStyle | undefined {
     const axSz = parseInt(defRPr['@_sz'], 10)
     if (Number.isFinite(axSz) && axSz > 0) out.labelSizePt = axSz / 100
     if (defRPr['@_b'] === '1') out.labelBold = true
+    if (defRPr['@_cap'] === 'all') out.labelCaps = true
+    const spc = letterSpacingPt(defRPr['@_spc'])
+    if (spc) out.labelSpcPt = spc
     // INT_MIN baseline sentinel (Aspose-written): PowerPoint reserves the label space
     // but renders nothing there
     if (defRPr['@_baseline'] === '-2147483648') out.tickLblGarbage = true
@@ -1350,6 +1744,10 @@ function parseAxis(ax: any, theme?: Theme): ChartAxisStyle | undefined {
   if (typeof numFmt === 'string' && numFmt && numFmt !== 'General') out.numFmt = numFmt
   const lineColor = resolveColorNode(ax['c:spPr']?.['a:ln']?.['a:solidFill'], theme)
   if (lineColor) out.lineColor = lineColor
+  const axLn = ax['c:spPr']?.['a:ln']
+  if (axLn && typeof axLn === 'object' && 'a:noFill' in axLn) out.lineHidden = true
+  const tick = ax['c:majorTickMark']?.['@_val']
+  if (tick === 'out' || tick === 'cross') out.majorTickOut = true
   // A self-closing <c:majorGridlines/> (no spPr) parses to an empty string; still counts as having gridlines
   const grid = ax['c:majorGridlines']
   if (grid !== undefined) {
@@ -1386,8 +1784,13 @@ function parseAxis(ax: any, theme?: Theme): ChartAxisStyle | undefined {
   const markSkip = parseInt(ax['c:tickMarkSkip']?.['@_val'], 10)
   if (Number.isFinite(markSkip) && markSkip > 1) out.tickMarkSkip = markSkip
   // Axis title (all a:t inside c:title/c:tx/c:rich concatenated)
+  // rich text, else a cell-linked strRef cache; a <c:title> with no c:tx at all shows
+  // PowerPoint's "Axis Title" placeholder
   const titleNode = ax['c:title']
-  const title = collectText(titleNode?.['c:tx']?.['c:rich'])
+  const title =
+    collectText(titleNode?.['c:tx']?.['c:rich']) ??
+    readStrPoints(titleNode?.['c:tx'])[0] ??
+    (titleNode && !titleNode['c:tx'] ? 'Axis Title' : undefined)
   if (title) {
     out.title = title
     if (titleNode?.['c:overlay']?.['@_val'] === '1') out.titleOverlay = true
@@ -1412,17 +1815,19 @@ function parseAxis(ax: any, theme?: Theme): ChartAxisStyle | undefined {
 }
 
 /** Collect all a:t inside a rich text node. */
-function collectText(rich: any): string | undefined {
+function collectText(rich: any, paraSep = ''): string | undefined {
   if (!rich) return undefined
   const paras: any[] = Array.isArray(rich['a:p']) ? rich['a:p'] : rich['a:p'] ? [rich['a:p']] : []
-  const parts: string[] = []
+  const paraTexts: string[] = []
   for (const p of paras) {
     const runs: any[] = Array.isArray(p['a:r']) ? p['a:r'] : p['a:r'] ? [p['a:r']] : []
+    const parts: string[] = []
     for (const r of runs) {
       const t = r['a:t']
       parts.push(typeof t === 'string' ? t : String(t?.['#text'] ?? ''))
     }
+    paraTexts.push(parts.join(''))
   }
-  const s = parts.join('')
+  const s = paraTexts.join(paraSep)
   return s.trim() ? s : undefined
 }

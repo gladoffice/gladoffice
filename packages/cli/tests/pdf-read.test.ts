@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { PDFDocument } from 'pdf-lib'
 import { PNG } from 'pngjs'
@@ -278,7 +278,7 @@ describe('what a PDF conversion loses', () => {
     }
   })
 
-  it('a PDF conversion says a dropdown is dropped, not kept as text', async () => {
+  it("a PDF conversion keeps a dropdown's choice as text, to Word and to text", async () => {
     const dir = tempDir()
     const doc = await PDFDocument.create()
     const page = doc.addPage([612, 792])
@@ -291,13 +291,17 @@ describe('what a PDF conversion loses', () => {
     country.addToPage(page, { x: 72, y: 560, width: 120, height: 20 })
     const pdf = join(dir, 'application.pdf')
     writeFileSync(pdf, await doc.save())
-    const r = await run(['convert', pdf, '--to', 'docx', '--out', join(dir, 'a.docx'), '--json'])
+    const word = join(dir, 'a.docx')
+    const r = await run(['convert', pdf, '--to', 'docx', '--out', word, '--json'])
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().warnings).toContainEqual({
       code: 'form_fields_flattened',
-      message:
-        '1 form field(s) become plain text: their values stay, without their field names; 1 dropdown or list field(s) are dropped with their chosen values',
+      message: '2 form field(s) become plain text: their values stay, without their field names',
     })
+    expect((await run(['docs', 'read', word, '--json'])).stdout).toContain('Japan')
+    const text = join(dir, 'a.txt')
+    expect((await run(['convert', pdf, '--to', 'txt', '--out', text, '--json'])).code).toBe(0)
+    expect(readFileSync(text, 'utf8')).toContain('Japan')
   })
 
   it('a scanned PDF to text warns that its pages have no text layer', async () => {

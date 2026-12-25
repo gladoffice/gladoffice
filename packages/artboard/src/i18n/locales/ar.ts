@@ -25,6 +25,8 @@ export default {
   'Paste data': 'لصق البيانات',
   'No table on the clipboard': 'لا يوجد جدول في الحافظة',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'الخلايا التي تُركت فارغة لأنها لا تحتوي على رقم: {count}',
   'Your page is empty': 'صفحتك فارغة',
   'Press T for text, R for a rectangle — or drop an image here':
     'اضغط T لإضافة نص أو R لإضافة مستطيل — أو أفلت صورة هنا',
@@ -293,8 +295,8 @@ export default {
   'Editable slides (.pptx)': 'شرائح قابلة للتحرير (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'عدد تأثيرات الحركة التي يستبدلها PowerPoint بتأثيرات أخرى أو يتخطاها: {count}',
-  'Changed charts saved without their Excel data: {count}':
-    'عدد المخططات المعدّلة التي حُفظت دون بيانات Excel الخاصة بها: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'لا تحتفظ المخططات التي تم تغييرها في Excel إلا بقيمها، دون صيغ أو أوراق أخرى: {count}',
   'Pictures without alt text: {list}': 'صور بلا نص بديل: {list}',
   'Picture|missing alt text': 'صورة',
   '{count} more|missing alt text': 'والمزيد: {count}',
@@ -1550,6 +1552,14 @@ export default {
   Calligraphy: 'كاليغرافيا',
   Decorative: 'زخرفي',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'هذا النص أطول مما يتسع له رمز QR',
+  'A chart holds at most 1,000 categories and 255 series':
+    'يتسع المخطط لـ 1,000 فئة و255 سلسلة على الأكثر',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'تم تغيير حجم الصفحات لتلائم شرائح من 1 إلى 56 بوصة',
+  'A PowerPoint chart holds at most 255 series': 'يتسع مخطط PowerPoint لـ 255 سلسلة على الأكثر',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'قيم أُسقطت أو أعيد تعيينها لأن تنسيق .glad لا يمكنه حفظها: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'تم التصدير. الخط غير مضمَّن، لذا قد تعرض الأجهزة الأخرى خطًا مختلفًا: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

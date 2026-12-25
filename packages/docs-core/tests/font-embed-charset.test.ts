@@ -147,7 +147,7 @@ describe('the charset each family wants', () => {
         ),
       ),
     ).toEqual({ own: '88' })
-    // without a theme part the literal font beside the theme reference draws
+    // without a theme part Word draws the face of its own theme, not the literal beside it
     expect(
       Object.fromEntries(
         docxFamilyCharsets(
@@ -156,7 +156,7 @@ describe('the charset each family wants', () => {
           ),
         ),
       ),
-    ).toEqual({ literal: '88' })
+    ).toEqual({ dengxian: '88' })
   })
 
   it('a Latin slot that references an East Asian theme font draws its characters in that font', () => {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { cutText } from '@gladoffice/platform/cut-text'
 import type { OfficeFile } from '@gladoffice/platform'
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
@@ -89,10 +90,7 @@ export async function importable(
   else if (extension === 'csv' || extension === 'tsv' || extension === 'json') {
     // Excel names the sheet after the file; a sheet name has at most 31 characters
     const sheet =
-      stem
-        .replace(/[\\/?*[\]:]/g, ' ')
-        .slice(0, 31)
-        .trim() || t('appDefaultSheet', { n: 1 })
+      cutText(stem.replace(/[\\/?*[\]:]/g, ' '), 31).trim() || t('appDefaultSheet', { n: 1 })
     // the engine worker decodes, converts and encodes the text (spreadsheet.md, Off the
     // page); a JSON list opens as the CSV of its records (docs/spec/conversions.md, 6)
     const options = {

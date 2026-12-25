@@ -19,14 +19,25 @@ import { escapeXmlAttr, maxRelationshipIdNumber } from './xml-utils'
 import { sliceGroupChildXmls } from './parse'
 import { relsPathFor, resolveTarget } from './zip'
 import { cleanupSupersededSlideResources } from './resource-cleanup'
-import { materializeSlide, patchedElementXml, patchSlideXml, type OpenedPptx } from './core'
+import { materializeSlide, patchedElementXml, patchSlideXml, type OpenedPptx } from './index'
 import { namedActionAttr, namedActionOf, type NamedAction } from './named-action'
+import { unescapeXml } from './notes'
 
-const HYPERLINK_REL_TYPE =
+export const HYPERLINK_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink'
-const SLIDE_REL_TYPE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide'
-const SLDJUMP_ACTION = 'ppaction://hlinksldjump'
+export const SLIDE_REL_TYPE =
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide'
+export const SLDJUMP_ACTION = 'ppaction://hlinksldjump'
+/** What PowerPoint writes for a click that only plays a sound or highlights. */
+export const NO_ACTION = 'ppaction://noaction'
 const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+
+/**
+ * Whether a hyperlink relationship names a file outside the deck rather than an
+ * address: a file: URL, or a path with no scheme (PowerPoint writes it relative).
+ */
+export const isFileLinkTarget = (target: string): boolean =>
+  /^file:/i.test(target) || (!/^[a-z][a-z0-9+.-]*:/i.test(target) && !/^www\./i.test(target))
 
 export type LinkTarget =
   | { kind: 'url'; url: string; tooltip?: string }
@@ -61,9 +72,26 @@ function appendRel(
   return rid
 }
 
+function tooltipOf(tag: string | undefined): string | undefined {
+  if (!tag) return undefined
+  const raw = /\btooltip=(?:"([^"]*)"|'([^']*)')/.exec(tag)?.slice(1, 3).find(Boolean)
+  return raw === undefined ? undefined : unescapeXml(raw)
+}
+
+const HLINK_CLICK_RE = /<a:hlinkClick\b([^>]*?)(?:\/>|>([\s\S]*?)<\/a:hlinkClick>)/
+
 /** Strip the hlinkClick inside the element XML's first cNvPr (keeping other children). */
 function stripHlink(xml: string): string {
-  return xml.replace(/<a:hlinkClick\b[^>]*\/>|<a:hlinkClick\b[^>]*>[\s\S]*?<\/a:hlinkClick>/, '')
+  return xml.replace(HLINK_CLICK_RE, '')
+}
+
+/** What Action Settings put on the click besides its target: the sound and the highlight. */
+function clickExtras(xml: string): { attrs: string; children: string } {
+  const old = HLINK_CLICK_RE.exec(xml)
+  return {
+    attrs: old && /\bhighlightClick="(?:1|true)"/.test(old[1]!) ? ' highlightClick="1"' : '',
+    children: old?.[2] ?? '',
+  }
 }
 
 /**
@@ -83,23 +111,30 @@ export function setElementLink(
   if (!el) return null
 
   const previousXml = patchSlideXml(slide)
-  let xml = stripHlink(patchedElementXml(el))
+  const existingXml = patchedElementXml(el)
+  let xml = stripHlink(existingXml)
+  const extras = clickExtras(existingXml)
+  const close = extras.children ? `>${extras.children}</a:hlinkClick>` : '/>'
 
-  if (target) {
+  if (target || extras.attrs || extras.children) {
     let hlink: string
-    const tip = target.tooltip ? ` tooltip="${escapeXmlAttr(target.tooltip)}"` : ''
-    if (target.kind === 'url') {
+    // The UI edits the target only; keep PowerPoint's ScreenTip unless the caller sets one
+    const tooltip = target?.tooltip ?? tooltipOf(/<a:hlinkClick\b[^>]*>/.exec(existingXml)?.[0])
+    const tip = (tooltip ? ` tooltip="${escapeXmlAttr(tooltip)}"` : '') + extras.attrs
+    if (!target) {
+      hlink = `<a:hlinkClick xmlns:r="${R_NS}" r:id="" action="${NO_ACTION}"${extras.attrs}${close}`
+    } else if (target.kind === 'url') {
       const rid = appendRel(opened, slide, HYPERLINK_REL_TYPE, target.url, true)
-      hlink = `<a:hlinkClick xmlns:r="${R_NS}" r:id="${rid}"${tip}/>`
+      hlink = `<a:hlinkClick xmlns:r="${R_NS}" r:id="${rid}"${tip}${close}`
     } else if (target.kind === 'action') {
-      hlink = `<a:hlinkClick xmlns:r="${R_NS}" r:id="" action="${namedActionAttr(target.action)}"${tip}/>`
+      hlink = `<a:hlinkClick xmlns:r="${R_NS}" r:id="" action="${namedActionAttr(target.action)}"${tip}${close}`
     } else {
       const dst = opened.deck.slides[target.slideIndex]
       if (!dst) return null
       // Same directory ppt/slides/, so Target is just the file name
       const fileName = dst.path.split('/').pop()!
       const rid = appendRel(opened, slide, SLIDE_REL_TYPE, fileName, false)
-      hlink = `<a:hlinkClick xmlns:r="${R_NS}" r:id="${rid}" action="${SLDJUMP_ACTION}"${tip}/>`
+      hlink = `<a:hlinkClick xmlns:r="${R_NS}" r:id="${rid}" action="${SLDJUMP_ACTION}"${tip}${close}`
     }
     // Insert into the first cNvPr (hlinkClick is cNvPr's first valid child)
     const cNvPr = /<p:cNvPr\b((?:"[^"]*"|'[^']*'|[^"'>])*?)(\/?)>/.exec(xml)
@@ -203,14 +238,15 @@ export function getRunLinks(
   const out: Array<{ elementId: string; paraIndex: number; runIndex: number; target: LinkTarget }> =
     []
   const rels = opened.archive.readRels(slide.path)
-  const resolve = (rid: string): LinkTarget | null => {
+  const resolve = (rid: string, tooltip?: string): LinkTarget | null => {
     const rel = rels.get(rid)
     if (!rel) return null
-    if (rel.type === HYPERLINK_REL_TYPE) return { kind: 'url', url: rel.target }
+    const tip = tooltip ? { tooltip } : {}
+    if (rel.type === HYPERLINK_REL_TYPE) return { kind: 'url', url: rel.target, ...tip }
     if (rel.type === SLIDE_REL_TYPE) {
       const abs = resolveTarget(slide.path, rel.target)
       const idx = opened.deck.slides.findIndex((s) => s.path === abs)
-      if (idx >= 0) return { kind: 'slide', slideIndex: idx }
+      if (idx >= 0) return { kind: 'slide', slideIndex: idx, ...tip }
     }
     return null
   }
@@ -224,10 +260,14 @@ export function getRunLinks(
       el.text.paragraphs.forEach((p, paraIndex) => {
         p.runs.forEach((run, runIndex) => {
           const action = namedActionOf(run.hyperlinkAction)
-          const target = action
-            ? { kind: 'action' as const, action }
+          const target: LinkTarget | null = action
+            ? {
+                kind: 'action',
+                action,
+                ...(run.hyperlinkTooltip ? { tooltip: run.hyperlinkTooltip } : {}),
+              }
             : run.hyperlinkRId
-              ? resolve(run.hyperlinkRId)
+              ? resolve(run.hyperlinkRId, run.hyperlinkTooltip)
               : null
           if (target) out.push({ elementId: el.id, paraIndex, runIndex, target })
         })
@@ -241,18 +281,25 @@ export function getRunLinks(
 /** Resolve the hlinkClick rId in an element fragment against the slide rels; null if none/unresolvable. */
 function resolveLinkInXml(opened: OpenedPptx, slide: Slide, xml: string): LinkTarget | null {
   const tag = /<a:hlinkClick\b[^>]*>/.exec(xml)?.[0]
-  if (!tag) return null
-  const tooltip = /\btooltip=(?:"([^"]*)"|'([^']*)')/.exec(tag)?.slice(1, 3).find(Boolean)
+  return tag ? resolveHlinkTag(opened, slide, tag) : null
+}
+
+/** The target of one hlinkClick / hlinkHover open tag; null if none/unresolvable. */
+export function resolveHlinkTag(opened: OpenedPptx, slide: Slide, tag: string): LinkTarget | null {
+  const tooltip = tooltipOf(tag)
   const tip = tooltip ? { tooltip } : {}
-  const action = namedActionOf(
-    /\baction=(?:"([^"]*)"|'([^']*)')/.exec(tag)?.slice(1, 3).find(Boolean),
-  )
+  const raw = /\baction=(?:"([^"]*)"|'([^']*)')/.exec(tag)?.slice(1, 3).find(Boolean)
+  const action = namedActionOf(raw)
   if (action) return { kind: 'action', action, ...tip }
+  // a link to a file outside the deck is an Action Settings target, not a web address
+  if (raw && /^ppaction:\/\/hlink(?:file|pres)\b/.test(raw)) return null
   const m = /\br:id=(?:"(rId\d+)"|'(rId\d+)')/.exec(tag)
   if (!m) return null
   const rel = opened.archive.readRels(slide.path).get(m[1] ?? m[2]!)
   if (!rel) return null
-  if (rel.type === HYPERLINK_REL_TYPE) return { kind: 'url', url: rel.target, ...tip }
+  if (rel.type === HYPERLINK_REL_TYPE) {
+    return isFileLinkTarget(rel.target) ? null : { kind: 'url', url: rel.target, ...tip }
+  }
   if (rel.type === SLIDE_REL_TYPE) {
     const abs = resolveTarget(slide.path, rel.target)
     const idx = opened.deck.slides.findIndex((s) => s.path === abs)

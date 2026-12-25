@@ -40,7 +40,7 @@
       "text": "WAV 8-bit được ghi thành FLAC 16-bit."
     },
     {
-      "text": "FLAC không có thẻ hay ảnh bìa; khối siêu dữ liệu duy nhất là `STREAMINFO` với tổng kiểm MD5 của âm thanh."
+      "text": "Tiêu đề, nghệ sĩ và album trong khối `LIST` của WAV trở thành thẻ FLAC."
     }
   ],
   "sections": [

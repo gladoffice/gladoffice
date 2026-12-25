@@ -44,7 +44,7 @@
       "text": "Mesej suara sering dikodkan pada kadar bit rendah, jadi MP3 biasanya beberapa kali lebih besar daripada fail `.opus`, walaupun pada 96 kbit/s."
     },
     {
-      "text": "Tag dalam pengepala `OpusTags` tidak disalin."
+      "text": "Tajuk, artis dan album dalam pengepala `OpusTags` disalin; imej kulit tidak."
     }
   ],
   "sections": [

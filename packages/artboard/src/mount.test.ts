@@ -1125,9 +1125,10 @@ describe('saving and the unsaved state', () => {
   it('a deck opened from PowerPoint exports PowerPoint onto its own file, keeping what it cannot edit', async () => {
     // a chart the editor shows as a picture is still a chart in the file (pptx-mapping.md):
     // Export › PowerPoint writes through the same save onto the original as Save does
-    const save = vi.fn(async (_doc: ArtboardDocument) => ({
+    const save = vi.fn(async () => ({
       bytes: pptxStub('onto the original'),
-      skipped: 0,
+      skipped: 1,
+      workbooks: 2,
     }))
     const toPptx = vi.fn(async () => ({ bytes: pptxStub('a new file'), skipped: 0 }))
     const ctx = context({
@@ -1140,8 +1141,7 @@ describe('saving and the unsaved state', () => {
         lastModified: 1,
       },
       fromPptx: async () => ({
-        // a size a new file would not have: half an inch high
-        doc: { ...createDocument({ width: 960, height: 72 }), kind: 'deck' as const },
+        doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
         report: { compat: [], items: [] },
         loaded() {},
         save,
@@ -1151,9 +1151,13 @@ describe('saving and the unsaved state', () => {
     expect(handle.exportFormats?.().map((format) => format.id)).toContain('pptx')
     const file = await handle.exportAs!('pptx')
     expect(save).toHaveBeenCalledTimes(1)
-    expect(save.mock.calls[0]![0]).toMatchObject({ width: 960, height: 72 })
     expect(toPptx).not.toHaveBeenCalled()
     expect(pptxPayload(file.bytes)).toBe('onto the original')
+    // the dialog's toast goes to whoever asked for the file
+    expect(file.notices).toEqual([
+      '1 elements could not be exported to PowerPoint. ' +
+        'Changed charts keep only their values in Excel, without formulas or other sheets: 2',
+    ])
     handle.dispose()
   })
 
@@ -1241,7 +1245,7 @@ describe('saving and the unsaved state', () => {
     await handle.save()
     expect(lastToast()?.text).toBe(
       'PowerPoint plays 2 animation effects as others or leaves them out. ' +
-        'Changed charts saved without their Excel data: 1',
+        'Changed charts keep only their values in Excel, without formulas or other sheets: 1',
     )
     clearToast()
     await handle.save()

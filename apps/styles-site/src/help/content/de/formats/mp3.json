@@ -51,8 +51,8 @@
     {
       "h2": "Was GladOffice als MP3 schreibt",
       "paragraphs": [
-        "Die Audio-App schreibt Stereo-MP3 mit einer unter „Speichern unter“ wählbaren konstanten Bitrate von 96 bis 320 kbit/s (Vorgabe: 192) bei 32, 44,1 oder 48 kHz. Abweichende Abtastraten werden zuvor auf 48 kHz umgerechnet. Monodateien werden mit demselben Signal auf beiden Kanälen gespeichert.",
-        "Der erste Frame vermerkt Encoder-Verzögerung und Endauffüllung, damit lesende Player die Datei auf ihre exakte Länge kürzen. Die App schreibt keinen ID3-Tag."
+        "Die Audio-App schreibt Stereo-MP3 mit einer unter „Speichern unter“ wählbaren konstanten Bitrate von 96 bis 320 kbit/s (Vorgabe: 192) bei 32, 44,1 oder 48 kHz. Abweichende Abtastraten werden zuvor auf 48 kHz umgerechnet. Eine Monodatei eines anderen Formats wird mit demselben Signal auf beiden Kanälen gespeichert; eine geöffnete MP3, die Sie speichern, behält ihre Abtastrate und bleibt mono.",
+        "Der erste Frame vermerkt Encoder-Verzögerung und Endauffüllung, damit lesende Player die Datei auf ihre exakte Länge kürzen. Ein ID3-Tag enthält Titel, Interpret, Album und die anderen Text-Tags der geöffneten Datei sowie das Cover, falls diese ebenfalls eine MP3 war."
       ]
     }
   ],

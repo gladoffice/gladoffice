@@ -41,13 +41,13 @@
   ],
   "changes": [
     {
-      "text": "Datums worden als tekst gelezen, niet als datums, zodat ze exact hun oorspronkelijke vorm behouden."
+      "text": "Als Instellingen › Regio op Verenigde Staten staat, worden datums als tekst gelezen en behouden ze exact hun oorspronkelijke vorm. Met een andere Regio worden datums die op die manier zijn geschreven datums."
     },
     {
       "text": "Rijen na 1,048,576 en kolommen na 16,384 worden niet geopend. De app meldt dit bij het openen."
     },
     {
-      "text": "Getalnotaties uit andere regio's, zoals `1.234,5`, blijven tekst."
+      "text": "Getallen geschreven zoals een andere Regio dat doet blijven tekst, zoals `1.234,5` als die van jou Verenigde Staten is."
     }
   ],
   "sections": [

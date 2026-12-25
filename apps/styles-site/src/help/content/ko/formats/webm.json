@@ -44,7 +44,7 @@
           "text": "WebM에 VP9 영상(브라우저가 VP9를 인코딩하지 못하면 VP8)과 Opus 또는 Vorbis 오디오를 담아 저장합니다."
         },
         {
-          "text": "WebM을 MP4로 저장하면 VP9, VP8 또는 AV1 영상은 H.264로 다시 인코딩하며 브라우저가 AAC를 인코딩할 수 있으면 Opus 오디오는 AAC로 바뀝니다."
+          "text": "WebM을 MP4로 저장하면 VP9, VP8 또는 AV1 영상은 H.264로 다시 인코딩하며 Opus 오디오는 AAC로 바뀝니다."
         },
         {
           "text": "VP9 또는 VP8 WebM의 투명도는 저장 시 유지되지 않습니다."

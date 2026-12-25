@@ -17,6 +17,8 @@ import { OFFICE_INFO_FIELDS, sameDocInfo, type DocInfo } from './doc-info-fields
 export interface DocInfoAccess {
   /** the Info chosen in this session, else the document's as opened (its reader loads on use) */
   read(): Promise<DocInfo>
+  /** the Info chosen in this session, if any */
+  chosen?(): DocInfo | null
   /** store a changed Info, as the dialog's OK: the document is unsaved, no undo step */
   choose(info: DocInfo): void
 }

@@ -29,4 +29,6 @@ export interface DocumentOpGuard {
   onCommitted?: (commit: DocumentOpCommit) => void;
   /** Tags the undo entry with the AI run that made this edit. */
   run?: string;
+  /** Counts the change as that run's (docs/spec/agent-rpc.md, Places); without it, the person's. */
+  commit?: (write: () => void) => void;
 }

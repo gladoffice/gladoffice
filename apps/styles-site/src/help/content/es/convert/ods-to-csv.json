@@ -51,7 +51,7 @@
     },
     {
       "q": "¿Puedo elegir punto y coma como delimitador?",
-      "a": "No, Exportar CSV siempre usa comas. Archivo › Exportar TSV… escribe tabulaciones."
+      "a": "Sí, mediante Configuración › Región: una Región con coma decimal, como Alemania o Francia, produce punto y coma. Archivo › Exportar a TSV… escribe tabulaciones."
     }
   ],
   "related": [

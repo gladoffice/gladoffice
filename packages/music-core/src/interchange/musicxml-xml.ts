@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Strict, ordered XML trees, independent of the DOM. No external resources are resolved. */
 import { XMLParser, XMLValidator } from 'fast-xml-parser'
-import { unzipSync } from 'fflate'
-import { decodeText } from '@gladoffice/platform/text'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export interface Xml {
@@ -100,36 +98,4 @@ function tree(items: Ordered[]): Xml[] {
       },
     ]
   })
-}
-
-/** An XML file's text: UTF-8, or UTF-8 or UTF-16 by its byte order mark, as XML allows. */
-const xmlFileText = (bytes: Uint8Array): string =>
-  decodeText(bytes)?.text ?? new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-
-export async function musicXmlText(input: Uint8Array | string): Promise<string> {
-  if (typeof input === 'string') return input
-  if (input[0] !== 0x50 || input[1] !== 0x4b) return xmlFileText(input)
-  // the zip checks load with the first compressed MusicXML (.mxl), not with the editor's
-  // first open (quality.md, Budgets); a failed load rejects the open, it never skips a check
-  const [
-    { assertDeclaredSizesWithinLimits, assertZipInflatesWithinLimits },
-    { assertXmlPartsWithinLimit },
-  ] = await Promise.all([import('@gladoffice/zip-gate'), import('@gladoffice/platform/zip-parts')])
-  // an XML part no parser here could hold (docs/spec/quality.md, Malformed files)
-  assertXmlPartsWithinLimit(input)
-  await assertZipInflatesWithinLimits(input)
-  const files = unzipSync(input)
-  assertDeclaredSizesWithinLimits(
-    Object.entries(files).map(([name, bytes]) => ({ name, usize: bytes.length })),
-  )
-  const container = files['META-INF/container.xml']
-  if (!container) throw new Error('MusicXML: MXL is missing META-INF/container.xml')
-  const root = readXml(new TextDecoder().decode(container))
-  const roots = descendants(root, 'rootfile')
-  const path = (
-    roots.find((r) => r.attrs['media-type'] === 'application/vnd.recordare.musicxml+xml') ??
-    roots[0]
-  )?.attrs['full-path']
-  if (!path || !files[path]) throw new Error('MusicXML: MXL container rootfile is missing')
-  return xmlFileText(files[path])
 }

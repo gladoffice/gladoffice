@@ -63,7 +63,7 @@
           "text": "Avec WebCodecs, si la partie enregistrée commence au début de la vidéo, les pistes audio ou vidéo déjà encodées avec un codec compatible avec le nouveau format sont copiées sans réencodage."
         },
         {
-          "text": "Sinon, un MP4 utilise la vidéo H.264 et le son AAC, ou Opus si le navigateur ne sait pas encoder en AAC. Un WebM utilise la vidéo VP9, ou VP8 si l’encodage VP9 est indisponible, avec le son Opus ou Vorbis."
+          "text": "Sinon, un MP4 utilise la vidéo H.264 et le son AAC, ou le son Opus si ni votre navigateur ni l’encodeur de GladOffice ne peuvent produire de l’AAC. Un WebM utilise la vidéo VP9, ou VP8 si l’encodage VP9 est indisponible, avec le son Opus ou Vorbis."
         },
         {
           "text": "Si le navigateur ne sait encoder aucun codec audio compatible avec le nouveau format, le fichier est enregistré sans son et un message vous en informe."

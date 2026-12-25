@@ -105,6 +105,9 @@ button gives it back`, `apps/sheets/tests/keyboard-focus.test.ts`).
   one that only moved keeps it. `keepFocus` (`@gladoffice/ui/keep-focus`) does this for
   every viewer (`ViewerTab`) and the 3D editor, which takes the
   focus itself, for its keys (scene3d.md, Viewport), except from a control of an open dialog.
+  In SVG Vector's Layers and Bones lists and Audio's label strip a deleted row gives it to the
+  same control of the row after, else the one before, else the canvas or the editor, a mouse's
+  focus too: their keys work only inside the editor; a deleted keyframe gives it to the timeline.
   Only the keyboard's focus is handed on: after a mouse press a later Space must run nothing.
   Tab out of a menu that closes on it stays the browser's.
   The Undo and Redo buttons beside File give it to the next of the group still on, else the one
@@ -112,8 +115,13 @@ button gives it back`, `apps/sheets/tests/keyboard-focus.test.ts`).
   any of them presses once (`packages/ui/tests/quick-access-focus.svelte.test.ts`).
   Acceptance: `a control that its own press turns off or removes hands the focus to the next
 one, else the one before`, `a control that its own press moves keeps the focus`, `a modal
-dialog keeps the focus of its own controls, and home takes the rest`
-  (`packages/ui/tests/keep-focus.test.ts`). In the 3D editor's outliner the renamed row and
+dialog keeps the focus of its own controls, and home takes the rest`, `a removed list row hands the focus to the same control of the next row, else of the one
+before, else home` (`packages/ui/tests/keep-focus.test.ts`), `Delete on a row keeps the keys: the
+focus goes to the next row, after the last to the canvas`
+  (`apps/svg/src/components/LayersPanel/LayersPanel.edits.test.ts`), `Delete on a keyframe gives
+the focus to the timeline` (`apps/svg/src/components/Timeline/Timeline.bones.test.ts`), `Delete on a label keeps the
+keys: the focus goes to the next label, after the last to the editor`
+  (`apps/audio/tests/labels.test.ts`). In the 3D editor's outliner the renamed row and
   the row a context menu was for get the focus back (`Rename from the menu and F2 rename the
 row; Escape keeps the name`, `apps/scene3d/tests/editor-commands.test.ts`).
 - **Modal dialogs keep Tab.** What says `aria-modal="true"` wraps Tab at its first and last

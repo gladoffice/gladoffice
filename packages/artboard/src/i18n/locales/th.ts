@@ -25,6 +25,8 @@ export default {
   'Paste data': 'วางข้อมูล',
   'No table on the clipboard': 'ไม่มีตารางในคลิปบอร์ด',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'เซลล์ที่เว้นว่างไว้เพราะไม่มีตัวเลข: {count}',
   'Your page is empty': 'หน้าของคุณยังว่างอยู่',
   'Press T for text, R for a rectangle — or drop an image here':
     'กด T เพื่อใส่ข้อความ กด R เพื่อสร้างสี่เหลี่ยมผืนผ้า — หรือวางรูปภาพที่นี่',
@@ -292,8 +294,8 @@ export default {
   'Editable slides (.pptx)': 'สไลด์ที่แก้ไขได้ (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint จะแทนที่เอฟเฟกต์แอนิเมชัน {count} รายการด้วยเอฟเฟกต์อื่นหรือข้ามไป',
-  'Changed charts saved without their Excel data: {count}':
-    'แผนภูมิที่แก้ไขแล้วซึ่งบันทึกโดยไม่มีข้อมูล Excel: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'แผนภูมิที่เปลี่ยนแปลงจะเก็บเฉพาะค่าใน Excel โดยไม่มีสูตรหรือแผ่นงานอื่น: {count}',
   'Pictures without alt text: {list}': 'รูปภาพที่ไม่มีข้อความแสดงแทน: {list}',
   'Picture|missing alt text': 'รูปภาพ',
   '{count} more|missing alt text': 'อีก {count} รูป',
@@ -1550,6 +1552,15 @@ export default {
   Calligraphy: 'อักษรศิลป์',
   Decorative: 'ตกแต่ง',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'ข้อความนี้ยาวเกินไปสำหรับคิวอาร์โค้ด',
+  'A chart holds at most 1,000 categories and 255 series':
+    'แผนภูมิหนึ่งมีได้สูงสุด 1,000 ประเภทและ 255 ชุดข้อมูล',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'ปรับขนาดหน้าให้พอดีกับสไลด์ขนาด 1 ถึง 56 นิ้วแล้ว',
+  'A PowerPoint chart holds at most 255 series':
+    'แผนภูมิ PowerPoint หนึ่งมีได้สูงสุด 255 ชุดข้อมูล',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'ค่าที่ถูกตัดออกหรือรีเซ็ตเพราะรูปแบบ .glad เก็บไว้ไม่ได้: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'ส่งออกแล้ว ฟอนต์ไม่ได้ฝังไว้ อุปกรณ์อื่นจึงอาจแสดงฟอนต์อื่น: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

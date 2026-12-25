@@ -375,6 +375,7 @@ export const pt = {
   ribbonCategoryN: 'Categoria {n}',
   ribbonSeriesN: 'Série {n}',
   ribbonChartAddCategory: '+ Categoria',
+  ribbonChartNotNumbers: 'Valores que não são números: {count}',
   ribbonChartAddSeries: '+ Série',
   ribbonLinkInsertTitle: 'Inserir Hiperlink',
   ribbonLinkEditTitle: 'Editar hiperlink',
@@ -620,6 +621,8 @@ export const pt = {
   ribbonTocNoHeadings: 'Não há títulos (Título 1-6) no documento; não é possível gerar um sumário.',
   ribbonTocNotFound:
     'Nenhum campo de sumário para atualizar; insira um primeiro com o botão "Sumário".',
+  ribbonTocFieldUnread:
+    'O sumário não foi atualizado: não foi possível ler o indicador ou os níveis informados no campo.',
   ribbonTocFieldLabel: 'Campo de sumário',
   ribbonIndexFieldLabel: 'Campo de índice',
   ribbonFootnote: 'Inserir Nota de Rodapé',

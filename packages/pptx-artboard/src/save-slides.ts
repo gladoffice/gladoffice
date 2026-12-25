@@ -9,7 +9,7 @@ import {
 } from '@gladoffice/artboard/model'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
-  connectionXml,
+  patchConnectionXml,
   deleteElement,
   deleteSlide,
   duplicateSlide,
@@ -40,6 +40,7 @@ import {
   type PlaceholderSlot,
   type Written,
 } from './export'
+import type { ChartBooks } from './chart'
 import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
 import { canonical, cxnRef, moveFrame, placementOf, same, unframed } from './save-elements'
@@ -471,7 +472,7 @@ export function rebindConnectors(
     else {
       // both branches of a markup-compatibility block carry the connector
       const every = new RegExp(cxnSp.source, 'g')
-      const xml = group!.anchor.originalXml.replace(every, (x) => connectionXml(x, patch) ?? x)
+      const xml = group!.anchor.originalXml.replace(every, (x) => patchConnectionXml(x, patch) ?? x)
       if (xml === group!.anchor.originalXml) continue
       group!.anchor.originalXml = xml
       slide.structureDirty = true
@@ -556,6 +557,7 @@ export async function writeNewPage(
   base: PptxBase,
   load: LoadImage,
   notice: ExportNotice[],
+  books: ChartBooks,
 ): Promise<{ written: Written; fits: boolean }> {
   // a new slide may bring its layout's empty placeholders: start empty, as the page says
   for (const el of [...opened.deck.slides[index]!.elements])
@@ -574,7 +576,7 @@ export async function writeNewPage(
     opened.deck.slides[index]!.layoutPath === page.layout
       ? placeholderSlots(opened, index, page)
       : undefined
-  const written = await writeElements(opened, index, own, load, notice, pages, slots)
+  const written = await writeElements(opened, index, own, load, notice, pages, slots, books)
   writeSlideSettings(opened, index, doc, page, written, notice)
   return { written, fits }
 }

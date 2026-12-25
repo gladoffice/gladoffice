@@ -12,8 +12,10 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadReadFonts } from './range-fonts'
 import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
+import { documentEdits, type NobodysChange } from '@gladoffice/platform/document-edits'
 import { region } from '@gladoffice/platform/region'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
+import { engineApart } from './engine-apart'
 import type { Repaired, TextOpened } from './engine-tasks'
 import { importable, isGladsheet, MIME, type CsvSource, type Source } from './importable'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
@@ -200,9 +202,10 @@ export async function createSheetsBridge(
       type: 'module',
       name: 'gladoffice-xlsx',
     })
+  // the engine with Sheets' own tasks (engine-tasks.ts)
+  const workerFactory = () => (nativeWorker ? nativeWorker(engineWorker) : engineWorker())
   const client = new XlsxWorkerClient({
-    // the engine with Sheets' own tasks (engine-tasks.ts)
-    workerFactory: () => (nativeWorker ? nativeWorker(engineWorker) : engineWorker()),
+    workerFactory,
     onFatalError: () => {
       for (const id of snapshotSessions) sessions.delete(id)
       snapshotSessions.clear()
@@ -211,6 +214,7 @@ export async function createSheetsBridge(
       services.emit('onSidecarCrashed')
     },
   })
+  const runApart = engineApart(client, workerFactory)
   let saveTail: Promise<unknown> = Promise.resolve()
   let useOriginal = false
   let queued = true
@@ -219,15 +223,10 @@ export async function createSheetsBridge(
   let closed = false
   /** an edit since the tab opened its file, also one saved since: a reopen asks first */
   let edited = false
-  // the workbook's revision for the shell (docs/spec/shell.md, Save state), and the one the
-  // running capture's journal holds: read just before the renderer reads the journal
-  let rev = 0
+  // the workbook's changes for the shell (docs/spec/shell.md, Save state) and the AI, and the
+  // revision the running capture's journal holds: read just before the renderer reads the journal
+  const edits = documentEdits(context)
   let journalRev = 0
-  const changed = () => {
-    rev += 1
-    if (context.onEdit) context.onEdit(rev)
-    else context.onDirty(true)
-  }
   /** a save wrote the tab's file since it opened: a reopen no longer gives the file's content */
   let savedSinceOpen = false
   /** the tab's own text file holds more than its sheet: a JSON (conversions.md, 6), or a CSV
@@ -401,7 +400,7 @@ export async function createSheetsBridge(
     } else {
       // planned and written in the engine worker, against the archive it holds
       // (spreadsheet.md, Off the page); each step reports
-      bytes = await client.run<Uint8Array>(
+      bytes = await runApart<Uint8Array>(
         'planSave',
         [
           client.hold(from),
@@ -518,6 +517,7 @@ export async function createSheetsBridge(
       if (!savedSinceOpen) context.onReverted?.()
       edited = false
       chosenInfo = null
+      edits.replaced()
       return current.metadata
     },
     readWorkbookRange: async (request: Parameters<DesktopApi['readWorkbookRange']>[0]) => {
@@ -585,7 +585,7 @@ export async function createSheetsBridge(
     },
     readSheetCopyProblems: async (id: string) => {
       const { file, sheetNames, officeInput } = sessionFor(id)
-      return client.run<Map<string, string>>('copyProblems', [
+      return runApart<Map<string, string>>('copyProblems', [
         client.hold(file.bytes),
         [...sheetNames],
         officeInput === null,
@@ -599,9 +599,10 @@ export async function createSheetsBridge(
       splitPhases.delete(id)
       await client.close(id)
     },
-    notifyPendingEdits: (count: number) => {
-      edited ||= count > 0
-      if (count > 0) changed()
+    notifyPendingEdits: (place: string, nobodys?: NobodysChange) => {
+      edited = true
+      if (nobodys) edits.nobody(nobodys)
+      else edits.changed(place)
     },
     reportCloseSaveResult: (ok: boolean, reason?: string | null) => {
       if (!exporting) return
@@ -684,7 +685,7 @@ export async function createSheetsBridge(
           .catch(() => undefined)
           .then(() => {
             // handleSave reads the journal synchronously when it starts
-            journalRev = rev
+            journalRev = edits.rev
             return run()
           })
           .finally(async () => {
@@ -746,10 +747,10 @@ export async function createSheetsBridge(
       await savePromise.catch(() => {})
       return capture(options)
     }
-    journalRev = rev
+    journalRev = edits.rev
     if (queued) {
       // the editor has not shown it yet: the file as opened, without converted values
-      const held = rev
+      const held = edits.rev
       const stripped = valuesChangedSessions.has(current.metadata.sessionId)
         ? await (
             await import('./formula-results')
@@ -829,7 +830,7 @@ export async function createSheetsBridge(
             switchToXlsx = true
           } else {
             if (options?.agent) await delimited.fullLoad?.()
-            const held = rev
+            const held = edits.rev
             const { openedText, textBytes } = await import('./text-save')
             const source = openedText(current, target)
             const request = await delimited.request(target, ...(source ? [source.text] : []))
@@ -865,7 +866,7 @@ export async function createSheetsBridge(
         // in the engine worker, on the bytes it already holds (spreadsheet.md, Off the page)
         lastRepair = {
           from,
-          changed: await client.run<Repaired | null>('repair', [
+          changed: await runApart<Repaired | null>('repair', [
             client.hold(from),
             current.officeInput ? client.hold(current.officeInput) : null,
           ]),
@@ -944,8 +945,10 @@ export async function createSheetsBridge(
         lastModified: Date.now(),
       }
     },
+    edits,
     // File › Document properties' Info (docs/spec/document-info.md, Editors)
     docInfo: {
+      chosen: () => chosenInfo,
       read: async (): Promise<DocInfo> => {
         if (chosenInfo) return chosenInfo
         // a .gladsheet's in full: roles, license, every language (docs/spec/gladsheet.md, Info)
@@ -955,7 +958,7 @@ export async function createSheetsBridge(
         }
         const { readDocInfo } = await import('@gladoffice/ooxml-repair/doc-info')
         // in the engine worker, with the session's own limits (a large CSV's package)
-        const parts = await client.run<{ name: string; bytes: Uint8Array }[]>('docInfoParts', [
+        const parts = await runApart<{ name: string; bytes: Uint8Array }[]>('docInfoParts', [
           client.hold(current.file.bytes),
           current.officeInput === null,
         ])
@@ -964,7 +967,7 @@ export async function createSheetsBridge(
       choose(info: DocInfo): void {
         chosenInfo = info
         edited = true
-        changed()
+        edits.changed(`Info: ${JSON.stringify(info)}`)
       },
     },
     saveFormats: () => {

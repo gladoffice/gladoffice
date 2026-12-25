@@ -7,7 +7,7 @@
 import { t } from '@/app/i18n.svelte';
 import { A4, LETTER, createBlankDocument } from '@/engine/pdfium/create';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { deletePages, importFilePages, insertBlankPage } from '@/engine/pdfium/pages';
+import { deletePages } from '@/engine/pdfium/pages';
 import { assertCopyAllowed } from '@/engine/pdfium/security';
 import { isPdfError } from '@/engine/errors';
 import { pictureToPdf } from '@/picture-pdf';
@@ -21,11 +21,7 @@ import {
   type Entry,
   type FileEntry,
 } from './model';
-
-/** One entry, ready to go into a document. */
-export type Piece =
-  | { type: 'pdf'; name: string; bytes: Uint8Array; password?: string; indices?: number[] }
-  | { type: 'blank'; count: number; size: { width: number; height: number } };
+import { insertPieces, type Piece } from './pieces';
 
 const HTML_MARGIN = 36;
 const MAX_TEXT_BYTES = 5 * 1024 * 1024;
@@ -164,23 +160,6 @@ export async function preparePieces(
     }
   }
   return pieces;
-}
-
-/** Put the pieces into `doc` from page `at` on; returns the number of pages added. */
-export async function insertPieces(
-  doc: PdfDocument,
-  pieces: readonly Piece[],
-  at: number,
-): Promise<number> {
-  let index = at;
-  for (const piece of pieces) {
-    if (piece.type === 'blank') {
-      for (let k = 0; k < piece.count; k++) insertBlankPage(doc, index++, piece.size);
-    } else {
-      index += await importFilePages(doc, piece.bytes, index, piece.indices, piece.password);
-    }
-  }
-  return index - at;
 }
 
 /** A new PDF made of the pieces. */

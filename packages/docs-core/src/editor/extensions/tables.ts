@@ -16,7 +16,6 @@ import {
 import type { Decoration } from '@tiptap/pm/view'
 import { hexColor } from '../text-color'
 import type { TableCell, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
-import type { BorderLine } from '../border-metrics'
 import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
 import { TRACK_IGNORE } from '../revisions'
@@ -32,6 +31,7 @@ import { cellBoxesSpec, renderTableSpec } from '../protected-render'
 import { pasteIntoField, tdParas } from './protected-editing'
 import {
   tableCellAttrs,
+  cellLines,
   tableRowEatCss,
   type CellMarTwips,
   rowHeightCss,
@@ -101,6 +101,10 @@ export const DocTable = Node.create({
       tblAutoFitEdited: { default: false },
       /** literal w:tblLayout fixed: declared widths hold, no fit-to-page narrowing */
       tblFixedLayout: { default: false },
+      /** display only: an autofit table drawn at the grid Word saved, until AutoFit is chosen */
+      tblDrawFixed: { default: false },
+      /** the file's table has none of its own: `borders` are its style's, drawn, never saved */
+      noOwnBorders: { default: false },
       indentTwips: { default: null as number | null },
       tblStyleId: { default: null as string | null },
       tblLook: { default: null as Record<string, boolean> | null },
@@ -131,7 +135,11 @@ export const DocTable = Node.create({
     // Imported auto-layout tables may carry a display-only expanded width from
     // the fidelity pass. Keep that measured grid until the user explicitly
     // chooses AutoFit Contents (the command clears widthPx).
-    const displayAutoFit = autoFit === 'contents' && node.attrs.widthPx ? 'fixed' : autoFit
+    const displayAutoFit =
+      (autoFit === 'contents' && node.attrs.widthPx) ||
+      (node.attrs.tblDrawFixed && !node.attrs.tblAutoFitEdited)
+        ? 'fixed'
+        : autoFit
     attrs.class += ` doc-table-autofit-${displayAutoFit}`
     const tblFloated =
       !node.attrs.tblFloatSuppressed &&
@@ -458,11 +466,11 @@ export const DocTableRow = Node.create({
     // cell's excess among all the group's rows (docs-word-fidelity.md §9)
     const growsForMerge = node.attrs.vMergeEnd === true && node.attrs.heightRule === 'exact'
     if (h && !growsForMerge) {
-      const cellBorders: Array<Record<string, BorderLine> | null> = []
+      const cellBorders: Array<ReturnType<typeof cellLines>> = []
       const cellMars: CellMarTwips[] = []
       node.forEach((cell) => {
         if (cell.attrs.gridGap) return
-        cellBorders.push(cell.attrs.borders as Record<string, BorderLine> | null)
+        cellBorders.push(cellLines(cell))
         cellMars.push(cell.attrs.cellMar as CellMarTwips)
       })
       attrs.style = rowHeightCss(

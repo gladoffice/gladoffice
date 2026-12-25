@@ -33,7 +33,7 @@ import {
 } from '../src/web/pdf-export/sheets'
 import { documentRules, pageCss, pagePictures, selectorKeys } from '@gladoffice/pdf-text/page-svg'
 import { isStrutFace, pictureFace, pictureFaces } from '../src/web/pdf-export/picture-fonts'
-import { ommlToMathML } from '@gladoffice/docx-engine'
+import { ommlToMathML } from '@gladoffice/math-latex'
 import { HIDDEN_TEXT } from '@gladoffice/pdf-text'
 import { serveOwnOrigin, weightClass } from '../../../packages/fonts/tests/helpers'
 

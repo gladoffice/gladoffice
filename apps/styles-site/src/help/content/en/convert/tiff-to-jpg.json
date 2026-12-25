@@ -80,8 +80,8 @@
       ]
     },
     {
-      "text": "TIFF tags such as resolution (dpi), EXIF and colour profiles are not copied.",
-      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
+      "text": "TIFF tags such as resolution (dpi) and EXIF are not copied; XMP data and an RGB colour profile are.",
+      "src": ["packages/image-editor/src/formats/carry.ts partsOf carried"]
     }
   ],
   "sections": [

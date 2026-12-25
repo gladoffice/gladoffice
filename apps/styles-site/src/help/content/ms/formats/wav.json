@@ -55,7 +55,7 @@
       "h2": "Fail WAV yang dibaca dan ditulis oleh GladOffice",
       "paragraphs": [
         "Aplikasi Audio membaca WAV sendiri: PCM integer 8, 16, 24 dan 32 bit, titik terapung 32 dan 64 bit, serta pengepala boleh diperluas. Pengekodan lain, seperti ADPCM atau µ-law, dihantar kepada penyahkod pelayar yang mungkin boleh atau tidak boleh membukanya.",
-        "Apl menulis PCM 16 bit atau 24 bit dengan semua saluran pada kadar pensampelan asal fail. WAV 24 bit, 32 bit atau titik terapung disimpan sebagai 24 bit; WAV 8 bit atau 16 bit sebagai 16 bit. Label dikekalkan sebagai titik isyarat dengan teks dan panjang julatnya. Apabila WAV dengan titik isyarat dibuka, titik itu dipaparkan sebagai label. Data `LIST` lain, seperti tajuk, tidak ditulis."
+        "Aplikasi menulis PCM 16 bit atau 24 bit dengan semua saluran pada kadar pensampelan asal fail. WAV 24 bit, 32 bit atau titik terapung disimpan sebagai 24 bit; WAV 8 bit atau 16 bit sebagai 16 bit. Label dikekalkan sebagai titik isyarat dengan teks dan panjang julatnya. Apabila WAV dengan titik isyarat dibuka, titik itu dipaparkan sebagai label. Tajuk, artis, album dan tag teks lain daripada fail yang anda buka masuk ke dalam cebisan `LIST`."
       ]
     }
   ],

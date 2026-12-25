@@ -1,8 +1,8 @@
 {
   "title": "Ubah MP3 ke M4A (AAC) gratis di browser | GladOffice",
-  "description": "Ubah MP3 ke M4A dengan AAC pada 192 kbit/s di perangkat Anda, di browser yang mengenkode AAC. Gratis, tanpa unggahan. Browser yang mendukung dan perubahan.",
+  "description": "Ubah MP3 ke M4A dengan AAC pada 192 kbit/s di perangkat Anda, di semua browser saat ini. Gratis, tanpa unggahan. Yang dipertahankan dan yang berubah.",
   "h1": "Ubah MP3 ke M4A",
-  "lead": "Buat salinan M4A dari MP3 untuk perangkat Apple atau program yang meminta AAC. Browser Anda melakukan pengodean AAC.",
+  "lead": "Buat salinan M4A dari MP3 untuk perangkat Apple atau program yang meminta AAC. Pengodean AAC berjalan di browser Anda.",
   "app": "audio",
   "why": {
     "h2": "Mengapa mengubah MP3 ke M4A",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai M4A",
-      "text": "Pilih File › Simpan Sebagai…, pilih **Audio M4A, AAC (.m4a)** pada Simpan sebagai jenis, lalu simpan. Jika M4A tidak ada dalam daftar, browser tidak bisa mengenkode AAC."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio M4A, AAC (.m4a)** pada Simpan sebagai jenis, lalu simpan."
     }
   ],
   "kept": [
@@ -44,8 +44,8 @@
     {
       "h2": "Browser yang bisa menyimpan M4A",
       "paragraphs": [
-        "Pengodean AAC dilakukan oleh enkoder audio WebCodecs browser, dan aplikasi Audio menulis wadah M4A sendiri. Firefox tidak memiliki enkoder AAC, sehingga tidak menawarkan M4A; di browser lain bergantung pada enkoder yang disediakan sistem. Aplikasi Audio memeriksa sebelum mencantumkan format, sehingga M4A muncul dalam Simpan Sebagai hanya jika berfungsi.",
-        "Jika M4A tidak tersedia, simpan sebagai MP3 atau FLAC, atau buka berkas di browser lain."
+        "Semua yang terbaru. Aplikasi Audio memakai enkoder audio WebCodecs browser untuk AAC atau, di browser tanpa enkoder itu, seperti Firefox, enkoder yang disertakan dengan GladOffice, lalu menulis wadah M4A sendiri.",
+        "Enkoder itu diunduh dari situs GladOffice sendiri saat pertama kali diperlukan; suara Anda tetap di perangkat Anda."
       ]
     }
   ],

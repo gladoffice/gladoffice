@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "O formato do áudio depende do navegador: no MP4, é AAC quando o navegador consegue codificá-lo, como Chrome, Edge e Safari, e Opus no Firefox. Se o navegador não codificar nenhum áudio, o vídeo será salvo sem som e um aviso informará isso."
+      "text": "O som é codificado novamente como AAC, com o codificador do navegador ou o que vem com o GladOffice. Se nenhum dos dois funcionar, o MP4 recebe som Opus e um aviso informa isso. Se o navegador não codificar nenhum áudio, o vídeo será salvo sem som e um aviso informará isso."
     },
     {
       "text": "Slides ocultos são ignorados."

@@ -73,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'PowerPoint में',
   'ribbon.convert.toImages': 'छवियों में',
   'ribbon.convert.toText': 'टेक्स्ट में',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'टेक्स्ट पहचानें',
   'ribbon.convert.extractImages': 'छवियाँ निकालें',
   'ribbon.convert.extractText': 'टेक्स्ट निकालें',
   'ribbon.review.highlight': 'हाइलाइट',
@@ -225,6 +225,8 @@ export default {
     '"{name}" ऐसे सुरक्षा हैंडलर का उपयोग करती है जो समर्थित नहीं है.',
   'dialogs.error.outOfMemory':
     'उपलब्ध मेमोरी में "{name}" को खोलना संभव नहीं, यह बहुत बड़ी है. अन्य टैब बंद करें और फिर से प्रयास करें.',
+  'dialogs.error.tooLarge':
+    'परिणाम सहेजने के लिए बहुत बड़ा होता, इसलिए कुछ भी नहीं बदला गया. PDF को विभाजित करें और हर हिस्से पर अलग-अलग फिर से प्रयास करें.',
   'dialogs.error.unexpected': 'यह कार्य पूरा नहीं हो सका. फिर से प्रयास करें.',
   'dialogs.error.copyNotAllowed':
     'इस PDF की अनुमतियों के अनुसार, मालिक के पासवर्ड के बिना इसके पेज कॉपी नहीं किए जा सकते।',
@@ -256,7 +258,6 @@ export default {
   'dialogs.extract.remove': 'निकालने के बाद इन पृष्ठों को इस दस्तावेज़ से हटाएँ',
   'dialogs.extract.submit': 'निकालें…',
   'dialogs.extract.notCopied': 'मूल फ़ाइल से कॉपी नहीं हुआ: {parts}',
-  'dialogs.extract.pageLabels': 'पृष्ठ लेबल',
   'dialogs.extract.tags': 'टैग',
   'dialogs.replace.title': 'पृष्ठ बदलें',
   'dialogs.replace.file': 'प्रतिस्थापन फ़ाइल',
@@ -384,8 +385,11 @@ export default {
     'उन पृष्ठों के सभी टेक्स्ट और वेक्टर ऑब्जेक्ट हटा देता है ताकि कुछ भी पुनर्प्राप्त न हो सके, पर खोजने योग्य टेक्स्ट नहीं रहेगा.',
   'dialogs.applyRedactions.submit': 'लागू करें',
   'dialogs.applyRedactions.done': '{count} रिडैक्शन लागू किए गए.',
+  'dialogs.applyRedactions.pictures':
+    'छवियों में बदला गया, क्योंकि छिपा टेक्स्ट या सादे टेक्स्ट और रेखाओं से अधिक कुछ हटाना ज़रूरी था (“टेक्स्ट पहचानें” से वे फिर खोजने योग्य हो जाते हैं): पृष्ठ {pages}',
+  'dialogs.applyRedactions.removed': 'फ़ॉर्म फ़ील्ड और टिप्पणियाँ भी हटाई गईं: {items}',
   'dialogs.applyRedactions.elsewhere': 'रिडैक्ट किया गया टेक्स्ट अब भी यहाँ मौजूद है: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'इनमें खोज नहीं की गई: {places}',
   'dialogs.removeMetadata.signed':
     'इस PDF पर डिजिटल हस्ताक्षर हैं। मेटाडेटा हटाने पर पूरी फ़ाइल दोबारा लिखी जाएगी, इसलिए इसके हस्ताक्षर मान्य नहीं रहेंगे।',
   'dialogs.createId.title': 'नई डिजिटल ID',
@@ -609,6 +613,8 @@ export default {
   'forms.signatureHint':
     'रिक्त हस्ताक्षर फ़ील्ड रखने के लिए खींचें; इस पर सुरक्षित करें ▸ हस्ताक्षर करें से हस्ताक्षर करें.',
   'forms.name': 'नाम',
+  'forms.nameTaken': 'किसी दूसरी फ़ील्ड का नाम पहले से “{name}” है. कोई अलग नाम चुनें.',
+  'forms.nameDot': 'फ़ील्ड के नाम में डॉट नहीं हो सकता.',
   'forms.tooltip': 'टूलटिप',
   'forms.tooltipSigned':
     'यह PDF डिजिटल रूप से हस्ताक्षरित है. फ़ील्ड का टूलटिप बदलने से इसके हस्ताक्षर अमान्य हो जाएँगे, इसलिए टूलटिप नहीं बदला गया.',
@@ -669,6 +675,8 @@ export default {
   'protect.certifyHint': 'दस्तावेज़ को प्रमाणित करें और आगे के बदलाव प्रतिबंधित करें.',
   'protect.redactTextHint': 'रिडैक्शन के लिए चिह्नित करने हेतु टेक्स्ट पर खींचें.',
   'protect.redactAreaHint': 'रिडैक्शन के लिए क्षेत्र चिह्नित करने हेतु बॉक्स खींचें.',
+  'protect.redactScan':
+    'इस पृष्ठ का टेक्स्ट छिपा हुआ है या किसी चित्र के नीचे है, इसलिए यहाँ “टेक्स्ट चिह्नित करें” का उपयोग नहीं किया जा सकता. “क्षेत्र चिह्नित करें” का उपयोग करें और शब्दों के ऊपर एक बॉक्स बनाएँ.',
   'signatures.none': 'इस दस्तावेज़ में कोई डिजिटल हस्ताक्षर नहीं है.',
   'signatures.status.valid': 'हस्ताक्षर मान्य',
   'signatures.status.modified': 'हस्ताक्षर के बाद दस्तावेज़ बदला गया',

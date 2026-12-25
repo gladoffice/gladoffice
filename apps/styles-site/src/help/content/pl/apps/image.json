@@ -117,7 +117,7 @@
           "text": "Warstwy kształtów z jednolitym wypełnieniem lub obrysem otwierają się jako warstwy kształtów. Prostokąty, prostokąty zaokrąglone i elipsy zachowują swój typ. Inne kształty są wczytywane jako kontury, które wyglądają tak samo jak oryginał."
         },
         {
-          "text": "Cień, Obrys, Blask zewnętrzny i Nałożenie koloru otwierają się jako style warstwy. Inne efekty, takie jak Cień wewnętrzny, Faza czy Nałożenie gradientu, nie są wyświetlane i przepadają przy zapisie."
+          "text": "Cień, Obrys, Blask zewnętrzny i Nałożenie koloru otwierają się jako style warstwy. Inne efekty, takie jak Cień wewnętrzny, Faza czy Nałożenie gradientu, nie są wyświetlane, ale zapis jako PSD je zachowuje. Efekty ze wzorkiem przepadają."
         }
       ]
     },
@@ -182,7 +182,7 @@
           "text": "Edytor pracuje z 8 bitami na kanał koloru. 16-bitowy PNG, TIFF lub PSD otwiera się z 8 bitami."
         },
         {
-          "text": "Zmieniony obraz jest zapisywany tylko z pikselami. Dane aparatu, lokalizacja i profile kolorów nie są zapisywane. Niezmieniony obraz jest zapisywany w oryginalnej postaci."
+          "text": "Zmieniony plik JPEG, PNG, WebP lub PSD zachowuje dane aparatu i lokalizację, także przy zapisie w innym z tych formatów. Aby utworzyć kopie bez nich, użyj Plik › Konwersja zbiorcza…. Kolory są konwertowane do sRGB; profil kolorów zachowują tylko pliki PSD i TIFF. Niezmieniony obraz jest zapisywany w oryginalnej postaci."
         },
         {
           "text": "Po otwarciu animowanego pliku AVIF widać tylko jego pierwszą klatkę."

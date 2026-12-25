@@ -3,15 +3,18 @@ import { isolateHistory, undo, undoDepth } from '@codemirror/commands'
 import { ChangeSet, Text, Transaction } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 import type { DestructiveNotice, ToolExecution, UndoStatus } from '@gladoffice/platform'
+import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import {
   AgentSurfaceError,
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
+  type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
 import type { Params } from '@gladoffice/i18n'
 import { en, translate, type CodeKey } from '../strings'
-import { applyTextOps, namesLines, type TextFile } from './text-ops'
+import { textDiff } from './text-diff'
+import { applyTextOps, type TextFile } from './text-ops'
 import { textTools } from './tools'
 
 /** Deleting this many lines in one batch is confirmed. */
@@ -92,6 +95,7 @@ const SYSTEM_PROMPT = [
 
 interface TextAgentOptions {
   view: () => EditorView | undefined
+  edits: DocumentEdits
   /** File name, encoding and byte-order mark for the context (saving stays with the mount). */
   file: () => { name: string; encoding: string; bom: boolean }
   /** The preview pane's frame or SVG picture; null while hidden, undefined for a file type without one. */
@@ -187,7 +191,11 @@ export function createTextAgentSurface(
       : entry,
   )
 
-  function apply(live: EditorView, ops: unknown, runId: string): ToolExecution {
+  function apply(
+    live: EditorView,
+    ops: unknown,
+    { id: runId, commit }: AgentSurfaceRun<TextSelection>,
+  ): ToolExecution {
     if (!Array.isArray(ops) || !ops.length)
       return {
         output: 'ops must be a non-empty array of text ops',
@@ -231,10 +239,12 @@ export function createTextAgentSurface(
       state.doc.length,
     )
     const previous = runs.get(runId)
-    live.dispatch({
-      changes,
-      annotations: [isolateHistory.of('full'), Transaction.userEvent.of('input.agent')],
-    })
+    commit(() =>
+      live.dispatch({
+        changes,
+        annotations: [isolateHistory.of('full'), Transaction.userEvent.of('input.agent')],
+      }),
+    )
     runs.set(runId, {
       events: (previous?.events ?? 0) + 1,
       doc: live.state.doc,
@@ -264,7 +274,7 @@ export function createTextAgentSurface(
         isError: true,
         summary: say('aiNoDiskFile'),
       }
-    const [{ textDiff }, saved] = await Promise.all([import('./text-diff'), read()])
+    const saved = await read()
     const name = options.file().name
     return {
       output:
@@ -281,13 +291,9 @@ export function createTextAgentSurface(
       const live = options.view()
       return !!live && !live.state.readOnly
     },
-    places: {
-      now: () => options.view()?.state.doc,
-      used: (call) => call.name === 'text_apply' && namesLines(call.input.ops),
-      shown: /^text_read$/,
-      words: 'line numbers',
-      read: 'text_read',
-    },
+    edits: () => options.edits,
+    content: () => options.view()?.state.doc,
+    changes: (before, now) => textDiff(String(before), String(now)),
     selection: () => {
       const live = options.view()
       const range = live?.state.selection.main
@@ -347,7 +353,7 @@ export function createTextAgentSurface(
           summary: say('aiReadLines', { from, to: last }),
         }
       }
-      return apply(live, call.input.ops, run.id)
+      return apply(live, call.input.ops, run)
     },
     undoRun(runId): UndoStatus {
       const edits = runs.get(runId)
