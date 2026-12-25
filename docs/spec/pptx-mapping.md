@@ -740,7 +740,9 @@ read gives, on its slide only`).
   reads a hidden shape as bytes only, so while a slide is read or saved the attribute has another
   name (an engine option to read hidden shapes like the others would replace that). PowerPoint cannot hide a group a save wrote as its children: they are hidden each. Master
   graphics hidden by Hide background graphics are not written, and hidden shapes of a master
-  or layout keep their bytes and are not shown in Slide Master view. Acceptance
+  or layout are listed in Slide Master view as hidden, where they can be shown again, and are on no
+  slide (`tests/masters.test.ts`: `are listed in Slide Master view as hidden, and drawn on no
+slide`, `are kept byte for byte, and one shown and moved is shown there and on the slides`). Acceptance
   (`tests/hidden.test.ts`): `hiding an object keeps it in the file, hidden, and changes nothing
 else of it`, `new hidden objects are written hidden, on a save and in an export`, `the file's own
 hidden objects open hidden, and an edit keeps their bytes`, `hiding or changing one object of a

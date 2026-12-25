@@ -35,8 +35,8 @@ import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { readMediaTiming } from './media-timing'
-import { hiddenIds, slideWithHidden } from './hidden'
-import { masterOfOwnIds, slideOfOwnIds } from './shape-ids'
+import { hiddenIds, masterWithHidden, slideWithHidden } from './hidden'
+import { slideOfOwnIds } from './shape-ids'
 import { readTransitionSound } from './sounds'
 import { compatReasons } from './compat'
 import { equationPictures } from './equations'
@@ -400,7 +400,7 @@ async function importDeck(
   const masterReport = new Map<string, ImportReportItem>()
   source.masters = {}
   const masters = group.flatMap((part): MasterPage[] => {
-    const partSlide = masterOfOwnIds(archive, part.partPath)
+    const partSlide = masterWithHidden(archive, part.partPath)
     if (!partSlide) return []
     const byId = new Map<string, SlideElement>()
     indexElements(partSlide.elements, byId)
@@ -416,6 +416,7 @@ async function importDeck(
       media: archive.entries,
       tableStyles: tableStyleContext(archive, part.partPath),
       bySpid: new Map(),
+      childSpids: new Map(),
       links: new Map(),
       frames,
       palette,
@@ -428,6 +429,11 @@ async function importDeck(
     })
     const elements: CanvasElement[] = []
     const map: Record<string, number[]> = {}
+    const hidden = hiddenIds(partSlide)
+    const hide = (el: CanvasElement, spid: number | null | undefined) => {
+      if (spid != null && hidden.has(spid)) el.hidden = true
+      if (el.type === 'group') for (const c of el.children) hide(c, ctx.childSpids!.get(c.id))
+    }
     for (const node of render.nodes) {
       // a layout shows its master's shapes: they belong to the master page
       if (node.decoration) continue
@@ -436,6 +442,7 @@ async function importDeck(
       const engine = ctx.byId.get(node.sourceId)
       const spid = engine ? elementSpid(engine) : null
       map[el.id] = spid != null ? [spid] : []
+      hide(el, spid)
       elements.push(el)
     }
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)

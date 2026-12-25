@@ -6,6 +6,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   propagateMasters,
+  type ArtboardDocument,
   type CanvasElement,
   type ImageElement,
   type TextElement,
@@ -90,6 +91,83 @@ describe('a shape hidden in Slide Master view', () => {
     expect(badge(saved.bytes)).toContain('hidden="1"')
     const again = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
     expect(badge((await hide(again, false)).bytes)).not.toContain('hidden')
+  })
+})
+
+describe('hidden shapes of a master or layout in the file', () => {
+  const MASTER = 'ppt/slideMasters/slideMaster1.xml'
+  const shape = (id: number, name: string, attrs = '') =>
+    `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${name}"${attrs}/><p:cNvSpPr/><p:nvPr userDrawn="1"/></p:nvSpPr><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="E8242B"/></a:solidFill></p:spPr></p:sp>`
+  const HIDDEN = ' hidden="1"'
+  const pair = `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="95" name="Pair"/><p:cNvGrpSpPr/><p:nvPr userDrawn="1"/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/><a:chOff x="0" y="0"/><a:chExt cx="914400" cy="914400"/></a:xfrm></p:grpSpPr>${shape(96, 'Seen')}${shape(97, 'Unseen', HIDDEN)}</p:grpSp>`
+  async function open() {
+    const zip = unzipSync(business())
+    const layout = Object.keys(zip).find((p) => /slideLayouts\/slideLayout\d+\.xml$/.test(p))!
+    const put = (path: string, xml: string) => {
+      zip[path] = strToU8(strFromU8(zip[path]!).replace('</p:grpSpPr>', `</p:grpSpPr>${xml}`))
+    }
+    put(MASTER, shape(99, 'Badge', HIDDEN) + pair)
+    put(layout, shape(98, 'Mark', HIDDEN))
+    const bytes = zipSync(zip)
+    const { doc, source } = await importPptx(bytes)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    return { doc, base, layout }
+  }
+  const all = (els: CanvasElement[]): CanvasElement[] =>
+    els.flatMap((e) => [e, ...(e.type === 'group' ? all(e.children) : [])])
+  const named = (els: CanvasElement[], name: string) => all(els).find((e) => e.name === name)
+  /** how many of these shapes each slide draws */
+  const drawn = (doc: ArtboardDocument) => {
+    const count = (els: CanvasElement[]): number =>
+      els
+        .filter((e) => !e.hidden)
+        .reduce(
+          (n, e) =>
+            n + (e.type === 'group' ? count(e.children) : +('fill' in e && e.fill === '#e8242b')),
+          0,
+        )
+    return [...new Set(doc.pages.map((p) => count(p.elements)))]
+  }
+
+  it('are listed in Slide Master view as hidden, and drawn on no slide', async () => {
+    const { doc, layout } = await open()
+    const master = doc.masters![0]!.page.elements
+    expect(named(master, 'Badge')).toMatchObject({ hidden: true })
+    expect(named(master, 'Pair')!.hidden).toBeUndefined()
+    expect(named(master, 'Seen')!.hidden).toBeUndefined()
+    expect(named(master, 'Unseen')).toMatchObject({ hidden: true })
+    const mark = doc.masters!.find((m) => m.layout === layout)!.page.elements
+    expect(named(mark, 'Mark')).toMatchObject({ hidden: true })
+    const before = structuredClone(doc.masters!)
+    named(master, 'Pair')!.x += 10
+    expect(drawn(doc)).toEqual([1])
+    propagateMasters(doc, before)
+    expect(drawn(doc)).toEqual([1])
+  })
+
+  it('are kept byte for byte, and one shown and moved is shown there and on the slides', async () => {
+    const { doc, base, layout } = await open()
+    const was = unzipSync(base.bytes)
+    const text = (zip: ReturnType<typeof unzipSync>, path: string) => strFromU8(zip[path]!)
+    doc.pages[0]!.notes = 'Only the notes'
+    const untouched = unzipSync((await savePptxOnto(doc, base)).bytes)
+    for (const path of [MASTER, layout]) expect(text(untouched, path)).toBe(text(was, path))
+    const before = structuredClone(doc.masters!)
+    const badge = named(doc.masters![0]!.page.elements, 'Badge')!
+    delete badge.hidden
+    badge.x += 100
+    propagateMasters(doc, before)
+    const saved = await savePptxOnto(doc, base)
+    const xml = text(unzipSync(saved.bytes), MASTER)
+    expect(xml).toContain('name="Badge">')
+    expect(xml).not.toContain('gladHidden')
+    // the shape in the group stays hidden
+    expect(xml).toContain('name="Unseen" hidden="1"')
+    const again = (await importPptx(saved.bytes)).doc
+    const back = named(again.masters![0]!.page.elements, 'Badge')!
+    expect(back.hidden).toBeUndefined()
+    expect(Math.abs(back.x - badge.x)).toBeLessThan(1)
+    expect(drawn(again)).toEqual([2])
   })
 })
 

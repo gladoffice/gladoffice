@@ -177,7 +177,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Ungrouping an object that starts effects hands them all to its first child (with alpha/slides-anim-1224) — done, c553538c75
     - [ ] `slides apply` on a .pptx cannot write click triggers (pptx-ops)
     - [x] Renaming or linking an equation box loses the equation — done, 735e7c693d
-    - [ ] Slide Master view of a .pptx: a shape saved hidden is not listed when the file is opened again, so it cannot be shown again here (the import of master parts leaves hidden shapes out; hidden.ts reads them on slides only)
     - [ ] Slide Master view of a .pptx: hiding a shape inside a group of the master is not saved, and the notice does not say so (writeMasters compares top-level shapes only)
     - [ ] Save as PowerPoint: locked text, weight 600 and embeds saved as linked boxes are not named in the notice; repeated creationIds
     - [x] Saving as .ppt or .odp skips the notice naming what PowerPoint cannot hold (mount.ts) — done, 87ca7754a0
