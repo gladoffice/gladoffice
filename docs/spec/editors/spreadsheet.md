@@ -3356,6 +3356,14 @@ saves its drawing and undoes`;
   `a recalculation keeps the caret and the help of a formula edited in the formula bar`,
   `an outside write to the cell being edited is kept when the edit ends`,
   `an existing formula opens help from the formula bar after language changes`.
+- **Text committed in one step (2026-12-25).** Text an input method commits is in the cell once,
+  where the caret is, and what is typed next follows it, also when the whole composition
+  happens inside one script's task (Playwright gives Firefox a `£` this way, and `£5.50` became
+  `5.50££`). Univer noted the text only after a wait. In Firefox one Undo now takes the
+  composition back; before, the input event Firefox sends after a composition's end was a step of
+  its own, so the first Undo did nothing. Both are in
+  `patches/@univerjs%2Fdocs-ui@0.25.1.patch` (`cell-composition.test.ts`; E2E,
+  `sheets-region.spec.ts`: `money, brackets and hours over 24 typed in Britain`, in Firefox).
 - **Function suggestions.** The list shown while a function name is typed takes Tab, the
   arrows and, for a row they chose, Enter from the moment it shows. Univer listened
   only after the browser had drawn it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next
