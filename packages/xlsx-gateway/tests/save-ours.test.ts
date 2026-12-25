@@ -12,7 +12,7 @@ import {
   type SheetFormulaValues,
 } from '../src/gateway/xlsx-gateway'
 import { lazyEntrySource } from '../src/glad/basic-workbook'
-import { changed, MARKED, partsOf } from './deleted-content-kit'
+import { cell, changed, MARKED, partsOf, planOf, saved } from './deleted-content-kit'
 
 const SHEET = 'xl/worksheets/sheet1.xml'
 const RELS = 'xl/_rels/workbook.xml.rels'
@@ -45,6 +45,66 @@ describe('the results of formulas', () => {
     expect(xml).toContain(table)
     expect(xml).toContain('<c r="B1" t="str"><f>C1</f><v>b</v></c>')
   })
+})
+
+it('a formula is written as Excel stores it: the row of a table, and a long text in pieces', async () => {
+  const half = 'x'.repeat(200)
+  const formulas = ['=T[@Cost]', `=LEN("${half}${half}")`]
+  const edits = formulas.map((formula, column) => ({
+    sheetName: 'Main',
+    row: 0,
+    column,
+    writeValue: true,
+    cell: { value: null, formula },
+  }))
+  const xml = (await partsOf(await saved(MARKED, { edits }))).get(SHEET)
+  expect(xml).toContain('<f>T[[#This Row],[Cost]]</f>')
+  expect(xml).toContain(`<f>LEN(("${'x'.repeat(255)}"&amp;"${'x'.repeat(145)}"))</f>`)
+})
+
+it('a new table is saved with cells merged on its sheet, as no line moves', async () => {
+  const range = { startRow: 30, endRow: 31, startColumn: 0, endColumn: 0 }
+  const args: Parameters<typeof planCellEditsToXlsx> = [await createBufferEntrySource(MARKED), []]
+  args[2] = [{ sheetName: 'Main', ops: [{ kind: 'merge-cells', range }] }]
+  const area = { startRow: 20, endRow: 22, startColumn: 0, endColumn: 0 }
+  args[14] = [{ sheetName: 'Main', area, name: 'New', columnNames: ['One'], bandedRows: true }]
+  const plan = await planCellEditsToXlsx(...(Array.from(args) as typeof args))
+  expect([...plan.added.values()].join()).toContain('displayName="New"')
+  expect(plan.replaced.get(SHEET)).toContain('<mergeCell ref="A31:A32"/>')
+})
+
+it('a chart sheet can be deleted', async () => {
+  const part = 'xl/worksheets/sheet2.xml'
+  const book = await changed(MARKED, (parts) => {
+    const root = '<chartsheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>'
+    parts.set(part, root)
+    parts.delete('xl/worksheets/_rels/sheet2.xml.rels')
+    const rels = parts.get(RELS)!
+    parts.set(RELS, rels.replace(/worksheet(" Target="worksheets\/sheet2)/, 'chartsheet$1'))
+    const types = parts.get(TYPES)!
+    parts.set(TYPES, types.replace(/(sheet2\.xml"[^>]*\.)worksheet\+/, '$1chartsheet+'))
+  })
+  const order = ['Main', 'TKsheetnameKT']
+  const sheets = { renames: [], additions: [], removals: ['Side'], order }
+  const parts = await partsOf(await saved(book, { sheets }))
+  expect(parts.has(part)).toBe(false)
+  expect(parts.get('xl/workbook.xml')).not.toContain('"Side"')
+})
+
+it('a workbook stored away from xl/workbook.xml is refused', async () => {
+  const book = await changed(MARKED, (parts) => {
+    // the other one stays: the planner would edit it in place of the real one
+    parts.set('xl/book.xml', parts.get('xl/workbook.xml')!)
+    parts.set('xl/_rels/book.xml.rels', parts.get(RELS)!)
+    const root = '_rels/.rels'
+    parts.set(root, parts.get(root)!.replace('xl/workbook.xml', 'xl/book.xml'))
+    const types = parts.get(TYPES)!
+    const own = /<Override PartName="\/xl\/workbook\.xml"[^>]*>/.exec(types)![0]
+    parts.set(TYPES, types.replace(own, own + own.replace('workbook.xml', 'book.xml')))
+  })
+  await expect(planOf(book, { edits: [cell('Main', 0, 0, 'a')] })).rejects.toThrow(
+    'a workbook stored away from xl/workbook.xml in xl/book.xml',
+  )
 })
 
 it('a cell whose attributes stand in single quotes is read', async () => {
