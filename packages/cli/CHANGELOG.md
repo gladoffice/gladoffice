@@ -6,6 +6,9 @@
 
 ### Breaking
 
+- MCP `sheet_read`: `cols` is a string of column letters (`A,C,E:G`), as `--cols` takes; its schema asked for a number, so no call could use it.
+- A write-protected file (mode 444) is refused with `not_writable` and named, with `--force` too; it was replaced.
+- `sheet apply` (MCP `sheet_apply`): a `findReplace` that finds nothing is no longer counted in `detail.batch.applied` but in `noop`, with the warning `op_no_change`; the other ops are written.
 - `live inspect` answers with a `look`, and an edit by `live run` (or `live call tab_execute`) needs it: `--look <id>`; every `live run` answers with the look for the next one. Without it the edit is refused (`live_refused`, `detail.app_code` `stale`): the commands of every AI on one computer shared what one of them had read, so one could overwrite what the user did after another had looked. The MCP `live_*` tools stay as they are: their session is the look.
 - `slides apply` and `create --type pptx` cut the camera data and location of the photos and videos their ops add, and draw a photo its Exif orientation turns upright (with a local Chrome, Chromium or Edge; else it keeps its orientation).
 - `live status` (MCP `live_status`) no longer names the browser's pages: `title` is `""`, since the user has allowed nothing yet, and `detail.hint` says so. After Allow, `live tabs` (`live_tabs_list`) lists the documents.
@@ -58,6 +61,8 @@
 
 ### Added
 
+- The new warning `text_in_picture`: `convert` of a design, a deck or a `.docx` to PDF names the words that show on a page and that search and copy do not find, such as those of a chart; `text_layer: true` alone read as if all text could be found.
+- `sheet read` (MCP `sheet_read`) and `convert` of a workbook to csv, tsv or json give the warning `formula_not_evaluated` when formulas have no result, as a count and the reason; only `detail.not_evaluated` said so.
 - `slides read` (MCP `slides_read`) lists a SmartArt diagram's items, each with the `node` and the `id` that `editSmartArtNode` takes, and whether all of the diagram can be edited or its text only (`diagram: { edit: "all" | "text", items }`); and the deck's custom shows, whose `id` a `setAction` link names (`customShows`).
 - `slides apply` (MCP `slides_apply`) on a real SmartArt diagram: `convertToSmartArt` makes one of a text box, `editSmartArtNode` adds, moves, renames and deletes its items, `setSmartArtLayout`, `setSmartArtDirection`, `setSmartArtBranch`, `setSmartArtColors` and `setSmartArtStyle` change it, `resetSmartArt` takes its formatting off and `convertSmartArt` turns it into shapes or text; `addSmartArt` with `real: true` writes one. Also `rerouteConnectors`, `mergeShapes`, `setAction`, `setTableCellTextDirection` and `setTableCellMargins`.
 - `convert drawing.svg --to jpg|tif|bmp` (MCP `convert`, `export`): a frame in the picture formats Save As offers, with `--time`, `--width`, `--height`, `--scale`, `--background` and, for JPEG, `--quality`; a local Chrome draws it.
@@ -323,6 +328,12 @@
 
 ### Changed
 
+- `docs apply --author` (MCP `docs_apply`'s `author`) signs comments and replies too, where the op names no author.
+- `clean` says that a formula which read a removed hidden sheet gives `#REF!`; a rejected `pdf apply` op shows an example in its `usage`; a `CHROME_PATH` that does not exist is named on stderr, once; a missing comment id names `docs read --comments` (MCP `docs_read` with comments).
+- `convert` of an `.svg` to PDF names the characters it leaves out (`pdf_export`), and says that some are missing only when some are.
+- `convert --region US` (MCP `convert`'s `region`) reads a CSV as the United States write it: `12/31/2026` is a date and `"1,234.56"` a number. Without a region they stay text, as before.
+- `pdf apply` (MCP `pdf_apply`): `pdf_redact_text` and `pdf_redact_area` ops that follow one another in a batch are applied together, with `best-effort` too; the first could make the page a picture without text, and the next was refused. On a page that is a picture, `pdf_redact_text` answers that its text cannot be searched and that the words may be visible; it said that they are not in the text. A refusal names the op that caused it, so `best-effort` redacts every other phrase of the page, and a phrase of which an earlier op took a part says so and quotes that op's phrase.
+- `sheet read` (MCP `sheet_read`): a workbook with a hidden or grouped column of no stated width, or with rows or cells that do not state their address, keeps its formula results; the local engine refused such a file whole.
 - `design` commands and MCP `design_*` tools that write a `.glad` file warn with `value_reset` when the document holds a value the format cannot: the file is written as it will open. A font family may have any character a font names itself with (`Rock & Roll`, `M+ 1p`).
 - `music apply` (MCP `music_apply`) reads the bars a batch changed back at its end and refuses the op that left one a score cannot hold, under its own index. A two-note tremolo that loses its second note becomes a plain note, and the summary says so. `setLyrics` spreads a line of more than 40 characters without spaces over the notes instead of refusing it.
 - An export to PowerPoint scales a design under 1 in or over 56 in a side as a whole, as PowerPoint opens no other size; a page over 56 times as long as wide is refused.

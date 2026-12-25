@@ -14,6 +14,7 @@ import { SVG_EXPORT_FORMATS } from './io/export-formats'
 import { serializeSvgFile } from './io/svg-file'
 import { hasOwnScript } from './io/svg-script'
 import { msg } from './i18n'
+import { timeline } from './lazy-parts'
 import { createBlankProject } from './model/factories'
 import { Editor as SvgEditor } from './store/editor.svelte'
 import { insertLibraryItem } from './store/insert-asset'
@@ -105,6 +106,8 @@ export async function mountEditor(
     const decoded = decodeText(original.bytes)
     if (!decoded) throw new Error(editor.t('toast.openFailed'))
     await openSvgText(editor, decoded.text, name, context)
+    // an animated drawing shows its timeline from the start; one that fails is asked for again
+    if (editor.mode.mode === 'animate') await timeline.load().catch(() => {})
     // the page gets a turn before the editor mounts and first draws
     await yieldToMain()
   } else {

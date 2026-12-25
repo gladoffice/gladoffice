@@ -246,6 +246,35 @@ describe('forms engine', () => {
     doc.dispose();
   });
 
+  it('Reset clears list boxes of one and of several choices, chosen or not', async () => {
+    let doc = await PdfDocument.open(await makeFixture('blank'));
+    [FIELD_FLAG.MULTISELECT, 0].forEach((flags, i) =>
+      createField(doc, 0, {
+        type: FIELD.LISTBOX,
+        rect: { left: 72, bottom: 450 - i * 100, right: 200, top: 520 - i * 100 },
+        name: `toppings${i}`,
+        options: ['Cheese', 'Ham', 'Olives'],
+        flags,
+      }),
+    );
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      rect: { left: 72, bottom: 700, right: 300, top: 724 },
+      name: 'customer',
+      value: 'Ada',
+    });
+    doc = await reopen(doc);
+    resetFields(doc);
+    expect(readFields(doc, 0)[2]!.value).toBe('');
+    setFieldValue(doc, 0, 0, ['Cheese', 'Olives']);
+    setFieldValue(doc, 0, 1, ['Ham']);
+    resetFields(doc);
+    doc = await reopen(doc);
+    for (const field of readFields(doc, 0).slice(0, 2))
+      expect(field.options!.map((o) => o.selected)).toEqual([false, false, false]);
+    doc.dispose();
+  });
+
   it('a deleted field leaves neither its widget nor its value in the saved file; a radio group keeps its other buttons', async () => {
     const doc = await PdfDocument.open(await makeFixture('blank'));
     createField(doc, 0, {

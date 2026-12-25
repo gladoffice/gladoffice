@@ -35175,9 +35175,7 @@
       },
       "params": {
         "cols": {
-          "maximum": 9007199254740991,
-          "minimum": 1,
-          "type": "integer"
+          "type": "string"
         },
         "decimal": {
           "type": "string"
@@ -35859,6 +35857,7 @@
     "form_unsent",
     "formatting_dropped",
     "formula_error",
+    "formula_not_evaluated",
     "formula_values_kept",
     "formulas_as_text",
     "formulas_not_cached",
@@ -35910,6 +35909,7 @@
     "svg_import",
     "svg_pages_zip",
     "temporary_install",
+    "text_in_picture",
     "theme_colors_flattened",
     "track_changes_on",
     "unknown_entry",

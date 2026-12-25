@@ -277,6 +277,8 @@ export default {
   lossArtboardsMoved:
     'Przycięcie, obrócenie, odbicie lub zmiana rozmiaru obrazu usuwa obszary robocze.',
   lossGuides: 'linie pomocnicze',
+  lossGuidesMoved:
+    'Przycięcie, obrócenie, odbicie lub zmiana rozmiaru obrazu usuwa linie pomocnicze.',
   lossChannels: 'kanały alfa',
   lossPaths: 'zapisane ścieżki',
   lossComps: 'kompozycje warstw',
@@ -284,6 +286,8 @@ export default {
   lossMotion: 'film ze zdjęcia ruchomego',
   lossUndrawn:
     'Obraz jest wyświetlany bez następujących elementów, ale zapis jako PSD je zachowuje: {items}.',
+  lossTextSettings:
+    'Ten tekst utracił ustawienia Photoshopa, których nie ma w tym edytorze, takie jak odstępy między literami, interlinia i wyrównanie. Polecenie Cofnij je przywraca.',
   lossHdr: 'Zapis pomija mapę wzmocnienia HDR, więc na ekranie HDR zdjęcie wygląda na mniej jasne.',
   restoredFlat:
     'Przywrócono z kopii odzyskiwania. Te warstwy dopasowania są teraz pikselami: {layers}',

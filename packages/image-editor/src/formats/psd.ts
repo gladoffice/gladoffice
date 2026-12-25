@@ -152,7 +152,7 @@ export function decodePsd(file: Uint8Array): {
   paper?: PaperId
   /** what the file holds that encodePsd cannot write back */
   loses: Loss[]
-  /** what encodePsd writes back as it was (`Layer.psdKept`), but no picture shows */
+  /** what a save writes back as it was (`Layer.psdKept`, the guides), but no picture shows */
   undrawn: Loss[]
 } {
   const psd = readPsd(file, { useImageData: true, skipThumbnail: true, skipLinkedFilesData: true })
@@ -168,7 +168,6 @@ export function decodePsd(file: Uint8Array): {
   if (psd.colorMode === 4) loses.add('cmyk')
   const { gridAndGuidesInformation, alphaChannelNames, savedPaths, workPath, layerComps } =
     psd.imageResources ?? {}
-  if (gridAndGuidesInformation?.guides?.length) loses.add('guides')
   // Photoshop lists the merged picture's transparency among its alpha channels
   if (alphaChannelNames?.some((name) => name !== 'Transparency')) loses.add('channels')
   if (savedPaths?.length || workPath) loses.add('paths')
@@ -292,6 +291,9 @@ export function decodePsd(file: Uint8Array): {
     })
   }
   if (!layers.some((l) => !l.kind)) throw new Error('the PSD has no pictures')
+  // a save carries them while the picture stays in its place (carry.ts)
+  if (gridAndGuidesInformation?.guides?.length)
+    (fitScale(width, height) < 1 ? loses : undrawn).add('guides')
   const paper = paperFromXmp(psd.imageResources?.xmpMetadata)
   return {
     width,

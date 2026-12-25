@@ -549,7 +549,9 @@ command line (pdf-agent.md).
   a mark, and no path or clipping path may have a point there, or a curve whose handles' box reaches it (the top of a bar in a chart is a value);
   otherwise the page becomes a picture too. A straight line that crosses a whole mark may stay: it tells no more
   than its ends outside. A page with text used as a clip becomes a picture as well, as PDFium writes a page anew
-  without that clip.
+  without that clip. The whole page is written once, black boxes included, and the letters are read back from that
+  (`a redacted page is written whole once`): a Word table whose borders are 4,400 pictures took PDFium
+  15 s to write, and a second writing of the same page 62 s.
   - **A page as a picture holds nothing of the old drawing**: the black boxes are laid over the marks, the page is drawn (200 dpi, 300
     where it has a sharper picture, at most 32 million pixels), every object is taken off it, and the picture is laid over the
     crop box, turned back by the page's rotation. A page that JPEG or JPEG 2000 pictures fill for more than half, a scan or a photo, is
@@ -570,8 +572,8 @@ command line (pdf-agent.md).
     - An area mark covers exactly the area. Unseen letters that are not over print (chart or cell text cut off at an edge, white text) go where it
       touches them, and do not hinder marks on other text.
     - A layer at about 0.2 opacity counts as visible.
-  - All phrases of one request are marked before any is applied, as the page of the first can become a picture without text; when one is refused,
-    nothing is changed.
+  - All phrases of one request, and all text and area redactions that follow one another in a batch, are marked before any is applied, as the
+    page of the first can become a picture without text; when one is refused, nothing is changed.
   - Letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
     first text it stands for is.
   - **A form field or note goes whole** when a mark touches it, or when it holds the marked words as whole words, on any page

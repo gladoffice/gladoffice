@@ -7,8 +7,9 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountApp, stubCanvasLayout } from './hooks/test/app-testing'
 import { SRC, staticGraph } from './hooks/test/static-graph'
-import { handleKit, layerMenu } from './lazy-parts'
+import { handleKit, layerMenu, timeline } from './lazy-parts'
 import { createPath } from './model/factories'
+import { enterMode } from './store/mode'
 
 beforeEach(stubCanvasLayout)
 afterEach(() => {
@@ -44,6 +45,9 @@ describe('lazy parts', { timeout: 30_000 }, () => {
       'components/Toolbar/ShapesGallery.svelte',
       'components/LayersPanel/LayerContextMenu.svelte',
       'components/CanvasStage/TextEditBox.svelte',
+      'components/Timeline/Timeline.svelte',
+      'components/Timeline/TransportBar.svelte',
+      'components/Timeline/helpers.ts',
     ])
       expect(graph.has(part), part).toBe(false)
   })
@@ -68,6 +72,17 @@ describe('lazy parts', { timeout: 30_000 }, () => {
     await arrived(() =>
       expect(viewport.querySelector('.node-edit-overlay [data-anchor]')).not.toBeNull(),
     )
+  })
+
+  it('the timeline loads with the first Animate mode, never in Design mode', async () => {
+    const { editor, view } = mountApp()
+    expect(view.container.querySelector('.timeline-dock')).toBeNull()
+    expect(timeline.component).toBeUndefined()
+    enterMode(editor, 'animate')
+    await arrived(() => expect(view.container.querySelector('.timeline-dock')).not.toBeNull())
+    enterMode(editor, 'design')
+    flushSync()
+    expect(view.container.querySelector('.timeline-dock')).toBeNull()
   })
 
   it('the canvas layer menu loads with the first right-click', async () => {

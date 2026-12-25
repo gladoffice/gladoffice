@@ -9,7 +9,7 @@ import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
 import { XlsxEngineClient } from './xlsx-engine'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 import { formulaReads, type Read } from './xlsx-formula-reads'
 import {
   type Scalar,
@@ -121,6 +121,12 @@ export function arrayFormulasWarning(cells: readonly string[]): { code: string; 
     message: `the workbook holds array formulas (${list(cells)}), which the local engine does not compute, so no formula result is recalculated: formulas show the values the file stores, and one without a stored value is left empty`,
   }
 }
+
+/** The warning a read or export gives whose formulas have no result (recalcRangeForRead). */
+export const notEvaluatedWarning = ({ cells, reason }: NotEvaluated): Warning => ({
+  code: 'formula_not_evaluated',
+  message: `${cells} formula cell${cells === 1 ? ' has' : 's have'} no result here: ${reason}`,
+})
 
 export async function evaluateFormulas(
   path: string,
