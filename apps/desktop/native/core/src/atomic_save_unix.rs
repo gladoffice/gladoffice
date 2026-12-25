@@ -65,7 +65,7 @@ mod linux {
         for name in names[..length.max(0) as usize].split_inclusive(|byte| *byte == 0) {
             let Ok(name) = CStr::from_bytes_with_nul(name) else { continue };
             let own = name.to_bytes().starts_with(b"user.") || name == c"security.selinux";
-            if !own && !(group && name == ACL) {
+            if !(own || group && name == ACL) {
                 continue;
             }
             // SAFETY: `name` is NUL-terminated; the read writes at most `value.len()` bytes, and
