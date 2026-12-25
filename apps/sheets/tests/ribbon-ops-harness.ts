@@ -21,6 +21,7 @@ import {
   installStructuralListener,
 } from '../src/renderer/app/sheet-listeners'
 import { installLineMoves } from '../src/renderer/line-moves'
+import { installTakenFormats } from '../src/renderer/taken-format'
 import type { SheetsChrome } from '../src/chrome/store.svelte'
 import type { SheetsAgentOptions } from '../src/renderer/ai/shared-agent'
 import {
@@ -115,6 +116,7 @@ export function ribbonOpsFixture(
   }
   const listeners = [
     installLineMoves(f.runtime),
+    installTakenFormats(f.runtime, f.refs.lazyWorkbookRef, setPendingEdits),
     installJournalListener({
       runtime: f.runtime,
       editingCellRef: { current: false },

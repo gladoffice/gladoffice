@@ -1046,6 +1046,16 @@ one line, and on its own lines once it wraps`; (`cell-editor-live.test.ts`) `clo
 without a change never changes the cell`, `an edit in the cell editor`;
       (`sheets-csv-save.spec.ts`) `a cell keeps its text and line breaks through Enter without
 typing, Ctrl+Enter and Replace All`.
+  - **Formats a formula takes over** (`taken-format.ts`). A formula typed, filled or pasted into a
+    cell without a number format shows the format its result brings (`=A1` over `$12.50`), and the
+    save writes that format into the cell, as Excel does when the formula is entered. Arithmetic
+    brings none in the grid (`=A1*2` shows 25, where Excel takes the currency over too). The cell's
+    own format, its row's or column's, and one chosen for the formula later, General too, stay. Undo
+    of the formula takes the format away with it. A file's formula nobody edited is saved as it is,
+    whatever the grid shows. Acceptance
+    (`apps/sheets/tests/taken-format.test.ts`): `a formula typed, filled or pasted is saved in the
+format it shows`, `Undo takes the format away, Redo brings it again`, `a format somebody chose is
+never replaced`, `a file's own formula nobody edited stays as it is`.
   - **CSV and TSV Save** (owner decision, 2026-10-27). Opening either keeps its
     id, name and file handle. Save and Ctrl/Command+S write that format through the
     shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: the active

@@ -142,6 +142,7 @@ import { isManualCalculation, onCalculationModeChange, watchEdits } from '../cal
 import { watchEntries } from '../cell-entry'
 import { clearVisualSelection } from '../visual-state'
 import { installJournalListener, installStructuralListener } from './sheet-listeners'
+import { installTakenFormats } from '../taken-format'
 import { dateTextKind } from './date-text-kind'
 import type { UniverMountDeps } from './univer-mount-deps'
 
@@ -714,6 +715,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     fullLoadRunning,
     chrome,
   })
+  const takenFormatsDisposable = installTakenFormats(runtime, lazyWorkbookRef, setPendingEdits)
   // The shell asks for the bytes: run the journal save and report the outcome.
   const unsubscribeCloseSave =
     window.desktopApi?.onCloseSaveRequest?.(
@@ -941,6 +943,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     calcEndDisposable.dispose()
     journalDisposable.dispose()
     structuralDisposable.dispose()
+    takenFormatsDisposable.dispose()
     selectionDisposable.dispose()
     formatEchoDisposable.dispose()
     clickDisposable.dispose()
