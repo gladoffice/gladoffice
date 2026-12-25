@@ -124,6 +124,29 @@ const rowsOf = (table: string) =>
 /** The table's name alone, for its data. */
 const BARE_NAME =
   /"[^"]*"|'(?:[^']|'')*'|\[(?:'[^]|[^[\]']|\[(?:'[^]|[^\]'])*\])*\]|(?<![\p{L}\p{N}_.\\!\]#])([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)(?![\p{L}\p{M}\p{N}_.\\([!])/gu
+const LET_OR_LAMBDA = /(?<![\p{L}\p{N}_])(LET|LAMBDA)\s*\(/iu
+const LET_TOKENS =
+  /"[^"]*"|'(?:[^']|'')*'|\[(?:'[^]|[^[\]']|\[(?:'[^]|[^\]'])*\])*\]|[(){},]|(?<=([(,]?)\s*)([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)(?=\s*([,(]?))/gu
+
+/** The names a `LET` or `LAMBDA` of the formula gives, in lower case: one may be spelled like a
+ *  table. Such a name is the whole of an argument, in a `LET` of every second one. */
+function variablesOf(formula: string): Set<string> {
+  const variables = new Set<string>()
+  if (!LET_OR_LAMBDA.test(formula)) return variables
+  const calls = [{ name: '', at: 0 }]
+  let called = ''
+  for (const [text, before, name, after] of formula.matchAll(LET_TOKENS)) {
+    const call = calls.at(-1)!
+    if (text === '(' || text === '{') calls.push({ name: called, at: 0 })
+    else if ((text === ')' || text === '}') && calls.length > 1) calls.pop()
+    else if (text === ',') call.at += 1
+    else if (name && before && after === ',')
+      if (call.name === 'LAMBDA' || (call.name === 'LET' && call.at % 2 === 0))
+        variables.add(name.toLowerCase())
+    called = name && after === '(' ? name.toUpperCase().replace(/^_XLFN\./, '') : ''
+  }
+  return variables
+}
 const EVERY_COLUMN = new Map(Array.from({ length: 16_384 }, (_, at) => [`c${at}`, at]))
 
 /** The formula with the cells its table references stand for; `used` gets the tables. */
@@ -133,12 +156,12 @@ export function expandTables(
   isName: (name: string) => boolean = () => false,
 ): string {
   if (tables.size === 0) return formula
-  // a variable may be spelled like a table
-  const named = /\b(?:LET|LAMBDA)\s*\(/i.test(formula)
-    ? formula
-    : formula.replace(BARE_NAME, (match, name?: string) =>
-        name && tables.has(name.toLowerCase()) && !isName(name) ? `${name}[]` : match,
-      )
+  const variables = variablesOf(formula)
+  const isTable = (name: string) =>
+    tables.has(name.toLowerCase()) && !variables.has(name.toLowerCase()) && !isName(name)
+  const named = formula.replace(BARE_NAME, (match, name?: string) =>
+    name && isTable(name) ? `${name}[]` : match,
+  )
   return editTableReferences(named, (name, asked) => {
     const table = tables.get(name.toLowerCase())
     const { parts, columns: names } = tableRequest(asked)

@@ -111,9 +111,14 @@ it('LET and LAMBDA are right at every step, from the file and typed', async () =
     ['LET(x,Stock!B2,x+10)', 15, 60],
     ['LET(rate,B2,rate+1)', 401, 401],
     ['LAMBDA(rate,rate+1)(B2)', 401, 401],
+    // a table's name alone, and a variable that is spelled like the table
+    ['LET(x,Items,SUM(x))', 24, 69],
+    ['LET(x,1,SUM(Items,x))', 25, 70],
+    ['LET(x,B2,items,x+1,SUM(items,1))', 402, 402],
+    ['LAMBDA(items,items+1)(B2)', 401, 401],
   ]
   const inFile = (formula: string) =>
-    formula.replace(/LET|LAMBDA/, '_xlfn.$&').replace(/\b(?:x|y|rate)\b/g, '_xlpm.$&')
+    formula.replace(/LET|LAMBDA/, '_xlfn.$&').replace(/\b(?:x|y|rate|items)\b/g, '_xlpm.$&')
   const cells = forms.map(([f, v], at) => [`P${at + 20}`, { f: inFile(f), v }])
   const b = await liveWorkbook(trickyBook(Object.fromEntries(cells), { Rate: '7' }))
   const ledger = b.sheet('Ledger')
