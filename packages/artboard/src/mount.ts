@@ -526,10 +526,14 @@ export async function mountEditor(
       // a PowerPoint file keeps its extension in the tab, like every opened file
       if (pptx) title = `${title}${/\.\w+$/.exec(fileName ?? '')?.[0] ?? '.pptx'}`
       if (title === lastTitle) return
-      // an untitled document the user named in the editor has a real name now
-      if (lastTitle === editor.untitledName) context.onTitle(title, true)
-      else context.onTitle(title)
+      const first = lastTitle === null
       lastTitle = title
+      // a design file is called what it is called on disk, not the name kept inside it, which
+      // can still be "Untitled design"; a restored tab has its name already (shell.md, Names)
+      if (first && context.file && !pptx && !opened) return
+      // a name given later is a real one, also after a reload, when the tab's flag is gone
+      if (first || title === editor.untitledName) context.onTitle(title)
+      else context.onTitle(title, true)
     },
     onKind: (kind) => context.onDocKind?.(kind),
     // the dock sends an annotated page as the user's message (docs/spec/ai.md, Annotate for AI)

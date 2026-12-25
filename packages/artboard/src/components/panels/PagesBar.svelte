@@ -23,6 +23,7 @@
   import { pageShot } from '../../fly-through/shot'
   import { isComposing } from '@gladoffice/ui/composing'
   import { letterKey } from '@gladoffice/ui/letter-key'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
@@ -292,6 +293,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   bind:this={rail}
+  {@attach (node) => keepFocus(node)}
   data-page-strip={vertical ? undefined : ''}
   data-slide-rail={vertical ? '' : undefined}
   role={vertical ? 'navigation' : undefined}

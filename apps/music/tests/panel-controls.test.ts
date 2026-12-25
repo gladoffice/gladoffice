@@ -310,3 +310,18 @@ it('Move track down keeps the focus on the button of the track it moved', async 
   expect((await ui.saved()).tracks.map((t) => t.id).indexOf(id)).toBe(1)
   expect(document.activeElement).toBe(down())
 })
+
+it('Delete track hands the keyboard focus to the next track', async () => {
+  const ui = await open()
+  const [first, second] = (await ui.saved()).tracks.map((t) => t.id)
+  const remove = () =>
+    ui.row(first!).querySelector<HTMLButtonElement>('[data-command="music.track.delete"]')
+  if (!remove())
+    flushSync(() => ui.row(first!).querySelector<HTMLButtonElement>('[aria-expanded]')!.click())
+  const button = remove()!
+  button.focus()
+  button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  flushSync(() => button.click())
+  await new Promise((resolve) => setTimeout(resolve))
+  expect(ui.row(second!).contains(document.activeElement)).toBe(true)
+})

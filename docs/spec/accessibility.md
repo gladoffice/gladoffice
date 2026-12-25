@@ -108,6 +108,16 @@ button gives it back`, `apps/sheets/tests/keyboard-focus.test.ts`).
   In SVG Vector's Layers and Bones lists and Audio's label strip a deleted row gives it to the
   same control of the row after, else the one before, else the canvas or the editor, a mouse's
   focus too: their keys work only inside the editor; a deleted keyframe gives it to the timeline.
+  Every side panel of Design, Slides, Website & App and Video does it (a deleted comment, upload or
+  animation), as do their rail of slides or pages, Music's panel (a deleted track) and the Image
+  editor's layers column. Delete on a row of the Layers panel gives the focus to the row that takes
+  its place (`a deleted comment hands the keyboard focus to the next one, the last to what follows the list`,
+  `Delete on a layer hands the focus to the row that takes its place`,
+  `packages/artboard/src/components/panels/panel-effects.test.ts`; `Delete on a thumbnail hands the
+focus to the next slide, and keeps it in the rail`, `rail.test.ts` beside it; `Delete track hands the
+keyboard focus to the next track`, `apps/music/tests/panel-controls.test.ts`; `Delete layer, turned
+off once one layer is left, hands the keyboard focus on`,
+  `packages/image-editor/tests/toolbar.test.ts`).
   Only the keyboard's focus is handed on: after a mouse press a later Space must run nothing, and
   Enter or Space still held never presses the control that was handed the focus (`a key still held
 does not press the control that was handed the focus`, `packages/ui/tests/keep-focus.test.ts`).
