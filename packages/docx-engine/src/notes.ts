@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { applyLinkFieldEdits, blockLinkFields } from './link-fields'
+import { firstStrongDir, withRunSides } from './glad/run-sides'
 import { decodeEntities } from './parse-xml-text'
 import { applyRevisionResolutions } from './revision-xml'
 import { patchParagraphTexts } from './text-patch'
@@ -330,9 +331,13 @@ function noteEntryXml(kind: NoteKind, note: NoteInfo, revAttrs: NoteRevAttrs): s
     // OOXML convention: the note body starts with the self-reference mark
     const lead = i === 0 ? noteLeadXml(kind, note, '') : { xml: '', skip: 0 }
     const rest = line.slice(lead.skip)
-    const textRun =
-      rest === '' ? '' : `<w:r><w:t xml:space="preserve">${escapeXmlText(rest)}</w:t></w:r>`
-    return `<w:p>${lead.xml}${textRun}</w:p>`
+    const bidi = firstStrongDir(rest) === 'rtl'
+    const plain: { text: string; rtl?: boolean }[] = rest ? [{ text: rest }] : []
+    const textRuns = withRunSides(plain, bidi).map(
+      (run) =>
+        `<w:r>${run.rtl ? '<w:rPr><w:rtl/></w:rPr>' : ''}<w:t xml:space="preserve">${escapeXmlText(run.text)}</w:t></w:r>`,
+    )
+    return `<w:p>${bidi ? '<w:pPr><w:bidi/></w:pPr>' : ''}${lead.xml}${textRuns.join('')}</w:p>`
   })
   return `<${entry} w:id="${escapeXmlAttr(note.id)}">${paras.join('')}</${entry}>`
 }

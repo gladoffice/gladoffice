@@ -89,6 +89,11 @@ function runsFromInline(content: JSONContent[] | undefined): Run[] {
       runs.push(altTextRun(child))
       continue
     }
+    if (child.type === 'noteRef') {
+      const id = String(child.attrs?.label)
+      runs.push({ text: id, noteRef: { kind: 'footnote', id } })
+      continue
+    }
     if (child.type !== 'text' || !child.text) continue
     // a line end of the source is white space
     const run: Run = { text: child.text.replace(/[ \t]*\n[ \t]*/g, ' ') }
@@ -110,6 +115,33 @@ function runsFromInline(content: JSONContent[] | undefined): Run[] {
 function plainText(node: JSONContent): string {
   if (node.type === 'text') return node.text ?? ''
   return (node.content ?? []).map(plainText).join('')
+}
+
+/**
+ * A note as the plain text a new note of Word has, a line a paragraph. What that cannot hold is
+ * written out: a list's numbers and signs, a heading's sign, a link's address.
+ */
+export function noteText(node: JSONContent): string {
+  const { type, attrs, content = [] } = node
+  const each = content.map(noteText)
+  if (type === 'blockMath') return `$$${attrs?.latex}$$`
+  if (type === 'horizontalRule') return '---'
+  if (type === 'codeBlock') return plainText({ content })
+  if (type === 'tableRow') return each.join(' | ')
+  if (type === 'taskItem') return `[${attrs?.checked ? 'x' : ' '}] ${each.join('\n')}`
+  if (type === 'orderedList')
+    return each.map((t, i) => `${(attrs?.start ?? 1) + i}. ${t}`).join('\n')
+  if (type === 'bulletList' || type === 'taskList') return each.map((t) => `- ${t}`).join('\n')
+  // a picture alone is a block of its own
+  const line = type === 'image' ? [node] : content
+  if (line === content && type !== 'paragraph' && type !== 'heading') return each.join('\n')
+  const words = runsFromInline(line).map(({ text, math, link, noteRef }) => {
+    if (math) return `$${text}$`
+    if (noteRef) return `[^${text}]`
+    const bare = [text, `http://${text}`, `mailto:${text}`]
+    return link?.href && !bare.includes(link.href) ? `${text} (${link.href})` : text
+  })
+  return (type === 'heading' ? `${'#'.repeat(attrs?.level)} ` : '') + words.join('').trim()
 }
 
 // ── mapping walker ──
@@ -396,8 +428,9 @@ export async function exportDocxBytes(
   doc: JSONContent,
   loadImage: ImageLoader,
   drawDiagram?: DiagramRenderer,
+  footnotes?: SaveOptions['footnotes'],
 ): Promise<Uint8Array> {
   const parsed = await parseDocx(await buildBlankDocx())
   const mapping = await mapDocToSaveBlocks(doc, parsed, loadImage, drawDiagram)
-  return saveDocx(parsed, mapping.blocks, { ...mapping.options, paraIds: true })
+  return saveDocx(parsed, mapping.blocks, { ...mapping.options, paraIds: true, footnotes })
 }

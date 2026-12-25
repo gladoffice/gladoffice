@@ -19,7 +19,7 @@ import {
   takesFormat,
   isIgnored,
   TRACK_IGNORE,
-  trackMarker,
+  withTrackMarker,
 } from './revision-fields'
 
 export interface TrackedStep {
@@ -116,15 +116,35 @@ const cellAt = ($pos: ResolvedPos) => {
   return null
 }
 
+/**
+ * A deletion of a cell's first paragraph takes the openings of the table, row and cell too, and puts
+ * them in again (deleteRange): the step without them.
+ */
+export function withoutReopened(step: Step, doc: PmNode): Step {
+  if (!(step instanceof ReplaceStep) || step.slice.openStart) return step
+  let { from } = step
+  let { content } = step.slice
+  while (
+    content.childCount === 1 &&
+    doc.nodeAt(from)?.hasMarkup(content.firstChild!.type, content.firstChild!.attrs)
+  ) {
+    content = content.firstChild!.content
+    from++
+  }
+  const reopened = !content.size && from - step.from === step.slice.openEnd && from <= step.to
+  return reopened ? new ReplaceStep(from, step.to, Slice.empty) : step
+}
+
 /** false: a deletion from text into a table cell, out of one or between two, which no revision holds */
 export const recordable = (tr: Transaction): boolean =>
   isIgnored(tr) ||
-  !tr.steps.some((step, i) => {
+  !tr.steps.some((taken, i) => {
+    const doc = tr.docs[i]!
+    const step = withoutReopened(taken, doc)
     if (!(step instanceof ReplaceStep || step instanceof ReplaceAroundStep)) return false
     const to = step instanceof ReplaceStep ? step.to : step.gapFrom
     // one token: a cell's own properties
     if (to - step.from < 2) return false
-    const doc = tr.docs[i]!
     return cellAt(doc.resolve(step.from)) !== cellAt(doc.resolve(to))
   })
 
@@ -304,7 +324,7 @@ export function recordChanges(
   }
 
   /** Both flows, each item with its counterpart, the author's own pending insertions left out of the old. */
-  function align(old: Flow, now: Flow, inCell: boolean): [Item[], Item[]] {
+  function align(old: Flow, now: Flow): [Item[], Item[]] {
     const [oldRaw, newRaw] = [itemsOf(old), itemsOf(now)]
     const edges = (items: Item[]) => items.flatMap(({ pos, size }) => [pos, pos + size])
     const has = (place: number | undefined) => (place === undefined ? [] : [place])
@@ -329,7 +349,7 @@ export function recordChanges(
     const olds = was.filter((item) => !isOwn(item) && !within(taken, item.pos))
     if (now.to === now.start + now.container.content.size) pairLast(olds, is)
     pairInGaps(olds, is)
-    if (!inCell) slide(olds, is, now.to === now.start + now.container.content.size)
+    slide(olds, is, now.to === now.start + now.container.content.size)
     return [olds, is]
   }
 
@@ -439,7 +459,7 @@ export function recordChanges(
   }
 
   function recordFlow(old: Flow, now: Flow, inCell: boolean) {
-    const [olds, news] = align(old, now, inCell)
+    const [olds, news] = align(old, now)
     /** what goes back in front of an item, or at the end */
     const struck = new Map<Item | null, Item[]>()
     let gap: Item[] = []
@@ -448,9 +468,9 @@ export function recordChanges(
         gap.push(item)
         continue
       }
-      // a cell cannot save a deleted mark or block yet: its marks come back with their text only
-      if (inCell && !gap.some(({ kind }) => kind === 'inline')) gap = []
-      if (gap.length) struck.set(item?.match ?? null, inCell ? gap.filter(notBlock) : gap)
+      // a cell cannot save a deleted block: a table in it goes for good
+      if (inCell) gap = gap.filter(({ kind }) => kind !== 'block')
+      if (gap.length) struck.set(item?.match ?? null, gap)
       gap = []
     }
     const anchorsOf = anchorKeeper([...struck.values()].flat(), news)
@@ -461,12 +481,14 @@ export function recordChanges(
       let text: PmNode[] = []
       for (const { kind, node } of items) {
         if (kind === 'inline') text.push(strike(node, { author, date }))
-        else if (kind === 'block') nodes.push(struckBlock(node, { author, date })!)
+        else if (kind === 'block') nodes.push(struckBlock(node, { author, date }))
         else {
-          const attrs = inCell
-            ? node.attrs
-            : { ...node.attrs, paraMarkDel: node.attrs.paraMarkDel ?? json() }
-          nodes.push(node.type.create(attrs, text))
+          nodes.push(
+            node.type.create(
+              { ...node.attrs, paraMarkDel: node.attrs.paraMarkDel ?? json() },
+              text,
+            ),
+          )
           text = []
         }
       }
@@ -504,7 +526,7 @@ export function recordChanges(
       let first = end - 1
       while (first > 0 && news[first - 1]!.kind === 'inline') first--
       const paragraph = news.slice(first, end)
-      let { type, attrs } = markAttrs(last, inCell, struck, paragraph, anchorsOf(last))
+      let { type, attrs } = markAttrs(last, anchorsOf(last))
       let lead: ReturnType<typeof parts> | null = null
       for (let i = paragraph.length - 1; i >= 0; i--) {
         const item = paragraph[i]!
@@ -532,28 +554,20 @@ export function recordChanges(
   }
 
   /** What the paragraph that `now` ends becomes. */
-  function markAttrs(
-    now: Item,
-    inCell: boolean,
-    struck: Map<Item | null, Item[]>,
-    paragraph: Item[],
-    anchors: Attrs,
-  ): Pick<PmNode, 'type' | 'attrs'> {
+  function markAttrs(now: Item, anchors: Attrs): Pick<PmNode, 'type' | 'attrs'> {
     const { type, attrs } = now.node
     if (now.fresh)
-      return inCell
-        ? now.node
-        : {
-            type,
-            attrs: {
-              ...attrs,
-              ...anchors,
-              sectionBreak: false,
-              paraMarkIns: json(),
-              paraMarkDel: null,
-              pPrChange: null,
-            },
-          }
+      return {
+        type,
+        attrs: {
+          ...attrs,
+          ...anchors,
+          sectionBreak: false,
+          paraMarkIns: json(),
+          paraMarkDel: null,
+          pPrChange: null,
+        },
+      }
     const old = now.match ?? now.own
     // put in by an ignored step
     if (!old) return now.node
@@ -565,7 +579,6 @@ export function recordChanges(
         type: old.node.type,
         attrs: { ...old.node.attrs, ...anchors, aiChanged: attrs.aiChanged },
       }
-    if (inCell && !itself) return paragraph.some((item) => struck.has(item)) ? old.node : now.node
     const pick = (from: Attrs, names: string[]) =>
       Object.fromEntries(names.map((name) => [name, from[name]]))
     const next: { type: PmNode['type']; attrs: Attrs } = {
@@ -650,11 +663,15 @@ export function recordChanges(
       }
       if (olds.some(({ match }) => !match) && news.some(({ match }) => !match)) return
     }
-    const marked = (row: PmNode, kind: 'ins' | 'del') => ({
-      ...row.attrs,
-      rowRevision: { kind, author, date },
-      rawTrPr: `<w:trPr>${trackMarker(kind, { author, date })}</w:trPr>`,
-    })
+    const marked = ({ attrs }: PmNode, kind: 'ins' | 'del') => {
+      // a new row may be a copy with the changes of the row it was made from
+      const [raw, over] = kind === 'del' ? [attrs.rawTrPr, attrs.rowRevision] : []
+      return {
+        ...attrs,
+        rowRevision: { kind, author, date, ...(over ? { over } : {}) },
+        rawTrPr: withTrackMarker(raw ?? null, kind, { author, date }),
+      }
+    }
     const goneBefore = (match: PmNode | undefined) => {
       const end = match ? olds.findIndex(({ node }) => node === match) : olds.length
       const gone: PmNode[] = []
@@ -687,6 +704,8 @@ export function recordChanges(
       const place = placeOf(at)
       const now = place !== undefined && place > pos ? row.nodeAt(place - pos - 1) : null
       if (!now || now.content.eq(old.content)) return
+      // a merge is no tracked change, as in Word: the text it moves here has left its own cell for good
+      if (now.attrs.colspan !== old.attrs.colspan || now.attrs.rowspan !== old.attrs.rowspan) return
       const flow = (cell: PmNode, start: number) => ({
         container: cell,
         start,
@@ -701,8 +720,6 @@ export function recordChanges(
   recordFlow(...flows, false)
   return tr.docChanged ? tr : null
 }
-
-const notBlock = ({ kind }: Item) => kind !== 'block'
 
 /**
  * Bookmarks and the ends of comments stay once: with a paragraph that is put back, else with the
@@ -738,34 +755,11 @@ function strike(node: PmNode, { author, date }: Reviewer): PmNode {
     : node.mark(del!.create({ author, date }).addToSet(node.marks))
 }
 
-/** The block tracked as inserted: a paragraph on its text and its mark, another block as a whole. */
-export function insertedBlock(node: PmNode, { author, date }: Reviewer): PmNode {
-  if (!isParagraph(node)) {
-    const attrs = { ...node.attrs, blockRevision: { kind: 'ins', author, date } }
-    return node.type.create(attrs, node.content, node.marks)
-  }
-  const ins = node.type.schema.marks.ins!.create({ author, date })
-  return node.type.create(
-    { ...node.attrs, paraMarkIns: JSON.stringify({ author, date }) },
-    node.children.map((child) => child.mark(ins.addToSet(child.marks))),
-  )
-}
-
-/** The block tracked as deleted; null: it was the author's own insertion and is gone. Another's
- *  pending insertion of it stays pending under the deletion (`over`), so that rejecting that does
- *  not accept the block; a deletion stays its author's. */
-export function struckBlock(node: PmNode, { author, date }: Reviewer): PmNode | null {
-  if (isParagraph(node)) {
-    const ins = node.type.schema.marks.ins!
-    const content = node.children
-      .filter((child) => ins.isInSet(child.marks)?.attrs.author !== author)
-      .map((child) => strike(child, { author, date }))
-    if (!content.length && markRevision(node, 'ins')?.author === author) return null
-    const paraMarkDel = node.attrs.paraMarkDel ?? JSON.stringify({ author, date })
-    return node.type.create({ ...node.attrs, paraMarkDel }, content)
-  }
+/** The table or protected block tracked as deleted. Another author's pending insertion of it stays
+ *  pending under the deletion (`over`), so that rejecting that does not accept the block; a deletion
+ *  stays its author's. */
+function struckBlock(node: PmNode, { author, date }: Reviewer): PmNode {
   const held = node.attrs.blockRevision
-  if (held?.kind === 'ins' && held.author === author) return null
   const revision = { kind: 'del', author, date, ...(held?.kind === 'ins' ? { over: held } : {}) }
   return node.type.create(
     { ...node.attrs, blockRevision: held?.kind === 'del' ? held : revision },

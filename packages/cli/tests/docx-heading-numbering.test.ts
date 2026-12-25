@@ -57,6 +57,7 @@ it('defineList headings numbers Heading 1-3 through a multilevel list linked to 
     expect(style).toMatch(
       new RegExp(`<w:numPr>(<w:ilvl w:val="${level}"/>)?<w:numId w:val="${numId}"/></w:numPr>`),
     )
+    expect(style).toContain(`<w:outlineLvl w:val="${level}"/>`)
   }
 })
 

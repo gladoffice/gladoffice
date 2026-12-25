@@ -14,8 +14,7 @@ Drop Cap and the five fields remain reachable. Links, bookmarks and REF fields,
 comments, header/footer editing and removal, all six page-number positions,
 format/removal, all symbols and all eight equations retain their behavior.
 
-Inline insertions use the active body, header/footer or textbox editor. Block
-insertions keep their existing top-level placement semantics. Commands check live
+Inline insertions use the active body, header/footer or textbox editor. Commands check live
 editability at activation, including async picture completion and drawing. Dialogs
 capture their editor, document key and selection; replacing the document,
 changing the active editor, or invalidating the captured document prevents a stale
@@ -37,6 +36,56 @@ Inline insertions never fall back to the main document when an active subeditor
 lacks the required node, mark or paragraph attribute. Table, Drop Cap, bookmark,
 reference, equation and field entry points reflect those schema capabilities.
 
+**Place.** One rule for every insert command of the ribbon, the menus, the keyboard and the
+assistant (`editor/place.ts`):
+
+- An insertion goes after what is selected and never takes it: a note mark, field, citation,
+  cross-reference, link or break after the selected words, a caption, table or picture after a
+  selected picture or table. Only typing (a symbol is typed), a paste and a link whose words
+  were rewritten in its dialog replace the selection.
+- Nothing cuts a table in two. With the caret in a cell, what a cell can hold stands in it: a
+  picture in the line, no wider than the cell, an equation in the line, a caption as a
+  paragraph with its number field, a nested table. The rest (contents, bibliography, index,
+  chart, shape, text box, WordArt, a 3D picture, a blank page, a section break) goes after the
+  table.
+- A block goes in at the caret: between the halves of a paragraph, before one the caret starts,
+  in the place of an empty one. Floating objects and charts go after the whole paragraph.
+- It stays on the page and in the section of the caret. A page break belongs to the start of its
+  paragraph and a section's end to the end of its own, so a block between them splits the
+  paragraph: the first half keeps the break, the last ends the section. A paragraph that holds
+  only one of the two is not empty.
+- The caret then stands in text after what was inserted (after a new block with no paragraph
+  behind it, in a new empty one), so the next letter never replaces it.
+- The assistant's insertions at a place it names leave the person's caret where it is.
+- A section break (Layout › Breaks) in the paragraph that ends a section makes a section of the
+  text before the caret. The pages show a new section once the file is saved and opened again,
+  as the status line says.
+- The list of sections is read from the text (`editor/sections-in-text.ts`), and it is the saved
+  file's list: a section ends at its break, wherever the break was moved. A second copy of a break
+  that is a paragraph of its own is a new break; a copied paragraph with text leaves its break
+  with the original. Of a split paragraph only the half that holds the break ends the section.
+- A new break holds the page setup of the part before it and how the part after it starts
+  (`cut`). So Page setup right after Layout › Breaks changes the part the caret is in, and a
+  deleted, moved or undone break takes both along. The opened file's sections keep theirs in the
+  stores. Tests: `apps/docs/tests/section-break-setup.test.ts`
+  (`cut and pasted, dragged and joined breaks: the list is the saved file's list`,
+  `a random walk of breaks, deletions, page turns, Undo and Redo keeps the list equal to the file`,
+  `a deleted break gives the section after it its own start back without Undo`,
+  `typing does not make a new list of sections`). From a new document to the file opened again,
+  with Undo, Portrait and a save in the middle: `apps/docs/tests/section-break-new-document.test.ts`.
+- A header open for typing is written before a break from the ribbon goes in, and its text is
+  refused when the assistant has moved its section meanwhile.
+
+**Headers and footers.** Edit, Remove, the page number places and Remove Page Numbers act on the
+page of the caret: its section and its kind (first page, odd or even), or on the header or footer
+that is open. As in Word, what is linked to the previous section is written in the section it
+shows, the first one when none has a header or footer of its own. A page number is a line of its
+own above what the header or footer holds. Where a line has a number already ("Page 1 of 5",
+"- 1 -", a number beside a logo), the place moves that line as it is; a number in a table, in a
+text box or at a tab stays, and the new one joins it. Remove Page Numbers takes the numbers out
+and a line only when it held nothing else: a line with a picture and a text box stay. Nothing
+else is changed.
+
 Blank Page preserves its existing top-level operation. In the middle of content,
 it creates an empty paragraph with `pageBreakBefore`, then places the second page
 boundary on the following paragraph; a following table uses an empty break spacer
@@ -55,9 +104,11 @@ underscore) first, then letters, marks, digits or underscores.
 
 Acceptance tests:
 
+- `insert-beside-selection.test.ts`, `section-break-place.test.ts`,
+  `packages/docs-core/tests/sections-in-text.test.ts` (Place)
+- `hf-at-caret.test.ts` (Headers and footers)
 - `Docs Svelte Insert covers pages tables illustrations text links comments headers and symbols`
 - `Docs Svelte Insert applies and removes Drop Cap with undo and redo`
-- `Docs Svelte Insert removes page fields while retaining header and footer text`
 - `Docs Svelte Insert inserts every symbol into the active editor with undo`
 - `Docs Svelte Insert routes fields headers and comments with live permissions`
 - `Docs Svelte Insert keeps all menu nodes and focus across 21 languages`
@@ -134,7 +185,7 @@ Vector editor). Docs keeps an SVG picture as SVG, the way Word does.
   first insert): a picture is inserted at the caret as an uploaded image is, named after
   it; an SVG asset as an SVG picture over its PNG fallback (above), an animated asset as a
   still picture. The place is a collapsed position, never a selection range: the caret's
-  (a selection's start) when the item arrives, taken synchronously before its code loads
+  (a selection's end) when the item arrives, taken synchronously before its code loads
   or the SVG is rasterised. A caret moved or text selected meanwhile does not move it, and
   a library item never replaces a selection or a node: between blocks (a selected picture)
   it goes in as a new block there; a document changed meanwhile gets it as a new block after

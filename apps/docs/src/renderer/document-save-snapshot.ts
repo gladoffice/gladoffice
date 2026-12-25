@@ -13,7 +13,6 @@ export type DocumentDraftSnapshot = { editor: object; body: ProseMirrorNode; dir
 export const DOCUMENT_SETTINGS = [
   'section',
   'sections',
-  'trailingStartType',
   'pageColor',
   'header',
   'footer',

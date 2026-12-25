@@ -13,6 +13,7 @@ import {
   liveSections,
   measureBlocks,
   markTableSeamSlices,
+  paperWidthPx,
   pinnedFloatPage,
   anchorBoxLift,
   applyLeadSpills,
@@ -64,6 +65,9 @@ export function emptyPreview(sections: SectionInfo[]) {
     html: '',
     cloneKids: null as CloneChild[] | null,
     secs: sections,
+    /** the canvas's column width where its blocks carry their section's: the pages are
+     *  measured at it, so every clone must be laid out at it or its lines leave the windows */
+    flowW: null as number | null,
     commentSpots: [] as CommentSpot[],
     revSpots: [] as RevSpot[],
     fields: NO_LAYOUT_FIELDS as LayoutFields,
@@ -126,6 +130,11 @@ export function snapshotPreview(props: PreviewProps) {
     const { blocks, totalHeight, floats, sectBreaks } = measureBlocks(pm, origin, factor)
     const live = liveSections(sections, blocks, sectBreaks, delSectBreaks)
     state.secs = live
+    if (pm.querySelector(':scope > .doc-col-block[style*="--doc-content-w"]')) {
+      const canvas = sections[0]?.settings ?? section
+      state.flowW =
+        paperWidthPx(sections, canvas) - twipsToPx(canvas.marginLeft + canvas.marginRight)
+    }
     if (live.length > 0) assignSections(blocks, live)
     const withEndnotes = appendEndnotesBlock(
       blocks,

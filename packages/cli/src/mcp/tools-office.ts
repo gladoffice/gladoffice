@@ -125,7 +125,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'create_docx',
     command: 'create',
     description:
-      'Create a new Word document from Markdown (GFM; headings, lists, tables, images by relative path, $formulas$) or from a restricted-HTML fragment (tags per guide docs). Give exactly one of markdown, html or from. To edit an existing .docx: docs_apply.',
+      'Create a new Word document from Markdown (GFM; headings, lists, tables, images by relative path, $formulas$, footnotes [^1]) or from a restricted-HTML fragment (tags per guide docs). Give exactly one of markdown, html or from. To edit an existing .docx: docs_apply.',
     fixed: ['--type', 'docx'],
     options: [
       {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { ChainedCommands, Editor } from '@tiptap/core'
+import { besideSelection, insertInline } from './place'
 
 /**
  * Word's Ctrl+Enter / Insert→Page Break: the paragraph content AFTER the
@@ -17,11 +18,8 @@ import type { ChainedCommands, Editor } from '@tiptap/core'
  * dispatches once, so a single undo reverts the whole break.
  */
 export function insertPageBreak(editor: Editor): boolean {
-  const { $from, empty } = editor.state.selection
-  const start = (): ChainedCommands => {
-    const chain = editor.chain().focus()
-    return empty ? chain : chain.deleteSelection()
-  }
+  const { $to } = editor.state.selection
+  const start = (): ChainedCommands => editor.chain().focus().command(besideSelection)
   const markCaretBlock = (chain: ChainedCommands): ChainedCommands =>
     chain.command(({ state, tr, dispatch }) => {
       const caret = state.selection.$from
@@ -37,9 +35,9 @@ export function insertPageBreak(editor: Editor): boolean {
       return true
     })
 
-  if ($from.parent.isTextblock && 'pageBreakBefore' in $from.parent.attrs) {
-    if ($from.parentOffset === 0) {
-      if ($from.before($from.depth) === 0) {
+  if ($to.parent.isTextblock && 'pageBreakBefore' in $to.parent.attrs) {
+    if ($to.parentOffset === 0) {
+      if ($to.before($to.depth) === 0) {
         return start()
           .insertContent({ type: 'hardBreak', attrs: { pageBreak: true } })
           .run()
@@ -55,10 +53,10 @@ export function insertPageBreak(editor: Editor): boolean {
 }
 
 export function insertColumnBreak(editor: Editor): boolean {
-  return editor.commands.insertContent({ type: 'hardBreak', attrs: { colBreak: true } })
+  return insertInline(editor, { type: 'hardBreak', attrs: { colBreak: true } }, editor.chain())
 }
 
 /** Word's Layout > Breaks > Text Wrapping: a line break whose next line clears the floats */
 export function insertTextWrappingBreak(editor: Editor): boolean {
-  return editor.commands.insertContent({ type: 'hardBreak', attrs: { wrapBreak: true } })
+  return insertInline(editor, { type: 'hardBreak', attrs: { wrapBreak: true } }, editor.chain())
 }

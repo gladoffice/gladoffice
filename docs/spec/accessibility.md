@@ -67,7 +67,11 @@ text`, `apps/docs/tests/svelte-find.test.ts`). Version history and Inspect docum
 editor of the tab it opened for`, `apps/web/tests/components/version-history-dialog.test.ts`,
   `hidden-data-dialog.test.ts`), and Sheets puts it on the grid. Sheets' font box takes it back
   (`Escape and a pick give the focus back to the font box`,
-  `apps/sheets/tests/font-picker.test.ts`). The Code editor's encoding and
+  `apps/sheets/tests/font-picker.test.ts`). In the ribbons of Docs and Sheets a choice from a
+  menu then hands it on to the text or the grid, as Word and Excel do, so typing goes there at
+  once; Escape leaves it on the button (`leaveClosedMenu`, `@gladoffice/ui/popover-dismiss`;
+  `a choice from a ribbon menu gives the focus to the grid`,
+  `apps/sheets/tests/keyboard-focus.test.ts`). The Code editor's encoding and
   line-ending menus move with the arrows and give it back to their button (`the status menus
 move with the arrows and give the focus back to their button`,
   `apps/code/tests/encoding.test.ts`); Music's Transpose takes it and gives it back (`the

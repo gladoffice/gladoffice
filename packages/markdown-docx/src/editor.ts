@@ -3,13 +3,14 @@
 // (markup-worker.ts) loads the editor without the Word exporter.
 import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap/core'
 import type { marked } from 'marked'
+import { footnoteReader, NOTE_MARK } from './footnotes'
 import { holdsEscapedPipe, matchHtmlCode, writtenHtmlCode } from './html-code'
+import { escapeLineStarts } from './line-starts'
 import { writeAddresses } from './markdown-address'
 import { keepSource, withSource, writeBlocks, writeProven, type SourceBlock } from './source-blocks'
 import {
   decodeAttr,
   decodeReferences,
-  escapeLineStarts,
   writtenAddress,
   writtenAlt,
   writtenTitle,
@@ -28,9 +29,10 @@ type MarkWriter = (type: string, mark?: { attrs?: JSONContent['attrs'] }, mode?:
  * Markdown ↔ HTML ↔ Word through a headless Tiptap editor: StarterKit, GFM tables and
  * task lists, inline images and `$…$` / `$$…$$` math, with @tiptap/markdown as the
  * parser and serializer. Needs a DOM: a browser, or jsdom set up by the caller; parsing
- * Markdown into JSON needs none, so it also runs in a worker.
+ * Markdown into JSON needs none, so it also runs in a worker. Footnotes are read for Word only:
+ * elsewhere they stay the text they are.
  */
-async function modules() {
+async function modules(footnotes: boolean) {
   const [core, starter, code, table, list, image, math, markdown, { Lexer, Marked, Tokenizer }] =
     await Promise.all([
       import('@tiptap/core'),
@@ -56,14 +58,28 @@ async function modules() {
         if (token && this.lexer.tokens.links[token.tag]) token.tag += `\n${repeated++}`
         return token
       },
+      // a note's mark right after a bare address is no part of it
+      url(src) {
+        return Tokenizer.prototype.url.call(this, footnotes ? src.split('[^', 1)[0]! : src)
+      },
     },
+    extensions: footnotes ? [footnoteReader] : [],
   })
   const extensions = [
     starter.StarterKit.configure({ underline: false, orderedList: false, codeBlock: false }),
     // lists as marked reads them: upstream's readers split a wrapped task and indent code more
     list.OrderedList.extend({ markdownTokenizer: null as never }),
     code.CodeBlock.extend({ content: '(text | noteRef)*' }),
-    // a Word document's note mark (docs-export-lifecycle.md); Markdown is never read into one
+    // a note of Markdown, until ./footnotes makes it one of Word
+    core.Node.create({
+      name: 'footnote',
+      group: 'block',
+      content: 'block+',
+      addAttributes: () => ({ label: {} }),
+      parseMarkdown: ({ label, tokens = [] }, helpers) =>
+        helpers.createNode('footnote', { label }, helpers.parseChildren(tokens)),
+    }),
+    // a Word document's note mark (docs-export-lifecycle.md)
     core.Node.create({
       name: 'noteRef',
       group: 'inline',
@@ -75,6 +91,16 @@ async function modules() {
       parseHTML: () => [{ tag: 'sup[data-note]' }],
       renderHTML: ({ node }) => ['sup', { 'data-note': node.attrs.label }],
       renderMarkdown: ({ attrs }) => `[^${attrs?.label}]`,
+      parseMarkdown: ({ label }, helpers) => helpers.createNode('noteRef', { label }),
+      markdownTokenizer: {
+        name: 'noteRef',
+        level: 'inline',
+        start: '[^',
+        tokenize: (src: string) => {
+          const [raw, label] = (footnotes && NOTE_MARK.exec(src)) || []
+          return raw ? { type: 'noteRef', raw, label } : undefined
+        },
+      },
     }),
     table.TableKit.configure({ table: false }),
     table.Table.extend({
@@ -237,6 +263,8 @@ async function modules() {
         const renderNode = manager.renderNodeToMarkdown.bind(manager)
         manager.renderNodeToMarkdown = (node, parent, ...rest) => {
           const written = renderNode(node, parent, ...rest)
+          // a heading is one line
+          if (node.type === 'heading') return written.replace(/ *\n */g, ' ')
           // a table cell holds no blocks
           return node.type === 'paragraph' && !/^table/.test(parent?.type ?? '')
             ? escapeLineStarts(written)
@@ -390,8 +418,9 @@ export async function withEditor<T>(
   content: string | JSONContent,
   contentType: 'markdown' | 'html',
   fn: (editor: TiptapEditor) => Promise<T> | T,
+  footnotes = false,
 ): Promise<T> {
-  const mods = await modules()
+  const mods = await modules(footnotes)
   // Parsing and serialization need the schema and state, never an image-loading view.
   const editor = new mods.Editor({
     // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
