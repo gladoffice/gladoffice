@@ -986,6 +986,7 @@ export function mountPagination(context: PaginationContext): () => void {
     frames.clear()
     if (timer) window.clearTimeout(timer)
     if (hfTimer) window.clearTimeout(hfTimer)
+    scroller.removeAttribute('data-layout-pending')
     stopFonts()
     scroller.removeEventListener('scroll', locate)
     editor?.off('update', onDocUpdate)
