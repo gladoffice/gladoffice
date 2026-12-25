@@ -49,7 +49,7 @@ import { firstSaveStem } from '@gladoffice/platform/file-stem'
 import { fileNameFor } from '../../doc-name'
 import { scheduleIdle, whenInputRests } from '../../idle'
 import { isViewer, tileKind } from '../../file-kind'
-import { messageForError } from '../error-message'
+import { messageForError, messageForSaveError } from '../error-message'
 import { isInputError } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { notify } from '../notices.svelte'
@@ -375,7 +375,7 @@ async function persistRecovery(tab: Tab): Promise<void> {
     tab.touched ||= touched
     // an editor that cannot capture now (busy, or edits still landing) is asked again later
     if (error instanceof BackgroundCaptureDeferred || isPlatformCancellation(error)) return
-    const message = messageForError(error)
+    const message = messageForSaveError(error)
     if (message !== tab.lastAutosaveError)
       notify(() => t('recoveryFailed', { name: tab.title, error: message }), true)
     tab.lastAutosaveError = message
@@ -898,7 +898,7 @@ export async function saveTab(
     options.onError?.(error)
     if (!isPlatformCancellation(error))
       notify(
-        () => t('saveFailed', { name: tab.title, error: messageForError(error) }),
+        () => t('saveFailed', { name: tab.title, error: messageForSaveError(error) }),
         error,
         // the file stays as it was; a copy elsewhere may still be written (spreadsheet.md,
         // A refused workbook is never saved in place)

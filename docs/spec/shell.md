@@ -4035,6 +4035,9 @@ Undo would take back something else` (`actions.test.ts`).
   whose browser copy failed shows that reason the same way. Tests:
   `a wrong extension rejects with a stable code and the extension to use`,
   `platform errors are shown in the shell language` (`apps/web/tests/error-message.test.ts`).
+  A save or a recovery copy that could not load a part of the app says that files could not be
+  downloaded and to check the connection, never the browser's own words with a file's address
+  (`a save that lost the connection asks to check it`, there too).
 
 ## Settings
 
