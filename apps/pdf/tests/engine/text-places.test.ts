@@ -73,6 +73,16 @@ const picture = (dict: string, data = 'x') =>
     `/Type /XObject /Subtype /Image /Width 1 /Height 1 /BitsPerComponent 8 /ColorSpace /DeviceGray ${dict}`,
     data,
   );
+/** The gamma and the pixel size, each one number. */
+const GAMMA = [
+  'Exif\0\0MM\0*\0\0\0\x08\0\x05',
+  '\x03\x01\0\x05\0\0\0\x01\0\0\0\x4a',
+  '\x03\x03\0\x01\0\0\0\x01\0\0\0\0',
+  '\x51\x10\0\x01\0\0\0\x01\x01\0\0\0',
+  '\x51\x11\0\x04\0\0\0\x01\0\0\x0e\xc4',
+  '\x51\x12\0\x04\0\0\0\x01\0\0\x0e\xc4',
+  '\0\0\0\0\0\x01\x86\xa0\0\0\xb1\x8f',
+].join('');
 const jpeg = (marker: number, data: string) =>
   `\xff\xd8\xff${String.fromCharCode(marker, 0, data.length + 2)}${data}\xff\xda\0\x02\xff\xd9`;
 
@@ -336,6 +346,15 @@ it.each(PLACES)('%s', async (_place, parts, said, term = W) => {
 it.each([
   ['XMP', jpeg(0xe1, `http://ns.adobe.com/xap/1.0/\0${xmp('x')}`), '/DCTDecode', '? properties'],
   ['Exif', jpeg(0xe1, 'Exif\0\0MM'), '/DCTDecode', '? properties'],
+  ['Exif of numbers, as Word writes it', jpeg(0xe1, GAMMA), '/DCTDecode', ''],
+  ['bytes after the numbers', jpeg(0xe1, `${GAMMA}${W}`), '/DCTDecode', '? properties'],
+  ['a comment after the numbers', jpeg(0xe1, GAMMA) + jpeg(0xfe, W), '/DCTDecode', '? properties'],
+  [
+    'a word among the numbers',
+    jpeg(0xe1, GAMMA.replace('\x51\x10\0\x01', '\x51\x10\0\x02')),
+    '/DCTDecode',
+    '? properties',
+  ],
   ['a comment', jpeg(0xfe, W), '/DCTDecode', '? properties'],
   ['only a picture', jpeg(0xe0, 'JFIF\0'), '/DCTDecode', ''],
   ['more than one filter', 'x', '[/FlateDecode /DCTDecode]', '? properties'],
