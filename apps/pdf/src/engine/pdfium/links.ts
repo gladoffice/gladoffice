@@ -119,19 +119,18 @@ export function addLink(
 function openPage(doc: PdfDocument, annot: number, pageIndex: number, y?: number): void {
   const { m, handle } = doc;
   const dest = createPageDestination(doc, pageIndex, y);
-  // A /Dest, as Word writes it, goes before an action, and PDFium can only make it a name.
+  const action = m.EPDFAction_CreateGoTo(handle, dest);
+  if (!action || !m.EPDFAnnot_SetAction(annot, action))
+    throw new PdfError('INTERNAL', 'Cannot set link destination');
+  // A /Dest, as Word writes it, goes before the action, and PDFium can only make it a name; a full
+  // save takes it out (scrub.ts).
   if (m.FPDFAnnot_HasKey(annot, 'Dest')) {
     let n = m.FPDF_CountNamedDests(handle);
     while (m.FPDF_GetNamedDestByName(handle, `page-link-${n}`)) n++;
     const name = `page-link-${n}`;
-    if (m.EPDFNamedDest_SetDest(handle, name, dest)) {
-      withUtf16(m, name, (ptr) => m.FPDFAnnot_SetStringValue(annot, 'Dest', ptr));
-      return;
-    }
+    const named = m.EPDFNamedDest_SetDest(handle, name, dest);
+    withUtf16(m, named ? name : '', (ptr) => m.FPDFAnnot_SetStringValue(annot, 'Dest', ptr));
   }
-  const action = m.EPDFAction_CreateGoTo(handle, dest);
-  if (!action || !m.EPDFAnnot_SetAction(annot, action))
-    throw new PdfError('INTERNAL', 'Cannot set link destination');
 }
 
 function openNothing({ m, handle }: PdfDocument, annot: number): void {

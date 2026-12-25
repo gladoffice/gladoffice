@@ -111,7 +111,10 @@ page go with it (2026-12-24), at the same height; a title above them whose own p
 stays without a target. So do the page labels, and the links between the copied pages, to
 a named place too (`mendLinks`: PDFium's import drops the target of a link to a page that comes
 later; pages inserted from another PDF get theirs back as well, also where both files have a place
-of the same name, and a link to a page that was not inserted opens nothing). Split writes a file for each
+of the same name, and a link to a page that was not inserted opens nothing). A link with a `/Dest`,
+which PDFium can only make a name, gets an action too, and a full save takes the name out: beside
+the old `/Dests` that Chrome writes, Poppler does not find it. A signed or protected file, and a link
+written inside its page's list, keep the name. Split writes a file for each
 range: two that would have one name are numbered. After the save, a notice
 names what the document has of these and the new files do not: tags, attached files, password protection, and bookmarks where one opens a link or another file or the
 outline is too large to be read whole (`notCopied`). The assistant's answer to
@@ -123,6 +126,7 @@ document properties are left out as well and not named, since nearly every PDF h
 - `extracted pages keep their bookmarks, under the titles above them`
 - `extracted and inserted pages keep their links to each other, to later pages and named places too`
 - `a link to a page that was not added opens nothing, also where the file has a place of that name`
+- `a mended link has its page and no name, which Poppler does not find beside old /Dests`
 - `Split saves a file of each range, of two equal ones too`
 
 ## Form fields in extracted pages

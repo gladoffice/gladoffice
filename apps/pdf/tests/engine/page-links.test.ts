@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Links of copied, added and split pages (docs/spec/pdf-page-tools.md).
 import { expect, it } from 'vitest';
+import { get } from '@/engine/pdfdoc/compact';
 import { createGridSplit } from '@/engine/pdfdoc/page-tools-grid';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readLinks } from '@/engine/pdfium/links';
-import { duplicatePages, importFilePages } from '@/engine/pdfium/pages';
+import { duplicatePages, importFilePages, replacePages } from '@/engine/pdfium/pages';
 import { buildClassicPdf } from './text/pdfFixtures';
 
 const PAGE = '/Type /Page /Parent 2 0 R /MediaBox [0 0 300 500]';
@@ -59,6 +60,20 @@ it('a link to a page that was not added opens nothing, also where the file has a
   doc.dispose();
   expect(targets(saved, 0)).toEqual([2, 2, 2, 2, 1, 0]);
   expect(targets(saved, 3)).toEqual([undefined, undefined, undefined, undefined, undefined, 3]);
+  saved.dispose();
+});
+
+it('a mended link has its page and no name, which Poppler does not find beside old /Dests', async () => {
+  const doc = await PdfDocument.open(book(CONTENTS));
+  await replacePages(doc, [2], book([]), [1]);
+  const saved = await PdfDocument.open(doc.save());
+  doc.dispose();
+  expect(targets(saved, 0)).toEqual([2, 2, 2, 2, 1, 0]);
+  const pdf = saved.readForCopy();
+  const links = pdf.numbers.map((num) => pdf.object(num).value).filter((o) => get(o, 'Rect'));
+  const kept = links.map((link) => [!!get(link, 'Dest'), !!get(link, 'A')]);
+  expect(kept.filter(([dest, action]) => dest === action)).toEqual([]);
+  expect(kept.filter(([dest]) => dest)).toHaveLength(2);
   saved.dispose();
 });
 

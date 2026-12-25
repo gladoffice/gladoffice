@@ -208,6 +208,14 @@ function scrubCopies(
   if (scrub.xmp) for (const num of xmpStreams(pdf)) removed.add(num);
   const tree = pageNumbers(pdf);
   const listed = listedAnnots(pdf, tree);
+  // the name that links.ts gives a place beside the action that opens it: where a file has the old
+  // /Dests too, as Chrome writes them, Poppler looks for a name there only and finds none
+  for (const num of listed) {
+    const link = pdf.object(num).value;
+    const dest = get(link, 'Dest');
+    if (dest?.kind === 'atom' && /^\(page-link-\d+\)$/.test(dest.raw) && get(link, 'A'))
+      set(link, 'Dest', undefined);
+  }
   // the window of a deleted note, which would keep it
   for (const num of listed) {
     const note = subtype(pdf, num) === '/Popup' && get(pdf.object(num).value, 'Parent');
