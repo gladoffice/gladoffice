@@ -77,7 +77,7 @@ export function createDocsAgentStores(
     read: () => accesses(getFile(), getReview(), false, getDeletedBreaks, getTrackMode),
     info: () => getFile().docInfo,
     async replaceElsewhere(...asked) {
-      const { replaceAllElsewhere } = await import('../engine-on-use')
+      const { replaceAllElsewhere } = await import('../replace-elsewhere')
       return replaceAllElsewhere(getFile, ...asked)
     },
     prepare(editor) {
@@ -276,7 +276,7 @@ function accesses(
         return !!tr
       },
       replaceElsewhere: async (hits, author) => {
-        const { replaceElsewhere } = await import('../engine-on-use')
+        const { replaceElsewhere } = await import('../replace-elsewhere')
         const done = await replaceElsewhere(file, hits, author)
         if (done) editor.view.dispatch(done.tr)
         return done?.count ?? 0

@@ -502,14 +502,15 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * actions `renderer/numbering-dialog-actions.ts`; docs/spec/
  * docs-shared-agent.md, List numbering); and the save's serialization (`renderer/doc-bytes.ts`,
  * which the first save or recovery copy loads); and the page's own Word parser with the preview of
- * changed styles (`renderer/engine-on-use.ts`); and the reading of a paste
+ * changed styles (`renderer/engine-on-use.ts`); Replace All outside the body
+ * (`renderer/replace-elsewhere.ts`); and the reading of a paste
  * (`renderer/paste-html.ts`), which a paste before it is in waits for. ONE chunk, `docs-text`, fetched while idle
  * (shell-registry.ts, `likelyAfterOpen`), so they stay out of Docs' first open without
  * waiting for pdf-lib (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats|own-copy|paste-(?:text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats|own-copy|paste-(?:text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
