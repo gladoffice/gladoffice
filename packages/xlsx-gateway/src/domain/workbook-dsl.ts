@@ -20,6 +20,7 @@ import {
   rangeCellCount,
 } from './cell-address'
 import { replaceOccurrences } from '../glad/occurrences'
+import { DV_LIST_MAX, isListChoice } from '../glad/dv-list'
 import {
   CELL_LIMIT_ERROR,
   fitsCell,
@@ -1044,11 +1045,9 @@ export const dvRuleSchema = z
   ])
   .superRefine((rule, ctx) => {
     const issue = (message: string) => ctx.addIssue({ code: 'custom', message })
-    // a file's literal list separates its choices by commas, Excel's and the grid's alike
-    if (rule.kind === 'list' && rule.values.some((value) => /,|^=/.test(value)))
+    if (rule.kind === 'list' && !rule.values.every(isListChoice))
       issue('a list value cannot hold a comma or start with =; use listRef for such choices')
-    // Excel's limit for a list literal: it repairs a longer one away when the file opens
-    if (rule.kind === 'list' && rule.values.join(',').length > 255)
+    if (rule.kind === 'list' && rule.values.join(',').length > DV_LIST_MAX)
       issue(
         'a list joined by commas holds more than 255 characters; put the values in cells and use listRef',
       )

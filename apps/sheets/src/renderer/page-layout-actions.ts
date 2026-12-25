@@ -12,12 +12,7 @@ import type { DesktopApi, PdfExportRequest } from '../shared/desktop-api'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import {
-  isSheetRemoved,
-  journalSize,
-  recordPageSetup,
-  type PageSetupJournalState,
-} from './edit-journal'
+import { isSheetRemoved, journalSize } from './edit-journal'
 import { t } from './i18n/locale'
 import { paperName } from './paper-sizes'
 import { effectivePageBreaks } from './page-break-preview'
@@ -45,18 +40,7 @@ export { handleApplyHeaderFooter } from './header-footer-apply'
 // the theme pick, which the AI op runs at once (workbook-theme.ts)
 export { applyWorkbookTheme, restyleForTheme } from './workbook-theme'
 
-const PAGE_SETUP_OP_FIELDS = new Set([
-  'orientation',
-  'paperSize',
-  'scale',
-  'fitToWidth',
-  'fitToHeight',
-  'fitToPage',
-  'margins',
-  'printGridlines',
-  'printHeadings',
-  'printArea',
-])
+type PageSetupPatch = Omit<Extract<WorkbookOperation, { op: 'set_page_setup' }>, 'op' | 'sheetId'>
 
 export function handlePageLayoutCommand(
   ctx: PageLayoutContext,
@@ -73,37 +57,9 @@ export function handlePageLayoutCommand(
   const worksheet = target.sheet
   const sheetId = worksheet?.getSheetId()
   if (!sheetId || isSheetRemoved(state.editJournal, sheetId)) return
-  const recordDirect = (patch: PageSetupJournalState, note: string): void => {
-    recordPageSetup(state.editJournal, sheetId, patch)
-    ctx.setPendingEdits(
-      journalSize(state.editJournal),
-      `${sheetId} page setup: ${JSON.stringify(patch)}`,
-    )
-    ctx.setMessage(t('appPageSetupRecorded', { note }))
-    ctx.refreshPageBreakPreview?.()
-  }
-  // Fields set_page_setup carries (fitToPage is derived by the executor);
-  // breaks and print titles have no op yet and journal directly.
-  const record = (patch: PageSetupJournalState, note: string): void => {
-    if (!Object.keys(patch).every((key) => PAGE_SETUP_OP_FIELDS.has(key))) {
-      recordDirect(patch, note)
-      return
-    }
-    const op: WorkbookOperation = {
-      op: 'set_page_setup',
-      sheetId,
-      ...(patch.orientation !== undefined ? { orientation: patch.orientation } : {}),
-      ...(patch.paperSize !== undefined ? { paperSize: patch.paperSize } : {}),
-      ...(patch.scale !== undefined ? { scale: patch.scale } : {}),
-      ...(patch.fitToWidth !== undefined ? { fitToWidth: patch.fitToWidth } : {}),
-      ...(patch.fitToHeight !== undefined ? { fitToHeight: patch.fitToHeight } : {}),
-      ...(patch.margins !== undefined ? { margins: patch.margins } : {}),
-      ...(patch.printGridlines !== undefined ? { printGridlines: patch.printGridlines } : {}),
-      ...(patch.printHeadings !== undefined ? { printHeadings: patch.printHeadings } : {}),
-      ...(patch.printArea !== undefined ? { printArea: patch.printArea } : {}),
-    }
+  const record = (patch: PageSetupPatch, note: string): void => {
     void ctx
-      .runOps([op], t('appPageSetupRecorded', { note }))
+      .runOps([{ op: 'set_page_setup', sheetId, ...patch }], t('appPageSetupRecorded', { note }))
       .then((outcome) => outcome.ok && ctx.refreshPageBreakPreview?.())
   }
   const separator = rest.indexOf(':')
@@ -140,7 +96,7 @@ export function handlePageLayoutCommand(
     case 'scale': {
       const scale = Number(value)
       if (!Number.isInteger(scale) || scale < 10 || scale > 400) return
-      record({ scale, fitToPage: false }, t('appPrintScaleNote', { scale }))
+      record({ scale }, t('appPrintScaleNote', { scale }))
       return
     }
     case 'fit-width':
@@ -153,7 +109,7 @@ export function handlePageLayoutCommand(
       const fitToHeight = key === 'fit-height' ? pages : (prior.fitToHeight ?? 0)
       const fitValue = pages === 0 ? t('appFitAutomatic') : t('appFitPages', { count: pages })
       record(
-        { fitToWidth, fitToHeight, fitToPage: fitToWidth > 0 || fitToHeight > 0 },
+        { fitToWidth, fitToHeight },
         key === 'fit-width'
           ? t('appFitWidthNote', { value: fitValue })
           : t('appFitHeightNote', { value: fitValue }),
@@ -584,7 +540,8 @@ async function settledVisualFrames(
     const deadline = Date.now() + 3000
     const waiting = () => {
       const now = installedVisualFrames(sheetId)
-      return now.length < expected || (remeasured && now === before)
+      // an install gives none to an object with only hidden lines under it
+      return remeasured ? now === before : now.length < expected
     }
     while (Date.now() < deadline && waiting()) {
       await new Promise((resolve) => setTimeout(resolve, 60))

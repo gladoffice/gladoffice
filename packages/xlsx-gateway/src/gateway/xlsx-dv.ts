@@ -9,6 +9,7 @@
 /// instead, paired with nothing in the legacy section — the fallback shape
 /// Excel itself writes for those rules.
 
+import { dvListText, fileListText } from '../glad/dv-list'
 import { placeSheetChild } from '../glad/sheet-children'
 import {
   escapeAttribute,
@@ -17,6 +18,7 @@ import {
   strictTagAttributes,
 } from '@gladoffice/ooxml-repair/opc'
 import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
+import { unescapeXml } from './xlsx-defined-names'
 import { insertRootExt } from './xlsx-root-tail'
 
 export class DvEditError extends Error {}
@@ -74,8 +76,6 @@ export interface DvApplyOptions {
   /** keep the existing rules, replace those on the same ranges, drop `remove`, add the rest */
   readonly append?: boolean | undefined
   readonly remove?: readonly DvCellArea[] | undefined
-  /** GladOffice: no extended rules, which our reader does not show yet (glad/unread-parts.ts) */
-  readonly plainForm?: boolean | undefined
 }
 
 export function applyDvRules(
@@ -83,8 +83,8 @@ export function applyDvRules(
   rules: readonly DvWireRule[],
   options: DvApplyOptions = {},
 ): string {
-  if (options.append) return appendDvRules(worksheetXml, rules, options)
-  const prepared = prepareRules(rules, options)
+  if (options.append) return appendDvRules(worksheetXml, rules, options.remove ?? [])
+  const prepared = rules.map(prepareRule)
   const legacy = prepared.filter((rule) => !rule.needsX14)
   const x14 = prepared.filter((rule) => rule.needsX14)
   let xml = worksheetXml.replace(
@@ -105,18 +105,12 @@ const DV_SECTION_RE =
 const DV_ENTRY_RE =
   /<dataValidation\b(?:[^>"']|"[^"]*"|'[^']*')*?\/>|<dataValidation\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/dataValidation>/g
 
-function prepareRules(rules: readonly DvWireRule[], options: DvApplyOptions): PreparedRule[] {
-  const prepared = rules.map(prepareRule)
-  return options.plainForm ? prepared.map((rule) => ({ ...rule, needsX14: false })) : prepared
-}
-
 function appendDvRules(
   worksheetXml: string,
   rules: readonly DvWireRule[],
-  options: DvApplyOptions,
+  remove: readonly DvCellArea[],
 ): string {
-  const { remove = [] } = options
-  const prepared = prepareRules(rules, options)
+  const prepared = rules.map(prepareRule)
   const section = DV_SECTION_RE.exec(worksheetXml)
   const replaced = new Set(
     [...rules.flatMap((rule) => rule.ranges), ...remove].map((area) => normalizeRef(toRef(area))),
@@ -169,6 +163,16 @@ function normalizeRef(ref: string): string {
   return b === undefined || b === a ? a! : `${a}:${b}`
 }
 
+/// GladOffice: a sheet's lists that versions up to dev.4 wrote as Univer's JSON, as Excel's own.
+export const repairLists = (xml: string): string =>
+  xml.replace(
+    /(<formula1>")(\[""[^<]*)("<\/formula1>)(?:<formula2>[^<]*<\/formula2>)?/g,
+    (entry, open: string, json: string, close: string) => {
+      const text = dvListText(unescapeXml(json.replaceAll('""', '"')))
+      return text ? open + escapeXmlText(fileListText(text).replaceAll('"', '""')) + close : entry
+    },
+  )
+
 function insertDvSection(xml: string, section: string): string {
   return placeSheetChild(xml, 'dataValidations', section)
 }
@@ -192,12 +196,6 @@ function prepareRule(wireRule: DvWireRule): PreparedRule {
   }
   let rule = wireRule.rule
   let rawType = String(rule.type ?? '')
-  if (rawType === 'listMultiple') {
-    throw new DvEditError(
-      'Multi-select list rules are Univer-only and cannot be saved to xlsx — ' +
-        'delete the rule before saving.',
-    )
-  }
   if (rawType === 'checkbox') {
     // Checkbox is Univer-only; degrade to a two-value list so Excel keeps the
     // constraint. The default 1/0 pair round-trips back to a checkbox on load.
@@ -213,6 +211,13 @@ function prepareRule(wireRule: DvWireRule): PreparedRule {
       formula2: undefined,
     }
     rawType = 'list'
+  } else if (rawType === 'list' || rawType === 'listMultiple') {
+    // Excel has neither several choices for a cell nor their colours, Univer's second formula.
+    // Choices Excel cannot hold leave the rule's messages alone (docs/spec/sheets-agent.md,
+    // Data validation)
+    const text = dvListText(String(rule.formula1 ?? ''))
+    rule = { ...rule, formula1: text && fileListText(text), formula2: undefined }
+    rawType = text ? 'list' : 'any'
   }
   // 'any' is the read-side mapping of OOXML type="none" (no constraint, just
   // messages); it round-trips back to the default, attribute-less form.

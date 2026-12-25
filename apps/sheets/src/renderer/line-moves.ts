@@ -371,13 +371,13 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
   )
 
   interceptors.onCommandExecute = (info) => {
-    const result = own(info)
     const workbook = instances.getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET)
-    if (!workbook) return result
+    if (!workbook) return own(info)
     const sheets = workbook.getSheets()
     const nameOf = (sheetId: string | undefined) =>
       sheets.find((sheet) => sheet.getSheetId() === sheetId)?.getName() ?? ''
     const move = moveOfCommand(info, asked ?? workbook.getActiveSheet().getSheetId(), nameOf)
+    const result = own(info)
     if (move === undefined) return result
     const rules: Mutations = { redos: [], undos: [] }
     const add = ({ redos, undos }: Mutations) => {

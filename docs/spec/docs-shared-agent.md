@@ -987,7 +987,12 @@ op catalogue, reference and library tools) loads with the mount's first agent ca
 press or queue send, through `lazyAgentSurface` ([agent-editors.md](agent-editors.md),
 Lifecycle). Docs' first open carries only the mount: its launch, queue (Locate included)
 and track ports; the op registry, validators and runners stay in it, since the paragraph
-controls run their edits through them (`runUiOps`). The surface is a chunk of its own, about
+controls run their edits through them (`runUiOps`). Of the writer it holds the state its card
+shows and Stop, Keep and Discard; the protocol (the context, the HTML reader and writer) and the
+live draft (`renderer/ai/document-writing.ts`) come with the surface that runs the call, about
+17 KB Brotli out of the first open since 2026-12-24 (`Docs fails the build when its navigation
+pane, text-file, chart, shape-gallery or Ask AI parts enter the opening`,
+`tools/tests/check-web-build-lazy.test.mjs`). The surface is a chunk of its own, about
 18 KB Brotli, like the other editors' surfaces, with the small shared attachment and
 library-search helpers it imports. Execution passes its call options (progress) through.
 Nothing needs following before the load: a run, a captured selection or a queued batch

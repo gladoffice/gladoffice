@@ -299,7 +299,7 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     Excel, `#REF!` in Univer; `VAR.P` over a hidden-row `AGGREGATE` (functions-excel-2010.xlsx
     M22) differs from Excel in the 16th digit, visible only to `ROUND(…,12)`.
   - IronCalc (the CLI and the recalculation overlay) counts `TODAY` and `NOW` in the computer's
-    time zone (`today_and_now_are_in_the_given_time_zone`, `recalc.rs`).
+    time zone (`today_and_now_are_in_the_given_time_zone`, `recalc_tests.rs`).
   - IronCalc still answers `#VALUE!` for 3D
     references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
@@ -1017,8 +1017,9 @@ notice`, `names at most eight cells, then how many more`; E2E
     `print-html.ts` page.
   - Insert › Screenshot through the browser's screen capture.
   - First step (done): xlsm opens and saves as xlsm; xls, xlsb and ods open
-    as new xlsx copies (the engine's calamine converter: values, formulas and date
-    formats), so the first save asks where and the original stays as it is. `.csv`
+    as new xlsx copies (the engine's own converter: values, formulas and date formats; of
+    an xls also its cell formats, column widths, row heights, merged cells and pictures, of
+    an ods the same without pictures, with the page's margins, header and footer), so the first save asks where and the original stays as it is. `.csv`
     opens in Sheets, not Code & Text. (Where the
     office converter writes them, xls and ods now open as themselves; below.)
   - Acceptance: `xls opens as a converted workbook that saves as xlsx`,
@@ -1149,7 +1150,7 @@ a delimited warning` and the same for conditional formatting, a validation rule 
       screen does not cover the box. Cancel fails the opening with "The workbook
       conversion was cancelled." in the interface language. Where the converter cannot
       run (not deployed, the page not cross-origin isolated) the file opens through the
-      engine's calamine converter as before (values, formulas, date formats) as a new
+      engine's own converter (what it carries: above, First step) as a new
       xlsx copy, without an error, and `.xls` and `.ods` are not offered for saving. A
       converter that is only not downloaded yet, with no connection, fails the opening and
       says so (architecture.md, The converter): bare values would lose the formatting without
@@ -1436,8 +1437,7 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `xls_formulas_with_unknown_functions_or_references_past_iv65536_are_dropped`;
       `apps/sheets/tests/bridge-engine.test.ts`: `an imported ods keeps its formulas in
 Excel syntax, and they recalculate`. Left for Beta: xls formulas calamine does not
-      expose at all (most of them; values only), and ods number formats beyond dates
-      and times.
+      expose at all (most of them; values only).
     - A chart sheet (`xl/chartsheets/`) opens as a tab showing its chart, marked
       `chartSheet` in the sheet metadata. It has no cells: the grid refuses to edit
       one ("This is a chart sheet — its cells cannot be edited."), the save plan refuses
@@ -1625,9 +1625,9 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       heading letter or number, no height or width in the pages and the fit-to-page
       scale. A hidden title row does not repeat. A merge spans the rows and columns that
       are left and keeps its text when its first row or column is hidden. A chart or picture
-      over hidden rows or columns shrinks by them, and does not print when nothing else is
-      under it; it is measured again before each print, as a filter resizes none until the next
-      scroll (`ribbon-layout-page-setup.test.ts`, `charts are measured again before a print, as a
+      over hidden rows or columns shrinks by them, on the screen too, and is not there when
+      nothing else is under it; it is measured again when lines are resized, hidden, shown or
+      filtered, and before each print (`ribbon-layout-page-setup.test.ts`, `charts are measured again before a print, as a
 filter resizes none`); a picture then reads its bytes again and the print waits for them, 15
       seconds at most (`print-visuals.test.ts`, `a print waits for a picture that is still loading,
 but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `absolute`)
@@ -1638,9 +1638,12 @@ but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `a
       a save writes it as 0, also for one moved by hand. On a sheet whose lines were changed before
       it was first shown nothing is measured. Lines hidden, filtered out, inserted or given
       another size later leave it, and a move or resize by hand writes markers that give it back
-      (`kept-visual-size.test.ts`). A save does the same for one nobody moved when its lines were
-      hidden, shown, filtered or resized, and leaves every other drawing as it is
-      (`kept-size-save.test.ts`). A print area of hidden cells alone gets no page; with nothing left, Print
+      (`kept-visual-size.test.ts`). One set neither to move nor to size (`absolute`) also keeps its
+      distance from the corner of the sheet, whatever happens to the lines before it
+      (`a picture set neither to move nor to size stays where it is on the sheet`). It is measured
+      when all rows above it are loaded; until then it stands with its cell. A save does the same
+      for one nobody moved when its lines were hidden, shown, filtered or resized, and leaves every
+      other drawing as it is (`kept-size-save.test.ts`). A print area of hidden cells alone gets no page; with nothing left, Print
       says there is nothing to print, and Export HTML writes the sheet's heading without a
       table. The 50,000-cell limit counts only the cells that print, for Export HTML too. Export CSV, Export TSV and
       Save As CSV, TSV or JSON keep hidden rows and columns, as Excel's CSV does: they carry
@@ -1947,8 +1950,8 @@ user's reach the print, but not with fit to pages`.
     letter case refuses every save. Corpus: the plain save and the save of a bold A1 give
     the same results as fix/b39-integration on every refused file except the one with a
     part stored twice. Tests (`packages/xlsx-gateway/tests/non-value-saves.test.ts`), for a
-    prefixed worksheet, a `formula1` inside `mc:AlternateContent`, a worksheet comment, a
-    workbook relationship target that names no part and package relationships that name no
+    prefixed worksheet, a `formula1` inside `mc:AlternateContent`, a worksheet comment, cell
+    metadata whose target names no part and package relationships that name no
     workbook: `a plain save goes through`, `a bold A1 saves, the value kept`,
     `a value edit refuses`; and
     `a part stored twice in different letter case refuses even a plain save`,
@@ -2011,10 +2014,19 @@ user's reach the print, but not with fit to pages`.
     the relationship its own `<sheet>` names, never another relationship to the same part,
     and a part a tab names as another kind is no worksheet for any pass (Codex review 15). Sheet renames are by name by nature. Each target becomes a part path through
     `@gladoffice/platform/part-path` and is matched to a ZIP entry as Open Packaging
-    Conventions match part names, without regard to letter case. Two `officeDocument`
-    relationships, two relationships with one `Id`, a target that does not decode or
-    climbs out of the package, a missing entry or two entries that differ only in case
-    refuse the save, naming the part; no part keeps its values silently.
+    Conventions match part names, without regard to letter case. A `..` above the root is
+    dropped (RFC 3986, 5.2.4), as Office and LibreOffice read it: LibreOffice writes
+    `../customXml/item1.xml` into `_rels/.rels`, which names `/customXml/item1.xml`. So no
+    target leads out of the package. Two `officeDocument` relationships or two relationships
+    with one `Id` refuse the save. So does the relationship of the workbook, a sheet or the
+    cell metadata whose target names no part (a URL, a malformed escape), a missing entry or
+    two entries that differ only in case; no part keeps its values silently. A relationship
+    the save has no need of never refuses it, whatever its target, and is written as it
+    stands. Tests: `packages/platform/tests/part-path.test.ts` › `a step above the root is
+dropped, as RFC 3986 reads it, so no path leaves the package`;
+    `packages/xlsx-gateway/tests/workbook-parts.test.ts` › `a relationship the save does not
+need never refuses it, and stays as it is`, `a workbook, a worksheet or the cell metadata
+whose target names no part refuses`.
   - **Large worksheets (Codex review 12):** a worksheet too large to read whole (past the
     engine's 64 MiB entry limit) is saved as before this feature: the streaming planner
     writes the edited rows and the removal pass leaves the part alone, its stored values
@@ -2301,11 +2313,16 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     editor refuses the copy with the reason the save would give (`sheetCopyProblem`,
     `src/glad/sheet-copy.ts` in the gateway). A copy shows its charts, pictures and shapes once
     saved and reopened, as the file has them, and the editor says so
-    (`packages/xlsx-gateway/tests/sheet-copy.test.ts`). What the reader does not show yet, no save loses
-    (`src/glad/unread-parts.ts` in the gateway): a full list of validation rules is refused
-    for a sheet with extended (x14) rules, and a new rule that names another sheet is written
-    in the plain form
-    (`refuses to replace rules it could not show, and keeps them when rules are added`).
+    (`packages/xlsx-gateway/tests/sheet-copy.test.ts`). Validation rules in Excel's
+    extended (x14) form are shown and edited like the plain ones, and a rule that names another
+    sheet is written in that form
+    (`an extended validation rule is read, edited and read again`). A list whose source is a
+    table's column, or a name for one, shows the column's cells and is written back in the
+    file's words, so it goes on growing with the table; a list changed to other cells, or whose
+    name is gone, is written as its cells
+    (`a list that names a table column is written back by its name`). A data bar with extended
+    settings is not moved to other cells, where they would not follow
+    (`packages/xlsx-gateway/tests/linked-rules.test.ts`).
     Order of a sheet's elements: Excel repairs a sheet part whose elements stand in another
     order than the schema's, so one function (`placeSheetChild`, `src/glad/sheet-children.ts`)
     puts every new one in its place among the sheet's own, by the order table of
@@ -2579,6 +2596,123 @@ deleted with their rows are whole again after Undo`; in
   the whole app
   `a deleted row brought back by Undo saves the charts and the sheet as they were`
   (`e2e/web/sheets-undo-delete.spec.ts`).
+- **Deleted content (2026-12-24):** what a person deleted does not stay in the saved file. The
+  last step of every changed save, from the editor, the CLI, MCP and the assistant alike
+  (`dropDeleted`, `src/glad/drop-deleted.ts` in the gateway), compares the file as opened with
+  the file as planned and takes out what this save made unreachable; it never asks which
+  operation ran. A sheet copied in the same save is compared with the copy as it was made, before
+  any edit of it:
+  - a relationship whose id an attribute of its part named before and names no more (a picture
+    in a shape's fill, the address of a link on a deleted row). One that no element ever named
+    (comments, tables) counts as used. A header or footer without a picture loses
+    `legacyDrawingHF` with its drawing;
+  - a part no relationship leads to any more, with its relationships and content type: pictures,
+    a note box's picture, a deleted sheet's printer settings;
+  - shared strings no cell names any more: the item becomes empty, so no index moves and no
+    other sheet is rewritten;
+  - what another part says of a cell that was changed or deleted (Copies of cells, below);
+  - the records of a refreshed pivot table's cache, which Excel fills again on open.
+
+  What was unreachable before the save stays, and so do the shared strings and the
+  pictures in cells while a worksheet is over the browser's limit for one part (64 MB) or holds comments or CDATA. The step never
+  refuses a save: what it cannot read it leaves, and this section says so. A save that frees no
+  string does not rewrite the strings, and one that changed nothing is the same file. As in
+  Excel, a link on a cleared cell is still a link. The author of a deleted note stays in the
+  sheet's list of authors while other notes are left. Acceptance: `deleted-content.test.ts` in
+  the gateway (one save per kind of content, and all deletions in random orders),
+  `cell-copies.test.ts` and `cell-pictures.test.ts` (the table below), `deleted-content-save.test.ts` (the editor's save),
+  `sheet-deleted-content.test.ts` in the CLI (`.xlsx` and `.gladsheet`).
+
+- **Copies of cells (2026-12-24):** the format keeps copies of a cell's content outside the
+  cell, and every copy names its source. One rule holds for all (`cell-copies.ts`;
+  `cell-pictures.ts` for pictures): while the cells it names hold the same before and after the
+  save, each at its place in the reference, the copy stays byte for byte. Otherwise it goes
+  whole, and the program that opens the file makes it again from the cells. It is written
+  instead only where that is certain:
+  - the save moved no row, column or cell;
+  - the reference is one range, and the copy is one list with a place for each of its cells and
+    a point for each that holds something. Excel leaves hidden rows out of a chart's list, so
+    there a point's number does not say which cell it is;
+  - every value is of the copy's kind: text among texts, numbers among numbers. A number among
+    texts would need its format, and a result that is not known yet has no value.
+
+  Texts are never compared to find a copy: only its reference says whose copy it is. A reference
+  is read as ranges, unions and whole columns or rows of one sheet, and as a defined name for
+  such cells. Where it leads to another workbook, to `#REF!` or to a name only Excel can compute
+  (`OFFSET`), the copy is all there is and stays. A copy whose reference this save turned into
+  `#REF!`, by deleting its cells, goes with them, and so does one whose reference did not move
+  with its cells. A copy the save itself has written (the editor refreshes its charts) stays as
+  written.
+
+  A chart without its list still names its cells: Excel, LibreOffice and our editor draw it from
+  them at opening (our editor shows its placeholder for a linked title until Excel has saved the
+  file again). A program that reads only the lists, such as a file manager's preview or a script,
+  shows that series empty until then. This is the price of never keeping a deleted value.
+
+  | Copy                                                                                                                                            | Source                                 | At a save                                                                                                                                                                                                      |
+  | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | chart values, categories, names, titles, labels from cells (`strCache`, `numCache`, `dlblRangeCache`, `dlblFieldTableCache`), hidden series too | the `f` or `sqref` before it           | written, or taken out                                                                                                                                                                                          |
+  | multi-level categories (`multiLvlStrCache`), the data of the newer charts (`cx:lvl`)                                                            | the `f` before it                      | taken out whole: Excel fills them                                                                                                                                                                              |
+  | title and series names of the newer charts (`cx:v`), the places of a map chart (`geoCache`)                                                     | the `f` before it, the map's data      | written, or emptied; the places taken out                                                                                                                                                                      |
+  | text of a linked text box or shape, in a sheet or a chart, and of a linked form control                                                         | `textlink`, `FmlaTxbx`                 | written, or emptied                                                                                                                                                                                            |
+  | `display` of a link                                                                                                                             | the link's `ref`                       | written, or taken out                                                                                                                                                                                          |
+  | a table's `totalsRowLabel`                                                                                                                      | the cell of the totals row             | written, or taken out; without a totals row it is the only copy                                                                                                                                                |
+  | a table's column name                                                                                                                           | the header cell                        | written with the formulas that name it, and as `queryTableField@name` (Table headers)                                                                                                                          |
+  | a picture in a cell (`richData`, or WPS `cellimages.xml`)                                                                                       | the cell's `vm`, or its `DISPIMG` name | when no cell names it any more, its alternative text goes and a blank picture takes its place, as the lists are read by place; its file goes when nothing else shows it. Undo before the save keeps it (below) |
+  | the picture of the first sheet (`docProps/thumbnail`) and the sheet names in `app.xml`                                                          | the sheets                             | taken out with every change ([office-hidden-data.md](../office-hidden-data.md), Every changed save)                                                                                                            |
+  | a formula's result in its cell                                                                                                                  | the formula                            | taken out (Formula results)                                                                                                                                                                                    |
+  | the text box of a note's shape                                                                                                                  | the note                               | written empty with every change of notes                                                                                                                                                                       |
+  | the note that repeats a comment thread                                                                                                          | the thread                             | written (Comments)                                                                                                                                                                                             |
+
+  The grid cannot show a picture in a cell or any other rich value, so an Undo could only write
+  back what stood for it. The journal of edits therefore remembers which steps led to a cell's
+  first new value; when Undo takes one of them back, the cell is the file's again and the save
+  does not write it. This holds for every step, a cut, a sort and cells put in or taken out
+  included. Without the Undo, a cell moved by a cut, a sort or cells put in loses its picture:
+  the journal writes what the grid holds at the new place. Acceptance: `a picture in a cell: …` in
+  `undo-delete-save.test.ts`.
+
+  Copies that stay, and why:
+
+  | Copy                                                                                          | Why it stays                                                                                                                                                                                     |
+  | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+  | a chart's copy of a formula's result                                                          | the save does not know which results changed; it goes with the formula's cell                                                                                                                    |
+  | a pivot table's list of items, its captions and output                                        | a pivot table shows its source as it was until Refresh, which empties the records; items are read by place by the table, its slicers and other tables of the cache, and Excel keeps old ones too |
+  | the name a slicer or timeline gives its column                                                | read with the table's or the pivot table's column, whose name Excel matches                                                                                                                      |
+  | criteria of filters, conditional formats, validation lists, scenarios, custom and named views | settings a person made; they act on the cells and are not a copy of one                                                                                                                          |
+  | a linked picture (`cameraTool`), the preview of an embedded object                            | an image only Excel can draw; it shows other cells too, and Excel draws it again                                                                                                                 |
+  | linked data types (stocks, places) and arrays in `richData`                                   | records of an outside service that name each other by place; a workbook that holds them keeps the pictures of its cells too                                                                      |
+  | the data model (`xl/model`), ActiveX state, custom XML                                        | binary or foreign content no writer of ours reads                                                                                                                                                |
+  | values of other workbooks, real-time data, query results                                      | the source is outside the file; until Break Links                                                                                                                                                |
+  | the change history of a shared workbook (`xl/revisions`)                                      | keeping what was replaced is its purpose; Inspect Document lists it                                                                                                                              |
+
+  Not copies, though they may read like one: the constant of a defined name, the text of a header
+  or footer, and a sparkline, which has a range and no values.
+
+- **One undo step (2026-12-24):** one Undo takes back all of an edit and nothing of the
+  edit before it, and one Redo brings it again: in the grid, in the file that Save writes and
+  in what the editor keeps beside them. The grid's own changes are mutations, which its
+  history replays. Page settings, protection, allow-edit ranges, the theme, new tables and
+  PivotTables, PivotTable layouts, the rows a filter hides and the mark that the filter goes
+  to the file have none, so the code that changes them runs in `inOneStep`
+  (`undo-batch.ts`): the state is read before and after, and what differs, value by value,
+  goes to the end of the edit's step, or is the step when the grid changed nothing. It is put
+  back after the mutations, so it stands over what they calculate on the way. The commands of
+  the grid's own menu that change a filter (filter commands, inserted and deleted rows and
+  columns, a moved block, a deleted sheet) are read the same way where they run
+  (`app/sheet-listeners.ts`), and a paste where the clipboard has been read
+  (`clipboard-anchor-tile.ts`). What was not changed is not in the step: a zoom, Show Formulas
+  and Headings are display preferences and no steps, and outlive the Undo of the print setting
+  before them; hidden rows that only moved with inserted or deleted ones are left to the
+  grid's own Undo, which moves them back with those that loaded since. The step is held by its
+  entry of the grid's history and goes with it. What loads from the file, or a person does,
+  while an assistant's run waits is not read into the run's step by it; a person's own edit in
+  that time shares the step, as its cells do, and after a person's Undo in that time, which
+  takes back the run so far, the rest of the run is a step of its own. Links, cell
+  protection, sparklines, charts, slicer and timeline panels and row and column groups put
+  themselves back, in the same step. Not right yet: Undo of a row height or column width
+  saves a fixed size where the file had none. Acceptance: `undo-steps.test.ts`, which compares
+  the saved file for each edit after Undo, Redo and Undo, and `pivot-dialog-panels.test.ts`.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an
@@ -2838,6 +2972,28 @@ saves its drawing and undoes`;
   `a thread and its replies follow the cell of its note`,
   `notes that only moved keep their fonts, their box and that they are shown`,
   `a removed note goes with its box and leaves the other one as it was`.
+- **Filters.** The grid shows a filter's values and conditions. A criterion of the file it has no
+  form for (date groups, top 10, dynamic, colour and icon ones) stays in the grid's filter as the file
+  writes it, with its column. Setting or clearing that column's filter, clearing the whole filter or
+  taking it off removes it, and Undo brings it back; until then every save writes it. The filter
+  panel shows such a column with every value ticked; OK with all of them ticked leaves the criterion
+  (`filter-panel.ts`; `filter-panel.test.ts`:
+  `OK without a change keeps a top 10 of the file, Clear takes it away`). The rows the
+  file hides stand until a filter is set, cleared, applied again or moved; from then on each
+  column's test is asked of the cell's present value, and a row is hidden when one says no
+  (`file-criteria.ts`). A date group, a month and a quarter compare the parts of the date (from 1904
+  where the workbook counts so), and a listed number is found in the
+  notation of whoever saved the file (`4,00` is `4.00`). A condition such as greater than "Apple"
+  compares texts in the order Sort has (Region formats); Univer lets none through. Top 10, averages and
+  spans such as this week keep the limits the file holds: a changed cell or another column does not
+  count them again, and neither does applying the filter again. Rows hidden by a colour, icon or
+  unknown criterion are shown at that first change, while the criterion stays in the file, where
+  Excel applies it again. A row hidden by hand stays hidden when the filter changes, moves, is taken
+  off or goes with its header. The sort and the hidden buttons are kept by the save, while a filter
+  covers the same cells (`keepFilterParts`), also when it was dragged elsewhere with them: one taken
+  off and set again over the same cells has them back, though neither hides a row. A table's filter cannot
+  be changed in the editor. Acceptance: `filter-kept-criteria.test.ts`; Rust:
+  `a_filters_unshown_criteria_come_as_the_file_writes_them`.
 - **What moves with rows and columns.** A conditional format, validation, note, filter or
   name of the file stays the file's until the user edits it: rows or columns inserted, deleted
   or dragged are no edit of it. The save moves the file's own (its formulas, Excel 2010 rules,

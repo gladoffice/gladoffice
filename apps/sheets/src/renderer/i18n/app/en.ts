@@ -192,7 +192,7 @@ export const en = {
   appOpenWorkbookFirst: 'Open a workbook first.',
   appOpenXlsxFirst: 'Open an XLSX file first.',
   appPivotCreated:
-    'PivotTable created at {cell} — written into the file on save; save to enable slicers, timelines, and refresh.',
+    'PivotTable created at {cell}. To edit or refresh it or to add slicers and timelines, save the workbook and open it again.',
   appPivotCreateFailed: 'Failed to create the PivotTable.',
   appPutCursorInPivot: 'Place the cursor inside the output of the PivotTable you want to edit.',
   appPivotNoCacheDef: 'This PivotTable has no cache definition and cannot be edited.',
@@ -339,6 +339,12 @@ export const en = {
   appDvListFromRange: 'List (from range {range})',
   appDvListTooLong:
     'The choices hold more than {max} characters together, which Excel does not open. Put them in cells and choose that range.',
+  appDvListChoice:
+    'In an Excel list, a choice cannot hold a comma or start with =. Put the choices in cells and choose that range.',
+  appDvListLeftOut:
+    'Excel cannot hold the choices of these dropdown lists, so the saved file has none there: {places}. Put the choices in cells and choose that range.',
+  appDvMultipleSaved:
+    'An Excel list takes one choice for a cell, so these were saved as ordinary dropdown lists: {places}.',
   appDvMessageTooLong: 'The message can hold {max} characters, as in Excel. The rest is not kept.',
   appRuleBrokenRef: 'Broken reference (#REF!) — this rule can never apply',
   appApplyTxFailed: 'Unable to apply the transaction.',
@@ -367,7 +373,7 @@ export const en = {
   appPictureInserted: 'Image inserted — written into the file on save (⌘S).',
   appTableNeedsRows: 'A table needs a header row plus at least one data row.',
   appTableTooWide: 'A table can span at most 1,000 columns.',
-  appTableNameUsed: 'Table name "{name}" was already used this session.',
+  appTableNameUsed: 'There is already a table or name called "{name}" in this workbook.',
   appTableOverlapsSession: 'The range overlaps table "{name}" created this session.',
   appTableOverlapsFilter:
     "The range overlaps the sheet's auto-filter ({range}) — turn the filter off first; the table brings its own filter buttons.",
@@ -391,7 +397,7 @@ export const en = {
     'The PivotTable would overlap its source data. Choose another destination cell.',
   appPivotOverlapExisting: 'The pivot output would overlap an existing pivot on the target sheet.',
   appPivotOverlapSession: 'The pivot output would overlap pivot "{name}" created this session.',
-  appPivotNameUsed: 'Pivot name "{name}" was already used this session.',
+  appPivotNameUsed: 'There is already a PivotTable called "{name}" in this workbook.',
   appActiveCellFallback: 'the active cell',
   appFormulaStartsEquals: 'A formula starts with "=".',
   appUnbalancedParens: 'Unbalanced parentheses — finish the arguments.',
@@ -620,10 +626,6 @@ export const en = {
     'The workbook was not saved, as an Excel file cannot hold what is at {place}. Change or undo that, then save again.',
   appCfRuleUnsaveable:
     'This conditional formatting rule cannot be saved to xlsx — switch to another rule type.',
-  appSaveErrX14Dv:
-    'This sheet has extended (x14) data validation; editing its validation rules is not supported yet.',
-  appSaveErrMultiSelectList:
-    'Multi-select list validation cannot be saved to xlsx — delete the rule before saving.',
   appSaveErrX14Cf:
     'This range has extended (x14) conditional formatting and cannot be modified yet.',
   appSaveErrPivotWithSheetOps:

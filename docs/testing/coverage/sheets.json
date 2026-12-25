@@ -1206,7 +1206,6 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/ribbon-loaded-structure.test.ts › sheet-protect protects the ACTIVE sheet for the save and a second click takes it back",
-        "apps/sheets/tests/protect-sheet-undo.test.ts › allow is recorded for the save and undone",
         "apps/sheets/tests/protect-sheet-save.test.ts › a save writes the permissions of protectSheet beside those the dialog starts with"
       ],
       "status": "covered"
@@ -5171,7 +5170,7 @@
       "tests": [
         "apps/sheets/tests/chrome-a11y.test.ts › the checklist still toggles the aggregates",
         "apps/sheets/tests/status-bar-stats.test.ts › toggles a function on and off, keeping canonical order",
-        "apps/sheets/tests/status-bar-stats.test.ts › filters upstream values to the ticked functions and keeps the pattern"
+        "apps/sheets/tests/status-bar-stats.test.ts › three numbers show the ticked statistics, whichever they are"
       ],
       "status": "covered"
     },

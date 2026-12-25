@@ -2,7 +2,7 @@
 /**
  * Sheets writes no workbook a fresh open would refuse (docs/spec/architecture.md, ZIP gate):
  * the bytes every save writes, recovery copies included, are held to the open's file, declared
- * expanded and part-count limits (native/xlsx-engine/src/browser.rs, archive.rs) after every
+ * expanded and part-count limits (native/xlsx-engine/src/glad/browser.rs, archive.rs) after every
  * step that can grow them (repair, macro removal, Document Properties, a format conversion).
  * Loaded with the save path.
  */
