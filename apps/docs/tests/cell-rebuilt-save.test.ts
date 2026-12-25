@@ -10,6 +10,7 @@ import {
   insertRowsOrColumns,
   splitTableAtSelection,
 } from '@gladoffice/docs-core/editor/table-ops'
+import { insertTableAt } from '../src/renderer/insert-actions'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
 import { NodeSelection } from '@tiptap/pm/state'
@@ -62,11 +63,38 @@ const holds = async ({ save }: File) => {
   return xml
 }
 
+it('a drop cap and a new nested table leave all the cell holds', async () => {
+  const file = await held()
+  setBlock(file, 'Words', DROP)
+  expect((await file.save()).xml).toContain(
+    HELD.replace(
+      '<w:p>',
+      '<w:p><w:pPr><w:framePr w:dropCap="drop" w:lines="3" w:wrap="around" w:vAnchor="text" w:hAnchor="text"/></w:pPr>',
+    ),
+  )
+  setBlock(file, 'Words', { dropCap: null })
+  caret(file, 'Words')
+  insertTableAt(file.editor, 1, 2)
+  const xml = await holds(file)
+  expect(xml.split(HELD)[1]).toMatch(/^<w:tbl>.*?<\/w:tbl><w:p><\/w:p><\/w:tc>/)
+  expect(xml).toContain(NEIGHBOUR)
+  // between the paragraphs, beside a table the cell had
+  const cell = p(run('Before') + box('Boxed')) + inner('Inner') + p(run('After'))
+  const both = await edit(await buildDocx({ bodyXml: table(cell) }))
+  const { state, view } = both.editor
+  const at = both.at('docNestedTable')[0]!
+  const [model, place] = [{ rows: [[{ paras: ['New'] }]] }, null]
+  const node = state.schema.nodes.docNestedTable!.create({ model, place })
+  view.dispatch(state.tr.insert(at + 1, node).insert(at, node))
+  const words = (await both.save()).xml.match(/<w:t[ >][^<]+/g)!.map((t) => t.replace(/.*>/, ''))
+  expect(words).toEqual(['Before', 'Boxed', 'New', 'Inner', 'New', 'After'])
+})
+
 it('a cell that must be generated leaves the other cells of its row as read', async () => {
   const file = await held()
-  setBlock(file, 'Edited', DROP)
+  setBlock(file, 'Edited', { textDirection: 'tbRl' })
   const xml = await holds(file)
-  expect(xml).toContain('w:dropCap="drop"')
+  expect(xml).toContain('<w:textDirection w:val="tbRl"/>')
   expect(xml).toContain(NEIGHBOUR)
 })
 
@@ -230,7 +258,11 @@ const CELL = (text: string) => `<w:tc>${p(run(text))}</w:tc>`
 it('the controls around rows and around cells stay when the table is written again', async () => {
   const body =
     ROW(CELL('Head'), CELL('Top')) +
-    CONTROL(1, CONTROL(2, ROW(CELL('One'), CONTROL(3, CELL('Two')))) + CONTROL(4, ROW(CELL('Three'), CELL('Four')))) +
+    CONTROL(
+      1,
+      CONTROL(2, ROW(CELL('One'), CONTROL(3, CELL('Two')))) +
+        CONTROL(4, ROW(CELL('Three'), CELL('Four'))),
+    ) +
     ROW(CELL('Foot'), CELL('Low'))
   /** the words of the saved file, a control as its number and brackets */
   const after = async (words: string, ...commands: Command[]) => {
@@ -248,7 +280,9 @@ it('the controls around rows and around cells stay when the table is written aga
       .replace('End', '')
   }
   const right = insertRowsOrColumns(1, 'right', 900)
-  expect(await after('Head', right)).toBe('Head  Top /1(2(One  3(Two )/)4(Three  Four /))Foot  Low /')
+  expect(await after('Head', right)).toBe(
+    'Head  Top /1(2(One  3(Two )/)4(Three  Four /))Foot  Low /',
+  )
   expect(await after('Two', deleteColumn)).toBe('Head /1(2(One /)4(Three /))Foot /')
   expect(await after('One', insertRowsOrColumns(1, 'below', 900))).toBe(
     'Head Top /1(2(One 3(Two )/)  /4(Three Four /))Foot Low /',

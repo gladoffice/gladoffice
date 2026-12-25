@@ -64,7 +64,7 @@ rules those cases hold:
 - A content control (or custom XML) inside a table cell is never dropped silently. Text
   edits, paragraph splits and a paragraph's style, list and other settings are patched
   in place, also while other rows are inserted, deleted or moved; a change the save can only
-  write by building the row again (a drop cap, another number of cells) would lose the control, so the save is refused
+  write by building the row again (text turned in a frame, another number of cells) would lose the control, so the save is refused
   with a reason (`appDocsCellControlMoved`) and writes nothing. Deleting a whole row is
   allowed, and takes that row's controls only.
   - `a row edited while another is deleted keeps its control and its bytes`
@@ -442,19 +442,21 @@ engine.
   exactly as they were read. A row knows the opened row it was read as (`rowSource`); its
   edited cells are patched in that row's XML. The patch names the paragraph attributes it
   writes (its style, list, alignment, spacing, indents, tabs, borders, shading, page flags and its
-  tracked change); a row where any other one changed (a drop cap, one added to the schema later), or
+  tracked change); a row where any other one changed (one added to the schema later), or
   its structure, is generated: its properties from the model, but what a cell holds still from the
   cell's own bytes, patched, wherever the cell stands now (`cellPlace`,
   `packages/docs-core/src/editor/convert/cell-writer.ts`), so its text boxes, charts, bookmarks and
   controls stay. It holds for a column added or taken out, a cell split, a table split in two and a
   row the assistant wrote again. A merged cell knows every cell it is made of (`cellMerged`,
   `packages/docs-core/src/editor/merged-cells.ts`) and is written as their content one after the
-  other, as if the file had them in one cell; the assistant's merge too. Only a cell that itself
-  holds what no patch writes (a drop cap, a nested table from elsewhere or with other rows) is
-  generated whole, and loses what the editor does not write. Where it would drop a content control,
-  the save is refused. A control around rows or around cells stays around those of them that still
+  other, as if the file had them in one cell; the assistant's merge too. A nested
+  table from elsewhere, or with other rows, is put between the cell's own paragraphs
+  (`withTables`, `packages/docx-engine/src/glad/nested-tables.ts`). Only a cell that itself holds what
+  no patch writes (text turned in a frame) is generated whole, and loses what the editor does not
+  write. Where it would drop a content control, the save is refused. A control around rows or around cells stays around those of them that still
   stand together (`controlsAround`, `packages/docx-engine/src/glad/rows.ts`).
-  - `a cell that must be generated leaves the other cells of its row as read` (`cell-rebuilt-save.test.ts`, as those below)
+  - `a drop cap and a new nested table leave all the cell holds` (`cell-rebuilt-save.test.ts`, as those below)
+  - `a cell that must be generated leaves the other cells of its row as read`
   - `a column added on the left keeps what the cells hold, and an edit beside it`, and on the right
   - `a column deleted, a cell filled and a row made higher keep what the other cells hold`
   - `a cell split in two keeps its content in the first`

@@ -4,10 +4,12 @@
 // Writer hygiene).
 import {
   controlsAround,
+  generateTableModelXml,
   patchTableCellTexts,
   tableCellContents,
   unwrapBlockRevision,
   withControlsAround,
+  withTables,
   type Block,
   type TableCell,
   type TableModel,
@@ -162,10 +164,27 @@ export function cellWriter(
     const fail = () => void (isWritten = false)
     const alone = (one: TableCell): TableModel => ({ rows: [[{ ...one, vMerge: undefined }]] })
     const table = alone(was.model)
-    const texts = tableTextsPatchFromModel(alone(cell), { ...was.block, table }, fail, [0])
+    // a nested table the cell was not opened with, or whose rows are others, is put in after
+    const { nestedTables = [], nestedTableAnchors = [] } = cell
+    const opened = new Set(was.model.nestedTables?.map(({ place }) => place))
+    const isOwn = ({ place, xml }: TableModel) =>
+      xml !== undefined && !!place && opened.delete(place)
+    const stays = nestedTables.map(isOwn)
+    const added = nestedTables.flatMap((nested, i) => {
+      const xml = nested.xml ?? generateTableModelXml(nested)
+      const at = nestedTableAnchors[i]! + stays.slice(0, i).filter(Boolean).length
+      return stays[i] ? [] : [{ at, xml }]
+    })
+    const own = {
+      ...cell,
+      nestedTables: nestedTables.filter((_, i) => stays[i]),
+      nestedTableAnchors: nestedTableAnchors.filter((_, i) => stays[i]),
+    }
+    const texts = tableTextsPatchFromModel(alone(own), { ...was.block, table }, fail, [0])
     const row = `<w:tr><w:tc>${was.content}</w:tc></w:tr>`
     const xml = texts ? patchTableCellTexts(row, texts, table, fail) : row
-    return isWritten ? tableCellContents(xml)[0]?.[0] : undefined
+    const content = isWritten ? tableCellContents(xml)[0]?.[0] : undefined
+    return content && withTables(content, added)
   }
 
   const around = new Map<Block, ReturnType<typeof controlsAround>>()
@@ -187,12 +206,10 @@ export function cellWriter(
         const own = sources[r]
         if (own == null || model.keepRows?.[r] != null || !cells[own]?.length) return row
         const live = shown(model.rows[r])
-        const from = model.rows[r]!
-          .filter((cell) => !cell.gridGap)
-          .map((cell) => {
-            const at = opened[r]![live.indexOf(cell)]?.at
-            return at?.row === own ? at.cell : null
-          })
+        const from = model.rows[r]!.filter((cell) => !cell.gridGap).map((cell) => {
+          const at = opened[r]![live.indexOf(cell)]?.at
+          return at?.row === own ? at.cell : null
+        })
         return withControlsAround(row, 'tc', from, cells[own]!, placed)
       }
       return withControlsAround(xml, 'tr', sources, rows, placed, withCells)
