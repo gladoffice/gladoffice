@@ -243,6 +243,7 @@ function noteRunXml(run: NoteRun): string {
   if (run.italic) props.push('<w:i/>')
   if (run.underline) props.push('<w:u w:val="single"/>')
   if (run.strike) props.push('<w:strike/>')
+  if (run.hidden) props.push('<w:vanish/>')
   if (run.color) props.push(`<w:color w:val="${escapeXmlAttr(run.color)}"/>`)
   if (run.sizeHalfPoints) {
     props.push(`<w:sz w:val="${run.sizeHalfPoints}"/><w:szCs w:val="${run.sizeHalfPoints}"/>`)

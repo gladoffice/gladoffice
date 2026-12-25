@@ -342,6 +342,9 @@ document through its editor, which puts the selection back with it`
   page's footnotes are drawn at its bottom like on any other page, inside the in-table page
   gap. They are not moved to the end of the document (`form_footnotes`: the note referenced
   in the first table printed after the last page's text, Word draws it on page 1).
+- **Hidden words.** Hidden text in a note (`w:vanish`, its style's included) is not drawn and takes
+  no room, on the pages, in Print Preview and in the PDF, as in the body. The note's editable text
+  holds it, and a copied note keeps it hidden.
 - **Tracked deletions.** A note whose text is a tracked deletion (`w:delText`, its reference
   deleted with it) is not an empty entry: its text is shown struck through, as Word's
   markup view does; the note's editable text holds the live text only.
@@ -349,6 +352,7 @@ document through its editor, which puts the selection back with it`
 Tests:
 
 - `packages/docx-engine/tests/note-styles.test.ts`:
+  `a hidden run of a note is marked, and a rebuilt note keeps it hidden`,
   `a note run takes its character style (Hyperlink is underlined and blue)`,
   `a run's own properties win over its character style`,
   `a note keeps the direct indent of its paragraph`,
@@ -372,7 +376,8 @@ cannot fit above footnotes`
   `a mark deleted by hand moves the later ones up, and one Undo puts all back`,
   `a new note keeps the start number and the restart of each section`,
   `a note marked in a block that is drawn as read is counted`
-- `apps/docs/tests/note-indent.test.ts`: `a note entry draws its hanging indent`,
+- `apps/docs/tests/note-indent.test.ts`: `a note does not draw its hidden words`,
+  `a note entry draws its hanging indent`,
   `an empty note entry keeps its line`
 - `apps/docs/tests/last-page-footnotes.test.ts`:
   `the last page's footnote area ends at the bottom margin line`,

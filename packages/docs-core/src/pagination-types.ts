@@ -572,6 +572,8 @@ export interface PageNoteItem {
       strike?: boolean
       /** a tracked deletion: drawn struck through */
       del?: object
+      /** hidden text: not drawn */
+      hidden?: true
       color?: string
       sizeHalfPoints?: number
       fontAscii?: string

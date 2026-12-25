@@ -55,6 +55,7 @@ import type { HfView } from './doc-state'
 import { paraPaginationMeta, tableBreakBefore } from '@gladoffice/docs-core/editor/para-flags'
 import { createNoteMarks } from './note-marks'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
+import { shownNoteText } from '@gladoffice/docs-core/editor/left-out'
 import type { PaginationContext } from './pagination-controller'
 import { sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import type { DocumentPanels } from './document-panels.svelte'
@@ -607,7 +608,7 @@ export function createDocumentLayout(
           out[page]?.push({
             no: noOf.get(id) ?? 0,
             id,
-            text: fn.text,
+            text: shownNoteText(fn),
             ...(fn.richParas ? { richParas: fn.richParas } : {}),
             ...(fn.noRefMark ? { noRefMark: true as const } : {}),
             height: info.height,
@@ -636,7 +637,7 @@ export function createDocumentLayout(
         return {
           no,
           id: n.id,
-          text: n.text,
+          text: shownNoteText(n),
           ...(n.richParas ? { richParas: n.richParas } : {}),
           ...(n.noRefMark ? { noRefMark: true as const } : {}),
           height: info.height,

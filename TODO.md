@@ -100,7 +100,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Track Changes records no marks for some cell, row and block edits, emptied section paragraphs and property changes; tracked AI rewrites record no paragraph marks
     - [ ] Rejecting only my changes can lose another author's pending paragraph format: one record is kept per paragraph
     - [ ] Update Table ignores \b and \n until Word refreshes the fields (references.ts, tocSources)
-    - [ ] The page and PDF draw a note's hidden words
     - [x] Pasted tables lose content controls in their cells (paste-word.ts) — done, 600f96296a
     - [ ] Pictures pasted from Word into a text box are left out, with a notice
     - [x] A content control in a table is lost in a rare row edit (save-plan.ts, keepRows)

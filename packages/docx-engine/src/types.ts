@@ -1565,6 +1565,8 @@ export interface NoteRun {
   ins?: RevisionInfo
   /** run is inside a w:del (tracked deletion; text came from w:delText) */
   del?: RevisionInfo
+  /** hidden text (w:vanish, its style's included): kept, never drawn */
+  hidden?: true
   /** w:vertAlign through the run's whole chain (a "(1)" mark's brackets wear the reference style) */
   vertAlign?: 'superscript' | 'subscript'
   /** stands for the note's own number where the file puts it after other text (text is '') */

@@ -254,6 +254,8 @@ export interface NoteRunMetrics {
   italic?: boolean
   /** direct Latin font of the run */
   fontAscii?: string
+  /** hidden text takes no room */
+  hidden?: true
 }
 
 /**
@@ -265,7 +267,7 @@ export interface NoteRunMetrics {
 export function noteRunStyle(
   richParas: NoteRunMetrics[][] | undefined,
 ): Pick<NoteStyleOpts, 'fontFamily' | 'sizeHalfPoints'> {
-  const runs = richParas?.[0]?.filter((r) => r.text.trim()) ?? []
+  const runs = richParas?.[0]?.filter((r) => r.text.trim() && !r.hidden) ?? []
   if (runs.length === 0) return {}
   const font = runs.find((r) => r.fontAscii)?.fontAscii
   const size = Math.max(0, ...runs.map((r) => r.sizeHalfPoints ?? 0))
@@ -290,7 +292,7 @@ export function estimateFootnoteHeight(
   let total = 0
   for (const runs of paras) {
     const nonEmpty = runs
-      .filter((r) => r.text)
+      .filter((r) => r.text && !r.hidden)
       .map(({ fontAscii, ...r }) => (fontAscii ? { ...r, fontFamily: fontAscii } : r))
     total += computeLineMetrics({
       runs: nonEmpty,
