@@ -620,9 +620,9 @@ export function queueSparklineInstall(
         })),
     ]
     // In-cell rich-value pictures share the per-cell float DOM lifecycle.
-    const cellImages = sheetMeta?.cellImages ?? []
     sparklineDisposablesRef.current = []
-    if (sparklines.length === 0 && cellImages.length === 0) return
+    const hasPictures = state.file.sheets.some((sheet) => sheet.cellImages.length > 0)
+    if (sparklines.length === 0 && !hasPictures) return
     // their code loads with the other visuals (editors.md, Sheets chrome, First open)
     const visuals = loadedWorkbookVisuals()
     if (!visuals) {
@@ -640,9 +640,12 @@ export function queueSparklineInstall(
     }
     sparklineDisposablesRef.current = [
       ...(sparklines.length === 0 ? [] : visuals.installSparklines(runtime, sparklines, sheetId)),
-      ...(cellImages.length === 0
-        ? []
-        : visuals.installCellImages(runtime, state.file.sessionId, cellImages, sheetId)),
+      ...visuals.installCellImages(
+        runtime,
+        state.file.sessionId,
+        hasPictures ? visuals.cellImagesNow(state, sheetId) : [],
+        sheetId,
+      ),
     ]
   }, 100)
 }

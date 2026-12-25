@@ -2737,13 +2737,14 @@ deleted with their rows are whole again after Undo`; in
   | the text box of a note's shape                                                                                                                  | the note                               | written empty with every change of notes                                                                                                                                                                       |
   | the note that repeats a comment thread                                                                                                          | the thread                             | written (Comments)                                                                                                                                                                                             |
 
-  The grid cannot show a picture in a cell or any other rich value, so an Undo could only write
+  The grid has no value for a picture in a cell or any other rich value, so an Undo could only write
   back what stood for it. The journal of edits therefore remembers which steps led to a cell's
   first new value; when Undo takes one of them back, the cell is the file's again and the save
   does not write it. This holds for every step, a cut, a sort and cells put in or taken out
-  included. Without the Undo, a cell moved by a cut, a sort or cells put in loses its picture:
-  the journal writes what the grid holds at the new place. Acceptance: `a picture in a cell: …` in
-  `undo-delete-save.test.ts`.
+  included. A cell that moves takes its picture along: the save moves the file's own cell, and the
+  screen draws the picture where the same moves take it, and not on a cell with a new value.
+  Acceptance: `a picture in a cell: …` and `a picture in a cell, …: the screen and the save have
+it where the cell is` in `undo-delete-save.test.ts`.
 
   Copies that stay, and why:
 

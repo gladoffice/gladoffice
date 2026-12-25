@@ -28,6 +28,9 @@ import {
   toSavePageSetupStates,
   toSaveStructuralOps,
 } from '../src/renderer/edit-journal'
+import { recordCellsMoved } from '../src/renderer/range-move'
+import { cellImagesNow } from '../src/renderer/workbook-visuals/cell-images-now'
+import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { cleanSaveProblems, parts, save, saveRequest } from './helpers/browser-save'
 import { InProcessWorker } from './helpers/in-process-worker'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
@@ -454,3 +457,53 @@ it.each<[string, (() => unknown)[], boolean]>([
   expect(text.includes('TKcellpictureKT')).toBe(kept)
   expect(/<c r="A30"[^>]* vm="1"/.test(text)).toBe(kept)
 })
+
+it.each<[string, () => unknown, string, boolean]>([
+  [
+    'cut and pasted',
+    () => moveCells('move-range', { fromRange: at(29, 0), toRange: at(29, 6) }),
+    'G30',
+    true,
+  ],
+  [
+    'a cell put in above',
+    () => moveCells('insert-range-move-down', { range: at(27, 0) }),
+    'A31',
+    true,
+  ],
+  ['a row put in above', () => insert(1, 1), 'A31', true],
+  [
+    'sorted',
+    () => {
+      // the mark a sort leaves: row 30 comes first
+      const { rangeType: _, ...cell } = at(27, 0)
+      const op = { kind: 'sort-rows', area: { ...cell, endRow: 29 }, rows: [29, 27, 28] } as const
+      recordCellsMoved(f.runtime, f.state, {
+        unitId: f.workbook.getId(),
+        subUnitId: 'data',
+        op,
+      })
+    },
+    'A28',
+    true,
+  ],
+  ['cleared', () => f.sheet().getRange('A30').clearContent(), 'A30', false],
+])(
+  'a picture in a cell, %s: the screen and the save have it where the cell is',
+  async (_name, step, place, stays) => {
+    f.state.file.sheets[0]!.cellImages.push({ id: 'image', row: 29, column: 0 })
+    f.sheet().getRange('J30').setValue('kept')
+    await settle()
+    await step()
+    await settle()
+    const { row, column } = parseAddress(place)
+    const shown = () => cellImagesNow(f.state, 'data')
+    expect(shown()).toEqual(stays ? [{ id: 'image', row, column }] : [])
+    const file = parts(await saved('picture.xlsx', await withCellPicture()))
+    const sheet = new TextDecoder().decode(file['xl/worksheets/sheet1.xml'])
+    expect(new RegExp(`<c r="${place}"[^>]* vm="1"`).test(sheet)).toBe(stays)
+    if (_name === 'sorted') return
+    await undo()
+    expect(shown()).toEqual([{ id: 'image', row: 29, column: 0 }])
+  },
+)

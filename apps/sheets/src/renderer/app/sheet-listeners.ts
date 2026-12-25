@@ -177,6 +177,14 @@ export function installJournalListener(deps: JournalListenerDeps) {
   const restore = () => (restoring?.step === topStep() ? restoring : undefined)
   const report = (state: LazyWorkbookState, event: GridChange) =>
     setPendingEdits(journalSize(state.editJournal), placeOf(runtime, event))
+  /** sparklines read the grid's values, a picture in a cell goes where the cell goes */
+  const redrawCellVisuals = ({ editJournal, file }: LazyWorkbookState) => {
+    if (
+      editJournal.sparklineAdds.length > 0 ||
+      file.sheets.some((sheet) => sheet.sparklines.length > 0 || sheet.cellImages.length > 0)
+    )
+      queueSparklineInstall(runtime, lazyWorkbookRef, sparklineDisposablesRef, sparklineTimerRef)
+  }
   /** between the mark that cells will be inserted or deleted and the one that they were */
   let movingCells = false
   installFilterRows(runtime, lazyWorkbookRef)
@@ -334,7 +342,10 @@ export function installJournalListener(deps: JournalListenerDeps) {
       movingCells = !moved.op
       for (const [sheetId, bounds] of recordCellsMoved(runtime, state, moved))
         queueChartDataSync(sheetId, bounds)
-      if (moved.op) refreshLazyVisuals(state)
+      if (moved.op) {
+        refreshLazyVisuals(state)
+        redrawCellVisuals(state)
+      }
       dragFilters(state, moved)
       report(state, event)
       queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
@@ -522,6 +533,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         )
       })
       refreshLazyVisuals(state)
+      redrawCellVisuals(state)
       moveFilters(state, structuralSheetId, structuralOp)
       // Allow-edit ranges are kept in screen space; the page-break
       // overlay's boundaries moved with the rows/columns too.
@@ -620,13 +632,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         startColumn: Math.min(...valueEntries.map((entry) => entry.column)),
         endColumn: Math.max(...valueEntries.map((entry) => entry.column)),
       })
-      // Sparkline values read live from the grid — re-render them too.
-      if (
-        state.editJournal.sparklineAdds.length > 0 ||
-        state.file.sheets.some((sheet) => sheet.sparklines.length > 0)
-      ) {
-        queueSparklineInstall(runtime, lazyWorkbookRef, sparklineDisposablesRef, sparklineTimerRef)
-      }
+      redrawCellVisuals(state)
     }
     if (
       !state.formulaMode &&
