@@ -195,6 +195,7 @@
     <strong>{t('appTitle')}</strong>
     <input
       type="text"
+      aria-label={t('appTitle')}
       value={chart.title}
       maxlength={255}
       onblur={(event) =>

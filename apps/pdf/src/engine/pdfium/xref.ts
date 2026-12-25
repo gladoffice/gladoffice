@@ -11,6 +11,16 @@ import { concatBytes } from '../text/pdfdoc/bytes';
 const td = new TextDecoder('latin1');
 const te = new TextEncoder();
 
+/** Whether the newest cross-reference is a stream or, as Word writes it, names one. */
+export function hasPackedObjects(bytes: Uint8Array): boolean {
+  const tail = td.decode(bytes.subarray(-1024));
+  const start = /startxref\s+(\d+)\s(?![^]*startxref)/.exec(tail);
+  if (!start) return false;
+  if (/\/XRefStm\s+\d/.test(tail)) return true;
+  const at = Number(start[1]);
+  return /^\s*\d+\s+\d+\s+obj\b/.test(td.decode(bytes.subarray(at, at + 32)));
+}
+
 /**
  * Fill the holes of the only cross-reference table of a fully rewritten file
  * with free entries. Incremental updates (a trailer with /Prev), cross-reference

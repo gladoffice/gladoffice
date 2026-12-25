@@ -47,9 +47,11 @@ editor yet" state disappears for these editors because the handle now has a surf
   properties OK ([document-info.md](document-info.md), Agents). Each domain's read gives
   the Info.
 - Generic catalog helpers (`signatureOf`, `didYouMean`, `compactSchema`,
-  `opsSchemaFromCatalog` for schema catalogs, the op failure shape) live in
-  `packages/platform/src/op-catalog.ts`, a subpath export that the shell index does
-  not re-export.
+  `opsSchemaFromCatalog` for schema catalogs, the op failure shape) come from
+  `@gladoffice/platform/op-catalog`, a subpath export that the shell index does
+  not re-export. What running an op needs (its refusal, the unknown-field check, the typo
+  suggestion) is in `op-check.ts`; the tool schemas and guides stay in `op-catalog.ts`, which
+  loads with the agent surface, not with an editor's first open.
 - The template validator's pure rules live in
   `packages/artboard/src/template-rules/validate-rules.mjs`; `validate-core.mjs` adds the Node
   catalog loader and template-asset checks. The browser catalog takes the
@@ -150,6 +152,9 @@ budget, MCP coverage below).
   Music's reference mix, Code's encoding and line endings, the video viewer's Save frame and
   marks, Batch convert and hidden data in the in-app agent). Every key must name a command of
   its coverage map. The list only grows by an owner decision (Only shrinks, below).
+- **Not run** (`notRun`): an op of the PowerPoint engine that every surface refuses, with its
+  reason. `setRedaction` only marks a picture as hidden from GenOffice's assistant and leaves it
+  in the file, which people would take for a real redaction.
 - **Twins** (`same`): an in-app name mapped to the headless tool or op that does its job
   (`get_document_context` → `docs_read`), or `n/a: <why>` when the job has no meaning on a
   file (the user's selection, the editor's view, the app's web search). A twin that is an
@@ -180,6 +185,7 @@ Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `every conversion-table target has a CLI route or is a listed gap`,
 `every twin is a headless tool or op, and every listed gap is still a gap`,
 `every op an apply refuses is a listed gap, and every listed one is still refused`,
+`an engine op that no surface runs is in no catalogue, and its apply refuses it`,
 `every headless op is in the in-app assistant or a listed app gap`,
 `every command no AI surface offers names a command of the coverage map`,
 `a twin is one of the domain's own tools or a shared one`,
@@ -662,7 +668,7 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   (`OpContext.paraIdOf`, from the parsed blocks); a host without the file refuses an id
   target and says to use `blockIndexes`.
 - **Save.** A save that writes the body (any change; an unchanged document keeps its
-  bytes) gives every body paragraph without a `w14:paraId` one, as Word does on its first
+  bytes) in Docs, the CLI and the Markdown export (`SaveOptions.paraIds`) gives every body paragraph without a `w14:paraId` one, as Word does on its first
   save: 8 upper-case hex digits, above 0 and below 0x80000000, unique among the part's
   paragraph ids and the comments' ids. They are derived from the paragraph's place and
   XML (the same save gives the same bytes). The part's root declares `w14` (and `mc`,
@@ -682,16 +688,23 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   to the index the block has when the op runs; an unknown id is `target_not_found`.
 - **Read.** A picture block in `docs read` carries `picture: {widthPx, heightPx, wrap,
 alt?}` (`wrap` in insertPicture's names, `inline` when it is in line with the text).
+- **Fields.** `docs read --fields` (MCP `fields`) lists the body's fields by block. One that spans
+  blocks, such as a table of contents, is one entry with `blockIndex` and `lastBlockIndex` and
+  without `result`, which is the blocks between. `detail.headerFooterFields` lists those of the
+  headers and footers by their `part` (`footer1.xml`), as they have no block. A field in a text
+  box is listed once, without its fallback's copy; a field deleted as a tracked change and those
+  in footnotes and endnotes are not listed.
 - **Guide.** `guide docs` and the `docs_apply` description name the `id` target and say
   to prefer it to an index across reads. `guide docs` also says how to make tracked
-  changes (`--track --author`, MCP `track` and `author`) and that headings are numbered
+  changes (`--track --author`, MCP `track` and `author`; `author` also signs comments and replies whose op names none) and that headings are numbered
   with `defineList headings`; `guide docs track-changes` covers making, accepting and
   rejecting tracked changes and comments, and `guide search "track changes"` finds it first.
 
 Acceptance:
 
 - `docs read lists each block's w14:paraId as its id` (`packages/cli/tests/docx-block-ids.test.ts`)
-- `an op targets a block by id after earlier ops moved its index` (same file)
+- `docs read --fields lists a table of contents once and the fields of headers and footers`, `docs read --fields lists a field in a text box once and no deleted field` (`packages/cli/tests/docx.test.ts`)
+- `an op targets a block by id after earlier ops moved its index` (`packages/cli/tests/docx-block-ids.test.ts`)
 - `an unknown id is refused with target_not_found` (same file)
 - `a save gives every body paragraph without a paraId a unique one below 0x80000000` (same file)
 - `a new block gets a fresh id on save and keeps it on the next save` (same file)
@@ -807,10 +820,10 @@ frozen at Alpha; a better name later is added as an alias
 agent and `live_tab_execute`, which runs the tab's tool) call before validating, so an op is
 read the same way everywhere; an editor that loads an op's code on use decides that by the
 canonical name too (`a first apply_ops with find_replace loads its code and runs`,
-`packages/docs-core/tests/more-ops-alias-load.test.ts`). `op-alias.ts` is bundled in the op catalogue's chunk
-(`opCatalog` in `apps/web/config/shared-helpers.ts`): every opening that loads one loads the
+`packages/docs-core/tests/more-ops-alias-load.test.ts`). `op-alias.ts` is bundled in the op checks' chunk
+(`opCheck` in `apps/web/config/shared-helpers.ts`): every opening that loads one loads the
 other, and a chunk of its own was one request more for Code, Music and Audio (2026-11-20;
-acceptance: `the op aliases join the op catalogue's chunk`). It turns each op into its canonical form:
+acceptance: `the op aliases join the op checks' chunk`). It turns each op into its canonical form:
 
 - **Name.** In this order: the exact name; an entry of the op's `aliases`
   (`OpEntry.aliases` in the domain's catalogue); the same name in the other casing
@@ -850,7 +863,7 @@ Unknown fields: every domain refuses an op field it does not take, with the fail
 `code: "unknown_field"`, `field` (the first unknown one, with its path for a nested field) and
 `did_you_mean` (the closest allowed field, or the one it shortens), after field aliases are
 resolved. One helper builds the refusal (`unknownFieldError` in
-`packages/platform/src/op-catalog.ts`; the CLI's checks for slides, docs and design use it
+`packages/platform/src/op-check.ts`; the CLI's checks for slides, docs and design use it
 too), so the message reads `unknown field "colour" (did you mean "color"?); fields: …` in
 every domain.
 
@@ -1916,7 +1929,9 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
   default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`
   and `fontFamily` (a deck on a dark ground needs light chart text). The engine writes the text
   size, colour and typeface as the chart space's `c:txPr` (`ChartStyleOptions`
-  `defaultTextPt`, `defaultTextColor`, `fontFamily`), and a `setChart` rebuild keeps them.
+  `defaultTextPt`, `defaultTextColor`, `fontFamily`), and a `setChart` rebuild keeps them, as it does whatever an earlier `setChart`
+  set: the chart is read again from its part after each edit. Acceptance
+  (`packages/pptx-engine/tests/glad/chart-text.test.ts`): `a second edit in a session keeps the first`.
 - **Bars and columns** (trial, 2026-12-11). `addChart` `kind: "bar"` is PowerPoint's and
   the design chart's bar chart: horizontal bars. `kind: "column"` draws vertical columns, and
   `barDir: "col"` keeps a `bar` upright. The page spec's `bar` stays columns (it passes
@@ -1929,6 +1944,11 @@ series: [{name, values}]}`), and a picture that is a clip or a 3D model says so
   (`media: "video" | "audio" | "model3d"`). Acceptance: `slides read --full gives chart
 data` (same file), `slides read --full says which pictures are clips or 3D models`
   (`packages/cli/tests/slides-ops-media.test.ts`).
+- **`slides read`** lists what the SmartArt ops and `setAction` name: a diagram's items
+  (`diagram: {edit: "all" | "text", items: [{node, id?, text, children?}]}`) and the deck's
+  `customShows` (`[{id, name, slideIndexes}]`, when it has any). Acceptance: `slides read lists
+a diagram's items as editSmartArtNode names them` (`packages/cli/tests/slides-ops-tables.test.ts`),
+  `slides read lists the custom shows an action links to` (same file).
 - **`setChart`** is a documented op of the table group with a validated patch: `kind`,
   `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`,
   `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `gapWidthPct`, `holeSizePct`,

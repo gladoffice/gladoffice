@@ -78,8 +78,9 @@ function rewritten(
   return out
 }
 
-/** marks a held sequence's shape ids, which the engine's clean-up after a deletion then passes by */
-const HELD = '<p:spTgt kept="" spid="'
+/** a held sequence's shape ids by another name: the engine then neither cleans the sequence up
+ * after a deletion nor takes it for one of its own, which it would write again or drop */
+const HELD = '<p:spTgt held="'
 /** no shape's id: an effect on a shape that is gone has it until it goes too */
 const GONE = 2 ** 32 - 1
 
@@ -158,7 +159,7 @@ export function releaseSequences(
   const ours = triggerIds(slide)
   const before = normalizedTimingXml(was.body)
   let split = false
-  slide.bodySuffix = slide.bodySuffix.replace(/<p:spTgt kept="" spid="(\d+)/g, (_, spid) => {
+  slide.bodySuffix = slide.bodySuffix.replace(/<p:spTgt held="(\d+)/g, (_, spid) => {
     const shapes = shapesOf(Number(spid))
     split ||= shapes.length > 1
     return `<p:spTgt spid="${shapes[0] ?? GONE}`

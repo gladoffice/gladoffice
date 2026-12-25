@@ -294,8 +294,8 @@ export default {
   'Editable slides (.pptx)': 'สไลด์ที่แก้ไขได้ (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint จะแทนที่เอฟเฟกต์แอนิเมชัน {count} รายการด้วยเอฟเฟกต์อื่นหรือข้ามไป',
-  'Changed charts saved without their Excel data: {count}':
-    'แผนภูมิที่แก้ไขแล้วซึ่งบันทึกโดยไม่มีข้อมูล Excel: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'แผนภูมิที่เปลี่ยนแปลงจะเก็บเฉพาะค่าใน Excel โดยไม่มีสูตรหรือแผ่นงานอื่น: {count}',
   'Pictures without alt text: {list}': 'รูปภาพที่ไม่มีข้อความแสดงแทน: {list}',
   'Picture|missing alt text': 'รูปภาพ',
   '{count} more|missing alt text': 'อีก {count} รูป',
@@ -1555,6 +1555,8 @@ export default {
   'This text is too long for a QR code': 'ข้อความนี้ยาวเกินไปสำหรับคิวอาร์โค้ด',
   'A chart holds at most 1,000 categories and 255 series':
     'แผนภูมิหนึ่งมีได้สูงสุด 1,000 ประเภทและ 255 ชุดข้อมูล',
+  'Titles and names in a chart hold at most 500 characters':
+    'ชื่อเรื่องและชื่อในแผนภูมิมีได้สูงสุด 500 อักขระ',
   'Pages scaled to fit slides of 1 to 56 inches':
     'ปรับขนาดหน้าให้พอดีกับสไลด์ขนาด 1 ถึง 56 นิ้วแล้ว',
   'A PowerPoint chart holds at most 255 series':

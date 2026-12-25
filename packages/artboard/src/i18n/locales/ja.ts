@@ -293,8 +293,8 @@ export default {
   'Editable slides (.pptx)': '編集できるスライド(.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPointでは{count}個のアニメーション効果が別の効果に置き換えられるか、省略されます',
-  'Changed charts saved without their Excel data: {count}':
-    '変更したグラフのうちExcelデータなしで保存されたもの：{count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    '変更されたグラフはExcelでは値のみを保持し、数式やほかのシートは含まれません：{count}',
   'Pictures without alt text: {list}': '代替テキストのない画像：{list}',
   'Picture|missing alt text': '画像',
   '{count} more|missing alt text': 'ほか{count}件',
@@ -1556,6 +1556,8 @@ export default {
   'This text is too long for a QR code': 'このテキストはQRコードには長すぎます',
   'A chart holds at most 1,000 categories and 255 series':
     '1つのグラフに含められるのは、カテゴリ1,000件と系列255件までです',
+  'Titles and names in a chart hold at most 500 characters':
+    'グラフ内のタイトルと名前は500文字までです',
   'Pages scaled to fit slides of 1 to 56 inches':
     '1～56インチのスライドに収まるようにページを拡大縮小しました',
   'A PowerPoint chart holds at most 255 series':

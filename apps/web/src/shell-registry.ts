@@ -13,6 +13,7 @@ export type { FeatureSwitch }
 // the build view of a kind and the rules several kinds share: kind-build-rules.ts (with its .ts
 // extension, because Node reads this file directly)
 import {
+  artboardLikely,
   artboardOnUse,
   artboardWorkerParts,
   artboardWorkers,
@@ -34,6 +35,7 @@ import {
   hexOnUse,
   modelOnUse,
   notebookOnUse,
+  officeLastSteps,
   pagedOnUse,
   pagedWorkerParts,
   imageLikely,
@@ -42,8 +44,10 @@ import {
   lazySelect,
   libraryAgentTools,
   pdfOutput,
+  sheetsLikely,
   shortcutListOnUse,
   codeDiffOnUse,
+  codeSaveOnUse,
   svgLikely,
   svgOnUse,
   videoLikely,
@@ -676,40 +680,14 @@ export const kindBuild = {
     source: '/apps/sheets/src/web/index.ts',
     mount: 'island',
     firstOpenMs: 15520, // 15420 → 15520, 2026-12-23: the engine on zip 9.10 (advisories) is 25 KB Brotli larger
-    likelyAfterOpen: [
-      { module: /\/apps\/sheets\/src\/web\/save-plan\.ts$/, why: 'every Save' },
-      {
-        module:
-          /\/apps\/sheets\/src\/chrome\/dialogs\/(?:FormatCells|Sort|InsertFunction|GoTo|InsertDeleteCells)Dialog\.svelte/,
-        why: 'the Home tab and formula bar dialogs',
-      },
-      {
-        module:
-          /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/(?:find-feature|region-paste|text-to-columns|validation-limits)\.ts$/,
-        why: "Find (⌘F): the panel, Univer's find plugins, the app's find bridges; reading a paste",
-      },
-      {
-        module:
-          /\/packages\/fonts\/src\/FontPicker\.svelte|\/apps\/sheets\/src\/renderer\/gladoffice-fonts\.ts$/,
-        why: 'the Home tab font list',
-      },
-      {
-        module:
-          /\/apps\/sheets\/src\/(?:web\/print-pages|web\/pdf-fonts|renderer\/print-html|renderer\/print-visuals|renderer\/page-layout-actions)\.ts$/,
-        why: 'Print and Export as PDF (File menu), the Page Layout commands',
-      },
-      {
-        module: /\/packages\/office-convert\/src\/index\.ts$/,
-        why: "the Save as types: the bridge asks the converter's client at mount which formats it writes",
-      },
-      ...pdfOutput,
-    ],
+    likelyAfterOpen: sheetsLikely,
     onUseAfterOpen: [
       {
         module:
           /\/apps\/sheets\/src\/renderer\/(?:shape-draw|touch-scroll)\.ts$|\/packages\/ui\/src\/shape-library\.ts$/,
         why: 'Insert > Shapes: the gallery and draw mode with their geometry; a finger on the grid',
       },
+      officeLastSteps,
       colorField,
     ],
   },
@@ -718,14 +696,7 @@ export const kindBuild = {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
     firstOpenMs: 6970,
-    likelyAfterOpen: [
-      {
-        module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
-        why: 'Export as PDF or PNG, page thumbnails',
-      },
-      lazySelect("the context toolbar's fields, the font picker's script filter"),
-      ...pdfOutput,
-    ],
+    likelyAfterOpen: artboardLikely,
     onUseAfterOpen: artboardOnUse,
     workersOnUse: artboardWorkers,
     workerPartsOnUse: artboardWorkerParts,
@@ -749,8 +720,12 @@ export const kindBuild = {
       libraryAgentTools,
       {
         module:
-          /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/SignDialog\.svelte|engine\/pdfium\/missing-text\.ts)$/,
+          /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/SignDialog\.svelte|engine\/pdfium\/missing-text\.ts)$|\/packages\/pdf-text\/src\/shaping\.ts$/,
         why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own) and the text a field’s font lacks (editors/pdf.md, Text in any script), out of the first open but there offline',
+      },
+      {
+        module: /\/apps\/pdf\/src\/engine\/(?:sign\/index|forms\/scriptRunner)\.ts$/,
+        why: 'signing and the check of signatures with node-forge, and the scripts of a form with their Worker, which most files never use, out of the first open but there offline',
       },
       {
         module:
@@ -764,25 +739,17 @@ export const kindBuild = {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
     firstOpenMs: 6970,
-    likelyAfterOpen: [
-      {
-        module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
-        why: 'Export as PDF or PNG, page thumbnails',
-      },
-      lazySelect("the context toolbar's fields, the font picker's script filter"),
-      ...pdfOutput,
-    ],
+    likelyAfterOpen: artboardLikely,
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: artboardWorkers,
     workerPartsOnUse: artboardWorkerParts,
   },
-  // Code & Text saves plain text, which needs nothing more
   code: {
     source: '/apps/code/src/index.ts',
     mount: 'page',
     firstOpenMs: 1650,
     likelyAfterOpen: [],
-    onUseAfterOpen: [shortcutListOnUse, codeDiffOnUse],
+    onUseAfterOpen: [shortcutListOnUse, codeDiffOnUse, codeSaveOnUse],
   },
   music: {
     source: '/apps/music/src/index.ts',

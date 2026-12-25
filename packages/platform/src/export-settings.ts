@@ -50,6 +50,8 @@ export interface ExportSettings {
   text?: 'embed' | 'outline' | 'names'
   /** a workbook's PDF: the sheet to print, by name, made the active one first; absent, the active sheet */
   sheet?: string
+  /** a workbook's PDF: every visible sheet in tab order, as Excel's Entire workbook */
+  workbook?: boolean
 }
 
 /** the choices and start values of each group: the batch's defaults and the editors' */

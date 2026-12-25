@@ -11,7 +11,7 @@ import { listAttachments } from '../../engine/pdfium/attachments';
 import { readLinks } from '../../engine/pdfium/links';
 import { visibleBox } from '../../engine/pdfium/pages';
 import { isEncrypted, readPermissions } from '../../engine/pdfium/security';
-import { verifySignatures } from '../../engine/sign/verify';
+import { countSignatures } from '../../engine/pdfium/signatures';
 import { readBookmarks, type Bookmark } from '../../engine/pdfium/bookmarks';
 import { readDecorationGroups } from '../../engine/pdfium/decoration-groups';
 import { searchPage } from '../../engine/pdfium/textsel';
@@ -109,7 +109,10 @@ export const listFileAttachments = (doc: PdfDocument) =>
 export async function readSecurity(doc: PdfDocument, bytes: Uint8Array) {
   const { raw: _raw, ...permissions } = readPermissions(doc);
   const encrypted = isEncrypted(doc);
-  const reports = verifySignatures(doc, bytes);
+  // the check and its library, loaded for a signed file only
+  const sign = countSignatures(doc) ? await import('../../engine/sign') : null;
+  if (doc.isDisposed) throw new Error('The PDF was closed.');
+  const reports = sign?.verifySignatures(doc, bytes) ?? [];
   // The quick check knows RSA only: PKI.js decides on a signature it cannot confirm.
   if (reports.some((report) => !report.intact)) {
     const { verifySignaturesDetailed } = await import('../../engine/sign/verifyDetailed');

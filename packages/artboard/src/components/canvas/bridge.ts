@@ -31,6 +31,8 @@ interface RenderBridge {
   takeTextFitCheck?(id: string): boolean
   onImageAspect(id: string, aspect: number): void
   onTextInput(id: string, paragraphs: TextParagraph[]): void
+  /** the user chose this box's direction, so typing no longer sets it */
+  directedByHand?(id: string): boolean
   /** Tab in the text editor: true when the host moved on (table cells) */
   onTextTab?(id: string, back: boolean): boolean
   /** Ctrl/⌘+Enter: the next placeholder (or a new slide); true when it moved on */
@@ -48,9 +50,6 @@ interface RenderBridge {
 }
 
 export const [getRenderBridge, setRenderBridge, hasRenderBridge] = createContext<RenderBridge>()
-
-/** marker column width for bulleted / numbered text */
-export const LIST_INDENT = '1.4em'
 
 /** the text box's CSS (shared by the static text and the in-place editor) */
 export function textCss(el: TextElement): string {

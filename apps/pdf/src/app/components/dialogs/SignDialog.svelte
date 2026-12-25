@@ -4,7 +4,7 @@
   import { showToast } from '@gladoffice/ui/toast-bus';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { onDestroy, untrack } from 'svelte';
-  import { certifiedWithoutChanges } from '@/engine/sign/verify';
+  import { certifiedWithoutChanges } from '@/engine/pdfium/signatures';
   import { t } from '@/web-svelte/reactive';
   import type { Rect } from '@/engine/pdfium/links';
   import { protectActions, signStore } from '@/app/protect/protectActions';
@@ -79,7 +79,9 @@
         ? t('dialogs.password.wrong')
         : isPdfError(e, 'UNSUPPORTED_KEY')
           ? t('dialogs.error.unsupportedKey')
-          : t('signatures.certificateUnreadable');
+          : !isPdfError(e)
+            ? t('dialogs.error.unexpected')
+            : t('signatures.certificateUnreadable');
     }
   };
   const submit = async () => {

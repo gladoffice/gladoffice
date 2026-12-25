@@ -215,6 +215,7 @@ async function apply(
   }
   const source = creating ? new Uint8Array() : readInput(path)
   const { doc, format, scaled, animation, loses, undrawn } = await load()
+  const { width, height } = doc
   const target = wanted ?? format
   const flags = saveFlags(args, target, source)
   // the Info is written into a PNG only (image-editor.md, Formats › Info): refused before
@@ -345,6 +346,8 @@ async function apply(
     ran.every((op) => (op as { op?: string } | null)?.op === INFO_OP || reads(op))
   // a crop, a turn or a new size took them (image-editor.md, Kept, not drawn)
   if (picture.layers.some((l) => l.psdKept?.artboard && l.psdKept.moved)) loses.push('artboards')
+  const placed = !picture.moved && picture.width === width && picture.height === height
+  if (undrawn.includes('guides') && !placed) loses.push('guides')
   if (!infoOnly && !readsOnly)
     warnLosses(ctx, path, target === 'psd' ? loses : [...new Set([...loses, ...undrawn])])
   if (flagBool(args, 'dry-run'))

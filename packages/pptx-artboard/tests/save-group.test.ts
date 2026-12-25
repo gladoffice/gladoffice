@@ -16,10 +16,14 @@ import {
   type TextElement,
 } from '@gladoffice/artboard/model'
 import {
+  addChart,
+  addElement,
   addMedia,
+  createBlankPptx,
   elementSpid,
   getSlideAnimations,
   groupChildSlices,
+  groupElements,
   openPptx,
   savePptx,
 } from '@gladoffice/pptx-engine'
@@ -223,6 +227,73 @@ describe('a changed group saved onto the original pptx', () => {
       'text',
       'shape',
     ])
+  })
+
+  it('a chart changed in a group keeps its workbook', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    const offset = { x: 914400, y: 914400, cx: 4572000, cy: 2743200 }
+    const series = [{ name: 'North', values: [1, 2] }]
+    addChart(opened, 0, { kind: 'bar', categories: ['A', 'B'], series, offset })
+    addElement(opened.deck.slides[0]!, { kind: 'rect', offset })
+    const shapes = opened.deck.slides[0]!.elements.map((e) => e.id)
+    expect(groupElements(opened, 0, shapes)).not.toBeNull()
+    const original = await savePptx(opened)
+    const { doc, base, group } = await open(original)
+    const chart = group.children.find((el) => el.type === 'chart')!
+    chart.chart.title = 'Another title'
+    const book = (bytes: Uint8Array) =>
+      media(bytes).flatMap(([name, part]) => (/embeddings\/.*\.xlsx$/.test(name!) ? [part] : []))
+    const titled = await savePptxOnto(structuredClone(doc), base)
+    expect(titled.notice).toEqual([])
+    expect(book(titled.bytes)).toEqual(book(original))
+    chart.chart.series[0]!.values[0] = 4321
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    expect(book(saved.bytes)).toHaveLength(book(original).length)
+    expect(book(saved.bytes)).not.toEqual(book(original))
+  })
+
+  it('a group that was shown and scaled keeps its objects, nested ones too', async () => {
+    const zip = unzipSync(groupDeck())
+    const path = 'ppt/slides/slide1.xml'
+    // the caption fits its box to the text, in a group of its own with the worksheet
+    zip[path] = strToU8(
+      strFromU8(zip[path]!)
+        .replace(CAPTION, '')
+        .replace(OLE_OBJECT, () => {
+          const frame = xfrm('a:xfrm', 0, 0, 14630400, 5486400).replace(
+            '</a:xfrm>',
+            '<a:chOff x="0" y="0"/><a:chExt cx="14630400" cy="5486400"/></a:xfrm>',
+          )
+          const text = CAPTION.replace('rtlCol="0"/>', 'rtlCol="0"><a:spAutoFit/></a:bodyPr>')
+          return (
+            '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="14" name="Inner"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
+            `<p:grpSpPr>${frame}</p:grpSpPr>${OLE_OBJECT}${text}</p:grpSp>`
+          )
+        }),
+    )
+    const original = zipSync(zip)
+    const { doc, base, group } = await open(original)
+    const inner = group.children.find((c) => c.type === 'group') as GroupElement
+    expect(caption(inner).autoHeight).toBe(true)
+    caption(inner).height += 7
+    for (const c of [...group.children, ...inner.children])
+      if (c.type === 'image') c.naturalAspect = 3.476
+    group.width *= 1.5
+    group.height *= 1.5
+    for (const c of [...group.children, ...inner.children])
+      for (const key of ['x', 'y', 'width', 'height'] as const) c[key] *= 1.5
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const [was, now] = [original, saved.bytes].map((b) => childrenOf(slideOf(b)))
+    expect([...now!]).toEqual([...was!])
+    expect(slideOf(saved.bytes)).toContain('<a:ext cx="10972800" cy="4114800"/>')
+    // a copy of the group holds the object's picture only, and the save says so
+    const ids = new Set([group, ...group.children, ...inner.children].map((el) => el.id))
+    const copy = JSON.stringify(group, (_key, v) => (ids.has(v as string) ? `${v}-copy` : v))
+    doc.pages[0]!.elements.push(JSON.parse(copy) as GroupElement)
+    const { notice } = await savePptxOnto(doc, base)
+    expect(notice.filter((n) => n.kind === 'ole')).toHaveLength(1)
   })
 
   it('a scaled group keeps its SVG picture, chart and OLE object, only its frame changes', async () => {

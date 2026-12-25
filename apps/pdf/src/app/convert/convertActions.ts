@@ -138,8 +138,12 @@ export const convertActions = {
     const result = await withCancellableBusy('toOffice', async (options) => {
       // Loaded on first use: the converter and its worker, and the OCR language map, stay out
       // of the editor's first download.
-      const [{ pdfToOffice }, { ocrLanguagesFor }] = await untilAborted(
-        Promise.all([import('@/engine/convert/office'), import('@gladoffice/i18n/ocr-languages')]),
+      // (each taken from its import: check:dead-code does not see a name taken from untilAborted)
+      const [pdfToOffice, { ocrLanguagesFor }] = await untilAborted(
+        Promise.all([
+          import('@/engine/convert/office').then((m) => m.pdfToOffice),
+          import('@gladoffice/i18n/ocr-languages'),
+        ]),
         options.signal,
       );
       return pdfToOffice(bytes, target, {
@@ -323,7 +327,14 @@ export const convertActions = {
         // Loaded on first use, with tesseract.js.
         const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
           await untilAborted(
-            Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]),
+            Promise.all([
+              import('@/engine/ocr').then(({ ocrPages, createOcrRenderer, workerOcrRenderer }) => ({
+                ocrPages,
+                createOcrRenderer,
+                workerOcrRenderer,
+              })),
+              import('@gladoffice/ocr/browser-assets'),
+            ]),
             cancel.signal,
           );
         // the warm PDFium worker renders: its copy of the open document when that is the

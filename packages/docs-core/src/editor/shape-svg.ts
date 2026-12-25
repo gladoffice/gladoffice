@@ -26,6 +26,7 @@ export function isStraightLineKind(prst: string | undefined): boolean {
 /** Diagonal / flip state of a straight connector with a real vertical extent. */
 export interface LineRenderOpts {
   diag?: boolean
+  vert?: boolean
   flipH?: boolean
   flipV?: boolean
   /** a:ln w in CSS px; absent keeps the default stroke */
@@ -67,11 +68,11 @@ function lineStrokeAttrs(line: LineRenderOpts | undefined, base: number): string
  * lines so a head-only arrow (drawn at the path end) points the right way.
  */
 function straightLinePaths(prst: string, w: number, h: number, line?: LineRenderOpts): ShapePaths {
-  const x1 = line?.flipH ? w : 0
+  const x1 = line?.vert ? w / 2 : line?.flipH ? w : 0
   const x2 = w - x1
   let y1 = h / 2
   let y2 = y1
-  if (line?.diag) {
+  if (line?.diag || line?.vert) {
     y1 = line.flipV ? h : 0
     y2 = h - y1
   }

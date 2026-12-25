@@ -307,6 +307,22 @@ describe('text highlight', () => {
     expect(runs.find((r) => r.text === 'this')).toMatchObject({ highlight: '#ffff00' })
     expect(runs.find((r) => r.text.startsWith('Mark'))!.highlight).toBeUndefined()
   })
+
+  it("a text box's Highlight is written on its runs, a run's own over it", async () => {
+    const { createDocument, createText, styleRange } = await import('@gladoffice/artboard/model')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Highlight' })
+    const el = createText({ text: 'Mark this word', backgroundColor: '#ffff00' })
+    styleRange(el, 5, 9, { highlight: '#00ff00' })
+    doc.pages[0]!.elements.push(el)
+    const { bytes } = await exportPptx(doc)
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements[0] as TextElement
+    const runs = back.paragraphs![0]!.runs
+    expect(runs.map((r) => [r.text, r.highlight])).toEqual([
+      ['Mark ', '#ffff00'],
+      ['this', '#00ff00'],
+      [' word', '#ffff00'],
+    ])
+  })
 })
 
 describe('text direction and columns', () => {

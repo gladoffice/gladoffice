@@ -27,9 +27,16 @@ export async function createGridSplit(
   try {
     output = await PdfDocument.open(await createBlankDocument());
     appearances = await PdfDocument.open(bytes, password);
+    const copies: number[] = [];
     for (let index = 0; index < source.pageCount; index++) {
       await pageToolCheckpoint(signal);
       flattenPageWidgets(source, appearances, index);
+      copies.push(...Array.from({ length: count }, () => index));
+    }
+    // One import for all: each import copies the fonts and pictures its pages share anew.
+    importPages(output, source, 1, copies);
+    for (let index = 0; index < source.pageCount; index++) {
+      await pageToolCheckpoint(signal);
       const info = source.pageInfo(index);
       const transform = DisplayTransform.fromPage(
         source.m,
@@ -37,13 +44,7 @@ export async function createGridSplit(
         info.width,
         info.height,
       );
-      const start = output.pageCount;
-      importPages(
-        output,
-        source,
-        start,
-        Array.from({ length: count }, () => index),
-      );
+      const start = 1 + index * count;
       for (let cell = 0; cell < count; cell++) {
         const col = cell % cols;
         const row = Math.floor(cell / cols);

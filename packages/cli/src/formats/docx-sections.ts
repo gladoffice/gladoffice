@@ -4,7 +4,7 @@ import {
   applySectionStartType,
   firstElement,
   sectionFromSectPr,
-  type SaveBlock,
+  type EditorSaveBlock as SaveBlock,
   type SaveOptions,
   type SectionInfo,
 } from '@gladoffice/docx-engine'

@@ -15,7 +15,7 @@
  * as its unicode-range.
  * A face whose unicode-range holds none of the document's characters is never read.
  */
-import { MATH_FAMILY, inRange } from '@gladoffice/fonts'
+import { MATH_FAMILY, inRange, intersectRanges } from '@gladoffice/fonts'
 import type { FaceLoader, Subsetter } from '@gladoffice/pdf-text'
 import { toBase64 } from '@gladoffice/platform/base64'
 import type { CjkFallback } from './export-fonts'
@@ -112,8 +112,13 @@ export async function pictureFontCss(
         .join(';')
     const plain = sources.filter((source) => !source.range)
     if (plain.length) out.push(`@font-face{${rest(plain.map((source) => source.src).join(','))}}`)
-    for (const source of sources)
-      if (source.range) out.push(`@font-face{${rest(source.src, source.range)}}`)
+    for (const source of sources) {
+      if (!source.range) continue
+      // only the rule's own characters: a CJK rule that also claimed the space would give
+      // every line of its family the CJK face's height, and the text below would slide down
+      const own = range ? intersectRanges(range, source.range) : source.range
+      if (own) out.push(`@font-face{${rest(source.src, own)}}`)
+    }
   }
   return out.join('\n')
 }

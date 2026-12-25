@@ -48,6 +48,11 @@ const worker = vi.hoisted(() => ({
   /** heavy work that ran on the page instead */
   onPage: [] as string[],
   tasks: [] as string[],
+  /** tasks whose code did not load in the bridge's own worker; another worker loads it */
+  unloaded: new Set<string>(),
+  /** engine clients made, the bridge's first, and ended */
+  clients: 0,
+  disposed: 0,
   /** the generated flag of each archive read in a worker task */
   generated: [] as boolean[],
   /** Records `name` as page work unless a worker task is running. */
@@ -67,11 +72,14 @@ vi.mock('../src/web/reopen-check', () => ({
 
 vi.mock('@gladoffice/xlsx-wasm', () => ({
   XlsxWorkerClient: class {
+    readonly ofBridge = worker.clients++ === 0
     hold(bytes: Uint8Array) {
       return bytes
     }
     /** Sheets' worker tasks, run here over a fake engine */
     async run(task: string, args: unknown[], options: { onProgress?: () => void } = {}) {
+      if (this.ofBridge && worker.unloaded.has(task))
+        throw new TypeError('Failed to fetch dynamically imported module: /assets/short-date-a.js')
       const { sheetsTasks } = await import('../src/web/engine-tasks')
       const context = {
         call: (command: string, ...values: unknown[]) => {
@@ -144,7 +152,9 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       worker.calamine.push(bytes)
       return new Uint8Array([5, 5])
     }
-    dispose() {}
+    dispose() {
+      worker.disposed++
+    }
   },
 }))
 vi.mock('@gladoffice/xlsx-gateway/glad/csv-import', async (importOriginal) => {
@@ -347,6 +357,7 @@ beforeEach(() => {
   worker.writes = 0
   worker.onPage.length = 0
   worker.tasks.length = 0
+  worker.clients = worker.disposed = 0
   vi.mocked(repairPackage).mockClear()
 })
 
@@ -524,6 +535,18 @@ describe('saving through the shell', () => {
     expect(worker.writes).toBe(1)
     expect(repairPackage).toHaveBeenCalledTimes(1)
     expect(worker.onPage).toEqual([])
+    bridge.dispose()
+  })
+
+  // the engine worker keeps the failed import() for its whole life, with the open workbooks in it
+  it('a save whose code could not load in the engine worker is written in a worker of its own', async () => {
+    const { bridge } = await mount()
+    worker.unloaded.add('planSave').add('repair')
+    onTestFinished(() => worker.unloaded.clear())
+    const saved = await bridge.save()
+    expect(saved.bytes).toEqual(worker.planned)
+    expect(worker.disposed).toBe(2)
+    expect(worker.closed).toEqual([])
     bridge.dispose()
   })
 

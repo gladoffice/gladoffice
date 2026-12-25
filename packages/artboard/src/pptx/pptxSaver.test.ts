@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Saving a .pptx off the main thread (docs/spec/pptx-mapping.md, Saving onto the original).
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
 import { exportPptx, importPptx } from '@gladoffice/pptx-artboard'
-import { createDocument, createImage, createPage, createShape } from '../utils/factory'
+import { registerArtboardCapabilities } from '../host/capabilities'
+import { editor } from '../store/editorStore.svelte'
+import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
+import { plainCopy } from '../utils/plain-copy'
 import { saveHost } from '@gladoffice/pptx-artboard/save-host'
 import { pptxSaver, type Picture, type ToSaver } from './pptxSaver'
 
@@ -38,6 +44,42 @@ async function deck() {
 }
 
 describe('pptx saver', () => {
+  it('a slide duplicated in the editor keeps its SmartArt, after Undo and Redo too', async () => {
+    const bytes = new Uint8Array(
+      readFileSync(resolve(import.meta.dirname, '../../../../fixtures/slides/06-smartart.pptx')),
+    )
+    const { doc, source } = await importPptx(bytes)
+    editor.loadDoc(doc)
+    const base = { bytes, source, snapshot: plainCopy(editor.doc) }
+    const worker = () => new LocalWorker() as unknown as Worker
+    editor.duplicatePages([0])
+    // the title goes, and the copy gets three texts of its own and another layout
+    editor.mapDocument((d) => {
+      const page = d.pages[1]!
+      page.elements = page.elements.filter((e) => e.type === 'group')
+      for (const y of [100, 200, 300]) page.elements.push(createText({ text: 'New', y }))
+      page.layout = d.layouts!.find((l) => l.id !== page.layout)!.id
+    })
+    const copy = editor.doc.pages[1]!.id
+    editor.undo()
+    editor.undo()
+    expect(editor.doc.pages.some((p) => p.id === copy)).toBe(false)
+    editor.redo()
+    editor.redo()
+    expect(editor.doc.pages[1]!.id).toBe(copy)
+    const count = ({ bytes }: { bytes: Uint8Array }) =>
+      Object.entries(unzipSync(bytes)).filter(
+        ([name, xml]) => /slides\/slide\d+\.xml$/.test(name) && /dgm:relIds/.test(strFromU8(xml)),
+      ).length
+    const before = count({ bytes })
+    for (const createWorker of [worker, () => null]) {
+      const saver = pptxSaver(base, async () => null, createWorker)
+      const saved = await saver.save(plainCopy(editor.doc))
+      expect(count(saved)).toBe(before + 1)
+      expect(saved.skipped).toBe(0)
+    }
+  })
+
   it('saves in the worker and falls back to the page when it fails', async () => {
     // in the worker: pictures are asked of the page
     const { opened, base } = await deck()
@@ -82,5 +124,66 @@ describe('pptx saver', () => {
       () => new LocalWorker() as unknown as Worker,
     )
     expect((await missing.save(edited)).skipped).toBe(1)
+  })
+
+  it.each(['in the worker', 'on the page'])(
+    'a save whose picture could not be loaded is refused, and the next one writes the picture (%s)',
+    async (where) => {
+      const { opened, base } = await deck()
+      const loadImage = vi.fn(async (): Promise<Picture> => ({ bytes: PNG, ext: 'png' }))
+      loadImage.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      const saver = pptxSaver(base, loadImage, () =>
+        where === 'in the worker' ? (new LocalWorker() as unknown as Worker) : null,
+      )
+      const edited = structuredClone(opened)
+      edited.pages[0]!.elements.push(createImage({ src: SVG, width: 100, height: 100 }))
+      await expect(saver.save(edited)).rejects.toThrow('Failed to fetch')
+      const { bytes, skipped } = await saver.save(edited)
+      expect(skipped).toBe(0)
+      expect((await importPptx(bytes)).doc.pages[0]!.elements.map((e) => e.type)).toEqual(['image'])
+    },
+  )
+
+  it('a worker that could not load a part of its code is replaced for the next save', async () => {
+    const { opened, base } = await deck()
+    const offline = new LocalWorker()
+    const message = 'Failed to fetch dynamically imported module: /assets/model3d-a.js'
+    offline.postMessage = (m: ToSaver) => {
+      const data = { kind: 'failed', id: m.kind === 'save' ? m.id : 0, message }
+      if (m.kind === 'save')
+        queueMicrotask(() => offline.dispatchEvent(new MessageEvent('message', { data })))
+    }
+    const workers = [offline, new LocalWorker()]
+    const saver = pptxSaver(
+      base,
+      async () => null,
+      () => workers.shift() as unknown as Worker,
+    )
+    const edited = structuredClone(opened)
+    edited.pages[0]!.elements.push(createShape({ x: 10, y: 10, width: 200, height: 100 }))
+    await expect(saver.save(edited)).rejects.toThrow(message)
+    const { bytes } = await saver.save(edited)
+    expect((await importPptx(bytes)).doc.pages[0]!.elements).toHaveLength(1)
+  })
+
+  it("a save whose worker failed while the page's own copy cannot load is refused, and the next save works", async () => {
+    const { opened, base } = await deck()
+    const broken = new LocalWorker()
+    broken.postMessage = (m: ToSaver) => {
+      if (m.kind === 'save') queueMicrotask(() => broken.dispatchEvent(new Event('error')))
+    }
+    // a browser keeps an import that failed as failed for as long as the page is open
+    registerArtboardCapabilities({ pptx: () => Promise.reject(new TypeError('Failed to fetch')) })
+    const workers = [broken, new LocalWorker()]
+    const saver = pptxSaver(
+      base,
+      async () => null,
+      () => workers.shift() as unknown as Worker,
+    )
+    const edited = structuredClone(opened)
+    edited.pages[0]!.elements.push(createShape({ x: 10, y: 10, width: 200, height: 100 }))
+    await expect(saver.save(edited)).rejects.toThrow('Failed to fetch')
+    const { bytes } = await saver.save(edited)
+    expect((await importPptx(bytes)).doc.pages[0]!.elements).toHaveLength(1)
   })
 })

@@ -2,9 +2,8 @@
 // Modified by GladOffice.
 import type { Editor, JSONContent } from '@tiptap/core'
 import {
-  bibliographyLine,
+  bibliographyEntries,
   citationText,
-  decodeEntities,
   generateCaptionXml,
   generateIndexFieldXml,
   generateTocFieldXml,
@@ -14,8 +13,10 @@ import {
 } from '@gladoffice/docx-engine'
 import { htmlLang } from '@gladoffice/i18n'
 import type { Lang } from '@gladoffice/i18n'
+import { regionLocale } from '@gladoffice/platform/region'
+import { textOrder } from '@gladoffice/platform/text-order'
 import type { TFunc } from '../i18n/locale'
-import { collectHeadings, visibleText } from './headings'
+import { collectTocEntries, tocTables, xmlOfNode } from './toc-field'
 
 // The References tab's commands (the ribbon, the in-app agent's reference tools and the CLI's
 // docs apply ops share them). An insertion goes at the selection, or at `at` when given.
@@ -33,70 +34,21 @@ function insertAt(editor: Editor, content: JSONContent | JSONContent[], at?: num
   ;(at === undefined ? chain.insertContent(content) : chain.insertContentAt(at, content)).run()
 }
 
-/** what a contents field lists: its heading levels (\o, \u) and named styles (\t) */
-function tocSources(instruction: string) {
-  const switches = instruction.replace(/"[^"]*"/g, '')
-  const range = /\\o\s*"\s*(\d)\s*-\s*(\d)/i.exec(instruction)
-  const [from, to] = range ? [Number(range[1]), Number(range[2])] : [1, 9]
-  const named = (/\\t\s*"([^"]*)"/i.exec(instruction)?.[1] ?? '').split(/[,;]/)
-  const levelOf = new Map<string, number>()
-  for (let i = 0; i + 1 < named.length; i += 2)
-    levelOf.set(named[i]!.trim().toLowerCase(), Number(named[i + 1]) || 1)
-  const headings = /\\[ou]/i.test(switches) || !/\\[tfl]/i.test(switches)
-  return { levelOf, takes: (level: number) => headings && level >= from && level <= to }
-}
-function collectTocEntries(
-  editor: Editor,
-  headingPages?: () => number[] | null,
-  instruction = '',
-): TocEntry[] {
-  const { doc } = editor.state
-  const styles = editor.storage.listNumbering?.styles
-  const headings = collectHeadings(doc, styles)
-  const pages = headingPages?.()
-  const paged = pages?.length === headings.length
-  const indexOf = new Map(headings.map((heading, index) => [heading.pos, index]))
-  const { levelOf, takes } = tocSources(instruction)
-  // a localised Word names its own styles ("Überschrift 1"): the headings of that level then
-  const names = new Set([...(styles?.values() ?? [])].map((style) => style.name.toLowerCase()))
-  const unnamed = new Set([...levelOf].flatMap(([name, level]) => (names.has(name) ? [] : [level])))
-  const entries: TocEntry[] = []
-  doc.forEach((node, pos) => {
-    const index = indexOf.get(pos) ?? -1
-    const own = headings[index]?.level
-    const style = styles?.get(String(node.attrs.styleId))?.name.toLowerCase() ?? ''
-    const level = levelOf.get(style) ?? (own && (takes(own) || unnamed.has(own)) ? own : undefined)
-    const text = visibleText(node)
-    if (level === undefined || !text.trim()) return
-    entries.push({
-      level,
-      text,
-      ...(paged && own ? { pageNo: pages![index] } : {}),
-    })
-  })
-  return entries
-}
-/** the instruction of the contents field that begins in `xml`; a list of captions (\c, \a) is none */
-function tocInstruction(xml: string): string | null {
-  const at = xml.search(/<w:instrText[^>]*>\s*TOC[\s\\]/)
-  if (at < 0) return null
-  const code = xml.slice(at).split(/w:fldCharType=["'](?:separate|end)/)[0]!
-  const parts = [...code.matchAll(/<w:instrText[^>]*>([^<]*)</g)].map((m) => decodeEntities(m[1]!))
-  const instruction = parts.join('')
-  return /\\[ac]/i.test(instruction.replace(/"[^"]*"/g, '')) ? null : instruction
-}
 function tocFieldNodes(
   entries: TocEntry[],
   t: TFunc,
+  /** `tab`: the lines' own right tab stop, '' when their style has it */
   field?: { instruction: string; tab?: string },
 ): JSONContent[] {
-  return generateTocFieldXml(entries, field).map((xml, i) => ({
+  const { instruction: instr, tab } = field ?? {}
+  const tabs = tab ? `<w:tabs>${tab}</w:tabs>` : ''
+  return generateTocFieldXml(entries, { instr }).map((xml, i) => ({
     type: 'docProtected',
     attrs: {
       docxIndex: null,
       blockType: 'passthrough',
       label: t('ribbonTocFieldLabel'),
-      genXml: xml,
+      genXml: tab === undefined ? xml : xml.replace(/<w:tabs>.*?<\/w:tabs>/, () => tabs),
       fieldDisplay: {
         kind: 'tocLine',
         left: entries[i]!.text,
@@ -106,20 +58,13 @@ function tocFieldNodes(
     },
   }))
 }
-function xmlOfNode(node: { attrs: Record<string, unknown> }, blocks: Block[]): string {
-  if (node.attrs.genXml) return String(node.attrs.genXml)
-  const index = node.attrs.docxIndex
-  return index === null || index === undefined
-    ? ''
-    : (blocks.find((block) => block.docxIndex === index)?.originalXml ?? '')
-}
 export function insertReferencesToc(
   editor: Editor,
   t: TFunc,
   headingPages?: () => number[] | null,
 ) {
   const entries = collectTocEntries(editor, headingPages)
-  if (!entries.length) return 'ribbonTocNoHeadings' as const
+  if (!entries?.length) return 'ribbonTocNoHeadings' as const
   editor.chain().focus().insertContent(tocFieldNodes(entries, t)).run()
 }
 export function updateReferencesToc(
@@ -128,34 +73,14 @@ export function updateReferencesToc(
   t: TFunc,
   headingPages?: () => number[] | null,
 ) {
-  let instruction: string | null = null
-  let region = ''
-  let from = -1
-  let to = -1
-  let keepPageBreak = false
-  let depth = 0
-  let found = false
-  editor.state.doc.forEach((node, offset) => {
-    if (found) return
-    const xml = xmlOfNode(node, blocks)
-    if (from === -1) {
-      instruction = tocInstruction(xml)
-      if (instruction === null) return
-      from = offset
-      depth = 0
-    }
-    region += xml
-    depth += (xml.match(/w:fldCharType="begin"/g) ?? []).length
-    depth -= (xml.match(/w:fldCharType="end"/g) ?? []).length
-    if (depth <= 0) {
-      to = offset + node.nodeSize
-      keepPageBreak = /<w:br\s[^>]*w:type="page"/.test(xml)
-      found = true
-    }
-  })
-  if (instruction === null || !found) return 'ribbonTocNotFound' as const
-  const entries = collectTocEntries(editor, headingPages, instruction)
+  const [table] = tocTables(editor.state.doc, blocks)
+  if (!table) return 'ribbonTocNotFound' as const
+  const { instruction, from, to } = table
+  const entries = collectTocEntries(editor, headingPages, instruction, blocks)
+  if (!entries) return 'ribbonTocFieldUnread' as const
   if (!entries.length) return 'ribbonTocNoHeadings' as const
+  const keepPageBreak = /<w:br\s[^>]*w:type="page"/.test(table.region.at(-1)!)
+  const region = table.region.join('')
   // the lines' own right tab stop; none on contents lines: their style has it
   const tab = region.match(/<w:tab\s[^>]*w:val=["']right["'][^>]*\/>/g)?.at(-1)
   const styled = /<w:pStyle\s[^>]*w:val=["']TOC/i.test(region)
@@ -194,10 +119,14 @@ export function insertReferencesBibliography(
         attrs: { docxIndex: null, styleId: null, aiChanged: false, level: 1 },
         content: [{ type: 'text', text: t('ribbonBibliographyHeading') }],
       },
-      ...sources.map((source) => ({
+      ...bibliographyEntries(sources, 'apa', [], textOrder(regionLocale())).map((segments) => ({
         type: 'docParagraph',
         attrs: { docxIndex: null, styleId: null, aiChanged: false },
-        content: [{ type: 'text', text: bibliographyLine(source) }],
+        content: segments.map(({ text, italic }) => ({
+          type: 'text',
+          text,
+          ...(italic ? { marks: [{ type: 'italic' }] } : {}),
+        })),
       })),
     ],
     at,
@@ -205,7 +134,8 @@ export function insertReferencesBibliography(
 }
 export function nextCaptionNumber(editor: Editor, blocks: Block[], label: string): number {
   const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const pattern = new RegExp(`SEQ\\s+${escaped}[\\s\\\\]`)
+  // a label with a space stands in quotes
+  const pattern = new RegExp(`SEQ\\s+(?:"${escaped}"|${escaped}[\\s\\\\])`)
   let count = 0
   editor.state.doc.forEach((node) => {
     if (node.type.name === 'docProtected' && pattern.test(xmlOfNode(node, blocks))) count++

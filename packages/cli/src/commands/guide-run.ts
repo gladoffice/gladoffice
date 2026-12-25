@@ -32,7 +32,7 @@ import { GUIDE_DOMAINS, STYLE_PROMPT_CHOICES } from './guide'
 import { createGuideSearch } from './guide-search'
 import { viewersGuide } from './viewers'
 import { createBriefs } from '@gladoffice/stylepick/picker/brief'
-import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
+import { FILE_OPS, isListed, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
 import { DOC_INFO_OP, docInfoEntry } from '../formats/doc-info'
@@ -325,7 +325,7 @@ async function load(
   return {
     catalog,
     text: (group) => {
-      if (group) return withFileOps(docs.opGuide(group)!)
+      if (group) return withFileOps(docs.opGuide(group)!, docs.OP_DOCS)
       return [
         'Op groups (`gladoffice guide slides <group>` prints one; `gladoffice guide slides <op>` prints one op):',
         docs.opGuideCatalog(),
@@ -361,7 +361,7 @@ const SLIDES_FIELD_ALIASES: Record<string, Record<string, string>> = {
 
 function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
   const ops: OpEntry[] = Object.entries(docs.OP_DOCS)
-    .filter(([op, d]) => (d.aiCallable !== false || FILE_OPS[op]) && !d.pending)
+    .filter(([op, d]) => isListed(op, d))
     .map(([op, d]) => ({
       ...(FILE_OPS[op]
         ? { op, group: d.group, signature: FILE_OPS[op].sig, doc: FILE_OPS[op].body }

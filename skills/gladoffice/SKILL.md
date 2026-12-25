@@ -2,7 +2,7 @@
 name: gladoffice
 description: Create, convert, read and edit documents locally with the gladoffice command line (npx gladoffice). Build a new presentation (pptx) from a brief through a checked outline and per-page spec, a new spreadsheet (xlsx) from CSV or JSON data with formulas, a new Word document (docx) from Markdown or HTML, or a GladOffice design (.glad: posters, social posts, web and app screens, slides) from a template or a blank size, or a song (.gladmusic) rendered to WAV or MP3; convert between pdf, docx, xlsx, pptx, md, html and csv; read the structure and text of an existing file (including the user's own docx / xlsx / pptx / pdf as source material) and apply structured edits to it, plus line and diff edits to plain text files; or work in the document the user has open in the GladOffice app (gladoffice live). Use whenever the user asks for a slide deck, presentation, spreadsheet, workbook, report, Word document, design file or any real Office file, a format conversion, or a rewrite of part of an existing document. Everything runs on this machine.
 metadata:
-  version: 4.1.2
+  version: 4.1.3
   api: 2
 ---
 
@@ -71,6 +71,7 @@ Never guess op names or fields: the guide is generated from the validator `apply
 
 - Pass absolute paths or paths relative to the current directory; gladoffice never writes outside the `--out` path or the file being edited.
 - `create` and `convert` refuse to overwrite an existing output without `--force`. `apply` edits in place unless `--out` is given; `--out` onto another existing file also needs `--force`.
+- When others may save the file between your `read` and your `apply` (`docs`, `sheet`, `slides`, `pdf`, `design`), pass the read's `detail.fingerprint` as `--fingerprint <id>`: a file changed since is refused (`stale`), so read it again.
 - If `GLADOFFICE_ALLOWED_ROOTS` is set in the environment, gladoffice only reads and writes inside those directories (exit 2 otherwise); stay within them. Every executed command is logged to `cli-audit.jsonl` in gladoffice's config folder (`GLADOFFICE_AUDIT_LOG` moves or disables it).
 - Image ops (`addPicture`, `setImageFill`, `addMedia`) accept a local file path in their `bytes` field; gladoffice reads it.
 

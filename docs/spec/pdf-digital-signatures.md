@@ -7,7 +7,8 @@ Signatures panel). Code: `apps/pdf/src/engine/sign/` (engine), `apps/pdf/src/app
 and the Sign, Create digital ID and Signatures components (UI). `gladoffice pdf read` and
 `pdf_security_read` report the same `verifySignatures` result without the trust check
 ([pdf-agent.md](pdf-agent.md)); a signature the quick check cannot confirm, such as an ECDSA
-one, gets the detailed check's answer there. The command line does not sign.
+one, gets the detailed check's answer there. The command line does not sign. The engine loads on
+use ([editors/pdf.md](editors/pdf.md), Loaded on use).
 
 ## Validation
 

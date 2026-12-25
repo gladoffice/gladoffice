@@ -12,7 +12,7 @@
     type HumNote,
   } from '@gladoffice/music-core/hum'
   import { canOpenMicrophone, deniedMicrophone } from '@gladoffice/platform/microphone'
-  import { closeInEditor, fitOverlay, showPopover } from '../overlay'
+  import { closeInEditor, fitOverlay, holdFocus, showPopover } from '../overlay'
   import { lateText } from '../late/strings.svelte'
   import type { MusicController } from '../controller.svelte'
   import type { MusicKey } from '../strings'
@@ -307,6 +307,7 @@
   aria-labelledby={titleId}
   tabindex="-1"
   use:showPopover
+  use:holdFocus
   use:fitOverlay={at}
   use:closeInEditor={{ close, keep: '.music-record-melody' }}
 >
@@ -353,7 +354,7 @@
     </div>
   {:else if result}
     {#if result.quantized.length}
-      <p class="music-hum-status">
+      <p class="music-hum-status" role="status">
         {l('humSummary', {
           notes: result.quantized.length,
           bars: strip.bars,

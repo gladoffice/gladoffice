@@ -13,7 +13,7 @@
   import { untrack } from 'svelte'
   import { isComposing } from '@gladoffice/ui/composing'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
-  import type { MusicController } from './controller.svelte'
+  import { sameAddress, type MusicController } from './controller.svelte'
   import {
     endLyric,
     lyricInput,
@@ -63,6 +63,8 @@
     if (!field) return
     const { at, verse } = field
     untrack(() => {
+      // past the last note: the next word goes on after the written one, never over it
+      const stays = !!shown && sameAddress(shown.at, at) && shown.verse === verse
       shown = { at, verse }
       const kept = draft?.field === field ? draft : null
       input.value = kept
@@ -71,6 +73,7 @@
       length = input.value.length
       input.focus({ preventScroll: true })
       if (kept) input.setSelectionRange(kept.start, kept.end)
+      else if (stays) input.setSelectionRange(length, length)
       else input.select()
     })
     // after the score's own scroll to the selected note, so the field ends up in view too

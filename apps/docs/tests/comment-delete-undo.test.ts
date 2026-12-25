@@ -451,7 +451,7 @@ describe('a comment stays in the list and in the file', () => {
     expect(await bodies(c)).toEqual(['Comment 1'])
     expect(await anchored(c)).toEqual(['1'])
     removeParagraph(c, 'Start')
-    expect(await bodies(c)).toEqual(['Comment 1'])
+    expect((await partsOf(c))('comments')).not.toContain('Comment 1')
     expect(await anchored(c)).toEqual([])
     expect(commentAnchors(c.editor.state.doc)).toEqual([])
     expect(c.comments).toHaveLength(1)

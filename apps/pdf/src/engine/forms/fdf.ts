@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import forge from 'node-forge';
+// this is in the first open: only the part it needs
+import forge from 'node-forge/lib/forge.js';
+import 'node-forge/lib/util.js';
 import { get, name, parseValue, type Value } from '../pdfdoc/compact';
 import { isText, readText } from '../pdfdoc/stringSecurity';
 import { PdfError } from '../errors';

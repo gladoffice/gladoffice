@@ -20,19 +20,12 @@ import {
   isOwnerUnlocked,
   removeEncryption,
 } from '@/engine/pdfium/security';
-import {
-  createSelfSignedId,
-  loadPkcs12,
-  signDocument,
-  type DigitalId,
-  type SignatureReport,
-} from '@/engine/sign';
-import type { SignOptions } from '@/engine/sign';
+import type { DigitalId, SignatureReport, SignOptions } from '@/engine/sign';
 import { encodeJpegInBrowser as encodeJpeg } from '@/engine/text/util/jpegEncoder';
 import { getPlatform, hostFetch, type OpenedFile } from '@/platform';
 import { readDocument, runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
 import type { DocumentOpGuard } from '@/app/document/runDocumentOp';
-import { errorMessage } from '@/app/error-message';
+import { errorMessage, UserFacingError } from '@/app/error-message';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -41,6 +34,13 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { trustedCertificateBytes } from './trustStore';
 
 const P12_FILTER = { name: 'Digital ID', extensions: ['p12', 'pfx'] };
+
+/** Signing and its library, loaded on use: most files are never signed. */
+const signing = () =>
+  import('@/engine/sign').catch((error: unknown) => {
+    console.error(error);
+    throw new UserFacingError(t('dialogs.error.unexpected'));
+  });
 
 interface SignState {
   /**
@@ -166,6 +166,7 @@ export const protectActions = {
   },
 
   async loadId(file: OpenedFile, password: string): Promise<DigitalId> {
+    const { loadPkcs12 } = await signing();
     const id = await loadPkcs12(file.bytes, password);
     signStore.getState().setId(id, `${id.subject} (${file.name})`);
     return id;
@@ -181,6 +182,7 @@ export const protectActions = {
     const ui = uiStore.getState();
     ui.setBusy('createId');
     try {
+      const { createSelfSignedId } = await signing();
       const { id, p12 } = await createSelfSignedId({
         name: opts.name,
         email: opts.email,
@@ -204,8 +206,8 @@ export const protectActions = {
   async sign(opts: Omit<SignOptions, 'id'>): Promise<boolean> {
     const id = signStore.getState().id;
     if (!id) return false;
-    const ok = await runBytesOp('sign: the document', (bytes) =>
-      signDocument(bytes, {
+    const ok = await runBytesOp('sign: the document', async (bytes) =>
+      (await signing()).signDocument(bytes, {
         ...opts,
         id,
         trustedCertificates: trustedCertificateBytes(),

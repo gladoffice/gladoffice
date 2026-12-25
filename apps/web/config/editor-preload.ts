@@ -6,13 +6,19 @@ import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './chunk-graph'
 import { chunksFor } from './bundle-files'
 import { editorSources } from './build-env'
-import { workerImportGraph, workerModuleGraph, workerScriptFiles } from './capture-worker-graph'
+import {
+  workerImportGraph,
+  workerModuleGraph,
+  workerScriptFiles,
+  type ModuleImports,
+} from './capture-worker-graph'
 import {
   kindBuild,
   type AfterOpenRule,
   type KindBuild,
   type WorkerOnUseRule,
 } from '../src/shell-registry'
+import { saveCode, savedFormats, type KindSaves } from '../src/save-code'
 
 /** each kind's likely parts after its opening (src/shell-registry.ts, `likelyAfterOpen`) */
 const likelyAfterOpen: Record<string, AfterOpenRule[]> = Object.fromEntries(
@@ -90,15 +96,110 @@ export function deadPreloadRules(
 }
 
 /**
+ * What each kind's save code (`saveCode`) is in and loads: `files`, those its offline list
+ * (`editorAssets`) holds, and `missing`, one message for each it does not, since a save without
+ * its part is refused, and for each format (`formatsOf`) no entry names, or an entry names and
+ * the kind does not write (docs/spec/shell.md, Idle preload of the main editors). `imports`: what
+ * each module imports; `modules`: those of each chunk, a worker's under `worker:`;
+ * `workerImports`: the chunks each worker chunk imports. Page and workers have copies of their
+ * own, so each is asked for its own; a module a worker runs is the page's too only for when that
+ * worker fails. What a start or a part imports counts with its own parts, but not on the page a
+ * module of the opening's files (`openingAssets`): those load parts for every command, so one
+ * that loads some for a save is a start itself. A start or an exception (`leaves`, `idle`) that
+ * has left the build is in `missing` too; an `idle` part is asked for like any, but not in `files`.
+ */
+export function saveParts(
+  imports: Record<string, ModuleImports>,
+  modules: Record<string, string[]>,
+  workerImports: Record<string, string[]>,
+  editorAssets: Record<string, string[]>,
+  openingAssets: Record<string, string[]>,
+  kinds: string[] = Object.keys(editorSources),
+  saves: Record<string, KindSaves> = saveCode,
+  formatsOf = savedFormats,
+): { files: Record<string, Set<string>>; missing: string[] } {
+  const isWorker = (file: string) => file.startsWith('worker:')
+  const page = new Set(Object.keys(modules).filter((file) => !isWorker(file)))
+  /** the files each module is in */
+  const holders = new Map<string, string[]>()
+  for (const [file, ids] of Object.entries(modules))
+    for (const id of ids) holders.set(id, [...(holders.get(id) ?? []), file])
+  // a Set gives a loop also what is added meanwhile
+  const reached = (start: string[], next: (one: string) => readonly string[] | undefined) => {
+    const seen = new Set(start)
+    for (const one of seen) for (const other of next(one) ?? []) seen.add(other)
+    return seen
+  }
+  const files: Record<string, Set<string>> = {}
+  const missing = kinds.flatMap((kind) => {
+    const needed = (files[kind] = new Set<string>())
+    const kept = (file: string) => editorAssets[kind]!.includes(file.replace(/^worker:/, ''))
+    const opened = (openingAssets[kind] ?? []).flatMap((file) => modules[file] ?? [])
+    const own = saves[kind]
+    if (!own) return []
+    const { starts, leaves = {} } = own
+    const idle = own.idle?.modules ?? {}
+    const named = [...own.formats, ...Object.keys({ ...own.online, ...own.never })]
+    const formats = formatsOf(kind)
+    const gaps = [
+      ...formats.filter((format) => !named.includes(format)).map((f) => `${f} has no start`),
+      ...named.filter((format) => !formats.includes(format)).map((f) => `${f} is not written`),
+    ].map((gap) => `${gap} (apps/web/src/save-code.ts)`)
+    const gone = [...starts, ...Object.keys({ ...leaves, ...idle })]
+      .filter((id) => !holders.has(id))
+      .map((id) => `${id} is no module of the build`)
+    const walk = (from: string, within: Set<string>, known: Set<string>, all = true): string[] => {
+      const messages: string[] = []
+      const follow = (start: string) =>
+        reached([start], (at) => imports[at]?.still.filter((next) => !known.has(next)))
+      const walked = follow(from)
+      const holding = (id: string) => (holders.get(id) ?? []).filter((file) => within.has(file))
+      for (const at of walked) {
+        // a module the build left out loads nothing
+        if (!holding(at).length) continue
+        for (const part of imports[at]?.lazy ?? []) {
+          if (part in leaves || (!all && part in idle)) continue
+          const built = holding(part)
+          const held = built.filter(kept)
+          if (!all) for (const file of held) needed.add(file)
+          if (built.length && !held.length)
+            messages.push(`${at} loads ${part} (${built.join(', ')})`)
+          else if (!known.has(part)) for (const next of follow(part)) walked.add(next)
+        }
+      }
+      // once more for the files the first edit fetches, without the idle parts
+      if (all) walk(from, within, known, false)
+      return messages
+    }
+    const lines = starts.flatMap((from) => {
+      const built = holders.get(from) ?? []
+      const copies = built.filter(kept)
+      if (!copies.length) return built.length ? [`${from} is not kept`] : []
+      const workers = copies.filter(isWorker)
+      for (const file of workers.length ? workers : copies) needed.add(file)
+      if (!workers.length) return walk(from, page, new Set([...opened, ...starts]))
+      const loads = (file: string) => workerImports[file]?.map((f) => `worker:${f}`)
+      return workers.flatMap((file) => walk(from, reached([file], loads), new Set(starts)))
+    })
+    return [...gaps, ...gone, ...lines].map((line) => `${kind}: ${line}`)
+  })
+  return { files, missing: [...new Set(missing)] }
+}
+
+/**
  * The editors' files in an emitted bundle (`initialAssets`: the shell's), and the source of
  * editor-preload.json and of each kind's editor-opening/<kind>.json. `fail` is the plugin
- * context's `error`.
+ * context's `error`; `saves` gives each kind's save files among its offline ones (`saveParts`).
  */
 export function editorPreload(
   bundle: OutputBundle,
   chunks: OutputChunk[],
   initialAssets: string[],
   fail: (message: string) => never,
+  saves: (
+    kept: Record<string, string[]>,
+    opening: Record<string, string[]>,
+  ) => Record<string, Set<string>> = () => ({}),
 ): {
   editorAssets: Record<string, string[]>
   firstOpenAssets: Record<string, string[]>
@@ -153,10 +254,11 @@ export function editorPreload(
   // (artboard-island.ts) also holds the editor's capability loaders: of those the SVG
   // editor's and the image editor's load on use, as when the editor imported them
   // itself (docs/spec/architecture.md, Artboard capabilities), and so do a .pptx save's
-  // last step and what cuts its pictures' camera data.
+  // last step and what cuts its pictures' camera data. The page's PowerPoint code comes while
+  // idle (`artboardLikely`, kind-build-rules.ts): the workers open and save.
   const island = findSourceChunk(chunks, editorSources.design!)
   const loadedOnUse =
-    /\/apps\/svg\/src\/|\/packages\/image-editor\/src\/|\/artboard\/src\/export\/(?:glad-package|picture-metadata)\.ts$/
+    /\/apps\/svg\/src\/|\/packages\/image-editor\/src\/|\/packages\/pptx-artboard\/src\/index\.ts$|\/artboard\/src\/export\/(?:glad-package|picture-metadata)\.ts$/
   const islandLazy = (island?.dynamicImports ?? []).filter((lazy) => {
     const target = bundle[lazy]
     return !(
@@ -310,6 +412,29 @@ export function editorPreload(
         if (!files.includes(worker) && code.includes(`"./${worker.split('/').pop()}"`))
           files.push(worker)
     }
+  // What a Save and a recovery copy run (`saveCode`) comes first of the likely parts, whichever
+  // rule keeps it: a part missing when the connection is lost refuses them. On a metered
+  // connection they wait for the first edit (`save`).
+  const saveAssets: Record<string, string[]> = {}
+  for (const [kind, parts] of Object.entries(saves(editorAssets, openingAssets))) {
+    const files = [...parts].flatMap((part) =>
+      part.startsWith('worker:') ? workerScriptFiles(part.slice(7)) : [...chunksFor(bundle, part)],
+    )
+    const code = files.map(workerCode).join()
+    files.push(...wasmAssets.filter((wasm) => code.includes(wasm.split('/').pop()!)))
+    const gone = files.filter(
+      (file) => /\.(?:js|wasm)$/.test(file) && !editorAssets[kind]!.includes(file),
+    )
+    if (gone.length)
+      fail(`A save of ${kind} runs files its offline copy leaves out: ${gone.join(', ')}`)
+    const late = [...new Set(files)].filter(
+      (file) => editorAssets[kind]!.includes(file) && !openingAssets[kind]!.includes(file),
+    )
+    if (late.length) likelyAssets[kind] = [...new Set([...late, ...(likelyAssets[kind] ?? [])])]
+    saveAssets[kind] = late
+    if (onUseAssets[kind])
+      onUseAssets[kind] = onUseAssets[kind].filter((file) => !late.includes(file))
+  }
   // in KiB, rounded up: every first open downloads its kind's sizes (quality.md, Budgets,
   // First-open time), and byte counts made them about 0.8 KiB longer in Brotli
   const sizes: Record<string, number> = Object.fromEntries(
@@ -334,6 +459,7 @@ export function editorPreload(
       likely: likelyAssets,
       // what an open editor loads on first use, fetched first by the idle preload
       onUse: onUseAssets,
+      save: saveAssets,
       sizes,
     }),
     // What an opening reads before its download: its own files and their sizes alone. The

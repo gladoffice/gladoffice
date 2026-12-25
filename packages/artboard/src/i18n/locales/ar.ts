@@ -295,8 +295,8 @@ export default {
   'Editable slides (.pptx)': 'شرائح قابلة للتحرير (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'عدد تأثيرات الحركة التي يستبدلها PowerPoint بتأثيرات أخرى أو يتخطاها: {count}',
-  'Changed charts saved without their Excel data: {count}':
-    'عدد المخططات المعدّلة التي حُفظت دون بيانات Excel الخاصة بها: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'لا تحتفظ المخططات التي تم تغييرها في Excel إلا بقيمها، دون صيغ أو أوراق أخرى: {count}',
   'Pictures without alt text: {list}': 'صور بلا نص بديل: {list}',
   'Picture|missing alt text': 'صورة',
   '{count} more|missing alt text': 'والمزيد: {count}',
@@ -1555,6 +1555,8 @@ export default {
   'This text is too long for a QR code': 'هذا النص أطول مما يتسع له رمز QR',
   'A chart holds at most 1,000 categories and 255 series':
     'يتسع المخطط لـ 1,000 فئة و255 سلسلة على الأكثر',
+  'Titles and names in a chart hold at most 500 characters':
+    'لا تتجاوز العناوين والأسماء في المخطط 500 حرف',
   'Pages scaled to fit slides of 1 to 56 inches':
     'تم تغيير حجم الصفحات لتلائم شرائح من 1 إلى 56 بوصة',
   'A PowerPoint chart holds at most 255 series': 'يتسع مخطط PowerPoint لـ 255 سلسلة على الأكثر',

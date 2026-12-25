@@ -34,7 +34,7 @@ export const createCommand: CommandDef = {
       name: 'from',
       value: 'file',
       description:
-        'xlsx: a .csv, or a .json holding a 2-D array of cell values or { "sheets": [{ "name", "rows" }] }; strings starting with "=" are formulas. docx: a .md file, or a .html file holding a restricted-HTML fragment (see `gladoffice guide docs`)',
+        'xlsx: a .csv, or a .json holding a 2-D array of cell values or { "sheets": [{ "name", "rows" }] }; strings starting with "=" are formulas, a date is the cell { "date": "2026-01-15" }. docx: a .md file, or a .html file holding a restricted-HTML fragment (see `gladoffice guide docs`)',
     },
     {
       name: 'header',

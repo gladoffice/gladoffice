@@ -14,7 +14,6 @@ import { createSheetsBridge } from './bridge'
 import { createSheetsAgentBinding } from '../renderer/ai/shared-agent-binding'
 import { installEditorFocusGuard } from './editor-focus-guard'
 import { sheetsControlHooks } from './control-hooks'
-import { chooseDelimitedSave } from '../chrome/delimited-save'
 import '@gladoffice/ui/tokens.css'
 import '@gladoffice/ui/screentip.css'
 import '@gladoffice/ui/color-picker.css'
@@ -55,7 +54,8 @@ export async function mountEditor(
     container,
     delimited: {
       prepare: () => frame.chrome.actions.prepareDelimitedSave(),
-      choose: (format) => chooseDelimitedSave(frame.chrome, format),
+      choose: async (format) =>
+        (await import('./text-save')).chooseDelimitedSave(frame.chrome, format),
       request: (format, source) => frame.chrome.actions.textSaveRequest(format, source),
       fullLoad: () => frame.chrome.actions.fullLoad(),
     },

@@ -293,8 +293,8 @@ export default {
   'Editable slides (.pptx)': 'שקופיות הניתנות לעריכה (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'מספר אפקטי ההנפשה ש-PowerPoint מחליף באפקטים אחרים או משמיט: {count}',
-  'Changed charts saved without their Excel data: {count}':
-    'תרשימים ששונו ונשמרו בלי נתוני ה-Excel שלהם: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'תרשימים ששונו שומרים ב-Excel רק את הערכים שלהם, ללא נוסחאות או גיליונות אחרים: {count}',
   'Pictures without alt text: {list}': 'תמונות ללא טקסט חלופי: {list}',
   'Picture|missing alt text': 'תמונה',
   '{count} more|missing alt text': 'ועוד {count}',
@@ -1552,6 +1552,8 @@ export default {
   'This text is too long for a QR code': 'הטקסט הזה ארוך מדי לקוד QR',
   'A chart holds at most 1,000 categories and 255 series':
     'תרשים יכול להכיל עד 1,000 קטגוריות ו-255 סדרות',
+  'Titles and names in a chart hold at most 500 characters':
+    'כותרות ושמות בתרשים יכולים להכיל עד 500 תווים',
   'Pages scaled to fit slides of 1 to 56 inches':
     'קנה המידה של העמודים שונה כדי להתאים לשקופיות בגודל 1 עד 56 אינץ׳',
   'A PowerPoint chart holds at most 255 series': 'תרשים PowerPoint יכול להכיל עד 255 סדרות',

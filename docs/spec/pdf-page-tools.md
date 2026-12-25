@@ -51,6 +51,7 @@ choices are retained. A successful edit creates one undo entry.
 - `PDF N-up preserves visible annotation and widget appearances as vector content`
 - `PDF N-up keeps selected button appearances and excludes invisible, hidden and non-viewable widgets`
 - `PDF N-up separators survive saving as document vector strokes`
+- `PDF N-up keeps one copy of a picture that several pages share`
 - `PDF N-up opens a generated result while retaining the edited source document`
 
 The first displayed source page determines output sheet size; 2-up swaps its
@@ -69,6 +70,7 @@ interactive fields remain available in the untouched source document.
 - `PDF grid split opens its result while retaining the edited source document`
 - `PDF grid split preserves selected button appearances and excludes hidden widgets`
 - `PDF grid split keeps page links: each opens the cell that shows its place`
+- `PDF grid split keeps one copy of a picture that several pages share`
 - `PDF generated page tools remain cancellable through the busy overlay`
 - `PDF generated page tools retain source history and flush pending text into both output modes`
 

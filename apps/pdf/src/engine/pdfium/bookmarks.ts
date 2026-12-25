@@ -320,7 +320,7 @@ function settle(
     if (old) moved.push([handles.get(old)!, bm]);
   }
   if (moved.length) {
-    const items = outlineItems(readCanonicalPdf(doc.saveWithoutSecurity()));
+    const items = outlineItems(readCanonicalPdf(doc.save({ withoutSecurity: true, open: true })));
     const held = new Map(handlesUnder(doc).map((bm, i) => [bm, items[i]!]));
     for (const [from, to] of moved) doc.movedBookmarks.set(to, held.get(from)!);
   }

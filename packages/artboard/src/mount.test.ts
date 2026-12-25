@@ -501,6 +501,28 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
+  it('a design file keeps its tab named as the file, and a later rename in the editor reaches it', async () => {
+    // saved as Flyer.glad while the document inside still had its untitled name
+    const bytes = await writeGlad(createDocument({ width: 300, height: 400 }))
+    const file = { id: 'f', name: 'Flyer.glad', bytes, mimeType: '', lastModified: 1 }
+    const ctx = context({ file })
+    const handle = await mountEditor(container(), ctx)
+    expect(ctx.onTitle).not.toHaveBeenCalled()
+    editor.mapDocument((doc) => void (doc.name = 'Summer sale'))
+    flushSync()
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Summer sale', true)
+    handle.dispose()
+
+    // a recovery copy of a named document: the tab only takes a name said to be real
+    const named = await writeGlad(createDocument({ name: 'My plan', width: 300, height: 400 }))
+    const again = context({ file: { ...file, bytes: named }, unsaved: true })
+    const restored = await mountEditor(container(), again)
+    editor.mapDocument((doc) => void (doc.name = 'My second plan'))
+    flushSync()
+    expect(again.onTitle).toHaveBeenLastCalledWith('My second plan', true)
+    restored.dispose()
+  })
+
   it('creates a design from a template id', async () => {
     const template: Template = {
       id: 'poster-x',
@@ -583,6 +605,34 @@ describe('mountEditor', () => {
     const blank = await mountEditor(container(), context({ blank: { width: 800, height: 600 } }))
     expect(editor.unsaved).toBe(false)
     blank.dispose()
+  })
+
+  it('a design the shell counts as unsaved opens with Save on, until it is saved', async () => {
+    // a tab restored with unsaved edits, or a resized copy (docs/spec/shell.md, Quick access)
+    const file = {
+      id: 'd',
+      name: 'Card.glad',
+      bytes: await writeGlad(createDocument({ width: 300, height: 400 })),
+      mimeType: '',
+      lastModified: 1,
+    }
+    const onDirty = vi.fn()
+    const at = container()
+    const handle = await mountEditor(at, context({ file, unsaved: true, onDirty }))
+    flushSync()
+    const state = () => at.querySelector('.save-state')?.textContent?.trim()
+    expect(editor.unsaved).toBe(true)
+    expect(state()).toBe('Unsaved changes')
+    // the shell knows already: opening is no edit
+    expect(onDirty).not.toHaveBeenCalled()
+    handle.saved?.(await handle.save())
+    flushSync()
+    expect(editor.unsaved).toBe(false)
+    expect(state()).toBe('Saved')
+    handle.dispose()
+    const kept = await mountEditor(container(), context({ file }))
+    expect(editor.unsaved).toBe(false)
+    kept.dispose()
   })
 
   it('creates a design from a template in the language its preview chose', async () => {
@@ -1097,7 +1147,11 @@ describe('saving and the unsaved state', () => {
   it('a deck opened from PowerPoint exports PowerPoint onto its own file, keeping what it cannot edit', async () => {
     // a chart the editor shows as a picture is still a chart in the file (pptx-mapping.md):
     // Export › PowerPoint writes through the same save onto the original as Save does
-    const save = vi.fn(async () => ({ bytes: pptxStub('onto the original'), skipped: 2 }))
+    const save = vi.fn(async () => ({
+      bytes: pptxStub('onto the original'),
+      skipped: 1,
+      workbooks: 2,
+    }))
     const toPptx = vi.fn(async () => ({ bytes: pptxStub('a new file'), skipped: 0 }))
     const ctx = context({
       toPptx,
@@ -1122,9 +1176,38 @@ describe('saving and the unsaved state', () => {
     expect(toPptx).not.toHaveBeenCalled()
     expect(pptxPayload(file.bytes)).toBe('onto the original')
     // the dialog's toast goes to whoever asked for the file
-    expect(file).toMatchObject({
-      notices: ['2 elements could not be exported to PowerPoint'],
+    expect(file.notices).toEqual([
+      '1 elements could not be exported to PowerPoint. ' +
+        'Changed charts keep only their values in Excel, without formulas or other sheets: 2',
+    ])
+    handle.dispose()
+  })
+
+  it('a slide show exported as PowerPoint is a presentation', async () => {
+    const type = (kind: string) =>
+      `application/vnd.openxmlformats-officedocument.presentationml.${kind}.main+xml`
+    const show = zipSync({
+      '[Content_Types].xml': strToU8(
+        `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="${type('slideshow')}"/></Types>`,
+      ),
+      '_rels/.rels': strToU8(
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>',
+      ),
+      'ppt/presentation.xml': strToU8('<p:presentation/>'),
     })
+    const ctx = context({
+      file: { id: 'd', name: 'Show.ppsx', bytes: show, mimeType: '', lastModified: 1 },
+      fromPptx: async () => ({
+        doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
+        report: { compat: [], items: [] },
+        loaded() {},
+        save: async () => ({ bytes: show, skipped: 0 }),
+      }),
+    })
+    const handle = await mountEditor(container(), ctx)
+    const types = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)['[Content_Types].xml']!)
+    expect(types((await handle.exportAs!('pptx')).bytes)).toContain(type('presentation'))
+    expect(types((await handle.save()).bytes)).toContain(type('slideshow'))
     handle.dispose()
   })
 
@@ -1184,7 +1267,7 @@ describe('saving and the unsaved state', () => {
     await handle.save()
     expect(lastToast()?.text).toBe(
       'PowerPoint plays 2 animation effects as others or leaves them out. ' +
-        'Changed charts saved without their Excel data: 1',
+        'Changed charts keep only their values in Excel, without formulas or other sheets: 1',
     )
     clearToast()
     await handle.save()

@@ -202,6 +202,28 @@ describe('audio command', () => {
     expect(readFlac(readFileSync(files[1]!)).channels[0]!.length).toBe(2 * RATE)
   })
 
+  it('a cut in a FLAC with chapters moves them, and names the one that went with its sound', async () => {
+    const wav = voice(dir, 'chapters.wav')
+    const path = join(dir, 'chapters.flac')
+    const made = await call('audio_apply', {
+      file: wav,
+      ops: [
+        { op: 'addLabel', text: 'One', at: 0.5 },
+        { op: 'addLabel', text: 'Two', at: 2, to: 2.5 },
+      ],
+      out: path,
+    })
+    expect(made.isError, made.text).toBe(false)
+    const cut = await call('audio_apply', {
+      file: path,
+      ops: [{ op: 'delete', from: 0.25, to: 1.25 }],
+    })
+    expect(cut.isError, cut.text).toBe(false)
+    expect(cut.text).toContain('1 label(s) went with their sound: \\"One\\"')
+    const read = await call('audio_read', { file: path })
+    expect(read.json().detail.labels).toEqual([{ id: 'l1', from: 1, to: 1.5, text: 'Two' }])
+  })
+
   it('audio_apply inserts a built-in sound effect', async () => {
     const path = voice(dir, 'sfx.wav')
     const out = join(dir, 'with-sfx.wav')

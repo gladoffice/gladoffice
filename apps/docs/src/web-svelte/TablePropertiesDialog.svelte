@@ -31,6 +31,7 @@
   import { createTableDialogSession } from '../renderer/table-dialog-session'
   import { isComposing } from '@gladoffice/ui/composing'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
+  import { tabList } from '@gladoffice/ui/tab-keys'
   import Dialog from './Dialog.svelte'
   import LengthInput from './LengthInput.svelte'
 
@@ -249,7 +250,7 @@
   onClose={close}
   returnFocus={focusTarget}
 >
-  <div class="dlg-tabs" role="tablist" aria-label={t('ribbonTableProperties')}>
+  <div class="dlg-tabs" role="tablist" aria-label={t('ribbonTableProperties')} {@attach tabList}>
     {#each TABS as key (key)}
       <button
         type="button"

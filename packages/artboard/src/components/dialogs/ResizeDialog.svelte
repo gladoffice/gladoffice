@@ -175,6 +175,7 @@
         }}
         class="preset"
         class:selected
+        aria-pressed={selected}
       >
         <!-- tiny proportional rectangle so formats are recognisable at a glance -->
         <span class="swatch-box">

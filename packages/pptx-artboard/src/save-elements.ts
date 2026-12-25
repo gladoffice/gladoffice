@@ -15,12 +15,12 @@ import {
   escapeXmlText,
   unescapeXml,
   groupChildSlices,
+  ommlToText,
   patchedElementXml,
   patchElementXfrm,
   patchGroupChildXml,
   patchSlideXml,
   pruneTimingForSpids,
-  resolveTarget,
   setElementConnection,
   setElementLink,
   type GroupElement as PptxGroup,
@@ -29,21 +29,31 @@ import {
 } from '@gladoffice/pptx-engine'
 import { linkTarget, writeElements, writeLinks } from './export'
 import type { ExportNotice, LoadImage, Written } from './export'
+import type { ChartBooks } from './chart'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
 import type { PptxBase } from './save-slides'
 import { ownIds } from './shape-ids'
 
-/** JSON with sorted keys and no undefined values: equal data gives equal strings. */
+/** a text box as high as its text: the canvas measures the height */
+const fitsText = (el: Partial<CanvasElement>) => el.type === 'text' && el.autoHeight !== false
+
+/** what the canvas measures or draws, and stores in the element, when the element is shown */
+const measured = (el: object, key: string) =>
+  key === 'naturalAspect' ||
+  (key === 'height' && fitsText(el)) ||
+  ((key === 'poster' || key === 'posterOf') && 'posterOf' in el)
+
+/** JSON with sorted keys, no undefined values and nothing the canvas measured: equal data
+ * gives equal strings, and showing an element is no edit. */
 export function canonical(value: unknown): string {
   return JSON.stringify(value, (_key, v: unknown) =>
     v && typeof v === 'object' && !Array.isArray(v)
       ? Object.fromEntries(
-          Object.keys(v)
-            .sort()
-            .filter((k) => (v as Record<string, unknown>)[k] !== undefined)
-            .map((k) => [k, (v as Record<string, unknown>)[k]]),
+          Object.entries(v)
+            .filter(([k, x]) => x !== undefined && !measured(v, k))
+            .sort(([a], [b]) => (a < b ? -1 : 1)),
         )
       : v,
   )
@@ -81,39 +91,66 @@ export const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
 /** Whether a shape's XML holds a PowerPoint equation, which the model has only a picture of. */
 export const hasEquation = (xml: string | undefined): boolean => !!xml && /<m:oMath\b/.test(xml)
 
-/** Says which written elements are copies of an equation's box: a copy has only its picture. */
-export function equationCopies(opened: OpenedPptx, base: PptxBase, notice: ExportNotice[]) {
-  const picture = (el: CanvasElement) => ('fillImage' in el ? el.fillImage?.src : undefined)
-  const equations = new Set<string | undefined>()
+/** Whether `xml` holds an embedded or linked object (a workbook, a Word document). */
+const hasObject = (xml: string): boolean => /<p:oleObj\b/.test(xml)
+
+/** Says which written elements are copies of an equation's box or an embedded object: a copy
+ * has only its picture. */
+export function pictureCopies(opened: OpenedPptx, base: PptxBase, notice: ExportNotice[]) {
+  const picture = (el: CanvasElement) =>
+    el.type === 'image' ? el.src : 'fillImage' in el ? el.fillImage?.src : undefined
+  const kinds = new Map<string, 'equation' | 'ole'>()
   for (const { id, elements } of base.snapshot.pages) {
     const from = base.source.pages[id]
     const slide = opened.deck.slides.find((s) => s.path === from?.slide)
-    if (!slide?.elements.some((box) => hasEquation(box.anchor.originalXml))) continue
-    const boxes = ownIds(slide).filter((_, i) => hasEquation(slide.elements[i]!.anchor.originalXml))
-    for (const el of elements)
-      if (boxes.includes(Number([from!.elements[el.id]].flat()[0]))) equations.add(picture(el))
+    const pictured = new Map<number, 'equation' | 'ole'>()
+    const find = (xml: string, spid: number) => {
+      if (!hasEquation(xml) && !hasObject(xml)) return
+      pictured.set(spid, hasEquation(xml) ? 'equation' : 'ole')
+      if (xml.startsWith('<p:grpSp>'))
+        for (const child of groupChildSlices(xml)) find(child.xml, Number(child.nvId))
+    }
+    const xmls = slide?.elements.map((box) => box.anchor.originalXml) ?? []
+    if (!xmls.some((xml) => hasEquation(xml) || hasObject(xml))) continue
+    ownIds(slide!).forEach((spid, i) => find(xmls[i]!, Number(spid)))
+    const walk = (els: CanvasElement[]) => {
+      for (const el of els) {
+        const kind = pictured.get(
+          Number([from!.elements[el.id] ?? from!.children?.[el.id]].flat()[0]),
+        )
+        const src = picture(el)
+        if (kind && src) kinds.set(src, kind)
+        if (el.type === 'group') walk(el.children)
+      }
+    }
+    walk(elements)
   }
-  equations.delete(undefined)
   return (page: number, written: Written) => {
-    for (const { el } of written)
-      if (equations.has(picture(el)))
-        notice.push({ page, kind: 'equation', element: el.name ?? el.id })
+    for (const { el } of written) {
+      const kind = kinds.get(picture(el) ?? '')
+      if (kind) notice.push({ page, kind, element: el.name ?? el.id })
+    }
   }
 }
 
-/** Whether a chart in `xml` on this slide has the workbook PowerPoint's Edit Data opens. */
-export function hasWorkbook({ archive }: OpenedPptx, slide: string, xml: string): boolean {
-  const rels = archive.readRels(slide)
-  return [...xml.matchAll(/<c\w*:chart\b[^>]*\br:id=["']([^"']+)["']/g)].some(([, id]) => {
-    const chart = rels.get(id!)
-    if (!chart) return false
-    const own = archive.readRels(resolveTarget(slide, chart.target)).values()
-    return [...own].some((rel) => /\/(?:package|oleObject)$/.test(rel.type))
-  })
+/** Whether an element, whose notices are those after the first `before`, was not written whole:
+ * it goes, and what was said of the workbooks of its charts with it. */
+export function notWritten(notice: ExportNotice[], before: number): boolean {
+  const lost = notice.slice(before).filter((n) => n.kind !== 'workbook')
+  if (lost.length) notice.splice(before, Infinity, ...lost)
+  return lost.length > 0
 }
+
+/** What goes with the shape `xml` when it is written again, as the notice names it (a chart
+ * takes its workbook along, ./chart-books). */
+export const lostWith = (xml: string): ExportNotice['kind'][] => [
+  ...(hasEquation(xml) ? (['equation'] as const) : []),
+  ...(hasSmartArt(xml) ? (['smartart'] as const) : []),
+  ...(hasObject(xml) ? (['ole'] as const) : []),
+]
 
 /** Whether `xml` holds a SmartArt diagram; written again, it is loose shapes. */
-export const hasSmartArt = (xml: string): boolean => /<dgm:relIds\b/.test(xml)
+const hasSmartArt = (xml: string): boolean => /<dgm:relIds\b/.test(xml)
 
 export const hasMissingPicture = (el: CanvasElement): boolean =>
   el.type === 'group' ? el.children.some(hasMissingPicture) : el.type === 'image' && !el.src
@@ -171,7 +208,8 @@ const untyped = (el: TextElement) => ({
  * shape's runs (paragraph `k`, run `j`) that changed: each gets its new `a:t`, and everything
  * else keeps its bytes, what the model
  * does not hold included (letters filled with a picture, effects, the shape id its animation
- * names). Null when `el` changed in more than its runs' text, or the shape's runs are not the
+ * names). A box that grew with its text is the caller's to resize. Null when `el` changed in
+ * more than its runs' text, or the shape's runs are not the
  * model's one for one (a break, a field, runs the import joined): the shape is written again
  * (docs/spec/pptx-mapping.md, Saving onto the original).
  */
@@ -179,7 +217,10 @@ export function typedTextXml(xml: string, el: CanvasElement, was: CanvasElement)
   if (el.type !== 'text' || was.type !== 'text' || !same(untyped(el), untyped(was))) return null
   const before = runTexts(was)
   const after = runTexts(el)
-  const body = /<p:txBody\b[\s\S]*<\/p:txBody>/.exec(xml)
+  // a box with an equation, beside PowerPoint's picture of it (./equations): the box is typed into
+  const choice = xml.split('</mc:Choice>')[0]!
+  const own = choice.includes('<a14:m') ? choice : xml
+  const body = /<p:txBody\b[\s\S]*<\/p:txBody>/.exec(own)
   if (!body || body[0].lastIndexOf('<p:txBody') > 0) return null
   if (/<a:(?:br|fld)\b|<mc:AlternateContent\b/.test(body[0])) return null
   const paras = [...body[0].matchAll(/<a:p\b[^>]*?(?:\/>|>[\s\S]*?<\/a:p>)/g)]
@@ -188,12 +229,15 @@ export function typedTextXml(xml: string, el: CanvasElement, was: CanvasElement)
   let done = 0
   const typed: { k: number; j: number; old: string; text: string }[] = []
   for (const [k, para] of paras.entries()) {
-    const runs = [...para[0].matchAll(/<a:r[\s>][\s\S]*?<\/a:r>/g)].map((r) => {
-      const t = /<a:t(?:\s[^>]*)?(?:\/>|>([^<]*)<\/a:t>)/.exec(r[0])
-      if (!t) return null
-      const at = body.index + para.index + r.index + t.index
-      return { text: unescapeXml(t[1] ?? ''), at, end: at + t[0].length }
-    })
+    const runs = [...para[0].matchAll(/<a14:m\b[\s\S]*?<\/a14:m>|<a:r[\s>][\s\S]*?<\/a:r>/g)].map(
+      (r) => {
+        if (r[0].startsWith('<a14:m')) return { text: ommlToText(r[0]), at: -1, end: -1 }
+        const t = /<a:t(?:\s[^>]*)?(?:\/>|>([^<]*)<\/a:t>)/.exec(r[0])
+        if (!t) return null
+        const at = body.index + para.index + r.index + t.index
+        return { text: unescapeXml(t[1] ?? ''), at, end: at + t[0].length }
+      },
+    )
     // the import joins runs that look alike: the shape's runs must still spell the text
     if (runs.some((r) => !r) || runs.map((r) => r!.text).join('') !== before[k]!.join(''))
       return null
@@ -219,6 +263,7 @@ export function typedTextXml(xml: string, el: CanvasElement, was: CanvasElement)
     })
     if (j < 0) return null
     const run = runs[j]!
+    if (run.at < 0) return null
     const text = run.text.slice(0, lo - a) + now.slice(p, now.length - s) + run.text.slice(hi - a)
     out += xml.slice(done, run.at) + `<a:t>${escapeXmlText(text)}</a:t>`
     done = run.end
@@ -279,7 +324,7 @@ function content(el: CanvasElement): unknown {
       part(c.x, el.width),
       part(c.y, el.height),
       part(c.width, el.width),
-      part(c.height, el.height),
+      fitsText(c) ? 0 : part(c.height, el.height),
       c.rotation,
     ]),
   }
@@ -401,6 +446,7 @@ export async function patchGroup(
   spids: Record<string, number[]>,
   load: LoadImage,
   notice: ExportNotice[],
+  books: ChartBooks,
   /** a group nested in a kept group: its XML in its parent group, and how much slide one
    * unit of the parent's child space is */
   nested?: { group: () => PptxGroup; sx: number; sy: number },
@@ -480,12 +526,9 @@ export async function patchGroup(
     slide().structureDirty = true
     const removed = gone.map((s) => s.xml).join('')
     if (!removed) return
-    if (xml && hasWorkbook(opened, slide().path, removed))
-      notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
-    if (xml && hasEquation(removed))
-      notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
-    if (xml && hasSmartArt(removed))
-      notice.push({ page: index, kind: 'smartart', element: el.name ?? el.id })
+    if (xml)
+      for (const kind of lostWith(removed))
+        notice.push({ page: index, kind, element: el.name ?? el.id })
     cleanupSupersededSlideResources(opened, slide(), removed, patchSlideXml(slide()))
     const ids = cNvPrIdsInXml(removed)
     // a clip's timing node is found by its exact spelling (as on the slide)
@@ -506,9 +549,9 @@ export async function patchGroup(
     }
     const failures = notice.length
     const pages = doc.pages.map((p) => p.id)
-    const written = await writeElements(opened, index, [c], load, notice, pages)
+    const written = await writeElements(opened, index, [c], load, notice, pages, undefined, books)
     // a picture that does not load leaves nothing written
-    if (notice.length > failures) {
+    if (notWritten(notice, failures)) {
       for (const x of written) deleteElement(opened, slide(), findBySpid(opened, index, x.spid)!.id)
       return null
     }
@@ -554,13 +597,12 @@ export async function patchGroup(
       const grp = group()
       const child =
         pieces.length === 1 ? grp.children.find((e) => e.nvId === String(pieces[0])) : undefined
-      if (!child) {
-        // several shapes for one child: kept while the group carries them as they were
-        if (same(c, w) && sx === sx0 && sy === sy0) {
-          previous = pieces
-          continue
-        }
-      } else {
+      // the group carries it as it was (also a child that is several shapes)
+      if (same(c, w) && sx === sx0 && sy === sy0) {
+        previous = pieces
+        continue
+      }
+      if (child) {
         // where the child's frame now is, in child space: where it was plus its change
         const o = child.transform.offset
         const next = {
@@ -622,6 +664,7 @@ export async function patchGroup(
         spids,
         load,
         notice,
+        books,
         {
           group: inner(nvId),
           sx,

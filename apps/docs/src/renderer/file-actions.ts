@@ -8,7 +8,6 @@
 import type { Editor } from '@tiptap/core'
 import { focusDocumentStart } from './document-initial-focus'
 import {
-  parseDocx,
   readPageColor,
   readSections,
   readSectionSettings,
@@ -58,9 +57,9 @@ import {
   resetEditorHistory,
   applyDocLayoutSettings,
   fileLifecycle,
-  blankDocxBytes,
   noteDocumentSwapped,
 } from './file-load'
+import { parseBlankOffThread } from './parse-off-thread'
 import type { PdfExportKind } from './file-export'
 export {
   hasUnanchoredComments,
@@ -79,8 +78,11 @@ export {
 } from './file-export'
 export type { PdfExportKind, DocsExportFormat } from './file-export'
 
-/** Receives the rendered PDF instead of the shell's export (Export Pages as Images). */
-export type PdfTake = (pdf: Uint8Array) => void
+/**
+ * Receives the rendered PDF instead of the shell's export (Export Pages as Images), with the
+ * texts that are in its page pictures only.
+ */
+export type PdfTake = (pdf: Uint8Array, pictureTexts: string[]) => void
 /**
  * Receives an export instead of the shell's export (the workspace control's export,
  * docs/spec/agent-rpc.md): true once it took the file.
@@ -260,8 +262,7 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = ++lifecycle.openGeneration
   try {
-    const bytes = await blankDocxBytes()
-    const parsed = await parseDocx(bytes)
+    const parsed = await parseBlankOffThread()
     if (ctx.editor.isDestroyed || generation !== lifecycle.openGeneration) return
     setLazyMediaHashes([])
     const adopted = await adoptEmbeddedFonts(parsed.embeddedFonts)

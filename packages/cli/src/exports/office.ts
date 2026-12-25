@@ -25,6 +25,7 @@ import { loadPdfium } from '../formats/pdf'
 import { runPageExport } from '../formats/headless-export'
 import { bundledFontsDir, hostedFontsDir, officePageFiles } from '../resources'
 import { CliError, EXIT, type Warning, unavailable, BROWSER_INSTALL_HINT } from '../result'
+import { pictureTextNote } from '../text-in-picture'
 import { markupFlag, OFFICE_PDF_EDITOR } from './office-routes'
 import type { ExportCall, Produced } from './types'
 
@@ -61,6 +62,8 @@ export interface OfficePdf {
   bytes: Uint8Array
   /** the alerts the editor showed while opening or exporting */
   notes: string[]
+  /** a document's texts that are in the page pictures only */
+  pictureTexts?: string[]
   /** a workbook's: the sheets printed, in order */
   sheets?: string[]
 }
@@ -94,6 +97,7 @@ export async function officePdf(
   const { made, bytes } = await pagePdf<{
     bytes: number
     notes: string[]
+    pictureTexts?: string[]
     parts?: number[]
     printed?: string[]
   }>(
@@ -105,9 +109,12 @@ export async function officePdf(
     ctx,
     { ...(opts.onProgress ? { onProgress: opts.onProgress } : {}), stallMs: OPEN_WAIT_MS },
   )
-  if (!made.parts) return { bytes, notes: made.notes }
-  const joined = made.parts.length === 1 ? bytes : await joinPdfs(bytes, made.parts)
-  return { bytes: joined, notes: made.notes, sheets: made.printed ?? [] }
+  const { notes, pictureTexts = [] } = made
+  if (!made.parts) return { bytes, notes, pictureTexts }
+  let at = 0
+  const parts = made.parts.map((length) => bytes.subarray(at, (at += length)))
+  const { joinPdfs } = await import('@gladoffice/pdf-text')
+  return { bytes: await joinPdfs(parts), notes, sheets: made.printed ?? [] }
 }
 
 /**
@@ -122,37 +129,6 @@ export async function printedSheets(path: string, sheet: string | undefined): Pr
       ? [pickSheet(wb, sheet).name]
       : wb.sheets.filter((s) => s.hidden !== true && !s.chartSheet).map((s) => s.name),
   )
-}
-
-/**
- * The PDFs that follow each other in `bytes`, `parts` long, as one, with the first part's
- * document properties (conversions.md, Which sheets).
- */
-export async function joinPdfs(bytes: Uint8Array, parts: readonly number[]): Promise<Uint8Array> {
-  const { PDFDocument, PDFName } = await import('pdf-lib')
-  const out = await PDFDocument.create({ updateMetadata: false })
-  let at = 0
-  for (const [index, length] of parts.entries()) {
-    const part = await PDFDocument.load(bytes.subarray(at, at + length), { updateMetadata: false })
-    at += length
-    for (const page of await out.copyPages(part, part.getPageIndices())) out.addPage(page)
-    if (index > 0) continue
-    const text = (value: string | undefined, set: (value: string) => void) =>
-      value !== undefined && set(value)
-    text(part.getTitle(), (v) => out.setTitle(v))
-    text(part.getAuthor(), (v) => out.setAuthor(v))
-    text(part.getSubject(), (v) => out.setSubject(v))
-    text(part.getKeywords(), (v) => out.setKeywords([v]))
-    text(part.getCreator(), (v) => out.setCreator(v))
-    text(part.getProducer(), (v) => out.setProducer(v))
-    const created = part.getCreationDate()
-    if (created) out.setCreationDate(created)
-    const modified = part.getModificationDate()
-    if (modified) out.setModificationDate(modified)
-    const lang = part.catalog.lookup(PDFName.of('Lang'))
-    if (lang) out.catalog.set(PDFName.of('Lang'), lang)
-  }
-  return out.save()
 }
 
 /** a local Chrome, Chromium or Edge for `what`, else `unavailable` */
@@ -289,6 +265,8 @@ export async function produce(call: ExportCall): Promise<Produced> {
   })
   for (const warning of noteWarnings(made.notes)) call.ctx.warn(warning)
   if (call.to === 'zip') return pageImages(call.input, made.bytes)
+  const inPicture = pictureTextNote(made.pictureTexts ?? [])
+  if (inPicture) call.ctx.warn({ code: 'text_in_picture', message: inPicture })
   return {
     bytes: made.bytes,
     detail: {
@@ -300,4 +278,4 @@ export async function produce(call: ExportCall): Promise<Produced> {
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const OFFICE_EXPORT_WARNING_CODES = ['editor_notice'] as const
+export const OFFICE_EXPORT_WARNING_CODES = ['editor_notice', 'text_in_picture'] as const

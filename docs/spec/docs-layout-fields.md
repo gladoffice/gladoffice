@@ -8,13 +8,14 @@ or the file's cached values (Word 2024 on Windows, PDF export, owner check 2026-
 
 ## Absent default run properties
 
-With styles.xml present but no default run properties (`w:docDefaults/w:rPrDefault/w:rPr`),
-Word uses Aptos / DengXian at 12 pt. The Office `corpus-simple.pdf` and
+With styles.xml present but no `w:docDefaults` in it, Word uses Aptos / DengXian at 12 pt. The Office `corpus-simple.pdf` and
 `corpus-fixture-simple.pdf` embed those faces; `pdftotext -bbox` measures the four
 body glyphs at 48 pt wide, and `pdftohtml -xml -zoom 1` reports 12 pt (the review's
 11 pt was approximate). Existing font fallback chains provide both faces.
 Explicit run, character-style and paragraph-style sizes still override this
-display default. A present, empty `w:rPr` retains the existing 10 pt fallback.
+display default. A `w:docDefaults` without `w:rPrDefault` is the same, with the theme's body
+font when the document has a theme; a `w:rPrDefault` that names no Latin font is Times New Roman
+at 10 pt (both GenOffice's measurements in Word).
 Saving an empty font patch must not create empty default run properties or an
 empty docDefaults; existing defaults remain unchanged without a font edit.
 
@@ -28,7 +29,7 @@ Acceptance:
 - `renders fixture-simple.docx with Word's 12pt absent-run defaults`
 - `explicit sizes override absent-run defaults at every level`
 - `present empty run defaults keep the 10pt fallback`
-- `absent run properties use Word defaults without changing paragraph defaults`
+- `document defaults without run properties are Word's own, Aptos 12pt, their paragraph defaults kept`
 
 ## East Asian line boxes
 
@@ -111,15 +112,15 @@ with their original instructions and cached results.
   is still one field, and the text after it stays (it used to swallow the rest of the
   paragraph).
 - **Table of contents and table of figures** entries take their page numbers from the
-  layout, as before for headings; a SEQ caption kept as a passthrough block is found by
-  the bookmarks in its original XML. An entry without a hyperlink anchor (`insertToc`
-  writes the entry text and a tab, for Word to fill on open) takes the page of the next
-  heading with its text, in document order (trial fix, 2026-12-11: such a TOC printed
-  without page numbers). Each table of contents (entries in adjacent paragraphs; a page
-  break does not end it) matches from the start of the document, an entry takes only a
-  heading of its own level, and an entry with an anchor, resolved or not, moves the match
-  on past its heading, so with two headings of the same title no entry takes one an
-  earlier entry of its table already took (2026-12-12).
+  layout, on screen and, once the document is edited, in the file; one function says which
+  paragraph an entry names (`tocTargets`, `toc-field.ts`, 2026-12-24). An entry with a hyperlink
+  anchor names the paragraph with that bookmark (the next one when it starts between
+  paragraphs), never one by its title; a SEQ caption kept as
+  a passthrough block is found by the bookmarks in its original XML. An anchor that is not
+  found keeps the cached number, and an entry without a number gets none. In a table of
+  contents whose entries have no anchors (Update Table and `insertToc` write the entry text
+  and a tab) an entry names the next paragraph its own field lists (`\b`, `\o`, `\t`) with its text
+  and level. It gets a number, its first one too, unless the field's `\n` says it shows none.
 - **TIME, DATE** and the other document fields keep their cached results (Word refreshes
   TIME when it prints; we do not).
 
@@ -129,11 +130,14 @@ Acceptance:
 - `STYLEREF falls back to the last heading before the page, then the first after it`
 - `PAGEREF resolves bookmarks to formatted page numbers`
 - `an entry without an anchor takes the page of the heading with its text`,
-  `an anchored entry moves the heading match past its heading`,
-  `an unresolved anchor still uses up the heading of its title`,
+  `an entry with a link takes the heading its bookmark is on, whatever the titles`,
+  `a bookmark that starts between paragraphs is of the next, its name read as the link has it`,
+  `an unresolved link gives no page, and no line of its table one by title`,
   `each table of contents matches headings from the start`,
-  `a table of contents over a page break goes on matching`,
-  `an entry takes a heading of its own level`
+  `an entry takes a heading of its own level`,
+  `a table of a bookmarked part keeps the pages of that part after a layout`,
+  `a line without a page number gets none from a layout`,
+  `a linked line without a page number gets none from a layout`
   (`apps/docs/tests/toc-entry-pages.test.ts`); in Chromium, through the CLI's Word to PDF:
   `a Word PDF's table of contents prints the page each heading prints on`
   (`packages/cli/tests/office-export.test.ts`)

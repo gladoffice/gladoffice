@@ -24,6 +24,13 @@ export interface EmbeddedFace {
  */
 const NO_LIGATURES = { liga: false, clig: false, dlig: false, hlig: false, calt: false }
 
+/**
+ * Scripts whose glyphs the font reorders or stacks (Devanagari to Myanmar, Thai among them,
+ * and Khmer): pdf-lib's own text keeps the advances only, so their marks would stand beside
+ * their letters and conjuncts read back as nothing.
+ */
+const STACKED = /[\u0900-\u109f\u1780-\u17ff]/
+
 /** Embeds every face `words` use, each subset to the characters drawn in it. */
 export async function embedFaces(
   pdf: PDFDocument,
@@ -43,7 +50,7 @@ export async function embedFaces(
     faces.set(url, {
       font,
       baseline: face.baseline,
-      shapes: uses.some((word) => word.direction === 'rtl')
+      shapes: uses.some((word) => word.direction === 'rtl' || STACKED.test(word.text))
         ? await embedShapedFont(pdf, font, bytes, uses)
         : undefined,
     })
@@ -104,7 +111,7 @@ export async function drawWords(
       ? (shape.advance * sizePt) / shape.unitsPerEm
       : laid!.width * sizePt + spacing * Array.from(word.text).length
     const squeeze = natural > 0 && !word.spread ? (word.width * pxToPt * 100) / natural : 100
-    const baseline = (word.top + word.height * face.baseline) * pxToPt
+    const baseline = (word.top + word.height * (word.baseline ?? face.baseline)) * pxToPt
     const [r, g, b, a] = word.color
     const fills = a > 0
     const stroke = word.stroke
@@ -196,4 +203,31 @@ export async function drawWords(
     draw.push(ops.popGraphicsState())
     page.pushOperators(...draw)
   }
+}
+
+/** `parts` as one PDF, with the first one's document properties (conversions.md, Which sheets). */
+export async function joinPdfs(parts: readonly Uint8Array[]): Promise<Uint8Array> {
+  if (parts.length === 1) return parts[0]!
+  const { PDFDocument, PDFName } = await import('pdf-lib')
+  const out = await PDFDocument.create({ updateMetadata: false })
+  for (const [index, bytes] of parts.entries()) {
+    const part = await PDFDocument.load(bytes, { updateMetadata: false })
+    for (const page of await out.copyPages(part, part.getPageIndices())) out.addPage(page)
+    if (index > 0) continue
+    const text = (value: string | undefined, set: (value: string) => void) =>
+      value !== undefined && set(value)
+    text(part.getTitle(), (v) => out.setTitle(v))
+    text(part.getAuthor(), (v) => out.setAuthor(v))
+    text(part.getSubject(), (v) => out.setSubject(v))
+    text(part.getKeywords(), (v) => out.setKeywords([v]))
+    text(part.getCreator(), (v) => out.setCreator(v))
+    text(part.getProducer(), (v) => out.setProducer(v))
+    const created = part.getCreationDate()
+    if (created) out.setCreationDate(created)
+    const modified = part.getModificationDate()
+    if (modified) out.setModificationDate(modified)
+    const lang = part.catalog.lookup(PDFName.of('Lang'))
+    if (lang) out.catalog.set(PDFName.of('Lang'), lang)
+  }
+  return out.save()
 }

@@ -9,6 +9,8 @@ export interface ParagraphLineSlot {
   endChar: number;
   baselineY: number;
   matrixE: number;
+  /** How far right of this line the next one began when an edit joined it to this one. */
+  joinedShift?: number;
   containerPtr: number;
   fontId: string;
   fontSize: number;

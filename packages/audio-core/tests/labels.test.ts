@@ -2,6 +2,7 @@
 // Labels (docs/spec/audio.md, More effects › Labels).
 import { describe, expect, it } from 'vitest'
 import { describeAudio } from '../src/inspect'
+import { movedLabels } from '../src/label-moves'
 import { labelParts } from '../src/label-parts'
 import { AudioDoc } from '../src/model'
 import { applyAudioOps, NON_SOUND_OPS } from '../src/ops'
@@ -112,6 +113,133 @@ describe('labels', () => {
     if ('failure' in late) expect(late.failure.error).toContain('at: 9 s is past the end')
     const back = await applyAudioOps(d, [{ op: 'addLabel', text: 'x', at: 2, to: 1 }])
     if ('failure' in back) expect(back.failure.error).toContain('to: must not be before at')
+  })
+
+  describe('in a one-track sound the labels move with it', () => {
+    // a range 0–1 s, a point at 2 s, a range 3–4 s
+    const marked = async (...ops: object[]) => {
+      const d = doc()
+      await applyAudioOps(d, [
+        { op: 'addLabel', text: 'A', at: 0, to: 1 },
+        { op: 'addLabel', text: 'B', at: 2 },
+        { op: 'addLabel', text: 'C', at: 3, to: 4 },
+      ])
+      const result = await applyAudioOps(d, ops)
+      return {
+        d,
+        result,
+        places: d.labels.map((l) => [l.text, l.at / RATE, l.end / RATE]),
+      }
+    }
+
+    it('a cut moves what follows it, cuts a range to what is left, and takes a label whose sound it takes', async () => {
+      expect((await marked({ op: 'cut', from: 0.5, to: 1.5 })).places).toEqual([
+        ['A', 0, 0.5],
+        ['B', 1, 1],
+        ['C', 2, 3],
+      ])
+      const gone = await marked({ op: 'delete', from: 1.5, to: 3.5 })
+      expect(gone.places).toEqual([
+        ['A', 0, 1],
+        ['C', 1.5, 2],
+      ])
+      expect(gone.d.labelsGone.map((l) => l.text)).toEqual(['B'])
+      expect('summary' in gone.result && gone.result.summary[0]).toContain(
+        '; 1 label(s) went with their sound: "B"',
+      )
+      gone.d.undo()
+      expect(gone.d.labels).toHaveLength(3)
+      expect(gone.d.labelsGone).toEqual([])
+    })
+
+    it('a point where the cut begins stays with what follows, but not at the end of the sound', async () => {
+      expect((await marked({ op: 'delete', from: 2, to: 2.5 })).places[1]).toEqual(['B', 2, 2])
+      expect((await marked({ op: 'delete', from: 2, to: 4 })).places).toEqual([['A', 0, 1]])
+    })
+
+    it('a trim starts the labels at its own start', async () => {
+      expect((await marked({ op: 'trim', from: 0.5, to: 3.5 })).places).toEqual([
+        ['A', 0, 0.5],
+        ['B', 1.5, 1.5],
+        ['C', 2.5, 3],
+      ])
+    })
+
+    it('sound put in before a label moves it, and one put in inside a range makes it longer', async () => {
+      const paste = [
+        { op: 'copy', from: 0, to: 1 },
+        { op: 'paste', at: 3.5 },
+      ]
+      expect((await marked(...paste)).places).toEqual([
+        ['A', 0, 1],
+        ['B', 2, 2],
+        ['C', 3, 5],
+      ])
+    })
+
+    it('a change of speed moves the labels inside it by its share', async () => {
+      const { places } = await marked({ op: 'speed', speed: 200, from: 0, to: 4 })
+      for (const [i, at] of [0, 1, 1.5].entries()) expect(places[i]![1]).toBeCloseTo(at, 2)
+    })
+
+    it('Reverse takes the labels in it to where their sound is now, in time order', async () => {
+      const reverse = { op: 'reverse' }
+      // a point marks the frame that starts there
+      const point = 2 - 1 / RATE
+      expect((await marked(reverse)).places).toEqual([
+        ['C', 0, 1],
+        ['B', point, point],
+        ['A', 3, 4],
+      ])
+      const twice = await marked(reverse, reverse)
+      expect(twice.places).toEqual((await marked()).places)
+      // a range over its edge stays, and so does a point that marks what follows it
+      expect((await marked({ ...reverse, from: 0.5, to: 2 })).places).toEqual(
+        (await marked()).places,
+      )
+      expect((await marked({ ...reverse, from: 0.5, to: 3 })).places[1]).toEqual([
+        ...['B', 1.5 - 1 / RATE, 1.5 - 1 / RATE],
+      ])
+      // a point where the part starts is back there after a second Reverse
+      const part = { ...reverse, from: 2, to: 3 }
+      expect((await marked(part)).places[1]).toEqual(['B', 3 - 1 / RATE, 3 - 1 / RATE])
+      expect((await marked(part, part)).places).toEqual((await marked()).places)
+    })
+
+    it('a trim and a delete keep the silence at the end of what is left, and the labels in it', async () => {
+      const silence = { op: 'silence', from: 1.5, to: 3.5 }
+      const trimmed = await marked(silence, { op: 'trim', from: 1, to: 3 })
+      expect(trimmed.d.length / RATE).toBe(2)
+      expect(trimmed.places).toEqual([['B', 1, 1]])
+      const deleted = await marked(silence, { op: 'delete', from: 3.5, to: 4 })
+      expect(deleted.d.length / RATE).toBe(3.5)
+      expect(deleted.places.at(-1)).toEqual(['C', 3, 3.5])
+    })
+
+    it('an effect that keeps the length keeps the labels', async () => {
+      const { d } = await marked({ op: 'gain', db: -3 })
+      expect(d.labels.map((l) => l.at / RATE)).toEqual([0, 2, 3])
+    })
+
+    it('silence removed from its middle takes the labels in it, whose place nothing says', () => {
+      const labels = [
+        { id: 'l1', at: 5, end: 5, text: 'in' },
+        { id: 'l2', at: 0, end: 5, text: 'into' },
+        { id: 'l3', at: 20, end: 30, text: 'after' },
+      ]
+      expect(movedLabels(labels, { from: 0, to: 10, length: 6 })).toEqual([
+        { ...labels[1], end: 0 },
+        { ...labels[2], at: 16, end: 26 },
+      ])
+    })
+
+    it('beside another track they stay: its sound does', async () => {
+      const { places } = await marked(
+        { op: 'addTrack' },
+        { op: 'delete', track: 't1', from: 0, to: 1 },
+      )
+      expect(places.map((p) => p[1])).toEqual([0, 2, 3])
+    })
   })
 
   it('labels round-trip through a WAV as cue points with texts and range lengths', () => {

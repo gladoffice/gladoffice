@@ -216,6 +216,25 @@ describe('fetching', () => {
     present(root, next)
   })
 
+  test('a checkout with an earlier pack of the same name is stale, and keeps its files unasked', async () => {
+    const { lock, options } = await published('music', MUSIC)
+    const root = temp()
+    await fetchSnapshot(root, lock, 'music', options)
+    assert.equal(snapshotState(root, lock, 'music'), 'ok')
+    const source = temp()
+    const next = { ...MUSIC, [`${M}pieces/air.gladmusic`]: 'final' }
+    await release(lock, 'music', next, 'assets-1', source)
+    assert.equal(snapshotState(root, lock, 'music'), 'stale')
+    const again = { ...options, source }
+    await assert.rejects(fetchSnapshot(root, lock, 'music', again), /not overwritten/)
+    present(root, MUSIC)
+    await fetchSnapshot(root, lock, 'music', { ...again, replace: true })
+    present(root, next)
+    // a stamp from before it held the hash
+    put(root, { '.cache/snapshots/music': `${lock.snapshots.music.pack}\n` })
+    assert.equal(snapshotState(root, lock, 'music'), 'ok')
+  })
+
   test('a changed pin replaces the files and leaves the neighbours', async () => {
     const { out, lock, options } = await published('music', MUSIC)
     const root = temp()

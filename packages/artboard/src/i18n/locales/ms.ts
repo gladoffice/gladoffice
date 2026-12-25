@@ -295,8 +295,8 @@ export default {
   'Editable slides (.pptx)': 'Slaid boleh diedit (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint menggantikan {count} kesan animasi dengan kesan lain atau melangkaunya',
-  'Changed charts saved without their Excel data: {count}':
-    'Carta diubah yang disimpan tanpa data Excelnya: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'Carta yang diubah hanya mengekalkan nilainya dalam Excel, tanpa formula atau helaian lain: {count}',
   'Pictures without alt text: {list}': 'Imej tanpa teks alternatif: {list}',
   'Picture|missing alt text': 'Imej',
   '{count} more|missing alt text': '{count} lagi',
@@ -1566,6 +1566,8 @@ export default {
   'This text is too long for a QR code': 'Teks ini terlalu panjang untuk kod QR',
   'A chart holds at most 1,000 categories and 255 series':
     'Satu carta memuatkan paling banyak 1,000 kategori dan 255 siri',
+  'Titles and names in a chart hold at most 500 characters':
+    'Tajuk dan nama dalam carta memuatkan paling banyak 500 aksara',
   'Pages scaled to fit slides of 1 to 56 inches':
     'Halaman diskalakan agar muat pada slaid bersaiz 1 hingga 56 inci',
   'A PowerPoint chart holds at most 255 series':

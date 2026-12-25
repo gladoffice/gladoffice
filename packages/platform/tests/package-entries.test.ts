@@ -2,7 +2,7 @@
 // What each package's reader reads: one copy for the checkers (docs/spec/gladdoc.md,
 // Ownership).
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_ZIP_LIMITS } from '@gladoffice/zip-gate'
 import {
   checkedFormat,
@@ -94,6 +94,25 @@ describe('package entries', () => {
       expect(names.sort()).toEqual(
         ['body.gdt', 'document.json', 'media/0123456789abcdef.png', 'mimetype'].sort(),
       )
+  })
+
+  it('a manifest that cannot be read once is no manifest that names nothing', async () => {
+    const listedEntries = vi.fn(() => new Set<string>())
+    const format = checkedFormat({
+      mimetype: GLADDOC_MIMETYPE,
+      manifest: 'document.json',
+      listedEntries,
+      check: () => [],
+      isText: () => true,
+    })
+    const late = () => {
+      const bytes = new TextEncoder().encode('{"parts":[{"file":"body.gdt"}]}')
+      const read = vi.fn(async () => bytes).mockRejectedValueOnce(new Error('late'))
+      return { names: ['document.json', 'body.gdt'], read }
+    }
+    await expect(format.listedEntries(late())).rejects.toThrow('late')
+    expect(await format.refuses(late())).toBe('late')
+    expect(listedEntries).not.toHaveBeenCalled()
   })
 
   it("a format's check refuses a malformed media name; only a hash it cannot see is skipped", async () => {

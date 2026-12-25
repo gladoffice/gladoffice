@@ -4,11 +4,10 @@
   import MenuBar from './components/MenuBar/MenuBar.svelte'
   import PanelErrorBoundary from './components/PanelErrorBoundary/PanelErrorBoundary.svelte'
   import SidePanel from './components/SidePanel/SidePanel.svelte'
-  import Timeline from './components/Timeline/Timeline.svelte'
   import Toolbar from './components/Toolbar/Toolbar.svelte'
   import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts.svelte'
   import { usePlayback } from './hooks/usePlayback.svelte'
-  import { codePane } from './lazy-parts'
+  import { codePane, timeline } from './lazy-parts'
   import { setEditor, type Editor } from './store/editor.svelte'
   import { htmlLang, isLang } from '@gladoffice/i18n'
   import type { FrontSignal } from '@gladoffice/platform/front'
@@ -63,8 +62,11 @@
     <SidePanel />
   </PanelErrorBoundary>
   {#if mode === 'animate'}
-    <PanelErrorBoundary panelKey="panel.timeline" fallbackClassName="timeline-dock">
-      <Timeline />
-    </PanelErrorBoundary>
+    {@const Timeline = timeline.need()}
+    {#if Timeline}
+      <PanelErrorBoundary panelKey="panel.timeline" fallbackClassName="timeline-dock">
+        <Timeline />
+      </PanelErrorBoundary>
+    {/if}
   {/if}
 </div>

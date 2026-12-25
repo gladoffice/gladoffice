@@ -100,7 +100,7 @@ function listFiles(root, group, paths) {
 
 const stampPath = (root, group) => join(root, '.cache', 'snapshots', group)
 
-/** The words of the stamp: the pack in place; `edit` and a commit; else a change cut short */
+/** The words of the stamp: the pack in place and its SHA-256; `edit` and a commit; else a change cut short */
 function readStamp(root, group) {
   const path = stampPath(root, group)
   return existsSync(path) ? readFileSync(path, 'utf8').trim().split(' ') : []
@@ -120,7 +120,8 @@ export function snapshotState(root, lock, group) {
   if (!pin) return 'tracked'
   const stamp = readStamp(root, group)
   if (stamp[0] === 'edit') return 'edit'
-  const whole = stamp.length === 1 && stamp[0] === pin.pack
+  // a tag packed again gives another pack of the same name; an older stamp has no hash
+  const whole = [pin.pack, `${pin.pack} ${pin.sha256}`].includes(stamp.join(' '))
   return whole && listFiles(root, group).length === pin.files ? 'ok' : 'stale'
 }
 
@@ -213,7 +214,7 @@ export async function fetchSnapshot(root, lock, group, options) {
     log?.(`${group}: being edited (assets:edit), left as it is`)
     return 0
   }
-  const { pack } = lock.snapshots[group]
+  const { pack, sha256 } = lock.snapshots[group]
   const store = await openStore(lock, group, options)
   try {
     const edited = editedFiles(root, group, cacheDir, [store])
@@ -225,7 +226,7 @@ export async function fetchSnapshot(root, lock, group, options) {
     for (const rel of listFiles(root, group)) rmSync(join(root, rel))
     const files = listFiles(store, group)
     for (const rel of files) placeFile(join(store, rel), join(root, rel), { link: share || !keep })
-    writeStamp(root, group, pack)
+    writeStamp(root, group, pack, sha256)
     log?.(`${pack}: ${files.length} file(s)`)
     return files.length
   } finally {

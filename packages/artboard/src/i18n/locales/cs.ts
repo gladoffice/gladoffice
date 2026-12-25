@@ -295,8 +295,8 @@ export default {
   'Editable slides (.pptx)': 'Upravitelné snímky (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'Počet animačních efektů, které PowerPoint nahradí jinými nebo vynechá: {count}',
-  'Changed charts saved without their Excel data: {count}':
-    'Upravené grafy uložené bez dat z Excelu: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'Změněné grafy si v Excelu ponechají jen hodnoty, bez vzorců a dalších listů: {count}',
   'Pictures without alt text: {list}': 'Obrázky bez alternativního textu: {list}',
   'Picture|missing alt text': 'Obrázek',
   '{count} more|missing alt text': 'a ještě {count}',
@@ -1561,6 +1561,8 @@ export default {
   'This text is too long for a QR code': 'Tento text je pro QR kód příliš dlouhý',
   'A chart holds at most 1,000 categories and 255 series':
     'Graf pojme nejvýše 1 000 kategorií a 255 řad',
+  'Titles and names in a chart hold at most 500 characters':
+    'Názvy a jména v grafu mohou mít nejvýše 500 znaků',
   'Pages scaled to fit slides of 1 to 56 inches':
     'Stránky byly upraveny tak, aby se vešly na snímky o rozměrech 1 až 56 palců',
   'A PowerPoint chart holds at most 255 series': 'Graf v PowerPointu pojme nejvýše 255 řad',

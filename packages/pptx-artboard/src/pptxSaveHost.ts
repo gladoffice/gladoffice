@@ -13,19 +13,21 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
   let base: PptxBase | null = null
   let next = 0
   let queue: Promise<void> = Promise.resolve()
-  const pictures = new Map<number, (picture: Picture) => void>()
+  const pictures = new Map<number, (answer: { picture: Picture; failed?: string }) => void>()
 
   const loadImage = (src: string) =>
-    new Promise<Picture>((resolve) => {
+    new Promise<Picture>((resolve, reject) => {
       const id = next++
-      pictures.set(id, resolve)
+      pictures.set(id, ({ picture, failed }) =>
+        failed === undefined ? resolve(picture) : reject(new Error(failed)),
+      )
       post({ kind: 'picture', id, src })
     })
 
-  async function save(id: number, doc: ArtboardDocument) {
+  async function save(id: number, doc: ArtboardDocument, copied: ReadonlyMap<string, string>) {
     try {
       if (!base) throw new Error('No PowerPoint file to save onto.')
-      const saved = await savePptxOnto(doc, base, { loadImage })
+      const saved = await savePptxOnto(doc, base, { loadImage, copied })
       base = { bytes: saved.bytes, source: saved.source, snapshot: doc }
       // the worker keeps its own copy: the page gets the file to write
       const bytes = saved.bytes.slice()
@@ -42,14 +44,14 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
     else if (message.kind === 'loaded') {
       if (base) base = { ...base, snapshot: message.snapshot }
     } else if (message.kind === 'picture') {
-      pictures.get(message.id)?.(message.picture)
+      pictures.get(message.id)?.(message)
       pictures.delete(message.id)
     } else if (message.kind === 'save') {
       // one save at a time: each writes onto the one before
-      const { id, doc, region } = message
+      const { id, doc, copied, region } = message
       queue = queue.then(() => {
         setRegionMark('region', region)
-        return save(id, doc)
+        return save(id, doc, copied)
       })
     }
   }

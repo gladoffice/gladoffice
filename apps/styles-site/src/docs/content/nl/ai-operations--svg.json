@@ -63,5 +63,7 @@
   "a6437a853f9d5a3a": "Trekt een afbeeldingslaag over als vectorvormen, zoals bij Bewerken › Afbeelding overtrekken: één groep per kleur direct boven de laag. De afbeelding wordt verborgen tenzij keepOriginal is ingesteld. De afbeelding moet al in de tekening staan voordat de batch wordt uitgevoerd.",
   "5697eb75db551e4c": "Stelt de invloed of zachtheid van de IK zelf in.",
   "3c714b2f09147f99": "Voorziet een beweging van een element met skelet of van een pixelelement van sleutelframes (motions uit svg_read: walk, run…), zoals via het menu Beweging. De duur wordt zo nodig verlengd. Bij een skelet mengen de overige velden de beweging met de bestaande sleutelframes.",
-  "05d5daed3b6dc20e": "Vervangt de tekening door een Lottie-bestand (.json of .lottie), zoals bij Bestand › Lottie importeren. Lees de tekening opnieuw uit voor de ID’s."
+  "05d5daed3b6dc20e": "Vervangt de tekening door een Lottie-bestand (.json of .lottie), zoals bij Bestand › Lottie importeren. Lees de tekening opnieuw uit voor de ID’s.",
+  "29bb4dfd2f0e3c0b": "grootte en achtergrond van het tekengebied, Info, Lottie-import, vervangen door opmaakcode",
+  "b06a2e9a979bea9d": "Vervang de tekening door SVG-opmaakcode, zoals Toepassen in de codemodus; lees haar opnieuw voor de id’s"
 }

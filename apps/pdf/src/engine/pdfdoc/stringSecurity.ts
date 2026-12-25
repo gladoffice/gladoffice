@@ -4,10 +4,17 @@
  * Algorithm references: https://qpdf.readthedocs.io/en/stable/encryption.html
  * and https://github.com/pdfminer/pdfminer.six/blob/master/pdfminer/pdfdocument.py.
  */
-import forge from 'node-forge';
+// oxlint-disable-next-line typescript/triple-slash-reference -- the packages that take this module in read the types too
+/// <reference path="./node-forge-lib.d.ts" />
+// the ciphers and digests alone, as this is in the first open: all of node-forge is five times as large
+import forge from 'node-forge/lib/forge.js';
+import 'node-forge/lib/aes.js';
+import 'node-forge/lib/md5.js';
+import 'node-forge/lib/sha256.js';
+import 'node-forge/lib/sha512.js';
 import { get, type CanonicalPdf, type Value } from './compact';
 import { PdfError } from '../errors';
-import { fromLatin1 } from '../text/pdfdoc/bytes';
+import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 
 const padding = forge.util.hexToBytes(
   '28bf4e5e4e758a4164004e56fffa01082e2e00b6d0683e802f0ca9fe6453697a',
@@ -229,7 +236,7 @@ export function stringEncryptor(
     let encrypted: string;
     if (method === 'V2') encrypted = rc4(objectKey, plain);
     else {
-      const iv = forge.random.getBytesSync(16);
+      const iv = toLatin1(crypto.getRandomValues(new Uint8Array(16)));
       encrypted = iv + aes(objectKey, iv, plain, false, true);
     }
     return { kind: 'atom', raw: `<${forge.util.bytesToHex(encrypted)}>` };

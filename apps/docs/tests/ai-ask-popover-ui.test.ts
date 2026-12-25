@@ -443,3 +443,16 @@ it('Ask AI disposal removes anchor, viewport and outside-press listeners', () =>
   expect(ui.onQueueAdd).not.toHaveBeenCalled()
   expect(ui.target.children).toHaveLength(0)
 })
+
+// docs/spec/accessibility.md, Keyboard › Escape
+it('is a dialog named by its title, and Escape gives the focus back to the text', () => {
+  const ui = setup()
+  ui.open()
+  expect(ui.target.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe(
+    translate('en', 'aiAskTitle'),
+  )
+  act(() => ui.input().focus())
+  ui.press('Escape')
+  expect(ui.target.querySelector('[role="dialog"]')).toBeNull()
+  expect(document.activeElement).toBe(ui.editor.view.dom)
+})

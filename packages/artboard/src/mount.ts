@@ -26,7 +26,7 @@ export type {
 } from './mount-context'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
-import { gladLossNotice, pptxLossNotice } from './export/pptx-notice'
+import { gladLossNotice, pptxLossNotice, saveNotice } from './export/pptx-notice'
 import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import {
@@ -415,7 +415,10 @@ export async function mountEditor(
   const writePptx: EditorConfig['toPptx'] = source
     ? async (doc) => {
         const written = await source.save(doc)
-        return { ...written, bytes: await macroFree(written.bytes) }
+        // a slide show exports as a presentation (presentation.md, Save as type)
+        if (!macros && !/\.pps[xm]$/i.test(fileName ?? '')) return written
+        const { dropMacros } = await import('@gladoffice/ooxml-repair')
+        return { ...written, bytes: await dropMacros(written.bytes, { asDocument: true }) }
       }
     : context.toPptx
   // every PowerPoint write embeds the fonts and carries the Info (a write onto the opened
@@ -428,18 +431,24 @@ export async function mountEditor(
   let unsaid = { skipped: 0, effects: new Set<string>(), workbooks: 0 }
   type Say = (notice: string) => void
   /** a .glad file of `doc`; what it cannot hold is said */
-  const gladFile = async (doc: ArtboardDocument, media?: GladMediaCache, say: Say = toast) => {
+  const gladFile = async (
+    doc: ArtboardDocument,
+    media?: GladMediaCache,
+    say: Say = toast,
+    left: string[] = [],
+  ) => {
     const resets: string[] = []
     const { writeGlad } = await import('./export/glad-package')
     const bytes = await writeGlad(doc, media, { resets })
-    const notice = gladLossNotice(resets)
+    const notice = saveNotice(left, gladLossNotice(resets))
     if (notice) say(notice)
     return bytes
   }
   /** the document as a .glad file, with the faces its setting chooses */
   const gladBytes = async (doc: ArtboardDocument, say?: Say) => {
-    const embedding = doc.fonts ? await import('./fonts/embedding') : undefined
-    return gladFile(embedding ? await embedding.gladWithFonts(doc) : doc, gladMedia, say)
+    const fonts = doc.fonts ? await import('./fonts/embedding') : undefined
+    const left: string[] = []
+    return gladFile(fonts ? await fonts.gladWithFonts(doc, left) : doc, gladMedia, say, left)
   }
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
@@ -517,10 +526,14 @@ export async function mountEditor(
       // a PowerPoint file keeps its extension in the tab, like every opened file
       if (pptx) title = `${title}${/\.\w+$/.exec(fileName ?? '')?.[0] ?? '.pptx'}`
       if (title === lastTitle) return
-      // an untitled document the user named in the editor has a real name now
-      if (lastTitle === editor.untitledName) context.onTitle(title, true)
-      else context.onTitle(title)
+      const first = lastTitle === null
       lastTitle = title
+      // a design file is called what it is called on disk, not the name kept inside it, which
+      // can still be "Untitled design"; a restored tab has its name already (shell.md, Names)
+      if (first && context.file && !pptx && !opened) return
+      // a name given later is a real one, also after a reload, when the tab's flag is gone
+      if (first || title === editor.untitledName) context.onTitle(title)
+      else context.onTitle(title, true)
     },
     onKind: (kind) => context.onDocKind?.(kind),
     // the dock sends an annotated page as the user's message (docs/spec/ai.md, Annotate for AI)
@@ -554,9 +567,13 @@ export async function mountEditor(
   model3dHost.pickLibraryModel = context.pickLibraryModel
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
-  // a template, a style or a converted deck is content no file holds yet (shell.md, Quick access)
+  // a template, a style or a converted deck is content no file holds yet, and the shell knows of a
+  // restored tab or a derived copy that its file does not hold it (shell.md, Quick access)
   editor.neverSaved =
-    !!context.template || !!context.blank?.style || (!!opened && opened.id !== context.file?.id)
+    !!context.unsaved ||
+    !!context.template ||
+    !!context.blank?.style ||
+    (!!opened && opened.id !== context.file?.id)
   // the shell's tab shows a speaker while the editor sounds (docs/spec/shell.md, Tabs › Playing)
   // and controls its clips (shell.md, Playback control on the tab)
   const sound = watchSound(container, context.onPlaying?.bind(context))
@@ -637,9 +654,9 @@ export async function mountEditor(
         background || options?.agent ? {} : { firstTitle: firstPageTitle(editor.documentNow) }
       if (source) {
         // with the slides, also while Slide Master view is open
-        const { bytes, skipped, effects, workbooks } = await savePptx!(
-          plainCopy(editor.documentNow),
-        )
+        const deck = plainCopy(editor.documentNow)
+        const left: string[] = []
+        const { bytes, skipped, effects, workbooks } = await savePptx!(deck, left)
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
@@ -652,7 +669,8 @@ export async function mountEditor(
         unsaid.workbooks += workbooks ?? 0
         const say = () => {
           if (background) return
-          const notice = pptxLossNotice(unsaid.skipped, [...unsaid.effects], unsaid.workbooks)
+          const losses = pptxLossNotice(unsaid.skipped, [...unsaid.effects], unsaid.workbooks)
+          const notice = saveNotice(left, losses)
           unsaid = { skipped: 0, effects: new Set(), workbooks: 0 }
           if (notice) toast(notice)
         }
@@ -730,7 +748,7 @@ export async function mountEditor(
     ...(agent ? { agent } : {}),
     // the workspace control's history and navigation (docs/spec/agent-rpc.md)
     undo() {
-      if (!editor.past.length) return false
+      if (!editor.canUndo) return false
       editor.undo()
       return true
     },
@@ -773,8 +791,8 @@ export async function mountEditor(
       // the fonts an SVG, HTML or Astro export could not embed (the dialog's notice)
       let notEmbedded: string[] = []
       const onMissingFonts = (families: string[]) => (notEmbedded = families)
-      // what an export kept still, scaled or left out (the dialog's toast)
-      let motionNotice = ''
+      // what the file keeps still, scales, changes or leaves out (the dialog's toast)
+      let lossNotice = ''
       // the Project file and PowerPoint of a .pptm leave its macros out (conversions.md, 11)
       const macroNotice =
         ui.macros && (format === 'glad' || format === 'pptx')
@@ -847,7 +865,7 @@ export async function mountEditor(
             ext,
             format === 'mp4' ? 'mp4' : 'webm',
           )
-          if (text !== t('Exported')) motionNotice = text
+          if (text !== t('Exported')) lossNotice = text
         }
       } else if (format === 'hyperframes' && playsAsVideo(kind)) {
         // the Export dialog's HyperFrames (docs/spec/video.md, 5)
@@ -858,7 +876,7 @@ export async function mountEditor(
         notEmbedded = out.missingFonts
         const kept = [...new Set(out.lossy.map((l) => l.name))]
         if (kept.length)
-          motionNotice = t('Exported. Some motion stays at its end state: {elements}', {
+          lossNotice = t('Exported. Some motion stays at its end state: {elements}', {
             elements: kept.join(', '),
           })
       } else if (format === 'remotion' && kind === 'video') {
@@ -869,11 +887,11 @@ export async function mountEditor(
         notEmbedded = out.missingFonts
         const left = [...new Set(out.leftOut.map((l) => l.name))]
         if (left.length)
-          motionNotice = t('Exported. Some motion is left out: {elements}', {
+          lossNotice = t('Exported. Some motion is left out: {elements}', {
             elements: left.join(', '),
           })
       } else if (format === 'glad' && source) {
-        const bytes = await gladBytes(doc, (notice) => (motionNotice = notice))
+        const bytes = await gladBytes(doc, (notice) => (lossNotice = notice))
         blob = new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME })
       } else if (format === 'handouts' && kind === 'deck') {
         blob = await (
@@ -882,8 +900,10 @@ export async function mountEditor(
         file = `${name}-handouts.docx`
       } else if (format === 'pptx' && toPptx && toSlides(doc)) {
         const { pptxDocument } = await import('./export/pptx-pages')
-        const { bytes, skipped, effects, scaled } = await toPptx(pptxDocument(doc))
-        motionNotice = pptxLossNotice(skipped, effects, 0, scaled) ?? ''
+        const { bytes, skipped, effects, workbooks, flyThroughLosses, scaled } = await toPptx(
+          pptxDocument(doc),
+        )
+        lossNotice = pptxLossNotice(skipped, effects, workbooks, flyThroughLosses, scaled) ?? ''
         blob = new Blob([bytes.slice()], { type: PPTX_MIME })
       } else if (format === 'docx' && kind === 'design') {
         // the document's fonts first (docs/spec/design-docx-export.md)
@@ -896,7 +916,7 @@ export async function mountEditor(
         bytes: new Uint8Array(await blob.arrayBuffer()),
         mimeType: blob.type || 'application/octet-stream',
         lastModified: Date.now(),
-        ...(failedFonts.length || notEmbedded.length || motionNotice || macroNotice
+        ...(failedFonts.length || notEmbedded.length || lossNotice || macroNotice
           ? {
               notices: [
                 ...(failedFonts.length
@@ -914,7 +934,7 @@ export async function mountEditor(
                       }),
                     ]
                   : []),
-                ...(motionNotice ? [motionNotice] : []),
+                ...(lossNotice ? [lossNotice] : []),
                 ...(macroNotice ? [macroNotice] : []),
               ],
             }

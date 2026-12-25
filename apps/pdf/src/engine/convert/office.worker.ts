@@ -45,7 +45,7 @@ host.onmessage = async ({ data }) => {
       onProgress: (page: number, total: number) =>
         host.postMessage({ type: 'progress', page, total }),
     };
-    let bytes = data.bytes;
+    let bytes = await (await import('./text')).withShownFields(data.bytes);
     if (data.ocr) {
       const [{ prepareOfficePdf }, { configureFonts }] = await Promise.all([
         import('./officeOcr'),

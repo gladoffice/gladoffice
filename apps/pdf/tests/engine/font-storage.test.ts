@@ -36,6 +36,19 @@ it('PDF font storage reuses validated programs across editor instances', async (
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
+it('a subsetter that did not load is asked for again', async () => {
+  const subsetter = vi.fn().mockImplementationOnce(() => {
+    throw new Error('offline');
+  });
+  subsetter.mockReturnValue({ subset: async () => bytes });
+  vi.doMock('@gladoffice/pdf-text/subset', () => ({ subsetter, fetchSubsetWasm: vi.fn() }));
+  vi.resetModules();
+  const { subsetOf } = await import('@/engine/fonts/fallback');
+  await expect(subsetOf(bytes, 'a')).rejects.toThrow('offline');
+  expect(await subsetOf(bytes, 'a')).toBe(bytes);
+  vi.doUnmock('@gladoffice/pdf-text/subset');
+});
+
 it('PDF font storage rejects corrupt bytes and tolerates storage failures', async () => {
   const { cache, programs } = storage();
   programs.set(url, new Uint8Array([0, 1, 2]));

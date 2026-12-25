@@ -22,11 +22,11 @@ import { Buffer } from 'buffer'
  * unsectioned — an intuitive rule that naturally self-heals stale
  * references.
  */
-const randomUUID = () => globalThis.crypto.randomUUID()
+import { randomUUID } from './glad/node-crypto'
 import { resolveTarget } from './zip'
 import { escapeXmlAttr } from './xml-utils'
 import { unescapeXml } from './notes'
-import type { OpenedPptx } from './core'
+import type { OpenedPptx } from './index'
 
 export interface SectionInfo {
   /** Section GUID (with braces, PowerPoint style) */

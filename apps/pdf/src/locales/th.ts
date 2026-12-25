@@ -218,6 +218,8 @@ export default {
     'โหลดแบบอักษรที่ข้อความนี้ต้องใช้ไม่ได้ จึงยังไม่ได้นำการแก้ไขไปใช้ เชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง',
   'dialogs.error.fontCoverage':
     'แบบอักษรนี้ไม่รองรับอักขระเหล่านี้ทั้งหมด การแก้ไขไม่ได้ถูกนำไปใช้',
+  'dialogs.error.fontLettersLeftOut':
+    'ไม่สามารถโหลดแบบอักษรสำหรับอักขระเหล่านี้ได้ จึงละเว้นไว้: {characters}',
   'dialogs.error.title': 'เกิดข้อผิดพลาด',
   'dialogs.error.invalidFile': '"{name}" ไม่ใช่ไฟล์ PDF ที่ถูกต้อง',
   'dialogs.error.unsupportedSecurity': '"{name}" ใช้ตัวจัดการความปลอดภัยที่ไม่รองรับ',

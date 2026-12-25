@@ -7,7 +7,14 @@
 import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 import { preserveShadings } from '../text/pdfdoc/passes/preserveShadings';
 import { closeXrefGaps, linkInfo } from '../pdfium/xref';
-import { get, readCanonicalPdf, rewriteCanonicalPdf, set, type Value } from './compact';
+import {
+  get,
+  readCanonicalPdf,
+  resolveValue,
+  rewriteCanonicalPdf,
+  set,
+  type Value,
+} from './compact';
 import { withCopiedFields } from './form-copy';
 import { separateCopiedFields } from './form-duplicate';
 import { removeFields } from './form-remove';
@@ -28,8 +35,12 @@ export interface RawSave {
   removed?: ReadonlySet<number> | null;
   /** To copy fields from: what a save would take out stays in. */
   copying?: boolean;
+  /** The file had its objects in object streams, which PDFium never writes: they go into some again. */
+  packed?: boolean;
   /** Take `/NeedAppearances` out. */
   keepAppearances?: boolean;
+  /** The file had no form when it was opened, and has one now. */
+  newForm?: boolean;
   /** The first entry of the Info in name order. */
   infoKey?: string;
   /** What each bookmark had before it moved, by its place, depth first. */
@@ -73,6 +84,7 @@ export function finishSave(raw: RawSave): Uint8Array {
   bytes = linkInfo(bytes, () => raw.infoKey);
   // a rewrite would break the signatures an appended revision keeps
   if (raw.appendedAt !== undefined) return exact(bytes);
+  if (raw.newForm) bytes = withFields(bytes);
   if (raw.outline) bytes = finishOutline(bytes, raw.outline);
   if (raw.labels) bytes = withLabels(bytes, raw.labels, raw.passwords ?? []);
   if (copiedFields?.size) bytes = separateCopiedFields(bytes, copiedFields);
@@ -88,7 +100,13 @@ export function finishSave(raw: RawSave): Uint8Array {
       })),
     );
   if (!raw.copying || removed)
-    bytes = withoutDeleted(bytes, scrub, () => readCanonicalPdf(raw.readable!), removed);
+    bytes = withoutDeleted(
+      bytes,
+      scrub,
+      () => readCanonicalPdf(raw.readable!),
+      removed,
+      raw.packed && !tooltips?.size,
+    );
   if (tooltips?.size) bytes = withTooltips(bytes, tooltips, raw);
   return raw.copying ? bytes : exact(closeXrefGaps(bytes));
 }
@@ -109,12 +127,26 @@ export async function finishEdit(raw: RawSave): Promise<Uint8Array> {
   }
 }
 
+/**
+ * PDFium makes a form dictionary for the font of a text box, without the /Fields that ISO 32000
+ * requires, and other readers report the file as damaged.
+ */
+function withFields(bytes: Uint8Array): Uint8Array {
+  return rewriteCanonicalPdf(bytes, {
+    mutate: (pdf) => {
+      const form = resolveValue(pdf, get(resolveValue(pdf, get(pdf.trailer, 'Root'))!, 'AcroForm'));
+      if (form && !get(form, 'Fields')) set(form, 'Fields', { kind: 'array', items: [] });
+    },
+  });
+}
+
 function withTooltips(
   bytes: Uint8Array,
   tooltips: ReadonlyMap<number, string>,
-  { passwords = [], removed }: RawSave,
+  { passwords = [], removed, packed }: RawSave,
 ): Uint8Array {
   return rewriteCanonicalPdf(bytes, {
+    packed,
     mutate: (pdf) => {
       const encrypt = stringEncryptor(pdf, passwords);
       const numbers = new Set(pdf.numbers);

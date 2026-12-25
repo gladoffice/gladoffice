@@ -223,6 +223,7 @@
         "dry-run": "switch",
         "embed-fonts": "value",
         "fail-on": "value",
+        "fingerprint": "value",
         "force": "switch",
         "kind": "value",
         "lang": "value",
@@ -253,6 +254,7 @@
         "embed-fonts": "value",
         "fail-on": "value",
         "fields": "switch",
+        "fingerprint": "value",
         "force": "switch",
         "full": "switch",
         "header-footer": "switch",
@@ -508,6 +510,7 @@
         "author": "value",
         "dry-run": "switch",
         "find": "value",
+        "fingerprint": "value",
         "force": "switch",
         "full": "switch",
         "max-chars": "value",
@@ -558,6 +561,7 @@
         "delimiter": "value",
         "dry-run": "switch",
         "fail-on": "value",
+        "fingerprint": "value",
         "force": "switch",
         "formats": "switch",
         "max-rows": "value",
@@ -586,6 +590,7 @@
         "dry-run": "switch",
         "embed-fonts": "value",
         "fail-on": "value",
+        "fingerprint": "value",
         "force": "switch",
         "full": "switch",
         "layouts": "switch",
@@ -810,6 +815,15 @@
                   },
                   {
                     "type": "null"
+                  },
+                  {
+                    "properties": {
+                      "date": {
+                        "required": true,
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
                   }
                 ]
               },
@@ -841,6 +855,15 @@
                             },
                             {
                               "type": "null"
+                            },
+                            {
+                              "properties": {
+                                "date": {
+                                  "required": true,
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
                             }
                           ]
                         },
@@ -18687,6 +18710,14 @@
                           "minimum": 0,
                           "type": "number"
                         },
+                        "spelled": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 16,
+                          "minItems": 1,
+                          "type": "array"
+                        },
                         "tech": {
                           "enum": [
                             "pizz",
@@ -19251,6 +19282,14 @@
                                   "maximum": 1.3,
                                   "minimum": 0,
                                   "type": "number"
+                                },
+                                "spelled": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "maxItems": 16,
+                                  "minItems": 1,
+                                  "type": "array"
                                 },
                                 "tech": {
                                   "enum": [
@@ -22109,6 +22148,9 @@
             "anyOf": [
               {
                 "type": "string"
+              },
+              {
+                "type": "number"
               },
               {
                 "type": "boolean"
@@ -26902,12 +26944,14 @@
           "duration": {},
           "durationMs": {},
           "effect": {},
+          "group": {},
           "kind": {},
           "motionPath": {},
           "paragraph": {},
           "presetXml": {},
           "target": {},
-          "trigger": {}
+          "trigger": {},
+          "variant": {}
         },
         "group": "slide"
       },
@@ -26925,6 +26969,7 @@
         },
         "fields": {
           "barDir": {},
+          "catAxisTickOut": {},
           "categories": {},
           "color": {},
           "colorScheme": {},
@@ -26932,10 +26977,13 @@
           "dataSource": {},
           "fontFamily": {},
           "fontSize": {},
+          "gapWidthPct": {},
+          "gridlines": {},
           "holeSizePct": {},
           "kind": {},
           "legend": {},
           "offset": {},
+          "overlapPct": {},
           "series": {},
           "target": {},
           "title": {}
@@ -27031,6 +27079,7 @@
           "items": {},
           "layout": {},
           "offset": {},
+          "real": {},
           "target": {}
         },
         "group": "insert"
@@ -27073,6 +27122,21 @@
         },
         "group": "deck"
       },
+      "convertSmartArt": {
+        "fields": {
+          "target": {},
+          "to": {}
+        },
+        "group": "insert"
+      },
+      "convertToSmartArt": {
+        "fields": {
+          "layout": {},
+          "real": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
       "deleteComment": {
         "fields": {
           "authorId": {},
@@ -27086,6 +27150,8 @@
           "removeElement"
         ],
         "fields": {
+          "els": {},
+          "group": {},
           "target": {}
         },
         "group": "element"
@@ -27115,6 +27181,17 @@
           "target": {}
         },
         "group": "slide"
+      },
+      "editSmartArtNode": {
+        "fields": {
+          "action": {},
+          "id": {},
+          "keepChildren": {},
+          "node": {},
+          "target": {},
+          "text": {}
+        },
+        "group": "insert"
       },
       "findReplace": {
         "fields": {
@@ -27160,6 +27237,14 @@
         },
         "group": "text"
       },
+      "mergeShapes": {
+        "fields": {
+          "ids": {},
+          "mode": {},
+          "target": {}
+        },
+        "group": "element"
+      },
       "moveSection": {
         "fields": {
           "dir": {},
@@ -27189,6 +27274,7 @@
       },
       "removeAnimation": {
         "fields": {
+          "group": {},
           "seq": {},
           "target": {}
         },
@@ -27235,18 +27321,52 @@
       "reorderElement": {
         "fields": {
           "dir": {},
-          "target": {}
+          "group": {},
+          "target": {},
+          "to": {}
         },
         "group": "element"
       },
       "replacePicture": {
         "fields": {
+          "background": {},
           "bytes": {},
           "ext": {},
+          "fill": {},
+          "group": {},
+          "keepEffects": {},
           "keepSrcRect": {},
+          "layerBytes": {},
+          "layerExt": {},
+          "target": {},
+          "tileScale": {}
+        },
+        "group": "insert"
+      },
+      "rerouteConnectors": {
+        "fields": {
+          "group": {},
+          "target": {}
+        },
+        "group": "element"
+      },
+      "resetSmartArt": {
+        "fields": {
           "target": {}
         },
         "group": "insert"
+      },
+      "setAction": {
+        "fields": {
+          "click": {},
+          "group": {},
+          "highlight": {},
+          "hover": {},
+          "link": {},
+          "sound": {},
+          "target": {}
+        },
+        "group": "element"
       },
       "setAdvanceTime": {
         "fields": {
@@ -27274,20 +27394,27 @@
         "fields": {
           "barDir": {},
           "catAxisTitle": {},
+          "catGridlines": {},
           "categories": {},
           "color": {},
           "colorScheme": {},
           "dataLabels": {},
+          "dataTable": {},
           "fontFamily": {},
           "fontSize": {},
           "gapWidthPct": {},
           "gridlines": {},
+          "group": {},
           "holeSizePct": {},
           "kind": {},
           "legend": {},
+          "minorGridlines": {},
+          "overlapPct": {},
           "patch": {},
           "pointColors": {},
           "series": {},
+          "seriesColors": {},
+          "seriesShapes": {},
           "switchRowCol": {},
           "target": {},
           "title": {},
@@ -27366,7 +27493,11 @@
       },
       "setEffects": {
         "fields": {
+          "contour": {},
           "effects": {},
+          "extrusion": {},
+          "group": {},
+          "material": {},
           "target": {}
         },
         "group": "element"
@@ -27381,9 +27512,12 @@
       },
       "setFont": {
         "fields": {
+          "cells": {},
           "font": {},
+          "glow": {},
           "group": {},
           "italic": {},
+          "reflection": {},
           "strike": {},
           "target": {},
           "underline": {}
@@ -27422,6 +27556,7 @@
       },
       "setParagraphFormat": {
         "fields": {
+          "cells": {},
           "format": {},
           "group": {},
           "target": {}
@@ -27438,6 +27573,8 @@
       "setPictureSrcRect": {
         "fields": {
           "box": {},
+          "frame": {},
+          "group": {},
           "srcRect": {},
           "target": {}
         },
@@ -27490,6 +27627,45 @@
         },
         "group": "deck"
       },
+      "setSmartArtBranch": {
+        "fields": {
+          "branch": {},
+          "id": {},
+          "node": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
+      "setSmartArtColors": {
+        "fields": {
+          "accent": {},
+          "colors": {},
+          "recolorPictures": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
+      "setSmartArtDirection": {
+        "fields": {
+          "rtl": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
+      "setSmartArtLayout": {
+        "fields": {
+          "layout": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
+      "setSmartArtStyle": {
+        "fields": {
+          "style": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
       "setStroke": {
         "fields": {
           "group": {},
@@ -27510,9 +27686,26 @@
       "setTableCellAnchor": {
         "fields": {
           "anchor": {},
+          "centered": {},
           "col": {},
           "row": {},
           "target": {}
+        },
+        "group": "table"
+      },
+      "setTableCellMargins": {
+        "fields": {
+          "cells": {},
+          "margins": {},
+          "target": {}
+        },
+        "group": "table"
+      },
+      "setTableCellTextDirection": {
+        "fields": {
+          "cells": {},
+          "target": {},
+          "vert": {}
         },
         "group": "table"
       },
@@ -27565,12 +27758,14 @@
       "setTextAnchor": {
         "fields": {
           "anchor": {},
+          "group": {},
           "target": {}
         },
         "group": "element"
       },
       "setTextBodyProps": {
         "fields": {
+          "group": {},
           "props": {},
           "target": {}
         },
@@ -27594,15 +27789,21 @@
         "fields": {
           "duration": {},
           "kind": {},
-          "target": {}
+          "target": {},
+          "variant": {}
         },
         "group": "slide"
       },
       "tableMerge": {
         "fields": {
+          "cells": {},
           "col": {},
+          "col2": {},
+          "cols": {},
           "kind": {},
           "row": {},
+          "row2": {},
+          "rows": {},
           "target": {}
         },
         "group": "table"
@@ -27610,6 +27811,7 @@
       "tableStructure": {
         "fields": {
           "before": {},
+          "count": {},
           "index": {},
           "kind": {},
           "target": {}
@@ -33332,6 +33534,15 @@
                     },
                     {
                       "type": "null"
+                    },
+                    {
+                      "properties": {
+                        "date": {
+                          "required": true,
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
                     }
                   ]
                 },
@@ -33363,6 +33574,15 @@
                               },
                               {
                                 "type": "null"
+                              },
+                              {
+                                "properties": {
+                                  "date": {
+                                    "required": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "type": "object"
                               }
                             ]
                           },
@@ -33493,6 +33713,9 @@
         },
         "file": {
           "required": true,
+          "type": "string"
+        },
+        "fingerprint": {
           "type": "string"
         },
         "force": {
@@ -33934,6 +34157,9 @@
         },
         "file": {
           "required": true,
+          "type": "string"
+        },
+        "fingerprint": {
           "type": "string"
         },
         "force": {
@@ -34746,6 +34972,9 @@
           "required": true,
           "type": "string"
         },
+        "fingerprint": {
+          "type": "string"
+        },
         "force": {
           "type": "boolean"
         },
@@ -34954,6 +35183,9 @@
           "required": true,
           "type": "string"
         },
+        "fingerprint": {
+          "type": "string"
+        },
         "force": {
           "type": "boolean"
         },
@@ -35012,9 +35244,7 @@
       },
       "params": {
         "cols": {
-          "maximum": 9007199254740991,
-          "minimum": 1,
-          "type": "integer"
+          "type": "string"
         },
         "decimal": {
           "type": "string"
@@ -35065,6 +35295,9 @@
         },
         "file": {
           "required": true,
+          "type": "string"
+        },
+        "fingerprint": {
           "type": "string"
         },
         "force": {
@@ -35670,6 +35903,7 @@
     "audio_opus",
     "audit_failed",
     "cell_text_cut",
+    "chart_workbooks_replaced",
     "code_not_run",
     "colors_converted",
     "command_not_on_path",
@@ -35695,6 +35929,7 @@
     "form_unsent",
     "formatting_dropped",
     "formula_error",
+    "formula_not_evaluated",
     "formula_values_kept",
     "formulas_as_text",
     "formulas_not_cached",
@@ -35746,6 +35981,7 @@
     "svg_import",
     "svg_pages_zip",
     "temporary_install",
+    "text_in_picture",
     "theme_colors_flattened",
     "track_changes_on",
     "unknown_entry",

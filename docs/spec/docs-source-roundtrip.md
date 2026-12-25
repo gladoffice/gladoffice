@@ -131,12 +131,15 @@ rules those cases hold:
   tables, content controls (one whose text changed, around the line or in it, loses its data
   binding, or Word would put the old text back) and paragraphs without a line. Text in a text box, floating or in line,
   is edited in the box.
-- A watermark set, changed or removed without a header edit goes into the header the last
-  section shows, its own or the one it inherits, after the other header edits of the save; no
-  line is touched. Reader and save find a section's part by one rule (`hfRefs`) (2026-12-22).
-  - `sets, changes and removes it in the header the last section shows, its lines untouched`
+- A watermark set, changed or removed goes into the headers of every section, as in Word (each
+  section's own or the one it inherits, first-page and even ones too when they are in use), after
+  the other header edits of the save; no line is touched, and text beside the old watermark in
+  its paragraph stays. Reader and save find a section's part by one rule (`hfRefs`)
+  (2026-12-22; every section since 2026-12-24, with upstream).
+  - `sets, changes and removes it in every section's header, its lines untouched`
+  - `a replaced or removed watermark leaves the text of its paragraph`
   - `joins an edit of the same part made in another section`
-  - `a watermark leaves the header text of every section as it is` (CLI)
+  - `a watermark stands in every section and leaves its header text as it is` (CLI)
 - A line is locked (`canRewriteHfPara`) when its paragraph has a picture inside a field or
   outside a run, or part of a field over several paragraphs; also a text box's lines when the
   box holds a picture. It keeps its bytes:
@@ -185,6 +188,15 @@ rules those cases hold:
   - `a custom footnote mark stays when its paragraph is edited, and takes no number`
   - `a custom footnote mark is deleted text inside a tracked deletion only`
   - `an index entry keeps its switches when its paragraph is edited`
+- Word's own citation (`CITATION`) keeps the runs of its result and stays one field, two mail-merge
+  rules side by side stay two, and a font given for the high ANSI range alone (`w:hAnsi`) stays.
+  A content control inserted or deleted with Track Changes keeps that record when its text is
+  edited. Acceptance (`apps/docs/tests/inline-kept.test.ts`):
+  - `its paragraph is written as it was when nothing in it changed`
+  - `stays one field when its paragraph is edited`
+  - `two mail-merge rules side by side stay two when their paragraph is edited`
+  - `a font for the high ANSI range alone stays when its paragraph is edited`
+  - `keeps its markup when its first paragraph is edited`
 - An inline content control (`w:sdt` inside a paragraph: a date picker, a plain or rich
   text control, a drop-down) stays around its text when the paragraph is edited. Its
   runs carry the control's `w:sdtPr` and `w:sdtEndPr` as written; saving wraps them in
@@ -405,16 +417,21 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   editor does not model (MERGEFIELD, SEQ, a formula, IF with the fields nested in its code,
   form fields) is read as one field run: its result in the first result run's format, its
   code (begin through separate) kept as read and written back, as a citation's is; a result
-  formatted in part is still one field, and Edit Field drops the code as read (the guard then
-  refuses, as for any edited unmodeled field). Such a field whose result runs on past its
-  paragraph (a form field around a whole table) is read the same way without its end, and
-  a rewrite writes its code and this paragraph's result, leaving the end where it is; a
+  formatted in part is still one field, and Edit Field drops the code as read. Any field whose
+  result runs on past its paragraph (a form field around a whole table) is read the same way
+  without its end, and a rewrite writes its code and this paragraph's result, leaving the end
+  where it is; a
   paragraph holding part of the code of a field begun in an earlier paragraph keeps that
   part at its start. A `w:fldSimple` (but REF and XE) is written
   back as a `w:fldSimple` with its other attributes (`w:fldLock`). A rewritten paragraph or
   cell paragraph also keeps, with their ids, the comment markers of comments no run holds (a
-  range over paragraphs or cells, a range around no text) and the unmodeled fields without a
-  result: starts after its properties, ends and fields at its end, as bookmarks; comment
+  range over paragraphs or cells, a range around no text), its bookmarks, its empty content
+  controls and its part of a field begun in an earlier paragraph: starts after its properties,
+  ends at its end. What to put back is found by comparing the original paragraph with the one
+  written, never by a list of what the reader leaves out (decision, 2026-12-24: such a list
+  took a field the reader had begun to keep for lost, and each save wrote it once more). A field
+  without a result is none of these: the reader keeps each one in its place (Fields without a
+  result). Comment
   markers between a cell's paragraphs are kept as bookmark markers are. A comment has one
   start (its first), end and reference (its last) in the saved body, so Enter inside its text
   writes it once, and a range left without its start or end is not written. A comment the
@@ -423,18 +440,14 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   as a field (its target and tooltip), not as a `w:hyperlink`; a comment the file anchors by
   its reference alone (no range markers anywhere, as LibreOffice writes) is written back
   with its reference alone, never given a range. Limits until Beta's strict writer: a comment range kept
-  this way covers the whole paragraph; a field without a result moves to the end of its
-  paragraph, and one inside a tracked change or a link is not kept; a field's result runs
+  this way covers the whole paragraph; a field's result runs
   after the first take its format; a comment the user keeps after deleting all its text stays
   at that paragraph; a table row written again whole (a paragraph format changed in a cell), a
   nested table and a text box paragraph keep neither (the guard refuses where a field goes);
-  Enter inside a
-  kept field's result writes the field in both paragraphs; two adjacent fields with the same
-  code are written as one (refused); a field cut and pasted loses its code (refused); a
-  field whose result holds a tracked change, or shares a run with text, is not kept
-  (refused); a run holding several comment references loses them; a simple field split by
-  formatting or a revision is written as a complex field. The model holds one revision per
-  field and none per comment reference, so several tracked changes on a HYPERLINK field's
+  Enter inside a kept field's result writes the field in both paragraphs; a run holding several
+  comment references loses them; a simple field split by formatting or a revision
+  is written as a complex field. The model holds one revision per
+  field's markup and none per comment reference, so several tracked changes on a HYPERLINK field's
   parts, or a tracked change on a comment-reference run alone, are saved as one revision:
   the text is kept, their dates and authors merge (an accepted Alpha limit, owner
   2026-12-09; found by the round-trip harness in `tdf124472` and `Comment025`).
@@ -475,7 +488,8 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `a field whose result is an empty text is kept`
   - `a simple field split by a tracked deletion is written as one complex field`
   - `text in the run of a field without a result is not written back`
-  - `a field whose result holds a tracked change is not written as plain text`
+  - `a field whose result holds a tracked change keeps both around the change`
+  - `a form field in a header is read as its text, and the text after it stays`
   - `a field without a result after a self-closing simple field is kept`
   - `a range end written with a closing tag keeps its start`
 - **Document properties.** A save that changes nothing returns the file's own bytes,
@@ -494,6 +508,63 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   ids already in the file keep theirs; the ink layer keeps its own names.
   - `a new picture is stored under a name made from its bytes, and the same bytes once`
   - `two separate edits that add different pictures take different names and docPr ids`
+
+## What was deleted is gone
+
+What the edit took away is not in the saved file, in no part of it: the last step of a save
+(`packages/docx-engine/src/glad/unreachable.ts`) takes out what this save made unreachable, and
+nothing else. It compares the package as opened with the package as written:
+
+- **Notes and comments** whose last reference or range mark went from the body, headers, footers
+  and notes, with a comment's replies and its entries in `commentsExtended`, `commentsIds` and
+  `commentsExtensible`. An anchor inside a tracked deletion is still an anchor; accepting the
+  deletion takes it away. A comment deleted by itself takes its entries too.
+- **Tasks** (`documenttasks`) of such a comment; the part goes with its last task. The others keep
+  their bytes.
+- **Relationships** their part names no more, in every part and not only the body: pictures, links,
+  charts, 3D models, embedded files, form controls, ink, inserted HTML (`w:altChunk`), headers,
+  footers and printer settings. Styles, theme and the like stay, also where a file gives them the
+  id of a picture that went.
+- **Parts** nothing leads to any more, such as a header's picture or a chart's workbook. The data
+  store (`customXml`) stays, as in Word.
+- **People** (`people.xml`) whose last comment or tracked change went.
+
+What was unreachable when the file was opened stays, and so does what it leads to. Only the bytes
+written change, never the open document, so Undo after a save brings a comment or note back with
+its paragraph, and the next save has it again. A comment or note the caller lists without an anchor
+in the text is not written. Acceptance (`packages/docx-engine/tests/glad/unreachable.test.ts`):
+`a deleted paragraph takes with it`, `what stays`, `the open document is not changed: the next save with
+the paragraph has its comment again`; through the editor and the CLI's save
+(`packages/cli/tests/docx-deleted-content.test.ts`): `a comment follows its paragraph through save and undo`.
+
+## Fields without a result
+
+Word may keep a field with no result: a MERGEFIELD of a letter that was never merged, a REF
+never updated, a NEXT (decision, 2026-12-24). The page shows a label for it: `«Name»` for a
+merge field, the bookmark's name for a REF, nothing for any other. The label is never text.
+
+- **In the engine** such a field is a run with the text `''`, its instruction (`instrField`) and
+  the field as read (`fldXml`). A SET or ASK that Word has run shows nothing either: the same run,
+  with the text of its bookmark (`fldBookmarkText`) and its format (`fldFormat`).
+- **In the document** it is one node (`docXeMark`, the node of an index entry), so nothing can be
+  typed into it, two equal ones side by side are two, and a reader of text sees nothing: word
+  count, Markdown, HTML, the outline, the text of the CLI and the assistant. The label is an
+  attribute drawn by CSS, on the page and in print. The HTML export leaves it out.
+- **In the file** it is written as read. `docs read --fields` lists it with an empty result.
+- **Update Field, Edit Field and `updateField`** put the result in its place, as text under the
+  field's mark.
+- **A field's id** says what belongs together, not its code: two equal fields of a file with a
+  result side by side stay two.
+- **A copy into another document** brings the field by a token (docs-native-clipboard.md).
+- **Limits.** A result put in takes the format of the text beside it, not the one of the field's
+  code; bold over the whole paragraph does not reach an empty field. A header draws no label. A
+  field with a result pasted right against a copy of itself becomes one field with it, its text
+  kept.
+
+Tests: `apps/docs/tests/empty-fields.test.ts` (each edit with and without Track Changes, and random
+series of edits), `own-copy-paste.test.ts` (`Docs copy and paste twice of a
+field without a result makes three, and Undo two again`), `packages/cli/tests/docx-field-guard.test.ts` (`a field without a
+result is in the field list, not in the text`), `packages/docx-engine/tests/merge-field.test.ts`.
 
 ## Undo and the file
 
@@ -519,26 +590,52 @@ checker-only field guard; simplified after review round 3); since 2026-12-08 the
 keeps the fields a rewritten paragraph or cell holds (Writer hygiene, Fields and comment ranges
 stay). After the writer, in the app, the CLI (`packages/cli/src/formats/docx.ts`) and the
 corpus round trip, one read-only check (`packages/docs-core/src/editor/convert/field-check.ts`)
-counts the fields the editor does not model, part by part, in the file as opened and in the
-bytes written. Keywords are read case-insensitively (`eq` is EQ).
+asks one question: does the written file have the fields the document holds (decision,
+2026-12-24)? What the person deleted, the document no longer holds, so a deliberate act never
+blocks a save; a field dropped behind the person's back does.
 
-- **Only fields the editor does not model.** The editor shows and remakes page numbers and
-  counts, DATE, TIME, CREATEDATE, SAVEDATE, FILENAME, AUTHOR, PAGEREF, REF, XE, STYLEREF,
-  EQ, tables of contents (with the fields inside them) and reference-manager citations; the
-  user may add, edit or delete those, so they are not counted. Everything else is: MERGEFIELD,
-  IF, DOCVARIABLE, DOCPROPERTY, formulas (`=…`), SEQ, form fields, fields nested in those, and
-  any field with `w:fldLock` on (counted as locked, so a lock lost counts as a field lost). In
-  a header or footer only page numbers, counts, running heads and DATE / TIME are modeled
-  (the header reader keeps a date or time field with its result, any other field as its
-  text).
+- **What is compared.** The app and the CLI hand over the codes the document holds at the save
+  (`heldFields`): a field with a result once for its id, one kept as read with the fields in its
+  code. A code of the file's, written fewer times in its part than the document holds it there,
+  refuses. No list of field kinds, and no block, row or note mapping. A code is its instruction
+  (white space collapsed outside quotes) and its lock; a merge field inside a rule's code is left
+  out where the editor holds it as «Name»; a check box typed over is gone. In the app the check
+  runs in the save worker, which is not sent the document's text: the page sends the codes with
+  every save (`apps/docs/tests/docx-build-off-thread.test.ts`: `a copied field saves`,
+  `a field the writer loses refuses`; `e2e/web/offline.spec.ts`: `a first offline DOCX save finds
+the save worker's own lazy chunks in the offline copy`, `a .docx with a copied field saves for the
+first time offline`).
+- **Where the editor holds a field as its text alone** (a header or footer, but for page numbers,
+  running heads, DATE and TIME; a comment; an edited note), a field is lost when its code went and
+  its result has newly come to stand outside a field. In a header or footer that still has text, a
+  field without a result counts as lost when its code went.
 - **Links.** A HYPERLINK field the reader folds into a link counts as its target; in the
   written part a `w:hyperlink` to the same target (`w:anchor="x"` for `"#x"`) counts for it,
   so a link field written as a link saves, and one written as plain text refuses.
-- **Per part, as multisets.** For the main part and every other XML part holding field
-  markup (headers, footers, footnotes, endnotes, comments), each field is counted by its
-  instruction (white space collapsed outside quotes) and lock. A save refuses when a part of that name holds
-  fewer of any of them than the file's did. More (a field copied or made) never refuses. No
-  block, row or note mapping, and no layout comparison.
+- **A field more never refuses** (decision, 2026-12-24): a save refused after an ordinary edit is
+  worse than a field written twice.
+
+Where a field begins and ends (`packages/docx-engine/src/glad/run-markup.ts`; decision,
+2026-12-24):
+
+- **Its runs touch.** A field is a row of runs side by side with one id and one code. Text without
+  the field's mark never comes into it, whatever the ids say: Word's next update would replace
+  those words. Typing inside a result carries the mark and stays inside; text, a link's text or an
+  equation pasted into a result does not, and two fields are written around it. A reference
+  manager's field over several paragraphs (`zotero-fields.ts`) also holds the breaks between its
+  pieces, with what is typed at them; a paragraph of other text between them parts it in two.
+- **One field has one id.** A pasted copy, a cut piece and what a drag drops get an id of their
+  own (`own-copy.ts`, `drag-copy.ts`), so two equal fields side by side stay two.
+- **Begin and end stand together.** A revision, a control, a link or a comment around a part of the
+  field stands wholly inside it, so accepting a deletion never leaves half a field. The reader
+  keeps the revision of each run of such a result.
+- **A field that ends in a later paragraph** keeps its code as read on its first run and no end
+  there; the end is a mark of its own where the file has it (`linkEnd`), and Enter behind the
+  field's last word goes behind it. Where the code itself runs on into the next paragraph of a
+  cell, a note or a text box, its part here is one marker written as read (`asRead`); such a
+  paragraph of the body or of a header is not editable.
+- **Text typed behind a field is outside it**, and so is the line after Enter there: no mark of a
+  field is inclusive.
 - **Fast path.** A part whose text holds none of `fldChar`, `fldSimple` or `instrText` is not
   read further; a file with none of them is not compared at all, bytes written as read are
   not unpacked, and a part written byte for byte as read is passed over.
@@ -547,17 +644,22 @@ Known limits (accepted, 2026-12-07):
 
 - A field lost in one place and the same field written twice elsewhere in the same part
   passes.
-- Deleting content that holds a field the editor does not model (a paragraph with a
-  MERGEFIELD, a formula column, a comment or note holding one, an unlinked link field) is
-  refused like a loss: the check does not tell a deletion from a loss.
+- A field of the body the reader does not hand to the document is not missed by the check. None is
+  known: a letter typed into every paragraph of 404 real files, saved three times, loses none.
 - A header or footer part made for a section (unlinking) is not compared with the part it
   was copied from; the original part is compared as any other.
 - A page number's format switch (`PAGE \* ROMAN`) in a header or footer is not compared.
-- After saving a field-stored hyperlink as an ordinary link, editing that link again in the
-  same tab is refused until the file is reopened (the check compares with the file as
-  opened; giving a field-stored link a new target refuses the same way).
-- Merging two field-stored links to one target into one (deleting the plain text between
-  them) is refused.
+- A field pasted twice, side by side, from another document is written as one.
+- An entry dragged, or cut and pasted, to another place within a bibliography parts the
+  bibliography into several fields, as the entry has an id of its own from then on.
+- A tracked deletion of the whole first paragraph, or of the whole result, of a field over several
+  paragraphs takes the field's begin along; once accepted, the end is left alone, which Word and
+  the reader pass over. One of its last paragraph takes the end along; once accepted outside
+  GladOffice, the begin is left alone.
+- A field within the result of a link, or of a field over several paragraphs of a cell, is
+  written as its text once its paragraph is edited.
+- Text typed beside a field in a note or comment stands before it, and the field's own result is
+  empty until Word updates it.
 
 A refused save writes nothing; the edits stay in the open tab and the message
 (`appDocsFieldLost`) says to undo the change or save a copy in another format (Save As). The
@@ -571,20 +673,37 @@ CLI exits with a conversion error naming the part and the field. Bookmarks and c
 are not checked here (the corpus counts them). Keeping every marker and field exactly in
 place is Beta's strict writer (TODO.md).
 
+`apps/docs/tests/field-count.test.ts` (`five edits and saves write every field once`): every field
+code Word knows, without a result and with one, in the body, a cell, a text box, a header and a
+note; each paragraph that can be typed in is typed in five times, saved and opened again.
+
+`apps/docs/tests/deliberate-acts.test.ts`, through the save worker's handler:
+
+- `%s deleted, alone or with what it stands in, saves` (its row, column, table, paragraph)
+- `a link held as a field: a new address, no link, two joined into one, save`
+- `a note, a comment or header text with a field in it, deleted, saves`
+- `%s the writer drops from a cell is refused`
+- `text typed beside a field: a note and a comment keep it, a header left with its text is refused`
+
+`apps/docs/tests/own-copy-paste.test.ts`:
+
+- `Docs paste of a copied %s is a field of its own`
+- `Docs part of a %s cut and pasted takes no text between into it`
+- `Docs a whole field cut and pasted, and its Undo, keep its code, flags and revisions`
+
 `apps/docs/tests/field-guard.test.ts`:
 
-- `reads formulas, mail merge, captions, IF, form fields and locked fields, under any prefix`
-- `leaves out what the editor models, and the fields a table of contents holds`
-- `in a header or footer, reads every field but page numbers, running heads and dates`
+- `reads formulas, captions, IF, form fields and locked fields, under any prefix`
 - `a file without field markup is not read further`
-- `%s written as its text refuses` (a MERGEFIELD, a formula, a caption number, an IF, an IF
+- `a field whose paragraph can be edited` › `%s: deleting it saves, its paragraph and its text`
+- `%s written as its text refuses` (a formula, a caption number, an IF, an IF
   holding a formula, a text form field, a locked DATE: the corpus's losses)
 - `a locked DATE written unlocked refuses`
 - `a link folded into a field in a table cell, written as plain text, refuses`
 - `a link folded into a field, its paragraph centred, saves as the field`
 - `a footer link held as a HYPERLINK field, written as its text, refuses`
 - `a note holding a MERGEFIELD, written without it, refuses`
-- `a formula column deleted refuses (a known limit: deleted content is not excused)`
+- `a formula column deleted saves`
 - `a document the field guard refuses still gets its recovery copy`
 - `a Word recovery copy, unchecked by the field guard, is marked to save as a new file`
   (`native-derived-document.test.ts`); `a restored recovery copy no save check passed is saved
@@ -595,12 +714,19 @@ keeps that mark` (`apps/web/tests/workspace-recovery.test.ts`)
 - `a new table with a field in each of two cells saves`
 - `a plain row deleted above a total row, its formula kept, saves`
 - `notes renumbered, a MERGEFIELD kept in its note, save`
+- `a field %s is written once, its nested ones too` (formatted in part, commented in part, with
+  text typed into it)
+- `%s over three paragraphs of a cell, one typed in five times, saves`
+- `part of a %s deleted under Track Changes leaves its two ends outside`
+- `a link on part of a result, and a rule copied or split with Enter, save`
+- `a field that ends in a later paragraph of a cell gains no empty field at a save`
+- `a field the person copies, or whose result Enter splits, saves`
 - `a field lost in one place and the same written twice elsewhere passes (a known limit)`
 - `a link to a bookmark, its paragraph centred, saves as the field`
 - `a lowercase equation in a table cell, its paragraph centred, saves`
 - `a link whose quoted target holds two spaces, its paragraph centred, saves`
-- `a field-stored link given a new target refuses (a known limit)`
-- `two field-stored links to one target joined into one refuse (a known limit)`
+- `a field-stored link given a new target saves`
+- `two field-stored links to one target joined into one save`
 - `bytes written as read are not unpacked`
 - `deleting the paragraph with the field begin keeps one balanced field`
   (`apps/docs/tests/zotero-field-parts.test.ts`, saved through the check)

@@ -2,31 +2,13 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Lang } from '@gladoffice/i18n'
+import { firstStrongDir } from '@gladoffice/i18n/direction'
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Mapping } from '@tiptap/pm/transform'
 
 /** paragraph-like blocks that carry the bidi attribute */
 const DIR_BLOCKS = new Set(['docParagraph', 'docHeading', 'docListItem'])
-
-/** strong RTL (UAX#9 R/AL) scripts: Hebrew, Arabic, Syriac, Thaana, NKo, Samaritan, Mandaic */
-const RTL_CHAR =
-  /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}]/u
-const LETTER = /\p{L}/u
-
-/**
- * Direction of the first strong directional character (dir="auto" semantics),
- * or null if none. Only letters decide: digits, combining marks, format
- * controls and punctuation (including script-Arabic marks like the Arabic
- * comma, which are bidi-neutral despite their script) are all weak.
- */
-export function firstStrongDir(text: string): 'ltr' | 'rtl' | null {
-  for (const ch of text) {
-    if (!LETTER.test(ch)) continue
-    return RTL_CHAR.test(ch) ? 'rtl' : 'ltr'
-  }
-  return null
-}
 
 /** effective direction: explicit w:bidi or the render-only inferred flag */
 export function effectiveBidi(attrs: Record<string, unknown>): boolean {

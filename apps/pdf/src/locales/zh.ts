@@ -214,6 +214,7 @@ export default {
   'dialogs.password.open': '打开',
   'dialogs.error.fontDownload': '无法加载这段文字所需的字体，此次编辑未应用。请连接网络后重试。',
   'dialogs.error.fontCoverage': '字体不支持输入的部分字符，此次编辑未应用。',
+  'dialogs.error.fontLettersLeftOut': '无法为这些字符加载任何字体，因此已将其省略：{characters}',
   'dialogs.error.title': '出了点问题',
   'dialogs.error.invalidFile': '“{name}”不是有效的PDF文件。',
   'dialogs.error.unsupportedSecurity': '“{name}”使用了不受支持的安全处理程序。',
@@ -593,7 +594,7 @@ export default {
   'forms.signatureHint': '拖动以放置空白签名域；请通过“保护 ▸ 签名”为其签名。',
   'forms.name': '名称',
   'forms.nameTaken': '已有另一个字段名为“{name}”。请换一个名称。',
-  'forms.nameDot': '字段名称不能包含点号。',
+  'forms.nameDot': '字段名称不能包含句点。',
   'forms.tooltip': '提示文字',
   'forms.tooltipSigned':
     '此PDF已进行数字签名。更改域的提示文字会使其签名失效，因此未更改提示文字。',
