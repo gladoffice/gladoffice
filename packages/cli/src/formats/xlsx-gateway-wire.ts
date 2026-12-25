@@ -42,6 +42,14 @@ export type FilterDraft = SheetFilter & {
 export const sharesRows = ({ range }: FilterDraft, { startRow, endRow }: RangeBounds): boolean =>
   startRow <= range.endRow && range.startRow <= endRow
 
+/** Whether a criterion hides rows for a reason other than a value: a colour, an icon. */
+export const isUnread = ({ columns }: FilterDraft): boolean =>
+  [...columns.values()].some(
+    (one) =>
+      'file' in one &&
+      !/^\s*<(?:\w+:)?(?:filters|customFilters|dynamicFilter|top10)\b/.test(one.file),
+  )
+
 /** `Sheet!A1` for every cell whose value or formula differs between the snapshots */
 export function editedCells(
   before: WorkbookSnapshot,

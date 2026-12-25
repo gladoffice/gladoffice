@@ -343,6 +343,31 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(now.hidden).toEqual([2, 3, 5])
   })
 
+  it("side by side, a choice or Clear in one table leaves the rows the other's colour hides", async () => {
+    const out = await book(tempDir(), TABLES)
+    await done(out, [LEFT, RIGHT, criteria('Left', 'A', 'x')])
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const edit = async (path: string, from: RegExp, to: string) =>
+      zip.file(path, (await zip.file(path)!.async('string')).replace(from, to))
+    const colour = '<filterColumn colId="0"><colorFilter dxfId="0"/></filterColumn>'
+    await edit(
+      'xl/tables/table2.xml',
+      /<autoFilter[^>]*>/,
+      `<autoFilter ref="D1:E5">${colour}</autoFilter>`,
+    )
+    // rows 3 and 5 are hidden by the left table; row 4 only by the colour
+    await edit('xl/worksheets/sheet1.xml', /<row r="4"/, '<row r="4" hidden="1"')
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+
+    expect((await state(out)).hidden).toEqual([3, 4, 5])
+    expect((await done(out, [criteria('Left', 'A', 'x', 'y')])).hidden).toEqual([4, 5])
+    const now = await done(out, [{ op: 'clearFilter', tableName: 'Left' }])
+    expect(now.hidden).toEqual([4])
+    expect(now.right).toContain(colour)
+    // once the colour is no criterion any more, nothing keeps the row
+    expect((await done(out, [criteria('Right', 'D', 'p', 'q', 'r')])).hidden).toEqual([])
+  })
+
   it('setFilter on a table takes all its rows and never its totals row', async () => {
     const out = await book(tempDir())
     expect((await apply(out, [{ op: 'addTable', range: 'A1:B4', name: 'Sales' }])).code).toBe(0)

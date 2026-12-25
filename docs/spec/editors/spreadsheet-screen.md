@@ -104,8 +104,7 @@ the format of its neighbour, not the colour a rule shows`.
 - With the buttons off the table's part has no `<autoFilter>`, and only Filter or `setFilter` in it
   writes one. A table's filter cannot be turned off or laid elsewhere, which a notice says. Filter
   (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for it.
-- Left out: in the CLI, a choice or Clear in one of two tables side by side shows the rows that only the
-  other's colour or icon hides; a duplicated sheet applies the filter in its grid anew, so rows
+- Left out: a duplicated sheet applies the filter in its grid anew, so rows
   inserted since then hide there; the button of a table whose filter waits looks the same with and without criteria.
 - The filter of a file's table never covers its totals row or anything below the table, whoever writes
   there: a person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is
@@ -152,7 +151,8 @@ button of a table opens the panel of the grid's filter, which is then the table'
 cells that reach beyond a table is refused, and on the table it is saved`
   (`apps/sheets/tests/table-filter-choice.test.ts`); `finds the table of a Strict Open XML workbook`,
   `never lays a sheet's filter over a table it does not find`
-  (`packages/xlsx-gateway/tests/table-filter-persist.test.ts`); Rust:
+  (`packages/xlsx-gateway/tests/table-filter-persist.test.ts`); `side by side, a choice or Clear in one
+table leaves the rows the other's colour hides` (`packages/cli/tests/xlsx-gateway-ops.test.ts`); Rust:
   `a_tables_filter_comes_as_the_file_writes_it`.
 
 ### Statistics in the status bar

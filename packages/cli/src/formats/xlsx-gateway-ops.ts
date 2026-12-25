@@ -73,6 +73,7 @@ import {
   loadImage,
   pushHidden,
   sameArea,
+  isUnread,
   sharesRows,
   type FilterDraft,
 } from './xlsx-gateway-wire'
@@ -854,7 +855,14 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     const judged = drafts.filter(
       ({ off, range }) => !off && changed.some((c) => sharesRows(c, range)),
     )
-    const areas = judged.flatMap(({ range, columns }) =>
+    // rows hidden in the file that no criterion accounts for are those of an untouched colour or icon
+    const unread = judged.filter((one) => one.changedBy === undefined && isUnread(one))
+    const inFile = unread.length ? fileState(sheetName) : { filters: [], hiddenRows: [] }
+    const before = inFile.filters.map(({ columns, ...filter }) => ({
+      ...filter,
+      columns: new Map(columns.map(({ colId, ...one }) => [colId, one])),
+    }))
+    const areas = [...judged, ...before].flatMap(({ range, columns }) =>
       [...columns.keys()].map((colId) => {
         const column = range.startColumn + colId
         return { ...range, startColumn: column, endColumn: column }
@@ -867,9 +875,15 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         )
       : after
     const state = valued.sheets.find((s) => s.id === sheetId)
-    const hiddenRows = [
-      ...new Set(judged.flatMap((draft) => filteredRows(draft, state, file.date1904 === true))),
-    ].sort((a, b) => a - b)
+    const hiddenBy = (some: FilterDraft[]) =>
+      new Set(some.flatMap((draft) => filteredRows(draft, state, file.date1904 === true)))
+    const explained = hiddenBy(before)
+    const kept = inFile.hiddenRows.filter(
+      (row) =>
+        !explained.has(row) &&
+        unread.some(({ range }) => row > range.startRow && row <= range.endRow),
+    )
+    const hiddenRows = [...new Set([...hiddenBy(judged), ...kept])].sort((a, b) => a - b)
     for (const { off, range, columns } of changed)
       filterStates.push({
         sheetName,
