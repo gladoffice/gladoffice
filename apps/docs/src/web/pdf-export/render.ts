@@ -15,6 +15,7 @@ import {
   fetchSubsetWasm,
   loadFontkit,
   pagePicture,
+  notInTextLayer,
   pictureTexts,
   readWords,
   subsetter,
@@ -127,7 +128,11 @@ export async function renderSheets(
     if (name) substituted.add(name)
   }
   addOutline(pdf, headings)
-  return { bytes: await pdf.save(), substituted: [...substituted], pictureTexts: inPicture }
+  return {
+    bytes: await pdf.save(),
+    substituted: [...substituted],
+    pictureTexts: notInTextLayer(inPicture, all),
+  }
 }
 
 /** Page pictures drawn at once, each behind the page being copied and read. */

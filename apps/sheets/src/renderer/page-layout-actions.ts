@@ -13,7 +13,7 @@ import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook
 
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { isSheetRemoved, journalSize } from './edit-journal'
-import { t } from './i18n/locale'
+import { getLang, t } from './i18n/locale'
 import { paperName } from './paper-sizes'
 import { effectivePageBreaks } from './page-break-preview'
 import { COLOR_SCHEMES, FONT_SCHEMES, THEME_PRESETS } from './themes'
@@ -331,17 +331,22 @@ export async function sheetPrintPayload(
 const withMissing = (message: string, payload: PdfExportRequest): string =>
   payload.visualsMissing ? `${message} ${t('appVisualsNotReady')}` : message
 
-/// The status after Export PDF; it names the fonts drawn in a substitute (fonts.md).
-function pdfExportMessage(
+/// The status after Export PDF; it names the fonts drawn in a substitute (fonts.md) and
+/// the text search does not find (conversions.md, Export front door).
+async function pdfExportMessage(
   result: Awaited<ReturnType<DesktopApi['exportPdf']>>,
   payload: PdfExportRequest,
-): string {
+): Promise<string> {
   if (result.canceled) return t('appPdfCanceled')
   const fonts = result.substitutedFonts ?? []
   const exported = fonts.length
     ? t('appPdfExportedSubstituted', { path: result.path, fonts: fonts.join(', ') })
     : t('appPdfExported', { path: result.path })
-  return withMissing(exported, payload)
+  // the file is written: a notice that fails to load changes nothing
+  const unfound = await import('@gladoffice/pdf-text/picture-notice')
+    .then((m) => m.pictureNotice(getLang(), result.pictureTexts ?? []))
+    .catch(() => '')
+  return withMissing(exported, payload) + (unfound && ` ${unfound}`)
 }
 
 /// Lays the active sheet out as HTML with its Page Layout settings and asks
@@ -363,7 +368,7 @@ export async function handleExportPdf(
     )
     if (!payload) return false
     const result = await window.desktopApi.exportPdf(payload)
-    ctx.setMessage(pdfExportMessage(result, payload))
+    ctx.setMessage(await pdfExportMessage(result, payload))
     return !result.canceled
   } catch (error: unknown) {
     ctx.setMessage(error instanceof Error ? error.message : t('appPdfExportFailed'))

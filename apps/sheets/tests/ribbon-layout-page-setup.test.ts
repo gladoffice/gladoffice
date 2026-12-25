@@ -7,7 +7,8 @@
 // undo step (docs/spec/sheets-agent.md, Undo), set_page_setup included.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toSavePageSetupStates } from '../src/renderer/edit-journal'
-import { t } from '../src/renderer/i18n/locale'
+import { openErrorText } from '@gladoffice/ui/open-errors'
+import { getLang, t } from '../src/renderer/i18n/locale'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 import {
   handleExportPdf,
@@ -247,6 +248,20 @@ it('charts are measured again before a print, as a filter resizes none', async (
     setInstalledVisualFrames('data', [])
   }
 })
+
+it('Export PDF says which words are in the page picture only', async () => {
+  const f = fixture()
+  f.sheet().getRange('A1').setValue(1)
+  const exportPdf = async () => ({ canceled: false, path: 'a.pdf', pictureTexts: ['0', 'North'] })
+  vi.stubGlobal('desktopApi', { exportPdf })
+  try {
+    await handleExportPdf(f.pageLayout, f.sheet())
+    const words = await openErrorText(getLang(), 'textInPdfPicture', { texts: '"North", "0"' })
+    expect(f.messages.at(-1)).toBe(`${t('appPdfExported', { path: 'a.pdf' })} ${words}`)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+}, 30_000)
 
 it('a print waits for the install it asked for: the first one, one that comes after charts were there, and one that brings none', async () => {
   const f = fixture()

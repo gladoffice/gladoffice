@@ -5,7 +5,7 @@ import type { Editor } from '@tiptap/core'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import type { ExportedFile } from '../web/host'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
-import { t } from '@gladoffice/docs-core/i18n/locale'
+import { getLang, t } from '@gladoffice/docs-core/i18n/locale'
 import { documentFonts } from './gladoffice-fonts'
 import type {
   PdfTake,
@@ -81,12 +81,18 @@ async function exportPreviewPdf(
       return true
     }
     const ok = await ctx.host.exportFile({ name, bytes, mimeType: 'application/pdf' })
+    // the file is written: a notice that fails to load changes nothing
+    const unfound = await import('@gladoffice/pdf-text/picture-notice')
+      .then((m) => m.pictureNotice(getLang(), pictureTexts))
+      .catch(() => '')
     if (!owned()) return false
     ctx.setStatus(
       ok
         ? (groups > 1
             ? t('appExportedPdfMixed', { path: name, n: groups })
-            : t('appExportedPdf', { path: name })) + notice
+            : t('appExportedPdf', { path: name })) +
+            notice +
+            (unfound && ` ${unfound}`)
         : t('appExportPdfCanceled'),
     )
     return ok

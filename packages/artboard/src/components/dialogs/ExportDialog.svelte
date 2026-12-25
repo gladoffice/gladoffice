@@ -341,6 +341,7 @@
     let missingFonts: string[] = []
     let notice = ''
     let losses: string | null = null
+    let unfound = ''
     const onMissingFonts = (families: string[]) => (missingFonts = families)
     try {
       // "Exporting…" paints before the work starts (docs/spec/editors.md, Design, Exports)
@@ -481,14 +482,21 @@
         losses = gladLossNotice(resets)
         saved = await save(new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME }), `${name}.glad`)
       } else if (format === 'pdf') {
+        let pictureTexts: string[] = []
         const blob = await exportPdf(doc, {
           pageIndexes: chosenPages,
           scale: parseInt(scale, 10),
           onProgress: (done, total) =>
             (progress = t('Exporting page {n}/{total}…', { n: done, total })),
           onMissingFonts,
+          onPictureTexts: (texts) => (pictureTexts = texts),
         })
         saved = await save(blob, `${name}.pdf`)
+        // the file is written: a notice that fails to load changes nothing
+        if (saved)
+          unfound = await import('@gladoffice/pdf-text/picture-notice')
+            .then((m) => m.pictureNotice(locale.current, pictureTexts))
+            .catch(() => '')
         notice = 'Exported. Text in {fonts} is part of the page image, not selectable text'
       } else {
         const ext = format === 'jpeg' ? 'jpg' : 'png'
@@ -515,8 +523,9 @@
       // a closed save dialog exports nothing: the dialog stays for another try
       if (!saved) return
       // one toast at a time: the notice is the "Exported" message itself
-      if (missingFonts.length && notice)
-        toast(t(notice, { fonts: missingFonts.join(', ') }), { duration: 8000 })
+      const said = missingFonts.length && notice && t(notice, { fonts: missingFonts.join(', ') })
+      if (unfound) toast(`${said || t('Exported')}. ${unfound}`, { duration: 8000 })
+      else if (said) toast(said, { duration: 8000 })
       else if (losses) toast(losses, { duration: 8000 })
       else toast(t('Exported'))
       close()

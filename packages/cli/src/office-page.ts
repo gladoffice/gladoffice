@@ -29,7 +29,7 @@ interface OfficePdfArgs {
 interface OfficePdfMade {
   bytes: number
   notes: string[]
-  /** a document's texts that are in the page pictures only (docs-pdf-export.md, Pages) */
+  /** the texts that are in the page pictures only (conversions.md, Export front door) */
   pictureTexts?: string[]
   /** with `sheets`: the size of each sheet's PDF, which follow each other in the bytes */
   parts?: number[]
@@ -58,7 +58,7 @@ async function officePdf(mount: Mount, args: OfficePdfArgs): Promise<OfficePdfMa
   if (!response.ok) throw new Error('the file could not be read')
   const bytes = new Uint8Array(await response.arrayBuffer())
   const notes: string[] = []
-  let pictureTexts: string[] | undefined
+  const pictureTexts: string[] = []
   let openFailed: string | undefined
   const container = document.createElement('div')
   container.style.cssText = `position:fixed;left:0;top:0;width:${WIDTH}px;height:${HEIGHT}px`
@@ -96,7 +96,7 @@ async function officePdf(mount: Mount, args: OfficePdfArgs): Promise<OfficePdfMa
               }),
         })
         notes.push(...(file.notices ?? []))
-        pictureTexts = file.pictureTexts
+        pictureTexts.push(...(file.pictureTexts ?? []))
         return file.bytes
       } catch (error) {
         // still opening: ask again, as the app's hidden editor does (shell.md, Office files to PDF)
@@ -134,6 +134,7 @@ async function officePdf(mount: Mount, args: OfficePdfArgs): Promise<OfficePdfMa
   return {
     bytes: keepExport(joined),
     notes,
+    pictureTexts,
     parts: parts.map((part) => part.length),
     printed,
   }

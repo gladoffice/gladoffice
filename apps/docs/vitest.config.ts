@@ -90,6 +90,9 @@ export default defineConfig({
         '@gladoffice/ooxml-repair': local('../../packages/ooxml-repair/src/index.ts'),
         '@gladoffice/pdf-text/subset': local('../../packages/pdf-text/src/subset.ts'),
         '@gladoffice/pdf-text/page-svg': local('../../packages/pdf-text/src/page-svg.ts'),
+        '@gladoffice/pdf-text/picture-notice': local(
+          '../../packages/pdf-text/src/picture-notice.ts',
+        ),
         '@gladoffice/pdf-text': local('../../packages/pdf-text/src/index.ts'),
         // the framework-free Docs core (packages/docs-core), by subpath
         '@gladoffice/docs-core': local('../../packages/docs-core/src'),

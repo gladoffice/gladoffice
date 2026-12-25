@@ -544,7 +544,10 @@ describe("PDF's idle part", () => {
   })
 
   it('the page pictures Docs and Sheets export with join pdf-text, never docs-print or pdf-idle', () => {
-    for (const file of ['index', 'words', 'pdf', 'picture', 'faces', 'shaped-font', 'page-svg'])
+    for (const file of [
+      ...['index', 'words', 'pdf', 'picture', 'faces', 'shaped-font', 'page-svg'],
+      ...['picture-notice', 'picture-sample'],
+    ])
       expect(sharedLibraryChunk(`/repo/packages/pdf-text/src/${file}.ts`), file).toBe('pdf-text')
     expect(sharedLibraryChunk('/repo/packages/pdf-text/src/shaping.ts')).toBeUndefined()
   })

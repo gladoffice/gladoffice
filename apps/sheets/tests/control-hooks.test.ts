@@ -228,7 +228,7 @@ describe('Sheets workspace control hooks', () => {
       const total = html.includes('grand')
       for (let at = 0; at < (total ? 1 : 2); at++) pdf.addPage([total ? 300 : 200, 400])
       onPage?.(1, pdf.getPageCount())
-      return { bytes: await pdf.save() }
+      return { bytes: await pdf.save(), pictureTexts: [total ? 'Total' : 'North'] }
     }
     const hooks = sheetsControlHooks(
       () => appActions(f),
@@ -243,6 +243,8 @@ describe('Sheets workspace control hooks', () => {
     const onProgress = vi.fn()
     f.workbook.setActiveSheet(sheet('total'))
     expect(await widths()).toEqual([undefined, 200, 200, 300])
+    const whole = await hooks.exportAs('pdf', { settings: { workbook: true } })
+    expect(whole.pictureTexts).toEqual(['North', 'Total'])
     expect(onProgress).toHaveBeenLastCalledWith({ done: 1, total: 1 })
     // the user is left on their own sheet
     expect(f.workbook.getActiveSheet().getSheetName()).toBe('Total')

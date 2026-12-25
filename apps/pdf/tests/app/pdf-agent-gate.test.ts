@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 import type { AgentSurface, EditorContext } from '@gladoffice/platform';
 import '../engine/helpers/pdfium';
 import { agentGateContract } from '../../../../packages/platform/tests/agent-gate-contract';
+import { annotationActions } from '@/app/annotations/annotationActions';
 import { pageActions } from '@/app/document/pageActions';
 import { undoEditorOp } from '@/app/document/runDocumentOp';
 import { editorStore, enterEditMode, withTextFonts } from '@/app/editor/editorSession';
@@ -12,6 +13,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { readPage } from '@/engine/text/session';
 import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
+import { ANNOT, type AnnotationSpec } from '@/engine/pdfium/annots';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { mountEditor } from '@/web/index';
 import { textPdf } from './helpers/agent-ops';
@@ -85,6 +87,14 @@ agentGateContract(
           const { index } = readFields(documentStore.getState().doc!, 0)[0]!;
           await once(() => formActions.setValue(0, index, `typed ${++n}`));
           return 'fill: page 1, field "Name"';
+        },
+        async 'a note'() {
+          const rect = { left: 20, bottom: 20, right: 40, top: 40 };
+          const contents = `typed ${++n}`;
+          await once(() =>
+            annotationActions.create(0, { subtype: ANNOT.TEXT, rect, contents } as AnnotationSpec),
+          );
+          return `annotate: page 1, note "${contents}"`;
         },
         async 'text typed in edit mode'() {
           await enterEditMode();
