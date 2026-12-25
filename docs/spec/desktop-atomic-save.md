@@ -22,7 +22,9 @@ The app killed in the middle leaves the earlier document, and the cut temporary 
 A computer switched off is different: a file system may write the new name before the bytes, and
 the document is then empty or cut, so the temporary file is synced (`sync_all`) before it is
 renamed. A sync that fails refuses the save as a failed write does, the document unchanged; a
-volume that knows no such request (some network shares) takes the save without it. The folder is not
+volume that knows no such request (some network shares) takes the save without it. The CLI's writer
+does the same (`packages/cli/src/fs.ts`; `an output is on the disk before it takes the name; a sync
+that fails leaves the old file`). The folder is not
 synced: switched off right after a save, the computer may come back with the earlier document, whole,
 or without a file that was new. Not synced: a folder save's staged copies, which only hold room and
 are removed before their files are replaced, and the list of granted files, which may be lost.
