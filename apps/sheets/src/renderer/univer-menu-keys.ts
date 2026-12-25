@@ -186,9 +186,9 @@ export function installUniverMenuKeys(runtime: UniverRuntime, cellMenu = activeC
   const on = (type: string, run: (event: never) => void) =>
     addEventListener(type, run as EventListener, { capture: true, signal: abort.signal })
   on('keydown', onKeydown)
-  // Windows sends the Menu key's own event when the key is let go: our menu is open by then
+  // Windows sends the Menu key's own event when the key is let go: our menu is open or opening by then
   on('contextmenu', (event: Event) => {
-    if (menus.activeMenuId && event.isTrusted) event.preventDefault()
+    if ((opening || menus.activeMenuId) && event.isTrusted) event.preventDefault()
   })
   // the closing menu keeps the focus: back to the tab before its command runs
   on('click', (event: MouseEvent) => {
