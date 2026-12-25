@@ -14,6 +14,7 @@ import {
 } from './edit-journal'
 import {
   asLasting,
+  isStill,
   lasts,
   moveEntries,
   pushOperation,
@@ -22,44 +23,53 @@ import {
   type SheetNames,
 } from './edit-journal-moves'
 
-/// What deleting rows or columns takes out of the journal, clamps or cuts short, kept for
-/// the Undo of that delete.
-interface DeletedLines {
+/// What inserting, deleting or moving rows or columns did, for its Undo.
+export interface LineMove {
+  /// what a delete took out
   readonly fills: JournalBulkConstantFill[]
   readonly breaks: number[]
   readonly print: Partial<Record<'printArea' | 'printTitles', { had: string; left: string | null }>>
-  /// anchors and chart references by visual: as they were, and as the delete left them
+  /// anchors, chart references and the like by item: as they were, and as the move left them
   readonly shifted: Map<string, { readonly had: unknown; readonly left: unknown }>
+  entries?: MovedEntries
 }
-/// by the delete's op, and by the insert that undid it
-const deletedLines = new WeakMap<StructuralJournalOp, DeletedLines>()
-const movedEntries = new WeakMap<StructuralJournalOp, MovedEntries>()
+/// The records that a run of an operation writes, or, as an Undo, reads.
+interface LineRecords {
+  readonly gone?: LineMove | undefined
+  readonly back?: LineMove | undefined
+}
+const lineRecords = new WeakMap<StructuralJournalOp, LineRecords>()
 
-interface RowColumnShift {
+/// The record of the operation that an Undo takes back: the last of its step that is left. Found
+/// by the mutation, as the list of operations does not have those that cancelled each other.
+function takeLineMove({ step, lineMoves }: EditJournal): LineMove | undefined {
+  const by = [...(step?.undone ?? [0])].reverse().find((mutation) => lineMoves.has(mutation))
+  const record = by === undefined ? undefined : lineMoves.get(by)
+  if (by !== undefined) lineMoves.delete(by)
+  return record
+}
+
+interface RowColumnShift extends LineRecords {
   readonly axis: 'row' | 'column'
   readonly removing: boolean
   readonly index: number
   readonly count: number
   /// Present for whole-row moves: the two adjacent blocks that swap places.
   readonly swap?: SwapSpans
-  /// Filled by a delete, read by the insert that undoes it.
-  readonly lines?: DeletedLines | undefined
 }
 
-/// `move(value)`, or for the Undo of a delete the value from before it.
+/// `move(value)`, or for an Undo the value from before the operation, unless it changed since.
 function shiftOrRestore<T>(shift: RowColumnShift, key: string, value: T, move: (value: T) => T): T {
-  const kept = shift.lines?.shifted.get(key)
-  if (!shift.removing && kept && JSON.stringify(kept.left) === JSON.stringify(value))
-    return kept.had as T
+  const kept = shift.back?.shifted.get(key)
+  if (kept && isStill(kept.left, value)) return kept.had as T
   const left = move(value)
   const size = keptSizes.get(value as object)
   if (size) keptSizes.set(left as object, size)
-  if (shift.removing) shift.lines?.shifted.set(key, { had: value, left })
+  shift.gone?.shifted.set(key, { had: value, left })
   return left
 }
 
-/** `move(value)` for something of the session that `op` moves; the Undo of a delete gives back
- *  what it was. */
+/** `move(value)` for something of the session that `op` moves; an Undo gives back what it was. */
 export function movedWith<T>(
   op: StructuralJournalOp,
   key: string,
@@ -102,7 +112,7 @@ type RowColumnOp = Extract<StructuralJournalOp, { index: number }>
 
 function toRowColumnShift(op: RowColumnOp): RowColumnShift {
   return {
-    lines: deletedLines.get(op),
+    ...lineRecords.get(op),
     axis: op.kind === 'insert-cols' || op.kind === 'remove-cols' ? 'column' : 'row',
     removing: op.kind === 'remove-rows' || op.kind === 'remove-cols',
     index: op.index,
@@ -306,9 +316,8 @@ function shiftTableAdds(journal: EditJournal, sheetId: string, op: RowColumnOp):
         )
       : table,
   )
-  if (!removing)
-    for (const [key, { had, left }] of shift.lines?.shifted ?? [])
-      if (key.startsWith('table:') && left === null) tables.push(had as WorkbookTableAdd)
+  for (const [key, { had, left }] of shift.back?.shifted ?? [])
+    if (key.startsWith('table:') && left === null) tables.push(had as WorkbookTableAdd)
   journal.tableAdds.splice(0, Infinity, ...tables.filter((table) => table !== null))
 }
 
@@ -354,17 +363,12 @@ export function recordStructuralOp(
   const axis = op.kind === 'insert-cols' || op.kind === 'remove-cols' ? 'column' : 'row'
   const removing = op.kind === 'remove-rows' || op.kind === 'remove-cols'
   const swap = rowColumnOp.kind === 'move-rows' ? toSwapSpans(rowColumnOp) : null
-  const back = cancels && !removing ? deletedLines.get(past) : undefined
-  const gone: DeletedLines | undefined = removing
-    ? {
-        fills: [],
-        breaks: [],
-        print: {},
-        shifted: new Map(),
-      }
-    : undefined
-  const lines = gone ?? back
-  if (lines) deletedLines.set(op, lines)
+  const back = undoing ? takeLineMove(journal) : undefined
+  const gone: LineMove | undefined = undoing
+    ? undefined
+    : { fills: [], breaks: [], print: {}, shifted: new Map() }
+  lineRecords.set(op, { gone, back })
+  if (gone) journal.lineMoves.set(journal.step?.mutation ?? 0, gone)
   const movePosition = (position: number): number | null => {
     const { index, count } = rowColumnOp
     if (swap) return swapPosition(position, swap)
@@ -374,13 +378,8 @@ export function recordStructuralOp(
     }
     return position >= index ? position + count : position
   }
-  const entries = moveEntries(
-    journal,
-    names,
-    moveOf(op, sheetName ?? '')!,
-    cancels ? movedEntries.get(past) : undefined,
-  )
-  movedEntries.set(op, entries)
+  const entries = moveEntries(journal, names, moveOf(op, sheetName ?? '')!, back?.entries)
+  if (gone) gone.entries = entries
   const fills = journal.bulkConstantFills.get(sheetId) ?? []
   if (fills.length > 0 || back) {
     const shiftedFills = [...(back?.fills ?? [])]
@@ -389,7 +388,7 @@ export function recordStructuralOp(
       const end = axis === 'row' ? fill.endRow : fill.endColumn
       const from = Math.max(start, rowColumnOp.index)
       const to = Math.min(end, rowColumnOp.index + rowColumnOp.count - 1)
-      if (from <= to)
+      if (removing && from <= to)
         gone?.fills.push(
           axis === 'row'
             ? { ...fill, startRow: from, endRow: to }
@@ -497,5 +496,5 @@ export function recordStructuralOp(
       })
     }
   }
-  return back !== undefined
+  return cancels && back !== undefined && op.kind.startsWith('insert')
 }

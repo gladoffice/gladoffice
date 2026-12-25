@@ -19,7 +19,7 @@ import {
   REMOVED_SHEET,
 } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import type { StructuralJournalOp } from './edit-journal'
+import { resolveDuplicateSource, type StructuralJournalOp } from './edit-journal'
 import { operationsOf } from './edit-journal-moves'
 import type { LazyWorkbookState } from './univer-state'
 
@@ -133,6 +133,26 @@ export function movedRule(
   )
   if (JSON.stringify(parts) === JSON.stringify([rule])) return undefined
   return parts.map((part) => ({ ranges: areasOf(part.ranges), formulas: [...part.formulas] }))
+}
+
+/** The file's sparklines of a sheet where the save has them; those of a copied sheet read it. */
+export function fileSparklinesNow(state: LazyWorkbookState, sheetId: string) {
+  const origin = resolveDuplicateSource(state.editJournal, sheetId)
+  const groups = state.file.sheets.find(({ id }) => id === origin)?.sparklines ?? []
+  if (origin === undefined || groups.length === 0) return []
+  const { sheet, moves } = movesFor(state, sheetId)
+  // the save makes the copy between the new names and the other moves
+  const at = moves.findIndex(({ kind }) => kind !== 'rename')
+  const copy: Move = { kind: 'rename', sheet: nameNow(state, origin), newName: sheet }
+  moves.splice(at < 0 ? moves.length : at, 0, ...(origin === sheetId ? [] : [copy]))
+  return groups.map((group) => ({
+    ...group,
+    cells: group.cells.flatMap(({ cell, sourceRef }) => {
+      const now = moves.reduce<string | null>((to, move) => to && moveRange(to, sheet, move), cell)
+      const reads = moves.reduce((ref, move) => moveFormula(ref, sheet, move), sourceRef)
+      return now ? [{ cell: now, sourceRef: reads }] : []
+    }),
+  }))
 }
 
 /** The file's validations after everything that moved cells. */
