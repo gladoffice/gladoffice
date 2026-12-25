@@ -48,5 +48,7 @@
   "0daa3c2a41795e1e": "Löscht ganze Blattspalten; mindestens eine Spalte bleibt in der Tabelle",
   "a72e5304fd5ce963": "Wandelt die Tabelle wieder in einen normalen Bereich um; Zellen und Formate bleiben erhalten. Nicht möglich, solange eine Formel, ein definierter Name oder eine Pivot-Tabelle über den Namen darauf zugreift",
   "0c814fa3d28dce05": "visualId: Form-ID aus sheet read (features.visuals). text ersetzt ihren Text (eine Zeile je Absatz), fillColor die Füllung; anchorCell verschiebt sie bei unveränderter Größe",
-  "0bf4850b56ac00bd": "visualId: Bild- oder Form-ID aus sheet read (features.visuals) oder Diagramm-ID bzw. Diagrammteil (features.charts)"
+  "0bf4850b56ac00bd": "visualId: Bild- oder Form-ID aus sheet read (features.visuals) oder Diagramm-ID bzw. Diagrammteil (features.charts)",
+  "a149a14e2071bf7b": "kopiert die Quelle wie copyRange ans Ziel (relative Bezüge verschieben sich, Formeln an anderer Stelle, die den Block lesen, folgen nicht) und leert dann die Quellzellen, deren Formate erhalten bleiben; sourceSheet für ein anderes Blatt; beide dürfen sich nicht überschneiden",
+  "2c2f61ab4fd6835e": "Der erste Schlüssel (byColumn und Sortierreihenfolge) hat Vorrang. Weitere Schlüssel in thenBy lösen Gleichstände auf. Bei vollständigem Gleichstand bleibt die ursprüngliche Reihenfolge erhalten. Ganze Zeilen im ausgewählten Bereich werden zusammen verschoben. Mit hasHeader bleibt die erste Zeile an ihrem Platz. Formeln mit Bezug auf die eigene Zeile (eine Zeile total mit =SUM(B2:D2)) werden mit ihr verschoben. Eine Formel mit Bezug auf eine andere Zeile des Blocks wird abgelehnt. Texte werden nach der Sprache der Region dieses Computers sortiert, „item 2“ vor „item 10“"
 }

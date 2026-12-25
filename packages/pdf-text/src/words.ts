@@ -6,7 +6,9 @@
  * real PDF text. Text no embeddable face can draw, rotated text and text in SVG or
  * MathML stays in the picture.
  */
+import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { caseText, shownCase } from '@gladoffice/platform/text-case'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { bidiRuns, type Direction } from './shaping'
 
 /** A face the PDF can embed: a TTF file of our own origin. */
@@ -198,13 +200,69 @@ function smallCaps(piece: Piece, lang?: string): Piece[] {
 }
 
 /** Each node wrapped in a span that hides it. */
-function hideText(nodes: readonly Text[]): void {
+export function hideText(nodes: readonly Text[]): void {
   for (const node of nodes) {
     const span = node.ownerDocument.createElement('span')
     span.setAttribute('style', HIDDEN_TEXT)
     node.replaceWith(span)
     span.append(node)
   }
+}
+
+/**
+ * The texts that show on `page` and are not among the nodes `readWords` read: a chart's or an
+ * equation's, turned ones, those with a letter no face draws, those of an SVG picture. They
+ * are in the page picture only, where neither search nor copy finds them. A transparent text
+ * counts: a gradient fill shows through it.
+ */
+export function pictureTexts(page: HTMLElement, read: ReadonlySet<Text>): string[] {
+  const doc = page.ownerDocument
+  const view = doc.defaultView!
+  const origin = page.getBoundingClientRect()
+  const shows = (element: Element, boxes: ArrayLike<DOMRect>): boolean => {
+    if (view.getComputedStyle(element).visibility !== 'visible') return false
+    for (let e: Element | null = element; e && e !== page; e = e.parentElement)
+      if (view.getComputedStyle(e).opacity === '0') return false
+    const clip = clipOf(element, page, view, origin)
+    return Array.from(boxes).some(
+      ({ left, top, width, height }) =>
+        width > 0 &&
+        height > 0 &&
+        showsOnPage({ x: left - origin.left, top: top - origin.top, width, height }, clip, origin),
+    )
+  }
+  const range = doc.createRange()
+  const out: string[] = []
+  const walker = doc.createTreeWalker(page, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.nodeType === node.TEXT_NODE ? (node as Text) : null
+    const element = text ? text.parentElement! : (node as Element)
+    if (text && read.has(text)) continue
+    const words = (text ? [text.data] : svgPictureTexts(element)).filter(hasWord)
+    if (!words.length) continue
+    range.selectNodeContents(node)
+    if (shows(element, text ? range.getClientRects() : [element.getBoundingClientRect()]))
+      out.push(...words.map((word) => word.replace(/\s+/g, ' ').trim()))
+  }
+  return out
+}
+
+const hasWord = (text: string) => /[\p{L}\p{N}]/u.test(text)
+
+/** The texts of the SVG file an `<img>` or an SVG `<image>` shows; none for another picture. */
+function svgPictureTexts(element: Element): string[] {
+  if (!/^(?:img|image)$/i.test(element.localName)) return []
+  const src = element.getAttribute('src') ?? element.getAttribute('href') ?? ''
+  if (!/^data:image\/svg\+xml[;,]/i.test(src)) return []
+  let file: string
+  try {
+    file = new TextDecoder().decode(dataUrlBytes(src))
+  } catch {
+    // a browser shows a URL with a bare `%` that decodeURIComponent refuses
+    return []
+  }
+  const svg = new DOMParser().parseFromString(trustedHtml(file), 'image/svg+xml')
+  return Array.from(svg.getElementsByTagName('text'), (text) => text.textContent ?? '')
 }
 
 /**

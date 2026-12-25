@@ -107,6 +107,8 @@ export interface ApplyOptions {
   baseDir?: string
   /** record content edits as tracked changes by this author */
   trackAuthor?: string
+  /** who comments and replies when the op names no author */
+  author?: string
   mode?: BatchMode
 }
 
@@ -131,7 +133,7 @@ export async function applyDocOps(
   const noops: DocOpResult[] = []
   // reply_comment's author (CLI field; the in-app reply is always the assistant's)
   const reply: { author?: string } = {}
-  const comments = commentsAccess(doc, reply)
+  const comments = commentsAccess(doc, reply, opts.author)
   const hf = headerFooterAccess(doc)
   const pageSetup = pageSetupAccess(doc)
   const extras = docExtras(doc)

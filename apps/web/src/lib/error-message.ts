@@ -21,6 +21,7 @@ const keys: Partial<Record<PlatformErrorCode, ShellKey>> = {
   'permissions-not-kept': 'errorPermissionsNotKept',
   'file-in-use': 'errorFileInUse',
   'folder-missing': 'errorFolderMissing',
+  'disk-full': 'errorDiskFull',
 }
 
 /**

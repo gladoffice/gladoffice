@@ -48,5 +48,7 @@
   "0daa3c2a41795e1e": "删除工作表整列；表格至少保留一列",
   "a72e5304fd5ce963": "将表格转回普通区域（保留单元格和格式）；若公式、定义名称或数据透视表通过表名引用它，则拒绝转换",
   "0c814fa3d28dce05": "visualId为sheet read返回的形状ID（features.visuals）；text替换文字（每段一行），fillColor设置填充，anchorCell移动形状并保持尺寸",
-  "0bf4850b56ac00bd": "visualId为sheet read返回的图片或形状ID（features.visuals），或图表ID、部件路径（features.charts）"
+  "0bf4850b56ac00bd": "visualId为sheet read返回的图片或形状ID（features.visuals），或图表ID、部件路径（features.charts）",
+  "a149a14e2071bf7b": "像copyRange一样将源区域复制到目标（相对引用会偏移，别处读取该区域的公式不会跟随），然后清除源单元格内容，保留其格式；用sourceSheet指定另一工作表；两个区域不能重叠",
+  "2c2f61ab4fd6835e": "以第一项排序条件（byColumn及顺序）为准；值相同时，依次用thenBy中的后续排序条件比较。所有键的值都相同的行保持原顺序。选定范围内的整行一起移动。hasHeader使首行保持原位；只引用本行的公式（如一行的total公式=SUM(B2:D2)）随该行移动，引用区块内其他行的公式则不允许。文本按本机区域的语言规则排序，“item 2”排在“item 10”之前"
 }

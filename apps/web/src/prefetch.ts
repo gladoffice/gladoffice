@@ -486,6 +486,9 @@ export async function downloadEditor(
   onProgress: (share: number) => void,
 ): Promise<void> {
   if (filesOnDisk()) return
+  // from here on a part that does not arrive can be asked for again (config/whole-imports.ts)
+  const shared = globalThis as { gladofficeArrived?: Set<string> }
+  const arrived = (shared.gladofficeArrived ??= new Set())
   // Not held for the first paint like the prefetch: a tab is opening (or restored) and
   // waits for this; a hidden page would never paint.
   let opening: OpeningList
@@ -511,7 +514,11 @@ export async function downloadEditor(
   watchers.add(report)
   report()
   try {
-    await Promise.all([...started.values()].map((download) => download.done))
+    await Promise.all(
+      [...started].map(async ([asset, { done }]) => {
+        if (await done) arrived.add(sameOrigin(asset).href)
+      }),
+    )
   } finally {
     watchers.delete(report)
     openings--

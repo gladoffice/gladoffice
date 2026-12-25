@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { OfficeFile, Platform } from '@gladoffice/platform'
 
 const f = vi.hoisted(() => ({
-  notify: vi.fn(),
+  notify: vi.fn<(message: () => string, ...rest: unknown[]) => void>(),
   ask: vi.fn(),
   record: vi.fn(),
   platform: {} as Record<string, unknown>,
@@ -28,7 +28,10 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askSaveFormat: vi.fn(),
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {}, settingsClosed: vi.fn() }))
-vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/i18n/runtime.svelte', () => ({
+  t: (key: string, params?: { names?: string }) => (params?.names ? `${key} ${params.names}` : key),
+  currentLang: () => 'en',
+}))
 vi.mock('../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
@@ -48,6 +51,7 @@ import {
 type Shell = typeof import('../src/lib/workspace.svelte')
 type Tab = import('../src/lib/workspace.svelte').Tab
 const bytesOf = (value: string) => new Uint8Array(new TextEncoder().encode(value))
+const said = () => f.notify.mock.calls.map(([message]) => message())
 const textOf = (file: OfficeFile | undefined) => file && new TextDecoder().decode(file.bytes)
 
 let disk: Record<string, string>
@@ -357,7 +361,105 @@ it('files on a drive that does not answer are waited for together, and open as l
     ['c', true],
   ])
   expect(textOf(shell.workspace.tabs[2]!.copy?.file)).toBe('mine')
+  // one notice for the restored work and the copies
+  expect(said()).toEqual(['restored openedStoredCopy a.txt, b.txt'])
 }, 30_000)
+
+it('a stored copy opened for a file that could not be read says so once, and no other does', async () => {
+  let tab = await pick()
+  const { id } = tab.file!
+  const recent = () => shell.openRecent({ id, name: 'report.txt' })
+  const failing = vi.fn(async () => {
+    throw new DOMException('changed', 'NotReadableError')
+  })
+  const stored = (extra: object) =>
+    storage.write([
+      {
+        store: 'handles',
+        key: id,
+        value: { id, handle: { ...handleOf('report.txt'), getFile: failing, ...extra } },
+      },
+    ])
+  await stored({})
+  await start()
+  await recent()
+  expect(textOf(shell.workspace.tabs[0]!.file)).toBe('monday')
+  expect(said()).toEqual(['openedStoredCopy report.txt'])
+  // its tab is only shown
+  await recent()
+  expect(f.notify).toHaveBeenCalledTimes(1)
+  f.notify.mockClear()
+  tab = await restart(shell.workspace.tabs[0]!)
+  expect(textOf(tab.file)).toBe('monday')
+  expect(said()).toEqual(['openedStoredCopy report.txt'])
+  f.notify.mockClear()
+  // the browser would ask first, as after every reload
+  await stored({ queryPermission: async () => 'prompt' })
+  await restart(tab)
+  await start()
+  await recent()
+  expect(shell.workspace.tabs).toHaveLength(1)
+  expect(f.notify).not.toHaveBeenCalled()
+})
+
+it('a tab whose recovery copy is gone is said to be without its changes, also after the next start', async () => {
+  const platform = () => f.platform as unknown as Platform
+  /** the app started again on the session it stored itself */
+  const again = async () => {
+    f.notify.mockClear()
+    await start()
+    await shell.restoreSession('home')
+    return f.notify.mock.calls.map(([text]) => (text as () => string)())
+  }
+  const stored = () => platform().settings.get('shell.session', { tabs: [{ dirty: false }] })
+  await shell.restoreSession('home')
+  const tab = await pick()
+  await edit(tab, 'mine')
+  tab.editRev += 1
+  await shell.autosave(tab)
+  expect((await stored()).tabs).toMatchObject([{ dirty: true }])
+  expect(await again()).toEqual(['restored'])
+  expect(textOf(shell.workspace.tabs[0]!.copy?.file)).toBe('mine')
+  await vi.waitFor(async () => expect((await stored()).tabs).toHaveLength(1))
+  for (const copy of await platform().autosave.list()) await platform().autosave.remove(copy.id)
+  for (let starts = 0; starts < 2; starts++) {
+    expect(await again()).toEqual(['openedWithoutChanges report.txt'])
+    expect(textOf(shell.workspace.tabs[0]!.opens)).toBe('monday')
+    // the session is stored again a moment later
+    await new Promise((resolve) => setTimeout(resolve, 400))
+  }
+}, 30_000)
+
+it.each(['a version opened from the history', 'a restored tab tried again'])(
+  '%s is said to be without its changes when its recovery copy is gone',
+  async (what) => {
+    const platform = () => f.platform as unknown as Platform
+    await shell.restoreSession('home')
+    let tab = await pick()
+    const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
+    if (what.startsWith('a version'))
+      tab = (await reopenUnsaved(tab, { ...tab.file!, bytes: bytesOf('older') }))!
+    else {
+      await edit(tab, 'mine')
+      await shell.autosave(tab)
+      tab = await restart(tab)
+      shell.retryTab(tab)
+      await vi.waitFor(() => expect(shell.workspace.tabs[0]?.id).not.toBe(tab.id))
+    }
+    await vi.waitFor(async () =>
+      expect(await platform().settings.get('shell.session', {})).toMatchObject({
+        tabs: [{ id: shell.workspace.tabs[0]!.id, dirty: true }],
+      }),
+    )
+    for (const copy of await platform().autosave.list()) await platform().autosave.remove(copy.id)
+    f.notify.mockClear()
+    await start()
+    await shell.restoreSession('home')
+    const said = f.notify.mock.calls.map(([text]) => (text as () => string)())
+    expect(said).toEqual(['openedWithoutChanges report.txt'])
+  },
+  30_000,
+)
 
 it('a package folder with CRLF line ends, saved here and opened again, keeps its tab', async () => {
   const zip = (body: string) =>

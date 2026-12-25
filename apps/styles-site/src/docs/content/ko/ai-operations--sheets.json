@@ -48,5 +48,7 @@
   "0daa3c2a41795e1e": "시트의 열 전체를 삭제합니다. 표에 열 하나 이상은 남습니다",
   "a72e5304fd5ce963": "표를 일반 범위로 되돌리며 셀과 서식은 유지합니다. 수식, 정의된 이름 또는 피벗 테이블이 이름으로 표를 참조하는 동안에는 거부합니다",
   "0c814fa3d28dce05": "visualId는 sheet read의 features.visuals에서 얻은 도형 ID입니다. text는 텍스트를 교체하고(한 줄당 한 단락), fillColor는 채우기 색을 바꾸며 anchorCell은 크기를 유지하면서 이동합니다",
-  "0bf4850b56ac00bd": "visualId는 sheet read에서 얻은 그림 또는 도형 ID(features.visuals), 차트 ID 또는 해당 파트(features.charts)입니다"
+  "0bf4850b56ac00bd": "visualId는 sheet read에서 얻은 그림 또는 도형 ID(features.visuals), 차트 ID 또는 해당 파트(features.charts)입니다",
+  "a149a14e2071bf7b": "copyRange처럼 원본을 대상에 복사한 다음(상대 참조는 이동하며, 다른 곳에서 블록을 참조하는 수식은 따라가지 않습니다), 원본 셀을 지우고 서식은 유지합니다. 다른 시트는 sourceSheet로 지정하며, 두 범위는 겹칠 수 없습니다",
+  "2c2f61ab4fd6835e": "첫 정렬 키(byColumn 및 정렬 순서)가 우선합니다. 값이 같으면 thenBy의 다음 키로 비교합니다. 모든 값이 같으면 원래 순서를 유지합니다. 선택 범위의 각 행은 통째로 이동합니다. hasHeader는 첫 행을 고정합니다. 자신의 행만 참조하는 수식(예: 행의 total에 쓰는 =SUM(B2:D2))은 행과 함께 이동하지만, 같은 블록의 다른 행을 참조하는 수식은 거부됩니다. 텍스트는 이 컴퓨터 지역의 언어 규칙에 따라 정렬되며 \"item 2\"가 \"item 10\"보다 앞섭니다"
 }

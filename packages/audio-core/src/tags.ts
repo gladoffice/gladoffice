@@ -95,7 +95,7 @@ export function concat(parts: Uint8Array[]): Uint8Array {
 }
 
 /** a LIST INFO item: the id, the size, the text with its NUL, and a pad byte to an even size */
-function infoItem(id: string, value: string): Uint8Array {
+export function infoItem(id: string, value: string): Uint8Array {
   const text = utf8(value)
   const size = text.length + 1
   const item = new Uint8Array(8 + size + (size % 2))

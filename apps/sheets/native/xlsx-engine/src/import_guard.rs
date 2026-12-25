@@ -258,6 +258,28 @@ mod tests {
     }
 
     #[test]
+    fn an_indented_style_sheet_reads_as_the_compact_one() {
+        let compact = STYLES
+            .replace(
+                r#"<fonts count="1">"#,
+                r#"<numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts><fonts count="2"><font><b/><sz val="20"/><name val="Arial"/></font>"#,
+            )
+            .replace(
+                r#"<cellXfs count="1">"#,
+                r#"<cellXfs count="2"><xf numFmtId="164" fontId="1" fillId="1" borderId="0" xfId="0"/>"#,
+            );
+        let styles = |sheet: &str| {
+            let bytes = workbook(sheet, SHEET, COMMENTS);
+            ironcalc::import::load_from_xlsx_bytes(&bytes, "book", "en", "UTC")
+                .unwrap()
+                .styles
+        };
+        let read = styles(&compact);
+        assert_eq!((read.fonts.len(), read.cell_xfs.len()), (2, 2));
+        assert_eq!(styles(&compact.replace("><", ">\n  <")), read);
+    }
+
+    #[test]
     fn styles_without_cell_styles_are_refused() {
         let styles = STYLES.replace(
             r#"<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>"#,

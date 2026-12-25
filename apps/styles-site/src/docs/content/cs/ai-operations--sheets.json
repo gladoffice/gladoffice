@@ -48,5 +48,7 @@
   "0daa3c2a41795e1e": "Odstraní celé sloupce listu; v tabulce musí zůstat alespoň jeden sloupec.",
   "a72e5304fd5ce963": "Převede tabulku zpět na běžnou oblast, buňky a formátování zachová. Operace se odmítne, dokud na tabulku názvem odkazuje vzorec, definovaný název či kontingenční tabulka.",
   "0c814fa3d28dce05": "visualId je ID tvaru ze sheet read (features.visuals). text nahradí jeho text (jeden řádek na odstavec), fillColor jeho výplň a anchorCell jej přesune při zachování velikosti.",
-  "0bf4850b56ac00bd": "visualId je ID obrázku nebo tvaru ze sheet read (features.visuals), případně ID grafu nebo cesta k jeho části (features.charts)."
+  "0bf4850b56ac00bd": "visualId je ID obrázku nebo tvaru ze sheet read (features.visuals), případně ID grafu nebo cesta k jeho části (features.charts).",
+  "a149a14e2071bf7b": "zkopíruje zdroj do cíle stejně jako copyRange (relativní odkazy se posunou, vzorce jinde, které blok čtou, ho nenásledují) a pak vymaže zdrojové buňky se zachováním formátování; sourceSheet pro jiný list; obě oblasti se nesmí překrývat",
+  "2c2f61ab4fd6835e": "První klíč (byColumn a směr řazení) má přednost. Při shodě rozhodují další klíče v thenBy. Úplně shodné položky zůstanou v původním pořadí. Řádky ve vybraném rozsahu se přesouvají celé. hasHeader ponechá první řádek na místě. Vzorce, které odkazují jen na vlastní řádek (například total řádku: =SUM(B2:D2)), se přesunou spolu s ním. Vzorec odkazující na jiný řádek v tomto bloku se odmítne. Texty se řadí podle jazyka oblasti tohoto počítače, „item 2“ před „item 10“"
 }

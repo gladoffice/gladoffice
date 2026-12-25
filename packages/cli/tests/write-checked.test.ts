@@ -2,11 +2,12 @@
 // The checked writer asks the app before it repairs and again right before it writes
 // (docs/spec/agent-connector.md, Open files): a file a tab has open at either moment is
 // refused, and the target stays as it was.
-import { readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs'
+import { chmodSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { packPackage } from '@gladoffice/platform/package-folder'
 import { afterEach, expect, it, vi } from 'vitest'
 import { writeChecked } from '../src/fs'
+import { tempDir } from './helpers'
 import { startFakeApp, type FakeApp } from './live-helpers'
 
 const repair = vi.hoisted(() => ({ during: () => {} }))
@@ -70,6 +71,20 @@ it('an audio project of a newer version saved there while the repair runs is nev
   ).rejects.toThrow(/newer GladOffice/)
   expect(new Uint8Array(readFileSync(path))).toEqual(newer)
   expect(staged()).toEqual([])
+})
+
+it('a write-protected file is refused by name and stays as it was', async () => {
+  const path = join(tempDir(), 'kept.docx')
+  writeFileSync(path, 'kept')
+  chmodSync(path, 0o444)
+  await expect(writeChecked(path, new TextEncoder().encode('new'))).rejects.toMatchObject({
+    reason: 'not_writable',
+    message: expect.stringContaining('kept.docx is write-protected'),
+  })
+  expect(readFileSync(path, 'utf8')).toBe('kept')
+  chmodSync(path, 0o644)
+  await writeChecked(path, new TextEncoder().encode('new'))
+  expect(readFileSync(path, 'utf8')).toBe('new')
 })
 
 it('a file a tab has open before the repair is refused, even if the tab closes meanwhile', async () => {

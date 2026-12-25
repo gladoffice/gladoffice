@@ -32,12 +32,17 @@ const event = (e: CalEvent) => ({
 
 const contact = ({ photo, ...rest }: Contact) => ({ ...rest, ...(photo ? { photo: true } : {}) })
 
-export function calendarReader(file: { events?: CalEvent[]; contacts?: Contact[] }): ViewerReader {
+export function calendarReader(file: {
+  events?: CalEvent[]
+  todos?: number
+  contacts?: Contact[]
+}): ViewerReader {
   const entries = file.events ? file.events.map(event) : (file.contacts ?? []).map(contact)
   return {
     async info() {
       return {
         ...(file.events ? { events: entries.length } : { contacts: entries.length }),
+        ...(file.todos ? { todosLeftOut: file.todos } : {}),
         parts: PARTS,
       }
     },
