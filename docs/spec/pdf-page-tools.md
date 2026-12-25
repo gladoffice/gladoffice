@@ -157,7 +157,7 @@ Insert, Combine and Replace (`importFilePages`, also `pdf_pages_insert_file` and
 the added pages get their fields as extracted pages do (`withCopiedFields`), at each full
 save. They join the form the file already has: its `/Fields`, its calculation order (`/CO`)
 and, where a name is free, its `/DR`; the other form's `/DA` and `/Q` go on the added fields. A
-comment's pop-up names its comment in the new file. The added PDF stays open until the document
+comment's pop-up names its comment in the new file, a signed one too (`linkPopups`). The added PDF stays open until the document
 closes, since PDFium's copies of its annotations refer to it; one whose pages have no
 annotations (scans, plain pages) is closed at once, so combining many of them holds none. A
 signed document is saved as an incremental update, which cannot take fields in, and the strings of
