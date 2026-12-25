@@ -224,6 +224,8 @@ export default {
   'dialogs.error.title': 'Что-то пошло не так',
   'dialogs.error.invalidFile': '«{name}» не является допустимым файлом PDF.',
   'dialogs.error.unsupportedSecurity': '«{name}» использует неподдерживаемый обработчик защиты.',
+  'dialogs.error.unsupportedKey':
+    'Этот цифровой ID использует неподдерживаемый ключ. Используйте ID с ключом RSA.',
   'dialogs.error.outOfMemory':
     'Файл «{name}» слишком велик для открытия при доступном объёме памяти. Закройте другие вкладки и повторите попытку.',
   'dialogs.error.tooLarge':
@@ -793,6 +795,10 @@ export default {
   'convert.pageProgress': 'Страница {page} из {total}',
   'convert.scannedNotice':
     'Большинство страниц — это отсканированные изображения, поэтому в новом файле они останутся изображениями. Сначала запустите OCR, чтобы получить редактируемый текст.',
+  'convert.pagesAsImages':
+    'Преобразовано в изображения, а не в редактируемый текст: страница {pages}',
+  'convert.pagesLeftOut':
+    'Не преобразовано в ячейки: страница {pages}. Если страница отсканирована, сначала запустите OCR.',
   'convert.noImages': 'Изображения не найдены',
   'imageTools.crop': 'Обрезать изображение',
   'imageTools.cutout': 'Удалить фон',
