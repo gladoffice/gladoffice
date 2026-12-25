@@ -3145,7 +3145,9 @@ whose listing is asked for again opens from its copy without a second wait`).
       is one. There is none where reading would ask for permission (every reload would say it), for
       a file that was emptied (it was read), where a tab that is already open is only shown, or
       where unsaved work comes back. It gives no time: the stored one is that of the last opening
-      or save, whichever came later. A file
+      or save, whichever came later. A package folder whose last save was cut off gets a notice in
+      the same way (`openedCutOffSave`; gladdoc.md, Opened after a cut-off save; `a folder whose last
+save was cut off says so once per opening`). A file
       the person opens from Recent files is read as it comes, and the 3 s count from the last part
       that came (in the desktop app, parts of 1 MB), so a large one on a slow drive that does answer
       opens as it is on disk, however long it takes. After 1 s a notice says that it is opening, with

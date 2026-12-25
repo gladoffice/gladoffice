@@ -62,7 +62,7 @@ export function expectingFile<T>(abs: string, asked: string, run: () => T): T {
 /** The command wrote the file: it is its own now, and may be written again. */
 export const forgetRead = (real: string) => void reads.getStore()?.delete(real)
 
-const stale = (real: string, what: string) =>
+export const stale = (real: string, what: string) =>
   new CliError(
     EXIT.file,
     `${basename(real)} ${what}. Nothing was written.`,
@@ -74,7 +74,7 @@ const stale = (real: string, what: string) =>
   )
 
 const DELETED = 'was deleted by another program since it was read'
-const CHANGED = 'was changed on disk by another program since it was read'
+export const CHANGED = 'was changed on disk by another program since it was read'
 
 /** Refuse (`stale`) when the command read the file at `real` and it holds something else now. */
 export function assertUnchanged(real: string): void {

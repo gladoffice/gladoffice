@@ -352,6 +352,8 @@ export default {
     'Nicht erneut geöffnet: {names}. Öffnen Sie über „Zuletzt verwendet“; der Browser fragt eventuell nach der Berechtigung.',
   openedStoredCopy:
     'Konnte nicht gelesen werden: {names}. Stattdessen wurde die von GladOffice aufbewahrte Kopie geöffnet; die Datei ist möglicherweise neuer.',
+  openedCutOffSave:
+    'Das letzte Speichern wurde unterbrochen: {names}. Einige Seiten oder Blätter fehlen möglicherweise oder stammen noch aus der Zeit davor. Prüfen Sie den Inhalt und speichern Sie dann erneut. Fehlende bleiben im Ordner erhalten.',
   updateReady:
     'Eine neue Version von GladOffice ist verfügbar. Laden Sie neu, um sie zu verwenden.',
   newVersionReload:

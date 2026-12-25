@@ -818,6 +818,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
     let recovered = 0
     /** opened from the stored copy, as the file could not be read */
     const copies: string[] = []
+    /** folders whose last save was cut off (gladdoc.md) */
+    const cut: string[] = []
     /** opened without the edits a lost recovery copy held */
     const without: string[] = []
     const missing: string[] = []
@@ -867,6 +869,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       else if (dirty && saved.edited && !recovery) without.push(file.name)
       else if (dirty) recovered += 1
       else if (platform.files.isUnreadCopy?.(file)) copies.push(file.name)
+      else if (platform.files.isCutOff?.(file)) cut.push(file.name)
     }
     for (const { blank, template, templateLang, ...tab } of session.empty ?? [])
       if (editorKinds.includes(tab.kind))
@@ -901,7 +904,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
     if (recovered) parts.push(() => withCopiesLimit(t('restored', { n: recovered })))
     if (without.length) parts.push(() => t('openedWithoutChanges', { names: without.join(', ') }))
     if (copies.length) parts.push(() => t('openedStoredCopy', { names: copies.join(', ') }))
-    const stay = without.length + copies.length > 0
+    if (cut.length) parts.push(() => t('openedCutOffSave', { names: cut.join(', ') }))
+    const stay = without.length + copies.length + cut.length > 0
     if (parts.length) notify(() => parts.map((part) => part()).join(' '), false, [], { stay })
     if (missing.length)
       notify(() => t('tabsNotReopened', { names: missing.join(', ') }), false, [], { stay: true })

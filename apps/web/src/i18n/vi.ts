@@ -347,6 +347,8 @@ export default {
     'Chưa mở lại: {names}. Hãy mở từ “Tệp gần đây”; trình duyệt có thể yêu cầu quyền.',
   openedStoredCopy:
     'Không đọc được: {names}. Đã mở bản sao do GladOffice lưu giữ để thay thế; tệp có thể mới hơn.',
+  openedCutOffSave:
+    'Lần lưu gần nhất đã bị gián đoạn: {names}. Một số trang hoặc trang tính có thể bị thiếu hoặc vẫn là bản trước lần lưu đó. Hãy kiểm tra nội dung rồi lưu lại. Những phần bị thiếu vẫn nằm trong thư mục.',
   updateReady: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để dùng phiên bản mới.',
   newVersionReload: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để tiếp tục.',
   reload: 'Tải lại',

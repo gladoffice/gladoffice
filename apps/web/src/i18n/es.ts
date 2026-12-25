@@ -352,6 +352,8 @@ export default {
     'Sin reabrir: {names}. Abre desde «Archivos recientes»; es posible que el navegador pida permiso.',
   openedStoredCopy:
     'No se pudo leer: {names}. En su lugar se abrió la copia guardada por GladOffice; es posible que el archivo sea más reciente.',
+  openedCutOffSave:
+    'El último guardado se interrumpió: {names}. Puede que algunas páginas u hojas falten o sean anteriores a él. Revisa el contenido y vuelve a guardar. Las que faltan se conservan en la carpeta.',
   updateReady: 'Hay una nueva versión de GladOffice disponible. Recarga para usarla.',
   newVersionReload: 'Hay una nueva versión de GladOffice disponible. Recarga para continuar.',
   reload: 'Recargar',

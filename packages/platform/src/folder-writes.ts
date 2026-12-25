@@ -6,6 +6,7 @@
 import { HASH_NAMED, type PackageFormat, type PackageListing } from './package-entries'
 import { sameBytes } from './same-bytes'
 import { sha256Hex } from './sha256'
+import { changedOnDisk } from './write-guard'
 
 /** the manifests a package's reader starts from: written after every file they name */
 const MANIFESTS = ['document.json', 'workbook.json']
@@ -34,7 +35,8 @@ const STOPPED = 10 * RENEWED
 /** What saves that stopped left: the files their old note names that still hold the bytes it gives,
  * and those of them the manifest there does not list. */
 export interface StoppedSave {
-  left: ReadonlySet<string>
+  /** with their sizes: 0 for one a browser had made and not written yet */
+  left: ReadonlyMap<string, number>
   unlisted: ReadonlySet<string>
   note: string
   /** follows the reason of a refusal while the note may be a running save's, else empty */
@@ -44,17 +46,19 @@ export interface StoppedSave {
 /**
  * The files of `names` a stopped save left. By their bytes, never by path alone: a file someone
  * put or changed there is theirs, and stays. An empty one is a browser's, made before its bytes.
+ * `reading`: also a save's that may still run, as a reader changes nothing.
  */
 export async function stoppedSave(
   names: Iterable<string>,
   read: (path: string) => Promise<Uint8Array>,
+  reading = false,
 ): Promise<StoppedSave> {
   const quietly = (path: string) => read(path).catch(() => undefined)
   const bytes = await quietly(SAVE_NOTE)
   const note = bytes ? new TextDecoder().decode(bytes) : ''
   const lines = note.split('\n').filter(Boolean)
   const age = Date.now() - Number(lines.at(-1))
-  const old = age > STOPPED
+  const old = reading || age > STOPPED
   const wait =
     age <= STOPPED
       ? '. Another save may still be running in this folder, or was cut off: first wait ten minutes and save again'
@@ -66,14 +70,14 @@ export async function stoppedSave(
   }))
   const noted = new Set(entries.map(({ path }) => path))
   const known = new Set(entries.map(({ sha, path }) => sha + path))
-  const left = new Set<string>()
+  const left = new Map<string, number>()
   const manifests = new Set<string>()
   for (const path of names) {
     if (!noted.has(path)) continue
     const now = await quietly(path)
     const key = now && sha256Hex(now) + path
     if (key === undefined || (now!.length && !known.has(key))) continue
-    left.add(path)
+    left.set(path, now!.length)
     if (MANIFESTS.includes(path)) manifests.add(key)
   }
   // one save after the other: until its manifest is there its new files are unlisted; after it,
@@ -92,17 +96,21 @@ export async function stoppedSave(
 
 /** What the previous manifest lists; an unlisted page a stopped save left can keep its reader from it. */
 export const listedDespite = async (
-  unlisted: ReadonlySet<string>,
+  { left, unlisted }: StoppedSave,
   format: PackageFormat,
   listing: PackageListing,
-): Promise<ReadonlySet<string> | null> =>
-  (await format.listedEntries(listing)) ??
-  (unlisted.size
-    ? format.listedEntries({
-        ...listing,
-        names: listing.names.filter((name) => !unlisted.has(name)),
-      })
-    : null)
+): Promise<ReadonlySet<string> | null> => {
+  const only = (keep: (name: string) => boolean) =>
+    format.listedEntries({ ...listing, names: listing.names.filter(keep) })
+  const listed = await format.listedEntries(listing)
+  if (listed || !unlisted.size) return listed
+  // a workbook lists no sheets, so one written whole is shown and only an empty one left out
+  const written = await only((name) => !unlisted.has(name) || !!left.get(name))
+  return written ?? only((name) => !unlisted.has(name))
+}
+
+/** The note a save finds, and what it names that the previous package does not show. */
+export type Before = { note: string; hidden: readonly string[] }
 
 export interface FolderWrite {
   path: string
@@ -151,7 +159,9 @@ export async function writeAll(
   writes: readonly FolderWrite[],
   made: readonly string[],
   removals: readonly string[],
-  before = '',
+  { note: before, hidden }: Before = { note: '', hidden: [] },
+  /** the folder's, for the user */
+  name = '',
 ): Promise<void> {
   const fresh = writes.filter((w) => w.fresh)
   const replacing = writes.filter((w) => !w.fresh)
@@ -169,7 +179,8 @@ export async function writeAll(
     }
   const plain = writes.filter(({ path }) => !HASH_NAMED.test(path))
   const going = removals.filter((path) => old.has(path) && !HASH_NAMED.test(path))
-  const noted = before !== '' || going.length > 0 || plain.some((w) => w.fresh)
+  // one text replaced leaves no mix of old and new to tell of
+  const noted = before !== '' || going.length + plain.length > 1 || plain.some((w) => w.fresh)
   const line = (path: string, kind: string, bytes: Uint8Array) =>
     `${sha256Hex(bytes)}${kind}${path}\n`
   const lines = noted
@@ -191,14 +202,23 @@ export async function writeAll(
   }
   // two saves that both planned over one stopped save's files: only the first may have them
   const found = noted && (await files.read(SAVE_NOTE).catch(() => undefined))
-  if (noted && (found ? new TextDecoder().decode(found) : '') !== before)
-    throw new Error('Another save has just changed this folder. Save again.')
+  if (noted && (found ? new TextDecoder().decode(found) : '') !== before) throw changedOnDisk(name)
   try {
     await renewNote()
     for (const { path, bytes } of fresh) {
       await renewNote()
       await files.create(path, bytes)
       created.push(path)
+    }
+    // a page the stopped save had added whole, which nobody may have seen, is kept beside the
+    // package under a name no reader takes for its own
+    for (const [path, bytes] of old) {
+      if (!bytes.length || !hidden.includes(path) || !before.includes(` ${path}\n`)) continue
+      const kept = `unsaved-${sha256Hex(bytes).slice(0, 8)}-${path.split('/').pop()}`
+      // there from a save cut off after it: the user may have changed it since
+      if (await files.read(kept).catch(() => undefined)) continue
+      created.push(kept)
+      await files.write(kept, bytes)
     }
     for (; copied < copies.length; copied++) {
       await renewNote()

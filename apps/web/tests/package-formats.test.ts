@@ -135,7 +135,11 @@ describe("the shell's package formats", () => {
     await expect(openPackageFolder(folder, FOLDER_KINDS)).rejects.toMatchObject({
       code: 'io-error',
     })
-    expect(folder.log.reads.filter((path) => path !== 'mimetype')).toEqual(['document.json'])
+    // and whether a cut-off save left its note
+    expect(folder.log.reads.filter((path) => path !== 'mimetype')).toEqual([
+      '.gladoffice-save',
+      'document.json',
+    ])
   })
 
   /** `folder`'s folder `at` with `name` listed first or last among its entries */

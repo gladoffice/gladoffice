@@ -729,7 +729,39 @@ describe('package folders', () => {
     next.set('b.txt', bytes('b2'))
     await writePackageFolder(dir, next, undefined, noPackage)
     expect(readFileSync(join(dir, 'b.txt'), 'utf-8')).toBe('b2')
-    expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype'])
+    // what the stopped save had written whole, which no opening showed, is kept beside it
+    const kept = `unsaved-${sha('b').slice(0, 8)}-b.txt`
+    expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype', kept])
+    expect(readFileSync(join(dir, kept), 'utf-8')).toBe('b')
+    // cut off again after that copy, which the user has changed since
+    writeFileSync(join(dir, 'b.txt'), 'b')
+    writeFileSync(join(dir, kept), 'edited')
+    note(11)
+    await writePackageFolder(dir, next, undefined, noPackage)
+    expect(readFileSync(join(dir, kept), 'utf-8')).toBe('edited')
+  })
+
+  it('a save refused because another began in the folder meanwhile is stale, exit 2', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const next = new Map([
+      ['mimetype', bytes('m')],
+      ['b.txt', bytes('b')],
+    ])
+    // the plan asks the format last, so the other save's note comes after the note was read
+    const meanwhile: PackageFormat = {
+      ...everyFile,
+      refuses: async () => {
+        writeFileSync(join(dir, '.gladoffice-save'), `${Date.now()}\n`)
+        return undefined
+      },
+    }
+    mkdirSync(dir)
+    writeFileSync(join(dir, 'mimetype'), 'm')
+    await expect(writePackageFolder(dir, next, undefined, meanwhile)).rejects.toMatchObject({
+      exitCode: 2,
+      reason: 'stale',
+    })
+    expect(readdirSync(dir).sort()).toEqual(['.gladoffice-save', 'mimetype'])
   })
 
   it('a new file whose name the walk skips is never written over: save under another name', async () => {
