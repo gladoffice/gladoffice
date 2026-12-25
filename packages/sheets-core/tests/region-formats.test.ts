@@ -3,7 +3,8 @@
 import { afterEach, expect, it } from 'vitest'
 import { compareText } from '@gladoffice/xlsx-gateway/glad/text-order'
 import { displayText } from '../src/display-text'
-import { regionCsvMarks, regionFormats, useRegionFormats } from '../src/region-formats'
+import { regionCsvReading } from '../src/csv-amounts'
+import { regionFormats, useRegionFormats } from '../src/region-formats'
 
 afterEach(() => useRegionFormats(undefined))
 const show = (value: number, format: string) => displayText(value, format, false)
@@ -39,13 +40,15 @@ it('a region brings its long date, time and separators', () => {
   expect(show(1234.5, '#,##0.00')).toBe("1'234.50")
 })
 
-it('US reads a CSV by its own marks only where the caller named it', () => {
+it("US reads a CSV's dates only where the caller named it", () => {
+  const csv = () => regionCsvReading('$5.50')
   useRegionFormats('US')
-  expect(regionCsvMarks()).toBeUndefined()
+  const { marks } = csv()
+  expect(csv().shortDate).toBeUndefined()
   useRegionFormats('US', true)
-  expect(regionCsvMarks()).toBe('.,')
+  expect(csv()).toMatchObject({ marks, shortDate: 'm/d/yyyy' })
   useRegionFormats(undefined, true)
-  expect(regionCsvMarks()).toBeUndefined()
+  expect(csv().shortDate).toBeUndefined()
 })
 
 it("the group separator is Intl's where only it differs from numfmt's", () => {

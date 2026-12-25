@@ -104,7 +104,7 @@ export const sheetsTasks = {
       options.kind === 'json'
         ? ','
         : (options.delimiter ?? (options.kind === 'tsv' ? '\t' : undefined)),
-      regionFormats().shortDate,
+      reading ? reading.shortDate : regionFormats().shortDate,
       reading?.marks,
     )
     return {

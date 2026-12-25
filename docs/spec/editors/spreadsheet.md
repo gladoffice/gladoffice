@@ -776,7 +776,7 @@ keeps the computer's order after a conversion's region and after a DOM`;
     24-hour time after a space (`9.3.2016 14:30`; seconds are kept in the value, as Excel
     keeps them): the cell takes the region's short date with `hh:mm`, which Save writes as
     format 22;
-  - typed in every region, en-US too (Univer reads none of them), and in a CSV of another region: an amount with a
+  - typed (Univer reads none of them) and in a CSV, in every region, en-US too: an amount with a
     currency sign or code before or after it (`$5.50`, `5,50 €`; the cell takes the sign in
     its format, `#,##0.00 "€"`), a number in brackets as a negative one (`(1,234)`, shown in
     brackets), the two as an accounting format draws them (`$ (1,234.50)`, `-   5,50 €`), and
@@ -826,21 +826,23 @@ by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Reg
   `letters that grow in lower case do not shift the replacement` (`lazy-find.test.ts`),
   `the assistant's replace reads 1,5 as the Region does` (`editor-ops-data.test.ts`).
 
-  CSV (the engine's `open_csv`, the app and `convert` alike). A region the caller names is
-  honoured, US too: with `convert --region US` (MCP `convert`'s `region`) `12/31/2026` is a
-  date and `"1,234.56"` a number. Without a region, and in the app with the Region at United
-  States, both stay text. With any other region, or US named, the delimiter is found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
+  CSV (the engine's `open_csv`, the app and `convert` alike, in every region; decision
+  2026-12-25 for en-US): the delimiter is
+  found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
   `"1,5"`, as Excel does), is then read by the region's reader (the engine's
-  `CsvRegion`, the same rules without `%` or a missing year); everything else stays text.
-  Money, numbers in brackets and times (`25:30`; also `8:30`, format `h:mm`, so a column of hours is
+  `CsvRegion`, the same rules without a missing year); everything else stays text. In en-US a
+  date stays text too (`3/9/2016`), unless the file's decimal is chosen by hand or the caller names
+  US: with `convert --region US` (MCP `convert`'s `region`) `12/31/2026` is a date.
+  Money, numbers in brackets, percents (`12%`, `(12%)`; not `+5%`) and times (`25:30`; also `8:30`, format `h:mm`, so a column of hours is
   read whole) are read by `csvAmount` (`region-input.ts`) alone:
   `regionCsvReading` (`@gladoffice/sheets-core/csv-amounts`) hands the engine each such field of the text with
-  its value and cell style. In en-US they stay text (`$5.50`, `(1,234)`), as `1,234` does there: a column
-  with only its negatives read would add up wrong. An untouched one is saved as the file has it; its
+  its value and cell style. An untouched one is saved as the file has it; its
   format shows every decimal of the field (`£1.859`), so a cell moved as a value keeps its number, and
-  a bracketed exponent (`(1e5)`) stays text.
+  one with an exponent (`(1e5)`, `1e-5%`) stays text. A whole field `(1)` or `(555)` is a negative
+  number, as in Excel; a time with AM or PM (`8:30 AM`) stays text.
   Dates take format 14 (the CSV
-  skeleton's second cell style), an amount its own format in a style after it. The row limit and the cell limit work as before.
+  skeleton's second cell style), a grouped number `#,##0` or `#,##0.00` (the third and fourth;
+  General past two decimals or with an exponent, as these would hide digits), an amount its own format in a style after them. The row limit and the cell limit work as before.
   A JSON table is read as before. Data › From Text/CSV reads the same way into the open
   sheet: the same delimiter rule, and each field goes
   through `regionValue`; a date takes the region's short date (1,462 days less in a 1904
@@ -952,7 +954,7 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
 
   Not region-dependent: formulas and chart labels.
   Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `India groups by two before the last three digits`, `the region reads
-numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads nothing`,
+numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads no typed plain number and no date`,
   `a typed date may end in a time`;
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
   `a text typed into a column formatted as Text stays text`, `no region reads a date or a number
@@ -969,13 +971,14 @@ Save`; (Rust,
   `csv_import_tests.rs`) `region_csv_reads_numbers_and_dates_and_keeps_the_rest_text`,
   `region_csv_does_not_split_at_a_decimal_comma`, `region_csv_takes_the_amounts_it_is_given`;
   (`packages/sheets-core/tests/csv-amounts.test.ts`) `money and brackets of a CSV are looked up as
-typing reads them`, `times of a CSV are looked up below 24 hours too`, `an amount keeps every decimal of its field in its format, or stays text`, `en-US looks nothing up, unless its decimal is chosen by hand`;
+typing reads them`, `a percent of a CSV is looked up, with every decimal in its format`, `times of a CSV are looked up below 24 hours too`, `an amount keeps every decimal of its field in its format, or stays text`, `en-US looks amounts up as every region does, and its dates stay text`;
+  (Rust) `region_csv_keeps_the_groups_of_a_number_in_its_style`;
   (`apps/sheets/tests/csv-save-live.test.ts`) `an amount opens as a number in its format, and is
-saved as the file has it`, `an amount moved as a value keeps every decimal`, `hours open as times, and are saved as the file has them`;
+saved as the file has it`, `en-US opens amounts as numbers too, and an untouched field is saved as the file has it`, `an amount moved as a value keeps every decimal`, `hours open as times, and are saved as the file has them`;
   (`apps/sheets/tests/delimited-save-live.test.ts`) `a format the CSV opened with needs no warning, one set since does`;
   (`packages/cli/tests/convert-region.test.ts`) `convert --region reads a CSV as that region
-writes it`, `--region US reads a CSV as the United States write it, no region reads it as
-before`; E2E `e2e/web/sheets-region.spec.ts`.
+writes it`, `--region US reads a CSV as the United States write it, no region leaves its dates
+text`, `a CSV read without a region has the numbers en-US writes`; E2E `e2e/web/sheets-region.spec.ts`.
   Acceptance (unit, `packages/sheets-core/tests/region-formats.test.ts`):
   `a region brings its long date, time and separators`, `en-US stays the default`,
   `a region numfmt does not know takes its names from Intl`, `a/p shows a or p in every
@@ -1134,7 +1137,12 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
       ones.
     - Any other cell, and every cell of an export, is written by its number format, never cut to
       the column's width: a General number in full (15 significant digits, whole numbers whole),
-      no `####` and no `*x` fill. Text comes from `cellText` (JSON too): the value, line breaks
+      no `####` and no `*x` fill. A number entered over a field, still in the format that field
+      opened with, keeps that format only where its text opens again as the same number (to 15
+      digits; `2,345` over `1,234`); else it is written whole and plain: 2345.67 over `1,234`
+      as `2345.67`, 0.125 over `12%` as `0.125`, 319 over `(1,234)` as `319` (the format adds a
+      blank), 26 hours over `8:30` as `26:00:00`, and a date with a time over a date as ISO 8601,
+      which opens as text. Text comes from `cellText` (JSON too): the value, line breaks
       included, or the rich text as it shows.
     - A file with more rows or columns than a sheet holds, or with bytes that are not valid in its
       encoding (said at opening; conversions.md, Text encodings), makes the first Save a Save As
@@ -1144,7 +1152,8 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     - Acceptance (`apps/sheets/tests/csv-save-live.test.ts`): `every cell of a file, untouched or
 edited`, `a file keeps its own delimiter rules: TSV, and a new row and column`, `a cell that moved
 keeps its text, its line breaks and its whole number`, `any mix of inserts, deletes, moves, sorts
-and edits writes each cell as its own field`, `a wrapped cell with line breaks saves its
+and edits writes each cell as its own field`, `a number over a field keeps the format of
+the field only where it opens again as that number`, `a date with a time over a date is saved with its time`, `a wrapped cell with line breaks saves its
 text: moved, edited, or a formula result`, `random files come back byte for byte, and
 one edit changes one field`, the group `a saved CSV is written as its file is`;
       (`web-bridge.test.ts`) `a saved CSV keeps its encoding and byte-order mark, and says when it

@@ -181,7 +181,7 @@ function* csvSteps(
           const untouched = form?.untouched(row, column, cell, pattern)
           if (untouched !== undefined) return untouched
           const text = csvCellText(cell, pattern, shown, date1904, form?.decimal)
-          return form ? form.field(row, column, text) : text
+          return form ? form.field(row, column, text, cell.v, pattern) : text
         })
       })
       if (!form) return csvFromDisplayRows(rows, delimiter)

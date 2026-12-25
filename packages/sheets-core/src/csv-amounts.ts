@@ -4,21 +4,21 @@
 // formats, Typed values and CSV files).
 import { amountHint } from '@gladoffice/platform/region-number'
 import { regionCsvFormats, regionCsvMarks } from './region-formats'
-import { csvAmount } from './region-input'
+import { csvAmount, ownUs } from './region-input'
 
 /**
- * What the engine's `openCsv` reads a CSV's fields by; none in en-US. `marks`: the Region's,
+ * What the engine's `openCsv` reads a CSV's fields by. `marks`: the Region's,
  * then a line for each amount in `text`: field, value, cell style. `formats`: those cell
- * styles, from the third on, for `blankXlsxBuffer`.
+ * styles, from the third on, for `blankXlsxBuffer`, first the engine's own two for a grouped
+ * number (`GROUPED_STYLE`). `shortDate`: none where dates stay text.
  */
 export function regionCsvReading(
   text: string,
   decimal?: string,
-): { marks: string; formats: string[] } | undefined {
+): { marks: string; formats: string[]; shortDate: string | undefined } {
   const region = regionCsvFormats(decimal)
-  if (!region) return undefined
-  const lines = new Map([['', regionCsvMarks(decimal)!]])
-  const formats: string[] = []
+  const lines = new Map([['', regionCsvMarks(decimal)]])
+  const formats = ['#,##0', '#,##0.00']
   // split at every delimiter, with and without the comma: a field the file does not have is
   // never looked up
   const hint = amountHint(region.locale)
@@ -30,5 +30,9 @@ export function regionCsvReading(
       if (read.z && !formats.includes(read.z)) formats.push(read.z)
       lines.set(field, `${field}\t${read.v}\t${read.z ? formats.indexOf(read.z) + 2 : 0}`)
     }
-  return { marks: [...lines.values()].join('\n'), formats }
+  return {
+    marks: [...lines.values()].join('\n'),
+    formats,
+    shortDate: ownUs(region) ? undefined : region.shortDate,
+  }
 }

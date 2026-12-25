@@ -353,12 +353,14 @@ pub(crate) fn numeric_value(value: &str) -> Option<f64> {
 
 /// How a region writes numbers and dates (docs/spec/editors/spreadsheet.md, Region formats,
 /// Typed values and CSV files); the same rules as `regionValue` in
-/// `@gladoffice/sheets-core/region-input`, without a percent or a missing year.
+/// `@gladoffice/sheets-core/region-input`, without a missing year.
 pub struct CsvRegion {
     decimal: char,
     groups: Vec<char>,
     /// groups of two before the last three digits (`1,23,456`)
     pairs: bool,
+    /// else a date stays text (en-US)
+    dates: bool,
     day_first: bool,
     year_first: bool,
     /// money and the like, read by `csvAmount` of `region-input.ts`: field, value, cell style
@@ -367,10 +369,12 @@ pub struct CsvRegion {
 
 /// The cell style of a date read by the region: the CSV skeleton's second, format 14.
 const DATE_STYLE: usize = 1;
+/// `#,##0` of a grouped number, `#,##0.00` after it (the first formats of `regionCsvReading`).
+const GROUPED_STYLE: usize = 2;
 
 impl CsvRegion {
     /// `marks` is `regionCsvReading`'s (`@gladoffice/sheets-core/csv-amounts`), `short_date`
-    /// the region's short date.
+    /// the region's short date, none where dates stay text.
     pub fn new(marks: &str, short_date: Option<&str>) -> Option<Self> {
         let mut lines = marks.lines();
         let mut chars = lines.next()?.chars();
@@ -391,7 +395,7 @@ impl CsvRegion {
             None => Vec::new(),
         };
         let order: String = short_date
-            .unwrap_or("m/d/yyyy")
+            .unwrap_or_default()
             .chars()
             .filter(|c| matches!(c, 'd' | 'm' | 'y'))
             .collect();
@@ -399,6 +403,7 @@ impl CsvRegion {
             decimal,
             groups,
             pairs: group.is_some() && chars.next() == group,
+            dates: short_date.is_some(),
             day_first: order.find('d') < order.find('m'),
             year_first: order.starts_with('y'),
             amounts: amounts.collect(),
@@ -408,12 +413,23 @@ impl CsvRegion {
     /// A whole field as a number, or as a date or an amount with its style; None keeps it text.
     pub(crate) fn value(&self, field: &str) -> Option<(f64, Option<usize>)> {
         self.number(field)
-            .map(|number| (number, None))
-            .or_else(|| self.date(field).map(|serial| (serial, Some(DATE_STYLE))))
+            .or_else(|| {
+                let serial = self.dates.then(|| self.date(field))??;
+                Some((serial, Some(DATE_STYLE)))
+            })
             .or_else(|| self.amounts.get(field).map(|&(v, style)| (v, Some(style))))
     }
 
-    fn number(&self, field: &str) -> Option<f64> {
+    fn number(&self, field: &str) -> Option<(f64, Option<usize>)> {
+        // most fields of a large file are plain numbers or words: no text is built for these
+        if self.decimal == '.' {
+            if let Some(number) = numeric_value(field) {
+                return Some((number, None));
+            }
+        }
+        if !field.starts_with(|c: char| c.is_ascii_digit() || c == '-' || c == self.decimal) {
+            return None;
+        }
         let all_digits = |text: &str| text.bytes().all(|byte| byte.is_ascii_digit());
         let (sign, rest) = field
             .strip_prefix('-')
@@ -467,7 +483,10 @@ impl CsvRegion {
         )
         .parse::<f64>()
         .ok()?;
-        number.is_finite().then_some(number + 0.0)
+        // General where the format would hide digits
+        let style = (grouped && exponent.is_none() && fraction.len() < 3)
+            .then(|| GROUPED_STYLE + usize::from(!fraction.is_empty()));
+        number.is_finite().then_some((number + 0.0, style))
     }
 
     fn date(&self, field: &str) -> Option<f64> {

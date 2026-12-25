@@ -2,7 +2,7 @@
 // Typed values and CSV fields read as the Region writes them, whole or not at all
 // (docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files). The engine's
 // CSV reader (`CsvRegion`,apps/sheets/native/xlsx-engine/src/glad/csv_import.rs) keeps the same
-// rules. en-US's plain numbers and dates are left to the grid's and the engine's own readers.
+// rules. en-US's typed plain numbers and dates are left to the grid's own reader.
 import { regionFormats, type RegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { readAmount, readNumber, type RegionValue } from '@gladoffice/platform/region-number'
 
@@ -26,21 +26,27 @@ function typedAmount(text: string, formats: RegionFormats, hoursFrom = 24): Regi
   return readAmount(text, formats)
 }
 
-/** A CSV field that is money, a number in brackets or a time; as elsewhere in a CSV, no percent. */
+/** en-US's own marks: a CSV's dates stay text (spreadsheet.md, Typed values and CSV files). */
+export const ownUs = ({ locale, decimal, asked }: RegionFormats): boolean =>
+  locale === 'en-US' && decimal === '.' && !asked
+
+/** A CSV field that is money, a number in brackets, a time or a percent. */
 export function csvAmount(text: string, formats: RegionFormats): RegionValue | null {
-  const read = typedAmount(text, formats, 0)
-  // `(1.23456e5)` in brackets would be saved rounded once it moved
-  if (!read?.z || /%|E\+/.test(read.z)) return read?.z ? null : read
-  // a grouped number stays General, as the engine keeps it
-  if (/^[#0,.]+$/.test(read.z)) return { v: read.v }
+  const percent = text.endsWith('%') && text[0] !== '+'
+  const read = percent ? readNumber(text, true, formats) : typedAmount(text, formats, 0)
+  if (!read?.z) return read
+  // `(1.23456e5)` and `1e-5%` would be saved rounded once they moved
+  if (/\de[+-]?\d/i.test(text)) return null
   // every decimal shows, so a moved cell is saved whole (`£1.859`)
-  const decimals = /^\d{3,}/.exec(text.split(formats.decimal)[1] ?? '')?.[0].length ?? 2
+  const at = text.indexOf(formats.decimal)
+  const decimals = at < 0 ? 0 : text.slice(at + 1).search(/\D|$/)
+  if (decimals < 3) return read
   return { v: read.v, z: read.z.replaceAll('.00', `.${'0'.repeat(decimals)}`) }
 }
 
 /**
  * The text as the Region (or `formats`, a CSV's decimal chosen by hand) reads it: a number or
- * a date; null for anything else and for en-US's own plain numbers and dates.
+ * a date; null for anything else, for en-US's own dates and for its typed plain numbers.
  * `typed` also reads a percent, a date without its year and `typedAmount`'s forms, as typing
  * in Excel does.
  */
@@ -50,7 +56,7 @@ export function regionValue(
   formats = regionFormats(),
 ): RegionValue | null {
   const amount = typed ? typedAmount(text, formats) : null
-  if (amount || (formats.locale === 'en-US' && formats.decimal === '.')) return amount
+  if (amount || (typed && ownUs(formats))) return amount
   const timed = typed ? TIMED.exec(text) : null
   if (timed) {
     const [, day = '', hours = '', minutes = '', seconds = '0'] = timed
@@ -60,7 +66,7 @@ export function regionValue(
     return { v: date.v + (+hours * 3600 + +minutes * 60 + +seconds) / 86_400, z: `${date.z} hh:mm` }
   }
   const number = readNumber(text, typed, formats)
-  if (number) return number
+  if (number || ownUs(formats)) return number
   const order = formats.shortDate.replace(/[^dmy]/g, '')
   const dayFirst = order.indexOf('d') < order.indexOf('m')
   const yearFirst = order.startsWith('y')

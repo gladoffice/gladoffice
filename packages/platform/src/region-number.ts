@@ -38,9 +38,9 @@ const LETTER_SIGNS: Record<string, string> = {
   ZA: 'R',
 }
 
-/** What every amount or time has (`csvAmount`): a sign, a bracket, a colon, a minus and a space. */
+/** What every amount or time has (`csvAmount`): a sign, a bracket, a colon, a percent, a minus and a space. */
 export const amountHint = (locale: string): RegExp =>
-  new RegExp(`[\\p{Sc}(:]|-\\s|${LETTER_SIGNS[locale.slice(-2)] ?? '-\\s'}`, 'u')
+  new RegExp(`[\\p{Sc}(:%]|-\\s|${LETTER_SIGNS[locale.slice(-2)] ?? '-\\s'}`, 'u')
 
 /** India writes two digits between the marks before the last three (`1,23,456`). */
 export const groupsPairs = (locale: string): boolean =>

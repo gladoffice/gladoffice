@@ -12,7 +12,6 @@ import {
 import { TEXT_ENCODING_LABELS } from '@gladoffice/platform/text'
 import { dedupeSheetName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { regionCsvReading } from '@gladoffice/sheets-core/csv-amounts'
-import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { CliError, EXIT, type Warning } from '../result'
 import { flagString, type ParsedArgs } from '../args'
 
@@ -74,7 +73,6 @@ export async function csvToXlsx(
   // `convert --region` reads the fields as that region writes them; taken before any await,
   // as one MCP server runs many conversions
   const reading = regionCsvReading(text, decimal)
-  const region = reading && { marks: reading.marks, shortDate: regionFormats().shortDate }
   const { XlsxEngineClient } = await import('./xlsx-engine')
   const client = new XlsxEngineClient()
   if (lossy)
@@ -85,9 +83,9 @@ export async function csvToXlsx(
   try {
     const opened = await client.openCsv(
       new TextEncoder().encode(text),
-      new Uint8Array(await blankXlsxBuffer(sheetName, reading?.formats)),
+      new Uint8Array(await blankXlsxBuffer(sheetName, reading.formats)),
       `${sheetName}.csv`,
-      region,
+      reading,
       delimiter,
     )
     if (opened.truncatedRows || opened.truncatedColumns)
