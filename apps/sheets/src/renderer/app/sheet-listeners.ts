@@ -48,6 +48,7 @@ import {
   recordSheetHidden,
   recordSheetRename,
   journalSize,
+  mutationNumber,
   recordDefinedNamesChange,
   recordNoteChange,
   recordStructuralOp,
@@ -249,8 +250,11 @@ export function installJournalListener(deps: JournalListenerDeps) {
         }
       | undefined
     if (params?.unitId !== `file-${state.file.sha256}`) return
-    const undone = isUndo(params) ? topStep()!.redoMutations.map((one) => one.params) : []
-    state.editJournal.step = { params, undone }
+    const undone = isUndo(params) ? topStep()!.redoMutations : []
+    state.editJournal.step = {
+      mutation: mutationNumber(params),
+      undone: undone.map((one) => mutationNumber(one.params!)),
+    }
     if (SHEET_LIFECYCLE_MUTATIONS.has(event.id)) {
       if (event.id === 'sheet.mutation.insert-sheet') {
         const { id, name } = params.sheet ?? {}
@@ -369,7 +373,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         colWidth?: number | Record<number, number>
         autoHeightInfo?: number | Record<number, number>
       }
-      const uniform = axisAttr.axis === 'row' ? attrParams.rowHeight : attrParams.colWidth
+      const sizes = attrParams.rowHeight ?? attrParams.colWidth ?? attrParams.autoHeightInfo
       const toFileSize = (pixels: number): number =>
         axisAttr.axis === 'row'
           ? Math.round(pixels * 0.75 * 100) / 100
@@ -379,7 +383,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
         const start = axisAttr.axis === 'row' ? range.startRow : range.startColumn
         const end = axisAttr.axis === 'row' ? range.endRow : range.endColumn
         if (!Number.isInteger(start) || !Number.isInteger(end) || end < start) continue
-        const sizeKind = axisAttr.axis === 'row' ? 'set-row-size' : 'set-col-size'
         if (axisAttr.kind === 'hidden') {
           recordLines(state.editJournal, params.subUnitId, {
             kind: axisAttr.axis === 'row' ? 'set-rows-hidden' : 'set-cols-hidden',
@@ -390,7 +393,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
         } else {
           // Setting an explicit height ALSO emits the auto-size mutation with
           // autoHeightInfo=0 (auto off) — only auto ON resets the height.
-          const sizes = axisAttr.kind === 'auto-size' ? attrParams.autoHeightInfo : uniform
           const sizeOf = (line: number): number | null | undefined => {
             const size = typeof sizes === 'number' ? sizes : sizes?.[line]
             if (axisAttr.kind === 'auto-size') return size === 1 ? null : undefined
@@ -403,7 +405,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
             if (line < end && sizeOf(line + 1) === size) continue
             if (size !== undefined)
               recordLines(state.editJournal, params.subUnitId, {
-                kind: sizeKind,
+                kind: axisAttr.axis === 'row' ? 'set-row-size' : 'set-col-size',
                 start: first,
                 end: line,
                 size,

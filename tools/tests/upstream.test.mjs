@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { check, distance, init, update, vendorCommit, vendorText } from '../upstream.mjs'
+import { check, distance, init, lost, update, vendorCommit, vendorText } from '../upstream.mjs'
 import { check as licenceProblems } from '../check-licence-headers.mjs'
 
 const HEADER = '// SPDX-License-Identifier: Apache-2.0\n// Modified by GladOffice.\n'
@@ -266,13 +266,16 @@ test('the distance counts changed lines in upstream files, and our own files apa
 const record = (count, listed = '`src/a.ts`') =>
   `# Upstream\n\n| engine | upstream commit | changed lines |\n|---|---|---|\n| zip-gate | \`abc\` | ${count} |\n\n### zip-gate\n\n- ${listed}: why. Test: a.test.ts\n`
 
-test('the check passes at the recorded distance and fails above it or for an unlisted file', (t) => {
+test('the check passes at the recorded distance only, and fails for an unlisted file', (t) => {
   const { root, git, write } = updated(t)
   write({ 'UPSTREAM.md': record(4).replace('abc', vendorCommit(root, 'zip-gate').upstream) })
   assert.deepEqual(check(root, ['zip-gate']).problems, [])
   const real = vendorCommit(root, 'zip-gate').upstream
   write({ 'UPSTREAM.md': record(3).replace('abc', real) })
   assert.match(check(root, ['zip-gate']).problems.join(), /zip-gate: 4 changed lines, 3 recorded/)
+  // fewer: an update can have taken a call of ours away
+  write({ 'UPSTREAM.md': record(5).replace('abc', real) })
+  assert.match(check(root, ['zip-gate']).problems.join(), /5 recorded.*upstream\.mjs lost zip-gate/)
   write({ 'UPSTREAM.md': record(4, 'nothing').replace('abc', real) })
   assert.match(check(root, ['zip-gate']).problems.join(), /src\/a\.ts is changed but not listed/)
   write({ 'UPSTREAM.md': record(4) })
@@ -280,6 +283,19 @@ test('the check passes at the recorded distance and fails above it or for an unl
   write({ 'UPSTREAM.md': record('open', 'nothing').replace('abc', real) })
   assert.deepEqual(check(root, ['zip-gate']).problems, [])
   git('checkout', '-q', '--', '.')
+})
+
+test('the lines of ours that an update took away are listed', (t) => {
+  const ours = [3, 'export const v3 = "ours"']
+  const { root, git, write, second } = updated(t, lines(ours, [20, 'export const v20 = "ours"']))
+  update(root, 'zip-gate', second)
+  write({ [FILE]: HEADER + lines(ours, [20, 'export const v20 = "upstream"']) })
+  git('commit', '-qa', '--no-edit')
+  // the notice too, as upstream's text has it now, is no line of ours any more
+  assert.deepEqual(lost(root, 'zip-gate', 'HEAD~1'), [
+    'src/a.ts: -export const v20 = 20',
+    'src/a.ts: +export const v20 = "ours"',
+  ])
 })
 
 test('a checkout without the vendor history is told so, not passed', (t) => {

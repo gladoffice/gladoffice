@@ -202,13 +202,13 @@ function mergeIntoJournal(
   column: number,
   cell: unknown,
 ): JournalEntry | null {
-  const { params, undone } = journal.step ?? {}
+  const { mutation, undone } = journal.step ?? {}
   let sheetEntries = journal.cells.get(sheetId)
   const previous = sheetEntries?.get(`${row}:${column}`)
   const merged = mergeCellIntoEntry(previous, row, column, cell)
   if (!merged) return null
   const { text: _text, formula: _formula, rich: _rich, ...file } = merged
-  const by = previous?.hasValue || !params ? previous?.by : [...(previous?.by ?? []), params]
+  const by = previous?.hasValue || !mutation ? previous?.by : [...(previous?.by ?? []), mutation]
   const back = by?.some((one) => undone?.includes(one))
   if (!sheetEntries) {
     sheetEntries = new Map()

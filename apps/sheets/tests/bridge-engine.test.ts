@@ -87,9 +87,9 @@ it('a chart sheet at a custom package path refuses cell edits and survives savin
     'xl/drawings/drawing1.xml',
   ])
     expect(after[part], part).toEqual(before[part])
-  // only the chart's copy of the edited cell goes
+  // the chart's copy says what the edited cell says now (spreadsheet.md, Copies of cells)
   expect(strFromU8(after['xl/charts/chart1.xml']!)).toBe(
-    strFromU8(before['xl/charts/chart1.xml']!).replace(/<c:numCache>.*<\/c:numCache>/, ''),
+    strFromU8(before['xl/charts/chart1.xml']!).replace('<c:v>8</c:v>', '<c:v>12</c:v>'),
   )
   const reopened = await open(saved, 'edited.xlsx')
   const result = await client.readRange<{ cells: { value: unknown }[] }>({

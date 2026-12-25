@@ -20,6 +20,7 @@ import {
   fromNeutralStyle,
   journalEntriesInRange,
   journalSize,
+  mutationNumber,
   recordPageSetup,
   recordProtectedRangesChange,
   recordSetNumfmt,
@@ -62,7 +63,7 @@ describe('Undo of the first value a cell got', () => {
     params: object,
     undone: readonly object[] = [],
   ) => {
-    journal.step = { params, undone }
+    journal.step = { mutation: mutationNumber(params), undone: undone.map(mutationNumber) }
     return recordSetRangeValues(journal, 's', { 2: { 1: cell } })
   }
   const undone = { v: 'file', f: null, p: null, t: null }

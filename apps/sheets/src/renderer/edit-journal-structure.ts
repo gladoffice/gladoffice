@@ -261,12 +261,12 @@ export function removeStructuralOp(
   if (ops.length === 0) journal.structuralOps.delete(sheetId)
 }
 
-/** The mutation that gave rows or columns a size, or hid or showed them. */
-const madeBy = new WeakMap<StructuralJournalOp, unknown>()
+/** The mutation that gave rows or columns a size, or hid or showed them (mutationNumber). */
+const madeBy = new WeakMap<StructuralJournalOp, number>()
 
 /** Records the size or visibility that the mutation under way gives rows or columns. */
 export function recordLines(journal: EditJournal, sheetId: string, op: StructuralJournalOp): void {
-  madeBy.set(op, journal.step?.params)
+  if (journal.step) madeBy.set(op, journal.step.mutation)
   recordStructuralOp(journal, sheetId, op)
 }
 
@@ -274,8 +274,7 @@ export function recordLines(journal: EditJournal, sheetId: string, op: Structura
  *  the file fixed it, or had it at all. */
 export function undoLines(journal: EditJournal, sheetId: string): void {
   for (const op of [...(journal.structuralOps.get(sheetId) ?? [])])
-    if (madeBy.has(op) && journal.step?.undone.includes(madeBy.get(op)))
-      removeStructuralOp(journal, sheetId, op)
+    if (journal.step?.undone.includes(madeBy.get(op) ?? 0)) removeStructuralOp(journal, sheetId, op)
 }
 
 /// The index of the newest row or column op if `op` is its exact inverse, else -1.
