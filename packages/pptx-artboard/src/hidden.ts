@@ -89,7 +89,7 @@ export function hideInPlace(
   slide: Slide,
   page: CanvasElement[],
   old: CanvasElement[],
-  from: PptxSource['pages'][string],
+  from: Pick<PptxSource['pages'][string], 'elements' | 'children'>,
 ): CanvasElement[] {
   const states = new Map<number, boolean>()
   const walk = (now: CanvasElement[], was: CanvasElement[], ids: typeof from.elements) => {

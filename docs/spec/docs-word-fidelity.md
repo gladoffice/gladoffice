@@ -1200,7 +1200,9 @@ The fixes above add about 6 KB Brotli to Docs' first open. To stay inside its bu
 preview's SVG drawing (`chart-svg.ts`, `chart-axes.ts`, `chart-plots.ts` in docs-core's
 protected-render) no longer loads with the opening: a chart block renders its frame, title,
 data grid and a canvas of the plot's height at once, and draws the plot when the drawing has
-loaded. The drawing first shared one chunk, `docs-print`, with Docs' print and export parts
+loaded. When it cannot load (the connection is lost), the chart shows its table of values instead
+of an empty plot (`chart-caption-render.test.ts`: `a chart whose drawing does not load shows its
+values`). The drawing first shared one chunk, `docs-print`, with Docs' print and export parts
 (owner, 2026-11-25); since the bundle regroup (owner, 2026-11-28) it is in `docs-text`, which
 imports no pdf-lib (below; apps/web/config/shared-helpers.ts, `docsTextParts`).
 

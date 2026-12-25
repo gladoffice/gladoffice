@@ -429,10 +429,16 @@ async function importDeck(
     })
     const elements: CanvasElement[] = []
     const map: Record<string, number[]> = {}
+    const children: Record<string, number[]> = {}
     const hidden = hiddenIds(partSlide)
     const hide = (el: CanvasElement, spid: number | null | undefined) => {
       if (spid != null && hidden.has(spid)) el.hidden = true
-      if (el.type === 'group') for (const c of el.children) hide(c, ctx.childSpids!.get(c.id))
+      if (el.type !== 'group') return
+      for (const c of el.children) {
+        const id = ctx.childSpids!.get(c.id)
+        if (id != null) children[c.id] = [id]
+        hide(c, id)
+      }
     }
     for (const node of render.nodes) {
       // a layout shows its master's shapes: they belong to the master page
@@ -465,10 +471,19 @@ async function importDeck(
       if (/<p:bg>/.test(xml)) mp.ownBackground = true
       if (/<p:sldLayout\b[^>]*\bshowMasterSp=["'](?:0|false)["']/.test(xml)) mp.hidesMaster = true
     }
-    source.masters![mp.id] = { part: part.partPath, elements: map }
+    source.masters![mp.id] = { part: part.partPath, elements: map, children }
     return [mp]
   })
   if (masters.some((m) => m.kind === 'master')) doc.masters = masters
+  // a box hidden on its layout is not a new slide's
+  for (const layout of doc.layouts ?? []) {
+    const boxes = masters
+      .find((m) => m.layout === layout.id)
+      ?.page.elements.filter((el) => el.hidden)
+    const hides = (role: PlaceholderRole) =>
+      boxes?.some((el) => el.type === 'text' && el.placeholder === role)
+    layout.placeholders = layout.placeholders.filter((p) => !hides(p.role))
+  }
 
   // sections (p14:sectionLst): each starts at its first slide
   const sections = getSections(opened).flatMap((s) => {
