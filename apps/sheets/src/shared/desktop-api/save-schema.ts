@@ -462,6 +462,8 @@ export const workbookNoteStateSchema = z
           column: z.number().int().nonnegative().max(16_383),
           author: z.string().max(255),
           text: z.string().max(CELL_TEXT_MAX),
+          /// written in this session, not a note of the file with other words
+          isNew: z.literal(true).optional(),
         })
         .strict(),
     ),

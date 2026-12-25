@@ -368,6 +368,16 @@ describe('note pictures', () => {
     expect(withPicture[0]).toContain('<x:Row>4</x:Row><x:Column>0</x:Column>')
   })
 
+  it('a new note in a deleted one’s cell has a box of its own, an edited one keeps its box', async () => {
+    const boxOf = async (isNew: object) => {
+      const notes = [{ row: 0, column: 1, author: '', text: 'other words', ...isNew }]
+      const plan = await planNotes([{ sheetName: 'Data', notes }], await workbookWithPictureNote())
+      return plan.replaced.get('xl/drawings/vmlDrawing1.vml')!
+    }
+    expect(await boxOf({ isNew: true })).not.toContain('type="frame"')
+    expect(await boxOf({})).toContain('type="frame"')
+  })
+
   it('reads back a picture an older producer hung on v:imagedata', async () => {
     const plan = await planNotes(
       NOTES,

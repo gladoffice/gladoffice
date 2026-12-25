@@ -3103,7 +3103,9 @@ saves its drawing and undoes`;
   their fonts, box sizes and which are always shown stay. A new or edited note is written as
   plain text, a new one in a default box; an edited one keeps its box, and the other notes stay
   as they were (`an edited note is saved with its new text and leaves the other one as it was`,
-  `a new note leaves the others as they were and gets a box of its own`). A note that a
+  `a new note leaves the others as they were and gets a box of its own`,
+  `a new note in a deleted one’s cell has a box of its own, an edited one keeps its box`: the grid's
+  note id tells the two apart). A note that a
   sort takes to another cell in the same save keeps its fonts and its box with the picture in it
   (`a note a sort moved keeps its fonts and its box beside an edited one, and a copy has none`,
   `a picture goes with its note when a sort moves it, and a new note in its cell has none`). The CLI
