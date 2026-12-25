@@ -818,7 +818,16 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       }
       // what the original holds is its own, and of new halves the first keeps what a join took in
       const held = original && !replacesOriginal ? markHolders.get(idx)?.attrs : undefined
-      for (const name of replacesOriginal ? [] : PARAGRAPH_ANCHORS) {
+      for (const name of PARAGRAPH_ANCHORS) {
+        if (replacesOriginal) {
+          // one the join took in with a half of another paragraph, which has it still
+          const isOthers = (id: string) =>
+            !original[name]?.includes(id) &&
+            [...markHolders.values()].some((one) => isOwnAnchor(one, name, id))
+          if (generated[name]?.some(isOthers))
+            generated[name] = generated[name].filter((id) => !isOthers(id))
+          continue
+        }
         const left = generated[name]?.filter(
           (id) => !(held?.[name] as string[])?.includes(id) && !placed.has(`${name} ${id}`),
         )
@@ -837,6 +846,10 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   // of the halves of a split paragraph the first with text is the original, unless its mark was
   // inserted or the section ends with the last
   const markHolders = new Map<unknown, PmNode>()
+  /** the paragraph was opened with the anchor and holds it */
+  const isOwnAnchor = ({ attrs }: PmNode, name: (typeof PARAGRAPH_ANCHORS)[number], id: string) =>
+    !!originalByIndex.get(attrs?.docxIndex as number)?.[name]?.includes(id) &&
+    !!(attrs?.[name] as string[] | null | undefined)?.includes(id)
   /** the anchors written on paragraphs that are not the original */
   const placed = new Set<string>()
   for (const node of doc.content ?? []) {

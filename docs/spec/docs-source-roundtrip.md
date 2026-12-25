@@ -614,6 +614,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   the file's own. A bookmark that starts in one paragraph and
   ends in another still loses its end when the paragraph where it ends is joined
   - `keep each bookmark exactly once in any order of joins, splits, Undo and Redo`
+  - `the second half of a split paragraph joined to the end of a section writes them once`
   - `in a table cell each keep their bookmark at its text, also after Enter`
   - `keep the bookmarks of both, by Backspace, Delete or a deleted selection`
   - `leave a bookmark with the part of its text that a drag takes elsewhere`
