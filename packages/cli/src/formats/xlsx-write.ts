@@ -119,7 +119,10 @@ export function isoDateSerial(value: string): { serial: number; format: string }
     return undefined
   }
   if ((hh ?? 0) > 23 || (mm ?? 0) > 59 || (ss ?? 0) > 59) return undefined
-  const serial = (utc - EXCEL_EPOCH_UTC) / 86_400_000
+  const days = (utc - EXCEL_EPOCH_UTC) / 86_400_000
+  // Excel counts a 29 February 1900 (day 60), and shows #### for a date before day 1
+  const serial = days < 61 ? days - 1 : days
+  if (serial < 1) return undefined
   const format =
     hh === undefined ? 'yyyy-mm-dd' : ss === undefined ? 'yyyy-mm-dd hh:mm' : 'yyyy-mm-dd hh:mm:ss'
   return { serial, format }
@@ -136,7 +139,7 @@ export function typedTable(name: string, cells: unknown[][]): TableInput {
       if (!read)
         throw new CliError(
           EXIT.usage,
-          `${name}!${columnLabel(c)}${r + 1}: a cell is text, a number, true, false, null or a date as { "date": "2026-01-15" }, got ${JSON.stringify(cell).slice(0, 80)}`,
+          `${name}!${columnLabel(c)}${r + 1}: a cell is text, a number, true, false, null or a date as { "date": "2026-01-15" } (from 1900-01-01 on; write an earlier one as text), got ${JSON.stringify(cell).slice(0, 80)}`,
           undefined,
           { reason: 'invalid_argument' },
         )

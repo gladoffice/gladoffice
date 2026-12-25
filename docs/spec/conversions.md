@@ -1530,6 +1530,9 @@ tool takes `sheet` and `formatted` the same way. Tests (`packages/cli/tests/xlsx
 `gladoffice create --type xlsx --from data.csv` starts from the same workbook and then
 writes only what the command adds on top of a plain open, as cell edits: an ISO date or
 date-time becomes a date with a `yyyy-mm-dd` format and a cell starting with `=` a formula.
+The day numbers are Excel's, which counts a 29 February 1900 (1900-02-28 is 59, 1900-03-01 is
+61); Excel shows `####` for a date before 1900-01-01, so it stays text (`gives the day numbers
+Excel shows for early 1900 and none before`, `xlsx.test.ts`).
 Numbers are the open's: `--decimal auto|point|comma` is `convert`'s choice, read by the engine
 (`comma`: `1.234,5` is 1234.5, and a dot number such as `3.5` stays text); the older `,` and `.`
 are refused with the new names. The rows split as the open splits them (its delimiter rules, the prose guard
@@ -1538,8 +1541,8 @@ used to split it). The sheet is named after the file as before (`sheetNameFromSt
 
 In a `.json` table (MCP `create_xlsx` `data`) text stays text, a date too, as the author chose the
 type of every cell: a date is the cell `{ "date": "2026-01-15" }`, with an optional time
-(`2026-01-15 09:30`), written with the same formats as a CSV's. Any other object is refused with
-its cell (`create --type xlsx writes a { "date" } cell as a date and refuses any other object`,
+(`2026-01-15 09:30`), written with the same formats as a CSV's. An earlier date than 1900-01-01
+and any other object are refused with the cell (`create --type xlsx writes a { "date" } cell as a date and refuses any other object`,
 `xlsx.test.ts`). The sheets guide says how `sheet apply` writes one: its day number and a number format.
 
 Acceptance (`packages/cli/tests/csv-open.test.ts`): `convert csv→xlsx writes the cells Sheets

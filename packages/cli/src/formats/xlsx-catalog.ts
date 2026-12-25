@@ -202,8 +202,9 @@ const HEADER = [
   'Excel ops (`gladoffice sheet apply --ops`): a JSON array; every entry has "op". Address a worksheet with',
   '"sheet": "<name>" (omitted = the active sheet; `gladoffice sheet read` lists names). Ranges are A1:D9,',
   'rows are 1-based, columns are letters. Strings starting with "=" are formulas.',
-  'A date written as text stays text. A date is its day number with a number format: 2026-01-15 is 46037,',
-  'and formatRange gives the cell format.numberFormat "yyyy-mm-dd".',
+  'A date written as text stays text. A date is its day number with a number format: 2026-01-15 is 46037',
+  '(1462 less in a workbook with the 1904 date system), and formatRange gives the cell',
+  'format.numberFormat "yyyy-mm-dd".',
   FIELD_NOTATION,
 ]
 

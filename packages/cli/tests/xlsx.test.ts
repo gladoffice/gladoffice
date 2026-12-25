@@ -305,6 +305,15 @@ describe('gladoffice create --type xlsx / sheet', () => {
     })
   })
 
+  it('gives the day numbers Excel shows for early 1900 and none before', () => {
+    const serial = (date: string) => isoDateSerial(date)?.serial
+    expect(serial('1900-01-01')).toBe(1)
+    expect(serial('1900-02-28 12:00')).toBe(59.5)
+    // 60 is 29 February 1900, a day only Excel knows
+    expect(serial('1900-03-01')).toBe(61)
+    expect(serial('1899-12-31')).toBeUndefined()
+  })
+
   it('create --type xlsx writes a { "date" } cell as a date and refuses any other object', async () => {
     const dir = tempDir()
     const table = join(dir, 't.json')
@@ -337,6 +346,9 @@ describe('gladoffice create --type xlsx / sheet', () => {
       expect(refused.message).toContain('Log!A2')
       expect(refused.message).toContain('{ "date": "2026-01-15" }')
     }
+    const early = (await create({ date: '1865-04-14' })).json()
+    expect(early.code).toBe('invalid_argument')
+    expect(early.message).toContain('from 1900-01-01 on; write an earlier one as text')
     expect((await run(['guide', 'sheets'])).stdout).toContain('2026-01-15 is 46037')
   })
 
