@@ -176,7 +176,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] PowerPoint 365 threaded comments are named on import but cannot be read: decide whether to show them read-only
     - [x] Ungrouping an object that starts effects hands them all to its first child (with alpha/slides-anim-1224) — done, c553538c75
     - [ ] `slides apply` on a .pptx cannot write click triggers (pptx-ops)
-    - [ ] `slides findReplace` with an elementId never matches the ids that slides read gives (pptx-ops)
     - [x] Renaming or linking an equation box loses the equation — done, 735e7c693d
     - [ ] Save as PowerPoint: locked text, weight 600 and embeds saved as linked boxes are not named in the notice; hiding master objects is not saved; repeated creationIds
     - [x] Saving as .ppt or .odp skips the notice naming what PowerPoint cannot hold (mount.ts) — done, 87ca7754a0

@@ -724,6 +724,10 @@ its part and its workbook stay`, `a chart pasted from another deck has a
 new workbook, and the save says so once`; (`packages/pptx-ops/tests/glad/ops.test.ts`)
   `setChart takes a chart in a group, and warns when its workbook could not be kept`.
 
+- **findReplace in one element.** The op's `elementId` is an id `slides read` gives, on the slide
+  `slideIndex` names, which it needs; one that is not there, or that several shapes have, is refused
+  as in every op (`packages/pptx-ops/tests/glad/ops.test.ts`: `findReplace takes the id that slides
+read gives, on its slide only`).
 - **Hidden objects.** `hidden="1"` on `p:cNvPr` (PowerPoint's Selection pane), and on the
   `p14:cNvPr` of ink, is the element's
   `hidden` (Layers, Hide), on groups and on objects in them, both ways (`hidden.ts`). Hiding or

@@ -185,6 +185,26 @@ describe('our additions to the ops', () => {
     expect(records![0]!.remaining).toHaveLength(2)
   })
 
+  it('findReplace takes the id that slides read gives, on its slide only', () => {
+    const text = {
+      op: 'addElement',
+      kind: 'rect',
+      target,
+      paragraphs: [{ runs: [{ text: 'old' }] }],
+    }
+    run({ ...text, offset }, { ...text, offset: { ...offset, x: 6000000 } })
+    const [a, b] = opened.deck.slides[0]!.elements.slice(-2).map((el) => elementDurableId(el)!)
+    const op = { op: 'findReplace', find: 'old', replace: 'new', slideIndex: 0 }
+    const { failures } = run({ ...op, elementId: b })
+    expect(failures ?? []).toEqual([])
+    const words = opened.deck.slides[0]!.elements.slice(-2).map((el) => JSON.stringify(el))
+    expect(words[0]).toContain('"text":"old"')
+    expect(words[1]).toContain('"text":"new"')
+    expect(run({ ...op, elementId: 'e_ffff' }).failures![0]!.error).toContain(`(${a})`)
+    const anywhere = { op: 'findReplace', find: 'old', replace: 'new', elementId: a }
+    expect(run(anywhere).failures![0]!.error).toMatch(/needs "slideIndex"/)
+  })
+
   it('replaceFont holds when a later op edits the slide', async () => {
     addElement(opened.deck.slides[0]!, {
       kind: 'textbox',
