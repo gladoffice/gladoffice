@@ -66,7 +66,7 @@ export function runSides(text: string, bidi: boolean): string {
   }
   return sides
     .replace(new RegExp(`${other}[^${own}]*${other}`, 'g'), (part) => other!.repeat(part.length))
-    .replace(/[^lr]/g, own!)
+    .replace(/[^lr]/g, () => own!)
 }
 
 /** Runs cut where the side changes, each marked as Word marks it; a field stays one run. */
