@@ -19,7 +19,7 @@ import {
   type FieldType,
   type FormField,
 } from '@/engine/pdfium/forms';
-import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
+import { exportXfdf, importFormData } from '@/engine/forms/xfdf';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { onPages } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
@@ -484,13 +484,14 @@ export const formActions = {
     return (await getPlatform().saveAs(name, new TextEncoder().encode(xml), [XFDF_FILTER])).ok;
   },
   async importXfdf(): Promise<boolean> {
-    const [file] = await getPlatform().openFiles({ filters: [XFDF_FILTER] });
+    const [file] = await getPlatform().openFiles({
+      filters: [{ name: 'XFDF, FDF', extensions: ['xfdf', 'fdf', 'xml'] }],
+    });
     if (!file) return false;
-    const xml = new TextDecoder().decode(file.bytes);
     let applied = 0;
     let outcome: ScriptOutcome | null = null;
     const ok = await runDocumentOp('import: form fields', async (doc) => {
-      applied = importXfdf(doc, xml).applied;
+      applied = importFormData(doc, file.bytes).applied;
       outcome = await recalculate(doc);
     });
     if (ok) showToast(t('forms.imported', { count: applied }), applied ? 'success' : 'info');

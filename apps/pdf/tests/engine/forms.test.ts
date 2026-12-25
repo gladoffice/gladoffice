@@ -13,7 +13,9 @@ import {
   setFieldValue,
   updateField,
 } from '@/engine/pdfium/forms';
-import { exportXfdf, importXfdf, parseXfdfValues } from '@/engine/forms/xfdf';
+import { exportXfdf, importFormData, importXfdf, parseXfdfValues } from '@/engine/forms/xfdf';
+import { parseFdfValues } from '@/engine/forms/fdf';
+import { fromLatin1, toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { extractPageText } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
@@ -27,6 +29,12 @@ async function reopen(doc: PdfDocument): Promise<PdfDocument> {
   doc.dispose();
   return PdfDocument.open(bytes);
 }
+
+/** An FDF file as Acrobat writes it, with its line of bytes above 127. */
+const fdf = (fields: string, objects = '') =>
+  fromLatin1(
+    `%FDF-1.2\n%\xe2\xe3\xcf\xd3\n1 0 obj\n<</FDF<</F(form.pdf)/Fields[${fields}]>>>>\nendobj\n${objects}trailer\n<</Root 1 0 R>>\n%%EOF\n`,
+  );
 
 describe('forms engine', () => {
   function nativeTooltip(doc: PdfDocument): string {
@@ -334,6 +342,9 @@ describe('forms engine', () => {
     }
     importXfdf(doc, '<xfdf><field name="colour"><value>0</value></field></xfdf>');
     expect(ticked()).toEqual([0]);
+    // FDF names a button's state: 1 is the second one, whose value is 2
+    importFormData(doc, fdf('<< /T (rating) /V /1 >> << /T (colour) /V /Off >>'));
+    expect(ticked()).toEqual([5]);
     doc.dispose();
   });
 
@@ -362,6 +373,39 @@ describe('forms engine', () => {
     expect(fill('color', 'Blue')).toBe(2);
     // a value that no button has changes nothing
     expect([fill('color', 'Green'), checked()[3]]).toEqual([0, true]);
+    doc.dispose();
+  });
+
+  it('FDF fills the fields it names, nested, in Unicode and in lists', async () => {
+    expect(
+      parseFdfValues(
+        toLatin1(
+          fdf(
+            '<< /T (address) /Kids [<< /T (city) /V (K\\366ln \\(West\\)) >> 2 0 R] >> << /T (empty) /V () >> << /T (none) >>',
+            '2 0 obj\n<< /T <FEFF6771> /V 3 0 R >>\nendobj\n3 0 obj\n[(a) (b)]\nendobj\n',
+          ),
+        ),
+      ),
+    ).toEqual(
+      new Map([
+        ['address.city', ['K\u00f6ln (West)']],
+        ['address.\u6771', ['a', 'b']],
+        ['empty', ['']],
+      ]),
+    );
+    const doc = await PdfDocument.open(await makeFixture('blank'));
+    const rect = { left: 72, bottom: 600, right: 300, top: 620 };
+    createField(doc, 0, { type: FIELD.TEXTFIELD, rect, name: 'name' });
+    createField(doc, 0, { type: FIELD.CHECKBOX, rect, name: 'agree' });
+    expect(
+      importFormData(
+        doc,
+        fdf('<< /T (name) /V <FEFF67714EAC> >> << /T (agree) /V /Yes >> << /T (x) /V (1) >>'),
+      ),
+    ).toEqual({ applied: 2, missing: ['x'] });
+    expect(readFields(doc, 0).map((f) => f.checked ?? f.value)).toEqual(['\u6771\u4eac', true]);
+    for (const bad of ['%FDF-1.2\nnothing', '%FDF-1.2\ntrailer\n<< /Root 9 0 R >>'])
+      expect(() => importFormData(doc, fromLatin1(bad))).toThrow();
     doc.dispose();
   });
 
