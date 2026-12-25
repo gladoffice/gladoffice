@@ -188,7 +188,8 @@ with seconds in `datetime9`. `datetime2` to `datetime7` are the long and short
 month forms. The Region supplies names, order and punctuation (`writtenDate`);
 a worker cannot read it, so each save hands it over (`the save worker writes a date in the page's
 Region`; `every worker that reaches the Region is handed it`, `tools/tests/worker-region.test.mjs`). The field type
-remains in the saved file. Acceptance: `a moved time field shows and saves its time format`,
+remains in the saved file, and a field in a box saved in place keeps its cached text, which PowerPoint
+renews when it opens the file. Acceptance: `a moved time field shows and saves its time format`,
 `a date field shows its own format in the Region's language`.
 The format meanings follow the [DrawingML field documentation](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.drawing.field).
 
@@ -1611,7 +1612,8 @@ markers draw on the canvas and in SVG exports`.
   show nothing and change nothing). Adding, deleting or reordering paragraphs renumbers
   the list (2026-11-06). A changed box is saved with each paragraph's own marker
   (`buAutoNum` with its scheme and `startAt`, or `buChar`, with its font, colour, size and
-  hanging indent); a picture marker is saved as a `•` in its colour. Acceptance:
+  hanging indent); a picture marker stays a picture in a box that keeps its XML, and is saved as a `•`
+  in its colour in one written again. Acceptance:
   `imported numbering renumbers after paragraphs are added, deleted or reordered`,
   `an edited imported list saves each paragraph's marker`, and `markers are counted as
 PowerPoint counts them`.

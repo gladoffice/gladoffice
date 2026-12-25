@@ -860,16 +860,20 @@ describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)",
     const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
     const title = opened.pages[0]!.elements[0] as TextElement
     title.text = 'Another title'
-    // typed text alone leaves the slide's timing as it was
-    expect((await savePptxOnto(opened, base)).notice).toEqual([])
     title.color = '#123456'
+    // words and looks alone leave the slide's timing as it was
+    const kept = await savePptxOnto(opened, base)
+    expect(kept.notice).toEqual([])
+    const slide = strFromU8(unzipSync(kept.bytes)['ppt/slides/slide1.xml']!)
+    expect(slide.match(/presetID="53"/g)).toHaveLength(2)
+    title.animation = fx('fade', { trigger: 'click', order: 1, duration: 900 })
     const saved = await savePptxOnto(opened, base)
     expect(effects((await importPptx(saved.bytes)).doc)).toEqual(['fade', 'zoom', 'zoom-out'])
     // the save says which presets it wrote as another effect; the next one has none left
     const notice = (element: string) => ({ page: 0, kind: 'animation-effect', element })
     expect(saved.notice).toEqual([notice('zoom'), notice('zoom-out')])
     const next = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(opened) }
-    title.color = '#654321'
+    title.animation = fx('fade', { trigger: 'click', order: 1, duration: 300 })
     expect((await savePptxOnto(opened, next)).notice).toEqual([])
   })
 
