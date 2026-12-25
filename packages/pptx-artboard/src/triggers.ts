@@ -111,26 +111,34 @@ const BUILDS = /<p:(bldP|bldGraphic)\b(?:[^>]*\/>|[^>]*>[\s\S]*?<\/p:\1>)/g
 const buildKey = (xml: string, spid = /\bspid="(\d+)"/.exec(xml)?.[1]) =>
   `${spid} ${/\bgrpId="(\d+)"/.exec(xml)?.[1]}`
 
-/** `body` with the build entries its kept sequences had in `before`: a timing written again has
- * only those of the model's effects */
+/** the keys of the effects in `xml` */
+const effectKeys = (xml: string) =>
+  xml
+    .split(/(?=<p:cTn\b[^>]*\bpresetClass=)/)
+    .slice(1)
+    .map((effect) => buildKey(effect))
+
+/** `body` with the build entries its kept sequences had in `was`, for the effects still there: a
+ * timing written again has only those of the model's effects, one not written again has all */
 function withBuilds(
   body: string,
-  before: string,
+  was: { body: string; ours: readonly number[] },
   ours: readonly number[],
   shapesOf: (spid: number) => readonly number[],
 ): string {
+  const before = was.body
   const timing = slideTiming(body)
   const old = slideTiming(before)
   if (!timing || !old) return body
-  const xml = body.slice(timing.start, timing.end)
-  const played = new Set(
-    keptIn(body, ours).flatMap((s) =>
-      s.xml
-        .split(/(?=<p:cTn\b[^>]*\bpresetClass=)/)
-        .slice(1)
-        .map((effect) => buildKey(effect)),
-    ),
+  const there = new Set(effectKeys(body))
+  const gone = new Set(
+    keptIn(before, was.ours).flatMap((s) => effectKeys(s.xml).filter((key) => !there.has(key))),
   )
+  const xml = body
+    .slice(timing.start, timing.end)
+    .replace(BUILDS, (entry) => (gone.has(buildKey(entry)) ? '' : entry))
+    .replace(/<p:bldLst>\s*<\/p:bldLst>/, '')
+  const played = new Set(keptIn(body, ours).flatMap((s) => effectKeys(s.xml)))
   for (const [entry] of xml.matchAll(BUILDS)) played.delete(buildKey(entry))
   const missing = [...before.slice(old.start, old.end).matchAll(BUILDS)].flatMap(([entry]) => {
     const spid = String(shapesOf(Number(/\bspid="(\d+)"/.exec(entry)?.[1]))[0])
@@ -138,10 +146,11 @@ function withBuilds(
       ? entry.replace(/\bspid="\d+"/, () => `spid="${spid}"`)
       : []
   })
-  if (!missing.length) return body
-  const added = xml.includes('</p:bldLst>')
-    ? xml.replace('</p:bldLst>', (end) => missing.join('') + end)
-    : xml.replace('</p:tnLst>', (end) => `${end}<p:bldLst>${missing.join('')}</p:bldLst>`)
+  const added = !missing.length
+    ? xml
+    : xml.includes('</p:bldLst>')
+      ? xml.replace('</p:bldLst>', (end) => missing.join('') + end)
+      : xml.replace('</p:tnLst>', (end) => `${end}<p:bldLst>${missing.join('')}</p:bldLst>`)
   return body.slice(0, timing.start) + added + body.slice(timing.end)
 }
 
@@ -168,7 +177,7 @@ export function releaseSequences(
   const same = slide.bodySuffix === before
   slide.bodySuffix = same
     ? was.body
-    : withBuilds(settledTiming(slide.bodySuffix), before, ours, shapesOf)
+    : withBuilds(settledTiming(slide.bodySuffix), { ...was, body: before }, ours, shapesOf)
   slide.structureDirty = true
   return !same && (split || effectsIn(slide.bodySuffix, ours) < effectsIn(before, was.ours))
 }

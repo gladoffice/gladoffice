@@ -553,7 +553,8 @@ export), as when an element became several shapes; a clip's own click to play go
 without one.
 
 A timing PowerPoint 2010 wrote in two versions (`mc:AlternateContent`) is read from the first; written again, one version is
-left unless something kept in it needs the newer PowerPoint. Acceptance
+left unless something kept in it needs the newer PowerPoint. An effect that goes takes its build
+entry (`p:bldP`) along. Acceptance
 (`packages/pptx-artboard/tests/triggers.test.ts`): `effects started by a click on an object import
 with it`, `a save writes the sequences again when a shape in them is written again, and keeps their
 bytes otherwise`, `an exported deck has a sequence for each object, with its sounds, paragraphs and
