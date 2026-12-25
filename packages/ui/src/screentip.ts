@@ -219,7 +219,8 @@ export function installScreenTips(doc: Document = document): () => void {
   // pointer left the window entirely (no pointerover follows)
   const onPointerOut = (e: PointerEvent): void => {
     if (!e.relatedTarget) {
-      suppressed = null
+      // a finger that lifts leaves too, and only then the focus of its tap arrives
+      if (e.pointerType !== 'touch') suppressed = null
       hide()
     }
   }
