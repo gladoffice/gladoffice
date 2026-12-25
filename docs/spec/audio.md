@@ -855,8 +855,8 @@ track. **In a document of one track they move with the sound** (`src/label-moves
 places in it: a cut moves what follows it, cuts a range to what is left, and takes the labels
 whose sound it takes; sound put in moves what follows, and makes a range around it longer; a change of speed
 or tempo moves the labels inside it by its share; Reverse mirrors the labels inside it with their sound, a range
-with its ends changed over (one that reaches over the edge of the part reversed stays, as its sound is in two
-places). Inside a stretch that came back shorter in a way nothing
+with its ends changed over and a point at the frame it marks, so a second Reverse brings each back (a range that
+reaches over the edge of the part reversed stays, as its sound is in two places). Inside a stretch that came back shorter in a way nothing
 tells (Remove silence) no place is known, so its labels go too. The notice line, or the op's record for an
 agent, names the labels that went (`labelsGone`); undo brings them back. Beside another track they stay where they are, as
 that track's sound does. Labels are part of the undo history: an undo step holds the

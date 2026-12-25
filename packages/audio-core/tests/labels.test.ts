@@ -184,9 +184,11 @@ describe('labels', () => {
 
     it('Reverse takes the labels in it to where their sound is now, in time order', async () => {
       const reverse = { op: 'reverse' }
+      // a point marks the frame that starts there
+      const point = 2 - 1 / RATE
       expect((await marked(reverse)).places).toEqual([
         ['C', 0, 1],
-        ['B', 2, 2],
+        ['B', point, point],
         ['A', 3, 4],
       ])
       const twice = await marked(reverse, reverse)
@@ -195,7 +197,13 @@ describe('labels', () => {
       expect((await marked({ ...reverse, from: 0.5, to: 2 })).places).toEqual(
         (await marked()).places,
       )
-      expect((await marked({ ...reverse, from: 0.5, to: 3 })).places[1]).toEqual(['B', 1.5, 1.5])
+      expect((await marked({ ...reverse, from: 0.5, to: 3 })).places[1]).toEqual([
+        ...['B', 1.5 - 1 / RATE, 1.5 - 1 / RATE],
+      ])
+      // a point where the part starts is back there after a second Reverse
+      const part = { ...reverse, from: 2, to: 3 }
+      expect((await marked(part)).places[1]).toEqual(['B', 3 - 1 / RATE, 3 - 1 / RATE])
+      expect((await marked(part, part)).places).toEqual((await marked()).places)
     })
 
     it('a trim and a delete keep the silence at the end of what is left, and the labels in it', async () => {
