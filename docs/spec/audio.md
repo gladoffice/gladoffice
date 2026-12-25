@@ -151,6 +151,11 @@ resamples in the encode Worker`, `Cancel during the resample terminates the enco
   an MP3 handed out never replaces the lossless master; the next Save writes the tab's own
   format. Acceptance: `Save As in another format leaves the editor's name and format for
 the next Save`.
+- **Several tracks save as a project** (2026-12-24): while more than one track holds sound,
+  Save offers the project first and a sound file is written as a copy that leaves the tab
+  unsaved (shell.md, Save as type). A sound file with one track saves in place as before; an
+  empty track beside it loses nothing. Acceptance (`apps/audio/tests/project.test.ts`):
+  `sound files are copies while more than one track holds sound`.
 - **Muted tracks are left out of a sound file, and a save says so** (owner decision #26,
   A-N10, 2026-11-14; since 2026-12-02 only for the sound formats: a `.gladaudio` keeps every
   track): a saved WAV, FLAC, MP3, M4A or Ogg is the mix, so a muted track, and beside a
@@ -492,6 +497,9 @@ selection cuts short, the buttons and time never`, `with a selection Play stops 
   cursor, Join (import a file after the end), Silence (replace the selection). Paste is
   enabled as soon as something is cut or copied; Split only with the cursor inside the
   sound. A thin line in the waveform marks where clips meet (after Split, Cut or Paste).
+  Paste goes to the cursor, also past the end of the track's sound or on an empty track, with
+  silence before it (`packages/audio-core/tests/ops-each.test.ts`: `paste at a cursor past the
+end of the track keeps the cursor, with silence before it`).
 - **Effects** on the selection or everything, each one undo step, each with a preview:
   Gain, Normalize, Fade in, Fade out, Crossfade (at the cursor, below), Loudness match (to a target in LUFS, ITU-R BS.1770
   gating), Noise reduction (spectral subtraction from a noise profile taken from a
@@ -1203,7 +1211,10 @@ its code loads on the first click, so nothing of it is in the design editor's fi
 - **Save** in the linked tab writes the sound back into the clip as one undoable change
   there: the clip's bytes and type become the saved file's (Save writes the file's own
   format, Formats above), and everything else stays: its name, place, volume, Loop, its
-  Play effect and its `music` record. The host's notice says "Audio updated from its
+  Play effect and its `music` record. While more than one track holds sound the clip gets
+  their mix and the tab stays unsaved, so closing it asks and Save As writes the project
+  (2026-12-25; `apps/web/tests/linked-tabs.test.ts`: `a linked Audio tab with more than one track
+writes its mix into the host and stays unsaved`). The host's notice says "Audio updated from its
   editing tab", with Undo.
 - **The clip is gone** (deleted, or its page): Save says "The audio is no longer in
   <document>" and offers Save As; undoing the deletion makes Save work again (the link

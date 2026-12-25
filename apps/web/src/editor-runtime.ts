@@ -445,6 +445,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onSaveAsFirst: () => send({ type: 'save-as-first' }),
       onSigned: () => send({ type: 'signed' }),
       onOpenedAsCopy: () => send({ type: 'opened-as-copy' }),
+      onSaveFormats: (formats) => send({ type: 'save-formats', formats }),
       onNewerFormat: (newer) => send({ type: 'newer-format', newer }),
       ...(design
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }

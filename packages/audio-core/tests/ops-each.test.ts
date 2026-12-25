@@ -84,6 +84,28 @@ describe('audio ops through the op layer', () => {
     expect(empty).toMatchObject({ failure: { index: 0, op: 'paste', reason: 'op_rejected' } })
   })
 
+  it('paste at a cursor past the end of the track keeps the cursor, with silence before it', async () => {
+    const { doc, id, left } = rampDoc()
+    const { clipboard } = await ok(doc, [{ op: 'copy', from: 1, to: 2 }])
+    const past = await ok(doc, [{ op: 'paste' }], {
+      clipboard,
+      selection: { track: id, start: S(6), end: S(6) },
+    })
+    expect(past.selection).toEqual({ track: id, start: S(6), end: S(7) })
+    expect(doc.trackEnd(id)).toBe(S(7))
+    const out = all(doc, id)
+    expect(out.subarray(S(4), S(6)).every((v) => v === 0)).toBe(true)
+    expect([...out.subarray(S(6))]).toEqual([...left.subarray(S(1), S(2))])
+    undoesTo(doc, id, left)
+    // an empty track beside it
+    const empty = doc.addTrack('Second').id
+    await ok(doc, [{ op: 'paste' }], {
+      clipboard,
+      selection: { track: empty, start: S(3), end: S(3) },
+    })
+    expect(doc.trackEnd(empty)).toBe(S(4))
+  })
+
   it('delete removes the range in seconds and leaves the cursor there', async () => {
     const { doc, id, left } = rampDoc()
     const done = await ok(doc, [{ op: 'delete', from: 1, to: 2 }])

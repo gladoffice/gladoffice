@@ -1236,7 +1236,8 @@ Details for text elements:
   - a run's resolved `textTransform: 'uppercase'` → `capExplicit: 'all'`, the letters as
     typed (`all-caps text saves as PowerPoint caps, not as capital letters`).
 - **Element styles:**
-  - `backgroundColor` → run `highlight`;
+  - `backgroundColor` → run `highlight`, a run's own highlight over it
+    (`tests/script.test.ts`: `a text box's Highlight is written on its runs, a run's own over it`);
   - `strokeColor`/`strokeWidth` → run `outline`;
   - `shadow` → `setElementEffects` on the box (PowerPoint draws a no-fill box's shadow on
     the glyphs);

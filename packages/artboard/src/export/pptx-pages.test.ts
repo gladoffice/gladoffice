@@ -71,6 +71,21 @@ describe('Design → PowerPoint', () => {
     ])
   })
 
+  it('objects beside the page centre keep their place in PowerPoint', async () => {
+    const doc = createDocument({ width: 794, height: 1123 })
+    doc.kind = 'design'
+    const near = createShape({ x: 193, y: 468, width: 441, height: 117.5 })
+    const centred = createShape({ x: 297, y: 511.5, width: 200, height: 100 })
+    doc.pages[0]!.elements = [near, centred]
+    const [a, b] = pptxDocument(doc).pages[0]!.elements
+    expect([a!.x / 1.5, a!.y / 1.5]).toEqual([expect.closeTo(193), expect.closeTo(468)])
+    // what is centred stays centred
+    expect([b!.x + b!.width / 2, b!.y + b!.height / 2]).toEqual([
+      expect.closeTo((794 * 1.5) / 2),
+      expect.closeTo((1123 * 1.5) / 2),
+    ])
+  })
+
   it('a deck keeps 6350 EMU a px, and its px through PowerPoint and back', async () => {
     const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
     doc.pages[0]!.elements = [createShape({ x: 100, y: 200, width: 300, height: 150 })]

@@ -121,13 +121,15 @@ export async function mountEditor(
   // a file that only opens here is unsaved until it is saved as PNG; one scaled down on
   // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
   let converted = Boolean((original && !saves(original.name)) || decoded?.scaled)
+  // in no file yet, whatever its history says (docs/spec/shell.md, Quick access)
+  let unkept = !!context.unsaved
   // a converted file is a change from the file (docs/spec/shell.md, Save state)
   const edits = pictureEdits(doc, context, converted ? 1 : 0)
   const openLibrary = context.openLibrary?.bind(context)
   const props = $state({
     doc,
     lang: context.lang,
-    unsaved: converted,
+    unsaved: converted || unkept,
     canUndo: false,
     canRedo: false,
     editor: undefined as
@@ -160,7 +162,7 @@ export async function mountEditor(
       props.canRedo = can.redo
     },
     onChange() {
-      props.unsaved = doc.dirty || converted
+      props.unsaved = doc.dirty || converted || unkept
       edits()
     },
     openPicture: pickPicture,
@@ -468,7 +470,7 @@ export async function mountEditor(
         context.onTitle(name)
         if (!point) return
         original = file
-        converted = false
+        converted = unkept = false
         recovered = false
         doc.markSaved(point)
       }

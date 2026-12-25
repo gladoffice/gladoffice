@@ -13,6 +13,7 @@ import type { EditorToShell } from '../protocol'
 import { askConfirm } from './dialogs.svelte'
 import { messageForSaveError } from './error-message'
 import { notify } from './notices.svelte'
+import { outgrownFor } from './workspace/tab-format'
 import {
   autosave,
   captureRev,
@@ -84,6 +85,8 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
     notify(() => t('openElsewhereSaveBlocked', { name: host.title }), { input: true })
     return false
   }
+  // several tracks: the host gets their mix, which is not all of the tab (audio.md, Linked tabs)
+  const partial = !!outgrownFor(tab)
   tab.phase = 'writing'
   try {
     await tab.recovery.pause()
@@ -113,12 +116,13 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       return false
     }
     if (answer.outcome === 'failed') throw new Error(answer.message || t('editorNotReady'))
-    took(tab, file, file, {
-      rev: Math.max(tab.savedRev, captureRev(file) ?? tab.editRev),
-      method: undefined,
-      moved: false,
-      title: tab.title,
-    })
+    if (!partial)
+      took(tab, file, file, {
+        rev: Math.max(tab.savedRev, captureRev(file) ?? tab.editRev),
+        method: undefined,
+        moved: false,
+        title: tab.title,
+      })
     // the tab's copy is the document's now, which removes it once its own holds the edit
     if (tab.copy && tab.copy.rev <= tab.savedRev) {
       host.handed.push({ file: tab.copy.file, rev: host.editRev })

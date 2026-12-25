@@ -2335,7 +2335,10 @@ drafts of its own.
   took longer than a second, the tab gets no other for three times as long, at most 20 s; a crash
   can then lose the edits of that pause too. What was edited while a copy was being
   made is copied when the pause ends, not at the next 15 s round (`a slow copy is followed by a pause of three times its own time, at
-most 20 seconds`). A hidden page has no such pause, and when a copy was
+most 20 seconds`). The copy of a new document nobody has edited is
+  followed by no such pause: it holds nothing, so its time (an encoder that loads) says nothing about
+  the next (`a slow copy of a new document nobody edited is followed by no pause`,
+  `apps/web/tests/workspace-recovery.test.ts`). A hidden page has no such pause, and when a copy was
   being made as it was hidden, another follows if something was edited since.
 - **What a copy holds.** The whole open document. Where the file's own format cannot hold it, the
   copy never leads to less or something else being written over the file. A Docs .txt, .md or .html

@@ -701,6 +701,9 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     for (const p of ordered) {
       const box = p.note.getBoundingBox()
       if (box) base = Math.max(base, box.getY() + box.getH() + LYRIC_SIZE)
+      // a tuplet's bracket and number below the staff
+      const tuplet = p.note.getTuplet()
+      if (tuplet) base = Math.max(base, tuplet.getYPosition() + 10 + LYRIC_SIZE)
     }
     if (ordered.some((p) => p.event.dyn || p.event.hairpin || p.event.hairpinText))
       base = Math.max(base, bottomLine(s) + LYRIC_BELOW_DYNAMICS)

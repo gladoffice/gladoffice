@@ -4,13 +4,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { AudioDoc, keepSourceMedia, readWav, writeWav } from '@gladoffice/audio-core'
 import { decodeProject, projectBytes, readProject } from '@gladoffice/audio-core/project'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import type { OfficeFile } from '@gladoffice/platform'
+import type { OfficeFile, SaveFormat } from '@gladoffice/platform'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { commentItem, withTags } from '@gladoffice/audio-core/tags'
 import { readSoundTags } from '@gladoffice/audio-core/tags-file'
 import { projectTags } from '@gladoffice/audio-core/text-tags'
 import { flushSync } from 'svelte'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
+import { saveWhenUnsaved } from '../../../tools/testing/save-when-unsaved.mjs'
 import {
   RATE,
   button,
@@ -71,6 +72,33 @@ async function projectFile(meta?: Record<string, string>): Promise<OfficeFile> {
 const reopen = async (bytes: Uint8Array) => (await decodeProject(await readProject(bytes))).doc
 
 describe('the audio project file', () => {
+  it('Save is on for a document the shell counts as unsaved, as one restored after a reload', async () => {
+    await open(await projectFile(), { unsaved: true })
+    const edit = () => click('toolbar.addTrack')
+    await saveWhenUnsaved({ host: ui.host, handle: ui.handle!, edit })
+  })
+
+  it('sound files are copies while more than one track holds sound', async () => {
+    const told: SaveFormat[][] = []
+    const bytes = writeWav([ramp(1), ramp(1)], RATE, 16)
+    const wav = { id: 'a', name: 'a.wav', bytes, mimeType: 'audio/wav', lastModified: 1 }
+    await open(wav, { onSaveFormats: (formats) => void told.push(formats) })
+    const copies = (formats: SaveFormat[]) => formats.filter((f) => f.export).map((f) => f.id)
+    const sounds = ui.handle!.saveFormats!()
+      .filter((f) => !f.project)
+      .map((f) => f.id)
+    expect(copies(ui.handle!.saveFormats!())).toEqual([])
+    // an empty track loses nothing
+    click('toolbar.addTrack')
+    expect(told).toEqual([])
+    pickNext(new File([bytes.slice()], 'b.wav'))
+    click('toolbar.importAudio')
+    await vi.waitFor(() => expect(told).toHaveLength(1))
+    expect(copies(told[0]!)).toEqual(sounds)
+    ui.handle!.undo!()
+    expect(copies(told[1]!)).toEqual([])
+  })
+
   it('a .gladaudio opens with its tracks and labels and saves them back', async () => {
     const file = await projectFile()
     await open(file)

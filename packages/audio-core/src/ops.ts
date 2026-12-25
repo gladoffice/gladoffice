@@ -473,11 +473,15 @@ function applyOne(state: State, op: AudioOp): string {
       if (!clip) throw new OpError('nothing to paste: copy or cut first', 'op_rejected')
       const id = trackOf(state, op)
       let at: number
-      if (op.at === undefined && state.range.track === id && state.range.start < state.range.end) {
+      const { range } = state
+      const here = op.at === undefined && range.track === id
+      if (here && range.start < Math.min(range.end, doc.trackEnd(id))) {
         const { a, b } = rangeOf(state, op)
         doc.remove(id, a, b)
         at = a
-      } else at = pointOf(state, op, id, 0)
+      }
+      // the cursor's place wins, past the end of the sound too: silence comes before it
+      else at = here ? range.start : pointOf(state, op, id, 0)
       doc.paste(id, at, clip)
       state.selection = { track: id, start: at, end: at + clip.length }
       return `pasted ${seconds(clip.length, rate)} s at ${seconds(at, rate)} s of ${nameOf(doc, id)}`
