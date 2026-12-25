@@ -2049,10 +2049,20 @@ search and copy do not find them: a chart's words, table cells in a font the ren
 file of, turned text, a line with letters no embedded face has (Arabic, Hebrew, Hindi or Thai
 in a Word file), the words of an SVG picture (an imported deck's 3-D or stacked line chart is
 one). `pictureTexts` (`@gladoffice/pdf-text`) reads them off the laid-out page, so
-nothing is listed by kind; a text wholly under another shape is named too. The texts are given
+nothing is listed by kind; a text wholly under another shape is named too. What the text of any
+page of the PDF has as well is left out (`notInTextLayer`; the CLI asks the joined PDF of a workbook's
+sheets, `absentFrom`): a chart's names are often in the cells beside it, and search finds them there,
+whatever their case. The texts are given
 once each, the first five, words before numbers (`pictureTextSample`). A workbook's PDF says it too.
 The app's own Export PDF in Docs, Sheets and Slides says the same after "Exported", in one text for
-all three (`pictureNotice`, `textInPdfPicture` in `@gladoffice/ui/open-errors`). Acceptance:
+all three (`pictureNotice`, `textInPdfPicture` in `@gladoffice/ui/open-errors`). The file is saved
+first; where the words of the language take over 3 s the notice comes in English, and where they
+cannot be loaded there is none. Acceptance: `leaves out what the text of any page has too`,
+`a text the PDF has in its text too is not absent, whatever its case and spaces`, `the notice comes in
+English when the words of the language do not come` (`packages/pdf-text/tests`), `the words of a chart
+that another sheet's cells have are not named as missing` (`packages/cli/tests/office-export.test.ts`),
+`a PDF is saved before the words for its notice are asked for, and without them too`
+(`packages/artboard/src/components/dialogs/ExportDialog.test.ts`),
 `Export PDF says which words are in the page picture only` (`apps/docs/tests/docs-pdf-export.test.ts`,
 `apps/sheets/tests/ribbon-layout-page-setup.test.ts`), `a PDF says which words are in the page picture
 only` (`packages/artboard/src/components/dialogs/ExportDialog.test.ts`), `the texts of every sheet in

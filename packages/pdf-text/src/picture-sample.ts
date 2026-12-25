@@ -9,6 +9,15 @@ const quote = (text: string) => {
 
 const hasLetter = (text: string) => /\p{L}/u.test(text)
 
+const plain = (text: string) => text.replace(/\s+/g, ' ').toLowerCase()
+
+/** The `texts` that a search of `text`, the text a PDF has as text, does not find. */
+export function absentFrom(texts: readonly string[], text: string): string[] {
+  const all = plain(text)
+  const absent = new Set([...new Set(texts)].filter((one) => !all.includes(plain(one))))
+  return texts.filter((one) => absent.has(one))
+}
+
 /**
  * A PDF's `pictureTexts` as its export names them, in the app and on the command line
  * (docs/spec/conversions.md, Export front door): each once, the first five; '' for none.

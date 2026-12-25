@@ -482,18 +482,21 @@
         losses = gladLossNotice(resets)
         saved = await save(new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME }), `${name}.glad`)
       } else if (format === 'pdf') {
-        const pictureTexts: string[] = []
+        let pictureTexts: string[] = []
         const blob = await exportPdf(doc, {
           pageIndexes: chosenPages,
           scale: parseInt(scale, 10),
           onProgress: (done, total) =>
             (progress = t('Exporting page {n}/{total}…', { n: done, total })),
           onMissingFonts,
-          onPictureTexts: (texts) => pictureTexts.push(...texts),
+          onPictureTexts: (texts) => (pictureTexts = texts),
         })
-        const { pictureNotice } = await import('@gladoffice/pdf-text/picture-notice')
-        unfound = await pictureNotice(locale.current, pictureTexts)
         saved = await save(blob, `${name}.pdf`)
+        // the file is written: a notice that fails to load changes nothing
+        if (saved)
+          unfound = await import('@gladoffice/pdf-text/picture-notice')
+            .then((m) => m.pictureNotice(locale.current, pictureTexts))
+            .catch(() => '')
         notice = 'Exported. Text in {fonts} is part of the page image, not selectable text'
       } else {
         const ext = format === 'jpeg' ? 'jpg' : 'png'

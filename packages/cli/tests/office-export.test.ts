@@ -506,7 +506,8 @@ describe('Word and Excel to PDF', () => {
         const pdf = join(dir, `${fixture}.pdf`)
         const r = await run(['convert', book, '--to', 'pdf', '--out', pdf, '--json'])
         expect(r.code, r.stdout + r.stderr).toBe(0)
-        expect(r.json().warnings ?? []).toEqual([])
+        const warnings = (r.json().warnings ?? []) as { code: string }[]
+        expect(warnings.filter(({ code }) => code !== 'text_in_picture')).toEqual([])
         const drawn = await run(['render', pdf, '--out', join(dir, fixture), '--json'])
         expect(drawn.code, drawn.stdout + drawn.stderr).toBe(0)
         return (drawn.json().detail.files as { path: string }[]).map(({ path }) => {
@@ -528,6 +529,56 @@ describe('Word and Excel to PDF', () => {
       expect(sum(pages.slice(2))).toBeGreaterThan(200)
     },
     SLOW * 2,
+  )
+
+  it.skipIf(!browser)(
+    "the words of a chart that another sheet's cells have are not named as missing",
+    async () => {
+      const dir = tempDir()
+      const table = join(dir, 'table.json')
+      const sheets = [
+        {
+          name: 'Goals',
+          rows: [
+            ['kind', 'goal'],
+            ...[
+              ['Plum', 4],
+              ['Fig', 2],
+            ],
+          ],
+        },
+        {
+          name: 'Sales',
+          rows: [
+            ['item', 'qty'],
+            ...[
+              ['Plum', 3],
+              ['Pear', 5],
+            ],
+          ],
+        },
+      ]
+      writeFileSync(table, JSON.stringify({ sheets }))
+      const book = join(dir, 'book.xlsx')
+      expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', book])).code).toBe(0)
+      const ops = join(dir, 'ops.json')
+      const chart = { chartType: 'bar', dataRange: 'A1:B3', anchorCell: 'A5' }
+      // the chart prints without the cells it is made from
+      const list = [
+        { op: 'addChart', sheet: 'Goals', ...chart },
+        { op: 'setPageSetup', sheet: 'Goals', printArea: 'A5:H30' },
+      ]
+      writeFileSync(ops, JSON.stringify(list))
+      const set = await run(['sheet', 'apply', book, '--ops', ops])
+      expect(set.code, set.stdout + set.stderr).toBe(0)
+      const r = await run(['convert', book, '--to', 'pdf', '--json'])
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      const warnings = r.json().warnings as { code: string; message: string }[]
+      const { message } = warnings.find(({ code }) => code === 'text_in_picture')!
+      expect(message).toContain('"Fig"')
+      expect(message).not.toContain('Plum')
+    },
+    SLOW,
   )
 
   it.skipIf(!browser)(

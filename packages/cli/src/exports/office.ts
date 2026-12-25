@@ -21,7 +21,8 @@ import {
 import { woff2ToSfntWith } from '@gladoffice/fonts/woff2'
 import type { PdfMarkup } from '@gladoffice/platform/export-settings'
 import { loadFontkit } from '@gladoffice/pdf-text/faces'
-import { loadPdfium } from '../formats/pdf'
+import { absentFrom } from '@gladoffice/pdf-text/picture-sample'
+import { loadPdfium, pdfText } from '../formats/pdf'
 import { runPageExport } from '../formats/headless-export'
 import { bundledFontsDir, hostedFontsDir, officePageFiles } from '../resources'
 import { CliError, EXIT, type Warning, unavailable, BROWSER_INSTALL_HINT } from '../result'
@@ -114,7 +115,13 @@ export async function officePdf(
   let at = 0
   const parts = made.parts.map((length) => bytes.subarray(at, (at += length)))
   const { joinPdfs } = await import('@gladoffice/pdf-text')
-  return { bytes: await joinPdfs(parts), notes, pictureTexts, sheets: made.printed ?? [] }
+  const joined = await joinPdfs(parts)
+  const result = { bytes: joined, notes, pictureTexts, sheets: made.printed ?? [] }
+  if (!pictureTexts.length || parts.length === 1) return result
+  // each sheet's own PDF does not know the words of the others
+  const read = await pdfText(joined, { maxChars: Infinity, select: (count) => [1, count] })
+  const all = read.pages_read.map((page) => page.text).join('\n')
+  return { ...result, pictureTexts: absentFrom(pictureTexts, all) }
 }
 
 /**

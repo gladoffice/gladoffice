@@ -342,8 +342,10 @@ async function pdfExportMessage(
   const exported = fonts.length
     ? t('appPdfExportedSubstituted', { path: result.path, fonts: fonts.join(', ') })
     : t('appPdfExported', { path: result.path })
-  const { pictureNotice } = await import('@gladoffice/pdf-text/picture-notice')
-  const unfound = await pictureNotice(getLang(), result.pictureTexts ?? [])
+  // the file is written: a notice that fails to load changes nothing
+  const unfound = await import('@gladoffice/pdf-text/picture-notice')
+    .then((m) => m.pictureNotice(getLang(), result.pictureTexts ?? []))
+    .catch(() => '')
   return withMissing(exported, payload) + (unfound && ` ${unfound}`)
 }
 

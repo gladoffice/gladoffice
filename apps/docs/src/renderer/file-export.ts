@@ -81,8 +81,10 @@ async function exportPreviewPdf(
       return true
     }
     const ok = await ctx.host.exportFile({ name, bytes, mimeType: 'application/pdf' })
-    const { pictureNotice } = await import('@gladoffice/pdf-text/picture-notice')
-    const unfound = await pictureNotice(getLang(), pictureTexts)
+    // the file is written: a notice that fails to load changes nothing
+    const unfound = await import('@gladoffice/pdf-text/picture-notice')
+      .then((m) => m.pictureNotice(getLang(), pictureTexts))
+      .catch(() => '')
     if (!owned()) return false
     ctx.setStatus(
       ok

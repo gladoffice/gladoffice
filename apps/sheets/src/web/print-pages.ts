@@ -547,7 +547,8 @@ export async function pagesToPdf(
     const all = drawn.flatMap((page) => page.words)
     const faces = await text.embedFaces(pdf, all, load, text.subsetter(text.fetchSubsetWasm))
     for (const { out, words, pxToPt } of drawn) await text.drawWords(out, words, pxToPt, faces)
-    return { bytes: await pdf.save(), substituted, pictureTexts }
+    const unfound = text.notInTextLayer(pictureTexts, all)
+    return { bytes: await pdf.save(), substituted, pictureTexts: unfound }
   } finally {
     frame.remove()
   }
