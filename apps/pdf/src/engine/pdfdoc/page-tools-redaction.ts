@@ -43,7 +43,8 @@ function visibleText(doc: PdfDocument, pageIndex: number, refuse: (message: stri
 /** What is to go from the page at `index`: one unique occurrence of a text, or all in an area. */
 export type RedactionTarget = { index: number } & ({ find: string } | { area: Rect });
 
-interface RedactedTexts {
+/** `pictures` are zero-based pages; `terms` are looked for elsewhere in the result. */
+export interface RedactedTexts {
   bytes: Uint8Array;
   pictures: number[];
   removed: (string | number)[];
@@ -63,12 +64,13 @@ export async function redactExactTexts(
   targets: readonly RedactionTarget[],
   password?: string,
   encodeJpeg?: JpegEncoder,
+  progress?: () => void,
 ): Promise<RedactedTexts> {
   const all: RedactedTexts = { bytes, pictures: [], removed: [], terms: [] };
   const waiting = [[...targets.keys()]];
   while (waiting.length) {
     const chosen = waiting.shift()!;
-    const done = await redactTogether(all.bytes, targets, chosen, password, encodeJpeg);
+    const done = await redactTogether(all.bytes, targets, chosen, password, encodeJpeg, progress);
     if ('moved' in done) {
       // together they do not tell which one moved the letter, and an area may
       const here = (at: number) => targets[at]!.index === done.moved;
@@ -91,6 +93,7 @@ async function redactTogether(
   chosen: readonly number[],
   password?: string,
   encodeJpeg?: JpegEncoder,
+  progress?: () => void,
 ): Promise<RedactedTexts | { moved: number }> {
   let at = chosen[0] ?? 0;
   const refuse = (message: string): never => {
@@ -98,6 +101,7 @@ async function redactTogether(
   };
   const doc = await PdfDocument.open(bytes, password);
   const read = (index: number) => {
+    progress?.();
     const page = visibleText(doc, index, refuse);
     const letters = page.characters.length;
     const misses = printCheck(doc, index, page.characters);
@@ -214,7 +218,7 @@ async function redactTogether(
       ...selectedSensitiveTerms(doc, areas),
       ...asked.flatMap((target) => ('find' in target ? target.find : [])),
     ];
-    applied = await applyRedactions(doc, { phrases: terms, encodeJpeg });
+    applied = await applyRedactions(doc, { phrases: terms, encodeJpeg, progress });
     if (applied.pages.length !== new Set(asked.map(({ index }) => index)).size)
       refuse('The redaction did not affect its pages');
     output = doc.save();
@@ -226,6 +230,7 @@ async function redactTogether(
   const reopened = await PdfDocument.open(output, password);
   try {
     for (const [index, { characters: kept }] of pages) {
+      progress?.();
       const onPage = chosen.filter((n) => targets[n]!.index === index);
       at = onPage[0]!;
       const actual = visibleText(reopened, index, refuse).characters;

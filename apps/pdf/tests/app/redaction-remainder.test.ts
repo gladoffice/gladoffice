@@ -3,9 +3,10 @@
 // any object of the saved file, and the other pages look the same (docs/spec/editors/pdf.md,
 // What redaction and Remove metadata take out).
 import { zlibSync } from 'fflate';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { buildClassicPdf, streamBody } from '../engine/text/pdfFixtures';
+import { redactBothWays, stubPdfiumWorker } from './helpers/pdfium-worker';
 import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -18,7 +19,11 @@ import { encryptDocument } from '@/engine/pdfium/security';
 import { fromLatin1, toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { decodeFormContent } from '@/engine/text/pdfdoc/formContent';
 
-afterEach(() => documentStore.getState().close());
+beforeEach(stubPdfiumWorker);
+afterEach(() => {
+  documentStore.getState().close();
+  vi.unstubAllGlobals();
+});
 
 /** Every kind draws in the square from 100,100 to 200,200; the mark covers a part of it. */
 const MARK = { left: 110, bottom: 110, right: 150, top: 150 };
@@ -331,7 +336,8 @@ it('nothing under a mark is left, whatever it touches, and no other page changes
           expect(await remainders(made), 'is there at first').not.toEqual([]);
           await store().openBytes({ name: 'a.pdf', bytes }, password);
           const pages = revised ? [] : [{ index: 0, rect: MARK }];
-          const done = await protectActions.applyRedactions(false, {}, pages);
+          const apply = () => protectActions.applyRedactions(false, {}, pages);
+          const done = await redactBothWays(apply, false, pages);
           expect(done, uiStore.getState().errorDialog?.message).toBeTruthy();
           const first = store().file!.bytes;
           expect(await changes(bytes, first, 1, 0, password), 'page 2 changed').toBe(0);

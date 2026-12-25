@@ -3,9 +3,10 @@
 // (docs/spec/editors/pdf.md, What redaction and Remove metadata take out).
 import { inflateSync } from 'node:zlib';
 import { zlibSync } from 'fflate';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { buildClassicPdf, buildXrefStreamPdf, streamBody } from '../engine/text/pdfFixtures';
+import { redactBothWays, stubPdfiumWorker } from './helpers/pdfium-worker';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
@@ -15,7 +16,11 @@ import { encryptDocument } from '@/engine/pdfium/security';
 import { extractPageText } from '@/engine/pdfium/text';
 import { fromLatin1, toLatin1 } from '@/engine/text/pdfdoc/bytes';
 
-afterEach(() => documentStore.getState().close());
+beforeEach(stubPdfiumWorker);
+afterEach(() => {
+  documentStore.getState().close();
+  vi.unstubAllGlobals();
+});
 
 const LINE = { left: 10, right: 290, bottom: 140, top: 170 };
 const text = (word: string, y = 150) => `BT /F1 12 Tf 20 ${y} Td (${word}) Tj ET`;
@@ -170,7 +175,9 @@ it('a redacted word is gone from the saved file, or its place is named', async (
       expect(await protectActions.markArea(1, LINE), why).toBe(true);
       expect(await undoDocumentOp(), why).toBe(true);
     }
-    const redacted = await protectActions.applyRedactions(images, {}, [{ index: 0, rect: LINE }]);
+    const areas = [{ index: 0, rect: LINE }];
+    const apply = () => protectActions.applyRedactions(images, {}, areas);
+    const redacted = await redactBothWays(apply, images, areas, why);
     const said = redacted?.places;
     // both pages name the pattern where they share their resources
     if (made.place === 'pattern') expect([['1'], ['2']], why).toContainEqual(said?.map(String));
