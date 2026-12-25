@@ -49,7 +49,9 @@ it('PDF Find says its count and gives the focus to the page when it closes', asy
   document.body.append(stage);
   const view = render();
   expect(view.getByRole('textbox', { name: 'Search this PDF…' })).toHaveFocus();
-  expect(view.getByTestId('find-count')).toHaveAttribute('role', 'status');
+  // the count that grows during a search is not said, its end is
+  expect(view.getByTestId('find-count')).toHaveAttribute('aria-hidden', 'true');
+  expect(view.getByRole('status')).toHaveTextContent(/^$/);
   fireEvent.keyDown(view.getByTestId('find-input'), { key: 'Escape' });
   flushSync();
   await vi.waitFor(() => expect(stage).toHaveFocus());
@@ -166,8 +168,10 @@ it('PDF Find shows no count while a search has found nothing yet', async () => {
   flushSync();
   expect(yielded).toHaveBeenCalled();
   expect(view.getByTestId('find-count')).toHaveTextContent(/^$/);
+  expect(view.getByRole('status')).toHaveTextContent(/^$/);
   goOn();
   await vi.advanceTimersByTimeAsync(0);
   flushSync();
+  expect(view.getByRole('status')).toHaveTextContent('No matches');
   expect(view.getByTestId('find-count')).toHaveTextContent('No matches');
 });

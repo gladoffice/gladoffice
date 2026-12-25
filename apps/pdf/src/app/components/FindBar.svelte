@@ -24,6 +24,14 @@
   /** A search is running and has found nothing yet: no "No matches" before its end. */
   let searching = $state(false);
 
+  const count = $derived(
+    hits.length
+      ? t('find.count', { current: current + 1, total: hits.length })
+      : query && !searching
+        ? t('find.none')
+        : '',
+  );
+
   // Re-run the search when the query, options or document change.
   $effect(() => {
     const text = query;
@@ -115,13 +123,9 @@
         if (e.key === 'Escape') annotationStore.getState().setFindOpen(false);
       }}
     />
-    <span class="find-count" role="status" data-testid="find-count"
-      >{hits.length
-        ? t('find.count', { current: current + 1, total: hits.length })
-        : query && !searching
-          ? t('find.none')
-          : ''}</span
-    >
+    <span class="find-count" aria-hidden="true" data-testid="find-count">{count}</span>
+    <!-- said once: the shown count grows ten times a second while a long PDF is searched -->
+    <span class="said" role="status">{searching ? '' : count}</span>
     <button type="button" aria-label={t('find.prev')}
       data-command="find.prev" onclick={() => step(-1)} class="find-button"
       ><Icon icon={ChevronUp} size={14} /></button
@@ -284,5 +288,14 @@
 
   .spacer {
     flex: 1;
+  }
+
+  .said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 </style>
