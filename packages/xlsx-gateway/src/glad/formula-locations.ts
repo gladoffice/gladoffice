@@ -15,6 +15,8 @@ const FORMULA_ATTRIBUTES = new Map([
   ['hyperlink', ['location']],
   ['sp', ['textlink']],
   ['formControlPr', ['fmlaLink', 'fmlaRange', 'fmlaTxbx']],
+  // the cell a query of a connection asks for its value
+  ['parameter', ['cell']],
 ])
 
 const FORMULA_ELEMENTS = new Set([

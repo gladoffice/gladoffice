@@ -3165,7 +3165,8 @@ saves its drawing and undoes`;
   ranges, ignored errors, watched cells, scenarios, the filter with its columns and sort, page
   breaks, consolidation sources and the cells of a control. A list that loses its last entry
   goes with it. Outside the sheet follow linked text boxes, charts of both kinds with the ranges
-  of a filtered chart, form controls, the input cells of a data table, and a pivot table, which
+  of a filtered chart, form controls, the cell a query of a connection reads its parameter from,
+  the input cells of a data table, and a pivot table, which
   goes with its first cell and keeps its size. A name, formula or text box whose cell is deleted
   reads `#REF!`; a filter whose header row is deleted goes and shows the rows it hid; a break on
   a deleted line goes. An insert that would push content past the last row or column is
@@ -3178,6 +3179,7 @@ saves its drawing and undoes`;
   `in linked text boxes, whose own sheet is the one they stand on`,
   `in charts of both kinds and in the ranges of a filtered chart`,
   `in the cells of a form control, and leaves those of another sheet`,
+  `in the cell a query reads its parameter from`,
   `in the place of a pivot table, which keeps its size`,
   `in the input cell of a data table, which is marked when it is deleted`,
   `and a name, formula or text box whose cell is deleted reads #REF!`,

@@ -268,7 +268,7 @@ export async function worksheetPartPaths(reader: WorkbookReader): Promise<Set<st
 
 const CHART_EX = 'http://schemas.microsoft.com/office/2014/relationships/chartEx'
 /// The kinds of parts beside the sheets that hold formulas; a linked text box is a drawing's.
-export const FORMULA_PARTS = ['chart', CHART_EX, 'table', 'drawing', 'ctrlProp']
+export const FORMULA_PARTS = ['chart', CHART_EX, 'table', 'drawing', 'ctrlProp', 'connections']
 
 /// Every part a relationship of Office's `kinds` (or of a full type) names from any
 /// relationships part, as stored.
