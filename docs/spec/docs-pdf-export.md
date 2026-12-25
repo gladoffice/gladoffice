@@ -63,10 +63,13 @@ export waits or renders hides it until the export ends (Progress above).
   sheet, whatever the width of the sheet's own section: laid out at the section's width, a
   box that stood beside a float on the canvas dropped below it, and the lines after it slid
   out of every window (until 2026-12-24 a portrait page next to a landscape one could lose
-  its last paragraphs). A block that ends at the right or stands in the middle takes its
-  place from its own section's text column (`--doc-content-w`), on the canvas and on the
-  sheet: floats, frames and tables at the right, centred frames and tables. Outside Print
-  Layout the blocks carry no section width, and a sheet's copy has its section's.
+  its last paragraphs). Every top-level block, one of no height too (a
+  picture in front of the text), has the width and the margins of its own section
+  (`--doc-content-w`), and what is placed in it or beside it is placed against those, on the
+  canvas and on the sheet, whether the section is narrower or wider than the canvas.
+- **Print measures in Print Layout.** The preview measures the canvas, so while it is open the
+  canvas is in Print Layout, whatever view the document is in; the view comes back when it
+  closes.
 - Every sheet paints the document's page colour, including `w:background` in an
   opened DOCX, in both the preview and the PDF copy. Text-relative page borders
   measure `w:space` in points (at most 31) to the border's inner edge. A header
@@ -426,9 +429,11 @@ Browser (`e2e/web/docs-print.spec.ts`, Chromium):
 - `Docs preview browser keeps rich page content, exports a PDF and prints`
 
 Every word on one sheet, once: `Docs prints every word once in a document of two page
-widths: …` (`e2e/web/docs-print-text.spec.ts`, five small documents: a text box beside a
-hanging picture; a picture, a frame and a floating table at the right; a right-aligned table
-over a page), `Docs preview lays every sheet out at the width the pages were measured at`
+widths: …` (`e2e/web/docs-print-text.spec.ts`, small documents: a text box beside a hanging
+picture; a picture, a frame and a floating table at the right; a right-aligned table over a
+page; pictures in front of the text; a picture over the border; wide margins before slim ones;
+printed from Web Layout, Outline and Read Mode), `a block of no height has the width of its section too, a
+page gap has none` (`apps/docs/tests/pagination.test.ts`), `Docs preview lays every sheet out at the width the pages were measured at`
 (`apps/docs/tests/svelte-pagination-preview.test.ts`) and `a float has the room and the place
 of its section, never a width` (`apps/docs/tests/pagination.test.ts`). The same reader goes
 over a corpus of real files with `tools/docs-fidelity/print-text.mjs` (its README, Printed

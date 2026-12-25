@@ -6523,8 +6523,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   float: right;
   width: fit-content;
   max-width: 60%;
-  /* ends at its section's text column where the canvas is wider (PAST_SECTION, para-frame.ts) */
-  margin: 0 max(0px, calc(100% - var(--doc-content-w, 100%))) 0 12px;
+  /* ends at its own section's text column (PAST_SECTION, para-frame.ts) */
+  margin: 0 calc(100% - var(--doc-content-w, 100%)) 0 12px;
   /* above the following positioned paragraphs, so a click on the picture selects it */
   z-index: 1;
 }
@@ -6541,7 +6541,12 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 
 .doc-table.doc-table-float-right {
   float: right;
-  margin: 2px max(0px, calc(100% - var(--doc-content-w, 100%))) 6px 12px;
+  margin: 2px calc(100% - var(--doc-content-w, 100%)) 6px 12px;
+}
+
+/* in a cell or a text box the column is the cell or the box, not the section */
+.doc-page :is(td, th, .doc-textbox > *) {
+  --doc-content-w: initial;
 }
 
 /* takes its inline `left`: only where sections differ in width, as a positioned table is

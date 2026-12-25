@@ -12,8 +12,9 @@ export function textFlowCss(dir: TextFlowDirection | null | undefined): string[]
 
 const pt = (twips: number) => `${(twips / 20).toFixed(2)}pt`
 
-/** What the canvas leaves at the right of a section narrower than its widest one */
-export const PAST_SECTION = 'max(0px,calc(100% - var(--doc-content-w,100%)))'
+/** From the canvas's right edge back to the block's own section's; negative where the
+ *  section is the wider one */
+export const PAST_SECTION = 'calc(100% - var(--doc-content-w,100%))'
 
 /**
  * Inline styles + classes for a w:framePr paragraph. The frame is a fixed-width

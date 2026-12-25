@@ -468,6 +468,22 @@ export function blockInlineExtraPx(el: HTMLElement): number {
   return extra
 }
 
+/** The measured blocks and the ones the measuring skips as they have no height, such as
+ *  a picture in front of the text: those stand in a section all the same */
+function topLevelBlocks(blocks: BlockBox[], sections: SectionInfo[]): BlockBox[] {
+  const measured = new Set(blocks.map((b) => b.el))
+  const flat: BlockBox[] = []
+  let docxIndex = 0
+  for (const child of blocks.find((b) => b.el)?.el?.parentElement?.children ?? []) {
+    const el = child as HTMLElement
+    docxIndex = Number(el.dataset.idx ?? docxIndex)
+    if (measured.has(el) || el.matches('.page-gap, .page-float-host, .page-float-carry')) continue
+    flat.push({ el, docxIndex, top: 0, height: 0 })
+  }
+  assignSections(flat, sections)
+  return [...blocks, ...flat]
+}
+
 /**
  * Per-block wrap widths and horizontal placement for documents whose sections
  * disagree on content width or side margins, e.g. a landscape section in a
@@ -476,10 +492,10 @@ export function blockInlineExtraPx(el: HTMLElement): number {
  * width and pads it by the FIRST section's margins (--page-pad), so a section
  * that disagrees needs both its own wrap width and an x offset back onto its
  * own left margin — otherwise every later page keeps the cover's margin-less
- * text column. Every block gets an explicit width (not just the differing
- * sections'), as the canvas and every preview clone are as wide as the widest
- * section needs. Tables and floats keep their own width and get the section
- * geometry via --doc-content-w / --doc-margin-* instead.
+ * text column. Every top-level block, one of no height too, gets an explicit width
+ * (not just the differing sections'), as the canvas and every preview clone share one
+ * width, that of no section in particular. Tables and floats keep their own width and
+ * get the section geometry via --doc-content-w / --doc-margin-* instead.
  * Pages narrower than the shared paper (the widest section) are centered on it
  * like Word: their blocks carry that page offset as pageDx.
  */
@@ -504,7 +520,7 @@ export function sectionWidthSpecs(
   }
   if (canvasW === undefined || !geoms.some((_, i) => differsAt(i))) return []
   const specs: ColumnBlockPlacement[] = []
-  for (const b of blocks) {
+  for (const b of topLevelBlocks(blocks, sections)) {
     if (!b.el) continue
     const si = Math.max(0, Math.min(b.section ?? 0, geoms.length - 1))
     const w = geoms[si]?.contentWidth

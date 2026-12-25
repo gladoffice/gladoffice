@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Every word of a document stands on one sheet of Print and Export PDF, once
-// (docs/spec/docs-pdf-export.md, Sheets of a document with several page widths). Five small
+// (docs/spec/docs-pdf-export.md, Sheets of a document with several page widths). Small
 // documents; tools/docs-fidelity/print-text.mjs reads a corpus with the same reader.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { buildDocx, TINY_PNG_BASE64 } from '../../packages/docx-engine/tests/helpers/build-docx'
@@ -16,23 +16,17 @@ const lines = (tag: string, count: number) =>
   Array.from({ length: count }, (_, i) => p(`${tag} line ${i + 1} must stand on a page.`)).join('')
 const LONG = 'Words that wrap beside the float, so that their height tells its room. '.repeat(6)
 
-const sectPr = (landscape: boolean) =>
+const sectPr = (landscape: boolean, margin = 1440) =>
   `<w:sectPr><w:pgSz ${landscape ? 'w:w="16838" w:h="11906" w:orient="landscape"' : 'w:w="11906" w:h="16838"'}/>` +
-  '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>'
+  `<w:pgMar w:top="1440" w:right="${margin}" w:bottom="1440" w:left="${margin}" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>`
 
 let drawings = 0
-/** A floating drawing: at `x` in the column, or at the column's right edge. */
-function anchor(
-  uri: string,
-  body: string,
-  wrap: string,
-  w: number,
-  h: number,
-  x: number | 'right',
-) {
+type X = number | 'right' | 'center'
+/** A floating drawing: at `x` in the column, or aligned to it. */
+function anchor(uri: string, body: string, wrap: string, w: number, h: number, x: X) {
   drawings += 1
   const place =
-    x === 'right' ? '<wp:align>right</wp:align>' : `<wp:posOffset>${x * EMU}</wp:posOffset>`
+    typeof x === 'string' ? `<wp:align>${x}</wp:align>` : `<wp:posOffset>${x * EMU}</wp:posOffset>`
   return (
     '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="114300" distR="114300" simplePos="0" ' +
     `relativeHeight="${drawings}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">` +
@@ -46,13 +40,13 @@ function anchor(
 const shape = (w: number, h: number) =>
   `<a:xfrm><a:off x="0" y="0"/><a:ext cx="${w * EMU}" cy="${h * EMU}"/></a:xfrm>` +
   '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
-const picture = (w: number, h: number, x: number | 'right') =>
+const picture = (w: number, h: number, x: X, wrap = 'wrapSquare wrapText="bothSides"') =>
   anchor(
     'http://schemas.openxmlformats.org/drawingml/2006/picture',
     '<pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="p"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill>' +
       '<a:blip r:embed="rIdPic"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
       `<pic:spPr>${shape(w, h)}</pic:spPr></pic:pic>`,
-    'wrapSquare wrapText="bothSides"',
+    wrap,
     w,
     h,
     x,
@@ -76,18 +70,63 @@ const table = (tag: string, rows: number, width: number, place: string) => {
     `<w:gridCol w:w="${width / 2}"/><w:gridCol w:w="${width / 2}"/></w:tblGrid>${body.join('')}</w:tbl>`
   )
 }
-const frame = (tag: string) =>
+const frame = (tag: string, x: X = 'right') =>
   p(
     `${tag} framed words`,
     '<w:framePr w:w="3000" w:h="1800" w:hRule="exact" w:hSpace="180" w:wrap="around" ' +
-      'w:vAnchor="text" w:hAnchor="margin" w:xAlign="right" w:y="1"/>',
+      `w:vAnchor="text" w:hAnchor="margin" w:xAlign="${x}" w:y="1"/>`,
   )
 const floatRight =
   '<w:tblpPr w:leftFromText="180" w:rightFromText="180" w:vertAnchor="text" ' +
   'w:horzAnchor="margin" w:tblpX="5026" w:tblpY="1"/>'
 
-/** What stands in each portrait section, and the element whose right edge is the column's. */
-const KINDS: Record<string, { body: (tag: string) => string; right?: string }> = {
+interface Kind {
+  /** what stands near the top of the first and the last section */
+  body?: (tag: string) => string
+  /** what ends the first two sections */
+  end?: string
+  /** the element whose right edge is its column's, or whose middle is */
+  right?: string
+  center?: string
+  /** side margins of the first and the last section; the pages are then all portrait */
+  margins?: [number, number]
+  /** the layout the document is printed from */
+  view?: 'Web Layout' | 'Outline' | 'Read Mode'
+}
+const FRONT = '.doc-img-float img'
+const KINDS: Record<string, Kind> = {
+  'a picture at the right in front of the text': {
+    body: () => `<w:p>${picture(160, 60, 'right', 'wrapNone')}</w:p>`,
+    right: FRONT,
+  },
+  'a picture in the middle in front of the text': {
+    body: () => `<w:p>${picture(160, 60, 'center', 'wrapNone')}</w:p>`,
+    center: FRONT,
+  },
+  'a picture that reaches below the last line of its section': {
+    end: p('The picture hangs over the border.', '', picture(200, 300, 0)),
+  },
+  'a right-aligned table, wide margins before slim ones': {
+    body: (tag) => table(`${tag} aligned`, 4, 4000, '<w:jc w:val="right"/>'),
+    right: 'table.doc-table',
+    margins: [2880, 720],
+  },
+  'a picture at the right, wide margins before slim ones': {
+    body: (tag) => `<w:p>${picture(160, 60, 'right')}</w:p>` + p(`${tag} ${LONG}`),
+    right: '.doc-protected[class*="-right"]',
+    margins: [2880, 720],
+  },
+  'a centred frame, wide margins before slim ones': {
+    body: (tag) => frame(tag, 'center') + p(`${tag} ${LONG}`),
+    center: '.doc-para-frame',
+    margins: [2880, 720],
+  },
+  'printed from Web Layout': {
+    body: (tag) => p(`${tag} ${LONG}`).repeat(8),
+    view: 'Web Layout',
+  },
+  'printed from Outline': { body: (tag) => p(`${tag} ${LONG}`).repeat(8), view: 'Outline' },
+  'printed from Read Mode': { body: (tag) => p(`${tag} ${LONG}`).repeat(8), view: 'Read Mode' },
   'a text box beside a picture that hangs from the paragraph before': {
     body: (tag) =>
       p(`${tag} The picture hangs here.`, '', picture(80, 100, 0)) +
@@ -111,18 +150,21 @@ const KINDS: Record<string, { body: (tag: string) => string; right?: string }> =
   },
 }
 
-async function openKind(page: Page, body: (tag: string) => string): Promise<FrameLocator> {
+async function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
+  const { body = () => '', end = '', margins } = kind
   const bytes = await buildDocx({
     bodyXml:
       lines('First', 3) +
       body('First') +
       lines('First again', 40) +
-      `<w:p><w:pPr>${sectPr(false)}</w:pPr></w:p>` +
+      end +
+      `<w:p><w:pPr>${sectPr(false, margins?.[0])}</w:pPr></w:p>` +
       lines('Wide', 30) +
-      `<w:p><w:pPr>${sectPr(true)}</w:pPr></w:p>` +
+      end +
+      `<w:p><w:pPr>${sectPr(!margins)}</w:pPr></w:p>` +
       body('Last') +
       lines('Last again', 45),
-    sectPrXml: sectPr(false),
+    sectPrXml: sectPr(false, margins?.[1]),
     docRootExtraAttrs:
       'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"',
     extraRels:
@@ -148,13 +190,18 @@ async function openKind(page: Page, body: (tag: string) => string): Promise<Fram
   return docs
 }
 
-for (const [name, { body, right }] of Object.entries(KINDS)) {
+for (const [name, kind] of Object.entries(KINDS)) {
   test(`Docs prints every word once in a document of two page widths: ${name}`, async ({
     page,
   }) => {
     await fallbackFileApis(page)
     await page.goto('/')
-    const docs = await openKind(page, body)
+    const docs = await openKind(page, kind)
+    if (kind.view) {
+      const view = docs.getByRole('button', { name: kind.view, exact: true }).first()
+      await view.click()
+      await expect(view).toHaveAttribute('aria-pressed', 'true')
+    }
     await docs.locator('.editor-scroll .tiptap').first().press('ControlOrMeta+p')
     // not toBeVisible: the print dialog hides the sheets it stands over
     await expect(docs.locator('.pv-page').first()).toBeAttached()
@@ -167,15 +214,29 @@ for (const [name, { body, right }] of Object.entries(KINDS)) {
       .toEqual({ missing: [], cut: [], doubled: [] })
     expect((await read()).words).toBeGreaterThan(700)
 
-    if (right) {
-      // the float ends where its own section's text column does, on the sheet
+    // on the first and the last section's first sheet, it stands in its own section's column
+    const placed = kind.right ?? kind.center
+    if (!placed) return
+    for (const [nth, section] of [0, 2].entries()) {
       const past = await docs
-        .locator('.pv-page')
+        .locator(`.pv-page[data-pv-section="${section}"]`)
         .first()
-        .evaluate((sheet, selector) => {
-          const edge = (el: Element) => el.getBoundingClientRect().right
-          return edge(sheet.querySelector(selector)!) - (edge(sheet) - 96)
-        }, `.pv-content > ${right}`)
+        .evaluate(
+          (sheet, { selector, nth, margin, center }) => {
+            const [of, own] = [sheet, sheet.querySelectorAll(selector)[nth]].map((el) =>
+              el.getBoundingClientRect(),
+            )
+            return center
+              ? (own.left + own.right - of.left - of.right) / 2
+              : own.right - (of.right - margin)
+          },
+          {
+            selector: `.pv-content > ${placed}`,
+            nth,
+            margin: (kind.margins?.[nth] ?? 1440) / 15,
+            center: !!kind.center,
+          },
+        )
       expect(Math.abs(past)).toBeLessThan(8)
     }
   })

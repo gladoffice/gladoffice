@@ -587,6 +587,30 @@ describe('sectionWidthSpecs — differing-width sections wrap at their own conte
     expect(spec.widthPx).toBeUndefined()
   })
 
+  it('a block of no height has the width of its section too, a page gap has none', () => {
+    const secsList = [
+      { ...sec({}), lastBlockIndex: 1 },
+      {
+        ...sec({ pageWidth: 16838, pageHeight: 11906, orientation: 'landscape' }),
+        lastBlockIndex: 4,
+      },
+    ]
+    const root = document.createElement('div')
+    const kids = [0, 1, 2, 3].map((i) => {
+      const e = el(i === 2 ? 'div' : 'p')
+      if (i === 2) e.className = 'page-gap'
+      else e.dataset.idx = String(i)
+      root.append(e)
+      return e
+    })
+    // a picture in front of the text stands alone at 1 (portrait) and 3 (landscape)
+    const blocks = [block(0, 100, { section: 0, el: kids[0] })]
+    const specs = sectionWidthSpecs(blocks, secsList, sectionGeoms(secsList))
+    expect(specs.map((s) => s.el)).toEqual([kids[0], kids[1], kids[3]])
+    expect(specs[1].widthPx).toBeCloseTo(((11906 - 2880) / 1440) * 96, 1)
+    expect(specs[2].widthPx).toBeCloseTo(((16838 - 2880) / 1440) * 96, 1)
+  })
+
   it('every block wraps at its own section width; tables get vars only', () => {
     const landscape = sec({
       pageWidth: 16838,
@@ -607,8 +631,6 @@ describe('sectionWidthSpecs — differing-width sections wrap at their own conte
     ]
     const specs = sectionWidthSpecs(blocks, secsList, sectionGeoms(secsList))
     expect(specs).toHaveLength(4)
-    // canvas-width blocks get explicit widths too: preview clones render into
-    // per-section wrap widths, so container-relative blocks would reflow there
     expect(specs[0].widthPx).toBeCloseTo(portraitW, 1)
     expect(specs[0].contentWPx).toBeCloseTo(portraitW, 1)
     expect(specs[1].el).toBe(para)

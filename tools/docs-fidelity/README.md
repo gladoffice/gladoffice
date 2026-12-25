@@ -349,7 +349,7 @@ node tools/docs-fidelity/print-text.mjs --out print-text --sample 300
 - `doubled`: words on two sheets (a table's repeated header rows are left out);
 - `notes` and `notesPrinted`: the footnote references and the footnotes at the page feet.
 
-The reader is `printed-text.mjs`; `e2e/web/docs-print-text.spec.ts` runs it over five small
+The reader is `printed-text.mjs`; `e2e/web/docs-print-text.spec.ts` runs it over small
 documents.
 
 ## Tests
