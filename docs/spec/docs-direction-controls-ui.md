@@ -41,7 +41,11 @@ text is therefore marked as Word marks it while it is typed:
   whole of it, as it stays one run: `text typed inside a field is marked with its whole result`.
 - A right-to-left run reads the complex-script half of a format (`w:bCs`, `w:iCs`, `w:szCs`), so
   the headings of a new document are bold in both halves.
-- Documents kept as Markdown or plain text hold no runs, so nothing is marked in them.
+- Documents kept as Markdown or plain text hold no runs, so nothing is marked in them. Saved as
+  Word (`withSides`) each paragraph gets the direction the page shows and its runs are marked, as in
+  a Markdown file the CLI or Code & Text converts (`packages/markdown-docx/src/docx.ts`).
+- Text typed in a caption or a line of a table of contents, which the page shows by its field, is
+  marked where it is written (`packages/docx-engine/src/glad/field-text.ts`).
 
 The rule rests on UAX #9, on `w:rtl` in ISO/IEC 29500-1, 17.3.2.30, and on the Word probe of
 2026-09-16 noted at `paraContentSpec`. Not proven in Word: that it cuts the runs at the same
@@ -58,6 +62,12 @@ Acceptance (`packages/docs-core/tests/run-sides.test.ts`, `packages/docx-engine/
 - `new text is left alone while an input method composes, and marked after it`
 - `a header typed in and one a tool wrote are marked and written`
 - `a new note is written with its direction and its right-to-left runs`
+- `right-to-left text of a Markdown file is saved as Word with its direction, and the file holds none`
+  (`apps/docs/tests/markdown-files.test.ts`)
+- `right-to-left text gets its direction in the Word document, each run by its script`
+  (`packages/markdown-docx/tests/markdown-docx.test.ts`)
+- `right-to-left text typed in a caption or a line of a table of contents is marked`
+  (`packages/docx-engine/tests/protected-text-edit.test.ts`)
 
 A table inserted from the ribbon in a right-to-left paragraph is a right-to-left table
 (`w:bidiVisual`), drawn and saved: `a table inserted in a right-to-left paragraph has its first

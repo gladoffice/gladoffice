@@ -4,6 +4,7 @@
 // idle after the open), out of Docs' first open (docs/spec/quality.md, Saves and opens off the page).
 import { rtlByStyle, type SaveOptions } from '@gladoffice/docx-engine'
 import { pmDocToSavePlanInSteps, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { withSides } from '@gladoffice/docs-core/editor/direction'
 import { heldFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import { buildInkImages } from '@gladoffice/docs-core/editor/ink'
 import { EMPTY_PENDING_NUMBERING, infoToSave } from './doc-state'
@@ -26,7 +27,7 @@ export async function buildDocBytes(
   if (lifecycle.docGeneration !== generation || ctx.editor?.isDestroyed) return null
   const { doc, editor } = ctx
   if (!doc || !editor) return null
-  const text = editor.state.doc
+  const text = editor.state.doc.attrs.markdownId ? withSides(editor.state) : editor.state.doc
   const pmJson = text.toJSON() as PmNode
   const { yieldToMain } = await import('@gladoffice/platform/yield-to-main')
   const plan = await pmDocToSavePlanInSteps(

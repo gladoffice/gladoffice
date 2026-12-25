@@ -13,6 +13,7 @@ import {
   type Frame,
   type Item,
 } from './paragraph-merge'
+import { runSides } from './run-sides'
 
 type Texts = { left?: string; right?: string }
 /** the new texts; `opened`: the ones the paragraph was shown with */
@@ -32,6 +33,20 @@ const shows = ({ key, path }: Item) =>
 const textOf = (items: readonly Item[]) => items.map(({ key }) => key.slice(4)).join('')
 const itemsOfText = (text: string): Item[] =>
   [...text].map((char) => ({ xml: '', path: [], key: `char${char}` }))
+
+const RTL_OFF = /<w:rPr\s*\/>|<w:rtl\s[^>]*"(?:0|false|off)"\s*\/>/g
+/** a run for right-to-left letters; one of the file's own right-to-left runs takes the others too */
+function rtlRun(run: Frame): Frame {
+  const open = run.open.replace(RTL_OFF, '')
+  if (open.includes('<w:rtl')) return run
+  const next = /<w:(?:cs|em|lang|eastAsianLayout|specVanish|oMath|rPrChange)\b|<\/w:rPr>/
+  return {
+    ...run,
+    open: next.test(open)
+      ? open.replace(next, (tag) => `<w:rtl/>${tag}`)
+      : `${open}<w:rPr><w:rtl/></w:rPr>`,
+  }
+}
 
 /** for each place between the items how deep in fields it is, their code deepest; and the places
  * after the last field that does not end here and before the end of one that does not begin here */
@@ -57,6 +72,8 @@ export function patchFieldParagraphXml(xml: string, patch: FieldTextPatch): stri
   const fields = fieldsOf(own)
   const gone = new Set<Item>()
   const put = new Map<number, Item[]>()
+  /** the letters of the new texts that stand in right-to-left runs */
+  const rtl = new Set<Item>()
 
   /** where text typed between the shown items `prev` and `next` goes, and what stands round it */
   const placeOf = (start: number, end: number, prev: number, next: number): [number, Frame[]] => {
@@ -94,11 +111,14 @@ export function patchFieldParagraphXml(xml: string, patch: FieldTextPatch): stri
     const text = isText(path.at(-1))
       ? path.pop()!
       : { name: 'w:t', open: '<w:t>', close: '</w:t>', last: 0 }
-    const items = typed.map(({ key }) => {
+    const rtlPath = path.map((frame) => (frame.name === 'w:r' ? rtlRun(frame) : frame))
+    const items = typed.map((item) => {
+      const { key } = item
       const element = ELEMENTS[key.slice(4)]
+      const own = rtl.has(item) ? rtlPath : path
       return element
-        ? { key, xml: element, path }
-        : { key, xml: escapeXmlText(key.slice(4)), path: [...path, text] }
+        ? { key, xml: element, path: own }
+        : { key, xml: escapeXmlText(key.slice(4)), path: [...own, text] }
     })
     put.set(at, [...(put.get(at) ?? []), ...items])
   }
@@ -106,6 +126,12 @@ export function patchFieldParagraphXml(xml: string, patch: FieldTextPatch): stri
   const edit = (start: number, end: number, now: string, opened?: string) => {
     const shown = own.slice(start, end).filter(shows)
     const [was, is] = [opened === undefined ? shown : itemsOfText(opened), itemsOfText(now)]
+    const sides = runSides(now, /<w:bidi\b(?![^>]*"(?:0|false|off)")/.test(pPr))
+    let offset = 0
+    for (const item of is) {
+      if (sides[offset] === 'r') rtl.add(item)
+      offset += item.key.length - 4
+    }
     const wasOf = pairs(shown, was, (item) => item.key)
     const isOf = pairs(was, is, (item) => item.key)
     const ownOf = new Map([...wasOf].map(([item, from]) => [isOf.get(from), item]))

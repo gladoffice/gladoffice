@@ -6,7 +6,7 @@ import { runSides } from '@gladoffice/docx-engine'
 import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { Extension } from '@tiptap/core'
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
-import { Plugin, PluginKey, type Transaction } from '@tiptap/pm/state'
+import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { createCarriedRanges, type Range } from './carried-ranges'
 import { TRACK_IGNORE } from './revision-fields'
 
@@ -176,6 +176,18 @@ export function turnParagraph(tr: Transaction, pos: number, attrs: Record<string
   tr.setNodeMarkup(pos, undefined, attrs)
   const { content } = tr.doc.nodeAt(pos)!
   if (content.content.some(isRtl)) markSides(tr, pos, 0, content.size)
+}
+
+/** The document of a Markdown or text file, whose runs are not marked, as a Word file holds it. */
+export function withSides({ doc, tr }: EditorState): PmNode {
+  doc.descendants((node, pos) => {
+    if (!node.isTextblock) return true
+    if (node.attrs.bidiInferred)
+      tr.setNodeMarkup(pos, undefined, { ...node.attrs, bidi: true, bidiInferred: false })
+    markSides(tr, pos, 0, node.content.size)
+    return false
+  })
+  return tr.doc
 }
 
 /** text a person or a tool put in: not a load, an Undo or what a plugin adds to an edit */

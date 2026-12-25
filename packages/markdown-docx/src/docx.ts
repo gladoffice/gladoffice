@@ -12,7 +12,9 @@ import {
   parseDocx,
   readSectionSettings,
   saveDocx,
+  withRunSides,
 } from '@gladoffice/docx-engine'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { latexToOmml } from '@gladoffice/math-latex/parse'
 import type {
   GeneratedBlock,
@@ -155,14 +157,25 @@ interface WalkContext {
   pendingDiagrams: Array<{ index: number; lang: DiagramLang; source: string }>
   /** the section's text width (twips): a table's columns share it */
   textWidth: number
+  /** marks right-to-left text; the Markdown session, whose document holds no runs, does so at the save */
+  sides: boolean
 }
 
 function mergeFormat(base: ParaFormat | undefined, extra: ParaFormat): ParaFormat {
   return { ...base, ...extra, indentLeft: (base?.indentLeft ?? 0) + (extra.indentLeft ?? 0) }
 }
 
+/** the direction of a paragraph and its runs (docs/spec/docs-direction-controls-ui.md, Runs by script) */
+function sided({ sides }: WalkContext, runs: Run[]): { runs: Run[]; bidi?: true } {
+  if (!sides) return { runs }
+  const bidi = firstStrongDir(runs.map((run) => run.text).join('')) === 'rtl'
+  return { runs: withRunSides(runs, bidi), ...(bidi ? { bidi } : {}) }
+}
+
 function pushParagraph(ctx: WalkContext, block: GeneratedBlock): void {
-  ctx.blocks.push({ kind: 'generated', block })
+  const { runs, bidi } = sided(ctx, block.runs)
+  const format = bidi ? { ...block.format, bidi } : block.format
+  ctx.blocks.push({ kind: 'generated', block: { ...block, runs, format } })
 }
 
 function altTextRun(image: JSONContent): Run {
@@ -256,15 +269,15 @@ function allocOrderedNumId(ctx: WalkContext): string {
   return numId
 }
 
-function tableParagraphs(cell: JSONContent): TableParagraph[] {
+function tableParagraphs(ctx: WalkContext, cell: JSONContent): TableParagraph[] {
   const paras: TableParagraph[] = []
   for (const child of cell.content ?? []) {
-    if (child.type === 'paragraph') paras.push({ runs: runsFromInline(child.content) })
+    if (child.type === 'paragraph') paras.push(sided(ctx, runsFromInline(child.content)))
   }
   return paras.length > 0 ? paras : [{ runs: [] }]
 }
 
-function mapTable(node: JSONContent, textWidth: number): TableModel {
+function mapTable(ctx: WalkContext, node: JSONContent): TableModel {
   const rows: TableCell[][] = []
   for (const row of node.content ?? []) {
     if (row.type !== 'tableRow') continue
@@ -272,7 +285,7 @@ function mapTable(node: JSONContent, textWidth: number): TableModel {
     for (const cell of row.content ?? []) {
       if (cell.type !== 'tableCell' && cell.type !== 'tableHeader') continue
       const isHeader = cell.type === 'tableHeader'
-      const rich = tableParagraphs(cell)
+      const rich = tableParagraphs(ctx, cell)
       // the engine's limit, so the widths below count the columns it writes
       const span = Math.min(Math.floor(Number(cell.attrs?.colspan)) || 1, 1000)
       cells.push({
@@ -293,7 +306,7 @@ function mapTable(node: JSONContent, textWidth: number): TableModel {
       ),
     1,
   )
-  const width = Math.floor(textWidth / columns)
+  const width = Math.floor(ctx.textWidth / columns)
   return { rows, colWidthsTwips: Array.from({ length: columns }, () => width) }
 }
 
@@ -360,7 +373,7 @@ function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void
       })
       break
     case 'table':
-      ctx.blocks.push({ kind: 'xml', xml: generateTableModelXml(mapTable(node, ctx.textWidth)) })
+      ctx.blocks.push({ kind: 'xml', xml: generateTableModelXml(mapTable(ctx, node)) })
       break
     case 'blockMath': {
       const latex = String(node.attrs?.latex ?? '')
@@ -393,6 +406,7 @@ export async function mapDocToSaveBlocks(
   into: ParsedDoc,
   loadImage: ImageLoader,
   drawDiagram?: DiagramRenderer,
+  sides = false,
 ): Promise<DocxMapping> {
   const section = readSectionSettings(into)
   const ctx: WalkContext = {
@@ -402,6 +416,7 @@ export async function mapDocToSaveBlocks(
     pendingImages: [],
     pendingDiagrams: [],
     textWidth: section.pageWidth - section.marginLeft - section.marginRight,
+    sides,
   }
   for (const node of doc.content ?? []) walkBlock(ctx, node)
 
@@ -431,6 +446,6 @@ export async function exportDocxBytes(
   footnotes?: SaveOptions['footnotes'],
 ): Promise<Uint8Array> {
   const parsed = await parseDocx(await buildBlankDocx())
-  const mapping = await mapDocToSaveBlocks(doc, parsed, loadImage, drawDiagram)
+  const mapping = await mapDocToSaveBlocks(doc, parsed, loadImage, drawDiagram, true)
   return saveDocx(parsed, mapping.blocks, { ...mapping.options, paraIds: true, footnotes })
 }
