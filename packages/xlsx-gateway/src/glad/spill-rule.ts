@@ -7,7 +7,6 @@ import {
   functionCalls,
   SPILL_FUNCTIONS,
 } from '../gateway/future-functions'
-import { editTableReferences, tableRequest } from './table-references'
 
 /// Functions that spill only when an argument is a range or an array (Excel 2024's regular
 /// expressions); a single value gives a single result.
@@ -190,33 +189,6 @@ export function mayBeArray(arg: string): boolean {
     return true
   }
   return false
-}
-
-/// True when the result certainly is several cells: a range, an array constant or a column of a
-/// table outside every call, or in an argument of a function that answers element by element. A
-/// whole column is left out, as its results fit below no formula but one in row 1.
-export function returnsCells(formula: string): boolean {
-  const plain = editTableReferences(formula, (_table, asked) => {
-    const { parts, columns } = tableRequest(asked)
-    const isRow = parts.length > 0 && !parts.some((part) => part === '#all' || part === '#data')
-    return isRow && columns.length === 1 ? '0' : 'A1:A2'
-  })
-    .replace(/"(?:[^"]|"")*"/g, '""')
-    .replace(/'(?:[^']|'')*'/g, "''")
-  if (plain.includes('@')) return false
-  let text = ''
-  let cursor = 0
-  for (const call of functionCalls(plain)) {
-    if (call.start < cursor) continue // inside a call already read
-    if (
-      LIFTED_FUNCTIONS.has(call.name.toUpperCase()) &&
-      callArguments(plain, call).some(returnsCells)
-    )
-      return true
-    text += `${plain.slice(cursor, call.start)}0`
-    cursor = callEnd(plain, call)
-  }
-  return /[A-Z]\$?\d+\s*:|\{/i.test(text + plain.slice(cursor))
 }
 
 /// REGEXEXTRACT's return_mode other than 0: every match (1) or the capture groups (2).
