@@ -611,8 +611,8 @@ the deck tools and `live_status` / `live_connect`; each parameter comes from the
 own option list. Ops, cell lists, specs and Markdown are passed inline. The apply tools
 name no op (`guide <domain>` lists them by group) and the model reads a group's fields
 with the `guide` tool before its first op, so the tool list stays small: 72 tools and about
-89 KB with every library, 66 tools and about 81 KB in the npm package, which carries no
-template, picture, music or SVG asset library (measured 2026-12-12; `tests/readme-mcp-size.test.ts`
+92 KB with every library, 66 tools and about 84 KB in the npm package, which carries no
+template, picture, music or SVG asset library (measured 2026-12-25; `tests/readme-mcp-size.test.ts`
 fails when these numbers go stale). Without a
 library its tools (`design_templates`, `design_pictures`, `music_library_search`,
 `music_library_open`) are not listed and the server's instructions say so (without the
