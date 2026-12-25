@@ -141,6 +141,30 @@ describe('resize with text runs', () => {
     expect(el.paragraphs?.[0].runs[1].fontSize).toBe(24)
   })
 
+  it("scales the space around paragraphs, imported list markers and a table cell's own text and borders", () => {
+    const page = createDocument(square).pages[0]
+    const text = createText({ text: 'One' })
+    const marker = { text: '•', fontSize: 20, x: 10, indent: 30, width: 12, height: 14 }
+    text.paragraphs = [{ spaceBefore: 6, spaceAfter: 8, marker, runs: [{ text: 'One' }] }]
+    const table = createTable({ rows: 1, cols: 2, width: 400, height: 100 })
+    const line = { color: '#ff0000', width: 5 }
+    const [cell] = table.rows[0]!.cells
+    cell!.paragraphs = [{ spaceAfter: 4, runs: [{ text: 'Ab', fontSize: 40 }] }]
+    cell!.borders = { top: line, bottom: line }
+    page.elements = [text, table]
+    resizePageContent(page, square, { width: 540, height: 540 })
+    expect(text.paragraphs).toMatchObject([
+      {
+        ...{ spaceBefore: 3, spaceAfter: 4 },
+        marker: { fontSize: 10, x: 5, indent: 15, width: 6, height: 7 },
+      },
+    ])
+    expect(table.rows[0]!.cells[0]).toMatchObject({
+      paragraphs: [{ spaceAfter: 2, runs: [{ fontSize: 20 }] }],
+      borders: { top: { width: 2.5 }, bottom: { width: 2.5 } },
+    })
+  })
+
   it("scales an element's effects, a box's column gap and a chart's type and lines", () => {
     const page = createDocument(square).pages[0]
     page.elements = [

@@ -71,11 +71,14 @@ describe('Design → PowerPoint', () => {
     ])
   })
 
-  it("a design's guides and comments keep their places on the slide", async () => {
+  it("a design's elements, guides and comments keep their places on the slide", async () => {
     const doc = { ...createDocument({ width: 960, height: 540 }), kind: 'design' as const }
+    // a little off the page's middle, which Resize would pull to it
+    doc.pages[0]!.elements = [createShape({ x: 400, y: 230, width: 120, height: 60 })]
     doc.guides = [{ orient: 'h', pos: 90 }]
     doc.pages[0]!.comments = [{ id: 'c', author: 'Ann', text: 'Hi', at: '', x: 40, y: 20 }]
     const slides = pptxDocument(doc)
+    expect(slides.pages[0]!.elements[0]).toMatchObject({ x: 600, y: 345, width: 180, height: 90 })
     expect(slides.pages[0]!.comments![0]).toMatchObject({ x: 60, y: 30 })
     const back = (await importPptx((await exportPptx(slides)).bytes)).doc
     expect(back.guides).toEqual([{ orient: 'h', pos: 135 }])

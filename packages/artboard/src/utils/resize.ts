@@ -7,6 +7,7 @@ import {
   type CanvasElement,
   type LineElement,
   type Page,
+  type TextElement,
 } from '../types'
 import { elementAabb } from './geometry'
 import { uid } from './id'
@@ -36,6 +37,21 @@ import { rekeyFlyThrough } from '../fly-through/sanitize'
 const SPAN = 0.9
 const CENTER_TOLERANCE = 0.04
 
+/** a text's own run sizes, the space around its paragraphs and its imported list markers */
+function scaleParagraphs(of: Pick<TextElement, 'paragraphs'>, s: number) {
+  scaleRunSizes(of, s, 4)
+  for (const p of of.paragraphs ?? []) {
+    if (p.spaceBefore) p.spaceBefore *= s
+    if (p.spaceAfter) p.spaceAfter *= s
+    if (p.marker) {
+      const marker = { ...p.marker }
+      for (const k of ['x', 'indent', 'width', 'height', 'fontSize'] as const)
+        if (marker[k] !== undefined) marker[k] *= s
+      p.marker = marker
+    }
+  }
+}
+
 /** Scale everything an element draws (type, text margins, strokes, radii, effects) by s. */
 export function scaleInternals(el: CanvasElement, s: number) {
   if ('glow' in el && el.glow) el.glow = { ...el.glow, size: el.glow.size * s }
@@ -53,7 +69,7 @@ export function scaleInternals(el: CanvasElement, s: number) {
   switch (el.type) {
     case 'text':
       el.fontSize = Math.max(4, round2(el.fontSize * s))
-      scaleRunSizes(el, s, 4)
+      scaleParagraphs(el, s)
       if (el.strokeWidth) el.strokeWidth *= s
       if (el.columnGap) el.columnGap *= s
       if (el.insets)
@@ -98,6 +114,14 @@ export function scaleInternals(el: CanvasElement, s: number) {
       el.fontSize = Math.max(4, round2(el.fontSize * s))
       el.padding *= s
       el.borderWidth *= s
+      for (const cell of el.rows.flatMap((row) => row.cells)) {
+        scaleParagraphs(cell, s)
+        // new objects: one border may be held by several sides and cells
+        if (cell.borders)
+          cell.borders = Object.fromEntries(
+            Object.entries(cell.borders).map(([side, b]) => [side, { ...b, width: b.width * s }]),
+          )
+      }
       break
     case 'group':
       for (const child of el.children) {
@@ -185,6 +209,36 @@ export function resizeDocument(
   doc.width = width
   doc.height = height
   if (scaleContent) for (const p of doc.pages) resizePageContent(p, from, { width, height })
+}
+
+/**
+ * A copy of the document with everything on its pages, masters and layouts `s` times as large
+ * and in its place, as for a file of another unit (Resize moves what is near an edge or the
+ * middle on its own).
+ */
+export function scaledWhole(doc: ArtboardDocument, s: number): ArtboardDocument {
+  const copy = structuredClone(doc)
+  copy.width *= s
+  copy.height *= s
+  const place = (at: { x: number; y: number }) => {
+    at.x *= s
+    at.y *= s
+  }
+  const scale = (page: Page) => {
+    // as the children of one group
+    scaleInternals({ type: 'group', children: page.elements } as never, s)
+    for (const comment of page.comments ?? []) place(comment)
+  }
+  copy.pages.forEach(scale)
+  copy.masters?.forEach((master) => scale(master.page))
+  for (const box of copy.layouts?.flatMap((layout) => layout.placeholders) ?? []) {
+    place(box)
+    box.width *= s
+    box.height *= s
+    box.fontSize *= s
+  }
+  for (const guide of copy.guides ?? []) guide.pos *= s
+  return copy
 }
 
 /**

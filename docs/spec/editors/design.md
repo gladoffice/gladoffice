@@ -121,8 +121,9 @@ export shows its error in the dialog` (`panels.test.ts`).
   (`components/canvas/ruler.ts`; inches only, there is no cm or mm readout) and the
   PowerPoint export use the same rule. PowerPoint: a deck's px stay 6350 EMU; any other
   kind's are 9525 EMU (96 to the inch), the writer taking the document scaled whole by
-  144/96 (`pptxDocument`, `export/pptx-pages.ts`; type, text margins, strokes, radii and
-  effects scale with it, as in Resize, and guides and comments keep their places), so an A4 design is an A4 slide (8.27 × 11.69 in)
+  144/96 (`pptxDocument`, `export/pptx-pages.ts`; type, spacing, text margins, strokes, radii and
+  effects scale with it, as in Resize, but every element, guide and comment keeps its place,
+  `scaledWhole`), so an A4 design is an A4 slide (8.27 × 11.69 in)
   and 16 px type is 12 pt. A PPTX keeps inches, not px, and no document kind: it opens as
   a deck, at 6350 EMU a px, so a design comes back at its own inches but 1.5 times its px
   (A4 794 × 1123 → 1191 × 1685); a deck comes back at its own px. A PDF page side is at most 200 in
@@ -139,7 +140,7 @@ exports at A4: 595.28 × 841.89 pt`, `a US Letter design exports at 612 × 792 p
 sheet is its paper size`; (`ruler.test.ts`) `a design's ruler is in real inches: A4 is 8.27
 in wide`, `a deck's ruler keeps PowerPoint's inches`, `a guide's readout is its distance
 from the centre in the document's inches`; (`pptx-pages.test.ts`) `an A4 design exports as
-an A4 PowerPoint slide, 9525 EMU a px`, `a design's guides and comments keep their places on
+an A4 PowerPoint slide, 9525 EMU a px`, `a design's elements, guides and comments keep their places on
 the slide`, `a deck keeps 6350 EMU a px, and its px through
 PowerPoint and back`; (E2E `design-pdf-size.spec.ts`) `a design's ruler is in real inches,
 a deck's in PowerPoint's`; (`conversion-matrix.test.ts`) `the CLI offers no design PDF of its own`.
