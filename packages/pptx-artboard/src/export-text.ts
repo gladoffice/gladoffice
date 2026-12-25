@@ -72,10 +72,12 @@ function ownMarker(m: NonNullable<TextParagraph['marker']>): Partial<Paragraph> 
 export function paragraphs(
   el: TextElement,
   hyperlink: (href: string) => string | undefined = () => undefined,
+  /** a run is split where its script fallback changes (docs/spec/fonts.md, Script fallback) */
+  fallback = true,
 ): Paragraph[] {
   const out: Paragraph[] = []
   for (const [i, p] of textParagraphs(el).entries()) {
-    const written = writtenParagraph(el, p, hyperlink)
+    const written = writtenParagraph(el, p, hyperlink, fallback)
     // the line after a soft break goes back into its paragraph, after an <a:br/>
     const prev = out[out.length - 1]
     if (p.marker?.soft && prev && i > 0) prev.runs.push({ text: '\n' }, ...written.runs)
@@ -88,6 +90,7 @@ function writtenParagraph(
   el: TextElement,
   paragraph: TextParagraph,
   hyperlink: (href: string) => string | undefined,
+  fallback: boolean,
 ): Paragraph {
   return {
     align: paragraph.align ?? el.align,
@@ -117,7 +120,6 @@ function writtenParagraph(
         }
       : {}),
     ...(paragraph.marker ? ownMarker(paragraph.marker) : {}),
-    // a run is split where its script fallback changes (docs/spec/fonts.md, Script fallback)
     runs: paragraph.runs.flatMap((run): TextRun[] => {
       const style = resolveStyle(el, run)
       const pt = ptFromPx(style.fontSize)
@@ -154,6 +156,7 @@ function writtenParagraph(
           : {}),
         ...(style.href && hyperlink(style.href) ? { hyperlink: hyperlink(style.href) } : {}),
       }
+      if (!fallback) return [written]
       return fallbackRuns(written.fontFamily!, run.text).map((piece) => ({
         ...written,
         text: piece.text,
@@ -313,7 +316,7 @@ const AFTER_EFFECTS =
   /<a:(highlight|uLnTx|uLn|uFillTx|uFill|latin|ea|cs|sym|hlinkClick|hlinkMouseOver|rtl|extLst)\b/
 
 /** every run's `<a:rPr>` with `<a:effectLst>` holding `effects`, in schema order */
-function withRunEffects(xml: string, effects: string): string {
+export function withRunEffects(xml: string, effects: string): string {
   const list = `<a:effectLst>${effects}</a:effectLst>`
   return xml.replace(
     /<a:rPr\b([^>]*?)(\/>|>([\s\S]*?)<\/a:rPr>)/g,
