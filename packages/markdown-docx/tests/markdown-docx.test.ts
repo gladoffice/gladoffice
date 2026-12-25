@@ -629,6 +629,7 @@ describe('markdown pipeline', () => {
       ['bare addresses', 'www.a.example, <me@a.example>', 'www.a.example, me@a.example'],
       ['code', 'As\n\n    ```\n    if a:\n        b\n    ```', 'As|if a:|b'],
       ['a task', '[x] done', '[x] done'],
+      ['text after an empty line', '\n\n    Later *text*\n\n    More', 'Later text|More'],
       ['a picture alone', '![Alt one](https://a.example/p.png)', '[Alt one]'],
       [
         'a linked picture after words',
