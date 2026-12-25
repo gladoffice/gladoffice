@@ -2,7 +2,7 @@
 // The Layout popover's, the Position fields' and the auto-layout keys' writes on the open
 // page, each one undo step (docs/spec/editors.md, Auto layout and breakpoints).
 import type { Breakpoint, LayoutOverride, Page } from '../../types'
-import { editor, findElement, type UpdateOpts } from '../../store/editorStore.svelte'
+import { editor, findElement } from '../../store/editorStore.svelte'
 import { inMenuOrAccordion } from '../../utils/ungroup'
 import { groundOf, isLayoutFrame, type Ground } from './frame'
 import {
@@ -89,20 +89,12 @@ function groundOfFrame(id: string): Ground | null {
 }
 
 /** an edit of a layout frame's background, written to its ground (one undo step) */
-export function editGround(
-  frameId: string,
-  fn: (g: Ground) => void,
-  opts: UpdateOpts = {},
-): boolean {
+export function editGround(frameId: string, fn: (g: Ground) => void): boolean {
   const g = groundOfFrame(frameId)
   if (!g) return false
-  editor.updateElements(
-    [g.id],
-    (d) => {
-      if (d.type === 'shape' || d.type === 'image') fn(d)
-    },
-    opts,
-  )
+  editor.updateElements([g.id], (d) => {
+    if (d.type === 'shape' || d.type === 'image') fn(d)
+  })
   return true
 }
 

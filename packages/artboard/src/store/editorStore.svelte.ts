@@ -1144,13 +1144,13 @@ class EditorStore extends Steps {
     this.setPagesHidden(hidden, [index])
   }
 
-  setPageBackground(fill: Fill, opts?: UpdateOpts) {
-    this.#mutate((d) => setBackgroundFill(d.pages[this.pageIndex]!, fill), opts)
+  setPageBackground(fill: Fill) {
+    this.#mutate((d) => setBackgroundFill(d.pages[this.pageIndex]!, fill))
   }
 
   /** the page's background picture, or none (Format Background) */
-  setPageBackgroundImage(image: BackgroundImage | undefined, opts?: UpdateOpts) {
-    this.#mutate((d) => setBackgroundPicture(d.pages[this.pageIndex]!, image), opts)
+  setPageBackgroundImage(image: BackgroundImage | undefined) {
+    this.#mutate((d) => setBackgroundPicture(d.pages[this.pageIndex]!, image))
   }
 
   /** Hide background graphics: the shapes a PowerPoint master or layout drew */
