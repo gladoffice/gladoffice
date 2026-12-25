@@ -287,12 +287,12 @@ describe('forms engine', () => {
       [
         {
           num: 1,
-          body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [10 0 R 20 0 R] >> >>',
+          body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [10 0 R 20 0 R 25 0 R] >> >>',
         },
         { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
         {
           num: 3,
-          body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 600] /Annots [11 0 R 12 0 R 21 0 R 22 0 R] >>',
+          body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 600] /Annots [11 0 R 12 0 R 21 0 R 22 0 R 26 0 R 27 0 R 28 0 R] >>',
         },
         {
           num: 9,
@@ -304,16 +304,22 @@ describe('forms engine', () => {
         group(20, 0, 'size', '(Small) (Large)', '21 0 R 22 0 R'),
         button(21, 20, '0'),
         button(22, 20, '1'),
+        // each value is the state of the button after it
+        group(25, 49152, 'rating', '(1) (2) (3)', '26 0 R 27 0 R 28 0 R'),
+        button(26, 25, '0'),
+        button(27, 25, '1'),
+        button(28, 25, '2'),
       ],
       1,
     );
     let doc = await PdfDocument.open(bytes);
     const ticked = () => readFields(doc, 0).flatMap((f, i) => (f.checked ? [i] : []));
-    const buttons = ['colour Red', 'colour Groß', 'size Small', 'size Large'];
-    for (const [index, button] of buttons.entries()) {
+    const buttons = 'colour Red,colour Groß,size Small,size Large,rating 1,rating 2,rating 3';
+    for (const [index, button] of buttons.split(',').entries()) {
       const [name, value] = button.split(' ');
       setFieldValue(doc, 0, index, true);
       const xml = exportXfdf(doc);
+      expect(parseXfdfValues(xml).get(name!)).toEqual([value]);
       doc = await reopen(doc);
       expect(ticked()).toEqual([index]);
       setFieldValue(doc, 0, index, false);
@@ -326,6 +332,8 @@ describe('forms engine', () => {
       importXfdf(doc, `<xfdf><field name="${name}"><value>Off</value></field></xfdf>`);
       expect(ticked()).toEqual([]);
     }
+    importXfdf(doc, '<xfdf><field name="colour"><value>0</value></field></xfdf>');
+    expect(ticked()).toEqual([0]);
     doc.dispose();
   });
 
@@ -345,9 +353,10 @@ describe('forms engine', () => {
     const fill = (name: string, value: string) =>
       importXfdf(doc, `<xfdf><field name="${name}"><value>${value}</value></field></xfdf>`).applied;
     const checked = () => readFields(doc, 0).map((f) => !!f.checked);
-    for (const on of ['Yes', 'On', '1', 'true']) {
+    const words = { Yes: 'Off', On: 'off', 1: '0', true: 'false', x: 'No' };
+    for (const [on, off] of Object.entries(words)) {
       expect([fill('agree', on), checked()[0]]).toEqual([1, true]);
-      expect([fill('agree', 'Off'), checked()[0]]).toEqual([1, false]);
+      expect([fill('agree', off), checked()[0]]).toEqual([1, false]);
     }
     expect(fill('print', 'x')).toBe(0);
     expect(fill('color', 'Blue')).toBe(2);

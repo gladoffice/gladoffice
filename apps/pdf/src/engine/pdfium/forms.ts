@@ -237,15 +237,13 @@ const buttonState = (doc: PdfDocument, annot: number): string =>
 const buttonValue = ({ m, form }: PdfDocument, annot: number): string =>
   readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(form, annot, b, l));
 
-/** Whether `value` is the button's own, as another program or this one gives it. */
-export const isButtonValue = (
-  doc: PdfDocument,
-  pageIndex: number,
-  index: number,
-  value: string,
-): boolean =>
-  withWidget(doc, pageIndex, index, (annot) =>
-    [buttonState(doc, annot) || 'Yes', buttonValue(doc, annot)].includes(value),
+/** What form data says for a button that is on. */
+export const buttonExport = (doc: PdfDocument, pageIndex: number, index: number): string =>
+  withWidget(
+    doc,
+    pageIndex,
+    index,
+    (annot) => buttonValue(doc, annot) || buttonState(doc, annot) || 'Yes',
   );
 
 /** What the file holds for a field that is no button: a drop-down shows a label for it. */

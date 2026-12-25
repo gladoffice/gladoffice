@@ -3,8 +3,8 @@
 import type { PdfDocument } from '../pdfium/document';
 import {
   allFields,
+  buttonExport,
   FIELD,
-  isButtonValue,
   optionReader,
   setFieldValue,
   storedValue,
@@ -27,7 +27,8 @@ export function exportXfdf(doc: PdfDocument, fileName = ''): string {
   for (const { pageIndex, field } of allFields(doc)) {
     if (field.type === FIELD.PUSHBUTTON || field.type === FIELD.SIGNATURE || !field.name) continue;
     // the buttons of one name are one field, whose value is the one that is on
-    if (isButton(field) && field.checked) values.set(field.name, [field.exportValue || 'Yes']);
+    if (isButton(field) && field.checked)
+      values.set(field.name, [buttonExport(doc, pageIndex, field.index)]);
     if (values.has(field.name)) continue;
     if (isButton(field)) values.set(field.name, ['Off']);
     else if (field.type === FIELD.LISTBOX) {
@@ -67,12 +68,18 @@ export function importXfdf(doc: PdfDocument, xml: string): XfdfImportResult {
     }
     const first = vals[0] ?? '';
     const buttons = matches.filter(({ field }) => isButton(field));
-    const off = !first || first === 'Off';
-    let on = buttons.filter((b) => !off && isButtonValue(doc, b.pageIndex, b.field.index, first));
-    // a check box is also ticked by a name of its own for "on", as another program gives it
+    let off = !first || first === 'Off';
+    let on = off
+      ? []
+      : buttons.filter((b) => buttonExport(doc, b.pageIndex, b.field.index) === first);
+    // a state of one button can be the value of another (states 0, 1, 2 for the values 1, 2, 3)
+    if (!on.length) on = buttons.filter(({ field }) => !off && field.exportValue === first);
+    // another program has words of its own for a check box
     const states = new Set(buttons.map(({ field }) => field.exportValue));
-    if (!off && !on.length && states.size === 1 && buttons[0]!.field.type === FIELD.CHECKBOX)
-      on = buttons;
+    if (!off && !on.length && states.size === 1 && buttons[0]!.field.type === FIELD.CHECKBOX) {
+      off = /^(off|no|false|0)$/i.test(first);
+      if (!off) on = buttons;
+    }
     if (off || on.length) {
       // off goes first: it is the whole group's value
       for (const { pageIndex, field } of buttons) setFieldValue(doc, pageIndex, field.index, false);
