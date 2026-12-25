@@ -10,7 +10,6 @@ import type { FileActionContext } from '../file-actions'
 const VALUE_KEYS = [
   'section',
   'sections',
-  'trailingStartType',
   'pageColor',
   'header',
   'footer',

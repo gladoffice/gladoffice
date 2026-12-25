@@ -276,7 +276,8 @@ export function buildPrintPageGaps(
   const resolveLive = (si: number, kind: 'header' | 'footer', variant: HfView) => {
     const end = secList?.[si]?.lastBlockIndex
     const hsi = end === undefined ? -1 : hfSections.findIndex((s) => s.lastBlockIndex === end)
-    return hfResolveAt(hsi >= 0 ? hsi : si, kind, variant)
+    const section = hsi >= 0 ? hsi : si
+    return { ...hfResolveAt(section, kind, variant), section }
   }
   const pageHfOf = (
     pageIdx: number,
@@ -314,7 +315,7 @@ export function buildPrintPageGaps(
         : hfVariantOf(secList[si].titlePg, firsts[pageIdx], evenOddHf, pageNo)
     if (pageSlice.parityBlank) return { value: null, floats: [], section: si, variant }
     const resolved = resolveLive(si, kind, variant)
-    return { value: resolved.value, ...split(resolved.images), section: si, variant }
+    return { value: resolved.value, ...split(resolved.images), section: resolved.section, variant }
   }
   // Like Word there is no variant switcher: a header/footer part is edited on a
   // page that shows it. The edge areas cover page 1's header and the last page's

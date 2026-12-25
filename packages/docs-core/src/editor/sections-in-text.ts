@@ -8,6 +8,13 @@ import {
 } from '@gladoffice/docx-engine'
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
+import { insertBlock } from './place'
+
+/** what a new break holds beside the page setup of the part before it (`docProtected.cut`) */
+export interface SectionCut {
+  /** how the part after it starts */
+  next: SectionInfo['startType']
+}
 
 export interface SectionInText {
   /** `lastBlockIndex` names it: the docxIndex of a break in the opened file, -1, -2… for the
@@ -16,9 +23,16 @@ export interface SectionInText {
   /** its blocks' places in the text, the break's own included */
   first: number
   last: number
+  /** how it starts, when the new break before it says so and its own properties differ */
+  start?: SectionInfo['startType']
 }
 
-const sectPrOf = (xml: string) => firstElement(xml, 'w:sectPr')
+/** its headers and footers are those of the part after it (hf-sections.ts), whatever it names */
+const sectPrOf = (xml: string) =>
+  firstElement(xml, 'w:sectPr').replace(
+    /<w:(header|footer)Reference\b[^>]*?(\/>|>\s*<\/w:\1Reference>)/g,
+    '',
+  )
 /** a new break's section by its paragraph: typing leaves the node, so the list stays the same */
 const read = new WeakMap<PmNode, SectionInfo>()
 
@@ -43,12 +57,16 @@ export function sectionsInText(
   const out: SectionInText[] = []
   let first = 0
   let made = 0
-  const end = (info: SectionInfo, last: number) => {
-    out.push({ info, first, last })
+  let next: SectionCut['next'] | undefined
+  const end = (own: SectionInfo, last: number) => {
+    const start = next === own.startType ? undefined : next
+    const info = start ? { ...own, startType: start } : own
+    out.push({ info, first, last, ...(start ? { start } : {}) })
     first = last + 1
+    next = undefined
   }
   doc.children.forEach((node, i) => {
-    const { docxIndex, copyOf, genXml } = node.attrs
+    const { docxIndex, copyOf, genXml, cut } = node.attrs
     const isBlock = node.type.name === 'docProtected'
     const from = docxIndex ?? (isBlock ? copyOf : null)
     const opened = breaks.get(from)
@@ -58,10 +76,11 @@ export function sectionsInText(
       if (!deleted?.has(from)) end(opened, i)
       return
     }
-    const xml = opened?.sectPrXml ?? (from == null && genXml ? sectPrOf(genXml) : '')
-    if (!isBlock || !xml) return
-    if (!read.has(node)) read.set(node, sectionFromSectPr(xml, 0, 0, file))
+    const xml = opened?.sectPrXml ?? (from == null ? genXml : null)
+    if (!isBlock || !xml?.includes('<w:sectPr')) return
+    if (!read.has(node)) read.set(node, sectionFromSectPr(sectPrOf(xml), 0, 0, file))
     end({ ...read.get(node)!, lastBlockIndex: --made, pendingBreak: true }, i)
+    next = cut?.next
   })
   if (saved.length) end(saved.at(-1)!, Math.max(doc.childCount - 1, first))
   return out
@@ -73,12 +92,40 @@ export function sectionAt(list: readonly SectionInText[], place: number): number
   return i >= 0 ? i : Math.max(list.length - 1, 0)
 }
 
+const breakXml = (sectPrXml: string) => `<w:p><w:pPr>${sectPrXml}</w:pPr></w:p>`
+const posAt = (doc: PmNode, place: number) =>
+  doc.children.slice(0, place).reduce((at, node) => at + node.nodeSize, 0)
+
 /** writes the properties of a new break's section into its paragraph */
 export function setNewBreak(editor: Editor, { last }: SectionInText, sectPrXml: string): void {
   const { state, view } = editor
-  const pos = state.doc.children.slice(0, last).reduce((at, node) => at + node.nodeSize, 0)
   const attrs = { ...state.doc.child(last).attrs, copyOf: null, genXml: breakXml(sectPrXml) }
-  view.dispatch(state.tr.setNodeMarkup(pos, undefined, attrs))
+  view.dispatch(state.tr.setNodeMarkup(posAt(state.doc, last), undefined, attrs))
 }
 
-export const breakXml = (sectPrXml: string) => `<w:p><w:pPr>${sectPrXml}</w:pPr></w:p>`
+/**
+ * Cuts the section in two with a new break after a block (-1: before the first), or where the
+ * selection ends. The part before it takes the section's properties, as `xmlOf` gives them.
+ */
+export function insertNewBreak(
+  editor: Editor,
+  list: readonly SectionInText[],
+  xmlOf: (section: SectionInText) => string,
+  next: SectionCut['next'],
+  after?: number,
+): boolean {
+  const { doc, selection } = editor.state
+  const section = list[sectionAt(list, after === undefined ? selection.$to.index(0) : after + 1)]
+  if (!section) return false
+  const attrs = {
+    blockType: 'passthrough',
+    label: 'Section break paragraph',
+    previewText: '',
+    genXml: breakXml(sectPrOf(xmlOf(section))),
+    cut: { next },
+  }
+  const content = { type: 'docProtected', attrs }
+  if (after === undefined) return insertBlock(editor, content) !== null
+  const at = posAt(doc, after + 1)
+  return editor.commands.insertContentAt(at, content, { updateSelection: false })
+}

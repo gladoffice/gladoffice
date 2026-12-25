@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { SectionInfo, HeaderFooter } from '@gladoffice/docx-engine'
-import { liveSections, type BlockBox } from '@gladoffice/docs-core/pagination'
+import { sectionsInText } from '@gladoffice/docs-core/editor/sections-in-text'
 import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
 import { type HfSectionState, resolveHf, hfLinked, hfCommit, withHfLink } from './hf-sections'
 import type { HfView } from './doc-state'
@@ -33,32 +33,18 @@ export function createDocumentHf(
   late: StoreUndo,
 ) {
   const { editor } = ed
-  const {
-    setSectionHfEdits,
-    t,
-    hfEditorRef,
-    setHfLinks,
-    setSections,
-    setSection,
-    setSectionDirty,
-    setSectionsDirty,
-    host,
-    scrollContainerRef,
-    setZoom,
-  } = st
+  const { setSectionHfEdits, t, hfEditorRef, setHfLinks, host, scrollContainerRef, setZoom } = st
   const { dirtyRef, forceRender } = panels
   const hfSectionsMemoRef: { current: SectionInfo[] | null } = { current: null }
 
+  const textSections = () =>
+    sectionsInText(editor.state.doc, st.sections, st.doc?.parsed, panels.delSectBreaks)
+
   const hfSections = $derived.by(() => {
-    void [editor, st.sections, panels.delSectBreaks, st.docVersion]
+    void [editor, st.sections, st.doc, panels.delSectBreaks, st.docVersion]
     return (() => {
-      if (!editor || st.sections.length <= 1) return st.sections
-      const present: Array<{ docxIndex: number }> = []
-      editor.state.doc.forEach((node) => {
-        const di = node.attrs?.docxIndex
-        if (typeof di === 'number') present.push({ docxIndex: di })
-      })
-      const next = liveSections(st.sections, present as BlockBox[], undefined, panels.delSectBreaks)
+      if (!editor) return st.sections
+      const next = textSections().map(({ info }) => info)
       // every transaction re-runs this memo, and a streaming open appends a
       // chunk per frame: a fresh array per chunk re-ran the pagination effect
       // (a synchronous whole-document pass each) for every chunk. Unchanged
@@ -70,6 +56,18 @@ export function createDocumentHf(
       // docVersion: the doc identity is what changes, and it is not a React value
     })()
   })
+
+  const caretSection = $derived(hfSections[st.activeSection]?.settings ?? st.section)
+
+  /** the section of a page with the caret on it, by its section's end; the pages do not know the
+   *  part before a new break yet */
+  const sectionOnPage = (end?: number): number =>
+    hfSections[st.activeSection]?.pendingBreak
+      ? st.activeSection
+      : Math.max(
+          0,
+          hfSections.findIndex((s) => s.lastBlockIndex === end),
+        )
 
   const hfState = $derived.by<HfSectionState>(() => {
     void [hfSections, st.sectionHfEdits, st.hfLinks, st.header, st.footer, st.hfVariants, st.doc]
@@ -169,20 +167,10 @@ export function createDocumentHf(
   }
 
   const setHfDistance = (si: number, kind: 'header' | 'footer', twips: number) => {
-    // `si` indexes the live list; the saved list (what the save rewrites) is matched by its break paragraph
-    const live = hfSections[si]
-    const saved = live ? st.sections.findIndex((s) => s.lastBlockIndex === live.lastBlockIndex) : -1
-    const cur = (saved >= 0 ? st.sections[saved].settings : undefined) ?? st.section
+    const cur = hfSections[si]?.settings
     if (!cur) return
-    const next = { ...cur, [kind === 'header' ? 'headerDist' : 'footerDist']: twips }
-    late.withStoreUndo(() => {
-      if (saved >= 0)
-        setSections((prev) => prev.map((s, i) => (i === saved ? { ...s, settings: next } : s)))
-      if (st.sections.length <= 1 || saved < 0 || saved === st.sections.length - 1) {
-        setSection(next)
-        setSectionDirty(true)
-      } else setSectionsDirty((d) => (d.includes(saved) ? d : [...d, saved]))
-    })
+    const settings = { ...cur, [kind === 'header' ? 'headerDist' : 'footerDist']: twips }
+    late.withStoreUndo(() => late.pageSetup().set(si, { settings }))
   }
 
   $effect(() => {
@@ -300,6 +288,12 @@ export function createDocumentHf(
   return {
     get hfSections() {
       return hfSections
+    },
+    /** the sections with their places in the text as it is now */
+    textSections,
+    sectionOnPage,
+    get caretSection() {
+      return caretSection
     },
     get hfState() {
       return hfState

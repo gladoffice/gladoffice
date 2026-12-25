@@ -33,10 +33,9 @@ import { CliError, EXIT } from '../result'
 import { headingLevelOf } from '@gladoffice/docs-core/editor/headings'
 import { heldMarks } from '@gladoffice/docs-core/ai/held-marks'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
-import { applySectionEdits, hfState } from './docx-sections'
+import { sectionSave } from './docx-sections'
 import {
   hfFromPart,
-  hfSaveOptions,
   trailingTitlePg,
   type HfDocStrips,
 } from '@gladoffice/docs-core/editor/hf-sections'
@@ -297,11 +296,10 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   const { side, parsed } = doc
   const { pmDocToSavePlan } = doc.mods.convert
   const plan = pmDocToSavePlan(pmJson as never, parsed.blocks, undefined, side.comments)
-  const sectionEdits = applySectionEdits(doc, plan)
+  const sectionEdits = sectionSave(doc, plan)
   const options: SaveOptions = {
     ...sectionEdits.options,
     numbering: savedNumbering(doc, pmJson),
-    ...hfSaveOptions(hfState(doc)),
     titlePg: side.titlePgDirty ? side.titlePg : undefined,
     evenAndOddHeaders: side.evenOddHfDirty ? side.evenOddHf : undefined,
     comments: side.commentsDirty ? side.comments : undefined,

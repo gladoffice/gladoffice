@@ -64,8 +64,9 @@ export interface AiPageSetupAccess {
   current(index: number): SectionInfo | undefined
   /** returns an error message, or null on success */
   set(index: number, resolved: ResolvedPageSetup): string | null
-  /** insert a section break after a top-level block (-1 = before the first block) */
-  insertBreak(type: SectionBreakType, afterBlockIndex: number): string | null
+  /** insert a section break after a top-level block (-1 = before the first block), or without
+   *  one where the selection ends */
+  insertBreak(type: SectionBreakType, afterBlockIndex?: number): string | null
 }
 
 export const PAPER_SIZES: ReadonlyArray<{ name: string; w: number; h: number }> = [

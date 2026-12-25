@@ -71,7 +71,6 @@ vi.mock('../src/renderer/document-controller.svelte', async (original) => {
 
 /** what each setting without a value becomes; one with a value is made anew, or turned round */
 const SETTING: Partial<Record<(typeof DOCUMENT_SETTINGS)[number], unknown>> = {
-  trailingStartType: 'oddPage',
   pageColor: 'FFEE00',
   header: { text: 'Top' },
   footer: { text: 'Foot' },

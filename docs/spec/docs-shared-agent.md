@@ -828,6 +828,16 @@ already has its own part changes nothing`; all three in
   from the last section's first-page flag, the one `off` and the save switch, as Word's
   Header & Footer tab shows the current section's (not the first flag anywhere in the
   document; `hf-sections.ts` `trailingTitlePg`).
+  The part before a new section break shows the header and footer of the part after it, as both
+  were one section (`hf-sections.ts`, `homeOf`), and an edit of either is kept with the section
+  that stays, so it outlives the break. The save writes what Word writes: the first part names
+  the header, the next is linked to it, and an untouched header part keeps its bytes. Tests:
+  `apps/docs/tests/section-break-header.test.ts`
+  (`a header typed before or after the break was made is in both parts and in the file`,
+  `a break in a relinked section brings no old header back`,
+  `the header typed in a new document stays when the break is deleted`,
+  `an untouched header part keeps its bytes when its section is cut`,
+  `a watermark set beside a new break stands in both parts`).
 - **Pictures** (2026-12-09, third step). `set_header_footer` takes `image` (an http(s) or
   data: URL in the app; also a local path in `docs apply`): the picture is added as its
   own line at the end of the strip (`align` places it), scaled to at most 48 pt high

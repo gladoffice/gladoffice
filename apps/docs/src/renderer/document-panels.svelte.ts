@@ -23,6 +23,8 @@ const TABLE_GRIDLINES_KEY = 'gladoffice.docs.tableGridlines'
 /** what this state reads from parts of the controller created after it, read on use */
 interface DocumentPanelsLate {
   readonly editor: Editor
+  /** the page setup of the caret's section */
+  readonly caretSection: DocumentState['section']
   readonly shownHeader: ReturnType<typeof resolveHf>['value']
   readonly shownFooter: ReturnType<typeof resolveHf>['value']
   readonly lastPageIdx: number
@@ -375,13 +377,14 @@ export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate
       })
   })
 
-  const tableSection = $derived(st.sections[st.activeSection]?.settings ?? st.section)
-
   const tableSectionWidthPx = $derived(
-    tableSection
+    late.caretSection
       ? Math.max(
           1,
-          (tableSection.pageWidth - tableSection.marginLeft - tableSection.marginRight) / 15,
+          (late.caretSection.pageWidth -
+            late.caretSection.marginLeft -
+            late.caretSection.marginRight) /
+            15,
         )
       : 624,
   )
@@ -497,6 +500,9 @@ export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate
     },
     get toggleTableGridlines() {
       return toggleTableGridlines
+    },
+    get caretSection() {
+      return late.caretSection
     },
     get tableSectionWidthPx() {
       return tableSectionWidthPx

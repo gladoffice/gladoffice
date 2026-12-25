@@ -416,18 +416,7 @@ export function headerFooterAccess(doc: OpenDocument): AiHeaderFooterAccess {
   return {
     read: () => headerFooterState(doc),
     texts: () => doc.mods.hfAccess.hfTexts(hfStore(doc)),
-    set(req) {
-      const { side } = doc
-      const before = { ...side }
-      const error = doc.mods.hfAccess.setHf(hfStore(doc), req)
-      if (error) return error
-      // a break this batch inserted has no block in the file the save can key a part by
-      // (hfState gives it a negative index)
-      const keys = [...Object.keys(side.hfEdits), ...Object.keys(side.hfLinks)]
-      if (!keys.some((key) => key.startsWith('-'))) return null
-      Object.assign(side, before)
-      return 'that section break is new: apply it, then set its header or footer'
-    },
+    set: (req) => doc.mods.hfAccess.setHf(hfStore(doc), req),
   }
 }
 

@@ -5,6 +5,7 @@ import type { DocsHost } from '../web/host'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import { TextSelection } from '@tiptap/pm/state'
 import { type Block } from '@gladoffice/docx-engine'
+import type { AiPageSetupAccess } from '@gladoffice/docs-core/ai/page-setup'
 import { type MarginHandlers } from '@gladoffice/docs-core/editor/margin-annotations'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import {
@@ -41,6 +42,8 @@ export interface StoreUndo {
   withStoreUndo(change: () => void): void
   /** runs one that the next edit of the text belongs to, as part of that edit's undo step */
   withNextEdit<T>(change: () => T): T
+  /** the sections as they are now: read it again for each change */
+  pageSetup(): AiPageSetupAccess
 }
 /**
  * One open document's state and actions. The parts live in document-*.svelte.ts and are
@@ -86,6 +89,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const panels = createDocumentPanels(st, {
     get editor() {
       return editor
+    },
+    get caretSection() {
+      return hf.caretSection
     },
     get shownHeader() {
       return hf.shownHeader
@@ -135,6 +141,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const late: StoreUndo = {
     withStoreUndo: (change) => agent.withStoreUndo(change),
     withNextEdit: (change) => agent.withNextEdit(change),
+    pageSetup: () => agent.agentStores.read().pageSetup!,
   }
   const ed = createDocumentEditor(options, panels, st, {
     ...late,
@@ -154,7 +161,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
   })
   const { fileCtxRef, save } = file
 
-  const sect = createDocumentSections(st, ed, panels, file, late)
+  const sect = createDocumentSections(st, ed, panels, file, late, hf)
   const { numberingCtxRef, setListDialog, pgNumTargetIsCurrent } = sect
 
   const actions = createDocumentActions(options, file, panels, st, ed, late)
@@ -216,7 +223,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
   )
   const { hfSectionLabel } = events
 
-  const agent = createDocumentStylesAgent(options, st, panels, ed, file, actions, hf)
+  const agent = createDocumentStylesAgent(options, st, panels, ed, file, actions)
   const { ribbonStylesRef, launchAgent } = agent
 
   const ribbon = createDocumentRibbonActions(
@@ -268,6 +275,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
     get aiAvailable() {
       return !!options.aiAvailable?.()
+    },
+    get sections() {
+      return hf.hfSections
     },
     get paginationContext() {
       return layout.paginationContext

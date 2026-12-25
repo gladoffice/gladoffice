@@ -339,7 +339,7 @@
       onOpenLink={(href) => vm.openLink(href)}
       section={vm.section}
       canvasTop={vm.canvasTop}
-      sections={vm.sections}
+      sections={vm.savedSections}
       mirrorMargins={vm.mirrorMargins}
       delSectBreaks={vm.delSectBreaks}
       hfParts={vm.doc.parsed.hfParts ?? {}}

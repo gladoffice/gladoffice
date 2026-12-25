@@ -132,7 +132,7 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   }
   if (req.linkToPrevious !== undefined) {
     const next = withHfLink(state, si, kind, view, req.linkToPrevious)
-    if (!next) return 'linkToPrevious needs a section after the first'
+    if (!next) return 'linkToPrevious needs a section after the first, between breaks that are saved'
     state = { ...state, ...next }
   }
   if (req.text === undefined && !req.picture) {

@@ -1,16 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import {
-  applySectionSettings,
-  applyTitlePg,
-  applyPageNumType,
-  type SectionInfo,
-  DEFAULT_SECTION,
-  applySectionStartType,
-  type CustomNumberingLevel,
-  type NumberingDef,
-} from '@gladoffice/docx-engine'
-import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
+import type { CustomNumberingLevel, NumberingDef } from '@gladoffice/docx-engine'
+import type { SectionBreakType } from '@gladoffice/docs-core/ai/page-setup'
 import {
   type NumberingContext,
   createCustomListDef as createCustomListDefImpl,
@@ -32,13 +23,13 @@ import {
 import { untrack } from 'svelte'
 import { dateLang } from '@gladoffice/docs-core/editor/hf-text'
 import { dateResult } from '@gladoffice/docs-core/editor/date-field'
-import { insertBlock } from '@gladoffice/docs-core/editor/place'
 import { insertInlineField } from './inline-field-actions'
 import type { Mark as PmMark } from '@tiptap/pm/model'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import type { DocumentState } from './document-state.svelte'
 import { fieldMarks } from '@gladoffice/docs-core/editor/field-codes'
 import type { DocumentEditor } from './document-editor.svelte'
+import type { DocumentHf } from './document-hf.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentFile } from './document-file.svelte'
 import type { StoreUndo } from './document-controller.svelte'
@@ -53,113 +44,21 @@ export function createDocumentSections(
   panels: DocumentPanels,
   file: DocumentFile,
   late: StoreUndo,
+  hf: DocumentHf,
 ) {
-  const {
-    setSections,
-    setTrailingStartType,
-    setSectionsDirty,
-    t,
-    setStatus,
-    setPendingNumbering,
-    hfEditorRef,
-    setPgNumModal,
-    setPgNumEdit,
-    setPgNumDirtySections,
-  } = st
+  const { t, setStatus, setPendingNumbering, hfEditorRef, setPgNumModal } = st
   const { editor } = ed
   const { setStyleUpserts, editorRef } = panels
-  const effectiveSectPrXml = (idx: number): string | null => {
-    const sec = st.sections[idx]
-    if (!sec) return null
-    if (sec.pendingBreak) return sec.sectPrXml
-    const isLast = idx === st.sections.length - 1
-    let xml = sec.sectPrXml
-    if (isLast ? st.sectionDirty : st.sectionsDirty.includes(idx)) {
-      xml = applySectionSettings(xml, (isLast && st.section) || sec.settings)
-      xml = applyTitlePg(xml, isLast ? st.titlePg : sec.titlePg)
-    } else if (isLast && st.titlePgDirty) {
-      xml = applyTitlePg(xml, st.titlePg)
+  const insertSectionBreak = (type: SectionBreakType) => {
+    if (!st.doc || late.pageSetup().insertBreak(type)) return
+    const labels: Record<SectionBreakType, string> = {
+      nextPage: t('appBreakNextPage'),
+      continuous: t('appBreakContinuous'),
+      evenPage: t('appBreakEvenPage'),
+      oddPage: t('appBreakOddPage'),
     }
-    if (isLast ? st.pgNumEdit !== null : st.pgNumDirtySections.includes(idx)) {
-      const pg = isLast ? st.pgNumEdit : { fmt: sec.pageNumberFmt, start: sec.pageNumberStart }
-      xml = applyPageNumType(xml, pg?.fmt, pg?.start)
-    }
-    return xml
+    setStatus(t('appSectionBreakInserted', { type: labels[type] }))
   }
-
-  const insertSectionBreak = $derived.by(() => {
-    void [
-      editor,
-      st.doc,
-      st.sections,
-      st.activeSection,
-      st.section,
-      st.sectionDirty,
-      st.sectionsDirty,
-      st.titlePg,
-      st.titlePgDirty,
-      st.pgNumEdit,
-      st.pgNumDirtySections,
-    ]
-    return (type: SectionInfo['startType']) => {
-      if (!editor || !st.doc) return
-      const live = st.sections
-      // the break goes to the selection's end (insertBlock), which may not be where the caret is
-      const { doc, selection } = editor.state
-      const targetSection = sectionIndexAtBlock(doc, live, selection.$to.indexAfter(0) - 1)
-      const target = live[targetSection]
-      const sectPrCopy =
-        effectiveSectPrXml(targetSection) ||
-        applySectionSettings(
-          '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>',
-          st.section ?? st.sections[0]?.settings ?? DEFAULT_SECTION,
-        )
-      const genXml = `<w:p><w:pPr>${sectPrCopy}</w:pPr></w:p>`
-      // an unsaved section's sectPr lives in its own break paragraph: write the
-      // type there before the copy goes in (the copy carries the same XML)
-      const pendingXml = target?.pendingBreak ? applySectionStartType(target.sectPrXml, type) : null
-      if (pendingXml) patchPendingSectPr(editor, live, targetSection, pendingXml)
-      const chain = editor.chain().focus()
-      // the paragraph and the type written above are one undo step
-      if (pendingXml) chain.setMeta('appendedTransaction', editor.state.tr)
-      const content = {
-        type: 'docProtected',
-        attrs: {
-          blockType: 'passthrough',
-          label: 'Section break paragraph',
-          previewText: '',
-          genXml,
-        },
-      }
-      insertBlock(editor, content, undefined, chain)
-      // the section after the break is terminated by the "original current section sectPr",
-      // whose w:type decides how the new section starts: always write the chosen type back
-      // (including a nextPage reset, so a leftover continuous from the original section doesn't linger)
-      if (pendingXml) {
-        setSections((prev) =>
-          prev.map((s, i) =>
-            i === targetSection ? { ...s, startType: type, sectPrXml: pendingXml } : s,
-          ),
-        )
-      } else if (live.length === 0 || targetSection === live.length - 1) {
-        setTrailingStartType(type)
-      } else {
-        setSections((prev) =>
-          prev.map((s, i) => (i === targetSection ? { ...s, startType: type } : s)),
-        )
-        setSectionsDirty((d) => (d.includes(targetSection) ? d : [...d, targetSection]))
-      }
-      const labels: Record<SectionInfo['startType'], string> = {
-        nextPage: t('appBreakNextPage'),
-        continuous: t('appBreakContinuous'),
-        evenPage: t('appBreakEvenPage'),
-        oddPage: t('appBreakOddPage'),
-        // parse-only start type (single-column: acts like next page); the UI never inserts it
-        nextColumn: t('appBreakNextPage'),
-      }
-      setStatus(t('appSectionBreakInserted', { type: labels[type] }))
-    }
-  })
 
   const numIdFloorRef = { current: 0 }
 
@@ -412,7 +311,7 @@ export function createDocumentSections(
       !!st.pgNumTarget &&
       !st.disposed &&
       st.doc?.parsed === st.pgNumTarget.owner &&
-      st.sections[st.pgNumTarget.index] === st.pgNumTarget.section &&
+      hf.hfSections[st.pgNumTarget.index] === st.pgNumTarget.section &&
       !st.readMode &&
       !file.isProtected &&
       !editor.isDestroyed &&
@@ -421,16 +320,16 @@ export function createDocumentSections(
     )
   }
   const openPgNumModal = $derived.by(() => {
-    void [st.sections, st.activeSection, st.hfEditing]
+    void [hf.hfSections, st.activeSection, st.hfEditing]
     return () => {
       const sub = getActiveSubEditor()
       const index = Math.min(
         st.hfEditing && sub === hfEditorRef.current?.editor
           ? st.hfEditing.section
           : st.activeSection,
-        st.sections.length - 1,
+        hf.hfSections.length - 1,
       )
-      const sec = st.sections[index]
+      const sec = hf.hfSections[index]
       if (!st.doc || !sec) return
       st.pgNumTarget = { owner: st.doc.parsed, section: sec, index }
       if (!pgNumTargetIsCurrent()) {
@@ -445,7 +344,7 @@ export function createDocumentSections(
   })
 
   const applyPgNumFormat = $derived.by(() => {
-    void [st.pgNumModal, st.sections, st.pgNumTarget]
+    void [st.pgNumModal, hf.hfSections, st.pgNumTarget]
     return () => {
       if (!st.pgNumModal || !st.pgNumTarget || !pgNumTargetIsCurrent()) return
       const fmt = st.pgNumModal.fmt === 'decimal' ? undefined : st.pgNumModal.fmt
@@ -453,33 +352,19 @@ export function createDocumentSections(
         st.pgNumModal.start.trim() === ''
           ? undefined
           : Math.max(0, parseInt(st.pgNumModal.start, 10) || 0)
-      const idx = st.pgNumTarget.index
-      late.withStoreUndo(() => {
-        if (idx >= 0) {
-          setSections((prev) =>
-            prev.map((s, i) =>
-              i === idx ? { ...s, pageNumberFmt: fmt, pageNumberStart: start } : s,
-            ),
-          )
-        }
-        if (idx < 0 || idx === st.sections.length - 1) {
-          setPgNumEdit({
-            ...(fmt !== undefined ? { fmt } : {}),
-            ...(start !== undefined ? { start } : {}),
-          })
-        } else {
-          setPgNumDirtySections((d) => (d.includes(idx) ? d : [...d, idx]))
-        }
-      })
+      const { index, section } = st.pgNumTarget
+      const pgNum = {
+        ...(fmt !== undefined ? { fmt } : {}),
+        ...(start !== undefined ? { start } : {}),
+      }
+      late.withStoreUndo(() => late.pageSetup().set(index, { settings: section.settings, pgNum }))
       setPgNumModal(null)
       setStatus(t('appPgNumFormatSet'))
     }
   })
 
   return {
-    get insertSectionBreak() {
-      return insertSectionBreak
-    },
+    insertSectionBreak,
     numberingCtxRef,
     get createCustomListDef() {
       return createCustomListDef
