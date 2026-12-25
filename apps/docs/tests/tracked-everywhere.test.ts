@@ -236,6 +236,39 @@ it('a place the session has edited keeps its changes and the edit, and is named'
   expect(controller.doc!.parsed.changesOutsideBody).toEqual({ header: 2 })
 })
 
+it.each([
+  ['accept', 'new'],
+  ['reject', 'old'],
+] as const)(
+  '%s all settles a nested table that was typed into after another beside it was deleted',
+  async (action, word) => {
+    const both = /<w:tr>.*?<\/w:tr>/.exec(PLACES['nested table']!.bodyXml.split('<w:tbl>')[2]!)![0]
+    const table = (cells: string) =>
+      `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid><w:tr>${cells}</w:tr></w:tbl>`
+    const plain = `<w:tc>${PLAIN}</w:tc>`
+    const tracked = both.slice('<w:tr>'.length, -'</w:tr>'.length)
+    const other = tracked.replace('Kept', 'Other')
+    const { controller, parts, all } = await open('nested table', () => ({
+      bodyXml:
+        table(
+          `<w:tc>${table(other + plain)}${PLAIN}${table(tracked + plain)}<w:p/></w:tc>${plain}`,
+        ) + PLAIN,
+    }))
+    const { state, view } = controller.editor
+    const at: number[] = []
+    state.doc.descendants((node, pos) => void (node.type.name === 'docNestedTable' && at.push(pos)))
+    // as its node view commits a cell typed in
+    const model = structuredClone(state.doc.nodeAt(at[1]!)!.attrs.model)
+    Object.assign(model.rows[0][1], { paras: ['Typed'], richParas: undefined })
+    view.dispatch(state.tr.setNodeAttribute(at[1]!, 'model', model).delete(at[0]!, at[0]! + 1))
+    await all(action)
+    const after = await parts()
+    expect(pending(after)).toEqual([])
+    expect(words(after)).toEqual([word])
+    expect(after['word/document.xml']).toContain('Typed')
+  },
+)
+
 it('the settled file is compressed as the opened one was', async () => {
   const long = PLAIN.repeat(2000)
   const bytes = new Uint8Array(await buildDocx({ ...PLACES.header, bodyXml: long }))

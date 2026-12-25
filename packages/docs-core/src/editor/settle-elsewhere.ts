@@ -61,7 +61,13 @@ function pairsOf(old: Node, next?: Node): Pair[] {
   ]
 }
 
-/** the pair of each node the session holds: at its place and as opened, as opened, the next of its type */
+const cellsOf = (table: Node): string[] =>
+  table.attrs.model?.rows.flat().map((cell: unknown) => JSON.stringify(cell)) ?? []
+
+/**
+ * The pair of each node the session holds: at its place and as opened, as opened, the next of its
+ * type; for a nested table the one it shares most cells with, as one with changes takes no typing.
+ */
 function pairsFor(nodes: Node[], pairs: Pair[]): (Pair | undefined)[] {
   const key = (node: Node) => node.type.name + JSON.stringify(node.attrs)
   const live = nodes.map(key)
@@ -76,7 +82,12 @@ function pairsFor(nodes: Node[], pairs: Pair[]): (Pair | undefined)[] {
     if (found[i]) free.delete(found[i])
   }
   live.forEach((is, i) => take(i, (_, opened) => opened === is))
-  nodes.forEach(({ type }, i) => take(i, ({ old }) => old.type === type))
+  nodes.forEach((node, i) => {
+    const cells = found[i] ? [] : cellsOf(node)
+    const shares = ({ old }: Pair) => cellsOf(old).filter((cell) => cells.includes(cell)).length
+    const most = cells.length && Math.max(...[...free.keys()].map(shares))
+    take(i, (pair) => pair.old.type === node.type && shares(pair) === most)
+  })
   return found
 }
 
