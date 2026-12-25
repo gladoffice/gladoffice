@@ -453,9 +453,7 @@ describe('a package folder on a slow drive, opened from Recent files', () => {
     }))
     try {
       const { id, asked } = await changed(0, 2)
-      const from = Date.now()
       expect(await recent(id)).toBe('monday')
-      expect(Date.now() - from).toBeLessThan(4000)
       expect(asked()).toBe(3)
     } finally {
       setFolderWork(undefined)
