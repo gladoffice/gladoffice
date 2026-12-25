@@ -233,7 +233,7 @@ describe('an imported SVG keeps no frame, script or remote load', () => {
       `<svg ${SVG}><rect width="1" height="1" mask="${text.slice(text.indexOf('background:') + 11).replaceAll('"', '&quot;')}"/></svg>`,
     ]) {
       const opened = readSvgFile(drawing, 'a.svg')
-      expect(JSON.stringify(opened.warnings)).toMatch(/io\.svg\.(cssStripped|scriptStripped)/)
+      expect(JSON.stringify(opened.warnings)).toMatch(/io\.svg\.(cssStripped|outsideStripped)/)
       expect(serializeSvgFile(opened.project)).not.toContain('x.example')
     }
   })
@@ -268,7 +268,7 @@ describe('an imported SVG keeps no frame, script or remote load', () => {
     const result = sanitizeMarkup(
       `<foreignObject width="9" height="9"><iframe ${XHTML} src="/embed-frame.html#${PAYLOAD}"/><p ${XHTML}>ok</p></foreignObject>`,
     )
-    expect(result.stripped).toBe(true)
+    expect(result.stripped).toEqual(['io.svg.scriptStripped'])
     expect(result.markup).not.toContain('iframe')
     expect(result.markup).toContain('<p xmlns="http://www.w3.org/1999/xhtml">ok</p>')
   })

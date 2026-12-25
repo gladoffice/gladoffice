@@ -370,8 +370,8 @@ frame onto the page`). Dropping them is no stripping: no notice;
     `<image>` or `<feImage>` in a `<pattern>`, a `<symbol>` or other kept markup keeps it the
     same way (`a pattern keeps it too, and says the picture is not loaded`). A drawing with
     such pictures says on opening how many are not loaded, as they show empty. An `<img>`
-    inside a `<foreignObject>` and a `url(…)` in CSS still lose the address, with the notice
-    below;
+    inside a `<foreignObject>`, a `url(…)` in CSS and an address of any
+    other element (a `<use>` of another file) still go, with a notice of their own (below);
   - SMIL stays (`<animate>`, `<animateTransform>`, `<animateMotion>`, `<mpath>`,
     `<set>`), except an animation of `href`, `xlink:href`, `src`, `style` or an event
     attribute, or one whose `values`/`to`/`from`/`by` hold `javascript:` or a remote
@@ -428,7 +428,10 @@ same file`); a `<style>` inside a `<foreignObject>` stays in the file but is nev
     empty `<g>` before it is attached, so the RDF a file keeps and other programs' private
     elements never reach the editor's page (`an import with RDF metadata and a switch
 attaches no metadata or foreign element to the page`, `io/svg-import-safety.test.ts`);
-  - the import says "Scripts and event handlers were removed" when anything went.
+  - the import says "Scripts and event handlers were removed" when anything that runs went,
+    and "Parts of the drawing that load from outside the file, such as a picture named in a
+    style, were removed." for a style or an address that only loads (`that loads from outside
+says so, not that a script went`, `io/svg-save-keeps.test.ts`).
     `<script>` at the top level stays in the file's kept head, never run in the editor
     (owner, option A, 2026-11-24). **View › Run script preview** (enabled when the drawing
     has such a script) plays the saved drawing with its scripts in a dialog whose frame is

@@ -169,6 +169,30 @@ describe("a Save keeps a web picture's address", () => {
     }
   })
 
+  it.each([
+    ['a style', '<rect width="9" height="9" style="background:url(https://x.example/a.png)"/>'],
+    ['a rule', '<style>.a{mask:url(https://x.example/m.svg#m)}</style><rect class="a"/>'],
+    ['kept markup', '<switch><rect style="background:url(https://x.example/a.png)"/></switch>'],
+    [
+      'a picture in a label',
+      '<foreignObject><img xmlns="http://www.w3.org/1999/xhtml" src="https://x.example/a.png"/></foreignObject>',
+    ],
+    ['another drawing', '<use href="https://x.example/a.svg#b"/>'],
+  ])('%s that loads from outside says so, not that a script went', (_, content) => {
+    const { warnings } = open('viewBox="0 0 9 9"', content)
+    expect(warnings).toContainEqual({ key: 'io.svg.outsideStripped' })
+    expect(warnings).not.toContainEqual({ key: 'io.svg.scriptStripped' })
+  })
+
+  it.each([
+    'style="behavior:url(https://x.example/a.htc)"',
+    'style="zoom:expression(alert(1))"',
+    'onclick="alert(1)"',
+  ])('%s that runs is still named as a script', (attribute) => {
+    const { warnings } = open('viewBox="0 0 9 9"', `<rect ${attribute}/>`)
+    expect(warnings).toEqual([{ key: 'io.svg.scriptStripped' }])
+  })
+
   it('an optimized export has the address of a picture in a pattern', async () => {
     const { project } = open(
       'viewBox="0 0 9 9"',
