@@ -14,15 +14,12 @@ import { filterAreaFor, structuralFailure, tableOverlapping } from '../sheet-gat
 import { bringForCommand, filterModelOf } from '../univer-sync/grid-filters'
 import { changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import type { SheetsChrome } from '../../chrome/store.svelte'
-import { LocaleService, type IRange } from '@univerjs/core'
+import { CanceledError, LocaleService, type IRange } from '@univerjs/core'
 import { showToast } from '@gladoffice/ui/toast-bus'
-import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { IAutoFillService } from '@univerjs/sheets'
+import { ISheetClipboardService } from '@univerjs/sheets-ui'
 import { holdToExcelLimits } from '../excel-limits'
-import {
-  collectCellFormulaTexts,
-  lazyFormulaCostSheets,
-  quadraticFormulaError,
-} from '../formula-cost'
+import { collectCellFormulaTexts, formulaRefusal } from '../formula-cost'
 import { iconSetSaveable, cfRuleUnsaveableReason } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import {
   COPY_SHEET_COMMAND,
@@ -63,6 +60,25 @@ interface StructuralListenerDeps {
   readonly setMessage: Dispatch<SetStateAction<string>>
   readonly fullLoadRunning: RefObject<boolean>
   readonly chrome: SheetsChrome
+}
+
+function refused(deps: StructuralListenerDeps, sheetId: string, cells: unknown) {
+  const state = deps.lazyWorkbookRef.current
+  const reason = state && formulaRefusal(state, sheetId, collectCellFormulaTexts(cells))
+  if (reason) deps.setMessage(reason)
+  return !!reason
+}
+
+export function installFormulaGates(deps: StructuralListenerDeps) {
+  const injector = deps.runtime.univer.__getInjector()
+  const hook = { id: 'gladoffice.formula-limits', refusePaste: refused.bind(null, deps) }
+  injector.get(ISheetClipboardService).addClipboardHook(hook)
+  injector.get(IAutoFillService).addHook({
+    id: hook.id,
+    onBeforeSubmit({ subUnitId }, _direction, _type, cells) {
+      if (refused(deps, subUnitId, cells)) throw new CanceledError()
+    },
+  })
 }
 
 export function installStructuralListener(deps: StructuralListenerDeps) {
@@ -111,36 +127,16 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         return
       }
     }
+    if (event.id === 'sheet.command.replace') {
+      const { replacements } = event.params as { replacements: { subUnitId: string }[] }
+      if (replacements.some((item) => refused(deps, item.subUnitId, item))) event.cancel = true
+      return
+    }
     if (event.id === SET_RANGE_VALUES_COMMAND || event.id === SET_RANGE_VALUES_MUTATION) {
-      // Quadratic array-criteria formulas (distinct-count COUNTIF idioms
-      // over 80k+ rows) freeze the main-thread formula engine for
-      // minutes; block them at the edit gate. The AI path is rejected
-      // earlier with a model-facing message — this covers typing, and the
-      // mutation id covers paste/autofill, which apply mutations directly.
-      // Engine-derived mutations (result apply, reference rewrites) carry
-      // fromFormula and only restate formulas that already passed.
       if (options?.fromFormula) return
-      const params = event.params as
-        { subUnitId?: string; value?: unknown; cellValue?: unknown } | undefined
-      const formulas = collectCellFormulaTexts(params?.value ?? params?.cellValue)
-      if (!formulas.every(fitsFormula)) {
-        event.cancel = true
-        setMessage(t('appFormulaTooLong'))
-        return
-      }
-      if (formulas.length > 0) {
-        const subUnitId =
-          params?.subUnitId ?? runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
-        const hostName =
-          state.file.sheets.find((candidate) => candidate.id === subUnitId)?.name ?? ''
-        const costSheets = lazyFormulaCostSheets(state)
-        if (
-          formulas.some((formula) => quadraticFormulaError(formula, hostName, costSheets) !== null)
-        ) {
-          event.cancel = true
-          setMessage(t('appFormulaTooExpensive'))
-        }
-      }
+      const { subUnitId } = event.params as { subUnitId?: string }
+      const id = subUnitId ?? runtime.univerAPI.getActiveWorkbook()!.getActiveSheet().getSheetId()
+      if (refused(deps, id, event.params)) event.cancel = true
       return
     }
     if (CF_RULE_COMMAND_PATTERN.test(event.id)) {

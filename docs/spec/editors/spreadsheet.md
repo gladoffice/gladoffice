@@ -79,8 +79,10 @@ durations display negatives and rounded zero`.
     still hold the rest. Formats inside a cut text go. Undo gives back what was there uncut, a
     CSV field past the limit too. Ops and the CLI refuse it with the cell, as an agent can send
     another; where a replace makes a text too long, the op's answer says it was cut.
-  - A formula over 8,192 characters is not entered, and a header or footer whose parts pass 255
-    together (with `&L`, `&C`, `&R`) is refused: cutting either would change what it means.
+  - A formula over 8,192 characters or too expensive to calculate cancels the whole edit with
+    one message, including a paste, fill, Ctrl+Enter, Replace All or assistant write. The grid,
+    journal, saved file and Undo history stay as they were. A header or footer whose parts pass
+    255 together (with `&L`, `&C`, `&R`) is refused because cutting it would change its meaning.
   - Quoted text over 255 characters in a formula, a defined name or a conditional format is
     written as pieces joined with `&`; one in an array constant, which takes no `&`, stays
     whole. A formula or a name its pieces take past 8,192 is not entered.
@@ -100,6 +102,9 @@ name fits 31 and the workbook saves`, `row height 0 and column width 0 hide, as 
 Undo shows them again`, `a text over 32,767 characters is cut and said, and Undo takes the edit
 back`, `Undo gives back the whole text of a CSV cell past the limit, and it is saved whole`,
   `any sequence of grid operations gives a request the save takes`;
+  (`apps/sheets/tests/refused-formulas.test.ts`) `Fill Down keeps the whole row when a shifted
+formula exceeds 8,192 characters`, `a refused paste leaves the grid, Undo and saved file untouched`,
+  `Replace All refuses every sheet together`;
   (`apps/sheets/tests/save-request-schema.test.ts`) `takes any number of changes, and rows and
 columns only at Excel's limits`, `cuts a PivotTable's captions at 255 characters, never
 half a character, and keeps its items whole`; (`apps/sheets/tests/save-refused.test.ts`) `says the sheet

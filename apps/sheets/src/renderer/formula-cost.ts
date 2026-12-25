@@ -8,8 +8,10 @@
 /// |range|×|criteria| ≈ 7.8e9 comparisons and freezes the app for minutes.
 /// Such formulas are rejected at propose/edit time instead.
 
+import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { deserializeRangeWithSheet, type BaseAstNode } from '@univerjs/engine-formula'
+import { t } from './i18n/locale'
 import { byShape, NODE, nodesOf, parseFormula } from './formula-parser'
 import type { LazyWorkbookState } from './univer-state'
 
@@ -140,6 +142,14 @@ export function collectCellFormulaTexts(payload: unknown, out: string[] = []): s
     if (child && typeof child === 'object') collectCellFormulaTexts(child, out)
   }
   return out
+}
+
+export function formulaRefusal(state: LazyWorkbookState, sheetId: string, formulas: string[]) {
+  if (!formulas.length) return
+  if (!formulas.every(fitsFormula)) return t('appFormulaTooLong')
+  const cost = lazyFormulaCostSheets(state)
+  const host = state.file.sheets.find((sheet) => sheet.id === sheetId)?.name ?? ''
+  if (formulas.some((f) => quadraticFormulaError(f, host, cost))) return t('appFormulaTooExpensive')
 }
 
 /// Model/user-facing guard: null when the formula is fine, otherwise an
