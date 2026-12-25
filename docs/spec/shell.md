@@ -1140,6 +1140,9 @@ window` (`e2e/web/layout.spec.ts`).
   keep the sums of Balanced create rows (6 + 5 at 1366 px, 2026-11-27). A new link
   (`/#/new/<type>`) opens its tab only after that first frame.
   Mounted on its own (the unit tests), Home draws everything at once.
+  The app mounts without waiting for the browser's storage, which another window can hold for
+  seconds; only what is read from it (tabs, Recent files, the AI settings) comes later (`a second
+window opens while the first stores a very large recovery copy`, `e2e/web/multi-tab.spec.ts`).
   On a phone (650 px wide or less) the page's HTML already holds an empty top bar and Home's
   English heading and note (2026-12-10, mobile LCP; docs/perf.md, Heading in the HTML), so
   they paint after the HTML and CSS, before the app's JavaScript has loaded; the app's script

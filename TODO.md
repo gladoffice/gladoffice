@@ -259,7 +259,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - Shell
     - [x] Windows-1250, 1251 and 1253 are not offered as encodings, and long CJK UTF-16 without a byte-order mark reads as binary — done, 10fd4ab0d7
     - [ ] Browser storage: measure the longest hold of a save at 350 MB in Chromium on a quiet machine (aim under 100 ms)
-    - [ ] A second window does not open while a very large recovery copy is written, as the shell waits for the AI settings migration before mounting (apps/web/src/main.ts)
     - [ ] A window of dev.4 still open drops the value 'opened' from a recovery copy, so restoring such a copy of a newer file there saves without asking
     - [ ] Folder save: after a crash or a failed removal, leftover plainly named files can still block saves
   - AI
