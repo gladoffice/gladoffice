@@ -223,6 +223,8 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
     controller: AbortController
     reporter?: ((progress: AgentProgress) => void) | undefined
     reader: Reader
+    /** Whose turns its calls count: a named reader's go on from run to run. */
+    turns: string
     /** refusals since the run's last edit, each after another change, and the count then */
     refused: number
     refusedAt?: number | undefined
@@ -256,11 +258,17 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
     if (readers.size > MAX_READERS) readers.delete(readers.keys().next().value!)
     return known
   }
-  const turnOf = (runId: string, { turn }: AgentToolCall) =>
-    turn === undefined ? undefined : `${runId} ${turn}`
+  const turnOf = (turns: string, { turn }: Pick<AgentToolCall, 'turn'>) =>
+    turn === undefined ? undefined : `${turns} ${turn}`
   /** What the model that wrote a call of `turn` knew; a call without a turn is a turn of its own. */
   const lookOf = ({ look, next }: Reader, turn: string | undefined) =>
     next && (turn === undefined || next.turn !== turn) ? next : look
+  /** The look of a call, taken as it arrives: what is answered while it waits, its writer did not know. */
+  const arrived = (reader: Reader, turn: string | undefined) => {
+    const given = lookOf(reader, turn)
+    if (given && reader.look?.count !== given.count) reader.look = given
+    return reader.look
+  }
   const count = () => host.edits().count
   const lookNow = (): Look => ({ count: count(), content: host.content?.() })
   /**
@@ -373,6 +381,8 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         const entries = catalog(selection)
         const at = lookNow()
         const reader = readerOf(request)
+        const turn = turnOf(request.reader ?? '', request)
+        if (!request.unseen) arrived(reader, turn)
         const context: AgentContext = {
           manifest: {
             domain: host.domain,
@@ -386,7 +396,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
             (request.unseen ? '' : news(reader, at, true).words) + (await host.document(selection)),
           selection: id && selection !== null ? { id, summary: host.summarize(selection) } : null,
         }
-        if (!request.unseen) reader.next = { ...at, turn: undefined }
+        if (!request.unseen) reader.next = { ...at, turn }
         return ok(context)
       } catch (error) {
         return failure(error)
@@ -417,6 +427,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         commit: (write) => write(),
         ifAlone: () => false,
         reader: readerOf(request),
+        turns: request.reader ?? runId,
         refused: 0,
       }
       active = run
@@ -428,11 +439,8 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
       const run = active
       if (!run || run.id !== runId) return Promise.resolve(fail('stale', 'The run has ended.'))
       const { reader } = run
-      const turn = turnOf(runId, call)
-      // read as the call arrives: an answer given while it waits was not known to its writer
-      const given = lookOf(reader, turn)
-      if (given && reader.look?.count !== given.count) reader.look = given
-      const { look } = reader
+      const turn = turnOf(run.turns, call)
+      const look = arrived(reader, turn)
       return serialized(async (): Promise<Reply<ToolExecution>> => {
         if (disposed) return closed()
         if (run.signal.aborted || active !== run) return fail('stale', 'The run was stopped.')
@@ -528,7 +536,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         if (!entry?.destructive || call.inputError || (entry.effect === 'edit' && !editable()))
           return ok(null)
         // execute refuses it: nothing to ask about
-        const look = run && lookOf(run.reader, turnOf(runId, call))
+        const look = run && lookOf(run.reader, turnOf(run.turns, call))
         if (run && entry.effect === 'edit' && look?.count !== count()) return ok(null)
         return ok(await entry.destructive(structuredClone(call.input), runId))
       } catch {

@@ -28,6 +28,9 @@ import {
   type WorkspaceControlHost,
 } from '../src/control'
 import { ASSISTANT_GUIDE } from '../src/assistant-guide'
+import { createAgentSurface } from '@gladoffice/platform/agent-surface'
+import { documentEdits } from '@gladoffice/platform/document-edits'
+import { lazyAgentSurface } from '@gladoffice/platform/lazy-agent-surface'
 
 const library = join(import.meta.dirname, '../../../packages/music-library/library')
 const libraryFiles = new LibraryFiles(
@@ -930,6 +933,7 @@ describe('workspace control', () => {
     expect(surfaces.get('b')!.inspect).toHaveBeenCalledWith({
       outside: true,
       reader: vi.mocked(surfaces.get('b')!.beginRun).mock.calls[0]![0].reader,
+      turn: 1,
     })
   })
 
@@ -1006,6 +1010,109 @@ describe('workspace control', () => {
     ended()
     value(await bridge.call('tab_execute', call))
     expect(b.beginRun).toHaveBeenCalledTimes(3)
+  })
+
+  describe('tab_inspect is a look, as a read tool is (agent-rpc.md, Places)', () => {
+    /** Tab b with the real gate, over a text the person and the AIs add words to. */
+    function gated() {
+      const made = setup()
+      const edits = documentEdits({ onEdit() {}, onDirty() {} })
+      const words = ['start']
+      const add = (word: string) => {
+        words.push(word)
+        edits.changed(word)
+      }
+      const tool = (name: string) => ({ name, description: name, inputSchema: {} })
+      const load = async () =>
+        createAgentSurface<string>({
+          domain: 'text',
+          systemPrompt: () => '',
+          tools: () => [
+            { tool: tool('read'), effect: 'read' },
+            { tool: tool('append'), effect: 'edit' },
+          ],
+          edits: () => edits,
+          selection: () => null,
+          summarize: (selection) => selection,
+          document: () => words.join(' '),
+          execute({ name }, run) {
+            if (name === 'append') run.commit(() => add('AI'))
+            return { output: words.join(' '), summary: '', mutated: name === 'append' }
+          },
+          undoRun: () => 'gone',
+        })
+      // as most editors hand it over
+      made.surfaces.set('b', lazyAgentSurface(load))
+      return { ...made, words, add }
+    }
+    const inspect = { tabId: 'b' }
+    const append = { tabId: 'b', tool: 'append', input: {} }
+
+    it('an edit written in the turn of a tab_inspect does not pass by its answer', async () => {
+      for (const caller of [{ caller: 'dock', tabId: 'a' }, { caller: 'home' }] as const) {
+        const { host, words, add } = gated()
+        const control = createWorkspaceControl(host, caller)
+        const call = (name: string, input: object, turn: number) =>
+          control.call(name, input, { turn })
+        // never looked before: the answer is not known yet
+        value(await call('tab_inspect', inspect, 1))
+        expect(await call('tab_execute', append, 1)).toMatchObject({ ok: false, code: 'stale' })
+        value(await call('tab_execute', append, 2))
+        add('typed')
+        value(await call('tab_inspect', inspect, 3))
+        expect(await call('tab_execute', append, 3)).toMatchObject({ ok: false, code: 'stale' })
+        // nor in another run of the same turn
+        value(await call('tab_end_run', inspect, 3))
+        expect(await call('tab_execute', append, 3)).toMatchObject({ ok: false, code: 'stale' })
+        expect(words).toEqual(['start', 'AI', 'typed'])
+        value(await call('tab_execute', append, 4))
+        // what an earlier turn was shown stays known beside a second look
+        value(await call('tab_inspect', inspect, 5))
+        value(await call('tab_inspect', inspect, 6))
+        value(await call('tab_execute', append, 6))
+      }
+    })
+
+    it('a read of a run that ended does not open the next run in its own turn', async () => {
+      const { host, add } = gated()
+      const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+      value(await dock.call('tab_inspect', inspect, { turn: 1 }))
+      value(await dock.call('tab_execute', append, { turn: 2 }))
+      add('typed')
+      value(await dock.call('tab_execute', { ...append, tool: 'read' }, { turn: 3 }))
+      value(await dock.call('tab_end_run', inspect, { turn: 3 }))
+      expect(await dock.call('tab_execute', append, { turn: 3 })).toMatchObject({ code: 'stale' })
+      value(await dock.call('tab_execute', append, { turn: 4 }))
+    })
+
+    it("tab_inspect in an outside agent's held run opens the gate for its next call", async () => {
+      const { host, add } = gated()
+      const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+      value(await bridge.call('tab_inspect', inspect))
+      value(await bridge.call('tab_execute', append))
+      add('typed')
+      expect(await bridge.call('tab_execute', append)).toMatchObject({ code: 'stale' })
+      value(await bridge.call('tab_inspect', inspect))
+      value(await bridge.call('tab_execute', append))
+    })
+
+    it('an edit an outside agent sends together with a tab_inspect waits for its answer', async () => {
+      for (const held of [false, true]) {
+        const { host, words, add } = gated()
+        const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+        value(await bridge.call('tab_inspect', inspect))
+        if (held) value(await bridge.call('tab_execute', append))
+        add('typed')
+        const [seen, blind] = await Promise.all([
+          bridge.call('tab_inspect', inspect),
+          bridge.call('tab_execute', append),
+        ])
+        value(seen)
+        expect(blind).toMatchObject({ ok: false, code: 'stale' })
+        expect(words.at(-1)).toBe('typed')
+        value(await bridge.call('tab_execute', append))
+      }
+    })
   })
 
   it("control runs another tab's tools inside one run and ends it with the caller", async () => {

@@ -21,11 +21,12 @@ this editor yet" in the dock.
 
 ```ts
 interface AgentSurface {
-  // reader: which AI asks, where several share one document; unseen: the answer goes to no
-  // model (Places)
+  // reader: which AI asks, where several share one document; turn: the model turn that asks,
+  // counted by the reader; unseen: the answer goes to no model (Places)
   inspect(request: {
     selectionId?: string
     reader?: string
+    turn?: number | 'app'
     unseen?: boolean
   }): Promise<Reply<AgentContext>>
   beginRun(request: {
@@ -221,9 +222,10 @@ number is named anywhere:
   a read of another part hides nothing.
   `inspect({ unseen: true })` is the interface's own (the dock's context, Ask AI on a selection)
   and is nobody's look. An own edit counts too. An answer counts from the model's next turn on
-  (`turn` in the call): calls written in one turn were written before its answers. An outside AI's
-  calls carry no turn, so a call counts what its caller had been answered when it arrived, and a
-  refusal is no look for it: it reads again.
+  (`turn` in the call and in `inspect`): calls written in one turn were written before its answers,
+  `tab_inspect` too, and also when a run ended between them. An outside AI's calls carry no turn,
+  so a call counts what its caller had been answered when it arrived (one that arrives while a
+  `tab_inspect` is unanswered is of its turn), and a refusal is no look for it: it reads again.
 - **The end.** A refusal counts when the person changed something since the refusal before it, or
   when the change could not be named; an edit that goes through starts the count again. The third
   says that the user is still editing and asks the model to stop. After it, a read opens the gate as
