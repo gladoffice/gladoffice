@@ -58,24 +58,28 @@ export function layoutOfPage(mp: MasterPage): SlideLayout {
   return {
     id: mp.layout ?? mp.id,
     name: mp.name,
-    placeholders: mp.page.elements.filter(isPlaceholder).map((el) =>
-      asPlaceholder(
-        {
-          role: el.placeholder!,
-          x: el.x,
-          y: el.y,
-          width: el.width,
-          height: el.height,
-          fontSize: el.fontSize,
-          ...(el.fontWeight !== 400 ? { fontWeight: el.fontWeight } : {}),
-          ...(el.align !== 'left' ? { align: el.align } : {}),
-          ...(el.verticalAlign && el.verticalAlign !== 'top'
-            ? { verticalAlign: el.verticalAlign }
-            : {}),
-        },
-        el,
+    // a hidden box is not a new slide's
+    placeholders: mp.page.elements
+      .filter(isPlaceholder)
+      .filter((el) => !el.hidden)
+      .map((el) =>
+        asPlaceholder(
+          {
+            role: el.placeholder!,
+            x: el.x,
+            y: el.y,
+            width: el.width,
+            height: el.height,
+            fontSize: el.fontSize,
+            ...(el.fontWeight !== 400 ? { fontWeight: el.fontWeight } : {}),
+            ...(el.align !== 'left' ? { align: el.align } : {}),
+            ...(el.verticalAlign && el.verticalAlign !== 'top'
+              ? { verticalAlign: el.verticalAlign }
+              : {}),
+          },
+          el,
+        ),
       ),
-    ),
   }
 }
 
