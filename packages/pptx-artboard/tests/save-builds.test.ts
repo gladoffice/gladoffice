@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import type { TextElement } from '@gladoffice/artboard/model'
 import { expect, it } from 'vitest'
-import { importPptx, savePptxOnto } from '../src/index'
+import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const SLIDE = 'ppt/slides/slide1.xml'
 const DECK = resolve(import.meta.dirname, '../../../fixtures/generated/chart-deck.pptx')
@@ -40,31 +40,92 @@ const TIMING =
   '<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>' +
   '</p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst><p:bldP spid="40" grpId="0" build="p"/></p:bldLst></p:timing>'
 
-/** the slide's timing when the list says `lines` */
-async function timing(...lines: string[]) {
+const RELS = 'ppt/slides/_rels/slide1.xml.rels'
+const SOUND = 'ppt/media/pop.wav'
+
+/** the slide after saves in which the list says each of `texts`, and what the last one said */
+async function saves(played: string, ...texts: string[][]) {
   const zip = unzipSync(new Uint8Array(readFileSync(DECK)))
-  zip[SLIDE] = strToU8(
-    strFromU8(zip[SLIDE]!)
-      .replace('</p:spTree>', `${LIST}</p:spTree>`)
-      .replace('</p:clrMapOvr>', `</p:clrMapOvr>${TIMING}`),
-  )
+  const part = (path: string, from: string, to: string) =>
+    (zip[path] = strToU8(strFromU8(zip[path]!).replace(from, () => to)))
+  part(SLIDE, '</p:spTree>', `${LIST}</p:spTree>`)
+  part(SLIDE, '</p:clrMapOvr>', `</p:clrMapOvr>${played}`)
+  if (played.includes('rId90')) {
+    const type = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/audio'
+    const rel = `<Relationship Id="rId90" Type="${type}" Target="../media/pop.wav"/>`
+    part(RELS, '</Relationships>', `${rel}</Relationships>`)
+    part(
+      '[Content_Types].xml',
+      '<Default ',
+      '<Default Extension="wav" ContentType="audio/x-wav"/><Default ',
+    )
+    zip[SOUND] = new Uint8Array(readFileSync(resolve(DECK, '../tone.wav')))
+  }
   const bytes = zipSync(zip)
   const { doc, source } = await importPptx(bytes)
-  const snapshot = structuredClone(doc)
+  let base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
   const list = doc.pages[0]!.elements.at(-1) as TextElement
   expect(list.text).toBe('One\nTwo\nThree')
-  list.text = lines.join('\n')
-  const saved = await savePptxOnto(doc, { bytes, source, snapshot })
-  expect(saved.notice).toEqual([])
-  const slide = strFromU8(unzipSync(saved.bytes)[SLIDE]!)
+  let said: string[] = []
+  for (const lines of texts) {
+    list.text = lines.join('\n')
+    const { notice, ...saved } = await savePptxOnto(doc, base)
+    said = notice.map((n) => `${n.kind} ${n.element}`)
+    base = { ...saved, snapshot: structuredClone(doc) }
+  }
+  const parts = unzipSync(base.bytes)
+  const slide = strFromU8(parts[SLIDE]!)
+  const lines = texts.at(-1)!
   expect([...slide.matchAll(/<a:t>(\w+)<\/a:t>/g)].map((m) => m[1]).slice(-lines.length)).toEqual(
     lines,
   )
-  return /<p:timing>.*<\/p:timing>/s.exec(slide)?.[0]
+  return { timing: /<p:timing>.*<\/p:timing>/s.exec(slide)?.[0], said, parts }
 }
 
-it('a paragraph added to a list that builds by paragraph leaves the timing as it was', async () => {
-  expect(await timing('One', 'Two', 'Three', 'Four')).toBe(TIMING)
+/** the slide's timing when the list says `lines` */
+async function timing(...lines: string[]) {
+  const saved = await saves(TIMING, lines)
+  expect(saved.said).toEqual([])
+  return saved.timing
+}
+
+it('a paragraph added to a list that builds by paragraph leaves the timing as it was, and the save says it is not in the build', async () => {
+  const { timing, said } = await saves(TIMING, ['One', 'Two', 'Three', 'Four'])
+  expect(timing).toBe(TIMING)
+  expect(said).toEqual(['animation-effect paragraph'])
+})
+
+it('a paragraph brought back after a save without it has no effect, and the save says so', async () => {
+  const { timing, said } = await saves(TIMING, ['One', 'Two'], ['One', 'Two', 'Three'])
+  expect(timing).toBe(TIMING.replace(THIRD, ''))
+  expect(said).toEqual(['animation-effect paragraph'])
+})
+
+it('an effect goes with its paragraph as a whole: what it does to the whole shape after, its sound, and in a click sequence', async () => {
+  const after =
+    '<p:subTnLst><p:set><p:cBhvr override="childStyle"><p:cTn dur="1" fill="hold" display="0" masterRel="nextClick" afterEffect="1"/><p:tgtEl><p:spTgt spid="40"/></p:tgtEl>' +
+    '<p:attrNameLst><p:attrName>ppt_c</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:clrVal><a:srgbClr val="808080"/></p:clrVal></p:to></p:set>' +
+    '<p:audio><p:cMediaNode><p:cTn display="0" masterRel="sameClick"><p:stCondLst><p:cond evt="begin" delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:sndTgt r:embed="rId90" name="pop.wav"/></p:tgtEl></p:cMediaNode></p:audio></p:subTnLst>'
+  const third = click(
+    effect(2, 'clickEffect').replace(
+      /<\/p:childTnLst>(?=<\/p:cTn><\/p:par>$)/,
+      (end) => end + after,
+    ),
+  )
+  /** plays twice, which Slides cannot say, on a click on the list itself */
+  const sequence = (...effects: string[]) =>
+    '<p:seq concurrent="1" nextAc="seek"><p:cTn id="900" restart="whenNotActive" fill="hold" evtFilter="cancelBubble" nodeType="interactiveSeq"><p:stCondLst><p:cond evt="onClick" delay="0"><p:tgtEl><p:spTgt spid="40"/></p:tgtEl></p:cond></p:stCondLst>' +
+    `<p:endSync evt="end" delay="0"><p:rtn val="all"/></p:endSync><p:childTnLst>${effects.join('')}</p:childTnLst></p:cTn>` +
+    '<p:nextCondLst><p:cond evt="onClick" delay="0"><p:tgtEl><p:spTgt spid="40"/></p:tgtEl></p:cond></p:nextCondLst></p:seq>'
+  const twice = (at: number) =>
+    click(effect(at, 'clickEffect').replace('presetID', 'repeatCount="2000" presetID'))
+  const [first, last] = [twice(0), twice(2)]
+  const played = (end: string, ...effects: string[]) =>
+    TIMING.replace(THIRD, () => end).replace('</p:seq>', (s) => s + sequence(...effects))
+  const saved = await saves(played(third, first, last), ['One', 'Two'])
+  expect(saved.timing).toBe(played('', first))
+  expect(saved.parts[SOUND]).toBeUndefined()
+  expect(strFromU8(saved.parts[RELS]!)).not.toContain('rId90')
 })
 
 it('a paragraph removed from a list that builds by paragraph takes only the effect no paragraph has', async () => {

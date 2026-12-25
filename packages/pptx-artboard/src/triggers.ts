@@ -84,18 +84,41 @@ const HELD = '<p:spTgt held="'
 /** no shape's id: an effect on a shape that is gone has it until it goes too */
 const GONE = 2 ** 32 - 1
 
-/** Takes the effects on paragraphs that shape `spid`, now `xml`, has no more. */
-export function dropParagraphEffects(slide: Slide, spid: number, xml: string): void {
-  const count = xml.split(/<a:p[\s/>]/).length - 1
+const paragraphs = (xml: string) => xml.split(/<a:p[\s/>]/).slice(1)
+
+/** How many paragraphs with words the shape `spid`, whose XML is `xml`, has that no effect names;
+ * 0 when it does not build by paragraph. */
+export function unplayedParagraphs({ bodySuffix }: Slide, spid: number, xml: string): number {
   const target = new RegExp(
-    `(<p:spTgt spid=")${spid}("\\s*>\\s*<p:txEl>\\s*<p:pRg st="(\\d+))`,
+    `<p:spTgt (?:spid|held)="${spid}"\\s*>\\s*<p:txEl>\\s*<p:pRg st="(\\d+)" end="(\\d+)"`,
     'g',
   )
+  const played = [...bodySuffix.matchAll(target)].map((m) => [Number(m[1]), Number(m[2])] as const)
+  if (!played.length) return 0
+  return paragraphs(xml).filter(
+    (p, i) => /<a:t>[^<]/.test(p) && !played.some(([st, end]) => st <= i && i <= end),
+  ).length
+}
+
+/** Takes the effects on paragraphs that shape `spid`, now `xml`, has no more. */
+export function dropParagraphEffects(slide: Slide, spid: number, xml: string): void {
+  const count = paragraphs(xml).length
+  const own = `(<p:spTgt (?:spid|held)=")${spid}"`
+  const target = new RegExp(`${own}(\\s*>\\s*<p:txEl>\\s*<p:pRg st="(\\d+))`, 'g')
   slide.bodySuffix = slide.bodySuffix.replace(/<p:timing>.*?<\/p:timing>/gs, (timing) => {
-    const bodySuffix = timing.replace(target, (all, head: string, rest: string, st) =>
-      Number(st) < count ? all : head + GONE + rest,
+    const marked = timing.replace(target, (all, head: string, rest: string, st) =>
+      Number(st) < count ? all : `${head}${GONE}"${rest}`,
     )
-    if (bodySuffix === timing) return timing
+    if (marked === timing) return timing
+    // an effect goes whole, with what it does to the shape around its paragraph (dim after)
+    const bodySuffix = marked
+      .split(/(?=<p:cTn\b[^>]*\bpresetClass=|<p:(?:next|prev)CondLst\b|<p:seq\b)/)
+      .map((effect) =>
+        effect.includes(`="${GONE}"`)
+          ? effect.replace(new RegExp(own, 'g'), (_, head) => `${head}${GONE}"`)
+          : effect,
+      )
+      .join('')
     const one = { ...slide, bodySuffix }
     // with its last effect, the shape's build entry goes too
     const played = bodySuffix.includes(`<p:spTgt spid="${spid}"`)

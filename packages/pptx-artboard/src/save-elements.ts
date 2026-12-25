@@ -29,7 +29,7 @@ import { canonical, fitsText, graphic, same, unlabelled } from './save-compare'
 import { boxesOf, hasEquation, keepXml, tidy } from './save-in-place'
 import type { PptxBase } from './save-slides'
 import { ownIds } from './shape-ids'
-import { dropParagraphEffects } from './triggers'
+import { dropParagraphEffects, unplayedParagraphs } from './triggers'
 
 /** Whether `xml` holds an embedded or linked object (a workbook, a Word document). */
 const hasObject = (xml: string): boolean => /<p:oleObj\b/.test(xml)
@@ -166,6 +166,27 @@ export function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElem
   }
   live.dirtyTransform = true
   return false
+}
+
+/** what the notice calls a paragraph that no effect of its list plays */
+export const UNPLAYED = 'paragraph'
+
+/** The slide once shape `spid` keeps its XML, `now` instead of `was`: without the effects on
+ * paragraphs that went, and what only those or `was` named. A paragraph more in a list that builds
+ * by paragraph has no effect, which the notice says. */
+export function followShape(
+  opened: OpenedPptx,
+  index: number,
+  spid: number,
+  [was, now]: [string, string],
+  notice: ExportNotice[],
+): void {
+  const slide = opened.deck.slides[index]!
+  const timing = slide.bodySuffix
+  if (unplayedParagraphs(slide, spid, now) > unplayedParagraphs(slide, spid, was))
+    notice.push({ page: index, kind: 'animation-effect', element: UNPLAYED })
+  dropParagraphEffects(slide, spid, now)
+  tidy(opened, index, was + (slide.bodySuffix === timing ? '' : timing))
 }
 
 /** An element apart from its place, size and turn; a group's children relative to its
@@ -341,6 +362,29 @@ export async function patchGroup(
   const sy0 = scale(g.cy, ch.cy) * oy
   const sx = scale(Math.max(1, g.cx + emu(el.width - was.width)), ch.cx) * ox
   const sy = scale(Math.max(1, g.cy + emu(el.height - was.height)), ch.cy) * oy
+  type Frame = { x: number; y: number; cx: number; cy: number }
+  /** how the own width and height of a child turned by `rot` grow with the group: those of one
+   * turned a quarter change places, as when it is opened (placeTransform, pptx-render) */
+  const sides = (rot: number, x: number, y: number) =>
+    Math.abs(((((rot / 60000) % 180) + 180) % 180) - 90) < 0.5 ? [y, x] : [x, y]
+  /** a child's frame as opened, from child space to the slide */
+  const onSlide = (o: Frame, rot = 0): Frame => {
+    const [w, h] = sides(rot, sx0, sy0)
+    const [cx, cy] = [o.cx * w!, o.cy * h!]
+    const [x, y] = [(o.x + o.cx / 2 - ch.x) * sx0, (o.y + o.cy / 2 - ch.y) * sy0]
+    return { x: x - cx / 2, y: y - cy / 2, cx, cy }
+  }
+  /** a child's frame as it is now, from the slide to child space */
+  const inChildSpace = (o: Frame, rot = 0): Frame => {
+    const [w, h] = sides(rot, sx, sy)
+    const [cx, cy] = [Math.max(1, o.cx / w!), Math.max(1, o.cy / h!)]
+    const [x, y] = [ch.x + (o.x + o.cx / 2) / sx, ch.y + (o.y + o.cy / 2) / sy]
+    return { x: x - cx / 2, y: y - cy / 2, cx, cy }
+  }
+  const whole = (o: Frame): Frame => ({
+    ...{ x: Math.round(o.x), y: Math.round(o.y) },
+    ...{ cx: Math.round(o.cx), cy: Math.round(o.cy) },
+  })
   // writing a child may parse the slide again: always the group as it is now
   const group = nested?.group ?? (() => findBySpid(opened, index, spid) as PptxGroup)
   /** a group nested in this one, as a group of its own whose XML is its slice of ours */
@@ -402,8 +446,7 @@ export async function patchGroup(
     const kept = child && xml && (await keepXml(on, xml, c, w))
     if (!kept || !patchGroupChildXml(grp, child, () => kept)) return false
     slide().structureDirty = true
-    tidy(opened, index, xml)
-    dropParagraphEffects(slide(), pieces[0]!, kept)
+    followShape(opened, index, pieces[0]!, [xml, kept], notice)
     return true
   }
   /** a child written as on a slide the size of the group's box, moved into its child space */
@@ -438,16 +481,8 @@ export async function patchGroup(
         if (line) setElementConnection(slide(), line.id, glue)
       }
       const a = findBySpid(opened, index, x.spid)!
-      const o = a.transform.offset
-      a.transform = {
-        ...a.transform,
-        offset: {
-          x: Math.round(ch.x + o.x / sx),
-          y: Math.round(ch.y + o.y / sy),
-          cx: Math.max(1, Math.round(o.cx / sx)),
-          cy: Math.max(1, Math.round(o.cy / sy)),
-        },
-      }
+      const { offset, rot } = a.transform
+      a.transform = { ...a.transform, offset: whole(inChildSpace(offset, rot)) }
       a.dirtyTransform = true
       xml += patchedElementXml(a)
       slide().elements.splice(slide().elements.indexOf(a), 1)
@@ -480,20 +515,26 @@ export async function patchGroup(
       if (child) {
         // where the child's frame now is, in child space: where it was plus its change
         const o = child.transform.offset
-        const [box, old] = boxesOf(child, c, w)
-        const next = {
-          x: ch.x + ((o.x - ch.x) * sx0 + emu(box.x - old.x)) / sx,
-          y: ch.y + ((o.y - ch.y) * sy0 + emu(box.y - old.y)) / sy,
-          cx: (o.cx * sx0 + emu(box.width - old.width)) / sx,
-          cy: (o.cy * sy0 + emu(box.height - old.height)) / sy,
-        }
+        const at = onSlide(o, child.transform.rot)
+        const [box, old] = boxesOf(child, c, w, at)
+        const turn = turned(child, box, old)
+        const next = inChildSpace(
+          {
+            x: at.x + emu(box.x - old.x),
+            y: at.y + emu(box.y - old.y),
+            cx: at.cx + emu(box.width - old.width),
+            cy: at.cy + emu(box.height - old.height),
+          },
+          turn.rot,
+        )
+        const [sw, sh] = sides(turn.rot, sx, sy)
         // within half a pixel on the slide, the group still puts it there
         const near = (a: number, b: number, s: number) => Math.abs(a - b) * s <= EMU_PER_PX / 2
         if (
           near(next.x, o.x, sx) &&
           near(next.y, o.y, sy) &&
-          near(next.cx, o.cx, sx) &&
-          near(next.cy, o.cy, sy) &&
+          near(next.cx, o.cx, sw!) &&
+          near(next.cy, o.cy, sh!) &&
           same([box.rotation, box.flipH, box.flipV], [old.rotation, old.flipH, old.flipV])
         ) {
           previous = pieces
@@ -501,13 +542,8 @@ export async function patchGroup(
         }
         child.transform = {
           ...child.transform,
-          offset: {
-            x: Math.round(next.x),
-            y: Math.round(next.y),
-            cx: Math.max(1, Math.round(next.cx)),
-            cy: Math.max(1, Math.round(next.cy)),
-          },
-          ...turned(child, box, old),
+          offset: whole(next),
+          ...turn,
         }
         if (patchGroupChildXml(grp, child, (xml) => patchElementXfrm(child, xml))) {
           slide().structureDirty = true
