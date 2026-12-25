@@ -32,7 +32,7 @@ export async function editedChart(parsed: ParsedDocFull, { partPath, patch }: Ch
 }
 
 /** the first number that leaves the names `named` gives free */
-export function freeNumber(taken: (path: string) => boolean, named: (n: number) => string[]) {
+function freeNumber(taken: (path: string) => boolean, named: (n: number) => string[]) {
   let n = 1
   while (named(n).some(taken)) n++
   return n
