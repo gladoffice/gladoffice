@@ -336,7 +336,7 @@ it('Svelte context menu starts a new session for each opening, even at the same 
   expect(view.props.onFontDialog).toHaveBeenCalledOnce()
 })
 
-it.each(['outside', 'blur', 'escape', 'dispose'] as const)(
+it.each(['outside', 'ribbon', 'blur', 'escape', 'dispose'] as const)(
   'Svelte context menu closes once and releases editor and window listeners: %s',
   async (reason) => {
     const editor = makeEditor()
@@ -349,6 +349,9 @@ it.each(['outside', 'blur', 'escape', 'dispose'] as const)(
       outside.focus()
       flushSync(() => outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })))
     }
+    // the ribbon prevents the pointerdown, so no mousedown follows
+    if (reason === 'ribbon')
+      flushSync(() => outside.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })))
     if (reason === 'blur') flushSync(() => window.dispatchEvent(new Event('blur')))
     if (reason === 'escape') key(document.activeElement!, 'Escape')
     await view.dispose()
