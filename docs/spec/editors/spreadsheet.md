@@ -3396,6 +3396,11 @@ saves its drawing and undoes`;
       functions, and one that is in none of them makes a formula held, never wrong;
     - one whose result is a block, or whose ranges do not all cover the same rows, or the same
       columns (`B2:B5-C3:C6`, `B2:B5*C:C`);
+    - a range between two references that name different sheets, or between a cell and an `OFFSET`
+      with a size. `B2:INDEX(B:B,n)`, `B2:OFFSET(B2,n,0)` and `Jan!B2:Jan!B5` are computed
+      (`IndexAsRangeEnd`: Univer did not see that a change of `n` changes the range). Acceptance
+      (`apps/sheets/tests/range-ends.test.ts`):
+      `a range that ends at INDEX or OFFSET follows what they read, typed and from a file`;
     - a sum over sheets (`SUM(Jan:Mar!B2)`): other cells when a sheet comes, goes or moves;
     - every one with `LAMBDA` in its text, as the engine can lose a variable in one, and every one
       with `INDIRECT`, whose text can name a table, which the engine does not read there;
