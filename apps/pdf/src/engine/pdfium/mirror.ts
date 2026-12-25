@@ -49,7 +49,7 @@ interface MirrorReply {
 }
 
 /** One worker's documents; `handle` answers one request at a time (the caller serializes). */
-export function createMirror(): {
+export function createMirror(progress?: () => void): {
   handle(request: MirrorRequest): Promise<MirrorReply>;
   dispose(): void;
 } {
@@ -107,7 +107,7 @@ export function createMirror(): {
         }
         case 'run': {
           const { operate } = await import('../../app/document/operations');
-          const value = await operate(request);
+          const value = await operate(request, progress);
           const { buffer } = value instanceof Uint8Array ? value : value.bytes;
           return { value, transfer: [buffer as ArrayBuffer] };
         }

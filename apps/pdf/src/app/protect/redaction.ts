@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { sameBytes } from '@gladoffice/platform/same-bytes';
+import { PdfAgentFailure } from '@/app/ai/agent-failure';
 import type { OperationArgs } from '@/app/document/operations';
 import {
   DocumentOpCancelled,
@@ -45,6 +46,11 @@ export async function runRedaction<Name extends 'redact' | 'redactTexts'>(
       },
       { ...guard, assertCurrent },
     );
+    if (!ok && guard.run && stop.signal.aborted)
+      throw new PdfAgentFailure(
+        'forbidden',
+        'The user cancelled this redaction: do not repeat it.',
+      );
     if (!ok) return null;
   } finally {
     guard.signal?.removeEventListener('abort', cancel);

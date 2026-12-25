@@ -111,6 +111,8 @@ interface ApplyOptions {
   phrases?: string[];
   /** Stores the pages that JPEGs filled, a scan or a photo; where it cannot, they are PNG. */
   encodeJpeg?: JpegEncoder;
+  /** Called at each page, twice when marks are applied in place: the work goes on. */
+  progress?: () => void;
 }
 
 /**
@@ -331,10 +333,11 @@ export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {})
   const terms = opts.phrases ? new Set(opts.phrases) : selectedSensitiveTerms(doc, regions);
   const removable = opts.rasterizePages
     ? new Map<number, number[]>()
-    : removablePages(doc, regions);
+    : removablePages(doc, regions, opts.progress);
   applied.removed = removeSensitiveAnnotations(doc, regions, terms);
   let stored = 0;
   for (const [p, rects] of regions) {
+    opts.progress?.();
     // PDFium leaves the space blank; the usual black box shows that something was removed
     const cover = (by: number) => {
       for (const r of boxes.get(p)!) {

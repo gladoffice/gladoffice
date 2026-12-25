@@ -97,6 +97,50 @@ it.each(['redact', 'redactTexts'] as const)(
 );
 
 it.each(['redact', 'redactTexts'] as const)(
+  '%s that goes on is not stopped after five minutes, only once it is silent for as long',
+  async (name) => {
+    if (name === 'redact') await mark();
+    for (const silent of [true, false]) {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      let start: (() => void) | undefined;
+      FakePdfiumWorker.hold = (next) => (start = next);
+      const done = kinds[name]();
+      while (!start) await new Promise((next) => setImmediate(next));
+      const worker = FakePdfiumWorker.last!;
+      for (let page = 0; page < 3; page++) {
+        await vi.advanceTimersByTimeAsync(299_000);
+        expect(worker.stopped).toBe(false);
+        worker.goesOn();
+      }
+      if (silent) await vi.advanceTimersByTimeAsync(301_000);
+      expect(worker.stopped).toBe(silent);
+      // the wait for the next paint after it needs them
+      vi.useRealTimers();
+      start();
+      if (silent) expect(await done).toBeNull();
+      else expect(await done).not.toBeNull();
+    }
+    expect(text(0)).not.toContain('Page one');
+  },
+);
+
+it('a redaction tells of each page that it goes on', async () => {
+  const bytes = bytesNow();
+  const rect = { left: 0, bottom: 0, right: 500, top: 800 };
+  const areas = [0, 1].map((index) => ({ index, rect }));
+  const targets = [phrase(1, 'Page one'), phrase(2, 'two')];
+  for (const [name, args, least] of [
+    ['redact', [false, areas], 4],
+    ['redact', [true, areas], 2],
+    ['redactTexts', [targets], 8],
+  ] as const) {
+    const progress = vi.fn();
+    await operate({ name, args: [...args], bytes, password: undefined }, progress);
+    expect(progress.mock.calls.length, name).toBe(least);
+  }
+});
+
+it.each(['redact', 'redactTexts'] as const)(
   'Cancel ends %s at once and changes nothing',
   async (name) => {
     if (name === 'redact') await mark();
@@ -111,6 +155,30 @@ it.each(['redact', 'redactTexts'] as const)(
     expect(text(0)).not.toContain('Page one');
   },
 );
+
+it.each(['redact', 'redactTexts'] as const)(
+  '%s is done on the page when the worker cannot load its code, as offline',
+  async (name) => {
+    if (name === 'redact') await mark();
+    FakePdfiumWorker.hold = () => {
+      throw new Error('Failed to fetch dynamically imported module: /assets/operations-a.js');
+    };
+    expect(await kinds[name]()).toMatchObject({ places: [], pictures: [] });
+    expect(uiStore.getState().errorDialog).toBeNull();
+    expect(text(0)).not.toContain('Page one');
+  },
+);
+
+it('the assistant is told that the user cancelled its redaction', async () => {
+  const guard = { assertCurrent() {}, run: 'ai' };
+  const { done } = await begin(() => executePdfRedaction([phrase(1, 'Page one')], guard));
+  uiStore.getState().busyCancel!();
+  await expect(done).rejects.toMatchObject({
+    code: 'forbidden',
+    message: 'The user cancelled this redaction: do not repeat it.',
+  });
+  expect(text(0)).toContain('Page one');
+});
 
 it("the assistant's redaction in the worker has the bytes of the page, words its refusals and ends with its Stop", async () => {
   const bytes = bytesNow();

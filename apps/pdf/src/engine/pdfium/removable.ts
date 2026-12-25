@@ -72,10 +72,12 @@ function drawsPlainly(pdf: CanonicalPdf, page: number): boolean {
 export function removablePages(
   doc: PdfDocument,
   marks: ReadonlyMap<number, Rect[]>,
+  progress?: () => void,
 ): Map<number, number[]> {
   const m = doc.m;
   const off = new Map<number, number[]>();
   for (const [index, rects] of marks) {
+    progress?.();
     const objects = objectsOf(doc, doc.page(index));
     // PDFium writes a page anew without the clip that text makes
     const clips = (object: number) =>

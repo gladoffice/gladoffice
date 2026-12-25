@@ -86,14 +86,19 @@ const extract: Operation<[ranges: number[][], names?: string[]]> = async (
 
 /** Applies the marks, after marking `areas`: on a document of its own, so none is half redacted. */
 const redact: Operation<
-  [rasterizePages: boolean, areas: { index: number; rect: Rect }[]],
+  [
+    rasterizePages: boolean,
+    areas: { index: number; rect: Rect }[],
+    signal?: AbortSignal,
+    progress?: () => void,
+  ],
   RedactedTexts
-> = async (bytes, password, rasterizePages, areas) => {
+> = async (bytes, password, rasterizePages, areas, _signal, progress) => {
   const doc = await PdfDocument.open(bytes, password);
   try {
     for (const { index, rect } of areas) markAreaRedaction(doc, index, rect);
     const terms = [...redactedText(doc)];
-    const applied = await applyRedactions(doc, { rasterizePages, encodeJpeg });
+    const applied = await applyRedactions(doc, { rasterizePages, encodeJpeg, progress });
     const { pictures, removed } = applied;
     return { bytes: applied.pages.length ? doc.save() : bytes, pictures, removed, terms };
   } finally {
@@ -102,13 +107,12 @@ const redact: Operation<
 };
 
 /** The assistant's; its code is not in the opening. */
-const redactTexts: Operation<[targets: RedactionTarget[]], RedactedTexts> = async (
-  bytes,
-  password,
-  targets,
-) => {
+const redactTexts: Operation<
+  [targets: RedactionTarget[], signal?: AbortSignal, progress?: () => void],
+  RedactedTexts
+> = async (bytes, password, targets, _signal, progress) => {
   const { redactExactTexts } = await import('../../engine/pdfdoc/page-tools-redaction');
-  return redactExactTexts(bytes, targets, password, encodeJpeg);
+  return redactExactTexts(bytes, targets, password, encodeJpeg, progress);
 };
 
 const operations = {
@@ -131,6 +135,8 @@ const operations = {
 } satisfies Record<string, Operation<never[], Uint8Array | RedactedTexts>>;
 
 export type OperationName = keyof typeof operations;
+/** Those that can take minutes, whatever the size of the file; they take a signal and `progress`. */
+export const LONG: readonly OperationName[] = ['nup', 'splitGrid', 'redact', 'redactTexts'];
 export type OperationArgs<Name extends OperationName> =
   Parameters<(typeof operations)[Name]> extends [unknown, unknown, ...infer Args] ? Args : never;
 export type OperationResult<Name extends OperationName> = Awaited<
@@ -144,14 +150,13 @@ export interface OperationCall {
   args: unknown[];
 }
 
-export const operate = <Name extends OperationName>({
-  name,
-  bytes,
-  password,
-  args,
-}: OperationCall & { name: Name }): Promise<OperationResult<Name>> =>
+export const operate = <Name extends OperationName>(
+  { name, bytes, password, args }: OperationCall & { name: Name },
+  progress?: () => void,
+): Promise<OperationResult<Name>> =>
   (operations[name] as unknown as Operation<unknown[], OperationResult<Name>>)(
     bytes,
     password,
     ...args,
+    ...(progress && LONG.includes(name) ? [undefined, progress] : []),
   );

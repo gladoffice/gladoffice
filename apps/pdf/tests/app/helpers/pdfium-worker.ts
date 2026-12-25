@@ -26,7 +26,7 @@ export class FakePdfiumWorker {
   onmessage: ((event: MessageEvent) => void) | null = null;
   onerror: ((event: ErrorEvent) => void) | null = null;
   stopped = false;
-  private mirror = createMirror();
+  private mirror = createMirror(() => this.goesOn());
   private queue = Promise.resolve();
 
   constructor() {
@@ -52,6 +52,9 @@ export class FakePdfiumWorker {
       }
       if (!this.stopped) this.onmessage?.({ data: { id, ...answer } } as MessageEvent);
     });
+  }
+  goesOn() {
+    if (!this.stopped) this.onmessage?.({ data: { id: 0 } } as MessageEvent);
   }
   fail() {
     this.onerror?.({ preventDefault() {}, message: 'gone' } as unknown as ErrorEvent);

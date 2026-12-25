@@ -730,6 +730,13 @@ export const kindBuild = {
       },
       colorField,
     ],
+    workerPartsOnUse: [
+      {
+        module:
+          /\/apps\/pdf\/src\/(?:app\/document\/operations|engine\/pdfdoc\/page-tools-redaction)\.ts$/,
+        why: 'the operations the PDFium worker does, redactions among them, so a first offline one finds them',
+      },
+    ],
   },
   design: {
     source: '/apps/web/src/artboard-island.ts',

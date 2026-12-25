@@ -236,8 +236,12 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       ended, also when another operation lost it or the document changed meanwhile. A worker that could not load the code of the
       operations, as when the connection was gone, is replaced after any operation: a worker keeps
       a failed `import()` failed for as long as it lives. The page does them only where no worker's script
-      can run at all, and N-up and the grid split for a document under 512 KB. The assistant's run the same way, under the
-      same overlay, and end with its Stop.
+      can run at all, a redaction also when the worker could not load the operations' code (kept for offline use,
+      `workerPartsOnUse`), and N-up and the grid split for a document under 512 KB. The assistant's run the same way, under the
+      same overlay, and end with its Stop; it is told when the person cancels its redaction, so it does not ask again.
+    - The 5 minutes of a redaction count time without progress: the worker says at each page that it
+      goes on, which starts them again, so long work on a slow device ends by itself or by Cancel,
+      and only a silent worker is given up.
     - A redaction works on a document of its own and hands over its finished save or nothing: ended by
       Cancel, the limit, a refusal or the worker's death, the open document keeps its marks and all
       its content, and there is no step to undo. With the bytes come the pages that became pictures,
@@ -330,8 +334,10 @@ next one`, `N-up is done on the page where a worker is refused` (or fails before
     runs), `a worker that dies in N-up as the document changes is replaced, so later operations have
 one`; of the redactions (`tests/app/redaction-worker.test.ts`): `redact ends with a message when its worker
 dies, is short of memory or says nothing for five minutes, and leaves the document as it was` and
-    `Cancel ends redact at once and changes nothing` (both for `redactTexts` too), `the assistant's redaction in
-the worker has the bytes of the page, words its refusals and ends with its Stop`, `a JPEG is made where there is
+    `redact that goes on is not stopped after five minutes, only once it is silent for as long`,
+    `Cancel ends redact at once and changes nothing` (all for `redactTexts` too), `the assistant's redaction in
+the worker has the bytes of the page, words its refusals and ends with its Stop`, `a redaction tells of each page that it goes on`, `redact is done on the page when the
+worker cannot load its code, as offline` (`redactTexts` too), `the assistant is told that the user cancelled its redaction`, `a JPEG is made where there is
 no document, as in the worker`; `redaction-gone.test.ts` and `redaction-remainder.test.ts` redact each of their
     files in the worker and on the page and compare the bytes; `Apply redactions runs in the PDFium worker and stores a
 photo as a JPEG` (`e2e/web/pdf-page-tools.spec.ts`); `the next version of a file of 100 MB or more gets a new worker, which draws it`
