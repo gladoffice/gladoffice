@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which parts of a paragraph's text Word marks w:rtl (docs/spec/docs-direction-controls-ui.md).
 
-/** the scripts written right to left: Hebrew, Arabic, Syriac, Thaana, NKo, Samaritan, Mandaic */
+/**
+ * the scripts written right to left: Hebrew, Arabic, Syriac, Thaana, NKo, Samaritan, Mandaic;
+ * U+0640, the sign that lengthens an Arabic letter, belongs to several of them and so to none
+ */
 const RTL_CHAR =
-  /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}]/u
+  /[\u0640\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}]/u
 const LETTER = /\p{L}/u
 
 /**

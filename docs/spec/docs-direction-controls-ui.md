@@ -35,7 +35,8 @@ text is therefore marked as Word marks it while it is typed:
   (`noteEntryXml`) take the same rule where their runs are made.
 - A block put in as a whole that begins with a right-to-left letter gets `w:bidi`.
 - The runs of an opened file stay as they are. Only new text, and the spaces and signs beside
-  it up to the next letter, are marked. A field beside it keeps its result:
+  it up to the next letter, are marked, also in a run with `<w:rtl w:val="0"/>`, as the mark
+  says where the page shows them. A field beside it keeps its result:
   `a field beside typed text keeps its result as it was`.
 - A right-to-left run reads the complex-script half of a format (`w:bCs`, `w:iCs`, `w:szCs`), so
   the headings of a new document are bold in both halves.

@@ -20,6 +20,9 @@ describe('runSides', () => {
     ['אב (ABC) DEF', '····ABC··DEF'],
     ['אב ABC 50% ג', '···ABC 50%··'],
     ['אב ABC.\nDEF ג', '···ABC··DEF··'],
+    ['ملف الـPDF هنا', '·······PDF····'],
+    ['بـ ABC', '···ABC'],
+    ['محـــمد', '·······'],
     ['ABC 12.', 'ABC 12.'],
     ['12.', '12.'],
   ])('in a right-to-left paragraph %j', (text, sides) => {
