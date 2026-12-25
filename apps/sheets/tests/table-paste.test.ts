@@ -25,10 +25,11 @@ afterAll(() => client.dispose())
 function pasting(runtime: UniverRuntime, state: LazyWorkbookState, messages: string[]) {
   const injector = runtime.univer.__getInjector()
   const book = runtime.univerAPI.getActiveWorkbook()!
-  const clipboard = sheetClipboard(injector, () =>
-    book.getActiveSheet().getSheet(),
-  ) as unknown as ISheetClipboardService
-  injector.add([ISheetClipboardService, { useValue: clipboard }])
+  if (!injector.has(ISheetClipboardService)) {
+    const made = sheetClipboard(injector, () => book.getActiveSheet().getSheet())
+    injector.add([ISheetClipboardService, { useValue: made as never }])
+  }
+  const clipboard = injector.get(ISheetClipboardService)
   refuseTablePaste(runtime, { current: state }, (text) => messages.push(text))
   return async (from: FRange, to: FRange, how: 'cut' | 'copy' = 'cut') => {
     from.activate()
