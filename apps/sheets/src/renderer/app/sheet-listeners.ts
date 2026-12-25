@@ -21,7 +21,7 @@ import {
   type LazyWorkbookState,
   pivotSourceSheetName,
 } from '../univer-state'
-import { filterAreaFor, tableOverlapping } from '../plan-operations/gates'
+import { filterAreaFor, holdTableFilter, tableOverlapping } from '../plan-operations/gates'
 import { recordRangeMove } from '../range-move'
 import { changesPivotCells, pivotAreas } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
@@ -158,6 +158,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
   let restoring: { step: unknown; filled: boolean } | undefined
   const restore = () => (restoring?.step === topStep() ? restoring : undefined)
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
+    holdTableFilter(runtime, lazyWorkbookRef.current, event)
     if (journalSuppression.active) return
     // The formula engine re-applies cached results with these execution
     // options; they are derived state, never user edits.
@@ -873,12 +874,11 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         return
       }
       if (FILTER_AREA_COMMAND_PATTERN.test(event.id) && subUnitId !== undefined) {
-        const params = event.params as { range?: IRange } | undefined
-        const range = params?.range
+        const to = (event.params ?? {}) as { range?: IRange }
         // the save has no place for a sheet's filter that reaches beyond a table
-        const reaches = !!range && tableOverlapping(state, subUnitId, range, true) !== null
+        const reaches = !!to.range && tableOverlapping(state, subUnitId, to.range, true) !== null
         const ofTable = state.filterOrigins.get(subUnitId)?.origin === 'table'
-        if (range && !reaches && !ofTable) params.range = filterAreaFor(state, subUnitId, range)
+        if (to.range) to.range = filterAreaFor(state, subUnitId, to.range) ?? to.range
         if (!reaches && !ofTable) return
         event.cancel = true
         showToast(t(ofTable ? 'appTableFilterNoEdit' : 'appAutoFilterCreateFailed'), 'info')

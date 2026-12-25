@@ -14,6 +14,8 @@ import {
   shiftCellArea,
   StructuralShiftError,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { type ICommandInfo, Rectangle } from '@univerjs/core'
+import { SheetsFilterService } from '@univerjs/sheets-filter'
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
 import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
@@ -325,17 +327,35 @@ export function tableOverlapping(
   return null
 }
 
-/// Where a filter laid on `range` goes: inside a file's table over that whole table without its
-/// totals, as the save writes it. A new range, as the grid's selection may hold the given one.
+/// Where a filter laid on `range` goes: inside a table over that whole table without its totals, as
+/// the save writes it. A new range, as the grid's selection may hold the given one.
 export function filterAreaFor(state: LazyWorkbookState, sheetId: string, range: RangeBounds) {
   const ops = state.editJournal.structuralOps.get(sheetId) ?? []
+  const first = { ...range, endRow: range.startRow }
   for (const table of state.file.sheets.find(({ id }) => id === sheetId)?.tables ?? []) {
     const area = shiftCellArea(table.range, ops)
-    if (area && range.startRow >= area.startRow && range.endRow <= area.endRow)
-      if (range.startColumn >= area.startColumn && range.endColumn <= area.endColumn)
-        return { ...area, endRow: area.endRow - (table.totalsRowCount ?? 0) }
+    if (area && Rectangle.contains(area, first))
+      return { ...area, endRow: area.endRow - (table.totalsRowCount ?? 0) }
   }
-  return range
+  const added = state.editJournal.tableAdds.filter((table) => table.sheetId === sheetId)
+  return added.find(({ area }) => Rectangle.contains(area, first))?.area
+}
+
+/// Univer spreads a filter over what is written just below it (also as the file loads), and not over
+/// a row inserted above a table's totals: afterwards a table's filter gets the table's rows again.
+export function holdTableFilter(
+  { univer, univerAPI }: UniverRuntime,
+  state: LazyWorkbookState | null,
+  { id, params }: ICommandInfo,
+): void {
+  const book = univerAPI.getActiveWorkbook()
+  if (!state || !book || !/\.command\.|\.set-range-values$/.test(id)) return
+  const at = params as { subUnitId?: string } | undefined
+  const sheetId = at?.subUnitId ?? book.getActiveSheet().getSheetId()
+  const filters = univer.__getInjector().get(SheetsFilterService)
+  const model = filters.getFilterModel(book.getId(), sheetId)
+  const area = model && filterAreaFor(state, sheetId, model.getRange())
+  if (area && !Rectangle.equals(area, model.getRange())) model.setRange({ ...area })
 }
 
 /** Model-facing reasons for the Edit PivotTable refusals. */

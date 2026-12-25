@@ -79,7 +79,7 @@ export function payloadFileSheets(
     out.set(name, {
       ...state,
       autoFilter: filterRange ? { ...state.autoFilter!, range: filterRange } : null,
-      filteredTables: state.filteredTables.flatMap((table) => {
+      tables: state.tables.flatMap((table) => {
         const range = shiftBounds(table.range, specs)
         return range ? [{ ...table, range }] : []
       }),

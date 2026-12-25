@@ -794,7 +794,8 @@ never both.
 - The CLI still refuses criteria on a file filter that already has some (as for `values`).
 - Where a table's own filter has criteria, `sheet apply` and MCP refuse `setFilter` over the table,
   `setFilterCriteria` and `clearFilter`, as this writer cannot keep them. The refusal names the table
-  and sends the user to the app or Excel. A table without criteria takes a choice.
+  and sends the user to the app or Excel. A table without criteria takes a choice. `setFilter`
+  inside a table covers all its rows and never its totals row, as the table's saved filter does.
 
 Acceptance (test names):
 
@@ -804,7 +805,8 @@ filter on numbers, text and wildcards`.
 by a comparison in grid and save with undo`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › filters by condition: amount > 100 hides
 the other rows and saves the custom filter`, `refuses an op that would lose the criteria of a
-table's filter, and names the table`.
+table's filter, and names the table`, `setFilter on a table takes all its rows and never its totals
+row`.
 
 ### Format Cells parity
 

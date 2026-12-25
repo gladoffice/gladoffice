@@ -89,13 +89,21 @@ the format of its neighbour, not the colour a rule shows`.
   tables, whose choice no save reads: until 2026-12-24 it hid rows that came back with the file. It
   is refused in the same words.
 - Filter (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for
-  such a filter; until 2026-12-24 only the save said so. Within a table made since the file was
-  opened it filters that table. Within a table of the file it covers the whole table without its
-  totals, as the saved filter does.
+  such a filter; until 2026-12-24 only the save said so. Within a table, of the
+  file or made since it was opened, it covers the whole table without its totals, as the saved filter
+  does.
+- A table's filter never covers its totals row or anything below the table, whoever writes there: a
+  person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is written
+  just below it, so a choice hid the totals row, in the file too, and Clear did not bring it back once
+  the file was opened again. A row inserted above the totals is the table's. Excel makes a table
+  without totals larger when a row is typed straight below it, and its filter with it; here the table
+  does not grow, so the row stays outside its filter, as in Excel with that automatic option off.
 - The save finds a table by its relationship, in Transitional and Strict workbooks alike. Where the
   sheet names a table that the save does not find, it refuses the filter: a sheet's filter written
   over a table makes a file Excel repairs.
-- Acceptance (unit): `a table whose filter buttons are off gets no filter, and a later table keeps its
+- Acceptance (unit): `the totals row never joins the filter of its table: typed into, undone, below an
+inserted row, opened again`, `what is typed below a table stays out of its filter, as the table does
+not grow, and the save takes it`, `a table whose filter buttons are off gets no filter, and a later table keeps its
 own`, `a filter laid on a table whose buttons are off covers the table's rows without its totals`, `a choice in one column of a file's table keeps the other column's, on screen, in
 the file and opened again`, `what the grid has no form for stays in a table's filter: a date group, a
 hidden button, a sort`, `Clear takes a table's criteria away and shows its rows, and the button

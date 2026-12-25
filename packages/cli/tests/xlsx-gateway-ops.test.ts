@@ -257,6 +257,34 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect((await parts(out)).get('xl/tables/table1.xml')).toBe(table)
   })
 
+  it('setFilter on a table takes all its rows and never its totals row', async () => {
+    const out = await book(tempDir())
+    expect((await apply(out, [{ op: 'addTable', range: 'A1:B4', name: 'Sales' }])).code).toBe(0)
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const path = 'xl/tables/table1.xml'
+    const xml = await zip.file(path)!.async('string')
+    zip.file(
+      path,
+      xml
+        .replace(/ totalsRow(?:Count|Shown)="\d"/g, '')
+        .replace(/(<table\b[^>]*)>/, '$1 totalsRowCount="1">')
+        .replace('<autoFilter ref="A1:B4"', '<autoFilter ref="A1:B3"'),
+    )
+    const totals = await zip.generateAsync({ type: 'nodebuffer' })
+    for (const range of ['A1:B4', 'A1:A2']) {
+      writeFileSync(out, totals)
+      const ops = [
+        { op: 'setFilter', range },
+        { op: 'setFilterCriteria', column: 'A', values: ['North'] },
+      ]
+      expect((await apply(out, ops)).code).toBe(0)
+      const saved = await parts(out)
+      expect(saved.get(path)).toContain('<autoFilter ref="A1:B3">')
+      const hidden = saved.get('xl/worksheets/sheet1.xml')!.match(/<row [^>]*hidden="1"/g)
+      expect(hidden?.map((row) => /\br="(\d+)"/.exec(row)?.[1])).toEqual(['3'])
+    }
+  })
+
   it('filters by condition: amount > 100 hides the other rows and saves the custom filter', async () => {
     const out = await book(tempDir())
     const r = await apply(out, [
