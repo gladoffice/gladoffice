@@ -233,7 +233,7 @@ const FOOTER = [
   'styles or metadata alone keep them. sheet read computes them. Formulas a batch writes are checked by the engine:',
   'functions it lacks are named (warning formulas_not_cached), one it cannot parse apart (warning formula_error);',
   'a manually calculated workbook gets manual_calculation (README, Formula engine limits). A formula over a whole',
-  'range (=B2:B5*2) shows one value in Excel (warning formula_fills_one_cell): write one formula per cell.',
+  'range such as =B2:B5*2 spills in Excel. Use =@B2:B5*2 for one value.',
   '',
   ...GLADSHEET_NOTE,
 ]

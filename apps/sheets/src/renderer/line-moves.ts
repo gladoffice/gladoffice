@@ -43,6 +43,10 @@ import {
   UpdateDataValidationMutation,
   UpdateRuleType,
 } from '@univerjs/data-validation'
+import type {
+  IUpdateNoteMutationParams,
+  IRemoveNoteMutationParams,
+} from '@univerjs/preset-sheets-note'
 import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
 import {
   AddSheetTableMutation,
@@ -416,8 +420,23 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     }
     const formats =
       injector.has(ConditionalFormattingRuleModel) && injector.get(ConditionalFormattingRuleModel)
-    if (formats && info.id === CopySheetCommand.id)
-      result.redos = copyFormats(formats, info, result.redos)
+    if (info.id === CopySheetCommand.id) {
+      if (formats) result.redos = copyFormats(formats, info, result.redos)
+      // Univer copies notes in source order but gives them new ids. Ids are local to a sheet.
+      const isNote = ({ id }: IMutationInfo) => NOTE_MUTATIONS.has(id)
+      const added = result.redos.filter(isNote)
+      if (added.length) {
+        const { subUnitId } = info.params as { subUnitId: string }
+        const book = runtime.univerAPI.getActiveWorkbook()!
+        const source = book.getSheetBySheetId(subUnitId)!.getNotes()
+        const removed = result.undos.filter(isNote)
+        added.forEach(({ params }, at) => {
+          const { id } = source[at]!
+          ;(params as IUpdateNoteMutationParams).note.id = id
+          ;(removed[at]!.params as IRemoveNoteMutationParams).noteId = id
+        })
+      }
+    }
     const workbook = instances.getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET)
     // the save has no operation for a new name of cells, so the rules that say it keep the old
     if (!workbook || !known?.moves.some(({ kind }) => kind !== 'rename-name')) return result

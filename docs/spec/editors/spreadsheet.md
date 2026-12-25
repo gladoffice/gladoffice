@@ -1637,8 +1637,11 @@ fails says so`.
       reads a cell or a formula, so the refused value went out. A value entered with Enter just
       before is waited for as well (`cell-entry.ts` keeps the answers from the sheet's start).
       The save is called off without a message of its own, as the dialog gives the reason. The
-      rule's answer is waited for 30 seconds at most, and not in Manual calculation, where it may never come. An export through the workspace control leaves a person's open edit
-      alone. Acceptance (unit, `apps/sheets/tests/csv-export.test.ts`):
+      rule's answer is waited for 30 seconds at most, and not in Manual calculation, where it
+      may never come. The workspace control replies `busy` to an export until the person
+      finishes the entry and validation answers
+      (`control-hooks.test.ts`, `the workspace control refuses export during a cell entry`).
+      Acceptance (unit, `apps/sheets/tests/csv-export.test.ts`):
       `a cell still being edited is entered before Print and every export`,
       `an edit that cannot be entered stops the export`; (`apps/sheets/tests/edit-refused.test.ts`)
       `a value its rule refuses late is not entered`, `a value entered with Enter and refused late
@@ -1931,17 +1934,15 @@ user's reach the print, but not with fit to pages`.
   UNIQUE, SEQUENCE…) and one whose own result is a spill reference: `F2#`, `Sheet1!F2#`,
   `F2#*2` (a spill reference outside every function call). A spill reference only read
   by a function, as in `ROWS(F2#)`, stays an ordinary formula. The text does not always tell
-  (`=B2:B5*2`, `=Price*2`, `=Items[Cost]`), so the editor also says which written formulas fill
+  (`=Price*2`, `=Items[Cost]`), so the editor also says which written formulas fill
   more cells than their own, or would if nothing stood in the way (`spills` of a cell edit,
-  `spillFinder` in `save-actions.ts`); the CLI has only the text. It saves such a formula as it
-  is written, an ordinary one, and names its cell in the warning `formula_fills_one_cell` when the
-  text tells for sure (`fillsUnmarked`: `=B2:B5*2`, `=ROUND(B2:B5,1)`, not a name or a table's
-  column). It does not mark it by itself: the unmarked form is how a workbook asks for one value.
+  `spillFinder` in `save-actions.ts`). The CLI and MCP set `spills` when the text tells
+  (`fillsUnmarked`, as in `=B2:B5*2` or `=ROUND(B2:B5,1)`). A sum over the range or an
+  explicit intersection with `@` stays an ordinary formula.
   Acceptance (`packages/xlsx-gateway/tests/glad/spill-rule.test.ts`)
   `a formula that fills more cells without a spilling function is told, one value never`;
-  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved
-as it was and named, as Excel shows one value of it`. Acceptance
-  (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
+  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`.
+  Acceptance (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`;
   (`apps/sheets/tests/formula-gate-live.test.ts`)
@@ -3149,8 +3150,9 @@ saves its drawing and undoes`;
   as they were (`an edited note is saved with its new text and leaves the other one as it was`,
   `a new note leaves the others as they were and gets a box of its own`,
   `a new note in a deleted one’s cell has a box of its own, an edited one keeps its box`: the grid's
-  note id tells the two apart). The reader takes a note picture from `legacyDrawing` even
-  when a header picture has its own drawing (`note_picture_beside_a_header_picture`).
+  note id tells the two apart, also on a copied sheet or when the words are the same,
+  `a replacement note on a copied sheet gets a new box in the editor`). The reader takes a note picture
+  from `legacyDrawing` even when a header picture has its own drawing (`note_picture_beside_a_header_picture`).
   A note that a sort takes to another cell in the same save keeps its fonts and its box with
   the picture in it
   (`a note a sort moved keeps its fonts and its box beside an edited one, and a copy has none`,

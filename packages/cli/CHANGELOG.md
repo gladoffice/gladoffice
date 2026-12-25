@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- The CLI and MCP save a formula such as `=B2:B5*2` as a dynamic array so Excel shows every result. Use `=@B2:B5*2` for one value.
 - MCP `sheet_read`: `cols` is a string of column letters (`A,C,E:G`), as `--cols` takes; its schema asked for a number, so no call could use it.
 - A write-protected file (mode 444) is refused with `not_writable` and named, with `--force` too; it was replaced.
 - `sheet apply` (MCP `sheet_apply`): a `findReplace` that finds nothing is no longer counted in `detail.batch.applied` but in `noop`, with the warning `op_no_change`; the other ops are written.
@@ -64,7 +65,6 @@
 
 - `render` (MCP `render`) of a Word or Excel file gives the warning `editor_notice` for what the editor said while it laid the pages out, such as a chart that is missing, as `convert` to PDF does; it said nothing.
 - Warning `text_in_picture` also for a workbook to PDF: it names the words, such as a chart's, that search and copy do not find.
-- Warning `formula_fills_one_cell`: a formula written to a workbook that calculates with a whole range without a spilling function (`=B2:B5*2`) is saved as an ordinary formula, of which Excel shows one value. The message names the cells; the file is as before.
 - `convert` of a design to pptx names a lock, a font weight other than regular and bold and an embed, which PowerPoint does not have, in the warning `settings_left_out`.
 - `docs`, `sheet`, `slides`, `pdf` and `design read` (MCP `*_read`) answer `detail.fingerprint`, which names the version of the file that was read; `apply --fingerprint <id>` (MCP `fingerprint`) refuses a file that has changed since (`stale`, exit 2). A package folder has none.
 - `docs read --fields` (MCP `docs_read.fields`) also lists a field over several blocks, such as a table of contents, once with `lastBlockIndex`, and in `detail.headerFooterFields` the fields of the headers and footers by their `part`.
