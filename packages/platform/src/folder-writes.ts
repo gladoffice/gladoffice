@@ -22,10 +22,15 @@ const isMedium = (path: string) => path.startsWith('media/')
 /** a copy a save writes beside a file it replaces: a dot-file, so no reader lists it */
 export const STAGED_COPY = '.gladoffice-save-'
 
-/** what a running save writes under plain names, `<sha256> <path>` a line; gone once it ends */
+/** what a running save writes under plain names, `<sha256> <path>` a line, and last the time it was
+ * written, anew each minute; gone once the save ends */
 export const SAVE_NOTE = '.gladoffice-save'
+const RENEWED = 60_000
+/** a note no older is a running save's: its files are not touched. Ten times `RENEWED`, as one
+ * large file on a slow drive holds up the next note */
+const STOPPED = 10 * RENEWED
 
-/** What a save that stopped left: the files its note names that still hold the bytes it wrote. */
+/** What a save that stopped left: the files its old note names that still hold the bytes it wrote. */
 export interface StoppedSave {
   left: ReadonlySet<string>
   note: string
@@ -43,7 +48,9 @@ export async function stoppedSave(
   const bytes = await quietly(SAVE_NOTE)
   const note = bytes ? new TextDecoder().decode(bytes) : ''
   const lines = new Set(note.split('\n').filter(Boolean))
-  const noted = new Set([...lines].map((line) => line.slice(65)))
+  const written = Number([...lines].at(-1))
+  const old = Date.now() - written > STOPPED
+  const noted = new Set(old ? [...lines].map((line) => line.slice(65)) : [])
   const left = new Set<string>()
   for (const path of names) {
     if (!noted.has(path)) continue
@@ -134,15 +141,26 @@ export async function writeAll(
   /** noted before each change: a network drive can make one and still report a failure */
   const touched: string[] = []
   let copied = 0
+  let renewed = -Infinity
+  const renewNote = async () => {
+    const now = Date.now()
+    if (!noted || now - renewed < RENEWED) return
+    await files.write(SAVE_NOTE, new TextEncoder().encode(`${before}${lines.join('')}${now}\n`))
+    renewed = now
+  }
   try {
-    if (noted) await files.write(SAVE_NOTE, new TextEncoder().encode(before + lines.join('')))
+    await renewNote()
     for (const { path, bytes } of fresh) {
+      await renewNote()
       await files.create(path, bytes)
       created.push(path)
     }
-    for (; copied < copies.length; copied++)
+    for (; copied < copies.length; copied++) {
+      await renewNote()
       await files.write(copies[copied]!, replacing[copied]!.bytes)
+    }
     for (const [i, { path, bytes }] of replacing.entries()) {
+      await renewNote()
       await files.remove(copies[i]!, 'file')
       touched.push(path)
       await files.write(path, bytes)

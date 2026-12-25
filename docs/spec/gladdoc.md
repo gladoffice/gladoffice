@@ -126,12 +126,15 @@ that holds them already counts as written; any other is refused`, both writers).
     name or to move it out of the folder; nothing removes it unasked (`a file an interrupted save
 left is named, with what to do about it`, `packages/platform/tests/package-folder.test.ts`) (`a save run again after one that stopped without a note is refused over what it wrote`, `unpack run again after a save that stopped is refused: save under another name`).
     Before its first new file such a save writes a note, `.gladoffice-save`, and removes it when
-    it ends, also when it fails: a line `<sha256> <path>` for each text it writes. A later save
-    counts a file the note names as the package's own only while it holds exactly those bytes
+    it ends, also when it fails: a line `<sha256> <path>` for each text it writes, then the time,
+    written anew each minute. For ten minutes from that time the save may still run (another
+    window, the CLI), so its files refuse any other save as above; after that a later save
+    counts a file the note names as the package's own, only while it holds exactly those bytes
     (or none yet), so it is written over or removed as any owned file; one that someone put or
     changed there is theirs and refuses the save as above (`a save the computer went off in`,
     `a save run again after one that stopped goes through by its note, never over a changed
-file`). An audio project's folder has its own writer and no note.
+file`, `two saves at once, stopped at every step of both, never leave a manifest whose files are
+missing`). An audio project's folder has its own writer and no note.
   - **Plan.** Before anything is written it refuses, with "save under another name": a save
     that needs a file to become a folder or a folder a file (`a file that becomes a folder is
 refused, nothing written`, `a folder where a file now goes is refused, nothing written or

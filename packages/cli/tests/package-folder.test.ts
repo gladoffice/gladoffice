@@ -709,8 +709,17 @@ describe('package folders', () => {
     const sha = (text: string) => createHash('sha256').update(text).digest('hex')
     mkdirSync(dir)
     for (const [name, content] of next) writeFileSync(join(dir, name), content)
-    const note = `${sha('m')} mimetype\n${sha('b')} b.txt\n`
-    writeFileSync(join(dir, '.gladoffice-save'), note)
+    const note = (minutes: number) =>
+      writeFileSync(
+        join(dir, '.gladoffice-save'),
+        `${sha('m')} mimetype\n${sha('b')} b.txt\n${Date.now() - minutes * 60_000}\n`,
+      )
+    // a young note may be a running save's
+    note(1)
+    await expect(writePackageFolder(dir, next, undefined, noPackage)).rejects.toThrow(
+      /save under another name/,
+    )
+    note(11)
     writeFileSync(join(dir, 'b.txt'), 'mine')
     await expect(writePackageFolder(dir, next, undefined, noPackage)).rejects.toThrow(
       /b\.txt.*save under another name/,
