@@ -102,8 +102,8 @@ function asOne(parts: readonly (OpenedCell | undefined)[]): MergedCell {
   }
 }
 
-const bareXml = ({ blockRevision, originalXml = '' }: Block) =>
-  blockRevision ? unwrapBlockRevision(originalXml) : originalXml
+const bareXml = ({ blockRevision, originalXml }: Block): string =>
+  blockRevision ? unwrapBlockRevision(originalXml ?? '') : (originalXml ?? '')
 
 export function cellWriter(
   doc: PmNode,
