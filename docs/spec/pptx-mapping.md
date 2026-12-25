@@ -1096,6 +1096,8 @@ is text, and typing into it keeps the equation`.
   "none", such as its corners, may show up with the new one. The text must read as the text asked
   for, with the run properties it was opened with on every letter that did not change. Else the shape is written again
   as a whole, never half (`a shape that misses the edit, or lost something else, does not read back`).
+  The layout, master and theme it is read with are parsed once for the whole save (`a save after every
+shape changed parses the master and the theme once`).
 - **Table.** Cells, column widths and row heights take their changes one by one (`a word typed into
 a table cell changes only that cell`, `a wider column and a filled cell leave the other cells`).
 - **Group.** A child is written the same way (`a shape in a group typed into, filled and moved

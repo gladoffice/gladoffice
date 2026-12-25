@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Theme reading (read-only, never written back).
  * Provides color scheme and font scheme lookups so inheritance resolution can turn
  * schemeClr / theme fonts into final values.
  */
-import { XMLParser } from 'fast-xml-parser'
+import { XMLParser } from './glad/parse-memo'
 import { asXmlNode, srgbHexValue, xmlArray, type XmlNode } from './xml-utils'
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })

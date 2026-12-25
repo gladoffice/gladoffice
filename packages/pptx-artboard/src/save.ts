@@ -23,6 +23,7 @@ import {
   setSlideAdvanceTime,
   setSlideHidden,
   setSlideBgGraphicsHidden,
+  withParseMemo,
 } from '@gladoffice/pptx-engine'
 import {
   background,
@@ -102,11 +103,22 @@ import { keepXml, tidy } from './save-in-place'
 
 export { type PptxBase } from './save-slides'
 
-export async function savePptxOnto(
+type Saved = Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }>
+
+// every kept shape is read back with its layout, master and theme; one parse of each serves the save
+export function savePptxOnto(
   doc: ArtboardDocument,
   base: PptxBase,
   options: { loadImage?: LoadImage } = {},
-): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
+): Saved {
+  return withParseMemo(() => saveOnto(doc, base, options))
+}
+
+async function saveOnto(
+  doc: ArtboardDocument,
+  base: PptxBase,
+  options: { loadImage?: LoadImage },
+): Saved {
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
   let opened = await openPptx(base.bytes)

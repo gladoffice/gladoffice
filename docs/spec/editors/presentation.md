@@ -389,7 +389,7 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     (`packages/pptx-artboard/tests/import.test.ts`), `a long PowerPoint import shows the
 slide it is on over the loading screen` (`packages/artboard/src/mount.test.ts`).
   - Every slide reads its layout and master again (placeholders, text styles, decoration
-    shapes). Within one import, export or `openPptx`, the engine parses each such part once
+    shapes). Within one import, export, save or `openPptx`, the engine parses each such part once
     (`withParseMemo`, `packages/pptx-engine/src/glad/parse-memo.ts`, a GladOffice addition) and
     drops the trees when it ends: the akoka template, whose master carries large custom
     geometry, imported in 23 s and exported in 51 s at load 28, now 6.5 s and 6.1 s at load
