@@ -1114,7 +1114,15 @@ be searched again offline`). It also precaches its own registration and takeover
   so the shell's download progress moves: `answers a build file before its cached
 copy is stored`; a response cut mid-body is not stored and is not reported as a cache
   failure: `a response cut mid-body is not stored and raises no cache warning`), and
-  never caches AI traffic. It redirects a `/new/<type>` navigation to the shell's hash
+  never caches AI traffic. Every answer from a cache is made anew from the stored one's blob
+  (`whole` in the worker), as Chromium's garbage collection in the worker can end a cached body
+  still on its way: the load fails as `ERR_ABORTED` with nothing in the console, and the page
+  stays blank or an editor says it could not open. One that cannot be read is asked of the
+  network (`every cached answer is whole, and one that cannot be read is asked of the network`,
+  `a cached answer without a body, or an opaque one, passes as it is`). No E2E test holds this,
+  as it takes `--js-flags=--expose-gc` and `gc()` in the worker every 25 ms: Chromium 151 and
+  Chrome 158 then failed 9 of 51 page loads before and none of 80 after, and none of 80 whose
+  files passed through from the network, which still stream (2026-12-25). It redirects a `/new/<type>` navigation to the shell's hash
   route, offline too (docs/spec/shell.md, New links; `redirects /new links to the shell,
 offline too`, `apps/web/tests/service-worker-cache.test.ts`). The only cross-origin responses it keeps are the template
   site's, the picture sites' and the font site's (Templates, Pictures site and Fonts

@@ -108,6 +108,16 @@ function unredirected(response) {
 function isHtml(response) {
   return (response.headers.get('content-type') || '').toLowerCase().startsWith('text/html');
 }
+// Every cached answer goes through here: Chromium's garbage collection ends a cached body
+// still being delivered (ERR_ABORTED, nothing in the console), one made of a blob arrives.
+async function whole(response) {
+  // nothing found, an answer without a body, an opaque one
+  if (!response || !response.body) return response;
+  const headers = new Headers(response.headers);
+  // a page sees a CORS answer without this header, and an <img> without crossorigin needs it
+  if (response.type === 'cors') headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  return new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers });
+}
 // The converter frame (convert/<module>/runner.html) is HTML too: the fallback page is
 // told apart by not loading runner.js, and never takes the frame's place.
 async function withoutFallbackFrame(url, response) {
@@ -144,7 +154,7 @@ function cacheWriteFailed(error) {
 function fromFileSite(event, name, strategy, folder) {
   const request = event.request.url;
   const cache = caches.open(name).catch(() => { void warnCacheUnavailable(); });
-  const cached = () => cache.then(open => open && open.match(request)).catch(() => undefined);
+  const cached = () => cache.then(open => open && open.match(request)).then(whole).catch(() => undefined);
   let stored = Promise.resolve();
   const download = folder && downloading(folder, event.request.signal);
   const network = () => fetch(request, { mode: 'cors', credentials: 'omit', signal: event.request.signal }).then(async answer => {
@@ -268,7 +278,7 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 async function shellResponse(event, name) {
   try {
     const cache = await caches.open(SHELL_CACHE);
-    const cached = await cache.match(new URL(name, SCOPE).href);
+    const cached = await whole(await cache.match(new URL(name, SCOPE).href));
     if (cached) return cached;
   } catch { await warnCacheUnavailable(); }
   return fetch(event.request);
@@ -286,7 +296,7 @@ function editorFor(event, entry) {
       for (const name of [SHELL_CACHE, ...others]) {
         const cache = await caches.open(name);
         if (!(await cache.match(entry))) continue;
-        const page = await cache.match(new URL('editor.html', SCOPE).href);
+        const page = await whole(await cache.match(new URL('editor.html', SCOPE).href));
         if (page) return page;
       }
     } catch { await warnCacheUnavailable(); }
@@ -393,7 +403,7 @@ self.addEventListener('fetch', event => {
     if (!BUILT.some(folder => url.href.startsWith(folder))) return;
     event.respondWith((async () => {
       try {
-        const cached = await fromOtherRelease(request);
+        const cached = await whole(await fromOtherRelease(request));
         if (cached) return cached;
       } catch { await warnCacheUnavailable(); }
       return fromHost(url, request);
@@ -405,14 +415,14 @@ self.addEventListener('fetch', event => {
     try {
       const shell = await caches.open(SHELL_CACHE);
       assets = await caches.open(ASSET_CACHE);
-      const cached = await shell.match(request) || await assets.match(request);
+      const cached = await whole(await shell.match(request) || await assets.match(request));
       if (cached) return cached;
       // a file this release shares with the previous one: the page counts it as held
       // (prefetch.ts), so it is copied here and outlives the previous release
       const kept = BUILT.some(folder => url.href.startsWith(folder)) && await fromOtherRelease(request);
       if (kept) {
         event.waitUntil(assets.put(request, kept.clone()).catch(cacheWriteFailed));
-        return kept;
+        return await whole(kept);
       }
     } catch { await warnCacheUnavailable(); }
     const response = await fromHost(url, request);

@@ -94,6 +94,7 @@ function worker(
       caches,
       fetch: network,
       URL,
+      Headers,
       Request,
       Response,
     },
@@ -1033,6 +1034,75 @@ describe('releases and the host (docs/spec/architecture.md, Service worker)', ()
     expect(own.entries.has(`${SCOPE}assets/index-CCCC.js`)).toBe(false)
     v3.network.mockRejectedValue(new TypeError('Failed to fetch'))
     expect(await v3.get('assets/shared-AAAA.js')).toBe('kept chunk')
+  })
+
+  it('every cached answer is whole, and one that cannot be read is asked of the network', async () => {
+    const [tmpl, font] = ['https://tmpl0.gladoffice.test/', 'https://font0.gladoffice.test/']
+    const onUse = {
+      converter: ['convert/writer.aa/'],
+      ocr: 'pdf/tessdata/aa/',
+      heavy: [{ path: 'cutout', folder: 'cutout/aa/' }],
+    }
+    const assets = ['assets/index-NEW2.js', 'assets/docs-NEW2.js', 'assets/shared-AAAA.js']
+    /** the answer to `path` when only `store` holds it, and how often its bytes were read */
+    const ask = async (store: string, path: string, page: boolean, cut: boolean) => {
+      const cache = new MemoryCache()
+      const held = new URL(path.split('?')[0] || 'index.html', SCOPE).href
+      const read = vi.fn()
+      cache.match = async (request) => {
+        const url = typeof request === 'string' ? request : request.url
+        if (url !== held) return MemoryCache.prototype.match.call(cache, request)
+        const type = held.startsWith(SCOPE) ? 'basic' : 'cors'
+        const kept = cut
+          ? cutResponse(type)
+          : new Response('kept', { status: 203, headers: { 'Content-Type': 'text/x-kept' } })
+        Object.defineProperty(kept, 'type', { value: type })
+        return Object.assign(kept, { blob: () => (read(), Response.prototype.blob.call(kept)) })
+      }
+      await cache.put(`${SCOPE}assets/index-OLD1.js`, new Response('old shell'))
+      const stores = new Map([[`gladoffice-${store}`, cache]])
+      const next = worker('v2', assets, stores, tmpl, font, [], 'sw.js', onUse)
+      if (!cut) next.network.mockRejectedValue(new TypeError('Failed to fetch'))
+      const answer = await (page ? next.navigate(path) : next.respond(path))
+      return { answer: answer!, read }
+    }
+    for (const [store, path, page = false] of [
+      ['shell-v2', '', true],
+      ['shell-v2', 'editor.html', true],
+      ['shell-v1', 'editor.html?shell=%2Fassets%2Findex-OLD1.js', true],
+      ['shell-v2', 'assets/index-NEW2.js'],
+      ['assets-v2', 'assets/docs-NEW2.js'],
+      // the previous release's own file, and one both releases share
+      ['assets-v1', 'assets/docs-OLD1.js'],
+      ['assets-v1', 'assets/shared-AAAA.js'],
+      ['templates', `${tmpl}template/a.json`],
+      ['fonts', `${font}a/1.woff2`],
+      ['fonts', `${font}a/font.css`],
+      ['convert', 'convert/writer.aa/wasm.0.gz'],
+      ['ocr', 'pdf/tessdata/aa/eng.gz'],
+      ['cutout', 'cutout/aa/model.onnx'],
+    ] as [string, string, boolean?][]) {
+      const { answer, read } = await ask(store, path, page, false)
+      expect(read, path).toHaveBeenCalledOnce()
+      expect(await answer.text(), path).toBe('kept')
+      expect(answer.status, path).toBe(203)
+      expect(answer.headers.get('Content-Type'), path).toBe('text/x-kept')
+      // so that an <img> of another site's picture passes the page's embedder policy
+      expect(answer.headers.get('Cross-Origin-Resource-Policy'), path).toBe(
+        path.startsWith('https:') ? 'cross-origin' : null,
+      )
+      const lost = await ask(store, path, page, true)
+      expect(await lost.answer.text(), `${path}, unreadable`).toMatch(/^network /)
+    }
+  })
+
+  it('a cached answer without a body, or an opaque one, passes as it is', async () => {
+    const store = new MemoryCache()
+    const next = worker('v2', ['assets/a.js'], new Map([['gladoffice-assets-v2', store]]))
+    for (const kept of [new Response(null, { status: 204 }), Response.error()]) {
+      store.match = async () => kept
+      expect(await next.respond('assets/a.js')).toBe(kept)
+    }
   })
 
   it('a window of the previous release opens the editor of its own release', async () => {
