@@ -182,8 +182,19 @@
       shellBusy = next.status !== 'idle' && next.status !== 'disposed'
     }),
   )
+  // A tab still opening has no conversation yet: the shell's in its place would take the words
+  // typed meanwhile, and be swapped away. `mounted` follows the editor's agent-ready.
+  const opening = $derived(
+    !!tab &&
+      !tab.agentSession &&
+      !tab.agentFailed &&
+      !tab.failure &&
+      (!tab.mounted || tab.agentMount?.available === true),
+  )
   /** The conversation the assistant tab shows: the active tab's, else the shell's. */
-  const conversation = $derived(tab?.agentSession && !shellBusy ? tab.id : SHELL_CONVERSATION)
+  const conversation = $derived(
+    tab && (tab.agentSession || opening) && !shellBusy ? tab.id : SHELL_CONVERSATION,
+  )
   const model = $derived.by(() => {
     void version
     return controller.model(conversation)
@@ -524,7 +535,7 @@
             onNavigate={(href) => controller.navigate(conversation, href)}
           />
         </div>
-      {:else if shellFailed && !shellSession}
+      {:else if shellFailed && !shellSession && conversation === SHELL_CONVERSATION}
         <p class="agent-dock-note" role="alert">
           {t('agentDockLoadFailed', { error: shellFailed })}
           <button class="primary-button" onclick={() => shellTries++}>{t('tryAgain')}</button>

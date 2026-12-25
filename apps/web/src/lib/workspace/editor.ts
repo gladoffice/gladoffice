@@ -399,9 +399,10 @@ function attachAgent(tab: Tab, { createWorkspaceAgentMount }: AgentParts): Works
     sessionId,
     send: (message) => tab.send(message),
     alive: () => !tab.closed && !tab.closing && tab.agentSessionId === sessionId,
-    changed: (session) => {
+    changed: (session, failure) => {
       if (tab.agentSessionId !== sessionId) return
       tab.agentSession = session
+      tab.agentFailed = failure !== undefined
       // each AI edit is its own version in a git folder (docs/spec/git-folder.md, AI edits)
       if (platform.gitFolder)
         void import('../../git-folder/shell').then((git) =>
