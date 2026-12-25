@@ -387,7 +387,7 @@ describe('forms engine', () => {
   });
 
   it('of two buttons with one value in /Opt, the one that is ticked is on', async () => {
-    for (const [name, flags] of Object.entries({ radio: 49152, box: 0 })) {
+    for (const [name, flags] of Object.entries({ radio: 49152, box: 0, locked: 49153 })) {
       const button = (state: number) => ({
         num: 11 + state,
         body: `<< /Type /Annot /Subtype /Widget /P 3 0 R /Parent 10 0 R /AS /Off /Rect [20 ${20 + state * 20} 40 ${35 + state * 20}] /AP << /N << /${state} 9 0 R /Off 9 0 R >> >> >>`,
@@ -423,6 +423,7 @@ describe('forms engine', () => {
         expect([name, ticked()]).toEqual([name, [index]]);
       }
       expect(toLatin1(doc.saveWithoutSecurity())).toMatch(/\/V\s*\/2\b/);
+      expect(readFields(doc, 0)[2]!.flags & 1).toBe(flags & 1);
       setFieldValue(doc, 0, 2, false);
       expect(ticked()).toEqual([]);
       // form data names the value only: the first button that has it
