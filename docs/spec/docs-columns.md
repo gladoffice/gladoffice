@@ -34,6 +34,12 @@ document. Such a box balanced all pages' text into one pair of columns, so colum
 of a two-page document ran from page 1 across the gap between the papers into page 2,
 while page 2 began in column 2 (owner check against Word, 2026-11-03).
 
+A paragraph that has been moved into a column would take a page gap inside it along. So where
+such a paragraph runs over a page end, the gap stands after the paragraph and is drawn at the
+page end, and the paragraph's lines from the cut on are drawn at the top of the next page's
+first column (at the right in a right-to-left section). Not yet: on the canvas a paragraph is
+not split between two columns of one page; its last lines may stand below the first one's end.
+
 The page preview, print and PDF export use the same column regions.
 
 Sections with `w:sep="1"` or `w:sep="true"` draw a black 0.5 pt rule in
@@ -46,7 +52,8 @@ and selects the smallest common height that fits all columns.
 ## Acceptance
 
 - E2E `docs-pagination.spec.ts`: `a two-column document fills column 1 then column 2
-on every page, and column 1 continues on the next page`.
+on every page, and column 1 continues on the next page`, and `a paragraph that runs over a
+page end in the second of two left-to-right columns goes on in the first` (also right-to-left).
 - Unit `apps/docs/tests/pagination.test.ts`: `computeSectionedSlicesF2 — multi-column
 flow` (filling, page turns, column breaks, balancing at a continuous section end, no
   balancing at the document end) and the `columnLayoutSpecs` placements.

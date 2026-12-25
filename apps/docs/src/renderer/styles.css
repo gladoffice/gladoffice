@@ -2246,6 +2246,16 @@ th.cell-rev-del {
   display: none !important;
 }
 
+/* a page end inside a paragraph that stands in a column (PageGapSpec.after) */
+.editor-scroll .doc-page:not(.measuring-natural) .page-gap {
+  top: calc(-1 * var(--gap-raise, 0px));
+}
+.editor-scroll .doc-page:not(.measuring-natural) .page-gap-tail {
+  position: relative;
+  left: var(--tail-dx);
+  top: var(--tail-dy);
+}
+
 /* page border (w:pgBorders): per-page overlay boxes (see syncPageBorders);
    border color/width are document data and come inline from the sectPr */
 .page-border-overlays {

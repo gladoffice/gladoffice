@@ -16,6 +16,8 @@ import {
   type BlockBox,
   type DomLineRectsFn,
   type FloatSplitPatch,
+  columnLayoutSpecs,
+  firstColumnDx,
   pageAt,
   singleCutCell,
   sectionFirstPages,
@@ -174,7 +176,6 @@ function continuedCellPositions(
   return positions
 }
 
-/** w:bookmarkStart names in a block's original XML */
 /** how far below a page boundary the next block may start and still take that page turn */
 const NEXT_BLOCK_SLACK_PX = 24
 
@@ -427,6 +428,11 @@ export function buildPrintPageGaps(
       .map((v) => v.toFixed(1))
       .join(',')
   }
+  const columnSpecs = slices.some((s) => s.regions)
+    ? columnLayoutSpecs(blocks, slices, secList ?? [])
+    : []
+  /** how far the page ends so far have moved the rest of a paragraph */
+  const tailDy = new Map<HTMLElement, number>()
   slices.slice(1).forEach((slice, k) => {
     // a same-start predecessor that is zero-height is a deliberate blank page
     // (leading/double w:br, even/odd parity): it needs its own gap band so the
@@ -829,6 +835,25 @@ export function buildPrintPageGaps(
       // no line starts at or below the cut (the tail of a last empty paragraph, a
       // picture the cut crosses): mark the page turn at its Y, like an in-row cut
       overlayCutAnchors.push({ node: b.el, charOffset: 0, dy: cutOff })
+      return
+    }
+    const placed = columnSpecs.find((s) => s.el === b.el)
+    if (placed) {
+      if (notes && pad > 0) notes.style.top = `${5 + pad}px`
+      const marginBottom = notesMetrics.marginBottom + pad
+      const dy = (tailDy.get(b.el) ?? 0) + marginBottom + GAP_BAND + metrics.marginTop - pullUp
+      tailDy.set(b.el, dy)
+      gaps.push({
+        after: b.el,
+        raisePx: b.top + b.height - (b.footnoteExtraPx ?? 0) - slice.start,
+        tail: { pos, dx: firstColumnDx(secList![slice.section]) - placed.dx, dy: dy - placed.dy },
+        boundaryY: slice.start,
+        metrics: { ...notesMetrics, marginBottom },
+        ...(pullUp > 0.5 ? { pullUp } : {}),
+        ...(notes ? { notes, notesKey } : {}),
+        ...hfProps,
+      })
+      markShown()
       return
     }
     // fold the block's offset from the paper edge (page margin + indent) into negative margins so the gap spans exactly the paper width

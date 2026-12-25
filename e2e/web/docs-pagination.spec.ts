@@ -330,6 +330,77 @@ test('a two-column document fills column 1 then column 2 on every page, and colu
     .toEqual({ crossing: 0, page1: '12', page2: '12', first2: 0 })
 })
 
+for (const order of ['left-to-right', 'right-to-left'])
+  test(`a paragraph that runs over a page end in the second of two ${order} columns goes on in the first`, async ({
+    page,
+  }) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const para = (tag: string) =>
+      `<w:p><w:r><w:t>${tag} ${'Words that go on over some lines so that each edge shows. '.repeat(6)}</w:t></w:r></w:p>`
+    const columns = order === 'left-to-right' ? '' : '<w:bidi/>'
+    const bytes = await buildDocx({
+      bodyXml:
+        '<w:p><w:r><w:t>One line.</w:t></w:r></w:p>' +
+        Array.from({ length: 9 }, (_, i) => para(`Para${i + 1}`)).join('') +
+        '<w:p><w:pPr><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" ' +
+        'w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/>' +
+        `<w:cols w:num="2" w:space="720"/>${columns}</w:sectPr></w:pPr></w:p>${para('Last')}`,
+    })
+    await dropFile(
+      page,
+      'ColumnCut.docx',
+      Buffer.from(bytes),
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    )
+    const frame = await editor(page, 'docs')
+    await expect(frame.locator('.status-page')).toHaveText(/Page \d+ of 3/)
+    const content = frame.locator('.editor-scroll .tiptap').first()
+    const tail = content.locator('.page-gap-tail')
+    /** where the lines of the paragraph over the page end stand: on which page, in which column */
+    const places = () =>
+      content.evaluate((el) => {
+        const gap = el.querySelector(':scope > .page-gap')!
+        const band = getComputedStyle(gap, '::before')
+        const box = gap.getBoundingClientRect()
+        const from = box.top + parseFloat(band.top)
+        const to = box.bottom - parseFloat(band.bottom)
+        const cut = el.querySelector('.page-gap-tail')?.closest('p')
+        const next = cut?.nextElementSibling?.nextElementSibling
+        const middle = el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2
+        const linesOf = (block: Element) => {
+          const range = document.createRange()
+          range.selectNodeContents(block)
+          return Array.from(range.getClientRects()).filter((r) => r.width > 1)
+        }
+        if (!cut || !next) return null
+        const place = (r: DOMRect) =>
+          (r.bottom <= from + 1 ? 'page 1' : r.top >= to - 1 ? 'page 2' : 'the gap') +
+          (r.right < middle ? ' left' : ' right')
+        const lines = linesOf(cut)
+        const after = linesOf(next)[0].top - Math.max(...lines.map((r) => r.bottom))
+        return {
+          lines: [...new Set(lines.map(place))],
+          next: place(linesOf(next)[0]),
+          follows: after > -3 && after < 30,
+        }
+      })
+    const [first, second] = order === 'left-to-right' ? ['left', 'right'] : ['right', 'left']
+    const right = {
+      lines: [`page 1 ${second}`, `page 2 ${first}`],
+      next: `page 2 ${first}`,
+      follows: true,
+    }
+    await expect.poll(places).toEqual(right)
+
+    // the moved lines take the caret and typed text
+    await tail.first().click({ position: { x: 60, y: 8 } })
+    await page.keyboard.insertText('TYPED')
+    await expect(content.locator('p', { hasText: 'TYPED' })).toContainText('Para8')
+    await expect(tail.first()).toContainText('TYPED')
+    await expect.poll(places).toEqual(right)
+  })
+
 test('a paragraph opening with a page break below tab-stop rows still gets its page gap', async ({
   page,
 }) => {

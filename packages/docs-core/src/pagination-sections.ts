@@ -179,6 +179,13 @@ export function sectionBidi(s: SectionInfo): boolean {
   return /<w:bidi(?:\s*\/>|\s*>[\s\S]*?<\/w:bidi\s*>|\s+w:val="(?:1|true|on)"[^>]*\/?>)/i.test(xml)
 }
 
+/** Where a page's first column starts: at the right in a right-to-left section. */
+export function firstColumnDx(s: SectionInfo): number {
+  const { cols, widths, gaps } = sectionColGeom(s)
+  if (cols < 2 || !sectionBidi(s)) return 0
+  return [...widths, ...gaps].reduce((sum, w) => sum + w, 0) - widths[0]
+}
+
 /** Word's 0.5pt column rules, in page coordinates; shared by canvas and PDF preview. */
 export function columnSeparatorStyles(
   slice: PageSlice,
