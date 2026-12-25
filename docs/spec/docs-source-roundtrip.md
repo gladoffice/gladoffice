@@ -530,9 +530,9 @@ direction` (`edited-paragraph.test.ts`). Limit: a cell paragraph given such a st
   bytes, and a cell always keeps one paragraph, as Word asks. `setTableCell` replaces text alone
   and keeps all of these. What the editor does not show in a cell (a chart, ink, an embedded
   object) stays when something beside it is deleted. Tables in headers, footers, notes, comments
-  and text boxes are display-only: nothing is deleted in them. Losing what was not deleted is
-  worse than keeping what was, so a deletion that cannot be cut out alone is not written: a text
-  box in a cell that also holds a text box with a table in it, and a shape of a group or of VML.
+  and text boxes are display-only. Deleting a paragraph's boxes removes its grouped and VML
+  text boxes too, including fallback copies and VML WordArt. A table inside a text box goes only
+  with that box.
   The end of a bookmark, comment or permission that stands in a deleted nested table stays where the
   other end does.
   Acceptance (`apps/docs/tests/cell-delete-save.test.ts`):
@@ -543,6 +543,9 @@ direction` (`edited-paragraph.test.ts`). Limit: a cell paragraph given such a st
   - `a deleted floating picture is gone from its cell, its file with it`
   - `a deleted text box is gone from its cell, also of two paragraphs that read the same`
   - `a deleted text box takes nothing with it that the editor does not show`
+  - `deleting the boxes of a cell removes grouped and VML text, including fallback copies` (`cell-boxes-save.test.ts`)
+  - `deleting a VML box beside a box containing a table keeps the table with its box` (`cell-boxes-save.test.ts`)
+  - `deleting VML WordArt removes its text from the cell` (`cell-boxes-save.test.ts`)
   - `a text box deleted beside a nested table is gone, and the table stays`
   - `of two floating pictures in one paragraph, shown as boxes, both go`
   - `two deleted text boxes in one choice take it along, and nothing after it`
