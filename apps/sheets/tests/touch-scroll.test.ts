@@ -205,6 +205,42 @@ describe('a finger on the grid', () => {
     expect(menu).toHaveBeenCalledTimes(1)
   })
 
+  it('a swipe over the sheet tabs opens no sheet; a tap and a held finger do', () => {
+    const tab = host.appendChild(document.createElement('div'))
+    tab.dataset['uComp'] = 'slide-tab-item'
+    tab.setAttribute('aria-selected', 'false')
+    const opened = vi.fn()
+    tab.addEventListener('pointerdown', opened)
+    // the browser takes the swipe where the tabs scroll
+    send('pointerdown', 100, 10, {}, tab)
+    send('pointermove', 80, 10, {}, tab)
+    send('pointercancel', 80, 10, {}, tab)
+    send('pointerdown', 100, 10, {}, tab)
+    send('pointermove', 60, 10, {}, tab)
+    send('pointerup', 60, 10, {}, tab)
+    vi.advanceTimersByTime(1000)
+    expect(opened).not.toHaveBeenCalled()
+    send('pointerdown', 100, 10, {}, tab)
+    send('pointerup', 102, 10, {}, tab)
+    expect(opened).toHaveBeenCalledTimes(1)
+    send('pointerdown', 100, 10, {}, tab)
+    vi.advanceTimersByTime(500)
+    expect(opened).toHaveBeenCalledTimes(2)
+    send('pointerup', 100, 10, {}, tab)
+    expect(opened).toHaveBeenCalledTimes(2)
+    // Android's own long press
+    send('pointerdown', 100, 10, {}, tab)
+    tab.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
+    send('pointercancel', 100, 10, {}, tab)
+    expect(opened).toHaveBeenCalledTimes(3)
+    // the open sheet's tab follows a held finger, which is Univer's to see
+    tab.setAttribute('aria-selected', 'true')
+    send('pointerdown', 100, 10, {}, tab)
+    expect(opened).toHaveBeenCalledTimes(4)
+    send('pointerup', 100, 10, {}, tab)
+    expect(opened).toHaveBeenCalledTimes(4)
+  })
+
   it('a finger on a header hovers first, which is when Univer shows the grip of an edge', () => {
     under = { oKey: '__SpreadsheetColumnHeader__' }
     send('pointerdown', 100, 10)

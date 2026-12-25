@@ -150,6 +150,24 @@ test('Sheets: a finger held still opens the menu of the cells', async ({ page })
   expect(await selection(frame)).toBe('B4')
 })
 
+test('Sheets: a swipe over the sheet tabs opens no sheet, a tap does', async ({ page }) => {
+  const { frame, touch } = await touchSheet(page)
+  await api(frame, "api.getActiveWorkbook().insertSheet('Second')")
+  const tab = (name: string) => frame.getByRole('tab', { name, exact: true })
+  await expect(tab('Second')).toHaveAttribute('aria-selected', 'true')
+  const first = frame.locator('[data-u-comp="slide-tab-item"]').first()
+  await expect(first).toHaveAttribute('aria-selected', 'false')
+  const at = (await first.boundingBox())!
+  const [x, y] = [at.x + at.width / 2, at.y + at.height / 2]
+  await touch('touchStart', x, y)
+  for (const by of [15, 30, 45]) await touch('touchMove', x + by, y)
+  await touch('touchEnd')
+  await expect(tab('Second')).toHaveAttribute('aria-selected', 'true')
+  await touch('touchStart', x, y)
+  await touch('touchEnd')
+  await expect(first).toHaveAttribute('aria-selected', 'true')
+})
+
 test('Sheets: a finger widens a column by its edge', async ({ page }) => {
   const { frame, touch } = await touchSheet(page)
   const width = () =>

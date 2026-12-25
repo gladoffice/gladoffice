@@ -2980,7 +2980,10 @@ not scroll the grid; at the edge it does`.
   chart moves with a finger only once it is selected; until then the grid has
   the finger, although the scroll draws the picture anew: a drag scrolls, a tap selects. The open
   sheet's tab, held,
-  follows a finger to its new place. Scrolling does not glide on after the finger lifts, and two fingers do not zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
+  follows a finger to its new place. Another sheet opens at a tap on its tab or a press held there,
+  not as the finger comes down, so a swipe over the tabs scrolls them and opens none (`a swipe over
+the sheet tabs opens no sheet; a tap and a held finger do`; E2E `Sheets: a swipe over the sheet tabs
+opens no sheet, a tap does`). Scrolling does not glide on after the finger lifts, and two fingers do not zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
 one-finger drag scrolls the grid and selects nothing`, `a tap reaches Univer as one press
 where the finger came down`, `a finger held still selects as it moves on`, `Android's own long
 press, which may come first, selects too`, `a second finger,
