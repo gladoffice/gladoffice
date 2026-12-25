@@ -41,6 +41,17 @@ it('Sheets ribbon tabs take the arrow keys and Tab enters the tab list once', ()
   expect(stops()).toEqual(['Insert'])
 })
 
+it("the Sheets ribbon's tab list keeps its name whatever tab is chosen", () => {
+  mounted = mountChromePart(Chrome, {})
+  const list = mounted.target.querySelector('.ribbon-tabs [role="tablist"]')!
+  expect(list.getAttribute('aria-label')).toBe('Ribbon tabs')
+  click(list.querySelectorAll('[role="tab"]')[1]!)
+  expect(list.getAttribute('aria-label')).toBe('Ribbon tabs')
+  // what the tab shows is named after it
+  const shown = mounted.target.querySelector('[role="tabpanel"]')!
+  expect(shown.getAttribute('aria-label')).toBe('Insert')
+})
+
 it('the grid has the focus once the workbook is open, unless another part took it', () => {
   const focusGrid = vi.fn()
   mounted = mountChromePart(Chrome, {}, { actions: { focusGrid } })

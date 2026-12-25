@@ -24,7 +24,7 @@ import type { UniverRuntime } from './univer-state'
 const SUBMENU = '[data-u-context-menu-submenu]'
 const MENU = `section.univer-popup, ${SUBMENU}`
 const TAB = '[data-u-comp="slide-tab-item"]'
-const GRID = `[id$="${DOCS_NORMAL_EDITOR_UNIT_ID_KEY}"]`
+export const GRID = `[id$="${DOCS_NORMAL_EDITOR_UNIT_ID_KEY}"]`
 
 /** the menu a right click on the active cell opens, and that cell's far top corner */
 function activeCellMenu(runtime: UniverRuntime) {

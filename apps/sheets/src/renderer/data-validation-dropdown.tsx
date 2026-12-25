@@ -2,10 +2,17 @@
 // Modified by GladOffice.
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { ILayoutService } from '@univerjs/ui'
+import { isComposing } from '@gladoffice/ui/composing'
+import { menuRowsKey } from '@gladoffice/ui/svelte/menu'
 
+import { isModalOpen } from './global-shortcuts'
 import { useI18n } from './i18n/locale'
+import { GRID } from './univer-menu-keys'
 import type { UniverRuntime, UniverWorksheet } from './univer-state'
 
+const LIST = '[data-u-comp="sheets-dropdown-list"]'
+/** a choice; Univer's rows have no role or name of their own */
+const LIST_ROW = 'div.univer-cursor-pointer'
 const DROPDOWN_COMPONENT_KEY = 'gladoffice-active-data-validation-dropdown'
 const INPUT_MESSAGE_COMPONENT_KEY = 'gladoffice-active-data-validation-input-message'
 const SHOW_DROPDOWN_COMMAND = 'sheet.operation.show-data-validation-dropdown'
@@ -128,12 +135,12 @@ export function openActiveDataValidationDropdown(
   event?.stopPropagation()
   const target = resolveActiveDropdownTarget(runtime)
   if (!target) return
-  void runtime.univerAPI.executeCommand(SHOW_DROPDOWN_COMMAND, {
-    unitId: target.unitId,
-    subUnitId: target.sheetId,
-    row: target.row,
-    column: target.column,
+  const { unitId, sheetId: subUnitId, row, column } = target
+  // as when its editor opens: over a cell out of view Univer hides the list, which has the focus
+  void runtime.univerAPI.executeCommand('sheet.operation.scroll-to-range', {
+    range: { startRow: row, endRow: row, startColumn: column, endColumn: column },
   })
+  void runtime.univerAPI.executeCommand(SHOW_DROPDOWN_COMMAND, { unitId, subUnitId, row, column })
 }
 
 function DataValidationDropdownButton({
@@ -266,12 +273,45 @@ export function installActiveCellDataValidationChrome(runtime: UniverRuntime): {
     if (dropdownFloating || inputMessageFloating) targetKey = nextKey
   }
 
-  // the list's search field has the focus, where the grid's own Escape does not reach
+  const toGrid = () => runtime.univer.__getInjector().get(ILayoutService).focus()
+
+  /** The open list has the focus, where the grid's own keys do not reach; Univer gives it none. */
+  const listKey = (event: KeyboardEvent, list: Element): void => {
+    const { key } = event
+    const search = list.querySelector('input')
+    const rows = [...list.querySelectorAll<HTMLElement>(LIST_ROW)]
+    const row = rows.find((choice) => choice === document.activeElement)
+    if (key === 'Enter') {
+      event.preventDefault()
+      // what is searched for takes the first match
+      const picked = row ?? (search?.value ? rows[0] : undefined)
+      if (!picked) return
+      picked.click()
+      toGrid()
+      return
+    }
+    if (!row && (key === 'Home' || key === 'End')) return
+    if (key === 'Tab') event.preventDefault()
+    for (const choice of rows) choice.tabIndex = -1
+    const close = () => {
+      void runtime.univerAPI.executeCommand(HIDE_DROPDOWN_COMMAND, {})
+      toGrid()
+    }
+    menuRowsKey(event, close, rows)
+    // a letter typed on a choice goes on in the search field
+    if (row && /^\S$/u.test(key) && !event.ctrlKey && !event.metaKey) search?.focus()
+  }
+
   const onKeyDown = (event: KeyboardEvent): void => {
-    const list = (event.target as Element).closest('[data-u-comp="sheets-dropdown-list"]')
-    if (event.key !== 'Escape' || !list) return
-    void runtime.univerAPI.executeCommand(HIDE_DROPDOWN_COMMAND, {})
-    runtime.univer.__getInjector().get(ILayoutService).focus()
+    const target = event.target as Element
+    if (isComposing(event)) return
+    const list = target.closest(LIST)
+    if (list) return listKey(event, list)
+    if (event.key !== 'ArrowDown' || !event.altKey) return
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return
+    if (!target.closest(GRID) || isModalOpen()) return
+    if (runtime.univerAPI.getActiveWorkbook()?.isCellEditing()) return
+    openActiveDataValidationDropdown(runtime, event)
   }
   document.addEventListener('keydown', onKeyDown)
 

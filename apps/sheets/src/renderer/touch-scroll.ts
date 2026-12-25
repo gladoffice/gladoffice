@@ -32,6 +32,8 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
     null
   /** a press on a header, which Univer has: it may still be held */
   let onHeader: PointerEvent | null = null
+  /** a press on another sheet's tab, withheld from Univer */
+  let onTab: PointerEvent | null = null
   let held: PointerEvent | null = null
   let selected: ReturnType<SheetsSelectionsService['getCurrentSelections']> = []
   let endHold = () => {}
@@ -75,6 +77,13 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
     else send(down, 'pointerdown', 0, dx, dy)
   }
 
+  /** Univer opens a sheet as its tab is pressed: a withheld press was no swipe over the tabs */
+  const openTab = () => {
+    const down = onTab
+    onTab = null
+    if (down) send(down, 'pointerdown')
+  }
+
   /** the way from a press to the fill handle, if a finger may have meant it */
   const toFillHandle = ({ down, scene }: NonNullable<typeof press>) => {
     if (objectAt(down)) return null
@@ -102,7 +111,7 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
   }
 
   const begin = (event: PointerEvent) => {
-    press = held = onHeader = null
+    press = held = onHeader = onTab = null
     endHold()
     if (host.classList.contains('sheet-shape-drawing')) return
     const target = event.target as Element
@@ -110,8 +119,18 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
     const { render, canvas } = grid() ?? {}
     const key = render && target === canvas ? keyAt(render.scene, event.offsetX, event.offsetY) : ''
     const hold = () => (held = event)
-    if (target.closest(TAB)) endHold = longPress(event, hold)
-    else if (HEADER.test(key)) {
+    const tab = target.closest(TAB)
+    if (tab) {
+      // the open sheet's own tab follows a held finger
+      if (tab.getAttribute('aria-selected') === 'false') {
+        onTab = event
+        event.stopPropagation()
+      }
+      endHold = longPress(event, () => {
+        openTab()
+        hold()
+      })
+    } else if (HEADER.test(key)) {
       onHeader = event
       endHold = longPress(event, hold)
       // Univer shows the grip at an edge to a pointer that hovers there, which a finger never does
@@ -133,11 +152,14 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
 
   /** the finger lifts, and Univer hears of it after this */
   const lift = (event: PointerEvent) => {
+    const stood = (down: PointerEvent | null): down is PointerEvent =>
+      event.type === 'pointerup' &&
+      event.pointerId === down?.pointerId &&
+      Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) < MOVED
     const down = held
-    if (event.isPrimary) held = onHeader = null
-    if (!down || event.pointerId !== down.pointerId || event.type !== 'pointerup') return
-    if (Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) < MOVED)
-      setTimeout(() => openMenu(down))
+    if (stood(onTab)) openTab()
+    if (event.isPrimary) held = onHeader = onTab = null
+    if (stood(down)) setTimeout(() => openMenu(down))
   }
 
   const onPointer = (event: PointerEvent) => {
@@ -177,6 +199,7 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
       if (!objectAt(press.down)) held = press.down
       handOn()
     } else if (onHeader) held = onHeader
+    openTab()
   }
 
   // on the way in, ahead of Univer's own listeners on its canvas

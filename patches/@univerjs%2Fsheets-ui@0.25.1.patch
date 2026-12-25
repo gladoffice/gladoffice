@@ -100,7 +100,17 @@ index f7987c3ec44423e0448033f832c0741b807c51da..a7302e00473c0036415f81867ab68eae
  			const { row, column } = editCellState;
  			if (this._shouldRefreshCurrentEditCell(command, row, column))
   /**
-@@ -30701,7 +30725,7 @@ let SheetSelectionRenderService = class SheetSelectionRenderService extends Base
+@@ -29336,7 +29360,8 @@ function SelectList(props) {
+ 					const selected = value.indexOf(item.value) > -1;
+ 					const handleClick = () => {
+ 						let set;
+-						if (selected) set = new Set(value.filter((sub) => sub !== item.value));
++						// Modified by GladOffice: the one choice of a cell sets its value, never empties it
++						if (multiple && selected) set = new Set(value.filter((sub) => sub !== item.value));
+ 						else set = new Set(multiple ? [...value, item.value] : [item.value]);
+ 						const newValue = [];
+ 						options.forEach((opt) => {
+@@ -30701,7 +30726,7 @@ let SheetSelectionRenderService = class SheetSelectionRenderService extends Base
  		this._checkClearPreviousControls(evt);
  		const currentCell = activeSelectionControl === null || activeSelectionControl === void 0 ? void 0 : activeSelectionControl.model.currentCell;
  		const expandByShiftKey = evt.shiftKey && currentCell;

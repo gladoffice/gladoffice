@@ -3,6 +3,7 @@
 // The Data Validation panel's dates in a 1904-dated workbook (docs/spec/sheets-agent.md, Data
 // validation): the panel's own commands, then the saved file.
 import { afterEach, expect, it } from 'vitest'
+import { DataValidationRenderMode } from '@univerjs/core'
 import {
   AddSheetDataValidationCommand,
   UpdateSheetDataValidationSettingCommand,
@@ -48,6 +49,34 @@ function boot(date1904: boolean) {
     },
   }
 }
+
+it('a list rule made in the panel looks as the same rule from a file, unless a look is chosen', async () => {
+  const book = parityWorkbook({}, true, { validation: true })
+  books.push(book)
+  installValidationDates(book.runtime, () => false)
+  const add = async (row: number, look: object = {}) => {
+    const rule = {
+      uid: `rule-${row}`,
+      type: 'decimal',
+      operator: 'equal',
+      formula1: '100',
+      ranges: [{ startRow: row, endRow: row, startColumn: 0, endColumn: 0 }],
+      ...look,
+    }
+    const at = { unitId: book.workbook.getId(), subUnitId: book.sheet.getSheetId() }
+    await book.univerAPI.executeCommand(AddSheetDataValidationCommand.id, { ...at, rule })
+    // the panel adds a rule for numbers, whose type is chosen after
+    await book.univerAPI.executeCommand(UpdateSheetDataValidationSettingCommand.id, {
+      ...at,
+      ruleId: rule.uid,
+      setting: { type: 'list', formula1: 'Pen,Ink' },
+    })
+    return book.sheet.getRange(row, 0).getDataValidation()!.rule
+  }
+  expect(await add(0)).toMatchObject({ type: 'list', renderMode: DataValidationRenderMode.TEXT })
+  const chip = { renderMode: DataValidationRenderMode.CUSTOM }
+  expect(await add(1, chip)).toMatchObject(chip)
+})
 
 it("a date typed in the panel of a 1904-dated workbook is that system's serial", async () => {
   const book = boot(true)

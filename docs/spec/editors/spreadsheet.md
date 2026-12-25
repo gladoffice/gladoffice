@@ -2955,10 +2955,24 @@ proportions`. The picture fills its frame, as the file has it (`a picture fills 
 edge`).
 - **A dropdown list beside the open cell editor** has no search field: it took the focus, and with it
   what was typed into the cell (`patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch`).
-  Opened by the cell's arrow, the list has one, and Escape there closes the list and goes back to the
-  grid. Acceptance: `Escape in the search field of a cell's list closes the list and goes back to the
-grid`; E2E (`e2e/web/sheets-focus.spec.ts`):
-  `Sheets: a cell with a dropdown list takes typing in its editor`.
+  Opened by the cell's arrow or Alt+Down in the grid, as in Excel, the list has one. ↓ and ↑ go
+  through the choices, Enter takes the one with the focus or the first match of what is searched
+  for, a letter goes on in the search field, and Escape or Tab closes the list; the focus goes back
+  to the grid each time. A cell out of view is scrolled into view first. A choice sets the value,
+  also the one the cell has already (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`); only in a list
+  of several choices does it take one away (`apps/sheets/tests/validation-list-choice.test.ts`:
+  `choosing the value a cell's list already gave it keeps it, as in Excel`). Acceptance (`apps/sheets/tests/data-validation-dropdown.test.ts`): `Escape in the search field of a cell's list closes the list and goes back to the
+grid`, `Alt+Down in the grid opens the list of a list cell`, `the keys choose from a cell's list:
+arrows, Enter and a letter back to the search`; E2E (`e2e/web/sheets-focus.spec.ts`):
+  `Sheets: a cell with a dropdown list takes typing in its editor`,
+  `Sheets: Alt+Down opens the list of a cell, and the keys choose from it`.
+- **A new rule's list looks as one from a file**, the cell's own look with the arrow beside it, unless
+  another look is chosen in the panel: one click selects the cell and typing goes into it, as in
+  Excel. Univer's own default is a chip, whose click opened the list and gave the typing to its search
+  field. The assistant's rules are the same (`validation-dates.ts`). Acceptance: `a list rule made in
+the panel looks as the same rule from a file, unless a look is chosen`; E2E
+  (`e2e/web/sheets-focus.spec.ts`): `Sheets: one click on a cell with a new list selects it, and typing
+goes into the cell`.
 - **A drag at the grid's edge** scrolls on from 15 px before it (`edge-scroll.ts`); Univer's 60 px at
   the right took in the whole last column. Acceptance: `a range drawn in the last column in view does
 not scroll the grid; at the edge it does`.
@@ -2976,7 +2990,10 @@ not scroll the grid; at the edge it does`.
   chart moves with a finger only once it is selected; until then the grid has
   the finger, although the scroll draws the picture anew: a drag scrolls, a tap selects. The open
   sheet's tab, held,
-  follows a finger to its new place. Scrolling does not glide on after the finger lifts, and two fingers do not zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
+  follows a finger to its new place. Another sheet opens at a tap on its tab or a press held there,
+  not as the finger comes down, so a swipe over the tabs scrolls them and opens none (`a swipe over
+the sheet tabs opens no sheet; a tap and a held finger do`; E2E `Sheets: a swipe over the sheet tabs
+opens no sheet, a tap does`). Scrolling does not glide on after the finger lifts, and two fingers do not zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
 one-finger drag scrolls the grid and selects nothing`, `a tap reaches Univer as one press
 where the finger came down`, `a finger held still selects as it moves on`, `Android's own long
 press, which may come first, selects too`, `a second finger,
