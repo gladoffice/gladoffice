@@ -38,7 +38,8 @@ export function formattedValue(value: string, script: string): string {
   if (date) return formattedDate(value, date[2]!);
   const kind = SPECIAL.exec(script)?.[1];
   if (!kind) return formattedNumber(value, script);
-  const parts = /^[\d\s().-]+$/.test(value) && SPECIALS[+kind]!.exec(value.replace(/\D/g, ''));
+  const parts =
+    /^[\d\s(][\d\s().-]*$/.test(value) && SPECIALS[+kind]!.exec(value.replace(/\D/g, ''));
   if (!parts) return value;
   const [first, ...rest] = parts.slice(1);
   if (kind === '2') return (first ? `(${first}) ` : '') + rest.join('-');

@@ -334,6 +334,7 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     ['123456789', 'AFSpecial_Format(1);', '12345-6789'],
     ['02108', 'AFSpecial_Format(0);', '02108'],
     ['123456789', 'AFSpecial_Format(3);', '123-45-6789'],
+    ['-12345', 'AFSpecial_Format(0);', '-12345'],
     ['+49 30 1234', 'AFSpecial_Format(2);', '+49 30 1234'],
     ['12', 'AFSpecial_Format(3);', '12'],
   ])('the value %s with %s shows %s', (value, script, shown) => {
