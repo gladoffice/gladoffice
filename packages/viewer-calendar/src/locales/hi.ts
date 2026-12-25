@@ -7,6 +7,7 @@ export default {
   previousMonth: 'पिछला महीना',
   nextMonth: 'अगला महीना',
   noEvents: 'कोई इवेंट नहीं',
+  todosLeftOut: 'इस फ़ाइल के टू-डू, जो न दिखाए जाते हैं और न निर्यात होते हैं: {count}',
   noContacts: 'कोई संपर्क नहीं',
   untitled: '(बिना शीर्षक)',
   allDay: 'पूरे दिन',

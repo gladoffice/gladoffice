@@ -13,6 +13,7 @@ export { fileVisuals, type FileChart, type FileVisual, sheetToCsv } from './xlsx
 export {
   FORMAT_ONLY_STYLE,
   isoDateSerial,
+  typedTable,
   blankWorkbook,
   csvTable,
   cellEditsFromTable,
@@ -185,6 +186,7 @@ export interface RecalcResult {
     /** TRUE or FALSE as a logical value, apart from text that spells one */
     boolean?: boolean
     isError?: boolean
+    isFormula?: boolean
   }[]
 }
 

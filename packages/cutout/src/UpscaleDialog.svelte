@@ -19,6 +19,7 @@
   import type { ColorizeResult, DenoiseResult, UpscaleResult, UpscaleScale } from './upscale-dialog'
   import { alphaAt, TILE_MODELS } from './upscale-tiles'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
 
   /**
@@ -368,6 +369,7 @@
     data-upscale
     data-busy-exempt
     onkeydown={(e) => wrapTab(e.currentTarget, e)}
+    {@attach keepFocus}
   >
     <div class="gladoffice-dialog-header upscale-head">
       <h2 id={headingId} class="gladoffice-dialog-title">

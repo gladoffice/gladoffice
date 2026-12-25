@@ -48,10 +48,12 @@ function bytes(data: PixelData['data']): Uint8ClampedArray {
   return out
 }
 
-/** a layer's pixels placed on a picture-sized buffer */
+/** a layer's pixels placed on a picture-sized buffer: their own where they fill the picture */
 function place(image: PixelData, left: number, top: number, width: number, height: number): Pixels {
-  const out = blank(width, height)
   const src = bytes(image.data)
+  if (!left && !top && image.width === width && image.height === height)
+    return { width, height, data: src }
+  const out = blank(width, height)
   for (let y = 0; y < image.height; y++) {
     const ty = top + y
     if (ty < 0 || ty >= height) continue
@@ -152,7 +154,7 @@ export function decodePsd(file: Uint8Array): {
   paper?: PaperId
   /** what the file holds that encodePsd cannot write back */
   loses: Loss[]
-  /** what encodePsd writes back as it was (`Layer.psdKept`), but no picture shows */
+  /** what a save writes back as it was (`Layer.psdKept`, the guides), but no picture shows */
   undrawn: Loss[]
 } {
   const psd = readPsd(file, { useImageData: true, skipThumbnail: true, skipLinkedFilesData: true })
@@ -168,7 +170,6 @@ export function decodePsd(file: Uint8Array): {
   if (psd.colorMode === 4) loses.add('cmyk')
   const { gridAndGuidesInformation, alphaChannelNames, savedPaths, workPath, layerComps } =
     psd.imageResources ?? {}
-  if (gridAndGuidesInformation?.guides?.length) loses.add('guides')
   // Photoshop lists the merged picture's transparency among its alpha channels
   if (alphaChannelNames?.some((name) => name !== 'Transparency')) loses.add('channels')
   if (savedPaths?.length || workPath) loses.add('paths')
@@ -269,6 +270,9 @@ export function decodePsd(file: Uint8Array): {
         const { imageData: image, left = 0, top = 0 } = layer
         if (image && !data.shape && reachesOutside(image, left, top, width, height))
           loses.add('outside')
+        // placed: a file of many layers would be held twice until the last one is read
+        delete layer.imageData
+        delete layer.mask?.imageData
         if (!data.pixels.width) continue
       } else {
         // a fill layer (a colour, gradient or pattern over the whole picture) has no pixels
@@ -292,6 +296,9 @@ export function decodePsd(file: Uint8Array): {
     })
   }
   if (!layers.some((l) => !l.kind)) throw new Error('the PSD has no pictures')
+  // a save carries them while the picture stays in its place (carry.ts)
+  if (gridAndGuidesInformation?.guides?.length)
+    (fitScale(width, height) < 1 ? loses : undrawn).add('guides')
   const paper = paperFromXmp(psd.imageResources?.xmpMetadata)
   return {
     width,

@@ -128,6 +128,8 @@ export default {
   mix: 'Proporcja miksu',
   delay: 'Opóźnienie',
   decay: 'Zanikanie',
+  labelsGone:
+    'Razem z dźwiękiem {count, plural, one {usunięto # etykietę} few {usunięto # etykiety} many {usunięto # etykiet} other {usunięto # etykiety}}: {names}. Polecenie Cofnij je przywraca.',
   tailNote:
     'Efekt kończy się wraz z zaznaczeniem. Aby usłyszeć jego wybrzmienie, zaznacz też chwilę ciszy po dźwięku.',
   highPass: 'Filtr górnoprzepustowy',
@@ -152,7 +154,8 @@ export default {
   exportLabels: 'Eksportuj zakresy etykiet',
   labelsExported:
     '{count, plural, one {Wyeksportowano # zakres etykiety.} few {Wyeksportowano # zakresy etykiet.} many {Wyeksportowano # zakresów etykiet.} other {Wyeksportowano # zakresu etykiety.}}',
-  labelsNotKept: 'Etykiety można zachować tylko w plikach WAV. Ten plik zapisano bez etykiet.',
+  labelsNotKept:
+    'Etykiet w obecnym stanie nie ma w tym pliku. Aby je zachować, zapisz go jako WAV, FLAC lub projekt .gladaudio.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, one {W projekcie jest # dźwięk, którego nie odtwarza żaden klip. Zostanie pominięty przy następnym zapisie.} few {W projekcie są # dźwięki, których nie odtwarza żaden klip. Zostaną pominięte przy następnym zapisie.} many {W projekcie jest # dźwięków, których nie odtwarza żaden klip. Zostaną pominięte przy następnym zapisie.} other {Liczba dźwięków w projekcie, których nie odtwarza żaden klip: #. Zostaną pominięte przy następnym zapisie.}}',

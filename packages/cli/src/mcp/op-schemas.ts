@@ -54,9 +54,15 @@ function cellsSchema(): JsonSchema {
   }
 }
 
-/** `create_xlsx` data: a 2-D array of cell values or `{ sheets: [{ name, rows }] }`. */
+/** `create_xlsx` data: a 2-D array of cell values or dates, or `{ sheets: [{ name, rows }] }`. */
 function xlsxDataSchema(): JsonSchema {
-  const rows: JsonSchema = { type: 'array', items: { type: 'array', items: SCALAR } }
+  const date: JsonSchema = {
+    type: 'object',
+    properties: { date: { type: 'string' } },
+    required: ['date'],
+  }
+  const cell: JsonSchema = { anyOf: [...SCALAR.anyOf!, date] }
+  const rows: JsonSchema = { type: 'array', items: { type: 'array', items: cell } }
   return {
     anyOf: [
       rows,

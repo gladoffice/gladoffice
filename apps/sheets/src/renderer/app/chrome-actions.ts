@@ -169,26 +169,9 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       (await import('../page-layout-actions')).workbookSheets(pageLayoutContext()),
     csvExportRequest: (format) => activeSheetCsvRequest(csvExportContext(), format),
     textSaveRequest: (format, source) =>
-      withSaveStatus(csvExportContext(), format, async () => {
-        const context = csvExportContext()
-        if (format === 'json')
-          return (await import('../table-export')).activeSheetJsonRequest(context, source)
-        const state = context.lazyWorkbookRef.current
-        const file = state?.file
-        const sheetId = univerRef.current?.univerAPI
-          .getActiveWorkbook()
-          ?.getActiveSheet()
-          ?.getSheetId()
-        const form =
-          source !== undefined && file?.textDelimiter
-            ? (await import('../csv-source')).csvForm(source, file, format, () =>
-                sheetId === file.sheets[0]?.id
-                  ? (state?.editJournal.cellMoves.get(sheetId ?? '') ?? [])
-                  : undefined,
-              )
-            : undefined
-        return activeSheetCsvRequest(context, format, form)
-      }),
+      withSaveStatus(csvExportContext(), format, async () =>
+        (await import('../../web/text-save')).textRequest(csvExportContext(), format, source),
+      ),
     htmlExportRequest: async () =>
       (await import('../table-export')).workbookHtmlRequest(csvExportContext()),
     prepareDelimitedSave: async () => {

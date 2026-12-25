@@ -27,6 +27,7 @@ export interface ExportNotice {
     | 'equation'
     | 'smartart'
     | 'scaled'
+    | 'ole'
   /** the element's name or id */
   element: string
 }

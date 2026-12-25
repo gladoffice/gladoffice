@@ -45,7 +45,8 @@ export { importDesignMdDocx, applyDocOps } from './docx-apply'
 export type { DocOpsOutcome } from './docx-apply'
 export {
   listNotes,
-  listFields,
+  readFields,
+  headerFooterFields,
   headerFooterState,
   listStyles,
   listComments,

@@ -317,8 +317,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Traçados de recorte, máscaras, filtros e outras marcações SVG mantidas ficam de fora do PDF.',
-  'export.pdf.textFont':
-    'O texto em {fonts} é desenhado em Helvetica; os caracteres que ela não tem são omitidos.',
+  'export.pdf.textFont': 'O texto em {fonts} é desenhado em Helvetica.',
+  'export.pdf.leftOut': 'Os caracteres que a Helvetica não tem são omitidos: {characters}',
   'export.pdf.pictures': 'Imagens que não sejam PNG ou JPEG ficam de fora do PDF.',
   'export.pdf.stopOpacity': 'A transparência dos marcadores do gradiente é desenhada opaca no PDF.',
   'export.png.outputSize': '{width}×{height} px',

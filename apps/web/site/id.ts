@@ -188,6 +188,8 @@ export default {
     'Setelah Anda mengizinkan alat seperti itu, alat tersebut membaca tanpa bertanya lagi kepada Anda. Itu termasuk dua daftar. Tab yang terbuka di GladOffice: nama dan jenis masing-masing, apakah ada perubahan yang belum disimpan, format yang dapat dipakai untuk menyimpannya, dan apa yang sedang diputarnya. File terbaru: nama, jenis, ukuran, dan tanggal perubahan terakhir masing-masing, apakah Anda memberinya bintang, dan apakah sedang terbuka. Daftar tersebut tidak memuat apa pun dari isi file.',
   extensionOpenCheck:
     'Program di komputer Anda yang menyebut file dengan jalur lengkapnya dapat mengetahui, tanpa bertanya kepada Anda, apakah file itu sedang terbuka di GladOffice dan memiliki perubahan yang belum disimpan. Ini mencegahnya menimpa pekerjaan Anda.',
+  extensionLimitedUse:
+    'Penggunaan informasi oleh GladOffice Bridge mematuhi Kebijakan Data Pengguna Chrome Web Store, termasuk persyaratan Penggunaan Terbatas (Limited Use).',
   desktopHeading: 'Aplikasi desktop dan seluler, baris perintah',
   desktopText:
     'Aplikasi desktop dan seluler serta alat baris perintah tidak mengumpulkan data apa pun. AI di aplikasi bekerja seperti yang dijelaskan di atas, tetapi permintaan dikirim dari aplikasi, bukan dari browser. Jika Anda memilih untuk menyimpan kunci, kunci itu disimpan di penyimpanan aman sistem. Sekitar sekali sehari, aplikasi desktop memeriksa versi baru di GitHub, tempat rilisnya dipublikasikan. Aplikasi hanya mengirim nomor versinya, tanpa pengenal lain. Di Pembaruan & penyimpanan, Anda dapat memilih untuk diberi tahu terlebih dahulu atau menonaktifkan pemeriksaan. Alat baris perintah tidak membuat permintaan jaringan sendiri.',

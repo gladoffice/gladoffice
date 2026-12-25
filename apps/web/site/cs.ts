@@ -187,6 +187,8 @@ export default {
     'Jakmile takový nástroj povolíte, čte, aniž by se vás znovu ptal. Patří k tomu dva seznamy. Otevřené karty v GladOffice: název a typ každé z nich, zda obsahuje neuložené změny, do kterých formátů ji lze uložit a co se v ní přehrává. Nedávné soubory: název, typ, velikost a datum poslední změny každého z nich, zda jste ho označili hvězdičkou a zda je otevřený. Seznamy neobsahují nic z toho, co je v souborech.',
   extensionOpenCheck:
     'Program ve vašem počítači, který uvede soubor celou cestou, se může bez dotazu dozvědět, zda je tento soubor otevřený v GladOffice a má neuložené změny. Díky tomu vaši práci nepřepíše.',
+  extensionLimitedUse:
+    'Používání informací rozšířením GladOffice Bridge je v souladu se zásadami Chrome Web Store pro uživatelská data, včetně požadavků na omezené použití (Limited Use).',
   desktopHeading: 'Aplikace pro počítače a mobilní zařízení, příkazový řádek',
   desktopText:
     'Počítačové a mobilní aplikace ani nástroj příkazového řádku neshromažďují žádné údaje. V aplikacích funguje AI podle popisu výše, jen požadavky odcházejí z aplikace místo z prohlížeče a klíče, které se rozhodnete uložit, se ukládají v zabezpečeném úložišti systému. Počítačová aplikace přibližně jednou za den zjišťuje na GitHubu, kde vycházejí její nové verze, zda je k dispozici aktualizace. Kromě čísla verze neodesílá žádný identifikátor. V části Aktualizace a úložiště můžete zapnout upozornění před kontrolou nebo kontrolu úplně vypnout. Nástroj příkazového řádku sám žádné síťové požadavky neodesílá.',

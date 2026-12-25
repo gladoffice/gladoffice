@@ -7,6 +7,7 @@ export default {
   previousMonth: 'החודש הקודם',
   nextMonth: 'החודש הבא',
   noEvents: 'אין אירועים',
+  todosLeftOut: 'משימות בקובץ הזה, שאינן מוצגות ואינן מיוצאות: {count}',
   noContacts: 'אין אנשי קשר',
   untitled: '(ללא כותרת)',
   allDay: 'כל היום',

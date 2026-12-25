@@ -22,6 +22,9 @@ const FIXTURES = {
   libreoffice: 'tests/fixtures/libreoffice-mixed.pdf',
   ghostscript: 'tests/fixtures/ghostscript-chromium.pdf',
   lo: 'tests/fixtures/subset-fonts.pdf',
+  accents: 'tests/fixtures/chromium-accents.pdf',
+  // simple fonts without /ToUnicode, as Word writes them too
+  cairo: 'tests/fixtures/cairo-noto.pdf',
 };
 
 const hasPoppler = (() => {
@@ -185,6 +188,25 @@ describe.skipIf(!hasPoppler)('typing keeps the embedded font', () => {
       expect(failures).toEqual([]);
     }, 60_000); // dozens of open/type/save cycles
   }
+});
+
+// docs/spec/fonts.md, Letters a font lacks. Each subset has the typed letters' codes, or
+// PDFium reads them so, but draws something else there.
+describe.skipIf(!hasPoppler)('a letter the font only seems to have', () => {
+  it.each([
+    // Glyph 0x43 of this Identity-H font is the accent of "è"; its "a" is only a part of "à".
+    ['Chrome', FIXTURES.accents, 'Modèle', ' Contrat', 'Cna'],
+    // LibreOffice numbers the glyphs 1, 2, 3…: 0x37 ("7") is a part of "र्थी" that has no text.
+    ['LibreOffice', 'tests/fixtures/libreoffice-hindi.pdf', 'उसने', ' 7G', '7G'],
+  ])('%s: is drawn by another font', async (_, source, line, typed, lacking) => {
+    const original = await open(source);
+    const whole = type(line, run(line).text.length, typed);
+    const edited = (await currentDocumentBytes())!;
+    const saved = execFileSync('pdftotext', ['-raw', '-', '-'], { input: edited }).toString();
+    const letters = (text: string) => text.normalize('NFKC').replace(/\s+/g, '');
+    expect(letters(saved)).toContain(letters(whole));
+    expect((await substituted(original, edited)).join('')).toBe(lacking);
+  });
 });
 
 describe.skipIf(!hasPoppler)('spaces drawn over each other', () => {

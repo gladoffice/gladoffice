@@ -162,7 +162,8 @@ spacing, not as wider glyphs`); the text fill colour (`-webkit-text-fill-color`,
   (a table-of-contents leader runs far past its cell; drawn whole, its text overlapped
   the page number). Each face is embedded once per file, cut by hb-subset to the
   characters the document draws. Text no embedded face can draw, rotated or vertical
-  text and text inside SVG or MathML stays in the picture.
+  text and text inside SVG or MathML stays in the picture; the export handed back to the
+  command line names it (`pictureTexts`; conversions.md, Export front door).
 - Equations (MathML, inline and display) are drawn by the browser into the picture as
   they show on screen: radical signs, fraction bars, stretched delimiters and the piecewise
   brace sit where the preview puts them. Their characters are not read as PDF text,
