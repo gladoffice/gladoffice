@@ -37,7 +37,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a paragraph that runs over a page end keeps its whole room, so what follows it stays in place`
 - `each page shows only its own lines of a paragraph that runs over its end`
 - `a paragraph with floating drawings is no vertical text and keeps its drawings on its page`
-- `the space above a vertical paragraph is the measured one, whatever stands before it`
+- `a vertical paragraph keeps the space above it that it was measured with, whatever stands before it`
 - `a paragraph with words of its own beside a box is vertical text, its box on its first page`
 - `a continuous section with another text direction starts on its own page`
 

@@ -118,7 +118,7 @@ describe('vertical-text pages', () => {
     )
   })
 
-  it('the space above a vertical paragraph is the measured one, whatever stands before it', () => {
+  it('a vertical paragraph keeps the space above it that it was measured with, whatever stands before it', () => {
     const secs = [section(), vertical]
     const picture = paragraph(2, 'doc-img-float')
     const image = picture.appendChild(document.createElement('div'))
@@ -137,7 +137,11 @@ describe('vertical-text pages', () => {
       { el: image, top: 564, height: 60, anchorTop: 564, pinned: false, pageRelV: false },
     ]
     const specs = verticalTextSpecs(blocks, slices, secs, sectionGeoms(secs), floats)
-    expect(specs.flatMap((s) => (s.vertical ? [s.vertical.marginTopPx] : []))).toEqual([32, 32, 0])
+    expect(specs.flatMap((s) => (s.vertical ? [!!s.vertical.lead] : []))).toEqual([
+      true,
+      true,
+      false,
+    ])
   })
 
   it('a paragraph with words of its own beside a box is vertical text, its box on its first page', () => {

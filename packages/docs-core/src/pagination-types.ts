@@ -510,8 +510,8 @@ export interface ColumnSplitShape {
 
 export interface VerticalBlockSpec {
   mode: TextFlowDirection
-  /** the measured space above a block that follows no vertical one, whose room would hold it */
-  marginTopPx: number
+  /** it follows no vertical block, whose room would hold the space above it: its own margin stays */
+  lead?: boolean
   marginBottomPx: number
   /** flow the canvas gives back below the page's last block (the page's fill beyond its body height) */
   trimPx?: number

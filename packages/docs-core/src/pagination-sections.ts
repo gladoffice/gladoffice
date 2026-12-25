@@ -795,8 +795,8 @@ export function verticalTextSpecs(
       const off = b.top - slice.start
       const [prev, next] = [flow[at.get(b)! - 1], flow[at.get(b)! + 1]]
       // the room below holds the space above the next block, whose own margin joins in
-      const rest = (next?.top ?? b.top + b.height) - b.top - lineLen
-      const nextMt = next && !upright(next) ? parseFloat(getComputedStyle(next.el!).marginTop) : 0
+      const nextMarginPx =
+        next && !upright(next) ? parseFloat(getComputedStyle(next.el!).marginTop) || 0 : 0
       const trimPx = i === page.length - 1 ? Math.max(0, used - lineLen) : 0
       specs.push({
         el: b.el!,
@@ -806,8 +806,8 @@ export function verticalTextSpecs(
         ...verticalBlockShift(mode, g.contentHeight, off, b),
         vertical: {
           mode,
-          marginTopPx: upright(prev) ? 0 : (prev?.spaceAfterPx ?? 0),
-          marginBottomPx: rest >= nextMt ? rest : rest - (nextMt || 0),
+          ...(prev && !upright(prev) ? { lead: true } : {}),
+          marginBottomPx: (next?.top ?? b.top + b.height) - b.top - nextMarginPx - lineLen,
           ...(trimPx > 0 ? { trimPx } : {}),
         },
       })
