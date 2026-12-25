@@ -4,7 +4,7 @@
 // it, so every reader shows it as drawn; reading one back (ours or Photoshop's) gives the text
 // source with its runs. Runs in the format worker with psd.ts.
 import type { LayerTextData, TextStyle } from 'ag-psd'
-import { contentBounds, type Outside } from '../outside'
+import { contentBounds, type Outside } from '../whole'
 import type { Pixels } from '../pixels'
 import type { OnPath, TextSource } from '../text/commit'
 import { movedPath, onPathOf } from '../text/on-path'

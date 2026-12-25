@@ -136,8 +136,8 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'AnnotateBar'
-  // The Present button's menu (ShowMenu.svelte) and a selected chart's controls
-  // (ChartControls.svelte) are lazy parts with chunks of their own, an exception to joining
+  // The Present button's menu (ShowMenu.svelte) and a selected chart's or diagram's controls
+  // (ChartControls, SmartArtControls) are lazy parts with chunks of their own, an exception to joining
   // an existing chunk: both import lazy-parts.ts, and a named chunk that does makes Rollup
   // treat it as an entry and merge the artboard's lazy parts into one chunk (build 25 trial:
   // 880 KB loaded by the first dialog). The offline copy holds them (kind-build-rules.ts,

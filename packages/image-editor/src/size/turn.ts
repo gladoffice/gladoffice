@@ -5,7 +5,7 @@
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import type { Pixels } from '../pixels'
-import { splitWhole, wholeLayer } from '../outside'
+import { splitWhole, wholeLayer } from '../whole'
 
 export type Turn = 'left' | 'right' | 'half' | 'flipH' | 'flipV'
 

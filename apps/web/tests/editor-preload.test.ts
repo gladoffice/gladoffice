@@ -131,7 +131,8 @@ it("a Music import finds the import Worker and its ZIP checks offline, not the s
     modules: { '/repo/apps/music/src/import-score.ts': {} },
     imports: [],
     dynamicImports: [],
-    code: 'new URL("import-worker-W.js",import.meta.url)',
+    // Stems names the opening's own render Worker too: it stays the opening's
+    code: 'new URL("import-worker-W.js",import.meta.url);new URL("render-worker-R.js",import.meta.url)',
   } as unknown as OutputChunk
   bundle[importer.fileName] = importer
   chunks.push(importer)
@@ -173,6 +174,8 @@ it("a Music import finds the import Worker and its ZIP checks offline, not the s
     expect(lists.onUse!.music, file).toContain(file)
     expect(lists.opening!.music, file).not.toContain(file)
   }
+  expect(lists.opening!.music).toContain('assets/render-worker-R.js')
+  expect(lists.onUse!.music).not.toContain('assets/render-worker-R.js')
   expect(offline).not.toContain('assets/piano-P.js')
   expect(preload.firstOpenAssets.music).not.toContain('assets/index-Z.js')
 })

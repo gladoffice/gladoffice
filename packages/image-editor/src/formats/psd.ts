@@ -17,7 +17,7 @@ import type { LayerData } from '../codec'
 import { fitScale } from '../doc'
 import { maskValue } from '../layers/mask-value'
 import { blank, type BlendMode, type Pixels } from '../pixels'
-import { splitWhole, wholeLayer } from '../outside'
+import { splitWhole, wholeLayer } from '../whole'
 import type { Loss } from './losses'
 import { effectsPatterned, effectsToPsd, effectsUndrawn, styleFromPsd } from './psd-effects'
 import {

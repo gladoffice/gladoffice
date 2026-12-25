@@ -246,6 +246,11 @@ export function editorPreload(
           files.push(...workerScriptFiles(worker).filter((file) => !files.includes(file)))
     }
   }
+  // A worker the opening and a later part both name (Music's renderer, for playback and Export ›
+  // Stems) is the opening's.
+  for (const later of [likelyAssets, onUseAssets])
+    for (const [kind, files] of Object.entries(later))
+      later[kind] = files.filter((file) => !openingAssets[kind]!.includes(file))
   // A worker its editor starts only on use (`workersOnUse`, src/shell-registry.ts) leaves the
   // opening for the on-use parts: the offline list keeps it.
   for (const [kind, rules] of Object.entries(workersOnUse)) {

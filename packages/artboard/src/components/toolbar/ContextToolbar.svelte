@@ -49,7 +49,6 @@
   import FormControls from './FormControls.svelte'
   import TextControls from './TextControls.svelte'
   import ResultControls from './ResultControls.svelte'
-  import SmartArtControls from './SmartArtControls.svelte'
   import { diagramOf } from '../../smartart/edit'
   import { isResult } from '../../calc/model'
   import { assetGroupOf } from '../../utils/assetGroup'
@@ -153,7 +152,7 @@
     {/if}
 
     {#if single && diagramOf(editor.page.elements, first.id)}
-      <SmartArtControls id={first.id} />
+      <LazyPart part={lazyParts.smartArtControls} id={first.id} />
       <ToolbarDivider />
     {/if}
     {#if asset}

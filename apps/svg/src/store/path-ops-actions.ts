@@ -10,7 +10,7 @@ import { msg } from '../i18n'
 import type { Project } from '../model/types'
 import type { Editor } from './editor.svelte'
 import { breakPathAt, joinPathEnds, reversePaths, simplifyPaths } from './path-ops'
-import { loadClipper, type Clipper } from '../engine/region'
+import type { Clipper } from '../engine/region'
 import type { OffsetCorners } from '../engine/path-ops'
 import type { OffsetRefusalReason } from '../agent/path-ops'
 
@@ -48,8 +48,11 @@ export async function offsetSelectedPaths(
   let engine: typeof import('../agent/path-ops')
   let clip: Clipper
   try {
-    // the offset code is the agent's, which stays out of the editor's first chunk
-    ;[engine, clip] = await Promise.all([import('../agent/path-ops'), loadClipper()])
+    // the offset code is the agent's, which stays out of the editor's first chunk, as the regions do
+    ;[engine, clip] = await Promise.all([
+      import('../agent/path-ops'),
+      import('../engine/region').then(({ loadClipper }) => loadClipper()),
+    ])
   } catch {
     editor.showToast(msg('boolean.loadFailed'), 'error')
     return null

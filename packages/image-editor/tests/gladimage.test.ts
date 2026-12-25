@@ -8,7 +8,7 @@ import { newerFormatOf } from '@gladoffice/platform/newer-format'
 import { listingOf } from '@gladoffice/platform/package-entries'
 import { editorLimits } from '../src/doc'
 import { carried } from '../src/formats/carry'
-import { LARGEST, LARGEST_LAYER } from '../src/outside'
+import { LARGEST, LARGEST_LAYER } from '../src/whole'
 import type { LayerData } from '../src/codec'
 import {
   gladImageEntries,

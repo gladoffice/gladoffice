@@ -1098,7 +1098,7 @@ the pixels`.
 A layer keeps the pixels that leave the canvas, as Photoshop's layers do: its bounds are
 independent of the canvas, and the canvas is a window onto the layers.
 
-- **Model** (`src/outside.ts`): a pixel layer's or a mask's canvas part stays its pixels,
+- **Model** (`src/outside.ts`; its plain arithmetic, all the `.gladimage` reader needs, is `src/whole.ts`): a pixel layer's or a mask's canvas part stays its pixels,
   which every tool reads and paints, so painting and fills change the canvas part only.
   **Filters and adjustments** with no selection change the whole layer, as Photoshop's do:
   the canvas part and the outside are put together, the filter (in its worker) or the
@@ -1126,7 +1126,7 @@ app’s worker too, a vignette its canvas part alone`. What lies past the edges 
   waits for it, so nothing that left the canvas is lost. Offline before it was cached, a
   drag lands cut at the canvas's edge and a nudge, itself a long action, does nothing. Acceptance (`tests/outside-late.test.ts`): `a Move drag
 released before the code has loaded waits for it and keeps what left the canvas`.
-- **Limit** (memory): one rule, `keptBox` in `src/outside.ts`. A layer's box, the canvas
+- **Limit** (memory): one rule, `keptBox` in `src/whole.ts`. A layer's box, the canvas
   included, is kept whole up to twice the largest picture any engine edits: 16,384 px a side
   and 100 megapixels (`LARGEST_LAYER`), on every device alike, as a file moves between them.
   What a step puts past that is dropped when it lands, from the sides farthest from the

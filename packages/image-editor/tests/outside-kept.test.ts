@@ -11,14 +11,8 @@ import {
   unpackGladImage,
 } from '../src/formats/gladimage'
 import { decodePsd, encodePsd } from '../src/formats/psd'
-import {
-  contentBounds,
-  keptBox,
-  LARGEST_LAYER,
-  moveInEdit,
-  wholeBox,
-  wholeLayer,
-} from '../src/outside'
+import { moveInEdit } from '../src/outside'
+import { contentBounds, keptBox, LARGEST_LAYER, wholeBox, wholeLayer } from '../src/whole'
 import type { Layer, Pixels } from '../src/pixels'
 import { reframe } from '../src/size/reframe'
 import { boxQuad, type Box, type Quad } from '../src/transform'

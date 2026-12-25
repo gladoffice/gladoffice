@@ -34,6 +34,8 @@ export const lazyParts = {
   chartData: lazyPart(() => import('./toolbar/ChartDataDialog.svelte')),
   // a selected chart's controls in the context toolbar, and the Present button's menu
   chartControls: lazyPart(() => import('./toolbar/ChartControls.svelte')),
+  // a selected SmartArt diagram's node panel (docs/spec/smartart.md, Node panel)
+  smartArtControls: lazyPart(() => import('./toolbar/SmartArtControls.svelte')),
   // a selected map's panel and the map code and data it loads (docs/spec/map-element.md, 4)
   mapControls: lazyPart(() => import('../map/MapControls.svelte')),
   showMenu: lazyPart(() => import('./toolbar/ShowMenu.svelte')),

@@ -712,6 +712,8 @@ export const kindBuild = {
   subtitles: {
     source: '/apps/subtitles/src/index.ts',
     mount: 'page',
+    // its first budget: 733 ms measured + 3 %, 2026-12-24
+    firstOpenMs: 755,
     onUseAfterOpen: [shortcutListOnUse, ...subtitlesOnUse],
     ownCode: /apps\/subtitles\/src\/|packages\/subtitles-core\/src\//,
     firstOpenBrotli: 40 * 1024,
