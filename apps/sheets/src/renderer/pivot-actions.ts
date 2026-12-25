@@ -509,7 +509,11 @@ export function isSelectionInPivot(ctx: PivotActionContext): boolean {
 export function handleRefreshAllPivots(ctx: PivotActionContext): string | null {
   const state = ctx.lazyWorkbookRef.current
   if (!ctx.univerRef.current || !state) return t('appOpenXlsxFirst')
-  const pivotSheets = state.file.sheets.filter(({ id }) => sheetPivots(state, id).length > 0)
+  const workbook = ctx.univerRef.current.univerAPI.getActiveWorkbook()
+  // the file still lists a sheet deleted since
+  const pivotSheets = state.file.sheets.filter(
+    ({ id }) => workbook?.getSheetBySheetId(id) && sheetPivots(state, id).length > 0,
+  )
   if (pivotSheets.length === 0) return t('appWorkbookNoPivot')
   let count = 0
   try {

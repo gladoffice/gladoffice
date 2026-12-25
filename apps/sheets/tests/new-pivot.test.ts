@@ -13,6 +13,7 @@ import {
   handleCreateSlicer,
   handleEditPivotApply,
   handleOpenSlicerPicker,
+  handleRefreshAllPivots,
   handleRefreshPivot,
   handleSlicerToggle,
   pivotEditInitial,
@@ -191,6 +192,30 @@ it('members that differ only in case are one, on screen, after Refresh and in th
       '1',
       '1',
     ])
+})
+
+it('Refresh All leaves out a PivotTable whose sheet was deleted', async () => {
+  await f.runOps([
+    {
+      op: 'add_pivot',
+      sheetId: 'data',
+      targetSheetId: 'total',
+      sourceRange: 'A1:C5',
+      targetCell: 'F1',
+      rowFields: ['Rep'],
+      values: [{ field: 'Sales', agg: 'sum' }],
+    },
+  ])
+  await settle()
+  // the harness leaves the file's second sheet out of the list
+  const [data] = f.state.file.sheets
+  ;(f.state.file.sheets as unknown[]).push({ ...data!, id: 'total', name: 'Other' })
+  expect(sheetPivots(f.state, 'total')).toHaveLength(1)
+  await f.command('sheet.command.remove-sheet', { subUnitId: 'total' })
+  f.worksheet.getRange('C5').setValue(9)
+  expect(handleRefreshAllPivots(ctx)).toBeNull()
+  expect(messages.at(-1)).toBe(t('appPivotsRefreshed', { count: 1 }))
+  expect(cells('G4')).toEqual([[16]])
 })
 
 describe.each([
