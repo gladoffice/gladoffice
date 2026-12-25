@@ -93,7 +93,7 @@ if (new URLSearchParams(location.search).has('quickbar')) void loadQuickBar()
 else {
   // the shared converter runner, owned by the shell before any editor iframe imports the converter
   ownPageRunner()
-  setFolderWork(async () => (await import('./folder-work')).folderWork)
+  setFolderWork(() => import('./folder-work').then(({ folderWork }) => folderWork))
   // before anything awaits: Chromium offers its install prompt once, early
   watchInstall()
   startErrorReports(
