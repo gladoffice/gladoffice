@@ -420,7 +420,9 @@ drops it in the bars whose key changes.
 Steps and ornaments go from the letter the note is written on, the key's or its own: in D
 minor C♯ a diatonic step up is D♯ (its offset from the key signature kept), a trill on C♯ goes
 to D and a mordent to B♭; in B♭ major a kept F♯ steps up to G♯, a name it keeps too, and its
-trill goes to G. A number is written as JSON writes it, rounded to
+trill goes to G. A stepped note keeps the name the step gave it where that is not the key's, also
+from a note the key names itself (B♭ major's B♮ steps up to C♯, not D♭), so as many single steps
+back end on the note they began on. A number is written as JSON writes it, rounded to
 six decimals, and read only in JSON's number syntax (`-?(0|[1-9][0-9]*)(.[0-9]+)?`, then
 an optional exponent): `0x10`, `.5`, `+1`, `01` or `Infinity` is a grammar error. A
 whole number (a voice, a duration, a tuplet, a slur, a verse, a beat, a tremolo, an
@@ -744,7 +746,7 @@ ticks?}` is the drag of selected notes: `steps` moves each note diatonically in 
   auxiliaries, as `transpose` does); rests are left alone. Pitches are stored as MIDI
   numbers and spelled from the bar's key wherever they are shown, so a moved note is
   spelled as the key spells it (E up a semitone in C major is F, F up one is F♯, B♭
-  major spells it G♭ instead), but for a step from a kept name (Event strings). `ticks` moves the onset of one note (plain, outside a
+  major spells it G♭ instead), but for a step, which keeps the name of the letter it lands on (Event strings). `ticks` moves the onset of one note (plain, outside a
   tuplet, not a grace note) inside its bar by that many ticks (192 a whole): its old
   place becomes rests and it is written over the new place as `paste` overwrites (what
   it covers goes, a note it cuts into keeps the part before it); the note must stay in
