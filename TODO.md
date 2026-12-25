@@ -255,7 +255,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Windows, mixed languages: it is unproven that no corrections are offered on right words; read spell.spec.ts's log
     - [ ] Built AppImage: check that usr/lib holds only libnotify and that a notification shows
     - [x] Menu Paste cannot read the clipboard: decide whether it may, on the person's click and only on our own page — done, e8d7636daf: it may
-    - [ ] Android app: a file is truncated before it is written, so a crash loses it (mobile documents.rs, write_descriptor)
   - Shell
     - [x] Windows-1250, 1251 and 1253 are not offered as encodings, and long CJK UTF-16 without a byte-order mark reads as binary — done, 10fd4ab0d7
     - [ ] Browser storage: parts whose file or version a dev.4 tab removed stay in `settings` until that id is stored or removed again; sweep them once, idle, in one transaction

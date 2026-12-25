@@ -24,6 +24,7 @@ class CreateArgs {
 @InvokeArg
 class OpenArgs {
   lateinit var uri: String
+  var write: Boolean = true
 }
 
 /**
@@ -99,24 +100,26 @@ class DocumentPlugin(private val activity: Activity) : Plugin(activity) {
 
   @Command
   fun open(invoke: Invoke) {
+    val args: OpenArgs
     val uri =
       try {
-        Uri.parse(invoke.parseArgs(OpenArgs::class.java).uri)
+        args = invoke.parseArgs(OpenArgs::class.java)
+        Uri.parse(args.uri)
       } catch (_: Exception) {
         return invoke.reject("GladOffice can only save to documents you chose for it.", "not-granted")
       }
     if (uri.scheme != "content" || !granted(uri))
       return invoke.reject("GladOffice can only save to documents you chose for it.", "not-granted")
-    val descriptor = openForWriting(uri)
-    if (descriptor == null) return invoke.reject("The document could not be opened for saving.", "unavailable")
+    val descriptor = open(uri, args.write)
+    if (descriptor == null) return invoke.reject("The document could not be opened.", "unavailable")
     val answer = JSObject()
     answer.put("fd", descriptor.detachFd())
     invoke.resolve(answer)
   }
 
-  /** Truncated (mode "wt"), or mode "w" where a provider has no truncating writes. */
-  private fun openForWriting(uri: Uri): ParcelFileDescriptor? {
-    for (mode in arrayOf("wt", "w")) {
+  /** To write: "wt", or "w" where a provider cannot truncate; to read: what a cut save left. */
+  private fun open(uri: Uri, write: Boolean): ParcelFileDescriptor? {
+    for (mode in if (write) arrayOf("wt", "w") else arrayOf("r")) {
       try {
         resolver.openFileDescriptor(uri, mode)?.let { return it }
       } catch (_: Exception) {
