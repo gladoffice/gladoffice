@@ -29,9 +29,13 @@ function typedAmount(text: string, formats: RegionFormats, hoursFrom = 24): Regi
 /** A CSV field that is money, a number in brackets or a time; as elsewhere in a CSV, no percent. */
 export function csvAmount(text: string, formats: RegionFormats): RegionValue | null {
   const read = typedAmount(text, formats, 0)
-  if (read?.z?.includes('%')) return null
+  // `(1.23456e5)` in brackets would be saved rounded once it moved
+  if (!read?.z || /%|E\+/.test(read.z)) return read?.z ? null : read
   // a grouped number stays General, as the engine keeps it
-  return read && /^[#0,.E+]+$/.test(read.z ?? '') ? { v: read.v } : read
+  if (/^[#0,.]+$/.test(read.z)) return { v: read.v }
+  // every decimal shows, so a moved cell is saved whole (`£1.859`)
+  const decimals = /^\d{3,}/.exec(text.split(formats.decimal)[1] ?? '')?.[0].length ?? 2
+  return { v: read.v, z: read.z.replaceAll('.00', `.${'0'.repeat(decimals)}`) }
 }
 
 /**

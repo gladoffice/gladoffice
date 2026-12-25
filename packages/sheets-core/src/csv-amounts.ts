@@ -2,6 +2,7 @@
 // The CSV fields that only the reader of typed values knows (`csvAmount`), looked up for the
 // engine, so no second reader of money is kept there (docs/spec/editors/spreadsheet.md, Region
 // formats, Typed values and CSV files).
+import { amountHint } from '@gladoffice/platform/region-number'
 import { regionCsvFormats, regionCsvMarks } from './region-formats'
 import { csvAmount } from './region-input'
 
@@ -20,9 +21,10 @@ export function regionCsvReading(
   const formats: string[] = []
   // split at every delimiter, with and without the comma: a field the file does not have is
   // never looked up
-  for (const [run] of text.matchAll(/[^"\t\r\n;|]+/g))
-    for (const field of run.includes(',') ? [run, ...run.split(',')] : [run]) {
-      if (field.length > 40 || !/[^\d.,-]/.test(field) || lines.has(field)) continue
+  const hint = amountHint(region.locale)
+  for (const [run] of hint.test(text) ? text.matchAll(/[^"\t\r\n;|]+/g) : [])
+    for (const field of hint.test(run) ? [run, ...run.split(',')] : []) {
+      if (field.length > 40 || !hint.test(field) || lines.has(field)) continue
       const read = csvAmount(field, region)
       if (!read) continue
       if (read.z && !formats.includes(read.z)) formats.push(read.z)

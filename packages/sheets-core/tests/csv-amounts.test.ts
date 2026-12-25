@@ -44,6 +44,16 @@ it('times of a CSV are looked up below 24 hours too', () => {
   })
 })
 
+it('an amount keeps every decimal of its field in its format, or stays text', () => {
+  useRegionFormats('GB')
+  expect(regionCsvReading('£1.859;(1,234.5678);£5.5;(1.23456e5)')).toEqual({
+    marks: '.,\n£1.859\t1.859\t2\n(1,234.5678)\t-1234.5678\t3\n£5.5\t5.5\t4',
+    formats: ['"£"#,##0.000', '#,##0.0000_);(#,##0.0000)', '"£"#,##0.00'],
+  })
+  useRegionFormats('DE')
+  expect(regionCsvReading('"1,859 €"')?.formats[0]).toBe('#,##0.000 "€"')
+})
+
 it('en-US looks nothing up, unless its decimal is chosen by hand', () => {
   expect(regionCsvReading('$5.50,"(1,234)"')).toBeUndefined()
   expect(lines('$5,50;1', ',')).toEqual([',.', '$5,50\t5.5\t2', '$5\t5\t3'])

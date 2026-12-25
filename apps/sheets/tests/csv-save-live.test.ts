@@ -203,6 +203,16 @@ it('an amount opens as a number in its format, and is saved as the file has it',
   expect(await rupees.save()).toBe('n,d\n"₹1,23,456",x\n"1,23,456",x\n')
 })
 
+it('an amount moved as a value keeps every decimal', async () => {
+  useRegionFormats('GB')
+  const { sheet, save } = await opened('n,d\n£1.859,x\n£2.50,x\n')
+  const matrix = sheet.getSheet().getCellMatrix()
+  sheet
+    .getRange('A2:A3')
+    .setValues([2, 1].map((row) => [structuredClone(matrix.getValue(row, 0)!)]))
+  expect(await save()).toBe('n,d\n£2.50,x\n£1.859,x\n')
+})
+
 it('hours open as times, and are saved as the file has them', async () => {
   useRegionFormats('GB')
   const { sheet, save } = await opened('n,d\n08:30,x\n25:30,x\n')
