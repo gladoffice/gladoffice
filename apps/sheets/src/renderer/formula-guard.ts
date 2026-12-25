@@ -14,11 +14,12 @@ import {
   Lexer,
   type BaseAstNode,
 } from '@univerjs/engine-formula'
-import { keptFormulaAt } from './file-cells'
+import { fileValueAt, keptFormulaAt } from './file-cells'
 import { hold, isHeld, withoutHold } from './held-cells'
 import { namesTable } from './table-references'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { hasUsableCachedValue } from './univer-sync'
+import { constantCell } from './univer-sync/cell-text'
 import { tellAgain } from './univer-sync/recalc'
 
 /** Univer also goes down the tree where no guard is around one formula, to find what it depends on.
@@ -82,13 +83,21 @@ export function installFormulaGuard(
       .getUnit<Workbook>(service.currentUnitId)
       ?.getSheetBySheetId(service.currentSubUnitId)
       ?.getCellRaw(service.currentRow, service.currentColumn)
-  const fileFormula = (state = stateRef.current, at = service) =>
-    state && keptFormulaAt(state, at.currentSubUnitId, at.currentRow, at.currentColumn)
+  const inFile = <T>(ask: (state: LazyWorkbookState, ...at: [string, number, number]) => T) =>
+    stateRef.current
+      ? ask(stateRef.current, service.currentSubUnitId, service.currentRow, service.currentColumn)
+      : undefined
+  const fileFormula = () => inFile(keptFormulaAt)
   const failed = () => {
     const cell = cellNow()
-    if (!cell || !fileFormula() || !hasUsableCachedValue(cell.v as CellValue | undefined))
+    const value = isHeld(cell) ? (cell!.v as CellValue | undefined) : inFile(fileValueAt)
+    if (!cell || !fileFormula() || !hasUsableCachedValue(value))
       return ErrorValueObject.create(ErrorType.VALUE)
-    if (!isHeld(cell)) tellAgain(stateRef.current!)
+    if (!isHeld(cell)) {
+      // what it was computed to before is not what the save leaves in the file
+      Object.assign(cell, { t: undefined }, constantCell(value, false))
+      tellAgain(stateRef.current!)
+    }
     cell.custom = hold(cell).custom!
     return UNCHANGED
   }
