@@ -64,10 +64,10 @@ function settleWithin(
   })
 }
 
-function settleMarks(tr: Transaction, marks: SettledMark[]): void {
+function settleMarks(tr: Transaction, marks: SettledMark[], start: number): void {
   // last first: a paragraph joins one that has already taken what follows it
   for (const { end, goes, attr } of [...marks].sort((a, b) => b.end - a.end)) {
-    const at = tr.mapping.mapResult(end, -1)
+    const at = tr.mapping.slice(start).mapResult(end, -1)
     if (at.deletedAcross) continue
     const $end = tr.doc.resolve(at.pos)
     const node = $end.parent
@@ -105,11 +105,14 @@ export function applyRevisions(
   mode: 'accept' | 'reject',
   /** Accept All or Reject All: an insertion under a deletion goes with it */
   all = false,
-  /** goes on from it: changes of attributes and stores, which move nothing */
+  /** goes on from it: `ranges` are of its document */
   tr = editor.state.tr,
 ): void {
   if (ranges.length === 0 && !tr.steps.length) return
+  const { doc } = tr
   const { state } = editor
+  const start = tr.steps.length
+  const moved = () => tr.mapping.slice(start)
   tr.setMeta(TRACK_IGNORE, true)
   const marks: SettledMark[] = []
   const isFormat = ({ kind }: RevisionRange) => kind === 'rPrChange' || kind === 'tablePrChange'
@@ -119,10 +122,10 @@ export function applyRevisions(
   // reverse order, which keeps earlier positions valid while later ranges mutate
   for (const r of [...formats, ...others]) {
     // changes inside it, settled above, may have made it shorter
-    const to = tr.mapping.map(r.to, -1)
+    const to = moved().map(r.to, -1)
     if (r.kind === 'blockIns' || r.kind === 'blockDel') {
       const revisionKind = r.kind === 'blockIns' ? 'ins' : 'del'
-      const nodePos = tr.mapping.map(r.from, -1)
+      const nodePos = moved().map(r.from, -1)
       const node = tr.doc.nodeAt(nodePos)
       if (!node) continue
       const over = node.attrs.blockRevision?.over ?? null
@@ -138,7 +141,7 @@ export function applyRevisions(
     }
 
     if (r.kind === 'pPrChange') {
-      const inside = tr.mapping.mapResult(r.from + 1)
+      const inside = moved().mapResult(r.from + 1)
       const nodePos = inside.pos - 1
       const node = inside.deletedAcross ? null : tr.doc.nodeAt(nodePos) // null: gone above
       if (node?.attrs.pPrChange != null) {
@@ -183,7 +186,7 @@ export function applyRevisions(
     if (r.kind === 'rPrChange') {
       // accept = keep the current format; reject = restore the pre-revision modeled format subset.
       // Both clear the rprChange mark and the file's own record in rawRPr (takes effect on save)
-      state.doc.nodesBetween(r.from, r.to, (node, pos) => {
+      doc.nodesBetween(r.from, r.to, (node, pos) => {
         if (!takesFormat(node)) return
         const from = Math.max(pos, r.from)
         const to = Math.min(pos + node.nodeSize, r.to)
@@ -255,8 +258,8 @@ export function applyRevisions(
       const removeNode = mode === 'accept' ? revKind === 'del' : revKind === 'ins' || (all && over)
       if (removeNode && isRow) {
         // accepting a deleted row / rejecting an inserted row = remove the whole row; if it is the only row, remove the whole table
-        const $pos = state.doc.resolve(r.from)
-        if ($pos.parent.childCount <= 1) tr.delete($pos.before(), tr.mapping.map($pos.after(), -1))
+        const $pos = doc.resolve(r.from)
+        if ($pos.parent.childCount <= 1) tr.delete($pos.before(), moved().map($pos.after(), -1))
         else tr.delete(r.from, to)
       } else if (removeNode) {
         // a cell cannot be removed outright (table grid self-repair would re-add an empty one): clear it in place and strip the marker
@@ -307,7 +310,7 @@ export function applyRevisions(
           !deletes && (r.kind !== 'both' || all || (insertion?.author ?? '') === r.author)
     const settled = mode === 'accept' ? 'ins' : 'del'
     const content: Array<{ from: number; to: number; goes: boolean }> = []
-    state.doc.nodesBetween(r.from, r.to, (node, pos) => {
+    doc.nodesBetween(r.from, r.to, (node, pos) => {
       if (node.isTextblock) {
         const end = pos + node.nodeSize - 1
         if (end >= r.from && end < r.to)
@@ -330,7 +333,7 @@ export function applyRevisions(
       if (goes) tr.delete(from, end)
       else tr.removeMark(from, end, state.schema.marks[settled])
   }
-  settleMarks(tr, marks)
+  settleMarks(tr, marks, start)
   renumberAfterLoss(tr)
   if (tr.docChanged) editor.view.dispatch(tr)
 }

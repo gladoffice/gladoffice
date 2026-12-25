@@ -25,5 +25,5 @@ export async function settleOutside(
     zip.file(file.name, settled, { date: file.date })
     changed = true
   }
-  return changed ? zip.generateAsync({ type: 'uint8array' }) : null
+  return changed ? zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }) : null
 }

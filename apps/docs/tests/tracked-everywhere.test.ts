@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Accept All and Reject All in every place a Word file keeps tracked changes
 // (docs-word-fidelity.md, 10).
-import { countTrackedChangesXml } from '@gladoffice/docx-engine'
+import { countTrackedChangesXml, settleOutside } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
@@ -80,6 +80,51 @@ for (const action of ['accept', 'reject'] as const)
       expect(await parts()).toEqual(before)
     })
   }
+
+it.each([
+  ['accept', 'del', 'new'],
+  ['reject', 'ins', 'old'],
+] as const)(
+  '%s all takes a nested table away whose rows all go, and nothing beside it, edited or not',
+  async (action, kind, word) => {
+    const by = 'w:id="7" w:author="Bob"'
+    const text = (tag: string, words: string) => `<w:r><w:${tag}>${words}</w:${tag}></w:r>`
+    const table = (cells: string, row = '') =>
+      `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol/></w:tblGrid><w:tr>${row}${cells}</w:tr></w:tbl>`
+    const goes = table(
+      `<w:tc><w:p>${text('t', 'Gone')}</w:p></w:tc>`,
+      `<w:trPr><w:${kind} ${by}/></w:trPr>`,
+    )
+    const both = `<w:ins ${by}>${text('t', 'new')}</w:ins><w:del ${by}>${text('delText', 'old')}</w:del>`
+    const stays = table(`<w:tc><w:p>${text('t', 'Kept')}${both}</w:p></w:tc>`)
+    const red = '<w:tcPr><w:shd w:val="clear" w:fill="FF0000"/></w:tcPr>'
+    const right = PLAIN.replace('<w:p>', '<w:p><w:pPr><w:jc w:val="right"/></w:pPr>')
+    const bodyXml =
+      table(`<w:tc>${PLAIN}${goes}${PLAIN}${stays}<w:p/></w:tc><w:tc>${red}${right}</w:tc>`) + PLAIN
+    for (const edit of [false, true]) {
+      const { controller, bytes, parts, all, serialize } = await open('nested table', () => ({
+        bodyXml,
+      }))
+      const { editor } = controller
+      if (edit) editor.commands.insertContentAt(editor.state.doc.content.size - 1, '!')
+      const before = await parts()
+      await all(action)
+      const after = await parts()
+      expect(pending(after)).toEqual([])
+      expect(words(after)).toEqual([word])
+      const xml = after['word/document.xml']!
+      expect(xml).not.toContain('Gone')
+      expect(xml.match(/FF0000|w:val="right"|Kept/g)).toHaveLength(3)
+      // the editor shows what the file holds
+      const again = await fixture(new Uint8Array((await serialize()).bytes))
+      expect(editor.getJSON()).toEqual(again.controller.editor.getJSON())
+      expect(editor.commands.undo()).toBe(true)
+      flushSync()
+      expect(await parts()).toEqual(before)
+      if (!edit) expect(before).toEqual(await partsOf(bytes))
+    }
+  },
+)
 
 it.each([
   ['accept', 'new'],
@@ -186,4 +231,10 @@ it('a place the session has edited keeps its changes and the edit, and is named'
   expect(pending(after)).toEqual(['word/header1.xml'])
   expect(after['word/header1.xml']).toContain('Mine')
   expect(controller.doc!.parsed.changesOutsideBody).toEqual({ header: 2 })
+})
+
+it('the settled file is compressed as the opened one was', async () => {
+  const long = PLAIN.repeat(2000)
+  const bytes = new Uint8Array(await buildDocx({ ...PLACES.header, bodyXml: long }))
+  expect((await settleOutside(bytes, 'accept'))!.length).toBeLessThan(long.length)
 })

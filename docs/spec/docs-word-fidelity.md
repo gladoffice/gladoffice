@@ -755,7 +755,8 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 - **Accept All and Reject All** settle, as Word's do, the changes the editor does not list too: in
   headers, footers, notes, comments, style and list definitions, text boxes, nested tables, sections,
   column grids and row exceptions (`w:tblPrEx`). The file's source is settled and read again
-  (`settleOutside`), and the document goes on from it; a part without a change keeps its bytes. The
+  (`settleOutside`), and the document goes on from it: each node takes what its own became, and a
+  nested table whose rows all go is taken away; a part without a change keeps its bytes. The
   app, its assistant and the CLI's `acceptChanges` and `rejectChanges` with `all: true` share it, and
   one Undo takes everything back:
   `accept all settles it, and one Undo and Redo take it back and forth`.

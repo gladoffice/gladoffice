@@ -444,7 +444,7 @@ export function handleRevision(
     const generation = currentDocGeneration(editor)
     const settle = (tr?: Transaction) => {
       if (editor.isDestroyed || currentDocGeneration(editor) !== generation) return
-      applyRevisions(editor, collectRevisions(editor.state.doc), action, true, tr)
+      applyRevisions(editor, collectRevisions((tr ?? editor.state).doc), action, true, tr)
       const all = action === 'accept' ? 'appAllRevisionsAccepted' : 'appAllRevisionsRejected'
       const left = ctx.doc && placesLeft(editor.state.doc, ctx.doc.parsed).length
       ctx.setStatus(t(left ? 'appRevisionsLeft' : all))

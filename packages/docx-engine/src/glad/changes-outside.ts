@@ -43,11 +43,15 @@ export function settleXml(xml: string, mode: RevisionXmlMode): string {
 }
 
 /** the XML with each outermost `tag` changed */
-const within = (xml: string, tag: string, change: (part: string) => string) =>
-  xmlSegments(xml, tag, 0, xml.length).reduceRight(
-    (out, { start, end }) => out.slice(0, start) + change(out.slice(start, end)) + out.slice(end),
-    xml,
-  )
+function within(xml: string, tag: string, change: (part: string) => string): string {
+  let at = 0
+  const out = xmlSegments(xml, tag, 0, xml.length).map(({ start, end }) => {
+    const between = xml.slice(at, start)
+    at = end
+    return between + change(xml.slice(start, end))
+  })
+  return out.join('') + xml.slice(at)
+}
 
 const IN_BODY = [
   ['w:tblGrid', 'w:tblGridChange'],
