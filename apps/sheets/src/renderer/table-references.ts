@@ -10,7 +10,7 @@ import { isCellMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { editTableReferences, tableRequest } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { START_MUTATION } from './calc-options'
-import { deletedOfTables, resolveDuplicateSource, type EditJournal } from './edit-journal'
+import { resolveDuplicateSource, type EditJournal } from './edit-journal'
 import { engineChanged } from './formula-parser'
 import { nameNow } from './moved-file-state'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -143,9 +143,22 @@ export function expandTables(formula: string, used?: Set<string>): string {
   })
 }
 
-/** A formula as a save writes it: `#REF!` for what names a deleted table or column, which Excel would
- *  repair the file for. A name that stands over a column now, or may, is left as it is written. The
- *  grid and the journal keep the words, for an Undo. */
+/** Called before a deletion of lines, gives what notes after it the tables that are narrower or gone:
+ *  a column inserted and deleted again leaves no other trace in the journal. */
+export function watchCutTables(state: LazyWorkbookState): () => void {
+  const width = ({ area }: TableNow) => (area ? area.endColumn - area.startColumn : -1)
+  const before = tablesNow(state)
+  return () => {
+    const now = new Map(tablesNow(state).map((table) => [table.name, width(table)]))
+    for (const table of before)
+      if ((now.get(table.name) ?? -1) < width(table))
+        state.editJournal.cutTables.add(table.name.toLowerCase())
+  }
+}
+
+/** A formula as a save writes it: `#REF!` for what names a deleted table, or no column of a table
+ *  that lost one, which Excel would repair the file for. What is not certain is left as it is
+ *  written. The grid and the journal keep the words, for an Undo. */
 export function deletedAsErrors(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
@@ -153,15 +166,15 @@ export function deletedAsErrors(
   const now = new Map(
     tablesNow(state).map((table) => [table.name.toLowerCase(), forEngine(runtime, state, table)]),
   )
-  const deleted = deletedOfTables(state.editJournal)
   return (formula) =>
     editTableReferences(formula, (name, asked) => {
       const table = now.get(name.toLowerCase())
-      const of = deleted.filter((one) => one.table === name.toLowerCase())
-      if (!table) return of.some(({ columns }) => columns === null) ? '#REF!' : undefined
+      const cut = state.editJournal.cutTables.has(name.toLowerCase())
+      if (!table) return cut ? '#REF!' : undefined
+      // a space or '#' at an end may belong to the writing, and without headers the save names columns
       const gone = (column: string) =>
         table.columns.get(column) === null ||
-        (!table.columns.has(column) && of.some(({ columns }) => columns?.includes(column)))
+        (cut && table.headers > 0 && !table.columns.has(column) && !/^[\s#]|\s$/.test(column))
       const lost = !table.area || (table.plain && tableRequest(asked).columns.some(gone))
       return lost ? '#REF!' : undefined
     })

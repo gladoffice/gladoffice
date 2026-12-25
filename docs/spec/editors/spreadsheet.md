@@ -3256,12 +3256,15 @@ saves its drawing and undoes`;
   session that went with its header row, in cells, calculated columns and names, as Excel does,
   which repairs a file that names what is not there. The CLI writes the same. The grid shows the
   formula with its words and the value `#REF!`, so an Undo leaves nothing to put back; a column
-  that got the deleted one's name takes its formulas over, those typed before and after alike. Where
+  that got the deleted one's name takes its formulas over, those typed before and after alike. Only
+  the headers at the save count: once a table lost a column in the session, a name none of its
+  columns has is `#REF!`, be it the file's, a new header or an inserted column's. Where
   a header is a number, a formula, empty or there twice the editor cannot tell what the save will
   name its column, and leaves the reference as written. A sheet too large to rewrite keeps the
   deleted name. Acceptance (`table-lines.test.ts`):
   `a column that has the name of a deleted one is read by the formulas that say it`,
-  `what names a deleted column or table is #REF! in the file, and has its words back with Undo`;
+  `what names a deleted column or table is #REF! in the file, and has its words back with Undo`,
+  `a name no column has any more is #REF! in the file after a deletion, whoever had it`;
   (`table-headers.test.ts`)
   `what names a deleted column of a table reads #REF!, in cells, in the table and in names`.
 - **Several ranges with the mouse (2026-12-25).** A click or drag with Ctrl adds a range to the

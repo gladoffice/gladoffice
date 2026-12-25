@@ -155,11 +155,72 @@ describe('what names a deleted column or table is #REF! in the file, and has its
   })
 })
 
+const insertColumn = (startColumn: number) =>
+  f.command('sheet.command.insert-col-by-range', {
+    range: { startRow: 0, endRow: 199, startColumn, endColumn: startColumn, rangeType: 2 },
+  })
+const sessionTable = async () => {
+  f = await editWorkbook(client, madeWorkbook())
+  f.worksheet.getRange('A1:C1').setValues([['Item', 'Sum', 'Tax']])
+  const table = { op: 'add_table', sheetId: 'data', range: 'A1:C5', name: 'Regions' }
+  await f.runOps([table] as never)
+}
+
+describe('a name no column has any more is #REF! in the file after a deletion, whoever had it', () => {
+  const opened = {
+    Sales: async () => void (f = await editWorkbook(client, withTable())),
+    Regions: sessionTable,
+  }
+  it.each([
+    ['Sales', 'renamed'],
+    ['Sales', 'inserted'],
+    ['Regions', 'renamed'],
+    ['Regions', 'inserted'],
+  ] as const)('%s: a column %s in this session', async (table, how) => {
+    await opened[table]()
+    if (how === 'inserted') await insertColumn(1)
+    f.worksheet.getRange('B1').setValue('Net')
+    readsTable(`${table}[Net]`)
+    await deleteColumns(1, 1)
+    expect((await formulas()).file).toEqual(['SUM(#REF!)', 'SUM(#REF!)'])
+    await f.command('univer.command.undo')
+    const back = `SUM(${table}[Net])`
+    expect(await formulas()).toEqual({ grid: `=${back}`, file: [back, back] })
+  })
+
+  it.each([
+    ['Regions[[#Headers],[Net]]', '#REF!'],
+    ['Regions[[Item]:[Net]]', '#REF!'],
+    ['Regions[[#All],[Item]:[Tax]]', 'Regions[[#All],[Item]:[Tax]]'],
+    ['Regions[#Headers]', 'Regions[#Headers]'],
+    ['Regions[ Item ]', 'Regions[ Item ]'],
+  ])('%s', async (reference, text) => {
+    await sessionTable()
+    f.worksheet.getRange('B1').setValue('Net')
+    readsTable(reference)
+    await deleteColumns(1, 1)
+    expect((await formulas()).file).toEqual([`SUM(${text})`, `SUM(${text})`])
+  })
+
+  it('a deletion beside the table changes no name', async () => {
+    await sessionTable()
+    readsTable('Regions[Later]')
+    await deleteColumns(3, 3)
+    expect((await formulas()).file).toEqual(['SUM(Regions[Later])', 'SUM(Regions[Later])'])
+  })
+})
+
+it("the assistant's delete_rows may reach past the last row of the grid", async () => {
+  f = await editWorkbook(client, withTable())
+  const last = f.worksheet.getMaxRows()
+  for (const row of [last - 4, last + 50]) {
+    const op = { op: 'delete_rows', sheetId: 'data', row, count: 20 }
+    expect(await f.runOps([op] as never)).toMatchObject({ ok: true })
+  }
+  expect(f.worksheet.getMaxRows()).toBe(last - 5)
+})
+
 describe('a column that has the name of a deleted one is read by the formulas that say it', () => {
-  const insertColumn = (startColumn: number) =>
-    f.command('sheet.command.insert-col-by-range', {
-      range: { startRow: 0, endRow: 199, startColumn, endColumn: startColumn, rangeType: 2 },
-    })
   const removed = () => deleteColumns(1, 1)
   it.each([
     ['inserted and named so', 'Amount', () => insertColumn(1), () => deleteColumns(2, 2), 'B1'],

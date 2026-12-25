@@ -122,6 +122,7 @@ import {
 import { afterFullLoad } from '../after-full-load'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { holdsArrayResults } from '../held-formulas'
+import { watchCutTables } from '../table-references'
 import {
   deletedLines,
   laysTableOnTable,
@@ -505,6 +506,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
           ?.getSheetBySheetId(structuralSheetId)
           ?.getSheetName() ??
         state.file.sheets.find((sheet) => sheet.id === structuralSheetId)?.name
+      const noteCut = isUndo(params) ? undefined : watchCutTables(state)
       const refills = recordStructuralOp(
         state.editJournal,
         structuralSheetId,
@@ -513,6 +515,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         isUndo(params),
         sheetNamesOf(runtime),
       )
+      noteCut?.()
       restoring = refills ? { step: topStep(), filled: false } : undefined
       holdTableFilter(runtime, lazyWorkbookRef, event)
       // File visuals shift on-screen too (the save shifts the file's own
