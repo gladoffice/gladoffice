@@ -58,7 +58,10 @@ export function withoutDrawings(tcXml: string, gone: readonly CellDrawing[]): st
   if (/<w:tbl[\s>]/.test(tcXml)) return tcXml
   const read = tcXml.replace(/<mc:Fallback[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
   const paras = xmlSegments(tcXml, 'w:p', 0, tcXml.length)
-  const choices = xmlSegments(tcXml, 'mc:AlternateContent', 0, tcXml.length)
+  // with its fallback, but one of several drawings in a choice goes by itself
+  const choices = xmlSegments(tcXml, 'mc:AlternateContent', 0, tcXml.length).filter(
+    ({ start, end }) => xmlSegments(read, 'w:drawing', start, end).length === 1,
+  )
   return gone
     .flatMap(({ para, drawing }) => {
       const p = paras[para]

@@ -180,6 +180,20 @@ it('of two floating pictures in one paragraph, shown as boxes, both go', async (
   expect((await save()).cell).not.toContain('<w:drawing')
 })
 
+it('two deleted text boxes in one choice take nothing after them along', async () => {
+  const MC = 'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
+  const both = [box('One'), box('Two')].map((xml) => xml.slice(5, -6)).join('')
+  const { at, drop, save } = await open(
+    p(
+      `<w:r><mc:AlternateContent ${MC}><mc:Choice Requires="wps">${both}</mc:Choice></mc:AlternateContent></w:r>`,
+    ) + p(run('After')),
+  )
+  drop(at('docCellBoxes')[0]!)
+  const { cell } = await save()
+  expect(cell).not.toContain('<w:drawing')
+  expect(cell).toContain(`</mc:AlternateContent></w:r></w:p>${p(run('After'))}</w:tc>`)
+})
+
 it('a deleted horizontal rule is gone from its cell', async () => {
   const rule =
     '<w:r><w:pict xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">' +
