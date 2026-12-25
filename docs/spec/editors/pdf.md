@@ -24,7 +24,7 @@ Part of [editors.md](../editors.md).
   and PowerPoint automatically recognize image-only pages on a temporary copy, using
   the existing same-origin OCR. Recovered text replaces that page's images and artwork;
   see [Scanned PDF to Office](../pdf-office-ocr.md) for image fallback and language rules.
-  Excel keeps its existing scan behavior. A notice names the pages that could not be rebuilt:
+  Excel keeps its existing scan behavior. A notice names the pages that could not be rebuilt, as "1-3, 5":
   images in Word and PowerPoint, not converted at all in Excel, which holds no page images
   (`PDF to Office names the pages it could not rebuild`, `tests/app/convert-notice.test.ts`).
 - **OCR:** tesseract. Every language's data, English included, is fetched from our origin

@@ -22,8 +22,8 @@ it.each([
   [
     'xlsx',
     true,
-    [1, 2],
-    ['Not converted to cells: page 1, 2. If a page is a scan, run OCR first.'],
+    [1, 2, 3, 5, 7, 8],
+    ['Not converted to cells: page 1-3, 5, 7-8. If a page is a scan, run OCR first.'],
   ],
 ] as const)(
   'PDF to Office names the pages it could not rebuild (%s, mostly scans: %s, pages %j)',

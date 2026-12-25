@@ -113,6 +113,17 @@ export function ocrDoneToast(result: OcrResult): { text: string; kind: 'success'
   };
 }
 
+/** 1, 2, 3, 5 as "1-3, 5" */
+function pageList(pages: number[]): string {
+  const runs: number[][] = [];
+  for (const page of pages) {
+    const run = runs.at(-1);
+    if (run?.at(-1) === page - 1) run[1] = page;
+    else runs.push([page]);
+  }
+  return runs.map((run) => run.join('-')).join(', ');
+}
+
 export const convertActions = {
   /** Rebuild the document as an editable Word, PowerPoint or Excel file, in the browser. */
   async toOffice(
@@ -141,7 +152,7 @@ export const convertActions = {
       });
     });
     if (!result || !source.isCurrent()) return false;
-    const pages = result.asPictures.join(', ');
+    const pages = pageList(result.asPictures);
     const notes = [
       // an Excel file holds no page images
       result.scanned && target !== 'xlsx' && t('convert.scannedNotice'),
