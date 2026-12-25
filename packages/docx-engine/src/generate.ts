@@ -669,24 +669,19 @@ function patchCellXml(
   const segs = xmlSegments(tcXml, 'w:p', openTag.length, tcXml.length)
   const originals = segs.map((seg) => tcXml.slice(seg.start, seg.end))
   const pPrOf = rawPprOfParagraph
+  const firstPPr = pPrOf(originals[0] ?? '')
+  const firstRun = /<w:r(?: [^>]*)?>[\s\S]*?<\/w:r>/.exec(originals[0] ?? '')?.[0] ?? ''
+  const rPr = firstElement(firstRun, 'w:rPr')
+  const textXml = (text: string) =>
+    `<w:p>${firstPPr}${text && `<w:r>${rPr}${cellRunContentXml(text)}</w:r>`}</w:p>`
   const edited = editedCell(tcXml, segs, paras, originalCell?.richParas, (entry, template) => {
+    if (typeof entry === 'string') return textXml(entry)
     const pPr = pPrOf(template)
     const own = entry.format ? mergeCellParaFormat(pPr, entry.format, entry.original) : pPr
     const marked = entry.marks ? setMarkRevisions(own, entry.marks) : own
     return `<w:p>${marked}${entry.xml ?? runsXml(entry.runs, null)}</w:p>`
   })
   if (edited !== null) return edited
-  const firstPPr = pPrOf(originals[0] ?? '')
-  const firstRun = /<w:r(?: [^>]*)?>[\s\S]*?<\/w:r>/.exec(originals[0] ?? '')?.[0] ?? ''
-  const rPr = firstElement(firstRun, 'w:rPr')
-  // picture runs are not part of the text model; carry them over verbatim so a
-  // text edit in a cell with an inline image doesn't drop the image
-  const drawingRuns = tcXml.includes('<w:drawing')
-    ? xmlSegments(tcXml, 'w:r', 0, tcXml.length)
-        .map((seg) => tcXml.slice(seg.start, seg.end))
-        .filter((r) => r.includes('<w:drawing'))
-        .join('')
-    : ''
   // The run model re-emits every drawing it resolved media for (run.image.xml),
   // including Word's mc:Choice drawing whose VML w:pict fallback shares the same
   // media relationship. Only drawings the model cannot see (shapes, textboxes,
@@ -744,12 +739,7 @@ function patchCellXml(
   const rebuilt = paras
     .map((entry, i) => {
       if (entry === null) return originals[i] ?? ''
-      if (typeof entry === 'string') {
-        const keep = i === 0 ? drawingRuns : ''
-        return entry === ''
-          ? `<w:p>${firstPPr}${keep}</w:p>`
-          : `<w:p>${firstPPr}<w:r>${rPr}${cellRunContentXml(entry)}</w:r>${keep}</w:p>`
-      }
+      if (typeof entry === 'string') return textXml(entry)
       const template = originals[Math.min(i, originals.length - 1)] ?? ''
       const own = entry.format
         ? mergeCellParaFormat(pPrOf(template), entry.format, entry.original)

@@ -360,6 +360,65 @@ export function overParagraph(
   return `${open}${pPr}${written(starts) ?? ''}${written(rest) ?? isInner}${written(ends) ?? ''}</w:p>`
 }
 
+const isChar = ({ key, path }: Item) =>
+  key.startsWith('char') && !path.some((frame) => /^w:(?:del|moveFrom)$/.test(frame.name))
+/** the text of a paragraph, less what is deleted in Track Changes */
+export const textOf = (pXml: string) =>
+  itemsOf(partsOf(pXml)[2])
+    .flatMap((item) => (isChar(item) ? item.key.slice(4) : []))
+    .join('')
+
+/**
+ * The paragraph `original` with the plain `text` typed in it: what stands beside the text stays,
+ * the text of a field or control in the line becomes text alone. `write` makes a paragraph of a
+ * text: all there is for an original that cannot be read piece by piece.
+ */
+export function typedParagraph(
+  original: string,
+  text: string,
+  write: (text: string) => string,
+): string {
+  const [open, pPr, inner] = partsOf(original)
+  const own = itemsOf(inner)
+  if (written(own) !== inner) return write(text)
+  if (textOf(original) === text) return original
+  // a field that begins or ends in another paragraph keeps its parts
+  const isWhole = !openFields(own) && !strayParts(own).length
+  const stays = (key: string) =>
+    /^(?:$|char)/.test(key) || (UNSEEN.test(key) && !(isWhole && /^(?:code|w:fldChar)/.test(key)))
+  const texts = new Set(own.filter(isChar).flatMap((item) => item.path))
+  const held = (frame: Frame) => /^w:(?:sdt|fldSimple)$/.test(frame.name) && texts.has(frame)
+  const items: Item[] = own.flatMap((item) =>
+    stays(item.key) ? [{ ...item, path: item.path.filter((frame) => !held(frame)) }] : [],
+  )
+  const [chars, now] = [items.filter(isChar), [...text]]
+  let [from, tail] = [0, 0]
+  const more = () => Math.min(chars.length, now.length) - from - tail
+  while (more() > 0 && chars[from]!.key === `char${now[from]}`) from++
+  while (more() > 0 && chars.at(-1 - tail)!.key === `char${now.at(-1 - tail)}`) tail++
+  const gone = chars.slice(from, chars.length - tail)
+  // typed text looks like what it replaces, else like the text before it
+  const near = chars[gone.length ? from : from - 1] ?? chars[from]
+  const end = items.findIndex((item) => /^w:\w+End:/.test(item.mark ?? ''))
+  const at = near ? items.indexOf(near) + +(near === chars[from - 1]) : end < 0 ? items.length : end
+  const run = near?.path.filter((frame) => !TEXT.test(frame.name))
+  const holder = near?.path.find((frame) => TEXT.test(frame.name))
+  // spaces at the ends of a text that did not show before it was typed in do not come to show
+  const hidden = (item: Item) => !item.key && !item.mark && item.path.includes(holder!)
+  if (holder && !holder.open.includes('xml:space='))
+    holder.open = holder.open.replace(/>$/, ' xml:space="preserve">')
+  const pathOf = (frame: Frame) => (TEXT.test(frame.name) ? holder : run) ?? frame
+  const typed = keyed(itemsOf(partsOf(write(now.slice(from, now.length - tail).join('')))[2]))
+  for (const item of typed) item.path = item.path.flatMap(pathOf)
+  const all = [...items.slice(0, at), ...typed, ...items.slice(at)]
+  const out = all.filter((item) => !gone.includes(item) && !hidden(item))
+  const alive = new Set(out.flatMap((item) => (item.key || item.mark ? item.path : [])))
+  const dead = new Set(keyed(own).flatMap((item) => item.path.filter((f) => !alive.has(f))))
+  const rest = out.filter((item) => !item.path.some((frame) => dead.has(frame)))
+  const result = written(spaceKept(rest, /^char $/))
+  return result === null ? write(text) : `${open}${pPr}${result}</w:p>`
+}
+
 /** paragraphs as one, with the properties of the one at `at` */
 export function joinedParagraph(paragraphs: readonly string[], at: number): string {
   if (paragraphs.length === 1) return paragraphs[0]!
