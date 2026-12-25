@@ -385,7 +385,8 @@ export function _hardCutLines(
   for (let li = 0; li < lineBoxes.length; li++) {
     const lb = lineBoxes[li]
     const need = lb.height + (bandH?.[li] ?? 0)
-    if (!lb.lead && !fits(need - lead) && !pageEmpty()) {
+    // the next page may begin with the rest of a note, and be too full as well
+    while (!lb.lead && !fits(need - lead) && !pageEmpty()) {
       newPage(block.top + spaceBeforePx + lb.offsetInBlock, curSection)
     }
     place(need)

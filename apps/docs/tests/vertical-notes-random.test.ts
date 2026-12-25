@@ -76,6 +76,7 @@ function faultsOf(seed: number): string[] {
       // the note hangs from the second or a later block of a chain
       ...(rnd(6) || units > 6 || (extra && kept) ? {} : { keepNext: true }),
       ...(rnd(6) ? {} : { keepLines: true }),
+      ...(rnd(4) ? {} : { widowControl: false }),
       ...(extra ? { footnoteExtraPx: extra, noteLinePx: NOTE_LINE, noteBands: own } : {}),
     }
     top += units * LINE + after
@@ -115,14 +116,17 @@ function faultsOf(seed: number): string[] {
     ({ section, height, lineBoxes, tableRows, noteBands = [], ...flags }) =>
       `${section}:${lineBoxes ? `${lineBoxes.length} lines` : tableRows ? `${tableRows.length} rows` : `box ${height}`}` +
       noteBands.map((band) => ` note ${band.height} at ${band.offset}`).join('') +
-      ['breakBefore', 'keepNext', 'keepLines'].filter((flag) => flag in flags).map((f) => ` ${f}`),
+      ['breakBefore', 'keepNext', 'keepLines', 'widowControl']
+        .filter((flag) => flag in flags)
+        .map((f) => ` ${f}`),
   )
   return faults.map((fault) => `layout ${seed}, ${fault} [${words.join('; ')}]`)
 }
 
 it('random vertical text and its footnotes stand once, each page within its room', () => {
-  const faults = Array.from({ length: 3000 }, (_, seed) => faultsOf(seed))
-    .flat()
+  // the last three begin a paragraph on a page that the rest of a note already fills
+  const faults = [...Array(3000).keys(), 3476, 16242, 20822]
+    .flatMap(faultsOf)
     .sort((a, b) => a.length - b.length)
   expect({ count: faults.length, first: faults.slice(0, 12) }).toEqual({ count: 0, first: [] })
 })
