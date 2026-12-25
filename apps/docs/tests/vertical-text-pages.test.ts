@@ -162,6 +162,9 @@ describe('vertical-text pages', () => {
       // a balloon's place beside the horizontal text below it, without the 540 px it is taller
       const { top, left } = flowRects(page)(rect(100, 715, 50, 20))
       expect([left, top]).toEqual([100, 175])
+      // a section's end, which has no height, stands where the vertical text after it begins
+      const end = flowRects(page)(rect(100, 100, 600, 0))
+      expect([end.top, end.height]).toEqual([100, 0])
     } finally {
       Range.prototype.getClientRects = getClientRects
     }
