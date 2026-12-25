@@ -673,6 +673,8 @@ export function applyBlockMeta(
       // marker offsets pair with the per-ref heights (both in document order):
       // a count mismatch keeps the block-level fallback (whole reservation on
       // the paragraph's last line; a table's notes all on its first page)
+      const linePx = Math.max(0, ...(meta.footnoteBands ?? []).map((band) => band.linePx ?? 0))
+      if (linePx) b.noteLinePx = linePx
       if (meta.footnoteBands && b.el) {
         const offsets = noteRefOffsets(b.el, zoomFactor)
         if (offsets.length === meta.footnoteBands.length) {

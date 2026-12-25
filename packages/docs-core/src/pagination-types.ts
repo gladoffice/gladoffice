@@ -137,6 +137,9 @@ export interface BlockBox {
    *  as lineBoxes): a split paragraph charges each note on the page holding
    *  its reference line. Absent = the whole reservation rides the last line. */
   noteBands?: Array<{ offset: number; height: number }>
+  /** vertical text only, whose notes may run on over pages: the thickest line of its notes, as
+   *  much as a page may leave empty where one is cut */
+  noteLinePx?: number
   /** break-only paragraph (page-break field, no other content): single line's height, drives absorb-vs-blank-page placement */
   breakOnlyLineH?: number
   /** ink height of the block's sole line when it exceeds the column capacity
@@ -289,6 +292,9 @@ export interface PageSlice {
    *  auto-multiple leading of a paragraph kept by its single-spacing extent
    *  (applyLeadSpills); the preview window grows by it so no glyph is clipped */
   leadSpill?: number
+  /** how far the footnotes of a vertical page run past it (px): that much, and up to a line
+   *  more, goes on on the next page (runOnNotes) */
+  noteOverPx?: number
 }
 
 /** Pagination geometry for one section */
@@ -539,6 +545,12 @@ export interface FloatBox {
   noSpill?: boolean
 }
 
+/** A note of vertical text: its direction and the length of its lines */
+export interface NoteFlow {
+  mode: TextFlowDirection
+  linePx: number
+}
+
 /** Page-bottom footnote entry (number/text/estimated height): shared by canvas page gaps and the pagination preview */
 export interface PageNoteItem {
   no: number
@@ -559,6 +571,12 @@ export interface PageNoteItem {
   /** resolved paragraph indents (px): left, and the first line relative to it (hanging < 0) */
   indentLeftPx?: number
   indentFirstLinePx?: number
+  /** in vertical text, where `height` is the note's thickness (docs-vertical-text.md) */
+  flow?: NoteFlow
+  /** where its lines end (px down the note): a note longer than its page is cut there */
+  lineEndsPx?: number[]
+  /** what of the note stands on the pages before */
+  fromPx?: number
   /** rich display runs (one group per paragraph); omitted for unformatted footnotes, rendering falls back to plain text */
   richParas?: Array<
     Array<{
@@ -618,7 +636,7 @@ export interface BlockMeta {
   footnoteExtraPx?: number
   /** per-reference reservation heights in run order (matched to the block's
    *  marker elements so a split paragraph charges each note at its line) */
-  footnoteBands?: Array<{ heightPx: number }>
+  footnoteBands?: Array<{ heightPx: number; linePx?: number }>
 }
 
 /** `docxIndex` is undefined for a block new since the file was read; `el` tells its notes now */

@@ -90,13 +90,13 @@ export function carryStreamedSamples(
  * Whether a pass can resume at page `page` of a previous slicing: a page of its
  * own (a blank sharing its start with the page before it is re-created by the
  * first block's extra breaks, so resuming there would double it) that opens
- * neither inside a table nor under a lifted block.
+ * neither inside a table, nor under a lifted block, nor with the rest of a note.
  */
 export function isResumePage(prev: PageSlice[], page: number): boolean {
   const p = prev[page]
   if (page < 1 || !p || p.end <= p.start + 0.01) return false
   if (prev[page - 1].start >= p.start - 0.5) return false
-  return !p.repeatHeader && !p.liftTop
+  return !p.repeatHeader && !p.liftTop && !prev[page - 1].noteOverPx
 }
 
 export function resumeSeed(prev: PageSlice[], page: number): SliceResume {

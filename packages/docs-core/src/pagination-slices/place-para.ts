@@ -28,6 +28,15 @@ export function noteBandHeights(block: BlockBox, lineBoxes: LineBox[]): Float64A
   return bandH
 }
 
+/** Whether one of its lines or rows needs more with its notes than an empty page has. */
+export function noteRunsOn(block: BlockBox, pagePx: number): boolean {
+  if (block.tableRows) return block.tableRows.some((r) => r.height + (r.notesPx ?? 0) > pagePx)
+  const lines = block.lineBoxes ?? []
+  if (lines.length === 0) return block.height > pagePx
+  const notes = noteBandHeights(block, lines)
+  return lines.some((line, i) => line.height + (notes?.[i] ?? 0) > pagePx)
+}
+
 /**
  * Place a paragraph block (with widowControl).
  * With lineBoxes = null, degrades to F1 block-level placement.
@@ -381,6 +390,7 @@ export function _hardCutLines(
   }
   if (spaceAfterPx > 0) {
     if (!fits(spaceAfterPx) && !pageEmpty()) {
+      if (block.noteLinePx) return
       // geometric end of the block's text (height also carries the footnote reservation)
       newPage(block.top + block.height - spaceAfterPx - (block.footnoteExtraPx ?? 0), curSection)
     }

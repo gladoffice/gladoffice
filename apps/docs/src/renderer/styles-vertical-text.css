@@ -46,6 +46,33 @@
 .doc-page:not(.measuring-columns) .doc-vert-block > .doc-textbox {
   translate: calc(-1 * var(--pv-vdx, var(--col-dx, 0px))) var(--page-float-dy, 0px);
 }
+/* areas of notes in vertical text: the separator stands beside them, as long as Word's; where
+   a note goes on from the page before it runs all along, like Word's continuation separator */
+.doc-vert-notes {
+  text-autospace: no-autospace;
+}
+.doc-vert-notes::before,
+.doc-vert-notes .pv-endnote-separator {
+  box-sizing: content-box;
+  width: 11px !important;
+  height: min(2in, 100%) !important;
+  margin: 0 !important;
+  margin-block-end: 4px !important;
+  border: 0 solid var(--docs-paper-ink) !important;
+  border-block-end-width: 1px !important;
+}
+.doc-vert-notes.doc-notes-go-on::before {
+  height: 100% !important;
+}
+.doc-vert-notes sup {
+  margin: 0 !important;
+  margin-inline-end: 4px !important;
+}
+.doc-vert-notes .page-note-tools {
+  top: 100%;
+  left: 0;
+  writing-mode: horizontal-tb;
+}
 .doc-page .doc-vert-tbRlV {
   text-orientation: sideways;
 }

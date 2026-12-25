@@ -47,8 +47,38 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   line; a page gap is in the way of neither. In Safari the up and down keys go to the next line, as
   the browser has it.
 
-Known gaps:
+## Footnotes
 
+What Word does: the footnotes of a vertical page are vertical text themselves. They stand along the
+end of the page's text area, the left edge for lines from the right, and the separator is a vertical
+line between them and the body. In a section with columns whole notes are shared out over equal
+bands, and a note without room goes on on the next page. Microsoft does not describe this; the
+source is the comparison with Word's own pages in jade-core's pull request
+["Match Word footnote placement in vertical sections"](https://github.com/jade-rs/jade-core/pull/1856)
+(separators within half a point of Word's), read on 2026-12-25. It was not checked in Word here.
+
+What GladOffice does, alike on the canvas, on the sheets and in the PDF:
+
+- A note is measured as it is drawn: vertical, with lines as long as the body's. Its thickness is the
+  room it takes from the body, with the separator's.
+- The notes of a page stand at the end of its text area: at the left edge, for `btLr` at the right
+  one. Under `beneathText` they follow the text's last line. The separator stands beside them, two
+  inches long.
+- A line and its notes stay on one page, as in horizontal text: a line whose note has no room goes to
+  the next page with it.
+- A note that is longer than a page less its line goes on: it is cut between two of its lines, takes
+  whole pages while it needs them, and its end takes room from the next page of its section. There
+  the separator is as long as the lines, like Word's continuation separator. After the
+  section's last page the rest gets pages of its own.
+- Endnotes in a vertical last section are vertical text on the sheets, after the last line.
+
+## Known gaps
+
+- A note with room for some of its lines only does not begin beside its line, as in Word, but
+  takes the line to the next page, which leaves the page before it emptier than Word's.
+- On the canvas the notes of a page that ends inside a vertical table are listed below
+  the document, horizontally, and the endnotes after vertical text are horizontal and lie across it. The sheets show both.
+- An endnote longer than a page is not divided.
 - On the canvas a vertical table is not divided at a page end: its rows run on across the page's edge.
 - On the canvas a page gap between two paragraphs keeps their spaces from collapsing while the next
   layout is measured, in every document. Where the page breaks have moved, as when a font arrives
@@ -69,11 +99,26 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a vertical paragraph keeps the space above it that it was measured with, whatever stands before it`
 - `a paragraph with words of its own beside a box is vertical text, its box on its first page`
 - `a continuous section with another text direction starts on its own page`
+- `a note longer than its page goes on on the next pages, and its end takes room from the text`
+- `the end of a note stays in its section and takes pages of its own at the end of the text`
+- `a note that fits an empty page takes its line there and is not divided`
+- `the space below a paragraph whose note goes on does not open the next page`
+- `a horizontal page never divides a note`
+- `no pass resumes on the page that shows the rest of a note`
+- `the notes stand at the end of the text area, as high as the lines are long`
+- `the last paragraph keeps its room without the room of its notes`
+
+`last-page-footnotes.test.ts`: `a vertical note that began on an earlier page shows its end on the
+last page`.
 
 E2E (`e2e/web/docs-print-text.spec.ts`): `Docs prints every word once in a document with vertical
 text`: paragraphs that run over page ends, landscape pages, Chinese without spaces, a paragraph longer than two pages,
 lines from the left, a picture and a text box over the text, a table, paragraphs with space above them
-after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box.
+after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box,
+footnotes (also on landscape pages, beside lines from the left, on the document's last page, half a page long,
+longer than two pages with and without text after them).
+With footnotes, their words stand on the sheets once and in order, and the canvas has each page's notes
+at the same place.
 Each of them also looks at every vertical line on every sheet: within the page's margins, from its
 first letter on, about as thick as its font is high, and over no other line, and that no stop
 or bracket lies on the next character. Words that are all

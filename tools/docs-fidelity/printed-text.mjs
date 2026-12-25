@@ -147,8 +147,16 @@ export function readPrintedText() {
     })
 
   const sheets = [...preview.querySelectorAll('.pv-page')]
+  /** by sheet, the words of its footnotes that are to see */
+  const noteText = []
   sheets.forEach((sheet, page) => {
     const paper = sheet.getBoundingClientRect()
+    const shown = []
+    for (const area of sheet.querySelectorAll('.pv-footnotes'))
+      eachWord(area, sheet, paper, (_, text, lines, share) => {
+        if (share > 0.75) shown.push(text)
+      })
+    noteText.push(shown.join(' '))
     for (const content of sheet.querySelectorAll('.pv-content')) {
       const clip = content.closest('.pv-clip')
       const repeated = !!clip.nextElementSibling?.matches('.pv-clip')
@@ -201,5 +209,6 @@ export function readPrintedText() {
     doubled: joined(list.filter((w) => w.lines > 1.01)),
     notes,
     notesPrinted: preview.querySelectorAll('.pv-footnotes .pv-footnote').length,
+    noteText,
   }
 }

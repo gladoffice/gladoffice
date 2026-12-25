@@ -169,15 +169,37 @@ function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
   )
 }
 
-/** Opens a document whose last line is "Last again line 45". */
-async function openBody(page: Page, bodyXml: string, sectPrXml: string): Promise<FrameLocator> {
+const NOTES_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+/** the mark of footnote `id`, for the end of a paragraph */
+const mark = (id: number) => `<w:r><w:footnoteReference w:id="${id}"/></w:r>`
+
+/** Opens a document whose last line is "Last again line 45", with footnotes 1, 2, 3… */
+async function openBody(
+  page: Page,
+  bodyXml: string,
+  sectPrXml: string,
+  notes: string[] = [],
+): Promise<FrameLocator> {
   const bytes = await buildDocx({
     bodyXml,
     sectPrXml,
     docRootExtraAttrs:
       'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"',
     extraRels:
-      '<Relationship Id="rIdPic" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/p.png"/>',
+      '<Relationship Id="rIdPic" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/p.png"/>' +
+      '<Relationship Id="rIdNotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>',
+    extraParts: [
+      {
+        path: 'word/footnotes.xml',
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml',
+        xml: `<w:footnotes ${NOTES_NS}>${notes
+          .map(
+            (text, i) =>
+              `<w:footnote w:id="${i + 1}"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t>${text}</w:t></w:r></w:p></w:footnote>`,
+          )
+          .join('')}</w:footnotes>`,
+      },
+    ],
     binaryParts: [
       {
         path: 'word/media/p.png',
@@ -485,7 +507,17 @@ interface Vertical {
   typed?: true
   /** the canvas may show it on other pages than the sheets (docs-vertical-text.md, Known gaps) */
   canvasDiffers?: true
+  /** the texts of its footnotes, 1, 2, 3… */
+  notes?: string[]
+  /** it ends the document */
+  last?: true
 }
+const NOTE = '注文は縦書きで、頁の左の端に立ち、本文を覆ってはならない。'
+/** paragraphs with footnote marks, from `first` on, at their ends */
+const noted = (tag: string, count: number, first = 1) =>
+  Array.from({ length: count }, (_, i) =>
+    upright(`${tag}${i}`, 1).replace('</w:p>', `${mark(first + i)}</w:p>`),
+  ).join('')
 const VERTICAL: Record<string, Vertical> = {
   'paragraphs that run over page ends': { body: upright('Upright', 14) },
   'landscape pages, filled further than they are high': {
@@ -527,6 +559,35 @@ const VERTICAL: Record<string, Vertical> = {
       ) +
       upright('After', 8),
   },
+  footnotes: { body: noted('Noted', 10), notes: Array(10).fill(NOTE.repeat(3)) },
+  'footnotes on landscape pages': {
+    body: noted('Noted', 10),
+    notes: Array(10).fill(NOTE.repeat(3)),
+    landscape: true,
+  },
+  'footnotes beside lines from the left': {
+    body: noted('Noted', 10),
+    notes: Array(10).fill(NOTE.repeat(3)),
+    direction: 'btLr',
+  },
+  'footnotes on the last page of the document': {
+    body: noted('Noted', 9),
+    notes: Array(9).fill(NOTE.repeat(3)),
+    last: true,
+  },
+  'a footnote of half a page': {
+    body: upright('Before', 2) + noted('Noted', 1) + upright('After', 6) + noted('Second', 1, 2),
+    notes: [NOTE.repeat(35), NOTE],
+  },
+  'a footnote longer than two pages': {
+    body: upright('Before', 2) + noted('Noted', 2) + upright('After', 6) + noted('Third', 1, 3),
+    notes: [NOTE.repeat(180), NOTE.repeat(3), NOTE],
+  },
+  'a footnote longer than two pages at the end': {
+    body: upright('Before', 2) + noted('Noted', 1),
+    notes: [NOTE.repeat(180)],
+    last: true,
+  },
   'a picture and a text box over the text': {
     pictures: 1,
     body:
@@ -547,7 +608,9 @@ function misdrawnVerticalLines(body: Element): string[] {
   body.querySelectorAll('.pagination-preview .pv-page').forEach((sheet, number) => {
     const page = sheet.getBoundingClientRect()
     const lines: { box: DOMRect; text: string }[] = []
-    for (const block of sheet.querySelectorAll('.pv-content > .doc-vert-block')) {
+    for (const block of sheet.querySelectorAll(
+      '.pv-content > .doc-vert-block, .doc-vert-notes .pv-footnote',
+    )) {
       if (getComputedStyle(block).visibility !== 'visible') continue
       const clip = /^inset\((.+)\)$/.exec(getComputedStyle(block).clipPath)?.[1].split(' ')
       const room = block.getBoundingClientRect()
@@ -649,6 +712,32 @@ function verticalPlaces(body: Element, where: 'canvas' | 'sheets'): Record<strin
   return places
 }
 
+/** Page, place and size of each area of vertical footnotes, on the canvas or on the sheets. */
+function verticalNotePlaces(body: Element, where: 'canvas' | 'sheets'): number[][] {
+  const INCH = 96
+  const from = (area: Element, page: number, left: number, top: number) => {
+    const box = area.getBoundingClientRect()
+    return [page, box.left - left, box.top - top, box.width, box.height].map(Math.round)
+  }
+  if (where === 'sheets')
+    return Array.from(body.querySelectorAll('.pagination-preview .pv-page')).flatMap((sheet, i) => {
+      const { left, top } = sheet.getBoundingClientRect()
+      return Array.from(sheet.querySelectorAll('.pv-footnotes'), (area) => from(area, i, left, top))
+    })
+  const canvas = body.querySelector('.editor-scroll .doc-page')!
+  const start = canvas.getBoundingClientRect()
+  const gaps = [...canvas.querySelectorAll('.page-gap')]
+  const tops = [start.top, ...gaps.map((gap) => gap.getBoundingClientRect().bottom - INCH)]
+  const places = gaps.flatMap((gap, i) =>
+    Array.from(gap.querySelectorAll('.page-gap-notes'), (area) =>
+      from(area, i, start.left, tops[i]),
+    ),
+  )
+  for (const area of body.querySelectorAll('.editor-scroll .page-footnotes-anchored'))
+    places.push(from(area, tops.length - 1, start.left, tops.at(-1)!))
+  return places
+}
+
 test('Docs arrow keys in vertical text go along the line and to the next line, not to the next page', async ({
   page,
   browserName,
@@ -706,11 +795,20 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
       '</w:sectPr>',
       `<w:textDirection w:val="${direction}"/></w:sectPr>`,
     )
-    const docs = await openBody(
-      page,
-      `${body}<w:p><w:pPr>${sect}</w:pPr></w:p>${lines('Last again', 45)}`,
-      sectPr(landscape),
-    )
+    const docs = kind.last
+      ? await openBody(
+          page,
+          `${lines('First', 5)}<w:p><w:pPr>${sectPr(landscape)}</w:pPr></w:p>` +
+            `${p('Last again line 45')}${body}`,
+          sect,
+          kind.notes,
+        )
+      : await openBody(
+          page,
+          `${body}<w:p><w:pPr>${sect}</w:pPr></w:p>${lines('Last again', 45)}`,
+          sectPr(landscape),
+          kind.notes,
+        )
     const canvas = docs.locator('.editor-scroll .tiptap').first()
     await expect(canvas.locator(':scope > .doc-vert-block').first()).toBeAttached()
     if (kind.typed) {
@@ -733,6 +831,7 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
       return JSON.stringify(onCanvas) === was
     }
     await expect.poll(settled, { intervals: [500] }).toBe(true)
+    const notesOnCanvas = await docs.locator('body').evaluate(verticalNotePlaces, 'canvas' as const)
     await canvas.press('ControlOrMeta+p')
     await expect(docs.locator('.pv-page').first()).toBeAttached()
     await expect
@@ -743,6 +842,15 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
       .toEqual({ missing: [], cut: [], doubled: [] })
     expect(await docs.locator('body').evaluate(misdrawnVerticalLines)).toEqual([])
     expect(await docs.locator('body').evaluate(crowdedCharacters)).toEqual([])
+    if (kind.notes) {
+      const { noteText } = await docs.locator('body').evaluate(readPrintedText)
+      const all = kind.notes.map((text, i) => `${i + 1}${text}`).join('')
+      expect(noteText.join('').replaceAll(' ', '')).toBe(all)
+      const onSheets = await docs.locator('body').evaluate(verticalNotePlaces, 'sheets' as const)
+      expect(onSheets.length).toBeGreaterThan(0)
+      const far = onSheets.flat().map((at, i) => Math.abs(at - (notesOnCanvas.flat()[i] ?? 1e4)))
+      expect(Math.max(...far), JSON.stringify([onSheets, notesOnCanvas])).toBeLessThan(4)
+    }
     // the canvas shows each line on the same page, at the same place
     const apart = async () => {
       const onSheets = await docs.locator('body').evaluate(verticalPlaces, 'sheets' as const)

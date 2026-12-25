@@ -19,6 +19,7 @@ import {
   columnLayoutSpecs,
   firstColumnDx,
   sectionVertical,
+  verticalNotesBox,
   pageAt,
   singleCutCell,
   sectionFirstPages,
@@ -463,8 +464,11 @@ export function buildPrintPageGaps(
       metrics.marginBottom
     const used = slices[k].end - slices[k].start + (slices[k].repeatHeader?.height ?? 0)
     const items = pageNotes[k] ?? []
-    const fnH =
+    const flow = items[0]?.flow
+    const notesPx =
       items.length > 0 ? items.reduce((s, n) => s + n.height, 0) + FOOTNOTE_SEPARATOR_H : 0
+    // the notes of vertical text stand beside it, above the gap
+    const fnH = flow ? 0 : notesPx
     const physUsed = slices[k].regions ? (slices[k].physHeight ?? used) : used
     const remaining = Math.max(0, prevContentH - physUsed)
     const pullUp = Math.max(0, used - physUsed)
@@ -564,16 +568,30 @@ export function buildPrintPageGaps(
     let notesMetrics = metrics
     if (items.length > 0) {
       const contentW = twipsToPx(prevSec.pageWidth - prevSec.marginLeft - prevSec.marginRight)
-      const notesLeft = bodyLeftOf(prevSec, k)
+      const bodyLeft = bodyLeftOf(prevSec, k)
+      const upright =
+        flow &&
+        verticalNotesBox(
+          flow,
+          { left: bodyLeft, top: 0, fill: contentW },
+          contentW - notesPx,
+          notesPx,
+        )
+      const notesLeft = upright?.left ?? bodyLeft
       notes = makeGapNotesEl(
         items,
         notesLeft,
-        contentW,
-        fnH,
+        upright?.width ?? contentW,
+        upright?.height ?? fnH,
         footnoteLineHeightPx(prevSec.docGrid),
         (id) => editNote('footnote', id),
       )
-      notesKey = `${getLang()}:${Math.round(fnH)}:${notesLeft.toFixed(1)}:${items.map((n) => `${n.no}${n.text}`).join('|')}`
+      notesKey = `${getLang()}:${Math.round(notesPx)}:${notesLeft.toFixed(1)}:${items.map((n) => `${n.no}${n.text}${n.fromPx ?? ''}`).join('|')}`
+      if (flow) {
+        notes.style.top = 'auto'
+        notes.style.bottom = `${metrics.marginBottom + GAP_BAND + metrics.marginTop}px`
+        notesKey += `:${notes.style.bottom}:${flow.mode}${flow.linePx}`
+      }
       notesMetrics = { ...metrics, marginBottom: metrics.marginBottom + fnH }
     }
     const markShown = () => items.forEach((n) => gapIds.add(n.id))
@@ -605,7 +623,7 @@ export function buildPrintPageGaps(
     const i = fsBlock ? -1 : startBlockAt(slice.start)
     if (i >= 0 && blocks[i].el) {
       // footnotes sit at the paper bottom (Word): shift past the padding
-      if (notes && pad > 0) notes.style.top = `${5 + pad}px`
+      if (notes && !flow && pad > 0) notes.style.top = `${5 + pad}px`
       gaps.push({
         el: blocks[i].el!,
         boundaryY: slice.start,
@@ -629,7 +647,7 @@ export function buildPrintPageGaps(
       // deliberate trailing blank page (document ends with a page break): no
       // anchor block exists — hang the gap at the document end so the blank
       // sheet paints (min-height extension below covers its paper height)
-      if (k + 2 === slices.length) {
+      if (k + 2 === slices.length || slices[k].noteOverPx) {
         gaps.push({
           pos: editor.state.doc.content.size,
           kind: 'inline',
@@ -639,6 +657,7 @@ export function buildPrintPageGaps(
               ? { ...notesMetrics, marginBottom: notesMetrics.marginBottom + pad }
               : notesMetrics,
           ...(pullUp > 0.5 ? { pullUp } : {}),
+          ...(flow ? { notes, notesKey } : {}),
           ...hfProps,
         })
         markShown()
@@ -836,7 +855,7 @@ export function buildPrintPageGaps(
     }
     const placed = columnSpecs.find((s) => s.el === b.el)
     if (placed || sideways) {
-      if (notes && pad > 0) notes.style.top = `${5 + pad}px`
+      if (notes && !flow && pad > 0) notes.style.top = `${5 + pad}px`
       const marginBottom = notesMetrics.marginBottom + pad
       const turn = marginBottom + GAP_BAND + metrics.marginTop - pullUp
       const from = tails.get(b.el) ?? {
@@ -904,7 +923,9 @@ export function buildPrintPageGaps(
     }
   }
   // silently dropped boundaries merge two pages into one giant page — surface them
-  const boundaries = slices.slice(1).filter((s, k) => s.start !== slices[k].start).length
+  const boundaries = slices
+    .slice(1)
+    .filter((s, k) => s.start !== slices[k].start || slices[k].noteOverPx).length
   if (gaps.length + overlayCutAnchors.length !== boundaries)
     console.warn(
       `[pagination] ${gaps.length + overlayCutAnchors.length} page gaps built for ${boundaries} boundaries`,

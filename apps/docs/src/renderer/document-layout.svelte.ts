@@ -31,7 +31,9 @@ import {
   tableRowFlags,
   type BlockBox,
   type PageSlice,
+  type NoteFlow,
   type PageNoteItem,
+  runOnNotes,
   pageAt,
   sectionColumns,
   sectionVertical,
@@ -245,7 +247,7 @@ export function createDocumentLayout(
   })
 
   const noteRenderInfoOf = $derived.by(() => {
-    void [st.doc, panels.footnotes, panels.endnotes, noteStyleOf]
+    void [st.doc, panels.footnotes, panels.endnotes, noteStyleOf, noteFlows]
     return (() => {
       const cache = new Map<
         string,
@@ -258,12 +260,15 @@ export function createDocumentLayout(
           spaceAfterPx: number
           indentLeftPx?: number
           indentFirstLinePx?: number
+          flow?: NoteFlow
+          lineEndsPx?: number[]
         }
       >()
       return (fn: NoteInfo | undefined, no: number, sec: SectionSettings, kind: NoteKind) => {
-        const contentW = twipsToPx(sec.pageWidth - sec.marginLeft - sec.marginRight)
+        const flow = noteFlows.get(sec)
+        const contentW = flow?.linePx ?? twipsToPx(sec.pageWidth - sec.marginLeft - sec.marginRight)
         const text = fn ? shownNoteText(fn) : ''
-        const key = `${kind}|${fn?.id ?? ''}|${no}|${Math.round(contentW)}|${fn?.styleId ?? ''}|${text}`
+        const key = `${kind}|${fn?.id ?? ''}|${no}|${flow?.mode ?? ''}${Math.round(contentW)}|${fn?.styleId ?? ''}|${text}`
         let v = cache.get(key)
         if (!v) {
           const style = noteStyleOf(fn)
@@ -279,11 +284,13 @@ export function createDocumentLayout(
               ? { indentFirstLinePx: twipsToPx(style.indentFirstLineTwips) }
               : {}),
           }
+          const lineEndsPx: number[] = []
           const height =
             measureNoteHeightDom(
               {
                 no,
                 text,
+                flow,
                 spaceBeforePx,
                 spaceAfterPx,
                 ...indent,
@@ -295,6 +302,7 @@ export function createDocumentLayout(
               lineHeightPx,
               fontSizePt,
               fontFamily,
+              lineEndsPx,
             ) ??
             estimateFootnoteHeight(text, contentW, sec.docGrid, undefined, style, fn?.richParas)
           v = {
@@ -305,6 +313,7 @@ export function createDocumentLayout(
             spaceAfterPx,
             ...indent,
             ...(fontFamily ? { fontFamily } : {}),
+            ...(flow ? { flow, lineEndsPx } : {}),
           }
           cache.set(key, v)
         }
@@ -346,7 +355,7 @@ export function createDocumentLayout(
     return (
       docxIndex: number | undefined,
       el: HTMLElement | undefined,
-    ): Array<{ heightPx: number }> => {
+    ): NonNullable<BlockMeta['footnoteBands']> => {
       if (panels.footnotes.length === 0) return []
       const ids = footnoteIdsOf(docxIndex, el)
       const sec = ids.length > 0 && sectionSettingsOf(el)
@@ -355,7 +364,15 @@ export function createDocumentLayout(
       return ids.map((id) => {
         const index = panels.footnotes.findIndex((f) => f.id === id)
         const no = index < 0 ? 0 : noteNo('footnote', id, index)
-        return { heightPx: noteRenderInfoOf(panels.footnotes[index], no, sec, 'footnote').height }
+        const { height, lineEndsPx } = noteRenderInfoOf(
+          panels.footnotes[index],
+          no,
+          sec,
+          'footnote',
+        )
+        const ends = lineEndsPx && [0, ...lineEndsPx, height]
+        const linePx = ends && Math.max(...ends.slice(1).map((end, i) => end - ends[i]))
+        return { heightPx: height, linePx }
       })
     }
   })
@@ -601,18 +618,11 @@ export function createDocumentLayout(
             text: shownNoteText(fn),
             ...(fn.richParas ? { richParas: fn.richParas } : {}),
             ...(fn.noRefMark ? { noRefMark: true as const } : {}),
-            height: info.height,
-            spaceBeforePx: info.spaceBeforePx,
-            spaceAfterPx: info.spaceAfterPx,
-            lineHeightPx: info.lineHeightPx,
-            fontSizePt: info.fontSizePt,
-            ...(info.fontFamily ? { fontFamily: info.fontFamily } : {}),
-            ...(info.indentLeftPx ? { indentLeftPx: info.indentLeftPx } : {}),
-            ...(info.indentFirstLinePx ? { indentFirstLinePx: info.indentFirstLinePx } : {}),
+            ...info,
           })
         }
       }
-      return out
+      return runOnNotes(out, slices)
     }
   })
 
@@ -630,14 +640,7 @@ export function createDocumentLayout(
           text: shownNoteText(n),
           ...(n.richParas ? { richParas: n.richParas } : {}),
           ...(n.noRefMark ? { noRefMark: true as const } : {}),
-          height: info.height,
-          spaceBeforePx: info.spaceBeforePx,
-          spaceAfterPx: info.spaceAfterPx,
-          lineHeightPx: info.lineHeightPx,
-          fontSizePt: info.fontSizePt,
-          ...(info.fontFamily ? { fontFamily: info.fontFamily } : {}),
-          ...(info.indentLeftPx ? { indentLeftPx: info.indentLeftPx } : {}),
-          ...(info.indentFirstLinePx ? { indentFirstLinePx: info.indentFirstLinePx } : {}),
+          ...info,
         }
       })
     })()
@@ -661,6 +664,17 @@ export function createDocumentLayout(
   const hasVertical = $derived.by(() => {
     void [hf.hfSections]
     return (() => hf.hfSections.some((s) => sectionVertical(s.settings)))()
+  })
+
+  /** the notes of vertical sections are vertical text, their lines as long as the body's */
+  const noteFlows = $derived.by(() => {
+    const flows = new Map<SectionSettings, NoteFlow>()
+    if (!hasVertical) return flows
+    sectionGeoms(hf.hfSections, hfHeightsOf(hf.hfSections)).forEach((g, i) => {
+      if (g.vertical)
+        flows.set(hf.hfSections[i].settings, { mode: g.vertical, linePx: g.contentWidth! })
+    })
+    return flows
   })
 
   const measureSingleFlow = $derived.by(() => {

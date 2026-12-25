@@ -9,6 +9,8 @@ import type {
   BlockBox,
   ColumnBlockPlacement,
   FloatBox,
+  NoteFlow,
+  PageNoteItem,
   PageSlice,
   SectionGeom,
 } from './pagination-types'
@@ -112,6 +114,48 @@ export function verticalFloatCarriers(
   return carriers
 }
 
+/**
+ * Where notes of vertical text stand on the page: as high as its lines are long, `from` px
+ * across the text area from the side the lines begin at.
+ */
+export function verticalNotesBox(
+  flow: NoteFlow,
+  page: { left: number; top: number; fill: number },
+  from: number,
+  thickness: number,
+): { left: number; top: number; width: number; height: number } {
+  return {
+    left: page.left + (flow.mode === 'btLr' ? from : page.fill - from - thickness),
+    top: page.top,
+    width: thickness,
+    height: flow.linePx,
+  }
+}
+
+/**
+ * Cuts the footnotes that run past their page (PageSlice.noteOverPx) at the end of a line; what
+ * is left of them stands first on the next page.
+ */
+export function runOnNotes(pages: PageNoteItem[][], slices: PageSlice[]): PageNoteItem[][] {
+  slices.forEach(({ noteOverPx }, i) => {
+    if (!noteOverPx || !pages[i + 1]) return
+    let room = pages[i].reduce((sum, note) => sum + note.height, 0) - noteOverPx
+    const at = pages[i].findIndex((note) => (room -= note.height) < -0.5)
+    if (at < 0) return
+    const note = pages[i][at]
+    const from = note.fromPx ?? 0
+    const limit = from + note.height + room + 0.5
+    const cut = note.lineEndsPx?.filter((end) => end > from + 0.5 && end <= limit).at(-1)
+    const rest = pages[i].splice(at)
+    if (cut) {
+      pages[i].push({ ...note, fromPx: from, height: cut - from })
+      rest[0] = { ...note, fromPx: cut, height: from + note.height - cut }
+    }
+    pages[i + 1].unshift(...rest)
+  })
+  return pages
+}
+
 /** Block-axis size of a vertical-text block's own box: its measured room less the space around it. */
 export const verticalExtentPx = (b: BlockBox): number =>
   b.height - (b.leadFoldPx ?? 0) - (b.spaceAfterPx ?? 0) - (b.footnoteExtraPx ?? 0)
@@ -175,7 +219,10 @@ export function verticalTextSpecs(
         vertical: {
           mode,
           ...(prev && !upright(prev) ? { lead: true } : {}),
-          marginBottomPx: (next?.top ?? b.top + b.height) - b.top - nextMarginPx - lineLen,
+          marginBottomPx:
+            (next ? next.top - b.top : b.height - (b.footnoteExtraPx ?? 0)) -
+            nextMarginPx -
+            lineLen,
           ...(trimPx > 0 ? { trimPx } : {}),
         },
       })

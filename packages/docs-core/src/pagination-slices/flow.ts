@@ -2,10 +2,17 @@
 // Modified by GladOffice.
 import { FOOTNOTE_SEPARATOR_H } from '../line-metrics'
 import type { BlockBox, PageSlice, SectionGeom, SliceOutputs } from '../pagination-types'
-import { balanceEqual, balanceUnequal, type ColEntry, type Region } from './balance'
+import { balanceEqual, balanceUnequal } from './balance'
+import { pageOutput, type SlicedPage } from './page-output'
 import { BAND_KEEP_MIN_H, type SliceResume } from './sectioned'
 import { floatLeadHeight, _placeTable } from './place-table'
-import { type ParaView, _placeParaBlock, _hardCutLines, noteBandHeights } from './place-para'
+import {
+  type ParaView,
+  _placeParaBlock,
+  _hardCutLines,
+  noteBandHeights,
+  noteRunsOn,
+} from './place-para'
 
 /**
  * F2: line-level page splitting + Word pagination constraint solving (incl. column flow).
@@ -70,7 +77,7 @@ export function computeSectionedSlicesF2(
   }
   const initSection = resume ? resume.section : leadingPageStart() ? 0 : firstSection
 
-  const pages: Array<{ section: number; regions: Region[]; continued?: true }> = []
+  const pages: SlicedPage[] = []
   // flow Y where a section began below the top of a page it does not own: its
   // later pages are not its "first page" (Word ties titlePg to the page a
   // section starts on, and that page keeps the host section's header/footer)
@@ -163,7 +170,33 @@ export function computeSectionedSlicesF2(
     })
     pushColumn(y, headerH, headerTop)
   }
+  // what a note longer than its page still needs (docs-vertical-text.md, Footnotes)
+  let noteRest = 0
+  const cutNotes = (overPx: number) => {
+    pages[pages.length - 1].noteOverPx = overPx
+    noteRest = overPx + (blocks[curBi].noteLinePx ?? 0)
+  }
+  /** Gives the rest of a note pages of its own; its end stays for the next page of `section`. */
+  const runNotesOn = (y: number, section?: number) => {
+    while (noteRest > 0) {
+      const own = pages[pages.length - 1].section
+      const room = geomOf(own).contentHeight - sepOf(own)
+      if (noteRest <= room && section === own) return
+      openPage(y, own)
+      // a page too small for two of its lines takes it all
+      if (noteRest <= Math.max(room, 2 * (blocks[curBi].noteLinePx ?? 0))) noteRest = 0
+      else cutNotes(noteRest - room)
+    }
+  }
   const startPage = (y: number, section: number, headerH = 0, headerTop = 0) => {
+    runNotesOn(y, section)
+    openPage(y, section, headerH, headerTop)
+    if (noteRest === 0) return
+    usedInCol += noteRest
+    pageNoteSepPx = sepOf(section)
+    noteRest = 0
+  }
+  const openPage = (y: number, section: number, headerH = 0, headerTop = 0) => {
     // a bandKeep block overflowed the closing page: the next page starts below
     // the true box bottom, or the preview window would cut the box and re-pin it
     if (pendingBandBottom > 0) {
@@ -248,6 +281,13 @@ export function computeSectionedSlicesF2(
   const place = (h: number) => {
     usedInCol += h
     anyContent = true
+    const block = blocks[curBi]
+    if (!block?.noteLinePx) return
+    const over = usedInCol - capColH()
+    if (over > (block.lineLeadPx ?? 0) + 0.5 && noteRunsOn(block, freshColH())) {
+      cutNotes(over)
+      usedInCol = capColH()
+    }
   }
 
   // A paragraph's lines in the current column. Unequal columns: a paragraph
@@ -954,43 +994,6 @@ export function computeSectionedSlicesF2(
     newColumn(Math.max(total, pageStart), curSection)
   }
 
-  // ── Output: flatten column starts into ranges, aggregate by page (pages with cols>1 regions get regions attached) ──
-  const flat: ColEntry[] = []
-  for (const p of pages) for (const r of p.regions) for (const e of r.entries) flat.push(e)
-  const flowEnd = Math.max(total, pageStart)
-  const endOf = new Map<ColEntry, number>()
-  flat.forEach((e, i) => endOf.set(e, i + 1 < flat.length ? flat[i + 1].y : flowEnd))
-
-  return pages.map((p) => {
-    const entries = p.regions.flatMap((r) => r.entries)
-    const first = entries[0]
-    const multiCol = p.regions.length > 1 || p.regions.some((r) => r.cols > 1)
-    const last = p.regions[p.regions.length - 1]
-    const lastExtent = Math.min(
-      last.height,
-      Math.max(...last.entries.map((e) => endOf.get(e)! - e.y + (e.repeatHeader?.height ?? 0)), 0),
-    )
-    return {
-      start: first.y,
-      end: endOf.get(entries[entries.length - 1])!,
-      section: p.section,
-      ...(p.continued ? { continuedSection: true } : {}),
-      ...(first.repeatHeader ? { repeatHeader: first.repeatHeader } : {}),
-      ...(multiCol
-        ? {
-            regions: p.regions.map((r) => ({
-              top: r.top,
-              height: r.height,
-              section: r.section,
-              columns: r.entries.map((e) => ({
-                start: e.y,
-                end: endOf.get(e)!,
-                ...(e.repeatHeader ? { repeatHeader: e.repeatHeader } : {}),
-              })),
-            })),
-            physHeight: last.top + lastExtent,
-          }
-        : {}),
-    }
-  })
+  runNotesOn(Math.max(total, pageStart))
+  return pageOutput(pages, Math.max(total, pageStart))
 }
