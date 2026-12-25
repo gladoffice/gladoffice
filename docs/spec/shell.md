@@ -5552,7 +5552,8 @@ to no ribbon tab, so it shows whatever tab is open, and no editor restyles it:
   as it mounts (`EditorContext.unsaved`), and Save agrees with Ctrl/⌘+S (tests:
   `an in-page editor hears that its file exists nowhere yet`,
   `apps/web/tests/workspace-busy.test.ts`; Music: `a never-saved library copy enables
-quick access Save`, `apps/music/tests/mount.test.ts`). Disabled buttons take the shared disabled
+quick access Save`, `apps/music/tests/mount.test.ts`; Audio: `Save is on for a sound the shell counts as unsaved, as
+one restored after a reload`, `apps/audio/tests/project.test.ts`). Disabled buttons take the shared disabled
   look (Disabled controls, above); enabled ones show the pointer;
 - the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
   shell to save (as File › Save does), Undo and Redo step the editor's own history;

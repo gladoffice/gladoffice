@@ -304,7 +304,7 @@ export async function mountEditor(
   const props = $state({
     controller: undefined as unknown as AudioController,
     title: name,
-    unsaved: converted,
+    unsaved: converted || !!context.unsaved,
     canUndo: false,
     canRedo: false,
     onOpen: () => context.request?.('open'),

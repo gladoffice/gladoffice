@@ -67,6 +67,11 @@ async function projectFile(meta?: Record<string, string>): Promise<OfficeFile> {
 const reopen = async (bytes: Uint8Array) => (await decodeProject(await readProject(bytes))).doc
 
 describe('the audio project file', () => {
+  it('Save is on for a sound the shell counts as unsaved, as one restored after a reload', async () => {
+    await open(await projectFile(), { unsaved: true })
+    expect(button('quick.save')!.disabled).toBe(false)
+  })
+
   it('sound files are copies while more than one track holds sound', async () => {
     const told: SaveFormat[][] = []
     const bytes = writeWav([ramp(1), ramp(1)], RATE, 16)
