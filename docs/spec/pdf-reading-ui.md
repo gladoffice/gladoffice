@@ -196,7 +196,8 @@ and the break is refused with the message that the edit was not applied: no lett
 nobody deleted. Undo puts back the same objects at the same places. Tests: `an object cut in two
 keeps its codes, kerning, font and colour`, `an object cut twice, moved and undone is the page's own
 object again`, `an object that cannot be cut exactly stays whole, and Enter in it is refused with
-nothing to undo` (`apps/pdf/tests/engine/text/joined-line-styles.test.ts`), `Enter in a Hebrew line
+nothing to undo`, `Enter cuts an object also when PDFium leaves a gradient of the page out
+of the content it writes` (`apps/pdf/tests/engine/text/joined-line-styles.test.ts`), `Enter in a Hebrew line
 keeps every letter` (`apps/pdf/tests/engine/text/undrawable-letters.test.ts`).
 
 Typing never stops for a font. A letter the text's font lacks may have to wait for its font

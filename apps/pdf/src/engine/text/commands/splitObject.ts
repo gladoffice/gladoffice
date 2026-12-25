@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 import { readF32, readF64, withAlloc, writeF32 } from '@/engine/pdfium/memory';
+import { FPDF_PAGEOBJ_TEXT } from '@/engine/pdfium/text';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { Page } from '@/engine/text/model/Page';
 import { inkOf } from '@/engine/text/pdfium/lineWords';
@@ -65,14 +66,19 @@ export function splitObject(
   const m = doc.module;
   page.markNeedsGenerate();
   page.flushGenerate(m);
+  // copies may lack a gradient: PDFium does not write one that is no object of its own in the file
+  const textsOf = (all: number[]) =>
+    all.filter((object) => m.FPDFPageObj_GetType(object) === FPDF_PAGEOBJ_TEXT);
   const objects = objectsOf(m, page.pagePtr);
-  const at = objects.indexOf(ptr);
+  const texts = textsOf(objects);
+  const nth = texts.indexOf(ptr);
   const copies = [0, 1].map(() => m.FPDF_LoadPage(doc.docPtr, page.index));
   const clones: number[] = [];
   try {
     const lists = copies.map((copy) => objectsOf(m, copy));
-    if (at < 0 || lists.some((list) => list.length !== objects.length)) return null;
-    const all = lettersOf(m, copies[0]!).filter((letter) => letter.ptr === lists[0]![at]);
+    const copied = lists.map(textsOf);
+    if (nth < 0 || copied.some((list) => list.length !== texts.length)) return null;
+    const all = lettersOf(m, copies[0]!).filter((letter) => letter.ptr === copied[0]![nth]);
     const ink = all.filter(({ text }) => inkOf(text));
     const textOf = (part: Letter[]) => inkOf(part.map(({ text }) => text).join(''));
     const n = ink.findIndex((_, k) => k > 0 && textOf(ink.slice(0, k)) === inkOf(head));
@@ -83,7 +89,7 @@ export function splitObject(
     const prev = all[all.indexOf(ink[n]!) - 1]!.middle;
     const exact = [ink.slice(0, n), ink.slice(n)].map((want, k) => {
       const copy = copies[k]!;
-      const clone = lists[k]![at]!;
+      const clone = copied[k]![nth]!;
       for (const other of lists[k]!)
         if (other !== clone && m.FPDFPage_RemoveObject(copy, other)) m.FPDFPageObj_Destroy(other);
       withAlloc(m, 16, (p) => {
@@ -103,6 +109,7 @@ export function splitObject(
       );
     });
     if (clones.length < 2 || exact.includes(false)) return null;
+    const at = objects.indexOf(ptr);
     removeOriginal(m, page.pagePtr, ptr);
     const halves = clones.splice(0) as [number, number];
     halves.forEach((half, k) => {

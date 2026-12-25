@@ -170,35 +170,38 @@ it('a joined line that Wrap breaks again keeps the bold and coloured words', asy
 });
 
 /** Three red lines, an object each, with kerning; "q" and "~" read as "w" and "fi" from here on. */
-const KERNED = buildClassicPdf(
-  [
-    { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
-    { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 595 842] >>' },
-    {
-      num: 3,
-      body: '<< /Type /Page /Parent 2 0 R /Contents 6 0 R /Resources << /Font << /F 4 0 R >> >> >>',
-    },
-    {
-      num: 4,
-      body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding /ToUnicode 5 0 R >>',
-    },
-    {
-      num: 5,
-      body: streamBody(
-        '',
-        '/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /U def /CMapType 2 def 1 begincodespacerange <00> <FF> endcodespacerange 1 beginbfrange <20> <70> <0020> endbfrange 1 beginbfchar <71> <0077> endbfchar 1 beginbfrange <72> <7D> <0072> endbfrange 1 beginbfchar <7E> <00660069> endbfchar endcmap end end',
-      ),
-    },
-    {
-      num: 6,
-      body: streamBody(
-        '',
-        '0.8 0 0 rg BT /F 12 Tf 15 TL 72 700 Td [(The w) 90 (ords of a q) -120 (ide) -250 ( line and more)] TJ T* [(an) 60 (other line be) -80 (low the first)] TJ T* (and the ~nal one of them) Tj ET',
-      ),
-    },
-  ],
-  1,
-);
+const kerned = (under = '') =>
+  buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 595 842] >>' },
+      {
+        num: 3,
+        body: '<< /Type /Page /Parent 2 0 R /Contents 6 0 R /Resources << /Font << /F 4 0 R >> /Shading << /S << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 0 595 0] /Function << /FunctionType 2 /Domain [0 1] /C0 [1 .9 .6] /C1 [.6 .8 1] /N 1 >> >> >> >> >>',
+      },
+      {
+        num: 4,
+        body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding /ToUnicode 5 0 R >>',
+      },
+      {
+        num: 5,
+        body: streamBody(
+          '',
+          '/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /U def /CMapType 2 def 1 begincodespacerange <00> <FF> endcodespacerange 1 beginbfrange <20> <70> <0020> endbfrange 1 beginbfchar <71> <0077> endbfchar 1 beginbfrange <72> <7D> <0072> endbfrange 1 beginbfchar <7E> <00660069> endbfchar endcmap end end',
+        ),
+      },
+      {
+        num: 6,
+        body: streamBody(
+          '',
+          under +
+            '0.8 0 0 rg BT /F 12 Tf 15 TL 72 700 Td [(The w) 90 (ords of a q) -120 (ide) -250 ( line and more)] TJ T* [(an) 60 (other line be) -80 (low the first)] TJ T* (and the ~nal one of them) Tj ET',
+        ),
+      },
+    ],
+    1,
+  );
+const KERNED = kerned();
 const enter = (s: EditSession, from: string, to: string) => {
   const run = runs(s)[0]!;
   expect(run.text).toContain(from);
@@ -274,6 +277,18 @@ it("an object cut twice, moved and undone is the page's own object again", async
   s.store.redo();
   s.store.redo();
   expect(runs(s)[0]!.text).toContain('of\na wide line\nand more');
+  close(s);
+});
+
+it('Enter cuts an object also when PDFium leaves a gradient of the page out of the content it writes', async () => {
+  const s = await open(kerned('q 0 600 595 200 re W n /S sh Q '));
+  // the first edit makes PDFium write the page
+  enter(s, 'of a', 'of\na');
+  const [head, tail] = [drawn(s, 'anotherline', 11), drawn(s, 'belowthefirst', 13)];
+  expect(enter(s, 'line below', 'line\nbelow').refused()).toBe(false);
+  expect(runs(s)[0]!.text).toContain('another line\nbelow the first');
+  expect(drawn(s, 'anotherline', 11)).toEqual(head);
+  expect(drawn(s, 'belowthefirst', 13)).toEqual(tail);
   close(s);
 });
 
