@@ -182,6 +182,10 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
 }
 
 /** the number of changes Accept All takes in */
+/** false for a table's change of properties or cells whose file does not say what was before */
+export const hasWayBack = (doc: PmNode, { kind, from }: Pick<RevisionRange, 'kind' | 'from'>) =>
+  kind !== 'tablePrChange' || !!doc.nodeAt(from)!.attrs.prChange.old
+
 export const revisionCount = (doc: PmNode): number => collectRevisions(doc).length
 
 export function acceptAllRevisions(editor: Editor): void {

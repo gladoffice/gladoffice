@@ -826,7 +826,9 @@ began or ended`.
   read a second time with its old properties, and each part with a change keeps what differs
   (`prChange`): Reject puts that back. The raw bytes are settled beside it, the table's own by the
   save. A row whose cells stood over other columns before (another indent, span or merge) cannot be
-  put back: Accept settles it, Reject leaves its changes pending, and Reject All names them.
+  put back: Accept settles it, Reject leaves its changes pending, and Reject All names them. The
+  agent's answer counts none of these as rejected: `a rejected change without a way back is not
+counted as rejected`.
   Rejecting a paragraph's format change gives the old `w:pPr` of the file's record, with what
   Docs has no field for; where the record differs from the paragraph only in that, both answers keep
   the paragraph as it is.

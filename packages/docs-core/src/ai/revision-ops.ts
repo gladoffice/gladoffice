@@ -7,6 +7,7 @@ import { changeIds } from './block-numbers'
 import {
   applyRevisions,
   collectRevisions,
+  hasWayBack,
   PARAGRAPH_FORMAT_FIELDS,
   TEXT_STYLE_FIELDS,
   type RevisionRange,
@@ -285,7 +286,7 @@ export function selectRevisions(
   return { entries }
 }
 
-/** accept or reject the selected changes in one transaction, last position first */
+/** accept or reject the selected changes in one transaction, last position first; gives those settled */
 export function applyRevisionSelection(
   editor: Editor,
   sel: RevisionSelector,
@@ -293,9 +294,13 @@ export function applyRevisionSelection(
 ): { entries: RevisionEntry[] } | { error: string } {
   const picked = selectRevisions(editor.state.doc, sel)
   if ('error' in picked) return picked
+  const { doc } = editor.state
+  const entries = picked.entries.filter((e) => mode === 'accept' || hasWayBack(doc, e))
+  if (!entries.length)
+    return { error: 'the file does not say what was there before, so this cannot be rejected' }
   applyRevisions(
     editor,
-    picked.entries.map((e) => ({
+    entries.map((e) => ({
       from: e.from,
       to: e.to,
       kind: e.kind,
@@ -305,5 +310,5 @@ export function applyRevisionSelection(
     mode,
     mode === 'reject' && !!sel.all,
   )
-  return picked
+  return { entries }
 }

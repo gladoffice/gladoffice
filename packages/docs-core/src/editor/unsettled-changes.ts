@@ -12,9 +12,7 @@ export function placesLeft(doc: Node, parsed: ParsedDoc): string[] {
   const outside = Object.entries(parsed.changesOutsideBody ?? {})
   const places = outside.map(([place, n]) => `${place} (${n})`)
   // what the editor lists is pending, not left, unless it holds no way back
-  const pending = collectRevisions(doc).filter(({ kind, from }) => {
-    return kind !== 'tablePrChange' || doc.nodeAt(from)!.attrs.prChange.old
-  })
+  const pending = collectRevisions(doc).filter((change) => hasWayBack(doc, change))
   if (!pending.length && keepsChanges(doc, parsed.blocks))
     places.push('the body (a text box, a nested table, or section or table layout)')
   return places
