@@ -830,7 +830,8 @@ by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Reg
   `regionCsvReading` (`@gladoffice/sheets-core/csv-amounts`) hands the engine each such field of the text with
   its value and cell style. An untouched one is saved as the file has it; its
   format shows every decimal of the field (`£1.859`), so a cell moved as a value keeps its number, and
-  one with an exponent (`(1e5)`, `1e-5%`) stays text.
+  one with an exponent (`(1e5)`, `1e-5%`) stays text. A whole field `(1)` or `(555)` is a negative
+  number, as in Excel; a time with AM or PM (`8:30 AM`) stays text.
   Dates take format 14 (the CSV
   skeleton's second cell style), a grouped number `#,##0` or `#,##0.00` (the third and fourth;
   General past two decimals or with an exponent, as these would hide digits), an amount its own format in a style after them. The row limit and the cell limit work as before.
@@ -1125,7 +1126,9 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
       ones.
     - Any other cell, and every cell of an export, is written by its number format, never cut to
       the column's width: a General number in full (15 significant digits, whole numbers whole),
-      no `####` and no `*x` fill. Text comes from `cellText` (JSON too): the value, line breaks
+      no `####` and no `*x` fill. A number entered over a field, still in the format that field
+      opened with, is written whole and plain where the format would round it (2345.67 over `1,234`
+      is `2345.67`, 0.125 over `12%` is `0.125`, never `2,346` or `13%`). Text comes from `cellText` (JSON too): the value, line breaks
       included, or the rich text as it shows.
     - A file with more rows or columns than a sheet holds, or with bytes that are not valid in its
       encoding (said at opening; conversions.md, Text encodings), makes the first Save a Save As
@@ -1135,7 +1138,8 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     - Acceptance (`apps/sheets/tests/csv-save-live.test.ts`): `every cell of a file, untouched or
 edited`, `a file keeps its own delimiter rules: TSV, and a new row and column`, `a cell that moved
 keeps its text, its line breaks and its whole number`, `any mix of inserts, deletes, moves, sorts
-and edits writes each cell as its own field`, `a wrapped cell with line breaks saves its
+and edits writes each cell as its own field`, `a number typed over a field is saved whole where
+the format of the field would round it`, `a wrapped cell with line breaks saves its
 text: moved, edited, or a formula result`, `random files come back byte for byte, and
 one edit changes one field`, the group `a saved CSV is written as its file is`;
       (`web-bridge.test.ts`) `a saved CSV keeps its encoding and byte-order mark, and says when it

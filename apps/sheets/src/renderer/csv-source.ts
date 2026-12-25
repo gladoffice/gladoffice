@@ -4,6 +4,7 @@
 import { CellValueType, type ICellData } from '@univerjs/core'
 import * as csv from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
+import { valueText } from '@gladoffice/sheets-core/display-text'
 import { regionCsvFormats, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookFile } from '../shared/desktop-api'
 import type { DelimitedFormat } from './csv-export'
@@ -73,6 +74,9 @@ export function csvForm(
   const body = csv.splitSepDeclaration(text).text
   const { rows, end, closed } = rawRows(body, read)
   const formats = regionCsvFormats(file.textDecimal)
+  const decimal = file.textDecimal ?? regionFormats().decimal
+  const patternOf = (cell: ICellData | null) =>
+    (typeof cell?.s === 'object' && cell.s?.n?.pattern) || ''
   const columns = rows.reduce((most, row) => Math.max(most, row.length), 0)
   const value = (raw: string) =>
     raw[0] !== '"'
@@ -98,21 +102,39 @@ export function csvForm(
     const typed = regionCsvCell(field, false, formats)
     // an opened CSV has no wrapped cells
     const opened = constantCell(typed?.v ?? field, false)
-    const pattern = (typeof typed?.s === 'object' && typed.s?.n?.pattern) || ''
     const same =
       cell.v === opened.v &&
       // the grid types a bare number
       cell.t === (opened.t ?? CellValueType.NUMBER) &&
       !cell.p &&
       !cell.f &&
-      format === pattern
+      format === patternOf(typed)
     return !same ? undefined : own ? raw : csvField(value(raw!), delimiter)
   }
-  /** The field of any other cell, quoted as the file quotes; a new row is written like the last. */
-  const field = (row: number, column: number, text: string): string => {
+  /**
+   * The field of any other cell, quoted as the file quotes; a new row is written like the last.
+   * `v`, a number in the format its field opened with, is written whole where `text` rounds it.
+   */
+  const field = (
+    row: number,
+    column: number,
+    text: string,
+    v?: ICellData['v'],
+    format = '',
+  ): string => {
     const [fileRow = -1, fileColumn = column] = at(row, column)
     const raw = rows[fileRow]?.[fileColumn]
     if (!raw && !text) return ''
+    if (
+      raw &&
+      format &&
+      typeof v === 'number' &&
+      format === patternOf(regionCsvCell(value(raw), false, formats))
+    ) {
+      const shown = Number(regionCsvCell(text.trim(), false, formats)?.v)
+      if (shown.toPrecision(15) !== v.toPrecision(15))
+        text = valueText(v, format, false, decimal as '.' | ',')
+    }
     return csvField(text, delimiter, allQuoted || needless(raw || rows.at(-1)?.[fileColumn]))
   }
   const line = (row: number, fields: string[]): string => {
@@ -139,5 +161,5 @@ export function csvForm(
     const all = text.slice(0, text.length - body.length) + lines
     return closed ? all : all.slice(0, -end.length)
   }
-  return { decimal: file.textDecimal ?? regionFormats().decimal, untouched, field, line, whole }
+  return { decimal, untouched, field, line, whole }
 }

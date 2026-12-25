@@ -230,6 +230,43 @@ it('en-US opens amounts as numbers too, and an untouched field is saved as the f
   expect(await save()).toContain('\n"2,345",x\n')
 })
 
+it.each<[string, string | undefined, [field: string, value: number, saved: string][]]>([
+  [
+    'US',
+    undefined,
+    [
+      ['1,234', 2345.67, '2345.67'],
+      ['1,234', 2345, '2,345'],
+      ['1,234.50', 0.125, '0.125'],
+      ['12%', 0.125, '0.125'],
+      ['12%', 0.13, '13%'],
+      ['12.34%', 0.1235, '12.35%'],
+      ['$5', 5.25, '5.25'],
+      ['$5', 6, '$6'],
+      ['(1,234)', -1.5, '-1.5'],
+      ['08:30', 8.5 / 24 + 15 / 86_400, '08:30:15'],
+      ['08:30', 9.25 / 24, '9:15'],
+    ],
+  ],
+  [
+    'DE',
+    'DE',
+    [
+      ['1.234', 2345.67, '2345,67'],
+      ['5 €', 5.25, '5,25'],
+    ],
+  ],
+])(
+  '%s: a number typed over a field is saved whole where the format of the field would round it',
+  async (_name, region, cases) => {
+    useRegionFormats(region)
+    const file = (fields: string[]) => fields.map((field) => `${field}\tx\n`).join('')
+    const { sheet, save } = await opened(file(cases.map(([field]) => field)), { delimiter: '\t' })
+    cases.forEach(([, value], row) => sheet.getRange(row, 0).setValue(value))
+    expect(await save('tsv')).toBe(file(cases.map(([, , saved]) => saved)))
+  },
+)
+
 it('an amount moved as a value keeps every decimal', async () => {
   useRegionFormats('GB')
   const { sheet, save } = await opened('n,d\n£1.859,x\n£2.50,x\n')
