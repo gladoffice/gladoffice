@@ -1,8 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { packPages } from '../src/convert/pdf'
+import { fallbackFaces, packPages } from '../src/convert/pdf'
 
 describe('pdf pages', () => {
+  it('a joiner goes to every face that draws the text, so Marathi keeps its eyelash ra', async () => {
+    const asked = new Map<string, string>()
+    const fonts = {
+      fallbackText: (text: string) => new Map([['Noto Sans Devanagari', new Set(text)]]),
+      sfntBytes: async (family: string, _weight: number, text: string) => {
+        asked.set(family, text)
+        return { ok: false, reason: 'unavailable' }
+      },
+    } as unknown as Parameters<typeof fallbackFaces>[2]
+    await fallbackFaces('दर्\u200dया', null, fonts, new Map())
+    expect(asked.get('Noto Sans Devanagari')).toBe('दर्या\u200d')
+  })
+
   it('chapters start a page and blocks are not split unless taller than a page', () => {
     const pages = packPages(
       [
