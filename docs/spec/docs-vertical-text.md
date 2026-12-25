@@ -28,7 +28,8 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 - A paragraph with words of its own beside a floating box is vertical text. Its box keeps its own
   direction and place across the page, whole on the page where the paragraph begins.
 - A table stands sideways like the text, its columns as wide as its words ask, as a cell's width in
-  the file would be the thickness of its row.
+  the file would be the thickness of its row. On the sheets a repeated header takes its place beside the continued
+  rows, at the edge where the lines begin. It takes no space above them.
 - A section with another text direction than the one before it starts on a new page, whatever its
   start type.
 
@@ -73,6 +74,7 @@ What GladOffice does, alike on the canvas, on the sheets and in the PDF:
   section's last page the rest gets pages of its own.
 - The text goes on beside the end of such a note as far as there is room: a paragraph is divided
   there, and a table row, a picture or a heading with its next lines that has no room goes one page further.
+  If the end of a note leaves no room for a repeated table header, it gets a page of its own.
 - Endnotes in a vertical last section are vertical text on the sheets, after the last line.
 
 ## Known gaps
@@ -104,6 +106,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a paragraph with words of its own beside a box is vertical text, its box on its first page`
 - `a continuous section with another text direction starts on its own page`
 - `a note longer than its page goes on on the next pages, and its end takes room from the text`
+- `the end of a note that leaves no room for the repeated header gets its own page`
 - `the end of a note stays in its section and takes pages of its own at the end of the text`
 - `a note that fits an empty page takes its line there and is not divided`
 - `the space below a paragraph whose note goes on does not open the next page`
@@ -113,6 +116,8 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `the last paragraph keeps its room without the room of its notes`
 - `a paragraph is not shown on the page after its last line, though its note needs room`
 - `a vertical section with columns is laid out in one, so no column is lost`
+
+`svelte-pagination-preview.test.ts`: `a vertical table repeats its header beside the continued rows without lowering the text`.
 
 `vertical-notes-random.test.ts`: `random vertical text and its footnotes stand once, each page within its
 room`: 3,000 layouts of paragraphs, tables and whole boxes, with short and long notes, page breaks and kept blocks.

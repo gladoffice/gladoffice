@@ -311,10 +311,9 @@ describe('footnotes of vertical text', () => {
     )
     pages.forEach((items, i) => {
       const notesPx = items.reduce((sum, n) => sum + n.height, 0)
-      if (notesPx)
-        expect(slices[i].end - slices[i].start + notesPx + FOOTNOTE_SEPARATOR_H).toBeLessThan(
-          PAGE + 1,
-        )
+      const { start, end, repeatHeader } = slices[i]
+      const used = end - start + (repeatHeader?.height ?? 0)
+      if (notesPx) expect(used + notesPx + FOOTNOTE_SEPARATOR_H).toBeLessThan(PAGE + 1)
     })
     return pages.map((items) => items.map((n) => [n.id, n.fromPx ?? 0, n.height]))
   }
@@ -334,6 +333,21 @@ describe('footnotes of vertical text', () => {
     expect(whole(pages, '1')).toBe(1500)
     // 554 px of the note beside its line, 584 less a line on a page of its own, 402 at most left
     expect(slices.map((s) => s.end - s.start)).toEqual([30, 0, 180, 600, 120])
+  })
+
+  it('the end of a note that leaves no room for the repeated header gets its own page', () => {
+    const slices = slicesOf([
+      {
+        top: 0,
+        height: 1200,
+        footnoteExtraPx: 1020,
+        noteLinePx: 20,
+        tableRows: [{ height: 60, isHeader: true }, { height: 60, notesPx: 1020 }, { height: 60 }],
+      },
+    ])
+    const pages = shown(slices, [[], [note('1', 1020)]])
+    expect(whole(pages, '1')).toBe(1020)
+    expect(slices.at(-1)!.repeatHeader).toEqual({ top: 0, height: 60 })
   })
 
   it('the end of a note stays in its section and takes pages of its own at the end of the text', () => {

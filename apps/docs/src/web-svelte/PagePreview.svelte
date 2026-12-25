@@ -369,21 +369,22 @@
             ? vSpare
             : 0}
       {@const fill = pageW - mL - mR}
+      {@const headerH = slice.repeatHeader?.height ?? 0}
       {@const flow = notes[0]?.flow}
       {@const noteArea = noteAreaPlacement(
         notesH,
         textEnds[i],
         slice,
         flow
-          ? { pageH: fill, mTop: 0, mBottom: 0, headerH: 0, vOffset: 0 }
-          : { pageH, mTop, mBottom, headerH: slice.repeatHeader?.height ?? 0, vOffset },
+          ? { pageH: fill, mTop: 0, mBottom: 0, headerH, vOffset: 0 }
+          : { pageH, mTop, mBottom, headerH, vOffset },
       )}
       <!-- a stop may hang at the end of a vertical line: the window opens to the paper's edge there -->
       {@const lineEnd = sectionVertical(s)}
       {@const openTop = i === 0 || lineEnd === 'btLr' ? mTop : Math.min(slice.liftTop ?? 0, mTop)}
       {@const openBottom = lineEnd && lineEnd !== 'btLr' ? mBottom : 0}
       {@const seam = seamWindow(slice, slices[i + 1])}
-      {@const seamLift = Math.max(seam.lift, 0)}
+      {@const seamLift = lineEnd ? 0 : Math.max(seam.lift, 0)}
       {@const bodyLift = slice.repeatHeader ? 0 : seam.lift}
       {@const pageNoText = formatPageNumber(
         nums[i],
@@ -505,7 +506,8 @@
             ></PreviewHeaderFooter>{/if}{#if slice.repeatHeader && !slice.regions}<div
               class="pv-clip"
               style={previewStyle({
-                height: slice.repeatHeader.height + seamLift,
+                height: (lineEnd ? contentH : headerH) + seamLift,
+                marginBottom: lineEnd ? -contentH : undefined,
                 marginTop: -seamLift,
               })}
             >
@@ -516,7 +518,7 @@
                   width: wrapWOf(slice.section),
                 })}
               >
-                <div class="doc-page pv-content">
+                <div class="doc-page pv-content" class:pv-repeat={!!lineEnd}>
                   {@html trustedHtml(
                     cloneKids
                       ? prunedCloneHtml(
@@ -634,11 +636,13 @@
                 height:
                   openTop +
                   bodyLift +
-                  bodyWindowHeight(slice, contentH, {
-                    full: (i === slices.length - 1 && vOffset <= 0.5) || !!sectionVertical(s),
-                    hasNotes: notes.length > 0,
-                    seamExtend: seam.extend,
-                  }) +
+                  (lineEnd
+                    ? contentH
+                    : bodyWindowHeight(slice, contentH, {
+                        full: i === slices.length - 1 && vOffset <= 0.5,
+                        hasNotes: notes.length > 0,
+                        seamExtend: seam.extend,
+                      })) +
                   openBottom,
                 ...(openBottom ? { marginBottom: -openBottom } : {}),
                 ...(vOffset > 0.5 || openTop > 0 || bodyLift
@@ -707,7 +711,7 @@
                         ...verticalNotesBox(
                           rows[0].item.flow,
                           { left: mL, top: mTop, fill },
-                          rows[0].top - slice.start + noteArea.endnoteShift,
+                          headerH + rows[0].top - slice.start + noteArea.endnoteShift,
                           rows.reduce((sum, row) => sum + row.height, 0),
                         ),
                       }
@@ -717,7 +721,7 @@
                         top:
                           mTop +
                           (slice.regions ? 0 : vOffset) +
-                          (slice.repeatHeader?.height ?? 0) +
+                          headerH +
                           (rows[0].top - slice.start) +
                           noteArea.endnoteShift,
                       },
@@ -747,7 +751,6 @@
             const contentRight = pageW - mR
             const bubbleLeft = contentRight + BUBBLE_ENTRY
             const bubbleW = pageW + MARKUP_EXTRA_W - BUBBLE_RIGHT_PAD - bubbleLeft
-            const headerH = slice.repeatHeader?.height ?? 0
             const sliceEnd =
               i === slices.length - 1 && vOffset <= 0.5
                 ? Math.max(slice.end, slice.start + contentH - headerH)

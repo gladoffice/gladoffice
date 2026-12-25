@@ -287,21 +287,22 @@ it('Docs Svelte preview preserves section geometry rich header variants and page
   expect(pages[0].querySelector('.page-hf-header')!.textContent).toBe('Pending header')
 })
 
+const section = (firstBlockIndex: number, lastBlockIndex: number) => ({
+  settings: { ...LETTER },
+  firstBlockIndex,
+  lastBlockIndex,
+  sectPrXml: '',
+  startType: 'nextPage' as const,
+  titlePg: true,
+  headerRefs: {},
+  footerRefs: {},
+})
+
 it('Docs Svelte preview preserves mixed paper sizes section numbering and pending strips', async () => {
   vi.mocked(sliceWithLineSplit).mockReturnValue([
     { start: 0, end: 800, section: 0 },
     { start: 800, end: 1600, section: 1 },
   ])
-  const section = (firstBlockIndex: number, lastBlockIndex: number) => ({
-    settings: { ...LETTER },
-    firstBlockIndex,
-    lastBlockIndex,
-    sectPrXml: '',
-    startType: 'nextPage' as const,
-    titlePg: true,
-    headerRefs: {},
-    footerRefs: {},
-  })
   const first = { ...section(0, 0), pageNumberStart: 3, pageNumberFmt: 'upperRoman' }
   const second = {
     ...section(1, 2),
@@ -367,6 +368,42 @@ it('Docs Svelte preview restores an existing measurement state after a failed sn
   expect(ui.pm.classList.contains('measuring-columns')).toBe(true)
   expect(ui.pm.closest<HTMLElement>('.doc-zoom')!.style.zoom).toBe('1.5')
 })
+it('a vertical table repeats its header beside the continued rows without lowering the text', async () => {
+  const pm = source()
+  pm.innerHTML =
+    '<table class="doc-vert-block" data-idx="0"><tr><td>Head</td></tr><tr><td>Body</td></tr></table><p class="doc-vert-block" data-idx="1">After</p>'
+  vi.mocked(measureBlocks).mockReturnValue({
+    blocks: [
+      { el: pm.querySelector('table')!, top: 0, height: 700 },
+      { el: pm.querySelector('p')!, top: 700, height: 100 },
+    ],
+    totalHeight: 800,
+    floats: [],
+  })
+  vi.mocked(sliceWithLineSplit).mockReturnValue([
+    { start: 0, end: 500, section: 0 },
+    { start: 500, end: 800, section: 0, repeatHeader: { top: 0, height: 35 } },
+  ])
+  const settings = { ...LETTER, textDirection: 'tbRl' as const }
+  const { target } = await setup({
+    source: pm,
+    section: settings,
+    sections: [{ ...section(0, 1), settings }],
+  })
+  const [head, body] = target.querySelectorAll<HTMLElement>('[data-pv-page="1"] .pv-clip')
+  const header = getComputedStyle(head.querySelector('table')!)
+  expect(header.visibility).toBe('visible')
+  expect(getComputedStyle(head.querySelector('p')!).visibility).toBe('hidden')
+  expect(header.clipPath).toBe('inset(-1in 0.00px -1in 665.00px)')
+  expect(header.getPropertyValue('--pv-vdx')).toBe('-76.00px')
+  expect(parseFloat(head.style.height) + parseFloat(head.style.marginBottom)).toBe(0)
+  expect(body.style.height).toBe('960px')
+  const text = getComputedStyle(body.querySelector('p')!)
+  expect(text.visibility).toBe('visible')
+  expect(text.getPropertyValue('--pv-vdx')).toBe('289.00px')
+  expect(text.getPropertyValue('--pv-vdy')).toBe('-200.00px')
+})
+
 it('Docs Svelte preview preserves columns repeated headers notes watermarks and markup', async () => {
   vi.mocked(sliceWithLineSplit).mockReturnValue([
     {
