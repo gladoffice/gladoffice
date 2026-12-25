@@ -180,7 +180,7 @@ import { writeCommentTimes } from './glad/comment-times'
 import { dropUnreachable } from './glad/unreachable'
 import { hfPartCopy, hfPartXml, withoutWatermark } from './glad/hf-part'
 import { loadHash, mediaPathFor, settleDrawingIds } from './glad/ids'
-import { settleComments } from './glad/markers'
+import { settleMarkers } from './glad/markers'
 import { placeNewPictures, type EditorSaveBlock } from './glad/new-pictures'
 import { settleNotes } from './glad/notes'
 import { nameParagraphs } from './glad/para-id'
@@ -2635,7 +2635,7 @@ export async function saveDocx(
     zip,
     (path) => path === sourcesPart?.path || options.partXml?.[path] !== undefined,
   )
-  newDocumentXml = settleComments(newDocumentXml, documentXml)
+  newDocumentXml = settleMarkers(newDocumentXml, documentXml)
   if (options.comments !== undefined) {
     newDocumentXml = removeDeletedCommentMarkers(
       newDocumentXml,

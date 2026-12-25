@@ -291,6 +291,30 @@ describe('properties', () => {
   })
 })
 
+describe('a move', () => {
+  const range = (side: string, id: number, inner: string) =>
+    `<w:move${side}RangeStart w:id="${id}" w:name="move1" ${by('Bob').replace(/^\S+ /, '')}/>${inner}<w:move${side}RangeEnd w:id="${id}"/>`
+  const moved = (side: string) => `<w:move${side} ${by('Bob')}>${run('Moved')}</w:move${side}>`
+  const body =
+    `<w:p>${run('One')}${range('From', 1, moved('From'))}</w:p>` +
+    `<w:p>${run('Two')}${range('To', 2, moved('To'))}</w:p>${range('To', 3, TAIL)}`
+
+  for (const [mode, settle] of [
+    ['accepted', acceptAllRevisions],
+    ['rejected', rejectAllRevisions],
+  ] as const)
+    it(`${mode} leaves no mark of where it began or ended`, async () => {
+      expect(await act(body, settle)).not.toMatch(/<w:move/)
+    })
+
+  it('that stays pending keeps the marks of its range', async () => {
+    const xml = await act(body, (editor) =>
+      editor.commands.insertContentAt(after(editor, 'Tail'), '!'),
+    )
+    expect(xml).toContain(range('From', 1, moved('From')))
+  })
+})
+
 describe('the cells of a row', () => {
   const cell = (text: string, tcPr = '') =>
     `<w:tc><w:tcPr><w:tcW w:w="900" w:type="dxa"/>${tcPr}</w:tcPr>${p(text)}</w:tc>`
