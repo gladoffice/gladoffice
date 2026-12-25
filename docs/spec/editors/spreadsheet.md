@@ -2759,7 +2759,8 @@ it where the cell is` in `undo-delete-save.test.ts`.
   file's go through the session's moves by the functions the save uses (`fileSparklinesNow`,
   `cellImagesNow`). A sparkline added in the session goes along when a move is recorded, as added
   charts and tables do, and the Undo of the move puts back what it was, so the order of the two
-  does not matter; the screen and the save both take it from `addedSparklinesNow`. A sort
+  does not matter; the screen and the save both take it from `addedSparklinesNow`. Not yet:
+  a sparkline whose cell is cut to another sheet, added or of the file, does not go there. A sort
   leaves sparklines where they are, as the save does. A copied sheet shows those of its source
   and reads its own cells, the added ones included. What writes values into other cells cannot take
   a picture along, so the assistant's, the CLI's and MCP's `sortRange`, `moveRange` and
