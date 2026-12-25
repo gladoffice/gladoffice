@@ -160,6 +160,12 @@ export function cellWriter(
   const contentOf = (held: PmNode, live: TableCell, was: MergedCell): string | undefined => {
     const [node, cell] = was.numbered(held, live)
     if (cellSignature(node, was.node) !== cellSignature(was.node, was.node)) return undefined
+    // a table that stands elsewhere among the paragraphs now is taken out and put in there
+    return patched(cell, was, true) ?? patched(cell, was, false)
+  }
+
+  /** `inPlace`: the nested tables the cell was opened with stay where they are in its bytes */
+  const patched = (cell: TableCell, was: MergedCell, inPlace: boolean): string | undefined => {
     let isWritten = true
     const fail = () => void (isWritten = false)
     const alone = (one: TableCell): TableModel => ({ rows: [[{ ...one, vMerge: undefined }]] })
@@ -168,7 +174,7 @@ export function cellWriter(
     const { nestedTables = [], nestedTableAnchors = [] } = cell
     const opened = new Set(was.model.nestedTables?.map(({ place }) => place))
     const isOwn = ({ place, xml }: TableModel) =>
-      xml !== undefined && !!place && opened.delete(place)
+      inPlace && xml !== undefined && !!place && opened.delete(place)
     const stays = nestedTables.map(isOwn)
     const added = nestedTables.flatMap((nested, i) => {
       const xml = nested.xml ?? generateTableModelXml(nested)

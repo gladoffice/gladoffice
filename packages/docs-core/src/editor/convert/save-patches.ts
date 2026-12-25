@@ -334,6 +334,10 @@ export function tableTextsPatchFromModel(
           if (shape(nt) !== shape(origNt)) rebuild(r)
           return nestedTextsDiff(nt, origNt)
         })
+        // a paragraph dragged past a table: the texts are as they were
+        const was = originalCell.nestedTableAnchors
+        const isElsewhere = (at: number, i: number) => from[i]! >= 0 && at !== was?.[from[i]!]
+        if (!paras && cell.nestedTableAnchors?.some(isElsewhere)) rebuild(r)
         if (!paras && nested.every((g) => g === null)) return null
         changed = true
         return { nested, paras, anchors: cell.nestedTableAnchors }

@@ -454,6 +454,22 @@ it('Enter and a deleted paragraph beside a nested table keep the order', async (
   expect((await file.save()).cell).toMatch(/<\/w:tbl><w:p[^>]*\/><\/w:tc>$/)
 })
 
+it.each([
+  ['one more before it', p(run('Lead')), 'LeadInnerMovedBoxedAfter'],
+  ['none before it', '', 'InnerMovedBoxedAfter'],
+])('a paragraph dragged behind a nested table is saved there, with %s', async (_, lead, words) => {
+  const cell = lead + p(run('Moved') + box('Boxed')) + inner('Inner') + p(run('After'))
+  const file = await edit(await buildDocx({ bodyXml: table(cell) }))
+  const from = caret(file, 'Moved') - 1
+  const { state, view } = file.editor
+  const node = state.doc.nodeAt(from)!
+  const to = file.at('docNestedTable')[0]! + 1
+  view.dispatch(state.tr.insert(to, node).delete(from, from + node.nodeSize))
+  expect(file.editor.getText()).toContain('Moved')
+  const { xml } = await file.save()
+  expect(xml.replace(/<wp:pos[^/]*\/wp:posOffset>|<[^>]+>|\s/g, '')).toBe(words)
+})
+
 it('a paragraph put between a nested table and the text after it stays there', async () => {
   const cell = p(run('Before') + PICTURE) + inner('Inner') + p(run('After'))
   const file = await edit(await buildDocx({ bodyXml: table(cell), withImage: true }))

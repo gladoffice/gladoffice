@@ -454,11 +454,12 @@ engine.
   row the assistant wrote again. A merged cell knows every cell it is made of (`cellMerged`,
   `packages/docs-core/src/editor/merged-cells.ts`) and is written as their content one after the
   other, as if the file had them in one cell; the assistant's merge too. A nested
-  table from elsewhere, or with other rows, is put between the cell's own paragraphs
-  (`withTables`, `packages/docx-engine/src/glad/nested-tables.ts`). Only a cell that itself holds what
-  no patch writes (text turned in a frame) is generated whole, and loses what the editor does not
-  write. Where it would drop a content control, the save is refused. A control around rows or around cells stays around those of them that still
-  stand together (`controlsAround`, `packages/docx-engine/src/glad/rows.ts`).
+  table from elsewhere, with other rows or that stands elsewhere among the paragraphs now, is put
+  between the cell's own paragraphs (`withTables`, `packages/docx-engine/src/glad/nested-tables.ts`).
+  Only a cell that itself holds what no patch writes (text turned in a frame) is generated whole, and
+  loses what the editor does not write. Where it would drop a content control, the save is refused. A
+  control around rows or around cells stays around those of them that still stand together (`controlsAround`, `packages/docx-engine/src/glad/rows.ts`).
+  - `a paragraph dragged behind a nested table is saved there, with none before it`, and with one
   - `a drop cap and a new nested table leave all the cell holds` (`cell-rebuilt-save.test.ts`, as those below)
   - `a cell that must be generated leaves the other cells of its row as read`
   - `a column added on the left keeps what the cells hold, and an edit beside it`, and on the right
