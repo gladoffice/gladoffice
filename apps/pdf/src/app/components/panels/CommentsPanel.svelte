@@ -52,11 +52,12 @@
       .querySelector<HTMLElement>(`[data-testid="comment-${pageIndex}-${index}"] ${control}`)
       ?.focus();
   }
-  async function submitReply(pageIndex: number, a: AnnotationInfo) {
+  async function submitReply(pageIndex: number, a: AnnotationInfo, keyboard: boolean) {
     const text = draft.trim();
     replyTo = null;
     draft = '';
-    await backTo(pageIndex, a.index, '.reply-link');
+    // after a mouse press a later Space must run nothing
+    if (keyboard) await backTo(pageIndex, a.index, '.reply-link');
     if (text) await annotationActions.reply(pageIndex, a.index, text);
   }
 </script>
@@ -170,7 +171,7 @@
                   oninput={(event) => (draft = event.currentTarget.value)}
                   onkeydown={(event) => {
                     if (isComposing(event)) return;
-                    if (event.key === 'Enter') void submitReply(g.pageIndex, a);
+                    if (event.key === 'Enter') void submitReply(g.pageIndex, a, true);
                     if (event.key === 'Escape') {
                       replyTo = null;
                       void backTo(g.pageIndex, a.index, '.reply-link');
@@ -183,7 +184,7 @@
                   type="button"
                   class="reply-submit"
                   data-command="comments.reply.submit"
-                  onclick={() => void submitReply(g.pageIndex, a)}
+                  onclick={(event) => void submitReply(g.pageIndex, a, event.detail === 0)}
                   data-testid="reply-submit">{t('comments.reply')}</button
                 >
               </div>
