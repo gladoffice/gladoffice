@@ -42,7 +42,8 @@ assistant (`editor/place.ts`):
 - An insertion goes after what is selected and never takes it: a note mark, field, citation,
   cross-reference, link or break after the selected words, a caption, table or picture after a
   selected picture or table. Only typing (a symbol is typed), a paste and a link whose words
-  were rewritten in its dialog replace the selection.
+  were rewritten in its dialog replace the selection. After a range of table cells it goes to the
+  end of the text in the cell the range ends in, on no line of its own.
 - Nothing cuts a table in two. With the caret in a cell, what a cell can hold stands in it: a
   picture in the line, no wider than the cell, an equation in the line, a caption as a
   paragraph with its number field, a nested table. The rest (contents, bibliography, index,
