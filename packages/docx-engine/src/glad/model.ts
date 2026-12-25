@@ -178,6 +178,9 @@ declare module '../types' {
   interface TableCell {
     /** display-only (docs-core autofit): a noWrap line wider than its final columns wraps */
     noWrapSpill?: boolean
+    /** what an edited cell still holds of the opened one: its nested tables by index, its text
+     *  boxes by the paragraph that anchors them; -1 for one from elsewhere */
+    held?: { tables: number[]; boxes: number[] }
   }
 
   interface TableModel {

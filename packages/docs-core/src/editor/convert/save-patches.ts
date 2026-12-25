@@ -307,10 +307,7 @@ export function tableTextsPatchFromModel(
       rebuild(r)
       return []
     }
-    return cells.map((cell, c): CellTextsPatch | null => {
-      const originalCell = origRow[c]
-      // the PM model never carries continuation-cell content: their original bytes stay
-      if (!originalCell || cell.vMerge === 'continue') return null
+    const textsOf = (cell: TableCell, originalCell: TableCell): CellTextsPatch | null => {
       // nested tables: diff cell texts per table; changes go through the recursive surgical patch
       if (cell.nestedTables?.length && originalCell.nestedTables?.length) {
         // the cell's own paragraphs beside its nested tables have no patch of their own
@@ -323,10 +320,12 @@ export function tableTextsPatchFromModel(
         )
           rebuild(r)
         const nested = cell.nestedTables.map((nt, i) => {
-          const origNt = originalCell.nestedTables![i]
+          const origNt = originalCell.nestedTables![cell.held?.tables[i] ?? i]
           if (!origNt) return null
-          const grid = nestedTextsDiff(nt, origNt)
-          return grid
+          // a row went when changes were settled: no text patch has a place for the others
+          const shape = ({ rows }: TableModel) => rows.map((cells) => cells.length).join()
+          if (shape(nt) !== shape(origNt)) rebuild(r)
+          return nestedTextsDiff(nt, origNt)
         })
         if (nested.some((g) => g !== null)) {
           changed = true
@@ -371,6 +370,30 @@ export function tableTextsPatchFromModel(
         return rich.map(placed)
       }
       return cell.paras
+    }
+    return cells.map((cell, c): CellTextsPatch | null => {
+      const originalCell = origRow[c]
+      // the PM model never carries continuation-cell content: their original bytes stay
+      if (!originalCell || cell.vMerge === 'continue') return null
+      const patch = textsOf(cell, originalCell)
+      const tables = [...(originalCell.nestedTables ?? []).keys()]
+      const anchors = originalCell.anchoredBoxAnchors ?? []
+      const held = cell.held ?? { tables, boxes: anchors }
+      // a shape of a group or of VML has no drawing of its own: it stays
+      const goneBoxes = (originalCell.anchoredBoxes ?? []).flatMap(({ drawingIndex }, i) =>
+        drawingIndex === undefined || held.boxes.includes(anchors[i]!)
+          ? []
+          : [{ para: anchors[i]!, drawing: drawingIndex }],
+      )
+      if (!held.tables.every((n, i) => n >= 0 && (!i || n > held.tables[i - 1]!))) rebuild(r)
+      if (!goneBoxes.length && held.tables.length === tables.length) return patch
+      changed = true
+      const kept = patch && 'nested' in patch ? patch.nested : undefined
+      const nested = tables.map((i) =>
+        held.tables.includes(i) ? (kept?.[held.tables.indexOf(i)] ?? null) : 'gone',
+      )
+      const paras = kept ? undefined : ((patch as readonly CellParaPatch[] | null) ?? undefined)
+      return { nested, paras, goneBoxes }
     })
   })
   return changed ? texts : null

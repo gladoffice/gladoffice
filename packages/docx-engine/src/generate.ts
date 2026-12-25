@@ -46,7 +46,7 @@ import {
   type CellParagraphPropertiesPatch,
 } from './revision-xml'
 import { markerXml, setMarkRevisions } from './glad/block-revision-xml'
-import { editedCell } from './glad/cell'
+import { editedCell, withoutDrawings, withoutEmptied, type CellDrawing } from './glad/cell'
 import { soundFormat } from './glad/format-values'
 import { editedParagraph } from './glad/paragraph-merge'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
@@ -718,7 +718,7 @@ function patchCellXml(
       return (
         ids.length > 0 &&
         ids.every((id) => emittedMedia.has(id)) &&
-        !/<w:txbxContent[\s>]|<v:textbox[\s>]/.test(payload)
+        !/<w:txbxContent[\s>]|<v:textbox[\s>]|<w14:contentPart[\s>]/.test(payload)
       )
     }
     return xmlSegments(pXml, 'w:r', 0, pXml.length)
@@ -856,6 +856,11 @@ export type CellParaPatch =
     }
   | null
 
+type NestedPatch =
+  | ReadonlyArray<ReadonlyArray<readonly CellParaPatch[] | null | undefined> | null | undefined>
+  | 'gone'
+  | null
+
 /** per-cell patch: paragraph patches, or nested-table cell texts by nested index */
 export type CellTextsPatch =
   | readonly CellParaPatch[]
@@ -863,10 +868,10 @@ export type CellTextsPatch =
       /** this cell's own text (optional; rewriting the outer text of a cell containing a nested table is not supported yet) */
       paras?: readonly CellParaPatch[]
       pPrPatches?: readonly CellParagraphPropertiesPatch[]
-      /** one cell grid per direct nested table (null = leave that nested table untouched) */
-      nested?: ReadonlyArray<ReadonlyArray<
-        ReadonlyArray<readonly CellParaPatch[] | null | undefined> | null | undefined
-      > | null>
+      /** one cell grid per direct nested table (null = leave that nested table untouched, 'gone' = deleted) */
+      nested?: ReadonlyArray<NestedPatch>
+      /** the drawings of deleted text boxes */
+      goneBoxes?: readonly CellDrawing[]
     }
 
 /**
@@ -901,9 +906,11 @@ export function patchTableCellTexts(
       if ('pPrPatches' in entry && entry.pPrPatches) {
         patched = patchCellParagraphPropertiesXml(patched, entry.pPrPatches)
       }
-      if ('nested' in entry && entry.nested) {
+      if ('nested' in entry && entry.nested?.length) {
         patched = take(patchNestedInCell(patched, entry.nested, originalCell))
       }
+      if ('goneBoxes' in entry && entry.goneBoxes?.length)
+        patched = withoutDrawings(patched, entry.goneBoxes)
       const paras = 'paras' in entry ? entry.paras : Array.isArray(entry) ? entry : undefined
       if (paras) patched = take(patchCellXml(patched, paras, originalCell))
       if (patched === tcXml) return
@@ -917,29 +924,35 @@ export function patchTableCellTexts(
 /** patch the cell's direct nested tables' cell texts (recursive surgical patch) */
 function patchNestedInCell(
   tcXml: string,
-  nested:
-    | ReadonlyArray<ReadonlyArray<
-        ReadonlyArray<readonly CellParaPatch[] | null | undefined> | null | undefined
-      > | null>
-    | undefined,
+  nested: ReadonlyArray<NestedPatch>,
   originalCell?: TableCell,
 ): string | null {
-  if (!nested || nested.length === 0) return null
   const openTag = /^<w:tc(?: [^>]*)?>/.exec(tcXml)?.[0]
   if (!openTag) return null
-  const tblSegs = xmlSegments(tcXml, 'w:tbl', openTag.length, tcXml.length)
-  if (tblSegs.length === 0) return null
+  // a text box's own tables are not the cell's
+  const boxes = xmlSegments(tcXml, 'w:txbxContent', openTag.length, tcXml.length)
+  const tblSegs = xmlSegments(tcXml, 'w:tbl', openTag.length, tcXml.length).filter(
+    (seg) => !boxes.some((box) => box.start < seg.start && seg.end < box.end),
+  )
+  // a table the reader left out: no telling which is which
+  if (tblSegs.length !== nested.length)
+    return nested.some((grid) => grid && grid !== 'gone') ? null : tcXml
   let out = ''
   let cursor = 0
   tblSegs.forEach((seg, i) => {
     const grid = nested[i]
     if (!grid) return
-    out +=
-      tcXml.slice(cursor, seg.start) +
-      patchTableCellTexts(tcXml.slice(seg.start, seg.end), grid, originalCell?.nestedTables?.[i])
+    out += tcXml.slice(cursor, seg.start)
+    if (grid !== 'gone')
+      out += patchTableCellTexts(
+        tcXml.slice(seg.start, seg.end),
+        grid,
+        originalCell?.nestedTables?.[i],
+      )
     cursor = seg.end
   })
-  return out + tcXml.slice(cursor)
+  out += tcXml.slice(cursor)
+  return nested.includes('gone') ? withoutEmptied(tcXml, out) : out
 }
 
 // ---- textbox paragraph patching ----

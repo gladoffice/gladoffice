@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // An edited table cell (docs/spec/docs-source-roundtrip.md, An edited paragraph): each written
 // paragraph in the place of the original it came from, inside the content control that held it.
-import type { CellParaPatch } from '../generate'
+import { xmlSegments, type CellParaPatch } from '../generate'
 import type { TableParagraph } from '../types'
 import { editedParagraph, joinedParagraph } from './paragraph-merge'
 import { EMPTY_SDT } from './values'
 
 type Seg = { start: number; end: number }
+export type CellDrawing = { para: number; drawing: number }
 type RichPatch = Exclude<CellParaPatch, string | null>
 
 /** a paragraph split from one in a content control: inside a repeating-section item, as
@@ -41,6 +42,34 @@ function startAt(tcXml: string, seg: Seg, from: number): number {
       return at
     at = from + open
   }
+}
+
+/** `out`, the cell `tcXml` after a cut, without the controls the cut emptied, and never
+ * without a paragraph: Word asks for one */
+export function withoutEmptied(tcXml: string, out: string): string {
+  if (!EMPTY_SDT.test(tcXml))
+    for (let prev = ''; prev !== out;) [prev, out] = [out, out.replace(EMPTY_SDT, '')]
+  return /<w:p[\s/>]/.test(out) ? out : out.replace(/<\/w:tc>$/, '<w:p/></w:tc>')
+}
+
+/** the cell without those drawings: `drawing` counts as the reader does, past every fallback;
+ * whatever else the paragraph holds stays, and all of it beside a nested table */
+export function withoutDrawings(tcXml: string, gone: readonly CellDrawing[]): string {
+  if (/<w:tbl[\s>]/.test(tcXml)) return tcXml
+  const read = tcXml.replace(/<mc:Fallback[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
+  const paras = xmlSegments(tcXml, 'w:p', 0, tcXml.length)
+  // with its fallback, but one of several drawings in a choice goes by itself
+  const choices = xmlSegments(tcXml, 'mc:AlternateContent', 0, tcXml.length).filter(
+    ({ start, end }) => xmlSegments(read, 'w:drawing', start, end).length === 1,
+  )
+  return gone
+    .flatMap(({ para, drawing }) => {
+      const p = paras[para]
+      const at = p && xmlSegments(read, 'w:drawing', p.start, p.end)[drawing]
+      return at ? [choices.find((c) => c.start < at.start && at.end < c.end) ?? at] : []
+    })
+    .sort((a, b) => b.start - a.start)
+    .reduce((xml, cut) => xml.slice(0, cut.start) + xml.slice(cut.end), tcXml)
 }
 
 /**
@@ -113,7 +142,5 @@ export function editedCell(
   })
   out += tcXml.slice(cursor)
   // a control whose only paragraph was removed goes with it
-  if (originals.every((_, i) => places.includes(i)) || EMPTY_SDT.test(tcXml)) return out
-  for (let prev = ''; prev !== out;) [prev, out] = [out, out.replace(EMPTY_SDT, '')]
-  return out
+  return originals.every((_, i) => places.includes(i)) ? out : withoutEmptied(tcXml, out)
 }

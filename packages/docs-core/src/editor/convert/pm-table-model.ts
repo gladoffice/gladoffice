@@ -132,6 +132,8 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
     const sources: unknown[] = []
     let source: unknown = null
     for (const paragraph of cell.content ?? []) {
+      // the cell patch compares these itself, and cellSource counts paragraphs alone
+      if (paragraph.type === 'docNestedTable' || paragraph.type === 'docCellBoxes') continue
       const entry = [
         normalizedFormat(nodeFormat(paragraph)),
         unpatched(paragraph),
@@ -154,7 +156,7 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
       }
     }
     const read = was?.[c]
-    // new paragraphs, and those beside a nested table, have no such place: compared in order
+    // new paragraphs have no such place: compared in order
     if (!Array.isArray(read) || !sources.every((s) => read[s as number])) return out
     const inOrder = sources.every((s, i) => !i || Number(s) > Number(sources[i - 1]))
     if (out.length < read.length && inOrder)
@@ -166,18 +168,18 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
   })
 }
 
-/** what of a row the cell patch cannot write: its structure, its paragraphs' other attributes, the
- *  shape of a nested table and any other block (docs-source-roundtrip.md, Writer hygiene) */
+/** what of a row the cell patch cannot write: its structure, its paragraphs' other attributes and
+ *  any block but those it compares itself (docs-source-roundtrip.md, Writer hygiene) */
 const rowSignature = (row: PmNode, formatting: unknown[][][]) =>
   JSON.stringify([
     rowStructure(row),
     formatting.map((cell) => cell.map(([, rest]) => rest)),
     (row.content ?? []).map((cell) =>
-      (cell.content ?? []).flatMap(({ type, attrs }) => {
-        if (type === 'docParagraph' || type === 'docListItem') return []
-        const nested = type === 'docNestedTable' ? (attrs?.model as TableModel | null) : null
-        return [[type, nested ? nested.rows.map((cells) => cells.length) : (attrs ?? null)]]
-      }),
+      (cell.content ?? []).flatMap(({ type, attrs }) =>
+        /^doc(?:Paragraph|ListItem|NestedTable|CellBoxes)$/.test(type)
+          ? []
+          : [[type, attrs ?? null]],
+      ),
     ),
   ])
 
@@ -308,6 +310,10 @@ export function pmTableToModel(table: PmNode): TableModel {
       let paraCount = 0
       const cellBoxes: TextboxDisplay[] = []
       const cellBoxAnchors: number[] = []
+      const heldOf = (type: string) =>
+        (cellNode.content ?? []).flatMap((n) =>
+          n.type === type ? [(n.attrs?.cellSource as number | null | undefined) ?? -1] : [],
+        )
       for (const n of cellNode.content ?? []) {
         if (n.type === 'docParagraph' || n.type === 'docListItem') paraCount++
         else if (n.type === 'docNestedTable' && n.attrs?.model) {
@@ -354,6 +360,7 @@ export function pmTableToModel(table: PmNode): TableModel {
           ...(cellBoxes.length > 0
             ? { anchoredBoxes: cellBoxes, anchoredBoxAnchors: cellBoxAnchors }
             : {}),
+          held: { tables: heldOf('docNestedTable'), boxes: heldOf('docCellBoxes') },
           colSpan: colspan > 1 ? colspan : undefined,
           vMerge: rowspan > 1 ? 'restart' : undefined,
         },
