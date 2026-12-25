@@ -237,7 +237,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Two kept undo steps have no ceiling (the AI's move and the counting of deleted layers are fixed, 9d49740d53)
     - [ ] A PSD text that is edited, or a resized picture, drops tracking and leading without a notice (by report); effects using a pattern and guides are lost, and named
     - [ ] Each empty PSD layer still takes a full-size buffer (by report)
-    - [ ] Face regions in the XMP (mwg-rs:Regions, MP:RegionInfo) and the EXIF SubjectArea are not fitted to a crop or turn, so names of people cropped out can stay (review 20261224-image-loss-2)
   - Audio
     - [x] A track name over 200 characters, a label over 1,000 or a sound past 24 hours is accepted, then Save refuses the project — done, 417c3950cc
     - [x] Storing half an hour of sound holds the window 1 to 2.6 s (platform storage.ts) — done, 6ef931da2b and 26345b6413

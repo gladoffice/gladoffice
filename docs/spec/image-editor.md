@@ -5239,7 +5239,9 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     IPTC, and the lists of people), and the keywords in XMP, IPTC and EXIF that repeat the name of a
     region. They are compared as the text they say (XML's entities, IPTC in UTF-8 or Windows-1252, IPTC's
     cut at 64 bytes), and a path of keywords by its last part. A name that is only a keyword stays, as nothing says that it is a person's. Scaling
-    keeps them all, as the places are shares of the picture. The XMP and EXIF that ImageMagick
+    keeps them all, as the places are shares of the picture. The place of the subject
+    (`SubjectArea` and `SubjectLocation`, in the EXIF and the XMP), which is in pixels, goes too, and also
+    where the saved picture has the camera's turn in its pixels. The XMP and EXIF that ImageMagick
     writes into a PNG's text chunks (`Raw profile type xmp`, `exif` and `APP1`) are read as the PNG's own,
     and saved as such. Such a chunk that is not read (its `iptc` and `8bim` too, or a damaged one) is carried as it is,
     and left out once the picture was cropped or turned, as it may name people too. Where the browser converted
@@ -5300,7 +5302,8 @@ already applied is not written`, `a PSD keeps its resolution, XMP, EXIF and IPTC
 editor's own XMP`, `a JPEG keeps its IPTC, without Photoshop's other data`, `a TIFF keeps its
 resolution in the saved file's byte order`, `XMP and EXIF say nothing of parts and colours the
 saved file has not`, `XMP keeps who made the picture and no words or pictures of its
-layers`, `a PNG saved as PNG keeps its other texts and the same of its XMP`, `the browser's own sRGB profile gives way to the carried one`;
+layers`, `a PNG saved as PNG keeps its other texts and the same of its XMP`, `the browser's own sRGB profile gives way to the carried one`,
+    `the place of the subject goes once the picture was cut or turned`;
     (`tests/people.test.ts`): `a JPEG names nobody in it once it was cut or turned` (and a PNG, TIFF and
     PSD), `IPTC and EXIF keywords go only where a region has their name`, `a PNG's XMP and EXIF in
 ImageMagick's text chunks are treated as its own`, `a PNG's ImageMagick chunks that are not read here stay as they are
