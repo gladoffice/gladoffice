@@ -10,7 +10,7 @@ import {
   type CustomNumberingLevel,
   type NumberingDef,
 } from '@gladoffice/docx-engine'
-import { sectionIndexAtBlock, patchPendingSectPr } from '@gladoffice/docs-core/ai/pending-sections'
+import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import {
   type NumberingContext,
   createCustomListDef as createCustomListDefImpl,
@@ -32,6 +32,7 @@ import {
 import { untrack } from 'svelte'
 import { dateLang } from '@gladoffice/docs-core/editor/hf-text'
 import { dateResult } from '@gladoffice/docs-core/editor/date-field'
+import { insertBlock } from '@gladoffice/docs-core/editor/place'
 import { insertInlineField } from './inline-field-actions'
 import type { Mark as PmMark } from '@tiptap/pm/model'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
@@ -100,23 +101,14 @@ export function createDocumentSections(
       st.pgNumEdit,
       st.pgNumDirtySections,
     ]
-    return (
-      type: SectionInfo['startType'],
-      afterBlockIndex?: number,
-      // the AI tool's own section mirror (fresh between renders) and the sectPr copy it chose
-      ai?: { sectPr: string; sections: SectionInfo[] },
-    ) => {
+    return (type: SectionInfo['startType']) => {
       if (!editor || !st.doc) return
-      const pmDoc = editor.state.doc
-      const live = ai?.sections ?? st.sections
-      // an explicit block (AI tool) targets that block's section instead of the cursor's
-      const targetSection =
-        afterBlockIndex === undefined
-          ? st.activeSection
-          : sectionIndexAtBlock(pmDoc, live, Math.max(afterBlockIndex, 0))
+      const live = st.sections
+      // the break goes to the selection's end (insertBlock), which may not be where the caret is
+      const { doc, selection } = editor.state
+      const targetSection = sectionIndexAtBlock(doc, live, selection.$to.indexAfter(0) - 1)
       const target = live[targetSection]
       const sectPrCopy =
-        ai?.sectPr ||
         effectiveSectPrXml(targetSection) ||
         applySectionSettings(
           '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>',
@@ -127,27 +119,19 @@ export function createDocumentSections(
       // type there before the copy goes in (the copy carries the same XML)
       const pendingXml = target?.pendingBreak ? applySectionStartType(target.sectPrXml, type) : null
       if (pendingXml) patchPendingSectPr(editor, live, targetSection, pendingXml)
-      const { $head: headPosition } = editor.state.selection
-      let pos = headPosition.depth > 0 ? headPosition.after(1) : headPosition.pos
-      if (afterBlockIndex !== undefined) {
-        pos = 0
-        for (let i = 0; i <= afterBlockIndex && i < pmDoc.childCount; i++)
-          pos += pmDoc.child(i).nodeSize
-      }
       const chain = editor.chain().focus()
       // the paragraph and the type written above are one undo step
       if (pendingXml) chain.setMeta('appendedTransaction', editor.state.tr)
-      chain
-        .insertContentAt(pos, {
-          type: 'docProtected',
-          attrs: {
-            blockType: 'passthrough',
-            label: 'Section break paragraph',
-            previewText: '',
-            genXml,
-          },
-        })
-        .run()
+      const content = {
+        type: 'docProtected',
+        attrs: {
+          blockType: 'passthrough',
+          label: 'Section break paragraph',
+          previewText: '',
+          genXml,
+        },
+      }
+      insertBlock(editor, content, undefined, chain)
       // the section after the break is terminated by the "original current section sectPr",
       // whose w:type decides how the new section starts: always write the chosen type back
       // (including a nextPage reset, so a leftover continuous from the original section doesn't linger)
@@ -173,11 +157,7 @@ export function createDocumentSections(
         // parse-only start type (single-column: acts like next page); the UI never inserts it
         nextColumn: t('appBreakNextPage'),
       }
-      if (st.doc.filePath) {
-        setStatus(t('appSectionBreakInserted', { type: labels[type] }))
-      } else {
-        setStatus(t('appSectionBreakPending'))
-      }
+      setStatus(t('appSectionBreakInserted', { type: labels[type] }))
     }
   })
 

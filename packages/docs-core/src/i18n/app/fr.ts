@@ -56,8 +56,6 @@ export const fr = {
   appNewFailed: 'Échec de la création du document : {error}',
   appSaveFailed: "Échec de l'enregistrement : {error}",
   appSectionBreakInserted: 'Saut de section inséré ({type})',
-  appSectionBreakPending:
-    "Saut de section inséré ; la nouvelle section prendra effet après l'enregistrement",
   appBreakNextPage: 'Page suivante',
   appBreakContinuous: 'Continu',
   appBreakEvenPage: 'Page paire',

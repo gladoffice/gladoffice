@@ -76,9 +76,9 @@
   })
   const exists = (id: string | null): id is string =>
     !!id && comments.some((comment) => comment.id === id)
-  function formatDate(iso?: string): string {
+  function formatDate(iso?: string, utc?: string): string {
     if (!iso) return ''
-    const date = wordDate(iso)
+    const date = wordDate(iso, utc)
     return Number.isNaN(date.getTime())
       ? ''
       : date.toLocaleString(htmlLang(lang), {
@@ -193,7 +193,7 @@
       >{[...(comment.initials || comment.author || '?')].slice(0, 2).join('')}</span
     >
     <span class="comment-author">{comment.author || t('appUnknownAuthor')}</span>
-    <span class="comment-date">{formatDate(comment.date)}</span>
+    <span class="comment-date">{formatDate(comment.date, comment.dateUtc)}</span>
     {#if !reply && comment.done}<span class="comment-resolved-badge">{t('appResolved')}</span>{/if}
     <button
       class="comment-card-edit"

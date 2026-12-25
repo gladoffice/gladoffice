@@ -777,7 +777,8 @@ the same code.
   (`a page number taken out of the footer text is gone after the save`, CLI).
 - **Sections** (2026-12-09, second step). `set_header_footer` takes `section` (0-based,
   as `set_page_setup`); without it a header goes to the first section and a footer to the
-  last, as before. An edit on a linked section writes the part it shows, as Word does.
+  last, as before. An edit on a linked section writes the part it shows, as Word does; when no
+  section before it has one, the first section's.
   `linkToPrevious` (sections after the first) switches Word's Link to Previous: on drops
   the section's own part, off copies the inherited one into an own part; `text` is then
   optional. Unlinking, from the agent or the app's Link to Previous button, copies the
@@ -982,7 +983,12 @@ op catalogue, reference and library tools) loads with the mount's first agent ca
 press or queue send, through `lazyAgentSurface` ([agent-editors.md](agent-editors.md),
 Lifecycle). Docs' first open carries only the mount: its launch, queue (Locate included)
 and track ports; the op registry, validators and runners stay in it, since the paragraph
-controls run their edits through them (`runUiOps`). The surface is a chunk of its own, about
+controls run their edits through them (`runUiOps`). Of the writer it holds the state its card
+shows and Stop, Keep and Discard; the protocol (the context, the HTML reader and writer) and the
+live draft (`renderer/ai/document-writing.ts`) come with the surface that runs the call, about
+17 KB Brotli out of the first open since 2026-12-24 (`Docs fails the build when its navigation
+pane, text-file, chart, shape-gallery or Ask AI parts enter the opening`,
+`tools/tests/check-web-build-lazy.test.mjs`). The surface is a chunk of its own, about
 18 KB Brotli, like the other editors' surfaces, with the small shared attachment and
 library-search helpers it imports. Execution passes its call options (progress) through.
 Nothing needs following before the load: a run, a captured selection or a queued batch

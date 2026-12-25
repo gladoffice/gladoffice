@@ -19,10 +19,17 @@ const paragraph = (inner: string, pPr = '') => `<w:p>${pPr}${inner}</w:p>`
 const control = (content: string) =>
   `<w:sdt><w:sdtPr><w:id w:val="9"/><w:picture/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
 const TEL = paragraph(text('Tel 1'))
+const PICTURE_RELS = {
+  path: 'word/_rels/header1.xml.rels',
+  xml: '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/></Relationships>',
+  contentType: 'application/vnd.openxmlformats-package.relationships+xml',
+}
 
-const open = async (inner: string) =>
+/** `shown`: with the bytes of picture 1, so that the line shows it */
+const open = async (inner: string, shown = false) =>
   parseDocx(
     await buildDocx({
+      withImage: shown,
       bodyXml: '<w:p><w:r><w:t>body</w:t></w:r></w:p>',
       extraRels:
         '<Relationship Id="rId62" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>',
@@ -32,6 +39,7 @@ const open = async (inner: string) =>
           xml: `<w:hdr ${NS}>${inner}</w:hdr>`,
           contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
         },
+        ...(shown ? [PICTURE_RELS] : []),
       ],
       sectPrExtra: '<w:headerReference w:type="default" r:id="rId62"/>',
     }),
@@ -86,6 +94,9 @@ describe('a header paragraph with a picture and text', () => {
       [text('Acme ') + picture() + text(' Ltd'), 'The Acme  Ltd', 'The Acme [1] Ltd'],
       [picture(1) + text('Acme') + picture(2), 'Beta', '[1]Beta[2]'],
       [`<w:r>${drawing(1)}<w:t>Acme</w:t></w:r>`, 'Beta', '[1]Beta'],
+      // the line does not show it, so text deleted round it does not take it along
+      [text('Acme') + picture() + text('Ltd'), 'Bo', 'Bo[1]'],
+      [`<w:r><w:t>Ac</w:t>${drawing(1)}<w:t>me</w:t></w:r>`, '', '[1]'],
     ]
     for (const [original, typed, result] of cases) {
       const { inner, doc } = await save(await open(paragraph(original) + TEL), type(0, typed))
@@ -94,6 +105,29 @@ describe('a header paragraph with a picture and text', () => {
       const again = await save(doc, type(0, `${typed}!`))
       expect(lines(again.doc)).toEqual([`${typed}!`, 'Tel 1'])
       expect(again.inner.match(/<w:drawing>/g)).toHaveLength(result.match(/\[/g)!.length)
+    }
+  })
+
+  it('is edited beside a picture it shows, in one run with it and with an older copy of it', async () => {
+    const older = `<mc:AlternateContent><mc:Choice Requires="wps">${drawing(1)}</mc:Choice><mc:Fallback><w:pict/></mc:Fallback></mc:AlternateContent>`
+    const [one, two] = ['one ', ' two'].map((t) => `<w:t xml:space="preserve">${t}</w:t>`)
+    for (const line of [
+      `<w:r>${one}${drawing(1)}${two}</w:r>`,
+      `<w:r>${one}</w:r><w:r>${older}</w:r><w:r>${two}</w:r>`,
+    ]) {
+      const parsed = await open(paragraph(line) + TEL, true)
+      const [first] = parsed.headerParas!
+      expect(first!.locked).toBeUndefined()
+      expect(first!.runs.map((run) => (run.image ? '[1]' : run.text)).join('')).toBe('one [1] two')
+      const { inner } = await save(parsed, (paras) =>
+        paras.map((p) => ({
+          ...p,
+          runs: p.runs.map((run) => ({ ...run, text: run.text.replace('two', 'three') })),
+        })),
+      )
+      const plain = (xml: string) =>
+        xml.replaceAll('</w:r><w:r>', '').replace(/<\/w:t><w:t[^>]*>/g, '')
+      expect(plain(inner)).toBe(plain(paragraph(line.replace('two', 'three')) + TEL))
     }
   })
 
@@ -113,6 +147,19 @@ describe('a header paragraph with a picture and text', () => {
     expect(lines(doc)).toEqual([`No. ${PAGE_MARK}`, 'Tel 1'])
   })
 
+  it('an edited line keeps its original XML, and what is deleted goes', async () => {
+    const run = (value: string) =>
+      `<w:r w:rsidR="00AA0002"><w:rPr><w:rStyle w:val="Strong"/></w:rPr><w:t>${value}</w:t></w:r>`
+    const line = (first: string, second: string) =>
+      `<w:p w:rsidR="00AA0001"><w:pPr><w:jc w:val="right"/></w:pPr><w:proofErr w:type="spellStart"/>${first && run(first)}${run(second)}<w:proofErr w:type="spellEnd"/>` +
+      `<w:fldSimple w:instr=" PAGE  \\* ROMAN ">${run('7')}</w:fldSimple></w:p>`
+    const parsed = await open(line('One', 'Two') + TEL)
+    const typed = await save(parsed, type(0, `OneTwoX${PAGE_MARK}`))
+    expect(typed.inner).toBe(line('One', 'TwoX') + TEL)
+    const deleted = await save(parsed, type(0, `Two${PAGE_MARK}`))
+    expect(deleted.inner).toBe(line('', 'Two') + TEL)
+  })
+
   it('a picture in a content control keeps the control, in a line or around it', async () => {
     const inline = await save(
       await open(paragraph(control(picture()) + text(' Acme')) + TEL),
@@ -129,6 +176,9 @@ describe('a header paragraph with a picture and text', () => {
   it('deleted, emptied or split, it keeps its picture once', async () => {
     const deleted = await save(await open(LOGO + TEL), (paras) => paras.slice(1))
     expect(flow(deleted.inner)).toBe('[1] / Tel 1')
+    // a picture control that holds text has no picture to keep
+    const none = await open(paragraph(control(text('Acme'))) + TEL)
+    expect((await save(none, (paras) => paras.slice(1))).inner).toBe(TEL)
     const emptied = await save(await open(LOGO + TEL), (paras) => [
       { ...paras[0]!, runs: [] },
       paras[1]!,

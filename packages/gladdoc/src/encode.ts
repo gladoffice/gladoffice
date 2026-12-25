@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // docx -> .gladdoc entries (docs/format/gladdoc.md).
+import { lastParaId } from './comment-times'
 import {
   decodeBlock,
   newCx,
@@ -32,7 +33,6 @@ import {
   ENTITY_PARTS,
   entityName,
   headingsOf,
-  lastParaId,
 } from './load'
 import { dec, enc, packagePart, sha256, shortOf } from './opc'
 import { rawNamed } from './refs'

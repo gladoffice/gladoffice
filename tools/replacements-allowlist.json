@@ -17,7 +17,7 @@
   "packages/docx-engine/src/compare-story.ts": 6,
   "packages/docx-engine/src/compare.ts": 3,
   "packages/docx-engine/src/font-replace.ts": 2,
-  "packages/docx-engine/src/generate.ts": 62,
+  "packages/docx-engine/src/generate.ts": 60,
   "packages/docx-engine/src/glad/block-revision-xml.ts": 2,
   "packages/docx-engine/src/glad/para-id.ts": 1,
   "packages/docx-engine/src/group-drawings.ts": 3,

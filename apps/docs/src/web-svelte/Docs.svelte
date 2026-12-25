@@ -435,7 +435,7 @@
                     {lang}
                   />{/if}<EditorSurface editor={editorIdentity} /><PageNotes
                   canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
-                  notes={vm.footnotes}
+                  notes={vm.notesInOrder('footnote')}
                   skipIds={vm.gapNoteIds}
                   area={vm.footnotesArea}
                   numberOf={(n, i) => vm.noteNo('footnote', n.id, i)}
@@ -445,7 +445,7 @@
                   kind="footnote"
                 /><PageNotes
                   canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
-                  notes={vm.endnotes}
+                  notes={vm.notesInOrder('endnote')}
                   top={vm.endnotesAreaTop}
                   numberOf={(n, i) => vm.noteNo('endnote', n.id, i)}
                   onEdit={(id) => vm.editNote('endnote', id)}

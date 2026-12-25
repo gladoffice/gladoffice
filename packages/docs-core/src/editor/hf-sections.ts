@@ -243,7 +243,8 @@ export function resolveHf(
     const own = ownHf(state, j, kind, variant)
     if (own) return { ...own, owner: j }
   }
-  return { value: null, owner: start }
+  // linked all the way up: what is written is the first section's, and shows in all of them
+  return { value: null, owner: 0 }
 }
 
 /** Word's Link to Previous state; null when there is no previous section */

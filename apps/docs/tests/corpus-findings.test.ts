@@ -729,6 +729,13 @@ describe('docx corpus findings', () => {
     typeBefore('1-', 'X')
     const { xml } = await save()
     editor.destroy()
-    expect(wText(xml)).toBe('X1-على زر التشغيل (Reboot). ')
+    // the file's own w:t, whose space at its end Word does not show
+    expect(xml).toContain('<w:t>على زر التشغيل </w:t>')
+    const reopened = await parseDocx(
+      await buildDocx({ bodyXml: /<w:p[ >].*?<\/w:p>/s.exec(xml)![0] }),
+    )
+    expect(reopened.blocks[0]!.runs!.map((r) => r.text).join('')).toBe(
+      'X1-على زر التشغيل (Reboot). ',
+    )
   })
 })
