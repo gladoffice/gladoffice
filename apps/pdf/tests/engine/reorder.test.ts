@@ -172,14 +172,48 @@ describe('reorderPages', () => {
   it('a file cut off in a long last revision is reordered as readers show it', async () => {
     const base = sound(buildClassicPdf);
     const cut = `${base}\n4 0 obj\n${page(2, 250)}\nendobj\n7 0 obj\n<< /Length 9000 >>\nstream\n${'x'.repeat(5000)}`;
-    const widths = async (bytes: Uint8Array) => {
-      const doc = await PdfDocument.open(bytes);
+    const widths = async (file: Uint8Array) => {
+      const doc = await PdfDocument.open(file);
       const all = doc.allPageInfos().map((p) => Math.round(p.width));
       doc.dispose();
       return all;
     };
     expect(await widths(fromLatin1(cut))).toEqual([100, 250, 300]);
     expect(await widths(await reorderPages(fromLatin1(cut), [2, 1, 0]))).toEqual([300, 250, 100]);
+  });
+
+  it('a file whose last revision breaks off keeps the text PDFium shows of it', async () => {
+    const revision = `\n2 0 obj\n<< /Type /Pages /Kids [5 0 R 4 0 R] /Count 2 >>\nendobj\n9 0 obj\n<< /Length 9000 >>\nstream\n${'x'.repeat(6000)}`;
+    const bytes = fromLatin1(sound(buildClassicPdf) + revision);
+    const widths = async (file: Uint8Array) => {
+      const doc = await PdfDocument.open(file);
+      const all = doc.allPageInfos().map((p) => Math.round(p.width));
+      doc.dispose();
+      return all;
+    };
+    expect(await widths(bytes)).toEqual([300, 200]);
+    expect(await widths(await reorderPages(bytes, [1, 0]))).toEqual([200, 300]);
+    // a signed one keeps its signed bytes
+    const signed = fromLatin1(
+      toLatin1(
+        buildClassicPdf(
+          [
+            { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [7 0 R] >> >>' },
+            { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>' },
+            ...[3, 4, 5].map((num) => ({ num, body: page(2, (num - 2) * 100) })),
+            { num: 7, body: '<< /FT /Sig /T (Sig) /V 8 0 R >>' },
+            {
+              num: 8,
+              body: '<< /Type /Sig /Filter /Adobe.PPKLite /SubFilter /adbe.pkcs7.detached /ByteRange [0 10 20 10] /Contents <3082000400> >>',
+            },
+          ],
+          1,
+        ),
+      ) + revision,
+    );
+    const moved = await reorderPages(signed, [1, 0]);
+    expect(await widths(moved)).toEqual([200, 300]);
+    expect(Buffer.from(moved.subarray(0, signed.length)).equals(signed)).toBe(true);
   });
 
   it('a page of a later generation is named by it', async () => {

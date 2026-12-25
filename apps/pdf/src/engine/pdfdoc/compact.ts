@@ -8,7 +8,7 @@
  * Parsing is driven by xref offsets and stream lengths, never by searching inside
  * strings or binary streams for object headers. Unsupported output fails closed.
  */
-import { zlibSync } from 'fflate';
+import { unzlibSync, zlibSync } from 'fflate';
 import { concatBytes, fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 import { PdfError } from '../errors';
 
@@ -284,6 +284,21 @@ export function readCanonicalPdf(bytes: Uint8Array): CanonicalPdf {
 const setLength = (value: Value, stream: Uint8Array) =>
   set(value, 'Length', { kind: 'atom', raw: String(stream.length) });
 
+/** PDFium takes the /Filter off a compressed XMP and leaves it compressed: no reader can read it. */
+export function unpackXmp(object: { value: Value; stream?: Uint8Array }): void {
+  const { value, stream } = object;
+  const type = get(value, 'Type');
+  if (type?.kind !== 'atom' || type.raw !== '/Metadata' || get(value, 'Filter')) return;
+  if (stream?.[0] !== 0x78) return;
+  try {
+    object.stream = unzlibSync(stream);
+  } catch {
+    return;
+  }
+  set(value, 'DecodeParms', undefined);
+  setLength(value, object.stream);
+}
+
 function isPictureOrFont(value: Value): boolean {
   const subtype = get(value, 'Subtype');
   return (
@@ -383,6 +398,7 @@ export function rewriteCanonicalPdf(
   // Iteration visits references discovered while serialising earlier objects.
   for (const num of needed) {
     const obj = object(num);
+    if (!isProtected) unpackXmp(obj);
     // a length must not be in a pack: a reader needs it to find where a stream ends
     if (packed && obj.stream) setLength(obj.value, obj.stream);
     const body = emit(obj.value);

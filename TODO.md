@@ -189,12 +189,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - PDF
     - [ ] A field that names a font the form does not define stays empty in every script (forms.ts; open in pdf.md)
     - [ ] Merge: field names built by scripts and document-level scripts are not renamed (pages.ts)
-    - [ ] Indenting or moving a bookmark writes it anew, so special targets, zoom or colour may be lost and /Count goes stale
-    - [ ] The assistant's pdf_bookmarks_set drops a moved bookmark's link to another file
-    - [ ] Flattening a form with /NeedAppearances may show bare amounts, and a redrawn date or custom-format field shows its bare value (untested)
-    - [ ] A save writes compressed XMP without its /Filter; fixing it needs a full rewrite at every save
-    - [ ] Form pages added to signed or protected PDFs keep a wrong /Parent or detached fields; pop-up comments in a signed PDF too
-    - [ ] A signed PDF keeps deleted values in its earlier revision
+    - [ ] A redrawn date or custom-format field shows its bare value, also when flattened
     - [ ] Combine aborts at about 600 MB, at PDFium's 2 GB
     - [ ] Check in Acrobat how a German number field reads 1.500; GladOffice reads it as 1.5
     - [ ] Create rewrites the open document once (AddFilesDialog; costs time only)

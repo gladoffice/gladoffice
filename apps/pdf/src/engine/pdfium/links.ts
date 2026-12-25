@@ -125,19 +125,24 @@ export function addLink(
 function openPage(doc: PdfDocument, annot: number, pageIndex: number, y?: number): void {
   const { m, handle } = doc;
   const dest = createPageDestination(doc, pageIndex, y);
-  // A /Dest, as Word writes it, goes before an action, and PDFium can only make it a name.
+  const action = m.EPDFAction_CreateGoTo(handle, dest);
+  if (!action || !m.EPDFAnnot_SetAction(annot, action))
+    throw new PdfError('INTERNAL', 'Cannot set link destination');
+  // A /Dest, as Word writes it, goes before the action, and PDFium can only make it a name; a full
+  // save takes it out (scrub.ts).
   if (m.FPDFAnnot_HasKey(annot, 'Dest')) {
     let n = m.FPDF_CountNamedDests(handle);
     while (m.FPDF_GetNamedDestByName(handle, `page-link-${n}`)) n++;
     const name = `page-link-${n}`;
-    if (m.EPDFNamedDest_SetDest(handle, name, dest)) {
-      withUtf16(m, name, (ptr) => m.FPDFAnnot_SetStringValue(annot, 'Dest', ptr));
-      return;
-    }
+    const named = m.EPDFNamedDest_SetDest(handle, name, dest);
+    withUtf16(m, named ? name : '', (ptr) => m.FPDFAnnot_SetStringValue(annot, 'Dest', ptr));
   }
-  const action = m.EPDFAction_CreateGoTo(handle, dest);
-  if (!action || !m.EPDFAnnot_SetAction(annot, action))
-    throw new PdfError('INTERNAL', 'Cannot set link destination');
+}
+
+function openNothing({ m, handle }: PdfDocument, annot: number): void {
+  if (m.FPDFAnnot_HasKey(annot, 'Dest'))
+    withUtf16(m, '', (ptr) => m.FPDFAnnot_SetStringValue(annot, 'Dest', ptr));
+  else m.EPDFAnnot_SetAction(annot, m.EPDFAction_CreateGoToNamed(handle, ''));
 }
 
 /** The place in its document that `annot` opens: 0 for a link without one, null for no link. */
@@ -180,7 +185,7 @@ function shownPlace(doc: PdfDocument, dest: number): ReturnType<typeof readPlace
 }
 
 /** The page of a copy and the height there that a link to `place` of the source opens. */
-type CopiedPlace = (place: { pageIndex: number; x?: number; y?: number }) => {
+export type CopiedPlace = (place: { pageIndex: number; x?: number; y?: number }) => {
   page: number;
   y?: number;
 } | null;
@@ -188,8 +193,8 @@ type CopiedPlace = (place: { pageIndex: number; x?: number; y?: number }) => {
 /**
  * PDFium's import leaves a link to a page that comes later in the list without a target, and one
  * to a named place without it or with the place of that name in `doc`: the copies of `list` in
- * `doc`, from page `at` on, get theirs back. A link goes to the copy of its page; within one
- * document, to the page itself where that was not copied.
+ * `doc`, from page `at` on, get theirs back. A link goes to the copy of its page; one to a page left
+ * out opens nothing, or in a copy within `doc` that page.
  */
 export function mendLinks(
   doc: PdfDocument,
@@ -208,10 +213,12 @@ export function mendLinks(
       const to = m.EPDFPage_GetAnnotRaw(doc.handle, at + k, i);
       const dest = destOf(src, from);
       const now = destOf(doc, to);
-      if (dest && now !== null) {
-        const place = shownPlace(src, dest);
+      // a name that opens nothing here could be given to another place later (openPage)
+      if (now !== null && (dest || m.FPDFAnnot_HasKey(to, 'Dest'))) {
+        const place = dest ? shownPlace(src, dest) : { pageIndex: -1 };
         const target = place.pageIndex >= 0 && copied(place);
-        if (target && !(now && readPlace(doc, now).pageIndex === target.page))
+        if (!target) openNothing(doc, to);
+        else if (!now || readPlace(doc, now).pageIndex !== target.page)
           openPage(doc, to, target.page, target.y);
       }
       m.FPDFPage_CloseAnnot(from);

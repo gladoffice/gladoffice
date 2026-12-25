@@ -18,6 +18,7 @@ PDF's pages, extracts and splits into files with the same engine functions
 - `PDF Reverse undo restores the original order and flushed text edits`
 - `PDF Reverse works in a protected PDF, whose password, bookmarks and links stay`
 - `a file cut off in a long last revision is reordered as readers show it`
+- `a file whose last revision breaks off keeps the text PDFium shows of it`
 - `PDF Reverse leaves a one-page document and empty history unchanged`
 
 Reverse uses the existing page-tree permutation implementation, preserving page
@@ -25,9 +26,10 @@ object identities. It applies to the whole document, independent of the selected
 thumbnails. In a protected document, whose bytes that implementation cannot read,
 Reverse and moving pages use PDFium's own move (`movePages`), which keeps the objects too;
 `pdf_pages_reorder` and `pdf_pages_reverse` of the command line still refuse one. In a file whose
-tail is cut off, a `startxref` before the last 4,096 bytes is an older revision's: as PDFium does,
-the objects are then looked for in the whole file, so the newest text stays, and PDFium's own
-move writes the file anew, as no revision can be added to it.
+last revision breaks off, a `startxref` before the last 4,096 bytes is an older revision's: as PDFium
+does, the objects are then looked for in the whole file, so the newest text stays. An appended page
+tree would refer to the older revision, so PDFium's own move writes the file anew, and one without
+any cross-reference section too. A signed one keeps its bytes: PDFium appends all it found.
 
 ## Scale to paper
 
@@ -70,6 +72,7 @@ interactive fields remain available in the untouched source document.
 - `PDF grid split opens its result while retaining the edited source document`
 - `PDF grid split preserves selected button appearances and excludes hidden widgets`
 - `PDF grid split keeps page links: each opens the cell that shows its place`
+- `PDF grid split: a link opens the part of its page that has the place`
 - `PDF grid split keeps one copy of a picture that several pages share`
 - `PDF generated page tools remain cancellable through the busy overlay`
 - `PDF generated page tools retain source history and flush pending text into both output modes`
@@ -84,7 +87,8 @@ page content before import, because PDFium page imports do not register their
 AcroForm field tree. It does not promise editable result fields. The dialog
 explains this boundary; the source retains its editable fields and exact bytes.
 Hidden and non-viewable fields do not become visible page content. A link to a place on a page
-opens the cell that shows it; one to a whole page or only to its left edge (/FitV), its first cell.
+opens the cell that shows it, one that names only a height the cell at the page's left edge; one to a
+whole page or only to its left edge (/FitV) opens its first cell.
 
 ## Form fields on duplicated pages
 
@@ -109,6 +113,7 @@ page itself (`mendLinks`; before, PDFium's copy of a contents page had lost its 
 pages).
 
 - `the copy of a contents page keeps its links, to pages copied with it and to others`
+- `the copy of a contents page keeps its links, to the copies of the pages copied with it`
 
 ## What extracted pages leave behind
 
@@ -117,7 +122,10 @@ page go with it (2026-12-24), at the same height; a title above them whose own p
 stays without a target. So do the page labels, and the links between the copied pages, to
 a named place too (`mendLinks`: PDFium's import drops the target of a link to a page that comes
 later; pages inserted from another PDF get theirs back as well, also where both files have a place
-of the same name). Split writes a file for each
+of the same name, and a link to a page that was not inserted opens nothing). A link with a `/Dest`,
+which PDFium can only make a name, gets an action too, and a full save takes the name out: beside
+the old `/Dests` that Chrome writes, Poppler does not find it. A signed or protected file, and a link
+written inside its page's list, keep the name. Split writes a file for each
 range: two that would have one name are numbered. After the save, a notice
 names what the document has of these and the new files do not: tags, attached files, password protection, and bookmarks where one opens a link or another file or the
 outline is too large to be read whole (`notCopied`). The assistant's answer to
@@ -128,6 +136,9 @@ document properties are left out as well and not named, since nearly every PDF h
 - `PDF agent says what extracted and split pages leave behind`
 - `extracted pages keep their bookmarks, under the titles above them`
 - `extracted and inserted pages keep their links to each other, to later pages and named places too`
+- `a link to a page that was not added opens nothing, also where the file has a place of that name`
+- `a link to a page left out of an extract stays dead in an extract of that one`
+- `a mended link has its page and no name, which Poppler does not find beside old /Dests`
 - `Split saves a file of each range, of two equal ones too`
 
 ## Form fields in extracted pages
@@ -158,7 +169,7 @@ Insert, Combine and Replace (`importFilePages`, also `pdf_pages_insert_file` and
 the added pages get their fields as extracted pages do (`withCopiedFields`), at each full
 save. They join the form the file already has: its `/Fields`, its calculation order (`/CO`)
 and, where a name is free, its `/DR`; the other form's `/DA` and `/Q` go on the added fields. A
-comment's pop-up names its comment in the new file. The added PDF stays open until the document
+comment's pop-up names its comment in the new file, a signed one too (`linkPopups`). The added PDF stays open until the document
 closes, since PDFium's copies of its annotations refer to it; one whose pages have no
 annotations (scans, plain pages) is closed at once, so combining many of them holds none. A
 signed document is saved as an incremental update, which cannot take fields in, and the strings of

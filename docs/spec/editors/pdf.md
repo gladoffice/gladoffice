@@ -469,8 +469,8 @@ limit of a field does not cut its formatted number`); a comb with too few cells,
     `1.500`, which may be either amount (`a form whose fields are all drawn again keeps the
 number format of the others`, `apps/pdf/tests/engine/form-text.test.ts`; `filling a name in
 another script keeps the number format of the amount beside it`, `e2e/web/pdf-forms.spec.ts`).
-    PDFium draws every field of such a form anew when the page loads, so Flatten still bakes
-    the bare value in; in a form without the entry Flatten keeps the file's own drawing.
+    PDFium draws every field of such a form anew when the page loads, so Flatten does this redraw
+    first; in a form without the entry it keeps the file's own drawing.
   - A typed character that no font has refuses the change with the message that names the font
     problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
   - A font that cannot be downloaded refuses the change with the connection message. The field
@@ -580,8 +580,12 @@ rewrite also takes out what still refers to deleted content:
 - **A page edited in the text editor**: its thumbnail and `/PieceInfo` (a program's private copy of the page), and the `/ActualText`, `/E` and `/T` of its elements,
   which repeat the old text. `/Alt` stays with every picture that is still there.
 - **A changed title, author, subject, keywords or creator**: that entry of the document's XMP, which Acrobat
-  shows. The XMP's other entries stay. An XMP that cannot be read (compressed, UTF-16, or in a protected PDF,
+  shows. The XMP's other entries stay. An XMP that cannot be read (UTF-16, or in a protected PDF,
   whose XMP PDFium does not decrypt) goes whole.
+
+PDFium takes the `/Filter` off a compressed XMP and leaves it compressed, so no reader could read it: the
+rewrite unpacks it (`unpackXmp`; `a compressed XMP is saved readable, and loses only the title that
+changed`).
 
 A signed PDF is saved as a new revision, so its earlier revision keeps everything. A save whose structure
 the rewrite cannot read stays as PDFium wrote it; a redaction fails instead. The rewrite adds about 1.5 seconds for

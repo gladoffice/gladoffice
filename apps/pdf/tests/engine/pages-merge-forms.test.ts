@@ -402,6 +402,15 @@ it('a form added to a signed PDF shows its own answers, as fixed text', async ()
     await using(bytes, (back) => {
       expect(list(back)).toEqual(['0 Name=Signer', '0 Sig=']);
       expect(extractPageText(back, 1)).toContain('Bob');
+      // the window of the added note names that note, not what had its number here
+      const page = back.page(1);
+      const annots = Array.from({ length: back.m.FPDFPage_GetAnnotCount(page) }, (_, i) =>
+        back.m.FPDFPage_GetAnnot(page, i),
+      );
+      const kinds = annots.map((annot) => back.m.FPDFAnnot_GetSubtype(annot));
+      const parent = back.m.FPDFAnnot_GetLinkedAnnot(annots[kinds.indexOf(ANNOT.POPUP)]!, 'Parent');
+      expect(back.m.FPDFPage_GetAnnotIndex(page, parent)).toBe(kinds.indexOf(ANNOT.TEXT));
+      for (const annot of [...annots, parent]) back.m.FPDFPage_CloseAnnot(annot);
     });
   });
 });
