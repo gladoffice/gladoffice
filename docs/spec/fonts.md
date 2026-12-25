@@ -736,7 +736,9 @@ page's CJK and Arabic fallbacks`).
   - A run's font is named with its style. Many programs embed a bold face that calls itself
     "Liberation Sans" and say only in `/BaseFont` that it is `LiberationSans-Bold`; the run is
     then in "Liberation Sans Bold" (or "… Italic"), so the ribbon's Bold is on and letters the
-    font lacks are drawn bold, from the bold face of a GladOffice or Office family too.
+    font lacks are drawn bold, from the bold face of a GladOffice or Office family too. An
+    italic run's come from the italic face, or from the upright one of a family that has none
+    here (the faces for Calibri and the other Office families), never from a standard PDF font.
   - A device font that cannot be read (Local Font Access not granted) or whose license
     forbids embedding is drawn in the nearest standard PDF font, and a notice names it;
     an Office family with a metric-compatible face embeds that face instead (above).

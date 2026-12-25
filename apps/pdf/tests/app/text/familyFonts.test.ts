@@ -116,6 +116,20 @@ describe('family subsets', { timeout: 30_000 }, () => {
     const bold = familyFontFor('Calibri Bold', 'Hi')!;
     expect(bold.bytes).not.toEqual(font.bytes);
     expect(canEmbedFamily('Noto Sans Bold')).toBe(true);
+    // an italic run's letters come from the italic face, or upright from a family that has none
+    for (const [family, upright] of [
+      ['Calibri Italic', font],
+      ['Calibri Bold Italic', bold],
+    ] as const) {
+      expect(canEmbedFamily(family)).toBe(true);
+      expect(await ensureFamilyFont(family, 'Hi')).toBeNull();
+      expect(familyFontFor(family, 'Hi')!.bytes).toEqual(upright.bytes);
+    }
+    expect(await ensureFamilyFont('Inter', 'Hi')).toBeNull();
+    expect(await ensureFamilyFont('Inter Italic', 'Hi')).toBeNull();
+    expect(familyFontFor('Inter Italic', 'Hi')!.bytes).not.toEqual(
+      familyFontFor('Inter', 'Hi')!.bytes,
+    );
     // a family with no metric-compatible face still falls back to a standard PDF font
     expect(await ensureFamilyFont('Mystery Grotesk', 'Hi')).toBe('unavailable');
   });
