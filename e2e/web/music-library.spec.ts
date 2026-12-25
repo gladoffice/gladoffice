@@ -192,6 +192,23 @@ test('the music library aligns every duration, BPM and author cell with its head
   }
 })
 
+test('the music library shows whole mood tags and counts the others', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/#/music-lib')
+  const cells = page.locator('dialog.music-library .ml-rows .ml-col-moods')
+  await expect(cells.first()).toBeVisible()
+  // three moods do not fit every row at this width: some row counts one
+  await expect(cells.locator('[data-more-moods]').first()).toHaveText(/^\+\d$/)
+  const cut = await cells.evaluateAll((nodes) =>
+    nodes
+      .filter((cell) =>
+        [cell, ...cell.children].some((node) => node.scrollWidth > node.clientWidth),
+      )
+      .map((cell) => cell.textContent),
+  )
+  expect(cut).toEqual([])
+})
+
 test('the music library searches, filters, previews and opens a piece', async ({ page }) => {
   test.setTimeout(180_000)
   const fetched: string[] = []
