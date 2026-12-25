@@ -28,6 +28,7 @@ import {
   type ImageWrap,
   type NewChart,
   type NewImage,
+  type rtlByStyle,
   type EditorSaveBlock as SaveBlock,
   type SdtShell,
   type TableModel,
@@ -143,12 +144,15 @@ export function pmDocToSavePlan(
   originalBlocks: Block[],
   elements?: ElementRanges,
   comments?: CommentInfo[],
+  isRtl?: RtlByStyle,
 ) {
-  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments)
+  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments, isRtl)
   let step = steps.next()
   while (!step.done) step = steps.next()
   return step.value
 }
+
+type RtlByStyle = ReturnType<typeof rtlByStyle>
 
 /** `model` with the right-to-left direction its paragraphs' styles give, which no editor node holds */
 function asDirected(model: TableModel, { table }: Block): TableModel {
@@ -175,10 +179,11 @@ export async function pmDocToSavePlanInSteps(
   originalBlocks: Block[],
   elements: ElementRanges | undefined,
   comments: CommentInfo[],
+  isRtl: RtlByStyle | undefined,
   between: () => Promise<void>,
   budgetMs = 12,
 ) {
-  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments)
+  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments, isRtl)
   let start = performance.now()
   for (let step = steps.next(); ; step = steps.next()) {
     if (step.done) return step.value
@@ -194,9 +199,10 @@ function* savePlanSteps(
   originalBlocks: Block[],
   elements?: ElementRanges,
   comments?: CommentInfo[],
+  isRtl?: RtlByStyle,
 ): Generator<void, SavePlan & { materializedNumIds?: string[] }, void> {
   inputDoc = keepCommentEnds(inputDoc, originalBlocks, comments)
-  const plan = yield* planSave(inputDoc, originalBlocks)
+  const plan = yield* planSave(inputDoc, originalBlocks, isRtl)
   const groups = elements ? altChunkGroups(originalBlocks, elements) : []
   const keptAt = (idx: number) =>
     plan.saveBlocks.findIndex((block) => block.kind === 'original' && block.docxIndex === idx)
@@ -221,10 +227,14 @@ function* savePlanSteps(
       return { ...node, attrs: { ...node.attrs, docxIndex: null } }
     }),
   }
-  return { ...(yield* planSave(doc, originalBlocks)), materializedNumIds: [...numIds] }
+  return { ...(yield* planSave(doc, originalBlocks, isRtl)), materializedNumIds: [...numIds] }
 }
 
-function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, SavePlan, void> {
+function* planSave(
+  inputDoc: PmNode,
+  originalBlocks: Block[],
+  isRtl?: RtlByStyle,
+): Generator<void, SavePlan, void> {
   const zoteroDoc = normalizeZoteroFieldParts(inputDoc)
   const originalByIndex = new Map<number, Block>()
   for (const block of originalBlocks) {
@@ -380,6 +390,9 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           ? originalByIndex.get(idx)
           : undefined
       const model = pmTableToModel(node)
+      for (const { richParas = [] } of model.rows.flat())
+        for (const paragraph of richParas)
+          if (isRtl?.(paragraph.styleId, paragraph.list)) paragraph.bidiInherited = true
       standInPictures(model)
       if (original?.type === 'table') {
         usedIndexes.add(idx!)

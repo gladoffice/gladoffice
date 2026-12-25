@@ -2,7 +2,13 @@
 // A Word file opened as the app opens it, changed as the editor would, and saved as the app
 // saves it: the plan, the writer, then the field check (docs/spec/docs-source-roundtrip.md,
 // Every field written once). The saved body, or the refusal's check.
-import { parseDocx, readSections, saveDocx, type SaveOptions } from '@gladoffice/docx-engine'
+import {
+  parseDocx,
+  readSections,
+  rtlByStyle,
+  saveDocx,
+  type SaveOptions,
+} from '@gladoffice/docx-engine'
 import {
   blocksToPmDoc,
   pmDocOptions,
@@ -62,7 +68,8 @@ export async function editAndSave(
   try {
     const options = act(editor, parsed) ?? {}
     const doc = editor.getJSON() as PmNode
-    const plan = pmDocToSavePlan(doc, parsed.blocks, parsed.extras.elements)
+    const { elements } = parsed.extras
+    const plan = pmDocToSavePlan(doc, parsed.blocks, elements, undefined, rtlByStyle(parsed))
     const written = await saveDocx(parsed, plan.saveBlocks, options)
     const bytes = finish ? await finish(written) : written
     checkFields(source, bytes, heldFields(doc, options))

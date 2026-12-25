@@ -2310,7 +2310,7 @@ function pprGroupUnchanged(
 /** pPr groups a header/footer cell paragraph models, by the format fields that feed them */
 const CELL_PPR_GROUPS: Array<[tag: string, fields: Array<keyof ParaFormat>]> = [
   ['w:bidi', ['bidi']],
-  ['w:jc', ['align', 'bidi']],
+  ['w:jc', ['align', 'bidi', 'bidiInherited']],
   ['w:spacing', ['spaceBefore', 'spaceAfter', 'lineSpacing', 'lineRule', 'lineRawTwips']],
   ['w:ind', ['indentLeft', 'indentRight', 'indentFirstLine']],
   ['w:pageBreakBefore', ['pageBreakBefore']],

@@ -961,6 +961,19 @@ function defaultParagraphStyleId(styles: ReadonlyMap<string, StyleInfo>): string
   return undefined
 }
 
+/** the direction a paragraph of the file takes from its list level or style */
+export const rtlByStyle =
+  ({
+    styles,
+    numbering,
+    docDefaults,
+  }: Pick<ParsedDocFull, 'styles' | 'numbering' | 'docDefaults'>) =>
+  (styleId?: string, list?: GeneratedBlock['list']): boolean =>
+    (list && numbering.get(list.numId)?.levels[list.ilvl]?.bidi) ??
+    styles.get(styleId ?? defaultParagraphStyleId(styles) ?? '')?.display?.bidi ??
+    docDefaults?.bidi ??
+    false
+
 /**
  * Word's built-in Header / Footer styles a saved header or footer paragraph
  * names while the document defines neither them nor a pending upsert of them.
@@ -1197,11 +1210,7 @@ export async function saveDocx(
     headingStyleIds,
     listParagraphStyleId: parsed.listParagraphStyleId,
     allocateHyperlinkRel,
-    rtlByStyle: (styleId?: string, list?: GeneratedBlock['list']) =>
-      (list && parsed.numbering.get(list.numId)?.levels[list.ilvl]?.bidi) ??
-      parsed.styles.get(styleId ?? defaultParagraphStyleId(parsed.styles) ?? '')?.display?.bidi ??
-      parsed.docDefaults?.bidi ??
-      false,
+    rtlByStyle: rtlByStyle(parsed),
     allocateBookmarkId: nextBookmarkIdAllocator(documentXml + preRenderedXml),
     allocateRevisionId: nextRevisionIdAllocator(
       [documentXml, preRenderedXml, ...(await storyPartsXml(zip))],

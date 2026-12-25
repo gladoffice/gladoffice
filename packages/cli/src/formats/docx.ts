@@ -12,6 +12,7 @@ import {
   readSections,
   saveDocx,
   replaceOutside,
+  rtlByStyle,
   settleOutside,
   type CommentInfo,
   type FindHits,
@@ -335,7 +336,13 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   const pmJson = doc.editor.getJSON()
   const { side, parsed } = doc
   const { pmDocToSavePlan } = doc.mods.convert
-  const plan = pmDocToSavePlan(pmJson as never, parsed.blocks, undefined, side.comments)
+  const plan = pmDocToSavePlan(
+    pmJson as never,
+    parsed.blocks,
+    undefined,
+    side.comments,
+    rtlByStyle(parsed),
+  )
   const sectionEdits = sectionSave(doc, plan)
   const options: SaveOptions = {
     ...sectionEdits.options,

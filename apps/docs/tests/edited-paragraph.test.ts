@@ -382,4 +382,25 @@ describe('left and right in a paragraph its style turns right to left', () => {
     )
     expect(xml).toContain('<w:pStyle w:val="Rtl"/><w:jc w:val="right"/>')
   })
+
+  it.each([
+    ['set with it', '', { styleId: 'Rtl', align: 'left' }, 'right'],
+    ['it had', '<w:jc w:val="right"/>', { styleId: 'Rtl' }, 'left'],
+    ['it had', '<w:pStyle w:val="Rtl"/><w:jc w:val="left"/>', { styleId: null }, 'right'],
+  ])('a cell paragraph given or taken the style keeps the side %s (%#)', async (...args) => {
+    const [, pPr, attrs, jc] = args
+    const own = rtl('Text').replace('<w:pStyle w:val="Rtl"/>', pPr)
+    for (const rowIsNew of [false, true]) {
+      const { xml } = saved(
+        await editAndSave({ bodyXml: cell.replace(rtl('Text'), own), extraStylesXml }, (editor) => {
+          const { doc, tr } = editor.state
+          const $at = doc.resolve(after(editor, 'Text'))
+          tr.setNodeMarkup($at.before(), undefined, { ...$at.parent.attrs, ...attrs })
+          editor.view.dispatch(rowIsNew ? tr.setNodeAttribute($at.before(2), 'rowSource', null) : tr)
+        }),
+      )
+      const style = attrs.styleId ? '<w:pStyle w:val="Rtl"/>' : ''
+      expect(xml).toContain(`<w:pPr>${style}<w:jc w:val="${jc}"/></w:pPr>`)
+    }
+  })
 })

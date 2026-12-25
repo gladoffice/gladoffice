@@ -48,8 +48,8 @@ export function cellPPr(raw: string, now: CellParaFormat, was: CellParaFormat = 
     JSON.stringify(now[key] ?? null) !== JSON.stringify(was[key] ?? null)
   const style = differs('styleId')
   // the direction the style gives, which the editor does not hold: left and right turn with it
-  const bidiInherited = !style && was.bidiInherited
-  let out = mergeCellParaFormat(raw, bidiInherited ? { ...now, bidiInherited } : now, was)
+  const { bidiInherited } = style ? now : was
+  let out = mergeCellParaFormat(raw, { ...now, bidiInherited }, was)
   if (style) {
     const xml = now.styleId ? `<w:pStyle w:val="${escapeXmlAttr(now.styleId)}"/>` : null
     out = withPPrChild(out, 'w:pStyle', xml)

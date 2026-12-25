@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 // The save path, loaded with the first save or recovery copy (in `docs-text`, fetched while
 // idle after the open), out of Docs' first open (docs/spec/quality.md, Saves and opens off the page).
-import type { SaveOptions } from '@gladoffice/docx-engine'
+import { rtlByStyle, type SaveOptions } from '@gladoffice/docx-engine'
 import { pmDocToSavePlanInSteps, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { heldFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import { buildInkImages } from '@gladoffice/docs-core/editor/ink'
@@ -34,6 +34,7 @@ export async function buildDocBytes(
     doc.parsed.blocks,
     doc.parsed.extras.elements,
     ctx.comments,
+    rtlByStyle(doc.parsed),
     yieldToMain,
   )
   // Ink must be passed whenever any annotation exists (not only when
