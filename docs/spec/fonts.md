@@ -602,7 +602,10 @@ script fallbacks).
   (shell.md), the Sheets grid and ribbon, and Docs' ribbon, pagination, tab stops, line
   shrinks and canvas metrics. The Sheets ribbon waits while a folded group is open: measuring
   draws the groups anew, which closed a list open in one (`ribbon-fold.test.ts`: `keeps the list
-open in it when a font arrives, and is measured again once it closes`). Acceptance:
+open in it when a font arrives, and is measured again once it closes`). Docs cuts the sheets of
+  Print, Export PDF and Page Preview once, so while a face is loading or a layout pass is due
+  they wait for the faces (`facesLoaded`, at most 10 s) and for the passes after them: sheets cut
+  in the fallback face lost the lines that moved over a page end. Acceptance:
   `packages/platform/tests/font-loads.test.ts`, `e2e/web/late-fonts.spec.ts` and
   `sheets-fonts.spec.ts` (`a Chinese workbook opens before its slow font, and redraws in it
 once it arrives`).

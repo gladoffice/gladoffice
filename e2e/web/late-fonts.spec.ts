@@ -13,6 +13,7 @@ import {
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { readPrintedText } from '../../tools/docs-fidelity/printed-text.mjs'
 import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -206,17 +207,69 @@ test('text at a centre tab stands at its stop once its font arrives in Docs', as
   await expect.poll(async () => (await word()).off).toBeLessThan(1)
 })
 
-/** The width of a one-page PDF's text, in points. */
-async function pdfTextWidth(download: Download): Promise<number> {
+/** The text pieces of a PDF's pages, with their widths in points. */
+async function pdfText(download: Download): Promise<{ str: string; width: number }[]> {
   const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
   const data = new Uint8Array(await readFile(await download.path()))
   const task = getDocument({ data, verbosity: 0 })
   try {
-    const { items } = await (await (await task.promise).getPage(1)).getTextContent()
-    return items.reduce((sum, item) => sum + ('width' in item ? item.width : 0), 0)
+    const pdf = await task.promise
+    const all = []
+    for (let n = 1; n <= pdf.numPages; n++)
+      all.push(...(await (await pdf.getPage(n)).getTextContent()).items)
+    return all.flatMap((item) => ('str' in item ? [item] : []))
   } finally {
     await task.destroy()
   }
+}
+
+const pdfTextWidth = async (download: Download) =>
+  (await pdfText(download)).reduce((sum, { width }) => sum + width, 0)
+
+for (const way of ['Print', 'Export PDF']) {
+  test(`Docs ${way} right after opening shows every word once, though a font is on its way`, async ({
+    page,
+  }) => {
+    const release = await hold(page, /pacifico\/.*\.woff2/, true)
+    const rPr = '<w:rPr><w:rFonts w:ascii="Pacifico" w:hAnsi="Pacifico"/><w:sz w:val="28"/></w:rPr>'
+    // lines of another length and height than the fallback's, so that every page end moves
+    const words = Array.from({ length: 2400 }, (_, i) => `WMOW${i}x`)
+    const paras = Array.from({ length: 8 }, (_, i) => words.slice(i * 300, i * 300 + 300).join(' '))
+    const bytes = await buildDocx({
+      bodyXml: paras.map((text) => `<w:p><w:r>${rPr}<w:t>${text}</w:t></w:r></w:p>`).join(''),
+    })
+    await page.goto('/')
+    const asked = page.waitForRequest(
+      (request) => /pacifico\/.*\.woff2/.test(request.url()) && request.resourceType() === 'font',
+    )
+    await dropFile(page, 'late.docx', Buffer.from(bytes), DOCX)
+    const frame = await editor(page, 'docs')
+    const root = frame.locator('.editor-scroll .tiptap')
+    await expect(root).toContainText('WMOW2399x')
+    await asked
+    const download = way === 'Print' ? null : page.waitForEvent('download')
+    if (way === 'Print') await root.press('ControlOrMeta+p')
+    else {
+      const item = frame.getByRole('menuitem', { name: 'Export PDF', exact: true })
+      // a click while the document is still being laid out can open no menu
+      await expect(async () => {
+        if (!(await item.isVisible())) await frame.locator('.gladoffice-file-menu-trigger').click()
+        await expect(item).toBeVisible({ timeout: 2000 })
+      }).toPass()
+      await item.click()
+    }
+    await frame.locator('.pagination-preview').waitFor({ state: 'attached' })
+    release()
+    if (download) {
+      const text = (await pdfText(await download)).map(({ str }) => str).join(' ')
+      expect(text.match(/WMOW\d+x/g)).toEqual(words)
+      return
+    }
+    await expect.poll(() => hasFace(root, 'Pacifico', 'a')).toBe(true)
+    await frame.locator('.pv-page').first().waitFor({ state: 'attached' })
+    const { missing, cut, doubled } = await frame.locator('body').evaluate(readPrintedText)
+    expect({ missing, cut, doubled }).toEqual({ missing: [], cut: [], doubled: [] })
+  })
 }
 
 test("a Docs PDF made while a font is on its way draws its text at that font's widths", async ({
@@ -244,8 +297,8 @@ test("a Docs PDF made while a font is on its way draws its text at that font's w
     return download
   }
   const first = exportPdf()
-  // the page is copied, and its text read next, while the font is still held
-  await frame.locator('.docs-pdf-copy .pv-page').waitFor({ state: 'attached' })
+  // the export is under way while the font is still held
+  await frame.locator('.pagination-preview').waitFor({ state: 'attached' })
   release()
   const late = await pdfTextWidth(await first)
   await expect.poll(() => hasFace(root, 'Pacifico', 'a')).toBe(true)
