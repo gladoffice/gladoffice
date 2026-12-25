@@ -11,7 +11,7 @@ import { keepLabels, labelNames, labelTree } from './page-labels';
 import { textValue } from './stringSecurity';
 import { RawPdf, spliceValue } from '../text/pdfdoc/raw';
 import { appendRevision, type RevisionObject } from '../text/pdfdoc/revision';
-import { fromLatin1 } from '../text/pdfdoc/bytes';
+import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 
 /** The same move in a protected PDF, whose bytes cannot be read here: PDFium's own. */
 export function movePages(doc: PdfDocument, order: number[]): void {
@@ -27,8 +27,24 @@ export function movePages(doc: PdfDocument, order: number[]): void {
 
 const INHERITABLE = ['Resources', 'MediaBox', 'CropBox', 'Rotate'] as const;
 
+/**
+ * Whether the last revision broke off. PDFium looks for `startxref` in the last 4 KB and else shows
+ * the objects it finds, but a revision appended here would refer to the older one that is whole.
+ */
+const tailCut = (bytes: Uint8Array) =>
+  !toLatin1(bytes.subarray(-4096)).includes('startxref') && toLatin1(bytes).includes('startxref');
+
 /** `order[k]` is the current index of the page that should land at position k. */
 export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<Uint8Array> {
+  if (tailCut(bytes)) {
+    const doc = await PdfDocument.open(bytes);
+    try {
+      movePages(doc, order);
+      return doc.save();
+    } finally {
+      doc.dispose();
+    }
+  }
   const pdf = await RawPdf.parse(bytes);
   if (!pdf) throw new PdfError('INVALID_FILE', 'Cannot parse the document structure');
   if (pdf.encrypted)

@@ -23,7 +23,11 @@ Reverse uses the existing page-tree permutation implementation, preserving page
 object identities. It applies to the whole document, independent of the selected
 thumbnails. In a protected document, whose bytes that implementation cannot read,
 Reverse and moving pages use PDFium's own move (`movePages`), which keeps the objects too;
-`pdf_pages_reorder` and `pdf_pages_reverse` of the command line still refuse one.
+`pdf_pages_reorder` and `pdf_pages_reverse` of the command line still refuse one. So do they in a
+file whose last revision breaks off more than 4 KB after the last `startxref`: PDFium shows the
+objects it finds there, and an appended page tree would refer to the older revision.
+
+- `a file whose last revision breaks off keeps the text PDFium shows of it`
 
 ## Scale to paper
 

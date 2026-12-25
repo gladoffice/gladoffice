@@ -169,6 +169,19 @@ describe('reorderPages', () => {
     }
   });
 
+  it('a file whose last revision breaks off keeps the text PDFium shows of it', async () => {
+    const revision = `\n2 0 obj\n<< /Type /Pages /Kids [5 0 R 4 0 R] /Count 2 >>\nendobj\n9 0 obj\n<< /Length 9000 >>\nstream\n${'x'.repeat(6000)}`;
+    const bytes = fromLatin1(sound(buildClassicPdf) + revision);
+    const widths = async (file: Uint8Array) => {
+      const doc = await PdfDocument.open(file);
+      const all = doc.allPageInfos().map((p) => Math.round(p.width));
+      doc.dispose();
+      return all;
+    };
+    expect(await widths(bytes)).toEqual([300, 200]);
+    expect(await widths(await reorderPages(bytes, [1, 0]))).toEqual([200, 300]);
+  });
+
   it('a page of a later generation is named by it', async () => {
     let row = 0;
     const file = sound(buildClassicPdf)
