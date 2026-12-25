@@ -11,7 +11,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
-import { rotatePages } from '@/engine/pdfium/pages';
+import { deletePages, rotatePages } from '@/engine/pdfium/pages';
 import { deviceRectToPage } from '@/engine/pdfium/coords';
 import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 
@@ -107,6 +107,36 @@ it('PDF facing controls keep second-page rectangle tools and navigation on their
   );
 });
 
+it('PDF stage has frames only for the pages near the screen, and lets their pictures go', async () => {
+  const bytes = await createBlankDocument(60, { width: 200, height: 400 });
+  await documentStore.getState().openBytes({ name: 'long.pdf', bytes });
+  viewStore.setState({ zoom: 1, zoomMode: 'custom' });
+  const { container } = renderSvelte(PageStage, {});
+  const frames = () =>
+    [...container.querySelectorAll('[data-testid^="page-"].page')].map((el) =>
+      Number((el as HTMLElement).dataset.page),
+    );
+  expect(frames()).toEqual([0, 1, 2]);
+  const height = container.querySelector<HTMLElement>('.pages')!.style.height;
+  const canvas = container.querySelector('canvas')!;
+  canvas.width = 200;
+
+  flushSync(() => viewStore.getState().goToPage(30));
+  expect(frames()).toEqual([28, 29, 30, 31, 32]);
+  expect(canvas.width).toBe(0);
+  expect(container.querySelector<HTMLElement>('.pages')!.style.height).toBe(height);
+
+  // the pages on the screen are deleted
+  flushSync(() => {
+    deletePages(
+      documentStore.getState().doc!,
+      Array.from({ length: 58 }, (_, i) => i + 2),
+    );
+    documentStore.getState().refreshPages();
+  });
+  await waitFor(() => expect(frames()).toEqual([0, 1]));
+});
+
 it('PDF reading position restores a stable identity and flushes the final scroll without dirtying content', async () => {
   const { captureReadingPosition, readReadingPosition } =
     await import('@/app/view/reading-position');
@@ -139,7 +169,6 @@ it('PDF reading position restores a stable identity and flushes the final scroll
 it('PDF reading fit mode restores after measurement and survives byte replacement and page deletion', async () => {
   const { captureReadingPosition, readReadingPosition } =
     await import('@/app/view/reading-position');
-  const { deletePages } = await import('@/engine/pdfium/pages');
   captureReadingPosition('office-fit-test', {
     page: 2,
     fraction: 0.25,

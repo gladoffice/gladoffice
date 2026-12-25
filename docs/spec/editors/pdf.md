@@ -300,8 +300,11 @@ whose code cannot load says so and creates nothing`.
 
     What the page keeps of an operation in the worker is the copy of the bytes and the opening of
     the result: at 300 MB 0.3 s and 0.2 s, and 0.8 s to open twice the pages. In Chromium the longest
-    task is 0.2 s at 50 MB; at 2,000 pages it is 0.4 to 1.1 s, nearly all of it the browser laying
-    out the 2,000 page frames again. N-up of them took 79 s there, with no task over 0.1 s.
+    task is 0.2 s at 50 MB; at 2,000 pages it was 0.4 to 1.1 s, nearly all of it the 2,000 page
+    frames and 2,000 thumbnails made anew. The stage now has frames only near the screen
+    (pdf-reading-ui.md), which takes its part from about 0.3 s to 0.05 s (stage alone, development
+    build); with the thumbnails, which are all still there, about 0.4 s became 0.25 s.
+    N-up of 2,000 pages took 79 s there, with no task over 0.1 s.
 
   - Acceptance: `a save takes the document again of PDFium memory, and a few times its largest
 stream`, `an object is read whole wherever the text read at first ends`

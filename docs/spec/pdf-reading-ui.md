@@ -100,6 +100,11 @@ scroll requests, zoom anchors and reading persistence. Displayed PDFium page
 dimensions already include rotation. Each page retains its own coordinate space
 for links, forms, text, image and rectangle tools.
 
+Only the pages up to one screen above and below have a frame in the page (`PDF stage has frames only
+for the pages near the screen, and lets their pictures go`, `tests/app/pdf-stage-layout.test.ts`); a
+page with comments keeps its frame, as its margin gives the row its height and may hold a reply being
+written.
+
 Left and Right step whole rows. Up and Down step rows in the thumbnails and
 scroll otherwise. Space, Page Up/Down and Home/End scroll the viewport or edges.
 The router yields to editable fields, composition, dialogs, menus and edit-mode
