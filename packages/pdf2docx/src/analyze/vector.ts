@@ -91,7 +91,7 @@ const bboxOfSubpath = (sub: RawSubpath): Rect | null =>
 function isArtSubpath(path: RawPath, sub: RawSubpath): boolean {
   if (sub.hasCurves) return true
   if (rectOfSubpath(sub)) return false
-  if (path.filled) return !isFilledHairline(sub) // non-rect filled polygon
+  if (path.filled) return true // non-rect filled polygon
   // stroked polyline: art when any segment is diagonal
   const pts = sub.closed && sub.points.length > 2 ? [...sub.points, sub.points[0]!] : sub.points
   for (let i = 1; i < pts.length; i++) {
@@ -152,13 +152,16 @@ export function detectVectorRegions(
 ): Rect[] {
   const artBoxes: Rect[] = []
   const allBoxes: Rect[] = []
+  const drawn: Rect[] = []
   for (const path of paths) {
     if (!path.filled && !path.stroked) continue
     for (const sub of path.subpaths) {
       const box = bboxOfSubpath(sub)
       if (!box) continue
       allBoxes.push(box)
-      if (isArtSubpath(path, sub)) artBoxes.push(box)
+      if (!isArtSubpath(path, sub)) continue
+      artBoxes.push(box)
+      if (!path.filled || !isFilledHairline(sub)) drawn.push(box)
     }
   }
   if (artBoxes.length < ART_MIN_SUBPATHS) return []
@@ -201,6 +204,8 @@ export function detectVectorRegions(
   for (const cluster of clusterRects(artBoxes, ART_CLUSTER_TOL_PT)) {
     if (cluster.length < ART_MIN_SUBPATHS) continue
     const base = cluster.reduce(rectUnion)
+    // only the borders of a table; a tick or an arrow in it is kept by the picture alone
+    if (!drawn.some((box) => centerInside(box, base))) continue
     let region = base
 
     // pull in the illustration's axis-aligned furniture (chart axes, frames):

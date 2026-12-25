@@ -127,7 +127,7 @@ Per engine: file, why, and the test that fails without it.
   `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`, where upstream expects one copy
   to stay.
 - `src/analyze/vector.ts`: a watermark over the text is not rasterized with it, nor a small table
-  whose borders are filled hairlines. Tests: `tests/glad/watermark.test.ts`,
+  whose borders are filled hairlines and that has nothing drawn in it. Tests: `tests/glad/watermark.test.ts`,
   `tests/glad/hairlines.test.ts`.
 - `src/analyze/lists.ts`, `src/extract/fontname.ts`: the symbol-font bullets, and `SimSun,Bold`, as
   Word writes them. Test: `tests/glad/names-and-bullets.test.ts`.
