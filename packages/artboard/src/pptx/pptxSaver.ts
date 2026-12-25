@@ -18,10 +18,16 @@ export type ToSaver =
 
 /**
  * the saved file, how many objects or changes it could not hold, the elements whose
- * animations it plays as others or leaves out, and how many changed charts lost their
- * workbook (the save notice)
+ * animations it plays as others or leaves out, how many changed charts lost their
+ * workbook, and how many equations and embedded objects are pictures now (the save notice)
  */
-type SavedPptx = { bytes: Uint8Array; skipped: number; effects: string[]; workbooks: number }
+type SavedPptx = {
+  bytes: Uint8Array
+  skipped: number
+  effects: string[]
+  workbooks: number
+  pictures: number
+}
 
 export type FromSaver =
   | ({ kind: 'saved'; id: number } & SavedPptx)

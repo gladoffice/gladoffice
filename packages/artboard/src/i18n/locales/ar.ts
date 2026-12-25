@@ -297,6 +297,8 @@ export default {
     'عدد تأثيرات الحركة التي يستبدلها PowerPoint بتأثيرات أخرى أو يتخطاها: {count}',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     'لا تحتفظ المخططات التي تم تغييرها في Excel إلا بقيمها، دون صيغ أو أوراق أخرى: {count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    'ما حُفظ في PowerPoint على هيئة صور ولم يعد قابلًا للتحرير فيه: {count}',
   'Pictures without alt text: {list}': 'صور بلا نص بديل: {list}',
   'Picture|missing alt text': 'صورة',
   '{count} more|missing alt text': 'والمزيد: {count}',

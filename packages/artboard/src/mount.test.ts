@@ -1202,16 +1202,21 @@ describe('saving and the unsaved state', () => {
         doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
         report: { compat: [], items: [] },
         loaded() {},
-        save: async () => ({ bytes: pptxStub('saved'), skipped: 2 }),
+        save: async () => ({ bytes: pptxStub('saved'), skipped: 2, pictures: pictures.shift() }),
       }),
     })
+    // an equation written as its picture by the recovery capture is not written again
+    const pictures = [1, 0]
     const handle = await mountEditor(container(), ctx)
     const shown = () => lastToast()?.text ?? null
     clearToast()
     await handle.save({ background: true })
     expect(shown()).toBeNull()
     await handle.save()
-    expect(shown()).toBe('2 elements could not be exported to PowerPoint')
+    expect(shown()).toBe(
+      '2 elements could not be exported to PowerPoint. ' +
+        'Saved to PowerPoint as pictures, no longer editable there: 1',
+    )
     handle.dispose()
   })
 

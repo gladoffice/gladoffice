@@ -298,6 +298,8 @@ export default {
     'Эффекты анимации, которые PowerPoint заменит другими или пропустит: {count}',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     'Изменённые диаграммы сохраняют в Excel только значения, без формул и других листов: {count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    'Сохранено в PowerPoint в виде изображений, редактировать там больше нельзя: {count}',
   'Pictures without alt text: {list}': 'Изображения без замещающего текста: {list}',
   'Picture|missing alt text': 'Изображение',
   '{count} more|missing alt text': 'и ещё {count}',

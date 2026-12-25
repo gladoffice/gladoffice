@@ -296,6 +296,8 @@ export default {
     'PowerPoint จะแทนที่เอฟเฟกต์แอนิเมชัน {count} รายการด้วยเอฟเฟกต์อื่นหรือข้ามไป',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     'แผนภูมิที่เปลี่ยนแปลงจะเก็บเฉพาะค่าใน Excel โดยไม่มีสูตรหรือแผ่นงานอื่น: {count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    'บันทึกลง PowerPoint เป็นรูปภาพ จึงแก้ไขในนั้นไม่ได้อีก: {count}',
   'Pictures without alt text: {list}': 'รูปภาพที่ไม่มีข้อความแสดงแทน: {list}',
   'Picture|missing alt text': 'รูปภาพ',
   '{count} more|missing alt text': 'อีก {count} รูป',

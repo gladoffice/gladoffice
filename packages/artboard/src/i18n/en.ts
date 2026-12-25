@@ -502,6 +502,8 @@ export const en = {
     'PowerPoint plays {count} animation effects as others or leaves them out',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     'Changed charts keep only their values in Excel, without formulas or other sheets: {count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    'Saved to PowerPoint as pictures, no longer editable there: {count}',
   'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
   'Picture|missing alt text': 'Picture|missing alt text',
   '{count} more|missing alt text': '{count} more|missing alt text',

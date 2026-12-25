@@ -753,7 +753,7 @@ object, and its box takes the new height`, `an embedded object moved after it wa
 object`, `a slide duplicated after it was shown keeps its embedded object`;
   (`tests/save-group.test.ts`) `a group that was shown and scaled keeps its objects, nested ones too`.
   An embedded Excel or Word object whose picture is changed in more than its frame, or copied, is
-  a picture in the file, and counts in the notice as not exported (`an embedded object changed in
+  a picture in the file, and counts in the notice among those saved as pictures (`an embedded object changed in
 more, or copied, is a picture, and the save says so`).
 - **Save** (`savePptxOnto(doc, base)`), on the parsed base package:
   1. Slides no page comes from are deleted; slides are moved into page order
@@ -832,8 +832,8 @@ changes`, `a moved, resized or animated Office chart keeps its workbook and its 
      equation keeps its bytes (`a moved, resized or turned equation box stays an equation,
 its frame changed in both branches`), and so are its name and its link (`a renamed, linked
 and unlinked equation box stays an equation, in both branches`). Any other change (fill, opacity, outline) writes the
-     box again as its picture, and the save's notice counts it as an element PowerPoint did
-     not get (`an equation box changed in more is written as its picture, and the save says
+     box again as its picture, and the save's notice counts it among those saved as pictures
+     (`an equation box changed in more is written as its picture, and the save says
 so`), as it does a copy of the box, on its slide or another (`a copied equation box is a
 picture in PowerPoint, and the save says so`; `an equation box with the id of another shape
 is still the one moved, hidden or copied`). A SmartArt diagram changed in one of its
@@ -1326,7 +1326,9 @@ file. The editor's toast (Export › PowerPoint, where it is the closing toast i
 "Exported", and a save onto a .pptx, the save worker's included) says both in one:
 `{count} elements could not be exported to PowerPoint` and `PowerPoint plays {count}
 animation effects as others or leaves them out` (each effect counted once, as
-`exportLosses` lists them; `export/pptx-notice.ts`), and
+`exportLosses` lists them; `export/pptx-notice.ts`),
+`Saved to PowerPoint as pictures, no longer editable there: {count}` (an equation, an embedded
+object: in the file, so not among the elements left out), and
 `Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Chart workbooks). Export › PowerPoint outside the dialog (Save As)
 has the same text as a notice, and the CLI the warning `chart_workbooks_replaced`. A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture

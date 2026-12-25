@@ -26,10 +26,15 @@ export interface PptxImport {
   /** the deck as .pptx bytes, written onto the last saved package; `skipped` counts
    * the objects or changes the file could not hold, `effects` names the elements whose
    * animations PowerPoint plays as others or leaves out, `workbooks` counts the changed
-   * charts written without their old workbook */
-  save(
-    doc: ArtboardDocument,
-  ): Promise<{ bytes: Uint8Array; skipped: number; effects?: string[]; workbooks?: number }>
+   * charts written without their old workbook, `pictures` the equations and embedded
+   * objects that are now pictures in the file */
+  save(doc: ArtboardDocument): Promise<{
+    bytes: Uint8Array
+    skipped: number
+    effects?: string[]
+    workbooks?: number
+    pictures?: number
+  }>
 }
 
 /**

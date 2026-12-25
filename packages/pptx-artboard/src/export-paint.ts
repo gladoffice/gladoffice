@@ -42,17 +42,21 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   lost: { slide: number; kind: string }[]
   effects: string[]
   workbooks: number
+  /** equations and embedded objects that are in the file as their pictures */
+  pictures: number
   /** the pages were scaled into the sizes PowerPoint opens */
   scaled: boolean
 } {
   const lost = notice
-    .filter((n) => !['animation-effect', 'workbook', 'scaled'].includes(n.kind))
+    .filter((n) => !['animation-effect', 'workbook', 'scaled', ...PICTURED].includes(n.kind))
     .map((n) => ({ slide: n.page + 1, kind: n.kind === 'image-source' ? 'picture' : n.kind }))
   const effects = notice.filter((n) => n.kind === 'animation-effect').map((n) => n.element)
   const workbooks = notice.filter((n) => n.kind === 'workbook').length
   const scaled = notice.some((n) => n.kind === 'scaled')
-  return { lost, effects: [...new Set(effects)], workbooks, scaled }
+  const pictures = notice.filter((n) => PICTURED.includes(n.kind)).length
+  return { lost, effects: [...new Set(effects)], workbooks, pictures, scaled }
 }
+const PICTURED = ['equation', 'ole']
 
 export const offset = (el: CanvasElement) => ({
   x: emu(el.x),

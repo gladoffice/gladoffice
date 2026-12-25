@@ -295,6 +295,8 @@ export default {
     'PowerPoint会将{count}个动画效果替换为其他效果或将其跳过',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     '更改过的图表在Excel中只保留数值，不含公式或其他工作表：{count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    '在PowerPoint文件中已保存为图片、无法再在其中编辑的对象：{count}',
   'Pictures without alt text: {list}': '缺少替代文字的图片：{list}',
   'Picture|missing alt text': '图片',
   '{count} more|missing alt text': '另有{count}张',

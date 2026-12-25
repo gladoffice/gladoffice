@@ -295,6 +295,8 @@ export default {
     'מספר אפקטי ההנפשה ש-PowerPoint מחליף באפקטים אחרים או משמיט: {count}',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     'תרשימים ששונו שומרים ב-Excel רק את הערכים שלהם, ללא נוסחאות או גיליונות אחרים: {count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    'נשמרו ב-PowerPoint כתמונות, ואי אפשר עוד לערוך אותם שם: {count}',
   'Pictures without alt text: {list}': 'תמונות ללא טקסט חלופי: {list}',
   'Picture|missing alt text': 'תמונה',
   '{count} more|missing alt text': 'ועוד {count}',

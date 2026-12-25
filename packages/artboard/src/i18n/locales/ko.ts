@@ -295,6 +295,8 @@ export default {
     'PowerPoint에서는 애니메이션 효과 {count}개가 다른 효과로 대체되거나 생략됩니다',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     '변경된 차트는 Excel에서 수식이나 다른 시트 없이 값만 유지합니다: {count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    'PowerPoint에 이미지로 저장되어 그곳에서 더 이상 편집할 수 없는 개체: {count}',
   'Pictures without alt text: {list}': '대체 텍스트가 없는 이미지: {list}',
   'Picture|missing alt text': '이미지',
   '{count} more|missing alt text': '외 {count}개',

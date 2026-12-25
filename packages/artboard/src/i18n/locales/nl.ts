@@ -299,6 +299,8 @@ export default {
     'Animatie-effecten die PowerPoint door andere vervangt of weglaat: {count}',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     'Gewijzigde grafieken behouden in Excel alleen hun waarden, zonder formules of andere bladen: {count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    'Als afbeeldingen in PowerPoint opgeslagen en daar niet meer te bewerken: {count}',
   'Pictures without alt text: {list}': 'Afbeeldingen zonder alternatieve tekst: {list}',
   'Picture|missing alt text': 'Afbeelding',
   '{count} more|missing alt text': 'nog {count}',

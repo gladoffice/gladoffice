@@ -48,6 +48,7 @@ export interface PptxModule {
     lost: { slide: number; kind: string }[]
     effects: string[]
     workbooks: number
+    pictures: number
     scaled: boolean
   }
   savePptxOnto(

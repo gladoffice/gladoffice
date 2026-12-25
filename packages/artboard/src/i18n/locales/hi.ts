@@ -296,6 +296,8 @@ export default {
     'PowerPoint जिन एनिमेशन प्रभावों की जगह दूसरे प्रभाव दिखाता है या जिन्हें छोड़ देता है, उनकी संख्या: {count}',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     'बदले गए चार्ट Excel में केवल अपने मान रखते हैं, सूत्रों या अन्य शीट के बिना: {count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    'PowerPoint में इमेज के रूप में सहेजे गए, वहाँ अब संपादित नहीं किए जा सकते: {count}',
   'Pictures without alt text: {list}': 'बिना वैकल्पिक पाठ वाली तस्वीरें: {list}',
   'Picture|missing alt text': 'तस्वीर',
   '{count} more|missing alt text': 'और {count}',
