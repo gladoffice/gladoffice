@@ -112,7 +112,8 @@ function what it needs. Then:
 Per engine: file, why, and the test that fails without it.
 
 Every call of `src/glad/` in docx-engine and xlsx-gateway has such a test, in the engine or in what
-imports it; those with no better place are in `tests/glad/hooks.test.ts`. To see it again, after an
+imports it, but for the few whose loss changes no file; those with no better place are in
+`tests/glad/hooks.test.ts`. To see it again, after an
 update or for a new call: `node tools/hook-tests.mjs docx-engine src/patch.ts packages/docs-core
 apps/docs` (xlsx-gateway: `apps/sheets`) takes each call in that file back alone and names those
 that no test misses. A whole engine takes hours.

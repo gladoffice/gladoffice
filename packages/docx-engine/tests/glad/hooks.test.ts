@@ -3,8 +3,8 @@
 // update of the engine takes that call away (UPSTREAM.md).
 import { describe, expect, it } from 'vitest'
 import { inlineEqFieldResults } from '../../src/eq-field'
-import { generateTableModelXml, patchTextboxParas } from '../../src/generate'
-import { LINKED_PICTURE_PLACEHOLDER, parseDocx } from '../../src/index'
+import { generateTableModelXml, patchTableCellTexts, patchTextboxParas } from '../../src/generate'
+import { LINKED_PICTURE_PLACEHOLDER, parseDocx, readSections } from '../../src/index'
 import { buildDocx, IMAGE_PARAGRAPH_XML, type BuildDocxOptions } from '../helpers/build-docx'
 
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006'
@@ -35,6 +35,15 @@ describe('tracked changes', () => {
     })
     const { rows, before } = blocks[0]!.table!
     expect([rows, before?.rows].map((look) => look?.[0]![0]!.fill)).toEqual(['FF0000', '00FF00'])
+  })
+
+  it('a section that was continuous before a change starts on a new page now', async () => {
+    const change =
+      '<w:sectPrChange w:id="1" w:author="A"><w:sectPr><w:type w:val="continuous"/></w:sectPr></w:sectPrChange>'
+    const parsed = await open({
+      bodyXml: `<w:p><w:pPr><w:sectPr>${change}</w:sectPr></w:pPr></w:p>${p('a')}`,
+    })
+    expect(readSections(parsed)[0]!.startType).toBe('nextPage')
   })
 
   it('a paragraph taken off its list knows that it had no list indent before a change', async () => {
@@ -111,6 +120,20 @@ describe('a table cell that is written again keeps', () => {
     expect(fieldOf(inCode)).toEqual(['a', 'begin', 'IF x', 'end'])
   })
 
+  it('the format of the code of a citation', async () => {
+    const bold =
+      '<w:r><w:rPr><w:b/></w:rPr><w:instrText xml:space="preserve"> CITATION x </w:instrText></w:r>'
+    const xml = await again(char('begin') + bold + char('separate') + text('(X)') + char('end'))
+    expect(xml).toContain(bold)
+  })
+
+  it('a reference without a result, as one that shows no words', async () => {
+    const ref = '<w:fldSimple w:instr=" REF hidden "/>'
+    const { blocks } = await open({ bodyXml: `<w:p>${text('a')}${ref}</w:p>` })
+    expect(blocks[0]!.runs!.map((run) => run.text)).toEqual(['a', ''])
+    expect(await again(text('a') + ref)).toContain(ref)
+  })
+
   it('a footnote that stands in the result of a field', async () => {
     const note = '<w:r><w:footnoteReference w:id="2"/></w:r>'
     const xml = await again(
@@ -118,6 +141,47 @@ describe('a table cell that is written again keeps', () => {
     )
     expect(xml).toContain('<w:footnoteReference w:id="2"/>')
   })
+})
+
+it('a row left alone keeps its bytes when its table is written again', () => {
+  const row = (text: string) =>
+    `<w:tr w:rsidR="00A1B2C3"><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>${p(text)}</w:tc></w:tr>`
+  const grid = '<w:tblPr/><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>'
+  const xml = generateTableModelXml(
+    { rows: [[{ paras: ['new'] }], [{ paras: ['b'] }]], keepRows: [null, 1] },
+    `<w:tbl>${grid}${row('a')}${row('b')}</w:tbl>`,
+  )
+  expect(xml).toContain('new')
+  expect(xml).toContain(row('b'))
+  expect(xml).not.toContain(row('a'))
+})
+
+it('a cell written without the paragraphs it had takes a new style and a tracked paragraph mark', () => {
+  const xml = patchTableCellTexts(`<w:tbl><w:tr><w:tc>${p('a')}</w:tc></w:tr></w:tbl>`, [
+    [
+      [
+        {
+          runs: [{ text: 'b' }],
+          format: { styleId: 'Quote' },
+          original: {},
+          marks: { del: { author: 'A' } },
+        },
+      ],
+    ],
+  ])
+  expect(xml).toContain('<w:pStyle w:val="Quote"/>')
+  expect(xml).toMatch(/<w:rPr><w:del [^>]*w:author="A"/)
+})
+
+it('an edit in one of two text boxes of a drawing changes the copy of that box for old readers only', () => {
+  const box = (text: string) => `<w:txbxContent>${p(text)}</w:txbxContent>`
+  const both = (...texts: string[]) => texts.map(box).join('')
+  const drawing = (choice: string, copy: string) =>
+    `<mc:AlternateContent><mc:Choice>${choice}</mc:Choice><mc:Fallback>${copy}</mc:Fallback></mc:AlternateContent>`
+  const now = patchTextboxParas(drawing(both('one', 'two'), both('one', 'two')), {
+    byIndex: [null, [{ runs: [{ text: 'new' }] }]],
+  })
+  expect(now.match(/one|two|new/g)).toEqual(['one', 'new', 'one', 'new'])
 })
 
 it('an edit in a text box that also holds a table changes that paragraph only', () => {
@@ -142,6 +206,21 @@ it('the hidden words of a field over two paragraphs are known, so that an export
   })
   expect(blocks[1]!.previewText).toBe('SECRETseen')
   expect(blocks[1]!.leftOut).toMatchObject([{ text: 'SECRET', hidden: true }])
+})
+
+it('a header with only a floating picture shows it', async () => {
+  const offset = '<wp:posOffset>0</wp:posOffset>'
+  const { hfParts } = await open({
+    bodyXml: p('a'),
+    headerXml: IMAGE_PARAGRAPH_XML.replace(
+      '<wp:inline>',
+      `<wp:anchor><wp:positionV relativeFrom="paragraph">${offset}</wp:positionV>`,
+    ).replace('</wp:inline>', '</wp:anchor>'),
+    headerRelsXml: `<Relationship Id="rId10" Type="${OFFICE}/relationships/image" Target="media/image1.png"/>`,
+    withImage: true,
+  })
+  const [line] = Object.values(hfParts!)[0]!.paras
+  expect(line!.anchors![0]!.image!.dataUrl).toMatch(/^data:image\/png;base64,/)
 })
 
 it('a text box in a table row of a header stands at that row', async () => {
