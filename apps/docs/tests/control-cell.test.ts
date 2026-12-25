@@ -199,7 +199,7 @@ describe('a table cell holding a content control', () => {
       return patchableRows(tr.doc.firstChild!.toJSON() as PmNode)[1] === 1
     })
     const written =
-      'align bidi bookmarks borderLines borders contextualSpacing hiddenBookmarks indentFirstLine indentLeft indentRight keepLines keepNext lineRawTwips lineRule lineSpacing pPrChange pageBreakBefore paraMarkDel paraMarkIns sdtShell shadingFill spaceAfter spaceBefore styleId suppressLineNumbers tabStops widowControl'
+      'align bidi bookmarks borderLines borders contextualSpacing hiddenBookmarks indentFirstLine indentLeft indentRight keepLines keepNext lineRawTwips lineRule lineSpacing pPrChange pPrRejected pageBreakBefore paraMarkDel paraMarkIns sdtShell shadingFill spaceAfter spaceBefore styleId suppressLineNumbers tabStops widowControl'
     const notOfTheParagraph =
       'aiChanged bidiInferred borderReset caretMarks cellBefore cellSource commentEnds commentStarts docxIndex markHidden sectionBreak shadingClear shadingDisplay'
     expect(patched.sort()).toEqual(`${written} ${notOfTheParagraph}`.split(' ').sort())

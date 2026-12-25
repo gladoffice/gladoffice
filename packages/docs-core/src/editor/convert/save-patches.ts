@@ -29,7 +29,7 @@ import {
 import { replaceEquations } from '../equation'
 import { shapeWrapOf } from '../floating-z-order'
 import type { PmNode } from '../convert'
-import { mergeRuns } from './generated-blocks'
+import { cellAsRejected, mergeRuns } from './generated-blocks'
 import { isTypedIn, withoutPictures } from './pm-table-model'
 import { normalizedFormat, normalizedRuns } from './signatures'
 
@@ -323,7 +323,7 @@ export function tableTextsPatchFromModel(
       if (rows && p.source === undefined) return { ...patch, format: p }
       const from = rows && was?.[p.source!]
       if (!from || formatOf(p) === formatOf(from)) return patch
-      return { ...patch, format: p, original: from }
+      return { ...patch, format: p, original: p.pPrRejected ? cellAsRejected(from) : from }
     }
   // a model made from the document names them itself: it lacks those of vertically merged cells
   const openedAt = new Map(

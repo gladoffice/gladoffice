@@ -118,7 +118,7 @@ function readFormatting(signature: unknown): unknown[][][][] {
 
 /** the paragraph attributes the cell patch writes (cellPPr, setMarkRevisions) */
 const PATCHED =
-  'styleId kind numId ilvl bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentRight indentFirstLine tabStops bookmarks hiddenBookmarks pageBreakBefore keepNext keepLines widowControl suppressLineNumbers contextualSpacing borders borderLines shadingFill sdtShell pPrChange paraMarkIns paraMarkDel'
+  'styleId kind numId ilvl bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentRight indentFirstLine tabStops bookmarks hiddenBookmarks pageBreakBefore keepNext keepLines widowControl suppressLineNumbers contextualSpacing borders borderLines shadingFill sdtShell pPrChange pPrRejected paraMarkIns paraMarkDel'
 /** those of them, and the comment ends, that are no part of a paragraph's format */
 const LOOK =
   'styleId kind numId ilvl pPrChange bookmarks hiddenBookmarks commentStarts commentEnds'.split(' ')
@@ -423,6 +423,7 @@ export function pmTableToModel(table: PmNode): TableModel {
             ...(paragraph.attrs?.cellBefore ? { before: true as const } : {}),
             shell: cellShell(paragraph),
             ...(paragraph.attrs?.pPrChange ? { pPrChange: String(paragraph.attrs.pPrChange) } : {}),
+            ...(paragraph.attrs?.pPrRejected ? { pPrRejected: true as const } : {}),
             paraMarkIns: markRevision(paragraph, 'ins') ?? undefined,
             paraMarkDel: markRevision(paragraph, 'del') ?? undefined,
             ...(paragraph.attrs?.cellBefore ? {} : fresh(paragraph)),

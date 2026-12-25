@@ -10,6 +10,7 @@ import {
   xmlSegments,
   type CellParaPatch,
 } from '../generate'
+import { resolvePropChangeXml } from '../revision-xml'
 import type { ParaFormat, Run, TableParagraph } from '../types'
 import { editedParagraph, joinedParagraph, textOf, typedParagraph } from './paragraph-merge'
 import { escapeXmlAttr } from '../xml-utils'
@@ -17,7 +18,8 @@ import { EMPTY_SDT } from './values'
 
 type Seg = { start: number; end: number }
 export type CellDrawing = { para: number; drawing: number }
-export type CellParaFormat = ParaFormat & Pick<TableParagraph, 'styleId' | 'list' | 'pPrChange'>
+export type CellParaFormat = ParaFormat &
+  Pick<TableParagraph, 'styleId' | 'list' | 'pPrChange' | 'pPrRejected'>
 type RichPatch = Exclude<CellParaPatch, string | null>
 
 /** a w:pPr with one child put in its place, or taken out (null) */
@@ -39,6 +41,7 @@ const inShell = (shell: TableParagraph['shell'], xml: string) =>
 
 /** the properties of a cell paragraph opened as `was`: only what is other in `now` is written */
 export function cellPPr(raw: string, now: CellParaFormat, was: CellParaFormat = {}): string {
+  if (now.pPrRejected) raw = resolvePropChangeXml(raw, 'w:pPrChange', 'reject')
   const differs = (key: 'styleId' | 'list' | 'pPrChange') =>
     JSON.stringify(now[key] ?? null) !== JSON.stringify(was[key] ?? null)
   const style = differs('styleId')

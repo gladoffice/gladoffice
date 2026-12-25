@@ -9,6 +9,7 @@ import { ReplaceAroundStep, ReplaceStep, type Step } from '@tiptap/pm/transform'
 import {
   formatSnapshot,
   isParagraph,
+  isFromFile,
   joinedAnchors,
   markRevision,
   PARAGRAPH_ANCHORS,
@@ -84,7 +85,7 @@ interface Flow {
 type Attrs = Record<string, unknown>
 
 /** what belongs to a paragraph's mark, whatever a command makes of the paragraph */
-const MARK_ATTRS = ['docxIndex', 'sectionBreak', 'paraMarkIns', 'paraMarkDel', 'pPrChange']
+const MARK_ATTRS = 'docxIndex sectionBreak paraMarkIns paraMarkDel pPrChange pPrRejected'.split(' ')
 /** the properties a paragraph takes on when its end is joined to another's start */
 const PROPERTIES = [...PARAGRAPH_FORMAT_FIELDS, ...PARAGRAPH_STRUCTURE_FIELDS, 'outlineOnly']
 
@@ -625,12 +626,16 @@ export function recordChanges(
           date,
           id: undefined,
           dateUtc: undefined,
+          ofFile: isFromFile(held) || undefined,
           over: held.author === author ? held.over : { change: held, now: before },
         }
     const isBack = (to: unknown) => JSON.stringify(to) === JSON.stringify(paragraphSnapshot(result))
     const { over } = record
     if (over) next.attrs.pPrChange = isBack(over.now) ? JSON.stringify(over.change) : json(record)
-    else next.attrs.pPrChange = isBack(record.old) ? null : json(record)
+    else if (isBack(record.old)) {
+      next.attrs.pPrChange = null
+      next.attrs.pPrRejected ||= isFromFile(held) || null
+    } else next.attrs.pPrChange = json(record)
     return next
   }
 

@@ -130,9 +130,11 @@ export const anchorAttrs = {
   textDirection: { default: null as string | null },
   /** SDT shell: JSON SdtShell (alias, tag, controlType, openXml, closeXml) */
   sdtShell: { default: null as string | null },
-  /** JSON {author,date?,id?} when the paragraph has a pPrChange tracked format change; '' once
-   *  rejected when it differs only in what Docs has no field for */
+  /** JSON {author,date?,id?} when the paragraph has a pPrChange tracked format change */
   pPrChange: { default: null as string | null },
+  /** the file's own w:pPrChange was rejected: the save starts from its old properties, which also
+   *  hold what Docs has no field for */
+  pPrRejected: { default: null as true | null },
   /** JSON {author,date?,id?} when the paragraph mark is a tracked deletion (w:pPr/w:rPr/w:del) */
   paraMarkDel: { default: null as string | null },
   /** the same for a tracked insertion; a mark moved away or here has `move` as well */

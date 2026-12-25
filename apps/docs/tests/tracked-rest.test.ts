@@ -277,7 +277,7 @@ describe('properties', () => {
         await act(xml, (editor) => {
           settle(editor)
           doc = JSON.stringify(editor.getJSON(), (key, value) =>
-            /^original|^tblPrSettled$/.test(key) || (key === 'pPrChange' && !value) ? null : value,
+            /^original|^tblPrSettled$|^pPrRejected$/.test(key) ? null : value,
           )
         })
         return JSON.parse(doc)
@@ -285,6 +285,43 @@ describe('properties', () => {
       expect(await shown(body, acceptAllRevisions)).toEqual(await shown(open(accepted)))
       expect(await shown(body, rejectAllRevisions)).toEqual(await shown(open(rejected)))
     })
+
+  describe('a rejected change of a property Docs has no field for', () => {
+    const old = '<w:kinsoku w:val="0"/>'
+    const text = (jc: string) =>
+      p('Text', `<w:kinsoku/><w:jc w:val="right"/>${change('pPr', `${old}<w:jc w:val="${jc}"/>`)}`)
+    const center = (editor: Editor) => {
+      editor.commands.setTextSelection(after(editor, 'Te'))
+      editor.commands.updateAttributes('docParagraph', { align: 'center' })
+    }
+    const split = (editor: Editor) => {
+      editor.commands.setTextSelection(after(editor, 'Te'))
+      editor.commands.splitBlock()
+    }
+    const byAnn = (editor: Editor) => {
+      track(editor)
+      center(editor)
+    }
+    const EDITS: Record<string, ((editor: Editor) => void)[]> = {
+      'then centred': [rejectAllRevisions, center],
+      'centred before': [center, rejectAllRevisions],
+      'centred by another author before': [byAnn, rejectAllRevisions],
+      'then centred while tracking': [rejectAllRevisions, byAnn],
+      'then centred while tracking, and rejected': [rejectAllRevisions, byAnn, rejectAllRevisions],
+      'then centred while tracking, and accepted': [rejectAllRevisions, byAnn, acceptAllRevisions],
+      'then split': [rejectAllRevisions, split],
+    }
+    for (const [name, steps] of Object.entries(EDITS))
+      it(`stays rejected, in a cell too: ${name}`, async () => {
+        for (const jc of ['right', 'left'])
+          for (const body of [text(jc) + TAIL, table(row(text(jc))) + TAIL]) {
+            const xml = await act(body, (editor) => steps.forEach((step) => step(editor)))
+            const now = xml.replace(/<w:pPrChange.*?<\/w:pPrChange>/g, '')
+            expect(now).toContain(old)
+            expect(now).not.toContain('<w:kinsoku/>')
+          }
+      })
+  })
 
   it('a row inserted by one and given a height by another: each settles alone', async () => {
     const height = `<w:trHeight w:val="900" w:hRule="atLeast"/>${ins('Ann', 1)}${change('trPr', '')}`

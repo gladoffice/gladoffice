@@ -10,6 +10,7 @@ import {
   EAST_ASIAN_FIELDS,
   type FormatChange,
   formatSnapshot,
+  isFromFile,
   isParagraph,
   joinedAnchors,
   markRevision,
@@ -174,12 +175,12 @@ export function applyRevisions(
           }
           restoreFrom(oldFormat, PARAGRAPH_FORMAT_FIELDS)
           restoreFrom(old, PARAGRAPH_STRUCTURE_FIELDS)
-          // the record tells of a property Docs has no field for: the save takes the file's old ones
-          const isSame =
-            oldType === node.type &&
-            Object.keys(restore).every((field) => restore[field] === (node.attrs[field] ?? null))
-          const pPrChange = over ? JSON.stringify(over.change) : isSame ? '' : null
-          tr.setNodeMarkup(nodePos, oldType, { ...node.attrs, pPrChange, ...restore })
+          tr.setNodeMarkup(nodePos, oldType, {
+            ...node.attrs,
+            pPrChange: over ? JSON.stringify(over.change) : null,
+            ...(!over && isFromFile(info) && { pPrRejected: true }),
+            ...restore,
+          })
         } else {
           // accept: the current format stays, and another author's change under this one
           const under = over && underAccepted(over.change, over.now, { ...paragraphSnapshot(node) })

@@ -129,9 +129,15 @@ export function paragraphSnapshot(node: PmNode): ParagraphSnapshot {
   }
 }
 
+/** a format change the file holds, also when a further change stands in its place */
+export const isFromFile = (change?: Pick<FormatChange, 'id' | 'ofFile'>) =>
+  !!(change?.ofFile || change?.id)
+
 type Props = Record<string, unknown>
 export interface FormatChange extends Props {
   old?: Props | null
+  id?: string
+  ofFile?: true
   over?: { change: FormatChange; now: Props } | null
 }
 
