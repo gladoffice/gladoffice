@@ -335,6 +335,14 @@ describe('one small edit of a shape changes only that in the file', () => {
     },
   )
 
+  it('a turned line made longer keeps its direction', async () => {
+    const turned = LINE.replace('<a:xfrm>', '<a:xfrm rot="5400000">')
+    const slide = await saved(turned, (el) => (el.width *= 2))
+    const [, cx, cy] = /name="Straight"[\s\S]*?<a:ext cx="(\d+)" cy="(\d+)"/.exec(slide)!
+    expect(Number(cx) / 3657600).toBeCloseTo(2, 3)
+    expect(Number(cy) / 914400).toBeCloseTo(2, 3)
+  })
+
   it('a shape moved, typed into and filled before one save keeps the rest', async () => {
     const slide = await saved(TEXT_IN_SHAPE, (el) => {
       el.x += 10

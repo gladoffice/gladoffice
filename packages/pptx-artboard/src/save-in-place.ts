@@ -71,17 +71,22 @@ const place = ({ x, y, width, height, rotation }: CanvasElement) => ({
 /** The boxes (px), turns and flips of an element now and as it was, as its shape's `a:xfrm` says
  * them; the shape's own moves by the change. */
 export function boxesOf(live: SlideElement, el: CanvasElement, was: CanvasElement) {
-  const turned = !!live.transform.rot || (!el.rotation && !was.rotation)
+  const { rot, offset } = live.transform
+  const turned = rot || (!el.rotation && !was.rotation) ? offset : undefined
   return [boxOf(el, turned), boxOf(was, turned)] as const
 }
 
-/** A plain line's box goes from end to end, unless its shape is a flat one that is `turned`. */
-function boxOf(el: CanvasElement, turned: boolean) {
+/** A plain line's box goes from end to end; of one whose box is `turned`, the line is the diagonal. */
+function boxOf(el: CanvasElement, turned?: { cx: number; cy: number }) {
   if (el.type === 'line' && el.connector) return connectorFrame(el)
   const flips = { flipH: 'flipH' in el && !!el.flipH, flipV: 'flipV' in el && !!el.flipV }
   if (el.type !== 'line') return { ...place(el), ...flips }
   const [cx, cy, half] = [el.x + el.width / 2, el.y + el.height / 2, el.width / 2]
-  if (turned) return { ...place(el), y: cy, height: 0, ...flips }
+  if (turned) {
+    const slope = Math.atan2(turned.cy, turned.cx)
+    const [width, height] = [el.width * Math.cos(slope), el.width * Math.sin(slope)]
+    return { ...place(el), x: cx - width / 2, y: cy - height / 2, width, height, ...flips }
+  }
   const angle = (el.rotation * Math.PI) / 180
   const [dx, dy] = [half * Math.cos(angle), half * Math.sin(angle)]
   return { ...connectorBox({ x: cx - dx, y: cy - dy }, { x: cx + dx, y: cy + dy }), rotation: 0 }
@@ -163,7 +168,7 @@ function sameLayout(el: CanvasElement, was: CanvasElement): boolean {
 function sameWay(own: El, el: CanvasElement, was: CanvasElement): boolean {
   const drawn = /prst="(?:line|straightConnector1|(?:bent|curved)Connector3)"/
   if (own.name !== 'p:cxnSp' || drawn.test(serialize(own))) return true
-  const way = (e: CanvasElement) => ({ ...boxOf(e, false), x: 0, y: 0, width: 0, height: 0 })
+  const way = (e: CanvasElement) => ({ ...boxOf(e), x: 0, y: 0, width: 0, height: 0 })
   return same(way(el), way(was))
 }
 
