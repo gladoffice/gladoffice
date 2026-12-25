@@ -415,7 +415,10 @@ export async function mountEditor(
   const writePptx: EditorConfig['toPptx'] = source
     ? async (doc) => {
         const written = await source.save(doc)
-        return { ...written, bytes: await macroFree(written.bytes) }
+        // a slide show exports as a presentation (presentation.md, Save as type)
+        if (!macros && !/\.pps[xm]$/i.test(fileName ?? '')) return written
+        const { dropMacros } = await import('@gladoffice/ooxml-repair')
+        return { ...written, bytes: await dropMacros(written.bytes, { asDocument: true }) }
       }
     : context.toPptx
   // every PowerPoint write embeds the fonts and carries the Info (a write onto the opened
@@ -560,9 +563,13 @@ export async function mountEditor(
   model3dHost.pickLibraryModel = context.pickLibraryModel
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
-  // a template, a style or a converted deck is content no file holds yet (shell.md, Quick access)
+  // a template, a style or a converted deck is content no file holds yet, and the shell knows of a
+  // restored tab or a derived copy that its file does not hold it (shell.md, Quick access)
   editor.neverSaved =
-    !!context.template || !!context.blank?.style || (!!opened && opened.id !== context.file?.id)
+    !!context.unsaved ||
+    !!context.template ||
+    !!context.blank?.style ||
+    (!!opened && opened.id !== context.file?.id)
   // the shell's tab shows a speaker while the editor sounds (docs/spec/shell.md, Tabs › Playing)
   // and controls its clips (shell.md, Playback control on the tab)
   const sound = watchSound(container, context.onPlaying?.bind(context))
@@ -737,7 +744,7 @@ export async function mountEditor(
     ...(agent ? { agent } : {}),
     // the workspace control's history and navigation (docs/spec/agent-rpc.md)
     undo() {
-      if (!editor.past.length) return false
+      if (!editor.canUndo) return false
       editor.undo()
       return true
     },

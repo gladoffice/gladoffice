@@ -17,6 +17,8 @@ import { editor, findElement } from '../../store/editorStore.svelte'
 import { createDocument, createImage } from '../../utils/factory'
 import { createIconImage } from '../../utils/generated'
 import type { ImageElement } from '../../types'
+import { createMedia } from '../../media/media'
+import { fillWithVideo } from '../canvas/placeholders'
 import { iconMarkup } from '../../icons/library'
 import { loadLazyParts } from '../lazy-parts'
 import { closeEditor, stubBrowser } from '../test-editor'
@@ -71,6 +73,21 @@ it('icon weight changes the icon it was chosen for', async () => {
     ['star', 'heart'].map((id) => (get(id).generated as { weight?: string }).weight)
   await vi.waitFor(() => expect(weights()).toContain('bold'))
   expect(weights()).toEqual(['bold', 'regular'])
+})
+
+it('a picture or a video for a frame goes into it, also when another page is shown by then', () => {
+  toolbar([
+    createImage({ id: 'one', src: '', width: 100, height: 100 }),
+    createImage({ id: 'two', src: '', x: 300, width: 100, height: 100 }),
+  ])
+  editor.addPage()
+  editor.apart(() => editor.setImageSource(['one'], PNG, 1))
+  const src = 'data:video/mp4;base64,AA=='
+  fillWithVideo('two', createMedia({ kind: 'video', src, mimeType: 'video/mp4' }))
+  const [one, two] = editor.doc.pages[0]!.elements
+  expect(one).toMatchObject({ id: 'one', src: PNG })
+  expect(two).toMatchObject({ id: 'two', type: 'media' })
+  expect(editor.pageIndex).toBe(1)
 })
 
 it('a library picture replaces the picture it was chosen for', async () => {

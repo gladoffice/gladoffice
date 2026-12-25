@@ -1410,7 +1410,7 @@ package without macros as it is`, `dropMacros gives a macro-enabled package with
 project its plain content type`, `dropMacros with asDocument gives a template its document
 content type and leaves the default alone`, `dropMacros with asDocument makes a dotx, xltx
 or potx the document Office makes from it`, `dropMacros reads a prefixed ct:Override as an
-Override`, `dropMacros with asDocument makes a ppsm or potm a pptx`; `a .ppsm or .potm opens as a new
+Override`, `dropMacros with asDocument makes a ppsx, ppsm or potm a pptx`; `a .ppsm or .potm opens as a new
 .pptm, its macros kept` (`apps/web/tests/templates.test.ts`), `templateAsDocument makes a dotm a docm, its VBA project kept`
 (`packages/ooxml-repair/tests/macros.test.ts`); `a format
 list keeps the macros caution` (`apps/web/tests/save-intent.test.ts`); `Docs save formats
