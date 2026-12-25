@@ -37,6 +37,7 @@ const STYLES: Record<string, undefined | ((pasted?: IStyleData) => IStyleData | 
     bd: { ...RESET.bd, ...s?.bd },
   }),
   [PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_VALUE]: () => null,
+  [PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_FORMULA]: () => null,
   [PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_BESIDES_BORDER]: (s) => ({ ...s, bd: null }),
 }
 
