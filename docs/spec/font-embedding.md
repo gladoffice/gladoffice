@@ -69,7 +69,8 @@ and is not an undo step.
   (`EditorHandle.fontEmbedding()`); the choice travels with the capture
   (`EditorSaveOptions.fonts`), and the editor stores it in the document before it encodes.
   The dialog shows for such a format even when it is the only one (a design's `.glad`), since
-  the row is part of Save As. A cancelled dialog changes nothing.
+  the row is part of Save As. A cancelled dialog changes nothing. The row's line is there from
+  the start and filled once its list has loaded (`the row has its place before its list has loaded, so Save does not move`).
 - **File › Document properties…** in Docs, and in Design, Slides, Website & App and Video:
   a dialog with a **Fonts** section holding the same row and list, so the setting can be
   changed without Save As. OK stores it; Cancel changes nothing. The dialog's first section is
