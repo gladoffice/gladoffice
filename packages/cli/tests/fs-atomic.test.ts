@@ -11,6 +11,7 @@ vi.mock('node:fs', async (original) => {
     ...real,
     readFileSync: vi.fn(real.readFileSync),
     fsyncSync: vi.fn(real.fsyncSync),
+    linkSync: vi.fn(real.linkSync),
     renameSync: vi.fn(real.renameSync),
     writeFileSync: vi.fn(real.writeFileSync),
   }
@@ -83,4 +84,34 @@ it('an output is on the disk before it takes the name; a sync that fails leaves 
   fails('EINVAL')
   writeOutput(file, 'two')
   expect(real.readFileSync(file, 'utf8')).toBe('two')
+})
+
+it('a new output copied on a volume without hard links is on the disk too, or not made', async () => {
+  const real = await vi.importActual<typeof fs>('node:fs')
+  const dir = tempDir()
+  const file = join(dir, 'a.txt')
+  const exists = () => new Error('exists')
+  const synced: string[] = []
+  vi.mocked(fs.linkSync).mockImplementation(() => {
+    throw Object.assign(new Error('no links'), { code: 'EPERM' })
+  })
+  vi.mocked(fs.fsyncSync).mockImplementation((fd) => {
+    if (real.existsSync(file)) synced.push(real.readFileSync(file, 'utf8'))
+    real.fsyncSync(fd)
+  })
+  try {
+    writeOutput(file, 'one', exists)
+    expect(synced).toEqual(['one'])
+    expect(() => writeOutput(file, 'two', exists)).toThrow('exists')
+    expect(real.readFileSync(file, 'utf8')).toBe('one')
+    real.rmSync(file)
+    vi.mocked(fs.fsyncSync).mockImplementation(() => {
+      if (real.existsSync(file)) throw Object.assign(new Error('EIO'), { code: 'EIO' })
+    })
+    expect(() => writeOutput(file, 'three', exists)).toThrow('EIO')
+    expect(real.readdirSync(dir)).toEqual([])
+  } finally {
+    vi.mocked(fs.linkSync).mockImplementation(real.linkSync)
+    vi.mocked(fs.fsyncSync).mockImplementation(real.fsyncSync)
+  }
 })

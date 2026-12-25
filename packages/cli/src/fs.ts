@@ -372,6 +372,17 @@ function createNew(tmp: string, abs: string, existing: () => Error): void {
       if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw err
       // a file system without hard links (FAT, some network shares): an exclusive copy
       copyFileSync(tmp, abs, constants.COPYFILE_EXCL)
+      // other bytes than the temporary file's, which were synced; Windows syncs only a file
+      // open for writing
+      const fd = openSync(abs, 'r+')
+      try {
+        syncFile(fd)
+      } catch (failed) {
+        rmSync(abs, { force: true })
+        throw failed
+      } finally {
+        closeSync(fd)
+      }
     }
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw existing()
