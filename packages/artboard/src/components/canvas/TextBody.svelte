@@ -16,15 +16,9 @@
     paragraphCss,
     paragraphData,
   } from '../../text/dom'
-  import {
-    getRenderBridge,
-    glowLayers,
-    hasRenderBridge,
-    LIST_INDENT,
-    textCss,
-    type TextToggle,
-  } from './bridge'
-  import { listMarker, markerCss, paragraphMarkers } from '../../text/list'
+  import { linesOf, turnTyped } from '../../text/typed-direction'
+  import { getRenderBridge, glowLayers, hasRenderBridge, textCss, type TextToggle } from './bridge'
+  import { isList, LIST_INDENT, listMarker, markerCss, paragraphMarkers } from '../../text/list'
   import { fitted, nextShrinkStep } from '../../text/autofit'
   import { cased, warpGlyphs, warpLength, warpPath } from '../../text/warp'
   import { effectsOf } from '../../animation/effects'
@@ -46,9 +40,7 @@
   const editing = $derived(!sheen && bridge?.editingTextId === el.id)
   /** the box as it draws: a shrinking box at its scale (the editor shows nominal sizes) */
   const view = $derived(editing ? el : fitted(el))
-  const list = $derived(
-    el.paragraphs?.some((p) => p.marker) || (el.listStyle && el.listStyle !== 'none'),
-  )
+  const list = $derived(isList(el))
   /** WordArt warp: the text along its path (docs/spec/editors.md, WordArt) */
   const warp = $derived(!editing && el.warp ? warpPath(view) : null)
   /** an envelope warp: each glyph stretched between the preset's lines */
@@ -201,17 +193,33 @@
   /** the style revision the editing box shows */
   let shownRevision = -1
 
-  const push = (box: HTMLElement) => bridge?.onTextInput(el.id, readEditorDom(box))
+  /** the box's text before the typing in hand: a composition is one typing */
+  let settled = ''
+
+  function show(box: HTMLElement) {
+    writeEditorDom(box, el)
+    settled = linesOf(textParagraphs(el))
+  }
+
+  function push(box: HTMLElement) {
+    const paragraphs = readEditorDom(box)
+    const turned =
+      !composing && !bridge?.directedByHand?.(el.id) && turnTyped(settled, paragraphs, el)
+    if (!composing) settled = linesOf(paragraphs)
+    if (turned) {
+      const at = selectionOffsets(box, document.getSelection())
+      writeEditorDom(box, { ...el, paragraphs })
+      if (at) selectOffsets(box, at.start, at.end)
+    }
+    bridge?.onTextInput(el.id, paragraphs)
+  }
 
   /** enter like Canva: the runs written once (the DOM owns them while editing), all selected */
   function startEditing(box: HTMLElement) {
     editBox = box
     box.lang = untrack(() => bridge?.textLang?.() ?? '')
     shownRevision = untrack(() => bridge?.textRevision ?? 0)
-    writeEditorDom(
-      box,
-      untrack(() => el),
-    )
+    untrack(() => show(box))
     const id = untrack(() => el.id)
     const selectAll = () => {
       box.focus()
@@ -266,7 +274,7 @@
       const box = editBox
       if (!box || revision === shownRevision || composing) return
       shownRevision = revision
-      writeEditorDom(box, el)
+      show(box)
       const sel = bridge?.textSelection
       const active = document.activeElement
       // never pull focus out of a field the user is typing in (a hex colour, a font size)
@@ -423,7 +431,6 @@
     style:outline="none"
     style:cursor="text"
     style:min-height="1em"
-    style:padding-left={list ? `calc(${LIST_INDENT} + ${el.insets?.l ?? 0}px)` : undefined}
     onbeforeinput={(e) => {
       // Edit › Undo and Redo of the browser or the system: the session's history too
       const redo = e.inputType === 'historyRedo'
@@ -516,9 +523,11 @@
       >
         <span
           data-list-marker
-          style:width={row.ownMarker ? `${row.ownMarker.indent - row.ownMarker.x}px` : LIST_INDENT}
+          style:width={row.ownMarker
+            ? `${row.ownMarker.indent - row.ownMarker.x}px`
+            : `${LIST_INDENT}em`}
           style:flex-shrink="0"
-          style:text-align="left"
+          style:text-align="start"
           style:line-height={row.ownMarker ? '0' : undefined}
           data-run={row.ownMarker ? own(runData(row.ownMarker)) : undefined}
           style={row.ownMarker ? runCss(view, row.ownMarker) : markerCss(view) || undefined}

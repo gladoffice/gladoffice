@@ -123,7 +123,9 @@
       />
     </div>
   </div>
-  {#if nameTaken}<div class="style-dialog-error">{t('ribbonStyleDialogNameTaken')}</div>{/if}
+  {#if nameTaken}<div class="style-dialog-error" role="alert">
+      {t('ribbonStyleDialogNameTaken')}
+    </div>{/if}
   <div class="font-dialog-row">
     <div class="select-field">
       {t('ribbonStyleDialogBasedOn')}

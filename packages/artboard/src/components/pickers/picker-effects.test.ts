@@ -147,6 +147,16 @@ it('Add stop adds a stop in the middle, up to four', async () => {
   expect(byText('picker.color.Add stop')).toBeUndefined()
 })
 
+it('Position moves the chosen stop and Angle turns a linear gradient', async () => {
+  const { last } = colorPicker(twoStops)
+  const slide = (name: string, value: string) =>
+    fireEvent.input(document.querySelector(`input[aria-label="${name}"]`)!, { target: { value } })
+  await slide('Position', '25')
+  expect(last().stops.map((stop) => stop.offset)).toEqual([0.25, 1])
+  await slide('Angle', '135')
+  expect(last().angle).toBe(135)
+})
+
 it('Remove stop removes the chosen stop, keeping at least two', async () => {
   const { last } = colorPicker({
     ...twoStops,

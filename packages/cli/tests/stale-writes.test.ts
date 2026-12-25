@@ -12,7 +12,9 @@ import { readInput, resolveOutput, withWrites, writeChecked } from '../src/fs'
 import { createContext, disposeContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { readFolderInput, writePackageFolder } from '../src/package-folder'
-import { makeWorkbook, run, tempDir } from './helpers'
+import { defaultRegistry } from '../src/cli'
+import { resolveTools } from '../src/mcp/tools'
+import { deckAs, makeWorkbook, run, tempDir, writeMinimalPdf } from './helpers'
 
 const DOCX = resolve(__dirname, '../../../fixtures/docs/02-lists.docx')
 
@@ -122,6 +124,105 @@ describe('a file changed since it was read', () => {
       expect(readFileSync(text, 'utf8')).toBe(theirs)
       expect(readFileSync(join(folder, 'mimetype'))).toEqual(before)
     })
+  })
+})
+
+describe('the fingerprint a read gives', () => {
+  const json = async (...argv: string[]) => (await run([...argv, '--json'])).json()
+  /** a file of the kind `command` edits, and an op that changes it */
+  const KINDS: Record<string, (dir: string) => Promise<{ file: string; op: object }>> = {
+    docs: async (dir) => {
+      const file = join(dir, 'a.docx')
+      copyFileSync(DOCX, file)
+      return { file, op: { op: 'setDocumentInfo', title: 'New' } }
+    },
+    sheet: async (dir) => ({
+      file: await makeWorkbook(dir),
+      op: { op: 'setCell', sheet: 'Sales', address: 'B2', value: 9 },
+    }),
+    slides: async (dir) => ({
+      file: deckAs('pptx', dir),
+      op: { op: 'duplicateSlide', target: { slide: 0 } },
+    }),
+    pdf: async (dir) => ({
+      file: writeMinimalPdf(join(dir, 'a.pdf')),
+      op: { op: 'pdf_pages_rotate', pages: [1], quarterTurns: 1 },
+    }),
+    design: async (dir) => {
+      const file = join(dir, 'a.glad')
+      await run(['design', 'create', '--blank', '794x1123', '--out', file])
+      return { file, op: { op: 'addElement', page: 0, element: { type: 'text', text: 'New' } } }
+    },
+  }
+
+  it.each(Object.keys(KINDS))(
+    '%s apply takes the file its read named and refuses another version of it',
+    async (command) => {
+      const dir = tempDir()
+      const { file, op } = await KINDS[command]!(dir)
+      const ops = join(dir, 'ops.json')
+      // a sheet's new info is read back from the file just written, which is no conflict
+      const info = command === 'pdf' ? [] : [{ op: 'setDocumentInfo', title: 'New' }]
+      writeFileSync(ops, JSON.stringify([op, ...info]))
+      const { fingerprint } = (await json(command, 'read', file)).detail
+      expect(fingerprint).toMatch(/^[0-9a-f]{16}$/)
+      const apply = [command, 'apply', file, '--ops', ops, '--fingerprint', fingerprint]
+      expect(await json(...apply)).toMatchObject({ status: 'ok' })
+      // the edit itself made another version of the file
+      const now = readFileSync(file)
+      expect(await json(...apply)).toMatchObject({
+        code: 'stale',
+        exit_code: 2,
+        message: expect.stringContaining('has changed since the read that gave this fingerprint'),
+      })
+      expect(readFileSync(file)).toEqual(now)
+      const next = (await json(command, 'read', file)).detail.fingerprint
+      expect(next).not.toBe(fingerprint)
+    },
+  )
+
+  it('names a .gladdoc and a .gladsheet file, and a folder has none', async () => {
+    const dir = tempDir()
+    const book = await makeWorkbook(dir)
+    const forms: [string, string, string][] = [
+      ['docs', DOCX, 'a.gladdoc'],
+      ['sheet', book, 'b.gladsheet'],
+    ]
+    for (const [command, from, name] of forms) {
+      const file = join(dir, name)
+      expect((await run(['convert', from, file])).code).toBe(0)
+      expect((await json(command, 'read', file)).detail.fingerprint, name).toMatch(/^[0-9a-f]{16}$/)
+    }
+    const folder = join(dir, 'c.gladdoc')
+    expect((await run(['convert', DOCX, `${folder}/`])).code).toBe(0)
+    expect((await json('docs', 'read', folder)).detail).not.toHaveProperty('fingerprint')
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'setDocumentInfo', title: 'New' }]))
+    expect(
+      await json('docs', 'apply', folder, '--ops', ops, '--fingerprint', '0123456789abcdef'),
+    ).toMatchObject({
+      code: 'invalid_argument',
+      message: 'c.gladdoc is a folder, which has no fingerprint',
+    })
+  })
+
+  it('is an argument of the five MCP tools that edit such a file', async () => {
+    const dir = tempDir()
+    const { file, op } = await KINDS.docs!(dir)
+    const { call, close } = await connected(dir)
+    try {
+      const { fingerprint } = (await call('docs_read', { file })).detail
+      expect((await call('docs_apply', { file, ops: [op], fingerprint })).status).toBe('ok')
+      expect((await call('docs_apply', { file, ops: [op], fingerprint })).code).toBe('stale')
+      const tools = resolveTools(defaultRegistry())
+      for (const kind of Object.keys(KINDS))
+        expect(
+          tools.find((tool) => tool.name === `${kind}_apply`)?.params.map((param) => param.key),
+          kind,
+        ).toContain('fingerprint')
+    } finally {
+      await close()
+    }
   })
 })
 

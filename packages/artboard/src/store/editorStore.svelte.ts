@@ -242,6 +242,7 @@ class EditorStore extends Steps {
     this.future = []
     this.dirty = false
     this.neverSaved = false
+    this.directedByHand.clear()
     this.snapLines = []
     this.standard.changed(true) // a website's standard pages, never in its file
   }
@@ -401,6 +402,13 @@ class EditorStore extends Steps {
     if (opts?.select !== false) this.selection = els.map((e) => e.id)
   }
 
+  /** the index of the page with these elements: the page shown, unless what was chosen for
+   * another one lands late (docs/spec/quality.md, Late results) */
+  pageOf(ids: string[]): number {
+    const has = (page: Page) => ids.some((id) => findElement(page, parseCellId(id)?.tableId ?? id))
+    return has(this.page) ? this.pageIndex : Math.max(this.doc.pages.findIndex(has), 0)
+  }
+
   updateElements(
     ids: string[],
     /** an object for every element, or a function (given the id asked for: a cell's id for a cell) */
@@ -410,9 +418,11 @@ class EditorStore extends Steps {
     const editing = !opts.noHistory && !!this.editingTextId && ids.includes(this.editingTextId)
     const own = !!this.session && ids.includes(this.session)
     const before = this.textStep()
+    // a size the canvas measured is of the page shown; an edit goes to its elements' page
+    const at = opts.noHistory ? this.pageIndex : this.pageOf(ids)
     this.#mutate(
       (d) => {
-        const page = d.pages[this.pageIndex]
+        const page = d.pages[at]
         for (const id of ids) {
           const el = findElement(page, id)
           if (el) {
@@ -487,6 +497,9 @@ class EditorStore extends Steps {
     })
     return true
   }
+
+  /** the text boxes whose direction the user chose: typing no longer turns them */
+  readonly directedByHand = new Set<string>()
 
   /** shrinking text boxes the canvas fits once when they are first shown */
   #fitChecks = new Set<string>()

@@ -81,6 +81,8 @@ export interface EditorConfig {
     skipped: number
     effects?: string[]
     workbooks?: number
+    /** equations and embedded objects of a PowerPoint file that are now pictures in it */
+    pictures?: number
     scaled?: boolean
     flyThroughLosses?: string[]
   }>

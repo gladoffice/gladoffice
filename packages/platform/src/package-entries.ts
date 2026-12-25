@@ -152,8 +152,9 @@ export interface PackageListing {
  * with the format's own reader from its text alone (`gladdocListedEntries`,
  * `gladsheetListedEntries`, `gladListedEntries`; null when they are no package it reads: then
  * nothing is the package's; `PackageOverLimits` thrown when the files its reader reads are over
- * the package's limits by their listed sizes); `refuses`, why its structural checker would refuse the folder as
- * the save leaves it (undefined when it opens).
+ * the package's limits by their listed sizes, and a failed read: a listing is whole or it
+ * failed); `refuses`, why its structural checker would refuse the folder as the save leaves it
+ * (undefined when it opens).
  */
 export interface PackageFormat {
   listedEntries(listing: PackageListing): Promise<ReadonlySet<string> | null>
@@ -246,15 +247,16 @@ async function textEntries(
   listing: PackageListing,
   { mimetype, manifest, isText, later }: CodecFormat,
 ): Promise<Map<string, Uint8Array>> {
-  if (listing.names.includes(manifest)) await assertWithin(listing, [manifest], mimetype)
   let json: object = {}
-  if (listing.names.includes(manifest))
+  if (listing.names.includes(manifest)) {
+    await assertWithin(listing, [manifest], mimetype)
+    const text = new TextDecoder().decode(await listing.read(manifest))
     try {
-      const parsed: unknown = JSON.parse(new TextDecoder().decode(await listing.read(manifest)))
-      if (parsed && typeof parsed === 'object') json = parsed
+      json = Object(JSON.parse(text))
     } catch {
       // a manifest that does not parse names nothing; the check says why
     }
+  }
   const reads = readerReads(mimetype, json)
   const first = listing.names.filter((path) => reads(path) && !later?.test.test(path))
   // only what is read is held to the limits here: a medium, read never, is held to them only

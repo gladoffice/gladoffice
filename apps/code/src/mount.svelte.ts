@@ -185,7 +185,7 @@ export async function mountEditor(
     lang: context.lang,
     strings,
     /** quick access's Save: an edit no save holds yet (docs/spec/shell.md, Quick access) */
-    unsaved: false,
+    unsaved: !!context.unsaved,
     /** a failed export (docs/spec/quality.md, Bug reports): until the next edit or export */
     failure: null as { message: string; error: unknown } | null,
     onEdit(before: EditorState) {

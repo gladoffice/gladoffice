@@ -9,7 +9,7 @@ The domain: `sheet` (.xlsx, and .gladsheet, a workbook kept in git as text files
 
 ## Commands
 
-- `gladoffice create --type xlsx --from <data.csv | table.json> [--header] [--decimal ,] --out <path>`: New workbook from CSV or a 2-D array / `{sheets:[{name,rows}]}`; `"=..."` cells are formulas; `--header` freezes row 1 and filters the range
+- `gladoffice create --type xlsx --from <data.csv | table.json> [--header] [--decimal ,] --out <path>`: New workbook from CSV or a 2-D array / `{sheets:[{name,rows}]}`; `"=..."` cells are formulas, a `{"date":"2026-01-15"}` cell is a date (a date as text stays text); `--header` freezes row 1 and filters the range
 - `gladoffice sheet read <xlsx> [--sheet name] [--range A1:D20] [--cols A,C:E] [--max-rows n] [--where formula|error|empty|number|text] [--stats] [--formats]` / `gladoffice sheet apply <xlsx> --ops <file> | --cells <file>` / `gladoffice sheet check <xlsx>`: Read a range plus `features` (panes, filter, charts, pictures and shapes, tables, rule counts for the sheet; merges and links in the range; `--formats` adds cell formats, widths, heights); keep the output small with `--cols`, `--max-rows` (`rowsShown` / `rowsTotal` and a `note` with the `--range` to continue), `--where` (only cells of one kind as `{ref, value, formula}`) or `--stats` (counts, used range and the sheet list, no cells); edit with the workbook DSL or by cell address; `check` lists formula errors, references to missing sheets, broken defined names, chart ranges off the data, `###` columns (with a `setColWidth` suggestion), placeholder text, stray text in numeric columns (`mixed_types`), numbers stored as text (`text_numbers`) and existing rules
 
 ## Which command

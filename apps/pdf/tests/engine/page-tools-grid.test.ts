@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest';
-import { addDisplayedText, firstCharacterBox } from './helpers/page-tools';
+import { addDisplayedText, firstCharacterBox, sharedPicture } from './helpers/page-tools';
+import { get } from '@/engine/pdfdoc/compact';
 import { createGridSplit } from '@/engine/pdfdoc/page-tools-grid';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { createBlankDocument } from '@/engine/pdfium/create';
@@ -122,6 +123,14 @@ it('PDF grid split maps rotated offset crop boxes without losing vector text', a
   } finally {
     source.dispose();
   }
+});
+
+it('PDF grid split keeps one copy of a picture that several pages share', async () => {
+  const output = await PdfDocument.open(await createGridSplit(sharedPicture(), 4));
+  const pdf = output.readForCopy();
+  expect(output.pageCount).toBe(12);
+  expect(pdf.numbers.filter((num) => get(pdf.object(num).value, 'ColorSpace'))).toHaveLength(1);
+  output.dispose();
 });
 
 it('PDF grid split preserves selected button appearances and excludes hidden widgets', async () => {

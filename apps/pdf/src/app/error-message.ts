@@ -19,6 +19,7 @@ export function errorMessage(error: unknown): string {
   if (isPdfError(error, 'NAME_TAKEN'))
     return t('forms.nameTaken', { name: error.detail as string });
   if (isPdfError(error, 'NAME_DOT')) return t('forms.nameDot');
+  if (isPdfError(error, 'WRONG_PASSWORD')) return t('dialogs.password.wrong');
   console.error(error);
   return t('dialogs.error.unexpected');
 }

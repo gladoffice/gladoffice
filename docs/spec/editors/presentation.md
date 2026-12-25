@@ -107,7 +107,15 @@ video sizes`.
     `a design keeps its remembered page strip after a deck opens`);
   - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable on its
     top edge (Resizable panes) and collapsible; notes are `Page.notes` (plain text) and
-    travel in `.glad`;
+    travel in `.glad`. While a text is typed and at most 560 px of the window's height
+    can be seen (a phone with its keyboard open, or on its side) the notes and a phone's slide
+    strip, status bar and panel tabs make room for the slide (a design's page strip too), and
+    the editor ends where the keyboard begins. iOS and
+    Android lay the keyboard over the page without a change of the window's height, so what is
+    seen comes from the visual viewport of the page that holds the editor's frame, as the
+    frame's own never changes (`components/seen.svelte.ts`; the frame's own where that page is
+    of another origin) (`typing on a phone with its keyboard open hides the slide strip and the notes`,
+    `packages/artboard/src/components/canvas/habits-text.test.ts`);
   - the asset panels (templates, elements, text…) stay on the far left, closed when a
     deck opens;
   - Present shows the notes in a presenter view: current and next slide, notes, slide
@@ -386,7 +394,7 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     (`packages/pptx-artboard/tests/import.test.ts`), `a long PowerPoint import shows the
 slide it is on over the loading screen` (`packages/artboard/src/mount.test.ts`).
   - Every slide reads its layout and master again (placeholders, text styles, decoration
-    shapes). Within one import, export or `openPptx`, the engine parses each such part once
+    shapes). Within one import, export, save or `openPptx`, the engine parses each such part once
     (`withParseMemo`, `packages/pptx-engine/src/glad/parse-memo.ts`, a GladOffice addition) and
     drops the trees when it ends: the akoka template, whose master carries large custom
     geometry, imported in 23 s and exported in 51 s at load 28, now 6.5 s and 6.1 s at load
@@ -467,8 +475,11 @@ converter`, `a .ppt edited and saved stays a .ppt and reopens with the edit`.
     unchanged package as `.pptx`. A `.pptm` also lists `.pptx`, written without the VBA
     project (`dropMacros`), with the macros notice when the deck holds macros; `.ppt` and
     `.odp` then add the macros caution, and Export › Project file (.glad) says the macros
-    are not saved ([conversions.md](../conversions.md), 11). Acceptance: `a PowerPoint tab and Save As keep the
-extension of its own file`, `a ppsx keeps its slideshow type when edited`,
+    are not saved ([conversions.md](../conversions.md), 11). Export › PowerPoint of a slide show
+    (`.ppsx`, `.ppsm`) is a presentation: its main part takes the presentation's content type.
+    Acceptance: `a PowerPoint tab and Save As keep the
+extension of its own file`, `a ppsx keeps its slideshow type when edited`, `a slide show exported
+as PowerPoint is a presentation`,
     `Save as type offers .ppt and .odp only when the converter can
 write them`, `saving as .ppt converts the deck and later saves keep .ppt`, `a .ppt
 saved as .pptx keeps saving .pptx`, `a deck saved as .ppt reopens as a .ppt that keeps saving

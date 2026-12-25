@@ -186,6 +186,8 @@ export default {
     'Sebaik sahaja anda membenarkan alat seperti itu, ia membaca tanpa bertanya kepada anda lagi. Itu termasuk dua senarai. Tab anda yang terbuka dalam GladOffice: nama dan jenis setiap satu, sama ada ia mempunyai perubahan yang belum disimpan, format yang boleh digunakan untuk menyimpannya, dan apa yang sedang dimainkannya. Fail terkini anda: nama, jenis, saiz dan tarikh perubahan terakhir setiap satu, sama ada anda menandakannya dengan bintang, dan sama ada ia terbuka. Senarai itu tidak mengandungi apa-apa daripada kandungan fail.',
   extensionOpenCheck:
     'Atur cara pada komputer anda yang menamakan fail dengan laluan penuhnya boleh mengetahui, tanpa bertanya kepada anda, sama ada fail itu dibuka dalam GladOffice dan mempunyai perubahan yang belum disimpan. Ini menghalangnya daripada menulis ganti kerja anda.',
+  extensionLimitedUse:
+    'Penggunaan maklumat oleh GladOffice Bridge mematuhi Dasar Data Pengguna Chrome Web Store, termasuk keperluan Penggunaan Terhad (Limited Use).',
   desktopHeading: 'Apl desktop dan mudah alih, baris perintah',
   desktopText:
     'Apl desktop dan mudah alih serta alat baris perintah tidak mengumpulkan sebarang data. Dalam apl, AI berfungsi seperti yang diterangkan di atas, kecuali permintaan dihantar daripada apl, bukannya pelayar. Kunci yang anda pilih untuk disimpan disimpan dalam storan selamat sistem. Apl desktop menyemak keluaran baharu kira-kira sekali sehari di GitHub, tempat keluaran diterbitkan. Apl tidak menghantar sebarang pengecam selain nombor versinya. Dalam Kemas kini dan storan, anda boleh memilih untuk menerima pemberitahuan terlebih dahulu atau tidak menyemak langsung. Alat baris perintah tidak membuat sebarang permintaan rangkaian dengan sendirinya.',

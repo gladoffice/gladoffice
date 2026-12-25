@@ -155,7 +155,7 @@ describe('a PowerPoint equation box', () => {
     const { saved, slide } = await edited((el) => (el.opacity = 0.5))
     expect(slide).not.toContain('m:oMath')
     expect(saved.notice).toEqual([{ page: 0, kind: 'equation', element: 'Maths' }])
-    expect(exportLosses(saved.notice).lost).toEqual([{ slide: 1, kind: 'equation' }])
+    expect(exportLosses(saved.notice)).toMatchObject({ lost: [], pictures: 1 })
   })
 
   it('a copied equation box is a picture in PowerPoint, and the save says so', async () => {

@@ -276,12 +276,16 @@ export default {
   lossArtboardsMoved:
     'Al recortar, girar, voltear o cambiar el tamaño de la imagen se eliminan las mesas de trabajo.',
   lossGuides: 'guías',
+  lossGuidesMoved:
+    'Al recortar, girar, voltear o cambiar el tamaño de la imagen se eliminan las guías.',
   lossChannels: 'canales alfa',
   lossPaths: 'trazados guardados',
   lossComps: 'composiciones de capas',
   lossGeo: 'la posición en el mapa (GeoTIFF)',
   lossMotion: 'el vídeo de la foto en movimiento',
   lossUndrawn: 'La imagen se muestra sin esto, pero al guardar como PSD se conserva: {items}.',
+  lossTextSettings:
+    'Este texto ha perdido los ajustes de Photoshop que este editor no tiene, como el espaciado entre letras, el interlineado y la alineación. Al deshacer se recuperan.',
   lossHdr:
     'Al guardar se omite el mapa de ganancia HDR, así que la foto se ve menos luminosa en una pantalla HDR.',
   restoredFlat:

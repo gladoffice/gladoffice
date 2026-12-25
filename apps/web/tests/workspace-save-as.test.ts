@@ -358,6 +358,47 @@ const audioFormats: SaveFormat[] = [
   },
 ]
 
+/** what Audio's editor sends once more than one track holds sound: a sound file is a copy */
+const tracksFormats = audioFormats.map((format) =>
+  format.project ? format : { ...format, export: true as const },
+)
+
+it('Save of a sound with more than one track asks for the project first, and a sound file leaves the tab unsaved', async () => {
+  const wav: OfficeFile = { ...source, id: 'take', name: 'Take.wav', mimeType: 'audio/wav' }
+  const tab = await mounted(wav, 'audio')
+  save.mockImplementation(async (options) => {
+    const type = options?.format ?? 'wav'
+    return { ...wav, name: `Take.${type}`, bytes: Uint8Array.from([type.length]) }
+  })
+  contexts[0]!.onSaveFormats!(audioFormats)
+  contexts[0]!.onEdit!(1)
+  // one track: Save writes the WAV as before
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.askSaveFormat).not.toHaveBeenCalled()
+  expect(tab.dirty).toBe(false)
+  // a second track
+  contexts[0]!.onSaveFormats!(tracksFormats)
+  contexts[0]!.onEdit!(2)
+  f.askSaveFormat.mockResolvedValueOnce(tab.saveFormats![0])
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect((f.askSaveFormat.mock.calls[0] as unknown[])[2]).toMatchObject({ id: 'gladaudio' })
+  expect(tab.file).toMatchObject({ id: 'take', name: 'Take.wav' })
+  expect(tab.dirty).toBe(true)
+  // the project holds it all
+  f.askSaveFormat.mockResolvedValueOnce(tab.saveFormats!.find((entry) => entry.project))
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(tab.file?.name).toBe('Take.gladaudio')
+  expect(tab.dirty).toBe(false)
+})
+
+it('Duplicate and an outside tool take a sound with more than one track as its project', async () => {
+  const tab = await mounted({ ...source, name: 'Take.wav', mimeType: 'audio/wav' }, 'audio')
+  contexts[0]!.onSaveFormats!(tracksFormats)
+  expect(workspace.currentTabFormat(tab)?.id).toBe('gladaudio')
+  await workspace.duplicateTab(tab)
+  expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ format: 'gladaudio' }))
+})
+
 /** the first bytes of a `.gladaudio` package: a ZIP whose first entry is its stored `mimetype` */
 function audioProjectBytes(): Uint8Array {
   const name = new TextEncoder().encode('mimetype')

@@ -109,6 +109,21 @@ it('PDF host installs stable reading identity before load and copies it on Save 
   expect(readReadingPosition('saved-as-id', 1)?.fraction).toBe(0.4);
   expect((await handle!.save({ background: true })).id).toBe('saved-as-id');
 });
+it('PDF save copies the file once, for the shell, which may give its copy away', async () => {
+  await open();
+  const { bytes } = documentStore.getState().file!;
+  const kept = Uint8Array.from(bytes);
+  const copy = vi.spyOn(Uint8Array.prototype, 'slice');
+  const file = await handle!.save();
+  const copies = copy.mock.contexts.filter((from) => from === bytes).length;
+  copy.mockRestore();
+  expect(copies).toBe(1);
+  file.bytes.fill(0);
+  const opened = documentStore.getState().doc;
+  saved({ ...file, bytes: kept.slice() });
+  await waitFor(() => expect(documentStore.getState().doc === opened).toBe(false));
+  expect(documentStore.getState().file!.bytes).toEqual(kept);
+});
 it('PDF user save cancellation occurs before XFA serialization and preserves dirty state', async () => {
   const context = await open(xfaBytes());
   expect(xfaWarningStore.getState().state?.kind).toBe('open');

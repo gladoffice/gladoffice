@@ -676,7 +676,9 @@ video becomes a Music clip at the playhead`).
     `setAudioClip`, `removeAudioClip` use the pure `addClip`, `updateClip`, `removeClip` of
     `video/clips.ts`, which fit a clip to the limits: at least 100 ms, never past 30
     minutes, fades within the clip). A clip that cannot be added says why inline
-    (over 50 MB, the 65th clip, not decodable audio, no room before 30 minutes).
+    (over 50 MB, the 65th clip, not decodable audio, no room before 30 minutes); a menu or
+    picker whose code cannot load is an error toast, and the next `+` tries again (`an audio
+lane’s + whose picker or menu cannot load says so and closes`, `dialog-load-failure.test.ts`).
   - Music: the background music picker in its clip mode (`onclip`): the same library,
     preview, upload, trim, fades, volume and loop; Apply adds the trimmed, faded MP3 as a
     Music clip with the library piece's id. **A music clip ends with the video** (owner

@@ -9,6 +9,7 @@
  */
 import { namedActionOf } from './named-action'
 import { XMLParser } from './glad/parse-memo'
+import { outlineOver } from './glad/style-outline'
 import { layoutHierTree, parseHierConstraints } from './dgm-hier'
 import { scanSlide, type SpElement } from './scan'
 import { ommlToText } from './omml-text'
@@ -653,7 +654,7 @@ function parseSpShape(
       }
     }
     // explicit <a:ln><a:noFill/> (stroke === null) wins over the lnRef template
-    if (stroke === undefined) stroke = styleRefStroke(node, ctx)
+    if (stroke !== null) stroke = styleRefStroke(node, ctx) ?? stroke
     const effectRef = style['a:effectRef']
     const effectIdx = parseInt(String(effectRef?.['@_idx'] ?? '0'), 10) || 0
     const es =
@@ -736,8 +737,9 @@ function styleRefStroke(node: any, ctx: ParseContext): Stroke | undefined {
   if (idx <= 0) return undefined
   const phClr = resolveColorNode(ref, ctx)
   const tpl = ctx.theme?.lnStyles?.[idx - 1]
+  const ln = outlineOver(tpl?.['a:ln'], node['p:spPr']?.['a:ln'])
   return (
-    (tpl ? parseStroke(tpl, { ...ctx, phClr }) : undefined) ??
+    parseStroke(ln, { ...ctx, phClr }, phClr) ??
     (phClr ? { fill: { type: 'solid', color: phClr }, width: 12700 } : undefined)
   )
 }
@@ -831,8 +833,8 @@ function parseConnector(node: any, anchor: ByteAnchor, ctx: ParseContext): TextE
   const stroke =
     explicitStroke === null
       ? undefined
-      : (explicitStroke ??
-        refStroke ??
+      : (refStroke ??
+        explicitStroke ??
         ({ fill: { type: 'solid', color: fallback }, width: 12700 } satisfies Stroke))
   // Attachment <a:stCxn>/<a:endCxn>: target shape cNvPr id + connection point index (for move-following)
   const cxnPr = nvCxn?.['p:cNvCxnSpPr']

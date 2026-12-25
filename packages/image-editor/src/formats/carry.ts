@@ -9,6 +9,7 @@ import { zlibSync } from 'fflate'
 import { latin1 as text, tiffAt, viewOf } from './ifd'
 import type { SaveOptions } from './save-options'
 import { ICC_ID, isRgbProfile, jpegParts, tiffPage, XMP_ID } from './losses'
+import { dropKeywords, iptcWithout, withoutPeople } from './people'
 import { pngParts, withChunksAfterHead, withPngChunks } from './png-info'
 
 /** a TIFF tag: its number, its field type and its bytes, or its numbers (SHORT and RATIONAL) */
@@ -48,12 +49,29 @@ const [IPTC, ICC, PSD_EXIF, PSD_XMP] = [1028, 1039, 1058, 1060]
 /** the grid and guides; a PSD's settings: its resolution, light angle and altitude, and pixel shape */
 const GRID = 1032
 const PSD_SETTINGS = [1005, 1037, 1049, 1064, GRID]
+/** the guides again with their colours, and their ids */
+const PSD_GUIDES = [1092, 1097]
+
+/** where the subject is in the picture, in its pixels: EXIF's SubjectArea and SubjectLocation */
+const SUBJECT = [0x9214, 0xa214]
+
+/** the EXIF's orientation, 1 for none */
+function orientationOf(block: Uint8Array | undefined): number {
+  const head = block && tiffAt(block, 0)
+  return head?.tiff.nums(head.tiff.ifd(head.first)?.entries.get(0x112))[0] ?? 1
+}
 
 /**
  * the EXIF block for an upright picture, without its thumbnail (the picture before the edit);
- * `converted` samples are sRGB, whatever the camera wrote
+ * `converted` samples are sRGB, whatever the camera wrote; a `moved` picture has its subject
+ * elsewhere; no keyword names one of `gone`
  */
-function uprightExif(block: Uint8Array, converted: boolean): Uint8Array | undefined {
+function uprightExif(
+  block: Uint8Array,
+  converted: boolean,
+  moved: boolean,
+  gone: ReadonlySet<string>,
+): Uint8Array | undefined {
   const b = block.slice()
   const head = tiffAt(b, 0)
   const main = head?.tiff.ifd(head.first)
@@ -61,6 +79,8 @@ function uprightExif(block: Uint8Array, converted: boolean): Uint8Array | undefi
   const { tiff, first } = head
   const orientation = main.entries.get(0x112)
   if (orientation) viewOf(b).setUint16(orientation.at, 1, tiff.le)
+  const keywords = main.entries.get(0x9c9e)
+  if (keywords) dropKeywords(b.subarray(keywords.at, keywords.at + keywords.count), gone)
   const thumbnail = main.next ? tiff.ifd(main.next) : null
   // the offset and the length of the thumbnail: a JPEG's, or an uncompressed one's strips
   for (const [offsets, lengths] of [
@@ -73,6 +93,17 @@ function uprightExif(block: Uint8Array, converted: boolean): Uint8Array | undefi
   }
   const next = first + 2 + tiff.u16(first) * 12
   b.fill(0, next, next + 4)
+  const at = tiff.nums(main.entries.get(0x8769))[0]
+  if (moved && at && tiff.ifd(at))
+    for (const tag of SUBJECT) {
+      const end = at + 2 + tiff.u16(at) * 12
+      let entry = at + 2
+      while (entry < end && tiff.u16(entry) !== tag) entry += 12
+      if (entry === end) continue
+      // the later entries and the next directory's offset move up
+      b.copyWithin(entry, entry + 12, end + 4)
+      viewOf(b).setUint16(at, tiff.u16(at) - 1, tiff.le)
+    }
   if (!converted) return b
   const sub = (entries: typeof main.entries | undefined, tag: number) => {
     const at = tiff.nums(entries?.get(tag))[0]
@@ -93,9 +124,8 @@ function uprightExif(block: Uint8Array, converted: boolean): Uint8Array | undefi
  * nor what repeats the picture's layers, which an edit may have taken out: the words of Photoshop's
  * type layers, its log of the edits, the files and documents placed in it
  */
-function uprightXmp(packet: Uint8Array): Uint8Array {
-  const xml = new TextDecoder().decode(packet)
-  const out = xml
+const uprightXmp = (xml: string): string =>
+  xml
     .replace(/(tiff:Orientation(?:=["']|>))\d/g, (_, name: string) => `${name}1`)
     .replace(
       /<((?:xmp|xap):(?:Thumbnails|PageInfo)|(?:xmp|xap)MM:(?:Ingredients|Manifest|Pantry)|photoshop:(?:TextLayers|DocumentAncestors|History)|Container:Directory)\b[^>]*>[\s\S]*?<\/\1>/g,
@@ -107,8 +137,6 @@ function uprightXmp(packet: Uint8Array): Uint8Array {
       '',
     )
     .replace(/<rdf:Description rdf:about="" xmlns:gladoffice="[^"]*"><\/rdf:Description>/g, '')
-  return out === xml ? packet : new TextEncoder().encode(out)
-}
 
 /** the image resources in `b` from `at` to `end`: the data of each by its number */
 function resourcesIn(b: Uint8Array, at: number, end: number): Map<number, Uint8Array> {
@@ -140,23 +168,25 @@ function psdResources(b: Uint8Array) {
   return { start, end, all: resourcesIn(b, start, end) }
 }
 
-function partsOf(b: Uint8Array, raw: boolean): Parts {
+/** `placed`: the picture lies where it did in the file, so a PSD's guides do too */
+function partsOf(b: Uint8Array, raw: boolean, placed: boolean): Parts {
   if (isPng(b)) {
     const { icc, ...parts } = pngParts(b)
     return raw ? { ...parts, icc } : { ...parts, converted: !!icc }
   }
   if (isPsd(b)) {
     const { all } = psdResources(b)
+    const ids = [...PSD_SETTINGS, ...(placed ? PSD_GUIDES : [])]
     return {
       exif: all.get(PSD_EXIF),
       xmp: all.get(PSD_XMP),
       iptc: all.get(IPTC),
       icc: all.get(ICC),
-      settings: PSD_SETTINGS.flatMap((id): [number, Uint8Array][] => {
+      settings: ids.flatMap((id): [number, Uint8Array][] => {
         const data = all.get(id)
-        // the grid without the guides, whose places an edit moves
+        const guideless = id === GRID && !placed
         return data
-          ? [[id, id === GRID ? concat([data.subarray(0, 12), new Uint8Array(4)]) : data]]
+          ? [[id, guideless ? concat([data.subarray(0, 12), new Uint8Array(4)]) : data]]
           : []
       }),
     }
@@ -405,22 +435,37 @@ export function ownParts(b: Uint8Array): OwnParts | undefined {
  * holds beside it: EXIF, XMP and IPTC for an upright picture, and an RGB profile where the samples
  * are still the source's (`raw`: a PNG's too, as the command line reads it). The bytes
  * themselves when there is nothing to carry, the format has no room for it, or the source's
- * parts are damaged: a picture that opened always saves.
+ * parts are damaged: a picture that opened always saves. `moved`: `PictureDoc.moved`.
  */
-export function carried(bytes: Uint8Array, source: Uint8Array, raw = false): Uint8Array {
+export function carried(
+  bytes: Uint8Array,
+  source: Uint8Array,
+  raw = false,
+  moved = false,
+): Uint8Array {
   try {
-    return withParts(bytes, partsOf(source, raw))
+    // a PSD's height and width
+    const placed = !moved && text(bytes, 14, 22) === text(source, 14, 22)
+    return withParts(bytes, partsOf(source, raw, placed), moved)
   } catch (error) {
     if (error instanceof RangeError) return bytes
     throw error
   }
 }
 
-function withParts(bytes: Uint8Array, parts: Parts): Uint8Array {
+function withParts(bytes: Uint8Array, parts: Parts, moved: boolean): Uint8Array {
   const icc = parts.icc && isRgbProfile(parts.icc) ? parts.icc : undefined
-  const exif = parts.exif && uprightExif(parts.exif, !!parts.converted)
-  const xmp = parts.xmp && uprightXmp(parts.xmp)
-  const { iptc, settings, density, tags = [] } = parts
+  const packet = new TextDecoder().decode(parts.xmp)
+  // one of the people marked in it may be cut out
+  const { xml, names } = moved ? withoutPeople(packet) : { xml: packet, names: new Set<string>() }
+  const turned = moved || orientationOf(parts.exif) > 1
+  const upright = uprightXmp(
+    turned ? xml.replace(/<(exif:Subject(?:Area|Location))>[\s\S]*?<\/\1>/g, '') : xml,
+  )
+  const xmp = upright === packet ? parts.xmp : new TextEncoder().encode(upright)
+  const exif = parts.exif && uprightExif(parts.exif, !!parts.converted, turned, names)
+  const iptc = parts.iptc && iptcWithout(parts.iptc, names)
+  const { settings, density, tags = [] } = parts
   if (tiffAt(bytes, 0)) {
     if (xmp) tags.push([XMP_TAG, 1, xmp])
     if (iptc) tags.push([IPTC_TAG, 7, iptc])

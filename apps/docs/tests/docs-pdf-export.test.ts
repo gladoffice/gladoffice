@@ -32,7 +32,12 @@ import {
   sheetPoints,
 } from '../src/web/pdf-export/sheets'
 import { documentRules, pageCss, pagePictures, selectorKeys } from '@gladoffice/pdf-text/page-svg'
-import { isStrutFace, pictureFace, pictureFaces } from '../src/web/pdf-export/picture-fonts'
+import {
+  isStrutFace,
+  pictureFace,
+  pictureFaces,
+  pictureFontCss,
+} from '../src/web/pdf-export/picture-fonts'
 import { ommlToMathML } from '@gladoffice/math-latex'
 import { HIDDEN_TEXT } from '@gladoffice/pdf-text'
 import { serveOwnOrigin, weightClass } from '../../../packages/fonts/tests/helpers'
@@ -158,6 +163,42 @@ describe('Docs PDF fonts from sfntBytes', { timeout: 60_000 }, () => {
       (face) => face.url === prepared.fonts.cjk[0]!.url,
     )
     expect((cjk as ExportFace).substitutes).toBe('SimSun')
+  })
+
+  it('Arabic, Hindi, Thai and Korean have faces that draw them, bold ones for bold text; Latin asks for none', async () => {
+    const requested = serveOwnOrigin()
+    const latin = await exportFonts(
+      [sheetWith(`'Calibri',sans-serif`, 'Total 25% שלום').sheet],
+      ['Calibri'],
+    )
+    expect(latin.bytes.size).toBe(0)
+    expect(requested).toEqual([])
+    for (const [text, family] of [
+      ['شكرًا، ١٢٣', 'Noto Sans Arabic'],
+      ['शिक्षा।', 'Noto Sans Devanagari'],
+      ['ปั๊มน้ำ฿', 'Noto Sans Thai'],
+      ['서울', 'Noto Sans KR'],
+    ] as const)
+      for (const weight of ['400', '700']) {
+        const { sheet } = sheetWith(`'Calibri','Carlito GO',sans-serif`, text)
+        const span = sheet.querySelector('span')!
+        span.style.fontWeight = weight
+        const prepared = await exportFonts([sheet], ['Calibri'])
+        const faces = faceChooser(prepared.fonts)(getComputedStyle(span)) as ExportFace[]
+        const own = faces.filter((face) => prepared.bytes.has(face.url))
+        // after the metric-compatible faces, which draw the Latin words and the digits
+        expect(faces[0]!.url).toMatch(/Carlito/)
+        const drawn = own.flatMap((face) => {
+          const bytes = prepared.bytes.get(face.url)!
+          expect(familyOf(bytes)).toContain(family)
+          expect(face).toMatchObject({ bold: weight === '700', italic: false })
+          expect(weightClass(bytes)).toBe(Number(weight))
+          expect(face.substitutes).toBeUndefined()
+          const font = fontkit.create(bytes)
+          return [...text].filter((c) => font.hasGlyphForCodePoint(c.codePointAt(0)!))
+        })
+        expect(new Set(drawn), `${family} ${weight}`).toEqual(new Set(text))
+      }
   })
 
   it('the CJK fallback is cut once for the PDF text and the page pictures', async () => {
@@ -530,6 +571,21 @@ describe('Docs PDF copy fonts', () => {
     }
   })
 
+  it('the PDF copies wait once for a face that never settles', async () => {
+    const stuck = { status: 'loading', loaded: new Promise(() => {}) } as unknown as FontFace
+    const late = new Set<FontFace>()
+    vi.useFakeTimers()
+    try {
+      const first = facesLoaded(stuckDocument([stuck]), 10_000, late)
+      await vi.advanceTimersByTimeAsync(10_000)
+      await first
+      // the next page: no timer has to pass
+      await facesLoaded(stuckDocument([stuck]), 10_000, late)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('the PDF copy stops waiting for a face that never settles', async () => {
     const stuck = { status: 'loading', loaded: new Promise(() => {}) } as unknown as FontFace
     const started = Date.now()
@@ -613,6 +669,41 @@ describe('Docs PDF equations', () => {
     expect(sources).toEqual([
       { src: 'url(data:font/ttf;base64,AAEAAA==) format("truetype")', range: 'U+4e2d,U+6587' },
     ])
+  })
+
+  // docs/spec/docs-pdf-export.md, Faces: a line takes its height from the first face with a space
+  it("a page picture's CJK subsets claim only the characters of the page's own rule", async () => {
+    class FontFaceRule {
+      style: unknown
+      constructor(css: Record<string, string>) {
+        this.style = Object.assign(Object.keys(css), {
+          getPropertyValue: (name: string) => css[name] ?? '',
+        })
+      }
+    }
+    vi.stubGlobal('CSSFontFaceRule', FontFaceRule)
+    vi.stubGlobal('CSSGroupingRule', class {})
+    const src = 'url("/fonts/notosanssc/0049f7154dcc3fa0.woff2") format("woff2")'
+    const rule = (range: Record<string, string>) =>
+      new FontFaceRule({ 'font-family': '"Noto Sans CJK GO"', src, ...range })
+    const sheet = document.createElement('div')
+    sheet.innerHTML = '<p style="font-family: Mangal, \'Noto Sans CJK GO\'">a 中</p>'
+    document.body.append(sheet)
+    const css = async (range: Record<string, string>) => {
+      vi.spyOn(document, 'styleSheets', 'get').mockReturnValue([
+        { cssRules: [rule(range)] },
+      ] as never)
+      const woff2 = new Uint8Array([0x77, 0x4f, 0x46, 0x32])
+      return pictureFontCss(
+        [sheet],
+        async () => ({ bytes: woff2, has: () => true, baseline: 0.8 }),
+        { subset: vi.fn() },
+        async (text) => [{ bytes: new Uint8Array([0, 1, 0, 0]), text }],
+      )
+    }
+    const cjkOnly = await css({ 'unicode-range': 'U+4E00-9FFF' })
+    expect(/unicode-range:([^;}]*)/.exec(cjkOnly)?.[1]).toBe('U+4e2d')
+    expect(await css({})).toMatch(/unicode-range:[^;}]*U\+20,/)
   })
 
   // text that stays in the picture (vertical text) keeps the face it was laid out in

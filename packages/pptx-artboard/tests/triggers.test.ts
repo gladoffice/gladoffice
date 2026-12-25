@@ -167,9 +167,12 @@ describe('effects started by a click on an object in PowerPoint', () => {
     el('title').x += 40
     const moved = await savePptxOnto(doc, base)
     expect(sequences(slide(moved.bytes))).toEqual(sequences(slide(bytes)))
-    // the object and the shape it shows get new ids
+    // so do the object and the shape it shows, recoloured: they stay the same shapes
     el('q1').color = '#123456'
     el('a2').color = '#123456'
+    const recoloured = await savePptxOnto(doc, base)
+    expect(sequences(slide(recoloured.bytes))).toEqual(sequences(slide(bytes)))
+    el('a2').animation!.duration = 1250
     const saved = await savePptxOnto(doc, base)
     await valid(saved.bytes)
     expect(saved.notice).toEqual([])
@@ -282,6 +285,8 @@ describe('effects started by a click on an object in PowerPoint', () => {
     const { doc, base, el } = await opened(inTwoVersions)
     expect(played(doc)).toEqual(PLAYED)
     el('a2').color = '#123456'
+    expect(sequences(slide((await savePptxOnto(doc, base)).bytes))).toHaveLength(4)
+    el('a2').animation!.duration = 1250
     const saved = await savePptxOnto(doc, base)
     await valid(saved.bytes)
     expect(played((await importPptx(saved.bytes)).doc)).toEqual(PLAYED)

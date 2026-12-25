@@ -307,6 +307,22 @@ describe('text highlight', () => {
     expect(runs.find((r) => r.text === 'this')).toMatchObject({ highlight: '#ffff00' })
     expect(runs.find((r) => r.text.startsWith('Mark'))!.highlight).toBeUndefined()
   })
+
+  it("a text box's Highlight is written on its runs, a run's own over it", async () => {
+    const { createDocument, createText, styleRange } = await import('@gladoffice/artboard/model')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Highlight' })
+    const el = createText({ text: 'Mark this word', backgroundColor: '#ffff00' })
+    styleRange(el, 5, 9, { highlight: '#00ff00' })
+    doc.pages[0]!.elements.push(el)
+    const { bytes } = await exportPptx(doc)
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements[0] as TextElement
+    const runs = back.paragraphs![0]!.runs
+    expect(runs.map((r) => [r.text, r.highlight])).toEqual([
+      ['Mark ', '#ffff00'],
+      ['this', '#00ff00'],
+      [' word', '#ffff00'],
+    ])
+  })
 })
 
 describe('text direction and columns', () => {
@@ -394,14 +410,21 @@ describe('date fields', () => {
         box.x += 10
         const saved = await savePptxOnto(opened.doc, { bytes, source: opened.source, snapshot })
         const expected = now.toLocaleString(undefined, options)
-        expect(withPageNumber(box, 1).text, fieldType).toBe(expected)
-        const reimported = (await importPptx(saved.bytes)).doc.pages[0]!.elements[0] as TextElement
-        expect(reimported, fieldType).toMatchObject({ fieldType, text: expected })
-        const shape = (await openPptx(saved.bytes)).deck.slides[0]!.elements[0] as PptxText
-        expect(shape.text!.paragraphs[0]!.runs[0], fieldType).toMatchObject({
-          field: fieldType,
-          text: expected,
-        })
+        const exported = await exportPptx(opened.doc)
+        // moved, the field keeps the words PowerPoint left in it; an export writes its own
+        for (const [file, text] of [
+          [saved.bytes, '13:45'],
+          [exported.bytes, expected],
+        ] as const) {
+          const back = (await importPptx(file)).doc.pages[0]!.elements[0] as TextElement
+          expect(back, fieldType).toMatchObject({ fieldType, text })
+          expect(withPageNumber(back, 1).text, fieldType).toBe(expected)
+          const shape = (await openPptx(file)).deck.slides[0]!.elements[0] as PptxText
+          expect(shape.text!.paragraphs[0]!.runs[0], fieldType).toMatchObject({
+            field: fieldType,
+            text,
+          })
+        }
       }
     } finally {
       vi.useRealTimers()
@@ -596,7 +619,9 @@ describe('bullets and numbering', () => {
       expect(p.marker, `numbers ${i}`).toMatchObject({ x, indent, color })
     })
     const b2 = back.find((e) => e.text.startsWith('Edited'))!
-    expect(b2.paragraphs!.map((p) => p.marker?.text)).toEqual(['➤', '✓', '–', 'o', '•', ''])
+    // the picture bullet stays a picture
+    expect(b2.paragraphs!.map((p) => p.marker?.text)).toEqual(['➤', '✓', '–', 'o', '', ''])
+    expect(b2.paragraphs![4]!.marker!.image).toMatch(/^data:image\/png;base64,/)
     expect(b2.paragraphs![0]!.marker).toMatchObject({ color: '#e07a1f', fontSize: 40 })
     expect(b2.paragraphs![1]!.marker).toMatchObject({ color: '#0b7a75' })
     expect(b2.paragraphs![2]!.marker).toMatchObject({ fontFamily: 'Arial', x: 72, indent: 126 })

@@ -159,6 +159,22 @@ export function bookmarksOfPages(list: readonly Bookmark[], pages: readonly numb
   });
 }
 
+/**
+ * Every bookmark of a page that `moved` names opens the page it gives. An outline past the read
+ * limits stays as it is.
+ */
+export function moveBookmarks(doc: PdfDocument, moved: ReadonlyMap<number, number>): void {
+  const { list, complete } = readOutline(doc);
+  if (!complete) return;
+  const follow = (nodes: Bookmark[]): Bookmark[] =>
+    nodes.map((node) => ({
+      ...node,
+      pageIndex: moved.get(node.pageIndex!) ?? node.pageIndex,
+      children: follow(node.children),
+    }));
+  writeBookmarks(doc, follow(list));
+}
+
 /** A GoTo destination pointing at the top of a page (or `y` when given). */
 export function createPageDestination(doc: PdfDocument, pageIndex: number, y?: number): number {
   if (pageIndex < 0 || pageIndex >= doc.pageCount) {
@@ -294,7 +310,7 @@ function settle(
     if (old) moved.push([handles.get(old)!, bm]);
   }
   if (moved.length) {
-    const items = outlineItems(readCanonicalPdf(doc.saveWithoutSecurity()));
+    const items = outlineItems(readCanonicalPdf(doc.save({ withoutSecurity: true, open: true })));
     const held = new Map(handlesUnder(doc).map((bm, i) => [bm, items[i]!]));
     for (const [from, to] of moved) doc.movedBookmarks.set(to, held.get(from)!);
   }

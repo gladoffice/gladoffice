@@ -127,6 +127,8 @@ export default {
   mix: 'Mistura',
   delay: 'Atraso',
   decay: 'Decaimento',
+  labelsGone:
+    '{count, plural, one {# rótulo foi removido} many {# rótulos foram removidos} other {# rótulos foram removidos}} junto com o som: {names}. Desfazer os restaura.',
   tailNote:
     'O efeito termina no fim da seleção. Para ouvir a cauda do efeito, inclua na seleção um trecho de silêncio após o som.',
   highPass: 'Filtro passa-altas',
@@ -151,7 +153,8 @@ export default {
   exportLabels: 'Exportar trechos rotulados',
   labelsExported:
     '{count, plural, one {# trecho rotulado exportado} many {# trechos rotulados exportados} other {# trechos rotulados exportados}}.',
-  labelsNotKept: 'Somente arquivos WAV preservam os rótulos. Este arquivo foi salvo sem eles.',
+  labelsNotKept:
+    'Os rótulos como estão agora não estão neste arquivo. Para mantê-los, salve-o como WAV, FLAC ou projeto .gladaudio.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, one {# som do projeto não é usado por nenhum clipe e será omitido ao salvar novamente.} many {# de sons do projeto não são usados por nenhum clipe e serão omitidos ao salvar novamente.} other {# sons do projeto não são usados por nenhum clipe e serão omitidos ao salvar novamente.}}',

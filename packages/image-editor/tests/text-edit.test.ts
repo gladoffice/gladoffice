@@ -8,10 +8,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { commitTransform, layerAt, startTransform } from '../src/editor/transform'
 import type { EditorState } from '../src/editor/state.svelte'
+import { textFromPsd } from '../src/formats/psd-text'
+import { en as late } from '../src/late/locales/en'
 import {
   commitText,
   editText,
   restyleText,
+  rewarpText,
   textAt,
   textBoxOf,
   type TextSpec,
@@ -250,6 +253,56 @@ describe('a text keeps a transform', () => {
     expect(layerAt(doc, 16, 8)).toBe(1)
     expect(layerAt(doc, 20, 8)).toBe(0)
   })
+
+  const raw = { text: 'Hi', style: { tracking: 200 } }
+  /** 'Hi' as a type layer opened from a PSD, its letters blue: drawn here they are red */
+  async function withPhotoshopText() {
+    const { doc, layer } = await withText()
+    layer.psdKept = { fillOpacity: 0.5, text: raw }
+    const { data } = layer.pixels
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3]) data.set([0, 0, 255], i)
+    const color = () => [...data.subarray((3 * 40 + 3) * 4, (3 * 40 + 3) * 4 + 3)]
+    return { doc, layer, color }
+  }
+
+  it('a scaled Photoshop text keeps its letters as they were drawn', async () => {
+    const { doc, layer, color } = await withPhotoshopText()
+    await transform(doc, (q) => scale(q, 2, 2, [2, 2]))
+    expect(near(layer.text!.transform)).toEqual([2, 0, 0, 2, -2, -2])
+    expect(layer.text!.box).toEqual([2, 2, 18, 10])
+    expect(color()).toEqual([0, 0, 255])
+    // one whose settings show nothing is drawn again, crisp
+    layer.psdKept = { text: { text: 'Hi', style: { tracking: 0, leading: 5, autoLeading: true } } }
+    await transform(doc, (q) => scale(q, 0.5, 0.5, [2, 2]))
+    expect(color()).toEqual([255, 0, 0])
+  })
+
+  it('a Photoshop text opened and closed as it was changes nothing', async () => {
+    const { doc, layer, color } = await withPhotoshopText()
+    const steps = doc.history.steps.length
+    expect(await editText(context(doc), layer, textAt(layer))).toBe(false)
+    expect(doc.history.steps.length).toBe(steps)
+    expect(color()).toEqual([0, 0, 255])
+  })
+
+  it('a Photoshop text drawn again loses its settings, which is told once, and undo brings them back', async () => {
+    const { doc, layer, color } = await withPhotoshopText()
+    const ctx = context(doc)
+    expect(await editText(ctx, layer, { ...textAt(layer), value: 'Ho' })).toBe(true)
+    expect(layer.psdKept).toEqual({ fillOpacity: 0.5 })
+    expect(color()).toEqual([255, 0, 0])
+    expect(await editText(ctx, layer, { ...textAt(layer), value: 'Ha' })).toBe(false)
+    doc.undo()
+    doc.undo()
+    expect(layer.psdKept).toEqual({ fillOpacity: 0.5, text: raw })
+    expect(color()).toEqual([0, 0, 255])
+    doc.redo()
+    expect(layer.psdKept).toEqual({ fillOpacity: 0.5 })
+    doc.undo()
+    expect(await restyleText(ctx, layer, { ...textAt(layer), size: 5 })).toBe(true)
+    doc.undo()
+    expect(await rewarpText(doc, layer, { style: 'arc', bend: 50, h: 0, v: 0 })).toBe(true)
+  })
 })
 
 describe('the Text tool on a text layer', () => {
@@ -330,6 +383,34 @@ describe('the Text tool on a text layer', () => {
     expect(wellColor((await railWells($)).fg)).toBe('#00ff00')
     // the old lettering hides while the box is open
     expect(layer.visible).toBe(false)
+  })
+
+  it('the notice line says what an edited Photoshop text loses', async () => {
+    const { doc, $, layer } = withText()
+    const text = {
+      text: 'Hello',
+      transform: [1, 0, 0, 1, 10, 25],
+      style: { font: { name: 'Georgia' }, fontSize: 16 },
+      paragraphStyle: { justification: 'center' as const },
+    }
+    layer.psdKept = { text }
+    layer.text = { ...textFromPsd(text, layer.pixels)!, box: [10, 10, 30, 20] }
+    const steps = doc.history.steps.length
+    await press('t')
+    await click($('[data-pe-canvas]')!, 15, 15)
+    let box = await found($, '[data-pe-text]', 10_000)
+    // closed as it was opened: no step, nothing to say
+    await fireEvent.keyDown(box, { key: 'Enter', ctrlKey: true })
+    await waitFor(() => expect(layer.visible).toBe(true))
+    await click($('[data-pe-canvas]')!, 15, 15)
+    box = await found($, '[data-pe-text]', 10_000)
+    expect(doc.history.steps.length).toBe(steps)
+    expect($('.pe-notice')!.textContent).toBe('')
+    box.textContent = 'Hello!'
+    await fireEvent.input(box)
+    await fireEvent.keyDown(box, { key: 'Enter', ctrlKey: true })
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe(late.lossTextSettings))
+    expect(layer.text!.spec.value).toContain('!')
   })
 
   it('Escape or an empty text leaves the text layer as it was', async () => {

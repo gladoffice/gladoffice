@@ -218,6 +218,8 @@ export default {
   'dialogs.error.fontDownload':
     'Fon yang diperlukan oleh teks ini tidak dapat dimuatkan. Suntingan tidak digunakan. Sambung ke Internet dan cuba lagi.',
   'dialogs.error.fontCoverage': 'Fon tidak menyokong semua aksara ini. Suntingan tidak digunakan.',
+  'dialogs.error.fontLettersLeftOut':
+    'Tiada fon dapat dimuatkan untuk aksara ini, jadi aksara tersebut ditinggalkan: {characters}',
   'dialogs.error.title': 'Ralat berlaku',
   'dialogs.error.invalidFile': '"{name}" bukan fail PDF yang sah.',
   'dialogs.error.unsupportedSecurity':

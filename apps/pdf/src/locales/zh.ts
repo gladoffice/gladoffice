@@ -214,6 +214,7 @@ export default {
   'dialogs.password.open': '打开',
   'dialogs.error.fontDownload': '无法加载这段文字所需的字体，此次编辑未应用。请连接网络后重试。',
   'dialogs.error.fontCoverage': '字体不支持输入的部分字符，此次编辑未应用。',
+  'dialogs.error.fontLettersLeftOut': '无法为这些字符加载任何字体，因此已将其省略：{characters}',
   'dialogs.error.title': '出了点问题',
   'dialogs.error.invalidFile': '“{name}”不是有效的PDF文件。',
   'dialogs.error.unsupportedSecurity': '“{name}”使用了不受支持的安全处理程序。',

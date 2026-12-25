@@ -7,6 +7,7 @@ export default {
   previousMonth: '前の月',
   nextMonth: '次の月',
   noEvents: '予定はありません',
+  todosLeftOut: 'このファイル内のToDo（表示もエクスポートもされません）: {count}',
   noContacts: '連絡先はありません',
   untitled: '(タイトルなし)',
   allDay: '終日',
