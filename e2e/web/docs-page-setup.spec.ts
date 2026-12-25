@@ -131,7 +131,7 @@ test('the pages show a new section at once and drop it when its break is deleted
   const sheets = frame.locator('.pagination-preview .pv-page')
   await expect(sheets).toHaveCount(2)
   const wide = await sheets.evaluateAll((pages) =>
-    pages.map((sheet) => sheet.offsetWidth > sheet.offsetHeight),
+    (pages as HTMLElement[]).map((sheet) => sheet.offsetWidth > sheet.offsetHeight),
   )
   expect(wide).toEqual([false, true])
   await page.keyboard.press('Escape')

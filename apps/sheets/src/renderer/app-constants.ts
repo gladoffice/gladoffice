@@ -6,7 +6,7 @@
  * and the Home → Cell Styles presets. Extracted from App.tsx verbatim.
  */
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import type { ChartEditData } from './WorkbookVisuals'
+import type { ChartEditData } from './panel-models'
 import type { Lang } from '@gladoffice/i18n'
 import { translateSheets } from './i18n/strings'
 
