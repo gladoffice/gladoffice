@@ -3,7 +3,13 @@
 // the save writes and in what the editor keeps beside them, one Undo takes back and one Redo
 // brings again. Each edit goes the person's own way and is judged by the file that Save writes.
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CommandType, ICommandService, IUndoRedoService, sequenceExecute } from '@univerjs/core'
+import {
+  CommandType,
+  ICommandService,
+  IUndoRedoService,
+  sequenceExecute,
+  type IStyleData,
+} from '@univerjs/core'
 import { FUniver } from '@univerjs/core/lib/facade'
 import { getMoveRangeCommandMutations } from '@univerjs/sheets'
 import { SheetsFilterService } from '@univerjs/sheets-filter'
@@ -267,6 +273,47 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
     await redo()
     expect(entry()).toMatchObject({ styleReset: true, style: { numberFormat: 'General' } })
   })
+
+  it.each<[string, ...(IStyleData | null)[]]>([
+    ['no format twice', null, null],
+    ['bold, then no format', { bl: 1 }, null],
+    ['no format, then bold', null, { bl: 1 }],
+    ['bold, then italic', { bl: 1 }, { it: 1 }],
+  ])(
+    'Undo of two formats pastes over a formula, %s, leaves it as it was',
+    async (_name, ...pastes) => {
+      f.worksheet.getRange('F1').setFormula('=A1*2')
+      await settle()
+      const states: unknown[] = []
+      const now = async () => {
+        const { style, styleReset, formula } = f.state.editJournal.cells.get('data')!.get('0:5')!
+        return {
+          style,
+          styleReset,
+          formula,
+          cell: /<c r="F1".*?<\/c>/.exec((await file())[SHEET]!)![0],
+        }
+      }
+      states.push(await now())
+      for (const style of pastes) {
+        replaceRangeStyles(f.runtime, f.worksheet.getRange('F1'), [[style]])
+        await settle()
+        states.push(await now())
+      }
+      for (const [step, at] of [
+        [undo, 1],
+        [undo, 0],
+        [redo, 1],
+        [redo, 2],
+        [undo, 1],
+        [undo, 0],
+      ] as const) {
+        await step()
+        const { cell, ...entry } = states[at] as Awaited<ReturnType<typeof now>>
+        expect(await now()).toEqual({ ...entry, cell })
+      }
+    },
+  )
 
   it('a zoom, which is no step, outlives the Undo of the print setting before it', async () => {
     await f.run('page-layout:orientation:landscape')

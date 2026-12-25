@@ -87,8 +87,8 @@ export interface JournalEntry {
   readonly styleReset?: boolean
   /// The mutations up to the one that gave the file's cell another value (mutationNumber).
   readonly by?: readonly number[]
-  /// The mutation that reset the style, and the style from before it, for its Undo.
-  readonly reset?: Pick<JournalEntry, 'style' | 'styleReset'> & { readonly by: number }
+  /// The mutation that reset the style, and the style and reset from before it, for its Undo.
+  readonly reset?: Pick<JournalEntry, 'style' | 'styleReset' | 'reset'> & { readonly by: number }
 }
 
 const mutationNumbers = new WeakMap<object, number>()
