@@ -1556,6 +1556,33 @@ it('a slow copy is followed by a pause of three times its own time, at most 20 s
     expect(text(await platform.autosave.get('report'))).toBe('v2')
   }))
 
+it('a slow copy of a new document nobody edited is followed by no pause', () =>
+  onPageClock(async ({ step }) => {
+    const tab = workspace.createTab('audio')
+    const state = { text: '', began: [] as number[] }
+    const context = await mount(tab, async () => {
+      state.began.push(performance.now())
+      const held = state.text
+      await new Promise((done) => setTimeout(done, 7000))
+      return officeFile('sound', 'Untitled.wav', held)
+    })
+    const edit = (value: string) => {
+      state.text = value
+      context.onDirty(true)
+    }
+    await step(14_000)
+    expect(state.began).toHaveLength(1)
+    // the first edit waits only for input to rest; its copy holds something, so a pause follows
+    edit('imported')
+    await step(4000)
+    expect(state.began).toHaveLength(2)
+    await step(7000)
+    expect(text(await platform.autosave.get('sound'))).toBe('imported')
+    edit('more')
+    await step(8000)
+    expect(state.began).toHaveLength(2)
+  }))
+
 it('a hidden page waits for no pause, and copies once more what was edited during a copy', () =>
   onPageClock(async ({ step, hide }) => {
     const { state, edit } = await slowCopyTab(6000)

@@ -344,7 +344,7 @@ export const recoveryCopy = (tab: Tab, captured: OfficeFile): OfficeFile => ({
 
 async function persistRecovery(tab: Tab): Promise<void> {
   const started = performance.now()
-  const { touched } = tab
+  const { touched, untouched } = tab
   tab.touched = false
   let stored = false
   try {
@@ -382,7 +382,9 @@ async function persistRecovery(tab: Tab): Promise<void> {
     const now = performance.now()
     const took = now - started
     // nobody waits for a hidden page, which may be gone at any moment
-    const rests = took > SLOW_COPY_MS && !(stored && document.hidden)
+    // the copy of a blank document says nothing about what the next one takes
+    const blank = untouched && !tab.copy?.rev
+    const rests = took > SLOW_COPY_MS && !(stored && (blank || document.hidden))
     tab.copyRestsUntil = rests ? now + Math.min(COPY_REST_MAX_MS, 3 * took) : 0
   }
 }
