@@ -970,15 +970,21 @@ export async function readFolderHandle(
 }
 
 /** The package's ZIP bytes written into a folder's handle, only the changed entries, each
- * text entry with the line ends the folder was read with. */
+ * text entry with the line ends the folder was read with; `check` may refuse the folder. */
 export async function writeFolderHandle(
   handle: DirectoryHandleLike,
   bytes: Uint8Array,
+  check?: () => Promise<void>,
 ): Promise<PackageFiles> {
   const dir = fsaDirectory(handle)
+  // an audio project's sounds are only views of `bytes`: nothing to gain off the page
+  const work = storedMimetype(bytes) === GLADAUDIO_MIMETYPE ? undefined : await folderWork()
+  const files = (await work?.unpack(bytes).catch(() => undefined)) ?? unpackPackage(bytes)
   // the folder as it is now, which another program may have changed since it opened
+  await check?.()
   await assertWritableTarget({ kind: 'folder', name: dir.name, dir })
-  const { entries } = await writePackageFolder(dir, unpackPackage(bytes), lineEndsRead.get(handle))
+  const format = work?.format(packageMimetype(files) ?? '')
+  const { entries } = await writePackageFolder(dir, files, lineEndsRead.get(handle), format)
   lineEndsRead.set(handle, crlfEntries(entries))
   return entries
 }
@@ -989,6 +995,6 @@ export async function saveFolderHandle(
   name: string,
   bytes: Uint8Array,
 ): Promise<DirectoryHandleLike> {
-  const mimetype = packageMimetype(unpackPackage(bytes)) ?? ''
+  const mimetype = packageMimetype(unpackPackage(bytes, (path) => path === 'mimetype')) ?? ''
   return (await prepareSaveFolder(fsaDirectory(picked), name, mimetype)).handle!
 }

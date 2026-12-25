@@ -11,6 +11,7 @@ import {
   type PackageDirectory,
 } from './package-folder'
 import { folderWork } from './package-formats'
+import { sameBytes } from './same-bytes'
 import { answered, answeredBytes } from './slow-drive'
 import { assertWritableTarget, changedOnDisk } from './write-guard'
 
@@ -28,6 +29,8 @@ export function sameEntries(disk: Uint8Array, bytes: Uint8Array): boolean {
 
 /** `sameEntries`, off the page where the shell has a worker for it. */
 export async function sameFolder(disk: Uint8Array, bytes: Uint8Array): Promise<boolean> {
+  // an unchanged folder mostly packs to the same bytes: cheaper than their copy to the worker
+  if (sameBytes(disk, bytes)) return true
   const here = () => sameEntries(disk, bytes)
   // a worker that fails has only copies
   return (await folderWork())?.same(disk, bytes).catch(here) ?? here()
@@ -63,6 +66,7 @@ export async function assertFolderUnchanged(
     if (error instanceof PlatformError && error.code === 'not-a-package') return undefined
     throw changedOnDisk(dir.name)
   })
-  if (disk && !expected.some((bytes) => sameEntries(disk.bytes, bytes)))
-    throw changedOnDisk(dir.name)
+  if (!disk) return
+  for (const bytes of expected) if (await sameFolder(disk.bytes, bytes)) return
+  throw changedOnDisk(dir.name)
 }
