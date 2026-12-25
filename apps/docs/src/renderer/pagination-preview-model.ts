@@ -647,7 +647,9 @@ export function verticalPageCss(
       )
       if (mode === 'btLr') cut.reverse()
       const words = besideBoxes(b.el) ? `${sel} > .doc-textbox-stray` : sel
-      if (cut.some(Number)) rules.push(`${words}{clip-path:inset(0 ${cut[0]}px 0 ${cut[1]}px);}`)
+      // open along the lines, where a stop may hang at the end
+      if (cut.some(Number))
+        rules.push(`${words}{clip-path:inset(-1in ${cut[0]}px -1in ${cut[1]}px);}`)
       if (from < slice.start - 0.5) rules.push(`${sel} > .doc-textbox{visibility:hidden;}`)
       rules.push(
         `${sel}{visibility:visible;--pv-vdx:${dx.toFixed(2)}px;--pv-vdy:${dy.toFixed(2)}px;}`,

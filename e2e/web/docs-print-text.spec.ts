@@ -448,6 +448,14 @@ const chinese = (count: number) =>
     .map((text) => p(text.repeat(6), '<w:jc w:val="both"/>'))
     .join('')
     .repeat(count / 2)
+/** whole on a sheet or over a page end: each line of 58 characters is full before its stop, which hangs */
+const hanging = (text: string) =>
+  p(`${text.repeat(9).slice(0, 58)}。`.repeat(9), '<w:jc w:val="both"/>').repeat(5)
+/** How many stops hang at a line's end on the sheets: their boxes have no length. */
+const hungStops = (body: Element) =>
+  Array.from(body.querySelectorAll('.pagination-preview .doc-vert-block span')).filter(
+    (el) => el.textContent === '。' && el.getBoundingClientRect().height < 0.5,
+  ).length
 /** The vertical stops and brackets on the sheets that lie on the next character of their line. */
 function crowdedCharacters(body: Element): string[] {
   const crowded: string[] = []
@@ -481,6 +489,8 @@ interface Vertical {
   direction?: string
   landscape?: boolean
   pictures?: number
+  /** stops hang at the ends of its lines */
+  hangs?: true
   /** type into a line that the canvas shows on the paragraph's second page */
   typed?: true
   /** the canvas may show it on other pages than the sheets (docs-vertical-text.md, Known gaps) */
@@ -493,6 +503,15 @@ const VERTICAL: Record<string, Vertical> = {
     landscape: true,
   },
   'Chinese without spaces, justified, with stops and years': { body: chinese(12) },
+  'Chinese with stops that hang at the ends of lines': {
+    body: hanging('古人写字从上到下从右到左今天还有人这样排版'),
+    hangs: true,
+  },
+  'Japanese with stops that hang at the ends of lines from the left': {
+    body: hanging('むかしの人は上から下へ字をならべて本をつくりました'),
+    direction: 'btLr',
+    hangs: true,
+  },
   'a paragraph longer than two pages': {
     body: upright('Upright', 1, 40) + upright('After', 3),
     typed: true,
@@ -741,6 +760,7 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
         return { missing, cut, doubled }
       })
       .toEqual({ missing: [], cut: [], doubled: [] })
+    if (kind.hangs) expect(await docs.locator('body').evaluate(hungStops)).toBeGreaterThan(20)
     expect(await docs.locator('body').evaluate(misdrawnVerticalLines)).toEqual([])
     expect(await docs.locator('body').evaluate(crowdedCharacters)).toEqual([])
     // the canvas shows each line on the same page, at the same place

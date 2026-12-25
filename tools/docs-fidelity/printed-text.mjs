@@ -59,6 +59,17 @@ export function readPrintedText() {
     }
     return box
   }
+  /** a stop that hangs at a line's end has a box without length: its ink stands behind the end */
+  const inked = ({ left, top, right, bottom, width, height }, el) => {
+    const { writingMode, letterSpacing, fontSize } = getComputedStyle(el)
+    const upright = writingMode !== 'horizontal-tb'
+    const em = (upright ? height : width) < 0.5 && parseFloat(letterSpacing) < 0
+    const ink = em ? parseFloat(fontSize) : 0
+    if (!upright) right += ink
+    else if (writingMode === 'sideways-lr') top -= ink
+    else bottom += ink
+    return { left, top, right, bottom, width: right - left, height: bottom - top }
+  }
   /** the classes of a run's span, none for bare text; and the page end its tail begins at */
   const runOf = (node) =>
     [...(node.classList ?? [])]
@@ -102,7 +113,8 @@ export function readPrintedText() {
         range.setStart(node, match.index)
         range.setEnd(node, match.index + match[0].length)
         let [length, lines, share] = [0, 0, 0]
-        for (const rect of range.getClientRects()) {
+        for (const box of range.getClientRects()) {
+          const rect = inked(box, parent)
           if (rect.width < 0.5 || rect.height < 0.5) continue
           const long = upright ? rect.height : rect.width
           length += long
