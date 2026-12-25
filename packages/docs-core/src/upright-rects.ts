@@ -24,7 +24,8 @@ export function flowRects(pm: HTMLElement): (r: DOMRect) => DOMRect {
     let [turned, surplus] = [r, 0]
     for (const { box, turn } of blocks)
       if (box.bottom <= middle) surplus += box.height - box.width
-      else if (box.top <= middle) turned = turn(r)
+      // not at its top: what has no height there, as a section's end, stands before it
+      else if (box.top < middle) turned = turn(r)
     return new DOMRect(turned.left, turned.top - surplus, turned.width, turned.height)
   }
 }
