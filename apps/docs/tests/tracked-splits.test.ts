@@ -134,10 +134,59 @@ describe("a paragraph with another author's pending format", () => {
         expect(paragraphs(editor)[1]).toEqual(['docParagraph', 'right', null, 'Bobs'])
       })
     })
+
+    it(`gives Bob's ${name} and his record back when only the later format is rejected`, async () => {
+      const { xml } = saved(
+        await editAndSave(body, (editor) => {
+          const before = paragraphs(editor)
+          track(editor)
+          for (const align of ['both', 'left']) {
+            caret(editor, 'Bobs', 2)
+            const type = editor.state.selection.$from.parent.type.name
+            editor.commands.updateAttributes(type, { align })
+          }
+          applyRevisionsBy(editor, 'Me', 'reject')
+          expect(paragraphs(editor)).toEqual(before)
+        }),
+      )
+      expect(xml.match(/<w:pPrChange [^>]*>.*?<\/w:pPrChange>/g)).toEqual([change])
+      expect(xml).toContain(pPr)
+    })
   }
 })
 
 describe('formatted text', () => {
+  it("another author's later format takes the record, and rejected gives the first one's back", async () => {
+    const old = '<w:rPr><w:lang w:val="fr-FR"/></w:rPr>'
+    const change = `<w:rPrChange ${by(4)}>${old}</w:rPrChange>`
+    const body = `<w:p>${styled('Bobs', `<w:b/><w:lang w:val="fr-FR"/>${change}`)}</w:p>`
+    const records = (xml: string) => xml.match(/<w:rPrChange .*?<\/w:rPrChange>/g)
+    const italic = (editor: Editor) => {
+      track(editor)
+      select(editor, 'Bobs', 'Bobs')
+      editor.commands.toggleMark('italic')
+    }
+    const mine = saved(await editAndSave(body, italic)).xml
+    expect(records(mine)).toHaveLength(1)
+    expect(records(mine)![0]).toContain('w:author="Me"')
+    expect(records(mine)![0]).toContain(old)
+    const rejected = saved(
+      await editAndSave(body, (editor) => {
+        const before = editor.getJSON()
+        italic(editor)
+        applyRevisionsBy(editor, 'Me', 'reject')
+        expect(editor.getJSON()).toEqual(before)
+      }),
+    )
+    expect(records(rejected.xml)).toEqual([change])
+    const all = await editAndSave(body, (editor) => {
+      italic(editor)
+      rejectAllRevisions(editor)
+      expect(changes(editor)).toEqual([])
+    })
+    expect(saved(all).xml).not.toMatch(/<w:(?:b|i|rPrChange)[ /]/)
+  })
+
   const by = (id: number) => `w:id="${id}" w:author="Bob" w:date="2026-12-01T00:00:00Z"`
   const styled = (text: string, rPr = '<w:b/>') =>
     run(text).replace('<w:r>', `<w:r><w:rPr>${rPr}</w:rPr>`)

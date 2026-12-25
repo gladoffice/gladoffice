@@ -20,6 +20,7 @@ import {
   type Run,
   type SdtShell,
 } from '@gladoffice/docx-engine'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { symbolFontCovers } from '../../font-check'
 import { ownOutlineLevel } from '../headings'
 import { parseRunBorderAttr } from '../run-border'
@@ -631,6 +632,14 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       }
     }
   }
+  // the record of the file, which the run keeps, is now the author's who changed the format last
+  if (run.rPrChange && run.rawRPr)
+    run.rawRPr = run.rawRPr.replace(/<w:rPrChange\b[^>]*?(?=\/?>)/, (tag) => {
+      const { author, date } = run.rPrChange!
+      const by = ` w:author="${escapeMarkup(author)}"`
+      if (tag.includes(by)) return tag
+      return `<w:rPrChange w:id="0"${by}${date ? ` w:date="${date}"` : ''}`
+    })
   return run
 }
 

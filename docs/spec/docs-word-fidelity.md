@@ -767,7 +767,10 @@ change were accepted (No Markup likewise; Original as if every change were rejec
     takes the last author's name, so rejecting it gives the original paragraph. A join or a paste is
     no format change of a paragraph another author has reformatted: that one keeps its properties and
     its record. The paragraph a join takes away keeps its own record until the join is accepted.
-    A run's record keeps the first author's name.
+    A run's record (`w:rPrChange`) follows the same rule.
+  - Until the document is closed the record also holds the other author's change it was made over
+    (`over`), which the file has no place for: rejecting only the last author's changes gives that
+    one back, format and record. A file opened with the one record gives the first properties.
   - Text put in place of a selection stands in front of the struck words of its paragraph; whole
     struck paragraphs stay in front of the new text.
   - A table cell is a flow of its own, recorded by the same rules, over several selected cells too;
@@ -873,7 +876,9 @@ while tracking` (`Backspace at the start of a paragraph strikes the mark before 
 text and the mark between, and the paragraphs stay on show`, `in a table cell strikes the text and keeps the
 paragraphs`, `of whole paragraphs keeps their order`, `into a table cell, out of one or between two
 is refused`, …), and `Backspace behind struck text` (`deletes a whole emoji, and Reject All puts
-it back`); `a paragraph with another author's pending format`; `formatted text` (`that Accept All takes out of a selected paragraph leaves no change
+it back`); `a paragraph with another author's pending format` (`gives Bob's
+alignment and his record back when only the later format is rejected`, …); `formatted text`
+  (`another author's later format takes the record, and rejected gives the first one's back`, `that Accept All takes out of a selected paragraph leaves no change
 behind`, the same for Reject All, `selected when Undo goes
 back to an empty paragraph leaves no change behind`, `is listed apart
 from its insertion or deletion, and settled with it or alone`, `takes back every property when its new

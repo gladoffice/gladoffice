@@ -591,11 +591,21 @@ export function recordChanges(
     const result = type.create(next.attrs)
     if (!paragraphPropertiesChanged(old.node, result)) return next
     // the last author's, with the properties before the first change
-    const record = held
-      ? { ...held, author, date, id: undefined }
-      : { old: paragraphSnapshot(old.node) }
-    const back = JSON.stringify(record.old) === JSON.stringify(paragraphSnapshot(result))
-    next.attrs.pPrChange = back ? null : json(record)
+    const before = paragraphSnapshot(old.node)
+    const record = !held
+      ? { old: before }
+      : {
+          ...held,
+          author,
+          date,
+          id: undefined,
+          dateUtc: undefined,
+          over: held.author === author ? held.over : { change: held, now: before },
+        }
+    const isBack = (to: unknown) => JSON.stringify(to) === JSON.stringify(paragraphSnapshot(result))
+    const { over } = record
+    if (over) next.attrs.pPrChange = isBack(over.now) ? JSON.stringify(over.change) : json(record)
+    else next.attrs.pPrChange = isBack(record.old) ? null : json(record)
     return next
   }
 
@@ -621,7 +631,14 @@ export function recordChanges(
     if (was === is) return
     const held = rprChange!.isInSet(node.marks) as Mark | undefined
     if (!held) tr.addMark(pos, to, rprChange!.create({ author, date, old }))
-    else if (held.attrs.author === author && JSON.stringify(held.attrs.old) === is) {
+    else if (held.attrs.author !== author) {
+      const { old: first, oldRPr } = held.attrs
+      const over = { change: held.attrs, now: old }
+      tr.addMark(pos, to, rprChange!.create({ author, date, old: first, oldRPr, over }))
+    } else if (held.attrs.over) {
+      const { change, now } = held.attrs.over
+      if (JSON.stringify(now) === is) tr.addMark(pos, to, rprChange!.create(change))
+    } else if (JSON.stringify(held.attrs.old) === is) {
       // a change the file holds stays in the run's properties until it is settled
       const style = node.marks.find((mark) => mark.type.name === 'docTextStyle')
       if (!String(style?.attrs.rawRPr ?? '').includes('<w:rPrChange')) tr.removeMark(pos, to, held)

@@ -147,8 +147,14 @@ export function applyRevisions(
         if (mode === 'reject') {
           const oldFormatStr = node.attrs.pPrChange as string
           let old: Record<string, unknown> = {}
+          /** another author's change under this one, which stays */
+          let under: unknown = null
           try {
             const info = JSON.parse(oldFormatStr)
+            if (info?.over && !all) {
+              under = info.over.change
+              info.old = info.over.now
+            }
             old = (info?.old ?? {}) as Record<string, unknown>
             if (info?.oldAlign !== undefined) old = { ...old, align: info.oldAlign }
           } catch {
@@ -173,7 +179,8 @@ export function applyRevisions(
           }
           restoreFrom(oldFormat, PARAGRAPH_FORMAT_FIELDS)
           restoreFrom(old, PARAGRAPH_STRUCTURE_FIELDS)
-          tr.setNodeMarkup(nodePos, oldType, { ...node.attrs, pPrChange: null, ...restore })
+          const pPrChange = under && JSON.stringify(under)
+          tr.setNodeMarkup(nodePos, oldType, { ...node.attrs, pPrChange, ...restore })
         } else {
           // accept: just clear the pPrChange attr (keep current format)
           tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, pPrChange: null })
@@ -185,6 +192,8 @@ export function applyRevisions(
     if (r.kind === 'rPrChange') {
       // accept = keep the current format; reject = restore the pre-revision modeled format subset.
       // Both clear the rprChange mark and the file's own record in rawRPr (takes effect on save)
+      const { rprChange } = state.schema.marks
+      tr.removeMark(r.from, r.to, rprChange)
       doc.nodesBetween(r.from, r.to, (node, pos) => {
         if (!takesFormat(node)) return
         const from = Math.max(pos, r.from)
@@ -194,7 +203,9 @@ export function applyRevisions(
         const raw = (ts?.attrs.rawRPr ?? null) as string | null
         const record = RPR_CHANGE.exec(raw ?? '')
         if (mode === 'reject' && rpr) {
-          const old = (rpr.attrs.old ?? {}) as Record<string, unknown>
+          const over = all ? null : rpr.attrs.over
+          const old = (over?.now ?? rpr.attrs.old ?? {}) as Record<string, unknown>
+          if (over) tr.addMark(from, to, rprChange!.create(over.change))
           for (const flag of ['bold', 'italic', 'underline', 'strike'] as const) {
             const markType = state.schema.marks[flag]
             if (!markType) continue
@@ -208,10 +219,11 @@ export function applyRevisions(
             for (const field of [...TEXT_STYLE_FIELDS, ...EAST_ASIAN_FIELDS])
               nextAttrs[field] = old[field] ?? null
             // a file's record gives it as `font`
-            if (/ w:eastAsia=/.test(record?.[1] ?? '')) nextAttrs.eastAsiaFont = old.font ?? null
+            if (!over && / w:eastAsia=/.test(record?.[1] ?? ''))
+              nextAttrs.eastAsiaFont = old.font ?? null
             // what the model has no field for (a language) is as the file's record says, or
             // was never changed; the save writes the fields over it
-            nextAttrs.rawRPr = record ? (record[1] ?? null) : raw
+            nextAttrs.rawRPr = record && !over ? (record[1] ?? null) : raw
             const hasAny = TEXT_STYLE_FIELDS.some(
               (field) => nextAttrs[field] !== null && nextAttrs[field] !== undefined,
             )
@@ -225,7 +237,6 @@ export function applyRevisions(
             ts.type.create({ ...ts.attrs, rawRPr: raw!.replace(record[0], () => '') }),
           )
       })
-      tr.removeMark(r.from, r.to, state.schema.marks.rprChange)
       continue
     }
 
