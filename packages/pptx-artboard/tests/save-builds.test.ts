@@ -190,6 +190,15 @@ it('a paragraph added to a list a kept click sequence builds is named also when 
   expect(said).toContain('animation-effect paragraph')
 })
 
+it('a paragraph added to a list written again is not named for another list a kept click sequence builds', async () => {
+  const box = (xml: string) => xml.replaceAll('spTgt spid="40"', 'spTgt spid="2"')
+  const played = TIMING.replace('</p:seq>', (end) => end + box(sequence(twice(0))))
+  const { said } = await saves(played, ['One', 'Two', 'Three', 'Four'], (list) => {
+    list.animation = { ...list.animation!, duration: 2 }
+  })
+  expect(said).not.toContain('animation-effect paragraph')
+})
+
 /** the paragraph of each effect, in the order they play */
 const played = (xml: string | undefined) =>
   [...xml!.matchAll(/<p:pRg st="(\d+)" end="\1"/g)].map((m) => Number(m[1]))
