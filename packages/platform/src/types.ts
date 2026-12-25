@@ -621,12 +621,13 @@ export interface EditorHandle {
    * `settings` are a dialog export's options (Batch convert; conversions.md 10.7): the
    * editor takes what fits its format and its defaults (`exportSettingsFor`) for the rest.
    * `notices`: what the caller should know about the file (a workbook's formulas still
-   * calculating when its PDF was laid out).
+   * calculating when its PDF was laid out). `pictureTexts`: the texts of a PDF that are in its
+   * page pictures only, where search does not find them.
    */
   exportAs?(
     format: string,
     options?: AgentCallOptions & { settings?: ExportSettings },
-  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[] }>
+  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[]; pictureTexts?: string[] }>
 }
 
 export interface OpenOptions {
@@ -775,7 +776,8 @@ export interface Platform {
   autosave: {
     put(file: OfficeFile): Promise<void>
     get(id: string): Promise<OfficeFile | undefined>
-    list(): Promise<OfficeFile[]>
+    /** fails when one cannot be read, unless `unreadable` takes it: the others are listed then */
+    list(unreadable?: (id: string, error: unknown) => void): Promise<OfficeFile[]>
     remove(id: string, ifFileEquals?: OfficeFile): Promise<void>
   }
   dialogs: {

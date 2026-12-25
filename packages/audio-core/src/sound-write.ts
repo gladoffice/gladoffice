@@ -8,11 +8,13 @@
  */
 import type { Author } from '@gladoffice/gladformat/metadata'
 import type { ProjectMeta } from './project-meta'
-import { channelMask, MASK_COMMENT, wavFrames, withChannelMask } from './channel-mask'
+import { channelMask, MASK_COMMENT, soundFrames, withChannelMask } from './channel-mask'
+import { chapterComments, chapterFrames, type Marked } from './chapters'
 import type { AudioDoc } from './model'
-import { commentItem, withTags } from './tags'
+import { commentItem, plainBytes, withTags } from './tags'
 import { sniffCodec } from './sniff'
 import {
+  CUE_SHEET,
   flacCarried,
   GROUPS,
   groupValue,
@@ -22,6 +24,7 @@ import {
   tagLoss,
   type Field,
 } from './tags-file'
+import { writtenTags, type TextTags } from './text-tags'
 
 /** an Info write refused: nothing is written; `message` says why */
 export class InfoNotWritten extends Error {}
@@ -186,19 +189,17 @@ export const unfit = (meta: ProjectMeta, kind: SoundKind | undefined): string[] 
 const cannotHold = (fields: string[]) =>
   `its tags cannot hold ${fields.join('; ')} as asked, so nothing was written`
 
-/** a piece of the sound plays elsewhere than another of the same recording does */
-const swapped = (from: HowWritten['from']) =>
-  from?.tracks.some(({ clips }) =>
-    clips.some((a) =>
-      clips.some((b) => a.source === b.source && a.at - a.offset !== b.at - b.offset),
-    ),
-  )
-
-/** `source`: the file written from; `from`: the document mixed */
+/**
+ * `source`: the file written from; `from`: the document mixed; `marked`: the document whose labels
+ * are the file's chapters (a WAV's cue points are written before, wav-labels.ts)
+ */
 export interface HowWritten {
   toSource: boolean
   source?: Uint8Array
-  from?: Pick<AudioDoc, 'channelCount' | 'sampleRate' | 'tracks'>
+  from?: Pick<AudioDoc, 'channelCount' | 'sampleRate' | 'moved'>
+  marked?: Marked
+  /** a project's (text-tags.ts), for a file without a `source` whose own are carried */
+  tags?: TextTags
 }
 
 /**
@@ -215,7 +216,7 @@ export interface HowWritten {
 export function writeSoundInfo(
   bytes: Uint8Array,
   meta: ProjectMeta,
-  { toSource, source, from }: HowWritten,
+  { toSource, source, from, marked, tags }: HowWritten,
 ): { bytes: Uint8Array; dropped: string[]; held: ProjectMeta } {
   const kind = soundKind(bytes)
   const { kept, dropped } = fitFields(meta, kind)
@@ -224,9 +225,14 @@ export function writeSoundInfo(
   const read = source ? readSoundTags(source) : undefined
   const same = kind && kind !== 'm4a' && read?.kept?.kind === TAG_KIND[kind]
   const items = same ? [...read.kept!.items] : []
-  const chunks = same ? read.kept!.chunks : []
+  let chunks = same ? read.kept!.chunks : []
   if (read?.kept) dropped.push(...read.lost, ...(same ? [] : read.kept.ids))
   else if (read) dropped.push(`any tags of the original (${read.unreadable})`)
+  else if (tags && kind) {
+    const written = writtenTags(tags, kind)
+    items.push(...written.items)
+    dropped.push(...written.left)
+  }
   // a lossy file saved into itself was mixed down when it was made
   if (from && !toSource && kind && !LOSSLESS.includes(kind)) {
     if (from.channelCount > 2) dropped.push(`${from.channelCount} channels`)
@@ -243,11 +249,32 @@ export function writeSoundInfo(
       items.push(commentItem(MASK_COMMENT, `0x${mask.toString(16).toUpperCase().padStart(4, '0')}`))
   }
   if (toSource && dropped.length) throw new InfoNotWritten(cannotHold(dropped))
-  // loops, the time of day and beats are carried as they were: named, never a refusal
-  const placed = chunks.map((c) => ascii(c, 0)).filter((id) => /smpl|bext|acid/.test(id))
-  if (placed.length && (wavFrames(source!) !== wavFrames(bytes) || swapped(from)))
-    dropped.push(`new places for its ${placed.join(', ')} chunks`)
-  const blocks = source && kind === 'flac' ? flacCarried(source) : []
+  // the places in the sound, which its edits moved: what has none now is left out and named, but
+  // never a refusal
+  if (marked) {
+    const chapters = read?.chapters ?? []
+    const { frames, left } = chapterFrames(marked, kind === 'mp3' ? chapters : [])
+    if (kind === 'mp3') items.push(...frames)
+    else if (kind === 'flac' || kind === 'ogg') items.push(...chapterComments(marked))
+    else if (kind !== 'wav' && marked.labels.length) dropped.push('labels')
+    const unkept = kind === 'mp3' ? left : chapters.flatMap((c) => c.more ?? [])
+    dropped.push(...new Set(unkept.map((frame) => `CHAP ${ascii(frame, 0)}`)))
+  }
+  let blocks = source && kind === 'flac' ? flacCarried(source) : []
+  if (
+    (chunks.length || blocks.length) &&
+    (soundFrames(plainBytes(source!)) !== soundFrames(bytes) || from?.moved)
+  ) {
+    // loops and a cue sheet would name other places of the sound
+    const isLoops = (c: Uint8Array) => ascii(c, 0) === 'smpl'
+    if (chunks.some(isLoops)) dropped.push('smpl')
+    chunks = chunks.filter((c) => !isLoops(c))
+    if (blocks.some((b) => b.type === CUE_SHEET)) dropped.push('CUESHEET')
+    blocks = blocks.filter((b) => b.type !== CUE_SHEET)
+    // the time of day and beats say other things too, so they are carried, and named
+    const placed = chunks.map((c) => ascii(c, 0)).filter((id) => /bext|acid/.test(id))
+    if (placed.length) dropped.push(`new places for its ${placed.join(', ')} chunks`)
+  }
   // a new encode given no Info holds none (its encoder writes no tags)
   if (!Object.keys(kept).length && !blocks.length && !items.length && !chunks.length)
     return { bytes, dropped, held: {} }
