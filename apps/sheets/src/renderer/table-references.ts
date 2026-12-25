@@ -2,7 +2,7 @@
 // Table references (docs/spec/editors/spreadsheet.md, Table references): the person and the file
 // have `Items[Cost]`, the engine computes the cells it stands for now.
 import { ICommandService } from '@univerjs/core'
-import { ISuperTableService } from '@univerjs/engine-formula'
+import { IDefinedNamesService, ISuperTableService } from '@univerjs/engine-formula'
 import { decodeXlsxEscapes } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { areaText, type Area } from '@gladoffice/xlsx-gateway/glad/move-references'
@@ -124,6 +124,36 @@ const rowsOf = (table: string) =>
 /** The table's name alone, for its data. */
 const BARE_NAME =
   /"[^"]*"|'(?:[^']|'')*'|\[(?:'[^]|[^[\]']|\[(?:'[^]|[^\]'])*\])*\]|(?<![\p{L}\p{N}_.\\!\]#])([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)(?![\p{L}\p{M}\p{N}_.\\([!])/gu
+const LET_OR_LAMBDA = /(?<![\p{L}\p{N}_])(LET|LAMBDA)\s*\(/iu
+const LET_TOKENS =
+  /"[^"]*"|'(?:[^']|'')*'|\[(?:'[^]|[^[\]']|\[(?:'[^]|[^\]'])*\])*\]|[(){},]|(?<=([(,]?)\s*)([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)(?=\s*([,(]?))/gu
+
+/** The names a `LET` or `LAMBDA` of the formula gives, in lower case: one may be spelled like a
+ *  table. Such a name is the whole of an argument, in a `LET` of every second one. */
+function variablesOf(formula: string): Set<string> {
+  const variables = new Set<string>()
+  if (!LET_OR_LAMBDA.test(formula)) return variables
+  const calls = [{ name: '', at: 0 }]
+  let called = ''
+  for (const [text, before, name, after] of formula.matchAll(LET_TOKENS)) {
+    const call = calls.at(-1)!
+    if (text === '(' || text === '{') calls.push({ name: called, at: 0 })
+    else if ((text === ')' || text === '}') && calls.length > 1) calls.pop()
+    else if (text === ',') call.at += 1
+    else if (name && before && after === ',')
+      if (call.name === 'LAMBDA' || (call.name === 'LET' && call.at % 2 === 0))
+        variables.add(name.toLowerCase())
+    called = name && after === '(' ? name.toUpperCase().replace(/^_XLFN\./, '') : ''
+  }
+  return variables
+}
+/** The formula with `Items[]` for a table's name alone. */
+function withBrackets(formula: string, isTable: (name: string) => boolean): string {
+  const variables = variablesOf(formula)
+  return formula.replace(BARE_NAME, (match, name?: string) =>
+    name && isTable(name) && !variables.has(name.toLowerCase()) ? `${name}[]` : match,
+  )
+}
 const EVERY_COLUMN = new Map(Array.from({ length: 16_384 }, (_, at) => [`c${at}`, at]))
 
 /** The formula with the cells its table references stand for; `used` gets the tables. */
@@ -133,13 +163,8 @@ export function expandTables(
   isName: (name: string) => boolean = () => false,
 ): string {
   if (tables.size === 0) return formula
-  // a variable may be spelled like a table
-  const named = /\b(?:LET|LAMBDA)\s*\(/i.test(formula)
-    ? formula
-    : formula.replace(BARE_NAME, (match, name?: string) =>
-        name && tables.has(name.toLowerCase()) && !isName(name) ? `${name}[]` : match,
-      )
-  return editTableReferences(named, (name, asked) => {
+  const named = withBrackets(formula, (name) => tables.has(name.toLowerCase()) && !isName(name))
+  return editTableReferences(named, (name, asked, isEnd) => {
     const table = tables.get(name.toLowerCase())
     const { parts, columns: names } = tableRequest(asked)
     if (!table || names.some((column) => !table.columns.has(column))) return undefined
@@ -149,9 +174,16 @@ export function expandTables(
     if (!area || asks.includes(null as never)) return '#REF!'
     const columns = asks.length > 0 ? asks : [area.startColumn, area.endColumn]
     const [startColumn, endColumn] = [Math.min(...columns), Math.max(...columns)]
-    if (parts.includes('#this row'))
-      return `${rowsOf(table.name)}[[#This Row],[c${startColumn}]:[c${endColumn}]]`
     const [first, last] = [area.startRow + table.headers, area.endRow - table.totals]
+    const cellsOf = (startRow: number, endRow: number) => {
+      const cells = areaText({ startRow, endRow, startColumn, endColumn })
+      return `${formatSheetQualifier(sheet)}!${cells.replace(/[A-Z]+|\d+/g, '$$$&')}`
+    }
+    if (parts.includes('#this row'))
+      // the engine joins no row to a cell, but an INDEX, as in a running total
+      return isEnd && startColumn === endColumn && first < last
+        ? `INDEX(${cellsOf(first, last)},ROW()-${first})`
+        : `${rowsOf(table.name)}[[#This Row],[c${startColumn}]:[c${endColumn}]]`
     const rows = (parts.length > 0 ? parts : ['#data']).map(
       (part) =>
         ({
@@ -165,9 +197,27 @@ export function expandTables(
     const startRow = Math.min(...rows.map((row) => row![0]!))
     const endRow = Math.max(...rows.map((row) => row![1]!))
     if (startRow > endRow) return '#REF!'
-    const cells = areaText({ startRow, endRow, startColumn, endColumn })
-    return `${formatSheetQualifier(sheet)}!${cells.replace(/[A-Z]+|\d+/g, '$$$&')}`
+    return cellsOf(startRow, endRow)
   })
+}
+
+/** Whether a range of the formula, asked for only where a table has one row, ends in the row of a table that is left with one row: the engine
+ *  joins no cell to that, and an IFERROR would hide it. */
+export function endsInLoneRow(ask: () => string | undefined): boolean {
+  const lone = (table?: EngineTable) =>
+    !!table?.area && table.area.startRow + table.headers === table.area.endRow - table.totals
+  if (![...tables.values()].some(lone)) return false
+  const formula = ask()
+  if (!formula) return false
+  let found = false
+  editTableReferences(formula, (name, asked, isEnd) => {
+    found ||=
+      isEnd &&
+      lone(tables.get(name.toLowerCase())) &&
+      tableRequest(asked).parts.includes('#this row')
+    return undefined
+  })
+  return found
 }
 
 export const namesTable = (formula: string) => expandTables(formula) !== formula
@@ -195,10 +245,17 @@ export function deletedAsErrors(
   const now = new Map(
     tablesNow(state).map((table) => [table.name.toLowerCase(), forEngine(runtime, state, table)]),
   )
+  const { cutTables } = state.editJournal
+  const unitId = runtime.univerAPI.getActiveWorkbook()?.getId() ?? ''
+  const names = runtime.univer.__getInjector().get(IDefinedNamesService)
+  const isDeleted = (name: string) =>
+    cutTables.has(name.toLowerCase()) &&
+    !now.get(name.toLowerCase())?.area &&
+    !names.getValueByName(unitId, name)
   return (formula) =>
-    editTableReferences(formula, (name, asked) => {
+    editTableReferences(withBrackets(formula, isDeleted), (name, asked) => {
       const table = now.get(name.toLowerCase())
-      const cut = state.editJournal.cutTables.has(name.toLowerCase())
+      const cut = cutTables.has(name.toLowerCase())
       if (!table) return cut ? '#REF!' : undefined
       // a space or '#' at an end may belong to the writing, and without headers the save names columns
       const gone = (column: string) =>

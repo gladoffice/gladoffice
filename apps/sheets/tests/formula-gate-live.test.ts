@@ -58,6 +58,27 @@ describe('a formula that throws', () => {
     expect(cellXml(await b.save(), 'P1')).toBe('<c r="P1"><f>ACOSH(B2)</f></c>')
   }, 60_000)
 
+  it('has the value of the file again, also after it was computed here', async () => {
+    const acosh = (functionMath as [typeof BaseFunction, string][]).find(
+      ([, name]) => name === 'ACOSH',
+    )![0]
+    const b = await liveWorkbook(
+      trickyBook({ P1: { f: 'ACOSH(B2)', v: 7 }, P2: { f: 'P1+B2', v: 407 } }),
+    )
+    await put(b, 'Ledger', 'B2', 1)
+    expect(values(b, 'P1 P2')).toEqual([0, 1])
+    // two rows down, as the file's value goes with its cell
+    b.sheet('Ledger').insertRows(0, 2)
+    await b.settle()
+    const calculate = vi.spyOn(acosh.prototype, 'calculate').mockImplementation(() => {
+      throw new Error('no answer')
+    })
+    await put(b, 'Ledger', 'B4', 500)
+    expect(values(b, 'P3 P4')).toEqual([7, 507])
+    expect(cellXml(await b.save(), 'P3')).toBe('<c r="P3"><f>ACOSH(B4)</f><v>7</v></c>')
+    calculate.mockRestore()
+  }, 60_000)
+
   it('is one too deep for the stack', async () => {
     const chain = Array.from({ length: 2_700 }, () => 'A2').join('+')
     const text = Array.from({ length: 2_700 }, () => 'A2').join('&amp;')
@@ -79,6 +100,24 @@ describe('a formula that throws', () => {
   }, 60_000)
 })
 
+it('a formula over whole columns of a sheet is right after the sheet is renamed', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      P1: { f: 'SUMPRODUCT(SUMIF(Stock!A:A,L1:L9,Stock!B:B))', v: 15 },
+      L1: 'x',
+      L2: 'y',
+      L3: 'z',
+    }),
+  )
+  b.sheet('Stock').setName('Inventory')
+  await b.settle()
+  // the first cost was 5
+  await put(b, 'Inventory', 'B2', 50)
+  expect(b.sheet('Ledger').getRange('P1').getFormula()).toContain('Inventory!A:A')
+  expect(values(b, 'P1')).toEqual([60])
+  expect(cellXml(await b.save(), 'P1')).toContain('Inventory!A:A')
+}, 60_000)
+
 it('LET and LAMBDA are right at every step, from the file and typed', async () => {
   // the first cost is 5, then 50
   const forms: [formula: string, before: number, after: number][] = [
@@ -90,9 +129,14 @@ it('LET and LAMBDA are right at every step, from the file and typed', async () =
     ['LET(x,Stock!B2,x+10)', 15, 60],
     ['LET(rate,B2,rate+1)', 401, 401],
     ['LAMBDA(rate,rate+1)(B2)', 401, 401],
+    // a table's name alone, and a variable that is spelled like the table
+    ['LET(x,Items,SUM(x))', 24, 69],
+    ['LET(x,1,SUM(Items,x))', 25, 70],
+    ['LET(x,B2,items,x+1,SUM(items,1))', 402, 402],
+    ['LAMBDA(items,items+1)(B2)', 401, 401],
   ]
   const inFile = (formula: string) =>
-    formula.replace(/LET|LAMBDA/, '_xlfn.$&').replace(/\b(?:x|y|rate)\b/g, '_xlpm.$&')
+    formula.replace(/LET|LAMBDA/, '_xlfn.$&').replace(/\b(?:x|y|rate|items)\b/g, '_xlpm.$&')
   const cells = forms.map(([f, v], at) => [`P${at + 20}`, { f: inFile(f), v }])
   const b = await liveWorkbook(trickyBook(Object.fromEntries(cells), { Rate: '7' }))
   const ledger = b.sheet('Ledger')
@@ -141,13 +185,15 @@ it('a formula of a copied sheet that names a table keeps its value, and says so'
     F4: { f: 'SUM(B2:B4)', v: 15 },
   }
   const b = await liveWorkbook(trickyBook({}, {}, own))
+  // the copy has the value of the file, not the one computed since
+  await put(b, 'Stock', 'B2', 6)
   await b.run('sheet.command.copy-sheet', b.at('Stock'))
   await b.settle()
   const sheets = b.runtime.univerAPI.getActiveWorkbook()!.getSheets()
   const copy = sheets.map((sheet) => sheet.getSheetName()).find((name) => /Copy/.test(name))!
   await put(b, copy, 'B3', 500)
   await put(b, 'Stock', 'B2', 50)
-  expect(values(b, 'F2 F3 F4', copy)).toEqual([15, 8, 511])
+  expect(values(b, 'F2 F3 F4', copy)).toEqual([15, 8, 512])
   expect(values(b, 'F2 F3 F4', 'Stock')).toEqual([60, 8, 60])
   expect(b.messages.join()).toContain('last calculation in Excel')
   const saved = cellXml(await b.save(), 'F2', 4)

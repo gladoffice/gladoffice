@@ -23,6 +23,11 @@ describe('table references in formula text', () => {
       ['Items', ''],
     ])
     expect(editTableReferences('SUM(Items[Cost])*2', () => 'A1:A2')).toBe('SUM(A1:A2)*2')
+    // beside a colon
+    const ends = editTableReferences('SUM(A[a]:B[b] , C[c],D[d] : E1)', (name, _, isEnd) =>
+      isEnd ? name : '-',
+    )
+    expect(ends).toBe('SUM(A:B , -,D : E1)')
   })
 
   it('ask for parts and columns', () => {

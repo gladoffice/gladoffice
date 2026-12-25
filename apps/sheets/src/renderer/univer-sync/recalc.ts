@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { Rectangle, type IRange } from '@univerjs/core'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import type { WorkbookRangeResult } from '../../shared/desktop-api'
-import { changesStructure, isSheetRemoved, toRecalcUserInput } from '../edit-journal'
+import { changesStructure, isSheetRemoved, journalSize, toRecalcUserInput } from '../edit-journal'
 import { cellKey, recalcReadRanges, closureFetchRanges } from '../formula-closure'
 import { t } from '../i18n/locale'
 import { heldCells } from '../held-cells'
@@ -50,6 +51,25 @@ export function recalcOverBudgetAtOpen(
 const told = new WeakMap<LazyWorkbookState, () => void>()
 export const tellAgain = (state: LazyWorkbookState): void => told.get(state)?.()
 
+/** That values are the file's and where the first of them stand, or null without any. For what
+ *  computes with the values of a range (`within`), once an edit may have made them old. */
+export function heldNotice(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  within?: { readonly sheetId: string; readonly range: IRange },
+): string | null {
+  if (within && journalSize(state.editJournal) === 0) return null
+  const held = heldCells(runtime, state).filter(
+    (area) =>
+      !within || (area.sheetId === within.sheetId && Rectangle.intersects(area, within.range)),
+  )
+  const names = held
+    .slice(0, 10)
+    .map((area) => `${formatSheetQualifier(nameNow(state, area.sheetId))}!${areaText(area)}`)
+  if (held.length > 10) names.push('…')
+  return held.length > 0 ? `${t('appHeldValues')} (${names.join(', ')})` : null
+}
+
 /// IronCalc fallback: when closure mode gave up on a streamed workbook, the
 /// pending edits still recalculate — in the sidecar, against the on-disk
 /// file — and the formula cells' engine values overlay the viewport.
@@ -79,12 +99,8 @@ export function queueFormulaRecalc(
       told.delete(state)
       queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
     })
-    const held = heldCells(runtime, state)
-    const names = held
-      .slice(0, 10)
-      .map((area) => `${formatSheetQualifier(nameNow(state, area.sheetId))}!${areaText(area)}`)
-    if (held.length > 10) names.push('…')
-    if (held.length > 0) setMessage(`${t('appHeldValues')} (${names.join(', ')})`)
+    const notice = heldNotice(runtime, state)
+    if (notice) setMessage(notice)
   }, RECALC_DEBOUNCE_MS)
 }
 

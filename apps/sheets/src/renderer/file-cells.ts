@@ -173,6 +173,22 @@ export function fileFormulaAt(
   return text && moved ? formulaMover(state)(text, cell) : text
 }
 
+/** The value the file has for the formula that stands at a place now, if it was read. */
+export function fileValueAt(
+  state: LazyWorkbookState,
+  sheetId: string,
+  row: number,
+  column: number,
+): string | number | boolean | undefined {
+  const cell = hasMoved(state)
+    ? fileCellFinder(state.editJournal, sheetId)(row, column)
+    : { sheetId, row, column }
+  const source = cell && resolveDuplicateSource(state.editJournal, cell.sheetId)
+  return source
+    ? state.cachedFormulaValues.get(source)?.get(`${cell.row}:${cell.column}`)
+    : undefined
+}
+
 /** The formula of the file at a place where nothing else was written; an undo writes it again. */
 export function keptFormulaAt(
   state: LazyWorkbookState,

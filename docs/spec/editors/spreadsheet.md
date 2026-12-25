@@ -2783,7 +2783,7 @@ it where the cell is` in `undo-delete-save.test.ts`.
   back after the mutations, so it stands over what they calculate on the way. The commands of
   the grid's own menu that change a filter (filter commands, inserted and deleted rows and
   columns, a moved block, a deleted sheet) are read the same way where they run
-  (`app/sheet-listeners.ts`), and a paste where the clipboard has been read
+  (`app/command-gates.ts`), and a paste where the clipboard has been read
   (`clipboard-anchor-tile.ts`). What was not changed is not in the step: a zoom, Show Formulas
   and Headings are display preferences and no steps, and outlive the Undo of the print setting
   before them; hidden rows that only moved with inserted or deleted ones are left to the
@@ -3413,7 +3413,7 @@ saves its drawing and undoes`;
   grid has the value the file gave it and no formula, so Univer neither reads nor computes it,
   and what reads the cell reads that value. Held are array formulas with their results, external
   workbooks, functions the engine lacks or that depend on the locale, outside sources, a range
-  from one table reference to another (Table references below), formulas that would take too long,
+  from one whole table column to another (Table references below), formulas that would take too long,
   and what is not certain: holding too much is acceptable, a wrong value is not. An error Excel computed is a value too; `#NAME?` and an empty text are none. A workbook too
   large to compute here holds every formula.
   - One gate decides (`holdFormulas` in `univer-sync/lazy-window.ts`), for every cell that is read
@@ -3451,8 +3451,8 @@ saves its drawing and undoes`;
     that was parsed before computes another value.
   - Every formula is read and run in a guard of its own (`formula-guard.ts`): Univer ends the
     calculation of the whole workbook at the first one that throws. A formula of the file that
-    throws, or is too deep for the browser's stack, is held to its value until the engine gets
-    through it; one typed here, or without a value, is `#VALUE!` on the screen and has no value in
+    throws, or is too deep for the browser's stack, is held to the value the file has for it,
+    also when it was computed here before, until the engine gets through it; one typed here, or without a value, is `#VALUE!` on the screen and has no value in
     the file.
   - Defined names are computed (`=B2*TaxRate`), by what they stand for: a name is held only if its
     definition is, or if Univer cannot have it: a name several sheets define for themselves, a
@@ -3476,7 +3476,9 @@ saves its drawing and undoes`;
     we have no other, and the saved file asks Excel to calculate everything when it opens it
     (`fullCalcOnLoad`). After the first edit of a workbook with such values the status bar says
     so once, with the places of the first ten (`appHeldValues`), and again when one more is held
-    because it threw.
+    because it threw. Sort, Remove Duplicates and the assistant's Convert to Values take such
+    values as they are; after an edit the status bar, or the answer to the assistant, names those
+    in the range (`apps/sheets/tests/held-range-ops.test.ts`).
   - A save sends where the held cells stand, and they keep their `<v>`; an array keeps its
     `ref` and its results. With a value written among them it does not: Excel finds such an
     array blocked, and would take the written value for one of its results. In a workbook too
@@ -3509,8 +3511,10 @@ saves its drawing and undoes`;
     `leaves a held formula its value, and a held array its results and extent`;
     (`apps/sheets/tests/formula-gate-live.test.ts`, `a formula that throws`)
     `stops no other: held to the value of the file, or an error without one`,
+    `has the value of the file again, also after it was computed here`,
     `is one too deep for the stack`;
     (the same file)
+    `a formula over whole columns of a sheet is right after the sheet is renamed`,
     `LET and LAMBDA are right at every step, from the file and typed`,
     `a sum over sheets keeps its value, whatever sheet comes between`,
     `a formula of a copied sheet that names a table keeps its value, and says so`;
@@ -3539,8 +3543,8 @@ saves its drawing and undoes`;
     ranges are read. `[#This Row]` becomes the engine's own reference to a row, of a table as
     wide as the sheet, as the engine alone knows the row it computes for; in a row above or below
     the table's data it is `#VALUE!`.
-  - A table's name alone is its data (`ROWS(Items)`), also in a defined name. A variable
-    of a `LET` or a defined name goes before the table of that name.
+  - A table's name alone is its data (`ROWS(Items)`), also in a defined name and in the headless engine. A variable
+    of a `LET` or `LAMBDA` or a defined name goes before the table of that name.
   - A file may not have a column without its table (`[@Cost]`, `SUM([Cost])`). One typed inside a
     table gets the table's name. Elsewhere, and on a copied sheet, whose tables get their names in
     the save, the formula is entered as text, so that nothing typed is lost, and a message says so;
@@ -3551,17 +3555,27 @@ saves its drawing and undoes`;
     headers below).
   - `[@Cost]` as a person types it is stored as `[[#This Row],[Cost]]`, the only form a file
     may have.
-  - Not computed: a range from one table reference to another
-    (`SUM(Items[[#Headers],[Cost]]:[@Cost])`, a running total), which Univer cannot read; one of
-    the file is held, one typed here shows an error and is right in Excel.
+  - A range from one cell of a table to another is read
+    (`SUM(Items[[#Headers],[Cost]]:Items[[#This Row],[Cost]])`, a running total): Univer joins no
+    row to a cell, so an end in `[#This Row]` becomes `INDEX(column,ROW()-n)`. Univer cannot join that
+    either in a table with one row: a formula of the file is held to its value while the table has
+    one. Not computed is one
+    between references of several cells (`Items[a]:Items[b]`, which Excel writes
+    `Items[[a]:[b]]`); one of the file is held, one typed here shows an error and is right in
+    Excel.
     In a copied sheet the formulas that name a table are held until the file is opened again.
     Acceptance (`apps/sheets/tests/table-references.test.ts`; each begins `table references`):
     `and names spelled like a function are computed at every step, and keep their text`,
     `of one row read the row of their formula, also after rows and columns were added`,
+    `make a running total, from the file and typed, from the header or down to the totals`,
+    `leave a running total of the file its value while its table has one row, and compute it again after`,
     `may be a table alone, or a column alone inside of the table`,
     `without a table are text outside one and on a copied sheet, and a defined name goes before a table`,
     `follow a renamed column, a renamed sheet and a table dragged whole`,
     `to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo`,
+    `to a table made here and deleted by the assistant are #REF! in the file, its name alone too`,
+    `to a table made here and deleted with its rows are #REF! in the file, its name alone too`,
+    `to a column deleted on a copied sheet are #REF! in the file`,
     `of a workbook calculated by hand wait for Calculate Now`,
     `to a table made here are computed, in a workbook without a name too`;
     (`packages/xlsx-gateway/tests/table-references.test.ts`)
@@ -3610,10 +3624,10 @@ saves its drawing and undoes`;
   criterion `"="` is met only by a cell without a content, `""` by both. An exact `VLOOKUP` or
   `HLOOKUP` of an empty cell looks for 0, and finds neither an empty cell nor a `""`; an empty cell
   as the result of one is 0. The headless engine agrees (`vendor/ironcalc_base`,
-  `test_gladoffice_functions.rs`), and counts a text or logical value written into `SUM` as a constant,
-  a comparison or a join (`SUM("3",5)` is 8). Left: the headless `SUM` skips one that a function
-  gives (`SUM(LEFT("3",1),5)` is 5, in the grid 8), its `MAX` and `PRODUCT` skip every one, and the
-  grid's `SUM` skips a comparison (`SUM(B2>5,5)`).
+  `test_gladoffice_functions.rs`), and counts a text or logical value written into `SUM`, `PRODUCT`,
+  `MIN` or `MAX` as a constant, a comparison or a join, or given by a function (`SUM("3",5)` and
+  `SUM(LEFT("3",1),5)` are 8). Left: it skips one given by `IF`, `IFERROR`, `INDEX` and the others that
+  can give a cell, and the grid's `SUM` skips a comparison (`SUM(B2>5,5)`).
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured

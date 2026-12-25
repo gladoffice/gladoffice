@@ -17,6 +17,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/flash-fill'
 import type { WorkbookStyleEdit } from '../../shared/desktop-api'
 import { removeDuplicateRows } from '../remove-duplicates'
+import { heldNotice } from '../univer-sync/recalc'
 import {
   isSheetRemoved,
   recordStructuralOp,
@@ -509,28 +510,24 @@ export function handleStyleCommand(
           ctx.setMessage(t('appDedupeSelectRows'))
           return
         }
+        const bounds = {
+          startRow: range.getRow(),
+          endRow: range.getRow() + range.getHeight() - 1,
+          startColumn: range.getColumn(),
+          endColumn: range.getColumn() + range.getWidth() - 1,
+        }
+        const held = state && heldNotice(runtime, state, { sheetId, range: bounds })
         // One undo step for the rows it rewrites.
         const undoBatch = beginUndoBatch(runtime, { userAction: true })
         let removed: number
         try {
-          removed = removeDuplicateRows(
-            worksheet,
-            {
-              startRow: range.getRow(),
-              endRow: range.getRow() + range.getHeight() - 1,
-              startColumn: range.getColumn(),
-              endColumn: range.getColumn() + range.getWidth() - 1,
-            },
-            argument === '1',
-          )
+          removed = removeDuplicateRows(worksheet, bounds, argument === '1')
         } finally {
           undoBatch.settle()
         }
-        if (removed === 0) {
-          ctx.setMessage(t('appNoDuplicates'))
-          return
-        }
-        ctx.setMessage(t('appDuplicatesRemoved', { count: removed }))
+        const done =
+          removed === 0 ? t('appNoDuplicates') : t('appDuplicatesRemoved', { count: removed })
+        ctx.setMessage([done, held].filter(Boolean).join(' '))
         return
       }
       case 'link-set':

@@ -820,9 +820,30 @@ impl<'a> Parser<'a> {
                     return Node::DefinedNameKind((name, scope, formula));
                 }
                 let name_lower = name.to_lowercase();
-                for table_name in self.tables.keys() {
+                for (table_name, table) in &self.tables {
                     if table_name.to_lowercase() == name_lower {
-                        return Node::TableNameKind(name);
+                        // GladOffice: a table's name alone is its data
+                        let Some(sheet_index) = self.get_sheet_index_by_name(&table.sheet_name)
+                        else {
+                            return Node::TableNameKind(name);
+                        };
+                        let Ok((column1, row1, column2, row2)) = parse_range(&table.reference)
+                        else {
+                            return Node::TableNameKind(name);
+                        };
+                        return Node::RangeKind {
+                            sheet_name: (sheet_index != context_sheet_index)
+                                .then(|| table.sheet_name.clone()),
+                            sheet_index,
+                            absolute_row1: true,
+                            absolute_column1: true,
+                            row1: row1 + table.header_row_count as i32,
+                            column1,
+                            absolute_row2: true,
+                            absolute_column2: true,
+                            row2: row2 - table.totals_row_count as i32,
+                            column2,
+                        };
                     }
                 }
                 Node::WrongVariableKind(name)

@@ -56,8 +56,8 @@ const READERS = {
   R3: { f: 'SUM(Fees[[#Headers],[Fee]]:Fees[[#This Row],[Fee]])', v: 3 },
 }
 
-function tablesBook(): Uint8Array {
-  const parts = unzipSync(trickyBook({ ...FEES, ...READERS } as never))
+function tablesBook(more = {}): Uint8Array {
+  const parts = unzipSync(trickyBook({ ...FEES, ...READERS, ...more } as never))
   const edit = (part: string, from: string, to: string) => {
     parts[part] = strToU8(strFromU8(parts[part]!).replace(from, to))
   }
@@ -185,8 +185,7 @@ describe('table references', () => {
     await put(b, 'Ledger', 'O5', 30)
     await b.settle()
     // Q and R stand in R and S, Fee in O
-    // the engine has no range up to the own row: held
-    expect(['R3', 'R4', 'S4', 'O6'].map((a1) => value(b, 'Ledger', a1))).toEqual([2, 40, 3, 51])
+    expect(['R3', 'R4', 'S4', 'O6'].map((a1) => value(b, 'Ledger', a1))).toEqual([2, 40, 21, 51])
     // typed as a person writes it
     await perform(b, typed('Ledger', 4, 17, '=Fees[@Fee]*3+Fees[@[Fee]]'))
     await b.settle()
@@ -197,8 +196,71 @@ describe('table references', () => {
     )
     const again = await liveWorkbook(saved, 'again.xlsx')
     expect(['R3', 'R4', 'S4', 'O6', 'R5'].map((a1) => value(again, 'Ledger', a1))).toEqual([
-      2, 40, 3, 51, 120,
+      2, 40, 21, 51, 120,
     ])
+  }, 120_000)
+
+  it('make a running total, from the file and typed, from the header or down to the totals', async () => {
+    const fee = (part: string) => `Fees[[#${part}],[Fee]]`
+    const down = `SUM(${fee('Headers')}:${fee('This Row')})`
+    const up = `SUM(${fee('This Row')}:${fee('Totals')})`
+    const whole = `ROWS(${fee('Headers')}:${fee('Totals')})`
+    const own = Object.fromEntries(
+      [2, 3, 4].flatMap((row) => [
+        [`S${row}`, { f: down, v: [1, 3, 6][row - 2] }],
+        [`T${row}`, { f: up, v: [12, 11, 9][row - 2] }],
+      ]),
+    )
+    const b = await liveWorkbook(tablesBook({ ...own, U2: { f: whole, v: 5 } }))
+    for (const row of [1, 2, 3])
+      await perform(b, typed('Ledger', row, 21, `=SUM(Fees[[#Headers],[Fee]]:Fees[@Fee])`))
+    // above the data and below it there is no such row
+    await perform(b, typed('Ledger', 0, 21, `=${down}`))
+    await perform(b, typed('Ledger', 7, 21, `=${down}`))
+    const at = (columns: string, rows: number[]) =>
+      columns.split('').map((column) => rows.map((row) => value(b, 'Ledger', `${column}${row}`)))
+    await b.settle()
+    expect(at('STV', [2, 3, 4])).toEqual([
+      [1, 3, 6],
+      [12, 11, 9],
+      [1, 3, 6],
+    ])
+    expect(at('UV', [2])).toEqual([[5], [1]])
+    for (const a1 of ['V1', 'V8']) expect(value(b, 'Ledger', a1)).toMatch(/^#/)
+    await put(b, 'Ledger', 'N3', 20)
+    expect(at('SV', [2, 3, 4])).toEqual([
+      [1, 21, 24],
+      [1, 21, 24],
+    ])
+    expect(at('T', [2, 3, 4])).toEqual([[48, 47, 27]])
+    await perform(b, insert('Ledger', 2))
+    await put(b, 'Ledger', 'N3', 5)
+    expect(at('SV', [2, 4, 5])).toEqual([
+      [1, 26, 29],
+      [1, 26, 29],
+    ])
+    expect(at('U', [2])).toEqual([[6]])
+    const saved = await b.save()
+    expect(strFromU8(unzipSync(saved)['xl/worksheets/sheet1.xml']!)).toContain(`<f>${down}</f>`)
+  }, 120_000)
+
+  it('leave a running total of the file its value while its table has one row, and compute it again after', async () => {
+    const down = 'SUM(Items[[#Headers],[Cost]]:Items[[#This Row],[Cost]])'
+    const own = { E2: { f: down, v: 7 }, F2: { f: `IFERROR(${down},0)`, v: 7 } }
+    const b = await liveWorkbook(trickyBook({}, {}, own))
+    await put(b, 'Stock', 'B3', 6)
+    await b.settle()
+    const now = () => ['E2', 'F2'].map((a1) => value(b, 'Stock', a1))
+    // the cost in the first row
+    expect(now()).toEqual([5, 5])
+    await perform(b, { kind: 'delete', axis: 'row', sheet: 'Stock', at: 2, count: 2 })
+    await b.settle()
+    expect(now()).toEqual([7, 7])
+    const again = await liveWorkbook(await b.save(), 'again.xlsx')
+    expect(['E2', 'F2'].map((a1) => value(again, 'Stock', a1))).toEqual([7, 7])
+    await b.run('univer.command.undo')
+    await b.settle()
+    expect(now()).toEqual([5, 5])
   }, 120_000)
 
   it('may be a table alone, or a column alone inside of the table', async () => {
@@ -337,6 +399,46 @@ describe('table references', () => {
     await perform(b, { kind: 'delete', axis: 'column', sheet: 'Stock', at: 2, count: 1 })
     await b.settle()
     expect(shown(b)).toEqual(reads({ 2: '#REF!' }))
+  }, 120_000)
+
+  it.each(['by the assistant', 'with its rows'])(
+    'to a table made here and deleted %s are #REF! in the file, its name alone too',
+    async (how) => {
+      const b = await liveWorkbook(trickyBook())
+      const { applyAiTableAdd, applyAiTableDelete } = await import('../src/renderer/workbook-ops')
+      const sheetId = b.at('Ledger').subUnitId
+      applyAiTableAdd(b.runtime, b.state(), { sheetId, range: 'A1:B5', name: 'Made' } as never)
+      await perform(b, typed('Rates', 9, 9, '=SUM(Made[Amount])+ROWS(Made)'))
+      await perform(b, typed('Rates', 10, 9, '=LET(made,1,made+1)&"Made"'))
+      await b.settle()
+      expect(value(b, 'Rates', 'J10')).toBe(1004)
+      if (how === 'with its rows')
+        await perform(b, { kind: 'delete', axis: 'row', sheet: 'Ledger', at: 0, count: 5 })
+      else applyAiTableDelete(b.runtime, b.state(), { sheetId, tableName: 'Made' })
+      await b.settle()
+      const saved = strFromU8(unzipSync(await b.save())['xl/worksheets/sheet2.xml']!)
+      expect(saved).toContain('<f>SUM(#REF!)+ROWS(#REF!)</f>')
+      expect(saved).toMatch(/LET\(.*made\+1\)&amp;"Made"<\/f>/)
+    },
+    120_000,
+  )
+
+  it('to a column deleted on a copied sheet are #REF! in the file', async () => {
+    const b = await liveWorkbook(trickyBook({}, {}, { F2: { f: 'SUM(Items[Cost])', v: 15 } }))
+    await b.run('sheet.command.copy-sheet', b.at('Stock'))
+    await b.settle()
+    const copy = b.runtime.univerAPI
+      .getActiveWorkbook()!
+      .getSheets()
+      .map((sheet) => sheet.getSheetName())
+      .find((name) => /Copy/.test(name))!
+    await perform(b, { kind: 'delete', axis: 'column', sheet: copy, at: 1, count: 1 })
+    await b.settle()
+    const parts = unzipSync(await b.save())
+    const xml = (part: string) => strFromU8(parts[`xl/${part}.xml`]!)
+    expect(xml('worksheets/sheet3')).toContain('<f>SUM(Items[Cost])</f>')
+    expect(xml('tables/table2')).not.toContain('name="Cost"')
+    expect(xml('worksheets/sheet4')).toContain('<f>SUM(#REF!)</f>')
   }, 120_000)
 
   it('of a workbook calculated by hand wait for Calculate Now', async () => {

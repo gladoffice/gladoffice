@@ -73,15 +73,22 @@ export async function syncTableHeaders(
   const renames = new Map<string, Map<string, string | null>>()
   const namesIn = (xml: string) =>
     listTableColumns(xml).map(({ name }) => decodeXlsxEscapes(name).toLowerCase())
+  const columnsOfOrigin = async (left: readonly string[]) => {
+    for (const part of await partsNamedBy(pkg, 'table')) {
+      const names = (await source.has(part)) ? namesIn(await source.readText(part)) : []
+      if (names.length > left.length && left.every((name) => names.includes(name))) return names
+    }
+    return []
+  }
   for (const { path, edits, fills, moved } of sheets) {
     for (const [part, tableName] of await tablesOnSheet(pkg, path)) {
       let tableXml = await pkg.readText(part)
       const left = namesIn(tableXml)
       // laid by this save, its cells may have moved in the one before (save-actions.ts, two phases)
       const added = !(await source.has(part))
-      const deleted = added
-        ? []
-        : namesIn(await source.readText(part)).filter((name) => !left.includes(name))
+      // a copied sheet's table had all columns of the one it was copied from
+      const before = added ? await columnsOfOrigin(left) : namesIn(await source.readText(part))
+      const deleted = before.filter((name) => !left.includes(name))
       if (deleted.length > 0)
         renames.set(tableName.toLowerCase(), new Map(deleted.map((name) => [name, null])))
       const { headerRows, startRow: row, startColumn } = parseTablePart(tableXml)
