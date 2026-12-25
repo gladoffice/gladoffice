@@ -35,6 +35,24 @@ it('findReplace wholeWord replaces only whole words', () => {
   editor.destroy()
 })
 
+it('findReplace keeps a comment that starts inside its match', () => {
+  for (const [replace, commented] of [
+    ['dog', 'dog sat'],
+    ['', ' sat'],
+  ] as const) {
+    const editor = editorWith('<p>A big cat sat down</p>')
+    const { comment } = editor.schema.marks
+    editor.view.dispatch(editor.state.tr.addMark(7, 14, comment!.create({ ids: '1' })))
+    executeOps(editor, [{ op: 'findReplace', find: 'big cat', replace }])
+    const held: string[] = []
+    editor.state.doc.descendants((node) => {
+      if (node.marks.some((mark) => mark.type === comment)) held.push(node.text!)
+    })
+    expect(held.join('')).toBe(commented)
+    editor.destroy()
+  }
+})
+
 it('findReplace on a selection inside a table cell changes that cell only', () => {
   for (const options of [{}, { wholeWord: true }]) {
     const editor = editorWith(
