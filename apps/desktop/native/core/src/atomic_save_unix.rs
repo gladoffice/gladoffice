@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! What a save by rename owes on Unix (docs/spec/desktop-atomic-save.md): the replaced file's
 //! owner, permissions, ACL and extended attributes, and the temporary files of killed saves.
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::ffi::{OsStr, OsString};
 use std::fs::{File, Permissions};
 use std::os::unix::ffi::OsStrExt;
@@ -20,31 +20,19 @@ pub(crate) fn keep_attributes(file: &File, dir: &Folder, name: &OsStr, replaced:
         let _ = fchown(file, None, Some(replaced.gid));
     }
     let Ok(now) = file.metadata() else { return };
-    let (owner, mut group) = (now.uid() == replaced.uid, now.gid() == replaced.gid);
     let mut mode = replaced.mode & 0o7777;
-    if !owner {
+    if now.uid() != replaced.uid {
         // the user may write the file, so its new owner may too
         mode = mode & !0o4000 | 0o600;
     }
-    if !group {
-        mode &= !0o2000;
-    }
-    // before the mode, whose group bits are the ACL's mask and not the group's rights
+    let group = now.gid() == replaced.gid;
     #[cfg(target_os = "linux")]
-    match linux::copy_attributes(dir, name, file, owner, group) {
-        linux::Acl::None => {}
-        linux::Acl::Refused => group = false,
-        linux::Acl::Kept => {
-            let Ok(now) = file.metadata() else { return };
-            mode = mode & 0o7000 | now.mode() & 0o777;
-            group = true;
-        }
-    }
+    let group = linux::copy_attributes(dir, name, file, group);
     #[cfg(not(target_os = "linux"))]
     let _ = (dir, name);
     if !group {
-        // another group than the rights were given to: no more than others have
-        mode &= !0o070 | (mode & 0o007) << 3;
+        // the group bits were another group's, or the mask of a lost ACL: no more than others have
+        mode &= !0o2070 | (mode & 0o007) << 3;
     }
     let _ = file.set_permissions(Permissions::from_mode(mode));
 }
@@ -57,139 +45,83 @@ mod linux {
 
     use crate::folder::Folder;
 
-    /// The replaced file's POSIX ACL on the new file. Refused: there is one, or perhaps one.
-    pub enum Acl {
-        None,
-        Kept,
-        Refused,
-    }
-
     pub const ACL: &CStr = c"system.posix_acl_access";
     /// the kernel's limit for a list of names and for a value
     const MOST: usize = 64 * 1024;
 
-    /// The user's own attributes, the ACL and the SELinux label; not a file's capabilities or its
-    /// integrity hash, which end with its old content. An NFS or SMB ACL (`whole`: owner and group
-    /// were kept) names the owner and the group in forms of its own.
-    fn kept(name: &[u8], whole: bool) -> bool {
-        let server = name.starts_with(b"system.") && name.windows(3).any(|part| part == b"acl");
-        name == ACL.to_bytes() || whole && server || name.starts_with(b"user.") || name == b"security.selinux"
-    }
-
-    /// An ACL's entries (after 4 bytes: tag, rights and id in 8) for a file whose owner or group
-    /// could not be kept: a new owner may write, a new group has no more than others.
-    pub fn fit(acl: &mut [u8], owner: bool, group: bool) {
-        let entries = acl.get_mut(4..).unwrap_or_default();
-        let others = entries.chunks_exact(8).find(|entry| entry[0] == 0x20).map_or(0, |entry| entry[2]);
-        for entry in entries.chunks_exact_mut(8) {
-            match entry[0] {
-                1 if !owner => entry[2] |= 6,
-                4 if !group => entry[2] &= others,
-                _ => {}
-            }
-        }
-    }
-
-    /// The ACL a new file gets from its folder's default one: the replaced file's mode would
-    /// put its entries, which that file may not have, into force.
-    fn drop_inherited_acl(file: &File) {
+    /// Copies the user's own attributes, the SELinux label and, with the `group` kept, the ACL; not
+    /// a file's capabilities or its integrity hash, which end with its old content. Whether the
+    /// mode's group bits still mean the same: not when an ACL is, or may be, lost.
+    pub fn copy_attributes(dir: &Folder, name: &OsStr, to: &File, group: bool) -> bool {
+        // the folder's default ACL gave the new file entries that the old one may not have
         // SAFETY: an open descriptor and a NUL-terminated name
-        unsafe { libc::fremovexattr(file.as_raw_fd(), ACL.as_ptr()) };
-    }
-
-    pub fn copy_attributes(dir: &Folder, name: &OsStr, to: &File, owner: bool, group: bool) -> Acl {
-        drop_inherited_acl(to);
-        let Ok(from) = dir.open_read(name) else { return Acl::Refused };
-        let mut names = vec![0u8; MOST];
+        unsafe { libc::fremovexattr(to.as_raw_fd(), ACL.as_ptr()) };
+        let Ok(from) = dir.open_read(name) else { return false };
+        let (mut names, mut value) = (vec![0u8; MOST], vec![0u8; MOST]);
         // SAFETY: the call writes at most `names.len()` bytes
         let length = unsafe { libc::flistxattr(from.as_raw_fd(), names.as_mut_ptr().cast(), names.len()) };
-        let Ok(length) = usize::try_from(length) else {
-            let none = std::io::Error::last_os_error().raw_os_error() == Some(libc::EOPNOTSUPP);
-            return if none { Acl::None } else { Acl::Refused };
-        };
-        let mut acl = Acl::None;
-        let mut value = vec![0u8; MOST];
-        for name in names[..length].split_inclusive(|byte| *byte == 0) {
+        // a file system without attributes has no ACLs either
+        let mut same = group && (length >= 0 || std::io::Error::last_os_error().raw_os_error() == Some(libc::EOPNOTSUPP));
+        for name in names[..length.max(0) as usize].split_inclusive(|byte| *byte == 0) {
             let Ok(name) = CStr::from_bytes_with_nul(name) else { continue };
-            if !kept(name.to_bytes(), owner && group) {
+            let own = name.to_bytes().starts_with(b"user.") || name == c"security.selinux";
+            if !own && !(group && name == ACL) {
                 continue;
             }
-            // SAFETY: `name` is NUL-terminated; the call writes at most `value.len()` bytes
-            let size = unsafe { libc::fgetxattr(from.as_raw_fd(), name.as_ptr(), value.as_mut_ptr().cast(), value.len()) };
-            let read = usize::try_from(size).ok().map(|size| &mut value[..size]);
-            let set = read.is_some_and(|value| {
-                if name == ACL {
-                    fit(value, owner, group);
-                }
-                // SAFETY: a NUL-terminated name and a value of the length given
-                unsafe { libc::fsetxattr(to.as_raw_fd(), name.as_ptr(), value.as_ptr().cast(), value.len(), 0) == 0 }
-            });
-            if name == ACL {
-                acl = if set { Acl::Kept } else { Acl::Refused };
-            }
+            // SAFETY: `name` is NUL-terminated; the read writes at most `value.len()` bytes, and
+            // the write reads only the bytes the read gave
+            let set = unsafe {
+                let size = libc::fgetxattr(from.as_raw_fd(), name.as_ptr(), value.as_mut_ptr().cast(), value.len());
+                size >= 0 && libc::fsetxattr(to.as_raw_fd(), name.as_ptr(), value.as_ptr().cast(), size as usize, 0) == 0
+            };
+            same &= set || own;
         }
-        acl
+        same
     }
 }
 
-/// How much older than the file just saved a temporary file must be to count as abandoned. Both
+/// How much older than the document just saved a temporary file must be to count as abandoned. Both
 /// times are the volume's own, so a server's clock does not matter.
 const ABANDONED_SECONDS: i64 = 24 * 60 * 60;
 
-/// The folders looked through since the app started.
+/// The documents whose folder was looked through since the app started.
 static CLEANED: Mutex<Option<HashSet<PathBuf>>> = Mutex::new(None);
 
-/// After a save of `saved` in `dir`: what killed saves left there goes, once a run, as a folder
-/// may be large or far away.
-pub(crate) fn remove_abandoned_once(dir: &Folder, saved: &OsStr) {
+/// After a save of `saved` in `dir`: what its killed saves left there goes, once a run, as a folder
+/// may be large or far away. Another document's stays: it may be the only whole copy.
+pub(crate) fn remove_abandoned(dir: &Folder, saved: &OsStr) {
     let mut cleaned = CLEANED.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-    if cleaned.get_or_insert_default().insert(dir.path().to_path_buf()) {
-        drop(cleaned);
-        remove_abandoned(dir, saved);
+    if !cleaned.get_or_insert_default().insert(dir.path().join(saved)) {
+        return;
     }
-}
-
-fn remove_abandoned(dir: &Folder, saved: &OsStr) {
+    drop(cleaned);
     let (Ok(now), Ok(entries)) = (dir.stat(saved, false), dir.entries()) else { return };
-    let (mut old, mut documents) = (Vec::new(), HashMap::new());
     for name in entries.map_while(Result::ok) {
-        match parts_of(&name) {
-            Some((process, tag)) => old.push((name, process, tag)),
-            None => drop(documents.insert(tag(&name), name)),
-        }
-    }
-    for (name, process, tag) in old {
+        let Some(process) = process_of(&name, saved) else { continue };
         let Ok(stat) = dir.stat(&name, false) else { continue };
         // SAFETY: a plain call without arguments
         let own = stat.kind == Kind::File && stat.uid == unsafe { libc::geteuid() };
-        // the file may be the newest whole copy: it goes only when its document was written since
-        let document = documents.get(&tag).and_then(|document| dir.stat(document, false).ok());
-        let written = document.is_some_and(|it| it.kind == Kind::File && it.len > 0 && it.modified > stat.modified);
         // the age covers a save the process number says nothing of: another computer's on a
         // shared folder, or one in a sandbox
-        if own && written && now.modified - stat.modified > ABANDONED_SECONDS && !running(process) {
+        if own && now.len > 0 && now.modified - stat.modified > ABANDONED_SECONDS && !running(process) {
             let _ = dir.remove(&name, false);
         }
     }
 }
 
-/// A document's name in the name of its temporary file, which has no room for all of it (FNV-1a:
-/// the same in every version of the app).
-pub(crate) fn tag(document: &OsStr) -> u64 {
+/// The temporary file of a save of `document`, whose name it has no room for: a hash (FNV-1a, the
+/// same in every version of the app) tells whose it is.
+pub(crate) fn temporary_name(process: u32, number: u64, document: &OsStr) -> OsString {
     let step = |hash: u64, byte: &u8| (hash ^ u64::from(*byte)).wrapping_mul(0x100_0000_01b3);
-    document.as_bytes().iter().fold(0xcbf2_9ce4_8422_2325, step)
-}
-
-pub(crate) fn temporary_name(process: u32, number: u64, tag: u64) -> OsString {
+    let tag = document.as_bytes().iter().fold(0xcbf2_9ce4_8422_2325, step);
     format!(".gladoffice-save-u{process}-{number}-{tag:016x}.tmp").into()
 }
 
-/// The process and the tag in a `temporary_name`, exactly so written.
-fn parts_of(name: &OsStr) -> Option<(u32, u64)> {
-    let mut parts = name.to_str()?.strip_prefix(".gladoffice-save-u")?.strip_suffix(".tmp")?.split('-');
-    let (process, number) = (parts.next()?.parse().ok()?, parts.next()?.parse().ok()?);
-    let tag = u64::from_str_radix(parts.next()?, 16).ok()?;
-    (temporary_name(process, number, tag) == name).then_some((process, tag))
+/// The process in a `temporary_name` of `document`, exactly so written.
+fn process_of(name: &OsStr, document: &OsStr) -> Option<u32> {
+    let mut numbers = name.to_str()?.strip_prefix(".gladoffice-save-u")?.split('-');
+    let (process, number) = (numbers.next()?.parse().ok()?, numbers.next()?.parse().ok()?);
+    (temporary_name(process, number, document) == name).then_some(process)
 }
 
 /// Whether the process runs, another user's too; in doubt it does.
@@ -235,7 +167,7 @@ mod tests {
         child.wait().unwrap();
         let ended = child.id();
         let path = |name: &OsStr| scratch.0.join(name);
-        let temporary_name = |process, number| temporary_name(process, number, tag(OsStr::new("document.txt")));
+        let temporary_name = |process, number| temporary_name(process, number, OsStr::new("document.txt"));
         let abandoned = path(&temporary_name(ended, 0));
         aged(&abandoned, 25);
         let kept = [
@@ -247,8 +179,12 @@ mod tests {
             path(OsStr::new(&format!(".gladoffice-save-{ended}-0.tmp"))),
             // a folder save's staged copy, and names that are not ours
             path(OsStr::new(".gladoffice-save-0")),
-            path(OsStr::new(&format!(".gladoffice-save-u{ended}-0-{:016x}.tmp.txt", tag(OsStr::new("document.txt"))))),
-            path(OsStr::new(&format!(".gladoffice-save-u{ended}-01-{:016x}.tmp", tag(OsStr::new("document.txt"))))),
+            path(&{
+                let mut longer = temporary_name(ended, 0);
+                longer.push(".txt");
+                longer
+            }),
+            path(OsStr::new(&temporary_name(ended, 3).to_str().unwrap().replace("-3", "-03"))),
             path(&temporary_name(0, 1)),
         ];
         aged(&kept[0], 1);
@@ -269,17 +205,15 @@ mod tests {
     }
 
     #[test]
-    fn a_temporary_file_whose_document_is_gone_empty_or_older_stays() {
+    fn a_temporary_file_that_may_be_the_only_copy_stays() {
         let scratch = Scratch::new("only-copy");
-        let left = ["gone.txt", "empty.txt", "older.txt"].map(|document| {
-            let path = scratch.0.join(temporary_name(u32::MAX >> 1, 0, tag(OsStr::new(document))));
-            aged(&path, 48);
-            path
-        });
-        std::fs::write(scratch.0.join("empty.txt"), b"").unwrap();
-        aged(&scratch.0.join("older.txt"), 72);
+        let left = scratch.0.join(temporary_name(u32::MAX >> 1, 0, OsStr::new("gone.txt")));
+        aged(&left, 48);
         write_atomically(&scratch.0.join("other.txt"), b"saved").unwrap();
-        assert!(left.iter().all(|path| path.exists()));
+        assert!(left.exists());
+        // nor does an empty document stand for it
+        write_atomically(&scratch.0.join("gone.txt"), b"").unwrap();
+        assert!(left.exists());
     }
 
     /// The mode of a new file that replaces one of root's, as a user who is not root.
@@ -373,22 +307,16 @@ mod tests {
         }
 
         #[test]
-        fn an_acl_whose_group_is_refused_gives_the_new_group_no_more_than_others() {
+        fn an_acl_goes_and_leaves_no_wider_rights_where_the_group_is_refused() {
             let scratch = Scratch::new("refused-acl");
             let old = scratch.0.join("old.txt");
             std::fs::write(&old, b"original").unwrap();
-            if !set(&old, linux::ACL, &acl(6)) || mode_after(&scratch, 0o460).is_none() {
+            if !set(&old, linux::ACL, &acl(6)) {
                 return;
             }
-            let mut expected = acl(6);
-            // the owning group's entry, the third
-            expected[4 + 2 * 8 + 2] = 0;
-            assert_eq!(get(&scratch.0.join("new.txt"), linux::ACL), Some(expected.clone()));
-            // a new owner may write
-            let mut locked = expected.clone();
-            locked[4 + 2] = 4;
-            linux::fit(&mut locked, false, false);
-            assert_eq!(locked, expected);
+            // the mode's group bits are the ACL's mask
+            assert!(mode_after(&scratch, 0o460).is_none_or(|after| after == 0o600));
+            assert_eq!(get(&scratch.0.join("new.txt"), linux::ACL), None);
         }
 
         #[test]

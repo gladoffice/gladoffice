@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-use std::ffi::{OsStr, OsString};
+use std::ffi::OsString;
 use std::fs::File;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+#[cfg(unix)]
+use crate::atomic_save_unix::temporary_name;
 use crate::folder::{Folder, Kind};
 
 static NEXT_TEMPORARY: AtomicU64 = AtomicU64::new(0);
@@ -15,17 +17,11 @@ const MAX_TEMPORARY_ATTEMPTS: usize = 128;
 #[cfg(windows)]
 static REPLACING: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-/// The temporary file of a save of `target`. On Unix a later save may remove it once its document
-/// is there, which its name tells (atomic_save_unix.rs). A Windows one, without the `u`, stays: a
-/// shared or synced folder can show it to a Unix computer.
-fn temporary_name(process: u32, number: u64, target: &OsStr) -> OsString {
-    #[cfg(unix)]
-    return crate::atomic_save_unix::temporary_name(process, number, crate::atomic_save_unix::tag(target));
-    #[cfg(not(unix))]
-    {
-        let _ = target;
-        format!(".gladoffice-save-{process}-{number}.tmp").into()
-    }
+/// Without the `u` of Unix, where a later save may remove it (atomic_save_unix.rs): here it can be
+/// the only copy (`finish_after_removal`), and a shared folder can show it to a Unix computer.
+#[cfg(not(unix))]
+fn temporary_name(process: u32, number: u64, _document: &std::ffi::OsStr) -> OsString {
+    format!(".gladoffice-save-{process}-{number}.tmp").into()
 }
 
 /// An invocation owns a path only after create_new has exclusively created it.
@@ -148,7 +144,7 @@ impl TemporaryFile {
         #[cfg(unix)]
         if synced {
             let _ = self.dir.sync();
-            crate::atomic_save_unix::remove_abandoned_once(&self.dir, &self.target);
+            crate::atomic_save_unix::remove_abandoned(&self.dir, &self.target);
         }
         #[cfg(not(unix))]
         let _ = synced;
@@ -430,7 +426,7 @@ mod tests {
             self.0.join(name)
         }
         fn temporary(&self, number: u64) -> PathBuf {
-            self.0.join(temporary_name(std::process::id(), number, OsStr::new("document.txt")))
+            self.0.join(temporary_name(std::process::id(), number, "document.txt".as_ref()))
         }
         fn entries(&self) -> Vec<String> {
             let mut names: Vec<_> = std::fs::read_dir(&self.0)
