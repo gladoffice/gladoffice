@@ -84,7 +84,9 @@ the format of its neighbour, not the colour a rule shows`.
   editor, the assistant's ops, the CLI and MCP alike.
 - **Which filter an op means.** `setFilter`: the one its range lies in (a whole table without its
   totals). `setFilterCriteria`, `clearFilter` and `reapplyFilter` take `tableName`; without it, the
-  sheet's own filter, else the only one there is (for criteria: that has the column). Where several
+  sheet's own filter, else the only one there is (for criteria: that has the column). `sheet read` says
+  of each table in `features.tables` whether its filter is `active` (has criteria), `on` (only its
+  buttons) or `off`. Where several
   fit, the op is refused and the tables are named. `clearFilter` takes the sheet's own filter off; a
   table's stays on with no criteria. `reapplyFilter` without `tableName` takes every filter of the sheet.
 - **On the screen** the grid library holds one filter for a sheet. It is that of the table the

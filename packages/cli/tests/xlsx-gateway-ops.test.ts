@@ -257,6 +257,10 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       ),
     }
   }
+  const tableFilters = async (path: string) =>
+    (await run(['sheet', 'read', path, '--json']))
+      .json()
+      .detail.features.tables.map(({ filter }: { filter: string }) => filter)
   const done = async (path: string, ops: unknown[]) => {
     const result = await apply(path, ops)
     expect(result.json().message).toBeUndefined()
@@ -274,6 +278,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     ])
     expect(now.left).toContain('<filterColumn colId="0"><filters><filter val="x"/>')
     expect(now.right).toContain('<filterColumn colId="0"><filters><filter val="p"/>')
+    expect(await tableFilters(out)).toEqual(['active', 'active'])
     expect(now.sheet).not.toContain('<autoFilter')
     expect(now.hidden).toEqual([3, 5])
 
@@ -285,6 +290,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
 
     now = await done(out, [{ op: 'clearFilter', tableName: 'left' }])
     expect(now.left).toContain('<autoFilter ref="A1:B5"/>')
+    expect(await tableFilters(out)).toEqual(['on', 'active'])
     expect(now.right).toContain('val="p"')
     expect(now.hidden).toEqual([3, 5])
 
