@@ -52,7 +52,8 @@ import { editedParagraph } from './glad/paragraph-merge'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
-import { keptRows, trPrChangeOf } from './glad/rows'
+import { nestedSegments } from './glad/nested-tables'
+import { keptRows, rowMarks, trPrChangeOf } from './glad/rows'
 import { codeIn, withBookmarkEnds, withMarkupRuns } from './glad/run-markup'
 import { boxContent, boxOrdinals, boxParagraphs } from './glad/textbox-text'
 import { firstElement } from './glad/values'
@@ -920,10 +921,7 @@ function patchNestedInCell(
   const openTag = /^<w:tc(?: [^>]*)?>/.exec(tcXml)?.[0]
   if (!openTag) return null
   // a text box's own tables are not the cell's
-  const boxes = xmlSegments(tcXml, 'w:txbxContent', openTag.length, tcXml.length)
-  const tblSegs = xmlSegments(tcXml, 'w:tbl', openTag.length, tcXml.length).filter(
-    (seg) => !boxes.some((box) => box.start < seg.start && seg.end < box.end),
-  )
+  const tblSegs = nestedSegments(tcXml, openTag.length)
   // a table the reader left out: no telling which is which
   if (tblSegs.length !== nested.length)
     return nested.some((grid) => grid && grid !== 'gone') ? null : tcXml
@@ -3031,7 +3029,10 @@ function tableCellXml(
   const items = paraXmls.map((xml) => ({ tbl: false, xml }))
   for (let i = nested.length - 1; i >= 0; i--) {
     const at = Math.min(cell.nestedTableAnchors?.[i] ?? paraXmls.length, paraXmls.length)
-    items.splice(at, 0, { tbl: true, xml: generateTableModelXml(nested[i], undefined, ctx) })
+    items.splice(at, 0, {
+      tbl: true,
+      xml: nested[i].xml ?? generateTableModelXml(nested[i], undefined, ctx),
+    })
   }
   const tail = items.length === 0 || items[items.length - 1].tbl ? '<w:p/>' : ''
   const content = items.map((item) => item.xml).join('')
@@ -3288,7 +3289,7 @@ function tableModelXml(
       // replaced/inserted/removed per the model
       let trPr = resolvedProps(model.rawTrPrs?.[ri] ?? '', 'w:trPrChange', model.rowPrChanges?.[ri])
       if (trPr && !trPr.endsWith('</w:trPr>')) trPr = ''
-      const older = trPrChangeOf(trPr)
+      const older = trPr ? trPrChangeOf(trPr) : rowMarks(model.rowRevisions?.[ri])
       trPr = trPr.replace(older, '')
       let tblPrEx = resolvedProps(
         model.rawTblPrExs?.[ri] ?? '',

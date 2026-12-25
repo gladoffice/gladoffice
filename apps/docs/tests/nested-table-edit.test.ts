@@ -146,6 +146,33 @@ describe('nested table editing end to end', () => {
     ])
     editor.destroy()
   })
+
+  it('a row rebuilt for text beside a nested table keeps its tracked rows and every other byte of it', async () => {
+    const row = /<w:tr>(?:(?!<w:tr>).)*InnerB.*?<\/w:tr>/.exec(NESTED_TABLE_XML)![0]
+    const rows = ['ins', 'del'].map((kind, id) =>
+      row.replace('<w:tr>', `<w:tr><w:trPr><w:${kind} w:id="${id + 8}" w:author="Bob"/></w:trPr>`),
+    )
+    const nested = /<w:tbl>(?:(?!<w:tbl>).)*InnerB.*?<\/w:tbl>/
+    const bodyXml = NESTED_TABLE_XML.replace(row, row + rows.join(''))
+    const parsed = await parseDocx(await buildDocx({ bodyXml }))
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    const save = async () => {
+      const { saveBlocks } = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+      const zip = await JSZip.loadAsync(await saveDocx(parsed, saveBlocks))
+      const xml = await zip.file('word/document.xml')!.async('string')
+      return nested.exec(xml.replace(/ w14:paraId="\w+"/g, ''))![0]
+    }
+    const was = nested.exec(bodyXml)![0]
+    editor.commands.insertContentAt(3, 'Typed ')
+    expect(await save()).toBe(was)
+    editNestedCell(editor, 'Edited')
+    expect(await save()).toBe(was.replace('<w:t>InnerA', '<w:t xml:space="preserve">Edited'))
+    editor.destroy()
+  })
 })
 
 // the DOM read-back is not a faithful text encoding of the model (a trailing

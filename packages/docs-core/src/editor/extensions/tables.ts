@@ -565,7 +565,11 @@ export const DocNestedTable = Node.create({
   atom: true,
   selectable: false,
   addAttributes() {
-    return { model: { default: null as TableModel | null }, cellSource: { default: null } }
+    return {
+      model: { default: null as TableModel | null },
+      /** where the opened file has it: settling its tracked changes and the save find it by this */
+      place: { default: null as string | null },
+    }
   },
   parseHTML() {
     return []

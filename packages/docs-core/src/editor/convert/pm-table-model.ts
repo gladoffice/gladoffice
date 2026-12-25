@@ -124,7 +124,9 @@ const unpatched = ({ type, attrs }: PmNode) =>
     ? Object.entries(attrs ?? {})
         .filter(([key, value]) => value != null && !IN_PLACE.has(key))
         .sort(([a], [b]) => (a < b ? -1 : 1))
-    : null
+    : type === 'docNestedTable'
+      ? attrs?.place
+      : null
 
 function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
   return (row.content ?? []).map((cell, c) => {
@@ -212,6 +214,17 @@ function paragraphText(node: PmNode): string {
   return inlineToRuns(node.content ?? [])
     .map((run) => run.text)
     .join('')
+}
+
+/** a nested table is the one opened as `opened`, of which only cells were typed in since: plain text */
+export function isTypedIn(table: TableModel, opened: TableModel): boolean {
+  const [now, was] = [table, opened].map(({ rows }) => rows.flat())
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+  return (
+    now!.length === was!.length &&
+    same(table.rowRevisions, opened.rowRevisions) &&
+    now!.every((cell, i) => !cell.richParas || same(cell.richParas, was![i]!.richParas))
+  )
 }
 
 /** Convert native table cells back to the physical OOXML-style TableModel grid. */
@@ -310,16 +323,14 @@ export function pmTableToModel(table: PmNode): TableModel {
       let paraCount = 0
       const cellBoxes: TextboxDisplay[] = []
       const cellBoxAnchors: number[] = []
-      const heldOf = (type: string) =>
-        (cellNode.content ?? []).flatMap((n) =>
-          n.type === type ? [(n.attrs?.cellSource as number | null | undefined) ?? -1] : [],
-        )
+      const heldBoxes: number[] = []
       for (const n of cellNode.content ?? []) {
         if (n.type === 'docParagraph' || n.type === 'docListItem') paraCount++
         else if (n.type === 'docNestedTable' && n.attrs?.model) {
-          nestedModels.push(n.attrs.model as TableModel)
+          nestedModels.push({ ...(n.attrs.model as TableModel), place: n.attrs.place as string })
           nestedAnchors.push(paraCount)
         } else if (n.type === 'docCellBoxes' && Array.isArray(n.attrs?.boxes)) {
+          heldBoxes.push((n.attrs.cellSource as number | null | undefined) ?? -1)
           for (const box of n.attrs.boxes as TextboxDisplay[]) {
             cellBoxes.push(box)
             cellBoxAnchors.push(paraCount)
@@ -360,7 +371,7 @@ export function pmTableToModel(table: PmNode): TableModel {
           ...(cellBoxes.length > 0
             ? { anchoredBoxes: cellBoxes, anchoredBoxAnchors: cellBoxAnchors }
             : {}),
-          held: { tables: heldOf('docNestedTable'), boxes: heldOf('docCellBoxes') },
+          heldBoxes,
           colSpan: colspan > 1 ? colspan : undefined,
           vMerge: rowspan > 1 ? 'restart' : undefined,
         },

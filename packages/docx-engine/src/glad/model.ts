@@ -178,9 +178,9 @@ declare module '../types' {
   interface TableCell {
     /** display-only (docs-core autofit): a noWrap line wider than its final columns wraps */
     noWrapSpill?: boolean
-    /** what an edited cell still holds of the opened one: its nested tables by index, its text
-     *  boxes by the paragraph that anchors them; -1 for one from elsewhere */
-    held?: { tables: number[]; boxes: number[] }
+    /** the text boxes an edited cell still holds of the opened one, by the paragraph that anchors
+     *  them; -1 for one from elsewhere */
+    heldBoxes?: number[]
   }
 
   interface TableModel {
@@ -192,6 +192,10 @@ declare module '../types' {
      * generating it, aligned with rows (docs-source-roundtrip.md, Writer hygiene)
      */
     keepRows?: Array<number | null>
+    /** a nested table: its block in the opened file, and which of the tables in that one it is */
+    place?: string | null
+    /** a nested table: what it is written as; without it it is generated */
+    xml?: string
   }
 
   interface Block {

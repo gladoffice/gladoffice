@@ -59,6 +59,7 @@ import {
   shapeWrapPatchOf,
   fieldTextPatch,
   formulaXmlPatch,
+  nestedXmlWriter,
 } from './save-patches'
 import { applyRawPPr, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
 import { blockToPmNode } from './to-pm'
@@ -227,6 +228,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   for (const block of originalBlocks) {
     if (!block.hidden && block.docxIndex !== null) originalByIndex.set(block.docxIndex, block)
   }
+  const withNestedXml = nestedXmlWriter(inputDoc, originalByIndex)
 
   // Mixed-encoding guard: parse compresses wild producer relativeHeight values
   // (LibreOffice writes 1, 2, …) to compact ranks, but the raw XML keeps the
@@ -381,7 +383,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         }
         pushBlock({
           kind: 'table',
-          table: model,
+          table: withNestedXml(model),
           ...(original
             ? {
                 docxIndex: idx!,
@@ -429,7 +431,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         } else {
           changedCount++
           // rows the edit left keep their bytes (docs-source-roundtrip.md, Writer hygiene)
-          const xml = generateTableModelXml({ ...model, keepRows: rows }, patched ?? undefined)
+          const again = { ...withNestedXml(model), keepRows: rows }
+          const xml = generateTableModelXml(again, patched ?? undefined)
           // a rebuilt row has no content controls: the save refuses rather than drop one
           // silently (docs-source-roundtrip.md); a deleted row takes its controls with it
           const [had, has] = [cellControls(baseXml ?? ''), cellControls(xml)]
@@ -446,7 +449,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         }
       } else {
         changedCount++
-        pushBlock({ kind: 'xml', xml: generateTableModelXml(model) })
+        pushBlock({ kind: 'xml', xml: generateTableModelXml(withNestedXml(model)) })
       }
       return
     }
