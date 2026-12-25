@@ -431,7 +431,7 @@
   "5970d1e188f6819e": "Eine Arbeitsmappe aus Daten (data) erstellen: 2-dimensionales Array von Zellwerten, { \"sheets\": [{ \"name\", \"rows\" }] } für mehrere Arbeitsblätter oder eine .csv-/.json-Datei. Zeichenketten mit einem führenden \"=\" sind Formeln; ein Datum ist die Zelle { \"date\": \"2026-01-15\" }. Genau einen der Parameter data oder from angeben. Für Formatierungen, Diagramme und weitere Arbeitsblätter sheet_apply verwenden.",
   "4477aec88e353ae4": "detail.fingerprint von read; eine seitdem geänderte Datei wird abgelehnt (stale)",
   "a4a07ed7f9d5f2f7": "Autor der nachverfolgten Änderungen (track) sowie der Kommentare und Antworten, deren Operation keinen nennt",
-  "a6ec6cbc66f283b5": "Inhaltsänderungen als nachverfolgte Änderungen aufzeichnen (Autor: author, Standard \"AI Assistant\"); eine Änderung, die sich nicht aufzeichnen lässt (Kopfzeilen, Notizen, Seiteneinrichtung), wird in der Antwort genannt",
+  "a6ec6cbc66f283b5": "Inhaltsänderungen als nachverfolgte Änderungen aufzeichnen (Autor: author, Standard \"AI Assistant\"); eine Änderung, die sich nicht aufzeichnen lässt (Kopfzeilen, Fuß- und Endnoten, Seiteneinrichtung), wird in der Antwort genannt",
   "713a75925646bad3": "listet die Felder (SEQ, REF, DATE, PAGE, TOC …) des Textkörpers mit ihrem Blockindex (lastBlockIndex: wo ein Feld über mehrere Blöcke endet) sowie die der Kopf- und Fußzeilen mit ihrem Teil, nicht die in Fuß- und Endnoten: Feldfunktion, zwischengespeichertes Ergebnis und ob Word es beim Öffnen neu berechnet",
   "3a2b87a06fdb76ab": "Kennwort einer verschlüsselten Datei",
   "4ca5740f5870a4c4": "Kennwort einer verschlüsselten Vorlage (bleibt in den zusammengeführten Dateien erhalten)",

@@ -62,7 +62,7 @@
   "cd7e19088f5b64ad": "điền, tạo, thay đổi, xóa, đặt lại và làm phẳng trường biểu mẫu",
   "5fb6dc129ea50b74": "Làm phẳng biểu mẫu như lệnh Làm phẳng: các trường trở thành nội dung cố định trên trang và không thể chỉnh sửa nữa; chú thích và các chú giải khác giữ nguyên.",
   "ec2b788d722a3c60": "Xóa các trang được chỉ định rõ (đánh số từ một), giữ lại ít nhất một trang.",
-  "163541da5f197f08": "Sao chép các trang được liệt kê theo thứ tự đã cho. Lô lệnh chỉ có đầu ra là tệp này sẽ ghi đúng vào `--out` (không bao giờ ghi đè đầu vào: nếu đưa đầu vào, tệp được đặt cạnh nó với tên `<name>-pages.pdf`); khi có thay đổi khác, tệp được đặt cạnh đầu ra với tên `<name>-pages.pdf`. Đọc đường dẫn từ `output_path` hoặc `detail.outputs[0].path`.",
+  "163541da5f197f08": "Sao chép các trang được liệt kê theo thứ tự đã cho. Lô lệnh chỉ có đầu ra là tệp này sẽ ghi đúng vào `--out` (không bao giờ ghi đè đầu vào: nếu đích chỉ định là chính tệp đầu vào, tệp được đặt cạnh nó với tên `<name>-pages.pdf`); khi có thay đổi khác, tệp được đặt cạnh đầu ra với tên `<name>-pages.pdf`. Đọc đường dẫn từ `output_path` hoặc `detail.outputs[0].path`.",
   "6f454c3a60ea172f": "Tạo trường biểu mẫu. Hình chữ nhật của trường tính theo điểm gốc của PDF. Các nút chọn một cùng tên tạo thành một nhóm; mỗi nút cần exportValue riêng. Trường chữ ký là ô trống để ký sau; nó không bao giờ được ký sẵn.",
   "a357a40cd9efd60f": "Thay đổi trường biểu mẫu hiện có. Tìm theo trang, fieldIndex và tên hiện tại; như bảng thuộc tính của trường, có thể đổi tên, đặt chú giải công cụ, lựa chọn, cờ, hình chữ nhật, cỡ phông, giới hạn độ dài, màu chữ, màu viền hoặc màu nền. Giá trị được điền bằng pdf_fields_set.",
   "cdad615c46c719d0": "Xóa một tiện ích trường biểu mẫu được tìm theo trang, fieldIndex và tên."

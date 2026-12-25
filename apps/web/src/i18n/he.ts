@@ -337,7 +337,7 @@ export default {
   tabsNotReopened:
     'לא נפתחו מחדש: {names}. אפשר לפתוח מתוך ״קבצים אחרונים״; ייתכן שהדפדפן יבקש הרשאה.',
   openedStoredCopy:
-    'לא ניתן לקרוא: {names}. במקומו נפתח העותק ש־GladOffice שמר; ייתכן שהקובץ חדש יותר.',
+    'לא ניתן לקרוא: {names}. במקום זאת נפתח העותק ש־GladOffice שמר; ייתכן שהקובץ חדש יותר.',
   updateReady: 'גרסה חדשה של GladOffice זמינה. יש לטעון מחדש כדי להשתמש בה.',
   newVersionReload: 'גרסה חדשה של GladOffice זמינה. יש לטעון מחדש כדי להמשיך.',
   reload: 'טעינה מחדש',

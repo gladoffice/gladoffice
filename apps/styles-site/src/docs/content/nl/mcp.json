@@ -431,7 +431,7 @@
   "5970d1e188f6819e": "Maak een werkmap uit gegevens (data): een 2-dimensionale array van celwaarden, { \"sheets\": [{ \"name\", \"rows\" }] } voor meerdere werkbladen of een .csv- of .json-bestand. Tekenreeksen die beginnen met \"=\" zijn formules; een datum is de cel { \"date\": \"2026-01-15\" }. Geef precies één van data en from op. Gebruik sheet_apply voor opmaak, grafieken en extra werkbladen.",
   "4477aec88e353ae4": "detail.fingerprint van read; een sindsdien gewijzigd bestand wordt geweigerd (stale)",
   "a4a07ed7f9d5f2f7": "auteur van de bijgehouden wijzigingen (track) en van opmerkingen en antwoorden waarvan de bewerking er geen noemt",
-  "a6ec6cbc66f283b5": "inhoudelijke bewerkingen vastleggen als bijgehouden wijzigingen (auteur: author, standaard \"AI Assistant\"); een bewerking die niet kan worden vastgelegd (kopteksten, notities, pagina-instelling) wordt in het antwoord gemeld",
+  "a6ec6cbc66f283b5": "inhoudelijke bewerkingen vastleggen als bijgehouden wijzigingen (auteur: author, standaard \"AI Assistant\"); een bewerking die niet kan worden vastgelegd (kopteksten, voet- en eindnoten, pagina-instelling) wordt in het antwoord gemeld",
   "713a75925646bad3": "toont de velden (SEQ, REF, DATE, PAGE, TOC …) van de hoofdtekst met hun blokindex (lastBlockIndex: waar een veld over meerdere blokken eindigt) en die van kop- en voetteksten met hun onderdeel, niet die in voet- en eindnoten: veldcode, opgeslagen resultaat en of Word het bij openen opnieuw berekent",
   "3a2b87a06fdb76ab": "wachtwoord van een versleuteld bestand",
   "4ca5740f5870a4c4": "wachtwoord van een versleuteld sjabloon (blijft behouden in de samengevoegde bestanden)",
