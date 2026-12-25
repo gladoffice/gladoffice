@@ -20,6 +20,23 @@ test('a function, a plain literal or an allow comment with a reason is fine', ()
   assert.deepEqual(refused('a.ts', "x.replace('a', t) // replacement-ok:"), [1])
 })
 
+test('only what a hook of ours always leaves idle is passed over', () => {
+  // the use stands on line 4, or on line 3 where the hook takes one line
+  const lines = (body, from = '../glad/switch') =>
+    refused('a.ts', `import { GLAD } from '${from}'\nfunction f(x, t) {\n${body}\n}`)
+  const use = "x.replace('a', t)"
+  assert.deepEqual(lines(`if (GLAD) return ours(x)\nreturn ${use}`), [])
+  assert.deepEqual(lines(`if (GLAD) {\nours(x)\nreturn 1\n}\n${use}`), [])
+  assert.deepEqual(lines(`if (GLAD) ours(x)\nelse if (t) ${use}`), [])
+  assert.deepEqual(lines(`if (GLAD) ours(x)\n${use}`), [4])
+  assert.deepEqual(lines(`if (GLAD) {\nif (t) return 1\n}\n${use}`), [6])
+  assert.deepEqual(lines(`if (GLAD) return ${use}`), [3])
+  assert.deepEqual(lines(`if (t) return 1\n${use}`), [4])
+  assert.deepEqual(lines(`if (t) {\nif (GLAD) return 1\n}\n${use}`), [6])
+  assert.deepEqual(lines(`g()\nif (GLAD) return 1\nfunction g() {\n${use}\n}`), [6])
+  assert.deepEqual(lines(`if (GLAD) return 1\n${use}`, './other'), [4])
+})
+
 test('the counts of older uses may only fall', () => {
   assert.deepEqual(check({ 'a.ts': [3] }, { 'a.ts': 1 }), [])
   assert.match(check({ 'a.ts': [3, 9] }, { 'a.ts': 1 })[0], /^a\.ts: 2 .*lines 3, 9/)

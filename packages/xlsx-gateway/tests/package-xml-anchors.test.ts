@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { withoutIdle } from '../../../tools/check-replacements.mjs'
 
 const FOLDERS = ['gateway', 'glad'].map((name) => join(import.meta.dirname, '..', 'src', name))
 /** files that build a whole new package from a template, not edit an existing part */
@@ -35,21 +36,10 @@ it('no gateway writer anchors on a literal workbook, relationships or content-ty
   )
   for (const { file, path } of files) {
     if (!file.endsWith('.ts') || TEMPLATES.has(file) || UPSTREAM.has(file)) continue
-    readFileSync(path, 'utf8')
+    // upstream's text that a hook of ours leaves idle never runs
+    withoutIdle(readFileSync(path, 'utf8'))
       .replace(UNUSED, '')
-      // the text of an upstream function whose first line hands the call to ours never runs
-      .replace(/^(?:export )?(?:async )?function [\s\S]*?^}\n/gm, (text) =>
-        /\{\n {2}if \(GLAD\)/.test(text) ? '' : text,
-      )
-      // nor what stands after a hook that returns, or in the other branch of one
-      .replace(
-        /^ {2}if \(GLAD\)(?: return|\n {4}return| \{\n(?: {4}.*\n)*? {4}return)[\s\S]*?^}\n/gm,
-        '',
-      )
-      .replace(/^ {2}\} else if [\s\S]*?^ {2}\}\n/gm, (text, at: number, live: string) =>
-        /^ {2}if \(GLAD\) \{\n(?: {4}.*\n)*$/m.test(live.slice(0, at).slice(-400)) ? '' : text,
-      )
-      // nor does a constant that only such functions use; EMPTY_RELS is a new part's whole text
+      // nor does a constant that only such text uses; EMPTY_RELS is a new part's whole text
       .replace(/^const (\w+) =[\s\S]*?\n(?=\n)/gm, (text, name: string, _at, live: string) =>
         name === 'EMPTY_RELS' || live.split(name).length === 2 ? '' : text,
       )

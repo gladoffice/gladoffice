@@ -411,7 +411,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] A rollback keeps newer releases' files only for tags from dev.5 on (docs/RELEASE.md)
     - [ ] Electron starts hung under load in 1 of 345 and 1 of 37 runs; the start now has a limit, the cause is unknown
     - [ ] Docs, Slides and Sheets: the app's own Export PDF does not say which words are in the page picture only (the CLI does: `pictureTexts`); needs one UI string; Sheets' chart words are not named in the CLI either
-    - [ ] xlsx-gateway: about 6,000 product lines still differ in upstream files (forecast of the split: 475 inside, 307 hooks). Before the first monthly update move what the engine does not need inside: domain/workbook-dsl.ts 1,392, gateway/xlsx-structure.ts 854, xlsx-gateway.ts 847, xlsx-sheets.ts 537, domain/formula-shift.ts 287 (KEPT-xlsx.md). After dev.5. Still Alpha, never Beta
+    - [x] Excel engine split 2 done; `xlsx-gateway.ts` at 431 changed lines (plan 330)
     - [ ] A second worktree's first `assets:save` can undo another's import (`tools/packs/snapshots.mjs`)
     - [ ] Browser extension store listings: screenshots, lint, step list, accounts (the user), store ids before dev.5 if a draft gives them
 - [ ] Verify the Firefox extension in the browser (2026-10-17)

@@ -5,7 +5,8 @@
 // text or a name from the file breaks the part it is written to; a function's result is kept
 // as it is. New text that is neither a function nor a plain literal is refused, unless a comment
 // `replacement-ok: <reason>` stands on the call's first line or the one before. Uses older than
-// the check are counted in ALLOWLIST; a file's count may only fall.
+// the check are counted in ALLOWLIST; a file's count may only fall. Upstream's text that a hook of
+// ours leaves idle (withoutIdle) is not read, as it never runs.
 //   node tools/check-replacements.mjs [--list]    exit 1 on a refused use; --list prints counts
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -19,8 +20,37 @@ export const ALLOWLIST = 'tools/replacements-allowlist.json'
 export const FILES =
   /^(?:apps\/pdf|packages\/(?:docx-engine|pptx-engine|pptx-render|pptx-ops|xlsx-gateway|xlsx-wasm|pdf2docx|html2docx|file-parse|font-metrics|zip-gate|docs-core|sheets-core|ooxml-repair|pptx-artboard|markdown-docx))\/src\/(?!.*\.(?:test|d)\.ts$).*\.(?:ts|tsx|mjs)$/
 
+/**
+ * A source text with what `if (GLAD)` leaves idle blanked, its lines kept (UPSTREAM.md): the
+ * statements after a hook that ends in a return, and a hook's other branch. A nested function
+ * declaration stays, as code before the hook can call it.
+ */
+export function withoutIdle(text) {
+  if (!/^import \{ GLAD \} from '.*\/switch'$/m.test(text)) return text
+  const sf = ts.createSourceFile('a.ts', text, ts.ScriptTarget.Latest, true)
+  const isHook = (node) => ts.isIfStatement(node) && node.expression.getText() === 'GLAD'
+  const returns = (node) =>
+    ts.isBlock(node) ? node.statements.some(returns) : ts.isReturnStatement(node)
+  const idle = []
+  const visit = (node) => {
+    if (isHook(node) && node.elseStatement) idle.push(node.elseStatement)
+    if (ts.isBlock(node)) {
+      const at = node.statements.findIndex((one) => isHook(one) && returns(one.thenStatement))
+      if (at >= 0)
+        idle.push(...node.statements.slice(at + 1).filter((one) => !ts.isFunctionDeclaration(one)))
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  let live = text
+  for (const { pos, end } of idle)
+    live = live.slice(0, pos) + live.slice(pos, end).replace(/[^\n]/g, ' ') + live.slice(end)
+  return live
+}
+
 /** The lines of the refused `.replace()` and `.replaceAll()` calls in one source text. */
-export function refused(file, text) {
+export function refused(file, source) {
+  const text = withoutIdle(source)
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
   const lines = text.split('\n')
   const lineOf = (node) => sf.getLineAndCharacterOfPosition(node.getStart()).line
