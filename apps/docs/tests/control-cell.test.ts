@@ -117,7 +117,8 @@ describe('a table cell holding a content control', () => {
       const cell = (pPr: string, runs: string) =>
         `<w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr><w:p w:rsidR="00AA0003">${pPr}${runs}</w:p></w:tc>`
       const row = ROW.replace('<w:tc>', `${cell(was, '')}<w:tc>`)
-      const { editor, save } = await open(BODY.replace('</w:tr>', `</w:tr>${row}`))
+      const beside = cell('', '<w:r><w:t>Beside</w:t></w:r>')
+      const { editor, save } = await open(BODY.replace('</w:tr>', `${beside}</w:tr>${row}`))
       let at = -1
       editor.state.doc.firstChild!.descendants((node, pos) => {
         if (at < 0 && node.isTextblock && !node.childCount) at = pos + 1
@@ -208,7 +209,7 @@ describe('a table cell holding a content control', () => {
     'a style set in a cell is written, or the save refused where a control would go (%o)',
     async (attrs) => {
       const { editor, textAt, save } = await open(
-        TWO_ROWS.replace(/<w:sdt>.*?<w:sdtContent>|<\/w:sdtContent><\/w:sdt>/, ''),
+        TWO_ROWS.replace(/<w:sdt>.*?<w:sdtContent>(.*?)<\/w:sdtContent><\/w:sdt>/, '$1'),
       )
       const styled = { styleId: 'Heading2', ...attrs }
       attr(editor, textAt('Notes') - 1, styled)
