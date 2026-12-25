@@ -6,6 +6,7 @@
  */
 import { PdfError } from '../errors';
 import { PdfDocument } from '../pdfium/document';
+import { countSignatures } from '../sign/verify';
 import { withAlloc, writeI32 } from '../pdfium/memory';
 import { keepLabels, labelNames, labelTree } from './page-labels';
 import { textValue } from './stringSecurity';
@@ -40,7 +41,7 @@ export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<
     const doc = await PdfDocument.open(bytes);
     try {
       movePages(doc, order);
-      return doc.save();
+      return doc.save({ incremental: countSignatures(doc) > 0 });
     } finally {
       doc.dispose();
     }

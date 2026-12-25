@@ -180,6 +180,27 @@ describe('reorderPages', () => {
     };
     expect(await widths(bytes)).toEqual([300, 200]);
     expect(await widths(await reorderPages(bytes, [1, 0]))).toEqual([200, 300]);
+    // a signed one keeps its signed bytes
+    const signed = fromLatin1(
+      toLatin1(
+        buildClassicPdf(
+          [
+            { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [7 0 R] >> >>' },
+            { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>' },
+            ...[3, 4, 5].map((num) => ({ num, body: page(2, (num - 2) * 100) })),
+            { num: 7, body: '<< /FT /Sig /T (Sig) /V 8 0 R >>' },
+            {
+              num: 8,
+              body: '<< /Type /Sig /Filter /Adobe.PPKLite /SubFilter /adbe.pkcs7.detached /ByteRange [0 10 20 10] /Contents <3082000400> >>',
+            },
+          ],
+          1,
+        ),
+      ) + revision,
+    );
+    const moved = await reorderPages(signed, [1, 0]);
+    expect(await widths(moved)).toEqual([200, 300]);
+    expect(Buffer.from(moved.subarray(0, signed.length)).equals(signed)).toBe(true);
   });
 
   it('a page of a later generation is named by it', async () => {
