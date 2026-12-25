@@ -2052,14 +2052,17 @@ one). `pictureTexts` (`@gladoffice/pdf-text`) reads them off the laid-out page, 
 nothing is listed by kind; a text wholly under another shape is named too. What the text of any
 page of the PDF has as well is left out (`notInTextLayer`; the CLI asks the joined PDF of a workbook's
 sheets, `absentFrom`): a chart's names are often in the cells beside it, and search finds them there,
-whatever their case. The texts are given
+whatever their case. A label must match whole words in scripts that separate words with spaces.
+Only a PDF export reads the joined workbook's text for this check. The texts are given
 once each, the first five, words before numbers (`pictureTextSample`). A workbook's PDF says it too.
 The app's own Export PDF in Docs, Sheets and Slides says the same after "Exported", in one text for
 all three (`pictureNotice`, `textInPdfPicture` in `@gladoffice/ui/open-errors`). The file is saved
 first; where the words of the language take over 3 s the notice comes in English, and where they
-cannot be loaded there is none. Acceptance: `leaves out what the text of any page has too`,
+cannot be loaded there is none. Acceptance: `a label inside another word is still missing`,
+`leaves out what the text of any page has too`,
 `a text the PDF has in its text too is not absent, whatever its case and spaces`, `the notice comes in
-English when the words of the language do not come` (`packages/pdf-text/tests`), `the words of a chart
+English when the words of the language do not come` (`packages/pdf-text/tests`),
+`render draws every sheet without reading the joined PDF's text` (`packages/cli/tests/render-workbook.test.ts`), `the words of a chart
 that another sheet's cells have are not named as missing` (`packages/cli/tests/office-export.test.ts`),
 `a PDF is saved before the words for its notice are asked for, and without them too`
 (`packages/artboard/src/components/dialogs/ExportDialog.test.ts`),
