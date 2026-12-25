@@ -543,8 +543,12 @@ rewrite also takes out what still refers to deleted content:
 - **A page edited in the text editor**: its thumbnail and `/PieceInfo` (a program's private copy of the page), and the `/ActualText`, `/E` and `/T` of its elements,
   which repeat the old text. `/Alt` stays with every picture that is still there.
 - **A changed title, author, subject, keywords or creator**: that entry of the document's XMP, which Acrobat
-  shows. The XMP's other entries stay. An XMP that cannot be read (compressed, UTF-16, or in a protected PDF,
+  shows. The XMP's other entries stay. An XMP that cannot be read (UTF-16, or in a protected PDF,
   whose XMP PDFium does not decrypt) goes whole.
+
+PDFium takes the `/Filter` off a compressed XMP and leaves it compressed, so no reader could read it: the
+rewrite unpacks it (`unpackXmp`; `a compressed XMP is saved readable, and loses only the title that
+changed`).
 
 A signed PDF is saved as a new revision, so its earlier revision keeps everything. A save whose structure
 the rewrite cannot read stays as PDFium wrote it; a redaction fails instead. The rewrite adds about 1.5 seconds for

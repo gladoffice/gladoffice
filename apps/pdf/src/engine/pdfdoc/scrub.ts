@@ -14,6 +14,7 @@ import {
   resourcesOf,
   rewriteCanonicalPdf,
   set,
+  unpackXmp,
   type CanonicalPdf,
   type Value,
 } from './compact';
@@ -165,6 +166,7 @@ function scrubXmp(pdf: CanonicalPdf, root: Value, names: string, removed: Set<nu
   const held = get(root, 'Metadata');
   if (!names || held?.kind !== 'ref') return;
   const xmp = pdf.object(held.num);
+  unpackXmp(xmp);
   const text = xmp.stream && !get(xmp.value, 'Filter') ? toLatin1(xmp.stream) : '';
   if (!text.includes('<rdf:RDF')) removed.add(held.num);
   const entry = `<(${names})(\\s[^>]*)?(/>|>[^]*?</\\1>)|\\s(${names})=("[^"]*"|'[^']*')`;

@@ -192,7 +192,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Indenting or moving a bookmark writes it anew, so special targets, zoom or colour may be lost and /Count goes stale
     - [ ] The assistant's pdf_bookmarks_set drops a moved bookmark's link to another file
     - [ ] A redrawn date or custom-format field shows its bare value, also when flattened
-    - [ ] A save writes compressed XMP without its /Filter; fixing it needs a full rewrite at every save
     - [ ] A signed PDF keeps deleted values in its earlier revision
     - [ ] Combine aborts at about 600 MB, at PDFium's 2 GB
     - [ ] Check in Acrobat how a German number field reads 1.500; GladOffice reads it as 1.5
