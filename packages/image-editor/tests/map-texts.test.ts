@@ -9,6 +9,7 @@ import { rotateByAngle } from '../src/rotate/angle'
 import { canvasSize } from '../src/size/canvas'
 import { fitCanvas } from '../src/size/fit'
 import { turnImage } from '../src/size/turn'
+import type { Key } from '../src/i18n'
 import type { TextSource } from '../src/text/commit'
 import { cropDoc } from '../src/tools/select/crop-frame'
 import { solid } from './harness'
@@ -81,7 +82,7 @@ describe('a text through a crop, a turn or a new canvas', () => {
     ],
     [
       'turned by 45°',
-      (d) => rotateByAngle(d, 45, 'rotateByAngle'),
+      (d) => rotateByAngle(d, 45, 'Rotate by angle' as Key),
       [
         round(25 + (X - W / 2 - Y + H / 2) * half),
         round(25 + (X - W / 2 + Y - H / 2) * half),
