@@ -444,6 +444,10 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
     /Opening…/,
     open,
   )
+  // while a workbook opens, its message covers the inert frame, whose File button counts as
+  // visible all the same: a focus() there does nothing and a key is lost (spreadsheet.md)
+  if (kind === 'sheets')
+    await expect(frame.locator('main.app-shell')).toHaveAttribute('aria-busy', 'false', open)
   // a new image opens with its start card (docs/spec/image-editor.md, Start card): Start
   // drawing at the card's own size (1200 × 800, white) leaves the picture as it was and
   // keeps the card's controls from catching the specs' presses on the canvas
