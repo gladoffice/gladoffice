@@ -19,11 +19,10 @@ import {
   lazySheetMeta,
   type UniverRuntime,
   type LazyWorkbookState,
-  pivotSourceSheetName,
 } from '../univer-state'
 import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
-import { filterAreaFor, holdTableFilter, tableOverlapping } from '../sheet-gates'
+import { filterAreaFor, holdTableFilter, structuralFailure, tableOverlapping } from '../sheet-gates'
 import {
   bringForCommand,
   copyFilters,
@@ -125,7 +124,14 @@ import {
 import { afterFullLoad } from '../after-full-load'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { holdsArrayResults } from '../held-formulas'
-import { laysTableOnTable, onlyFollows, partsTableFromHeader, TABLE_ON_TABLE } from '../line-moves'
+import { watchCutTables } from '../table-references'
+import {
+  deletedLines,
+  laysTableOnTable,
+  onlyFollows,
+  partedTable,
+  TABLE_ON_TABLE,
+} from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapProtectedRanges } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
@@ -508,6 +514,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
           ?.getSheetBySheetId(structuralSheetId)
           ?.getSheetName() ??
         state.file.sheets.find((sheet) => sheet.id === structuralSheetId)?.name
+      const noteCut = isUndo(params) ? undefined : watchCutTables(state)
       const refills = recordStructuralOp(
         state.editJournal,
         structuralSheetId,
@@ -516,6 +523,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         isUndo(params),
         sheetNamesOf(runtime),
       )
+      noteCut?.()
       restoring = refills ? { step: topStep(), filled: false } : undefined
       holdTableFilter(runtime, lazyWorkbookRef, event)
       // File visuals shift on-screen too (the save shifts the file's own
@@ -760,21 +768,11 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       const subUnitId =
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
-      const sheet = state.file.sheets.find((candidate) => candidate.id === subUnitId)
-      if (subUnitId !== undefined && pivotAreas(state, subUnitId).length > 0) {
-        event.cancel = true
-        setMessage(t('appPivotSheetNoStructural'))
-        return
-      }
-      // The area a PivotTable reads follows inserted rows only (movePivotSources).
-      if (
-        sheet &&
-        /^sheet\.command\.(insert-col|remove-(row|col))/.test(event.id) &&
-        pivotSourceSheetName(state, sheet.id) !== null
-      ) {
-        event.cancel = true
-        setMessage(t('appPivotSourceNoStructural'))
-      }
+      if (subUnitId === undefined) return
+      const refusal = structuralFailure(state, subUnitId, event.id, deletedLines(runtime, event))
+      if (!refusal) return
+      event.cancel = true
+      setMessage(t(refusal.messageKey!))
       return
     }
     if (changesPivotCells(runtime, state, event)) {
@@ -856,9 +854,10 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         setMessage(locale.t(TABLE_ON_TABLE))
         return
       }
-      if (event.id === MOVE_ROWS_COMMAND && partsTableFromHeader(runtime, event)) {
+      const parted = event.id === MOVE_ROWS_COMMAND && partedTable(runtime, state, event)
+      if (parted) {
         event.cancel = true
-        setMessage(t('appTableNeedsRows'))
+        setMessage(t(parted))
         return
       }
       if (FILTER_AREA_COMMAND_PATTERN.test(event.id) && subUnitId !== undefined) {

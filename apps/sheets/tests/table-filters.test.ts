@@ -3,6 +3,7 @@
 // on one sheet, of which the grid holds one.
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { TableManager } from '@univerjs/preset-sheets-table'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterAll, afterEach, expect, it } from 'vitest'
 import { readSheetFeatures } from '../src/renderer/ai/workbook-readers'
@@ -257,6 +258,60 @@ it("the filter of a table made in this session is saved as the table's, also aft
   expect(one).toContain('<filter val="20"/>')
   expect(sheet).not.toContain('<autoFilter')
   expect(inFile).toEqual([3, 4, 5])
+})
+
+it('a table made in this session keeps its filter to its rows: typed below, a part of it selected, a row inserted', async () => {
+  await open(madeWorkbook())
+  await run(
+    { op: 'add_table', sheetId: 'data', name: 'Mine', range: 'A1:B5' },
+    criteria('Mine', 'A', '20'),
+  )
+  f.worksheet.getRange('A6').setValue(1)
+  await f.command('sheet.command.set-filter-range', {
+    range: f.worksheet.getRange('A1:B3').getRange(),
+  })
+  await run({ op: 'insert_rows', sheetId: 'data', row: 3, count: 1 })
+  await run(criteria('Mine', 'A', '20', '30'))
+  expect(inGrid()).toBe('A1:B6')
+  expect(hidden()).toEqual([3, 5, 6])
+  const { one, hidden: inFile } = await saved()
+  expect(one).toContain('<autoFilter ref="A1:B6">')
+  expect(inFile).toEqual([3, 5, 6])
+})
+
+it('a table cut to another sheet stays with its filter, and no other row is hidden', async () => {
+  await open(withTables(STACKED))
+  await run(criteria('One', 'A', '20'))
+  await f.command('sheet.command.move-range', {
+    fromRange: f.worksheet.getRange('A1:B5').getRange(),
+    toRange: f.worksheet.getRange('A3:B7').getRange(),
+    fromSubUnitId: 'data',
+    toSubUnitId: 'total',
+  })
+  expect(inGrid()).toBe('A1:B5')
+  expect(hidden()).toEqual([3, 4, 5])
+  const { one, hidden: inFile } = await saved()
+  expect(one).toContain('<autoFilter ref="A1:B5">')
+  expect(inFile).toEqual([3, 4, 5])
+  await f.command('univer.command.undo')
+  expect(inGrid()).toBe('A1:B5')
+  expect(hidden()).toEqual([3, 4, 5])
+})
+
+it('a table shows filter buttons on the screen when the file has them on, or once it gets a filter', async () => {
+  const files = unzipSync(withTables(STACKED))
+  const off = strFromU8(files[tablePart(0)]!).replace(/<autoFilter.*<\/autoFilter>/, '')
+  files[tablePart(0)] = strToU8(off)
+  await open(zipSync(files))
+  const buttons = () =>
+    f.runtime.univer
+      .__getInjector()
+      .get(TableManager)
+      .getSheetFilterRangeWithState(f.workbook.getId(), 'data')
+      .map(({ range }) => range.startRow + 1)
+  expect(buttons()).toEqual([7])
+  await run({ op: 'set_filter', sheetId: 'data', range: 'A1:B5' })
+  expect(buttons()).toEqual([1, 7])
 })
 
 it('a choice after a row was inserted hides no row by what another column hid before', async () => {

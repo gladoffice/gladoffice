@@ -47,7 +47,13 @@ import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
-import type { Move } from '@gladoffice/xlsx-gateway/glad/move-references'
+import {
+  areasOf,
+  areaText,
+  moveRange,
+  type Move,
+} from '@gladoffice/xlsx-gateway/glad/move-references'
+import type { CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import {
   CF_MUTATIONS,
   DEFINED_NAME_MUTATIONS,
@@ -60,7 +66,9 @@ import { movedFormat } from './format-rules'
 import { sheetFilterOn } from './univer-sync/grid-filters'
 import { installFormulaMoves } from './formula-moves'
 import { gridMoveOf, type GridMove } from './grid-moves'
+import type { StringKey } from './i18n/locale'
 import { movedRule } from './moved-file-state'
+import { tablesOn } from './table-references'
 import { nameFilter, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 
 /** The parameters of the mutations that only follow rows or columns: Undo and Redo run the
@@ -207,7 +215,8 @@ const MoveTableMutation: IMutation<{ unitId: string; tableId: string; range: IRa
   handler: (accessor, { unitId, tableId, range }) => {
     const manager = accessor.get(TableManager)
     const table = manager.getTableById(unitId, tableId)
-    if (!table) return false
+    // one made in this session went with its header row
+    if (!table) return true
     const at = { unitId, subUnitId: table.getSubunitId(), tableId }
     const oldRange = table.getRange()
     table.setRange(range)
@@ -216,19 +225,27 @@ const MoveTableMutation: IMutation<{ unitId: string; tableId: string; range: IRa
   },
 }
 
-/** Univer's tables stay where they are when cells move by themselves; in the file one goes along
- *  whose cells all go, on its sheet. */
+/** Univer's tables stay where they are when cells or whole rows are dragged, and end wrong after a
+ *  deletion of rows across their end: they are put where the save puts them, a table with a block
+ *  when all its cells go. */
 function moveTables(injector: Injector, unitId: string, known: GridMove | undefined) {
-  const { op, sheetId = '' } = known ?? {}
-  if (!op || op.kind === 'remove-sheet' || !injector.has(TableManager)) return []
+  const { op, moves = [], sheetId = '' } = known ?? {}
+  const rows = moves.filter(
+    (move) => (move.kind === 'delete' && move.axis === 'row') || move.kind === 'reorder',
+  )
+  if (op ? op.kind === 'remove-sheet' : rows.length === 0) return []
+  if (!injector.has(TableManager)) return []
   const tables = injector.get(TableManager).getTablesBySubunitId(unitId, sheetId)
   return tables.map((table) => {
     const was = table.getRange()
-    const area = shiftCellArea(was, [op])!
-    const stays = area.startRow === was.startRow && area.startColumn === was.startColumn
+    const after = (area: string | null, move: Move) => area && moveRange(area, move.sheet, move)
+    const ref = op ? null : rows.reduce(after, areaText(was) as string | null)
+    const area = op ? shiftCellArea(was, [op as CellMoveOp])! : ref ? areasOf(ref)[0]! : was
     const at = { unitId, tableId: table.getId() }
     const put = (range: IRange): IMutationInfo[] =>
-      stays ? [] : [{ id: MoveTableMutation.id, params: { ...at, range } }]
+      areaText(area) === areaText(was)
+        ? []
+        : [{ id: MoveTableMutation.id, params: { ...at, range } }]
     return { was, area, redos: put(area), undos: put(was) }
   })
 }
@@ -286,30 +303,38 @@ export function refuseTablePaste(
   }
 }
 
-/** Whether dragged rows would part a table from its header, which the save refuses. */
-export function partsTableFromHeader(
-  { univer, univerAPI }: UniverRuntime,
+/** The rows or columns a command deletes, without the rows a filter hides. */
+export function deletedLines({ univer }: UniverRuntime, command: ICommandInfo) {
+  const asked = { ...command, id: command.id.replace(/-by-range$/, '') }
+  const moves = gridMoveOf(asked, undefined, univer.__getInjector())?.moves ?? []
+  return moves.flatMap((move) => (move.kind === 'delete' ? [move] : []))
+}
+
+/** The message for dragged rows that would part a table from its header or totals row, which the
+ *  save refuses. */
+export function partedTable(
+  { univer }: UniverRuntime,
+  state: LazyWorkbookState,
   info: ICommandInfo,
-): boolean {
-  const injector = univer.__getInjector()
-  const { sheetId = '', moves: [move] = [] } = gridMoveOf(info, undefined, injector) ?? {}
-  if (move?.kind !== 'reorder' || !injector.has(TableManager)) return false
+): StringKey | undefined {
+  const { sheetId = '', moves: [move] = [] } =
+    gridMoveOf(info, undefined, univer.__getInjector()) ?? {}
+  if (move?.kind !== 'reorder') return undefined
   const { from, count, before } = move
   // the dragged rows and those they pass change places
   const first = Math.min(from, before)
   const second = before < from ? from : from + count
   const end = Math.max(from + count, before)
-  return injector
-    .get(TableManager)
-    .getTablesBySubunitId(univerAPI.getActiveWorkbook()!.getId(), sheetId)
-    .map((table) => table.getRange())
-    .some(
-      ({ startRow, endRow }) =>
-        first <= startRow &&
-        startRow < end &&
-        endRow >= second &&
-        (startRow < second || endRow >= end),
-    )
+  for (const { area, headers, totals } of tablesOn(state, sheetId)) {
+    if (!area) continue
+    const { startRow, endRow } = area
+    const whole = startRow >= first && endRow < end && (endRow < second || startRow >= second)
+    const moves = (from: number, count: number) => count > 0 && from < end && from + count > first
+    if (whole) continue
+    if (moves(startRow, headers)) return 'appTableNeedsRows'
+    if (moves(endRow - totals + 1, totals)) return 'appTableTotalsRow'
+  }
+  return undefined
 }
 
 /** Gives the rules of a copied sheet the ids by which the save knows the file's. Univer has the
@@ -397,8 +422,16 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     const counts = sheet
       ? onlyDeletedNotes(result.undos, (row) => sheet.getRowFiltered(row))
       : () => true
+    // Univer takes the tables of the open sheet for those of the one whose rows are deleted
+    const elsewhere = ({ id, params }: IMutationInfo) =>
+      /-table$/.test(id) && (params as { subUnitId?: string }).subUnitId !== known.sheetId
+    // a filter stays with its table when the block goes to another sheet; Univer lays it on its own
+    // sheet, over the cells that have the block's new place there
+    const leaves = known.op?.kind === 'move-range' && known.op.toSheet !== undefined
+    const wrong = (mutation: IMutationInfo) =>
+      isRule(mutation) || elsewhere(mutation) || (leaves && FILTER_MUTATIONS.has(mutation.id))
     const others = (list: IMutationInfo[] | undefined) =>
-      (list ?? []).filter((mutation) => !isRule(mutation) && counts(mutation))
+      (list ?? []).filter((mutation) => !wrong(mutation) && counts(mutation))
     const all = {
       preRedos: others(result.preRedos),
       redos: [...others(result.redos), ...rules.redos],

@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 /** The streamed-workbook gates, table overlap and pivot-edit targets the planner and the executor check (plan-operations.ts). */
 import {
+  columnIndex,
   parseRange,
   type RangeBounds,
   parseAddress,
@@ -17,6 +18,7 @@ import {
   pivotSheetFailure,
   pivotSourceFailure,
   sheetPartFailure,
+  tableLinesFailure,
   tableOverlapping,
   wholeGridFailure,
 } from '../sheet-gates'
@@ -67,16 +69,6 @@ export function findReplaceAfterWriteError(
   }
   return null
 }
-
-/** Ops that shift cells other than by inserted rows, which alone a pivot's source follows. */
-const PIVOT_SOURCE_SHIFT_OPS = new Set([
-  'delete_rows',
-  'insert_cols',
-  'delete_cols',
-  'insert_cells',
-  'delete_cells',
-  'subtotal',
-])
 
 const PIVOT_GATED_OPS = new Set([
   'insert_rows',
@@ -157,10 +149,8 @@ export function lazyGateFailure(
       messageKey: 'appPivotSheetNoMove',
     }
   }
-  if (PIVOT_SOURCE_SHIFT_OPS.has(operation.op)) {
-    const failure = pivotSourceFailure(state, sheetId)
-    if (failure) return failure
-  }
+  const sourceFailure = pivotSourceFailure(state, sheetId, operation.op)
+  if (sourceFailure) return sourceFailure
   if (PIVOT_GATED_OPS.has(operation.op)) {
     const failure = pivotSheetFailure(state, sheetId)
     if (failure) return failure
@@ -177,6 +167,11 @@ export function lazyGateFailure(
         }
       }
     }
+    // of rows only the grid knows which a filter keeps: execute-op.ts asks
+    if (operation.op === 'delete_cols')
+      return tableLinesFailure(state, sheetId, [
+        { axis: 'column', at: columnIndex(operation.column), count: operation.count },
+      ])
     return null
   }
   if (FILTER_GATED_OPS.has(operation.op)) {

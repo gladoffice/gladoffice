@@ -314,12 +314,12 @@ describe('defined names and page setup', () => {
     expect(collectDefinedNamesState(f.runtime, f.state)?.names ?? []).toEqual([])
   })
 
-  it('add_defined_name refuses a name that is a function name and changes nothing', async () => {
+  it('add_defined_name refuses a name that is a cell and takes one spelled like a function', async () => {
     const f = fixture()
-    expect(
-      await apply(f, { op: 'add_defined_name', name: 'Rate', ref: 'Data!$A$1' }),
-    ).toMatchObject({ ok: false })
+    const add = (name: string) => apply(f, { op: 'add_defined_name', name, ref: 'Data!$A$1' })
+    expect(await add('AB12')).toMatchObject({ ok: false })
     expect(f.workbook.getDefinedNames()).toEqual([])
+    expect(await add('Rate')).toMatchObject({ ok: true })
   })
 
   it('set_page_setup records every field the save writes, fit replacing scale', async () => {

@@ -59,6 +59,8 @@ import { refuseTakenDefinedName } from '../workbook-names'
 import { aiBulkUndoGate, holdsVisuals } from '../univer-state'
 import { inOneStep } from '../undo-batch'
 import { lazyGateFailure, editPivotTarget } from '../plan-operations'
+import { deletedLines } from '../line-moves'
+import { tableLinesFailure } from '../sheet-gates'
 import {
   absRangeRef,
   queueSparklineInstall,
@@ -141,9 +143,30 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     bringFilter(runtime, state, which.sheetId, filter.table)
     return filter
   }
+  // Univer takes rows past the grid's last one off its count too, and rows above go from the screen
+  const rows =
+    op.op === 'delete_rows'
+      ? Math.min(op.count, sheetById(op.sheetId).getMaxRows() - op.row + 1)
+      : 0
   // BeforeCommandExecute gates cancel commands silently; re-check them
   // here so a gated op fails loud instead of reporting success.
-  const gate = lazyGateFailure(state, op)
+  const gate =
+    lazyGateFailure(state, op) ??
+    (op.op === 'delete_rows' && rows > 0
+      ? tableLinesFailure(
+          state,
+          op.sheetId,
+          deletedLines(runtime, {
+            id: 'sheet.command.remove-row',
+            params: {
+              subUnitId: op.sheetId,
+              range: sheetById(op.sheetId)
+                .getRange(op.row - 1, 0, rows)
+                .getRange(),
+            },
+          }),
+        )
+      : null)
   if (gate) throw new Error(run.userFacing && gate.messageKey ? t(gate.messageKey) : gate.reason)
   if (op.op === 'duplicate_sheet' || op.op === 'delete_sheet') {
     const change = () => {
@@ -157,8 +180,9 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     }
     change()
   } else if (op.op === 'insert_rows') sheetById(op.sheetId).insertRowsBefore(op.row - 1, op.count)
-  else if (op.op === 'delete_rows') sheetById(op.sheetId).deleteRows(op.row - 1, op.count)
-  else if (op.op === 'insert_cols')
+  else if (op.op === 'delete_rows') {
+    if (rows > 0) sheetById(op.sheetId).deleteRows(op.row - 1, rows)
+  } else if (op.op === 'insert_cols')
     sheetById(op.sheetId).insertColumnsBefore(columnIndex(op.column), op.count)
   else if (op.op === 'delete_cols')
     sheetById(op.sheetId).deleteColumns(columnIndex(op.column), op.count)

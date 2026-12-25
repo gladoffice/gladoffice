@@ -21,6 +21,8 @@ type Column = readonly [name: string, at: number | null]
 interface EngineTable extends TableNow {
   readonly sheet: string
   readonly columns: ReadonlyMap<string, number | null>
+  /** every header is a text of its own, so the save names no column otherwise than the grid */
+  readonly plain: boolean
 }
 
 /** Of the open workbook, by name; all names in lower case. */
@@ -97,15 +99,20 @@ function forEngine(runtime: UniverRuntime, state: LazyWorkbookState, table: Tabl
   const { sheetId, area, headers, known, isNew } = table
   const cells = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)?.getSheet()
   const written: Column[] = []
+  let plain = true
   for (let at = area?.startColumn ?? 1; headers > 0 && at <= (area?.endColumn ?? 0); at += 1) {
     const cell = cells?.getCellRaw(area!.startRow, at)
     const text = cell?.p?.body?.dataStream.replace(/\r\n$/, '') ?? String(cell?.v ?? '')
+    plain &&= typeof cell?.v === 'string' && cell.v !== '' && !cell.f && !cell.si
     written.push([text.replace(/\r/g, '\n'), at])
   }
-  // of two equal names the first counts
-  const names = (isNew ? [...written, ...known] : [...known, ...written]).reverse()
-  const columns = new Map(names.map(([name, at]) => [name.toLowerCase(), at]))
-  return { ...table, sheet: nameNow(state, sheetId), columns }
+  const lower = ([name]: Column) => name.toLowerCase()
+  plain &&= new Set(written.map(lower)).size === written.length
+  // of two equal names the first counts; a deleted column's may stand over another one now
+  const stand = known.filter(([, at]) => at !== null)
+  const names = isNew ? [...written, ...known] : [...stand, ...written, ...known]
+  const columns = new Map(names.reverse().map((column) => [lower(column), column[1]]))
+  return { ...table, sheet: nameNow(state, sheetId), columns, plain }
 }
 
 /** The engine's own reference to a table's row reads the row of its formula: a table of its own as
@@ -164,6 +171,43 @@ export function expandTables(
 }
 
 export const namesTable = (formula: string) => expandTables(formula) !== formula
+
+/** Called before a deletion of lines, gives what notes after it the tables that are narrower or gone:
+ *  a column inserted and deleted again leaves no other trace in the journal. */
+export function watchCutTables(state: LazyWorkbookState): () => void {
+  const width = ({ area }: TableNow) => (area ? area.endColumn - area.startColumn : -1)
+  const before = tablesNow(state)
+  return () => {
+    const now = new Map(tablesNow(state).map((table) => [table.name, width(table)]))
+    for (const table of before)
+      if ((now.get(table.name) ?? -1) < width(table))
+        state.editJournal.cutTables.add(table.name.toLowerCase())
+  }
+}
+
+/** A formula as a save writes it: `#REF!` for what names a deleted table, or no column of a table
+ *  that lost one, which Excel would repair the file for. What is not certain is left as it is
+ *  written. The grid and the journal keep the words, for an Undo. */
+export function deletedAsErrors(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+): (formula: string) => string {
+  const now = new Map(
+    tablesNow(state).map((table) => [table.name.toLowerCase(), forEngine(runtime, state, table)]),
+  )
+  return (formula) =>
+    editTableReferences(formula, (name, asked) => {
+      const table = now.get(name.toLowerCase())
+      const cut = state.editJournal.cutTables.has(name.toLowerCase())
+      if (!table) return cut ? '#REF!' : undefined
+      // a space or '#' at an end may belong to the writing, and without headers the save names columns
+      const gone = (column: string) =>
+        table.columns.get(column) === null ||
+        (cut && table.headers > 0 && !table.columns.has(column) && !/^[\s#]|\s$/.test(column))
+      const lost = !table.area || (table.plain && tableRequest(asked).columns.some(gone))
+      return lost ? '#REF!' : undefined
+    })
+}
 
 /** Finds the tables anew; the names of those that changed. */
 export function readTables(runtime: UniverRuntime, state: LazyWorkbookState | null): string[] {

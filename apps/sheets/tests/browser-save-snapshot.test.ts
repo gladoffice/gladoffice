@@ -30,7 +30,7 @@ function createContext() {
     filterOrigins: new Map(),
     recalc: { overlay: new Map() },
     flags: { preloadComplete: true },
-    file: { sessionId: ORIGINAL_SESSION },
+    file: { sessionId: ORIGINAL_SESSION, sheets: [] },
   }
   const ctx: SaveContext = {
     univerRef: { current: null },
@@ -184,7 +184,11 @@ describe('the save request and its status', () => {
   it('a table on a new sheet is saved at once beside a column width, held only by moved lines', async () => {
     saveWorkbookEdits.mockResolvedValue({})
     const { ctx, journal } = createContext()
-    const workbook = { getId: () => 'b', getSheets: () => [{ getSheetId: () => 'sheet-1' }] }
+    const workbook = {
+      getId: () => 'b',
+      getSheets: () => [{ getSheetId: () => 'sheet-1' }],
+      getSheetBySheetId: () => null,
+    }
     const injector = { get: () => ({ getArrayFormulaRange: () => ({}) }) }
     const runtime = {
       univer: { __getInjector: () => injector },

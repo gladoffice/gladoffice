@@ -2796,8 +2796,9 @@ it where the cell is` in `undo-delete-save.test.ts`.
   themselves back, in the same step. Undo of a row height, a column width or a hidden or shown
   row or column writes no size back: it takes what the edit gave the file out of the save, so
   a size the file did not have, or did not fix, stays so. On the grid, Undo of Unhide hides
-  only the lines that were hidden, and Undo of Hide shows only those that were shown
-  (`patches/@univerjs%2Fsheets@0.25.1.patch`). Acceptance: `undo-steps.test.ts`,
+  only the lines that were hidden, and Undo of Hide shows only those that were shown; Undo of
+  deleted rows or columns gives each its own size and hiding back, where Univer gave them to the
+  first ones (`patches/@univerjs%2Fsheets@0.25.1.patch`). Acceptance: `undo-steps.test.ts`,
   which compares the saved file for each edit after Undo, Redo and Undo, and
   `pivot-dialog-panels.test.ts`; in a browser, `sheets-clipboard.nightly.spec.ts`.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
@@ -3176,7 +3177,8 @@ saves its drawing and undoes`;
   ranges, ignored errors, watched cells, scenarios, the filter with its columns and sort, page
   breaks, consolidation sources and the cells of a control. A list that loses its last entry
   goes with it. Outside the sheet follow linked text boxes, charts of both kinds with the ranges
-  of a filtered chart, form controls, the input cells of a data table, and a pivot table, which
+  of a filtered chart, form controls, the cell a query of a connection reads its parameter from,
+  the input cells of a data table, and a pivot table, which
   goes with its first cell and keeps its size. A name, formula or text box whose cell is deleted
   reads `#REF!`; a filter whose header row is deleted goes and shows the rows it hid; a break on
   a deleted line goes. An insert that would push content past the last row or column is
@@ -3189,6 +3191,7 @@ saves its drawing and undoes`;
   `in linked text boxes, whose own sheet is the one they stand on`,
   `in charts of both kinds and in the ranges of a filtered chart`,
   `in the cells of a form control, and leaves those of another sheet`,
+  `in the cell a query reads its parameter from`,
   `in the place of a pivot table, which keeps its size`,
   `in the input cell of a data table, which is marked when it is deleted`,
   `and a name, formula or text box whose cell is deleted reads #REF!`,
@@ -3245,6 +3248,37 @@ saves its drawing and undoes`;
   `has the header of a new column where it stands after all operations`;
   (E2E, `sheets-notes.nightly.spec.ts`)
   `Sheets a moved block takes its conditional format, link and note along in the saved file`.
+- **Tables and their lines (2026-12-25).** Deleting rows or columns so that a table of the file
+  would lose its header row, all its rows of data or all its columns is refused at once, with a
+  message, for a person and the assistant alike: no save can write it, and before, only the save
+  said so. Rows a filter hides are not deleted and count as left. The totals row can be neither
+  deleted nor parted from its table by dragged rows, as no save writes that yet; a table dragged
+  whole takes it along. A table made in the same session
+  goes instead and leaves its cells. Acceptance (`table-lines.test.ts`):
+  `the totals row of a table of the file`,
+  `of a filtered table the assistant deletes the rows that are shown, as a person does`,
+  `a deletion the save cannot write is refused at once: a file's table` (its header row, all its
+  rows of data, all of it, all its columns; the assistant is told so, and other lines go).
+  On the screen a table stands where the save puts it, also after rows deleted across its end and
+  whole rows dragged past it, in it or with it, and Undo puts it back: Univer cut one row too many
+  or left it where it was, and took rows deleted on another sheet from the tables of the open one.
+  Acceptance (`table-lines.test.ts`):
+  `tables stand on the screen where the file has them, and are back with Undo`.
+  A save writes `#REF!` for a reference to a deleted column of a table, or to a table of the
+  session that went with its header row, in cells, calculated columns and names, as Excel does,
+  which repairs a file that names what is not there. The CLI writes the same. The grid shows the
+  formula with its words and the value `#REF!`, so an Undo leaves nothing to put back; a column
+  that got the deleted one's name takes its formulas over, those typed before and after alike. Only
+  the headers at the save count: once a table lost a column in the session, a name none of its
+  columns has is `#REF!`, be it the file's, a new header or an inserted column's. Where
+  a header is a number, a formula, empty or there twice the editor cannot tell what the save will
+  name its column, and leaves the reference as written. A sheet too large to rewrite keeps the
+  deleted name. Acceptance (`table-lines.test.ts`):
+  `a column that has the name of a deleted one is read by the formulas that say it`,
+  `what names a deleted column or table is #REF! in the file, and has its words back with Undo`,
+  `a name no column has any more is #REF! in the file after a deletion, whoever had it`;
+  (`table-headers.test.ts`)
+  `what names a deleted column of a table reads #REF!, in cells, in the table and in names`.
 - **Several ranges with the mouse (2026-12-25).** A click or drag with Ctrl adds a range to the
   selection, on cells and on headers, and an argument to the formula being typed; so does one
   with Cmd, as on a Mac Ctrl+click opens the context menu
@@ -3588,7 +3622,11 @@ saves its drawing and undoes`;
   number or date becomes the text the cell shows, a duplicate gets a
   number (`Amount2`), an emptied one the first free `ColumnN`; the save writes that text into
   the cell too. Where a block of cells was dragged on the sheet, a name that still stands over a
-  column of the table keeps its formulas. A line break is `_x000a_` in the column's name. A
+  column of the table keeps its formulas. A table made in the same session has its names checked
+  against its header cells in every save, as a header may have been dragged away before the save
+  lays the table (`table-lines.test.ts`:
+  `a header of a table made in this session dragged away, in one save with an inserted row`).
+  A line break is `_x000a_` in the column's name. A
   table without a header row (`headerRowCount="0"`) keeps its names, and so does a column whose
   header is a formula: a save does not know results. On the screen the formulas go on naming the
   column as it was until the file is opened again; they calculate the same. Acceptance
