@@ -17,7 +17,7 @@ import {
   shiftTablePart,
   shiftVmlObjectAnchors,
   StructuralShiftError,
-  type TableColumnInsertion,
+  type InsertedTableColumn,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { moveFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { buildStructureFixture } from './fixture-builder'
@@ -529,7 +529,7 @@ describe('shiftTablePart', () => {
   })
 
   it('inserting a column inside the table adds a tableColumn with a fresh id and name', () => {
-    const insertions: TableColumnInsertion[] = []
+    const insertions: InsertedTableColumn[] = []
     const xml = shiftTablePart(TABLE_XML, [{ kind: 'insert-cols', index: 2, count: 1 }], insertions)
     expect(xml).toContain('ref="B2:E5"')
     expect(xml).toContain('<autoFilter ref="B2:E5"/>')
@@ -537,7 +537,7 @@ describe('shiftTablePart', () => {
       '<tableColumns count="4"><tableColumn id="1" name="a"/><tableColumn id="4" name="Column1"/>' +
         '<tableColumn id="2" name="b"/><tableColumn id="3" name="c"/></tableColumns>',
     )
-    expect(insertions).toEqual([{ headerRow: 1, columns: [{ column: 2, id: 4, name: 'Column1' }] }])
+    expect(insertions).toEqual([{ id: 4, name: 'Column1' }])
   })
 
   it('generated names skip existing ColumnN entries; multi-count inserts stay ordered', () => {

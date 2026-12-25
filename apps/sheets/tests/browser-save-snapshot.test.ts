@@ -27,6 +27,7 @@ function createContext() {
   recordSetRangeValues(journal, 'sheet-1', { 0: { 0: { v: 'first' } } })
   const state = {
     editJournal: journal,
+    filterOrigins: new Map(),
     recalc: { overlay: new Map() },
     flags: { preloadComplete: true },
     file: { sessionId: ORIGINAL_SESSION },
@@ -178,6 +179,22 @@ describe('the save request and its status', () => {
       undefined,
     ])
     expect(saveWorkbookEdits.mock.calls[1]![0].sessionId).toBe(SNAPSHOT_SESSION)
+  })
+
+  it('a table on a new sheet is saved at once beside a column width, held only by moved lines', async () => {
+    saveWorkbookEdits.mockResolvedValue({})
+    const { ctx, journal } = createContext()
+    const workbook = { getSheets: () => [{ getSheetId: () => 'sheet-1' }] }
+    const runtime = { univerAPI: { getActiveWorkbook: () => workbook } }
+    const save = () => handleSave({ ...ctx, univerRef: { current: runtime as never } }, true)
+    split(journal)
+    journal.sheets.added.set('sheet-1', { name: 'New' })
+    expect(await save()).toBe('failed')
+    expect(saveWorkbookEdits).not.toHaveBeenCalled()
+    journal.structuralOps.set('sheet-1', [{ kind: 'set-col-size', start: 0, end: 0, size: 12 }])
+    expect(await save()).toBe('saved')
+    expect(saveWorkbookEdits).toHaveBeenCalledTimes(1)
+    expect(saveWorkbookEdits.mock.calls[0]![0].tableAdditions).toHaveLength(1)
   })
 
   it('a save clears its "Saving N edit(s)" status once the bytes are ready', async () => {

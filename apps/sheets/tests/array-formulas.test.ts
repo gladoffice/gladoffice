@@ -8,27 +8,29 @@ type Cells = Parameters<typeof collectArrayFollowers>[1]
 
 describe('collectArrayFollowers', () => {
   it('marks every covered cell except the master', () => {
-    const followers = new Set<string>()
+    const followers = new Map<string, boolean>()
     const cells: Cells = [
       { row: 0, column: 0, value: null, formula: '=TRANSPOSE(B1:C1)', arrayRef: 'A1:A2' },
       { row: 1, column: 0, value: 8 },
     ]
     collectArrayFollowers(followers, cells, [])
-    expect([...followers]).toEqual(['1:0'])
+    expect([...followers]).toEqual([['1:0', false]])
   })
 
-  it('also spills a master whose cache is an error literal', () => {
-    const followers = new Set<string>()
-    collectArrayFollowers(
-      followers,
-      [{ row: 0, column: 0, value: '#N/A', formula: '=TRANSPOSE(B1:C1)', arrayRef: 'A1:A2' }],
-      [],
-    )
-    expect([...followers]).toEqual(['1:0'])
+  it('also spills a master the last writer could not evaluate, and keeps an error of Excel', () => {
+    for (const [value, isHeld] of [
+      ['#NAME?', false],
+      ['#N/A', true],
+    ] as const) {
+      const followers = new Map<string, boolean>()
+      const master = { row: 0, column: 0, value, formula: '=TRANSPOSE(B1:C1)', arrayRef: 'A1:A2' }
+      collectArrayFollowers(followers, [master], [])
+      expect([...followers]).toEqual([['1:0', isHeld]])
+    }
   })
 
   it('keeps the followers of a master that keeps its cached spill', () => {
-    const followers = new Set<string>()
+    const followers = new Map<string, boolean>()
     collectArrayFollowers(
       followers,
       [
@@ -43,11 +45,12 @@ describe('collectArrayFollowers', () => {
       ],
       [],
     )
-    expect(followers.size).toBe(0)
+    expect(followers.size).toBe(20)
+    expect([...followers.values()].every((isHeld) => isHeld)).toBe(true)
   })
 
   it('keeps the followers of a master the engine will not evaluate', () => {
-    const followers = new Set<string>()
+    const followers = new Map<string, boolean>()
     collectArrayFollowers(
       followers,
       [
@@ -62,11 +65,11 @@ describe('collectArrayFollowers', () => {
       ],
       [],
     )
-    expect(followers.size).toBe(0)
+    expect(followers.get('2:0')).toBe(true)
   })
 
   it('leaves single-cell array formulas alone', () => {
-    const followers = new Set<string>()
+    const followers = new Map<string, boolean>()
     collectArrayFollowers(
       followers,
       [{ row: 0, column: 2, value: 7, formula: '=B1&""', arrayRef: 'C1' }],
@@ -76,7 +79,7 @@ describe('collectArrayFollowers', () => {
   })
 
   it('ignores unparsable and oversized refs', () => {
-    const followers = new Set<string>()
+    const followers = new Map<string, boolean>()
     collectArrayFollowers(
       followers,
       [
@@ -89,17 +92,17 @@ describe('collectArrayFollowers', () => {
   })
 
   it('maps follower coordinates through structural ops', () => {
-    const followers = new Set<string>()
+    const followers = new Map<string, boolean>()
     collectArrayFollowers(
       followers,
       [{ row: 3, column: 0, value: null, formula: '=TRANSPOSE(B1:C1)', arrayRef: 'A2:A3' }],
       [{ kind: 'insert-rows', index: 0, count: 2 }],
     )
-    expect([...followers]).toEqual(['4:0'])
+    expect([...followers]).toEqual([['4:0', false]])
   })
 
   it('adds no followers when the array extent was fully deleted', () => {
-    const followers = new Set<string>()
+    const followers = new Map<string, boolean>()
     // op stack: file rows 6-7 are both removed, but
     // box-envelope tracking reported screen row 8 (unrelated content) as a
     // survivor and blanked it.
@@ -117,7 +120,7 @@ describe('collectArrayFollowers', () => {
   })
 
   it('keeps unrelated rows a move shuffled between the survivors out', () => {
-    const followers = new Set<string>()
+    const followers = new Map<string, boolean>()
     // The move splits the extent: file rows 0-1 land on screen rows 0 and 4,
     // with unrelated file rows 2-4 sitting on screen 1-3 in between. The
     // envelope would blank all of 1-4; only screen row 4 is a real follower.
@@ -126,7 +129,7 @@ describe('collectArrayFollowers', () => {
       [{ row: 0, column: 0, value: null, formula: '=TRANSPOSE(B1:C1)', arrayRef: 'A1:A2' }],
       [{ kind: 'move-rows', index: 2, count: 3, before: 1 }],
     )
-    expect([...followers]).toEqual(['4:0'])
+    expect([...followers]).toEqual([['4:0', false]])
   })
 })
 
@@ -145,7 +148,9 @@ describe('formulaCellKeepsCache', () => {
 
   it('lets the engine evaluate an array master without a usable cache', () => {
     expect(formulaCellKeepsCache({ formula: aggregate, arrayRef: 'B5', value: null })).toBe(false)
-    expect(formulaCellKeepsCache({ formula: aggregate, arrayRef: 'B5', value: '#N/A' })).toBe(false)
+    expect(formulaCellKeepsCache({ formula: aggregate, arrayRef: 'B5', value: '#NAME?' })).toBe(
+      false,
+    )
   })
 
   it('leaves ordinary formulas to the function-level verdict', () => {

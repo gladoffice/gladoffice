@@ -463,11 +463,11 @@ it.each(cfCases)(
       expect(iconSetSaveable((detail as { config: unknown }).config)).toBe(true)
     }
     expect(collectCfStates(f.runtime, f.state)).toEqual([
-      { sheetId: 'data', rules: [{ ranges: [area], stopIfTrue: false, rule: detail }] },
+      { sheetId: 'data', rules: [{ ranges: [area], stopIfTrue: false, rule: detail }], shown: [] },
     ])
     await undo(f)
     expect(f.sheet().getConditionalFormattingRules()).toEqual([])
-    expect(collectCfStates(f.runtime, f.state)).toEqual([{ sheetId: 'data', rules: [] }])
+    expect(collectCfStates(f.runtime, f.state)).toEqual([{ sheetId: 'data', rules: [], shown: [] }])
   },
 )
 
@@ -485,7 +485,7 @@ it('clear_conditional_formats removes every rule from grid and save and undo res
   const before = collectCfStates(f.runtime, f.state)
   await apply(f, { op: 'clear_conditional_formats', sheetId: 'data' })
   expect(f.sheet().getConditionalFormattingRules()).toEqual([])
-  expect(collectCfStates(f.runtime, f.state)).toEqual([{ sheetId: 'data', rules: [] }])
+  expect(collectCfStates(f.runtime, f.state)).toEqual([{ sheetId: 'data', rules: [], shown: [] }])
   await undo(f)
   expect(f.sheet().getConditionalFormattingRules()).toHaveLength(cfCases.length)
   expect(collectCfStates(f.runtime, f.state)).toEqual(before)

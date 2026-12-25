@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -31,6 +32,7 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
       visuals: [],
     },
     editJournal: {
+      ...createEditJournal(),
       cells: new Map(),
       structuralOps: new Map(),
       sheets: { added: new Map(), removed: new Set() },
@@ -141,6 +143,7 @@ describe('lazyGateError', () => {
   it('blocks merges over a table added this session', () => {
     const state = lazyState({
       editJournal: {
+        ...createEditJournal(),
         cells: new Map(),
         structuralOps: new Map(),
         sheets: { added: new Set(), removed: new Set() },
@@ -272,6 +275,7 @@ describe('lazyGateError', () => {
       formulaMode: false,
       flags: { preloadComplete: false },
       editJournal: {
+        ...createEditJournal(),
         cells: new Map(),
         structuralOps: new Map(),
         sheets: { added: new Set(['new1']), removed: new Set() },

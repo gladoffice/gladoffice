@@ -1,0 +1,26 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+index 2ba09078a3328a67f6d452d3b203360ea71b7e6e..b4dee92352486d2472cc2de2dd246f6b0a0257f3 100644
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -16707,7 +16707,9 @@ let DocIMEInputController = class DocIMEInputController extends Disposable {
+ 			this._resetIME();
+ 			return;
+ 		}
+-		await this._commandService.executeCommand(IMEInputCommand.id, {
++		// Modified by GladOffice: not awaited. The command edits the cell before it returns, and the
++		// composition can end before a wait does, which entered its text a second time
++		this._commandService.executeCommand(IMEInputCommand.id, {
+ 			unitId,
+ 			newText: content,
+ 			oldTextLen: this._previousIMEContent.length,
+@@ -16782,7 +16784,9 @@ let DocInputController = class DocInputController extends Disposable {
+ 			const { event, content = "", activeRange } = config;
+ 			const e = event;
+ 			const skeleton = this._docSkeletonManagerService.getSkeleton();
+-			if (e.data == null || skeleton == null || activeRange == null) return;
++			// Modified by GladOffice: Firefox sends an input event after a composition's end, whose text
++			// is in the cell already; inserting nothing moved the caret back and took an Undo step
++			if (e.data == null || content === "" || skeleton == null || activeRange == null) return;
+ 			const { segmentId } = activeRange;
+ 			const originBody = this._context.unit.getSelfOrHeaderFooterModel(segmentId).getBody();
+ 			const defaultTextStyle = this._docMenuStyleService.getDefaultStyle();

@@ -2,7 +2,7 @@
 // A workbook's sheet in the editor's own grid (headless): the engine reads it, the App's
 // installers put its rules, notes, filter and names there, the App's listeners record what
 // is done, and the App's handleSave writes it through the browser's save plan.
-import { ICommandService, type Univer } from '@univerjs/core'
+import { BooleanNumber, ICommandService, type Univer } from '@univerjs/core'
 import '@univerjs/sheets-conditional-formatting/facade'
 import '@univerjs/sheets-data-validation/facade'
 import '@univerjs/sheets-filter/facade'
@@ -11,6 +11,8 @@ import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets
 import { UniverDataValidationPlugin } from '@univerjs/data-validation'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
+import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
+import '@univerjs/sheets-numfmt/facade'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
 import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
@@ -18,9 +20,7 @@ import { strFromU8, strToU8, zipSync } from 'fflate'
 import { vi } from 'vitest'
 import { handleSave } from '../../src/renderer/save-actions'
 import { applyDefinedNames, applyWorkbookNotes } from '../../src/renderer/univer-sync'
-import { applyConditionalRules } from '../../src/renderer/univer-sync/conditional-format'
-import { applyDataValidations } from '../../src/renderer/univer-sync/data-validation'
-import { applySheetFilter } from '../../src/renderer/univer-sync/filters'
+import { installDecorations } from '../../src/renderer/univer-sync/decorations'
 import { applyRowProperties } from '../../src/renderer/univer-sync/row-properties'
 import { journalSuppression } from '../../src/renderer/univer-state'
 import {
@@ -90,7 +90,7 @@ export function madeWorkbook(after = '', other = ''): Uint8Array {
 export const textParts = (bytes: Uint8Array): Record<string, string> =>
   Object.fromEntries(Object.entries(parts(bytes)).map(([name, data]) => [name, strFromU8(data)]))
 
-/** `rows` puts the file's row heights and hidden rows into the grid too. */
+/** `rows` puts the file's row heights and its hidden rows and columns into the grid too. */
 export async function editWorkbook(
   client: XlsxWorkerClient,
   bytes: Uint8Array,
@@ -108,6 +108,7 @@ export async function editWorkbook(
   }
   const read = engine.read_range(meta.sessionId, sheet.id, range) as WorkbookRangeResult
   const f = ribbonOpsFixture(true, (univer: Univer) => {
+    univer.registerPlugin(UniverSheetsNumfmtPlugin)
     univer.registerPlugin(UniverSheetsNotePlugin)
     univer.registerPlugin(UniverSheetsFilterPlugin)
     univer.registerPlugin(UniverSheetsConditionalFormattingPlugin)
@@ -124,6 +125,7 @@ export async function editWorkbook(
   Object.assign(state.file, {
     sessionId: '11111111-1111-4111-8111-111111111111',
     dxfStyles: meta.dxfStyles,
+    date1904: meta.date1904,
     definedNames: meta.definedNames ?? [],
   })
   Object.assign(state.file.sheets[0]!, sheet, { id: 'data' })
@@ -154,10 +156,13 @@ export async function editWorkbook(
   state.editJournal.cells.clear()
   for (const applied of [state.appliedCfSheets, state.appliedDvSheets, state.appliedFilterSheets])
     applied.delete('data')
-  if (rows) applyRowProperties(f.runtime, worksheet, state, 'data', read.rows)
-  await applyConditionalRules(worksheet, state, 'data', read.conditionalRules)
-  applyDataValidations(f.runtime, state, 'data', read.dataValidations)
-  applySheetFilter(f.runtime, worksheet, state, 'data', read.autoFilter, read.autoFilterColumns)
+  if (rows) {
+    applyRowProperties(f.runtime, worksheet, state, 'data', read.rows)
+    for (const { hidden, startColumn, endColumn } of sheet.columnWidths)
+      for (let column = startColumn; hidden && column <= endColumn; column += 1)
+        worksheet.getSheet().getColumnManager().getColumnOrCreate(column).hd = BooleanNumber.TRUE
+  }
+  await installDecorations(f.runtime, worksheet, state, 'data', read)
   applyDefinedNames(f.runtime, state.file, state)
   applyWorkbookNotes(f.runtime, state.file)
   for (const [index, table] of sheet.tables.entries()) {
@@ -178,7 +183,12 @@ export async function editWorkbook(
   const saved = async () => {
     let current = bytes
     let why = ''
-    const names = { sheets: [{ id: 'data', name: sheet.name }] } as WorkbookFile
+    const names = {
+      sheets: [
+        { id: 'data', name: sheet.name },
+        ...(next ? [{ id: 'total', name: next.name }] : []),
+      ],
+    } as WorkbookFile
     vi.stubGlobal('window', {
       desktopApi: {
         saveWorkbookEdits: async (raw: unknown) => {

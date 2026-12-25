@@ -1,5 +1,5 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index f7987c3..b98a1e8 100644
+index f7987c3..556d615 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
 @@ -4926,6 +4926,9 @@ const SheetPasteCommand = {
@@ -39,7 +39,42 @@ index f7987c3..b98a1e8 100644
  			const editor = editorService.getEditor(DOCS_NORMAL_EDITOR_UNIT_ID_KEY);
  			const docSelectionRenderService = editor === null || editor === void 0 ? void 0 : editor.render.with(DocSelectionRenderService);
  			if (!(docSelectionRenderService === null || docSelectionRenderService === void 0 ? void 0 : docSelectionRenderService.isFocusing)) docSelectionRenderService === null || docSelectionRenderService === void 0 || docSelectionRenderService.focus();
-@@ -24802,10 +24810,14 @@ let EditorDataSyncController = class EditorDataSyncController extends Disposable
+@@ -21577,7 +21585,11 @@ function FormulaBar(props) {
+ 	const editorActivationDisable = editDisable || workbookEditDisable;
+ 	const disabled = editDisable || imageDisable;
+ 	const shouldSkipFocus = useRef(false);
++	const pressedEarly = useRef(false);
+ 	const handlePointerDown = () => {
++		// Modified by GladOffice. The bar shows before the first cell is selected: the edit starts with it
++		pressedEarly.current = !editState;
++		if (!editState) return;
+ 		try {
+ 			if (editorBridgeService.isVisible().visible === false) {
+ 				if (editorActivationDisable) {
+@@ -21600,6 +21612,9 @@ function FormulaBar(props) {
+ 			throw e;
+ 		}
+ 	};
++	useEffect(() => {
++		if (editState && pressedEarly.current) handlePointerDown();
++	}, [editState]);
+ 	const handlePointerUp = () => {
+ 		if (shouldSkipFocus.current) setTimeout(() => {
+ 			editorService.blur(true);
+@@ -22348,7 +22363,11 @@ var SlideTabBar = class SlideTabBar {
+ 			const diffTime = current - lastTime <= SlideTabBar.DoubleClickDelay;
+ 			const diffPageX = Math.abs(pageX - lastPageX) < 10;
+ 			const diffPageY = Math.abs(pageY - lastPageY) < 10;
+-			if (diffTime && diffPageX && diffPageY) this._activeTabItem.setEditor();
++			if (diffTime && diffPageX && diffPageY) {
++				// Modified by GladOffice: no long press begins with a rename, which never ends it
++				this._activeTabItem.setEditor();
++				return;
++			}
+ 			lastPageX = pageX;
+ 			lastPageY = pageY;
+ 			lastTime = current;
+@@ -24802,10 +24821,14 @@ let EditorDataSyncController = class EditorDataSyncController extends Disposable
  			}
  		}));
  		const needUpdateFormulaEditorContentCommandList = [SetRangeValuesMutation.id, MoveRangeMutation.id];

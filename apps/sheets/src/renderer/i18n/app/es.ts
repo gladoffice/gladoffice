@@ -203,7 +203,7 @@ export const es = {
   appOpenWorkbookFirst: 'Abre primero un libro.',
   appOpenXlsxFirst: 'Abre primero un archivo XLSX.',
   appPivotCreated:
-    'Tabla dinámica creada en {cell} — se escribe en el archivo al guardar. Tras guardar, podrás usar segmentaciones de datos, escalas de tiempo y actualización.',
+    'Tabla dinámica creada en {cell}. Para editarla o actualizarla, o para añadir segmentaciones de datos y escalas de tiempo, guarda el libro y vuelve a abrirlo.',
   appPivotCreateFailed: 'No se pudo crear la tabla dinámica.',
   appPutCursorInPivot:
     'Coloca el cursor dentro de la salida de la tabla dinámica que quieres editar.',
@@ -347,6 +347,8 @@ export const es = {
     'La copia mostrará sus gráficos, imágenes y formas cuando se guarde el libro y se vuelva a abrir, tal como están ahora en el archivo.',
   appDuplicateScopedNames:
     'Esta hoja tiene nombres definidos con ámbito de hoja: duplicarla aún no es compatible.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Mover columnas enteras aún no se puede guardar en libros importados — mover filas enteras ya es compatible.',
   appNoWorkbookOpen: 'No hay ningún libro abierto.',
@@ -354,6 +356,12 @@ export const es = {
   appDvListFromRange: 'Lista (del rango {range})',
   appDvListTooLong:
     'Las opciones suman más de {max} caracteres, y Excel no puede abrirlo. Escríbelas en celdas y elige ese rango.',
+  appDvListChoice:
+    'En una lista de Excel, una opción no puede contener una coma ni empezar por =. Escribe las opciones en celdas y elige ese rango.',
+  appDvListLeftOut:
+    'Excel no puede contener las opciones de estas listas desplegables, así que el archivo guardado no tiene ninguna en: {places}. Escribe las opciones en celdas y elige ese rango.',
+  appDvMultipleSaved:
+    'Una lista de Excel admite una sola opción por celda, así que estas se guardaron como listas desplegables normales: {places}.',
   appDvMessageTooLong:
     'El mensaje puede tener {max} caracteres, como en Excel. El resto no se conserva.',
   appRuleBrokenRef: 'Referencia rota (#REF!): esta regla nunca se aplicará',
@@ -387,7 +395,7 @@ export const es = {
   appPictureInserted: 'Imagen insertada — se escribe en el archivo al guardar (⌘S).',
   appTableNeedsRows: 'Una tabla necesita una fila de encabezado más al menos una fila de datos.',
   appTableTooWide: 'Una tabla puede abarcar como máximo 1.000 columnas.',
-  appTableNameUsed: 'El nombre de tabla "{name}" ya se usó en esta sesión.',
+  appTableNameUsed: 'En este libro ya hay una tabla o un nombre definido llamado "{name}".',
   appTableOverlapsSession: 'El rango se superpone con la tabla "{name}" creada en esta sesión.',
   appTableOverlapsFilter:
     'El rango se superpone con el autofiltro de la hoja ({range}) — desactiva primero el filtro; la tabla trae sus propios botones de filtro.',
@@ -416,7 +424,7 @@ export const es = {
     'La salida de la tabla dinámica se superpondría con una tabla dinámica existente en la hoja de destino.',
   appPivotOverlapSession:
     'La salida de la tabla dinámica se superpondría con la tabla dinámica "{name}" creada en esta sesión.',
-  appPivotNameUsed: 'El nombre de tabla dinámica "{name}" ya se usó en esta sesión.',
+  appPivotNameUsed: 'En este libro ya hay una tabla dinámica llamada "{name}".',
   appActiveCellFallback: 'la celda activa',
   appFormulaStartsEquals: 'Una fórmula empieza con "=".',
   appUnbalancedParens: 'Paréntesis sin equilibrar — completa los argumentos.',
@@ -640,10 +648,6 @@ export const es = {
   appSaveFailed: 'No se puede guardar el libro.',
   appCfRuleUnsaveable:
     'Esta regla de formato condicional no se puede guardar en xlsx — usa otro tipo de regla.',
-  appSaveErrX14Dv:
-    'Esta hoja tiene validación de datos extendida (x14); editar sus reglas de validación aún no es compatible.',
-  appSaveErrMultiSelectList:
-    'La validación de lista de selección múltiple no se puede guardar en xlsx — elimina la regla antes de guardar.',
   appSaveErrX14Cf:
     'Este rango tiene formato condicional extendido (x14) y por ahora no se puede modificar.',
   appSaveErrPivotWithSheetOps:

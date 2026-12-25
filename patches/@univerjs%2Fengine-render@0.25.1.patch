@@ -1,0 +1,22 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+index e019b7a..03235b4 100644
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -15723,7 +15723,8 @@ var FontLibrary = class {
+ 	constructor() {
+ 		_defineProperty(this, "isReady", false);
+ 		_defineProperty(this, "_fontBook", /* @__PURE__ */ new Map());
+-		this._loadFontsToBook();
++		// Modified by GladOffice: OpenType shaping is never asked for (shaping's useOpenType), so
++		// opening a grid reads no installed font's file and the page holds no opentype.js
+ 	}
+ 	async _loadFontsToBook() {
+ 		if (this.isReady) return;
+@@ -16071,7 +16072,6 @@ function shaping(ctx, content, viewModel, paragraphNode, sectionBreakConfig, use
+ 	const { hyphen, languageDetector } = ctx;
+ 	const paragraphBody = prepareParagraphBody(viewModel.getBody(), endIndex);
+ 	let glyphInfos = [];
+-	if (useOpenType) glyphInfos = textShape(paragraphBody);
+ 	tabLineBreakExtension(breaker);
+ 	customBlockLineBreakExtension(breaker);
+ 	breaker = new LineBreakerLinkEnhancer(breaker);

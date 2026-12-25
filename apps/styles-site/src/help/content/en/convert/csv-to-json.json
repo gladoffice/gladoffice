@@ -53,13 +53,13 @@
     {
       "text": "Codes with leading zeros such as `007`, and whole numbers longer than 15 digits, as text, so they are not changed.",
       "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value",
+        "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value",
         "apps/sheets/src/shared/json-table.ts sheetRecordsJson"
       ]
     },
     {
       "text": "Commas, quotes and line breaks inside quoted fields.",
-      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs parse_rows"]
+      "src": ["apps/sheets/native/xlsx-engine/src/glad/csv_import.rs parse_rows"]
     }
   ],
   "changes": [

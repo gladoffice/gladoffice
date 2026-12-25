@@ -7,7 +7,7 @@ import {
   strictTagAttributes,
 } from '@gladoffice/ooxml-repair/opc'
 import { escapeXmlText } from '../gateway/xlsx-structure'
-import { moveFormula, moveLocation, type Move } from './move-references'
+import { areasOf, moveFormula, moveLocation, offsetInRule, type Move } from './move-references'
 
 /// a text box's or threshold's formula and a link's place stand in an attribute
 const FORMULA_ATTRIBUTES = new Map([
@@ -28,7 +28,7 @@ const FORMULA_ELEMENTS = new Set([
   'totalsRowFormula',
 ])
 
-export type FormulaLocationKind = 'formula' | 'location'
+type FormulaLocationKind = 'formula' | 'location'
 
 /// Every place a worksheet, table, chart or drawing part keeps formula text, through `edit`:
 /// elements named f in any prefix (<f>, <xm:f> of x14 validation, formatting and
@@ -113,6 +113,18 @@ export function someFormulaLocation(
     return text
   })
   return found
+}
+
+/// A validation that loses some of its ranges, its formulas written for the first cell of
+/// those it keeps.
+export function onFewerRanges(entry: string, was: string[], now: string[]): string {
+  const [from, to] = [was, now].map((ranges) => areasOf(ranges.join(' '))[0])
+  if (!from || !to) return entry
+  const rows = to.startRow - from.startRow
+  const columns = to.startColumn - from.startColumn
+  return editFormulaLocations(entry, (text) => offsetInRule(text, rows, columns), {
+    fragment: true,
+  })
 }
 
 /// Every formula location after `move`, in a part whose unqualified references read `home`

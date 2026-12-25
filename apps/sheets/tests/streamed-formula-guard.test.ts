@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -215,6 +216,7 @@ describe('proposeOperations: streaming-mode budget rejection (lazy workbook)', (
         visuals: [],
       },
       editJournal: {
+        ...createEditJournal(),
         cells: new Map(),
         structuralOps: new Map(),
         sheets: { added: new Set(['new1']), removed: new Set() },

@@ -381,7 +381,7 @@ fn dispatch(
         "readFormulaCells" => to_json(
             &engine
                 .sessions
-                .read_formula_cells(args.str(0)?, args.str(1)?)
+                .read_all_formula_cells(args.str(0)?, args.str(1)?)
                 .map_err(fail)?,
         )?,
         "readMedia" => to_json(
@@ -402,7 +402,7 @@ fn dispatch(
             let (bytes, name) = sessions.source(session).map_err(fail)?;
             to_json(
                 &recalc
-                    .recalc(session, bytes, name, &edits, &reads)
+                    .recalc(session, &bytes, &name, &edits, &reads)
                     .map_err(fail)?,
             )?
         }
