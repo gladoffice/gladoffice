@@ -26,6 +26,14 @@ function typedAmount(text: string, formats: RegionFormats): RegionValue | null {
   return readAmount(text, formats)
 }
 
+/** A CSV field that is money or a number in brackets; as elsewhere in a CSV, no percent. */
+export function csvAmount(text: string, formats: RegionFormats): RegionValue | null {
+  const read = readAmount(text, formats)
+  if (read?.z?.includes('%')) return null
+  // a grouped number stays General, as the engine keeps it
+  return read && /^[#0,.E+]+$/.test(read.z ?? '') ? { v: read.v } : read
+}
+
 /**
  * The text as the Region (or `formats`, a CSV's decimal chosen by hand) reads it: a number or
  * a date; null for anything else and for en-US's own plain numbers and dates.

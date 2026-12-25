@@ -134,7 +134,7 @@ it('convert --region reads a CSV as that region writes it', async () => {
   const source = join(dir, 'de.csv')
   writeFileSync(
     source,
-    'Datum;Preis;Menge;IP;ID;Code\r\n09.03.2016;1.234,50;1,5;192.168.1.1;123456789012345678;007\r\n',
+    'Datum;Preis;Menge;IP;ID;Code;Betrag\r\n09.03.2016;1.234,50;1,5;192.168.1.1;123456789012345678;007;1.234,50 €\r\n',
   )
   const back = async (...flags: string[]) => {
     const book = join(dir, 'de.xlsx')
@@ -157,10 +157,12 @@ it('convert --region reads a CSV as that region writes it', async () => {
   }
   // the date keeps its short date; the IP address and the long ID stay text
   expect(await back('--region', 'DE')).toBe(
-    '9.3.2016;1234,5;1,5;192.168.1.1;123456789012345678;007',
+    '9.3.2016;1234,5;1,5;192.168.1.1;123456789012345678;007;1.234,50 €',
   )
   // en-US reads them as text, as before
-  expect(await back()).toBe('09.03.2016,"1.234,50","1,5",192.168.1.1,123456789012345678,007')
+  expect(await back()).toBe(
+    '09.03.2016,"1.234,50","1,5",192.168.1.1,123456789012345678,007,"1.234,50 €"',
+  )
 })
 
 // spreadsheet.md, CSV delimiter (owner decision, 2026-12-08)

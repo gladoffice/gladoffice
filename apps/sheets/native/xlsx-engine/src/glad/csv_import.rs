@@ -360,16 +360,27 @@ pub struct CsvRegion {
     pairs: bool,
     day_first: bool,
     year_first: bool,
+    /// money and the like, read by `csvAmount` of `region-input.ts`: field, value, cell style
+    amounts: HashMap<String, (f64, usize)>,
 }
 
 /// The cell style of a date read by the region: the CSV skeleton's second, format 14.
 const DATE_STYLE: usize = 1;
 
 impl CsvRegion {
-    /// `marks` is `regionCsvMarks` (`@gladoffice/sheets-core/region-formats`), `short_date`
+    /// `marks` is `regionCsvReading`'s (`@gladoffice/sheets-core/csv-amounts`), `short_date`
     /// the region's short date.
     pub fn new(marks: &str, short_date: Option<&str>) -> Option<Self> {
-        let mut chars = marks.chars();
+        let mut lines = marks.lines();
+        let mut chars = lines.next()?.chars();
+        let amounts = lines.filter_map(|line| {
+            let mut parts = line.split('\t');
+            let field = parts.next()?.to_owned();
+            Some((
+                field,
+                (parts.next()?.parse().ok()?, parts.next()?.parse().ok()?),
+            ))
+        });
         let decimal = chars.next()?;
         let group = chars.next();
         let groups = match group {
@@ -389,14 +400,16 @@ impl CsvRegion {
             pairs: group.is_some() && chars.next() == group,
             day_first: order.find('d') < order.find('m'),
             year_first: order.starts_with('y'),
+            amounts: amounts.collect(),
         })
     }
 
-    /// A whole field as a number, or as a date with its style; None keeps it text.
+    /// A whole field as a number, or as a date or an amount with its style; None keeps it text.
     pub(crate) fn value(&self, field: &str) -> Option<(f64, Option<usize>)> {
         self.number(field)
             .map(|number| (number, None))
             .or_else(|| self.date(field).map(|serial| (serial, Some(DATE_STYLE))))
+            .or_else(|| self.amounts.get(field).map(|&(v, style)| (v, Some(style))))
     }
 
     fn number(&self, field: &str) -> Option<f64> {
@@ -868,9 +881,10 @@ fn write_sheet<'a>(
             }
             let reference = &letters[cell.column];
             match &cell.value {
-                Some(CellValue::Number(number)) if cell.style_index == Some(DATE_STYLE) => write!(
+                Some(CellValue::Number(number)) if cell.style_index > Some(0) => write!(
                     out,
-                    "<c r=\"{reference}{row_number}\" s=\"{DATE_STYLE}\"><v>{number}</v></c>"
+                    "<c r=\"{reference}{row_number}\" s=\"{}\"><v>{number}</v></c>",
+                    cell.style_index.unwrap_or(0)
                 )?,
                 Some(CellValue::Number(number)) => {
                     write!(out, "<c r=\"{reference}{row_number}\"><v>{number}</v></c>")?

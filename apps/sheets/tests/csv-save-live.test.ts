@@ -169,7 +169,6 @@ describe('a saved CSV is written as its file is', () => {
   it.each([
     ['a comma decimal in the US', undefined, ',', 'n;d\n1,50;x\n1.234,5;y\n'],
     ['a point decimal in Germany', 'DE', '.', 'n,d\n1.50,x\n"1,234.5",y\n'],
-    ['groups of two in India', 'IN', '.', 'n,d\n1.50,x\n"1,23,456.0",y\n'],
   ])(
     '%s: untouched numbers as they are, edited ones with the decimal of the file',
     async (...of) => {
@@ -183,6 +182,25 @@ describe('a saved CSV is written as its file is', () => {
       expect(await save()).toBe(file.replace(/1.50/, `2${decimal}5`))
     },
   )
+})
+
+it('an amount opens as a number in its format, and is saved as the file has it', async () => {
+  useRegionFormats('GB')
+  const file = 'n,d\n£5.50,x\n"(1,234)",x\n"-£1,234.50",x\n$5,x\n£6.00,x\n£5 each,x\n'
+  const { sheet, save } = await opened(file)
+  const values = [2, 3, 4, 5, 6, 7].map((row) => sheet.getRange(`A${row}`).getRawValue())
+  expect(values).toEqual([5.5, -1234, -1234.5, 5, 6, '£5 each'])
+  expect(sheet.getRange('A2').getNumberFormat()).toBe('"£"#,##0.00')
+  expect(await save()).toBe(file)
+  sheet.getRange('A2').setValue(7)
+  expect(await save()).toBe(file.replace('£5.50', '£7.00'))
+  // a form no format writes: an edited cell would be `-45`
+  expect(await (await opened('n,d\n(45.00),x\n')).save()).toBe('n,d\n(45.00),x\n')
+  useRegionFormats('IN')
+  const rupees = await opened('n,d\n"₹1,23,456",x\n"1,23,456",x\n')
+  expect(rupees.sheet.getRange('A2').getRawValue()).toBe(123456)
+  expect(rupees.sheet.getRange('A3').getRawValue()).toBe(123456)
+  expect(await rupees.save()).toBe('n,d\n"₹1,23,456",x\n"1,23,456",x\n')
 })
 
 it('a file keeps its own delimiter rules: TSV, and a new row and column', async () => {

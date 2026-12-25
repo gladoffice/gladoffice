@@ -769,7 +769,7 @@ keeps the computer's order after a conversion's region and after a DOM`;
     24-hour time after a space (`9.3.2016 14:30`; seconds are kept in the value, as Excel
     keeps them): the cell takes the region's short date with `hh:mm`, which Save writes as
     format 22;
-  - typed only, in every region, en-US too (Univer reads none of them): an amount with a
+  - typed in every region, en-US too (Univer reads none of them), and in a CSV of another region: an amount with a
     currency sign or code before or after it (`$5.50`, `5,50 €`; the cell takes the sign in
     its format, `#,##0.00 "€"`), a number in brackets as a negative one (`(1,234)`, shown in
     brackets), the two as an accounting format draws them (`$ (1,234.50)`, `-   5,50 €`), and
@@ -823,8 +823,12 @@ by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Reg
   found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
   `"1,5"`, as Excel does), is then read by the region's reader (the engine's
   `CsvRegion`, the same rules without `%` or a missing year); everything else stays text.
+  Money and numbers in brackets are read by `csvAmount` (`region-input.ts`) alone:
+  `regionCsvReading` (`@gladoffice/sheets-core/csv-amounts`) hands the engine each such field of the text with
+  its value and cell style. In en-US they stay text (`$5.50`, `(1,234)`), as `1,234` does there: a column
+  with only its negatives read would add up wrong. An untouched one is saved as the file has it.
   Dates take format 14 (the CSV
-  skeleton's second cell style). The row limit and the cell limit work as before.
+  skeleton's second cell style), an amount its own format in a style after it. The row limit and the cell limit work as before.
   A JSON table is read as before. Data › From Text/CSV reads the same way into the open
   sheet: the same delimiter rule, and each field goes
   through `regionValue`; a date takes the region's short date (1,462 days less in a 1904
@@ -951,7 +955,11 @@ format-only edit`;
   (`apps/sheets/tests/journal-overlay.test.ts`) `keeps a text 007 text after a reload and on
 Save`; (Rust,
   `csv_import_tests.rs`) `region_csv_reads_numbers_and_dates_and_keeps_the_rest_text`,
-  `region_csv_does_not_split_at_a_decimal_comma`;
+  `region_csv_does_not_split_at_a_decimal_comma`, `region_csv_takes_the_amounts_it_is_given`;
+  (`packages/sheets-core/tests/csv-amounts.test.ts`) `money and brackets of a CSV are looked up as
+typing reads them`, `en-US looks nothing up, unless its decimal is chosen by hand`;
+  (`apps/sheets/tests/csv-save-live.test.ts`) `an amount opens as a number in its format, and is
+saved as the file has it`;
   (`packages/cli/tests/convert-region.test.ts`) `convert --region reads a CSV as that region
 writes it`; E2E `e2e/web/sheets-region.spec.ts`.
   Acceptance (unit, `packages/sheets-core/tests/region-formats.test.ts`):
