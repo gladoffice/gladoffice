@@ -8,6 +8,7 @@ import type { OfficeFile, SaveFormat } from '@gladoffice/platform'
 import { readSoundTags } from '@gladoffice/audio-core/tags-file'
 import { flushSync } from 'svelte'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
+import { saveWhenUnsaved } from '../../../tools/testing/save-when-unsaved.mjs'
 import {
   RATE,
   button,
@@ -67,9 +68,10 @@ async function projectFile(meta?: Record<string, string>): Promise<OfficeFile> {
 const reopen = async (bytes: Uint8Array) => (await decodeProject(await readProject(bytes))).doc
 
 describe('the audio project file', () => {
-  it('Save is on for a sound the shell counts as unsaved, as one restored after a reload', async () => {
+  it('Save is on for a document the shell counts as unsaved, as one restored after a reload', async () => {
     await open(await projectFile(), { unsaved: true })
-    expect(button('quick.save')!.disabled).toBe(false)
+    const edit = () => click('toolbar.addTrack')
+    await saveWhenUnsaved({ host: ui.host, handle: ui.handle!, edit })
   })
 
   it('sound files are copies while more than one track holds sound', async () => {

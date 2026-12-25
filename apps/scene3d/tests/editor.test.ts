@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync, tick } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import { saveWhenUnsaved } from '../../../tools/testing/save-when-unsaved.mjs'
 import { DEFAULTS, FakeDoc, FakeView, node, TABLE } from './fake-doc'
 
 let nextDoc: FakeDoc | undefined
@@ -40,11 +41,11 @@ let handle: EditorHandle | undefined
 let host: HTMLElement
 let doc: FakeDoc
 
-async function open(tree: SceneNode[] = [], file?: OfficeFile) {
+async function open(tree: SceneNode[] = [], file?: OfficeFile, extra: Partial<EditorContext> = {}) {
   host = document.body.appendChild(document.createElement('div'))
   doc = new FakeDoc(tree)
   nextDoc = doc
-  const ctx = context(file)
+  const ctx = { ...context(file), ...extra }
   handle = await mountEditor(host, ctx)
   flushSync()
   return ctx
@@ -272,6 +273,18 @@ describe('3D editor', () => {
     expect(await handle!.undo!()).toBe(true)
     await settle()
     expect(view.framed).toHaveLength(framings)
+  })
+
+  it('Save is on for a document the shell counts as unsaved, as one restored after a reload', async () => {
+    const bytes = new Uint8Array(await new FakeDoc().save())
+    const file = { id: 'a', name: 'a.glb', bytes, mimeType: 'model/gltf-binary', lastModified: 1 }
+    await open([], file, { unsaved: true })
+    const edit = () => {
+      button('Add')!.click()
+      flushSync()
+      menuItem('Cube')!.click()
+    }
+    await saveWhenUnsaved({ host, handle: handle!, edit })
   })
 
   it('a new object that would stand inside another goes beside it, one undo step', async () => {
