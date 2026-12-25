@@ -95,6 +95,7 @@ import { installLongTextRender, installForceStringMarkGate } from '../long-text-
 import { installDistributedRender } from '../distributed-align'
 import { installAutofitWrapBudget } from '../autofit-wrap-budget'
 import { installAutofitLinePitch } from '../autofit-line-pitch'
+import { installEdgeScroll } from '../edge-scroll'
 import { installHeaderUnhideDebounce } from '../load-perf-patches'
 import { installNumberAsTextAlertSeverity } from '../number-as-text-alert'
 import { installFormulaStreamHold } from '../formula-stream-hold'
@@ -344,6 +345,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // Wrapped auto rows must stack Excel's per-font row height, not the
   // canvas line box (Calibri 10: 12.75 pt per line, not ~10 pt).
   installAutofitLinePitch()
+  installEdgeScroll()
   installHeaderUnhideDebounce()
   installNumberAsTextAlertSeverity()
   installForceStringMarkGate(runtime.univer.__getInjector().get(SheetInterceptorService))

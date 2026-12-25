@@ -1,56 +1,156 @@
 // SPDX-License-Identifier: Apache-2.0
+import { Rectangle } from '@univerjs/core'
 import { IRenderManagerService, Vector2, type Scene } from '@univerjs/engine-render'
+import { SheetsSelectionsService } from '@univerjs/sheets'
 import { longPress } from '@gladoffice/ui/long-press'
 import type { UniverRuntime } from './univer-state'
 
 /** the selection's outline over the cells; its fill handle keeps its own drag */
 const SELECTION = /^__SpreadsheetSelection(?!FillControl)/
+const FILL_HANDLE = /^__SpreadsheetSelectionFillControl/
+const HEADER = /^__Spreadsheet(Row|Column)Header__$/
+const TAB = '[data-u-comp="slide-tab-item"]'
+/** a picture, a shape or a chart: until it is selected, a finger passing over it scrolls */
+const UNSELECTED_OBJECT = '.shape-editable:not(.selected)'
+const MOVED = 10
+
+const keyAt = (scene: Scene, x: number, y: number): string => {
+  const over = scene.pick(Vector2.FromArray([x, y]))
+  return over && 'oKey' in over ? over.oKey : ''
+}
 
 /**
  * A finger on the grid (docs/spec/editors/spreadsheet.md, Touch). Univer's desktop grid takes
  * a finger's drag for a mouse's and selects. Here a finger's press on the cells is withheld
- * from Univer until it is known: a drag scrolls, a tap or a press held still is handed on.
+ * from Univer until it is known: a drag scrolls, a tap or a press held still is handed on. A
+ * press held still and lifted opens the menu, as Univer does only for a right click.
  */
 export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): () => void {
   let press: { down: PointerEvent; scene: Scene; x: number; y: number; moved: boolean } | null =
     null
+  /** a press on a header, which Univer has: it may still be held */
+  let onHeader: PointerEvent | null = null
+  let held: PointerEvent | null = null
+  let selected: ReturnType<SheetsSelectionsService['getCurrentSelections']> = []
   let endHold = () => {}
   let handingOn = false
 
-  /** the scene under the finger, if it is on the cells */
-  const cellsUnder = (event: PointerEvent): Scene | null => {
+  const injector = runtime.univer.__getInjector()
+
+  /** the grid's scene and canvas */
+  const grid = () => {
     const id = runtime.univerAPI.getActiveWorkbook()?.getId()
-    if (!id) return null
-    const render = runtime.univer.__getInjector().get(IRenderManagerService).getRenderById(id)
-    if (!render || event.target !== render.engine.getCanvasElement()) return null
-    const over = render.scene.pick(Vector2.FromArray([event.offsetX, event.offsetY]))
-    if (!over || !('oKey' in over)) return null
-    return over === render.mainComponent || SELECTION.test(over.oKey) ? render.scene : null
+    const render = id ? injector.get(IRenderManagerService).getRenderById(id) : null
+    return render && { render, canvas: render.engine.getCanvasElement() }
   }
 
-  /** Univer gets the press now, and what still comes of it */
-  const handOn = () => {
+  /** Univer, or a picture, gets an event of the finger's at `down`, `dx` and `dy` beside it */
+  const send = (down: PointerEvent, type: string, button = down.button, dx = 0, dy = 0) => {
+    const { pointerId, pointerType, isPrimary, clientX, clientY } = down
+    handingOn = true
+    down.target!.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId,
+        pointerType,
+        isPrimary,
+        clientX: clientX + dx,
+        clientY: clientY + dy,
+        button,
+        buttons: button === 2 ? 2 : 1,
+      }),
+    )
+    handingOn = false
+  }
+
+  /** the press goes on, and what still comes of it */
+  const handOn = (dx = 0, dy = 0) => {
     const { down } = press!
     press = null
-    handingOn = true
-    down.target!.dispatchEvent(new PointerEvent('pointerdown', down))
-    handingOn = false
+    send(down, 'pointerdown', 0, dx, dy)
+  }
+
+  /** the way from a press to the fill handle, if a finger may have meant it */
+  const toFillHandle = ({ down, scene }: NonNullable<typeof press>) => {
+    for (const reach of [4, 8, 12])
+      for (const dx of [-reach, 0, reach])
+        for (const dy of [-reach, 0, reach])
+          if (FILL_HANDLE.test(keyAt(scene, down.offsetX + dx, down.offsetY + dy)))
+            return [dx, dy] as const
+    return null
+  }
+
+  const openMenu = (down: PointerEvent) => {
+    if ((down.target as Element).closest(TAB)) {
+      const { clientX, clientY } = down
+      const init = { bubbles: true, cancelable: true, clientX, clientY }
+      return down.target!.dispatchEvent(new MouseEvent('contextmenu', init))
+    }
+    // the press made its cell the selection; a range it was in stays, as at a right click
+    const service = injector.get(SheetsSelectionsService)
+    const cell = service.getCurrentSelections()[0]
+    if (cell && selected.some(({ range }) => Rectangle.contains(range, cell.range)))
+      service.setSelections([...selected])
+    send(down, 'pointerdown', 2)
+    send(down, 'pointerup', 2)
+  }
+
+  const begin = (event: PointerEvent) => {
+    held = onHeader = null
+    if (host.classList.contains('sheet-shape-drawing')) return
+    const target = event.target as Element
+    const { render, canvas } = grid() ?? {}
+    const key = render && target === canvas ? keyAt(render.scene, event.offsetX, event.offsetY) : ''
+    const hold = () => (held = event)
+    if (target.closest(TAB)) endHold = longPress(event, hold)
+    else if (HEADER.test(key)) {
+      onHeader = event
+      endHold = longPress(event, hold)
+      // Univer shows the grip at an edge to a pointer that hovers there, which a finger never does
+      send(event, 'pointermove')
+    } else if (
+      render &&
+      (key === render.mainComponent?.oKey ||
+        SELECTION.test(key) ||
+        target.closest(UNSELECTED_OBJECT))
+    ) {
+      press = { down: event, scene: render.scene, x: event.clientX, y: event.clientY, moved: false }
+      endHold = longPress(event, () => {
+        if (target === canvas) held = event
+        handOn()
+      })
+    }
+    if (press || onHeader)
+      selected = [...injector.get(SheetsSelectionsService).getCurrentSelections()]
+    if (press) event.stopPropagation()
+  }
+
+  /** the finger lifts, and Univer hears of it after this */
+  const lift = (event: PointerEvent) => {
+    const down = held
+    if (event.isPrimary) held = onHeader = null
+    if (!down || event.pointerId !== down.pointerId || event.type !== 'pointerup') return
+    if (Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) < MOVED)
+      setTimeout(() => openMenu(down))
   }
 
   const onPointer = (event: PointerEvent) => {
     if (handingOn || event.pointerType !== 'touch') return
     if (!press) {
-      if (event.type !== 'pointerdown' || !event.isPrimary) return
-      if (host.classList.contains('sheet-shape-drawing')) return
-      const scene = cellsUnder(event)
-      if (!scene) return
-      press = { down: event, scene, x: event.clientX, y: event.clientY, moved: false }
-      endHold = longPress(event, handOn)
-    } else if (event.pointerId === press.down.pointerId) {
+      if (event.type === 'pointerdown' && event.isPrimary) begin(event)
+      else if (event.type === 'pointerup' || event.type === 'pointercancel') lift(event)
+      return
+    }
+    if (event.pointerId === press.down.pointerId) {
       if (event.type === 'pointermove') {
         const dx = press.x - event.clientX
         const dy = press.y - event.clientY
-        press.moved ||= Math.hypot(dx, dy) >= 10
+        if (!press.moved && Math.hypot(dx, dy) >= MOVED) {
+          press.moved = true
+          const way = toFillHandle(press)
+          if (way) return handOn(...way)
+        }
         if (press.moved) {
           press.x = event.clientX
           press.y = event.clientY
@@ -67,7 +167,11 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
 
   // Android's own long press may end the hold's timer first
   const onMenu = () => {
-    if (press && !press.moved) handOn()
+    if (handingOn) return
+    if (press && !press.moved) {
+      held = press.down
+      handOn()
+    } else if (onHeader) held = onHeader
   }
 
   // on the way in, ahead of Univer's own listeners on its canvas

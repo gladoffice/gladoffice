@@ -12,8 +12,14 @@ let canvas: HTMLCanvasElement
 /** the events Univer's canvas got */
 let got: string[]
 let under: object
+let pick: (x: number, y: number) => object
 const cells = { oKey: '__SpreadsheetRender__' }
 const executeCommand = vi.fn(async (_id: string, _params: object) => true)
+let selections: object[]
+const setSelections = vi.fn()
+const range = (startRow: number, endRow: number, startColumn = 0, endColumn = 0) => ({
+  range: { startRow, endRow, startColumn, endColumn },
+})
 let dispose: () => void
 
 beforeEach(() => {
@@ -23,18 +29,30 @@ beforeEach(() => {
   got = []
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
     canvas.addEventListener(type, (e) =>
-      got.push(`${type} ${(e as PointerEvent).clientX},${(e as PointerEvent).clientY}`),
+      got.push(
+        `${type}${(e as PointerEvent).button === 2 ? ' right' : ''} ${(e as PointerEvent).clientX},${(e as PointerEvent).clientY}`,
+      ),
     )
+  selections = [range(1, 1)]
   under = cells
+  pick = () => under
   const render = {
     engine: { getCanvasElement: () => canvas },
     mainComponent: cells,
-    scene: { pick: () => under, scaleX: 2, scaleY: 2 },
+    scene: { pick: ({ x, y }: { x: number; y: number }) => pick(x, y), scaleX: 2, scaleY: 2 },
   }
   dispose = installTouchScroll(
     {
       univerAPI: { getActiveWorkbook: () => ({ getId: () => 'book' }), executeCommand },
-      univer: { __getInjector: () => ({ get: () => ({ getRenderById: () => render }) }) },
+      univer: {
+        __getInjector: () => ({
+          get: () => ({
+            getRenderById: () => render,
+            getCurrentSelections: () => selections,
+            setSelections,
+          }),
+        }),
+      },
     } as unknown as UniverRuntime,
     host,
   )
@@ -43,11 +61,18 @@ afterEach(() => {
   dispose()
   host.remove()
   executeCommand.mockClear()
+  setSelections.mockClear()
   vi.useRealTimers()
 })
 
-const send = (type: string, clientX: number, clientY: number, init: PointerEventInit = {}) =>
-  canvas.dispatchEvent(
+const send = (
+  type: string,
+  clientX: number,
+  clientY: number,
+  init: PointerEventInit = {},
+  target: Element = canvas,
+) =>
+  target.dispatchEvent(
     new PointerEvent(type, {
       bubbles: true,
       pointerId: 1,
@@ -126,7 +151,7 @@ describe('a finger on the grid', () => {
     expect(executeCommand).not.toHaveBeenCalled()
   })
 
-  it('the fill handle, the scroll bars, the headers, a mouse and a pen keep their drags', () => {
+  it('the fill handle, the scroll bars, a mouse and a pen keep their drags', () => {
     const drag = (init?: PointerEventInit) => {
       got = []
       send('pointerdown', 100, 300, init)
@@ -136,17 +161,96 @@ describe('a finger on the grid', () => {
     }
     expect(drag({ pointerType: 'mouse' })).toBe(3)
     expect(drag({ pointerType: 'pen' })).toBe(3)
-    for (const oKey of [
-      '__SpreadsheetSelectionFillControl__1',
-      '__verticalThumbRect__',
-      '__SpreadsheetColumnHeader__',
-    ]) {
+    for (const oKey of ['__SpreadsheetSelectionFillControl__1', '__verticalThumbRect__']) {
       under = { oKey }
       expect(drag(), oKey).toBe(3)
     }
     // the selection's border lies over the cells: a finger there scrolls too
     under = { oKey: '__SpreadsheetSelectionTopControl__1' }
     expect(drag()).toBe(0)
+    expect(executeCommand).toHaveBeenCalledTimes(1)
+  })
+
+  it('a finger held still and lifted opens the menu, and a range it was on stays selected', () => {
+    const press = (y = 300) => {
+      got = []
+      send('pointerdown', 100, 300)
+      vi.advanceTimersByTime(500)
+      selections = [range(3, 3)]
+      send('pointerup', 100, y)
+      vi.advanceTimersByTime(0)
+      return got.filter((event) => event.includes('right'))
+    }
+    selections = [range(8, 9)]
+    expect(press()).toEqual(['pointerdown right 100,300', 'pointerup right 100,300'])
+    expect(setSelections).not.toHaveBeenCalled()
+    const kept = (selections = [range(1, 5)])
+    press()
+    expect(setSelections).toHaveBeenCalledWith(kept)
+    expect(press(400), 'moved on, it selected').toEqual([])
+    under = { oKey: '__SpreadsheetColumnHeader__' }
+    expect(press()).toHaveLength(2)
+  })
+
+  it('a finger held still on a sheet tab opens its menu, which an iPhone does not ask for', () => {
+    const tab = host.appendChild(document.createElement('div'))
+    tab.dataset['uComp'] = 'slide-tab-item'
+    const menu = vi.fn()
+    tab.addEventListener('contextmenu', menu)
+    send('pointerdown', 10, 10, {}, tab)
+    vi.advanceTimersByTime(500)
+    send('pointerup', 10, 10, {}, tab)
+    vi.advanceTimersByTime(0)
+    expect(menu).toHaveBeenCalledTimes(1)
+  })
+
+  it('a finger on a header hovers first, which is when Univer shows the grip of an edge', () => {
+    under = { oKey: '__SpreadsheetColumnHeader__' }
+    send('pointerdown', 100, 10)
+    send('pointermove', 140, 10)
+    send('pointerup', 140, 10)
+    expect(got).toEqual([
+      'pointermove 100,10',
+      'pointerdown 100,10',
+      'pointermove 140,10',
+      'pointerup 140,10',
+    ])
+  })
+
+  it("a drag from beside the fill handle fills, and a tap there is the cell's", () => {
+    pick = (x, y) =>
+      Math.hypot(x - 108, y - 292) < 3 ? { oKey: '__SpreadsheetSelectionFillControl__1' } : cells
+    send('pointerdown', 100, 300)
+    send('pointermove', 100, 340)
+    send('pointerup', 100, 340)
+    expect(got[0]).toBe('pointerdown 108,292')
+    expect(got.at(-1)).toBe('pointerup 100,340')
+    expect(executeCommand).not.toHaveBeenCalled()
+    got = []
+    send('pointerdown', 100, 300)
+    send('pointerup', 100, 300)
+    expect(got).toEqual(['pointerdown 100,300', 'pointerup 100,300'])
+  })
+
+  it('a finger passing over a picture scrolls; once the picture is selected it moves', () => {
+    const picture = host.appendChild(document.createElement('div'))
+    picture.className = 'shape-editable'
+    const down = vi.fn()
+    picture.addEventListener('pointerdown', down)
+    const drag = () => {
+      send('pointerdown', 100, 300, {}, picture)
+      send('pointermove', 100, 200, {}, picture)
+      send('pointerup', 100, 200, {}, picture)
+    }
+    drag()
+    expect(down).not.toHaveBeenCalled()
+    expect(executeCommand).toHaveBeenCalledTimes(1)
+    send('pointerdown', 100, 300, {}, picture)
+    send('pointerup', 100, 300, {}, picture)
+    expect(down).toHaveBeenCalledTimes(1)
+    picture.classList.add('selected')
+    drag()
+    expect(down).toHaveBeenCalledTimes(2)
     expect(executeCommand).toHaveBeenCalledTimes(1)
   })
 })

@@ -2671,22 +2671,34 @@ note`, `only remote IMAGE() sources are replaced`.
   they work. The work Univer defers is creating those few controllers, no download. Acceptance: `the Steady stage follows the first draw at once`, `a grid that
 has drawn already is Steady at once`, `Format Painter clicked right after opening
 paints the next selection` (E2E).
+- **A drag at the grid's edge** scrolls on from 15 px before it (`edge-scroll.ts`); Univer's 60 px at
+  the right took in the whole last column. Acceptance: `a range drawn in the last column in view does
+not scroll the grid; at the edge it does`.
 - **Bridge.** `mountEditor` mounts the Svelte frame first, so `#univer-container`
   exists before Univer starts. The React controller (`App.tsx`) then publishes a state
   snapshot to a `$state` store and renders only what stays React into slots of the
   frame.
 - **Touch.** On a device with a touch screen one finger dragged over the cells scrolls the
   grid (`touch-scroll.ts`, loaded once the grid stands; Univer's desktop grid would select);
-  a tap selects a cell, and a press held still for 500 ms selects as the finger moves on. The
-  fill handle, the scroll bars and the headers keep their own drags, and a mouse and a pen
-  work as before. Scrolling does not glide on after the finger lifts, and two fingers do not
-  zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
+  a tap selects a cell, and a press held still for 500 ms selects as the finger moves on. Held
+  still and lifted, a press on a cell, a header or a sheet tab opens the menu a right click opens
+  there, with the same selection. The scroll bars and the headers keep their own drags, and a mouse
+  and a pen work as before. A finger is wider than a pointer: it takes the fill handle from 12 px
+  around it, and a header's edge shows its grip as the finger comes down. A picture, a shape or a
+  chart moves with a finger only once it is selected; until then a drag over it scrolls. The open
+  sheet's tab, held, follows a finger to its new place. Scrolling does not glide on after the
+  finger lifts, and two fingers do not zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
 one-finger drag scrolls the grid and selects nothing`, `a tap reaches Univer as one press
 where the finger came down`, `a finger held still selects as it moves on`, `Android's own long
 press, which may come first, selects too`, `a second finger,
-or a press the system takes, changes nothing`, `the fill handle, the scroll bars, the
-headers, a mouse and a pen keep their drags`; E2E (`e2e/web/phone-touch.spec.ts`) `Sheets: a
-finger scrolls the grid, and a tap selects a cell`.
+or a press the system takes, changes nothing`, `the fill handle, the scroll bars,
+a mouse and a pen keep their drags`, `a finger held still and lifted opens the menu, and a range it
+was on stays selected`, `a finger held still on a sheet tab opens its menu, which an iPhone does not
+ask for`, `a finger on a header hovers first, which is when Univer shows the grip of an edge`, `a
+drag from beside the fill handle fills, and a tap there is the cell's`, `a finger passing over a
+picture scrolls; once the picture is selected it moves`; E2E (`e2e/web/phone-touch.spec.ts`)
+  `Sheets: a finger scrolls the grid, and a tap selects a cell`, `Sheets: a finger held still opens
+the menu of the cells`, `Sheets: a finger widens a column by its edge`.
 - **Floating panels.** The chart Format pane and Select Data, Find and Replace, the
   slicer and timeline panels, and the Watch Window are Svelte too
   (`src/chrome/panels/`). They render after the frame's `<main>`, where the React
