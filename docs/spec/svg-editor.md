@@ -396,7 +396,8 @@ no rule of the file outranks it`). A rule of a state (`:hover`, `:focus`…), on
     namespace or an escape, and every at-rule stay as written; of a list that mixes both, only
     the states stay (`keeps only the state of a list that holds one`). An edit changes the
     look at rest: a kept `:hover` or `@media` rule still shows in its own state, over the
-    edit too. A `font` shorthand is read as its longhands (`reads a font shorthand as its
+    edit too. Limit: a kept rule weaker than a resolved one (dark mode's `path{fill}` against
+    `.a{fill}`) wins over it after a save, as the resolved one is an attribute then. A `font` shorthand is read as its longhands (`reads a font shorthand as its
 longhands`); `font: caption` and other forms the model has no parts for stay CSS. A
     consumed rule writes onto the elements only the declarations that work as attributes: SVG 2's presentation attributes (but
     `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
