@@ -11,6 +11,7 @@ import {
 } from '../shared/desktop-api'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 import { type EditJournal, isSheetRemoved } from './edit-journal'
+import { lastOperation } from './edit-journal-moves'
 
 export function recordChartEdit(
   journal: EditJournal,
@@ -123,10 +124,18 @@ export interface SparklineAddEntry {
   readonly sheetId: string
   readonly type: 'line' | 'column' | 'stacked'
   readonly color?: string | undefined
-  readonly cells: readonly { cell: string; sourceRef: string }[]
+  /// As they were when it was added; sparklinesNow has them where the moves since took them.
+  readonly cells: readonly SparklineCell[]
+  /// The last operation before it was first added: its Redo comes back below the later ones.
+  since?: number
+}
+export interface SparklineCell {
+  readonly cell: string
+  readonly sourceRef: string
 }
 
 export function recordSparklineAdd(journal: EditJournal, entry: SparklineAddEntry): void {
+  entry.since ??= lastOperation()
   journal.sparklineAdds.push(entry)
 }
 
@@ -135,22 +144,6 @@ export function removeSparklineAdd(journal: EditJournal, id: string): boolean {
   if (index < 0) return false
   journal.sparklineAdds.splice(index, 1)
   return true
-}
-
-export function toSaveSparklineAdds(journal: EditJournal): {
-  sheetId: string
-  type: 'line' | 'column' | 'stacked'
-  color?: string
-  cells: { cell: string; sourceRef: string }[]
-}[] {
-  return journal.sparklineAdds
-    .filter((entry) => !isSheetRemoved(journal, entry.sheetId))
-    .map((entry) => ({
-      sheetId: entry.sheetId,
-      type: entry.type,
-      ...(entry.color === undefined ? {} : { color: entry.color }),
-      cells: entry.cells.map((cell) => ({ ...cell })),
-    }))
 }
 
 /// Removes a session-added table (convert-to-range semantics: the baked

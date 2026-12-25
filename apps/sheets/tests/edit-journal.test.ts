@@ -48,7 +48,6 @@ import {
   toSaveEdits,
   toSaveHyperlinkEdits,
   toSavePageSetupStates,
-  toSaveSparklineAdds,
   toSavePivotAdds,
   toSaveTableAdds,
   toSaveSheetOps,
@@ -978,9 +977,7 @@ describe('sheet lifecycle journal', () => {
       '#Archive!B2',
       'https://example.com/Data!B2',
     ])
-    expect(toSaveSparklineAdds(journal)[0]?.cells).toEqual([
-      { cell: 'E1', sourceRef: 'Archive!A1:D1' },
-    ])
+    expect(journal.sparklineAdds[0]?.cells).toEqual([{ cell: 'E1', sourceRef: 'Archive!A1:D1' }])
   })
 
   it('renaming back to the original name drops the op', () => {
