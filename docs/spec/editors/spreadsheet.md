@@ -1127,8 +1127,11 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     - Any other cell, and every cell of an export, is written by its number format, never cut to
       the column's width: a General number in full (15 significant digits, whole numbers whole),
       no `####` and no `*x` fill. A number entered over a field, still in the format that field
-      opened with, is written whole and plain where the format would round it (2345.67 over `1,234`
-      is `2345.67`, 0.125 over `12%` is `0.125`, never `2,346` or `13%`). Text comes from `cellText` (JSON too): the value, line breaks
+      opened with, keeps that format only where its text opens again as the same number (to 15
+      digits; `2,345` over `1,234`); else it is written whole and plain: 2345.67 over `1,234`
+      as `2345.67`, 0.125 over `12%` as `0.125`, 319 over `(1,234)` as `319` (the format adds a
+      blank), 26 hours over `8:30` as `26:00:00`, and a date with a time over a date as ISO 8601,
+      which opens as text. Text comes from `cellText` (JSON too): the value, line breaks
       included, or the rich text as it shows.
     - A file with more rows or columns than a sheet holds, or with bytes that are not valid in its
       encoding (said at opening; conversions.md, Text encodings), makes the first Save a Save As
@@ -1138,8 +1141,8 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     - Acceptance (`apps/sheets/tests/csv-save-live.test.ts`): `every cell of a file, untouched or
 edited`, `a file keeps its own delimiter rules: TSV, and a new row and column`, `a cell that moved
 keeps its text, its line breaks and its whole number`, `any mix of inserts, deletes, moves, sorts
-and edits writes each cell as its own field`, `a number typed over a field is saved whole where
-the format of the field would round it`, `a wrapped cell with line breaks saves its
+and edits writes each cell as its own field`, `a number over a field keeps the format of
+the field only where it opens again as that number`, `a date with a time over a date is saved with its time`, `a wrapped cell with line breaks saves its
 text: moved, edited, or a formula result`, `random files come back byte for byte, and
 one edit changes one field`, the group `a saved CSV is written as its file is`;
       (`web-bridge.test.ts`) `a saved CSV keeps its encoding and byte-order mark, and says when it

@@ -246,6 +246,12 @@ it.each<[string, string | undefined, [field: string, value: number, saved: strin
       ['(1,234)', -1.5, '-1.5'],
       ['08:30', 8.5 / 24 + 15 / 86_400, '08:30:15'],
       ['08:30', 9.25 / 24, '9:15'],
+      // the format shows a time of day, `2:00`
+      ['8:30', 26 / 24, '26:00:00'],
+      // and a blank for the bracket a positive number has not, which only money is read with
+      ['(1,234)', 319, '319'],
+      ['($5.50)', 0.75, '$0.75\u00a0'],
+      ['($5.50)', -0.75, '($0.75)'],
     ],
   ],
   [
@@ -257,15 +263,28 @@ it.each<[string, string | undefined, [field: string, value: number, saved: strin
     ],
   ],
 ])(
-  '%s: a number typed over a field is saved whole where the format of the field would round it',
+  '%s: a number over a field keeps the format of the field only where it opens again as that number',
   async (_name, region, cases) => {
     useRegionFormats(region)
     const file = (fields: string[]) => fields.map((field) => `${field}\tx\n`).join('')
     const { sheet, save } = await opened(file(cases.map(([field]) => field)), { delimiter: '\t' })
     cases.forEach(([, value], row) => sheet.getRange(row, 0).setValue(value))
-    expect(await save('tsv')).toBe(file(cases.map(([, , saved]) => saved)))
+    const text = await save('tsv')
+    expect(text).toBe(file(cases.map(([, , saved]) => saved)))
+    const reopened = await opened(text, { delimiter: '\t' })
+    cases.forEach(([field, value], row) =>
+      expect(reopened.sheet.getRange(row, 0).getRawValue(), field).toBeCloseTo(value, 12),
+    )
   },
 )
+
+it('a date with a time over a date is saved with its time', async () => {
+  useRegionFormats('GB')
+  const { sheet, save } = await opened('9/3/2016\tx\n9/3/2016\tx\n', { delimiter: '\t' })
+  sheet.getRange('A1').setValue(42565.75)
+  sheet.getRange('A2').setValue(42565)
+  expect(await save('tsv')).toBe('2016-07-14T18:00:00\tx\n14/07/2016\tx\n')
+})
 
 it('an amount moved as a value keeps every decimal', async () => {
   useRegionFormats('GB')

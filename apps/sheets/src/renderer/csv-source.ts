@@ -113,7 +113,8 @@ export function csvForm(
   }
   /**
    * The field of any other cell, quoted as the file quotes; a new row is written like the last.
-   * `v`, a number in the format its field opened with, is written whole where `text` rounds it.
+   * `v`, a number in the format its field opened with, keeps that format's `text` only where it
+   * opens again as `v`; else it is written whole and plain.
    */
   const field = (
     row: number,
@@ -131,9 +132,15 @@ export function csvForm(
       typeof v === 'number' &&
       format === patternOf(regionCsvCell(value(raw), false, formats))
     ) {
-      const shown = Number(regionCsvCell(text.trim(), false, formats)?.v)
-      if (shown.toPrecision(15) !== v.toPrecision(15))
-        text = valueText(v, format, false, decimal as '.' | ',')
+      const opensAsIs = (text: string) =>
+        Number(regionCsvCell(text, false, formats)?.v).toPrecision(15) === v.toPrecision(15)
+      const plain = (format?: string) => valueText(v, format, false, decimal as '.' | ',')
+      if (!opensAsIs(text)) {
+        // no field opens as a date with a time: ISO 8601 keeps both, a serial number would not
+        const isDate = format === formats.shortDate && v >= 1 && v < 2_958_466
+        text = plain(isDate ? 'yyyy-mm-dd hh:mm' : format.replace(/^h:/, '[h]:'))
+        if (!isDate && !opensAsIs(text)) text = plain()
+      }
     }
     return csvField(text, delimiter, allQuoted || needless(raw || rows.at(-1)?.[fileColumn]))
   }
