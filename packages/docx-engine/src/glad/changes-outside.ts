@@ -9,6 +9,8 @@ import {
   resolvePropChangeXml,
   type RevisionXmlMode,
 } from '../revision-xml'
+import { readParagraphRevision, setMarkRevisions } from './block-revision-xml'
+import { firstElement } from './values'
 
 const PLACES =
   /^word\/(?:(header|footer|footnotes|endnotes|comments|styles|numbering)\d*|glossary\/(document))\.xml$/
@@ -28,7 +30,7 @@ export async function changesOutsideBody(
   const out: Record<string, number> = {}
   for (const file of Object.values(zip.files)) {
     const place = placeOf(file.name)
-    const n = place ? countTrackedChangesXml(await file.async('string')) : 0
+    const n = place ? countChanges(await file.async('string')) : 0
     if (n) out[place!] = (out[place!] ?? 0) + n
   }
   return Object.keys(out).length ? { changesOutsideBody: out } : {}
@@ -43,14 +45,22 @@ export function settleXml(xml: string, mode: RevisionXmlMode): string {
 }
 
 /** the XML with each outermost `tag` changed */
-function within(xml: string, tag: string, change: (part: string) => string): string {
+function within(xml: string, tag: string, change: (part: string, start: number) => string): string {
   let at = 0
   const out = xmlSegments(xml, tag, 0, xml.length).map(({ start, end }) => {
     const between = xml.slice(at, start)
     at = end
-    return between + change(xml.slice(start, end))
+    return between + change(xml.slice(start, end), start)
   })
   return out.join('') + xml.slice(at)
+}
+
+/** The changes in the XML, those of a text box once: its older copy for readers without the new one
+ *  (mc:Fallback) repeats them. */
+export function countChanges(xml: string): number {
+  const all = countTrackedChangesXml(xml)
+  if (!all || !xml.includes('<mc:Fallback')) return all
+  return countTrackedChangesXml(within(xml, 'mc:Fallback', () => '')) || all
 }
 
 const IN_BODY = [
@@ -59,10 +69,36 @@ const IN_BODY = [
   ['w:sectPr', 'w:sectPrChange'],
 ] as const
 
-/** Text boxes and nested tables whole; of the body itself, sections, column grids and row exceptions. */
+/**
+ * A paragraph with a text box, which the editor holds as a whole, without the changes of its own
+ * text and properties. A mark that goes would join two blocks: that one stays.
+ */
+function settleHolder(xml: string, mode: RevisionXmlMode): string {
+  // tracked as a whole: the editor lists it
+  if (!countTrackedChangesXml(xml) || readParagraphRevision(xml)) return xml
+  const pPr = /^<w:p(?:\s[^>]*)?>\s*<w:pPr[\s>]/.test(xml) ? firstElement(xml, 'w:pPr') : ''
+  const at = pPr ? xml.indexOf(pPr) : xml.indexOf('>') + 1
+  const settled = ['w:pPrChange', 'w:rPrChange'].reduce(
+    (props, change) => resolvePropChangeXml(props, change, mode),
+    pPr,
+  )
+  const props = setMarkRevisions(settled, mode === 'accept' ? { ins: null } : { del: null })
+  return xml.slice(0, at) + props + settleXml(xml.slice(at + pPr.length), mode)
+}
+
+/** Text boxes, the paragraphs that hold one and nested tables whole; of the body itself, sections,
+ *  column grids and row exceptions. */
 export function settleInBody(xml: string, mode: RevisionXmlMode, kept = ''): string {
   const settle = (part: string) => settleXml(part, mode)
   let out = within(xml, 'w:txbxContent', settle)
+  if (out.includes('<w:txbxContent')) {
+    // the paragraphs of a cell are the editor's
+    const tables = xmlSegments(out, 'w:tbl', 0, out.length)
+    const inTable = (at: number) => tables.some(({ start, end }) => start < at && at < end)
+    out = within(out, 'w:p', (part, at) =>
+      part.includes('<w:txbxContent') && !inTable(at) ? settleHolder(part, mode) : part,
+    )
+  }
   out = within(out, 'w:tbl', (table) => {
     const start = table.indexOf('>') + 1
     return table.slice(0, start) + within(table.slice(start), 'w:tbl', settle)

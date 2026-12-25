@@ -14,6 +14,7 @@ import {
 import { PLACES, PLAIN } from '../../../packages/docx-engine/tests/helpers/tracked-places'
 import { fixture } from './helpers/agent-controller-fixture'
 
+const BY = 'w:id="9" w:author="Bob" w:date="2026-12-01T00:00:00Z"'
 const ALL = { accept: 'All changes accepted', reject: 'All changes rejected' }
 
 /** the parts of the file as text */
@@ -209,6 +210,39 @@ it.each([
     expect(await parts()).toEqual(after)
   },
 )
+
+it.each([
+  ['accept', 'new', /<w:p><w:pPr><w:jc w:val="center"\/><\/w:pPr><w:r><w:t>Mine<\/w:t>/],
+  ['reject', 'old', /<w:p><w:pPr><w:jc w:val="right"\/><\/w:pPr><w:r><mc:/],
+] as const)(
+  '%s all settles the paragraph a text box stands in, its own words and format too',
+  async (action, word, start) => {
+    const { controller, parts, all } = await open('text box', ({ bodyXml }) => ({
+      bodyXml: bodyXml!.replace(
+        '<w:p><w:r><mc:',
+        `<w:p><w:pPr><w:jc w:val="center"/><w:pPrChange ${BY}><w:pPr><w:jc w:val="right"/></w:pPr></w:pPrChange></w:pPr><w:ins ${BY}><w:r><w:t>Mine</w:t></w:r></w:ins><w:r><mc:`,
+      ),
+    }))
+    expect(controller.revisionsElsewhere).toEqual([['body', 4]])
+    await all(action)
+    expect(controller.revisionsElsewhere).toEqual([])
+    const after = await parts()
+    expect(pending(after)).toEqual([])
+    expect(words(after)).toEqual([word])
+    expect(after['word/document.xml']).toMatch(start)
+  },
+)
+
+it("a text box's changes are counted once when it has an older copy", async () => {
+  const { controller, parts, all } = await open('text box', ({ bodyXml }) => {
+    const text = /<w:txbxContent>.*<\/w:txbxContent>/.exec(bodyXml!)![0]
+    const older = `<mc:Fallback><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml"><v:textbox>${text}</v:textbox></v:shape></w:pict></mc:Fallback>`
+    return { bodyXml: bodyXml!.replace('</mc:AlternateContent>', `${older}$&`) }
+  })
+  expect(controller.revisionsElsewhere).toEqual([['body', 2]])
+  await all('accept')
+  expect(pending(await parts())).toEqual([])
+})
 
 it('a source that cannot be read again: nothing is changed, and one message says so', async () => {
   const { controller, bytes, parts, call } = await open('header', (options) => ({

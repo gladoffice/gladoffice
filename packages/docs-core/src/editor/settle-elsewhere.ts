@@ -3,7 +3,7 @@
 // text boxes, sections: they are settled in the file's source, which is read again
 // (docs-word-fidelity.md, 10).
 import {
-  countTrackedChangesXml,
+  countChanges,
   readSections,
   settledNested,
   settleInBody,
@@ -21,8 +21,8 @@ import { TRACK_IGNORE } from './revision-fields'
 /** how many changes the source holds that the editor does not list, by place */
 export function changesElsewhere({ changesOutsideBody, internal }: ParsedDocFull) {
   const { documentXml } = internal
-  const all = countTrackedChangesXml(documentXml)
-  const rest = all && countTrackedChangesXml(settleInBody(documentXml, 'accept'))
+  const all = countChanges(documentXml)
+  const rest = all && countChanges(settleInBody(documentXml, 'accept'))
   const body = all - rest
   return Object.entries({ ...changesOutsideBody, ...(body && { body }) })
 }

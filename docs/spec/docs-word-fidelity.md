@@ -808,6 +808,11 @@ began or ended`.
   is listed in docs-navigation-ui.md:
   `with an author, the change is tracked: accepted it reads as new, rejected as before`,
   `leaves fields, struck text, and locked or bound content controls`.
+  - The paragraph a text box stands in, which Docs holds as a whole, is settled in the source with it:
+    its own words, format and mark (a mark that would join it with the next paragraph stays):
+    `accept all settles the paragraph a text box stands in, its own words and format too`.
+  - The changes of a text box are counted once, also when the file holds an older copy of the box
+    (`mc:Fallback`): `a text box's changes are counted once when it has an older copy`.
   - What stays is said and stays as written: a place the session has edited (its stores are the
     user's, and a new section break holds a copy of the properties, and of the headers once told apart,
     of the section it cut), a vertical merge of cells (`w:cellMerge`) and an old list number
