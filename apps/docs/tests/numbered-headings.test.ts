@@ -8,6 +8,7 @@ import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-co
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { listGoToItems } from '@gladoffice/docs-core/editor/goto'
 import { collectHeadings, shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
+import { setHeadingLevel } from '@gladoffice/docs-core/editor/nav-outline'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { buildDocumentContext, serializeRangeToHtml } from '@gladoffice/docs-core/ai/protocol'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
@@ -150,6 +151,16 @@ describe('a heading numbered through its style', () => {
       )!)
         expect(rawPPr).toContain(property)
     }
+  })
+
+  it('takes the level Promote and Demote give it, also over one of its own', async () => {
+    const editor = await open()
+    const { styles } = editor.storage.listNumbering
+    const { tr, schema, doc } = editor.state
+    tr.setNodeMarkup(0, undefined, { ...doc.child(0).attrs, outlineLevel: 2 })
+    expect(collectHeadings(tr.doc, styles)[0]!.level).toBe(2)
+    expect(setHeadingLevel(tr, schema, 0, 1, styles)).toBe(true)
+    expect(collectHeadings(tr.doc, styles)[0]!.level).toBe(1)
   })
 
   it('keeps its level by its style name in a file whose outline levels are damaged', async () => {
