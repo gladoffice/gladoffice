@@ -560,10 +560,12 @@ piano, on two staves`. One section `score`, form
   `musicxml cuts a rest that lasts over the cut, and starts each voice at its own time`); a silence of
   all parts longer than a bar is cut every 16 whole notes
   (`musicxml keeps the length of a rest longer than a bar in every part`).
-  Where the voices leave no such place, or the divisions change within the measure, it is not split,
+  Where the voices never pause together, the cut ties held notes and chords across the
+  bar line, keeping a tuplet together (`musicxml ties a chord across the cut when voices never pause together`).
+  Where overlapping tuplets leave no cut or the divisions change within the measure, it is not split,
   and the report counts what is past the longest bar, chord notes too, parts of one name together
   (`N notes past the longest bar (16 whole notes) left out`;
-  `musicxml counts every note of one it cannot split`). Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
+  `musicxml counts what two parts of one name leave out together`). Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
   then they played as ordinary notes): a cue note becomes a rest of its length, a cue grace
   note or cue chord member is left out, and so are the graces that lead into a cue note in their
   staff and voice (MuseScore anchors a grace on a hidden cue note; with the note silent the grace would dangle) (reported once per measure: `cue note (silent in
