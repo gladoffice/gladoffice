@@ -16,13 +16,13 @@ import {
   partPathForRels,
   pivotCacheReadsFromSheet,
   renameSheetInFormula,
-  renameSheetInPivotCacheSource,
   sanitizeClonedWorksheetXml,
   SheetEditError,
   stripPageSetupRelIds,
   tableDisplayName,
   validateSheetName,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { renameSheetInPivotCacheSource } from '@gladoffice/xlsx-gateway/glad/sheet-list'
 import {
   createEditJournal,
   recordPageSetup,

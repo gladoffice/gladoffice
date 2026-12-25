@@ -21,8 +21,9 @@ const UPSTREAM = new Set([
   'xlsx-table-edit.ts',
   'xlsx-threaded-comments.ts',
 ])
-/** upstream's `appendDefinedNames`, which only those call */
-const UNUSED = /^export function appendDefinedNames\b[\s\S]*?^}\n/m
+/** upstream's functions that only those call, or nothing since ours replaced their callers */
+const UNUSED =
+  /^export function (?:appendDefinedNames|definedNamesUseToken|renameSheetReferencesInDefinedNames)\b[\s\S]*?^}\n/gm
 /** tags of the package's own XML a text anchor would miss in a prefixed part */
 const ANCHOR =
   /<\/?(?:sheets|workbook|definedNames|definedName|Relationships|Relationship|Types|Override|Default|pivotCaches|pivotCache|workbookProtection|bookViews|workbookView|calcPr)(?=[\s>/\\[(]|$)/
@@ -37,8 +38,12 @@ it('no gateway writer anchors on a literal workbook, relationships or content-ty
     readFileSync(path, 'utf8')
       .replace(UNUSED, '')
       // the text of an upstream function whose first line hands the call to ours never runs
-      .replace(/^(?:export )?function [\s\S]*?^}\n/gm, (text) =>
+      .replace(/^(?:export )?(?:async )?function [\s\S]*?^}\n/gm, (text) =>
         /\{\n {2}if \(GLAD\)/.test(text) ? '' : text,
+      )
+      // nor does a constant that only such functions use; EMPTY_RELS is a new part's whole text
+      .replace(/^const (\w+) =[\s\S]*?\n(?=\n)/gm, (text, name: string, _at, live: string) =>
+        name === 'EMPTY_RELS' || live.split(name).length === 2 ? '' : text,
       )
       .split('\n')
       .forEach((line, index) => {

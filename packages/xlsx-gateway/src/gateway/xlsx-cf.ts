@@ -5,7 +5,6 @@
 /// `<conditionalFormatting>` section from it (mirroring the filter recipe).
 /// Highlight styles intern as new dxf entries in the stylesheet.
 import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc'
-import * as ours from '../glad/cf-rules'
 import { joinLongTexts } from '../glad/excel-limits'
 import { formatInFile } from '../glad/format-origin'
 import { GLAD } from '../glad/switch'
@@ -109,7 +108,6 @@ export function applyCfRules(
   dxfs: DxfSink,
   options: CfApplyOptions = {},
 ): string {
-  if (GLAD) return ours.applyCfRules(worksheetXml, rules, dxfs)
   if (options.append) return appendCfRules(worksheetXml, rules, dxfs)
   // Blocks whose cfRule carries an extLst are the base half of an x14
   // extension (linked via x14:id) — kept verbatim and guarded below. The
