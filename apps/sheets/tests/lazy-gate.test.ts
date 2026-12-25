@@ -148,7 +148,7 @@ describe('lazyGateError', () => {
         ...createEditJournal(),
         cells: new Map(),
         structuralOps: new Map(),
-        sheets: { added: new Set(), removed: new Set() },
+        sheets: { added: new Map(), removed: new Set() },
         visualAdds: [],
         pivotAdds: [],
         tableAdds: [
@@ -281,7 +281,7 @@ describe('lazyGateError', () => {
         ...createEditJournal(),
         cells: new Map(),
         structuralOps: new Map(),
-        sheets: { added: new Set(['new1']), removed: new Set() },
+        sheets: { added: new Map([['new1', { name: 'New' }]]), removed: new Set() },
         visualAdds: [],
         pivotAdds: [],
         tableAdds: [],

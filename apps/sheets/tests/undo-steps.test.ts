@@ -578,6 +578,7 @@ describe('the rows a filter hides', () => {
 
   it('rows that load after an insertion stay hidden when it is undone', async () => {
     // of the file only row 3 is there yet
+    f.state.flags.preloadComplete = false
     const filters = f.runtime.univer.__getInjector().get(SheetsFilterService)
     filters.getFilterModel(f.workbook.getId(), 'data')!.filteredOutRows = new Set([2])
     f.worksheet.insertRowsBefore(1, 1)

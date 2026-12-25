@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// The filters of a sheet and its tables, of which the grid holds one (docs/spec/editors/
+// The filters of a sheet and its tables, of which the grid shows one (docs/spec/editors/
 // spreadsheet-screen.md, The filters of a sheet and its tables).
-import { Rectangle, type Worksheet } from '@univerjs/core'
-import { SetSelectionsOperation } from '@univerjs/sheets'
+import { Rectangle } from '@univerjs/core'
+import {
+  INTERCEPTOR_POINT,
+  SetSelectionsOperation,
+  SheetInterceptorService,
+} from '@univerjs/sheets'
 import { FilterModel, SheetsFilterService } from '@univerjs/sheets-filter'
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
@@ -13,24 +17,36 @@ import {
   OPEN_TABLE_FILTER_PANEL_OPERATION,
   SMART_TOGGLE_FILTER_COMMAND,
 } from '../app-constants'
-import { movedWith, type StructuralJournalOp } from '../edit-journal'
+import {
+  movedWith,
+  recordFilterChange,
+  resolveDuplicateSource,
+  type StructuralJournalOp,
+} from '../edit-journal'
+import type { CellsMovedParams } from '../formula-moves'
 import { mapFilterRange } from '../moved-file-state'
-import { tablesNow } from '../table-references'
-import type { LazyWorkbookState, UniverRuntime } from '../univer-state'
+import { tablesOn } from '../table-references'
+import { filterTable, type LazyWorkbookState, type UniverRuntime } from '../univer-state'
 import type { FileFilterColumn } from './file-criteria'
 import { gridCriteria, putInGrid, rowIndexRanges, runQuietly } from './filters'
 
-/// Its columns count from the sheet's first; null: the sheet's own filter was taken off.
+/// Its columns count from the sheet's first; null: the sheet's own filter was taken off. Never
+/// written into, as an Undo puts an earlier one back.
 export interface HeldFilter extends SheetFilter {
   readonly columns: readonly FileFilterColumn[] | null
+  readonly rows: ReadonlySet<number>
+  /** where it stood first: a save says of the rows there too which are hidden */
+  readonly origin?: RangeBounds | undefined
 }
+const NO_ROWS: ReadonlySet<number> = new Set()
+const nameOf = ({ table = '' }: SheetFilter) => table
 
-/** The filters that were in the grid and are not now, by sheet and table ('' is the sheet's own). */
-const parked = new WeakMap<LazyWorkbookState, Map<string, Map<string, HeldFilter>>>()
-export function parkedOn(state: LazyWorkbookState, sheetId: string): Map<string, HeldFilter> {
-  const sheets = parked.get(state) ?? new Map<string, Map<string, HeldFilter>>()
+/** The filters the grid does not show, by sheet and table ('' is the sheet's own). */
+const waitingIn = new WeakMap<LazyWorkbookState, Map<string, Map<string, HeldFilter>>>()
+function waitingOn(state: LazyWorkbookState, sheetId: string): Map<string, HeldFilter> {
+  const sheets = waitingIn.get(state) ?? new Map<string, Map<string, HeldFilter>>()
   const waiting = sheets.get(sheetId) ?? new Map<string, HeldFilter>()
-  parked.set(state, sheets.set(sheetId, waiting))
+  waitingIn.set(state, sheets.set(sheetId, waiting))
   return waiting
 }
 
@@ -42,73 +58,160 @@ export const filterModelOf = ({ univer, univerAPI }: UniverRuntime, sheetId: str
     : null
 }
 
-export const filterInGrid = (state: LazyWorkbookState, sheetId: string): string =>
+const filterInGrid = (state: LazyWorkbookState, sheetId: string): string =>
   state.filterOrigins.get(sheetId)?.table ?? ''
+
+/** A row that any filter hides is filtered for the grid: a deletion and SUBTOTAL pass over it. */
+export function installFilterRows(
+  { univer }: UniverRuntime,
+  ref: { readonly current: LazyWorkbookState | null },
+): void {
+  filterTable.of = (sheetId) => ref.current && filterInGrid(ref.current, sheetId)
+  const interceptors = univer.__getInjector().get(SheetInterceptorService)
+  interceptors.intercept(INTERCEPTOR_POINT.ROW_FILTERED, {
+    priority: 200,
+    handler: (filtered, { subUnitId, row }, next) => {
+      const waiting = ref.current && waitingIn.get(ref.current)?.get(subUnitId)
+      for (const { rows } of waiting?.values() ?? []) if (rows.has(row)) return true
+      return next(filtered)
+    },
+  })
+}
 
 /** The table that holds all of `cells` and can have a filter. */
 export const tableAround = (state: LazyWorkbookState, sheetId: string, cells: RangeBounds) =>
-  tablesNow(state).find(
-    (table) =>
-      table.sheetId === sheetId &&
-      table.area &&
-      table.headers > 0 &&
-      Rectangle.contains(table.area, cells),
+  tablesOn(state, sheetId).find(
+    ({ area, headers }) => area && headers > 0 && Rectangle.contains(area, cells),
   )?.name
 
-/** The sheet's filters as they are now; one that was never in the grid is the file's. */
+function filterShown(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  sheetId: string,
+): HeldFilter | undefined {
+  const model = filterModelOf(runtime, sheetId)
+  const { table, range, origin } = state.filterOrigins.get(sheetId) ?? {}
+  if (model) {
+    const columns = model.getAllFilterColumns().map(([, column]) => column.serialize())
+    return { table, range: model.getRange(), columns, rows: model.filteredOutRows, origin: range }
+  }
+  return origin === 'worksheet' ? { range: range!, columns: null, rows: NO_ROWS } : undefined
+}
+
+/** The sheet's filters as they are now; one that nobody has looked at is the file's. */
 export function filtersOn(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   sheetId: string,
 ): HeldFilter[] {
   const inGrid = filterInGrid(state, sheetId)
-  const waiting = parkedOn(state, sheetId)
-  const all = new Map(waiting)
-  const file = state.file.sheets.find(({ id }) => id === sheetId)?.tables ?? []
-  const tables = tablesNow(state).filter((table) => table.sheetId === sheetId)
-  for (const [at, { name, area, headers, totals, known, isNew }] of tables.entries()) {
-    const was = waiting.get(name)
-    all.delete(name)
-    if (!area || !headers || !(isNew || was || file[at]?.autoFilterXml)) continue
-    const columns = was
-      ? was.columns!.map((one) => {
-          // a table that was dragged took its filter along
-          return { ...one, colId: one.colId + area.startColumn - was.range.startColumn }
-        })
-      : gridCriteria(state, file[at]?.filterColumns, file[at]?.autoFilterXml).flatMap((one) => {
-          const colId = known[one.colId]?.[1]
-          return typeof colId === 'number' ? { ...one, colId } : []
-        })
-    all.set(name, { table: name, range: { ...area, endRow: area.endRow - totals }, columns })
-  }
-  const model = filterModelOf(runtime, sheetId)
-  const origin = state.filterOrigins.get(sheetId)
-  if (model) {
-    const columns = model.getAllFilterColumns().map(([, column]) => column.serialize())
-    all.set(inGrid, { ...(inGrid && { table: inGrid }), range: model.getRange(), columns })
-  } else if (origin?.origin === 'worksheet') all.set('', { range: origin.range, columns: null })
-  else all.delete(inGrid)
-  return [...all.values()]
+  const shown = filterShown(runtime, state, sheetId)
+  const waiting = waitingIn.get(state)?.get(sheetId)
+  const source = resolveDuplicateSource(state.editJournal, sheetId)
+  const file = state.file.sheets.find(({ id }) => id === source)?.tables ?? []
+  const own = inGrid ? waiting?.get('') : shown
+  const tables = tablesOn(state, sheetId).flatMap(
+    ({ name: table, area, headers, totals, known, isNew }, at): HeldFilter[] => {
+      if (!area || !headers) return []
+      const range = { ...area, endRow: area.endRow - totals }
+      const held = table === inGrid ? shown : waiting?.get(table)
+      if (held) return [{ ...held, range }]
+      if (isNew) return [{ table, range, columns: [], rows: NO_ROWS }]
+      const { autoFilterXml: xml, filterColumns } = file[at]!
+      if (!xml) return []
+      const columns = gridCriteria(state, filterColumns, xml).flatMap((one) => {
+        const colId = known[one.colId]?.[1]
+        return typeof colId === 'number' ? { ...one, colId } : []
+      })
+      return [{ table, range, columns, rows: NO_ROWS }]
+    },
+  )
+  return own ? [own, ...tables] : tables
 }
 
 /** The sheet's own filter, which no table may overlap. */
 export const sheetFilterOn = (...on: Parameters<typeof filtersOn>) =>
   filtersOn(...on).find(({ table, columns }) => !table && columns)
 
-function rowsHiddenBy({ range, columns }: HeldFilter, sheet: Worksheet): Set<number> {
-  const model = new FilterModel('', '', sheet)
-  model.setRange(range)
-  for (const one of columns ?? []) model.setCriteria(one.colId, one)
-  model.reCalc()
-  const rows = model.filteredOutRows
-  model.dispose()
-  return rows
+/**
+ * Gives each filter of the file the rows it hides, once all cells are there: the file only says that
+ * a row is hidden. Where tables stand side by side it is the filter whose criteria say so, else
+ * the one with a criterion that has no form here (a colour).
+ */
+export function shareRows(runtime: UniverRuntime, state: LazyWorkbookState, sheetId: string): void {
+  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)
+  if (!worksheet || !state.flags.preloadComplete) return
+  if (!state.appliedFilterSheets.has(sheetId) || waitingIn.get(state)?.has(sheetId)) return
+  const waiting = waitingOn(state, sheetId)
+  const inGrid = filterInGrid(state, sheetId)
+  const filters = filtersOn(runtime, state, sheetId).filter(({ columns }) => columns?.length)
+  if (filters.every((one) => nameOf(one) === inGrid)) return
+  const sheet = worksheet.getSheet()
+  const shares = filters.map((one) => {
+    const model = new FilterModel('', '', sheet)
+    model.setRange(one.range)
+    for (const column of one.columns!) model.setCriteria(column.colId, column)
+    model.reCalc()
+    const says = model.filteredOutRows
+    model.dispose()
+    const unread = one.columns!.some(({ file }) => file !== undefined)
+    return { one, says, unread, rows: new Set<number>() }
+  })
+  const claimed: number[] = []
+  for (let row = 0; row <= Math.max(...filters.map(({ range }) => range.endRow)); row += 1) {
+    if (sheet.getRowVisible(row)) continue
+    const over = shares.filter(({ one: { range } }) => row > range.startRow && row <= range.endRow)
+    const [sure, unread] = [over.filter(({ says }) => says.has(row)), over.filter((s) => s.unread)]
+    for (const { rows } of [sure, unread, over].find((some) => some.length) ?? []) rows.add(row)
+    if (over.length && !sheet.getRowRawVisible(row)) claimed.push(row)
+  }
+  for (const { one, rows } of shares)
+    if (nameOf(one) !== inGrid) waiting.set(nameOf(one), { ...one, rows })
+    else filterModelOf(runtime, sheetId)!.filteredOutRows = rows
+  if (claimed.length)
+    runQuietly(runtime, sheetId, 'set-row-visible', { ranges: rowIndexRanges(worksheet, claimed) })
+}
+
+/** Has the grid show `next`, the filter of `table`; undefined: there is none. */
+function show(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  sheetId: string,
+  table: string,
+  next: HeldFilter | undefined,
+): void {
+  if (filterModelOf(runtime, sheetId)) runQuietly(runtime, sheetId, 'remove-filter')
+  if (next?.columns) {
+    const worksheet = runtime.univerAPI.getActiveWorkbook()!.getSheetBySheetId(sheetId)!
+    putInGrid(runtime, worksheet, state, next)
+  } else if (next || table) {
+    const range = next?.range ?? { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }
+    state.filterOrigins.set(sheetId, { origin: table ? 'table' : 'worksheet', table, range })
+  } else state.filterOrigins.delete(sheetId)
+}
+
+/** Makes `value` the filter of `table` ('' the sheet's own), shown or not; undefined: none. */
+export function putFilter(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  sheetId: string,
+  table: string,
+  value?: HeldFilter,
+): void {
+  const waiting = waitingOn(state, sheetId)
+  if (table !== filterInGrid(state, sheetId)) {
+    if (value) waiting.set(table, value)
+    else waiting.delete(table)
+  } else if (value || !table) show(runtime, state, sheetId, table, value)
+  else {
+    show(runtime, state, sheetId, '', waiting.get(''))
+    waiting.delete('')
+  }
 }
 
 /**
- * Puts the filter of `table` ('' the sheet's own) into the grid in place of the one there, whose
- * rows stay hidden as rows. Also the one that is there, where another shares its rows, so that it
- * holds none that the other hides. No edit: nothing to undo or to save.
+ * Has the grid show the filter of `table` ('' the sheet's own). The one it showed waits as it is, so
+ * this is no edit: the same rows stay hidden, and there is nothing to undo or to save.
  */
 export function bringFilter(
   runtime: UniverRuntime,
@@ -118,46 +221,16 @@ export function bringFilter(
   /** a selection brings in only a filter that is there */
   follows = false,
 ): void {
-  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)
   const loaded = state.flags.preloadComplete || state.editJournal.sheets.added.has(sheetId)
-  if (!worksheet || !loaded) return
   const inGrid = filterInGrid(state, sheetId)
-  if (follows && table === inGrid) return
-  const filters = filtersOn(runtime, state, sheetId)
-  const next = filters.find((one) => (one.table ?? '') === table)
-  const others = filters.filter(
-    ({ table: other, range, columns }) =>
-      next &&
-      other !== next.table &&
-      columns?.length &&
-      range.startRow <= next.range.endRow &&
-      range.endRow >= next.range.startRow,
-  )
-  if (follows ? !next?.columns : table === inGrid && !others.length) return
-  const waiting = parkedOn(state, sheetId)
-  const now = filters.find((one) => (one.table ?? '') === inGrid)
-  const sheet = worksheet.getSheet()
-  const model = filterModelOf(runtime, sheetId)
-  if (now) waiting.set(inGrid, now)
-  if (model) {
-    const hidden = { ranges: rowIndexRanges(worksheet, [...model.filteredOutRows]) }
-    if (hidden.ranges.length) runQuietly(runtime, sheetId, 'set-row-hidden', hidden)
-    runQuietly(runtime, sheetId, 'remove-filter')
-  }
+  if (!loaded || table === inGrid) return
+  const next = filtersOn(runtime, state, sheetId).find((one) => nameOf(one) === table)
+  if (follows && !next?.columns) return
+  const waiting = waitingOn(state, sheetId)
+  const shown = filterShown(runtime, state, sheetId)
+  if (shown) waiting.set(inGrid, shown)
   waiting.delete(table)
-  if (!next?.columns) {
-    const range = next?.range ?? { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }
-    if (next || table)
-      state.filterOrigins.set(sheetId, { origin: table ? 'table' : 'worksheet', table, range })
-    else state.filterOrigins.delete(sheetId)
-    return
-  }
-  const theirs = others.map((one) => rowsHiddenBy(one, sheet))
-  const rows: number[] = []
-  const { startRow, endRow } = next.range
-  for (let row = startRow + 1; row <= endRow; row += 1)
-    if (!sheet.getRowRawVisible(row) && !theirs.some((hidden) => hidden.has(row))) rows.push(row)
-  putInGrid(runtime, worksheet, state, next, rows)
+  show(runtime, state, sheetId, table, next)
 }
 
 /**
@@ -172,7 +245,7 @@ export function bringForCommand(
   const { univerAPI } = runtime
   const { subUnitId, ...to } = (event.params ?? {}) as {
     subUnitId?: string
-    table?: string
+    table?: string | null
     range?: RangeBounds
     selections?: { range: RangeBounds }[]
     row?: number
@@ -180,9 +253,12 @@ export function bringForCommand(
   }
   const sheetId = subUnitId ?? univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
   if (!sheetId) return false
-  // an Undo or Redo of a step in a filter that is not in the grid now
-  if (FILTER_MUTATIONS.has(event.id) && to.table !== undefined) {
-    if (to.table !== filterInGrid(state, sheetId)) bringFilter(runtime, state, sheetId, to.table)
+  if (FILTER_MUTATIONS.has(event.id)) {
+    // a step in a filter that is not in the grid now
+    if (typeof to.table === 'string') bringFilter(runtime, state, sheetId, to.table)
+    // what a column hid before rows moved would be hidden again
+    for (const [, column] of filterModelOf(runtime, sheetId)?.getAllFilterColumns() ?? [])
+      (column as unknown as { __clearCache(): void }).__clearCache()
     return false
   }
   const { row = 0, col = 0 } = to
@@ -200,20 +276,60 @@ export function bringForCommand(
   return true
 }
 
-/** The filters that wait, and where the grid's came from, move with rows, columns and cells. */
+/** The filters that wait, and where the grid's came from, move with rows and columns. */
 export function moveFilters(state: LazyWorkbookState, sheetId: string, op: StructuralJournalOp) {
   const origin = state.filterOrigins.get(sheetId)
-  const mapped = (one: NonNullable<typeof origin>) => mapFilterRange(one, op)
+  const mapped = <T extends { range: RangeBounds }>(one: T) => mapFilterRange(one, op)
   if (origin) state.filterOrigins.set(sheetId, movedWith(op, 'filter', origin, mapped))
-  const waiting = parkedOn(state, sheetId)
-  const move = (held: HeldFilter): HeldFilter => {
-    const columns = held.columns?.flatMap((one) => {
-      const at = { ...held.range, startColumn: one.colId, endColumn: one.colId }
-      const moved = shiftCellArea(at, [op])
-      return moved ? { ...one, colId: moved.startColumn } : []
-    })
-    return { ...mapFilterRange(held, op), columns: columns ?? null }
-  }
+  const move = (held: HeldFilter): HeldFilter => ({
+    ...mapped(held),
+    origin: held.origin && mapped({ range: held.origin }).range,
+    columns:
+      held.columns?.flatMap((one) => {
+        const at = { ...held.range, startColumn: one.colId, endColumn: one.colId }
+        const moved = shiftCellArea(at, [op])
+        return moved ? { ...one, colId: moved.startColumn } : []
+      }) ?? null,
+    rows: new Set(
+      [...held.rows].flatMap((row) => {
+        const line = { startRow: row, endRow: row, startColumn: 0, endColumn: 0 }
+        return shiftCellArea(line, [op])?.startRow ?? []
+      }),
+    ),
+  })
+  const waiting = waitingIn.get(state)?.get(sheetId) ?? []
   for (const [table, held] of waiting)
-    waiting.set(table, movedWith(op, `filter ${table}`, held, move))
+    waitingOn(state, sheetId).set(table, movedWith(op, `filter ${table}`, held, move))
+}
+
+/** A filter that waits goes along with cells that are dragged; it is an edit, as it hides other
+ *  rows then. The grid moves its own. */
+export function dragFilters(state: LazyWorkbookState, { subUnitId, op, undo }: CellsMovedParams) {
+  const tables = tablesOn(state, subUnitId)
+  for (const [table, held] of waitingIn.get(state)?.get(subUnitId) ?? []) {
+    const { range } = held
+    const own = op?.kind === 'move-range' && { ...op, ...(undo && { from: op.to, to: op.from }) }
+    const area = table
+      ? tables.find(({ name }) => name === table)?.area
+      : own && !own.toSheet && shiftCellArea(range, [own])
+    if (!area) continue
+    const down = area.startRow - range.startRow
+    const right = area.startColumn - range.startColumn
+    if (!down && !right) continue
+    waitingOn(state, subUnitId).set(table, {
+      ...held,
+      range: area,
+      columns: held.columns?.map((one) => ({ ...one, colId: one.colId + right })) ?? null,
+      rows: new Set([...held.rows].map((row) => row + down)),
+      origin: held.origin ?? range,
+    })
+    recordFilterChange(state.editJournal, subUnitId, table)
+  }
+}
+
+/** A duplicated sheet has the filters of its source; the session's tables are not copied. */
+export function copyFilters(state: LazyWorkbookState, sheetId: string, sourceSheetId: string) {
+  const names = ['', ...tablesOn(state, sheetId).map(({ name }) => name)]
+  for (const [table, held] of waitingIn.get(state)?.get(sourceSheetId) ?? [])
+    if (names.includes(table)) waitingOn(state, sheetId).set(table, held)
 }

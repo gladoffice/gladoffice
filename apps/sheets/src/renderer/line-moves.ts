@@ -61,7 +61,7 @@ import { sheetFilterOn } from './univer-sync/grid-filters'
 import { installFormulaMoves } from './formula-moves'
 import { gridMoveOf, type GridMove } from './grid-moves'
 import { movedRule } from './moved-file-state'
-import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { nameFilter, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 
 /** The parameters of the mutations that only follow rows or columns: Undo and Redo run the
  *  same objects again. */
@@ -407,9 +407,12 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     }
     // a filter after a drag is an edit of it: other rows may be hidden
     const dragged = moves.some(({ kind }) => kind === 'block')
-    for (const mutation of Object.values(all).flat())
+    for (const mutation of Object.values(all).flat()) {
+      // named now: the command itself may select cells that have another filter
+      if (FILTER_MUTATIONS.has(mutation.id)) nameFilter(mutation.params)
       if (isMark(mutation) && !(dragged && FILTER_MUTATIONS.has(mutation.id)))
         followers.add(mutation.params as object)
+    }
     return all
   }
 

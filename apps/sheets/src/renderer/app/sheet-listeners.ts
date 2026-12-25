@@ -17,7 +17,6 @@ import {
   isWholeInGrid,
   lazySheetMeta,
   type UniverRuntime,
-  filterTable,
   type LazyWorkbookState,
   pivotSourceSheetName,
 } from '../univer-state'
@@ -26,8 +25,10 @@ import { recordCellsMoved, sheetNamesOf } from '../range-move'
 import { filterAreaFor, holdTableFilter, tableOverlapping } from '../sheet-gates'
 import {
   bringForCommand,
-  filterInGrid,
+  copyFilters,
+  dragFilters,
   filterModelOf,
+  installFilterRows,
   moveFilters,
 } from '../univer-sync/grid-filters'
 import { changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
@@ -178,8 +179,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
     setPendingEdits(journalSize(state.editJournal), placeOf(runtime, event))
   /** between the mark that cells will be inserted or deleted and the one that they were */
   let movingCells = false
-  filterTable.of = (sheetId) =>
-    lazyWorkbookRef.current ? filterInGrid(lazyWorkbookRef.current, sheetId) : undefined
+  installFilterRows(runtime, lazyWorkbookRef)
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
     if (event.id === SET_RANGE_VALUES_MUTATION || event.id === 'sheet.mutation.set-filter-range')
       holdTableFilter(runtime, lazyWorkbookRef, event)
@@ -284,6 +284,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
           if (pendingCopySource !== undefined) {
             recordSheetDuplicate(state.editJournal, id, name, pendingCopySource)
             inheritDuplicateFileState(state, id, pendingCopySource)
+            copyFilters(state, id, pendingCopySource)
             if (holdsVisuals(state, pendingCopySource)) setMessage(t('appDuplicateVisuals'))
             pendingCopySource = undefined
           } else {
@@ -334,6 +335,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
       for (const [sheetId, bounds] of recordCellsMoved(runtime, state, moved))
         queueChartDataSync(sheetId, bounds)
       if (moved.op) refreshLazyVisuals(state)
+      dragFilters(state, moved)
       report(state, event)
       queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
       return
@@ -421,7 +423,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
       return
     }
     if (FILTER_MUTATIONS.has(event.id)) {
-      if (!onlyFollows(params)) recordFilterChange(state.editJournal, params.subUnitId)
+      const { table } = state.filterOrigins.get(params.subUnitId) ?? {}
+      if (!onlyFollows(params)) recordFilterChange(state.editJournal, params.subUnitId, table)
       if (pageBreakLayersRef.current.has(params.subUnitId)) installPageBreakLayers(params.subUnitId)
       if (holdsVisuals(state, params.subUnitId)) refreshLazyVisuals(state)
       report(state, event)

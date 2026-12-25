@@ -242,6 +242,9 @@ export interface EditJournal {
   /// Sheets whose filter changed; the save snapshots their live filter model
   /// instead of replaying mutations.
   readonly filterDirty: Set<string>
+  /// `sheetId table` of each filter that changed (no table: the sheet's own); the save leaves the
+  /// others as the file has them.
+  readonly filtersEdited: Set<string>
   /// Sheets whose conditional formatting changed; the save snapshots the full
   /// rule set declaratively (same recipe as filters).
   readonly cfDirty: Set<string>
@@ -371,6 +374,7 @@ export function createEditJournal(): EditJournal {
       orderDirty: false,
     },
     filterDirty: new Set(),
+    filtersEdited: new Set(),
     cfDirty: new Set(),
     dvDirty: new Set(),
     sheetProtection: new Map(),
@@ -518,8 +522,9 @@ export function toSaveHyperlinkEdits(journal: EditJournal): WorkbookHyperlinkEdi
   return edits
 }
 
-export function recordFilterChange(journal: EditJournal, sheetId: string): void {
+export function recordFilterChange(journal: EditJournal, sheetId: string, table = ''): void {
   journal.filterDirty.add(sheetId)
+  journal.filtersEdited.add(`${sheetId} ${table}`)
 }
 
 export function recordSheetInsert(journal: EditJournal, sheetId: string, name: string): void {
@@ -601,6 +606,9 @@ export function recordSheetDuplicate(
   ]) {
     if (marks.has(sourceSheetId)) marks.add(sheetId)
   }
+  for (const key of [...journal.filtersEdited])
+    if (key.startsWith(`${sourceSheetId} `))
+      journal.filtersEdited.add(sheetId + key.slice(sourceSheetId.length))
 }
 
 /// Walks duplicate-of-duplicate chains back to a sheet that exists in the

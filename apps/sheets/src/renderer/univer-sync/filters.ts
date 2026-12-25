@@ -23,7 +23,7 @@ import {
 import { fileCriteria } from '@gladoffice/sheets-core/sheet-filters'
 import './file-criteria'
 import type { FileFilterColumn } from './file-criteria'
-import { filterInGrid, filterModelOf, filtersOn, type HeldFilter, parkedOn } from './grid-filters'
+import { filterModelOf, filtersOn, type HeldFilter, shareRows } from './grid-filters'
 import { forEachRowRun } from './row-properties'
 
 export function applySheetFilter(
@@ -47,8 +47,11 @@ export function applySheetFilter(
   state.appliedFilterSheets.add(sheetId)
   const { startRow, endRow } = filter.range
   const hidden = [...(state.hiddenFileRows.get(sheetId) ?? [])]
-  const rows = hidden.filter((row) => row > startRow && row <= endRow)
-  putInGrid(runtime, worksheet, state, filter, rows)
+  const rows = filter.columns?.length ? hidden.filter((row) => row > startRow && row <= endRow) : []
+  putInGrid(runtime, worksheet, state, { ...filter, rows: new Set(rows) })
+  if (rows.length)
+    runQuietly(runtime, sheetId, 'set-row-visible', { ranges: rowIndexRanges(worksheet, rows) })
+  shareRows(runtime, state, sheetId)
 }
 
 /// Runs a mutation that is no edit: a file's own filter must not mark the sheet filter-dirty.
@@ -64,30 +67,26 @@ export function runQuietly(runtime: UniverRuntime, subUnitId: string, name: stri
 }
 
 /// Makes `filter` the grid's, through Univer's own no-recalc snapshot path — a recalc
-/// here would evaluate criteria against a partially loaded grid. The `hidden` rows inside
-/// the data span ARE the cached filter result (the save side wrote them), so they seed the
-/// model's cache and their row-level hidden flags are lifted: the filter owns their
-/// visibility again, and a later criteria change can unhide them.
+/// here would evaluate criteria against a partially loaded grid. Its rows ARE the cached filter
+/// result (of a file the save side wrote them), so they seed the model's cache.
 export function putInGrid(
   runtime: UniverRuntime,
   worksheet: UniverWorksheet,
   state: LazyWorkbookState,
-  { table, range, columns }: HeldFilter,
-  hidden: number[],
+  { table, range, columns, rows, origin = range }: HeldFilter,
 ): void {
   const sheetId = worksheet.getSheetId()
-  state.filterOrigins.set(sheetId, { origin: table ? 'table' : 'worksheet', table, range })
+  const kind = table ? 'table' : 'worksheet'
+  state.filterOrigins.set(sheetId, { origin: kind, table, range: origin })
   runQuietly(runtime, sheetId, 'set-filter-range', { range: { ...range } })
   const model = filterModelOf(runtime, sheetId)
   if (!model || !columns?.length) return
   for (const one of columns)
     if (one.colId <= range.endColumn) model.setCriteria(one.colId, one, false)
   // The public setter seeds the cache and notifies the render controller.
-  model.filteredOutRows = new Set(hidden)
+  model.filteredOutRows = new Set(rows)
   ;(model as unknown as { _emitHasCriteria?: () => void })._emitHasCriteria?.()
   state.restoredFilterSpans.set(sheetId, { startRow: range.startRow + 1, endRow: range.endRow })
-  if (hidden.length > 0)
-    runQuietly(runtime, sheetId, 'set-row-visible', { ranges: rowIndexRanges(worksheet, hidden) })
 }
 
 /** A file's criteria as the grid has them; `colId` still counts from the filter's first column. */
@@ -238,15 +237,15 @@ export function collectFilterStates(
     if (isSheetRemoved(state.editJournal, sheetId)) continue
     const worksheet = workbook.getSheetBySheetId(sheetId)
     if (!worksheet) continue
-    const inGrid = filterInGrid(state, sheetId)
-    for (const { table = '', range, columns: held } of filtersOn(runtime!, state, sheetId)) {
-      if (table !== inGrid && !parkedOn(state, sheetId).has(table)) continue
-      const origin = table === inGrid ? state.filterOrigins.get(sheetId)?.range : undefined
-      const visibilityRange = origin ? Rectangle.union(range, origin) : range
+    for (const held of filtersOn(runtime!, state, sheetId)) {
+      const { table = '', range, origin = range } = held
+      const edited = state.editJournal.filtersEdited.has(`${sheetId} ${table}`)
+      if (!edited && (table || !lost.includes(sheetId))) continue
+      const visibilityRange = Rectangle.union(range, origin)
       const hiddenRows: number[] = []
       for (let row = visibilityRange.startRow + 1; row <= visibilityRange.endRow; row += 1)
         if (!worksheet.getSheet().getRowVisible(row)) hiddenRows.push(row)
-      const columns = held?.flatMap((criteria) => savedColumn(criteria, range.startColumn))
+      const columns = held.columns?.flatMap((criteria) => savedColumn(criteria, range.startColumn))
       filterStates.push({
         sheetId,
         filter: columns ? { range: toCellArea(range), columns } : null,

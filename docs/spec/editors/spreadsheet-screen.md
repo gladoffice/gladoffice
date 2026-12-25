@@ -89,18 +89,24 @@ the format of its neighbour, not the colour a rule shows`.
   table's stays on with no criteria. `reapplyFilter` without `tableName` takes every filter of the sheet.
 - **On the screen** the grid library holds one filter for a sheet. It is that of the table the
   selection is in, else the sheet's own, else the last one; the button of another table brings its
-  filter in. The others wait in the state (`univer-sync/grid-filters.ts`): the rows they
-  hide stay hidden, they move with rows and columns, a save writes them, and an Undo first brings back
-  the filter it belongs to. A change of filter is no edit: it makes no Undo step and nothing to save.
-  Until all rows are loaded the grid stays with the sheet's own filter, else the first table's.
+  filter in. That is only a view: the truth is one entry per filter (area, criteria, the rows it hides;
+  `univer-sync/grid-filters.ts`), and the entries the grid does not show wait as they are. They move
+  with rows, columns and dragged cells, a duplicated sheet gets them too, and a table's goes with its
+  table. A change of filter is no edit: it makes no Undo step and nothing to save. A step names the
+  filter it is in when it is made, and Undo and Redo put the whole entry back. Until all rows are
+  loaded the grid stays with the sheet's own filter, else the first table's.
 - **Rows.** A row is hidden when any filter over it says so: with two tables side by side, Clear in one
-  leaves the rows the other hides. The save writes each filter of a changed sheet with the rows
-  that are hidden then.
+  leaves the rows the other hides. A row that any of them hides is a filtered one: a deletion, Clear and
+  a copy pass over it, and SUBTOTAL leaves it out, whichever filter is in the grid. The file only says
+  that a row is hidden, so once all cells are there each such row is given to the filter whose criteria
+  say so, else to the one with a criterion that has no form here (a colour). The save writes only the
+  filters that were changed, with the rows that are hidden then.
 - With the buttons off the table's part has no `<autoFilter>`, and only Filter or `setFilter` in it
   writes one. A table's filter cannot be turned off or laid elsewhere, which a notice says. Filter
   (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for it.
-- Left out: a duplicated sheet's tables keep only the filter that was in the grid until the file is
-  opened again; the button of a table whose filter waits looks the same with and without criteria.
+- Left out: in the CLI, a choice or Clear in one of two tables side by side shows the rows that only the
+  other's colour or icon hides; a duplicated sheet applies the filter in its grid anew, so rows
+  inserted since then hide there; the button of a table whose filter waits looks the same with and without criteria.
 - The filter of a file's table never covers its totals row or anything below the table, whoever writes
   there: a person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is
   written just below it, so a choice hid the totals row, in the file too, and Clear did not bring it
@@ -131,7 +137,17 @@ selection is in, which is no edit`, `an Undo and a Redo go to the filter of thei
 in the grid`, `a colour or dynamic criterion stays in the file until its column is changed`, `a filter
 that waits moves with an inserted row and hides anew when it is reapplied`, `the sheet's own filter
 and a table's are apart: the one goes, the other stays`, `an op that several tables fit is refused
-with their names, and the assistant reads them all` (`apps/sheets/tests/table-filters.test.ts`); `the
+with their names, and the assistant reads them all`, `the Undo of a row inserted in a table leaves the
+sheet's own filter where it is`, `rows deleted and cells cleared leave the rows a table hides`,
+  `SUBTOTAL leaves out the rows of every filter, whichever is in the grid`, `a deleted table takes its
+filter with it, and its Undo brings it back`, `a duplicated sheet has the filters of all its tables, on
+screen and in the file`, `the Undo of a dragged table brings its filter back with it, and leaves no
+second one`, `Clear leaves a row that was hidden by hand, also after a look at another table`, `a table
+that was only looked at stays as the file has it`, `side by side, Clear in one table leaves the rows the
+other's colour hides`, `the filter of a table made in this session is saved as the table's, also after
+a row went`, `a choice after a row was inserted hides no row by what another column hid before`
+  (`apps/sheets/tests/table-filters.test.ts`); `a random series of edits leaves
+every filter as the file has it` (`apps/sheets/tests/table-filter-series.test.ts`); `the
 button of a table opens the panel of the grid's filter, which is then the table's`, `Ctrl+Shift+L over
 cells that reach beyond a table is refused, and on the table it is saved`
   (`apps/sheets/tests/table-filter-choice.test.ts`); `finds the table of a Strict Open XML workbook`,

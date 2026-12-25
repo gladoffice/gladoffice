@@ -48,3 +48,47 @@ export function withTable(before = '', names = '', criteria = ''): Uint8Array {
     Object.fromEntries(Object.entries(files).map(([name, xml]) => [name, strToU8(xml)])),
   )
 }
+
+export const SHEET = 'xl/worksheets/sheet1.xml'
+export const tablePart = (at: number) => `xl/tables/table${at + 1}.xml`
+
+/** Two tables of two columns, One and Two; row n of columns A to D holds 10n to 10n + 3. */
+export function withTables(refs: [string, string], criteria = ['', ''], own = ''): Uint8Array {
+  const files = unzipSync(
+    madeWorkbook(
+      `${own}<tableParts count="2"><tablePart r:id="rId1"/><tablePart r:id="rId2"/></tableParts>`,
+    ),
+  )
+  const edit = (name: string, change: (xml: string) => string) => {
+    files[name] = strToU8(change(files[name] ? strFromU8(files[name]) : ''))
+  }
+  for (const [at, ref] of refs.entries()) {
+    const [, column, row] = /^([A-Z])(\d+)/.exec(ref)!
+    const cells = [column!, String.fromCharCode(column!.charCodeAt(0) + 1)]
+    for (const [n, cell] of cells.entries())
+      edit(SHEET, (xml) =>
+        xml.replace(
+          new RegExp(`<c r="${cell}${row}">.*?</c>`),
+          `<c r="${cell}${row}" t="inlineStr"><is><t>H${n + 1}</t></is></c>`,
+        ),
+      )
+    const name = ['One', 'Two'][at]
+    edit(
+      tablePart(at),
+      () =>
+        `<table xmlns="${MAIN}" id="${at + 1}" name="${name}" displayName="${name}" ref="${ref}"><autoFilter ref="${ref}">${criteria[at]}</autoFilter><tableColumns count="2"><tableColumn id="1" name="H1"/><tableColumn id="2" name="H2"/></tableColumns></table>`,
+    )
+    edit('[Content_Types].xml', (xml) =>
+      xml.replace(
+        '</Types>',
+        `<Override PartName="/${tablePart(at)}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/></Types>`,
+      ),
+    )
+  }
+  edit(
+    'xl/worksheets/_rels/sheet1.xml.rels',
+    () =>
+      `<Relationships xmlns="${PACKAGE}/relationships">${[1, 2].map((n) => `<Relationship Id="rId${n}" Type="${OFFICE}/table" Target="../tables/table${n}.xml"/>`).join('')}</Relationships>`,
+  )
+  return zipSync(files)
+}

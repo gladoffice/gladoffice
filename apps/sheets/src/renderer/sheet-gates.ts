@@ -7,7 +7,7 @@ import { Rectangle } from '@univerjs/core'
 import { MAX_PATCH_ENTRY_BYTES } from '../shared/desktop-api'
 import type { StringKey } from './i18n/locale'
 import { pivotAreas } from './sheet-pivots'
-import { tablesNow } from './table-references'
+import { tablesOn } from './table-references'
 import {
   isWholeInGrid,
   type LazyWorkbookState,
@@ -103,9 +103,8 @@ export function tableOverlapping(
   bounds: RangeBounds,
   reachingBeyond = false,
 ): string | null {
-  const table = tablesNow(state).find(
-    ({ sheetId: on, area, headers }) =>
-      on === sheetId &&
+  const table = tablesOn(state, sheetId).find(
+    ({ area, headers }) =>
       area &&
       bounds.startRow <= area.endRow &&
       bounds.endRow >= area.startRow &&
@@ -120,9 +119,8 @@ export function tableOverlapping(
 /// totals, as the save writes it. A new range, as the grid's selection may hold the given one.
 export function filterAreaFor(state: LazyWorkbookState, sheetId: string, range: RangeBounds) {
   const first = { ...range, endRow: range.startRow }
-  const table = tablesNow(state).find(
-    (one) =>
-      one.sheetId === sheetId && !one.isNew && one.area && Rectangle.contains(one.area, first),
+  const table = tablesOn(state, sheetId).find(
+    (one) => !one.isNew && one.area && Rectangle.contains(one.area, first),
   )
   return table && { ...table.area!, endRow: table.area!.endRow - table.totals }
 }

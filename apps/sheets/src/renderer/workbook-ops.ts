@@ -55,7 +55,7 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { applyFormatPatchToRange } from './univer-sync'
-import { sheetFilterOn } from './univer-sync/grid-filters'
+import { putFilter, sheetFilterOn } from './univer-sync/grid-filters'
 import { aiBulkUndoGate } from './univer-state'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
@@ -160,6 +160,7 @@ export function applyAiTableDelete(
   // not awaited: the table is gone already, and the rest belongs to the same write
   if (live) void workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
   removeTableAdd(journal, op.sheetId, entry.name)
+  putFilter(runtime, state, op.sheetId, entry.name, undefined)
 }
 
 /// AI add_table_row: inserts one or more rows into a session-added table.

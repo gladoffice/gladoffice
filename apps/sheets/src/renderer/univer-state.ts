@@ -305,7 +305,11 @@ export function undoPayloadCells(item: UndoRedoItemLike, cap: number): number {
 
 /// The table whose filter a sheet's grid holds: a step's filter mutations name it, as its Undo
 /// may run while the grid holds another (univer-sync/grid-filters.ts).
-export const filterTable = { of: (_sheetId: string): string | undefined => undefined }
+export const filterTable = { of: (_sheetId: string): string | null => null }
+export function nameFilter(params: unknown): void {
+  const to = params as { subUnitId: string; table?: string | null }
+  to.table ??= filterTable.of(to.subUnitId)
+}
 
 let undoFilterInstalled = false
 
@@ -325,10 +329,7 @@ export function installJournalSuppressionUndoFilter(): void {
   proto.pushUndoRedo = function (this: unknown, item: UndoRedoItemLike) {
     if (journalSuppression.active) return
     for (const { id, params } of [...(item.undoMutations ?? []), ...(item.redoMutations ?? [])])
-      if (FILTER_MUTATIONS.has(id!)) {
-        const to = params as { subUnitId: string; table?: string | undefined }
-        to.table ??= filterTable.of(to.subUnitId)
-      }
+      if (FILTER_MUTATIONS.has(id!)) nameFilter(params)
     if (aiBulkUndoGate.active) {
       aiBulkUndoGate.pushed += 1
       if (aiBulkUndoGate.dropped) return

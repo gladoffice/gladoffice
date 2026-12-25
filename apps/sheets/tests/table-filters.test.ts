@@ -8,6 +8,7 @@ import { afterAll, afterEach, expect, it } from 'vitest'
 import { readSheetFeatures } from '../src/renderer/ai/workbook-readers'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
+import { SHEET, tablePart, withTables } from './helpers/table-workbook'
 
 const client = new XlsxWorkerClient({
   workerFactory: () => new InProcessWorker() as unknown as Worker,
@@ -17,51 +18,6 @@ afterAll(() => client.dispose())
 let f: Awaited<ReturnType<typeof editWorkbook>>
 afterEach(() => f.dispose())
 
-const SHEET = 'xl/worksheets/sheet1.xml'
-const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
-const PACKAGE = 'http://schemas.openxmlformats.org/package/2006'
-const part = (at: number) => `xl/tables/table${at + 1}.xml`
-
-/** Two tables of two columns, One and Two; row n of columns A to D holds 10n to 10n + 3. */
-function withTables(refs: [string, string], criteria = ['', ''], own = ''): Uint8Array {
-  const files = unzipSync(
-    madeWorkbook(
-      `${own}<tableParts count="2"><tablePart r:id="rId1"/><tablePart r:id="rId2"/></tableParts>`,
-    ),
-  )
-  const edit = (name: string, change: (xml: string) => string) => {
-    files[name] = strToU8(change(files[name] ? strFromU8(files[name]) : ''))
-  }
-  for (const [at, ref] of refs.entries()) {
-    const [, column, row] = /^([A-Z])(\d+)/.exec(ref)!
-    const cells = [column!, String.fromCharCode(column!.charCodeAt(0) + 1)]
-    for (const [n, cell] of cells.entries())
-      edit(SHEET, (xml) =>
-        xml.replace(
-          new RegExp(`<c r="${cell}${row}">.*?</c>`),
-          `<c r="${cell}${row}" t="inlineStr"><is><t>H${n + 1}</t></is></c>`,
-        ),
-      )
-    const name = ['One', 'Two'][at]
-    edit(
-      part(at),
-      () =>
-        `<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="${at + 1}" name="${name}" displayName="${name}" ref="${ref}"><autoFilter ref="${ref}">${criteria[at]}</autoFilter><tableColumns count="2"><tableColumn id="1" name="H1"/><tableColumn id="2" name="H2"/></tableColumns></table>`,
-    )
-    edit('[Content_Types].xml', (xml) =>
-      xml.replace(
-        '</Types>',
-        `<Override PartName="/${part(at)}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/></Types>`,
-      ),
-    )
-  }
-  edit(
-    'xl/worksheets/_rels/sheet1.xml.rels',
-    () =>
-      `<Relationships xmlns="${PACKAGE}/relationships">${[1, 2].map((n) => `<Relationship Id="rId${n}" Type="${OFFICE}/table" Target="../tables/table${n}.xml"/>`).join('')}</Relationships>`,
-  )
-  return zipSync(files)
-}
 const STACKED: [string, string] = ['A1:B5', 'A7:B10']
 const BESIDE: [string, string] = ['A1:B10', 'C1:D10']
 
@@ -90,8 +46,8 @@ async function saved() {
   return {
     bytes,
     result,
-    one: parts[part(0)]!,
-    two: parts[part(1)]!,
+    one: parts[tablePart(0)]!,
+    two: parts[tablePart(1)]!,
     sheet: parts[SHEET]!,
     hidden: rows.filter(([row]) => /\bhidden="(1|true)"/.test(row)).map(([, n]) => Number(n)),
   }
@@ -200,6 +156,183 @@ it("the sheet's own filter and a table's are apart: the one goes, the other stay
   expect(sheet).not.toContain('<autoFilter')
   expect(one).toContain('<filter val="30"/>')
   expect(inFile).toEqual([4, 5])
+})
+
+const rowsOf = (from: number, to: number) => ({
+  range: { startRow: from - 1, endRow: to - 1, startColumn: 0, endColumn: 25, rangeType: 1 },
+})
+const choose = (col: number, ...filters: string[]) =>
+  f.command('sheet.command.set-filter-criteria', {
+    col,
+    criteria: { colId: col, filters: { filters } },
+  })
+const undo = () => f.command('univer.command.undo')
+const numbers = (column: number) =>
+  Array.from({ length: 10 }, (_, row) => f.worksheet.getSheet().getCellRaw(row, column)?.v ?? null)
+
+it("the Undo of a row inserted in a table leaves the sheet's own filter where it is", async () => {
+  const own = `<autoFilter ref="D1:D10"><filterColumn colId="0"><filters>${[23, 33, 83, 93].map((n) => `<filter val="${n}"/>`).join('')}</filters></filterColumn></autoFilter>`
+  await open(withTables(STACKED, ['', ''], own))
+  await run(criteria('Two', 'A', '80'))
+  const before = hidden()
+  await select('A8')
+  await f.command('sheet.command.insert-row', { ...rowsOf(8, 8), direction: 0 })
+  await undo()
+  expect(hidden()).toEqual(before)
+  await select('A8')
+  expect(inGrid()).toBe('A7:B10')
+  await select('D3')
+  expect(inGrid()).toBe('D1:D10')
+  const { one, two, sheet, hidden: inFile } = await saved()
+  expect(sheet).toContain('<autoFilter ref="D1:D10">')
+  expect(two).toMatch(/<autoFilter ref="A7:B10"><filterColumn colId="0"><filters><filter val="80"/)
+  expect(one).not.toContain('<filterColumn')
+  expect(inFile).toEqual(before)
+})
+
+it.each(['A2', 'A8'])(
+  'rows deleted and cells cleared leave the rows a table hides, with %s selected last',
+  async (last) => {
+    await open(withTables(STACKED))
+    await run(criteria('One', 'A', '20', '50'))
+    await select(last)
+    await select('A2:D5')
+    await f.command('sheet.command.clear-selection-content')
+    expect(numbers(2).slice(0, 5)).toEqual([12, null, 32, 42, null])
+    await undo()
+    await select(last)
+    await f.command('sheet.command.remove-row', rowsOf(2, 5))
+    expect(numbers(2).slice(0, 4)).toEqual([12, 32, 42, 62])
+  },
+)
+
+it('SUBTOTAL leaves out the rows of every filter, whichever is in the grid', async () => {
+  await open(withTables(STACKED))
+  await run(criteria('One', 'A', '20'))
+  const filtered = () =>
+    Array.from({ length: 10 }, (_, row) => row + 1).filter((row) =>
+      f.worksheet.getSheet().getRowFiltered(row - 1),
+    )
+  for (const cell of ['A2', 'A8', 'D9', 'A3']) {
+    await select(cell)
+    expect(filtered(), cell).toEqual([3, 4, 5])
+  }
+})
+
+it.each(['', '<autoFilter ref="D1:D10"/>'])(
+  'a deleted table takes its filter with it, and its Undo brings it back (own filter: "%s")',
+  async (own) => {
+    const mine = { sheetId: 'data', name: 'Mine', tableName: 'Mine' }
+    await open(madeWorkbook(own))
+    await run(
+      { op: 'add_table', range: 'A1:B8', ...mine },
+      {
+        op: 'set_filter_criteria',
+        sheetId: 'data',
+        tableName: 'Mine',
+        column: 'A',
+        values: ['20'],
+      },
+    )
+    expect(hidden()).toEqual([3, 4, 5, 6, 7, 8])
+    await run({ op: 'delete_table', ...mine })
+    expect(hidden()).toEqual([])
+    const { sheet, hidden: inFile } = await saved()
+    expect(inFile).toEqual([])
+    expect(sheet).not.toContain('<filterColumn')
+    expect(sheet.includes('<autoFilter')).toBe(own !== '')
+    await undo()
+    expect(hidden()).toEqual([3, 4, 5, 6, 7, 8])
+  },
+)
+
+it("the filter of a table made in this session is saved as the table's, also after a row went", async () => {
+  await open(madeWorkbook())
+  await run(
+    { op: 'delete_rows', sheetId: 'data', row: 9, count: 1 },
+    { op: 'add_table', sheetId: 'data', name: 'Mine', range: 'A1:B5' },
+    criteria('Mine', 'A', '20'),
+  )
+  const { one, sheet, hidden: inFile } = await saved()
+  expect(one).toContain('<filter val="20"/>')
+  expect(sheet).not.toContain('<autoFilter')
+  expect(inFile).toEqual([3, 4, 5])
+})
+
+it('a choice after a row was inserted hides no row by what another column hid before', async () => {
+  await open(withTables(STACKED))
+  await run(criteria('One', 'B', '21', '31', '41'))
+  await run({ op: 'insert_rows', sheetId: 'data', row: 1, count: 1 })
+  await run(criteria('One', 'A', '20', '30', '40', '50'))
+  expect(hidden()).toEqual([6])
+})
+
+it('a duplicated sheet has the filters of all its tables, on screen and in the file', async () => {
+  await open(withTables(STACKED))
+  await run(criteria('One', 'A', '20'), criteria('Two', 'A', '80', '90'))
+  await run({ op: 'duplicate_sheet', sheetId: 'data', name: 'Copy' })
+  const copy = f.workbook.getSheetByName('Copy')!.getSheet()
+  expect([2, 3, 4, 5, 8, 9, 10].filter((row) => !copy.getRowVisible(row - 1))).toEqual([
+    3, 4, 5, 10,
+  ])
+  const { parts } = await f.saved()
+  const [one, two] = [3, 4].map((n) => parts[`xl/tables/table${n}.xml`]!)
+  expect(one).toContain('<filter val="20"/>')
+  expect(two).toContain('<filter val="90"/>')
+  expect(parts['xl/worksheets/sheet3.xml']!.match(/<row [^>]*hidden="1"/g)).toHaveLength(4)
+})
+
+it('the Undo of a dragged table brings its filter back with it, and leaves no second one', async () => {
+  await open(withTables(STACKED))
+  await run(criteria('One', 'A', '30'), criteria('Two', 'A', '80'))
+  const block = (startColumn: number) => ({
+    startRow: 0,
+    endRow: 4,
+    startColumn,
+    endColumn: startColumn + 1,
+  })
+  await f.command('sheet.command.move-range', { fromRange: block(0), toRange: block(4) })
+  await select('E2')
+  await choose(4, '20')
+  await undo()
+  await undo()
+  expect(hidden()).toEqual([2, 4, 5, 9, 10])
+  const { one, sheet } = await saved()
+  expect(sheet).not.toContain('<autoFilter')
+  expect(one).toMatch(/<autoFilter ref="A1:B5">.*<filter val="30"\/>/)
+})
+
+it('Clear leaves a row that was hidden by hand, also after a look at another table', async () => {
+  await open(withTables(STACKED))
+  await run(criteria('One', 'A', '20', '30'))
+  f.worksheet.hideRows(2, 1)
+  await select('A8')
+  await select('A2')
+  await f.command('sheet.command.clear-filter-criteria')
+  expect(hidden()).toEqual([3])
+})
+
+it('a table that was only looked at stays as the file has it', async () => {
+  const rich =
+    '<filterColumn colId="0"><filters calendarType="gregorian"><filter val="80"/></filters></filterColumn>'
+  await open(withTables(STACKED, ['', rich]))
+  await select('A8')
+  await select('A2')
+  await choose(0, '20')
+  expect((await saved()).two).toContain(rich)
+})
+
+it("side by side, Clear in one table leaves the rows the other's colour hides", async () => {
+  const colour = '<filterColumn colId="0"><colorFilter dxfId="0"/></filterColumn>'
+  const values = [20, 30, 40, 50].map((n) => `<filter val="${n}"/>`).join('')
+  const listed = `<filterColumn colId="0"><filters>${values}</filters></filterColumn>`
+  const bytes = unzipSync(withTables(BESIDE, [listed, colour]))
+  const rows = strFromU8(bytes[SHEET]!)
+  bytes[SHEET] = strToU8(rows.replace(/<row r="(3|4|[6-9]|10)"/g, '$& hidden="1"'))
+  await open(zipSync(bytes))
+  await run({ op: 'clear_filter', sheetId: 'data', tableName: 'One' })
+  expect(hidden()).toEqual([3, 4])
+  expect((await saved()).hidden).toEqual([3, 4])
 })
 
 it('an op that several tables fit is refused with their names, and the assistant reads them all', async () => {
