@@ -59,18 +59,15 @@ export async function exportHandouts(doc: ArtboardDocument, opts: HandoutsOption
       await nextPaint()
     }
   }
-  const { buildBlankDocx, parseDocx, saveDocx } = await import('./handouts-docx')
+  const { buildBlankDocx, parseDocx, saveDocx, tableBlock } = await import('./handouts-docx')
   const blocks: SaveBlock[] = [
     { kind: 'generated', block: { type: 'heading', level: 1, runs: [{ text: doc.name }] } },
-    {
-      kind: 'table',
-      table: {
-        rows,
-        colWidthsPct: [50, 50],
-        widthPct: 100,
-        borders: { top: RULE, left: RULE, bottom: RULE, right: RULE, insideH: RULE, insideV: RULE },
-      },
-    },
+    tableBlock({
+      rows,
+      colWidthsPct: [50, 50],
+      widthPct: 100,
+      borders: { top: RULE, left: RULE, bottom: RULE, right: RULE, insideH: RULE, insideV: RULE },
+    }),
   ]
   const bytes = await saveDocx(await parseDocx(await buildBlankDocx()), blocks, {})
   return new Blob([bytes as BlobPart], { type: DOCX_MIME })

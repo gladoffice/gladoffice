@@ -15,6 +15,9 @@ import {
   blockRunGroups,
   firstElement,
   generateTableModelXml,
+  retargetOf,
+  standInPictures,
+  tableBlock,
   stripPPrChange,
   unwrapBlockRevision,
   type Block,
@@ -44,8 +47,6 @@ import {
   pmTableToModel,
 } from './pm-table-model'
 import {
-  placeNewPictures,
-  retargetOf,
   asDrawn,
   offsetsOf,
   imageFromProtectedAttrs,
@@ -379,7 +380,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           ? originalByIndex.get(idx)
           : undefined
       const model = pmTableToModel(node)
-      placeNewPictures(model)
+      standInPictures(model)
       if (original?.type === 'table') {
         usedIndexes.add(idx!)
         mapAnchor(idx!)
@@ -441,8 +442,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         }
       } else {
         changedCount++
-        const xml = generateTableModelXml(withOpened(node, model))
-        pushBlock({ kind: 'xml', xml, ...retargetOf(model) })
+        pushBlock(tableBlock(withOpened(node, model)))
       }
       return
     }
