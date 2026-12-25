@@ -65,7 +65,8 @@ styles, then folds complete groups from the right into labeled buttons. Folded
 commands stay in their original component DOM and appear in a bounded popup,
 preserving state and event ownership. Re-expansion restores the same group nodes.
 The compact band retains enough height for groups with multiple rows. A focused
-group opens when fitting folds it, keeping the same field, draft and caret.
+group opens when fitting folds it, keeping the same field, draft and caret. Find, Replace, Show
+Comments and New Comment close the popup of their group, which would cover the panel.
 Very narrow bands keep folded group buttons reachable. Resize, font loading, tab
 and language changes refit; asynchronous stale measurements are discarded.
 
@@ -103,6 +104,7 @@ and close on Escape` (`e2e/web/docs-ribbon-menus.spec.ts`)
 - reuses document commands through the File menu
 - routes Home editing commands to the active editor
 - folds groups after compacting and restores the same nodes when space returns
+- closes a folded group when a button in it opens a panel
 - preserves folded group focus and bounds nested menus to the owning ribbon
 - hides AI without a provider and refuses stale actions after provider removal
 - uses injected image and window capabilities without desktop globals

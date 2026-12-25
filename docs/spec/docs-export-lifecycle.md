@@ -94,7 +94,7 @@ What the walk leaves out and keeps:
 - **Notes from Markdown** (2026-12-24): `markdownToDocx` (the CLI, Code & Text, e-books) makes
   each mark `[^label]` that has a definition `[^label]: text` a footnote of Word. The reader of
   the body reads both: a definition holds blocks as a list item does (further ones are indented by
-  four spaces, as our Markdown writes them), ends where a list item ends, and a label is the same
+  four spaces, as our Markdown writes them; the first may begin so after an empty line), ends where a list item ends, and a label is the same
   in any case. A new note of Word is plain text, a line a paragraph, so what that cannot hold is
   written out: a list's numbers and signs (`2019. Annual report` too), a heading's `#`, a link's
   address in brackets after its words. Markdown written from a note escapes such line starts. A

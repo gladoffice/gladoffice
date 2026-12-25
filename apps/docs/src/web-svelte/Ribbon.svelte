@@ -274,8 +274,14 @@
       }),
     ),
   )
+  /** a panel's button: an open folded group would cover the panel */
+  const opening = (open: () => void) => () => {
+    layout.close()
+    open()
+  }
   function editing(command: 'find' | 'replace' | 'select-all') {
     if (!loaded || (command === 'replace' && !canEdit)) return
+    if (command !== 'select-all') layout.close()
     void homeCommands.execute(command).catch(report)
   }
   function applyFontStep(change: (base: number) => number) {
@@ -830,6 +836,7 @@
           {dropdown}
           {setDropdown}
           onTableInserted={() => chooseTab('tableDesign')}
+          onNewComment={opening(props.onNewComment)}
         />
       {:else if tab === 'draw' && Draw}
         <Draw
@@ -864,6 +871,8 @@
           hasDoc={loaded}
           aiAvailable={active && props.aiAvailable}
           readOnly={props.readMode}
+          onNewComment={opening(props.onNewComment)}
+          onShowComments={opening(props.onShowComments)}
           {dropdown}
           {setDropdown}
         />

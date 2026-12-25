@@ -6,7 +6,8 @@ import type { TokenizerExtension } from 'marked'
 
 const LABEL = '\\[\\^([^\\]\\s]+)\\]'
 export const NOTE_MARK = new RegExp(`^${LABEL}`)
-const DEFINITION = new RegExp(`^ {0,3}${LABEL}:[ \\t]*`)
+/** the text may begin after an empty line, indented as every further block of a note */
+const DEFINITION = new RegExp(`^ {0,3}${LABEL}:[ \\t]*(?:\\n(?:[ \\t]*\\n)+(?: {4}|\\t)(?=\\S))?`)
 const NEXT_DEFINITION = new RegExp(`\\n(?= {0,3}${LABEL}:)`)
 /** the lines of a paragraph before a definition; never past the paragraph: it is asked at each */
 const PARAGRAPH_PART = new RegExp(`^.*\\n(?:.+\\n)*?(?= {0,3}${LABEL}:)`)

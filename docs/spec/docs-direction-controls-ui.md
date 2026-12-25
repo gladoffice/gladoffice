@@ -37,7 +37,8 @@ text is therefore marked as Word marks it while it is typed:
 - The runs of an opened file stay as they are. Only new text, and the spaces and signs beside
   it up to the next letter, are marked, also in a run with `<w:rtl w:val="0"/>`, as the mark
   says where the page shows them. A field beside it keeps its result:
-  `a field beside typed text keeps its result as it was`.
+  `a field beside typed text keeps its result as it was`. Text typed inside a result marks the
+  whole of it, as it stays one run: `text typed inside a field is marked with its whole result`.
 - A right-to-left run reads the complex-script half of a format (`w:bCs`, `w:iCs`, `w:szCs`), so
   the headings of a new document are bold in both halves.
 - Documents kept as Markdown or plain text hold no runs, so nothing is marked in them.
@@ -60,4 +61,6 @@ Acceptance (`packages/docs-core/tests/run-sides.test.ts`, `packages/docx-engine/
 
 A table inserted from the ribbon in a right-to-left paragraph is a right-to-left table
 (`w:bidiVisual`), drawn and saved: `a table inserted in a right-to-left paragraph has its first
-column at the right` (`apps/docs/tests/table-trailing-paragraph.test.ts`).
+column at the right` (`apps/docs/tests/table-trailing-paragraph.test.ts`). So is one the assistant or
+the CLI writes after such a paragraph or table: `a table after a right-to-left paragraph begins at the right`
+(`packages/docs-core/tests/run-sides.test.ts`). A table that is rewritten keeps its own side.

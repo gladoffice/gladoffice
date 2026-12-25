@@ -233,7 +233,8 @@
     const offPress = onPressOutside(
       () => root,
       () => close(),
-      { event: 'mousedown', capture: false, blur: true },
+      // the ribbon takes the mousedown off a press, to keep the focus in the document
+      { event: 'both', capture: false, blur: true },
     )
     window.addEventListener('keydown', keydown)
     // A mouse-opened menu holds the focus itself, so no entry looks keyboard-focused until
