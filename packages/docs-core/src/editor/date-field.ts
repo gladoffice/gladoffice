@@ -75,10 +75,14 @@ export function formatFieldDate(date: Date, picture: string, lang?: string): str
   })
 }
 
+/** letters that are codes of Word's we do not write (eras, Chinese digits: `ggge`, `EEEE`) or
+ *  may be one; any other letter that is no code is text, as the T of `yyyy-MM-ddTHH:mm` */
+const UNKNOWN = /[abdeghmoprswy]/i
+
 /** a DATE or TIME field's result, in its own picture (`\@`) where it has one; empty for a
- *  picture with letters we do not know (Word's eras and Chinese digits: `ggge`, `EEEE`) */
+ *  picture with a letter we do not know */
 export function dateResult(type: string, args: string, now: Date, lang?: string): string {
   const picture = switchOf(args, '@')
   if (picture === undefined) return dateFieldResult(type, lang, now)
-  return /[a-z]/i.test(picture.replace(PICTURE, '')) ? '' : formatFieldDate(now, picture, lang)
+  return UNKNOWN.test(picture.replace(PICTURE, '')) ? '' : formatFieldDate(now, picture, lang)
 }

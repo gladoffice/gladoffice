@@ -115,8 +115,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Update Table treats a table of captions (TOC \c) as a table of headings (references.ts, tocSources)
     - [ ] Update Table refuses when the \b bookmark stands round headings inside one block content control
     - [ ] An HTML page loses the id on its <body> without a note (html-page.ts)
-    - [ ] The assistant's and CLI's updateFields do not say why a date with an unknown picture stays, only "0 recomputed" (field-ops.ts)
-    - [ ] A date picture with an unquoted letter that is no code, such as yyyy-MM-ddTHH:mm, is refused or left stale; Word writes the letter (field-ops.ts)
     - [ ] Deleting a comment that has no anchor in the text has no Undo step
     - [ ] After Undo of the plain list button the tab counts as clean; check that this is right (read in code, untested)
     - [ ] A Ctrl-drag copy of a content control, and Enter inside one, repeat its id

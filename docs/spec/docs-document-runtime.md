@@ -150,7 +150,9 @@ Ctrl+Alt+F inserts a footnote and never also opens Find. DATE and TIME fields ar
 formatted in the document's language (`w:docDefaults` `w:val`), else the Region's, and in the picture
 (`\@`) the field has. Where `w:eastAsia` is Chinese, Japanese or Korean and most letters of the
 document are East Asian, that is its language: Word's Chinese files name `en-US` for the rest.
-Update Fields leaves a picture with letters we do not know (`ggge`, `EEEE`), CREATEDATE and SAVEDATE
+Update Fields leaves a picture with letters that are or may be codes of Word we do not know
+(`ggge`, `EEEE`); any other letter is text (the T of `yyyy-MM-ddTHH:mm`). The assistant's and the
+CLI's `updateFields` name the pictures left. It leaves CREATEDATE and SAVEDATE
 as the file has them; today is neither of the last two. Errors the controller
 throws (a save that raced an edit, an unready document) carry UI-language messages.
 
@@ -159,6 +161,7 @@ throws (a save that raced an edit, an unready document) carry UI-language messag
   `a document mostly in East Asian letters writes its dates in its East Asian language`,
   `Update Fields keeps the date picture of a field`,
   `a date picture with letters we do not know keeps the stored result`,
+  `a letter that is no code of a date picture is written as it is`,
   `CREATEDATE and SAVEDATE are not today`
 
 Following an external hyperlink (Ctrl/Cmd+click, or Open Hyperlink) opens it in a new
