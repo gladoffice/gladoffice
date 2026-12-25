@@ -122,6 +122,36 @@ describe('a heading numbered through its style', () => {
     expect(again.editor.state.doc.child(2).attrs.outlineLevel).toBe(0)
   })
 
+  it('with an own outline level keeps its other properties when it is centred or split', async () => {
+    const kept =
+      '<w:kinsoku w:val="0"/><w:snapToGrid w:val="0"/><w:textAlignment w:val="center"/>' +
+      '<w:outlineLvl w:val="1"/><w:rPr><w:b/><w:color w:val="FF0000"/></w:rPr>'
+    const numbered = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr>'
+    const parsed = await parseDocx(
+      await buildDocx({ bodyXml: p('Part', numbered + kept), numberingXml: NUMBERING }),
+    )
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    editors.add(editor)
+    const node = editor.state.doc.child(0)
+    const centred = { ...node.attrs, align: 'center' }
+    editor.view.dispatch(editor.state.tr.setNodeMarkup(0, undefined, centred))
+    editor.chain().setTextSelection(3).splitBlock().run()
+    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    const again = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
+    expect(again.blocks).toHaveLength(2)
+    for (const { rawPPr } of again.blocks) {
+      expect(rawPPr).toContain('<w:jc w:val="center"/>')
+      for (const property of kept.match(
+        /<w:(?:kinsoku|snapToGrid|textAlignment|outlineLvl|color) [^>]*>/g,
+      )!)
+        expect(rawPPr).toContain(property)
+    }
+  })
+
   it('keeps its level by its style name in a file whose outline levels are damaged', async () => {
     const editor = await open(-1)
     const levels = [...editor.view.dom.children].map((el) => shownHeadingLevel(el))

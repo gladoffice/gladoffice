@@ -196,7 +196,8 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   block is a heading, and of which level, asks `headingLevelOf` (`editor/headings.ts`), which
   knows the styles; no other code compares node types for it. A numbered paragraph's own outline
   level (`w:outlineLvl`, the list item's `outlineLevel`) wins over its style's, and 9 there is body
-  text; it stays with the paragraph in a save. So such a block is a heading in
+  text; it stays with the paragraph in a save, and so do the paragraph's other properties
+  (`with an own outline level keeps its other properties when it is centred or split`). So such a block is a heading in
   the assistant's reads (`<h2>`, without its number, which comes from the style), in targets
   (`nodeType: 'docHeading'` and `headingLevel` match it, `docListItem` does not; `withBlockIndexes`
   resolves both), in `insertToc`, in `docs read` (`type: "heading"` with `level`, and `list`
