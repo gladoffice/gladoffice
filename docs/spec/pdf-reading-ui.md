@@ -169,12 +169,17 @@ a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 
 Lines that an edit joins or breaks (Delete at a line end, words replaced across it, Enter) keep
 their bold and coloured words: the page's own text objects move to the line they are in now
-(`lineObjects.ts`). Only an object that is broken in two is drawn anew, in its own font and
-colour. Undo puts back the same objects at the same places. When neither that font nor one at hand
-can draw all its letters again, as with Hebrew stored from its right end, the break is refused
-with the message that the edit was not applied: no letter is lost that nobody deleted. Tests:
-`apps/pdf/tests/engine/text/joined-line-styles.test.ts`, `Enter in a line whose letters no font can
-draw anew is refused, with nothing to undo` (`apps/pdf/tests/engine/text/undrawable-letters.test.ts`).
+(`lineObjects.ts`). An object that is broken in two is cut, not typed again (`splitObject.ts`):
+PDFium loads the page once more for a copy of it, and its redaction takes the letters of the other
+half out of each copy, so both keep their codes, kerning, font and colour, also letters that no
+font at hand could write. The cut counts only when the halves have exactly the letters of the
+object, each at its place; else, as within a glyph that draws two letters, the object stays whole
+and the break is refused with the message that the edit was not applied: no letter is lost that
+nobody deleted. Undo puts back the same objects at the same places. Tests: `an object cut in two
+keeps its codes, kerning, font and colour`, `an object cut twice, moved and undone is the page's own
+object again`, `an object that cannot be cut exactly stays whole, and Enter in it is refused with
+nothing to undo` (`apps/pdf/tests/engine/text/joined-line-styles.test.ts`), `Enter in a Hebrew line
+keeps every letter` (`apps/pdf/tests/engine/text/undrawable-letters.test.ts`).
 
 Typing never stops for a font. A letter the text's font lacks may have to wait for its font
 (fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile

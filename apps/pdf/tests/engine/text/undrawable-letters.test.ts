@@ -66,18 +66,17 @@ const savedText = async (s: Awaited<ReturnType<typeof open>>) => {
   return text;
 };
 
-it('Enter in a line whose letters no font can draw anew is refused, with nothing to undo', async () => {
+it('Enter in a Hebrew line keeps every letter', async () => {
   const { s, run } = await paragraph();
   const { text } = run;
-  const command = new EditTextCommand({
-    pageIndex: 0,
-    runId: run.id,
-    nextText: text.replace(' ', '\n'),
-  });
+  const nextText = text.replace(' ', '\n');
+  const command = new EditTextCommand({ pageIndex: 0, runId: run.id, nextText });
   s.store.dispatch(command);
-  expect(command.refused()).toBe(true);
+  expect(command.refused()).toBe(false);
+  expect(runs(s)[0]!.text).toBe(nextText);
+  expect(await savedText(s)).toBe(LINES.map(hebrew).join(' '));
+  s.store.undo();
   expect(runs(s)[0]!.text).toBe(text);
-  expect(s.store.history.canUndo).toBe(false);
   expect(await savedText(s)).toBe(LINES.map(hebrew).join(' '));
   close(s);
 });

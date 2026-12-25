@@ -5,26 +5,20 @@ import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { Page } from '@/engine/text/model/Page';
 import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
 import { cloneParagraphLineSlot as cloneSlot } from '@/engine/text/model/TextRun';
-import { readFill } from '@/engine/text/pdfium/PdfiumTextReader';
 import { fallbackFontIdFor } from '@/engine/text/util/fontCapability';
+import { onPageAdvanceEm, warmOnPageAdvances } from './editTextHelpers';
 import {
-  emitTextLine,
-  inkFromRun,
-  onPageAdvanceEm,
-  visibleLetters,
-  warmOnPageAdvances,
-} from './editTextHelpers';
-import {
-  buildSlotMerged,
   diffSpan,
   measureWhitespaceAdvancePt,
   moveOriginal,
+  objBoundsLR,
   objFontPtr,
   objOriginX,
   planLine,
   removeOriginal,
   type ParagraphEditPlan,
 } from './partialEdit';
+import { splitObject } from './splitObject';
 
 /** A line's objects with the text they draw. */
 interface Line {
@@ -36,8 +30,7 @@ interface Line {
  * The first half of an edit that changes how many lines `run` has: every object goes to the line it
  * is in from now on, with its font and colour (docs/spec/pdf-reading-ui.md). The plan then turns
  * the text of these lines into `nextLines`, as in an edit within a line. `inserted` are the
- * objects made here; `lettersLost` says that no font could draw an object again that a break
- * goes through.
+ * objects made here; `lettersLost` says that an object a break goes through could not be cut.
  */
 export function relayLines(
   doc: EditorDocument,
@@ -114,33 +107,31 @@ export function relayLines(
 
   /**
    * `line` up to character `at`, and the rest on a line of its own. An object with letters of both
-   * is drawn anew as two, in its own font and colour.
+   * is cut in two.
    */
   const breakAt = ({ slot, text }: Line, at: number, x: number, y: number): [Line, Line] => {
+    const starts = slot.mergedFromCharStarts;
+    const across = starts.findIndex(
+      (start, k) => start < at && start + slot.mergedFromTexts[k]!.length > at,
+    );
+    if (across >= 0) {
+      const made = cutSlot(doc, page, slot, across, at);
+      if (made) inserted.push(...made);
+      else lettersLost = true;
+    }
     const head = withoutObjects(slot);
     const tail = { ...withoutObjects(slot), matrixE: x, baselineY: y };
-    const starts = slot.mergedFromCharStarts;
-    const endOf = (k: number) => starts[k]! + slot.mergedFromTexts[k]!.length;
-    const across = [...starts.keys()].find((k) => starts[k]! < at && endOf(k) > at);
-    const before = [...starts.keys()].filter((k) => starts[k]! < at && k !== across);
     const after = [...starts.keys()].filter((k) => starts[k]! >= at);
-    take(head, slot, before, 0, 0);
-    let dx = x + spaces((starts[after[0]!] ?? at) - at, slot) - originOf(slot, after[0]!);
-    if (across !== undefined) {
-      const ptr = slot.mergedFromPtrs[across]!;
-      const from = starts[across]!;
-      const left = text.slice(from, at);
-      const right = text.slice(at, endOf(across));
-      const halves = [
-        drawAnew(doc, page, run, ptr, head, left, originOf(slot, across), from, fallbackFamily),
-        drawAnew(doc, page, run, ptr, tail, right, x, 0, fallbackFamily),
-      ];
-      inserted.push(...halves.flatMap((made) => made ?? []));
-      lettersLost ||= halves.includes(null);
-      removeOriginal(m, page.pagePtr, ptr);
-      dx = (tail.mergedFromBounds.at(-1)?.right ?? x) - slot.mergedFromBounds[across]!.right;
-    }
-    take(tail, slot, after, dx, -at);
+    take(
+      head,
+      slot,
+      [...starts.keys()].filter((k) => starts[k]! < at),
+      0,
+      0,
+    );
+    const [first] = after;
+    if (first !== undefined)
+      take(tail, slot, after, x + spaces(starts[first]! - at, slot) - originOf(slot, first), -at);
     return [
       { slot: head, text: text.slice(0, at) },
       { slot: tail, text: text.slice(at) },
@@ -196,62 +187,39 @@ export function relayLines(
 }
 
 /**
- * Draw `text` at `x` of `line` as `ptr` looks; it is the text of `line` from `start`. Nothing is
- * drawn, and the result is null, when no font at hand has all its letters.
+ * Give object `k` of `slot`, which holds letters of both sides of character `at` of the line, a half
+ * for each side. The halves, or null when it cannot be cut exactly.
  */
-function drawAnew(
+function cutSlot(
   doc: EditorDocument,
   page: Page,
-  run: TextRun,
-  ptr: number,
-  line: ParagraphLineSlot,
-  text: string,
-  x: number,
-  start: number,
-  fallbackFamily: string,
+  slot: ParagraphLineSlot,
+  k: number,
+  at: number,
 ): number[] | null {
-  const m = doc.module;
-  const texts: string[] = [];
-  const shortened = new Set<number>();
-  const count = m.FPDFPage_CountObjects(page.pagePtr);
-  let made: number[] = [];
-  try {
-    made = emitTextLine({
-      doc,
-      page,
-      text,
-      x,
-      y: line.baselineY,
-      fontSize: line.fontSize,
-      fill: readFill(m, ptr),
-      ...inkFromRun(run),
-      originalFontPtr: objFontPtr(m, ptr),
-      originalFontSubset: line.fontSubset,
-      charSpacingPt: run.charSpacingPt,
-      fallbackFamily,
-      outTexts: texts,
-      shortened,
-    });
-  } catch {
-    // a letter that no font has, after others were drawn
-    texts.length = 0;
+  const [ptr, text, start] = [
+    slot.mergedFromPtrs[k]!,
+    slot.mergedFromTexts[k]!,
+    slot.mergedFromCharStarts[k]!,
+  ];
+  const head = text.slice(0, at - start);
+  const tail = text.slice(at - start).trimStart();
+  // only a space goes over: the object stays with its letters
+  if (!tail) return [];
+  const tailStart = start + text.length - tail.length;
+  if (!head.trim()) {
+    slot.mergedFromTexts[k] = tail;
+    slot.mergedFromCharStarts[k] = tailStart;
+    return [];
   }
-  if (
-    visibleLetters(texts.join('')) !== visibleLetters(text) ||
-    made.some((p) => shortened.has(p))
-  ) {
-    for (let i = m.FPDFPage_CountObjects(page.pagePtr) - 1; i >= count; i--) {
-      const drawn = m.FPDFPage_GetObject(page.pagePtr, i);
-      if (m.FPDFPage_RemoveObject(page.pagePtr, drawn)) m.FPDFPageObj_Destroy(drawn);
-    }
-    return null;
-  }
-  const built = buildSlotMerged(m, made, text, x, texts);
-  line.mergedFromPtrs.push(...built.ptrs);
-  line.mergedFromTexts.push(...built.texts);
-  line.mergedFromBounds.push(...built.bounds);
-  line.mergedFromCharStarts.push(...built.charStarts.map((c) => c + start));
-  return made;
+  const halves = splitObject(doc, page, ptr, head, tail);
+  if (!halves) return null;
+  const { x } = slot.mergedFromBounds[k]!;
+  slot.mergedFromPtrs.splice(k, 1, ...halves);
+  slot.mergedFromTexts.splice(k, 1, head, tail);
+  slot.mergedFromBounds.splice(k, 1, ...halves.map((half) => objBoundsLR(doc.module, half, x)));
+  slot.mergedFromCharStarts.splice(k, 1, start, tailStart);
+  return halves;
 }
 
 const withoutObjects = (slot: ParagraphLineSlot): ParagraphLineSlot => ({
