@@ -88,8 +88,13 @@ function* keptState(runtime: UniverRuntime, state: LazyWorkbookState): Iterable<
     for (const value of filtersOn(runtime, state, sheetId)) {
       const { table = '', range, columns, rows } = value
       // The grid's Undo would calculate the rows anew, from cells that may have changed since, and in
-      // the filter it shows. While rows still load it is left to move those that loaded since.
-      const mark = JSON.stringify([columns, ...(preloadComplete ? [areaText(range), ...rows] : [])])
+      // the filter it shows. While rows still load it is left to move those that loaded since, with
+      // the criteria (filter-moves.ts).
+      const mark = JSON.stringify(
+        preloadComplete
+          ? [columns, areaText(range), ...rows]
+          : [columns?.map((one) => ({ ...one, colId: 0 }))],
+      )
       const put = (was: unknown) =>
         putFilter(runtime, state, sheetId, table, was as HeldFilter | undefined)
       yield [`filter ${sheetId} ${table}`, { value, put, mark }]

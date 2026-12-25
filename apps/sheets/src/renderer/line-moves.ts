@@ -66,6 +66,7 @@ import {
   MOVE_RANGE_COMMAND,
   NOTE_MUTATIONS,
 } from './app-constants'
+import { KeepFilteredRows, keepFilteredRows } from './filter-moves'
 import { movedFormat } from './format-rules'
 import { sheetFilterOn } from './univer-sync/grid-filters'
 import { installFormulaMoves } from './formula-moves'
@@ -454,7 +455,7 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
       isRule(mutation) || elsewhere(mutation) || (leaves && FILTER_MUTATIONS.has(mutation.id))
     const others = (list: IMutationInfo[] | undefined) =>
       (list ?? []).filter((mutation) => !wrong(mutation) && counts(mutation))
-    const all = {
+    const found = {
       preRedos: others(result.preRedos),
       redos: [...others(result.redos), ...rules.redos],
       preUndos: others(result.preUndos),
@@ -462,6 +463,8 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     }
     // a filter after a drag is an edit of it: other rows may be hidden
     const dragged = moves.some(({ kind }) => kind === 'block')
+    const at = { unitId, subUnitId: known.sheetId }
+    const all = dragged ? found : keepFilteredRows(injector, found, at)
     for (const mutation of Object.values(all).flat()) {
       // named now: the command itself may select cells that have another filter
       if (FILTER_MUTATIONS.has(mutation.id)) nameFilter(mutation.params)
@@ -478,9 +481,11 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     references.registerRangeFormula = () => toDisposable(() => {})
     references.registerFormula = () => toDisposable(() => {})
   }
-  const command = injector.get(ICommandService).registerCommand(MoveTableMutation)
+  const commands = [MoveTableMutation, KeepFilteredRows].map((one) =>
+    injector.get(ICommandService).registerCommand(one),
+  )
   return toDisposable(() => {
-    command.dispose()
+    for (const command of commands) command.dispose()
     listener.dispose()
     interceptors.onCommandExecute = own
   })

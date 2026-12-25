@@ -3139,7 +3139,11 @@ saves its drawing and undoes`;
   `a thread and its replies follow the cell of its note`,
   `notes that only moved keep their fonts, their box and that they are shown`,
   `a removed note goes with its box and leaves the other one as it was`.
-- **Filters.** The grid shows a filter's values and conditions. A criterion of the file it has no
+- **Filters.** Criteria that go with their columns, as beside an inserted one, hide the rows they
+  hid; the rows are not filtered anew, which hid every row not yet loaded. Acceptance
+  (`filter-loading-live.test.ts`):
+  `a column inserted in a filtered sheet that is still loading hides no other rows, nor does its Undo`.
+  The grid shows a filter's values and conditions. A criterion of the file it has no
   form for (date groups, top 10, dynamic, colour and icon ones) stays in the grid's filter as the file
   writes it, with its column. Setting or clearing that column's filter, clearing the whole filter or
   taking it off removes it, and Undo brings it back; until then every save writes it. The filter
