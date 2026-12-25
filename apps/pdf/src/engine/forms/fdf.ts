@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import forge from 'node-forge';
 import { get, name, parseValue, type Value } from '../pdfdoc/compact';
 import { isText, readText } from '../pdfdoc/stringSecurity';
 import { PdfError } from '../errors';
@@ -31,7 +32,10 @@ export function parseFdfValues(src: string): Map<string, string[]> {
       const texts = (value?.kind === 'array' ? value.items : [value]).flatMap((part) => {
         const text = resolve(part);
         if (text && isText(text)) return [readText(text)];
-        return text?.kind === 'atom' && text.raw.startsWith('/') ? [name(text.raw)] : [];
+        if (text?.kind !== 'atom' || !text.raw.startsWith('/')) return [];
+        // PDFium, which names the buttons' states, reads the bytes of a name as text
+        const raw = `<${forge.util.bytesToHex(name(text.raw))}>`;
+        return [readText({ kind: 'atom', raw })];
       });
       if (texts.length || value?.kind === 'array') out.set(names.join('.'), texts);
       read(entry(field, 'Kids'), names);

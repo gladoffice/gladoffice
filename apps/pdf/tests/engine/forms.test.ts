@@ -295,12 +295,12 @@ describe('forms engine', () => {
       [
         {
           num: 1,
-          body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [10 0 R 20 0 R 25 0 R] >> >>',
+          body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [10 0 R 20 0 R 25 0 R 30 0 R] >> >>',
         },
         { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
         {
           num: 3,
-          body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 600] /Annots [11 0 R 12 0 R 21 0 R 22 0 R 26 0 R 27 0 R 28 0 R] >>',
+          body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 600] /Annots [11 0 R 12 0 R 21 0 R 22 0 R 26 0 R 27 0 R 28 0 R 31 0 R 32 0 R] >>',
         },
         {
           num: 9,
@@ -317,6 +317,10 @@ describe('forms engine', () => {
         button(26, 25, '0'),
         button(27, 25, '1'),
         button(28, 25, '2'),
+        // states named in UTF-8
+        { num: 30, body: '<< /FT /Btn /Ff 49152 /T (answer) /V /Off /Kids [31 0 R 32 0 R] >>' },
+        button(31, 30, '#d0#94#d0#b0'),
+        button(32, 30, '#d0#9d#d0#b5#d1#82'),
       ],
       1,
     );
@@ -345,6 +349,10 @@ describe('forms engine', () => {
     // FDF names a button's state: 1 is the second one, whose value is 2
     importFormData(doc, fdf('<< /T (rating) /V /1 >> << /T (colour) /V /Off >>'));
     expect(ticked()).toEqual([5]);
+    for (const [index, state] of ['#d0#94#d0#b0', '#d0#9d#d0#b5#d1#82'].entries()) {
+      importFormData(doc, fdf(`<< /T (answer) /V /${state} >> << /T (rating) /V /Off >>`));
+      expect(ticked()).toEqual([7 + index]);
+    }
     doc.dispose();
   });
 
