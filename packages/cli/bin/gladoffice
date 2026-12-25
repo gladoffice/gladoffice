@@ -22,6 +22,7 @@ const SOURCES = [
   'apps/svg/samples/translations',
   'packages/bridge-protocol/src',
   'packages/docx-engine/src',
+  'packages/markdown-docx/src',
   'packages/pdf2docx/src',
   'packages/pipelines/src',
   'packages/pptx-engine/src',

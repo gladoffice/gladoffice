@@ -4483,8 +4483,8 @@ th.cell-rev-del {
   font-size: inherit;
 }
 
-/* text of a w:bidi paragraph whose runs carry no w:rtl: one LTR item on an RTL line (Word) */
-.doc-ltr-runs {
+/* a w:bidi paragraph's text without w:rtl runs: one LTR item on an RTL line (Word); :has, as it is drawn once */
+.doc-ltr-runs:not(:has([data-rtl])) {
   direction: ltr;
   unicode-bidi: isolate;
 }
@@ -6523,7 +6523,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   float: right;
   width: fit-content;
   max-width: 60%;
-  margin: 0 0 0 12px;
+  margin: 0 calc(100% - var(--doc-content-w, 100%)) 0 12px; /* PAST_SECTION, para-frame.ts */
   /* above the following positioned paragraphs, so a click on the picture selects it */
   z-index: 1;
 }
@@ -6540,7 +6540,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 
 .doc-table.doc-table-float-right {
   float: right;
-  margin: 2px 0 6px 12px;
+  margin: 2px calc(100% - var(--doc-content-w, 100%)) 6px 12px;
 }
 
 /* floating table with an over-page row: the engine flows it so the row page-breaks */

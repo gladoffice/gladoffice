@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { rangeSlot } from '../dom-range'
+import { footnoteMarks } from '../pagination-measure'
 import type { BlockBox, RowCellBox, RowSplitPatch, TableRowBox } from '../pagination-types'
 import { tileBoxes } from './line-boxes'
 
@@ -68,9 +69,7 @@ export function applyRowNotes(
   rows: TableRowBox[],
   bands: Array<{ heightPx: number }>,
 ): void {
-  const refs = Array.from(
-    el.querySelectorAll('sup.doc-note-ref[data-note-kind="footnote"]'),
-  ).filter((ref) => !ref.closest('.page-gap, .page-float-host, .page-repeat-header'))
+  const refs = footnoteMarks(el)
   if (refs.length !== bands.length) return
   const trs = outerTableRows(el)
   refs.forEach((ref, i) => {

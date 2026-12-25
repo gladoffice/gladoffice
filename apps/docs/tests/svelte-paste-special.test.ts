@@ -119,6 +119,7 @@ it('Docs Paste Special double-click pastes the selected picture flavor', async (
     'data:image/png;base64,Yml0bWFw',
     'Image (pasted)',
     expect.any(Function),
+    { over: true },
   )
   expect(ui.editor.getText()).toBe('Original')
   expect(ui.onClose).toHaveBeenCalledOnce()

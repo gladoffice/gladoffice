@@ -693,6 +693,7 @@ function parseChartexPartXml(parsed: XNode[], partPath: string): ChartDisplay | 
     partPath,
     kind,
     ...(shape ? { layout: shape } : {}),
+    displayOnly: true,
     ...(title !== undefined ? { title } : {}),
     categories,
     series,

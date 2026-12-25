@@ -30,6 +30,11 @@ Replace/Replace All and undo. Enter and Shift+Enter use fresh search results eve
 before the debounce elapses. Changes to the document rescan the current query. Result clicks also flush pending
 scans so they cannot navigate positions from an older document.
 Large scans cancel when superseded or disposed. Closing clears owned decorations.
+Replace All is one transaction with a step a hit. What reads the changed places of a transaction
+asks `changedRanges` (`packages/docs-core/src/editor/carried-ranges.ts`), whose cost grows with the
+hits, not with their square as Tiptap's `getChangedRanges` does: 14,400 hits froze the page for a
+minute and a half (`Replace All with the last hit first maps no position`,
+`packages/docs-core/tests/carried-ranges.test.ts`).
 A regex search steps over whole characters: a zero-length or rejected match next to an
 emoji or a supplementary-plane character moves past the whole character, so the scan
 always ends, and whole word reads whole characters on both sides (`apps/docs/tests/find-replace.test.ts`:

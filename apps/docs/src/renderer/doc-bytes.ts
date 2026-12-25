@@ -2,21 +2,16 @@
 // Modified by GladOffice.
 // The save path, loaded with the first save or recovery copy (in `docs-text`, fetched while
 // idle after the open), out of Docs' first open (docs/spec/quality.md, Saves and opens off the page).
-import {
-  applyPageNumType,
-  applySectionSettings,
-  applyTitlePg,
-  applySectionStartType,
-  type SaveOptions,
-} from '@gladoffice/docx-engine'
+import type { SaveOptions } from '@gladoffice/docx-engine'
 import { pmDocToSavePlanInSteps, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { heldFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import { buildInkImages } from '@gladoffice/docs-core/editor/ink'
 import { EMPTY_PENDING_NUMBERING, infoToSave } from './doc-state'
-import { hfSaveOptions } from './hf-sections'
+import { saveSections } from '@gladoffice/docs-core/editor/section-save'
+import { sectionsInText } from '@gladoffice/docs-core/editor/sections-in-text'
+import { effectiveSectPr } from './effective-sect-pr'
 import { buildDocxOffThread } from './docx-build-off-thread'
 import { altChunkNumbering, pruneUnreferencedNumbering } from './numbering-actions'
-import { applySectPrRewrites, type SectPrRewrite } from './sectpr-rewrite'
 import { fileLifecycle } from './file-load'
 import type { FileActionContext } from './file-actions'
 
@@ -31,7 +26,8 @@ export async function buildDocBytes(
   if (lifecycle.docGeneration !== generation || ctx.editor?.isDestroyed) return null
   const { doc, editor } = ctx
   if (!doc || !editor) return null
-  const pmJson = editor.getJSON() as PmNode
+  const text = editor.state.doc
+  const pmJson = text.toJSON() as PmNode
   const { yieldToMain } = await import('@gladoffice/platform/yield-to-main')
   const plan = await pmDocToSavePlanInSteps(
     pmJson,
@@ -50,41 +46,18 @@ export async function buildDocBytes(
       ? buildInkImages(ctx.inkAnnotations, plan.saveBlockIndexByDocx)
       : undefined
   if (hasInk) await yieldToMain()
-  // page-setup edits for non-final sections: rewrite the sectPr inside their section-break paragraphs (the final section uses options.section)
-  let saveBlocks = plan.saveBlocks
-  const dirtySectionIdxs = [...new Set([...ctx.sectionsDirty, ...ctx.pgNumDirtySections])]
-  if (dirtySectionIdxs.length > 0) {
-    const rewrites = new Map<number, SectPrRewrite>()
-    for (const si of dirtySectionIdxs) {
-      const sec = ctx.sections[si]
-      if (!sec || si === ctx.sections.length - 1) continue
-      const blk = doc.parsed.blocks.find((b) => b.docxIndex === sec.lastBlockIndex)
-      if (!blk?.originalXml || !sec.sectPrXml) continue
-      let sectPr = applySectionSettings(sec.sectPrXml, sec.settings)
-      sectPr = applySectionStartType(sectPr, sec.startType)
-      sectPr = applyTitlePg(sectPr, sec.titlePg)
-      // touch w:pgNumType only when the page-number format was edited (avoids dropping unmodeled attrs like chapStyle)
-      if (ctx.pgNumDirtySections.includes(si)) {
-        sectPr = applyPageNumType(sectPr, sec.pageNumberFmt, sec.pageNumberStart)
-      }
-      rewrites.set(sec.lastBlockIndex, {
-        from: sec.sectPrXml,
-        to: sectPr,
-        originalXml: blk.originalXml,
-      })
-    }
-    saveBlocks = applySectPrRewrites(saveBlocks, plan.saveBlockIndexByDocx, rewrites)
-  }
-  const hfOptions = hfSaveOptions({
-    sections: ctx.sections,
-    edits: ctx.sectionHfEdits,
-    links: ctx.hfLinks,
-  })
+  // the last section's page setup goes in the options below
+  const { saveBlocks, options: sectionOptions } = saveSections(
+    sectionsInText(text, ctx.sections, doc.parsed),
+    { edits: ctx.sectionHfEdits, links: ctx.hfLinks },
+    plan,
+    doc.parsed.blocks,
+    (section) => effectiveSectPr(ctx, section),
+  )
   const saveOptions: SaveOptions = {
     section: ctx.sectionDirty && ctx.section ? ctx.section : undefined,
-    sectionStartType: ctx.trailingStartType ?? undefined,
     pgNumType: ctx.pgNumEdit ?? undefined,
-    ...hfOptions,
+    ...sectionOptions,
     numbering:
       ctx.numberingDirty || plan.materializedNumIds?.length
         ? altChunkNumbering(

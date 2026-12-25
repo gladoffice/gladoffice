@@ -12,8 +12,7 @@ import {
   type ParsedDocFull,
 } from '@gladoffice/docx-engine'
 import type { DocsOpenFile } from '../web/host'
-import { hfVariantsFromParsed } from './doc-state'
-import { trailingTitlePg } from '@gladoffice/docs-core/editor/hf-sections'
+import { hfDocStrips, trailingTitlePg } from '@gladoffice/docs-core/editor/hf-sections'
 import { parseBlankOffThread, parseDocxOffThread } from './parse-off-thread'
 import { withModel3d } from './model3d-open'
 import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
@@ -251,27 +250,12 @@ export async function loadFile(
     ctx.setSectionDirty(false)
     ctx.setPageColor(readPageColor(parsed))
     ctx.setPageColorDirty(false)
-    ctx.setHeader(
-      parsed.headerText || parsed.headerHasPageNumber || parsed.headerParas?.length
-        ? {
-            text: parsed.headerText ?? '',
-            pageNumber: parsed.headerHasPageNumber,
-            paras: parsed.headerParas ?? undefined,
-          }
-        : null,
-    )
+    const strips = hfDocStrips(parsed)
+    ctx.setHeader(strips.header)
     ctx.setHeaderDirty(false)
-    ctx.setFooter(
-      parsed.footerText || parsed.footerHasPageNumber || parsed.footerParas?.length
-        ? {
-            text: parsed.footerText ?? '',
-            pageNumber: parsed.footerHasPageNumber,
-            paras: parsed.footerParas ?? undefined,
-          }
-        : null,
-    )
+    ctx.setFooter(strips.footer)
     ctx.setFooterDirty(false)
-    ctx.setHfVariants(hfVariantsFromParsed(parsed))
+    ctx.setHfVariants(strips.variants)
     ctx.setHfVariantsDirty([])
     resetCrossDocEditState(ctx)
     ctx.setTitlePg(trailingTitlePg(parsed))
@@ -348,6 +332,14 @@ export async function loadFile(
     )
     return 'failed'
   }
+}
+
+/** Accept All, Reject All and their Undo: the document goes on from another of its sources. */
+export function showSource(ctx: FileActionContext, index: number): void {
+  const parsed = ctx.doc!.sources![index]!
+  ctx.editor!.storage.listNumbering.styles = parsed.styles
+  ctx.setDoc({ ...ctx.doc!, parsed })
+  ctx.setDocCss(docStyleCss(parsed))
 }
 
 /** A different document was loaded: work started for the previous one must not land. */

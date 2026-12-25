@@ -12,11 +12,17 @@ export function tracksEquations(xml: string): boolean {
   return /<w:(?:ins|del|moveFrom|moveTo)\s(?:[^>]*[^/>])?>/.test(around)
 }
 
-/** An inserted or moved-here paragraph mark: the paragraph did not exist before (Original view). */
-export function paraMarkInserted(pPr: XNode | undefined): RevisionInfo | undefined {
+/** The tracked insertion and deletion of a paragraph's mark, a move among them. */
+export function paraMarkChanges(pPr: XNode | undefined) {
+  const paraMarkIns = paraMarkChange(pPr, 'w:ins', 'w:moveTo')
+  const paraMarkDel = paraMarkChange(pPr, 'w:del', 'w:moveFrom')
+  return { ...(paraMarkIns && { paraMarkIns }), ...(paraMarkDel && { paraMarkDel }) }
+}
+
+function paraMarkChange(pPr: XNode | undefined, tag: string, move: string) {
   const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
-  const inserted = pRPr && findChild(pRPr, 'w:ins')
-  const el = inserted ?? (pRPr && findChild(pRPr, 'w:moveTo'))
+  const changed = pRPr && findChild(pRPr, tag)
+  const el = changed ?? (pRPr && findChild(pRPr, move))
   if (!el) return undefined
   const {
     'w:author': author = '',
@@ -30,8 +36,8 @@ export function paraMarkInserted(pPr: XNode | undefined): RevisionInfo | undefin
     ...(dateUtc ? { dateUtc } : {}),
     ...(id ? { id } : {}),
     // as a body paragraph's mark: it does not say which move it goes with
-    ...(inserted ? {} : { move: '' }),
-  }
+    ...(changed ? {} : { move: '' }),
+  } satisfies RevisionInfo
 }
 
 /**

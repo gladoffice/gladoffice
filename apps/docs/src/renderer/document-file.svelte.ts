@@ -11,6 +11,7 @@ import {
   loadFile as loadFileImpl,
   newFile as newFileImpl,
 } from './file-actions'
+import { showSource } from './file-load'
 import { initialMarkupMode } from '@gladoffice/docs-core/editor/revision-view'
 import type { DocsOpenFile } from '../web/host'
 import type { DocumentPanels } from './document-panels.svelte'
@@ -88,7 +89,6 @@ export function createDocumentFile(
     setSections,
     setSectionDirty,
     setSectionsDirty,
-    setTrailingStartType,
     setPageColor,
     setPageColorDirty,
     setHeader,
@@ -272,6 +272,8 @@ export function createDocumentFile(
         setStatus,
         setExportBusy,
         setDoc,
+        source: st.doc?.sources?.indexOf(st.doc.parsed) ?? 0,
+        setSource: (index) => showSource(fileCtxRef.current, index),
         setAiPanelKey,
         setDocCss,
         setDocLoading,
@@ -284,12 +286,10 @@ export function createDocumentFile(
         sectionDirty: st.sectionDirty,
         sections: st.sections,
         sectionsDirty: st.sectionsDirty,
-        trailingStartType: st.trailingStartType,
         setSection,
         setSections,
         setSectionDirty,
         setSectionsDirty,
-        setTrailingStartType,
         pageColor: st.pageColor,
         pageColorDirty: st.pageColorDirty,
         setPageColor,

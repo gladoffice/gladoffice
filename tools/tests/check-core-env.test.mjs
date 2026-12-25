@@ -57,6 +57,8 @@ test('reports a free browser global but not a local, a property, a type or a gua
         '}',
         'const p = globalThis.document?.body',
         'type T = typeof window',
+        'import { create, type Range } from "./ranges"',
+        'interface Added extends Range {}',
       ].join('\n'),
       { isCoreImport: () => true },
     ),

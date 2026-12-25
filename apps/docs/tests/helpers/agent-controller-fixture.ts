@@ -39,9 +39,9 @@ const PARAGRAPHS: JSONContent[] = ['Alpha source.', 'Beta source.', 'Manual area
   }),
 )
 
-/** `input`: the paragraphs to start from, or a docx of fixtures/docs to open */
+/** `input`: the paragraphs to start from, or a docx to open: its bytes, or its name in fixtures/docs */
 export async function fixture(
-  input: JSONContent[] | string = PARAGRAPHS,
+  input: JSONContent[] | string | Uint8Array = PARAGRAPHS,
   options: Partial<DocsAgentOptions> = {},
 ) {
   // an AI run never saves or exports the document
@@ -72,12 +72,16 @@ export async function fixture(
   controller.editor.setOptions({
     editorProps: { ...controller.editor.options.editorProps, handleScrollToSelection: () => true },
   })
-  if (typeof input === 'string') {
-    const docxBytes = new Uint8Array(
-      readFileSync(join(import.meta.dirname, '../../../../fixtures/docs', input)),
-    )
+  if (!Array.isArray(input)) {
+    const name = typeof input === 'string' ? input : 'test.docx'
+    const docxBytes =
+      typeof input === 'string'
+        ? new Uint8Array(
+            readFileSync(join(import.meta.dirname, '../../../../fixtures/docs', input)),
+          )
+        : input
     await controller.initializeDocument({
-      file: { id: input, name: input },
+      file: { id: name, name },
       docxBytes,
       parsed: await parseDocx(docxBytes),
     })

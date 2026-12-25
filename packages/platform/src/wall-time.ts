@@ -7,7 +7,13 @@ export const wallTime = (date: Date): string =>
   new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 19)
 
 /** now as Word writes `w:date`: the writer's clock, although it ends in `Z` */
-export const wordNow = (): string => `${wallTime(new Date())}Z`
+export const wordNow = (): string => wordTimes().date
+
+/** now as Word writes a comment's: that clock time, and the true time beside it */
+export const wordTimes = (): { date: string; dateUtc: string } => {
+  const now = new Date()
+  return { date: `${wallTime(now)}Z`, dateUtc: `${now.toISOString().slice(0, 19)}Z` }
+}
 
 /** the moment of a `w:date`: the true one (`dateUtc`) where Word wrote it, else that clock time */
 export const wordDate = (date: string, dateUtc?: string): Date =>

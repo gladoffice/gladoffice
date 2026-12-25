@@ -8,6 +8,7 @@
  */
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { EditorView } from '@tiptap/pm/view'
+import { collectHeadings, type HeadingStyles } from './headings'
 import { BlockIndex } from '../pagination-index'
 import type { BlockBox, PageSlice } from '../pagination-types'
 
@@ -46,15 +47,13 @@ export interface PageLayout {
 }
 
 /** structural targets in document order (bookmarks carry their name as label) */
-export function listGoToItems(doc: PmNode, target: GoToTarget): GoToItem[] {
+export function listGoToItems(doc: PmNode, target: GoToTarget, styles?: HeadingStyles): GoToItem[] {
+  if (target === 'heading')
+    return collectHeadings(doc, styles).map(({ pos, text }) => ({ pos, label: text.slice(0, 60) }))
   const items: GoToItem[] = []
   const seenComments = new Set<string>()
   doc.descendants((node, pos) => {
     switch (target) {
-      case 'heading':
-        if (node.type.name === 'docHeading')
-          items.push({ pos, label: node.textContent.slice(0, 60) })
-        return true
       case 'table':
         if (node.type.name === 'docTable') {
           items.push({ pos, label: node.textContent.slice(0, 60) })
