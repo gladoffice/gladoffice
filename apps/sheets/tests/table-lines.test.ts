@@ -207,6 +207,26 @@ describe('a name no column has any more is #REF! in the file after a deletion, w
     Sales: async () => void (f = await editWorkbook(client, withTable())),
     Regions: sessionTable,
   }
+  describe('Undo of the last column deletion saves a name the table never had as written', () => {
+    it.each(['Sales', 'Regions'] as const)('%s', async (table) => {
+      await opened[table]()
+      const reference = `${table}[Later]`
+      readsTable(reference)
+      const lost = ['SUM(#REF!)', 'SUM(#REF!)']
+      await deleteColumns(1, 1)
+      if (table === 'Regions') {
+        await deleteColumns(1, 1)
+        await f.command('univer.command.undo')
+      }
+      expect((await formulas()).file).toEqual(lost)
+      await f.command('univer.command.undo')
+      const back = `SUM(${reference})`
+      expect(await formulas()).toEqual({ grid: `=${back}`, file: [back, back] })
+      await f.command('univer.command.redo')
+      expect((await formulas()).file).toEqual(lost)
+    })
+  })
+
   it.each([
     ['Sales', 'renamed'],
     ['Sales', 'inserted'],

@@ -28,6 +28,7 @@ export interface LineMove {
   /// what a delete took out
   readonly fills: JournalBulkConstantFill[]
   readonly breaks: number[]
+  readonly cutTables: string[]
   readonly print: Partial<Record<'printArea' | 'printTitles', { had: string; left: string | null }>>
   /// anchors, chart references and the like by item: as they were, and as the move left them
   readonly shifted: Map<string, { readonly had: unknown; readonly left: unknown }>
@@ -366,7 +367,7 @@ export function recordStructuralOp(
   const back = undoing ? takeLineMove(journal) : undefined
   const gone: LineMove | undefined = undoing
     ? undefined
-    : { fills: [], breaks: [], print: {}, shifted: new Map() }
+    : { fills: [], breaks: [], cutTables: [], print: {}, shifted: new Map() }
   lineRecords.set(op, { gone, back })
   if (gone) journal.lineMoves.set(journal.step?.mutation ?? 0, gone)
   const movePosition = (position: number): number | null => {
