@@ -818,8 +818,9 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           if (left?.length) generated[name] = left
           else delete generated[name]
         }
-        // a control is written once, by the anchor (shellRoundHalves)
-        delete generated.sdtShell
+        // A grouped shell (partial open/close of a multi-block sdt) must be emitted
+        // exactly once, by the anchor (shellRoundHalves puts it round all halves).
+        if (generated.sdtShell?.group !== undefined) delete generated.sdtShell
       }
       pushBlock({
         kind: 'generated',
@@ -970,7 +971,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   }
   for (const run of halves) {
     const original = originalByIndex.get(run.idx)
-    if (original) shellRoundHalves(saveBlocks, run, saveBlockIndexByDocx.get(run.idx), original)
+    if (original?.sdtShell?.group !== undefined)
+      shellRoundHalves(saveBlocks, run, saveBlockIndexByDocx.get(run.idx), original)
   }
 
   const deletedCount = [...originalByIndex.keys()].filter((i) => !usedIndexes.has(i)).length
