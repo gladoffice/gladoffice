@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 #![allow(clippy::unwrap_used)]
 
 use std::collections::HashMap;
@@ -87,6 +89,13 @@ fn simple_table() {
     assert_eq!(
         to_english_localized_string(&t, &cell_reference),
         "SUBTOTAL(109,$A$2:$A$3)"
+    );
+
+    // GladOffice: the name alone is the data
+    let t = parser.parse("SUM(TBLINCOME)", &cell_reference);
+    assert_eq!(
+        to_english_localized_string(&t, &cell_reference),
+        "SUM($A$2:$G$3)"
     );
 
     // Cell A3 in 'Second Sheet'

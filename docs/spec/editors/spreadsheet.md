@@ -3546,7 +3546,7 @@ saves its drawing and undoes`;
     ranges are read. `[#This Row]` becomes the engine's own reference to a row, of a table as
     wide as the sheet, as the engine alone knows the row it computes for; in a row above or below
     the table's data it is `#VALUE!`.
-  - A table's name alone is its data (`ROWS(Items)`), also in a defined name. A variable
+  - A table's name alone is its data (`ROWS(Items)`), also in a defined name and in the headless engine. A variable
     of a `LET` or `LAMBDA` or a defined name goes before the table of that name.
   - A file may not have a column without its table (`[@Cost]`, `SUM([Cost])`). One typed inside a
     table gets the table's name. Elsewhere, and on a copied sheet, whose tables get their names in
