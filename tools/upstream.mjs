@@ -58,9 +58,23 @@ const STAND_INS = [
     /http:\/\/genspark\.ai\/office\/drawing\/2026\/main/g,
     'urn:gladoffice/drawing/original-picture',
   ],
+  [
+    /^packages\/xlsx-gateway\/src\/domain\/[^/]+\.ts$/,
+    /'\.\/workbook-dsl'/g,
+    "'../glad/workbook-dsl'",
+  ],
+  [
+    /^packages\/xlsx-gateway\/tests\//,
+    /'\.\.\/src\/domain\/workbook-dsl'/g,
+    "'../src/glad/workbook-dsl'",
+  ],
 ]
 /** The modules of upstream's whose place ours take there */
-const STOOD_IN = ['packages/pptx-render/src/build-chart.ts', 'packages/docx-engine/src/math.ts']
+const STOOD_IN = [
+  'packages/pptx-render/src/build-chart.ts',
+  'packages/docx-engine/src/math.ts',
+  'packages/xlsx-gateway/src/domain/workbook-dsl.ts',
+]
 const THEIR_ENTRY = new RegExp(`(\\.\\./(?:${OUR_ENTRY.join('|')})/src/)index\\.ts`, 'g')
 
 const UPSTREAM_BRANCH = 'refs/remotes/upstream/main'

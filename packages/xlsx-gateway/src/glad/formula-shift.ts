@@ -11,7 +11,7 @@ import {
   type RefPart,
   type ShiftSpec,
 } from '../domain/formula-shift'
-import type { StructuralOperation } from '../domain/workbook-dsl'
+import type { StructuralOperation } from './workbook-dsl'
 import {
   clampToGrid,
   sameSheetName,

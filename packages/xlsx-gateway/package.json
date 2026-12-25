@@ -6,6 +6,7 @@
   "type": "module",
   "description": "xlsx write gateway and workbook domain logic (OOXML patching, CSV import, workbook DSL, pivots, charts) shared by the sheets app and the gladoffice CLI; no Electron, no Univer",
   "exports": {
+    "./domain/workbook-dsl": "./src/glad/workbook-dsl.ts",
     "./*": "./src/*.ts"
   },
   "imports": {

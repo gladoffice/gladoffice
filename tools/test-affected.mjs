@@ -196,6 +196,8 @@ export const CONTRACT_SOURCES = [
   'packages/docs-core/src/ai/',
   'apps/sheets/src/renderer/ai/',
   'packages/xlsx-gateway/src/domain/workbook-dsl.ts',
+  'packages/xlsx-gateway/src/glad/workbook-dsl.ts',
+  'packages/xlsx-gateway/src/glad/dsl-',
   'packages/pptx-ops/',
   'packages/music-core/src/ops',
   'apps/svg/src/agent/',

@@ -19,7 +19,7 @@ import {
   type StyleColorInput,
   type LayoutOperation,
   type StructuralOperation,
-} from './workbook-dsl'
+} from '../glad/workbook-dsl'
 import { dedupeRows } from '../glad/dedupe'
 import {
   fillDisplayColor,

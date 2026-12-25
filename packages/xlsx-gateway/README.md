@@ -14,8 +14,8 @@ its Node functions through `#node`, which is `src/glad/node-browser.ts` in a bro
 
 - `readBasicWorkbook`, `inventoryXlsx`, `applyPlanToXlsx`, `applyCellEditsToXlsx` (`gateway/xlsx-gateway`).
 - `mutateXlsxFile`, `writeXlsxAtomically` (Node, the same file).
-- The workbook DSL (`domain/workbook-dsl.ts`, zod), `domain/in-memory-workbook.ts`,
-  `glad/csv-import.ts`.
+- The workbook DSL (`domain/workbook-dsl`, zod): the package's exports give `glad/workbook-dsl.ts`,
+  upstream's list of operations with ours in it. `domain/in-memory-workbook.ts`, `glad/csv-import.ts`.
 
 ## Layout
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Excel's own limits (docs/spec/editors/spreadsheet.md, Limits).
 import { describe, expect, it } from 'vitest'
-import { workbookOperationSchema } from '../src/domain/workbook-dsl'
-import { applyCfRules } from '../src/gateway/xlsx-cf'
+import { workbookOperationSchema } from '../src/glad/workbook-dsl'
+import { applyCfRules } from '../src/glad/cf-rules'
 import { applyDefinedNamesState } from '../src/gateway/xlsx-defined-names'
 import { validateSheetName } from '../src/gateway/xlsx-sheets'
 import { dedupeSheetName, joinLongTexts } from '../src/glad/excel-limits'

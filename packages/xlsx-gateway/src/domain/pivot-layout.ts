@@ -12,7 +12,7 @@ import {
   type PivotAggregation,
   type PivotShowDataAs,
 } from './pivot-value-modes'
-import type { AddPivotOperation } from './workbook-dsl'
+import type { AddPivotOperation } from '../glad/workbook-dsl'
 
 export type PivotScalar = string | number | boolean | null
 

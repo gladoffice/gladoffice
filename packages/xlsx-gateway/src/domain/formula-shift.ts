@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
 import { columnIndex, columnLabel } from './cell-address'
-import type { StructuralOperation } from './workbook-dsl'
+import type { StructuralOperation } from '../glad/workbook-dsl'
 import * as ours from '../glad/formula-shift'
 import { GLAD } from '../glad/switch'
 

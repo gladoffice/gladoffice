@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 4394          |
+| xlsx-gateway | `6f20ab6380`    | 3071          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
@@ -245,10 +245,18 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 "XML reader" below means that. Tests: `tests/xml-attribute-edits.test.ts`,
 `tests/workbook-parts.test.ts`, `tests/canonical-xml.test.ts`, `tests/package-xml-anchors.test.ts`.
 
-- `src/domain/workbook-dsl.ts`, `src/domain/in-memory-workbook.ts`, `src/domain/workbook.types.ts`,
-  `src/shared/edit-schemas.ts`: the ops of our app, CLI and MCP and their messages
-  (docs/spec/sheets-agent.md). `protect_sheet` takes no password and `add_image` no `placement`, which
-  nothing of ours carries out yet. Tests: apps/sheets/tests, packages/cli/tests/xlsx-dsl.test.ts.
+- `src/domain/workbook-dsl.ts`: `src/glad/workbook-dsl.ts` takes its place in `package.json`'s
+  `exports`, in packages/cli's `paths` and, by `vendorText`, in upstream's modules and tests. It gives
+  upstream's ops with our fields and limits and our own ops (`src/glad/dsl-schemas.ts`,
+  `dsl-expand.ts`, `dsl-labels.ts`, `copy-range.ts`), in a fixed order, as agents read the schema and
+  its errors in it (docs/spec/sheets-agent.md). `protect_sheet` takes no password and `add_image` no
+  `placement`, which nothing of ours carries out yet. In upstream's file stay `export`s, the messages
+  of its private cell and sheet-name rules, the sort's further keys and three calls of ours (copy
+  bounds, copy check, find and replace). An op upstream adds comes in with
+  its update; the list in the test fails until its place is chosen.
+  Tests: `tests/workbook-dsl-ours.test.ts`, apps/sheets/tests, packages/cli/tests/xlsx-dsl.test.ts.
+- `src/domain/in-memory-workbook.ts`, `src/domain/workbook.types.ts`, `src/shared/edit-schemas.ts`: the
+  same ops' plans, fields and messages. Tests: as above.
 - `src/domain/sort-range.ts`: more than one sort key; texts in the Region's order
   (`src/glad/text-order.ts`), and the comparator is exported for the grid's own Sort. Test:
   `tests/sort-range.test.ts`. The package list of `src/gateway/xlsx-gateway.ts` (`inventoryXlsx`) has a
@@ -285,7 +293,7 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `tests/table-headers.test.ts`.
 - `src/gateway/xlsx-sheet-clone.ts`: a copy's sparklines, linked text boxes and filtered charts read the
   copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
-- `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
+- `showDataAs` of a pivot op (`src/glad/dsl-schemas.ts`): only the modes `dataField@showDataAs` can hold
   (`src/glad/pivot-show-as.ts`); goes when upstream writes the others as Excel does.
 - `src/gateway/xlsx-structure.ts`: ours run instead of upstream's movers of references and ranged
   elements (`src/glad/structure.ts`), and the editor uses them too (`src/glad/move-references.ts`,
@@ -302,7 +310,7 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-gateway.ts` (`formulaXml`),
   `src/gateway/xlsx-cf.ts` (`element`), `src/gateway/xlsx-defined-names.ts`,
   `src/gateway/xlsx-pivot-add.ts` and `src/gateway/xlsx-pivot-expand.ts` (`longText`),
-  `src/shared/edit-schemas.ts` (chart texts), `src/domain/workbook-dsl.ts`: Excel's
+  `src/shared/edit-schemas.ts` (chart texts), `src/glad/dsl-schemas.ts`: Excel's
   limits (`src/glad/excel-limits.ts`). Test: `tests/excel-limits.test.ts`.
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-gateway.ts` (`replaceSheetName`): ours run instead of
   upstream's readers and writers of the sheet list, relationships and content types
@@ -346,7 +354,7 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   formulas for the cell Excel counts from (`src/glad/cf-rules.ts`, `src/glad/file-formats.ts`,
   `src/glad/format-origin.ts`).
   Test: `tests/file-formats.test.ts`.
-- `src/gateway/xlsx-dv.ts` (`prepareRule`), `src/domain/workbook-dsl.ts`: a list typed in Univer's
+- `src/gateway/xlsx-dv.ts` (`prepareRule`), `src/glad/dsl-schemas.ts`: a list typed in Univer's
   panel, which is JSON there, is written as Excel's own (`src/glad/dv-list.ts`), one of several
   choices for a cell too; `src/glad/repair-lists.ts`, called by `src/gateway/xlsx-gateway.ts` before its edits,
   mends the lists older versions wrote. Test: `apps/sheets/tests/validation-list-save.test.ts`.

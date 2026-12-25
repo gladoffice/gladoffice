@@ -200,7 +200,7 @@ laid out as printed, or, while the workbook still loads, the call answers "busy"
 
 ## Editor operations
 
-`propose_operations` takes the workbook DSL (`packages/xlsx-gateway/src/domain/workbook-dsl.ts`),
+`propose_operations` takes the workbook DSL (`packages/xlsx-gateway/src/glad/workbook-dsl.ts`),
 the one op catalog shared by the dock, the harness and the CLI (`gladoffice sheet apply`). An op
 added for the editor runs the editor's own command or store function, records what the save
 needs in the edit journal, and is one step of the run's undo. Ops the CLI cannot apply headless

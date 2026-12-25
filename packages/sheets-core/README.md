@@ -25,7 +25,7 @@ Icon sets and thresholds):
 - `defaultIconThresholds(iconSet)`: Excel's even percent split.
 
 The op schema and its threshold checks (`cfThresholdProblem`, `iconCount`) stay with the op
-catalog in `xlsx-gateway/src/domain/workbook-dsl.ts`.
+catalog in `xlsx-gateway` (`src/glad/cf-threshold.ts`).
 
 `@gladoffice/sheets-core/outline-subtotal` ([sheets-agent.md](../../docs/spec/sheets-agent.md),
 Headless editor ops), used by the editor's Data tools and `sheet apply`:
