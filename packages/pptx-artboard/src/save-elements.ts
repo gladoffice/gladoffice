@@ -34,7 +34,7 @@ import { canonical, fitsText, graphic, same, unlabelled } from './save-compare'
 import { boxesOf, hasEquation, keepXml, tidy } from './save-in-place'
 import type { PptxBase } from './save-slides'
 import { ownIds } from './shape-ids'
-import { dropParagraphEffects, unplayedParagraphs } from './triggers'
+import { moveParagraphEffects, unplayedParagraphs } from './triggers'
 
 /** Whether `xml` holds an embedded or linked object (a workbook, a Word document). */
 const hasObject = (xml: string): boolean => /<p:oleObj\b/.test(xml)
@@ -173,7 +173,7 @@ export function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElem
   return false
 }
 
-/** what the notice calls a paragraph that no effect of its list plays */
+/** what the notice calls a paragraph that no effect of its list plays, or perhaps another's */
 export const UNPLAYED = 'paragraph'
 
 /** The slide once shape `spid` keeps its XML, `now` instead of `was`: without the effects on
@@ -190,9 +190,10 @@ export function followShape(
   const slide = opened.deck.slides[index]!
   const timing = slide.bodySuffix
   const unplayed = (xml: string) => unplayedParagraphs(slide, spid, xml, animated)
-  if (unplayed(now) > unplayed(was))
+  const before = unplayed(was)
+  const sure = moveParagraphEffects(slide, spid, [was, now])
+  if (!sure || unplayed(now) > before)
     notice.push({ page: index, kind: 'animation-effect', element: UNPLAYED })
-  dropParagraphEffects(slide, spid, now)
   tidy(opened, index, was + (slide.bodySuffix === timing ? '' : timing))
 }
 

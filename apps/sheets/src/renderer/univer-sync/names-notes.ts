@@ -231,8 +231,16 @@ export function collectNoteStates(
       }
       // the line that names a thread is no name of a person: without it the note is still
       // that thread's, and the save says who wrote which words (threads.ts in the gateway)
-      const thread = fromFile.get(note.id ?? '')?.author
-      return { ...cell, author: thread?.startsWith('tc=') ? thread : '', text: note.note }
+      const own = fromFile.get(note.id ?? '')
+      const thread = own?.author
+      // a copied sheet's notes have new ids, so there an edited one cannot be told from a new one
+      const isNew = Boolean(note.id) && !own && fileId === sheetId
+      return {
+        ...cell,
+        author: thread?.startsWith('tc=') ? thread : '',
+        text: note.note,
+        ...(isNew && { isNew }),
+      }
     })
     noteStates.push({ sheetId, notes })
   }

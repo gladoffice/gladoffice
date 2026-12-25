@@ -14,7 +14,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { readAudioFolder, writeAudioEntries } from './audio-folder'
 import { unzipAudioPackage } from './audio-package'
 import { PlatformError } from './errors'
-import { isLeftover, writeAll, writeOrder, type FolderWrite } from './folder-writes'
+import * as saving from './folder-writes'
 import { sameBytes } from './same-bytes'
 import { unzipCapped } from './unzip-capped'
 import { assertWritableTarget } from './write-guard'
@@ -353,7 +353,7 @@ interface Found {
 }
 
 interface Plan {
-  writes: FolderWrite[]
+  writes: saving.FolderWrite[]
   /** the folders the writes make, parents first */
   made: string[]
   /** the owned files the document no longer has, by the paths the folder spells */
@@ -361,6 +361,7 @@ interface Plan {
   /** the folders that held them, deepest first: removed when they are left empty */
   emptied: string[]
   entries: PackageFiles
+  note: string
 }
 
 /** A name as every volume may compare it, in the platform and the CLI alike (`foldName`). */
@@ -385,13 +386,14 @@ async function previousOwner(
   listing: PackageListing,
   mimetype: string | undefined,
   format: PackageFormat | undefined,
+  left: ReadonlySet<string>,
 ): Promise<(path: string) => boolean> {
   const none = () => false
   if (!format || !mimetype || !listing.names.includes('mimetype')) return none
   try {
     const own = await listing.read('mimetype')
     if (own.length > MIMETYPE_MAX || new TextDecoder().decode(own).trim() !== mimetype) return none
-    const listed = await format.listedEntries(listing)
+    const listed = await saving.listedDespite(left, format, listing)
     return listed ? (path) => listed.has(path) : none
   } catch (error) {
     if (error instanceof PackageOverLimits) return none
@@ -510,28 +512,30 @@ async function planWrite(
   // file the format reads held to the limit by its listed size before it is read; a package
   // its reader would refuse by the owned files' listed sizes owns nothing. A file beside it
   // is never read nor held to the limits.
-  const listedSize = async (path: string) => {
+  const size = async (path: string) => {
     const found = listed.get(path)
     return (found && (await sizeOf(path, found))) ?? 0
   }
   const read = async (path: string) => {
-    if ((await listedSize(path)) > limits.entry) throw tooLarge(path, limits)
+    if ((await size(path)) > limits.entry) throw tooLarge(path, limits)
     return readListed(path)
   }
-  const size = listedSize
-  let owns = await previousOwner({ names: [...listed.keys()], read, size }, mimetype, format)
-  const owned = [...listed.keys()].filter(owns)
+  const names = [...listed.keys()]
+  const { left, note } = await saving.stoppedSave(names, readListed)
+  let owns = await previousOwner({ names, read, size }, mimetype, format, left)
+  const owned = names.filter(owns)
   let held = 0
   let readable = entryCount(owned) <= limits.count
   for (const path of owned) {
-    const size = await listedSize(path)
-    held += size
-    if (size > limits.entry || held > limits.total) readable = false
+    const bytes = await size(path)
+    held += bytes
+    if (bytes > limits.entry || held > limits.total) readable = false
   }
-  if (!readable) owns = () => false
-  const plan: Plan = { writes: [], made: [], removals: [], emptied: [], entries: new Map() }
+  const manifest = readable ? owns : () => false
+  owns = (path) => left.has(path) || manifest(path)
+  const plan: Plan = { writes: [], made: [], removals: [], emptied: [], entries: new Map(), note }
   let total = 0
-  for (const path of writeOrder(files.keys())) {
+  for (const path of saving.writeOrder(files.keys())) {
     const bytes = files.get(path)!
     const parts = path.split('/')
     const name = parts.pop()!
@@ -562,15 +566,12 @@ async function planWrite(
       // a file the previous package does not list is never written over nor made the
       // package's, even with the same bytes (the CLI's rule too), but for what a stopped save left
       if (!owns(path)) {
-        const size = await sizeOf(path, found)
-        const left = await isLeftover(path, size, out, () => readListed(path, size))
-        if (!left) {
+        const now = await sizeOf(path, found)
+        if (!(await saving.isLeftover(path, now, out, () => readListed(path, now)))) {
           // a leftover page makes the old package unreadable, so it owns nothing: name that
           // file, not the first one of the package's own
-          const reason =
-            !owned.length && listed.has('mimetype')
-              ? await format?.refuses({ names: [...listed.keys()], read, size: listedSize })
-              : undefined
+          const unread = !owned.length && listed.has('mimetype')
+          const reason = unread && (await format?.refuses({ names, read, size }))
           throw reason ? refusedAsLeft(reason) : notInPlace(path)
         }
       }
@@ -700,7 +701,8 @@ async function carryOut(
     })
     await folder?.remove(baseName(path), kind)
   }
-  await writeAll({ read, create, write, remove }, plan.writes, plan.made, plan.removals)
+  const files = { read, create, write, remove }
+  await saving.writeAll(files, plan.writes, plan.made, plan.removals, plan.note)
   // the save is whole by now: a folder another program has open stays
   for (const path of plan.emptied) await remove(path, 'directory').catch(() => {})
   const removed = [...plan.removals, ...plan.emptied]

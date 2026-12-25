@@ -497,6 +497,8 @@ export const cs = {
   appSortedCustom: 'Seřazeno podle vašich vlastních úrovní.',
   appDedupeNeedsFullLoad:
     'Odstranění duplicit vyžaduje režim úplného načtení — tento sešit je příliš velký a načítá se po částech.',
+  appCellPicturesNoMove:
+    'Tato akce přesouvá jen hodnoty a obrázky umístěné v buňkách by se ztratily. Vyberte oblast bez nich.',
   appDedupeSelectRows: 'Nejprve vyberte řádky, ve kterých se mají hledat duplicity.',
   appNoDuplicates: 'Ve výběru nebyly nalezeny žádné duplicitní řádky.',
   appDuplicatesRemoved: 'Odstraněno duplicitních řádků: {count}.',

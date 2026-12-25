@@ -64,5 +64,7 @@ it('a glyph without text reads as its code in a Mac or a Windows font, above ASC
     true,
   ]);
   expect([readsAsCode('’', 0x92), readsAsCode('’', 0xd5)]).toEqual([true, true]);
+  // glyph 432 of a composite font, not the degree sign's code 176
+  expect(readsAsCode('°', 432)).toBe(false);
   expect([readsAsCode('é', 0x43), readsAsCode('र्थी', 0x8e)]).toEqual([false, false]);
 });

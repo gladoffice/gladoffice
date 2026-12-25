@@ -3,8 +3,9 @@
  * The writes of a package-folder save, the app's and the CLI's (docs/spec/gladdoc.md, Package
  * folders, Write): all of them, or the folder as it was.
  */
-import { HASH_NAMED } from './package-entries'
+import { HASH_NAMED, type PackageFormat, type PackageListing } from './package-entries'
 import { sameBytes } from './same-bytes'
+import { sha256Hex } from './sha256'
 
 /** the manifests a package's reader starts from: written after every file they name */
 const MANIFESTS = ['document.json', 'workbook.json']
@@ -20,6 +21,55 @@ const isMedium = (path: string) => path.startsWith('media/')
 
 /** a copy a save writes beside a file it replaces: a dot-file, so no reader lists it */
 export const STAGED_COPY = '.gladoffice-save-'
+
+/** what a running save writes under plain names, `<sha256> <path>` a line, and last the time it was
+ * written, anew each minute; gone once the save ends */
+export const SAVE_NOTE = '.gladoffice-save'
+const RENEWED = 60_000
+/** a note no older is a running save's: its files are not touched. Ten times `RENEWED`, as one
+ * large file on a slow drive holds up the next note */
+const STOPPED = 10 * RENEWED
+
+/** What a save that stopped left: the files its old note names that still hold the bytes it wrote. */
+export interface StoppedSave {
+  left: ReadonlySet<string>
+  note: string
+}
+
+/**
+ * The files of `names` a stopped save left. By their bytes, never by path alone: a file someone
+ * put or changed there is theirs, and stays. An empty one is a browser's, made before its bytes.
+ */
+export async function stoppedSave(
+  names: Iterable<string>,
+  read: (path: string) => Promise<Uint8Array>,
+): Promise<StoppedSave> {
+  const quietly = (path: string) => read(path).catch(() => undefined)
+  const bytes = await quietly(SAVE_NOTE)
+  const note = bytes ? new TextDecoder().decode(bytes) : ''
+  const lines = new Set(note.split('\n').filter(Boolean))
+  const written = Number([...lines].at(-1))
+  const old = Date.now() - written > STOPPED
+  const noted = new Set(old ? [...lines].map((line) => line.slice(65)) : [])
+  const left = new Set<string>()
+  for (const path of names) {
+    if (!noted.has(path)) continue
+    const now = await quietly(path)
+    if (now && (!now.length || lines.has(`${sha256Hex(now)} ${path}`))) left.add(path)
+  }
+  return { left, note }
+}
+
+/** What the previous manifest lists; an unlisted page a stopped save left can keep its reader from it. */
+export const listedDespite = async (
+  left: ReadonlySet<string>,
+  format: PackageFormat,
+  listing: PackageListing,
+): Promise<ReadonlySet<string> | null> =>
+  (await format.listedEntries(listing)) ??
+  (left.size
+    ? format.listedEntries({ ...listing, names: listing.names.filter((name) => !left.has(name)) })
+    : null)
 
 export interface FolderWrite {
   path: string
@@ -59,7 +109,8 @@ const isGone = ({ name, code }: { name?: string; code?: string }) =>
  * A failure (a full disk, a file another program holds) puts the replaced and removed files back
  * and takes away the new ones and the folders `made` for them (parents first): left there, the
  * folder's old manifest would not list them, and every later save would refuse them as someone
- * else's. The last change is put back first and a manifest last, and the first that fails ends it:
+ * else's. A crash cannot do that, so the save's note names them until it ends (`stoppedSave`;
+ * `before` is the note found, kept while its files are). The last change is put back first and a manifest last, and the first that fails ends it:
  * until then the new manifest is there, and so is every file it names.
  */
 export async function writeAll(
@@ -67,6 +118,7 @@ export async function writeAll(
   writes: readonly FolderWrite[],
   made: readonly string[],
   removals: readonly string[],
+  before = '',
 ): Promise<void> {
   const fresh = writes.filter((w) => w.fresh)
   const replacing = writes.filter((w) => !w.fresh)
@@ -82,18 +134,33 @@ export async function writeAll(
     } catch (error) {
       if (!isGone(error as object)) throw error
     }
+  const plain = writes.filter(({ path }) => !HASH_NAMED.test(path))
+  const noted = before !== '' || plain.some((w) => w.fresh)
+  const lines = noted ? plain.map(({ path, bytes }) => `${sha256Hex(bytes)} ${path}\n`) : []
   const created: string[] = []
   /** noted before each change: a network drive can make one and still report a failure */
   const touched: string[] = []
   let copied = 0
+  let renewed = -Infinity
+  const renewNote = async () => {
+    const now = Date.now()
+    if (!noted || now - renewed < RENEWED) return
+    await files.write(SAVE_NOTE, new TextEncoder().encode(`${before}${lines.join('')}${now}\n`))
+    renewed = now
+  }
   try {
+    await renewNote()
     for (const { path, bytes } of fresh) {
+      await renewNote()
       await files.create(path, bytes)
       created.push(path)
     }
-    for (; copied < copies.length; copied++)
+    for (; copied < copies.length; copied++) {
+      await renewNote()
       await files.write(copies[copied]!, replacing[copied]!.bytes)
+    }
     for (const [i, { path, bytes }] of replacing.entries()) {
+      await renewNote()
       await files.remove(copies[i]!, 'file')
       touched.push(path)
       await files.write(path, bytes)
@@ -115,13 +182,20 @@ export async function writeAll(
       } catch {
         // the new files stay: the new texts still there name them
         const value = `${(error as Error).message} ("${path}" could not be put back: the folder may hold files of both versions)`
-        // defined, not set: a browser's DOMException has only a getter
-        throw Object.defineProperty(error as Error, 'message', { value })
+        // defined, not set: a browser's DOMException has only getters; by its own name (a full
+        // disk, a missing folder) the app would say only that (`diskFault`)
+        throw Object.defineProperties(error as Error, {
+          message: { value },
+          name: { value: 'FolderNotPutBack' },
+        })
       }
     }
     for (const path of created) await quiet(files.remove(path, 'file'))
     for (const path of [...made].reverse()) await quiet(files.remove(path, 'directory'))
+    if (before) await quiet(files.write(SAVE_NOTE, new TextEncoder().encode(before)))
+    else if (noted) await quiet(files.remove(SAVE_NOTE, 'file'))
     throw error
   }
+  if (noted) await quiet(files.remove(SAVE_NOTE, 'file'))
   for (const path of removals.filter(isMedium)) await quiet(files.remove(path, 'file'))
 }

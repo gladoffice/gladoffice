@@ -1740,9 +1740,16 @@ where it is when lines under it are hidden`). A print area of hidden cells alone
       seconds for the charts, pictures and shapes (15 for a picture's bytes) and then go on
       without the ones still missing. The status after the print or export says so, as do the
       notice of an agent's export and the text of the AI's render; until 2026-12-24 nothing did.
-      One outside the print area is not counted. Acceptance (unit,
+      One outside the print area is not counted. Print and Export PDF ask for the sheet's
+      objects to be put in again and wait for that install, however many it brings; a sheet
+      whose objects were never put in, as in a workbook just opened for a conversion, gets 15
+      seconds instead of 3. From 2026-12-24 to 2026-12-25 such a sheet was not waited for, and
+      the CLI's PDF had no chart. Acceptance (unit,
       `apps/sheets/tests/ribbon-layout-page-setup.test.ts`): `a chart that is not ready is said
-to be missing from Print and Export PDF, unless it is outside the print area`.
+to be missing from Print and Export PDF, unless it is outside the print area`, `a print waits
+for the install it asked for: the first one, one that comes after charts were there, and one
+that brings none`; (`packages/cli/tests/office-export.test.ts`): `an Excel PDF has the charts of
+every sheet and no notice`.
     - **Paper of a sheet that names none.** A sheet whose file has no paper size, and none
       chosen on Page Layout › Size, uses the Region's paper (Letter or A4; shell.md, Region) in
       Print, Export PDF, the AI's printed render and Page Break Preview; it was always A4 until
@@ -1923,7 +1930,14 @@ user's reach the print, but not with fit to pages`.
   by a function, as in `ROWS(F2#)`, stays an ordinary formula. The text does not always tell
   (`=B2:B5*2`, `=Price*2`, `=Items[Cost]`), so the editor also says which written formulas fill
   more cells than their own, or would if nothing stood in the way (`spills` of a cell edit,
-  `spillFinder` in `save-actions.ts`); the CLI has only the text. Acceptance
+  `spillFinder` in `save-actions.ts`); the CLI has only the text. It saves such a formula as it
+  is written, an ordinary one, and names its cell in the warning `formula_fills_one_cell` when the
+  text tells for sure (`fillsUnmarked`: `=B2:B5*2`, `=ROUND(B2:B5,1)`, not a name or a table's
+  column). It does not mark it by itself: the unmarked form is how a workbook asks for one value.
+  Acceptance (`packages/xlsx-gateway/tests/glad/spill-rule.test.ts`)
+  `a formula that fills more cells without a spilling function is told, one value never`;
+  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved
+as it was and named, as Excel shows one value of it`. Acceptance
   (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`;
@@ -2755,6 +2769,27 @@ deleted with their rows are whole again after Undo`; in
   Acceptance: `a picture in a cell: …` and `a picture in a cell, …: the screen and the save have
 it where the cell is` in `undo-delete-save.test.ts`.
 
+  **Added objects.** The charts, pictures and sparklines made in the session are kept where they
+  stand now: every insert, delete, cut and drag of lines moves them and what they read. Each
+  operation on lines leaves one record of its mutation (`lineMoves`; Undo and Redo run the same
+  mutations), with every item as it was and as the operation left it. Undo takes the last record
+  of its step: what is still as it was left gets its old state back, the rest only moves.
+  Whether an insert and its delete cancelled each other in the save's list does not matter. The
+  records of cuts and sorts go by their operation. A sparkline whose cells are gone stays in the
+  list for the Undo; `toSaveSparklineAdds` gives the screen and the save those that have cells, on
+  the sheet these were cut to. A sort leaves sparklines in their cells, as the save does with the
+  file's, and they draw the rows that are beside them now. Acceptance: `added-objects-random.test.ts`.
+
+  **Drawings in cells.** The file's sparklines and pictures in cells are drawn where the session's
+  moves put them, by the functions the save uses (`fileSparklinesNow`, `cellImagesNow`); a copied
+  sheet shows those of its source and reads its own cells. Not yet: a sparkline of the file whose
+  cell is cut to another sheet goes, and a copied sheet lacks the sparklines added to its source.
+  What writes values into other cells cannot take a picture along, so the assistant's, the CLI's and
+  MCP's `sortRange`, `moveRange` and `removeDuplicates`, and Data › Remove Duplicates, are refused over such a cell, however few cells the
+  range has; the grid's own Sort and a cut move it. A cell with a formula, such as one that shows
+  `#SPILL!`, makes what it shows again and does not count. Acceptance: `cell-drawings.test.ts` (Sheets),
+  `xlsx-cell-pictures.test.ts` (CLI).
+
   Copies that stay, and why:
 
   | Copy                                                                                          | Why it stays                                                                                                                                                                                     |
@@ -2783,7 +2818,7 @@ it where the cell is` in `undo-delete-save.test.ts`.
   back after the mutations, so it stands over what they calculate on the way. The commands of
   the grid's own menu that change a filter (filter commands, inserted and deleted rows and
   columns, a moved block, a deleted sheet) are read the same way where they run
-  (`app/sheet-listeners.ts`), and a paste where the clipboard has been read
+  (`app/command-gates.ts`), and a paste where the clipboard has been read
   (`clipboard-anchor-tile.ts`). What was not changed is not in the step: a zoom, Show Formulas
   and Headings are display preferences and no steps, and outlive the Undo of the print setting
   before them; hidden rows that only moved with inserted or deleted ones are left to the
@@ -3092,7 +3127,9 @@ saves its drawing and undoes`;
   their fonts, box sizes and which are always shown stay. A new or edited note is written as
   plain text, a new one in a default box; an edited one keeps its box, and the other notes stay
   as they were (`an edited note is saved with its new text and leaves the other one as it was`,
-  `a new note leaves the others as they were and gets a box of its own`). A note that a
+  `a new note leaves the others as they were and gets a box of its own`,
+  `a new note in a deleted one’s cell has a box of its own, an edited one keeps its box`: the grid's
+  note id tells the two apart). A note that a
   sort takes to another cell in the same save keeps its fonts and its box with the picture in it
   (`a note a sort moved keeps its fonts and its box beside an edited one, and a copy has none`,
   `a picture goes with its note when a sort moves it, and a new note in its cell has none`). The CLI
@@ -3126,7 +3163,11 @@ saves its drawing and undoes`;
   `a thread and its replies follow the cell of its note`,
   `notes that only moved keep their fonts, their box and that they are shown`,
   `a removed note goes with its box and leaves the other one as it was`.
-- **Filters.** The grid shows a filter's values and conditions. A criterion of the file it has no
+- **Filters.** Criteria that go with their columns, as beside an inserted one, hide the rows they
+  hid; the rows are not filtered anew, which hid every row not yet loaded. Acceptance
+  (`filter-loading-live.test.ts`):
+  `a column inserted in a filtered sheet that is still loading hides no other rows, nor does its Undo`.
+  The grid shows a filter's values and conditions. A criterion of the file it has no
   form for (date groups, top 10, dynamic, colour and icon ones) stays in the grid's filter as the file
   writes it, with its column. Setting or clearing that column's filter, clearing the whole filter or
   taking it off removes it, and Undo brings it back; until then every save writes it. The filter
@@ -3263,7 +3304,9 @@ saves its drawing and undoes`;
   whole rows dragged past it, in it or with it, and Undo puts it back: Univer cut one row too many
   or left it where it was, and took rows deleted on another sheet from the tables of the open one.
   Acceptance (`table-lines.test.ts`):
-  `tables stand on the screen where the file has them, and are back with Undo`.
+  `tables stand on the screen where the file has them, and are back with Undo` (columns deleted
+  while another sheet is open too), `a table made in this session goes from the screen without`
+  its header row or all its rows of data.
   A save writes `#REF!` for a reference to a deleted column of a table, or to a table of the
   session that went with its header row, in cells, calculated columns and names, as Excel does,
   which repairs a file that names what is not there. The CLI writes the same. The grid shows the
@@ -3413,7 +3456,7 @@ saves its drawing and undoes`;
   grid has the value the file gave it and no formula, so Univer neither reads nor computes it,
   and what reads the cell reads that value. Held are array formulas with their results, external
   workbooks, functions the engine lacks or that depend on the locale, outside sources, a range
-  from one table reference to another (Table references below), formulas that would take too long,
+  from one whole table column to another (Table references below), formulas that would take too long,
   and what is not certain: holding too much is acceptable, a wrong value is not. An error Excel computed is a value too; `#NAME?` and an empty text are none. A workbook too
   large to compute here holds every formula.
   - One gate decides (`holdFormulas` in `univer-sync/lazy-window.ts`), for every cell that is read
@@ -3451,8 +3494,8 @@ saves its drawing and undoes`;
     that was parsed before computes another value.
   - Every formula is read and run in a guard of its own (`formula-guard.ts`): Univer ends the
     calculation of the whole workbook at the first one that throws. A formula of the file that
-    throws, or is too deep for the browser's stack, is held to its value until the engine gets
-    through it; one typed here, or without a value, is `#VALUE!` on the screen and has no value in
+    throws, or is too deep for the browser's stack, is held to the value the file has for it,
+    also when it was computed here before, until the engine gets through it; one typed here, or without a value, is `#VALUE!` on the screen and has no value in
     the file.
   - Defined names are computed (`=B2*TaxRate`), by what they stand for: a name is held only if its
     definition is, or if Univer cannot have it: a name several sheets define for themselves, a
@@ -3476,7 +3519,9 @@ saves its drawing and undoes`;
     we have no other, and the saved file asks Excel to calculate everything when it opens it
     (`fullCalcOnLoad`). After the first edit of a workbook with such values the status bar says
     so once, with the places of the first ten (`appHeldValues`), and again when one more is held
-    because it threw.
+    because it threw. Sort, Remove Duplicates and the assistant's Convert to Values take such
+    values as they are; after an edit the status bar, or the answer to the assistant, names those
+    in the range (`apps/sheets/tests/held-range-ops.test.ts`).
   - A save sends where the held cells stand, and they keep their `<v>`; an array keeps its
     `ref` and its results. With a value written among them it does not: Excel finds such an
     array blocked, and would take the written value for one of its results. In a workbook too
@@ -3509,8 +3554,10 @@ saves its drawing and undoes`;
     `leaves a held formula its value, and a held array its results and extent`;
     (`apps/sheets/tests/formula-gate-live.test.ts`, `a formula that throws`)
     `stops no other: held to the value of the file, or an error without one`,
+    `has the value of the file again, also after it was computed here`,
     `is one too deep for the stack`;
     (the same file)
+    `a formula over whole columns of a sheet is right after the sheet is renamed`,
     `LET and LAMBDA are right at every step, from the file and typed`,
     `a sum over sheets keeps its value, whatever sheet comes between`,
     `a formula of a copied sheet that names a table keeps its value, and says so`;
@@ -3539,8 +3586,8 @@ saves its drawing and undoes`;
     ranges are read. `[#This Row]` becomes the engine's own reference to a row, of a table as
     wide as the sheet, as the engine alone knows the row it computes for; in a row above or below
     the table's data it is `#VALUE!`.
-  - A table's name alone is its data (`ROWS(Items)`), also in a defined name. A variable
-    of a `LET` or a defined name goes before the table of that name.
+  - A table's name alone is its data (`ROWS(Items)`), also in a defined name and in the headless engine. A variable
+    of a `LET` or `LAMBDA` or a defined name goes before the table of that name.
   - A file may not have a column without its table (`[@Cost]`, `SUM([Cost])`). One typed inside a
     table gets the table's name. Elsewhere, and on a copied sheet, whose tables get their names in
     the save, the formula is entered as text, so that nothing typed is lost, and a message says so;
@@ -3551,17 +3598,27 @@ saves its drawing and undoes`;
     headers below).
   - `[@Cost]` as a person types it is stored as `[[#This Row],[Cost]]`, the only form a file
     may have.
-  - Not computed: a range from one table reference to another
-    (`SUM(Items[[#Headers],[Cost]]:[@Cost])`, a running total), which Univer cannot read; one of
-    the file is held, one typed here shows an error and is right in Excel.
+  - A range from one cell of a table to another is read
+    (`SUM(Items[[#Headers],[Cost]]:Items[[#This Row],[Cost]])`, a running total): Univer joins no
+    row to a cell, so an end in `[#This Row]` becomes `INDEX(column,ROW()-n)`. Univer cannot join that
+    either in a table with one row: a formula of the file is held to its value while the table has
+    one. Not computed is one
+    between references of several cells (`Items[a]:Items[b]`, which Excel writes
+    `Items[[a]:[b]]`); one of the file is held, one typed here shows an error and is right in
+    Excel.
     In a copied sheet the formulas that name a table are held until the file is opened again.
     Acceptance (`apps/sheets/tests/table-references.test.ts`; each begins `table references`):
     `and names spelled like a function are computed at every step, and keep their text`,
     `of one row read the row of their formula, also after rows and columns were added`,
+    `make a running total, from the file and typed, from the header or down to the totals`,
+    `leave a running total of the file its value while its table has one row, and compute it again after`,
     `may be a table alone, or a column alone inside of the table`,
     `without a table are text outside one and on a copied sheet, and a defined name goes before a table`,
     `follow a renamed column, a renamed sheet and a table dragged whole`,
     `to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo`,
+    `to a table made here and deleted by the assistant are #REF! in the file, its name alone too`,
+    `to a table made here and deleted with its rows are #REF! in the file, its name alone too`,
+    `to a column deleted on a copied sheet are #REF! in the file`,
     `of a workbook calculated by hand wait for Calculate Now`,
     `to a table made here are computed, in a workbook without a name too`;
     (`packages/xlsx-gateway/tests/table-references.test.ts`)
@@ -3610,10 +3667,10 @@ saves its drawing and undoes`;
   criterion `"="` is met only by a cell without a content, `""` by both. An exact `VLOOKUP` or
   `HLOOKUP` of an empty cell looks for 0, and finds neither an empty cell nor a `""`; an empty cell
   as the result of one is 0. The headless engine agrees (`vendor/ironcalc_base`,
-  `test_gladoffice_functions.rs`), and counts a text or logical value written into `SUM` as a constant,
-  a comparison or a join (`SUM("3",5)` is 8). Left: the headless `SUM` skips one that a function
-  gives (`SUM(LEFT("3",1),5)` is 5, in the grid 8), its `MAX` and `PRODUCT` skip every one, and the
-  grid's `SUM` skips a comparison (`SUM(B2>5,5)`).
+  `test_gladoffice_functions.rs`), and counts a text or logical value written into `SUM`, `PRODUCT`,
+  `MIN` or `MAX` as a constant, a comparison or a join, or given by a function (`SUM("3",5)` and
+  `SUM(LEFT("3",1),5)` are 8). Left: it skips one given by `IF`, `IFERROR`, `INDEX` and the others that
+  can give a cell, and the grid's `SUM` skips a comparison (`SUM(B2>5,5)`).
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured

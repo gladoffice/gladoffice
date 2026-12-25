@@ -8,6 +8,7 @@
  * the wording of a codec's typed error.
  */
 import {
+  chmodSync,
   closeSync,
   constants as fsConstants,
   existsSync,
@@ -34,7 +35,14 @@ import {
   type ListedName,
   type PackageFormat,
 } from '@gladoffice/platform/package-entries'
-import { isLeftover, writeAll, writeOrder } from '@gladoffice/platform/folder-writes'
+import {
+  isLeftover,
+  listedDespite,
+  SAVE_NOTE,
+  stoppedSave,
+  writeAll,
+  writeOrder,
+} from '@gladoffice/platform/folder-writes'
 import type { FolderFiles, FolderWrite } from '@gladoffice/platform/folder-writes'
 import {
   assertSameKind,
@@ -450,17 +458,16 @@ function assertNoLink(dir: string, name: string): void {
 
 /**
  * Remove `dir` and its parents up to `root` while they are empty: never recursive. A folder
- * that is not empty is left without an error, never tried; one that is empty but cannot be
- * removed fails the save, named: the save counted it gone (`finalListing`).
+ * that is not empty is left without an error, never tried. One that is empty but cannot be
+ * removed stays, named on stderr: every file is saved by then.
  */
 function pruneEmpty(folders: Iterable<string>, root: string): void {
-  const failed = (folder: string, error: unknown, what: string) =>
-    new CliError(
-      EXIT.file,
-      `${folder}: the folder the save emptied could not be ${what} (${(error as NodeJS.ErrnoException).code ?? 'error'})`,
-      undefined,
-      { reason: 'conversion_failed', suggestion: 'check the folder permissions, then save again' },
+  const stays = (folder: string, error: unknown, what: string) => {
+    const code = (error as NodeJS.ErrnoException).code ?? 'error'
+    process.stderr.write(
+      `gladoffice: ${folder}: the folder the save emptied could not be ${what} (${code}); it stays\n`,
     )
+  }
   const inside = (dir: string) => dir.length > root.length && dir.startsWith(root + sep)
   // each folder looked at once, deepest first, after everything below it was
   const pending = new Set([...folders].filter(inside))
@@ -468,22 +475,23 @@ function pruneEmpty(folders: Iterable<string>, root: string): void {
     const dir = [...pending].reduce((a, b) => (b.length > a.length ? b : a))
     pending.delete(dir)
     // only a folder seen empty is removed: one that is not (the plan kept it, or something
-    // appeared in it) is left alone, whatever its parent's permissions; one that cannot be
-    // listed fails the save, named
+    // appeared in it) is left alone, whatever its parent's permissions
     let left: string[]
     try {
       left = readdirSync(dir)
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue
-      throw failed(dir, error, 'listed')
+      stays(dir, error, 'listed')
+      continue
     }
     if (left.length) continue
     try {
       rmdirSync(dir)
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code
-      if (code === 'ENOTEMPTY' || code === 'EEXIST' || code === 'ENOENT') continue
-      throw failed(dir, error, 'removed')
+      if (code !== 'ENOTEMPTY' && code !== 'EEXIST' && code !== 'ENOENT')
+        stays(dir, error, 'removed')
+      continue
     }
     if (inside(dirname(dir))) pending.add(dirname(dir))
   }
@@ -633,9 +641,13 @@ export async function writePackageFolder(
     if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
     return data
   }
+  assertNoLink(root, SAVE_NOTE)
+  const { left, note } = await stoppedSave(listing.files, async (name) =>
+    name === SAVE_NOTE ? readEntry(root, at(name), limits.maxPartBytes).data : read(name),
+  )
   let listed: ReadonlySet<string> | null = null
   try {
-    if (format) listed = await format.listedEntries(formatListing(listing, read))
+    if (format) listed = await listedDespite(left, format, formatListing(listing, read))
   } catch (error) {
     // over its limits by the listed sizes: it owns nothing (below)
     if (!(error instanceof PackageOverLimits)) throw error
@@ -655,7 +667,7 @@ export async function writePackageFolder(
       listed = null
     }
   }
-  const owns = (name: string) => !!listed?.has(name)
+  const owns = (name: string) => left.has(name) || !!listed?.has(name)
   // the folder as listed, by folded name
   const named = new Map<string, string[]>()
   for (const path of listing.kinds.keys())
@@ -736,6 +748,8 @@ export async function writePackageFolder(
   // the last look before the writes: past it, another program changing the folder is out of
   // scope (docs/spec/gladdoc.md, Known limits)
   assertFolderUnchanged(root)
+  // a text removed and put back again is a new file: it keeps the permissions it had
+  const modes = new Map<string, number>()
   const files: FolderFiles = {
     read,
     create: async (name, bytes) => {
@@ -746,16 +760,25 @@ export async function writePackageFolder(
         anotherName(name, 'a file the folder listing did not show is in its place'),
       )
     },
-    write: async (name, bytes) => writeOutput(at(name), bytes),
+    write: async (name, bytes) => {
+      writeOutput(at(name), bytes)
+      const mode = modes.get(name)
+      if (mode !== undefined) chmodSync(at(name), mode)
+    },
     // a folder that is not empty, or gone, is left: the failure stays quiet
-    remove: async (name, kind) =>
-      kind === 'file' ? rmSync(at(name), { force: true }) : rmdirSync(at(name)),
+    remove: async (name, kind) => {
+      if (kind === 'directory') return rmdirSync(at(name))
+      const mode = lstatSync(at(name), { throwIfNoEntry: false })?.mode
+      rmSync(at(name), { force: true })
+      if (mode !== undefined) modes.set(name, mode & 0o7777)
+    },
   }
   await writeAll(
     files,
     writes,
     [...folders].filter((f) => !listing.kinds.has(f)).sort((x, y) => x.length - y.length),
     removals,
+    note,
   )
   // then each folder a removal touched, once, deepest first, only when left empty
   pruneEmpty(new Set(removals.map((name) => dirname(at(name)))), root)

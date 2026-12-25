@@ -194,6 +194,20 @@ it('a style-only apply keeps every stored value', async () => {
   expect((await cells(file, name)).get('D1')).toEqual({ formula: 'A1+1', value: 99 })
 })
 
+it('a written formula that fills more cells is saved as it was and named, as Excel shows one value of it', async () => {
+  const file = await book(tempDir(), [[2], [3]])
+  const set = (address: string, value: string) => ({
+    op: 'setCell',
+    sheet: 'table',
+    address,
+    value,
+  })
+  const detail = await apply(file, [set('C1', '=A1:A2*2'), set('D1', '=SUM(A1:A2)*2')])
+  const said = messages(detail.warnings, 'formula_fills_one_cell')
+  expect(said).toContain('(table!C1)')
+  expect(await part(file, 'xl/worksheets/sheet1.xml')).toContain('<f>A1:A2*2</f>')
+})
+
 it('a manual-calculation workbook gets the manual_calculation note', async () => {
   const file = await book(tempDir(), [[2, '=A1*2']])
   await rewritePart(file, 'xl/workbook.xml', (xml) =>

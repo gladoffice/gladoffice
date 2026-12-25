@@ -71,7 +71,9 @@ export waits or renders hides it until the export ends (Progress above).
   so it stays over or under the paragraphs beside it.
 - **Print measures in Print Layout.** The preview measures the canvas, so while it is open the
   canvas is in Print Layout, whatever view the document is in; the view comes back when it
-  closes.
+  closes. It takes the page gaps off the canvas to measure it; closing it, however it closes, lays
+  the canvas out again, with its gaps:
+  `Docs has its page gaps again after the Print dialog, closed or printed`.
 - Every sheet paints the document's page colour, including `w:background` in an
   opened DOCX, in both the preview and the PDF copy. Text-relative page borders
   measure `w:space` in points (at most 31) to the border's inner edge. A header

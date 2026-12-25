@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The folder form of a package (docs/spec/gladdoc.md, Conventions shared with .glad).
+import { createHash } from 'node:crypto'
 import {
   chmodSync,
   existsSync,
@@ -20,7 +21,7 @@ import { GLADDOC_MIMETYPE } from '@gladoffice/gladdoc/sniff'
 import { gladsheetFolderFormat, packGladsheet, xlsxToGladsheet } from '@gladoffice/gladsheet'
 import type { PackageFormat } from '@gladoffice/platform/package-entries'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { isGladFolder } from '../src/fs'
 import {
   GLAD_LIMITS,
@@ -400,33 +401,40 @@ describe('package folders with the production codecs', () => {
     expect(existsSync(join(empty, 'mimetype'))).toBe(false)
   })
 
-  it.skipIf(!canChmod)('an emptied folder the save cannot list fails the save, named', async () => {
-    const dir = join(tempDir(), 'pkg')
-    const own = (names: readonly string[]) => new Set(names)
-    const mime = bytes('application/x-test')
-    await writePackageFolder(
-      dir,
-      new Map([
-        ['mimetype', mime],
-        ['parts/old/last.bin', bytes('x')],
-      ]),
-      undefined,
-      listing(own),
-    )
-    // old/ can be written and entered, not listed: last.bin goes, old/ cannot be looked at
-    const old = join(dir, 'parts', 'old')
-    const plan = listing((names) => {
-      chmodSync(old, 0o300)
-      return own(names)
-    })
-    try {
-      await expect(
-        writePackageFolder(dir, new Map([['mimetype', mime]]), undefined, plan),
-      ).rejects.toThrow(/parts\/old: the folder the save emptied could not be listed/)
-    } finally {
-      chmodSync(old, 0o755)
-    }
-  })
+  it.skipIf(!canChmod)(
+    'an emptied folder the save cannot list stays, named, and the save stands',
+    async () => {
+      const dir = join(tempDir(), 'pkg')
+      const own = (names: readonly string[]) => new Set(names)
+      const mime = bytes('application/x-test')
+      await writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', mime],
+          ['parts/old/last.bin', bytes('x')],
+        ]),
+        undefined,
+        listing(own),
+      )
+      // old/ can be written and entered, not listed: last.bin goes, old/ cannot be looked at
+      const old = join(dir, 'parts', 'old')
+      const plan = listing((names) => {
+        chmodSync(old, 0o300)
+        return own(names)
+      })
+      const said = vi.spyOn(process.stderr, 'write').mockReturnValue(true)
+      try {
+        const saved = await writePackageFolder(dir, new Map([['mimetype', mime]]), undefined, plan)
+        expect(saved.removed).toEqual(['parts/old/last.bin'])
+        expect(said.mock.calls.join()).toMatch(
+          /parts\/old: the folder the save emptied could not be listed/,
+        )
+      } finally {
+        said.mockRestore()
+        chmodSync(old, 0o755)
+      }
+    },
+  )
 
   it('a convert into a folder holding case twins is refused, before its mimetype exists', async () => {
     const dir = join(tempDir(), 'out.gladdoc')
@@ -477,7 +485,7 @@ describe('package folders with the production codecs', () => {
   )
 
   it.skipIf(!canChmod)(
-    'a folder the save leaves empty but cannot remove fails the save, named',
+    'a folder the save leaves empty but cannot remove stays, named, and the save stands',
     async () => {
       const dir = join(tempDir(), 'pkg')
       const own = (names: readonly string[]) => new Set(names)
@@ -493,11 +501,14 @@ describe('package folders with the production codecs', () => {
       )
       // parts/ read-only: the file in old/ goes, old/ itself cannot
       chmodSync(join(dir, 'parts'), 0o555)
+      const said = vi.spyOn(process.stderr, 'write').mockReturnValue(true)
+      const next = new Map([['mimetype', mime]])
       try {
-        await expect(
-          writePackageFolder(dir, new Map([['mimetype', mime]]), undefined, listing(own)),
-        ).rejects.toThrow(/parts\/old.*could not be removed/)
+        await writePackageFolder(dir, next, undefined, listing(own))
+        expect(said.mock.calls.join()).toMatch(/parts\/old.*could not be removed/)
+        expect(readPackageFolder(dir)).toEqual(next)
       } finally {
+        said.mockRestore()
         chmodSync(join(dir, 'parts'), 0o755)
       }
     },
@@ -650,8 +661,11 @@ describe('package folders', () => {
         new Map([
           ['mimetype', bytes('m')],
           ['old/a.txt', bytes('a')],
+          ['gone.txt', bytes('g')],
         ]),
       )
+      // removed before old/a.txt fails, then put back with its own permissions
+      chmodSync(join(dir, 'gone.txt'), 0o640)
       const next = new Map([
         ['mimetype', bytes('m\n')],
         ['b.txt', bytes('b')],
@@ -665,12 +679,13 @@ describe('package folders', () => {
         chmodSync(join(dir, 'old'), 0o755)
       }
       expect(readPackageFolder(dir)).toEqual(before)
+      expect(statSync(join(dir, 'gone.txt')).mode & 0o777).toBe(0o640)
       await writePackageFolder(dir, next, undefined, everyFile)
       expect(readPackageFolder(dir)).toEqual(next)
     },
   )
 
-  it('a save run again after one that stopped is refused over what it wrote, and leaves no marker', async () => {
+  it('a save run again after one that stopped without a note is refused over what it wrote', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')
     const next = new Map([
       ['mimetype', bytes('m')],
@@ -682,6 +697,38 @@ describe('package folders', () => {
     await expect(writePackageFolder(dir, next, undefined, noPackage)).rejects.toThrow(
       /save under another name/,
     )
+    expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype'])
+  })
+
+  it('a save run again after one that stopped goes through by its note, never over a changed file', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const next = new Map([
+      ['mimetype', bytes('m')],
+      ['b.txt', bytes('b')],
+    ])
+    const sha = (text: string) => createHash('sha256').update(text).digest('hex')
+    mkdirSync(dir)
+    for (const [name, content] of next) writeFileSync(join(dir, name), content)
+    const note = (minutes: number) =>
+      writeFileSync(
+        join(dir, '.gladoffice-save'),
+        `${sha('m')} mimetype\n${sha('b')} b.txt\n${Date.now() - minutes * 60_000}\n`,
+      )
+    // a young note may be a running save's
+    note(1)
+    await expect(writePackageFolder(dir, next, undefined, noPackage)).rejects.toThrow(
+      /save under another name/,
+    )
+    note(11)
+    writeFileSync(join(dir, 'b.txt'), 'mine')
+    await expect(writePackageFolder(dir, next, undefined, noPackage)).rejects.toThrow(
+      /b\.txt.*save under another name/,
+    )
+    expect(readFileSync(join(dir, 'b.txt'), 'utf-8')).toBe('mine')
+    writeFileSync(join(dir, 'b.txt'), 'b')
+    next.set('b.txt', bytes('b2'))
+    await writePackageFolder(dir, next, undefined, noPackage)
+    expect(readFileSync(join(dir, 'b.txt'), 'utf-8')).toBe('b2')
     expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype'])
   })
 

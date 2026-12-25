@@ -800,6 +800,7 @@ export default {
     'Dikonversi menjadi gambar, bukan teks yang dapat diedit: halaman {pages}',
   'convert.pagesLeftOut':
     'Tidak dikonversi menjadi sel: halaman {pages}. Jika suatu halaman adalah hasil pindaian, jalankan OCR terlebih dahulu.',
+  'convert.commentsLeftOut': 'Komentar dan anotasi yang tidak ada di file baru: {count}',
   'convert.noImages': 'Gambar tidak ditemukan',
   'imageTools.crop': 'Pangkas gambar',
   'imageTools.cutout': 'Hapus latar belakang',

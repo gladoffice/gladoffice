@@ -75,7 +75,7 @@ describe('Review notes on an opened file', () => {
     expect(collectNoteStates(f.runtime, f.state)).toEqual([
       {
         sheetId: 'data',
-        notes: [{ row: 3, column: 3, author: '', text: 'keep me' }],
+        notes: [{ row: 3, column: 3, author: '', text: 'keep me', isNew: true }],
       },
     ])
   })
@@ -96,6 +96,7 @@ describe('Review notes on an opened file', () => {
       column: 1,
       author: '',
       text: 'check this',
+      isNew: true,
     })
   })
 

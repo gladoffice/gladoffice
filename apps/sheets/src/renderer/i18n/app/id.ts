@@ -492,6 +492,8 @@ export const id = {
   appSortedCustom: 'Diurutkan menurut level kustom Anda.',
   appDedupeNeedsFullLoad:
     'Menghapus duplikat memerlukan mode muat penuh — buku kerja ini terlalu besar dan dimuat sebagian secara streaming.',
+  appCellPicturesNoMove:
+    'Tindakan ini hanya memindahkan nilai dan akan menghilangkan gambar yang ditempatkan di dalam sel. Pilih rentang yang tidak berisi gambar tersebut.',
   appDedupeSelectRows: 'Pilih dahulu baris yang akan diperiksa duplikatnya.',
   appNoDuplicates: 'Tidak ada baris duplikat pada pilihan.',
   appDuplicatesRemoved: '{count} baris duplikat dihapus.',

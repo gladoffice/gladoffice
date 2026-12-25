@@ -4,6 +4,7 @@ import {
   RUN_GROUP_FIELD_RE,
   firstElement,
   mergePPrFormat,
+  mergeRPrModel,
   parseLazyMediaUrl,
   resolvePropChangeXml,
   setMarkRevisions,
@@ -21,13 +22,13 @@ import {
   type SdtShell,
   type TableParagraph,
 } from '@gladoffice/docx-engine'
-import { escapeMarkup } from '@gladoffice/platform/escape'
 import { symbolFontCovers } from '../../font-check'
 import { ownOutlineLevel } from '../headings'
 import { parseRunBorderAttr } from '../run-border'
 import { parseTextOutlineAttr } from '../text-outline'
 import { parseGlowAttr, parseTextEffectAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
+import { FLAG_MARKS } from '../revision-fields'
 import { WRAPPER_MARKS } from './to-pm-inline'
 import { keptKey, keptLink, keptRun } from './run-kept'
 import { indentSame, normalizedFormat } from './signatures'
@@ -102,9 +103,10 @@ const sameFormat = (a: ParaFormat | undefined, b: ParaFormat | undefined): boole
 type OldProps = NonNullable<NonNullable<Block['pPrChangeInfo']>['old']>
 
 /** the old properties a file's w:pPrChange gives, as those of a paragraph */
-function oldProps({ type, level, styleId, kind = 'bullet', numId, ilvl = 0, ...format }: OldProps) {
-  const list = numId ? { kind, numId, ilvl } : undefined
-  return { isHeading: type === 'docHeading', level, styleId, list, format: format as ParaFormat }
+function oldProps({ type, level, outlineOnly, styleId, kind, numId, ilvl, ...format }: OldProps) {
+  const list = numId ? { kind: kind ?? 'bullet', numId, ilvl: ilvl ?? 0 } : undefined
+  const heading = { isHeading: type === 'docHeading', level, outlineOnly }
+  return { ...heading, styleId, list, format: format as ParaFormat }
 }
 
 /** the opened paragraph as it is once the tracked format change it was opened with is rejected */
@@ -506,6 +508,13 @@ function symRuns(run: Run): Run[] {
   return [...run.text].map((ch) => ({ ...plain, text: ch, ...(ch === glyph ? { sym } : {}) }))
 }
 
+/** what stands in the w:rPr of text with a recorded format (formatSnapshot) */
+export function formatXml(format: Record<string, unknown>): string {
+  const flags = FLAG_MARKS.filter((flag) => format[flag]).map((type) => ({ type }))
+  const run = runFromMarks('', [...flags, { type: 'docTextStyle', attrs: format }])
+  return mergeRPrModel(run.rawRPr ?? '', run, false).replace(/^<w:rPr[^>]*>|<\/w:rPr>$/g, '')
+}
+
 function runFromMarks(text: string, marks: PmMark[]): Run {
   const run: Run = { text }
   for (const mark of marks) {
@@ -638,20 +647,16 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
         author: String(mark.attrs?.author ?? ''),
         ...(mark.attrs?.date ? { date: String(mark.attrs.date) } : {}),
         ...(mark.attrs?.dateUtc ? { dateUtc: String(mark.attrs.dateUtc) } : {}),
-        ...(typeof mark.attrs?.oldRPr === 'string' ? { oldRPr: mark.attrs.oldRPr } : {}),
         ...(mark.attrs?.id ? { id: String(mark.attrs.id) } : {}),
-        ...(mark.attrs?.old ? { old: mark.attrs.old as NonNullable<Run['rPrChange']>['old'] } : {}),
+        ...(mark.attrs?.old
+          ? {
+              old: mark.attrs.old as NonNullable<Run['rPrChange']>['old'],
+              oldRPr: formatXml(mark.attrs.old as Record<string, unknown>),
+            }
+          : {}),
       }
     }
   }
-  // the record of the file, which the run keeps, is now the author's who changed the format last
-  if (run.rPrChange && run.rawRPr)
-    run.rawRPr = run.rawRPr.replace(/<w:rPrChange\b[^>]*?(?=\/?>)/, (tag) => {
-      const { author, date } = run.rPrChange!
-      const by = ` w:author="${escapeMarkup(author)}"`
-      if (tag.includes(by)) return tag
-      return `<w:rPrChange w:id="0"${by}${date ? ` w:date="${date}"` : ''}`
-    })
   return run
 }
 
@@ -723,6 +728,7 @@ function runStyleKey(run: Run): string {
     ...charFormatKey(run),
     run.textOutline ? JSON.stringify(run.textOutline) : null,
     run.vertAlign ?? null,
+    run.rPrChange ?? null,
     run.link?.href ?? null,
     run.link?.rId ?? null,
     run.commentIds?.join(' ') ?? null,

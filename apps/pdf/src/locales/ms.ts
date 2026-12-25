@@ -799,6 +799,7 @@ export default {
   'convert.pagesAsImages': 'Ditukar kepada imej, bukan teks yang boleh disunting: halaman {pages}',
   'convert.pagesLeftOut':
     'Tidak ditukar kepada sel: halaman {pages}. Jika sesuatu halaman ialah imbasan, jalankan OCR dahulu.',
+  'convert.commentsLeftOut': 'Komen dan anotasi yang tiada dalam fail baharu: {count}',
   'convert.noImages': 'Tiada imej ditemui',
   'imageTools.crop': 'Pangkas imej',
   'imageTools.cutout': 'Buang latar belakang',

@@ -798,6 +798,7 @@ export default {
   'convert.pagesAsImages': '編集可能なテキストではなく画像に変換されたページ：{pages}ページ',
   'convert.pagesLeftOut':
     'セルに変換されなかったページ：{pages}ページ。スキャンしたページの場合は、先にOCRを実行してください。',
+  'convert.commentsLeftOut': '新しいファイルに含まれないコメントと注釈: {count}',
   'convert.noImages': '画像が見つかりません',
   'imageTools.crop': '画像をトリミング',
   'imageTools.cutout': '背景を削除',

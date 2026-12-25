@@ -6,6 +6,7 @@ import { inlineMathML } from '../equation'
 import { charScaleXAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
 import { symDisplayText } from './generated-blocks'
+import { FLAG_MARKS, withoutFormatRecord } from '../revision-fields'
 import { keptOf, keptOfLink } from './run-kept'
 
 export function runsToInline(runs: Run[]): PmNode[] {
@@ -155,6 +156,16 @@ export const newFieldId = () => nextFieldId++
 /** the runs of one citation share theirs */
 const fieldIdOf = (run: Run) => run.zoteroFieldId ?? newFieldId()
 
+/** the format of a run as the editor records it (formatSnapshot) */
+function runFormat(run: Run): Record<string, unknown> {
+  const marks = runMarks(run)
+  const style = marks.find(({ type }) => type === 'docTextStyle')?.attrs ?? {}
+  return {
+    ...Object.fromEntries(FLAG_MARKS.map((flag) => [flag, marks.some((m) => m.type === flag)])),
+    ...Object.fromEntries(Object.entries(style).filter(([, value]) => value !== null)),
+  }
+}
+
 function runMarks(run: Run): PmMark[] {
   const marks: PmMark[] = []
   if (run.bold) marks.push({ type: 'bold' })
@@ -239,9 +250,8 @@ function runMarks(run: Run): PmMark[] {
         author: run.rPrChange.author,
         date: run.rPrChange.date ?? null,
         dateUtc: run.rPrChange.dateUtc ?? null,
-        oldRPr: run.rPrChange.oldRPr ?? null,
         id: run.rPrChange.id ?? null,
-        old: run.rPrChange.old ?? null,
+        old: run.was ? runFormat(run.was) : (run.rPrChange.old ?? null),
       },
     })
   }
@@ -317,7 +327,8 @@ function runMarks(run: Run): PmMark[] {
         cs: run.cs ?? null,
         rtl: run.rtl ?? null,
         styleId: run.styleId ?? null,
-        rawRPr: run.rawRPr ?? null,
+        // the mark above holds the file's record of a format change
+        rawRPr: withoutFormatRecord(run.rawRPr) ?? null,
         themeRFonts: run.themeRFonts ? JSON.stringify(run.themeRFonts) : null,
         themeColor: run.themeColor ?? null,
       },

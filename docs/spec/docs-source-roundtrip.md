@@ -361,7 +361,9 @@ one; an unedited paragraph costs nothing.
   run in a run, fields begin and end as often as asked for, and the text and objects are the ones
   asked for. A merge that fails it is written as a whole.
 - **A check box or list form field** without a separate, as Word writes it, is read as one whose
-  result is empty, or the list's chosen entry, so its paragraph is merged as any other.
+  result is empty, or the list's chosen entry, so its paragraph is merged as any other. That separate only pairs the two and is never
+  written, nor what stood round it: `a tracked check box without a separate, accepted or rejected,
+keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
 - **The paragraph's own properties** are written as before, and only when they changed.
 - **When the original cannot be told piece by piece from the paragraph as opened** (an XML
   comment before its properties, `xml:space` on the part's root), or the edit cuts a
@@ -572,6 +574,8 @@ later one along`, `cell-rebuilt-save.test.ts`); the paragraphs of a content cont
   - `a bookmark taken from a table cell is not written back`
   - `a row written again keeps its bookmarks, with ids of their own`
   - `Enter in a bookmarked cell paragraph keeps one bookmark, with its text`
+  - with Track Changes on, where the new empty paragraph alone holds it: `Enter before a bookmarked
+paragraph keeps the bookmark in the saved file` (`apps/docs/tests/tracked-rest.test.ts`)
   - `a reply to a comment over two paragraphs of a cell gets its own range`
 - **What stands around an atom stays.** An equation, picture, note reference, index entry,
   phonetic guide or line break in a paragraph keeps the tracked change (a move too), comment,

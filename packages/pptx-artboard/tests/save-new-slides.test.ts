@@ -464,6 +464,22 @@ describe('saving new slides onto the original', () => {
     }
   })
 
+  it('a duplicated slide has a creation id of its own', async () => {
+    const zip = fixture()
+    const ext = (val: string) =>
+      `<p:extLst><p:ext uri="{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}"><p14:creationId xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" val="${val}"/></p:ext></p:extLst></p:cSld>`
+    edit(zip, 'ppt/slides/slide2.xml', (xml) => xml.replace('</p:cSld>', ext('585844817')))
+    const { doc, base } = await load(zipSync(zip))
+    doc.pages.splice(2, 0, clonePageWithNewIds(doc.pages[1]!))
+    const { deck, archive } = await openPptx((await savePptxOnto(doc, base)).bytes)
+    const [was, now] = [1, 2].map(
+      (i) => /creationId [^>]*val="(\d+)"/.exec(archive.readText(deck.slides[i]!.path)!)?.[1],
+    )
+    expect(was).toBe('585844817')
+    expect(now).toMatch(/^\d+$/)
+    expect(now).not.toBe(was)
+  })
+
   // PowerPoint 365 names the comments part in the slide too
   it('a duplicated slide names no comments part of PowerPoint 365 it has not got', async () => {
     const zip = fixture()

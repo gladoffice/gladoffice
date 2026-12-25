@@ -11,4 +11,6 @@ export default {
   encryptedDamaged: 'Dit met een wachtwoord beveiligde bestand is beschadigd.',
   savedWithoutPassword:
     'Het {format}-bestand is zonder wachtwoord opgeslagen: alleen Word-, Excel- en PowerPoint-bestanden kunnen er een behouden.',
+  textInPdfPicture:
+    'Zoeken en kopiëren vinden deze tekst niet in de PDF, omdat die deel uitmaakt van de pagina-afbeelding: {texts}',
 } satisfies Record<keyof typeof en, string>

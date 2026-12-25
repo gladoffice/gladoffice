@@ -788,6 +788,7 @@ export default {
   'convert.pagesAsImages': '편집 가능한 텍스트가 아닌 이미지로 변환됨: {pages}페이지',
   'convert.pagesLeftOut':
     '셀로 변환되지 않음: {pages}페이지. 스캔한 페이지라면 먼저 OCR을 실행하세요.',
+  'convert.commentsLeftOut': '새 파일에 없는 주석 및 표시: {count}',
   'convert.noImages': '이미지를 찾을 수 없습니다',
   'imageTools.crop': '이미지 자르기',
   'imageTools.cutout': '배경 제거',

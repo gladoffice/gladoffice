@@ -526,6 +526,8 @@ export const pt = {
   appSortedCustom: 'Classificado pelos seus níveis personalizados.',
   appDedupeNeedsFullLoad:
     'Remover duplicatas requer o modo de carregamento completo — esta pasta de trabalho é muito grande e é carregada parcialmente por streaming.',
+  appCellPicturesNoMove:
+    'Esta ação move apenas valores, e as imagens inseridas nas células seriam perdidas. Selecione um intervalo sem elas.',
   appDedupeSelectRows: 'Selecione primeiro as linhas a verificar quanto a duplicatas.',
   appNoDuplicates: 'Nenhuma linha duplicada encontrada na seleção.',
   appDuplicatesRemoved: '{count} linha(s) duplicada(s) removida(s).',

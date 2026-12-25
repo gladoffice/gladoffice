@@ -529,6 +529,8 @@ export const de = {
   appSortedCustom: 'Nach Ihren benutzerdefinierten Ebenen sortiert.',
   appDedupeNeedsFullLoad:
     'Das Entfernen von Duplikaten erfordert den Volllademodus — diese Arbeitsmappe ist zu groß und wird teilweise per Streaming geladen.',
+  appCellPicturesNoMove:
+    'Dabei werden nur Werte verschoben, und die in Zellen platzierten Bilder gingen verloren. Wählen Sie einen Bereich ohne diese Bilder aus.',
   appDedupeSelectRows: 'Wählen Sie zuerst die auf Duplikate zu prüfenden Zeilen aus.',
   appNoDuplicates: 'Keine doppelten Zeilen in der Auswahl gefunden.',
   appDuplicatesRemoved: '{count} doppelte Zeile(n) entfernt.',

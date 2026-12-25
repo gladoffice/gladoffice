@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Package folders: a ZIP package's entries as the files of a folder (docs/spec/gladdoc.md,
 // Package folders).
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { strFromU8, strToU8, unzipSync } from 'fflate'
 import {
   crlfEntries,
@@ -16,6 +16,8 @@ import {
   type PackageDirectory,
 } from '../src/package-folder'
 import type { PackageFormat } from '../src/package-entries'
+import { SAVE_NOTE } from '../src/folder-writes'
+import { diskFault } from '../src/write-guard'
 import { reportMessage } from '../src/report-text'
 import { fsaHandle } from './fsa-memory'
 import { refusing } from './doc-format'
@@ -110,8 +112,11 @@ class MemoryDirectory implements PackageDirectory {
   }
   /** every write and remove below this folder, by path */
   log(prefix = ''): { writes: string[]; removes: string[] } {
-    const writes = this.writes.map((name) => prefix + name)
-    const removes = this.removes.map((name) => prefix + name)
+    // the save's own note comes and goes with it
+    const shown = (names: string[]) =>
+      names.filter((name) => name !== SAVE_NOTE).map((name) => prefix + name)
+    const writes = shown(this.writes)
+    const removes = shown(this.removes)
     for (const [name, value] of this.entries)
       if (value instanceof MemoryDirectory) {
         const inner = value.log(`${prefix}${name}/`)
@@ -553,7 +558,7 @@ describe('package folders', () => {
     await writePackageFolder(dir, doc({ 'media/a.png': 'AAAA' }))
     expect(media.reads).toEqual([])
     // the format's manifest, and the text files of the same size compared
-    expect(new Set(dir.reads)).toEqual(new Set(['mimetype', 'document.json']))
+    expect(new Set(dir.reads)).toEqual(new Set([SAVE_NOTE, 'mimetype', 'document.json']))
   })
 
   it('the media a save keeps are held to the limits the package is read again within', async () => {
@@ -623,6 +628,200 @@ describe('package folders', () => {
       said('pages/left\\.json'),
     )
     expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  describe('a save the computer went off in', () => {
+    // lists only its pages in document.json, and refuses a page not listed, as a design does
+    const format: PackageFormat = {
+      listedEntries: async ({ names, read }) => {
+        const listed = strFromU8(await read('document.json')).split(' ')
+        return names.some((name) => name.startsWith('pages/') && !listed.includes(name))
+          ? null
+          : new Set(['mimetype', 'document.json', ...listed])
+      },
+      refuses: async ({ names, read }) => {
+        const listed = strFromU8(await read('document.json')).split(' ')
+        const page = names.find((name) => name.startsWith('pages/') && !listed.includes(name))
+        return page && `${page} is not in the list`
+      },
+    }
+    const pages = (...names: string[]) =>
+      files({
+        mimetype: GLAD,
+        'document.json': names.map((name) => `pages/${name}.json`).join(' '),
+        ...Object.fromEntries(names.map((name) => [`pages/${name}.json`, `{"${name}":1}`])),
+      })
+    /** a folder with page a, and page b of a save that stopped before the manifest */
+    const stopped = async () => {
+      const dir = new MemoryDirectory()
+      await writePackageFolder(dir, pages('a'), undefined, format)
+      // off: nothing after page b reaches the disk, neither writes nor the way back
+      const inner = (await dir.directory('pages')) as MemoryDirectory
+      const { write } = inner
+      inner.write = async (name, bytes) => {
+        await write.call(inner, name, bytes)
+        dir.remove =
+          inner.remove =
+          dir.write =
+            async () => {
+              throw new Error('off')
+            }
+      }
+      await expect(writePackageFolder(dir, pages('a', 'b'), undefined, format)).rejects.toThrow()
+      for (const folder of [dir, inner] as Partial<MemoryDirectory>[]) {
+        delete folder.write
+        delete folder.remove
+      }
+      expect([...inner.entries.keys()]).toEqual(['a.json', 'b.json'])
+      later()
+      return { dir, inner }
+    }
+    const later = () => {
+      const now = Date.now() + 11 * 60_000
+      vi.spyOn(Date, 'now').mockReturnValue(now)
+    }
+    afterEach(() => vi.restoreAllMocks())
+
+    it('is not told from a running one for ten minutes: another save is refused, nothing touched', async () => {
+      const { dir } = await stopped()
+      vi.restoreAllMocks()
+      dir.reset()
+      await expect(writePackageFolder(dir, pages('a'), undefined, format)).rejects.toThrow(
+        /pages\/b\.json/,
+      )
+      expect(dir.ops).toEqual([])
+    })
+
+    it('writes its note anew while it runs, so a long save is never taken for a stopped one', async () => {
+      const dir = new MemoryDirectory()
+      let now = Date.now()
+      vi.spyOn(Date, 'now').mockImplementation(() => now)
+      const inner = (await dir.directory('pages', true)) as MemoryDirectory
+      const write = inner.write.bind(inner)
+      inner.write = async (name, bytes) => {
+        await write(name, bytes)
+        now += 4 * 60_000
+      }
+      await writePackageFolder(dir, pages('a', 'b', 'c', 'd'), undefined, format)
+      expect(dir.ops.filter((op) => op === `write ${SAVE_NOTE}`).length).toBe(5)
+    })
+
+    it('is run again, also with other contents there or without the new page', async () => {
+      const changed = pages('a', 'b')
+      changed.set('pages/b.json', strToU8('{"b":2}'))
+      for (const next of [pages('a', 'b'), changed, pages('a')]) {
+        const { dir } = await stopped()
+        await writePackageFolder(dir, next, undefined, format)
+        expect(await readPackageFolder(dir)).toEqual(next)
+        expect([...dir.entries.keys()].sort()).toEqual(['document.json', 'mimetype', 'pages'])
+      }
+    })
+
+    it('never counts a file as its own that someone changed or put there', async () => {
+      const { dir, inner } = await stopped()
+      await inner.write('b.json', strToU8('mine'))
+      for (const next of [pages('a', 'b'), pages('a')])
+        await expect(writePackageFolder(dir, next, undefined, format)).rejects.toThrow(
+          /Save it under another name/,
+        )
+      expect(strFromU8(await inner.read('b.json'))).toBe('mine')
+    })
+
+    it('keeps its note through a later save that fails', async () => {
+      const { dir } = await stopped()
+      dir.failing = (name) => name === 'document.json'
+      await expect(writePackageFolder(dir, pages('a', 'b'), undefined, format)).rejects.toThrow()
+      delete dir.failing
+      await writePackageFolder(dir, pages('a'), undefined, format)
+      expect(await readPackageFolder(dir)).toEqual(pages('a'))
+    })
+  })
+
+  it('two saves at once, stopped at every step of both, never leave a manifest whose files are missing', async () => {
+    const list = async (read: (path: string) => Promise<Uint8Array>) =>
+      strFromU8(await read('document.json')).split(' ')
+    const format: PackageFormat = {
+      listedEntries: async ({ names, read }) => {
+        const listed = await list(read)
+        return names.some((name) => name.startsWith('pages/') && !listed.includes(name))
+          ? null
+          : new Set(['mimetype', 'document.json', ...listed])
+      },
+      refuses: async ({ names, read }) => {
+        const listed = await list(read)
+        const page = names.find((name) => name.startsWith('pages/') && !listed.includes(name))
+        return page && `${page} is not in the list`
+      },
+    }
+    const version = (names: string[], text: string) =>
+      files({
+        mimetype: GLAD,
+        'document.json': names.map((name) => `pages/${name}`).join(' '),
+        ...Object.fromEntries(names.map((name) => [`pages/${name}`, text])),
+      })
+    /** `dir` for one save, which waits before change number `at` until it is let go */
+    const held = (dir: MemoryDirectory, at: number) => {
+      let changes = 0
+      let reached = () => {}
+      let go = () => {}
+      const there = new Promise<void>((done) => (reached = done))
+      const gate = new Promise<void>((done) => (go = done))
+      const step = async () => {
+        if (changes++ !== at) return
+        reached()
+        await gate
+      }
+      const wrap = (inner: PackageDirectory): PackageDirectory => ({
+        name: inner.name,
+        list: (limit) => inner.list(limit),
+        read: (name, max) => inner.read(name, max),
+        size: (name) => inner.size!(name),
+        write: async (name, bytes) => (await step(), inner.write(name, bytes)),
+        remove: async (name, kind) => (await step(), inner.remove(name, kind)),
+        directory: async (name, create) => wrap(await inner.directory(name, create)),
+      })
+      return { dir: wrap(dir), there, go, reachedAll: () => changes > at }
+    }
+    let refused = 0
+    for (const [first, second] of [
+      [['a', 'b'], ['a']],
+      [
+        ['a', 'b'],
+        ['a', 'c'],
+      ],
+      [
+        ['a', 'b'],
+        ['a', 'b'],
+      ],
+    ])
+      for (let i = 0, more = true; more; i++)
+        for (let j = 0, inner = true; inner; j++) {
+          const dir = new MemoryDirectory()
+          await writePackageFolder(dir, version(['a'], 'old'), undefined, format)
+          const [one, two] = [held(dir, i), held(dir, j)]
+          const saves = [writePackageFolder(one.dir, version(first!, 'one'), undefined, format)]
+          const ended = (save: Promise<unknown>) =>
+            save.then(
+              () => {},
+              () => void refused++,
+            )
+          const a = ended(saves[0]!)
+          await Promise.race([one.there, a])
+          const b = ended(writePackageFolder(two.dir, version(second!, 'two'), undefined, format))
+          await Promise.race([two.there, b])
+          one.go()
+          await a
+          two.go()
+          await b
+          const pages = (await dir.directory('pages')) as MemoryDirectory
+          for (const path of await list((name) => dir.read(name)))
+            expect([...pages.entries.keys()], `${first} ${second} ${i} ${j}`).toContain(
+              path.slice('pages/'.length),
+            )
+          inner = two.reachedAll()
+          more = one.reachedAll()
+        }
+    expect(refused).toBeGreaterThan(0)
   })
 
   it('without its format in the table a save writes over nothing and removes nothing', async () => {
@@ -1055,12 +1254,14 @@ describe('package folders', () => {
     )
     // the manifest replaces one: a copy beside it first, gone just before it is written
     expect(dir.ops).toEqual([
+      `write ${SAVE_NOTE}`,
       'write a.gdt',
       'write media/z/deep.png',
       'write .gladoffice-save-0',
       'remove .gladoffice-save-0',
       'write document.json',
       'remove old.gdt',
+      `remove ${SAVE_NOTE}`,
     ])
   })
 
@@ -1149,6 +1350,25 @@ describe('package folders', () => {
     await expect(writePackageFolder(dir, next)).rejects.toThrow('cannot write z.gdt')
     expect(strFromU8(await dir.read('a.gdt'))).toBe('A')
     expect(strFromU8(await dir.read('new.gdt'))).toBe('n')
+  })
+
+  it('a full disk that also stops the way back is said as a folder that may hold both versions', async () => {
+    const dir = new MemoryDirectory()
+    const owned = [{ file: 'a.gdt' }, { file: 'z.gdt' }]
+    await writePackageFolder(dir, doc({ 'a.gdt': 'a', 'z.gdt': 'z' }, owned))
+    const write = dir.write.bind(dir)
+    let full = false
+    dir.write = async (name, bytes) => {
+      if (full) throw new DOMException('no room', 'QuotaExceededError')
+      await write(name, bytes)
+      full = name === 'a.gdt'
+    }
+    const failed = await writePackageFolder(dir, doc({ 'a.gdt': 'A', 'z.gdt': 'Z' }, owned)).then(
+      () => undefined,
+      (error: unknown) => error,
+    )
+    const said = diskFault('Report.gladdoc', failed) as Error
+    expect(said.message).toMatch(/^no room \("a\.gdt" could not be put back/)
   })
 
   it('a file named by the hash of its bytes that holds them already counts as written; any other is refused', async () => {

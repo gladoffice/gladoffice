@@ -809,6 +809,7 @@ export default {
   'convert.pagesAsImages': 'Conversion en images, et non en texte modifiable : page {pages}',
   'convert.pagesLeftOut':
     'Non converti en cellules : page {pages}. S’il s’agit d’une page numérisée, lancez d’abord l’OCR.',
+  'convert.commentsLeftOut': 'Commentaires et annotations absents du nouveau fichier : {count}',
   'convert.noImages': 'Aucune image trouvée',
   'imageTools.crop': 'Recadrer l’image',
   'imageTools.cutout': 'Supprimer l’arrière-plan',

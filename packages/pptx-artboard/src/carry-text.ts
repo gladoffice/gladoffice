@@ -254,7 +254,11 @@ export function carryText(body: El, el: TextElement, was: TextElement, link: Lin
       (l) => l.own!.key,
     )
     const alike = key === below && (was === wasBelow || below === wasBelow)
-    const asOpened = key === was && below === wasBelow
+    // a line joined to the first one has that one's space
+    const start = spelled(held.slice(0, at)).lastIndexOf('\n') + 1
+    const first = before.find((l, i) => i >= start && l.own)!.own!.key
+    const joined = !from.some((l, i) => after[i]!.own && !l.fresh && l.at >= start && l.at < at)
+    const asOpened = (key === was || (joined && key === first)) && below === wasBelow
     if (line.some((l) => l.at > at && l.at <= end) && (alike || asOpened))
       after[j] = { c: '\v', look, own }
   }

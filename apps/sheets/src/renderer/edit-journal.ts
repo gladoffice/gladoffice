@@ -18,6 +18,7 @@ import type {
   WorkbookVisualObject,
 } from '../shared/desktop-api'
 import { replayedSheets } from './edit-journal-moves'
+import type { LineMove } from './edit-journal-structure'
 import type { SparklineAddEntry, VisualEditEntry } from './edit-journal-visuals'
 export {
   recordChartEdit,
@@ -228,6 +229,8 @@ export interface EditJournal {
   readonly bulkConstantFills: Map<string, JournalBulkConstantFill[]>
   /// Ordered per sheet; cell entries are kept in post-operation coordinates.
   readonly structuralOps: Map<string, StructuralJournalOp[]>
+  /// What each insert, delete or move of rows or columns did, by its mutation, for its Undo.
+  readonly lineMoves: Map<number, LineMove>
   /// What moved in a CSV or TSV since it opened, sorts included; never saved (cell-moves.ts).
   readonly cellMoves: Map<string, CellMove[]>
   /// Keyed by chart part path; successive edits to one chart merge.
@@ -369,6 +372,7 @@ export function createEditJournal(): EditJournal {
     cells: new Map(),
     bulkConstantFills: new Map(),
     structuralOps: new Map(),
+    lineMoves: new Map(),
     cellMoves: new Map(),
     chartEdits: new Map(),
     visualAdds: [],

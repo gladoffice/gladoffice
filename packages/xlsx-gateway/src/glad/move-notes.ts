@@ -169,13 +169,19 @@ function boxAt(shape: string, note: { readonly row: number; readonly column: num
 }
 
 /** The boxes of a drawing's notes by the cells their notes `went` to; an edited note, which is
- *  not in there, finds the box of its cell. */
-export function boxesOf(vml: string, went: ReadonlyMap<string, string>): Map<string, string> {
+ *  not in there, finds the box of its cell. One the caller knows to be new does not take the box
+ *  of the deleted note that was in its cell. */
+export function boxesOf(
+  vml: string,
+  went: ReadonlyMap<string, string>,
+  notes: readonly (SheetNote & { readonly isNew?: boolean | undefined })[],
+): Map<string, string> {
+  const taken = new Set(notes.filter(({ isNew }) => isNew).map(cellRef))
   const boxes = (vml.match(NOTE_SHAPES) ?? [])
     .filter((shape) => shape.includes('ObjectType="Note"'))
     .map((shape) => [cellOfBox(shape).ref, shape] as const)
   return new Map([
-    ...boxes.filter(([ref]) => !went.has(ref)),
+    ...boxes.filter(([ref]) => !went.has(ref) && !taken.has(ref)),
     ...boxes.flatMap(([ref, shape]) => {
       const to = went.get(ref)
       return to === undefined ? [] : [[to, boxAt(shape, parseAddress(to))] as const]

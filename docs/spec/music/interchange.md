@@ -557,7 +557,9 @@ piano, on two staves`. One section `score`, form
   `musicxml splits a measure longer than a bar can be, and no note is lost`,
   `musicxml splits one of tuplets, graces and chords only between them, every note read`,
   `musicxml splits one of several voices or parts at one time in all, every note read`,
-  `musicxml cuts a rest that lasts over the cut, and starts each voice at its own time`).
+  `musicxml cuts a rest that lasts over the cut, and starts each voice at its own time`); a silence of
+  all parts longer than a bar is cut every 16 whole notes
+  (`musicxml keeps the length of a rest longer than a bar in every part`).
   Where the voices leave no such place, or the divisions change within the measure, it is not split,
   and the report counts what is past the longest bar, chord notes too, parts of one name together
   (`N notes past the longest bar (16 whole notes) left out`;

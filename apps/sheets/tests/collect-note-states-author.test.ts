@@ -52,6 +52,18 @@ describe('collectNoteStates author marker', () => {
     expect(sheet?.notes).toEqual([{ row: 0, column: 0, author: '', text: 'Status:\nOn track' }])
   })
 
+  it('tells a new note in a deleted one’s cell from the file’s note with other words', () => {
+    const comment = { row: 1, column: 2, author: 'Dana', text: 'check Q3' }
+    const saved = (id: string, sheetId = 'sheet1') => {
+      const live = { id, row: 1, col: 2, note: 'other words' }
+      const { runtime, state } = harness([comment], [live], sheetId)
+      return collectNoteStates(runtime, state)[0]?.notes[0]?.isNew
+    }
+    expect(saved('x7Kq2p')).toBe(true)
+    expect(saved('note-sheet1-1-2')).toBeUndefined()
+    expect(saved('x7Kq2p', 'copy')).toBeUndefined()
+  })
+
   it('still recovers the author of a note the file installed', () => {
     const comment = { row: 1, column: 2, author: 'Dana', text: 'check Q3\nand Q4' }
     const live = { row: 1, col: 2, note: encodeNoteText(comment.author, comment.text) }

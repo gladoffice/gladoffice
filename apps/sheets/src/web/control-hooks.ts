@@ -14,7 +14,7 @@ export interface SheetsExportWriter {
   renderPdf(
     request: WorkbookExportPdfRequest,
     onPage?: (done: number, total: number) => void,
-  ): Promise<{ bytes: Uint8Array }>
+  ): Promise<{ bytes: Uint8Array; pictureTexts?: string[] }>
   csvBytes(content: string): Uint8Array
 }
 
@@ -67,6 +67,7 @@ export function sheetsControlHooks(
         const parts: Uint8Array[] = []
         const notices = new Set<string>()
         let name = ''
+        const inPicture: string[] = []
         for (const sheet of sheets) {
           const request = await actions().pdfExportRequest(sheet)
           if (!request) throw opening()
@@ -80,17 +81,21 @@ export function sheetsControlHooks(
           if ('loading' in request) throw new AgentSurfaceError('stale', request.loading)
           name ||= request.fileName
           // a long sheet reports each page, which keeps the control's request alive
-          const { bytes } = await writer.renderPdf(request, (done, total) =>
+          const { bytes, pictureTexts = [] } = await writer.renderPdf(request, (done, total) =>
             options?.onProgress?.({ done, total }),
           )
           parts.push(bytes)
+          inPicture.push(...pictureTexts)
           if (request.formulasPending) notices.add(FORMULAS_PENDING)
           if (request.visualsMissing) notices.add(VISUALS_MISSING)
         }
         if (book?.hidden.length)
           notices.add(`Hidden sheets are not in the PDF: ${book.hidden.join(', ')}`)
         const { joinPdfs } = await import('@gladoffice/pdf-text')
-        const pdf = file(name, await joinPdfs(parts), 'application/pdf')
+        const pdf = {
+          ...file(name, await joinPdfs(parts), 'application/pdf'),
+          ...(inPicture.length ? { pictureTexts: inPicture } : {}),
+        }
         return notices.size ? { ...pdf, notices: [...notices] } : pdf
       }
       if (format === 'csv' || format === 'tsv') {

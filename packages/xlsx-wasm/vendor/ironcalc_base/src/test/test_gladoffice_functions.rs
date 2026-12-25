@@ -462,6 +462,32 @@ fn sum_counts_a_text_or_logical_value_written_in_it() {
 }
 
 #[test]
+fn a_text_a_function_gives_counts_in_sum_product_min_and_max() {
+    let mut model = new_empty_model();
+    model._set("A1", "'3");
+    model._set("A2", "TRUE");
+    for (cell, formula, expected) in [
+        ("B1", "=SUM(LEFT(\"3x\",1),5)", "8"),
+        ("B2", "=SUM(ISTEXT(A1),5)", "6"),
+        ("B3", "=SUM(LEFT(\"x\",1),5)", "#VALUE!"),
+        ("B4", "=MAX(\"7\",5)", "7"),
+        ("B5", "=MAX(TRUE,-5)", "1"),
+        ("B6", "=MIN(LEFT(\"3x\",1),5)", "3"),
+        ("B7", "=PRODUCT(\"3\",LEFT(\"4x\",1),TRUE)", "12"),
+        ("B8", "=MAX(\"\",5)", "#VALUE!"),
+        // a cell's, straight or through a function that gives a reference
+        ("C1", "=MAX(A1,A2,-5)", "-5"),
+        ("C2", "=PRODUCT(A1,5)", "5"),
+        ("C3", "=SUM(IF(TRUE,A1),INDEX(A1:A2,1),5)", "5"),
+        ("C4", "=MIN(A1:A2,5)", "5"),
+    ] {
+        model._set(cell, formula);
+        model.evaluate();
+        assert_eq!(model._get_text(cell), *expected, "{formula}");
+    }
+}
+
+#[test]
 fn index_zero_and_match_over_an_array_find_the_first_month() {
     let mut model = new_empty_model();
     model.add_sheet("Forecast").unwrap();

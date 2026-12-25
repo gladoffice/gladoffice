@@ -10,6 +10,7 @@
   import { annotationStore } from '@/app/stores/annotationStore';
   import { formStore } from '@/app/forms/formActions';
   import { deviceRectToPage } from '@/engine/pdfium/coords';
+  import type { PageInfo } from '@/engine/pdfium/document';
   import { protectActions } from '@/app/protect/protectActions';
   import '@/web-svelte/view-controls.css';
   import {
@@ -373,6 +374,17 @@
 
   const windowTop = $derived(scrollTop - viewportHeight * NEAR_FACTOR);
   const windowBottom = $derived(scrollTop + viewportHeight * (1 + NEAR_FACTOR));
+  const isNear = (info: PageInfo, i: number) => {
+    const top = layout.tops[i] ?? 0;
+    return top + Math.round(info.height * zoom) >= windowTop && top <= windowBottom;
+  };
+  // 2,000 frames took 0.3 s to lay out after each operation. A page with comments keeps its frame:
+  // its margin sets the row's height and may hold a reply being written.
+  const framed = $derived(
+    pages.flatMap((info, i) =>
+      isNear(info, i) || pageComments[i] || bandRect?.page === i ? [{ info, i }] : [],
+    ),
+  );
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_static_element_interactions -->
@@ -395,11 +407,10 @@
     style:width={`${layout.width}px`}
     style:min-width="100%"
   >
-    {#each pages as info, i (info.index)}
+    {#each framed as { info, i } (i)}
       {@const top = layout.tops[i] ?? 0}
       {@const h = Math.round(info.height * zoom)}
       {@const visible = top + h >= scrollTop && top <= scrollTop + viewportHeight}
-      {@const active = top + h >= windowTop && top <= windowBottom}
       <div
         class="slot"
         style:top={`${top}px`}
@@ -421,7 +432,7 @@
           {info}
           {zoom}
           revision={pageRevisions[i] ?? 0}
-          {active}
+          active={isNear(info, i)}
           priority={visible ? 0 : 1}
           {dpr}
           {editing}

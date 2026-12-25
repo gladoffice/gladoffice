@@ -106,6 +106,21 @@ describe.each([
     }
   })
 
+  it('a tracked check box without a separate, accepted or rejected, keeps nothing of the change', async () => {
+    const box =
+      '<w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:checkBox><w:default w:val="0"/></w:checkBox></w:ffData></w:fldChar></w:r>' +
+      `<w:r><w:instrText xml:space="preserve"> FORMCHECKBOX </w:instrText></w:r>${part('end')}`
+    const rev = 'w:id="22" w:author="Ann" w:date="2026-01-01T00:00:00Z"'
+    for (const [tag, settle] of [
+      ['ins', acceptAllRevisions],
+      ['del', rejectAllRevisions],
+    ] as const) {
+      const whole = (field: string) => BODY.replace(own('Dear '), own('Dear ') + field)
+      const tracked = head + whole(`<w:${tag} ${rev}>${box}</w:${tag}>`) + tail
+      expect(saved(await editAndSave(tracked, settle)).xml).toContain(whole(box))
+    }
+  })
+
   it('formatting only', async () => {
     const xml = await save((e) => bold(e, 'you'))
     expect(xml).toBe(

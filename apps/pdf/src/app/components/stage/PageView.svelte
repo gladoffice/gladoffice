@@ -98,6 +98,17 @@
     };
   });
 
+  // A frame that goes frees its picture at once: Safari holds a removed canvas for long.
+  $effect(() => {
+    const element = canvas!;
+    const key = untrack(() => `page:${info.index}`);
+    return () => {
+      cancelRender(key);
+      element.width = 0;
+      element.height = 0;
+    };
+  });
+
   $effect(() => {
     const inputs = { active, zoom, revision, priority, dpr, info };
     // `rendered` only records what the canvas holds; it does not schedule another render.

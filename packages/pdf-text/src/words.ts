@@ -9,6 +9,7 @@
 import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { caseText, shownCase } from '@gladoffice/platform/text-case'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { absentFrom } from './picture-sample'
 import { bidiRuns, type Direction } from './shaping'
 
 /** A face the PDF can embed: a TTF file of our own origin. */
@@ -255,6 +256,24 @@ export function pictureTexts(page: HTMLElement, read: ReadonlySet<Text>): string
       out.push(...words.map((word) => word.replace(/\s+/g, ' ').trim()))
   }
   return out
+}
+
+/**
+ * The `pictureTexts` of a PDF's pages that are nowhere among the `words` drawn on them: a
+ * chart's names are often in the cells beside it, where search finds them.
+ */
+export function notInTextLayer(texts: readonly string[], words: readonly Word[]): string[] {
+  if (!texts.length) return []
+  let layer = ''
+  let last: Word | undefined
+  for (const word of words) {
+    // a word may be drawn in pieces, one for each face
+    const gap = last && Math.max(word.x - last.x - last.width, last.x - word.x - word.width)
+    const joined = gap !== undefined && word.top === last!.top && Math.abs(gap) < word.size / 10
+    layer += (joined ? '' : ' ') + word.text
+    last = word
+  }
+  return absentFrom(texts, layer)
 }
 
 const hasWord = (text: string) => /[\p{L}\p{N}]/u.test(text)

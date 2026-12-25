@@ -1,13 +1,57 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
+import { defaultRegistry } from '../src/cli'
+import { createContext, disposeContext } from '../src/mcp/run'
+import { createMcpServer } from '../src/mcp/server'
 import { run, tempDir, writeMinimalPdf } from './helpers'
 
 // the editor's PDF without a browser: the test checks what render asks the editor for
 const officePdf = vi.hoisted(() => vi.fn())
-vi.mock('../src/exports/office', () => ({ officePdf }))
+vi.mock('../src/exports/office', async (original) => ({
+  ...(await original<typeof import('../src/exports/office')>()),
+  officePdf,
+}))
+
+it('render passes on what the editor said of an office file, from the command line and over MCP', async () => {
+  const dir = tempDir()
+  const pdf = readFileSync(writeMinimalPdf(join(dir, 'page.pdf')))
+  const said = 'Some charts or pictures were not ready and are missing from the PDF; export again.'
+  officePdf.mockResolvedValue({ bytes: pdf, notes: [said] })
+  const book = join(dir, 'book.xlsx')
+  writeFileSync(book, 'PK')
+  const told = [expect.objectContaining({ code: 'editor_notice', message: said })]
+  const drawn = await run(['render', book, '--out', join(dir, 'shots'), '--json'])
+  expect(drawn.code, drawn.stdout + drawn.stderr).toBe(0)
+  expect(drawn.json().warnings).toEqual(told)
+
+  const ctx = createContext({
+    cwd: dir,
+    env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+    log: () => {},
+  })
+  const server = await createMcpServer(ctx, { registry: defaultRegistry() })
+  const [a, b] = InMemoryTransport.createLinkedPair()
+  await server.connect(a)
+  const client = new Client({ name: 'render', version: '0' })
+  await client.connect(b)
+  try {
+    const r = await client.callTool({
+      name: 'render',
+      arguments: { file: 'book.xlsx', out: 'mcp' },
+    })
+    const text = (r.content as { type: string; text?: string }[])[0]!.text!
+    expect(r.isError, text).not.toBe(true)
+    expect(JSON.parse(text).warnings).toEqual(told)
+  } finally {
+    await client.close()
+    disposeContext(ctx)
+  }
+}, 180_000)
 
 describe('render --markup (docs/spec/docs-pdf-export.md, Markup)', () => {
   it("render passes --markup to a Word file's PDF and refuses it elsewhere", async () => {

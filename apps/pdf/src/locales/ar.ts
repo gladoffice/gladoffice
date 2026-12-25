@@ -780,6 +780,7 @@ export default {
   'convert.pagesAsImages': 'حُوِّلت إلى صور، لا إلى نص قابل للتحرير: الصفحة {pages}',
   'convert.pagesLeftOut':
     'لم تُحوَّل إلى خلايا: الصفحة {pages}. إذا كانت الصفحة ممسوحة ضوئيًا، فشغّل OCR أولًا.',
+  'convert.commentsLeftOut': 'التعليقات والتعليقات التوضيحية غير الموجودة في الملف الجديد: {count}',
   'convert.noImages': 'لم يتم العثور على صور',
   'imageTools.crop': 'اقتصاص الصورة',
   'imageTools.cutout': 'إزالة الخلفية',

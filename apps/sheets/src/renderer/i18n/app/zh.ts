@@ -443,6 +443,7 @@ export const zh = {
   appAutofnInserted: '已在选区下方插入{fn}。',
   appSortedCustom: '已按自定义级别排序。',
   appDedupeNeedsFullLoad: '删除重复项需要完整加载模式——这个工作簿太大，只做了流式加载。',
+  appCellPicturesNoMove: '此操作只移动值，放置在单元格中的图片会丢失。请选择不含这些图片的区域。',
   appDedupeSelectRows: '请先选中要查重的行。',
   appNoDuplicates: '所选范围没有重复行。',
   appDuplicatesRemoved: '已删除{count}个重复行。',

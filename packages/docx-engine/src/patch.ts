@@ -174,7 +174,7 @@ import {
 import { applyPropertyChanges, type PropertyChanges } from './doc-properties'
 import { patchHfPicturesXml } from './run-picture'
 import type { BlockRevisionMark } from './glad/block-revision-xml'
-import { freeNumber, ownChart, type ChartEdit } from './glad/chart-copy'
+import { ownChart, type ChartEdit } from './glad/chart-copy'
 import { passOnSave, withoutOldContent } from './glad/document-pass'
 import { writeCommentTimes } from './glad/comment-times'
 import { dropUnreachable } from './glad/unreachable'
@@ -1382,10 +1382,13 @@ export async function saveDocx(
     // a chart of the 2014 extension is a part of its own kind, with its own names
     const ex = chart.layout
     const stem = ex ? 'chartEx' : 'chart'
-    const n = freeNumber(
-      (part) => !!zip.file(part) || newChartParts.some((p) => p.path === part),
-      (i) => [`word/charts/${stem}${i}.xml`],
-    )
+    let n = 1
+    while (
+      zip.file(`word/charts/${stem}${n}.xml`) ||
+      newChartParts.some((p) => p.path === `word/charts/${stem}${n}.xml`)
+    ) {
+      n++
+    }
     const path = `word/charts/${stem}${n}.xml`
     const rId = `rId${nextRelNum++}`
     newRels.push({

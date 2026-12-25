@@ -9,6 +9,8 @@ import {
   rejectAllRevisions,
   rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
+import { clearFormatting } from '@gladoffice/docs-core/editor/caret-marks'
+import { keepsChanges } from '@gladoffice/docs-core/editor/unsettled-changes'
 import type { Editor } from '@tiptap/core'
 import { Fragment, Slice } from '@tiptap/pm/model'
 import { Plugin } from '@tiptap/pm/state'
@@ -432,6 +434,89 @@ describe('formatted text', () => {
       rejectAllRevisions(editor)
       expect(editor.getJSON().content).toEqual(want)
     })
+  })
+
+  // as a file may have it, with values the editor has no field for
+  const LOOK =
+    '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Tahoma"/><w:b w:val="0"/><w:caps/>' +
+    '<w:dstrike/><w:color w:val="FF0000" w:themeColor="accent2"/><w:spacing w:val="20"/>' +
+    '<w:w w:val="150"/><w:kern w:val="28"/><w:position w:val="6"/><w:sz w:val="30"/>' +
+    '<w:szCs w:val="26"/><w:u w:val="double"/><w:shd w:val="pct10" w:color="auto" w:fill="FFFF00"/>' +
+    '<w:lang w:val="fr-FR" w:eastAsia="ja-JP"/>'
+  const plain = `<w:p>${styled('text', LOOK)}</w:p>`
+  const rPrOf = (xml: string) => xml.match(/<w:r><w:rPr>(.*)<\/w:rPr><w:t/)?.[1]
+  const NEW: Record<string, (editor: Editor) => unknown> = {
+    'caps, scale, kerning, position and shading': (editor) =>
+      editor.commands.updateAttributes('docTextStyle', {
+        caps: 'small',
+        dstrike: null,
+        charScalePct: 80,
+        kernHalfPoints: null,
+        positionHalfPoints: -4,
+        shading: '00FF00',
+      }),
+    'caps alone': (editor) => editor.commands.updateAttributes('docTextStyle', { caps: null }),
+    'Clear Formatting': (editor) => clearFormatting(editor),
+  }
+  for (const [name, change] of Object.entries(NEW)) {
+    it(`a rejected change gives the old run properties as the file had them: ${name}`, async () => {
+      const edit = (editor: Editor) => {
+        track(editor)
+        select(editor, 'text', 'text')
+        change(editor)
+        expect(changes(editor)).toEqual(['rPrChange Me text'])
+      }
+      const pending = saved(await editAndSave(plain, edit)).xml
+      expect(pending).toMatch(/<w:rPrChange [^>]*><w:rPr>(.*?)<\/w:rPr><\/w:rPrChange>/)
+      expect(/<w:rPrChange [^>]*><w:rPr>(.*?)<\/w:rPr>/.exec(pending)![1]).toBe(LOOK)
+      const live = await editAndSave(plain, (editor) => {
+        const before = editor.getJSON()
+        edit(editor)
+        rejectAllRevisions(editor)
+        expect(editor.getJSON()).toEqual(before)
+      })
+      const reopened = await editAndSave(pending.slice('<w:body>'.length), rejectAllRevisions)
+      for (const { xml } of [saved(live), saved(reopened)]) expect(rPrOf(xml)).toBe(LOOK)
+    })
+
+    it(`over another author's change, each is taken back alone: ${name}`, async () => {
+      const bobs = `<w:i/>${LOOK}<w:rPrChange ${by(7)}><w:rPr>${LOOK}</w:rPr></w:rPrChange>`
+      const { xml } = saved(
+        await editAndSave(`<w:p>${styled('text', bobs)}</w:p>`, (editor) => {
+          const before = editor.getJSON()
+          track(editor)
+          select(editor, 'text', 'text')
+          change(editor)
+          applyRevisionsBy(editor, 'Me', 'reject')
+          expect(editor.getJSON()).toEqual(before)
+          change(editor)
+          rejectAllRevisions(editor)
+        }),
+      )
+      expect(rPrOf(xml)).toBe(LOOK)
+    })
+  }
+
+  it('text typed into it is no part of it, and Accept All leaves nothing behind', async () => {
+    const pending = `<w:b/><w:rPrChange ${by(7)}><w:rPr/></w:rPrChange>`
+    await editAndSave(`<w:p>${styled('text', pending)}</w:p>`, (editor, parsed) => {
+      track(editor)
+      caret(editor, 'text', 2)
+      editor.view.dispatch(editor.state.tr.insertText('new'))
+      acceptAllRevisions(editor)
+      expect(keepsChanges(editor.state.doc, parsed.blocks)).toBe(false)
+    })
+  })
+
+  it('beside text with the same format and no change, only the changed words hold it', async () => {
+    const { xml } = saved(
+      await editAndSave(`<w:p>${styled('One')}${run('Two')}</w:p>`, (editor) => {
+        track(editor)
+        select(editor, 'One', 'One')
+        clearFormatting(editor)
+      }),
+    )
+    expect(xml).toMatch(/<w:rPrChange .*One<.*<w:r><w:t[^>]*>Two</)
   })
 
   it('takes back every property when its new format is rejected', async () => {

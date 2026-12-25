@@ -11,4 +11,6 @@ export default {
   encryptedDamaged: 'Этот защищённый паролем файл повреждён.',
   savedWithoutPassword:
     'Файл {format} сохранён без пароля: сохранить пароль могут только файлы Word, Excel и PowerPoint.',
+  textInPdfPicture:
+    'Поиск и копирование не находят этот текст в PDF, так как он является частью изображения страницы: {texts}',
 } satisfies Record<keyof typeof en, string>

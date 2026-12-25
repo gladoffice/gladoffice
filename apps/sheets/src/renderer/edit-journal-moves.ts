@@ -10,7 +10,9 @@ import {
   type Move,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf, type CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import { formatAddress, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookStructuralOp, WorkbookTableAdd } from '../shared/desktop-api'
+import type { SparklineAddEntry, SparklineCell } from './edit-journal-visuals'
 import {
   bulkConstantFillValueAt,
   isSheetRemoved,
@@ -36,6 +38,45 @@ export interface MovedEntries {
   /** by place after the move, what the formulas and links were that the move back does not make
    *  again: a deleted reference, one to cells a block covered */
   readonly texts: ReadonlyMap<string, ReadonlyMap<string, string>>
+  /** the sparklines added in the session, by id, before the move and after it */
+  readonly sparklines: ReadonlyMap<string, Record<'had' | 'left', SparklineAddEntry>>
+}
+
+/** Whether something is as a move left it: a sheet's new name and its Undo leave the references
+ *  without the quotes they had. */
+export const isStill = (left: unknown, now: unknown): boolean =>
+  JSON.stringify(left)?.replaceAll("'", '') === JSON.stringify(now)?.replaceAll("'", '')
+
+/** One that loses all its cells stays in the list for the Undo; nobody shows or saves it. */
+function moveSparklines(
+  { sparklineAdds }: EditJournal,
+  names: SheetNames,
+  move: Move | undefined,
+  undone?: MovedEntries,
+): MovedEntries['sparklines'] {
+  const ids = new Map([...names].map(([id, name]) => [name, id]))
+  const moved = (cell: SparklineCell, home: string): SparklineCell[] => {
+    const sheet = names.get(cell.sheetId ?? home)
+    if (!move || sheet === undefined) return [cell]
+    const { row, column } = parseAddress(cell.cell)
+    // a sort leaves those of the file in their cells too, where they draw the row beside them
+    const to = move.kind === 'sort' ? { sheet, row, column } : cellMover(sheet, move)(row, column)
+    const sourceRef = moveFormula(cell.sourceRef, sheet, move)
+    return to
+      ? [{ cell: formatAddress(to.row, to.column), sourceRef, sheetId: ids.get(to.sheet) ?? home }]
+      : []
+  }
+  return new Map(
+    sparklineAdds.map((had, index) => {
+      const past = undone?.sparklines.get(had.id)
+      const left =
+        past && isStill(past.left, had)
+          ? past.had
+          : { ...had, cells: had.cells.flatMap((cell) => moved(cell, had.sheetId)) }
+      sparklineAdds[index] = left
+      return [had.id, { had, left }]
+    }),
+  )
 }
 
 const placeKey = (row: number, column: number) => `${row}:${column}`
@@ -186,7 +227,8 @@ export function moveEntries(
     if (!undone && !edited?.has(key)) put<string | null>(journal.hyperlinks, link)
     if (undone && edited?.get(key) === target) edited.delete(key)
   }
-  return { cells, links, fileLinks, texts }
+  const sparklines = moveSparklines(journal, names, move, undone)
+  return { cells, links, fileLinks, texts, sparklines }
 }
 
 /** A fill is one area; before its cells can part ways each gets an entry of its own. Returns
@@ -256,7 +298,8 @@ export function pushOperation(
   sheetId: string,
   op: StructuralJournalOp,
 ): void {
-  if (!recordedAt.has(op)) recordedAt.set(op, (recorded += 1))
+  // a Redo of moved cells brings the same operation again, after others that are new ones
+  recordedAt.set(op, (recorded += 1))
   const ops = journal.structuralOps.get(sheetId) ?? []
   ops.push(op)
   journal.structuralOps.set(sheetId, ops)
@@ -341,11 +384,18 @@ export function replayedSheets(journal: EditJournal): ReadonlySet<string> {
   return sheets
 }
 
-/** The operations on `sheets` in the order they happened. */
+/** The operations on `sheets` in the order they happened. That of a sheet's own list always holds:
+ *  a copied sheet keeps old operations beside those it shares, which a Redo gave a new time. */
 export const operationsOf = (journal: EditJournal, sheets: Iterable<string>) =>
   [...sheets]
-    .flatMap((sheetId) => (journal.structuralOps.get(sheetId) ?? []).map((op) => ({ sheetId, op })))
-    .sort((a, b) => timeOf(a.op) - timeOf(b.op))
+    .flatMap((sheetId) => {
+      let at = 0
+      return (journal.structuralOps.get(sheetId) ?? []).map((op) => {
+        at = Math.max(at, timeOf(op))
+        return { sheetId, op, at }
+      })
+    })
+    .sort((a, b) => a.at - b.at)
 
 /** What the save replays: the same with the sheets that get the cells of a block. */
 export function toSaveStructuralOps(journal: EditJournal): WorkbookStructuralOp[] {

@@ -336,12 +336,15 @@ export function pmTableToModel(table: PmNode): TableModel {
   const rowCantSplit: Array<boolean | null> = []
   const rawTrPrs: Array<string | null> = []
   const rowRevisions: TableModel['rowRevisions'] = []
-  // both halves of a split paragraph hold its comment ends and bookmarks: the first writes them
+  // both halves of a split paragraph hold its comment ends and bookmarks: the first writes them,
+  // but an empty one made before the text leaves the text what both hold
   const written = new Set<string>()
-  const fresh = (paragraph: PmNode) =>
+  const fresh = (paragraph: PmNode, text?: PmNode) =>
     Object.fromEntries(
       (['commentStarts', 'commentEnds', 'bookmarks', 'hiddenBookmarks'] as const).flatMap((end) => {
-        const ids = nodeBookmarks(paragraph, end)?.filter((id) => !written.has(end + id))
+        const ids = nodeBookmarks(paragraph, end)?.filter(
+          (id) => !written.has(end + id) && !(text && nodeBookmarks(text, end)?.includes(id)),
+        )
         ids?.forEach((id) => written.add(end + id))
         return ids?.length ? [[end, ids]] : []
       }),
@@ -439,7 +442,7 @@ export function pmTableToModel(table: PmNode): TableModel {
         cell: {
           ...style,
           paras: cellParas.map(paragraphText),
-          richParas: cellParas.map((paragraph) => ({
+          richParas: cellParas.map((paragraph, i) => ({
             ...nodeFormat(paragraph),
             ...(paragraph.attrs?.styleId ? { styleId: String(paragraph.attrs.styleId) } : {}),
             ...(paragraph.type === 'docListItem' && paragraph.attrs?.numId
@@ -460,7 +463,7 @@ export function pmTableToModel(table: PmNode): TableModel {
             ...(paragraph.attrs?.pPrRejected ? { pPrRejected: true as const } : {}),
             paraMarkIns: markRevision(paragraph, 'ins') ?? undefined,
             paraMarkDel: markRevision(paragraph, 'del') ?? undefined,
-            ...(paragraph.attrs?.cellBefore ? {} : fresh(paragraph)),
+            ...fresh(paragraph, paragraph.attrs?.cellBefore ? cellParas[i + 1] : undefined),
             runs: inlineToRuns(paragraph.content ?? []),
           })),
           ...(nestedModels.length > 0

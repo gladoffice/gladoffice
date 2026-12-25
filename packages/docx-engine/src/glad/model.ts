@@ -101,6 +101,8 @@ declare module '../types' {
     ptab?: string
     /** what follows a note reference with a mark of its own (note-marks.ts) */
     noteMark?: string
+    /** the run with the whole old format of its tracked format change (`rPrChange`) */
+    was?: Run
     /** a run made while writing (glad/run-markup.ts): it is this markup and nothing else */
     markup?: string
   }

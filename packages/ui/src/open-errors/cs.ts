@@ -11,4 +11,6 @@ export default {
   encryptedDamaged: 'Tento soubor chráněný heslem je poškozený.',
   savedWithoutPassword:
     'Soubor {format} byl uložen bez hesla: heslo si mohou zachovat jen soubory aplikací Word, Excel a PowerPoint.',
+  textInPdfPicture:
+    'Hledání a kopírování tento text v PDF nenajde, protože je součástí obrázku stránky: {texts}',
 } satisfies Record<keyof typeof en, string>

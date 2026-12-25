@@ -784,6 +784,7 @@ export default {
   'convert.pagesAsImages': 'แปลงเป็นรูปภาพ ไม่ใช่ข้อความที่แก้ไขได้: หน้า {pages}',
   'convert.pagesLeftOut':
     'ไม่ได้แปลงเป็นเซลล์: หน้า {pages} หากหน้าใดเป็นภาพสแกน ให้เรียกใช้ OCR ก่อน',
+  'convert.commentsLeftOut': 'ข้อคิดเห็นและคำอธิบายประกอบที่ไม่มีในไฟล์ใหม่: {count}',
   'convert.noImages': 'ไม่พบรูปภาพ',
   'imageTools.crop': 'ครอบตัดภาพ',
   'imageTools.cutout': 'ลบพื้นหลัง',

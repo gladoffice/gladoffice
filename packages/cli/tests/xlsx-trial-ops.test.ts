@@ -125,9 +125,31 @@ describe('sheet apply: the trial ops', () => {
     const out = await budget()
     const beside = { ...PIVOT, targetSheet: 'Expenses', targetCell: 'F1' }
     expect((await apply(out, [beside])).code).toBe(0)
-    const r = await apply(out, [{ op: 'insertRows', sheet: 'Expenses', row: 3, count: 1 }])
+    const r = await apply(out, [{ op: 'insertRows', sheet: 'Expenses', row: 1, count: 1 }])
     expect(r.code).not.toBe(0)
     expect(r.stdout).toContain('reads its source data from')
+  })
+
+  it('rows and columns go in and out beside a pivot on another sheet than its source, not inside', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    const body = async () =>
+      /<location\b[^>]*\bref="([^"]+)"/.exec(await part(out, 'xl/pivotTables/pivotTable1.xml'))![1]!
+    const [first, last] = [...(await body()).matchAll(/\d+/g)].map(Number) as [number, number]
+    const sheet = 'Summary'
+    const above = { op: 'insertRows', sheet, row: 1, count: 2 }
+    for (const op of [
+      { op: 'insertRows', sheet, row: first + 3, count: 1 },
+      { op: 'deleteRows', sheet, row: last + 2, count: 1 },
+      { op: 'deleteRows', sheet, row: first + 2, count: last - first + 1 },
+      { op: 'insertCols', sheet, column: 'B', count: 1 },
+    ]) {
+      const refused = await apply(out, [above, op])
+      expect(refused.json().message).toContain('PivotTable "ExpensesByMonth" stands at A')
+    }
+    const beside = await apply(out, [above, { op: 'insertRows', sheet, row: last + 3, count: 1 }])
+    expect(beside.code, beside.stdout).toBe(0)
+    expect(await body()).toMatch(new RegExp(`^A${first + 2}:[A-Z]+${last + 2}$`))
   })
 
   it('addPivot applies numFmt to every value cell', async () => {

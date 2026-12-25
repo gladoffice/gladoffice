@@ -4,7 +4,7 @@
 // `keepUndrawnInPicture`), so the rest of their text node is still real text.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toBase64 } from '@gladoffice/platform/base64'
-import { keepUndrawnInPicture, pictureTexts, readWords } from '../src'
+import { keepUndrawnInPicture, notInTextLayer, pictureTexts, readWords } from '../src'
 import { layOut, localLoader } from './helpers'
 
 afterEach(() => {
@@ -38,6 +38,32 @@ describe('pictureTexts', () => {
     )
     expect(words.map((word) => word.text)).toEqual(['Read', '•'])
     expect(left).toEqual(['North 12', 'สวัสดี and Latin'])
+  })
+
+  it('leaves out what the text of any page has too', async () => {
+    layOut()
+    const at = (x: number, y: number) =>
+      `data-rect="${x},${y},300,12" style="color: rgb(0, 0, 0); font-size: 10px"`
+    document.body.innerHTML =
+      `<div data-rect="0,0,400,100" style="overflow-x: visible; overflow-y: visible">` +
+      `<p ${at(0, 0)}>New York</p><p ${at(200, 0)}>City</p><p ${at(0, 20)}>12</p></div>`
+    const face = { url: '/LiberationSans-Regular.ttf', bold: false, italic: false }
+    const page = document.body.firstElementChild as HTMLElement
+    const words = await readWords(
+      page,
+      () => [face],
+      localLoader,
+      () => {},
+    )
+    const chart = ['New York', 'York City', 'NewYork', '12', '120', 'South']
+    expect(notInTextLayer(chart, words)).toEqual(['NewYork', '120', 'South'])
+    // the letters of a word drawn in two faces are one word
+    const [first] = words
+    const halves = [
+      { ...first!, text: 'So', x: 0, width: 20 },
+      { ...first!, text: 'uth', x: 20, width: 30 },
+    ]
+    expect(notInTextLayer(['South'], halves)).toEqual([])
   })
 
   it('lists the words of an SVG picture that shows', () => {

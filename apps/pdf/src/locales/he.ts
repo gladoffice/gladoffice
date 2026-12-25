@@ -778,6 +778,7 @@ export default {
     'רוב העמודים הם תמונות סרוקות ולכן יישארו תמונות בקובץ החדש. הרץ תחילה OCR כדי לקבל טקסט הניתן לעריכה.',
   'convert.pagesAsImages': 'הומרו לתמונות ולא לטקסט הניתן לעריכה: עמוד {pages}',
   'convert.pagesLeftOut': 'לא הומרו לתאים: עמוד {pages}. אם עמוד הוא סריקה, יש להריץ תחילה OCR.',
+  'convert.commentsLeftOut': 'הערות וסימונים שאינם בקובץ החדש: {count}',
   'convert.noImages': 'לא נמצאו תמונות',
   'imageTools.crop': 'חיתוך תמונה',
   'imageTools.cutout': 'הסרת רקע',

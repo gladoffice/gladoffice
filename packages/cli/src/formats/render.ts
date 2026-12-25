@@ -7,6 +7,7 @@ import { CliError, EXIT } from '../result'
 import { rasterizePdf } from './slide-spec'
 import { OFFICE_PDF_EDITOR } from '../exports/office-routes'
 import type { PdfMarkup } from '@gladoffice/platform/export-settings'
+import type { CommandContext } from '../registry'
 
 /** Rasterized directly with PDFium; other formats need the app's page layout. */
 export const RENDERABLE = ['pdf']
@@ -72,7 +73,7 @@ export function outputDirectory(spec: string | undefined, ctx: PathContext): str
  */
 export async function renderToPngs(
   path: string,
-  ctx: PathContext,
+  ctx: PathContext & Pick<CommandContext, 'warn'>,
   opts: RenderOptions,
 ): Promise<RenderedFile[]> {
   const ext = extname(path).slice(1).toLowerCase()
@@ -91,13 +92,13 @@ export async function renderToPngs(
       },
     )
   }
-  const pdf = office
-    ? (
-        await (
-          await import('../exports/office')
-        ).officePdf(path, ctx, opts.markup ? { markup: opts.markup } : {})
-      ).bytes
-    : readInput(path)
+  let pdf: Uint8Array
+  if (office) {
+    const { noteWarnings, officePdf } = await import('../exports/office')
+    const made = await officePdf(path, ctx, opts.markup ? { markup: opts.markup } : {})
+    for (const warning of noteWarnings(made.notes)) ctx.warn(warning)
+    pdf = made.bytes
+  } else pdf = readInput(path)
   const pages = await rasterizePdf(pdf, opts.scale, opts.only, opts.range)
   mkdirSync(opts.outDir, { recursive: true })
   const stem = basename(path, extname(path))

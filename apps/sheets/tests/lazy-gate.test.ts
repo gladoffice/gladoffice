@@ -20,10 +20,19 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
     file: {
       sessionId: 'session-1',
       sheets: [
-        { id: 'sh1', name: 'Data', rowCount: 10, columnCount: 5, pivotRanges: [], tables: [] },
+        {
+          id: 'sh1',
+          name: 'Data',
+          rowCount: 10,
+          columnCount: 5,
+          pivotRanges: [],
+          tables: [],
+          cellImages: [],
+        },
         {
           id: 'sh2',
           name: 'Pivot',
+          cellImages: [],
           tables: [],
           rowCount: 10,
           columnCount: 5,

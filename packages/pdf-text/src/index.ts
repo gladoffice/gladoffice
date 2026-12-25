@@ -20,6 +20,7 @@ export {
   HIDDEN_TEXT,
   hideText,
   keepUndrawnInPicture,
+  notInTextLayer,
   pictureTexts,
   readWords,
   type FaceChooser,

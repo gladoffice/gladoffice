@@ -13,14 +13,14 @@ import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook
 
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { isSheetRemoved, journalSize } from './edit-journal'
-import { t } from './i18n/locale'
+import { getLang, t } from './i18n/locale'
 import { paperName } from './paper-sizes'
 import { effectivePageBreaks } from './page-break-preview'
 import { COLOR_SCHEMES, FONT_SCHEMES, THEME_PRESETS } from './themes'
 // the print layout loads on the first print, PDF export or AI render (quality.md, Budgets)
 import type { HeaderFooterPictureImage, PrintWorksheet } from './print-html'
 import { clampTitleRows, sheetPageSetup, type HeaderFooterPictureSlot } from './print-settings'
-import { installedVisualFrames, type InstalledVisualFrame } from './visual-state'
+import { installedVisualFrames, visualInstalls, type InstalledVisualFrame } from './visual-state'
 import {
   activeSheetTarget,
   type LazyWorkbookState,
@@ -331,17 +331,22 @@ export async function sheetPrintPayload(
 const withMissing = (message: string, payload: PdfExportRequest): string =>
   payload.visualsMissing ? `${message} ${t('appVisualsNotReady')}` : message
 
-/// The status after Export PDF; it names the fonts drawn in a substitute (fonts.md).
-function pdfExportMessage(
+/// The status after Export PDF; it names the fonts drawn in a substitute (fonts.md) and
+/// the text search does not find (conversions.md, Export front door).
+async function pdfExportMessage(
   result: Awaited<ReturnType<DesktopApi['exportPdf']>>,
   payload: PdfExportRequest,
-): string {
+): Promise<string> {
   if (result.canceled) return t('appPdfCanceled')
   const fonts = result.substitutedFonts ?? []
   const exported = fonts.length
     ? t('appPdfExportedSubstituted', { path: result.path, fonts: fonts.join(', ') })
     : t('appPdfExported', { path: result.path })
-  return withMissing(exported, payload)
+  // the file is written: a notice that fails to load changes nothing
+  const unfound = await import('@gladoffice/pdf-text/picture-notice')
+    .then((m) => m.pictureNotice(getLang(), result.pictureTexts ?? []))
+    .catch(() => '')
+  return withMissing(exported, payload) + (unfound && ` ${unfound}`)
 }
 
 /// Lays the active sheet out as HTML with its Page Layout settings and asks
@@ -363,7 +368,7 @@ export async function handleExportPdf(
     )
     if (!payload) return false
     const result = await window.desktopApi.exportPdf(payload)
-    ctx.setMessage(pdfExportMessage(result, payload))
+    ctx.setMessage(await pdfExportMessage(result, payload))
     return !result.canceled
   } catch (error: unknown) {
     ctx.setMessage(error instanceof Error ? error.message : t('appPdfExportFailed'))
@@ -531,21 +536,18 @@ async function settledVisualFrames(
   const sheetId = worksheet.getSheetId()
   const expected = sheetVisuals(state, sheetId).length
   if (expected === 0) return []
-  const before = installedVisualFrames(sheetId)
+  const before = visualInstalls(sheetId)
   // a filter resizes no frame until the next scroll, so they are always measured again: a
   // chart over the rows it hides, or shows again, would keep its old height
-  const remeasured = ctx.requestVisualInstall !== undefined
-  if (before.length < expected || remeasured) {
-    ctx.requestVisualInstall?.()
-    const deadline = Date.now() + 3000
-    const waiting = () => {
-      const now = installedVisualFrames(sheetId)
-      // an install gives none to an object with only hidden lines under it
-      return remeasured ? now === before : now.length < expected
-    }
-    while (Date.now() < deadline && waiting()) {
-      await new Promise((resolve) => setTimeout(resolve, 60))
-    }
+  const asked = ctx.requestVisualInstall !== undefined
+  ctx.requestVisualInstall?.()
+  // the first install also waits for the grid and the visuals' code, long on a slow machine
+  const deadline = Date.now() + (asked && before === 0 ? 15_000 : 3000)
+  // an install gives no frame to an object with only hidden lines under it
+  const waiting = () =>
+    asked ? visualInstalls(sheetId) === before : installedVisualFrames(sheetId).length < expected
+  while (Date.now() < deadline && waiting()) {
+    await new Promise((resolve) => setTimeout(resolve, 60))
   }
   const frames = installedVisualFrames(sheetId)
   const { settleVisualNodes } = await import('./print-visuals')

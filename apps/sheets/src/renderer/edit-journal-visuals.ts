@@ -123,7 +123,14 @@ export interface SparklineAddEntry {
   readonly sheetId: string
   readonly type: 'line' | 'column' | 'stacked'
   readonly color?: string | undefined
-  readonly cells: readonly { cell: string; sourceRef: string }[]
+  /// Where they stand now: every move takes them along (edit-journal-moves.ts).
+  readonly cells: readonly SparklineCell[]
+}
+export interface SparklineCell {
+  readonly cell: string
+  readonly sourceRef: string
+  /// where a move took it, when that may be another sheet than its group's
+  readonly sheetId?: string
 }
 
 export function recordSparklineAdd(journal: EditJournal, entry: SparklineAddEntry): void {
@@ -137,20 +144,25 @@ export function removeSparklineAdd(journal: EditJournal, id: string): boolean {
   return true
 }
 
+/// The added sparklines that have cells, by the sheet these are on, for the screen and the save.
 export function toSaveSparklineAdds(journal: EditJournal): {
   sheetId: string
   type: 'line' | 'column' | 'stacked'
   color?: string
   cells: { cell: string; sourceRef: string }[]
 }[] {
-  return journal.sparklineAdds
-    .filter((entry) => !isSheetRemoved(journal, entry.sheetId))
-    .map((entry) => ({
-      sheetId: entry.sheetId,
-      type: entry.type,
-      ...(entry.color === undefined ? {} : { color: entry.color }),
-      cells: entry.cells.map((cell) => ({ ...cell })),
-    }))
+  return journal.sparklineAdds.flatMap(({ sheetId: home, type, color, cells }) =>
+    [...new Set(cells.map(({ sheetId = home }) => sheetId))]
+      .filter((sheetId) => !isSheetRemoved(journal, sheetId))
+      .map((sheetId) => ({
+        sheetId,
+        type,
+        ...(color === undefined ? {} : { color }),
+        cells: cells
+          .filter((cell) => (cell.sheetId ?? home) === sheetId)
+          .map(({ cell, sourceRef }) => ({ cell, sourceRef })),
+      })),
+  )
 }
 
 /// Removes a session-added table (convert-to-range semantics: the baked

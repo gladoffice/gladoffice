@@ -457,12 +457,12 @@ export const pdfIdle =
  * `pdf-text`, which every PDF export loads (Docs' `docs-print`, Sheets' print pages, the
  * artboard's, the e-book's and the email viewer's). Rollup leaves it unnamed; it is named here
  * so the page pictures (`page-svg.ts`), which only Docs' export and Sheets' print pages use,
- * join it instead of being a request of their own, and never `docs-print`, which would have
+ * and the notice of the texts search does not find join it instead of being a request of their own, and never `docs-print`, which would have
  * Sheets fetch Docs' export. Not `pdf-idle` either: PDF's idle fetch would then wait for this
  * chunk and pdf-lib through `page-svg.ts`'s import of the words.
  */
 export const pdfText =
-  /\/packages\/pdf-text\/src\/(?:index|faces|pdf|picture|shaped-font|words|page-svg)\.ts$/
+  /\/packages\/pdf-text\/src\/(?:index|faces|pdf|picture|shaped-font|words|page-svg|picture-notice|picture-sample)\.ts$/
 
 /**
  * tesseract.js's page side with `regenerator-runtime`: ONE chunk, `tesseract`, though

@@ -794,6 +794,7 @@ export default {
   'convert.pagesAsImages': 'Převedeno na obrázky, nikoli na upravitelný text: strana {pages}',
   'convert.pagesLeftOut':
     'Nepřevedeno na buňky: strana {pages}. Pokud je stránka naskenovaná, nejprve spusťte OCR.',
+  'convert.commentsLeftOut': 'Komentáře a anotace, které v novém souboru nejsou: {count}',
   'convert.noImages': 'Nenalezeny žádné obrázky',
   'imageTools.crop': 'Oříznout obrázek',
   'imageTools.cutout': 'Odstranit pozadí',

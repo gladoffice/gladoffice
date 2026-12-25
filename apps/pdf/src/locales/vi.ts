@@ -790,6 +790,7 @@ export default {
     'Đã chuyển thành hình ảnh, không phải văn bản chỉnh sửa được: trang {pages}',
   'convert.pagesLeftOut':
     'Không được chuyển thành ô: trang {pages}. Nếu trang là bản quét, hãy chạy OCR trước.',
+  'convert.commentsLeftOut': 'Nhận xét và chú thích không có trong tệp mới: {count}',
   'convert.noImages': 'Không tìm thấy hình ảnh',
   'imageTools.crop': 'Cắt ảnh',
   'imageTools.cutout': 'Xóa nền',

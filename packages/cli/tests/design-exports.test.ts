@@ -408,6 +408,9 @@ describe('design and deck exports without the browser', () => {
     expect(pptxLossWarnings({ lost: [], effects: [], workbooks: 0, scaled: true })).toMatchObject([
       { code: 'pages_scaled' },
     ])
+    const [left] = pptxLossWarnings({ lost: [], effects: [], workbooks: 0, leftOut: ['Lock'] })
+    expect(left).toMatchObject({ code: 'settings_left_out' })
+    expect(left!.message).toContain('PowerPoint leaves out: Lock')
   })
 
   it('the HTML export of a website warns about pictures without alt text', async () => {

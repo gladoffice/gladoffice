@@ -513,6 +513,8 @@ export const pl = {
   appSortedCustom: 'Posortowano według niestandardowych poziomów.',
   appDedupeNeedsFullLoad:
     'Usuwanie duplikatów wymaga trybu pełnego ładowania — ten skoroszyt jest zbyt duży i jest ładowany częściowo strumieniowo.',
+  appCellPicturesNoMove:
+    'Ta operacja przenosi tylko wartości, więc obrazy umieszczone w komórkach zostałyby utracone. Zaznacz zakres, który ich nie zawiera.',
   appDedupeSelectRows: 'Najpierw zaznacz wiersze do sprawdzenia pod kątem duplikatów.',
   appNoDuplicates: 'Nie znaleziono zduplikowanych wierszy w zaznaczeniu.',
   appDuplicatesRemoved: 'Usunięto zduplikowane wiersze: {count}.',

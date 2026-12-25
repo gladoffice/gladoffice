@@ -66,7 +66,8 @@ const ENCODINGS = ['macintosh', 'windows-1252'].map((label) => new TextDecoder(l
  * the font's Mac or Windows encoding.
  */
 export const readsAsCode = (text: string, code: number): boolean =>
-  ENCODINGS.some((encoding) => encoding.decode(Uint8Array.of(code)) === text);
+  // the code of a composite font is a glyph number, of any size
+  code < 256 && ENCODINGS.some((encoding) => encoding.decode(Uint8Array.of(code)) === text);
 
 /**
  * Whether a font numbers its letters as it likes: LibreOffice gives a simple font's glyphs the

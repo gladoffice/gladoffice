@@ -806,6 +806,8 @@ export default {
   'convert.pagesAsImages': 'Omgezet naar afbeeldingen, niet naar bewerkbare tekst: pagina {pages}',
   'convert.pagesLeftOut':
     'Niet omgezet naar cellen: pagina {pages}. Als een pagina een scan is, voer dan eerst OCR uit.',
+  'convert.commentsLeftOut':
+    'Opmerkingen en aantekeningen die niet in het nieuwe bestand staan: {count}',
   'convert.noImages': 'Geen afbeeldingen gevonden',
   'imageTools.crop': 'Afbeelding bijsnijden',
   'imageTools.cutout': 'Achtergrond verwijderen',

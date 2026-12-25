@@ -794,6 +794,7 @@ export default {
   'convert.pagesAsImages': 'संपादन योग्य टेक्स्ट में नहीं, छवियों में बदला गया: पृष्ठ {pages}',
   'convert.pagesLeftOut':
     'सेल में नहीं बदला गया: पृष्ठ {pages}. यदि कोई पृष्ठ स्कैन है, तो पहले OCR चलाएँ.',
+  'convert.commentsLeftOut': 'टिप्पणियाँ और एनोटेशन जो नई फ़ाइल में नहीं हैं: {count}',
   'convert.noImages': 'कोई छवि नहीं मिली',
   'imageTools.crop': 'छवि क्रॉप करें',
   'imageTools.cutout': 'पृष्ठभूमि हटाएँ',
