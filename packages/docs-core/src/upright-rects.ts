@@ -8,7 +8,8 @@ export function linesDown(el: HTMLElement): (r: DOMRect) => DOMRect {
   const box = el.getBoundingClientRect()
   const fromLeft = el.classList.contains('doc-vert-btLr')
   const down = (r: DOMRect) => (fromLeft ? r.left - box.left : box.right - r.right)
-  return (r) => new DOMRect(r.top, box.top + down(r), r.height, r.width)
+  const along = (r: DOMRect) => (fromLeft ? box.top + box.bottom - r.bottom : r.top)
+  return (r) => new DOMRect(along(r), box.top + down(r), r.height, r.width)
 }
 
 /** The same anywhere under `pm`, less what the vertical blocks above are taller than their room. */

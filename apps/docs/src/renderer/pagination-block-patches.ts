@@ -30,6 +30,7 @@ import {
   type SectionHfHeights,
   type WidthPassState,
 } from '@gladoffice/docs-core/pagination'
+import { DOC_CSS_COMMITTED_EVENT } from '@gladoffice/docs-core/editor/cjk-punct-shrink'
 import { setColumnLayout } from '@gladoffice/docs-core/editor/column-layout'
 import type { ViewMode } from './doc-state'
 import {
@@ -276,5 +277,7 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
     layoutSpecs = [...mergedSpecs.values()]
   }
   setColumnLayout(editor.view, layoutSpecs, layoutBatch)
+  // the punctuation at the line ends was measured for lines of another length
+  if (turned) layoutBatch.then(() => document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT)))
   return { colSpecs, colGranted, secWSpecs, vertSpecs, turned, charSpecs }
 }

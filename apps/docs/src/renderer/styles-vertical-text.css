@@ -9,6 +9,8 @@
   writing-mode: vertical-rl;
   height: var(--col-w) !important;
   width: fit-content !important;
+  /* Chromium paints the character after an upright number beside its place otherwise */
+  text-autospace: no-autospace;
 }
 .doc-page:not(.measuring-columns) .doc-vert-block {
   margin-bottom: calc(var(--vert-mb, 0px) - var(--vert-trim, 0px)) !important;
@@ -39,6 +41,7 @@
 /* a box beside a paragraph's own words keeps its direction and its place across the page */
 .doc-page .doc-vert-block > .doc-textbox {
   writing-mode: horizontal-tb;
+  text-autospace: normal;
 }
 .doc-page:not(.measuring-columns) .doc-vert-block > .doc-textbox {
   translate: calc(-1 * var(--pv-vdx, var(--col-dx, 0px))) var(--page-float-dy, 0px);

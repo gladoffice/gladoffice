@@ -38,12 +38,24 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   gap takes no space of its own from the measured flow: the spaces of its two neighbours count
   once, as without it. The same holds for a paragraph in a column (docs-columns.md).
 
-Known gaps, on the canvas only:
+- A stop that hangs at a line's end, and the squeezed punctuation of a full line, are measured along
+  the vertical line, and again once a block first stands upright.
+- Vertical text has no automatic gap between Latin and East Asian characters (`text-autospace`):
+  Chromium paints the character after an upright number beside its place. Horizontal boxes in it
+  keep the gap.
+- The up and down arrow keys move the caret along the line, the left and right ones to the next
+  line; a page gap is in the way of neither. In Safari the up and down keys go to the next line, as
+  the browser has it.
 
-- A vertical table is not divided at a page end: its rows run on across the page's edge.
-- A page gap between two paragraphs keeps their spaces from collapsing while the next layout is
-  measured, in every document. Where the page breaks have moved, as when a font arrives late, a
-  page may so end some lines earlier than on the sheets.
+Known gaps:
+
+- On the canvas a vertical table is not divided at a page end: its rows run on across the page's edge.
+- On the canvas a page gap between two paragraphs keeps their spaces from collapsing while the next
+  layout is measured, in every document. Where the page breaks have moved, as when a font arrives
+  late, a page may so end some lines earlier than on the sheets, and the canvas may count a page more.
+- In a vertical paragraph with spaces, digits or Latin letters no stop hangs at a line's end: it goes
+  to the next line with the character before it.
+- Vertical text in two or more columns is laid out as horizontal text.
 
 ## Acceptance
 
@@ -59,12 +71,14 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a continuous section with another text direction starts on its own page`
 
 E2E (`e2e/web/docs-print-text.spec.ts`): `Docs prints every word once in a document with vertical
-text`: paragraphs that run over page ends, landscape pages, a paragraph longer than two pages,
+text`: paragraphs that run over page ends, landscape pages, Chinese without spaces, a paragraph longer than two pages,
 lines from the left, a picture and a text box over the text, a table, paragraphs with space above them
 after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box.
 Each of them also looks at every vertical line on every sheet: within the page's margins, from its
-first letter on, about as thick as its font is high, and over no other line. Words that are all
+first letter on, about as thick as its font is high, and over no other line, and that no stop
+or bracket lies on the next character. Words that are all
 there can still be squashed or clipped. Save for the known gaps, the canvas shows each line on the
 same page and at the same place as the sheets, also after typing on a paragraph's second page.
+`Docs arrow keys in vertical text go along the line and to the next line, not to the next page`.
 `late-fonts.spec.ts`: `Docs Print of vertical text right after opening shows every word once, though a
 font is on its way`.

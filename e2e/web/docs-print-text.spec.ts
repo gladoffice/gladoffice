@@ -407,6 +407,25 @@ test('the reader of printed words counts a word the canvas ends a page in once, 
   })
 })
 
+test('the reader of printed words misses each line that no sheet shows, in text without spaces and in a long word', async ({
+  page,
+}) => {
+  const read = async (text: string, height: number) => {
+    const block = `<p data-idx="0" style="margin:0;width:50px;font:10px/20px monospace;word-break:break-all">${text}</p>`
+    await page.setContent(
+      `<div class="editor-scroll"><div class="tiptap">${block}</div></div><div class="pagination-preview"><div class="pv-page">` +
+        `<div class="pv-clip" style="overflow:hidden;height:${height}px"><div class="pv-content">${block}</div></div></div></div>`,
+    )
+    const { missing, cut } = await page.evaluate(readPrintedText)
+    return { missing: missing.map(({ words }) => words), cut: cut.length }
+  }
+  const [chars, word] = ['一二三四五六七八九十甲乙丙丁戊', 'abcdefghij'.repeat(10)]
+  expect(await read(chars, 60)).toEqual({ missing: [], cut: 0 })
+  expect(await read(chars, 40)).toEqual({ missing: [5], cut: 0 })
+  expect(await read(word, 1000)).toEqual({ missing: [], cut: 0 })
+  expect(await read(word, 60)).toEqual({ missing: [], cut: 1 })
+})
+
 /** paragraphs of several lines, so that page ends fall inside them */
 const upright = (tag: string, count: number, repeat = 5) =>
   Array.from({ length: count }, (_, i) =>
@@ -420,6 +439,43 @@ const spaced = (tag: string, count: number) =>
       '<w:spacing w:before="480" w:after="160"/>',
     ),
   ).join('')
+/** with years, and without: only there may a stop hang at a line's end */
+const chinese = (count: number) =>
+  [
+    '辛亥革命发生在1911年，推翻了清朝。民国于1912年成立，史称「共和」。',
+    '古人写字从上到下，从右到左。书页也这样翻，今天还有人这样排书。',
+  ]
+    .map((text) => p(text.repeat(6), '<w:jc w:val="both"/>'))
+    .join('')
+    .repeat(count / 2)
+/** The vertical stops and brackets on the sheets that lie on the next character of their line. */
+function crowdedCharacters(body: Element): string[] {
+  const crowded: string[] = []
+  for (const block of body.querySelectorAll('.pagination-preview p.doc-vert-block')) {
+    const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+    const range = document.createRange()
+    let last: { char: string; box: DOMRect } | null = null
+    while (texts.nextNode()) {
+      const text = texts.currentNode as Text
+      const em = parseFloat(getComputedStyle(text.parentElement!).fontSize)
+      for (let at = 0; at < text.length; at++) {
+        range.setStart(text, at)
+        range.setEnd(text, at + 1)
+        const [char, box] = [text.data[at], range.getBoundingClientRect()]
+        // the space after a stop that hangs at a line's end has no place of its own
+        if (!char.trim()) continue
+        const across = last
+          ? Math.abs(box.left + box.right - last.box.left - last.box.right) / 2
+          : em
+        const room = last ? Math.abs(box.top - last.box.top) : em
+        if (last && '，。、」'.includes(last.char) && across < 0.6 * em && room < 0.4 * em)
+          crowded.push(`${last.char}${char}`)
+        last = { char, box }
+      }
+    }
+  }
+  return crowded
+}
 interface Vertical {
   body: string
   direction?: string
@@ -436,6 +492,7 @@ const VERTICAL: Record<string, Vertical> = {
     body: upright('Upright', 14),
     landscape: true,
   },
+  'Chinese without spaces, justified, with stops and years': { body: chinese(12) },
   'a paragraph longer than two pages': {
     body: upright('Upright', 1, 40) + upright('After', 3),
     typed: true,
@@ -592,6 +649,52 @@ function verticalPlaces(body: Element, where: 'canvas' | 'sheets'): Record<strin
   return places
 }
 
+test('Docs arrow keys in vertical text go along the line and to the next line, not to the next page', async ({
+  page,
+  browserName,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const sect = sectPr(false).replace('</w:sectPr>', '<w:textDirection w:val="tbRl"/></w:sectPr>')
+  const docs = await openBody(
+    page,
+    `${chinese(12)}<w:p><w:pPr>${sect}</w:pPr></w:p>${lines('Last again', 45)}`,
+    sectPr(false),
+  )
+  const canvas = docs.locator('.editor-scroll .tiptap').first()
+  const first = canvas.locator(':scope > p.doc-vert-block').first()
+  await expect(canvas.locator('.page-gap').first()).toBeAttached()
+  // the native gap Chromium misplaces the character after an upright number with
+  const autospace = (el: Element) => getComputedStyle(el).getPropertyValue('text-autospace')
+  expect(await first.evaluate(autospace)).toMatch(/^(no-autospace)?$/)
+  expect(await canvas.locator(':scope > p').last().evaluate(autospace)).toMatch(/^(normal)?$/)
+  await expect(first).toHaveCSS('writing-mode', 'vertical-rl')
+  /** the caret's place in the first paragraph, -1 outside it */
+  const caret = () =>
+    first.evaluate((el) => {
+      const { focusNode, focusOffset } = getSelection()!
+      if (!focusNode || !el.contains(focusNode)) return -1
+      const range = document.createRange()
+      range.setStart(el, 0)
+      range.setEnd(focusNode, focusOffset)
+      return range.toString().length
+    })
+  await first.click()
+  await expect.poll(caret).toBeGreaterThan(20)
+  const start = await caret()
+  await page.keyboard.press('ArrowDown')
+  // WebKit's own keys go to the next line here
+  if (browserName === 'webkit') await expect.poll(caret).toBeGreaterThan(start)
+  else await expect.poll(caret).toBe(start + 1)
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(caret).toBe(start)
+  if (browserName === 'webkit') return
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(caret).toBeLessThan(start - 20)
+  await page.keyboard.press('ArrowLeft')
+  await expect.poll(caret).toBe(start)
+})
+
 for (const [name, kind] of Object.entries(VERTICAL)) {
   const { body, direction = 'tbRl', landscape = false, pictures: drawn = 0 } = kind
   test(`Docs prints every word once in a document with vertical text: ${name}`, async ({
@@ -639,6 +742,7 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
       })
       .toEqual({ missing: [], cut: [], doubled: [] })
     expect(await docs.locator('body').evaluate(misdrawnVerticalLines)).toEqual([])
+    expect(await docs.locator('body').evaluate(crowdedCharacters)).toEqual([])
     // the canvas shows each line on the same page, at the same place
     const apart = async () => {
       const onSheets = await docs.locator('body').evaluate(verticalPlaces, 'sheets' as const)

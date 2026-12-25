@@ -67,7 +67,14 @@ export function readPrintedText() {
       .join(' ')
   const tailOf = (node) =>
     ['--tail-dx', '--tail-dy'].map((name) => node.style?.getPropertyValue(name)).join()
-  /** calls `each(n, word, share, node)` for the words of `block`, with the share of its box to see */
+  // East Asian text has no spaces: each of its characters is a word here
+  const ALONE = '\\u2e80-\\u2fff\\u3001-\\u9fff\\uf900-\\ufaff\\uff00-\\uffef\\u{20000}-\\u{3ffff}'
+  const WORD = new RegExp(`[${ALONE}]|[^\\s${ALONE}]+`, 'gu')
+  const LAST = new RegExp(`[^\\s${ALONE}]+$`, 'u')
+  /**
+   * Calls `each(n, word, lines, share)` for the words of `block`: how much of the word's length
+   * stands on lines to see, and how much of its lines' boxes is to see.
+   */
   const eachWord = (block, root, near, each) => {
     const range = document.createRange()
     const walker = document.createTreeWalker(
@@ -86,22 +93,31 @@ export function readPrintedText() {
       // the canvas may end a page inside a word, a sheet's text is whole: the halves are one word
       const before = parent.matches('.page-gap-tail') && parent.previousSibling
       const split = before && runOf(before) === runOf(parent) && tailOf(before) !== tailOf(parent)
-      const half = split ? /\S+$/.exec(before.textContent)?.[0] : ''
-      for (const match of node.nodeValue.matchAll(/\S+/g)) {
-        const start = match.index === 0 && half ? half : ''
+      const half = split ? LAST.exec(before.textContent)?.[0] : ''
+      for (const match of node.nodeValue.matchAll(WORD)) {
+        const start = match.index === 0 && half && LAST.test(match[0]) ? half : ''
         const at = start ? n - 1 : n++
-        if (styleOf(parent).hidden) continue
+        const { hidden, upright } = styleOf(parent)
+        if (hidden) continue
         range.setStart(node, match.index)
         range.setEnd(node, match.index + match[0].length)
-        const rect = range.getClientRects()[0]
-        if (!rect || rect.width < 0.5 || rect.height < 0.5) continue
-        if (near && (rect.bottom < near.top || rect.top > near.bottom)) continue
-        if (!windows.has(parent)) windows.set(parent, windowOf(parent, root))
-        const seen = cross(rect, windows.get(parent))
-        const high = Math.max(0, (seen.bottom - seen.top) / rect.height)
-        const wide = Math.max(0, (seen.right - seen.left) / rect.width)
-        // a line's neighbours may show an edge: across a vertical line that is its width
-        each(at, start + match[0], styleOf(parent).upright ? high * wide : wide && high)
+        let [length, lines, share] = [0, 0, 0]
+        for (const rect of range.getClientRects()) {
+          if (rect.width < 0.5 || rect.height < 0.5) continue
+          const long = upright ? rect.height : rect.width
+          length += long
+          if (near && (rect.bottom < near.top || rect.top > near.bottom)) continue
+          if (!windows.has(parent)) windows.set(parent, windowOf(parent, root))
+          const seen = cross(rect, windows.get(parent))
+          const high = Math.max(0, (seen.bottom - seen.top) / rect.height)
+          const wide = Math.max(0, (seen.right - seen.left) / rect.width)
+          // a line's neighbours may show an edge: across a vertical line that is its width
+          const part = upright ? high * wide : wide && high
+          if (part < 0.5) continue
+          lines += long
+          share += part * long
+        }
+        if (lines) each(at, start + match[0], lines / length, share / length)
       }
     }
   }
@@ -123,11 +139,11 @@ export function readPrintedText() {
   preview.style.visibility = 'visible'
 
   const editor = document.querySelector('.editor-scroll .tiptap')
-  /** block and place → the sheets that show the word, and the best share shown */
+  /** block and place → the word, and what each sheet shows of it: [lines, share] of `eachWord` */
   const words = new Map()
   for (const { block, key } of blocksOf(editor))
-    eachWord(block, editor, null, (n, text, share) => {
-      if (share >= 0.5) words.set(`${key}#${n}`, { text, block: key, on: [], share: 0 })
+    eachWord(block, editor, null, (n, text) => {
+      words.set(`${key}#${n}`, { text, block: key, sheets: new Map() })
     })
 
   const sheets = [...preview.querySelectorAll('.pv-page')]
@@ -140,11 +156,15 @@ export function readPrintedText() {
         const box = block.getBoundingClientRect()
         const outside = box.bottom < paper.top || box.top > paper.bottom
         if (outside && !block.querySelector('.doc-textbox, .doc-img-wrap')) continue
-        eachWord(block, sheet, paper, (n, text, share) => {
+        eachWord(block, sheet, paper, (n, text, ...parts) => {
           const word = words.get(`${key}#${n}`)
-          if (!word || word.text !== text) return
-          word.share = Math.max(word.share, share)
-          if (share >= 0.5 && !repeated && word.on.at(-1) !== page + 1) word.on.push(page + 1)
+          if (!word || word.text !== text || repeated) return
+          // two windows of one sheet may show the word's lines, or the same line
+          const before = word.sheets.get(page + 1) ?? [0, 0]
+          word.sheets.set(
+            page + 1,
+            before.map((part, i) => Math.min(1, part + parts[i])),
+          )
         })
       }
     }
@@ -162,7 +182,10 @@ export function readPrintedText() {
     }
     return out
   }
-  const list = [...words.values()].map((word, place) => ({ ...word, place }))
+  const list = [...words.values()].map(({ text, block, sheets: shown }, place) => {
+    const [lines, share] = [0, 1].map((i) => [...shown.values()].reduce((sum, p) => sum + p[i], 0))
+    return { text, block, place, on: [...shown.keys()], lines, share }
+  })
   // the lines just before a word that is on no sheet say where it is missing
   const pageBefore = (place) => list.slice(0, place).findLast((w) => w.on.length)?.on[0] ?? 0
   const notes = editor.querySelectorAll('sup.doc-note-ref[data-note-kind="footnote"]').length
@@ -173,8 +196,9 @@ export function readPrintedText() {
       ...m,
       after: pageBefore(m.place),
     })),
-    cut: joined(list.filter((w) => w.on.length && w.share < 0.75)),
-    doubled: joined(list.filter((w) => w.on.length > 1)),
+    // a word's lines may stand on two sheets: together they are the whole word, once
+    cut: joined(list.filter((w) => w.on.length && (w.share < 0.75 || w.lines < 0.99))),
+    doubled: joined(list.filter((w) => w.lines > 1.01)),
     notes,
     notesPrinted: preview.querySelectorAll('.pv-footnotes .pv-footnote').length,
   }
