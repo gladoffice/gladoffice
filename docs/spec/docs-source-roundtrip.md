@@ -415,6 +415,7 @@ engine.
   - `a column added by the assistant refuses the save where a control would go`
   - `an empty cell that turns with its first letter leaves the control beside it`
   - `a line break replaced by Enter in a cell is saved as two paragraphs`
+  - `a row moved into a vertical merge keeps every cell`
   - `insertTableRow leaves the existing rows as written`
   - `a paragraph setting changed in a cell changes that setting only`
   - `a paragraph turned right to left in a cell keeps the row`

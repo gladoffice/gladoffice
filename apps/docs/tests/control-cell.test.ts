@@ -146,6 +146,24 @@ describe('a table cell holding a content control', () => {
     expect(rowOf(xml)).toBe(ROW)
   })
 
+  it('a row moved into a vertical merge keeps every cell', async () => {
+    const cell = (text: string, tcPr = '') =>
+      `<w:tc><w:tcPr>${tcPr}</w:tcPr><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc>`
+    const { editor, save } = await open(
+      `<w:tbl><w:tblGrid>${'<w:gridCol w:w="2000"/>'.repeat(3)}</w:tblGrid>` +
+        `<w:tr>${cell('A1')}${cell('A2')}${cell('A3')}</w:tr>` +
+        `<w:tr>${cell('B1', '<w:vMerge w:val="restart"/>')}${cell('B2')}${cell('B3')}</w:tr>` +
+        `<w:tr>${cell('', '<w:vMerge/>')}${cell('C2')}${cell('C3')}</w:tr></w:tbl><w:p/>`,
+    )
+    const table = editor.state.doc.firstChild!
+    const [first, second] = [table.child(0), table.child(1)]
+    editor.view.dispatch(
+      editor.state.tr.delete(1, 1 + first.nodeSize).insert(1 + second.nodeSize, first),
+    )
+    const texts = [...(await save()).matchAll(/<w:t(?: [^>]*)?>([^<]*)</g)].map((m) => m[1])
+    expect(texts.filter(Boolean).slice(0, 6)).toEqual(['B1', 'B2', 'B3', 'A1', 'A2', 'A3'])
+  })
+
   it('a row edited while another is deleted keeps its control and its bytes', async () => {
     const { editor, textAt, save } = await open(TWO_ROWS)
     attr(editor, textAt('Site') - 1, { align: 'center' })

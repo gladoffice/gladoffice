@@ -276,7 +276,15 @@ export function tableTextsPatchFromModel(
     : current.rows
   const texts = now.map((row, r) => {
     const origRow = patchableCells(original.table!.rows[r])
-    return patchableCells(row).map((cell, c): CellTextsPatch | null => {
+    const cells = patchableCells(row)
+    // moved into another row's vertical merge: its cells no longer stand where the file has them
+    if (
+      cells.some((cell, c) => (cell.vMerge === 'continue') !== (origRow[c]?.vMerge === 'continue'))
+    ) {
+      rebuild(r)
+      return []
+    }
+    return cells.map((cell, c): CellTextsPatch | null => {
       const originalCell = origRow[c]
       // the PM model never carries continuation-cell content: their original bytes stay
       if (!originalCell || cell.vMerge === 'continue') return null
