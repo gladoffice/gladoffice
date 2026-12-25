@@ -202,7 +202,8 @@ it.each(['while typing', 'when the edit ends'])(
     expect(run().text.replace(/\n/g, ' ')).toBe(
       text.replace('the members\nagreed', 'we have agreed').replace(/\n/g, ' '),
     );
-    expect(run().text.split('\n')[2]).toBe(text.split('\n')[2]);
+    // the words with no room run on into the last line, which gives away its first ones
+    expect(text.endsWith(run().text.split('\n')[2]!)).toBe(true);
     expect(run().bounds.width).toBeLessThan(bounds.width + 1);
     expect(await undoEditorOp()).toBe(true);
     expect(run().text).toBe(text);

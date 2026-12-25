@@ -144,9 +144,6 @@ export function sanitizeForBase14(text: string): string {
   return out;
 }
 
-/** `text` without its spaces and control characters. */
-export const visibleLetters = (text: string): string => text.replace(/[\s\p{C}]+/gu, '');
-
 /** Every PDFium pointer that backs a run. */
 export function collectMemberPtrs(run: TextRun): number[] {
   if (run.paragraphLeafPtrs.length > 0) return run.paragraphLeafPtrs;
@@ -248,8 +245,6 @@ interface CreatedTextOptions {
   // so callers that must map pointers back onto the source string cannot guess
   // it - and reading it back costs a full page text extraction per line.
   outTexts?: string[];
-  /** Optional sink for the pointers that lack letters of their text, as no font at hand has them. */
-  shortened?: Set<number>;
   /**
    * Advance of one space when the source face shows none on the page. Callers
    * that lay out the text after this emit pass the value they use, so both
@@ -732,7 +727,6 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       if (!p) return 0;
       setTextOn(m, p, base14Text);
       applyFillAndPos(m, opts.page, p, opts.fill, x, opts.y);
-      if (visibleLetters(base14Text).length < visibleLetters(text).length) opts.shortened?.add(p);
       return p;
     };
     if (!canReuse) {
@@ -1029,7 +1023,6 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
           continue;
         }
         if (ptr) removeAndDestroyObject(m, opts.page.pagePtr, ptr);
-        opts.shortened?.delete(ptr);
       }
       for (const ch of piece.text) {
         const ptr = emitWord(ch, cursor);
@@ -1180,7 +1173,6 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       const split = emitWordInPieces(opts.text, opts.x);
       if (split) {
         removeAndDestroyObject(m, opts.page.pagePtr, ptr);
-        opts.shortened?.delete(ptr);
         opts.outTexts?.push(...split.texts);
         return withRotation(split.ptrs);
       }

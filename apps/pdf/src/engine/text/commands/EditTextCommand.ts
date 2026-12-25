@@ -176,7 +176,7 @@ export class EditTextCommand implements Command {
     ) {
       const paraPlan = planParagraphEdit(run, this.prevText ?? '', this.nextText);
       if (paraPlan) {
-        this.editParagraph(doc, page, run, () => ({ plan: paraPlan, inserted: [] }));
+        this.editParagraph(doc, page, run, () => ({ plan: paraPlan }));
         return;
       }
     }
@@ -801,23 +801,22 @@ export class EditTextCommand implements Command {
     page.markNeedsGenerate();
   }
 
-  /** Edit the lines of a paragraph by the plan that `prepare` makes, which may also add objects. */
+  /** Edit the lines of a paragraph by the plan that `prepare` makes. */
   private editParagraph(
     doc: EditorDocument,
     page: Page,
     run: TextRun,
-    prepare: () => { plan: ParagraphEditPlan; inserted: number[]; lettersLost?: boolean },
+    prepare: () => { plan: ParagraphEditPlan; lettersLost?: boolean },
   ): void {
     this.editSnapshot = snapshotRunModel(run);
     const { result, journal } = recordEdits(() => {
-      const { plan, inserted, lettersLost = false } = prepare();
+      const { plan, lettersLost = false } = prepare();
       this.lettersLost = lettersLost;
       this.paragraphPlan = plan;
       this.prevParagraphSlots = plan.prevSlots;
-      const applied = applyParagraphEditPlan(doc, page, run, plan);
-      this.paragraphInsertedPtrs = [...inserted, ...applied.insertedPtrs];
-      return applied;
+      return applyParagraphEditPlan(doc, page, run, plan);
     });
+    this.paragraphInsertedPtrs = [...journal.halves, ...result.insertedPtrs];
     this.journal = journal;
     run.paragraphLineSlots = result.newSlots;
     run.bounds = {
