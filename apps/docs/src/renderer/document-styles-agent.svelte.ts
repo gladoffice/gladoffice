@@ -91,22 +91,19 @@ export function createDocumentStylesAgent(
         setLiveStyles(null)
         return
       }
-      let cancelled = false
-      loadUntilThere(
-        () => import('./engine-on-use'),
-        () => !cancelled,
-      )
+      const cancel = new AbortController()
+      loadUntilThere(() => import('./engine-on-use'), cancel.signal)
         .then((engine) => engine?.previewFontSettings(parsed, upserts, panels.defaultFonts))
         .then((r) => {
           // a document switch or a save re-parse while resolving: their open path already set fresh styles
-          if (!r || cancelled || fileCtxRef.current.doc?.parsed !== parsed) return
+          if (!r || cancel.signal.aborted || fileCtxRef.current.doc?.parsed !== parsed) return
           setLiveStyles({ parsed, styles: r.styles })
           editor.storage.listNumbering.styles = r.styles
           setDocCss(docStyleCss({ ...parsed, styles: r.styles }))
         })
         .catch(() => {})
       return () => {
-        cancelled = true
+        cancel.abort()
       }
     })
   })

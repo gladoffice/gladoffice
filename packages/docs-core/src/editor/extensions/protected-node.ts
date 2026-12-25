@@ -278,12 +278,11 @@ export const DocProtected = Node.create({
       // the plot's SVG drawing loads on first use (the Docs print parts' chunk), so a
       // document without charts opens without it
       const chartModel = currentNode.attrs.chartDisplay as ChartDisplay | null
-      let shown = true
+      const closed = new AbortController()
       if (chartModel?.series.length)
-        void loadUntilThere(
-          () => import('../protected-render/chart-svg'),
-          () => shown,
-        ).then((m) => m?.drawChartSvg(dom, chartModel))
+        void loadUntilThere(() => import('../protected-render/chart-svg'), closed.signal).then(
+          (m) => m?.drawChartSvg(dom, chartModel),
+        )
       const cleanups = [
         wireProtectedInteractionMode(
           dom,
@@ -297,7 +296,7 @@ export const DocProtected = Node.create({
         formula?.cleanup,
         chart?.cleanup,
         textboxes?.cleanup,
-        () => (shown = false),
+        () => closed.abort(),
       ]
       return {
         dom,

@@ -293,7 +293,8 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   converter gives up after 3 minutes without a progress report and shows Cancel
   meanwhile (architecture.md, Heavy files on use). What the page draws by itself, a chart's plot
   in Docs or the preview of a changed style, has no command to repeat: its code is asked for again
-  when the browser says it is online and every 30 seconds (`loadUntilThere`,
+  after 30 seconds, 1 and 2 minutes, all parts together, and then when the browser says it is online or
+  the page is shown again; a hidden page asks nothing, and closing the document ends it (`loadUntilThere`,
   `packages/docs-core/src/editor/load-until-there.ts`; `a part that did not arrive is asked for
 again once %s`; `a chart opened while the connection is gone gets its plot once it is back`,
   `apps/docs/tests/chart-caption-render.test.ts`). A command whose code loads on use and

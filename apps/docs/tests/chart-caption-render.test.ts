@@ -16,11 +16,11 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 const line = vi.hoisted(() => ({ lost: false }))
 vi.mock('@gladoffice/docs-core/editor/load-until-there', async (original) => {
   const real = await original<typeof import('@gladoffice/docs-core/editor/load-until-there')>()
-  const loadUntilThere: typeof real.loadUntilThere = (load, wanted) =>
+  const loadUntilThere: typeof real.loadUntilThere = (load, signal) =>
     real.loadUntilThere(async () => {
       if (line.lost) throw new TypeError('Failed to fetch dynamically imported module')
       return load()
-    }, wanted)
+    }, signal)
   return { loadUntilThere }
 })
 
