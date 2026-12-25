@@ -6305,6 +6305,8 @@ function buildRun(
         ...(Object.keys(old).length > 0 ? { old } : {}),
         ...(oldRPr ? { oldRPr: childrenOf(oldRPr).map(serializeXNode).join('') } : {}),
       }
+      const was = { 'w:r': [...(oldRPr ? [oldRPr] : []), { 'w:t': [{ '#text': text || 'x' }] }] }
+      run.was = buildRun(was, undefined, theme, themeFonts, undefined, res, true) ?? undefined
     }
   }
   // Symbol-encoded fonts (Symbol/Wingdings…): swap the glyph codes for their Unicode

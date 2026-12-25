@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 27            |
 | xlsx-gateway | `6f20ab6380`    | 2422          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
-| docx-engine  | `6f20ab6380`    | 3569          |
+| docx-engine  | `6f20ab6380`    | 3571          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -472,6 +472,9 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/parse.ts`: the old properties of a tracked paragraph change are read with the direction of the
   style they name, as left and right turn with it; an argument inside the reader, so it cannot stand
   beside it. Test: `apps/docs/tests/tracked-rest.test.ts`, a rejected change in a right-to-left paragraph.
+- `src/parse.ts`: a run with a tracked format change also carries itself with the whole old format
+  (`was`), read by the run reader itself, so it cannot stand beside it. Test:
+  `apps/docs/tests/tracked-splits.test.ts`, a rejected change gives the old run properties.
 - `src/parse.ts`, `src/patch.ts`: one call each into `src/glad/comment-times.ts`, for the true time of
   a comment; a new comment with one brings `commentsExtended.xml` too. Test: `tests/glad/comment-times.test.ts`.
 - `src/generate.ts`: calls into `src/glad/` for runs with markup around them, cells, what a cell of a

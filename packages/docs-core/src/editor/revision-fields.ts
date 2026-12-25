@@ -37,20 +37,30 @@ export interface RevisionRange {
   date?: string
 }
 
+/** what a list of changes names of a text's format */
 export const TEXT_STYLE_FIELDS = [
   'color',
   'sizeHalfPoints',
   'font',
   'fontAscii',
   'charSpacingTwips',
-  'charScaleEm',
+  'charScalePct',
+  'kernHalfPoints',
+  'positionHalfPoints',
   'highlight',
+  'shading',
   'vertAlign',
+  'caps',
+  'dstrike',
   'styleId',
 ] as const
 
-/** the font of Chinese, Japanese and Korean text, which `font` gives to a reader as well */
-export const EAST_ASIAN_FIELDS = ['eastAsiaFont', 'eaSlotEmpty'] as const
+/** the format that is a mark of its own; the rest is the attributes of `docTextStyle` */
+export const FLAG_MARKS = ['bold', 'italic', 'underline', 'strike'] as const
+
+/** a run's w:rPr without the file's record of a tracked format change */
+export const withoutFormatRecord = (rPr: string | undefined) =>
+  rPr?.replace(/<w:rPrChange\b(?:[^>]*\/>|[^>]*>[\s\S]*?<\/w:rPrChange>)/, '')
 
 /** text, or a line break, which has a run's format too */
 export const takesFormat = (node: PmNode): boolean => node.isText || node.type.name === 'hardBreak'
@@ -231,17 +241,12 @@ export function joinDeletedMarks<
   return out
 }
 
+/** the whole format of a text, with the run properties it was opened with */
 export function formatSnapshot(node: PmNode): Record<string, unknown> {
-  const textStyle = node.marks.find((m) => m.type.name === 'docTextStyle')
-  const snapshot: Record<string, unknown> = {
-    bold: node.marks.some((m) => m.type.name === 'bold'),
-    italic: node.marks.some((m) => m.type.name === 'italic'),
-    underline: node.marks.some((m) => m.type.name === 'underline'),
-    strike: node.marks.some((m) => m.type.name === 'strike'),
+  const has = (name: string) => node.marks.find((mark) => mark.type.name === name)
+  const style = Object.entries(has('docTextStyle')?.attrs ?? {})
+  return {
+    ...Object.fromEntries(FLAG_MARKS.map((flag) => [flag, !!has(flag)])),
+    ...Object.fromEntries(style.filter(([, value]) => value !== null)),
   }
-  for (const field of [...TEXT_STYLE_FIELDS, ...EAST_ASIAN_FIELDS]) {
-    const value = textStyle?.attrs[field]
-    if (value !== null && value !== undefined) snapshot[field] = value
-  }
-  return snapshot
 }

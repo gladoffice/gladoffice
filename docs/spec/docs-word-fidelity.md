@@ -767,8 +767,9 @@ began or ended`.
     in the paragraph, the caret waits at its edge for the next press.
   - What a plugin appends to Accept, Reject, Undo or a load belongs to it and is not recorded.
   - A format change on inserted or deleted text is a change of its own beside it, listed and settled
-    apart. Rejecting one gives back the run properties Docs has no field for too (the language, the
-    complex-script font and size).
+    apart. The change alone holds the whole format before it, with the run properties Docs has no
+    field for as the file had them (`w:rPr` in `w:rPrChange`): rejecting one puts that back whole,
+    and the save writes the record from it. Text typed into it is no part of the change.
   - A paragraph holds one record of a format change (`w:pPrChange` in the schema): one author and the
     properties before the first pending change. A further format change keeps those properties and
     takes the last author's name, so rejecting it gives the original paragraph. A join or a paste is
@@ -902,7 +903,10 @@ alignment and his record back when only the later format is rejected`, …); `fo
 behind`, the same for Reject All, `selected when Undo goes
 back to an empty paragraph leaves no change behind`, `is listed apart
 from its insertion or deletion, and settled with it or alone`, `takes back every property when its new
-format is rejected`)
+format is rejected`, `a rejected change gives the old run properties as the file had them`, `over
+another author's change, each is taken back alone`, `text typed into it is no part of it, and Accept
+All leaves nothing behind`, `beside text with the same format and no change, only the changed words
+hold it`)
 - `apps/docs/tests/revisions.test.ts`: `a composition over several paragraphs` (`strikes the selected
 text and inserts the typed text, as typing does`, `Reject All and one Undo bring the text back,
 Accept All leaves the typed text`); in a browser `e2e/web/docs-review.spec.ts`, `an input method
