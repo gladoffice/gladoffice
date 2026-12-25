@@ -20,6 +20,7 @@ import {
   type Run,
 } from '@gladoffice/docx-engine'
 import { symbolFontCovers } from '../../font-check'
+import { ownOutlineLevel } from '../headings'
 import { parseRunBorderAttr } from '../run-border'
 import { parseTextOutlineAttr } from '../text-outline'
 import { parseGlowAttr, parseTextEffectAttr } from '../text-effects'
@@ -28,6 +29,10 @@ import { WRAPPER_MARKS } from './to-pm-inline'
 import { keptKey, keptLink, keptRun } from './run-kept'
 import { indentSame, normalizedFormat } from './signatures'
 
+/** what a list item with an outline level of its own is written with: 10 for body text */
+const itemOutline = (level: unknown): { outlineOnly?: true; level?: number } =>
+  typeof level === 'number' ? { outlineOnly: true, level: level || 10 } : {}
+
 /**
  * High-fidelity pPr passthrough for in-place paragraph edits: text-only edits
  * reuse the original <w:pPr> bytes verbatim; format edits merge the six
@@ -35,9 +40,14 @@ import { indentSame, normalizedFormat } from './signatures'
  * changes (type / style / list) fall back to a full rebuild around the section break.
  */
 export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
+  // the reader gives a list item no level
+  const level =
+    original.type === 'listItem'
+      ? itemOutline(ownOutlineLevel(original.rawPPr)?.outlineLevel).level
+      : original.level
   const structureSame =
     original.type === generated.type &&
-    (original.level ?? null) === (generated.level ?? null) &&
+    (level ?? null) === (generated.level ?? null) &&
     (original.styleId ?? null) === (generated.styleId ?? null) &&
     JSON.stringify(original.list ?? null) === JSON.stringify(generated.list ?? null)
   if (original.rawPPr === undefined) {
@@ -279,6 +289,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
           numId,
           ilvl: Number(node.attrs?.ilvl) || 0,
         },
+        ...itemOutline(node.attrs?.outlineLevel),
         format,
         bookmarks,
         hiddenBookmarks,

@@ -6,6 +6,7 @@
  */
 import { Editor } from '@tiptap/core'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
+import { CellSelection } from '@tiptap/pm/tables'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
@@ -443,6 +444,21 @@ describe('a new note', () => {
     expect(editor.state.selection).toBeInstanceOf(TextSelection)
     editor.commands.insertContent('!')
     expect(words()).toEqual(['See P312', 'docNoteRef', '! there'])
+  })
+
+  it('stands behind the text of the last cell of a selected range, on no line of its own', async () => {
+    await open(TABLE)
+    const cells: number[] = []
+    editor.state.doc.descendants((node, pos) => {
+      if (node.type.name === 'docTableCell') cells.push(pos)
+    })
+    const range = CellSelection.create(editor.state.doc, cells[0]!, cells[1]!)
+    editor.view.dispatch(editor.state.tr.setSelection(range))
+    footnote()
+    const last = editor.state.doc.nodeAt(cells[1]!)!
+    expect(last.childCount).toBe(1)
+    expect(last.firstChild!.lastChild!.type.name).toBe('docNoteRef')
+    expect(editor.state.doc.textContent).toBe('c1c2c3c4')
   })
 
   it('leaves a selected picture where it is', async () => {

@@ -3,21 +3,9 @@
 // (docs-word-fidelity.md, section 5).
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import type { Block, Run } from '@gladoffice/docx-engine'
+import type { Block } from '@gladoffice/docx-engine'
+import { noteRefsOf } from '@gladoffice/docs-core/editor/extensions/note-numbers'
 import { footnoteMarks } from '@gladoffice/docs-core/pagination'
-
-/** the note references of a block that is drawn as read, or of a table in a cell */
-function noteRefsOf({ runs = [], table }: Pick<Block, 'runs' | 'table'>) {
-  const all: Run[] = [...runs]
-  const walk = (inner: typeof table): void => {
-    for (const cell of inner?.rows.flat() ?? []) {
-      for (const p of cell.richParas ?? []) all.push(...p.runs)
-      cell.nestedTables?.forEach(walk)
-    }
-  }
-  walk(table)
-  return all.flatMap(({ noteRef }) => noteRef ?? [])
-}
 
 export function createNoteMarks(editor: Editor, readBlocks: () => Map<number, Block>) {
   let inText: { doc: PmNode; read: Map<number, Block>; marks: Map<string, PmNode | null> } | null =

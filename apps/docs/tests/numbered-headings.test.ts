@@ -2,12 +2,13 @@
 // A heading numbered through its style is a list item in the editor and a heading for everybody who
 // asks (docs/spec/docs-shared-agent.md, Numbered headings; docs/spec/docs-export-lifecycle.md).
 import { Editor, type JSONContent } from '@tiptap/core'
-import { parseDocx } from '@gladoffice/docx-engine'
+import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { afterEach, describe, expect, it } from 'vitest'
-import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { listGoToItems } from '@gladoffice/docs-core/editor/goto'
-import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
+import { collectHeadings, shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
+import { setHeadingLevel } from '@gladoffice/docs-core/editor/nav-outline'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { buildDocumentContext, serializeRangeToHtml } from '@gladoffice/docs-core/ai/protocol'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
@@ -81,6 +82,86 @@ describe('a heading numbered through its style', () => {
     const styles = editor.storage.listNumbering.styles
     const labels = listGoToItems(editor.state.doc, 'heading', styles).map((each) => each.label)
     expect(labels).toEqual(['Intro', 'Costs', 'Staff'])
+  })
+
+  it("takes the paragraph's own outline level before the style's, also after an edit and a save", async () => {
+    const numbered = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr>'
+    const own = (level: number) => `<w:outlineLvl w:val="${level}"/>`
+    const read = async (bytes: Uint8Array) => {
+      const parsed = await parseDocx(bytes)
+      const editor = new Editor({
+        element: document.createElement('div'),
+        extensions: editorExtensions,
+        content: blocksToPmDoc(parsed.blocks) as never,
+      })
+      editors.add(editor)
+      const headings = () =>
+        collectHeadings(editor.state.doc, parsed.styles).map(({ text, level }) => [text, level])
+      return { parsed, editor, headings }
+    }
+    const before = `<w:pPrChange w:id="9" w:author="A"><w:pPr>${own(0)}</w:pPr></w:pPrChange>`
+    const { parsed, editor, headings } = await read(
+      await buildDocx({
+        bodyXml:
+          p('Part', numbered + own(1)) +
+          p('Body', '<w:pStyle w:val="Kapitel1"/>' + own(9)) +
+          p('Was one', numbered + before),
+        extraStylesXml: style(1, 0),
+        numberingXml: NUMBERING,
+      }),
+    )
+    expect(headings()).toEqual([['Part', 2]])
+    // Enter in the middle: both halves have the level, as in Word
+    editor.chain().setTextSelection(3).splitBlock().run()
+    expect(headings()).toEqual([
+      ['Pa', 2],
+      ['rt', 2],
+    ])
+    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    const again = await read(await saveDocx(parsed, plan.saveBlocks))
+    expect(again.headings()).toEqual(headings())
+    expect(again.editor.state.doc.child(2).attrs.outlineLevel).toBe(0)
+  })
+
+  it('with an own outline level keeps its other properties when it is centred or split', async () => {
+    const kept =
+      '<w:kinsoku w:val="0"/><w:snapToGrid w:val="0"/><w:textAlignment w:val="center"/>' +
+      '<w:outlineLvl w:val="1"/><w:rPr><w:b/><w:color w:val="FF0000"/></w:rPr>'
+    const numbered = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr>'
+    const parsed = await parseDocx(
+      await buildDocx({ bodyXml: p('Part', numbered + kept), numberingXml: NUMBERING }),
+    )
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    editors.add(editor)
+    const node = editor.state.doc.child(0)
+    const centred = { ...node.attrs, align: 'center' }
+    editor.view.dispatch(editor.state.tr.setNodeMarkup(0, undefined, centred))
+    editor.chain().setTextSelection(3).splitBlock().run()
+    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    const again = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
+    const halves = again.blocks.filter((block) => block.type === 'listItem')
+    expect(halves).toHaveLength(2)
+    for (const { rawPPr } of halves) {
+      expect(rawPPr).toContain('<w:jc w:val="center"/>')
+      for (const property of kept.match(
+        /<w:(?:kinsoku|snapToGrid|textAlignment|outlineLvl|color) [^>]*>/g,
+      )!)
+        expect(rawPPr).toContain(property)
+    }
+  })
+
+  it('takes the level Promote and Demote give it, also over one of its own', async () => {
+    const editor = await open()
+    const { styles } = editor.storage.listNumbering
+    const { tr, schema, doc } = editor.state
+    tr.setNodeMarkup(0, undefined, { ...doc.child(0).attrs, outlineLevel: 2 })
+    expect(collectHeadings(tr.doc, styles)[0]!.level).toBe(2)
+    expect(setHeadingLevel(tr, schema, 0, 1, styles)).toBe(true)
+    expect(collectHeadings(tr.doc, styles)[0]!.level).toBe(1)
   })
 
   it('keeps its level by its style name in a file whose outline levels are damaged', async () => {

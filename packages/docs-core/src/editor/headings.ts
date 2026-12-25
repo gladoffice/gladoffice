@@ -35,7 +35,8 @@ export function visibleText(node: PmNode): string {
  * A paragraph is a heading as a docHeading node, or through its paragraph style:
  * Word's numbered headings keep their numbering in the style (w:pPr/w:numPr → the
  * multilevel list definition), so the parser classifies those paragraphs as list
- * items — Word still lists them in its navigation pane and the TOC.
+ * items — Word still lists them in its navigation pane and the TOC. So it does a numbered
+ * paragraph with a w:outlineLvl of its own.
  */
 export function headingLevelOf(
   type: string | undefined,
@@ -44,9 +45,18 @@ export function headingLevelOf(
 ): number | undefined {
   if (type === 'docHeading') return Number(attrs?.level) || 1
   if (HEADING_CAPABLE[type ?? ''] !== true) return undefined
+  // a numbered paragraph's own level wins over its style's
+  if (typeof attrs?.outlineLevel === 'number') return attrs.outlineLevel || undefined
   const style = styles?.get(String(attrs?.styleId))
   // w:outlineLvl 9 on the style means body text even when a basedOn ancestor is a heading
   return style?.headingOutlineOff ? undefined : style?.headingLevel
+}
+
+/** What a list item keeps of its paragraph's own w:outlineLvl: a level, or 0 for body text (9). */
+export function ownOutlineLevel(rawPPr = ''): { outlineLevel: number } | undefined {
+  // the properties before a tracked change stand last
+  const own = /<w:outlineLvl\s[^>]*w:val="(\d+)"/.exec(rawPPr.split('<w:pPrChange')[0]!)
+  return own ? { outlineLevel: (Number(own[1]) + 1) % 10 } : undefined
 }
 
 /** The level a heading is written with: Word has nine, HTML and Markdown six. */

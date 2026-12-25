@@ -101,7 +101,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Track Changes: emptied section paragraphs may record no mark (unchecked)
     - [ ] Rejecting only my changes can lose another author's pending paragraph format: one record is kept per paragraph
     - [x] Update Table ignores \b and \n until Word refreshes the fields (references.ts, tocSources) — done, toc-update.test.ts
-    - [ ] The page and PDF draw a note's hidden words
     - [x] Pasted tables lose content controls in their cells (paste-word.ts) — done, 600f96296a
     - [ ] Pictures pasted from Word into a text box are left out, with a notice
     - [x] A content control in a table is lost in a rare row edit (save-plan.ts, keepRows)
@@ -131,9 +130,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Docs Track Changes: after a paste before a bookmarked paragraph and typing over the paste's first paragraph, Reject All can leave the bookmark one paragraph early (random test, seed 53)
     - [ ] Docs Track Changes: when a second author reformats text whose format change is still pending, the change stays under the first author's name, so rejecting only the second author's changes does not undo it
     - [ ] Docs: a footnote marked in a kept caption gets no place at the foot of its page, and its number can repeat (older)
-    - [ ] Docs: an insert command over a range of table cells puts what it inserts on a line of its own in the last cell
     - [ ] Docs: a page number added to a header that starts with a table stands above it on the page and is saved below it
-    - [ ] Docs: after a note is added, the numbers run on from 1 and leave out the restarts the file sets (older)
     - [ ] Docs: Backspace that joins two paragraphs drops the bookmarks of the second, so a cross-reference to it is lost: the editor keeps bookmarks on the paragraph, and a join keeps the first one's (`PARAGRAPH_ANCHORS`; the tracked join keeps both) (older)
     - [ ] Docs: a phonetic guide (ruby) in a table cell, header or footer loses its reading when its paragraph is edited: the reader gives it as plain letters there (older)
     - [ ] Docs: an edited paragraph with a drop-down or check box form field is written whole, not merged into its original; the field stays, revision ids, smart tags and unread markup go (older)
@@ -144,8 +141,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Docs: a paragraph of more than about 1,100 letters that repeats one phrase, edited at many of its places at once, is compared only up to its ends, so what stands between the edits is written anew (`landmark` in `packages/docx-engine/src/glad/paragraph-merge.ts`)
     - [ ] Docs: a caption typed wholly anew can stand on both sides of its number field where a letter is alike by chance ("Table 2. Headcount" to "New" is "N{SEQ}ew"), or have a word in the field; with number and title both new, two numbers are left when no space stands at the number (as in Chinese; "Figure3Market" to "Figure4Supply" reads "Figure94Supply" after Update Fields) or when the old title holds a digit of the new number ("Figure 3 2024 results" to "Figure 4 Costs" reads "Figure 94 Costs"). Comparing how much is alike was tried and gave "Figure 94 Revenue" (`edit` in `packages/docx-engine/src/glad/field-text.ts`) (older)
     - [ ] Docs, long documents: `blockMetaOf` (document-layout.svelte.ts), asked for every block after each keystroke, takes 97 to 481 ms at 6,000 blocks and 500 notes (jsdom, load about 50; older); measure in a browser first, then keep the answers of blocks that did not change
-    - [ ] Docs: a footnote mark deleted by hand leaves the numbers of the rest as they are (marks 1, 2, 3, mark 2 deleted: the page shows 1 and 3); `renumberAfterLoss` (packages/docs-core/src/ai/note-ops.ts) runs only when a tracked change is settled (review 20261224-docs-small2-3, older)
-    - [ ] Docs: a numbered paragraph's own outline level is not read (`w:outlineLvl` beside a `docListItem`): 58 such paragraphs of the corpus are headings in Word and none here, and a numbered Heading 1 with its own level 9 is body text in Word and a heading here (none in the corpus); `headingLevelOf` in `packages/docs-core/src/editor/headings.ts` needs the level as an attribute of the list item (review 20261224-docs-md-1)
     - [ ] Docs Track Changes: a row that stood over other columns (its old properties name another number of columns) stays pending on Reject All and is named, as its cells cannot be put back safely (alpha/track-rest-1224)
     - [ ] Docs nested tables: a cell with tracked changes takes no typing until they are settled, and one with a further table takes none at all; typing there needs rich text in these cells, which are plain text fields now (alpha/track-elsewhere-1224)
     - [ ] Docs Change Case by the person: with a column of table cells selected only one cell changes (review 20261225-assistant-ops-1, P3, older)

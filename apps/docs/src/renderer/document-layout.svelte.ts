@@ -55,6 +55,7 @@ import type { HfView } from './doc-state'
 import { paraPaginationMeta, tableBreakBefore } from '@gladoffice/docs-core/editor/para-flags'
 import { createNoteMarks } from './note-marks'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
+import { shownNoteText } from '@gladoffice/docs-core/editor/left-out'
 import type { PaginationContext } from './pagination-controller'
 import { sectionAt } from '@gladoffice/docs-core/editor/sections-in-text'
 import type { DocumentPanels } from './document-panels.svelte'
@@ -264,14 +265,14 @@ export function createDocumentLayout(
       >()
       return (fn: NoteInfo | undefined, no: number, sec: SectionSettings, kind: NoteKind) => {
         const contentW = twipsToPx(sec.pageWidth - sec.marginLeft - sec.marginRight)
-        const key = `${kind}|${fn?.id ?? ''}|${no}|${Math.round(contentW)}|${fn?.styleId ?? ''}|${fn?.text ?? ''}`
+        const text = fn ? shownNoteText(fn) : ''
+        const key = `${kind}|${fn?.id ?? ''}|${no}|${Math.round(contentW)}|${fn?.styleId ?? ''}|${text}`
         let v = cache.get(key)
         if (!v) {
           const style = noteStyleOf(fn)
           const spaceBeforePx = twipsToPx(style.spaceBeforeTwips ?? 0)
           const spaceAfterPx = twipsToPx(style.spaceAfterTwips ?? 0)
-          const eaFactor =
-            st.doc && fn?.text && textHasCjk(fn.text) ? docLineFactor(st.doc.parsed, true) : 0
+          const eaFactor = st.doc && textHasCjk(text) ? docLineFactor(st.doc.parsed, true) : 0
           const lineHeightPx = noteLineHeightPx(sec.docGrid, style, eaFactor)
           const fontSizePt = style.sizeHalfPoints ? style.sizeHalfPoints / 2 : 10
           const fontFamily = style.fontFamily ? cssFontFamily(style.fontFamily) : undefined
@@ -285,7 +286,7 @@ export function createDocumentLayout(
             measureNoteHeightDom(
               {
                 no,
-                text: fn?.text ?? '',
+                text,
                 spaceBeforePx,
                 spaceAfterPx,
                 ...indent,
@@ -298,14 +299,7 @@ export function createDocumentLayout(
               fontSizePt,
               fontFamily,
             ) ??
-            estimateFootnoteHeight(
-              fn?.text ?? '',
-              contentW,
-              sec.docGrid,
-              undefined,
-              style,
-              fn?.richParas,
-            )
+            estimateFootnoteHeight(text, contentW, sec.docGrid, undefined, style, fn?.richParas)
           v = {
             height,
             lineHeightPx,
@@ -607,7 +601,7 @@ export function createDocumentLayout(
           out[page]?.push({
             no: noOf.get(id) ?? 0,
             id,
-            text: fn.text,
+            text: shownNoteText(fn),
             ...(fn.richParas ? { richParas: fn.richParas } : {}),
             ...(fn.noRefMark ? { noRefMark: true as const } : {}),
             height: info.height,
@@ -636,7 +630,7 @@ export function createDocumentLayout(
         return {
           no,
           id: n.id,
-          text: n.text,
+          text: shownNoteText(n),
           ...(n.richParas ? { richParas: n.richParas } : {}),
           ...(n.noRefMark ? { noRefMark: true as const } : {}),
           height: info.height,

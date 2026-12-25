@@ -77,6 +77,7 @@ export function resetEditorHistory(editor: Editor): void {
 /** doc-level layout inputs living outside CSS: default tab grid + hyphenation lang */
 export function applyDocLayoutSettings(editor: Editor, parsed: ParsedDocFull): void {
   setNoteNumFmts({ footnote: parsed.footnoteProps, endnote: parsed.endnoteProps })
+  editor.storage.noteNumbers.file = parsed
   editor.storage.tabStops.defaultTabStopTwips = parsed.defaultTabStopTwips ?? null
   editor.storage.listNumbering.defaultTabTwips = parsed.defaultTabStopTwips ?? 720
   editor.storage.listNumbering.indentNotTabStop = parsed.indentNotNumberingTabStop === true
@@ -338,6 +339,7 @@ export async function loadFile(
 export function showSource(ctx: FileActionContext, index: number): void {
   const parsed = ctx.doc!.sources![index]!
   ctx.editor!.storage.listNumbering.styles = parsed.styles
+  ctx.editor!.storage.noteNumbers.file = parsed
   ctx.setDoc({ ...ctx.doc!, parsed })
   ctx.setDocCss(docStyleCss(parsed))
 }

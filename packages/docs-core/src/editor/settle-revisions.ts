@@ -6,7 +6,6 @@ import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { resolvePropChangeXml } from '@gladoffice/docx-engine'
-import { renumberAfterLoss } from '../ai/note-ops'
 import {
   EAST_ASIAN_FIELDS,
   isParagraph,
@@ -334,6 +333,5 @@ export function applyRevisions(
       else tr.removeMark(from, end, state.schema.marks[settled])
   }
   settleMarks(tr, marks, start)
-  renumberAfterLoss(tr)
   if (tr.docChanged) editor.view.dispatch(tr)
 }

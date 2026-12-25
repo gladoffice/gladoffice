@@ -9,11 +9,16 @@ import { emptyFieldLabel } from './field-code'
 import { leftOutPieces, markLeftOut, type DisplayStyles } from './left-out-text'
 import { firstElement } from './values'
 
-/** the note's display run, raised or lowered as the run it was read from, an empty field labelled */
+/** the note's display run, raised, lowered or hidden as the run it was read from, an empty field labelled */
 export function withRaise(note: NoteRun, run: Run): NoteRun {
   const vertAlign = run.effective?.vertAlign
   const label = emptyFieldLabel(run)
-  return { ...note, ...(vertAlign ? { vertAlign } : {}), ...(label ? { label } : {}) }
+  return {
+    ...note,
+    ...(vertAlign ? { vertAlign } : {}),
+    ...(run.vanish ? { hidden: true } : {}),
+    ...(label ? { label } : {}),
+  }
 }
 
 /** the notes with what an export leaves out of their texts */

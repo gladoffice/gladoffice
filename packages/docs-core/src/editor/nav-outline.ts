@@ -181,7 +181,7 @@ export function setHeadingLevel(
   if (styles) {
     for (const [styleId, style] of styles) {
       if (style.headingLevel === clamped && !style.headingOutlineOff) {
-        tr.setNodeMarkup(pos, undefined, { ...node.attrs, styleId })
+        tr.setNodeMarkup(pos, undefined, { ...node.attrs, styleId, outlineLevel: null })
         return true
       }
     }

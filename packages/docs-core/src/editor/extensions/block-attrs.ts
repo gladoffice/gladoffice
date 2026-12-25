@@ -428,6 +428,7 @@ const CLIPBOARD_PARA_ATTR_TYPES: Record<string, 'string' | 'number' | 'boolean'>
   // at another document's numbering table would dangle.
   kind: 'string',
   ilvl: 'number',
+  outlineLevel: 'number',
 }
 
 /** data-para payload for a block node, or null when everything is at defaults */
