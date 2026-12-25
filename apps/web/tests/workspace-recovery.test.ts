@@ -1612,6 +1612,23 @@ it('a slow copy is followed by a pause of three times its own time, at most 20 s
     expect(text(await platform.autosave.get('report'))).toBe('v2')
   }))
 
+it('an edit made during a slow copy is copied as soon as its pause ends', () =>
+  onPageClock(async ({ step }) => {
+    const { state, edit } = await slowCopyTab(2000)
+    edit('v1')
+    await step(4000)
+    expect(state.began).toHaveLength(1)
+    edit('v2')
+    await step(12_000)
+    expect(state.began).toHaveLength(2)
+    // the copy's 2 s, its pause of 6 s and a moment, not the next 15 s round
+    expect(state.began[1]! - state.began[0]!).toBeLessThanOrEqual(9500)
+    expect(text(await platform.autosave.get('report'))).toBe('v2')
+    // nothing new: no third
+    await step(40_000)
+    expect(state.began).toHaveLength(2)
+  }))
+
 it('a hidden page waits for no pause, and copies once more what was edited during a copy', () =>
   onPageClock(async ({ step, hide }) => {
     const { state, edit } = await slowCopyTab(6000)

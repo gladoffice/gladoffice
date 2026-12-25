@@ -385,6 +385,9 @@ async function persistRecovery(tab: Tab): Promise<void> {
     // nobody waits for a hidden page, which may be gone at any moment
     const rests = took > SLOW_COPY_MS && !(stored && document.hidden)
     tab.copyRestsUntil = rests ? now + Math.min(COPY_REST_MAX_MS, 3 * took) : 0
+    // an edit made meanwhile only joined this copy, which does not hold it
+    const again = () => autosaveWhenIdle(tab, () => unsavedEdit(tab))
+    if (stored && unsavedEdit(tab)) setTimeout(again, tab.copyRestsUntil - now + 1)
   }
 }
 
