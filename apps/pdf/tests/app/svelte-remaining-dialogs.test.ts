@@ -398,7 +398,9 @@ it('PDF password dialog retries an encrypted file and error dialog dismisses its
   const first = screen.getByTestId('password-input');
   input(first, 'wrong');
   click(screen.getByTestId('password-submit'));
-  await waitFor(() => expect(screen.getByText(t('dialogs.password.wrong'))).toBeInTheDocument());
+  await waitFor(() =>
+    expect(screen.getByRole('alert')).toHaveTextContent(t('dialogs.password.wrong')),
+  );
   const retry = screen.getByTestId('password-input');
   expect(retry).not.toBe(first);
   expect(retry).toHaveValue('');

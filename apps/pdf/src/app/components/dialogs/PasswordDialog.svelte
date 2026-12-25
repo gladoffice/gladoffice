@@ -37,7 +37,7 @@
           />
         </label>
         {#if prompt.wrong}
-          <p class="error">
+          <p class="error" role="alert">
             {t('dialogs.password.wrong')}
           </p>
         {/if}

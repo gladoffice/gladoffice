@@ -293,10 +293,15 @@
   {/if}
   <div class="tts-status" aria-live="polite" data-speech-step={step ?? failure ?? 'idle'}>
     {#if step === 'downloading'}
-      <progress max="100" value={percent} data-speech-progress></progress>
+      <progress
+        max="100"
+        value={percent}
+        aria-label={t('downloading', { percent })}
+        data-speech-progress
+      ></progress>
       <p class="tts-note">{t('downloading', { percent })}</p>
     {:else if step === 'generating'}
-      <progress data-speech-progress></progress>
+      <progress aria-label={t('generating')} data-speech-progress></progress>
       <p class="tts-note">{t('generating')}</p>
     {:else if failure}
       <p class="tts-note tts-error" role="alert" data-speech-failure={failure}>

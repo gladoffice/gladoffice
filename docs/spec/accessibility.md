@@ -62,7 +62,10 @@ focus`, `on Home with no editor open F6 is left to the browser` (`apps/web/tests
   Modal dialogs). The artboard's toolbar popovers do too: `Escape inside the panel closes it and
 gives the focus back to its trigger` (`packages/artboard/src/components/ui/Popover.test.ts`).
   Docs' Find panel gives it back to the text (`Escape in the panel gives the focus back to the
-text`, `apps/docs/tests/svelte-find.test.ts`). Version history and Inspect document, which the
+text`, `apps/docs/tests/svelte-find.test.ts`), the PDF editor's Search to the page (`PDF Find says its
+count and gives the focus to the page when it closes`, `apps/pdf/tests/app/pdf-find-mobile.test.ts`)
+  and the design editors' Find bar to the canvas (`Escape gives the focus to the canvas, and the count
+is said`, `packages/artboard/src/components/panels/bars.test.ts`). Version history and Inspect document, which the
   shell shows over an editor, hand it to the editor (`its close hands the focus back to the
 editor of the tab it opened for`, `apps/web/tests/components/version-history-dialog.test.ts`,
   `hidden-data-dialog.test.ts`), and Sheets puts it on the grid. Sheets' font box takes it back
@@ -131,6 +134,13 @@ turns off, until it closes`, `packages/ui/tests/modal.test.ts`), and so do SVG V
   which Record melody also takes the focus and gives it back (`Record melody takes the keyboard
 focus, keeps it when Stop goes away and gives it back`, `apps/music/tests/hum-front.svelte.test.ts`).
   Tab out of a menu that closes on it stays the browser's.
+  The PDF editor takes no input while an operation changes the document, so `takeTurn`
+  (`apps/pdf/src/app/document/turns.ts`) gives the focus back at its end: to the control that asked,
+  else, in a side panel, to the next control left, the one before, or the page (after a mouse press
+  the page at once). Enter and Escape in a bookmark's name, a comment and a reply go back to the title,
+  the comment or its Reply button; Escape gives up what was typed (`PDF comments keep the keyboard focus
+after Escape, a reply and a deletion`, `apps/pdf/tests/app/svelte-side-panels.test.ts`; `PDF Bookmarks
+from the keyboard: …`, `cov-pages-bookmarks.test.ts` beside it).
   The Undo and Redo buttons beside File give it to the next of the group still on, else the one
   before, else File; Save gives it to File, so a second Enter never undoes, and Enter held on
   any of them presses once (`packages/ui/tests/quick-access-focus.svelte.test.ts`).
@@ -152,6 +162,10 @@ row; Escape keeps the name`, `apps/scene3d/tests/editor-commands.test.ts`).
 stop on are no edge: hidden ones and the unpicked radios`
   (`packages/ui/tests/dialog-tab.test.ts`), `Tab stays in the dialog and its close gives the
 focus back to the opener` (`apps/svg/src/components/ExportDialog/ExportDialog.test.ts`).
+- **A long list is one Tab stop.** Sheets' Insert Function lists several hundred functions between the
+  search and the formula: the arrows, Home and End move through them (`ListboxGrid`,
+  `@gladoffice/ui/svelte/listbox-grid`), Enter or Space picks (`the function list of Insert Function is one
+Tab stop that takes the arrow keys`, `apps/sheets/tests/keyboard-focus.test.ts`).
 - **Folded lines of the diff view** (Code & Text, Compare) are buttons in the Tab order: Enter or
   Space shows the lines and puts the caret at the first of them (`Enter on a fold of unchanged
 lines shows them and moves the caret there`, `a click on a fold leaves the focus in the pane, so
@@ -267,7 +281,11 @@ the top layer, above a modal dialog` (`packages/ui/tests/screentip-a11y.test.ts`
   `aria-current` on the slide, page or comment shown (`a button drawn as the chosen one says that
 it is`, `packages/ui/tests/a11y-markup.test.ts`, over every component).
 - A tooltip describes a control, it does not name it (`a tooltip is not the only name of a field`,
-  the same file).
+  the same file), nor does a placeholder, which goes as the user types; progress bars and dialogs have a
+  name too (`every field, progress bar and dialog has a name; a placeholder is none`, the same file).
+  A picture in Uploads, whose file name is not kept, is "Image" and its place in the list (`Remove upload
+takes the upload out of the panel and out of storage`,
+  `packages/artboard/src/components/panels/panel-effects.test.ts`).
 - Toasts and progress are live regions: the shared toast is `role="status"` (`alert` for an
   error); a long action's progress text is `role="status"` or `aria-live="polite"`. A dialog's error
   is an `alert`; the preview of an equation, which changes with each key, is a `status` (`an error

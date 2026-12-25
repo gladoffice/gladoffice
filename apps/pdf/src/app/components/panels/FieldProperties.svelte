@@ -122,6 +122,7 @@
         {#key `o${fieldKey}${f.options?.length}`}
           <textarea
             class="options-input"
+            aria-label={t('forms.options')}
             data-command="field-props.options"
             defaultValue={f.options?.map((o) => o.label).join('\n')}
             onblur={(e) => {

@@ -102,6 +102,7 @@
       value={el.cropScale}
       oninput={(e) => setCrop({ cropScale: parseFloat(e.currentTarget.value) })}
       title={t('Zoom')}
+      aria-label={t('Zoom')}
       data-command="canvas.crop.Zoom"
     />
     <button
