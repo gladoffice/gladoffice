@@ -153,16 +153,21 @@ leaves the folder as it was, and the save goes through later`). A save that
     then each file the save replaces is written once beside itself (`.gladoffice-save-<n>`, a
     dot-file no reader lists) and only once all of them are on disk is each replaced, its copy
     removed just before, so the disk already holds the room. A write that fails, at any of
-    these steps (a full disk, a file another program holds), puts back what was replaced and
-    removes the new files, the copies and the folders the save made (`a save the disk cannot
+    these steps (a full disk, a file another program holds), puts back what was replaced or
+    removed and removes the new files, the copies and the folders the save made (`a save the disk cannot
 hold leaves the folder as it was`, both writers; `a save that meets a file in use leaves the
 folder as it was, and goes through once it is free`; the CLI's `a save that stops while it
-replaces files leaves the folder as it was, and goes through later`). When a file cannot be
-    put back, the new files stay, for the new text may name them (`a stopped save that cannot
+replaces files leaves the folder as it was, and goes through later`). What is put
+    back is read before the first write; a file that cannot be read stops the save there. The last
+    change is put back first and the manifest last, so any one fault leaves a complete version, and
+    two never a manifest whose texts are missing (`one fault at any step leaves a complete version`,
+    `two faults at any steps leave no manifest whose texts are missing`). When a file cannot be
+    put back, the error says so and the new files stay, for the new text may name them (`a stopped save that cannot
 be undone keeps its new files, which the old ones may name`). Both writers share these steps
     (`@gladoffice/platform/folder-writes`). A temporary
     file's name is short, so a 255-byte name is written (`a name of 255 bytes is written: the
 temporary file name stays short`). Each removal is an owned entry, never recursive; a
+    medium that cannot be removed, or in the app an emptied folder, stays and the save stands; a
     folder goes only when it is left empty (`a folder that gained an entry after the listing is
 left, not removed`, `a folder holding a link is never removed, nor the link`).
   - **Known limits: a folder changed by another program during the save** (owner decision,
