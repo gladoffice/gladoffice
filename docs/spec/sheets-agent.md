@@ -274,7 +274,9 @@ one step`).
   selected, the rest is locked. Without `allow` a sheet keeps the permissions it has, in the
   file or from an earlier op. `allow` with `protected: false` is refused.
   No op takes a password (agent-editors.md, Not offered; `refuses a sheet password instead of
-dropping it`). On a sheet the file protects with a password, an op neither removes the
+dropping it`). A password beside protection that is off guards nothing: it goes when the protection is
+  switched on (`drops a password beside protection that is off when it is switched on`). On a sheet the
+  file protects with a password, an op neither removes the
   protection nor changes its permissions, which would drop the password: the refusal names a
   program that takes the password. Such a sheet's cells are not unlocked (`formatRange` with
   `locked: false`) and its edit ranges not set by an op either, as Excel refuses both: `nothing opens
