@@ -113,6 +113,29 @@ describe("the bar menu's Paste as new bars where the clipboard is refused", () =
     fromMenu()
     await vi.waitFor(() => expect(bars()).toBe(before + 2))
   })
+
+  it('pastes no older copy where the clipboard is read and holds something else', async () => {
+    const { menuClip } = await import('../src/clipboard')
+    const doc = score()
+    const section = doc.sections[0]!.id
+    const clip = copySelection(doc, { kind: 'bars', section, bar: 1, toBar: 1 })
+    const holds = (readText: () => Promise<string>) =>
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText } })
+    // MusicXML alone reads as no text
+    for (const text of ['', 'a sentence']) {
+      holds(async () => text)
+      expect(await menuClip({ clip })).toBeUndefined()
+    }
+    holds(async () => JSON.stringify(clip))
+    expect(await menuClip({})).toEqual(clip)
+    // the browser's question took the focus, then the answer was no
+    const last: Parameters<typeof menuClip>[0] = { clip }
+    holds(() => {
+      last.mayBeOlder = true
+      return refused()
+    })
+    expect(await menuClip(last)).toBe(clip)
+  })
 })
 
 describe('a paste of MusicXML from another application', () => {
