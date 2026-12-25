@@ -480,3 +480,21 @@ test('Sheets: a new spreadsheet takes typing without a click', async ({ page }) 
   await page.keyboard.press('Enter')
   await expect.poll(() => valueOf(frame, 'A1')).toBe('Hello')
 })
+
+test('Sheets: a cell with a dropdown list takes typing in its editor', async ({ page }) => {
+  const frame = await newSheet(page)
+  // drawn as a rule of a file is
+  await api(
+    frame,
+    `const rule = api.newDataValidation().requireValueInList(['Gift', 'Gifts', 'Food']).setOptions({ renderMode: 0 }).build()
+     return api.getActiveWorkbook().getActiveSheet().getRange('B2').setDataValidation(rule)`,
+  )
+  await select(frame, 'B2')
+  await page.keyboard.press('F2')
+  const list = frame.locator('[data-u-comp="sheets-dropdown-list"]')
+  await expect(list).toBeVisible()
+  await expect(list.locator('input')).toHaveCount(0)
+  await page.keyboard.type('Gifts')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => valueOf(frame, 'B2')).toBe('Gifts')
+})

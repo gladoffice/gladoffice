@@ -2675,6 +2675,12 @@ paints the next selection` (E2E).
   focus, unless another part has it, so that typing lands in A1. Acceptance: `the grid has the focus
 once the workbook is open, unless another part took it`; E2E (`e2e/web/sheets-focus.spec.ts`)
   `Sheets: a new spreadsheet takes typing without a click`.
+- **A dropdown list beside the open cell editor** has no search field: it took the focus, and with it
+  what was typed into the cell (`patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch`).
+  Opened by the cell's arrow, the list has one, and Escape there closes the list and goes back to the
+  grid. Acceptance: `Escape in the search field of a cell's list closes the list and goes back to the
+grid`; E2E (`e2e/web/sheets-focus.spec.ts`):
+  `Sheets: a cell with a dropdown list takes typing in its editor`.
 - **A drag at the grid's edge** scrolls on from 15 px before it (`edge-scroll.ts`); Univer's 60 px at
   the right took in the whole last column. Acceptance: `a range drawn in the last column in view does
 not scroll the grid; at the edge it does`.
