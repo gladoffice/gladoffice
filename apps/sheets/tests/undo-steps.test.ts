@@ -606,3 +606,30 @@ describe('the rows a filter hides', () => {
     expect(await hidden()).toEqual(filtered)
   })
 })
+
+it('Undo of deleted rows and columns gives each its own size and hiding back', async () => {
+  f = await editWorkbook(client, madeWorkbook(), 0, { rows: true })
+  const { worksheet } = f
+  worksheet.hideRows(4, 1)
+  worksheet.setRowHeight(5, 50)
+  worksheet.hideColumns(3, 1)
+  worksheet.setColumnWidth(4, 200)
+  await settle()
+  const lines = () => {
+    const sheet = worksheet.getSheet()
+    const at = [2, 3, 4, 5, 6]
+    return {
+      rows: at.map((row) => sheet.getRowVisible(row) && worksheet.getRowHeight(row)),
+      columns: at.map((column) => sheet.getColVisible(column) && worksheet.getColumnWidth(column)),
+    }
+  }
+  const before = lines()
+  expect(before.rows[2]).toBe(false)
+  expect(before.columns[1]).toBe(false)
+  worksheet.deleteRows(2, 5)
+  worksheet.deleteColumns(1, 5)
+  await settle()
+  await undo()
+  await undo()
+  expect(lines()).toEqual(before)
+})

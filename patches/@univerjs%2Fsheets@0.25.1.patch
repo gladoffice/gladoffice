@@ -15,7 +15,35 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  					return next(newCell);
  				}
  				return next(cell);
-@@ -1956,11 +1963,17 @@
+@@ -1737,11 +1744,17 @@
+
+ //#endregion
+ //#region src/commands/mutations/remove-row-col.mutation.ts
++// Modified by GladOffice: a deleted line comes back at its own place with its size and hiding, also
++// when lines without any stood before it
++const linesByPlace = (info, start, end, lines) => {
++	for (let i = start; i <= end; i++) if (lines[i]) info[i - start] = lines[i];
++	return info;
++};
+ const RemoveRowsUndoMutationFactory = (params, worksheet) => {
+ 	const rowWrapper = worksheet.getRowManager().getRowData();
+ 	const rowInfo = {};
+ 	const range = params.range;
+-	const _rowInfo = concatMatrixArray(rowInfo, sliceMatrixArray(range.startRow, range.endRow, rowWrapper));
++	const _rowInfo = linesByPlace(rowInfo, range.startRow, range.endRow, rowWrapper);
+ 	return {
+ 		unitId: params.unitId,
+ 		subUnitId: params.subUnitId,
+@@ -1776,7 +1789,7 @@
+ 	const columnWrapper = worksheet.getColumnManager().getColumnData();
+ 	const colInfo = {};
+ 	const range = params.range;
+-	const _colInfo = concatMatrixArray(colInfo, sliceMatrixArray(range.startColumn, range.endColumn, columnWrapper));
++	const _colInfo = linesByPlace(colInfo, range.startColumn, range.endColumn, columnWrapper);
+ 	return {
+ 		unitId: params.unitId,
+ 		subUnitId: params.subUnitId,
+@@ -1956,11 +1969,17 @@
  //#endregion
  //#region src/commands/mutations/set-col-visible.mutation.ts
 +// Modified by GladOffice: Undo of "hide" shows, and of "show" hides, only the lines the edit
@@ -34,7 +62,7 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  	};
  };
  const SetColHiddenMutation = {
-@@ -1985,7 +1998,7 @@
+@@ -1985,7 +2004,7 @@
  	return {
  		unitId: params.unitId,
  		subUnitId: params.subUnitId,
@@ -43,7 +71,7 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  	};
  };
  const SetColVisibleMutation = {
-@@ -2462,7 +2475,7 @@
+@@ -2462,7 +2481,7 @@
  	return {
  		unitId: params.unitId,
  		subUnitId: params.subUnitId,
@@ -52,7 +80,7 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  	};
  };
  const SetRowVisibleMutation = {
-@@ -2487,7 +2500,7 @@
+@@ -2487,7 +2506,7 @@
  	return {
  		unitId: params.unitId,
  		subUnitId: params.subUnitId,
@@ -61,7 +89,7 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  	};
  };
  const SetRowHiddenMutation = {
-@@ -4960,7 +4973,6 @@
+@@ -4960,7 +4979,6 @@
  	}
  	return { forOperableEach };
  }
@@ -69,7 +97,7 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  /**
  * Copy the styles of a range of cells to another range. Used for insert row and insert column.
  * @param worksheet
-@@ -4974,7 +4986,9 @@
+@@ -4974,7 +4992,9 @@
  function copyRangeStyles(worksheet, startRow, endRow, startColumn, endColumn, isRow, sourceRangeIndex) {
  	const cellValue = {};
  	for (let row = startRow; row <= endRow; row++) for (let column = startColumn; column <= endColumn; column++) {
