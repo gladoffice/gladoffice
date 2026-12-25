@@ -150,7 +150,10 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     marker on a 12-hour clock (`hh:mm:ss a/p` of 14:35:27 is `02:35:27 p`), in the grid too.
     A lowercase `e+` or `e-` in a number pattern is the exponent, shown in lowercase
     (`TEXT(3.14159, "#,##0.00e+00")` is `3.14e+00`; numfmt reads the `e` as an era year), while
-    `e-m-d` stays a date. Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
+    `e-m-d` stays a date. A comma before the decimal point divides by a thousand as one at the end
+    does (`#,.#,` of 1234567 is `1.2`), in the grid too; a second percent sign (`0%%`) does not
+    multiply again yet. Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
+    `reads a comma before the decimal point as thousands`,
     `reads a lowercase e+ or e- as an exponent in a number pattern (NumberFormatTests.xlsx)`.
   - `WEEKNUM(date, 21)` and `ISOWEEKNUM` are the ISO 8601 week (Monday weeks, week 1 holds
     4 January): 2016-01-04 is week 1, 2015-12-28 week 53 (Univer counted up to 54). Before

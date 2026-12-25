@@ -12,6 +12,13 @@ import {
   isCalendarDatePattern,
 } from '../src/number-format'
 
+it('reads a comma before the decimal point as thousands', () => {
+  expect(formatCellValue('#,.#,', 1234567)).toBe('1.2')
+  expect(formatCellValue('#,##0,.0;(#,##0,.0)', -1234567)).toBe('(1,234.6)')
+  expect(formatCellValue('0,.00"k0,.0"', 1500)).toBe('1.50k0,.0')
+  expect(formatCellValue('#,##0.0', 1234.5)).toBe('1,234.5')
+})
+
 describe('fixedDecimalText', () => {
   it('rebuilds tiny values numfmt prints in exponent form', () => {
     // functions-excel-2010.xlsx: numfmt prints 0.87e-800000
