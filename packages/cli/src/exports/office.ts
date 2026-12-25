@@ -235,7 +235,7 @@ export function noteWarnings(notes: string[]): Warning[] {
   return notes.map((message) => ({
     code: 'editor_notice',
     message,
-    suggestion: 'check the PDF; the editor said this while opening or exporting the file',
+    suggestion: 'check the pages; the editor said this while opening or exporting the file',
   }))
 }
 

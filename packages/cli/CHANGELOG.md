@@ -62,6 +62,7 @@
 
 ### Added
 
+- `render` (MCP `render`) of a Word or Excel file gives the warning `editor_notice` for what the editor said while it laid the pages out, such as a chart that is missing, as `convert` to PDF does; it said nothing.
 - Warning `text_in_picture` also for a workbook to PDF: it names the words, such as a chart's, that search and copy do not find.
 - Warning `formula_fills_one_cell`: a formula written to a workbook that calculates with a whole range without a spilling function (`=B2:B5*2`) is saved as an ordinary formula, of which Excel shows one value. The message names the cells; the file is as before.
 - `convert` of a design to pptx names a lock, a font weight other than regular and bold and an embed, which PowerPoint does not have, in the warning `settings_left_out`.

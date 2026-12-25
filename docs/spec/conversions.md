@@ -1749,7 +1749,9 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
   `packages/fonts/hosted`, or `GLADOFFICE_FONTS_DIR`). The editor runs in English with
   the light theme, at 1280 × 900 px (`viewport`), with a platform that writes nothing (no
   settings, recovery copy or file); an alert the editor shows comes back as an
-  `editor_notice` warning.
+  `editor_notice` warning, from `convert` and from `render`, which said nothing of it until
+  2026-12-25 (`packages/cli/tests/render-markup.test.ts`: `render passes on what the editor
+said of an office file, from the command line and over MCP`).
 - **The editor runs behind (2026-12-12).** The page mounts the editor as a tab behind another
   (`EditorContext.front` false, never brought to the front; shell.md, Background tabs rest),
   so Sheets' grid draws nothing: the PDF comes from the print layout, never from the grid's
