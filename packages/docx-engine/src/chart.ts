@@ -3,6 +3,7 @@
 import type JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import { chartWorkbookParts, colLetter } from '@gladoffice/pptx-engine/chart-workbook'
+import { dropOldNames } from './glad/chart-old-names'
 import type {
   ChartAxis,
   ChartDisplay,
@@ -1179,8 +1180,8 @@ export async function patchChartWorkbookXlsxBase64(
     if (!sheetFile) return null
 
     // Replace only Sheet1's sheetData in place, using inline strings so
-    // sharedStrings.xml (and every other part: styles, extra sheets, defined
-    // names) survives untouched.
+    // the indexes of sharedStrings.xml (and every other part: styles, extra
+    // sheets, defined names) survive.
     const inlineStr = (ref: string, text: string) =>
       `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXmlText(text)}</t></is></c>`
     const headerCells = [inlineStr('A1', '')]
@@ -1211,6 +1212,7 @@ export async function patchChartWorkbookXlsxBase64(
     updatedSheet = updatedSheet.replace(/<dimension[^>]*\/>/, `<dimension ref="A1:${lastRef}"/>`)
 
     zip.file('xl/worksheets/sheet1.xml', updatedSheet)
+    await dropOldNames(zip, series)
     return await zipToBase64(zip)
   } catch {
     return null
