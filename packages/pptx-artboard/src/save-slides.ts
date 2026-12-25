@@ -231,6 +231,14 @@ function insertCopy(opened: OpenedPptx, k: number, slide: string): boolean {
     copy.bodySuffix = copy.bodySuffix.replace(mark, '')
     copy.structureDirty = true
   }
+  // PowerPoint tells slides apart by it, also when it compares or merges two files
+  copy.bodySuffix = copy.bodySuffix.replace(
+    /(<p14:creationId\b[^>]*\sval=")\d+/,
+    (_, head: string) => {
+      copy.structureDirty = true
+      return head + crypto.getRandomValues(new Uint32Array(1))[0]
+    },
+  )
   const at = deck.slides.indexOf(copy)
   if (at !== k) moveSlide(opened, at, k)
   return true
