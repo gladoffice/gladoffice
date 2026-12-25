@@ -30,7 +30,6 @@ import {
   workspace,
 } from './state.svelte'
 import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
-import { storedMimetype } from '@gladoffice/platform/zip-head'
 import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
 import {
   type SaveFontsChoice,
@@ -56,6 +55,7 @@ import { notify } from '../notices.svelte'
 import { contentDigest } from './editor'
 import { holdLocalVersions, keepVersion, replacedCopy } from './keep-version'
 import { notifyNotKept, refreshRecent } from './recent'
+import { currentTabFormat, outgrownFor } from './tab-format'
 import { reopenTab } from './tabs'
 import { t } from '../../i18n/runtime.svelte'
 
@@ -546,34 +546,6 @@ function notifyUnrecorded(error: SavePersistenceError): void {
   notify(() => t(key, { error: messageForError(error) }), true)
 }
 
-/**
- * The format the tab's file is by its bytes: a package whose stored `mimetype` is a format's,
- * whatever its name (an Audio project named `Interview.wav`, a project folder named
- * `Interview`), so a name never makes a project count as a flat sound (docs/spec/shell.md,
- * Save as type).
- */
-function formatByContent(formats: SaveFormat[], file: OfficeFile | undefined) {
-  const mimetype = file?.bytes && storedMimetype(file.bytes)
-  if (!mimetype) return undefined
-  const matching = formats.filter((format) => format.mimeType === mimetype)
-  return matching.find((format) => !!format.folder === (file.form === 'folder')) ?? matching[0]
-}
-
-/** The tab's Save As format now: its file's, else the editor's first (default) one. */
-export function currentTabFormat(tab: Tab): SaveFormat | undefined {
-  // what the file's bytes are comes before any name; an unsaved document is in the editor's
-  // first (default) format; an editor that opened its file as a copy in another format
-  // (Sheets' .xlsx of an .xls) names it; a seeded tab's is its seed's (a duplicated project)
-  const file = tab.file ?? tab.seed
-  return (
-    tab.saveFormats &&
-    (formatByContent(tab.saveFormats, file) ??
-      currentSaveFormat(tab.saveFormats, tab.title, file?.form) ??
-      currentSaveFormat(tab.saveFormats, file?.name, file?.form) ??
-      tab.saveFormats[0])
-  )
-}
-
 /** The user's Save or Save As: kept for when the editor has mounted while it still loads. */
 export function requestSave(tab: Tab, saveAs = false, options?: { preselect?: string }): void {
   if (tab.mounted) void saveTab(tab, saveAs, options)
@@ -634,6 +606,11 @@ export async function saveTab(
   try {
     // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
     const current = currentTabFormat(tab)
+    // a sound file that no longer holds the document: Save asks where, the project first
+    if (outgrownFor(tab)) {
+      if (options.message !== undefined) return false
+      saveAs = true
+    }
     // the Embed fonts row of a format that embeds fonts (docs/spec/font-embedding.md, 2);
     // unchanged, or for an AI's save, the stored setting holds
     let fonts: FontEmbedSetting | undefined
@@ -944,7 +921,8 @@ export async function captureTab(tab: Tab, format?: string, agent = false): Prom
   if (unavailable(tab)) throw new Error(t('editorNotReady'))
   await tab.recovery.pause()
   try {
-    return (await serialize(tab, false, format, agent, undefined, true)) as EditorCapture
+    const whole = format ?? outgrownFor(tab)?.id
+    return (await serialize(tab, false, whole, agent, undefined, true)) as EditorCapture
   } finally {
     tab.recovery.resume()
   }

@@ -151,6 +151,11 @@ resamples in the encode Worker`, `Cancel during the resample terminates the enco
   an MP3 handed out never replaces the lossless master; the next Save writes the tab's own
   format. Acceptance: `Save As in another format leaves the editor's name and format for
 the next Save`.
+- **Several tracks save as a project** (2026-12-24): while more than one track holds sound,
+  Save offers the project first and a sound file is written as a copy that leaves the tab
+  unsaved (shell.md, Save as type). A sound file with one track saves in place as before; an
+  empty track beside it loses nothing. Acceptance (`apps/audio/tests/project.test.ts`):
+  `sound files are copies while more than one track holds sound`.
 - **Muted tracks are left out of a sound file, and a save says so** (owner decision #26,
   A-N10, 2026-11-14; since 2026-12-02 only for the sound formats: a `.gladaudio` keeps every
   track): a saved WAV, FLAC, MP3, M4A or Ogg is the mix, so a muted track, and beside a

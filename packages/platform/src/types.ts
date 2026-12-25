@@ -151,6 +151,8 @@ export interface EditorContext {
    * tab shows that kind's tile (docs/spec/shell.md, Kind colours).
    */
   onDocKind?(kind: NonNullable<DesignBlank['kind']>): void
+  /** `EditorHandle.saveFormats` changed with the document (docs/spec/shell.md, Save as type). */
+  onSaveFormats?(formats: SaveFormat[]): void
   /**
    * Whether the document makes sound in the page now, reported when it changes: the
    * shell's tab shows a speaker (docs/spec/shell.md, Tabs › Playing). With `detail`, the
