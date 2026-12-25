@@ -18,6 +18,7 @@ import {
   type FloatSplitPatch,
   columnLayoutSpecs,
   firstColumnDx,
+  sectionVertical,
   pageAt,
   singleCutCell,
   sectionFirstPages,
@@ -432,7 +433,7 @@ export function buildPrintPageGaps(
     ? columnLayoutSpecs(blocks, slices, secList ?? [])
     : []
   /** how far the page ends so far have moved the rest of a paragraph */
-  const tailDy = new Map<HTMLElement, number>()
+  const tails = new Map<HTMLElement, { dx: number; dy: number }>()
   slices.slice(1).forEach((slice, k) => {
     // a same-start predecessor that is zero-height is a deliberate blank page
     // (leading/double w:br, even/odd parity): it needs its own gap band so the
@@ -656,7 +657,13 @@ export function buildPrintPageGaps(
     }
     // block-relative Y of the cut (a shifted float's rows start at its --tblp-dy)
     const cutOff = slice.start - b.top - (b.spaceBeforePx ?? 0) - (fsBlock ? fsplit!.dyPx : 0)
+    const sideways = slices[k].regions ? undefined : sectionVertical(prevSec)
     if (b.el.querySelector('tr')) {
+      // the rows of a vertical table stand side by side: a gap row between two would cover them
+      if (sideways) {
+        overlayCutAnchors.push({ node: b.el, charOffset: 0, dy: cutOff })
+        return
+      }
       // in-table cut point: insert an in-table gap row (display:table-row widget)
       // before the broken row (next page's first row). Positioning must subtract the
       // gap's own height: a tr's DOM offset includes in-table gaps above it, so
@@ -838,15 +845,37 @@ export function buildPrintPageGaps(
       return
     }
     const placed = columnSpecs.find((s) => s.el === b.el)
-    if (placed) {
+    if (placed || sideways) {
       if (notes && pad > 0) notes.style.top = `${5 + pad}px`
       const marginBottom = notesMetrics.marginBottom + pad
-      const dy = (tailDy.get(b.el) ?? 0) + marginBottom + GAP_BAND + metrics.marginTop - pullUp
-      tailDy.set(b.el, dy)
+      const turn = marginBottom + GAP_BAND + metrics.marginTop - pullUp
+      const from = tails.get(b.el) ?? {
+        dx: placed ? firstColumnDx(secList![slice.section]) - placed.dx : 0,
+        dy: placed ? -placed.dy : 0,
+      }
+      const tail = { dx: from.dx, dy: from.dy + turn }
+      let below = b.el.nextElementSibling
+      while (below?.matches('.page-gap, .page-float-host')) below = below.nextElementSibling
+      const marginOf = (el: Element | null, side: 'marginTop' | 'marginBottom') =>
+        el ? Math.max(0, parseFloat(getComputedStyle(el)[side]) || 0) : 0
+      const ownSpace = marginOf(b.el, 'marginBottom')
+      const joinPx = Math.min(ownSpace, marginOf(below, 'marginTop'))
+      const bottom = b.top + b.height - (b.footnoteExtraPx ?? 0)
+      let raisePx = bottom - slice.start
+      if (sideways) {
+        // the lines stand side by side: the next page's are a page's fill further across
+        tail.dx += sideways === 'btLr' ? -used : used
+        tail.dy += Math.min(used, prevContentH)
+        // what the pages this paragraph still fills give back (VerticalBlockSpec.trimPx)
+        for (const s of slices.slice(k + 1))
+          if (s.end <= bottom + 0.5) raisePx -= Math.max(0, s.end - s.start - prevContentH)
+      } else raisePx -= Math.max(0, (b.spaceAfterPx ?? 0) - ownSpace)
+      tails.set(b.el, tail)
       gaps.push({
         after: b.el,
-        raisePx: b.top + b.height - (b.footnoteExtraPx ?? 0) - slice.start,
-        tail: { pos, dx: firstColumnDx(secList![slice.section]) - placed.dx, dy: dy - placed.dy },
+        raisePx,
+        joinPx,
+        tail: { pos, ...tail },
         boundaryY: slice.start,
         metrics: { ...notesMetrics, marginBottom },
         ...(pullUp > 0.5 ? { pullUp } : {}),

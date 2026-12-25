@@ -380,6 +380,10 @@ interface Vertical {
   direction?: string
   landscape?: boolean
   pictures?: number
+  /** type into a line that the canvas shows on the paragraph's second page */
+  typed?: true
+  /** the canvas may show it on other pages than the sheets (docs-vertical-text.md, Known gaps) */
+  canvasDiffers?: true
 }
 const VERTICAL: Record<string, Vertical> = {
   'paragraphs that run over page ends': { body: upright('Upright', 14) },
@@ -387,9 +391,13 @@ const VERTICAL: Record<string, Vertical> = {
     body: upright('Upright', 14),
     landscape: true,
   },
-  'a paragraph longer than two pages': { body: upright('Upright', 1, 40) + upright('After', 3) },
+  'a paragraph longer than two pages': {
+    body: upright('Upright', 1, 40) + upright('After', 3),
+    typed: true,
+  },
   'lines from the left': { body: upright('Upright', 14), direction: 'btLr' },
   'paragraphs with space above them, after horizontal text and after a picture': {
+    canvasDiffers: true,
     body:
       lines('First', 10) +
       `<w:p><w:pPr>${sectPr(false)}</w:pPr></w:p>` +
@@ -399,10 +407,12 @@ const VERTICAL: Record<string, Vertical> = {
     pictures: 1,
   },
   'a table between paragraphs': {
+    canvasDiffers: true,
     body: upright('Before', 3) + table('Cell', 30, 6000, '') + upright('After', 4),
   },
   // long enough for sheets that hold only the text near them (shouldPruneClones)
   'many paragraphs with space above them': {
+    canvasDiffers: true,
     body: lines('First', 40) + `<w:p><w:pPr>${sectPr(false)}</w:pPr></w:p>` + spaced('Many', 60),
   },
   'a paragraph with words of its own beside a text box': {
@@ -481,6 +491,71 @@ function misdrawnVerticalLines(body: Element): string[] {
   return seen > 0 ? faults : ['no vertical line on any sheet']
 }
 
+/**
+ * Where every tenth character of the vertical paragraphs stands, as page, x and y on it: on the
+ * canvas, whose pages lie between its page gaps, or on the sheets.
+ */
+function verticalPlaces(body: Element, where: 'canvas' | 'sheets'): Record<string, number[]> {
+  const INCH = 96
+  const canvas = body.querySelector('.editor-scroll .doc-page')!
+  // the measured space above a page's first block stands below the gap
+  const leadOf = (gap: Element) =>
+    gap.nextElementSibling ? parseFloat(getComputedStyle(gap.nextElementSibling).marginTop) || 0 : 0
+  const start = canvas.getBoundingClientRect()
+  const pages: { root: Element; left: number; top: number }[] =
+    where === 'canvas'
+      ? [
+          start.top,
+          ...Array.from(
+            canvas.querySelectorAll('.page-gap'),
+            (gap) => gap.getBoundingClientRect().bottom + leadOf(gap) - INCH,
+          ),
+        ].map((top) => ({ root: canvas, left: start.left, top }))
+      : Array.from(body.querySelectorAll('.pagination-preview .pv-page'), (root) => {
+          const { left, top } = root.getBoundingClientRect()
+          return { root, left, top }
+        })
+  const places: Record<string, number[]> = {}
+  for (const root of new Set(pages.map((page) => page.root)))
+    for (const block of root.querySelectorAll<HTMLElement>('p.doc-vert-block')) {
+      const style = getComputedStyle(block)
+      if (style.visibility !== 'visible') continue
+      const clip = /^inset\((.+)\)$/.exec(style.clipPath)?.[1].split(' ')
+      const room = block.getBoundingClientRect()
+      const [right, left] = clip
+        ? [parseFloat(clip[1]) / 100, parseFloat(clip[3] ?? clip[1]) / 100]
+        : [0, 0]
+      const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+      // counted over the whole paragraph, as the canvas splits a text where a page ends
+      let before = 0
+      while (texts.nextNode()) {
+        const text = texts.currentNode as Text
+        if (text.parentElement!.closest('.ProseMirror-widget')) continue
+        for (let at = (10 - (before % 10)) % 10; at < text.length; at += 10) {
+          const range = document.createRange()
+          range.setStart(text, at)
+          range.setEnd(text, at + 1)
+          const box = range.getBoundingClientRect()
+          const middle = (box.left + box.right) / 2
+          if (box.height === 0) continue
+          if (
+            clip &&
+            (middle < room.left + left * room.width || middle > room.right - right * room.width)
+          )
+            continue
+          const page = pages.map((p) => p.root === root && p.top <= box.top + 1).lastIndexOf(true)
+          places[`${block.dataset.idx}:${before + at}`] = [
+            page,
+            middle - pages[page].left,
+            box.top - pages[page].top,
+          ]
+        }
+        before += text.length
+      }
+    }
+  return places
+}
+
 for (const [name, kind] of Object.entries(VERTICAL)) {
   const { body, direction = 'tbRl', landscape = false, pictures: drawn = 0 } = kind
   test(`Docs prints every word once in a document with vertical text: ${name}`, async ({
@@ -499,6 +574,24 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
     )
     const canvas = docs.locator('.editor-scroll .tiptap').first()
     await expect(canvas.locator(':scope > .doc-vert-block').first()).toBeAttached()
+    if (kind.typed) {
+      const moved = canvas.locator('.page-gap-tail').first()
+      const position = await moved.evaluate((el) => {
+        const [line, box] = [el.getClientRects()[0], el.getBoundingClientRect()]
+        return { x: line.x + line.width / 2 - box.x, y: line.y - box.y + line.height / 2 }
+      })
+      await moved.click({ position })
+      await page.keyboard.insertText('TYPED')
+      await expect(canvas.locator('.page-gap-tail', { hasText: 'TYPED' }).first()).toBeAttached()
+    }
+    // read before printing, as the canvas has no page gaps meanwhile, and once it stands still
+    let onCanvas: Record<string, number[]> = {}
+    const settled = async () => {
+      const was = JSON.stringify(onCanvas)
+      onCanvas = await docs.locator('body').evaluate(verticalPlaces, 'canvas' as const)
+      return JSON.stringify(onCanvas) === was
+    }
+    await expect.poll(settled, { intervals: [500] }).toBe(true)
     await canvas.press('ControlOrMeta+p')
     await expect(docs.locator('.pv-page').first()).toBeAttached()
     await expect
@@ -508,6 +601,22 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
       })
       .toEqual({ missing: [], cut: [], doubled: [] })
     expect(await docs.locator('body').evaluate(misdrawnVerticalLines)).toEqual([])
+    // the canvas shows each line on the same page, at the same place
+    const apart = async () => {
+      const onSheets = await docs.locator('body').evaluate(verticalPlaces, 'sheets' as const)
+      expect(Object.keys(onSheets).length).toBeGreaterThan(50)
+      return Object.entries(onSheets)
+        .filter(([at, [page, x, y]]) => {
+          const [p, cx, cy] = onCanvas[at] ?? [-1, 0, 0]
+          return p !== page || Math.abs(cx - x) > 12 || Math.abs(cy - y) > 4
+        })
+        .map(
+          ([at, place]) =>
+            `${at}: sheet ${place.map(Math.round)}, canvas ${onCanvas[at]?.map(Math.round)}`,
+        )
+        .slice(0, 8)
+    }
+    if (!kind.canvasDiffers) await expect.poll(apart).toEqual([])
     // every sheet draws only what belongs to it, a picture too, which has no words to count
     const pictures = docs.locator('.pagination-preview .pv-content > .doc-img-float')
     const shown = () =>

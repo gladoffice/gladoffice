@@ -23,6 +23,10 @@
 .pv-content .doc-vert-block {
   --vert-trim: 0px !important;
 }
+/* these boxes' margins are trims, which share no space with their neighbours' (PageGapSpec.joinPx) */
+.doc-page:not(.measuring-columns) .doc-vert-block + .page-gap {
+  margin-bottom: 0 !important;
+}
 /* the shift of the glyphs in a line's height would run along the line, off the page */
 .doc-page:not(.measuring-columns) .doc-vert-block,
 .doc-page:not(.measuring-columns) table.doc-vert-block :is(td, th) > * {

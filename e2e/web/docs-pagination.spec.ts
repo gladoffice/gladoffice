@@ -337,7 +337,7 @@ for (const order of ['left-to-right', 'right-to-left'])
     await fallbackFileApis(page)
     await page.goto('/')
     const para = (tag: string) =>
-      `<w:p><w:r><w:t>${tag} ${'Words that go on over some lines so that each edge shows. '.repeat(6)}</w:t></w:r></w:p>`
+      `<w:p><w:pPr><w:spacing w:before="320" w:after="120"/></w:pPr><w:r><w:t>${tag} ${'Words that go on over some lines so that each edge shows. '.repeat(6)}</w:t></w:r></w:p>`
     const columns = order === 'left-to-right' ? '' : '<w:bidi/>'
     const bytes = await buildDocx({
       bodyXml:
@@ -378,11 +378,18 @@ for (const order of ['left-to-right', 'right-to-left'])
           (r.bottom <= from + 1 ? 'page 1' : r.top >= to - 1 ? 'page 2' : 'the gap') +
           (r.right < middle ? ' left' : ' right')
         const lines = linesOf(cut)
-        const after = linesOf(next)[0].top - Math.max(...lines.map((r) => r.bottom))
+        const spaceBelow = (block: Element, below: Element) =>
+          linesOf(below)[0].top - Math.max(...linesOf(block).map((r) => r.bottom))
+        const before = cut.previousElementSibling!
+        const usual = spaceBelow(before.previousElementSibling!, before)
+        const extra = spaceBelow(cut, next) - usual
         return {
           lines: [...new Set(lines.map(place))],
           next: place(linesOf(next)[0]),
-          follows: after > -3 && after < 30,
+          // as far below as any paragraph: the page gap adds no space here
+          follows: Math.abs(extra) < 2 ? true : `${extra} px off`,
+          // A4 at 96 dpi
+          paperEnds: Math.abs(from - el.getBoundingClientRect().top - 1122.5) < 2,
         }
       })
     const [first, second] = order === 'left-to-right' ? ['left', 'right'] : ['right', 'left']
@@ -390,6 +397,7 @@ for (const order of ['left-to-right', 'right-to-left'])
       lines: [`page 1 ${second}`, `page 2 ${first}`],
       next: `page 2 ${first}`,
       follows: true,
+      paperEnds: true,
     }
     await expect.poll(places).toEqual(right)
 

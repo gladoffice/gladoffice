@@ -599,6 +599,8 @@ export function mountPagination(context: PaginationContext): () => void {
       const gapIds = new Set<string>()
       let firstPageFloats: { els: HTMLElement[]; key: string } | undefined
       if (viewMode === 'print' && !readMode) {
+        // a cut in vertical text is found among the lines as they were measured
+        if (hasVertical) pm.classList.add('measuring-columns')
         firstPageFloats = buildPrintPageGaps({
           doc,
           section,
@@ -631,6 +633,7 @@ export function mountPagination(context: PaginationContext): () => void {
           lineRectsOf,
           gapIds,
         })
+        if (hasVertical) pm.classList.remove('measuring-columns')
       }
       tGapsBuild = performance.now() - tGaps0
       const tSet0 = performance.now()

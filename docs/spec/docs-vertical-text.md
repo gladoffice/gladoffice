@@ -31,14 +31,25 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 - A section with another text direction than the one before it starts on a new page, whatever its
   start type.
 
-- Known gap: on the canvas the page gap still stands inside a vertical paragraph that runs over a
-  page end. Print and PDF export are not touched by it.
+- On the canvas the page gap stands after a vertical paragraph that runs over a page end, never
+  inside it, and is drawn higher, at the page end. The paragraph's lines from there on are drawn on
+  the next page, beginning at its first line's place, and take the caret and typed text there. The
+  gap takes no space of its own from the measured flow: the spaces of its two neighbours count
+  once, as without it. The same holds for a paragraph in a column (docs-columns.md).
+
+Known gaps, on the canvas only:
+
+- A vertical table is not divided at a page end: its rows run on across the page's edge.
+- A page gap between two paragraphs keeps their spaces from collapsing while the next layout is
+  measured, in every document. Where the page breaks have moved, as when a font arrives late, a
+  page may so end some lines earlier than on the sheets.
 
 ## Acceptance
 
 Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 
 - `a paragraph that runs over a page end keeps its whole room, so what follows it stays in place`
+- `a paragraph over several pages gives back on the canvas what each page is filled further than it is high`
 - `each page shows only its own lines of a paragraph that runs over its end`
 - `a paragraph with floating drawings is no vertical text and keeps its drawings on its page`
 - `a vertical paragraph keeps the space above it that it was measured with, whatever stands before it`
@@ -51,4 +62,5 @@ lines from the left, a picture and a text box over the text, a table, paragraphs
 after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box.
 Each of them also looks at every vertical line on every sheet: within the page's margins, from its
 first letter on, about as thick as its font is high, and over no other line. Words that are all
-there can still be squashed or clipped.
+there can still be squashed or clipped. Save for the known gaps, the canvas shows each line on the
+same page and at the same place as the sheets, also after typing on a paragraph's second page.

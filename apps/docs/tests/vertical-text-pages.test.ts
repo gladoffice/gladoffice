@@ -89,6 +89,21 @@ describe('vertical-text pages', () => {
     expect(rooms.map(Math.round)).toEqual([500, 200, 50])
   })
 
+  it('a paragraph over several pages gives back on the canvas what each page is filled further than it is high', () => {
+    const [wide] = sectionGeoms([
+      section({ textDirection: 'tbRl', pageWidth: 16838, pageHeight: 11906 }),
+    ])
+    const [fill, line] = [wide.contentHeight, wide.contentWidth!]
+    const blocks = [block(0, 0, 2 * fill + 100)]
+    const slices: PageSlice[] = [
+      { start: 0, end: fill, section: 0 },
+      { start: fill, end: 2 * fill, section: 0 },
+      { start: 2 * fill, end: 2 * fill + 100, section: 0 },
+    ]
+    const [spec] = verticalTextSpecs(blocks, slices, [vertical], [wide])
+    expect(spec.vertical!.trimPx).toBeCloseTo(2 * (fill - line))
+  })
+
   it('each page shows only its own lines of a paragraph that runs over its end', () => {
     const blocks = [block(0, 0, 500), block(1, 500, 210, { spaceAfterPx: 10, drawnPx: 250 })]
     const slices: PageSlice[] = [

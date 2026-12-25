@@ -1,0 +1,185 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+// Placement on vertically aligned pages and of the blocks of vertical-text sections.
+import type { SectionInfo, TextFlowDirection } from '@gladoffice/docx-engine'
+
+import { blockInlineExtraPx, sectionVertical } from './pagination-sections'
+import { pinnedFloatPage } from './pagination-slices'
+import type {
+  BlockBox,
+  ColumnBlockPlacement,
+  FloatBox,
+  PageSlice,
+  SectionGeom,
+} from './pagination-types'
+
+/**
+ * sectPr w:vAlign (center/bottom) page shifts: blocks of a vertically aligned
+ * page translate down into the page's free space — purely visual, through the
+ * same decoration channel as column placement (the page band already spans the
+ * full page height, so shifted blocks stay inside their page). 'both'
+ * (justified) keeps top alignment, as does a page where a block crosses either
+ * boundary (shifting one half of a split block would tear it) and multi-column
+ * pages. The paragraphs that only carry floating drawings are no blocks, but move too.
+ */
+export function vAlignShiftSpecs(
+  blocks: BlockBox[],
+  slices: PageSlice[],
+  sections: SectionInfo[],
+  geoms: SectionGeom[],
+  floats: FloatBox[] = [],
+): ColumnBlockPlacement[] {
+  const specs: ColumnBlockPlacement[] = []
+  if (!sections.some((s) => s.settings.vAlign === 'center' || s.settings.vAlign === 'bottom'))
+    return specs
+  const carriers = floatCarriers(floats, slices)
+  for (const b of blocks) if (b.el) carriers.delete(b.el)
+  for (const [i, slice] of slices.entries()) {
+    const va = sections[slice.section]?.settings.vAlign
+    if (va !== 'center' && va !== 'bottom') continue
+    // vertical-text pages: contentHeight is the sideways fill, not free vertical space
+    if (slice.regions || geoms[slice.section]?.vertical) continue
+    const colH = geoms[slice.section]?.contentHeight ?? 0
+    const free = colH - (slice.end - slice.start)
+    if (free < 1) continue
+    const dy = va === 'center' ? free / 2 : free
+    const page: ColumnBlockPlacement[] = []
+    let whole = true
+    for (const b of blocks) {
+      if (b.top + b.height <= slice.start + 0.5) continue
+      if (b.top >= slice.end - 0.5) break
+      if (b.top < slice.start - 0.5 || b.top + b.height > slice.end + 2) {
+        whole = false
+        break
+      }
+      if (!b.el || (b.floated && b.pageRelVyPx !== undefined)) continue
+      page.push({ el: b.el, dx: 0, dy })
+    }
+    if (!whole) continue
+    specs.push(...page)
+    for (const [el, carrier] of carriers) if (carrier.page === i) specs.push({ el, dx: 0, dy })
+  }
+  return specs
+}
+
+/**
+ * Where a block of a vertical-text page paints: `off` is its flow offset from
+ * the page start (negative for a paragraph continued from the previous page).
+ * tbRl/tbRlV fill from the right edge, btLr from the left; the translate lifts
+ * the block's flow position back to the page top.
+ */
+export function verticalBlockShift(
+  mode: TextFlowDirection,
+  fillWidthPx: number,
+  off: number,
+  b: BlockBox,
+): { dx: number; dy: number } {
+  const from = off + (b.leadFoldPx ?? 0)
+  return { dx: mode === 'btLr' ? from : fillWidthPx - from - verticalExtentPx(b), dy: 0 - off }
+}
+
+const FLOAT_CARRIER = '.doc-protected-floating, .doc-img-float'
+
+/** The words of a paragraph that also carries floating boxes. */
+export const besideBoxes = (el: HTMLElement) =>
+  el.querySelector<HTMLElement>(':scope > .doc-textbox-stray')
+
+/** The paragraphs that carry floating drawings, each with its page and its place in the flow. */
+function floatCarriers(floats: FloatBox[], slices: PageSlice[]) {
+  const carriers = new Map<HTMLElement, { page: number; top: number }>()
+  for (const { el, anchorTop: top } of floats) {
+    const carrier = el.closest<HTMLElement>(FLOAT_CARRIER)
+    if (carrier) carriers.set(carrier, { page: pinnedFloatPage(slices, top), top })
+  }
+  return carriers
+}
+
+/**
+ * The paragraphs that only carry floating drawings on vertical-text pages, which are no vertical
+ * text: each one's page and the shift that takes its drawings to the page's text area.
+ */
+export function verticalFloatCarriers(
+  floats: FloatBox[],
+  slices: PageSlice[],
+  geoms: SectionGeom[],
+): Map<HTMLElement, { page: number; dy: number }> {
+  const carriers = new Map<HTMLElement, { page: number; dy: number }>()
+  for (const [el, { page, top }] of floatCarriers(floats, slices)) {
+    const slice = slices[page]
+    if (!besideBoxes(el) && slice && !slice.regions && geoms[slice.section]?.vertical)
+      carriers.set(el, { page, dy: slice.start - top })
+  }
+  return carriers
+}
+
+/** Block-axis size of a vertical-text block's own box: its measured room less the space around it. */
+export const verticalExtentPx = (b: BlockBox): number =>
+  b.height - (b.leadFoldPx ?? 0) - (b.spaceAfterPx ?? 0) - (b.footnoteExtraPx ?? 0)
+
+/**
+ * Per-block placement for pages of vertical-text sections. Blocks are measured
+ * horizontally at the line length (contentWidth) and paginated against the
+ * sideways fill extent (contentHeight); on display each becomes a writing-mode
+ * box as tall as the line length, translated to its sideways slot. The box's
+ * flow footprint is trimmed back to the measured one via margin-bottom, also where
+ * the block runs over a page end, so every block below stands where it was measured.
+ * Only the canvas gives back a page's fill beyond its body height (trimPx).
+ */
+export function verticalTextSpecs(
+  blocks: BlockBox[],
+  slices: PageSlice[],
+  sections: SectionInfo[],
+  geoms: SectionGeom[],
+  floats: FloatBox[] = [],
+): ColumnBlockPlacement[] {
+  const specs: ColumnBlockPlacement[] = []
+  if (!sections.some((s) => sectionVertical(s.settings))) return specs
+  const carriers = verticalFloatCarriers(floats, slices, geoms)
+  for (const [el, { dy }] of carriers) specs.push({ el, dx: 0, dy })
+  const flow = blocks.filter((b) => b.el && !b.floated)
+  const at = new Map(flow.map((b, i) => [b, i]))
+  const upright = (b: BlockBox | undefined) =>
+    !!b && !!geoms[b.section ?? 0]?.vertical && !carriers.has(b.el!)
+  let bi = 0
+  for (const slice of slices) {
+    const si = Math.max(0, Math.min(slice.section, sections.length - 1))
+    const mode = sectionVertical(sections[si]?.settings)
+    const g = geoms[Math.min(si, geoms.length - 1)]
+    const lineLen = g?.contentWidth
+    if (!mode || !g || slice.regions || lineLen === undefined) {
+      while (bi < blocks.length && blocks[bi].top < slice.end - 0.5) bi++
+      continue
+    }
+    const page: BlockBox[] = []
+    while (bi < blocks.length && blocks[bi].top < slice.end - 0.5) {
+      const b = blocks[bi++]
+      if (b.el && !b.floated && !carriers.has(b.el) && b.top >= slice.start - 0.5) page.push(b)
+    }
+    const pageTrimPx = Math.max(0, slice.end - slice.start - lineLen)
+    // a page inside one long paragraph: that paragraph's room gives back its fill too
+    const running = page.length === 0 ? specs.at(-1)?.vertical : undefined
+    if (running) running.trimPx = (running.trimPx ?? 0) + pageTrimPx
+    page.forEach((b, i) => {
+      const off = b.top - slice.start
+      const [prev, next] = [flow[at.get(b)! - 1], flow[at.get(b)! + 1]]
+      // the room below holds the space above the next block, whose own margin joins in
+      const nextMarginPx =
+        next && !upright(next) ? parseFloat(getComputedStyle(next.el!).marginTop) || 0 : 0
+      const trimPx = i === page.length - 1 ? pageTrimPx : 0
+      specs.push({
+        el: b.el!,
+        // extras captured during measurement: with the writing-mode decoration
+        // applied, the physical margins no longer hold the indents
+        widthPx: Math.max(0, lineLen - (b.inlineExtraPx ?? blockInlineExtraPx(b.el!))),
+        ...verticalBlockShift(mode, g.contentHeight, off, b),
+        vertical: {
+          mode,
+          ...(prev && !upright(prev) ? { lead: true } : {}),
+          marginBottomPx: (next?.top ?? b.top + b.height) - b.top - nextMarginPx - lineLen,
+          ...(trimPx > 0 ? { trimPx } : {}),
+        },
+      })
+    })
+  }
+  return specs
+}

@@ -135,6 +135,8 @@ export type PageGapSpec = {
        *  are drawn on the next page */
       after: HTMLElement
       raisePx: number
+      /** the space its two neighbours would share without it (their margins would collapse) */
+      joinPx: number
       tail: { pos: number; dx: number; dy: number }
     }
 )
@@ -170,6 +172,7 @@ export function setPageGaps(
   for (const gap of gaps) {
     ordinal++
     const raisePx = 'after' in gap ? Math.round(gap.raisePx) : 0
+    const joinPx = 'after' in gap ? gap.joinPx : 0
     const { metrics, notes, hfEls, repeatHeaderStrip } = gap
     let pos: number
     let kind: GapKind
@@ -229,7 +232,7 @@ export function setPageGaps(
     }
     // boundaryY in the key: a reused widget must not keep a stale boundary
     // (cols too: a table-structure edit must rebuild the spanning cell)
-    const mKey = `${metrics.marginTop},${metrics.marginBottom},${metrics.marginLeft},${metrics.marginRight},${Math.round(gap.pullUp ?? 0)},${Math.round(gap.boundaryY ?? -1)},${gap.cols ?? 0},${Math.round(metrics.pageLeft ?? -1)},${raisePx}`
+    const mKey = `${metrics.marginTop},${metrics.marginBottom},${metrics.marginLeft},${metrics.marginRight},${Math.round(gap.pullUp ?? 0)},${Math.round(gap.boundaryY ?? -1)},${gap.cols ?? 0},${Math.round(metrics.pageLeft ?? -1)},${raisePx},${joinPx}`
     const height =
       metrics.marginBottom + GAP_BAND + metrics.marginTop + (repeatHeaderStrip?.height ?? 0)
     decos.push(
@@ -239,6 +242,7 @@ export function setPageGaps(
           const el = makeGapEl(metrics, kind, gap.cols)
           if (gap.boundaryY != null) el.dataset.boundaryY = gap.boundaryY.toFixed(1)
           if (raisePx) el.style.setProperty('--gap-raise', `${raisePx}px`)
+          if (joinPx) el.style.marginBottom = `-${joinPx}px`
           // margins don't apply to table-rows and cuts are zero-height markers;
           // tables inside mixed-column regions are out of scope anyway (v1)
           if (gap.pullUp && kind !== 'cut' && kind !== 'table')
