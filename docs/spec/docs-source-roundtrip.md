@@ -548,6 +548,11 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `goes with the whole paragraph when that is deleted`
   - `outlives Reject All of what was tracked around it`
   - `reaches a paragraph restyled in the same session`
+- **Bookmarks and comment ends stay in a join.** A paragraph joined to the one before keeps the
+  bookmarks and comment ends of both, as Word, so that a cross-reference to it still leads there;
+  deleted whole, or empty, it takes its own along (`apps/docs/tests/bookmark-join.test.ts`)
+  - `keep the bookmarks of both, by Backspace, Delete or a deleted selection`
+  - `leave a bookmark with the part of its text that a drag takes elsewhere`
 - **Fields and comment ranges stay** (owner decision, 2026-12-08; the round trip found them
   lost, so the field guard refused the save). A field in a table cell or text box that the
   editor does not model (MERGEFIELD, SEQ, a formula, IF with the fields nested in its code,
