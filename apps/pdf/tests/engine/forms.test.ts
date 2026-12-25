@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { zlibSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
 import {
@@ -490,6 +491,24 @@ describe('forms engine', () => {
     for (const bad of ['%FDF-1.2\nnothing', '%FDF-1.2\ntrailer\n<< /Root 9 0 R >>'])
       expect(() => importFormData(doc, fromLatin1(bad))).toThrow();
     doc.dispose();
+  });
+
+  it('FDF is read with its values as raw bytes, and with its objects packed', () => {
+    const fields = '<< /T (a) /V (\xfe\xff\x67\x71\x4e\xac) >> 3 0 R';
+    const third = '<< /T (b) /V (2) >>';
+    const values = new Map([
+      ['a', ['\u6771\u4eac']],
+      ['b', ['2']],
+    ]);
+    const plain = fdf(fields, `3 0 obj\n${third}\nendobj\n`);
+    expect(parseFdfValues(toLatin1(plain))).toEqual(values);
+    const root = `<</FDF<</Fields[${fields}]>>>> `;
+    const head = `1 0 3 ${root.length} `;
+    const data = toLatin1(zlibSync(fromLatin1(head + root + third)));
+    const stream = (num: number, dict: string, body: string) =>
+      `${num} 0 obj\n<<${dict} /Length ${body.length}>>\nstream\r\n${body}\r\nendstream\nendobj\n`;
+    const packed = `%FDF-1.5\n${stream(2, `/Type /ObjStm /N 2 /First ${head.length} /Filter /FlateDecode`, data)}${stream(4, '/Type /XRef /W [1 1 1] /Size 5 /Root 1 0 R', '\0\0\0')}startxref\n0\n%%EOF`;
+    expect(parseFdfValues(packed)).toEqual(values);
   });
 
   it('XFDF is read as XML, however another program writes it', () => {

@@ -155,7 +155,8 @@ tags, prefixes, entities, CDATA and comments are what XML says, and an empty `<v
 field.
 
 FDF, the older form of the same data, is told by its `%FDF-` header and read by `parseFdfValues`
-(`engine/forms/fdf.ts`): the values of `/Fields` with their `/Kids`, as names, texts and lists. It
+(`engine/forms/fdf.ts`): the values of `/Fields` with their `/Kids`, as names, texts and lists, also
+where the objects are packed in object streams. It
 fills by the same rules, but a button's value there is the name of its state, as in the PDF, so
 that goes before the export value. A file that is neither, or a protected FDF, fails with the
 error dialog and changes nothing.
@@ -169,6 +170,7 @@ error dialog and changes nothing.
 - `XFDF ticks a check box by any word for on, and counts only the fields it filled`
 - `XFDF is read as XML, however another program writes it`
 - `FDF fills the fields it names, nested, in Unicode and in lists`
+- `FDF is read with its values as raw bytes, and with its objects packed`
 - `XFDF export refuses fill-only documents and accepts an owner-unlocked source`
 - `XFDF export cancels stale source, revision and permission captures before delivery`
 - `XFDF export delivers current field values without changing source identity or history`
