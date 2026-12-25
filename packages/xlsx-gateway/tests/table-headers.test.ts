@@ -111,6 +111,20 @@ describe('table headers', () => {
     expect(saved.workbook).toContain('>SUM(Sales[Net sales])</definedName>')
   })
 
+  it('what names a deleted column of a table reads #REF!, in cells, in the table and in names', async () => {
+    const ops = [{ sheetName: 'Data', ops: [{ kind: 'remove-cols', index: 1, count: 1 }] }] as Ops
+    const saved = await save(await book(), [], ops)
+    expect(saved.names).toEqual(['Item', 'Tax'])
+    expect(saved.sheet.match(/<f>#REF!\*0\.2<\/f>/g)).toHaveLength(2)
+    expect(saved.table).toContain('<calculatedColumnFormula>#REF!*0.2</calculatedColumnFormula>')
+    expect(saved.report).toContain('<f>SUM(#REF!)&amp;"Sales[Amount]"</f>')
+    expect(saved.workbook).toContain('>SUM(#REF!)</definedName>')
+    // its name typed over another column: the formulas read that one
+    const again = await save(await book(), [edit(1, 'Amount')], ops)
+    expect(again.names).toEqual(['Item', 'Amount'])
+    expect(again.report).toContain('SUM(Sales[Amount])')
+  })
+
   it('two headers that change places keep each formula on its own column', async () => {
     const saved = await save(await book(), [edit(0, 'Amount'), edit(1, 'Item')])
     expect(saved.names).toEqual(['Amount', 'Item', 'Tax'])
@@ -342,8 +356,17 @@ describe('table headers', () => {
     ['SUM(Sales[[Item]:[Amount]])', 'SUM(Sales[[Item]:[Net sales]])'],
     ["Other[Amount]&'Sales[Amount]'!A1&[1]!Sales[Amount]", undefined],
     ['Sales[#All]+Sales[@]+Sales', undefined],
+    ['Sales[@Old]+SUM(Sales[[Item]:[Old]])+Sales[Item]', '#REF!+SUM(#REF!)+Sales[Item]'],
   ])('reads %s', (formula, renamed) => {
-    const renames = new Map([['sales', new Map([['amount', 'Net sales']])]])
+    const renames = new Map([
+      [
+        'sales',
+        new Map([
+          ['amount', 'Net sales'],
+          ['old', null],
+        ]),
+      ],
+    ])
     expect(renameColumnsInFormula(formula, renames)).toBe(renamed ?? formula)
   })
 

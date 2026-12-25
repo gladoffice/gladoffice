@@ -3240,6 +3240,14 @@ saves its drawing and undoes`;
   goes instead and leaves its cells. Acceptance (`table-lines.test.ts`):
   `a deletion the save cannot write is refused at once: a file's table` (its header row, all its
   rows of data, all of it, all its columns; the assistant is told so, and other lines go).
+  A save writes `#REF!` for a reference to a deleted column of a table, or to a table of the
+  session that went with its header row, in cells, calculated columns and names, as Excel does,
+  which repairs a file that names what is not there. The CLI writes the same. The grid shows the
+  formula with its words and the value `#REF!`, so an Undo leaves nothing to put back; a column
+  that got the deleted one's name takes its formulas over. Acceptance (`table-lines.test.ts`):
+  `what names a deleted column or table is #REF! in the file, and has its words back with Undo`;
+  (`table-headers.test.ts`)
+  `what names a deleted column of a table reads #REF!, in cells, in the table and in names`.
 - **Several ranges with the mouse (2026-12-25).** A click or drag with Ctrl adds a range to the
   selection, on cells and on headers, and an argument to the formula being typed; so does one
   with Cmd, as on a Mac Ctrl+click opens the context menu

@@ -33,6 +33,16 @@ interface DeletedLines {
 const deletedLines = new WeakMap<StructuralJournalOp, DeletedLines>()
 const movedEntries = new WeakMap<StructuralJournalOp, MovedEntries>()
 
+/** The names of the session's tables that went with their header row or data. */
+export const dissolvedTables = ({ structuralOps }: EditJournal): string[] =>
+  [...structuralOps.values()]
+    .flat()
+    .flatMap((op) =>
+      [...(deletedLines.get(op)?.shifted ?? [])].flatMap(([key, { left }]) =>
+        left === null && key.startsWith('table:') ? key.slice('table:'.length) : [],
+      ),
+    )
+
 interface RowColumnShift {
   readonly axis: 'row' | 'column'
   readonly removing: boolean

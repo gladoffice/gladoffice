@@ -5,7 +5,7 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { t } from '../src/renderer/i18n/locale'
-import { editWorkbook } from './helpers/edit-workbook'
+import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
 import { SHEET, tablePart, withTable } from './helpers/table-workbook'
 
@@ -50,6 +50,50 @@ const onScreen = () =>
         .getA1Notation()
     })
 const refOf = (xml: string) => /<table [^>]*?\bref="([^"]+)"/.exec(xml)?.[1]
+
+/** The formulas of F12 and of the name `Total`, as the grid and as the file have them. */
+const formulas = async () => {
+  const { parts } = await f.saved()
+  return {
+    grid: f.worksheet.getRange('F12').getFormula(),
+    file: [
+      ...parts[SHEET]!.matchAll(/<f>([^<]*)<\/f>/g),
+      ...parts['xl/workbook.xml']!.matchAll(/<definedName name="Total">([^<]*)</g),
+    ].map(([, text]) => text),
+  }
+}
+const readsTable = (reference: string) => {
+  f.worksheet.getRange('F12').setValue({ f: `=SUM(${reference})` })
+  f.workbook.insertDefinedName('Total', `=SUM(${reference})`)
+}
+
+describe('what names a deleted column or table is #REF! in the file, and has its words back with Undo', () => {
+  it("a column of a file's table", async () => {
+    f = await editWorkbook(client, withTable())
+    readsTable('Sales[Amount]')
+    await deleteColumns(1, 1)
+    expect((await formulas()).file).toEqual(['SUM(#REF!)', 'SUM(#REF!)'])
+    await f.command('univer.command.undo')
+    const back = 'SUM(Sales[Amount])'
+    expect(await formulas()).toEqual({ grid: `=${back}`, file: [back, back] })
+  })
+
+  it.each([
+    ['its header row', () => deleteRows(1, 1)],
+    ['a column', () => deleteColumns(1, 1)],
+  ])('a table made in this session, without %s', async (_, strike) => {
+    f = await editWorkbook(client, madeWorkbook())
+    f.worksheet.getRange('A1:C1').setValues([['Item', 'Sum', 'Tax']])
+    const table = { op: 'add_table', sheetId: 'data', range: 'A1:C5', name: 'Regions' }
+    await f.runOps([table] as never)
+    readsTable('Regions[Sum]')
+    await strike()
+    expect((await formulas()).file).toEqual(['SUM(#REF!)', 'SUM(#REF!)'])
+    await f.command('univer.command.undo')
+    const back = 'SUM(Regions[Sum])'
+    expect(await formulas()).toEqual({ grid: `=${back}`, file: [back, back] })
+  })
+})
 
 describe("a deletion the save cannot write is refused at once: a file's table", () => {
   it.each([

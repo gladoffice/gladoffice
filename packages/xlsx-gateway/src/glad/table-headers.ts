@@ -16,20 +16,23 @@ import { listTableColumns, parseTablePart } from '../gateway/xlsx-structure'
 import { columnLabel } from '../domain/cell-address'
 import { editFormulaLocations } from './formula-locations'
 import { partsNamedBy, tablesOnSheet, worksheetPartPaths, type SavePackage } from './save-parts'
-import { asItem, editItems, editTableReferences, itemName } from './table-references'
+import { asItem, editItems, editTableReferences, itemName, tableRequest } from './table-references'
 import { editDefinedNameBodies } from './xlsx-workbook-xml'
 
-/** table name → old column name → new one; the keys in lower case */
-export type ColumnRenames = ReadonlyMap<string, ReadonlyMap<string, string>>
+/** table name → old column name → new one, null when it is deleted; the keys in lower case */
+export type ColumnRenames = ReadonlyMap<string, ReadonlyMap<string, string | null>>
 
-/** The formula with `Table[Old]`, `Table[@Old]`, `Table[[#This Row],[Old]]`… naming the new columns. */
+/** The formula with `Table[Old]`, `Table[@Old]`, `Table[[#This Row],[Old]]`… naming the new columns,
+ *  and `#REF!` for a reference to a deleted one, as Excel writes it: it repairs a file whose formula
+ *  names a column that is not there. */
 export function renameColumnsInFormula(formula: string, renames: ColumnRenames): string {
   return editTableReferences(formula, (table, asked) => {
     const columns = renames.get(table.toLowerCase())
     if (!columns) return undefined
+    if (tableRequest(asked).columns.some((column) => columns.get(column) === null)) return '#REF!'
     // [#All], [#This Row]: no column
     const renamed = (item: string) =>
-      item.startsWith('#') ? undefined : columns.get(itemName(item).toLowerCase())
+      item.startsWith('#') ? undefined : (columns.get(itemName(item).toLowerCase()) ?? undefined)
     const items = editItems(asked, (item) => {
       const next = renamed(item)
       return next === undefined ? item : asItem(next)
@@ -59,18 +62,26 @@ export interface WrittenCells {
 /// Names every table column by its header cell where the save wrote one: as text,
 /// unique and never empty, as Excel does. A column named anew keeps its formulas, as when two
 /// headers were typed the other way round; where a block moved, a name that still stands over
-/// a column of the table keeps them instead.
+/// a column of the table keeps them instead. What names a deleted column reads #REF!.
 /// Returns the edit for the workbook's defined names.
 export async function syncTableHeaders(
   pkg: SavePackage,
-  source: Pick<EntrySource, 'canPatch' | 'containsText'>,
+  source: Pick<EntrySource, 'has' | 'readText' | 'canPatch' | 'containsText'>,
   sheets: readonly WrittenCells[],
   touched: Set<string>,
 ): Promise<(workbookXml: string) => string> {
-  const renames = new Map<string, Map<string, string>>()
+  const renames = new Map<string, Map<string, string | null>>()
+  const namesIn = (xml: string) =>
+    listTableColumns(xml).map(({ name }) => decodeXlsxEscapes(name).toLowerCase())
   for (const { path, edits, fills, moved } of sheets) {
     for (const [part, tableName] of await tablesOnSheet(pkg, path)) {
       let tableXml = await pkg.readText(part)
+      const left = namesIn(tableXml)
+      const deleted = (await source.has(part))
+        ? namesIn(await source.readText(part)).filter((name) => !left.includes(name))
+        : []
+      if (deleted.length > 0)
+        renames.set(tableName.toLowerCase(), new Map(deleted.map((name) => [name, null])))
       const { headerRows, startRow: row, startColumn } = parseTablePart(tableXml)
       if (headerRows === 0) continue
       const typed = edits.filter((edit) => edit.writeValue && edit.row === row)
@@ -122,11 +133,15 @@ export async function syncTableHeaders(
       const named = columns.filter(
         ({ old, name }) => name !== old && !(moved && taken.has(old.toLowerCase())),
       )
-      if (named.length > 0)
-        renames.set(
-          tableName.toLowerCase(),
-          new Map(named.map((entry) => [entry.old.toLowerCase(), entry.name])),
-        )
+      const entries = [
+        ...deleted
+          // typed over another column: the formulas mean that one now
+          .filter((name) => !columns.some((column) => column.name.toLowerCase() === name))
+          .map((name) => [name, null] as const),
+        ...named.map((entry) => [entry.old.toLowerCase(), entry.name] as const),
+      ]
+      renames.delete(tableName.toLowerCase())
+      if (entries.length > 0) renames.set(tableName.toLowerCase(), new Map(entries))
     }
   }
   if (renames.size === 0) return (workbookXml) => workbookXml
@@ -137,7 +152,7 @@ export async function syncTableHeaders(
       for (const table of renames.keys())
         if (await source.containsText?.(path, `${table}[`))
           throw new Error(
-            `${path} names a column of "${table}" but is too large to rewrite: renaming that header cannot be saved.`,
+            `${path} names a column of "${table}" but is too large to rewrite: renaming or deleting a column of that table cannot be saved.`,
           )
       continue
     }

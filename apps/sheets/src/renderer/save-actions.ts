@@ -32,6 +32,7 @@ import type { FormatFault } from './format-rules'
 import { fileFormulaAt } from './file-cells'
 import { heldCells } from './held-cells'
 import { t } from './i18n/locale'
+import { deletedAsErrors } from './table-references'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import {
   collectCfStates,
@@ -116,6 +117,9 @@ export async function handleSave(
     // brought back by an undo: the file's own, with all the file has around it
     return edit.style || edit.styleReset ? [{ ...rest, writeValue: false }] : []
   })
+  const runtime = ctx.univerRef.current
+  const asWritten = runtime ? deletedAsErrors(runtime, state) : (formula: string) => formula
+  for (const edit of edits) if (edit.formula) edit.formula = asWritten(edit.formula)
   const bulkConstantFills = toSaveBulkConstantFills(state.editJournal)
   const structuralOps = toSaveStructuralOps(state.editJournal)
   const chartEdits = toSaveChartEdits(state.editJournal)
@@ -153,6 +157,7 @@ export async function handleSave(
     ...(update.relayout === undefined ? {} : { relayout: update.relayout }),
   }))
   const definedNamesState = collectDefinedNamesState(ctx.univerRef.current, state)
+  for (const name of definedNamesState?.names ?? []) name.formula = asWritten(name.formula)
   const workbookProtectionState =
     state.editJournal.workbookProtection.desired === null
       ? null

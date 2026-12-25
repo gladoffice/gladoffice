@@ -40,6 +40,7 @@ export {
 } from './edit-journal-visuals'
 export type { SparklineAddEntry, VisualEditEntry } from './edit-journal-visuals'
 export {
+  dissolvedTables,
   toSwapSpans,
   swapPosition,
   shiftVisualForStructuralOp,

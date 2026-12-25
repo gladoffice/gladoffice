@@ -10,7 +10,7 @@ import { isCellMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { editTableReferences, tableRequest } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { START_MUTATION } from './calc-options'
-import { resolveDuplicateSource, type EditJournal } from './edit-journal'
+import { dissolvedTables, resolveDuplicateSource, type EditJournal } from './edit-journal'
 import { engineChanged } from './formula-parser'
 import { nameNow } from './moved-file-state'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -134,6 +134,26 @@ export function expandTables(formula: string, used?: Set<string>): string {
     const cells = areaText({ startRow, endRow, startColumn, endColumn })
     return `${formatSheetQualifier(sheet)}!${cells.replace(/[A-Z]+|\d+/g, '$$$&')}`
   })
+}
+
+/** A formula as a save writes it: `#REF!` for what names a deleted table or column, which Excel would
+ *  repair the file for. The grid and the journal keep the words, for an Undo. */
+export function deletedAsErrors(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+): (formula: string) => string {
+  const now = new Map(
+    tablesNow(state).map((table) => [table.name.toLowerCase(), forEngine(runtime, state, table)]),
+  )
+  const dissolved = new Set(dissolvedTables(state.editJournal).map((name) => name.toLowerCase()))
+  return (formula) =>
+    editTableReferences(formula, (name, asked) => {
+      const table = now.get(name.toLowerCase())
+      if (!table) return dissolved.has(name.toLowerCase()) ? '#REF!' : undefined
+      const gone = (column: string) =>
+        table.columns.get(column) === null || (table.isNew && !table.columns.has(column))
+      return !table.area || tableRequest(asked).columns.some(gone) ? '#REF!' : undefined
+    })
 }
 
 /** Finds the tables anew; the names of those that changed. */
