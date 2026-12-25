@@ -24368,6 +24368,9 @@
         "fields": {
           "sheet": {
             "type": "string"
+          },
+          "tableName": {
+            "type": "string"
           }
         },
         "group": "layout"
@@ -25692,6 +25695,20 @@
         },
         "group": "layout"
       },
+      "reapplyFilter": {
+        "aliases": [
+          "reapply_filter"
+        ],
+        "fields": {
+          "sheet": {
+            "type": "string"
+          },
+          "tableName": {
+            "type": "string"
+          }
+        },
+        "group": "layout"
+      },
       "refreshPivot": {
         "aliases": [
           "refresh_pivot"
@@ -26424,6 +26441,9 @@
             "type": "object"
           },
           "sheet": {
+            "type": "string"
+          },
+          "tableName": {
             "type": "string"
           },
           "values": {
