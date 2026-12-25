@@ -217,7 +217,11 @@ it('a written formula that fills more cells is saved as it was and named, as Exc
     address,
     value,
   })
-  const detail = await apply(file, [set('C1', '=A1:A2*2'), set('D1', '=SUM(A1:A2)*2')])
+  const detail = await apply(file, [
+    set('C1', '=A1:A2*2'),
+    set('D1', '=SUM(A1:A2)*2'),
+    set('E1', '=LAMBDA(a,SUM(a))(A1:A3)'),
+  ])
   const said = messages(detail.warnings, 'formula_fills_one_cell')
   expect(said).toContain('(table!C1)')
   expect(await part(file, 'xl/worksheets/sheet1.xml')).toContain('<f>A1:A2*2</f>')
