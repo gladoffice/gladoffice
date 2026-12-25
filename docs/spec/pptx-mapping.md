@@ -538,7 +538,11 @@ The play order follows the main sequence:
 sequence does, each effect with trigger `click` and `clickOn`, the object's element
 ([editors/design-slide-tools.md](editors/design-slide-tools.md), Effects started by a click on an
 object). A slide's timing written again writes them from the model, one sequence per object, after
-the main one; an object written as several shapes, a group in a group too, is clicked on its first. Two kinds are not
+the main one; an object written as several shapes, a group in a group too, is clicked on its first.
+PowerPoint starts no effect of a slide by a click on a shape of its master: the derived master never
+takes such an object (editors/design-editing.md), and where the deck's own master draws it, its
+effects are plain click steps and the notice has the animation effect `trigger` (`the same button on
+every slide keeps its effects, and one the master draws is named`). Two kinds are not
 imported and are kept in the file: the sequence PowerPoint writes for every clip, a click
 on the clip that plays or pauses it, which the clip's own player does; and one that starts
 otherwise (a bookmark in a clip), on an object the import skipped, or with an effect that would be
@@ -725,6 +729,10 @@ its part and its workbook stay`, `a chart pasted from another deck has a
 new workbook, and the save says so once`; (`packages/pptx-ops/tests/glad/ops.test.ts`)
   `setChart takes a chart in a group, and warns when its workbook could not be kept`.
 
+- **findReplace in one element.** The op's `elementId` is an id `slides read` gives, on the slide
+  `slideIndex` names, which it needs; one that is not there, or that several shapes have, is refused
+  as in every op (`packages/pptx-ops/tests/glad/ops.test.ts`: `findReplace takes the id that slides
+read gives, on its slide only`).
 - **Hidden objects.** `hidden="1"` on `p:cNvPr` (PowerPoint's Selection pane), and on the
   `p14:cNvPr` of ink, is the element's
   `hidden` (Layers, Hide), on groups and on objects in them, both ways (`hidden.ts`). Hiding or
@@ -733,7 +741,9 @@ new workbook, and the save says so once`; (`packages/pptx-ops/tests/glad/ops.tes
   reads a hidden shape as bytes only, so while a slide is read or saved the attribute has another
   name (an engine option to read hidden shapes like the others would replace that). PowerPoint cannot hide a group a save wrote as its children: they are hidden each. Master
   graphics hidden by Hide background graphics are not written, and hidden shapes of a master
-  or layout keep their bytes and are not shown in Slide Master view. Acceptance
+  or layout are listed in Slide Master view as hidden, where they can be shown again, and are on no
+  slide (`tests/masters.test.ts`: `are listed in Slide Master view as hidden, and drawn on no
+slide`, `are kept byte for byte, and one shown and moved is shown there and on the slides`). Acceptance
   (`tests/hidden.test.ts`): `hiding an object keeps it in the file, hidden, and changes nothing
 else of it`, `new hidden objects are written hidden, on a save and in an export`, `the file's own
 hidden objects open hidden, and an edit keeps their bytes`, `hiding or changing one object of a

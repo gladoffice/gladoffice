@@ -199,8 +199,12 @@ function timing(
     return ok
   })
   /** the shape whose click starts an effect; one that is gone leaves a plain click step */
-  const startedBy = ({ trigger, clickOn }: ElementAnimation) =>
-    trigger === 'click' && clickOn !== undefined ? spidOf(clickOn) : undefined
+  const startedBy = ({ trigger, clickOn }: ElementAnimation) => {
+    if (trigger !== 'click' || clickOn === undefined) return undefined
+    const spid = spidOf(clickOn)
+    if (spid === null) note('trigger')
+    return spid ?? undefined
+  }
   const items = played.map((item, index) => ({ ...item, index, on: startedBy(item.animation) }))
   const starters = [
     ...new Set(
@@ -307,8 +311,9 @@ function timing(
 /** PowerPoint's three transition speeds, nearest to the duration */
 const speed = (ms: number) => (ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow')
 
-/** the shape an element was written as, its first when it is several */
-type SpidOf = (id: string) => number | undefined
+/** The shape an element was written as, its first when it is several; null when the master
+ * draws it, as PowerPoint starts no effect by a click on that. */
+type SpidOf = (id: string) => number | null | undefined
 
 /**
  * The slide's main sequence, and those that clicks on objects start, from these animated
