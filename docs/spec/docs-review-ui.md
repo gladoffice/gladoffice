@@ -19,6 +19,10 @@ available as appropriate for a loaded document. Compare parses the chosen file i
 the parse worker (the UI thread stays responsive) and drops its result when the
 document was replaced meanwhile.
 
+The menus of Accept and Reject name the changes the editor does not list, with their number:
+"Also in: headers (2), footnotes (1)". Accept All and Reject All settle them
+(docs-word-fidelity.md, 10), so they are open for a file whose only changes are there.
+
 Comments preserve drafts while switching any of the 21 UI languages. New comments,
 replies and edits trim submitted text and support Control/Command+Enter and Escape.
 Resolving a thread first saves its pending nonempty edit; deleting its comment or
@@ -55,14 +59,26 @@ An edit that deletes no commented text leaves the comment its anchor, as in Word
 - A comment over paragraphs that loses its first one, joined or deleted, stands at its last with
   its reference: in the file, in Previous and Next Comment and for the assistant. Without its
   first and its last it is saved, with its replies, at the last paragraph left between them.
+- Word writes `w:date` as the writer's clock time, although it ends in `Z`, and the true time as
+  `dateUtc`: a comment's in `commentsExtensible.xml`, by the durable id `commentsIds.xml` gives its
+  last paragraph. We write both for a new comment (`wordTimes`), and show its `dateUtc` in the
+  reader's time zone where the file has one, else its clock time (`wordDate`). The times a file
+  has are written back as they are. A tracked change gets the clock time alone (`wordNow`).
 
 Acceptance criteria:
 
 - `shows comment dates in the UI language`
-- Word writes `w:date` as the writer's clock time, although it ends in `Z`, and the true time as
-  `dateUtc`. We write clock time too, for comments and tracked changes (`wordNow`), and show a
-  comment's `dateUtc` where the file has one, else its clock time (`wordDate`;
-  `packages/platform/tests/wall-time.test.ts`).
+- `shows when a comment was written on the clock of its reader`
+- `a comment has the clock of its writer, and one true time in every zone`
+  (`packages/platform/tests/wall-time.test.ts`)
+- `reads the true time Word wrote beside a clock time`,
+  `a new comment joins the times of the file, which stay as they were`,
+  `an edited comment keeps its times`,
+  `the first comment of a file brings the parts its time needs, once`,
+  `a file <without the ids, without the times> is read by its clock times, and a new comment gets its own`,
+  `a time of a comment that is gone is nobody else's`,
+  `a file that keeps no dates gets no true time either`
+  (`packages/docx-engine/tests/glad/comment-times.test.ts`)
 - `a deleted comment comes back with Undo, and stays through save and reopen` (E2E,
   `e2e/web/docs-review.spec.ts`)
 - `an undone comment and footnote are not in the saved file` (E2E, `e2e/web/docs-review.spec.ts`)
@@ -77,6 +93,7 @@ Acceptance criteria:
   (`apps/docs/tests/comment-delete-undo.test.ts`)
 
 - `Docs Svelte Review dispatches comment commands and revision menus`
+- `Docs Svelte Review names the places beside the text that hold changes, and Accept All is open for them alone`
 - `Docs Svelte Review rechecks read-only protection and forced tracking in open menus`
 - `Docs Svelte Review retains menu focus across all UI languages`
 - `Docs Svelte Review preserves selection and whole-document AI consent`

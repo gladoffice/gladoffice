@@ -3,11 +3,13 @@
 import type { Editor } from '@tiptap/core'
 import { effectiveCellFill, type Run, type TableModel } from '@gladoffice/docx-engine'
 import { pmTableToModel, type PmMark, type PmNode } from '../../editor/convert'
+import { headingLevelOf, writtenLevel } from '../../editor/headings'
 import { safeLinkHref } from '../../editor/link-actions'
 import { blockRangePositions, isTrackedDeleted } from '../doc-utils'
 import { clip } from './context'
 import { formulaLatex, inlineMathLatex } from '../../editor/equation'
-import { CODE_BLOCK_PRESET, QUOTE_BLOCK_PRESET } from './parse-html'
+import { isCodeParagraph, isCodeStyle, type StyleNames } from '../../code-paragraph'
+import { QUOTE_BLOCK_PRESET } from './parse-html'
 
 // ---- blocks -> restricted HTML ----
 
@@ -126,9 +128,7 @@ function codeToHtml(content: PmNode[] | undefined, sel?: InlineSelection): strin
   if (inlineImageMarkup)
     return content
       .map((n) =>
-        n.type === 'docNoteRef'
-          ? inlineAtomToHtml(n)
-          : escapeHtml(inlineToPlainText([n]) || String(n.attrs?.text ?? '')),
+        n.type === 'docNoteRef' ? inlineAtomToHtml(n) : escapeHtml(inlineToPlainText([n])),
       )
       .join('')
   const plain = inlineToPlainText(content)
@@ -151,14 +151,6 @@ function codeToHtml(content: PmNode[] | undefined, sel?: InlineSelection): strin
   if (start < 0) start = plain.length
   if (end < 0) end = plain.length
   return `${escapeHtml(plain.slice(0, start))}<sel>${escapeHtml(plain.slice(start, end))}</sel>${escapeHtml(plain.slice(end))}`
-}
-
-/** paragraph carries the <pre> preset (see CODE_BLOCK_PRESET) */
-function isCodeParagraph(node: PmNode): boolean {
-  return (
-    node.attrs?.shadingFill === CODE_BLOCK_PRESET.shadingFill &&
-    node.attrs?.borders === CODE_BLOCK_PRESET.borders
-  )
 }
 
 /** paragraph carries the <blockquote> preset (see QUOTE_BLOCK_PRESET) */
@@ -224,7 +216,13 @@ export function serializeRangeToHtml(
     const to = Math.min(sel.to, start + pmNode.content.size) - start
     return from < to ? { from, to } : undefined
   }
-  return serializeBlocks((json.content ?? []).slice(startIndex, endIndex + 1), inlineSel, (i) =>
+  // a numbered heading as the heading it is, without its number: that comes from its style
+  const styles = editor.storage.listNumbering?.styles
+  const blocks = (json.content ?? []).slice(startIndex, endIndex + 1).map((node) => {
+    const level = headingLevelOf(node.type, node.attrs, styles)
+    return level ? { ...node, type: 'docHeading', attrs: { ...node.attrs, level } } : node
+  })
+  return serializeBlocks(blocks, styles, inlineSel, (i) =>
     isTrackedDeleted(editor.state.doc.child(startIndex + i)),
   )
 }
@@ -234,13 +232,15 @@ interface ExportMarkup {
   inlineImage(attrs: Record<string, unknown>): string
   /** a picture or equation of its own */
   block(node: PmNode): string
+  /** the document's styles, for its code paragraphs */
+  styles?: StyleNames
 }
 
 /** The blocks of an export (exportContent in export-content.ts) as the same restricted HTML. */
 export function blocksToHtml(blocks: PmNode[], markup: ExportMarkup): string {
   inlineImageMarkup = markup.inlineImage
   try {
-    return serializeBlocks(blocks, undefined, undefined, markup.block)
+    return serializeBlocks(blocks, markup.styles, undefined, undefined, markup.block)
   } finally {
     inlineImageMarkup = null
   }
@@ -254,6 +254,7 @@ const targetsOf = (node: PmNode): string =>
 
 function serializeBlocks(
   children: PmNode[],
+  styles?: StyleNames,
   inlineSel?: (index: number) => InlineSelection | undefined,
   isDeleted?: (index: number) => boolean,
   block?: ExportMarkup['block'],
@@ -294,9 +295,13 @@ function serializeBlocks(
     listHtml += `<li>${inner}`
   }
 
+  // the last part is code of a code style
+  let wasCode = false
   for (let i = 0; i < children.length; i++) {
     const node = children[i]
     const inline = () => targetsOf(node) + inlineToHtml(node.content, inlineSel?.(i))
+    const inCode = wasCode
+    wasCode = false
     if (isDeleted?.(i)) {
       // the deleted block still separates the surrounding lists in the document
       flushList()
@@ -304,7 +309,7 @@ function serializeBlocks(
     }
     if (node.type === 'docHeading') {
       flushList()
-      const level = Math.min(Math.max(Number(node.attrs?.level) || 1, 1), 6)
+      const level = writtenLevel(node.attrs?.level)
       parts.push(`<h${level}>${inline()}</h${level}>`)
     } else if (node.type === 'docListItem') {
       const kind = (node.attrs?.kind as string) ?? 'bullet'
@@ -312,8 +317,13 @@ function serializeBlocks(
       pushListItem(kind === 'ordered' ? 'ol' : 'ul', level, inline())
     } else if (node.type === 'docParagraph') {
       flushList()
-      if (isCodeParagraph(node)) {
-        parts.push(`<pre>${targetsOf(node)}${codeToHtml(node.content, inlineSel?.(i))}</pre>`)
+      if (isCodeParagraph(node, styles)) {
+        const code = `${targetsOf(node)}${codeToHtml(node.content, inlineSel?.(i))}</pre>`
+        const styled = isCodeStyle(node.attrs?.styleId, styles)
+        // the consecutive paragraphs of a code style are the lines of one block
+        if (styled && inCode) parts.push(`${parts.pop()!.slice(0, -'</pre>'.length)}\n${code}`)
+        else parts.push(`<pre>${code}`)
+        wasCode = styled
       } else if (isQuoteParagraph(node)) {
         parts.push(`<blockquote>${inline()}</blockquote>`)
       } else {

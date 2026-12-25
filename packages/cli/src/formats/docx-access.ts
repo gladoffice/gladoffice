@@ -15,7 +15,7 @@ import type { AiCommentsAccess, AiHeaderFooterAccess } from '@gladoffice/docs-co
 import type { HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import type { AiHfState } from '@gladoffice/docs-core/ai/protocol'
 import { fieldMarks } from '@gladoffice/docs-core/editor/field-codes'
-import { wordNow } from '@gladoffice/platform/wall-time'
+import { wordTimes } from '@gladoffice/platform/wall-time'
 import { pictureFit } from '@gladoffice/ooxml-repair'
 import { jpegOrientation, jpegUpright } from '@gladoffice/ooxml-repair/hidden-data'
 import { withoutFallbacks } from '@gladoffice/ooxml-repair/opc'
@@ -23,8 +23,8 @@ import { readImageSource } from './image-source'
 import { officePicture } from './picture-convert'
 import { imageSize } from './image-size'
 import { readZipDirectory, readZipEntryText } from '../limits'
-import { UNSUPPORTED_IMAGE, type Modules, type OpenDocument } from './docx'
-import { hfState } from './docx-sections'
+import { settleElsewhere, UNSUPPORTED_IMAGE, type Modules, type OpenDocument } from './docx'
+import { hfState, setStrips } from './docx-sections'
 import type { ApplyOptions } from './docx-apply'
 
 const CLI_COMMENT_AUTHOR = 'AI Assistant'
@@ -44,7 +44,7 @@ export function commentsAccess(
         id,
         author: meta.author ?? author,
         ...(meta.initials ? { initials: meta.initials } : {}),
-        date: wordNow(),
+        ...wordTimes(),
         text,
       })
       side.commentsDirty = true
@@ -67,7 +67,7 @@ export function commentsAccess(
       side.comments.push({
         id,
         author: reply.author ?? author,
-        date: wordNow(),
+        ...wordTimes(),
         text,
         parentId,
       })
@@ -439,8 +439,7 @@ function hfStore(doc: OpenDocument): HfStore {
   return {
     lang: () => docLang(doc),
     state: () => hfState(doc),
-    setEdits: (edits) => (side.hfEdits = edits),
-    setLinks: (links) => (side.hfLinks = links),
+    setStrips: (next) => setStrips(doc, next),
     variantOn: (view) => (view === 'first' ? side.titlePg : side.evenOddHf),
     setVariant(view, on) {
       if (view === 'first') {
@@ -463,18 +462,7 @@ export function headerFooterAccess(doc: OpenDocument): AiHeaderFooterAccess {
   return {
     read: () => headerFooterState(doc),
     texts: () => doc.mods.hfAccess.hfTexts(hfStore(doc)),
-    set(req) {
-      const { side } = doc
-      const before = { ...side }
-      const error = doc.mods.hfAccess.setHf(hfStore(doc), req)
-      if (error) return error
-      // a break this batch inserted has no block in the file the save can key a part by
-      // (hfState gives it a negative index)
-      const keys = [...Object.keys(side.hfEdits), ...Object.keys(side.hfLinks)]
-      if (!keys.some((key) => key.startsWith('-'))) return null
-      Object.assign(side, before)
-      return 'that section break is new: apply it, then set its header or footer'
-    },
+    set: (req) => doc.mods.hfAccess.setHf(hfStore(doc), req),
   }
 }
 
@@ -648,6 +636,8 @@ type DocExtras = NonNullable<Parameters<Modules['tools']['executeTool']>[10]>
 /** styles.xml catalog plus this batch's define_style entries, and the header watermark. */
 export function docExtras(doc: OpenDocument): DocExtras {
   return {
+    placesLeft: () => changesLeft(doc),
+    settleElsewhere: (mode) => settleElsewhere(doc, mode),
     styles: {
       lang: docLang(doc),
       list: () => listStyles(doc),
@@ -789,6 +779,10 @@ interface RevisionSummary {
   /** formatting changes: `field: old → new` pairs */
   change?: string
 }
+
+/** where tracked changes stay that accept_changes and reject_changes cannot settle */
+export const changesLeft = (doc: OpenDocument): string[] =>
+  doc.mods.unsettled.placesLeft(doc.editor.state.doc, doc.parsed)
 
 /** Pending tracked changes in document order, ids as accept_changes / reject_changes take them. */
 export function listRevisions(doc: OpenDocument): RevisionSummary[] {

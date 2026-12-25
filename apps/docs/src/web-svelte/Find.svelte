@@ -74,7 +74,7 @@
   let focusVersion = 0
   const gotoItems = $derived(
     tab === 'goto' && !['page', 'section', 'line'].includes(target)
-      ? listGoToItems(doc, target)
+      ? listGoToItems(doc, target, editor.storage.listNumbering?.styles)
       : [],
   )
   const count = $derived(

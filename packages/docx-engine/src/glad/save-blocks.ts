@@ -6,7 +6,6 @@ import { generateParagraphXml, splitXmlChildren, type GenerateContext } from '..
 import { removeHfReference, type SaveBlock } from '../patch'
 import { hfReferenceTags, hfReferenceType, injectIntoSectPr } from '../section'
 import type { SdtShell } from '../types'
-import { escapeXmlAttr } from '../xml-utils'
 import {
   paragraphRevisionXml,
   readParagraphRevision,
@@ -15,7 +14,7 @@ import {
   type BlockRevisionMark,
 } from './block-revision-xml'
 import { revisionIdKeeper } from './ids'
-import { lostMarkers, withMarkers } from './markers'
+import { editedParagraph } from './paragraph-merge'
 import { paraIdKeeper } from './para-id'
 
 type Element = { start: number; end: number }
@@ -34,7 +33,7 @@ export function paragraphWriter(
       fb.kind === 'generated' ? fb.block.runs.flatMap((r) => r.commentIds ?? []) : [],
     ),
   )
-  return ({ block, docxIndex }) => {
+  return ({ block, docxIndex, opened }) => {
     const el = docxIndex === undefined ? undefined : elements[docxIndex]
     const whole = el ? documentXml.slice(el.start, el.end) : ''
     // a paragraph in a content control: its own markup, inside the control's shell
@@ -44,22 +43,25 @@ export function paragraphWriter(
         ? whole.slice(shell.openXml.length, whole.length - shell.closeXml.length)
         : whole
     if (!/^<w:p[\s>]/.test(original)) return generateParagraphXml(block, ctx)
-    // the original's bookmarks, comment markers and resultless fields keep their ids and places
-    // at its ends, so one that ends in another paragraph stays paired; only a bookmark name new
-    // to it is written anew
-    const names = new Set([...(block.bookmarks ?? []), ...(block.hiddenBookmarks ?? [])])
-    const own = lostMarkers(original, '').starts
-    const fresh = (list?: string[]) =>
-      list?.filter((name) => !own.includes(` w:name="${escapeXmlAttr(name)}"`))
-    const xml = generateParagraphXml(
-      {
-        ...block,
-        bookmarks: fresh(block.bookmarks),
-        hiddenBookmarks: fresh(block.hiddenBookmarks),
+    const links = new Map<string, string>()
+    const now = generateParagraphXml(block, {
+      ...ctx,
+      allocateHyperlinkRel: (href) => {
+        const id = ctx.allocateHyperlinkRel(href)
+        links.set(href, id)
+        return id
       },
-      ctx,
-    )
-    return withMarkers(xml, lostMarkers(original, xml, { names, carried }))
+    })
+    // what only the opened paragraph has takes no number and no relationship from the file
+    const was =
+      opened &&
+      generateParagraphXml(opened, {
+        ...ctx,
+        allocateHyperlinkRel: (href) => links.get(href) ?? 'gone',
+        allocateBookmarkId: undefined,
+        allocateRevisionId: undefined,
+      })
+    return editedParagraph(original, was, now, carried)
   }
 }
 

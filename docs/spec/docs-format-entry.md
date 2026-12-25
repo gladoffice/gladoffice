@@ -101,7 +101,7 @@ warnings. Input is parsed inertly; scripts and remote resources never execute or
 load. Clean HTML remains exact. Edited output is standalone semantic HTML, not a
 pixel-faithful page reproduction. Unsupported content must never disappear silently.
 
-The page's title, language and direction, its anchors (`id`, `<a name>`) and its pictures'
+The page's title, language and direction, its body's `id`, its anchors (`id`, `<a name>`) and its pictures'
 `width` and `height` have no place in Markdown. They are kept beside the document and put back
 on save. The blocks of the page as opened and as saved are aligned in order: equal words pair,
 and between two pairs the blocks left over pair one to one when they are as many. An anchor goes

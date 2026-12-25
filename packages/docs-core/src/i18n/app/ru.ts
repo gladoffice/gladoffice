@@ -56,7 +56,6 @@ export const ru = {
   appNewFailed: 'Не удалось создать документ: {error}',
   appSaveFailed: 'Не удалось сохранить: {error}',
   appSectionBreakInserted: 'Вставлен разрыв раздела ({type})',
-  appSectionBreakPending: 'Разрыв раздела вставлен; новый раздел вступит в силу после сохранения',
   appBreakNextPage: 'Следующая страница',
   appBreakContinuous: 'Без разрыва',
   appBreakEvenPage: 'Четная страница',

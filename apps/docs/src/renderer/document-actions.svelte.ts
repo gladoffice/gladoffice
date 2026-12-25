@@ -8,6 +8,7 @@ import {
   exportPdf as exportPdfImpl,
 } from './file-actions'
 import { createDocumentCommands } from './document-commands'
+import { settledElsewhere } from './settle-elsewhere'
 import { documentProperties } from './document-properties.svelte'
 import { htmlExportDialog } from './html-export-dialog.svelte'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
@@ -158,7 +159,7 @@ export function createDocumentActions(
         // The preview loads on first use (editors.md, Docs, First open): only a preview
         // that was there and has gone means the user closed it.
         let previewSeen = false
-        for (let i = 0; i < 200 && !options.root()?.querySelector('.pv-page'); i++) {
+        for (let i = 0; i < 400 && !options.root()?.querySelector('.pv-page'); i++) {
           await new Promise((r) => window.setTimeout(r, 50))
           if (pendingMixedExportRef.current !== pending) return
           if (options.root()?.querySelector('.pagination-preview')) previewSeen = true
@@ -213,7 +214,11 @@ export function createDocumentActions(
       return {
         pickComparisonFile: () => host.pickComparisonFile(),
         editor,
-        doc: st.doc,
+        // read when asked for: Accept All replaces it
+        get doc() {
+          return st.doc
+        },
+        settledElsewhere: (mode) => settledElsewhere(fileCtxRef, mode),
         dirtyRef,
         setStatus,
         notePrompt,

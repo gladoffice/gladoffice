@@ -57,6 +57,21 @@ export waits or renders hides it until the export ends (Progress above).
   orientations keep them in one file. Margins, columns, headers and footers (with
   their page numbers and first/even variants), notes, tables, images, shapes,
   watermarks and borders appear as laid out in the preview.
+- **Every word stands on one sheet, once.** The pages are measured on the editor's canvas,
+  whose column is as wide as the widest section needs, and each sheet shows a window of a
+  copy of the document. The copy is therefore laid out at the canvas's column width on every
+  sheet, whatever the width of the sheet's own section: laid out at the section's width, a
+  box that stood beside a float on the canvas dropped below it, and the lines after it slid
+  out of every window (until 2026-12-24 a portrait page next to a landscape one could lose
+  its last paragraphs). Every top-level block, one of no height too (a
+  picture in front of the text), has the width and the margins of its own section
+  (`--doc-content-w`), and what is placed in it or beside it is placed against those, on the
+  canvas and on the sheet, whether the section is narrower or wider than the canvas. On the
+  canvas a floating picture or text box moves there by `left` and `top`, not by a transform,
+  so it stays over or under the paragraphs beside it.
+- **Print measures in Print Layout.** The preview measures the canvas, so while it is open the
+  canvas is in Print Layout, whatever view the document is in; the view comes back when it
+  closes.
 - Every sheet paints the document's page colour, including `w:background` in an
   opened DOCX, in both the preview and the PDF copy. Text-relative page borders
   measure `w:space` in points (at most 31) to the border's inner edge. A header
@@ -432,23 +447,35 @@ Browser (`e2e/web/docs-print.spec.ts`, Chromium):
 
 - `Docs preview browser keeps rich page content, exports a PDF and prints`
 
+Every word on one sheet, once: `Docs prints every word once in a document of two page
+widths: …` (`e2e/web/docs-print-text.spec.ts`, small documents: a text box beside a hanging
+picture; a picture, a frame and a floating table at the right; a right-aligned table over a
+page; pictures in front of the text; a picture over the border; wide margins before slim ones;
+printed from Web Layout, Outline and Read Mode), `a block of no height has the width of its section too, a
+page gap has none` (`apps/docs/tests/pagination.test.ts`), `Docs keeps a picture over or under the
+text beside it where sections differ in width` (`e2e/web/docs-print-text.spec.ts`), `Docs preview lays every sheet out at the width the pages were measured at`
+(`apps/docs/tests/svelte-pagination-preview.test.ts`) and `a float has the room and the place
+of its section, never a width` (`apps/docs/tests/pagination.test.ts`). The same reader goes
+over a corpus of real files with `tools/docs-fidelity/print-text.mjs` (its README, Printed
+text).
+
 ## Bookmarks
 
 Audit D6 (2026-11-18): Word writes a PDF's bookmarks from the headings; so does Docs. Alpha
 (owner decision, 2026-11-19); no feature switch (it adds a
 small module to the PDF export, which loads only when the user exports).
 
-- Every heading 1 to 6 the PDF's pages show (a heading block, `h1`–`h6` directly in a page's
-  text) becomes a bookmark in the PDF's outline, titled with its text (spaces collapsed;
+- Every heading 1 to 6 the PDF's pages show (a heading block directly in a page's text:
+  `h1`–`h6`, or one numbered through its style, which is drawn as a list item with the
+  heading's `aria-level`) becomes a bookmark in the PDF's outline, titled with its number, as
+  in Word, and its text (spaces collapsed;
   an empty heading is left out) and pointing at the top of the heading on the page where
   it starts (`/XYZ` at its top, the zoom kept). Bookmarks nest by level: a heading holds
   the deeper ones after it, a skipped level nests one deep (a heading 4 under a heading 2
   is its child). Every level starts open, and the PDF opens with the bookmarks shown
   (`/PageMode /UseOutlines`). A document without headings gets no outline.
 - Headings come from the laid-out sheets, so the bookmarks follow the pages exactly as
-  exported. Headings inside tables, text boxes, headers and footers, and paragraphs that
-  are headings only through a numbered heading style (`docListItem`, which the navigation
-  pane lists), are not bookmarked (not seen in the sheets as headings; a later round).
+  exported. Headings inside tables, text boxes, headers and footers are not bookmarked.
 - **On by default.** File › Export PDF and the preview's Export PDF always write them. The
   option lives where the PDF export's options already are: the `pdf` group of
   `@gladoffice/platform/export-settings` (`bookmarks`, start on), which `exportAs('pdf',

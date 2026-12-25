@@ -9,7 +9,16 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { check, distance, init, lost, update, vendorCommit, vendorText } from '../upstream.mjs'
+import {
+  check,
+  distance,
+  init,
+  lost,
+  uncalled,
+  update,
+  vendorCommit,
+  vendorText,
+} from '../upstream.mjs'
 import { check as licenceProblems } from '../check-licence-headers.mjs'
 
 const HEADER = '// SPDX-License-Identifier: Apache-2.0\n// Modified by GladOffice.\n'
@@ -296,6 +305,26 @@ test('the lines of ours that an update took away are listed', (t) => {
     'src/a.ts: -export const v20 = 20',
     'src/a.ts: +export const v20 = "ours"',
   ])
+})
+
+test('an export of src/glad that no source uses any more fails the check', (t) => {
+  const { root, commit } = updated(t)
+  const real = vendorCommit(root, 'zip-gate').upstream
+  const own = 'packages/zip-gate/src/glad/own.ts'
+  const names = ['inEngine', 'outside', 'handedOn', 'inTests', 'here']
+  commit({
+    'UPSTREAM.md': record(4).replace('abc', real),
+    [own]: names.map((n) => `export function ${n}() {}\n`).join('') + 'here()\n',
+    'packages/zip-gate/src/glad/index.ts': "export {\n  handedOn,\n  outside,\n} from './own'\n",
+    'packages/zip-gate/src/d.ts': "import { inEngine } from './glad/own'\ninEngine()\n",
+    'apps/x/src/a.ts': "import { outside } from '@gladoffice/zip-gate'\noutside()\n",
+    'packages/zip-gate/tests/own.test.ts': 'inTests()\n',
+  })
+  assert.deepEqual(uncalled(root, 'zip-gate'), [
+    'src/glad/own.ts handedOn',
+    'src/glad/own.ts inTests',
+  ])
+  assert.match(check(root, ['zip-gate']).problems.join(), /own\.ts handedOn: nothing calls it/)
 })
 
 test('a checkout without the vendor history is told so, not passed', (t) => {

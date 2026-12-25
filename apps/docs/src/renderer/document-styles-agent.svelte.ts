@@ -26,7 +26,6 @@ import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentFile } from './document-file.svelte'
 import type { DocumentActions } from './document-actions.svelte'
-import type { DocumentHf } from './document-hf.svelte'
 import type { DocumentControllerOptions } from './document-controller.svelte'
 
 /**
@@ -40,7 +39,6 @@ export function createDocumentStylesAgent(
   ed: DocumentEditor,
   file: DocumentFile,
   actions: DocumentActions,
-  hf: DocumentHf,
 ) {
   const { setDocCss, editQueueRef, queueSeqRef, setEditQueue } = panels
   const { editor } = ed
@@ -191,7 +189,7 @@ export function createDocumentStylesAgent(
   const agentStores = createDocsAgentStores(
     () => fileCtxRef.current,
     () => reviewCtxRef.current,
-    () => hf.hfSections,
+    () => panels.delSectBreaks,
     () => ({ on: panels.trackChanges, forced: file.trackChangesForced }),
   )
 
@@ -252,6 +250,8 @@ export function createDocumentStylesAgent(
     if (recording) return change()
     const before = storesBefore()
     const body = editor.state.doc
+    // what the change writes in the text is one step with it, never with the typing before
+    editor.view.dispatch(closeHistory(editor.state.tr))
     recording = true
     try {
       change()

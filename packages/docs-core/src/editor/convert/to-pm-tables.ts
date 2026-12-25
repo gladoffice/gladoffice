@@ -9,7 +9,7 @@ import type {
   TableParagraph,
 } from '@gladoffice/docx-engine'
 import { canvasMetrics, maxWordWidthPx, type FontMetricsProvider } from '../../line-metrics'
-import { firstStrongDir } from '@gladoffice/i18n/direction'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { borderDrawnPx, borderTotalPt } from '../border-metrics'
 import type { PmDocOptions, RunDefaults } from '../convert'
 

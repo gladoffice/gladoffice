@@ -56,8 +56,6 @@ export const es = {
   appNewFailed: 'Error al crear el documento: {error}',
   appSaveFailed: 'Error al guardar: {error}',
   appSectionBreakInserted: 'Salto de sección insertado ({type})',
-  appSectionBreakPending:
-    'Salto de sección insertado; la nueva sección se aplicará después de guardar',
   appBreakNextPage: 'Página siguiente',
   appBreakContinuous: 'Continua',
   appBreakEvenPage: 'Página par',

@@ -2,6 +2,7 @@
 // What Markdown reads as syntax or as a character reference, outside the inline characters the
 // Tiptap manager escapes itself (docs/spec/docs-markdown-ui.md).
 import { decodeHTMLStrict } from 'entities/decode'
+import { reference } from './line-starts'
 
 /** a line break by reference is a space: written as itself it would end a heading or a table row */
 export const decodeReferences = (text: string): string =>
@@ -13,8 +14,6 @@ export const decodeAttr = <T>(value: T) =>
 
 // an & stays as it is where nothing after it makes it a reference
 const escapeAmp = (text: string) => text.replace(/&(?=#?\w+;)/g, '&amp;')
-
-const reference = (char: string) => `&#${char.charCodeAt(0)};`
 
 /** An address between the parentheses of a link or picture. */
 export function writtenAddress(address: string): string {
@@ -37,14 +36,3 @@ export const writtenAlt = (alt: string): string =>
     .replace(/\\/g, (char) => reference(char))
     .replace(/[[\]]/g, '\\$&')
     .replace(/\s*\n\s*/g, ' ')
-
-/**
- * A paragraph's Markdown with the start of each line kept from reading as a block: a heading,
- * list item, rule or heading underline, table row or its delimiter row, and indented code. (`>`,
- * `*`, `~` and backquotes are written escaped wherever they stand.)
- */
-export const escapeLineStarts = (markdown: string): string =>
-  markdown
-    .replace(/^[ \t](?=.*\S)/, (char) => reference(char))
-    .replace(/^([ \t]*\d+)(?=[.)](?:\s|$))/gm, '$1\\')
-    .replace(/^([ \t]*)(?=(?:[-+]|#{1,6})(?:\s|$)|\||[-=:][-=:| \t]*$)/gm, '$1\\')

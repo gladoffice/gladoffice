@@ -55,7 +55,6 @@ export const vi = {
   appNewFailed: 'Tạo tài liệu thất bại: {error}',
   appSaveFailed: 'Lưu thất bại: {error}',
   appSectionBreakInserted: 'Đã chèn dấu ngắt phần ({type})',
-  appSectionBreakPending: 'Đã chèn dấu ngắt phần; phần mới sẽ có hiệu lực sau khi lưu',
   appBreakNextPage: 'Trang tiếp theo',
   appBreakContinuous: 'Liên tục',
   appBreakEvenPage: 'Trang chẵn',

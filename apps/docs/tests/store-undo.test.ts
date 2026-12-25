@@ -45,7 +45,7 @@ const ACTIONS: [string, (c: Fixture['controller']) => void, (c: Fixture['control
   [
     [
       'Remove Header',
-      (c) => c.ribbonActions.onHeader({ text: 'Confidential' }),
+      (c) => c.commitHfAt(0, 'header', 'default', { text: 'Confidential' }),
       (c) => c.ribbonActions.onHfAction({ type: 'remove', kind: 'header' }),
     ],
     [

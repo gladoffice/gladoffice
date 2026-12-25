@@ -742,7 +742,11 @@ note add two notes`, `a saved note keeps its id on the next save, and two import
 reference's, not an earlier line that mentions the id`, `a note whose text is edited keeps its
 id`, `a note deleted and another added elsewhere do not share an id`, `a comment range whose
 comment is gone is a warning`, `names each comment by its last paragraph after a round trip and a
-save` (commentsIds.xml). In `packages/cli/tests/gladdoc-merge.test.ts`, because
+save` (commentsIds.xml). `the true time of a comment` (2026-12-24): `stands on the comment, in no part
+that two branches would both add`, `is passed over by a Word that does not know it, when an older reader
+leaves it there`, `a file <without the ids, without the times, with a time of no comment> keeps the
+parts it has`, `stays in Word's two parts, with the durable ids Word gave the
+comments`. In `packages/cli/tests/gladdoc-merge.test.ts`, because
 the edits go through the CLI's real Docs engine save path:
 `git merge of two branches merges cleanly in at least the scenarios the proof of concept merged, and every clean merge reopens valid`
 (13 scenarios and 2 genuine conflicts in a temporary repository, the real codec, skipped

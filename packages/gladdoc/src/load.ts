@@ -2,6 +2,7 @@
 // Open a docx and normalise it: every Word XML part parsed, its document-global numbers made
 // symbols, noise dropped, media named by hash, relationships no part refers to listed.
 import type { Headings } from './blocks'
+import { foldCommentTimes, TIME_PARTS } from './comment-times'
 import { GladdocError } from './errors'
 import {
   dec,
@@ -24,7 +25,7 @@ import {
   type NotePool,
   type RelSink,
 } from './symbolic'
-import { attr, kidsEl, parseXml, walk, type XEl } from './xml'
+import { attr, kidsEl, parseXml, type XEl } from './xml'
 
 /** roots whose content is blocks, and the element that wraps the blocks */
 export const BODY_ROOTS: Record<string, string> = {
@@ -87,14 +88,6 @@ export function headingsOf(styles: XEl | undefined): Headings {
     }
   }
   return { idToLevel, levelToId }
-}
-
-export function lastParaId(e: XEl): string | undefined {
-  let id: string | undefined
-  walk(e, (x) => {
-    if (x.name === 'w:p' && attr(x, 'w14:paraId')) id = attr(x, 'w14:paraId')!.toLowerCase()
-  })
-  return id
 }
 
 /** schema order of the children of styles and numbering parts */
@@ -204,6 +197,14 @@ export function loadNormalized(
   const parts = new Map<string, XEl>()
   for (const [n, d] of pkg) if (isProcessed(n)) parts.set(n, parseXml(dec(d), n))
   for (const r of parts.values()) stripNoise(r)
+  if (foldCommentTimes(parts)) {
+    for (const n of TIME_PARTS) pkg.delete(n)
+    const rels = relsByOwner.get(main) ?? []
+    relsByOwner.set(
+      main,
+      rels.filter((r) => r.external || !TIME_PARTS.includes(resolveTarget(main, r.target))),
+    )
+  }
   const usage = previousNumUse && { previous: previousNumUse, current: numUsageOf(parts.get(main)) }
   const ctx = buildCtx(
     parts,
@@ -261,7 +262,7 @@ export function loadNormalized(
     if (k.name !== 'Override') return true
     const at = k.attrs.find(([a]) => a === 'PartName')
     const name = at?.[1].replace(/^\//, '') ?? ''
-    if (orphan(name)) return false
+    if (orphan(name) || (TIME_PARTS.includes(name) && !parts.has(name))) return false
     const target = at ? media.get(name) : undefined
     if (at && target) at[1] = '/word/' + target
     if (at && seen.has(at[1])) return false

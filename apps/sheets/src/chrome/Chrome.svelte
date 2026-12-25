@@ -11,7 +11,7 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { createFocusKeeper } from '@gladoffice/ui/keep-focus'
-  import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
+  import { dismissPopover, leaveClosedMenu } from '@gladoffice/ui/popover-dismiss'
   import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import { sheetContextMenuAction } from '../renderer/sheet-context-menu'
   import { RIBBON, type RibbonTabId } from './commands'
@@ -299,6 +299,8 @@
       </div>
       <span class="ribbon-tabs-spacer"></span>
     </nav>
+    <!-- Delegation: a menu's row receives the click, Enter and Space included. -->
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
     <div
       class="ribbon"
       class:compact
@@ -306,6 +308,12 @@
       role="tabpanel"
       aria-label={t(current.label)}
       bind:this={ribbon}
+      onclick={(event) =>
+        void leaveClosedMenu(
+          event,
+          '.menu-select-drop, .sheets-color-pop, .ribbon-group-pop',
+          chrome.actions.focusGrid,
+        )}
     >
       {#each groups as group, index (`${current.id}-${index}`)}
         {@const label =

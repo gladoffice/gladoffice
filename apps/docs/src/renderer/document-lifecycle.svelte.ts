@@ -22,6 +22,7 @@ import { isDocDirty } from './doc-dirty'
 import { isContentHeld, waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { cachedByDoc } from './doc-cache'
 import { revisionCount } from '@gladoffice/docs-core/editor/revisions'
+import { changesElsewhere } from '@gladoffice/docs-core/editor/settle-elsewhere'
 import { platform, type OfficeFile } from '@gladoffice/platform'
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import type { JSONContent } from '@tiptap/core'
@@ -69,6 +70,8 @@ export function createDocumentLifecycle(
         : value
   }
 
+  const parsed = $derived(st.doc?.parsed)
+  const revisionsElsewhere = $derived(parsed ? changesElsewhere(parsed) : [])
   let revisionCount = $state.raw(0)
   const setRevisionCount = (
     value: typeof revisionCount | ((previous: typeof revisionCount) => typeof revisionCount),
@@ -345,6 +348,9 @@ export function createDocumentLifecycle(
     },
     get revisionCount() {
       return revisionCount
+    },
+    get revisionsElsewhere() {
+      return revisionsElsewhere
     },
     get openStats() {
       return openStats

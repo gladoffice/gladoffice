@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A typed paragraph's direction (docs/spec/editors/design-slides-more.md, Direction).
-import { firstStrongDir } from '@gladoffice/i18n/direction'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import type { TextElement, TextParagraph } from '../types'
 import { directed } from './runs'
 
