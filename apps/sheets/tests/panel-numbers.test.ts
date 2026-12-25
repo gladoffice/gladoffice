@@ -301,12 +301,15 @@ it("the rule list writes a rule's number as the Region does", () => {
   locale.load({
     [locale.getCurrentLocale()]: {
       'sheets-conditional-formatting-ui': {
-        preview: { describe: { between: '{0} … {1}', containsText: 'has {0}' } },
+        preview: { describe: { between: '{0} … {1}', containsText: 'has {0}', equal: 'is {0}' } },
       },
     },
   } as never)
   expect(locale.t(`${describe}.between`, '2.5', '30')).toBe('2,5 … 30')
   expect(locale.t(`${describe}.containsText`, '2.5')).toBe('has 2.5')
+  // one key for both: a number's rule and a text's
+  expect(locale.t(`${describe}.equal`, 2.5 as never)).toBe('is 2,5')
+  expect(locale.t(`${describe}.equal`, '2.5')).toBe('is 2.5')
 })
 
 it('a filter read from a file compares sizes with its number and keeps every other text as written', () => {
