@@ -5239,7 +5239,9 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     IPTC, and the lists of people), and the keywords in XMP, IPTC and EXIF that repeat the name of a
     region. They are compared as the text they say (XML's entities, IPTC in UTF-8 or Windows-1252, IPTC's
     cut at 64 bytes), and a path of keywords by its last part. A name that is only a keyword stays, as nothing says that it is a person's. Scaling
-    keeps them all, as the places are shares of the picture. The XMP and EXIF that ImageMagick
+    keeps them all, as the places are shares of the picture. The place of the subject
+    (`SubjectArea` and `SubjectLocation`, in the EXIF and the XMP), which is in pixels, goes too, and also
+    where the saved picture has the camera's turn in its pixels. The XMP and EXIF that ImageMagick
     writes into a PNG's text chunks (`Raw profile type xmp`, `exif` and `APP1`) are read as the PNG's own,
     and saved as such. Such a chunk that is not read (its `iptc` and `8bim` too, or a damaged one) is carried as it is,
     and left out once the picture was cropped or turned, as it may name people too. Where the browser converted
@@ -5300,7 +5302,8 @@ already applied is not written`, `a PSD keeps its resolution, XMP, EXIF and IPTC
 editor's own XMP`, `a JPEG keeps its IPTC, without Photoshop's other data`, `a TIFF keeps its
 resolution in the saved file's byte order`, `XMP and EXIF say nothing of parts and colours the
 saved file has not`, `XMP keeps who made the picture and no words or pictures of its
-layers`, `a PNG saved as PNG keeps its other texts and the same of its XMP`, `the browser's own sRGB profile gives way to the carried one`;
+layers`, `a PNG saved as PNG keeps its other texts and the same of its XMP`, `the browser's own sRGB profile gives way to the carried one`,
+    `the place of the subject goes once the picture was cut or turned`;
     (`tests/people.test.ts`): `a JPEG names nobody in it once it was cut or turned` (and a PNG, TIFF and
     PSD), `IPTC and EXIF keywords go only where a region has their name`, `a PNG's XMP and EXIF in
 ImageMagick's text chunks are treated as its own`, `a PNG's ImageMagick chunks that are not read here stay as they are
@@ -5409,7 +5412,9 @@ refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (secu
 - TIFF, PSD, GIF out and AVIF out run in the format worker (`src/formats/formats.worker.ts`;
   a pool of up to four for a batch, native-compute.md, Multi-core batch), started on the first such file and loading each format on its first use: a large picture
   does not stop the page, and the libraries never share a chunk with an editor that uses
-  them too (UTIF.js in Docs), so no editor's first open grows.
+  them too (UTIF.js in Docs), so no editor's first open grows. A PSD's layers are held once
+  while it is read: acceptance `a PSD's layers are held once: a full one is not copied, a
+smaller one is let go once placed` (`tests/psd-buffers.test.ts`).
 - **HEIC in** (iPhone photos): libheif and its HEVC decoder libde265 are LGPL-3.0, and the
   project ships no GPL or LGPL code (music.md, editors.md Video export), so neither is
   used. Safari opens HEIC as an image. Elsewhere our own HEIF reader (Apache-2.0; ISO/IEC

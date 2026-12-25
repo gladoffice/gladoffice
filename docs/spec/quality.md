@@ -996,8 +996,8 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     (`glad/drawing-images.ts`, `glad/field-code.ts`, `glad/page-helpers.ts`) get instances of those
     modules to themselves, of which the build keeps the helpers only
     (`apps/web/config/engine-slices.ts`), as upstream's text does not move to other files.
-    Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`
-    (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
+    Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`,
+    `a module variable is a let, or a const that starts empty` (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
     `a new document is made on the page after a worker crash, which loses a file`, `a file the
 worker refuses shows the worker's reason when the page's parser cannot load`
     (`apps/docs/tests/parse-off-thread.test.ts`);

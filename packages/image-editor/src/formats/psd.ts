@@ -48,10 +48,12 @@ function bytes(data: PixelData['data']): Uint8ClampedArray {
   return out
 }
 
-/** a layer's pixels placed on a picture-sized buffer */
+/** a layer's pixels placed on a picture-sized buffer: their own where they fill the picture */
 function place(image: PixelData, left: number, top: number, width: number, height: number): Pixels {
-  const out = blank(width, height)
   const src = bytes(image.data)
+  if (!left && !top && image.width === width && image.height === height)
+    return { width, height, data: src }
+  const out = blank(width, height)
   for (let y = 0; y < image.height; y++) {
     const ty = top + y
     if (ty < 0 || ty >= height) continue
@@ -268,6 +270,9 @@ export function decodePsd(file: Uint8Array): {
         const { imageData: image, left = 0, top = 0 } = layer
         if (image && !data.shape && reachesOutside(image, left, top, width, height))
           loses.add('outside')
+        // placed: a file of many layers would be held twice until the last one is read
+        delete layer.imageData
+        delete layer.mask?.imageData
         if (!data.pixels.width) continue
       } else {
         // a fill layer (a colour, gradient or pattern over the whole picture) has no pixels

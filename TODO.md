@@ -93,7 +93,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Templates with values the `.glad` reader drops, so the first save shows "Left out or reset…" (2026-12-24, alpha/doc-limits-1224): 27 templates (20 video, 5 mobile video, 2 story; 567 places) have `strokeCap: "butt"`, which is `"flat"` in the format and draws the same. A sample of the 12,303 also showed a few websites with half a `margin`, `autoLayout` or `ctaBar` in `responsive` (g31917, g31764, g33748, g2264), and two a `backgroundImage.texture` with `scale` or `blend` the format has not got (g33405, g32022). Fix them in `gladoffice/assets` and let the template check refuse such values — spec: docs/spec/editors/design.md (Resets are named)
 - [ ] Resize scales a page as a whole only in part (2026-12-24, found on alpha/doc-limits-1224; `packages/artboard/src/utils/resize.ts`): `anchor` pulls an object whose centre is within 4 % of the page's middle onto it, also when both sides scale alike, so every Design-to-PowerPoint export (`pptxDocument`, × 1.5) moves such objects; and `scaleInternals` leaves glow, soft edges, reflection distance, paragraph spacing, column gap, bevel and chart text at their old size — spec: docs/spec/editors/design.md
 - [ ] Lyrics that find no note are left out without a word (2026-12-24, review of alpha/doc-limits-1224; `apps/music/src/lyrics.ts`, `pasteLyrics`): 60 characters typed on a track's last note keep 40. Say it in the lyric field, with a new text — spec: docs/spec/music/editor.md
-- [ ] A chart's title, axis titles, categories and series names have no limit in the editor (2026-12-24, review of alpha/doc-limits-1224; `ChartDataDialog.svelte`, `ChartControls.svelte`): past 500 characters the `.glad` file cuts them and only the save says so. Refuse with a sentence in a `.glad` document, not in a deck opened from PowerPoint; saving a design as a template says nothing of what it leaves out either (`myTemplates.svelte.ts`) — spec: docs/spec/editors/design.md (Resets are named)
+- [ ] Saving a design as a template says nothing of what the `.glad` file leaves out (`myTemplates.svelte.ts`; 2026-12-24, review of alpha/doc-limits-1224) — spec: docs/spec/editors/design.md (Resets are named)
 - [ ] Findings of the audits and reviews of 24 December 2026 that were still open on alpha/int-1224 when they were entered: small faults and known limits, checked against the code. Several are being worked on already (SVG, Music, Design, the Excel engine). The owner decides which of them the Alpha waits for.
   - Docs
     - [ ] A table whose rows different authors deleted leaves an empty row on Accept; files with the old tracked-table wrapper keep it until the table is edited
@@ -218,7 +218,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Two addresses in one setLink become one address (`https://a.com/x%20https://b.com/y`)
     - [ ] A template change takes apart a person's group that holds an element with a role: its name goes, and its link too when the group holds only shapes
     - [ ] A template page that takes an empty slide keeps that slide's id, so its sample notes count as the person's (keep/template-page.ts)
-    - [ ] docs/spec/editors/design-objects.md does not say that the assistant's chart ops take at most 1,000 categories in a PowerPoint deck too
     - [ ] Templates data (gladoffice/assets): video-the-glass-house-new-play-g35328 has the invalid fillRule "nonzero" and mobile-video-streak-habit-app-g35031 an icon path with NaN; correct both and add the check to the validator
   - SVG
     - [x] While a large drawing fills in, later draw turns hold the window 0.64 to 1.2 s (first-draw.svelte.ts) — done, 4d181487fa
@@ -236,8 +235,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] A move refused as too far from the canvas shows no notice; free transform on a cropped 50 MP layer takes seconds
     - [ ] Two kept undo steps have no ceiling (the AI's move and the counting of deleted layers are fixed, 9d49740d53)
     - [ ] A PSD text that is edited, or a resized picture, drops tracking and leading without a notice (by report); effects using a pattern and guides are lost, and named
-    - [ ] Each empty PSD layer still takes a full-size buffer (by report)
-    - [ ] Face regions in the XMP (mwg-rs:Regions, MP:RegionInfo) and the EXIF SubjectArea are not fitted to a crop or turn, so names of people cropped out can stay (review 20261224-image-loss-2)
+    - [ ] Each empty PSD layer still takes a full-size buffer: every pixel layer of the editor has one to paint on, so a smaller one needs a change of the layer model (the copies made while a PSD is read are gone)
   - Audio
     - [x] A track name over 200 characters, a label over 1,000 or a sound past 24 hours is accepted, then Save refuses the project — done, 417c3950cc
     - [x] Storing half an hour of sound holds the window 1 to 2.6 s (platform storage.ts) — done, 6ef931da2b and 26345b6413

@@ -52,13 +52,24 @@ const PSD_SETTINGS = [1005, 1037, 1049, 1064, GRID]
 /** the guides again with their colours, and their ids */
 const PSD_GUIDES = [1092, 1097]
 
+/** where the subject is in the picture, in its pixels: EXIF's SubjectArea and SubjectLocation */
+const SUBJECT = [0x9214, 0xa214]
+
+/** the EXIF's orientation, 1 for none */
+function orientationOf(block: Uint8Array | undefined): number {
+  const head = block && tiffAt(block, 0)
+  return head?.tiff.nums(head.tiff.ifd(head.first)?.entries.get(0x112))[0] ?? 1
+}
+
 /**
  * the EXIF block for an upright picture, without its thumbnail (the picture before the edit);
- * `converted` samples are sRGB, whatever the camera wrote; no keyword names one of `gone`
+ * `converted` samples are sRGB, whatever the camera wrote; a `moved` picture has its subject
+ * elsewhere; no keyword names one of `gone`
  */
 function uprightExif(
   block: Uint8Array,
   converted: boolean,
+  moved: boolean,
   gone: ReadonlySet<string>,
 ): Uint8Array | undefined {
   const b = block.slice()
@@ -82,6 +93,17 @@ function uprightExif(
   }
   const next = first + 2 + tiff.u16(first) * 12
   b.fill(0, next, next + 4)
+  const at = tiff.nums(main.entries.get(0x8769))[0]
+  if (moved && at && tiff.ifd(at))
+    for (const tag of SUBJECT) {
+      const end = at + 2 + tiff.u16(at) * 12
+      let entry = at + 2
+      while (entry < end && tiff.u16(entry) !== tag) entry += 12
+      if (entry === end) continue
+      // the later entries and the next directory's offset move up
+      b.copyWithin(entry, entry + 12, end + 4)
+      viewOf(b).setUint16(at, tiff.u16(at) - 1, tiff.le)
+    }
   if (!converted) return b
   const sub = (entries: typeof main.entries | undefined, tag: number) => {
     const at = tiff.nums(entries?.get(tag))[0]
@@ -436,9 +458,12 @@ function withParts(bytes: Uint8Array, parts: Parts, moved: boolean): Uint8Array 
   const packet = new TextDecoder().decode(parts.xmp)
   // one of the people marked in it may be cut out
   const { xml, names } = moved ? withoutPeople(packet) : { xml: packet, names: new Set<string>() }
-  const upright = uprightXmp(xml)
+  const turned = moved || orientationOf(parts.exif) > 1
+  const upright = uprightXmp(
+    turned ? xml.replace(/<(exif:Subject(?:Area|Location))>[\s\S]*?<\/\1>/g, '') : xml,
+  )
   const xmp = upright === packet ? parts.xmp : new TextEncoder().encode(upright)
-  const exif = parts.exif && uprightExif(parts.exif, !!parts.converted, names)
+  const exif = parts.exif && uprightExif(parts.exif, !!parts.converted, turned, names)
   const iptc = parts.iptc && iptcWithout(parts.iptc, names)
   const { settings, density, tags = [] } = parts
   if (tiffAt(bytes, 0)) {
