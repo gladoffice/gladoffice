@@ -105,14 +105,9 @@ test('pdf keeps two spot colours of a page apart after a text edit and a save', 
   expect(await colours(saved.bytes)).toEqual(before)
 })
 
-// docs/spec/pdf-reading-ui.md, Edit-mode keys and text commands
-test('a word an input method still composes is kept when its page scrolls away', async ({
-  page,
-  browserName,
-}, info) => {
-  test.skip(browserName !== 'chromium', "Chrome's protocol composes the word")
-  const pages = [10, 11, 12, 13, 14, 15]
-  const path = info.outputPath('pages.pdf')
+/** A PDF of `count` pages, each with the word Hello. */
+function helloPages(path: string, count: number): string {
+  const pages = Array.from({ length: count }, (_, i) => i + 10)
   writeFileSync(
     path,
     buildClassicPdf(
@@ -120,7 +115,7 @@ test('a word an input method still composes is kept when its page scrolls away',
         { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
         {
           num: 2,
-          body: `<< /Type /Pages /Kids [${pages.map((n) => `${n} 0 R`).join(' ')}] /Count 6 /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> >>`,
+          body: `<< /Type /Pages /Kids [${pages.map((n) => `${n} 0 R`).join(' ')}] /Count ${count} /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> >>`,
         },
         { num: 3, body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>' },
         { num: 4, body: streamBody('', 'BT /F1 24 Tf 72 700 Td (Hello) Tj ET') },
@@ -129,7 +124,40 @@ test('a word an input method still composes is kept when its page scrolls away',
       1,
     ),
   )
-  const frame = await openPdf(page, path)
+  return path
+}
+
+// docs/spec/pdf-reading-ui.md: the page being typed on keeps its frame
+test('typing far down a long PDF goes on after Ctrl and the wheel change the zoom', async ({
+  page,
+}, info) => {
+  const frame = await openPdf(page, helloPages(info.outputPath('long.pdf'), 40))
+  await frame.getByTestId('tab-edit').click()
+  await frame.getByTestId('page-input').fill('30')
+  await frame.getByTestId('page-input').press('Enter')
+  const run = frame.getByTestId('edit-overlay-29').locator('[data-testid^="pdf-editor-run-"]')
+  await run.click()
+  await page.keyboard.press('End')
+  await page.keyboard.type(' one')
+  await expect(run).toHaveText('Hello one')
+  const width = async () => (await frame.getByTestId('page-29').boundingBox())!.width
+  const before = await width()
+  await page.keyboard.down('Control')
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 100)
+  await page.keyboard.up('Control')
+  await expect.poll(width).toBeLessThan(before * 0.8)
+  await expect(run).toBeFocused()
+  await page.keyboard.type(' two')
+  await expect(run).toHaveText('Hello one two')
+})
+
+// docs/spec/pdf-reading-ui.md, Edit-mode keys and text commands
+test('a word an input method still composes is kept when its page scrolls away', async ({
+  page,
+  browserName,
+}, info) => {
+  test.skip(browserName !== 'chromium', "Chrome's protocol composes the word")
+  const frame = await openPdf(page, helloPages(info.outputPath('pages.pdf'), 6))
   await frame.getByTestId('tab-edit').click()
   const run = frame.getByTestId('edit-overlay-0').locator('[data-testid^="pdf-editor-run-"]')
   await run.click()
@@ -139,7 +167,7 @@ test('a word an input method still composes is kept when its page scrolls away',
   await expect(run).toHaveText('Helloxyz')
   const stage = frame.getByTestId('page-stage')
   await stage.evaluate((el) => el.scrollTo(0, el.scrollHeight))
-  await expect(frame.getByTestId('edit-overlay-0')).toHaveCount(0)
+  await expect(frame.getByTestId('edit-overlay-1')).toHaveCount(0)
   const saved = await saveAndReopenPdf(page, info, 'composed.pdf')
   await inspectPdf(saved.bytes, (doc) => expect(extractPageText(doc, 0)).toContain('Helloxyz'))
 })

@@ -7,6 +7,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import PageStage from '@/app/components/stage/PageStage.svelte';
 import CommentedPageStage from '@/app/components/stage/CommentedPageStage.svelte';
 import StatusBar from '@/app/components/StatusBar.svelte';
+import { attachToCurrentDocument, detachEditor, editorStore } from '@/app/editor/editorSession';
+import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -135,6 +137,48 @@ it('PDF stage has frames only for the pages near the screen, and lets their pict
     documentStore.getState().refreshPages();
   });
   await waitFor(() => expect(frames()).toEqual([0, 1]));
+});
+
+it('PDF page being typed on stays when the zoom or the scroll takes it away', async () => {
+  const bytes = await createBlankDocument(60, { width: 200, height: 400 });
+  await documentStore.getState().openBytes({ name: 'typed.pdf', bytes });
+  await attachToCurrentDocument();
+  viewStore.setState({ zoom: 1, zoomMode: 'custom', tool: 'edit' });
+  const { container, getByTestId } = renderSvelte(PageStage, {});
+  const seen = new Set<string>();
+  const watching = new MutationObserver((changes) => {
+    for (const node of changes.flatMap((change) => [...change.addedNodes]))
+      for (const page of (node as Element).querySelectorAll?.('.page') ?? [])
+        seen.add((page as HTMLElement).dataset.page!);
+  });
+  flushSync(() => viewStore.getState().goToPage(30));
+  editorStore.dispatch(new InsertTextCommand({ pageIndex: 30, x: 20, y: 200, text: 'Typed' }));
+  flushSync();
+  const box = container.querySelector<HTMLElement>('[contenteditable="true"]')!;
+  box.focus();
+  expect(document.activeElement).toBe(box);
+
+  watching.observe(container, { childList: true, subtree: true });
+  flushSync(() => viewStore.getState().setZoom(0.5));
+  expect(document.activeElement).toBe(box);
+  await Promise.resolve();
+  watching.disconnect();
+  // no page of the old scroll position is made on the way
+  expect([...seen].map(Number).filter((page) => page > 35)).toEqual([]);
+
+  // read on elsewhere and come back
+  const stage = getByTestId('page-stage');
+  const at = stage.scrollTop;
+  stage.scrollTop = 0;
+  fireEvent.scroll(stage);
+  flushSync();
+  expect(document.activeElement).toBe(box);
+  expect(container.querySelector('[data-testid="page-28"]')).toBeNull();
+  box.blur();
+  flushSync();
+  expect(box.isConnected).toBe(false);
+  expect(at).toBeGreaterThan(0);
+  detachEditor();
 });
 
 it('PDF reading position restores a stable identity and flushes the final scroll without dirtying content', async () => {
