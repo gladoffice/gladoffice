@@ -816,18 +816,13 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
     const pattern =
       /(\[[^\]]*\])(\d*(?:\/+\d*)*)|((?:\^\^|\^|__|_|=)?[A-Ga-g][,']*)(\d*(?:\/+\d*)*)|(\S)/g
     for (const m of text.matchAll(pattern)) {
-      let pitches: number[] = []
-      let len: string
-      if (m[1]) {
-        for (const n of m[1].slice(1, -1).matchAll(/((?:\^\^|\^|__|_|=)?)([A-Ga-g])([,']*)/g))
-          pitches.push(pitchOf(v, n[1]!, n[2]!, n[3]!))
-        len = m[2]!
-      } else if (m[3]) {
-        const n = /^((?:\^\^|\^|__|_|=)?)([A-Ga-g])([,']*)$/.exec(m[3])!
-        pitches = [pitchOf(v, n[1]!, n[2]!, n[3]!)]
-        len = m[4]!
-      } else continue
-      pitches = [...new Set(pitches)].sort((a, b) => a - b)
+      if (!m[1] && !m[3]) continue
+      const names = new Map<number, string>()
+      for (const n of (m[1] ?? m[3]!).matchAll(/((?:\^\^|\^|__|_|=)?)([A-Ga-g])([,']*)/g)) {
+        const pitch = pitchOf(v, n[1]!, n[2]!, n[3]!)
+        names.set(pitch, nameOf(pitch, spelled))
+      }
+      const pitches = [...names.keys()].sort((a, b) => a - b)
       if (!pitches.length) continue
       if (++notes > MAX_ABC_NOTES)
         throw new Error('ABC has more than 200,000 notes; split the tune before importing.')
@@ -835,10 +830,11 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
         event: {
           pitch: pitches[0]!,
           ...(pitches.length > 1 ? { chord: pitches.slice(1) } : {}),
+          spelled: pitches.map((p) => names.get(p)!),
           dur: { base: 4 },
           grace: kind,
         },
-        written: TICKS * v.unit * lengthOf(len),
+        written: TICKS * v.unit * lengthOf(m[2] ?? m[4]!),
         grace: true,
       })
     }

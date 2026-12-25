@@ -73,4 +73,22 @@ describe('a written spelling through MusicXML and ABC', () => {
     const again = importAbc(exportAbc(doc).text).doc
     expect(again.sections.map((s) => s.bars)).toEqual(doc.sections.map((s) => s.bars))
   })
+
+  it('ABC keeps them on grace notes and under an ornament, whose notes come from the letter', () => {
+    const { doc } = importAbc('X:1\nT:Air\nM:4/4\nL:1/4\nK:Bb\n{^F}G {/[D^F]}G !trill!^F _G|]\n')
+    const bar = events(doc)
+    expect(bar.map((e) => e.spelled)).toEqual([
+      ['F#4'],
+      undefined,
+      ['F#4'],
+      undefined,
+      ['F#4'],
+      undefined,
+    ])
+    expect(bar[4]!.orn).toEqual({ type: 'trill', upper: 67 })
+    const { text, report } = exportAbc(doc)
+    expect(report.map((r) => r.what)).not.toContain('ornament accidental')
+    expect(text).toMatch(/\{\^F\d*\}/)
+    expect(events(importAbc(text).doc)).toEqual(bar)
+  })
 })

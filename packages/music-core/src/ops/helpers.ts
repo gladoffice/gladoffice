@@ -30,7 +30,16 @@ import {
 import { units, cutToBar, overwrite, takeTicks, startOf } from '../voice-edit'
 import type { BarsClip, NotesClip } from '../clipboard'
 import { fitPastedLyrics } from '../lyric-versions'
-import { diatonicStep, parseKey, parsePitchName, type KeyInfo } from '../theory'
+import { WRITTEN_PITCH } from '../file-text'
+import {
+  diatonicStep,
+  parseKey,
+  parsePitchName,
+  pitchName,
+  spelledName,
+  stepSpelled,
+  type KeyInfo,
+} from '../theory'
 import type { MusicOpName, MusicOp } from './schemas'
 import { usageOf, rejected } from './catalog'
 
@@ -286,14 +295,40 @@ export function toRest(event: NoteEvent): void {
  */
 export function movePitches(event: NoteEvent, move: (pitch: number) => number): void {
   if (event.pitch === null) return
-  delete event.spelled
   event.pitch = move(event.pitch)
   if (event.chord) event.chord = event.chord.map(move)
   if (Array.isArray(event.tie)) event.tie = event.tie.map(move)
   if (event.orn?.upper !== undefined) event.orn.upper = move(event.orn.upper)
   if (event.orn?.lower !== undefined) event.orn.lower = move(event.orn.lower)
   movePitchExtra(event, move)
+  // last: `move` may go from the letter a note is written on
+  delete event.spelled
 }
+/**
+ * The names an event keeps because they are not the key's (format-ops.md, Event strings): of
+ * those it has and those it is `given`, which stand first.
+ */
+export function nameEvent(
+  event: NoteEvent,
+  key: KeyInfo,
+  given: (string | number | null | undefined)[],
+): void {
+  const written = [...given.filter((name) => typeof name === 'string'), ...(event.spelled ?? [])]
+  const names = (event.pitch === null ? [] : [event.pitch, ...(event.chord ?? [])]).flatMap((p) => {
+    const name = pitchName(p, key, written)
+    return name !== pitchName(p, key) && WRITTEN_PITCH.test(name) ? [name] : []
+  })
+  if (names.length) event.spelled = names
+  else delete event.spelled
+}
+/** An event's kept names after a move by `steps`, of all its pitches or of `from`; none after another move. */
+export const steppedNames = (event: NoteEvent, key: KeyInfo, steps?: number, from?: number) =>
+  (steps === undefined ? [] : (event.spelled ?? [])).flatMap((name) => {
+    const pitch = parsePitchName(name)!
+    return from === undefined || pitch === from
+      ? [spelledName(stepSpelled(pitch, steps!, key, [name]))]
+      : []
+  })
 /** Changes a key; the notes of the bars it holds in are spelled by it (format-ops.md, Event strings). */
 export function changeKey(doc: MusicDoc, change: () => void): void {
   const keys = () => doc.sections.map((s) => sectionContexts(doc, s).map((c) => c.key))
@@ -323,15 +358,16 @@ export function setLyric(event: NoteEvent, lyric: NoteEvent['lyric']): void {
 /**
  * A pitch moved by diatonic steps in the key (the letter moves, the key signature's
  * accidental applies, a chromatic note keeps its offset) or by semitones
- * (docs/spec/music.md, Op catalog › moveNotes). Spelling follows the key wherever the
- * pitch is shown.
+ * (docs/spec/music.md, Op catalog › moveNotes). Steps go from the letter the note is
+ * `written` on, else from the key's.
  */
 export function nudgePitch(
   pitch: number,
   by: { steps?: number; semitones?: number },
   key: KeyInfo,
+  written?: string[],
 ): number {
-  if (by.steps !== undefined) return diatonicStep(pitch, by.steps, key)
+  if (by.steps !== undefined) return diatonicStep(pitch, by.steps, key, written)
   return pitch + (by.semitones ?? 0)
 }
 

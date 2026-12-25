@@ -117,30 +117,38 @@ export const pitchName = (midi: number, key: KeyInfo, written?: string[]) =>
 
 /**
  * An ornament's auxiliary (docs/spec/music.md, Schema 3): the letter above (1) or below
- * (-1) the note as the key spells it, with the key signature's accidental or `written`.
+ * (-1) the note as `written` or the key spells it, with the key signature's accidental or `alt`.
  */
 export function ornamentNeighbor(
   midi: number,
   direction: 1 | -1,
   key: KeyInfo,
-  written?: number,
+  alt?: number,
+  written?: string[],
 ): number {
-  const s = spell(midi, key)
+  const s = spell(midi, key, written)
   const total = s.letter + direction
   const letter = ((total % 7) + 7) % 7
   const octave = s.octave + Math.floor(total / 7)
-  return midiOf({ letter, octave, alt: written ?? keyAlt(key, letter) })
+  return midiOf({ letter, octave, alt: alt ?? keyAlt(key, letter) })
 }
 
-/** The pitch `steps` letters away, keeping the note's offset from the key signature. */
-export function diatonicStep(midi: number, steps: number, key: KeyInfo): number {
-  const s = spell(midi, key)
+/** The note `steps` letters away, keeping its offset from the key signature. */
+export function stepSpelled(
+  midi: number,
+  steps: number,
+  key: KeyInfo,
+  written?: string[],
+): Spelled {
+  const s = spell(midi, key, written)
   const deviation = s.alt - keyAlt(key, s.letter)
   const total = s.letter + steps
   const letter = ((total % 7) + 7) % 7
   const octave = s.octave + Math.floor(total / 7)
-  return midiOf({ letter, octave, alt: keyAlt(key, letter) + deviation })
+  return { letter, octave, alt: keyAlt(key, letter) + deviation }
 }
+export const diatonicStep = (midi: number, steps: number, key: KeyInfo, written?: string[]) =>
+  midiOf(stepSpelled(midi, steps, key, written))
 
 /** The letter at a staff position, with the key signature's accidental. */
 export function staffPitch(letter: number, octave: number, key: KeyInfo): number {

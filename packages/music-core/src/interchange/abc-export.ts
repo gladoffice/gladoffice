@@ -611,8 +611,8 @@ function decorations(
     out += e.orn.line ? `!${name}(!!${name})!` : `!${name}!`
     if (e.orn.type.startsWith('delayed'))
       lost(track.name, 'delayed turn written as a turn', 'approximated')
-    const upper = ornamentNeighbor(e.pitch, 1, info)
-    const lower = ornamentNeighbor(e.pitch, -1, info)
+    const upper = ornamentNeighbor(e.pitch, 1, info, undefined, e.spelled)
+    const lower = ornamentNeighbor(e.pitch, -1, info, undefined, e.spelled)
     if (
       (e.orn.upper !== undefined && e.orn.upper !== upper) ||
       (e.orn.lower !== undefined && e.orn.lower !== lower) ||

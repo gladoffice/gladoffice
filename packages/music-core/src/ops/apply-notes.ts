@@ -15,10 +15,10 @@ import {
   voicesIn,
   type Bar,
   type MusicDoc,
+  type NoteEvent,
   type VoiceNo,
 } from '../model'
 import {
-  diatonicStep,
   ornamentNeighbor,
   keyName,
   normalizeChordSymbol,
@@ -46,6 +46,9 @@ import {
   chordParts,
   setChordParts,
   movePitches,
+  nameEvent,
+  nudgePitch,
+  steppedNames,
   changeKey,
 } from './helpers'
 
@@ -79,7 +82,6 @@ export function applyNoteOp(
       checkNote(events, op.note)
       const event = events[op.note - 1]!
       if (op.pitch !== undefined) {
-        delete event.spelled
         if (op.pitch === null) {
           if (event.grace)
             throw rejected('a grace note is not a rest; deleteNote removes it', op.op)
@@ -126,8 +128,10 @@ export function applyNoteOp(
           )
         setDuration(events, op.note - 1, next, list.ticks)
       }
+      const key = barKey(list.context)
+      nameEvent(event, key, [op.pitch, ...(op.chord ?? [])])
       list.save()
-      const what = event.pitch === null ? 'rest' : pitchName(event.pitch, barKey(list.context))
+      const what = event.pitch === null ? 'rest' : pitchName(event.pitch, key, event.spelled)
       return `${section.name} bar ${op.bar} note ${op.note}: ${what}, ${describeDuration(event.dur)}`
     }
     case 'insertNote': {
@@ -143,8 +147,11 @@ export function applyNoteOp(
         )
       const value = op.pitch === null ? null : resolvePitch(op.pitch, op.op)
       if (value !== null) checkMidi(value, op.op)
-      list.save(insertEvent(list.events, op.note - 1, { pitch: value, dur: next }, list.ticks))
-      return `${section.name} bar ${op.bar}: inserted ${value === null ? 'a rest' : pitchName(value, barKey(list.context))} before note ${op.note}`
+      const key = barKey(list.context)
+      const event: NoteEvent = { pitch: value, dur: next }
+      nameEvent(event, key, [op.pitch])
+      list.save(insertEvent(list.events, op.note - 1, event, list.ticks))
+      return `${section.name} bar ${op.bar}: inserted ${value === null ? 'a rest' : pitchName(value, key, event.spelled)} before note ${op.note}`
     }
     case 'deleteNote': {
       const section = findSection(doc, op.section)
@@ -208,7 +215,7 @@ export function applyNoteOp(
             const event = events[i - 1]!
             if (event.pitch === null) continue
             const move = (p: number) => {
-              const q = op.steps !== undefined ? diatonicStep(p, op.steps, key) : p + op.semitones!
+              const q = nudgePitch(p, op, key, event.spelled)
               if (q < 0 || q > 127)
                 throw new OpError(
                   `bar ${b} note ${i} would move to ${q}, outside MIDI 0-127`,
@@ -216,7 +223,9 @@ export function applyNoteOp(
                 )
               return q
             }
+            const names = steppedNames(event, key, op.steps)
             movePitches(event, move)
+            nameEvent(event, key, names)
             moved++
           }
           list.save()
@@ -288,13 +297,13 @@ export function applyNoteOp(
           'one dot is allowed on whole to 32nd notes, two dots on whole to 16th',
           op.op,
         )
-      list.events.splice(op.note - 1, 0, {
-        pitch: value,
-        dur: written,
-        grace: op.kind ?? 'acciaccatura',
-      })
+      const grace = op.kind ?? 'acciaccatura'
+      const key = barKey(list.context)
+      const event: NoteEvent = { pitch: value, dur: written, grace }
+      nameEvent(event, key, [op.pitch])
+      list.events.splice(op.note - 1, 0, event)
       list.save()
-      return `${section.name} bar ${op.bar}: ${op.kind ?? 'acciaccatura'} ${pitchName(value, barKey(list.context))} before note ${op.note}`
+      return `${section.name} bar ${op.bar}: ${grace} ${pitchName(value, key, event.spelled)} before note ${op.note}`
     }
     case 'deleteVoice': {
       const section = findSection(doc, op.section)
@@ -317,15 +326,13 @@ export function applyNoteOp(
       if (op.orn) {
         const needs = ornamentNeeds(op.orn.type)
         if (event.pitch === null) throw rejected('a rest has no ornament', op.op)
-        const key = barKey(list.context)
+        const { pitch, spelled } = event
+        const beside = (direction: 1 | -1, alt?: number) =>
+          ornamentNeighbor(pitch, direction, barKey(list.context), alt, spelled)
         marks.orn = {
           type: op.orn.type,
-          ...(needs.upper
-            ? { upper: op.orn.upper ?? ornamentNeighbor(event.pitch, 1, key, op.orn.accUpper) }
-            : {}),
-          ...(needs.lower
-            ? { lower: op.orn.lower ?? ornamentNeighbor(event.pitch, -1, key, op.orn.accLower) }
-            : {}),
+          ...(needs.upper ? { upper: op.orn.upper ?? beside(1, op.orn.accUpper) } : {}),
+          ...(needs.lower ? { lower: op.orn.lower ?? beside(-1, op.orn.accLower) } : {}),
           ...(op.orn.accUpper !== undefined ? { accUpper: op.orn.accUpper } : {}),
           ...(op.orn.accLower !== undefined ? { accLower: op.orn.accLower } : {}),
           ...(op.orn.line && op.orn.type === 'trill' ? { line: true } : {}),
