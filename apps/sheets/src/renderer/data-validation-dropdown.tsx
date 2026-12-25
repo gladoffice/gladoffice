@@ -5,9 +5,9 @@ import { ILayoutService } from '@univerjs/ui'
 import { isComposing } from '@gladoffice/ui/composing'
 import { menuRowsKey } from '@gladoffice/ui/svelte/menu'
 
-import { isGridKeyTarget } from './clear-selection-keyboard'
 import { isModalOpen } from './global-shortcuts'
 import { useI18n } from './i18n/locale'
+import { GRID } from './univer-menu-keys'
 import type { UniverRuntime, UniverWorksheet } from './univer-state'
 
 const LIST = '[data-u-comp="sheets-dropdown-list"]'
@@ -135,12 +135,12 @@ export function openActiveDataValidationDropdown(
   event?.stopPropagation()
   const target = resolveActiveDropdownTarget(runtime)
   if (!target) return
-  void runtime.univerAPI.executeCommand(SHOW_DROPDOWN_COMMAND, {
-    unitId: target.unitId,
-    subUnitId: target.sheetId,
-    row: target.row,
-    column: target.column,
+  const { unitId, sheetId: subUnitId, row, column } = target
+  // as when its editor opens: over a cell out of view Univer hides the list, which has the focus
+  void runtime.univerAPI.executeCommand('sheet.operation.scroll-to-range', {
+    range: { startRow: row, endRow: row, startColumn: column, endColumn: column },
   })
+  void runtime.univerAPI.executeCommand(SHOW_DROPDOWN_COMMAND, { unitId, subUnitId, row, column })
 }
 
 function DataValidationDropdownButton({
@@ -309,7 +309,7 @@ export function installActiveCellDataValidationChrome(runtime: UniverRuntime): {
     if (list) return listKey(event, list)
     if (event.key !== 'ArrowDown' || !event.altKey) return
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return
-    if (!isGridKeyTarget(target) || isModalOpen()) return
+    if (!target.closest(GRID) || isModalOpen()) return
     if (runtime.univerAPI.getActiveWorkbook()?.isCellEditing()) return
     openActiveDataValidationDropdown(runtime, event)
   }

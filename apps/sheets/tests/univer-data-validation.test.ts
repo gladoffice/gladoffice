@@ -436,9 +436,10 @@ describe('active-cell data-validation chrome', () => {
       },
     )
 
+    harness.executeCommand.mockClear()
     harness.validation.showDropDown = false
     openActiveDataValidationDropdown(harness.runtime as never)
-    expect(harness.executeCommand).toHaveBeenCalledTimes(1)
+    expect(harness.executeCommand).not.toHaveBeenCalled()
   })
 
   it('disposes the floating control, events, and component', () => {

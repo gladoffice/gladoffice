@@ -2951,7 +2951,10 @@ edge`).
   Opened by the cell's arrow or Alt+Down in the grid, as in Excel, the list has one. ↓ and ↑ go
   through the choices, Enter takes the one with the focus or the first match of what is searched
   for, a letter goes on in the search field, and Escape or Tab closes the list; the focus goes back
-  to the grid each time. Acceptance (`apps/sheets/tests/data-validation-dropdown.test.ts`): `Escape in the search field of a cell's list closes the list and goes back to the
+  to the grid each time. A cell out of view is scrolled into view first. A choice sets the value,
+  also the one the cell has already (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`); only in a list
+  of several choices does it take one away (`apps/sheets/tests/validation-list-choice.test.ts`:
+  `choosing the value a cell's list already gave it keeps it, as in Excel`). Acceptance (`apps/sheets/tests/data-validation-dropdown.test.ts`): `Escape in the search field of a cell's list closes the list and goes back to the
 grid`, `Alt+Down in the grid opens the list of a list cell`, `the keys choose from a cell's list:
 arrows, Enter and a letter back to the search`; E2E (`e2e/web/sheets-focus.spec.ts`):
   `Sheets: a cell with a dropdown list takes typing in its editor`,

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
+import { DOCS_NORMAL_EDITOR_UNIT_ID_KEY } from '@univerjs/core'
 import { installActiveCellDataValidationChrome } from '../src/renderer/data-validation-dropdown'
 import type { UniverRuntime } from '../src/renderer/univer-state'
 
+const SCROLL = 'sheet.operation.scroll-to-range'
 const SHOW = 'sheet.operation.show-data-validation-dropdown'
 const HIDE = 'sheet.operation.hide-data-validation-dropdown'
 
@@ -44,7 +46,7 @@ function boot(type = 'list') {
   dispose = chrome.dispose
   const row = '<div class="univer-cursor-pointer"></div>'
   document.body.innerHTML =
-    '<div id="univer-container"><div id="grid" contenteditable="true" tabindex="0"></div></div>' +
+    `<div id="${DOCS_NORMAL_EDITOR_UNIT_ID_KEY}" contenteditable="true" tabindex="0"></div>` +
     `<input id="elsewhere"><div data-u-comp="sheets-dropdown-list"><input>${row}${row}</div>`
   const list = document.querySelector('[data-u-comp="sheets-dropdown-list"]')!
   const press = (target: Element, key: string, init: KeyboardEventInit = {}) => {
@@ -57,7 +59,7 @@ function boot(type = 'list') {
     focus,
     press,
     edit: () => (editing = true),
-    grid: document.querySelector('#grid')!,
+    grid: document.getElementById(DOCS_NORMAL_EDITOR_UNIT_ID_KEY)!,
     elsewhere: document.querySelector('#elsewhere')!,
     search: list.querySelector('input')!,
     rows: [...list.querySelectorAll<HTMLElement>('div')],
@@ -83,14 +85,22 @@ it('Alt+Down in the grid opens the list of a list cell', () => {
   press(grid, 'ArrowDown')
   press(grid, 'ArrowDown', { altKey: true, shiftKey: true })
   press(elsewhere, 'ArrowDown', alt)
+  // a ribbon button, or nothing at all
+  press(document.body, 'ArrowDown', alt)
   expect(executeCommand).not.toHaveBeenCalled()
   expect(press(grid, 'ArrowDown', alt).defaultPrevented).toBe(true)
   const cell = { unitId: 'book', subUnitId: 'sheet', row: 3, column: 2 }
-  expect(executeCommand.mock.calls).toEqual([[SHOW, cell]])
+  const range = { startRow: 3, endRow: 3, startColumn: 2, endColumn: 2 }
+  // in view first: over a cell that is not, the list is hidden and has the focus all the same
+  const opened = [
+    [SCROLL, { range }],
+    [SHOW, cell],
+  ]
+  expect(executeCommand.mock.calls).toEqual(opened)
   // the open editor's own key
   edit()
   press(grid, 'ArrowDown', alt)
-  expect(executeCommand).toHaveBeenCalledTimes(1)
+  expect(executeCommand.mock.calls).toEqual(opened)
 })
 
 it('Alt+Down on a cell without a list opens nothing', () => {
