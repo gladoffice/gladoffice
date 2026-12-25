@@ -640,7 +640,9 @@ export const DocNestedTable = Node.create({
           .flatMap(({ runs }) => runs)
           .flatMap(({ image }, i) => (image?.dataUrl && !image.rule ? [i] : []))
         if (!dom.isConnected || places.length !== own.length) return cell
-        const shown = new Set(Array.from(document.images, (img) => img.getAttribute('src')))
+        // a page's thumbnail is a copy of it, made before the deletion
+        const images = [...document.images].filter((img) => !img.closest('.nav-thumb'))
+        const shown = new Set(images.map((img) => img.getAttribute('src')))
         const gone = places.filter((_, i) => !shown.has(own[i]!.getAttribute('src')))
         if (!gone.length) return cell
         return {

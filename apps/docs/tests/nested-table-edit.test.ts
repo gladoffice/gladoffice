@@ -210,6 +210,18 @@ describe('a picture in a cell of a nested table', () => {
     editor.destroy()
   })
 
+  it('a deleted picture goes though the thumbnail of its page still shows it', async () => {
+    const { editor, tds, pictures, commit, save } = await open(p(picture(1)))
+    const thumbnail = document.body.appendChild(document.createElement('button'))
+    thumbnail.className = 'nav-thumb'
+    thumbnail.append(pictures()[0]!.cloneNode())
+    pictures()[0]!.remove()
+    commit(tds()[0]!)
+    expect(await save()).toMatchObject({ alts: [] })
+    thumbnail.remove()
+    editor.destroy()
+  })
+
   it('a picture dragged to a cell of this or another nested table stays in the file', async () => {
     for (const cells of [
       [[p(picture(1)), p(run('Beside'))]],
