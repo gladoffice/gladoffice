@@ -176,10 +176,7 @@ test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; C
   browserName,
 }) => {
   const mod = modKey(browserName)
-  await fallbackFileApis(page)
-  await page.goto('/')
-  await page.locator('.create-card.sheets').click()
-  const frame = await editor(page, 'sheets')
+  const frame = await newSheet(page)
   const value = (ref: string) =>
     frame
       .locator('body')
@@ -201,7 +198,6 @@ test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; C
             ?.getActiveWorkbook()
             .isCellEditing() ?? false,
       )
-  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
 
   // while the cell is edited, Ctrl+Z takes back the typing and the editor stays open
   // (letters typed over 300 ms apart are undo steps of their own, so one press per letter;
@@ -237,17 +233,13 @@ test('Sheets Undo pressed while the keyboard composes takes back that word, neve
   browserName,
 }) => {
   test.skip(browserName !== 'chromium', 'only Chromium composes on command')
-  await fallbackFileApis(page)
-  await page.goto('/')
-  await page.locator('.create-card.sheets').click()
-  const frame = await editor(page, 'sheets')
+  const frame = await newSheet(page)
   const book = () =>
     frame.locator('body').evaluate(() => {
       const workbook = (window as SheetsWindow).__gladofficeDebug?.univerAPI?.getActiveWorkbook()
       const value = (at: string) => workbook?.getActiveSheet().getRange(at).getValue() ?? null
       return { A1: value('A1'), A2: value('A2'), editing: workbook?.isCellEditing() ?? false }
     })
-  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
   await page.keyboard.type('before')
   await page.keyboard.press('Enter')
   await expect.poll(book).toEqual({ A1: 'before', A2: null, editing: false })
