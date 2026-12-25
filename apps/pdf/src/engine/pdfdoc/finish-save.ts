@@ -54,9 +54,9 @@ export interface RawSave {
   passwords?: string[];
 }
 
-/** Where the value of a set `/NeedAppearances` is, as PDFium writes it from `start` on, or -1. */
+/** Where the value of a set `/NeedAppearances` is, as PDFium or `withSpaces` writes it from `start` on, or -1. */
 export function needAppearances(bytes: Uint8Array, start: number): number {
-  const found = /\/NeedAppearances (?=true[/>])/.exec(toLatin1(bytes.subarray(start)));
+  const found = /\/NeedAppearances (?=true ?[/>])/.exec(toLatin1(bytes.subarray(start)));
   return found ? start + found.index + found[0].length : -1;
 }
 

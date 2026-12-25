@@ -385,6 +385,29 @@ describe('a page written anew keeps its gradients and colour spaces', () => {
     doc.dispose();
   });
 
+  it('and the looks of the fields, which no reader is to draw again', async () => {
+    for (const parts of [BOTH, ['', '0 g'] as Kind]) {
+      const plain = toLatin1(pages(parts));
+      const at = plain.indexOf('<< /Type /Catalog');
+      const form = '/AcroForm << /Fields [] /NeedAppearances true /SigFlags 0 >> ';
+      // the objects after it move, which a cross-reference table made anew allows for
+      const bytes = fromLatin1(
+        `${plain.slice(0, at)}<< ${form}${plain.slice(at + 3)}`.replace(
+          /startxref\s+\d+/,
+          'startxref 0',
+        ),
+      );
+      const doc = await openToWrite(bytes);
+      expect(doc.keepAppearances()).toBe(true);
+      // not packed, so that the form can be read as text
+      const saved = toLatin1(doc.save({ open: true }));
+      doc.dispose();
+      expect(saved).toContain('/SigFlags 0');
+      expect(saved).not.toMatch(/NeedAppearances\s+true/);
+      expect(saved).not.toContain(KEPT_SPACE);
+    }
+  });
+
   it('and a picture like one that is redacted', async () => {
     const picture = streamBody(
       '/Type /XObject /Subtype /Image /Width 90 /Height 90 /ColorSpace /DeviceGray /BitsPerComponent 8',
