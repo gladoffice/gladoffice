@@ -907,6 +907,7 @@
   {@attach canvasClipboard}
   {@attach holdForMenu}
   role="application"
+  aria-labelledby="artboard-page-number"
   tabindex="-1"
   data-file-drop
   data-command="canvas.marquee"

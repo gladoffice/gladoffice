@@ -221,6 +221,13 @@ describe('fields the editor sets', () => {
     ).toMatch(/href/)
     const ltr = run([{ op: 'formatParagraphs', id: 'title', rtl: null }], doc)
     expect(el<TextElement>(ltr, 'title').paragraphs![0]!.rtl).toBeUndefined()
+    // the text goes along to the side it starts at, unless the op says where it stands
+    const turned = (align?: 'left') => {
+      const op = { op: 'formatParagraphs', id: 'title', rtl: true, align }
+      const title = el<TextElement>(run([op], ltr), 'title')
+      return title.paragraphs![0]!.align ?? title.align
+    }
+    expect([turned(), turned('left')]).toEqual(['right', 'left'])
   })
 
   it('autofit shrinks text on overflow or lets the box follow its text', () => {
