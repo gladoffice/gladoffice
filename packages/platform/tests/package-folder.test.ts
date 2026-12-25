@@ -803,7 +803,7 @@ describe('package folders', () => {
     })
   })
 
-  it('two saves at once, stopped at every step of both, never leave a manifest whose files are missing', async () => {
+  it('two saves at once, stopped at every step of both, never leave a manifest whose new files are missing', async () => {
     const list = async (read: (path: string) => Promise<Uint8Array>) =>
       strFromU8(await read('document.json')).split(' ')
     const format: PackageFormat = {

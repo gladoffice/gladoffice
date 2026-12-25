@@ -142,9 +142,12 @@ blocks a later save`). A save whose note is no longer the one it planned with is
     touches anything, for another took the same files over (`is taken over by one save only: a
 second that planned with it too is refused, nothing touched`). Not covered: a save that stands
     still for over ten minutes (a computer asleep, two clocks apart) while another, on a second
-    computer, takes its files over, and then goes on. (`a save run again after one that stopped goes through by its note, never over a changed
-file`, `two saves at once, stopped at every step of both, never leave a manifest whose files are
-missing`). An audio project's folder has its own writer and no note.
+    computer, takes its files over, and then goes on. The CLI's own test: `a save run again after
+one that stopped goes through by its note, never over a changed file`. Two saves at once never
+    leave a manifest whose new files are missing (`two saves at once, stopped at every step of both,
+never leave a manifest whose new files are missing`); a file that was there before, which one of
+    them removes while the other still lists it, can be missing (Known limits, below). An audio
+    project's folder has its own writer and no note.
   - **Plan.** Before anything is written it refuses, with "save under another name": a save
     that needs a file to become a folder or a folder a file (`a file that becomes a folder is
 refused, nothing written`, `a folder where a file now goes is refused, nothing written or
