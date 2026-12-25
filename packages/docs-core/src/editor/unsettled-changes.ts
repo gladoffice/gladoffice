@@ -18,11 +18,11 @@ export function placesLeft(doc: Node, parsed: ParsedDoc): string[] {
   return places
 }
 
-/** a nested table copied before its own was settled and pasted since: it has no place in the file */
-function holdsOldCopy(doc: Node): boolean {
+/** in a nested table: one copied before its own was settled and pasted since holds them still */
+function nestedHoldsChanges(doc: Node): boolean {
   let found = false
   doc.descendants(({ type, attrs }) => {
-    if (type.name === 'docNestedTable' && !attrs.place) found ||= tableHasRevisions(attrs.model)
+    if (type.name === 'docNestedTable' && attrs.model) found ||= tableHasRevisions(attrs.model)
   })
   return found
 }
@@ -36,7 +36,7 @@ export function keepsChanges(doc: Node, blocks: Block[]): boolean {
   const { saveBlocks } = pmDocToSavePlan({ type: 'doc', content }, held)
   const kept = new Set(saveBlocks.map((b) => (b.kind === 'original' ? b.docxIndex : null)))
   return (
-    holdsOldCopy(doc) ||
+    nestedHoldsChanges(doc) ||
     held.some((block) => block.hidden || kept.has(block.docxIndex)) ||
     // a paragraph as it was opened is not written
     saveBlocks.some((block) => CHANGE.test(JSON.stringify({ ...block, opened: undefined })))
