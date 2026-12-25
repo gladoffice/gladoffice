@@ -103,7 +103,11 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   on a cell selection of the batch document. AutoFit and Distribute use the text width of
   the table's section. Distribute Rows measures rendered rows and is not offered.
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
-  with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone.
+  with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Shift+F3 and
+  the menu change every selected cell of a table and keep the cells selected; the op, which knows
+  a cell selection by its first cell only, refuses one, as `findReplace` does:
+  `changes every cell of a selected table column, and keeps the cells selected`,
+  `changeCase refuses a selection of several table cells and changes nothing`.
 - `insert_break {blockIndex, kind, afterText?}`: Layout › Breaks (page, column, text
   wrapping) and Shift+Enter (line) at the spot `insert_footnote` also uses, with the
   Track Changes recorder on for tracked runs.

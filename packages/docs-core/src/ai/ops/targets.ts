@@ -84,6 +84,14 @@ export function scopedRange(target: Target, sel: SelRange): SelRange | null {
   return target.scope === 'selection' ? sel : null
 }
 
+/** a selection of several cells is known by its first one alone: an op on its text would stop there */
+export function refuseCells(op: string, scoped: SelRange | null, sel: SelRange): void {
+  if (scoped === sel && sel.cells)
+    throw new Error(
+      `${op}: several table cells are selected; select text in one cell, or target the table`,
+    )
+}
+
 /** the editable run pictures of a matched block an op reaches: with a selection scope or a
  *  range, only those inside it */
 export function scopedRunPictures(
