@@ -7,7 +7,9 @@ import {
   addRelationship,
   officeRelationshipKind,
   readOverrides,
+  readRelationships,
   withoutSpans,
+  type OpcRelationship,
 } from '@gladoffice/ooxml-repair/opc'
 import { parseRange } from '../domain/cell-address'
 import { relsPathFor, resolveRelTarget } from '../gateway/xlsx-drawing-add'
@@ -15,12 +17,10 @@ import type { EntrySource } from '../gateway/xlsx-gateway'
 import { normalizeOoxmlPartPrefix } from '../gateway/xlsx-namespace'
 import {
   nextFreeRelationshipId,
-  parseRelationships,
   parseSheetElements,
   partPathForRels,
   SheetEditError,
   tableDisplayName,
-  type ParsedRelationship,
   type SheetElement,
 } from '../gateway/xlsx-sheets'
 import type { StructuralOp } from '../gateway/xlsx-structure'
@@ -131,13 +131,13 @@ interface WorkbookIndex {
   readonly relsXml: string
   readonly sheets: ReadonlyMap<string, SheetElement>
   readonly targets: readonly WorkbookTarget[]
-  readonly byId: ReadonlyMap<string, ParsedRelationship>
+  readonly byId: ReadonlyMap<string, OpcRelationship>
   readonly names: PartNames
 }
 const workbookIndexes = new WeakMap<WorkbookReader, WorkbookIndex>()
 const parsedRelationships = new WeakMap<
   WorkbookReader,
-  Map<string, { readonly text: string; readonly rels: ParsedRelationship[] }>
+  Map<string, { readonly text: string; readonly rels: OpcRelationship[] }>
 >()
 
 /// The parts of Office's `kinds` a worksheet's relationships name (all without one), as stored.
@@ -212,12 +212,12 @@ export async function relationshipsOf(
   reader: WorkbookReader,
   path: string,
   known = reader,
-): Promise<ParsedRelationship[]> {
+): Promise<OpcRelationship[]> {
   const text = await reader.readText(path)
   let byPath = parsedRelationships.get(reader)
   if (!byPath) parsedRelationships.set(reader, (byPath = new Map()))
   const parsed = [byPath, parsedRelationships.get(known)].map((one) => one?.get(path))
-  const entry = parsed.find((one) => one?.text === text) ?? { text, rels: parseRelationships(text) }
+  const entry = parsed.find((one) => one?.text === text) ?? { text, rels: readRelationships(text) }
   byPath.set(path, entry)
   return entry.rels
 }

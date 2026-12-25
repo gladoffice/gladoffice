@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 5948          |
+| xlsx-gateway | `6f20ab6380`    | 5061          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
@@ -303,9 +303,18 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `src/gateway/xlsx-pivot-add.ts` and `src/gateway/xlsx-pivot-expand.ts` (`longText`),
   `src/shared/edit-schemas.ts` (chart texts), `src/domain/workbook-dsl.ts`: Excel's
   limits (`src/glad/excel-limits.ts`). Test: `tests/excel-limits.test.ts`.
-- `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-defined-names.ts`, `src/gateway/xlsx-page-setup.ts`,
-  `src/gateway/xlsx-protection.ts`, `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-hyperlinks.ts`,
-  `src/gateway/xlsx-namespace.ts`: XML reader.
+- `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-gateway.ts` (`replaceSheetName`): ours run instead of
+  upstream's readers and writers of the sheet list, relationships and content types
+  (`src/glad/sheet-list.ts`, `src/glad/sheet-references.ts`; XML reader). A copied sheet takes its
+  names of its own along where the editor does not model them. Tests: `tests/sheet-list-ours.test.ts`,
+  `tests/workbook-parts.test.ts`, apps/sheets/tests/xlsx-sheets.test.ts, sheet-rename-references.test.ts
+  and workbook-xml-writers.test.ts.
+- `src/gateway/xlsx-hyperlinks.ts`, `src/gateway/xlsx-namespace.ts`, `src/gateway/xlsx-defined-names.ts`,
+  `src/gateway/xlsx-protection.ts`: ours run instead of upstream's writers (`src/glad/sheet-parts.ts`,
+  `src/glad/workbook-protection.ts`; XML reader): any prefix, strict files, names the editor does not model kept by their sheet. Tests:
+  `tests/sheet-list-ours.test.ts`, `tests/xml-attribute-edits.test.ts`,
+  apps/sheets/tests/scoped-names-save.test.ts and xlsx-prefixed-namespace.test.ts.
+- `src/gateway/xlsx-page-setup.ts`, `src/gateway/xlsx-table-add.ts`: XML reader.
 - `src/gateway/xlsx-notes.ts`: notes follow moved cells and keep their box, and their fonts until they
   are edited (`src/glad/move-notes.ts`), threads go or become notes before upstream's writer sees them
   (`src/glad/threads.ts`); the notes' own drawing beside a header's; strict files; XML reader. Test:

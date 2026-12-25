@@ -99,7 +99,7 @@ import {
   addWorksheetOverride,
   addWorksheetRelationship,
   applySheetPlanToWorkbookXml,
-  assertCloneableSheetScopedDefinedNames,
+  assertNoSheetScopedDefinedNames,
   buildWorksheetPartXml,
   chartReferencesSheet,
   classifyRemovedSheetRels,
@@ -118,6 +118,8 @@ import {
   worksheetReferencesSheet,
 } from './xlsx-sheets'
 import { pivotCacheReadsFromTable } from '../glad/pivot-sources'
+import * as sheetList from '../glad/sheet-list'
+import { GLAD } from '../glad/switch'
 import type { StructuralOp } from './xlsx-structure'
 import type { CfCellArea, CfKeptRule, CfWireRule } from './xlsx-cf'
 import {
@@ -189,7 +191,6 @@ import {
 } from './xlsx-structure'
 import { StylesheetEditor } from './xlsx-styles'
 
-import { spliceSpans } from '@gladoffice/ooxml-repair/opc'
 import { dropOldContent } from '@gladoffice/ooxml-repair/old-content'
 import { NonCanonicalPart } from '../glad/canonical-xml'
 import { dynamicArrayMetadata } from '../glad/dynamic-array-metadata'
@@ -1322,7 +1323,7 @@ export async function planCellEditsToXlsx(
           'cannot be saved.',
       )
     }
-    assertCloneableSheetScopedDefinedNames(await pkg.readText('xl/workbook.xml'), sourceSheetName)
+    assertNoSheetScopedDefinedNames(await pkg.readText('xl/workbook.xml'), sourceSheetName)
     let cloneXml = sanitizeClonedWorksheetXml(await pkg.readText(sourcePath))
     const parts = await cloneSheetParts(
       pkg,
@@ -2767,14 +2768,14 @@ function tablePartCounts(tableXml: string): {
 }
 
 function replaceSheetName(workbookXml: string, before: string, after: string): string {
+  if (GLAD) return sheetList.renameSheetElement(workbookXml, before, after)
   const element = findSheetElement(workbookXml, before)
   if (!element) throw new Error(`Sheet "${before}" was not found.`)
-  // the name in either quote, the element replaced by its span
   const renamedXml = element.xml.replace(
-    /(?:^|(?<=\s))name\s*=\s*(?:"[^"]*"|'[^']*')/,
-    () => `name="${escapeXmlAttribute(after)}"`,
+    /(\bname=")[^"]*(")/,
+    (_match, prefix: string, suffix: string) => `${prefix}${escapeXmlAttribute(after)}${suffix}`,
   )
-  return spliceSpans(workbookXml, [{ start: element.start, end: element.end, text: renamedXml }])
+  return workbookXml.replace(element.xml, () => renamedXml)
 }
 
 function patchCell(worksheetXml: string, address: string, cell: CellState): string {

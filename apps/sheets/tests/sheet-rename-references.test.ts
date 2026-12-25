@@ -6,10 +6,8 @@ import { describe, expect, it } from 'vitest'
 
 import { applyDvRules } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
 import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
-import {
-  renameSheetInFormula,
-  renameSheetInLinkTarget,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { renameSheetInFormula } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { renameSheetInLinkTarget } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { buildSatelliteSheetFixture } from './fixture-builder'
 import { dropChain, replaceIn, reshaped } from './helpers/reshaped-fixture'
 
