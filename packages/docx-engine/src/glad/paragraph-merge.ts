@@ -577,6 +577,8 @@ export function mergeParagraph(
     const from = wasOf.get(next)!
     const item = isOf.get(from)!
     const xml = from.xml === item.xml ? next.xml : item.xml
+    // the separate Word left out only pairs with the writer's: what stood round it may be gone
+    if (!xml && !next.path.some((frame) => frame.name === 'w:fldSimple')) return
     // a piece of a simple field writes nothing, so nothing goes round it
     out.push({ ...next, xml, path: next.xml ? pathBy(next, item, next, false).path : next.path })
   }

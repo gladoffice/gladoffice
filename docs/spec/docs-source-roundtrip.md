@@ -361,7 +361,9 @@ one; an unedited paragraph costs nothing.
   run in a run, fields begin and end as often as asked for, and the text and objects are the ones
   asked for. A merge that fails it is written as a whole.
 - **A check box or list form field** without a separate, as Word writes it, is read as one whose
-  result is empty, or the list's chosen entry, so its paragraph is merged as any other.
+  result is empty, or the list's chosen entry, so its paragraph is merged as any other. That separate only pairs the two and is never
+  written, nor what stood round it: `a tracked check box without a separate, accepted or rejected,
+keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
 - **The paragraph's own properties** are written as before, and only when they changed.
 - **When the original cannot be told piece by piece from the paragraph as opened** (an XML
   comment before its properties, `xml:space` on the part's root), or the edit cuts a
