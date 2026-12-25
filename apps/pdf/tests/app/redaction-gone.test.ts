@@ -9,8 +9,7 @@ import { buildClassicPdf, buildXrefStreamPdf, streamBody } from '../engine/text/
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
-import { readCanonicalPdf, type Value } from '@/engine/pdfdoc/compact';
-import { isText, readText } from '@/engine/pdfdoc/stringSecurity';
+import { readText } from '@/engine/pdfdoc/stringSecurity';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { encryptDocument } from '@/engine/pdfium/security';
 import { extractPageText } from '@/engine/pdfium/text';
@@ -30,28 +29,20 @@ async function everything(bytes: Uint8Array, password?: string): Promise<string>
     plain = doc.saveWithoutSecurity();
     doc.dispose();
   }
-  const pdf = readCanonicalPdf(plain);
-  const said: string[] = [];
-  const strings = (value: Value): void => {
-    if (value.kind === 'atom') said.push(isText(value) ? readText(value) : value.raw);
-    if (value.kind === 'array') value.items.forEach(strings);
-    if (value.kind === 'dict') value.pairs.forEach((pair) => strings(pair.value));
-  };
-  for (const num of pdf.numbers) {
-    const { value, stream } = pdf.object(num);
-    strings(value);
-    if (!stream) continue;
-    let data = Buffer.from(stream);
-    try {
-      data = inflateSync(data);
-    } catch {
-      // not compressed
-    }
-    const drawing = data.toString('latin1');
-    const shown = drawing.match(/\((?:\\.|[^\\)])*\)|<[\da-f\s]*>/gi) ?? [];
-    said.push(drawing, shown.map((raw) => readText({ kind: 'atom', raw })).join(''));
-  }
-  return said.join('\n');
+  // in turn what is outside the streams and what is in them; a save can pack its objects in streams
+  const parts = toLatin1(plain).split(/\bstream\r?\n([^]*?)endstream/);
+  return parts
+    .flatMap((part, i) => {
+      let data = part;
+      try {
+        if (i % 2) data = inflateSync(fromLatin1(part)).toString('latin1');
+      } catch {
+        // not compressed
+      }
+      const shown = data.match(/\((?:\\.|[^\\)])*\)|<[\da-f\s]*>/gi) ?? [];
+      return [data, shown.map((raw) => readText({ kind: 'atom', raw })).join('')];
+    })
+    .join('\n');
 }
 
 let state = 20261225;
