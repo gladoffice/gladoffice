@@ -557,6 +557,8 @@ export default {
   'io.svg.cssStripped':
     'Sono state rimosse le parti del foglio di stile caricate dall’esterno del file, come un font collegato.',
   'io.svg.scriptStripped': 'Script e gestori di eventi sono stati rimossi dal markup importato.',
+  'io.svg.outsideStripped':
+    'Sono state rimosse le parti del disegno caricate dall’esterno del file, come un’immagine indicata in uno stile.',
   'io.svg.nestedTooDeep':
     'Impossibile aprire questo disegno: i gruppi sono annidati su più di {levels} livelli. Separane alcuni nell’app con cui è stato creato.',
   'io.svg.linkedPictures':

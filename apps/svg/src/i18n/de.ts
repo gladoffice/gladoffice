@@ -560,6 +560,8 @@ export default {
     'Teile des Stylesheets, die von außerhalb der Datei geladen werden, etwa eine verknüpfte Schriftart, wurden entfernt.',
   'io.svg.scriptStripped':
     'Skripte und Ereignis-Handler wurden aus dem importierten Markup entfernt.',
+  'io.svg.outsideStripped':
+    'Teile der Zeichnung, die von außerhalb der Datei geladen werden, etwa ein in einem Stil angegebenes Bild, wurden entfernt.',
   'io.svg.nestedTooDeep':
     'Diese Zeichnung kann nicht geöffnet werden: Ihre Gruppen sind tiefer als {levels} Ebenen verschachtelt. Heben Sie in der App, in der sie erstellt wurde, einige Gruppierungen auf.',
   'io.svg.linkedPictures':

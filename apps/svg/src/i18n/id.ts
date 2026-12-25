@@ -552,6 +552,8 @@ export default {
   'io.svg.cssStripped':
     'Bagian stylesheet yang dimuat dari luar file, seperti font tertaut, telah dihapus.',
   'io.svg.scriptStripped': 'Skrip dan event handler dihapus dari markup yang diimpor.',
+  'io.svg.outsideStripped':
+    'Bagian gambar yang dimuat dari luar file, seperti file gambar yang disebut dalam gaya, telah dihapus.',
   'io.svg.nestedTooDeep':
     'Gambar ini tidak dapat dibuka: grupnya bertingkat lebih dari {levels} level. Pisahkan sebagian grup di aplikasi tempat gambar ini dibuat.',
   'io.svg.linkedPictures':
