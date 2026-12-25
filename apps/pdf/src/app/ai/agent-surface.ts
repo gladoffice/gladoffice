@@ -407,6 +407,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     let committed = 0;
     const guard: DocumentOpGuard & { assertCurrent(): void } = {
       assertCurrent,
+      signal: run.signal,
       run: run.id,
       commit: run.commit,
       onCommitted: () => {

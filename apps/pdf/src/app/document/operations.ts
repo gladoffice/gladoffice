@@ -8,10 +8,12 @@ import { finishEdit } from '../../engine/pdfdoc/finish-save';
 import { createGridSplit, type GridCount } from '../../engine/pdfdoc/page-tools-grid';
 import type { NupOptions } from '../../engine/pdfdoc/page-tools-layout';
 import { createNup } from '../../engine/pdfdoc/page-tools-nup';
+import type { RedactedTexts, RedactionTarget } from '../../engine/pdfdoc/page-tools-redaction';
 import { scalePagesToPaper } from '../../engine/pdfdoc/page-tools-size';
 import { movePages, reorderPages } from '../../engine/pdfdoc/reorder';
 import { PdfDocument } from '../../engine/pdfium/document';
 import { flattenForms } from '../../engine/pdfium/forms';
+import type { Rect } from '../../engine/pdfium/links';
 import {
   clearCropBox,
   cropPages,
@@ -21,15 +23,17 @@ import {
   rotatePages,
   splitByRanges,
 } from '../../engine/pdfium/pages';
+import { applyRedactions, markAreaRedaction, redactedText } from '../../engine/pdfium/redact';
 import { drawUndrawnText } from '../../engine/pdfium/undrawn-text';
+import { encodeJpegInBrowser as encodeJpeg } from '../../engine/text/util/jpegEncoder';
 import { insertPieces } from '../add-files/pieces';
 import { rawDocument } from './saveDocument';
 
-type Operation<Args extends unknown[]> = (
+type Operation<Args extends unknown[], Result = Uint8Array> = (
   bytes: Uint8Array,
   password: string | undefined,
   ...args: Args
-) => Promise<Uint8Array>;
+) => Promise<Result>;
 
 const onDocument =
   <Args extends unknown[]>(change: (doc: PdfDocument, ...args: Args) => unknown): Operation<Args> =>
@@ -80,6 +84,33 @@ const extract: Operation<[ranges: number[][], names?: string[]]> = async (
   return zipSync(entries, { level: 0 });
 };
 
+/** Applies the marks, after marking `areas`: on a document of its own, so none is half redacted. */
+const redact: Operation<
+  [rasterizePages: boolean, areas: { index: number; rect: Rect }[]],
+  RedactedTexts
+> = async (bytes, password, rasterizePages, areas) => {
+  const doc = await PdfDocument.open(bytes, password);
+  try {
+    for (const { index, rect } of areas) markAreaRedaction(doc, index, rect);
+    const terms = [...redactedText(doc)];
+    const applied = await applyRedactions(doc, { rasterizePages, encodeJpeg });
+    const { pictures, removed } = applied;
+    return { bytes: applied.pages.length ? doc.save() : bytes, pictures, removed, terms };
+  } finally {
+    doc.dispose();
+  }
+};
+
+/** The assistant's; its code is not in the opening. */
+const redactTexts: Operation<[targets: RedactionTarget[]], RedactedTexts> = async (
+  bytes,
+  password,
+  targets,
+) => {
+  const { redactExactTexts } = await import('../../engine/pdfdoc/page-tools-redaction');
+  return redactExactTexts(bytes, targets, password, encodeJpeg);
+};
+
 const operations = {
   rotate: onDocument(rotatePages),
   delete: onDocument(deletePages),
@@ -95,11 +126,16 @@ const operations = {
     createNup(bytes, options, password, signal),
   splitGrid: (bytes, password, count: GridCount, signal?: AbortSignal) =>
     createGridSplit(bytes, count, password, signal),
-} satisfies Record<string, Operation<never[]>>;
+  redact,
+  redactTexts,
+} satisfies Record<string, Operation<never[], Uint8Array | RedactedTexts>>;
 
 export type OperationName = keyof typeof operations;
 export type OperationArgs<Name extends OperationName> =
   Parameters<(typeof operations)[Name]> extends [unknown, unknown, ...infer Args] ? Args : never;
+export type OperationResult<Name extends OperationName> = Awaited<
+  ReturnType<(typeof operations)[Name]>
+>;
 
 export interface OperationCall {
   name: OperationName;
@@ -108,5 +144,14 @@ export interface OperationCall {
   args: unknown[];
 }
 
-export const operate = ({ name, bytes, password, args }: OperationCall): Promise<Uint8Array> =>
-  (operations[name] as unknown as Operation<unknown[]>)(bytes, password, ...args);
+export const operate = <Name extends OperationName>({
+  name,
+  bytes,
+  password,
+  args,
+}: OperationCall & { name: Name }): Promise<OperationResult<Name>> =>
+  (operations[name] as unknown as Operation<unknown[], OperationResult<Name>>)(
+    bytes,
+    password,
+    ...args,
+  );

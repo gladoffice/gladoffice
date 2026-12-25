@@ -4,15 +4,24 @@ import { isStaleChunkError } from '@gladoffice/platform/stale-chunk';
 import { openDocumentWorker, restartDocumentWorker } from '@/app/render/pageMirror';
 import { isPdfError } from '@/engine/errors';
 import { SMALL } from './finishedSave';
-import { operate, type OperationArgs, type OperationName } from './operations';
+import {
+  operate,
+  type OperationArgs,
+  type OperationName,
+  type OperationResult,
+} from './operations';
 
 const MINUTE = 60_000;
+/** Those that can take minutes, whatever the size of the file. */
+const LONG: readonly OperationName[] = ['nup', 'splitGrid', 'redact', 'redactTexts'];
+/** Those whose work the size of the document does not tell. */
+const ANY_SIZE: readonly OperationName[] = ['insert', 'replace', 'redact', 'redactTexts'];
 
 /**
  * An operation of `operations.ts`: in the PDFium worker when the file is large, on the page when it
- * is small or the worker fails or gives no answer. N-up and the grid split can take minutes: they
+ * is small or the worker fails or gives no answer. Those that can take minutes (`LONG`)
  * have longer, and once a worker runs they are never done on the page, which they would freeze: a
- * dead worker makes way for a new one. `signal` ends those two at once.
+ * dead worker makes way for a new one. `signal` ends those at once.
  */
 export async function runOperation<Name extends OperationName>(
   name: Name,
@@ -21,10 +30,9 @@ export async function runOperation<Name extends OperationName>(
   args: OperationArgs<Name>,
   assertCurrent: () => void,
   signal?: AbortSignal,
-): Promise<Uint8Array> {
-  const long = name === 'nup' || name === 'splitGrid';
-  // what is inserted can be large where the document is not
-  const small = bytes.length < SMALL && name !== 'insert' && name !== 'replace';
+): Promise<OperationResult<Name>> {
+  const long = LONG.includes(name);
+  const small = bytes.length < SMALL && !ANY_SIZE.includes(name);
   const shared = small ? null : await openDocumentWorker(long);
   assertCurrent();
   if (shared) {
@@ -41,11 +49,13 @@ export async function runOperation<Name extends OperationName>(
     );
     signal?.addEventListener('abort', restartDocumentWorker, { once: true });
     try {
-      const after = await worker.call<Uint8Array>(
+      const after = await worker.call<OperationResult<Name>>(
         { type: 'run', name, bytes: copy, password, args },
         [copy.buffer],
       );
-      return sameBytes(bytes, after) ? bytes : after;
+      return after instanceof Uint8Array && sameBytes(bytes, after)
+        ? (bytes as OperationResult<Name>)
+        : after;
     } catch (error) {
       // before the check, which throws when the document changed; a worker started since is kept
       if (!worker.alive && (long || isStaleChunkError(error))) void openDocumentWorker(true);

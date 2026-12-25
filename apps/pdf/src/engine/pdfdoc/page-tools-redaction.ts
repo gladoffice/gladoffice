@@ -43,7 +43,8 @@ function visibleText(doc: PdfDocument, pageIndex: number, refuse: (message: stri
 /** What is to go from the page at `index`: one unique occurrence of a text, or all in an area. */
 export type RedactionTarget = { index: number } & ({ find: string } | { area: Rect });
 
-interface RedactedTexts {
+/** `pictures` are zero-based pages; `terms` are looked for elsewhere in the result. */
+export interface RedactedTexts {
   bytes: Uint8Array;
   pictures: number[];
   removed: (string | number)[];

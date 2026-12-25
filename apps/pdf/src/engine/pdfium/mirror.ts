@@ -11,6 +11,7 @@ import { renderPage, type RenderedBitmap } from './render';
 import { searchPage, type SearchHit } from './textsel';
 import { rasterizeForOcr, type OcrRaster } from '../ocr/raster';
 import type { OperationCall } from '../../app/document/operations';
+import type { RedactedTexts } from '../pdfdoc/page-tools-redaction';
 
 export interface SearchOptions {
   matchCase?: boolean;
@@ -39,7 +40,8 @@ export type MirrorRequest =
   | { type: 'ocrRaster'; slot: string; page: number; dpi: number; rotation: Rotation }
   | ({ type: 'run' } & OperationCall);
 
-export type MirrorResult = null | RenderedBitmap | SearchHit[] | OcrRaster | Uint8Array;
+export type MirrorResult =
+  null | RenderedBitmap | SearchHit[] | OcrRaster | Uint8Array | RedactedTexts;
 
 interface MirrorReply {
   value: MirrorResult;
@@ -105,8 +107,9 @@ export function createMirror(): {
         }
         case 'run': {
           const { operate } = await import('../../app/document/operations');
-          const bytes = await operate(request);
-          return { value: bytes, transfer: [bytes.buffer as ArrayBuffer] };
+          const value = await operate(request);
+          const { buffer } = value instanceof Uint8Array ? value : value.bytes;
+          return { value, transfer: [buffer as ArrayBuffer] };
         }
       }
     },

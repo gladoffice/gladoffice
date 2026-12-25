@@ -154,8 +154,7 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     instance. What follows, our own additions and taking out what was deleted, is bytes and
     plain data in, bytes out (`finish-save.ts`), and runs in a worker without PDFium for a Save, a
     recovery copy, an edit-mode save and an operation of 512 KB or more
-    (`app/document/finishedSave.ts`). Apply redactions still finishes its save on the page. The
-    bytes are moved, so at 300 MB the worker holds what PDFium wrote and the result, and the page
+    (`app/document/finishedSave.ts`). The bytes are moved, so at 300 MB the worker holds what PDFium wrote and the result, and the page
     no further copy.
     - The document and its revision are read in one step; an edit made while the worker
       finishes is a later revision, and an operation or undo it overtakes gives way to it.
@@ -201,7 +200,8 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     with Reverse, Crop, Paper size, Duplicate, Flatten forms, Extract, Split, N-up and the grid split
     run whole in the PDFium worker for a document of 512 KB or more, and Insert from files and
     Replace for any, as what is
-    inserted can be large: bytes, password and plain arguments in, finished bytes out. The page
+    inserted can be large, and every redaction (Apply redactions, the assistant's area and text
+    redaction), as a page of 4,400 tiny pictures in a file of 254 KB takes PDFium 14 s: bytes, password and plain arguments in, finished bytes out. The page
     copies the document's bytes for it and opens the result; several files (Split) come as one ZIP.
     The worker and the page run the same
     function, so the bytes are the same, but for what every write makes anew: half of the file ID,
@@ -230,14 +230,20 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       out: that ends every operation with its message. A worker that fails
       or gives no answer for 60 s leaves the operation to the page, which then draws and works alone
       until the file is closed.
-    - N-up and the grid split have 5 minutes and Cancel. After the limit, an error in the worker or
+    - N-up, the grid split and the redactions have 5 minutes and Cancel. After the limit, an error in the worker or
       its death they end with a message and are not begun on the page, which they would freeze; nor
       is the next one. A new worker takes the place of one that Cancel, the limit or a failure
       ended, also when another operation lost it or the document changed meanwhile. A worker that could not load the code of the
       operations, as when the connection was gone, is replaced after any operation: a worker keeps
       a failed `import()` failed for as long as it lives. The page does them only where no worker's script
-      can run at all, and for a document under 512 KB. The assistant's run the same way, under the
+      can run at all, and N-up and the grid split for a document under 512 KB. The assistant's run the same way, under the
       same overlay, and end with its Stop.
+    - A redaction works on a document of its own and hands over its finished save or nothing: ended by
+      Cancel, the limit, a refusal or the worker's death, the open document keeps its marks and all
+      its content, and there is no step to undo. With the bytes come the pages that became pictures,
+      the fields and notes that went and the redacted words, which the page then looks for elsewhere
+      in the result (What redaction and Remove metadata take out). The JPEG of a marked scan is made
+      by the browser's `OffscreenCanvas`, the same encoder on the page and in the worker.
     - Memory for a 300 MB file: the worker's PDFium grows from 353 MB to 972 MB for Rotate, and to
       1.5 GB for every page duplicated and as large a file inserted, as it holds the copy it draws,
       the operation's and what it writes; the page's stays at 880 MB, where Rotate done there took
@@ -322,7 +328,13 @@ N-up runs in the worker under the overlay, and Stop ends it at once`, `an operat
 operation lost one`, `a worker that could not load the code of the operations is replaced for the
 next one`, `N-up is done on the page where a worker is refused` (or fails before its script
     runs), `a worker that dies in N-up as the document changes is replaced, so later operations have
-one`; `the next version of a file of 100 MB or more gets a new worker, which draws it`
+one`; of the redactions (`tests/app/redaction-worker.test.ts`): `redact ends with a message when its worker
+dies, is short of memory or says nothing for five minutes, and leaves the document as it was` and
+    `Cancel ends redact at once and changes nothing` (both for `redactTexts` too), `the assistant's redaction in
+the worker has the bytes of the page, words its refusals and ends with its Stop`, `a JPEG is made where there is
+no document, as in the worker`; `redaction-gone.test.ts` and `redaction-remainder.test.ts` redact each of their
+    files in the worker and on the page and compare the bytes; `Apply redactions runs in the PDFium worker and stores a
+photo as a JPEG` (`e2e/web/pdf-page-tools.spec.ts`); `the next version of a file of 100 MB or more gets a new worker, which draws it`
     (`tests/app/page-mirror.test.ts`); `PDF operations on a large document run in the PDFium worker`
     (`e2e/web/pdf-page-tools.spec.ts`); `a file with a 20 MB attachment, reordered twice and saved,
 grows by the change only`, `a PDF attached uncompressed takes no page from a file with a table that is

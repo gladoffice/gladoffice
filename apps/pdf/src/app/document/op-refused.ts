@@ -25,6 +25,8 @@ export interface DocumentOpCommit {
 export interface DocumentOpGuard {
   /** Recheck the captured target, cancellation and current permission before commit. */
   assertCurrent?: () => void;
+  /** Ends a redaction at once, as its Cancel does. */
+  signal?: AbortSignal;
   /** Synchronous acknowledgement after the bytes, history and dirty state are installed. */
   onCommitted?: (commit: DocumentOpCommit) => void;
   /** Tags the undo entry with the AI run that made this edit. */
