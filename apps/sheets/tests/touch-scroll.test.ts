@@ -233,26 +233,39 @@ describe('a finger on the grid', () => {
     expect(got).toEqual(['pointerdown 100,300', 'pointerup 100,300'])
   })
 
-  it('a finger passing over a picture scrolls; once the picture is selected it moves', () => {
+  it('a finger passing over a picture scrolls, a tap selects it, and it hears of neither', () => {
     const picture = host.appendChild(document.createElement('div'))
     picture.className = 'shape-editable'
-    const down = vi.fn()
-    picture.addEventListener('pointerdown', down)
-    const drag = () => {
-      send('pointerdown', 100, 300, {}, picture)
-      send('pointermove', 100, 200, {}, picture)
-      send('pointerup', 100, 200, {}, picture)
-    }
-    drag()
-    expect(down).not.toHaveBeenCalled()
-    expect(executeCommand).toHaveBeenCalledTimes(1)
+    picture.tabIndex = 0
+    const heard = vi.fn()
+    for (const type of ['pointerdown', 'pointermove', 'pointerup'])
+      picture.addEventListener(type, heard)
+    // the grid has captured the finger: what follows the press comes to it
     send('pointerdown', 100, 300, {}, picture)
-    send('pointerup', 100, 300, {}, picture)
-    expect(down).toHaveBeenCalledTimes(1)
-    picture.classList.add('selected')
-    drag()
-    expect(down).toHaveBeenCalledTimes(2)
+    expect(host.setPointerCapture).toHaveBeenCalledWith(1)
+    vi.advanceTimersByTime(600)
+    send('pointermove', 100, 200, {}, host)
+    send('pointerup', 100, 200, {}, host)
     expect(executeCommand).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).not.toBe(picture)
+    send('pointerdown', 100, 300, {}, picture)
+    send('pointerup', 100, 300, {}, host)
+    expect(document.activeElement).toBe(picture)
+    expect(heard).not.toHaveBeenCalled()
+  })
+
+  it('a selected picture has its fingers to itself', () => {
+    const picture = host.appendChild(document.createElement('div'))
+    picture.className = 'shape-editable selected'
+    const heard = vi.fn()
+    for (const type of ['pointerdown', 'pointermove', 'pointerup'])
+      picture.addEventListener(type, heard)
+    send('pointerdown', 100, 300, {}, picture)
+    send('pointermove', 100, 200, {}, picture)
+    send('pointerup', 100, 200, {}, picture)
+    expect(heard).toHaveBeenCalledTimes(3)
+    expect(host.setPointerCapture).not.toHaveBeenCalled()
+    expect(executeCommand).not.toHaveBeenCalled()
   })
 
   it('a picture drawn anew under a finger keeps no finger: the scroll and the next tap go on', () => {
@@ -267,17 +280,6 @@ describe('a finger on the grid', () => {
     send('pointerdown', 50, 60)
     send('pointerup', 50, 60)
     expect(got).toEqual(['pointerdown 50,60', 'pointerup 50,60'])
-  })
-
-  it('a tap on a picture reaches it whole, though the lift comes to the grid around it', () => {
-    const picture = host.appendChild(document.createElement('div'))
-    picture.className = 'shape-editable'
-    const heard: string[] = []
-    for (const type of ['pointerdown', 'pointerup'])
-      picture.addEventListener(type, () => heard.push(type))
-    send('pointerdown', 100, 300, {}, picture)
-    send('pointerup', 100, 300, {}, host)
-    expect(heard).toEqual(['pointerdown', 'pointerup'])
   })
 
   it('a press on a picture never means the fill handle, wherever in the picture it is', () => {

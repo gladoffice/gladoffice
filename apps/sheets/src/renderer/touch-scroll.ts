@@ -12,6 +12,8 @@ const HEADER = /^__Spreadsheet(Row|Column)Header__$/
 const TAB = '[data-u-comp="slide-tab-item"]'
 /** a picture, a shape or a chart: until it is selected, a finger passing over it scrolls */
 const UNSELECTED_OBJECT = '.shape-editable:not(.selected)'
+const objectAt = (down: PointerEvent) =>
+  (down.target as Element).closest<HTMLElement>(UNSELECTED_OBJECT)
 const MOVED = 10
 
 const keyAt = (scene: Scene, x: number, y: number): string => {
@@ -44,7 +46,7 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
     return render && { render, canvas: render.engine.getCanvasElement() }
   }
 
-  /** Univer, or a picture, gets an event of the finger's at `down`, `dx` and `dy` beside it */
+  /** Univer gets an event of the finger's at `down`, `dx` and `dy` beside it */
   const send = (down: PointerEvent, type: string, button = down.button, dx = 0, dy = 0) => {
     const { pointerId, pointerType, isPrimary, clientX, clientY } = down
     handingOn = true
@@ -64,16 +66,18 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
     handingOn = false
   }
 
-  /** the press goes on, and what still comes of it */
+  /** the press goes on, and what still comes of it; a picture is selected as its click does */
   const handOn = (dx = 0, dy = 0) => {
     const { down } = press!
     press = null
-    send(down, 'pointerdown', 0, dx, dy)
+    const object = objectAt(down)
+    if (object) object.focus({ preventScroll: true })
+    else send(down, 'pointerdown', 0, dx, dy)
   }
 
   /** the way from a press to the fill handle, if a finger may have meant it */
   const toFillHandle = ({ down, scene }: NonNullable<typeof press>) => {
-    if (down.target !== grid()?.canvas) return null
+    if (objectAt(down)) return null
     for (const reach of [4, 8, 12])
       for (const dx of [-reach, 0, reach])
         for (const dy of [-reach, 0, reach])
@@ -102,6 +106,7 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
     endHold()
     if (host.classList.contains('sheet-shape-drawing')) return
     const target = event.target as Element
+    const object = objectAt(event)
     const { render, canvas } = grid() ?? {}
     const key = render && target === canvas ? keyAt(render.scene, event.offsetX, event.offsetY) : ''
     const hold = () => (held = event)
@@ -111,19 +116,15 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
       endHold = longPress(event, hold)
       // Univer shows the grip at an edge to a pointer that hovers there, which a finger never does
       send(event, 'pointermove')
-    } else if (
-      render &&
-      (key === render.mainComponent?.oKey ||
-        SELECTION.test(key) ||
-        target.closest(UNSELECTED_OBJECT))
-    ) {
+    } else if (render && (key === render.mainComponent?.oKey || SELECTION.test(key) || object)) {
       // a scroll draws the pictures anew, and one gone from under the finger would take its drag along
-      if (target !== canvas) host.setPointerCapture(event.pointerId)
+      if (object) host.setPointerCapture(event.pointerId)
+      else
+        endHold = longPress(event, () => {
+          held = event
+          handOn()
+        })
       press = { down: event, scene: render.scene, x: event.clientX, y: event.clientY, moved: false }
-      endHold = longPress(event, () => {
-        if (target === canvas) held = event
-        handOn()
-      })
     }
     if (press || onHeader)
       selected = [...injector.get(SheetsSelectionsService).getCurrentSelections()]
@@ -163,13 +164,8 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
             offsetY: dy / press.scene.scaleY,
           })
         }
-      } else if (event.type === 'pointerup' && !press.moved) {
-        const { down } = press
-        handOn()
-        // the lift itself comes to the host, which has captured it
-        if (event.target === host) send(down, 'pointerup')
-        return
-      } else press = null
+      } else if (event.type === 'pointerup' && !press.moved) return handOn()
+      else press = null
     }
     event.stopPropagation()
   }
@@ -178,7 +174,7 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
   const onMenu = () => {
     if (handingOn) return
     if (press && !press.moved) {
-      held = press.down
+      if (!objectAt(press.down)) held = press.down
       handOn()
     } else if (onHeader) held = onHeader
   }

@@ -191,3 +191,20 @@ test('Sheets: a finger scrolls from a picture, again and again, and a tap still 
   await page.touchscreen.tap(cell.x, cell.y)
   await expect.poll(() => selection(frame)).toBe('D12')
 })
+
+test('Sheets: a tap on a picture selects it, and a mouse passing over it then drags nothing', async ({
+  page,
+}) => {
+  const { frame } = await touchSheet(page, PICTURES)
+  const picture = frame.locator('.shape-editable').first()
+  // while a scroll draws the picture anew it has no box
+  let box: Awaited<ReturnType<typeof picture.boundingBox>> = null
+  await expect.poll(async () => (box = await picture.boundingBox())).not.toBeNull()
+  const [x, y] = [box!.x + box!.width / 2, box!.y + box!.height / 2]
+  await page.touchscreen.tap(x, y)
+  await expect(frame.locator('.shape-editable.selected')).toHaveCount(1)
+  await page.mouse.move(x, y)
+  await page.mouse.move(x + 30, y + 20, { steps: 4 })
+  await expect(frame.locator('.shape-drag-ghost')).toHaveCount(0)
+  await expect(picture).toBeVisible()
+})

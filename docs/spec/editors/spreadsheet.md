@@ -2700,8 +2700,9 @@ not scroll the grid; at the edge it does`.
   there, with the same selection. The scroll bars and the headers keep their own drags, and a mouse
   and a pen work as before. A finger is wider than a pointer: it takes the fill handle from 12 px
   around it, and a header's edge shows its grip as the finger comes down. A picture, a shape or a
-  chart moves with a finger only once it is selected; until then a drag over it scrolls,
-  although the scroll draws it anew. The open sheet's tab, held,
+  chart moves with a finger only once it is selected; until then the grid has
+  the finger, although the scroll draws the picture anew: a drag scrolls, a tap selects. The open
+  sheet's tab, held,
   follows a finger to its new place. Scrolling does not glide on after the finger lifts, and two fingers do not zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
 one-finger drag scrolls the grid and selects nothing`, `a tap reaches Univer as one press
 where the finger came down`, `a finger held still selects as it moves on`, `Android's own long
@@ -2711,13 +2712,14 @@ a mouse and a pen keep their drags`, `a finger held still and lifted opens the m
 was on stays selected`, `a finger held still on a sheet tab opens its menu, which an iPhone does not
 ask for`, `a finger on a header hovers first, which is when Univer shows the grip of an edge`, `a
 drag from beside the fill handle fills, and a tap there is the cell's`, `a finger passing over a
-picture scrolls; once the picture is selected it moves`, `a picture drawn anew under a finger
-keeps no finger: the scroll and the next tap go on`, `a tap on a picture reaches it whole, though the
-lift comes to the grid around it`, `a press on a picture never means the fill
+picture scrolls, a tap selects it, and it hears of neither`, `a selected picture has its fingers to
+itself`, `a picture drawn anew under a finger
+keeps no finger: the scroll and the next tap go on`, `a press on a picture never means the fill
 handle, wherever in the picture it is`; E2E (`e2e/web/phone-touch.spec.ts`)
   `Sheets: a finger scrolls the grid, and a tap selects a cell`, `Sheets: a finger held still opens
 the menu of the cells`, `Sheets: a finger widens a column by its edge`, `Sheets: a finger scrolls
-from a picture, again and again, and a tap still selects a cell`.
+from a picture, again and again, and a tap still selects a cell`, `Sheets: a tap on a picture selects
+it, and a mouse passing over it then drags nothing`.
 - **Floating panels.** The chart Format pane and Select Data, Find and Replace, the
   slicer and timeline panels, and the Watch Window are Svelte too
   (`src/chrome/panels/`). They render after the frame's `<main>`, where the React
