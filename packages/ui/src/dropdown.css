@@ -45,6 +45,12 @@
   white-space: nowrap;
 }
 
+/* a flex box cuts its text without an ellipsis; a value drawn as an element stays one */
+.gs-dd-value:not(:has(> *)) {
+  display: block;
+  text-overflow: ellipsis;
+}
+
 .gs-dd-caret {
   flex-shrink: 0;
   display: flex;

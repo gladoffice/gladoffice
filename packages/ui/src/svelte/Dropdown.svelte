@@ -117,7 +117,7 @@
       if (!wrap?.contains(event.relatedTarget as Node | null)) open = false
     }}
   >
-    <span class="gs-dd-value">{current ? current.label : value}</span>
+    <span class="gs-dd-value" title={current?.label}>{current ? current.label : value}</span>
     <span class="gs-dd-caret" aria-hidden="true">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
         <path
