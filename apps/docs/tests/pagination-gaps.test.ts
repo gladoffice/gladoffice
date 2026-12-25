@@ -115,7 +115,6 @@ describe('in-row table cut decorations', () => {
           value: kind === 'header' ? { text: 'Page header' } : null,
           owner: 0,
         }),
-        hfSections: [],
         mirrorMargins: false,
         pageFootnotesOf: () => [],
         pendingWatermarkImage: null,

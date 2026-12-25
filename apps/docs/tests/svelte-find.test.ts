@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { SectionInfo } from '@gladoffice/docx-engine'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { mount, unmount, flushSync, tick, type ComponentProps } from 'svelte'
 import { Editor, type JSONContent } from '@tiptap/core'
@@ -262,12 +263,13 @@ it('Docs Svelte Find routes every Go To target and relative movement', async () 
   const blocks = [...ui.editor.view.dom.children].map((el, i) => ({
     el: el as HTMLElement,
     docxIndex: i,
+    section: i < 5 ? 0 : 1,
     top: i * 30,
     height: 30,
   }))
   ui.props.layout = () => ({
     blocks,
-    sections: [{ firstBlockIndex: 0 }, { firstBlockIndex: 5 }],
+    sections: [{} as SectionInfo, {} as SectionInfo],
     slices: [
       { start: 0, end: 150, section: 0 },
       { start: 150, end: 180, section: 0 },

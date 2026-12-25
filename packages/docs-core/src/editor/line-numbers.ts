@@ -274,7 +274,9 @@ export function syncPreviewLineNumbers(
     return
   }
   const sectionOfIdx = (idx: number, fallback: number) => {
-    const i = sections.findIndex((s) => idx >= s.firstBlockIndex && idx <= s.lastBlockIndex)
+    // the blocks of a new section keep the numbers they have in the file
+    if (sections[fallback]?.pendingBreak) return fallback
+    const i = sections.findIndex((s) => idx <= s.lastBlockIndex)
     return i >= 0 ? i : fallback
   }
   const lines: PreviewLine[] = []

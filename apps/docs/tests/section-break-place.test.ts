@@ -80,10 +80,8 @@ it('a selection made backwards over two sections breaks the one it ends in', asy
   expect(xml).toContain('w:orient="landscape"')
 })
 
-it('the status line says when the pages show the new section', async () => {
+it('the status line says what was inserted', async () => {
   const opened = await fixture()
   breakAt(opened, 'Beta', 0)
-  expect(opened.controller.status).toBe(
-    'Section break inserted (Next Page); the pages show it after you save the file and open it again',
-  )
+  expect(opened.controller.status).toBe('Section break inserted (Next Page)')
 })

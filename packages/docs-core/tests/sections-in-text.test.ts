@@ -108,3 +108,16 @@ it('a copied section break is listed as often as the saved file has it', async (
   expect(list()).toHaveLength(count)
   expect(await agrees()).toBe(count)
 })
+
+it('a document that is still coming in has all its sections, the missing ones at its end', async () => {
+  const { editor, parsed, saved, endOf, posOf } = await open()
+  editor.view.dispatch(editor.state.tr.delete(posOf(endOf(1) + 2), editor.state.doc.content.size))
+  const names = (opening: boolean) =>
+    sectionsInText(editor.state.doc, saved, parsed, undefined, opening).map(
+      ({ info }) => info.lastBlockIndex,
+    )
+  expect(names(true)).toEqual(saved.map((s) => s.lastBlockIndex))
+  expect(names(false)).toHaveLength(3)
+  const list = sectionsInText(editor.state.doc, saved, parsed, undefined, true)
+  expect(sectionAt(list, endOf(1) + 1)).toBe(2)
+})

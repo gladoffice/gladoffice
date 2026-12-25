@@ -19,7 +19,11 @@ function noteRefsOf({ runs = [], table }: Pick<Block, 'runs' | 'table'>) {
   return all.flatMap(({ noteRef }) => noteRef ?? [])
 }
 
-export function createNoteMarks(editor: Editor, readBlocks: () => Map<number, Block>) {
+export function createNoteMarks(
+  editor: Editor,
+  readBlocks: () => Map<number, Block>,
+  sections: { textSections: () => object; sectionEnds: () => ReadonlySet<Node | null> },
+) {
   let inText: { doc: PmNode; read: Map<number, Block>; marks: Map<string, PmNode | null> } | null =
     null
   /** the notes marked in the text, in its order: their marks, null for one in a kept block */
@@ -41,27 +45,29 @@ export function createNoteMarks(editor: Editor, readBlocks: () => Map<number, Bl
     return marks
   }
 
-  let drawn: { doc: PmNode; blocks: Map<Element, { index: number; notes: string[] }> } | null = null
-  /** the footnotes a block draws, and its number in the file: a new block's is that of the one
-   *  before it. One search serves all blocks, as thousands ask after each keystroke. */
+  let drawn: { list: object; blocks: Map<Element, { section: number; notes: string[] }> } | null =
+    null
+  /** the footnotes a block draws, and its section. One search serves all blocks, as thousands
+   *  ask after each keystroke. */
   const drawnBlock = (el: HTMLElement) => {
-    const { doc } = editor.state
+    // anew for each state of the text
+    const list = sections.textSections()
     // an element the editor made anew for the same text is not among them yet
-    if (drawn?.doc !== doc || !drawn.blocks.has(el)) {
+    if (drawn?.list !== list || !drawn.blocks.has(el)) {
       const blocks: NonNullable<typeof drawn>['blocks'] = new Map()
-      let index = 0
+      const ends = sections.sectionEnds()
+      let section = 0
       let block: Element | null = el.parentElement?.firstElementChild ?? el
       for (; block; block = block.nextElementSibling) {
-        // empty on a kept block that is new
-        index = Number(block.getAttribute('data-idx') || index)
-        blocks.set(block, { index, notes: [] })
+        blocks.set(block, { section, notes: [] })
+        if (ends.has(block)) section++
       }
       for (const mark of footnoteMarks(el.parentElement ?? el)) {
         let around: Element | null = mark
         while (around && !blocks.has(around)) around = around.parentElement
         if (around) blocks.get(around)!.notes.push(mark.dataset.noteRef!)
       }
-      drawn = { doc, blocks }
+      drawn = { list, blocks }
     }
     return drawn.blocks.get(el)!
   }
@@ -76,8 +82,7 @@ export function createNoteMarks(editor: Editor, readBlocks: () => Map<number, Bl
     )
   }
 
-  const readIndexOf = (docxIndex: number | undefined, el: HTMLElement | undefined): number =>
-    docxIndex ?? (el ? drawnBlock(el).index : 0)
+  const sectionOf = (el: HTMLElement | undefined) => (el ? drawnBlock(el).section : 0)
 
-  return { marked, footnoteIdsOf, readIndexOf }
+  return { marked, footnoteIdsOf, sectionOf }
 }

@@ -42,7 +42,7 @@ export interface PaginationContext {
   viewMode: ViewMode
   hasVertical: boolean
   measureSingleFlow: <T>(pm: HTMLElement, fn: () => T) => T
-  delSectBreaks: Set<number> | undefined
+  sectionEnds: (count: number) => ReadonlySet<Node | null>
   endnoteItems: PageNoteItem[]
   hfHeightsOf: (secs: SectionInfo[]) => SectionHfHeights[]
   colGeomsFor: (geoms: SectionGeom[], sections: SectionInfo[]) => SectionGeom[]
@@ -53,7 +53,6 @@ export interface PaginationContext {
   dirtyRef: Ref<boolean>
   readMode: boolean
   pageFootnotesOf: (blocks: BlockBox[], slices: PageSlice[]) => PageNoteItem[][]
-  hfSections: SectionInfo[]
   hfResolveAt: (
     si: number,
     kind: 'header' | 'footer',

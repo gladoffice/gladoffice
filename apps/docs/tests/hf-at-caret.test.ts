@@ -22,7 +22,7 @@ type Controller = Awaited<ReturnType<typeof fixture>>['controller']
 async function sections(at: number) {
   const opened = await fixture('09-sections-orientation.docx')
   const { controller: c } = opened
-  const infos = readSections(c.doc!.parsed)
+  const infos = c.sections
   expect(infos).toHaveLength(6)
   const first = infos[at]!.firstBlockIndex
   c.editor.state.doc.forEach((node, pos) => {

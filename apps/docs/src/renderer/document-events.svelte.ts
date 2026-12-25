@@ -279,7 +279,8 @@ export function createDocumentEvents(
     const pageIdx = Number(el.dataset.hfPageIdx ?? 0)
     const page = el.dataset.hfPage ?? '1'
     const resolved = hf.hfResolveAt(si, kind, variant)
-    const end = hf.hfSections[si]?.lastBlockIndex
+    const place = () => [hf.hfSections.length, hf.hfSections[si]?.lastBlockIndex].join()
+    const opened = place()
     const value = resolved.value ?? { text: '' }
     let host = el
     let saved = Array.from(el.childNodes)
@@ -294,7 +295,7 @@ export function createDocumentEvents(
       onCommit: (next) => {
         committed = true
         // the assistant may have made a break above since the editor opened
-        if (hf.hfSections[si]?.lastBlockIndex !== end) return
+        if (place() !== opened) return
         // the ribbon may have unlinked the section since then
         commitHfAtRef.current(si, kind, variant, next, resolved.owner)
       },
@@ -343,7 +344,7 @@ export function createDocumentEvents(
   }
 
   const firstPageNoText = $derived(
-    formatPageNumber(st.sections[0]?.pageNumberStart ?? 1, st.sections[0]?.pageNumberFmt),
+    formatPageNumber(hf.hfSections[0]?.pageNumberStart ?? 1, hf.hfSections[0]?.pageNumberFmt),
   )
 
   const lastPageNoText = $derived(st.lastPageNo?.text ?? String(st.pageInfo.total))
