@@ -3,7 +3,7 @@
 import {
   renameSheetInFormula,
   renameSheetInLinkTarget,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+} from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { isCellMove, type CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { SheetProtectionWish } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import type {

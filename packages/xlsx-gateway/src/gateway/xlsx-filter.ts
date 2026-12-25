@@ -7,9 +7,9 @@
 /// part instead (Excel stores table filters there, never on the worksheet) —
 /// see `applyTableFilterState` and `applyRowVisibilityState`.
 
-import { applyRowAttributes } from '../glad/batched-ops'
-import { keepFilterParts } from '../glad/filter-parts'
-import { placeSheetChild } from '../glad/sheet-children'
+import * as ours from '../glad/filter-parts'
+import { placeElement } from '../glad/sheet-children'
+import { GLAD } from '../glad/switch'
 
 export class FilterEditError extends Error {}
 
@@ -65,10 +65,10 @@ export function applyFilterState(worksheetXml: string, state: SheetFilterState):
   if (existing) {
     xml =
       worksheetXml.slice(0, existing.index) +
-      (element && keepFilterParts(existing[0], element)) +
+      (element && ours.keepFilterParts(existing[0], element)) +
       worksheetXml.slice(existing.index + existing[0].length)
   } else if (element !== '') {
-    xml = placeSheetChild(worksheetXml, 'autoFilter', element)
+    xml = insertAfterSheetData(worksheetXml, element)
   }
   return applyRowVisibilityState(xml, state)
 }
@@ -77,7 +77,7 @@ export function applyFilterState(worksheetXml: string, state: SheetFilterState):
 /// `<autoFilter>` element itself lives in the table part, and a worksheet
 /// element overlapping a table is invalid OOXML that Excel repairs away.
 export function applyRowVisibilityState(worksheetXml: string, state: SheetFilterState): string {
-  return applyRowVisibility(worksheetXml, state.visibilityRange, state.hiddenRows)
+  return applyRowVisibility(worksheetXml, state.visibilityRange, new Set(state.hiddenRows))
 }
 
 /// Geometry of the table part a filter routed into, in final (post-shift)
@@ -124,7 +124,7 @@ export function applyTableFilterState(
     if (columns !== '') element = `<autoFilter ref="${ref}">${columns}</autoFilter>`
   }
   if (filterPattern.test(tableXml)) {
-    return tableXml.replace(filterPattern, (own) => keepFilterParts(own, element))
+    return tableXml.replace(filterPattern, (own) => ours.keepFilterParts(own, element))
   }
   return tableXml.replace(/<table\b[^>]*>/, (open) => `${open}${element}`)
 }
@@ -179,22 +179,76 @@ function serializeFilterColumn(column: FilterColumnState, columnOffset: number):
   return `<filterColumn colId="${colId}">${parts.join('')}</filterColumn>`
 }
 
+/// Schema order places autoFilter after sheetData (and after the protection
+/// block when present).
+function insertAfterSheetData(worksheetXml: string, element: string): string {
+  if (GLAD) return placeElement(worksheetXml, element)
+  let insertAt = -1
+  for (const pattern of [
+    /<sheetData\s*\/>|<\/sheetData>/,
+    /<sheetProtection\b[^>]*\/>/,
+    /<protectedRanges\b[^>]*\/>|<\/protectedRanges>/,
+    /<\/scenarios>/,
+  ]) {
+    const match = pattern.exec(worksheetXml)
+    if (match) insertAt = Math.max(insertAt, match.index + match[0].length)
+  }
+  if (insertAt < 0) throw new FilterEditError('Worksheet has no sheetData element.')
+  return worksheetXml.slice(0, insertAt) + element + worksheetXml.slice(insertAt)
+}
+
 /// Declarative row visibility inside the filter's data rows: listed rows are
 /// hidden, every other row in the span is unhidden (matching how Excel
 /// re-evaluates a filter). The header row is never touched.
 function applyRowVisibility(
   worksheetXml: string,
   range: CellArea,
-  hiddenRows: readonly number[],
+  hiddenRows: ReadonlySet<number>,
 ): string {
-  const kind = 'set-rows-hidden'
-  const start = range.startRow + 1
-  return applyRowAttributes(worksheetXml, [
-    { kind, start, end: range.endRow, hidden: false },
-    ...hiddenRows
-      .filter((row) => row >= start && row <= range.endRow)
-      .map((row) => ({ kind, start: row, end: row, hidden: true }) as const),
-  ])
+  if (GLAD) return ours.applyRowVisibility(worksheetXml, range, [...hiddenRows])
+  const firstDataRow = range.startRow + 1
+  const seen = new Set<number>()
+  let xml = worksheetXml.replace(
+    /<row\b([^>]*?)(\/>|>)/g,
+    (full, attributes: string, close: string) => {
+      const rowNumber = /(?:^|\s)r="([0-9]+)"/.exec(attributes)?.[1]
+      if (rowNumber === undefined) return full
+      const rowIndex = Number(rowNumber) - 1
+      if (rowIndex < firstDataRow || rowIndex > range.endRow) return full
+      seen.add(rowIndex)
+      const withoutHidden = attributes.replace(/\s*hidden="[^"]*"/, '')
+      const hidden = hiddenRows.has(rowIndex) ? ' hidden="1"' : ''
+      return `<row${withoutHidden}${hidden}${close}`
+    },
+  )
+  const missing = [...hiddenRows]
+    .filter(
+      (rowIndex) => !seen.has(rowIndex) && rowIndex >= firstDataRow && rowIndex <= range.endRow,
+    )
+    .sort((left, right) => left - right)
+  for (const rowIndex of missing) {
+    xml = insertEmptyHiddenRow(xml, rowIndex + 1)
+  }
+  return xml
+}
+
+function insertEmptyHiddenRow(worksheetXml: string, rowNumber: number): string {
+  const newRow = `<row r="${rowNumber}" hidden="1"/>`
+  const rowStartPattern = /<row\b[^>]*?\br="([1-9][0-9]*)"/g
+  let match: RegExpExecArray | null
+  while ((match = rowStartPattern.exec(worksheetXml)) !== null) {
+    if (Number(match[1]) > rowNumber) {
+      return worksheetXml.slice(0, match.index) + newRow + worksheetXml.slice(match.index)
+    }
+  }
+  if (worksheetXml.includes('</sheetData>')) {
+    return worksheetXml.replace('</sheetData>', () => `${newRow}</sheetData>`)
+  }
+  const emptySheetData = /<sheetData\s*\/>/
+  if (emptySheetData.test(worksheetXml)) {
+    return worksheetXml.replace(emptySheetData, () => `<sheetData>${newRow}</sheetData>`)
+  }
+  throw new FilterEditError('Worksheet has no sheetData element.')
 }
 
 function toRef(range: CellArea): string {

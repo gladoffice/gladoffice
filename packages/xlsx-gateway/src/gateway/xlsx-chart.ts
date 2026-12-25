@@ -1,17 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { fitLabelPlaces, plotsWithOwnLabels } from '../glad/chart-labels'
+import { patchChartPart } from '../glad/chart-patch'
 import { numPoints } from '../glad/chart-values'
 import type { WorkbookChartEdit } from '../shared/edit-schemas'
-
-/// GladOffice: chart-part writers that live outside this engine (the major unit, secondary
-/// axes and trendlines of @gladoffice/sheets-core/chart-axes). The editor and the CLI install
-/// one before they save; it runs after the edits below.
-type ChartPartPatch = (chartXml: string, edit: WorkbookChartEdit) => string
-let chartPartPatch: ChartPartPatch | null = null
-export function setChartPartPatch(patch: ChartPartPatch | null): void {
-  chartPartPatch = patch
-}
 
 /// Surgical edits to a chart part (xl/charts/chartN.xml): title text, chart
 /// type conversion within the axis-based family, and series solid colors.
@@ -233,21 +225,7 @@ export function applyChartEdit(chartXml: string, edit: WorkbookChartEdit): strin
       xml = setSeriesData(xml, entry)
     }
   }
-  if (
-    edit.valueAxis?.majorUnit !== undefined ||
-    edit.seriesAxis !== undefined ||
-    edit.trendlines !== undefined
-  ) {
-    if (!chartPartPatch)
-      throw new ChartEditError(
-        'Axis units, secondary axes and trendlines need the GladOffice chart writers.',
-      )
-    try {
-      xml = chartPartPatch(xml, edit)
-    } catch (error) {
-      throw new ChartEditError(error instanceof Error ? error.message : String(error))
-    }
-  }
+  xml = patchChartPart(xml, edit)
   return xml
 }
 

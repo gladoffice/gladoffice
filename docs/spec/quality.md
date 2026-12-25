@@ -1494,6 +1494,7 @@ library controls are links to the library route that handle only a plain click`
   `the lines of ours that an update took away are listed`,
   `an export of src/glad that no source uses any more fails the check`,
   `an update keeps both sides where they do not meet, and records the new commit`,
+  `an update shows what upstream changed in the text that ours replaces`,
   `the first vendor commit changes no file and is an ancestor afterwards`,
   `licence headers compare an engine with its vendor commit, not with the clone base`.
 - **Home-folder paths** (push-day rehearsal, 2026-12-14). No tracked text file names a

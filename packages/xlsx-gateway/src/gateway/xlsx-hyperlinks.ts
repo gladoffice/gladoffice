@@ -4,14 +4,9 @@
 /// External targets live as TargetMode="External" relationships referenced by
 /// r:id; internal anchors use the `location` attribute and need no rel.
 
-import { placeSheetChild } from '../glad/sheet-children'
-import {
-  addRelationship,
-  EMPTY_RELATIONSHIPS,
-  readRelationships,
-  withoutSpans,
-} from '@gladoffice/ooxml-repair/opc'
-import { nextFreeRelationshipIds } from './xlsx-sheets'
+import { escapeRegExp, nextFreeRelationshipId } from './xlsx-sheets'
+import * as ours from '../glad/sheet-parts'
+import { GLAD } from '../glad/switch'
 
 export { ensureRelationshipNamespace } from './xlsx-namespace'
 
@@ -32,68 +27,89 @@ export interface HyperlinkPatch {
   readonly relsChanged: boolean
 }
 
-const HYPERLINK_REL_TYPE =
+export const HYPERLINK_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink'
+const EMPTY_RELS =
+  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '</Relationships>'
 
 export function applyHyperlinkEdits(
   worksheetXml: string,
   relsXml: string | null,
   edits: readonly HyperlinkEdit[],
 ): HyperlinkPatch {
-  // one pass over each part: a sheet may gain thousands of links in one save
-  const targets = new Map(edits.map((edit) => [toA1(edit.row, edit.column), edit.target]))
-  const unused = new Set<string>()
-  let xml = worksheetXml.replace(
-    /<hyperlink\b[^>]*?\bref="([^"]+)"[^>]*\/>/g,
-    (element, ref: string) => {
-      if (!targets.has(ref)) return element
-      const relId = /\br:id="([^"]+)"/.exec(element)?.[1]
-      if (relId !== undefined) unused.add(relId)
-      return ''
-    },
-  )
-  for (const [, relId] of xml.matchAll(/<hyperlink\b[^>]*?\br:id="([^"]+)"/g)) unused.delete(relId!)
-
+  if (GLAD) return ours.applyHyperlinkEdits(worksheetXml, relsXml, edits)
+  let xml = worksheetXml
   let rels = relsXml
-  if (rels !== null && unused.size > 0) {
-    // read as XML and removed by span (@gladoffice/ooxml-repair/opc): either quote, any
-    // prefix, an end tag; a commented copy is never the one removed
-    rels = withoutSpans(
-      rels,
-      readRelationships(rels).filter(({ id }) => id !== undefined && unused.has(id)),
-    )
+  let relsChanged = false
+
+  const relIdsInUse = (): Set<string> => {
+    const used = new Set<string>()
+    for (const element of xml.matchAll(/<hyperlink\b[^>]*?\br:id="([^"]+)"/g)) {
+      if (element[1]) used.add(element[1])
+    }
+    return used
   }
-  const external = [...targets].flatMap(([ref, target]) =>
-    target === null || target.startsWith('#') ? [] : [{ ref, target }],
-  )
-  const relIds = new Map<string, string>()
-  if (external.length > 0) {
-    rels ??= EMPTY_RELATIONSHIPS
-    nextFreeRelationshipIds(rels, external.length).forEach((id, index) =>
-      relIds.set(external[index]!.ref, id),
+  const dropUnusedRel = (relId: string): void => {
+    if (rels === null || relIdsInUse().has(relId)) return
+    // Quote-agnostic like the id scan in xlsx-sheets.ts: a single-quoted
+    // r:id is document-controlled; unescaped it could match every relationship.
+    const next = rels.replace(
+      new RegExp(`<Relationship\\b[^>]*\\bId=["']${escapeRegExp(relId)}["'][^>]*/>`),
+      '',
     )
-    // inside the root with its prefix, a self-closing root opened
-    rels = addRelationship(
-      rels,
-      ...external.map(({ ref, target }) => ({
-        id: relIds.get(ref)!,
-        type: HYPERLINK_REL_TYPE,
-        target,
-        external: true,
-      })),
-    )
+    if (next !== rels) {
+      rels = next
+      relsChanged = true
+    }
   }
-  const elements = [...targets].map(([ref, target]) => {
-    if (target === null) return ''
-    return target.startsWith('#')
-      ? `<hyperlink ref="${ref}" location="${escapeXmlAttribute(target.slice(1))}"/>`
-      : `<hyperlink ref="${ref}" r:id="${relIds.get(ref)}"/>`
-  })
-  xml = insertHyperlinkElement(xml, elements.join(''))
+  const allocateRel = (target: string): string => {
+    if (rels === null) {
+      rels = EMPTY_RELS
+      relsChanged = true
+    }
+    const relId = nextFreeRelationshipId(rels)
+    const element =
+      `<Relationship Id="${relId}" Type="${HYPERLINK_REL_TYPE}" ` +
+      `Target="${escapeXmlAttribute(target)}" TargetMode="External"/>`
+    const close = rels.replace('</Relationships>', () => `${element}</Relationships>`)
+    if (close !== rels) {
+      rels = close
+    } else {
+      const emptyRoot = /<Relationships\b([^>]*)\/>/.exec(rels)
+      if (emptyRoot) {
+        rels = rels.replace(
+          emptyRoot[0],
+          `<Relationships${emptyRoot[1]}>${element}</Relationships>`,
+        )
+      }
+    }
+    relsChanged = true
+    return relId
+  }
+
+  for (const edit of edits) {
+    const ref = toA1(edit.row, edit.column)
+    const existingPattern = new RegExp(`<hyperlink\\b[^>]*?\\bref="${ref}"[^>]*/>`)
+    const existing = existingPattern.exec(xml)?.[0]
+    const existingRelId =
+      existing === undefined ? undefined : /\br:id="([^"]+)"/.exec(existing)?.[1]
+    if (existing !== undefined) {
+      xml = xml.replace(existingPattern, '')
+    }
+    if (existingRelId !== undefined) dropUnusedRel(existingRelId)
+    if (edit.target === null) continue
+
+    const element = edit.target.startsWith('#')
+      ? `<hyperlink ref="${ref}" location="${escapeXmlAttribute(edit.target.slice(1))}"/>`
+      : `<hyperlink ref="${ref}" r:id="${allocateRel(edit.target)}"/>`
+    xml = insertHyperlinkElement(xml, element)
+  }
 
   // An emptied section must go — Excel repairs `<hyperlinks/>` with no children.
   xml = xml.replace(/<hyperlinks>\s*<\/hyperlinks>/, '')
-  return { worksheetXml: xml, relsXml: rels, relsChanged: rels !== relsXml }
+  return { worksheetXml: xml, relsXml: rels, relsChanged }
 }
 
 function insertHyperlinkElement(xml: string, element: string): string {
@@ -101,7 +117,18 @@ function insertHyperlinkElement(xml: string, element: string): string {
     return xml.replace('</hyperlinks>', () => `${element}</hyperlinks>`)
   }
   const section = `<hyperlinks>${element}</hyperlinks>`
-  return placeSheetChild(xml, 'hyperlinks', section)
+  // Schema order: hyperlinks follows dataValidations / conditionalFormatting /
+  // mergeCells / sheetData and precedes print-related elements and drawings.
+  const anchor =
+    /<printOptions\b|<pageMargins\b|<pageSetup\b|<headerFooter\b|<rowBreaks\b|<colBreaks\b|<drawing\b|<legacyDrawing\b|<picture\b|<oleObjects\b|<tableParts\b|<extLst\b/.exec(
+      xml,
+    )
+  if (anchor) {
+    return xml.slice(0, anchor.index) + section + xml.slice(anchor.index)
+  }
+  const end = xml.lastIndexOf('</worksheet>')
+  if (end === -1) throw new HyperlinkEditError('Worksheet has no closing element.')
+  return xml.slice(0, end) + section + xml.slice(end)
 }
 
 function toA1(row: number, column: number): string {
@@ -115,7 +142,7 @@ function toA1(row: number, column: number): string {
   return `${letters}${row + 1}`
 }
 
-function escapeXmlAttribute(input: string): string {
+export function escapeXmlAttribute(input: string): string {
   return input
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')

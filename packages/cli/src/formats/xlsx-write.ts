@@ -27,7 +27,7 @@ import {
 import { CELL_LIMIT_ERROR, fitsCell } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import { batchCells, batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
-import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
+import { setChartPartPatch } from '@gladoffice/xlsx-gateway/glad/chart-patch'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
 import { EMPTY_PAYLOADS, type GatewayPayloads } from './xlsx-gateway-ops'
 

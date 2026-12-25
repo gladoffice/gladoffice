@@ -5,6 +5,7 @@ import {
   isNameCharacter,
   quotedEnd,
   functionCalls,
+  SPILL_FUNCTIONS,
 } from '../gateway/future-functions'
 
 /// Functions that spill only when an argument is a range or an array (Excel 2024's regular
@@ -235,4 +236,15 @@ export function returnsSpillReference(formula: string): boolean {
     cursor += 1
   }
   return false
+}
+
+export function spillsDynamicArray(formula: string): boolean {
+  return (
+    functionCalls(formula).some((call) => {
+      const name = call.name.toUpperCase()
+      if (!ELEMENT_WISE_FUNCTIONS.has(name)) return SPILL_FUNCTIONS.has(name)
+      const args = callArguments(formula, call)
+      return args.some(mayBeArray) || (name === 'REGEXEXTRACT' && extractsSeveral(args))
+    }) || returnsSpillReference(formula)
+  )
 }

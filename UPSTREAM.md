@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 211           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 6953          |
+| xlsx-gateway | `6f20ab6380`    | 4394          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3386          |
 
@@ -72,7 +72,12 @@ together, and come before docx-engine, which imports pptx-engine.
 
 The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
 again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the
-conflict places. `git merge --abort` gives it up. Then:
+conflict places. `git merge --abort` gives it up.
+
+Before them it prints what upstream changed where ours runs instead: in a function whose first line is
+`if (GLAD) return …`, in what only such functions of the file use (unless it is exported), and in a module
+of `STOOD_IN`. Such a change merges without a conflict and does nothing: read each one, and bring to our
+function what it needs. Then:
 
 1. Resolve them: read why each side changed the line, and use the order above. "Deleted by us"
    (`DU` in `git status --short`) is a file we left out: read upstream's change for what our
@@ -265,7 +270,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   fixed order (`check:locale-calls`).
 - `src/domain/pivot-grouping.ts`: a date kept as text is read in the Region's order of day and month
   (`src/glad/short-date-text.ts`). Test: `tests/pivot-region-dates.test.ts`.
-- `src/domain/formula-shift.ts`: one reader of references (`src/glad/sheet-references.ts`); a range's
+- `src/domain/formula-shift.ts`: `shiftFormulaRefs` is ours (`src/glad/formula-shift.ts`), with one
+  reader of references (`src/glad/sheet-references.ts`); a range's
   far end stops at the edge of the grid, as in Excel. Test: `tests/formula-shift.test.ts`, where
   upstream expects `#REF!`.
 - `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:
@@ -273,7 +279,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot.ts`, `src/gateway/xlsx-pivot-add.ts`,
   `src/gateway/xlsx-pivot-expand.ts`: the caption row, header texts and number formats as Excel
   writes them; XML reader; a source read in one pass; a refresh names its pivot, as two can share
-  a cache. Tests: `tests/pivot-layout-excel.test.ts`, `tests/pivot-relayout-roundtrip.test.ts`,
+  a cache. The source's part, the list of caches and the number formats are ours
+  (`src/glad/pivot-parts.ts`). Tests: `tests/pivot-layout-excel.test.ts`, `tests/pivot-relayout-roundtrip.test.ts`,
   apps/sheets/tests/xlsx-pivot-add.test.ts and xlsx-pivot-expand.test.ts.
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot-add.ts`: the shared strings are read by
   `src/glad/shared-strings.ts`: empty items count, a reading above the letters does not. Test:
@@ -295,12 +302,13 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
 - `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
   (`src/glad/pivot-show-as.ts`); goes when upstream writes the others as Excel does.
-- `src/gateway/xlsx-structure.ts`: upstream's movers of references and ranged elements are gone for
-  ours, which the editor uses too (`src/glad/move-references.ts`, `src/glad/move-sheet.ts`,
-  `src/glad/formula-locations.ts`): deleted cells become `#REF!` in place of a refused save, every
-  place that holds a position follows, a table's filter and sort too. A fix of upstream's to one of
-  those movers is looked at in ours. Tests: `tests/move-sheet.test.ts`, `tests/move-save.test.ts`,
-  `tests/structural-deleted-references.test.ts`, `tests/structural-shared-group-cut.test.ts`,
+- `src/gateway/xlsx-structure.ts`: ours run instead of upstream's movers of references and ranged
+  elements (`src/glad/structure.ts`), and the editor uses them too (`src/glad/move-references.ts`,
+  `src/glad/move-sheet.ts`, `src/glad/formula-locations.ts`): deleted cells become `#REF!` in place of a refused save, every
+  place that holds a position follows, a table's filter and sort too. `shiftFormulaText` is not
+  exported, as only idle functions use it. Deleted: `remapInsertionRecords`, as a new table column is
+  found by its id. Tests: `tests/move-sheet.test.ts`, `tests/move-save.test.ts`,
+  `tests/structure-ours.test.ts`, `tests/structural-deleted-references.test.ts`, `tests/structural-shared-group-cut.test.ts`,
   `tests/structural-cross-sheet.test.ts`, `tests/structural-pivot-source.test.ts` and
   `tests/table-headers.test.ts`.
 - `src/gateway/xlsx-structure.ts`, `src/gateway/xlsx-filter.ts`, `src/gateway/xlsx-hyperlinks.ts`,
@@ -311,21 +319,35 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `src/gateway/xlsx-pivot-add.ts` and `src/gateway/xlsx-pivot-expand.ts` (`longText`),
   `src/shared/edit-schemas.ts` (chart texts), `src/domain/workbook-dsl.ts`: Excel's
   limits (`src/glad/excel-limits.ts`). Test: `tests/excel-limits.test.ts`.
-- `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-defined-names.ts`, `src/gateway/xlsx-page-setup.ts`,
-  `src/gateway/xlsx-protection.ts`, `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-hyperlinks.ts`,
-  `src/gateway/xlsx-namespace.ts`: XML reader.
+- `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-gateway.ts` (`replaceSheetName`): ours run instead of
+  upstream's readers and writers of the sheet list, relationships and content types
+  (`src/glad/sheet-list.ts`, `src/glad/sheet-references.ts`; XML reader). A copied sheet takes its
+  names of its own along where the editor does not model them. Tests: `tests/sheet-list-ours.test.ts`,
+  `tests/workbook-parts.test.ts`, apps/sheets/tests/xlsx-sheets.test.ts, sheet-rename-references.test.ts
+  and workbook-xml-writers.test.ts.
+- `src/gateway/xlsx-hyperlinks.ts`, `src/gateway/xlsx-namespace.ts`, `src/gateway/xlsx-defined-names.ts`,
+  `src/gateway/xlsx-protection.ts`: ours run instead of upstream's writers (`src/glad/sheet-parts.ts`,
+  `src/glad/workbook-protection.ts`; XML reader): any prefix, strict files, names the editor does not model kept by their sheet. Tests:
+  `tests/sheet-list-ours.test.ts`, `tests/xml-attribute-edits.test.ts`,
+  apps/sheets/tests/scoped-names-save.test.ts and xlsx-prefixed-namespace.test.ts.
+- `src/gateway/xlsx-page-setup.ts`: ours run for the print names (`src/glad/page-setup.ts`; XML reader);
+  the settings of a saved custom view stay; the tab's colour. Tests: `tests/feature-parts-ours.test.ts`,
+  apps/sheets/tests/xlsx-page-setup.test.ts. `src/gateway/xlsx-table-add.ts`: XML reader.
 - `src/gateway/xlsx-notes.ts`: notes follow moved cells and keep their box, and their fonts until they
   are edited (`src/glad/move-notes.ts`), threads go or become notes before upstream's writer sees them
-  (`src/glad/threads.ts`); the notes' own drawing beside a header's; strict files; XML reader. Test:
-  `tests/threads-removed.test.ts`.
+  (`src/glad/threads.ts`); the notes' own drawing beside a header's; strict files; relationships and content types by
+  ours (`src/glad/note-parts.ts`; XML reader). Tests: `tests/threads-removed.test.ts`,
+  `tests/feature-parts-ours.test.ts`.
 - `tests/threaded-comments-sync.test.ts`: a note without a thread's id is an ordinary note, never an
   edit in its writer's name.
 - `src/gateway/xlsx-drawing-add.ts`, `src/gateway/xlsx-drawing-edit.ts`: a shape's text and a picture's
-  source (`src/glad/shape-content.ts`); XML reader. Tests: `tests/xlsx-drawing-shape-edit.test.ts`,
-  `tests/picture-replacement.test.ts`.
+  source (`src/glad/shape-content.ts`); the relationships and content types of every added part are
+  written by ours (`src/glad/package-parts.ts`; XML reader). Tests: `tests/xlsx-drawing-shape-edit.test.ts`,
+  `tests/picture-replacement.test.ts`, `tests/feature-parts-ours.test.ts`.
 - `src/gateway/xlsx-drawing-add.ts` (`resolveRelTarget`): a `..` above the root is dropped, as
   LibreOffice's files need. Test: apps/sheets/tests/xlsx-sheets.test.ts.
-- `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines, and
+- `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines
+  (`src/glad/chart-patch.ts`), and
   `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
   `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
@@ -336,11 +358,12 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: upstream rewrites every format of a sheet and
   refuses the save for an extended data bar; ours writes the edited ones only, in place, and the
-  formulas for the cell Excel counts from (`src/glad/file-formats.ts`, `src/glad/format-origin.ts`).
+  formulas for the cell Excel counts from (`src/glad/cf-rules.ts`, `src/glad/file-formats.ts`,
+  `src/glad/format-origin.ts`).
   Test: `tests/file-formats.test.ts`.
 - `src/gateway/xlsx-dv.ts` (`prepareRule`), `src/domain/workbook-dsl.ts`: a list typed in Univer's
   panel, which is JSON there, is written as Excel's own (`src/glad/dv-list.ts`), one of several
-  choices for a cell too; `repairLists`, called by `src/gateway/xlsx-gateway.ts` before its edits,
+  choices for a cell too; `src/glad/repair-lists.ts`, called by `src/gateway/xlsx-gateway.ts` before its edits,
   mends the lists older versions wrote. Test: `apps/sheets/tests/validation-list-save.test.ts`.
 - `src/gateway/xlsx-pivot.ts` gives a PivotTable's name; `src/gateway/xlsx-sheet-clone.ts` keeps a
   copy's tables off the names of the tables the save adds. Test: `apps/sheets/tests/workbook-names.test.ts`.

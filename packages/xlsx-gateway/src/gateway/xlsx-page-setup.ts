@@ -5,17 +5,13 @@
 /// attributes), and maintains the sheet-scoped `_xlnm.Print_Area` defined
 /// name in workbook.xml. Untouched attributes and elements stay verbatim.
 
-import { besideCustomViews, placeSheetChild } from '../glad/sheet-children'
-import { withoutSpans } from '@gladoffice/ooxml-repair/opc'
 import { columnIndex, parseRange } from '../domain/cell-address'
 import { parseSheetElements } from './xlsx-sheets'
-import {
-  appendToWorkbookChild,
-  definedNameMarkup,
-  definedNameSpans,
-  withoutEmptyWorkbookChild,
-} from '../glad/xlsx-workbook-xml'
 import { applyTabColor } from './xlsx-tab-color'
+import * as ours from '../glad/page-setup'
+import { besideCustomViews, placeElement } from '../glad/sheet-children'
+import { GLAD } from '../glad/switch'
+import { withoutEmptyWorkbookChild } from '../glad/xlsx-workbook-xml'
 
 export class PageSetupError extends Error {}
 
@@ -68,9 +64,40 @@ const MARGIN_PRESETS = {
   narrow: { left: 0.25, right: 0.25, top: 0.75, bottom: 0.75, header: 0.3, footer: 0.3 },
 } as const
 
+/// CT_Worksheet order: elements that may follow printOptions/pageMargins/
+/// pageSetup — inserting before the first of these keeps the schema valid.
+const AFTER_PAGE_SETUP =
+  /<headerFooter\b|<rowBreaks\b|<colBreaks\b|<customProperties\b|<cellWatches\b|<ignoredErrors\b|<smartTags\b|<drawing\b|<legacyDrawing\b|<legacyDrawingHF\b|<picture\b|<oleObjects\b|<controls\b|<webPublishItems\b|<tableParts\b|<extLst\b/
+
+/// CT_Worksheet order: elements that may follow headerFooter.
+const AFTER_HEADER_FOOTER =
+  /<rowBreaks\b|<colBreaks\b|<customProperties\b|<cellWatches\b|<ignoredErrors\b|<smartTags\b|<drawing\b|<legacyDrawing\b|<legacyDrawingHF\b|<picture\b|<oleObjects\b|<controls\b|<webPublishItems\b|<tableParts\b|<extLst\b/
+
+/// CT_Worksheet order: elements that may follow rowBreaks.
+const AFTER_ROW_BREAKS =
+  /<colBreaks\b|<customProperties\b|<cellWatches\b|<ignoredErrors\b|<smartTags\b|<drawing\b|<legacyDrawing\b|<legacyDrawingHF\b|<picture\b|<oleObjects\b|<controls\b|<webPublishItems\b|<tableParts\b|<extLst\b/
+
+/// CT_Worksheet order: elements that may follow colBreaks.
+const AFTER_COL_BREAKS =
+  /<customProperties\b|<cellWatches\b|<ignoredErrors\b|<smartTags\b|<drawing\b|<legacyDrawing\b|<legacyDrawingHF\b|<picture\b|<oleObjects\b|<controls\b|<webPublishItems\b|<tableParts\b|<extLst\b/
+
+function insertWorksheetElement(xml: string, element: string, anchor: RegExp): string {
+  if (GLAD) return placeElement(xml, element)
+  const found = anchor.exec(xml)
+  if (found) return xml.slice(0, found.index) + element + xml.slice(found.index)
+  const end = xml.lastIndexOf('</worksheet>')
+  if (end === -1) throw new PageSetupError('Worksheet has no closing element.')
+  return xml.slice(0, end) + element + xml.slice(end)
+}
+
 /// Sets (or removes, on null) attributes on every match of `tag`, creating
 /// the element when absent and any attribute is set.
-function mergeElementAttrs(xml: string, tag: string, attrs: Record<string, string | null>): string {
+function mergeElementAttrs(
+  xml: string,
+  tag: string,
+  attrs: Record<string, string | null>,
+  insertAnchor: RegExp,
+): string {
   const entries = Object.entries(attrs)
   // A sheet may repeat the element; one pass leaves no match half-updated.
   let matched = false
@@ -82,7 +109,7 @@ function mergeElementAttrs(xml: string, tag: string, attrs: Record<string, strin
   const kept = entries.filter(([, value]) => value !== null)
   if (kept.length === 0) return xml
   const body = kept.map(([name, value]) => ` ${name}="${value}"`).join('')
-  return placeSheetChild(xml, tag, `<${tag}${body}/>`)
+  return insertWorksheetElement(xml, `<${tag}${body}/>`, insertAnchor)
 }
 
 function mergeAttrs(
@@ -302,7 +329,7 @@ function setHeaderFooter(
     return xml.slice(0, existing.index) + element + xml.slice(existing.index + existing[0].length)
   }
   if (element === '') return xml
-  return placeSheetChild(xml, 'headerFooter', element)
+  return insertWorksheetElement(xml, element, AFTER_HEADER_FOOTER)
 }
 
 /// Replaces the sheet's manual break set: the whole <rowBreaks>/<colBreaks>
@@ -312,6 +339,7 @@ function setPageBreaks(
   xml: string,
   tag: 'rowBreaks' | 'colBreaks',
   breaks: readonly number[],
+  anchor: RegExp,
 ): string {
   const existing = new RegExp(`<${tag}\\b[^>]*(?:/>|>[\\s\\S]*?</${tag}>)`).exec(xml)
   const result = existing
@@ -324,11 +352,14 @@ function setPageBreaks(
   const body = ids.map((id) => `<brk id="${id}" max="${max}" man="1"/>`).join('')
   const element =
     `<${tag} count="${ids.length}" manualBreakCount="${ids.length}">` + body + `</${tag}>`
-  return placeSheetChild(result, tag, element)
+  return insertWorksheetElement(result, element, anchor)
 }
 
 export function applyPageSetupState(worksheetXml: string, state: SheetPageSetupState): string {
-  return besideCustomViews(worksheetXml, (xml) => pageSetupState(xml, state))
+  return besideCustomViews(worksheetXml, (sheetXml) => {
+    const xml = pageSetupState(sheetXml, state)
+    return state.tabColor === undefined ? xml : applyTabColor(xml, state.tabColor)
+  })
 }
 
 function pageSetupState(worksheetXml: string, state: SheetPageSetupState): string {
@@ -373,19 +404,29 @@ function pageSetupState(worksheetXml: string, state: SheetPageSetupState): strin
     printOptions.headings = state.printHeadings ? '1' : null
   }
   if (Object.keys(printOptions).length > 0) {
-    xml = mergeElementAttrs(xml, 'printOptions', printOptions)
+    xml = mergeElementAttrs(
+      xml,
+      'printOptions',
+      printOptions,
+      /<pageMargins\b|<pageSetup\b|<headerFooter\b|<rowBreaks\b|<colBreaks\b|<drawing\b|<legacyDrawing\b|<picture\b|<oleObjects\b|<tableParts\b|<extLst\b/,
+    )
   }
 
   if (state.margins !== undefined) {
     const preset = MARGIN_PRESETS[state.margins]
-    xml = mergeElementAttrs(xml, 'pageMargins', {
-      left: String(preset.left),
-      right: String(preset.right),
-      top: String(preset.top),
-      bottom: String(preset.bottom),
-      header: String(preset.header),
-      footer: String(preset.footer),
-    })
+    xml = mergeElementAttrs(
+      xml,
+      'pageMargins',
+      {
+        left: String(preset.left),
+        right: String(preset.right),
+        top: String(preset.top),
+        bottom: String(preset.bottom),
+        header: String(preset.header),
+        footer: String(preset.footer),
+      },
+      /<pageSetup\b|<headerFooter\b|<rowBreaks\b|<colBreaks\b|<drawing\b|<legacyDrawing\b|<picture\b|<oleObjects\b|<tableParts\b|<extLst\b/,
+    )
   }
 
   const pageSetup: Record<string, string | null> = {}
@@ -401,7 +442,7 @@ function pageSetupState(worksheetXml: string, state: SheetPageSetupState): strin
     pageSetup.fitToHeight = state.fitToHeight === 1 ? null : String(state.fitToHeight)
   }
   if (Object.keys(pageSetup).length > 0) {
-    xml = mergeElementAttrs(xml, 'pageSetup', pageSetup)
+    xml = mergeElementAttrs(xml, 'pageSetup', pageSetup, AFTER_PAGE_SETUP)
   }
   if (state.fitToPage !== undefined) {
     xml = setFitToPage(xml, state.fitToPage)
@@ -410,13 +451,10 @@ function pageSetupState(worksheetXml: string, state: SheetPageSetupState): strin
     xml = setHeaderFooter(xml, state.header, state.footer)
   }
   if (state.rowBreaks !== undefined) {
-    xml = setPageBreaks(xml, 'rowBreaks', state.rowBreaks)
+    xml = setPageBreaks(xml, 'rowBreaks', state.rowBreaks, AFTER_ROW_BREAKS)
   }
   if (state.colBreaks !== undefined) {
-    xml = setPageBreaks(xml, 'colBreaks', state.colBreaks)
-  }
-  if (state.tabColor !== undefined) {
-    xml = applyTabColor(xml, state.tabColor)
+    xml = setPageBreaks(xml, 'colBreaks', state.colBreaks, AFTER_COL_BREAKS)
   }
   return xml
 }
@@ -463,26 +501,47 @@ export function applyPrintAreas(
   return withoutEmptyWorkbookChild(xml, 'definedNames')
 }
 
-/// The sheet's `name` entry replaced (or removed for null), read and written by span with
-/// the section's prefix (an empty `<definedNames/>`, as Google Sheets exports, is opened).
 function setSheetScopedName(
   workbookXml: string,
   name: string,
   sheetIndex: number,
   reference: string | null,
 ): string {
-  const xml = withoutSpans(
-    workbookXml,
-    definedNameSpans(workbookXml).filter(
-      (element) => element.name === name && element.localSheetId === sheetIndex,
-    ),
+  if (GLAD) return ours.setSheetScopedName(workbookXml, name, sheetIndex, reference)
+  const escapedName = name.replace(/\./g, '\\.')
+  const namePattern = new RegExp(
+    `<definedName[^>]*name="${escapedName}"[^>]*localSheetId="${sheetIndex}"[^>]*>[\\s\\S]*?</definedName>` +
+      `|<definedName[^>]*localSheetId="${sheetIndex}"[^>]*name="${escapedName}"[^>]*>[\\s\\S]*?</definedName>`,
   )
+  const xml = workbookXml.replace(namePattern, '')
   if (reference === null) return xml
-  const added = appendToWorkbookChild(xml, 'definedNames', (prefix) =>
-    definedNameMarkup(prefix, name, sheetIndex, escapeXml(reference)),
-  )
-  if (added === undefined) throw new PageSetupError('workbook.xml has no sheets section.')
-  return added
+  const element =
+    `<definedName name="${name}" localSheetId="${sheetIndex}">` +
+    `${escapeXml(reference)}</definedName>`
+  // Google Sheets exports an empty self-closing `<definedNames/>`.
+  const empty = /<definedNames\b[^>]*\/>/.exec(xml)
+  if (empty) {
+    return (
+      xml.slice(0, empty.index) +
+      `<definedNames>${element}</definedNames>` +
+      xml.slice(empty.index + empty[0].length)
+    )
+  }
+  const section = /<definedNames\b[^>]*>/.exec(xml)
+  if (section) {
+    const at = section.index + section[0].length
+    return xml.slice(0, at) + element + xml.slice(at)
+  }
+  // Schema order: definedNames follows sheets (and functionGroups/externalReferences).
+  const anchor =
+    /<externalReferences\b[^>]*>[\s\S]*?<\/externalReferences>|<externalReferences\b[^>]*\/>/.exec(
+      xml,
+    ) ??
+    /<functionGroups\b[^>]*>[\s\S]*?<\/functionGroups>|<functionGroups\b[^>]*\/>/.exec(xml) ??
+    /<\/sheets>|<sheets\b[^>]*\/>/.exec(xml)
+  if (!anchor) throw new PageSetupError('workbook.xml has no sheets section.')
+  const at = anchor.index + anchor[0].length
+  return `${xml.slice(0, at)}<definedNames>${element}</definedNames>${xml.slice(at)}`
 }
 
 /// "1:3" → "$1:$3" (title rows), "A:B" → "$A:$B" (title columns), or both
@@ -541,12 +600,15 @@ function existingTitleSpans(
   workbookXml: string,
   sheetIndex: number,
 ): { rows?: string; cols?: string } {
-  const match = definedNameSpans(workbookXml).find(
-    (element) => element.name === '_xlnm.Print_Titles' && element.localSheetId === sheetIndex,
+  if (GLAD) return ours.existingTitleSpans(workbookXml, sheetIndex)
+  const pattern = new RegExp(
+    `<definedName[^>]*name="_xlnm\\.Print_Titles"[^>]*localSheetId="${sheetIndex}"[^>]*>([\\s\\S]*?)</definedName>` +
+      `|<definedName[^>]*localSheetId="${sheetIndex}"[^>]*name="_xlnm\\.Print_Titles"[^>]*>([\\s\\S]*?)</definedName>`,
   )
+  const match = pattern.exec(workbookXml)
   if (!match) return {}
   const out: { rows?: string; cols?: string } = {}
-  for (const part of match.text.split(',')) {
+  for (const part of unescapeXml(match[1] ?? match[2] ?? '').split(',')) {
     const ref = part
       .slice(part.lastIndexOf('!') + 1)
       .replace(/\$/g, '')
@@ -593,10 +655,18 @@ function hasCellRowEnds(range: string): boolean {
   }
 }
 
-function escapeXml(value: string): string {
+export function escapeXml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+}
+
+function unescapeXml(value: string): string {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
 }
