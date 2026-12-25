@@ -218,7 +218,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Two addresses in one setLink become one address (`https://a.com/x%20https://b.com/y`)
     - [ ] A template change takes apart a person's group that holds an element with a role: its name goes, and its link too when the group holds only shapes
     - [ ] A template page that takes an empty slide keeps that slide's id, so its sample notes count as the person's (keep/template-page.ts)
-    - [ ] docs/spec/editors/design-objects.md does not say that the assistant's chart ops take at most 1,000 categories in a PowerPoint deck too
     - [ ] Templates data (gladoffice/assets): video-the-glass-house-new-play-g35328 has the invalid fillRule "nonzero" and mobile-video-streak-habit-app-g35031 an icon path with NaN; correct both and add the check to the validator
   - SVG
     - [x] While a large drawing fills in, later draw turns hold the window 0.64 to 1.2 s (first-draw.svelte.ts) — done, 4d181487fa

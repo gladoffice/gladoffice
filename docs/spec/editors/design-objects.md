@@ -197,6 +197,8 @@ and keeps what it has over the limit` (`ChartDataDialog.test.ts`).
 in a PowerPoint deck` (`ChartDataDialog.test.ts`).
     A deck opened from PowerPoint has PowerPoint's limit, which is Excel's: 255 series
     and any number of categories (Microsoft, Excel specifications and limits); saving it as `.glad` says what does not fit.
+    The assistant's chart ops take at most 1,000 categories and 255 series, and 500 characters a
+    title or name, in such a deck too (`table-ops.ts`).
     "Color single values" opens on when the chart has a point colour and then stays as
     the user sets it while the data is edited.
 - **PPTX:** export writes a real chart part (`addChart`: data in the chart caches, so
