@@ -97,8 +97,7 @@ export function csvForm(
     if (!field) return undefined
     const typed = regionCsvCell(field, false, formats)
     // an opened CSV has no wrapped cells
-    const number = csv.isNumericCell(field)
-    const opened = constantCell(typed?.v ?? (number ? Number(field) : field), false)
+    const opened = constantCell(typed?.v ?? field, false)
     const pattern = (typeof typed?.s === 'object' && typed.s?.n?.pattern) || ''
     const same =
       cell.v === opened.v &&

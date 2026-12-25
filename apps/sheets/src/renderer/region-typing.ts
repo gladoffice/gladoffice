@@ -98,22 +98,20 @@ export function numberCell(
 
 /**
  * A Data › From Text/CSV field read as the engine reads an opened CSV's (`CsvRegion`): a
- * number or date as `formats` (`regionCsvFormats`) writes it, else text; null without them
- * (en-US) and for an empty field.
- * Only a date or an amount takes a format: a grouped number stays General, as the engine keeps it.
+ * number or date as `formats` (`regionCsvFormats`) writes it; null for a text.
+ * A number whose format would hide digits (a third decimal, an exponent) stays General.
  */
 export function regionCsvCell(
   field: string,
   date1904: boolean,
-  formats: RegionFormats | undefined,
+  formats: RegionFormats,
 ): ICellData | null {
-  if (!formats || !field) return null
   const amount = csvAmount(field, formats)
   if (amount) return numberCell({}, amount, undefined, date1904)
   const read = regionValue(field, false, formats)
-  if (!read) return { v: field, t: CellValueType.STRING }
-  const isDate = read.z !== undefined && numfmt.isDateFormat(read.z)
-  return numberCell({}, isDate ? read : { v: read.v }, undefined, date1904)
+  if (!read) return null
+  const hides = /e/i.test(field) || /\d{3}$/.test(field.split(formats.decimal)[1] ?? '')
+  return numberCell({}, hides ? { v: read.v } : read, undefined, date1904)
 }
 
 /** Shows and reads the edited cell by the Region, around Univer's own reading. */

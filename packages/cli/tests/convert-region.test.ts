@@ -157,12 +157,32 @@ it('convert --region reads a CSV as that region writes it', async () => {
   }
   // the date keeps its short date; the IP address and the long ID stay text
   expect(await back('--region', 'DE')).toBe(
-    '9.3.2016;1234,5;1,5;192.168.1.1;123456789012345678;007;1.234,50 €',
+    '9.3.2016;1.234,50;1,5;192.168.1.1;123456789012345678;007;1.234,50 €',
   )
-  // en-US reads them as text, as before
+  // en-US writes none of them so
   expect(await back()).toBe(
     '09.03.2016,"1.234,50","1,5",192.168.1.1,123456789012345678,007,"1.234,50 €"',
   )
+})
+
+it('a CSV read without a region has the numbers en-US writes', async () => {
+  const dir = tempDir()
+  const source = join(dir, 'us.csv')
+  const book = join(dir, 'us.xlsx')
+  writeFileSync(
+    source,
+    '"1,234",$5.50,"(1,234)",-$5.50,($5.50),12%\r\n"1,23",007,3/9/2016,(555) 123-4567,a,b\r\n',
+  )
+  const rows = [
+    [1234, 5.5, -1234, -5.5, -5.5, 0.12],
+    ['1,23', '007', '3/9/2016', '(555) 123-4567', 'a', 'b'],
+  ]
+  const read = async (file: string) =>
+    (await run(['sheet', 'read', file, '--json'])).json().detail.rows
+  expect(await read(source)).toEqual(rows)
+  const made = await run(['convert', source, '--to', 'xlsx', '--out', book])
+  expect(made.code, made.stderr).toBe(0)
+  expect(await read(book)).toEqual(rows)
 })
 
 // spreadsheet.md, CSV delimiter (owner decision, 2026-12-08)

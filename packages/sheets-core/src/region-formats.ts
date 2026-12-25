@@ -39,21 +39,19 @@ export const regionFormats = (): RegionFormats => current
 
 /**
  * The Region a CSV file's fields are read by: its own, or with the decimal chosen by hand and
- * the other mark as its group (spreadsheet.md, CSV decimal separator); none for en-US's own.
+ * the other mark as its group (spreadsheet.md, CSV decimal separator).
  */
-export function regionCsvFormats(decimal?: string): RegionFormats | undefined {
-  if (decimal === undefined || decimal === current.decimal)
-    return current.locale === 'en-US' ? undefined : current
+export function regionCsvFormats(decimal?: string): RegionFormats {
+  if (decimal === undefined || decimal === current.decimal) return current
   return { ...current, decimal, group: decimal === ',' ? '.' : ',' }
 }
 
 /**
- * What the engine reads a CSV file's fields by (`CsvRegion`), none in en-US: the decimal and
+ * What the engine reads a CSV file's fields by (`CsvRegion`): the decimal and
  * group separator, the latter twice where groups of two are written (India).
  */
-export const regionCsvMarks = (decimal?: string): string | undefined => {
+export const regionCsvMarks = (decimal?: string): string => {
   const formats = regionCsvFormats(decimal)
-  if (!formats) return undefined
   return formats.decimal + formats.group + (groupsPairs(formats.locale) ? formats.group : '')
 }
 

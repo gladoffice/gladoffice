@@ -189,7 +189,7 @@ export function csvTable(
   let cells = 0
   const split =
     delimiter === undefined
-      ? parseCsvAuto(text, regionCsvFormats(decimal)?.decimal === ',').rows
+      ? parseCsvAuto(text, regionCsvFormats(decimal).decimal === ',').rows
       : parseCsv(text, delimiter)
   const rows = split.map((r, rowIndex) =>
     r.map((v, columnIndex): Scalar => {

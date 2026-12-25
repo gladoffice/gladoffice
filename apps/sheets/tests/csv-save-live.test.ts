@@ -203,6 +203,33 @@ it('an amount opens as a number in its format, and is saved as the file has it',
   expect(await rupees.save()).toBe('n,d\n"₹1,23,456",x\n"1,23,456",x\n')
 })
 
+it('en-US opens amounts as numbers too, and an untouched field is saved as the file has it', async () => {
+  const fields: [field: string, value: string | number][] = [
+    ['$5.50', 5.5],
+    ['"1,234"', 1234],
+    ['"1,234.5678"', 1234.5678],
+    ['"(1,234)"', -1234],
+    ['-$5.50', -5.5],
+    ['($5.50)', -5.5],
+    ['12%', 0.12],
+    ['"1,2345"', '1,2345'],
+    ['"12,34,567"', '12,34,567'],
+    ['007', '007'],
+    ['3/9/2016', '3/9/2016'],
+    ['(555) 123-4567', '(555) 123-4567'],
+  ]
+  const file = `n,d\n${fields.map(([field]) => `${field},x\n`).join('')}`
+  const { sheet, save } = await opened(file)
+  const cell = (index: number) => sheet.getRange(`A${index + 2}`)
+  expect(fields.map((_, index) => cell(index).getRawValue())).toEqual(fields.map(([, v]) => v))
+  expect(cell(1).getNumberFormat()).toBe('#,##0')
+  expect(await save()).toBe(file)
+  sheet.getRange('B2').setValue('y')
+  expect(await save()).toBe(file.replace('$5.50,x', '$5.50,y'))
+  cell(1).setValue(2345)
+  expect(await save()).toContain('\n"2,345",x\n')
+})
+
 it('an amount moved as a value keeps every decimal', async () => {
   useRegionFormats('GB')
   const { sheet, save } = await opened('n,d\n£1.859,x\n£2.50,x\n')

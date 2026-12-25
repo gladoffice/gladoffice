@@ -200,6 +200,9 @@ it("an accounting format's negatives are read as its positives are", () => {
   for (const text of ['Total (12)', '-$ (5)', '- a']) expect(regionValue(text, true)).toBeNull()
 })
 
-it('en-US reads no plain number or date', () => {
+it('en-US reads no typed plain number and no date', () => {
   for (const text of ['1.5', '3/9/2016', '1,5']) expect(regionValue(text, true)).toBeNull()
+  // a CSV field's number has no other reader
+  expect(regionValue('1,234.5')).toEqual({ v: 1234.5, z: '#,##0.00' })
+  for (const text of ['3/9/2016', '1,5']) expect(regionValue(text)).toBeNull()
 })

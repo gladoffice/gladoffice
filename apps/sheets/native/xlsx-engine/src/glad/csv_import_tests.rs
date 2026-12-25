@@ -598,7 +598,7 @@ fn region_csv_does_not_split_at_a_decimal_comma() {
 fn region_csv_takes_the_amounts_it_is_given() {
     let marks = ".,\n£5.50\t5.5\t2\n(45.00)\t-45\t0\n";
     let region = csv_import::CsvRegion::new(marks, None).unwrap();
-    let cells = region_cells("£5.50\t(45.00)\t£6\t1,234\n", Some(&region));
+    let cells = region_cells("£5.50\t(45.00)\t£6\t3/9/2016\n", Some(&region));
     let cell = |value, style| (value, serde_json::json!(style));
     assert_eq!(
         cells,
@@ -606,9 +606,25 @@ fn region_csv_takes_the_amounts_it_is_given() {
             cell(serde_json::json!(5.5), 2),
             cell(serde_json::json!(-45.0), 0),
             cell(serde_json::json!("£6"), 0),
-            cell(serde_json::json!(1234.0), 0),
+            // without a short date (en-US) a date stays text
+            cell(serde_json::json!("3/9/2016"), 0),
         ]
     );
+}
+
+#[test]
+fn region_csv_keeps_the_groups_of_a_number_in_its_style() {
+    let region = csv_import::CsvRegion::new(".,", None).unwrap();
+    for (field, value) in [
+        ("1,234", (1234.0, Some(2))),
+        ("-1,234.5", (-1234.5, Some(3))),
+        // the format would hide a decimal
+        ("1,234.567", (1234.567, None)),
+        ("1,234e2", (123_400.0, None)),
+        ("1234", (1234.0, None)),
+    ] {
+        assert_eq!(region.value(field), Some(value), "{field}");
+    }
 }
 
 #[test]

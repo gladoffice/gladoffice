@@ -3,7 +3,7 @@
     "name": "en-US reads a decimal point",
     "region": "US",
     "decimal": null,
-    "marks": null,
+    "marks": ".,",
     "text": "1.5;2\n",
     "values": [1.5, 2]
   },
@@ -11,9 +11,29 @@
     "name": "en-US keeps comma decimals text",
     "region": "US",
     "decimal": null,
-    "marks": null,
+    "marks": ".,",
     "text": "1,5;2,25\n",
     "values": ["1,5", "2,25"]
+  },
+  {
+    "name": "en-US reads grouped numbers; dates, codes and telephone numbers stay text",
+    "region": "US",
+    "decimal": null,
+    "marks": ".,",
+    "text": "\"1,234\"\t\"-1,234,567.5\"\t\"1,23\"\t\"1,2345\"\t\"12,34,567\"\t3/9/2016\t2016-03-09\t007\t(555) 123-4567\t555-123-4567\t+15551234567\n",
+    "values": [
+      1234,
+      -1234567.5,
+      "1,23",
+      "1,2345",
+      "12,34,567",
+      "3/9/2016",
+      "2016-03-09",
+      "007",
+      "(555) 123-4567",
+      "555-123-4567",
+      "+15551234567"
+    ]
   },
   {
     "name": "en-US with Comma reads comma decimals and dot groups",
@@ -43,7 +63,7 @@
     "name": "en-US with Point is Automatic",
     "region": "US",
     "decimal": ".",
-    "marks": null,
+    "marks": ".,",
     "text": "1.5;2\n",
     "values": [1.5, 2]
   },
