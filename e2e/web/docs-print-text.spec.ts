@@ -561,6 +561,10 @@ const marked = (body: string) => {
   return body.replaceAll('</w:p>', () => `</w:p>${p('注', '', mark(++id))}`)
 }
 const twoColumns = '<w:cols w:num="2" w:space="720"/>'
+const afterLongNote: Vertical = {
+  body: upright('Before', 1) + noted('Noted', 1) + upright('Long', 3, 11),
+  notes: [NOTE.repeat(75)],
+}
 const VERTICAL: Record<string, Vertical> = {
   'paragraphs that run over page ends': { body: upright('Upright', 14) },
   'landscape pages, filled further than they are high': {
@@ -640,6 +644,11 @@ const VERTICAL: Record<string, Vertical> = {
     notes: [NOTE.repeat(180)],
     last: true,
   },
+  'a paragraph with no room beside the end of a long footnote': afterLongNote,
+  'a paragraph with no room beside the end of a long footnote, from the left': {
+    ...afterLongNote,
+    direction: 'btLr',
+  },
   'stops that hang at the ends of lines, and footnotes': {
     body: marked(hanging('古人写字从上到下从右到左今天还有人这样排版')),
     notes: Array(5).fill(NOTE.repeat(3)),
@@ -676,7 +685,11 @@ function misdrawnVerticalLines(body: Element): string[] {
   const INCH = 96
   const faults: string[] = []
   let seen = 0
-  body.querySelectorAll('.pagination-preview .pv-page').forEach((sheet, number) => {
+  // the Print dialog keeps the preview hidden behind it, and with it the notes
+  const preview = body.querySelector<HTMLElement>('.pagination-preview')!
+  const { visibility } = preview.style
+  preview.style.visibility = 'visible'
+  preview.querySelectorAll('.pv-page').forEach((sheet, number) => {
     const page = sheet.getBoundingClientRect()
     const lines: { box: DOMRect; text: string }[] = []
     for (const block of sheet.querySelectorAll(
@@ -721,6 +734,7 @@ function misdrawnVerticalLines(body: Element): string[] {
       }
     }
   })
+  preview.style.visibility = visibility
   return seen > 0 ? faults : ['no vertical line on any sheet']
 }
 
@@ -949,3 +963,43 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
     await expect.poll(shown).toBe(drawn)
   })
 }
+
+// each of the three directions after each: the paragraph with the note stands at every border
+const DIRECTIONS = ['', '', 'tbRl', 'tbRl', 'btLr', 'btLr', '', 'btLr', 'tbRl', '']
+for (const [name, long] of [
+  ['footnotes', 3],
+  ['footnotes that go on on the next page', 75],
+] as const)
+  test(`Docs prints every word once where sections of every two directions meet at ${name}`, async ({
+    page,
+  }) => {
+    test.slow()
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const body = DIRECTIONS.map((direction, i) => {
+      const turned = direction && `<w:textDirection w:val="${direction}"/>`
+      const words = direction
+        ? upright(`Up${i}`, 1, 8) + noted(`Noted${i}`, 1, i + 1)
+        : lines(`Level${i}`, 6) + p(`Noted${i} ${LONG}`).replace('</w:p>', `${mark(i + 1)}</w:p>`)
+      const sect = sectPr(false).replace('</w:sectPr>', `${turned}</w:sectPr>`)
+      return `${words}<w:p><w:pPr>${sect}</w:pPr></w:p>`
+    }).join('')
+    // horizontal pages never divide a note
+    const notes = DIRECTIONS.map((direction) => NOTE.repeat(direction ? long : 3))
+    const docs = await openBody(page, body + p('Last again line 45'), sectPr(false), notes)
+    const canvas = docs.locator('.editor-scroll .tiptap').first()
+    await expect(canvas.locator(':scope > .doc-vert-block').first()).toBeAttached()
+    await canvas.press('ControlOrMeta+p')
+    await expect(docs.locator('.pv-page').first()).toBeAttached()
+    const read = () => docs.locator('body').evaluate(readPrintedText)
+    await expect
+      .poll(async () => {
+        const { missing, cut, doubled } = await read()
+        return { missing, cut, doubled }
+      })
+      .toEqual({ missing: [], cut: [], doubled: [] })
+    expect(await docs.locator('body').evaluate(misdrawnVerticalLines)).toEqual([])
+    const { noteText } = await read()
+    const all = notes.map((text, i) => `${i + 1}${text}`).join('')
+    expect(noteText.join('').replaceAll(' ', '')).toBe(all)
+  })

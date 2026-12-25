@@ -631,7 +631,8 @@ export function verticalPageCss(
         `${page} .pv-content > :is([class*="page-gap"],.page-float-host){visibility:hidden;}`,
     )
     for (const b of blocks) {
-      if (!b.el || b.top >= slice.end - 0.5 || b.top + b.height <= slice.start + 0.5) continue
+      const bottom = b.top + b.height - (b.footnoteExtraPx ?? 0)
+      if (!b.el || b.top >= slice.end - 0.5 || bottom <= slice.start + 0.5) continue
       const idx = b.el.dataset.idx
       if (idx === undefined || carriers.has(b.el)) continue
       const sel = `${page} .pv-content > [data-idx="${idx}"]`

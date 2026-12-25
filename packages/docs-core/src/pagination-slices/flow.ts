@@ -171,11 +171,13 @@ export function computeSectionedSlicesF2(
     pushColumn(y, headerH, headerTop)
   }
   // what a note longer than its page still needs (docs-vertical-text.md, Footnotes)
-  let noteRest = 0
+  let [noteRest, noteLinePx] = [0, 0]
   const cutNotes = (overPx: number) => {
     pages[pages.length - 1].noteOverPx = overPx
-    noteRest = overPx + (blocks[curBi].noteLinePx ?? 0)
+    noteRest = overPx + noteLinePx
   }
+  // the page begins with the end of a note: a whole block without room beside it goes one further
+  let besideNote = false
   /** Gives the rest of a note pages of its own; its end stays for the next page of `section`. */
   const runNotesOn = (y: number, section?: number) => {
     while (noteRest > 0) {
@@ -184,14 +186,15 @@ export function computeSectionedSlicesF2(
       if (noteRest <= room && section === own) return
       openPage(y, own)
       // a page too small for two of its lines takes it all
-      if (noteRest <= Math.max(room, 2 * (blocks[curBi].noteLinePx ?? 0))) noteRest = 0
+      if (noteRest <= Math.max(room, 2 * noteLinePx)) noteRest = 0
       else cutNotes(noteRest - room)
     }
   }
   const startPage = (y: number, section: number, headerH = 0, headerTop = 0) => {
     runNotesOn(y, section)
     openPage(y, section, headerH, headerTop)
-    if (noteRest === 0) return
+    besideNote = noteRest > 0
+    if (!besideNote) return
     usedInCol += noteRest
     pageNoteSepPx = sepOf(section)
     noteRest = 0
@@ -282,9 +285,11 @@ export function computeSectionedSlicesF2(
     usedInCol += h
     anyContent = true
     const block = blocks[curBi]
-    if (!block?.noteLinePx) return
+    // behind a cut note only the space below its block, which may hang over the page's end
+    if (!block?.noteLinePx || noteRest > 0) return
     const over = usedInCol - capColH()
     if (over > (block.lineLeadPx ?? 0) + 0.5 && noteRunsOn(block, freshColH())) {
+      noteLinePx = block.noteLinePx
       cutNotes(over)
       usedInCol = capColH()
     }
@@ -718,6 +723,7 @@ export function computeSectionedSlicesF2(
         out?.rowSplits
           ? (row, rules) => out.rowSplits!.push({ blockTop: block.top, row, rules })
           : undefined,
+        () => besideNote,
       )
       if (block.spaceAfterPx) place(block.spaceAfterPx) // space after the table (may overflow into the bottom margin)
       // in-table footnote refs: the reservation (in the block height) still
@@ -737,9 +743,8 @@ export function computeSectionedSlicesF2(
       // a keepNext chain placed just above must keep its anchor: stay and clip
       // into the remainder (the chain head already pushed the pair together)
       const keptWithPrev = bi > 0 && blocks[bi - 1].keepNext === true
-      if (!keptWithPrev && !colEmpty() && !fits(block.height - (block.spaceAfterPx ?? 0))) {
+      while (!keptWithPrev && !colEmpty() && !fits(block.height - (block.spaceAfterPx ?? 0)))
         advance(block.top, curSection)
-      }
       out?.oversizeClips?.push({
         blockTop: block.top,
         clipPx: Math.max(capColH() - usedInCol, 1),
@@ -908,17 +913,14 @@ export function computeSectionedSlicesF2(
         // to the next page (Word behavior; corpus 04 evidence: section 3.2 chain pushed).
         // Only abandon the constraint when chain + anchor demand can't fit even an
         // empty page (no solution; avoids infinite loops).
-        if (
-          !fits(chainPlusAnchorH - stackLead) &&
+        // When no page can hold chain + anchor demand, the constraint is dropped,
+        // but the chain blocks still place whole (a heading must not be cut)
+        const stackH = chainPlusAnchorH - stackLead
+        while (
           !colEmpty() &&
-          chainPlusAnchorH - stackLead <= freshColH()
-        ) {
+          ((!fits(stackH) && stackH <= freshColH()) || !fits(chainH - tailLead))
+        )
           advance(block.top, curSection)
-        } else if (!fits(chainH - tailLead) && !colEmpty()) {
-          // no page can hold chain + anchor demand: the constraint is dropped,
-          // but the chain blocks still place whole (a heading must not be cut)
-          advance(block.top, curSection)
-        }
         // place chain head through chain tail (the keepNext blocks)
         for (let k = bi; k <= effectiveChainEnd; k++) place(blocks[k].height)
         bi = effectiveChainEnd
@@ -945,9 +947,7 @@ export function computeSectionedSlicesF2(
     // 2026-09-05, sas2 079 p5)
     if (block.keepLines && !innerBroken(block)) {
       const textH = block.height - spaceAfterPx - (block.lineLeadPx ?? 0)
-      if (!fits(textH) && textH <= freshColH() && !colEmpty()) {
-        advance(block.top, curSection)
-      }
+      while (!fits(textH) && textH <= freshColH() && !colEmpty()) advance(block.top, curSection)
       if (!fits(textH)) {
         // paragraph exceeds one page: hard line-level cut (best effort)
         if (hasLines) {

@@ -502,6 +502,21 @@ describe('vertical-text sections (sectPr w:textDirection)', () => {
     ).toEqual([])
   })
 
+  it('a paragraph is not shown on the page after its last line, though its note needs room', () => {
+    const secs = [section(), section({ textDirection: 'btLr' })]
+    const blocks = [
+      block(0, 0, 100, { el: paragraph(0), footnoteExtraPx: 60 }),
+      block(1, 40, 30, { section: 1 }),
+    ]
+    const slices: PageSlice[] = [
+      { start: 0, end: 40, section: 0 },
+      { start: 40, end: 70, section: 1 },
+    ]
+    const css = verticalPageCss(blocks, slices, secs, sectionGeoms(secs))
+    expect(ruleOf(css, 1, 0)).toBe('')
+    expect(ruleOf(css, 1, 1)).toContain('visibility:visible')
+  })
+
   it('verticalPageCss hides gap chrome siblings and reveals only the blocks on each page', () => {
     const mk = (idx: number, vert: boolean) => {
       const el = document.createElement('p')

@@ -98,7 +98,8 @@ export function _placeParaBlock(
   if (!lineBoxes || lineBoxes.length === 0) {
     // F1 block-level placement: push to the next page if it doesn't fit (when <= one page), otherwise F1-style hard cut
     if (totalH <= contentH) {
-      if (!pageEmpty()) newPage(block.top, curSection)
+      // again where the new page begins with the rest of a note
+      while (!pageEmpty() && !fits(totalH - spaceAfterPx - lead)) newPage(block.top, curSection)
     } else if (multiCol && !pageEmpty()) {
       // over-column block in a column region: single-column pages place it
       // directly and the NEXT block turns the page, but short columns can see
@@ -222,10 +223,11 @@ export function _placeParaBlock(
       newPage(block.top, curSection)
       // the next column of a region closing low on the page can be shorter than
       // the paragraph: place it again there, so it splits instead of running
-      // past the column bottom (its lines would show on no page)
+      // past the column bottom (its lines would show on no page); and a new page
+      // may begin with the rest of a note (flow.ts, startPage)
       const view = viewAt?.() ?? { block, lineBoxes }
       const viewH = view.block.height - spaceAfterPx - (view.block.lineLeadPx ?? 0)
-      if (multiCol && pageEmpty() && !fits(viewH)) {
+      if ((multiCol ? pageEmpty() : !pageEmpty()) && !fits(viewH)) {
         _placeParaBlock(
           view.block,
           view.lineBoxes,

@@ -71,6 +71,8 @@ What GladOffice does, alike on the canvas, on the sheets and in the PDF:
   whole pages while it needs them, and its end takes room from the next page of its section. There
   the separator is as long as the lines, like Word's continuation separator. After the
   section's last page the rest gets pages of its own.
+- The text goes on beside the end of such a note as far as there is room: a paragraph is divided
+  there, and a table row, a picture or a heading with its next lines that has no room goes one page further.
 - Endnotes in a vertical last section are vertical text on the sheets, after the last line.
 
 ## Known gaps
@@ -109,7 +111,11 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `no pass resumes on the page that shows the rest of a note`
 - `the notes stand at the end of the text area, as high as the lines are long`
 - `the last paragraph keeps its room without the room of its notes`
+- `a paragraph is not shown on the page after its last line, though its note needs room`
 - `a vertical section with columns is laid out in one, so no column is lost`
+
+`vertical-notes-random.test.ts`: `random vertical text and its footnotes stand once, each page within its
+room`: 3,000 layouts of paragraphs, tables and whole boxes, with short and long notes, page breaks and kept blocks.
 
 `last-page-footnotes.test.ts`: `a vertical note that began on an earlier page shows its end on the
 last page`.
@@ -120,7 +126,8 @@ stops that hang at the ends of lines (counted by their ink, as their boxes have 
 lines from the left, a picture and a text box over the text, a table, paragraphs with space above them
 after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box,
 footnotes (also on landscape pages, beside lines from the left, on the document's last page, half a page long,
-longer than two pages with and without text after them), and two columns after one without a page break.
+longer than two pages with and without text after them, and long enough to leave the next paragraph no
+room beside their end), and two columns after one without a page break.
 With footnotes, their words stand on the sheets once and in order, and the canvas has each page's notes
 at the same place. A stop that hangs stands behind its own line's end, so it never lies on the notes
 beside the text or on their separator (stops that hang, and footnotes; from the right and from the left).
@@ -129,6 +136,8 @@ first letter on, about as thick as its font is high, and over no other line, and
 or bracket lies on the next character. Words that are all
 there can still be squashed or clipped. Save for the known gaps, the canvas shows each line on the
 same page and at the same place as the sheets, also after typing on a paragraph's second page.
+`Docs prints every word once where sections of every two directions meet at` `footnotes` and `footnotes that go
+on on the next page`: horizontal, `tbRl` and `btLr` sections, each after each, with a noted paragraph at every border.
 `Docs arrow keys in vertical text go along the line and to the next line, not to the next page`.
 `late-fonts.spec.ts`: `Docs Print of vertical text right after opening shows every word once, though a
 font is on its way`.
