@@ -24,6 +24,51 @@ const arabic = readFileSync(
 const hebrew = readFileSync(resolve(repo, 'packages/fonts/hosted/heebo/f1f7cfaef59431c7.woff2'))
 const fontkit = await loadFontkit()
 
+it('Hindi and Thai words extract as their text, their glyphs where the font puts them', async () => {
+  const hosted = resolve(repo, 'packages/fonts/hosted')
+  const file = (path: string) => woff2ToSfnt(readFileSync(resolve(hosted, path)))
+  const bytes = new Map([
+    ['Hindi', await file('notosansdevanagari/3b3cae4d2600cb50.woff2')],
+    ['Thai', await file('notosansthai/1f5a173641bbcb3c.woff2')],
+  ])
+  const load = faceLoader(async (url) => bytes.get(url) ?? null)
+  const pdf = await PDFDocument.create()
+  pdf.registerFontkit(fontkit)
+  const page = pdf.addPage([600, 600])
+  const values = ['हिन्दी', 'कर्मों', 'वृद्धि', 'น้ำใจ', 'ที่ยิ่งใหญ่']
+  const words: Word[] = values.map((text, i) => ({
+    text,
+    x: 40,
+    top: 30 + i * 65,
+    width: 150,
+    height: 50,
+    size: 36,
+    color: [0, 0, 0, 1],
+    face: { url: i < 3 ? 'Hindi' : 'Thai', bold: false, italic: false },
+    fakeBold: false,
+    clip: null,
+  }))
+  const faces = await embedFaces(
+    pdf,
+    words,
+    load,
+    subsetter(async () => readFileSync(fileURLToPath(subsetWasmUrl))),
+  )
+  // the shaped path places each glyph; pdf-lib's own keeps the advances only
+  for (const word of words) expect(faces.get(word.face.url)?.shapes?.has(word)).toBe(true)
+  await drawWords(page, words, 1, faces)
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
+  const task = getDocument({ data: await pdf.save(), verbosity: 0 })
+  try {
+    const doc = await task.promise
+    const content = await (await doc.getPage(1)).getTextContent()
+    const text = content.items.map((item) => ('str' in item ? item.str : '')).join('')
+    expect(text.replace(/\s/g, '')).toBe(values.join(''))
+  } finally {
+    await task.destroy()
+  }
+}, 30_000)
+
 it('shaped RTL glyphs extract as the original Unicode text', async () => {
   const bytes = new Map([
     ['Arabic', await woff2ToSfnt(arabic)],

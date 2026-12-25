@@ -35,18 +35,10 @@ async function fallbackFaces(
     .filter((char) => !/\s|\p{Cf}/u.test(char) && !carlitoFace?.has(char.codePointAt(0)!))
     .join('')
   if (!missing) return []
-  // the fallbacks a GladOffice family that draws only Latin, Greek and Cyrillic takes
-  const byFamily = new Map<string, string>()
-  for (const run of fonts.fallbackRuns(FALLBACK_BASE, missing))
-    for (const char of run.text) {
-      // CJK punctuation and fullwidth forms are of no one script: the CJK fallback draws
-      // them, as in Docs' PDF export
-      const family =
-        run.family === FALLBACK_BASE && char.codePointAt(0)! >= CJK_FROM ? CJK_FAMILY : run.family
-      byFamily.set(family, (byFamily.get(family) ?? '') + char)
-    }
   const results = await Promise.all(
-    [...byFamily].map(([family, chars]) => fonts.sfntBytes(family, 400, chars)),
+    [...fonts.fallbackText(missing)].map(([family, chars]) =>
+      fonts.sfntBytes(family, 400, [...chars].join('')),
+    ),
   )
   const faces = []
   for (const result of results) {
@@ -59,12 +51,6 @@ async function fallbackFaces(
   }
   return faces
 }
-
-/** the GladOffice family whose fallbacks stand in for Carlito's missing scripts */
-const FALLBACK_BASE = 'Noto Sans'
-/** from here up (radicals, CJK punctuation, kana, ideographs, fullwidth forms) */
-const CJK_FROM = 0x2e80
-const CJK_FAMILY = 'Noto Sans SC'
 
 /** Whether one of `faces` draws a code point. */
 async function drawer(faces: { url: string }[], load: ReturnType<PdfText['faceLoader']>) {

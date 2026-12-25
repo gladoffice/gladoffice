@@ -38,7 +38,10 @@ export async function embedShapedFont(
     const text = PDFArray.withContext(pdf.context)
     let cursor = 0
     shaped.glyphs.forEach((glyph, i) => {
-      const outlined = !glyph.text || /\p{M}/u.test(glyph.text) || glyph.y !== 0
+      // a mark with a width of its own (a Hindi vowel sign) is drawn as text, or it would
+      // read back with a space after it
+      const mark = !glyph.xAdvance && /\p{M}/u.test(glyph.text)
+      const outlined = !glyph.text || mark || glyph.y !== 0
       if (outlined) {
         // PDF readers guess characters for unmapped glyphs, including empty ToUnicode
         // entries. Non-text components stay vector outlines, without invented Unicode.
@@ -55,15 +58,20 @@ export async function embedShapedFont(
         id: outlined || part ? blank : glyph.id,
       }))
       if (word.direction === 'rtl') chars.reverse()
+      const unit = parsed.unitsPerEm / 1000
       let advance = 0
+      cursor = x
       for (const { char, id } of chars) {
-        if (advance) text.push(PDFNumber.of((advance * 1000) / parsed.unitsPerEm))
+        // readers sort characters by place: a ligature's others stand at its start in RTL
+        // text, at its end in LTR text
+        const back = word.direction === 'rtl' ? advance : Math.min(advance, unit)
+        if (back) text.push(PDFNumber.of(back / unit))
         text.push(PDFHexString.of(codes.code(id, char)))
         // PDF.js drops the first half of a ligature across lines when its width is
         // exactly zero. One PDF font unit, cancelled by TJ, keeps it selectable.
-        advance = id === blank ? parsed.unitsPerEm / 1000 : parsed.getGlyph(id).advanceWidth
+        advance = id === blank ? unit : parsed.getGlyph(id).advanceWidth
+        cursor += advance - back
       }
-      cursor = x + advance
     })
     shapes.set(word, { ...shaped, text, outlines })
   }

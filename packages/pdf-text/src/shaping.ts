@@ -44,6 +44,34 @@ export interface ShapedText {
   unitsPerEm: number
 }
 
+/**
+ * Indic shaping draws a vowel before its consonant or a repha after its syllable, while
+ * readers join glyph texts as drawn. The glyphs of such a stretch take its characters as
+ * `text` spells them, one each and the rest the last: a glyph with a width and no text would
+ * read as a space. So would the second half of Thai's sara am, which takes the first's text.
+ */
+function readingOrder(texts: string[], text: string, positions: GlyphRun['positions']): void {
+  const sorted = (value: string) => [...value].sort().join('')
+  let source = 0
+  let start = 0
+  let pending = ''
+  for (const [i, own] of texts.entries()) {
+    pending += own
+    const last = i === texts.length - 1
+    const spelled = text.slice(source, last ? text.length : source + pending.length)
+    if (!last && sorted(pending) !== sorted(spelled)) continue
+    const chars = [...spelled]
+    for (; start < i; start++) texts[start] = chars.shift() ?? ''
+    texts[i] = chars.join('')
+    start = i + 1
+    source += pending.length
+    pending = ''
+  }
+  for (let i = 1; i < texts.length; i++)
+    if (!texts[i] && positions[i]!.xAdvance && !positions[i - 1]!.xAdvance)
+      [texts[i], texts[i - 1]] = [texts[i - 1]!, '']
+}
+
 /** fontkit's OpenType GSUB/GPOS engine, already loaded for font embedding. */
 export function shapeText(font: Font, text: string, direction: Direction): ShapedText {
   const mirror = (value: string) =>
@@ -97,6 +125,7 @@ export function shapeText(font: Font, text: string, direction: Direction): Shape
     }
     source += texts[i]!.length
   }
+  if (direction === 'ltr') readingOrder(texts, text, run.positions)
   let x = 0
   let y = 0
   const glyphs = run.glyphs.map((glyph, i) => {

@@ -223,7 +223,14 @@ across Noto Sans SC's files) is split where the face changes (`@gladoffice/pdf-t
 word is the run of letters the browser laid out on one line in reading order: a word
 wrapped in the middle is two words. RTL runs are bidi-resolved and shaped before
 embedding, with their original Unicode text preserved (fonts.md, Script fallback).
-Hangul and other scripts without a face stay in the picture.
+
+Hebrew is drawn by Liberation Sans. Arabic, Thai, Devanagari and Hangul come last, in the
+script fallback every editor shares (`scriptFaces`, `@gladoffice/fonts`; fonts.md, Script
+fallback, Docs and Sheets PDFs), so their words are real text whatever font laid them out
+on the page. They stand on the baseline of the text's own font, whose line box the browser
+reports (`FaceSource.fallback`; `a word in a fallback face stands on the baseline of its own
+font`). Text in a script without a face (Bengali, Tamil, emoji) stays in the picture, its
+whole text node with it.
 
 The page pictures replace the large bundled CJK faces with subsets of the same
 fallback (`picture-fonts.ts`), so the export cuts it once and shares it
@@ -353,6 +360,7 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `a PDF export writes GladOffice-font text as real text in that font`
 - `an export without a font's bytes names the font in its notice`
 - `the Docs PDF CJK fallback comes from the GladOffice Noto Sans SC subsets`
+- `Arabic, Hindi, Thai and Korean have faces that draw them, bold ones for bold text; Latin asks for none`
 - `the CJK fallback is cut once for the PDF text and the page pictures`
 - `Docs PDF pages keep each sheet's paper size and orientation`
 - `Docs PDF export writes rendered bytes through the shell export without save receipts`

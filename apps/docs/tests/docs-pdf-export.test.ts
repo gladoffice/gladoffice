@@ -160,6 +160,42 @@ describe('Docs PDF fonts from sfntBytes', { timeout: 60_000 }, () => {
     expect((cjk as ExportFace).substitutes).toBe('SimSun')
   })
 
+  it('Arabic, Hindi, Thai and Korean have faces that draw them, bold ones for bold text; Latin asks for none', async () => {
+    const requested = serveOwnOrigin()
+    const latin = await exportFonts(
+      [sheetWith(`'Calibri',sans-serif`, 'Total 25% שלום').sheet],
+      ['Calibri'],
+    )
+    expect(latin.bytes.size).toBe(0)
+    expect(requested).toEqual([])
+    for (const [text, family] of [
+      ['شكرًا، ١٢٣', 'Noto Sans Arabic'],
+      ['शिक्षा।', 'Noto Sans Devanagari'],
+      ['ปั๊มน้ำ฿', 'Noto Sans Thai'],
+      ['서울', 'Noto Sans KR'],
+    ] as const)
+      for (const weight of ['400', '700']) {
+        const { sheet } = sheetWith(`'Calibri','Carlito GO',sans-serif`, text)
+        const span = sheet.querySelector('span')!
+        span.style.fontWeight = weight
+        const prepared = await exportFonts([sheet], ['Calibri'])
+        const faces = faceChooser(prepared.fonts)(getComputedStyle(span)) as ExportFace[]
+        const own = faces.filter((face) => prepared.bytes.has(face.url))
+        // after the metric-compatible faces, which draw the Latin words and the digits
+        expect(faces[0]!.url).toMatch(/Carlito/)
+        const drawn = own.flatMap((face) => {
+          const bytes = prepared.bytes.get(face.url)!
+          expect(familyOf(bytes)).toContain(family)
+          expect(face).toMatchObject({ bold: weight === '700', italic: false })
+          expect(weightClass(bytes)).toBe(Number(weight))
+          expect(face.substitutes).toBeUndefined()
+          const font = fontkit.create(bytes)
+          return [...text].filter((c) => font.hasGlyphForCodePoint(c.codePointAt(0)!))
+        })
+        expect(new Set(drawn), `${family} ${weight}`).toEqual(new Set(text))
+      }
+  })
+
   it('the CJK fallback is cut once for the PDF text and the page pictures', async () => {
     const requested = serveOwnOrigin()
     const files = () => requested.filter((url) => url.split('?')[0]!.endsWith('.woff2')).length
