@@ -362,6 +362,7 @@ import {
   readParagraphRevision,
   readTableRevision,
 } from './glad/block-revision-xml'
+import { readCommentTimes } from './glad/comment-times'
 import { placeByKeyword, placeWrappingBox } from './glad/box-position'
 import { inlineComputedFieldResults } from './glad/computed-fields'
 import { diagramFrames } from './glad/diagram-frames'
@@ -563,6 +564,7 @@ export async function parseDocx(
     levels: (head.numId !== undefined && numbering.get(head.numId)?.levels) || {},
   }))
   const comments = await parseComments(zip)
+  await readCommentTimes(zip, comments)
   const protection = await parseProtection(zip)
   const writeProtection = await parseWriteProtection(zip)
   const removePersonalInfo = await parseRemovePersonalInfo(zip)
@@ -5654,10 +5656,13 @@ function extractRuns(
     }
     // Run.image is singular: a run carrying several drawings/picts must split
     // into one run per picture, or every picture past the first is dropped —
-    // and permanently lost from the file once the paragraph is edited
+    // and permanently lost from the file once the paragraph is edited; text after
+    // a picture has a run of its own too, or it would come before it
     const nodes = (
       withImages &&
-      childrenOf(node).filter((c) => IMAGE_RUN_CHILDREN.has(nameOf(c) ?? '')).length > 1
+      childrenOf(node)
+        .slice(0, -1)
+        .some((c) => IMAGE_RUN_CHILDREN.has(nameOf(c) ?? ''))
         ? splitImageRun(node)
         : [node]
     ).flatMap(splitSymRun)

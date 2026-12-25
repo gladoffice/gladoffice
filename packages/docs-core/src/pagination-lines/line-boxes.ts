@@ -243,8 +243,8 @@ export function fillLineBoxes(
       if (!hit?.rows) lineSampleCache.set(block.el, { sig, rows: rows.map((r) => ({ ...r })) })
       overlayLiveRowFlags(block.el, rows)
       if (rows.length > 0) {
-        const flags =
-          block.docxIndex !== undefined ? metaOf?.(block.docxIndex)?.tableRowFlags : undefined
+        const { tableRowFlags: flags, footnoteBands: bands } =
+          metaOf?.(block.docxIndex, block.el) ?? {}
         if (flags)
           rows.forEach((r, i) => {
             // Editable native tables publish an explicit live value on each tr;
@@ -255,8 +255,6 @@ export function fillLineBoxes(
             if (flags[i]?.keepNext) r.keepNext = true
             if (flags[i]?.minHPx) r.minHPx = flags[i].minHPx
           })
-        const bands =
-          block.docxIndex !== undefined ? metaOf?.(block.docxIndex)?.footnoteBands : undefined
         if (bands) applyRowNotes(block.el, rows, bands)
         block.tableRows = rows
         // a last row that keeps with the next paragraph chains the table to the block after

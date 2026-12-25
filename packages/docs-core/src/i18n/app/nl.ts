@@ -57,8 +57,6 @@ export const nl = {
   appNewFailed: 'Document maken mislukt: {error}',
   appSaveFailed: 'Opslaan mislukt: {error}',
   appSectionBreakInserted: 'Sectie-einde ingevoegd ({type})',
-  appSectionBreakPending:
-    'Sectie-einde ingevoegd; de nieuwe sectie wordt van kracht na het opslaan',
   appBreakNextPage: 'Volgende pagina',
   appBreakContinuous: 'Doorlopend',
   appBreakEvenPage: 'Even pagina',

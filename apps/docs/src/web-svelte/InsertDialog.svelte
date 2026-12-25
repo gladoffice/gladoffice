@@ -5,6 +5,7 @@
   import { getMarkRange } from '@tiptap/core'
   import type { ChartDisplay, NewChart } from '@gladoffice/docx-engine'
   import { readTypedNumber } from '@gladoffice/platform/typed-number'
+  import { insertInline } from '@gladoffice/docs-core/editor/place'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import {
     insertTableAt,
@@ -168,15 +169,11 @@
   function bookmarkAction(entry: { name: string; pos: number; preview: string }) {
     if (!session.valid() || !supported) return
     if (kind === 'crossRef')
-      target
-        .chain()
-        .focus()
-        .insertContent({
-          type: 'text',
-          text: entry.preview || entry.name,
-          marks: [{ type: 'refField', attrs: { name: entry.name } }],
-        })
-        .run()
+      insertInline(target, {
+        type: 'text',
+        text: entry.preview || entry.name,
+        marks: [{ type: 'refField', attrs: { name: entry.name } }],
+      })
     else {
       const dom = target.view.nodeDOM(entry.pos) as HTMLElement | null
       scrollIntoViewGently(dom, { block: 'center' })
@@ -223,17 +220,16 @@
           .setTextSelection({ from: selection.from, to: selection.to })
           .setMark('link', { href, rId: null })
           .run()
-      else
-        target
-          .chain()
-          .focus()
-          .setTextSelection({ from: selection.from, to: selection.to })
-          .insertContent({
-            type: 'text',
-            text,
-            marks: [{ type: 'link', attrs: { href, rId: null } }],
-          })
-          .run()
+      else {
+        const content = {
+          type: 'text',
+          text,
+          marks: [{ type: 'link', attrs: { href, rId: null } }],
+        }
+        // the selected words were rewritten in the dialog; a picture has none, and stays
+        if (selection.text) target.chain().focus().insertContentAt(selection, content).run()
+        else insertInline(target, content)
+      }
     }
     onClose()
   }

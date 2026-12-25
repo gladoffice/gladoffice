@@ -26,6 +26,7 @@ export {
   tocLevelOf,
 } from './page-helpers'
 export type { AnchorPlacement, InlineSdt, LeftOutText, WordArtPaint } from './model'
+export { editedChart, type ChartEdit } from './chart-copy'
 export type { EditorSaveBlock } from './new-pictures'
 export { paraIdOf } from './para-id'
 export { onPicture } from './picture-runs'

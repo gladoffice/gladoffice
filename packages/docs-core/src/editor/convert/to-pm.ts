@@ -414,6 +414,7 @@ export function tableModelToPmNode(
         rawTrPr: model.rawTrPrs?.[rowIndex] ?? null,
         rowRevision: model.rowRevisions?.[rowIndex] ?? null,
         vMergeEnd: mergeEnds.has(rowIndex),
+        rowSource: rowIndex,
       },
       content: row.flatMap((cell, cellIndex) => {
         if (cell.vMerge === 'continue') return []

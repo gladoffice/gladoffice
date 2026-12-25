@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx, type SaveBlock } from '../src/index'
@@ -139,7 +141,8 @@ describe('tracked changes outside the body', () => {
     })
     const xml = await (await JSZip.loadAsync(saved)).file('word/header1.xml')!.async('string')
     expect(xml).toMatch(/<w:del w:id="\d+" w:author="Ann" w:date="2026-09-29T12:23:00Z">/)
-    expect(xml).toContain('<w:delText xml:space="preserve">gone</w:delText>')
+    // the file's own bytes
+    expect(xml).toContain('<w:delText>gone</w:delText>')
     expect(xml).toMatch(/<w:ins w:id="\d+" w:author="Ann"[^>]*><w:r><w:t[^>]*>added<\/w:t>/)
     expect(xml).not.toContain('<w:t xml:space="preserve">gone</w:t>')
 
