@@ -68,10 +68,13 @@ async function changedUnder(tab: Tab, file: OfficeFile): Promise<OfficeFile | un
   return (await same(now)) || tab.saveRunning || tab.file !== own ? undefined : now
 }
 
-/** Say that a file could not be read and its stored copy opened (shell.md, A file changed on disk). */
+/** Say that a file could not be read and its stored copy opened (shell.md, A file changed on disk),
+ * or that the last save into its folder was cut off (gladdoc.md). */
 function notifyStoredCopy(file: OfficeFile): void {
-  if (platform.files.isUnreadCopy?.(file))
-    notify(() => t('openedStoredCopy', { names: file.name }), false, [], { stay: true })
+  const key = platform.files.isUnreadCopy?.(file)
+    ? 'openedStoredCopy'
+    : platform.files.isCutOff?.(file) && 'openedCutOffSave'
+  if (key) notify(() => t(key, { names: file.name }), false, [], { stay: true })
 }
 
 /** what a composition's import left out, in a notice (docs/spec/video.md, 5, Import) */

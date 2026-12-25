@@ -45,17 +45,19 @@ export interface StoppedSave {
 /**
  * The files of `names` a stopped save left. By their bytes, never by path alone: a file someone
  * put or changed there is theirs, and stays. An empty one is a browser's, made before its bytes.
+ * `reading`: also a save's that may still run, as a reader changes nothing.
  */
 export async function stoppedSave(
   names: Iterable<string>,
   read: (path: string) => Promise<Uint8Array>,
+  reading = false,
 ): Promise<StoppedSave> {
   const quietly = (path: string) => read(path).catch(() => undefined)
   const bytes = await quietly(SAVE_NOTE)
   const note = bytes ? new TextDecoder().decode(bytes) : ''
   const lines = note.split('\n').filter(Boolean)
   const age = Date.now() - Number(lines.at(-1))
-  const old = age > STOPPED
+  const old = reading || age > STOPPED
   const wait =
     age <= STOPPED
       ? '. Another save may still be running in this folder, or was cut off: first wait ten minutes and save again'
@@ -172,7 +174,8 @@ export async function writeAll(
     }
   const plain = writes.filter(({ path }) => !HASH_NAMED.test(path))
   const going = removals.filter((path) => old.has(path) && !HASH_NAMED.test(path))
-  const noted = before !== '' || going.length > 0 || plain.some((w) => w.fresh)
+  // one text replaced leaves no mix of old and new to tell of
+  const noted = before !== '' || going.length + plain.length > 1 || plain.some((w) => w.fresh)
   const line = (path: string, kind: string, bytes: Uint8Array) =>
     `${sha256Hex(bytes)}${kind}${path}\n`
   const lines = noted

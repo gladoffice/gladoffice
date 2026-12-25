@@ -125,7 +125,7 @@ that holds them already counts as written; any other is refused`, both writers).
     app's notice names that file, not one of the package's own, and says to save under another
     name or to move it out of the folder; nothing removes it unasked (`a file an interrupted save
 left is named, with what to do about it`, `packages/platform/tests/package-folder.test.ts`) (`a save run again after one that stopped without a note is refused over what it wrote`, `unpack run again after a save that stopped is refused: save under another name`).
-    Before its first change a save with a new text or one to remove writes a note,
+    Before its first change a save with a new text, one to remove or more than one to change writes a note,
     `.gladoffice-save`, and removes it when it ends, also when it fails: a line for each text in
     the order they change, `<sha256> <path>` a new one, `<sha256>=<path>` a replaced one, and
     `<sha256>-<path>` with the bytes of one it removes; then the time, written anew each minute.
@@ -154,6 +154,19 @@ one that stopped goes through by its note, never over a changed file`. Two saves
 never leave a manifest whose new files are missing`); a file that was there before, which one of
     them removes while the other still lists it, can be missing (Known limits, below). An audio
     project's folder has its own writer and no note.
+  - **Opened after a cut-off save** (decision 2026-12-26). A cut leaves the old manifest with new
+    files it does not list and some or all texts replaced, or the new manifest with files still to
+    remove. While the note is there the app and the CLI open the folder without the files the note
+    marks new or to remove that the manifest does not list: every file is whole, each the old one
+    or the new one, so pages of two versions can stand side by side, and a file someone changed
+    since is shown as they left it (`opens with every file whole, old or new, in the app and the
+CLI, and a later save completes it`, `a page someone changed after the cut is shown as they left
+it`, `packages/cli/tests/cut-save.test.ts`). The app says so in one notice (`openedCutOffSave`),
+    the CLI in the warning `save_cut_off`: some pages or sheets may be from before that save, and
+    saving again completes the folder (once the note is ten minutes old, above). A save still
+    running in another window reads the same, as nothing tells the two apart. Reading writes and
+    removes nothing. Without a note a page or sheet the manifest does not list is refused as before
+    (`without its note a folder with a page the design does not list is refused as before`).
   - **Plan.** Before anything is written it refuses, with "save under another name": a save
     that needs a file to become a folder or a folder a file (`a file that becomes a folder is
 refused, nothing written`, `a folder where a file now goes is refused, nothing written or

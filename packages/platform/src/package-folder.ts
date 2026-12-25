@@ -805,44 +805,35 @@ export async function folderMimetype(
 
 const MIMETYPE_MAX = 256
 
+const refusedName = (operation: string, message: string, detail: string) =>
+  new PlatformError(message, 'io-error', operation, { params: { detail } })
+
 const caseTwins = (a: string, b: string, operation: string) =>
-  new PlatformError(
-    `Two files differ only in letter case: "${a}" and "${b}". Rename one.`,
-    'io-error',
+  refusedName(
     operation,
-    { params: { detail: `two files differ only in letter case: "${a}" and "${b}" — rename one` } },
+    `Two files differ only in letter case: "${a}" and "${b}". Rename one.`,
+    `two files differ only in letter case: "${a}" and "${b}" — rename one`,
   )
 
 const notPackageFile = (path: string, operation: string) =>
-  new PlatformError(
-    `"${path}" is a link, a special file or has a name GladOffice can't read. Move it out of the folder.`,
-    'io-error',
+  refusedName(
     operation,
-    {
-      params: {
-        detail: `"${path}" is a link, a special file or has a name GladOffice can't read — move it out of the folder`,
-      },
-    },
+    `"${path}" is a link, a special file or has a name GladOffice can't read. Move it out of the folder.`,
+    `"${path}" is a link, a special file or has a name GladOffice can't read — move it out of the folder`,
   )
 
 const markedName = (path: string, operation: string) =>
-  new PlatformError(
-    `A name starts with an invisible mark (U+FEFF): "${path}". Rename it.`,
-    'io-error',
+  refusedName(
     operation,
-    {
-      params: {
-        detail: `a name that starts with an invisible mark (U+FEFF): "${path}" — rename it`,
-      },
-    },
+    `A name starts with an invisible mark (U+FEFF): "${path}". Rename it.`,
+    `a name that starts with an invisible mark (U+FEFF): "${path}" — rename it`,
   )
 
 const separatorName = (path: string, operation: string) =>
-  new PlatformError(
-    `A name reads as a path separator: "${path}". Rename it.`,
-    'io-error',
+  refusedName(
     operation,
-    { params: { detail: `a name that reads as a path separator: "${path}" — rename it` } },
+    `A name reads as a path separator: "${path}". Rename it.`,
+    `a name that reads as a path separator: "${path}" — rename it`,
   )
 
 const notAPackage = (name: string) =>
@@ -905,6 +896,8 @@ export async function openPackageFolder(
   dir: PackageDirectory,
   accept: readonly string[],
   work?: FolderWork,
+  /** the last save into the folder was cut off, and the package read around it */
+  onCutOff?: () => void,
 ): Promise<PackageFiles> {
   const mimetype = await folderMimetype(dir)
   if (!mimetype || !accept.includes(mimetype)) throw notAPackage(dir.name)
@@ -928,9 +921,11 @@ export async function openPackageFolder(
     const found = listed.get(path)
     return found && sizeOf(path, found)
   }
+  const listing = { names: [...listed.keys()], read, size }
+  const cut = await saving.stoppedSave(listing.names, read, true)
   let owned: ReadonlySet<string> | null
   try {
-    owned = await format.listedEntries({ names: [...listed.keys()], read, size })
+    owned = await saving.listedDespite(cut.unlisted, format, listing)
   } catch (error) {
     // over its limits by the listed sizes: refused from the listing, nothing more read
     if (error instanceof PackageOverLimits) throw tooLarge(error.path || dir.name, limits)
@@ -938,13 +933,14 @@ export async function openPackageFolder(
   }
   // no package its reader reads: read as it is, for the reader to say why
   if (!owned) return readPackageFolder(dir)
-  const paths = [...listed.keys()].filter((path) => path === 'mimetype' || owned.has(path))
+  const paths = listing.names.filter((path) => path === 'mimetype' || owned.has(path))
   if (entryCount(paths) > limits.count) throw tooLarge(dir.name, limits)
   let total = 0
   for (const path of paths)
     if ((total += await sized(path)) > limits.total) throw tooLarge(path, limits)
   const files: PackageFiles = new Map()
   for (const path of paths) files.set(path, await read(path))
+  if (cut.note) onCutOff?.()
   return sortedEntries(files)
 }
 
@@ -958,15 +954,16 @@ const lineEndsRead = new WeakMap<object, Set<string>>()
 export async function readFolderHandle(
   handle: DirectoryHandleLike,
   dir = fsaDirectory(handle),
-): Promise<{ bytes: Uint8Array; mimeType: string }> {
+): Promise<{ bytes: Uint8Array; mimeType: string; cutOff: boolean }> {
   const work = await folderWork()
-  const files = await openPackageFolder(dir, FOLDER_PACKAGES, work)
+  let cutOff = false
+  const files = await openPackageFolder(dir, FOLDER_PACKAGES, work, () => (cutOff = true))
   lineEndsRead.set(handle, crlfEntries(files))
   const mimeType = packageMimetype(files)!
-  if (!work) return { bytes: packPackage(files), mimeType }
+  if (!work) return { bytes: packPackage(files), mimeType, cutOff }
   // the entries went with a worker that failed: read again
   const again = async () => packPackage(await openPackageFolder(dir, FOLDER_PACKAGES))
-  return { bytes: await work.pack(files).catch(again), mimeType }
+  return { bytes: await work.pack(files).catch(again), mimeType, cutOff }
 }
 
 /** The package's ZIP bytes written into a folder's handle, only the changed entries, each

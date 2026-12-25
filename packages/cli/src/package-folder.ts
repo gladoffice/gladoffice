@@ -55,7 +55,7 @@ import {
 import { isChangedOnDisk } from '@gladoffice/platform/errors'
 import { GLAD_MIMETYPE, GLADAUDIO_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { DEFAULT_ZIP_LIMITS, type ZipLimits } from '@gladoffice/zip-gate'
-import { assertNotOpen, scopeEnv } from './open-files'
+import { assertNotOpen, scopeEnv, warnSaveCutOff } from './open-files'
 import { assertAllowed, readInput, realizedPath, writeChecked, writeOutput } from './fs'
 import { nodeDirectory } from './node-directory'
 import { assertFolderUnchanged, CHANGED, noteRead, stale } from './read-files'
@@ -278,9 +278,13 @@ export async function readOwnedFolder(
     if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
     return data
   }
+  // the note is a dot-file, which no listing holds
+  const readNoted = async (name: string) =>
+    name === SAVE_NOTE ? readEntry(root, join(root, name), limits.maxPartBytes).data : read(name)
+  const { unlisted, note } = await stoppedSave(listing.files, readNoted, true)
   let owned: ReadonlySet<string> | null
   try {
-    owned = await format.listedEntries(formatListing(listing, read))
+    owned = await listedDespite(unlisted, format, formatListing(listing, read))
   } catch (error) {
     // over its limits by the listed sizes: refused from the listing, nothing more read
     if (error instanceof PackageOverLimits) throw notPackage(root, error.message)
@@ -294,8 +298,13 @@ export async function readOwnedFolder(
   // only its text; a save never reads a medium: its name is its hash)
   for (const name of names)
     entries.set(name, options.unreadMedia && MEDIA.test(name) ? new Uint8Array() : await read(name))
+  cutLeft.set(entries, unlisted)
+  if (note && !options.unreadMedia) warnSaveCutOff(root)
   return entries
 }
+
+/** what a cut-off save left beside the entries read, which their manifest does not list */
+const cutLeft = new WeakMap<PackageEntries, ReadonlySet<string>>()
 
 const MEDIA = /^media\//
 
@@ -308,7 +317,8 @@ const MEDIA = /^media\//
 export function withUnreadNames(dir: string, entries: PackageEntries): PackageEntries {
   const all = new Map(entries)
   for (const name of listStamps(realpathSync(dir)).files)
-    if (!all.has(name) && !MEDIA.test(name)) all.set(name, new Uint8Array())
+    if (!all.has(name) && !MEDIA.test(name) && !cutLeft.get(entries)?.has(name))
+      all.set(name, new Uint8Array())
   return all
 }
 

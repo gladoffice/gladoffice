@@ -731,6 +731,8 @@ export interface Platform {
     ): Promise<OfficeFile | undefined>
     /** Whether `get` gave this stored copy because the file itself could not be read. */
     isUnreadCopy?(file: OfficeFile): boolean
+    /** Whether this file was read from a folder whose last save was cut off (gladdoc.md). */
+    isCutOff?(file: OfficeFile): boolean
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`
      * knows it (a git folder's history; docs/spec/git-folder.md). Whether it has one.
