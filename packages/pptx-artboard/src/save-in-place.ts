@@ -45,7 +45,7 @@ import { fitsText, same, unlabelled } from './save-compare'
 import { tableXml } from './table'
 
 /** The slide an element is on, and what writing on it takes. */
-export interface OnSlide {
+interface OnSlide {
   opened: OpenedPptx
   index: number
   load: LoadImage
