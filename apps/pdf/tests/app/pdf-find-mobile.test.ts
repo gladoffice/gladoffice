@@ -162,13 +162,21 @@ it('PDF Find shows no count while a search has found nothing yet', async () => {
   vi.stubGlobal('scheduler', { yield: yielded });
   const view = render();
   const input = view.getByTestId('find-input');
+  const none = () => {
+    expect(view.getByTestId('find-count')).toHaveTextContent(/^$/);
+    expect(view.getByRole('status')).toHaveTextContent(/^$/);
+  };
+  flushSync(() => fireEvent.input(input, { target: { value: 'zebr' } }));
+  none();
+  await vi.advanceTimersByTimeAsync(150);
+  // a key typed while a search runs
   flushSync(() => fireEvent.input(input, { target: { value: 'zebra' } }));
+  none();
   // the debounce has passed and the search runs: no verdict yet
   await vi.advanceTimersByTimeAsync(150);
   flushSync();
   expect(yielded).toHaveBeenCalled();
-  expect(view.getByTestId('find-count')).toHaveTextContent(/^$/);
-  expect(view.getByRole('status')).toHaveTextContent(/^$/);
+  none();
   goOn();
   await vi.advanceTimersByTimeAsync(0);
   flushSync();

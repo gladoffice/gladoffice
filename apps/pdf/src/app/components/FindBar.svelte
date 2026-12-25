@@ -21,8 +21,11 @@
   const current = $derived(annotation.current.findCurrent);
   const revision = $derived(document.current.revision);
 
-  /** A search is running and has found nothing yet: no "No matches" before its end. */
-  let searching = $state(false);
+  /** What is searched for: another object after each change. */
+  const asked = $derived({ open, query, matchCase, wholeWord, revision });
+  let ended = $state.raw<typeof asked>();
+  /** From the first key to the end of the search: no "No matches" before it. */
+  const searching = $derived(asked !== ended);
 
   const count = $derived(
     hits.length
@@ -34,14 +37,15 @@
 
   // Re-run the search when the query, options or document change.
   $effect(() => {
-    const text = query;
+    const search = asked;
+    const { query: text, matchCase, wholeWord } = search;
     const options = { matchCase, wholeWord };
-    void revision;
-    if (!open) return;
+    if (!search.open) return;
     const st = annotationStore.getState();
     const doc = documentStore.getState().doc;
     if (!doc || !text.trim()) {
       st.setFindHits([], -1);
+      ended = search;
       return;
     }
     // the next keystroke, option or document stops this search (pdf.md, Search keeps the
@@ -59,7 +63,6 @@
     };
     const timer = setTimeout(() => {
       // the last query's hits go; the count stays empty until this search finds one or ends
-      searching = true;
       st.setFindHits([], -1);
       void searchDocument(doc, text, options, {
         signal: controller.signal,
@@ -77,13 +80,12 @@
           if (!doc.isDisposed) console.error('search failed', error);
         })
         .finally(() => {
-          if (!controller.signal.aborted) searching = false;
+          if (!controller.signal.aborted) ended = search;
         });
     }, 150);
     return () => {
       clearTimeout(timer);
       controller.abort();
-      searching = false;
     };
   });
 
