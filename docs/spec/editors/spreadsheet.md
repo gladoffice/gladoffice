@@ -2899,7 +2899,8 @@ button, and still takes keys`, which presses the bar as soon as it shows.
   While a workbook opens the frame is inert and holds no focus. Once it is open the grid takes the
   focus, unless another part has it, so that typing lands in A1. Acceptance: `the grid has the focus
 once the workbook is open, unless another part took it`; E2E (`e2e/web/sheets-focus.spec.ts`)
-  `Sheets: a new spreadsheet takes typing without a click`.
+  `Sheets: a new spreadsheet takes typing without a click`. A browser test's keys wait for this
+  state: `editor()` (`e2e/web/helpers.ts`) returns once the workbook is open.
 - **A new sheet** has the cell size Excel gives one (`holdToExcelLimits`), as the first sheet has and
   as it opens again, not Univer's larger one. Acceptance: `apps/sheets/tests/excel-limits.test.ts`.
 - **A picture's corner** scales it in proportion, as in Excel, and an edge stretches it
