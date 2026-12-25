@@ -305,6 +305,53 @@ describe('gladoffice create --type xlsx / sheet', () => {
     })
   })
 
+  it('gives the day numbers Excel shows for early 1900 and none before', () => {
+    const serial = (date: string) => isoDateSerial(date)?.serial
+    expect(serial('1900-01-01')).toBe(1)
+    expect(serial('1900-02-28 12:00')).toBe(59.5)
+    // 60 is 29 February 1900, a day only Excel knows
+    expect(serial('1900-03-01')).toBe(61)
+    expect(serial('1899-12-31')).toBeUndefined()
+  })
+
+  it('create --type xlsx writes a { "date" } cell as a date and refuses any other object', async () => {
+    const dir = tempDir()
+    const table = join(dir, 't.json')
+    const out = join(dir, 't.xlsx')
+    const create = async (cell: unknown) => {
+      writeFileSync(
+        table,
+        JSON.stringify({
+          sheets: [
+            {
+              name: 'Log',
+              rows: [
+                ['day', 'as text'],
+                [cell, '2026-01-15'],
+              ],
+            },
+          ],
+        }),
+      )
+      return run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--force', '--json'])
+    }
+    expect((await create({ date: '2026-01-15' })).code).toBe(0)
+    const sheet = await part(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet).toMatch(/<c r="A2" s="\d+"><v>46037<\/v><\/c>/)
+    expect(sheet).toMatch(/<c r="B2"[^>]* t="(?:s|inlineStr)"/)
+    expect(await part(out, 'xl/styles.xml')).toContain('yyyy-mm-dd')
+    for (const bad of [{ date: '15/01/2026' }, { date: '2026-02-30' }, { value: 1 }, [1]]) {
+      const refused = (await create(bad)).json()
+      expect(refused.code, JSON.stringify(bad)).toBe('invalid_argument')
+      expect(refused.message).toContain('Log!A2')
+      expect(refused.message).toContain('{ "date": "2026-01-15" }')
+    }
+    const early = (await create({ date: '1865-04-14' })).json()
+    expect(early.code).toBe('invalid_argument')
+    expect(early.message).toContain('from 1900-01-01 on; write an earlier one as text')
+    expect((await run(['guide', 'sheets'])).stdout).toContain('2026-01-15 is 46037')
+  })
+
   it('sheet apply writes values, formulas and styles into an existing workbook', async () => {
     const dir = tempDir()
     const table = join(dir, 't.json')

@@ -684,6 +684,12 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   to the index the block has when the op runs; an unknown id is `target_not_found`.
 - **Read.** A picture block in `docs read` carries `picture: {widthPx, heightPx, wrap,
 alt?}` (`wrap` in insertPicture's names, `inline` when it is in line with the text).
+- **Fields.** `docs read --fields` (MCP `fields`) lists the body's fields by block. One that spans
+  blocks, such as a table of contents, is one entry with `blockIndex` and `lastBlockIndex` and
+  without `result`, which is the blocks between. `detail.headerFooterFields` lists those of the
+  headers and footers by their `part` (`footer1.xml`), as they have no block. A field in a text
+  box is listed once, without its fallback's copy; a field deleted as a tracked change and those
+  in footnotes and endnotes are not listed.
 - **Guide.** `guide docs` and the `docs_apply` description name the `id` target and say
   to prefer it to an index across reads. `guide docs` also says how to make tracked
   changes (`--track --author`, MCP `track` and `author`; `author` also signs comments and replies whose op names none) and that headings are numbered
@@ -693,7 +699,8 @@ alt?}` (`wrap` in insertPicture's names, `inline` when it is in line with the te
 Acceptance:
 
 - `docs read lists each block's w14:paraId as its id` (`packages/cli/tests/docx-block-ids.test.ts`)
-- `an op targets a block by id after earlier ops moved its index` (same file)
+- `docs read --fields lists a table of contents once and the fields of headers and footers`, `docs read --fields lists a field in a text box once and no deleted field` (`packages/cli/tests/docx.test.ts`)
+- `an op targets a block by id after earlier ops moved its index` (`packages/cli/tests/docx-block-ids.test.ts`)
 - `an unknown id is refused with target_not_found` (same file)
 - `a save gives every body paragraph without a paraId a unique one below 0x80000000` (same file)
 - `a new block gets a fresh id on save and keeps it on the next save` (same file)

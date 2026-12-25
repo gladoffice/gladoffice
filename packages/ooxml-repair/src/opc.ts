@@ -149,6 +149,14 @@ export function rootStartTag(xml: string): { start: number; end: number } | unde
   return { start: START_TAG.lastIndex - match[1].length, end: START_TAG.lastIndex }
 }
 
+/**
+ * `xml` without the fallbacks of its alternate contents: a text box's VML fallback repeats
+ * what its choice holds, and Office reads one of the two. An empty one is matched on its own,
+ * so that no search for a close tag takes what follows it.
+ */
+export const withoutFallbacks = (xml: string): string =>
+  xml.replace(/<mc:Fallback\b(?:[^>]*\/>|[\s\S]*?<\/mc:Fallback>)/g, '')
+
 const TAG_NAME = /^<[^\s/>]+/
 const TAG_ATTRIBUTE = /\s+([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/y
 

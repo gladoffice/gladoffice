@@ -223,6 +223,7 @@
         "dry-run": "switch",
         "embed-fonts": "value",
         "fail-on": "value",
+        "fingerprint": "value",
         "force": "switch",
         "kind": "value",
         "lang": "value",
@@ -253,6 +254,7 @@
         "embed-fonts": "value",
         "fail-on": "value",
         "fields": "switch",
+        "fingerprint": "value",
         "force": "switch",
         "full": "switch",
         "header-footer": "switch",
@@ -508,6 +510,7 @@
         "author": "value",
         "dry-run": "switch",
         "find": "value",
+        "fingerprint": "value",
         "force": "switch",
         "full": "switch",
         "max-chars": "value",
@@ -558,6 +561,7 @@
         "delimiter": "value",
         "dry-run": "switch",
         "fail-on": "value",
+        "fingerprint": "value",
         "force": "switch",
         "formats": "switch",
         "max-rows": "value",
@@ -586,6 +590,7 @@
         "dry-run": "switch",
         "embed-fonts": "value",
         "fail-on": "value",
+        "fingerprint": "value",
         "force": "switch",
         "full": "switch",
         "layouts": "switch",
@@ -810,6 +815,15 @@
                   },
                   {
                     "type": "null"
+                  },
+                  {
+                    "properties": {
+                      "date": {
+                        "required": true,
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
                   }
                 ]
               },
@@ -841,6 +855,15 @@
                             },
                             {
                               "type": "null"
+                            },
+                            {
+                              "properties": {
+                                "date": {
+                                  "required": true,
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
                             }
                           ]
                         },
@@ -33495,6 +33518,15 @@
                     },
                     {
                       "type": "null"
+                    },
+                    {
+                      "properties": {
+                        "date": {
+                          "required": true,
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
                     }
                   ]
                 },
@@ -33526,6 +33558,15 @@
                               },
                               {
                                 "type": "null"
+                              },
+                              {
+                                "properties": {
+                                  "date": {
+                                    "required": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "type": "object"
                               }
                             ]
                           },
@@ -33656,6 +33697,9 @@
         },
         "file": {
           "required": true,
+          "type": "string"
+        },
+        "fingerprint": {
           "type": "string"
         },
         "force": {
@@ -34097,6 +34141,9 @@
         },
         "file": {
           "required": true,
+          "type": "string"
+        },
+        "fingerprint": {
           "type": "string"
         },
         "force": {
@@ -34909,6 +34956,9 @@
           "required": true,
           "type": "string"
         },
+        "fingerprint": {
+          "type": "string"
+        },
         "force": {
           "type": "boolean"
         },
@@ -35117,6 +35167,9 @@
           "required": true,
           "type": "string"
         },
+        "fingerprint": {
+          "type": "string"
+        },
         "force": {
           "type": "boolean"
         },
@@ -35226,6 +35279,9 @@
         },
         "file": {
           "required": true,
+          "type": "string"
+        },
+        "fingerprint": {
           "type": "string"
         },
         "force": {

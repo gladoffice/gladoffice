@@ -61,6 +61,10 @@
 
 ### Added
 
+- `docs`, `sheet`, `slides`, `pdf` and `design read` (MCP `*_read`) answer `detail.fingerprint`, which names the version of the file that was read; `apply --fingerprint <id>` (MCP `fingerprint`) refuses a file that has changed since (`stale`, exit 2). A package folder has none.
+- `docs read --fields` (MCP `docs_read.fields`) also lists a field over several blocks, such as a table of contents, once with `lastBlockIndex`, and in `detail.headerFooterFields` the fields of the headers and footers by their `part`.
+- `create --type xlsx` from JSON (MCP `create_xlsx`): the cell `{ "date": "2026-01-15" }`, with an optional time, is a date. A date written as text stays text, as before; any other object in a cell is refused with its address.
+- `docs apply` `setCoverPage` names the fields it was not given, whose sample text stays on the cover; `""` leaves such a line out.
 - The new warning `text_in_picture`: `convert` of a design, a deck or a `.docx` to PDF names the words that show on a page and that search and copy do not find, such as those of a chart; `text_layer: true` alone read as if all text could be found.
 - `sheet read` (MCP `sheet_read`) and `convert` of a workbook to csv, tsv or json give the warning `formula_not_evaluated` when formulas have no result, as a count and the reason; only `detail.not_evaluated` said so.
 - `slides read` (MCP `slides_read`) lists a SmartArt diagram's items, each with the `node` and the `id` that `editSmartArtNode` takes, and whether all of the diagram can be edited or its text only (`diagram: { edit: "all" | "text", items }`); and the deck's custom shows, whose `id` a `setAction` link names (`customShows`).
@@ -327,6 +331,7 @@
 
 ### Changed
 
+- `create --type xlsx` from a CSV: a date before 1900-01-01 stays text, as Excel shows `####` for it, and one in January or February 1900 is no longer a day late.
 - `docs apply --author` (MCP `docs_apply`'s `author`) signs comments and replies too, where the op names no author.
 - `clean` says that a formula which read a removed hidden sheet gives `#REF!`; a rejected `pdf apply` op shows an example in its `usage`; a `CHROME_PATH` that does not exist is named on stderr, once; a missing comment id names `docs read --comments` (MCP `docs_read` with comments).
 - `convert` of an `.svg` to PDF names the characters it leaves out (`pdf_export`), and says that some are missing only when some are.
