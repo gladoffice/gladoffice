@@ -11,7 +11,6 @@ import {
 } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf, type CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { WorkbookStructuralOp, WorkbookTableAdd } from '../shared/desktop-api'
-import type { SparklineAddEntry } from './edit-journal-visuals'
 import {
   bulkConstantFillValueAt,
   isSheetRemoved,
@@ -21,7 +20,7 @@ import {
   type JournalEntry,
   type StructuralJournalOp,
 } from './edit-journal'
-import { sparklineCellsAfter, targetAfter } from './moved-file-state'
+import { targetAfter } from './moved-file-state'
 
 /** The workbook's sheets, id to name, as they are when the operation is recorded. */
 export type SheetNames = ReadonlyMap<string, string>
@@ -37,33 +36,6 @@ export interface MovedEntries {
   /** by place after the move, what the formulas and links were that the move back does not make
    *  again: a deleted reference, one to cells a block covered */
   readonly texts: ReadonlyMap<string, ReadonlyMap<string, string>>
-  /** the sparklines added in this session, by id, before the move and after it */
-  readonly sparklines: ReadonlyMap<string, readonly [had: SparklineAddEntry, left: string]>
-}
-
-/** Moves the added sparklines; on Undo each is what it was, but for one changed since. */
-function moveSparklines(
-  { sparklineAdds }: EditJournal,
-  names: SheetNames,
-  move: Move | undefined,
-  undone?: MovedEntries,
-): MovedEntries['sparklines'] {
-  // a rename and its Undo leave a name without the quotes it had
-  const textOf = (entry: SparklineAddEntry) => JSON.stringify(entry).replaceAll("'", '')
-  return new Map(
-    sparklineAdds.map((had, index) => {
-      const [before, after] = undone?.sparklines.get(had.id) ?? []
-      const sheet = names.get(had.sheetId)
-      const left =
-        before && after === textOf(had)
-          ? before
-          : move && sheet !== undefined
-            ? { ...had, cells: sparklineCellsAfter(had.cells, sheet, [move]) }
-            : had
-      sparklineAdds[index] = left
-      return [had.id, [had, textOf(left)]]
-    }),
-  )
 }
 
 const placeKey = (row: number, column: number) => `${row}:${column}`
@@ -214,8 +186,7 @@ export function moveEntries(
     if (!undone && !edited?.has(key)) put<string | null>(journal.hyperlinks, link)
     if (undone && edited?.get(key) === target) edited.delete(key)
   }
-  const sparklines = moveSparklines(journal, names, move, undone)
-  return { cells, links, fileLinks, texts, sparklines }
+  return { cells, links, fileLinks, texts }
 }
 
 /** A fill is one area; before its cells can part ways each gets an entry of its own. Returns

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
-  formatSheetQualifier,
   renameSheetInFormula,
   renameSheetInLinkTarget,
 } from '@gladoffice/xlsx-gateway/glad/sheet-references'
@@ -27,6 +26,7 @@ export {
   recordPivotAdd,
   recordSparklineAdd,
   removeSparklineAdd,
+  toSaveSparklineAdds,
   removeTableAdd,
   toSavePivotAdds,
   recordVisualAdd,
@@ -590,14 +590,6 @@ export function recordSheetDuplicate(
   const sourceOps = journal.structuralOps.get(sourceSheetId)
   if (sourceOps && sourceOps.length > 0) {
     journal.structuralOps.set(sheetId, [...sourceOps])
-  }
-  for (const entry of journal.sparklineAdds.filter((add) => add.sheetId === sourceSheetId)) {
-    // like the file's, they read the cells of their own sheet
-    const cells = entry.cells.map(({ cell, sourceRef }) => ({
-      cell,
-      sourceRef: `${formatSheetQualifier(name)}!${sourceRef.slice(sourceRef.lastIndexOf('!') + 1)}`,
-    }))
-    journal.sparklineAdds.push({ ...entry, id: `${entry.id}-${sheetId}`, sheetId, cells })
   }
   // Freeze, zoom and print settings: the clone has the file's, the copy on
   // screen has the source's pending ones.

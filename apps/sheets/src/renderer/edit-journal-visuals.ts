@@ -123,12 +123,7 @@ export interface SparklineAddEntry {
   readonly sheetId: string
   readonly type: 'line' | 'column' | 'stacked'
   readonly color?: string | undefined
-  /// Where they stand now: every move takes them along (edit-journal-moves.ts).
-  readonly cells: readonly SparklineCell[]
-}
-export interface SparklineCell {
-  readonly cell: string
-  readonly sourceRef: string
+  readonly cells: readonly { cell: string; sourceRef: string }[]
 }
 
 export function recordSparklineAdd(journal: EditJournal, entry: SparklineAddEntry): void {
@@ -140,6 +135,22 @@ export function removeSparklineAdd(journal: EditJournal, id: string): boolean {
   if (index < 0) return false
   journal.sparklineAdds.splice(index, 1)
   return true
+}
+
+export function toSaveSparklineAdds(journal: EditJournal): {
+  sheetId: string
+  type: 'line' | 'column' | 'stacked'
+  color?: string
+  cells: { cell: string; sourceRef: string }[]
+}[] {
+  return journal.sparklineAdds
+    .filter((entry) => !isSheetRemoved(journal, entry.sheetId))
+    .map((entry) => ({
+      sheetId: entry.sheetId,
+      type: entry.type,
+      ...(entry.color === undefined ? {} : { color: entry.color }),
+      cells: entry.cells.map((cell) => ({ ...cell })),
+    }))
 }
 
 /// Removes a session-added table (convert-to-range semantics: the baked

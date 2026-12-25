@@ -40,10 +40,14 @@ import { ribbonDispatch, type RibbonDispatchDeps } from '../src/renderer/app/rib
 import { activePageLayoutEcho } from '../src/renderer/app/chrome-echo'
 import { pageBreakPreview } from '../src/renderer/app/page-break-preview'
 import { loadCrossHighlightPreference } from '../src/renderer/cross-highlight'
-import { toSaveEdits, toSavePageSetupStates, toSaveVisualAdds } from '../src/renderer/edit-journal'
+import {
+  toSaveEdits,
+  toSavePageSetupStates,
+  toSaveVisualAdds,
+  toSaveSparklineAdds,
+} from '../src/renderer/edit-journal'
 import { toSelectionFormat } from '../src/renderer/selection-format'
 import { t } from '../src/renderer/i18n/locale'
-import { addedSparklinesNow } from '../src/renderer/moved-file-state'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 import { parityWorkbook } from './parity-workbook'
 import { click, mountChromePart, dialogCard, type Mounted } from './chrome-harness'
@@ -560,7 +564,7 @@ describe('Ribbon sparklines on opened workbooks', () => {
           { cell: 'E3', sourceRef: "'Data'!$B$3:$D$3" },
         ],
       })
-      expect(addedSparklinesNow(f.state)).toEqual([
+      expect(toSaveSparklineAdds(f.state.editJournal)).toEqual([
         { sheetId: 'data', type, cells: addition.cells },
       ])
       expect(f.messages.at(-1)).toBe(t('appSparklinesInserted', { count: 2 }))
@@ -568,7 +572,7 @@ describe('Ribbon sparklines on opened workbooks', () => {
       await f.runtime.univerAPI.undo()
       await settle()
       expect(f.state.editJournal.sparklineAdds).toEqual([])
-      expect(addedSparklinesNow(f.state)).toEqual([])
+      expect(toSaveSparklineAdds(f.state.editJournal)).toEqual([])
       await f.runtime.univerAPI.redo()
       await settle()
       expect(f.state.editJournal.sparklineAdds).toEqual([addition])

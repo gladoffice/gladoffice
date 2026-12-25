@@ -2755,16 +2755,9 @@ deleted with their rows are whole again after Undo`; in
   Acceptance: `a picture in a cell: …` and `a picture in a cell, …: the screen and the save have
 it where the cell is` in `undo-delete-save.test.ts`.
 
-  **Drawings in cells.** Sparklines and pictures in cells are drawn where the save has them: the
-  file's go through the session's moves by the functions the save uses (`fileSparklinesNow`,
-  `cellImagesNow`). A sparkline added in the session goes along when a move is recorded, as added
-  charts and tables do, and the Undo of the move puts back what it was, so the order of the two
-  does not matter; the screen and the save both take it from `addedSparklinesNow`. Not yet:
-  a sparkline whose cell is cut to another sheet, added or of the file, does not go there. A sort
-  leaves sparklines where they are, as the save does. A copied sheet shows those of its source
-  and reads its own cells, the added ones included. What writes values into other cells cannot take
-  a picture along, so the assistant's, the CLI's and MCP's `sortRange`, `moveRange` and
-  `removeDuplicates`, and Data › Remove Duplicates, are refused over such a cell, however few cells the
+  **Drawings in cells.** A copied sheet shows the pictures in cells of its source (`cellImagesNow`).
+  What writes values into other cells cannot take a picture along, so the assistant's, the CLI's and
+  MCP's `sortRange`, `moveRange` and `removeDuplicates`, and Data › Remove Duplicates, are refused over such a cell, however few cells the
   range has; the grid's own Sort and a cut move it. A cell with a formula, such as one that shows
   `#SPILL!`, makes what it shows again and does not count. Acceptance: `cell-drawings.test.ts` (Sheets),
   `xlsx-cell-pictures.test.ts` (CLI).

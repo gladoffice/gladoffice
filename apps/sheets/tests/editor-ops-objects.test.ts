@@ -17,9 +17,9 @@ import {
   toSaveTableAdds,
   toSaveVisualAdds,
   toSaveVisualEdits,
+  toSaveSparklineAdds,
   toSaveEdits,
 } from '../src/renderer/edit-journal'
-import { addedSparklinesNow } from '../src/renderer/moved-file-state'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 type Fixture = ReturnType<typeof ribbonOpsFixture>
@@ -488,7 +488,7 @@ it('add_sparkline records each host cell source reference type and color for the
     ],
   }
   expect(f.state.editJournal.sparklineAdds).toEqual([expect.objectContaining(expected)])
-  expect(addedSparklinesNow(f.state)).toEqual([expected])
+  expect(toSaveSparklineAdds(f.state.editJournal)).toEqual([expected])
   expect(f.sheet().getRange('A2:C3').getValues()).toEqual([
     [1, 3, 2],
     [4, 2, 6],
@@ -508,7 +508,7 @@ it('add_sparkline undo removes the sparkline group from the live model and save'
   expect(f.state.editJournal.sparklineAdds).toHaveLength(1)
   await undo(f)
   expect(f.state.editJournal.sparklineAdds).toEqual([])
-  expect(addedSparklinesNow(f.state)).toEqual([])
+  expect(toSaveSparklineAdds(f.state.editJournal)).toEqual([])
   expect(f.sheet().getRange('A2:C3').getValues()).toEqual([
     [1, 3, 2],
     [4, 2, 6],

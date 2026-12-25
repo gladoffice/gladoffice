@@ -22,6 +22,7 @@ import {
   toSavePageSetupStates,
   toSavePivotAdds,
   toSaveSheetOps,
+  toSaveSparklineAdds,
   toSaveStructuralOps,
   toSaveTableAdds,
   toSaveVisualAdds,
@@ -31,7 +32,6 @@ import type { FormatFault } from './format-rules'
 import { fileFormulaAt } from './file-cells'
 import { heldCells } from './held-cells'
 import { t } from './i18n/locale'
-import { addedSparklinesNow } from './moved-file-state'
 import { deletedAsErrors } from './table-references'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import {
@@ -131,7 +131,7 @@ export async function handleSave(
   const visualAdditions = toSaveVisualAdds(state.editJournal)
   const tableAdditions = toSaveTableAdds(state.editJournal)
   const pivotAdditions = toSavePivotAdds(state.editJournal)
-  const sparklineAdditions = addedSparklinesNow(state)
+  const sparklineAdditions = toSaveSparklineAdds(state.editJournal)
   const sheetOps = toSaveSheetOps(state.editJournal)
   const hyperlinkEdits = toSaveHyperlinkEdits(state.editJournal)
   let filterStates: WorkbookFilterState[]

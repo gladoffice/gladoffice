@@ -33,7 +33,6 @@ import {
   isChartEditorOpen,
   setInstalledVisualFrames,
 } from '../visual-state'
-import { addedSparklinesNow, fileSparklinesNow } from '../moved-file-state'
 import { loadedWorkbookVisuals, loadWorkbookVisuals } from '../visuals-loader'
 import type { UniverRuntime, UniverWorksheet, LazyWorkbookState } from '../univer-state'
 import { lazyRangeEditable } from './lazy-window'
@@ -614,9 +613,16 @@ export function queueSparklineInstall(
     const sheetId = resolveRenderedSheetId(runtime)
     if (!sheetId) return
     disposeVisuals(sparklineDisposablesRef.current)
+    const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
     const sparklines: SparklineGroupState[] = [
-      ...fileSparklinesNow(state, sheetId),
-      ...addedSparklinesNow(state).filter((entry) => entry.sheetId === sheetId),
+      ...(sheetMeta?.sparklines ?? []),
+      ...state.editJournal.sparklineAdds
+        .filter((entry) => entry.sheetId === sheetId)
+        .map((entry) => ({
+          type: entry.type,
+          ...(entry.color === undefined ? {} : { color: entry.color }),
+          cells: entry.cells,
+        })),
     ]
     // In-cell rich-value pictures share the per-cell float DOM lifecycle.
     sparklineDisposablesRef.current = []

@@ -19,9 +19,8 @@ import {
   REMOVED_SHEET,
 } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { isSheetRemoved, resolveDuplicateSource, type StructuralJournalOp } from './edit-journal'
+import type { StructuralJournalOp } from './edit-journal'
 import { operationsOf } from './edit-journal-moves'
-import type { SparklineCell } from './edit-journal-visuals'
 import type { LazyWorkbookState } from './univer-state'
 
 /** Allow-edit ranges after `ops` of their sheet; one whose cells are all deleted goes. */
@@ -149,38 +148,3 @@ export function validationsNow<
       })) ?? [rule],
   )
 }
-
-export const sparklineCellsAfter = (
-  cells: readonly SparklineCell[],
-  sheet: string,
-  moves: readonly Move[],
-): SparklineCell[] =>
-  cells.flatMap(({ cell, sourceRef }) => {
-    const at = moves.reduce<string | null>((to, move) => to && moveRange(to, sheet, move), cell)
-    const reads = moves.reduce((ref, move) => moveFormula(ref, sheet, move), sourceRef)
-    return at ? [{ cell: at, sourceRef: reads }] : []
-  })
-
-/** The file's sparklines of a sheet where the save has them; those of a copied sheet read it. */
-export function fileSparklinesNow(state: LazyWorkbookState, sheetId: string) {
-  const origin = resolveDuplicateSource(state.editJournal, sheetId)
-  const groups = state.file.sheets.find(({ id }) => id === origin)?.sparklines ?? []
-  if (origin === undefined || groups.length === 0) return []
-  const { sheet, moves } = movesFor(state, sheetId)
-  // the save makes the copy between the new names and the other moves
-  const at = moves.findIndex(({ kind }) => kind !== 'rename')
-  const copy: Move = { kind: 'rename', sheet: nameNow(state, origin), newName: sheet }
-  moves.splice(at < 0 ? moves.length : at, 0, ...(origin === sheetId ? [] : [copy]))
-  return groups.map((group) => ({
-    ...group,
-    cells: sparklineCellsAfter(group.cells, sheet, moves),
-  }))
-}
-
-/** The sparklines added in this session that have cells left. */
-export const addedSparklinesNow = ({ editJournal }: LazyWorkbookState) =>
-  editJournal.sparklineAdds.flatMap(({ sheetId, type, color, cells }) =>
-    cells.length === 0 || isSheetRemoved(editJournal, sheetId)
-      ? []
-      : [{ sheetId, type, ...(color && { color }), cells: [...cells] }],
-  )
