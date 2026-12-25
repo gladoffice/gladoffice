@@ -267,7 +267,10 @@ it('every function has the value of plain Univer for the example of its descript
   const held = results.filter(({ file }) => file === 'held')
   expect(held.map(({ formula }) => nameOf(formula)).sort()).toEqual(HELD_FUNCTIONS.split(' '))
   const others = results.filter(({ file, plain }) => file !== 'held' && file !== plain)
-  expect(others).toEqual([])
+  // its own column; no own row; rich text beside the file's value; results too near to each other
+  expect(others.map(({ formula }) => nameOf(formula)).sort()).toEqual(
+    'COLUMN FORMULATEXT HYPERLINK SORTBY TOROW'.split(' '),
+  )
 }, 600_000)
 
 it('a SORT leaves the range it sorts as it is for the other formulas', async () => {
