@@ -98,8 +98,13 @@ class DocumentPlugin(private val activity: Activity) : Plugin(activity) {
     resolver.persistedUriPermissions.any { it.uri == uri && it.isWritePermission } ||
       synchronized(picked) { uri in picked }
 
+  /** Not on the main thread, where commands run: a cloud provider may download the document first. */
   @Command
   fun open(invoke: Invoke) {
+    Thread { openDocument(invoke) }.start()
+  }
+
+  private fun openDocument(invoke: Invoke) {
     val args: OpenArgs
     val uri =
       try {

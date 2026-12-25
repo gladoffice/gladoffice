@@ -7,7 +7,7 @@
 //! page does not call it there.
 use serde::Serialize;
 #[cfg(unix)]
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// What `pick_save_document` and `write_document` answer outside the Android app.
 #[cfg(not(target_os = "android"))]
@@ -81,71 +81,73 @@ static SAVING: std::sync::Mutex<()> = std::sync::Mutex::new(());
 const KEPT_FOR: std::time::Duration = std::time::Duration::from_secs(30 * 24 * 60 * 60);
 
 /// Save over a document that can only be rewritten in place (docs/spec/mobile.md, A save that
-/// is cut): the bytes and, on a last line, the address are kept in `kept` until all is written.
+/// is cut). The copy goes once the save has ended, well or with an error the user sees.
 #[cfg(unix)]
 pub fn save(kept: &Path, uri: &str, mut bytes: Vec<u8>, open: Open) -> Result<(), String> {
-    use std::hash::{DefaultHasher, Hash, Hasher};
     let _turn = SAVING.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let length = bytes.len();
+    let copy = keep(kept, uri, &mut bytes)?;
+    let saved = open(uri, true).and_then(|fd| write_descriptor(fd, &bytes[..length]));
+    let _ = std::fs::remove_file(copy);
+    saved
+}
+
+/// The bytes and, on a last line, the address, in a file of the app's own.
+#[cfg(unix)]
+fn keep(kept: &Path, uri: &str, bytes: &mut Vec<u8>) -> Result<PathBuf, String> {
+    use std::hash::{DefaultHasher, Hash, Hasher};
     let mut name = DefaultHasher::new();
     uri.hash(&mut name);
     let copy = kept.join(format!("{:016x}", name.finish()));
-    let length = bytes.len();
     bytes.push(b'\n');
     bytes.extend_from_slice(uri.as_bytes());
     std::fs::create_dir_all(kept).map_err(write_failed)?;
-    gladoffice_desktop_core::write_atomically(&copy, &bytes)
+    gladoffice_desktop_core::write_atomically(&copy, bytes)
         .map_err(|error| if error.starts_with("disk-full:") { FULL.into() } else { refusal(None) })?;
-    let opened = open(uri, true);
-    if let Ok(fd) = opened {
-        // a write that fails has cut the document too: the copy stays for the next start
-        write_descriptor(fd, &bytes[..length])?;
-    }
-    let _ = std::fs::remove_file(&copy);
-    opened.map(|_| ())
+    Ok(copy)
 }
 
 /// At the start: finish the saves the last run was cut in.
 #[cfg(unix)]
 pub fn finish_saves(kept: &Path, open: Open) {
-    for entry in std::fs::read_dir(kept).into_iter().flatten().flatten() {
+    let modified = |copy: &Path| std::fs::metadata(copy).and_then(|meta| meta.modified()).ok();
+    for copy in std::fs::read_dir(kept).into_iter().flatten().flatten().map(|entry| entry.path()) {
+        let Some(at) = modified(&copy) else { continue };
+        // no save waits for this: a cloud provider may download the document first
+        let left = cut_document(&copy, open);
         let _turn = SAVING.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-        let copy = entry.path();
-        let old = || entry.metadata().and_then(|meta| meta.modified()).is_ok_and(|at| at.elapsed().is_ok_and(|age| age > KEPT_FOR));
-        if finish(&copy, open).is_ok() || old() {
+        // a save made meanwhile has taken the copy away, or has its own there
+        if modified(&copy) != Some(at) {
+            continue;
+        }
+        let done = left.and_then(|left| match left {
+            Some((uri, whole)) => write_descriptor(open(&uri, true)?, &whole),
+            None => Ok(()),
+        });
+        if done.is_ok() || at.elapsed().is_ok_and(|age| age > KEPT_FOR) {
             let _ = std::fs::remove_file(&copy);
         }
     }
 }
 
-/// Ok when nothing is left to do: the document is whole again, was changed since, or is no
-/// longer the app's to write.
+/// The address and bytes of a document its save left cut, that is a strict beginning of the
+/// bytes, which are written in order into the emptied document; none for any other: it is
+/// whole, was written since, or is no longer the app's to write.
 #[cfg(unix)]
-fn finish(copy: &Path, open: Open) -> Result<(), String> {
+fn cut_document(copy: &Path, open: Open) -> Result<Option<(String, Vec<u8>)>, String> {
     use std::io::Read;
     use std::os::fd::FromRawFd;
-    let kept = std::fs::read(copy).map_err(write_failed)?;
-    let Some(end) = kept.iter().rposition(|byte| *byte == b'\n') else { return Ok(()) };
-    let (whole, Ok(uri)) = (&kept[..end], std::str::from_utf8(&kept[end + 1..])) else { return Ok(()) };
-    let fd = match open(uri, false) {
-        Err(error) if error == NOT_GRANTED => return Ok(()),
+    let mut whole = std::fs::read(copy).map_err(write_failed)?;
+    let Some(end) = whole.iter().rposition(|byte| *byte == b'\n') else { return Ok(None) };
+    let Ok(uri) = String::from_utf8(whole.split_off(end)[1..].to_vec()) else { return Ok(None) };
+    let fd = match open(&uri, false) {
+        Err(error) if error == NOT_GRANTED => return Ok(None),
         opened => opened?,
     };
     let mut found = Vec::new();
     // SAFETY: as in write_descriptor
     unsafe { std::fs::File::from_raw_fd(fd) }.read_to_end(&mut found).map_err(write_failed)?;
-    if cut(&found, whole) {
-        write_descriptor(open(uri, true)?, whole)?;
-    }
-    Ok(())
-}
-
-/// Whether a document holds only the beginning of `whole`; a power cut can leave zeros where
-/// bytes had not reached the storage yet. Anything else is another program's work, or whole.
-#[cfg(unix)]
-fn cut(found: &[u8], whole: &[u8]) -> bool {
-    found != whole
-        && found.len() <= whole.len()
-        && found.iter().zip(whole).all(|(found, whole)| found == whole || *found == 0)
+    Ok((found.len() < whole.len() && whole.starts_with(&found)).then_some((uri, whole)))
 }
 
 #[cfg(target_os = "android")]
@@ -261,12 +263,10 @@ mod tests {
         fn document(&self) -> Vec<u8> {
             std::fs::read(self.uri()).unwrap()
         }
-        /// A save that ends after the copy is kept and `left` is what the document holds.
+        /// A save that ended after the copy was kept, with `left` in the document.
         fn cut_save(&self, new: &[u8], left: &[u8]) {
-            use std::os::fd::IntoRawFd;
+            keep(&self.kept(), &self.uri(), &mut new.to_vec()).unwrap();
             self.put(left);
-            let read_only = |uri: &str, _| Ok(std::fs::File::open(uri).unwrap().into_raw_fd());
-            save(&self.kept(), &self.uri(), new.to_vec(), &read_only).unwrap_err();
             assert_eq!(self.waiting(), 1);
         }
     }
@@ -323,7 +323,8 @@ mod tests {
         for (left, then) in [
             (&b""[..], &b"new bytes"[..]),
             (b"new b", b"new bytes"),
-            (b"new\0\0\0\0", b"new bytes"),
+            (b"new bytes and theirs", b"new bytes and theirs"),
+            (b"new\0\0\0\0", b"new\0\0\0\0"),
             (b"new bytes", b"new bytes"),
             (b"the earlier version", b"the earlier version"),
             (b"theirs", b"theirs"),
@@ -333,6 +334,31 @@ mod tests {
             assert_eq!(phone.document(), then);
             assert_eq!(phone.waiting(), 0);
         }
+    }
+
+    /// The document is opened for reading while saves go on; one made meanwhile wins.
+    #[cfg(unix)]
+    #[test]
+    fn a_save_made_while_a_cut_one_is_looked_at_wins() {
+        let phone = Phone::new("meanwhile");
+        phone.cut_save(b"new bytes", b"new");
+        finish_saves(&phone.kept(), &|uri, write| {
+            let opened = open_file(uri, write);
+            if !write {
+                save(&phone.kept(), uri, b"newest".to_vec(), &open_file).unwrap();
+            }
+            opened
+        });
+        assert_eq!((phone.document(), phone.waiting()), (b"newest".to_vec(), 0));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_save_the_user_was_told_failed_is_not_finished_later() {
+        let phone = Phone::new("told");
+        let full = |_: &str, _| open_file("/dev/full", true);
+        assert_eq!(save(&phone.kept(), &phone.uri(), b"new".to_vec(), &full), Err(FULL.to_string()));
+        assert_eq!(phone.waiting(), 0);
     }
 
     #[cfg(unix)]

@@ -171,17 +171,22 @@ Android the shell saves and exports through the system's document picker instead
   (`save`, `documents.rs`). At the next start, behind the page, it looks at each file left there
   (`finish_saves`) and reads its document. The user sees nothing of it: the document is whole
   again, and the tab with unsaved work comes back as after any crash.
-  - _Cut_ (empty, or only the beginning of the new bytes, or zeros where they had not reached
-    the storage): written again. Anything else is whole, or another program's work since, and is
-    left alone.
+  - _Cut_: a strict beginning of the new bytes, empty included, as they are written in order into
+    the emptied document: written again. Any other document is whole, or another program's work
+    since: it is left alone and the copy goes. Two things this rule does not tell: a cut document
+    that another program shortened further or emptied before the next start is finished all the
+    same, and one that a power cut left with zeros in it is not.
   - _Full device_: the copy needs as much room as the document for the moment of the save. Without
     it the save is refused with `disk-full:` before the document is touched. A document that
-    fills up (a full card) is cut, and the save is refused as before; the copy stays for the
-    next start.
+    fills up its own storage (a full card) is cut, and the save is refused as before: the user
+    knows, the tab stays unsaved, and the copy goes.
   - _Moved, deleted or away_ (a card taken out): nothing is written anywhere else; the copy
-    waits up to 30 days, then goes. A document the app may no longer write: the copy goes at once.
-  - _Two saves_: the app has one window, and one save or one finishing runs at a time, so an
-    old copy never goes over a newer save. A new save of a document replaces its copy.
+    waits up to 30 days, then goes.
+  - _No longer granted_: the copy goes at once. So with a provider that gives no lasting
+    permission the document stays cut after a restart; the unsaved tab is what is left.
+  - _Two saves_: the app has one window. One save or one finishing writes at a time, and a save
+    made while a cut document is looked at wins. The plugin opens documents off Android's main
+    thread, as a cloud provider may download one first; no save waits for that look.
   - iOS has no save yet. The desktop app never writes in place (desktop-atomic-save.md).
 - **Name.** A name the user changed to another extension is refused by the platform's
   extension check before anything is written; the empty document the picker made stays.
@@ -359,6 +364,8 @@ Rust (`cargo test` in `apps/mobile/src-tauri`, when mobile is scheduled):
 `a_save_killed_in_the_middle_is_finished_at_the_next_start` (Linux: the test ends a second process
 in the middle of its write),
 `only_a_document_the_save_left_cut_is_finished`,
+`a_save_made_while_a_cut_one_is_looked_at_wins`,
+`a_save_the_user_was_told_failed_is_not_finished_later`,
 `a_cut_save_waits_for_a_document_that_is_away_and_is_dropped_for_one_no_longer_granted`,
 `a_save_that_cannot_be_kept_first_leaves_the_document_as_it_was`,
 `the_mobile_app_claims_no_file_types_it_cannot_open_yet`,
