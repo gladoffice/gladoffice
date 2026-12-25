@@ -173,7 +173,7 @@ export function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElem
   return false
 }
 
-/** what the notice calls a paragraph that no effect of its list plays */
+/** what the notice calls a paragraph that no effect of its list plays, or perhaps another's */
 export const UNPLAYED = 'paragraph'
 
 /** The slide once shape `spid` keeps its XML, `now` instead of `was`: without the effects on
@@ -191,8 +191,8 @@ export function followShape(
   const timing = slide.bodySuffix
   const unplayed = (xml: string) => unplayedParagraphs(slide, spid, xml, animated)
   const before = unplayed(was)
-  moveParagraphEffects(slide, spid, [was, now])
-  if (unplayed(now) > before)
+  const sure = moveParagraphEffects(slide, spid, [was, now])
+  if (!sure || unplayed(now) > before)
     notice.push({ page: index, kind: 'animation-effect', element: UNPLAYED })
   tidy(opened, index, was + (slide.bodySuffix === timing ? '' : timing))
 }

@@ -799,7 +799,7 @@ made before a reload keeps its SmartArt`), does not say what it was copied from:
      the most pairs that differ at most in their frame, when these are at least half of the
      slide's own elements (`copiedFrom`); one changed more is written as a new page, and
      loses those parts, as a renamed element of a copy loses its own (`a duplicated slide keeps
-them when an element was added, one removed and others moved before the save`, `a duplicated slide keeps its SmartArt, triggers, hover links, show
+them when an element was added, one removed and others moved before the save`, `a duplicated slide has a creation id of its own`, `a duplicated slide keeps its SmartArt, triggers, hover links, show
 actions and workbooks`, `a duplicated slide keeps its comments apart from those of its
 original`, `a duplicated slide names no comments part of PowerPoint 365 it has not got`, `a new
 slide with the elements of another by type and name, their content changed, is written afresh`). Another page without a source (new, or pasted from another deck)
@@ -1140,7 +1140,8 @@ after a save without it has no effect, and the save says so`, `a list that lost 
 paragraph says so when the paragraph is back`, `a paragraph added to a list a kept click sequence builds
 is named also when the rest is written again`).
   An effect follows its paragraph, known by its words, else by its place among the others (`paragraphs in
-another order or typed again keep their effects`); one whose paragraph is gone goes, whole, in kept click
+another order or typed again keep their effects`). When paragraphs went and others were typed anew, only the place
+  tells which is which, and the notice counts it when one of them has an effect (`a save says so when it cannot tell which paragraph an effect belongs to`); one whose paragraph is gone goes, whole, in kept click
   sequences too (`a paragraph removed from a list that builds by paragraph takes its own effect, the others go on with theirs`, `an effect goes with its paragraph as a whole: what it does to the
 whole shape after, its sound, and in a click sequence`), and what holds nothing without them goes too
   (`the main sequence goes with its only effect when a sound keeps the timing`, `a click sequence that loses
@@ -1385,7 +1386,11 @@ animation effects as others or leaves them out` (each effect counted once, as
 `exportLosses` lists them; `export/pptx-notice.ts`),
 `Saved to PowerPoint as pictures, no longer editable there: {count}` (an equation, an embedded
 object: in the file, so not among the elements left out), and
-`Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Chart workbooks). Export › PowerPoint outside the dialog (Save As)
+`Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Chart workbooks). The CLI and MCP warning
+`settings_left_out` names a locked element (`Lock`), a font weight other than 400 and 700 (`Weight`) and an embed,
+now a linked box (`Embed`), each once (`a lock and a weight PowerPoint does not have are named, once, and not as
+elements left out`). The app does not say these: nobody loses content by the first two, a notice that most
+design exports show teaches people to ignore it, and it has no word for an embed that fits a list. Export › PowerPoint outside the dialog (Save As)
 has the same text as a notice, and the CLI the warning `chart_workbooks_replaced`. A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture
 already wrote those slides). A save as .ppt or .odp says the same, once the converter has made
@@ -1397,7 +1402,7 @@ counted as elements left out` (`tests/export.test.ts`), `an unnamed clip is writ
 PowerPoint's name, not its id` (`tests/media.test.ts`), `the PowerPoint warning names each
 element left out and counts no animation` (`packages/cli/tests/design-exports.test.ts`).
 
-- **Font weights** other than 400 and 700 become bold or not bold.
+- **Font weights** other than 400 and 700 become bold or not bold, named by the CLI and MCP only.
 - **One family per run.** The engine writes it into the latin, ea and cs slots. Fonts are
   not embedded.
 - **Run-level shadow** is not written by `generateRunXml` (E/generate.ts:878); only the box shadow is.
@@ -1443,7 +1448,7 @@ validates`.
     the notice.
 - **Editable shape presets** become freeforms for library shapes outside the preset rule.
 - **Group nesting** beyond one level (until `buildGrpSpXml` support lands).
-- **`locked`.**
+- **`locked`**, named by the CLI and MCP only.
 - **Empty-paragraph height:** `generateParagraphXml` writes no `endParaRPr`
   (E/generate.ts:795-856), so empty lines take the 18 pt default.
 

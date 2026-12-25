@@ -42,7 +42,7 @@ export async function toPptx(source: ArtboardDocument) {
       return picture
     },
   })
-  const { lost, effects, workbooks, scaled } = exportLosses(notice)
+  const { lost, effects, workbooks, scaled, leftOut } = exportLosses(notice)
   return {
     bytes: await officeRepaired(bytes),
     skipped: lost.length,
@@ -51,6 +51,7 @@ export async function toPptx(source: ArtboardDocument) {
     workbooks,
     scaled,
     flyThroughLosses,
+    leftOut,
   }
 }
 
