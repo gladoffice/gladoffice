@@ -554,7 +554,11 @@ inserts the clip after the selected bar instead of overwriting`.
 - **Phone layout**: at 760 px and below the side panel is a bottom sheet that starts
   collapsed to its tab strip, so the score gets most of the screen; a tab, its handle
   (an expand button with `aria-expanded`) or the Marks button opens it, up to 60 % of
-  the height, and the handle collapses it again.
+  the height, and the handle collapses it again. Where 60 % would leave little more than
+  the tabs, as with the piano keyboard open, it takes up to 168 px. In the status bar a
+  long note name takes lines of its own above the key, the time and the zoom. E2E
+  (`e2e/web/music-phone-listen.spec.ts`): `music phone: the Marks panel shows its note above
+the piano keyboard`.
 - **Desktop: select first, kept** (owner decision #8, M-N12, "try first, then pick with
   evidence", 2026-11-14). Both rules were tried against the review's observations
   (the Alpha music usability review of 2026-11-13, findings 1.2, 1.6 and 8.3) as
