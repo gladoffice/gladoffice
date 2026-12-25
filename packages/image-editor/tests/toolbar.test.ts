@@ -50,6 +50,8 @@ it('Delete layer, turned off once one layer is left, hands the keyboard focus on
   doc.addLayer(blank(8, 8), 'Top')
   const { $ } = mountEditor({ doc })
   const button = $<HTMLButtonElement>('[data-command="image.layers.delete"]')!
+  // the focus code comes after the first open
+  await vi.dynamicImportSettled()
   button.focus()
   await fireEvent.keyDown(button, { key: 'Enter' })
   await fireEvent.click(button)
