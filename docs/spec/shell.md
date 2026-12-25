@@ -5300,7 +5300,7 @@ assistant once they prove usable`, `header-open.test.ts`). The user can switch t
     assistant about this page, find any control or let it do the work." (`aiReadyMessage`),
     buttons **Go to AI assistant** (`aiReadyGo`, the dock switches to the assistant tab and
     focuses its composer) and **Cancel** (stays on the key tab).
-  - **Everywhere** (owner, 2026-12-05). The assistant exists on Home and in every editor and
+  - **Everywhere** (owner, 2026-12-05; a tab still opening: 2026-12-25). The assistant exists on Home and in every editor and
     viewer. On an editor tab with an agent surface it is that tab's conversation, with the
     editor's tools and the workspace tools. On Home, and on a tab whose editor has no agent
     surface (an editor whose `agent-ready` says `available: false`, or whose session could
