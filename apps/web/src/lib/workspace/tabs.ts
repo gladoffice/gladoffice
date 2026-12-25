@@ -301,7 +301,7 @@ export async function reopenUnsaved(
     const { id, name } = tab.file!
     const next = createTab(tab.kind, { ...file, id, name }, undefined, front())
     goOn(tab, next, options.carried ? 'work' : 'version')
-    next.dirty = true
+    next.dirty = next.edited = true
     if (copy) next.copy = { file: copy, rev: next.editRev }
     return next
   })
@@ -563,6 +563,7 @@ export function retryTab(tab: Tab): void {
     goOn(tab, next, 'work')
     if (copy) next.copy = { file: copy.file, rev: next.editRev }
     next.dirty = dirty
+    next.edited = tab.edited || tab.editRev > 0
     return next
   })
 }

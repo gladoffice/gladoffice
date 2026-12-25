@@ -387,6 +387,37 @@ it('a tab whose recovery copy is gone is said to be without its changes, also af
   }
 }, 30_000)
 
+it.each(['a version opened from the history', 'a restored tab tried again'])(
+  '%s is said to be without its changes when its recovery copy is gone',
+  async (what) => {
+    const platform = () => f.platform as unknown as Platform
+    await shell.restoreSession('home')
+    let tab = await pick()
+    const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
+    if (what.startsWith('a version'))
+      tab = (await reopenUnsaved(tab, { ...tab.file!, bytes: bytesOf('older') }))!
+    else {
+      await edit(tab, 'mine')
+      await shell.autosave(tab)
+      tab = await restart(tab)
+      shell.retryTab(tab)
+      await vi.waitFor(() => expect(shell.workspace.tabs[0]?.id).not.toBe(tab.id))
+    }
+    await vi.waitFor(async () =>
+      expect(await platform().settings.get('shell.session', {})).toMatchObject({
+        tabs: [{ id: shell.workspace.tabs[0]!.id, dirty: true }],
+      }),
+    )
+    for (const copy of await platform().autosave.list()) await platform().autosave.remove(copy.id)
+    f.notify.mockClear()
+    await start()
+    await shell.restoreSession('home')
+    const said = f.notify.mock.calls.map(([text]) => (text as () => string)())
+    expect(said).toEqual(['openedWithoutChanges'])
+  },
+  30_000,
+)
+
 it('a package folder with CRLF line ends, saved here and opened again, keeps its tab', async () => {
   const zip = (body: string) =>
     packPackage(

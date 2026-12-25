@@ -3293,7 +3293,8 @@ tab typed in as the page goes comes back unsaved, so closing it asks`,
       back without a recovery copy shows its file as it was before them, so the notice names it as
       opened without its latest changes, never as restored, at each start until it is saved (`a
 tab whose recovery copy is gone is said to be without its changes, also after the next start`,
-      `disk-changes.test.ts`). A document in no file yet that nobody edited is its stored file and
+      `disk-changes.test.ts`). A version opened from the history and a tab tried again count too.
+      A document in no file yet that nobody edited is its stored file and
       counts as restored. A recovery copy may be in another format than the tab's own file (an
       `.xls` file's `.xlsx`): the editor opened
       that format, so a plain Save of such a tab names the own file's format to the editor,
