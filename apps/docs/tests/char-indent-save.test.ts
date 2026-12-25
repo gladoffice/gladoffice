@@ -89,7 +89,10 @@ describe('character-unit indents: saving an indent edit', () => {
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
     expect(plan.changedCount).toBe(1)
     const reparsed = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
-    expect(own(reparsed.blocks[0]).indentFirstLine).toBe(0)
+    // the style's indent is in characters, so the bare cancel is the whole of it
+    expect(reparsed.internal.documentXml).toContain('<w:pPr><w:ind w:firstLineChars="0"/></w:pPr>')
+    expect(own(reparsed.blocks[0])).toEqual({})
+    expect(reparsed.blocks[0].format?.effective?.indent.firstLine).toBe(0)
     expect(own(reparsed.blocks[1]).indentFirstLine).toBe(480)
   })
 
