@@ -423,5 +423,21 @@
   "c3469e6c45142491": "beelden uit .glad-bestanden: voer de code die je vertrouwt in een sandbox uit; gebruik anders de stilstaande beelden",
   "69226b7234a79b3c": "video→gif: s",
   "00caa6b76b6a8cfe": "30 voor video, 15 voor gif/apng/webp; 1-24 voor video→gif",
-  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)",
+  "a57cc9f54ec05014": "strict (standaard): bij een geweigerde bewerking wordt niets geschreven; best-effort: schrijft de geldige bewerkingen (image, audio: die vóór de eerste geweigerde) en antwoordt partial",
+  "665bce9cf831b1fc": "wachtwoord van een versleuteld bestand (blijft behouden bij opslaan)",
+  "d5d4a482686361ff": "wachtwoord voor een versleutelde PDF, .docx, .xlsx of .pptx",
+  "3886db866862b208": "xlsx→csv, csv→xlsx: XX, bijv. DE, US",
+  "5970d1e188f6819e": "Maak een werkmap uit gegevens (data): een 2-dimensionale array van celwaarden, { \"sheets\": [{ \"name\", \"rows\" }] } voor meerdere werkbladen of een .csv- of .json-bestand. Tekenreeksen die beginnen met \"=\" zijn formules; een datum is de cel { \"date\": \"2026-01-15\" }. Geef precies één van data en from op. Gebruik sheet_apply voor opmaak, grafieken en extra werkbladen.",
+  "4477aec88e353ae4": "detail.fingerprint van read; een sindsdien gewijzigd bestand wordt geweigerd (stale)",
+  "a4a07ed7f9d5f2f7": "auteur van de bijgehouden wijzigingen (track) en van opmerkingen en antwoorden waarvan de bewerking er geen noemt",
+  "a6ec6cbc66f283b5": "inhoudelijke bewerkingen vastleggen als bijgehouden wijzigingen (auteur: author, standaard \"AI Assistant\"); een bewerking die niet kan worden vastgelegd (kopteksten, notities, pagina-instelling) wordt in het antwoord gemeld",
+  "713a75925646bad3": "toont de velden (SEQ, REF, DATE, PAGE, TOC …) van de hoofdtekst met hun blokindex (lastBlockIndex: waar een veld over meerdere blokken eindigt) en die van kop- en voetteksten met hun onderdeel, niet die in voet- en eindnoten: veldcode, opgeslagen resultaat en of Word het bij openen opnieuw berekent",
+  "3a2b87a06fdb76ab": "wachtwoord van een versleuteld bestand",
+  "4ca5740f5870a4c4": "wachtwoord van een versleuteld sjabloon (blijft behouden in de samengevoegde bestanden)",
+  "3f8ebf835309b440": "Doorzoek de CC0-bibliotheek met 3D-modellen: id’s, namen, categorieën, afmetingen in meters, driehoeken. Gebruik een id als {\"op\":\"addModel3d\",\"page\":0,\"src\":\"model:<id>\"} in design_apply. Meldt het als de bibliotheek niet is geïnstalleerd.",
+  "db281c10543b76c6": "wachtwoord voor een versleutelde .docx, .xlsx of .pptx",
+  "44b53741b774fd71": "wachtwoord van een versleutelde .xlsx (blijft behouden bij opslaan)",
+  "f16fa34aca367638": "alleen deze kolommen van het bereik, bijv. A,C,E:G",
+  "544dd0cc8e42641d": "wachtwoord van een versleutelde .pptx (blijft behouden bij opslaan)"
 }

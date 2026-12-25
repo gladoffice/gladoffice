@@ -348,7 +348,7 @@ export default {
   tabsNotReopened:
     '再び開けませんでした: {names}。「最近のファイル」から開いてください。ブラウザーがアクセス許可を求める場合があります。',
   openedStoredCopy:
-    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+    '読み込めませんでした: {names}。代わりにGladOfficeが保存していたコピーを開きました。元のファイルのほうが新しい可能性があります。',
   updateReady:
     'GladOfficeの新しいバージョンが利用できます。新しいバージョンを使うには再読み込みしてください。',
   newVersionReload:

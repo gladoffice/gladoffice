@@ -347,7 +347,7 @@ export default {
   tabsNotReopened:
     'Nie otwarto ponownie: {names}. Otwórz z sekcji „Ostatnie pliki”; przeglądarka może poprosić o uprawnienia.',
   openedStoredCopy:
-    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+    'Nie można odczytać: {names}. Zamiast tego otwarto kopię przechowywaną przez GladOffice; plik może być nowszy.',
   updateReady: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby z niej korzystać.',
   newVersionReload: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby kontynuować.',
   reload: 'Wczytaj ponownie',

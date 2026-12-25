@@ -350,7 +350,7 @@ export default {
   tabsNotReopened:
     'Niet opnieuw geopend: {names}. Open via “Recente bestanden”; de browser kan om toestemming vragen.',
   openedStoredCopy:
-    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+    'Kan niet worden gelezen: {names}. In plaats daarvan is de door GladOffice bewaarde kopie geopend; het bestand is mogelijk nieuwer.',
   updateReady:
     'Er is een nieuwe versie van GladOffice beschikbaar. Laad opnieuw om de nieuwe versie te gebruiken.',
   newVersionReload:

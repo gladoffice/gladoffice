@@ -348,7 +348,7 @@ export default {
   tabsNotReopened:
     'Znovu neotevřeno: {names}. Otevřete z oblasti „Nedávné soubory“; prohlížeč může požádat o oprávnění.',
   openedStoredCopy:
-    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+    'Nepodařilo se přečíst: {names}. Místo toho se otevřela kopie uchovávaná aplikací GladOffice; soubor může být novější.',
   updateReady:
     'Je k dispozici nová verze GladOffice. Načtěte stránku znovu, abyste mohli novou verzi používat.',
   newVersionReload:

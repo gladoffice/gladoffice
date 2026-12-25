@@ -340,7 +340,7 @@ export default {
   tabsNotReopened:
     'لم تتم إعادة فتح: {names}. يمكنك الفتح من «الملفات الأخيرة»؛ وقد يطلب المتصفح الإذن.',
   openedStoredCopy:
-    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+    'تعذّرت قراءة: {names}. فُتحت بدلًا من ذلك النسخة التي يحتفظ بها GladOffice؛ وقد يكون الملف أحدث منها.',
   updateReady: 'يتوفر إصدار جديد من GladOffice. أعد التحميل لاستخدام الإصدار الجديد.',
   newVersionReload: 'يتوفر إصدار جديد من GladOffice. أعد التحميل للمتابعة.',
   reload: 'إعادة التحميل',

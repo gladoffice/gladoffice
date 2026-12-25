@@ -48,5 +48,7 @@
   "0daa3c2a41795e1e": "xóa nguyên các cột của trang tính; bảng giữ lại ít nhất một cột",
   "a72e5304fd5ce963": "chuyển bảng về vùng ô thông thường (giữ ô và định dạng); từ chối nếu có công thức, tên đã định nghĩa hoặc bảng tổng hợp đang tham chiếu bảng theo tên",
   "0c814fa3d28dce05": "visualId: ID hình do sheet read trả về (features.visuals); text thay nội dung chữ (mỗi dòng là một đoạn), fillColor thay màu tô, anchorCell di chuyển hình nhưng giữ nguyên kích thước",
-  "0bf4850b56ac00bd": "visualId: ID ảnh hoặc hình do sheet read trả về (features.visuals), hoặc ID hay phần tương ứng của biểu đồ (features.charts)"
+  "0bf4850b56ac00bd": "visualId: ID ảnh hoặc hình do sheet read trả về (features.visuals), hoặc ID hay phần tương ứng của biểu đồ (features.charts)",
+  "a149a14e2071bf7b": "sao chép nguồn sang đích như copyRange (tham chiếu tương đối dịch chuyển, công thức ở nơi khác đọc khối này không đi theo), rồi xóa nội dung các ô nguồn và giữ định dạng; dùng sourceSheet cho trang tính khác; hai vùng không được chồng lên nhau",
+  "2c2f61ab4fd6835e": "Khóa đầu tiên (byColumn và order) là khóa chính. Khi bằng nhau, dùng các khóa tiếp theo trong thenBy. Nếu bằng nhau ở tất cả khóa, giữ nguyên thứ tự ban đầu. Mỗi hàng trong phạm vi đã chọn được di chuyển nguyên vẹn. hasHeader giữ hàng đầu tiên ở nguyên vị trí; công thức chỉ tham chiếu đến ô trong chính hàng đó (một hàng total =SUM(B2:D2)) di chuyển cùng hàng. Công thức tham chiếu đến hàng khác trong khối sẽ bị từ chối. Văn bản được xếp theo ngôn ngữ của vùng trên máy tính này, “item 2” đứng trước “item 10”"
 }

@@ -339,8 +339,7 @@ export default {
   safariKeepsCopies: 'Safari เก็บสำเนาที่ยังไม่บันทึกไว้ 7 วัน ติดตั้งแอปเพื่อเก็บไว้ต่อไป',
   restoreTabsFailed: 'กู้คืนแท็บที่เปิดอยู่ไม่ได้: {error}',
   tabsNotReopened: 'ไม่ได้เปิดอีกครั้ง: {names} โปรดเปิดจาก “ไฟล์ล่าสุด” เบราว์เซอร์อาจขออนุญาต',
-  openedStoredCopy:
-    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+  openedStoredCopy: 'อ่านไม่ได้: {names} จึงเปิดสำเนาที่ GladOffice เก็บไว้แทน ไฟล์อาจใหม่กว่านี้',
   updateReady: 'GladOffice มีเวอร์ชันใหม่พร้อมใช้งาน. โปรดโหลดใหม่เพื่อใช้เวอร์ชันนี้',
   newVersionReload: 'GladOffice มีเวอร์ชันใหม่พร้อมใช้งาน. โปรดโหลดใหม่เพื่อดำเนินการต่อ',
   reload: 'โหลดใหม่',

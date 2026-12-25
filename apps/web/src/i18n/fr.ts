@@ -352,7 +352,7 @@ export default {
   tabsNotReopened:
     'Non rouvert\u00a0: {names}. Ouvrez depuis «\u00a0Fichiers récents\u00a0»\u00a0; le navigateur peut demander une autorisation.',
   openedStoredCopy:
-    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+    'Lecture impossible : {names}. La copie conservée par GladOffice a été ouverte à la place ; le fichier est peut-être plus récent.',
   updateReady: 'Une nouvelle version de GladOffice est disponible. Rechargez pour l’utiliser.',
   newVersionReload: 'Une nouvelle version de GladOffice est disponible. Rechargez pour continuer.',
   reload: 'Recharger',

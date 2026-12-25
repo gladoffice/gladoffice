@@ -349,7 +349,7 @@ export default {
   tabsNotReopened:
     'Не открыто повторно: {names}. Откройте из раздела «Недавние файлы»; браузер может запросить разрешение.',
   openedStoredCopy:
-    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+    'Не удалось прочитать: {names}. Вместо этого открыта копия, сохранённая GladOffice; файл может быть новее.',
   updateReady:
     'Доступна новая версия GladOffice. Перезагрузите приложение, чтобы перейти на новую версию.',
   newVersionReload: 'Доступна новая версия GladOffice. Перезагрузите приложение, чтобы продолжить.',

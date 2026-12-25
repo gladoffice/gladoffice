@@ -348,7 +348,7 @@ export default {
   tabsNotReopened:
     'Tidak dibuka kembali: {names}. Buka dari “File terbaru”; browser mungkin meminta izin.',
   openedStoredCopy:
-    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+    'Tidak dapat dibaca: {names}. Sebagai gantinya, salinan yang disimpan GladOffice dibuka; file aslinya mungkin lebih baru.',
   updateReady: 'Versi baru GladOffice tersedia. Muat ulang untuk menggunakannya.',
   newVersionReload: 'Versi baru GladOffice tersedia. Muat ulang untuk melanjutkan.',
   reload: 'Muat ulang',

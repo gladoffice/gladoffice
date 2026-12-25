@@ -351,7 +351,7 @@ export default {
   tabsNotReopened:
     'Nicht erneut geöffnet: {names}. Öffnen Sie über „Zuletzt verwendet“; der Browser fragt eventuell nach der Berechtigung.',
   openedStoredCopy:
-    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+    'Konnte nicht gelesen werden: {names}. Stattdessen wurde die von GladOffice aufbewahrte Kopie geöffnet; die Datei ist möglicherweise neuer.',
   updateReady:
     'Eine neue Version von GladOffice ist verfügbar. Laden Sie neu, um sie zu verwenden.',
   newVersionReload:

@@ -346,7 +346,7 @@ export default {
   tabsNotReopened:
     'Chưa mở lại: {names}. Hãy mở từ “Tệp gần đây”; trình duyệt có thể yêu cầu quyền.',
   openedStoredCopy:
-    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+    'Không đọc được: {names}. Đã mở bản sao do GladOffice lưu giữ để thay thế; tệp có thể mới hơn.',
   updateReady: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để dùng phiên bản mới.',
   newVersionReload: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để tiếp tục.',
   reload: 'Tải lại',

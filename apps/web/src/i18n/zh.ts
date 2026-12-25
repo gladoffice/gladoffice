@@ -330,8 +330,7 @@ export default {
   safariKeepsCopies: 'Safari仅保留未保存的副本7天；安装App可长期保留。',
   restoreTabsFailed: '无法恢复已打开的标签页：{error}',
   tabsNotReopened: '未重新打开：{names}。请从“最近的文件”打开；浏览器可能会请求权限。',
-  openedStoredCopy:
-    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
+  openedStoredCopy: '无法读取：{names}。已改为打开GladOffice保存的副本；该文件可能比副本更新。',
   updateReady: 'GladOffice有新版本可用。请重新加载以使用新版。',
   newVersionReload: 'GladOffice有新版本可用。请重新加载以继续。',
   reload: '重新加载',
