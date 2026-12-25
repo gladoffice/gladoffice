@@ -128,16 +128,17 @@ it(
   'a tracked change in a header is named, never called settled',
   async () => {
     const docx = await contract(p(run_('Text ') + added(1, 'one')), added(2, 'two'))
-    const all = { op: 'acceptChanges', all: true }
-    const first = await apply(docx, [all])
+    const first = await apply(docx, [{ op: 'acceptChanges', author: 'Anna' }])
     expect(first.code, first.stdout).toBe(0)
     expect(first.stdout).toContain('stay in: header (1)')
     expect(first.stdout).not.toContain('No tracked changes remain')
-    expect((await apply(docx, [all])).stdout).toContain('stay in: header (1)')
     const read = await run(['docs', 'read', docx, '--revisions', '--json'])
     expect(read.json().detail.revisions_elsewhere).toEqual(['header (1)'])
     const check = await run(['docs', 'check', docx, '--json'])
     expect(check.stdout).toContain('tracked changes stay in: header (1)')
+    const all = await apply(docx, [{ op: 'acceptChanges', all: true }])
+    expect(all.stdout).toContain('The changes outside the text')
+    expect(all.stdout).not.toContain('stay in')
   },
   T,
 )
@@ -403,6 +404,73 @@ describe('replaceBlocks over notes, comments and tracked changes', () => {
     T,
   )
 })
+
+it(
+  'acceptChanges and rejectChanges with all settle every place, and no other part changes',
+  async () => {
+    const { buildDocx } = await import(HELPERS)
+    const { PLACES } = await import(HELPERS.replace('build-docx', 'tracked-places'))
+    for (const [name, options] of Object.entries(PLACES))
+      for (const op of ['acceptChanges', 'rejectChanges']) {
+        const docx = join(tempDir(), 'places.docx')
+        writeFileSync(docx, await buildDocx(options))
+        const before = unzipSync(readFileSync(docx))
+        const r = await apply(docx, [{ op, all: true }])
+        expect(r.code, r.stdout).toBe(0)
+        const { categories } = (await run(['inspect', docx, '--json'])).json().detail
+        expect(JSON.stringify(categories), `${op}: ${name}`).not.toContain('"revisions"')
+        const after = unzipSync(readFileSync(docx))
+        const changed = Object.keys(before).filter(
+          (part) => !part.endsWith('/') && strFromU8(before[part]!) !== strFromU8(after[part]!),
+        )
+        const held = Object.keys(before).filter((part) =>
+          /<w:(?:ins|\w+Change) /.test(strFromU8(before[part]!)),
+        )
+        expect(changed, `${op}: ${name}`).toEqual(held)
+      }
+  },
+  T,
+)
+
+it(
+  'struck words of a header and a note are no text to read, and an edit keeps the tracked changes',
+  async () => {
+    const { buildDocx } = await import(HELPERS)
+    const { PLACES } = await import(HELPERS.replace('build-docx', 'tracked-places'))
+    const docx = join(tempDir(), 'struck.docx')
+    writeFileSync(docx, await buildDocx({ ...PLACES.footnote, headerXml: PLACES.header.headerXml }))
+    const part = (name: string) => strFromU8(unzipSync(readFileSync(docx))[`word/${name}.xml`]!)
+    const read = async (...flags: string[]) =>
+      (await run(['docs', 'read', docx, ...flags, '--json'])).json().detail
+    expect((await read('--header-footer')).headerFooter.header).toBe('Keptnew')
+    expect((await read('--notes')).notes[0].text).toBe('Keptnew')
+
+    const header = (text: string) => ({ op: 'setHeaderFooter', kind: 'header', text })
+    const before = part('header1')
+    const refused = await apply(docx, [header('Other')])
+    expect(refused.code).not.toBe(0)
+    expect(refused.stdout).toContain('holds tracked changes an edit would lose')
+    expect(part('header1')).toBe(before)
+
+    const note = { op: 'editNote', id: '2', find: 'Kept', replace: 'Held' }
+    const edited = await apply(docx, [header('Keptnew\nMine'), note])
+    expect(edited.code, edited.stdout).toBe(0)
+    for (const xml of [part('header1'), part('footnotes')]) {
+      expect(xml).toMatch(/<w:ins [^>]*>(?:(?!<\/w:ins>).)*new</)
+      expect(xml).toMatch(/<w:del [^>]*>(?:(?!<\/w:del>).)*old</)
+    }
+    expect(part('footnotes')).toContain('Held')
+    // the added line is live text of its own, not part of the change it stands under
+    expect(part('header1')).toContain('Mine')
+    const struck = `<w:del ${by(9, 'Bob')}><w:r><w:delText>old</w:delText></w:r></w:del>`
+    const headerXml = p(struck + run_('Kept'))
+    writeFileSync(docx, await buildDocx({ bodyXml: p(''), headerXml }))
+    expect((await apply(docx, [header('Kept\nMine')])).code).toBe(0)
+    expect(part('header1').match(/<w:del /g)).toHaveLength(1)
+    expect(part('header1')).toMatch(/<w:t[ >][^<]*Mine</)
+  },
+  T,
+)
 
 it(
   'findReplace over the whole document names where matches remain',

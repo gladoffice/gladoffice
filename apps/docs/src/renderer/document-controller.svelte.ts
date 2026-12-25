@@ -698,6 +698,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get revisionCount() {
       return life.revisionCount
     },
+    get revisionsElsewhere() {
+      return life.revisionsElsewhere
+    },
     get openStats() {
       return life.openStats
     },

@@ -247,6 +247,7 @@
     spellcheck={vm.spellcheckActive}
     revisionDisplay={vm.revisionDisplay}
     revisionCount={vm.revisionCount}
+    revisionsElsewhere={vm.revisionsElsewhere}
     isProtected={vm.isProtected}
     commentsAllowed={vm.commentsAllowed}
     trackChangesForced={vm.trackChangesForced}

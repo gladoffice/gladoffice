@@ -19,6 +19,10 @@ available as appropriate for a loaded document. Compare parses the chosen file i
 the parse worker (the UI thread stays responsive) and drops its result when the
 document was replaced meanwhile.
 
+The menus of Accept and Reject name the changes the editor does not list, with their number:
+"Also in: headers (2), footnotes (1)". Accept All and Reject All settle them
+(docs-word-fidelity.md, 10), so they are open for a file whose only changes are there.
+
 Comments preserve drafts while switching any of the 21 UI languages. New comments,
 replies and edits trim submitted text and support Control/Command+Enter and Escape.
 Resolving a thread first saves its pending nonempty edit; deleting its comment or
@@ -89,6 +93,7 @@ Acceptance criteria:
   (`apps/docs/tests/comment-delete-undo.test.ts`)
 
 - `Docs Svelte Review dispatches comment commands and revision menus`
+- `Docs Svelte Review names the places beside the text that hold changes, and Accept All is open for them alone`
 - `Docs Svelte Review rechecks read-only protection and forced tracking in open menus`
 - `Docs Svelte Review retains menu focus across all UI languages`
 - `Docs Svelte Review preserves selection and whole-document AI consent`

@@ -782,6 +782,10 @@ The parity recount (`../tmp/parity-recount/GAPS.md`) found two Docs dialogs with
 CLI or MCP route. Both close in docs-core; the app, `docs apply` and MCP `docs_apply` call
 the same code.
 
+- **Tracked changes** in a header or a note: struck words are no text to read, as in the body
+  (`struck words of a header and a note are no text to read, and an edit keeps the tracked changes`).
+  `set_header_footer` leaves a line that stays the same as it is, and refuses to rewrite one that
+  holds tracked changes; `accept_changes` or `reject_changes` with `all: true` settles them first.
 - **`set_header_footer`** takes, besides `text`, `align` (left, center, right: every text
   line) and `font` (`bold`, `italic`, `underline`, `fontSize` in points, `fontFamily`,
   `color` `#RRGGBB`: every run of the written lines). Besides `{PAGE}` and `{NUMPAGES}`,

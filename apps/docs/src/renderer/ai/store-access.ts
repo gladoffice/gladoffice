@@ -31,6 +31,7 @@ import {
   type ReviewContext,
 } from '../review-actions'
 import type { FileActionContext } from '../file-actions'
+import { settleElsewhere, sourceOf } from '../settle-elsewhere'
 import type { DocsAgentReads } from './agent-surface'
 import {
   captureDocsStores,
@@ -279,7 +280,12 @@ function accesses(
     extras: {
       // apply_ops { id } targets: the opened file's paragraph ids (agent-editors.md, Docs block ids)
       paraIdOf: (docxIndex) => paraIdsOf(file.doc?.parsed.blocks)(docxIndex),
-      placesLeft: () => (file.doc ? placesLeft(editor.state.doc, file.doc.parsed) : []),
+      placesLeft: () => (file.doc ? placesLeft(editor.state.doc, sourceOf(file)!) : []),
+      settleElsewhere: async (mode) => {
+        const tr = await settleElsewhere(file, mode)
+        if (tr) editor.view.dispatch(tr)
+        return !!tr
+      },
       // pending list numbering, carried by the run's store step (docs-shared-agent.md, List numbering)
       lists: {
         parsed: () => file.doc?.parsed.numbering,

@@ -2,6 +2,8 @@
 // What GladOffice uses of the engine beyond upstream's index.ts.
 export { blockRunGroups } from '../parse-block-passes'
 export { convertibleHyperlink, themedRFonts } from '../parse-props'
+export { settleInBody } from './changes-outside'
+export { settleOutside } from './settle-outside'
 export {
   paragraphRevisionXml,
   readParagraphRevision,

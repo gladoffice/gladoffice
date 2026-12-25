@@ -72,7 +72,7 @@ export async function fixture(
   controller.editor.setOptions({
     editorProps: { ...controller.editor.options.editorProps, handleScrollToSelection: () => true },
   })
-  if (typeof input === 'string' || input instanceof Uint8Array) {
+  if (!Array.isArray(input)) {
     const name = typeof input === 'string' ? input : 'test.docx'
     const docxBytes =
       typeof input === 'string'

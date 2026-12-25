@@ -11,6 +11,7 @@ import {
   parseDocx,
   readSections,
   saveDocx,
+  settleOutside,
   type CommentInfo,
   type HeaderFooter,
   type NoteInfo,
@@ -35,7 +36,7 @@ import { heldMarks } from '@gladoffice/docs-core/ai/held-marks'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
 import { applySectionEdits, hfState } from './docx-sections'
 import {
-  hfFromPart,
+  hfDocStrips,
   hfSaveOptions,
   trailingTitlePg,
   type HfDocStrips,
@@ -80,6 +81,7 @@ export async function docsModules() {
     pageSetup,
     revisionOps,
     unsettled,
+    elsewhere,
     floating,
     noteOps,
     tableOps,
@@ -103,6 +105,7 @@ export async function docsModules() {
     import('@gladoffice/docs-core/ai/page-setup'),
     import('@gladoffice/docs-core/ai/revision-ops'),
     import('@gladoffice/docs-core/editor/unsettled-changes'),
+    import('@gladoffice/docs-core/editor/settle-elsewhere'),
     import('@gladoffice/docs-core/ai/floating-ops'),
     import('@gladoffice/docs-core/ai/note-ops'),
     import('@gladoffice/docs-core/ai/table-ops'),
@@ -133,6 +136,7 @@ export async function docsModules() {
     pageSetup,
     revisionOps,
     unsettled,
+    elsewhere,
     floating,
     noteOps,
     tableOps,
@@ -228,25 +232,8 @@ function savedNumbering(doc: OpenDocument, json: unknown): SaveOptions['numberin
 }
 
 function sideStateOf(parsed: Parsed): Omit<SideState, 'numbering'> {
-  const dflt = (kind: 'header' | 'footer'): HeaderFooter | null => {
-    const text = kind === 'header' ? parsed.headerText : parsed.footerText
-    const pageNumber = kind === 'header' ? parsed.headerHasPageNumber : parsed.footerHasPageNumber
-    const paras = kind === 'header' ? parsed.headerParas : parsed.footerParas
-    return text || pageNumber || paras?.length
-      ? { text: text ?? '', pageNumber, paras: paras ?? undefined }
-      : null
-  }
   return {
-    hfDoc: {
-      header: dflt('header'),
-      footer: dflt('footer'),
-      variants: {
-        headerFirst: hfFromPart(parsed.headerFirst),
-        footerFirst: hfFromPart(parsed.footerFirst),
-        headerEven: hfFromPart(parsed.headerEven),
-        footerEven: hfFromPart(parsed.footerEven),
-      },
-    },
+    hfDoc: hfDocStrips(parsed),
     hfEdits: {},
     hfLinks: {},
     titlePg: trailingTitlePg(parsed),
@@ -286,6 +273,28 @@ export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
   editor.storage.listNumbering.docDefaults = parsed.docDefaults
   const { numIds, numbering } = listNumIds(parsed, mods.protocol.findNumId)
   return { parsed, editor, numIds, mods, side: { ...sideStateOf(parsed), numbering } }
+}
+
+/** accept_changes or reject_changes with `all`: the changes outside the text, where this session edited nothing */
+export async function settleElsewhere(
+  doc: OpenDocument,
+  mode: 'accept' | 'reject',
+): Promise<boolean> {
+  const { holdsElsewhere, takeSettled } = doc.mods.elsewhere
+  const { parsed, editor, side } = doc
+  if (!holdsElsewhere(parsed)) return false
+  const hfEdited = Object.keys({ ...side.hfEdits, ...side.hfLinks }).length > 0
+  const kept = `${hfEdited ? 'header footer' : ''} ${side.notesDirty ? 'footnotes endnotes' : ''} ${side.commentsDirty ? 'comments' : ''} ${side.sectPr.size || side.titlePgDirty ? 'sections' : ''}`
+  const bytes = await settleOutside(parsed.internal.originalBytes, mode, kept)
+  if (!bytes) return false
+  doc.parsed = await parseDocx(bytes, { documentPass: refreshDataBindings })
+  editor.view.dispatch(takeSettled(editor.state.tr, parsed, doc.parsed))
+  const { hfDoc, comments, footnotes, endnotes, titlePg } = sideStateOf(doc.parsed)
+  if (!hfEdited) side.hfDoc = hfDoc
+  if (!side.commentsDirty) side.comments = comments
+  if (!side.notesDirty) Object.assign(side, { footnotes, endnotes })
+  if (!side.titlePgDirty) side.titlePg = titlePg
+  return true
 }
 
 export async function blankDocument(): Promise<OpenDocument> {

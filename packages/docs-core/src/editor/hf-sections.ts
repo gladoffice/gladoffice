@@ -53,6 +53,21 @@ export interface HfDocStrips {
   variants: HfVariantsState
 }
 
+export function hfDocStrips(parsed: ParsedDocFull): HfDocStrips {
+  const strip = (text?: string | null, number?: boolean, paras?: HfPartInfo['paras'] | null) =>
+    hfFromPart({ text: text ?? '', hasPageNumber: !!number, paras: paras ?? [] })
+  return {
+    header: strip(parsed.headerText, parsed.headerHasPageNumber, parsed.headerParas),
+    footer: strip(parsed.footerText, parsed.footerHasPageNumber, parsed.footerParas),
+    variants: {
+      headerFirst: hfFromPart(parsed.headerFirst),
+      footerFirst: hfFromPart(parsed.footerFirst),
+      headerEven: hfFromPart(parsed.headerEven),
+      footerEven: hfFromPart(parsed.footerEven),
+    },
+  }
+}
+
 export interface HfParsedParts {
   headerImages?: HfImage[] | null
   footerImages?: HfImage[] | null

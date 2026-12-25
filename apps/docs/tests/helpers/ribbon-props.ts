@@ -80,6 +80,7 @@ export function ribbonProps(editor: Editor, formatState: RibbonFormatState) {
     revisionDisplay: 'all' as const,
     onRevisionDisplay: noop,
     revisionCount: 0,
+    revisionsElsewhere: [],
     onAcceptRevision: noop,
     onRejectRevision: noop,
     onGotoRevision: noop,

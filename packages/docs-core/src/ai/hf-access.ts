@@ -144,10 +144,13 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
     req.text === undefined
       ? (current ?? { text: '' })
       : applyHfText(current, req.text, req.format, store.lang?.())
-  const locked = current?.paras?.find((p) => p.locked && !next.paras?.includes(p))
-  if (locked) {
-    const line = hfEditText({ text: '', paras: [locked] })
-    return `the line ${JSON.stringify(line)} holds a field or drawing an edit would lose: keep that line as it is, at its place, without format`
+  const tracked = (p: HfParagraph) => p.runs.some((r) => r.ins || r.del || r.rPrChange)
+  const lost = current?.paras?.find((p) => (p.locked || tracked(p)) && !next.paras?.includes(p))
+  if (lost) {
+    const line = JSON.stringify(hfEditText({ text: '', paras: [lost] }))
+    return tracked(lost)
+      ? `the line ${line} holds tracked changes an edit would lose: keep that line as it is, at its place, without format, or settle them first (accept_changes or reject_changes with all: true)`
+      : `the line ${line} holds a field or drawing an edit would lose: keep that line as it is, at its place, without format`
   }
   if (req.picture) next = withPicture(next, req.picture, req.format?.align)
   const commit = hfCommit(state, si, kind, view, next)
