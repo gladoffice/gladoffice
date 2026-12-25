@@ -3563,6 +3563,12 @@ saves its drawing and undoes`;
   its own, so the first Undo did nothing. Both are in
   `patches/@univerjs%2Fdocs-ui@0.25.1.patch` (`cell-composition.test.ts`; E2E,
   `sheets-region.spec.ts`: `money, brackets and hours over 24 typed in Britain`, in Firefox).
+- **Names spelled like a function (2026-12-25).** A defined name may be spelled like a function or a
+  sheet (`Rate`, `Stock`), as in Excel, from Name Manager, Create from Selection, the assistant and
+  a file: `=Rate*4` reads the name, `RATE(…)` is the function. Univer's builder refused them
+  (`univer-sync/names-notes.ts`). A cell address (`LOG10`), TRUE and FALSE stay refused, and the Name
+  Box still takes none of these names. Acceptance (`apps/sheets/tests/names-like-functions.test.ts`):
+  `Name Manager takes a name spelled like a function or a sheet, and formulas tell the two apart`.
 - **Function suggestions.** The list shown while a function name is typed takes Tab, the
   arrows and, for a row they chose, Enter from the moment it shows. Univer listened
   only after the browser had drawn it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next
