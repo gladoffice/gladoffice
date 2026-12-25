@@ -600,6 +600,12 @@ describe('markdown pipeline', () => {
       ['bare addresses', 'www.a.example, <me@a.example>', 'www.a.example, me@a.example'],
       ['code', 'As\n\n    ```\n    if a:\n        b\n    ```', 'As|if a:|b'],
       ['a task', '[x] done', '[x] done'],
+      ['a picture alone', '![Alt one](https://a.example/p.png)', '[Alt one]'],
+      [
+        'a linked picture after words',
+        'Seen:\n\n    [![Alt](https://a.example/p.png)](https://a.example/)',
+        'Seen:|[Alt] (https://a.example/)',
+      ],
     ])('keep all that is written: %s', async (_name, note, lines) => {
       expect(await noteOf(note)).toEqual([['1', ...lines.split('|')]])
     })

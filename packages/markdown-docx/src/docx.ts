@@ -121,7 +121,8 @@ function plainText(node: JSONContent): string {
  * A note as the plain text a new note of Word has, a line a paragraph. What that cannot hold is
  * written out: a list's numbers and signs, a heading's sign, a link's address.
  */
-export function noteText({ type, attrs, content = [] }: JSONContent): string {
+export function noteText(node: JSONContent): string {
+  const { type, attrs, content = [] } = node
   const each = content.map(noteText)
   if (type === 'blockMath') return `$$${attrs?.latex}$$`
   if (type === 'horizontalRule') return '---'
@@ -131,8 +132,10 @@ export function noteText({ type, attrs, content = [] }: JSONContent): string {
   if (type === 'orderedList')
     return each.map((t, i) => `${(attrs?.start ?? 1) + i}. ${t}`).join('\n')
   if (type === 'bulletList' || type === 'taskList') return each.map((t) => `- ${t}`).join('\n')
-  if (type !== 'paragraph' && type !== 'heading') return each.join('\n')
-  const words = runsFromInline(content).map(({ text, math, link, noteRef }) => {
+  // a picture alone is a block of its own
+  const line = type === 'image' ? [node] : content
+  if (line === content && type !== 'paragraph' && type !== 'heading') return each.join('\n')
+  const words = runsFromInline(line).map(({ text, math, link, noteRef }) => {
     if (math) return `$${text}$`
     if (noteRef) return `[^${text}]`
     const bare = [text, `http://${text}`, `mailto:${text}`]
