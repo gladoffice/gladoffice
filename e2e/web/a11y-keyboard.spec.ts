@@ -224,7 +224,7 @@ test("Sheets: a dialog's tabs take the arrow keys, and Delete in Name Manager ke
     .getByRole('button', { name: /^Name Manager/ })
     .press('Enter')
   const names = frame.getByRole('dialog', { name: 'Name Manager' })
-  await names.getByRole('textbox', { name: 'Name', exact: true }).fill('Rate')
+  await names.getByRole('textbox', { name: 'Name', exact: true }).fill('Discount_rate')
   await names.getByRole('textbox', { name: 'Refers to' }).fill('Sheet1!$A$1')
   await names.getByRole('button', { name: 'Add', exact: true }).press('Enter')
   const remove = names.getByRole('button', { name: 'Delete name' })
