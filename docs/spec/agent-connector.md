@@ -529,9 +529,10 @@ write-protected file is refused by name and stays as it was`, `packages/cli/test
   - **Between two commands** nothing is remembered, so `read` of `docs`, `sheet`, `slides`, `pdf`
     and `design` answers `detail.fingerprint`, the first 16 hex digits of the SHA-256 of the file it
     read, and `apply` takes it back (`--fingerprint`, MCP `fingerprint`): a file that has changed
-    since is refused with the same `stale` before any op runs. It is optional, and an edit makes
-    another version of the file too, so the next edit that uses it needs a new read. A package folder has none, as it is no
-    one file: its read gives no fingerprint and an `apply` with one is refused
+    since is refused with the same `stale` before any op runs. Only the first time the command
+    reads the file counts: what it reads back after its own write is another version. It is
+    optional, and an edit makes another version of the file too, so the next edit that uses it
+    needs a new read. A package folder has none, as it is no one file: its read gives no fingerprint and an `apply` with one is refused
     (`invalid_argument`). One wrapper does it for every command that lists the option
     (`fingerprint.ts`).
   - Tests in `packages/cli/tests/stale-writes.test.ts`: `<kind> apply takes the file its read named

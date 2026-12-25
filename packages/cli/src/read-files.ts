@@ -14,7 +14,7 @@ import { CliError, EXIT } from './result'
 /** one command's files by real path, each with the hash of its bytes as first read */
 const reads = new AsyncLocalStorage<Map<string, string>>()
 /** the one file an apply names by the fingerprint an earlier read gave */
-const expected = new AsyncLocalStorage<{ real: string; fingerprint: string }>()
+const expected = new AsyncLocalStorage<{ real: string; fingerprint: string; met: boolean }>()
 
 export const withReads = <T>(run: () => T): T => reads.run(new Map(), run)
 
@@ -31,8 +31,12 @@ export function noteRead(abs: string, bytes: Uint8Array): void {
   if (files.has(real)) return
   const hex = hash(bytes)
   const asked = expected.getStore()
-  if (asked?.real === real && asked.fingerprint !== fingerprint(hex))
-    throw stale(real, 'has changed since the read that gave this fingerprint')
+  if (asked?.real === real && !asked.met) {
+    if (asked.fingerprint !== fingerprint(hex))
+      throw stale(real, 'has changed since the read that gave this fingerprint')
+    // read again after its own write (forgetRead), the file is another version
+    asked.met = true
+  }
   files.set(real, hex)
 }
 
@@ -52,7 +56,7 @@ export function expectingFile<T>(abs: string, asked: string, run: () => T): T {
       undefined,
       { reason: 'invalid_argument' },
     )
-  return expected.run({ real, fingerprint: asked }, run)
+  return expected.run({ real, fingerprint: asked, met: false }, run)
 }
 
 /** The command wrote the file: it is its own now, and may be written again. */

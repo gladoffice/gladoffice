@@ -161,7 +161,9 @@ describe('the fingerprint a read gives', () => {
       const dir = tempDir()
       const { file, op } = await KINDS[command]!(dir)
       const ops = join(dir, 'ops.json')
-      writeFileSync(ops, JSON.stringify([op]))
+      // a sheet's new info is read back from the file just written, which is no conflict
+      const info = command === 'pdf' ? [] : [{ op: 'setDocumentInfo', title: 'New' }]
+      writeFileSync(ops, JSON.stringify([op, ...info]))
       const { fingerprint } = (await json(command, 'read', file)).detail
       expect(fingerprint).toMatch(/^[0-9a-f]{16}$/)
       const apply = [command, 'apply', file, '--ops', ops, '--fingerprint', fingerprint]
