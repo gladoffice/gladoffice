@@ -167,6 +167,12 @@ rest at the edge its words had, the others stay` for centred lines, a first line
 hanging list (`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
 a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 
+Lines that an edit joins or breaks (Delete at a line end, words replaced across it, Enter) keep
+their bold and coloured words: the page's own text objects move to the line they are in now
+(`lineObjects.ts`). Only an object that is broken in two is drawn anew, in its own font and
+colour. Undo puts back the same objects at the same places. Tests:
+`apps/pdf/tests/engine/text/joined-line-styles.test.ts`.
+
 Typing never stops for a font. A letter the text's font lacks may have to wait for its font
 (fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile
 goes into the box at once and into the document in the same order, once the font is there. The
