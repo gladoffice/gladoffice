@@ -581,6 +581,19 @@ describe('saving new slides onto the original', () => {
       expect(saved.notice).toEqual([])
     })
 
+    it('a copy of a copy made before a reload keeps its SmartArt', async () => {
+      const { doc, base, page } = await boxed('06-smartart')
+      const first = clonePageWithNewIds(page)
+      // the reload forgets what the first was copied from
+      copiedIds.clear()
+      const second = clonePageWithNewIds(first)
+      doc.pages.push(first, second)
+      const saved = await savePptxOnto(doc, base, { copied: copiedIds })
+      const slides = await slidesOf(saved.bytes)
+      for (const slide of slides.slice(-2)) expect(slide.xml).toMatch(/<dgm:relIds/)
+      expect(saved.notice).toEqual([])
+    })
+
     it('a slide pasted from another deck is not taken for a slide of this one', async () => {
       const { doc, base } = await boxed('06-smartart')
       const other = await boxed('06-smartart')

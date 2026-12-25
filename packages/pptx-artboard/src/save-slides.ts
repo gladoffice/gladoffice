@@ -120,22 +120,26 @@ type Origin = { from: PptxSource['pages'][string]; old: Page }
 /**
  * The slide of the original a new page is a copy of (Duplicate, Paste), as if the page came
  * from it: the snapshot's page with the ids of the copy's elements. `copied` says what each
- * was copied from. A page it does not have is a copy of a slide on its layout with at least
- * half of its elements but for their frame, paired by type and name.
+ * was copied from. A page it does not have, or a copy of such a page of `doc`, is a copy of a
+ * slide on its layout with at least half of its elements but for their frame, paired by type
+ * and name.
  */
 function copiedFrom(
   page: Page,
+  doc: ArtboardDocument,
   base: PptxBase,
   copied: ReadonlyMap<string, string>,
 ): Origin | null {
-  const recorded = copied.has(page.id)
   /** the one of `known` that `id` was copied from, over copies of copies */
   const originOf = (id: string, known: Set<string>) => {
     let at = copied.get(id)
     while (at && !known.has(at)) at = copied.get(at)
     return at
   }
-  const origin = originOf(page.id, new Set(base.snapshot.pages.map((p) => p.id)))
+  const idsOf = (pages: Page[]) => new Set(pages.map((p) => p.id))
+  const origin = originOf(page.id, idsOf(base.snapshot.pages))
+  const unrecorded = idsOf(doc.pages.filter((p) => !copied.has(p.id)))
+  const recorded = copied.has(page.id) && (!!origin || !originOf(page.id, unrecorded))
   const now = new Map(page.elements.map((e) => [e.id, e]))
   let best: Origin | null = null
   let most = 0
@@ -250,7 +254,7 @@ export function arrangeSlides(
       if (current !== k) moveSlide(opened, current, k)
       return
     }
-    const origin = copiedFrom(page, base, copied)
+    const origin = copiedFrom(page, doc, base, copied)
     if (origin && insertCopy(opened, k, origin.from.slide)) {
       copies.set(page.id, origin)
       return

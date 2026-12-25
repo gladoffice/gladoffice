@@ -775,7 +775,8 @@ saved and brought back has the links to it again`). A page that is a copy of a s
 and hover link`, `a copy of a copy keeps its SmartArt when both slides it came from are deleted`,
      `a slide pasted from another deck is not taken for a slide of this one`; `pptxSaver.test.ts`:
      `a slide duplicated in the editor keeps its SmartArt, after Undo and Redo too`). A page
-     without a record (duplicated before a reload) does not say what it was copied from: its
+     without a record (duplicated before a reload), and a copy of such a page (`a copy of a copy
+made before a reload keeps its SmartArt`), does not say what it was copied from: its
      elements are paired with
      those of each slide on its layout by type and name, and it is a copy of the slide with
      the most pairs that differ at most in their frame, when these are at least half of the
