@@ -18,6 +18,7 @@ import {
   type ParaFormat,
   type RevisionInfo,
   type Run,
+  type SdtShell,
 } from '@gladoffice/docx-engine'
 import { symbolFontCovers } from '../../font-check'
 import { parseRunBorderAttr } from '../run-border'
@@ -234,17 +235,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   const hiddenBookmarks = nodeBookmarks(node, 'hiddenBookmarks')
   const commentStarts = nodeBookmarks(node, 'commentStarts')
   const commentEnds = nodeBookmarks(node, 'commentEnds')
-  // the content control shell (serialized as JSON) of a paragraph, heading or list item
-  const sdtShell = node.attrs?.sdtShell
-    ? (() => {
-        try {
-          const parsed = JSON.parse(String(node.attrs.sdtShell))
-          return parsed && typeof parsed === 'object' ? parsed : undefined
-        } catch {
-          return undefined
-        }
-      })()
-    : undefined
+  const sdtShell = nodeShell(node)
   const marks = {
     paraMarkIns: (node.attrs?.paraMarkIns as string | null | undefined) ?? null,
     paraMarkDel: (node.attrs?.paraMarkDel as string | null | undefined) ?? null,
@@ -317,6 +308,17 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
     // carry pPrChange through: null means "user accepted/rejected, strip from rawPPr"
     ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
     ...marks,
+  }
+}
+
+/** the content control shell (serialized as JSON) of a paragraph, heading or list item */
+export function nodeShell(node: PmNode): SdtShell | undefined {
+  if (!node.attrs?.sdtShell) return undefined
+  try {
+    const parsed = JSON.parse(String(node.attrs.sdtShell))
+    return parsed && typeof parsed === 'object' ? parsed : undefined
+  } catch {
+    return undefined
   }
 }
 

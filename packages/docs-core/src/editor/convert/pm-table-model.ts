@@ -7,7 +7,7 @@ import {
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
 import type { PmNode } from '../convert'
-import { nodeBookmarks, nodeFormat, inlineToRuns } from './generated-blocks'
+import { nodeBookmarks, nodeFormat, nodeShell, inlineToRuns } from './generated-blocks'
 import { normalizedFormat } from './signatures'
 import { markRevision } from '../revision-fields'
 
@@ -117,7 +117,7 @@ function readFormatting(signature: unknown): unknown[][][][] {
 
 /** the paragraph attributes the cell patch writes (cellPPr, setMarkRevisions) */
 const PATCHED =
-  'styleId kind numId ilvl bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentRight indentFirstLine tabStops bookmarks hiddenBookmarks pageBreakBefore keepNext keepLines widowControl suppressLineNumbers contextualSpacing borders borderLines shadingFill pPrChange paraMarkIns paraMarkDel'
+  'styleId kind numId ilvl bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentRight indentFirstLine tabStops bookmarks hiddenBookmarks pageBreakBefore keepNext keepLines widowControl suppressLineNumbers contextualSpacing borders borderLines shadingFill sdtShell pPrChange paraMarkIns paraMarkDel'
 /** those of them, and the comment ends, that are no part of a paragraph's format */
 const LOOK =
   'styleId kind numId ilvl pPrChange bookmarks hiddenBookmarks commentStarts commentEnds'.split(' ')
@@ -138,6 +138,8 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
   return (row.content ?? []).map((cell, c) => {
     const out: unknown[][] = []
     const sources: unknown[] = []
+    // paragraphs from elsewhere: an edit the cell patch writes beside the ones the file has
+    const added: unknown[][] = []
     let source: unknown = null
     for (const paragraph of cell.content ?? []) {
       const entry = [
@@ -146,6 +148,11 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
         inlineFormattingSignature(paragraph.content),
         [paragraph.attrs?.paraMarkIns ?? null, paragraph.attrs?.paraMarkDel ?? null],
       ]
+      if (paragraph.attrs?.cellSource == null && (entry[1] as unknown[] | null)?.length === 0) {
+        added.push(entry)
+        source = null
+        continue
+      }
       // the second half of an Enter with its source's properties is written by the cell
       // patch like its source, so it does not rewrite the table
       const prev = out.at(-1)
@@ -164,6 +171,8 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
         sources.push(source)
       }
     }
+    if (!out.length) return added
+    if (added.length) out[0]![0] = [out[0]![0], added]
     const read = was?.[c]
     // new paragraphs, and those beside a nested table, have no such place: compared in order
     if (!Array.isArray(read) || !sources.every((s) => read[s as number])) return out
@@ -355,6 +364,7 @@ export function pmTableToModel(table: PmNode): TableModel {
               ? { source: paragraph.attrs.cellSource }
               : {}),
             ...(paragraph.attrs?.cellBefore ? { before: true as const } : {}),
+            ...(paragraph.attrs?.sdtShell ? { shell: nodeShell(paragraph) } : {}),
             ...(paragraph.attrs?.pPrChange ? { pPrChange: String(paragraph.attrs.pPrChange) } : {}),
             paraMarkIns: markRevision(paragraph, 'ins') ?? undefined,
             paraMarkDel: markRevision(paragraph, 'del') ?? undefined,

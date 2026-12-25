@@ -858,6 +858,8 @@ export type CellParaPatch =
       marks?: Parameters<typeof setMarkRevisions>[1]
       /** the bookmarks it starts now, absent when they are not compared */
       bookmarks?: string[]
+      /** the content control round a paragraph from elsewhere */
+      shell?: TableParagraph['shell']
       /** the ends of comment ranges the file does not have yet */
       commentStarts?: string[]
       commentEnds?: string[]
@@ -3037,7 +3039,8 @@ function tableCellXml(
     const comments = commentRangeEndsXml(
       paragraph as { commentStarts?: string[]; commentEnds?: string[] },
     )
-    return `<w:p>${pPr}${marks.starts}${comments.starts}${runsXml(paragraph.runs, null, undefined, ctx ?? null)}${comments.ends}${marks.ends}</w:p>`
+    const { shell } = paragraph as TableParagraph
+    return `${shell?.openXml ?? ''}<w:p>${pPr}${marks.starts}${comments.starts}${runsXml(paragraph.runs, null, undefined, ctx ?? null)}${comments.ends}${marks.ends}</w:p>${shell?.closeXml ?? ''}`
   })
   // nested tables are regenerated from the model at their paragraph anchors (reverse
   // insertion keeps anchor indexes valid); OOXML requires tc to end with w:p

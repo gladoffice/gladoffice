@@ -313,8 +313,10 @@ export function tableTextsPatchFromModel(
         before: p.before,
         marks: marksOf(p),
         bookmarks: namesOf(p),
+        shell: p.shell,
         ...repliesOf(p),
       }
+      if (rows && p.source === undefined) return { ...patch, format: p }
       const from = rows && was?.[p.source!]
       if (!from || formatOf(p) === formatOf(from)) return patch
       return { ...patch, format: p, original: from }
@@ -367,9 +369,16 @@ export function tableTextsPatchFromModel(
       // differ, keeping the others (and their drawings) as written
       if (rows) {
         const rich = cell.richParas
-        if (!rich || !origRich || rich.length !== origRich.length || moved(rich)) {
+        const read = rich?.filter((p) => p.source !== undefined).length ?? 0
+        if (
+          !rich ||
+          !origRich ||
+          rich.length !== origRich.length ||
+          moved(rich) ||
+          (read > 0 && read < rich.length)
+        ) {
           // paragraphs added, removed or joined: each goes back with its source's controls
-          if (rich?.every((p) => typeof p.source === 'number')) {
+          if (rich && read > 0) {
             changed = true
             return rich.map(placed)
           }

@@ -32,6 +32,9 @@ function withPPrChild(pPr: string, name: string, xml: string | null): string {
   return `${open ?? '<w:pPr>'}${others.map((child) => child.xml).join('')}</w:pPr>`
 }
 
+const inShell = (shell: TableParagraph['shell'], xml: string) =>
+  shell ? shell.openXml + xml + shell.closeXml : xml
+
 /** the properties of a cell paragraph opened as `was`: only what is other in `now` is written */
 export function cellPPr(raw: string, now: CellParaFormat, was: CellParaFormat = {}): string {
   const differs = (key: 'styleId' | 'list' | 'pPrChange') =>
@@ -109,7 +112,7 @@ export function editedCell(
   // the original each was opened as; a new one, or one moved before an earlier one, has none
   let last = 0
   const sources = patches.map((entry, i) => {
-    const source = entry?.source ?? (aligned ? i : -1)
+    const source = entry?.source ?? (aligned && !entry?.format ? i : -1)
     return source >= last && source < segs.length ? (last = source) : undefined
   })
   let place = sources.find((source) => source !== undefined) ?? 0
@@ -129,7 +132,8 @@ export function editedCell(
     const runs = opened.slice(from, to).flatMap((paragraph) => paragraph.runs)
     const { bookmarks, hiddenBookmarks } = opened[i]!
     const names = entry.bookmarks && [...(hiddenBookmarks ?? []), ...(bookmarks ?? [])]
-    return editedParagraph(original, write({ runs, bookmarks: names }, originals[i]!), now, carried)
+    const was = write({ runs, bookmarks: names }, originals[i]!)
+    return inShell(entry.shell, editedParagraph(original, was, now, carried))
   }
 
   let out = ''
@@ -144,8 +148,16 @@ export function editedCell(
     // of the parts of an Enter, the first not made at the very start of the original is it
     const own = group.findIndex((w) => sources[w] !== undefined && !patches[w]?.before)
     const lead = own < 0 ? group.length - 1 : own
+    // one put in from elsewhere has settings of its own, and the control it came in
     const fresh = (ws: number[]) =>
-      ws.map((w) => (patches[w] ? write(patches[w], originals[i]!) : '')).join('')
+      ws
+        .map((w) => {
+          const { source, format, shell } = patches[w] ?? {}
+          const own = source === undefined && format
+          const xml = patches[w] ? write(patches[w], own ? '' : originals[source ?? i]!) : ''
+          return inShell(shell, xml)
+        })
+        .join('')
     const before = lead ? startAt(tcXml, seg, cursor) : seg.start
     const at = group.length > lead + 1 ? splitAt(tcXml, seg) : seg.end
     out +=

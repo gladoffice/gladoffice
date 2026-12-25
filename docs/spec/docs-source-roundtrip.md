@@ -228,7 +228,8 @@ rules those cases hold:
   an empty item of the same list before it, as Word does, and the item keeps its place. With cell paragraphs removed or joined, the others go back in their places
   with their controls; a control left without a paragraph goes, and the removed
   paragraph's bookmarks, comment markers and drawings go to the paragraph it was joined to
-  (the one before it, else the one after). In the editor a block control in a table cell
+  (the one before it, else the one after). A paragraph moved or copied into a cell is written
+  between the cell's own, with the content control and binding it came in. In the editor a block control in a table cell
   shows as one in the body does: its paragraphs carry the control (`data-sdt`), and with the
   caret in it the control's box and name light up over all its paragraphs; with the caret in
   controls nested in one another (a cell control in a body control around the table), the
@@ -265,6 +266,8 @@ rules those cases hold:
   - `a control nested in another control, with or without text of its own, is written inside it`
   - `a block control nested in another control keeps both around its paragraph`
   - `a rebuilt cell paragraph stays in the content control around it`
+  - `a paragraph pasted into a cell after its text keeps the control beside it`
+  - `Docs a bound paragraph cut and pasted into a table cell keeps its control and binding` (`own-copy-paste.test.ts`)
   - `Enter in a controlled cell paragraph keeps the control, and a repeating-section item takes the new paragraph`
   - `a nested block control and a nested inline control in a controlled cell survive a save`
   - `an unedited save, and one that bolds everything, of each corpus file with bindings keeps every content control, writes no store and drops no binding`

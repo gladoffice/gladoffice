@@ -173,6 +173,8 @@ declare module '../types' {
      *  item, which takes the paragraphs Enter adds in it; first/last = the paragraph opens or
      *  ends the control's content, so Enter at its start or end leaves the control */
     control?: { alias: string; group: number; item?: true; first?: true; last?: true }
+    /** the content control of a paragraph moved or copied into the cell; set by the editor */
+    shell?: Pick<SdtShell, 'openXml' | 'closeXml'>
   }
 
   interface TableCell {

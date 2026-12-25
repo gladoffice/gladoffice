@@ -199,7 +199,7 @@ describe('a table cell holding a content control', () => {
       return patchableRows(tr.doc.firstChild!.toJSON() as PmNode)[1] === 1
     })
     const written =
-      'align bidi borderLines borders contextualSpacing indentFirstLine indentLeft indentRight keepLines keepNext lineRawTwips lineRule lineSpacing pPrChange pageBreakBefore paraMarkDel paraMarkIns shadingFill spaceAfter spaceBefore styleId suppressLineNumbers tabStops widowControl'
+      'align bidi bookmarks borderLines borders contextualSpacing hiddenBookmarks indentFirstLine indentLeft indentRight keepLines keepNext lineRawTwips lineRule lineSpacing pPrChange pageBreakBefore paraMarkDel paraMarkIns sdtShell shadingFill spaceAfter spaceBefore styleId suppressLineNumbers tabStops widowControl'
     const notOfTheParagraph =
       'aiChanged bidiInferred borderReset caretMarks cellBefore cellSource commentEnds commentStarts docxIndex markHidden sectionBreak shadingClear shadingDisplay'
     expect(patched.sort()).toEqual(`${written} ${notOfTheParagraph}`.split(' ').sort())
@@ -244,6 +244,33 @@ describe('a table cell holding a content control', () => {
     editor.commands.splitBlock()
     attr(editor, textAt('te') - 1, { styleId: 'Heading2' })
     expect(await save()).toMatch(/<w:pStyle w:val="Heading2"\/>(?:(?!<\/w:p>).)*>te</)
+  })
+
+  it.each([
+    ['after', 1],
+    ['before', 0],
+  ])('a paragraph pasted into a cell %s its text keeps the control beside it', async (_, side) => {
+    const { editor, textAt, save } = await open(TWO_ROWS)
+    const site = textAt('Site') - 1
+    const at = side ? site + editor.state.doc.nodeAt(site)!.nodeSize : site
+    const pasted = { type: 'docParagraph', attrs: { align: 'center' } }
+    editor.view.dispatch(
+      editor.state.tr.insert(
+        at,
+        editor.schema.nodeFromJSON({ ...pasted, content: [{ type: 'text', text: 'Pasted' }] }),
+      ),
+    )
+    const [head, tail] = ROW.split('<w:p w:rsidR="00AA0003">')
+    const written = rowOf(await save())
+    const own =
+      /<w:p><w:pPr><w:jc w:val="center"\/><\/w:pPr><w:r>(?:(?!<\/w:p>).)*>Pasted<\/w:t><\/w:r><\/w:p>/
+    expect(written).toMatch(own)
+    expect(written.replace(own, '')).toBe(ROW)
+    expect(written.search(own)).toBe(
+      side
+        ? `${head}<w:p w:rsidR="00AA0003">${tail}`.length - '</w:tc></w:tr>'.length
+        : head!.length,
+    )
   })
 
   it('a list in a cell changes its level and is taken off', async () => {
