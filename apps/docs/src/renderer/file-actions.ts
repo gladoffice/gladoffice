@@ -137,12 +137,10 @@ export interface FileActionContext {
   sectionDirty: boolean
   sections: SectionInfo[]
   sectionsDirty: number[]
-  trailingStartType: SectionInfo['startType'] | null
   setSection: (value: SectionSettings | null) => void
   setSections: (value: SectionInfo[]) => void
   setSectionDirty: (dirty: boolean) => void
   setSectionsDirty: (value: number[]) => void
-  setTrailingStartType: (value: SectionInfo['startType'] | null) => void
   pageColor: string | null
   pageColorDirty: boolean
   setPageColor: (value: string | null) => void

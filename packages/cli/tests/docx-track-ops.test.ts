@@ -143,6 +143,22 @@ it(
   T,
 )
 
+it(
+  'a new section break holds the changes it was cut with, and they are named',
+  async () => {
+    const docx = await contract(p(run_('Text ') + added(1, 'one')), added(2, 'two'))
+    const ops = [
+      { op: 'insert_section_break', afterBlockIndex: 0, type: 'nextPage' },
+      { op: 'setHeaderFooter', kind: 'header', section: 1, linkToPrevious: false },
+      { op: 'acceptChanges', all: true },
+    ]
+    const r = await apply(docx, ops)
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.stdout).toContain('stay in: header (1)')
+  },
+  T,
+)
+
 describe('a tracked table', () => {
   it(
     'a table inserted or deleted with tracking is saved with marks on its rows',

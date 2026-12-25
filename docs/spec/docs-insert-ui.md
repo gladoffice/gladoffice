@@ -60,6 +60,21 @@ assistant (`editor/place.ts`):
 - A section break (Layout › Breaks) in the paragraph that ends a section makes a section of the
   text before the caret. The pages show a new section once the file is saved and opened again,
   as the status line says.
+- The list of sections is read from the text (`editor/sections-in-text.ts`), and it is the saved
+  file's list: a section ends at its break, wherever the break was moved. A second copy of a break
+  that is a paragraph of its own is a new break; a copied paragraph with text leaves its break
+  with the original. Of a split paragraph only the half that holds the break ends the section.
+- A new break holds the page setup of the part before it and how the part after it starts
+  (`cut`). So Page setup right after Layout › Breaks changes the part the caret is in, and a
+  deleted, moved or undone break takes both along. The opened file's sections keep theirs in the
+  stores. Tests: `apps/docs/tests/section-break-setup.test.ts`
+  (`cut and pasted, dragged and joined breaks: the list is the saved file's list`,
+  `a random walk of breaks, deletions, page turns, Undo and Redo keeps the list equal to the file`,
+  `a deleted break gives the section after it its own start back without Undo`,
+  `typing does not make a new list of sections`). From a new document to the file opened again,
+  with Undo, Portrait and a save in the middle: `apps/docs/tests/section-break-new-document.test.ts`.
+- A header open for typing is written before a break from the ribbon goes in, and its text is
+  refused when the assistant has moved its section meanwhile.
 
 **Headers and footers.** Edit, Remove, the page number places and Remove Page Numbers act on the
 page of the caret: its section and its kind (first page, odd or even), or on the header or footer
@@ -89,7 +104,8 @@ underscore) first, then letters, marks, digits or underscores.
 
 Acceptance tests:
 
-- `insert-beside-selection.test.ts`, `section-break-place.test.ts` (Place)
+- `insert-beside-selection.test.ts`, `section-break-place.test.ts`,
+  `packages/docs-core/tests/sections-in-text.test.ts` (Place)
 - `hf-at-caret.test.ts` (Headers and footers)
 - `Docs Svelte Insert covers pages tables illustrations text links comments headers and symbols`
 - `Docs Svelte Insert applies and removes Drop Cap with undo and redo`

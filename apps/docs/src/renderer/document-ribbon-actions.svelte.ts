@@ -72,10 +72,6 @@ export function createDocumentRibbonActions(
   const { openFile, save } = file
   const { launchAgent, withStoreUndo, ribbonStylesRef } = agent
   const {
-    setSections,
-    setSection,
-    setSectionDirty,
-    setSectionsDirty,
     setStatus,
     t,
     setMirrorMargins,
@@ -133,17 +129,10 @@ export function createDocumentRibbonActions(
     onSaveAs: () => void save(true),
     onSection: (next: SectionSettings) =>
       withStoreUndo(() => {
-        // layout applies to the cursor's section; the final section's sectPr goes through SaveOptions.section (also drives canvas geometry)
-        setSections((prev) =>
-          prev.map((s, i) => (i === st.activeSection ? { ...s, settings: next } : s)),
-        )
-        if (st.sections.length <= 1 || st.activeSection === st.sections.length - 1) {
-          setSection(next)
-          setSectionDirty(true)
-        } else {
-          setSectionsDirty((d) => (d.includes(st.activeSection) ? d : [...d, st.activeSection]))
+        const { pageSetup } = agent.agentStores.read()
+        pageSetup!.set(st.activeSection, { settings: next })
+        if (st.activeSection < pageSetup!.list().length - 1)
           setStatus(t('appSectionSettingsApplied', { n: st.activeSection + 1 }))
-        }
       }),
     onPaperSizeAll: (
       portraitW: number,
@@ -155,13 +144,8 @@ export function createDocumentRibbonActions(
           ? { ...s, orientation, pageWidth: portraitH, pageHeight: portraitW }
           : { ...s, orientation, pageWidth: portraitW, pageHeight: portraitH }
       withStoreUndo(() => {
-        setSections((prev) => prev.map((s) => ({ ...s, settings: sized(s.settings) })))
-        if (st.section) {
-          setSection(sized(st.section))
-          setSectionDirty(true)
-        }
-        const earlier = st.sections.slice(0, -1).map((_, i) => i)
-        if (earlier.length > 0) setSectionsDirty((d) => [...new Set([...d, ...earlier])])
+        const { list, current, set } = agent.agentStores.read().pageSetup!
+        list().forEach((_, i) => set(i, { settings: sized(current(i)!.settings) }))
       })
     },
     onMirrorMargins: (on: boolean) => {
@@ -171,8 +155,11 @@ export function createDocumentRibbonActions(
         setMirrorMarginsDirty(true)
       })
     },
-    onInsertSectionBreak: (type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage') =>
-      withStoreUndo(() => sect.insertSectionBreak(type)),
+    onInsertSectionBreak: (type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage') => {
+      // a header open for typing is written first, while its section is the one it was opened in
+      st.hfEditorRef.current?.exit()
+      withStoreUndo(() => sect.insertSectionBreak(type))
+    },
     onPageColor: (next: string | null) =>
       withStoreUndo(() => {
         setPageColor(next)

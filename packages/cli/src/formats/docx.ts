@@ -34,10 +34,9 @@ import { CliError, EXIT } from '../result'
 import { headingLevelOf } from '@gladoffice/docs-core/editor/headings'
 import { heldMarks } from '@gladoffice/docs-core/ai/held-marks'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
-import { applySectionEdits, hfState } from './docx-sections'
+import { sectionSave } from './docx-sections'
 import {
   hfDocStrips,
-  hfSaveOptions,
   trailingTitlePg,
   type HfDocStrips,
 } from '@gladoffice/docs-core/editor/hf-sections'
@@ -280,11 +279,13 @@ export async function settleElsewhere(
   doc: OpenDocument,
   mode: 'accept' | 'reject',
 ): Promise<boolean> {
-  const { holdsElsewhere, takeSettled } = doc.mods.elsewhere
+  const { editedInText, holdsElsewhere, takeSettled } = doc.mods.elsewhere
   const { parsed, editor, side } = doc
   if (!holdsElsewhere(parsed)) return false
-  const hfEdited = Object.keys({ ...side.hfEdits, ...side.hfLinks }).length > 0
-  const kept = `${hfEdited ? 'header footer' : ''} ${side.notesDirty ? 'footnotes endnotes' : ''} ${side.commentsDirty ? 'comments' : ''} ${side.sectPr.size || side.titlePgDirty ? 'sections' : ''}`
+  const inText = editedInText(editor.state.doc)
+  const hfEdited =
+    inText.includes('header footer') || Object.keys({ ...side.hfEdits, ...side.hfLinks }).length > 0
+  const kept = `${hfEdited ? 'header footer' : ''} ${side.notesDirty ? 'footnotes endnotes' : ''} ${side.commentsDirty ? 'comments' : ''} ${side.sectPr.size || side.titlePgDirty || inText.includes('sections') ? 'sections' : ''}`
   const bytes = await settleOutside(parsed.internal.originalBytes, mode, kept)
   if (!bytes) return false
   doc.parsed = await parseDocx(bytes, { documentPass: refreshDataBindings })
@@ -306,11 +307,10 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   const { side, parsed } = doc
   const { pmDocToSavePlan } = doc.mods.convert
   const plan = pmDocToSavePlan(pmJson as never, parsed.blocks, undefined, side.comments)
-  const sectionEdits = applySectionEdits(doc, plan)
+  const sectionEdits = sectionSave(doc, plan)
   const options: SaveOptions = {
     ...sectionEdits.options,
     numbering: savedNumbering(doc, pmJson),
-    ...hfSaveOptions(hfState(doc)),
     titlePg: side.titlePgDirty ? side.titlePg : undefined,
     evenAndOddHeaders: side.evenOddHfDirty ? side.evenOddHf : undefined,
     comments: side.commentsDirty ? side.comments : undefined,

@@ -99,7 +99,8 @@ export function documentStateAccess(st: DocumentState) {
     get section() {
       return st.section
     },
-    get sections() {
+    /** the opened file's, which the pages show; `sections` is the text's (docs-insert-ui.md, Place) */
+    get savedSections() {
       return st.sections
     },
     get activeSection() {

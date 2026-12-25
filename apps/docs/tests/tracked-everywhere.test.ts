@@ -238,6 +238,28 @@ it('a place the session has edited keeps its changes and the edit, and is named'
 })
 
 it.each([
+  ['last section', 'word/document.xml'],
+  ['header', 'word/header1.xml'],
+])(
+  'a new section break holds the changes it was cut with, and they are named: %s',
+  async (name, part) => {
+    const { controller, parts, all, call } = await open(name)
+    controller.editor.commands.setTextSelection(1)
+    controller.ribbonActions.onInsertSectionBreak('nextPage')
+    flushSync()
+    if (name === 'header') {
+      await call('get_document_context', {})
+      // the part after the break keeps the number of the section that was cut
+      await call('set_header_footer', { kind: 'header', section: 0, linkToPrevious: false })
+    }
+    const before = await parts()
+    expect(pending(before)).toContain(part)
+    await all('accept', 'some tracked changes stay in the file')
+    expect(await parts()).toEqual(before)
+  },
+)
+
+it.each([
   ['accept', 'new'],
   ['reject', 'old'],
 ] as const)(

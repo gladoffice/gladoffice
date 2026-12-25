@@ -13,7 +13,6 @@ function cleanState(): DocDirtyState {
     dirtyRef: { current: false },
     sectionDirty: false,
     sectionsDirty: [],
-    trailingStartType: null,
     pageColorDirty: false,
     headerDirty: false,
     footerDirty: false,
@@ -76,7 +75,6 @@ describe('isDocDirty', () => {
     ['defaultFonts', { defaultFonts: { eastAsiaFont: 'SimSun' } }],
     ['styleUpserts', { styleUpserts: { Heading1: {} } }],
     ['pgNumEdit', { pgNumEdit: { fmt: 'decimal' } }],
-    ['trailingStartType', { trailingStartType: 'nextPage' }],
   ] as const)('is true when only %s changed', (_name, patch) => {
     expect(isDocDirty({ ...cleanState(), ...patch })).toBe(true)
   })
@@ -86,7 +84,6 @@ describe('resetCrossDocEditState', () => {
   function mockSink(): CrossDocEditStateSink & Record<string, ReturnType<typeof vi.fn>> {
     return {
       setSectionsDirty: vi.fn(),
-      setTrailingStartType: vi.fn(),
       setSectionHfEdits: vi.fn(),
       setHfLinks: vi.fn(),
       setPgNumEdit: vi.fn(),
@@ -101,7 +98,6 @@ describe('resetCrossDocEditState', () => {
     const sink = mockSink()
     resetCrossDocEditState(sink)
     expect(sink.setSectionsDirty).toHaveBeenCalledWith([])
-    expect(sink.setTrailingStartType).toHaveBeenCalledWith(null)
     expect(sink.setSectionHfEdits).toHaveBeenCalledWith({})
     expect(sink.setHfLinks).toHaveBeenCalledWith({})
     expect(sink.setPgNumEdit).toHaveBeenCalledWith(null)
@@ -121,7 +117,6 @@ describe('resetCrossDocEditState', () => {
     const leaked: DocDirtyState = {
       ...cleanState(),
       sectionsDirty: [0],
-      trailingStartType: 'nextPage',
       sectionHfEdits: { '0:header': {} },
       pgNumEdit: { fmt: 'decimal' },
       pgNumDirtySections: [1],
@@ -131,7 +126,6 @@ describe('resetCrossDocEditState', () => {
     const cleared: DocDirtyState = {
       ...leaked,
       sectionsDirty: [],
-      trailingStartType: null,
       sectionHfEdits: {},
       pgNumEdit: null,
       pgNumDirtySections: [],

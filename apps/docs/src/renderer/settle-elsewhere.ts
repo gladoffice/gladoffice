@@ -2,7 +2,11 @@
 import { readSections, readSectionSettings, type ParsedDocFull } from '@gladoffice/docx-engine'
 import { pmDocOptions } from '@gladoffice/docs-core/editor/convert'
 import { hfDocStrips, trailingTitlePg } from '@gladoffice/docs-core/editor/hf-sections'
-import { holdsElsewhere, takeSettled } from '@gladoffice/docs-core/editor/settle-elsewhere'
+import {
+  editedInText,
+  holdsElsewhere,
+  takeSettled,
+} from '@gladoffice/docs-core/editor/settle-elsewhere'
 import type { Transaction } from '@tiptap/pm/state'
 import {
   captureDocsStores,
@@ -41,7 +45,9 @@ export async function settleElsewhere(
 ): Promise<Transaction | null> {
   const was = sourceOf(file)
   if (!was || !holdsElsewhere(was)) return null
+  const inText = editedInText(file.editor!.state.doc)
   const edited = Object.entries(storesOf(was)).flatMap(([place, stores]) =>
+    !inText.includes(place) &&
     Object.entries(stores).every(([key, value]) =>
       equalStoreValue(file[key as keyof FileActionContext], value),
     )

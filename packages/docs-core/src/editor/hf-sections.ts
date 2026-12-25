@@ -11,6 +11,9 @@
  *   - an own part deleted (Link to Previous switched on) → `links[linkKey(...)]`
  *   - nothing pending → the parsed reference decides
  * A section with no own part inherits the nearest earlier section's (Word).
+ * The part before a new break shows the strip of the part after it (`homeOf`): Word copies the
+ * section, so both parts name one header; here it is written once, with the section that stays.
+ * Link to Previous tells them apart: the break then holds the strip of the part before it.
  * Sections referencing the same parsed part show one another's pending edit,
  * since the save rewrites that shared part; a copy made by Link to Previous off
  * is saved into a new part, so it is no one else's. No section is special-cased.
@@ -23,6 +26,7 @@ import {
   type ParsedDocFull,
   type SectionInfo,
 } from '@gladoffice/docx-engine'
+import type { TextSection } from './sections-in-text'
 
 /** first-page / even-page header & footer variants */
 export type HfVariantKey = 'headerFirst' | 'footerFirst' | 'headerEven' | 'footerEven'
@@ -78,12 +82,16 @@ export interface HfParsedParts {
   hfParts?: Record<string, HfPartInfo>
 }
 
-export interface HfSectionState {
-  sections: SectionInfo[]
+/** what is pending for the sections' own strips */
+export interface HfStrips {
   /** pending own-part content, keyed by editKey */
   edits: Record<string, HeaderFooter>
   /** own part deleted (Link to Previous), keyed by linkKey */
   links: Record<string, true>
+}
+
+export interface HfSectionState extends HfStrips {
+  sections: TextSection[]
   docStrips?: HfDocStrips | null
   parsed?: HfParsedParts | null
 }
@@ -153,6 +161,26 @@ function docImages(
   return part?.images ?? undefined
 }
 
+/** the section whose strip section `si` shows as its own */
+function homeOf(state: HfSectionState, si: number, kind: HfKind, variant: HfView): number {
+  const sec = state.sections[si]
+  if (!sec?.pendingBreak) return si
+  const key = editKey(sec.lastBlockIndex, kind, variant)
+  return key in state.edits || key in state.links ? si : homeOf(state, si + 1, kind, variant)
+}
+
+/** the state with the strips the new breaks hold among the stores' edits and links */
+export function withStrips(state: HfSectionState): HfSectionState {
+  const edits = { ...state.edits }
+  const links = { ...state.links }
+  for (const { lastBlockIndex, strips = {} } of state.sections)
+    for (const [slot, strip] of Object.entries(strips)) {
+      if (strip) edits[`${lastBlockIndex}:${slot}`] = strip
+      else links[`${lastBlockIndex}:${slot}`] = true
+    }
+  return { ...state, edits, links }
+}
+
 /**
  * pending edit of the parsed part `rId`, made on any section that references it; a copy
  * (`sourcePart`) is saved into a part of its own, so it is not that part's edit
@@ -216,7 +244,7 @@ export function trailingTitlePg(parsed: ParsedDocFull): boolean {
   return readSections(parsed).at(-1)?.titlePg ?? parsed.titlePg ?? false
 }
 
-/** the section's own strip; undefined = it has none and inherits */
+/** the section's own strip; undefined = it has none and inherits, or shows its home's */
 export function ownHf(
   state: HfSectionState,
   si: number,
@@ -224,8 +252,8 @@ export function ownHf(
   variant: HfView,
 ): { value: HeaderFooter | null; images?: HfImage[] } | undefined {
   const sec = state.sections[si]
-  const single = state.sections.length <= 1
-  if (!sec && !single) return undefined
+  const single = state.sections.filter((s) => !s.pendingBreak).length <= 1
+  if ((!sec && !single) || homeOf(state, si, kind, variant) !== si) return undefined
   if (sec && state.links[linkKey(sec.lastBlockIndex, kind, variant)]) return undefined
   const rId = refOf(sec, kind, variant)
   const parts = state.parsed?.hfParts
@@ -254,12 +282,12 @@ export function resolveHf(
   variant: HfView,
 ): HfResolved {
   const start = Math.min(si, Math.max(0, state.sections.length - 1))
-  for (let j = start; j >= 0; j--) {
+  for (let j = homeOf(state, start, kind, variant); j >= 0; j--) {
     const own = ownHf(state, j, kind, variant)
     if (own) return { ...own, owner: j }
   }
   // linked all the way up: what is written is the first section's, and shows in all of them
-  return { value: null, owner: 0 }
+  return { value: null, owner: homeOf(state, 0, kind, variant) }
 }
 
 /** Word's Link to Previous state; null when there is no previous section */
@@ -270,7 +298,10 @@ export function hfLinked(
   variant: HfView,
 ): boolean | null {
   if (si <= 0 || state.sections.length <= 1) return null
-  return ownHf(state, si, kind, variant) === undefined
+  const home = homeOf(state, si, kind, variant)
+  // cut from the part before it, whose strip it then shares
+  if (homeOf(state, si - 1, kind, variant) === home) return true
+  return ownHf(state, home, kind, variant) === undefined
 }
 
 /**
@@ -318,7 +349,8 @@ export function hfCommit(
  * with it; the part it now inherits is untouched); off = the inherited part is
  * copied whole into the section's own part, as Word does (`sourcePart`: the save
  * starts from that part's XML and relationships, in a new part even when the section
- * still names one).
+ * still names one). Between the two parts of a new break: off gives the part before a copy (a
+ * link when it inherits), on gives the part after what the part before has.
  */
 export function withHfLink(
   state: HfSectionState,
@@ -326,23 +358,46 @@ export function withHfLink(
   kind: HfKind,
   variant: HfView,
   on: boolean,
-): Pick<HfSectionState, 'edits' | 'links'> | null {
-  const sec = state.sections[si]
-  if (!sec || si === 0) return null
-  const key = editKey(sec.lastBlockIndex, kind, variant)
+): HfStrips | null {
+  if (!state.sections[si] || si === 0) return null
+  const at = homeOf(state, si, kind, variant)
+  const before = homeOf(state, si - 1, kind, variant)
+  const key = editKey(state.sections[at]!.lastBlockIndex, kind, variant)
+  const previous = editKey(state.sections[si - 1]!.lastBlockIndex, kind, variant)
+  const own = ownHf(state, at, kind, variant)
+  const edits = { ...state.edits }
+  const links = { ...state.links }
+  // as it is already; unlinked, a copy would split a part shared with others
+  if (on ? before === at : before !== at && own) return state
   if (on) {
-    const { [key]: _dropped, ...edits } = state.edits
-    return { edits, links: { ...state.links, [key]: true } }
+    delete edits[key]
+    links[key] = true
+    if (state.sections[si - 1]!.pendingBreak) {
+      if (state.edits[previous]) {
+        edits[key] = state.edits[previous]
+        delete links[key]
+      }
+      delete edits[previous]
+      delete links[previous]
+    }
+    return { edits, links }
   }
-  // already unlinked: Word does nothing, and a copy would split a part shared with others
-  if (ownHf(state, si, kind, variant)) return { edits: state.edits, links: state.links }
-  const { value, owner } = resolveHf(state, si, kind, variant)
+  const { value, owner } = resolveHf(state, at, kind, variant)
   // an unsaved copy names the part it came from; the owner's own reference may be the part
   // it was relinked away from
   const sourcePart = value?.sourcePart ?? refOf(state.sections[owner], kind, variant)
   const copy = { ...(value ?? { text: '' }), ...(sourcePart ? { sourcePart } : {}) }
-  const { [key]: _unlinked, ...links } = state.links
-  return { edits: { ...state.edits, [key]: copy }, links }
+  if (before === at) {
+    if (own) edits[previous] = copy
+    else if (si === 1) edits[previous] = { text: '' }
+    else links[previous] = true
+  }
+  // the empty strip of a file's one section is in no part yet
+  if (!own?.value) {
+    edits[key] = copy
+    delete links[key]
+  }
+  return { edits, links }
 }
 
 interface HfSaveOptions {
@@ -370,13 +425,41 @@ interface HfSaveOptions {
  * go through the trailing-sectPr options (they also carry the watermark and
  * the first/even parts); every other section through `sectionHf`, keyed by
  * its break paragraph. Deleted own parts drop their references.
+ * A strip that parts cut from one section share goes to the first of them, as Word writes it,
+ * and the rest are linked to it: a new part, or the reference to the file's own, whose tags
+ * `refs` takes by the end of that section.
  */
-export function hfSaveOptions(state: HfSectionState): HfSaveOptions {
+export function hfSaveOptions(
+  state: HfSectionState,
+  refs = new Map<number, string>(),
+): HfSaveOptions {
   const out: HfSaveOptions = {}
   const last = state.sections[state.sections.length - 1]
   const lastEnd = last?.lastBlockIndex
+  const edits = { ...state.edits }
+  const unlinked = new Set(Object.keys(state.links))
+  state.sections.forEach((sec, si) => {
+    for (const kind of ['header', 'footer'] as const)
+      for (const variant of ['default', 'first', 'even'] as const) {
+        const home = homeOf(state, si, kind, variant)
+        if (home === si || (si > 0 && homeOf(state, si - 1, kind, variant) === home)) continue
+        const end = sec.lastBlockIndex
+        const key = editKey(state.sections[home]!.lastBlockIndex, kind, variant)
+        const rId = refOf(state.sections[home], kind, variant)
+        const edit = edits[key]
+        if (state.links[key] || (!rId && !edit)) continue
+        unlinked.add(key)
+        if (rId && !edit?.sourcePart) {
+          const tag = `<w:${kind}Reference w:type="${variant}" r:id="${rId}"/>`
+          refs.set(end, (refs.get(end) ?? '') + tag)
+        } else {
+          edits[editKey(end, kind, variant)] = edit!
+          delete edits[key]
+        }
+      }
+  })
   const sectionHf: NonNullable<HfSaveOptions['sectionHf']> = []
-  for (const [key, hf] of Object.entries(state.edits)) {
+  for (const [key, hf] of Object.entries(edits)) {
     const { sectionEnd, kind, variant } = parseEditKey(key)
     if (state.links[key]) continue
     if (sectionEnd === lastEnd) {
@@ -386,9 +469,10 @@ export function hfSaveOptions(state: HfSectionState): HfSaveOptions {
     } else sectionHf.push({ lastBlockIndex: sectionEnd, kind, variant, hf })
   }
   if (sectionHf.length) out.sectionHf = sectionHf
-  const unlink = Object.keys(state.links).map((key) => {
+  const unlink = [...unlinked].flatMap((key) => {
     const { sectionEnd, kind, variant } = parseEditKey(key)
-    return { lastBlockIndex: sectionEnd, kind, variant }
+    // a new section names no part
+    return sectionEnd < 0 ? [] : [{ lastBlockIndex: sectionEnd, kind, variant }]
   })
   if (unlink.length) out.sectionHfUnlink = unlink
   return out

@@ -776,7 +776,8 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   `accept all settles it, and one Undo and Redo take it back and forth`.
   Accept or Reject of one change, or by author or date, leaves them.
   - What stays is said and stays as written: a place the session has edited (its stores are the
-    user's), a vertical merge of cells (`w:cellMerge`) and an old list number
+    user's, and a new section break holds a copy of the properties, and of the headers once told apart,
+    of the section it cut), a vertical merge of cells (`w:cellMerge`) and an old list number
     (`w:numberingChange`) on Reject, which hold no way back, and changes in protected blocks.
     The agent's tools, the CLI's `docs read --revisions` (`revisions_elsewhere`) and
     `docs check` name the places; `clean` accepts every one (office-hidden-data.md).

@@ -11,7 +11,6 @@ const VALUE_KEYS = [
   'source',
   'section',
   'sections',
-  'trailingStartType',
   'pageColor',
   'header',
   'footer',

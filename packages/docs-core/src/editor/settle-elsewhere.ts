@@ -24,6 +24,13 @@ export function changesElsewhere({ changesOutsideBody, internal }: ParsedDocFull
 
 export const holdsElsewhere = (parsed: ParsedDocFull) => changesElsewhere(parsed).length > 0
 
+/** the places edited in the text itself: a new section break holds a copy of what it was cut from */
+export function editedInText(doc: Node): string[] {
+  const made = doc.children.some(({ attrs }) => attrs.genXml?.includes('<w:sectPr'))
+  const strips = doc.children.some(({ attrs }) => attrs.cut?.strips)
+  return [...(made ? ['sections'] : []), ...(strips ? ['header footer'] : [])]
+}
+
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 /** `next` wherever `live` still holds what `old` did */
 function merged(live: unknown, old: unknown, next: unknown): unknown {

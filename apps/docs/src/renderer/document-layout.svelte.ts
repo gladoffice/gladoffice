@@ -56,7 +56,7 @@ import { paraPaginationMeta, tableBreakBefore } from '@gladoffice/docs-core/edit
 import { createNoteMarks } from './note-marks'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
 import type { PaginationContext } from './pagination-controller'
-import { sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
+import { sectionAt } from '@gladoffice/docs-core/editor/sections-in-text'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentHf } from './document-hf.svelte'
@@ -886,9 +886,7 @@ export function createDocumentLayout(
     const layout = pageLayoutRef.current
     const at = caretBlock()
     if (!layout || !at) {
-      const active = st.sections[st.activeSection]?.lastBlockIndex
-      const section = hf.hfSections.findIndex((s) => s.lastBlockIndex === active)
-      return { section: Math.max(0, section), variant: 'default' }
+      return { section: st.activeSection, variant: 'default' }
     }
     const { slices } = layout
     const sections = layout.sections as SectionInfo[]
@@ -904,11 +902,12 @@ export function createDocumentLayout(
     const titlePg = sections.length > 1 ? sections[section]?.titlePg : st.titlePg
     const first = sectionFirstPages(slices)[pageIdx]!
     const pageNo = pageNumbers(slices, sections)[pageIdx]!
-    return { section, variant: hfVariantOf(titlePg, first, st.evenOddHf, pageNo), pageIdx }
+    const variant = hfVariantOf(titlePg, first, st.evenOddHf, pageNo)
+    return { section: hf.sectionOnPage(sections[section]?.lastBlockIndex), variant, pageIdx }
   }
 
   $effect(() => {
-    void [editor, st.sections, st.mirrorMargins]
+    void [editor, hf.hfSections, st.mirrorMargins]
     return untrack(() => {
       if (!editor || st.sections.length === 0) {
         setActiveSection(0)
@@ -917,7 +916,7 @@ export function createDocumentLayout(
       const locateSection = () => {
         const { $head: headPosition } = editor.state.selection
         const topIndex = headPosition.depth > 0 ? headPosition.index(0) : 0
-        setActiveSection(sectionIndexAtBlock(editor.state.doc, st.sections, topIndex))
+        setActiveSection(sectionAt(hf.textSections(), topIndex))
         if (!st.mirrorMargins) return
         const layout = pageLayoutRef.current
         const at = caretBlock()
