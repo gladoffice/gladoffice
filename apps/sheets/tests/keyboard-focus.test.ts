@@ -74,6 +74,27 @@ it('the Watch Window takes the focus, and Escape or its close button gives it ba
   expect(focusGrid).toHaveBeenCalledTimes(1)
 })
 
+it('the function list of Insert Function is one Tab stop that takes the arrow keys', () => {
+  mounted = mountChromePart(
+    InsertFunctionDialog,
+    { initialCategory: 'All' },
+    { actions: { activeCell: () => 'A1', listFunctions: () => [] } },
+  )
+  const list = mounted.target.querySelector<HTMLElement>('[role="listbox"]')!
+  expect(list.getAttribute('aria-label')).toBe('Insert Function')
+  const rows = [...list.querySelectorAll<HTMLElement>('[role="option"]')]
+  expect(rows.length).toBeGreaterThan(5)
+  const stops = () => rows.filter((row) => row.tabIndex === 0)
+  expect(stops()).toEqual([rows[0]])
+  rows[0]!.focus()
+  keydown(rows[0]!, { key: 'End' })
+  flushSync()
+  expect(stops()).toEqual([rows.at(-1)])
+  keydown(rows.at(-1)!, { key: 'Enter' })
+  flushSync()
+  expect(rows.at(-1)!.getAttribute('aria-selected')).toBe('true')
+})
+
 it('the dropdowns of Insert Function, Sort and PivotTable say what they are for', () => {
   mounted = mountChromePart(
     InsertFunctionDialog,
