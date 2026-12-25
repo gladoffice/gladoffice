@@ -109,9 +109,12 @@ video sizes`.
     top edge (Resizable panes) and collapsible; notes are `Page.notes` (plain text) and
     travel in `.glad`. While a text is typed and at most 560 px of the window's height
     can be seen (a phone with its keyboard open, or on its side) the notes and a phone's slide
-    strip make room for the slide, and the editor ends where the keyboard begins. iOS and
+    strip, status bar and panel tabs make room for the slide (a design's page strip too), and
+    the editor ends where the keyboard begins. iOS and
     Android lay the keyboard over the page without a change of the window's height, so what is
-    seen comes from `window.visualViewport` (`components/seen.svelte.ts`) (`typing on a phone with its keyboard open hides the slide strip and the notes`,
+    seen comes from the visual viewport of the page that holds the editor's frame, as the
+    frame's own never changes (`components/seen.svelte.ts`; the frame's own where that page is
+    of another origin) (`typing on a phone with its keyboard open hides the slide strip and the notes`,
     `packages/artboard/src/components/canvas/habits-text.test.ts`);
   - the asset panels (templates, elements, text…) stay on the far left, closed when a
     deck opens;

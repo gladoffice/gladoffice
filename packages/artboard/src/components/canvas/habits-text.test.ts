@@ -253,33 +253,48 @@ it('typing on a phone with its keyboard open hides the slide strip and the notes
     ...media(query),
     matches: query.includes('max-width: 639px'),
   })) as never
-  // the keyboard covers the page: the window keeps its height, only what is seen gets lower
-  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(667)
-  const view = Object.assign(new EventTarget(), { height: 667, scale: 1 })
-  vi.stubGlobal('visualViewport', view)
-  const see = (height: number, scale = 1) => {
-    Object.assign(view, { height, scale }).dispatchEvent(new Event('resize'))
+  // the editor's frame, 627 px high under the tab bar of a page 667 px high. The keyboard covers
+  // the page: both keep their height, and only the page's visual viewport gets lower
+  const view = Object.assign(new EventTarget(), { height: 667, scale: 1, offsetTop: 0 })
+  const page = { visualViewport: view, frameElement: null, innerHeight: 667 }
+  const frame = document.createElement('iframe')
+  Object.defineProperty(frame, 'ownerDocument', { value: { defaultView: page } })
+  frame.getBoundingClientRect = () => new DOMRect(0, 40, 375, 627)
+  vi.stubGlobal('frameElement', frame)
+  vi.stubGlobal('innerHeight', 627)
+  vi.stubGlobal(
+    'visualViewport',
+    Object.assign(new EventTarget(), { height: 627, scale: 1, offsetTop: 0 }),
+  )
+  const see = (height: number, scale = 1, offsetTop = 0) => {
+    const type = view.offsetTop === offsetTop ? 'resize' : 'scroll'
+    Object.assign(view, { height, scale, offsetTop }).dispatchEvent(new Event(type))
     flushSync()
   }
   try {
     const { host } = await openEditor([createText({ id: 'text', text: 'Title' })], { kind: 'deck' })
     const root = host.querySelector<HTMLElement>('.artboard-root')!
-    const shown = () => [
-      ...['.add-slide', '[data-notes-pane]'].map((s) => !!host.querySelector(s)),
-      root.style.paddingBottom,
-    ]
+    const rows = ['.add-slide', '[data-notes-pane]', '.status-bar', '[data-panel-tabs]']
+    const count = () => rows.filter((s) => host.querySelector(s)).length
+    const shown = () => [count(), root.style.paddingBottom]
     editText('text')
-    expect(shown()).toEqual([true, true, ''])
+    expect(shown()).toEqual([4, ''])
+    // a phone's pixels are smaller than CSS px: no keyboard is less than one
+    see(666.4)
+    expect(shown()).toEqual([4, ''])
     see(367)
     // the editor ends where the keyboard begins
-    expect(shown()).toEqual([false, false, '300px'])
+    expect(shown()).toEqual([0, '300px'])
+    // iOS also moves what is seen down the page
+    see(367, 1, 100)
+    expect(shown()).toEqual([0, '200px'])
     // two fingers that zoom the page are no keyboard
     see(333.5, 2)
-    expect(shown()).toEqual([true, true, ''])
+    expect(shown()).toEqual([4, ''])
     see(367)
     editor.stopTextEdit()
     flushSync()
-    expect(shown()).toEqual([true, true, ''])
+    expect(shown()).toEqual([4, ''])
   } finally {
     window.matchMedia = media
     vi.unstubAllGlobals()

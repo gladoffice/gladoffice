@@ -63,6 +63,8 @@
   const narrow = new MediaQuery('(max-width: 639px)')
   /** a phone's keyboard, or a phone on its side, leaves the slide no room beside the strips */
   const typing = $derived(!!editor.editingTextId && seen.height <= 560)
+  /** a phone then keeps the toolbars above the slide only */
+  const cramped = $derived(typing && narrow.current)
   const covered = $derived(editor.editingTextId ? seen.covered : 0)
 
   const kind = $derived(resolveKind(editor.doc))
@@ -215,7 +217,7 @@
             />{/await}
         {/if}
         {#if deck}
-          {#if narrow.current && !ui.railCollapsed && !typing}<PagesBar />{/if}
+          {#if narrow.current && !ui.railCollapsed && !cramped}<PagesBar />{/if}
           {#if flyThroughModeOpen}{#await flyThroughMode() then flyThrough}<flyThrough.FlyThroughRibbon
               />{/await}
           {:else if !editor.masterView && !typing}<NotesPane {kind} />{/if}
@@ -223,13 +225,13 @@
           <!-- a website page's ribbon is its sections; the pages bar still picks the page -->
           {#if flyThroughModeOpen}{#await flyThroughMode() then flyThrough}<flyThrough.FlyThroughRibbon
               />{/await}{/if}
-          {#if !ui.pagesFolded(kind === 'video')}<PagesBar />{/if}
+          {#if !ui.pagesFolded(kind === 'video') && !cramped}<PagesBar />{/if}
         {/if}
-        <StatusBar />
+        {#if !cramped}<StatusBar />{/if}
       </div>
       {#if narrow.current}<PanelSheet />{/if}
     </div>
-    {#if narrow.current}<PanelTabs />{/if}
+    {#if narrow.current && !cramped}<PanelTabs />{/if}
 
     <!-- the dialogs load when they first open (lazy-parts.ts), then stay mounted; one that
          cannot load closes, as an open dialog keeps the shortcuts off -->
