@@ -1740,9 +1740,16 @@ where it is when lines under it are hidden`). A print area of hidden cells alone
       seconds for the charts, pictures and shapes (15 for a picture's bytes) and then go on
       without the ones still missing. The status after the print or export says so, as do the
       notice of an agent's export and the text of the AI's render; until 2026-12-24 nothing did.
-      One outside the print area is not counted. Acceptance (unit,
+      One outside the print area is not counted. Print and Export PDF ask for the sheet's
+      objects to be put in again and wait for that install, however many it brings; a sheet
+      whose objects were never put in, as in a workbook just opened for a conversion, gets 15
+      seconds instead of 3. From 2026-12-24 to 2026-12-25 such a sheet was not waited for, and
+      the CLI's PDF had no chart. Acceptance (unit,
       `apps/sheets/tests/ribbon-layout-page-setup.test.ts`): `a chart that is not ready is said
-to be missing from Print and Export PDF, unless it is outside the print area`.
+to be missing from Print and Export PDF, unless it is outside the print area`, `a print waits
+for the install it asked for: the first one, one that comes after charts were there, and one
+that brings none`; (`packages/cli/tests/office-export.test.ts`): `an Excel PDF has the charts of
+every sheet and no notice`.
     - **Paper of a sheet that names none.** A sheet whose file has no paper size, and none
       chosen on Page Layout › Size, uses the Region's paper (Letter or A4; shell.md, Region) in
       Print, Export PDF, the AI's printed render and Page Break Preview; it was always A4 until

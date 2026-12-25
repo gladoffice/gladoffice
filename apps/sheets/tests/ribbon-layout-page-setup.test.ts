@@ -248,6 +248,48 @@ it('charts are measured again before a print, as a filter resizes none', async (
   }
 })
 
+it('a print waits for the install it asked for: the first one, one that comes after charts were there, and one that brings none', async () => {
+  const f = fixture()
+  // a sheet no other test installs in
+  const id = f.sheet('total').getSheetId()
+  const visual = { id: 'v2', sheetId: id, anchor: {} } as never
+  Object.assign(f.state.file, { visuals: [visual] })
+  const at = { fromRow: 0, fromColumn: 0, toRow: 4, toColumn: 2, marginX: 0, marginY: 0 }
+  document.body.innerHTML = '<div data-print-visual="v2"><i>chart</i></div>'
+  const box = vi
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockReturnValue({ width: 1 } as DOMRect)
+  /** The chart's height on paper when the asked install comes after 300 ms with `heights`. */
+  const printed = async (...heights: number[]) => {
+    const requestVisualInstall = () =>
+      void setTimeout(
+        () =>
+          setInstalledVisualFrames(
+            id,
+            heights.map((height) => ({ visual, ...at, width: 100, height })),
+          ),
+        300,
+      )
+    const payload = await sheetPrintPayload({ requestVisualInstall }, f.sheet('total'), f.state)
+    const page = new DOMParser().parseFromString(payload.html, 'text/html')
+    return page.querySelector<HTMLElement>('.pv')?.style.height
+  }
+  try {
+    expect(await printed(80)).toBe('60pt')
+    expect(await printed(40)).toBe('30pt')
+    const start = Date.now()
+    // the chart's rows are all hidden
+    expect(await printed()).toBeUndefined()
+    expect(await printed()).toBeUndefined()
+    // hang guard: the installs take 0.6 s, two waits to the limit 6 s
+    expect(Date.now() - start).toBeLessThan(5000)
+    expect(await printed(80)).toBe('60pt')
+  } finally {
+    box.mockRestore()
+    document.body.innerHTML = ''
+  }
+}, 20_000)
+
 it('a chart that is not ready is said to be missing from Print and Export PDF, unless it is outside the print area', async () => {
   const f = fixture()
   f.sheet().getRange('A1').setValue(1)

@@ -3,7 +3,7 @@
 // PDF): the Docs and Sheets editors' own Export PDF, run in a local browser. The tests that
 // need the browser skip without one, as tests/render.test.ts does.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import JSZip from 'jszip'
@@ -494,6 +494,40 @@ describe('Word and Excel to PDF', () => {
       expect(magenta).toBeLessThan(cell * 1.5)
     },
     SLOW,
+  )
+
+  it.skipIf(!browser)(
+    'an Excel PDF has the charts of every sheet and no notice',
+    async () => {
+      const dir = tempDir()
+      /** The coloured pixels of each page; the cells of these workbooks are black on white. */
+      const coloured = async (fixture: string) => {
+        const book = resolve(__dirname, '../../../fixtures/sheets', `${fixture}.xlsx`)
+        const pdf = join(dir, `${fixture}.pdf`)
+        const r = await run(['convert', book, '--to', 'pdf', '--out', pdf, '--json'])
+        expect(r.code, r.stdout + r.stderr).toBe(0)
+        expect(r.json().warnings ?? []).toEqual([])
+        const drawn = await run(['render', pdf, '--out', join(dir, fixture), '--json'])
+        expect(drawn.code, drawn.stdout + drawn.stderr).toBe(0)
+        return (drawn.json().detail.files as { path: string }[]).map(({ path }) => {
+          const { data } = PNG.sync.read(readFileSync(path))
+          let count = 0
+          for (let at = 0; at < data.length; at += 4) {
+            const rgb = data.subarray(at, at + 3)
+            if (Math.max(...rgb) - Math.min(...rgb) > 60) count++
+          }
+          return count
+        })
+      }
+      const sum = (counts: number[]) => counts.reduce((a, b) => a + b, 0)
+      // five column and bar charts on the only sheet
+      expect(sum(await coloured('19-charts-column-bar'))).toBeGreaterThan(20_000)
+      // a chart beside the table of Data (two pages), then one on Daily
+      const pages = await coloured('21-charts-combo-chartsheet')
+      expect(sum(pages.slice(0, 2))).toBeGreaterThan(2000)
+      expect(sum(pages.slice(2))).toBeGreaterThan(200)
+    },
+    SLOW * 2,
   )
 
   it.skipIf(!browser)(
