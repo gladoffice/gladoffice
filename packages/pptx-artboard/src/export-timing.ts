@@ -311,8 +311,8 @@ function timing(
 /** PowerPoint's three transition speeds, nearest to the duration */
 const speed = (ms: number) => (ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow')
 
-/** the shape an element was written as, its first when it is several */
-/** null: the master draws it, and PowerPoint starts no effect by a click on it */
+/** The shape an element was written as, its first when it is several; null when the master
+ * draws it, as PowerPoint starts no effect by a click on that. */
 type SpidOf = (id: string) => number | null | undefined
 
 /**
