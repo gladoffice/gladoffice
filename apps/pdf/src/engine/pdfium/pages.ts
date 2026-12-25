@@ -20,7 +20,7 @@ import type { CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 import { finishOutline } from '../pdfdoc/outline';
 import { copyLabels, keepLabels, labelNames, withLabels } from '../pdfdoc/page-labels';
-import { mendLinks, moveLinks } from './links';
+import { mendLinks, moveLinks, type CopyOf } from './links';
 
 interface Box {
   left: number;
@@ -96,6 +96,7 @@ export function importPages(
   src: PdfDocument,
   insertIndex: number,
   list: number[],
+  copyOf?: CopyOf,
 ): number {
   if (insertIndex < 0 || insertIndex > doc.pageCount) {
     throw new PdfError('INVALID_ARGUMENT', `Insert index ${insertIndex} out of range`);
@@ -114,7 +115,7 @@ export function importPages(
   if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
   labelCopies(insertIndex);
   doc.invalidatePageInfo();
-  if (src !== doc) mendLinks(doc, src, list, insertIndex);
+  mendLinks(doc, src, list, insertIndex, copyOf);
   return list.length;
 }
 

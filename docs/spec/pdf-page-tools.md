@@ -95,8 +95,10 @@ separated at the next full save (`PdfDocument.save`), so the command line reopen
 document after a duplicate before the batch goes on. On a signed document (saved as an
 incremental update so the signatures stay valid) and on an encrypted one (a copied field's
 strings are encrypted for its own object) the copies keep sharing the original's name.
+A link of a copied page opens the copy of its page where that was copied with it, else the page itself.
 
 - `PDF Duplicate gives the copied form fields their own names and values`
+- `the copy of a contents page keeps its links, to the copies of the pages copied with it`
 
 ## What extracted pages leave behind
 
@@ -105,7 +107,7 @@ page go with it (2026-12-24), at the same height; a title above them whose own p
 stays without a target. So do the page labels, and the links between the copied pages, to
 a named place too (`mendLinks`: PDFium's import drops the target of a link to a page that comes
 later; pages inserted from another PDF get theirs back as well, also where both files have a place
-of the same name). Split writes a file for each
+of the same name, and a link to a page that was not inserted opens nothing). Split writes a file for each
 range: two that would have one name are numbered. After the save, a notice
 names what the document has of these and the new files do not: tags, attached files, password protection, and bookmarks where one opens a link or another file or the
 outline is too large to be read whole (`notCopied`). The assistant's answer to
@@ -116,6 +118,7 @@ document properties are left out as well and not named, since nearly every PDF h
 - `PDF agent says what extracted and split pages leave behind`
 - `extracted pages keep their bookmarks, under the titles above them`
 - `extracted and inserted pages keep their links to each other, to later pages and named places too`
+- `a link to a page that was not added opens nothing, also where the file has a place of that name`
 - `Split saves a file of each range, of two equal ones too`
 
 ## Form fields in extracted pages
