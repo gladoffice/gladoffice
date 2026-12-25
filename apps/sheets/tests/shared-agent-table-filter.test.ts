@@ -31,6 +31,25 @@ function setup() {
 const run = (operations: Record<string, unknown>[]) => ({ summary: 'Edit', operations })
 const table = { op: 'addTable', sheetId: 'data', range: 'A1:C4', name: 'Sales' }
 
+it('A batch cannot move the header of a table it just added', async () => {
+  const { f, sheet } = setup()
+  await f.begin()
+  const move = {
+    op: 'moveRange',
+    sourceSheetId: 'data',
+    sheetId: 'total',
+    source: 'A1:C4',
+    target: 'A2',
+  }
+  expect(value(await f.execute(run([table, move]))).output).toMatch(/Sales.*copyRange/)
+  expect(sheet.getRange('A1').getValue()).toBe('Name')
+  expect(f.state.editJournal.tableAdds).toEqual([])
+  await f.execute(run([table, { ...move, source: 'A2:C4' }]))
+  expect(f.workbook.getSheetBySheetId('total')!.getRange('A2').getValue()).toBe('a')
+  expect(value(await f.execute(run([move]))).output).toMatch(/Sales.*copyRange/)
+  await f.end()
+})
+
 it('a failed plan drops the table it added, so the name and range are free again', async () => {
   const { f, sheet } = setup()
   sheet.getRange('A1:C4').createFilter()

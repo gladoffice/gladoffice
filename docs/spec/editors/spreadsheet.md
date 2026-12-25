@@ -3243,8 +3243,9 @@ saves its drawing and undoes`;
   breaks, consolidation sources and the cells of a control. A list that loses its last entry
   goes with it. Outside the sheet follow linked text boxes, charts of both kinds with the ranges
   of a filtered chart, form controls, the cell a query of a connection reads its parameter from,
-  the input cells of a data table, and a pivot table, which
-  goes with its first cell and keeps its size. A name, formula or text box whose cell is deleted
+  the input cells of a data table, and a PivotTable, which goes with its report filters and keeps
+  its size. The save refuses to insert or delete rows or columns inside that block, including the
+  blank row between the filters and the body. A name, formula or text box whose cell is deleted
   reads `#REF!`; a filter whose header row is deleted goes and shows the rows it hid; a break on
   a deleted line goes. An insert that would push content past the last row or column is
   refused, one that pushes only formats is not. An array formula cut in two is refused too.

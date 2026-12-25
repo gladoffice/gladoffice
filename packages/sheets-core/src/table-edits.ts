@@ -2,7 +2,40 @@
 /// Where a table row or column edit lands (docs/spec/sheets-agent.md, A file's own tables,
 /// shapes and visuals): the editor's assistant and the CLI insert or delete whole sheet rows
 /// and columns at the index placed here, and keep the table's new area.
-import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { parseRange, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import type {
+  AddTableOperation,
+  MoveRangeOperation,
+} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { holds } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { freeName } from './free-name'
+
+export function tableMoveError(
+  move: MoveRangeOperation,
+  tablesOn: (
+    sheet: string,
+  ) => { name: string; area: RangeBounds | undefined; headers: number; totals: number }[],
+  added: readonly AddTableOperation[],
+  names: string[],
+) {
+  if (!move.sourceSheetId || move.sourceSheetId === move.sheetId) return
+  const tables = tablesOn(move.sourceSheetId)
+  const from = parseRange(move.source)
+  for (const op of added) {
+    const name = op.name ?? freeName('Table', names)
+    names.push(name)
+    if (op.sheetId === move.sourceSheetId)
+      tables.push({ name, area: parseRange(op.range), headers: 1, totals: 0 })
+  }
+  for (const { name, area, headers, totals } of tables) {
+    if (!area || !areasOverlap(from, area)) continue
+    const header = headers && from.startRow < area.startRow + headers
+    const total = totals && from.endRow > area.endRow - totals
+    if (header || total || holds(from, area))
+      return `Moving these cells to another sheet would leave table "${name}" behind. Use copyRange to keep the original table.`
+  }
+}
 
 /// A table's area with its header and totals rows (Excel's defaults: one header, no totals).
 export interface TableArea extends RangeBounds {

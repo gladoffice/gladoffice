@@ -212,7 +212,11 @@ are listed in `REFUSED_DSL_OPS` (or `refusedOpVariant` for a variant of a suppor
 answer "not available headless … use the GladOffice app".
 
 - `moveRange` moves a block, also to another sheet: the engine expands it to `copyRange` and
-  `clearRange`, so formulas elsewhere that read the block do not follow it.
+  `clearRange`, so formulas elsewhere that read the block do not follow it. Before expansion the
+  assistant and CLI/MCP refuse a cross-sheet move containing a whole table or touching its header
+  or totals, naming the table and suggesting `copyRange`. Body cells alone can move. This includes
+  tables added or shifted earlier in the batch (`A batch cannot move a table after inserting a row`,
+  `A batch cannot move the header of a table it just added`).
 - **Paste Special** is `copyRange` with `paste` (`all` by default, `values`, `formulas`,
   `formats`) and `transpose`. Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
@@ -387,6 +391,9 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
 - **Lines beside a PivotTable.** The CLI and MCP insert and delete rows and columns above and beside
   a PivotTable, which goes along; one that would go into it or out of it is refused, as in Excel
   (`rows and columns go in and out beside a pivot on another sheet than its source, not inside`).
+  The CLI and gateway protect the report filters and the blank row above the body as part of the
+  same block (`Inserting above moves both filters and deleting the gap fails`,
+  `sheet apply protects a report filter after inserting rows`).
   The same check applies to rows inserted by a subtotal (`a subtotal cannot insert rows inside a PivotTable on another sheet`).
   The editor changes no lines on a sheet with a PivotTable.
 - **Pivot cells as Excel lays them out.** `addPivot` writes its cached cells where Excel and
