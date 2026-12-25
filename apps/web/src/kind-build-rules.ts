@@ -594,8 +594,8 @@ export const docsOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/packages\/markdown-docx\/src\/(?:index|editor|math-html)\.ts$|\/node_modules\/@tiptap\/(?:starter-kit|markdown|extension-(?:code-block|table|list|image|mathematics))\/|\/packages\/platform\/src\/text-legacy\.ts$|\/packages\/ooxml-repair\/src\/hidden-data\/picture\.ts$/,
-    why: 'what writes a Markdown or HTML file (editor.ts), also in an encoding other than Unicode, on every Save of one',
+      /\/packages\/markdown-docx\/src\/(?:index|editor|math-html)\.ts$|\/node_modules\/@tiptap\/(?:starter-kit|markdown|extension-(?:code-block|table|list|image|mathematics))\/|\/packages\/platform\/src\/text-legacy\.ts$|\/packages\/ooxml-repair\/src\/(?:index|hidden-data\/picture)\.ts$/,
+    why: 'what writes a Markdown or HTML file (editor.ts), also in an encoding other than Unicode, on every Save of one, and a .docx as .docm, .dotx or .dotm',
   },
   {
     module: /\/packages\/docs-core\/src\/model3d\/(?:docx|lazy)\.ts$/,

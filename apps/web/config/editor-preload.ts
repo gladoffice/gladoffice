@@ -137,7 +137,8 @@ export function saveParts(
     const opened = (openingAssets[kind] ?? []).flatMap((file) => modules[file] ?? [])
     const own = saves[kind]
     if (!own) return []
-    const { starts, leaves = {}, idle = {} } = own
+    const { starts, leaves = {} } = own
+    const idle = own.idle?.modules ?? {}
     const named = [...own.formats, ...Object.keys({ ...own.online, ...own.never })]
     const formats = formatsOf(kind)
     const gaps = [

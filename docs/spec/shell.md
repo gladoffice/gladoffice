@@ -2654,10 +2654,13 @@ worker's own lazy chunks in the offline copy`, `e2e/web/offline.spec.ts`).
       save runs is an exception (`leaves`): one module, never a pattern, with its reason. A start
       or an exception that is no longer in the build fails it. A kind that saves and is not in
       the table does not compile. On the page the modules of the kind's opening are not followed,
-      as they load the parts of every other command: one that loads a part for a save is a start
-      itself. An `import()` of a name put together at run time is not seen, so an E2E test goes
-      through the same table: format by format it opens a document, waits for the kept files,
-      cuts the line, edits, sees the recovery copy, saves and reads the edit back. The page and
+      as they load the parts of every other command: what one loads for a save is a start of its
+      own, as Image's options card, Audio's bitrate dialog and Sheets' question before a CSV are.
+      The build cannot tell when such a line is missing, nor see an `import()` of a name put
+      together at run time, so an E2E test goes through the same table: format by format it opens
+      a document, waits for the likely parts alone (for a format of `idle` for the on-use parts
+      too), cuts the line, edits, sees the recovery copy, saves with Save and with Save As and
+      reads the edit back. The page and
       each worker have copies of their own, and each is asked for its own (`the build fails on a
 part of a kind's save that its offline copy leaves out`, `the build also fails on a part that only a
 part of the save loads`, `every format a kind saves in, from the app's own lists, has a start or a

@@ -2,7 +2,7 @@
 // Saves with the line cut, over the build's own table (apps/web/src/save-code.ts; docs/spec/
 // shell.md, Idle preload of the main editors): each kind opens a document, has what it fetches
 // while idle, loses the line, and then edits it, keeps a recovery copy and saves in each format,
-// whose edit is read back. offline-saves.spec.ts runs one format a kind on every push,
+// by Save and by Save As, whose edit is read back. offline-saves.spec.ts runs one format a kind on every push,
 // offline-saves.nightly.spec.ts the others; bad-networks.spec.ts shares the helpers.
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -131,6 +131,8 @@ interface OfflineSave {
   edit: (page: Page, root: EditorRoot, format: string) => Promise<void>
   /** whether a recovery copy has the edit, and a saved file where `saved` does not say */
   holds: (bytes: Uint8Array) => boolean | Promise<boolean>
+  /** the recovery copy's name where it is not the document's */
+  copyName?: (name: string) => string
   /** opens the saved file again where its bytes do not tell */
   saved?: (page: Page, file: Sample) => Promise<void>
 }
@@ -191,6 +193,14 @@ const middle = (root: EditorRoot) =>
     return Math.max(...canvas.getContext('2d')!.getImageData(x, y, 1, 1).data.slice(0, 3))
   })
 
+const activeTab = (page: Page) => page.locator('.tab[aria-selected="true"]')
+/** a saved file in a tab of its own, not the one it was saved from */
+async function reopened(page: Page, kind: SavingKind, name: string, bytes: Uint8Array) {
+  await dropFile(page, name, bytes, '')
+  await expect(activeTab(page)).toContainText(name)
+  return editor(page, kind)
+}
+
 const offlineSaves: Partial<Record<SavingKind, OfflineSave>> = {
   docs: {
     async sample(format) {
@@ -218,6 +228,8 @@ const offlineSaves: Partial<Record<SavingKind, OfflineSave>> = {
     async edit(page, root) {
       await editA1(page, root as FrameLocator, words)
     },
+    // a text file's copy is a workbook
+    copyName: (name) => name.replace(/\.(?:csv|tsv|json)$/, '.xlsx'),
     holds: hasWords,
   },
   slides: {
@@ -285,8 +297,9 @@ const offlineSaves: Partial<Record<SavingKind, OfflineSave>> = {
   image: {
     // above 256 px, so that it opens with the Brush, not in Pixel art mode
     sample: (format) => from('image', fixture('apps/web/public/icon-512.png'), format),
-    // a stroke across, in the brush's black
-    async edit(page, root) {
+    // a stroke across, in the brush's black; on a layer of its own but for a PNG, which stays flat
+    async edit(page, root, format) {
+      if (format !== 'png') await root.locator('[data-pe-new-layer]').click()
       await imageToolReady(root as Locator, 'brush')
       await expect.poll(() => middle(root)).toBeGreaterThan(100)
       const box = await measure(root.locator('[data-pe-canvas]'))
@@ -297,11 +310,10 @@ const offlineSaves: Partial<Record<SavingKind, OfflineSave>> = {
       await page.mouse.up()
       await expect.poll(() => middle(root)).toBeLessThan(50)
     },
-    // the copy keeps the layers, as a PSD
-    holds: (bytes) => Buffer.from(bytes).subarray(0, 4).toString('latin1') === '8BPS',
+    // a copy with layers is a PSD
+    holds: (bytes) => /^(?:8BPS|\x89PNG)/.test(Buffer.from(bytes).toString('latin1', 0, 4)),
     async saved(page, { name, bytes }) {
-      await dropFile(page, name, bytes, '')
-      const root = await editor(page, 'image')
+      const root = await reopened(page, 'image', name, bytes)
       // black, as far as a lossy format keeps it
       await expect.poll(() => middle(root)).toBeLessThan(50)
     },
@@ -351,8 +363,7 @@ const offlineSaves: Partial<Record<SavingKind, OfflineSave>> = {
     },
     holds: hasWords,
     async saved(page, { name, bytes }) {
-      await dropFile(page, name, bytes, '')
-      const root = await editor(page, 'audio')
+      const root = await reopened(page, 'audio', name, bytes)
       // an encoder may pad the end
       const length = root.getByRole('toolbar', { name: 'Playback' })
       await expect(length).toContainText(/Length 0:01\.[01]/)
@@ -390,21 +401,21 @@ export function offlineSaveTests(which: 'common' | 'others') {
 
   /** `sample` open in `kind`, edited with the line gone, its recovery copy there */
   async function editedOffline(page: Page, kind: SavingKind, format: string, sample: Sample) {
-    const { edit, holds } = offlineSaves[kind]!
+    const { edit, holds, copyName = (name: string) => name } = offlineSaves[kind]!
     await dropFile(page, sample.name, sample.bytes, '')
     const root = await editor(page, kind)
     if (kind === 'sheets')
       await expect(root.locator('#univer-container canvas').first()).toBeVisible()
-    // the edit's own code with the save's; the writers of rarer formats (`idle` in save-code.ts)
-    // come after ten idle seconds
+    // the edit's own code with the save's; the writers of rarer formats come after ten idle seconds
+    const idle = saveCode[kind].idle?.formats.includes(format)
     await lostOnceFetched(page, net, kind, [
       'likely',
       'save',
-      ...(which === 'others' ? (['onUse'] as const) : []),
+      ...(idle ? (['onUse'] as const) : []),
     ])
     await edit(page, root, format)
     const kept = async () => {
-      const copy = await recoveryBytes(page, sample.name)
+      const copy = await recoveryBytes(page, copyName(sample.name))
       return !!copy && holds(copy)
     }
     await expect.poll(kept, { timeout: 60_000 }).toBe(true)
@@ -435,16 +446,22 @@ export function offlineSaveTests(which: 'common' | 'others') {
         await inKind(page, kind)
         const sample = await offlineSaves[kind]!.sample(format)
         await editedOffline(page, kind, format, sample)
-        const name = `saved.${format === 'encoding' ? sample.name.split('.').pop() : format}`
-        const bytes = sample.saveAs
-          ? (await saveDownload(page, testInfo, name, sample.saveAs)).bytes
-          : readFileSync(await (await save(page)).path())
+        const ending = format === 'encoding' ? sample.name.split('.').pop() : format
+        const written: Uint8Array[] = []
+        // Save is only of the document's own format; Save As loads more, as a card of options
+        if (!sample.saveAs) written.push(readFileSync(await (await save(page)).path()))
+        if (format !== 'encoding')
+          written.push(
+            (await saveDownload(page, testInfo, `download.${ending}`, sample.saveAs)).bytes,
+          )
         await expect(notices(page)).toHaveCount(0)
-        if (format === 'encoding') expect(decodeTextAs(bytes, 'gb18030').text).toContain('东京')
         const { holds, saved } = offlineSaves[kind]!
-        if (!saved) return expect(await holds(bytes)).toBe(true)
-        net.up()
-        await saved(page, { name, bytes })
+        if (saved) net.up()
+        for (const [at, bytes] of written.entries()) {
+          if (format === 'encoding') expect(decodeTextAs(bytes, 'gb18030').text).toContain('东京')
+          if (saved) await saved(page, { name: `saved-${at}.${ending}`, bytes })
+          else expect(await holds(bytes)).toBe(true)
+        }
       })
 
     if (which === 'others' && plain.length)
@@ -484,7 +501,7 @@ export function offlineSaveTests(which: 'common' | 'others') {
 
   async function refusedAndKept(page: Page, reason: Locator, name: string) {
     await expect(reason.first()).toBeVisible({ timeout: 60_000 })
-    await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/is-dirty/)
+    await expect(activeTab(page)).toHaveClass(/is-dirty/)
     expect(hasWords((await recoveryBytes(page, name))!)).toBe(true)
   }
 

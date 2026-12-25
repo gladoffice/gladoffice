@@ -189,7 +189,8 @@ it("every format a kind saves in, from the app's own lists, has a start or a rea
   expect(savedFormats('docs')).toEqual(expect.arrayContaining(['docx', 'md', 'htm', 'odt', 'txt']))
   expect(savedFormats('image')).toEqual(expect.arrayContaining(['bmp', 'tga', 'recovery']))
   expect(savedFormats('docs')).not.toContain('pages')
-  for (const [kind, { formats, online, never }] of Object.entries(saveCode)) {
+  for (const [kind, { formats, idle, online, never }] of Object.entries(saveCode)) {
+    expect(formats, kind).toEqual(expect.arrayContaining([...(idle?.formats ?? [])]))
     const named = [...formats, ...Object.keys({ ...online, ...never })]
     expect(named.sort(), kind).toEqual(savedFormats(kind).sort())
   }
@@ -201,7 +202,7 @@ it.each(Object.entries(saveCode))(
     const { saveParts } = await import('../config/editor-preload')
     const folder = starts[0]!.replace(/[^/]+$/, '')
     const [part, deeper, ours] = [`${folder}new-part.ts`, `${folder}deeper.ts`, `${folder}ours.ts`]
-    const own = [...starts, ...Object.keys({ ...leaves, ...idle }), ours]
+    const own = [...starts, ...Object.keys({ ...leaves, ...idle?.modules }), ours]
     const modules = Object.fromEntries([
       ...own.map((id) => [`${id}.js`, [id]]),
       ...[part, deeper, 'node_modules/new/index.js'].map((id) => [`new/${id}.js`, [id]]),
@@ -231,7 +232,7 @@ it('the build also fails on a part that only a part of the save loads', async ()
       formats: ['pdf'],
       starts: ['src/save.ts', 'src/save.worker.ts'],
       leaves: { 'src/picker.ts': 'the picker' },
-      idle: {} as Record<string, string>,
+      idle: { formats: [], modules: {} as Record<string, string> },
     },
   }
   const imports = {
@@ -276,7 +277,7 @@ it('the build also fails on a part that only a part of the save loads', async ()
   expect(whole.missing).toEqual([])
   expect([...whole.files.pdf!]).toEqual(expect.arrayContaining(['shaping.js', 'worker:hash.js']))
   // a part only some formats need is asked for too, but a metered line's first edit leaves it
-  saves.pdf.idle['src/shaping.ts'] = 'a format'
+  saves.pdf.idle.modules['src/shaping.ts'] = 'a format'
   expect(found(kept).missing).toContain('pdf: src/fonts.ts loads src/shaping.ts (shaping.js)')
   const some = found([...kept, 'deflate.js', 'shaping.js', 'hash.js'])
   expect(some.missing).toEqual([])
