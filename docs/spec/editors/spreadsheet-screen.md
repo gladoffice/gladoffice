@@ -94,6 +94,53 @@ writes is refused where it is made` (`apps/sheets/tests/table-filter-choice.test
 - Acceptance (unit, `apps/sheets/tests/status-bar-stats.test.ts`): `three numbers show the ticked
 statistics, whichever they are`.
 
+### Numbers typed in the grid library's panels
+
+- A number, percentage or date typed in a panel of Univer (conditional formats, data validation, the
+  filters, and every number field elsewhere) is read by the function that reads one typed in a cell
+  (`typedText`), and shown as the Region writes it. The rule or filter, and the file, hold the plain
+  number. Univer's fields read English notation only: `2,5` became 25 or 0, a validation rule was
+  refused, and a filter hid every row (hand test, 2026-12-24).
+- What is typed stays as typed while the field has it. A date becomes its serial number, as Excel
+  stores it. A formula keeps English notation, as in a cell.
+- A percent sign is a hundredth in a field of plain numbers. In one that counts in per cent already
+  (a colour scale's, data bar's or icon set's limit, the top ten) it is the field's unit: `50%` is 50.
+- A filter condition holds a number where numbers are compared: is equal to, is not equal to,
+  greater, less, between. Every other condition (text contains, text is exactly, …) holds the text
+  as typed.
+- One module does it, loaded with the first panel (`apps/sheets/src/renderer/panel-numbers.ts`): it
+  gives the library's number field its reader. The filter panel's plain text field takes the
+  module's own field instead, for the conditions on numbers
+  (`patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch`).
+- The filter's list of values has the numbers by size, whatever text their format or the Region makes
+  of them; Univer sorted the texts, so 30 stood before 1,5 (the same patch).
+- A filter of a file keeps what the file wrote, and is saved with it. One case is read as a number:
+  a greater or less condition with a plain number in the Region's notation, never a date, as an
+  older version saved `2,5` and such a condition with a text hides every row. An equal condition of
+  a file may mean a text or a code (`1-2-2020`).
+- Acceptance (unit, `apps/sheets/tests/panel-numbers.test.ts`): `a number field reads what is typed
+as a cell does and shows the Region's decimal`, `a field that counts in per cent takes a percent
+sign as its unit`, `Data Validation takes a decimal comma and keeps the plain number`, `a filter
+condition with a decimal comma hides the smaller numbers only`, `the rule list writes a rule's
+number as the Region does`, `a filter read from a file compares sizes with its number and keeps
+every other text as written`.
+
+### Undo while a cell is edited
+
+- The Undo and Redo buttons, the shell's menu and the keys take one way, in the cell and in the
+  formula bar: one guard before Univer's two commands. Undo takes back the typing and stops at the
+  text the cell was opened with: loading the cell is no step, as undoing it wrote the previous
+  cell's text into this one.
+- The buttons' Undo is on while a cell is edited; a press on a button that is off took the focus from
+  the text. Both fields hold the same steps, so a step taken back in one leaves the other none.
+- A word the keyboard still composes is no step yet, so it is ended first and then taken back. A
+  phone's keyboard composes nearly every word, and its Undo is the button (hand test, 2026-12-24).
+- Acceptance (unit, `apps/sheets/tests/excel-shortcuts.test.ts`): `Undo by any way ends the word
+being composed, and never takes back the loading of the cell`; (E2E,
+  `e2e/web/sheets-focus.spec.ts`): `Sheets Undo pressed while the keyboard composes takes back that
+word, never the loading of the cell`, `Sheets Undo in the formula bar takes back the typing by key
+and by button, and still takes keys`.
+
 ### A new PivotTable
 
 - Refresh, Edit PivotTable, slicers and timelines work on what the file held when it was opened, so

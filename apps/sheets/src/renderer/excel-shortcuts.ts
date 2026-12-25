@@ -27,7 +27,7 @@
  *   then steps the cell editor's own history; Excel and Google Sheets take
  *   back the typing. That history also holds the step that loaded the cell
  *   into the editor (undoing it leaves an editor that takes no more input),
- *   so undo stops at the text the cell opened with. Ctrl/Cmd+Shift+Z redoes
+ *   so it is dropped (guardCellEditorUndo). Ctrl/Cmd+Shift+Z redoes
  *   too, on the grid and in the cell editor (the platform's redo key)
  * - Home / End and Shift+Home / Shift+End in the cell editor and the formula bar: the
  *   caret to the start or end of the line, or the selection to it (Univer's editor has
@@ -35,14 +35,16 @@
  */
 import {
   CommandType,
+  DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
   DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
   EDITOR_ACTIVATED,
   FOCUSING_EDITOR_INPUT_FORMULA,
   FOCUSING_EDITOR_STANDALONE,
-  FOCUSING_FX_BAR_EDITOR,
   FOCUSING_SHEET,
   FOCUSING_UNIVER_EDITOR,
   ICommandService,
+  IContextService,
+  IUndoRedoService,
   IUniverInstanceService,
   RANGE_DIRECTION,
   RANGE_TYPE,
@@ -51,7 +53,14 @@ import {
   UndoCommand,
   UniverInstanceType,
 } from '@univerjs/core'
-import type { DocumentDataModel, IAccessor, ICommand, IRange, Worksheet } from '@univerjs/core'
+import type {
+  DocumentDataModel,
+  IAccessor,
+  ICommand,
+  Injector,
+  IRange,
+  Worksheet,
+} from '@univerjs/core'
 import { IShortcutService, KeyCode, MetaKeys } from '@univerjs/ui'
 import type { IShortcutItem } from '@univerjs/ui'
 import {
@@ -71,11 +80,17 @@ import {
   whenSheetEditorActivated,
   whenSheetEditorFocused,
 } from '@univerjs/sheets-ui'
-import { DocSelectionManagerService, RichTextEditingMutation } from '@univerjs/docs'
-import { BreakLineCommand, ReplaceSnapshotCommand } from '@univerjs/docs-ui'
+import { DocSelectionManagerService } from '@univerjs/docs'
+import {
+  BreakLineCommand,
+  DocIMEInputManagerService,
+  DocSelectionRenderService,
+  DocStateChangeManagerService,
+  ReplaceSnapshotCommand,
+} from '@univerjs/docs-ui'
 import { ReferenceAbsoluteOperation } from '@univerjs/sheets-formula-ui'
-import { DeviceInputEventType } from '@univerjs/engine-render'
-import type { IContextService } from '@univerjs/core'
+import { DeviceInputEventType, IRenderManagerService } from '@univerjs/engine-render'
+import { combineLatest, startWith } from 'rxjs'
 import type { UniverRuntime } from './univer-state'
 import { requestCellsAction } from './insert-delete-cells'
 import type { CellsMode } from './insert-delete-cells'
@@ -101,7 +116,6 @@ const HIDE_SELECTED_COLS_ID = 'gladoffice.command.hide-selected-cols'
 const UNHIDE_SELECTED_COLS_ID = 'gladoffice.command.unhide-selected-cols'
 const INSERT_CELLS_ID = 'gladoffice.command.insert-cells'
 const DELETE_CELLS_ID = 'gladoffice.command.delete-cells'
-const CELL_EDITOR_UNDO_ID = 'gladoffice.command.cell-editor-undo'
 const CELL_EDITOR_LINE_EDGE_ID = 'gladoffice.command.cell-editor-line-edge'
 
 /** where Home (or End) puts the caret in an editor's text: its line's first (last) offset */
@@ -379,27 +393,7 @@ export function registerExcelShortcuts(
     handler: () => requestCellsAction(runtime, 'delete', openCellsDialog),
   }
 
-  // the cell editor's text right after Univer loaded the cell into it
-  let loadedText: string | undefined
-  const cellEditorText = (accessor: Pick<IAccessor, 'get'>): string | undefined =>
-    accessor
-      .get(IUniverInstanceService)
-      .getUnit<DocumentDataModel>(DOCS_NORMAL_EDITOR_UNIT_ID_KEY, UniverInstanceType.UNIVER_DOC)
-      ?.getBody()?.dataStream
-  commandService.onCommandExecuted((command) => {
-    if (command.id !== RichTextEditingMutation.id) return
-    const params = command.params as { unitId?: string; trigger?: string } | undefined
-    if (params?.unitId !== DOCS_NORMAL_EDITOR_UNIT_ID_KEY) return
-    if (params.trigger === ReplaceSnapshotCommand.id) loadedText = cellEditorText(injector)
-  })
-  const cellEditorUndo: ICommand = {
-    id: CELL_EDITOR_UNDO_ID,
-    type: CommandType.COMMAND,
-    handler: (accessor) =>
-      canUndoTyping(cellEditorText(accessor), loadedText)
-        ? accessor.get(ICommandService).executeCommand(UndoCommand.id)
-        : false,
-  }
+  guardCellEditorUndo(injector)
 
   const cellEditorLineEdge: ICommand<{ end: boolean; extend: boolean }> = {
     id: CELL_EDITOR_LINE_EDGE_ID,
@@ -434,7 +428,6 @@ export function registerExcelShortcuts(
 
   for (const command of [
     cellEditorLineEdge,
-    cellEditorUndo,
     activateAdjacentSheet,
     selectSheetHome,
     selectSheetEnd,
@@ -594,18 +587,16 @@ export function registerExcelShortcuts(
     },
     // Home and End in the editor's text (Shift extends the selection)
     ...[false, true].flatMap((extend) =>
-      [false, true].map(
-        (end): IShortcutItem => ({
-          id: CELL_EDITOR_LINE_EDGE_ID,
-          binding: (end ? KEY_END : KEY_HOME) | (extend ? MetaKeys.SHIFT : 0),
-          preconditions: whenSheetEditorActivated,
-          staticParameters: { end, extend },
-        }),
-      ),
+      [false, true].map((end): IShortcutItem => ({
+        id: CELL_EDITOR_LINE_EDGE_ID,
+        binding: (end ? KEY_END : KEY_HOME) | (extend ? MetaKeys.SHIFT : 0),
+        preconditions: whenSheetEditorActivated,
+        staticParameters: { end, extend },
+      })),
     ),
     // while a cell is edited, the undo service steps the cell editor's history
     {
-      id: CELL_EDITOR_UNDO_ID,
+      id: UndoCommand.id,
       binding: KeyCode.Z | MetaKeys.CTRL_COMMAND,
       preconditions: whenCellEditing,
     },
@@ -623,34 +614,74 @@ export function registerExcelShortcuts(
   for (const item of items) shortcutService.registerShortcut(item)
 }
 
-/**
- * A cell is edited in the cell itself (Univer's undo keys are off then). The formula
- * bar keeps its keys: its history holds the steps that mirror the cell editor.
- */
+/** A cell is edited, in the cell or in the formula bar: Univer's undo keys are off then. */
 function whenCellEditing(contextService: IContextService): boolean {
-  return (
-    contextService.getContextValue(FOCUSING_SHEET) &&
-    contextService.getContextValue(FOCUSING_UNIVER_EDITOR) &&
-    contextService.getContextValue(EDITOR_ACTIVATED) &&
-    !contextService.getContextValue(FOCUSING_FX_BAR_EDITOR)
-  )
+  return whenGridOrCellEditor(contextService) && contextService.getContextValue(EDITOR_ACTIVATED)
 }
 
-/** the grid, or a cell edited in the cell (not in the formula bar) */
+/** the grid, or a cell edited in either place */
 function whenGridOrCellEditor(contextService: IContextService): boolean {
   return (
     contextService.getContextValue(FOCUSING_SHEET) &&
-    contextService.getContextValue(FOCUSING_UNIVER_EDITOR) &&
-    !contextService.getContextValue(FOCUSING_FX_BAR_EDITOR)
+    contextService.getContextValue(FOCUSING_UNIVER_EDITOR)
   )
 }
 
 /**
- * Whether Ctrl+Z in the cell editor has typing to take back: its text is no longer the
- * text the cell was loaded with (an unknown load counts as typed).
+ * Whether the Undo and Redo buttons are on. Undo is while a cell is edited: a word still composed
+ * is no step yet, and a press on a button that is off takes the focus from the text.
  */
-function canUndoTyping(text: string | undefined, loaded: string | undefined): boolean {
-  return text !== undefined && text !== loaded
+export function watchUndo(
+  injector: Injector,
+  show: (state: { canUndo: boolean; canRedo: boolean }) => void,
+): { unsubscribe(): void } {
+  const editing = injector.get(IContextService).subscribeContextValue$(EDITOR_ACTIVATED)
+  return combineLatest([
+    injector.get(IUndoRedoService).undoRedoStatus$,
+    editing.pipe(startWith(false)),
+  ]).subscribe(([{ undos, redos }, edited]) =>
+    show({ canUndo: edited || undos > 0, canRedo: redos > 0 }),
+  )
+}
+
+/**
+ * Every Undo and Redo while a cell is edited, by key, button or the shell's menu, in the cell or in
+ * the formula bar, passes here before it runs. A word the keyboard still composes is no step of the
+ * history yet: a phone's Undo button took the step before it. So the word is ended first.
+ */
+function guardCellEditorUndo(injector: Injector): void {
+  const commands = injector.get(ICommandService)
+  const editors = [DOCS_NORMAL_EDITOR_UNIT_ID_KEY, DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY]
+  const forgetSteps = (editor: string) => {
+    injector
+      .get(DocStateChangeManagerService)
+      .setStateCache(editor, { history: [], collaboration: [] })
+    injector.get(IUndoRedoService).clearUndoRedo(editor)
+  }
+  // To load a cell is no step: undone, it put the text of the cell before into this one. Steps typed
+  // in that cell may still wait for the history, as Univer empties the history only.
+  commands.onCommandExecuted(({ id, params }) => {
+    if (id !== ReplaceSnapshotCommand.id) return
+    if (editors.includes((params as { unitId: string }).unitId)) editors.forEach(forgetSteps)
+  })
+  commands.beforeCommandExecuted(({ id }) => {
+    if (id !== UndoCommand.id && id !== RedoCommand.id) return
+    const editor = injector
+      .get(IUniverInstanceService)
+      .getCurrentUnitOfType(UniverInstanceType.UNIVER_DOC)
+      ?.getUnitId()
+    if (!editor || !editors.includes(editor)) return
+    const render = injector.get(IRenderManagerService).getRenderById(editor)
+    // set from the word's start to its end; the browser ends it when its field loses the focus
+    if (render?.with(DocIMEInputManagerService).getActiveRange()) {
+      const field = render.with(DocSelectionRenderService)
+      field.blur()
+      field.focus()
+    }
+    // Both editors hold each step. Taken back in one, the other's would act on a text that is no
+    // longer there.
+    forgetSteps(editors.find((other) => other !== editor)!)
+  })
 }
 
 function whenCellEditorNotFormulaActivated(contextService: IContextService): boolean {
@@ -682,8 +713,7 @@ export const _shortcutInternals = {
   unfrozenOrigin,
   whenCellEditing,
   whenGridOrCellEditor,
-  canUndoTyping,
-  CELL_EDITOR_UNDO_ID,
+  guardCellEditorUndo,
   CELL_EDITOR_LINE_EDGE_ID,
   lineEdge,
 }

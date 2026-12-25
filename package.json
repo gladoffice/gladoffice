@@ -28,6 +28,7 @@
     "@univerjs/sheets-data-validation-ui@0.25.1": "patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch",
     "@univerjs/sheets-formula-ui@0.25.1": "patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch",
     "@univerjs/sheets-find-replace@0.25.1": "patches/@univerjs%2Fsheets-find-replace@0.25.1.patch",
+    "@univerjs/sheets-filter-ui@0.25.1": "patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch",
     "@univerjs/ui@0.25.1": "patches/@univerjs%2Fui@0.25.1.patch",
     "@univerjs/engine-render@0.25.1": "patches/@univerjs%2Fengine-render@0.25.1.patch"
   },
