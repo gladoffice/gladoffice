@@ -191,6 +191,10 @@ data stays when the chart is changed elsewhere while the dialog is open`
     series, a larger pasted table and Switch Row/Column of more than 255 categories are refused
     with that sentence. What a chart already has is never cut: `a chart that is full says so,
 and keeps what it has over the limit` (`ChartDataDialog.test.ts`).
+    Its title, axis titles, categories and series names hold at most 500 characters each, as in
+    the file: a longer title is refused with a sentence and the field shows the old one, and
+    Apply keeps Edit data open: `a title or name of more than 500 characters is refused, but not
+in a PowerPoint deck` (`ChartDataDialog.test.ts`).
     A deck opened from PowerPoint has PowerPoint's limit, which is Excel's: 255 series
     and any number of categories (Microsoft, Excel specifications and limits); saving it as `.glad` says what does not fit.
     "Color single values" opens on when the chart has a point colour and then stays as
