@@ -136,7 +136,8 @@ Code & Text (`apps/code`):
 
 - **Find and Replace** take their text as typed: `\n` and `\t` mean a line end and a tab only with
   Regular expression on (`tests/chrome.test.ts`: `find and replace is literal unless it is a
-regular expression`).
+regular expression`). A selection of several lines goes into Find as `one\ntwo` and is still found as
+  those lines (`Find takes a selection of several lines, also when it opens again`).
 - The status bar's encoding and line-ending labels become **pickers** (a button that
   opens a small menu, keyboard reachable, `aria-haspopup="menu"`).
 - **Encoding picker.** Two groups: _Reopen with encoding_ (reads the file's bytes again

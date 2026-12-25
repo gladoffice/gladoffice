@@ -164,6 +164,28 @@ describe('Code & Text chrome', () => {
     handle.dispose()
   })
 
+  it('Find takes a selection of several lines, also when it opens again', async () => {
+    const { host, button, handle, view } = await open(file('a.txt', 'one\ntwo\nx\none\ntwo\n'))
+    const input = (name: string) =>
+      host.querySelector<HTMLInputElement>(`.cm-search [name="${name}"]`)!
+    const replaceLines = (text: string) => {
+      view.dispatch({ selection: { anchor: 0, head: 7 } })
+      button('Find').click()
+      flushSync()
+      expect(input('search').value).toBe('one\\ntwo')
+      input('replace').value = text
+      input('replace').dispatchEvent(new Event('change', { bubbles: true }))
+      host.querySelector<HTMLButtonElement>('.cm-search button[name="replaceAll"]')!.click()
+    }
+    replaceLines('C:\\new')
+    expect(view.state.doc.toString()).toBe('C:\\new\nx\nC:\\new\n')
+    host.querySelector<HTMLButtonElement>('.cm-search button[name="close"]')!.click()
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: 'one\ntwo\n' } })
+    replaceLines('Z')
+    expect(view.state.doc.toString()).toBe('Z\n')
+    handle.dispose()
+  })
+
   it('the search panel speaks the interface language', async () => {
     const { host, view, button, handle } = await open(file('a.txt', 'x'))
     button('Find').click()
