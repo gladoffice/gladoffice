@@ -360,6 +360,8 @@ one; an unedited paragraph costs nothing.
 - **A last check of every paragraph written:** text and the parts of a field stand in runs, no
   run in a run, fields begin and end as often as asked for, and the text and objects are the ones
   asked for. A merge that fails it is written as a whole.
+- **A check box or list form field** without a separate, as Word writes it, is read as one whose
+  result is empty, or the list's chosen entry, so its paragraph is merged as any other.
 - **The paragraph's own properties** are written as before, and only when they changed.
 - **When the original cannot be told piece by piece from the paragraph as opened** (an XML
   comment before its properties, `xml:space` on the part's root), or the edit cuts a
