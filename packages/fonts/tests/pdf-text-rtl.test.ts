@@ -113,8 +113,9 @@ it('letter spacing moves Hindi and Thai letters apart, their marks with them; Ar
     ['notosansdevanagari/3b3cae4d2600cb50.woff2', 'हिन्दी में', 'ltr', 4],
     ['notosansthai/1f5a173641bbcb3c.woff2', 'น้ำที่', 'ltr', 2],
     ['notosansarabic/ce85091f020920b6.woff2', 'سَلام', 'rtl', 0],
-    // a browser leaves the brackets and digits of an Arabic run unspaced too
+    // a browser leaves the brackets and digits of an Arabic run unspaced too, but not its space
     ['notosansarabic/ce85091f020920b6.woff2', '(سلام)', 'rtl', 0],
+    ['notosansarabic/ce85091f020920b6.woff2', 'سلام: ', 'rtl', 1],
   ] as const
   for (const [path, text, direction, spaces] of cases) {
     const [plain] = await embedded(path, [text], { direction })
@@ -129,7 +130,8 @@ it('letter spacing moves Hindi and Thai letters apart, their marks with them; Ar
     // each letter that follows another has moved by whole gaps, none squeezed
     const moved = spaced!.glyphs.map((glyph, i) => (glyph.x - plain!.glyphs[i]!.x) / unit)
     expect(moved.every((gaps) => Math.abs(gaps - Math.round(gaps)) < 1e-6)).toBe(true)
-    expect(Math.max(...moved)).toBeCloseTo(Math.max(0, spaces - 1))
+    // the last gap is after the last letter, which a right-to-left line has at its left
+    expect(Math.max(...moved)).toBeCloseTo(direction === 'rtl' ? spaces : spaces - 1)
     // a mark keeps its place over its letter
     spaced!.glyphs.forEach((glyph, i) => {
       if (direction === 'ltr' && i && !glyph.xAdvance)

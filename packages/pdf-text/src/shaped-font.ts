@@ -22,17 +22,19 @@ const JOINED = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Mongolian}\p{Script
 
 /**
  * CSS letter spacing after each character a reader sees, its marks kept on it. The gaps share
- * what the browser's width has over the glyphs': digits and brackets beside Arabic have none.
+ * what the browser's width has over the glyphs': digits and brackets beside Arabic have none,
+ * only the spaces there do.
  */
 function spaceOut(shaped: ShapedText, { text, direction, size, width }: Word): void {
   const starts = new Set(Array.from(new Intl.Segmenter().segment(text), (s) => s.index))
   const rtl = direction === 'rtl'
+  const joined = JOINED.test(text)
   let source = rtl ? text.length : 0
   const spaced = shaped.glyphs.map((glyph) => {
     if (rtl) source -= glyph.text.length
     const first = !!glyph.text && starts.has(source)
     if (!rtl) source += glyph.text.length
-    return { glyph, first, gap: first && !JOINED.test(glyph.text) }
+    return { glyph, first, gap: first && (!joined || glyph.text === ' ') }
   })
   const gaps = spaced.filter(({ gap }) => gap).length
   if (!gaps) return
