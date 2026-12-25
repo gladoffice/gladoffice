@@ -250,7 +250,8 @@ export function plainCaretOffset(el: HTMLElement): number | null {
     return null;
   }
   const host = document.createElement('div');
-  host.appendChild(range.cloneContents());
+  // the empty text keeps a <br> right before the caret from reading as the browser's filler
+  host.append(range.cloneContents(), '');
   const chars = readOverlayText(host).length;
   // A caret parked on the container BETWEEN two line children sits at the
   // start of the next line - one past the end of the truncated text. Past the
@@ -327,19 +328,23 @@ export function restoreCaretOffset(el: HTMLElement, offset: number): void {
     }
   }
 
-  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
   let seen = 0;
-  let node = walker.nextNode();
-  while (node) {
-    const length = (node.nodeValue ?? '').length;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    // plain text has its line ends as <br>, each one character of the text
+    const isBreak = node.nodeName === 'BR';
+    if (!isBreak && node.nodeType !== Node.TEXT_NODE) continue;
+    const length = isBreak ? 0 : (node.nodeValue ?? '').length;
     if (seen + length >= remaining) {
-      setCollapsed(selection, node, remaining - seen);
+      if (isBreak) {
+        const parent = node.parentNode!;
+        setCollapsed(selection, parent, Array.from(parent.childNodes).indexOf(node as ChildNode));
+      } else setCollapsed(selection, node, remaining - seen);
       return;
     }
-    seen += length;
-    node = walker.nextNode();
+    seen += isBreak ? 1 : length;
   }
-  setCollapsed(selection, scope, 0);
+  setCollapsed(selection, scope, scope.childNodes.length);
 }
 
 // Put the caret at the end of the LAST painted line block rather than at the
