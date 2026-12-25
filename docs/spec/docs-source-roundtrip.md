@@ -387,6 +387,7 @@ one; an unedited paragraph costs nothing.
   - `a picture deleted from a cell of a nested table is gone, also after typing`
   - `a picture deleted from a nested cell is gone from a row that is written again, the rest as read`
   - `Accept All leaves out a picture deleted from a nested cell` (`tracked-everywhere.test.ts`)
+  - `accept all leaves the picture of a nested cell that was typed in on the page`, and reject all (same file)
   - `a picture deleted from a cell stays in the file while the page shows the same one elsewhere`
   - `a picture dragged to a cell of this or another nested table stays in the file`, where it was
   - `whatever is deleted, moved and undone in nested cells, what the page shows is saved`

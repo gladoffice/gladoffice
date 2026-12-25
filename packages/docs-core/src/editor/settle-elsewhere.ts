@@ -99,7 +99,9 @@ function withTyped(
     const left = gonePictures
       ? { ...cell, gonePictures, richParas: withoutPictures(cell.richParas, gonePictures) }
       : cell
-    return isTyped[i] ? { ...left, paras: now![i]!.paras, richParas: undefined } : left
+    if (!isTyped[i]) return left
+    // as a cell is typed in on the page: its pictures stay after the text
+    return { ...left, paras: now![i]!.paras, richParas: undefined, typedOver: left.richParas }
   }
   return { ...next, rows: next.rows.map((row) => row.map(settled)) }
 }
