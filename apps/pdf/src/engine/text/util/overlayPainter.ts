@@ -305,6 +305,20 @@ export function normalizeContainerCaret(el: HTMLElement, selection: Selection): 
   setCollapsed(selection, first, 0);
 }
 
+/**
+ * Where a caret at `offset` of `from` stands in `to`, the same letters with other line ends: a wrap
+ * makes any number of spaces one line end, so an offset would count one place too far for each.
+ */
+export function caretAfterWrap(from: string, to: string, offset: number): number {
+  const letters = (text: string) => text.replace(/\s/g, '');
+  if (from === to || letters(from) !== letters(to)) return offset;
+  const before = from.slice(0, offset);
+  const spaces = before.length - before.trimEnd().length;
+  let at = 0;
+  for (let left = letters(before).length; left > 0; at++) if (/\S/.test(to[at]!)) left--;
+  return at + Math.min(spaces, to.slice(at).search(/\S|$/));
+}
+
 export function restoreCaretOffset(el: HTMLElement, offset: number): void {
   const selection = window.getSelection();
   if (!selection) return;

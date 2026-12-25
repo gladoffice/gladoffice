@@ -100,6 +100,11 @@ scroll requests, zoom anchors and reading persistence. Displayed PDFium page
 dimensions already include rotation. Each page retains its own coordinate space
 for links, forms, text, image and rectangle tools.
 
+Only the pages up to one screen above and below have a frame in the page (`PDF stage has frames only
+for the pages near the screen, and lets their pictures go`, `tests/app/pdf-stage-layout.test.ts`); a
+page with comments keeps its frame, as its margin gives the row its height and may hold a reply being
+written.
+
 Left and Right step whole rows. Up and Down step rows in the thumbnails and
 scroll otherwise. Space, Page Up/Down and Home/End scroll the viewport or edges.
 The router yields to editable fields, composition, dialogs, menus and edit-mode
@@ -147,9 +152,10 @@ the caret where it is.
 
 The caret keeps its place in the text each time the box is drawn anew, on every line: right after
 a line is broken for its width the box shows plain text until the page is read again, and a line
-end counts as one character there too (`round-trips every offset through the line ends of plain
-text`, `apps/pdf/tests/app/text/overlayPainter.test.ts`; `pdf words replaced across a line end
-stay in the paragraph`, `e2e/web/pdf-edit.spec.ts`).
+end counts as one character there too. Where a wrap makes two spaces one line end the caret stays at
+its letter (`keeps the caret at its letter where a wrap makes spaces one line end`, `round-trips
+every offset through the line ends of plain text`, `apps/pdf/tests/app/text/overlayPainter.test.ts`;
+`pdf words replaced across a line end stay in the paragraph`, `e2e/web/pdf-edit.spec.ts`).
 
 A word an input method is still composing is no edit until it ends, but it is not lost: it
 lands as it stands when its page is unloaded (scrolled far away) and before the document is

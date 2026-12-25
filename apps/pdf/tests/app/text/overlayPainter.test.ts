@@ -3,6 +3,7 @@
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
+  caretAfterWrap,
   isLinePainted,
   type PaintLine,
   paintLines,
@@ -172,6 +173,20 @@ describe('caret offsets', () => {
     restoreCaretOffset(el, text.indexOf('wo'));
     const { focusNode, focusOffset } = window.getSelection()!;
     expect([focusNode?.textContent, focusOffset]).toEqual(['two', 1]);
+  });
+
+  it('keeps the caret at its letter where a wrap makes spaces one line end', () => {
+    const typed = 'one  two  six';
+    const wrapped = 'one\ntwo\nsix';
+    const at = (offset: number) => caretAfterWrap(typed, wrapped, offset);
+    // the ends and the starts of the words
+    expect([3, 5, 8, 10, 13].map(at)).toEqual([3, 4, 7, 8, 11]);
+    // between two spaces there is only the line end left
+    expect(at(4)).toBe(4);
+    // Chinese has no space at a break
+    expect(caretAfterWrap('你好吗', '你好\n吗', 3)).toBe(4);
+    // other letters: nothing says where the caret was
+    expect(caretAfterWrap('one two', 'one\nTwo', 5)).toBe(5);
   });
 
   it('clamps past the end instead of throwing', () => {
