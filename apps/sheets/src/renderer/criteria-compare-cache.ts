@@ -13,6 +13,7 @@
  */
 import {
   ArrayValueObject,
+  BooleanValueObject,
   CELL_INVERTED_INDEX_CACHE,
   ERROR_TYPE_SET,
   type BaseValueObject,
@@ -81,6 +82,14 @@ function cacheHoldsStringKeys(
   }
   stringKeyVerdicts.set(keyed, { size: keyed.size, hasStringKey })
   return hasStringKey
+}
+
+const compareLogical = BooleanValueObject.prototype.compareBy
+BooleanValueObject.prototype.compareBy = function (value, operator) {
+  // every number and text differs from a logical value; Univer says no
+  return operator === '<>' && typeof value !== 'boolean'
+    ? BooleanValueObject.create(true)
+    : compareLogical.call(this, value, operator)
 }
 
 export function installCriteriaCompareCacheFix(): { dispose(): void } {

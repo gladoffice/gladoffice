@@ -3495,6 +3495,10 @@ saves its drawing and undoes`;
   columns has one key for both; `criteria-compare-cache.ts` compares again where such a text is involved.
   Acceptance (`apps/sheets/tests/text-number-compare.test.ts`):
   `a text that looks like a number equals no number, at the third comparison as at the first`.
+- **Logical values compared (2026-12-25).** A logical value differs from every number and text and is
+  more than both (`TRUE<>0` is true; Univer said false for `<>`). Acceptance
+  (`apps/sheets/tests/text-number-compare.test.ts`):
+  `a logical value differs from every number and text, and is more than both`.
 - **Empty texts (2026-12-25).** The result `""` of a formula, computed or held, is a text: not equal
   to 0 and more than any number, `COUNTA` counts it, and `+1` on it is `#VALUE!`. An empty cell,
   also one the user emptied, equals 0 and `""`. Univer takes both for no content
