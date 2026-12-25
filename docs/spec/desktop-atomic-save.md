@@ -19,6 +19,13 @@ also supports Windows. This promises atomic visibility on supported local file
 systems, not ordering of simultaneous saves or crash durability on every filesystem.
 
 The app killed in the middle leaves the earlier document, and the cut temporary file beside it.
+On Unix the first save a run makes in a folder removes such files there
+(`atomic_save_unix.rs`): plain files of exactly the name such a save gives
+(`.gladoffice-save-u<process>-<n>.tmp`), of the same user, more than a day older than the file just
+saved (both times are the volume's, and the day covers another computer's save on a shared folder),
+whose process no longer runs on this computer. On Windows they stay, and their name has no `u`: there
+such a file can be the only copy of the document (below), and a shared or synced folder can show it
+to another system.
 A computer switched off is different: a file system may write the new name before the bytes, and
 the document is then empty or cut, so the temporary file is synced (`sync_all`) before it is
 renamed. A sync that fails refuses the save as a failed write does, the document unchanged; a
@@ -35,8 +42,13 @@ temporary file takes the permissions of the existing destination file (on Unix i
 created owner-only, `0600`, when it replaces a file, so a private file's bytes are never
 readable by others even for a moment), so a private
 `0600` file stays private and an executable script stays executable. This is best
-effort (a file system without permission bits keeps its defaults); ownership is not
-copied. On Windows a file's permissions are its ACL, which a rename would replace with
+effort (a file system without permission bits keeps its defaults). On Unix it first takes the
+owner and group, as far as the system lets this user: only root keeps another user's ownership,
+and a member of the file's group keeps the group. On Linux it also takes the file's ACL, its
+`user.` extended attributes and its SELinux label, and none of the entries the folder's default
+ACL gives new files; file capabilities and integrity hashes end with the old content. A refusal
+of any of these never fails the save. macOS ACLs and extended attributes (Finder tags) are not
+kept yet. On Windows a file's permissions are its ACL, which a rename would replace with
 the folder's inherited entries: an existing destination is replaced with `ReplaceFileW`,
 which keeps its ACL, attributes and streams (owner decision, 2026-12-04). A new
 destination is renamed into place and gets the folder's defaults. `ReplaceFileW` is given
@@ -107,6 +119,10 @@ Acceptance criteria:
 - `a win32 code is read only from a win32 hresult`
 - `replace paths are verbatim`
 - `a long temporary path never drops the destination's ACL` (Windows, in Windows CI)
+- `a save removes only the abandoned temporary files of killed saves` (Unix)
+- `a save keeps the file's group` (Unix)
+- `a save keeps the file's ACL and extended attributes` (Linux)
+- `a file without an ACL gets none from its folder` (Linux)
 - `a private file's bytes are written only into a private temporary file`
 - `missing destination parent reports a write failure`
 - `concurrent saves publish complete documents without shared temporary files`

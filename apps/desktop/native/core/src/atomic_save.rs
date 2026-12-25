@@ -15,6 +15,14 @@ const MAX_TEMPORARY_ATTEMPTS: usize = 128;
 #[cfg(windows)]
 static REPLACING: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
+/// A save's temporary file. `u` marks one made on Unix, where it is never the only copy of a
+/// document: a later save may remove it (atomic_save_unix.rs). A Windows one may be
+/// (`finish_after_removal`), and a shared or synced folder can show it to a Unix computer.
+pub(crate) fn temporary_name(process: u32, number: u64) -> OsString {
+    let mark = if cfg!(unix) { "u" } else { "" };
+    format!(".gladoffice-save-{mark}{process}-{number}.tmp").into()
+}
+
 /// An invocation owns a path only after create_new has exclusively created it.
 /// Close the handle before removal or replacement, including on Windows.
 /// Every step after the folder is opened works in `dir` by name (desktop-file-access.md,
@@ -51,22 +59,17 @@ impl TemporaryFile {
             // A bounded basename also supports destinations near NAME_MAX. The
             // sequence avoids sharing names between simultaneous saves; create_new
             // is the ownership check for stale files, other processes and symlinks.
-            let name = OsString::from(format!(
-                ".gladoffice-save-{}-{}.tmp",
-                std::process::id(),
-                sequence.fetch_add(1, Ordering::Relaxed)
-            ));
+            let name = temporary_name(std::process::id(), sequence.fetch_add(1, Ordering::Relaxed));
             if name == target {
                 continue;
             }
             let path = dir.path().join(&name);
             match dir.create_new(&name, mode) {
                 Ok(file) => {
-                    // the replaced file's permissions, from the same look as the mode above
+                    // from the same look as the mode above
                     #[cfg(unix)]
                     if let Some(replaced) = &replaced {
-                        use std::os::unix::fs::PermissionsExt;
-                        let _ = file.set_permissions(std::fs::Permissions::from_mode(replaced.mode & 0o7777));
+                        crate::atomic_save_unix::keep_attributes(&file, &dir, &target, replaced);
                     }
                     return Ok(Self {
                         dir,
@@ -135,6 +138,8 @@ impl TemporaryFile {
             .rename(&self.name, &self.target)
             .map_err(|error| format!("Cannot replace {}: {error}", destination.display()))?;
         self.owned = false;
+        #[cfg(unix)]
+        crate::atomic_save_unix::remove_abandoned_once(&self.dir, &self.target);
         Ok(())
     }
 
@@ -411,6 +416,9 @@ mod tests {
         }
         fn path(&self, name: &str) -> PathBuf {
             self.0.join(name)
+        }
+        fn temporary(&self, number: u64) -> PathBuf {
+            self.0.join(temporary_name(std::process::id(), number))
         }
         fn entries(&self) -> Vec<String> {
             let mut names: Vec<_> = std::fs::read_dir(&self.0)
@@ -844,8 +852,8 @@ mod tests {
     #[test]
     fn temporary_name_collisions_are_skipped_without_touching_their_contents() {
         let scratch = Scratch::new();
-        let first = scratch.path(&format!(".gladoffice-save-{}-0.tmp", std::process::id()));
-        let second = scratch.path(&format!(".gladoffice-save-{}-1.tmp", std::process::id()));
+        let first = scratch.temporary(0);
+        let second = scratch.temporary(1);
         std::fs::write(&first, b"unrelated").unwrap();
         std::fs::create_dir(&second).unwrap();
         let temporary = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), false).unwrap();
@@ -863,7 +871,7 @@ mod tests {
     fn temporary_name_collision_does_not_follow_a_symlink() {
         let scratch = Scratch::new();
         let target = scratch.path("unrelated.txt");
-        let candidate = scratch.path(&format!(".gladoffice-save-{}-0.tmp", std::process::id()));
+        let candidate = scratch.temporary(0);
         std::fs::write(&target, b"unrelated").unwrap();
         std::os::unix::fs::symlink(&target, &candidate).unwrap();
         let temporary = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), false).unwrap();
@@ -911,7 +919,7 @@ mod tests {
     #[test]
     fn destination_is_never_used_as_its_own_temporary_file() {
         let scratch = Scratch::new();
-        let path = scratch.path(&format!(".gladoffice-save-{}-0.tmp", std::process::id()));
+        let path = scratch.temporary(0);
         let temporary = TemporaryFile::create(&path, &AtomicU64::new(0), false).unwrap();
         assert_ne!(temporary.path, path);
         assert!(!path.exists());
@@ -923,7 +931,7 @@ mod tests {
     fn exhausted_collisions_leave_every_unowned_file_unchanged() {
         let scratch = Scratch::new();
         for sequence in 0..MAX_TEMPORARY_ATTEMPTS {
-            let path = scratch.path(&format!(".gladoffice-save-{}-{sequence}.tmp", std::process::id()));
+            let path = scratch.temporary(sequence as u64);
             std::fs::write(path, b"unrelated").unwrap();
         }
         let result = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), false);
