@@ -12,6 +12,7 @@ import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { SheetFilter } from '@gladoffice/sheets-core/sheet-filters'
 import {
+  COPY_SHEET_COMMAND,
   FILTER_MUTATIONS,
   OPEN_FILTER_PANEL_OPERATION,
   OPEN_TABLE_FILTER_PANEL_OPERATION,
@@ -261,6 +262,8 @@ export function bringForCommand(
       (column as unknown as { __clearCache(): void }).__clearCache()
     return false
   }
+  // the grid copies the one it shows, and `copyFilters` those of the tables that the copy has
+  if (event.id === COPY_SHEET_COMMAND) bringFilter(runtime, state, sheetId)
   const { row = 0, col = 0 } = to
   const follows = event.id === SetSelectionsOperation.id
   const opens = event.id === OPEN_TABLE_FILTER_PANEL_OPERATION

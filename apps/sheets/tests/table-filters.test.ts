@@ -282,6 +282,37 @@ it('a duplicated sheet has the filters of all its tables, on screen and in the f
   expect(parts['xl/worksheets/sheet3.xml']!.match(/<row [^>]*hidden="1"/g)).toHaveLength(4)
 })
 
+it.each(['C2', 'A2'])(
+  'a duplicated sheet, which has no table of this session, does not have its filter either: %s selected',
+  async (cell) => {
+    await open(withTables(STACKED))
+    await run(
+      criteria('One', 'A', '20', '30'),
+      { op: 'add_table', sheetId: 'data', name: 'Mine', range: 'C1:D8' },
+      criteria('Mine', 'C', '32', '42'),
+    )
+    await select(cell)
+    expect(hidden()).toEqual([2, 4, 5, 6, 7, 8])
+    await run({ op: 'duplicate_sheet', sheetId: 'data', name: 'Copy' })
+    const copy = f.workbook.getSheetByName('Copy')!
+    const hiddenThere = () => rows.filter((row) => !copy.getSheet().getRowVisible(row - 1))
+    const rows = Array.from({ length: 12 }, (_, row) => row + 1)
+    expect(hiddenThere()).toEqual([4, 5])
+    f.workbook.setActiveSheet(copy)
+    for (const at of ['C2', 'A2', 'C2']) {
+      copy.setActiveRange(copy.getRange(at))
+      expect(copy.getFilter()?.getRange().getA1Notation()).not.toBe('C1:D8')
+      expect(hiddenThere()).toEqual([4, 5])
+    }
+    expect(hidden()).toEqual([2, 4, 5, 6, 7, 8])
+    const { parts } = await f.saved()
+    const inCopy = [
+      ...parts['xl/worksheets/sheet3.xml']!.matchAll(/<row r="(\d+)"[^>]*hidden="1"/g),
+    ]
+    expect(inCopy.map(([, row]) => Number(row))).toEqual([4, 5])
+  },
+)
+
 it('the Undo of a dragged table brings its filter back with it, and leaves no second one', async () => {
   await open(withTables(STACKED))
   await run(criteria('One', 'A', '30'), criteria('Two', 'A', '80'))

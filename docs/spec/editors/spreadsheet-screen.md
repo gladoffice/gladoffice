@@ -104,8 +104,9 @@ the format of its neighbour, not the colour a rule shows`.
 - With the buttons off the table's part has no `<autoFilter>`, and only Filter or `setFilter` in it
   writes one. A table's filter cannot be turned off or laid elsewhere, which a notice says. Filter
   (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for it.
-- Left out: a duplicated sheet applies the filter in its grid anew, so rows
-  inserted since then hide there; the button of a table whose filter waits looks the same with and without criteria.
+- A duplicated sheet has the file's tables but none made in this session, nor the filter of one: before
+  the copy the grid goes back to the sheet's own filter, and the tables' entries are copied.
+- Left out: a duplicated sheet applies the sheet's own filter anew, so rows inserted since then hide there; the button of a table whose filter waits looks the same with and without criteria.
 - The filter of a file's table never covers its totals row or anything below the table, whoever writes
   there: a person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is
   written just below it, so a choice hid the totals row, in the file too, and Clear did not bring it
@@ -143,7 +144,8 @@ filter with it, and its Undo brings it back`, `a duplicated sheet has the filter
 screen and in the file`, `the Undo of a dragged table brings its filter back with it, and leaves no
 second one`, `Clear leaves a row that was hidden by hand, also after a look at another table`, `a table
 that was only looked at stays as the file has it`, `side by side, Clear in one table leaves the rows the
-other's colour hides`, `the filter of a table made in this session is saved as the table's, also after
+other's colour hides`, `a duplicated sheet, which has no table of this session, does not have its filter
+either`, `the filter of a table made in this session is saved as the table's, also after
 a row went`, `a choice after a row was inserted hides no row by what another column hid before`
   (`apps/sheets/tests/table-filters.test.ts`); `a random series of edits leaves
 every filter as the file has it` (`apps/sheets/tests/table-filter-series.test.ts`); `the

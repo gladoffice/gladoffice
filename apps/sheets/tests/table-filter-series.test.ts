@@ -183,7 +183,7 @@ async function series(seed: number) {
     expect(seen, trail.join(', ')).toEqual(wanted)
   }
   const where = trail.join(', ')
-  if (!now.mine) await f.runOps([{ op: 'duplicate_sheet', sheetId: 'data', name: 'Copy' }])
+  await f.runOps([{ op: 'duplicate_sheet', sheetId: 'data', name: 'Copy' }])
   watch.unsubscribe()
   const { bytes } = await f.saved().catch((error: Error) => {
     throw new Error(`${where}: ${error.message}`)
@@ -197,10 +197,12 @@ async function series(seed: number) {
   if (copy) {
     const copied = filtersOf(f, copy.getSheetId())
     there.push(copied)
-    // the grid applies the filter it copies anew, to the rows inserted since too
-    const old = (rows: number[]) => rows.filter((row) => now.lines[row])
-    expect(copied.filters, where).toEqual(here.filters)
-    expect(old(copied.hidden), where).toEqual(old(here.hidden))
+    // the copy has no table of this session, and so not its filter
+    const kept = Object.entries(now.kept).filter(([key]) => !key.startsWith('Mine'))
+    const inCopy = { ...now, kept: Object.fromEntries(kept) }
+    const seen = now.lines.filter((line, row) => line && copied.hidden.includes(row))
+    expect(copied.filters, where).toEqual(here.filters.filter((one) => !one.startsWith('C')))
+    expect(seen, where).toEqual(now.lines.filter((line) => line && isHidden(inCopy, line)))
   }
   f.dispose()
   for (const [n, at] of files.entries()) {
