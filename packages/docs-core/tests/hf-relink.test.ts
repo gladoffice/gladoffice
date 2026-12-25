@@ -192,7 +192,7 @@ it('a section linked to the previous one and unlinked again saves into a new par
   }
 })
 
-it('a section linked, unlinked and linked again saves no new part and drops its reference', async () => {
+it('a section linked, unlinked and linked again saves no new part, drops its reference and the part only it named', async () => {
   for (const slot of SLOTS) {
     const bytes = fourSections(slot)
     const before = await sectionParts(bytes, slot)
@@ -204,8 +204,9 @@ it('a section linked, unlinked and linked again saves no new part and drops its 
       for (const linkToPrevious of [true, false, true])
         expect(setHf(store, { ...req, linkToPrevious }), at).toBeNull()
       const out = await saveDocx(parsed, originalBlocks(parsed), hfSaveOptions(state()))
-      expect(partNames(out), at).toEqual(partNames(bytes))
       const saved = await sectionParts(out, slot)
+      const named = new Set(before.filter((_, i) => i !== si).map((part) => part!.path))
+      expect(partNames(out).sort(), at).toEqual([...named].sort())
       expect(saved[si], at).toBeNull()
       for (const other of [0, 1, 2, 3].filter((j) => j !== si))
         expect(saved[other], at).toEqual(before[other])
