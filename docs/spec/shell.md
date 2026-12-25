@@ -3133,6 +3133,8 @@ tab is recorded opens in a tab of its own`, also from Recent files). Where readi
       file whose length changes while it is read from Recent files, and for one whose reading fails.
       In all these cases Save asks before it replaces a file that differs from the copy. A network
       drive or a cloud folder that does not answer is given 3 s, then the stored copy opens too.
+      A package folder's drive that was silent once is asked nothing more in that opening (`a folder
+whose listing is asked for again opens from its copy without a second wait`).
       When the copy opens because the file could not be read (no answer, changed while it was read,
       a failed reading, a file that is gone), one notice names the file and says so, and that the
       file may be newer (`openedStoredCopy`; decision 2026-12-25): once per opening, and for the
