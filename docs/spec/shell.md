@@ -803,8 +803,14 @@ drawing and a playing GIF rest behind Home and play on in front`.
     (`onTitle`) no longer rename a tab the user named. A new document keeps its
     "Untitled …" against its editor's reports until the editor reports a real name
     (`onTitle(title, true)`, the `title` message's `named`: the user named the document
-    inside the editor). Tests: `an untitled tab takes a real name its editor reports and
-keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`).
+    inside the editor). A Design, Slides, Website & App or Video editor that opens a `.glad` file
+    does not report the name kept inside it, which can still be "Untitled design" after the first
+    save: the tab keeps its file's name, or the session's. A name given later, by the
+    assistant's `renameDocument` for example, is a real one, after a reload too. Tests:
+    `an untitled tab takes a real name its editor reports and
+keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`), `a design file keeps its tab
+named as the file, and a later rename in the editor reaches it`
+    (`packages/artboard/src/mount.test.ts`).
     The name is kept with the session.
     On disk (`platform.files.rename`):
     - a file with a handle is never renamed in place. `FileSystemFileHandle.move()` replaces a
@@ -5670,7 +5676,7 @@ to no ribbon tab, so it shows whatever tab is open, and no editor restyles it:
 quick access Save`, `apps/music/tests/mount.test.ts`; Design and Slides, whose bar also says
   "Unsaved changes" then: `a design the shell counts as unsaved opens with Save on, until it is
 saved`, `packages/artboard/src/mount.test.ts`; Audio: `Save is on for a sound the shell counts as unsaved, as
-  one restored after a reload`, `apps/audio/tests/project.test.ts`). Disabled buttons take the shared disabled
+one restored after a reload`, `apps/audio/tests/project.test.ts`). Disabled buttons take the shared disabled
   look (Disabled controls, above); enabled ones show the pointer;
 - the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
   shell to save (as File › Save does), Undo and Redo step the editor's own history;
