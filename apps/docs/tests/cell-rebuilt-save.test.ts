@@ -3,6 +3,7 @@
 // (docs-source-roundtrip.md, Writer hygiene).
 import { deleteColumn, mergeCells, CellSelection, deleteCellSelection } from '@tiptap/pm/tables'
 import {
+  deleteCells,
   splitCellsInto,
   insertRowsOrColumns,
   splitTableAtSelection,
@@ -192,6 +193,84 @@ it('a picture put into a table in a control keeps the control', async () => {
   expect((await file.save()).xml).toMatch(inControl)
   file.addRow()
   expect((await file.save()).xml).toMatch(inControl)
+})
+
+it('a picture deleted after a chart is the one that goes, in a row kept or written again', async () => {
+  const cell = p(run('Words') + CHART(inLine) + PICTURE)
+  for (const isRewritten of [false, true]) {
+    const file = await held(cell)
+    file.drop(file.at('docInlineImage')[0]!)
+    caret(file, 'Words')
+    if (isRewritten)
+      insertRowsOrColumns(1, 'right', 900)(file.editor.state, file.editor.view.dispatch)
+    expect(await holds(file)).toContain(`${p(run('Words') + CHART(inLine))}</w:tc>`)
+  }
+})
+
+const START = '<w:bookmarkStart w:id="7" w:name="over"/>'
+const END = '<w:bookmarkEnd w:id="7"/>'
+const row = (first: string) => `<w:tr><w:tc>${p(first)}</w:tc><w:tc>${p()}</w:tc></w:tr>`
+const rows = (...parts: string[]) =>
+  `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/><w:gridCol w:w="900"/></w:tblGrid>${parts.join('')}</w:tbl>`
+it.each([
+  ['ends', rows(row(START + run('One')) + END, row(run('Two')))],
+  ['starts', rows(row(run('One')) + START, row(run('Two') + END))],
+  [
+    'ends after a cell',
+    rows(row(START + run('One')).replace('</w:tc>', `</w:tc>${END}`), row(run('Two'))),
+  ],
+])('a bookmark that %s between rows keeps its place or goes whole', async (_, table) => {
+  for (const [way, words] of [
+    ['right', 'One'],
+    ['above', 'One'],
+    ['below', 'One'],
+    ['column', 'One'],
+  ] as const) {
+    const file = await edit(await buildDocx({ bodyXml: table + p(run('End')) }))
+    caret(file, words)
+    const command = way === 'column' ? deleteColumn : insertRowsOrColumns(1, way, 900)
+    command(file.editor.state, file.editor.view.dispatch)
+    const { xml } = await file.save()
+    const over = /<w:bookmarkStart[^>]*>(.*)<w:bookmarkEnd/s.exec(xml)?.[1]
+    if (way === 'column') expect(xml.match(/<w:bookmark/g)?.length ?? 0).not.toBe(1)
+    else expect(over).toContain(table.includes('</w:tr>' + START) ? 'Two' : 'One')
+  }
+})
+
+it('a deleted paragraph that starts a bookmark takes its end in a later one along', async () => {
+  const file = await held(p(START + run('First')) + p(END + run('Second')))
+  const at = caret(file, 'First') - 1
+  file.editor.view.dispatch(file.editor.state.tr.delete(at, at + 'First'.length + 2))
+  const xml = await holds(file)
+  const [start, end] = [xml.indexOf(START), xml.indexOf(END)]
+  expect(end < 0 ? start : Math.sign(end - start)).toBe(end < 0 ? -1 : 1)
+})
+
+it('an empty cell made of another one does not bring back what was deleted with that', async () => {
+  const chart = (text: string) => p(run(text) + CHART(inLine))
+  const columns = await edit(await buildDocx({ bodyXml: table(chart('One'), p()) + p(run('End')) }))
+  caret(columns, 'One')
+  splitCellsInto(1, 2, false)(columns.editor.state, columns.editor.view.dispatch)
+  caret(columns, 'One')
+  deleteColumn(columns.editor.state, columns.editor.view.dispatch)
+  expect((await columns.save()).xml).not.toContain('c:chart')
+
+  const up = await edit(
+    await buildDocx({ bodyXml: rows(row(run('One')), row(run('Two') + CHART(inLine))) + p() }),
+  )
+  caret(up, 'Two')
+  deleteCells('shiftUp')(up.editor.state, up.editor.view.dispatch)
+  expect((await up.save()).xml).not.toContain('c:chart')
+})
+
+it('Delete Cells, shift up, moves the text boxes with their text', async () => {
+  const cells = ['One', 'Two', 'Three'].map((text) => run(text) + box(`${text} boxed`))
+  const file = await edit(await buildDocx({ bodyXml: rows(...cells.map(row)) + p() }))
+  caret(file, 'One')
+  deleteCells('shiftUp')(file.editor.state, file.editor.view.dispatch)
+  const { xml } = await file.save()
+  expect(xml).not.toContain('One')
+  for (const cell of cells.slice(1)) expect(xml).toContain(`<w:tc>${p(cell)}</w:tc>`.slice(6))
 })
 
 it('typing beside a nested table keeps it and the text boxes of the cell', async () => {

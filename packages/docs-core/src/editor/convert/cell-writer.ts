@@ -123,7 +123,7 @@ export function cellWriter(
       const from = Number(row.attrs?.rowSource ?? Number.NaN)
       const to = from + (isMerged ? Math.max(...cells.map((cell) => spanOf(cell, 'rowspan'))) : 1)
       const gone =
-        isMerged || held.includes(undefined)
+        isMerged || cells.some((cell, i) => !held[i] && cell.attrs?.cellPlace !== '')
           ? [...openedCells(table)].flatMap(([place, cell]) => {
               const at = Number(String(place).split('.')[1])
               return at >= from && at < to && !holderOf(place) ? [cell] : []

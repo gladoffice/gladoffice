@@ -338,21 +338,26 @@ it('Delete Table of the menu of a nested table deletes that table, never the one
     (node, pos) => void (node.type.name === 'docNestedTable' && (at = pos)),
   )
   editor.commands.setTextSelection(4)
-  const parts = (menu: string, nestedTable?: number) =>
+  const items = (nestedTable?: number) =>
     contextMenuItems(
       { editor, menu: { x: 0, y: 0, nestedTable } } as Parameters<typeof contextMenuItems>[0],
       'en',
       true,
-    ).find(({ id }) => id === menu)!.children!
+    )
+  const parts = (menu: string, nestedTable?: number) =>
+    items(nestedTable).find(({ id }) => id === menu)!.children!
   const item = (nestedTable?: number) =>
     parts('tableDelete', nestedTable).find(({ id }) => id === 'deleteTable')!
-  // rows, columns and cells: the commands know those of the table round it alone
+  // the commands know the table round it alone
   const others = (nestedTable?: number) =>
-    ['tableDelete', 'tableInsert']
+    ['tableDelete', 'tableInsert', 'tableDistribute', 'tableAlign', 'tableTextDir', 'tableAutoFit']
       .flatMap((menu) => parts(menu, nestedTable))
+      .concat(items(nestedTable).filter(({ id }) => /^(?:mergeCells|split)/.test(id)))
       .filter(({ id }) => id !== 'deleteTable')
   expect(others(at).every(({ disabled }) => disabled)).toBe(true)
-  expect(others().some(({ disabled }) => disabled)).toBe(false)
+  // a caret in the only row of one cell: nothing to merge, no table to split off
+  const off = others().filter(({ disabled }) => disabled)
+  expect(off.map(({ id }) => id)).toEqual(['mergeCells', 'splitTable'])
   // a table inside the nested one has no place of its own in the document
   expect(item(-1).disabled).toBe(true)
   await item(at).run!()

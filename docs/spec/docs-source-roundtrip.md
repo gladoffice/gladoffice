@@ -456,6 +456,15 @@ engine.
   - `a picture put into a cell keeps what that cell and the others hold`
   - `a picture put into a table in a control keeps the control`: the control around the table, also with a row added
   - `typing beside a nested table keeps it and the text boxes of the cell`
+  - `an empty cell made of another one does not bring back what was deleted with that`: a place
+    belongs to one cell; one made empty by a split or a shift has none
+  - `Delete Cells, shift up, moves the text boxes with their text`: a row is patched in place only
+    while its cells are those it was opened with
+  - `a picture deleted after a chart is the one that goes, in a row kept or written again`: drawings
+    are told apart by what they show and their number, not by their order
+  - `random table <seed>` (`cell-random-save.test.ts`): random tables under random table commands
+  - a bookmark end between the rows or cells of a table written again stays by the same row: `a
+bookmark that ends between rows keeps its place or goes whole`, and starts, and after a cell
   - `Enter and a deleted paragraph beside a nested table keep the order`
   - `a paragraph put between a nested table and the text after it stays there`: such a cell is generated
     A nested table in a generated row is still written from the bytes at its `place`, with the cells
@@ -515,8 +524,9 @@ direction` (`edited-paragraph.test.ts`). Limit: a cell paragraph given such a st
   the paragraph is written there with a new id (found by the real-file round trip,
   `tools/roundtrip`, 2026-12-04). Limits until Beta's strict writer keeps markers in place: a
   bookmark over part of a rewritten paragraph covers the whole paragraph (a `REF` to it shows
-  the paragraph); a bookmark removed from the paragraph it starts in keeps its end in a later
-  paragraph; the paragraphs of a content control are not covered. A bookmark added in a table
+  the paragraph); a bookmark whose start went loses its end in a later paragraph too, and one
+  whose end went ends where it starts (`a deleted paragraph that starts a bookmark takes its end in a
+later one along`, `cell-rebuilt-save.test.ts`); the paragraphs of a content control are not covered. A bookmark added in a table
   cell is saved there, a row written again keeps its bookmarks with new ids, and a reply to a
   comment in a cell takes the comment's own range. Acceptance (`apps/docs/tests/bookmark-roundtrip.test.ts`):
   - `typing into a paragraph keeps the bookmark around its text`

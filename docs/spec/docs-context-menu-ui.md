@@ -106,7 +106,6 @@ Acceptance criteria:
 - `Svelte context menu closes once and releases editor and window listeners`
 - `Docs context menu table actions preserve selection and undo`
 - `Delete Table of the menu of a nested table deletes that table, never the one round it`
-  (`apps/docs/tests/nested-table-edit.test.ts`); off in a table inside the nested one. Its rows,
-  columns and cells are neither inserted nor deleted from the menu, as those commands act on the
-  table round it
+  (`apps/docs/tests/nested-table-edit.test.ts`); off in a table inside the nested one. Every other
+  table command of the menu but Select is off in a nested table, as those act on the table round it
 - `Docs context menu keyboard routes field editing and safe links`

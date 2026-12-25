@@ -251,13 +251,25 @@ export function cellControls(tableXml: string): number[] {
   return counts
 }
 
+/** the cells of `row` are still those of the opened row `source`, in their order */
+const hasItsCells = (row: PmNode, source: number): boolean => {
+  let last = -1
+  return (row.content ?? []).every(({ attrs }) => {
+    if (attrs?.cellPlace === undefined) return true
+    const [, from, column] = String(attrs.cellPlace).split('.').map(Number)
+    const isNext = from === source && column! > last
+    last = column!
+    return isNext
+  })
+}
+
 /** those of `rowSources` whose changes the cell patch can write */
 export function patchableRows(table: PmNode): Array<number | null> {
   const signatures = (table.attrs?.originalRows as string[] | null | undefined) ?? []
   const was = readFormatting(table.attrs?.originalFormatting)
   return rowSources(table).map((source, i) => {
-    if (source === null) return null
     const row = table.content![i]!
+    if (source === null || !hasItsCells(row, source)) return null
     return rowSignature(row, rowFormatting(row, was[source])) === signatures[source] ? source : null
   })
 }

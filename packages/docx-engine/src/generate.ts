@@ -60,7 +60,7 @@ import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
 import { besideNested, cellsOf, nestedSegments, strayEnds } from './glad/nested-tables'
-import { keptRows, rowMarks, trPrChangeOf } from './glad/rows'
+import { keptRows, rowMarks, trPrChangeOf, withBookmarksBetween } from './glad/rows'
 import { codeIn, withBookmarkEnds, withMarkupRuns } from './glad/run-markup'
 import { boxContent, boxOrdinals, boxParagraphs } from './glad/textbox-text'
 import { firstElement } from './glad/values'
@@ -3158,7 +3158,12 @@ export function generateTableModelXml(
   ctx?: Pick<GenerateContext, 'allocateBookmarkId'>,
 ): string {
   const xml = tableModelXml(model, originalTableXml, ctx)
-  return originalTableXml ? restoreTablePermMarkers(originalTableXml, xml) : xml
+  if (!originalTableXml) return xml
+  return withBookmarksBetween(
+    restoreTablePermMarkers(originalTableXml, xml),
+    originalTableXml,
+    model.keepRows,
+  )
 }
 
 const PERM_MARKER_RE = /<w:perm(?:Start|End)\b[^>]*?\/>/g

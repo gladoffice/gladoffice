@@ -386,7 +386,10 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         const structurallyUnchanged =
           node.attrs?.originalStructure === tableStructureSignature(node)
         const was = node.attrs?.originalFormatting
-        const looksAsRead = structurallyUnchanged && was === tableFormattingSignature(node, was)
+        const looksAsRead =
+          structurallyUnchanged &&
+          was === tableFormattingSignature(node, was) &&
+          patchableRows(node).every((row, r) => row === r)
         // edits patch the bare table; a revision it still has is written on it again
         const revisionCleared =
           !!original.blockRevision && original.blockRevision.kind !== revision?.kind

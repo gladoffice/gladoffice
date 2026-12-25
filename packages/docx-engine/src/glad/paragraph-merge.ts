@@ -273,9 +273,25 @@ function strayParts(items: readonly Item[]): Item[] {
   })
 }
 
+/** each piece of the original with what the writer made of it: a drawing by its kind, as a chart is
+ * not in the editor's model, and by its number where the writer kept those */
+function readPairs(own: readonly Item[], was: readonly Item[]) {
+  const nameOf = ({ key, xml }: Item, re: RegExp) =>
+    /^(?:w:drawing|mc:AlternateContent)$/.test(key) ? `${key} ${re.exec(xml)?.[0]}` : key
+  const kind = (item: Item) => nameOf(item, /<a:graphicData\b[^>]*/)
+  const number = (item: Item) =>
+    kind(item) + nameOf(item, /<wp:docPr\b[^>]*?\bid="[^"]*"/).replace(/^.*\s/, ' ')
+  const numbers = new Set(own.map(number))
+  return pairs(
+    keyed(own),
+    keyed(was),
+    was.every((item) => numbers.has(number(item))) ? number : kind,
+  )
+}
+
 /** each piece of the original by the one the writer made of it; null when they cannot be told */
 function reading(inner: string, own: readonly Item[], was: readonly Item[]) {
-  const wasOf = pairs(keyed(own), keyed(was), kindOf)
+  const wasOf = readPairs(own, was)
   const read = new Set(wasOf.values())
   const told =
     written(own) === inner &&
@@ -321,7 +337,7 @@ export function overParagraph(
   const [, pPr, isInner] = partsOf(now)
   const [own, was, is] = [itemsOf(inner), itemsOf(partsOf(opened ?? now)[2]), itemsOf(isInner)]
   const [wasMarks, isMarks] = [marksOf(was), marksOf(is)]
-  const wasOf = pairs(keyed(own), keyed(was), kindOf)
+  const wasOf = readPairs(own, was)
   const read = new Set(wasOf.values())
   const seen = objects(was).every((item) => read.has(item))
   const stray = new Set(strayParts(own))

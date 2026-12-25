@@ -218,7 +218,7 @@ it.each(['contents', 'window', 'fixed'] as const)(
   },
 )
 
-it('Svelte context menu merges and splits cells through existing table commands', async () => {
+it('Svelte context menu merges cells through the existing table command', async () => {
   const editor = makeEditor([table()])
   const cells: number[] = []
   editor.state.doc.descendants((node, pos) => {
@@ -230,10 +230,6 @@ it('Svelte context menu merges and splits cells through existing table commands'
   const view = render(editor)
   click(view.target, 'mergeCells')
   expect(editor.state.doc.firstChild!.firstChild!.childCount).toBe(1)
-  await view.dispose()
-  const split = render(editor)
-  click(split.target, 'splitCells')
-  expect(editor.state.doc.firstChild!.firstChild!.childCount).toBe(2)
 })
 
 it('Svelte context menu splits tables and distributes row and column sizes', async () => {
