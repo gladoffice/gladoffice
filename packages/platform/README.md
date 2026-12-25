@@ -46,6 +46,9 @@ document's language, else the Region's, Gregorian, with Latin digits (docs/spec/
 `./wall-time` (`wallTime`, `wordNow`, `wordDate`) is for times a file keeps without their zone:
 Word's `w:date`, a ZIP entry's date (docs/spec/docs-review-ui.md, docs/spec/viewers.md).
 
+`./text-direction` (`firstStrongDir`, `RTL_CHAR`) is which letters are written right to left, for
+every editor and engine (docs/spec/docs-direction-controls-ui.md, Runs by script).
+
 `./json-lines` (`formatJsonLines`) writes JSON laid out for git's line diffs: keys in a fixed
 order, a small object on one line, a larger one a field per line, chosen lists always an item
 per line. The SVG editor's saved file uses it (docs/spec/svg-editor.md, Git-friendly layout).
