@@ -75,8 +75,8 @@ describe('protected field and formula editing', () => {
     const parsed = await parseDocx(
       await buildDocx({
         bodyXml:
-          `<w:p>${text('Dear ')}${mark('begin')}<w:r><w:instrText> MERGEFIELD Name </w:instrText></w:r>` +
-          `${mark('separate')}${text('Ann', '<w:rPr><w:b/></w:rPr>')}${mark('end')}${text(', hello')}</w:p>`,
+          `<w:p>${text('Table ')}${mark('begin')}<w:r><w:instrText> SEQ Table </w:instrText></w:r>` +
+          `${mark('separate')}${text('2', '<w:rPr><w:b/></w:rPr>')}${mark('end')}${text('. Headcount')}</w:p>`,
       }),
     )
     const element = document.body.appendChild(document.createElement('div'))
@@ -87,7 +87,7 @@ describe('protected field and formula editing', () => {
     })
     try {
       const field = editor.view.dom.querySelector<HTMLElement>('.doc-field-text')!
-      const bold = [...field.querySelectorAll('span')].find((span) => span.textContent === 'Ann')!
+      const bold = [...field.querySelectorAll('span')].find((span) => span.textContent === '2')!
       bold.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
       bold.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, button: 0 }))
       expect(field.getAttribute('contenteditable')).toBe('true')

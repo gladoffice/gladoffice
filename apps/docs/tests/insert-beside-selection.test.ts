@@ -108,7 +108,10 @@ describe('a picture inserted in a table cell', () => {
     placePicture(editor, (await picture(400, 200))!)
     expect(blocks()).toEqual(['Before', 'table c1c2c3c4', 'After'])
     const { xml, media } = await saved(parsed)
-    expect(media).toHaveLength(1)
+    // image1 is a part of the opened file that nothing in it shows, so it stays; the inserted
+    // picture is there once, named by its bytes
+    const parts = ['word/media/image1.png', 'word/media/image-497790947d46.png']
+    expect(media).toEqual(parts)
     expect(xml.match(/<w:tbl>/g)).toHaveLength(1)
     const [, second] = xml.split('c2</w:t>')
     expect(second!.slice(0, second!.indexOf('</w:tc>'))).toContain('<w:drawing>')
@@ -124,7 +127,7 @@ describe('a picture inserted in a table cell', () => {
     editor.view.dispatch(setPictureAttrs(editor.state.tr, from - 1, node, size))
     const resized = await saved(parsed)
     expect(resized.xml).toContain(`<wp:extent cx="${50 * 9525}" cy="${25 * 9525}"/>`)
-    expect(resized.media).toHaveLength(1)
+    expect(resized.media).toEqual(parts)
     // the caret goes on after it, in the cell
     editor.commands.setTextSelection(from)
     editor.commands.insertContent('!')
