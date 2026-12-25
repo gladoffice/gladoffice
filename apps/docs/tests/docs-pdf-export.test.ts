@@ -5,7 +5,8 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
-import { setModuleLang, t } from '@gladoffice/docs-core/i18n/locale'
+import { getLang, setModuleLang, t } from '@gladoffice/docs-core/i18n/locale'
+import { openErrorText } from '@gladoffice/ui/open-errors'
 import {
   exportFile,
   exportImages,
@@ -804,6 +805,7 @@ describe('Docs PDF equations', () => {
 const rendering = vi.hoisted(() => ({
   render: vi.fn<(pages: HTMLElement[], isCurrent: () => boolean) => Promise<Uint8Array>>(),
   substituted: [] as string[],
+  pictureTexts: [] as string[],
 }))
 vi.mock('../src/web/pdf-export/render', () => ({
   renderSheets: async (
@@ -814,7 +816,7 @@ vi.mock('../src/web/pdf-export/render', () => ({
   ) => {
     const bytes = await rendering.render(pages, isCurrent)
     pages.forEach((_, index) => onPage?.(index + 1, pages.length))
-    return { bytes, substituted: rendering.substituted }
+    return { bytes, substituted: rendering.substituted, pictureTexts: rendering.pictureTexts }
   },
 }))
 const pdfjs = vi.hoisted(() => ({ pages: 3 }))
@@ -855,6 +857,7 @@ function setup(fileName = 'Quarterly Report.docx') {
   })
   rendering.render.mockReset()
   rendering.substituted = []
+  rendering.pictureTexts = []
   rendering.render.mockImplementation(async (pages, isCurrent) => {
     expect(isCurrent()).toBe(true)
     const pdf = await PDFDocument.create()
@@ -902,6 +905,15 @@ describe('Docs PDF export', () => {
       t('appExportedPdf', { path: 'Quarterly Report.pdf' }),
     )
     expect(saved).not.toHaveBeenCalled()
+  })
+
+  it('Export PDF says which words are in the page picture only', async () => {
+    const ui = setup()
+    rendering.pictureTexts = ['0', 'North', 'North']
+    expect(await exportPdf(ui.ctx)).toBe(true)
+    expect(ui.ctx.setStatus).toHaveBeenLastCalledWith(
+      `${t('appExportedPdf', { path: 'Quarterly Report.pdf' })} ${await openErrorText(getLang(), 'textInPdfPicture', { texts: '"North", "0"' })}`,
+    )
   })
 
   it('Docs PDF export returns cancellation without fallback', async () => {

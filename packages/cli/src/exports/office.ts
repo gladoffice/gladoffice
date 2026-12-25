@@ -62,7 +62,7 @@ export interface OfficePdf {
   bytes: Uint8Array
   /** the alerts the editor showed while opening or exporting */
   notes: string[]
-  /** a document's texts that are in the page pictures only */
+  /** the texts that are in the page pictures only */
   pictureTexts?: string[]
   /** a workbook's: the sheets printed, in order */
   sheets?: string[]
@@ -114,7 +114,7 @@ export async function officePdf(
   let at = 0
   const parts = made.parts.map((length) => bytes.subarray(at, (at += length)))
   const { joinPdfs } = await import('@gladoffice/pdf-text')
-  return { bytes: await joinPdfs(parts), notes, sheets: made.printed ?? [] }
+  return { bytes: await joinPdfs(parts), notes, pictureTexts, sheets: made.printed ?? [] }
 }
 
 /**

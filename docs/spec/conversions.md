@@ -2042,13 +2042,19 @@ The PowerPoint-to-PDF route reports whether the output has selectable text.
 `detail.text_layer: false` identifies picture-only exports, and
 `detail.text_in_picture` lists the fonts whose unavailable font data kept
 their text in the picture. `text_layer: true` says that some text is selectable, not all:
-the warning `text_in_picture` (a design, a deck or a Word file to PDF) names the texts that show on a page and are in its picture only, where
+the warning `text_in_picture` (a design, a deck, a Word file or a workbook to PDF) names the texts that show on a page and are in its picture only, where
 search and copy do not find them: a chart's words, table cells in a font the renderer has no
 file of, turned text, a line with letters no embedded face has (Arabic, Hebrew, Hindi or Thai
 in a Word file), the words of an SVG picture (an imported deck's 3-D or stacked line chart is
 one). `pictureTexts` (`@gladoffice/pdf-text`) reads them off the laid-out page, so
 nothing is listed by kind; a text wholly under another shape is named too. The texts are given
-once each, the first five, words before numbers. Acceptance:
+once each, the first five, words before numbers (`pictureTextSample`). A workbook's PDF says it too.
+The app's own Export PDF in Docs, Sheets and Slides says the same after "Exported", in one text for
+all three (`pictureNotice`, `textInPdfPicture` in `@gladoffice/ui/open-errors`). Acceptance:
+`Export PDF says which words are in the page picture only` (`apps/docs/tests/docs-pdf-export.test.ts`,
+`apps/sheets/tests/ribbon-layout-page-setup.test.ts`), `a PDF says which words are in the page picture
+only` (`packages/artboard/src/components/dialogs/ExportDialog.test.ts`), `the texts of every sheet in
+its page pictures only come back too` (`packages/cli/tests/office-page-run.test.ts`),
 `lists the words that show and are in the page picture only`, `lists the words of an SVG
 picture that shows` (`packages/pdf-text/tests/undrawn.test.ts`), `names the texts search does
 not find, each once, the first five`, `names words before the numbers of an axis`

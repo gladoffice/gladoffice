@@ -54,6 +54,13 @@ describe('office page', () => {
     })
   })
 
+  it('the texts of every sheet in its page pictures only come back too', async () => {
+    staleAnswers = 0
+    expect(await run({ name: 'b.xlsx', waitMs: 10_000, sheets: ['A', 'B'] })).toMatchObject({
+      pictureTexts: ['สวัสดี', 'สวัสดี'],
+    })
+  })
+
   it('an editor still opening is asked again within 100 ms', async () => {
     staleAnswers = 3
     vi.useFakeTimers({ toFake: ['setTimeout'] })

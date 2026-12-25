@@ -641,11 +641,12 @@ export async function createSheetsBridge(
     exportPdf: async (request: WorkbookExportPdfRequest) => {
       context.onBusy?.(t('appPdfRendering'))
       try {
-        const { bytes, substituted } = await renderPdf(request)
+        const { bytes, substituted, pictureTexts } = await renderPdf(request)
         return (await saveExport(request.fileName, bytes, 'application/pdf'))
           ? {
               canceled: false as const,
               path: request.fileName,
+              pictureTexts,
               ...(substituted.length ? { substitutedFonts: substituted } : {}),
             }
           : { canceled: true as const }

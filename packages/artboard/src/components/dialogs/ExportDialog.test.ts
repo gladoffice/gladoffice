@@ -43,8 +43,12 @@ vi.mock('../../export/dialog-exports', async (original) => ({
   },
 }))
 vi.mock('../../export/pdf', () => ({
-  exportPdf: async (doc: ArtboardDocument, o: { pageIndexes?: number[] }) => {
+  exportPdf: async (
+    doc: ArtboardDocument,
+    o: { pageIndexes?: number[]; onPictureTexts?: (texts: string[]) => void },
+  ) => {
     handed.push(['pdf', ids(doc), o.pageIndexes])
+    o.onPictureTexts?.(['0', 'North'])
     return new Blob()
   },
 }))
@@ -181,6 +185,19 @@ it('closing the dialog while a video exports does not cancel it', async () => {
   expect(running.signal?.aborted).toBe(true)
   // and says so
   await vi.waitFor(() => expect(lastToast()?.text).toBe('Export cancelled'))
+})
+
+it('a PDF says which words are in the page picture only', async () => {
+  fontsLoaded()
+  await openOn(undefined)
+  await fireEvent.click(document.querySelector('[data-export-format="pdf"]')!)
+  await tick()
+  await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
+  await vi.waitFor(() =>
+    expect(lastToast()?.text).toBe(
+      'Exported. Search and copy do not find this text in the PDF, as it is part of the page image: "North", "0"',
+    ),
+  )
 })
 
 it('HyperFrames and Remotion sit under For developers at the end of the formats', async () => {
