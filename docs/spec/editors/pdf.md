@@ -175,7 +175,8 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       the document. From there to its end, given up or failed too, the editor is `inert` under
       the overlay, whose Cancel is outside it, and then the focus goes back where it was. So no
       text comes in the middle, and a text's page and index are those it was typed at. The pages
-      do not scroll meanwhile, as the overlay covers them.
+      do not scroll meanwhile, as the overlay covers them. The overlay shows from the moment the
+      operation is asked for, as the text it waits for can take the 60 s of a silent worker (below).
     - The commit of a typed text leaves the editor open and shows no overlay, as tabbing through a
       form must stay quick and the press that left the text must arrive. Texts are put in one
       after the other and are never refused: one left under the overlay of a print or an export
@@ -273,7 +274,8 @@ click that left a text goes into its field, not into another file`, `a print, an
 asked for while a typed text goes in has it`, `Save from a field, then Undo pressed on the page,
 leaves the focus out of the field`, `an operation refused while another runs takes no focus from
 it`, `a refused value shows its message and the operation goes on without it`, `a bookmark renamed
-while a page is deleted`, `a bookmark renamed by the click that adds another keeps its new name`
+while a page is deleted`, `a bookmark renamed by the click that adds another keeps its new name`,
+    `an Undo that waits for a typed text shows the overlay until it is through`
     (`tests/app/typed-while-busy.test.ts`); `a page operation and Undo first take the text being
 typed, and give the input and the focus back` (`e2e/web/pdf-forms.spec.ts`); `PDF: an edit made while a save is finished is a later
 revision, and the save still holds` (`tests/app/pdf-host-lifecycle.test.ts`).

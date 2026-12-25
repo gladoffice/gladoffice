@@ -9,6 +9,7 @@ import type { EditorContext } from '@gladoffice/platform';
 import { cleanupSvelte, renderSvelte } from './svelte-render';
 import { command } from './helpers/commands';
 import { numberedPages } from '../engine/helpers/page-tools';
+import Busy from '@/app/components/Busy.svelte';
 import PageNumbersDialog from '@/app/components/dialogs/PageNumbersDialog.svelte';
 import BookmarksPanel from '@/app/components/panels/BookmarksPanel.svelte';
 import { annotationActions, pageAnnotations } from '@/app/annotations/annotationActions';
@@ -160,6 +161,27 @@ it('a page background put in while a text is typed keeps both', async () => {
   expect(await decorationActions.background({ color, opacity: 1, pages: [0] })).toBe(true);
   expect(await committed).toBe(true);
   expect(typedOn(now(), 1).fields).toEqual([['name', 'x', '']]);
+});
+
+it('an Undo that waits for a typed text shows the overlay until it is through', async () => {
+  await mountForm();
+  renderSvelte(Busy, {});
+  const shown = () => (flushSync(), document.querySelector('[data-testid="busy"]') !== null);
+  // a save that no worker finishes: the page waits a minute for it
+  let answer!: () => void;
+  const silent = new Promise<void>((resolve) => (answer = resolve));
+  const commit = commitTyped(() =>
+    runDocumentOp('typing', (doc) => silent.then(() => rotatePages(doc, [0], 1)), { typing: true }),
+  );
+  await tasks();
+  // the commit alone shows nothing
+  expect(shown()).toBe(false);
+  const undone = undoEditorOp();
+  await tasks();
+  expect(shown()).toBe(true);
+  answer();
+  expect(await Promise.all([commit, undone])).toEqual([true, true]);
+  expect(shown()).toBe(false);
 });
 
 it('Undo pressed twice over a text being typed takes the text back, then the step before it', async () => {
