@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { OfficeFile, Platform } from '@gladoffice/platform'
 
 const f = vi.hoisted(() => ({
-  notify: vi.fn(),
+  notify: vi.fn<(message: () => string, ...rest: unknown[]) => void>(),
   ask: vi.fn(),
   record: vi.fn(),
   platform: {} as Record<string, unknown>,
@@ -28,7 +28,10 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askSaveFormat: vi.fn(),
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {}, settingsClosed: vi.fn() }))
-vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/i18n/runtime.svelte', () => ({
+  t: (key: string, params?: { names?: string }) => (params?.names ? `${key} ${params.names}` : key),
+  currentLang: () => 'en',
+}))
 vi.mock('../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
@@ -48,6 +51,7 @@ import {
 type Shell = typeof import('../src/lib/workspace.svelte')
 type Tab = import('../src/lib/workspace.svelte').Tab
 const bytesOf = (value: string) => new Uint8Array(new TextEncoder().encode(value))
+const said = () => f.notify.mock.calls.map(([message]) => message())
 const textOf = (file: OfficeFile | undefined) => file && new TextDecoder().decode(file.bytes)
 
 let disk: Record<string, string>
@@ -357,7 +361,46 @@ it('files on a drive that does not answer are waited for together, and open as l
     ['c', true],
   ])
   expect(textOf(shell.workspace.tabs[2]!.copy?.file)).toBe('mine')
+  // one notice for the restored work and the copies
+  expect(said()).toEqual(['restored openedStoredCopy a.txt, b.txt'])
 }, 30_000)
+
+it('a stored copy opened for a file that could not be read says so once, and no other does', async () => {
+  let tab = await pick()
+  const { id } = tab.file!
+  const recent = () => shell.openRecent({ id, name: 'report.txt' })
+  const failing = vi.fn(async () => {
+    throw new DOMException('changed', 'NotReadableError')
+  })
+  const stored = (extra: object) =>
+    storage.write([
+      {
+        store: 'handles',
+        key: id,
+        value: { id, handle: { ...handleOf('report.txt'), getFile: failing, ...extra } },
+      },
+    ])
+  await stored({})
+  await start()
+  await recent()
+  expect(textOf(shell.workspace.tabs[0]!.file)).toBe('monday')
+  expect(said()).toEqual(['openedStoredCopy report.txt'])
+  // its tab is only shown
+  await recent()
+  expect(f.notify).toHaveBeenCalledTimes(1)
+  f.notify.mockClear()
+  tab = await restart(shell.workspace.tabs[0]!)
+  expect(textOf(tab.file)).toBe('monday')
+  expect(said()).toEqual(['openedStoredCopy report.txt'])
+  f.notify.mockClear()
+  // the browser would ask first, as after every reload
+  await stored({ queryPermission: async () => 'prompt' })
+  await restart(tab)
+  await start()
+  await recent()
+  expect(shell.workspace.tabs).toHaveLength(1)
+  expect(f.notify).not.toHaveBeenCalled()
+})
 
 it('a package folder with CRLF line ends, saved here and opened again, keeps its tab', async () => {
   const zip = (body: string) =>

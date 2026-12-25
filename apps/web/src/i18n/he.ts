@@ -333,6 +333,8 @@ export default {
   restoreTabsFailed: 'לא ניתן לשחזר את הכרטיסיות הפתוחות: {error}',
   tabsNotReopened:
     'לא נפתחו מחדש: {names}. אפשר לפתוח מתוך ״קבצים אחרונים״; ייתכן שהדפדפן יבקש הרשאה.',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady: 'גרסה חדשה של GladOffice זמינה. יש לטעון מחדש כדי להשתמש בה.',
   newVersionReload: 'גרסה חדשה של GladOffice זמינה. יש לטעון מחדש כדי להמשיך.',
   reload: 'טעינה מחדש',

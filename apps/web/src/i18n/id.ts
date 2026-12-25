@@ -343,6 +343,8 @@ export default {
   restoreTabsFailed: 'Tab yang terbuka tidak dapat dipulihkan: {error}',
   tabsNotReopened:
     'Tidak dibuka kembali: {names}. Buka dari “File terbaru”; browser mungkin meminta izin.',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady: 'Versi baru GladOffice tersedia. Muat ulang untuk menggunakannya.',
   newVersionReload: 'Versi baru GladOffice tersedia. Muat ulang untuk melanjutkan.',
   reload: 'Muat ulang',

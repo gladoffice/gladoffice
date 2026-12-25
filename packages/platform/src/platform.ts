@@ -231,6 +231,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
    * them is the file before. An id is the file its tab has (docs/spec/shell.md, Saving).
    */
   const savedElsewhere = new Set<string>()
+  /** the copies given for a file that could not be read (docs/spec/shell.md, Saving) */
+  const unreadCopies = new WeakSet<OfficeFile>()
   const recents = recentFiles(storage)
 
   async function visible<T>(operation: string, fn: () => Promise<T>): Promise<T> {
@@ -704,7 +706,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
 
   /**
    * The file on disk where another program changed it since its copy was stored, and it may be
-   * read without asking: the copy follows it.
+   * read without asking: the copy follows it. `unread`: reading was allowed, but failed.
    */
   async function changedFile(
     id: string,
@@ -712,7 +714,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     quick: boolean,
     ask: boolean,
     signal?: AbortSignal,
-  ): Promise<OfficeFile | undefined> {
+  ): Promise<OfficeFile | 'unread' | undefined> {
     const live = handles.get(id)
     const stored = savedElsewhere.has(id)
       ? live && { id, handle: live }
@@ -723,7 +725,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // moved, deleted or emptied since (a save picker empties its file): the copy is what there is
     const read = ask ? readAnswering(stored.handle, id, signal) : readHandle(stored.handle, id)
     const file = await (quick && !ask ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
-    if (!file?.bytes.length || (await sameFileContent(file, copy))) return undefined
+    if (!file) return 'unread'
+    if (!file.bytes.length || (await sameFileContent(file, copy))) return undefined
     if (signal?.aborted || handles.get(id) !== live) return undefined
     await keepOpened([{ file, handle: stored }])
     handles.set(id, stored.handle)
@@ -749,7 +752,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
     if (entry) {
       const changed = disk ? await changedFile(id, entry.file, quick, ask, signal) : undefined
-      if (changed) return changed
+      if (changed && changed !== 'unread') return changed
       if (signal?.aborted) return undefined
       // another opening or a save has set the file's handle meanwhile: `entry` may be out of date
       if (disk && handles.get(id) !== live) return storedFile(id, options)
@@ -757,7 +760,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       if (own !== false && handles.get(id) === live) handles.set(id, own)
       await recents.correct(entry)
       if (ask && !signal?.aborted) await recents.opened(id, now())
-      return officeFile(entry.file)
+      const copy = officeFile(entry.file)
+      if (changed) unreadCopies.add(copy)
+      return copy
     }
     const handle = (await storage.get<StoredHandle>('handles', id))?.handle
     if (!handle) return undefined
@@ -892,6 +897,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       get: (id, getOptions) => visible('Read file', () => storedFile(id, getOptions)),
       recent: (soFar) => visible('Read recent files', () => recents.list(soFar)),
       notKept: (id) => unkept.get(id),
+      isUnreadCopy: (file) => unreadCopies.has(file),
       limitCopies: (bytes, inUse) =>
         visible('Keep a copy', () => recents.limit(bytes, inUse, onDisk)),
       forget: (ids) =>

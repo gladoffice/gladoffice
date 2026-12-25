@@ -3113,9 +3113,16 @@ tab is recorded opens in a tab of its own`, also from Recent files). Where readi
       check above protects the file. So it does for a file that is gone or was emptied (a save
       picker empties the file it is given): the copy may be the only one left. So it does, too, for a
       file whose length changes while it is read from Recent files, and for one whose reading fails.
-      In all these cases the copy opens without a message, and Save asks before it replaces a file
-      that differs from it. A network drive or
-      a cloud folder that does not answer is given 3 s, then the stored copy opens too. A file
+      In all these cases Save asks before it replaces a file that differs from the copy. A network
+      drive or a cloud folder that does not answer is given 3 s, then the stored copy opens too.
+      When the copy opens because the file could not be read (no answer, changed while it was read,
+      a failed reading, a file that is gone), one notice names the file and says so, and that the
+      file may be newer (`openedStoredCopy`; decision 2026-12-25): once per opening, and for the
+      tabs of the last session one with all the names, in the notice about restored work if there
+      is one. There is none where reading would ask for permission (every reload would say it), for
+      a file that was emptied (it was read), where a tab that is already open is only shown, or
+      where unsaved work comes back. It gives no time: the stored one is that of the last opening
+      or save, whichever came later. A file
       the person opens from Recent files is read as it comes, and the 3 s count from the last part
       that came (in the desktop app, parts of 1 MB), so a large one on a slow drive that does answer
       opens as it is on disk, however long it takes. After 1 s a notice says that it is opening, with
@@ -3130,7 +3137,8 @@ tab is recorded opens in a tab of its own`, also from Recent files). Where readi
       look, the tab shows as it is (`a file opened again shows its tab when storage refuses the
 look for a change`).
     - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package
-folder changed on disk`, `on a slow drive, opened from Recent files`), `a slow recent file says
+folder changed on disk`, `on a slow drive, opened from Recent files`, `tells a copy opened for a file
+that could not be read from any other`), `a slow recent file says
 that it is opening, and can be given up or left to open` (`apps/web/tests/recent-open.test.ts`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
 file changed on disk answers Replace, Save As or nothing`
       (`apps/web/tests/components/dialog-frame.test.ts`), `e2e/web/disk-changes.spec.ts`.

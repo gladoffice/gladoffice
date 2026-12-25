@@ -178,6 +178,37 @@ describe('a file changed on disk', () => {
     }
   })
 
+  it('tells a copy opened for a file that could not be read from any other', async () => {
+    const { id } = await open()
+    const read = async (options: { ask?: boolean; disk?: boolean; quick?: boolean }) => {
+      const file = (await start().files.get(id, options))!
+      expect(new TextDecoder().decode(file.bytes)).toBe('monday')
+      return platform.files.isUnreadCopy!(file)
+    }
+    const both = async () => [await read({ ask: true }), await read({ disk: true, quick: true })]
+    expect(await both()).toEqual([false, false])
+    // emptied: it was read
+    disk = ''
+    expect(await both()).toEqual([false, false])
+    disk = undefined
+    expect(await both()).toEqual([true, true])
+    // nobody asked for the file itself
+    expect(await read({})).toBe(false)
+    disk = 'tuesday'
+    const { getFile } = handle
+    handle.getFile = async () => {
+      throw new DOMException('changed', 'NotReadableError')
+    }
+    expect(await both()).toEqual([true, true])
+    handle.queryPermission = async () => 'prompt'
+    expect(await both()).toEqual([false, false])
+    handle.queryPermission = async () => 'granted'
+    handle.getFile = getFile
+    const file = (await start().files.get(id, { ask: true }))!
+    expect(new TextDecoder().decode(file.bytes)).toBe('tuesday')
+    expect(platform.files.isUnreadCopy!(file)).toBe(false)
+  })
+
   it('on a drive that does not answer opens from its stored copy after a few seconds', async () => {
     const { id } = await open()
     start()
@@ -190,9 +221,10 @@ describe('a file changed on disk', () => {
     vi.useFakeTimers()
     try {
       for (const options of [{ ask: true }, { disk: true, quick: true }]) {
-        const read = text(platform.files.get(id, options))
+        const file = platform.files.get(id, options)
         await vi.advanceTimersByTimeAsync(3000)
-        expect(await read).toBe('monday')
+        expect(await text(file)).toBe('monday')
+        expect(platform.files.isUnreadCopy!((await file)!)).toBe(true)
         // what comes too late changes nothing
         answer()
         await vi.advanceTimersByTimeAsync(0)
@@ -239,8 +271,11 @@ describe('a file changed on disk', () => {
     const recent = async (id: string, signal?: AbortSignal) => {
       const file = platform.files.get(id, { ask: true, ...(signal ? { signal } : {}) })
       await vi.advanceTimersByTimeAsync(60_000)
-      return new TextDecoder().decode((await file)?.bytes)
+      const read = await file
+      unread = !!read && platform.files.isUnreadCopy!(read)
+      return new TextDecoder().decode(read?.bytes)
     }
+    let unread: boolean
     beforeEach(() => void vi.useFakeTimers())
     afterEach(() => void vi.useRealTimers())
 
@@ -258,6 +293,7 @@ describe('a file changed on disk', () => {
       disk = 'tuesday and what follows'
       const parts = slowly(100, 4)
       expect(await recent(id)).toBe('monday')
+      expect(unread).toBe(true)
       expect(parts.cancelled).toBe(true)
     })
 
@@ -320,6 +356,7 @@ describe('a file changed on disk', () => {
         },
       })
       expect(await recent(id)).toBe('tuesday')
+      expect(unread).toBe(true)
     })
   })
 

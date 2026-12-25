@@ -341,6 +341,8 @@ export default {
   restoreTabsFailed: 'Không khôi phục được các thẻ đang mở: {error}',
   tabsNotReopened:
     'Chưa mở lại: {names}. Hãy mở từ “Tệp gần đây”; trình duyệt có thể yêu cầu quyền.',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để dùng phiên bản mới.',
   newVersionReload: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để tiếp tục.',
   reload: 'Tải lại',

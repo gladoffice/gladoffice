@@ -726,6 +726,8 @@ export interface Platform {
       id: string,
       options?: { ask?: boolean; disk?: boolean; quick?: boolean; signal?: AbortSignal },
     ): Promise<OfficeFile | undefined>
+    /** Whether `get` gave this stored copy because the file itself could not be read. */
+    isUnreadCopy?(file: OfficeFile): boolean
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`
      * knows it (a git folder's history; docs/spec/git-folder.md). Whether it has one.

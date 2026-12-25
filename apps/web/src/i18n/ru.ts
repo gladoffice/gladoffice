@@ -344,6 +344,8 @@ export default {
   restoreTabsFailed: 'Не удалось восстановить открытые вкладки: {error}',
   tabsNotReopened:
     'Не открыто повторно: {names}. Откройте из раздела «Недавние файлы»; браузер может запросить разрешение.',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady:
     'Доступна новая версия GladOffice. Перезагрузите приложение, чтобы перейти на новую версию.',
   newVersionReload: 'Доступна новая версия GladOffice. Перезагрузите приложение, чтобы продолжить.',
