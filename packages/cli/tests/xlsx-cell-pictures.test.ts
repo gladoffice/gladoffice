@@ -36,4 +36,12 @@ it.each([
   expect(refused.code).not.toBe(0)
   expect(refused.stdout + refused.stderr).toContain('A4 holds a picture')
   expect(await part(path, sheet)).toBe(xml)
+  // a formula's #SPILL! has a number too, but its cell makes it again
+  const error = picture.replace('<v>', '<f>LEN(B3)</f><v>')
+  zip.file(sheet, xml.replace(picture, error))
+  writeFileSync(file, JSON.stringify([op]))
+  writeFileSync(path, await zip.generateAsync({ type: 'nodebuffer' }))
+  const done = await run(['sheet', 'apply', path, '--ops', file, '--json'])
+  expect(done.code, done.stdout + done.stderr).toBe(0)
+  expect(await part(path, sheet)).toContain('<f>LEN(')
 })

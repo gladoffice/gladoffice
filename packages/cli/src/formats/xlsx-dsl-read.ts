@@ -107,7 +107,8 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
           xml,
         ),
       notes: await readNotes(file, sheet.path),
-      richCells: (xml.match(/<c\b[^>]*\svm="\d+"[^>]*>/g) ?? []).map((cell) =>
+      // a formula's #SPILL! has a number too: its cell makes it again
+      richCells: (xml.match(/<c\b[^>]*\svm="\d+"[^>]*>(?!<f\b)/g) ?? []).map((cell) =>
         parseRange(/\sr="([A-Z]+\d+)"/.exec(cell)?.[1] ?? 'A1'),
       ),
       pivots: await readPivots(file, sheet.path),

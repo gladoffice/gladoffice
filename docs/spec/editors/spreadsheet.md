@@ -2763,8 +2763,9 @@ it where the cell is` in `undo-delete-save.test.ts`.
   leaves sparklines where they are, as the save does. A copied sheet shows those of its source
   and reads its own cells, the added ones included. What writes values into other cells cannot take
   a picture along, so the assistant's, the CLI's and MCP's `sortRange`, `moveRange` and
-  `removeDuplicates`, and Data › Remove Duplicates, are refused over such a cell; the grid's own
-  Sort and a cut move it. Acceptance: `cell-drawings.test.ts` (Sheets),
+  `removeDuplicates`, and Data › Remove Duplicates, are refused over such a cell, however few cells the
+  range has; the grid's own Sort and a cut move it. A cell with a formula, such as one that shows
+  `#SPILL!`, makes what it shows again and does not count. Acceptance: `cell-drawings.test.ts` (Sheets),
   `xlsx-cell-pictures.test.ts` (CLI).
 
   Copies that stay, and why:
