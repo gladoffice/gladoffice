@@ -1,10 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { generateRandomId } from '@univerjs/core'
+import { FWorkbook } from '@univerjs/sheets/facade'
 import type { WorkbookFile, WorkbookNoteState } from '../../shared/desktop-api'
 import { isSheetRemoved, resolveDuplicateSource } from '../edit-journal'
 import { type UniverRuntime, type LazyWorkbookState, journalSuppression } from '../univer-state'
 import { engineChanged, engineHasFunction, fileNames } from '../formula-parser'
+
+/** What no name may be (xlsx-defined-names.ts); Univer lets LOG10 pass as no cell. */
+const RESERVED = /^([a-z]{1,3}\d+|r\d*c\d*|r|c|true|false)$/i
+
+const { newDefinedNameBuilder } = FWorkbook.prototype
+/** Univer's builder refuses a name spelled like a function or a sheet; Excel and Univer's engine
+ *  take it. The builder judges the rest of it under another name. */
+FWorkbook.prototype.newDefinedNameBuilder = function () {
+  const builder = newDefinedNameBuilder.call(this)
+  const { build } = builder
+  builder.build = () => {
+    const { name } = (builder as unknown as { _definedNameParam: { name: string } })
+      ._definedNameParam
+    const isFree =
+      (engineHasFunction(name) || this.getSheetByName(name)) &&
+      !this.getDefinedName(name) &&
+      !RESERVED.test(name)
+    if (isFree) builder.setName(`${name}__`)
+    return { ...build.call(builder), name }
+  }
+  return builder
+}
 
 /// Installs the file's defined names into Univer with their scope. Names the
 /// engine rejects go to `uninstalledDefinedNames`, which the declarative save
@@ -33,7 +55,6 @@ export function applyDefinedNames(
   const ordered = [...groups.values()].flatMap((list) =>
     [...list].sort((a, b) => rank(a) - rank(b)),
   )
-  const installed = new Set<string>()
   fileNames.clear()
   engineChanged()
   journalSuppression.active = true
@@ -51,23 +72,17 @@ export function applyDefinedNames(
           }
           insertDefinedNameBuilder(param: { id: string }): void
         }
-        const param = {
-          name: defined.name,
-          formulaOrRefString: defined.formula,
-          // Univer's workbook-scope sentinel; sheet scope carries the sheet id.
-          localSheetId: localSheetId ?? 'AllDefaultWorkbook',
-        }
-        // Univer's builder refuses them, Excel and Univer's engine do not
-        const spelledLikeAnother =
-          engineHasFunction(defined.name) || file.sheets.some(({ name }) => name === defined.name)
-        const name = defined.name.toLowerCase()
-        const built =
-          spelledLikeAnother && defined.formula && !installed.has(name)
-            ? { ...param, id: generateRandomId(10), unitId: workbook.getId() }
-            : wb.newDefinedNameBuilder().load(param).build()
+        const built = wb
+          .newDefinedNameBuilder()
+          .load({
+            name: defined.name,
+            formulaOrRefString: defined.formula,
+            // Univer's workbook-scope sentinel; sheet scope carries the sheet id.
+            localSheetId: localSheetId ?? 'AllDefaultWorkbook',
+          })
+          .build()
         wb.insertDefinedNameBuilder(built)
-        installed.add(name)
-        fileNames.set(built.id, groups.get(name)!.length > 1)
+        fileNames.set(built.id, groups.get(defined.name.toLowerCase())!.length > 1)
       } catch {
         // Names the engine can't model stay file-only; the save keeps them.
         state.uninstalledDefinedNames.add(defined)

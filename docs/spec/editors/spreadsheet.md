@@ -150,7 +150,10 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     marker on a 12-hour clock (`hh:mm:ss a/p` of 14:35:27 is `02:35:27 p`), in the grid too.
     A lowercase `e+` or `e-` in a number pattern is the exponent, shown in lowercase
     (`TEXT(3.14159, "#,##0.00e+00")` is `3.14e+00`; numfmt reads the `e` as an era year), while
-    `e-m-d` stays a date. Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
+    `e-m-d` stays a date. A comma before the decimal point divides by a thousand as one at the end
+    does (`#,.#,` of 1234567 is `1.2`), in the grid too; a second percent sign (`0%%`) does not
+    multiply again yet. Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
+    `reads a comma before the decimal point as thousands`,
     `reads a lowercase e+ or e- as an exponent in a number pattern (NumberFormatTests.xlsx)`.
   - `WEEKNUM(date, 21)` and `ISOWEEKNUM` are the ISO 8601 week (Monday weeks, week 1 holds
     4 January): 2016-01-04 is week 1, 2015-12-28 week 53 (Univer counted up to 54). Before
@@ -3500,6 +3503,10 @@ saves its drawing and undoes`;
   columns has one key for both; `criteria-compare-cache.ts` compares again where such a text is involved.
   Acceptance (`apps/sheets/tests/text-number-compare.test.ts`):
   `a text that looks like a number equals no number, at the third comparison as at the first`.
+- **Logical values compared (2026-12-25).** A logical value differs from every number and text and is
+  more than both (`TRUE<>0` is true; Univer said false for `<>`). Acceptance
+  (`apps/sheets/tests/text-number-compare.test.ts`):
+  `a logical value differs from every number and text, and is more than both`.
 - **Empty texts (2026-12-25).** The result `""` of a formula, computed or held, is a text: not equal
   to 0 and more than any number, `COUNTA` counts it, and `+1` on it is `#VALUE!`. An empty cell,
   also one the user emptied, equals 0 and `""`. Univer takes both for no content
@@ -3507,6 +3514,9 @@ saves its drawing and undoes`;
   (`apps/sheets/tests/empty-text.test.ts`):
   `the result "" of a formula is a text, and an empty cell equals 0 and ""`,
   `a held formula with the value "" is a text for the others`.
+  In `COUNTIF` and its family (2026-12-25) such a `""` is some content for the criterion `"<>"` and a
+  text for `"*"`; as the test of `IF` it is `#VALUE!`, like every text but TRUE and FALSE. Left: the
+  criterion `"="` counts it too, and an exact `VLOOKUP` of an empty cell finds it (Excel: neither).
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured
@@ -3558,6 +3568,12 @@ saves its drawing and undoes`;
   its own, so the first Undo did nothing. Both are in
   `patches/@univerjs%2Fdocs-ui@0.25.1.patch` (`cell-composition.test.ts`; E2E,
   `sheets-region.spec.ts`: `money, brackets and hours over 24 typed in Britain`, in Firefox).
+- **Names spelled like a function (2026-12-25).** A defined name may be spelled like a function or a
+  sheet (`Rate`, `Stock`), as in Excel, from Name Manager, Create from Selection, the assistant and
+  a file: `=Rate*4` reads the name, `RATE(…)` is the function. Univer's builder refused them
+  (`univer-sync/names-notes.ts`). A cell address (`LOG10`), TRUE and FALSE stay refused, and the Name
+  Box still takes none of these names. Acceptance (`apps/sheets/tests/names-like-functions.test.ts`):
+  `Name Manager takes a name spelled like a function or a sheet, and formulas tell the two apart`.
 - **Function suggestions.** The list shown while a function name is typed takes Tab, the
   arrows and, for a row they chose, Enter from the moment it shows. Univer listened
   only after the browser had drawn it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next
