@@ -311,6 +311,12 @@ document through its editor, which puts the selection back with it`
   the canvas, in Print Preview and in the PDF. The endnotes, and the notes at the last page's
   bottom, are those whose marks stand in the text, in the order of the marks
   (`renderer/note-marks.ts`).
+- **Numbers.** When a mark is put in, moved or taken out, by hand or by any command, the marks
+  after it are numbered anew in the same Undo step, as the reader numbers them: from the start
+  number of their section, and from the start again where the file says so (`w:numStart`,
+  `w:numRestart="eachSect"`; a restart on each page counts on). Notes marked in blocks that are
+  drawn as read are counted too, but the number drawn there stays as read until the file is
+  opened again (`editor/extensions/note-numbers.ts`). Other edits leave the numbers alone.
 - **Separator line.** A page with footnotes reserves the separator entry's paragraph
   (`w:footnote w:type="separator"` in footnotes.xml) above them: one line in its style
   (Normal when it names none) with its spacing, its direct `w:spacing` winning. Word writes
@@ -362,6 +368,10 @@ cannot fit above footnotes`
 - `apps/docs/tests/document-runtime.test.ts`:
   `the pages carry the footnotes whose marks stand in the text now`,
   `a <kind> leaves the foot of the page with its mark, and comes back with it`
+- `apps/docs/tests/note-insert-renumber.test.ts`:
+  `a mark deleted by hand moves the later ones up, and one Undo puts all back`,
+  `a new note keeps the start number and the restart of each section`,
+  `a note marked in a block that is drawn as read is counted`
 - `apps/docs/tests/note-indent.test.ts`: `a note entry draws its hanging indent`,
   `an empty note entry keeps its line`
 - `apps/docs/tests/last-page-footnotes.test.ts`:

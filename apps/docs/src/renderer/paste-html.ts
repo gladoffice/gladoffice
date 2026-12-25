@@ -38,8 +38,6 @@ import {
 } from '@gladoffice/docs-core/editor/markdown-paste'
 import { addBodies, copyBody, type CopiedBody } from './review-actions'
 import { moveBookmarks, ownCopy } from '@gladoffice/docs-core/editor/own-copy'
-import { renumber } from '@gladoffice/docs-core/ai/note-ops'
-import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { isInTable } from '@tiptap/pm/tables'
 import type { EditorProps, EditorView } from '@tiptap/pm/view'
 import { freshDragCopy } from '@gladoffice/docs-core/editor/drag-copy'
@@ -78,14 +76,7 @@ function pasteOwn(view: EditorView, { content, openStart, openEnd }: PmSlice): b
     tr.replaceWith(from.before(1), from.after(1), content)
   else tr.replaceSelection(new PmSlice(content, openStart, openEnd))
   moveBookmarks(tr, content, tr.mapping.map(selection.from, -1))
-  let notes = false
-  content.descendants((node) => void (notes ||= node.type.name === 'docNoteRef'))
   view.dispatch(tr.scrollIntoView().setMeta('paste', true).setMeta('uiEvent', 'paste'))
-  if (!notes) return true
-  // new numbers are no tracked change, and one Undo takes them back with the paste
-  const numbers = view.state.tr.setMeta(TRACK_IGNORE, true).setMeta('appendedTransaction', tr)
-  for (const kind of ['footnote', 'endnote'] as const) renumber(numbers, kind)
-  if (numbers.docChanged) view.dispatch(numbers)
   return true
 }
 

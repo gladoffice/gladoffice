@@ -271,6 +271,7 @@ export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
   editor.commands.setContent(json as never)
   editor.storage.listNumbering.styles = parsed.styles
   editor.storage.listNumbering.docDefaults = parsed.docDefaults
+  editor.storage.noteNumbers.file = parsed
   const { numIds, numbering } = listNumIds(parsed, mods.protocol.findNumId)
   return { parsed, editor, numIds, mods, side: { ...sideStateOf(parsed), numbering } }
 }

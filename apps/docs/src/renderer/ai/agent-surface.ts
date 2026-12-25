@@ -26,6 +26,7 @@ import {
 import { runAttachmentId } from '@gladoffice/platform/agent-attachment'
 import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { NOTE_NUMBERS } from '@gladoffice/docs-core/editor/extensions/note-numbers'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import {
   AGENT_SYSTEM_PROMPT,
@@ -648,6 +649,8 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       stage.on('transaction', ({ transaction, appendedTransactions = [] }) => {
         for (const tr of [transaction, ...appendedTransactions]) {
           carryNumbers(tr)
+          // the document's own editor numbers its notes, also outside the captured ranges
+          if (tr.getMeta(NOTE_NUMBERS)) continue
           steps.push(...tr.steps)
         }
       })
