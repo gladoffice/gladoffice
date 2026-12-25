@@ -66,7 +66,7 @@ import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
 import { keepCommentEnds } from './comment-ends'
-import { groupTags, movedGroups } from './sdt-group'
+import { groupTags, movedGroups, shellRoundHalves, type Halves } from './sdt-group'
 
 export { normalizeZoteroFieldParts }
 
@@ -818,8 +818,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           if (left?.length) generated[name] = left
           else delete generated[name]
         }
-        // A grouped shell (partial open/close of a multi-block sdt) must be
-        // emitted exactly once, by the anchor.
+        // A grouped shell (partial open/close of a multi-block sdt) must be emitted
+        // exactly once, by the anchor (shellRoundHalves puts it round all halves).
         if (generated.sdtShell?.group !== undefined) delete generated.sdtShell
       }
       pushBlock({
@@ -840,8 +840,16 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     if (!held || node.attrs?.sectionBreak || (later && !held.sectionBreak))
       markHolders.set(node.attrs?.docxIndex, node)
   }
+  const halves: Halves[] = []
   for (const node of doc.content ?? []) {
+    const from = saveBlocks.length
     planNode(node)
+    const idx = node.attrs?.docxIndex as number | null | undefined
+    if (idx != null && saveBlocks.length > from) {
+      const last = halves.at(-1)
+      if (last?.idx === idx) last.to = from
+      else halves.push({ idx, from, to: from })
+    }
     yield
   }
   // a copy goes on naming the original's chart part while both show the same numbers
@@ -960,6 +968,11 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     const shell = sdtGroupShells.get(group)!
     if (shell.openXml && !emits.some((e) => e.open)) attachShell(emits[0], 'open')
     if (shell.closeXml && !emits.some((e) => e.close)) attachShell(emits[emits.length - 1], 'close')
+  }
+  for (const run of halves) {
+    const original = originalByIndex.get(run.idx)
+    if (original?.sdtShell?.group !== undefined)
+      shellRoundHalves(saveBlocks, run, saveBlockIndexByDocx.get(run.idx), original)
   }
 
   const deletedCount = [...originalByIndex.keys()].filter((i) => !usedIndexes.has(i)).length
