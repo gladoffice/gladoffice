@@ -27,6 +27,7 @@ import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { installPanelNumbers } from '../src/renderer/panel-numbers'
 import { installValidationDates } from '../src/renderer/validation-dates'
 import { applySheetFilter, collectFilterStates } from '../src/renderer/univer-sync/filters'
+import type { WorkbookRangeResult } from '../src/shared/desktop-api'
 import { parityWorkbook } from './parity-workbook'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
@@ -296,8 +297,10 @@ it('a filter read from a file compares sizes with its number and keeps every oth
       sheet,
       f.state,
       sheet.getSheetId(),
-      { startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 },
-      [{ colId: 0, customs: { filters: [{ val, operator }] } }],
+      {
+        autoFilter: { startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 },
+        autoFilterColumns: [{ colId: 0, customs: { filters: [{ val, operator }] } }],
+      } as unknown as WorkbookRangeResult,
     )
     f.state.editJournal.filterDirty.add(sheet.getSheetId())
     // any change of a filter compares every row again
