@@ -321,7 +321,8 @@ whole-document actions and send the prompts the ribbon sent`.
   Reading mode hides the ribbon and Escape returns to editing. Split panes scroll
   independently. View-only changes do not dirty or rewrite document bytes.
   Zoom controls share the existing 10–500 percent limits and ten-point steps.
-  The Zoom dialog preserves presets, a custom percent and width/text/page fit modes;
+  The Zoom dialog preserves presets, a custom percent and width/text/page fit modes.
+  Whole Page fits both dimensions and rounds down to a whole percent.
   Cancel does not apply a draft. Language changes keep that draft and input focus.
   Track Changes cannot be toggled while protected or forced by protection. Page and
   word counts keep their Go To and statistics launchers. The Word Count dialog
@@ -429,6 +430,7 @@ parses as the placeholder, never its address`.
   - `Docs Svelte View preserves view, display and zoom commands across languages`
   - `Docs Svelte status bar preserves navigation, statistics and protected tracking`
   - `Docs Svelte Zoom preserves drafts, fit modes, limits and modal focus`
+  - `Whole Page rounds down to fit and returns after reading mode`
   - `Docs Svelte Word Count retains every statistic and modal focus across languages`
   - `Docs View switches layouts and exits reading mode without changing the document`
   - `Docs View toggles ruler, gridlines, navigation and independent split scrolling`

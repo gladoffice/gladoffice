@@ -179,11 +179,11 @@ export function computeSectionedSlicesF2(
   // the page begins with the end of a note: a whole block without room beside it goes one further
   let besideNote = false
   /** Gives the rest of a note pages of its own; its end stays for the next page of `section`. */
-  const runNotesOn = (y: number, section?: number) => {
+  const runNotesOn = (y: number, section?: number, headerH = 0) => {
     while (noteRest > 0) {
       const own = pages[pages.length - 1].section
       const room = geomOf(own).contentHeight - sepOf(own)
-      if (noteRest <= room && section === own) return
+      if (noteRest + headerH <= room && section === own) return
       openPage(y, own)
       // a page too small for two of its lines takes it all
       if (noteRest <= Math.max(room, 2 * noteLinePx)) noteRest = 0
@@ -191,7 +191,7 @@ export function computeSectionedSlicesF2(
     }
   }
   const startPage = (y: number, section: number, headerH = 0, headerTop = 0) => {
-    runNotesOn(y, section)
+    runNotesOn(y, section, headerH)
     openPage(y, section, headerH, headerTop)
     besideNote = noteRest > 0
     if (!besideNote) return

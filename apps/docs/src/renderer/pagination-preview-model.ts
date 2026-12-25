@@ -611,7 +611,7 @@ export function verticalPageCss(
         `.pv-content > ${idxSel(el)}{--vert-mb:${vertical.marginBottomPx.toFixed(2)}px !important;}`,
       )
   const others = ['.doc-vert-block', ...Array.from(carriers.keys(), idxSel)].join(',')
-  slices.forEach((slice, i) => {
+  const draw = (slice: PageSlice, i: number, header: boolean) => {
     const si = Math.max(0, Math.min(slice.section, sections.length - 1))
     const mode = sectionVertical(sections[si]?.settings)
     const g = geoms[Math.min(si, geoms.length - 1)]
@@ -626,21 +626,24 @@ export function verticalPageCss(
     // horizontal blocks included; blocks without an index stay visible).
     // Canvas gap chrome (page / hf / notes gaps, cut marks, float hosts) has
     // no index and would paint inside the sheet: hide it too.
+    const shift = slice.repeatHeader?.height ?? 0
+    const content = `${page} .pv-content${header ? '.pv-repeat' : shift ? ':not(.pv-repeat)' : ''}`
     rules.push(
-      `${page} .pv-content > [data-idx],` +
-        `${page} .pv-content > :is([class*="page-gap"],.page-float-host){visibility:hidden;}`,
+      `${content} > [data-idx],` +
+        `${content} > :is([class*="page-gap"],.page-float-host){visibility:hidden;}`,
     )
     for (const b of blocks) {
       const bottom = b.top + b.height - (b.footnoteExtraPx ?? 0)
       if (!b.el || b.top >= slice.end - 0.5 || bottom <= slice.start + 0.5) continue
       const idx = b.el.dataset.idx
       if (idx === undefined || carriers.has(b.el)) continue
-      const sel = `${page} .pv-content > [data-idx="${idx}"]`
+      const sel = `${content} > [data-idx="${idx}"]`
       if (!b.el.classList.contains('doc-vert-block')) {
         rules.push(`${sel}{visibility:visible;}`)
         continue
       }
       const { dx, dy } = verticalBlockShift(mode, g.contentHeight, b.top - slice.start, b)
+      const x = mode === 'btLr' ? dx + shift : dx - shift
       // the lines of the pages before and after this one, at the box's start and end
       const from = b.top + (b.leadFoldPx ?? 0)
       const cut = [slice.start - from, from + verticalExtentPx(b) - slice.end].map((px) =>
@@ -653,14 +656,19 @@ export function verticalPageCss(
         rules.push(`${words}{clip-path:inset(-1in ${cut[0]}px -1in ${cut[1]}px);}`)
       if (from < slice.start - 0.5) rules.push(`${sel} > .doc-textbox{visibility:hidden;}`)
       rules.push(
-        `${sel}{visibility:visible;--pv-vdx:${dx.toFixed(2)}px;--pv-vdy:${dy.toFixed(2)}px;}`,
+        `${sel}{visibility:visible;--pv-vdx:${x.toFixed(2)}px;--pv-vdy:${dy.toFixed(2)}px;}`,
       )
     }
+    if (header) return
     for (const [el, carrier] of carriers)
       if (carrier.page === i)
-        rules.push(
-          `${page} .pv-content > ${idxSel(el)}{visibility:visible;top:${carrier.dy.toFixed(2)}px;}`,
-        )
+        rules.push(`${content} > ${idxSel(el)}{visibility:visible;top:${carrier.dy.toFixed(2)}px;}`)
+  }
+  slices.forEach((slice, i) => {
+    const h = slice.repeatHeader
+    if (h && geoms[slice.section].vertical)
+      draw({ start: h.top, end: h.top + h.height, section: slice.section }, i, true)
+    draw(slice, i, false)
   })
   return rules.join('\n')
 }

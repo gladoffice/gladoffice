@@ -9,6 +9,7 @@ import { runtimeRoot } from './document-runtime-harness.svelte'
 import { currentDocGeneration } from '../src/renderer/file-actions'
 import { stopRecoveryBuild } from '../src/renderer/recovery-stop'
 import { createDocumentController } from '../src/renderer/document-controller.svelte'
+import { twipsToPx } from '../src/renderer/units'
 import { SPELLCHECK_KEY } from '../src/renderer/spellcheck-pref'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -189,6 +190,23 @@ function runtime(overrides: Partial<DocsHost> = {}) {
   flushSync()
   return { api, controller, target, serialize: () => controller.serializeDocument(), dispose }
 }
+
+it('Whole Page rounds down to fit and returns after reading mode', async () => {
+  const { controller, target } = runtime()
+  await docsOpened(controller)
+  const pane = target.appendChild(document.createElement('div'))
+  pane.className = 'editor-scroll'
+  Object.defineProperties(pane, {
+    clientWidth: { value: 1000 },
+    clientHeight: { value: 48 + Math.floor(twipsToPx(controller.section!.pageHeight) * 0.509) },
+  })
+  flushSync(() => controller.zoomFit('page'))
+  expect(controller.zoom).toBe(50)
+  flushSync(() => controller.setReadMode(true))
+  expect(controller.zoom).toBe(100)
+  flushSync(() => controller.setReadMode(false))
+  expect(controller.zoom).toBe(50)
+})
 
 it('Docs browser spelling preserves immediate selection and keyboard input after enabling', async () => {
   localStorage.setItem(SPELLCHECK_KEY, '0')
