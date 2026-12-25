@@ -375,7 +375,7 @@ const refusedAsLeft = (reason: string) => {
 }
 
 /** What a save could only make by moving an entry or changing its kind: refused. */
-const notInPlace = (path: string) => refusedAsLeft(`"${path}" is in the way`)
+const notInPlace = (path: string, wait = '') => refusedAsLeft(`"${path}" is in the way${wait}`)
 
 /**
  * What the folder's previous package lists (docs/spec/gladdoc.md, Ownership), as its own
@@ -521,7 +521,7 @@ async function planWrite(
     return readListed(path)
   }
   const names = [...listed.keys()]
-  const { left, unlisted, note } = await saving.stoppedSave(names, readListed)
+  const { left, unlisted, note, wait } = await saving.stoppedSave(names, readListed)
   let owns = await previousOwner({ names, read, size }, mimetype, format, unlisted)
   const owned = names.filter(owns)
   let held = 0
@@ -572,7 +572,7 @@ async function planWrite(
           // file, not the first one of the package's own
           const unread = !owned.length && listed.has('mimetype')
           const reason = unread && (await format?.refuses({ names, read, size }))
-          throw reason ? refusedAsLeft(reason) : notInPlace(path)
+          throw reason ? refusedAsLeft(reason + wait) : notInPlace(path, wait)
         }
       }
       // a medium is named by its bytes' hash: the same name at the same listed size holds the
@@ -659,7 +659,7 @@ async function planWrite(
     read: async (path) => plan.entries.get(path) ?? readListed(path),
     size: (path) => plan.entries.get(path)?.length ?? size(path),
   })
-  if (reason) throw refusedAsLeft(reason)
+  if (reason) throw refusedAsLeft(reason + wait)
   return plan
 }
 

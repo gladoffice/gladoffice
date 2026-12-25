@@ -700,10 +700,17 @@ describe('package folders', () => {
       const { dir } = await stopped()
       vi.restoreAllMocks()
       dir.reset()
-      await expect(writePackageFolder(dir, pages('a'), undefined, format)).rejects.toThrow(
-        /pages\/b\.json/,
-      )
+      // the refusal says to wait, and after the ten minutes no longer does
+      const changed = pages('a', 'b')
+      changed.set('pages/b.json', strToU8('{"b":2}'))
+      for (const next of [pages('a'), changed])
+        await expect(writePackageFolder(dir, next, undefined, format)).rejects.toMatchObject({
+          params: { detail: expect.stringMatching(/pages\/b\.json.*wait ten minutes/) },
+        })
       expect(dir.ops).toEqual([])
+      later()
+      await dir.directory('pages').then((inner) => inner.write('b.json', strToU8('mine')))
+      await expect(writePackageFolder(dir, changed, undefined, format)).rejects.not.toThrow(/wait/)
     })
 
     it('writes its note anew while it runs, so a long save is never taken for a stopped one', async () => {

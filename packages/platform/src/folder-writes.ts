@@ -37,6 +37,8 @@ export interface StoppedSave {
   left: ReadonlySet<string>
   unlisted: ReadonlySet<string>
   note: string
+  /** follows the reason of a refusal while the note may be a running save's, else empty */
+  wait: string
 }
 
 /**
@@ -51,7 +53,12 @@ export async function stoppedSave(
   const bytes = await quietly(SAVE_NOTE)
   const note = bytes ? new TextDecoder().decode(bytes) : ''
   const lines = note.split('\n').filter(Boolean)
-  const old = Date.now() - Number(lines.at(-1)) > STOPPED
+  const age = Date.now() - Number(lines.at(-1))
+  const old = age > STOPPED
+  const wait =
+    age <= STOPPED
+      ? '. Another save may still be running in this folder, or was cut off: first wait ten minutes and save again'
+      : ''
   const entries = (old ? lines : []).map((line) => ({
     sha: line.slice(0, 64),
     kind: line[64],
@@ -80,7 +87,7 @@ export async function stoppedSave(
       unlisted.clear()
     } else if (left.has(path) && (kind === ' ' || (kind === '-' && landed))) unlisted.add(path)
   }
-  return { left, unlisted, note }
+  return { left, unlisted, note, wait }
 }
 
 /** What the previous manifest lists; an unlisted page a stopped save left can keep its reader from it. */

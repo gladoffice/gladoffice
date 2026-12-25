@@ -128,8 +128,10 @@ left is named, with what to do about it`, `packages/platform/tests/package-folde
     Before its first change a save with a new text or one to remove writes a note,
     `.gladoffice-save`, and removes it when it ends, also when it fails: a line for each text in
     the order they change, `<sha256> <path>` a new one, `<sha256>=<path>` a replaced one, and
-    `<sha256>-<path>` with the bytes of one it removes; then the time, written anew each minute. For ten minutes from that time the save may still run (another
-    window, the CLI), so its files refuse any other save as above; after that a later save
+    `<sha256>-<path>` with the bytes of one it removes; then the time, written anew each minute.
+    For ten minutes from that time the save may still run (another window, the CLI), so its files
+    refuse any other save as above, and the refusal says to wait ten minutes first (`is not told
+from a running one for ten minutes: another save is refused, nothing touched`); after that a later save
     counts a file the note names as the package's own, only while it holds exactly those bytes
     (or none yet), so it is written over or removed as any owned file; one that someone put or
     changed there is theirs and refuses the save as above. The note also says which of them the

@@ -717,7 +717,7 @@ describe('package folders', () => {
     // a young note may be a running save's
     note(1)
     await expect(writePackageFolder(dir, next, undefined, noPackage)).rejects.toThrow(
-      /save under another name/,
+      /wait ten minutes.*save under another name/,
     )
     note(11)
     writeFileSync(join(dir, 'b.txt'), 'mine')
