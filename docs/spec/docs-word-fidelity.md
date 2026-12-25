@@ -755,6 +755,9 @@ change were accepted (No Markup likewise; Original as if every change were rejec
     recorded as a format change of the second.
   - The author's own insertion is taken out, not struck, a mark too: Backspace after Enter leaves no
     change. Another author's insertion is struck and stays theirs under the deletion.
+  - Bookmarks and comment ends stand where Reject All looks for them: those an own inserted mark
+    holds in front of an old paragraph go to that one when an edit puts something between the two:
+    `a paste before a bookmarked paragraph, typed over: Reject All leaves the bookmark in it`.
   - A struck text or mark is stepped over by Backspace and Delete, which then take the next live
     character, whole: an emoji of several code points is one. With no live character left that way
     in the paragraph, the caret waits at its edge for the next press.

@@ -155,6 +155,21 @@ describe("a paragraph with another author's pending format", () => {
   }
 })
 
+it('a paste before a bookmarked paragraph, typed over: Reject All leaves the bookmark in it', async () => {
+  const body = `${p('Head')}<w:p><w:bookmarkStart w:id="1" w:name="here"/>${run('Marked')}<w:bookmarkEnd w:id="1"/></w:p>${p('Tail')}`
+  await editAndSave(body, (editor) => {
+    const marks = () => editor.state.doc.children.map((n) => [n.textContent, n.attrs.bookmarks])
+    const before = marks()
+    track(editor)
+    caret(editor, 'Marked', 0)
+    paste(editor, 'One', 'Two')
+    select(editor, 'Head', 'On')
+    editor.commands.insertContent('X')
+    rejectAllRevisions(editor)
+    expect(marks()).toEqual(before)
+  })
+})
+
 describe('formatted text', () => {
   it("another author's later format takes the record, and rejected gives the first one's back", async () => {
     const old = '<w:rPr><w:lang w:val="fr-FR"/></w:rPr>'

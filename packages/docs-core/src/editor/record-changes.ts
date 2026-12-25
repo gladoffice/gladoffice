@@ -69,6 +69,8 @@ interface Item {
   own?: Item
   /** made by this edit */
   fresh?: boolean
+  /** an own mark whose anchors went to the old one it was put in front of */
+  bare?: boolean
 }
 
 interface Flow {
@@ -458,6 +460,28 @@ export function recordChanges(
     }
   }
 
+  /** An own mark, rejected, joins the next old one: the anchors it holds are that one's. When this
+   *  edit puts another between the two, they go to it now. */
+  function passAnchors(olds: Item[], news: Item[], struck: Map<Item | null, Item[]>) {
+    const nextOf = (items: Item[]) => {
+      const next = items.find(({ kind }) => kind !== 'inline')
+      return next?.kind === 'mark' ? next : undefined
+    }
+    news.forEach((item, i) => {
+      const own = item.kind === 'mark' && item.own
+      if (!own || !PARAGRAPH_ANCHORS.some((name) => own.node.attrs[name]?.length)) return
+      const was = nextOf(olds.filter(({ pos }) => pos > own.pos))
+      const behind = [...news.slice(i + 1), null].flatMap((now) => [
+        ...(struck.get(now) ?? []),
+        ...(now?.match ? [now.match] : now?.kind === 'block' ? [now] : []),
+      ])
+      if (!was || nextOf(behind) === was) return
+      const attrs = { ...was.node.attrs, ...joinedAnchors(own.node, was.node) }
+      was.node = was.node.type.create(attrs, was.node.content)
+      item.bare = true
+    })
+  }
+
   function recordFlow(old: Flow, now: Flow, inCell: boolean) {
     const [olds, news] = align(old, now)
     /** what goes back in front of an item, or at the end */
@@ -473,6 +497,7 @@ export function recordChanges(
       if (gap.length) struck.set(item?.match ?? null, gap)
       gap = []
     }
+    passAnchors(olds, news, struck)
     const anchorsOf = anchorKeeper([...struck.values()].flat(), news)
 
     /** the paragraphs and blocks of what goes back, and the text after its last mark */
@@ -755,11 +780,10 @@ function anchorKeeper(gone: Item[], news: Item[]) {
     const marks = news.filter(({ kind }) => kind === 'mark')
     // the paragraphs' own first: a copy a split made comes after them
     const source = (item: Item) => (item.match ?? item.own)?.node.attrs[name] ?? []
-    for (const item of marks)
-      held.set(item, {
-        ...held.get(item),
-        [name]: place([...new Set([...(item.node.attrs[name] ?? []), ...source(item)])]),
-      })
+    for (const item of marks) {
+      const names = item.bare ? [] : [...(item.node.attrs[name] ?? []), ...source(item)]
+      held.set(item, { ...held.get(item), [name]: place([...new Set(names)]) })
+    }
   }
   return (item: Item): Attrs => held.get(item) ?? {}
 }
