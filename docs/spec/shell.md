@@ -1140,6 +1140,9 @@ window` (`e2e/web/layout.spec.ts`).
   keep the sums of Balanced create rows (6 + 5 at 1366 px, 2026-11-27). A new link
   (`/#/new/<type>`) opens its tab only after that first frame.
   Mounted on its own (the unit tests), Home draws everything at once.
+  The app mounts without waiting for the browser's storage, which another window can hold for
+  seconds; only what is read from it (tabs, Recent files, the AI settings) comes later (`a second
+window opens while the first stores a very large recovery copy`, `e2e/web/multi-tab.spec.ts`).
   On a phone (650 px wide or less) the page's HTML already holds an empty top bar and Home's
   English heading and note (2026-12-10, mobile LCP; docs/perf.md, Heading in the HTML), so
   they paint after the HTML and CSS, before the app's JavaScript has loaded; the app's script
@@ -3302,7 +3305,9 @@ its Save As under another name too`; until the app is reloaded). An import repor
     - **Restore.** A restored tab starts at `editRev = 0` with `savedRev = 0`, or `-1` when it
       holds unsaved work (the session says so, or its recovery copy differs from its file), and,
       when it shows its recovery copy, `copy.rev = editRev`, so the copy is taken again only
-      after an edit. The session is stored with each recovery copy, not a moment later: a
+      after an edit. The session is stored with each recovery copy and each save, not a moment later:
+      after a crash right after a Save As an older one would ask where to save again (`a crash right
+after a Save As leaves no question where to save`, `save-model.test.ts`), and a
       never-saved tab has no file to compare its copy with, and the page may be going (`a linked
 tab typed in as the page goes comes back unsaved, so closing it asks`,
       `save-model.test.ts`). It also says which tabs had edits (`edited`): one of them that comes
@@ -3806,7 +3811,10 @@ window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The edit
   unsaved state and writes its recovery copy at once if it holds an edit its last copy does
   not; so unsaved work is in the copy by the time the other window edits. A read-only tab
   writes a recovery copy only for an edit made in it (an editor without a read-only mode), so
-  hiding or reloading it never replaces the newer copy the editing window wrote. Closing it
+  hiding or reloading it never replaces the newer copy the editing window wrote. For the moment
+  before a restored tab's lock is refused, a Save that ends without one (cancelled or failed)
+  copies nothing its own copy already holds (`a Save cancelled right after Restore leaves the
+editing window's recovery copy`, `apps/web/tests/save-model.test.ts`). Closing it
   follows Recovery as before: Save is refused, and Discard leaves the recovery copy, which is the
   editing window's.
 - **Without Web Locks** (a page outside a secure context, an old browser): no lock, no strip,

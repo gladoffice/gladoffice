@@ -133,10 +133,13 @@ function removeEqual(store: IDBObjectStore, key: string, other: OfficeFile): voi
   })
 }
 
-const remove = (store: IDBObjectStore, key: string) => {
-  store.delete(key)
+const removeParts = (store: IDBObjectStore, key: string) => {
   if (store.name !== 'handles') side(store).delete(partsOf(store, key))
   if (store.name === 'autosaves') side(store).delete([key])
+}
+const remove = (store: IDBObjectStore, key: string) => {
+  store.delete(key)
+  removeParts(store, key)
 }
 
 /** Every write resolves after transaction completion, never just after a request succeeds. */
@@ -295,6 +298,20 @@ export class IndexedDbStorage implements PlatformStorage {
           fail(error)
         }
       })
+    })
+  }
+
+  async sweep(): Promise<void> {
+    return this.transact(['files', 'autosaves'], (tx) => {
+      const parts = tx.objectStore('settings').getAllKeys(IDBKeyRange.bound([0], [1]))
+      parts.onsuccess = () => {
+        for (const [, name, key, at] of parts.result as [number, StoreName, string, number][]) {
+          if (at) continue
+          const store = tx.objectStore(name)
+          // without a value, or with a whole one, which is newer
+          find(store, key, (value) => inParts(value) ?? removeParts(store, key))
+        }
+      }
     })
   }
 

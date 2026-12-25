@@ -278,12 +278,10 @@ async function restart(world: World) {
 }
 /** the person takes what the app offers to restore */
 async function offered(world: World, process: Process) {
-  const before = process.open()
   for (const { text, actions } of world.notices)
     if (text.startsWith('recoveryAvailable')) actions[0]!.run()
   world.notices = []
   await process.settle()
-  world.restoredNow = process.open().filter((tab) => !before.includes(tab))
   await process.mountAll()
   await process.settle()
 }
@@ -450,6 +448,46 @@ async function opened(
   return { world, process, tab: process.open()[0]!, editor: [...process.editors.values()][0]! }
 }
 const holding = (tab: Tab, text: string) => ({ ...tab.file!, bytes: encode(text) })
+
+it("a Save cancelled right after Restore leaves the editing window's recovery copy", async () => {
+  const { world, process, tab, editor } = await opened({ 'c.csv': 'csv::c' })
+  world.type(editor)
+  await process.advance(20_000)
+  await world.otherOpens(tab, 'c.csv')
+  await process.shell.closeTab(tab, { discard: true })
+  await process.advance(300)
+  process.end()
+  const next = await world.start()
+  world.notices.find(({ text }) => text.startsWith('recoveryAvailable'))!.actions[0]!.run()
+  await next.settle()
+  await next.mountAll()
+  await world.other!.edit()
+  const theirs = world.other!.copy()!
+  const [restored] = next.open()
+  // it has not asked for the file's lock yet
+  expect(restored!.openElsewhere).toBeFalsy()
+  world.answerPicker = () => undefined
+  expect(await next.shell.saveTab(restored!)).toBe(false)
+  await next.settle()
+  expect(world.other!.copy()).toEqual(theirs)
+})
+
+it('a crash right after a Save As leaves no question where to save', async () => {
+  const { world, process, tab, editor } = await opened({ 'c.csv': 'csv::c' })
+  world.type(editor)
+  await process.advance(20_000)
+  tab.asks = { saveAsFirst: true }
+  // of the app under test, not the last one's
+  const { scheduleSession } = await import('../src/lib/workspace/state.svelte')
+  scheduleSession(true)
+  await process.settle()
+  world.answerPicker = (name) => (world.asked.picked.add(name), name)
+  expect(await process.shell.saveTab(tab)).toBe(true)
+  await process.settle()
+  process.end()
+  await restart(world)
+  expect(world.process.open().map((open) => open.asks?.saveAsFirst)).toEqual([undefined])
+})
 
 it('an edit made while Inspect document removes the recovery copy is copied again', async () => {
   const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })

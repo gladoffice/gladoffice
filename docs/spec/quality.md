@@ -1717,7 +1717,9 @@ load`). The shell loads it on first use (the image editor's
   list; so the value of a recovery copy in parts lies in `settings` too, under `[key]`. That tab
   lists a file in parts and says that it cannot be read when opened or renamed; it does not see a
   recovery copy in parts. What it stores itself is whole, and counts as the newer one here. The
-  parts of a file it removes stay until this version stores or removes a file of that id.
+  parts of a file it removes or stores whole are swept once after each start, in idle time and in
+  one transaction (`sweep`); a recovery copy whose value in `settings` is still there stays, as
+  nothing tells that such a tab removed it.
   Reading goes by each part's own length, so the size may change.
   Storing copies each part, so a save and a recovery copy of more than 4 MiB make no snapshot
   either: whoever hands such a file over leaves its bytes unchanged (an editor's capture is a new
@@ -1727,7 +1729,8 @@ load`). The shell loads it on first use (the image editor's
   busy machine, below the 100 ms that a task may take here.
   Acceptance: `stores and reads a large file in parts, one short task each, as one value`, `reads
 a file stored in parts of another size`, `a tab from before parts lists what it can read, and the
-copy it stores is the newer one`, `a removed file leaves the recovery copy in parts of the same
+copy it stores is the newer one`, `the parts of a file an older tab removed or stored whole are
+swept, and no others`, `a removed file leaves the recovery copy in parts of the same
 document`, `a large file whose buffer is given away while it is
 stored is not stored`, `a large recovery copy is compared part by part, and only an equal one is
 removed` (`packages/platform/tests/storage.test.ts`), `a file over 4 MiB is stored in parts and opens

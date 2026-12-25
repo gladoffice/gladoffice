@@ -863,6 +863,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       isUnreadCopy: (file) => unreadCopies.has(file),
       limitCopies: (bytes, inUse) =>
         visible('Keep a copy', () => recents.limit(bytes, inUse, onDisk)),
+      sweep: async () => storage.sweep?.(),
       forget: (ids) =>
         visible('Clear recent files', () =>
           storage.write(
