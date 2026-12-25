@@ -3494,10 +3494,12 @@ saves its drawing and undoes`;
     ranges are read. `[#This Row]` becomes the engine's own reference to a row, of a table as
     wide as the sheet, as the engine alone knows the row it computes for; in a row above or below
     the table's data it is `#VALUE!`.
-  - A table's name alone is its data (`ROWS(Items)`), also in a defined name. A column without its
-    table (`[@Cost]`, `SUM([Cost])`) typed inside a table gets the table's name, as a file may not
-    have it without one, but not on a copied sheet, whose tables get their names in the save: there
-    it is `#NAME?`. A variable of a `LET` or a defined name goes before the table of that name; the CLI and MCP refuse it and ask for the name
+  - A table's name alone is its data (`ROWS(Items)`), also in a defined name. A variable
+    of a `LET` or a defined name goes before the table of that name.
+  - A file may not have a column without its table (`[@Cost]`, `SUM([Cost])`). One typed inside a
+    table gets the table's name. Elsewhere, and on a copied sheet, whose tables get their names in
+    the save, the formula is entered as text, so that nothing typed is lost, and a message says so;
+    the assistant is told the same. The CLI and MCP refuse every such formula and ask for the name
     (`packages/cli/tests/formula-syntax.test.ts`).
   - After a header is renamed on the screen, both the file's name of the column and the new one
     are understood; the formulas go on showing the old one until the file is opened again (Table
@@ -3512,7 +3514,7 @@ saves its drawing and undoes`;
     `and names spelled like a function are computed at every step, and keep their text`,
     `of one row read the row of their formula, also after rows and columns were added`,
     `may be a table alone, or a column alone inside of the table`,
-    `without a table get no name on a copied sheet, and a defined name goes before a table`,
+    `without a table are text outside one and on a copied sheet, and a defined name goes before a table`,
     `follow a renamed column, a renamed sheet and a table dragged whole`,
     `to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo`,
     `of a workbook calculated by hand wait for Calculate Now`,

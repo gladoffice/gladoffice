@@ -5,6 +5,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
 import { calculateNow, setManualCalculation } from '../src/renderer/calc-options'
+import { applyChangePlan } from '../src/renderer/op-executor'
 import { trickyBook } from './helpers/formula-book'
 import type { Edit } from './helpers/formula-oracle'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
@@ -233,7 +234,7 @@ describe('table references', () => {
     expect(now(await liveWorkbook(saved, 'again.xlsx'))).toEqual(answers)
   }, 120_000)
 
-  it('without a table get no name on a copied sheet, and a defined name goes before a table', async () => {
+  it('without a table are text outside one and on a copied sheet, and a defined name goes before a table', async () => {
     const b = await liveWorkbook(
       trickyBook({ Q1: { f: 'Items*2', v: 1 } }, { Items: 'Rates!$A$1' }),
     )
@@ -247,9 +248,58 @@ describe('table references', () => {
       .map((s) => s.getSheetName())
     const copy = names.find((name) => /Copy/.test(name))!
     await put(b, copy, 'B2', 1000)
-    await perform(b, typed(copy, 1, 2, '=[@Cost]*2'))
+    // a file may not hold them as formulas
+    const isText = async (sheet: string, a1: string, text: string, enter: () => unknown) => {
+      b.messages.length = 0
+      await enter()
+      await b.settle()
+      expect(b.messages.join()).toContain('entered as text')
+      expect(b.cell(sheet, a1)).toBe(text)
+    }
+    await isText(copy, 'C2', '=[@Cost]*2', () => perform(b, typed(copy, 1, 2, '=[@Cost]*2')))
+    await b.run('univer.command.undo')
+    await b.run('univer.command.redo')
+    expect(b.cell(copy, 'C2')).toBe('=[@Cost]*2')
+    await isText('Rates', 'I9', '=SUM([Cost])', () =>
+      perform(b, typed('Rates', 8, 8, '=SUM([Cost])')),
+    )
+    await isText('Rates', 'I11', '=[@Cost]*3', async () => {
+      const change = {
+        sheetId: b.sheet('Rates').getSheetId(),
+        address: 'I11',
+        before: { value: null },
+        after: { value: null, formula: '=[@Cost]*3' },
+      }
+      const plan = {
+        cellChanges: [change],
+        structuralChanges: [],
+        formatChanges: [],
+        sheetRenames: [],
+      }
+      const context = {
+        runtime: b.runtime,
+        workbook: b.runtime.univerAPI.getActiveWorkbook()!,
+        state: b.state(),
+        lazyWorkbookRef: { current: b.state() },
+        setMessage: (message: unknown) => b.messages.push(String(message)),
+        setPendingEdits() {},
+      }
+      const done = await applyChangePlan(plan as never, context as never, { successMessage: null })
+      expect(done).toMatchObject({ ok: true, notices: [expect.stringContaining('as text')] })
+    })
+    // brackets in a text name no column
+    await perform(b, typed('Rates', 9, 8, '="[Cost]"&1'))
     await b.settle()
-    expect(b.cell(copy, 'C2')).toBe('=[@Cost]*2 → #NAME?')
+    expect(value(b, 'Rates', 'I10')).toBe('[Cost]1')
+    const saved = await b.save()
+    for (const [path, xml] of Object.entries(unzipSync(saved)))
+      if (path.startsWith('xl/worksheets/sheet'))
+        expect(strFromU8(xml)).not.toMatch(/<f>([^"<]*\()?\[/)
+    const again = await liveWorkbook(saved, 'again.xlsx')
+    expect([again.cell(copy, 'C2'), again.cell('Rates', 'I9')]).toEqual([
+      '=[@Cost]*2',
+      '=SUM([Cost])',
+    ])
   }, 120_000)
 
   it('follow a renamed column, a renamed sheet and a table dragged whole', async () => {

@@ -295,9 +295,9 @@ async function applyChangePlanNow(
       run.write(() => sheetById(rename.sheetId).setName(rename.after))
     }
     const cut = textCuts.count > cutsBefore
-    if (cut) notices.push('a text over 32,767 characters, the most Excel holds in a cell, was cut')
+    if (cut) notices.push(textCuts.said)
     if (options.successMessage !== null) {
-      setMessage(cut ? t('appCellTextCut') : (options.successMessage ?? t('appAppliedJournaled')))
+      setMessage(cut ? textCuts.said : (options.successMessage ?? t('appAppliedJournaled')))
     }
     undoBatch.settle()
     if (aiBulkUndoGate.dropped) {
