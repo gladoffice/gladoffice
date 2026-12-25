@@ -46,7 +46,11 @@
   const canCertify = $derived(!doc || !isSigned(doc));
   const noChanges = $derived(!!doc && certifiedWithoutChanges(doc));
   // The unlocked key lives only while this dialog is open (docs/spec/pdf-digital-signatures.md).
-  onDestroy(() => signStore.getState().setId(null));
+  let closed = false;
+  onDestroy(() => {
+    closed = true;
+    signStore.getState().setId(null);
+  });
   const locked = $derived.by(() => {
     if (!doc) return false;
     try {
@@ -62,10 +66,11 @@
       loadError = null;
     }
   };
-  const load = () => {
+  const load = async () => {
     if (!file) return;
     try {
-      protectActions.loadId(file, password);
+      await protectActions.loadId(file, password);
+      if (closed) signStore.getState().setId(null);
       loadError = null;
       password = '';
     } catch (e) {

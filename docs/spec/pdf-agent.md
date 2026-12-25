@@ -296,7 +296,8 @@ colour`). A signed PDF, saved as an incremental update, keeps page and position 
   (one-based pages), `pdf_attachments_list` and `pdf_security_read` give the items
   of `pdf read --with links|attachments|security` (`read-lists.ts`):
   `pdf_security_read` is Validate signatures without the trusted-certificate check
-  (`verifySignatures`: signer, time, intact, certificate valid, whole document) plus
+  (`verifySignatures`, for ECDSA `verifySignaturesDetailed`: signer, time, intact,
+  certificate valid, whole document) plus
   encryption and permissions, and needs no permission, as `pdf read` gives it
   without copy. `pdf_metadata_remove` is Remove metadata
   (`protectActions.removeMetadata`); it and `pdf_compress` with `removeMetadata` refuse a

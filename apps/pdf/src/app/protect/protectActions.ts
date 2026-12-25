@@ -165,8 +165,8 @@ export const protectActions = {
     return files[0] ?? null;
   },
 
-  loadId(file: OpenedFile, password: string): DigitalId {
-    const id = loadPkcs12(file.bytes, password);
+  async loadId(file: OpenedFile, password: string): Promise<DigitalId> {
+    const id = await loadPkcs12(file.bytes, password);
     signStore.getState().setId(id, `${id.subject} (${file.name})`);
     return id;
   },

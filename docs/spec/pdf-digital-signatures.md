@@ -6,7 +6,8 @@ Sign, certify, timestamp and validate in the PDF editor (Protect tab, Sign dialo
 Signatures panel). Code: `apps/pdf/src/engine/sign/` (engine), `apps/pdf/src/app/protect/`
 and the Sign, Create digital ID and Signatures components (UI). `gladoffice pdf read` and
 `pdf_security_read` report the same `verifySignatures` result without the trust check
-([pdf-agent.md](pdf-agent.md)); the command line does not sign.
+([pdf-agent.md](pdf-agent.md)); a signature the quick check cannot confirm, such as an ECDSA
+one, gets the detailed check's answer there. The command line does not sign.
 
 ## Validation
 
@@ -103,8 +104,14 @@ signatures both count), without the trust check.
 - A PKCS#12 file: the signer is the first private key with a matching certificate; a file
   without one is refused. Only that certificate's issuer chain (built from the file's
   certificates by name and signature) goes into the signature, never other identities.
-- Only RSA keys sign. For a file with another key, such as an EC one, the Sign dialog says that the
-  key is not supported.
+- An RSA key signs with SHA-256 (PKCS#1 v1.5, node-forge). An elliptic curve key signs with ECDSA
+  (WebCrypto and PKI.js, `ec.ts`, loaded for such a file only) and the digest ISO/TS 32002 (5.1.3)
+  pairs with its curve: P-256 with SHA-256, P-384 with SHA-384, P-521 with SHA-512. The signature
+  value is the DER `ECDSA-Sig-Value` (RFC 5753), and the algorithm identifiers have no parameters
+  (RFC 5754). The subfilter stays `adbe.pkcs7.detached`, which ISO 32000-2 (Table 260) allows for
+  ECDSA. A file with both kinds of key signs with its RSA key.
+- For a key of any other kind, such as another curve or a curve given by its parameters, the Sign
+  dialog says that the key is not supported.
 
 ## Private key lifetime
 
@@ -135,11 +142,16 @@ otherwise be lost with the session).
 - `a timestamp by a revoked authority is not trusted`
 - `a CRL without nextUpdate does not verify LTV, and a pinned signer stays revocable`
 - `a document timestamp verifies against its byte range`
-- `a digital ID with an EC key is refused for its key, not as unreadable`
+- `a digital ID with an EC key signs with a trusted timestamp`
 - `a digital ID with a non-Latin name signs and verifies after it is saved and loaded`
 - `the visible box draws a Chinese name in an embedded subset font`
 - `a delegated OCSP responder counts only with ocsp-nocheck or the issuer's own evidence`
 - `an ECDSA signature completes its required field`
+
+`apps/pdf/tests/engine/sign-ec.test.ts` (keys, certificates and an outside check by OpenSSL):
+
+- `P-256 signs, and OpenSSL and our own checks accept it` (also P-384, P-521)
+- `refuses another curve for its key, and a key without its certificate`
 
 `apps/pdf/tests/app/protectActions.test.ts`: `validate sees edits that are not saved yet`;
 `redacts, signs, and later changes are incremental so the signature survives` (the ID is
@@ -147,7 +159,8 @@ forgotten after signing).
 
 `apps/pdf/tests/app/svelte-remaining-dialogs.test.ts`:
 
-- `the sign dialog says that the key of an EC digital ID is not supported`
+- `the sign dialog says that a key of another kind is not supported`
+- `the sign dialog takes a digital ID with an EC key, and forgets one that opens after it closed`
 - `the sign dialog forgets the unlocked digital ID when it closes` (and on another document)
 - `the sign dialog refuses a document certified with no changes`
 - `cancelling the digital ID save creates nothing`

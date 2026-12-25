@@ -106,12 +106,25 @@ export const listFileAttachments = (doc: PdfDocument) =>
   listAttachments(doc).map(({ index: _index, ...file }) => file);
 
 /** Encryption, permissions and the check of each digital signature of the saved `bytes`. */
-export function readSecurity(doc: PdfDocument, bytes: Uint8Array) {
+export async function readSecurity(doc: PdfDocument, bytes: Uint8Array) {
   const { raw: _raw, ...permissions } = readPermissions(doc);
+  const encrypted = isEncrypted(doc);
+  const reports = verifySignatures(doc, bytes);
+  // The quick check knows RSA only: PKI.js decides on a signature it cannot confirm.
+  if (reports.some((report) => !report.intact)) {
+    const { verifySignaturesDetailed } = await import('../../engine/sign/verifyDetailed');
+    const detailed = doc.isDisposed ? [] : await verifySignaturesDetailed(doc, bytes);
+    detailed.forEach((report, i) => {
+      if (reports[i]!.intact || (reports[i]!.signer && !report.intact)) return;
+      // no trust list here, so what depends on one stays out
+      const { trusted: _t, chainError: _c, ltv: _l, timestamp: _s, ...rest } = report;
+      reports[i] = rest;
+    });
+  }
   return {
-    encrypted: isEncrypted(doc),
+    encrypted,
     permissions,
-    signatures: verifySignatures(doc, bytes).map((report) => ({
+    signatures: reports.map((report) => ({
       ...report,
       signingTime: report.signingTime?.toISOString(),
     })),
