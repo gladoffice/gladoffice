@@ -744,7 +744,9 @@ its picture`, `locking an object does not write it again`.
   fits its text, the scale of one that shrinks it (`text typed and taken back in a box that shrinks
 it leaves the scale it had`), a 3D model's drawn poster), wherever the element is: on a slide, in a group,
   among the layout's graphics, on a master, in a copied slide. A glued connector that only
-  followed such a height is as it was (`unrouted`). Typing that makes a box grow is an edit: the
+  followed such a height is as it was, a hundredth of a pixel aside, as each routing rounds its
+  free end anew (`unrouted`; `a connector with a free end that followed a box shown at several
+heights is not edited`). Typing that makes a box grow is an edit: the
   box's frame takes the new height in place. Acceptance (`tests/save-looked.test.ts`): `showing a
 slide changes nothing of it in the file`, `text typed on a slide that was shown leaves its embedded
 object, and its box takes the new height`, `an embedded object moved after it was shown stays an

@@ -321,11 +321,15 @@ export function unrouted(page: Page, was: Page | undefined): Page {
     return same(now.get(e.id), e) ? now.get(e.id)! : e
   })
   routeConnectors({ ...was, elements: shown })
+  // a free end routed at one height after another comes back a rounding error away
+  const near = (e: CanvasElement, s: CanvasElement) =>
+    (['x', 'y', 'width', 'height'] as const).every((k) => Math.abs(e[k] - s[k]) < 0.01) &&
+    same(e, { ...s, x: e.x, y: e.y, width: e.width, height: e.height })
   const only = new Set(
     moved.filter((e) =>
-      same(
+      near(
         e,
-        shown.find((s) => s.id === e.id),
+        shown.find((s) => s.id === e.id)!,
       ),
     ),
   )

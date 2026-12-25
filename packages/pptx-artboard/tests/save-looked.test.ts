@@ -13,6 +13,7 @@ import {
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { unrouted } from '../src/save-slides'
 import { emu } from '../src/units'
 
 const repo = resolve(import.meta.dirname, '../../..')
@@ -125,6 +126,27 @@ describe('saving a slide that was only shown', () => {
     expect(now[SLIDE]).toBe(was[SLIDE])
     expect(now['ppt/embeddings/oleObject1.bin']).toBe('a workbook')
     expect(saved.notice).toEqual([])
+  })
+
+  it('a connector with a free end that followed a box shown at several heights is not edited', async () => {
+    const { bytes, doc, base, named } = await open()
+    for (const page of [doc.pages[0]!, base.snapshot.pages[0]!])
+      for (const el of page.elements)
+        if (el.type === 'line') {
+          delete el.connector!.end
+          Object.assign(el, { width: 123.37, height: 412.53 })
+        }
+    for (let i = 0; i < 40; i++) {
+      named<TextElement>('TextBox 2').height += 0.123456 * i
+      routeConnectors(doc.pages[0]!)
+    }
+    const page = unrouted(doc.pages[0]!, base.snapshot.pages[0]!)
+    const line = (p: typeof page) => p.elements.find((e) => e.name === 'Connector')
+    expect(line(doc.pages[0]!)).not.toEqual(line(base.snapshot.pages[0]!))
+    expect(line(page)).toBe(line(base.snapshot.pages[0]!))
+    expect(shape((await savePptxOnto(doc, base)).bytes, 'Connector')).toBe(
+      shape(bytes, 'Connector'),
+    )
   })
 
   it('text typed on a slide that was shown leaves its embedded object, and its box takes the new height', async () => {
