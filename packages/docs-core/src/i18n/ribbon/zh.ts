@@ -939,6 +939,7 @@ export const zh = {
   ribbonRowHeightIs: '行高值是',
   ribbonReadOnlyEdit: '文档为只读，无法修改表格',
   ribbonCellLocked: '此表格单元格包含另一个表格或修订，无法在此编辑。如有修订，可以先接受或拒绝。',
+  ribbonCellMarks: '此表格单元格包含脚注标记、公式或拼音指南，无法在此编辑。',
   ribbonEditPictureInTab: '在新标签中编辑图片',
   ribbonEditInSvgVector: '在SVG矢量编辑器中编辑',
   ribbonOpenInNewTab: '在新标签中打开',

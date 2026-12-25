@@ -953,6 +953,8 @@ export const it = {
   ribbonReadOnlyEdit: 'Il documento è di sola lettura; le tabelle non possono essere modificate',
   ribbonCellLocked:
     'Questa cella di tabella non può essere modificata qui perché contiene un’altra tabella o revisioni. Le revisioni possono prima essere accettate o rifiutate.',
+  ribbonCellMarks:
+    'Questa cella di tabella non può essere modificata qui perché contiene un riferimento a una nota a piè di pagina, un’equazione o una guida fonetica.',
   ribbonEditPictureInTab: 'Modifica immagine in una nuova scheda',
   ribbonEditInSvgVector: 'Modifica nell’editor SVG vettoriale',
   ribbonOpenInNewTab: 'Apri in una nuova scheda',

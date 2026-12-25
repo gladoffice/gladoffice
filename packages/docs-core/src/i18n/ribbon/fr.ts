@@ -954,6 +954,8 @@ export const fr = {
     'Le document est en lecture seule ; les tableaux ne peuvent pas être modifiés',
   ribbonCellLocked:
     'Cette cellule de tableau ne peut pas être modifiée ici, car elle contient un autre tableau ou des modifications suivies. Les modifications suivies peuvent d’abord être acceptées ou refusées.',
+  ribbonCellMarks:
+    'Cette cellule de tableau ne peut pas être modifiée ici, car elle contient un appel de note de bas de page, une équation ou un guide phonétique.',
   ribbonEditPictureInTab: 'Modifier l’image dans un nouvel onglet',
   ribbonEditInSvgVector: 'Modifier dans l’éditeur SVG vectoriel',
   ribbonOpenInNewTab: 'Ouvrir dans un nouvel onglet',

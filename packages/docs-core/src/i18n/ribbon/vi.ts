@@ -938,6 +938,8 @@ export const vi = {
   ribbonReadOnlyEdit: 'Tài liệu ở chế độ chỉ đọc; không thể thay đổi bảng',
   ribbonCellLocked:
     'Không thể chỉnh sửa ô bảng này tại đây vì ô chứa một bảng khác hoặc các thay đổi được theo dõi. Bạn có thể chấp nhận hoặc từ chối các thay đổi được theo dõi trước.',
+  ribbonCellMarks:
+    'Không thể chỉnh sửa ô bảng này tại đây vì ô chứa dấu chú thích cuối trang, phương trình hoặc hướng dẫn ngữ âm.',
   ribbonEditPictureInTab: 'Chỉnh sửa hình ảnh trong thẻ mới',
   ribbonEditInSvgVector: 'Chỉnh sửa trong trình chỉnh sửa vector SVG',
   ribbonOpenInNewTab: 'Mở trong thẻ mới',

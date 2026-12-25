@@ -950,6 +950,8 @@ export const de = {
   ribbonReadOnlyEdit: 'Das Dokument ist schreibgeschützt; Tabellen können nicht geändert werden',
   ribbonCellLocked:
     'Diese Tabellenzelle kann hier nicht bearbeitet werden, weil sie eine weitere Tabelle oder nachverfolgte Änderungen enthält. Nachverfolgte Änderungen können zuerst angenommen oder abgelehnt werden.',
+  ribbonCellMarks:
+    'Diese Tabellenzelle kann hier nicht bearbeitet werden, weil sie ein Fußnotenzeichen, eine Formel oder eine Lautschrift enthält.',
   ribbonEditPictureInTab: 'Bild in neuem Tab bearbeiten',
   ribbonEditInSvgVector: 'Im SVG-Vektorgrafik-Editor bearbeiten',
   ribbonOpenInNewTab: 'In neuem Tab öffnen',

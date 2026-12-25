@@ -954,6 +954,8 @@ export const ja = {
   ribbonReadOnlyEdit: 'ドキュメントは読み取り専用のため表を変更できません',
   ribbonCellLocked:
     'このセルには別の表または変更履歴が含まれているため、ここでは編集できません。変更履歴は、先に承諾するか元に戻すことができます。',
+  ribbonCellMarks:
+    'このセルには脚注記号、数式、またはルビが含まれているため、ここでは編集できません。',
   ribbonEditPictureInTab: '画像を新しいタブで編集',
   ribbonEditInSvgVector: 'SVGベクターエディターで編集',
   ribbonOpenInNewTab: '新しいタブで開く',
