@@ -806,7 +806,9 @@ range`.
   cells typed in put back, and goes when its rows all go, as text typed into a row goes with it.
   Which table and cell became which is read from the settling itself, which carries a name on each
   cell (`settledNested`), never worked out from the marks a second time:
-  `accept all settles the tracked rows of nested tables side by side, one typed into`. The
+  `accept all settles the tracked rows of nested tables side by side, one typed into`. Even without a paragraph between them, the surviving
+  table keeps each cell once (`accept all keeps one copy of the edited neighbour of a removed table`,
+  also for Reject All). The
   app, its assistant and the CLI's `acceptChanges` and `rejectChanges` with `all: true` share it, and
   one Undo takes everything back:
   `accept all settles it, and one Undo and Redo take it back and forth`.

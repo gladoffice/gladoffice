@@ -2,6 +2,7 @@
 // Accept All and Reject All in every place a Word file keeps tracked changes
 // (docs-word-fidelity.md, 10).
 import { countTrackedChangesXml, settleOutside } from '@gladoffice/docx-engine'
+import { addRowAfter, deleteRow } from '@tiptap/pm/tables'
 import type { Node } from '@tiptap/pm/model'
 import JSZip from 'jszip'
 import { flushSync } from 'svelte'
@@ -551,6 +552,43 @@ describe('nested tables: what is saved and settled is what stands there', () => 
       await all(mode)
       expect(pictures()).toBe(1)
       expect(await xml()).toMatch(/Typed<\/w:t>.*<w:drawing/)
+    },
+  )
+
+  it.each(['accept', 'reject'] as const)(
+    '%s all keeps one copy of the edited neighbour of a removed table',
+    async (mode) => {
+      const both = /<w:ins .*<\/w:del>/.exec(PLACES['nested table']!.bodyXml)![0]
+      const removed = table(row(cell('Gone'), mode === 'accept' ? del : ins))
+      const edited = table(row(cell('Kept').replace('</w:p>', both + '</w:p>') + cell('Before')))
+      const { editor, xml, all } = await start(outer(PLAIN + removed + edited))
+      const type = (text: string) => {
+        const td = editor.view.dom.querySelectorAll('.doc-nested-table td')[2]!
+        td.firstElementChild!.textContent = text
+        td.dispatchEvent(new Event('input', { bubbles: true }))
+        window.dispatchEvent(new Event('ai-docs-commit-tables'))
+      }
+      if (mode === 'accept') {
+        type('First')
+        type('Typed')
+      }
+      editor.commands.setTextSelection(4)
+      expect(addRowAfter(editor.state, editor.view.dispatch)).toBe(true)
+      if (mode === 'reject') {
+        let last = 0
+        editor.state.doc.descendants(
+          (node, at) => void (node.type.name === 'docTableCell' && (last = at)),
+        )
+        editor.commands.setTextSelection(last + 2)
+        expect(deleteRow(editor.state, editor.view.dispatch)).toBe(true)
+        type('Typed')
+      }
+      expect(await xml()).toContain('Typed')
+      await all(mode)
+      const saved = await xml()
+      expect(shown(saved)).toContain(`# Kept ${mode === 'accept' ? 'new' : 'old'} Typed /`)
+      expect(saved.match(/>Kept</g)).toHaveLength(1)
+      expect(saved).not.toMatch(/Gone|Before|<w:(ins|del) /)
     },
   )
 

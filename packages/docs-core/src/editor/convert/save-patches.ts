@@ -405,12 +405,10 @@ export function tableTextsPatchFromModel(
       const anchors = originalCell.anchoredBoxAnchors ?? []
       const held = tablesOf(cell, originalCell)
       const heldBoxes = cell.heldBoxes ?? anchors
-      // a shape of a group or of VML has no drawing of its own: it stays
-      const goneBoxes = (originalCell.anchoredBoxes ?? []).flatMap(({ drawingIndex }, i) =>
-        drawingIndex === undefined || heldBoxes.includes(anchors[i]!)
-          ? []
-          : [{ para: anchors[i]!, drawing: drawingIndex }],
-      )
+      const goneBoxes = (originalCell.anchoredBoxes ?? []).flatMap(({ drawingIndex }, i) => {
+        const para = anchors[i]!
+        return heldBoxes.includes(para) ? [] : [{ para, drawing: drawingIndex }]
+      })
       if (!held.every((n, i) => n >= 0 && (!i || n > held[i - 1]!))) rebuild(r)
       if (!goneBoxes.length && held.length === tables.length) return patch
       changed = true

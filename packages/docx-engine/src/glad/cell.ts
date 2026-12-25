@@ -13,13 +13,13 @@ import {
 } from '../generate'
 import { resolvePropChangeXml } from '../revision-xml'
 import type { ParaFormat, Run, TableCell, TableParagraph } from '../types'
-import { besideNested } from './nested-tables'
+import { nestedSegments } from './nested-tables'
 import { editedParagraph, joinedParagraph, textOf, typedParagraph } from './paragraph-merge'
 import { escapeXmlAttr } from '../xml-utils'
 import { EMPTY_SDT } from './values'
 
 type Seg = { start: number; end: number }
-export type CellDrawing = { para: number; drawing: number }
+export type CellDrawing = { para: number; drawing: number | undefined }
 export type CellParaFormat = ParaFormat &
   Pick<TableParagraph, 'styleId' | 'list' | 'pPrChange' | 'pPrRejected'>
 type RichPatch = Exclude<CellParaPatch, string | null>
@@ -134,25 +134,41 @@ export function typedParas(cell: TableCell): TableParagraph[] | undefined {
   }))
 }
 
-/** the cell without those drawings: `drawing` counts as the reader does, past every fallback;
- * whatever else the paragraph holds stays, and all of it beside a text box with a table in it */
+/** `drawing` counts as the reader does, past every fallback. */
 export function withoutDrawings(tcXml: string, gone: readonly CellDrawing[]): string {
-  if (/<w:tbl[\s>]/.test(tcXml))
-    return besideNested(tcXml, (bare) => withoutDrawings(bare, gone)) ?? tcXml
+  const tables = nestedSegments(tcXml, 0)
   const read = tcXml.replace(/<mc:Fallback[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
-  const paras = xmlSegments(tcXml, 'w:p', 0, tcXml.length)
+  const paras = xmlSegments(tcXml, 'w:p', 0, tcXml.length).filter(
+    (p) => !tables.some((t) => t.start < p.start && p.end < t.end),
+  )
+  const shapes = new Set<Seg>()
   const cuts = gone.flatMap(({ para, drawing }) => {
     const p = paras[para]
-    return (p && xmlSegments(read, 'w:drawing', p.start, p.end)[drawing]) ?? []
+    if (!p) return []
+    if (drawing !== undefined) return xmlSegments(read, 'w:drawing', p.start, p.end)[drawing] ?? []
+    shapes.add(p)
+    return []
   })
   // a choice goes with its fallback once none of its drawings stays
   const choices = xmlSegments(tcXml, 'mc:AlternateContent', 0, tcXml.length).filter((choice) => {
     const held = xmlSegments(read, 'w:drawing', choice.start, choice.end)
     return held.length && held.every(({ start }) => cuts.some((cut) => cut.start === start))
   })
-  return cuts
-    .filter((cut) => !choices.some((c) => c.start < cut.start && cut.end < c.end))
-    .concat(choices)
+  // The editor removes all boxes of a paragraph together. Cut the individual shapes
+  // (including VML twins) so other members of their groups stay.
+  for (const p of shapes) {
+    const boxes = xmlSegments(tcXml, 'w:txbxContent', p.start, p.end)
+    const paths = xmlSegments(tcXml, 'v:textpath', p.start, p.end)
+    boxes.push(
+      ...paths.filter(({ start, end }) => /\sstring="[^"]+"/.test(tcXml.slice(start, end))),
+    )
+    for (const tag of ['wps:wsp', 'v:shape', 'v:rect', 'v:roundrect', 'v:oval'])
+      for (const shape of xmlSegments(tcXml, tag, p.start, p.end))
+        if (boxes.some((box) => shape.start < box.start && box.end < shape.end)) cuts.push(shape)
+  }
+  const all = cuts.concat(choices)
+  return all
+    .filter((cut) => !all.some((c) => c.start < cut.start && cut.end < c.end))
     .sort((a, b) => b.start - a.start)
     .reduce((xml, cut) => xml.slice(0, cut.start) + xml.slice(cut.end), tcXml)
 }
