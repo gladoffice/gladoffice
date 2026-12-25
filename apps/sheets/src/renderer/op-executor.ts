@@ -165,7 +165,8 @@ async function applyChangePlanNow(
   const { agentGuard } = options
   // inside the run's own check: a person's edit in a wait is no part of the step
   const commit = (write: () => void) => {
-    const own = () => void undoBatch.own(write)
+    // what it returns goes to the guard, which refuses a write that waits
+    const own = () => undoBatch.own(write)
     if (agentGuard) agentGuard.commit(own)
     else own()
   }

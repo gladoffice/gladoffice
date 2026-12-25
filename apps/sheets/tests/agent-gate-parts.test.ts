@@ -382,6 +382,18 @@ describe('a plan that grows too large for the history in a later part', () => {
   }, 120_000)
 })
 
+it('a write of a plan that waits is refused', async () => {
+  const f = opened()
+  const renamed = vi
+    .spyOn(FWorksheet.prototype, 'setName')
+    .mockReturnValue(Promise.resolve() as never)
+  await f.begin()
+  const operations = [{ op: 'rename_sheet', sheetId: 'data', name: 'AI' }]
+  const reply = await f.execute({ summary: 'Rename', operations })
+  renamed.mockRestore()
+  expect(JSON.stringify(reply)).toContain('A write inside commit() waits.')
+})
+
 describe('what the person does during a Goal Seek', () => {
   const plan = [
     { op: 'set_tab_color', sheetId: 'data', color: '#FF0000' },
