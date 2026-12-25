@@ -778,4 +778,26 @@ describe('Word and Excel to PDF', () => {
     writeFileSync(full, printed)
     expect(await withEngineValues(full, printed)).toBe(printed)
   })
+
+  // AGGREGATE is a function the local engine lacks: IFERROR makes 0 of it there, 8 in Excel
+  it('a formula the engine cannot compute, and what rests on it, prints without a value', async () => {
+    const dir = tempDir()
+    const table = join(dir, 'table.json')
+    const book = join(dir, 'gap.xlsx')
+    const rows = [
+      ['Apple', 3],
+      ['Pear', 5],
+      ['gap', '=IFERROR(AGGREGATE(9,0,B1:B2),0)'],
+      ['rests on it', '=B3+1'],
+      ['total', '=SUM(B1:B2)'],
+    ]
+    writeFileSync(table, JSON.stringify({ sheets: [{ name: 'Sales', rows }] }))
+    const made = await run(['create', '--type', 'xlsx', '--from', table, '--out', book])
+    expect(made.code, made.stderr).toBe(0)
+    const zip = await JSZip.loadAsync(await withEngineValues(book, readFileSync(book)))
+    const sheet = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
+    expect(sheet).toContain('<f>B3+1</f></c>')
+    expect(sheet).toMatch(/AGGREGATE\(9,0,B1:B2\),0\)<\/f><\/c>/)
+    expect(sheet).toContain('<f>SUM(B1:B2)</f><v>8</v></c>')
+  })
 })

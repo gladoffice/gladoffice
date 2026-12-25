@@ -12,7 +12,6 @@ import { renameTablesInWorksheet } from '@gladoffice/xlsx-gateway/gateway/xlsx-s
 import {
   applySheetPlanToWorkbookXml,
   classifyRemovedSheetRels,
-  definedNamesUseToken,
   formatSheetQualifier,
   partPathForRels,
   pivotCacheReadsFromSheet,
@@ -35,6 +34,7 @@ import {
   buildSatelliteSheetFixture,
   buildSheetsFixture,
 } from './fixture-builder'
+import { trickyBook } from './helpers/formula-book'
 
 async function entryText(buffer: Buffer, path: string): Promise<string> {
   const zip = await JSZip.loadAsync(buffer)
@@ -259,15 +259,19 @@ describe('sheet remove save', () => {
     expect(rels).not.toContain('sheet2.xml')
   })
 
-  it('fails closed when formulas, charts, or defined names still reference the sheet', async () => {
-    await expect(
-      applyCellEditsToXlsx(await buildSheetsFixture(), [], [], [], {
-        renames: [],
-        additions: [],
-        removals: ['My Sheet'],
-        order: ['Data', 'Other'],
-      }),
-    ).rejects.toThrow('reference "My Sheet"')
+  it('leaves #REF! in formulas that read the sheet, and fails closed for a chart that does', async () => {
+    const { buffer } = await applyCellEditsToXlsx(await buildSheetsFixture(), [], [], [], {
+      renames: [],
+      additions: [],
+      removals: ['My Sheet'],
+      order: ['Data', 'Other'],
+    })
+    expect(await entryText(buffer, 'xl/worksheets/sheet1.xml')).toContain('<f>#REF!*2</f>')
+    expect(await entryText(buffer, 'xl/worksheets/sheet2.xml')).toContain(
+      '<f>Data!A1+SUM(#REF!)</f>',
+    )
+    // the name that belonged to the sheet goes with it
+    expect(await entryText(buffer, 'xl/workbook.xml')).not.toContain('LocalMy')
     await expect(
       applyCellEditsToXlsx(await buildSheetsFixture(), [], [], [], {
         renames: [],
@@ -276,6 +280,28 @@ describe('sheet remove save', () => {
         order: ['Other', 'My Sheet'],
       }),
     ).rejects.toThrow('"Data"')
+  })
+
+  it('leaves #REF! where a formula or a name reads a table of the sheet, and only there', async () => {
+    const reads = 'SUM(AllItems[Cost])+SUM(items[[#All],[Cost]])+LEN("Items[Cost]")'
+    const zip = await JSZip.loadAsync(trickyBook({ E9: { f: reads, v: 1 } }))
+    const workbook = await zip.file('xl/workbook.xml')!.async('text')
+    zip.file(
+      'xl/workbook.xml',
+      workbook.replace('>Stock!$B$2:$B$4<', '>SUM(Items[Cost])*Rates!$A$1<'),
+    )
+    const source = await zip.generateAsync({ type: 'nodebuffer' })
+    const { buffer } = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [],
+      additions: [],
+      removals: ['Stock'],
+      order: ['Ledger', 'Rates'],
+    })
+    const ledger = await entryText(buffer, 'xl/worksheets/sheet1.xml')
+    expect(ledger).toContain('<f>SUM(#REF!)</f>')
+    expect(ledger).toContain('<f>SUM(#REF!)+B2</f>')
+    expect(ledger).toContain('<f>SUM(AllItems[Cost])+SUM(#REF!)+LEN("Items[Cost]")</f>')
+    expect(await entryText(buffer, 'xl/workbook.xml')).toContain('>SUM(#REF!)*Rates!$A$1<')
   })
 
   it('refuses to remove the last visible sheet', async () => {
@@ -324,34 +350,15 @@ describe('sheet remove save', () => {
       'xl/media/image \u4e00.png',
     )
     expect(() => resolveRelTarget('xl/workbook.xml', 'worksheets/%ZZ.xml')).toThrow()
-    expect(() => resolveRelTarget('xl/workbook.xml', '../../outside.xml')).toThrow()
+    // a step above the root is dropped (RFC 3986, 5.2.4)
+    expect(resolveRelTarget('xl/workbook.xml', '../../outside.xml')).toBe('outside.xml')
+    expect(resolveRelTarget('xl/workbook.xml', '..%2f..%5c../etc/passwd')).toBe('etc/passwd')
     expect(relsPathFor('xl/drawings/drawing1.xml')).toBe('xl/drawings/_rels/drawing1.xml.rels')
     expect(partPathForRels('xl/drawings/_rels/drawing1.xml.rels')).toBe('xl/drawings/drawing1.xml')
     expect(partPathForRels('_rels/.rels')).toBe('')
     expect(tableDisplayName('<table id="1" name="T1" displayName="DecoTable" ref="A1:A2"/>')).toBe(
       'DecoTable',
     )
-  })
-
-  it('definedNamesUseToken sees surviving names and skips names scoped to removed sheets', () => {
-    const scoped =
-      '<workbook><definedNames>' +
-      '<definedName name="Scoped" localSheetId="1">SUM(DecoTable[Amt])</definedName>' +
-      '</definedNames></workbook>'
-    expect(definedNamesUseToken(scoped, 'DecoTable[', new Set([1]))).toBe(false)
-    expect(definedNamesUseToken(scoped, 'DecoTable[', new Set())).toBe(true)
-    const global =
-      '<workbook><definedNames>' +
-      '<definedName name="Global">SUM(DecoTable[Amt])</definedName>' +
-      '</definedNames></workbook>'
-    expect(definedNamesUseToken(global, 'DecoTable[', new Set([1]))).toBe(true)
-    expect(definedNamesUseToken(global, 'OtherTable[', new Set())).toBe(false)
-    // table names are case-insensitive in Excel
-    const cased =
-      '<workbook><definedNames>' +
-      '<definedName name="Global">SUM(decotable[Amt])</definedName>' +
-      '</definedNames></workbook>'
-    expect(definedNamesUseToken(cased, 'DecoTable[', new Set())).toBe(true)
   })
 
   it('pivotCacheReadsFromSheet matches the worksheetSource sheet case-insensitively', () => {
@@ -458,7 +465,7 @@ describe('sheet remove save', () => {
     expect(workbook).not.toContain('DecoRef')
   })
 
-  it('fails closed on pivot tables and on surviving structured references into the table', async () => {
+  it('fails closed on pivot tables', async () => {
     await expect(
       applyCellEditsToXlsx(await buildSatelliteSheetFixture({ pivot: true }), [], [], [], {
         renames: [],
@@ -467,25 +474,19 @@ describe('sheet remove save', () => {
         order: ['Keep'],
       }),
     ).rejects.toThrow(/pivot table/)
-    await expect(
-      applyCellEditsToXlsx(await buildSatelliteSheetFixture({ tableRef: true }), [], [], [], {
-        renames: [],
-        additions: [],
-        removals: ['Deco'],
-        order: ['Keep'],
-      }),
-    ).rejects.toThrow(/table "DecoTable"/)
   })
 
-  it('fails closed on a differently-cased structured reference into the table', async () => {
-    await expect(
-      applyCellEditsToXlsx(await buildSatelliteSheetFixture({ tableRefLower: true }), [], [], [], {
+  it('leaves #REF! for a structured reference into the table, in any letter case', async () => {
+    for (const reference of [{ tableRef: true }, { tableRefLower: true }]) {
+      const source = await buildSatelliteSheetFixture(reference)
+      const { buffer } = await applyCellEditsToXlsx(source, [], [], [], {
         renames: [],
         additions: [],
         removals: ['Deco'],
         order: ['Keep'],
-      }),
-    ).rejects.toThrow(/table "DecoTable"/)
+      })
+      expect(await entryText(buffer, 'xl/worksheets/sheet1.xml')).toContain('<f>SUM(#REF!)</f>')
+    }
   })
 
   it('fails closed when a pivot cache reads its source rows from the removed sheet', async () => {

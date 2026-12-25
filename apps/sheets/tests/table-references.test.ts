@@ -1,0 +1,271 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The engine computes table references and names, whatever moves (docs/spec/editors/spreadsheet.md,
+// Table references). The answers were worked out by hand.
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { afterEach, describe, expect, it } from 'vitest'
+import { calculateNow, setManualCalculation } from '../src/renderer/calc-options'
+import { trickyBook } from './helpers/formula-book'
+import type { Edit } from './helpers/formula-oracle'
+import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
+import { perform } from './helpers/perform-edit'
+
+afterEach(closeWorkbooks)
+
+const NAMES = {
+  // spelled like a function or like a sheet
+  Price: 'Ledger!$B$2:$B$5',
+  Rate: 'Rates!$A$1',
+  Year: '2000+Rate',
+  Rates: 'Rates!$A$2',
+  AllCosts: 'SUM(Items[Cost])',
+}
+
+/** A second table with a totals row, on the sheet whose formulas read both. */
+const FEES = {
+  M1: 'Name',
+  N1: 'Fee',
+  O1: 'Per\nunit',
+  M2: 'p',
+  N2: 1,
+  O2: 10,
+  M3: 'q',
+  N3: 2,
+  M4: 'r',
+  N4: 3,
+  O4: 20,
+  M5: 'Total',
+  N5: { f: 'SUBTOTAL(109,Fees[Fee])', v: 6 },
+}
+const READERS = {
+  P1: { f: 'SUM(Items[Cost])', v: 15 },
+  P2: { f: "SUM(Items[[Cost]:['# Left]])", v: 24 },
+  P3: { f: 'SUM(Fees[Fee])+SUM(items[cost])', v: 21 },
+  P4: { f: 'Fees[[#Totals],[Fee]]', v: 6 },
+  P5: { f: 'ROWS(Fees[#All])*10+ROWS(Fees[])', v: 53 },
+  P6: { f: 'INDEX(Items[[#Headers],[Cost]],1)&amp;"Items[Cost]"', v: 'CostItems[Cost]' },
+  P7: { f: 'AllCosts*2', v: 30 },
+  P8: { f: 'P1+1', v: 16 },
+  P9: { f: 'B2*Rate+YEAR(1)', v: 2000 },
+  P10: { f: 'SUM(Price)+Year', v: 3000.25 },
+  P11: { f: 'Rates-Rates!A2', v: 0 },
+  P12: { f: 'SUM(Fees[Per\r\nunit])', v: 30 },
+  Q2: { f: 'Fees[[#This Row],[Fee]]*2', v: 2 },
+  Q3: { f: 'Fees[[#This Row],[Fee]]*2', v: 4 },
+  R3: { f: 'SUM(Fees[[#Headers],[Fee]]:Fees[[#This Row],[Fee]])', v: 3 },
+}
+
+function tablesBook(): Uint8Array {
+  const parts = unzipSync(trickyBook({ ...FEES, ...READERS } as never))
+  const edit = (part: string, from: string, to: string) => {
+    parts[part] = strToU8(strFromU8(parts[part]!).replace(from, to))
+  }
+  const names = Object.entries(NAMES).map(([n, f]) => `<definedName name="${n}">${f}</definedName>`)
+  edit('xl/workbook.xml', '</definedNames>', `${names.join('')}</definedNames>`)
+  edit(
+    'xl/worksheets/sheet1.xml',
+    '</worksheet>',
+    '<tableParts count="1"><tablePart r:id="rId1"/></tableParts></worksheet>',
+  )
+  const table = strFromU8(parts['xl/tables/table1.xml']!)
+  parts['xl/tables/table2.xml'] = strToU8(
+    table
+      .replace(
+        ' id="1" name="Items" displayName="Items" ref="A1:C4" totalsRowShown="0"',
+        () => ' id="2" name="Fees" displayName="Fees" ref="M1:O5" totalsRowCount="1"',
+      )
+      .replace('<autoFilter ref="A1:C4"/>', '<autoFilter ref="M1:O4"/>')
+      .replace(
+        /<tableColumns[^]*<\/tableColumns>/,
+        () =>
+          '<tableColumns count="3"><tableColumn id="1" name="Name" totalsRowLabel="Total"/>' +
+          '<tableColumn id="2" name="Fee" totalsRowFunction="sum"/>' +
+          '<tableColumn id="3" name="Per_x000a_unit"/></tableColumns>',
+      ),
+  )
+  parts['xl/worksheets/_rels/sheet1.xml.rels'] = strToU8(
+    strFromU8(parts['xl/worksheets/_rels/sheet3.xml.rels']!).replace('table1', 'table2'),
+  )
+  const type = /<Override PartName="\/xl\/tables\/table1.xml"[^>]*>/
+  const types = strFromU8(parts['[Content_Types].xml']!)
+  edit(
+    '[Content_Types].xml',
+    '</Types>',
+    `${type.exec(types)![0].replace('table1', 'table2')}</Types>`,
+  )
+  return zipSync(parts)
+}
+
+type Live = Awaited<ReturnType<typeof liveWorkbook>>
+const typed = (sheet: string, row: number, column: number, text: string): Edit => ({
+  kind: 'type',
+  sheet,
+  row,
+  column,
+  text,
+})
+const put = async (b: Live, sheet: string, a1: string, to: number) => {
+  b.sheet(sheet).getRange(a1).setValue(to)
+  await b.settle()
+}
+const insert = (sheet: string, at: number, count = 1, axis: 'row' | 'column' = 'row'): Edit => ({
+  kind: 'insert',
+  axis,
+  sheet,
+  at,
+  count,
+})
+const value = (b: Live, sheet: string, a1: string) => b.sheet(sheet).getRange(a1).getValue()
+/** P1 to P12 as they were in the file, but for those given. */
+const reads = (changed: Record<number, number | string> = {}) =>
+  Object.fromEntries(
+    Array.from({ length: 12 }, (_, at) => [
+      `P${at + 1}`,
+      changed[at + 1] ?? READERS[`P${at + 1}` as 'P1'].v,
+    ]),
+  )
+const shown = (b: Live) =>
+  Object.fromEntries(Object.keys(reads()).map((a1) => [a1, value(b, 'Ledger', a1)]))
+/** The answers on the screen, and in the file saved now when it is opened again. */
+async function expectReads(b: Live, answers: ReturnType<typeof reads>) {
+  await b.settle()
+  expect(shown(b)).toEqual(answers)
+  const again = await liveWorkbook(await b.save(), 'again.xlsx')
+  expect(shown(again)).toEqual(answers)
+  return again
+}
+
+describe('table references', () => {
+  it('and names spelled like a function are computed at every step, and keep their text', async () => {
+    const b = await liveWorkbook(tablesBook())
+    const texts = () =>
+      b
+        .formulasShown()
+        .flatMap(({ formula }) => (/\[|\b(Rate|Price)\b/.test(formula) ? [formula] : []))
+    const before = texts()
+    expect(before).toHaveLength(15)
+    expect(shown(b)).toEqual(reads())
+    expect(b.edits()).toEqual([])
+    const did = async (edit: Edit | 'undo') => {
+      expect(await (edit === 'undo' ? b.run('univer.command.undo') : perform(b, edit))).toBe(true)
+      await b.settle()
+    }
+
+    await put(b, 'Stock', 'B3', 40)
+    const edited = { 1: 51, 2: 60, 3: 57, 7: 102, 8: 52 }
+    expect(shown(b)).toEqual(reads(edited))
+    // a row in the table, still empty, then its cost
+    await did(insert('Stock', 2))
+    expect(shown(b)).toEqual(reads(edited))
+    await put(b, 'Stock', 'B3', 100)
+    const longer = { 1: 151, 2: 160, 3: 157, 7: 302, 8: 152 }
+    expect(shown(b)).toEqual(reads(longer))
+    await did(typed('Stock', 0, 1, 'Paid'))
+    expect(shown(b)).toEqual(reads({ ...longer, 6: 'PaidItems[Cost]' }))
+    await did('undo')
+    await did(insert('Stock', 0, 2))
+    await did(insert('Rates', 0))
+    await put(b, 'Rates', 'A2', 3)
+    // B2*Rate+YEAR(1), SUM(Price)+Year
+    const all = { ...longer, 9: 3100, 10: 3003 }
+    expect(texts()).toEqual(before)
+    const again = await expectReads(b, reads(all))
+    expect(again.cell('Ledger', 'P2')).toBe("=SUM(Items[[Cost]:['# Left]]) → 160")
+    for (const _ of [1, 2, 3, 4, 5]) await did('undo')
+    await did('undo')
+    expect(shown(b)).toEqual(reads())
+  }, 120_000)
+
+  it('of one row read the row of their formula, also after rows and columns were added', async () => {
+    const b = await liveWorkbook(tablesBook())
+    await put(b, 'Ledger', 'N3', 20)
+    await perform(b, insert('Ledger', 1))
+    await perform(b, insert('Ledger', 13, 1, 'column'))
+    await put(b, 'Ledger', 'O5', 30)
+    await b.settle()
+    // Q and R stand in R and S, Fee in O
+    // the engine has no range up to the own row: held
+    expect(['R3', 'R4', 'S4', 'O6'].map((a1) => value(b, 'Ledger', a1))).toEqual([2, 40, 3, 51])
+    // typed as a person writes it
+    await perform(b, typed('Ledger', 4, 17, '=Fees[@Fee]*3+Fees[@[Fee]]'))
+    await b.settle()
+    expect(value(b, 'Ledger', 'R5')).toBe(120)
+    const saved = await b.save()
+    expect(strFromU8(unzipSync(saved)['xl/worksheets/sheet1.xml']!)).toContain(
+      '<f>Fees[[#This Row],[Fee]]*3+Fees[[#This Row],[Fee]]</f>',
+    )
+    const again = await liveWorkbook(saved, 'again.xlsx')
+    expect(['R3', 'R4', 'S4', 'O6', 'R5'].map((a1) => value(again, 'Ledger', a1))).toEqual([
+      2, 40, 3, 51, 120,
+    ])
+  }, 120_000)
+
+  it('follow a renamed column, a renamed sheet and a table dragged whole', async () => {
+    const b = await liveWorkbook(tablesBook())
+    await perform(b, typed('Stock', 0, 1, 'Paid'))
+    await perform(b, { kind: 'rename', sheet: 'Stock', to: "The table's place" })
+    await perform(b, {
+      kind: 'move',
+      sheet: "The table's place",
+      box: { r0: 0, c0: 0, r1: 3, c1: 2 },
+      toSheet: "The table's place",
+      row: 9,
+      column: 6,
+    })
+    await put(b, "The table's place", 'H12', 40)
+    await perform(b, typed('Ledger', 0, 18, '=MAX(Items[Paid])'))
+    const answers = reads({ 1: 51, 2: 60, 3: 57, 6: 'PaidItems[Cost]', 7: 102, 8: 52 })
+    const again = await expectReads(b, answers)
+    expect(b.cell('Ledger', 'P1')).toBe('=SUM(Items[Cost]) → 51')
+    expect(b.cell('Ledger', 'S1')).toBe('=MAX(Items[Paid]) → 40')
+    expect(again.cell('Ledger', 'P1')).toBe('=SUM(Items[Paid]) → 51')
+    expect(again.cell('Ledger', 'S1')).toBe('=MAX(Items[Paid]) → 40')
+  }, 120_000)
+
+  it('to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo', async () => {
+    const b = await liveWorkbook(tablesBook())
+    await b.run('sheet.command.remove-sheet', b.at('Stock'))
+    await b.settle()
+    const gone = [1, 2, 3, 6, 7, 8].map((at) => [at, '#REF!'] as const)
+    const answers = reads(Object.fromEntries(gone))
+    const again = await expectReads(b, answers)
+    expect(b.cell('Ledger', 'P1')).toBe('=SUM(Items[Cost]) → #REF!')
+    expect(again.cell('Ledger', 'P3')).toBe('=SUM(Fees[Fee])+SUM(#REF!) → #REF!')
+    await b.run('univer.command.undo')
+    await perform(b, { kind: 'delete', axis: 'column', sheet: 'Stock', at: 2, count: 1 })
+    await b.settle()
+    expect(shown(b)).toEqual(reads({ 2: '#REF!' }))
+  }, 120_000)
+
+  it('of a workbook calculated by hand wait for Calculate Now', async () => {
+    const b = await liveWorkbook(tablesBook())
+    setManualCalculation(b.runtime, true)
+    await perform(b, insert('Stock', 2))
+    await put(b, 'Stock', 'B3', 100)
+    await b.settle()
+    expect(value(b, 'Ledger', 'P1')).toBe(15)
+    calculateNow(b.runtime)
+    await b.settle()
+    expect(shown(b)).toEqual(reads({ 1: 115, 2: 124, 3: 121, 7: 230, 8: 116 }))
+  }, 120_000)
+
+  it('to a table made here are computed, in a workbook without a name too', async () => {
+    const parts = unzipSync(trickyBook())
+    const xml = strFromU8(parts['xl/workbook.xml']!)
+    parts['xl/workbook.xml'] = strToU8(xml.replace(/<definedNames>.*<\/definedNames>/, ''))
+    const b = await liveWorkbook(zipSync(parts))
+    const { applyAiTableAdd, applyAiTableRowAdd } = await import('../src/renderer/workbook-ops')
+    const sheetId = b.at('Ledger').subUnitId
+    applyAiTableAdd(b.runtime, b.state(), { sheetId, range: 'A1:B5', name: 'Made' } as never)
+    await perform(b, typed('Ledger', 9, 9, "=SUM(Made[Amount])+SUM(Items['# Left])"))
+    await b.settle()
+    expect(value(b, 'Ledger', 'J10')).toBe(1009)
+    // at its end
+    applyAiTableRowAdd(b.runtime, b.state(), { sheetId, tableName: 'Made' } as never)
+    await put(b, 'Ledger', 'B6', 50)
+    await b.settle()
+    expect(value(b, 'Ledger', 'J11')).toBe(1059)
+    const again = await liveWorkbook(await b.save(), 'again.xlsx')
+    expect(value(again, 'Ledger', 'J11')).toBe(1059)
+  }, 120_000)
+})

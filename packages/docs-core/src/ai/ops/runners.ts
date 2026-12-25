@@ -544,7 +544,6 @@ export function runChangeCase(op: Op, env: RunEnv): OpResult {
   const scoped = scopedAll && scopedAll.from < scopedAll.to ? scopedAll : null
   const opStart = tr.mapping.maps.length
   const map = (pos: number, assoc: number) => tr.mapping.slice(opStart).map(pos, assoc)
-  const struck = (node: PmDocNode) => node.marks.some((m) => m.type.name === 'del')
   const touched = new Set<number>()
   let skippedProtected = 0
   for (const b of matched) {
@@ -559,8 +558,7 @@ export function runChangeCase(op: Op, env: RunEnv): OpResult {
       // positions come from the op's starting document; earlier rewrites may change lengths
       const [start, end] = [map(from, 1), map(to, -1)]
       const mode = op.mode as CaseMode
-      if (rewriteCase(tr, tr.doc, start, end, mode, env.editor.storage, struck) > 0)
-        touched.add(b.index)
+      if (rewriteCase(tr, tr.doc, start, end, mode, env.editor.storage) > 0) touched.add(b.index)
     }
   }
   for (const b of topLevelBlocks(tr.doc)) if (touched.has(b.index)) markChanged(tr, b.pos, ctx)

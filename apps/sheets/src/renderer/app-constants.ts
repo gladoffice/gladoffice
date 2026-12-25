@@ -134,6 +134,7 @@ export const MOVE_RANGE_COMMAND = 'sheet.command.move-range'
 export const RANGE_SHIFT_COMMAND_PATTERN =
   /^sheet\.command\.(insert|delete)-range-move-(left|right|up|down)$/
 export const CF_RULE_COMMAND_PATTERN = /^sheet\.command\.(add|set)-conditional-rule$/
+export const CLEAR_COMMAND_PATTERN = /^sheet\.command\.clear-selection-(content|all)$/
 export const SORT_COMMAND_PATTERN =
   /^(?:sheet\.command\.(?:sort-range|reorder-range|split-text-to-columns)|gladoffice\.command\.split-text-to-columns)$/
 // Filter changes mark the sheet dirty; the save snapshots the live filter
@@ -181,6 +182,16 @@ export const DV_EDIT_COMMAND_PATTERN =
   /^sheets?\.command\.(addDataValidation|updateDataValidationRuleRange|update-data-validation-(?:setting|options)|clear-range-data-validation|remove-data-validation-rule|remove-all-data-validation)$/
 export const FILTER_COMMAND_PATTERN =
   /^sheet\.command\.(set-filter-criteria|set-filter-range|smart-toggle-filter|clear-filter-criteria|remove-sheet-filter|re-calc-filter)$/
+/// Those that turn a filter on or off or lay it elsewhere, not the ones that choose in it.
+export const FILTER_AREA_COMMAND_PATTERN =
+  /^sheet\.command\.(set-filter-range|smart-toggle-filter|remove-sheet-filter)$/
+// The commands that change a sheet's filter, its area or the rows it hides. By their whole names:
+// those that ask a question first (remove-row-confirm) wait for the answer, then run one of these.
+export const REFILTER_COMMAND_PATTERN = new RegExp(
+  `${FILTER_COMMAND_PATTERN.source}|^sheet\\.command\\.((insert|remove)-(row|col)-by-range|move-range|move-rows|remove-sheet)$`,
+)
+/// The panel of a table's own button: the save reads the sheet's filter only, not this one.
+export const SET_TABLE_FILTER_COMMAND = 'sheet.command.set-table-filter'
 // Sheet management is journaled and replayed at save time. Renames rewrite
 // qualified references file-side; adds create blank parts; removals fail
 // closed when referenced.
@@ -200,7 +211,16 @@ export const MOVE_ROWS_COMMAND = 'sheet.command.move-rows'
 export const MOVE_ROWS_MUTATION = 'sheet.mutation.move-rows'
 // Sheet duplication clones the worksheet part file-side; the journal records
 // the source so the save seeds the new part from it.
+export const GRID_CONFIG = {
+  // OOXML resolves style defaults as cell over row over column; the
+  // render skeleton defaults to column-wins unless this flag is set.
+  isRowStylePrecedeColumnStyle: true,
+  // Univer would fill a copied sheet of 6,000 cells while idle, and have no Undo for deleting one.
+  largeSheetOperation: { largeSheetCellCountThreshold: Infinity },
+}
+
 export const COPY_SHEET_COMMAND = 'sheet.command.copy-sheet'
+export const REMOVE_SHEET_COMMAND = 'sheet.command.remove-sheet'
 
 /// Sheet-structure commands blocked while the workbook structure is locked
 /// (Review > Protect Workbook): add/remove/rename/reorder/duplicate/hide.

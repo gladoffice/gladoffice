@@ -105,7 +105,12 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
   with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
   Azeri text (the run's `w:lang`, else the document's, in text boxes and headers too) keeps
-  its own i and ı.
+  its own i and ı. A line is read as a whole, so a word or a sentence that crosses runs of
+  different formatting keeps its form (`reads a sentence across the runs it is in`). Notes,
+  comments and bookmarks stay, and Track Changes records it:
+  `keeps notes, comments, bookmarks and struck text, and with tracking can be rejected`
+  (`docx-track-ops.test.ts`). Slides and Design have no such command: their Uppercase button
+  is a style, `textTransform` in the design ops.
 - `insert_break {blockIndex, kind, afterText?}`: Layout › Breaks (page, column, text
   wrapping) and Shift+Enter (line) at the spot `insert_footnote` also uses, with the
   Track Changes recorder on for tracked runs.
@@ -982,7 +987,12 @@ op catalogue, reference and library tools) loads with the mount's first agent ca
 press or queue send, through `lazyAgentSurface` ([agent-editors.md](agent-editors.md),
 Lifecycle). Docs' first open carries only the mount: its launch, queue (Locate included)
 and track ports; the op registry, validators and runners stay in it, since the paragraph
-controls run their edits through them (`runUiOps`). The surface is a chunk of its own, about
+controls run their edits through them (`runUiOps`). Of the writer it holds the state its card
+shows and Stop, Keep and Discard; the protocol (the context, the HTML reader and writer) and the
+live draft (`renderer/ai/document-writing.ts`) come with the surface that runs the call, about
+17 KB Brotli out of the first open since 2026-12-24 (`Docs fails the build when its navigation
+pane, text-file, chart, shape-gallery or Ask AI parts enter the opening`,
+`tools/tests/check-web-build-lazy.test.mjs`). The surface is a chunk of its own, about
 18 KB Brotli, like the other editors' surfaces, with the small shared attachment and
 library-search helpers it imports. Execution passes its call options (progress) through.
 Nothing needs following before the load: a run, a captured selection or a queued batch

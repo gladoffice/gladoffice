@@ -16,7 +16,7 @@
 
 ## Sheet protection
 
-`{op:"protectSheet", sheetId, protected:true|false}` — **layout-class**, can share a batch with content/format operations (exempt from the batching discipline below). Written into the file on save (passwords not supported); password-protected sheets cannot be unprotected. The editor itself does not enforce the lock.
+`{op:"protectSheet", sheetId, protected:true|false, allow?:{sort:true, autoFilter:true}}` — **layout-class**, can share a batch with content/format operations (exempt from the batching discipline below). `allow` names what stays permitted: selectLockedCells, selectUnlockedCells, formatCells, formatColumns, formatRows, insertColumns, insertRows, insertHyperlinks, deleteColumns, deleteRows, sort, autoFilter, pivotTables, objects, scenarios; what it leaves out is as Excel's dialog starts (cells can be selected, the rest is locked), and without `allow` a sheet keeps the permissions it has. Written into the file on save. Never with a password: do not ask for one; a sheet protected with a password cannot be unprotected or changed here, only in a program that takes the password. The editor itself does not enforce the lock.
 
 `{op:"protectWorkbook", protected:true|false}` — Review › Protect Workbook: locks the workbook **structure** (no adding, deleting, moving, renaming or hiding sheets; the editor enforces this and refuses those ops while locked). Layout-class, no password; a structure protected with a password cannot be changed.
 

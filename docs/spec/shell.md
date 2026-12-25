@@ -1433,6 +1433,9 @@ full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
       There is no native `title` or hover delay. The tooltip has `role="tooltip"` and its
       trigger references it through `aria-describedby` while open. Mouse leave, blur,
       Escape or a tap outside dismisses it.
+    - A tap shows none, also when the focus it leaves arrives after the finger lifted: the tip
+      covered the menu the tap had opened (`a tap shows none: the focus it leaves would put the tip
+over the menu it opened`, `packages/ui/tests/screentip-a11y.test.ts`).
     - A touch/pen long press of 450 ms shows the tooltip without performing the action
       (owner, 2026-10-27). Moving more than 10 px, lifting early or pointer cancellation
       cancels the long press. A long-press tip stays open after lifting until an outside
@@ -3221,7 +3224,12 @@ as it was before`; one restored with later edits knows its file by the digest on
       picture whose host closed, a derived document an editor opens, such as Docs' New Window or
       a design's generated page) have `own` none plus `seed` (the file they started from, for the
       dialog's folder and name and the Save as type preselection), so their first Save asks where
-      and is an adopt; a rename never changes this. An import report and a newer file keep their
+      and is an adopt; a rename never changes this. A duplicate also keeps its document's
+      `saveAsFirst`: one of an .odt that lost something as it opened may be saved over that .odt by
+      hand, so its first Save warns as the original's does (`a duplicate of an .odt that lost
+something warns on its first Save, as the original does`), also after the document was saved under
+      another name, which still lacks it (`a duplicate of an .odt that lost something warns after
+its Save As under another name too`; until the app is reloaded). An import report and a newer file keep their
       file as `own` with `saveAsFirst` instead (the session keeps it across a reload), because features that act on the document's file
       (Inspect document, versions and Restore, Remove from list) must work for these tabs.
     - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
@@ -3561,6 +3569,14 @@ removes that copy`.
     them (each only if no window rewrote it since, and none that another window edits). Dismissing the notice keeps them for
     the next start. Test: `recovery copies no tab claims are offered in one notice,
 to restore or discard`.
+  - A stored record the browser cannot read hides no other. At the start such a recovery copy is
+    left out of that notice, stays in storage and is named in the console; a tab with an
+    unreadable copy or file is named as not reopened, and the tabs after it come back; a copy whose
+    file cannot be read is offered as a document without one. Clear all data and a backup, which
+    must know every copy, still fail (`autosave.list()` without a callback). Tests: `a stored
+record the browser cannot read hides no other recovery copy and stays in storage`, `the list of
+recovery copies passes over the ones it cannot read only for who asks`
+    (`packages/platform/tests/storage.test.ts`).
   - Opening a file that has a recovery copy asks, with Restore, Discard and Cancel. Only
     **Discard** removes the copy (unless another window replaced it meanwhile, or edits the
     file: the copy is then that window's) and opens the saved file, also after a reload. Cancel, × and Escape open nothing, as edits made in the

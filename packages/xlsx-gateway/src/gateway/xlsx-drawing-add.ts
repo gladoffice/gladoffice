@@ -1006,7 +1006,7 @@ export function resolveRelTarget(fromPart: string, target: string): string {
   for (const segment of decoded.replaceAll('\\', '/').split('/')) {
     if (segment === '' || segment === '.') continue
     if (segment === '..') {
-      if (base.pop() === undefined) throw new Error('Invalid OPC relationship target.')
+      base.pop() // GladOffice: above the root it is dropped (platform's partPath)
       continue
     }
     base.push(segment)

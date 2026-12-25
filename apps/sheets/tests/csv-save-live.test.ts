@@ -18,6 +18,7 @@ import { handlePrint, type PageLayoutContext } from '../src/renderer/page-layout
 import { workbookHtmlRequest } from '../src/renderer/table-export'
 import { nextTask } from '@gladoffice/platform/yield-to-main'
 import { disposeGrids, openedCsv as opened } from './helpers/live-grid'
+import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 afterEach(() => {
   disposeGrids()
@@ -203,6 +204,27 @@ it('a cell that moved keeps its text, its line breaks and its whole number', asy
   // edited where it moved to
   sheet.getRange('A3').setValue(2.5)
   expect(await save()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n2.5,"a\r\nb"\r\n')
+})
+
+it('the app notes a deleted row, a sort and its Undo for the save', async () => {
+  const f = ribbonOpsFixture()
+  Object.assign(f.state.file, { textDelimiter: ',' })
+  f.sheet().deleteRow(0)
+  const range = { startRow: 0, endRow: 2, startColumn: 0, endColumn: 1 }
+  await f.runtime.univerAPI.executeCommand('sheet.command.reorder-range', {
+    unitId: f.workbook.getId(),
+    subUnitId: 'data',
+    range,
+    order: { 0: 1, 1: 2, 2: 0 },
+  })
+  await f.runtime.univerAPI.undo()
+  await settle()
+  expect(f.state.editJournal.cellMoves.get('data')).toMatchObject([
+    { kind: 'remove-rows', index: 0, count: 1 },
+    { kind: 'sort', range, from: Int32Array.of(1, 2, 0) },
+    { kind: 'sort', range, from: Int32Array.of(2, 0, 1) },
+  ])
+  f.dispose()
 })
 
 it('any mix of inserts, deletes, moves, sorts and edits writes each cell as its own field', async () => {

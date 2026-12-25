@@ -824,7 +824,13 @@ sizes of the build report`; the whole `editor-preload.json` is not on the path).
   plus 3 % would have raised it. Image 867 (coordinator, 2026-12-07): the owner-mandated shared
   Select (LazySelect, 2.6 KB) for the Layers blend mode, which is on the open screen. Sheets
   15,520 (measured 15,516, 2026-12-23): `zip` 9.10, which fixes three advisories, makes the
-  engine 25 KB Brotli larger (its writer inlines the zopfli encoder calamine turns on). A change that pushes an editor over its time budget is trimmed, merged or
+  engine 25 KB Brotli larger (its writer inlines the zopfli encoder calamine turns on). Since
+  2026-12-25 the engine leaves out what it never runs: zopfli (`packages/xlsx-wasm/rust/no-zopfli`
+  stands in for it), regex's Unicode tables and fallback engines
+  (`packages/xlsx-wasm/vendor/README.md`), and the second copy of the ZIP writer
+  (`File::buffer` in `xlsx-engine/src/glad/memory_files.rs`); and it is built at `opt-level` 2,
+  not 3. Together 113 KiB Brotli, about 560 ms. Regex built for size was refused: wildcard
+  formulas recalculated 39 % slower. A change that pushes an editor over its time budget is trimmed, merged or
   deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
   first-open Brotli (below), Slides' first-open CSS, the image editor's first open
   (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of
@@ -910,6 +916,16 @@ anything`), since the
     on the 2026-11-12 beta build, about 0.7 KB Brotli of Docs' first open). Stylesheets stay
     as Vite lists them. Acceptance (`apps/web/tests/preload-deps.test.ts`): `leaves out
 what the importing chunk already loaded and keeps the imported chunk's own`;
+  - A lazy chunk's code names only the files it imports itself
+    (`output.hoistTransitiveImports: false`, `apps/web/vite.config.ts`). By default Rollup
+    adds a bare `import "./x.js"` for every file those bring along, so that the browser asks
+    for them early; Vite's preload list, and the shell's opening lists, name them already. The
+    build of 2026-12-24 held 27,882 such imports in 3,063 chunks: 13.0 KiB Brotli of the image
+    editor, 4.6 KiB of Slides' and Design's first open, and each new small shared chunk added a
+    line to every chunk above it. Neither the order in which modules run nor that of the
+    stylesheets depends on them, as Rollup puts them after a chunk's own imports. Acceptance
+    (`apps/web/tests/preload-deps.test.ts`): `a lazy chunk names only the files it imports
+itself, and its preload list all of them`;
   - Docs bundles English only and loads another language's dictionaries on demand
     (editors.md, Docs, First open);
   - an engine an editor reaches only on a later action stays out of its opening: the font
@@ -1235,8 +1251,14 @@ preview worker, within its gzip budget`.
   Live language changes keep translated descriptions, with English fallback for
   languages without Univer packs.
   AI readers, planning and execution load on the first agent request; shared manual
-  editing and undo helpers stay available independently. Acceptance:
-  `Sheets first open excludes the function catalogue and AI surface`,
+  editing and undo helpers stay available independently. Nor does it open with opentype.js
+  (50 KB Brotli): Univer's renderer imports it for a text shaping nothing asks for, and with
+  the browser's permission to see the installed fonts it read every font's file at each opening;
+  `patches/@univerjs%2Fengine-render@0.25.1.patch` takes both out, and a new Univer needs the
+  patch again unless it does so itself. Acceptance:
+  `Sheets first open excludes the function catalogue, the AI surface and opentype.js`,
+  `the grid reads no installed font file where the browser lets the page see its fonts`
+  (`apps/sheets/tests/grid-reads-no-font-files.test.ts`),
   `formula descriptions load on demand and follow every UI language`,
   `a formula in a rule's field loads the descriptions, a selected cell's does not`,
   `first formula editing loads autocomplete without another keystroke`,
@@ -1463,7 +1485,8 @@ library controls are links to the library route that handle only a plain click`
   has changed; `bun run check:upstream` (`tools/upstream.mjs`) counts the lines changed in
   upstream's files against the engine's last vendor commit. Acceptance
   (`tools/tests/upstream.test.mjs`):
-  `the check passes at the recorded distance and fails above it or for an unlisted file`,
+  `the check passes at the recorded distance only, and fails for an unlisted file`,
+  `the lines of ours that an update took away are listed`,
   `an update keeps both sides where they do not meet, and records the new commit`,
   `the first vendor commit changes no file and is an ancestor afterwards`,
   `licence headers compare an engine with its vendor commit, not with the clone base`.

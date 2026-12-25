@@ -207,8 +207,7 @@ export const fr = {
   appWorkbookNotReady: "Le classeur n'est pas prêt.",
   appOpenWorkbookFirst: "Ouvrez d'abord un classeur.",
   appOpenXlsxFirst: "Ouvrez d'abord un fichier XLSX.",
-  appPivotCreated:
-    "Tableau croisé dynamique créé en {cell} — écrit dans le fichier à l'enregistrement. Après l'enregistrement, les segments, les chronologies et l'actualisation seront disponibles.",
+  appPivotCreated: 'Tableau croisé dynamique créé en {cell}.',
   appPivotCreateFailed: 'Échec de la création du tableau croisé dynamique.',
   appPutCursorInPivot:
     'Placez le curseur dans la zone de sortie du tableau croisé dynamique à modifier.',
@@ -325,7 +324,7 @@ export const fr = {
   appMergeClearedNoUndo:
     'La fusion ne conserve que la première valeur. {count, plural, one {# cellule effacée} many {# de cellules effacées} other {# cellules effacées}}. Cette opération est trop volumineuse pour être annulée.',
   appPivotSheetNoStructural:
-    'Cette feuille contient un tableau croisé dynamique — les modifications structurelles ne sont pas encore prises en charge.',
+    'Un tableau croisé dynamique de cette feuille ne se déplacerait pas avec ses cellules — il est impossible ici d’insérer ou de supprimer des lignes et des colonnes, ou de fusionner des cellules. Effectuez la modification sur une feuille sans tableau croisé dynamique, par exemple sur une copie des données.',
   appPivotSourceNoStructural:
     "Un tableau croisé dynamique lit ses données dans cette feuille — il est impossible d'y insérer ou d'y supprimer des lignes, des colonnes ou des cellules. Modifiez les valeurs sur place, ou travaillez sur une copie dans une autre feuille.",
   appSaveErrPivotSourceShift:
@@ -350,7 +349,7 @@ export const fr = {
   appMergeOverTable:
     'La sélection chevauche un tableau Excel — la fusion de cellules dans un tableau n’est pas encore prise en charge.',
   appTableFilterNoEdit:
-    'Le filtre de cette feuille appartient à un tableau Excel — sa modification ne peut pas encore être enregistrée.',
+    'Ce filtre appartient à un tableau Excel — cette modification ne peut pas encore être enregistrée.',
   appAutofillStreaming:
     "La recopie automatique vers une zone encore en cours de chargement en flux n'est pas encore autorisée.",
   appDvNeedsIndexed:
@@ -363,6 +362,8 @@ export const fr = {
     'La copie affichera ses graphiques, images et formes après l’enregistrement et la réouverture du classeur, tels qu’ils sont actuellement dans le fichier.',
   appDuplicateScopedNames:
     'Cette feuille contient des noms définis limités à la feuille — sa duplication n’est pas encore prise en charge.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Le déplacement de colonnes entières ne peut pas encore être enregistré dans les classeurs importés — le déplacement de lignes entières est pris en charge.',
   appNoWorkbookOpen: "Aucun classeur n'est ouvert.",
@@ -370,6 +371,12 @@ export const fr = {
   appDvListFromRange: 'Liste (depuis la plage {range})',
   appDvListTooLong:
     'Les choix dépassent {max} caractères au total, ce qu’Excel ne peut pas ouvrir. Placez-les dans des cellules et sélectionnez cette plage.',
+  appDvListChoice:
+    'Dans une liste Excel, un choix ne peut pas contenir de virgule ni commencer par =. Placez les choix dans des cellules et sélectionnez cette plage.',
+  appDvListLeftOut:
+    'Excel ne peut pas contenir les choix de ces listes déroulantes ; le fichier enregistré n’en a donc aucune ici : {places}. Placez les choix dans des cellules et sélectionnez cette plage.',
+  appDvMultipleSaved:
+    'Une liste Excel n’accepte qu’un choix par cellule ; les listes suivantes ont donc été enregistrées comme des listes déroulantes ordinaires : {places}.',
   appDvMessageTooLong:
     'Le message peut contenir {max} caractères, comme dans Excel. Le reste n’est pas conservé.',
   appRuleBrokenRef: 'Référence rompue (#REF!) — cette règle ne peut jamais s’appliquer',
@@ -403,7 +410,7 @@ export const fr = {
   appPictureInserted: "Image insérée — écrite dans le fichier à l'enregistrement (⌘S).",
   appTableNeedsRows: "Un tableau nécessite une ligne d'en-tête plus au moins une ligne de données.",
   appTableTooWide: 'Un tableau peut comporter au maximum 1 000 colonnes.',
-  appTableNameUsed: 'Le nom de tableau « {name} » a déjà été utilisé pendant cette session.',
+  appTableNameUsed: 'Un tableau ou un nom « {name} » existe déjà dans ce classeur.',
   appTableOverlapsSession: 'La plage chevauche le tableau « {name} » créé pendant cette session.',
   appTableOverlapsFilter:
     "La plage chevauche le filtre automatique de la feuille ({range}) — désactivez d'abord le filtre ; le tableau apporte ses propres boutons de filtre.",
@@ -435,8 +442,7 @@ export const fr = {
     'La sortie du tableau croisé dynamique chevaucherait un tableau croisé dynamique existant sur la feuille cible.',
   appPivotOverlapSession:
     'La sortie du tableau croisé dynamique chevaucherait le tableau croisé dynamique « {name} » créé pendant cette session.',
-  appPivotNameUsed:
-    'Le nom de tableau croisé dynamique « {name} » a déjà été utilisé pendant cette session.',
+  appPivotNameUsed: 'Un tableau croisé dynamique « {name} » existe déjà dans ce classeur.',
   appActiveCellFallback: 'la cellule active',
   appFormulaStartsEquals: 'Une formule commence par « = ».',
   appUnbalancedParens: 'Parenthèses non équilibrées — complétez les arguments.',
@@ -663,10 +669,6 @@ export const fr = {
   appSaveFailed: "Impossible d'enregistrer le classeur.",
   appCfRuleUnsaveable:
     'Cette règle de mise en forme conditionnelle ne peut pas être enregistrée en xlsx — utilisez un autre type de règle.',
-  appSaveErrX14Dv:
-    "Cette feuille comporte une validation des données étendue (x14) ; la modification de ses règles de validation n'est pas encore prise en charge.",
-  appSaveErrMultiSelectList:
-    "La validation par liste à sélection multiple ne peut pas être enregistrée en xlsx — supprimez la règle avant d'enregistrer.",
   appSaveErrX14Cf:
     'Cette plage comporte une mise en forme conditionnelle étendue (x14) et ne peut pas être modifiée pour le moment.',
   appSaveErrPivotWithSheetOps:
@@ -730,6 +732,8 @@ export const fr = {
     '{count} formules se recalculent en direct (mode dépendances) ; le reste du classeur est chargé en flux à la demande.',
   appRecalcPartial:
     'Formules recalculées selon vos modifications — {count} ont conservé leurs valeurs en cache (fonctions absentes du moteur de secours).',
+  appHeldValues:
+    'Certaines formules affichent la valeur du dernier calcul effectué dans Excel. Excel les recalcule à l’ouverture du fichier enregistré.',
   appRecalcDone:
     'Formules recalculées selon vos modifications ({count} cellules, moteur de secours).',
   appIndexing: 'Indexation de {name} : {rows} lignes prêtes.',

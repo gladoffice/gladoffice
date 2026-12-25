@@ -112,12 +112,12 @@ const CASES: Record<string, (parts: Map<string, string>) => void> = {
     ),
   'a comment in the worksheet': (all) =>
     all.set('xl/worksheets/sheet1.xml', SHEET.replace('<sheetData>', '<!-- kept --><sheetData>')),
-  'a workbook relationship target that names no part': (all) =>
+  'cell metadata whose target names no part': (all) =>
     all.set(
       'xl/_rels/workbook.xml.rels',
       WORKBOOK_RELS.replace(
         '</Relationships>',
-        `<Relationship Id="rId3" Type="${REL}/theme" Target="theme/theme1.xml/../../../../1.txt"/></Relationships>`,
+        `<Relationship Id="rId3" Type="${REL}/sheetMetadata" Target="%ZZ.xml"/></Relationships>`,
       ),
     ),
   'package relationships that name no workbook': (all) =>

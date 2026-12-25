@@ -2,10 +2,7 @@
 // Modified by GladOffice.
 import type { LazyWorkbookState, UniverWorksheet } from './univer-state'
 import { inferContinuousRegion, type TableRegion } from './table-actions'
-import {
-  shiftCellArea,
-  StructuralShiftError,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { tablesNow } from './table-references'
 
 /// Infer only from a complete model: unloaded cells look like blank boundaries.
 /// Explicit selections are always authoritative, including single-row ranges.
@@ -29,24 +26,14 @@ export function resolvePivotSource(
     selection.startColumn <= range.endColumn
 
   // File tables are not necessarily installed in Univer's table service.
-  // Map their bounds into the live grid and omit totals to avoid double counting.
-  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-  for (const table of state.file.sheets.find((sheet) => sheet.id === sheetId)?.tables ?? []) {
-    try {
-      // Match the save path, including rows inserted inside the table.
-      const range = shiftCellArea(table.range, ops)
-      if (!range || !contains(range)) continue
-      if (table.headerRowCount !== 1) return selection
-      // Drop totals from the shifted bounds: a row inserted at the totals row is table data.
-      const source = { ...range, endRow: range.endRow - (table.totalsRowCount ?? 0) }
-      return source.endRow > source.startRow ? source : selection
-    } catch (error) {
-      if (error instanceof StructuralShiftError) return selection
-      throw error
-    }
-  }
-  for (const table of state.editJournal.tableAdds) {
-    if (table.sheetId === sheetId && contains(table.area)) return table.area
+  const table = tablesNow(state).find(
+    ({ sheetId: on, area }) => on === sheetId && area && contains(area),
+  )
+  if (table?.area) {
+    if (table.headers !== 1) return selection
+    // Without the totals, which would count double: a row inserted at the totals row is table data.
+    const source = { ...table.area, endRow: table.area.endRow - table.totals }
+    return source.endRow > source.startRow ? source : selection
   }
   return inferContinuousRegion(worksheet, selection.startRow, selection.startColumn) ?? selection
 }

@@ -6,7 +6,7 @@ import {
   BooleanNumber,
   BorderStyleTypes,
   HorizontalAlign,
-  type IStyleData,
+  type IColumnData,
 } from '@univerjs/core'
 import { HT_DISTRIBUTED, HT_DISTRIBUTED_LAST, VT_DISTRIBUTED } from '../distributed-align'
 import type { CellFormatPatch, StyleColorInput } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -17,7 +17,6 @@ import type {
   CellFormatState,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { WorkbookFile } from '../../shared/desktop-api'
-import type { EditJournal } from '../edit-journal'
 import { setSystemShortDate, DEFAULT_SHORT_DATE } from '@gladoffice/xlsx-gateway/shared/short-date'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { SheetsNumfmtCellContentController } from '@univerjs/sheets-numfmt'
@@ -159,23 +158,6 @@ function loadSnapshotIntoUniverInner(
       worksheet.setColumnWidths(columnIndex(column), 1, Math.round(widthPx))
     }
   }
-}
-
-/// Default session pivot names, mirroring nextSessionTableName.
-export function nextSessionPivotName(journal: EditJournal): string {
-  const taken = new Set(journal.pivotAdds.map((pivot) => pivot.name.toLowerCase()))
-  let index = journal.pivotAdds.length + 1
-  while (taken.has(`pivot${index}`)) index += 1
-  return `Pivot${index}`
-}
-
-/// Default session table names: Table1, Table2, … skipping names the session
-/// already used. Collisions with names in the file fail closed at save time.
-export function nextSessionTableName(journal: EditJournal): string {
-  const taken = new Set(journal.tableAdds.map((table) => table.name.toLowerCase()))
-  let index = journal.tableAdds.length + 1
-  while (taken.has(`table${index}`)) index += 1
-  return `Table${index}`
 }
 
 /**
@@ -529,14 +511,14 @@ export function measureNormalFontMdw(file: WorkbookFile): number {
   }
 }
 
-function createColumnData(
+export function createColumnData(
   sheet: WorkbookFile['sheets'][number],
   styles: WorkbookFile['styles'],
   // The snapshot grid is padded past the used range (MINIMUM_SHEET_COLUMN_COUNT);
   // a workbook-wide <col min="1" max="16384"> must keep painting the padding.
   columnCount: number,
-): Record<number, { w?: number; hd?: BooleanNumber; s?: IStyleData }> {
-  const data: Record<number, { w?: number; hd?: BooleanNumber; s?: IStyleData }> = {}
+): Record<number, Partial<IColumnData>> {
+  const data: Record<number, Partial<IColumnData>> = {}
   for (const columnWidth of sheet.columnWidths) {
     const endColumn = Math.min(columnWidth.endColumn, columnCount - 1)
     // Outline-only <col> entries carry no width; leave the default width.
@@ -552,7 +534,7 @@ function createColumnData(
       data[column] = {
         ...data[column],
         ...(pixelWidth !== undefined && ((width ?? 0) > 0 || !columnWidth.hidden)
-          ? { w: pixelWidth }
+          ? { w: pixelWidth, ...(columnWidth.fitted && { custom: { fitted: pixelWidth } }) }
           : {}),
         ...(columnWidth.hidden ? { hd: BooleanNumber.TRUE } : {}),
         ...(style ? { s: toUniverStyle(style) } : {}),

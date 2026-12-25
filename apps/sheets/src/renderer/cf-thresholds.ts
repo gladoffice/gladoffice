@@ -39,8 +39,8 @@ export interface ThresholdReader {
   readValues(sheetName: string | null, range: RangeBounds): Promise<number[] | null>
   /// Formula text of a workbook-defined name (case-insensitive), or null.
   definedName(name: string): string | null
-  /// Sheet and body range of a table column for `Table[Column]`, or null.
-  tableColumn(table: string, column: string): { sheetName: string; range: RangeBounds } | null
+  /// The cells `Table[Column]` stands for; an unknown one stays as it is.
+  cellsOf(reference: string): string
 }
 
 /// Above this many cells an aggregate threshold falls back to the default
@@ -53,15 +53,14 @@ const NAME_DEPTH_LIMIT = 3
 
 // Cell reference with an optional sheet prefix; the second cell of a range
 // never carries a prefix.
-const SHEET_PREFIX = String.raw`(?:(?:'([^']+)'|([A-Za-z0-9_.]+))!)?`
+const SHEET_PREFIX = String.raw`(?:(?:'((?:[^']|'')+)'|([A-Za-z0-9_.]+))!)?`
 const CELL = String.raw`(\$?)([A-Za-z]{1,3})(\$?)([0-9]{1,7})`
 const RANGE_ARGUMENT = new RegExp(
   String.raw`^\s*${SHEET_PREFIX}${CELL}(?::${CELL})?\s*(?:,\s*(-?[0-9]+(?:\.[0-9]+)?)\s*)?$`,
 )
 const AGGREGATE_CALL =
   /(?<![\w.])(AVERAGE|MIN|MAX|SUM|COUNT|MEDIAN|PERCENTILE(?:\.INC)?|QUARTILE(?:\.INC)?)\(([^()]*)\)/gi
-const STRUCTURED_CALL =
-  /(?<![\w.])(AVERAGE|MIN|MAX|SUM|COUNT|MEDIAN)\(\s*([A-Za-z_][\w.]*)\[([^\]]+)\]\s*\)/gi
+const TABLE_COLUMN = /(?<![\w.])[A-Za-z_][\w.]*\[[^\]]+\]/g
 const CELL_REFERENCE = new RegExp(String.raw`(?<![\w$.!'])${SHEET_PREFIX}${CELL}(?![\w(])`, 'g')
 const NAME_TOKEN = /(?<![\w$.!'])[A-Za-z_\\][\w.]*(?![\w.(![])/g
 
@@ -78,16 +77,7 @@ export async function evaluateThresholdFormula(
   let expression = body.replace(/^=/, '').trim()
   if (expression === '' || expression.includes('"') || depth > NAME_DEPTH_LIMIT) return null
 
-  const structured = await replaceAsync(expression, STRUCTURED_CALL, async (match) => {
-    const column = reader.tableColumn(match[2]!, match[3]!)
-    if (!column) return null
-    const values = await reader.readValues(column.sheetName, column.range)
-    if (values === null) return null
-    return aggregate(match[1]!.toUpperCase(), values.filter(Number.isFinite), undefined)
-  })
-  if (structured === null) return null
-  expression = structured
-
+  expression = expression.replace(TABLE_COLUMN, (reference) => reader.cellsOf(reference))
   const aggregated = await replaceAsync(expression, AGGREGATE_CALL, async (match) => {
     const argument = RANGE_ARGUMENT.exec(match[2]!)
     if (!argument) return null

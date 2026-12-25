@@ -16,44 +16,34 @@ import { listTableColumns, parseTablePart } from '../gateway/xlsx-structure'
 import { columnLabel } from '../domain/cell-address'
 import { editFormulaLocations } from './formula-locations'
 import { partsNamedBy, tablesOnSheet, worksheetPartPaths, type SavePackage } from './save-parts'
+import { asItem, editItems, editTableReferences, itemName } from './table-references'
 import { editDefinedNameBodies } from './xlsx-workbook-xml'
 
 /** table name → old column name → new one; the keys in lower case */
 export type ColumnRenames = ReadonlyMap<string, ReadonlyMap<string, string>>
 
-const ITEM = String.raw`(?:'[\s\S]|[^[\]'])*`
-// a string literal and a quoted sheet name are matched to be stepped over
-const TOKENS = new RegExp(
-  String.raw`"[^"]*"|'(?:[^']|'')*'|([\p{L}_\\][\p{L}\p{N}_.\\]*)?\[((?:'[\s\S]|[^[\]']|\[${ITEM}\])*)\]`,
-  'gu',
-)
-
 /** The formula with `Table[Old]`, `Table[@Old]`, `Table[[#This Row],[Old]]`… naming the new columns. */
 export function renameColumnsInFormula(formula: string, renames: ColumnRenames): string {
-  return formula.replace(TOKENS, (match, table?: string, inside?: string, at?: number) => {
-    const columns = table === undefined ? undefined : renames.get(table.toLowerCase())
-    // after a '!' the name is another workbook's
-    if (!columns || inside === undefined || formula[Number(at) - 1] === '!') return match
+  return editTableReferences(formula, (table, asked) => {
+    const columns = renames.get(table.toLowerCase())
+    if (!columns) return undefined
     // [#All], [#This Row]: no column
     const renamed = (item: string) =>
-      item.startsWith('#') ? undefined : columns.get(item.replace(/'([\s\S])/g, '$1').toLowerCase())
-    const escaped = (name: string) => name.replace(/[[\]#'@]/g, "'$&")
-    if (inside.replace(/'[\s\S]/g, '').includes('[')) {
-      const items = inside.replace(new RegExp(String.raw`\[(${ITEM})\]`, 'g'), (item, name) => {
-        const next = renamed(name)
-        return next === undefined ? item : `[${escaped(next)}]`
-      })
-      return `${table}[${items}]`
-    }
-    const row = inside.startsWith('@') ? '@' : ''
-    const next = renamed(inside.slice(row.length))
-    if (next === undefined) return match
+      item.startsWith('#') ? undefined : columns.get(itemName(item).toLowerCase())
+    const items = editItems(asked, (item) => {
+      const next = renamed(item)
+      return next === undefined ? item : asItem(next)
+    })
+    if (items !== undefined) return `${table}[${items}]`
+    const row = asked.startsWith('@') ? '@' : ''
+    const next = renamed(asked.slice(row.length))
+    if (next === undefined) return undefined
     const plain = row ? /^[\p{L}\p{N}_]+$/u : /^[\p{L}\p{N}_ ]+$/u
-    return `${table}[${row}${plain.test(next) ? next : `[${escaped(next)}]`}]`
+    return `${table}[${row}${plain.test(next) ? next : `[${asItem(next)}]`}]`
   })
 }
 
-/** What a save wrote on one sheet; `moved` when a dragged block's cells are among it. */
+/** What a save wrote on one sheet; `moved` when cells moved by themselves there. */
 export interface WrittenCells {
   readonly path: string
   readonly edits: readonly CellEdit[]
@@ -85,12 +75,13 @@ export async function syncTableHeaders(
       if (headerRows === 0) continue
       const typed = edits.filter((edit) => edit.writeValue && edit.row === row)
       const filled = fills.filter((fill) => fill.startRow <= row && row <= fill.endRow)
-      if (typed.length + filled.length === 0) continue
+      if (typed.length + filled.length === 0 && !moved) continue
       let sheetXml = await pkg.readText(path)
       const sharedStrings = await readSharedStrings(pkg)
       const columns = listTableColumns(tableXml).map(({ id, name }, index) => {
         const column = startColumn + index
         const written =
+          moved ||
           typed.some((edit) => edit.column === column) ||
           filled.some((fill) => fill.startColumn <= column && column <= fill.endColumn)
         const cell = `${columnLabel(column)}${row + 1}`

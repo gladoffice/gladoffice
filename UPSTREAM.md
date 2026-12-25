@@ -20,13 +20,14 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pdf2docx     | `6f20ab6380`    | 122           |
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
-| pptx-render  | `6f20ab6380`    | 26            |
-| xlsx-gateway | `6f20ab6380`    | 6431          |
+| pptx-render  | `6f20ab6380`    | 27            |
+| xlsx-gateway | `6f20ab6380`    | 6953          |
+| xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
-included. `bun run check:upstream` fails when an engine has more than its number, or when a
-changed file is not listed below. `open`: the engine is not split yet, so it is only reported.
+included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
+a changed file is not listed below: fewer lines can be a call of ours that an update took away. `open`: the engine is not split yet, so it is only reported.
 
 ## Where a change of ours goes
 
@@ -54,31 +55,49 @@ commit in the table above again (`init` if the engine has no vendor commit left)
 
 ## Update an engine
 
-In a worktree of its own, with nothing uncommitted. One engine at a time, in the order of the
-table; pptx-engine, pptx-ops and pptx-render belong together.
+In a worktree of its own, with nothing uncommitted, after `bun install` and `bun run assets:fetch`
+(the type checks and tests need both). `packages/xlsx-wasm/generated` is built
+(`packages/xlsx-wasm/README.md`) or copied from another worktree.
 
 ```bash
 git remote add upstream https://github.com/genspark-ai/genoffice   # once in a new clone
 git fetch upstream
-git log --oneline <commit in the table>..upstream/main -- packages/<engine>   # what is new
-node tools/upstream.mjs update <engine> <new upstream commit>
+git log -1 --format=%h upstream/main                               # <new>: the same for every engine
+git log --oneline <commit in the table>..<new> -- packages/<engine>   # what is new
+node tools/upstream.mjs update <engine> <new>
 ```
 
-The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
-again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the conflict places. Then:
+One engine at a time, in the order of the table. pptx-engine, pptx-ops and pptx-render belong
+together, and come before docx-engine, which imports pptx-engine.
 
-1. Resolve them: read why each side changed the line, and use the order above.
+The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
+again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the
+conflict places. `git merge --abort` gives it up. Then:
+
+1. Resolve them: read why each side changed the line, and use the order above. "Deleted by us"
+   (`DU` in `git status --short`) is a file we left out: read upstream's change for what our
+   replacement needs too, then `git rm` it.
 2. `bun install --lockfile-only` if a `package.json` changed; check a new dependency's licence and
    add it to NOTICE.md.
-3. `bun run --filter @gladoffice/<engine> typecheck`, the same for the packages and apps that
-   import it, and their tests.
+3. `git add` the files and `git commit` (the message is ready). The checks below compare with the
+   history, so they report false problems before it.
+4. `node tools/upstream.mjs lost <engine> HEAD~1` lists the lines of ours that are gone. Each needs a
+   reason: upstream has it now, or it stands there in another form.
+5. `bun run --filter @gladoffice/<engine> typecheck`, and the same for what imports it, also where
+   nothing conflicted: a name of upstream's that our files call or stand in for may have changed.
+
+   ```bash
+   grep -rlE "@gladoffice/<engine>['/]" packages apps --include=*.ts --include=*.svelte \
+     --exclude-dir=node_modules | cut -d/ -f1,2 | sort -u
+   ```
+
+6. The engine's tests that changed, its `tests/glad/`, every test its list below names, and the
+   tests of what imports it. Only they find a call of ours in a function that upstream no longer
+   uses. The browser tests of html2docx need a short `TMPDIR` (Chrome's socket path has a limit).
    A kind that is renamed or new (a transition, an effect, a chart) is often no type error in
    them: import real files with the old and the new engine and compare the result.
-4. Set the engine's commit and changed lines in the table, and correct its list below.
-   `bun run check:upstream` prints the number.
-5. `bun run check:licence-headers`, then `git commit` (the merge message is ready).
-
-To give up: `git merge --abort`.
+7. Set the engine's commit and changed lines in the table, and correct its list below.
+   `bun run check:upstream` prints the number. `bun run check:licence-headers`, then commit.
 
 ## Our changes
 
@@ -203,9 +222,13 @@ The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's c
 - `src/build-chart.ts`: `dashArray` is exported, a label's own separator, no more x labels of a
   scatter chart than fit, and room for a line's legend key beside the plot. Test: `tests/glad/chart.test.ts`.
 - `src/build-slide.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
+- `src/image-dpi.ts`: without the `Buffer` import, as it asks for the global itself: Docs opens
+  without that package. Test: `tests/image-dpi.test.ts`, `tools/tests/check-web-build-lazy.test.mjs`.
 - `src/preset-geometry.ts`: the rounded callout as one outline. Test: `tests/glad/callout.test.ts`.
 - `src/render-tree.ts`: a marker's symbol, and the line and marker of a legend key. Test:
   `tests/glad/chart.test.ts`.
+- `src/image-dpi.ts`: no `buffer` import, which `vendorText` adds: the file asks whether there is a
+  `Buffer`, and the import put its polyfill into the first open of Docs (docs/spec/quality.md, Budgets).
 - `package.json`: `image-dpi` is exported, for packages/docs-core and the CLI; `sideEffects`, as in pptx-engine. `tsconfig.json`: no `baseUrl`,
   which our TypeScript refuses.
 
@@ -234,11 +257,25 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `tests/chart-visual-size.test.ts`.
 - `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot.ts`, `src/gateway/xlsx-pivot-add.ts`,
   `src/gateway/xlsx-pivot-expand.ts`: the caption row, header texts and number formats as Excel
-  writes them; XML reader. Tests: `tests/pivot-layout-excel.test.ts`,
-  `tests/pivot-relayout-roundtrip.test.ts`.
+  writes them; XML reader; a source read in one pass; a refresh names its pivot, as two can share
+  a cache. Tests: `tests/pivot-layout-excel.test.ts`, `tests/pivot-relayout-roundtrip.test.ts`,
+  apps/sheets/tests/xlsx-pivot-add.test.ts and xlsx-pivot-expand.test.ts.
+- `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot-add.ts`: the shared strings are read by
+  `src/glad/shared-strings.ts`: empty items count, a reading above the letters does not. Test:
+  `tests/shared-strings.test.ts`.
 - `src/gateway/xlsx-gateway.ts`: the save calls our steps (`src/glad/save-parts.ts`, kept formula
-  results, table growth, spilled formulas) and keeps untouched parts byte for byte. Tests:
-  `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`.
+  results, table growth, spilled formulas) and keeps untouched parts byte for byte; its last step takes
+  out what the save made unreachable (`src/glad/drop-deleted.ts`). Tests:
+  `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`,
+  `tests/deleted-content.test.ts`,
+  apps/sheets/tests/deleted-content-save.test.ts. A sheet copied in the same save is compared with
+  `PackageEditor.copy()`, taken before any edit: only that class sees its pending parts.
+  `tests/cell-copies.test.ts` (a sheet copied in the same save).
+- `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-sheets.ts`: blocks, sorts, inserted and deleted
+  cells move in the file, in the order of the edits over all sheets, also through a sheet made and
+  deleted meanwhile (`src/glad/move-cells.ts`, `src/glad/sheet-positions.ts`). A new table column
+  finds its header by its id once all have moved. Tests: `tests/move-cells.test.ts`,
+  `tests/table-headers.test.ts`.
 - `src/gateway/xlsx-sheet-clone.ts`: a copy's sparklines, linked text boxes and filtered charts read the
   copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
 - `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
@@ -262,14 +299,17 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-defined-names.ts`, `src/gateway/xlsx-page-setup.ts`,
   `src/gateway/xlsx-protection.ts`, `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-hyperlinks.ts`,
   `src/gateway/xlsx-namespace.ts`: XML reader.
-- `src/gateway/xlsx-notes.ts`: notes follow moved cells (`src/glad/move-notes.ts`), threads go or become
-  notes before upstream's writer sees them (`src/glad/threads.ts`); the notes' own drawing beside a
-  header's; strict files; XML reader. Test: `tests/threads-removed.test.ts`.
+- `src/gateway/xlsx-notes.ts`: notes follow moved cells and keep their box, and their fonts until they
+  are edited (`src/glad/move-notes.ts`), threads go or become notes before upstream's writer sees them
+  (`src/glad/threads.ts`); the notes' own drawing beside a header's; strict files; XML reader. Test:
+  `tests/threads-removed.test.ts`.
 - `tests/threaded-comments-sync.test.ts`: a note without a thread's id is an ordinary note, never an
   edit in its writer's name.
 - `src/gateway/xlsx-drawing-add.ts`, `src/gateway/xlsx-drawing-edit.ts`: a shape's text and a picture's
   source (`src/glad/shape-content.ts`); XML reader. Tests: `tests/xlsx-drawing-shape-edit.test.ts`,
   `tests/picture-replacement.test.ts`.
+- `src/gateway/xlsx-drawing-add.ts` (`resolveRelTarget`): a `..` above the root is dropped, as
+  LibreOffice's files need. Test: apps/sheets/tests/xlsx-sheets.test.ts.
 - `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines, and
   `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
@@ -279,16 +319,32 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   pictures that do not size with the cells. Test: `apps/sheets/tests/kept-visual-size.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: rules of a range replaced alone; formula
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
-- `src/gateway/xlsx-dv.ts` (`plainForm`): until our reader shows extended validation rules, a save
-  neither drops nor rewrites them
-  (`src/glad/unread-parts.ts`; goes with the Rust engine's update). Test: `tests/unread-parts.test.ts`.
+- `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: upstream rewrites every format of a sheet and
+  refuses the save for an extended data bar; ours writes the edited ones only, in place, and the
+  formulas for the cell Excel counts from (`src/glad/file-formats.ts`, `src/glad/format-origin.ts`).
+  Test: `tests/file-formats.test.ts`.
+- `src/gateway/xlsx-dv.ts` (`prepareRule`), `src/domain/workbook-dsl.ts`: a list typed in Univer's
+  panel, which is JSON there, is written as Excel's own (`src/glad/dv-list.ts`), one of several
+  choices for a cell too; `repairLists`, called by `src/gateway/xlsx-gateway.ts` before its edits,
+  mends the lists older versions wrote. Test: `apps/sheets/tests/validation-list-save.test.ts`.
+- `src/gateway/xlsx-pivot.ts` gives a PivotTable's name; `src/gateway/xlsx-sheet-clone.ts` keeps a
+  copy's tables off the names of the tables the save adds. Test: `apps/sheets/tests/workbook-names.test.ts`.
 - The writers of links, validation, conditional formats, notes, drawings, page setup, merges, filters
   (`src/gateway/xlsx-filter.ts`), the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is
   placed by `src/glad/sheet-children.ts`, not before the first tag of a list found anywhere in the text;
   `src/gateway/xlsx-table-add.ts` asks it for the sheet's own filter. Test: `tests/sheet-children.test.ts`.
+- `src/gateway/xlsx-filter.ts`: a filter written over the same cells keeps the sort and the hidden
+  buttons (`src/glad/filter-parts.ts`), and a column can say its criterion as the file does. Test: `apps/sheets/tests/filter-kept-criteria.test.ts`.
+- `src/gateway/xlsx-table-edit.ts`, `src/gateway/xlsx-table-add.ts`: a Strict workbook's tables are
+  found too (`isRelationshipType`), and `src/gateway/xlsx-gateway.ts` refuses a sheet's filter where a
+  table is not found. Test: `tests/table-filter-persist.test.ts`.
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-structure.ts`: a written header cell renames its
   table column and the formulas that name it (`src/glad/table-headers.ts`). Test:
   `tests/table-headers.test.ts`.
+- `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-sheets.ts`: a sheet with a table that formulas
+  read may be deleted, and they read `#REF!` (`src/glad/sheet-renames.ts`); a typed `Items[@Cost]`
+  gets the form a file may have (`src/glad/table-references.ts`). Tests:
+  `tests/table-references.test.ts`, `apps/sheets/tests/xlsx-sheets.test.ts`.
 - `vitest.config.ts`: checks the order of the elements of every sheet a test saves
   (`tests/sheet-order.ts`).
 - `src/gateway/xlsx-styles.ts`: distributed alignment. `src/gateway/xlsx-theme.ts`: a `$` in a theme's
@@ -410,3 +466,55 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `tests/verify16-p1p2.test.ts`, `tests/vml-textbox.test.ts`, `tests/w14-text-outline.test.ts`,
   `tests/watermark-spec.test.ts`, `tests/zip-local-names.test.ts`: cases of ours beside upstream's,
   and expectations that a change above turns.
+
+### xlsx-engine
+
+Upstream's reader in Rust: `apps/sheets/native/xlsx-engine`, there and here. Upstream runs it as a
+program of its own on files; we call it with bytes in a browser worker, the desktop app and the
+CLI. So its files are in memory (`src/glad/memory_files.rs`, named like `std::fs`), and a sheet is
+read to its end at the first question (feature `single-thread`, on by default). The tests of ours
+are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`.
+
+- `src/main.rs`, `src/protocol.rs`, `.cargo/config.toml`: left out, as nothing here runs a program.
+- `src/recalc.rs`: left out for `src/glad/recalc.rs`, as upstream's needs IronCalc 0.9 and ours is the
+  patched 0.7.1 in `packages/xlsx-wasm/vendor`. Goes when that is updated. Test:
+  `src/glad/recalc_tests.rs`.
+- `src/external_links.rs`, `src/valueless_cells.rs`, `src/rels_normalize.rs`: left out, as only
+  upstream's recalculation calls them. Two of its fixes are in our copy of IronCalc's importer instead
+  (`packages/xlsx-wasm/vendor/README.md`): a cell without a value is blank (cb76f9df1b), and a workbook
+  whose formats omit `xfId` recalculates (51c3e2abb8). Test: `src/glad/recalc_tests.rs`.
+- `src/chunks.rs`: left out for `src/glad/chunks.rs`: a block of cells stays in memory as it is.
+- `src/lib.rs`: files in memory; no clock to wait by in a browser worker; which tabs are chart or dialog
+  sheets (`src/glad/chart_sheets.rs`); the workbook's date system for ISO dates. Tests:
+  `src/glad/browser_tests.rs`, reader tests.
+- `src/archive.rs`, `src/xml_util.rs`: the checks and readers take any source, for the archives of
+  `src/glad/browser.rs`. Test: `src/glad/package_tests.rs`.
+- `src/richdata.rs`, `src/spreadsheetml.rs`, `src/xls_biff.rs`, `src/visuals/source_formats.rs`: files in
+  memory.
+- `src/types.rs`, `src/shared_strings.rs`, `src/filter.rs`, `src/find.rs`: the cells that name one shared
+  string share its text and runs; fields for chart sheets and for the average rules. Reader tests.
+- `src/workbook.rs`: a shared string is cut to Excel's limit and its runs spell its text
+  (`src/glad/shared_text.rs`); only the names the save cannot copy block a sheet's copy. Reader tests.
+- `src/worksheet.rs`, `src/table_styles.rs`, `src/lib.rs`, `src/types.rs`: what stands inside the
+  sheet's `<autoFilter>` and a table's, for the criteria the grid has no form for (`file-criteria.ts` in the editor);
+  an empty one of a table is told from none, as such a table shows no buttons. Reader tests.
+- `src/worksheet.rs`: page breaks of a saved custom view are not the sheet's; an empty logical value is
+  none; ISO dates; the average rules' attributes; `#`, `@` and LET names as Excel shows them
+  (`src/glad/display_forms.rs`). Reader tests.
+- `src/visuals.rs`, `src/visuals/charts.rs`, `src/visuals/drawing.rs`, `src/visuals/styles.rs`: linked
+  pictures, a chart's data table and trendline labels (`src/glad/visuals.rs`), "Justify distributed",
+  the year of number format 22, escapes in notes; a thread comes beside its note, not in its place, as the
+  save knows it by the note. Tests: `src/glad/visuals_tests.rs`, reader tests.
+- `src/visuals.rs`, `src/visuals/drawing.rs`: an anchor says itself, one-cell and absolute ones too,
+  that its object does not size with the cells (upstream's own `edit_as` is the object's, of a two-cell
+  anchor alone). Test: `src/visuals/tests.rs`,
+  `an_anchor_says_when_its_object_does_not_size_with_the_cells`.
+- `src/convert.rs`: the readers and formulas of `src/glad/convert.rs` (array formulas, more of
+  OpenFormula, no dense ranges for .xlsx and .xlsb) and durations. Test: `src/glad/convert_tests.rs`.
+- `src/xlsx_package.rs`, `src/ods_layout.rs`: a duration's number format, and the cell styles without
+  which the formula engine refuses the file. Tests: `src/glad/convert_tests.rs`,
+  `src/glad/recalc_tests.rs`.
+- `Cargo.toml`, `Cargo.lock`: our formula engine, `cfb` for the array formulas of an .xls, and
+  `iana-time-zone` for the computer's time zone.
+- `src/tests.rs`, `src/visuals/tests.rs`: shared text, files in memory, and the results above that
+  differ from upstream's.

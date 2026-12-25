@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // A finger and a phone's keyboard in the editors (docs/spec/mobile.md, Touch in the editors).
 // Chrome's protocol composes text and moves a finger as Android does; other engines have none.
+import { resolve } from 'node:path'
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
-import { api, selection } from './sheets-nightly-helpers'
+import { editor, fallbackFileApis, openFile, repoRoot } from './helpers'
+import { api, gridPoint, selection, univerItem } from './sheets-nightly-helpers'
+
+const PICTURES = resolve(repoRoot, 'fixtures/sheets/22-images-shapes.xlsx')
 
 test.use({ hasTouch: true })
 test.skip(({ browserName }) => browserName !== 'chromium', "Chrome's protocol sends the input")
@@ -106,4 +109,102 @@ test('Sheets: a finger scrolls the grid, and a tap selects a cell', async ({ pag
     expect((await grid(frame)).row).toBe(0)
   }).toPass()
   expect((await grid(frame)).range).toBe(before.range)
+})
+
+/** a sheet, new or of `file`, in which a finger's press is ours: until its part has loaded a drag selects */
+async function touchSheet(page: Page, file?: string) {
+  await page.goto('/')
+  if (file) await openFile(page, file)
+  else await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: x === undefined || y === undefined ? [] : [{ x, y }],
+    })
+  const at = await gridPoint(frame, { row: file ? 11 : 9, column: file ? 3 : 2 })
+  await expect(async () => {
+    await touch('touchStart', at.x, at.y)
+    for (const by of [40, 80, 120]) await touch('touchMove', at.x, at.y - by)
+    await touch('touchEnd')
+    expect((await grid(frame)).row).toBeGreaterThan(0)
+  }).toPass()
+  await expect(async () => {
+    await touch('touchStart', at.x, at.y - 100)
+    for (const by of [40, 80, 120]) await touch('touchMove', at.x, at.y - 100 + by)
+    await touch('touchEnd')
+    expect((await grid(frame)).row).toBe(0)
+  }).toPass()
+  return { frame, touch }
+}
+
+test('Sheets: a finger held still opens the menu of the cells', async ({ page }) => {
+  const { frame, touch } = await touchSheet(page)
+  const cell = await gridPoint(frame, { row: 3, column: 1 })
+  await touch('touchStart', cell.x, cell.y)
+  // the press is handed on once it is held long enough
+  await expect.poll(() => selection(frame)).toBe('B4')
+  await touch('touchEnd')
+  await expect(univerItem(frame, 'Insert')).toBeVisible()
+  expect(await selection(frame)).toBe('B4')
+})
+
+test('Sheets: a finger widens a column by its edge', async ({ page }) => {
+  const { frame, touch } = await touchSheet(page)
+  const width = () =>
+    api<number>(frame, 'return api.getActiveWorkbook().getActiveSheet().getColumnWidth(1)')
+  const before = await width()
+  const header = await gridPoint(frame, { column: 1 })
+  const edge = header.x + before / 2 - 2
+  await touch('touchStart', edge, header.y)
+  for (const by of [15, 30, 45]) await touch('touchMove', edge + by, header.y)
+  await touch('touchEnd')
+  await expect.poll(width).toBeGreaterThan(before + 20)
+})
+
+test('Sheets: a finger scrolls from a picture, again and again, and a tap still selects a cell', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const { frame, touch } = await touchSheet(page, PICTURES)
+  const picture = frame.locator('.shape-editable').first()
+  // while a scroll draws the picture anew it has no box
+  let box: Awaited<ReturnType<typeof picture.boundingBox>> = null
+  await expect.poll(async () => (box = await picture.boundingBox())).not.toBeNull()
+  const { x, y, width, height } = box!
+  const moved = async () => ((await picture.boundingBox())?.y ?? NaN) - y
+  const swipe = async (from: number, by: number) => {
+    const at = [x + (width * 3) / 4, y + height * 0.8 + from] as const
+    await touch('touchStart', ...at)
+    for (const part of [0.2, 0.4, 0.6, 0.8, 1]) await touch('touchMove', at[0], at[1] + by * part)
+    await touch('touchEnd')
+  }
+  for (const _ of [1, 2]) {
+    await swipe(0, -60)
+    await expect.poll(moved).toBeCloseTo(-60, -1)
+    await swipe(-60, 60)
+    await expect.poll(moved).toBeCloseTo(0, -1)
+  }
+  await expect(frame.locator('.shape-editable.selected')).toHaveCount(0)
+  const cell = await gridPoint(frame, { row: 11, column: 3 })
+  await page.touchscreen.tap(cell.x, cell.y)
+  await expect.poll(() => selection(frame)).toBe('D12')
+})
+
+test('Sheets: a tap on a picture selects it, and a mouse passing over it then drags nothing', async ({
+  page,
+}) => {
+  const { frame } = await touchSheet(page, PICTURES)
+  const picture = frame.locator('.shape-editable').first()
+  // while a scroll draws the picture anew it has no box
+  let box: Awaited<ReturnType<typeof picture.boundingBox>> = null
+  await expect.poll(async () => (box = await picture.boundingBox())).not.toBeNull()
+  const [x, y] = [box!.x + box!.width / 2, box!.y + box!.height / 2]
+  await page.touchscreen.tap(x, y)
+  await expect(frame.locator('.shape-editable.selected')).toHaveCount(1)
+  await page.mouse.move(x, y)
+  await page.mouse.move(x + 30, y + 20, { steps: 4 })
+  await expect(frame.locator('.shape-drag-ghost')).toHaveCount(0)
+  await expect(picture).toBeVisible()
 })

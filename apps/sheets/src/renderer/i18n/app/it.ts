@@ -201,8 +201,7 @@ export const it = {
   appWorkbookNotReady: 'La cartella di lavoro non è pronta.',
   appOpenWorkbookFirst: 'Apri prima una cartella di lavoro.',
   appOpenXlsxFirst: 'Apri prima un file XLSX.',
-  appPivotCreated:
-    'Tabella pivot creata in {cell} — scritta nel file al salvataggio. Dopo il salvataggio saranno disponibili filtri dati, sequenze temporali e aggiornamento.',
+  appPivotCreated: 'Tabella pivot creata in {cell}.',
   appPivotCreateFailed: 'Creazione della tabella pivot non riuscita.',
   appPutCursorInPivot: "Posiziona il cursore nell'output della tabella pivot da modificare.",
   appPivotNoCacheDef:
@@ -315,7 +314,7 @@ export const it = {
   appMergeClearedNoUndo:
     'L’unione conserva solo il primo valore. {count, plural, one {# cella svuotata} many {# di celle svuotate} other {# celle svuotate}}. L’operazione è troppo grande per essere annullata.',
   appPivotSheetNoStructural:
-    'Questo foglio contiene una tabella pivot — le modifiche strutturali non sono ancora supportate.',
+    'Una tabella pivot di questo foglio non si sposterebbe insieme alle sue celle — qui non è possibile inserire o eliminare righe e colonne, né unire celle. Esegui la modifica in un foglio senza tabelle pivot, ad esempio in una copia dei dati.',
   appPivotSourceNoStructural:
     'Una tabella pivot legge i suoi dati da questo foglio — qui non è possibile inserire o eliminare righe, colonne e celle. Modifica i valori direttamente, oppure lavora su una copia in un altro foglio.',
   appSaveErrPivotSourceShift:
@@ -340,7 +339,7 @@ export const it = {
   appMergeOverTable:
     'La selezione si sovrappone a una tabella di Excel — l’unione di celle in una tabella non è ancora supportata.',
   appTableFilterNoEdit:
-    'Il filtro di questo foglio appartiene a una tabella di Excel — la modifica non può ancora essere salvata.',
+    'Questo filtro appartiene a una tabella di Excel — questa modifica non può ancora essere salvata.',
   appAutofillStreaming:
     "Il riempimento automatico in un'area ancora in streaming non è ancora consentito.",
   appDvNeedsIndexed:
@@ -353,6 +352,8 @@ export const it = {
     'La copia mostrerà i suoi grafici, immagini e forme dopo che la cartella di lavoro sarà stata salvata e riaperta, così come sono ora nel file.',
   appDuplicateScopedNames:
     'Questo foglio contiene nomi definiti a livello di foglio — la duplicazione non è ancora supportata.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Lo spostamento di intere colonne non può ancora essere salvato nelle cartelle di lavoro importate — lo spostamento di intere righe è supportato.',
   appNoWorkbookOpen: 'Nessuna cartella di lavoro aperta.',
@@ -360,6 +361,12 @@ export const it = {
   appDvListFromRange: 'Elenco (dall’intervallo {range})',
   appDvListTooLong:
     'Le scelte superano in totale {max} caratteri, ed Excel non riesce ad aprirle. Inseriscile in alcune celle e scegli quell’intervallo.',
+  appDvListChoice:
+    'In un elenco di Excel, una scelta non può contenere una virgola né iniziare con =. Inserisci le scelte in alcune celle e scegli quell’intervallo.',
+  appDvListLeftOut:
+    'Excel non può contenere le scelte di questi elenchi a discesa, quindi nel file salvato non ce ne sono in: {places}. Inserisci le scelte in alcune celle e scegli quell’intervallo.',
+  appDvMultipleSaved:
+    'Un elenco di Excel accetta una sola scelta per cella, quindi questi sono stati salvati come normali elenchi a discesa: {places}.',
   appDvMessageTooLong:
     'Il messaggio può contenere {max} caratteri, come in Excel. Il resto non viene conservato.',
   appRuleBrokenRef: 'Riferimento non valido (#REF!) — questa regola non si applicherà mai',
@@ -392,7 +399,7 @@ export const it = {
   appPictureInserted: 'Immagine inserita — scritta nel file al salvataggio (⌘S).',
   appTableNeedsRows: 'Una tabella richiede una riga di intestazione più almeno una riga di dati.',
   appTableTooWide: 'Una tabella può estendersi al massimo su 1.000 colonne.',
-  appTableNameUsed: 'Il nome di tabella "{name}" è già stato usato in questa sessione.',
+  appTableNameUsed: 'In questa cartella di lavoro esiste già una tabella o un nome "{name}".',
   appTableOverlapsSession:
     'L\'intervallo si sovrappone alla tabella "{name}" creata in questa sessione.',
   appTableOverlapsFilter:
@@ -421,7 +428,7 @@ export const it = {
     "L'output della tabella pivot si sovrapporrebbe a una tabella pivot esistente nel foglio di destinazione.",
   appPivotOverlapSession:
     'L\'output della tabella pivot si sovrapporrebbe alla tabella pivot "{name}" creata in questa sessione.',
-  appPivotNameUsed: 'Il nome di tabella pivot "{name}" è già stato usato in questa sessione.',
+  appPivotNameUsed: 'In questa cartella di lavoro esiste già una tabella pivot "{name}".',
   appActiveCellFallback: 'la cella attiva',
   appFormulaStartsEquals: 'Una formula inizia con "=".',
   appUnbalancedParens: 'Parentesi non bilanciate — completa gli argomenti.',
@@ -639,10 +646,6 @@ export const it = {
   appSaveFailed: 'Impossibile salvare la cartella di lavoro.',
   appCfRuleUnsaveable:
     'Questa regola di formattazione condizionale non può essere salvata in xlsx — usa un altro tipo di regola.',
-  appSaveErrX14Dv:
-    'Questo foglio ha una convalida dati estesa (x14); la modifica delle sue regole di convalida non è ancora supportata.',
-  appSaveErrMultiSelectList:
-    'La convalida con elenco a selezione multipla non può essere salvata in xlsx — elimina la regola prima di salvare.',
   appSaveErrX14Cf:
     'Questo intervallo ha una formattazione condizionale estesa (x14) e per ora non può essere modificato.',
   appSaveErrPivotWithSheetOps:
@@ -706,6 +709,8 @@ export const it = {
     '{count} formule vengono ricalcolate in tempo reale (modalità chiusura); il resto della cartella di lavoro viene caricato in streaming su richiesta.',
   appRecalcPartial:
     'Formule ricalcolate in base alle tue modifiche — {count} hanno mantenuto i valori memorizzati nella cache (funzioni assenti nel motore di fallback).',
+  appHeldValues:
+    'Alcune formule mostrano il valore dell’ultimo calcolo eseguito in Excel. Excel le ricalcola quando apre il file salvato.',
   appRecalcDone:
     'Formule ricalcolate in base alle tue modifiche ({count} celle, motore di fallback).',
   appIndexing: 'Indicizzazione di {name}: {rows} righe pronte.',

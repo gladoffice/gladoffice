@@ -40,7 +40,7 @@ import {
 } from './xlsx-threaded-comments'
 
 export type { SheetThread, SheetThreadReply } from './xlsx-threaded-comments'
-import { asBefore, followNotes, NOTE_SHAPES, notesDrawing } from '../glad/move-notes'
+import { asBefore, boxesOf, followNotes, NOTE_SHAPES, notesDrawing } from '../glad/move-notes'
 
 export class NoteEditError extends Error {}
 
@@ -516,6 +516,7 @@ export async function applySheetNotes(
   // Comments part: rewrite in place, or allocate a fresh one. Only a part added here needs
   // a content type, so a text edit on existing parts never reads [Content_Types].xml.
   let partAdded = false
+  let went: ReadonlyMap<string, string> = new Map()
   let commentsPath = existingCommentsPath
   if (commentsPath === null) {
     partAdded = true
@@ -528,21 +529,29 @@ export async function applySheetNotes(
     pkg.add(commentsPath, buildCommentsXml(notes, threaded.legacy))
   } else {
     const old = await pkg.readText(commentsPath)
-    pkg.write(commentsPath, asBefore(old, buildCommentsXml(notes, threaded.legacy)))
+    const kept = asBefore(old, buildCommentsXml(notes, threaded.legacy))
+    went = kept.went
+    pkg.write(commentsPath, kept.xml)
   }
   touchedEntries.add(commentsPath)
 
   // VML part: keep foreign shapes, replace the note shapes.
   if (existingVmlPath !== null && (await pkg.has(existingVmlPath))) {
     const original = await pkg.readText(existingVmlPath)
-    const carried = noteShapePictures(original)
+    // GladOffice: a note has its box from the file, picture and all, until its picture changes
+    const boxes = boxesOf(original, went)
+    const carried = noteShapePictures([...boxes.values()].join(''))
     const vml = stripNoteShapes(original)
     const end = vml.lastIndexOf('</xml>')
     if (end === -1) throw new NoteEditError(`${existingVmlPath} is not a VML drawing.`)
-    const firstId = nextShapeId(vml)
+    const firstId = nextShapeId(original)
     const pictures = await notePictureFills(pkg, existingVmlPath, notes, carried, touchedEntries)
     const shapes = notes
-      .map((note, index) => noteShape(note, index, firstId, pictures.get(noteImageKey(note))))
+      .map(
+        (note, index) =>
+          (note.picture === undefined && boxes.get(cellRef(note))) ||
+          noteShape(note, index, firstId, pictures.get(noteImageKey(note))),
+      )
       .join('')
     pkg.write(existingVmlPath, vml.slice(0, end) + shapes + vml.slice(end))
     touchedEntries.add(existingVmlPath)

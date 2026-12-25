@@ -51,6 +51,9 @@ as `C:\Users\jane.doe\Clients\Smith v Jones\`): a person's name and more, and ne
 once the file moved. A changed save drops it too, with the `mc:AlternateContent` around it.
 Inspect names it under `personal-info`, and only removing that category cuts it.
 
+What a save itself made unreachable in a workbook (the text of cleared cells, pictures, chart
+copies) leaves it too: docs/spec/editors/spreadsheet.md, Deleted content.
+
 ## Pictures in PDF, HTML and SVG exports
 
 A photo carries where and when it was taken, by which camera and sometimes by whom. A file
