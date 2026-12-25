@@ -782,6 +782,9 @@ export const en = {
   'convert.pageProgress': 'Page {page} of {total}',
   'convert.scannedNotice':
     'Most pages are scanned images, so they stay images in the new file. Run OCR first to get editable text.',
+  'convert.pagesAsImages': 'Converted to images, not editable text: page {pages}',
+  'convert.pagesLeftOut':
+    'Not converted to cells: page {pages}. If a page is a scan, run OCR first.',
   'convert.noImages': 'No images found',
   'imageTools.crop': 'Crop image',
   'imageTools.cutout': 'Remove background',

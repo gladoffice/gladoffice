@@ -141,7 +141,13 @@ export const convertActions = {
       });
     });
     if (!result || !source.isCurrent()) return false;
-    if (result.scanned) showToast(t('convert.scannedNotice'), 'info');
+    const pages = result.asPictures.join(', ');
+    const notes = [
+      // an Excel file holds no page images
+      result.scanned && target !== 'xlsx' && t('convert.scannedNotice'),
+      pages && t(target === 'xlsx' ? 'convert.pagesLeftOut' : 'convert.pagesAsImages', { pages }),
+    ].filter(Boolean);
+    if (notes.length) showToast(notes.join('\n'), 'info');
     const label = target === 'docx' ? 'Word' : target === 'xlsx' ? 'Excel' : 'PowerPoint';
     return (
       await (dest.deliver ?? saveAs)(`${source.name}.${target}`, result.bytes, [

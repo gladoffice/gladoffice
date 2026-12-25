@@ -13,7 +13,7 @@ import {
   type PdfiumModule,
 } from '@gladoffice/pdf2docx';
 import { configurePdfium, getPdfium, type PdfiumSource } from '../pdfium/module';
-import type { OfficeTarget } from './office';
+import type { OfficeConversion, OfficeTarget } from './office';
 import type { OcrAssets } from '../ocr';
 
 export interface OfficeRequest {
@@ -25,7 +25,7 @@ export interface OfficeRequest {
 
 export type OfficeResponse =
   | { type: 'progress'; page: number; total: number }
-  | { type: 'done'; bytes: Uint8Array; scanned: boolean }
+  | ({ type: 'done' } & OfficeConversion)
   | { type: 'error'; message: string };
 
 const host = globalThis as unknown as {
@@ -56,20 +56,17 @@ host.onmessage = async ({ data }) => {
     }
     const result =
       data.target === 'docx'
-        ? await convertPdfToDocx(bytes, options).then((r) => ({
-            bytes: r.docx,
-            scanned: r.scannedDocument,
-          }))
+        ? await convertPdfToDocx(bytes, options).then((r) => ({ ...r, bytes: r.docx }))
         : data.target === 'pptx'
-          ? await convertPdfToPptx(bytes, options).then((r) => ({
-              bytes: r.pptx,
-              scanned: r.scannedDocument,
-            }))
-          : await convertPdfToXlsx(bytes, options).then((r) => ({
-              bytes: r.xlsx,
-              scanned: r.scannedDocument,
-            }));
-    host.postMessage({ type: 'done', ...result }, [result.bytes.buffer as ArrayBuffer]);
+          ? await convertPdfToPptx(bytes, options).then((r) => ({ ...r, bytes: r.pptx }))
+          : await convertPdfToXlsx(bytes, options).then((r) => ({ ...r, bytes: r.xlsx }));
+    const asPictures = result.pageResults.flatMap(({ page, status }) =>
+      status === 'scanned' || status === 'degraded' ? [page] : [],
+    );
+    host.postMessage(
+      { type: 'done', bytes: result.bytes, scanned: result.scannedDocument, asPictures },
+      [result.bytes.buffer as ArrayBuffer],
+    );
   } catch (error) {
     host.postMessage({
       type: 'error',
