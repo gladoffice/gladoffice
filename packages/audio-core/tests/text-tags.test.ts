@@ -127,6 +127,22 @@ describe("a project's other tags", () => {
     expect(projectTags(riff)).toEqual({ tags: { GENRE: 'Jazz', IENG: 'Bo' }, left: ['acid'] })
   })
 
+  it('a genre an MP3 gives by its ID3 number is kept by name; a number without one is named', () => {
+    const genre = (text: string) => projectTags(withTags(mp3, {}, { items: [frame('TCON', text)] }))
+    for (const [text, name] of [
+      ['(17)', 'Rock'],
+      ['17', 'Rock'],
+      ['0', 'Blues'],
+      ['(17)Rock', 'Rock'],
+      ['(4)Eurodisco', 'Disco; Eurodisco'],
+      ['8\x0079\0Swing', 'Jazz; Hard Rock; Swing'],
+      ['1980s', '1980s'],
+      ['(Live)', '(Live)'],
+    ] as const)
+      expect(genre(text)).toEqual({ tags: { GENRE: name }, left: [] })
+    expect(genre('(200)')).toEqual({ left: ['TCON'] })
+  })
+
   it('a malformed tag is refused with its name, and left out of a newer minor', () => {
     const parse = (tags: unknown, minor = 1) =>
       parseProjectJson(
