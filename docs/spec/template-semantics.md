@@ -760,6 +760,13 @@ Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Sch
   The validator now asks the reader's own `strayField` for each template's pages
   (`tools/stray-fields-check.ts`, run by `scripts/validate.mjs`, Bun) and names each such
   field with its path; the fix is in the template (the picture inside keeps its own fields).
+  The same tool reads each template as a design made from it and refuses a value the reader
+  drops or resets (editors/design.md, Resets are named), which the person's first save would
+  report as lost: a `strokeCap` of `"butt"` (the format says `"flat"`), a margin with one side,
+  an override of an `autoLayout` the element has not got, a path with `NaN`. The correction
+  writes what the drawing shows. Acceptance (`src/stray-fields-check.test.ts`): `a value the
+format does not have is named with its path`, `library pictures and models are no dropped
+values`.
 - **Rows in the desktop range.** Between 1024 px and the design width the padding and gaps
   shrink but fixed sizes do not (auto-layout.md, The desktop range), so a row of fixed-width
   boxes that fills a 1440 design pushes its last box past the window at 1280 (TR26, 2026-11-29).
