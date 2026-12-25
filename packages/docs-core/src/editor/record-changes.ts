@@ -88,7 +88,7 @@ type Attrs = Record<string, unknown>
 /** what belongs to a paragraph's mark, whatever a command makes of the paragraph */
 const MARK_ATTRS = 'docxIndex sectionBreak paraMarkIns paraMarkDel pPrChange pPrRejected'.split(' ')
 /** the properties a paragraph takes on when its end is joined to another's start */
-const PROPERTIES = [...PARAGRAPH_FORMAT_FIELDS, ...PARAGRAPH_STRUCTURE_FIELDS, 'outlineOnly']
+const PROPERTIES = [...PARAGRAPH_FORMAT_FIELDS, ...PARAGRAPH_STRUCTURE_FIELDS]
 
 /** a step that gives nodes other attributes or another type, and moves nothing */
 function restyles(step: Step): boolean {

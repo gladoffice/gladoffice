@@ -838,7 +838,9 @@ counted as rejected`.
 only what the editor has no field for`). The paragraph keeps a note of it (`pPrRejected`): however it
   is written after that, in a table cell too, the save starts from those old properties, left and right on the
   sides that the direction of their style gives them (`a rejected
-change of a property Docs has no field for`).
+change of a property Docs has no field for`). The record holds the paragraph's own outline level
+  too, so the Navigation pane is right without reopening (`a rejected outline level is that of the
+reopened file`).
 - **Two authors on the same content.** Deleting a block another author's pending change inserted
   marks it deleted and keeps that insertion under the deletion, in the file too (a table's rows
   carry both marks), and so does deleting one row: its `w:trPr` keeps the row's own properties. A

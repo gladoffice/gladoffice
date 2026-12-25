@@ -91,7 +91,14 @@ export const PARAGRAPH_FORMAT_FIELDS = [
   'dropCap',
   'bidi',
 ] as const
-export const PARAGRAPH_STRUCTURE_FIELDS = ['styleId', 'level', 'kind', 'numId', 'ilvl'] as const
+export const PARAGRAPH_STRUCTURE_FIELDS = [
+  'styleId',
+  'level',
+  'outlineOnly',
+  'kind',
+  'numId',
+  'ilvl',
+] as const
 /** what stands at a paragraph's ends: a join keeps those of both */
 export const PARAGRAPH_ANCHORS = [
   'bookmarks',
@@ -116,6 +123,7 @@ interface ParagraphSnapshot {
   format: Record<string, unknown>
   styleId: unknown
   level: unknown
+  outlineOnly: unknown
   kind: unknown
   numId: unknown
   ilvl: unknown
@@ -133,6 +141,7 @@ export function paragraphSnapshot(node: PmNode): ParagraphSnapshot {
     format,
     styleId: node.attrs.styleId ?? null,
     level: node.attrs.level ?? null,
+    outlineOnly: node.attrs.outlineOnly ?? null,
     kind: node.attrs.kind ?? null,
     numId: node.attrs.numId ?? null,
     ilvl: node.attrs.ilvl ?? null,

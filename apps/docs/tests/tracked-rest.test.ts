@@ -286,6 +286,42 @@ describe('properties', () => {
       expect(await shown(body, rejectAllRevisions)).toEqual(await shown(open(rejected)))
     })
 
+  const level = (n: number) => `<w:outlineLvl w:val="${n}"/>`
+  const item = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
+  const heading = '<w:pStyle w:val="Heading1"/>'
+  for (const [name, now, old] of [
+    ['taken away', level(1), ''],
+    ['given back', '', level(0)],
+    ['of a heading style again', level(1), heading],
+    ['in place of a heading style', heading, level(1)],
+    ['of a list item', item + level(1), item + level(2)],
+  ] as const)
+    it(`a rejected outline level is that of the reopened file: ${name}`, async () => {
+      const outline = (editor: Editor) => {
+        const { type, attrs } = editor.state.doc.firstChild!
+        return [type.name, attrs.level, attrs.outlineOnly]
+      }
+      const body = p('Text', now + change('pPr', old)) + TAIL
+      let live: unknown
+      const xml = await act(body, (editor) => {
+        rejectAllRevisions(editor)
+        live = outline(editor)
+      })
+      await act(xml.slice('<w:body>'.length), (editor) => {
+        expect(live).toEqual(outline(editor))
+      })
+      // and recorded by the editor itself, saved and reopened
+      const pending = await act(p('Text', old) + TAIL, (editor) => {
+        track(editor)
+        live = outline(editor)
+        editor.commands.setNode('docParagraph', { level: null, numId: null, outlineOnly: null })
+      })
+      await act(pending.slice('<w:body>'.length), (editor) => {
+        rejectAllRevisions(editor)
+        expect(outline(editor)).toEqual(live)
+      })
+    })
+
   describe('a rejected change of a property Docs has no field for', () => {
     const old = '<w:kinsoku w:val="0"/>'
     const text = (jc: string) =>

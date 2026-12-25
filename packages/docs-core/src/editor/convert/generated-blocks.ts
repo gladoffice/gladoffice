@@ -103,9 +103,10 @@ const sameFormat = (a: ParaFormat | undefined, b: ParaFormat | undefined): boole
 type OldProps = NonNullable<NonNullable<Block['pPrChangeInfo']>['old']>
 
 /** the old properties a file's w:pPrChange gives, as those of a paragraph */
-function oldProps({ type, level, styleId, kind = 'bullet', numId, ilvl = 0, ...format }: OldProps) {
-  const list = numId ? { kind, numId, ilvl } : undefined
-  return { isHeading: type === 'docHeading', level, styleId, list, format: format as ParaFormat }
+function oldProps({ type, level, outlineOnly, styleId, kind, numId, ilvl, ...format }: OldProps) {
+  const list = numId ? { kind: kind ?? 'bullet', numId, ilvl: ilvl ?? 0 } : undefined
+  const heading = { isHeading: type === 'docHeading', level, outlineOnly }
+  return { ...heading, styleId, list, format: format as ParaFormat }
 }
 
 /** the opened paragraph as it is once the tracked format change it was opened with is rejected */
