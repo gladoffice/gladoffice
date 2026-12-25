@@ -152,6 +152,25 @@ it('the main sequence goes with its only effect when a sound keeps the timing', 
   expect(timing).toBe(played.replace(SEQUENCE, '').replace(/<p:bldLst>.*<\/p:bldLst>/, ''))
 })
 
+it('a click sequence that loses its only effect leaves the effects of other shapes as they were', async () => {
+  /** the text box above the list comes with blinds, and a click on it brings the third paragraph */
+  const box = (xml: string) => xml.replaceAll('spTgt spid="40"', 'spTgt spid="2"')
+  const blinds = box(click(effect(0, 'clickEffect'))).replace(
+    /<p:spTgt spid="2"><p:txEl>.*?<\/p:spTgt>/,
+    '<p:spTgt spid="2"/>',
+  )
+  const own = LAST.replace(THIRD, () => blinds).replace(
+    /<p:bldP[^>]*>/,
+    '<p:bldP spid="2" grpId="0"/>',
+  )
+  const played = own
+    .replace('</p:seq>', (end) => end + box(sequence('@')).replace('@', () => THIRD))
+    .replace('</p:bldLst>', (end) => '<p:bldP spid="40" grpId="0" build="p"/>' + end)
+  const { timing, said } = await saves(played, ['One', 'Two'])
+  expect(timing).toBe(own)
+  expect(said).toEqual([])
+})
+
 it('a build entry goes with the last effect of its group', async () => {
   const exit = THIRD.replace('presetClass="entr"', 'presetClass="exit"').replace(
     'grpId="0"',

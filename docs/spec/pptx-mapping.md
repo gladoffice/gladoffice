@@ -1142,7 +1142,8 @@ is named also when the rest is written again`).
   Only the effects on paragraphs past the new end go, each whole, in kept click sequences too (`a paragraph removed from a list that builds by paragraph takes
 only the effect no paragraph has`, `an effect goes with its paragraph as a whole: what it does to the
 whole shape after, its sound, and in a click sequence`), and what holds nothing without them goes too
-  (`the main sequence goes with its only effect when a sound keeps the timing`, `a build entry goes with
+  (`the main sequence goes with its only effect when a sound keeps the timing`, `a click sequence that loses
+its only effect leaves the effects of other shapes as they were`, `a build entry goes with
 the last effect of its group`). The slide is parsed again after the edits, so a kept embedded font
   subset covers what was typed.
 

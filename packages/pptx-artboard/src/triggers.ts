@@ -133,7 +133,7 @@ export function dropParagraphEffects(slide: Slide, spid: number, xml: string): v
     const [before, left] = [keys(timing), keys(one.bodySuffix)]
     return withoutBuilds(one.bodySuffix, (key) => before.has(key) && !left.has(key))
   })
-  if (body !== slide.bodySuffix) slide.bodySuffix = settledTiming(body)
+  if (body !== slide.bodySuffix) slide.bodySuffix = settledTiming(body, 'mainSeq')
 }
 
 /** the slide's sequences that are not held: those of the model */
@@ -237,11 +237,11 @@ export function releaseSequences(
 }
 
 /**
- * The body once its timing is written: no sequence and no timing that holds nothing, and one
- * version of it where the file had two (`mc:AlternateContent`) and nothing left in it needs a
- * newer PowerPoint.
+ * The body once its timing is written: no sequence (of the kind `node`) and no timing that holds
+ * nothing, and one version of it where the file had two (`mc:AlternateContent`) and nothing left
+ * in it needs a newer PowerPoint.
  */
-function settledTiming(body: string): string {
+function settledTiming(body: string, node = 'Seq'): string {
   const timing = slideTiming(body)
   if (!timing) return body
   const versions = [
@@ -255,7 +255,7 @@ function settledTiming(body: string): string {
   const xml = body
     .slice(timing.start, timing.end)
     .replace(/<p:seq\b(?:(?!<\/p:seq>).)*<\/p:seq>/gs, (seq) =>
-      /<p:childTnLst>\s*<\/p:childTnLst>|<p:childTnLst\/>/.test(seq) ? '' : seq,
+      seq.includes(`${node}"`) && /<p:childTnLst(?:>\s*<\/p:childTnLst|\/)>/.test(seq) ? '' : seq,
     )
   // the first version is gone with its last effect: the one for older versions goes too
   const stale = versions && body.slice(versions.start, timing.start).includes('<mc:Fallback')
