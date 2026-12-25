@@ -12,20 +12,31 @@ export interface GridChange {
 
 type Written = Record<string, Record<string, { f?: unknown; v?: unknown } | null> | null>
 
-/** The texts of the cells a change wrote, as far as they fit, and how many are left out. */
+/**
+ * The texts of the cells a change wrote, as far as they fit, and how many are left out: with
+ * them the cells it emptied and those whose words are rich text, which has no `v`.
+ */
 function writtenText(cells: Written, several: boolean): string {
   let shown = ''
+  let full = false
   let left = 0
   for (const [row, columns] of Object.entries(cells))
     for (const [column, cell] of Object.entries(columns ?? {})) {
+      // only its format was set
+      if (cell && !['f', 'v', 'p', 'si'].some((key) => key in cell)) continue
       const text = String(cell?.f ?? cell?.v ?? '')
-      if (!text) continue
-      const at = { startRow: +row, endRow: +row, startColumn: +column, endColumn: +column }
-      const next = `${shown && `${shown}, `}${several ? `${boundsToA1(at)}: ` : ''}${cutTold(text, 80)}`
-      if (left || next.length > 200) left++
-      else shown = next
+      if (!full && text) {
+        const at = { startRow: +row, endRow: +row, startColumn: +column, endColumn: +column }
+        const next = `${shown && `${shown}, `}${several ? `${boundsToA1(at)}: ` : ''}${cutTold(text, 80)}`
+        full = next.length > 200
+        if (!full) {
+          shown = next
+          continue
+        }
+      }
+      left++
     }
-  return left ? `${shown} (${left} more cells not shown)` : shown
+  return left ? `${shown} (${left} more cells not shown)`.trim() : shown
 }
 
 /** What a change of the grid wrote and where, for the AI (docs/spec/agent-rpc.md, Places). */
