@@ -188,13 +188,13 @@ export function mendLinks(
       const to = m.EPDFPage_GetAnnotRaw(doc.handle, at + k, i);
       const dest = destOf(src, from);
       const now = destOf(doc, to);
-      if (dest && now !== null) {
-        const { pageIndex, y } = readDest(src, dest);
+      // a name that opens nothing here could be given to another place later (openPage)
+      if (now !== null && (dest || m.FPDFAnnot_HasKey(to, 'Dest'))) {
+        const { pageIndex, y } = dest ? readDest(src, dest) : { pageIndex: -1 };
         const copy = copyOf(pageIndex!, y);
         const target = copy >= 0 ? at + copy : src === doc ? pageIndex! : -1;
-        if (target < 0) {
-          if (now) openNothing(doc, to);
-        } else if (!now || readDest(doc, now).pageIndex !== target) openPage(doc, to, target, y);
+        if (target < 0) openNothing(doc, to);
+        else if (!now || readDest(doc, now).pageIndex !== target) openPage(doc, to, target, y);
       }
       m.FPDFPage_CloseAnnot(from);
       m.FPDFPage_CloseAnnot(to);

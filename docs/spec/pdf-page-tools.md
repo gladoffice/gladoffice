@@ -25,7 +25,8 @@ thumbnails. In a protected document, whose bytes that implementation cannot read
 Reverse and moving pages use PDFium's own move (`movePages`), which keeps the objects too;
 `pdf_pages_reorder` and `pdf_pages_reverse` of the command line still refuse one. So do they in a
 file whose last revision breaks off more than 4 KB after the last `startxref`: PDFium shows the
-objects it finds there, and an appended page tree would refer to the older revision.
+objects it finds there, and an appended page tree would refer to the older revision. A signed one
+keeps its bytes: PDFium appends all it found.
 
 - `a file whose last revision breaks off keeps the text PDFium shows of it`
 
@@ -130,6 +131,7 @@ document properties are left out as well and not named, since nearly every PDF h
 - `extracted pages keep their bookmarks, under the titles above them`
 - `extracted and inserted pages keep their links to each other, to later pages and named places too`
 - `a link to a page that was not added opens nothing, also where the file has a place of that name`
+- `a link to a page left out of an extract stays dead in an extract of that one`
 - `a mended link has its page and no name, which Poppler does not find beside old /Dests`
 - `Split saves a file of each range, of two equal ones too`
 

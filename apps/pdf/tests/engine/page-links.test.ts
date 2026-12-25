@@ -5,7 +5,7 @@ import { get } from '@/engine/pdfdoc/compact';
 import { createGridSplit } from '@/engine/pdfdoc/page-tools-grid';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readLinks } from '@/engine/pdfium/links';
-import { duplicatePages, importFilePages, replacePages } from '@/engine/pdfium/pages';
+import { duplicatePages, extractPages, importFilePages, replacePages } from '@/engine/pdfium/pages';
 import { buildClassicPdf } from './text/pdfFixtures';
 
 const PAGE = '/Type /Page /Parent 2 0 R /MediaBox [0 0 300 500]';
@@ -61,6 +61,53 @@ it('a link to a page that was not added opens nothing, also where the file has a
   expect(targets(saved, 0)).toEqual([2, 2, 2, 2, 1, 0]);
   expect(targets(saved, 3)).toEqual([undefined, undefined, undefined, undefined, undefined, 3]);
   saved.dispose();
+});
+
+it('a link to a page left out of an extract stays dead in an extract of that one', async () => {
+  const pages = [3, 4, 5, 6, 7];
+  const named = [4, 5, 6];
+  const bytes = buildClassicPdf(
+    [
+      {
+        num: 1,
+        body: `<< /Type /Catalog /Pages 2 0 R /Dests << ${named.map((num) => `/d${num} [${num} 0 R /Fit]`).join(' ')} >> >>`,
+      },
+      {
+        num: 2,
+        body: `<< /Type /Pages /Kids [${pages.map((num) => `${num} 0 R`).join(' ')}] /Count 5 >>`,
+      },
+      ...pages.map((num) => ({
+        num,
+        body: `<< ${PAGE} ${num === 3 ? '/Annots [14 0 R 15 0 R 16 0 R]' : ''} >>`,
+      })),
+      ...named.map((num) => ({
+        num: num + 10,
+        body: `<< /Type /Annot /Subtype /Link /Rect [10 10 50 50] /Dest /d${num} >>`,
+      })),
+    ],
+    1,
+  );
+  const extract = async (file: Uint8Array, indices: number[]) => {
+    const doc = await PdfDocument.open(file);
+    const out = await extractPages(doc, indices);
+    doc.dispose();
+    return out;
+  };
+  const first = await extract(bytes, [0, 2, 3, 4]);
+  for (const [indices, expected] of [
+    [
+      [0, 1],
+      [undefined, 1, undefined],
+    ],
+    [
+      [0, 2],
+      [undefined, undefined, 1],
+    ],
+  ] as const) {
+    const doc = await PdfDocument.open(await extract(first, [...indices]));
+    expect(targets(doc, 0)).toEqual(expected);
+    doc.dispose();
+  }
 });
 
 it('a mended link has its page and no name, which Poppler does not find beside old /Dests', async () => {
