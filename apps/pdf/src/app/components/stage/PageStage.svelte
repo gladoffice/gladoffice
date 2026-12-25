@@ -83,6 +83,10 @@
   let pendingRestore: ReturnType<typeof readReadingPosition> = null;
   let anchor: { page: number; fraction: number } | null = null;
   let previousLayout: ReturnType<typeof layoutRows>;
+  const anchorTop = (at: { page: number; fraction: number }) => {
+    const row = layout.rows[layout.rowForPage[Math.min(pages.length - 1, at.page)] ?? 0]!;
+    return Math.max(0, row.top + at.fraction * row.height - PADDING);
+  };
 
   // Restore preferences only once per file identity, after real measurement.
   $effect(() => {
@@ -149,11 +153,7 @@
       const row = layout.rows[layout.rowForPage[saved.page] ?? 0]!;
       el.scrollTop = Math.max(0, row.top + saved.fraction * row.height - PADDING);
       pendingRestore = null;
-    } else if (previousLayout !== layout && anchor) {
-      const page = Math.min(pages.length - 1, anchor.page);
-      const row = layout.rows[layout.rowForPage[page] ?? 0]!;
-      el.scrollTop = Math.max(0, row.top + anchor.fraction * row.height - PADDING);
-    }
+    } else if (previousLayout !== layout && anchor) el.scrollTop = anchorTop(anchor);
     previousLayout = layout;
     scrollTop = el.scrollTop;
   });
@@ -372,9 +372,27 @@
     panning = false;
   };
 
-  const windowTop = $derived(scrollTop - viewportHeight * NEAR_FACTOR);
-  const windowBottom = $derived(scrollTop + viewportHeight * (1 + NEAR_FACTOR));
+  // A new layout is scrolled to its place only once its frames are made: until then `scrollTop` is
+  // the old layout's.
+  const windowAt = $derived.by(() => {
+    const at = scrollTop;
+    if (previousLayout === layout || !anchor || !pages.length || pendingRestore) return at;
+    return Math.min(anchorTop(anchor), Math.max(0, layout.total - viewportHeight));
+  });
+  const windowTop = $derived(windowAt - viewportHeight * NEAR_FACTOR);
+  const windowBottom = $derived(windowAt + viewportHeight * (1 + NEAR_FACTOR));
+  // A page that goes takes the box typed in with it, and the typing after that.
+  let focusedPage = $state(-1);
+  const onFocusIn = (e: FocusEvent) => {
+    const page = (e.target as Element).closest<HTMLElement>('[data-page]');
+    focusedPage = page ? Number(page.dataset.page) : -1;
+  };
+  const onFocusOut = (e: FocusEvent) => {
+    // the box is still the active one when it is the window that lost the focus
+    if (e.target !== document.activeElement) focusedPage = -1;
+  };
   const isNear = (info: PageInfo, i: number) => {
+    if (i === focusedPage) return true;
     const top = layout.tops[i] ?? 0;
     return top + Math.round(info.height * zoom) >= windowTop && top <= windowBottom;
   };
@@ -395,6 +413,8 @@
   onpointermove={onPointerMove}
   onpointerup={onPointerUp}
   onpointercancel={onPointerCancel}
+  onfocusin={onFocusIn}
+  onfocusout={onFocusOut}
   data-testid="page-stage"
   tabindex={0}
   data-pdf-night={night}
@@ -410,7 +430,7 @@
     {#each framed as { info, i } (i)}
       {@const top = layout.tops[i] ?? 0}
       {@const h = Math.round(info.height * zoom)}
-      {@const visible = top + h >= scrollTop && top <= scrollTop + viewportHeight}
+      {@const visible = top + h >= windowAt && top <= windowAt + viewportHeight}
       <div
         class="slot"
         style:top={`${top}px`}
