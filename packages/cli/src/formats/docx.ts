@@ -284,6 +284,9 @@ export async function openDocument(
   })
   const json = mods.convert.blocksToPmDoc(parsed.blocks, readSections(parsed))
   if (pass && passes) passes.attachModel3d(json as never, parsed.blocks, pass.found)
+  // the drawn editor puts a paragraph below a last table: both count the same blocks
+  if (use === 'read' && json.content?.at(-1)?.type === 'docTable')
+    json.content.push({ type: 'docParagraph' })
   editor.commands.setContent(json as never)
   editor.storage.listNumbering.styles = parsed.styles
   editor.storage.listNumbering.docDefaults = parsed.docDefaults

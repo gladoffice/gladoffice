@@ -19,7 +19,10 @@ it('docs read, docs check and convert to text draw none of the paragraphs', asyn
   await ensureDom()
   const drawn = vi.spyOn(document, 'createElement')
   const read = await run(['docs', 'read', docx, '--json'])
-  expect(read.json().detail.items[1].table.rows).toBe(61)
+  const { items } = read.json().detail
+  expect(items[1].table.rows).toBe(61)
+  // docs apply counts the paragraph the editor puts below a last table
+  expect(items.slice(2)).toEqual([expect.objectContaining({ index: 2, type: 'paragraph' })])
   expect((await run(['docs', 'check', docx, '--json'])).code).toBe(0)
   expect((await run(['convert', docx, '--to', 'txt', '--out', txt])).code).toBe(0)
   expect(drawn.mock.calls.filter(([tag]) => tag === 'p' || tag === 'td')).toEqual([])
