@@ -42,7 +42,7 @@ import {
   rejectAllRevisions,
   rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
-import { keepsChanges } from '@gladoffice/docs-core/editor/unsettled-changes'
+import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void
@@ -369,7 +369,7 @@ export function handleRevision(
     if (action === 'accept') acceptAllRevisions(ctx.editor)
     else rejectAllRevisions(ctx.editor)
     const all = action === 'accept' ? 'appAllRevisionsAccepted' : 'appAllRevisionsRejected'
-    const left = keepsChanges(ctx.editor.state.doc, ctx.doc?.parsed.blocks ?? [])
+    const left = ctx.doc && placesLeft(ctx.editor.state.doc, ctx.doc.parsed).length
     ctx.setStatus(t(left ? 'appRevisionsLeft' : all))
   } else {
     const ok =

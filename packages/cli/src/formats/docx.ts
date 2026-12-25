@@ -44,6 +44,7 @@ export { notesInHtml, notesMarkdown } from '@gladoffice/docs-core/export-content
 export { importDesignMdDocx, applyDocOps } from './docx-apply'
 export type { DocOpsOutcome } from './docx-apply'
 export {
+  changesLeft,
   listNotes,
   listFields,
   headerFooterState,
@@ -77,6 +78,7 @@ export async function docsModules() {
     revisions,
     pageSetup,
     revisionOps,
+    unsettled,
     floating,
     noteOps,
     tableOps,
@@ -99,6 +101,7 @@ export async function docsModules() {
     import('@gladoffice/docs-core/editor/revisions'),
     import('@gladoffice/docs-core/ai/page-setup'),
     import('@gladoffice/docs-core/ai/revision-ops'),
+    import('@gladoffice/docs-core/editor/unsettled-changes'),
     import('@gladoffice/docs-core/ai/floating-ops'),
     import('@gladoffice/docs-core/ai/note-ops'),
     import('@gladoffice/docs-core/ai/table-ops'),
@@ -128,6 +131,7 @@ export async function docsModules() {
     revisions,
     pageSetup,
     revisionOps,
+    unsettled,
     floating,
     noteOps,
     tableOps,

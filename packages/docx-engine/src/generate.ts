@@ -24,6 +24,7 @@ import type {
   TabStop,
   TableCell,
   TableModel,
+  TableParagraph,
 } from './types'
 import { CHAPTER_SEPARATORS, COMBINE_BRACKETS } from './types'
 import { escapeXmlAttr, escapeXmlText } from './xml-utils'
@@ -44,7 +45,7 @@ import {
   resolvePropChangeXml,
   type CellParagraphPropertiesPatch,
 } from './revision-xml'
-import { markerXml } from './glad/block-revision-xml'
+import { markerXml, setMarkRevisions } from './glad/block-revision-xml'
 import { editedCell } from './glad/cell'
 import { soundFormat } from './glad/format-values'
 import { editedParagraph } from './glad/paragraph-merge'
@@ -671,7 +672,8 @@ function patchCellXml(
   const edited = editedCell(tcXml, segs, paras, originalCell?.richParas, (entry, template) => {
     const pPr = pPrOf(template)
     const own = entry.format ? mergeCellParaFormat(pPr, entry.format, entry.original) : pPr
-    return `<w:p>${own}${entry.xml ?? runsXml(entry.runs, null)}</w:p>`
+    const marked = entry.marks ? setMarkRevisions(own, entry.marks) : own
+    return `<w:p>${marked}${entry.xml ?? runsXml(entry.runs, null)}</w:p>`
   })
   if (edited !== null) return edited
   const firstPPr = pPrOf(originals[0] ?? '')
@@ -749,9 +751,10 @@ function patchCellXml(
           : `<w:p>${firstPPr}<w:r>${rPr}${cellRunContentXml(entry)}</w:r>${keep}</w:p>`
       }
       const template = originals[Math.min(i, originals.length - 1)] ?? ''
-      const pPr = entry.format
+      const own = entry.format
         ? mergeCellParaFormat(pPrOf(template), entry.format, entry.original)
         : pPrOf(template)
+      const pPr = entry.marks ? setMarkRevisions(own, entry.marks) : own
       const emitted = entry.xml ?? runsXml(entry.runs, null)
       const emittedMedia = new Set(mediaRIds(emitted))
       // A decoded equation is emitted by its run, or replaced with OMML by the editor.
@@ -848,6 +851,8 @@ export type CellParaPatch =
       source?: number
       /** made by Enter at the very start of its `source` */
       before?: true
+      /** the tracked changes its mark has now (glad/block-revision-xml.ts) */
+      marks?: Parameters<typeof setMarkRevisions>[1]
     }
   | null
 
@@ -2996,7 +3001,8 @@ function tableCellXml(
     const pStyle = styleId ? `<w:pStyle w:val="${escapeXmlAttr(styleId)}"/>` : ''
     const live = mergePPrFormat(`<w:pPr>${pStyle}${numPr}</w:pPr>`, paragraph)
     const change = 'pPrChange' in paragraph ? paragraph.pPrChange : undefined
-    const pPr = change ? setPPrChange(live, change) : live
+    const { paraMarkIns: ins, paraMarkDel: del } = paragraph as TableParagraph
+    const pPr = setMarkRevisions(change ? setPPrChange(live, change) : live, { ins, del })
     // the cell's bookmark anchors ride the rebuilt paragraph: a caller writing
     // into an existing document supplies the document's allocator, whose ids
     // never collide with the bookmarks the untouched blocks keep (REF fields

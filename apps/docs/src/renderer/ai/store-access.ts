@@ -17,6 +17,7 @@ import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/a
 import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
 import { type AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
 import { paraIdLookup, type ParaIdLookup } from '@gladoffice/docs-core/ai/block-ids'
+import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import type { englishDesignPresets } from '@gladoffice/docs-core/editor/theme-presets'
 import type { AiInfoAccess } from '@gladoffice/docs-core/ai/info-tool'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
@@ -278,6 +279,7 @@ function accesses(
     extras: {
       // apply_ops { id } targets: the opened file's paragraph ids (agent-editors.md, Docs block ids)
       paraIdOf: (docxIndex) => paraIdsOf(file.doc?.parsed.blocks)(docxIndex),
+      placesLeft: () => (file.doc ? placesLeft(editor.state.doc, file.doc.parsed) : []),
       // pending list numbering, carried by the run's store step (docs-shared-agent.md, List numbering)
       lists: {
         parsed: () => file.doc?.parsed.numbering,

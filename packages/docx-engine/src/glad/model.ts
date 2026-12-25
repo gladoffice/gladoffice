@@ -166,6 +166,8 @@ declare module '../types' {
     before?: true
     /** as Block.paraMarkIns */
     paraMarkIns?: RevisionInfo
+    /** as Block.paraMarkDel */
+    paraMarkDel?: RevisionInfo
     /** the block content control around this cell paragraph (display-only: the cell patch keeps
      *  the control's bytes); group numbers the controls of one cell, item = a repeating-section
      *  item, which takes the paragraphs Enter adds in it; first/last = the paragraph opens or
@@ -179,6 +181,8 @@ declare module '../types' {
   }
 
   interface TableModel {
+    /** the table with the old properties of its tracked changes (w:tblPrChange, w:trPrChange, w:tcPrChange) */
+    before?: TableModel
     /**
      * per row, the index of the original table's row (top-level w:tr of the original table
      * XML) that an edit left as it was: regeneration writes that row's bytes instead of

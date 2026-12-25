@@ -18,7 +18,6 @@ import {
   type ImageWrap,
   type NewImage,
   type ParaFormat,
-  type Run,
   type TableCell,
   type TableModel,
   type TextboxDisplay,
@@ -280,13 +279,19 @@ export function tableTextsPatchFromModel(
   const moved = (rich: { source?: number }[]) =>
     rich.some((p, i) => p.source !== undefined && p.source !== i)
   const formatOf = (p: ParaFormat) => JSON.stringify(normalizedFormat(p))
+  const marksOf = ({ paraMarkIns, paraMarkDel }: TableParagraph) => ({
+    ins: paraMarkIns ?? null,
+    del: paraMarkDel ?? null,
+  })
+  const look = (p: TableParagraph) =>
+    JSON.stringify([normalizedRuns(p.runs), normalizedFormat(p), marksOf(p)])
   const placedIn =
     (was: TableParagraph[] | undefined) =>
     (p: TableParagraph): CellParaPatch => {
-      const { runs, source, before } = p
-      const from = rows && was?.[source!]
-      if (!from || formatOf(p) === formatOf(from)) return { runs, source, before }
-      return { runs, source, before, format: p, original: from }
+      const patch = { runs: p.runs, source: p.source, before: p.before, marks: marksOf(p) }
+      const from = rows && was?.[p.source!]
+      if (!from || formatOf(p) === formatOf(from)) return patch
+      return { ...patch, format: p, original: from }
     }
   let changed = false
   const now = rows
@@ -310,12 +315,11 @@ export function tableTextsPatchFromModel(
       if (cell.nestedTables?.length && originalCell.nestedTables?.length) {
         // the cell's own paragraphs beside its nested tables have no patch of their own
         const own = cell.paras.join('\n')
-        const look = (paras?: TableParagraph[]) =>
-          JSON.stringify(paras?.map((p) => [normalizedRuns(p.runs), normalizedFormat(p)]))
+        const looks = (paras?: TableParagraph[]) => paras?.map(look).join()
         if (
           (own !== originalCell.paras.join('\n') &&
             own !== parsedCellParaTexts(originalCell).join('\n')) ||
-          (rows && look(cell.richParas) !== look(originalCell.richParas))
+          (rows && looks(cell.richParas) !== looks(originalCell.richParas))
         )
           rebuild(r)
         const nested = cell.nestedTables.map((nt, i) => {
@@ -346,12 +350,8 @@ export function tableTextsPatchFromModel(
           rebuild(r)
           return null
         }
-        const same = (a: Run[], b: Run[]) =>
-          JSON.stringify(normalizedRuns(a)) === JSON.stringify(normalizedRuns(b))
         const patch = rich.map((p, i): CellParaPatch =>
-          same(p.runs, origRich[i]!.runs) && formatOf(p) === formatOf(origRich[i]!)
-            ? null
-            : placed({ ...p, source: i }),
+          look(p) === look(origRich[i]!) ? null : placed({ ...p, source: i }),
         )
         if (patch.every((p) => p === null)) return null
         changed = true

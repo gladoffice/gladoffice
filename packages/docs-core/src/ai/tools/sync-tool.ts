@@ -10,6 +10,7 @@ import { executeOps } from '../ops'
 import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
 import { insertBlock } from '../../editor/place'
+import { withTrackRecorder } from '../../editor/revisions'
 import { hfPictureInput } from '../hf-access'
 import { findText, textOutsideBody } from '../find-tool'
 import { rewriteRefusal, selectionRefusal } from '../held-marks'
@@ -353,7 +354,7 @@ export function executeSyncTool(
 
     case 'read_revisions':
       return {
-        output: buildRevisionsContext(editor),
+        output: buildRevisionsContext(editor) + leftNote(extras),
         mutated: false,
         summary: t('aiSumReadRevisions'),
       }
@@ -365,11 +366,12 @@ export function executeSyncTool(
       const sel = validateSelector(call.input)
       if ('error' in sel) return fail(summary, sel.error)
       const r = applyRevisionSelection(editor, sel, mode)
-      if ('error' in r) return fail(summary, r.error)
+      if ('error' in r) return fail(summary, r.error + leftNote(extras))
       const left = listRevisionEntries(editor.state.doc)
+      const note = leftNote(extras)
       const verb = mode === 'accept' ? 'Accepted' : 'Rejected'
       return {
-        output: `${verb} ${r.entries.length} tracked change(s) (${r.entries.map((e) => e.id).join(', ')}). ${left.length ? `Still ${describePending(left)}.` : 'No tracked changes remain.'}`,
+        output: `${verb} ${r.entries.length} tracked change(s) (${r.entries.map((e) => e.id).join(', ')}). ${left.length ? `Still ${describePending(left)}.` : note ? 'No listed change remains.' : 'No tracked changes remain.'}${note}`,
         mutated: true,
         summary,
       }
@@ -867,23 +869,11 @@ export function executeSyncTool(
   }
 }
 
-/** Runs an editor command with the Track Changes recorder on when the run tracks AI edits, as executeOps does. */
-function withTrackRecorder(
-  editor: Editor,
-  track: AiTrack | undefined,
-  run: () => boolean,
-): boolean {
-  const storage = editor.storage.trackChanges as { enabled: boolean; author: string } | undefined
-  if (!track || !storage) return run()
-  const prev = { enabled: storage.enabled, author: storage.author }
-  storage.enabled = true
-  storage.author = track.author
-  try {
-    return run()
-  } finally {
-    storage.enabled = prev.enabled
-    storage.author = prev.author
-  }
+function leftNote(extras: AiDocExtras | undefined): string {
+  const places = extras?.placesLeft?.() ?? []
+  return places.length
+    ? ` Tracked changes that these tools cannot settle stay in: ${places.join(', ')}. Settle them in Word.`
+    : ''
 }
 
 /** top-level index of the block containing the caret (doc end as fallback);

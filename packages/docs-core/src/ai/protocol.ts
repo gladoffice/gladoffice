@@ -3,7 +3,6 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
-import { wordNow } from '@gladoffice/platform/wall-time'
 import type { PmNode } from '../editor/convert'
 import {
   currentEquations,
@@ -13,8 +12,7 @@ import {
   withoutHeldMarks,
 } from './inherit-formatting'
 import { withHeadingStyles } from './heading-style'
-import { TRACK_IGNORE } from '../editor/revisions'
-import { insertedBlock, struckBlock } from '../editor/record-changes'
+import { withTrackRecorder } from '../editor/revisions'
 import { countWords } from '../word-count'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { opSignatures } from './ops'
@@ -267,6 +265,12 @@ export interface AiTrack {
   author: string
 }
 
+/** the parsed blocks; a tracked change is the change indicator, no yellow aiChanged on top */
+const blocksOf = (editor: Editor, nodes: PmNode[], track: AiTrack | undefined) =>
+  nodes.map((n) =>
+    editor.schema.nodeFromJSON(track ? { ...n, attrs: { ...n.attrs, aiChanged: false } } : n),
+  )
+
 /** blocks whose content ins/del marks can fully represent (tracked replace) */
 const TRACKABLE_TYPES = new Set(['docParagraph', 'docHeading', 'docListItem'])
 
@@ -350,9 +354,7 @@ export function inheritBlockFormatting(
 /**
  * Replace the top-level block range with the parsed nodes (marked aiChanged).
  * The new blocks inherit the replaced blocks' formatting (see
- * inheritBlockFormatting). With `track`, and when both sides are plain text
- * blocks, this becomes a tracked rewrite instead: the old blocks stay struck
- * through (del) and the new blocks follow with ins marks — accept/reject via Review.
+ * inheritBlockFormatting). With `track` the old blocks stay, struck through, beside the new ones.
  */
 export function replaceBlockRange(
   editor: Editor,
@@ -367,39 +369,18 @@ export function replaceBlockRange(
   const styled = inheritBlockFormatting(editor, startIndex, endIndex, parsed, !track)
   const nodes = withHeadingStyles(editor, track ? styled.map(withoutHeldMarks) : styled)
   const { from, to } = blockRangePositions(editor, startIndex, endIndex)
-  const pmNodes = nodes.map((n) => editor.schema.nodeFromJSON(n))
-
-  if (track) {
-    const by = { author: track.author, date: wordNow() }
-    // revision marks are the change indicator; no yellow aiChanged on top
-    const plain = (node: ProseMirrorNode) =>
-      node.type.create({ ...node.attrs, aiChanged: false }, node.content, node.marks)
-    const inserted = pmNodes.map((node) => insertedBlock(plain(node), by))
-    const old = editor.state.doc.slice(from, to).content.content
-    const last = inserted.at(-1)!
-    const isText = (node: ProseMirrorNode) => TRACKABLE_TYPES.has(node.type.name)
-    // nothing to strike through (blank paragraphs, no picture or note): replaced outright, the
-    // last one in the place of what was there
-    const blank =
-      old.every(isText) &&
-      isText(last) &&
-      editor.state.doc.textBetween(from, to, '\n', '\ufffc').trim() === ''
-    if (blank)
-      inserted.splice(-1, 1, last.type.create({ ...last.attrs, paraMarkIns: null }, last.content))
-    const struck = blank ? [] : old.flatMap((node) => struckBlock(plain(node), by) ?? [])
-    const tr = editor.state.tr.replaceWith(from, to, [...struck, ...inserted])
-    editor.view.dispatch(tr.setMeta(TRACK_IGNORE, true))
+  const tr = editor.state.tr.replaceWith(from, to, blocksOf(editor, nodes, track))
+  return withTrackRecorder(editor, track, () => {
+    editor.view.dispatch(tr)
     return true
-  }
-  editor.view.dispatch(editor.state.tr.replaceWith(from, to, pmNodes))
-  return true
+  })
 }
 
 /**
  * Replace an inline range inside one text block with the given inline nodes
  * (the replace_selection tool). The new text becomes the selection so a
  * follow-up scope:'selection' command targets it. With `track`, the old text
- * stays struck through (del) and the new text follows with ins marks.
+ * stays, struck through, behind the new.
  */
 export function replaceInlineRange(
   editor: Editor,
@@ -408,24 +389,11 @@ export function replaceInlineRange(
   nodes: ProseMirrorNode[],
   track?: AiTrack,
 ): void {
-  const tr = editor.state.tr
-  const blockPos = tr.doc.resolve(from).before(1)
-  const inserted = nodes.reduce((size, n) => size + n.nodeSize, 0)
-  if (track) {
-    const date = wordNow()
-    const { ins, del } = editor.schema.marks
-    tr.insert(to, nodes)
-    if (inserted > 0) tr.addMark(to, to + inserted, ins.create({ author: track.author, date }))
-    tr.addMark(from, to, del.create({ author: track.author, date }))
-    tr.setSelection(TextSelection.create(tr.doc, to, to + inserted))
-    tr.setMeta(TRACK_IGNORE, true)
-  } else {
-    tr.replaceWith(from, to, nodes)
-    tr.setSelection(TextSelection.create(tr.doc, from, from + inserted))
-    const block = tr.doc.nodeAt(blockPos)
-    if (block) tr.setNodeMarkup(blockPos, undefined, { ...block.attrs, aiChanged: true })
-  }
-  editor.view.dispatch(tr)
+  const tr = editor.state.tr.replaceWith(from, to, nodes)
+  const end = from + nodes.reduce((size, n) => size + n.nodeSize, 0)
+  tr.setSelection(TextSelection.create(tr.doc, from, end))
+  if (!track) tr.setNodeAttribute(tr.doc.resolve(from).before(1), 'aiChanged', true)
+  withTrackRecorder(editor, track, () => editor.view.dispatch(tr))
 }
 
 /** insert the parsed nodes after the given top-level block index */
@@ -437,12 +405,9 @@ export function insertBlocksAfter(
 ): boolean {
   if (nodes.length === 0) return false
   const { to } = blockRangePositions(editor, index, index)
-  const pmNodes = withHeadingStyles(editor, nodes).map((n) =>
-    editor.schema.nodeFromJSON(track ? { ...n, attrs: { ...n.attrs, aiChanged: false } } : n),
-  )
-  const by = track && { author: track.author, date: wordNow() }
-  const tr = editor.state.tr.insert(to, by ? pmNodes.map((n) => insertedBlock(n, by)) : pmNodes)
-  if (track) tr.setMeta(TRACK_IGNORE, true)
-  editor.view.dispatch(tr)
-  return true
+  const blocks = blocksOf(editor, withHeadingStyles(editor, nodes), track)
+  return withTrackRecorder(editor, track, () => {
+    editor.view.dispatch(editor.state.tr.insert(to, blocks))
+    return true
+  })
 }

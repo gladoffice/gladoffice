@@ -361,9 +361,11 @@ import {
   paragraphRevisionXml,
   readParagraphRevision,
   readTableRevision,
+  type BlockRevisionMark,
 } from './glad/block-revision-xml'
 import { readCommentTimes } from './glad/comment-times'
 import { placeByKeyword, placeWrappingBox } from './glad/box-position'
+import { changesOutsideBody } from './glad/changes-outside'
 import { inlineComputedFieldResults } from './glad/computed-fields'
 import { diagramFrames } from './glad/diagram-frames'
 import { canvasBackgroundBox, cellAnchoredRuns } from './glad/drawing-canvas'
@@ -403,12 +405,13 @@ import { holdsNoteMark, ownNoteMark } from './glad/note-marks'
 import { directIndent, withLeftOut, withRaise } from './glad/notes'
 import {
   cellParaControls,
-  paraMarkInserted,
+  paraMarkChanges,
   runPieces,
   tracksEquations,
 } from './glad/paragraph-parts'
 import { RUN_PICTURES } from './glad/picture-runs'
 import { bandsInRow, fillShortRows } from './glad/rows'
+import { tableBeforeXml } from './glad/table-before'
 import { vmlPictureSize, vmlPictureStyle } from './glad/vml-picture'
 
 export { resolveMainDocumentPath } from './parse-package'
@@ -976,6 +979,7 @@ export async function parseDocx(
     headerEven: hfPartInfo(headerEven),
     footerEven: hfPartInfo(footerEven),
     hfParts,
+    ...(await changesOutsideBody(zip)),
     styles,
     docDefaults,
     headingStyleIds,
@@ -6445,6 +6449,8 @@ function extractTable(xml: string, ctx: BuildContext, docOffset?: number): Table
     const rawTrPrs: Array<string | null> = model.rows.map(() => null)
     attachRawTablePr(xml, model, rawTrPrs)
     if (rawTrPrs.some((r) => r !== null)) model.rawTrPrs = rawTrPrs
+    const before = tableBeforeXml(xml)
+    if (before) model.before = extractTable(before, ctx, docOffset)
     return model
   } catch {
     return undefined
@@ -6714,21 +6720,23 @@ function extractTableModel(
   return model
 }
 
-/** trPr w:ins / w:del → row-level revision (inserted/deleted row) */
-function rowRevisionOf(trPr: XNode): ({ kind: 'ins' | 'del' } & RevisionInfo) | null {
+/** trPr w:ins / w:del → row-level revision (inserted/deleted row); a deletion holds the insertion under it */
+function rowRevisionOf(trPr: XNode): BlockRevisionMark | null {
+  let revision: BlockRevisionMark | null = null
   for (const kind of ['ins', 'del'] as const) {
     const node = findChild(trPr, `w:${kind}`)
     if (!node) continue
     const a = attrsOf(node)
-    return {
+    revision = {
       kind,
       author: a['w:author'] ?? '',
       ...(a['w:date'] ? { date: a['w:date'] } : {}),
       ...(a['w16du:dateUtc'] ? { dateUtc: a['w16du:dateUtc'] } : {}),
       ...(a['w:id'] ? { id: a['w:id'] } : {}),
+      ...(revision ? { over: revision } : {}),
     }
   }
-  return null
+  return revision
 }
 
 /**
@@ -7257,7 +7265,6 @@ function extractCell(
         )
       : null
     const cellPPrChange = pPrChangeInfoOf(pPr, ctx)
-    const paraMarkIns = paraMarkInserted(pPr)
     richParas.push({
       ...format,
       ...(cellPPrChange ? { pPrChange: JSON.stringify(cellPPrChange) } : {}),
@@ -7273,7 +7280,7 @@ function extractCell(
       ...(markSz ? { markSizeHalfPoints: markSz } : {}),
       ...(cellRef ? markPaintOf(eff, pPr) : {}),
       ...(list ? { list } : {}),
-      ...(paraMarkIns ? { paraMarkIns } : {}),
+      ...paraMarkChanges(pPr),
       ...(controls.has(block) ? { control: controls.get(block)! } : {}),
       runs,
     })

@@ -198,7 +198,7 @@ describe('a table cell holding a content control', () => {
       return patchableRows(tr.doc.firstChild!.toJSON() as PmNode)[1] === 1
     })
     const written =
-      'align bidi indentFirstLine indentLeft lineRawTwips lineRule lineSpacing spaceAfter spaceBefore tabStops'
+      'align bidi indentFirstLine indentLeft lineRawTwips lineRule lineSpacing paraMarkDel paraMarkIns spaceAfter spaceBefore tabStops'
     const notOfTheParagraph =
       'aiChanged bidiInferred caretMarks cellBefore cellSource commentEnds commentStarts docxIndex markHidden sectionBreak'
     expect(patched.sort()).toEqual(`${written} ${notOfTheParagraph}`.split(' ').sort())

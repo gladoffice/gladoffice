@@ -197,6 +197,7 @@ const REVISION_KIND_LABEL: Record<RevisionRange['kind'], string> = {
   // never part of the base document; both accept and reject remove it
   both: 'inserted then deleted (not in the base document)',
   pPrChange: 'paragraph formatting changed',
+  tablePrChange: 'table, row or cell properties changed',
   rPrChange: 'text formatting changed',
   moveFrom: 'moved away',
   moveTo: 'moved here',

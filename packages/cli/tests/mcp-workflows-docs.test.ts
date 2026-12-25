@@ -249,9 +249,11 @@ describe('mcp workflow: Docs', () => {
       .revisions as Array<{ type: string; kind?: string; author: string; text: string }>
     expect(revisions.map((r) => [r.type, r.author, r.text])).toEqual([
       ['deletion', 'Reviewer', 'Extra text for the appendix.¶'],
-      ['insertion', 'Reviewer', 'Tracked insertion.¶'],
+      // the document's last mark cannot be an inserted one: the mark before it is, and the last
+      // one changes its format
+      ['insertion', 'Reviewer', '¶Tracked insertion.'],
+      ['formatting', 'Reviewer', 'Tracked insertion.'],
     ])
-    expect(revisions.some((r) => r.type === 'formatting')).toBe(false)
     // saved as Word writes it: runs and the paragraph mark marked, no w:del around a w:p
     const zip = await (await import('jszip')).default.loadAsync(readFileSync(tracked))
     const xml = await zip.file('word/document.xml')!.async('string')
@@ -276,9 +278,7 @@ describe('mcp workflow: Docs', () => {
     const rejectedCopy = join(dir, 'report4-rejected.docx')
     copyFileSync(tracked, rejectedCopy)
     await ok('docs_apply', { file: rejectedCopy, ops: [{ op: 'reject_changes', all: true }] })
-    const rejectedTexts = (await blocks(rejectedCopy)).map((b) => b.text)
-    expect(rejectedTexts).toContain('Extra text for the appendix.')
-    expect(rejectedTexts).not.toContain('Tracked insertion.')
+    expect(await blocks(rejectedCopy)).toEqual(await blocks(edited))
 
     // convert: Markdown keeps list levels, math and the footnote
     const md = join(dir, 'report.md')

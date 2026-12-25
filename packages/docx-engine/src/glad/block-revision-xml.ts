@@ -516,13 +516,19 @@ export function readTableRevision(xml: string): BlockRevision | null {
       (row) => editChild(row, 'w:trPr', (trPr) => withoutMarks(trPr, kind, author)),
       (p) => unmarkParagraph(p, kind, author),
     )
-    const under = kind === 'del' ? readTableRevision(plainXml) : null
-    return {
-      mark: { ...mark, ...(under?.mark.kind === 'ins' ? { over: under.mark } : {}) },
-      plainXml: under?.mark.kind === 'ins' ? under.plainXml : plainXml,
-    }
+    return overInsertion({ mark, plainXml }, readTableRevision)
   }
   return null
+}
+
+/** A deletion of what another author inserted holds that insertion, which `read` finds under it. */
+function overInsertion(
+  { mark, plainXml }: BlockRevision,
+  read: (xml: string) => BlockRevision | null,
+): BlockRevision {
+  const under = mark.kind === 'del' ? read(plainXml) : null
+  if (under?.mark.kind !== 'ins') return { mark, plainXml }
+  return { mark: { ...mark, over: under.mark }, plainXml: under.plainXml }
 }
 
 /**
@@ -568,16 +574,16 @@ function readMarkedParagraph(xml: string): BlockRevision | null {
   const rPrParts = rPr ? splitElement(rPr.xml) : null
   if (!rPrParts) return null
   const rPrChildren = splitXmlChildren(rPrParts.inner)
-  const markerIndex = rPrChildren.findIndex((c) => c.name === 'w:ins' || c.name === 'w:del')
-  if (markerIndex < 0) return null
-  // a paragraph mark both inserted and deleted is left to the run-level model
-  if (rPrChildren.filter((c) => c.name === 'w:ins' || c.name === 'w:del').length > 1) return null
-  const kind = rPrChildren[markerIndex].name === 'w:ins' ? 'ins' : 'del'
+  const deleted = rPrChildren.find((c) => c.name === 'w:del')
+  const marker = deleted ?? rPrChildren.find((c) => c.name === 'w:ins')
+  if (!marker) return null
+  const kind = deleted ? 'del' : 'ins'
   const runContent = children
     .filter((c) => c.name !== 'w:pPr')
     .map((c) => c.xml)
     .join('')
-  const mark = markOf(kind, rPrChildren[markerIndex].xml)
+  const mark = markOf(kind, marker.xml)
   if (!allRunsWrapped(runContent, kind, mark.author)) return null
-  return { mark, plainXml: unmarkParagraph(xml, kind, mark.author) }
+  const plainXml = unmarkParagraph(xml, kind, mark.author)
+  return overInsertion({ mark, plainXml }, readMarkedParagraph)
 }

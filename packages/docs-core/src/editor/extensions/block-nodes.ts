@@ -5,6 +5,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { ReplaceStep } from '@tiptap/pm/transform'
 import type { DocDefaults, NumberingDef, StyleInfo } from '@gladoffice/docx-engine'
+import { isIgnored } from '../revision-fields'
 import { anchorAttrs, clipboardParaAttrs, paraContentSpec, blockAttrs } from './block-attrs'
 
 export const DocParagraph = Node.create({
@@ -66,8 +67,9 @@ function markCellBefore(trs: readonly Transaction[], _old: EditorState, state: E
   const at: number[] = []
   trs.forEach((t, n) =>
     t.steps.forEach((step, i) => {
-      // a split: an empty closing part and an empty opening part, inserted at one point
-      if (!(step instanceof ReplaceStep) || step.from !== step.to) return
+      // a split: an empty closing part and an empty opening part, inserted at one point; that of an
+      // undone join gives back what was there
+      if (isIgnored(t) || !(step instanceof ReplaceStep) || step.from !== step.to) return
       const { content, openStart, openEnd } = step.slice
       if (openStart !== 1 || openEnd !== 1 || content.childCount !== 2 || content.size !== 4) return
       const $at = t.docs[i]!.resolve(step.from)

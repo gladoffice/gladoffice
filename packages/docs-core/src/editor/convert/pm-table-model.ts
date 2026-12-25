@@ -4,6 +4,7 @@ import { type TableCell, type TableModel, type TextboxDisplay } from '@gladoffic
 import type { PmNode } from '../convert'
 import { nodeBookmarks, nodeFormat, inlineToRuns } from './generated-blocks'
 import { normalizedFormat } from './signatures'
+import { markRevision } from '../revision-fields'
 
 export function tableStructureSignature(table: PmNode): string {
   return JSON.stringify({
@@ -28,6 +29,7 @@ export function tableStructureSignature(table: PmNode): string {
     tblCaption: table.attrs?.tblCaption ?? null,
     tblDescription: table.attrs?.tblDescription ?? null,
     tblAltEdited: table.attrs?.tblAltEdited ?? false,
+    tblPrSettled: table.attrs?.tblPrSettled ?? null,
     rows: (table.content ?? []).map(rowStructure),
   })
 }
@@ -108,9 +110,9 @@ function readFormatting(signature: unknown): unknown[][][][] {
   }
 }
 
-/** the paragraph attributes the cell patch writes (mergeCellParaFormat) */
+/** the paragraph attributes the cell patch writes (mergeCellParaFormat, setMarkRevisions) */
 const PATCHED =
-  'bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentFirstLine tabStops'
+  'bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentFirstLine tabStops paraMarkIns paraMarkDel'
 /** those the file has nothing of, and the comment ends: the save takes out a deleted comment's */
 const UNWRITTEN =
   'docxIndex sectionBreak cellSource cellBefore aiChanged caretMarks markHidden bidiInferred commentStarts commentEnds'
@@ -134,6 +136,7 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
         normalizedFormat(nodeFormat(paragraph)),
         unpatched(paragraph),
         inlineFormattingSignature(paragraph.content),
+        [paragraph.attrs?.paraMarkIns ?? null, paragraph.attrs?.paraMarkDel ?? null],
       ]
       // the second half of an Enter with its source's properties is written by the cell
       // patch like its source, so it does not rewrite the table
@@ -338,6 +341,9 @@ export function pmTableToModel(table: PmNode): TableModel {
               ? { source: paragraph.attrs.cellSource }
               : {}),
             ...(paragraph.attrs?.cellBefore ? { before: true as const } : {}),
+            ...(paragraph.attrs?.pPrChange ? { pPrChange: String(paragraph.attrs.pPrChange) } : {}),
+            paraMarkIns: markRevision(paragraph, 'ins') ?? undefined,
+            paraMarkDel: markRevision(paragraph, 'del') ?? undefined,
             ...fresh(paragraph, 'commentStarts'),
             ...fresh(paragraph, 'commentEnds'),
             runs: inlineToRuns(paragraph.content ?? []),
@@ -431,6 +437,9 @@ export function pmTableToModel(table: PmNode): TableModel {
     ...(colWidthsTwips ? { colWidthsTwips } : {}),
     ...(table.attrs?.cellSpacingTwips
       ? { cellSpacingTwips: Number(table.attrs.cellSpacingTwips) }
+      : {}),
+    ...(table.attrs?.tblPrSettled
+      ? { tblPrChange: { author: '', resolved: table.attrs.tblPrSettled as 'accept' | 'reject' } }
       : {}),
     ...(table.attrs?.tblFill ? { fill: String(table.attrs.tblFill) } : {}),
     ...(rowHeightsTwips.some((h) => h !== null) ? { rowHeightsTwips, rowHeightRules } : {}),

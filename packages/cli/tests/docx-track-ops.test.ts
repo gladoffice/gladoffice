@@ -48,7 +48,7 @@ const part = (name: string, root: string, inner: string) => ({
   contentType: `${TYPE}${name.replace(/\d+$/, '')}+xml`,
 })
 
-async function contract(body = BODY + TEXT_BOX): Promise<string> {
+async function contract(body = BODY + TEXT_BOX, header = run_('Contract Acme')): Promise<string> {
   const { buildDocx } = await import(HELPERS)
   const path = join(tempDir(), 'contract.docx')
   const rel = (id: string, type: string) =>
@@ -61,7 +61,7 @@ async function contract(body = BODY + TEXT_BOX): Promise<string> {
       sectPrExtra: '<w:headerReference w:type="default" r:id="rId30"/>',
       extraRels: rel('rId30', 'header') + rel('rId31', 'footnotes') + rel('rId32', 'comments'),
       extraParts: [
-        part('header1', 'hdr', p(run_('Contract Acme'))),
+        part('header1', 'hdr', p(header)),
         part(
           'footnotes',
           'footnotes',
@@ -123,6 +123,24 @@ const tableBody = (cells: string[]) => {
   return `${p(run_('Head.'))}<w:tbl><w:tblPr/>${grid}${rows.join('')}</w:tbl>${p(run_('Tail.'))}`
 }
 const added = (id: number, text: string) => `<w:ins ${by(id, 'Anna')}>${run_(text)}</w:ins>`
+
+it(
+  'a tracked change in a header is named, never called settled',
+  async () => {
+    const docx = await contract(p(run_('Text ') + added(1, 'one')), added(2, 'two'))
+    const all = { op: 'acceptChanges', all: true }
+    const first = await apply(docx, [all])
+    expect(first.code, first.stdout).toBe(0)
+    expect(first.stdout).toContain('stay in: header (1)')
+    expect(first.stdout).not.toContain('No tracked changes remain')
+    expect((await apply(docx, [all])).stdout).toContain('stay in: header (1)')
+    const read = await run(['docs', 'read', docx, '--revisions', '--json'])
+    expect(read.json().detail.revisions_elsewhere).toEqual(['header (1)'])
+    const check = await run(['docs', 'check', docx, '--json'])
+    expect(check.stdout).toContain('tracked changes stay in: header (1)')
+  },
+  T,
+)
 
 describe('a tracked table', () => {
   it(
@@ -203,7 +221,8 @@ describe('a tracked table', () => {
       const ids = [...xml.matchAll(/<w:(?:ins|del) [^>]*w:id="(\d+)"/g)].map((m) => m[1])
       expect(new Set(ids).size).toBe(ids.length)
       expect(xml.match(/<w:commentRangeStart /g)).toHaveLength(1)
-      expect(xml.indexOf('commentRangeStart')).toBeLessThan(xml.indexOf('</w:tbl>'))
+      // the new table stands before the struck one
+      expect(xml.indexOf('commentRangeStart')).toBeGreaterThan(xml.indexOf('</w:tbl>'))
       expect(await settled(docx, 'acceptChanges')).toEqual([
         'Head.',
         'said | one\nnew | d',

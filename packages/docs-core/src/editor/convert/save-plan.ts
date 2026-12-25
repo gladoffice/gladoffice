@@ -467,9 +467,11 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           usedIndexes.add(idx)
           mapAnchor(idx)
         }
-        // an accepted or rejected revision drops its wrapper; edits patch the bare block
+        // an accepted or rejected revision drops its wrapper, the insertion left under a rejected
+        // deletion is written anew; edits patch the bare block
         let bare = opened.originalXml
-        if (bare && opened.blockRevision && !revision) bare = unwrapBlockRevision(bare)
+        if (bare && opened.blockRevision && revision?.kind !== opened.blockRevision.kind)
+          bare = unwrapBlockRevision(bare)
         if (bare && (copy || place !== idx)) bare = withoutGroupShell(bare, opened.sdtShell)
         if (bare && copy) bare = stripAnchorMarkers(bare)
         const original = bare === opened.originalXml ? opened : { ...opened, originalXml: bare }

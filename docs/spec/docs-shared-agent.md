@@ -627,6 +627,9 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   measured on the document before and after, not kept as a list of ops:
   `an edit Track Changes cannot record says so`. When one call holds several ops, the
   answer names the ops concerned: `in one call, only the ops Track Changes cannot record are named`.
+- A tracked rewrite, insertion or replacement is a plain edit under Track Changes with the agent's
+  name, so it looks and settles as the same edit of a user (docs-word-fidelity.md, 10):
+  `that writes in an empty paragraph leaves nothing after Reject All`.
 - A tracked rewrite of a table (or another block marked as a whole) strikes the old block and
   adds the new one without the comments and tracked changes of the old, which stay with it; a
   block the same author's pending insertion added is replaced, not struck. A paragraph that

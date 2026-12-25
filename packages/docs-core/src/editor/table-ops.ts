@@ -120,6 +120,7 @@ const blankRowAttrs = (row: PmNode): Record<string, unknown> => ({
   rawTrPr: null,
   rowRevision: null,
   rowSource: null,
+  prChange: null,
 })
 
 /**
