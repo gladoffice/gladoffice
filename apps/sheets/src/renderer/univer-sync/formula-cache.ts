@@ -146,7 +146,7 @@ function isUnknown(node: BaseAstNode, _at: number, all: BaseAstNode[]): boolean 
     // of `Jan!B:Jan!B` Univer makes #REF!
     const isOfSheet = to?.sheet
       ? from?.sheet === to.sheet && to.kind === 'columnrow'
-      : to?.isPlain || !from?.sheet
+      : !from?.sheet || (from.isPlain && to?.isPlain)
     return !from?.kind || from.kind !== to?.kind || !isOfSheet
   }
   if (kind === NODE.reference)

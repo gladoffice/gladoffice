@@ -149,6 +149,7 @@ const HELD: Record<string, number | string | boolean> = {
   'SUM(MAP(B2:B5,LAMBDA(v,v+1)))': 1104,
   'SUM(Stock!B:Stock!B)': '#REF!',
   'SUM(G1#)': '#VALUE!',
+  'SUM(INDEX(Stock!B:B,2):B4)': 60,
   '@B2:B5': '#VALUE!',
   XFE1: '#NAME?',
 }
