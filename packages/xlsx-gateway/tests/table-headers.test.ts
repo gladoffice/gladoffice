@@ -322,6 +322,36 @@ describe('table headers', () => {
     expect((await save(await book(), [edit(1, 'First', {}, 1)])).names[1]).toBe('Amount')
   })
 
+  it('a table made on a copied sheet takes its headers from the copy without a cell edit', async () => {
+    const source = await JSZip.loadAsync(await book())
+    const path = 'xl/worksheets/sheet2.xml'
+    const xml = await source.file(path)!.async('string')
+    source.file(path, xml.replace('</row>', `${text('B1', 'Town')}${text('C1', 'Country')}</row>`))
+    const plan = await planCellEditsToXlsx(
+      await createBufferEntrySource(await source.generateAsync({ type: 'nodebuffer' })),
+      [],
+      [],
+      [],
+      {
+        renames: [],
+        additions: [{ name: 'Copy', sourceSheetName: 'Report' }],
+        removals: [],
+        order: ['Data', 'Report', 'Copy'],
+      },
+      ...([[], [], [], [], [], null, [], [], []] as const),
+      [
+        {
+          sheetName: 'Copy',
+          area: { startRow: 0, startColumn: 1, endRow: 2, endColumn: 2 },
+          name: 'Places',
+          columnNames: ['City', 'Country'],
+          bandedRows: true,
+        },
+      ],
+    )
+    expect(plan.added.get('xl/tables/table2.xml')).toContain('name="Town"')
+  })
+
   it('a header typed after the table was made in the same session names its column', async () => {
     const source = await JSZip.loadAsync(await book())
     const read = (path: string) => source.file(path)!.async('string')

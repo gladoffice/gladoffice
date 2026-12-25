@@ -281,6 +281,40 @@ describe('sheet apply: structural and content ops in one batch', () => {
     )
   })
 
+  it('a replacement note on a copied sheet gets a new box and an edited one keeps its box', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [[1, 2]])
+    const note = (sheet: string, address: string, text: string | null) => ({
+      op: 'setNote',
+      sheet,
+      address,
+      text,
+    })
+    expect(
+      (await apply(out, dir, [note('table', 'A1', 'old'), note('table', 'B1', 'keep')])).code,
+    ).toBe(0)
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const path = 'xl/drawings/vmlDrawing1.vml'
+    const boxes = (await zip.file(path)!.async('string'))
+      .replace('108pt', '240pt')
+      .replace('108pt', '320pt')
+    zip.file(path, boxes)
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+    const copy = await apply(out, dir, [{ op: 'duplicateSheet', sheet: 'table', name: 'Copy' }])
+    expect(copy.code, copy.stdout).toBe(0)
+    const edited = await apply(out, dir, [
+      note('Copy', 'A1', null),
+      note('Copy', 'A1', 'new'),
+      note('Copy', 'B1', 'edited'),
+    ])
+    expect(edited.code, edited.stdout).toBe(0)
+    const saved = await part(out, 'xl/drawings/vmlDrawing2.vml')
+    expect(saved).not.toContain('240pt')
+    expect(saved).toContain('320pt')
+    expect(await part(out, path)).toBe(boxes)
+    expect((await comments(out)).join('')).toContain('new')
+  })
+
   it('extends the file filter and notes at their shifted positions after a row insert', async () => {
     const dir = tempDir()
     const out = await book(dir, [['n'], [1], [2], [3]])

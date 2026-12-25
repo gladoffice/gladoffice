@@ -403,21 +403,6 @@ export async function runWorkbookDsl(
     const sheetName = imported.sheetNamesById[String(normalized.sheetId)] ?? ''
     if (normalized.op === 'subtotal' && meta.sheets.get(sheetName)?.feedsPivot)
       rejected(index, 'subtotal', 'a pivot reads this sheet and would count the totals as data')
-    // a pivot's rows and columns are what its fields make them: Excel adds and deletes none in it
-    const lines = shiftsAfter([normalized as BatchOp], -1, normalized.sheetId)
-    for (const { name, range } of lines.length ? (meta.sheets.get(sheetName)?.pivots ?? []) : []) {
-      const now = shiftBounds(range, shiftsAfter(ops as BatchOp[], -1, normalized.sheetId))!
-      const next = shiftBounds(now, lines)
-      if (
-        next?.endRow !== now.endRow - now.startRow + (next?.startRow ?? 0) ||
-        next.endColumn !== now.endColumn - now.startColumn + next.startColumn
-      )
-        rejected(
-          index,
-          normalized.op,
-          `PivotTable "${name}" stands at ${areaText(now)}; no row or column goes in or out of it`,
-        )
-    }
     if (MOVES_VALUES.has(normalized.op)) {
       const from = normalized.op === 'moveRange' ? normalized.sourceSheetId : undefined
       const own = String(from ?? normalized.sheetId)
@@ -475,6 +460,24 @@ export async function runWorkbookDsl(
     setSortLocale(regionLocale())
     const labelsBefore = labels.length
     for (const op of expanded) {
+      // A subtotal can insert rows too. Check each line where the earlier ones left the pivot.
+      if (SHIFTING_OPS.has(op.op)) {
+        const name = imported.sheetNamesById[String(op.sheetId)]!
+        for (const pivot of meta.sheets.get(name)?.pivots ?? []) {
+          const now = shiftBounds(pivot.range, shiftsAfter(ops, -1, op.sheetId))!
+          const next = shiftBounds(now, shiftsAfter([op], -1, op.sheetId))
+          if (
+            !next ||
+            next.endRow - next.startRow !== now.endRow - now.startRow ||
+            next.endColumn - next.startColumn !== now.endColumn - now.startColumn
+          )
+            rejected(
+              index,
+              normalized.op,
+              `PivotTable "${pivot.name}" stands at ${areaText(now)}; no row or column goes in or out of it`,
+            )
+        }
+      }
       ops.push(op)
       const position = ops.length - 1
       bindLinkTarget(op as BatchOp, live, position)

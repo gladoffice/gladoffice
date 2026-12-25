@@ -658,3 +658,69 @@ fn a_filters_unshown_criteria_come_as_the_file_writes_them() {
         .collect();
     assert_eq!(shown, [1]);
 }
+
+#[test]
+fn note_picture_beside_a_header_picture() {
+    let rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    let main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    let image = |name| {
+        format!(
+            r#"<Relationships><Relationship Id="pic" Type="{rel}/image" Target="../media/{name}.png"/></Relationships>"#
+        )
+    };
+    let (_dir, path) = open_fixture(&[
+        (
+            "xl/workbook.xml",
+            &format!(
+                r#"<workbook xmlns="{main}" xmlns:r="{rel}"><sheets><sheet name="S" sheetId="1" r:id="sheet"/></sheets></workbook>"#
+            ),
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            &format!(
+                r#"<Relationships><Relationship Id="sheet" Type="{rel}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#
+            ),
+        ),
+        (
+            "xl/worksheets/sheet1.xml",
+            &format!(
+                r#"<worksheet xmlns="{main}" xmlns:r="{rel}"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData>
+<headerFooter><oddHeader>&amp;L&amp;G</oddHeader></headerFooter>
+<legacyDrawing r:id="notes"/><legacyDrawingHF r:id="header"/></worksheet>"#
+            ),
+        ),
+        (
+            "xl/worksheets/_rels/sheet1.xml.rels",
+            &format!(
+                r#"<Relationships>
+<Relationship Id="header" Type="{rel}/vmlDrawing" Target="../drawings/header.vml"/>
+<Relationship Id="notes" Type="{rel}/vmlDrawing" Target="../drawings/notes.vml"/>
+<Relationship Id="comments" Type="{rel}/comments" Target="../comments1.xml"/></Relationships>"#
+            ),
+        ),
+        (
+            "xl/comments1.xml",
+            &format!(
+                r#"<comments xmlns="{main}"><authors><author>Ada</author></authors><commentList><comment ref="A1" authorId="0"><text><t>Photo</t></text></comment></commentList></comments>"#
+            ),
+        ),
+        (
+            "xl/drawings/notes.vml",
+            r#"<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><v:shape><v:fill type="frame" o:relid="pic"/><x:ClientData ObjectType="Note"><x:Row>0</x:Row><x:Column>0</x:Column></x:ClientData></v:shape></xml>"#,
+        ),
+        (
+            "xl/drawings/header.vml",
+            r#"<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><v:shape id="LH" style="width:100pt;height:50pt"><v:imagedata o:relid="pic"/></v:shape></xml>"#,
+        ),
+        ("xl/drawings/_rels/notes.vml.rels", &image("photo")),
+        ("xl/drawings/_rels/header.vml.rels", &image("logo")),
+        ("xl/media/photo.png", "photo"),
+        ("xl/media/logo.png", "logo"),
+    ]);
+    // Relationship maps have a different iteration order on each open.
+    for _ in 0..12 {
+        let metadata = WorkbookSessions::new().open(&path).unwrap();
+        let image = metadata.sheets[0].comments[0].image.as_ref().unwrap();
+        assert_eq!(image.media_path, "xl/media/photo.png");
+    }
+}

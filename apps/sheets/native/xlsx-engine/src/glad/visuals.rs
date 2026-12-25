@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 //! What the renderer shows of a drawing or chart beyond upstream's reader.
-use roxmltree::Node;
+use std::collections::HashMap;
+use std::sync::atomic::AtomicBool;
+
+use roxmltree::{Document, Node};
 use serde::Serialize;
+use zip::ZipArchive;
+
+use super::memory_files::File;
 
 use crate::SidecarError;
 use crate::archive::resolve_relationship_target;
-use crate::visuals::{Relationship, media_type_for_path};
+use crate::visuals::{Relationship, media_type_for_path, read_worksheet_envelope, relationship_id};
 
 /// `c:dTable` flags; an absent flag is off.
 #[derive(Clone, Debug, Serialize)]
@@ -61,4 +67,26 @@ pub(crate) fn picture_part(
     let path = resolve_relationship_target(drawing_path, &relationship.target)?;
     let media_type = media_type_for_path(&path).map(str::to_owned);
     Ok((Some(path), media_type))
+}
+
+/// A header picture uses the same relationship type. Only then do we need to scan
+/// past the sheet's cells for the id of the notes drawing.
+pub(crate) fn notes_drawing<'a>(
+    archive: &mut ZipArchive<File>,
+    path: &str,
+    relationships: &'a HashMap<String, Relationship>,
+) -> Option<&'a Relationship> {
+    let mut drawings = relationships
+        .values()
+        .filter(|rel| rel.relationship_type.ends_with("/vmlDrawing"));
+    let first = drawings.next()?;
+    if drawings.next().is_none() {
+        return Some(first);
+    }
+    let xml = read_worksheet_envelope(archive, path, &AtomicBool::new(false)).ok()?;
+    let document = Document::parse(&xml).ok()?;
+    let drawing = document
+        .descendants()
+        .find(|node| node.has_tag_name("legacyDrawing"))?;
+    relationships.get(&relationship_id(drawing)?)
 }

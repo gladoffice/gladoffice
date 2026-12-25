@@ -387,6 +387,7 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
 - **Lines beside a PivotTable.** The CLI and MCP insert and delete rows and columns above and beside
   a PivotTable, which goes along; one that would go into it or out of it is refused, as in Excel
   (`rows and columns go in and out beside a pivot on another sheet than its source, not inside`).
+  The same check applies to rows inserted by a subtotal (`a subtotal cannot insert rows inside a PivotTable on another sheet`).
   The editor changes no lines on a sheet with a PivotTable.
 - **Pivot cells as Excel lays them out.** `addPivot` writes its cached cells where Excel and
   LibreOffice put them when they refresh the pivot, so a refresh moves nothing and a chart on

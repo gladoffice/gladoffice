@@ -1343,6 +1343,7 @@ export async function planCellEditsToXlsx(
     ...formulaValues.map((sheet) => sheet.sheetName),
     ...bulkConstantFills.map((fill) => fill.sheetName),
     ...structuralOps.flatMap(ours.sheetsOf),
+    ...tableAdditions.map((table) => table.sheetName),
     ...filterStates.map((state) => state.sheetName),
     ...hyperlinkEdits.map((sheet) => sheet.sheetName),
     ...cfStates.map((state) => state.sheetName),

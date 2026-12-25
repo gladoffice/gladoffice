@@ -152,6 +152,25 @@ describe('sheet apply: the trial ops', () => {
     expect(await body()).toMatch(new RegExp(`^A${first + 2}:[A-Z]+${last + 2}$`))
   })
 
+  it('a subtotal cannot insert rows inside a PivotTable on another sheet', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    const before = readFileSync(out)
+    const refused = await apply(out, [
+      {
+        op: 'subtotal',
+        sheet: 'Summary',
+        range: 'A15:D17',
+        groupBy: 'A',
+        columns: ['B'],
+        function: 'sum',
+      },
+    ])
+    expect(refused.code, refused.stdout).not.toBe(0)
+    expect(refused.json().message).toContain('no row or column goes in or out of it')
+    expect(readFileSync(out)).toEqual(before)
+  })
+
   it('addPivot applies numFmt to every value cell', async () => {
     const out = await budget()
     expect((await apply(out, [PIVOT])).code).toBe(0)
