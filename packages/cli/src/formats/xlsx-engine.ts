@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import initXlsxWasm, { set_text_format, XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { textFunction } from '@gladoffice/sheets-core/display-text'
+import { MINIMAL_STYLESHEET_XML } from '@gladoffice/xlsx-gateway/gateway/xlsx-default-styles'
+import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import { at } from '@gladoffice/platform/zip-names'
 import { heldBytes } from '../fs'
 import { xlsxWasmPath } from '../resources'
@@ -46,6 +48,16 @@ interface RecalcInput {
   reads: readonly { sheet: string; range: CellRange }[]
 }
 
+/** IronCalc requires the optional stylesheet even for a workbook of plain numbers. */
+async function withStyles(engine: XlsxEngine, bytes: Uint8Array): Promise<Uint8Array> {
+  const source = await lazyEntrySource(
+    Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+  )
+  if (await source.has('xl/styles.xml')) return bytes
+  const styles = { name: 'xl/styles.xml', bytes: new TextEncoder().encode(MINIMAL_STYLESHEET_XML) }
+  return engine.save_archive(bytes, { replacements: [], additions: [styles] })
+}
+
 /** One engine instance per call; sessions are closed by `stop()`. */
 export class XlsxEngineClient {
   private engine: XlsxEngine | null = null
@@ -65,6 +77,7 @@ export class XlsxEngineClient {
     locale = 'en',
     shortDateFormat?: string,
     csv: CsvChoice = {},
+    forCalculation = false,
   ): Promise<unknown> {
     const engine = await this.instance()
     let bytes: Uint8Array = heldBytes(path) ?? readFileSync(path)
@@ -80,6 +93,7 @@ export class XlsxEngineClient {
       bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), warn, { ...csv, delimiter })
       name = `${stem}.xlsx`
     }
+    if (forCalculation) bytes = await withStyles(engine, bytes)
     return engine.open(bytes, name, locale, shortDateFormat)
   }
 
@@ -151,7 +165,10 @@ export class XlsxEngineClient {
     const engine = await this.instance()
     let session = this.recalcSessions.get(input.path)
     if (!session) {
-      const opened = (await this.open(input.path)) as { sessionId: string; date1904?: boolean }
+      const opened = (await this.open(input.path, 'en', undefined, {}, true)) as {
+        sessionId: string
+        date1904?: boolean
+      }
       session = { id: opened.sessionId, date1904: opened.date1904 === true }
       this.recalcSessions.set(input.path, session)
     }

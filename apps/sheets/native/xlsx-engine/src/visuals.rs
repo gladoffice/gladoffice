@@ -1506,15 +1506,10 @@ pub struct ReadComment {
 fn note_picture_paths(
     archive: &mut ZipArchive<File>,
     worksheet_path: &str,
+    relationships: &HashMap<String, Relationship>,
 ) -> HashMap<String, String> {
     let mut pictures = HashMap::new();
-    let Ok(relationships) = read_relationships(archive, worksheet_path) else {
-        return pictures;
-    };
-    let Some(vml) = relationships
-        .values()
-        .find(|relationship| relationship.relationship_type.ends_with("/vmlDrawing"))
-    else {
+    let Some(vml) = crate::glad::visuals::notes_drawing(archive, worksheet_path, relationships) else {
         return pictures;
     };
     let Ok(vml_path) = resolve_part_target(worksheet_path, &vml.target) else {
@@ -1630,7 +1625,7 @@ pub fn read_comments(
                 .collect::<Vec<_>>()
         })
         .unwrap_or_default();
-    let pictures = note_picture_paths(archive, worksheet_path);
+    let pictures = note_picture_paths(archive, worksheet_path, &relationships);
     Ok(document
         .descendants()
         .filter(|node| node.has_tag_name("comment"))
@@ -2123,7 +2118,7 @@ fn direct_child<'a>(node: Node<'a, 'a>, name: &str) -> Option<Node<'a, 'a>> {
     node.children().find(|child| child.has_tag_name(name))
 }
 
-fn relationship_id(node: Node<'_, '_>) -> Option<String> {
+pub(crate) fn relationship_id(node: Node<'_, '_>) -> Option<String> {
     node.attributes()
         .find(|attribute| attribute.name() == "id" || attribute.name() == "embed")
         .or_else(|| {

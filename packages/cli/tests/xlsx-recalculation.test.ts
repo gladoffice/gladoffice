@@ -27,6 +27,21 @@ const FULL_CALC = /<calcPr\b[^>]*\bfullCalcOnLoad="1"/
 const formulaCellsOf = (xml: string) =>
   (xml.match(/<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g) ?? []).filter((c) => /<f[\s/>]/.test(c))
 
+it('sheet read computes formulas without a styles part', async () => {
+  const file = await book(tempDir(), [[4, '=A1*3']])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  zip.remove('xl/styles.xml')
+  for (const part of ['[Content_Types].xml', 'xl/_rels/workbook.xml.rels']) {
+    const xml = await zip.file(part)!.async('string')
+    zip.file(part, xml.replace(/<(?:Override|Relationship) [^>]*styles\.xml"[^>]*\/>/, ''))
+  }
+  const bytes = await zip.generateAsync({ type: 'nodebuffer' })
+  writeFileSync(file, bytes)
+  const read = await run(['sheet', 'read', file, '--range', 'A1:B1', '--json'])
+  expect(read.json().detail.rows, read.stdout).toEqual([[4, 12]])
+  expect(readFileSync(file)).toEqual(bytes)
+})
+
 // docs/spec/editors/spreadsheet.md, Formula results in the saved file: no engine value is
 // ever written into <v>; a batch that changes values leaves every formula without one
 it('sheet apply leaves every formula without a value and sets fullCalcOnLoad', async () => {

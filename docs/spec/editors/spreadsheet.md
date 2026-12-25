@@ -43,8 +43,9 @@ Part of [editors.md](../editors.md).
   workbook is opened; the save path's archive commands then read only the central
   directory and the parts they ask for, and the first part read brings along the small
   XML parts the planner reads next. The open session's copy of the bytes also feeds
-  recalculation. IronCalc's importer panics on some non-Excel styles (a missing
-  required section, a colour index outside its table) and on empty comment runs; the
+  recalculation. The CLI supplies the default stylesheet for calculation alone when a file
+  has none (`sheet read computes formulas without a styles part`). IronCalc's importer panics
+  on some non-Excel styles (a missing required section, a colour index outside its table) and on empty comment runs; the
   engine refuses those workbooks before importing them, so recalculation fails softly
   and the grid keeps the file's cached values. Any other IronCalc panic aborts the
   worker (WebAssembly cannot unwind): the client reports a fatal error, and the editor
@@ -309,6 +310,8 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     M22) differs from Excel in the 16th digit, visible only to `ROUND(…,12)`.
   - IronCalc (the CLI and the recalculation overlay) counts `TODAY` and `NOW` in the computer's
     time zone (`today_and_now_are_in_the_given_time_zone`, `recalc_tests.rs`).
+  - IronCalc (the CLI) cannot compute a range whose ends both name the sheet, `Jan!B2:Jan!B5`;
+    the file's value stays.
   - IronCalc still answers `#VALUE!` for 3D
     references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
@@ -3146,12 +3149,16 @@ saves its drawing and undoes`;
   as they were (`an edited note is saved with its new text and leaves the other one as it was`,
   `a new note leaves the others as they were and gets a box of its own`,
   `a new note in a deleted one’s cell has a box of its own, an edited one keeps its box`: the grid's
-  note id tells the two apart). A note that a
-  sort takes to another cell in the same save keeps its fonts and its box with the picture in it
+  note id tells the two apart). The reader takes a note picture from `legacyDrawing` even
+  when a header picture has its own drawing (`note_picture_beside_a_header_picture`).
+  A note that a sort takes to another cell in the same save keeps its fonts and its box with
+  the picture in it
   (`a note a sort moved keeps its fonts and its box beside an edited one, and a copy has none`,
   `a picture goes with its note when a sort moves it, and a new note in its cell has none`). The CLI
   and MCP move and delete the notes of changed rows and columns in the same way
-  (`moveSheetNotes`, `src/glad/move-notes.ts` in the gateway).
+  (`moveSheetNotes`, `src/glad/move-notes.ts` in the gateway). Deleting a note with `setNote`
+  and writing another in the same batch gives it a new box, including on a copy
+  (`a replacement note on a copied sheet gets a new box and an edited one keeps its box`).
   A threaded comment keeps its thread and replies at the note's cell. Its words never stay
   in the file once its note is deleted, with its cell, its row or its sheet, or another note
   is written in its place: the thread goes with its replies, an empty thread part with its
@@ -3698,7 +3705,9 @@ saves its drawing and undoes`;
   the cell too. Where a block of cells was dragged on the sheet, a name that still stands over a
   column of the table keeps its formulas. A table made in the same session has its names checked
   against its header cells in every save, as a header may have been dragged away before the save
-  lays the table (`table-lines.test.ts`:
+  lays the table. This includes a copied sheet even when no cells were edited on it
+  (`a table made on a copied sheet takes its headers from the copy without a cell edit`,
+  `table-headers.test.ts`). Acceptance (`table-lines.test.ts`:
   `a header of a table made in this session dragged away, in one save with an inserted row`).
   A line break is `_x000a_` in the column's name. A
   table without a header row (`headerRowCount="0"`) keeps its names, and so does a column whose

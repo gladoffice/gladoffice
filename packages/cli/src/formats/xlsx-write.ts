@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Writing a workbook: cell inputs, CSV tables, a blank workbook and writeWorkbook (xlsx.ts).
-import JSZip from 'jszip'
 import {
-  blankXlsxBuffer,
   decodeCsvBuffer,
   parseCsv,
   parseCsvAuto,
@@ -20,10 +18,7 @@ import {
   type SheetStructuralOps,
   type XlsxMutation,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
-import {
-  nextFreeRelationshipId,
-  type SheetEditPlan,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { CELL_LIMIT_ERROR, fitsCell } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { fillsUnmarked } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
@@ -151,52 +146,7 @@ export function typedTable(name: string, cells: unknown[][]): TableInput {
   return { name, rows, formats }
 }
 
-const STYLES_XML =
-  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-  '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-  '<fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>' +
-  '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
-  '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
-  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-  '<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>' +
-  '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
-  '</styleSheet>'
-
-const STYLES_REL_TYPE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles'
-const STYLES_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml'
-
-/**
- * The blank workbook normally ships a stylesheet of its own; this tops one up for a
- * blank that does not, because the formula engine refuses to import such a package.
- * Every part is added only when missing — a second styles Override or Relationship
- * would duplicate a PartName and a Relationship Id, which makes Excel repair the file.
- */
-export async function blankWorkbook(sheetName = 'Sheet1'): Promise<Buffer> {
-  const zip = await JSZip.loadAsync(await blankXlsxBuffer(sheetName))
-  if (!zip.file('xl/styles.xml')) zip.file('xl/styles.xml', STYLES_XML)
-  const types = await zip.file('[Content_Types].xml')!.async('string')
-  if (!types.includes('PartName="/xl/styles.xml"')) {
-    zip.file(
-      '[Content_Types].xml',
-      types.replace(
-        '</Types>',
-        `<Override PartName="/xl/styles.xml" ContentType="${STYLES_CONTENT_TYPE}"/></Types>`,
-      ),
-    )
-  }
-  const rels = await zip.file('xl/_rels/workbook.xml.rels')!.async('string')
-  if (!rels.includes(`Type="${STYLES_REL_TYPE}"`)) {
-    zip.file(
-      'xl/_rels/workbook.xml.rels',
-      rels.replace(
-        '</Relationships>',
-        `<Relationship Id="${nextFreeRelationshipId(rels)}" ` +
-          `Type="${STYLES_REL_TYPE}" Target="styles.xml"/></Relationships>`,
-      ),
-    )
-  }
-  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
-}
+export { blankXlsxBuffer as blankWorkbook } from '@gladoffice/xlsx-gateway/glad/csv-import'
 
 /**
  * What `create --from x.csv` adds on top of the workbook Sheets opens the CSV as (csv.ts

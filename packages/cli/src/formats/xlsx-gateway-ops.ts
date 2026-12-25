@@ -238,10 +238,12 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       case 'setNote': {
         const sheet = name(op.sheetId)
         const { row, column } = parseAddress(op.address)
-        const list = (notes.get(sheet) ?? [...fileState(sheet).notes]).filter(
-          (n) => !(n.row === row && n.column === column),
-        )
-        if (op.text !== null) list.push({ row, column, author: NOTE_AUTHOR, text: op.text })
+        const list = notes.get(sheet) ?? [...fileState(sheet).notes]
+        const at = list.findIndex((n) => n.row === row && n.column === column)
+        // A fresh note needs a fresh box even if the file had a picture here before deletion.
+        const picture = at < 0 ? null : list.splice(at, 1)[0]!.picture
+        if (op.text !== null)
+          list.push({ row, column, author: NOTE_AUTHOR, text: op.text, picture })
         notes.set(sheet, list)
         break
       }
