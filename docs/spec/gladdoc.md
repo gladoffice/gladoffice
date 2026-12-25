@@ -136,8 +136,11 @@ left is named, with what to do about it`, `packages/platform/tests/package-folde
     manifest there does not list, so its reader can be asked without them: the new files as long
     as that save's manifest is not there, and after it the files it had still to remove (`a save
 the computer went off in`, `at any step, twice even, with a page deleted, changed and new, never
-blocks a later save`,
-    `a save run again after one that stopped goes through by its note, never over a changed
+blocks a later save`). A save whose note is no longer the one it planned with is refused before it
+    touches anything, for another took the same files over (`is taken over by one save only: a
+second that planned with it too is refused, nothing touched`). Not covered: a save that stands
+    still for over ten minutes (a computer asleep, two clocks apart) while another, on a second
+    computer, takes its files over, and then goes on. (`a save run again after one that stopped goes through by its note, never over a changed
 file`, `two saves at once, stopped at every step of both, never leave a manifest whose files are
 missing`). An audio project's folder has its own writer and no note.
   - **Plan.** Before anything is written it refuses, with "save under another name": a save

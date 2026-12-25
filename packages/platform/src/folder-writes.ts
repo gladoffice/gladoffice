@@ -182,6 +182,10 @@ export async function writeAll(
     await files.write(SAVE_NOTE, new TextEncoder().encode(`${before}${lines.join('')}${now}\n`))
     renewed = now
   }
+  // two saves that both planned over one stopped save's files: only the first may have them
+  const found = noted && (await files.read(SAVE_NOTE).catch(() => undefined))
+  if (noted && (found ? new TextDecoder().decode(found) : '') !== before)
+    throw new Error('Another save has just changed this folder. Save again.')
   try {
     await renewNote()
     for (const { path, bytes } of fresh) {

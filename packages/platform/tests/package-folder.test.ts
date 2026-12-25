@@ -145,7 +145,7 @@ const eachChange = (dir: PackageDirectory, step: () => Promise<void>): PackageDi
 })
 
 const MIB = 1024 ** 2
-const GLAD= 'application/vnd.gladoffice.design+zip'
+const GLAD = 'application/vnd.gladoffice.design+zip'
 /** a medium's name part: 16 hex digits */
 const HASH = '0123456789abcdef'
 
@@ -760,6 +760,20 @@ describe('package folders', () => {
             })
             expect(await readPackageFolder(dir), `off at ${i}, then ${j}`).toEqual(last)
           }
+    })
+
+    it('is taken over by one save only: a second that planned with it too is refused, nothing touched', async () => {
+      const { dir } = await stopped()
+      const other = pages('a', 'b')
+      const meanwhile = async () => {
+        await writePackageFolder(dir, other, undefined, format)
+        dir.reset()
+      }
+      await expect(
+        writePackageFolder(dir, pages('a'), undefined, format, meanwhile),
+      ).rejects.toThrow(/Another save has just changed this folder/)
+      expect(dir.ops).toEqual([])
+      expect(await readPackageFolder(dir)).toEqual(other)
     })
 
     it('never counts a file as its own that someone changed or put there', async () => {

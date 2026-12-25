@@ -642,9 +642,10 @@ export async function writePackageFolder(
     return data
   }
   assertNoLink(root, SAVE_NOTE)
-  const { left, unlisted, note } = await stoppedSave(listing.files, async (name) =>
-    name === SAVE_NOTE ? readEntry(root, at(name), limits.maxPartBytes).data : read(name),
-  )
+  // the note is a dot-file, which no listing holds
+  const readNoted = async (name: string) =>
+    name === SAVE_NOTE ? readEntry(root, at(name), limits.maxPartBytes).data : read(name)
+  const { left, unlisted, note } = await stoppedSave(listing.files, readNoted)
   let listed: ReadonlySet<string> | null = null
   try {
     if (format) listed = await listedDespite(unlisted, format, formatListing(listing, read))
@@ -751,7 +752,7 @@ export async function writePackageFolder(
   // a text removed and put back again is a new file: it keeps the permissions it had
   const modes = new Map<string, number>()
   const files: FolderFiles = {
-    read,
+    read: readNoted,
     create: async (name, bytes) => {
       mkdirSync(dirname(at(name)), { recursive: true })
       // a new file is created exclusively: a name the walk skips (desktop.ini) or an NTFS
