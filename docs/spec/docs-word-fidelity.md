@@ -697,7 +697,8 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   the deleted mark of a paragraph (`paraMarkIns`, `paraMarkDel`: author, date, id; both at once when
   one author inserted and another deleted it), for every paragraph, heading and list item of the
   body and of its table cells. Nested tables stay as the file has them, and a cell of one that holds
-  tracked changes takes no typing until they are settled, as typing there leaves plain text.
+  tracked changes takes no typing until they are settled, as typing there leaves plain text. A click into such a
+  cell, or into one that holds a further table, says so.
   - A change in the list covers text and the mark after it when one author made both alike; a mark
     alone is a change of its own. For agents a mark reads as `¶`.
   - Accept and Reject settle the text first, then the marks from the last to the first. A mark that

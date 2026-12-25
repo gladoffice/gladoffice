@@ -14,6 +14,8 @@ import {
   tableEditing,
 } from '@tiptap/pm/tables'
 import type { Decoration } from '@tiptap/pm/view'
+import { showToast } from '@gladoffice/ui/toast-bus'
+import { t } from '../../i18n/locale'
 import { hexColor } from '../text-color'
 import type { TableCell, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
 import { dkBackground } from '../dark-page'
@@ -587,6 +589,14 @@ export const DocNestedTable = Node.create({
       dom.addEventListener('input', (e) => {
         const td = (e.target as HTMLElement | null)?.closest?.('td')
         if (td) dirty.add(td)
+      })
+
+      // the first click alone, as a double click is one attempt; none after a selection to copy
+      dom.addEventListener('click', ({ target, detail }) => {
+        if (!editor.isEditable || detail > 1 || !getSelection()?.isCollapsed) return
+        const td = ownTds().find((own) => own.contains(target as HTMLElement))
+        if (td?.getAttribute('contenteditable') === 'false')
+          showToast(t('ribbonCellLocked'), 'info')
       })
 
       /** this table's own td elements (excluding deeper nested-table td), ordered like the model's non-vMerge-continue cells */

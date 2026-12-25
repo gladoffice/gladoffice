@@ -6,6 +6,8 @@ import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx, type TableModel } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { t } from '@gladoffice/docs-core/i18n/locale'
+import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import { buildDocx, NESTED_TABLE_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
 
 async function openNestedDoc() {
@@ -123,7 +125,7 @@ describe('nested cell pre-save commit', () => {
     editor.destroy()
   })
 
-  it('a cell that holds tracked changes takes no typing, so no struck word comes back as text', async () => {
+  it('a cell that holds tracked changes takes no typing and a click says why, so no struck word comes back as text', async () => {
     const by = 'w:id="9" w:author="Bob" w:date="2026-12-01T00:00:00Z"'
     const bodyXml = NESTED_TABLE_XML.replace(
       '<w:r><w:t>InnerA</w:t></w:r>',
@@ -140,6 +142,17 @@ describe('nested cell pre-save commit', () => {
       td.textContent += '!'
       td.dispatchEvent(new Event('input', { bubbles: true }))
     }
+    const said: string[] = []
+    setToastEmitter((toast) => said.push(toast.text))
+    const [locked, open] = editor.view.dom.querySelectorAll('.doc-nested-table td')
+    for (const [td, detail] of [
+      [open!, 1],
+      [locked!, 1],
+      [locked!, 2],
+    ] as const)
+      td.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }))
+    setToastEmitter(null)
+    expect(said).toEqual([t('ribbonCellLocked')])
     window.dispatchEvent(new Event('ai-docs-commit-tables'))
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
     const zip = await JSZip.loadAsync(await saveDocx(parsed, plan.saveBlocks))

@@ -932,6 +932,8 @@ export const en = {
   ribbonSelectCell: 'Select Cell',
   ribbonRowHeightIs: 'Row height is',
   ribbonReadOnlyEdit: 'The document is read-only; tables cannot be changed',
+  ribbonCellLocked:
+    'This table cell holds tracked changes or another table and cannot be edited here. Accept or reject the changes first.',
   ribbonEditPictureInTab: 'Edit image in a new tab',
   ribbonEditInSvgVector: 'Edit in the SVG Vector editor',
   ribbonOpenInNewTab: 'Open in a new tab',
