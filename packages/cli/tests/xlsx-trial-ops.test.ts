@@ -96,6 +96,40 @@ describe('sheet apply: the trial ops', () => {
     expect(await part(out, 'xl/pivotTables/pivotTable1.xml')).toContain('<location ref="A16:B19"')
   })
 
+  it('addPivot refuses to lie over the report filters of one before it in the batch', async () => {
+    const out = await budget()
+    const { columnField: _, ...plain } = PIVOT
+    const filtered = { ...plain, pageFields: [{ field: 'Month' }] }
+    const second = { ...plain, targetCell: 'B11', name: 'Second' }
+    const r = await apply(out, [filtered, second])
+    expect(r.code).not.toBe(0)
+    expect(r.json().message).toContain('overlap pivot "ExpensesByMonth"')
+    expect((await apply(out, [filtered, { ...second, targetCell: 'C11' }])).code).toBe(0)
+  })
+
+  it('rows go into the source of a pivot, a subtotal does not', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    const cache = 'xl/pivotCache/pivotCacheDefinition1.xml'
+    const sheet = 'Expenses'
+    const subtotal = { op: 'subtotal', sheet, range: 'A1:C4', groupBy: 'A', columns: ['C'] }
+    const refused = await apply(out, [{ ...subtotal, function: 'sum' }])
+    expect(refused.json().message).toContain('a pivot reads this sheet')
+    expect((await apply(out, [{ op: 'deleteRows', sheet, row: 2, count: 1 }])).code).not.toBe(0)
+    const inserted = await apply(out, [{ op: 'insertRows', sheet, row: 3, count: 2 }])
+    expect(inserted.code, inserted.stdout).toBe(0)
+    expect(await part(out, cache)).toContain('ref="A1:C6"')
+  })
+
+  it('rows are not inserted where a pivot stands on its own source sheet', async () => {
+    const out = await budget()
+    const beside = { ...PIVOT, targetSheet: 'Expenses', targetCell: 'F1' }
+    expect((await apply(out, [beside])).code).toBe(0)
+    const r = await apply(out, [{ op: 'insertRows', sheet: 'Expenses', row: 3, count: 1 }])
+    expect(r.code).not.toBe(0)
+    expect(r.stdout).toContain('reads its source data from')
+  })
+
   it('addPivot applies numFmt to every value cell', async () => {
     const out = await budget()
     expect((await apply(out, [PIVOT])).code).toBe(0)

@@ -28,7 +28,7 @@ import {
   tableRowsInsert,
 } from '@gladoffice/sheets-core/table-edits'
 import { freeName } from '@gladoffice/sheets-core/free-name'
-import { newPivotIndex } from './sheet-pivots'
+import { newPivotIndex, pivotDefinition, sheetPivots } from './sheet-pivots'
 import { pivotNames, refuseTakenName, tableAndDefinedNames } from './workbook-names'
 import {
   areasOverlap,
@@ -40,7 +40,7 @@ import {
   type PivotLayoutErrorCode,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
-import { placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import { pivotTaken, placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
   recordPivotAdd,
@@ -389,26 +389,17 @@ export function applyAiPivotAdd(
     throw new Error(t('appPivotOverlapSource'))
   }
   const targetMeta = state.file.sheets.find((sheet) => sheet.id === targetSheetId)
-  for (const existing of targetMeta?.pivotRanges ?? []) {
-    // When editing itself, overlapping the old output area is expected.
-    if (
-      relayout &&
-      existing.startRow === relayout.oldBounds.startRow &&
-      existing.startColumn === relayout.oldBounds.startColumn &&
-      existing.endRow === relayout.oldBounds.endRow &&
-      existing.endColumn === relayout.oldBounds.endColumn
-    ) {
-      continue
-    }
-    if (areasOverlap(block, existing)) throw new Error(t('appPivotOverlapExisting'))
-  }
   const { pivotAdds } = state.editJournal
   const edited = relayout ? newPivotIndex(state, relayout.pivotPath) : -1
-  for (const [at, pivot] of pivotAdds.entries()) {
-    if (pivot.sheetId !== targetSheetId || at === edited) continue
-    if (areasOverlap(block, pivot.location)) {
-      throw new Error(t('appPivotOverlapSession', { name: pivot.name }))
-    }
+  for (const { path, name, outputRef } of sheetPivots(state, targetSheetId)) {
+    if (path === relayout?.pivotPath) continue
+    const filters = pivotDefinition(state, path)?.pageFields.length ?? 0
+    if (!areasOverlap(block, pivotTaken(parseRange(outputRef), filters))) continue
+    throw new Error(
+      newPivotIndex(state, path) < 0
+        ? t('appPivotOverlapExisting')
+        : t('appPivotOverlapSession', { name: name ?? '' }),
+    )
   }
 
   // When editing a pivot of the file, name is just a placeholder — the saver

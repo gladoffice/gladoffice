@@ -229,14 +229,32 @@ and by button, and still takes keys`.
   `packages/xlsx-gateway/src/glad/pivot-definition.ts`) and writes what it changed back there, so
   the save writes it once and Undo takes the change and then the PivotTable back. Until 2026-12-24
   they needed the workbook saved and opened again.
-- The same limits hold: its cells are not edited, and on its sheet and the sheet of its source no
-  row, column or cell is inserted or deleted, and no row dragged. The refusal says why and what helps: another sheet or
+- The same limits hold: its cells are not edited, on its sheet no row, column or cell is inserted or
+  deleted, and no row dragged, nor on the sheet of its source, except inserted rows. The refusal says why and what helps: another sheet or
   a copy of the data. Until then a row inserted above it was accepted, and the save wrote the
   PivotTable at its old cells. Subtotal, which inserts rows, is refused before it writes: beside a
   PivotTable of the file, or in its source, it wrote its totals over the data.
 - The cells of a PivotTable, new or the file's, are not cleared, sorted or split into columns, as in
   Excel; a selection that holds the whole of it can be cleared. Until 2026-12-25 the grid did all of
   it, and Refresh then gave numbers without labels.
+- Rows can be inserted in the source sheet of a PivotTable that stands on another sheet. The area it
+  reads goes with the cells, as a table does: rows above its first row move it, rows between its first
+  and last row widen it, and rows below it change nothing. The editor moves the area where each kind
+  keeps it (`movePivotSources`, `apps/sheets/src/renderer/sheet-pivots.ts`): in the journal for a new
+  one and for one of the file that was edited, which Undo and Redo move back and forth, while the
+  definition read from the file keeps its area and is read with the rows of the journal
+  (`pivotDefinition`). The save moves the area in the PivotTable's cache with the same rows, but not
+  in a cache it writes anew for an edited one, whose area is the final one already; a new one is
+  written after the rows. One rule serves both (`pivotSourceAfter`,
+  `packages/xlsx-gateway/src/glad/sheet-positions.ts`): only inserted rows move the area, so a source
+  that was cut and pasted is still read where it was. The save refuses the rows where any PivotTable
+  stands on that sheet, as the editor does. The new rows count at the next Refresh, and everything else
+  that inserts or deletes there stays refused, also on the sheet of a table that a PivotTable reads by
+  its name, Subtotal too, in the CLI as in the editor.
+- A new PivotTable is not laid over another one, nor over its report filters: they take two columns
+  above its body and the blank row between (`pivotTaken`,
+  `packages/xlsx-gateway/src/glad/pivot-place.ts`, for the editor and the CLI). Until 2026-12-25 only
+  the bodies were compared, and the filters were written over.
 - A PivotTable, new or the file's, reads its source sheet whatever the sheet is called now, also when
   another sheet has taken the old name (`pivotSourceSheetId`). Until 2026-12-25 it said that the
   sheet was missing, or read the other one.
@@ -263,7 +281,14 @@ new PivotTable`, `the assistant is told of a new PivotTable`, `Subtotal beside a
 source is refused before it writes`, `a PivotTable reads its source sheet by any name, not the sheet
 that took the old one`, `Delete, Clear All and Sort leave the cells of a PivotTable, and a whole one
 can be cleared`, `members that differ only in case are one, on screen, after Refresh and in the
-records`, `after Edit PivotTable its slicer shows what is shown, or goes with its field`, `Refresh All
+records`, `after Edit PivotTable its slicer shows what is shown, or goes with its field`, `rows inserted in the
+source of a new PivotTable on another sheet are read by Refresh and the file, and Undo takes them back`,
+  `rows inserted in the source of the file's PivotTable go into its definition and its cache once`, `a
+definition that comes after rows were inserted reads the moved source` (the save alone:
+  `packages/xlsx-gateway/tests/structural-pivot-source.test.ts`; the CLI: `rows go into the source of a
+pivot, a subtotal does not`, `packages/cli/tests/xlsx-trial-ops.test.ts`), `a PivotTable is not
+laid over the report filters of another one` (the CLI: `addPivot refuses to lie over the report filters
+of one before it in the batch`, `packages/cli/tests/xlsx-trial-ops.test.ts`), `Refresh All
 leaves out a PivotTable whose sheet was deleted`, `a function kept from the first render reads and
 changes the panels there are now` (`apps/sheets/tests/live-state.test.ts`), `rows do not move and
 the sheet is not copied under a new PivotTable, as under a file's`

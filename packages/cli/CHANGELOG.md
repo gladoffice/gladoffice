@@ -334,6 +334,7 @@
 
 ### Changed
 
+- `sheet apply`: `insertRows` on a sheet a pivot reads its data from is written if no pivot stands on that sheet, and the pivot's source goes with the rows; merged cells there are written too. Both were refused. `subtotal` and all other ops that move cells there stay refused.
 - `create --type xlsx` from a CSV: a date before 1900-01-01 stays text, as Excel shows `####` for it, and one in January or February 1900 is no longer a day late.
 - `docs apply --author` (MCP `docs_apply`'s `author`) signs comments and replies too, where the op names no author.
 - `clean` says that a formula which read a removed hidden sheet gives `#REF!`; a rejected `pdf apply` op shows an example in its `usage`; a `CHROME_PATH` that does not exist is named on stderr, once; a missing comment id names `docs read --comments` (MCP `docs_read` with comments).

@@ -292,7 +292,7 @@ export const en = {
   appPivotSheetNoStructural:
     'A PivotTable on this sheet would not move with its cells — rows and columns cannot be inserted or deleted here, nor cells merged. Make the change on a sheet without a PivotTable, for example in a copy of the data.',
   appPivotSourceNoStructural:
-    'A PivotTable reads its data from this sheet — rows, columns and cells cannot be inserted or deleted here. Change values in place, or work on a copy on another sheet.',
+    'A PivotTable reads its data from this sheet — rows can be inserted here, but not columns or cells, and nothing can be deleted. Change values in place, or work on a copy on another sheet.',
   appSaveErrPivotSourceShift:
     'A PivotTable reads its data from a sheet whose rows or columns were inserted or deleted — this cannot be saved. Undo those changes, then save.',
   appSaveSerializeFailed: 'The spreadsheet could not be saved; your edits remain open',

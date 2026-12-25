@@ -430,12 +430,25 @@ export const BORDER_LINE_STYLE_TYPES: Record<string, BorderStyleTypes> = {
  * load at open, `pivotDefinitions`) or one made since, else null.
  */
 export function pivotSourceSheetName(state: LazyWorkbookState, sheetId: string): string | null {
-  const name = state.file.sheets.find((sheet) => sheet.id === sheetId)?.name
+  const { name, tables = [] } = state.file.sheets.find((sheet) => sheet.id === sheetId) ?? {}
   if (name === undefined || state.editJournal.sheets.added.has(sheetId)) return null
-  const { pivotAdds, sheets } = state.editJournal
-  if (pivotAdds.some((add) => add.sourceSheetId === sheetId && !sheets.removed.has(add.sheetId)))
+  const { pivotAdds, pivotRefreshUpdates, sheets } = state.editJournal
+  // an edited one of the file has no definition until the save
+  const edited = [...(pivotRefreshUpdates?.values() ?? [])].flatMap(
+    ({ relayout }) => relayout ?? [],
+  )
+  if (
+    [...pivotAdds, ...edited].some(
+      (add) => add.sourceSheetId === sheetId && !sheets.removed.has(add.sheetId),
+    )
+  )
     return name
-  for (const definition of state.pivotDefinitions?.values() ?? [])
-    if (definition.sourceSheet.toLowerCase() === name.toLowerCase()) return name
+  const tableNames = tables.map((table) => table.name?.toLowerCase())
+  for (const { sourceSheet, sourceName } of state.pivotDefinitions?.values() ?? [])
+    if (
+      sourceSheet.toLowerCase() === name.toLowerCase() ||
+      (sourceName && tableNames.includes(sourceName.toLowerCase()))
+    )
+      return name
   return null
 }

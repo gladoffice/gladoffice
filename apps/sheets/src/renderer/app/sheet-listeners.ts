@@ -31,7 +31,7 @@ import {
   installFilterRows,
   moveFilters,
 } from '../univer-sync/grid-filters'
-import { changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
+import { changesPivotCells, movePivotSources, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import { placeOf, type GridChange } from './change-place'
@@ -523,6 +523,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
       })
       refreshLazyVisuals(state)
       moveFilters(state, structuralSheetId, structuralOp)
+      movePivotSources(state, structuralSheetId, structuralOp)
       // Allow-edit ranges are kept in screen space; the page-break
       // overlay's boundaries moved with the rows/columns too.
       const protectedRanges = state.sheetProtectedRanges.get(structuralSheetId)
@@ -762,11 +763,10 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         setMessage(t('appPivotSheetNoStructural'))
         return
       }
-      // The save refuses shifts on a sheet a file's PivotTable reads its data from, and a new
-      // one's area does not move with them.
+      // The area a PivotTable reads follows inserted rows only (movePivotSources).
       if (
         sheet &&
-        /^sheet\.command\.(insert|remove)-(row|col)/.test(event.id) &&
+        /^sheet\.command\.(insert-col|remove-(row|col))/.test(event.id) &&
         pivotSourceSheetName(state, sheet.id) !== null
       ) {
         event.cancel = true

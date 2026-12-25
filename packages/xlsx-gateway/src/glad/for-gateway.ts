@@ -24,6 +24,7 @@ export {
   mayReferenceSheet,
   FORMULA_PARTS,
   movePivots,
+  movePivotSources,
   partsNamedBy,
   partsOfSheet,
   relationshipsOf,
