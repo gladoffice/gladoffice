@@ -27,6 +27,7 @@ function createContext() {
   recordSetRangeValues(journal, 'sheet-1', { 0: { 0: { v: 'first' } } })
   const state = {
     editJournal: journal,
+    filterOrigins: new Map(),
     recalc: { overlay: new Map() },
     flags: { preloadComplete: true },
     file: { sessionId: ORIGINAL_SESSION },
