@@ -4,7 +4,7 @@
 // `--region`; en-US until then.
 import * as numfmt from 'numfmt'
 import { regionLocale } from '@gladoffice/platform/region'
-import { regionMarks } from '@gladoffice/platform/region-number'
+import { groupsPairs, regionMarks } from '@gladoffice/platform/region-number'
 import {
   DEFAULT_SHORT_DATE,
   shortDatePatternForSystemLocale,
@@ -48,10 +48,14 @@ export function regionCsvFormats(decimal?: string): RegionFormats | undefined {
   return { ...current, decimal, group: decimal === ',' ? '.' : ',' }
 }
 
-/** The decimal and group separator the engine reads a CSV file's fields by, if by a region's. */
+/**
+ * What the engine reads a CSV file's fields by (`CsvRegion`), none in en-US: the decimal and
+ * group separator, the latter twice where groups of two are written (India).
+ */
 export const regionCsvMarks = (decimal?: string): string | undefined => {
   const formats = regionCsvFormats(decimal)
-  return formats && formats.decimal + formats.group
+  if (!formats) return undefined
+  return formats.decimal + formats.group + (groupsPairs(formats.locale) ? formats.group : '')
 }
 
 /**

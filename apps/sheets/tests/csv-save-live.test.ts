@@ -185,6 +185,43 @@ describe('a saved CSV is written as its file is', () => {
   )
 })
 
+it('an amount opens as a number in its format, and is saved as the file has it', async () => {
+  useRegionFormats('GB')
+  const file = 'n,d\n£5.50,x\n"(1,234)",x\n"-£1,234.50",x\n$5,x\n£6.00,x\n£5 each,x\n'
+  const { sheet, save } = await opened(file)
+  const values = [2, 3, 4, 5, 6, 7].map((row) => sheet.getRange(`A${row}`).getRawValue())
+  expect(values).toEqual([5.5, -1234, -1234.5, 5, 6, '£5 each'])
+  expect(sheet.getRange('A2').getNumberFormat()).toBe('"£"#,##0.00')
+  expect(await save()).toBe(file)
+  sheet.getRange('A2').setValue(7)
+  expect(await save()).toBe(file.replace('£5.50', '£7.00'))
+  // a form no format writes: an edited cell would be `-45`
+  expect(await (await opened('n,d\n(45.00),x\n')).save()).toBe('n,d\n(45.00),x\n')
+  useRegionFormats('IN')
+  const rupees = await opened('n,d\n"₹1,23,456",x\n"1,23,456",x\n')
+  expect(rupees.sheet.getRange('A2').getRawValue()).toBe(123456)
+  expect(rupees.sheet.getRange('A3').getRawValue()).toBe(123456)
+  expect(await rupees.save()).toBe('n,d\n"₹1,23,456",x\n"1,23,456",x\n')
+})
+
+it('an amount moved as a value keeps every decimal', async () => {
+  useRegionFormats('GB')
+  const { sheet, save } = await opened('n,d\n£1.859,x\n£2.50,x\n')
+  const matrix = sheet.getSheet().getCellMatrix()
+  sheet
+    .getRange('A2:A3')
+    .setValues([2, 1].map((row) => [structuredClone(matrix.getValue(row, 0)!)]))
+  expect(await save()).toBe('n,d\n£2.50,x\n£1.859,x\n')
+})
+
+it('hours open as times, and are saved as the file has them', async () => {
+  useRegionFormats('GB')
+  const { sheet, save } = await opened('n,d\n08:30,x\n25:30,x\n')
+  expect(sheet.getRange('A2').getRawValue()).toBe(8.5 / 24)
+  expect(sheet.getRange('A3').getRawValue()).toBe(1.0625)
+  expect(await save()).toBe('n,d\n08:30,x\n25:30,x\n')
+})
+
 it('a file keeps its own delimiter rules: TSV, and a new row and column', async () => {
   const tsv = await opened('a\tb\r\n1.50\t"l1\nl2"\r\nx,y\t2\r\n', { delimiter: '\t' })
   tsv.sheet.getRange('C1').setValue(richText('new column'))

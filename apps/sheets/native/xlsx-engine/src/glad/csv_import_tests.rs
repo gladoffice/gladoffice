@@ -595,6 +595,23 @@ fn region_csv_does_not_split_at_a_decimal_comma() {
 }
 
 #[test]
+fn region_csv_takes_the_amounts_it_is_given() {
+    let marks = ".,\n£5.50\t5.5\t2\n(45.00)\t-45\t0\n";
+    let region = csv_import::CsvRegion::new(marks, None).unwrap();
+    let cells = region_cells("£5.50\t(45.00)\t£6\t1,234\n", Some(&region));
+    let cell = |value, style| (value, serde_json::json!(style));
+    assert_eq!(
+        cells,
+        [
+            cell(serde_json::json!(5.5), 2),
+            cell(serde_json::json!(-45.0), 0),
+            cell(serde_json::json!("£6"), 0),
+            cell(serde_json::json!(1234.0), 0),
+        ]
+    );
+}
+
+#[test]
 fn region_csv_splits_integers_at_the_comma() {
     let cells = german_cells("1,2,3\n4,5,6\n");
     assert_eq!(cells.len(), 6);

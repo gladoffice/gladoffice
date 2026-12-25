@@ -357,19 +357,34 @@ pub(crate) fn numeric_value(value: &str) -> Option<f64> {
 pub struct CsvRegion {
     decimal: char,
     groups: Vec<char>,
+    /// groups of two before the last three digits (`1,23,456`)
+    pairs: bool,
     day_first: bool,
     year_first: bool,
+    /// money and the like, read by `csvAmount` of `region-input.ts`: field, value, cell style
+    amounts: HashMap<String, (f64, usize)>,
 }
 
 /// The cell style of a date read by the region: the CSV skeleton's second, format 14.
 const DATE_STYLE: usize = 1;
 
 impl CsvRegion {
-    /// `marks` is the region's decimal and group separator, `short_date` its short date.
+    /// `marks` is `regionCsvReading`'s (`@gladoffice/sheets-core/csv-amounts`), `short_date`
+    /// the region's short date.
     pub fn new(marks: &str, short_date: Option<&str>) -> Option<Self> {
-        let mut chars = marks.chars();
+        let mut lines = marks.lines();
+        let mut chars = lines.next()?.chars();
+        let amounts = lines.filter_map(|line| {
+            let mut parts = line.split('\t');
+            let field = parts.next()?.to_owned();
+            Some((
+                field,
+                (parts.next()?.parse().ok()?, parts.next()?.parse().ok()?),
+            ))
+        });
         let decimal = chars.next()?;
-        let groups = match chars.next() {
+        let group = chars.next();
+        let groups = match group {
             Some(group) if group.is_whitespace() => vec![' ', '\u{a0}', '\u{202f}'],
             Some('\'' | '’') => vec!['\'', '’'],
             Some(group) => vec![group],
@@ -383,16 +398,19 @@ impl CsvRegion {
         Some(Self {
             decimal,
             groups,
+            pairs: group.is_some() && chars.next() == group,
             day_first: order.find('d') < order.find('m'),
             year_first: order.starts_with('y'),
+            amounts: amounts.collect(),
         })
     }
 
-    /// A whole field as a number, or as a date with its style; None keeps it text.
+    /// A whole field as a number, or as a date or an amount with its style; None keeps it text.
     pub(crate) fn value(&self, field: &str) -> Option<(f64, Option<usize>)> {
         self.number(field)
             .map(|number| (number, None))
             .or_else(|| self.date(field).map(|serial| (serial, Some(DATE_STYLE))))
+            .or_else(|| self.amounts.get(field).map(|&(v, style)| (v, Some(style))))
     }
 
     fn number(&self, field: &str) -> Option<f64> {
@@ -410,10 +428,16 @@ impl CsvRegion {
         }
         let (whole, fraction) = mantissa.split_once(self.decimal).unwrap_or((mantissa, ""));
         let groups: Vec<&str> = whole.split(|c| self.groups.contains(&c)).collect();
-        // a group separator only between groups of three
-        let grouped = groups.len() > 1
-            && (1..=3).contains(&groups[0].len())
-            && groups[1..].iter().all(|group| group.len() == 3);
+        // a group separator only between groups of three, or of two where the region has them
+        let grouped = |first: usize, middle: usize| {
+            groups.len() > 1
+                && (1..=first).contains(&groups[0].len())
+                && groups[1..groups.len() - 1]
+                    .iter()
+                    .all(|g| g.len() == middle)
+                && groups[groups.len() - 1].len() == 3
+        };
+        let grouped = grouped(3, 3) || (self.pairs && grouped(2, 2));
         if (groups.len() > 1 && !grouped) || !groups.iter().all(|g| all_digits(g)) {
             return None;
         }
@@ -858,9 +882,10 @@ fn write_sheet<'a>(
             }
             let reference = &letters[cell.column];
             match &cell.value {
-                Some(CellValue::Number(number)) if cell.style_index == Some(DATE_STYLE) => write!(
+                Some(CellValue::Number(number)) if cell.style_index > Some(0) => write!(
                     out,
-                    "<c r=\"{reference}{row_number}\" s=\"{DATE_STYLE}\"><v>{number}</v></c>"
+                    "<c r=\"{reference}{row_number}\" s=\"{}\"><v>{number}</v></c>",
+                    cell.style_index.unwrap_or(0)
                 )?,
                 Some(CellValue::Number(number)) => {
                     write!(out, "<c r=\"{reference}{row_number}\"><v>{number}</v></c>")?

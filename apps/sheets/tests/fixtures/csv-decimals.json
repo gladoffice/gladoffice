@@ -70,5 +70,21 @@
     "marks": ",.",
     "text": "1,5\n2,25\n",
     "values": [1.5, 2.25]
+  },
+  {
+    "name": "India groups by two before the last three digits",
+    "region": "IN",
+    "decimal": null,
+    "marks": ".,,",
+    "text": "\"1,23,456\"\t\"-12,34,56,789.5\"\t\"123,456\"\t\"1,23,45\"\t\"123,45,678\"\t\"1,234,56,789\"\n",
+    "values": [123456, -123456789.5, 123456, "1,23,45", "123,45,678", "1,234,56,789"]
+  },
+  {
+    "name": "Britain groups by three only",
+    "region": "GB",
+    "decimal": null,
+    "marks": ".,",
+    "text": "\"1,23,456\"\t\"123,456\"\n",
+    "values": ["1,23,456", 123456]
   }
 ]

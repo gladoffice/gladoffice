@@ -19,7 +19,8 @@ import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
 import '@univerjs/sheets-numfmt/facade'
 import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets-conditional-formatting'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
-import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
+import { regionCsvReading } from '@gladoffice/sheets-core/csv-amounts'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookCellStyle, WorkbookRangeResult } from '../../src/shared/desktop-api'
 import { watchEdits } from '../../src/renderer/calc-options'
 import { watchEntries } from '../../src/renderer/cell-entry'
@@ -117,16 +118,16 @@ export async function openedCsv(
     decimal?: string
   } = {},
 ) {
-  const marks = regionCsvMarks(decimal)
+  const reading = regionCsvReading(text, decimal)
   const engine = await loadXlsxEngine()
   const file = engine.open_csv(
     new TextEncoder().encode(text),
-    new Uint8Array(await blankXlsxBuffer('Sheet1', marks !== undefined)),
+    new Uint8Array(await blankXlsxBuffer('Sheet1', reading?.formats)),
     'a.csv',
     'en',
     delimiter,
     regionFormats().shortDate,
-    marks,
+    reading?.marks,
   ) as { delimiter: string; metadata: EngineWorkbook }
   const { runtime, sheet } = liveGrid(engine, file.metadata, width, calculates)
 

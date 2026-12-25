@@ -11,19 +11,31 @@ export type { RegionValue }
 const TIMED = /^(\S+) (\d{1,2}):(\d{2})(?::(\d{2}))?$/
 const DATE = /^(\d{1,4})([./-]) ?(\d{1,2})(?:\2 ?(\d{1,4}))?\.?$/
 const MONTH_YEAR = /^(\d{1,2})\/(\d{4})$/
-const LONG_HOURS = /^(\d{2,4}):([0-5]\d)(?::([0-5]\d))?$/
+const HOURS = /^(\d{1,4}):([0-5]\d)(?::([0-5]\d))?$/
 const DAY_MS = 86_400_000
 const EPOCH = Date.UTC(1899, 11, 30)
 
-/** What only typing reads, in every region: money, a negative in brackets, 24 hours and more. */
-function typedAmount(text: string, formats: RegionFormats): RegionValue | null {
-  const [, hours = '', minutes = '', seconds] = LONG_HOURS.exec(text) ?? []
-  if (+hours > 23)
+/** Money, a negative in brackets, and times from `hoursFrom` on; typing leaves the grid the rest. */
+function typedAmount(text: string, formats: RegionFormats, hoursFrom = 24): RegionValue | null {
+  const [, hours = '', minutes = '', seconds] = HOURS.exec(text) ?? []
+  if (hours && +hours >= hoursFrom)
     return {
       v: (+hours * 3600 + +minutes * 60 + +(seconds ?? 0)) / 86_400,
-      z: seconds === undefined ? '[h]:mm' : '[h]:mm:ss',
+      z: `${+hours > 23 ? '[h]' : 'h'}:mm${seconds === undefined ? '' : ':ss'}`,
     }
   return readAmount(text, formats)
+}
+
+/** A CSV field that is money, a number in brackets or a time; as elsewhere in a CSV, no percent. */
+export function csvAmount(text: string, formats: RegionFormats): RegionValue | null {
+  const read = typedAmount(text, formats, 0)
+  // `(1.23456e5)` in brackets would be saved rounded once it moved
+  if (!read?.z || /%|E\+/.test(read.z)) return read?.z ? null : read
+  // a grouped number stays General, as the engine keeps it
+  if (/^[#0,.]+$/.test(read.z)) return { v: read.v }
+  // every decimal shows, so a moved cell is saved whole (`£1.859`)
+  const decimals = /^\d{3,}/.exec(text.split(formats.decimal)[1] ?? '')?.[0].length ?? 2
+  return { v: read.v, z: read.z.replaceAll('.00', `.${'0'.repeat(decimals)}`) }
 }
 
 /**

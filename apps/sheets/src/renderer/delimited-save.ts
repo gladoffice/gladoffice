@@ -18,7 +18,7 @@ type DelimitedSheet = Omit<Partial<IWorksheetData>, 'cellData'> & {
 function hasStyle(
   value: string | Nullable<IStyleData>,
   styles: Record<string, Nullable<IStyleData>>,
-  baseline: IStyleData,
+  baselines: readonly IStyleData[],
   numeric = false,
 ): boolean {
   const style = typeof value === 'string' ? styles[value] : value
@@ -28,7 +28,8 @@ function hasStyle(
       if (part === null || part === undefined) return false
       // The importer clips unwrapped numbers to stop them overflowing into neighbours.
       if (numeric && key === 'tb' && part === WrapStrategy.CLIP) return false
-      return JSON.stringify(part) !== JSON.stringify(baseline[key as keyof IStyleData])
+      const own = JSON.stringify(part)
+      return !baselines.some((style) => JSON.stringify(style[key as keyof IStyleData]) === own)
     })
   )
 }
@@ -38,20 +39,21 @@ export function delimitedSaveWouldLose(
   sheets: readonly DelimitedSheet[],
   styles: Record<string, Nullable<IStyleData>> = {},
   hasOtherFeatures = false,
-  baseline: IStyleData = {},
+  baselines: readonly IStyleData[] = [],
 ): boolean {
   if (sheets.length > 1 || hasOtherFeatures) return true
   for (const sheet of sheets) {
-    if (sheet.mergeData?.length || hasStyle(sheet.defaultStyle, styles, baseline)) return true
+    if (sheet.mergeData?.length || hasStyle(sheet.defaultStyle, styles, baselines)) return true
     for (const axis of [sheet.rowData, sheet.columnData]) {
-      if (Object.values(axis ?? {}).some((item) => hasStyle(item?.s, styles, baseline))) return true
+      if (Object.values(axis ?? {}).some((item) => hasStyle(item?.s, styles, baselines)))
+        return true
     }
     for (const row of Object.values(sheet.cellData ?? {})) {
       for (const cell of Object.values(row ?? {})) {
         if (!cell) continue
-        if (cell.f || cell.si || hasStyle(cell.s, styles, baseline, typeof cell.v === 'number'))
+        if (cell.f || cell.si || hasStyle(cell.s, styles, baselines, typeof cell.v === 'number'))
           return true
-        if (cell.p?.body?.textRuns?.some((run) => hasStyle(run.ts, styles, baseline))) return true
+        if (cell.p?.body?.textRuns?.some((run) => hasStyle(run.ts, styles, baselines))) return true
       }
     }
   }
@@ -82,6 +84,8 @@ export function liveDelimitedSaveWouldLose(
     !!journal?.tableAdds.length ||
     !!journal?.pivotAdds.length ||
     !!journal?.sparklineAdds.length
+  // the later styles of a CSV are the formats its fields opened with: a save writes them back
+  const own = state?.file.styles.slice(0, state.file.textDelimiter ? undefined : 1)
   return delimitedSaveWouldLose(
     worksheets.map((sheet) => ({
       ...sheet.getSheet().getConfig(),
@@ -89,6 +93,6 @@ export function liveDelimitedSaveWouldLose(
     })),
     workbook.getWorkbook().getStyles().toJSON(),
     features,
-    state?.file.styles[0] ? toUniverStyle(state.file.styles[0]) : {},
+    own?.map(toUniverStyle),
   )
 }

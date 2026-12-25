@@ -11,7 +11,7 @@ import {
 } from '@univerjs/core'
 import { AFTER_CELL_EDIT, BEFORE_CELL_EDIT, SheetInterceptorService } from '@univerjs/sheets'
 import { regionFormats, type RegionFormats } from '@gladoffice/sheets-core/region-formats'
-import { regionValue, type RegionValue } from '@gladoffice/sheets-core/region-input'
+import { csvAmount, regionValue, type RegionValue } from '@gladoffice/sheets-core/region-input'
 import type { UniverRuntime } from './univer-state'
 
 type Cell = ICellData | null | undefined
@@ -104,7 +104,7 @@ export function numberCell(
  * A Data › From Text/CSV field read as the engine reads an opened CSV's (`CsvRegion`): a
  * number or date as `formats` (`regionCsvFormats`) writes it, else text; null without them
  * (en-US) and for an empty field.
- * Only a date takes a format: a grouped number stays General, as the engine keeps it.
+ * Only a date or an amount takes a format: a grouped number stays General, as the engine keeps it.
  */
 export function regionCsvCell(
   field: string,
@@ -112,6 +112,8 @@ export function regionCsvCell(
   formats: RegionFormats | undefined,
 ): ICellData | null {
   if (!formats || !field) return null
+  const amount = csvAmount(field, formats)
+  if (amount) return numberCell({}, amount, undefined, date1904)
   const read = regionValue(field, false, formats)
   if (!read) return { v: field, t: CellValueType.STRING }
   const isDate = read.z !== undefined && numfmt.isDateFormat(read.z)

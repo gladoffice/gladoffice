@@ -285,20 +285,36 @@ export async function sheetCsvToXlsxBuffer(csvText: string, sheetName = 'Sheet1'
 }
 
 /**
- * minimal empty workbook: the backing file for a "new blank spreadsheet" tab; `shortDateStyle`
- * adds a second cell style, format 14, for the dates a region's CSV import reads
+ * minimal empty workbook: the backing file for a "new blank spreadsheet" tab; `csvFormats`, for
+ * a region's CSV import, adds a second cell style, format 14, for its dates and one for each of
+ * these number formats (`regionCsvReading`)
  */
 export async function blankXlsxBuffer(
   sheetName = 'Sheet1',
-  shortDateStyle = false,
+  csvFormats?: readonly string[],
 ): Promise<Buffer> {
-  return xlsxBufferFromRows([], sheetName, shortDateStyle)
+  return xlsxBufferFromRows([], sheetName, csvFormats)
+}
+
+function csvStylesheet(formats: readonly string[]): string {
+  const codes = formats.map(
+    (code, index) => `<numFmt numFmtId="${164 + index}" formatCode="${escapeAttribute(code)}"/>`,
+  )
+  const styles = [14, ...formats.map((_, index) => 164 + index)].map(
+    (id) =>
+      `<xf numFmtId="${id}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>`,
+  )
+  const numFmts = codes.length ? `<numFmts count="${codes.length}">${codes.join('')}</numFmts>` : ''
+  // a function, as a format may hold `$`
+  return MINIMAL_STYLESHEET_XML.replace('<fonts', () => `${numFmts}<fonts`)
+    .replace('<cellXfs count="1">', `<cellXfs count="${1 + styles.length}">`)
+    .replace('</cellXfs>', `${styles.join('')}</cellXfs>`)
 }
 
 async function xlsxBufferFromRows(
   rows: readonly (readonly string[])[],
   sheetName: string,
-  shortDateStyle = false,
+  csvFormats?: readonly string[],
 ): Promise<Buffer> {
   validateSheetName(sheetName)
   const zip = new JSZip()
@@ -339,15 +355,7 @@ async function xlsxBufferFromRows(
       '</Relationships>',
   )
   zip.file('xl/theme/theme1.xml', DEFAULT_THEME_XML)
-  zip.file(
-    'xl/styles.xml',
-    shortDateStyle
-      ? MINIMAL_STYLESHEET_XML.replace(
-          /<cellXfs count="1">(.*?)<\/cellXfs>/,
-          '<cellXfs count="2">$1<xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>',
-        )
-      : MINIMAL_STYLESHEET_XML,
-  )
+  zip.file('xl/styles.xml', csvFormats ? csvStylesheet(csvFormats) : MINIMAL_STYLESHEET_XML)
   const sharedStrings = new Map<string, number>()
   zip.file('xl/worksheets/sheet1.xml', buildWorksheetXml(rows, sharedStrings))
   zip.file('xl/sharedStrings.xml', buildSharedStringsXml(sharedStrings))
