@@ -59,6 +59,8 @@ import { refuseTakenDefinedName } from '../workbook-names'
 import { aiBulkUndoGate, holdsVisuals } from '../univer-state'
 import { inOneStep } from '../undo-batch'
 import { lazyGateFailure, editPivotTarget } from '../plan-operations'
+import { deletedLines } from '../line-moves'
+import { tableLinesFailure } from '../sheet-gates'
 import {
   absRangeRef,
   queueSparklineInstall,
@@ -143,7 +145,23 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   }
   // BeforeCommandExecute gates cancel commands silently; re-check them
   // here so a gated op fails loud instead of reporting success.
-  const gate = lazyGateFailure(state, op)
+  const gate =
+    lazyGateFailure(state, op) ??
+    (op.op === 'delete_rows'
+      ? tableLinesFailure(
+          state,
+          op.sheetId,
+          deletedLines(runtime, {
+            id: 'sheet.command.remove-row',
+            params: {
+              subUnitId: op.sheetId,
+              range: sheetById(op.sheetId)
+                .getRange(op.row - 1, 0, op.count)
+                .getRange(),
+            },
+          }),
+        )
+      : null)
   if (gate) throw new Error(run.userFacing && gate.messageKey ? t(gate.messageKey) : gate.reason)
   if (op.op === 'duplicate_sheet' || op.op === 'delete_sheet') {
     const change = () => {

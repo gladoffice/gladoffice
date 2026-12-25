@@ -3239,8 +3239,12 @@ saves its drawing and undoes`;
 - **Tables and their lines (2026-12-25).** Deleting rows or columns so that a table of the file
   would lose its header row, all its rows of data or all its columns is refused at once, with a
   message, for a person and the assistant alike: no save can write it, and before, only the save
-  said so. Rows a filter hides are not deleted and count as left. A table made in the same session
+  said so. Rows a filter hides are not deleted and count as left. The totals row can be neither
+  deleted nor parted from its table by dragged rows, as no save writes that yet; a table dragged
+  whole takes it along. A table made in the same session
   goes instead and leaves its cells. Acceptance (`table-lines.test.ts`):
+  `the totals row of a table of the file`,
+  `of a filtered table the assistant deletes the rows that are shown, as a person does`,
   `a deletion the save cannot write is refused at once: a file's table` (its header row, all its
   rows of data, all of it, all its columns; the assistant is told so, and other lines go).
   On the screen a table stands where the save puts it, also after rows deleted across its end and
@@ -3252,7 +3256,11 @@ saves its drawing and undoes`;
   session that went with its header row, in cells, calculated columns and names, as Excel does,
   which repairs a file that names what is not there. The CLI writes the same. The grid shows the
   formula with its words and the value `#REF!`, so an Undo leaves nothing to put back; a column
-  that got the deleted one's name takes its formulas over. Acceptance (`table-lines.test.ts`):
+  that got the deleted one's name takes its formulas over, those typed before and after alike. Where
+  a header is a number, a formula, empty or there twice the editor cannot tell what the save will
+  name its column, and leaves the reference as written. A sheet too large to rewrite keeps the
+  deleted name. Acceptance (`table-lines.test.ts`):
+  `a column that has the name of a deleted one is read by the formulas that say it`,
   `what names a deleted column or table is #REF! in the file, and has its words back with Undo`;
   (`table-headers.test.ts`)
   `what names a deleted column of a table reads #REF!, in cells, in the table and in names`.

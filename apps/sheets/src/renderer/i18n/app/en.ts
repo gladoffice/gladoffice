@@ -373,6 +373,7 @@ export const en = {
   appPictureBadType: 'Only PNG, JPEG, or GIF images are supported.',
   appPictureInserted: 'Image inserted — written into the file on save (⌘S).',
   appTableNeedsRows: 'A table needs a header row plus at least one data row.',
+  appTableTotalsRow: 'The totals row of a table cannot be deleted or moved.',
   appTableTooWide: 'A table can span at most 1,000 columns.',
   appTableNameUsed: 'There is already a table or name called "{name}" in this workbook.',
   appTableOverlapsSession: 'The range overlaps table "{name}" created this session.',

@@ -3,6 +3,7 @@
 // (docs/spec/editors/spreadsheet.md, Tables and their lines).
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { TableManager } from '@univerjs/preset-sheets-table'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { t } from '../src/renderer/i18n/locale'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
@@ -37,6 +38,13 @@ const deleteColumns = (startColumn: number, endColumn: number) =>
       rangeType: 2,
     },
   })
+/** Drags whole rows before the row `to`. */
+const dragRows = (first: number, last: number, to: number) =>
+  f.command('sheet.command.move-rows', {
+    fromRange: rows(first, last),
+    toRange: rows(to, to + last - first),
+    range: rows(first, last),
+  })
 /** Where the grid's own tables stand. */
 const onScreen = () =>
   f.runtime.univer
@@ -53,13 +61,6 @@ const refOf = (xml: string) => /<table [^>]*?\bref="([^"]+)"/.exec(xml)?.[1]
 
 describe('tables stand on the screen where the file has them, and are back with Undo', () => {
   const before = ['A2:B5', 'A7:B10']
-  /** Drags whole rows before the row `to`. */
-  const dragRows = (first: number, last: number, to: number) =>
-    f.command('sheet.command.move-rows', {
-      fromRange: rows(first, last),
-      toRange: rows(to, to + last - first),
-      range: rows(first, last),
-    })
   it.each([
     ['rows deleted across the end of one', () => deleteRows(4, 6), ['A2:B3', 'A4:B7']],
     ['rows deleted above', () => deleteRows(1, 1), ['A1:B4', 'A6:B9']],
@@ -152,6 +153,96 @@ describe('what names a deleted column or table is #REF! in the file, and has its
     const back = 'SUM(Regions[Sum])'
     expect(await formulas()).toEqual({ grid: `=${back}`, file: [back, back] })
   })
+})
+
+describe('a column that has the name of a deleted one is read by the formulas that say it', () => {
+  const insertColumn = (startColumn: number) =>
+    f.command('sheet.command.insert-col-by-range', {
+      range: { startRow: 0, endRow: 199, startColumn, endColumn: startColumn, rangeType: 2 },
+    })
+  const removed = () => deleteColumns(1, 1)
+  it.each([
+    ['inserted and named so', 'Amount', () => insertColumn(1), () => deleteColumns(2, 2), 'B1'],
+    ['another header typed over', 'Item', () => deleteColumns(0, 0), () => undefined, 'A1'],
+  ])("a file's table, %s", async (_, name, first, second, header) => {
+    f = await editWorkbook(client, withTable())
+    await first()
+    await second()
+    f.worksheet.getRange(header).setValue(name)
+    readsTable(`Sales[${name}]`)
+    const text = `SUM(Sales[${name}])`
+    expect((await formulas()).file).toEqual([text, text])
+  })
+
+  it('a table made in this session', async () => {
+    f = await editWorkbook(client, madeWorkbook())
+    f.worksheet.getRange('A1:C1').setValues([['Item', 'Sum', 'Tax']])
+    const table = { op: 'add_table', sheetId: 'data', range: 'A1:C5', name: 'Regions' }
+    await f.runOps([table] as never)
+    await removed()
+    f.worksheet.getRange('B1').setValue('Sum')
+    readsTable('Regions[Sum]')
+    expect((await formulas()).file).toEqual(['SUM(Regions[Sum])', 'SUM(Regions[Sum])'])
+  })
+
+  it('a name is left as written where the save may name a column otherwise than the grid', async () => {
+    f = await editWorkbook(client, withTable())
+    await removed()
+    f.worksheet.getRange('A1').setValue(2024)
+    f.workbook.insertDefinedName('Total', '=SUM(Sales[Amount])')
+    expect((await formulas()).file).toEqual(['SUM(Sales[Amount])'])
+  })
+})
+
+/** Table Sales with its last row as a totals row. */
+const withTotals = () => {
+  const files = unzipSync(withTable())
+  const xml = strFromU8(files[tablePart(0)]!)
+    .replace('totalsRowShown="0"', 'totalsRowCount="1"')
+    .replace('<autoFilter ref="A1:B10"', '<autoFilter ref="A1:B9"')
+  return zipSync({ ...files, [tablePart(0)]: strToU8(xml) })
+}
+
+describe('the totals row of a table of the file', () => {
+  it.each([
+    ['deleted', () => deleteRows(10, 10)],
+    ['deleted with rows around it', () => deleteRows(9, 12)],
+    ['parted by a row dragged below it', () => dragRows(5, 5, 13)],
+    ['dragged into the data', () => dragRows(10, 10, 5)],
+  ])('%s is refused at once', async (_, strike) => {
+    f = await editWorkbook(client, withTotals())
+    await strike()
+    expect(f.messages).toEqual([t('appTableTotalsRow')])
+    expect(f.state.editJournal.structuralOps.size).toBe(0)
+  })
+
+  it('stays with its table when a row of data goes or all is dragged, and the assistant is told', async () => {
+    f = await editWorkbook(client, withTotals())
+    const op = { op: 'delete_rows', sheetId: 'data', row: 10, count: 1 }
+    const refused = { ok: false, reason: t('appTableTotalsRow') }
+    expect(await f.runOps([op] as never)).toEqual(refused)
+    await deleteRows(5, 5)
+    await dragRows(1, 9, 13)
+    expect(f.messages).toEqual([])
+    const { parts } = await f.saved()
+    expect(refOf(parts[tablePart(0)]!)).toBe('A4:B12')
+  })
+})
+
+it('of a filtered table the assistant deletes the rows that are shown, as a person does', async () => {
+  const strikes = [
+    () => deleteRows(2, 10),
+    () => f.runOps([{ op: 'delete_rows', sheetId: 'data', row: 2, count: 9 }] as never),
+  ]
+  for (const strike of strikes) {
+    if (strike !== strikes[0]) f.dispose()
+    f = await editWorkbook(client, withTable(), 0, { rows: true })
+    const only = { op: 'set_filter_criteria', sheetId: 'data', column: 'A', values: ['50'] }
+    await f.runOps([only] as never)
+    await strike()
+    expect(f.messages).toEqual([])
+    expect(refOf((await f.saved()).parts[tablePart(0)]!)).toBe('A1:B9')
+  }
 })
 
 describe("a deletion the save cannot write is refused at once: a file's table", () => {

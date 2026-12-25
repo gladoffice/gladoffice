@@ -92,8 +92,8 @@ interface Lines {
   readonly count: number
 }
 
-/** Deleting these lines would leave a table of the file without its header row, its data or its
- *  columns, which the save refuses. One made in this session is dissolved instead. */
+/** Deleting these lines would leave a table of the file without its header or totals row, its data or
+ *  its columns, which the save refuses. One made in this session is dissolved instead. */
 export function tableLinesFailure(
   state: LazyWorkbookState,
   sheetId: string,
@@ -118,6 +118,11 @@ export function tableLinesFailure(
           `Table "${name}" would lose its header row, all its rows of data or all its columns, ` +
           'which cannot be saved. Leave these, or clear the cells instead.',
         messageKey: 'appTableNeedsRows',
+      }
+    if (deleted('row', last + 1, endRow) > 0)
+      return {
+        reason: `Deleting the totals row of table "${name}" cannot be saved. Leave that row.`,
+        messageKey: 'appTableTotalsRow',
       }
   }
   return null

@@ -66,7 +66,9 @@ import { movedFormat } from './format-rules'
 import { sheetFilterOn } from './univer-sync/grid-filters'
 import { installFormulaMoves } from './formula-moves'
 import { gridMoveOf, type GridMove } from './grid-moves'
+import type { StringKey } from './i18n/locale'
 import { movedRule } from './moved-file-state'
+import { tablesOn } from './table-references'
 import { nameFilter, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 
 /** The parameters of the mutations that only follow rows or columns: Undo and Redo run the
@@ -308,30 +310,31 @@ export function deletedLines({ univer }: UniverRuntime, command: ICommandInfo) {
   return moves.flatMap((move) => (move.kind === 'delete' ? [move] : []))
 }
 
-/** Whether dragged rows would part a table from its header, which the save refuses. */
-export function partsTableFromHeader(
-  { univer, univerAPI }: UniverRuntime,
+/** The message for dragged rows that would part a table from its header or totals row, which the
+ *  save refuses. */
+export function partedTable(
+  { univer }: UniverRuntime,
+  state: LazyWorkbookState,
   info: ICommandInfo,
-): boolean {
-  const injector = univer.__getInjector()
-  const { sheetId = '', moves: [move] = [] } = gridMoveOf(info, undefined, injector) ?? {}
-  if (move?.kind !== 'reorder' || !injector.has(TableManager)) return false
+): StringKey | undefined {
+  const { sheetId = '', moves: [move] = [] } =
+    gridMoveOf(info, undefined, univer.__getInjector()) ?? {}
+  if (move?.kind !== 'reorder') return undefined
   const { from, count, before } = move
   // the dragged rows and those they pass change places
   const first = Math.min(from, before)
   const second = before < from ? from : from + count
   const end = Math.max(from + count, before)
-  return injector
-    .get(TableManager)
-    .getTablesBySubunitId(univerAPI.getActiveWorkbook()!.getId(), sheetId)
-    .map((table) => table.getRange())
-    .some(
-      ({ startRow, endRow }) =>
-        first <= startRow &&
-        startRow < end &&
-        endRow >= second &&
-        (startRow < second || endRow >= end),
-    )
+  for (const { area, headers, totals } of tablesOn(state, sheetId)) {
+    if (!area) continue
+    const { startRow, endRow } = area
+    const whole = startRow >= first && endRow < end && (endRow < second || startRow >= second)
+    const moves = (from: number, count: number) => count > 0 && from < end && from + count > first
+    if (whole) continue
+    if (moves(startRow, headers)) return 'appTableNeedsRows'
+    if (moves(endRow - totals + 1, totals)) return 'appTableTotalsRow'
+  }
+  return undefined
 }
 
 /** Gives the rules of a copied sheet the ids by which the save knows the file's. Univer has the

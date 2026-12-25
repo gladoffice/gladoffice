@@ -33,15 +33,20 @@ interface DeletedLines {
 const deletedLines = new WeakMap<StructuralJournalOp, DeletedLines>()
 const movedEntries = new WeakMap<StructuralJournalOp, MovedEntries>()
 
-/** The names of the session's tables that went with their header row or data. */
-export const dissolvedTables = ({ structuralOps }: EditJournal): string[] =>
+/** What deletions took from the session's tables, by names in lower case: columns, or with `null` all
+ *  of a table that lost its header row or data. */
+export const deletedOfTables = ({ structuralOps }: EditJournal) =>
   [...structuralOps.values()]
     .flat()
-    .flatMap((op) =>
-      [...(deletedLines.get(op)?.shifted ?? [])].flatMap(([key, { left }]) =>
-        left === null && key.startsWith('table:') ? key.slice('table:'.length) : [],
-      ),
-    )
+    .flatMap((op) => [...(deletedLines.get(op)?.shifted ?? [])])
+    .flatMap(([key, { had, left }]) => {
+      if (!key.startsWith('table:')) return []
+      const [was, now] = [had, left].map((table) =>
+        (table as WorkbookTableAdd | null)?.columnNames.map((name) => name.toLowerCase()),
+      )
+      const columns = now ? was!.filter((name) => !now.includes(name)) : null
+      return [{ table: key.slice('table:'.length).toLowerCase(), columns }]
+    })
 
 interface RowColumnShift {
   readonly axis: 'row' | 'column'

@@ -126,7 +126,7 @@ import {
   deletedLines,
   laysTableOnTable,
   onlyFollows,
-  partsTableFromHeader,
+  partedTable,
   TABLE_ON_TABLE,
 } from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
@@ -847,9 +847,10 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         setMessage(locale.t(TABLE_ON_TABLE))
         return
       }
-      if (event.id === MOVE_ROWS_COMMAND && partsTableFromHeader(runtime, event)) {
+      const parted = event.id === MOVE_ROWS_COMMAND && partedTable(runtime, state, event)
+      if (parted) {
         event.cancel = true
-        setMessage(t('appTableNeedsRows'))
+        setMessage(t(parted))
         return
       }
       if (FILTER_AREA_COMMAND_PATTERN.test(event.id) && subUnitId !== undefined) {

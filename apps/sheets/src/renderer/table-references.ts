@@ -10,7 +10,7 @@ import { isCellMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { editTableReferences, tableRequest } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { START_MUTATION } from './calc-options'
-import { dissolvedTables, resolveDuplicateSource, type EditJournal } from './edit-journal'
+import { deletedOfTables, resolveDuplicateSource, type EditJournal } from './edit-journal'
 import { engineChanged } from './formula-parser'
 import { nameNow } from './moved-file-state'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -21,6 +21,8 @@ type Column = readonly [name: string, at: number | null]
 interface EngineTable extends TableNow {
   readonly sheet: string
   readonly columns: ReadonlyMap<string, number | null>
+  /** every header is a text of its own, so the save names no column otherwise than the grid */
+  readonly plain: boolean
 }
 
 /** Of the open workbook, by name; all names in lower case. */
@@ -85,15 +87,20 @@ function forEngine(runtime: UniverRuntime, state: LazyWorkbookState, table: Tabl
   const { sheetId, area, headers, known, isNew } = table
   const cells = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)?.getSheet()
   const written: Column[] = []
+  let plain = true
   for (let at = area?.startColumn ?? 1; headers > 0 && at <= (area?.endColumn ?? 0); at += 1) {
     const cell = cells?.getCellRaw(area!.startRow, at)
     const text = cell?.p?.body?.dataStream.replace(/\r\n$/, '') ?? String(cell?.v ?? '')
+    plain &&= typeof cell?.v === 'string' && cell.v !== '' && !cell.f && !cell.si
     written.push([text.replace(/\r/g, '\n'), at])
   }
-  // of two equal names the first counts
-  const names = (isNew ? [...written, ...known] : [...known, ...written]).reverse()
-  const columns = new Map(names.map(([name, at]) => [name.toLowerCase(), at]))
-  return { ...table, sheet: nameNow(state, sheetId), columns }
+  const lower = ([name]: Column) => name.toLowerCase()
+  plain &&= new Set(written.map(lower)).size === written.length
+  // of two equal names the first counts; a deleted column's may stand over another one now
+  const stand = known.filter(([, at]) => at !== null)
+  const names = isNew ? [...written, ...known] : [...stand, ...written, ...known]
+  const columns = new Map(names.reverse().map((column) => [lower(column), column[1]]))
+  return { ...table, sheet: nameNow(state, sheetId), columns, plain }
 }
 
 /** The engine's own reference to a table's row reads the row of its formula: a table over a whole
@@ -137,7 +144,8 @@ export function expandTables(formula: string, used?: Set<string>): string {
 }
 
 /** A formula as a save writes it: `#REF!` for what names a deleted table or column, which Excel would
- *  repair the file for. The grid and the journal keep the words, for an Undo. */
+ *  repair the file for. A name that stands over a column now, or may, is left as it is written. The
+ *  grid and the journal keep the words, for an Undo. */
 export function deletedAsErrors(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
@@ -145,14 +153,17 @@ export function deletedAsErrors(
   const now = new Map(
     tablesNow(state).map((table) => [table.name.toLowerCase(), forEngine(runtime, state, table)]),
   )
-  const dissolved = new Set(dissolvedTables(state.editJournal).map((name) => name.toLowerCase()))
+  const deleted = deletedOfTables(state.editJournal)
   return (formula) =>
     editTableReferences(formula, (name, asked) => {
       const table = now.get(name.toLowerCase())
-      if (!table) return dissolved.has(name.toLowerCase()) ? '#REF!' : undefined
+      const of = deleted.filter((one) => one.table === name.toLowerCase())
+      if (!table) return of.some(({ columns }) => columns === null) ? '#REF!' : undefined
       const gone = (column: string) =>
-        table.columns.get(column) === null || (table.isNew && !table.columns.has(column))
-      return !table.area || tableRequest(asked).columns.some(gone) ? '#REF!' : undefined
+        table.columns.get(column) === null ||
+        (!table.columns.has(column) && of.some(({ columns }) => columns?.includes(column)))
+      const lost = !table.area || (table.plain && tableRequest(asked).columns.some(gone))
+      return lost ? '#REF!' : undefined
     })
 }
 

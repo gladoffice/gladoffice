@@ -180,10 +180,7 @@ export function lazyGateFailure(
         }
       }
     }
-    if (operation.op === 'delete_rows')
-      return tableLinesFailure(state, sheetId, [
-        { axis: 'row', at: operation.row - 1, count: operation.count },
-      ])
+    // of rows only the grid knows which a filter keeps: execute-op.ts asks
     if (operation.op === 'delete_cols')
       return tableLinesFailure(state, sheetId, [
         { axis: 'column', at: columnIndex(operation.column), count: operation.count },
