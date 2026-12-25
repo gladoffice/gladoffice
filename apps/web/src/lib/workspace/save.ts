@@ -103,11 +103,17 @@ function savedMessage(captured: OfficeFile, written: OfficeFile, clean: boolean)
 const unavailable = (tab: Tab): boolean =>
   tab.closed || tab.closing || !tab.mounted || tab.saveRunning
 
-/** After a save, however it went: what it left unsaved is copied. */
+/**
+ * After a save, however it went: what it left unsaved is copied, unless the tab's copy holds it
+ * already. Another window may have written a newer one that this tab, just restored, does not
+ * know of yet.
+ */
 export function saveEnded(tab: Tab): void {
   tab.phase = 'idle'
   tab.recovery.resume()
-  if (tab.dirty && !tab.closed) void autosave(tab)
+  const copy = tab.copy?.file
+  const copied = !unsavedEdit(tab) && copy?.id === tab.docId && copy?.base === tab.base?.digest
+  if (tab.dirty && !tab.closed && !copied) void autosave(tab)
 }
 
 /**
@@ -145,7 +151,8 @@ export function took(
   if (now.moved) tab.openedAs = undefined
   // the file holds the capture's bytes, which its editor still has: only what it captured is saved
   tab.send(savedMessage(captured, saved, !tab.dirty))
-  scheduleSession()
+  // at once: after a crash the session of before the save would ask where to save again
+  scheduleSession(true)
   void refreshRecent()
 }
 
