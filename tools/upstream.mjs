@@ -24,8 +24,12 @@ export const ENGINES = [
   'pptx-ops',
   'pptx-render',
   'xlsx-gateway',
+  'xlsx-engine',
   'docx-engine',
 ]
+/** Where an engine lives; the Rust reader of workbooks is no package */
+export const folderOf = (engine) =>
+  engine === 'xlsx-engine' ? 'apps/sheets/native/xlsx-engine/' : `packages/${engine}/`
 /** the engines whose source runs in a browser, where Buffer is a package and no global */
 const BROWSER = new Set(['pptx-engine', 'pptx-ops', 'pptx-render', 'xlsx-gateway'])
 
@@ -73,7 +77,7 @@ const comment = (path) =>
  */
 export function vendorText(engine, path, source) {
   let text = source.replaceAll('@genoffice/', '@gladoffice/')
-  if (path === `packages/${engine}/package.json`)
+  if (path === `${folderOf(engine)}package.json`)
     return text
       .replace('".": "./src/index.ts"', (entry) =>
         OUR_ENTRY.includes(engine) ? '".": "./src/glad/index.ts"' : entry,
@@ -97,7 +101,7 @@ export function vendorText(engine, path, source) {
     text = text.replace(THEIR_ENTRY, '$1glad/index.ts')
   for (const [files, theirs, ours] of STAND_INS)
     if (files.test(path)) text = text.replace(theirs, ours)
-  if (path === `packages/${engine}/vitest.config.ts`)
+  if (path === `${folderOf(engine)}vitest.config.ts`)
     text = text.replace(
       /^ {2}test: \{\n/m,
       (open) => `${open}    globalSetup: ['../../tools/vitest-temp.mjs'],\n`,
@@ -141,7 +145,7 @@ export function vendorCommit(cwd, engine, of = 'HEAD') {
     const [commit, upstream] = line.split(' ')
     const outside = git(cwd, ['ls-tree', '-r', '--name-only', commit])
       .split('\n')
-      .some((path) => path && !path.startsWith(`packages/${engine}/`))
+      .some((path) => path && !path.startsWith(folderOf(engine)))
     if (!outside) return { commit, upstream }
   }
   return undefined
@@ -171,7 +175,7 @@ function upstreamCommit(cwd, ref) {
 
 /** Write a vendor commit: the engine's package at an upstream commit, after the rules */
 function writeVendorCommit(cwd, engine, upstream, parent) {
-  const prefix = `packages/${engine}/`
+  const prefix = folderOf(engine)
   const entries = git(cwd, ['ls-tree', '-r', '-z', upstream, prefix]).split('\0').filter(Boolean)
   if (!entries.length) throw new Error(`Upstream ${upstream} has no ${prefix}`)
   const index = entries.map((entry) => {
@@ -253,7 +257,7 @@ export function update(cwd, engine, ref) {
 export function distance(cwd, engine) {
   const vendor = vendorCommit(cwd, engine)
   if (!vendor) return undefined
-  const prefix = `packages/${engine}/`
+  const prefix = folderOf(engine)
   const theirs = new Set(
     git(cwd, ['ls-tree', '-r', '-z', '--name-only', vendor.commit]).split('\0').filter(Boolean),
   )
@@ -295,6 +299,42 @@ export function lost(cwd, engine, before) {
     now.set(line, left - 1)
     return left < 1
   })
+}
+
+const TESTS = /(?:^|\/)tests?\/|\.test\.ts$/
+
+/** Exports of an engine's src/glad/ that no source uses: an update can have taken the call away */
+export function uncalled(cwd, engine) {
+  const list = (...paths) =>
+    git(cwd, ['ls-files', '-z', '--', ...paths])
+      .split('\0')
+      .filter((path) => path && !TESTS.test(path))
+  // a list that only hands names on is no use of them
+  const texts = list(`${folderOf(engine)}src/*.ts`).map((path) => [
+    path,
+    readFileSync(join(cwd, path), 'utf8').replace(/^export \{[^}]*\} from .*/gm, ''),
+  ])
+  const words = new Map()
+  for (const [, text] of texts)
+    for (const word of text.match(/\w+/g) ?? []) words.set(word, (words.get(word) ?? 0) + 1)
+  const alone = texts.flatMap(([path, text]) =>
+    path.includes('/src/glad/')
+      ? [...text.matchAll(/^export (?:async )?(?:function|const|class) (\w+)/gm)]
+          .filter(([, name]) => words.get(name) < 2)
+          .map(([, name]) => ({ path: path.slice(folderOf(engine).length), name }))
+      : [],
+  )
+  if (!alone.length) return []
+  const grep = ['grep', '-howF', ...alone.flatMap(({ name }) => ['-e', name]), '--']
+  const outside = [
+    ':(exclude)' + folderOf(engine),
+    ':(exclude,glob)**/tests/**',
+    '*.ts',
+    '*.svelte',
+    '*.mjs',
+  ]
+  const used = new Set(run(cwd, [...grep, ...outside]).stdout.split('\n'))
+  return alone.filter(({ name }) => !used.has(name)).map(({ path, name }) => `${path} ${name}`)
 }
 
 const sum = (files) => files.reduce((total, file) => total + file.lines, 0)
@@ -343,6 +383,8 @@ export function check(cwd, engines = ENGINES) {
     for (const { path } of now.changed)
       if (path !== 'package.json' && !section?.[1].includes(`\`${path}\``))
         problems.push(`${engine}: ${path} is changed but not listed in UPSTREAM.md`)
+    for (const name of uncalled(cwd, engine))
+      problems.push(`${engine}: ${name}: nothing calls it: a lost call, or code to delete`)
   }
   return { problems, report }
 }

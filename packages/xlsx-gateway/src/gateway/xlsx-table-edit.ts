@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { isRelationshipType } from '../glad/canonical-xml'
 import { relsPathFor, resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
 import { escapeRegExp, removeRelationshipById } from './xlsx-sheets'
 import {
-  TABLE_REL_TYPE,
   areaToRef,
   areasOverlap,
   assertNameNotDefined,
@@ -72,7 +74,7 @@ export async function sheetTableParts(
   const parts: LocatedTable[] = []
   for (const match of relsXml.matchAll(/<Relationship\b[^>]*\/?>/g)) {
     const tag = match[0]
-    if (!tag.includes(`Type="${TABLE_REL_TYPE}"`)) continue
+    if (!isRelationshipType(/\bType="([^"]+)"/.exec(tag)?.[1] ?? '', 'table')) continue
     const target = /\bTarget="([^"]+)"/.exec(tag)?.[1]
     const relId = /\bId="([^"]+)"/.exec(tag)?.[1]
     if (!target || !relId) continue

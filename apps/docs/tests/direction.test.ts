@@ -16,7 +16,7 @@ import {
   setParagraphDirection,
   setSelectionAlign,
 } from '@gladoffice/docs-core/editor/direction'
-import { firstStrongDir } from '@gladoffice/i18n/direction'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { en } from '@gladoffice/docs-core/i18n/ribbon/en'
 import ParagraphGroup from '../src/web-svelte/ParagraphGroup.svelte'
 import type { ParagraphGroupProps } from '../src/renderer/paragraph-group'

@@ -356,7 +356,9 @@ fn get_cell_from_excel(
     //   str (String)
 
     if formula_index == -1 {
-        match cell_type {
+        // Excel reads a cell without a value as blank, whatever type it names
+        let blank = cell_value.is_none_or(|v| v.trim().is_empty()) && rich_text_inline.is_none();
+        match if blank { "empty" } else { cell_type } {
             "b" => Cell::BooleanCell {
                 v: cell_value == Some("1"),
                 s: cell_style,

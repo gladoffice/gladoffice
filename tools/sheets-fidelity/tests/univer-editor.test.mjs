@@ -54,6 +54,33 @@ test('recalculate: the editor recomputes a formula, keeps the value of one Unive
   assert.equal(at(6).raw.formatted, '#DIV/0!')
 }, 60_000)
 
+test('recalculate: a table reference is computed, and a formula with one result takes its own row', async () => {
+  const cells = [
+    cell(0, 0, 'Cost'),
+    cell(1, 0, 2),
+    cell(2, 0, 3),
+    cell(1, 1, 999, '=SUM(Items[Cost])'),
+    cell(1, 2, 999, '=Items[[#This Row],[Cost]]*10'),
+    cell(2, 3, 999, '=A2:A3*2'),
+    // an array of the file is kept with its results
+    { ...cell(1, 4, 4, '=A2:A3*2'), arrayRef: 'E2:E3' },
+  ]
+  const range = { startRow: 0, endRow: 2, startColumn: 0, endColumn: 0 }
+  const tables = [{ name: 'Items', range, columns: ['Cost'], headerRowCount: 1 }]
+  const { results } = await editor.recalculate({
+    sheets: [{ name: 'S', tables, cells }],
+    timeoutMs: 30_000,
+  })
+  const answers = cells
+    .filter(({ formula }) => formula)
+    .map(({ row, column }) => results.get(`S\u0000${row}\u0000${column}`))
+  assert.deepEqual(
+    answers.map(({ raw }) => raw?.number),
+    [5, 20, 6, undefined],
+  )
+  assert.equal(answers[3].kind, 'kept')
+}, 60_000)
+
 test('editorText: Univer pass and the editor fixes', () => {
   assert.equal(editor.editorText(0.0595, '0.0%'), '6.0%')
   assert.equal(editor.editorText(1.8744045912597986e-8, '0.0000000000'), '0.0000000187')

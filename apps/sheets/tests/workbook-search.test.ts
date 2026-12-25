@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { ERROR_VALUE_RE } from '../src/renderer/workbook-scan'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -166,7 +167,7 @@ function lazyState(journalCells: Map<string, Map<string, unknown>>) {
       sessionId: 'session-1',
       sheets: [{ id: 'sh1', name: 'Data', rowCount: 4, columnCount: 2 }],
     },
-    editJournal: { cells: journalCells, structuralOps: new Map() },
+    editJournal: { ...createEditJournal(), cells: journalCells, structuralOps: new Map() },
   }
 }
 

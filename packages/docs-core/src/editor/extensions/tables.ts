@@ -14,10 +14,13 @@ import {
   tableEditing,
 } from '@tiptap/pm/tables'
 import type { Decoration } from '@tiptap/pm/view'
+import { showToast } from '@gladoffice/ui/toast-bus'
+import { t } from '../../i18n/locale'
 import { hexColor } from '../text-color'
 import type { TableCell, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
 import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
+import { PAST_SECTION } from '../para-frame'
 import { TRACK_IGNORE } from '../revisions'
 import {
   protectedHasFormatRevision,
@@ -119,9 +122,12 @@ export const DocTable = Node.create({
       tblAltEdited: { default: false },
       originalStructure: { default: null as string | null },
       originalFormatting: { default: null as string | null },
-      /** per-row signatures as read (tableRowSignatures): rows an edit left keep their bytes */
+      /** per-row signatures as read (tableRowSignatures), for the rows a save can patch */
       originalRows: { default: null as string[] | null },
       blockRevision: { default: null as Record<string, string> | null },
+      prChange: { default: null as object | null },
+      // the raw w:tblPr stays in the file's block, so the save settles its change
+      tblPrSettled: { default: null as 'accept' | 'reject' | null },
     }
   },
   parseHTML() {
@@ -331,7 +337,7 @@ export const DocTable = Node.create({
         if (left) styles.push(`margin-left:${left.toFixed(1)}px`)
         if (node.attrs.tblFloatXTwips != null && tblWidth > 0) {
           styles.push(
-            `margin-right:max(0px,calc(var(--doc-content-w,100%) - ${xExpr} - ${tblWidth.toFixed(1)}px))`,
+            `margin-right:max(${PAST_SECTION},calc(100% - ${xExpr} - ${tblWidth.toFixed(1)}px))`,
           )
         }
       }
@@ -339,8 +345,12 @@ export const DocTable = Node.create({
       styles.push(`margin-left:max(calc(0px - var(--doc-margin-left,0px)),${inFlowX})`)
     } else if (node.attrs.tblAlign === 'center') {
       if (centerMargin) styles.push(centerMargin)
-      else styles.push('margin-left:auto', 'margin-right:auto')
-    } else if (node.attrs.tblAlign === 'right') styles.push('margin-left:auto')
+      else {
+        styles.push('margin-left:auto', 'margin-right:auto', `left:calc(${PAST_SECTION}/-2)`)
+        attrs.class += ' doc-table-centered'
+      }
+    } else if (node.attrs.tblAlign === 'right')
+      styles.push('margin-left:auto', `margin-right:${PAST_SECTION}`)
     else if (rtlStart) {
       styles.push(...rtlStartMarginCss(widthExpr, Number(node.attrs.indentTwips ?? 0) / 15))
     } else if (node.attrs.indentTwips) {
@@ -448,9 +458,12 @@ export const DocTableRow = Node.create({
       rawTrPr: { default: null as string | null },
       /** trPr w:ins/w:del row-level revision ({kind, author, ...} | null) */
       rowRevision: { default: null as Record<string, string> | null },
+      prChange: { default: null as object | null },
       /** display-only (convert.ts): a merged cell from a row above ends in this exact row;
        *  Word grows this row, not the others, when the merged cell's text is taller */
       vMergeEnd: { default: false },
+      /** the row of the opened table it was read as (openedRows) */
+      rowSource: { default: null as number | null },
     }
   },
   parseHTML() {
@@ -530,7 +543,7 @@ export const DocCellBoxes = Node.create({
   atom: true,
   selectable: false,
   addAttributes() {
-    return { boxes: { default: null as TextboxDisplay[] | null } }
+    return { boxes: { default: null as TextboxDisplay[] | null }, cellSource: { default: null } }
   },
   parseHTML() {
     return []
@@ -540,6 +553,11 @@ export const DocCellBoxes = Node.create({
   },
 })
 
+/** What typing in place would lose, as it leaves plain text: tables in the cell, tracked changes. */
+const holdsMore = ({ nestedTables, richParas }: TableCell): boolean =>
+  !!nestedTables?.length ||
+  !!richParas?.some(({ runs }) => runs.some((run) => run.ins || run.del || run.rPrChange))
+
 /** Nested table inside a cell: read-only atomic child table (editing the outer cell's text
  *  doesn't affect it; saving is byte-faithful via the outer table's originalXml, dropped on structural rebuild — matching old behavior) */
 export const DocNestedTable = Node.create({
@@ -547,7 +565,7 @@ export const DocNestedTable = Node.create({
   atom: true,
   selectable: false,
   addAttributes() {
-    return { model: { default: null as TableModel | null } }
+    return { model: { default: null as TableModel | null }, cellSource: { default: null } }
   },
   parseHTML() {
     return []
@@ -562,7 +580,7 @@ export const DocNestedTable = Node.create({
     ]
   },
   // in-place cell editing: contenteditable island; on blur the text is committed back to the model attribute
-  // (saving goes through the outer table's nested-text surgical patch; cells that themselves contain nested tables stay non-editable)
+  // (saving goes through the outer table's nested-text surgical patch; cells that hold more than text (holdsMore) stay non-editable)
   addNodeView() {
     return ({ node, editor, getPos }) => {
       let currentNode = node
@@ -578,6 +596,14 @@ export const DocNestedTable = Node.create({
       dom.addEventListener('input', (e) => {
         const td = (e.target as HTMLElement | null)?.closest?.('td')
         if (td) dirty.add(td)
+      })
+
+      // the first click alone, as a double click is one attempt; none after a selection to copy
+      dom.addEventListener('click', ({ target, detail }) => {
+        if (!editor.isEditable || detail > 1 || !getSelection()?.isCollapsed) return
+        const td = ownTds().find((own) => own.contains(target as HTMLElement))
+        if (td?.getAttribute('contenteditable') === 'false')
+          showToast(t('ribbonCellLocked'), 'info')
       })
 
       /** this table's own td elements (excluding deeper nested-table td), ordered like the model's non-vMerge-continue cells */
@@ -601,7 +627,7 @@ export const DocNestedTable = Node.create({
       const applyEditable = () => {
         const cells = flatCells()
         ownTds().forEach((td, i) => {
-          const editable = editor.isEditable && cells[i] && !cells[i].nestedTables?.length
+          const editable = editor.isEditable && cells[i] && !holdsMore(cells[i])
           td.setAttribute('contenteditable', editable ? 'true' : 'false')
         })
       }
@@ -642,7 +668,7 @@ export const DocNestedTable = Node.create({
         const pos = getPos()
         if (typeof pos !== 'number') return
         editor.view.dispatch(
-          editor.view.state.tr.setNodeMarkup(pos, undefined, { model: { ...model, rows } }),
+          editor.view.state.tr.setNodeAttribute(pos, 'model', { ...model, rows }),
         )
       }
 

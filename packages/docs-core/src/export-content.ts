@@ -13,6 +13,7 @@ import {
   type TableModel,
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
+import { escapeLineStarts } from '@gladoffice/markdown-docx/line-starts'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { runsToInline } from './editor/convert/to-pm-inline'
 import { tableModelToPmNode } from './editor/convert/to-pm'
@@ -154,7 +155,12 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
       hidden ||= hasHidden(node.attrs?.leftOut)
       const lines = keptLines(node).map(line).filter(showsText)
       const attrs = { kept: true, docxIndex: node.attrs?.docxIndex }
-      return (lines.length ? lines : [{ type: 'docParagraph' }]).map((each) => ({ ...each, attrs }))
+      // the paragraph's place in a list, which numbered-headings.ts counts once
+      const first = node.attrs?.strayList ? { ...attrs, strayList: node.attrs.strayList } : attrs
+      return (lines.length ? lines : [{ type: 'docParagraph' }]).map((each, i) => ({
+        ...each,
+        attrs: i ? attrs : first,
+      }))
     }
     if (!WRITTEN.has(node.type!)) {
       const words = node.attrs?.text ?? node.attrs?.base
@@ -261,10 +267,10 @@ function setTargets(content: JSONContent[], links: Set<unknown>, blocks: Block[]
 /** The Markdown with its notes as GFM footnotes ([^1]). */
 export function notesMarkdown(body: string, notes: ExportNote[]): string {
   if (notes.length === 0) return body
-  // a note is plain text; a _ inside a word (an address) is no emphasis
-  const plain = (text: string) =>
-    text.replace(/[\\`*[\]<]|(?<![a-z\d])_|_(?![a-z\d])/gi, '\\$&').replace(/\n/g, '\n    ')
-  const defs = notes.map((n) => `[^${n.label}]: ${plain(n.text)}`)
+  // a note is lines of plain text; a _ inside a word (an address) is no emphasis
+  const plain = (line: string) =>
+    escapeLineStarts(line.replace(/[\\`*[\]<]|^>|(?<![a-z\d])_|_(?![a-z\d])/gi, '\\$&'))
+  const defs = notes.map((n) => `[^${n.label}]: ${n.text.split('\n').map(plain).join('\n\n    ')}`)
   return `${body.trimEnd()}\n\n${defs.join('\n')}\n`
 }
 

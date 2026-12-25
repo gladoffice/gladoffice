@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // Keyboard and names in the Sheets chrome (docs/spec/accessibility.md): the ribbon's tab
 // list, the Watch Window's focus, and the dialogs' dropdowns.
-import { flushSync } from 'svelte'
+import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import Chrome from '../src/chrome/Chrome.svelte'
 import InsertFunctionDialog from '../src/chrome/dialogs/InsertFunctionDialog.svelte'
@@ -41,6 +41,33 @@ it('Sheets ribbon tabs take the arrow keys and Tab enters the tab list once', ()
   expect(stops()).toEqual(['Insert'])
 })
 
+it('the grid has the focus once the workbook is open, unless another part took it', () => {
+  const focusGrid = vi.fn()
+  mounted = mountChromePart(Chrome, {}, { actions: { focusGrid } })
+  const { chrome } = mounted
+  const open = () => {
+    for (const openingWorkbook of [true, false]) {
+      chrome.publish({ ...chrome.snapshot, openingWorkbook })
+      flushSync()
+    }
+  }
+  const inFrame = vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  focusGrid.mockClear()
+  open()
+  expect(focusGrid).toHaveBeenCalledTimes(1)
+  // a later snapshot is no opening
+  chrome.publish({ ...chrome.snapshot, statusMessage: 'Saved' })
+  flushSync()
+  document.body.appendChild(document.createElement('input')).focus()
+  open()
+  // the shell has the focus, or the sheet opens behind another tab
+  ;(document.activeElement as HTMLElement).blur()
+  inFrame.mockReturnValue(false)
+  open()
+  expect(focusGrid).toHaveBeenCalledTimes(1)
+  inFrame.mockRestore()
+})
+
 it('the Watch Window takes the focus, and Escape or its close button gives it back', () => {
   const opener = document.body.appendChild(document.createElement('button'))
   const closeWatch = vi.fn()
@@ -72,6 +99,41 @@ it('the Watch Window takes the focus, and Escape or its close button gives it ba
   opener.remove()
   keydown(panel.querySelector('.watch-add')!, { key: 'Escape' })
   expect(focusGrid).toHaveBeenCalledTimes(1)
+})
+
+it('a choice from a ribbon menu gives the focus to the grid', async () => {
+  const focusGrid = vi.fn()
+  mounted = mountChromePart(Chrome, {}, { actions: { focusGrid } })
+  const { target, commands } = mounted
+  const open = async (widget: string, panel: string): Promise<HTMLElement> => {
+    const button = target.querySelector<HTMLElement>(`[data-command="ribbon.widget:${widget}"]`)!
+    button.focus()
+    click(button)
+    return vi.waitFor(() => {
+      const found = target.querySelector<HTMLElement>(panel)
+      if (!found) throw new Error(`${widget} is not open yet.`)
+      return found
+    }, 15_000)
+  }
+  // a list puts the focus on its button, and Escape leaves it there
+  let list = await open('number-format', '.menu-select-drop')
+  const button = document.activeElement
+  keydown(list.querySelector('button')!, { key: 'Escape' })
+  await tick()
+  expect(document.activeElement).toBe(button)
+  expect(focusGrid).not.toHaveBeenCalled()
+  list = await open('number-format', '.menu-select-drop')
+  click(list.querySelector('button')!)
+  await tick()
+  expect(commands).toHaveLength(1)
+  expect(focusGrid).toHaveBeenCalledTimes(1)
+  // a colour goes away under the focus
+  const palette = await open('border-color', '.sheets-color-pop')
+  const colour = palette.querySelector<HTMLElement>('button:not([aria-expanded])')!
+  colour.focus()
+  click(colour)
+  await tick()
+  expect(focusGrid).toHaveBeenCalledTimes(2)
 })
 
 it('the dropdowns of Insert Function, Sort and PivotTable say what they are for', () => {

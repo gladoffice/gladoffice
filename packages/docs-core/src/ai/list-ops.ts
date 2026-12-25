@@ -7,6 +7,7 @@ import {
 import { blockNumber } from './block-numbers'
 import type { Op, OpResult, RunEnv } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
+import { headingLevelIn } from './heading-style'
 import { validateShape } from './ops/validate'
 import {
   changedAttrs,
@@ -236,7 +237,7 @@ function runHeadingNumbering(op: Op, env: RunEnv): OpResult {
       ...(styleOf(ilvl + 1)
         ? {}
         : { type: 'paragraph' as const, name: `heading ${ilvl + 1}`, builtIn: true }),
-      pPr: { numPr: { numId, ilvl }, outlineLevel: ilvl },
+      pPr: { numPr: { numId, ilvl }, outlineLevel: ilvl + 1 },
     })
     if (error) throw new Error(`${op.op}: ${error}`)
   }
@@ -250,7 +251,11 @@ function runDefineList(op: Op, env: RunEnv): OpResult {
   const matched = matchTarget(tr.doc, targetOf(op), sel)
   const protectedCount = matched.filter((b) => b.node.type.name === 'docProtected').length
   // headings keep their role, as setList leaves them
-  const blocks = matched.filter((b) => ['docParagraph', 'docListItem'].includes(b.node.type.name))
+  const blocks = matched.filter(
+    (b) =>
+      ['docParagraph', 'docListItem'].includes(b.node.type.name) &&
+      !headingLevelIn(env.editor, b.node),
+  )
   if (blocks.length === 0) return result(op, matched.length, 0, protectedCount)
   const levels = definedLevels(op.levels as Array<Record<string, unknown>>)
   const numId = lists.create(levels)

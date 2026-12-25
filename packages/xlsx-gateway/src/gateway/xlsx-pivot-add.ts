@@ -28,6 +28,7 @@ import {
   resolveRelTarget,
   type MutablePackage,
 } from './xlsx-drawing-add'
+import { sharedStringTexts } from '../glad/shared-strings'
 import { PartNames } from '../glad/xlsx-part-names'
 import { parseSheetElements } from './xlsx-sheets'
 import { StylesheetEditor } from './xlsx-styles'
@@ -322,11 +323,7 @@ type SourceValue = string | number | null
 async function readPivotSharedStrings(pkg: MutablePackage): Promise<readonly string[]> {
   if (!(await pkg.has('xl/sharedStrings.xml'))) return []
   const xml = await pkg.readText('xl/sharedStrings.xml')
-  return [...xml.matchAll(/<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g)].map((m) =>
-    [...(m[1] ?? '').matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)]
-      .map((tm) => decodePivotXmlEntities(tm[1] ?? ''))
-      .join(''),
-  )
+  return sharedStringTexts(xml, decodePivotXmlEntities)
 }
 
 function decodePivotXmlEntities(s: string): string {
@@ -376,6 +373,12 @@ async function readSourceRows(
     return []
   }
   const sharedStrings = await readPivotSharedStrings(pkg)
+  // found once: a search of the whole sheet for each cell takes minutes on a long source
+  const cells = new Map<string, string>()
+  for (const [cell, address] of worksheetXml.matchAll(
+    /<c\b[^>]*?\br="([A-Z]+\d+)"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g,
+  ))
+    cells.set(address!, cell)
 
   const { startRow, startColumn, endRow, endColumn } = addition.sourceArea
   // Row 0-indexed in PivotArea; row 0 is the header → data starts at row 1
@@ -384,7 +387,7 @@ async function readSourceRows(
     const row: SourceValue[] = []
     for (let c = startColumn; c <= endColumn; c++) {
       const address = `${columnLabel(c)}${r + 1}`
-      row.push(extractCellValue(worksheetXml, address, sharedStrings))
+      row.push(extractCellValue(cells.get(address) ?? '', address, sharedStrings))
     }
     rows.push(row)
   }

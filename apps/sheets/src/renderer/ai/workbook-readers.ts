@@ -15,7 +15,9 @@ import type { CellFormatState, CellScalar } from '@gladoffice/xlsx-gateway/domai
 import { HT_DISTRIBUTED_LAST } from '../distributed-align'
 import { toSelectionFormat } from '../selection-format'
 import { lazyCellReader } from '../univer-sync'
-import { lazySheetScreenExtent, type LazyWorkbookState, type UniverRuntime } from '../univer-state'
+import { lazySheetScreenExtent } from '../file-cells'
+import { type LazyWorkbookState, type UniverRuntime } from '../univer-state'
+import { pivotDefinition, pivotSourceSheetId, sheetPivots } from '../sheet-pivots'
 import type { ActiveSheetInfo, FrozenSelection } from './tools'
 
 /** The App refs the readers need; passed per call so they never go stale. */
@@ -69,12 +71,13 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
     )
   }
 
-  if (fileMeta && fileMeta.pivotTables.length > 0) {
+  const pivots = state ? sheetPivots(state, sheetId) : []
+  if (state && pivots.length > 0) {
     lines.push(
-      `Pivot tables: ${fileMeta.pivotTables.length} (output region read-only; recompute from source data with refreshPivot):`,
+      `Pivot tables: ${pivots.length} (output region read-only; recompute from source data with refreshPivot):`,
     )
-    for (const pivot of fileMeta.pivotTables) {
-      const definition = state?.pivotDefinitions.get(pivot.path)
+    for (const pivot of pivots) {
+      const definition = pivotDefinition(state, pivot.path)
       if (!definition) {
         lines.push(`- ${pivot.outputRef}: definition not loaded`)
         continue
@@ -88,9 +91,10 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
         .map((field) => definition.fields[field]?.name)
         .filter(Boolean)
       const values = definition.dataFields.map((dataField) => dataField.name)
+      const source = workbook.getSheetBySheetId(pivotSourceSheetId(state!, pivot.path) ?? '')
       lines.push(
         `- ${pivot.outputRef}: rows[${rows.join(',')}] cols[${cols.join(',')}] values[${values.join(',')}]` +
-          ` source=${definition.sourceSheet}!${definition.sourceRef}` +
+          ` source=${source?.getSheetName() ?? definition.sourceSheet}!${definition.sourceRef}` +
           (definition.unsupported.length > 0
             ? ` (recompute unsupported: ${definition.unsupported.join('; ')})`
             : ' (recomputable)'),

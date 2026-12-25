@@ -202,8 +202,7 @@ export const es = {
   appWorkbookNotReady: 'El libro no está listo.',
   appOpenWorkbookFirst: 'Abre primero un libro.',
   appOpenXlsxFirst: 'Abre primero un archivo XLSX.',
-  appPivotCreated:
-    'Tabla dinámica creada en {cell} — se escribe en el archivo al guardar. Tras guardar, podrás usar segmentaciones de datos, escalas de tiempo y actualización.',
+  appPivotCreated: 'Tabla dinámica creada en {cell}.',
   appPivotCreateFailed: 'No se pudo crear la tabla dinámica.',
   appPutCursorInPivot:
     'Coloca el cursor dentro de la salida de la tabla dinámica que quieres editar.',
@@ -312,7 +311,7 @@ export const es = {
   appMergeClearedNoUndo:
     'Al combinar solo se conserva el primer valor. {count, plural, one {Se borró # celda} many {Se borraron # de celdas} other {Se borraron # celdas}}. La operación es demasiado grande para deshacerla.',
   appPivotSheetNoStructural:
-    'Esta hoja contiene una tabla dinámica — los cambios estructurales aún no se admiten.',
+    'Una tabla dinámica de esta hoja no se movería con sus celdas — aquí no se pueden insertar ni eliminar filas y columnas, ni combinar celdas. Haz el cambio en una hoja sin tabla dinámica, por ejemplo en una copia de los datos.',
   appPivotSourceNoStructural:
     'Una tabla dinámica lee sus datos de esta hoja — aquí no se pueden insertar ni eliminar filas, columnas ni celdas. Cambia los valores directamente o trabaja con una copia en otra hoja.',
   appSaveErrPivotSourceShift:
@@ -334,7 +333,7 @@ export const es = {
   appMergeOverTable:
     'La selección se superpone con una tabla de Excel — combinar celdas dentro de una tabla aún no es compatible.',
   appTableFilterNoEdit:
-    'El filtro de esta hoja pertenece a una tabla de Excel — su edición aún no se puede guardar.',
+    'Este filtro pertenece a una tabla de Excel — este cambio aún no se puede guardar.',
   appAutofillStreaming:
     'Aún no se permite el autorrelleno hacia un área que todavía se está cargando de forma progresiva.',
   appDvNeedsIndexed:
@@ -347,6 +346,8 @@ export const es = {
     'La copia mostrará sus gráficos, imágenes y formas cuando se guarde el libro y se vuelva a abrir, tal como están ahora en el archivo.',
   appDuplicateScopedNames:
     'Esta hoja tiene nombres definidos con ámbito de hoja: duplicarla aún no es compatible.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Mover columnas enteras aún no se puede guardar en libros importados — mover filas enteras ya es compatible.',
   appNoWorkbookOpen: 'No hay ningún libro abierto.',
@@ -354,6 +355,12 @@ export const es = {
   appDvListFromRange: 'Lista (del rango {range})',
   appDvListTooLong:
     'Las opciones suman más de {max} caracteres, y Excel no puede abrirlo. Escríbelas en celdas y elige ese rango.',
+  appDvListChoice:
+    'En una lista de Excel, una opción no puede contener una coma ni empezar por =. Escribe las opciones en celdas y elige ese rango.',
+  appDvListLeftOut:
+    'Excel no puede contener las opciones de estas listas desplegables, así que el archivo guardado no tiene ninguna en: {places}. Escribe las opciones en celdas y elige ese rango.',
+  appDvMultipleSaved:
+    'Una lista de Excel admite una sola opción por celda, así que estas se guardaron como listas desplegables normales: {places}.',
   appDvMessageTooLong:
     'El mensaje puede tener {max} caracteres, como en Excel. El resto no se conserva.',
   appRuleBrokenRef: 'Referencia rota (#REF!): esta regla nunca se aplicará',
@@ -387,7 +394,7 @@ export const es = {
   appPictureInserted: 'Imagen insertada — se escribe en el archivo al guardar (⌘S).',
   appTableNeedsRows: 'Una tabla necesita una fila de encabezado más al menos una fila de datos.',
   appTableTooWide: 'Una tabla puede abarcar como máximo 1.000 columnas.',
-  appTableNameUsed: 'El nombre de tabla "{name}" ya se usó en esta sesión.',
+  appTableNameUsed: 'En este libro ya hay una tabla o un nombre definido llamado "{name}".',
   appTableOverlapsSession: 'El rango se superpone con la tabla "{name}" creada en esta sesión.',
   appTableOverlapsFilter:
     'El rango se superpone con el autofiltro de la hoja ({range}) — desactiva primero el filtro; la tabla trae sus propios botones de filtro.',
@@ -416,7 +423,7 @@ export const es = {
     'La salida de la tabla dinámica se superpondría con una tabla dinámica existente en la hoja de destino.',
   appPivotOverlapSession:
     'La salida de la tabla dinámica se superpondría con la tabla dinámica "{name}" creada en esta sesión.',
-  appPivotNameUsed: 'El nombre de tabla dinámica "{name}" ya se usó en esta sesión.',
+  appPivotNameUsed: 'En este libro ya hay una tabla dinámica llamada "{name}".',
   appActiveCellFallback: 'la celda activa',
   appFormulaStartsEquals: 'Una fórmula empieza con "=".',
   appUnbalancedParens: 'Paréntesis sin equilibrar — completa los argumentos.',
@@ -640,10 +647,6 @@ export const es = {
   appSaveFailed: 'No se puede guardar el libro.',
   appCfRuleUnsaveable:
     'Esta regla de formato condicional no se puede guardar en xlsx — usa otro tipo de regla.',
-  appSaveErrX14Dv:
-    'Esta hoja tiene validación de datos extendida (x14); editar sus reglas de validación aún no es compatible.',
-  appSaveErrMultiSelectList:
-    'La validación de lista de selección múltiple no se puede guardar en xlsx — elimina la regla antes de guardar.',
   appSaveErrX14Cf:
     'Este rango tiene formato condicional extendido (x14) y por ahora no se puede modificar.',
   appSaveErrPivotWithSheetOps:
@@ -706,6 +709,8 @@ export const es = {
     '{count} fórmulas se recalculan en tiempo real (modo clausura); el resto del libro se carga de forma progresiva bajo demanda.',
   appRecalcPartial:
     'Fórmulas recalculadas según tus ediciones — {count} conservaron valores en caché (funciones que faltan en el motor de reserva).',
+  appHeldValues:
+    'Algunas fórmulas muestran el valor del último cálculo en Excel. Excel las vuelve a calcular al abrir el archivo guardado.',
   appRecalcDone: 'Fórmulas recalculadas según tus ediciones ({count} celdas, motor de reserva).',
   appIndexing: 'Indexando {name}: {rows} filas listas.',
   appStreamingRows: 'Cargando {name} de forma progresiva: {rows} filas disponibles.',

@@ -111,6 +111,8 @@ async function open(
     await act(async () => root.render(createElement(view)))
     const box = host.querySelector<HTMLElement>('.shape-editable')!
     Object.assign(box, { setPointerCapture() {}, releasePointerCapture() {} })
+    // jsdom lays nothing out, and a corner scales the picture by the size it has on screen
+    Object.defineProperties(box, { offsetWidth: { value: 200 }, offsetHeight: { value: 80 } })
     const send = (type: string, clientX: number, clientY: number, target: Element = box) =>
       act(async () => {
         target.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, clientX, clientY }))
@@ -143,14 +145,92 @@ it('a picture set not to size with the cells keeps the size it was opened with',
   }
 })
 
-it('a picture that sizes with the cells is installed and printed as before', async () => {
+it('a picture that sizes with the cells is smaller by hidden lines, on the screen as in print', async () => {
   const { editAs: _, ...sizes } = over
-  const f = await open(sizes)
-  expect(f.size()).toEqual([200, 80])
-  f.sheet.hideRows(1, 2)
-  f.sheet.hideColumns(2, 1)
-  expect(f.size()).toEqual([200, 80])
+  // hidden in the file, before it is first drawn
+  const f = await open(sizes, (sheet) => {
+    sheet.hideRows(1, 2)
+    sheet.hideColumns(2, 1)
+  })
+  expect(f.size()).toEqual([100, 40])
   expect((await f.printed()).slice(0, 3)).toEqual(['15.75pt', '75pt', '30pt'])
+  f.sheet.showRows(1, 2)
+  f.sheet.showColumns(2, 1)
+  expect(f.size()).toEqual([200, 80])
+  f.sheet.hideRows(1, 4)
+  f.install()
+  expect(installedVisualFrames('data')).toEqual([])
+  const { html } = await sheetPrintPayload({ requestVisualInstall: f.install }, f.sheet, f.state)
+  expect(html).not.toContain('data-print-visual')
+  f.sheet.showRows(1, 4)
+  expect(f.size()).toEqual([200, 80])
+  // a size the file states is no span of cells
+  const stated = await open({
+    ...sizes,
+    toRow: 1,
+    toRowOffset: 80 * EMU_PER_PIXEL,
+    explicitTo: false,
+  })
+  stated.sheet.hideRows(1, 1)
+  expect(stated.size()).toEqual([200, 80])
+})
+
+it('a turned shape stays where it is when lines under it are hidden', async () => {
+  const { editAs: _, ...sizes } = over
+  const f = await open({ ...sizes, fromRow: 8, toRow: 12 })
+  const [frameWidth, frameHeight] = [200 * EMU_PER_PIXEL, 80 * EMU_PER_PIXEL]
+  Object.assign(f.visual, { kind: 'shape', rotation: 90, frameWidth, frameHeight })
+  const place = () => {
+    f.install()
+    const { fromRow, fromColumn, marginX, marginY } = installedVisualFrames('data')[0]!
+    return [fromRow, marginY, fromColumn, marginX].map(Math.round)
+  }
+  const was = place()
+  expect(was).toEqual([5, 0, 1, 60])
+  f.sheet.hideRows(9, 2)
+  f.sheet.hideColumns(2, 1)
+  expect(place()).toEqual(was)
+})
+
+it('a picture set neither to move nor to size stays where it is on the sheet', async () => {
+  const f = await open({ ...over, fromRowOffset: 5 * EMU_PER_PIXEL, editAs: 'absolute' })
+  /** Its corner in px from that of the sheet. */
+  const place = () => {
+    f.install()
+    const { fromRow, fromColumn, marginX, marginY, width, height } =
+      installedVisualFrames('data')[0]!
+    const sheet = f.sheet.getSheet()
+    let [left, top] = [marginX, marginY]
+    for (let row = 0; row < fromRow; row += 1)
+      if (sheet.getRowVisible(row)) top += sheet.getRowHeight(row)
+    for (let column = 0; column < fromColumn; column += 1)
+      if (sheet.getColVisible(column)) left += sheet.getColumnWidth(column)
+    return [left, top, width, height]
+  }
+  const was = [100, 25, 200, 75]
+  expect(place()).toEqual(was)
+  f.sheet.setRowHeightsForced(0, 1, 60)
+  f.sheet.setColumnWidth(0, 30)
+  expect(place()).toEqual(was)
+  f.sheet.hideRows(0, 2)
+  f.sheet.hideColumns(0, 1)
+  expect(place()).toEqual(was)
+  expect((await f.printed())[1]).toBe('150pt')
+  // the rows it stood on go, and others come before it
+  const shift = (op: object) => {
+    f.visual.anchor = shiftVisualForStructuralOp(f.visual, 'data', 'Data', op as never).anchor
+  }
+  shift({ kind: 'insert-rows', index: 0, count: 3 })
+  expect(place()).toEqual(was)
+  shift({ kind: 'remove-rows', index: 2, count: 8 })
+  expect(place()).toEqual(was)
+  const written = keptAnchor(f.sheet, f.visual.anchor)!
+  expect(written.editAs).toBe('absolute')
+  // moved by hand, it stays at its new place
+  f.visual.anchor = await f.drag(10, 20)
+  expect(place()).toEqual([110, 45, 200, 75])
+  f.sheet.showRows(0, 2)
+  expect(place()).toEqual([110, 45, 200, 75])
 })
 
 it('lines the file hides are no part of the size, as Excel saves the end marker', async () => {
@@ -183,7 +263,9 @@ it('an absolute anchor stays where it is from the corner of the sheet', async ()
   })
   expect(f.size()).toEqual([200, 80])
   const frame = installedVisualFrames('data')[0]!
-  expect([frame.marginX, frame.marginY, frame.toRow, frame.toColumn]).toEqual([250, 50, 6, 4])
+  const { fromColumn, marginX, fromRow, marginY, toRow, toColumn } = frame
+  expect([fromColumn * 100 + marginX, fromRow * 20 + marginY]).toEqual([250, 50])
+  expect([toRow, toColumn]).toEqual([6, 4])
 })
 
 it('a filter, its clearing and its Undo leave the size of such a picture', async () => {
@@ -216,7 +298,7 @@ it('such a picture moved or resized over hidden lines has its size again when op
   }
   for (const { corner, size } of [
     { corner: undefined, size: [200, 80] },
-    { corner: 'se', size: [230, 130] },
+    { corner: 'se', size: [325, 130] },
   ]) {
     const f = await open(over)
     expect(f.size()).toEqual([200, 80])

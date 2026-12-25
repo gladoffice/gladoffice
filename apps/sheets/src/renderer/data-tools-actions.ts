@@ -41,10 +41,12 @@ import {
   removeStructuralOp,
   type StructuralJournalOp,
 } from './edit-journal'
-import { beginUndoBatch } from './undo-batch'
+import { beginUndoBatch, inOneStep } from './undo-batch'
+import { tableAndDefinedNames } from './workbook-names'
 import { resolveGoToRef, type GoToNameEntry } from './goto'
 import { getLang, t } from './i18n/locale'
 import { regionCsvCell } from './region-typing'
+import { subtotalFailure } from './sheet-gates'
 import { inferContinuousRegion } from './table-actions'
 import {
   a1RangeRef,
@@ -290,10 +292,12 @@ function definedNameFromLabel(label: string): string | null {
 /// the selection's top row) or per row (labels in its left column). The
 /// defined-name mutation listener journals each insert.
 export function handleCreateNamesFromSelection(ctx: DataToolsContext, mode: 'top' | 'left'): void {
-  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
+  const runtime = ctx.univerRef.current
+  const state = ctx.lazyWorkbookRef.current
+  const workbook = runtime?.univerAPI.getActiveWorkbook()
   const worksheet = workbook?.getActiveSheet()
   const selection = workbook?.getActiveRange()?.getRange()
-  if (!workbook || !worksheet || !selection) {
+  if (!runtime || !state || !workbook || !worksheet || !selection) {
     ctx.setMessage(t('appSelectCellFirst'))
     return
   }
@@ -342,9 +346,7 @@ export function handleCreateNamesFromSelection(ctx: DataToolsContext, mode: 'top
   // without error; a second entry with the same name fails the next save.
   // Dedupe here — against existing names and within the batch, both
   // case-insensitive like Excel.
-  const taken = new Set(
-    univerDefinedNames(ctx.univerRef.current).map((defined) => defined.getName().toLowerCase()),
-  )
+  const taken = new Set(tableAndDefinedNames(runtime, state).map((name) => name.toLowerCase()))
   let created = 0
   let skipped = 0
   for (const entry of entries) {
@@ -403,18 +405,32 @@ export function openAdvancedFilterDialog(ctx: DataToolsContext): void {
 }
 
 /// The Advanced Filter dialog's OK: lands through the same
-/// applyFilterCriteria path as the AI op set_filter_criteria.
-export function handleApplyAdvancedFilter(
+/// applyFilterCriteria path as the AI op set_filter_criteria. A value is read as one typed in a
+/// cell, but an equality with a text of the column is one: a code 1-2 is no date there.
+export async function handleApplyAdvancedFilter(
   ctx: DataToolsContext,
   criteria: AdvancedFilterCriteria,
-): string | null {
+): Promise<string | null> {
   const worksheet = ctx.univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()
   const filter = worksheet?.getFilter()
   if (!worksheet || !filter) return t('appAdvFilterGone')
-  const startColumn = filter.getRange().getRange().startColumn
+  const { startRow, endRow, startColumn } = filter.getRange().getRange()
+  const column = startColumn + criteria.colId
+  const isText = (operator: string, text: string) => {
+    if (operator !== 'equal' && operator !== 'notEqual') return false
+    for (let row = startRow + 1; row <= endRow; row++)
+      if (worksheet.getSheet().getCellRaw(row, column)?.v === text) return true
+    return false
+  }
   try {
-    applyFilterCriteria(worksheet, columnLabel(startColumn + criteria.colId), {
-      customs: { and: criteria.and, filters: criteria.filters },
+    const { plainNumber } = await import('./text-to-columns')
+    const date1904 = ctx.lazyWorkbookRef.current?.file?.date1904 === true
+    const filters = criteria.filters.map(({ operator, val }) => ({
+      operator,
+      val: isText(operator, val) ? val : plainNumber(val, date1904),
+    }))
+    applyFilterCriteria(worksheet, columnLabel(column), {
+      customs: { and: criteria.and, filters },
     })
   } catch (error: unknown) {
     return error instanceof Error ? error.message : t('appAdvFilterFailed')
@@ -437,6 +453,10 @@ export function handleCreateSubtotal(
   const worksheet = workbook?.getActiveSheet()
   const range = workbook?.getActiveRange()
   if (!workbook || !worksheet || !range) return t('appSelectSourceRangeFirst')
+  // a refused insert does not stop the total rows, which would go over the data
+  const state = ctx.lazyWorkbookRef.current
+  const refusal = state && subtotalFailure(state, worksheet.getSheetId())
+  if (refusal) return refusal.messageKey ? t(refusal.messageKey) : refusal.reason
   const result = insertSubtotals(
     runtime,
     worksheet,
@@ -804,13 +824,15 @@ export function handleFormatAsTable(ctx: DataToolsContext, style: string): void 
     }
   }
   try {
-    applyAiTableAdd(runtime, state, {
-      op: 'add_table',
-      sheetId,
-      range: `${columnLabel(startColumn)}${startRow + 1}:${columnLabel(endColumn)}${endRow + 1}`,
-      style,
-      bandedRows: true,
-    })
+    inOneStep(runtime, state, () =>
+      applyAiTableAdd(runtime, state, {
+        op: 'add_table',
+        sheetId,
+        range: `${columnLabel(startColumn)}${startRow + 1}:${columnLabel(endColumn)}${endRow + 1}`,
+        style,
+        bandedRows: true,
+      }),
+    )
     ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} a new table`)
     ctx.setMessage(t('appTableCreated'))
   } catch (error: unknown) {

@@ -4,6 +4,7 @@ import { cleanModel3d, type DocModel3d } from '../../model3d/picture'
 import { Node } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { htmlInert } from '../html-inert'
+import type { SectionCut } from '../sections-in-text'
 import type {
   ChartDisplay,
   DiagramDisplay,
@@ -155,6 +156,8 @@ export const DocProtected = Node.create({
       diagramDisplay: { default: null as DiagramDisplay | null },
       /** self-contained OOXML fragment for editor-created content (new tables) */
       genXml: { default: null as string | null },
+      /** of a new section break */
+      cut: { default: null as SectionCut | null },
       /** new image awaiting embedding at save time */
       genImage: {
         default: null as {

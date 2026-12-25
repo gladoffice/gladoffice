@@ -127,6 +127,11 @@ declare module '../types' {
     sourcePart?: string
   }
 
+  interface CommentInfo {
+    /** the true time of the comment (commentsExtensible.xml); `date` is the writer's clock time */
+    dateUtc?: string
+  }
+
   interface NoteInfo {
     /** what an export leaves out of the text, as Block.leftOut */
     leftOut?: LeftOutText[]
@@ -161,6 +166,8 @@ declare module '../types' {
     before?: true
     /** as Block.paraMarkIns */
     paraMarkIns?: RevisionInfo
+    /** as Block.paraMarkDel */
+    paraMarkDel?: RevisionInfo
     /** the block content control around this cell paragraph (display-only: the cell patch keeps
      *  the control's bytes); group numbers the controls of one cell, item = a repeating-section
      *  item, which takes the paragraphs Enter adds in it; first/last = the paragraph opens or
@@ -171,9 +178,14 @@ declare module '../types' {
   interface TableCell {
     /** display-only (docs-core autofit): a noWrap line wider than its final columns wraps */
     noWrapSpill?: boolean
+    /** what an edited cell still holds of the opened one: its nested tables by index, its text
+     *  boxes by the paragraph that anchors them; -1 for one from elsewhere */
+    held?: { tables: number[]; boxes: number[] }
   }
 
   interface TableModel {
+    /** the table with the old properties of its tracked changes (w:tblPrChange, w:trPrChange, w:tcPrChange) */
+    before?: TableModel
     /**
      * per row, the index of the original table's row (top-level w:tr of the original table
      * XML) that an edit left as it was: regeneration writes that row's bytes instead of

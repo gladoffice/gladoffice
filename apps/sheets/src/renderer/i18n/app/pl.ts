@@ -198,8 +198,7 @@ export const pl = {
   appWorkbookNotReady: 'Skoroszyt nie jest gotowy.',
   appOpenWorkbookFirst: 'Najpierw otwórz skoroszyt.',
   appOpenXlsxFirst: 'Najpierw otwórz plik XLSX.',
-  appPivotCreated:
-    'Utworzono tabelę przestawną w {cell} — zostanie zapisana w pliku przy zapisywaniu. Po zapisaniu dostępne będą fragmentatory, osie czasu i odświeżanie.',
+  appPivotCreated: 'Utworzono tabelę przestawną w {cell}.',
   appPivotCreateFailed: 'Nie udało się utworzyć tabeli przestawnej.',
   appPutCursorInPivot:
     'Umieść kursor w obszarze wyników tabeli przestawnej, którą chcesz edytować.',
@@ -308,7 +307,7 @@ export const pl = {
   appMergeClearedNoUndo:
     'Scalanie zachowuje tylko pierwszą wartość. {count, plural, one {Wyczyszczono # komórkę} few {Wyczyszczono # komórki} many {Wyczyszczono # komórek} other {Wyczyszczono # komórki}}. Ta operacja jest zbyt duża, aby ją cofnąć.',
   appPivotSheetNoStructural:
-    'Ten arkusz zawiera tabelę przestawną — zmiany strukturalne nie są jeszcze obsługiwane.',
+    'Tabela przestawna w tym arkuszu nie przesunęłaby się razem ze swoimi komórkami — nie można tu wstawiać ani usuwać wierszy i kolumn ani scalać komórek. Wprowadź zmianę w arkuszu bez tabeli przestawnej, na przykład w kopii danych.',
   appPivotSourceNoStructural:
     'Tabela przestawna czyta dane z tego arkusza — nie można tu wstawiać ani usuwać wierszy, kolumn i komórek. Zmieniaj wartości w miejscu albo pracuj na kopii w innym arkuszu.',
   appSaveErrPivotSourceShift:
@@ -333,7 +332,7 @@ export const pl = {
   appMergeOverTable:
     'Zaznaczenie nachodzi na tabelę programu Excel — scalanie komórek w tabeli nie jest jeszcze obsługiwane.',
   appTableFilterNoEdit:
-    'Filtr tego arkusza należy do tabeli programu Excel — edycji nie można jeszcze zapisać.',
+    'Ten filtr należy do tabeli programu Excel — tej zmiany nie można jeszcze zapisać.',
   appAutofillStreaming:
     'Autouzupełnianie do obszaru, który wciąż jest ładowany strumieniowo, nie jest jeszcze dozwolone.',
   appDvNeedsIndexed:
@@ -346,6 +345,8 @@ export const pl = {
     'Kopia pokaże swoje wykresy, obrazy i kształty po zapisaniu i ponownym otwarciu skoroszytu — w takiej postaci, w jakiej są teraz w pliku.',
   appDuplicateScopedNames:
     'Ten arkusz zawiera nazwy zdefiniowane o zasięgu arkusza — jego duplikowanie nie jest jeszcze obsługiwane.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Przenoszenia całych kolumn nie można jeszcze zapisać w zaimportowanych skoroszytach — przenoszenie całych wierszy jest już obsługiwane.',
   appNoWorkbookOpen: 'Żaden skoroszyt nie jest otwarty.',
@@ -353,6 +354,12 @@ export const pl = {
   appDvListFromRange: 'Lista (z zakresu {range})',
   appDvListTooLong:
     'Opcje mają łącznie więcej niż {max} znaków, a takiego pliku Excel nie otworzy. Wpisz je w komórkach i wybierz ten zakres.',
+  appDvListChoice:
+    'Na liście programu Excel opcja nie może zawierać przecinka ani zaczynać się od =. Wpisz opcje w komórkach i wybierz ten zakres.',
+  appDvListLeftOut:
+    'Excel nie może przechować opcji tych list rozwijanych, więc w zapisanym pliku nie ma ich w: {places}. Wpisz opcje w komórkach i wybierz ten zakres.',
+  appDvMultipleSaved:
+    'Lista programu Excel pozwala wybrać jedną opcję w komórce, więc te listy zapisano jako zwykłe listy rozwijane: {places}.',
   appDvMessageTooLong:
     'Komunikat może mieć do {max} znaków, tak jak w programie Excel. Reszta nie zostanie zachowana.',
   appRuleBrokenRef: 'Uszkodzone odwołanie (#REF!) — ta reguła nigdy nie zadziała',
@@ -383,7 +390,7 @@ export const pl = {
   appPictureInserted: 'Wstawiono obraz — zostanie zapisany w pliku przy zapisywaniu (⌘S).',
   appTableNeedsRows: 'Tabela wymaga wiersza nagłówka i co najmniej jednego wiersza danych.',
   appTableTooWide: 'Tabela może obejmować maksymalnie 1000 kolumn.',
-  appTableNameUsed: 'Nazwa tabeli „{name}” została już użyta w tej sesji.',
+  appTableNameUsed: 'W tym skoroszycie jest już tabela lub nazwa „{name}”.',
   appTableOverlapsSession: 'Zakres nakłada się na tabelę „{name}” utworzoną w tej sesji.',
   appTableOverlapsFilter:
     'Zakres nakłada się na Autofiltr arkusza ({range}) — najpierw wyłącz filtr; tabela ma własne przyciski filtrów.',
@@ -410,7 +417,7 @@ export const pl = {
     'Wyniki tabeli przestawnej nakładałyby się na istniejącą tabelę przestawną w arkuszu docelowym.',
   appPivotOverlapSession:
     'Wyniki tabeli przestawnej nakładałyby się na tabelę przestawną „{name}” utworzoną w tej sesji.',
-  appPivotNameUsed: 'Nazwa tabeli przestawnej „{name}” została już użyta w tej sesji.',
+  appPivotNameUsed: 'W tym skoroszycie jest już tabela przestawna „{name}”.',
   appActiveCellFallback: 'aktywna komórka',
   appFormulaStartsEquals: 'Formuła zaczyna się od „=”.',
   appUnbalancedParens: 'Niesparowane nawiasy — dokończ argumenty.',
@@ -630,10 +637,6 @@ export const pl = {
   appSaveFailed: 'Nie można zapisać skoroszytu.',
   appCfRuleUnsaveable:
     'Tej reguły formatowania warunkowego nie można zapisać w xlsx — użyj innego typu reguły.',
-  appSaveErrX14Dv:
-    'Ten arkusz ma rozszerzoną (x14) poprawność danych; edytowanie jej reguł nie jest jeszcze obsługiwane.',
-  appSaveErrMultiSelectList:
-    'Poprawności danych z listą wielokrotnego wyboru nie można zapisać w xlsx — usuń regułę przed zapisaniem.',
   appSaveErrX14Cf:
     'Ten zakres ma rozszerzone (x14) formatowanie warunkowe i na razie nie można go zmieniać.',
   appSaveErrPivotWithSheetOps:
@@ -694,6 +697,8 @@ export const pl = {
     '{count} formuł jest przeliczanych na żywo (tryb domknięcia); reszta skoroszytu jest ładowana strumieniowo na żądanie.',
   appRecalcPartial:
     'Formuły przeliczono na podstawie Twoich zmian — {count} zachowało wartości z pamięci podręcznej (funkcje nieobsługiwane przez silnik zastępczy).',
+  appHeldValues:
+    'Niektóre formuły pokazują wartość z ostatniego obliczenia w programie Excel. Excel obliczy je ponownie po otwarciu zapisanego pliku.',
   appRecalcDone:
     'Formuły przeliczono na podstawie Twoich zmian ({count} komórek, silnik zastępczy).',
   appIndexing: 'Indeksowanie {name}: {rows} wierszy gotowych.',

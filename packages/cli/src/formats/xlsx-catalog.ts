@@ -120,9 +120,11 @@ const NOTES: Record<string, string> = {
     "adds to the rules the sheet already has; on a range that has one it replaces it, null removes it; number, date and textLength take an operator, value2 only and always with between / notBetween; every kind takes ignoreBlank, inputTitle, inputMessage, errorStyle, errorTitle and errorMessage (the dialog's Input Message and Error Alert)",
   setFreeze: '0/0 unfreezes',
   setTabColor: 'null removes the color',
+  protectSheet:
+    "allow: what stays permitted; what it leaves out is as Excel's dialog starts (cells can be selected, the rest is locked), without allow a sheet keeps the permissions it has. No password: a sheet protected with one is refused",
   protectWorkbook: 'locks the sheet structure; no password',
   setFilterCriteria:
-    'needs a filter without criteria; values (null clears the column) or conditions, Advanced Filter: "> 100" = {filters: [{operator: greaterThan, value: "100"}]}, two joined by and (default: or)',
+    'needs a filter without criteria (this, setFilter and clearFilter refuse a table whose filter has some: change it in the app or Excel); values (null clears the column) or conditions, Advanced Filter: "> 100" = {filters: [{operator: greaterThan, value: "100"}]}, two joined by and (default: or)',
   setPageSetup:
     'paperSize 9 = A4, 1 = Letter; scale and fitToWidth/fitToHeight are exclusive; margins normal|wide|narrow; printArea/printTitles/header/footer null clears; rowBreaks/colBreaks replace the manual breaks',
   addPivot:
@@ -190,6 +192,9 @@ const EXAMPLES: Record<string, readonly string[]> = {
   setColWidth: ['{"op":"setColWidth","column":"A","widthPx":120}'],
   setPageSetup: [
     '{"op":"setPageSetup","orientation":"landscape","paperSize":9,"fitToWidth":1,"fitToHeight":0}',
+  ],
+  protectSheet: [
+    '{"op":"protectSheet","protected":true,"allow":{"sort":true,"autoFilter":true,"formatCells":true}}',
   ],
   setNote: ['{"op":"setNote","address":"C1","text":"Unit price in EUR"}'],
   addTable: ['{"op":"addTable","range":"A1:C4","name":"Fruit"}'],

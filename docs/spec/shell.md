@@ -1442,6 +1442,9 @@ full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
       There is no native `title` or hover delay. The tooltip has `role="tooltip"` and its
       trigger references it through `aria-describedby` while open. Mouse leave, blur,
       Escape or a tap outside dismisses it.
+    - A tap shows none, also when the focus it leaves arrives after the finger lifted: the tip
+      covered the menu the tap had opened (`a tap shows none: the focus it leaves would put the tip
+over the menu it opened`, `packages/ui/tests/screentip-a11y.test.ts`).
     - A touch/pen long press of 450 ms shows the tooltip without performing the action
       (owner, 2026-10-27). Moving more than 10 px, lifting early or pointer cancellation
       cancels the long press. A long-press tip stays open after lifting until an outside

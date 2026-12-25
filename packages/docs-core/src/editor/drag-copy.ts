@@ -20,10 +20,12 @@ export function noteDrop(_view: EditorView, event: DragEvent): boolean {
 
 /** a copied node's attributes: no place in the opened file (a protected block names the block it
  *  comes from), and none in a control over several blocks */
-export const placeless = ({ attrs }: PmNode): Attrs => ({
+export const placeless = ({ attrs, type }: PmNode): Attrs => ({
   ...attrs,
-  ...{ docxIndex: null, cellSource: null, cellBefore: false, cellSdt: null },
+  ...{ docxIndex: null, rowSource: null, cellSource: null, cellBefore: false, cellSdt: null },
   copyOf: attrs.docxIndex ?? attrs.copyOf,
+  // a row and a cell take their raw properties along, a table does not
+  prChange: type.name === 'docTable' ? null : attrs.prChange,
   sdtShell: attrs.sdtShell?.includes('"group":') ? null : attrs.sdtShell,
 })
 

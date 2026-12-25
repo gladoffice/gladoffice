@@ -19,6 +19,7 @@ import type { AiStyleAccess } from './style-ops'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
 import { loadMoreOps, needsMoreOps } from './more-op-catalog'
 import { canonicalDocOps } from './ops'
+import { validateSelector } from './revision-ops'
 import type { AiNotesAccess } from './note-ops'
 import type { HfRequest } from './hf-access'
 import type { ParaIdLookup } from './block-ids'
@@ -66,6 +67,10 @@ export interface AiDocExtras {
   lists?: PendingNumberingPort
   watermark?: AiWatermarkAccess
   trackChanges?: AiTrackChangesAccess
+  /** where tracked changes stay that accept_changes and reject_changes do not list */
+  placesLeft?: () => string[]
+  /** settles those, for `all: true` (editor/settle-elsewhere.ts); false when there are none */
+  settleElsewhere?: (mode: 'accept' | 'reject') => Promise<boolean>
   design?: AiDesignAccess
   /** File › Document properties' Info (docs/spec/document-info.md, Agents) */
   info?: AiInfoAccess
@@ -253,6 +258,19 @@ export function executeTool(
         throw error
       })
   }
+  const run = () =>
+    executeSyncTool(editor, call, numIds, track, scope, comments, hf, pageSetup, extras, notes)
+  const mode = /^(accept|reject)_changes$/.exec(call.name)?.[1] as 'accept' | 'reject' | undefined
+  if (mode && extras?.settleElsewhere && Object.keys(validateSelector(call.input)).join() === 'all')
+    return extras.settleElsewhere(mode).then(
+      (done) => {
+        const exec = run()
+        if (!done) return noted(exec)
+        const output = `The changes outside the text (headers, notes, text boxes, sections, styles) are ${mode}ed. ${exec.output}`
+        return noted({ output, mutated: true, summary: exec.summary })
+      },
+      (error: Error) => fail(call.name, `nothing was changed: ${error.message}`),
+    )
   if (call.name === 'write_document')
     return writeDocument(editor, call, numIds, track, signal, writer)
   if (call.name === 'set_watermark' && typeof call.input.image === 'string')
@@ -283,9 +301,7 @@ export function executeTool(
         if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
         throw error
       })
-  return noted(
-    executeSyncTool(editor, call, numIds, track, scope, comments, hf, pageSetup, extras, notes),
-  )
+  return noted(run())
 }
 
 async function writeDocument(

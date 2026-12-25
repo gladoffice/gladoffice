@@ -47,8 +47,7 @@ it('a header date is in the language of the document', () => {
     const error = setHf(
       {
         state: () => state,
-        setEdits: (next) => (edits = next),
-        setLinks: () => {},
+        setStrips: (next) => (edits = next.edits),
         variantOn: () => false,
         setVariant: () => {},
         lang: () => lang,

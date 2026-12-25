@@ -12,6 +12,7 @@ export type NobodysChange =
   | 'late template part'
   | 'chart data after its cells'
   | 'sheet zoom'
+  | 'format taken by a formula'
 
 /** The changes of one document, counted once for the shell (shell.md, Save state) and the AI. */
 export interface DocumentEdits {

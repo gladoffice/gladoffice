@@ -9,6 +9,7 @@ import {
   type TableModel,
 } from '@gladoffice/docx-engine'
 import { inlineToRuns, tableModelToPmNode, type PmMark, type PmNode } from '../../editor/convert'
+import { CODE_BLOCK_PRESET } from '../../code-paragraph'
 import { equationBlockJson, inlineEquationNodeJson } from '../../editor/equation'
 import { safeLinkHref } from '../../editor/link-actions'
 
@@ -20,15 +21,10 @@ export interface NumIds {
 }
 
 /**
- * Preset paragraph formats for <pre> / <blockquote>: combinations of existing
- * Block-model properties, so these blocks stay fully editable and round-trip
+ * Preset paragraph format for <blockquote> (<pre> has CODE_BLOCK_PRESET): a combination of
+ * existing Block-model properties, so the block stays fully editable and round-trips
  * byte-stable through parse -> generate -> parse (no schema/signature change).
  */
-export const CODE_BLOCK_PRESET = {
-  font: 'Consolas',
-  shadingFill: 'F2F2F2',
-  borders: 'tblr',
-} as const
 export const QUOTE_BLOCK_PRESET = {
   color: '666666',
   indentLeft: 720,

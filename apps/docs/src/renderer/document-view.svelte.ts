@@ -121,7 +121,7 @@ export function createDocumentView(
       : undefined,
   )
 
-  const rulerBase = $derived(st.sections[st.activeSection]?.settings ?? st.section)
+  const rulerBase = $derived(panels.caretSection)
 
   const rulerSwap = $derived(st.mirrorMargins && st.caretPageNo % 2 === 0)
 

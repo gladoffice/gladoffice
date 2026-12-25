@@ -104,7 +104,7 @@ function languageOf(node: PmNode, storage: Partial<Storage>): string | undefined
 
 /**
  * Rewrite every text run of `doc` (the document `tr` currently holds) in [from, to),
- * keeping its marks; `skip` leaves some runs alone. Returns how many runs changed.
+ * keeping its marks; tracked deletions stay as they were deleted. Returns how many runs changed.
  */
 export function rewriteCase(
   tr: Transaction,
@@ -113,22 +113,39 @@ export function rewriteCase(
   to: number,
   mode: CaseMode,
   storage: Partial<Storage>,
-  skip: (node: PmNode) => boolean = () => false,
 ): number {
   const mapFrom = tr.mapping.maps.length
   const map = (pos: number) => tr.mapping.slice(mapFrom).map(pos)
   let changed = 0
-  doc.nodesBetween(from, to, (node, pos) => {
-    if (!node.isText || !node.text || skip(node)) return
-    const start = Math.max(from, pos)
-    const end = Math.min(to, pos + node.nodeSize)
-    const slice = node.text.slice(start - pos, end - pos)
-    const next = transformCase(slice, mode, languageOf(node, storage))
-    if (next !== slice) {
-      replaceText(tr, map(start), map(end), next)
+  let line = ''
+  let runs: { node: PmNode; start: number; at: number; end: number }[] = []
+  const rewriteLine = () => {
+    for (const { node, start, at, end } of runs) {
+      // the line as a whole: a word, a sentence or a kana with its voiced mark can cross runs
+      const convert = (text: string) => transformCase(text, mode, languageOf(node, storage))
+      const next = convert(line).slice(
+        convert(line.slice(0, at)).length,
+        convert(line.slice(0, end)).length,
+      )
+      if (next === line.slice(at, end)) continue
+      replaceText(tr, map(start), map(start + end - at), next)
       changed++
     }
+    line = ''
+    runs = []
+  }
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (node.isTextblock || node.type.name === 'hardBreak') rewriteLine()
+    else if (node.isText) {
+      if (node.marks.some((mark) => mark.type.name === 'del')) return
+      const start = Math.max(from, pos)
+      const at = line.length
+      line += node.text!.slice(start - pos, to - pos)
+      runs.push({ node, start, at, end: line.length })
+      // a note's or an index entry's mark stands inside a word, a picture or a formula between two
+    } else if (node.isLeaf && !['docNoteRef', 'docXeMark'].includes(node.type.name)) line += ' '
   })
+  rewriteLine()
   return changed
 }
 

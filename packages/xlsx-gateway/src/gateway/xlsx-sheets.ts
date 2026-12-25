@@ -55,8 +55,11 @@ export interface SheetEditPlan {
     readonly name: string
     readonly sourceSheetName?: string | undefined
   }[]
-  /// file names of sheets to delete (a deleted sheet is never renamed)
+  /// names of sheets to delete: the file's, or the one a rename to REMOVED_SHEET gave it
   readonly removals: readonly string[]
+  /// GladOffice: sheets made and deleted since the file was opened, from which cells went to
+  /// other sheets: they have their part while the operations are replayed, and none in the file
+  readonly passing?: SheetEditPlan['additions']
   /// the complete final tab order, as final names
   readonly order: readonly string[]
   /// visibility toggles, by final name
@@ -589,21 +592,6 @@ export function tableDisplayName(tableXml: string): string | undefined {
   if (!openTag) return undefined
   const name = readAttribute(openTag, 'displayName') ?? readAttribute(openTag, 'name')
   return name === undefined ? undefined : decodeAttribute(name)
-}
-
-/// True when a defined name that survives the removal mentions the token
-/// (a structured-reference prefix like "DecoTable["). Table names are
-/// case-insensitive in Excel, so the match is too. Names scoped to a
-/// removed sheet die with it and never block.
-export function definedNamesUseToken(
-  workbookXml: string,
-  token: string,
-  removedLocalIds: ReadonlySet<number>,
-): boolean {
-  const needle = token.toLowerCase()
-  return survivingDefinedNameBodies(workbookXml, removedLocalIds).some((body) =>
-    body.toLowerCase().includes(needle),
-  )
 }
 
 /// The decoded bodies of the defined names that survive the removal, read by path.

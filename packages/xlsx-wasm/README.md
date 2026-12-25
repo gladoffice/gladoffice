@@ -16,7 +16,7 @@ bun run --filter @gladoffice/xlsx-wasm build
 
 Run this before the Vite web build. Generated glue and binaries under `generated/` are intentionally not committed. Vite discovers the worker and emits its `.wasm` URL as a hashed asset. Static hosts must serve it with `Content-Type: application/wasm`.
 
-`bun run --filter @gladoffice/xlsx-wasm build:profiles` builds size (`s`), minimum-size (`z`), and speed (`3`) profiles, all with LTO, one codegen unit, aborting panics, and stripped output. Optional `WASM_OPT=/path/to/wasm-opt` writes comparison variants to separate profile directories; the Rust-only build has no Binaryen prerequisite. The default is `speed`. Set `XLSX_WASM_PROFILE=small` or `release` to choose a size-oriented Rust profile. The default selection and measurements are explained in the repository `PERF.md`.
+`bun run --filter @gladoffice/xlsx-wasm build:profiles` builds size (`s`), minimum-size (`z`), and speed (`2`) profiles, all with LTO, one codegen unit, aborting panics, and stripped output. Optional `WASM_OPT=/path/to/wasm-opt` writes comparison variants to separate profile directories; the Rust-only build has no Binaryen prerequisite. The default is `speed`; `rust/no-zopfli` stands in for the zopfli crate, which `zip` only calls for DEFLATE levels above 9. Set `XLSX_WASM_PROFILE=small` or `release` to choose a size-oriented Rust profile. The default selection and measurements are explained in the repository `PERF.md`.
 
 ## Exports
 

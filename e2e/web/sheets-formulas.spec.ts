@@ -4,7 +4,7 @@ import english from '@univerjs/sheets-formula/locale/en-US'
 import french from '@univerjs/sheets-formula/locale/fr-FR'
 import { editor, fallbackFileApis } from './helpers'
 import { cell } from './sheets-helpers'
-import { api, newSheet } from './sheets-nightly-helpers'
+import { api, fill, newSheet } from './sheets-nightly-helpers'
 
 test.use({ serviceWorkers: 'block', actionTimeout: 30_000 })
 
@@ -461,6 +461,24 @@ test('a recalculation keeps the caret and the help of a formula edited in the fo
       }),
     )
     .toEqual({ formula: '=SUM(1,2+3)', value: 6 })
+})
+
+// The stack differs by browser and by what already runs (MAX_DEPTH in formula-guard.ts).
+test('a formula 2,500 levels deep is computed, and a deeper one stops no other', async ({
+  page,
+}) => {
+  const frame = await newSheet(page)
+  const chain = (terms: number) => `=${Array.from({ length: terms }, () => 'B1').join('+')}`
+  await fill(frame, 'A1', [
+    [chain(2_500), 1],
+    // the longest Excel takes
+    [`=${'-'.repeat(8_000)}B1`, null],
+    ['=B1*2', null],
+  ])
+  const values = () => Promise.all(['A1', 'A2', 'A3'].map((at) => cell(frame, at)))
+  await expect.poll(values).toEqual([2_500, '#VALUE!', 2])
+  await fill(frame, 'B1', [[2]])
+  await expect.poll(values).toEqual([5_000, '#VALUE!', 4])
 })
 
 // an agent's or the assistant's write while the user has the cell open (not a recalculation)

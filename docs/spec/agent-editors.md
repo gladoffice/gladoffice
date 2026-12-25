@@ -141,7 +141,8 @@ budget, MCP coverage below).
 - **Not offered** (`notOffered`, owner decision 2026-12-07): a UI command that an AI
   surface does not offer, as `<coverage area>:<command id>` (`<prefix>*` for a group) of
   `docs/testing/coverage/`, with its reason: secrets (Docs protection and passwords; PDF
-  passwords, signing and certificates), reading state the app keeps outside the file
+  passwords, signing and certificates; applies to Sheets too: no op takes a sheet's password),
+  reading state the app keeps outside the file
   (e-book highlights, notes and bookmarks), session or view state (PDF object lock, the
   Code syntax menu, Save with note, the history folder, rename), low value or composable
   from existing ops (Docs shapes and WordArt, Distribute Rows, Sheets Consolidate, the hex

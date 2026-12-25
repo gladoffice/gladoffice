@@ -17,9 +17,8 @@ import {
   bulkConstantFillValueAt,
   journalEntriesInRange,
   fromNeutralStyle,
-  recordSetRangeValues,
 } from '../edit-journal'
-import { sharedFormulaResolverFor } from '../shared-formula-journal'
+import { painted } from '../edit-journal-styles'
 import { isPlainArithmeticFormula } from '../formula-cached-fallback'
 import { formatForMeasure, SHRINK_TO_FIT_KEY } from '../numfmt-fix'
 import {
@@ -32,7 +31,8 @@ import {
 } from '../univer-state'
 import { noteFormulaStreamChunk } from '../formula-stream-hold'
 import { type HiddenRowsInfo, withRowColOverrides } from './row-properties'
-import { cachedFormulaCellData, formulaCellKeepsCache, EXCEL_ERROR_LITERALS } from './formula-cache'
+import { hold, type GridCell } from '../held-cells'
+import { cachedFormulaCellData, EXCEL_ERROR_LITERALS } from './formula-cache'
 import { numericWrapOverride, shrinkToFitApplies, joinManualBreaks } from './wrap-autofit'
 import { applyTableBanding, applyPivotStyling } from './table-pivot-styling'
 import {
@@ -187,7 +187,7 @@ export function patchWorksheetRange(
   worksheet: UniverWorksheet,
   previousRange: IRange | undefined,
   range: IRange,
-  cells: WorkbookRangeResult['cells'],
+  cells: readonly GridCell[],
   styles: readonly WorkbookCellStyle[],
   hyperlinks: WorkbookRangeResult['hyperlinks'],
   tables: WorkbookFile['sheets'][number]['tables'],
@@ -197,7 +197,7 @@ export function patchWorksheetRange(
   journal?: EditJournal,
   pinned?: ReadonlyMap<string, PinnedClosureCell>,
   recalcOverlay?: ReadonlyMap<string, PinnedClosureCell>,
-  arrayFollowers?: ReadonlySet<string>,
+  arrayFollowers?: ReadonlyMap<string, boolean>,
   rowColStyleKeys?: ReadonlySet<string>,
   inheritedWrap?: (row: number, column: number) => boolean,
   hiddenRows?: HiddenRowsInfo,
@@ -274,9 +274,13 @@ export function applyPinnedOverlay(
       column,
       cell.f !== undefined
         ? cachedFormulaCellData(cell.f, cell.v)
-        : typeof cell.v === 'string' && cell.v !== ''
-          ? { v: cell.v, t: CellValueType.STRING }
-          : { v: cell.v ?? null },
+        : {
+            ...(typeof cell.v === 'string' && cell.v !== ''
+              ? { v: cell.v, t: CellValueType.STRING }
+              : { v: cell.v ?? null }),
+            // a newer result of the formula, which still is the file's
+            custom: worksheet.getSheet().getCellRaw(row, column)?.custom,
+          },
     )
   }
   cells.write(worksheet)
@@ -449,13 +453,13 @@ export function patchWorksheetRangeInner(
   worksheet: UniverWorksheet,
   previousRange: IRange | undefined,
   range: IRange,
-  cells: WorkbookRangeResult['cells'],
+  cells: readonly GridCell[],
   styles: readonly WorkbookCellStyle[],
   tables: WorkbookFile['sheets'][number]['tables'],
   pivotTables: WorkbookFile['sheets'][number]['pivotTables'],
   freeze: WorkbookFile['sheets'][number]['freeze'],
   useFormulas: boolean,
-  arrayFollowers?: ReadonlySet<string>,
+  arrayFollowers?: ReadonlyMap<string, boolean>,
   rowColStyleKeys?: ReadonlySet<string>,
   inheritedWrap?: (row: number, column: number) => boolean,
   pinnedKeys?: ReadonlySet<string>,
@@ -508,20 +512,19 @@ export function patchWorksheetRangeInner(
     // Engine-owned closure cell: leave the {} merge no-op in the matrix —
     // rewriting the formula would re-dirty its dependency web (r141).
     if (pinnedKeys?.has(`${cell.row}:${cell.column}`)) continue
-    const keepsCache = useFormulas && formulaCellKeepsCache(cell)
     // A formula cell with no cached value must show blank — falling back to
     // the formula string would print it as literal text (r141 reopen: cache
     // mode painted "=A750+1" walls). The formula-string fallback survives
     // only for engine-installed cells, where displayValue is never painted.
-    const displayValue =
-      cell.value ?? (cell.formula ? (useFormulas && !keepsCache ? cell.formula : '') : '') ?? ''
+    const displayValue = cell.value ?? (useFormulas && cell.formula ? cell.formula : '')
     const row = matrix[cell.row - range.startRow]
     const style = cell.styleIndex === undefined ? undefined : styles[cell.styleIndex]
     // CSE array follower: its dead cached value would block the master's
     // spill with #SPILL!; keep the style, let the engine fill the content.
     // Clear explicitly — an earlier viewport install may have put the
     // cached value there, and a bare style patch would leave it.
-    if (useFormulas && arrayFollowers?.has(`${cell.row}:${cell.column}`)) {
+    const follows = arrayFollowers?.get(`${cell.row}:${cell.column}`)
+    if (useFormulas && follows === false) {
       if (row) {
         row[cell.column - range.startColumn] = {
           v: null,
@@ -587,7 +590,7 @@ export function patchWorksheetRangeInner(
         // text ("007", phone numbers) into numbers.
         ...((cell.rich || effectiveStyle?.vertAlign) &&
         displayValue !== '' &&
-        (cell.rich || !(useFormulas && cell.formula && !keepsCache))
+        (cell.rich || !(useFormulas && cell.formula))
           ? {
               p: toRichTextDocument(
                 joinLines ? joinManualBreaks(shrinkText) : shrinkText,
@@ -602,7 +605,7 @@ export function patchWorksheetRangeInner(
               // the stored value; keep v raw so formulas and copies see it.
               ...(joinLines ? { v: displayValue, t: CellValueType.STRING } : {}),
             }
-          : useFormulas && cell.formula && !keepsCache
+          : useFormulas && cell.formula
             ? // No cached value: leave v unset so the engine computes instead
               // of showing the formula text as a literal. An error-literal
               // cache means the last writer could not evaluate the formula
@@ -612,7 +615,7 @@ export function patchWorksheetRangeInner(
               // them at full parity, and Excel's own recalc-on-open shows
               // #VALUE! where a stale cache still holds a number (comma-
               // decimal text summed before the cells went text). Array
-              // masters with a usable cache never reach here (keepsCache).
+              // masters with a usable cache never reach here (held).
               cell.value === null ||
               cell.value === undefined ||
               (typeof cell.value === 'string' && EXCEL_ERROR_LITERALS.has(cell.value)) ||
@@ -626,7 +629,9 @@ export function patchWorksheetRangeInner(
                 // Hyperlinked cells keep the file's own font: Excel styles a
                 // link via the cell xf, so injecting blue/underline here
                 // overrode plain-styled links.
-                ...(effectiveStyle ? toUniverStyle(effectiveStyle) : {}),
+                ...(effectiveStyle === style
+                  ? style && toUniverStyle(style)
+                  : painted(toUniverStyle(effectiveStyle!), toUniverStyle(style!))),
                 ...(numericNoWrap ? { tb: WrapStrategy.CLIP } : {}),
               },
             }
@@ -646,6 +651,8 @@ export function patchWorksheetRangeInner(
         const data = row[cell.column - range.startColumn]!
         data.custom = { ...data.custom, accountingUnderline: effectiveStyle.underlineStyle }
       }
+      if (cell.held || follows || (cell.formula && !useFormulas))
+        row[cell.column - range.startColumn] = hold(row[cell.column - range.startColumn]!)
       // Only cells with their own xf override row/col defaults.
       if (effectiveStyle && rowColStyleKeys?.size) {
         overrideCells.push([cell.row - range.startRow, cell.column - range.startColumn])
@@ -660,8 +667,16 @@ export function patchWorksheetRangeInner(
       if (anchor) anchor.custom = { ...anchor.custom, [CENTER_ACROSS_END_KEY]: end }
     }
   }
+  const own = tables.length + pivotTables.length > 0 && matrix.map((row) => row.map(({ s }) => s))
   applyTableBanding(matrix, range, tables, hiddenRows)
   applyPivotStyling(matrix, range, pivotTables)
+  if (own)
+    matrix.forEach((row, rowIndex) =>
+      row.forEach((cell, columnIndex) => {
+        const was = own[rowIndex]![columnIndex] as IStyleData | null | undefined
+        if (cell.s && cell.s !== was) cell.s = painted(cell.s as IStyleData, was)
+      }),
+    )
   // Bake the row/col-default overrides only after banding: the table/pivot
   // stripes treat any present bg/cl as the cell's own and must see the raw
   // xf, and a stripe fill they add counts as explicit (never overridden).
@@ -677,123 +692,4 @@ export function patchWorksheetRangeInner(
   // The one measure Excel really performs on open — auto rows with wrapped
   // text — runs afterwards via measureWrapAutoFitRows.
   worksheet.getRange(range.startRow, range.startColumn, rows, columns).setValues(matrix)
-}
-
-/// Bounds of a Univer cell matrix (`{row: {col: cell}}`), for move-range
-/// mutations that omit explicit from/to ranges.
-export function matrixBounds(value: unknown): IRange | null {
-  if (typeof value !== 'object' || value === null) return null
-  let startRow = Number.POSITIVE_INFINITY
-  let endRow = -1
-  let startColumn = Number.POSITIVE_INFINITY
-  let endColumn = -1
-  for (const [rowKey, rowValue] of Object.entries(value)) {
-    const row = Number(rowKey)
-    if (!Number.isInteger(row) || typeof rowValue !== 'object' || rowValue === null) continue
-    for (const columnKey of Object.keys(rowValue)) {
-      const column = Number(columnKey)
-      if (!Number.isInteger(column)) continue
-      startRow = Math.min(startRow, row)
-      endRow = Math.max(endRow, row)
-      startColumn = Math.min(startColumn, column)
-      endColumn = Math.max(endColumn, column)
-    }
-  }
-  if (endRow < 0 || endColumn < 0) return null
-  return { startRow, endRow, startColumn, endColumn }
-}
-
-// Bounds the transient set-range payloads; the cell matrix and the journal
-// still hold the whole range.
-const SNAPSHOT_BATCH_CELLS = 200_000
-
-/// Journals every cell of a just-reordered (sorted) range straight from the
-/// model, so the save writes the on-screen result. Every size is journaled,
-/// or the save would write the range unsorted while the screen shows it sorted.
-export function journalRangeSnapshot(
-  runtime: UniverRuntime,
-  state: LazyWorkbookState,
-  sheetId: string,
-  range: IRange,
-  order?: Readonly<Record<number, number>>,
-): void {
-  const workbook = runtime.univerAPI.getActiveWorkbook()
-  const worksheet = workbook?.getSheetBySheetId(sheetId)
-  if (!workbook || !worksheet) return
-  const rows = range.endRow - range.startRow + 1
-  const columns = range.endColumn - range.startColumn + 1
-  if (rows <= 0 || columns <= 0) return
-  const cellDatas = worksheet
-    .getRange(range.startRow, range.startColumn, rows, columns)
-    .getCellDatas()
-  const styles = workbook.getWorkbook().getStyles()
-  // Reorder params map target row → source row; invert to find where the
-  // cell that used to sit at a row ended up, so its style can be compared.
-  const priorRowOf = new Map<number, number>()
-  for (const [target, source] of Object.entries(order ?? {})) {
-    priorRowOf.set(Number(source), Number(target))
-  }
-  const resolveSharedFormula = sharedFormulaResolverFor(runtime, sheetId)
-  const batchRows = Math.max(1, Math.floor(SNAPSHOT_BATCH_CELLS / columns))
-  for (let batchStart = 0; batchStart < rows; batchStart += batchRows) {
-    const batchEnd = Math.min(rows, batchStart + batchRows)
-    const resets: Record<number, Record<number, { s: null }>> = {}
-    const cellValue: Record<number, Record<number, unknown>> = {}
-    for (let rowOffset = batchStart; rowOffset < batchEnd; rowOffset += 1) {
-      const row = range.startRow + rowOffset
-      const rowValues: Record<number, unknown> = {}
-      for (let columnOffset = 0; columnOffset < columns; columnOffset += 1) {
-        const column = range.startColumn + columnOffset
-        const cell = cellDatas[rowOffset]?.[columnOffset]
-        // Interned style ids mean nothing to the file; the pool resolves them
-        // (and object styles) to the full style the sorted cell carries.
-        const style = cell?.s ? (styles.getStyleByCell(cell) ?? undefined) : undefined
-        const priorRow = order ? (priorRowOf.get(row) ?? row) : row
-        const priorCell = cellDatas[priorRow - range.startRow]?.[columnOffset]
-        // Without an order every cell counts as moved (move-range targets).
-        const styleMoved = order === undefined || !sameStyleRef(cell?.s, priorCell?.s)
-        const hasContent =
-          cell !== null &&
-          cell !== undefined &&
-          ('v' in cell ||
-            (typeof cell.f === 'string' && cell.f.length > 0) ||
-            (typeof cell.si === 'string' && cell.si.length > 0) ||
-            cell.p !== undefined ||
-            style !== undefined)
-        if (!hasContent) {
-          rowValues[column] = null
-          continue
-        }
-        // A moved cell replaces the target's formatting wholesale: reset
-        // first so the fill that used to live there does not linger.
-        if (styleMoved) (resets[row] ??= {})[column] = { s: null }
-        const styleOut = styleMoved
-          ? style
-          : typeof cell.s === 'object' && cell.s !== null
-            ? cell.s
-            : undefined
-        rowValues[column] = {
-          ...('v' in cell ? { v: cell.v } : {}),
-          ...(cell.t != null ? { t: cell.t } : {}),
-          ...(typeof cell.f === 'string' && cell.f.length > 0 ? { f: cell.f } : {}),
-          // shared-formula followers carry si without f; the journal's
-          // resolver materializes the real formula from the group master
-          ...(typeof cell.si === 'string' && cell.si.length > 0 ? { si: cell.si } : {}),
-          ...(cell.p !== undefined ? { p: cell.p } : {}),
-          ...(styleOut !== undefined ? { s: styleOut } : {}),
-        }
-      }
-      cellValue[row] = rowValues
-    }
-    recordSetRangeValues(state.editJournal, sheetId, resets)
-    recordSetRangeValues(state.editJournal, sheetId, cellValue, resolveSharedFormula)
-  }
-}
-
-function sameStyleRef(left: unknown, right: unknown): boolean {
-  if (left === right) return true
-  if (typeof left === 'object' && left !== null && typeof right === 'object' && right !== null) {
-    return JSON.stringify(left) === JSON.stringify(right)
-  }
-  return !left && !right
 }

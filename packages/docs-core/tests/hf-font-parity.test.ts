@@ -62,8 +62,7 @@ it('set_header_footer keeps the text after a symbol and refuses a locked line', 
   } as unknown as HfSectionState
   const store: HfStore = {
     state: () => state,
-    setEdits: (edits) => (state = { ...state, edits }),
-    setLinks: (links) => (state = { ...state, links }),
+    setStrips: ({ edits, links }) => (state = { ...state, edits, links }),
     variantOn: () => false,
     setVariant: () => {},
   }
@@ -199,8 +198,7 @@ it('set_header_footer writes a later section, links it to the previous one and s
   const flags = { first: false, even: true }
   const store: HfStore = {
     state: () => state,
-    setEdits: (edits) => (state = { ...state, edits }),
-    setLinks: (links) => (state = { ...state, links }),
+    setStrips: ({ edits, links }) => (state = { ...state, edits, links }),
     variantOn: (view) => flags[view],
     setVariant: (view, on) => (flags[view] = on),
   }
@@ -268,8 +266,7 @@ it("set_header_footer adds a picture line that text edits keep, and the first-pa
   }
   const store: HfStore = {
     state: () => state,
-    setEdits: (edits) => (state = { ...state, edits }),
-    setLinks: (links) => (state = { ...state, links }),
+    setStrips: ({ edits, links }) => (state = { ...state, edits, links }),
     variantOn: () => false,
     setVariant: () => {},
   }

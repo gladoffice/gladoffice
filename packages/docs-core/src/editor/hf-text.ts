@@ -10,6 +10,7 @@
 import {
   PAGE_MARK,
   TOTAL_PAGES_MARK,
+  withRunSides,
   type HeaderFooter,
   type HfImage,
   type HfParagraph,
@@ -17,6 +18,7 @@ import {
 } from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { writtenDate } from '@gladoffice/platform/region'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { eastAsianText } from './script-fonts'
 
 export const PAGE_TOKEN = '{PAGE}'
@@ -82,11 +84,15 @@ export const hfKeptPara = (p: HfParagraph): boolean =>
   hfPictureLine(p) ||
   (!!p.locked && p.runs.every((r) => !r.text))
 
+/** a text line as liveText (ai/doc-utils.ts) reads the body: without what is struck */
+const lineText = (p: HfParagraph): string =>
+  p.runs.map((r) => (r.del ? '' : (tokenOf(r) ?? r.text))).join('')
+
 /** editable text of the part: one line per text paragraph, field sentinels as tokens */
 export function hfEditText(value: HeaderFooter): string {
   return hfParasOf(value)
     .filter((p) => !hfKeptPara(p))
-    .map((p) => p.runs.map((r) => tokenOf(r) ?? r.text).join(''))
+    .map(lineText)
     .join('\n')
     .replaceAll(PAGE_MARK, PAGE_TOKEN)
     .replaceAll(TOTAL_PAGES_MARK, TOTAL_TOKEN)
@@ -181,17 +187,16 @@ export function applyHfText(
   const edited: HfParagraph[] = lines.map((line, i) => {
     const template = templates[Math.min(i, templates.length - 1)]
     // a line left as it was keeps every run's own formatting
-    if (
-      i < textParas.length &&
-      !format.align &&
-      !format.font &&
-      line === textParas[i]!.runs.map((r) => tokenOf(r) ?? r.text).join('')
-    )
+    if (i < textParas.length && !format.align && !format.font && line === lineText(textParas[i]!))
       return template
     const {
       instrField: _,
       image: _image,
       sym: _sym,
+      // new words are no part of another author's change
+      ins: _ins,
+      del: _del,
+      rPrChange: _rPrChange,
       ...first
     } = template.runs.find((r) => !r.image) ?? { text: '' }
     const style = { ...first, ...runStyle(format.font) }
@@ -200,11 +205,16 @@ export function applyHfText(
     const textAt = own.findIndex((r) => r.text)
     const before = own.filter((r, at) => r.image && at < textAt)
     const after = own.filter((r, at) => r.image && at >= textAt)
+    const written = line === '' ? [] : lineRuns(line, style, had, lang)
+    const words = written.filter((r) => r.instrField === undefined).map((r) => r.text)
+    const dir = firstStrongDir(words.join(''))
+    const bidi = dir ? dir === 'rtl' : !!template.bidi
     return {
       ...template,
       locked: undefined,
       ...(format.align ? { align: format.align } : {}),
-      runs: [...before, ...(line === '' ? [] : lineRuns(line, style, had, lang)), ...after],
+      ...(bidi === !!template.bidi ? {} : { bidi }),
+      runs: [...before, ...withRunSides(written, bidi), ...after],
     }
   })
   const nextParas: HfParagraph[] = []

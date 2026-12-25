@@ -5,7 +5,7 @@ use crate::native::{decode_frame, encode_frame};
 const GOLDEN: &str = include_str!("sheets_golden.json");
 /// The day the golden file was written, as a sheet's serial number: its TODAY() cell holds
 /// that day, while the native engine answers the day the test runs.
-const GOLDEN_DAY: f64 = 46366.0;
+const GOLDEN_DAY: f64 = 46381.0;
 
 /// A TODAY() cell: the golden file's day against a day near now (time zones apart).
 fn today_cell(native: &Value, wasm: &Value) -> bool {

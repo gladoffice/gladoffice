@@ -389,6 +389,24 @@ describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
     expect(readFileSync(appImage, 'utf8')).toBe(NEW)
   })
 
+  it('a refused AppImage leaves the cache too, and never takes the installed one’s place', async () => {
+    const { updates, updater, options, settled, status, file, appImage, old } = installed('install')
+    options.addon.updatesVerify = async (checked, signature) => {
+      // as updates.rs does with a file it refuses
+      rmSync(checked)
+      rmSync(signature)
+      throw new Error('not signed by our key')
+    }
+    await updates.check(true)
+    await settled()
+    expect(status()).toEqual({ state: 'failed' })
+    expect(updater.downloadUpdate).toHaveBeenCalledOnce()
+    expect(existsSync(file)).toBe(false)
+    updates.quitting()
+    expect(readFileSync(appImage, 'utf8')).toBe(old)
+    expect(updater.install).not.toHaveBeenCalled()
+  })
+
   it('an update that waited when the computer was shut down is not downloaded again, and its download goes once installed', async () => {
     const { updates, updater, options, settled, status, appImage, staged, old } =
       installed('install')

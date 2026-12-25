@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -13,6 +14,9 @@ import {
   type StreamedRefSheet,
 } from '../src/renderer/plan-operations'
 import { CLOSURE_MAX_CELLS, type LazyWorkbookState } from '../src/renderer/univer-state'
+import { useEngineParser } from './helpers/engine-parser'
+
+useEngineParser()
 
 /// Streaming-mode formula handling: written formulas stay LIVE — the apply
 /// path loads & pins their referenced file cells into the engine — within a
@@ -215,6 +219,7 @@ describe('proposeOperations: streaming-mode budget rejection (lazy workbook)', (
         visuals: [],
       },
       editJournal: {
+        ...createEditJournal(),
         cells: new Map(),
         structuralOps: new Map(),
         sheets: { added: new Set(['new1']), removed: new Set() },

@@ -105,7 +105,12 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
   with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
   Azeri text (the run's `w:lang`, else the document's, in text boxes and headers too) keeps
-  its own i and ı.
+  its own i and ı. A line is read as a whole, so a word or a sentence that crosses runs of
+  different formatting keeps its form (`reads a sentence across the runs it is in`). Notes,
+  comments and bookmarks stay, and Track Changes records it:
+  `keeps notes, comments, bookmarks and struck text, and with tracking can be rejected`
+  (`docx-track-ops.test.ts`). Slides and Design have no such command: their Uppercase button
+  is a style, `textTransform` in the design ops.
 - `insert_break {blockIndex, kind, afterText?}`: Layout › Breaks (page, column, text
   wrapping) and Shift+Enter (line) at the spot `insert_footnote` also uses, with the
   Track Changes recorder on for tracked runs.
@@ -191,6 +196,18 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply findReplace takes whole words and regular expressions`.
 
+- Numbered headings (2026-12-24). A heading that has its number from its style is a list item
+  in the editor's document (`docListItem`), as Word numbers it like one. Whoever asks whether a
+  block is a heading, and of which level, asks `headingLevelOf` (`editor/headings.ts`), which
+  knows the styles; no other code compares node types for it. So such a block is a heading in
+  the assistant's reads (`<h2>`, without its number, which comes from the style), in targets
+  (`nodeType: 'docHeading'` and `headingLevel` match it, `docListItem` does not; `withBlockIndexes`
+  resolves both), in `insertToc`, in `docs read` (`type: "heading"` with `level`, and `list`
+  besides) and in `docs check`. List ops leave it alone, as every heading, and a rewrite of the
+  block keeps its node, style and number. On the page it has `role="heading"` and `aria-level`,
+  by which the PDF finds its bookmarks.
+  Acceptance: `apps/docs/tests/numbered-headings.test.ts` and
+  `packages/cli/tests/docx-numbered-headings.test.ts`.
 - Lists (apply_ops, 2026-12-01; see List numbering below). Levels are 0-based (0 = the
   top level), as `docs read` shows `list.level`:
   - `setListLevel {target, level}`: Home › Change List Level and Tab / Shift+Tab on list
@@ -206,8 +223,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
     numbering (1, 1.1, 1.1.1), as Word's Define New Multilevel List with "Link level to
     style": level n of the new definition is linked to the style of heading level n + 1
     (`w:lvl/w:pStyle`, for the given levels only) and that style gets the list
-    (`w:numPr`, through `defineStyle`'s store), so every heading in that style is numbered,
-    later ones too. A definition a style links to is saved even when no list item uses it.
+    (`w:numPr`, through `defineStyle`'s store) and its outline level (`w:outlineLvl` n for
+    level n + 1), so every heading in that style is numbered, later ones too. A definition a
+    style links to is saved even when no list item uses it.
     There is one such list per set of heading styles: when a list is already linked to the
     Heading 1 style (the file's own heading numbering, or an earlier `defineList headings`),
     its levels are rewritten instead of a second list being made: all nine, the ones not
@@ -629,6 +647,9 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   measured on the document before and after, not kept as a list of ops:
   `an edit Track Changes cannot record says so`. When one call holds several ops, the
   answer names the ops concerned: `in one call, only the ops Track Changes cannot record are named`.
+- A tracked rewrite, insertion or replacement is a plain edit under Track Changes with the agent's
+  name, so it looks and settles as the same edit of a user (docs-word-fidelity.md, 10):
+  `that writes in an empty paragraph leaves nothing after Reject All`.
 - A tracked rewrite of a table (or another block marked as a whole) strikes the old block and
   adds the new one without the comments and tracked changes of the old, which stay with it; a
   block the same author's pending insertion added is replaced, not struck. A paragraph that
@@ -772,6 +793,10 @@ The parity recount (`../tmp/parity-recount/GAPS.md`) found two Docs dialogs with
 CLI or MCP route. Both close in docs-core; the app, `docs apply` and MCP `docs_apply` call
 the same code.
 
+- **Tracked changes** in a header or a note: struck words are no text to read, as in the body
+  (`struck words of a header and a note are no text to read, and an edit keeps the tracked changes`).
+  `set_header_footer` leaves a line that stays the same as it is, and refuses to rewrite one that
+  holds tracked changes; `accept_changes` or `reject_changes` with `all: true` settles them first.
 - **`set_header_footer`** takes, besides `text`, `align` (left, center, right: every text
   line) and `font` (`bold`, `italic`, `underline`, `fontSize` in points, `fontFamily`,
   `color` `#RRGGBB`: every run of the written lines). Besides `{PAGE}` and `{NUMPAGES}`,
@@ -783,7 +808,8 @@ the same code.
   (`a page number taken out of the footer text is gone after the save`, CLI).
 - **Sections** (2026-12-09, second step). `set_header_footer` takes `section` (0-based,
   as `set_page_setup`); without it a header goes to the first section and a footer to the
-  last, as before. An edit on a linked section writes the part it shows, as Word does.
+  last, as before. An edit on a linked section writes the part it shows, as Word does; when no
+  section before it has one, the first section's.
   `linkToPrevious` (sections after the first) switches Word's Link to Previous: on drops
   the section's own part, off copies the inherited one into an own part; `text` is then
   optional. Unlinking, from the agent or the app's Link to Previous button, copies the
@@ -817,6 +843,24 @@ already has its own part changes nothing`; all three in
   from the last section's first-page flag, the one `off` and the save switch, as Word's
   Header & Footer tab shows the current section's (not the first flag anywhere in the
   document; `hf-sections.ts` `trailingTitlePg`).
+  The part before a new section break shows the header and footer of the part after it, as both
+  were one section (`hf-sections.ts`, `homeOf`), and an edit of either is kept with the section
+  that stays, so it outlives the break. The save writes what Word writes: the first part names
+  the header, the next is linked to it, and an untouched header part keeps its bytes. Link to
+  Previous off tells the two parts apart: the break then holds the header of the part before it
+  (`cut.strips`), so it goes with the break when that is moved or deleted; on again, the part
+  after takes the header of the part before. Tests:
+  `apps/docs/tests/section-break-header.test.ts`
+  (`a header typed before or after the break was made is in both parts and in the file`,
+  `a break in a relinked section brings no old header back`,
+  `the header typed in a new document stays when the break is deleted`,
+  `an untouched header part keeps its bytes when its section is cut`,
+  `a watermark set beside a new break stands in both parts`,
+  `Link to Previous off after a new break keeps both headers and later typing changes one`,
+  `Link to Previous on again takes the header of the part before, in one Undo step`,
+  `a break with its own header takes it along when moved`,
+  `headers, links and page setup are the same after save and reopen`) and, for the CLI,
+  `a batch inserts a break and sets a different header on each side`.
 - **Pictures** (2026-12-09, third step). `set_header_footer` takes `image` (an http(s) or
   data: URL in the app; also a local path in `docs apply`): the picture is added as its
   own line at the end of the strip (`align` places it), scaled to at most 48 pt high

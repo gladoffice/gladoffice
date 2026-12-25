@@ -88,7 +88,7 @@ export function shrinkToFitFontSize(
 /// or differently-aligned cell. Excel centers the anchor text across that
 /// run without merging; single-cell runs are omitted.
 export function centerContinuousRunEnds(
-  cells: WorkbookRangeResult['cells'],
+  cells: readonly WorkbookRangeResult['cells'][number][],
   range: IRange,
   styles: readonly WorkbookCellStyle[],
 ): Map<number, Map<number, number>> {
@@ -249,6 +249,8 @@ export function constantCell(
   style?: WorkbookCellStyle,
 ): ICellData {
   const text = value ?? ''
+  // without a type the grid makes a number in a cell with the format Text a text
+  if (typeof text === 'number') return { v: text, t: CellValueType.NUMBER }
   if (typeof text !== 'string') return { v: text }
   // The document path keeps manual lines and supports justification. Without wrap Excel joins
   // the lines only visually, as Univer draws a plain value (multiline-text.ts).

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { mathTokensOf, parseDocx, patchFieldParagraphXml, patchMathTokens } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
@@ -28,7 +30,10 @@ describe('protected visible-text patching', () => {
     expect(patched).toContain('<w:instrText xml:space="preserve"> TOC \\o "1-3" \\h </w:instrText>')
     expect(patched).toContain('<w:instrText> PAGEREF _Toc1 \\h </w:instrText>')
     expect(patched).toContain('<w:rPr><w:b/></w:rPr>')
-    expect(patched).toContain('&amp; chapter')
+    // each letter that stays keeps its own run
+    expect(patched).toContain(
+      '<w:t xml:space="preserve">Updated &amp; </w:t></w:r><w:r><w:t>chapter<',
+    )
 
     const parsed = await parseDocx(await buildDocx({ bodyXml: patched }))
     expect(parsed.blocks[0].fieldDisplay?.left).toBe('Updated & chapter')

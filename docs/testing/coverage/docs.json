@@ -3130,7 +3130,8 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/Insert.svelte:843",
       "tests": [
-        "apps/docs/tests/svelte-insert.test.ts › removes page fields while retaining header and footer text",
+        "apps/docs/tests/svelte-insert.test.ts › routes fields headers and comments with live permissions",
+        "apps/docs/tests/hf-at-caret.test.ts › a page number goes above what the header of the caret's section holds, in its section only",
         "e2e/web/docs-insert.spec.ts › Docs Insert removes page numbers without removing header and footer text"
       ],
       "status": "covered"

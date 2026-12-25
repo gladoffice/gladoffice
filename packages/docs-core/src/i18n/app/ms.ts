@@ -56,8 +56,6 @@ export const ms = {
   appNewFailed: 'Gagal membuat dokumen: {error}',
   appSaveFailed: 'Gagal menyimpan: {error}',
   appSectionBreakInserted: 'Pemisah seksyen disisipkan ({type})',
-  appSectionBreakPending:
-    'Pemisah seksyen disisipkan; seksyen baharu berkuat kuasa selepas disimpan',
   appBreakNextPage: 'Halaman Berikutnya',
   appBreakContinuous: 'Berterusan',
   appBreakEvenPage: 'Halaman Genap',

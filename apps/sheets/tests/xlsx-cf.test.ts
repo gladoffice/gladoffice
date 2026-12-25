@@ -26,6 +26,8 @@ class FakeDxfs {
 
 const range = { startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 }
 
+const BARE = SHEET.replace(/<conditionalFormatting.*<\/conditionalFormatting>/, '')
+
 describe('applyCfRules', () => {
   it('appends after the existing sections with a free priority', () => {
     const dxfs = new FakeDxfs()
@@ -45,7 +47,6 @@ describe('applyCfRules', () => {
         },
       ],
       dxfs,
-      { append: true },
     )
     expect(xml).toContain('type="cellIs" dxfId="0" priority="1" operator="lessThan"')
     expect(xml.match(/<conditionalFormatting\b/g)).toHaveLength(2)
@@ -54,44 +55,11 @@ describe('applyCfRules', () => {
     expect(xml.indexOf('</conditionalFormatting><pageMargins')).toBeGreaterThan(0)
   })
 
-  it('replaces every existing section with the snapshot', () => {
-    const dxfs = new FakeDxfs()
-    const xml = applyCfRules(
-      SHEET,
-      [
-        {
-          ranges: [range],
-          stopIfTrue: false,
-          rule: {
-            type: 'highlightCell',
-            subType: 'number',
-            operator: 'greaterThan',
-            value: 5,
-            style: { bg: { rgb: '#FFF2CC' } },
-          },
-        },
-      ],
-      dxfs,
-    )
-    expect(xml).not.toContain('operator="lessThan"')
-    expect(xml).toContain(
-      '<conditionalFormatting sqref="A1:A5"><cfRule type="cellIs" dxfId="0" priority="1" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting><pageMargins',
-    )
-    expect(dxfs.entries[0]).toBe(
-      '<dxf><fill><patternFill><bgColor rgb="FFFFF2CC"/></patternFill></fill></dxf>',
-    )
-  })
-
-  it('removes all sections when the snapshot is empty', () => {
-    const xml = applyCfRules(SHEET, [], new FakeDxfs())
-    expect(xml).not.toContain('conditionalFormatting')
-  })
-
   it('serializes text, dedup, rank, average, and expression rules', () => {
     const dxfs = new FakeDxfs()
     const style = { cl: { rgb: '#C00000' }, bl: 1 }
     const xml = applyCfRules(
-      SHEET,
+      BARE,
       [
         {
           ranges: [range],
@@ -330,136 +298,6 @@ describe('applyCfRules', () => {
         new FakeDxfs(),
       ),
     ).toThrow(/Date-occurring/)
-  })
-})
-
-const X14_EXT =
-  '<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}"' +
-  ' xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">' +
-  '<x14:conditionalFormattings>' +
-  '<x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main">' +
-  '<x14:cfRule type="iconSet" priority="1" id="{X14-A}"><x14:iconSet iconSet="3Stars"/></x14:cfRule>' +
-  '<x14:cfRule type="iconSet" priority="3" id="{X14-B}"><x14:iconSet iconSet="5Boxes"/></x14:cfRule>' +
-  '<xm:sqref>B1:B5</xm:sqref>' +
-  '</x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>'
-
-const LINKED_BAR =
-  '<conditionalFormatting sqref="C1:C5">' +
-  '<cfRule type="dataBar" priority="2">' +
-  '<dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar>' +
-  '<extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}"' +
-  ' xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">' +
-  '<x14:id>{DATA-BAR-GUID}</x14:id></ext></extLst>' +
-  '</cfRule></conditionalFormatting>'
-
-const X14_SHEET = SHEET.replace('</worksheet>', `${X14_EXT}</worksheet>`)
-const barRange = { startRow: 0, endRow: 4, startColumn: 2, endColumn: 2 }
-const barRule = {
-  ranges: [barRange],
-  stopIfTrue: false,
-  rule: {
-    type: 'dataBar',
-    config: { min: { type: 'min' }, max: { type: 'max' }, positiveColor: '#638EC6' },
-  },
-}
-const highlight = (ranges: (typeof range)[]) => ({
-  ranges,
-  stopIfTrue: false,
-  rule: {
-    type: 'highlightCell',
-    subType: 'number',
-    operator: 'greaterThan',
-    value: 5,
-    style: { bg: { rgb: '#FFF2CC' } },
-  },
-})
-
-describe('applyCfRules with x14 extensions', () => {
-  it('edits plain rules and keeps the x14 extLst byte-identical', () => {
-    const xml = applyCfRules(X14_SHEET, [highlight([range])], new FakeDxfs())
-    expect(xml).toContain(X14_EXT)
-    expect(xml).not.toContain('operator="lessThan"')
-    expect(xml).toContain('<cfRule type="cellIs" dxfId="0" priority="4" operator="greaterThan">')
-    const removedAll = applyCfRules(X14_SHEET, [], new FakeDxfs())
-    expect(removedAll).toContain(X14_EXT)
-    expect(removedAll).not.toContain('<conditionalFormatting ')
-  })
-
-  it('assigns priorities around the values x14 rules occupy', () => {
-    const xml = applyCfRules(
-      X14_SHEET,
-      [highlight([range]), highlight([{ ...range, startColumn: 3, endColumn: 3 }])],
-      new FakeDxfs(),
-    )
-    expect(xml).toContain('priority="4" operator="greaterThan"')
-    expect(xml).toContain('priority="5" operator="greaterThan"')
-    expect(xml).not.toMatch(/<cfRule type="cellIs"[^>]* priority="[123]"/)
-  })
-
-  it('passes an unchanged x14-linked data bar through verbatim and avoids its priority', () => {
-    const sheet = X14_SHEET.replace('<pageMargins', `${LINKED_BAR}<pageMargins`)
-    const dxfs = new FakeDxfs()
-    const xml = applyCfRules(sheet, [barRule, highlight([range])], dxfs)
-    expect(xml).toContain(LINKED_BAR)
-    expect(xml).toContain(X14_EXT)
-    // 1 and 3 are x14, 2 is the preserved bar — the new rule gets 4.
-    expect(xml).toContain('<cfRule type="cellIs" dxfId="0" priority="4" operator="greaterThan">')
-    expect(xml.split('<conditionalFormatting sqref="C1:C5">')).toHaveLength(2)
-  })
-
-  it('rejects modifying or retyping the x14-linked data bar rule', () => {
-    const sheet = X14_SHEET.replace('<pageMargins', `${LINKED_BAR}<pageMargins`)
-    const recolored = {
-      ...barRule,
-      rule: { ...barRule.rule, config: { ...barRule.rule.config, positiveColor: '#FF0000' } },
-    }
-    expect(() => applyCfRules(sheet, [recolored], new FakeDxfs())).toThrow(
-      /data-bar extension format/,
-    )
-    expect(() => applyCfRules(sheet, [highlight([barRange])], new FakeDxfs())).toThrow(
-      /data-bar extension format/,
-    )
-  })
-
-  it('allows deleting the x14-linked data bar and keeps unrelated x14', () => {
-    const sheet = X14_SHEET.replace('<pageMargins', `${LINKED_BAR}<pageMargins`)
-    // A snapshot that no longer carries C1:C5 has deleted the bar: the base
-    // block goes, the unrelated x14 icon-set extension stays verbatim.
-    const cleared = applyCfRules(sheet, [], new FakeDxfs())
-    expect(cleared).not.toContain(LINKED_BAR)
-    expect(cleared).not.toContain('sqref="C1:C5"')
-    expect(cleared).toContain(X14_EXT)
-    const replaced = applyCfRules(sheet, [highlight([range])], new FakeDxfs())
-    expect(replaced).not.toContain(LINKED_BAR)
-    expect(replaced).toContain(X14_EXT)
-    expect(replaced).toContain('operator="greaterThan"')
-  })
-
-  it('removes the twin when a linked bar is deleted (issue #2510)', () => {
-    const twin =
-      '<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}"' +
-      ' xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">' +
-      '<x14:conditionalFormattings><x14:conditionalFormatting' +
-      ' xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main">' +
-      '<x14:cfRule type="dataBar" id="{DATA-BAR-GUID}"><x14:dataBar minLength="0" maxLength="100">' +
-      '<x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/></x14:dataBar></x14:cfRule>' +
-      '<xm:sqref>C1:C5</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>'
-    const linkedSheet =
-      '<worksheet><sheetData/>' + LINKED_BAR + '<pageMargins left="0.7"/>' + twin + '</worksheet>'
-    const cleared = applyCfRules(linkedSheet, [], new FakeDxfs())
-    expect(cleared).not.toContain(LINKED_BAR)
-    expect(cleared).not.toContain('{DATA-BAR-GUID}')
-    expect(cleared).not.toContain('78C0D931')
-    expect(cleared).not.toContain('<extLst')
-    expect(cleared).toContain('<sheetData/>')
-  })
-
-  it('appends new dxfs without disturbing entries x14 rules may reference', () => {
-    const dxfs = new FakeDxfs()
-    dxfs.entries.push('<dxf><font><b/></font></dxf>', '<dxf><fill/></dxf>')
-    const xml = applyCfRules(X14_SHEET, [highlight([range])], dxfs)
-    expect(dxfs.entries.slice(0, 2)).toEqual(['<dxf><font><b/></font></dxf>', '<dxf><fill/></dxf>'])
-    expect(xml).toContain('dxfId="2"')
   })
 })
 
