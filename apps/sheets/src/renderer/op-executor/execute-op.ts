@@ -26,6 +26,7 @@ import {
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { sheetProtectionWish } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import { removeDuplicateRows } from '../remove-duplicates'
+import { heldNotice } from '../univer-sync/recalc'
 import { applyOutline, insertSubtotals } from '../data-tools-actions'
 import { setWorkbookStructureLock, setAllowEditRanges } from '../protection-actions'
 import { applyWorkbookTheme } from '../workbook-theme'
@@ -491,6 +492,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     await executeCopyRange(op, run)
     return
   } else if (op.op === 'convert_to_values') {
+    const held = heldNotice(runtime, state, { sheetId: op.sheetId, range: parseRange(op.range) })
+    if (held) notices.push(`convert_to_values ${op.range}: ${held}`)
     await executeConvertToValues(op, run)
     return
   } else if (op.op === 'find_replace') {
@@ -645,6 +648,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       `subtotal ${op.range}: ${result.groups} group total row(s) and a Grand Total row inserted`,
     )
   } else if (op.op === 'remove_duplicates') {
+    const held = heldNotice(runtime, state, { sheetId: op.sheetId, range: parseRange(op.range) })
+    if (held) notices.push(`remove_duplicates ${op.range}: ${held}`)
     // The ribbon's Remove Duplicates core (remove-duplicates.ts).
     const removed = removeDuplicateRows(
       sheetById(op.sheetId),

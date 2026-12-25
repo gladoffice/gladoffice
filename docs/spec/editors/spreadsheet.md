@@ -3455,8 +3455,8 @@ saves its drawing and undoes`;
     that was parsed before computes another value.
   - Every formula is read and run in a guard of its own (`formula-guard.ts`): Univer ends the
     calculation of the whole workbook at the first one that throws. A formula of the file that
-    throws, or is too deep for the browser's stack, is held to its value until the engine gets
-    through it; one typed here, or without a value, is `#VALUE!` on the screen and has no value in
+    throws, or is too deep for the browser's stack, is held to the value the file has for it,
+    also when it was computed here before, until the engine gets through it; one typed here, or without a value, is `#VALUE!` on the screen and has no value in
     the file.
   - Defined names are computed (`=B2*TaxRate`), by what they stand for: a name is held only if its
     definition is, or if Univer cannot have it: a name several sheets define for themselves, a
@@ -3480,7 +3480,9 @@ saves its drawing and undoes`;
     we have no other, and the saved file asks Excel to calculate everything when it opens it
     (`fullCalcOnLoad`). After the first edit of a workbook with such values the status bar says
     so once, with the places of the first ten (`appHeldValues`), and again when one more is held
-    because it threw.
+    because it threw. Sort, Remove Duplicates and the assistant's Convert to Values take such
+    values as they are; after an edit the status bar, or the answer to the assistant, names those
+    in the range (`apps/sheets/tests/held-range-ops.test.ts`).
   - A save sends where the held cells stand, and they keep their `<v>`; an array keeps its
     `ref` and its results. With a value written among them it does not: Excel finds such an
     array blocked, and would take the written value for one of its results. In a workbook too
@@ -3513,6 +3515,7 @@ saves its drawing and undoes`;
     `leaves a held formula its value, and a held array its results and extent`;
     (`apps/sheets/tests/formula-gate-live.test.ts`, `a formula that throws`)
     `stops no other: held to the value of the file, or an error without one`,
+    `has the value of the file again, also after it was computed here`,
     `is one too deep for the stack`;
     (the same file)
     `LET and LAMBDA are right at every step, from the file and typed`,

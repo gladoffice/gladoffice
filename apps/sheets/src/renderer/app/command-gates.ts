@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { RefObject, Dispatch, SetStateAction } from 'react'
 import { workbookStructureLocked } from '../univer-sync'
+import { heldNotice } from '../univer-sync/recalc'
 import {
   journalSuppression,
   isWholeInGrid,
@@ -228,6 +229,10 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         const locale = runtime.univer.__getInjector().get(LocaleService)
         setMessage(locale.t('sheets-sort-ui.error.formula-array'))
         return
+      }
+      if (event.id === 'sheet.command.sort-range' && subUnitId !== undefined && range) {
+        const held = heldNotice(runtime, state, { sheetId: subUnitId, range })
+        if (held) setMessage(held)
       }
       const pivotRefusal = pivotMoveRefusal(state, subUnitId ?? '', event.id)
       if (pivotRefusal) {
