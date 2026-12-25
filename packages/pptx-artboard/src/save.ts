@@ -434,7 +434,7 @@ export async function savePptxOnto(
       const own = map[id] ?? children[id]
       return Array.isArray(own) ? own : (groups.get(id)?.flatMap((c) => shapesOf(c.id)) ?? [])
     }
-    const spidOf = (id: string) => shapesOf(id)[0]
+    const spidOf = (id: string) => (map[id] === 'decoration' ? null : shapesOf(id)[0])
     const animationsChanged =
       !same(page.camera, old.camera) ||
       // a sequence went with its object: its effects are plain click steps now

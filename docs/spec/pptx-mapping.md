@@ -537,7 +537,11 @@ The play order follows the main sequence:
 sequence does, each effect with trigger `click` and `clickOn`, the object's element
 ([editors/design-slide-tools.md](editors/design-slide-tools.md), Effects started by a click on an
 object). A slide's timing written again writes them from the model, one sequence per object, after
-the main one; an object written as several shapes, a group in a group too, is clicked on its first. Two kinds are not
+the main one; an object written as several shapes, a group in a group too, is clicked on its first.
+PowerPoint starts no effect of a slide by a click on a shape of its master: the derived master never
+takes such an object (editors/design-editing.md), and where the deck's own master draws it, its
+effects are plain click steps and the notice has the animation effect `trigger` (`the same button on
+every slide keeps its effects, and one the master draws is named`). Two kinds are not
 imported and are kept in the file: the sequence PowerPoint writes for every clip, a click
 on the clip that plays or pauses it, which the clip's own player does; and one that starts
 otherwise (a bookmark in a clip), on an object the import skipped, or with an effect that would be
