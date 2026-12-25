@@ -133,8 +133,19 @@ class MemoryDirectory implements PackageDirectory {
   }
 }
 
+/** `dir` with `step` run before each change, which it may hold or refuse */
+const eachChange = (dir: PackageDirectory, step: () => Promise<void>): PackageDirectory => ({
+  name: dir.name,
+  list: (limit) => dir.list(limit),
+  read: (name, max) => dir.read(name, max),
+  size: (name) => dir.size!(name),
+  write: async (name, bytes) => (await step(), dir.write(name, bytes)),
+  remove: async (name, kind) => (await step(), dir.remove(name, kind)),
+  directory: async (name, create) => eachChange(await dir.directory(name, create), step),
+})
+
 const MIB = 1024 ** 2
-const GLAD = 'application/vnd.gladoffice.design+zip'
+const GLAD= 'application/vnd.gladoffice.design+zip'
 /** a medium's name part: 16 hex digits */
 const HASH = '0123456789abcdef'
 
@@ -631,11 +642,14 @@ describe('package folders', () => {
   })
 
   describe('a save the computer went off in', () => {
-    // lists only its pages in document.json, and refuses a page not listed, as a design does
+    // lists only its pages in document.json, and refuses a page not listed or not there, as a
+    // design does
     const format: PackageFormat = {
       listedEntries: async ({ names, read }) => {
+        if (!names.includes('document.json')) return null
         const listed = strFromU8(await read('document.json')).split(' ')
-        return names.some((name) => name.startsWith('pages/') && !listed.includes(name))
+        return names.some((name) => name.startsWith('pages/') && !listed.includes(name)) ||
+          listed.some((name) => !names.includes(name))
           ? null
           : new Set(['mimetype', 'document.json', ...listed])
       },
@@ -717,6 +731,37 @@ describe('package folders', () => {
       }
     })
 
+    it('at any step, twice even, with a page deleted, changed and new, never blocks a later save', async () => {
+      let now = Date.now()
+      vi.spyOn(Date, 'now').mockImplementation(() => now)
+      const version = (text: string, ...names: string[]) => {
+        const all = pages(...names)
+        all.set('pages/a.json', strToU8(text))
+        return all
+      }
+      const stopping = async (dir: PackageDirectory, next: Map<string, Uint8Array>, at: number) => {
+        let changes = 0
+        const off = eachChange(dir, async () => {
+          if (changes++ >= at) throw new Error('off')
+        })
+        await writePackageFolder(off, next, undefined, format).catch(() => {})
+        now += 11 * 60_000
+        return changes > at
+      }
+      for (let i = 0, more = true; more; i++)
+        for (let j = 0, inner = true; inner; j++)
+          for (const last of [version('3', 'a', 'b'), version('3', 'a', 'd')]) {
+            const dir = new MemoryDirectory()
+            await writePackageFolder(dir, version('0', 'a', 'b'), undefined, format)
+            more = await stopping(dir, version('1', 'a', 'c'), i)
+            inner = await stopping(dir, version('2', 'a', 'd'), j)
+            await writePackageFolder(dir, last, undefined, format).catch((error: Error) => {
+              throw new Error(`off at ${i}, then ${j}: ${error.message}`)
+            })
+            expect(await readPackageFolder(dir), `off at ${i}, then ${j}`).toEqual(last)
+          }
+    })
+
     it('never counts a file as its own that someone changed or put there', async () => {
       const { dir, inner } = await stopped()
       await inner.write('b.json', strToU8('mine'))
@@ -771,16 +816,7 @@ describe('package folders', () => {
         reached()
         await gate
       }
-      const wrap = (inner: PackageDirectory): PackageDirectory => ({
-        name: inner.name,
-        list: (limit) => inner.list(limit),
-        read: (name, max) => inner.read(name, max),
-        size: (name) => inner.size!(name),
-        write: async (name, bytes) => (await step(), inner.write(name, bytes)),
-        remove: async (name, kind) => (await step(), inner.remove(name, kind)),
-        directory: async (name, create) => wrap(await inner.directory(name, create)),
-      })
-      return { dir: wrap(dir), there, go, reachedAll: () => changes > at }
+      return { dir: eachChange(dir, step), there, go, reachedAll: () => changes > at }
     }
     let refused = 0
     for (const [first, second] of [

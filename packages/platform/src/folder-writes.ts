@@ -22,17 +22,20 @@ const isMedium = (path: string) => path.startsWith('media/')
 /** a copy a save writes beside a file it replaces: a dot-file, so no reader lists it */
 export const STAGED_COPY = '.gladoffice-save-'
 
-/** what a running save writes under plain names, `<sha256> <path>` a line, and last the time it was
- * written, anew each minute; gone once the save ends */
+/** what a running save changes under plain names, a line each in its order: a new file
+ * `<sha256> <path>`, a replaced one `<sha256>=<path>`, one it removes `<sha256>-<path>`; and last
+ * the time it was written, anew each minute; gone once the save ends */
 export const SAVE_NOTE = '.gladoffice-save'
 const RENEWED = 60_000
 /** a note no older is a running save's: its files are not touched. Ten times `RENEWED`, as one
  * large file on a slow drive holds up the next note */
 const STOPPED = 10 * RENEWED
 
-/** What a save that stopped left: the files its old note names that still hold the bytes it wrote. */
+/** What saves that stopped left: the files their old note names that still hold the bytes it gives,
+ * and those of them the manifest there does not list. */
 export interface StoppedSave {
   left: ReadonlySet<string>
+  unlisted: ReadonlySet<string>
   note: string
 }
 
@@ -47,28 +50,51 @@ export async function stoppedSave(
   const quietly = (path: string) => read(path).catch(() => undefined)
   const bytes = await quietly(SAVE_NOTE)
   const note = bytes ? new TextDecoder().decode(bytes) : ''
-  const lines = new Set(note.split('\n').filter(Boolean))
-  const written = Number([...lines].at(-1))
-  const old = Date.now() - written > STOPPED
-  const noted = new Set(old ? [...lines].map((line) => line.slice(65)) : [])
+  const lines = note.split('\n').filter(Boolean)
+  const old = Date.now() - Number(lines.at(-1)) > STOPPED
+  const entries = (old ? lines : []).map((line) => ({
+    sha: line.slice(0, 64),
+    kind: line[64],
+    path: line.slice(65),
+  }))
+  const noted = new Set(entries.map(({ path }) => path))
+  const known = new Set(entries.map(({ sha, path }) => sha + path))
   const left = new Set<string>()
+  const manifests = new Set<string>()
   for (const path of names) {
     if (!noted.has(path)) continue
     const now = await quietly(path)
-    if (now && (!now.length || lines.has(`${sha256Hex(now)} ${path}`))) left.add(path)
+    const key = now && sha256Hex(now) + path
+    if (key === undefined || (now!.length && !known.has(key))) continue
+    left.add(path)
+    if (MANIFESTS.includes(path)) manifests.add(key)
   }
-  return { left, note }
+  // one save after the other: until its manifest is there its new files are unlisted; after it,
+  // only what it had still to remove
+  const unlisted = new Set<string>()
+  let landed = false
+  for (const { sha, kind, path } of entries) {
+    if (!path) landed = false
+    else if (manifests.has(sha + path)) {
+      landed = true
+      unlisted.clear()
+    } else if (left.has(path) && (kind === ' ' || (kind === '-' && landed))) unlisted.add(path)
+  }
+  return { left, unlisted, note }
 }
 
 /** What the previous manifest lists; an unlisted page a stopped save left can keep its reader from it. */
 export const listedDespite = async (
-  left: ReadonlySet<string>,
+  unlisted: ReadonlySet<string>,
   format: PackageFormat,
   listing: PackageListing,
 ): Promise<ReadonlySet<string> | null> =>
   (await format.listedEntries(listing)) ??
-  (left.size
-    ? format.listedEntries({ ...listing, names: listing.names.filter((name) => !left.has(name)) })
+  (unlisted.size
+    ? format.listedEntries({
+        ...listing,
+        names: listing.names.filter((name) => !unlisted.has(name)),
+      })
     : null)
 
 export interface FolderWrite {
@@ -135,8 +161,16 @@ export async function writeAll(
       if (!isGone(error as object)) throw error
     }
   const plain = writes.filter(({ path }) => !HASH_NAMED.test(path))
-  const noted = before !== '' || plain.some((w) => w.fresh)
-  const lines = noted ? plain.map(({ path, bytes }) => `${sha256Hex(bytes)} ${path}\n`) : []
+  const going = removals.filter((path) => old.has(path) && !HASH_NAMED.test(path))
+  const noted = before !== '' || going.length > 0 || plain.some((w) => w.fresh)
+  const line = (path: string, kind: string, bytes: Uint8Array) =>
+    `${sha256Hex(bytes)}${kind}${path}\n`
+  const lines = noted
+    ? [
+        ...plain.map(({ path, bytes, fresh }) => line(path, fresh ? ' ' : '=', bytes)),
+        ...going.map((path) => line(path, '-', old.get(path)!)),
+      ]
+    : []
   const created: string[] = []
   /** noted before each change: a network drive can make one and still report a failure */
   const touched: string[] = []

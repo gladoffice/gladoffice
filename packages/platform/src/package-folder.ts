@@ -386,14 +386,14 @@ async function previousOwner(
   listing: PackageListing,
   mimetype: string | undefined,
   format: PackageFormat | undefined,
-  left: ReadonlySet<string>,
+  unlisted: ReadonlySet<string>,
 ): Promise<(path: string) => boolean> {
   const none = () => false
   if (!format || !mimetype || !listing.names.includes('mimetype')) return none
   try {
     const own = await listing.read('mimetype')
     if (own.length > MIMETYPE_MAX || new TextDecoder().decode(own).trim() !== mimetype) return none
-    const listed = await saving.listedDespite(left, format, listing)
+    const listed = await saving.listedDespite(unlisted, format, listing)
     return listed ? (path) => listed.has(path) : none
   } catch (error) {
     if (error instanceof PackageOverLimits) return none
@@ -521,8 +521,8 @@ async function planWrite(
     return readListed(path)
   }
   const names = [...listed.keys()]
-  const { left, note } = await saving.stoppedSave(names, readListed)
-  let owns = await previousOwner({ names, read, size }, mimetype, format, left)
+  const { left, unlisted, note } = await saving.stoppedSave(names, readListed)
+  let owns = await previousOwner({ names, read, size }, mimetype, format, unlisted)
   const owned = names.filter(owns)
   let held = 0
   let readable = entryCount(owned) <= limits.count

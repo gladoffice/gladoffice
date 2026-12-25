@@ -125,13 +125,18 @@ that holds them already counts as written; any other is refused`, both writers).
     app's notice names that file, not one of the package's own, and says to save under another
     name or to move it out of the folder; nothing removes it unasked (`a file an interrupted save
 left is named, with what to do about it`, `packages/platform/tests/package-folder.test.ts`) (`a save run again after one that stopped without a note is refused over what it wrote`, `unpack run again after a save that stopped is refused: save under another name`).
-    Before its first new file such a save writes a note, `.gladoffice-save`, and removes it when
-    it ends, also when it fails: a line `<sha256> <path>` for each text it writes, then the time,
-    written anew each minute. For ten minutes from that time the save may still run (another
+    Before its first change a save with a new text or one to remove writes a note,
+    `.gladoffice-save`, and removes it when it ends, also when it fails: a line for each text in
+    the order they change, `<sha256> <path>` a new one, `<sha256>=<path>` a replaced one, and
+    `<sha256>-<path>` with the bytes of one it removes; then the time, written anew each minute. For ten minutes from that time the save may still run (another
     window, the CLI), so its files refuse any other save as above; after that a later save
     counts a file the note names as the package's own, only while it holds exactly those bytes
     (or none yet), so it is written over or removed as any owned file; one that someone put or
-    changed there is theirs and refuses the save as above (`a save the computer went off in`,
+    changed there is theirs and refuses the save as above. The note also says which of them the
+    manifest there does not list, so its reader can be asked without them: the new files as long
+    as that save's manifest is not there, and after it the files it had still to remove (`a save
+the computer went off in`, `at any step, twice even, with a page deleted, changed and new, never
+blocks a later save`,
     `a save run again after one that stopped goes through by its note, never over a changed
 file`, `two saves at once, stopped at every step of both, never leave a manifest whose files are
 missing`). An audio project's folder has its own writer and no note.

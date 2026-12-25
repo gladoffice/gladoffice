@@ -642,12 +642,12 @@ export async function writePackageFolder(
     return data
   }
   assertNoLink(root, SAVE_NOTE)
-  const { left, note } = await stoppedSave(listing.files, async (name) =>
+  const { left, unlisted, note } = await stoppedSave(listing.files, async (name) =>
     name === SAVE_NOTE ? readEntry(root, at(name), limits.maxPartBytes).data : read(name),
   )
   let listed: ReadonlySet<string> | null = null
   try {
-    if (format) listed = await listedDespite(left, format, formatListing(listing, read))
+    if (format) listed = await listedDespite(unlisted, format, formatListing(listing, read))
   } catch (error) {
     // over its limits by the listed sizes: it owns nothing (below)
     if (!(error instanceof PackageOverLimits)) throw error
