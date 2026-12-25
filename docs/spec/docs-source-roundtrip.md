@@ -555,7 +555,12 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `reaches a paragraph restyled in the same session`
 - **Bookmarks and comment ends stay in a join.** A paragraph joined to the one before keeps the
   bookmarks and comment ends of both, as Word, so that a cross-reference to it still leads there;
-  deleted whole, or empty, it takes its own along (`apps/docs/tests/bookmark-join.test.ts`)
+  deleted whole, or empty, it takes its own along (`apps/docs/tests/bookmark-join.test.ts`).
+  In Word a bookmark is a position in the text; the editor knows only its paragraph. So after a
+  join, Enter leaves all of them with one half, and a cross-reference to the second leads to the
+  first; Undo sets them apart. Each is written once. A bookmark that starts in one paragraph and
+  ends in another still loses its end when the paragraph where it ends is joined
+  - `keep each bookmark exactly once in any order of joins, splits, Undo and Redo`
   - `keep the bookmarks of both, by Backspace, Delete or a deleted selection`
   - `leave a bookmark with the part of its text that a drag takes elsewhere`
 - **Fields and comment ranges stay** (owner decision, 2026-12-08; the round trip found them
