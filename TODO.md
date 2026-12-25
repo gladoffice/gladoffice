@@ -98,6 +98,10 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Findings of the audits and reviews of 24 December 2026 that were still open on alpha/int-1224 when they were entered: small faults and known limits, checked against the code. Several are being worked on already (SVG, Music, Design, the Excel engine). The owner decides which of them the Alpha waits for.
   - Docs
     - [ ] Files with the old tracked-table wrapper keep it until the table is edited
+    - [ ] A copied table with tracked rows two levels deep can be saved without them after Accept All
+    - [ ] A table copied before Accept All or Reject All and pasted afterwards keeps its marks, though all changes are reported as settled
+    - [ ] Text typed in a nested table inside a cell merged by `hMerge` is not saved
+    - [ ] A row written again beside a text box loses the box (VML and DrawingML)
     - [ ] Track Changes: emptied section paragraphs may record no mark (unchecked)
     - [ ] Rejecting only my changes can lose another author's pending paragraph format: one record is kept per paragraph
     - [x] Update Table ignores \b and \n until Word refreshes the fields (references.ts, tocSources) — done, toc-update.test.ts
