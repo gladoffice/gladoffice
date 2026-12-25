@@ -282,6 +282,8 @@ async function keep(
   const link = linkWriter(on)
   const changed = !same(unlabelled(el), unlabelled(was))
   const resized = !same([el.width, el.height], [was.width, was.height])
+  // of a block that is no equation it is the fallback that shows
+  if (branches.length > 1 && changed && !hasEquation(xml)) return null
   if (el.type === 'table' && changed) {
     if (!keepTable(on, own, el, was as TableElement)) return null
   } else if (own.name === 'p:sp' || own.name === 'p:cxnSp') {

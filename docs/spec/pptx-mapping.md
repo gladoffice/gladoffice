@@ -1045,7 +1045,9 @@ place of a child is its rank in the schema's order (`order.json`), so a gradient
 of the theme colour; one table (`NONE`) says what is written where a property goes that the
 shape's placeholder, list level or style would give back. What has no sure place is written
 again as in Export: another number of rows, columns or merged cells, a drawn line or fill, a shape
-and its text pulled apart, SmartArt, an equation's picture. A shape of ours that PowerPoint does not
+and its text pulled apart, SmartArt, an equation's picture, a changed shape in a compatibility block
+that is no equation (its fallback is what shows; `a shape in a compatibility block shows what was
+typed when it is opened again`). A shape of ours that PowerPoint does not
 have (a pill) gets its outline anew at another size. A picture (`p:pic`) is moved in place; any other
 change of it, such as its opacity, flip or corners, writes it again. The two written versions are only
 compared: a picture or link they put on the slide goes unless the shape names it (`a shape filled with a

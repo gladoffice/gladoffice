@@ -343,6 +343,15 @@ describe('one small edit of a shape changes only that in the file', () => {
     expect(Number(cy) / 914400).toBeCloseTo(2, 3)
   })
 
+  it('a shape in a compatibility block shows what was typed when it is opened again', async () => {
+    const block =
+      '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14">' +
+      `${TEXT_IN_SHAPE}</mc:Choice><mc:Fallback>${TEXT_IN_SHAPE}</mc:Fallback></mc:AlternateContent>`
+    const slide = strFromU8((await savedParts(block, (el) => type(el, '2027', '2028')))[SLIDE]!)
+    expect(slide).toContain('2028')
+    expect(slide).not.toContain('2027')
+  })
+
   it('a shape moved, typed into and filled before one save keeps the rest', async () => {
     const slide = await saved(TEXT_IN_SHAPE, (el) => {
       el.x += 10
