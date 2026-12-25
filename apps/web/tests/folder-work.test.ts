@@ -158,7 +158,7 @@ async function openedFolder(worker: unknown) {
   const save = async (pages: object[], replace = false) =>
     files.save(
       { ...opened!, bytes: await gladFile({ name: 'Poster', pages }) },
-      { base: opened!.bytes, replace },
+      { base: opened!.bytes, ...(replace && { replace }) },
     )
   return { work, dir, save, now: () => folders.readPackageFolder(dir) }
 }

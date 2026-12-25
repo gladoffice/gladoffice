@@ -16,11 +16,8 @@ const worker = createTimedWorker<FolderJob, unknown>({
   inline: async (job, call) => (await import('./folder-job')).runFolderJob(job, call),
 })
 
-async function ask<Op extends keyof PackageFormat>(
-  op: Op,
-  mimetype: string,
-  listing: PackageListing,
-) {
+/** What the format's own `op` answers. */
+function ask(op: keyof PackageFormat, mimetype: string, listing: PackageListing) {
   const { port1, port2 } = new MessageChannel()
   port1.onmessage = ({ data: { what, path } }: MessageEvent<{ what: 'read'; path: string }>) =>
     void (async () => listing[what]?.(path))()
@@ -31,12 +28,10 @@ async function ask<Op extends keyof PackageFormat>(
       }))
       .then((reply) => port1.postMessage(reply))
   const job: FolderJob = { op, mimetype, names: listing.names, drive: port2 }
-  const reply = worker.run(job, { transfer: [port2] }) as Promise<
-    Awaited<ReturnType<PackageFormat[Op]>>
-  >
-  return reply
+  return worker
+    .run(job, { transfer: [port2] })
     .finally(() => port1.close())
-    .catch(async () => (await packageFormat(mimetype))![op](listing)) // says why, in full
+    .catch(async () => (await packageFormat(mimetype))![op](listing)) as Promise<never> // says why, in full
 }
 
 export const folderWork: FolderWork = {
