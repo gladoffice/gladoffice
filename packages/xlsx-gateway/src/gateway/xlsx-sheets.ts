@@ -5,7 +5,7 @@ import {
   renameSheetInFormula,
   renameSheetInLocation,
   splitSheetLocation,
-} from './xlsx-structure'
+} from '../glad/sheet-references'
 import { isReservedSheetName } from '../glad/excel-limits'
 import { editFormulaLocations, someFormulaLocation } from '../glad/formula-locations'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
@@ -135,7 +135,7 @@ export {
   formulaReferencesSheet,
   renameSheetInFormula,
   renameSheetInLinkTarget,
-} from './xlsx-structure'
+} from '../glad/sheet-references'
 
 /// Rewrites qualified references in a worksheet, table or chart part: every formula
 /// location of editFormulaLocations (formulas, rule and validation formulas in either

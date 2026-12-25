@@ -14,6 +14,8 @@ import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import ts from 'typescript'
+
 export const ENGINES = [
   'zip-gate',
   'font-metrics',
@@ -57,6 +59,8 @@ const STAND_INS = [
     'urn:gladoffice/drawing/original-picture',
   ],
 ]
+/** The modules of upstream's whose place ours take there */
+const STOOD_IN = ['packages/pptx-render/src/build-chart.ts', 'packages/docx-engine/src/math.ts']
 const THEIR_ENTRY = new RegExp(`(\\.\\./(?:${OUR_ENTRY.join('|')})/src/)index\\.ts`, 'g')
 
 const UPSTREAM_BRANCH = 'refs/remotes/upstream/main'
@@ -223,6 +227,59 @@ export function init(cwd, engine, ref) {
   return { commit, upstream }
 }
 
+/** The text of each top-level declaration of a file, and of each member of its classes */
+function declarations(text) {
+  const file = ts.createSourceFile('a.ts', text, ts.ScriptTarget.Latest, true)
+  const found = new Map()
+  const add = (/** @type {any} */ node, owner = '') => {
+    const name = (node.declarationList?.declarations[0] ?? node).name?.getText(file) ?? ''
+    found.set(owner + name, `${found.get(owner + name) ?? ''}${node.getText(file)}\n`)
+  }
+  for (const node of file.statements)
+    if (ts.isClassDeclaration(node))
+      for (const member of node.members) add(member, `${node.name?.text}.`)
+    else add(node)
+  return found
+}
+
+/** The declarations that never run: a call of ours is their first line, or only such ones use them */
+function idleNames(text) {
+  const live = declarations(text)
+  const idle = [...live.keys()].filter((name) => /\{\n *if \(GLAD\)/.test(live.get(name)))
+  // grows while it is read
+  for (const gone of idle) {
+    live.delete(gone)
+    for (const [name, own] of live)
+      if (/^\w+$/.test(name) && !own.startsWith('export') && !idle.includes(name)) {
+        const use = new RegExp(`\\b${name}\\b`)
+        if (![...live].some(([other, body]) => other !== name && use.test(body))) idle.push(name)
+      }
+  }
+  return idle
+}
+
+/** What upstream changed between two vendor commits where ours runs instead: git merges it in silence */
+function idleChanges(cwd, engine, from, to) {
+  const show = (commit, path) => run(cwd, ['show', `${commit}:${path}`]).stdout
+  const files = [folderOf(engine), ':(exclude)*/src/glad/*']
+  const taken = run(cwd, ['grep', '-lF', 'if (GLAD)', '--', ...files])
+  const places = [
+    ...(taken.stdout.match(/.+/g) ?? []).flatMap((path) =>
+      idleNames(show('HEAD', path)).map((name) => ({ path, name })),
+    ),
+    ...STOOD_IN.filter((path) => path.startsWith(files[0])).map((path) => ({ path, name: '' })),
+  ]
+  return places.flatMap(({ path, name }) => {
+    const [before, after] = [from, to].map((commit) => {
+      const input = name ? declarations(show(commit, path)).get(name) : show(commit, path)
+      return git(cwd, ['hash-object', '-w', '--stdin'], { input: input ?? '' }).trim()
+    })
+    if (before === after) return []
+    const diff = git(cwd, ['diff', before, after]).replace(/^[^@]*/, '')
+    return [{ path, name: name || '(whole file)', diff }]
+  })
+}
+
 /** Merge an upstream commit into an engine; the merge is left to resolve and commit */
 export function update(cwd, engine, ref) {
   ready(cwd, engine)
@@ -236,6 +293,7 @@ export function update(cwd, engine, ref) {
   // the same commit again brings only what a new rule of vendorText changes
   if (upstream === last.upstream && !run(cwd, ['diff', '--quiet', last.commit, commit]).status)
     throw older
+  const idle = idleChanges(cwd, engine, last.commit, commit)
   const message = `Upstream: ${engine} to GenOffice ${upstream.slice(0, 10)}`
   // renames off: a similar file elsewhere in the repository must not take an engine's change
   const merge = ['merge', '--no-ff', '--no-commit', '-X', 'no-renames', '-m', message, commit]
@@ -250,7 +308,7 @@ export function update(cwd, engine, ref) {
     // one side deleted the file: one decision
     return { path, places: text.match(/^<{7} /gm)?.length || 1 }
   })
-  return { commit, upstream, conflicts }
+  return { commit, upstream, conflicts, idle }
 }
 
 /** Our distance from an engine's vendor commit: changed lines per upstream file, own files */
@@ -380,7 +438,9 @@ function main([command, engine, ref, ...rest]) {
     console.log(lost(cwd, engine, ref).join('\n'))
     return 0
   }
-  const { conflicts, upstream } = update(cwd, engine, ref)
+  const { conflicts, idle, upstream } = update(cwd, engine, ref)
+  for (const { path, name, diff } of idle)
+    console.log(`Ours runs instead of this change of upstream's: ${path} ${name}\n${diff}`)
   const places = conflicts.reduce((total, file) => total + file.places, 0)
   for (const file of conflicts) console.log(`${String(file.places).padStart(4)} ${file.path}`)
   console.log(

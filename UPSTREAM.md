@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 6953          |
+| xlsx-gateway | `6f20ab6380`    | 5948          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
@@ -72,7 +72,12 @@ together, and come before docx-engine, which imports pptx-engine.
 
 The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
 again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the
-conflict places. `git merge --abort` gives it up. Then:
+conflict places. `git merge --abort` gives it up.
+
+Before them it prints what upstream changed where ours runs instead: in a function whose first line is
+`if (GLAD) return …`, in what only such functions of the file use (unless it is exported), and in a module
+of `STOOD_IN`. Such a change merges without a conflict and does nothing: read each one, and bring to our
+function what it needs. Then:
 
 1. Resolve them: read why each side changed the line, and use the order above. "Deleted by us"
    (`DU` in `git status --short`) is a file we left out: read upstream's change for what our
@@ -250,7 +255,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   fixed order (`check:locale-calls`).
 - `src/domain/pivot-grouping.ts`: a date kept as text is read in the Region's order of day and month
   (`src/glad/short-date-text.ts`). Test: `tests/pivot-region-dates.test.ts`.
-- `src/domain/formula-shift.ts`: one reader of references (`src/glad/sheet-references.ts`); a range's
+- `src/domain/formula-shift.ts`: `shiftFormulaRefs` is ours (`src/glad/formula-shift.ts`), with one
+  reader of references (`src/glad/sheet-references.ts`); a range's
   far end stops at the edge of the grid, as in Excel. Test: `tests/formula-shift.test.ts`, where
   upstream expects `#REF!`.
 - `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:
@@ -280,12 +286,13 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
 - `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
   (`src/glad/pivot-show-as.ts`); goes when upstream writes the others as Excel does.
-- `src/gateway/xlsx-structure.ts`: upstream's movers of references and ranged elements are gone for
-  ours, which the editor uses too (`src/glad/move-references.ts`, `src/glad/move-sheet.ts`,
-  `src/glad/formula-locations.ts`): deleted cells become `#REF!` in place of a refused save, every
-  place that holds a position follows, a table's filter and sort too. A fix of upstream's to one of
-  those movers is looked at in ours. Tests: `tests/move-sheet.test.ts`, `tests/move-save.test.ts`,
-  `tests/structural-deleted-references.test.ts`, `tests/structural-shared-group-cut.test.ts`,
+- `src/gateway/xlsx-structure.ts`: ours run instead of upstream's movers of references and ranged
+  elements (`src/glad/structure.ts`), and the editor uses them too (`src/glad/move-references.ts`,
+  `src/glad/move-sheet.ts`, `src/glad/formula-locations.ts`): deleted cells become `#REF!` in place of a refused save, every
+  place that holds a position follows, a table's filter and sort too. `shiftFormulaText` is not
+  exported, as only idle functions use it. Deleted: `remapInsertionRecords`, as a new table column is
+  found by its id. Tests: `tests/move-sheet.test.ts`, `tests/move-save.test.ts`,
+  `tests/structure-ours.test.ts`, `tests/structural-deleted-references.test.ts`, `tests/structural-shared-group-cut.test.ts`,
   `tests/structural-cross-sheet.test.ts`, `tests/structural-pivot-source.test.ts` and
   `tests/table-headers.test.ts`.
 - `src/gateway/xlsx-structure.ts`, `src/gateway/xlsx-filter.ts`, `src/gateway/xlsx-hyperlinks.ts`,
