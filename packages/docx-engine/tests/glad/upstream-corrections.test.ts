@@ -232,6 +232,13 @@ it('rejecting a property change keeps the old properties in front of a marker th
       `<w:tcPr><w:noWrap/><w:cellIns ${by}/></w:tcPr>`,
     )
   }
+  // Word repeats the pending marker in the old properties, and the schema allows one
+  const merge = (id: number) => `<w:cellMerge w:id="${id}" w:author="A" w:vMerge="rest"/>`
+  const old = `<w:tcPrChange ${by}><w:tcPr><w:noWrap/>${merge(4)}</w:tcPr></w:tcPrChange>`
+  for (const marker of ['', merge(2)])
+    expect(
+      resolvePropChangeXml(`<w:tcPr>${shade}${marker}${old}</w:tcPr>`, 'w:tcPrChange', 'reject'),
+    ).toBe(`<w:tcPr><w:noWrap/>${marker}</w:tcPr>`)
   // both settled at once: the old properties do not go with the marker
   const change = `<w:trPrChange ${by}><w:trPr><w:tblHeader/></w:trPr></w:trPrChange>`
   for (const now of ['', '<w:cantSplit/>']) {

@@ -261,7 +261,14 @@ function revertPropChange(els: El[], xml: string, change: El): Edit[] {
   const holder = parentOf(els, change)
   if (!holder || holder.name !== holderName) return [remove(change)]
   const old = children(els, change).find((c) => c.name === holderName)
-  const oldInner = old ? xml.slice(old.innerStart, old.innerEnd) : ''
+  // the holder's own tracked markers (paragraph-mark / row ins, del, move) are
+  // separate revisions; Word repeats them in the old properties, which must not add a second one
+  const isMarker = (c: El) =>
+    c.selfClosing && /^w:(?:ins|del|moveFrom|moveTo|cellIns|cellDel|cellMerge)$/.test(c.name)
+  const oldInner = (old ? children(els, old) : [])
+    .filter((c) => !isMarker(c))
+    .map((c) => xml.slice(c.start, c.end))
+    .join('')
   if (holderName === 'w:pPr') {
     // the paragraph mark's rPr and the sectPr are not part of the record: keep them in place
     const keepFrom = children(els, holder).find(
@@ -281,11 +288,8 @@ function revertPropChange(els: El[], xml: string, change: El): Edit[] {
       .join('')
     return [{ start: holder.innerStart, end: holder.innerEnd, text: refs + oldInner }]
   }
-  // the holder's own tracked markers (paragraph-mark / row ins, del, move) are
-  // separate revisions: edit around them so their own removal in the same pass
+  // edit around the markers so their own removal in the same pass
   // is not swallowed by a whole-holder replacement
-  const isMarker = (c: El) =>
-    c.selfClosing && /^w:(?:ins|del|moveFrom|moveTo|cellIns|cellDel|cellMerge)$/.test(c.name)
   const kids = children(els, holder)
   if (kids.some(isMarker)) {
     const kept = kids.filter((c) => !isMarker(c)).map(remove)
