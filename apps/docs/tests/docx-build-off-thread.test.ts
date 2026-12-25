@@ -372,6 +372,10 @@ it("the save worker reads the opened file's font embedding", async () => {
   expect(readDocxFontEmbedding).toHaveBeenCalledTimes(1)
 })
 
+/** what the save reads of the editor; the documents here have one section */
+const editorOf = (json: unknown) =>
+  ({ state: { doc: { toJSON: () => json, children: [] } } }) as unknown as Editor
+
 describe('the fields of a document saved in the worker', () => {
   const run = (inner: string) => `<w:r>${inner}</w:r>`
   const mark = (type: string) => run(`<w:fldChar w:fldCharType="${type}"/>`)
@@ -388,7 +392,7 @@ describe('the fields of a document saved in the worker', () => {
       vi.stubGlobal('document', {})
       vi.stubGlobal('Worker', FakeWorker)
       vi.resetModules()
-      const { ctx, state } = fileActionContext({ getJSON: () => pmJson } as unknown as Editor)
+      const { ctx, state } = fileActionContext(editorOf(pmJson))
       state.doc = { parsed }
       state.sections = []
       if (fault) {
@@ -429,7 +433,7 @@ describe('the fields of a document saved in the worker', () => {
 it('a save that embeds no fonts runs no font pass on the page', async () => {
   vi.resetModules()
   const parsed = await parseDocx(fixture)
-  const editor = { getJSON: () => blocksToPmDoc(parsed.blocks) } as unknown as Editor
+  const editor = editorOf(blocksToPmDoc(parsed.blocks))
   const { ctx, state } = fileActionContext(editor)
   state.doc = { parsed }
   state.sections = []

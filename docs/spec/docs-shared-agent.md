@@ -831,13 +831,21 @@ already has its own part changes nothing`; all three in
   The part before a new section break shows the header and footer of the part after it, as both
   were one section (`hf-sections.ts`, `homeOf`), and an edit of either is kept with the section
   that stays, so it outlives the break. The save writes what Word writes: the first part names
-  the header, the next is linked to it, and an untouched header part keeps its bytes. Tests:
+  the header, the next is linked to it, and an untouched header part keeps its bytes. Link to
+  Previous off tells the two parts apart: the break then holds the header of the part before it
+  (`cut.strips`), so it goes with the break when that is moved or deleted; on again, the part
+  after takes the header of the part before. Tests:
   `apps/docs/tests/section-break-header.test.ts`
   (`a header typed before or after the break was made is in both parts and in the file`,
   `a break in a relinked section brings no old header back`,
   `the header typed in a new document stays when the break is deleted`,
   `an untouched header part keeps its bytes when its section is cut`,
-  `a watermark set beside a new break stands in both parts`).
+  `a watermark set beside a new break stands in both parts`,
+  `Link to Previous off after a new break keeps both headers and later typing changes one`,
+  `Link to Previous on again takes the header of the part before, in one Undo step`,
+  `a break with its own header takes it along when moved`,
+  `headers, links and page setup are the same after save and reopen`) and, for the CLI,
+  `a batch inserts a break and sets a different header on each side`.
 - **Pictures** (2026-12-09, third step). `set_header_footer` takes `image` (an http(s) or
   data: URL in the app; also a local path in `docs apply`): the picture is added as its
   own line at the end of the strip (`align` places it), scaled to at most 48 pt high

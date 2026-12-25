@@ -1,9 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { SectionInfo, HeaderFooter } from '@gladoffice/docx-engine'
-import { sectionsInText } from '@gladoffice/docs-core/editor/sections-in-text'
+import { sectionsInText, storeStrips } from '@gladoffice/docs-core/editor/sections-in-text'
 import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
-import { type HfSectionState, resolveHf, hfLinked, hfCommit, withHfLink } from './hf-sections'
+import {
+  type HfSectionState,
+  type HfStrips,
+  resolveHf,
+  hfLinked,
+  hfCommit,
+  withHfLink,
+  withStrips,
+} from '@gladoffice/docs-core/editor/hf-sections'
 import type { HfView } from './doc-state'
 import { untrack } from 'svelte'
 import {
@@ -69,16 +77,29 @@ export function createDocumentHf(
           hfSections.findIndex((s) => s.lastBlockIndex === end),
         )
 
-  const hfState = $derived.by<HfSectionState>(() => {
-    void [hfSections, st.sectionHfEdits, st.hfLinks, st.header, st.footer, st.hfVariants, st.doc]
-    return (() => ({
-      sections: hfSections,
+  const stateOf = (sections: SectionInfo[]): HfSectionState =>
+    withStrips({
+      sections,
       edits: st.sectionHfEdits,
       links: st.hfLinks,
       docStrips: { header: st.header, footer: st.footer, variants: st.hfVariants },
       parsed: st.doc?.parsed ?? null,
-    }))()
+    })
+
+  const hfState = $derived.by<HfSectionState>(() => {
+    void [hfSections, st.sectionHfEdits, st.hfLinks, st.header, st.footer, st.hfVariants, st.doc]
+    return stateOf(hfSections)
   })
+
+  // another change of this turn (Remove Page Numbers on both strips, an editor's exit racing an
+  // assistant's) is in the stores and the text already, so these read both again
+  const liveState = () => stateOf(textSections().map(({ info }) => info))
+  const storeHf = (next: HfStrips) =>
+    late.withStoreUndo(() => {
+      const { edits, links } = storeStrips(editor, textSections(), next)
+      setSectionHfEdits(edits)
+      setHfLinks(links)
+    })
 
   const hfResolveAt = $derived.by(() => {
     void [hfState]
@@ -139,11 +160,10 @@ export function createDocumentHf(
     next: HeaderFooter,
     ownerAtOpen?: number,
   ): boolean => {
-    const commit = hfCommit(hfState, si, kind, variant, next, ownerAtOpen)
+    const state = liveState()
+    const commit = hfCommit(state, si, kind, variant, next, ownerAtOpen)
     if (!commit) return false
-    // functional: two commits in one turn (Remove Page Numbers on both strips, an
-    // editor exit racing an AI set) must both land
-    late.withStoreUndo(() => setSectionHfEdits(commit))
+    storeHf({ edits: commit(state.edits), links: state.links })
     return true
   }
 
@@ -157,13 +177,9 @@ export function createDocumentHf(
       return
     // the open editor holds the strip being discarded: it must not commit it anywhere
     if (on) hfEditorRef.current?.discard()
-    if (!withHfLink(hfState, si, kind, variant, on)) return
-    late.withStoreUndo(() => {
-      setSectionHfEdits(
-        (m) => withHfLink({ ...hfState, edits: m }, si, kind, variant, on)?.edits ?? m,
-      )
-      setHfLinks((l) => withHfLink({ ...hfState, links: l }, si, kind, variant, on)?.links ?? l)
-    })
+    const state = liveState()
+    const next = withHfLink(state, si, kind, variant, on)
+    if (next && next !== state) storeHf(next)
   }
 
   const setHfDistance = (si: number, kind: 'header' | 'footer', twips: number) => {

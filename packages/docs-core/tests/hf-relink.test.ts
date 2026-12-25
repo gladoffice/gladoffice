@@ -138,8 +138,7 @@ function storeOf(parsed: ParsedDocFull) {
   let state: HfSectionState = { sections: readSections(parsed), edits: {}, links: {}, parsed }
   const store: HfStore = {
     state: () => state,
-    setEdits: (edits) => (state = { ...state, edits }),
-    setLinks: (links) => (state = { ...state, links }),
+    setStrips: ({ edits, links }) => (state = { ...state, edits, links }),
     variantOn: () => false,
     setVariant: () => {},
   }

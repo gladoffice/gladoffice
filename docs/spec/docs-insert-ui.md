@@ -71,7 +71,10 @@ assistant (`editor/place.ts`):
   (`cut and pasted, dragged and joined breaks: the list is the saved file's list`,
   `a random walk of breaks, deletions, page turns, Undo and Redo keeps the list equal to the file`,
   `a deleted break gives the section after it its own start back without Undo`,
-  `typing does not make a new list of sections`).
+  `typing does not make a new list of sections`). From a new document to the file opened again,
+  with Undo, Portrait and a save in the middle: `apps/docs/tests/section-break-new-document.test.ts`.
+- A header open for typing is written before a break from the ribbon goes in, and its text is
+  refused when the assistant has moved its section meanwhile.
 
 **Headers and footers.** Edit, Remove, the page number places and Remove Page Numbers act on the
 page of the caret: its section and its kind (first page, odd or even), or on the header or footer

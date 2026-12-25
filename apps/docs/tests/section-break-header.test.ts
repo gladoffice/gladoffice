@@ -1,18 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Headers and footers of the parts a new section break makes, in the app and in the file. */
 import { blockNumber } from '@gladoffice/docs-core/ai/block-numbers'
+import { platform } from '@gladoffice/platform'
 import { flushSync } from 'svelte'
 import JSZip from 'jszip'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { fixture, value } from './helpers/agent-controller-fixture'
 import {
   SIX,
   caret,
+  copy,
   deleteBreak,
+  find,
   headers,
   insertBreak,
+  move,
   newBreaks,
   pages,
+  step,
+  turn,
   type Opened,
 } from './helpers/sections'
 
@@ -108,19 +114,124 @@ it('a watermark set beside a new break stands in both parts', async () => {
   }
 })
 
-it('a header is not told apart beside a new break yet', async () => {
-  const opened = await broken('assistant')
-  const before = opened.stores.capture()
-  const reply = await opened.adapter.surface.execute({
-    runId: 'run',
-    call: {
-      id: 'link',
-      name: 'set_header_footer',
-      input: { kind: 'header', section: 0, linkToPrevious: false },
-    },
-  })
-  expect(JSON.stringify(reply)).toContain('between breaks that are saved')
-  expect(opened.stores.capture()).toEqual(before)
+/** the Header & Footer tab's Link to Previous */
+async function link(
+  { controller: c }: Opened,
+  section: number,
+  on: boolean,
+  kind: 'header' | 'footer' = 'header',
+  variant: 'default' | 'first' | 'even' = 'default',
+) {
+  vi.spyOn(platform.dialogs, 'confirm').mockResolvedValue(true)
+  const { owner } = c.hfResolveAt(section, kind, variant)
+  c.setHfEditing({ section, kind, variant, pageIdx: 0, owner })
+  c.ribbonActions.onHfAction({ type: 'linkToPrevious', on })
+  await expect.poll(() => c.hfLinkedAt(section, kind, variant)).toBe(on)
+  c.setHfEditing(null)
+  flushSync()
+}
+
+it.each([
+  ['header', 'default'],
+  ['footer', 'default'],
+  ['header', 'first'],
+  ['footer', 'even'],
+] as const)(
+  'Link to Previous off after a new break keeps both headers and later typing changes one (%s, %s)',
+  async (kind, view) => {
+    for (const file of [undefined, SIX]) {
+      const opened = await fixture(file)
+      const { controller: c } = opened
+      expect(c.commitHfAt(0, kind, view, { text: 'Shared' })).toBe(true)
+      insertBreak(opened, file ? 'This title page' : 'Beta')
+      const shown = async () => (await headers(opened, kind, view)).slice(0, 2)
+      expect(await shown()).toEqual(['Shared', '^Shared'])
+      await link(opened, 1, false, kind, view)
+      expect(await shown()).toEqual(['Shared', 'Shared'])
+      c.commitHfAt(1, kind, view, { text: 'After' })
+      expect(await shown()).toEqual(['Shared', 'After'])
+      c.commitHfAt(0, kind, view, { text: 'Before' })
+      expect(await shown()).toEqual(['Before', 'After'])
+    }
+  },
+)
+
+it('Link to Previous off where nothing is written yet leaves the other part empty', async () => {
+  const opened = await fixture()
+  insertBreak(opened, 'Beta')
+  await link(opened, 1, false)
+  type(opened, 1, 'After')
+  expect(await headers(opened)).toEqual(['', 'After'])
+})
+
+it('Link to Previous on again takes the header of the part before, in one Undo step', async () => {
+  const opened = await fixture(SIX)
+  insertBreak(opened, 'This title page')
+  await link(opened, 1, false)
+  type(opened, 0, 'Before')
+  type(opened, 1, 'After')
+  const apart = await headers(opened)
+  await link(opened, 1, true)
+  expect(await headers(opened)).toEqual(['Before', '^Before', ...apart.slice(2)])
+  step(opened, 'undo')
+  expect(await headers(opened)).toEqual(apart)
+  step(opened, 'redo')
+  expect((await headers(opened)).slice(0, 2)).toEqual(['Before', '^Before'])
+})
+
+it('the part before a new break is linked to its previous section and unlinked', async () => {
+  const opened = await fixture(SIX)
+  const before = await headers(opened)
+  insertBreak(opened, 'A landscape section', 12)
+  // not told apart: the part after follows, as in Word
+  await link(opened, 1, true)
+  expect((await headers(opened)).slice(0, 3)).toEqual([before[0], `^${before[0]}`, `^${before[0]}`])
+  await link(opened, 2, false)
+  type(opened, 2, 'After')
+  expect((await headers(opened)).slice(0, 3)).toEqual([before[0], `^${before[0]}`, 'After'])
+  await link(opened, 1, false)
+  type(opened, 1, 'Between')
+  await link(opened, 1, false)
+  expect((await headers(opened)).slice(0, 3)).toEqual([before[0], 'Between', 'After'])
+  await link(opened, 1, true)
+  expect((await headers(opened)).slice(0, 3)).toEqual([before[0], `^${before[0]}`, 'After'])
+})
+
+it('a break with its own header takes it along when moved', async () => {
+  const opened = await fixture()
+  insertBreak(opened, 'Beta')
+  await link(opened, 1, false)
+  type(opened, 0, 'Before')
+  type(opened, 1, 'After')
+  move(opened, newBreaks(opened)[0]!, find(opened, 'Manual'))
+  expect(await headers(opened)).toEqual(['Before', 'After'])
+  const [at] = newBreaks(opened)
+  await copy(opened, at!, at! + 1, true)(find(opened, 'Beta') + 1)
+  expect(await headers(opened)).toEqual(['Before', 'After'])
+  deleteBreak(opened)
+  expect(await headers(opened)).toEqual(['After'])
+  step(opened, 'undo')
+  expect(await headers(opened)).toEqual(['Before', 'After'])
+})
+
+it('headers, links and page setup are the same after save and reopen', async () => {
+  const opened = await fixture(SIX)
+  insertBreak(opened, 'This title page', 0, 'oddPage')
+  insertBreak(opened, 'A landscape section', 12, 'continuous')
+  turn(opened, 'This title page')
+  await link(opened, 1, false)
+  type(opened, 0, 'Cover')
+  await link(opened, 3, false)
+  type(opened, 3, 'Rest')
+  const state = async (o: Opened) => [
+    await pages(o),
+    await headers(o),
+    await headers(o, 'footer'),
+    await headers(o, 'header', 'first'),
+  ]
+  const before = await state(opened)
+  expect(before[1]!.slice(0, 4)).toEqual(['Cover', expect.any(String), expect.any(String), 'Rest'])
+  expect(await state(await fixture((await opened.serialize()).bytes))).toEqual(before)
 })
 
 it("Undo of the assistant's deletion brings the break back with its section", async () => {

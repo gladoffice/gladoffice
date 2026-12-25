@@ -8,6 +8,7 @@ import {
   withHfLink,
   type HfKind,
   type HfSectionState,
+  type HfStrips,
   type HfView,
 } from '../editor/hf-sections'
 import {
@@ -59,8 +60,7 @@ export function hfPictureInput(value: unknown): HfPicture | undefined | null {
 /** A host's pending header/footer state: the app's file stores, or the CLI's side state. */
 export interface HfStore {
   state(): HfSectionState
-  setEdits(edits: Record<string, HeaderFooter>): void
-  setLinks(links: Record<string, true>): void
+  setStrips(next: HfStrips): void
   variantOn(view: 'first' | 'even'): boolean
   setVariant(view: 'first' | 'even', on: boolean): void
   /** the language of the dates written into a part (dateLang) */
@@ -126,17 +126,13 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   }
   // nothing reaches the store before the whole request is accepted
   let state = store.state()
-  const write = () => {
-    if (req.linkToPrevious !== undefined) store.setLinks(state.links)
-    store.setEdits(state.edits)
-  }
   if (req.linkToPrevious !== undefined) {
     const next = withHfLink(state, si, kind, view, req.linkToPrevious)
-    if (!next) return 'linkToPrevious needs a section after the first, between breaks that are saved'
+    if (!next) return 'linkToPrevious needs a section after the first'
     state = { ...state, ...next }
   }
   if (req.text === undefined && !req.picture) {
-    if (req.linkToPrevious !== undefined) write()
+    if (req.linkToPrevious !== undefined) store.setStrips(state)
     return null
   }
   const current = resolveHf(state, si, kind, view).value
@@ -153,7 +149,7 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   const commit = hfCommit(state, si, kind, view, next)
   if (!commit) return 'The header/footer section no longer exists.'
   state = { ...state, edits: commit(state.edits) }
-  write()
+  store.setStrips(state)
   if (view !== 'default' && ownsFlag && !store.variantOn(view)) store.setVariant(view, true)
   return null
 }

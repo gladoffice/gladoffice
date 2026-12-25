@@ -6,13 +6,18 @@ import {
   insertNewBreak,
   sectionsInText,
   setNewBreak,
+  storeStrips,
   type SectionInText,
 } from '@gladoffice/docs-core/editor/sections-in-text'
 import type { OpenDocument } from './docx'
 
 import type { AiPageSetupAccess, AiSectionState } from '@gladoffice/docs-core/ai/page-setup'
 import type { SavePlan } from '@gladoffice/docs-core/editor/convert'
-import type { HfSectionState } from '@gladoffice/docs-core/editor/hf-sections'
+import {
+  withStrips,
+  type HfSectionState,
+  type HfStrips,
+} from '@gladoffice/docs-core/editor/hf-sections'
 
 /** The sections of the text; edits to the opened file's wait in `side.sectPr` until the save. */
 function sections(doc: OpenDocument): SectionInText[] {
@@ -34,13 +39,18 @@ export function listSections(doc: OpenDocument): AiSectionState[] {
 /** Sections as the header/footer model keys them: by their ends, as the save's sectionHf does. */
 export function hfState(doc: OpenDocument): HfSectionState {
   const { side } = doc
-  return {
+  return withStrips({
     sections: sections(doc).map(({ info }) => info),
     edits: side.hfEdits,
     links: side.hfLinks,
     docStrips: side.hfDoc,
     parsed: doc.parsed,
-  }
+  })
+}
+
+export function setStrips(doc: OpenDocument, next: HfStrips): void {
+  const { edits, links } = storeStrips(doc.editor, sections(doc), next)
+  Object.assign(doc.side, { hfEdits: edits, hfLinks: links })
 }
 
 function store(doc: OpenDocument, section: SectionInText, xml: string): void {

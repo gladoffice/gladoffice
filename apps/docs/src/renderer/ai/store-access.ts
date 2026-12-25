@@ -1,22 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
-import {
-  type StyleUpsert,
-  applyPageNumType,
-  applySectionSettings,
-  applyTitlePg,
-  defaultSectPrXml,
-  nextNoteId,
-  pendingHeadingLevel,
-} from '@gladoffice/docx-engine'
+import { type StyleUpsert, nextNoteId, pendingHeadingLevel } from '@gladoffice/docx-engine'
 import { dateLang } from '@gladoffice/docs-core/editor/hf-text'
 import { hfTexts, readHf, setHf, type HfStore } from '@gladoffice/docs-core/ai/hf-access'
+import { withStrips } from '@gladoffice/docs-core/editor/hf-sections'
+import { effectiveSectPr } from '../effective-sect-pr'
 import { applyResolvedPageSetup, describeSection } from '@gladoffice/docs-core/ai/page-setup'
 import {
   insertNewBreak,
   sectionsInText,
   setNewBreak,
-  type SectionInText,
+  storeStrips,
 } from '@gladoffice/docs-core/editor/sections-in-text'
 import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
 import { type AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
@@ -113,23 +107,6 @@ function infoAccess(file: FileActionContext): AiInfoAccess {
   }
 }
 
-/** a section's w:sectPr with what the stores hold for it */
-export function effectiveSectPr(file: FileActionContext, { info }: SectionInText): string {
-  if (info.pendingBreak) return info.sectPrXml
-  const index = file.sections.findIndex((s) => s.lastBlockIndex === info.lastBlockIndex)
-  const last = index === file.sections.length - 1
-  let xml = info.sectPrXml || defaultSectPrXml(info.settings)
-  if (last ? file.sectionDirty : file.sectionsDirty.includes(index)) {
-    xml = applySectionSettings(xml, (last && file.section) || info.settings)
-    xml = applyTitlePg(xml, last ? file.titlePg : info.titlePg)
-  } else if (last && file.titlePgDirty) xml = applyTitlePg(xml, file.titlePg)
-  if (last ? file.pgNumEdit !== null : file.pgNumDirtySections.includes(index)) {
-    const pg = last ? file.pgNumEdit : { fmt: info.pageNumberFmt, start: info.pageNumberStart }
-    xml = applyPageNumType(xml, pg?.fmt, pg?.start)
-  }
-  return xml
-}
-
 function accesses(
   file: FileActionContext,
   review: ReviewContext,
@@ -175,15 +152,19 @@ function accesses(
   const lang = () => dateLang(file.doc?.parsed.docDefaults, editor.state.doc)
   const hfStore: HfStore = {
     lang,
-    state: () => ({
-      sections: sections().map(({ info }) => info),
-      edits: file.sectionHfEdits,
-      links: file.hfLinks,
-      docStrips: { header: file.header, footer: file.footer, variants: file.hfVariants },
-      parsed: file.doc?.parsed,
-    }),
-    setEdits: file.setSectionHfEdits,
-    setLinks: file.setHfLinks,
+    state: () =>
+      withStrips({
+        sections: sections().map(({ info }) => info),
+        edits: file.sectionHfEdits,
+        links: file.hfLinks,
+        docStrips: { header: file.header, footer: file.footer, variants: file.hfVariants },
+        parsed: file.doc?.parsed,
+      }),
+    setStrips(next) {
+      const { edits, links } = storeStrips(editor, sections(), next)
+      file.setSectionHfEdits(edits)
+      file.setHfLinks(links)
+    },
     variantOn: (view) => (view === 'first' ? file.titlePg : file.evenOddHf),
     setVariant(view, on) {
       if (view === 'first') {

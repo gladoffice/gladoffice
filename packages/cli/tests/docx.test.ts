@@ -1422,6 +1422,26 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(second!.startType).toBe('oddPage')
   })
 
+  it('a batch inserts a break and sets a different header on each side', async () => {
+    const dir = tempDir()
+    const copy = join(dir, 'each-side.docx')
+    writeFileSync(copy, readFileSync(DOCX))
+    const ops = join(dir, 'ops.json')
+    const header = { op: 'set_header_footer', kind: 'header' }
+    const list = [
+      { op: 'insert_section_break', afterBlockIndex: 1, type: 'nextPage' },
+      { ...header, section: 1, linkToPrevious: false, text: 'After' },
+      { ...header, section: 0, text: 'Before' },
+    ]
+    writeFileSync(ops, JSON.stringify(list))
+    const r = await run(['docs', 'apply', copy, '--ops', ops, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const { parseDocx, readSections } = await import('@gladoffice/docx-engine')
+    const parsed = await parseDocx(readFileSync(copy))
+    const texts = readSections(parsed).map((s) => parsed.hfParts![s.headerRefs.default!]!.text)
+    expect(texts).toEqual(['Before', 'After'])
+  })
+
   it("writes a later section's header, unlinks it and switches odd and even pages off", async () => {
     const dir = tempDir()
     const copy = join(dir, 'hf-sections.docx')
@@ -1433,9 +1453,6 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     }
     const brk = { op: 'insert_section_break', afterBlockIndex: 1, type: 'continuous' }
     const apart = { op: 'set_header_footer', kind: 'header', section: 1, linkToPrevious: false }
-    const early = await apply([brk, apart])
-    expect(early.code).toBe(1)
-    expect(early.json().message).toContain('between breaks that are saved')
     expect((await apply([brk])).code).toBe(0)
 
     const r = await apply([

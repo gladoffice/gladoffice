@@ -8,7 +8,7 @@ import {
   type SaveOptions,
 } from '@gladoffice/docx-engine'
 import type { SavePlan } from './convert'
-import { hfSaveOptions, type HfSectionState } from './hf-sections'
+import { hfSaveOptions, withStrips, type HfSectionState } from './hf-sections'
 import type { SectionInText } from './sections-in-text'
 
 interface SectPrRewrite {
@@ -76,7 +76,8 @@ export function saveSections(
   xmlOf: (section: SectionInText) => string,
 ): { saveBlocks: SaveBlock[]; options: Partial<SaveOptions> } {
   const refs = new Map<number, string>()
-  const options = hfSaveOptions({ ...hf, sections: list.map(({ info }) => info) }, refs)
+  const sections = list.map(({ info }) => info)
+  const options = hfSaveOptions(withStrips({ ...hf, sections }), refs)
   const starting = (xml: string, { start }: SectionInText) =>
     start ? applySectionStartType(xml, start) : xml
   const rewrites = new Map<number, SectPrRewrite>()

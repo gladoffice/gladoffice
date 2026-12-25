@@ -3,23 +3,31 @@
 import {
   firstElement,
   sectionFromSectPr,
+  type HeaderFooter,
   type ParsedDoc,
   type SectionInfo,
 } from '@gladoffice/docx-engine'
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
+import type { HfStrips } from './hf-sections'
 import { insertBlock } from './place'
 
 /** what a new break holds beside the page setup of the part before it (`docProtected.cut`) */
 export interface SectionCut {
   /** how the part after it starts */
-  next: SectionInfo['startType']
+  next?: SectionInfo['startType']
+  /** the headers and footers of the part before it, once told apart from those of the part after
+   *  it, by `header`, `footer:first`…; null: linked to the section before */
+  strips?: Record<string, HeaderFooter | null>
 }
+
+/** a section, and the strips its new break holds */
+export type TextSection = SectionInfo & Pick<SectionCut, 'strips'>
 
 export interface SectionInText {
   /** `lastBlockIndex` names it: the docxIndex of a break in the opened file, -1, -2… for the
    *  new ones in the order of the text, so true for this state of the document only */
-  info: SectionInfo
+  info: TextSection
   /** its blocks' places in the text, the break's own included */
   first: number
   last: number
@@ -58,7 +66,7 @@ export function sectionsInText(
   let first = 0
   let made = 0
   let next: SectionCut['next'] | undefined
-  const end = (own: SectionInfo, last: number) => {
+  const end = (own: TextSection, last: number) => {
     const start = next === own.startType ? undefined : next
     const info = start ? { ...own, startType: start } : own
     out.push({ info, first, last, ...(start ? { start } : {}) })
@@ -79,7 +87,8 @@ export function sectionsInText(
     const xml = opened?.sectPrXml ?? (from == null ? genXml : null)
     if (!isBlock || !xml?.includes('<w:sectPr')) return
     if (!read.has(node)) read.set(node, sectionFromSectPr(sectPrOf(xml), 0, 0, file))
-    end({ ...read.get(node)!, lastBlockIndex: --made, pendingBreak: true }, i)
+    const strips = cut?.strips && { strips: cut.strips }
+    end({ ...read.get(node)!, lastBlockIndex: --made, pendingBreak: true, ...strips }, i)
     next = cut?.next
   })
   if (saved.length) end(saved.at(-1)!, Math.max(doc.childCount - 1, first))
@@ -101,6 +110,31 @@ export function setNewBreak(editor: Editor, { last }: SectionInText, sectPrXml: 
   const { state, view } = editor
   const attrs = { ...state.doc.child(last).attrs, copyOf: null, genXml: breakXml(sectPrXml) }
   view.dispatch(state.tr.setNodeMarkup(posAt(state.doc, last), undefined, attrs))
+}
+
+/** writes the strips of the new breaks into them, and gives the rest, for the stores */
+export function storeStrips(
+  editor: Editor,
+  list: readonly SectionInText[],
+  { edits, links }: HfStrips,
+): HfStrips {
+  const { state, view } = editor
+  const tr = state.tr
+  for (const { info, last } of list) {
+    if (!info.pendingBreak) continue
+    const prefix = `${info.lastBlockIndex}:`
+    const strips: NonNullable<SectionCut['strips']> = {}
+    for (const key of [...Object.keys(edits), ...Object.keys(links)])
+      if (key.startsWith(prefix)) strips[key.slice(prefix.length)] = edits[key] ?? null
+    const slots = Object.keys({ ...info.strips, ...strips })
+    if (slots.every((slot) => strips[slot] === info.strips?.[slot])) continue
+    const cut = { ...state.doc.child(last).attrs.cut, strips }
+    tr.setNodeAttribute(posAt(state.doc, last), 'cut', cut)
+  }
+  if (tr.docChanged) view.dispatch(tr)
+  const rest = <T>(strips: Record<string, T>) =>
+    Object.fromEntries(Object.entries(strips).filter(([key]) => !key.startsWith('-')))
+  return { edits: rest(edits), links: rest(links) }
 }
 
 /**

@@ -155,8 +155,11 @@ export function createDocumentRibbonActions(
         setMirrorMarginsDirty(true)
       })
     },
-    onInsertSectionBreak: (type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage') =>
-      withStoreUndo(() => sect.insertSectionBreak(type)),
+    onInsertSectionBreak: (type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage') => {
+      // a header open for typing is written first, while its section is the one it was opened in
+      st.hfEditorRef.current?.exit()
+      withStoreUndo(() => sect.insertSectionBreak(type))
+    },
     onPageColor: (next: string | null) =>
       withStoreUndo(() => {
         setPageColor(next)

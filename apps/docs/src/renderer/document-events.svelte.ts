@@ -279,6 +279,7 @@ export function createDocumentEvents(
     const pageIdx = Number(el.dataset.hfPageIdx ?? 0)
     const page = el.dataset.hfPage ?? '1'
     const resolved = hf.hfResolveAt(si, kind, variant)
+    const end = hf.hfSections[si]?.lastBlockIndex
     const value = resolved.value ?? { text: '' }
     let host = el
     let saved = Array.from(el.childNodes)
@@ -292,7 +293,9 @@ export function createDocumentEvents(
       spellcheck: st.spellcheckActive,
       onCommit: (next) => {
         committed = true
-        // the ribbon may have unlinked the section since the editor opened
+        // the assistant may have made a break above since the editor opened
+        if (hf.hfSections[si]?.lastBlockIndex !== end) return
+        // the ribbon may have unlinked the section since then
         commitHfAtRef.current(si, kind, variant, next, resolved.owner)
       },
       onExit: () => {

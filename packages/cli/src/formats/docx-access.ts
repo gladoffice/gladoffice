@@ -22,7 +22,7 @@ import { readImageSource } from './image-source'
 import { officePicture } from './picture-convert'
 import { imageSize } from './image-size'
 import { UNSUPPORTED_IMAGE, type Modules, type OpenDocument } from './docx'
-import { hfState } from './docx-sections'
+import { hfState, setStrips } from './docx-sections'
 import type { ApplyOptions } from './docx-apply'
 
 const CLI_COMMENT_AUTHOR = 'AI Assistant'
@@ -392,8 +392,7 @@ function hfStore(doc: OpenDocument): HfStore {
   return {
     lang: () => docLang(doc),
     state: () => hfState(doc),
-    setEdits: (edits) => (side.hfEdits = edits),
-    setLinks: (links) => (side.hfLinks = links),
+    setStrips: (next) => setStrips(doc, next),
     variantOn: (view) => (view === 'first' ? side.titlePg : side.evenOddHf),
     setVariant(view, on) {
       if (view === 'first') {
