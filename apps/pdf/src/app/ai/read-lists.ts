@@ -11,7 +11,7 @@ import { listAttachments } from '../../engine/pdfium/attachments';
 import { readLinks } from '../../engine/pdfium/links';
 import { visibleBox } from '../../engine/pdfium/pages';
 import { isEncrypted, readPermissions } from '../../engine/pdfium/security';
-import { verifySignatures } from '../../engine/sign/verify';
+import { countSignatures } from '../../engine/pdfium/signatures';
 import { readBookmarks, type Bookmark } from '../../engine/pdfium/bookmarks';
 import { readDecorationGroups } from '../../engine/pdfium/decoration-groups';
 import { searchPage } from '../../engine/pdfium/textsel';
@@ -106,12 +106,16 @@ export const listFileAttachments = (doc: PdfDocument) =>
   listAttachments(doc).map(({ index: _index, ...file }) => file);
 
 /** Encryption, permissions and the check of each digital signature of the saved `bytes`. */
-export function readSecurity(doc: PdfDocument, bytes: Uint8Array) {
+export async function readSecurity(doc: PdfDocument, bytes: Uint8Array) {
   const { raw: _raw, ...permissions } = readPermissions(doc);
+  const encrypted = isEncrypted(doc);
+  // the check and its library, loaded for a signed file only
+  const sign = countSignatures(doc) ? await import('../../engine/sign') : null;
+  if (doc.isDisposed) throw new Error('The PDF was closed.');
   return {
-    encrypted: isEncrypted(doc),
+    encrypted,
     permissions,
-    signatures: verifySignatures(doc, bytes).map((report) => ({
+    signatures: (sign?.verifySignatures(doc, bytes) ?? []).map((report) => ({
       ...report,
       signingTime: report.signingTime?.toISOString(),
     })),

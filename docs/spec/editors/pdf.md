@@ -94,6 +94,23 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
   thread, which they give back between pages (`yieldToMain`), so the "n / total" count
   paints. Acceptance: `pages drawn to print or export give the thread back between pages`
   (`tests/engine/convert.test.ts`).
+- **Loaded on use** (2026-12-25). Most files are never signed and most forms run no scripts, so
+  the first open holds neither the signing code with node-forge (`engine/sign/index.ts`: a
+  digital ID, signing, the check of signatures) nor the runner of form scripts with its Worker
+  (`engine/forms/scriptRunner.ts`). Both are `onUseAfterOpen` parts: fetched after ten idle
+  seconds, so they work offline too.
+  - PDFium alone says whether a file is signed (`engine/pdfium/signatures.ts`): the status bar
+    shows it at once, and a save keeps the signatures with no code to load.
+  - The strings of an encrypted file are written in the save itself, at once, so the first open
+    keeps node-forge's ciphers and digests, a fifth of it (`engine/pdfdoc/stringSecurity.ts`).
+  - With the line lost before a part is there, the dialog or panel says that it could not be
+    completed, in the interface's language, and nothing changes.
+  - Acceptance (`tests/app/sign-on-use.test.ts`): `the PDF editor's first open holds neither
+signing with its library nor the script runner` (the build checks it too, `onUseOpeningErrors`
+    in `tools/check-web-build/graph.mjs`), `a signed PDF shows that it is signed, and is saved so,
+without the code that checks it`, `the Signatures panel says in our words that the check could
+not load`, `a digital ID whose code cannot load is not called unreadable`, `creating a digital ID
+whose code cannot load says so and creates nothing`.
 - **PDFium off the page thread** (worker audit 2026-11-24, P1 to P5). The PDF editor runs
   in a same-origin frame, so a long PDFium call froze the whole window: a page render took
   30 to 300 ms, and every operation re-rendered the visible pages and thumbnails.

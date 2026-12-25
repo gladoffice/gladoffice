@@ -15,7 +15,7 @@ import {
   type Bookmark,
 } from './bookmarks';
 import { allFields, flattenForms, readFields } from './forms';
-import { countSignatures } from '../sign/verify';
+import { countSignatures } from './signatures';
 import type { CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 import { finishOutline } from '../pdfdoc/outline';

@@ -6,7 +6,8 @@ Sign, certify, timestamp and validate in the PDF editor (Protect tab, Sign dialo
 Signatures panel). Code: `apps/pdf/src/engine/sign/` (engine), `apps/pdf/src/app/protect/`
 and the Sign, Create digital ID and Signatures components (UI). `gladoffice pdf read` and
 `pdf_security_read` report the same `verifySignatures` result without the trust check
-([pdf-agent.md](pdf-agent.md)); the command line does not sign.
+([pdf-agent.md](pdf-agent.md)); the command line does not sign. The engine loads on use
+([editors/pdf.md](editors/pdf.md), Loaded on use).
 
 ## Validation
 
