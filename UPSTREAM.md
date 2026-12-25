@@ -17,7 +17,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 123           |
+| pdf2docx     | `6f20ab6380`    | 161           |
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
@@ -146,11 +146,16 @@ Per engine: file, why, and the test that fails without it.
   the header or footer carries it; a two-page document has headers too. Tests:
   `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`, where upstream expects one copy
   to stay.
-- `src/analyze/vector.ts`: a watermark over the text is not rasterized with it. Test:
-  `tests/glad/watermark.test.ts`.
+- `src/analyze/vector.ts`: a watermark over the text is not rasterized with it, nor a small table
+  whose borders are filled hairlines and that has nothing drawn in it. Tests: `tests/glad/watermark.test.ts`,
+  `tests/glad/hairlines.test.ts`.
 - `src/analyze/lists.ts`, `src/extract/fontname.ts`: the symbol-font bullets, and `SimSun,Bold`, as
   Word writes them. Test: `tests/glad/names-and-bullets.test.ts`.
 - `src/rebuild-pptx/rebuild.ts`: a fill painted twice is one shape. Test: `tests/glad/fills.test.ts`.
+- `src/rebuild-pptx/rebuild.ts`, `src/rebuild-pptx/text.ts`: links stay links, as in the Word file.
+  Test: `tests/glad/slide-links.test.ts`.
+- `tests/canvas-rebuild.test.ts`, `tests/links.test.ts`, `tests/rebuild.test.ts`: a saved `<w:p>` has a
+  `w14:paraId`, which is our docx-engine's.
 - Given up: our wording of the note on repeated headers; upstream's says the same.
 
 ### pptx-engine

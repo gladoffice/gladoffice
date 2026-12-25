@@ -104,7 +104,8 @@ Extract and Split copy pages, not what belongs to the whole document. The bookma
 page go with it (2026-12-24), at the same height; a title above them whose own page is left out
 stays without a target. So do the page labels, and the links between the copied pages, to
 a named place too (`mendLinks`: PDFium's import drops the target of a link to a page that comes
-later; pages inserted from another PDF get theirs back as well). Split writes a file for each
+later; pages inserted from another PDF get theirs back as well, also where both files have a place
+of the same name). Split writes a file for each
 range: two that would have one name are numbered. After the save, a notice
 names what the document has of these and the new files do not: tags, attached files, password protection, and bookmarks where one opens a link or another file or the
 outline is too large to be read whole (`notCopied`). The assistant's answer to
@@ -157,6 +158,11 @@ added files are served by one rewrite of the output.
 - `PDF merge into a protected PDF leaves no field pointing at an unrelated object`
 - `a form added to a signed PDF shows its own answers, as fixed text`
 - `combining many PDFs with annotations rewrites the output once`
+  Replace keeps the way to the page: bookmarks and links that opened a replaced page open the one in
+  its place, the last of the new ones where there are fewer.
+
+- `bookmarks and links to a replaced page open the page in its place`
+- `links as Word writes them, with /Dest, open the page in the place of a replaced one`
 - `a page that replaces one of a smaller form keeps its fields`
 - `replacing every page of a form leaves none of the old answers`
 

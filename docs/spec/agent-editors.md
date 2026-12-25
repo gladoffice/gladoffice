@@ -653,6 +653,10 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   its paragraph, upper case (a table, the id of its first paragraph). A block with none (a
   file no Word or GladOffice save wrote, a block added since the last save) has no `id`.
   Two blocks holding the same id (a paragraph split in the editor) give it to the first.
+  `docs read`, `docs check` and `convert` from `.docx` draw no page (2026-12-24): only an
+  edit opens the editor with one, whose drawing cost most of the time and memory of a long
+  document (`docs read, docs check and convert to text draw none of the paragraphs`,
+  `packages/cli/tests/docx-read-undrawn.test.ts`).
 - **Target.** Every op that takes a `target` takes `{ "id": "1A2B3C4D" }` or
   `{ "id": ["1A2B3C4D", "…"] }`, 8 hex digits in either case, next to `blockIndexes`,
   `nodeType`, `headingLevel`, `containsText` and `scope`; conditions are ANDed as before.

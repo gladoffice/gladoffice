@@ -140,6 +140,22 @@ export picker. Loading, disposal, source switches, edits and permission revocati
 cancel the request. User cancellation leaves source bytes, identity, dirty state
 and history unchanged.
 
+The buttons of one name are one field: its value is the export value of the one that is on, or
+`Off`. A list gives the export value of every choice taken, and an import takes the export value
+or the label. A button's export value is the one in `/Opt` where there is one: its states are then
+0, 1, 2, and a state counts on import only when no button of the name has that value. A check box
+whose name has one state also takes any other word for on, and no, false, 0 and off in any case. A
+value that no button or option has changes nothing; the number of fields said to be filled leaves it
+out, as it does push buttons and signatures. The file is read as XML (`parseXml`), so line breaks in
+tags, prefixes, entities, CDATA and comments are what XML says, and an empty `<value/>` empties the
+field. Binary FDF is not read: that import, like one of a file that is no XML, fails with the error
+dialog and changes nothing.
+
+- `XFDF carries the chosen button of a radio group, whichever it is`
+- `XFDF has the export value of every choice in a list, and fills by it`
+- `buttons whose values stand in /Opt can be ticked, and XFDF fills them by state or by value`
+- `XFDF ticks a check box by any word for on, and counts only the fields it filled`
+- `XFDF is read as XML, however another program writes it`
 - `XFDF export refuses fill-only documents and accepts an owner-unlocked source`
 - `XFDF export cancels stale source, revision and permission captures before delivery`
 - `XFDF export delivers current field values without changing source identity or history`

@@ -51,7 +51,8 @@ export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<
   // New root: same dictionary, Kids in the new order, Count = n.
   let newPages = pagesBody;
   const kids = pdf.valueSpan(newPages, 'Kids');
-  const kidsText = `[ ${order.map((i) => `${pages[i]} 0 R`).join(' ')} ]`;
+  const ref = (num: number) => `${num} ${pdf.generationOf(num)} R`;
+  const kidsText = `[ ${order.map((i) => ref(pages[i]!)).join(' ')} ]`;
   newPages = kids
     ? spliceValue(newPages, kids, kidsText)
     : newPages.replace(/>>\s*$/, ` /Kids ${kidsText} >>`);
@@ -70,8 +71,8 @@ export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<
     let next = body;
     const parent = pdf.valueSpan(next, 'Parent');
     next = parent
-      ? spliceValue(next, parent, `${pagesNum} 0 R`)
-      : next.replace(/>>\s*$/, ` /Parent ${pagesNum} 0 R >>`);
+      ? spliceValue(next, parent, ref(pagesNum))
+      : next.replace(/>>\s*$/, ` /Parent ${ref(pagesNum)} >>`);
     for (const key of INHERITABLE) {
       if (pdf.valueSpan(next, key)) continue;
       const inherited = inheritedValue(pdf, num, key, pagesNum);

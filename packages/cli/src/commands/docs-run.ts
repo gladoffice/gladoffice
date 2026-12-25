@@ -103,7 +103,7 @@ async function read(
   const path = resolveInput(file, ctx, 'docx')
   const input = await docsInput(path, password)
   const { docx } = input
-  const doc = await openDocument(docx)
+  const doc = await openDocument(docx, 'read')
   try {
     const count = doc.editor.state.doc.childCount
     const range = parseRange(flagString(args, 'range'), count)
@@ -160,6 +160,7 @@ async function check(
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, DOCS_CHECKS)
   const doc = await openDocument(
     gladdoc ? gladdocDocx(gladdoc, path) : (await officePackage(path, password, 'docx')).plain,
+    'read',
   )
   try {
     return checkResult(path, [...own, ...checkDocument(doc)], DOCS_CHECKS)
