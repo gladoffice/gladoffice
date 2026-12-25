@@ -944,6 +944,8 @@ export const id = {
   ribbonReadOnlyEdit: 'Dokumen hanya baca; tabel tidak dapat diubah',
   ribbonCellLocked:
     'Sel tabel ini tidak dapat diedit di sini karena berisi tabel lain atau perubahan yang dilacak. Perubahan yang dilacak dapat diterima atau ditolak terlebih dahulu.',
+  ribbonCellMarks:
+    'Sel tabel ini tidak dapat diedit di sini karena berisi tanda catatan kaki, persamaan, atau panduan fonetik.',
   ribbonEditPictureInTab: 'Edit gambar di tab baru',
   ribbonEditInSvgVector: 'Edit di editor vektor SVG',
   ribbonOpenInNewTab: 'Buka di tab baru',

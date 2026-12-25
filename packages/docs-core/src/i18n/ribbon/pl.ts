@@ -944,6 +944,8 @@ export const pl = {
   ribbonReadOnlyEdit: 'Dokument jest tylko do odczytu; tabel nie można zmieniać',
   ribbonCellLocked:
     'Tej komórki tabeli nie można tu edytować, ponieważ zawiera inną tabelę lub śledzone zmiany. Śledzone zmiany można najpierw zaakceptować lub odrzucić.',
+  ribbonCellMarks:
+    'Tej komórki tabeli nie można tu edytować, ponieważ zawiera znak przypisu dolnego, równanie lub przewodnik fonetyczny.',
   ribbonEditPictureInTab: 'Edytuj obraz w nowej karcie',
   ribbonEditInSvgVector: 'Edytuj w edytorze grafiki wektorowej SVG',
   ribbonOpenInNewTab: 'Otwórz w nowej karcie',

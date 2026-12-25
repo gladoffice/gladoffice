@@ -943,6 +943,8 @@ export const pt = {
   ribbonReadOnlyEdit: 'O documento é somente leitura; as tabelas não podem ser alteradas',
   ribbonCellLocked:
     'Esta célula de tabela não pode ser editada aqui porque contém outra tabela ou alterações controladas. As alterações controladas podem ser aceitas ou rejeitadas antes.',
+  ribbonCellMarks:
+    'Esta célula de tabela não pode ser editada aqui porque contém uma marca de nota de rodapé, uma equação ou um guia fonético.',
   ribbonEditPictureInTab: 'Editar imagem em uma nova guia',
   ribbonEditInSvgVector: 'Editar no editor de vetor SVG',
   ribbonOpenInNewTab: 'Abrir em uma nova guia',

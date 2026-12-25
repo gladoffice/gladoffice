@@ -48,6 +48,26 @@ describe('two paragraphs joined', () => {
     ).toEqual(both)
   })
 
+  it('the second half of a split paragraph joined to the end of a section writes them once', async () => {
+    const end = '<w:pPr><w:sectPr/></w:pPr>'
+    const section = p('One', mark(1, 'First')) + p('Two', end + mark(2, 'Second')) + p('Three')
+    const { xml } = saved(
+      await editAndSave(section, (editor) => {
+        editor.commands.setTextSelection(after(editor, 'One', 1))
+        press(editor, 'Enter')
+        editor.commands.setTextSelection(after(editor, 'Two', 0))
+        press(editor, 'Backspace')
+        expect(editor.state.doc.children.map((node) => node.textContent)).toEqual([
+          'O',
+          'neTwo',
+          'Three',
+        ])
+      }),
+    )
+    const names = [...xml.matchAll(/w:name="(\w+)"/g)].map(([, name]) => name)
+    expect(names).toEqual(['First', 'Second'])
+  })
+
   it('have them once, and apart again after Undo', async () => {
     await editAndSave(body, (editor) => {
       const opened = names(editor)

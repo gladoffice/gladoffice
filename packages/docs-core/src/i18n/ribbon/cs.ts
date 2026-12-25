@@ -937,6 +937,8 @@ export const cs = {
   ribbonReadOnlyEdit: 'Dokument je jen pro čtení; tabulky nelze měnit',
   ribbonCellLocked:
     'Tuto buňku tabulky zde nelze upravit, protože obsahuje další tabulku nebo sledované změny. Sledované změny lze nejprve přijmout nebo odmítnout.',
+  ribbonCellMarks:
+    'Tuto buňku tabulky zde nelze upravit, protože obsahuje značku poznámky pod čarou, rovnici nebo fonetický přepis.',
   ribbonEditPictureInTab: 'Upravit obrázek na nové kartě',
   ribbonEditInSvgVector: 'Upravit v editoru SVG vektoru',
   ribbonOpenInNewTab: 'Otevřít na nové kartě',

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Rows of a table, read and written from its model.
 import { xmlSegments } from '../generate'
+import { cellsOf } from './nested-tables'
 import type { TableCondFormat, TableModel, TableStyleDisplay } from '../types'
 import { markerXml, type BlockRevisionMark } from './block-revision-xml'
 import { firstElement } from './values'
@@ -49,6 +50,87 @@ export function withBookmarksBetween(
       puts.push({ at: after[Math.min(moved, rows.length)]!, tag })
     }
   return puts.reduceRight((out, { at, tag }) => out.slice(0, at) + tag + out.slice(at), xml)
+}
+
+/** a content control around rows of a table, or around cells of a row: from one to another */
+interface Around {
+  open: string
+  from: number
+  to: number
+}
+
+/** the controls around the rows of a block's table and, per row, around its cells; one around the
+ *  table itself, whose ends may stand in other blocks, is the block's */
+export function controlsAround(block: string) {
+  const table = /<w:tbl[\s>][^]*<\/w:tbl>/.exec(block)?.[0] ?? ''
+  return {
+    rows: controlsOver(table, 'tr'),
+    cells: xmlSegments(table, 'w:tr', 0, table.length).map(({ start, end }) =>
+      controlsOver(table.slice(start, end), 'tc'),
+    ),
+  }
+}
+
+/** an outer one before those in it */
+function controlsOver(parent: string, tag: 'tr' | 'tc'): Around[] {
+  const found: Around[] = []
+  const open: Around[] = []
+  let [count, depth] = [0, 0]
+  // an opening goes to its own content, which may be missing
+  const tags = new RegExp(
+    `<w:sdt(?=[\\s>])(?:(?!<w:sdtContent|</w:sdt>)[^])*(?:<w:sdtContent\\s*/?>)?|</w:sdt>|<(/?)w:${tag}(?=[\\s>])`,
+    'g',
+  )
+  for (const [xml, close] of parent.matchAll(tags)) {
+    if (close !== undefined) {
+      depth += close ? -1 : 1
+      if (close && !depth) count++
+    } else if (depth) continue
+    else if (xml === '</w:sdt>') open.pop()!.to = count - 1
+    else {
+      const control = { open: xml, from: count, to: -1 }
+      open.push(control)
+      found.push(control)
+    }
+  }
+  return found
+}
+
+/**
+ * The rows of a table or the cells of a row in `parent`, written again and as `edit` makes them, with
+ * the controls that were around them: `sources` says which of the opened ones each was. A control
+ * stays around those of its own that still stand together, with a new one between them, and once in
+ * the document (`placed`).
+ */
+export function withControlsAround(
+  parent: string,
+  tag: 'tr' | 'tc',
+  sources: readonly (number | null)[],
+  controls: readonly Around[],
+  placed: Set<Around>,
+  edit = (unit: string, _i: number) => unit,
+): string {
+  const segments = tag === 'tc' ? cellsOf(parent) : xmlSegments(parent, 'w:tr', 0, parent.length)
+  const units = segments.map(({ start, end }, i) => edit(parent.slice(start, end), i))
+  const out = [...units]
+  const ends = units.map(() => '')
+  for (const control of controls) {
+    const isOwn = (at: number | null) => at !== null && at >= control.from && at <= control.to
+    const first = sources.findIndex(isOwn)
+    if (first < 0 || placed.has(control)) continue
+    placed.add(control)
+    let last = first
+    for (let i = first + 1; i < sources.length && (sources[i] === null || isOwn(sources[i]!)); i++)
+      if (sources[i] !== null) last = i
+    // those further out come first and close last
+    const at = out[first]!.length - units[first]!.length
+    out[first] = out[first]!.slice(0, at) + control.open + units[first]!
+    ends[last] = '</w:sdtContent></w:sdt>' + ends[last]
+  }
+  return segments.reduceRight(
+    (xml, { start, end }, i) => xml.slice(0, start) + out[i] + ends[i] + xml.slice(end),
+    parent,
+  )
 }
 
 /** the tracked marks of a row that has no `rawTrPrs`: one of a nested table that is generated */

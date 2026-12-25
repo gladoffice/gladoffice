@@ -43,11 +43,23 @@ vi.mock('../../export/dialog-exports', async (original) => ({
   },
 }))
 vi.mock('../../export/pdf', () => ({
-  exportPdf: async (doc: ArtboardDocument, o: { pageIndexes?: number[] }) => {
+  exportPdf: async (
+    doc: ArtboardDocument,
+    o: { pageIndexes?: number[]; onPictureTexts?: (texts: string[]) => void },
+  ) => {
     handed.push(['pdf', ids(doc), o.pageIndexes])
+    o.onPictureTexts?.(['0', 'North'])
     return new Blob()
   },
 }))
+const notice = vi.hoisted(() => ({ answer: undefined as (() => Promise<string>) | undefined }))
+vi.mock('@gladoffice/pdf-text/picture-notice', async (original) => {
+  const { pictureNotice } = await original<typeof import('@gladoffice/pdf-text/picture-notice')>()
+  return {
+    pictureNotice: (...told: Parameters<typeof pictureNotice>) =>
+      (notice.answer ?? (() => pictureNotice(...told)))(),
+  }
+})
 vi.mock('../../export/handouts', () => ({
   exportHandouts: async (doc: ArtboardDocument, o: { pages?: number[] }) => {
     handed.push(['handouts', ids(doc), o.pages])
@@ -181,6 +193,37 @@ it('closing the dialog while a video exports does not cancel it', async () => {
   expect(running.signal?.aborted).toBe(true)
   // and says so
   await vi.waitFor(() => expect(lastToast()?.text).toBe('Export cancelled'))
+})
+
+it('a PDF says which words are in the page picture only', async () => {
+  fontsLoaded()
+  await openOn(undefined)
+  await fireEvent.click(document.querySelector('[data-export-format="pdf"]')!)
+  await tick()
+  await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
+  await vi.waitFor(() =>
+    expect(lastToast()?.text).toBe(
+      'Exported. Search and copy do not find this text in the PDF, as it is part of the page image: "North", "0"',
+    ),
+  )
+})
+
+it('a PDF is saved before the words for its notice are asked for, and without them too', async () => {
+  fontsLoaded()
+  saveExport.mockClear()
+  let savedFirst = false
+  notice.answer = async () => {
+    savedFirst = saveExport.mock.calls.length === 1
+    throw new TypeError('Failed to fetch dynamically imported module')
+  }
+  await openOn(undefined)
+  await fireEvent.click(document.querySelector('[data-export-format="pdf"]')!)
+  await tick()
+  await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
+  await vi.waitFor(() => expect(ui.dialog).toBeNull())
+  notice.answer = undefined
+  expect(savedFirst).toBe(true)
+  expect(lastToast()?.text).toBe('Exported')
 })
 
 it('HyperFrames and Remotion sit under For developers at the end of the formats', async () => {

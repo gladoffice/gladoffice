@@ -58,7 +58,7 @@ export async function exportPdf(
     /** the families whose text stays in the page picture, for the export notice */
     onMissingFonts?: (families: string[]) => void
     onTextLayer?: (selectable: boolean) => void
-    /** a page's texts that are in its picture only: a chart's, a turned one, covered ones */
+    /** the texts that are in the page pictures only: a chart's, a turned one, covered ones */
     onPictureTexts?: (texts: string[]) => void
   } = {},
 ): Promise<Blob> {
@@ -79,6 +79,7 @@ export async function exportPdf(
   // the font slices each picture draws, each file fetched once (docs/spec/fonts.md, Exports)
   const pictureFont = pictureFonts()
   const drawn = []
+  const inPicture: string[] = []
   let done = 0
   for (const i of indexes) {
     const page = doc.pages[i]!
@@ -103,7 +104,7 @@ export async function exportPdf(
         for (const { leaf } of covered) leaf.setAttribute('data-pdf-picture-text', '')
         try {
           const words = await text.readWords(node, fonts.choose, load, (read) => {
-            opts.onPictureTexts?.(text.pictureTexts(node, new Set(read)))
+            if (opts.onPictureTexts) inPicture.push(...text.pictureTexts(node, new Set(read)))
             text.hideText(read)
           })
           const svg = await domToForeignObjectSvg(node, { font: await pictureFont(node) })
@@ -144,12 +145,9 @@ export async function exportPdf(
     }
   }
   // each face embedded once, cut to the characters of the whole document
-  const faces = await text.embedFaces(
-    pdf,
-    drawn.flatMap((d) => d.words),
-    load,
-    text.subsetter(text.fetchSubsetWasm),
-  )
+  const all = drawn.flatMap((d) => d.words)
+  opts.onPictureTexts?.(text.notInTextLayer(inPicture, all))
+  const faces = await text.embedFaces(pdf, all, load, text.subsetter(text.fetchSubsetWasm))
   for (const { out, words, ptPerPx } of drawn) await text.drawWords(out, words, ptPerPx, faces)
   opts.onTextLayer?.(faces.size > 0)
   const bytes = await pdf.save()

@@ -28,7 +28,7 @@ import {
   revisionDisplayState,
 } from '../revision-view'
 import { cellSpacingGridSharesTwips } from '../convert'
-import { withoutPictures } from '../convert/pm-table-model'
+import { cellTexts, withoutPictures } from '../convert/pm-table-model'
 import { constrainTableWidthAtCell } from '../table-sizing'
 import { tableColumnDrag } from '../table-column-drag'
 import { cellBoxesSpec, renderTableSpec } from '../protected-render'
@@ -559,6 +559,10 @@ const holdsMore = ({ nestedTables, richParas }: TableCell): boolean =>
   !!nestedTables?.length ||
   !!richParas?.some(({ runs }) => runs.some((run) => run.ins || run.del || run.rPrChange))
 
+/** What a typed line would hold as its text alone, though the page shows it as the text. */
+const holdsMarks = ({ richParas }: TableCell): boolean =>
+  !!richParas?.some(({ runs }) => runs.some((run) => run.noteRef || run.math || run.ruby))
+
 /** Nested table inside a cell: read-only atomic child table (editing the outer cell's text
  *  doesn't affect it; saving is byte-faithful via the outer table's originalXml, dropped on structural rebuild — matching old behavior) */
 export const DocNestedTable = Node.create({
@@ -585,7 +589,7 @@ export const DocNestedTable = Node.create({
     ]
   },
   // in-place cell editing: contenteditable island; on blur the text is committed back to the model attribute
-  // (saving goes through the outer table's nested-text surgical patch; cells that hold more than text (holdsMore) stay non-editable)
+  // (saving goes through the outer table's nested-text surgical patch; cells that hold more than text (holdsMore, holdsMarks) stay non-editable)
   addNodeView() {
     return ({ node, editor, getPos }) => {
       let currentNode = node
@@ -606,9 +610,10 @@ export const DocNestedTable = Node.create({
       // the first click alone, as a double click is one attempt; none after a selection to copy
       dom.addEventListener('click', ({ target, detail }) => {
         if (!editor.isEditable || detail > 1 || !getSelection()?.isCollapsed) return
-        const td = ownTds().find((own) => own.contains(target as HTMLElement))
-        if (td?.getAttribute('contenteditable') === 'false')
-          showToast(t('ribbonCellLocked'), 'info')
+        const tds = ownTds()
+        const at = tds.findIndex((own) => own.contains(target as HTMLElement))
+        if (tds[at]?.getAttribute('contenteditable') === 'false')
+          showToast(t(holdsMore(flatCells()[at]!) ? 'ribbonCellLocked' : 'ribbonCellMarks'), 'info')
       })
 
       /** this table's own td elements (excluding deeper nested-table td), ordered like the model's non-vMerge-continue cells */
@@ -660,7 +665,8 @@ export const DocNestedTable = Node.create({
       const applyEditable = () => {
         const cells = flatCells()
         ownTds().forEach((td, i) => {
-          const editable = editor.isEditable && cells[i] && !holdsMore(cells[i])
+          const editable =
+            editor.isEditable && cells[i] && !holdsMore(cells[i]) && !holdsMarks(cells[i])
           td.setAttribute('contenteditable', editable ? 'true' : 'false')
         })
       }
@@ -692,7 +698,7 @@ export const DocNestedTable = Node.create({
             if (!td || cell.nestedTables?.length || !dirty.has(td)) return cell
             const paras = tdParas(td)
             const left = withoutDeleted(cell, td)
-            if (paras.join('\n') === cell.paras.join('\n')) {
+            if (paras.join('\n') === cellTexts(cell).join('\n')) {
               changed ||= left !== cell
               return left
             }

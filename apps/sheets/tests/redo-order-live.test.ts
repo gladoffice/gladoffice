@@ -63,6 +63,10 @@ const steps = {
       },
     ]
   },
+  'copy the copy': (live: Live) => [
+    'sheet.command.copy-sheet',
+    { ...live.at('Sheet1'), subUnitId: copyOf(live) },
+  ],
 } satisfies Record<string, (live: Live) => (string | object)[]>
 type Step = keyof typeof steps
 
@@ -79,6 +83,7 @@ it.each<Step[]>([
   ['insert rows', 'cut a row', 'copy the sheet'],
   ['cut a row', 'insert rows', 'copy the sheet'],
   ['copy the sheet', 'insert rows in the copy', 'cut a row into the copy'],
+  ['copy the sheet', 'cut a row into the copy', 'insert rows in the copy', 'copy the copy'],
 ])(
   '%s, then %s, undone and redone: the file has the cells of the screen (%#)',
   async (...done) => {

@@ -191,6 +191,37 @@ export function mayBeArray(arg: string): boolean {
   return false
 }
 
+/// True when a formula that is not marked as a dynamic array surely fills more cells than its own:
+/// a range or an array constant is calculated with outside every function that may take it whole
+/// (`B2:B5*2`, `ROUND(B2:B5,1)`). Only what the text tells for sure: not a name, a table's column
+/// or an unknown function's result, nor an `@`, which asks for one value.
+export function fillsUnmarked(formula: string): boolean {
+  const body = `(${formula.replace(/^=/, '')})`
+  const [blanked = ''] = callArguments(body, { start: 0, end: 0, name: '', marked: false })
+  return !spillsDynamicArray(formula) && isSurelyArray(blanked)
+}
+
+function isSurelyArray(arg: string): boolean {
+  let text = ''
+  let cursor = 0
+  for (const call of functionCalls(arg)) {
+    if (call.start < cursor) continue // inside a call already read
+    text += `${arg.slice(cursor, call.start)}0`
+    cursor = callEnd(arg, call)
+    const name = call.name.toUpperCase()
+    const lifted = name === 'TRANSPOSE' || (LIFTED_FUNCTIONS.has(name) && !/^[NT]$/.test(name))
+    if (lifted && arg[call.start - 1] !== '@' && callArguments(arg, call).some(isSurelyArray))
+      return true
+  }
+  text += arg.slice(cursor)
+  // a table reference's own colon and `@` stand in brackets
+  while (/\[[^[\]]*\]/.test(text)) text = text.replace(/\[[^[\]]*\]/g, '')
+  // `A1:A1` is one cell, and so may be what two ranges share (`A1:C1 B1:B9`)
+  text = text.replace(/\$/g, '').replace(/\b([A-Z]{1,3}\d+):\1\b/gi, '0')
+  if (/[\p{L}\p{N}_)]\s+[\p{L}\p{N}_('\\]/u.test(text)) return false
+  return /[:{]/.test(text) && !text.includes('@')
+}
+
 /// REGEXEXTRACT's return_mode other than 0: every match (1) or the capture groups (2).
 export function extractsSeveral(args: readonly string[]): boolean {
   const mode = args[2]?.trim()

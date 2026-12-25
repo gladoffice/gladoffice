@@ -944,6 +944,8 @@ export const ms = {
   ribbonReadOnlyEdit: 'Dokumen baca sahaja; jadual tidak boleh diubah',
   ribbonCellLocked:
     'Sel jadual ini tidak boleh diedit di sini kerana mengandungi jadual lain atau perubahan yang dijejak. Perubahan yang dijejak boleh diterima atau ditolak dahulu.',
+  ribbonCellMarks:
+    'Sel jadual ini tidak boleh diedit di sini kerana mengandungi tanda nota kaki, persamaan atau panduan fonetik.',
   ribbonEditPictureInTab: 'Sunting imej dalam tab baharu',
   ribbonEditInSvgVector: 'Sunting dalam editor vektor SVG',
   ribbonOpenInNewTab: 'Buka dalam tab baharu',

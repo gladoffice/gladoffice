@@ -954,6 +954,7 @@ export const ko = {
   ribbonReadOnlyEdit: '문서가 읽기 전용이어서 표를 변경할 수 없습니다',
   ribbonCellLocked:
     '이 표 셀에는 다른 표나 추적된 변경 내용이 있어 여기서 편집할 수 없습니다. 추적된 변경 내용은 먼저 적용하거나 거부할 수 있습니다.',
+  ribbonCellMarks: '이 표 셀에는 각주 번호, 수식 또는 윗주가 있어 여기서 편집할 수 없습니다.',
   ribbonEditPictureInTab: '이미지를 새 탭에서 편집',
   ribbonEditInSvgVector: 'SVG 벡터 편집기에서 편집',
   ribbonOpenInNewTab: '새 탭에서 열기',

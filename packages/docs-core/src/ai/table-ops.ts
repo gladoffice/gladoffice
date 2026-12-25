@@ -17,6 +17,7 @@ import { blockNumber } from './block-numbers'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
 import { runCellCommand, setCellText } from './table-cells'
 export { describeTable, type TableSummary } from './table-cells'
+import { isEmptyCell, nameMerged } from '../editor/merged-cells'
 import { setTableAutoFit } from '../editor/table-properties'
 import { distributeSelectedColumns } from '../editor/table-sizing'
 import {
@@ -568,6 +569,11 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
       const contentEnd = contentStart + merged.content.size
       env.tr.replaceWith(firstEmpty ? contentStart : contentEnd, contentEnd, content)
     }
+    nameMerged(
+      env.tr,
+      mergedPos,
+      cells.map((cellPos) => table.nodeAt(cellPos)!),
+    )
     h.markChanged(env.tr, pos, env.ctx)
     return tableResult(op.op, cells.length)
   }
@@ -991,11 +997,6 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
 export function parseMargin(value: unknown): number {
   if (value === 0) return 0
   return parseTableLength(value) ?? Number.NaN
-}
-
-function isEmptyCell(cell: PmNode): boolean {
-  const c = cell.content
-  return c.childCount === 1 && c.firstChild!.isTextblock && c.firstChild!.content.size === 0
 }
 
 function tableStyles(env: RunEnv): StyleInfo[] {

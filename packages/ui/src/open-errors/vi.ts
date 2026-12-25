@@ -11,4 +11,6 @@ export default {
   encryptedDamaged: 'Tệp được bảo vệ bằng mật khẩu này đã bị hỏng.',
   savedWithoutPassword:
     'Tệp {format} đã được lưu không có mật khẩu: chỉ tệp Word, Excel và PowerPoint mới giữ được mật khẩu.',
+  textInPdfPicture:
+    'Tính năng tìm kiếm và sao chép không tìm thấy văn bản này trong PDF vì nó là một phần của hình ảnh trang: {texts}',
 } satisfies Record<keyof typeof en, string>

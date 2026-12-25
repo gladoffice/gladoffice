@@ -952,6 +952,8 @@ export const es = {
   ribbonReadOnlyEdit: 'El documento es de solo lectura; las tablas no se pueden cambiar',
   ribbonCellLocked:
     'Esta celda de tabla no se puede editar aquí porque contiene otra tabla o cambios controlados. Los cambios controlados se pueden aceptar o rechazar primero.',
+  ribbonCellMarks:
+    'Esta celda de tabla no se puede editar aquí porque contiene una marca de nota al pie, una ecuación o una guía fonética.',
   ribbonEditPictureInTab: 'Editar imagen en una pestaña nueva',
   ribbonEditInSvgVector: 'Editar en el editor de vector SVG',
   ribbonOpenInNewTab: 'Abrir en una pestaña nueva',

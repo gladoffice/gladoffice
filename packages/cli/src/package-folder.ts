@@ -642,12 +642,13 @@ export async function writePackageFolder(
     return data
   }
   assertNoLink(root, SAVE_NOTE)
-  const { left, note } = await stoppedSave(listing.files, async (name) =>
-    name === SAVE_NOTE ? readEntry(root, at(name), limits.maxPartBytes).data : read(name),
-  )
+  // the note is a dot-file, which no listing holds
+  const readNoted = async (name: string) =>
+    name === SAVE_NOTE ? readEntry(root, at(name), limits.maxPartBytes).data : read(name)
+  const { left, unlisted, note, wait } = await stoppedSave(listing.files, readNoted)
   let listed: ReadonlySet<string> | null = null
   try {
-    if (format) listed = await listedDespite(left, format, formatListing(listing, read))
+    if (format) listed = await listedDespite(unlisted, format, formatListing(listing, read))
   } catch (error) {
     // over its limits by the listed sizes: it owns nothing (below)
     if (!(error instanceof PackageOverLimits)) throw error
@@ -704,7 +705,10 @@ export async function writePackageFolder(
     // a file the previous manifest does not list is never written over nor made the
     // package's, even with the same bytes, but for what a stopped save left
     if (there && !owns(name) && !(await isLeftover(name, there.size, given, () => read(name))))
-      throw anotherName(name, "a file the folder's previous manifest does not list is in its place")
+      throw anotherName(
+        name,
+        `a file the folder's previous manifest does not list is in its place${wait}`,
+      )
     // a medium is named by its bytes' hash: the same name at the same listed size holds the
     // same bytes, never read; at another size it is written again (a damaged one repaired);
     // a text file a checkout gave CRLF line ends keeps them, and is not written for them
@@ -743,7 +747,8 @@ export async function writePackageFolder(
   const reason = await format?.refuses(
     formatListing(listing, read, [...sizes.keys(), ...others], entries),
   )
-  if (reason) throw notPackage(root, `its reader would refuse it as the save leaves it (${reason})`)
+  if (reason)
+    throw notPackage(root, `its reader would refuse it as the save leaves it (${reason})${wait}`)
 
   // the last look before the writes: past it, another program changing the folder is out of
   // scope (docs/spec/gladdoc.md, Known limits)
@@ -751,7 +756,7 @@ export async function writePackageFolder(
   // a text removed and put back again is a new file: it keeps the permissions it had
   const modes = new Map<string, number>()
   const files: FolderFiles = {
-    read,
+    read: readNoted,
     create: async (name, bytes) => {
       mkdirSync(dirname(at(name)), { recursive: true })
       // a new file is created exclusively: a name the walk skips (desktop.ini) or an NTFS

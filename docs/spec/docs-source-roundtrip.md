@@ -64,7 +64,7 @@ rules those cases hold:
 - A content control (or custom XML) inside a table cell is never dropped silently. Text
   edits, paragraph splits and a paragraph's style, list and other settings are patched
   in place, also while other rows are inserted, deleted or moved; a change the save can only
-  write by building the row again (a drop cap, another number of cells) would lose the control, so the save is refused
+  write by building the row again (text turned in a frame, another number of cells) would lose the control, so the save is refused
   with a reason (`appDocsCellControlMoved`) and writes nothing. Deleting a whole row is
   allowed, and takes that row's controls only.
   - `a row edited while another is deleted keeps its control and its bytes`
@@ -377,7 +377,15 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   written again (a drop cap, a pasted paragraph, a changed table) is not merged.
 - **A cell of a nested table** hands back only the texts of its paragraphs. What changed of a text
   is typed in its original, and bookmarks, comments, pictures and the control round the paragraph
-  stay; a field or control in the line becomes text.
+  stay; a field or control in the line becomes text. A symbol is the character the page shows, and
+  stays until it is deleted. A cell with a note mark, an equation or a phonetic guide takes no
+  typing, as they would become text; a click says so.
+  - `typing in a line with a symbol keeps it, also one with no plain character`
+  - `a deleted symbol is gone`
+  - `a cell with a note mark takes no typing in any line, and a click says so`, and with an equation
+    or a phonetic guide
+  - `typing beside a cell with a note mark keeps its note in the list of the page`
+  - `a cleared cell keeps the control round its first line, also with an empty line after it`
   - `typing in a cell of a nested table keeps what stands beside the text` (`apps/docs/tests/nested-table-edit.test.ts`)
   - `text deleted in a cell of a nested table is gone, with its link and field`
   - `a table with cells merged the old way takes what is typed after and inside them` (`w:hMerge`, `cell-delete-save.test.ts`)
@@ -389,6 +397,7 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   - `a picture deleted from a cell of a nested table is gone, also after typing`
   - `a picture deleted from a nested cell is gone from a row that is written again, the rest as read`
   - `Accept All leaves out a picture deleted from a nested cell` (`tracked-everywhere.test.ts`)
+  - `accept all leaves the picture of a nested cell that was typed in on the page`, and reject all (same file)
   - `a picture deleted from a cell stays in the file while the page shows the same one elsewhere`
   - `a picture dragged to a cell of this or another nested table stays in the file`, where it was
   - `whatever is deleted, moved and undone in nested cells, what the page shows is saved`
@@ -444,22 +453,39 @@ engine.
   exactly as they were read. A row knows the opened row it was read as (`rowSource`); its
   edited cells are patched in that row's XML. The patch names the paragraph attributes it
   writes (its style, list, alignment, spacing, indents, tabs, borders, shading, page flags and its
-  tracked change); a row where any other one changed (a drop cap, one added to the schema later), or
+  tracked change); a row where any other one changed (one added to the schema later), or
   its structure, is generated: its properties from the model, but what a cell holds still from the
   cell's own bytes, patched, wherever the cell stands now (`cellPlace`,
   `packages/docs-core/src/editor/convert/cell-writer.ts`), so its text boxes, charts, bookmarks and
   controls stay. It holds for a column added or taken out, a cell split, a table split in two and a
-  row the assistant wrote again. Only a cell that itself holds what no patch writes (a drop cap, a
-  nested table from elsewhere or with other rows) is generated whole, and loses what the editor does
-  not write; of cells merged into another only the paragraphs, pictures and nested tables come
-  along. Where either would drop a content control, the save is refused.
-  - `a cell that must be generated leaves the other cells of its row as read` (`cell-rebuilt-save.test.ts`, as those below)
+  row the assistant wrote again. A merged cell knows every cell it is made of (`cellMerged`,
+  `packages/docs-core/src/editor/merged-cells.ts`) and is written as their content one after the
+  other, as if the file had them in one cell; the assistant's merge too. A nested
+  table from elsewhere, with other rows or that stands elsewhere among the paragraphs now, is put
+  between the cell's own paragraphs (`withTables`, `packages/docx-engine/src/glad/nested-tables.ts`).
+  Only a cell that itself holds what no patch writes (text turned in a frame) is generated whole, and
+  loses what the editor does not write. Where it would drop a content control, the save is refused. A
+  control around rows or around cells stays around those of them that still stand together (`controlsAround`, `packages/docx-engine/src/glad/rows.ts`).
+  - `a paragraph dragged behind a nested table is saved there, with none before it`, and with one
+  - `a drop cap and a new nested table leave all the cell holds` (`cell-rebuilt-save.test.ts`, as those below)
+  - `saves with a row of only merged-down cells`
+  - `has the control around the whole table once, after every session`
+  - `takes a control without content for none of its rows`
+  - `a cell that must be generated leaves the other cells of its row as read`
   - `a column added on the left keeps what the cells hold, and an edit beside it`, and on the right
   - `a column deleted, a cell filled and a row made higher keep what the other cells hold`
   - `a cell split in two keeps its content in the first`
   - `the rows a table is split into keep what their cells hold`
   - `two cells merged keep the words of both and what the first holds`
-  - `a merge that would lose the control of the other cell refuses the save`
+  - `cells merged keep all they hold: text boxes, charts, bookmarks, controls, nested tables`, also
+    when merged again, typed in and undone
+  - `an empty cell merged into another, or the other way round, keeps its chart`: with the text
+    beside it, without a line of its own
+  - `a text box deleted from a merged cell is the one that goes`
+  - `the assistant merges cells with all they hold`
+  - `a paragraph dropped into another cell takes nothing of that cell, and a merge after it`
+  - `the controls around rows and around cells stay when the table is written again`: with a row or
+    a column added or deleted, and the table split
   - `a cleared cell keeps what the page does not show, and nothing that was on it`
   - `a picture put into a cell keeps what that cell and the others hold`
   - `a picture put into a table in a control keeps the control`: the control around the table, also with a row added
@@ -601,6 +627,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   the file's own. A bookmark that starts in one paragraph and
   ends in another still loses its end when the paragraph where it ends is joined
   - `keep each bookmark exactly once in any order of joins, splits, Undo and Redo`
+  - `the second half of a split paragraph joined to the end of a section writes them once`
   - `in a table cell each keep their bookmark at its text, also after Enter`
   - `keep the bookmarks of both, by Backspace, Delete or a deleted selection`
   - `leave a bookmark with the part of its text that a drag takes elsewhere`

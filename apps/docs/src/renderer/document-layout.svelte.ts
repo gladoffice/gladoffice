@@ -528,16 +528,11 @@ export function createDocumentLayout(
     })()
   })
 
-  const blockMetaOf = $derived.by(() => {
-    void [st.doc, blockByDocxIndex, defaultParaStyle, footnoteBandsOf]
-    return (docxIndex: number | undefined, el?: HTMLElement): BlockMeta | undefined => {
-      const b = docxIndex === undefined ? undefined : blockByDocxIndex.get(docxIndex)
-      // notes referenced inside cells reserve their page-bottom area like a
-      // paragraph's: the slicer charges them to the rows holding the marks
-      const fnBands = footnoteBandsOf(docxIndex, el)
-      const fnExtra = fnBands.reduce((s, band) => s + band.heightPx, 0)
-      const notes = fnExtra > 0 ? { footnoteExtraPx: fnExtra, footnoteBands: fnBands } : undefined
-      if (!b) return notes
+  /** what the file says of a block and its styles, read once: every pass asks it of every block,
+   *  of a table several times, and the file stays as it is until another is opened or saved */
+  const readMetaOf = $derived.by(() => {
+    void [st.doc, blockByDocxIndex, defaultParaStyle]
+    const read = (b: Block): BlockMeta | undefined => {
       if (b.type === 'table') {
         const styleKeepNext = (id: string) =>
           st.doc?.parsed.styles.get(id)?.display?.keepNext === true
@@ -549,18 +544,34 @@ export function createDocumentLayout(
         const breakBefore = tableBreakBefore(b.table, (id) =>
           id ? st.doc?.parsed.styles.get(id)?.display : defaultParaStyle?.display,
         )
-        if (!flagged && !notes && !modern && !breakBefore) return undefined
+        if (!flagged && !modern && !breakBefore) return undefined
         return {
           ...(breakBefore ? { breakBefore: true } : {}),
           ...(flagged ? { tableRowFlags: tableRowFlags(xml, styleKeepNext) } : {}),
           ...(modern ? { modernTableHeaders: true } : {}),
-          ...notes,
         }
       }
       const styleDisplay = (b.styleId ? st.doc?.parsed.styles.get(b.styleId) : defaultParaStyle)
         ?.display
-      const flags = paraPaginationMeta(b.format, styleDisplay, b.type !== 'paragraph')
-      return flags || notes ? { ...flags, ...notes } : undefined
+      return paraPaginationMeta(b.format, styleDisplay, b.type !== 'paragraph')
+    }
+    const known = new Map<Block, BlockMeta | undefined>()
+    return (docxIndex: number | undefined): BlockMeta | undefined => {
+      const b = docxIndex === undefined ? undefined : blockByDocxIndex.get(docxIndex)
+      if (b && !known.has(b)) known.set(b, read(b))
+      return b && known.get(b)
+    }
+  })
+
+  const blockMetaOf = $derived.by(() => {
+    void [readMetaOf, footnoteBandsOf]
+    return (docxIndex: number | undefined, el?: HTMLElement): BlockMeta | undefined => {
+      const meta = readMetaOf(docxIndex)
+      // notes referenced inside cells reserve their page-bottom area like a
+      // paragraph's: the slicer charges them to the rows holding the marks
+      const footnoteBands = footnoteBandsOf(docxIndex, el)
+      const footnoteExtraPx = footnoteBands.reduce((s, band) => s + band.heightPx, 0)
+      return footnoteExtraPx > 0 ? { ...meta, footnoteExtraPx, footnoteBands } : meta
     }
   })
 

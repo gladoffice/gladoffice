@@ -624,7 +624,8 @@ export interface EditorHandle {
    * editor takes what fits its format and its defaults (`exportSettingsFor`) for the rest.
    * `notices`: what the caller should know about the file (a workbook's formulas still
    * calculating when its PDF was laid out). `pictureTexts`: the texts of a PDF that are in its
-   * page pictures only, where search does not find them.
+   * page pictures only, where search does not find them; of a workbook given sheet by sheet,
+   * for each sheet's own pages.
    */
   exportAs?(
     format: string,

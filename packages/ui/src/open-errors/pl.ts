@@ -11,4 +11,6 @@ export default {
   encryptedDamaged: 'Ten plik chroniony hasłem jest uszkodzony.',
   savedWithoutPassword:
     'Plik {format} zapisano bez hasła: hasło mogą zachować tylko pliki programów Word, Excel i PowerPoint.',
+  textInPdfPicture:
+    'Wyszukiwanie i kopiowanie nie znajdują tego tekstu w pliku PDF, ponieważ jest on częścią obrazu strony: {texts}',
 } satisfies Record<keyof typeof en, string>

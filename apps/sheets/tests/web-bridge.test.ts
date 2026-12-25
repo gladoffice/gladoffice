@@ -637,7 +637,11 @@ it('the tab is busy until a PDF is saved, also when it fails', async () => {
   fail(new Error('no fonts'))
   await expect(exporting).rejects.toThrow('no fonts')
   expect(onBusy).toHaveBeenLastCalledWith(null)
-  vi.mocked(pagesToPdf).mockResolvedValueOnce({ bytes: new Uint8Array([1]), substituted: [] })
+  vi.mocked(pagesToPdf).mockResolvedValueOnce({
+    bytes: new Uint8Array([1]),
+    substituted: [],
+    pictureTexts: [],
+  })
   let save = (_: boolean) => {}
   exportFile.mockReturnValueOnce(new Promise((done) => (save = done)))
   const saving = api.exportPdf({ fileName: 'Book.pdf', html: '' })

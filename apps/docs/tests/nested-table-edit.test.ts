@@ -6,6 +6,7 @@ import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx, type TableModel } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { noteRefsOf } from '@gladoffice/docs-core/editor/extensions/note-numbers'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { contextMenuItems } from '../src/renderer/context-menu-model'
 import { setToastEmitter } from '@gladoffice/ui/toast-bus'
@@ -91,6 +92,119 @@ describe('typing in a cell of a nested table keeps what stands beside the text',
     expect(added).toMatch(/^<w:sdt>.*Inner.*<\/w:sdt><w:p>.*New.*<\/w:p><w:p>/)
     expect(added.endsWith(p(START + run('Second') + END))).toBe(true)
     expect(await savedNestedCell(cell, ([, b]) => [b!])).toBe(p(START + run('Second') + END))
+  })
+})
+
+it('a cleared cell keeps the control round its first line, also with an empty line after it', async () => {
+  const cell = CONTROL(p(run('Inner'))) + p('')
+  expect(await savedNestedCell(cell, () => [''])).toBe(CONTROL(p('')))
+})
+
+const NOTE = '<w:r><w:footnoteReference w:id="1"/></w:r>'
+const SYM = (code: string, font = 'Wingdings') =>
+  `<w:r><w:sym w:font="${font}" w:char="${code}"/></w:r>`
+
+describe('symbols, note marks and equations in a cell of a nested table', () => {
+  const table = (content: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr>${content}</w:tr></w:tbl>`
+  const open = async (...cells: string[]) => {
+    const inside = cells.map((cell) => `<w:tc>${cell}</w:tc>`).join('')
+    const bodyXml = table(`<w:tc>${table(inside)}${p('')}</w:tc>`) + p('')
+    const parsed = await parseDocx(await buildDocx({ bodyXml }))
+    const editor = new Editor({
+      element: document.body.appendChild(document.createElement('div')),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    const tds = () => [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-nested-table td')]
+    const commit = (td: HTMLElement) => {
+      td.dispatchEvent(new Event('input', { bubbles: true }))
+      window.dispatchEvent(new Event('ai-docs-commit-tables'))
+    }
+    /** the first cell as saved */
+    const save = async () => {
+      const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+      const zip = await JSZip.loadAsync(await saveDocx(parsed, plan.saveBlocks))
+      const xml = await zip.file('word/document.xml')!.async('string')
+      return xml
+        .slice(xml.lastIndexOf('<w:tbl>'))
+        .replace(/ w14:paraId="\w+"/g, '')
+        .replace(/^.*?<w:tc>|<\/w:tc>.*$/gs, '')
+    }
+    return { editor, tds, commit, save }
+  }
+
+  it('typing in a line with a symbol keeps it, also one with no plain character', async () => {
+    for (const sym of [SYM('F0A8'), SYM('F0FE'), SYM('F041', 'Unknown Symbols')]) {
+      const file = await open(p(sym + run(' Yes')) + p(run('No')))
+      const [td] = file.tds()
+      expect(td!.getAttribute('contenteditable')).toBe('true')
+      td!.children[0]!.append('!')
+      file.commit(td!)
+      expect(await file.save()).toBe(p(sym + run(' Yes!')) + p(run('No')))
+      const again = file.tds()[0]!
+      again.children[0]!.append('?')
+      again.append(Object.assign(document.createElement('div'), { textContent: 'New' }))
+      file.commit(again)
+      const saved = await file.save()
+      expect(saved).toContain(p(sym + run(' Yes!?')) + p(run('No')))
+      expect(saved).toContain('New')
+      file.editor.destroy()
+    }
+  })
+
+  it('a deleted symbol is gone', async () => {
+    const file = await open(p(SYM('F0A8') + run('Yes')))
+    file.tds()[0]!.children[0]!.textContent = 'Yes'
+    file.commit(file.tds()[0]!)
+    expect(await file.save()).toBe(p(run('Yes')))
+    file.editor.destroy()
+  })
+
+  it.each([
+    ['note mark', NOTE],
+    ['equation', '<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>'],
+    [
+      'phonetic guide',
+      `<w:r><w:ruby><w:rubyPr/><w:rt>${run('kan')}</w:rt><w:rubyBase>${run('字')}</w:rubyBase></w:ruby></w:r>`,
+    ],
+  ])('a cell with a %s takes no typing in any line, and a click says so', async (_, mark) => {
+    const held = p(run('Held') + mark)
+    // also with a second line of the same text, and a plain one
+    const cell = p(run('One')) + held + p(run('Two')) + held + p(SYM('F0A8'))
+    const file = await open(cell, p(run('Beside')))
+    const said: string[] = []
+    setToastEmitter((toast) => said.push(toast.text))
+    const [td, beside] = file.tds()
+    expect(td!.getAttribute('contenteditable')).toBe('false')
+    expect(td!.querySelector('[contenteditable="true"]')).toBeNull()
+    for (const line of [td!.children[0]!, td!.children[1]!, beside!])
+      line.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+    setToastEmitter(null)
+    expect(said).toEqual(Array(2).fill(t('ribbonCellMarks')))
+    beside!.children[0]!.append('!')
+    file.commit(beside!)
+    expect(await file.save()).toBe(cell)
+    expect(file.tds()[0]!.getAttribute('contenteditable')).toBe('false')
+    file.editor.destroy()
+  })
+
+  it('typing beside a cell with a note mark keeps its note in the list of the page', async () => {
+    const file = await open(p(run('One')) + p(run('Held') + NOTE), p(run('Beside')))
+    const notes = () => {
+      const refs: unknown[] = []
+      file.editor.state.doc.descendants(({ type, attrs }) => {
+        if (type.name === 'docNestedTable') refs.push(...noteRefsOf({ table: attrs.model }))
+      })
+      return refs
+    }
+    const before = notes()
+    expect(before).toMatchObject([{ kind: 'footnote', id: '1' }])
+    file.tds()[1]!.children[0]!.append('!')
+    file.commit(file.tds()[1]!)
+    expect(file.tds()[1]!.textContent).toBe('Beside!')
+    expect(notes()).toEqual(before)
+    file.editor.destroy()
   })
 })
 

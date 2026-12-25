@@ -948,6 +948,8 @@ export const nl = {
   ribbonReadOnlyEdit: 'Het document is alleen-lezen; tabellen kunnen niet worden gewijzigd',
   ribbonCellLocked:
     'Deze tabelcel kan hier niet worden bewerkt, omdat ze een andere tabel of bijgehouden wijzigingen bevat. Bijgehouden wijzigingen kunnen eerst worden geaccepteerd of geweigerd.',
+  ribbonCellMarks:
+    'Deze tabelcel kan hier niet worden bewerkt, omdat ze een voetnootmarkering, een vergelijking of een fonetische gids bevat.',
   ribbonEditPictureInTab: 'Afbeelding in een nieuw tabblad bewerken',
   ribbonEditInSvgVector: 'Bewerken in de SVG-vectoreditor',
   ribbonOpenInNewTab: 'Openen in een nieuw tabblad',

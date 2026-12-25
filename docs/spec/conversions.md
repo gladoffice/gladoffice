@@ -1749,7 +1749,9 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
   `packages/fonts/hosted`, or `GLADOFFICE_FONTS_DIR`). The editor runs in English with
   the light theme, at 1280 × 900 px (`viewport`), with a platform that writes nothing (no
   settings, recovery copy or file); an alert the editor shows comes back as an
-  `editor_notice` warning.
+  `editor_notice` warning, from `convert` and from `render`, which said nothing of it until
+  2026-12-25 (`packages/cli/tests/render-markup.test.ts`: `render passes on what the editor
+said of an office file, from the command line and over MCP`).
 - **The editor runs behind (2026-12-12).** The page mounts the editor as a tab behind another
   (`EditorContext.front` false, never brought to the front; shell.md, Background tabs rest),
   so Sheets' grid draws nothing: the PDF comes from the print layout, never from the grid's
@@ -2042,13 +2044,29 @@ The PowerPoint-to-PDF route reports whether the output has selectable text.
 `detail.text_layer: false` identifies picture-only exports, and
 `detail.text_in_picture` lists the fonts whose unavailable font data kept
 their text in the picture. `text_layer: true` says that some text is selectable, not all:
-the warning `text_in_picture` (a design, a deck or a Word file to PDF) names the texts that show on a page and are in its picture only, where
+the warning `text_in_picture` (a design, a deck, a Word file or a workbook to PDF) names the texts that show on a page and are in its picture only, where
 search and copy do not find them: a chart's words, table cells in a font the renderer has no
 file of, turned text, a line with letters no embedded face has (Arabic, Hebrew, Hindi or Thai
 in a Word file), the words of an SVG picture (an imported deck's 3-D or stacked line chart is
 one). `pictureTexts` (`@gladoffice/pdf-text`) reads them off the laid-out page, so
-nothing is listed by kind; a text wholly under another shape is named too. The texts are given
-once each, the first five, words before numbers. Acceptance:
+nothing is listed by kind; a text wholly under another shape is named too. What the text of any
+page of the PDF has as well is left out (`notInTextLayer`; the CLI asks the joined PDF of a workbook's
+sheets, `absentFrom`): a chart's names are often in the cells beside it, and search finds them there,
+whatever their case. The texts are given
+once each, the first five, words before numbers (`pictureTextSample`). A workbook's PDF says it too.
+The app's own Export PDF in Docs, Sheets and Slides says the same after "Exported", in one text for
+all three (`pictureNotice`, `textInPdfPicture` in `@gladoffice/ui/open-errors`). The file is saved
+first; where the words of the language take over 3 s the notice comes in English, and where they
+cannot be loaded there is none. Acceptance: `leaves out what the text of any page has too`,
+`a text the PDF has in its text too is not absent, whatever its case and spaces`, `the notice comes in
+English when the words of the language do not come` (`packages/pdf-text/tests`), `the words of a chart
+that another sheet's cells have are not named as missing` (`packages/cli/tests/office-export.test.ts`),
+`a PDF is saved before the words for its notice are asked for, and without them too`
+(`packages/artboard/src/components/dialogs/ExportDialog.test.ts`),
+`Export PDF says which words are in the page picture only` (`apps/docs/tests/docs-pdf-export.test.ts`,
+`apps/sheets/tests/ribbon-layout-page-setup.test.ts`), `a PDF says which words are in the page picture
+only` (`packages/artboard/src/components/dialogs/ExportDialog.test.ts`), `the texts of every sheet in
+its page pictures only come back too` (`packages/cli/tests/office-page-run.test.ts`),
 `lists the words that show and are in the page picture only`, `lists the words of an SVG
 picture that shows` (`packages/pdf-text/tests/undrawn.test.ts`), `names the texts search does
 not find, each once, the first five`, `names words before the numbers of an axis`

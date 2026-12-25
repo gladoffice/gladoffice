@@ -11,4 +11,6 @@ export default {
   encryptedDamaged: 'Fail yang dilindungi kata laluan ini rosak.',
   savedWithoutPassword:
     'Fail {format} disimpan tanpa kata laluan: hanya fail Word, Excel dan PowerPoint boleh mengekalkannya.',
+  textInPdfPicture:
+    'Carian dan salinan tidak menemui teks ini dalam PDF, kerana teks ini sebahagian daripada imej halaman: {texts}',
 } satisfies Record<keyof typeof en, string>
