@@ -1689,6 +1689,23 @@ describe('music lyrics entry', () => {
     expect(lyrics(controller, last.bar)[last.note - 1]).toBe('1:end')
   })
 
+  it('pasted words that find no note are named in the status line', async () => {
+    const { host, controller, key, surface } = await open()
+    surface.focus()
+    controller.select(sungNotes(controller.doc, controller.track).at(-1)!)
+    flushSync()
+    key('l')
+    const paste = async (words: string) => {
+      const input = await field(host)
+      input.value = words
+      input.dispatchEvent(new InputEvent('input', { bubbles: true }))
+      flushSync()
+      return host.querySelector('.music-status')!.textContent
+    }
+    expect(await paste('one two three')).toContain(en.lyricsCut)
+    expect(await paste('last _')).not.toContain(en.lyricsCut)
+  })
+
   it('the lyrics field is named by its verse, bar and note and Escape returns focus to the score', async () => {
     const { host, controller, key, surface } = await open()
     surface.focus()

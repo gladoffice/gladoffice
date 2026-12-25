@@ -59,6 +59,7 @@ let disk: Record<string, string>
 let hanging: string[] | undefined
 let storage: MemoryStorage
 let shell: Shell
+let state: typeof import('../src/lib/workspace/state.svelte') | undefined
 let files: Platform['files']
 
 function handleOf(name: string) {
@@ -88,6 +89,8 @@ async function start() {
     tab.closed = true
     clearTimeout(tab.autosaveTimer)
   }
+  // the session the app before would store in a moment, over the new one's: stored now
+  state?.scheduleSession(true)
   // what the app before still loads would meet the new one half made
   await vi.dynamicImportSettled()
   vi.resetModules()
@@ -105,6 +108,7 @@ async function start() {
   Object.assign(f.platform, platform)
   files = platform.files
   shell = await import('../src/lib/workspace.svelte')
+  state = await import('../src/lib/workspace/state.svelte')
 }
 
 const pick = async () => (await shell.openFile((await files.open())[0]!))!
@@ -424,11 +428,10 @@ it('a tab whose recovery copy is gone is said to be without its changes, also af
   expect(textOf(shell.workspace.tabs[0]!.copy?.file)).toBe('mine')
   await vi.waitFor(async () => expect((await stored()).tabs).toHaveLength(1))
   for (const copy of await platform().autosave.list()) await platform().autosave.remove(copy.id)
+  // each start stores the session of the one before
   for (let starts = 0; starts < 2; starts++) {
     expect(await again()).toEqual(['openedWithoutChanges report.txt'])
     expect(textOf(shell.workspace.tabs[0]!.opens)).toBe('monday')
-    // the session is stored again a moment later
-    await new Promise((resolve) => setTimeout(resolve, 400))
   }
 }, 30_000)
 

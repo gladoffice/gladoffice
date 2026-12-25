@@ -192,14 +192,15 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       ours: isOurPart(measures),
     }
   })
-  if (parts.length === 1) {
-    const [part] = parts as [SourcePart]
-    const split = splitLongMeasures(part.measures, (mi, count) => {
+  const split = splitLongMeasures(
+    parts.map((part) => part.measures),
+    (mi, count) => {
+      const part = parts.find((p) => p.measures[mi])!
       const what = `measure longer than 16 whole notes split into ${count} bars`
       reporter(part.name, part.measures[mi], mi)('approximated', what)
-    })
-    part.measures = checkMeasures(split)
-  }
+    },
+  )
+  for (const [i, part] of parts.entries()) part.measures = checkMeasures(split[i]!)
   const title = importedTitle(
     importedTitle(value(child(root, 'work'), 'work-title'), '') ||
       importedTitle(value(root, 'movement-title'), '') ||

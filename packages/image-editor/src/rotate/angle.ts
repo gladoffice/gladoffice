@@ -7,12 +7,14 @@ import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { blank, type Pixels } from '../pixels'
 import { place } from '../size/canvas'
+import { resizeMapped } from '../size/map-texts'
 import { turnImage, type Turn } from '../size/turn'
+import { turnAbout } from '../text/affine'
 import { boxQuad, rotate, transformPixels, type Box, type Quad } from '../transform'
 
 /** the angle in degrees brought into (−180°, 180°] */
 export const normal = (degrees: number) => {
-  const a = (((degrees % 360) + 360) % 360)
+  const a = ((degrees % 360) + 360) % 360
   return a > 180 ? a - 360 : a
 }
 
@@ -44,7 +46,10 @@ function turned(p: Pixels, degrees: number, width: number, height: number, white
   const work = place(p, bw, bh, dx, dy, 0)
   const box: Box = [dx, dy, dx + p.width, dy + p.height]
   // turned about the picture's centre, then moved onto the canvas's centre
-  const shift = [ox + width / 2 - (dx + p.width / 2), oy + height / 2 - (dy + p.height / 2)] as const
+  const shift = [
+    ox + width / 2 - (dx + p.width / 2),
+    oy + height / 2 - (dy + p.height / 2),
+  ] as const
   const quad = rotate(boxQuad(box), degrees).map(([x, y]) => [x + shift[0], y + shift[1]]) as Quad
   transformPixels(work, null, box, quad)
   if (white)
@@ -76,5 +81,14 @@ export function rotateByAngle(doc: PictureDoc, degrees: number, label: Key): voi
     selection = new Uint8Array(width * height).map((_, i) => moved.data[i * 4 + 3]!)
     if (!selection.some(Boolean)) selection = null
   }
-  doc.resize(width, height, (p) => turned(p, a, width, height, masks.has(p)), label, selection)
+  const map = turnAbout(a, [doc.width, doc.height], [width, height])
+  resizeMapped(
+    doc,
+    width,
+    height,
+    (p) => turned(p, a, width, height, masks.has(p)),
+    label,
+    map,
+    selection,
+  )
 }

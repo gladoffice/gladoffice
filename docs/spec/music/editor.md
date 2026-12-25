@@ -1154,7 +1154,8 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
 last note joins the last syllable instead of replacing it`). Text longer than 40 characters (the
   model's limit, a line of Chinese for instance) is written as a pasted line,
   spread over the notes from this one (format-ops.md, `setLyrics`); what finds no note is left
-  out, so the track's last note keeps the first 40.
+  out, so the track's last note keeps the first 40, and the status line says so (`lyricsCut`:
+  `pasted words that find no note are named in the status line`).
   The keys that pick an input method candidate (Chinese, Japanese, Korean) only pick it:
   while composing, and Safari's commit key after it (`isComposing` false, `keyCode` 229),
   Enter and Space neither end the syllable nor move the field.

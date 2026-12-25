@@ -34,7 +34,8 @@ volume that knows no such request (some network shares) takes the save without i
 folder is synced after the rename, before the save answers, so the new name is on the disk too; a
 refusal does not fail the save, whose document is in place. On Windows it is not: switched off right
 after a save, the computer may come back with the earlier document, whole, or without a file that was
-new. Not synced: a folder save's staged copies, which only hold room and
+new. The CLI's writer syncs the file as well (`packages/cli/src/fs.ts`; `an output is on the disk before it takes the name; a sync
+that fails leaves the old file`), not the folder. Not synced: a folder save's staged copies, which only hold room and
 are removed before their files are replaced, and the list of granted files, which may be lost.
 
 Directory permission changes and malicious replacement of paths in a shared writable

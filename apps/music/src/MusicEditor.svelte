@@ -1397,6 +1397,7 @@
               size={spot.size}
               apply={(ops) => apply(withFirstVersion(controller.doc, ops, lang))}
               onMove={moveLyrics}
+              onCut={() => (message = { key: 'lyricsCut' })}
             />
           {/if}
         {/snippet}

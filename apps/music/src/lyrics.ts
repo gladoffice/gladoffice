@@ -38,6 +38,8 @@ type Op = Record<string, unknown>
 export interface LyricStep {
   ops: Op[]
   next: LyricField | null
+  /** words were left out: the track has no more notes for them */
+  cut?: boolean
 }
 
 const MAX_VERSE = 8
@@ -307,7 +309,7 @@ export function endLyric(
 
 /**
  * A phrase typed or pasted into the field, written over the following sung notes as
- * `setLyrics` does, in one batch: what does not fit on the track is left out. The field
+ * `setLyrics` does, in one batch: what does not fit on the track is left out (`cut`). The field
  * goes to the note after the last one written.
  */
 export function pasteLyrics(
@@ -337,7 +339,8 @@ export function pasteLyrics(
       if (lyricOf(doc, track, note, verse)) ops.push(lyricOp(track, note, verse, null))
     } else ops.push(lyricOp(track, note, verse, step))
   }
-  return { ops, next: { at: sung[Math.min(i, sung.length - 1)] ?? at, verse } }
+  const cut = steps.slice(i - index).some((step) => !('hold' in step))
+  return { ops, next: { at: sung[Math.min(i, sung.length - 1)] ?? at, verse }, cut }
 }
 
 /**

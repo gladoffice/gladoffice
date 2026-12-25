@@ -26,7 +26,7 @@ type PdfText = typeof import('@gladoffice/pdf-text')
  * fallback's subsets (Noto Sans SC, JP, KR, Arabic, Thai, …), served to the face loader
  * from `memory` under URLs of their own.
  */
-async function fallbackFaces(
+export async function fallbackFaces(
   text: string,
   carlitoFace: { has(codePoint: number): boolean } | null,
   fonts: Fonts,
@@ -36,9 +36,11 @@ async function fallbackFaces(
     .filter((char) => !/\s|\p{Cf}/u.test(char) && !carlitoFace?.has(char.codePointAt(0)!))
     .join('')
   if (!missing) return []
+  // a joiner shapes the letters beside it (an eyelash ra), whichever face draws them
+  const joiners = [...new Set(text.match(/[\u200c\u200d]/g))].join('')
   const results = await Promise.all(
     [...fonts.fallbackText(missing)].map(([family, chars]) =>
-      fonts.sfntBytes(family, 400, [...chars].join('')),
+      fonts.sfntBytes(family, 400, [...chars].join('') + joiners),
     ),
   )
   const faces = []

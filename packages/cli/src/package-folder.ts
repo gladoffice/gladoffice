@@ -34,7 +34,7 @@ import {
   type ListedName,
   type PackageFormat,
 } from '@gladoffice/platform/package-entries'
-import { isLeftover, writeAll } from '@gladoffice/platform/folder-writes'
+import { isLeftover, writeAll, writeOrder } from '@gladoffice/platform/folder-writes'
 import type { FolderFiles, FolderWrite } from '@gladoffice/platform/folder-writes'
 import {
   assertSameKind,
@@ -493,15 +493,6 @@ function pruneEmpty(folders: Iterable<string>, root: string): void {
  * platform's): names that fold equal are one file there. */
 const fold = foldName
 
-/** the manifests a package's reader starts from: written after every file they name */
-const MANIFESTS = ['document.json', 'workbook.json']
-
-/** `mimetype` first, the manifests last, the rest by name (as the app's folder save) */
-function writeOrder(names: Iterable<string>): string[] {
-  const rank = (path: string) => (path === 'mimetype' ? 0 : MANIFESTS.includes(path) ? 2 : 1)
-  return [...names].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0))
-}
-
 const conflict = (path: string, why: string) =>
   new CliError(EXIT.file, `${path}: ${why}; the package is not written`, undefined, {
     reason: 'invalid_file',
@@ -764,9 +755,8 @@ export async function writePackageFolder(
     files,
     writes,
     [...folders].filter((f) => !listing.kinds.has(f)).sort((x, y) => x.length - y.length),
+    removals,
   )
-  // then the removals, one by one, never recursive
-  for (const name of removals) await files.remove(name, 'file')
   // then each folder a removal touched, once, deepest first, only when left empty
   pruneEmpty(new Set(removals.map((name) => dirname(at(name)))), root)
   return { written: writes.map((w) => w.path), removed: removals }

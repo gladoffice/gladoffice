@@ -10,6 +10,7 @@ vi.mock('node:fs', async (original) => {
   return {
     ...real,
     readFileSync: vi.fn(real.readFileSync),
+    fsyncSync: vi.fn(real.fsyncSync),
     renameSync: vi.fn(real.renameSync),
     writeFileSync: vi.fn(real.writeFileSync),
   }
@@ -61,5 +62,25 @@ it('a file locked while it is compared with what was read is tried again', async
     })
     writeOutput(file, 'two')
   })
+  expect(real.readFileSync(file, 'utf8')).toBe('two')
+})
+
+it('an output is on the disk before it takes the name; a sync that fails leaves the old file', async () => {
+  const real = await vi.importActual<typeof fs>('node:fs')
+  const dir = tempDir()
+  const file = join(dir, 'a.txt')
+  real.writeFileSync(file, 'one')
+  const fails = (code: string) =>
+    vi.mocked(fs.fsyncSync).mockImplementationOnce(() => {
+      expect(real.readFileSync(file, 'utf8')).toBe('one')
+      throw Object.assign(new Error(code), { code })
+    })
+  fails('EIO')
+  expect(() => writeOutput(file, 'two')).toThrow('EIO')
+  expect(real.readFileSync(file, 'utf8')).toBe('one')
+  expect(real.readdirSync(dir)).toEqual(['a.txt'])
+  // a network share that knows no sync takes the save
+  fails('EINVAL')
+  writeOutput(file, 'two')
   expect(real.readFileSync(file, 'utf8')).toBe('two')
 })

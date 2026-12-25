@@ -520,7 +520,7 @@ describe('audio editor', () => {
     const saved = await saveAs('ogg')
     // the stand-in's one page has no valid checksum, so its tags do not read
     const unread =
-      'This format cannot hold any tags of the original (an Ogg page checksum is wrong), so the file was written without them.'
+      'The file was written without any tags of the original (an Ogg page checksum is wrong).'
     expect(saved).toMatchObject({
       name: 'song.ogg',
       mimeType: 'audio/ogg',
