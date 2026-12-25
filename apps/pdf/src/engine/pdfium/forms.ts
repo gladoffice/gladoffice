@@ -16,7 +16,7 @@ import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName } from './annots';
 import { defaultAppearance } from './annot-fields';
 import type { Base14 } from './objects';
-import { appearanceOf, drawnFully, noteUndrawnText } from './undrawn-text';
+import { appearanceOf, drawnFully, drawUndrawnText, noteUndrawnText } from './undrawn-text';
 import { formattedNumber, typedNumber } from '../forms/number-format';
 
 export const FIELD = {
@@ -790,6 +790,9 @@ export async function flattenForms(doc: PdfDocument): Promise<void> {
       m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot),
     ]),
   );
+  // the bare values that PDFium draws on opening a form with /NeedAppearances get their formats
+  if (doc.keepAppearances()) redrawFields(doc);
+  await drawUndrawnText(doc);
   const appearances = await PdfDocument.open(doc.saveWithoutSecurity());
   try {
     for (let p = 0; p < doc.pageCount; p++) flattenPageWidgets(doc, appearances, p);

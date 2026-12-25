@@ -432,8 +432,8 @@ limit of a field does not cut its formatted number`); a comb with too few cells,
     `1.500`, which may be either amount (`a form whose fields are all drawn again keeps the
 number format of the others`, `apps/pdf/tests/engine/form-text.test.ts`; `filling a name in
 another script keeps the number format of the amount beside it`, `e2e/web/pdf-forms.spec.ts`).
-    PDFium draws every field of such a form anew when the page loads, so Flatten still bakes
-    the bare value in; in a form without the entry Flatten keeps the file's own drawing.
+    PDFium draws every field of such a form anew when the page loads, so Flatten does this redraw
+    first; in a form without the entry it keeps the file's own drawing.
   - A typed character that no font has refuses the change with the message that names the font
     problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
   - A font that cannot be downloaded refuses the change with the connection message. The field

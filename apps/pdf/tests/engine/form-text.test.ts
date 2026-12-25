@@ -250,6 +250,17 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     doc.dispose();
   });
 
+  it('Flatten bakes in the number format in a form that has readers draw its fields', async () => {
+    const amount = widget(
+      '50 600 300 620',
+      '/FT /Tx /T (A) /DA (/Helv 12 Tf 0 g) /V (1234.5) /AA << /F << /S /JavaScript /JS (AFNumber_Format\\(2, 0, 0, 0, "$", true\\);) >> >>',
+    );
+    const doc = await PdfDocument.open(form([amount], '/NeedAppearances true'));
+    await flattenForms(doc);
+    expect(extractPageText(doc, 0)).toContain('$1,234.50');
+    doc.dispose();
+  });
+
   it('a form whose fields are all drawn again keeps the number format of the others', async () => {
     const amount = (name: string, value: string, script: string) =>
       widget(
