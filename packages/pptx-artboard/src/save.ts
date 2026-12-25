@@ -23,7 +23,6 @@ import {
   reparseDeck,
   setSlideAdvanceTime,
   setSlideHidden,
-  setSlideNotes,
   setSlideBgGraphicsHidden,
 } from '@gladoffice/pptx-engine'
 import {
@@ -47,6 +46,7 @@ import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
 import { nearestEffect } from './nearest-effect'
+import { writeNotes } from './notes'
 import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
 import { writeComments } from './comments'
 import { hideInPlace, packPptx, slideWithHidden } from './hidden'
@@ -526,7 +526,7 @@ export async function savePptxOnto(
     if (page.advanceAfter !== old.advanceAfter)
       setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter ?? null)
     if (!!page.hidden !== !!old.hidden) setSlideHidden(opened.deck.slides[index]!, !!page.hidden)
-    if ((page.notes ?? '') !== (old.notes ?? '')) setSlideNotes(opened, index, page.notes ?? '')
+    if ((page.notes ?? '') !== (old.notes ?? '')) writeNotes(opened, index, page.notes ?? '')
     if (!same(page.comments, old.comments)) comments(from.comments)
     else if (from.comments) entry.comments = from.comments
     // embedded fonts are kept for the letters of the slides as parsed
