@@ -167,7 +167,7 @@ export default {
     '{count, plural, one {Ta wersja nie może odtworzyć # dźwięku z projektu. Klipy z tym dźwiękiem są tutaj nieme.} few {Ta wersja nie może odtworzyć # dźwięków z projektu. Klipy z tymi dźwiękami są tutaj nieme.} many {Ta wersja nie może odtworzyć # dźwięków z projektu. Klipy z tymi dźwiękami są tutaj nieme.} other {Liczba dźwięków w projekcie, których ta wersja nie może odtworzyć: #. Klipy z tymi dźwiękami są tutaj nieme.}}',
   mixTooLong: 'Ten projekt jest za długi, aby można go było zmiksować w pamięci.',
   infoNotWritten: 'Nie udało się zapisać informacji w tym pliku: {reason}',
-  infoDropped: 'Ten format nie obsługuje pól: {fields}. Plik zapisano bez nich.',
+  infoDropped: 'W pliku nie zapisano: {fields}.',
   shortcuts: 'Skróty klawiszowe',
   scPlayPause: 'Odtwórz lub wstrzymaj',
   scMoveCursor: 'Przesuń kursor',

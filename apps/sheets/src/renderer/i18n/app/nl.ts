@@ -309,7 +309,7 @@ export const nl = {
   appPivotSheetNoStructural:
     'Een draaitabel op dit werkblad zou niet met zijn cellen meeschuiven — rijen en kolommen kunnen hier niet worden ingevoegd of verwijderd en cellen niet worden samengevoegd. Breng de wijziging aan op een werkblad zonder draaitabel, bijvoorbeeld in een kopie van de gegevens.',
   appPivotSourceNoStructural:
-    'Een draaitabel haalt zijn gegevens uit dit werkblad — rijen, kolommen en cellen kunnen hier niet worden ingevoegd of verwijderd. Wijzig waarden ter plekke, of werk met een kopie op een ander werkblad.',
+    'Een draaitabel haalt zijn gegevens uit dit werkblad — hier kunnen wel rijen worden ingevoegd, maar geen kolommen of cellen, en niets kan worden verwijderd. Wijzig waarden ter plekke, of werk met een kopie op een ander werkblad.',
   appSaveErrPivotSourceShift:
     'Een draaitabel haalt zijn gegevens uit een werkblad waarin rijen of kolommen zijn ingevoegd of verwijderd — dit kan niet worden opgeslagen. Maak die wijzigingen ongedaan en sla daarna op.',
   appSaveSerializeFailed:
@@ -395,6 +395,7 @@ export const nl = {
   appPictureInserted:
     'Afbeelding ingevoegd — wordt bij het opslaan in het bestand geschreven (⌘S).',
   appTableNeedsRows: 'Een tabel heeft een veldnamenrij plus ten minste één gegevensrij nodig.',
+  appTableTotalsRow: 'De totaalrij van een tabel kan niet worden verwijderd of verplaatst.',
   appTableTooWide: 'Een tabel kan maximaal 1.000 kolommen beslaan.',
   appTableNameUsed:
     'Er is in deze werkmap al een tabel of gedefinieerde naam met de naam "{name}".',
@@ -636,6 +637,8 @@ export const nl = {
     'Bewerkte opmerkingenthreads zijn opgeslagen als notities, zonder datums en de markering ‘opgelost’: {count}',
   appFormulaTooLong:
     'Excel staat maximaal 8.192 tekens in een formule toe. Deze is niet ingevoerd.',
+  appFormulaNoTable:
+    'Een kolom tussen [ ] heeft hier de naam van de tabel nodig, zoals in Items[@Cost]. De formule is als tekst ingevoerd.',
   appCellTextCut:
     'Excel kan maximaal 32.767 tekens in een cel bevatten. De tekst is daar afgekapt en de opmaak binnen de tekst is weggelaten.',
   appHfTooLong:

@@ -149,6 +149,8 @@ export default {
   pitchOutOfRange: 'Essa nota ficaria fora da extensão reproduzível.',
   tempoRange: 'O andamento deve estar entre {min} e {max}.',
   pasteCut: 'A colagem parou no fim da seção; o restante do trecho foi deixado de fora.',
+  lyricsCut:
+    'A faixa não tem mais notas para a letra; o restante das palavras foi deixado de fora.',
   timeSigRemoved:
     'As notas que não cabem mais na nova fórmula de compasso foram removidas: {count}. Desfazer as recupera.',
   editRefused: 'Não foi possível fazer essa alteração.',

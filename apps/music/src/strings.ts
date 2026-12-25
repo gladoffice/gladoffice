@@ -658,7 +658,6 @@ type PendingKey =
   | 'issueVoiceUnplayable'
   | 'sampledFile'
   | 'infoDropped'
-  | 'lyricsCut'
   | 'lyricsVersions'
   | 'lyricsNewVersion'
   | 'lyricsRenameVersion'

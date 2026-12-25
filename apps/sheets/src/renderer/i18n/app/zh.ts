@@ -267,7 +267,7 @@ export const zh = {
   appPivotSheetNoStructural:
     '该工作表上的数据透视表不会随其单元格一起移动——这里不能插入或删除行和列，也不能合并单元格。请在没有数据透视表的工作表上进行更改，例如在数据的副本上。',
   appPivotSourceNoStructural:
-    '数据透视表的数据来自该工作表——这里不能插入或删除行、列和单元格。请直接修改单元格里的值，或在另一个工作表里处理副本。',
+    '数据透视表的数据来自该工作表——这里可以插入行，但不能插入列和单元格，也不能删除任何内容。请直接修改单元格里的值，或在另一个工作表里处理副本。',
   appSaveErrPivotSourceShift:
     '数据透视表的数据来自一个行或列被插入或删除过的工作表——这样无法保存。请先撤销这些改动，再保存。',
   appSaveSerializeFailed: '无法保存工作簿；你的改动仍保留在打开的文档中',
@@ -334,6 +334,7 @@ export const zh = {
   appPictureInserted: '图片已插入——保存时写入文件（⌘S）。',
   // Tables
   appTableNeedsRows: '表格需要一行表头加至少一行数据。',
+  appTableTotalsRow: '不能删除或移动表格的汇总行。',
   appTableTooWide: '表格最多1,000列。',
   appTableNameUsed: '此工作簿中已有名为“{name}”的表格或名称。',
   appTableOverlapsSession: '该区域与本次会话创建的表格“{name}”重叠。',
@@ -543,6 +544,7 @@ export const zh = {
   appSavingAs: '正在保存为{format}…',
   appThreadsBecameNotes: '已编辑的对话式批注已另存为注释，不含日期和“已解决”标记：{count}',
   appFormulaTooLong: 'Excel的公式最多包含8,192个字符。此公式未输入。',
+  appFormulaNoTable: '此处[ ]中的列需要写明所属表格的名称，例如Items[@Cost]。公式已作为文本输入。',
   appCellTextCut: 'Excel的一个单元格最多容纳32,767个字符。文本已在此处截断，其内部的格式未保留。',
   appHfTooLong: '左、中、右三部分连同域代码合计最多255个字符。请缩短其中一部分。',
   appSaveErrAt:

@@ -163,7 +163,7 @@ export default {
     '{count, plural, other {이 버전에서 재생할 수 없는 오디오가 #개 있습니다. 해당 오디오를 사용하는 클립은 여기에서 소리가 나지 않습니다.}}',
   mixTooLong: '프로젝트가 너무 길어서 메모리에서 믹싱할 수 없습니다.',
   infoNotWritten: '이 파일에 문서 정보를 기록할 수 없습니다: {reason}',
-  infoDropped: '이 형식에는 {fields} 항목을 담을 수 없어 해당 항목을 제외하고 파일을 저장했습니다.',
+  infoDropped: '다음 항목을 제외하고 파일을 저장했습니다: {fields}.',
   shortcuts: '키보드 단축키',
   scPlayPause: '재생 또는 일시 정지',
   scMoveCursor: '커서 이동',

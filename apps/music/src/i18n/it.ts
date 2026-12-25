@@ -148,6 +148,8 @@ export default {
   tempoRange: 'Il tempo deve essere compreso tra {min} e {max}.',
   pasteCut:
     "L'incollaggio si è fermato alla fine della sezione; il resto del contenuto copiato è stato escluso.",
+  lyricsCut:
+    'La traccia non ha altre note per il testo del brano; le parole rimanenti sono state escluse.',
   timeSigRemoved:
     'Le note che non rientrano più nella nuova indicazione metrica sono state rimosse: {count}. Annulla le ripristina.',
   editRefused: 'Impossibile apportare questa modifica.',

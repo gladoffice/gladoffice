@@ -149,6 +149,7 @@ export default {
   pitchOutOfRange: 'Cette note serait hors de la tessiture jouable.',
   tempoRange: 'Le tempo doit être compris entre {min} et {max}.',
   pasteCut: 'Le collage s’est arrêté à la fin de la section ; le reste de l’extrait a été ignoré.',
+  lyricsCut: 'La piste n’a plus de notes pour les paroles ; le reste des mots a été ignoré.',
   timeSigRemoved:
     'Les notes qui ne tiennent plus dans le nouveau chiffrage de mesure ont été supprimées : {count}. Annuler les rétablit.',
   editRefused: 'Impossible d’effectuer cette modification.',

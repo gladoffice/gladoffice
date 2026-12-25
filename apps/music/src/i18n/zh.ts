@@ -135,6 +135,7 @@ export default {
   pitchOutOfRange: '该音符超出可演奏的音域。',
   tempoRange: '速度必须在{min}到{max}之间。',
   pasteCut: '粘贴在乐段末尾停止，剪贴内容的其余部分已被忽略。',
+  lyricsCut: '该音轨没有更多音符可配歌词，其余歌词已略去。',
   timeSigRemoved: '已移除不再适合新拍号的音符：{count}个。撤销可将其恢复。',
   editRefused: '无法进行此更改。',
   // chords
