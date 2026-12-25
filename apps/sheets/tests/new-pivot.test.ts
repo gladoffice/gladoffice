@@ -159,6 +159,40 @@ it('a PivotTable reads its source sheet by any name, not the sheet that took the
   expect(readSheetFeatures(f.refs, 'data')).toContain(' source=Sales 2026!A1:C5 ')
 })
 
+it('members that differ only in case are one, on screen, after Refresh and in the records', async () => {
+  f.worksheet.getRange('A3').setValue('EAST')
+  await f.runOps([
+    {
+      op: 'add_pivot',
+      sheetId: 'data',
+      sourceRange: 'A1:C5',
+      targetCell: 'J1',
+      rowFields: ['Region'],
+      values: [{ field: 'Sales', agg: 'sum' }],
+    },
+  ])
+  await settle()
+  const shown = [
+    ['East', 3],
+    ['West', 12],
+    [expect.any(String), 15],
+  ]
+  expect(cells('J2:K4')).toEqual(shown)
+  f.select('J2')
+  expect(handleRefreshPivot(ctx)).toBeNull()
+  expect(cells('J2:K4')).toEqual(shown)
+  const { parts } = await f.saved()
+  const records = Object.keys(parts).filter((name) => name.includes('pivotCacheRecords'))
+  expect(records.filter((name) => name.endsWith('.xml'))).toHaveLength(2)
+  for (const name of records)
+    expect([...parts[name]!.matchAll(/<r><x v="(\d)"/g)].map(([, at]) => at)).toEqual([
+      '0',
+      '0',
+      '1',
+      '1',
+    ])
+})
+
 describe.each([
   ['before a save', false],
   ['after a save', true],

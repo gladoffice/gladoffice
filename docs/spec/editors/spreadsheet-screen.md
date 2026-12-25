@@ -111,15 +111,22 @@ statistics, whichever they are`.
 - A PivotTable, new or the file's, reads its source sheet whatever the sheet is called now, also when
   another sheet has taken the old name (`pivotSourceSheetId`). Until 2026-12-25 it said that the
   sheet was missing, or read the other one.
+- Texts of a field that differ only in case are one member, named as the first of them is written, as
+  in Excel; "007" and 7, or "East" with a space behind and without, are two. Making, Refresh, a slicer
+  and the saved records place a row in the same member (`packages/xlsx-gateway/src/glad/pivot-members.ts`).
+  A cell that is no member's text goes to the one with the same number, such as 7 shown as 7.00 since.
+  Until 2026-12-25 "East" and "east" were two rows, and Refresh wrote the sum of both in each.
 - Not offered until the file is opened again: a slicer or timeline on one of its report filters.
 - Acceptance (unit): `a new PivotTable reads as its file will`, `what a refresh finds is kept by a
-new PivotTable` (`packages/xlsx-gateway/tests/pivot-definition.test.ts`); `a slicer on a new
+new PivotTable` (`packages/xlsx-gateway/tests/pivot-definition.test.ts`); `PivotTable members`
+  (`packages/xlsx-gateway/tests/pivot-members.test.ts`); `a slicer on a new
 PivotTable filters it, on screen and in the file`, `Edit PivotTable lays a new PivotTable out anew,
 and the file has it once`, `Refresh of a new PivotTable takes a region its source has since`, `Undo
 takes the slicer back, then the PivotTable, which no command finds any more`, `GETPIVOTDATA reads a
 new PivotTable`, `the assistant is told of a new PivotTable`, `Subtotal beside a PivotTable or in its
 source is refused before it writes`, `a PivotTable reads its source sheet by any name, not the sheet
-that took the old one`, `rows do not move and
+that took the old one`, `members that differ only in case are one, on screen, after Refresh and in the
+records`, `rows do not move and
 the sheet is not copied under a new PivotTable, as under a file's`
   (`apps/sheets/tests/new-pivot.test.ts`).
 

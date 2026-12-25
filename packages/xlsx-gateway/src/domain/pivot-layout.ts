@@ -3,6 +3,7 @@
 import { allowedByValueFilter, matchesLabelFilter, type PivotFilterDef } from './pivot-filters'
 import { evaluatePivotFormula, parsePivotFormula } from './pivot-formula'
 import { groupValue, type PivotFieldGrouping } from './pivot-grouping'
+import { memberNamed, oneSpelling } from '../glad/pivot-members'
 import {
   defaultDataFieldCaption,
   normalizePivotPageFields,
@@ -170,10 +171,11 @@ export const PIVOT_SOURCE_COL_LIMIT = 200
  * app and the CLI both call it, then place the result on a sheet.
  */
 export function buildPivotLayout(
-  grid: readonly (readonly PivotScalar[])[],
+  source: readonly (readonly PivotScalar[])[],
   op: PivotLayoutSpec,
   labels: PivotLayoutLabels = { subtotal: 'Subtotal', grandTotal: 'Grand Total' },
 ): PivotLayout {
+  const grid = oneSpelling(source)
   if (grid.length < 2) throw new PivotLayoutError('sourceNeedsRows')
   if (grid.length > PIVOT_SOURCE_ROW_LIMIT) throw new PivotLayoutError('sourceRowLimit')
   if ((grid[0]?.length ?? 0) > PIVOT_SOURCE_COL_LIMIT) throw new PivotLayoutError('sourceColLimit')
@@ -283,7 +285,7 @@ export function buildPivotLayout(
   })
   const pageItems: (number | null)[] = pageSpecs.map((page, index) => {
     if (page.item === undefined) return null
-    const at = pageLevelItems[index]!.indexOf(page.item)
+    const at = memberNamed(pageLevelItems[index]!, page.item)
     if (at < 0)
       throw new PivotLayoutError('pageItemMissing', { item: page.item, label: page.field })
     return at
@@ -484,7 +486,7 @@ export function buildPivotLayout(
     let baseItemIndex: number | undefined
     if (showDataAsNeedsBaseItem(mode)) {
       const itemLabel = spec.baseItemLabel ?? ''
-      baseItemIndex = items.indexOf(itemLabel)
+      baseItemIndex = memberNamed(items, itemLabel)
       if (baseItemIndex < 0) {
         throw new PivotLayoutError('baseItemMissing', { item: itemLabel, label })
       }
