@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
 import { expandToPrimitiveOps, workbookOperationSchema } from '../src/glad/workbook-dsl'
