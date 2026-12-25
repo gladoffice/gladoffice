@@ -2783,7 +2783,7 @@ it where the cell is` in `undo-delete-save.test.ts`.
   back after the mutations, so it stands over what they calculate on the way. The commands of
   the grid's own menu that change a filter (filter commands, inserted and deleted rows and
   columns, a moved block, a deleted sheet) are read the same way where they run
-  (`app/sheet-listeners.ts`), and a paste where the clipboard has been read
+  (`app/command-gates.ts`), and a paste where the clipboard has been read
   (`clipboard-anchor-tile.ts`). What was not changed is not in the step: a zoom, Show Formulas
   and Headings are display preferences and no steps, and outlive the Undo of the print setting
   before them; hidden rows that only moved with inserted or deleted ones are left to the
