@@ -177,7 +177,8 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       the document. From there to its end, given up or failed too, the editor is `inert` under
       the overlay, whose Cancel is outside it, and then the focus goes back where it was. So no
       text comes in the middle, and a text's page and index are those it was typed at. The pages
-      do not scroll meanwhile, as the overlay covers them.
+      do not scroll meanwhile, as the overlay covers them. The overlay shows from the moment the
+      operation is asked for, as the text it waits for can take the 60 s of a silent worker (below).
     - The commit of a typed text leaves the editor open and shows no overlay, as tabbing through a
       form must stay quick and the press that left the text must arrive. Texts are put in one
       after the other and are never refused: one left under the overlay of a print or an export
@@ -232,7 +233,7 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     - N-up and the grid split have 5 minutes and Cancel. After the limit, an error in the worker or
       its death they end with a message and are not begun on the page, which they would freeze; nor
       is the next one. A new worker takes the place of one that Cancel, the limit or a failure
-      ended, also when another operation lost it. A worker that could not load the code of the
+      ended, also when another operation lost it or the document changed meanwhile. A worker that could not load the code of the
       operations, as when the connection was gone, is replaced after any operation: a worker keeps
       a failed `import()` failed for as long as it lives. The page does them only where no worker's script
       can run at all, and for a document under 512 KB. The assistant's run the same way, under the
@@ -243,6 +244,11 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       it to 1,173 MB. PDFium gives nothing back, so each next version of a file of 100 MB or more is
       opened by a new worker. N-up and the grid split change no document: what they took stays with
       the worker until the next change or the closing.
+    - A file of 200 MB or more is opened with a notice that it may be slow; on a phone or tablet
+      (`pointer: coarse` and `hover: none`) one of 100 MB or more, as an operation takes about six
+      times the file (1.9 GB for 300 MB) and a tab there has less memory (`fileActions.ts`). The
+      100 MB is an estimate, not measured on a phone. A Save makes one copy of its result, the
+      shell's own.
   - **What stays on the page:** the other operations: their working copy, their change and PDFium's
     write. Thread time of the page in ms, in Node on a machine at load 30 to 50, without the
     clean-up, for a 50 MB scan of 100 pages and for 2,000 pages of text (5 MB):
@@ -294,10 +300,13 @@ click that left a text goes into its field, not into another file`, `a print, an
 asked for while a typed text goes in has it`, `Save from a field, then Undo pressed on the page,
 leaves the focus out of the field`, `an operation refused while another runs takes no focus from
 it`, `a refused value shows its message and the operation goes on without it`, `a bookmark renamed
-while a page is deleted`, `a bookmark renamed by the click that adds another keeps its new name`
+while a page is deleted`, `a bookmark renamed by the click that adds another keeps its new name`,
+    `an Undo that waits for a typed text shows the overlay until it is through`
     (`tests/app/typed-while-busy.test.ts`); `a page operation and Undo first take the text being
 typed, and give the input and the focus back` (`e2e/web/pdf-forms.spec.ts`); `PDF: an edit made while a save is finished is a later
-revision, and the save still holds` (`tests/app/pdf-host-lifecycle.test.ts`).
+revision, and the save still holds`, `PDF save copies the file once, for the shell, which may give
+its copy away` (`tests/app/pdf-host-lifecycle.test.ts`); `warns from 100 MB on a phone or tablet`
+    (`tests/app/openFile.test.ts`).
   - Acceptance of the operations by name (`tests/app/named-operations.test.ts`): `random operations,
 undos and redos have the bytes of the same done on the page`, `an operation in the worker is one
 step, and what is asked for meanwhile waits or is refused`, `an assistant asks its gate after the
@@ -312,7 +321,8 @@ N-up runs in the worker under the overlay, and Stop ends it at once`, `an operat
     `nup ends with a message when its worker dies, and has a new one the next time, also after another
 operation lost one`, `a worker that could not load the code of the operations is replaced for the
 next one`, `N-up is done on the page where a worker is refused` (or fails before its script
-    runs); `the next version of a file of 100 MB or more gets a new worker, which draws it`
+    runs), `a worker that dies in N-up as the document changes is replaced, so later operations have
+one`; `the next version of a file of 100 MB or more gets a new worker, which draws it`
     (`tests/app/page-mirror.test.ts`); `PDF operations on a large document run in the PDFium worker`
     (`e2e/web/pdf-page-tools.spec.ts`); `a file with a 20 MB attachment, reordered twice and saved,
 grows by the change only`, `a PDF attached uncompressed takes no page from a file with a table that is

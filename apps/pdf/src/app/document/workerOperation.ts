@@ -47,8 +47,9 @@ export async function runOperation<Name extends OperationName>(
       );
       return sameBytes(bytes, after) ? bytes : after;
     } catch (error) {
+      // before the check, which throws when the document changed; a worker started since is kept
+      if (!worker.alive && (long || isStaleChunkError(error))) void openDocumentWorker(true);
       assertCurrent();
-      if (!worker.alive && (long || isStaleChunkError(error))) restartDocumentWorker();
       // the page has no more memory for it than the worker
       if (isPdfError(error, 'OUT_OF_MEMORY') || (long && (late || worker.started))) throw error;
     } finally {

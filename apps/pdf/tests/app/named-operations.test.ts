@@ -459,6 +459,19 @@ it.each([
   },
 );
 
+it('a worker that dies in N-up as the document changes is replaced, so later operations have one', async () => {
+  await openForTools();
+  const op = await begin(tools.nup);
+  const lost = FakePdfiumWorker.last!;
+  await documentStore.getState().replaceBytes(bytesNow().slice());
+  lost.fail();
+  expect(await op.done).toBe(false);
+  expect(FakePdfiumWorker.last).not.toBe(lost);
+  expect(await pageActions.reverse()).toBe(true);
+  expect(names()).toEqual(BACK);
+  expect(FakePdfiumWorker.ran).toEqual(['nup', 'reorder']);
+});
+
 it.each(['is refused', 'fails before its script runs'] as const)(
   'N-up is done on the page where a worker %s',
   async (how) => {
