@@ -736,6 +736,9 @@ change were accepted (No Markup likewise; Original as if every change were rejec
     goes (a deletion accepted, an insertion rejected) joins its paragraph with the next: the text of
     both, the bookmarks and comment ends of both, type and properties of the **last**, as Word. Where no
     paragraph follows (before a table, at the very end) an empty paragraph goes and another stays.
+    The marks of a range that a file has between the two (`w:bookmarkEnd`, `w:moveToRangeEnd`) are no
+    obstacle and stay round the joined paragraph: `a deleted mark joins its paragraph with the next past
+the end of a bookmark between them`.
     A section break in the mark stays. Settled marks leave the saved file.
   - Text alone never takes its paragraph along: rejecting text typed into an empty paragraph leaves
     the empty paragraph.

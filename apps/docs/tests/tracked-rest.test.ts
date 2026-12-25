@@ -408,6 +408,21 @@ describe('properties', () => {
   })
 })
 
+it('a deleted mark joins its paragraph with the next past the end of a bookmark between them', async () => {
+  const xml = await act(
+    `<w:p>${run('One')}<w:bookmarkStart w:id="5" w:name="here"/>${run('Two')}</w:p>` +
+      p('Three', '', del('Bob')) +
+      '<w:bookmarkEnd w:id="5"/>' +
+      p('Four') +
+      TAIL,
+    (editor) => {
+      acceptAllRevisions(editor)
+      expect(texts(editor)).toEqual([':OneTwo', ':ThreeFour', ':Tail'])
+    },
+  )
+  expect(xml).toMatch(/bookmarkStart w:id="5".*Two.*Three.*bookmarkEnd w:id="5"/s)
+})
+
 describe('a move', () => {
   const range = (side: string, id: number, inner: string) =>
     `<w:move${side}RangeStart w:id="${id}" w:name="move1" ${by('Bob').replace(/^\S+ /, '')}/>${inner}<w:move${side}RangeEnd w:id="${id}"/>`
@@ -437,6 +452,22 @@ describe('a move', () => {
       '<w:moveFromRangeStart w:id="2"',
       '<w:moveFromRangeEnd w:id="2"',
     ])
+  })
+
+  it('to between two paragraphs, partly deleted and rejected from its end, leaves no paragraph', async () => {
+    const part = (text: string, inner = run(text)) => `<w:moveTo ${by('Bob')}>${inner}</w:moveTo>`
+    const struck = `<w:del ${by('Ann', 8)}><w:r><w:delText>two</w:delText></w:r></w:del>`
+    const body =
+      p('Before') +
+      `<w:p><w:pPr><w:rPr><w:moveTo ${by('Bob')}/></w:rPr></w:pPr>${range('To', 1, part('one') + part('', struck) + part('three'))}</w:p>`.replace(
+        /(<w:moveToRangeEnd[^>]*>)<\/w:p>/,
+        '</w:p>$1',
+      )
+    await act(body + TAIL, (editor) => {
+      for (let left = 9; left && collectRevisions(editor.state.doc).length; left--)
+        applyRevisions(editor, collectRevisions(editor.state.doc).slice(-1), 'reject')
+      expect(texts(editor)).toEqual([':Before', ':Tail'])
+    })
   })
 
   it('that stays pending keeps the marks of its range', async () => {

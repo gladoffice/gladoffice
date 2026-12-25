@@ -3,7 +3,7 @@
 // Accept and Reject (docs-word-fidelity.md, 10): first what stands in the paragraphs, then their
 // marks, each of which is the end of its paragraph.
 import type { Editor } from '@tiptap/core'
-import type { Node as PmNode } from '@tiptap/pm/model'
+import { Fragment, type Node as PmNode, type ResolvedPos } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { resolvePropChangeXml } from '@gladoffice/docx-engine'
 import {
@@ -65,6 +65,18 @@ function settleWithin(
   })
 }
 
+/** the marks of ranges (a bookmark, a move) that a file has between two paragraphs */
+function rangeEndsAt($pos: ResolvedPos): PmNode[] {
+  const { parent } = $pos
+  const marks: PmNode[] = []
+  for (let at = $pos.index(); at < parent.childCount; at++) {
+    const { invisibleMarker, label } = parent.child(at).attrs
+    if (!invisibleMarker || !/(?:Start|End|Err)$/.test(label)) break
+    marks.push(parent.child(at))
+  }
+  return marks
+}
+
 function settleMarks(tr: Transaction, marks: SettledMark[], start: number): void {
   // last first: a paragraph joins one that has already taken what follows it
   for (const { end, goes, attr } of [...marks].sort((a, b) => b.end - a.end)) {
@@ -78,10 +90,16 @@ function settleMarks(tr: Transaction, marks: SettledMark[], start: number): void
       continue
     }
     const $after = tr.doc.resolve($end.after())
-    const next = $after.nodeAfter
-    if (next && isParagraph(next)) {
+    const between = rangeEndsAt($after)
+    const next = $after.parent.maybeChild($after.index() + between.length)
+    if (next && isParagraph(next) && (node.content.size || !between.length)) {
+      if (between.length) tr.delete($after.pos, $after.pos + Fragment.from(between).size)
       tr.setNodeMarkup(pos, next.type, joinedAttrs(node, next, attr === 'paraMarkIns'))
       tr.join($after.pos)
+      // round the joined paragraph, so that no range ends before it starts
+      const starts = between.filter((mark) => mark.attrs.label.endsWith('Start'))
+      const ends = between.filter((mark) => !starts.includes(mark))
+      tr.insert(pos + tr.doc.nodeAt(pos)!.nodeSize, ends).insert(pos, starts)
       continue
     }
     // nothing to join, before a table or at the very end: an empty paragraph goes, unless it holds
