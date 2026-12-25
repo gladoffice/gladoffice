@@ -5,6 +5,7 @@
 import { PDFDocument } from 'pdf-lib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import { hasOpenEntry } from '../src/renderer/cell-entry'
 import { toSaveEdits } from '../src/renderer/edit-journal'
 import { activeSheetCsvRequest } from '../src/renderer/csv-export'
 import { activeSheetJsonRequest, workbookHtmlRequest } from '../src/renderer/table-export'
@@ -40,6 +41,7 @@ afterEach(() => {
 })
 function fixture(full = true) {
   const result = workbookFixture(full)
+  Object.assign(result.workbook, { isCellEditing: () => false })
   fixtures.push(result)
   return result
 }
@@ -62,6 +64,7 @@ function appActions(f: ReturnType<typeof workbookFixture>): ChromeActions {
     htmlExportRequest: async () => workbookHtmlRequest(f.refs),
     // the fixture is loaded or not as it was made; a test may load it in full
     fullLoad: async () => {},
+    hasOpenEntry: () => hasOpenEntry(f.workbook, f.runtime),
   } as ChromeActions
 }
 const writer: SheetsExportWriter = {
@@ -388,6 +391,22 @@ describe('Sheets workspace control hooks', () => {
       expect(failure).toMatchObject({ code: format === 'pdf' ? 'stale' : 'invalid' })
       expect((failure as Error).message).toMatch(/load/i)
     }
+  })
+
+  it('the workspace control refuses export during a cell entry', async () => {
+    const f = fixture()
+    const editing = vi.spyOn(f.workbook, 'isCellEditing').mockReturnValue(true)
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    await expect(hooks.exportAs('csv')).rejects.toMatchObject({
+      code: 'busy',
+      message: expect.stringMatching(/try again/i),
+    })
+    editing.mockReturnValue(false)
+    expect((await hooks.exportAs('csv')).name).toBe('Test.csv')
   })
 
   it('an export through the workspace control waits for the full load', async () => {
