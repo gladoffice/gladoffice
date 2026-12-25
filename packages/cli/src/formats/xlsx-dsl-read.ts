@@ -84,7 +84,9 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
         (m) => Number(m[1]) - 1,
       ),
       ...outlineLevels(xml),
-      passwordProtected: /<sheetProtection\b[^>]*\s(?:password|hashValue)\s*=/.test(xml),
+      passwordProtected: /<(?:[\w.-]+:)?sheetProtection\b[^>]*\s(?:password|hashValue)\s*=/.test(
+        xml,
+      ),
       notes: await readNotes(file, sheet.path),
       pivots: await readPivots(file, sheet.path),
     })

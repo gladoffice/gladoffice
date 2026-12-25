@@ -80,14 +80,18 @@ it('protectSheet writes what stays permitted, and a later op without allow keeps
 it.each([
   ['a hash', '<sheetProtection hashValue="AA==" saltValue="AA==" spinCount="1" sheet="1"/>'],
   ['the old hash in single quotes', "<sheetProtection password='CBEB' sheet='1'/>"],
+  ['names with a prefix', '<x:sheetProtection password="CBEB" sheet="1"/>'],
 ])('protectSheet leaves a sheet with a password as it is: %s', async (_, element) => {
   const { path, ops } = await fixture()
   const zip = await JSZip.loadAsync(readFileSync(path))
   const sheet = 'xl/worksheets/sheet1.xml'
-  const xml = await zip.file(sheet)!.async('string')
+  const plain = await zip.file(sheet)!.async('string')
+  const xml = element.startsWith('<x:')
+    ? plain.replace(/<(\/?)(\w+)(?=[\s/>])/g, '<$1x:$2').replace(' xmlns=', ' xmlns:x=')
+    : plain
   zip.file(
     sheet,
-    xml.replace('</sheetData>', () => `</sheetData>${element}`),
+    xml.replace(/<\/(?:x:)?sheetData>/, (end) => end + element),
   )
   writeFileSync(path, await zip.generateAsync({ type: 'nodebuffer' }))
   for (const change of [{ protected: false }, { protected: true, allow: { sort: true } }]) {

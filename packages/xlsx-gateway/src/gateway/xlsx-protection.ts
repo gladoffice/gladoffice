@@ -180,15 +180,19 @@ export function applySheetProtection(
 ): string {
   const write: SheetProtectionWrite = typeof state === 'boolean' ? { protected: state } : state
   const existing = ELEMENT_PATTERN.exec(worksheetXml)
-  if (!write.protected) {
-    if (!existing) return worksheetXml
-    if (!write.verified && /\b(?:password|hashValue)="/.test(existing[0])) {
-      throw new SheetProtectionError(
-        'This sheet is protected with a password — removing its protection is not ' + 'supported.',
-      )
-    }
-    return worksheetXml.replace(existing[0], '')
+  // GladOffice: either quote; new permissions would drop the password too
+  if (
+    existing &&
+    !write.verified &&
+    (!write.protected || (write.allow && !write.password)) &&
+    /\s(?:password|hashValue)\s*=/.test(existing[0])
+  ) {
+    throw new SheetProtectionError(
+      'This sheet is protected with a password — removing its protection or changing what it ' +
+        'permits is not supported.',
+    )
   }
+  if (!write.protected) return existing ? worksheetXml.replace(existing[0], '') : worksheetXml
   const element =
     write.allow === undefined && write.password === undefined
       ? null
