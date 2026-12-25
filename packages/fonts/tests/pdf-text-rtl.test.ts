@@ -15,6 +15,9 @@ import {
   type Word,
 } from '@gladoffice/pdf-text'
 import { subsetWasmUrl } from '@gladoffice/pdf-text/subset'
+import type { HostedFaces } from '../src/hosted'
+import { facesForWeight } from '../src/loader'
+import { sliceText } from '../src/sfnt-bytes'
 import { woff2ToSfnt } from '../src/woff2'
 
 const repo = resolve(import.meta.dirname, '../../..')
@@ -126,6 +129,13 @@ it('letter spacing moves Hindi and Thai letters apart, their marks with them; Ar
   }
 })
 
+it('a joiner goes into every slice of the text that has it, so Marathi keeps its eyelash ra', async () => {
+  const list = JSON.parse(
+    readFileSync(resolve(repo, 'packages/fonts/hosted/notosansdevanagari/faces.json'), 'utf8'),
+  ) as HostedFaces
+  const texts = [...sliceText(list, facesForWeight(list.faces, 400), 'a र्\u200dय').values()]
+  expect(texts.find((text) => text.includes('र'))).toContain('\u200d')
+})
 
 it('shaped RTL glyphs extract as the original Unicode text', async () => {
   const bytes = new Map([
