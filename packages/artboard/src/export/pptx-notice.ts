@@ -3,7 +3,8 @@
 // elements the file leaves out, and apart those it has only as pictures, the animation effects
 // (each effect once, as `exportLosses` lists them) it plays as others or leaves out, the changed
 // charts whose own workbook gave way to a new one, and what it has no place for: a fly-through's
-// moves (docs/spec/fly-through.md, 5), a lock, a font weight, an embed; in one toast (the CLI's warnings say the same: exports/design.ts).
+// moves (docs/spec/fly-through.md, 5) and an embed; in one toast (the CLI's
+// warnings say the same, and also name a lock and a font weight: exports/design.ts).
 import type { PptxLeftOut } from '../host/capabilities'
 import { t } from '../i18n'
 
@@ -31,7 +32,7 @@ export function pptxLossNotice(
   pictures = 0,
   leftOut: readonly PptxLeftOut[] = [],
 ): string | null {
-  const without = [...flyThroughLosses, ...leftOut.map((key) => t(key))]
+  const without = [...flyThroughLosses, ...(leftOut.includes('Embed') ? [t('Embed')] : [])]
   const parts = [
     skipped ? t('{count} elements could not be exported to PowerPoint', { count: skipped }) : '',
     pictures
