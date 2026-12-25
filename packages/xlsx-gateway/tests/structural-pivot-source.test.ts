@@ -103,6 +103,14 @@ describe('structural edits against a pivot cache source sheet', () => {
     ).rejects.toThrow(StructuralShiftError)
   })
 
+  it('only inserted rows move the source, not a block moved before them', async () => {
+    const from = { startRow: 0, endRow: 99, startColumn: 0, endColumn: 2 }
+    const to = { ...from, startRow: 200, endRow: 299 }
+    const cut = { kind: 'move-range' as const, from, to }
+    expect(await sourceAfter(cut, insert(400))).toBeUndefined()
+    expect(await sourceAfter(cut, insert(0))).toContain('ref="A2:C101"')
+  })
+
   it('merged cells there are saved', async () => {
     const range = { startRow: 0, endRow: 0, startColumn: 4, endColumn: 5 }
     expect(await sourceAfter({ kind: 'merge-cells', range })).toBeUndefined()

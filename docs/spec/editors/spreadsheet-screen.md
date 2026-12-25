@@ -245,8 +245,12 @@ and by button, and still takes keys`.
   definition read from the file keeps its area and is read with the rows of the journal
   (`pivotDefinition`). The save moves the area in the PivotTable's cache with the same rows, but not
   in a cache it writes anew for an edited one, whose area is the final one already; a new one is
-  written after the rows. The new rows count at the next Refresh, and everything else that shifts
-  cells there stays refused, Subtotal too, in the CLI as in the editor.
+  written after the rows. One rule serves both (`pivotSourceAfter`,
+  `packages/xlsx-gateway/src/glad/sheet-positions.ts`): only inserted rows move the area, so a source
+  that was cut and pasted is still read where it was. The save refuses the rows where any PivotTable
+  stands on that sheet, as the editor does. The new rows count at the next Refresh, and everything else
+  that inserts or deletes there stays refused, also on the sheet of a table that a PivotTable reads by
+  its name, Subtotal too, in the CLI as in the editor.
 - A new PivotTable is not laid over another one, nor over its report filters: they take two columns
   above its body and the blank row between (`pivotTaken`,
   `packages/xlsx-gateway/src/glad/pivot-place.ts`, for the editor and the CLI). Until 2026-12-25 only

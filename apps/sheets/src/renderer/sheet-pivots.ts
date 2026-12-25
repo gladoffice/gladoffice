@@ -4,9 +4,9 @@
 // alone, which the save writes and Undo keeps: its definition is read from there each time.
 import { type IRange, Rectangle } from '@univerjs/core'
 import { newPivotDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
-import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { pivotSourceAfter } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { WorkbookFile, WorkbookPivotAdd, WorkbookPivotDefinition } from '../shared/desktop-api'
 import type { StructuralJournalOp } from './edit-journal'
 import {
@@ -84,11 +84,12 @@ export function pivotDefinition(
 ): WorkbookPivotDefinition | undefined {
   const add = state.editJournal.pivotAdds[newPivotIndex(state, path)]
   if (add) return newPivotDefinition(add, sheetOf(state, add.sourceSheetId)?.name ?? '')
-  // state.pivotDefinitions names the source where the file has it; a table's or a name's is empty
+  // state.pivotDefinitions names the source where the file has it
   const definition = state.pivotDefinitions.get(path)
   const ops = state.editJournal.structuralOps.get(pivotSourceSheetId(state, path) ?? '')
-  const area = ops && definition?.sourceRef && shiftCellArea(parseRange(definition.sourceRef), ops)
-  return area ? { ...definition, sourceRef: areaText(area) } : definition
+  return ops && definition
+    ? { ...definition, sourceRef: pivotSourceAfter(definition.sourceRef, ops) }
+    : definition
 }
 
 /** The sheet a PivotTable reads. A definition names it as the file does, which a rename does not

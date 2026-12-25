@@ -33,6 +33,7 @@ import { pivotCacheReadsFromTable } from './pivot-sources'
 import { repairLists } from './repair-lists'
 import {
   assertNoCaseCollisions,
+  holdsPivotSources,
   newSheetPaths,
   resolveWorksheetPath,
   savedParts,
@@ -41,7 +42,7 @@ import {
   worksheetPartPaths,
   type SavePackage,
 } from './save-parts'
-import { isCellMove, onlyInsertsRows, sheetsOf } from './sheet-positions'
+import { isCellMove, sheetsOf } from './sheet-positions'
 import { applySheetRenames } from './sheet-renames'
 import { syncTableHeaders, type WrittenCells } from './table-headers'
 import { dropUnnamedPeople } from './threads'
@@ -166,7 +167,7 @@ export async function applyEntry(
   { sheetName, ops }: { readonly sheetName: string; readonly ops: readonly StructuralOp[] },
   pivotCaches: readonly string[],
 ): Promise<{ readonly done: readonly string[]; readonly lines: readonly StructuralOp[] }> {
-  if (pivotCaches.length > 0 && !onlyInsertsRows(ops)) {
+  if (pivotCaches.length > 0 && (await holdsPivotSources(pkg, path, ops))) {
     const names = [...(await tablesOnSheet(pkg, path)).values()]
     const tables = new Set(names.map((name) => name.toLowerCase()))
     for (const cache of pivotCaches)

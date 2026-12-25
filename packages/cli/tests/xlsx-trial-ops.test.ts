@@ -121,6 +121,15 @@ describe('sheet apply: the trial ops', () => {
     expect(await part(out, cache)).toContain('ref="A1:C6"')
   })
 
+  it('rows are not inserted where a pivot stands on its own source sheet', async () => {
+    const out = await budget()
+    const beside = { ...PIVOT, targetSheet: 'Expenses', targetCell: 'F1' }
+    expect((await apply(out, [beside])).code).toBe(0)
+    const r = await apply(out, [{ op: 'insertRows', sheet: 'Expenses', row: 3, count: 1 }])
+    expect(r.code).not.toBe(0)
+    expect(r.stdout).toContain('reads its source data from')
+  })
+
   it('addPivot applies numFmt to every value cell', async () => {
     const out = await budget()
     expect((await apply(out, [PIVOT])).code).toBe(0)

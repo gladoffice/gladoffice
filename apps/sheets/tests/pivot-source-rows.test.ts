@@ -149,6 +149,40 @@ it("rows inserted in the source of the file's PivotTable go into its definition 
   expect(removal.ok).toBe(false)
 })
 
+it('only inserted rows move the source, on screen and in the file alike', async () => {
+  ;(await reopened())()
+  const [fromRange, toRange] = ['A1:C5', 'A21:C25'].map((at) => f.worksheet.getRange(at).getRange())
+  await f.command('sheet.command.move-range', { fromRange, toRange })
+  expect(f.worksheet.getRange('A21').getValue()).toBe('Region')
+  expect([source(), await savedSource()]).toEqual(['A1:C5', 'A1:C5'])
+  await insert(40)
+  expect([source(), await savedSource()]).toEqual(['A1:C5', 'A1:C5'])
+})
+
+it('a source written as whole columns is read after rows were inserted', async () => {
+  ;(await reopened())()
+  const definition = f.state.pivotDefinitions.get(path)!
+  f.state.pivotDefinitions.set(path, { ...definition, sourceRef: 'A:C' })
+  await insert(3)
+  expect(source()).toBe('A:C')
+})
+
+it("lines are not deleted on the sheet of a table that the file's PivotTable reads by its name", async () => {
+  const define = await reopened()
+  const { parts } = await f.saved()
+  const cache = parts[CACHE]!.replace(/<worksheetSource\b[^>]*>/, '<worksheetSource name="SALES"/>')
+  define()
+  f.state.pivotDefinitions.set(path, parsePivotDefinition(parts[path]!, cache))
+  const range = { startRow: 0, endRow: 4, startColumn: 0, endColumn: 2 }
+  Object.assign(f.state.file.sheets[0]!, { tables: [{ name: 'Sales', range, headerRowCount: 1 }] })
+  f.worksheet.deleteRows(2, 1)
+  expect(f.messages).toEqual([t('appPivotSourceNoStructural')])
+  expect(f.worksheet.getRange('C3').getValue()).toBe(2)
+  const removal = await f.runOps([{ op: 'delete_rows', sheetId: 'data', row: 30, count: 1 }])
+  expect(removal.ok).toBe(false)
+  await insert(3)
+})
+
 it('a definition that comes after rows were inserted reads the moved source', async () => {
   const define = await reopened()
   await insert(1)
