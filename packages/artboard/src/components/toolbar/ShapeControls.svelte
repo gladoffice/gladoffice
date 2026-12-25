@@ -224,6 +224,7 @@
       <div class="field" data-outline-width>
         <span class="field-label">{t('Width')}</span>
         <NumberField
+          ariaLabel={t('Width')}
           value={s.strokeWidth}
           min={0}
           max={60}

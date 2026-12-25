@@ -57,6 +57,11 @@ export function tabStops(root: HTMLElement): HTMLElement[] {
   )
 }
 
+/** Whether `el` can take the focus now. */
+export const usable = (el: HTMLElement): boolean =>
+  // jsdom has no checkVisibility
+  el.isConnected && !el.matches(':disabled') && el.checkVisibility?.() !== false
+
 /**
  * A control that its own press removes, moves or turns off (Undo at the last step, a deleted
  * bookmark, the last page's Next) drops the keyboard focus on the page's body. While this is
@@ -79,9 +84,6 @@ export function keepFocus(root: HTMLElement, home?: HTMLElement): () => void {
   let key: KeyboardEvent | null = null
   let given: HTMLElement | null = null
   let back: HTMLElement | null = null
-  const usable = (el: HTMLElement) =>
-    // jsdom has no checkVisibility
-    el.isConnected && !el.matches(':disabled') && el.checkVisibility?.() !== false
   const into = (event: Event): void => {
     const target = event.target as HTMLElement
     key = event.type === 'keydown' ? (event as KeyboardEvent) : null

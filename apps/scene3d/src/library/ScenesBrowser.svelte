@@ -257,7 +257,7 @@
             percent: Math.round(opening.progress * 100),
           })}</span
         >
-        <progress max="1" value={opening.progress}></progress>
+        <progress max="1" value={opening.progress} aria-label={opening.entry.name}></progress>
       {:else if failure}
         <span class="s3l-failure" role="alert">{failure}</span>
       {/if}

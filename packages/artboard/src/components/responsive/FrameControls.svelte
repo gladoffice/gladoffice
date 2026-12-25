@@ -91,6 +91,7 @@
             <div class="field">
               <span class="field-label">{t('Width')}</span>
               <NumberField
+                ariaLabel={t('Width')}
                 value={border.width}
                 min={0}
                 max={60}

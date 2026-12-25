@@ -308,7 +308,8 @@
       </div>
     {:else if offline.mode === 'full' && offline.status === 'downloading'}
       <div class="install-panel" id="install-progress">
-        <progress max={offline.total} value={offline.received}></progress>
+        <progress max={offline.total} value={offline.received} aria-labelledby="install-title"
+        ></progress>
         <p aria-live="polite">
           {t('installDownloading', {
             received: exactMegabytes(offline.received),

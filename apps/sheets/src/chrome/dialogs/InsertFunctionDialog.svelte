@@ -11,6 +11,7 @@
   } from '../../renderer/function-catalog'
   import { getChrome } from '../context'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { ListboxGrid } from '@gladoffice/ui/svelte/listbox-grid'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import { CATEGORY_LABELS, FALLBACK_CATALOG } from '../function-fallback'
   import Dialog from './Dialog.svelte'
@@ -53,7 +54,15 @@
     )
   })
 
+  // one Tab stop, or Tab would go through several hundred functions to reach the formula
+  const list = new ListboxGrid()
+  $effect(() => {
+    void matches
+    list.active = 0
+  })
+
   function pick(spec: FunctionSpec): void {
+    list.active = matches.indexOf(spec)
     picked = spec
     formula = `=${spec.name}(${spec.syntax.endsWith('()') ? ')' : ''}`
     error = null
@@ -71,7 +80,12 @@
   title={t('dlgFnTitle', { target: targetLabel })}
 >
   <div class="fn-filter-row">
-    <input data-autofocus placeholder={t('dlgFnSearchPlaceholder')} bind:value={query} />
+    <input
+      data-autofocus
+      placeholder={t('dlgFnSearchPlaceholder')}
+      aria-label={t('dlgFnSearchPlaceholder')}
+      bind:value={query}
+    />
     <Dropdown
       ariaLabel={t('dlgFcCategory')}
       value={activeCategory}
@@ -82,10 +96,18 @@
       onPick={(value) => (category = value)}
     />
   </div>
-  <div class="fn-list" role="listbox">
-    {#each matches as spec (spec.name)}
+  <div
+    class="fn-list"
+    role="listbox"
+    tabindex="-1"
+    aria-label={t('appInsertFunction')}
+    bind:this={list.element}
+    onkeydown={(event) => list.onKey(event, matches, pick)}
+  >
+    {#each matches as spec, index (spec.name)}
       <button
         class="fn-row"
+        tabindex={index === list.active ? 0 : -1}
         class:active={picked?.name === spec.name}
         role="option"
         aria-selected={picked?.name === spec.name}

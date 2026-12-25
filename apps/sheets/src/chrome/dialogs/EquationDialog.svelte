@@ -133,6 +133,7 @@
       class="equation-latex"
       bind:value={latex}
       placeholder={t('dlgEquationPlaceholder')}
+      aria-label={t('dlgEquationPlaceholder')}
       data-autofocus
       onkeydown={(event) => event.key === 'Enter' && !isComposing(event) && insert()}
     />

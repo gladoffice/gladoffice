@@ -41,6 +41,22 @@ function render() {
   return screen;
 }
 
+// docs/spec/accessibility.md, Keyboard, Escape
+it('PDF Find says its count and gives the focus to the page when it closes', async () => {
+  const stage = document.createElement('div');
+  stage.tabIndex = 0;
+  stage.dataset.testid = 'page-stage';
+  document.body.append(stage);
+  const view = render();
+  expect(view.getByRole('textbox', { name: 'Search this PDF…' })).toHaveFocus();
+  // the count that grows during a search is not said, its end is
+  expect(view.getByTestId('find-count')).toHaveAttribute('aria-hidden', 'true');
+  expect(view.getByRole('status')).toHaveTextContent(/^$/);
+  fireEvent.keyDown(view.getByTestId('find-input'), { key: 'Escape' });
+  flushSync();
+  await vi.waitFor(() => expect(stage).toHaveFocus());
+});
+
 it('PDF Find wraps narrow controls and preserves keyboard search navigation', () => {
   const view = render();
   const bar = view.getByTestId('find-bar');
@@ -146,14 +162,24 @@ it('PDF Find shows no count while a search has found nothing yet', async () => {
   vi.stubGlobal('scheduler', { yield: yielded });
   const view = render();
   const input = view.getByTestId('find-input');
+  const none = () => {
+    expect(view.getByTestId('find-count')).toHaveTextContent(/^$/);
+    expect(view.getByRole('status')).toHaveTextContent(/^$/);
+  };
+  flushSync(() => fireEvent.input(input, { target: { value: 'zebr' } }));
+  none();
+  await vi.advanceTimersByTimeAsync(150);
+  // a key typed while a search runs
   flushSync(() => fireEvent.input(input, { target: { value: 'zebra' } }));
+  none();
   // the debounce has passed and the search runs: no verdict yet
   await vi.advanceTimersByTimeAsync(150);
   flushSync();
   expect(yielded).toHaveBeenCalled();
-  expect(view.getByTestId('find-count')).toHaveTextContent(/^$/);
+  none();
   goOn();
   await vi.advanceTimersByTimeAsync(0);
   flushSync();
+  expect(view.getByRole('status')).toHaveTextContent('No matches');
   expect(view.getByTestId('find-count')).toHaveTextContent('No matches');
 });

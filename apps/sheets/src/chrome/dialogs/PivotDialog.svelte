@@ -310,6 +310,7 @@
                 type="text"
                 class="cell-input"
                 placeholder={t('dlgPivotCalcNamePlaceholder')}
+                aria-label={t('dlgPivotCalcNamePlaceholder')}
                 value={spec.calcName ?? ''}
                 oninput={(event) => updateValue(i, { calcName: event.currentTarget.value })}
                 style:width="90px"
@@ -319,6 +320,7 @@
                 type="text"
                 class="cell-input pivot-formula"
                 placeholder={t('dlgPivotCalcFormulaPlaceholder')}
+                aria-label={t('dlgPivotCalcFormulaPlaceholder')}
                 value={spec.formula}
                 oninput={(event) => updateValue(i, { formula: event.currentTarget.value })}
               />

@@ -4,6 +4,7 @@
  * (docs/spec/editors/pdf.md, One after the other).
  */
 import { tick } from 'svelte';
+import { tabStops, usable } from '@gladoffice/ui/keep-focus';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { isFocusInContentEditable } from '@/engine/text/util/dom';
 import { documentStore } from '@/app/stores/documentStore';
@@ -92,6 +93,32 @@ export function commitTyped(commit: () => Promise<boolean>): Promise<boolean> {
 }
 
 let focused: HTMLElement | null = null;
+/** Where the focus goes when the operation takes `focused` away (a deleted comment). */
+let others: HTMLElement[] = [];
+
+/**
+ * The next controls of a side panel, then those before, then the page; only the page after a
+ * mouse press, as a later Space must run nothing (docs/spec/accessibility.md, Keyboard).
+ */
+function around(at: HTMLElement): HTMLElement[] {
+  const panel = at.closest<HTMLElement>(
+    '[data-testid="pdf-sidebar-content"], [data-testid="properties-panel"]',
+  );
+  if (!panel) return [];
+  const stops = at.matches(':focus-visible') ? tabStops(panel) : [];
+  const index = stops.indexOf(at);
+  const stage = document.querySelector<HTMLElement>('[data-testid="page-stage"]');
+  return [
+    ...stops.slice(index + 1),
+    ...stops.slice(0, Math.max(0, index)).reverse(),
+    ...(stage ? [stage] : []),
+  ];
+}
+
+/** A key held since before the operation: it would delete comment after comment. */
+const heldKey = (event: KeyboardEvent) => {
+  if (event.repeat && /^(?:Enter| )$/.test(event.key)) event.preventDefault();
+};
 
 /**
  * What goes before an operation, asked again after each wait, as those asked for first go on
@@ -127,7 +154,10 @@ export async function takeTurn(label: string, work: () => Promise<boolean>): Pro
   if (blocked() || (label === 'restore' && uiStore.getState().busy)) return false;
   if (documentStore.getState().sourceGeneration !== sourceGeneration) return false;
   // only one that runs, so a refused one or a Save leaves nothing to give the focus to
-  if (label !== 'typing') focused = at ?? focused;
+  if (label !== 'typing' && at) {
+    focused = at;
+    others = around(at);
+  }
   const release = holdDocument();
   setBusy(label, label !== 'typing');
   try {
@@ -140,11 +170,21 @@ export async function takeTurn(label: string, work: () => Promise<boolean>): Pro
       // when the next one has begun, its end gives the focus back
       if (!uiStore.getState().inert) {
         // after the last Undo its button is off: to the next one on (QuickAccess, offToNext)
-        const to = focused?.matches(':disabled')
-          ? focused.parentElement?.querySelector<HTMLElement>(':disabled ~ :enabled')
-          : focused;
+        const after =
+          focused?.matches(':disabled') &&
+          focused.parentElement?.querySelector<HTMLElement>(':disabled ~ :enabled');
+        const to = [focused, after || null, ...others].find((el) => el && usable(el));
         if (document.activeElement === document.body) to?.focus({ preventScroll: true });
+        // also when the next comment took over the button and its focus
+        const now = active();
+        if (others.length && now?.matches('button')) {
+          now.addEventListener('keydown', heldKey);
+          now.addEventListener('blur', () => now.removeEventListener('keydown', heldKey), {
+            once: true,
+          });
+        }
         focused = null;
+        others = [];
       }
     }
   }

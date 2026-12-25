@@ -10,9 +10,11 @@
     Trash2,
     Crosshair,
   } from 'lucide';
+  import { tick } from 'svelte';
   import { buildHeadingOutline, type HeadingNode } from '@/app/navigation/heading-outline';
   import HeadingOutline from '@/web-svelte/HeadingOutline.svelte';
   import { isComposing } from '@gladoffice/ui/composing';
+  import { keepFocus } from '@gladoffice/ui/keep-focus';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { t } from '@/web-svelte/reactive';
   import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
@@ -175,6 +177,14 @@
     grand.splice(pIdx + 1, 0, node!);
     commit(next, [...parentPath.slice(0, -1), pIdx + 1]);
   };
+  let panel: HTMLElement;
+  /** after a rename by the keyboard: back to the bookmark's title */
+  const toTitle = async (path: Path) => {
+    await tick();
+    panel
+      .querySelector<HTMLElement>(`[data-testid="bookmark-${path.join('.')}"] .title`)
+      ?.focus();
+  };
   const buttons = $derived([
     { icon: Plus, key: 'panels.bookmarkAdd', action: add, disabled: !doc },
     {
@@ -235,16 +245,21 @@
             {@attach (input) => input.focus()}
             class="rename"
             data-command="bookmarks.Rename.input"
+            aria-label={t('panels.bookmarkRename')}
             value={editing.title}
             oninput={(event) => (editing = { path, title: event.currentTarget.value })}
             onblur={() => {
-              rename(path, editing!.title.trim());
+              // Escape gave the name up: its field also blurs as it goes
+              if (!editing) return;
+              rename(path, editing.title.trim());
               editing = null;
             }}
             onkeydown={(event) => {
               if (isComposing(event)) return;
               if (event.key === 'Enter') event.currentTarget.blur();
-              if (event.key === 'Escape') editing = null;
+              else if (event.key === 'Escape') editing = null;
+              else return;
+              void toTitle(path);
             }}
             onclick={(event) => event.stopPropagation()}
           />
@@ -269,7 +284,13 @@
   {/each}
 {/snippet}
 
-<div class="bookmarks" data-testid="bookmarks-panel">
+<!-- Delete turns itself off only after its operation, which gave the focus back to it -->
+<div
+  class="bookmarks"
+  data-testid="bookmarks-panel"
+  bind:this={panel}
+  {@attach (node) => keepFocus(node)}
+>
   <div class="toolbar">
     {#each buttons as button (button.key)}
       <button

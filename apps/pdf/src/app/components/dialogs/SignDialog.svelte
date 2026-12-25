@@ -155,6 +155,7 @@
             <input
               type="password"
               placeholder={t('dialogs.sign.idPassword')}
+              aria-label={t('dialogs.sign.idPassword')}
               bind:value={password}
               disabled={!file}
               data-testid="sign-id-password"
@@ -166,7 +167,7 @@
             </Button>
           </div>
           {#if loadError}
-            <p class="error">{loadError}</p>
+            <p role="alert" class="error">{loadError}</p>
           {/if}
           <button
             type="button"

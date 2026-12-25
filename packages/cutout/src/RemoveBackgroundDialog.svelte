@@ -347,7 +347,7 @@
               </p>
             {/if}
             {#if downloading}
-              <progress max="100" value={percent}></progress>
+              <progress max="100" value={percent} aria-labelledby={headingId}></progress>
               <p class="cutout-note">{t('downloading', { percent })}</p>
             {:else}
               <p class="cutout-note">{t('finding')}</p>
