@@ -6,6 +6,7 @@ import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx, type TableModel } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { noteRefsOf } from '@gladoffice/docs-core/editor/extensions/note-numbers'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { contextMenuItems } from '../src/renderer/context-menu-model'
 import { setToastEmitter } from '@gladoffice/ui/toast-bus'
@@ -116,9 +117,6 @@ describe('symbols, note marks and equations in a cell of a nested table', () => 
       content: blocksToPmDoc(parsed.blocks) as never,
     })
     const tds = () => [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-nested-table td')]
-    /** the lines of a cell that take no typing */
-    const locked = (td: HTMLElement) =>
-      [...td.children].map((line) => line.getAttribute('contenteditable') === 'false')
     const commit = (td: HTMLElement) => {
       td.dispatchEvent(new Event('input', { bubbles: true }))
       window.dispatchEvent(new Event('ai-docs-commit-tables'))
@@ -133,7 +131,7 @@ describe('symbols, note marks and equations in a cell of a nested table', () => 
         .replace(/ w14:paraId="\w+"/g, '')
         .replace(/^.*?<w:tc>|<\/w:tc>.*$/gs, '')
     }
-    return { editor, tds, locked, commit, save }
+    return { editor, tds, commit, save }
   }
 
   it('typing in a line with a symbol keeps it, also one with no plain character', async () => {
@@ -141,7 +139,6 @@ describe('symbols, note marks and equations in a cell of a nested table', () => 
       const file = await open(p(sym + run(' Yes')) + p(run('No')))
       const [td] = file.tds()
       expect(td!.getAttribute('contenteditable')).toBe('true')
-      expect(file.locked(td!)).toEqual([false, false])
       td!.children[0]!.append('!')
       file.commit(td!)
       expect(await file.save()).toBe(p(sym + run(' Yes!')) + p(run('No')))
@@ -167,40 +164,46 @@ describe('symbols, note marks and equations in a cell of a nested table', () => 
   it.each([
     ['note mark', NOTE],
     ['equation', '<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>'],
-  ])('only the line with a %s takes no typing, and stays as it is', async (_, mark) => {
+    [
+      'phonetic guide',
+      `<w:r><w:ruby><w:rubyPr/><w:rt>${run('kan')}</w:rt><w:rubyBase>${run('字')}</w:rubyBase></w:ruby></w:r>`,
+    ],
+  ])('a cell with a %s takes no typing in any line, and a click says so', async (_, mark) => {
     const held = p(run('Held') + mark)
-    const file = await open(p(run('One')) + held + p(run('Two')), held)
+    // also with a second line of the same text, and a plain one
+    const cell = p(run('One')) + held + p(run('Two')) + held + p(SYM('F0A8'))
+    const file = await open(cell, p(run('Beside')))
     const said: string[] = []
     setToastEmitter((toast) => said.push(toast.text))
-    const click = (el: Element) =>
-      el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
-    const [td, alone] = file.tds()
-    expect([td, alone].map((one) => one!.getAttribute('contenteditable'))).toEqual([
-      'true',
-      'false',
-    ])
-    expect(file.locked(td!)).toEqual([false, true, false])
-    click(td!.children[0]!)
-    expect(said).toEqual([])
-    click(td!.children[1]!)
-    click(alone!)
+    const [td, beside] = file.tds()
+    expect(td!.getAttribute('contenteditable')).toBe('false')
+    expect(td!.querySelector('[contenteditable="true"]')).toBeNull()
+    for (const line of [td!.children[0]!, td!.children[1]!, beside!])
+      line.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
     setToastEmitter(null)
     expect(said).toEqual(Array(2).fill(t('ribbonCellMarks')))
-    td!.children[0]!.append('!')
-    file.commit(td!)
-    expect(await file.save()).toBe(p(run('One!')) + held + p(run('Two')))
-    // typed in once, the line is still told, and a line put before it moves nothing
-    const again = file.tds()[0]!
-    expect(file.locked(again)).toEqual([false, true, false])
-    again.children[0]!.after(Object.assign(document.createElement('div'), { textContent: 'New' }))
-    again.children[3]!.append('?')
-    file.commit(again)
-    const saved = await file.save()
-    expect(saved).toContain(held)
-    expect(saved.match(/One!|New|Held|Two\?/g)).toEqual(['One!', 'New', 'Held', 'Two?'])
-    file.tds()[0]!.children[2]!.remove()
-    file.commit(file.tds()[0]!)
-    expect(await file.save()).not.toContain('Held')
+    beside!.children[0]!.append('!')
+    file.commit(beside!)
+    expect(await file.save()).toBe(cell)
+    expect(file.tds()[0]!.getAttribute('contenteditable')).toBe('false')
+    file.editor.destroy()
+  })
+
+  it('typing beside a cell with a note mark keeps its note in the list of the page', async () => {
+    const file = await open(p(run('One')) + p(run('Held') + NOTE), p(run('Beside')))
+    const notes = () => {
+      const refs: unknown[] = []
+      file.editor.state.doc.descendants(({ type, attrs }) => {
+        if (type.name === 'docNestedTable') refs.push(...noteRefsOf({ table: attrs.model }))
+      })
+      return refs
+    }
+    const before = notes()
+    expect(before).toMatchObject([{ kind: 'footnote', id: '1' }])
+    file.tds()[1]!.children[0]!.append('!')
+    file.commit(file.tds()[1]!)
+    expect(file.tds()[1]!.textContent).toBe('Beside!')
+    expect(notes()).toEqual(before)
     file.editor.destroy()
   })
 })

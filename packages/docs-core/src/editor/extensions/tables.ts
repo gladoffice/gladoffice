@@ -17,7 +17,7 @@ import type { Decoration } from '@tiptap/pm/view'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { t } from '../../i18n/locale'
 import { hexColor } from '../text-color'
-import type { TableCell, TableModel, TableParagraph, TextboxDisplay } from '@gladoffice/docx-engine'
+import type { TableCell, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
 import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
 import { PAST_SECTION } from '../para-frame'
@@ -32,7 +32,7 @@ import { cellTexts, withoutPictures } from '../convert/pm-table-model'
 import { constrainTableWidthAtCell } from '../table-sizing'
 import { tableColumnDrag } from '../table-column-drag'
 import { cellBoxesSpec, renderTableSpec } from '../protected-render'
-import { pasteIntoField, tdLines, tdParas } from './protected-editing'
+import { pasteIntoField, tdParas } from './protected-editing'
 import {
   tableCellAttrs,
   cellLines,
@@ -559,14 +559,9 @@ const holdsMore = ({ nestedTables, richParas }: TableCell): boolean =>
   !!nestedTables?.length ||
   !!richParas?.some(({ runs }) => runs.some((run) => run.ins || run.del || run.rPrChange))
 
-const textOf = ({ runs }: TableParagraph): string => runs.map((run) => run.text).join('')
-
-/** The texts of the lines whose note mark, equation or phonetic guide typing would make plain text;
- *  a cell typed in knows them by what it held. */
-const markedLines = ({ richParas, typedOver }: TableCell): string[] =>
-  (richParas ?? typedOver ?? [])
-    .filter(({ runs }) => runs.some((run) => run.noteRef || run.math || run.ruby))
-    .map(textOf)
+/** What a typed line would hold as its text alone, though the page shows it as the text. */
+const holdsMarks = ({ richParas }: TableCell): boolean =>
+  !!richParas?.some(({ runs }) => runs.some((run) => run.noteRef || run.math || run.ruby))
 
 /** Nested table inside a cell: read-only atomic child table (editing the outer cell's text
  *  doesn't affect it; saving is byte-faithful via the outer table's originalXml, dropped on structural rebuild — matching old behavior) */
@@ -594,7 +589,7 @@ export const DocNestedTable = Node.create({
     ]
   },
   // in-place cell editing: contenteditable island; on blur the text is committed back to the model attribute
-  // (saving goes through the outer table's nested-text surgical patch; cells that hold more than text (holdsMore) and lines with marks (markedLines) stay non-editable)
+  // (saving goes through the outer table's nested-text surgical patch; cells that hold more than text (holdsMore, holdsMarks) stay non-editable)
   addNodeView() {
     return ({ node, editor, getPos }) => {
       let currentNode = node
@@ -617,14 +612,8 @@ export const DocNestedTable = Node.create({
         if (!editor.isEditable || detail > 1 || !getSelection()?.isCollapsed) return
         const tds = ownTds()
         const at = tds.findIndex((own) => own.contains(target as HTMLElement))
-        if (at < 0) return
-        const isLocked = tds[at]!.getAttribute('contenteditable') === 'false'
-        if (isLocked && holdsMore(flatCells()[at]!)) showToast(t('ribbonCellLocked'), 'info')
-        else if (
-          isLocked ||
-          tdLines(tds[at]!).some((el) => locked.has(el) && el.contains(target as HTMLElement))
-        )
-          showToast(t('ribbonCellMarks'), 'info')
+        if (tds[at]?.getAttribute('contenteditable') === 'false')
+          showToast(t(holdsMore(flatCells()[at]!) ? 'ribbonCellLocked' : 'ribbonCellMarks'), 'info')
       })
 
       /** this table's own td elements (excluding deeper nested-table td), ordered like the model's non-vMerge-continue cells */
@@ -673,30 +662,11 @@ export const DocNestedTable = Node.create({
         }
       }
 
-      /** the lines, and the cells with no other line, that take no typing, with their texts */
-      const locked = new WeakMap<HTMLElement, string>()
-      const lockMarked = () => {
-        const cells = flatCells()
-        ownTds().forEach((td, i) => {
-          const marked = cells[i] ? markedLines(cells[i]) : []
-          if (!marked.length) return
-          const texts = cells[i]!.richParas?.map(textOf) ?? cells[i]!.paras
-          const isMarked = texts.map((text) => marked.includes(text))
-          if (!isMarked.includes(true)) return
-          const lines = tdLines(td)
-          if (lines.length !== texts.length || !isMarked.includes(false)) return locked.set(td, '')
-          lines.forEach((line, at) => {
-            if (!isMarked[at]) return
-            line.setAttribute('contenteditable', 'false')
-            locked.set(line, texts[at]!)
-          })
-        })
-      }
-
       const applyEditable = () => {
         const cells = flatCells()
         ownTds().forEach((td, i) => {
-          const editable = editor.isEditable && cells[i] && !holdsMore(cells[i]) && !locked.has(td)
+          const editable =
+            editor.isEditable && cells[i] && !holdsMore(cells[i]) && !holdsMarks(cells[i])
           td.setAttribute('contenteditable', editable ? 'true' : 'false')
         })
       }
@@ -711,7 +681,6 @@ export const DocNestedTable = Node.create({
         }
         drawn.clear()
         for (const td of ownTds()) drawn.set(td, picturesOf(td))
-        lockMarked()
         applyEditable()
       }
       render()
@@ -727,7 +696,7 @@ export const DocNestedTable = Node.create({
             if (cell.vMerge === 'continue') return cell
             const td = tds[k++]
             if (!td || cell.nestedTables?.length || !dirty.has(td)) return cell
-            const paras = tdParas(td, locked)
+            const paras = tdParas(td)
             const left = withoutDeleted(cell, td)
             if (paras.join('\n') === cellTexts(cell).join('\n')) {
               changed ||= left !== cell

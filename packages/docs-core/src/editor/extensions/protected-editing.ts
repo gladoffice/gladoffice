@@ -160,26 +160,20 @@ export function wireProtectedInteractionMode(
   }
 }
 
-/** the rendered blocks of a cell, one per paragraph (below the exact-height / vertical-text
- *  wrapper); none where something else stands among them */
-export function tdLines(td: HTMLElement): HTMLElement[] {
+/** split a contenteditable cell back into paragraph strings */
+export function tdParas(td: HTMLElement): string[] {
+  // one rendered block per paragraph (below the exact-height / vertical-text
+  // wrapper): read them structurally so empty paragraphs survive (innerText
+  // drops trailing empty blocks) and NBSP stays document text
   const wrapper = td.children.length === 1 ? td.children[0] : null
   const host = wrapper?.matches('.cell-clip, .cell-vert') ? wrapper : td
-  const isLine = (n: ChildNode): n is HTMLElement => n instanceof HTMLElement && n.tagName === 'DIV'
   const blocks = Array.from(host.childNodes)
-  return blocks.every(isLine) ? blocks : []
-}
-
-/** split a contenteditable cell back into paragraph strings; `locked`: the texts of lines that
- *  take no typing, which the page may show otherwise */
-export function tdParas(td: HTMLElement, locked?: WeakMap<HTMLElement, string>): string[] {
-  // read structurally so empty paragraphs survive (innerText
-  // drops trailing empty blocks) and NBSP stays document text
-  const lines = tdLines(td)
-  if (lines.length > 0)
-    return lines.map(
-      (el) => locked?.get(el) ?? (el.innerText ?? el.textContent ?? '').replace(/\n$/, ''),
-    )
+  if (blocks.length > 0 && blocks.every((n) => n instanceof HTMLElement && n.tagName === 'DIV')) {
+    return blocks.map((block) => {
+      const el = block as HTMLElement
+      return (el.innerText ?? el.textContent ?? '').replace(/\n$/, '')
+    })
+  }
   const text = (td.innerText ?? td.textContent ?? '').replace(/\n+$/, '')
   const paras = text.split('\n')
   if (paras.length === 1 && paras[0].trim() === '') return ['']
