@@ -35,7 +35,8 @@ A menu opened with the mouse leaves focus in the document, and ProseMirror preve
 every Escape it receives; the ribbon still closes its menu on that Escape and puts
 focus on the trigger, as it does for an Escape from inside the menu.
 A choice that closes its menu gives the focus to the text it acted on, or to the dialog it
-opened, never to the page's body: one rule for every menu of the ribbon (`leaveClosedMenu`;
+opened, never to the menu's button or the page's body: one rule for every menu of the ribbon
+(`leaveClosedMenu`, `@gladoffice/ui/popover-dismiss`, which Sheets' ribbon shares;
 `a choice from a ribbon menu gives the focus to the text`, `apps/docs/tests/svelte-ribbon.test.ts`).
 Clicking the current menu trigger remains an ordinary toggle. Editor selection
 survives ribbon button gestures; editable inputs retain their native focus.
