@@ -93,13 +93,15 @@ export function refusedOpVariant(
 /** Existing per-sheet state the payloads must carry over (the gateway rewrites whole sections). */
 export interface SheetFileState {
   conditionalFormats: number
-  dataValidations: number
+  validated: boolean
   autoFilter: { range: RangeBounds; hasCriteria: boolean } | null
   /** 0-based rows the file hides */
   hiddenRows: number[]
   /** 0-based row / column → the file's outline level (levels 1-7 only) */
   rowOutline: Map<number, number>
   colOutline: Map<number, number>
+  /** the sheet's protection has a password */
+  passwordProtected: boolean
   notes: SheetNote[]
   pivots: { name: string; range: RangeBounds }[]
 }

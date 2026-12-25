@@ -55,7 +55,14 @@ import { isNumberField, numberInputGroup } from './form'
 import { tableXml } from './table'
 import { writeTableStyle } from './table-styles'
 import { writeTableImages } from './table-images'
-import { chartAreaXml, chartOptions, chartStyleXml, comboXml } from './chart'
+import {
+  chartAreaXml,
+  chartOptions,
+  chartStyleXml,
+  comboXml,
+  noChartBooks,
+  type ChartBooks,
+} from './chart'
 import { urlBytes } from './media'
 import { patchMediaTimingXml } from './media-timing'
 import { writeComments } from './comments'
@@ -127,7 +134,7 @@ async function picture(
   load: LoadImage,
   name?: string,
 ) {
-  const image = await load(el.src).catch(() => null)
+  const image = await load(el.src)
   if (!image || !EXTENSIONS.has(image.ext)) return false
   const box = offset(el)
   const added = addPicture(opened, slide, {
@@ -239,6 +246,8 @@ export async function writeElements(
   pages: string[] = [],
   /** text boxes written as their slide layout's placeholders, by element id */
   placeholders?: Map<string, PlaceholderSlot>,
+  /** the workbooks of the charts that came from the file */
+  books: ChartBooks = noChartBooks,
 ): Promise<Written> {
   const written: Written = []
   for (const top of elements) {
@@ -285,7 +294,7 @@ export async function writeElements(
       else if (el.type === 'media') {
         const bytes = await urlBytes(el.src)
         const ext = mediaExtension(el.mimeType)
-        const loaded = el.poster ? await load(el.poster).catch(() => null) : null
+        const loaded = el.poster ? await load(el.poster) : null
         const poster = loaded && EXTENSIONS.has(loaded.ext) ? loaded : null
         if (el.poster && !poster) notice.push({ page: index, kind: 'image-source', element: name })
         const added =
@@ -334,6 +343,7 @@ export async function writeElements(
               path,
               new TextEncoder().encode(chartAreaXml(chartStyleXml(xml, el.chart), el.chart)),
             )
+            if (!books(el, path)) notice.push({ page: index, kind: 'workbook', element: name })
           }
       } else if (el.type === 'table') {
         let missingImage = false

@@ -50,6 +50,7 @@ async function setup() {
   doc.dispose();
   await documentStore.getState().openBytes({ name: 'forms-notes.pdf', bytes });
   surface = createPdfAgentSurface();
+  await surface.inspect({});
   expect(await surface.beginRun({ runId: 'run', attachmentIds: [] })).toMatchObject({ ok: true });
 }
 const execute = (name: string, input: Record<string, unknown>) =>
@@ -126,7 +127,7 @@ it('page numbers after a manual edit are refused until the agent reads again', a
   expect(await pageActions.insertBlank(0)).toBe(true);
   const refused = await execute('pdf_pages_delete', { pages: [1] });
   expect(refused).toMatchObject({ ok: false, code: 'stale' });
-  expect(!refused.ok && refused.message).toContain('pdf_pages_list');
+  expect(!refused.ok && refused.message).toContain('Read the document again');
   expect(documentStore.getState().pages).toHaveLength(pages + 1);
   expect(await execute('pdf_pages_list', { pages: [1, 2] })).toMatchObject({ ok: true });
   const rotate = { pages: [2], quarterTurns: 1 };
@@ -136,6 +137,19 @@ it('page numbers after a manual edit are refused until the agent reads again', a
     value: { mutated: true },
   });
   expect(documentStore.getState().pages).toHaveLength(pages);
+});
+
+it('a form field the person filled is not filled over until the agent read it', async () => {
+  await setup();
+  const target = field('Name');
+  expect(await formActions.setValue(0, target.index, 'Typed by hand')).toBe(true);
+  const fill = () =>
+    execute('pdf_fields_set', { page: 1, fieldIndex: target.index, name: 'Name', value: 'Ada' });
+  expect(await fill()).toMatchObject({ ok: false, code: 'stale' });
+  expect(await fill()).toMatchObject({ ok: false, code: 'stale' });
+  expect(field('Name').value).toBe('Typed by hand');
+  expect(await execute('pdf_fields_list', { pages: [1] })).toMatchObject({ ok: true });
+  expect(await fill()).toMatchObject({ ok: true, value: { mutated: true } });
 });
 
 it('PDF agent adds and replies to notes as one undoable run', async () => {

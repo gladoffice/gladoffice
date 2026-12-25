@@ -51,8 +51,8 @@
     {
       "h2": "Wat GladOffice als MP3 schrijft",
       "paragraphs": [
-        "De Audio-app schrijft stereo-MP3 op 32, 44,1 of 48 kHz met een constante bitsnelheid die je kiest bij Opslaan als: 96 tot 320 kbit/s, met 192 als beginwaarde. Audio met een andere samplefrequentie wordt eerst naar 48 kHz omgezet. Een monobestand wordt met hetzelfde geluid in beide kanalen opgeslagen.",
-        "Het eerste frame registreert de encodervertraging en opvulling aan het einde, zodat spelers die dit lezen het bestand tot de exacte lengte bijsnijden. De app schrijft geen ID3-tag."
+        "De Audio-app schrijft stereo-MP3 op 32, 44,1 of 48 kHz met een constante bitsnelheid die je kiest bij Opslaan als: 96 tot 320 kbit/s, met 192 als beginwaarde. Audio met een andere samplefrequentie wordt eerst naar 48 kHz omgezet. Een monobestand van een ander formaat wordt met hetzelfde geluid in beide kanalen opgeslagen; een geopende MP3 die je opslaat behoudt de samplefrequentie en blijft mono.",
+        "Het eerste frame registreert de encodervertraging en opvulling aan het einde, zodat spelers die dit lezen het bestand tot de exacte lengte bijsnijden. Een ID3-tag bevat de titel, artiest, het album en de andere teksttags van het geopende bestand, en de hoesafbeelding als dat ook een MP3 was."
       ]
     }
   ],

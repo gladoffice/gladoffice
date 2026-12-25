@@ -3,8 +3,9 @@
 // (docs/spec/svg-editor.md, Layers; docs/testing/coverage/svg.json).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { group, makeProject, rect } from '../../bones/testing'
+import { mountApp, stubCanvasLayout } from '../../hooks/test/app-testing'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import LayersPanel from './LayersPanel.svelte'
 
@@ -32,6 +33,32 @@ function setup() {
 const transfer = () => ({ dataTransfer: { setData() {}, effectAllowed: '', dropEffect: '' } })
 
 describe('Layers panel edits', () => {
+  it('Delete on a row keeps the keys: the focus goes to the next row, after the last to the canvas', async () => {
+    stubCanvasLayout()
+    const { view, viewport, key, project } = mountApp()
+    view.getByRole('tab', { name: 'Layers' }).click()
+    const name = (text: string) =>
+      [...view.container.querySelectorAll<HTMLElement>('button.layer-name')].find(
+        (button) => button.textContent === text,
+      )!
+    await vi.waitFor(() => expect(name('b')).toBeDefined())
+    const pressed = (init: KeyboardEventInit) => key(init, document.activeElement!)
+    const remove = (text: string) => {
+      name(text).focus()
+      name(text).click()
+      flushSync()
+      pressed({ key: 'Delete' })
+    }
+    remove('b')
+    await vi.waitFor(() => expect(document.activeElement).toBe(name('a')))
+    remove('a')
+    await vi.waitFor(() => expect(document.activeElement).toBe(viewport))
+    pressed({ key: 'z', ctrlKey: true })
+    pressed({ key: 'z', ctrlKey: true })
+    expect(project().rootIds).toEqual(['a', 'b'])
+    vi.restoreAllMocks()
+  })
+
   it('a click selects a layer and Shift-click adds it or takes it out', () => {
     const { editor, row } = setup()
     fireEvent.click(row('a'))

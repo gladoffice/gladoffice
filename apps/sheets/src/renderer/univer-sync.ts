@@ -15,8 +15,6 @@ export {
   MINIMUM_SHEET_COLUMN_COUNT,
   syncUniver,
   loadSnapshotIntoUniver,
-  nextSessionPivotName,
-  nextSessionTableName,
   applyFormatPatchToRange,
   setRangeStyleKey,
   toUniverFreeze,
@@ -68,7 +66,6 @@ export {
 export type { RawCopyCell, MappedRangeRead } from './univer-sync/sidecar-read'
 export {
   VISUAL_UNDO_COMMAND_ID,
-  VISUAL_UNDO_REGISTRY_CAP,
   topUndoElement,
   attachVisualUndoToLastStep,
   pushVisualUndo,
@@ -78,6 +75,7 @@ export {
   restoreVisualJournal,
   readChartGridValues,
   readChartGrid,
+  CHART_GRID_CELLS,
   readChartRangeVector,
   disposeVisuals,
   columnLetter,
@@ -158,7 +156,7 @@ export {
   advancedFilterColumnOptions,
   collectFilterStates,
 } from './univer-sync/filters'
-export { collectDvStates, toUniverDvRule } from './univer-sync/data-validation'
+export { collectDvStates, dvListLosses, toUniverDvRule } from './univer-sync/data-validation'
 export {
   collectCfStates,
   dropShadowedPaintOnceRules,

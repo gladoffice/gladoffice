@@ -203,7 +203,7 @@ export const nl = {
   appOpenWorkbookFirst: 'Open eerst een werkmap.',
   appOpenXlsxFirst: 'Open eerst een XLSX-bestand.',
   appPivotCreated:
-    'Draaitabel gemaakt op {cell} — wordt bij het opslaan in het bestand geschreven. Na het opslaan kunt u slicers, tijdlijnen en vernieuwen gebruiken.',
+    'Draaitabel gemaakt op {cell}. Sla de werkmap op en open deze opnieuw om de draaitabel te bewerken of te vernieuwen, of om slicers en tijdlijnen toe te voegen.',
   appPivotCreateFailed: 'Kan de draaitabel niet maken.',
   appPutCursorInPivot: 'Plaats de cursor in de uitvoer van de draaitabel die u wilt bewerken.',
   appPivotNoCacheDef: 'Deze draaitabel heeft geen cachedefinitie en kan niet worden bewerkt.',
@@ -354,6 +354,12 @@ export const nl = {
   appDvListFromRange: 'Lijst (uit bereik {range})',
   appDvListTooLong:
     'De keuzes bevatten samen meer dan {max} tekens, en dat opent Excel niet. Zet ze in cellen en kies dat bereik.',
+  appDvListChoice:
+    'In een Excel-lijst mag een keuze geen komma bevatten en niet met = beginnen. Zet de keuzes in cellen en kies dat bereik.',
+  appDvListLeftOut:
+    'Excel kan de keuzes van deze vervolgkeuzelijsten niet bevatten, dus het opgeslagen bestand heeft er daar geen: {places}. Zet de keuzes in cellen en kies dat bereik.',
+  appDvMultipleSaved:
+    'Een Excel-lijst staat één keuze per cel toe, dus deze zijn als gewone vervolgkeuzelijsten opgeslagen: {places}.',
   appDvMessageTooLong:
     'Het bericht kan {max} tekens bevatten, net als in Excel. De rest wordt niet bewaard.',
   appRuleBrokenRef: 'Verbroken verwijzing (#REF!) — deze regel wordt nooit toegepast',
@@ -391,7 +397,8 @@ export const nl = {
     'Afbeelding ingevoegd — wordt bij het opslaan in het bestand geschreven (⌘S).',
   appTableNeedsRows: 'Een tabel heeft een veldnamenrij plus ten minste één gegevensrij nodig.',
   appTableTooWide: 'Een tabel kan maximaal 1.000 kolommen beslaan.',
-  appTableNameUsed: 'Tabelnaam "{name}" is in deze sessie al gebruikt.',
+  appTableNameUsed:
+    'Er is in deze werkmap al een tabel of gedefinieerde naam met de naam "{name}".',
   appTableOverlapsSession: 'Het bereik overlapt tabel "{name}" die in deze sessie is gemaakt.',
   appTableOverlapsFilter:
     'Het bereik overlapt het AutoFilter van het werkblad ({range}) — schakel het filter eerst uit; de tabel heeft zijn eigen filterknoppen.',
@@ -418,7 +425,7 @@ export const nl = {
     'De uitvoer van de draaitabel zou een bestaande draaitabel op het doelwerkblad overlappen.',
   appPivotOverlapSession:
     'De uitvoer van de draaitabel zou draaitabel "{name}" overlappen die in deze sessie is gemaakt.',
-  appPivotNameUsed: 'Draaitabelnaam "{name}" is in deze sessie al gebruikt.',
+  appPivotNameUsed: 'Er is in deze werkmap al een draaitabel met de naam "{name}".',
   appActiveCellFallback: 'de actieve cel',
   appFormulaStartsEquals: 'Een formule begint met "=".',
   appUnbalancedParens: 'Haakjes niet in evenwicht — maak de argumenten af.',
@@ -639,10 +646,6 @@ export const nl = {
   appSaveFailed: 'Kan de werkmap niet opslaan.',
   appCfRuleUnsaveable:
     'Deze regel voor voorwaardelijke opmaak kan niet in xlsx worden opgeslagen — gebruik een ander regeltype.',
-  appSaveErrX14Dv:
-    'Dit blad heeft uitgebreide (x14) gegevensvalidatie; het bewerken van de validatieregels wordt nog niet ondersteund.',
-  appSaveErrMultiSelectList:
-    'Validatie met een meerkeuzelijst kan niet in xlsx worden opgeslagen — verwijder de regel voordat u opslaat.',
   appSaveErrX14Cf:
     'Dit bereik heeft uitgebreide (x14) voorwaardelijke opmaak en kan voorlopig niet worden gewijzigd.',
   appSaveErrPivotWithSheetOps:

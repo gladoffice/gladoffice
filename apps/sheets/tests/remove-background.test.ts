@@ -65,8 +65,8 @@ async function rightClickReplacesPicture(label: string, finish: () => Promise<vo
     const root = createRoot(host)
     const disposables = { current: [] as { dispose(): void }[] }
     const timer = { current: null as ReturnType<typeof setTimeout> | null }
-    let handler!: (_accessor: unknown, params: { token: number; direction: string }) => boolean
-    const steps: { token: number; direction: string }[] = []
+    let handler!: (_accessor: unknown, params: { step: object; direction: string }) => boolean
+    const steps: { step: object; direction: string }[] = []
     const worksheet = {
       getSheetId: () => 'sheet-1',
       getMaxRows: () => 100,
@@ -75,6 +75,7 @@ async function rightClickReplacesPicture(label: string, finish: () => Promise<vo
       getRowHeight: () => 20,
       getRange: () => ({}),
       getSheet: () => ({ getConfig: () => ({}) }),
+      getSkeleton: () => undefined,
       addFloatDomToRange: () => ({ dispose() {} }),
     }
     const runtime = {
@@ -119,6 +120,7 @@ async function rightClickReplacesPicture(label: string, finish: () => Promise<vo
       lazyWorkbookRef: { current: state },
       univerRef: { current: runtime },
       setMessage: vi.fn(),
+      setPendingEdits: vi.fn(),
       refreshLazyVisuals: () =>
         queueVisualInstall(runtime, { current: state }, disposables, timer, undefined, undefined, {
           current: (id, changes) => applyShapeEdit(ctx, id, changes),

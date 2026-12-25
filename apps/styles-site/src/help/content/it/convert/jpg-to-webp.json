@@ -34,7 +34,7 @@
       "text": "Safari non può scrivere WebP; Salva con nome lo offre solo in Chrome, Edge, Firefox e negli altri browser che possono codificare WebP. Il file con perdita viene scritto dal codificatore del browser."
     },
     {
-      "text": "I dati EXIF della foto (data dello scatto, fotocamera, posizione) non vengono copiati, evitando anche di pubblicarli sul sito."
+      "text": "I dati EXIF della foto (data dello scatto, fotocamera, posizione) vengono copiati nel WebP. Per non pubblicarli sul sito, crea il WebP con File › Conversione batch…."
     },
     {
       "text": "Le foto con il lato maggiore oltre 4096 pixel vengono ridimensionate a 4096 all'apertura."

@@ -11,6 +11,7 @@ import {
   Tools,
   CommandType,
   ICommandService,
+  LocaleService,
   UniverInstanceType,
   type ICommandInfo,
   type IMutation,
@@ -34,6 +35,8 @@ import {
   FormulaRefRangeService,
   SheetInterceptorService,
 } from '@univerjs/preset-sheets-core'
+import { discreteRangeToRange, type IDiscreteRange } from '@univerjs/sheets'
+import { ISheetClipboardService } from '@univerjs/sheets-ui'
 import {
   AddDataValidationMutation,
   RemoveDataValidationMutation,
@@ -50,6 +53,7 @@ import {
   DEFINED_NAME_MUTATIONS,
   DV_MUTATIONS,
   FILTER_MUTATIONS,
+  MOVE_RANGE_COMMAND,
   NOTE_MUTATIONS,
 } from './app-constants'
 import { movedFormat } from './format-rules'
@@ -228,6 +232,9 @@ function moveTables(injector: Injector, unitId: string, known: GridMove | undefi
   })
 }
 
+/** Univer's own text for it. */
+export const TABLE_ON_TABLE = 'sheets-table-ui.tableRangeWithOtherTableError'
+
 /** Whether a dragged block would lay a table over another or the sheet's filter, which no file can
  *  hold; one that already stands there, as a filter does in its table, may. */
 export function laysTableOnTable({ univer, univerAPI }: UniverRuntime, info: ICommandInfo) {
@@ -241,6 +248,59 @@ export function laysTableOnTable({ univer, univerAPI }: UniverRuntime, info: ICo
   return places.some((a, at) =>
     places.slice(at + 1).some((b) => areasOverlap(a.area, b.area) && !areasOverlap(a.was, b.was)),
   )
+}
+
+/** A cut block pasted that would do so is refused as the drag is: Univer pastes it as a move, but
+ *  runs no command for it. On another sheet the table stays behind. */
+export function refuseTablePaste(runtime: UniverRuntime, setMessage: (text: string) => void): void {
+  const injector = runtime.univer.__getInjector()
+  type Place = { subUnitId: string }
+  const clipboard = injector.get(ISheetClipboardService) as unknown as {
+    _pasteUSM(
+      data: unknown,
+      target: Place & { pastedRange: IDiscreteRange },
+      type: string,
+      source?: Place & { range: IDiscreteRange; copyType: string },
+    ): boolean
+  }
+  const paste = clipboard._pasteUSM
+  clipboard._pasteUSM = function (data, target, type, source) {
+    if (source?.copyType === 'CUT' && source.subUnitId === target.subUnitId) {
+      const [fromRange, toRange] = [source.range, target.pastedRange].map(discreteRangeToRange)
+      const params = { subUnitId: source.subUnitId, fromRange, toRange }
+      if (laysTableOnTable(runtime, { id: MOVE_RANGE_COMMAND, params })) {
+        setMessage(injector.get(LocaleService).t(TABLE_ON_TABLE))
+        return false
+      }
+    }
+    return paste.call(this, data, target, type, source)
+  }
+}
+
+/** Whether dragged rows would part a table from its header, which the save refuses. */
+export function partsTableFromHeader(
+  { univer, univerAPI }: UniverRuntime,
+  info: ICommandInfo,
+): boolean {
+  const injector = univer.__getInjector()
+  const { sheetId = '', moves: [move] = [] } = gridMoveOf(info, undefined, injector) ?? {}
+  if (move?.kind !== 'reorder' || !injector.has(TableManager)) return false
+  const { from, count, before } = move
+  // the dragged rows and those they pass change places
+  const first = Math.min(from, before)
+  const second = before < from ? from : from + count
+  const end = Math.max(from + count, before)
+  return injector
+    .get(TableManager)
+    .getTablesBySubunitId(univerAPI.getActiveWorkbook()!.getId(), sheetId)
+    .map((table) => table.getRange())
+    .some(
+      ({ startRow, endRow }) =>
+        first <= startRow &&
+        startRow < end &&
+        endRow >= second &&
+        (startRow < second || endRow >= end),
+    )
 }
 
 /** Gives the rules of a copied sheet the ids by which the save knows the file's. Univer has the

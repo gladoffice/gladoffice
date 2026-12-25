@@ -60,7 +60,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Otwiera i zapisuje w dowolnym z ośmiu kodowań, z końcami wierszy LF lub CRLF, wyszukiwaniem, sprawdzaniem pisowni i drukowaniem."
+      "text": "Otwiera i zapisuje w dowolnym z 20 kodowań, z końcami wierszy LF lub CRLF, wyszukiwaniem, sprawdzaniem pisowni i drukowaniem."
     },
     {
       "app": "doc",

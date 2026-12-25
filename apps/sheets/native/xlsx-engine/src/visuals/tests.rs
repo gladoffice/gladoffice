@@ -2,20 +2,10 @@
 // Modified by GladOffice.
 use super::*;
 
-#[test]
-fn differential_fonts_keep_baselines_and_accounting_underline_variants() {
-    for underline in ["double", "singleAccounting", "doubleAccounting"] {
-        let xml = format!(
-            r#"<dxf><font><vertAlign val="subscript"/><u val="{underline}"/></font></dxf>"#
-        );
-        let doc = Document::parse(&xml).unwrap();
-        let style = parse_dxf(doc.root_element(), &ColorContext::default());
-        let wire = serde_json::to_value(&style).unwrap();
-        assert_eq!(wire["vertAlign"], "subscript");
-        assert_eq!(wire["underlineStyle"], underline);
-        assert!(style.underline);
-    }
-}
+#[path = "../glad/visuals_tests.rs"]
+mod glad_visuals_tests;
+use crate::workbook::apply_run_property;
+use crate::types::RichRun;
 
 fn row_kinds(pivot_fields: &str, row_fields: &str, row_items: &str) -> String {
     let xml = format!(
@@ -69,50 +59,6 @@ fn pivot_row_kinds_tabular_and_single_field_are_data() {
 
 fn metadata_with(body: &str, colors: &ColorContext) -> ChartMetadata {
     metadata_linked(body, colors, &mut |_| None)
-}
-
-#[test]
-fn imports_scatter_trendline_label_flags_from_excel_fixture() {
-    let bytes = include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../../fixtures/sheets/20-charts-line-pie-scatter.xlsx"
-    ));
-    let mut archive = ZipArchive::new(File::new(std::sync::Arc::from(bytes.as_slice()))).unwrap();
-    let xml = read_xml(&mut archive, "xl/charts/chart4.xml").unwrap();
-    for (equation, squared) in [
-        (Some("1"), Some("1")),
-        (Some("0"), Some("1")),
-        (Some("1"), Some("0")),
-        (None, None),
-    ] {
-        let mut input = xml.clone();
-        for (flag, value) in [("dispEq", equation), ("dispRSqr", squared)] {
-            input = input.replace(
-                &format!(r#"<c:{flag} val="1"/>"#),
-                &value
-                    .map(|v| format!(r#"<c:{flag} val="{v}"/>"#))
-                    .unwrap_or_default(),
-            );
-        }
-        let chart = chart_metadata(
-            &Document::parse(&input).unwrap(),
-            &ColorContext::default(),
-            &mut |_| None,
-        );
-        let series = serde_json::to_value(&chart.series[0]).unwrap();
-        assert_eq!(series["trendline"], "linear");
-        for (field, value) in [
-            ("trendlineShowEquation", equation),
-            ("trendlineShowRSquared", squared),
-        ] {
-            assert_eq!(
-                series[field],
-                value
-                    .map(|v| serde_json::json!(v == "1"))
-                    .unwrap_or(serde_json::Value::Null)
-            );
-        }
-    }
 }
 
 fn metadata_linked(
@@ -551,6 +497,34 @@ fn zero_extent_anchor_detection() {
     assert!(!absolute.explicit_to);
 }
 
+#[test]
+fn an_anchor_says_when_its_object_does_not_size_with_the_cells() {
+    let edit_as = |xml: &str| {
+        let xml = format!(r#"<xdr:wsDr xmlns:xdr="d">{xml}</xdr:wsDr>"#);
+        let document = Document::parse(&xml).unwrap();
+        parse_anchor(document.root_element().first_element_child().unwrap())
+            .unwrap()
+            .edit_as
+    };
+    let from = "<xdr:from><xdr:col>0</xdr:col><xdr:row>0</xdr:row></xdr:from>";
+    let two = |attribute: &str| {
+        let to = "<xdr:to><xdr:col>2</xdr:col><xdr:row>2</xdr:row></xdr:to>";
+        edit_as(&format!(
+            "<xdr:twoCellAnchor {attribute}>{from}{to}</xdr:twoCellAnchor>"
+        ))
+    };
+    assert_eq!(two(r#"editAs="oneCell""#), Some("oneCell"));
+    assert_eq!(two(r#"editAs="absolute""#), Some("absolute"));
+    assert_eq!(two(r#"editAs="twoCell""#), None);
+    assert_eq!(two(""), None);
+    let ext = r#"<xdr:ext cx="9" cy="9"/>"#;
+    let one = format!("<xdr:oneCellAnchor>{from}{ext}</xdr:oneCellAnchor>");
+    assert_eq!(edit_as(&one), Some("oneCell"));
+    let pos = r#"<xdr:pos x="1" y="1"/>"#;
+    let absolute = format!("<xdr:absoluteAnchor>{pos}{ext}</xdr:absoluteAnchor>");
+    assert_eq!(edit_as(&absolute), Some("absolute"));
+}
+
 fn opacity_of(blip_body: &str) -> Option<f64> {
     let xml = format!(
         r#"<a:blip xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1">{blip_body}</a:blip>"#
@@ -575,9 +549,9 @@ fn shape_with_blip_fill_keeps_geometry_and_carries_fill_media() {
     let relationships = HashMap::from([(
         "rId1".to_owned(),
         Relationship {
-            external: false,
             target: "../media/image1.png".into(),
             relationship_type: String::new(),
+            external: false,
         },
     )]);
     let anchor = DrawingAnchor {
@@ -590,6 +564,7 @@ fn shape_with_blip_fill_keeps_geometry_and_carries_fill_media() {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: false,
+        edit_as: None,
     };
     let visual = shape_visual(
         document.root_element(),
@@ -699,6 +674,7 @@ fn expands_group_children_through_child_space() {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: false,
+        edit_as: None,
     };
     let mut visuals = Vec::new();
     let mut counter = 0;
@@ -764,13 +740,14 @@ fn expands_group_chart_children_with_their_part_path() {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: false,
+        edit_as: None,
     };
     let relationships = HashMap::from([(
         "rId7".to_owned(),
         Relationship {
-            external: false,
             target: "../charts/chart1.xml".to_owned(),
             relationship_type: String::new(),
+            external: false,
         },
     )]);
     let mut visuals = Vec::new();
@@ -828,6 +805,7 @@ fn rotated_shape_reports_true_frame_extent() {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: false,
+        edit_as: None,
     };
     let visual = shape_visual(
         shape,
@@ -868,6 +846,7 @@ fn text_box_visual(body_pr: &str) -> VisualObject {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: true,
+        edit_as: None,
     };
     shape_visual(
         shape,
@@ -1701,13 +1680,14 @@ fn blip_fill_shape_never_falls_back_to_style_fill_ref() {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: true,
+        edit_as: None,
     };
     let relationships = HashMap::from([(
         "rId1".to_owned(),
         Relationship {
-            external: false,
             target: "../media/image1.png".to_owned(),
             relationship_type: String::new(),
+            external: false,
         },
     )]);
     let visual = shape_visual(
@@ -1728,6 +1708,82 @@ fn blip_fill_shape_never_falls_back_to_style_fill_ref() {
     assert_eq!(visual.fill_color.as_deref(), Some("none"));
     assert!(visual.fill_gradient.is_none());
     assert_eq!(visual.opacity, Some(0.25));
+}
+
+fn unit_anchor() -> DrawingAnchor {
+    DrawingAnchor {
+        from_row: 0,
+        from_column: 0,
+        from_row_offset: 0,
+        from_column_offset: 0,
+        to_row: 1,
+        to_column: 1,
+        to_row_offset: 0,
+        to_column_offset: 0,
+        explicit_to: true,
+        edit_as: None,
+    }
+}
+
+fn shape_paint(sp_body: &str) -> (Option<String>, Option<String>) {
+    let xml = format!(
+        r#"<xdr:wsDr {XDR}><xdr:sp><xdr:nvSpPr><xdr:cNvPr id="2" name="s"/></xdr:nvSpPr>{sp_body}</xdr:sp></xdr:wsDr>"#
+    );
+    let document = Document::parse(&xml).unwrap();
+    let shape = document
+        .descendants()
+        .find(|node| node.has_tag_name("sp"))
+        .unwrap();
+    let visual = shape_visual(
+        shape,
+        unit_anchor(),
+        "visual-1".into(),
+        "sheet1",
+        None,
+        &theme_colors(),
+        "xl/drawings/drawing1.xml",
+        &HashMap::new(),
+        None,
+    );
+    (visual.fill_color, visual.line_color)
+}
+
+/// A shape with no spPr fill/line and no xdr:style is unfilled and unlined
+/// in Excel; it must not pick up a default tint or outline.
+#[test]
+fn shape_without_fill_or_style_is_transparent() {
+    let (fill, line) = shape_paint(
+        r#"<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="10" cy="10"/></a:xfrm><a:prstGeom prst="rect"/></xdr:spPr>"#,
+    );
+    assert_eq!(fill.as_deref(), Some("none"));
+    assert_eq!(line.as_deref(), Some("none"));
+}
+
+/// fillRef / lnRef idx 0 reference the theme's "no fill" slot; the schemeClr
+/// child is a placeholder, not a paint.
+#[test]
+fn style_ref_idx_zero_means_no_fill() {
+    let (fill, line) = shape_paint(
+        r#"<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="10" cy="10"/></a:xfrm><a:prstGeom prst="rect"/></xdr:spPr>
+           <xdr:style><a:lnRef idx="0"><a:schemeClr val="accent1"/></a:lnRef><a:fillRef idx="0"><a:schemeClr val="accent1"/></a:fillRef></xdr:style>"#,
+    );
+    assert_eq!(fill.as_deref(), Some("none"));
+    assert_eq!(line.as_deref(), Some("none"));
+    let (fill, line) = shape_paint(
+        r#"<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="10" cy="10"/></a:xfrm><a:prstGeom prst="rect"/></xdr:spPr>
+           <xdr:style><a:lnRef idx="2"><a:schemeClr val="accent1"/></a:lnRef><a:fillRef idx="1"><a:schemeClr val="accent1"/></a:fillRef></xdr:style>"#,
+    );
+    assert_eq!(fill.as_deref(), Some("#042233"));
+    assert_eq!(line.as_deref(), Some("#042233"));
+}
+
+/// A pattFill shape reads as the blend of its two colors, like chart areas.
+#[test]
+fn shape_pattern_fill_blends_its_colors() {
+    let (fill, _) = shape_paint(
+        r#"<xdr:spPr><a:prstGeom prst="rect"/><a:pattFill prst="pct50"><a:fgClr><a:srgbClr val="000000"/></a:fgClr><a:bgClr><a:srgbClr val="FFFFFF"/></a:bgClr></a:pattFill></xdr:spPr>"#,
+    );
+    assert!(fill.is_some_and(|c| c != "none"));
 }
 
 /// Producers may bake a wrong rgb cache next to a theme reference
@@ -2062,38 +2118,161 @@ fn axis_text_sizes_colors_and_display_units_are_read() {
 }
 
 #[test]
-fn chart_data_table_flags_are_read() {
-    let bytes = include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../../fixtures/sheets/21-charts-combo-chartsheet.xlsx"
-    ));
-    let mut archive = ZipArchive::new(File::new(std::sync::Arc::from(bytes.as_slice()))).unwrap();
-    let xml = read_xml(&mut archive, "xl/charts/chart3.xml").unwrap();
-    let parse = |input: &str| {
-        serde_json::to_value(chart_metadata(
-            &Document::parse(input).unwrap(),
-            &ColorContext::default(),
-            &mut |_| None,
-        ))
-        .unwrap()
+fn grouped_children_read_alt_text_hyperlink_and_picture_xfrm() {
+    let xml = format!(
+        r#"<xdr:wsDr {XDR} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:grpSp>
+              <xdr:nvGrpSpPr><xdr:cNvPr id="1" name="g"/></xdr:nvGrpSpPr>
+              <xdr:grpSpPr><a:xfrm>
+                <a:off x="0" y="0"/><a:ext cx="200" cy="100"/>
+                <a:chOff x="0" y="0"/><a:chExt cx="100" cy="50"/>
+              </a:xfrm></xdr:grpSpPr>
+              <xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="P" descr="Grouped logo">
+                <a:hlinkClick r:id="rId9"/></xdr:cNvPr></xdr:nvPicPr>
+                <xdr:blipFill><a:blip r:embed="rId1"/></xdr:blipFill>
+                <xdr:spPr><a:xfrm rot="5400000" flipV="1"><a:off x="10" y="10"/><a:ext cx="40" cy="20"/></a:xfrm></xdr:spPr>
+              </xdr:pic>
+              <xdr:sp><xdr:nvSpPr><xdr:cNvPr id="3" name="S" descr="Grouped box"/></xdr:nvSpPr>
+                <xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="10" cy="10"/></a:xfrm>
+                <a:prstGeom prst="rect"/></xdr:spPr></xdr:sp>
+            </xdr:grpSp></xdr:wsDr>"#
+    );
+    let document = Document::parse(&xml).unwrap();
+    let group = document
+        .descendants()
+        .find(|node| node.has_tag_name("grpSp"))
+        .unwrap();
+    let mut relationships = HashMap::new();
+    relationships.insert(
+        "rId1".to_owned(),
+        Relationship {
+            target: "../media/image1.png".to_owned(),
+            relationship_type: "image".to_owned(),
+            external: false,
+        },
+    );
+    relationships.insert(
+        "rId9".to_owned(),
+        Relationship {
+            target: "https://example.com".to_owned(),
+            relationship_type: "hyperlink".to_owned(),
+            external: false,
+        },
+    );
+    let anchor = DrawingAnchor {
+        from_row: 0,
+        from_column: 0,
+        from_row_offset: 0,
+        from_column_offset: 0,
+        to_row: 0,
+        to_column: 0,
+        to_row_offset: 0,
+        to_column_offset: 0,
+        explicit_to: false,
+        edit_as: None,
     };
-    let chart = parse(&xml);
-    assert_eq!(
-        chart["dataTable"],
-        serde_json::json!({ "horzBorder": true, "vertBorder": true, "outline": true, "keys": true })
+    let mut visuals = Vec::new();
+    let mut counter = 0;
+    expand_group(
+        group,
+        &anchor,
+        (0.0, 0.0, 200.0, 100.0),
+        "visual-1",
+        &mut counter,
+        "sheet1",
+        &ColorContext::default(),
+        "xl/drawings/drawing1.xml",
+        &relationships,
+        &mut visuals,
+        0,
+    )
+    .unwrap();
+    assert_eq!(visuals.len(), 2);
+    let picture = &visuals[0];
+    assert_eq!(picture.kind, "image");
+    assert_eq!(picture.alt_text.as_deref(), Some("Grouped logo"));
+    assert_eq!(picture.hyperlink.as_deref(), Some("https://example.com"));
+    assert_eq!(picture.rotation, Some(90.0));
+    assert!(picture.flip_v && !picture.flip_h);
+    // Child ext 40x20 in a 2x child space scales to the group's EMU.
+    assert_eq!(picture.frame_width, Some(80.0));
+    assert_eq!(picture.frame_height, Some(40.0));
+    assert!(picture.edit_as.is_none());
+    assert_eq!(visuals[1].alt_text.as_deref(), Some("Grouped box"));
+}
+
+#[test]
+fn anchor_properties_read_edit_as_alt_text_hyperlink_and_picture_xfrm() {
+    let xml = format!(
+        r#"<xdr:wsDr {XDR} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+          <xdr:twoCellAnchor editAs="oneCell">
+            <xdr:pic><xdr:nvPicPr><xdr:cNvPr id="3" name="Picture 1" descr="A logo">
+              <a:hlinkClick r:id="rId9"/></xdr:cNvPr></xdr:nvPicPr>
+              <xdr:spPr><a:xfrm rot="5400000" flipH="1"><a:off x="0" y="0"/><a:ext cx="914400" cy="457200"/></a:xfrm></xdr:spPr>
+            </xdr:pic>
+          </xdr:twoCellAnchor>
+          <xdr:oneCellAnchor><xdr:sp><xdr:nvSpPr><xdr:cNvPr id="4" name="S"/></xdr:nvSpPr></xdr:sp></xdr:oneCellAnchor>
+        </xdr:wsDr>"#
     );
-    let partial = parse(
-        &xml.replace(
-            r#"<c:showVertBorder val="1"/>"#,
-            r#"<c:showVertBorder val="0"/>"#,
-        )
-        .replace(r#"<c:showKeys val="1"/>"#, ""),
+    let document = Document::parse(&xml).unwrap();
+    let anchors: Vec<Node<'_, '_>> = document
+        .descendants()
+        .filter(|node| node.has_tag_name("twoCellAnchor") || node.has_tag_name("oneCellAnchor"))
+        .collect();
+    let mut relationships = HashMap::new();
+    relationships.insert(
+        "rId9".to_owned(),
+        Relationship {
+            target: "https://example.com".to_owned(),
+            relationship_type: "hyperlink".to_owned(),
+            external: false,
+        },
     );
-    assert_eq!(partial["dataTable"]["vertBorder"], false);
-    assert_eq!(partial["dataTable"]["keys"], false);
-    let none = parse(&xml.replace(
-        r#"<c:dTable><c:showHorzBorder val="1"/><c:showVertBorder val="1"/><c:showOutline val="1"/><c:showKeys val="1"/></c:dTable>"#,
-        "",
-    ));
-    assert!(none.get("dataTable").is_none());
+    let mut picture = text_box_visual("");
+    picture.kind = "image".into();
+    apply_anchor_properties(&mut picture, anchors[0], &relationships);
+    assert_eq!(picture.edit_as.as_deref(), Some("oneCell"));
+    assert_eq!(picture.alt_text.as_deref(), Some("A logo"));
+    assert_eq!(picture.hyperlink.as_deref(), Some("https://example.com"));
+    assert_eq!(picture.rotation, Some(90.0));
+    assert!(picture.flip_h && !picture.flip_v);
+    assert_eq!(picture.frame_width, Some(914_400.0));
+    assert_eq!(picture.frame_height, Some(457_200.0));
+
+    let mut shape = text_box_visual("");
+    apply_anchor_properties(&mut shape, anchors[1], &relationships);
+    assert!(shape.edit_as.is_none() && shape.alt_text.is_none() && shape.hyperlink.is_none());
+}
+
+/// A font's <u val> carries the variant through (genoffice#2912): double and the
+/// accounting forms ride underline_style; a bare <u/> and "single" stay None.
+/// A foreign writer's token stays underlined but degrades to plain single —
+/// passing it through would fail the preload's style validation and reject
+/// the whole file.
+#[test]
+fn parse_font_underline_keeps_its_variant() {
+    let colors = ColorContext::default();
+    let parse = |body: &str| {
+        let xml = format!(
+            r#"<x xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><font>{body}</font></x>"#
+        );
+        let doc = Document::parse(&xml).unwrap();
+        let font = doc.root_element().children().next().unwrap();
+        parse_font(font, &colors)
+    };
+    let double = parse(r#"<u val="double"/>"#);
+    assert!(double.underline);
+    assert_eq!(double.underline_style.as_deref(), Some("double"));
+    let accounting = parse(r#"<u val="doubleAccounting"/>"#);
+    assert_eq!(accounting.underline_style.as_deref(), Some("doubleAccounting"));
+    let single = parse("<u/>");
+    assert!(single.underline);
+    assert_eq!(single.underline_style, None);
+    let named_single = parse(r#"<u val="single"/>"#);
+    assert_eq!(named_single.underline_style, None);
+    let off = parse(r#"<u val="none"/>"#);
+    assert!(!off.underline);
+    assert_eq!(off.underline_style, None);
+    let foreign = parse(r#"<u val="wavy"/>"#);
+    assert!(foreign.underline);
+    assert_eq!(foreign.underline_style, None);
 }

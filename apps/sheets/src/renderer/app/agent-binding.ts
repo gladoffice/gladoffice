@@ -52,6 +52,7 @@ export function registerSheetsAgent(deps: SheetsAgentDeps): (() => void) | undef
   agentBinding.register(async () => {
     const { createSheetsAgentSurface, createSheetsSkillDeps } = await import('../ai/app-agent')
     return createSheetsAgentSurface({
+      edits: agentBinding.edits,
       // merge_attached_workbooks: dock attachments open as merge sources.
       ...(openWorkbookFiles
         ? { openForMerge: (files) => openWorkbookFiles.call(window.desktopApi, files) }

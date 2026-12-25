@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "L’export crée un nouveau paquet depuis les diapositives : les formes des masques et dispositions deviennent des formes ordinaires sur chaque diapositive."
+      "text": "Vos modifications sont écrites sur le contenu du PPSX lui-même : ses masques et dispositions restent tels quels."
     },
     {
-      "text": "Une forme contenant du texte devient un groupe composé d’une forme et d’une zone de texte."
+      "text": "Les objets que l’éditeur ne sait pas encore modifier, comme les objets incorporés, passent inchangés dans le PPTX."
     },
     {
       "text": "Les éléments impossibles à exporter sont comptés dans un avis, par exemple « 3 éléments n’ont pas pu être exportés vers PowerPoint »."

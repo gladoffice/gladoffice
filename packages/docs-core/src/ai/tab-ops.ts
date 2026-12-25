@@ -2,6 +2,7 @@
 import type { TabStop } from '@gladoffice/docx-engine'
 import type { Op, OpResult, RunEnv } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
+import { blockNumber } from './block-numbers'
 import { validateShape } from './ops/validate'
 import { changedAttrs, matchTarget, paragraphsIn, scopedRange, targetOf } from './ops/targets'
 import { parseTwips } from './lengths'
@@ -115,7 +116,7 @@ function runSetTabStops(op: Op, env: RunEnv): OpResult {
         const pos = positionOf(raw)!
         if (!edited.some((s) => near(s, pos)))
           throw new Error(
-            `${op.op}: no tab stop at ${pos} twips in block ${b.index}; its stops: ${describe(edited)}`,
+            `${op.op}: no tab stop at ${pos} twips in block ${blockNumber(tr.doc, b.index)}; its stops: ${describe(edited)}`,
           )
         edited = edited.filter((s) => !near(s, pos))
       }

@@ -8,8 +8,6 @@ describe('localizeSaveError', () => {
   it('maps user-reachable gateway errors to localized messages', () => {
     const localized = [
       'Charts or tables on "Sheet1" cannot shift here.',
-      'This sheet has extended (x14) data validation — editing its rules is not supported yet.',
-      'Multi-select list rules are Univer-only and cannot be saved to xlsx — delete the rule before saving.',
       'A new pivot cannot be saved together with sheet management changes — save the pivot first.',
       'A new pivot cannot be saved together with row/column changes on its sheets — save the pivot first.',
       'A new table cannot be saved together with row/column changes on its sheet — save the table first.',

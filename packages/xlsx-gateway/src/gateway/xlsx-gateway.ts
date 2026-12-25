@@ -125,14 +125,15 @@ import {
   DefinedNameError,
   type DefinedNamesState,
 } from './xlsx-defined-names'
-import { applyDvRules, type DvCellArea, type DvWireRule } from './xlsx-dv'
+import { applyDvRules, repairLists, type DvCellArea, type DvWireRule } from './xlsx-dv'
+import { sharedStringTexts } from '../glad/shared-strings'
 import { keepFileFormats } from '../glad/file-formats'
-import { unreadRules } from '../glad/unread-parts'
 import { joinLongTexts } from '../glad/excel-limits'
 import { sparklinesOfCopy } from '../glad/sheet-copy'
 import { moveCells } from '../glad/move-cells'
 import { moveSheetNotes } from '../glad/move-notes'
 import { dropUnnamedPeople } from '../glad/threads'
+import { dropDeleted } from '../glad/drop-deleted'
 import { applyPageSetupState, applyPrintAreas, type SheetPageSetupState } from './xlsx-page-setup'
 import {
   applyProtectedRanges,
@@ -217,7 +218,7 @@ import {
   tablesOnSheet,
   worksheetPartPaths,
 } from '../glad/save-parts'
-import { isCellMove, runsOf, sheetsOf } from '../glad/sheet-positions'
+import { isCellMove, isLineMove, runsOf, sheetsOf } from '../glad/sheet-positions'
 import { applySheetRenames, assertDistinctSheetNames, forgetSheets } from '../glad/sheet-renames'
 import { workbookParts } from '../glad/workbook-parts'
 import { sheetOrder, writesValues } from '../glad/writes-values'
@@ -426,6 +427,14 @@ class PackageEditor {
     this.overlay.set(path, content)
   }
 
+  /// GladOffice: the package as it is now, which later edits do not change
+  copy(): PackageEditor {
+    const copy = new PackageEditor(this.source, this.strict)
+    for (const [path, text] of this.overlay) copy.overlay.set(path, text)
+    for (const path of this.addedPaths) copy.addedPaths.add(path)
+    return copy
+  }
+
   add(path: string, content: string): void {
     this.addedPaths.add(path)
     this.overlay.set(path, content)
@@ -455,9 +464,8 @@ class PackageEditor {
   async containsText(path: string, needle: string): Promise<boolean> {
     const pending = this.overlay.get(path)
     if (pending !== undefined) return pending.toLowerCase().includes(needle.toLowerCase())
-    if (!this.source.containsText) {
-      throw new Error(`Cannot scan ${path} for references.`)
-    }
+    // GladOffice: a source that holds the parts in memory has no scan of its own
+    if (!this.source.containsText) return (await this.source.readText(path)).includes(needle)
     return this.source.containsText(path, needle)
   }
 
@@ -1191,9 +1199,9 @@ export async function planCellEditsToXlsx(
     const pivotSheets = new Set(
       pivotAdditions.flatMap((pivot) => [pivot.sheetName, pivot.sourceSheetName]),
     )
-    // sizes, merges, hiding and outlines move no cell
-    const moves = (op: StructuralOp) => /^(insert|remove|move)-(rows|cols)$/.test(op.kind)
-    if (structuralOps.some((sheet) => pivotSheets.has(sheet.sheetName) && sheet.ops.some(moves))) {
+    if (
+      structuralOps.some((sheet) => pivotSheets.has(sheet.sheetName) && sheet.ops.some(isLineMove))
+    ) {
       throw new Error(
         'A new pivot cannot be saved together with row/column changes on its ' +
           'sheets — save the pivot first.',
@@ -1214,8 +1222,9 @@ export async function planCellEditsToXlsx(
   // further structural work, so this is a defensive fail-closed check.
   if (tableAdditions.length > 0) {
     const tableSheets = new Set(tableAdditions.map((table) => table.sheetName))
-    const shifts = (op: StructuralOp) => !isCellMove(op)
-    if (structuralOps.some((sheet) => sheet.ops.some(shifts) && tableSheets.has(sheet.sheetName))) {
+    if (
+      structuralOps.some((sheet) => sheet.ops.some(isLineMove) && tableSheets.has(sheet.sheetName))
+    ) {
       throw new Error(
         'A new table cannot be saved together with row/column changes on its ' +
           'sheet — save the table first.',
@@ -1276,6 +1285,13 @@ export async function planCellEditsToXlsx(
   const { workbook: workbookEntry } = await savedParts(pkg)
   if (workbookEntry !== 'xl/workbook.xml')
     throw new NonCanonicalPart(workbookEntry, 'a workbook stored away from xl/workbook.xml')
+  // GladOffice: on every sheet, before one is renamed or copied; only one the scan finds is read
+  for (const path of await worksheetPartPaths(pkg)) {
+    if (!(await pkg.has(path)) || !(await pkg.canPatch(path))) continue
+    if (!(await pkg.containsText(path, '"[""'))) continue
+    pkg.write(path, repairLists(await pkg.readText(path)))
+    touchedEntries.add(path)
+  }
 
   // Phase 1: the renames alone, on the file as it was opened. Everything below (phase 2)
   // reads final names, names sheets by final names, and never renames again.
@@ -1315,12 +1331,21 @@ export async function planCellEditsToXlsx(
       sourceSheetName,
       addition.name,
       touchedEntries,
+      tableAdditions,
     )
     if (parts.droppedPrinterSettings) cloneXml = stripPageSetupRelIds(cloneXml)
     cloneXml = renameTablesInWorksheet(cloneXml, parts.tableNames)
     cloneXml = sparklinesOfCopy(cloneXml, sourceSheetName, addition.name)
     if (parts.relsXml !== null) pkg.add(relsPathFor(addition.path), parts.relsXml)
     pkg.write(addition.path, cloneXml)
+  }
+  // GladOffice: a copied sheet's parts are compared with the copy before any edit, not with nothing
+  const copied = sheetPlan?.additions.some((one) => one.sourceSheetName) ? pkg.copy() : undefined
+  if (copied) {
+    const xml = await pkg.readText('xl/workbook.xml')
+    const order = [...parseSheetElements(xml), ...additions].map(({ name }) => name)
+    const plan = { ...sheetPlan!, removals: [], hiddenChanges: [], order }
+    copied.write('xl/workbook.xml', applySheetPlanToWorkbookXml(xml, plan, additions))
   }
   const passing = sheetPlan?.passing ?? []
   const passingPaths = newSheetPaths(await pkg.paths(), passing.length)
@@ -1735,11 +1760,7 @@ export async function planCellEditsToXlsx(
     if (worksheetXml === undefined) continue
     worksheetXmls.set(
       state.sheetName,
-      applyDvRules(
-        worksheetXml,
-        state.rules,
-        unreadRules(worksheetXml, { append: state.append, remove: state.remove }),
-      ),
+      applyDvRules(worksheetXml, state.rules, { append: state.append, remove: state.remove }),
     )
   }
 
@@ -2137,6 +2158,7 @@ export async function planCellEditsToXlsx(
   }
 
   await dropUnnamedPeople(pkg, touchedEntries)
+  await dropDeleted(pkg, copied ?? source, pivotCacheRefreshPaths, structuralOps, touchedEntries)
   await pkg.assertNoCaseCollisions()
   return pkg.toPlan(touchedEntries)
 }
@@ -3636,11 +3658,7 @@ export async function readSharedStrings(source: EntrySource): Promise<readonly s
 }
 
 export function parseSharedStringsXml(xml: string): string[] {
-  return [...xml.matchAll(/<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g)].map((itemMatch) =>
-    [...(itemMatch[1] ?? '').matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)]
-      .map((textMatch) => decodeCellText(textMatch[1] ?? ''))
-      .join(''),
-  )
+  return sharedStringTexts(xml, decodeCellText)
 }
 
 /** Cell addresses outside the Excel grid cannot exist in a valid file; skip them. Exported for tests. */

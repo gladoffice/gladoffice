@@ -101,7 +101,8 @@ export const addFilesActions = {
     const pieces = await prepare(entries, options);
     if (!pieces) return false;
     const at = insertIndex(position, documentStore.getState().pages.length);
-    return runNamedOp('insert', [pieces, at]);
+    const names = entries.map((entry) => (entry.type === 'file' ? entry.name : 'blank pages'));
+    return runNamedOp('insert', [pieces, at], names.join(', '));
   },
 
   /** Files dropped between thumbnails: inserted there at once, with the default options. */

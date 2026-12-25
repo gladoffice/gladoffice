@@ -7,10 +7,14 @@ import { readF32, withAlloc, writeI32 } from './memory';
 import { FULL, writeDocument } from './write';
 import { assertCopyAllowed, isEncrypted } from './security';
 import { ANNOT } from './annots';
+import { bookmarksOfPages, readBookmarks, writeBookmarks, type Bookmark } from './bookmarks';
 import { allFields, flattenForms, readFields } from './forms';
 import { countSignatures } from '../sign/verify';
 import type { CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
+import { finishOutline } from '../pdfdoc/outline';
+import { copyLabels, keepLabels, labelNames, withLabels } from '../pdfdoc/page-labels';
+import { mendLinks } from './links';
 
 interface Box {
   left: number;
@@ -34,6 +38,7 @@ export function insertBlankPage(
   if (index < 0 || index > doc.pageCount) {
     throw new PdfError('INVALID_ARGUMENT', `Insert index ${index} out of range`);
   }
+  keepLabels(doc);
   doc.releaseAllPages();
   const page = doc.m.FPDFPage_New(doc.handle, index, size.width, size.height);
   if (!page) throw new PdfError('INTERNAL', 'FPDFPage_New failed');
@@ -60,6 +65,7 @@ export function deletePages(doc: PdfDocument, indices: number[]): void {
       m.FPDFPage_CloseAnnot(annot);
     }
   doc.dropWidgets(widgets);
+  keepLabels(doc);
   doc.releaseAllPages();
   for (const i of unique) m.FPDFPage_Delete(doc.handle, i);
   doc.scrub.deleted = true;
@@ -93,13 +99,16 @@ export function importPages(
       throw new PdfError('INVALID_ARGUMENT', `Source page ${i} out of range`);
   }
   if (list.length === 0) return 0;
+  const labelCopies = copyLabels(doc, src, list);
   doc.releaseAllPages();
   const ok = withAlloc(doc.m, list.length * 4, (ptr) => {
     list.forEach((v, k) => writeI32(doc.m, ptr + k * 4, v));
     return doc.m.FPDF_ImportPagesByIndex(doc.handle, src.handle, ptr, list.length, insertIndex);
   });
   if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
+  labelCopies(insertIndex);
   doc.invalidatePageInfo();
+  if (src !== doc) mendLinks(doc, src, list, insertIndex);
   return list.length;
 }
 
@@ -119,8 +128,9 @@ export async function importFilePages(
   let kept = false;
   try {
     assertCopyAllowed(src);
-    // a signed file only grows by a revision, which cannot take fields in: their answers stay as text
-    if (hasForm(src) && countSignatures(doc)) await flattenForms(src);
+    // a signed file grows by a revision, which cannot take fields in, and an encrypted one is not
+    // read for it: the answers stay as text
+    if (hasForm(src) && (countSignatures(doc) || isEncrypted(doc))) await flattenForms(src);
     const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
     const count = importPages(doc, src, insertIndex, list);
     const m = doc.m;
@@ -212,16 +222,17 @@ export async function extractPages(doc: PdfDocument, indices: number[]): Promise
   return (await extractPageRanges(doc, [indices]))[0]!;
 }
 
-/** One new document per list of pages; their form fields come along (pdf-page-tools.md). */
+/** One new document per list of pages, with their form fields and bookmarks (pdf-page-tools.md). */
 export async function extractPageRanges(
   doc: PdfDocument,
   ranges: number[][],
 ): Promise<Uint8Array[]> {
   let parsed: CanonicalPdf | undefined;
   const source = () => (parsed ??= doc.readForCopy());
+  const bookmarks = readBookmarks(doc);
   const out: Uint8Array[] = [];
   for (const indices of ranges) {
-    const { bytes, pages } = copyPages(doc, indices);
+    const { bytes, pages } = copyPages(doc, indices, bookmarks);
     const form = hasForm(doc) && indices.some((i) => readFields(doc, i).length);
     out.push(form ? withCopiedFields(bytes, [{ source, pages }]) : bytes);
   }
@@ -230,26 +241,26 @@ export async function extractPageRanges(
 
 const hasForm = (doc: PdfDocument) => doc.m.FPDF_GetFormType(doc.handle) !== 0;
 
-function copyPages(doc: PdfDocument, indices: number[]) {
+function copyPages(doc: PdfDocument, indices: number[], bookmarks: Bookmark[]) {
   for (const i of indices) assertIndex(doc, i);
   if (indices.length === 0) throw new PdfError('INVALID_ARGUMENT', 'No pages selected');
   const m = doc.m;
-  const out = m.FPDF_CreateNewDocument();
-  if (!out) throw new PdfError('INTERNAL', 'FPDF_CreateNewDocument failed');
+  const out = PdfDocument.empty(m);
   try {
-    const ok = withAlloc(m, indices.length * 4, (ptr) => {
-      indices.forEach((v, k) => writeI32(m, ptr + k * 4, v));
-      return m.FPDF_ImportPagesByIndex(out, doc.handle, ptr, indices.length, 0);
-    });
-    if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
-    m.FPDF_CopyViewerPreferences(out, doc.handle);
+    importPages(out, doc, 0, indices);
+    m.FPDF_CopyViewerPreferences(out.handle, doc.handle);
     const pages = indices.map((i, k): [number, number] => [
       m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, i),
-      m.EPDFDoc_GetPageObjectNumberByIndex(out, k),
+      m.EPDFDoc_GetPageObjectNumberByIndex(out.handle, k),
     ]);
-    return { bytes: saveHandle(doc, out), pages };
+    const kept = bookmarksOfPages(bookmarks, indices);
+    if (kept.length) writeBookmarks(out, kept);
+    let bytes = saveHandle(doc, out.handle);
+    if (kept.length) bytes = finishOutline(bytes, []);
+    if (out.pageLabels?.used) bytes = withLabels(bytes, labelNames(out), []);
+    return { bytes, pages };
   } finally {
-    m.FPDF_CloseDocument(out);
+    out.dispose();
   }
 }
 

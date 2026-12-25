@@ -524,6 +524,25 @@ describe('protectWorkbook and setAllowEditRanges', () => {
     expect(result.output).toContain('password')
   })
 
+  it('nothing opens cells of a sheet protected with a password, and other formats go through', async () => {
+    const f = fixture()
+    f.state.sheetProtections.set('data', { protected: true, hasPassword: true })
+    f.state.sheetProtectedRanges.set('data', [])
+    await f.begin()
+    const format = { op: 'formatRange', sheetId: 'data', range: 'A1' }
+    for (const op of [
+      { ...format, format: { locked: false } },
+      { op: 'setAllowEditRanges', sheetId: 'data', ranges: [{ name: 'Inputs', range: 'B2:C9' }] },
+    ]) {
+      const result = value(await f.execute(run([op])))
+      expect(result.isError).toBe(true)
+      expect(result.output).toContain('protected with a password')
+    }
+    expect(f.state.sheetProtectedRanges.get('data')).toEqual([])
+    const bold = value(await f.execute(run([{ ...format, format: { bold: true, locked: true } }])))
+    expect(bold.isError).not.toBe(true)
+  })
+
   it('setAllowEditRanges replaces the sheet ranges the save writes', async () => {
     const f = fixture()
     f.state.sheetProtectedRanges.set('data', [{ name: 'Old', sqref: 'A1', hasPassword: false }])
@@ -918,7 +937,7 @@ describe('editPivot', () => {
     expect(total.getRange('E2').getValue()).toBe(4)
     expect(total.getRange('D5').getValue()).toBe('Grand Total')
     expect(f.state.editJournal.pivotCacheRefresh.has(CACHE)).toBe(true)
-    expect(f.state.editJournal.pivotRefreshUpdates.get(CACHE)).toMatchObject({
+    expect(f.state.editJournal.pivotRefreshUpdates.get(PIVOT)).toMatchObject({
       sheetId: 'total',
       newOutputRef: 'D1:E5',
     })
@@ -928,7 +947,7 @@ describe('editPivot', () => {
     expect(total.getRange('D2').getValue()).toBe('East')
     expect(total.getRange('D5').getValue()).toBeFalsy()
     expect(f.state.editJournal.pivotCacheRefresh.has(CACHE)).toBe(false)
-    expect(f.state.editJournal.pivotRefreshUpdates.has(CACHE)).toBe(false)
+    expect(f.state.editJournal.pivotRefreshUpdates.has(PIVOT)).toBe(false)
     expect(f.state.pivotDefinitions.has(PIVOT)).toBe(true)
     expect(meta.outputRef).toBe('D1:E4')
   })

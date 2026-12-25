@@ -161,7 +161,7 @@ function __number(v, decimalComma) {
   var s = m[0].replace(/[\s'\u2019](?=\d{3}(?!\d))/g, '');
   var comma = s.lastIndexOf(',');
   var thousands = s.indexOf(',') < comma || (!decimalComma && /^[1-9]\d{0,2},\d{3}$/.test(s));
-  if (/^\d{1,3}(\.\d{3}){2,}$/.test(s)) s = s.replace(/\./g, '');
+  if (/^\d{1,3}(\.\d{3}){2,}$/.test(s) || (comma < 0 && /^,[-\u2212\u2013]/.test(after))) s = s.replace(/\./g, '');
   else if (comma < s.lastIndexOf('.') || thousands) s = s.replace(/,/g, '');
   else if (comma >= 0) s = s.replace(/\./g, '').replace(',', '.');
   // hyphen, minus sign or en dash; the one of 50,- stands for no cents

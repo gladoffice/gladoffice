@@ -51,7 +51,7 @@
     },
     {
       "q": "Posso scegliere il punto e virgola come delimitatore?",
-      "a": "No, Esporta CSV usa sempre virgole. File › Esporta TSV… scrive invece tabulazioni."
+      "a": "Sì, con Impostazioni › Regione: una Regione con virgola decimale, come Germania o Francia, produce punti e virgola. File › Esporta TSV… scrive invece tabulazioni."
     }
   ],
   "related": [

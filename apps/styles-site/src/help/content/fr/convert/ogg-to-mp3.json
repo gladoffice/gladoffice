@@ -34,7 +34,7 @@
       "text": "Le son est décodé puis réencodé en MP3 au débit choisi : c’est une seconde compression avec perte."
     },
     {
-      "text": "Les commentaires Vorbis, comme titre et artiste, ne sont pas copiés dans le MP3."
+      "text": "Le titre, l’artiste et l’album des commentaires Vorbis sont copiés dans le MP3 ; une pochette ne l’est pas."
     },
     {
       "text": "Un fichier mono devient un MP3 stéréo ; un fichier de plus de deux canaux ne garde que les deux premiers."

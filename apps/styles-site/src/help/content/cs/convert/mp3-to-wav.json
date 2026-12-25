@@ -40,7 +40,7 @@
       "text": "Detaily odstraněné kodérem MP3 se nevrátí: WAV zní stejně jako MP3."
     },
     {
-      "text": "Tag ID3 s názvem, interpretem a obrázkem obalu se do WAV nekopíruje."
+      "text": "Název, interpret a album z tagu ID3 se do WAV zkopírují; obrázek obalu ne."
     }
   ],
   "sections": [

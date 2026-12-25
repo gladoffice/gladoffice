@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Datumsangaben werden als Text gelesen und behalten ihre exakte Form."
+      "text": "Datumsangaben werden nur dann zu Datumswerten, wenn sie so geschrieben sind, wie Ihre Region in den Einstellungen sie schreibt; bei „Vereinigte Staaten“ bleiben sie Text."
     },
     {
-      "text": "Zahlen mit Dezimalkomma, etwa `3,14`, bleiben Text."
+      "text": "Zahlen mit Dezimalkomma, etwa `3,14`, bleiben Text, sofern Ihre Region sie nicht so schreibt."
     },
     {
       "text": "Zeilen nach 1.048.576 werden nicht geöffnet; die App informiert Sie darüber."

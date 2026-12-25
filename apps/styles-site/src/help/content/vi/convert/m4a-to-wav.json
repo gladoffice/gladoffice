@@ -37,7 +37,7 @@
       "text": "WAV lớn hơn nhiều: khoảng 10 MB mỗi phút stereo 44.1 kHz, 16 bit."
     },
     {
-      "text": "Tiêu đề, nghệ sĩ, ảnh bìa và chương không được sao chép."
+      "text": "Tiêu đề, nghệ sĩ và album được sao chép; ảnh bìa và chương thì không."
     },
     {
       "text": "Chi tiết AAC M4A đã bỏ không trở lại."
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Tôi có thể chuyển M4A trong Firefox không?",
-      "a": "Có. Chuyển từ M4A chỉ cần trình duyệt giải mã, điều trình duyệt hiện nay làm được với AAC. Chỉ lưu thành M4A mới cần bộ mã hóa AAC mà Firefox thiếu."
+      "a": "Có. Chuyển từ M4A chỉ cần trình duyệt giải mã, điều trình duyệt hiện nay làm được với AAC."
     }
   ],
   "related": [

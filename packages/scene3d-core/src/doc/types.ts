@@ -176,4 +176,6 @@ export interface ApplyOptions {
    * intensity, a camera's field of view) also sets a key there, in the same undo step.
    */
   autoKey?: number
+  /** runs `write`, which records the built batch as one step: a throw takes the batch back */
+  commit?(write: () => void): void
 }

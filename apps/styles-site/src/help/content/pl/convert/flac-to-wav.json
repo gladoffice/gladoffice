@@ -37,7 +37,7 @@
       "text": "WAV jest około dwa razy większy niż FLAC, często więcej."
     },
     {
-      "text": "Znaczniki i okładka nie są kopiowane do WAV."
+      "text": "Tytuł, wykonawca i album są kopiowane do WAV; okładka nie."
     },
     {
       "text": "Zapisz jako pokazuje najpierw głębię bitową odczytaną z nagłówka FLAC-a. Dla 24-bitowego FLAC-a od razu proponuje więc **Dźwięk WAV, 24 bity**."

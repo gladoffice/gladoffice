@@ -34,7 +34,7 @@
       "text": "Der Ton wird decodiert und mit der gewählten Bitrate als MP3 neu codiert. Das ist ein zweiter verlustbehafteter Schritt."
     },
     {
-      "text": "Die Vorbis-Kommentare (Titel, Interpret) werden nicht in die MP3 übernommen."
+      "text": "Titel, Interpret und Album aus den Vorbis-Kommentaren werden in die MP3 kopiert; ein Coverbild nicht."
     },
     {
       "text": "Eine Monodatei wird zu einer Stereo-MP3; bei mehr als zwei Kanälen bleiben die ersten beiden erhalten."

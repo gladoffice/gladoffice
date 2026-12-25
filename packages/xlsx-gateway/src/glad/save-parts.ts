@@ -207,18 +207,19 @@ export async function tablesOnSheet(
 
 /// A relationships part's relationships, parsed once per reader while its text is unchanged
 /// (a save reads the workbook's for every lookup, chart discovery and the removal scans).
+/// `known` is a reader that may have parsed the same text already.
 export async function relationshipsOf(
   reader: WorkbookReader,
   path: string,
+  known = reader,
 ): Promise<ParsedRelationship[]> {
   const text = await reader.readText(path)
   let byPath = parsedRelationships.get(reader)
   if (!byPath) parsedRelationships.set(reader, (byPath = new Map()))
-  const cached = byPath.get(path)
-  if (cached?.text === text) return cached.rels
-  const rels = parseRelationships(text)
-  byPath.set(path, { text, rels })
-  return rels
+  const parsed = [byPath, parsedRelationships.get(known)].map((one) => one?.get(path))
+  const entry = parsed.find((one) => one?.text === text) ?? { text, rels: parseRelationships(text) }
+  byPath.set(path, entry)
+  return entry.rels
 }
 
 /// The workbook's sheets and relationships, parsed once per reader while neither part's

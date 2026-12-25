@@ -77,6 +77,25 @@ describe('sheet apply: the trial ops', () => {
     )
   })
 
+  it('addPivot puts its report filters above the body', async () => {
+    const out = await budget()
+    const { columnField: _, ...plain } = PIVOT
+    const r = await apply(out, [{ ...plain, pageFields: [{ field: 'Month', item: '2027-01' }] }])
+    expect(r.code, r.stdout).toBe(0)
+    const range = ['--sheet', 'Summary', '--range', 'A14:B19']
+    const read = await run(['sheet', 'read', out, ...range, '--formats', '--json'])
+    expect(read.json().detail.rows).toEqual([
+      ['Month', '2027-01'],
+      [null, null],
+      ['Category', 'Sum of Actual'],
+      ['Staff', 62300],
+      ['Goods', 17150],
+      ['Grand Total', 79450],
+    ])
+    expect(read.json().detail.formats.B17).toMatchObject({ numberFormat: '#,##0' })
+    expect(await part(out, 'xl/pivotTables/pivotTable1.xml')).toContain('<location ref="A16:B19"')
+  })
+
   it('addPivot applies numFmt to every value cell', async () => {
     const out = await budget()
     expect((await apply(out, [PIVOT])).code).toBe(0)
@@ -142,11 +161,9 @@ describe('sheet apply: the trial ops', () => {
     expect(xml).toContain('sheet="Expenses"')
     expect(xml).toContain('ref="A1:C4"')
     expect(await part(out, 'xl/worksheets/sheet2.xml')).toContain(
-      "<formula1>'Cost centres'!A3:A4</formula1>",
+      "<xm:f>'Cost centres'!A3:A4</xm:f>",
     )
-    expect(await part(out, 'xl/worksheets/sheet3.xml')).toContain(
-      '<formula1>Expenses!B2:B4</formula1>',
-    )
+    expect(await part(out, 'xl/worksheets/sheet3.xml')).toContain('<xm:f>Expenses!B2:B4</xm:f>')
 
     const clash = await apply(out, [{ ...PIVOT, sheet: 'Summary', targetCell: 'H20' }])
     expect(clash.code).toBe(1)

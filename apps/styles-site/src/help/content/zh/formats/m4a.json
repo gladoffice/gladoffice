@@ -52,14 +52,14 @@
       "h2": "GladOffice写入的M4A",
       "paragraphs": [
         "音频应用写入192 kbit/s的AAC-LC，支持单声道或立体声、44.1或48 kHz；其他采样率会重新采样为48 kHz。自有MP4写入器将音轨描述放在声音之前，让文件尚未完全加载即可开始播放，并添加编辑列表以跳过编码器的起始采样。",
-        "AAC编码由浏览器的WebCodecs编码器完成。Firefox没有AAC编码器，因此不提供M4A。无法写入M4A时，保存会将已打开的M4A转换为同名WAV，原文件保持不变。"
+        "AAC编码由浏览器的WebCodecs编码器完成；在没有该编码器的浏览器（例如Firefox）中，则由GladOffice自带的编码器完成。因此当前所有浏览器都能保存M4A。"
       ]
     }
   ],
   "apps": [
     {
       "app": "audio",
-      "text": "浏览器可解码时打开M4A；浏览器可编码AAC时保存为M4A，也可保存为MP3、WAV、FLAC或Ogg Opus。"
+      "text": "浏览器可解码时打开M4A，并可保存为M4A、MP3、WAV、FLAC或Ogg Opus。"
     }
   ],
   "compare": {
@@ -86,7 +86,7 @@
   "faq": [
     {
       "q": "保存Apple Lossless M4A会怎样？",
-      "a": "如果浏览器能打开文件并编码AAC，保存会将其写回有损AAC；如果不能编码AAC，则生成同名WAV。要保持无损，请选择文件 › 另存为，再选FLAC或WAV。"
+      "a": "编辑后点击保存会打开“另存为”，因为音频应用不写入Apple Lossless。在那里选择M4A会写入有损的AAC。要让声音保持无损，请选择FLAC或WAV。"
     },
     {
       "q": "会保留封面和标签吗？",

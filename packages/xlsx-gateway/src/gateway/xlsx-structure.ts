@@ -66,8 +66,8 @@ export type StructuralOp =
       readonly start: number
       readonly end: number
       readonly size: number | null
-      /// Rows only: the size is an auto-fit result, stored as Excel stores it
-      /// (ht without customHeight) so the row stays in auto mode.
+      /// The size is an auto-fit result, stored as Excel stores it (a row's ht
+      /// without customHeight, a column's width with bestFit) so it stays automatic.
       readonly fitted?: boolean
     }
   | {
@@ -466,6 +466,7 @@ function applyColAttributeOp(
       if (op.size !== null) {
         next.set('width', String(op.size))
         next.set('customWidth', '1')
+        if (op.fitted) next.set('bestFit', '1')
       }
     } else if ('level' in op) {
       next.delete('outlineLevel')

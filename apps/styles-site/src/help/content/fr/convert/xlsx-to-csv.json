@@ -47,7 +47,7 @@
       "text": "Les formules deviennent leurs résultats ; mise en forme, cellules fusionnées, graphiques et images sont omis."
     },
     {
-      "text": "Le séparateur est toujours la virgule, et les lignes se terminent par des fins de ligne Windows (CRLF)."
+      "text": "Le séparateur est la virgule, ou le point-virgule si votre Région écrit les décimales avec une virgule, comme dans Excel. Les lignes se terminent par des fins de ligne Windows (CRLF)."
     },
     {
       "text": "Une feuille dont le texte dépasse 64 millions de caractères est trop grande pour être exportée, et l’application le signale."
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Puis-je obtenir un CSV avec des points-virgules plutôt que des virgules ?",
-      "a": "Exporter en CSV utilise toujours des virgules. Les programmes qui attendent des points-virgules permettent généralement de préciser le séparateur à l’import. Si les tabulations conviennent, utilisez plutôt Fichier › Exporter en TSV…."
+      "a": "Oui. Exporter en CSV utilise des points-virgules quand Paramètres › Région est un pays qui écrit les décimales avec une virgule, comme l’Allemagne, et des virgules sinon. Si les tabulations conviennent, utilisez plutôt Fichier › Exporter en TSV…."
     },
     {
       "q": "Pourquoi mes dates ou nombres ont-ils un autre aspect dans le CSV ?",

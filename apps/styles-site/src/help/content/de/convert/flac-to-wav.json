@@ -37,7 +37,7 @@
       "text": "WAV ist etwa doppelt so groß wie FLAC, oft größer."
     },
     {
-      "text": "Metadaten und Coverbild werden nicht ins WAV kopiert."
+      "text": "Titel, Interpret und Album werden ins WAV kopiert; das Coverbild nicht."
     },
     {
       "text": "„Speichern unter“ stellt die im FLAC-Dateikopf angegebene Bittiefe an die erste Stelle. Bei einem 24-Bit-FLAC wird daher sofort **WAV-Audio, 24 Bit** angeboten."

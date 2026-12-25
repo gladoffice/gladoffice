@@ -51,7 +51,7 @@
     },
     {
       "q": "Puis-je choisir le point-virgule comme séparateur ?",
-      "a": "Non, Exporter en CSV utilise toujours des virgules. Fichier › Exporter en TSV… écrit des tabulations."
+      "a": "Oui, avec Paramètres › Région : une Région à virgule décimale, comme l’Allemagne ou la France, donne des points-virgules. Fichier › Exporter en TSV… écrit des tabulations."
     }
   ],
   "related": [

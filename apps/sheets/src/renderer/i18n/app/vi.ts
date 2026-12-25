@@ -195,7 +195,7 @@ export const vi = {
   appOpenWorkbookFirst: 'Trước tiên hãy mở một sổ làm việc.',
   appOpenXlsxFirst: 'Trước tiên hãy mở một tệp XLSX.',
   appPivotCreated:
-    'Đã tạo PivotTable tại {cell} — sẽ ghi vào tệp khi lưu; hãy lưu để bật bộ cắt dữ liệu, dòng thời gian và làm mới.',
+    'Đã tạo PivotTable tại {cell}. Để chỉnh sửa hoặc làm mới, hoặc để thêm bộ cắt dữ liệu và dòng thời gian, hãy lưu sổ làm việc rồi mở lại.',
   appPivotCreateFailed: 'Tạo PivotTable thất bại.',
   appPutCursorInPivot: 'Đặt con trỏ vào bên trong đầu ra của PivotTable mà bạn muốn chỉnh sửa.',
   appPivotNoCacheDef: 'PivotTable này không có định nghĩa bộ nhớ đệm và không thể chỉnh sửa.',
@@ -335,6 +335,12 @@ export const vi = {
   appDvListFromRange: 'Danh sách (từ vùng {range})',
   appDvListTooLong:
     'Các lựa chọn gộp lại dài hơn {max} ký tự, Excel không mở được. Hãy nhập chúng vào các ô rồi chọn vùng đó.',
+  appDvListChoice:
+    'Trong danh sách của Excel, một lựa chọn không được chứa dấu phẩy hoặc bắt đầu bằng =. Hãy nhập các lựa chọn vào các ô rồi chọn vùng đó.',
+  appDvListLeftOut:
+    'Excel không thể chứa các lựa chọn của những danh sách thả xuống này, nên tệp đã lưu không có danh sách nào tại: {places}. Hãy nhập các lựa chọn vào các ô rồi chọn vùng đó.',
+  appDvMultipleSaved:
+    'Danh sách của Excel chỉ cho chọn một mục mỗi ô, nên những danh sách sau được lưu thành danh sách thả xuống thông thường: {places}.',
   appDvMessageTooLong:
     'Thông báo có thể chứa {max} ký tự, như trong Excel. Phần còn lại không được giữ lại.',
   appRuleBrokenRef: 'Tham chiếu bị hỏng (#REF!) — quy tắc này không bao giờ có thể áp dụng',
@@ -365,7 +371,7 @@ export const vi = {
   appPictureInserted: 'Đã chèn hình ảnh — sẽ ghi vào tệp khi lưu (⌘S).',
   appTableNeedsRows: 'Một bảng cần một hàng tiêu đề cùng ít nhất một hàng dữ liệu.',
   appTableTooWide: 'Một bảng có thể mở rộng tối đa 1.000 cột.',
-  appTableNameUsed: 'Tên bảng "{name}" đã được sử dụng trong phiên này.',
+  appTableNameUsed: 'Sổ làm việc này đã có bảng hoặc tên "{name}".',
   appTableOverlapsSession: 'Vùng chọn chồng chéo với bảng "{name}" được tạo trong phiên này.',
   appTableOverlapsFilter:
     'Vùng chọn chồng chéo với Tự động lọc của trang tính ({range}) — trước tiên hãy tắt bộ lọc; bảng có sẵn các nút lọc riêng.',
@@ -391,7 +397,7 @@ export const vi = {
     'Đầu ra PivotTable sẽ chồng chéo với một PivotTable hiện có trên trang tính đích.',
   appPivotOverlapSession:
     'Đầu ra PivotTable sẽ chồng chéo với PivotTable "{name}" được tạo trong phiên này.',
-  appPivotNameUsed: 'Tên PivotTable "{name}" đã được sử dụng trong phiên này.',
+  appPivotNameUsed: 'Sổ làm việc này đã có PivotTable tên "{name}".',
   appActiveCellFallback: 'ô hiện hoạt',
   appFormulaStartsEquals: 'Công thức phải bắt đầu bằng dấu "=".',
   appUnbalancedParens: 'Dấu ngoặc đơn không cân xứng — vui lòng hoàn tất các đối số.',
@@ -597,10 +603,6 @@ export const vi = {
   appSaveFailed: 'Không thể lưu sổ làm việc.',
   appCfRuleUnsaveable:
     'Quy tắc định dạng có điều kiện này không thể lưu vào xlsx — hãy chuyển sang loại quy tắc khác.',
-  appSaveErrX14Dv:
-    'Trang tính này có xác thực dữ liệu mở rộng (x14); chưa hỗ trợ chỉnh sửa quy tắc xác thực của nó.',
-  appSaveErrMultiSelectList:
-    'Xác thực danh sách đa lựa chọn không thể lưu vào xlsx — hãy xóa quy tắc trước khi lưu.',
   appSaveErrX14Cf: 'Vùng này có định dạng có điều kiện mở rộng (x14) và chưa thể sửa đổi.',
   appSaveErrPivotWithSheetOps:
     'PivotTable mới tạo không thể lưu cùng lúc với các thay đổi quản lý trang tính — hãy lưu PivotTable trước.',

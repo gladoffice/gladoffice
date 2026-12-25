@@ -19,7 +19,7 @@
     },
     {
       "title": "Exportez",
-      "text": "Appuyez sur **Exporter**. Une diapositive produit un `.jpg` ; toutes produisent un ZIP d’images `.jpg`."
+      "text": "Appuyez sur **Exporter**. Une diapositive produit un `.jpg` ; toutes produisent un ZIP d’images `.jpg`, sans les diapositives masquées sauf si vous cochez **Inclure les diapositives masquées**."
     }
   ],
   "kept": [

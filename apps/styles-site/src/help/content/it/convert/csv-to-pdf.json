@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Senza impostazioni di pagina il PDF è A4 verticale al 100 %, senza griglia, perché un CSV non contiene impostazioni di stampa."
+      "text": "Senza impostazioni di pagina il PDF è verticale al 100 % sulla carta della tua Regione, Letter o A4, senza griglia, perché un CSV non contiene impostazioni di stampa."
     },
     {
       "text": "Le colonne mantengono la larghezza del foglio, quindi il testo più lungo della colonna viene troncato alla successiva cella piena. Allarga queste colonne prima dell'esportazione."

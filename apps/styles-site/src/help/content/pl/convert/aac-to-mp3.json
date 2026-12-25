@@ -44,7 +44,7 @@
     {
       "h2": "Zapis pliku AAC w jego formacie",
       "paragraphs": [
-        "Aplikacja Audio nie zapisuje surowych `.aac`. Jeśli edytujesz AAC i naciśniesz Zapisz, powstanie WAV o tej samej nazwie, a oryginał pozostanie bez zmian. Aby zachować AAC, zapisz jako **Dźwięk M4A, AAC** w przeglądarce kodującej AAC."
+        "Aplikacja Audio nie zapisuje surowych `.aac`. Jeśli edytujesz AAC i naciśniesz Zapisz, powstanie WAV o tej samej nazwie, a oryginał pozostanie bez zmian. Aby zachować AAC, zapisz jako **Audio M4A, AAC**."
       ]
     }
   ],

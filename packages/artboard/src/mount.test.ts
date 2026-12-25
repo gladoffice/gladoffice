@@ -1097,7 +1097,11 @@ describe('saving and the unsaved state', () => {
   it('a deck opened from PowerPoint exports PowerPoint onto its own file, keeping what it cannot edit', async () => {
     // a chart the editor shows as a picture is still a chart in the file (pptx-mapping.md):
     // Export › PowerPoint writes through the same save onto the original as Save does
-    const save = vi.fn(async () => ({ bytes: pptxStub('onto the original'), skipped: 2 }))
+    const save = vi.fn(async () => ({
+      bytes: pptxStub('onto the original'),
+      skipped: 1,
+      workbooks: 2,
+    }))
     const toPptx = vi.fn(async () => ({ bytes: pptxStub('a new file'), skipped: 0 }))
     const ctx = context({
       toPptx,
@@ -1122,9 +1126,10 @@ describe('saving and the unsaved state', () => {
     expect(toPptx).not.toHaveBeenCalled()
     expect(pptxPayload(file.bytes)).toBe('onto the original')
     // the dialog's toast goes to whoever asked for the file
-    expect(file).toMatchObject({
-      notices: ['2 elements could not be exported to PowerPoint'],
-    })
+    expect(file.notices).toEqual([
+      '1 elements could not be exported to PowerPoint. ' +
+        'Changed charts keep only their values in Excel, without formulas or other sheets: 2',
+    ])
     handle.dispose()
   })
 
@@ -1184,7 +1189,7 @@ describe('saving and the unsaved state', () => {
     await handle.save()
     expect(lastToast()?.text).toBe(
       'PowerPoint plays 2 animation effects as others or leaves them out. ' +
-        'Changed charts saved without their Excel data: 1',
+        'Changed charts keep only their values in Excel, without formulas or other sheets: 1',
     )
     clearToast()
     await handle.save()

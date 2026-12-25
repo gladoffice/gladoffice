@@ -34,7 +34,7 @@
       "text": "Funkcje dostępne tylko w ODF, takie jak niektóre rodzaje ramek i pól, mogą zostać uproszczone, ponieważ format Word nie ma ich dokładnych odpowiedników."
     },
     {
-      "text": "Konwerter jeszcze nie wylicza elementów, których nie przeniósł."
+      "text": "Części ODT, których dokumenty Word nie mogą przechować, są pomijane, a aplikacja wymienia je przy otwieraniu pliku."
     },
     {
       "text": "Podziały wierszy i stron mogą się przesunąć, ponieważ aplikacja Dokument samodzielnie układa strony i może używać innych czcionek niż twój komputer."

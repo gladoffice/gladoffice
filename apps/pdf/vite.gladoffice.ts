@@ -51,9 +51,6 @@ export function pdfResolve(): Plugin {
       const target = posix(resolve(dirname(from), source));
       if (target === `${packages}/font-metrics/src/index`)
         return `${src}/engine/convert/browser/font-metrics.ts`;
-      // pptx-engine's index adds a Node file writer; its browser entry has the rest.
-      if (target === `${packages}/pptx-engine/src/index`)
-        return `${packages}/pptx-engine/src/browser.ts`;
       return null;
     },
     load(id) {

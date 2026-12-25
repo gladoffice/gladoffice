@@ -352,7 +352,7 @@ describe('audio editor commands', () => {
     expect(duck().getAttribute('aria-pressed')).toBe('true')
     const fields = () =>
       ui.host.querySelectorAll<HTMLInputElement>('[data-command^="track.duckingSettings."]')
-    expect(fields().length).toBe(3)
+    await vi.waitFor(() => expect(fields().length).toBe(3))
     // its settings: amount, attack and release, each an undoable change
     expect(fields()[0]!.value).toBe('12')
     fields()[0]!.value = '20'

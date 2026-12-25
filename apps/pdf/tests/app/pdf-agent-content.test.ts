@@ -113,6 +113,7 @@ it('PDF agent inserts and replaces pictures from attachments', async () => {
     { attachmentIds: ['0', '1'] },
   );
   expect(inserted).toMatchObject({ ok: true, value: { mutated: true } });
+  await agent.inspect({});
   await agent.beginRun({ runId: 'read', attachmentIds: [] });
   const [added] = await images(1);
   await agent.endRun({ runId: 'read' });
@@ -139,6 +140,7 @@ it('PDF agent inserts and replaces pictures from attachments', async () => {
   expect((await savedImages()).map((image) => image.red)).toEqual([10]);
   expect(await agent.undoRun({ runId: 'insert' })).toEqual({ ok: true, value: 'undone' });
   expect(await savedImages()).toEqual([]);
+  await agent.inspect({});
   await agent.beginRun({ runId: 'read', attachmentIds: [] });
   expect(await images(1)).toEqual([]);
 });

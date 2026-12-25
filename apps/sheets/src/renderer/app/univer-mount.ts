@@ -18,14 +18,7 @@ import { installSortOrder } from '../sort-order'
 import { drawOnChange } from '../draw-on-change'
 import { installMutationFontLoads } from '../mutation-fonts'
 import { installJournalSuppressionUndoFilter, installLoadAutoHeightGate } from '../univer-state'
-import {
-  LocaleType,
-  ThemeService,
-  IUndoRedoService,
-  InterceptorEffectEnum,
-  CellValueType,
-} from '@univerjs/core'
-import { FormulaExecutedStateType } from '@univerjs/engine-formula'
+import { LocaleType, ThemeService, InterceptorEffectEnum, CellValueType } from '@univerjs/core'
 import { UniverSheetsConditionalFormattingPreset } from '@univerjs/preset-sheets-conditional-formatting'
 import UniverPresetSheetsConditionalFormattingEnUS from '@univerjs/preset-sheets-conditional-formatting/locales/en-US'
 import {
@@ -50,7 +43,7 @@ import { greenTheme } from '@univerjs/themes'
 import { createUniver } from '../create-univer'
 import { provideFind } from '../find-loader'
 import { installCrossHighlight } from '../cross-highlight'
-import { installLineMoves } from '../line-moves'
+import { installLineMoves, refuseTablePaste } from '../line-moves'
 import { isSelectionDrag } from '../ai/selection-ask'
 import {
   GRID_CONFIG,
@@ -63,7 +56,8 @@ import { installTsvClipboardFix } from '../clipboard-tsv'
 import { installPastePrivacy } from '../paste-privacy'
 import { installRemoteImageGuard } from '../remote-image'
 import { installFilteredCopyHook } from '../filtered-copy'
-import { installFormulaSafeFormatPaste } from '../style-replay-undo'
+import { installFormulaSafeFormatPaste, installStyleReplay } from '../style-replay-undo'
+import { keepFileCriteria } from '../filter-panel'
 import { installFilterRangeOutlineSuppression } from '../filter-range-outline'
 import { installFormulaBarAutosize } from '../formula-bar-autosize'
 import { installFormulaDescriptions } from '../formula-descriptions'
@@ -110,7 +104,7 @@ import { installRtlTextDirectionFix } from '../rtl-text-fix'
 import { installRtlGridMirror } from '../rtl-grid-mirror'
 import { installMultiRowAutofit } from '../autofit-multi-row'
 import { registerExcelJumpNav } from '../excel-jump-nav'
-import { registerExcelShortcuts } from '../excel-shortcuts'
+import { registerExcelShortcuts, watchUndo } from '../excel-shortcuts'
 import { installFormatPainter } from '../format-painter'
 import { installLightCanvas } from '../light-canvas'
 import { installCopyMaterialize } from '../copy-materialize'
@@ -125,10 +119,11 @@ import {
 } from '../data-validation-marker'
 import { installNumberFormatFix } from '../numfmt-fix'
 import { installRegionTyping } from '../region-typing'
+import { installTypedWidth } from '../typed-width'
 import { installValidationDates } from '../validation-dates'
 import { provideRegionPaste } from '../region-paste-loader'
 import { cellEditRefusal } from '../sheet-edit-guard'
-import { flushPendingChartDataSync } from '../visual-edit-sync'
+import { followCalculation } from '../visual-edit-sync'
 import { hyperlinkEditAt } from '../edit-journal'
 import { getLang, t } from '../i18n/locale'
 import { lastSurvivingScreenLine, netAxisDelta, screenToFile } from '../view-transform'
@@ -139,6 +134,7 @@ import { onCalculationModeChange, watchEdits } from '../calc-options'
 import { watchEntries } from '../cell-entry'
 import { clearVisualSelection } from '../visual-state'
 import { installJournalListener, installStructuralListener } from './sheet-listeners'
+import { installTakenFormats } from '../taken-format'
 import { dateTextKind } from './date-text-kind'
 import type { UniverMountDeps } from './univer-mount-deps'
 
@@ -255,6 +251,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // must precede the first render: the filter render module registers at
   // lifecycle Rendered, and Excel draws no outline around a filtered range
   installFilterRangeOutlineSuppression(runtime)
+  keepFileCriteria(runtime.univer.__getInjector())
   // the grid stays light in a dark interface (shell.md, UI consistency)
   installLightCanvas(runtime)
   loadSnapshotIntoUniver(runtime, initialWorkbook, 'new-workbook', 'Untitled')
@@ -297,12 +294,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   }
   const offThemeChanged = window.desktopApi?.onThemeChanged?.(applyUniverDark)
   prefersDark.addEventListener('change', applyUniverDark)
-  // Undo/redo stack occupancy: the QAT buttons grey out when there is nothing to apply
-  const undoRedoService = runtime.univer.__getInjector().get(IUndoRedoService)
-  const undoRedoSub = undoRedoService.undoRedoStatus$.subscribe(
-    ({ undos, redos }: { undos: number; redos: number }) =>
-      setUniverHist({ canUndo: undos > 0, canRedo: redos > 0 }),
-  )
+  const undoRedoSub = watchUndo(runtime.univer.__getInjector(), setUniverHist)
   // Programmatic installs (viewport streaming, file loads, merges, row
   // heights, notes, CF/filter rules) run through the same undoable commands
   // as user edits; they all raise journalSuppression, so drop their undo
@@ -381,6 +373,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // see filtered-copy.ts for why the built-in hook is not enough.
   const filteredCopyDisposable = installFilteredCopyHook(runtime)
   const formatPasteDisposable = installFormulaSafeFormatPaste(runtime)
+  installStyleReplay(runtime)
   // Excel-compatible TSV plain text (TRUE/FALSE, quoted newlines).
   const tsvClipboardDisposable = installTsvClipboardFix(runtime)
   // Pasted HTML: remote pictures become links, style imports go (paste-privacy.ts).
@@ -410,11 +403,13 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   )
   const date1904 = () => lazyWorkbookRef.current?.file.date1904 === true
   const regionTypingDisposable = installRegionTyping(runtime, date1904)
+  const typedWidthDisposable = installTypedWidth(runtime, date1904)
   const validationDatesDisposable = installValidationDates(runtime, date1904)
   provideRegionPaste(runtime, date1904, setMessage)
   const errorAlignDisposable = installErrorValueAlignment(runtime)
   const removeFormulaEngine = installFormulaEngine(runtime, lazyWorkbookRef)
   const lineMovesDisposable = installLineMoves(runtime)
+  refuseTablePaste(runtime, setMessage)
   // Renaming a sheet to a case variant of itself is not a duplicate.
   const sheetRenameFixDisposable = installSheetRenameFix()
   // Arrow keys stop at the sheet edge instead of wrapping to the far side.
@@ -434,7 +429,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   installMenuInputEnter(runtime)
   // Pasting into an anchor-shaped target (rows a multiple, columns
   // narrower than the copy — or vice versa) repeats like Excel.
-  installClipboardAnchorTile(runtime)
+  installClipboardAnchorTile(runtime, lazyWorkbookRef)
   // Row-header double-click autofits every selected row, like Excel.
   const multiRowAutofitDisposable = installMultiRowAutofit(runtime)
   const formatPainterDisposable = installFormatPainter(runtime, (active, turnedOff) => {
@@ -544,6 +539,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
       chartEditRef,
       chartVectorRef,
       shapeEditRef,
+      true,
     )
     queueSparklineInstall(runtime, lazyWorkbookRef, sparklineDisposablesRef, sparklineTimerRef)
   })
@@ -645,11 +641,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
       }
     },
   )
-  const calcEndDisposable = runtime.univerAPI.getFormula().calculationEnd((executed) => {
-    if (executed === FormulaExecutedStateType.SUCCESS) {
-      flushPendingChartDataSync(visualSyncContext())
-    }
-  })
+  const calcEndDisposable = followCalculation(runtime, visualSyncContext)
   const journalDisposable = installJournalListener({
     runtime,
     editingCellRef,
@@ -671,6 +663,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     fullLoadRunning,
     chrome,
   })
+  const takenFormatsDisposable = installTakenFormats(runtime, lazyWorkbookRef, setPendingEdits)
   // The shell asks for the bytes: run the journal save and report the outcome.
   const unsubscribeCloseSave =
     window.desktopApi?.onCloseSaveRequest?.(
@@ -852,6 +845,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     functionCompletionDisposable.dispose()
     numberFormatFixDisposable.dispose()
     regionTypingDisposable.dispose()
+    typedWidthDisposable.dispose()
     validationDatesDisposable.dispose()
     errorAlignDisposable.dispose()
     removeFormulaEngine()
@@ -888,6 +882,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     calcEndDisposable.dispose()
     journalDisposable.dispose()
     structuralDisposable.dispose()
+    takenFormatsDisposable.dispose()
     selectionDisposable.dispose()
     formatEchoDisposable.dispose()
     clickDisposable.dispose()

@@ -63,7 +63,7 @@
           "text": "S WebCodecs se obraz či zvuk již uložený v kodeku cílového formátu zkopíruje bez překódování, pokud ukládaný úsek začíná na začátku videa."
         },
         {
-          "text": "Jinak MP4 dostane obraz H.264 a zvuk AAC, nebo zvuk Opus, pokud prohlížeč neumí kódovat AAC. WebM dostane obraz VP9, případně VP8, pokud nelze kódovat VP9, a zvuk Opus nebo Vorbis."
+          "text": "Jinak MP4 dostane obraz H.264 a zvuk AAC, nebo zvuk Opus, pokud AAC neumí vytvořit ani prohlížeč, ani kodér v GladOffice. WebM dostane obraz VP9, případně VP8, pokud nelze kódovat VP9, a zvuk Opus nebo Vorbis."
         },
         {
           "text": "Pokud prohlížeč neumí zakódovat zvuk žádným z kodeků cílového formátu, soubor se uloží bez zvuku a zobrazí se upozornění."

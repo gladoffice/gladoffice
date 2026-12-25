@@ -193,7 +193,7 @@ export const cs = {
   appOpenWorkbookFirst: 'Nejprve otevřete sešit.',
   appOpenXlsxFirst: 'Nejprve otevřete soubor XLSX.',
   appPivotCreated:
-    'Kontingenční tabulka vytvořena v {cell} — do souboru se zapíše při uložení; uložením zpřístupníte průřezy, časové osy a aktualizaci.',
+    'Kontingenční tabulka vytvořena v {cell}. Chcete-li ji upravit nebo aktualizovat nebo přidat průřezy a časové osy, uložte sešit a znovu ho otevřete.',
   appPivotCreateFailed: 'Kontingenční tabulku se nepodařilo vytvořit.',
   appPutCursorInPivot: 'Umístěte kurzor do výstupu kontingenční tabulky, kterou chcete upravit.',
   appPivotNoCacheDef: 'Tato kontingenční tabulka nemá definici mezipaměti a nelze ji upravit.',
@@ -342,6 +342,12 @@ export const cs = {
   appDvListFromRange: 'Seznam (z oblasti {range})',
   appDvListTooLong:
     'Možnosti mají dohromady více než {max} znaků a takový soubor Excel neotevře. Zapište je do buněk a vyberte tuto oblast.',
+  appDvListChoice:
+    'V seznamu Excelu nesmí možnost obsahovat čárku ani začínat znakem =. Zapište možnosti do buněk a vyberte tuto oblast.',
+  appDvListLeftOut:
+    'Excel neumí uložit možnosti těchto rozevíracích seznamů, takže uložený soubor je na těchto místech nemá: {places}. Zapište možnosti do buněk a vyberte tuto oblast.',
+  appDvMultipleSaved:
+    'Seznam Excelu dovoluje v buňce jen jednu možnost, proto byly tyto seznamy uloženy jako běžné rozevírací seznamy: {places}.',
   appDvMessageTooLong:
     'Zpráva může mít nejvýše {max} znaků, stejně jako v Excelu. Zbytek se nezachová.',
   appRuleBrokenRef: 'Neplatný odkaz (#REF!) — toto pravidlo se nikdy nemůže uplatnit',
@@ -372,7 +378,7 @@ export const cs = {
   appPictureInserted: 'Obrázek vložen — do souboru se zapíše při uložení (⌘S).',
   appTableNeedsRows: 'Tabulka potřebuje řádek záhlaví a alespoň jeden datový řádek.',
   appTableTooWide: 'Tabulka může mít nejvýše 1 000 sloupců.',
-  appTableNameUsed: 'Název tabulky „{name}“ už byl v této relaci použit.',
+  appTableNameUsed: 'V tomto sešitu už existuje tabulka nebo název „{name}“.',
   appTableOverlapsSession: 'Oblast se překrývá s tabulkou „{name}“ vytvořenou v této relaci.',
   appTableOverlapsFilter:
     'Oblast se překrývá s automatickým filtrem listu ({range}) — nejprve filtr vypněte; tabulka má vlastní tlačítka filtru.',
@@ -399,7 +405,7 @@ export const cs = {
     'Výstup kontingenční tabulky by se překrýval s existující kontingenční tabulkou na cílovém listu.',
   appPivotOverlapSession:
     'Výstup kontingenční tabulky by se překrýval s kontingenční tabulkou „{name}“ vytvořenou v této relaci.',
-  appPivotNameUsed: 'Název kontingenční tabulky „{name}“ už byl v této relaci použit.',
+  appPivotNameUsed: 'V tomto sešitu už existuje kontingenční tabulka „{name}“.',
   appActiveCellFallback: 'aktivní buňka',
   appFormulaStartsEquals: 'Vzorec začíná znakem „=“.',
   appUnbalancedParens: 'Nevyrovnané závorky — dokončete argumenty.',
@@ -613,10 +619,6 @@ export const cs = {
   appSaveFailed: 'Sešit nelze uložit.',
   appCfRuleUnsaveable:
     'Toto pravidlo podmíněného formátování nelze uložit do xlsx — přepněte na jiný typ pravidla.',
-  appSaveErrX14Dv:
-    'Tento list má rozšířené (x14) ověření dat; úprava jeho pravidel ověření zatím není podporována.',
-  appSaveErrMultiSelectList:
-    'Ověření seznamem s vícenásobným výběrem nelze uložit do xlsx — před uložením pravidlo odstraňte.',
   appSaveErrX14Cf: 'Tato oblast má rozšířené (x14) podmíněné formátování a zatím ji nelze měnit.',
   appSaveErrPivotWithSheetOps:
     'Nově vytvořenou kontingenční tabulku nelze uložit společně se změnami správy listů — nejprve uložte kontingenční tabulku.',

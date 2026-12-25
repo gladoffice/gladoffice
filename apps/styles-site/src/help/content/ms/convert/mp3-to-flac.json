@@ -37,7 +37,7 @@
       "text": "Perincian yang ditinggalkan oleh pengekod MP3 tidak kembali."
     },
     {
-      "text": "Tag ID3 dan kulit album tidak disalin; FLAC hanya mempunyai blok `STREAMINFO`."
+      "text": "Tajuk, artis dan album daripada tag ID3 disalin; kulit tidak."
     }
   ],
   "sections": [

@@ -177,8 +177,9 @@ test('Sheets first open stays within its Brotli budget', () => {
   )
 })
 
-test('Sheets first open excludes the function catalogue and AI surface', () => {
+test('Sheets first open excludes the function catalogue, the AI surface and opentype.js', () => {
   for (const module of [
+    'node_modules/opentype.js/dist/opentype.mjs',
     'node_modules/@univerjs/sheets-formula/lib/es/locale/en-US.js',
     'apps/sheets/src/renderer/ai/shared-agent.ts',
     'apps/sheets/src/renderer/plan-operations.ts',
@@ -249,7 +250,7 @@ test('Sheets first open excludes Find and Replace', () => {
 })
 
 test('Sheets first open excludes the reader of a paste and Text to Columns', () => {
-  for (const module of ['region-paste', 'text-to-columns', 'validation-limits']) {
+  for (const module of ['region-paste', 'text-to-columns', 'validation-limits', 'panel-numbers']) {
     const build = {
       ...report([]),
       firstOpen: { sheets: ['assets/sheets.js'] },
@@ -335,6 +336,14 @@ test("Audio's first open holds no effect Worker", () => {
     }).join(),
     /effect runner and dialog/,
   )
+  // what only the effect dialog, a track that ducks, a save or a Select needs
+  for (const chunk of ['unit-field', 'sound-tags', 'menu-select'])
+    assert.match(
+      audioEffectOpeningErrors({
+        opening: { audio: ['assets/index-ab12.js', `assets/${chunk}-Djm8EE2V.js`] },
+      }).join(),
+      new RegExp(`first open holds ${chunk}-`),
+    )
 })
 
 test("Audio's offline copy holds no 3D, artboard export or canvas, or image editor code", () => {
@@ -476,6 +485,8 @@ test('Docs first open holds none of the parts it loads on use', () => {
     'packages/docx-engine/src/metafile.ts',
     'packages/docx-engine/src/tiff.ts',
     'packages/docx-engine/src/patch.ts',
+    'packages/docx-engine/src/parse.ts',
+    'node_modules/jszip/dist/jszip.min.js',
     'apps/docs/src/web-svelte/Insert.svelte',
     'apps/docs/src/web-svelte/FontDialog.svelte',
     'apps/docs/src/web-svelte/NavigationPane.svelte',
@@ -489,7 +500,8 @@ test('Docs first open holds none of the parts it loads on use', () => {
       /Docs loads on use entered Docs first open/,
     )
   for (const module of [
-    'packages/docx-engine/src/image-decoders.ts',
+    'packages/docx-engine/src/glad/image-decoders.ts',
+    'packages/docx-engine/src/parse.ts?slice',
     'apps/docs/src/web-svelte/Find.svelte',
     'apps/docs/src/web-svelte/Ribbon.svelte',
   ])

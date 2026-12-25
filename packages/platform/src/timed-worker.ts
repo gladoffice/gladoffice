@@ -14,6 +14,7 @@
  * to load) the same function runs inline; the callers' own size checks still apply. A call
  * that moved buffers to a worker that then fails is refused: its caller has the input.
  */
+import { isStaleChunkError } from './stale-chunk'
 
 /** What the page needs of a Worker; tests pass a fake. */
 export interface WorkerLike {
@@ -124,7 +125,7 @@ export function createTimedWorker<Request, Response>(
 ): TimedWorker<Request, Response> {
   let worker: WorkerLike | null = null
   let ready = false
-  /** no worker here, or it failed to load: everything runs inline from now on */
+  /** no worker here, or it failed to load: calls run inline, until one fails there too */
   let inlineOnly = false
   let disposed = false
   let nextId = 0
@@ -171,8 +172,16 @@ export function createTimedWorker<Request, Response>(
     progress: (value) => progress?.(value),
     transfer: () => {},
   })
-  const runInline = async (request: Request, call: RunOptions): Promise<Response> =>
-    options.inline(request, context(call.progress))
+  const runInline = async (request: Request, call: RunOptions): Promise<Response> => {
+    try {
+      return await options.inline(request, context(call.progress))
+    } catch (error) {
+      // the connection may have been gone for both: a new worker asks the network again, while
+      // the page keeps an import() that failed as failed
+      inlineOnly = false
+      throw error
+    }
+  }
 
   const start = (warming = false): WorkerLike | null => {
     if (worker) return worker
@@ -204,7 +213,10 @@ export function createTimedWorker<Request, Response>(
       const entry = take(reply.id)
       if (!entry) return
       if (reply.ok) entry.resolve(reply.value)
-      else entry.reject(Object.assign(new Error(reply.message), reply.fields, { name: reply.name }))
+      else {
+        if (isStaleChunkError(reply.message) && !pending.size) stop()
+        entry.reject(Object.assign(new Error(reply.message), reply.fields, { name: reply.name }))
+      }
     }
     own.onerror = (event: ErrorEvent) => {
       event.preventDefault()

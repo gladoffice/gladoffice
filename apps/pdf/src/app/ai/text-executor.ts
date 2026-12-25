@@ -3,6 +3,7 @@ import type { AgentToolDef } from '@gladoffice/platform';
 import { redactExactTexts } from '@/engine/pdfdoc/page-tools-redaction';
 import { findTextPlaces, type Redacted } from '@/engine/pdfium/text-places';
 import { PdfError } from '@/engine/errors';
+import { onPages } from '@/app/document/edits';
 import { readDocument, runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { ensureFontsForText } from '@/engine/fonts/fallback';
@@ -169,7 +170,7 @@ export function executePdfTextOperation(
 ): Promise<boolean> {
   const { password } = documentStore.getState();
   return runBytesOp(
-    'editText',
+    `edit: ${onPages([operation.index])}`,
     (bytes) => replaceText(bytes, operation, password, guard.assertCurrent),
     guard,
   );
@@ -183,7 +184,7 @@ export async function executePdfRedaction(
   const { password } = documentStore.getState();
   let done!: Awaited<ReturnType<typeof redactExactTexts>>;
   const ok = await runBytesOp(
-    'redactApply',
+    `redact: ${onPages(operations.map((operation) => operation.index))}`,
     async (bytes) => {
       try {
         done = await redactExactTexts(bytes, operations, password, encodeJpeg);

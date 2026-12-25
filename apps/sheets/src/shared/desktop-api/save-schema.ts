@@ -16,8 +16,7 @@ import {
   workbookChartEditSchema,
   workbookVisualEditSchema,
 } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
-import { cellScalarSchema, cellAreaSchema } from './file-schema'
-import { filterColumnStateSchema } from './range-schema'
+import { cellScalarSchema, cellAreaSchema, filterColumnStateSchema } from './file-schema'
 
 export const workbookCellEditSchema = z
   .object({
@@ -131,6 +130,7 @@ export const workbookStructuralOpSchema = z.union([
       /// File units: points for rows (Excel max 409.5), character width for
       /// columns (max 255). null resets to the sheet default.
       size: z.union([z.number().positive().max(409.5), z.null()]),
+      fitted: z.literal(true).optional(),
     })
     .strict()
     .refine(inOrder, 'Invalid axis span.'),
@@ -682,6 +682,7 @@ export const workbookSaveRequestSchema = z
     pivotRefreshUpdates: z.array(
       z
         .object({
+          path: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
           cachePath: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
           sheetId: z.string().min(1),
           newOutputRef: z.string().min(3).max(64),
@@ -689,12 +690,14 @@ export const workbookSaveRequestSchema = z
         })
         .strict(),
     ),
-    /// Desired worksheet-protection state per sheet (no password support).
+    /// Desired worksheet-protection state per sheet (no password support);
+    /// without `allow` the sheet keeps the permissions it has.
     sheetProtections: z.array(
       z
         .object({
           sheetId: z.string().min(1),
           protected: z.boolean(),
+          allow: z.record(z.string(), z.boolean().optional()).optional(),
         })
         .strict(),
     ),

@@ -51,7 +51,7 @@
     },
     {
       "q": "Tôi có thể chọn chấm phẩy làm phân tách không?",
-      "a": "Không, Xuất CSV luôn dùng dấu phẩy. Tệp › Xuất TSV… dùng tab thay thế."
+      "a": "Có, qua Cài đặt › Khu vực: Khu vực dùng dấu phẩy thập phân, như Đức hoặc Pháp, cho ra dấu chấm phẩy. Tệp › Xuất TSV… dùng tab thay thế."
     }
   ],
   "related": [

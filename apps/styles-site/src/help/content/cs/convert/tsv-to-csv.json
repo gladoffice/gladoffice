@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Tabulátory mezi poli se změní na čárky."
+      "text": "Tabulátory mezi poli se změní na čárky, nebo na středníky, pokud vaše Oblast píše desetinná čísla s čárkou."
     },
     {
       "text": "Řádky končí konci řádků Windows (CRLF) bez ohledu na to, co používalo TSV."

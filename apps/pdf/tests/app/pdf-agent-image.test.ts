@@ -51,6 +51,7 @@ async function setup(nested = false, singular = false) {
   image.pdf.dispose();
   await documentStore.getState().openBytes({ name: 'image.pdf', bytes });
   surface = createPdfAgentSurface();
+  await surface.inspect({});
   await surface.beginRun({ runId: 'run', attachmentIds: [] });
 }
 const execute = (name: string, input: Record<string, unknown>) =>

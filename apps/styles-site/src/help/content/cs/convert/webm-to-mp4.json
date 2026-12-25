@@ -30,7 +30,7 @@
       "text": "Celá délka, nebo jen úsek mezi volbami Nastavit začátek a Nastavit konec."
     },
     {
-      "text": "Zvuk AAC, pokud ho prohlížeč umí kódovat, jinak Opus."
+      "text": "Zvuk, znovu zakódovaný jako AAC."
     }
   ],
   "changes": [

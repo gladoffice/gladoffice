@@ -4,11 +4,10 @@ import type { Node as PmDocNode } from '@tiptap/pm/model'
 import { generateTocFieldXml, type TocEntry } from '@gladoffice/docx-engine'
 import { findComposed } from '@gladoffice/platform/composed-text'
 import { isEastAsianFontName } from '../../font-list'
-import { isTrackedDeleted } from '../doc-utils'
+import { isTrackedDeleted, liveMatches } from '../doc-utils'
 import { headingStyleIdFor } from '../heading-style'
 import { linkRangeAt, safeLinkHref } from '../../editor/link-actions'
 import { rewriteCase, type CaseMode } from '../../editor/case-transform'
-import { foldCase } from '../../editor/find'
 import { charSpacingAttrs, setTextStyleWithScale } from '../../editor/font-dialog-model'
 import { dirFlipAttrs, effectiveBidi } from '../../editor/direction'
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
@@ -386,25 +385,23 @@ export function runSetOutlineLevel(op: Op, env: RunEnv, touched = new Set<number
 /**
  * Every occurrence of `needle` in a block's inline content, also across formatting runs
  * (Word's Find matches "with bold and" over plain, bold and plain runs). Non-text inline
- * nodes break a match. `offset` is relative to the block's content start; `marks` are
- * those of the run the match starts in; `struck` says it touches tracked-deleted text.
+ * nodes break a match. `offset` is relative to the block's content start; `struck` says it
+ * touches tracked-deleted text.
  */
 export function textMatches(
   node: PmDocNode,
   needle: string,
   matchCase: boolean,
   blockDeleted: boolean,
-): Array<{ offset: number; end: number; marks: PmDocNode['marks']; struck: boolean }> {
+): Array<{ offset: number; end: number; struck: boolean }> {
   // one character per position: text as-is, any other inline node a separator
   let hay = ''
-  const runs: Array<{ offset: number; end: number; marks: PmDocNode['marks']; struck: boolean }> =
-    []
+  const runs: Array<{ offset: number; end: number; struck: boolean }> = []
   node.forEach((child, offset) => {
     if (child.isText && child.text) {
       runs.push({
         offset,
         end: offset + child.text.length,
-        marks: child.marks,
         struck: blockDeleted || child.marks.some((m) => m.type.name === 'del'),
       })
       hay += child.text
@@ -414,9 +411,7 @@ export function textMatches(
   })
   return findComposed(hay, needle, matchCase).flatMap(({ start, end }) => {
     const touched = runs.filter((r) => r.offset < end && r.end > start)
-    const first = touched[0]
-    if (!first) return []
-    return [{ offset: start, end, marks: first.marks, struck: touched.some((r) => r.struck) }]
+    return touched.length ? [{ offset: start, end, struck: touched.some((r) => r.struck) }] : []
   })
 }
 
@@ -504,30 +499,22 @@ export function runSetLink(op: Op, env: RunEnv): OpResult {
           if (run && !found.some((r) => r.from === run.from)) found.push(run)
         })
       } else if (text !== null) {
-        const needle = matchCase ? text : foldCase(text)
-        p.node.forEach((child, offset) => {
-          if (!child.isText || !child.text) return
-          if (child.marks.some((m) => m.type.name === 'del')) return
-          const hay = matchCase ? child.text : foldCase(child.text)
-          for (
-            let at = hay.indexOf(needle);
-            at !== -1;
-            at = hay.indexOf(needle, at + needle.length)
-          ) {
-            const from = contentFrom + offset + at
-            if (inside(from, from + needle.length))
-              found.push({ from, to: from + needle.length, tooltip: null })
-          }
-        })
+        for (const hit of liveMatches(p.node, text, matchCase)) {
+          // one over an inline object is counted, never linked
+          if (hit.from < 0) found.push({ ...hit, tooltip: null })
+          else if (inside(contentFrom + hit.from, contentFrom + hit.to))
+            found.push({ from: contentFrom + hit.from, to: contentFrom + hit.to, tooltip: null })
+        }
       } else if (!scopedAll || scoped) {
         const from = Math.max(contentFrom, scoped?.from ?? contentFrom)
         const to = Math.min(contentFrom + p.node.content.size, scoped?.to ?? Infinity)
         if (from < to) found.push({ from, to, tooltip: null })
       }
-      const picked =
+      const picked = (
         op.occurrence === undefined
           ? found
           : found.slice(Number(op.occurrence) - 1, Number(op.occurrence))
+      ).filter((range) => range.from >= 0)
       if (picked.length) touched.add(b.index)
       ranges.push(...picked)
     }
@@ -557,7 +544,6 @@ export function runChangeCase(op: Op, env: RunEnv): OpResult {
   const scoped = scopedAll && scopedAll.from < scopedAll.to ? scopedAll : null
   const opStart = tr.mapping.maps.length
   const map = (pos: number, assoc: number) => tr.mapping.slice(opStart).map(pos, assoc)
-  const struck = (node: PmDocNode) => node.marks.some((m) => m.type.name === 'del')
   const touched = new Set<number>()
   let skippedProtected = 0
   for (const b of matched) {
@@ -572,8 +558,7 @@ export function runChangeCase(op: Op, env: RunEnv): OpResult {
       // positions come from the op's starting document; earlier rewrites may change lengths
       const [start, end] = [map(from, 1), map(to, -1)]
       const mode = op.mode as CaseMode
-      if (rewriteCase(tr, tr.doc, start, end, mode, env.editor.storage, struck) > 0)
-        touched.add(b.index)
+      if (rewriteCase(tr, tr.doc, start, end, mode, env.editor.storage) > 0) touched.add(b.index)
     }
   }
   for (const b of topLevelBlocks(tr.doc)) if (touched.has(b.index)) markChanged(tr, b.pos, ctx)
@@ -630,17 +615,15 @@ export function runMoveBlocks(op: Op, env: RunEnv): OpResult {
       if (node.type.name === 'docProtected' || !wantsAiMark(ctx)) return node
       return node.type.create({ ...node.attrs, aiChanged: true }, node.content, node.marks)
     })
-  const rest = blocks.filter((b) => !movedSet.has(b.index))
-  let insertAt = 0
-  if (afterBlockIndex >= 0) {
-    insertAt = rest.findIndex((b) => b.index === afterBlockIndex) + 1
+  // only the moved blocks are touched, so Track Changes marks no other
+  const after = blocks[afterBlockIndex]
+  const done = tr.steps.length
+  tr.insert(after ? after.pos + after.node.nodeSize : 0, moved)
+  for (const { index, pos, node } of blocks) {
+    if (!movedSet.has(index)) continue
+    const from = tr.mapping.slice(done).map(pos, 1)
+    tr.delete(from, from + node.nodeSize)
   }
-  const children = [
-    ...rest.slice(0, insertAt).map((b) => b.node),
-    ...moved,
-    ...rest.slice(insertAt).map((b) => b.node),
-  ]
-  tr.replaceWith(0, tr.doc.content.size, children)
   return { op: 'moveBlocks', matched: moved.length, changed: moved.length, skippedProtected: 0 }
 }
 

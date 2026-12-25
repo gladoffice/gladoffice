@@ -41,7 +41,8 @@ import {
   removeStructuralOp,
   type StructuralJournalOp,
 } from './edit-journal'
-import { beginUndoBatch } from './undo-batch'
+import { beginUndoBatch, inOneStep } from './undo-batch'
+import { tableAndDefinedNames } from './workbook-names'
 import { resolveGoToRef, type GoToNameEntry } from './goto'
 import { getLang, t } from './i18n/locale'
 import { regionCsvCell } from './region-typing'
@@ -69,7 +70,7 @@ export interface DataToolsContext {
   univerRef: { readonly current: UniverRuntime | null }
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null }
   setMessage: (message: string) => void
-  setPendingEdits: (count: number) => void
+  setPendingEdits: (count: number, place: string) => void
   /// Opens the chrome's Advanced Filter dialog on these column choices.
   openAdvancedFilter: (columns: readonly AdvancedFilterColumn[]) => void
 }
@@ -290,10 +291,12 @@ function definedNameFromLabel(label: string): string | null {
 /// the selection's top row) or per row (labels in its left column). The
 /// defined-name mutation listener journals each insert.
 export function handleCreateNamesFromSelection(ctx: DataToolsContext, mode: 'top' | 'left'): void {
-  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
+  const runtime = ctx.univerRef.current
+  const state = ctx.lazyWorkbookRef.current
+  const workbook = runtime?.univerAPI.getActiveWorkbook()
   const worksheet = workbook?.getActiveSheet()
   const selection = workbook?.getActiveRange()?.getRange()
-  if (!workbook || !worksheet || !selection) {
+  if (!runtime || !state || !workbook || !worksheet || !selection) {
     ctx.setMessage(t('appSelectCellFirst'))
     return
   }
@@ -342,9 +345,7 @@ export function handleCreateNamesFromSelection(ctx: DataToolsContext, mode: 'top
   // without error; a second entry with the same name fails the next save.
   // Dedupe here — against existing names and within the batch, both
   // case-insensitive like Excel.
-  const taken = new Set(
-    univerDefinedNames(ctx.univerRef.current).map((defined) => defined.getName().toLowerCase()),
-  )
+  const taken = new Set(tableAndDefinedNames(runtime, state).map((name) => name.toLowerCase()))
   let created = 0
   let skipped = 0
   for (const entry of entries) {
@@ -647,10 +648,8 @@ export function handleOutline(
   if (isSheetRemoved(state.editJournal, worksheet.getSheetId())) return
   const start = axis === 'rows' ? range.getRow() : range.getColumn()
   const end = axis === 'rows' ? start + range.getHeight() - 1 : start + range.getWidth() - 1
-  const result = applyOutline(runtime, state, worksheet, { start, end }, action, axis, () => {
-    if (ctx.lazyWorkbookRef.current === state) ctx.setPendingEdits(journalSize(state.editJournal))
-  })
-  ctx.setPendingEdits(journalSize(state.editJournal))
+  const result = applyOutline(runtime, state, worksheet, { start, end }, action, axis)
+  ctx.setPendingEdits(journalSize(state.editJournal), `${worksheet.getSheetId()} outline`)
   ctx.setMessage(t(result.message))
 }
 
@@ -668,8 +667,6 @@ export function applyOutline(
   span: { start: number; end: number },
   action: OutlineAction,
   axis: 'rows' | 'cols',
-  /** after the step is undone or redone (the pending-edit count) */
-  refresh: () => void,
 ): { changed: boolean; message: StringKey } {
   const { start, end } = span
   const sheetId = worksheet.getSheetId()
@@ -692,7 +689,6 @@ export function applyOutline(
         if (value) entries.set(index, value)
         else entries.delete(index)
       }
-      refresh()
     }
     const step = {
       undo: () => {
@@ -809,14 +805,16 @@ export function handleFormatAsTable(ctx: DataToolsContext, style: string): void 
     }
   }
   try {
-    applyAiTableAdd(runtime, state, {
-      op: 'add_table',
-      sheetId,
-      range: `${columnLabel(startColumn)}${startRow + 1}:${columnLabel(endColumn)}${endRow + 1}`,
-      style,
-      bandedRows: true,
-    })
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    inOneStep(runtime, state, () =>
+      applyAiTableAdd(runtime, state, {
+        op: 'add_table',
+        sheetId,
+        range: `${columnLabel(startColumn)}${startRow + 1}:${columnLabel(endColumn)}${endRow + 1}`,
+        style,
+        bandedRows: true,
+      }),
+    )
+    ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} a new table`)
     ctx.setMessage(t('appTableCreated'))
   } catch (error: unknown) {
     ctx.setMessage(error instanceof Error ? error.message : t('appTableCreateFailed'))

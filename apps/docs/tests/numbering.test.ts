@@ -10,7 +10,6 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
-  bulletMarkerScale,
   computeListMarkerInfos,
   computeListMarkers,
   formatNumber,
@@ -419,14 +418,7 @@ describe('computeListMarkers', () => {
     expect(infos[1]).toEqual({ text: '●', symbolChar: '\uF06C', symbolFont: 'Wingdings' })
     expect(infos[2]).toEqual({ text: '•', symbolChar: '\uF07F', symbolFont: 'Symbol' })
     expect(infos[3]).toEqual({ text: '•' })
-    expect(infos[4]).toEqual({ text: '1.', value: 1 })
-  })
-
-  it('upscales only solid round substitute glyphs', () => {
-    expect(bulletMarkerScale('•')).toBe(1.25)
-    expect(bulletMarkerScale('●')).toBe(1.35)
-    expect(bulletMarkerScale('▪')).toBe(1)
-    expect(bulletMarkerScale('1.')).toBe(1)
+    expect(infos[4]).toEqual({ text: '1.', value: 1, number: '1' })
   })
 
   it('substitutes uncovered symbol bullets with a pinned font + scale and follows the paragraph mark size', async () => {

@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Das Tonformat hängt vom Browser ab. MP4 verwendet AAC, wenn der Browser es codieren kann, etwa in Chrome, Edge und Safari, und Opus in Firefox. Kann er keinen Ton codieren, wird das Video stumm gespeichert. Ein Hinweis macht darauf aufmerksam."
+      "text": "Der Ton wird erneut als AAC codiert, mit dem Encoder des Browsers oder dem, der mit GladOffice geliefert wird. Läuft keiner von beiden, erhält die MP4 Opus-Ton, und ein Hinweis macht darauf aufmerksam. Kann der Browser keinen Ton codieren, wird das Video stumm gespeichert und ein Hinweis angezeigt."
     },
     {
       "text": "Ausgeblendete Folien werden übersprungen."

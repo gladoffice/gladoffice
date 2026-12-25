@@ -40,7 +40,7 @@
       "text": "WebP가 같은 품질에서 더 잘 압축하므로 JPG는 WebP보다 큰 경우가 많습니다."
     },
     {
-      "text": "WebP의 메타데이터(EXIF, XMP)는 복사되지 않습니다."
+      "text": "WebP의 메타데이터(EXIF, XMP)는 복사되지만 색상 프로필은 복사되지 않습니다. 색상은 sRGB로 변환됩니다."
     }
   ],
   "sections": [

@@ -44,7 +44,7 @@
           "text": "El juego de caracteres se detecta en el primer megabyte: marca de orden de bytes, UTF-8 o UTF-16 y después GB18030, Shift_JIS, Big5, EUC-KR o Windows-1252."
         },
         {
-          "text": "Los números normales se convierten en números. Los ceros iniciales (`007`), el signo `+` y los enteros de más de 15 cifras se conservan como texto, para preservar códigos, teléfonos e identificadores. Las fechas siguen como texto."
+          "text": "Los números normales se convierten en números. Los ceros iniciales (`007`), el signo `+` y los enteros de más de 15 cifras se conservan como texto, para preservar códigos, teléfonos e identificadores. Las fechas siguen como texto cuando Configuración › Región es Estados Unidos; con otra Región, las fechas y los números escritos a su manera se leen como tales."
         },
         {
           "text": "Se abren hasta 1,048,576 filas y 16,384 columnas, como en Excel. Si el archivo es mayor, la aplicación abre las primeras filas y lo indica."
@@ -54,7 +54,7 @@
     {
       "h2": "Cómo guarda GladOffice un CSV",
       "paragraphs": [
-        "Guardar escribe el archivo como CSV: los valores mostrados de la hoja activa, en UTF-8 con marca de orden de bytes y finales de línea Windows, que Excel lee correctamente. Si el libro contiene algo más que valores (fórmulas, formato u otras hojas), pregunta primero si conservar CSV o guardar como `.xlsx`.",
+        "Guardar escribe el archivo como CSV: los valores mostrados de la hoja activa, con el delimitador, el juego de caracteres y los finales de línea que tenía el archivo. Si un carácter nuevo no cabe en ese juego de caracteres, el archivo pasa a UTF-8 y un aviso lo indica. Un CSV nuevo creado a partir de otro formato es UTF-8 con marca de orden de bytes y finales de línea Windows, que Excel lee correctamente. Si el libro contiene algo más que valores (fórmulas, formato u otras hojas), la aplicación pregunta primero si conservar CSV o guardar como `.xlsx`.",
         "Datos › Desde texto/CSV importa un CSV en la selección actual de otro libro, hasta 50,000 celdas."
       ]
     }

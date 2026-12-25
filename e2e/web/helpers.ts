@@ -13,7 +13,13 @@ import {
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { kindBuild, kindRegistry, type PageKindOf } from '../../apps/web/src/shell-registry'
+import { isViewer } from '../../apps/web/src/file-kind'
+import {
+  homeCardRegistry,
+  kindBuild,
+  kindRegistry,
+  type PageKindOf,
+} from '../../apps/web/src/shell-registry'
 
 /**
  * the editors and viewers mounted directly in the page (Svelte), not in an iframe
@@ -26,6 +32,10 @@ export type EditorRoot = FrameLocator | Locator
 const pageKinds: Kind[] = (Object.keys(kindRegistry) as Kind[]).filter(
   (kind) => kindBuild[kind].mount === 'page',
 )
+/** the kinds that hold work, each with the address of a new one (a viewer only converts) */
+export const editableKinds = homeCardRegistry
+  .filter(({ kind }, i, all) => !isViewer(kind) && all.findIndex((c) => c.kind === kind) === i)
+  .map(({ kind, newTypes }) => ({ kind, type: newTypes[0]![0] }))
 export const repoRoot = resolve(__dirname, '../..')
 /** a jar on a plain background, 512 × 512, in git (CC0; ASSET-MODIFICATIONS.md, E2E photo fixture) */
 export const JAR_PHOTO = resolve(repoRoot, 'e2e/fixtures/photo/jar.webp')

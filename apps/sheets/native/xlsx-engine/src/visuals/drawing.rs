@@ -38,6 +38,7 @@ pub(crate) fn parse_text_paragraphs(
                         bold: false,
                         italic: false,
                         underline: false,
+                        underline_style: None,
                         size: None,
                         caps: None,
                     });
@@ -64,6 +65,14 @@ pub(crate) fn parse_text_paragraphs(
                     underline: properties
                         .and_then(|rpr| rpr.attribute("u"))
                         .is_some_and(|value| value != "none"),
+                    // DrawingML spells double "dbl"; the renderer maps it.
+                    // The token rides through verbatim (display-only), but
+                    // clamped to the wire's 32 chars so a foreign writer's
+                    // pathological token degrades instead of failing the load.
+                    underline_style: properties
+                        .and_then(|rpr| rpr.attribute("u"))
+                        .filter(|value| *value != "none" && *value != "sng" && value.len() <= 32)
+                        .map(ToOwned::to_owned),
                     size: properties
                         .and_then(|rpr| rpr.attribute("sz"))
                         .and_then(|value| value.parse::<f64>().ok())
@@ -211,6 +220,9 @@ pub(crate) fn read_drawing(
                 nv_id: None,
                 drawing_path: Some(drawing_path.to_owned()),
                 drawing_index: Some(index),
+                alt_text: None,
+                edit_as: None,
+                hyperlink: None,
             });
             continue;
         }
@@ -237,12 +249,7 @@ pub(crate) fn read_drawing(
             if anchor_is_zero_extent(&anchor) {
                 continue;
             }
-            // External targets are not package paths and must never be read as media.
-            let media_path = if relationship.external {
-                None
-            } else {
-                Some(resolve_part_target(drawing_path, &relationship.target)?)
-            };
+            let (media_path, media_type) = picture_part(drawing_path, relationship)?;
             visuals.push(VisualObject {
                 id: visual_id,
                 sheet_id: sheet_id.to_owned(),
@@ -250,10 +257,7 @@ pub(crate) fn read_drawing(
                 anchor,
                 chart: None,
                 chart_path: None,
-                media_type: media_path
-                    .as_deref()
-                    .and_then(media_type_for_path)
-                    .map(ToOwned::to_owned),
+                media_type,
                 media_path,
                 opacity: blip_opacity(blip_node),
                 crop: blip_crop(pic_node),
@@ -283,6 +287,9 @@ pub(crate) fn read_drawing(
                 nv_id: None,
                 drawing_path: Some(drawing_path.to_owned()),
                 drawing_index: Some(index),
+                alt_text: None,
+                edit_as: None,
+                hyperlink: None,
             });
             continue;
         }
@@ -333,6 +340,9 @@ pub(crate) fn read_drawing(
                 nv_id: None,
                 drawing_path: None,
                 drawing_index: None,
+                alt_text: None,
+                edit_as: None,
+                hyperlink: None,
             });
             continue;
         }
@@ -360,6 +370,19 @@ pub(crate) fn read_drawing(
             visuals.push(shape);
         }
     }
+    let anchors: Vec<Node<'_, '_>> = document
+        .descendants()
+        .filter(|node| {
+            node.has_tag_name("twoCellAnchor")
+                || node.has_tag_name("oneCellAnchor")
+                || node.has_tag_name("absoluteAnchor")
+        })
+        .collect();
+    for visual in &mut visuals {
+        if let Some(anchor_node) = visual.drawing_index.and_then(|index| anchors.get(index)) {
+            apply_anchor_properties(visual, *anchor_node, &relationships);
+        }
+    }
     // Chart children of expanded groups carry only their part path.
     for visual in &mut visuals {
         if visual.kind == "chart" && visual.chart.is_none() {
@@ -369,6 +392,60 @@ pub(crate) fn read_drawing(
         }
     }
     Ok(visuals)
+}
+
+/// Anchor-level properties shared by every object kind: editAs, alt text,
+/// hyperlink — and for pictures the xfrm rotation/flip the shape branch
+/// already reads for itself.
+pub(crate) fn apply_anchor_properties(
+    visual: &mut VisualObject,
+    anchor_node: Node<'_, '_>,
+    relationships: &HashMap<String, Relationship>,
+) {
+    if anchor_node.has_tag_name("twoCellAnchor") {
+        visual.edit_as = Some(
+            anchor_node
+                .attribute("editAs")
+                .unwrap_or("twoCell")
+                .to_owned(),
+        );
+    }
+    let nv = anchor_node
+        .descendants()
+        .find(|node| node.has_tag_name("cNvPr"));
+    visual.alt_text = nv
+        .and_then(|node| node.attribute("descr"))
+        .filter(|value| !value.is_empty())
+        .map(ToOwned::to_owned);
+    visual.hyperlink = nv
+        .and_then(|node| {
+            node.children()
+                .find(|child| child.has_tag_name("hlinkClick"))
+        })
+        .and_then(relationship_id)
+        .and_then(|id| relationships.get(&id))
+        .map(|relationship| relationship.target.clone());
+    if visual.kind != "image" {
+        return;
+    }
+    let xfrm = anchor_node
+        .descendants()
+        .find(|node| node.has_tag_name("xfrm"));
+    let flipped = |attribute: &str| {
+        xfrm.and_then(|node| node.attribute(attribute))
+            .is_some_and(|value| value == "1" || value == "true")
+    };
+    visual.flip_h = flipped("flipH");
+    visual.flip_v = flipped("flipV");
+    visual.rotation = xfrm
+        .and_then(|node| node.attribute("rot"))
+        .and_then(|value| value.parse::<f64>().ok())
+        .map(|value| value / 60_000.0)
+        .filter(|value| *value != 0.0);
+    if visual.rotation.is_some() {
+        visual.frame_width = xfrm_value(xfrm, "ext", "cx").filter(|value| *value > 0.0);
+        visual.frame_height = xfrm_value(xfrm, "ext", "cy").filter(|value| *value > 0.0);
+    }
 }
 
 /// `sle:slicer` / `tsle:timeslicer` @name of a slicer graphicFrame anchor.
@@ -420,7 +497,7 @@ pub(crate) fn shape_visual(
             let fill_color = if has_no_fill {
                 Some("none".into())
             } else {
-                shape_sppr.and_then(|sppr| drawing_fill_color(sppr, colors))
+                shape_sppr.and_then(|sppr| area_fill_color(sppr, colors))
             };
             let fill_blip = shape_sppr
                 .and_then(|sppr| sppr.children().find(|node| node.has_tag_name("blipFill")))
@@ -492,10 +569,15 @@ pub(crate) fn shape_visual(
             let style_node = shape_node
                 .children()
                 .find(|node| node.has_tag_name("style"));
+            // idx 0 / 1000 reference the "no fill" slot (ECMA-376 20.1.4.2.10
+            // / 20.1.4.2.19); the schemeClr child is only a placeholder.
             let style_color = |name: &str| {
                 let reference = style_node?
                     .children()
                     .find(|node| node.has_tag_name(name))?;
+                if matches!(reference.attribute("idx"), Some("0" | "1000")) {
+                    return Some("none".into());
+                }
                 let scheme = reference
                     .children()
                     .find(|node| node.has_tag_name("schemeClr"))?;
@@ -509,13 +591,17 @@ pub(crate) fn shape_visual(
             };
             // An explicit spPr blipFill replaces the style fillRef entirely:
             // the frame stays transparent while the image loads.
-            let fill_color = fill_color.or_else(|| {
-                if fill_media_path.is_some() {
-                    Some("none".into())
-                } else {
-                    style_color("fillRef")
-                }
-            });
+            // No spPr fill, no blip and no style reference is DrawingML's
+            // "no fill": Excel draws the shape transparent.
+            let fill_color = fill_color
+                .or_else(|| {
+                    if fill_media_path.is_some() {
+                        Some("none".into())
+                    } else {
+                        style_color("fillRef")
+                    }
+                })
+                .or_else(|| fill_gradient.is_none().then(|| "none".into()));
             let line_node = shape_node
                 .children()
                 .find(|node| node.has_tag_name("spPr"))
@@ -527,7 +613,8 @@ pub(crate) fn shape_visual(
                     }
                     drawing_fill_color(ln, colors)
                 })
-                .or_else(|| style_color("lnRef"));
+                .or_else(|| style_color("lnRef"))
+                .or_else(|| Some("none".into()));
             let line_width = line_node
                 .and_then(|ln| ln.attribute("w"))
                 .and_then(|value| value.parse::<f64>().ok())
@@ -582,6 +669,9 @@ pub(crate) fn shape_visual(
                 nv_id,
                 drawing_path: Some(drawing_path.to_owned()),
                 drawing_index,
+                alt_text: None,
+                edit_as: None,
+                hyperlink: None,
             }
         }
     }
@@ -814,6 +904,7 @@ pub(crate) fn expand_group(
             to_column_offset: anchor.from_column_offset
                 + (child_box.0 + child_box.2).round() as i64,
             explicit_to: false,
+            edit_as: anchor.edit_as,
         };
         *counter += 1;
         let child_id = format!("{visual_id}-{counter}");
@@ -823,7 +914,7 @@ pub(crate) fn expand_group(
             .and_then(|node| node.attribute("name"))
             .map(ToOwned::to_owned);
         if is_shape {
-            visuals.push(shape_visual(
+            let mut shape = shape_visual(
                 child,
                 child_anchor,
                 child_id,
@@ -833,7 +924,9 @@ pub(crate) fn expand_group(
                 drawing_path,
                 relationships,
                 None,
-            ));
+            );
+            apply_anchor_properties(&mut shape, child, relationships);
+            visuals.push(shape);
             continue;
         }
         if is_frame {
@@ -886,6 +979,9 @@ pub(crate) fn expand_group(
                 nv_id: None,
                 drawing_path: Some(drawing_path.to_owned()),
                 drawing_index: None,
+                alt_text: None,
+                edit_as: None,
+                hyperlink: None,
             });
             continue;
         }
@@ -901,23 +997,15 @@ pub(crate) fn expand_group(
         if anchor_is_zero_extent(&child_anchor) {
             continue;
         }
-        // External targets are not package paths and must never be read as media.
-        let media_path = if relationship.external {
-            None
-        } else {
-            Some(resolve_part_target(drawing_path, &relationship.target)?)
-        };
-        visuals.push(VisualObject {
+        let (media_path, media_type) = picture_part(drawing_path, relationship)?;
+        let mut picture = VisualObject {
             id: child_id,
             sheet_id: sheet_id.to_owned(),
             kind: "image".into(),
             anchor: child_anchor,
             chart: None,
             chart_path: None,
-            media_type: media_path
-                .as_deref()
-                .and_then(media_type_for_path)
-                .map(ToOwned::to_owned),
+            media_type,
             media_path,
             opacity: blip_opacity(blip_node),
             crop: blip_crop(child),
@@ -947,7 +1035,18 @@ pub(crate) fn expand_group(
             nv_id: None,
             drawing_path: Some(drawing_path.to_owned()),
             drawing_index: None,
-        });
+            alt_text: None,
+            edit_as: None,
+            hyperlink: None,
+        };
+        // Group children have no anchor of their own: the pic element is the
+        // scope, and its xfrm ext is in child space, so the frame rescales.
+        apply_anchor_properties(&mut picture, child, relationships);
+        if picture.rotation.is_some() {
+            picture.frame_width = Some(ext_x * scale_x);
+            picture.frame_height = Some(ext_y * scale_y);
+        }
+        visuals.push(picture);
     }
     Ok(())
 }
@@ -1004,6 +1103,11 @@ pub(crate) fn blip_crop(scope: Node<'_, '_>) -> Option<CropRect> {
 }
 
 pub(crate) fn parse_anchor(anchor: Node<'_, '_>) -> Option<DrawingAnchor> {
+    let edit_as = match (anchor.tag_name().name(), anchor.attribute("editAs")) {
+        ("oneCellAnchor", _) | (_, Some("oneCell")) => Some("oneCell"),
+        ("absoluteAnchor", _) | (_, Some("absolute")) => Some("absolute"),
+        _ => None,
+    };
     let Some(from) = direct_child(anchor, "from") else {
         // absoluteAnchor: xdr:pos + xdr:ext in sheet EMU. Encode both corners
         // as offsets from cell (0,0) — the renderer's marker walk carries
@@ -1026,6 +1130,7 @@ pub(crate) fn parse_anchor(anchor: Node<'_, '_>) -> Option<DrawingAnchor> {
             to_row_offset: y + cy,
             to_column_offset: x + cx,
             explicit_to: false,
+            edit_as,
         });
     };
     let from_row = marker_value(from, "row")?;
@@ -1043,6 +1148,7 @@ pub(crate) fn parse_anchor(anchor: Node<'_, '_>) -> Option<DrawingAnchor> {
             to_row_offset: marker_signed_value(to, "rowOff").unwrap_or(0),
             to_column_offset: marker_signed_value(to, "colOff").unwrap_or(0),
             explicit_to: true,
+            edit_as,
         });
     }
     // oneCellAnchor: the size lives in xdr:ext (EMU). Encode it as offsets
@@ -1065,6 +1171,7 @@ pub(crate) fn parse_anchor(anchor: Node<'_, '_>) -> Option<DrawingAnchor> {
             to_row_offset: from_row_offset + cy,
             to_column_offset: from_column_offset + cx,
             explicit_to: false,
+            edit_as,
         }),
         _ => Some(DrawingAnchor {
             from_row,
@@ -1076,6 +1183,7 @@ pub(crate) fn parse_anchor(anchor: Node<'_, '_>) -> Option<DrawingAnchor> {
             to_row_offset: 0,
             to_column_offset: 0,
             explicit_to: false,
+            edit_as,
         }),
     }
 }

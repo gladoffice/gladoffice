@@ -188,7 +188,7 @@ export const th = {
   appOpenWorkbookFirst: 'เปิดสมุดงานก่อน',
   appOpenXlsxFirst: 'เปิดไฟล์ XLSX ก่อน',
   appPivotCreated:
-    'สร้าง PivotTable แล้วที่ {cell} — จะเขียนลงไฟล์เมื่อบันทึก หลังบันทึกจะใช้ตัวแบ่งส่วนข้อมูล ไทม์ไลน์ และการรีเฟรชได้',
+    'สร้าง PivotTable แล้วที่ {cell} หากต้องการแก้ไขหรือรีเฟรช หรือเพิ่มตัวแบ่งส่วนข้อมูลและไทม์ไลน์ ให้บันทึกสมุดงานแล้วเปิดอีกครั้ง',
   appPivotCreateFailed: 'สร้าง PivotTable ไม่สำเร็จ',
   appPutCursorInPivot: 'วางเคอร์เซอร์ในพื้นที่แสดงผลของ PivotTable ที่ต้องการแก้ไขก่อน',
   appPivotNoCacheDef: 'PivotTable นี้ไม่มีคำจำกัดความแคช จึงแก้ไขไม่ได้',
@@ -321,6 +321,12 @@ export const th = {
   appDvListFromRange: 'รายการ (จากช่วง {range})',
   appDvListTooLong:
     'ตัวเลือกทั้งหมดรวมกันยาวเกิน {max} อักขระ ซึ่ง Excel จะเปิดไม่ได้ ให้ใส่ตัวเลือกลงในเซลล์แล้วเลือกช่วงนั้น',
+  appDvListChoice:
+    'ในรายการของ Excel ตัวเลือกจะมีจุลภาคหรือขึ้นต้นด้วย = ไม่ได้ ให้ใส่ตัวเลือกลงในเซลล์แล้วเลือกช่วงนั้น',
+  appDvListLeftOut:
+    'Excel เก็บตัวเลือกของรายการแบบดรอปดาวน์เหล่านี้ไม่ได้ ไฟล์ที่บันทึกจึงไม่มีรายการที่: {places} ให้ใส่ตัวเลือกลงในเซลล์แล้วเลือกช่วงนั้น',
+  appDvMultipleSaved:
+    'รายการของ Excel เลือกได้หนึ่งตัวเลือกต่อเซลล์ รายการเหล่านี้จึงบันทึกเป็นรายการแบบดรอปดาวน์ธรรมดา: {places}',
   appDvMessageTooLong: 'ข้อความมีได้ {max} อักขระ เช่นเดียวกับใน Excel ส่วนที่เหลือจะไม่ถูกเก็บไว้',
   appRuleBrokenRef: 'การอ้างอิงเสีย (#REF!) — กฎนี้จะไม่มีผล',
   appApplyTxFailed: 'นำธุรกรรมนี้ไปใช้ไม่ได้',
@@ -350,7 +356,7 @@ export const th = {
   appPictureInserted: 'แทรกรูปภาพแล้ว — จะเขียนลงไฟล์เมื่อบันทึก (⌘S)',
   appTableNeedsRows: 'ตารางต้องมีแถวหัวเรื่องและข้อมูลอย่างน้อยหนึ่งแถว',
   appTableTooWide: 'ตารางมีได้สูงสุด 1,000 คอลัมน์',
-  appTableNameUsed: 'ชื่อตาราง "{name}" ถูกใช้ไปแล้วในเซสชันนี้',
+  appTableNameUsed: 'สมุดงานนี้มีตารางหรือชื่อ "{name}" อยู่แล้ว',
   appTableOverlapsSession: 'ช่วงนี้ทับซ้อนกับตาราง "{name}" ที่สร้างในเซสชันนี้',
   appTableOverlapsFilter:
     'ช่วงนี้ทับซ้อนกับตัวกรองอัตโนมัติของแผ่นงาน ({range}) — ปิดตัวกรองก่อน เพราะตารางมีปุ่มตัวกรองของตัวเองอยู่แล้ว',
@@ -375,7 +381,7 @@ export const th = {
     'พื้นที่แสดงผลของ PivotTable จะทับ PivotTable ที่มีอยู่บนแผ่นงานเป้าหมาย',
   appPivotOverlapSession:
     'พื้นที่แสดงผลของ PivotTable จะทับ PivotTable "{name}" ที่สร้างในเซสชันนี้',
-  appPivotNameUsed: 'ชื่อ PivotTable "{name}" ถูกใช้ไปแล้วในเซสชันนี้',
+  appPivotNameUsed: 'สมุดงานนี้มี PivotTable ชื่อ "{name}" อยู่แล้ว',
   appActiveCellFallback: 'เซลล์ที่ใช้งานอยู่',
   appFormulaStartsEquals: 'สูตรต้องขึ้นต้นด้วย "="',
   appUnbalancedParens: 'วงเล็บไม่ครบคู่ — เติมอาร์กิวเมนต์ให้สมบูรณ์',
@@ -574,10 +580,6 @@ export const th = {
   appSaveFailed: 'บันทึกสมุดงานไม่ได้',
   appCfRuleUnsaveable:
     'กฎการจัดรูปแบบตามเงื่อนไขนี้ไม่สามารถบันทึกเป็น xlsx ได้ — โปรดใช้กฎประเภทอื่น',
-  appSaveErrX14Dv:
-    'ชีตนี้มีการตรวจสอบความถูกต้องของข้อมูลแบบขยาย (x14) ยังไม่รองรับการแก้ไขกฎการตรวจสอบของชีตนี้',
-  appSaveErrMultiSelectList:
-    'การตรวจสอบแบบรายการเลือกหลายรายการไม่สามารถบันทึกเป็น xlsx ได้ — โปรดลบกฎนั้นก่อนบันทึก',
   appSaveErrX14Cf: 'ช่วงนี้มีการจัดรูปแบบตามเงื่อนไขแบบขยาย (x14) จึงยังแก้ไขไม่ได้ในขณะนี้',
   appSaveErrPivotWithSheetOps:
     'PivotTable ที่สร้างใหม่ไม่สามารถบันทึกพร้อมการเปลี่ยนแปลงการจัดการชีตได้ — โปรดบันทึก PivotTable ก่อน',

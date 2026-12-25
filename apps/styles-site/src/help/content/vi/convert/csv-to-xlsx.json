@@ -41,13 +41,13 @@
   ],
   "changes": [
     {
-      "text": "Ngày được đọc dạng văn bản, không phải kiểu ngày, nên giữ nguyên cách viết trong tệp."
+      "text": "Khi Cài đặt › Khu vực là Hoa Kỳ, ngày được đọc dạng văn bản và giữ nguyên cách viết trong tệp. Với Khu vực khác, ngày viết theo kiểu của khu vực đó trở thành ngày."
     },
     {
       "text": "Hàng sau 1,048,576 và cột sau 16,384 không được mở; ứng dụng thông báo khi mở tệp."
     },
     {
-      "text": "Định dạng số của vùng khác như `1.234,5` giữ dạng văn bản."
+      "text": "Số viết theo kiểu của Khu vực khác giữ dạng văn bản, chẳng hạn `1.234,5` khi Khu vực của bạn là Hoa Kỳ."
     }
   ],
   "sections": [

@@ -55,7 +55,7 @@
     {
       "h2": "Qué hace Imagen con WebP",
       "paragraphs": [
-        "La aplicación Imagen abre WebP con el decodificador del navegador y guarda WebP con transparencia, con pérdidas a la calidad que elijas (90 de inicio) o conservando cada píxel si marcas **Sin pérdidas**. Un WebP animado se abre con sus fotogramas y duraciones y vuelve a guardarse como animación. Si guardas una imagen modificada, no se incluyen los metadatos EXIF ni XMP ni el perfil de color.",
+        "La aplicación Imagen abre WebP con el decodificador del navegador y guarda WebP con transparencia, con pérdidas a la calidad que elijas (90 de inicio) o conservando cada píxel si marcas **Sin pérdida**. Un WebP animado se abre con sus fotogramas y duraciones y vuelve a guardarse como animación. Al guardar una imagen modificada, se conservan sus metadatos EXIF y XMP, y sus colores se convierten a sRGB sin el perfil de color.",
         "El WebP con pérdidas se guarda con el codificador del navegador. Chrome, Edge y Firefox tienen el suyo, así que el resultado puede variar ligeramente entre ellos. El WebP sin pérdidas usa el codificador de GladOffice. Safari no puede guardar WebP: allí el formato se omite de Guardar como y un `.webp` editado se guarda como PNG junto al original."
       ]
     }

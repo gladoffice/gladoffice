@@ -21,6 +21,7 @@ import {
   createDoc,
   exportModel,
   openDoc,
+  sceneEdits,
   type SceneDocLike,
 } from './core'
 import { stringsFor, text, uiLang } from './i18n'
@@ -103,12 +104,7 @@ export async function mountEditor(
   }
   // the scene's revision for the shell: one more on every change, an undo and a redo included
   // (docs/spec/shell.md, Save state); a converted file is a change from the file opened
-  let rev = converted ? 1 : 0
-  const tell = () => (context.onEdit ? context.onEdit(rev) : context.onDirty(true))
-  const stopTelling = doc.onChange(() => {
-    rev += 1
-    tell()
-  })
+  const edits = sceneEdits(doc, context, converted ? 1 : 0)
   // the last Save capture: its revision and the history step it holds
   let captured: { rev: number; step: number } | undefined
   const controller = new SceneController(doc, report)
@@ -131,7 +127,7 @@ export async function mountEditor(
   props.controller = controller
   const app = mount(Scene3dEditor, { target: container, props })
   context.onTitle(name)
-  if (converted) tell()
+  if (converted) edits.tell()
 
   let disposed = false
   // The agent surface, only for a shell-minted mount session (scene3d.md, AI and outside
@@ -139,6 +135,7 @@ export async function mountEditor(
   // provider is configured.
   const agent = context.agentSessionId
     ? editorAgent(doc, {
+        edits,
         selection: () => controller.selection,
         editable: () => !disposed,
         summary: ({ created, removed }) =>
@@ -181,7 +178,7 @@ export async function mountEditor(
       controller.alone(async (): Promise<EditorCapture> => {
         // an agent's operation goes to the document's own queue, not the controller's
         await doc.settled()
-        const now = { rev, step: doc.stepId }
+        const now = { rev: edits.rev, step: doc.stepId }
         const chosen = FORMATS.find((f) => f.id === options?.format)
         // an export is written under its own name; the scene's file and name stay
         if (chosen?.export)
@@ -228,7 +225,6 @@ export async function mountEditor(
     dispose() {
       disposed = true
       agent?.dispose()
-      stopTelling()
       controller.dispose()
       void unmount(app)
       doc.dispose()

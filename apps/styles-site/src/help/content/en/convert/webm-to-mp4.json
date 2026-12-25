@@ -50,7 +50,7 @@
       ]
     },
     {
-      "text": "The sound, as AAC where your browser encodes it, else as Opus.",
+      "text": "The sound, encoded again as AAC.",
       "src": [
         "packages/viewer-video/src/plan.ts planAudio",
         "packages/viewer-video/tests/plan.test.ts MP4 sound is AAC where the browser encodes it, else Opus"

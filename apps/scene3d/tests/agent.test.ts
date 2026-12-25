@@ -214,4 +214,14 @@ describe("the agent's model library", () => {
     lang = 'en'
     expect((await library.search('Stoneware bowl', { limit: 1 }))[0]?.name).toBe('Stoneware bowl')
   })
+
+  it("a model's download ends with the run that asked for it", async () => {
+    const { ownLibrary } = await import('../src/agent')
+    const download = vi.fn(async (_url: string, _options?: RequestInit) => new Response('glb'))
+    vi.stubGlobal('fetch', download)
+    const { signal } = new AbortController()
+    await ownLibrary(() => 'en').bytes('gladoffice-originals-stoneware-bowl', signal)
+    vi.unstubAllGlobals()
+    expect(download.mock.lastCall?.[1]?.signal).toBe(signal)
+  })
 })

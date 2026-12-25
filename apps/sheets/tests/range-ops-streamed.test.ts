@@ -113,6 +113,7 @@ function makeRun(state: LazyWorkbookState, sheet: unknown): OpRun {
     markApplied: () => {},
     userFacing: false,
     assertCurrent: () => {},
+    write: (apply: () => void) => apply(),
   } as unknown as OpRun
 }
 

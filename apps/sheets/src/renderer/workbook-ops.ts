@@ -18,7 +18,7 @@ import type {
   DeleteTableColumnOperation,
   DeleteTableRowOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { columnLabel, parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { renameRefSheet } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import {
   newColumnNames,
@@ -27,16 +27,18 @@ import {
   tableRowsDelete,
   tableRowsInsert,
 } from '@gladoffice/sheets-core/table-edits'
+import { freeName } from '@gladoffice/sheets-core/free-name'
+import { pivotNames, refuseTakenName, tableAndDefinedNames } from './workbook-names'
 import {
   areasOverlap,
   buildPivotLayout,
   PIVOT_SOURCE_COL_LIMIT,
   PIVOT_SOURCE_ROW_LIMIT,
   PivotLayoutError,
-  pivotOutputArea,
   type PivotLayout,
   type PivotLayoutErrorCode,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import { placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
   recordPivotAdd,
@@ -50,13 +52,7 @@ import { t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
-import {
-  applyFormatPatchToRange,
-  attachVisualUndoToLastStep,
-  nextSessionPivotName,
-  nextSessionTableName,
-  topUndoElement,
-} from './univer-sync'
+import { applyFormatPatchToRange } from './univer-sync'
 import { aiBulkUndoGate } from './univer-state'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
@@ -75,12 +71,9 @@ export function applyAiTableAdd(
   }
   const width = bounds.endColumn - bounds.startColumn + 1
   if (width > 1_000) throw new Error(t('appTableTooWide'))
-  const name = op.name ?? nextSessionTableName(state.editJournal)
-  if (
-    state.editJournal.tableAdds.some((table) => table.name.toLowerCase() === name.toLowerCase())
-  ) {
-    throw new Error(t('appTableNameUsed', { name }))
-  }
+  const names = tableAndDefinedNames(runtime, state)
+  const name = op.name ?? freeName('Table', names)
+  refuseTakenName(names, name, 'appTableNameUsed')
   for (const table of state.editJournal.tableAdds) {
     if (table.sheetId !== op.sheetId) continue
     const apart =
@@ -106,7 +99,6 @@ export function applyAiTableAdd(
       throw new Error(t('appTableOverlapsFilter', { range: filter.getRange().getA1Notation() }))
     }
   }
-  const before = topUndoElement(runtime)
   const headerValues =
     worksheet.getRange(bounds.startRow, bounds.startColumn, 1, width).getValues()[0] ?? []
   const columnNames: string[] = []
@@ -152,84 +144,28 @@ export function applyAiTableAdd(
     bandedRows: op.bandedRows ?? true,
   }
   recordTableAdd(state.editJournal, entry)
-  // Undo (Ctrl/Cmd+Z, or an AI plan rolled back after a later failure) also
-  // drops the table from the save, which frees its name and range again.
-  const journal = state.editJournal
-  attachVisualUndoToLastStep(
-    runtime,
-    {
-      undo: () => {
-        removeTableAdd(journal, op.sheetId, name)
-      },
-      redo: () => {
-        if (!journal.tableAdds.some((table) => table.name.toLowerCase() === name.toLowerCase())) {
-          recordTableAdd(journal, entry)
-        }
-      },
-    },
-    before,
-  )
-}
-
-/**
- * Runs a table row/column edit and attaches one undo step to the grid's that puts the
- * session table's save entry (bounds and column names) back as it was (sheets-agent.md, Undo).
- */
-function withTableEntryUndo(
-  runtime: UniverRuntime,
-  state: LazyWorkbookState,
-  sheetId: string,
-  tableName: string,
-  edit: () => void,
-): void {
-  const journal = state.editJournal
-  const find = () =>
-    journal.tableAdds.find(
-      (table) => table.sheetId === sheetId && table.name.toLowerCase() === tableName.toLowerCase(),
-    )
-  const prior = structuredClone(find())
-  const top = topUndoElement(runtime)
-  edit()
-  const after = structuredClone(find())
-  const put = (entry: typeof prior) => () => {
-    if (entry) updateTableAdd(journal, sheetId, tableName, structuredClone(entry))
-  }
-  attachVisualUndoToLastStep(runtime, { undo: put(prior), redo: put(after) }, top)
 }
 
 /**
  * AI delete_table: drops a session-added table from the save and from the grid (its
- * cells stay), as one undo step. Tables from the file are refused (the save cannot
- * remove them).
+ * cells stay). Tables from the file are refused (the save cannot remove them).
  */
-export async function applyAiTableDelete(
+export function applyAiTableDelete(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   op: { sheetId: string; tableName: string },
-): Promise<void> {
+): void {
   const journal = state.editJournal
   const entry = journal.tableAdds.find(
     (table) =>
       table.sheetId === op.sheetId && table.name.toLowerCase() === op.tableName.toLowerCase(),
   )
   if (!entry) throw new Error(t('appTableNotDeletable', { name: op.tableName }))
-  const top = topUndoElement(runtime)
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const live = workbook?.getTableInfoByName?.(entry.name)
-  if (live) await workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
+  // not awaited: the table is gone already, and the rest belongs to the same write
+  if (live) void workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
   removeTableAdd(journal, op.sheetId, entry.name)
-  attachVisualUndoToLastStep(
-    runtime,
-    {
-      undo: () => {
-        if (!journal.tableAdds.includes(entry)) recordTableAdd(journal, entry)
-      },
-      redo: () => {
-        removeTableAdd(journal, op.sheetId, entry.name)
-      },
-    },
-    top,
-  )
 }
 
 /// AI add_table_row: inserts one or more rows into a session-added table.
@@ -246,10 +182,8 @@ export function applyAiTableRowAdd(
   const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
   if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
   const edit = tableRowsInsert(tableEntry.area, op.row, op.count ?? 1)
-  withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
-    worksheet.insertRowsBefore(edit.index, edit.count)
-    updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
-  })
+  worksheet.insertRowsBefore(edit.index, edit.count)
+  updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
 }
 
 /// AI delete_table_row: removes one or more rows from a session-added table.
@@ -265,10 +199,8 @@ export function applyAiTableRowDelete(
   const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
   if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
   const edit = tableRowsDelete(tableEntry.area, op.row, op.count ?? 1)
-  withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
-    worksheet.deleteRows(edit.index, edit.count)
-    updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
-  })
+  worksheet.deleteRows(edit.index, edit.count)
+  updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
 }
 
 /// AI delete_table_column: removes one or more columns from a session-added table.
@@ -286,12 +218,10 @@ export function applyAiTableColumnDelete(
   const edit = tableColumnsDelete(tableEntry.area, op.column, op.count ?? 1)
   const newCols = [...tableEntry.columnNames]
   newCols.splice(op.column - 1, edit.count)
-  withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
-    worksheet.deleteColumns(edit.index, edit.count)
-    updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
-      area: edit.area,
-      columnNames: newCols,
-    })
+  worksheet.deleteColumns(edit.index, edit.count)
+  updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
+    area: edit.area,
+    columnNames: newCols,
   })
 }
 
@@ -329,28 +259,26 @@ export function applyAiTableColumnAdd(
   const edit = tableColumnsInsert(tableEntry.area, op.column, op.count ?? 1)
   const count = edit.count
   const insertTableCol = edit.index - tableEntry.area.startColumn + 1
-  withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
-    worksheet.insertColumnsBefore(edit.index, count)
-    const newCols = [...tableEntry.columnNames]
-    newCols.splice(insertTableCol - 1, 0, ...newColumnNames(op.columnName, count))
-    // Write the header cell(s) so the worksheet reflects the new name(s)
-    for (let i = 0; i < count; i += 1) {
-      worksheet
-        .getRange(tableEntry.area.startRow, edit.index + i)
-        .setValue(newCols[insertTableCol - 1 + i] ?? '')
-    }
-    // The live table draws its header from its own column names, which the inserted
-    // columns got generated (Column4): give them the requested names, as the save does.
-    renameLiveTableColumns(
-      runtime,
-      op.tableName,
-      insertTableCol - 1,
-      newCols.slice(insertTableCol - 1, insertTableCol - 1 + count),
-    )
-    updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
-      area: edit.area,
-      columnNames: newCols,
-    })
+  worksheet.insertColumnsBefore(edit.index, count)
+  const newCols = [...tableEntry.columnNames]
+  newCols.splice(insertTableCol - 1, 0, ...newColumnNames(op.columnName, count))
+  // Write the header cell(s) so the worksheet reflects the new name(s)
+  for (let i = 0; i < count; i += 1) {
+    worksheet
+      .getRange(tableEntry.area.startRow, edit.index + i)
+      .setValue(newCols[insertTableCol - 1 + i] ?? '')
+  }
+  // The live table draws its header from its own column names, which the inserted
+  // columns got generated (Column4): give them the requested names, as the save does.
+  renameLiveTableColumns(
+    runtime,
+    op.tableName,
+    insertTableCol - 1,
+    newCols.slice(insertTableCol - 1, insertTableCol - 1 + count),
+  )
+  updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
+    area: edit.area,
+    columnNames: newCols,
   })
 }
 
@@ -459,11 +387,10 @@ export function applyAiPivotAdd(
     }
     throw err
   }
-  const { matrix, width, height } = layout
-
-  const anchor = parseAddress(op.targetCell)
-  const location = pivotOutputArea(anchor, layout)
-  if (targetSheetId === op.sheetId && areasOverlap(location, source)) {
+  const { width } = layout
+  const { anchor, matrix, headerRows, block, location } = placePivot(layout, op.targetCell)
+  const height = matrix.length
+  if (targetSheetId === op.sheetId && areasOverlap(block, source)) {
     throw new Error(t('appPivotOverlapSource'))
   }
   const targetMeta = state.file.sheets.find((sheet) => sheet.id === targetSheetId)
@@ -478,24 +405,20 @@ export function applyAiPivotAdd(
     ) {
       continue
     }
-    if (areasOverlap(location, existing)) throw new Error(t('appPivotOverlapExisting'))
+    if (areasOverlap(block, existing)) throw new Error(t('appPivotOverlapExisting'))
   }
   for (const pivot of state.editJournal.pivotAdds) {
     if (pivot.sheetId !== targetSheetId) continue
-    if (areasOverlap(location, pivot.location)) {
+    if (areasOverlap(block, pivot.location)) {
       throw new Error(t('appPivotOverlapSession', { name: pivot.name }))
     }
   }
 
   // When editing an existing pivot, name is just a placeholder — the saver
   // keeps the original name from the file.
-  const name = relayout ? 'PivotEdit' : (op.name ?? nextSessionPivotName(state.editJournal))
-  if (
-    !relayout &&
-    state.editJournal.pivotAdds.some((pivot) => pivot.name.toLowerCase() === name.toLowerCase())
-  ) {
-    throw new Error(t('appPivotNameUsed', { name }))
-  }
+  const names = pivotNames(state)
+  const name = relayout ? 'PivotEdit' : (op.name ?? freeName('Pivot', names))
+  if (!relayout) refuseTakenName(names, name, 'appPivotNameUsed')
 
   if (relayout) {
     const old = relayout.oldBounds
@@ -541,11 +464,11 @@ export function applyAiPivotAdd(
   }
 
   // a value's numFmt covers its data rows and grand total, as Excel formats them
-  const dataHeight = height - layout.headerRows
+  const dataHeight = height - headerRows
   for (const { columnOffset, format } of layout.numberFormats) {
     if (dataHeight <= 0) break
     const colIdx = anchor.column + columnOffset
-    const startR = anchor.row + layout.headerRows
+    const startR = anchor.row + headerRows
     const rangeStr = `${columnLabel(colIdx)}${startR + 1}:${columnLabel(colIdx)}${startR + dataHeight}`
     applyFormatPatchToRange(targetSheet.getRange(rangeStr), { numberFormat: format })
   }
@@ -570,6 +493,7 @@ export function applyAiPivotAdd(
     recordPivotCacheRefresh(state.editJournal, relayout.cachePath)
     recordPivotRefreshUpdate(
       state.editJournal,
+      relayout.pivotPath,
       relayout.cachePath,
       targetSheetId,
       newOutputRef,
@@ -900,10 +824,4 @@ export function mergeRange(range: UniverRange, across = false, notices?: string[
 }
 
 /** Excel-style default name for an inserted sheet: the lowest free SheetN. */
-export function nextSheetName(taken: readonly string[]): string {
-  const lower = new Set(taken.map((name) => name.toLowerCase()))
-  for (let n = 1; ; n += 1) {
-    const candidate = `Sheet${n}`
-    if (!lower.has(candidate.toLowerCase())) return candidate
-  }
-}
+export const nextSheetName = (taken: readonly string[]): string => freeName('Sheet', taken)

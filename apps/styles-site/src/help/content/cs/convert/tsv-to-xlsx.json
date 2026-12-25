@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Data se čtou jako text a zachovají přesnou původní podobu."
+      "text": "Data se změní na data, jen když jsou zapsána tak, jak je píše vaše Oblast v Nastavení; se Spojenými státy zůstanou textem."
     },
     {
-      "text": "Čísla zapsaná s desetinnou čárkou, například `3,14`, zůstanou textem."
+      "text": "Čísla zapsaná s desetinnou čárkou, například `3,14`, zůstanou textem, pokud je tak vaše Oblast nepíše."
     },
     {
       "text": "Řádky nad 1 048 576 se neotevřou a aplikace to oznámí."

@@ -201,7 +201,7 @@ export const ja = {
   appOpenWorkbookFirst: '先にブックを開いてください。',
   appOpenXlsxFirst: '先にXLSXファイルを開いてください。',
   appPivotCreated:
-    'ピボットテーブルを作成しました。対象セルは{cell}です。保存するとファイルに書き込まれます。保存後はスライサー、タイムライン、更新を利用できます。',
+    'ピボットテーブルを作成しました。対象セルは{cell}です。編集や更新、スライサーやタイムラインの追加を行うには、ブックを保存してから開き直してください。',
   appPivotCreateFailed: 'ピボットテーブルを作成できませんでした。',
   appPutCursorInPivot: '先に編集するピボットテーブルの出力範囲内にカーソルを置いてください。',
   appPivotNoCacheDef: 'このピボットテーブルにはキャッシュ定義がないため編集できません。',
@@ -354,6 +354,12 @@ export const ja = {
   appDvListFromRange: 'リスト（範囲{range}から）',
   appDvListTooLong:
     '選択肢の合計が{max}文字を超えています。この状態のファイルはExcelで開けません。選択肢をセルに入力し、その範囲を指定してください。',
+  appDvListChoice:
+    'Excelのリストでは、選択肢にコンマを含めたり、=で始めたりすることはできません。選択肢をセルに入力し、その範囲を指定してください。',
+  appDvListLeftOut:
+    'Excelではこれらのドロップダウン リストの選択肢を保持できないため、保存したファイルの次の場所にはリストがありません：{places}。選択肢をセルに入力し、その範囲を指定してください。',
+  appDvMultipleSaved:
+    'Excelのリストではセルごとに選択肢を1つしか選べないため、次の場所は通常のドロップダウン リストとして保存しました：{places}。',
   appDvMessageTooLong:
     'メッセージはExcelと同様に{max}文字まで入力できます。超えた分は保持されません。',
   appRuleBrokenRef: '参照が無効です（#REF!）。このルールは適用されません',
@@ -388,7 +394,8 @@ export const ja = {
   // Tables
   appTableNeedsRows: 'テーブルにはヘッダー行と少なくとも1行のデータが必要です。',
   appTableTooWide: 'テーブルは最大1,000列までです。',
-  appTableNameUsed: 'テーブル名"{name}"はこのセッションで既に使用されています。',
+  appTableNameUsed:
+    'このブックには"{name}"という名前のテーブルまたは定義された名前が既にあります。',
   appTableOverlapsSession: 'この範囲は、このセッションで作成したテーブル"{name}"と重なっています。',
   appTableOverlapsFilter:
     'この範囲はシートのオートフィルター（{range}）と重なっています。先にフィルターをオフにしてください。テーブルには専用のフィルターボタンがあります。',
@@ -416,7 +423,7 @@ export const ja = {
     'ピボットテーブルの出力範囲が、対象シート上の既存のピボットテーブルと重なります。',
   appPivotOverlapSession:
     'ピボットテーブルの出力範囲が、このセッションで作成したピボットテーブル"{name}"と重なります。',
-  appPivotNameUsed: 'ピボットテーブル名"{name}"はこのセッションで既に使用されています。',
+  appPivotNameUsed: 'このブックには"{name}"という名前のピボットテーブルが既にあります。',
   // Formulas / subtotal / consolidate
   appActiveCellFallback: 'アクティブセル',
   appFormulaStartsEquals: '数式は"="で始める必要があります。',
@@ -633,10 +640,6 @@ export const ja = {
   appSaveFailed: 'ブックを保存できません。',
   appCfRuleUnsaveable:
     'この条件付き書式ルールはxlsxに保存できません — 別のルールの種類をお使いください。',
-  appSaveErrX14Dv:
-    'このシートには拡張(x14)のデータの入力規則があり、その入力規則の編集はまだサポートされていません。',
-  appSaveErrMultiSelectList:
-    '複数選択リストの入力規則はxlsxに保存できません — 保存する前にそのルールを削除してください。',
   appSaveErrX14Cf: 'この範囲には拡張(x14)の条件付き書式があり、今のところ変更できません。',
   appSaveErrPivotWithSheetOps:
     '新規作成したピボットテーブルはシート管理の変更と一緒に保存できません — 先にピボットテーブルを保存してください。',

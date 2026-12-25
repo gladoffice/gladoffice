@@ -23,7 +23,17 @@ import {
 import { ConditionalFormattingRuleModel } from '@univerjs/preset-sheets-conditional-formatting'
 import { installFormatRules } from '../src/renderer/format-rules'
 import { installLineMoves } from '../src/renderer/line-moves'
+import { installStyleReplay } from '../src/renderer/style-replay-undo'
+import { installTakenFormats } from '../src/renderer/taken-format'
 import type { SheetsChrome } from '../src/chrome/store.svelte'
+import type { SheetsAgentOptions } from '../src/renderer/ai/shared-agent'
+import {
+  applyChartEdit,
+  applyShapeEdit,
+  followCalculation,
+  queueChartDataSync,
+  type VisualSyncContext,
+} from '../src/renderer/visual-edit-sync'
 import { workbookFixture } from './shared-agent-fixture'
 
 /** Waits until the executor's queue and the commands' promises have settled. */
@@ -31,8 +41,38 @@ export const settle = async (): Promise<void> => {
   for (let i = 0; i < 20; i++) await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
+/** The engine's part of a Goal Seek: a moment after each guess in I6, I7 is twice that. */
+export function doublesLater(f: ReturnType<typeof ribbonOpsFixture>): void {
+  f.sheet().getRange('I6').setValue(1)
+  f.sheet().getRange('I7').setFormula('=I6*2')
+  const calculationEnd = (done: () => void) => {
+    const timer = setTimeout(() => {
+      const cells = f.workbook.getWorkbook().getSheetBySheetId('data')?.getCellMatrix()
+      if (cells) cells.getValue(6, 8)!.v = Number(cells.getValue(5, 8)!.v) * 2
+      done()
+    }, 8)
+    return { dispose: () => clearTimeout(timer) }
+  }
+  Object.assign(f.formula, { calculationEnd })
+}
+
 /** `configure` registers more Univer plugins (filter, notes, conditional formats, …). */
-export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => void) {
+export function ribbonOpsFixture(
+  full = true,
+  configure?: (univer: Univer) => void,
+  extra: Partial<SheetsAgentOptions> = {},
+) {
+  // the AI's operations on charts and shapes go the App's way too
+  const appContext = () => {
+    const ctx = f.executorContext()
+    ctx.shapeEditRef = { current: (id, changes) => applyShapeEdit(visuals, id, changes) }
+    ctx.chartEditRef = { current: (path, edit) => applyChartEdit(visuals, path, edit) }
+    ctx.visualContext = () =>
+      ({ ...f.executorContext().visualContext(), ...visuals }) as ReturnType<
+        typeof ctx.visualContext
+      >
+    return ctx
+  }
   // the facade's events need the render engine, as in the App
   const f = workbookFixture(
     full,
@@ -43,9 +83,24 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
       configure?.(univer)
     },
     undefined,
-    {},
+    { executorContext: appContext, ...extra },
     'ribbon-ops',
   )
+  /** the number of unsaved edits that the status bar shows */
+  const pending = { count: 0 }
+  const setPendingEdits: typeof f.setPendingEdits = (count, ...change) => {
+    pending.count = count
+    f.setPendingEdits(count, ...change)
+  }
+  // charts and shapes as in the App, which also draws them
+  const visuals: VisualSyncContext = {
+    ...f.refs,
+    chartSyncRef: { current: { timer: null, dirty: new Map() } },
+    setMessage: (message) => messages.push(message),
+    setPendingEdits,
+    refreshLazyVisuals() {},
+    refreshDemoVisuals() {},
+  }
   // the App's own listeners below record everything
   f.standInJournal.dispose()
   const messages: string[] = []
@@ -65,19 +120,22 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
   }
   if (f.runtime.univer.__getInjector().has(ConditionalFormattingRuleModel))
     installFormatRules(f.runtime)
+  installStyleReplay(f.runtime)
   const listeners = [
     installLineMoves(f.runtime),
+    followCalculation(f.runtime, () => visuals),
+    installTakenFormats(f.runtime, f.refs.lazyWorkbookRef, setPendingEdits),
     installJournalListener({
       runtime: f.runtime,
       editingCellRef: { current: false },
       setNeedsSave: () => {},
       lazyWorkbookRef: f.refs.lazyWorkbookRef,
-      queueChartDataSync: () => {},
+      queueChartDataSync: (sheetId, bounds) => queueChartDataSync(visuals, sheetId, bounds),
       setMessage: (message) => messages.push(String(message)),
-      setPendingEdits: () => {},
+      setPendingEdits,
       pageBreakLayersRef: pageBreaks.layers,
       installPageBreakLayers: (sheetId) => pageBreaks.draw(sheetId),
-      refreshLazyVisuals: () => {},
+      refreshLazyVisuals: visuals.refreshLazyVisuals,
       sparklineDisposablesRef: { current: [] },
       sparklineTimerRef: { current: null },
     }),
@@ -95,7 +153,8 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
   const setMessage = (message: string) => messages.push(message)
   const runOps = (ops: readonly WorkbookOperation[], successMessage?: string | null) => {
     applied.push(ops)
-    return applyChangePlan(planFromOps(ops, f.workbook, 'ribbon'), f.executorContext(), {
+    const context = { ...f.executorContext(), setPendingEdits }
+    return applyChangePlan(planFromOps(ops, f.workbook, 'ribbon'), context, {
       userFacing: true,
       ...(successMessage === undefined ? {} : { successMessage }),
     })
@@ -104,7 +163,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     univerRef: f.refs.univerRef,
     lazyWorkbookRef: f.refs.lazyWorkbookRef,
     setMessage,
-    setPendingEdits: () => {},
+    setPendingEdits,
     openAdvancedFilter: () => {
       throw new Error('Unexpected dialog')
     },
@@ -113,7 +172,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     univerRef: f.refs.univerRef,
     lazyWorkbookRef: f.refs.lazyWorkbookRef,
     setMessage,
-    setPendingEdits: () => {},
+    setPendingEdits,
     runOps,
   }
   const unexpected = (): never => {
@@ -135,7 +194,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     setChartDialog: unexpected,
     openDialog: (dialog) => dialogs.push(dialog),
     openRecommendedCharts: unexpected,
-    setPendingEdits: () => {},
+    setPendingEdits,
     visualContext: () => f.executorContext().visualContext(),
     dataToolsContext: () => data,
     pivotContext: unexpected,
@@ -158,16 +217,20 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
   }
   const dispose = () => {
     listeners.forEach((listener) => listener.dispose())
+    clearTimeout(visuals.chartSyncRef.current.timer ?? undefined)
     f.dispose()
   }
   return {
     ...f,
     dispose,
+    appContext,
     pageBreaks,
+    visuals,
     ribbon,
     pageLayout,
     data,
     messages,
+    pending,
     dialogs,
     applied,
     runOps,

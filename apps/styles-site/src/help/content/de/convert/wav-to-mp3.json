@@ -49,7 +49,7 @@
       "text": "Die Bittiefe einer 24-Bit- oder Gleitkomma-WAV wird nicht übernommen: MP3 hat keine eigene Bittiefe."
     },
     {
-      "text": "Tags in der WAV, etwa ein Titel in einem `LIST`-Chunk, werden nicht in die MP3 geschrieben."
+      "text": "Tags in der WAV, etwa ein Titel in einem `LIST`-Chunk, werden zu ID3-Tags in der MP3."
     }
   ],
   "sections": [

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentHostPort, AgentSurface, EditorContext, Reply } from '@gladoffice/platform'
 import type { HostedAgentSurface } from '@gladoffice/platform/agent-surface'
+import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import { openingWait } from '@gladoffice/platform/lazy-agent-surface'
 import type { FrozenSelection } from './tools'
 
 export interface SheetsAgentBinding {
   readonly sessionId: string
+  readonly edits: DocumentEdits
   /** The shell's agent host: launches and run attachment reads. */
   readonly host?: AgentHostPort
   /** Opens an unsaved AI output (create_document) in a new tab. */
@@ -33,6 +35,7 @@ export interface SheetsAgentBinding {
 /** Stable mount handle while React starts/stops the real workbook controller. */
 export function createSheetsAgentBinding(
   sessionId: string,
+  edits: DocumentEdits,
   host?: AgentHostPort,
   openNew?: EditorContext['openNew'],
 ): SheetsAgentBinding {
@@ -94,6 +97,7 @@ export function createSheetsAgentBinding(
   }
   return {
     sessionId,
+    edits,
     ...(host ? { host } : {}),
     ...(openNew ? { openNew } : {}),
     surface: {

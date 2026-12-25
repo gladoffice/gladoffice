@@ -26,6 +26,8 @@ export class PivotExpandError extends Error {}
 
 /// Carries the intended new output area for one recomputed pivot.
 export interface PivotRefreshUpdate {
+  /// xl/pivotTables/pivotTableN.xml; without it, the first one on the cache
+  readonly path?: string | undefined
   /// xl/pivotCache/pivotCacheDefinitionN.xml
   readonly cachePath: string
   /// xl/worksheets/sheetN.xml — the sheet that hosts the pivot output.
@@ -216,7 +218,7 @@ export async function applyPivotLayoutExpansions(
     updates.flatMap((update) => (update.relayout ? [update.relayout] : [])),
   )
   for (const update of updates) {
-    const pivotTablePath = await findPivotTablePathForCache(pkg, update.cachePath)
+    const pivotTablePath = update.path ?? (await findPivotTablePathForCache(pkg, update.cachePath))
     if (!pivotTablePath) {
       // Cache not yet linked to a table (edge case: bare cache from old save) — skip.
       continue

@@ -5,6 +5,7 @@ import type { IRange } from '@univerjs/core'
 import {
   areasOf,
   areaText,
+  moveFormula,
   moveLocation,
   moveRange,
   moveRule,
@@ -111,6 +112,10 @@ export const targetNow = (state: LazyWorkbookState, sheetId: string, target: str
         target,
       )
     : target
+
+/** A formula of the file that names its sheets, after everything that moved cells. */
+export const formulaNow = (state: LazyWorkbookState, formula: string): string =>
+  movesNow(state).reduce((now, { move }) => moveFormula(now, '', move), formula)
 
 /** A rule of the grid after the moves: none when its cells are gone, more than one when they come
  *  to read differently; undefined when the moves change nothing. */

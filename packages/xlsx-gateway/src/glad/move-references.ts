@@ -562,6 +562,7 @@ function relativeTo({ row, column }: Part, formula: string): string {
   })
 }
 
+/** The areas a list of addresses names (`A1:B2 D:D`). */
 export const areasOf = (ranges: string): Area[] =>
   ranges.split(/\s+/).flatMap((ref) => readAddress(ref)?.area ?? [])
 

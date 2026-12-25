@@ -15,6 +15,8 @@ import { TransformImageObjectCommand } from '@/engine/text/commands/TransformIma
 import { SetImageTransformCommand } from '@/engine/text/commands/SetImageTransformCommand';
 import { SetLockCommand } from '@/engine/text/commands/SetLockCommand';
 import { ChangeZOrderCommand } from '@/engine/text/commands/ChangeZOrderCommand';
+import { CompositeCommand } from '@/engine/text/commands/CompositeCommand';
+import { MergeRunsCommand } from '@/engine/text/commands/MergeRunsCommand';
 import type { EditSession } from '@/engine/text/session';
 import {
   close,
@@ -197,6 +199,43 @@ describe('PDF delete object (DeleteImageCommand, DeleteObjectCommand)', () => {
     expect(round(runs(restored).find((r) => r.text === 'Alpha')!.bounds)).toEqual(
       round(alpha.bounds),
     );
+  });
+
+  it('undo of a deletion or a merge leaves every object of the saved file in its place', async () => {
+    // text, picture over it, text
+    const covered = { ...QUAD, box: { x: 60, y: 690, width: 120, height: 40 } };
+    const s = track(
+      await pageWith(
+        [covered, { ...QUAD, box: { x: 300, y: 100, width: 50, height: 50 } }],
+        await textPage([
+          { text: 'Alpha', x: 72, y: 700 },
+          { text: 'Omega', x: 300, y: 400 },
+        ]),
+      ),
+    );
+    const [alpha, omega] = runs(s);
+    s.store.dispatch(new ChangeZOrderCommand({ pageIndex: 0, runId: omega!.id, mode: 'forward' }));
+    const before = objectOrder(s);
+    expect(before).toEqual([1, 3, 1, 3]);
+    const looks = pixel(s, 120, 712);
+    const order = runs(s).map((run) => run.text);
+
+    s.store.dispatch(
+      new CompositeCommand([
+        new DeleteObjectCommand({ pageIndex: 0, runId: alpha!.id }),
+        new DeleteImageCommand({ pageIndex: 0, imageId: images(s)[0]!.id }),
+      ]),
+    );
+    expect(objectOrder(s)).toEqual([1, 3]);
+    s.store.undo();
+    expect(runs(s).map((run) => run.text)).toEqual(order);
+    expect(objectOrder(track(await reopen(s)))).toEqual(before);
+    expect(pixel(s, 120, 712)).toEqual(looks);
+
+    s.store.dispatch(new MergeRunsCommand({ pageIndex: 0, runIds: runs(s).map((run) => run.id) }));
+    expect(objectOrder(track(await reopen(s)))).toEqual(before);
+    s.store.undo();
+    expect(objectOrder(track(await reopen(s)))).toEqual(before);
   });
 });
 

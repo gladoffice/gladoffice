@@ -37,7 +37,7 @@
       "text": "Ảnh có cạnh dài hơn vượt 4096 pixel được thu nhỏ xuống 4096."
     },
     {
-      "text": "Không sao chép các thẻ TIFF như độ phân giải (dpi), EXIF và hồ sơ màu."
+      "text": "Không sao chép các thẻ TIFF như độ phân giải (dpi) và EXIF; dữ liệu XMP và hồ sơ màu RGB thì được sao chép."
     }
   ],
   "sections": [

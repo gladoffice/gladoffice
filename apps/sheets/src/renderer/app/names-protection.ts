@@ -4,8 +4,10 @@ import type { RefObject, Dispatch, SetStateAction } from 'react'
 import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { univerDefinedNames, workbookStructureLocked } from '../univer-sync'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
+import { refuseTakenDefinedName } from '../workbook-names'
 import { allowEditRanges, setAllowEditRanges } from '../protection-actions'
 import { journalSize } from '../edit-journal'
+import { inOneStep } from '../undo-batch'
 import { t } from '../i18n/locale'
 import type { DefinedNameRow, DefinedNameAction } from '../dialog-models'
 
@@ -13,7 +15,7 @@ export interface NamesProtectionDeps {
   readonly univerRef: RefObject<UniverRuntime | null>
   readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
   readonly setMessage: Dispatch<SetStateAction<string>>
-  readonly setPendingEdits: (count: number) => void
+  readonly setPendingEdits: (count: number, place: string) => void
 }
 
 /// Defined names and sheet/workbook protection for the chrome dialogs; the App
@@ -49,12 +51,14 @@ export function namesProtection(deps: NamesProtectionDeps) {
   function handleDefinedNameAction(action: DefinedNameAction): string | null {
     const runtime = univerRef.current
     const workbook = runtime?.univerAPI.getActiveWorkbook()
-    if (!workbook || !lazyWorkbookRef.current) {
+    const state = lazyWorkbookRef.current
+    if (!runtime || !workbook || !state) {
       return t('appNamesNeedFile')
     }
     if (action.kind !== 'remove' && !fitsFormula(action.ref)) return t('appFormulaTooLong')
     try {
       if (action.kind === 'add') {
+        refuseTakenDefinedName(runtime, state, action.name, action.sheetId ?? undefined)
         const wb = workbook as unknown as {
           newDefinedNameBuilder(): {
             load(param: Record<string, unknown>): { build(): unknown }
@@ -83,6 +87,8 @@ export function namesProtection(deps: NamesProtectionDeps) {
         if (action.kind === 'remove') {
           target.delete()
         } else {
+          if (action.name.toLowerCase() !== action.originalName.toLowerCase())
+            refuseTakenDefinedName(runtime, state, action.name, action.scopeSheetId ?? undefined)
           if (action.name !== action.originalName) target.setName(action.name)
           target.setRef(action.ref.replace(/^=/, ''))
         }
@@ -101,7 +107,7 @@ export function namesProtection(deps: NamesProtectionDeps) {
     const sheetId = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
     if (!state || !sheetId) return null
     const journaled = state.editJournal.sheetProtection.get(sheetId)
-    if (journaled !== undefined) return journaled
+    if (journaled !== undefined) return journaled !== false
     const file = state.sheetProtections.get(sheetId)
     if (file) return file.protected
     return state.editJournal.sheets.added.has(sheetId) ? false : null
@@ -127,11 +133,12 @@ export function namesProtection(deps: NamesProtectionDeps) {
 
   function applyProtectedRanges(ranges: readonly { name: string; sqref: string }[]): string | null {
     const state = lazyWorkbookRef.current
-    const sheetId = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
-    if (!state || !sheetId) return t('appProtectionNeedsFile')
-    const refused = setAllowEditRanges(state, sheetId, ranges)
+    const runtime = univerRef.current
+    const sheetId = runtime?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
+    if (!runtime || !state || !sheetId) return t('appProtectionNeedsFile')
+    const refused = inOneStep(runtime, state, () => setAllowEditRanges(state, sheetId, ranges))
     if (refused !== null) return t(refused)
-    setPendingEdits(journalSize(state.editJournal))
+    setPendingEdits(journalSize(state.editJournal), `${sheetId} ranges open for editing`)
     setMessage(t('appRangesRecorded', { count: ranges.length }))
     return null
   }

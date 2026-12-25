@@ -44,6 +44,7 @@ import type { GladReadNotes } from './export/glad-files'
 import { locale, setLang, t } from './i18n'
 import { htmlLang } from '@gladoffice/i18n'
 import { exportSettingsFor } from '@gladoffice/platform/export-settings'
+import { designEdits } from './store/edit-stamp'
 import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, AudioClip } from './types'
 import { templateApplied, templateMusic } from './utils/template-sound'
@@ -446,11 +447,9 @@ export async function mountEditor(
   editor.fileStem = fileName?.replace(/\.\w+$/, '')
   let lastTitle: string | null = null
   let reportedName: string | null = null
-  let lastEdit: number | null = null
-  let lastDirty = false
   // the design's revision for the shell: one more each time its edit stamp moves, an undo and a
   // redo included (docs/spec/shell.md, Save state)
-  let rev = 0
+  const edits = designEdits(editor, context)
   // this document's packed media: a capture re-packs only the media that changed
   const gladMedia: GladMediaCache = new Map()
   /** the exports and recordings running: one that ends leaves the others reported */
@@ -546,20 +545,7 @@ export async function mountEditor(
               instruction,
             })
         : undefined,
-    onDirty: (dirty) => {
-      const stamp = editor.doc.updatedAt
-      // a change with no stamp of its own (a clip that arrives late, a font choice) counts
-      // when it makes the document unsaved
-      const unsaved = dirty && !lastDirty
-      lastDirty = dirty
-      if (stamp === lastEdit && !unsaved) return
-      lastEdit = stamp
-      // as it opened, and what joins it unedited (video.md, 1), is revision 0
-      if (!dirty) return
-      rev += 1
-      if (context.onEdit) context.onEdit(rev)
-      else context.onDirty(true)
-    },
+    onDirty: () => void edits(),
   }
   editor.setDesignService(context.design ?? null)
   editor.setStylePicker(context.stylePicker ?? null)
@@ -590,6 +576,7 @@ export async function mountEditor(
   // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
   const agent = context.agentSessionId
     ? createLazyArtboardAgentSurface({
+        edits,
         ...(context.templates ? { templates: context.templates } : {}),
         // the files the user attached to a message (agent-editors.md, The user's files)
         ...(context.agentHost?.readAttachment
@@ -639,12 +626,10 @@ export async function mountEditor(
       // the Save As font choice is the document's before it is encoded (font-embedding.md, 2)
       if (options?.fonts) {
         ;(await import('./fonts/embedding')).setFontEmbedSetting(editor, options.fonts)
-        // its revision is counted before the capture reads one
-        flushSync()
       }
       // the stamp, the revision and the document below are read in one synchronous step
       const captured = editor.doc.updatedAt
-      const capturedRev = rev
+      const capturedRev = edits().rev
       const background = !!options?.background
       // a user save brings page 1's title, which the shell suggests while the document is
       // untitled (docs/spec/shell.md, First save suggests the first page's title)
@@ -788,8 +773,8 @@ export async function mountEditor(
       // the fonts an SVG, HTML or Astro export could not embed (the dialog's notice)
       let notEmbedded: string[] = []
       const onMissingFonts = (families: string[]) => (notEmbedded = families)
-      // what an export kept still, scaled or left out (the dialog's toast)
-      let motionNotice = ''
+      // what the file keeps still, scales, changes or leaves out (the dialog's toast)
+      let lossNotice = ''
       // the Project file and PowerPoint of a .pptm leave its macros out (conversions.md, 11)
       const macroNotice =
         ui.macros && (format === 'glad' || format === 'pptx')
@@ -862,7 +847,7 @@ export async function mountEditor(
             ext,
             format === 'mp4' ? 'mp4' : 'webm',
           )
-          if (text !== t('Exported')) motionNotice = text
+          if (text !== t('Exported')) lossNotice = text
         }
       } else if (format === 'hyperframes' && playsAsVideo(kind)) {
         // the Export dialog's HyperFrames (docs/spec/video.md, 5)
@@ -873,7 +858,7 @@ export async function mountEditor(
         notEmbedded = out.missingFonts
         const kept = [...new Set(out.lossy.map((l) => l.name))]
         if (kept.length)
-          motionNotice = t('Exported. Some motion stays at its end state: {elements}', {
+          lossNotice = t('Exported. Some motion stays at its end state: {elements}', {
             elements: kept.join(', '),
           })
       } else if (format === 'remotion' && kind === 'video') {
@@ -884,11 +869,11 @@ export async function mountEditor(
         notEmbedded = out.missingFonts
         const left = [...new Set(out.leftOut.map((l) => l.name))]
         if (left.length)
-          motionNotice = t('Exported. Some motion is left out: {elements}', {
+          lossNotice = t('Exported. Some motion is left out: {elements}', {
             elements: left.join(', '),
           })
       } else if (format === 'glad' && source) {
-        const bytes = await gladBytes(doc, (notice) => (motionNotice = notice))
+        const bytes = await gladBytes(doc, (notice) => (lossNotice = notice))
         blob = new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME })
       } else if (format === 'handouts' && kind === 'deck') {
         blob = await (
@@ -897,8 +882,10 @@ export async function mountEditor(
         file = `${name}-handouts.docx`
       } else if (format === 'pptx' && toPptx && toSlides(doc)) {
         const { pptxDocument } = await import('./export/pptx-pages')
-        const { bytes, skipped, effects, scaled } = await toPptx(pptxDocument(doc))
-        motionNotice = pptxLossNotice(skipped, effects, 0, scaled) ?? ''
+        const { bytes, skipped, effects, workbooks, flyThroughLosses, scaled } = await toPptx(
+          pptxDocument(doc),
+        )
+        lossNotice = pptxLossNotice(skipped, effects, workbooks, flyThroughLosses, scaled) ?? ''
         blob = new Blob([bytes.slice()], { type: PPTX_MIME })
       } else if (format === 'docx' && kind === 'design') {
         // the document's fonts first (docs/spec/design-docx-export.md)
@@ -911,7 +898,7 @@ export async function mountEditor(
         bytes: new Uint8Array(await blob.arrayBuffer()),
         mimeType: blob.type || 'application/octet-stream',
         lastModified: Date.now(),
-        ...(failedFonts.length || notEmbedded.length || motionNotice || macroNotice
+        ...(failedFonts.length || notEmbedded.length || lossNotice || macroNotice
           ? {
               notices: [
                 ...(failedFonts.length
@@ -929,7 +916,7 @@ export async function mountEditor(
                       }),
                     ]
                   : []),
-                ...(motionNotice ? [motionNotice] : []),
+                ...(lossNotice ? [lossNotice] : []),
                 ...(macroNotice ? [macroNotice] : []),
               ],
             }

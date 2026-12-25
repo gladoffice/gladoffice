@@ -350,7 +350,9 @@ describe('sheet remove save', () => {
       'xl/media/image \u4e00.png',
     )
     expect(() => resolveRelTarget('xl/workbook.xml', 'worksheets/%ZZ.xml')).toThrow()
-    expect(() => resolveRelTarget('xl/workbook.xml', '../../outside.xml')).toThrow()
+    // a step above the root is dropped (RFC 3986, 5.2.4)
+    expect(resolveRelTarget('xl/workbook.xml', '../../outside.xml')).toBe('outside.xml')
+    expect(resolveRelTarget('xl/workbook.xml', '..%2f..%5c../etc/passwd')).toBe('etc/passwd')
     expect(relsPathFor('xl/drawings/drawing1.xml')).toBe('xl/drawings/_rels/drawing1.xml.rels')
     expect(partPathForRels('xl/drawings/_rels/drawing1.xml.rels')).toBe('xl/drawings/drawing1.xml')
     expect(partPathForRels('_rels/.rels')).toBe('')

@@ -20,6 +20,8 @@ export interface PrintVisual {
   readonly heightPx: number
   /// the size `html` is laid out at, when hidden rows or columns made the frame smaller
   readonly drawn?: { readonly widthPx: number; readonly heightPx: number }
+  /// the frame leaves out hidden lines already, or keeps its size over them
+  readonly framed?: boolean
   readonly html: string
 }
 
@@ -74,6 +76,7 @@ export function snapshotPrintVisuals(
   for (const frame of frames) {
     const node = visualNode(doc, frame.visual.id)
     if (!node) continue
+    const { anchor, rotation } = frame.visual
     roots.push(node)
     const clone = node.cloneNode(true) as HTMLElement
     stripInteractive(clone)
@@ -87,6 +90,7 @@ export function snapshotPrintVisuals(
       offsetYPx: frame.marginY,
       widthPx: frame.width,
       heightPx: frame.height,
+      framed: anchor?.editAs !== undefined || (anchor?.explicitTo === true && !rotation),
       html: clone.outerHTML,
     })
   }

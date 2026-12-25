@@ -34,7 +34,7 @@
       "text": "Audio dinyahkod dan dikodkan semula sebagai MP3 pada kadar bit yang anda pilih. Ini langkah kedua yang mengurangkan kualiti."
     },
     {
-      "text": "Komen Vorbis (tajuk, artis) tidak disalin ke MP3."
+      "text": "Tajuk, artis dan album daripada komen Vorbis disalin ke dalam MP3; imej kulit tidak."
     },
     {
       "text": "Fail mono menjadi MP3 stereo; fail dengan lebih daripada dua saluran mengekalkan dua yang pertama."

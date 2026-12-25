@@ -77,7 +77,7 @@
           "text": "Formebenen mit Verlaufs- oder Musterfüllung sowie Smartobjekte öffnen sich als Pixel."
         },
         {
-          "text": "Andere Ebeneneffekte wie Schatten nach innen, abgeflachte Kanten, Glanz oder Verlaufsüberlagerung werden nicht dargestellt und gehen beim Speichern verloren."
+          "text": "Andere Ebeneneffekte wie Schatten nach innen, abgeflachte Kanten, Glanz oder Verlaufsüberlagerung werden nicht dargestellt, bleiben aber beim Speichern als PSD erhalten. Effekte mit Muster gehen verloren."
         },
         {
           "text": "Andere Einstellungsebenen wie Dynamik oder Belichtung werden beim Öffnen weggelassen."

@@ -22,7 +22,6 @@ import {
   recordStructuralOp,
   journalSize,
   removeStructuralOp,
-  recordNeutralStyleRange,
   NO_FILL_STYLE,
   recordSparklineAdd,
   removeSparklineAdd,
@@ -114,7 +113,7 @@ export function handleStyleCommand(
       style: delta,
     }
     recordStructuralOp(state.editJournal, sheetId, op)
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} format of whole columns`)
     // ⌘Z must also retract the column default, or a save after undo would
     // still write <col style> and new cells would inherit the undone format.
     // Attached to the font command's own undo entry: one press reverts the
@@ -122,14 +121,8 @@ export function handleStyleCommand(
     attachVisualUndoToLastStep(
       runtime,
       {
-        undo: () => {
-          removeStructuralOp(state.editJournal, sheetId, op)
-          ctx.setPendingEdits(journalSize(state.editJournal))
-        },
-        redo: () => {
-          recordStructuralOp(state.editJournal, sheetId, op)
-          ctx.setPendingEdits(journalSize(state.editJournal))
-        },
+        undo: () => removeStructuralOp(state.editJournal, sheetId, op),
+        redo: () => recordStructuralOp(state.editJournal, sheetId, op),
       },
       undoTopBefore,
     )
@@ -227,8 +220,7 @@ export function handleStyleCommand(
         break
       }
       case 'cellprot': {
-        // No Univer model for cell protection — journal the neutral delta
-        // directly. File-only: not rendered, not undoable.
+        // No Univer model for cell protection: the op journals it, with an undo step.
         const state = ctx.lazyWorkbookRef.current
         if (!state) {
           ctx.setMessage(t('appSettingNeedsFile'))
@@ -240,25 +232,15 @@ export function handleStyleCommand(
           ctx.setMessage(t('appTooManyCellsForSetting'))
           return
         }
-        const delta: WorkbookStyleEdit = {}
-        if (argument === 'locked-on') delta.protectionLocked = true
-        else if (argument === 'locked-off') delta.protectionLocked = false
-        if (extra === 'hidden-on') delta.protectionHidden = true
-        else if (extra === 'hidden-off') delta.protectionHidden = false
-        if (Object.keys(delta).length === 0) return
-        recordNeutralStyleRange(
-          state.editJournal,
-          sheetId,
-          {
-            startRow: range.getRow(),
-            endRow: range.getRow() + range.getHeight() - 1,
-            startColumn: range.getColumn(),
-            endColumn: range.getColumn() + range.getWidth() - 1,
-          },
-          delta,
+        const format = {
+          ...(argument && { locked: argument === 'locked-on' }),
+          ...(extra && { hidden: extra === 'hidden-on' }),
+        }
+        if (Object.keys(format).length === 0) return
+        void ctx.runOps(
+          [{ op: 'format_range', sheetId, range: range.getA1Notation(), format }],
+          t('appProtectionFlagsRecorded'),
         )
-        ctx.setPendingEdits(journalSize(state.editJournal))
-        ctx.setMessage(t('appProtectionFlagsRecorded'))
         return
       }
       case 'merge': {
@@ -699,7 +681,7 @@ export function handleStyleCommand(
         }
         recordSparklineAdd(state.editJournal, entry)
         const refreshSparklinesHere = (): void => {
-          ctx.setPendingEdits(journalSize(state.editJournal))
+          ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} sparklines`)
           queueSparklineInstall(
             runtime,
             ctx.lazyWorkbookRef,

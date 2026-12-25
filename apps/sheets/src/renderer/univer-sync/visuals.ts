@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { IUndoRedoService, ICommandService, CommandType } from '@univerjs/core'
+import { IUndoRedoService, ICommandService, CommandType, type IUndoRedoItem } from '@univerjs/core'
 import { IRenderManagerService } from '@univerjs/engine-render'
 import { SheetSkeletonManagerService } from '@univerjs/sheets-ui'
 import { parseRange, rangeCellCount } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -27,9 +27,15 @@ import type {
   ShapeEditChanges,
   SparklineGroupState,
 } from '../WorkbookVisuals'
-import { isVisualDragActive, isChartEditorOpen, setInstalledVisualFrames } from '../visual-state'
+import {
+  type InstalledVisual,
+  isVisualDragActive,
+  isChartEditorOpen,
+  setInstalledVisualFrames,
+} from '../visual-state'
 import { loadedWorkbookVisuals, loadWorkbookVisuals } from '../visuals-loader'
-import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
+import type { UniverRuntime, UniverWorksheet, LazyWorkbookState } from '../univer-state'
+import { lazyRangeEditable } from './lazy-window'
 import { readSheetRangeMapped } from './sidecar-read'
 
 /// Reads a single-row/column vector for chart data-range edits. In lazy mode
@@ -40,42 +46,15 @@ interface VisualUndoStep {
   redo(): void
 }
 
-/// Mutation id of a visual edit step; its params are registry tokens resolving
-/// to closures.
+/// Mutation id of a visual edit step. Its params hold the step itself, so that it lives as
+/// long as its entry of the history and no longer.
 export const VISUAL_UNDO_COMMAND_ID = 'sheets.mutation.visual-edit-step'
-const visualUndoRegistry = new Map<number, VisualUndoStep>()
-let visualUndoSequence = 0
+interface VisualUndoParams {
+  readonly step: VisualUndoStep
+  readonly direction: 'undo' | 'redo'
+}
 const visualUndoRuntimes = new WeakSet<object>()
 
-/// How many visual-edit steps stay resolvable, evicted least-recently-used
-/// first. A token only matters while its undo entry is still on the stack, and
-/// a user can only step back a bounded number of times — Excel's own undo depth
-/// is 100 — so a token deeper than that can never be run again. Past the bound
-/// the evicted step's ⌘Z goes inert (the command handler returns false); it does
-/// not corrupt the stack or the redo side. Without a bound the registry grew for
-/// the life of the renderer process, retaining every chart/shape edit's closure
-/// pair for the whole session.
-export const VISUAL_UNDO_REGISTRY_CAP = 100
-
-/// Registers a step and returns the token its mutation pair carries. Evicts
-/// least-recently-used entries past VISUAL_UNDO_REGISTRY_CAP; `Map` iterates in
-/// insertion order, so the first key is the coldest entry. Callers re-insert on
-/// use (see the command handler) to keep an actively-stepped-through step warm.
-function registerVisualUndoStep(step: VisualUndoStep): number {
-  const token = ++visualUndoSequence
-  visualUndoRegistry.set(token, step)
-  while (visualUndoRegistry.size > VISUAL_UNDO_REGISTRY_CAP) {
-    const coldest = visualUndoRegistry.keys().next()
-    if (coldest.done) break
-    visualUndoRegistry.delete(coldest.value)
-  }
-  return token
-}
-
-/// Appends a registry step to the undo entry a Univer command just pushed, so
-/// ONE ⌘Z reverts the whole user action (cells + shadow journal op) instead of
-/// needing a second, visually-inert undo press. Falls back to a
-/// standalone entry when the stack is empty.
 /// The current top undo element (opaque identity token): callers snapshot it
 /// BEFORE running a Univer command, so attachVisualUndoToLastStep can tell a
 /// freshly pushed entry from a stale one (a no-op command pushes nothing, and
@@ -83,121 +62,73 @@ function registerVisualUndoStep(step: VisualUndoStep): number {
 /// unrelated edit).
 export function topUndoElement(runtime: UniverRuntime): unknown {
   try {
-    const injector = (
-      runtime.univer as unknown as {
-        __getInjector(): { get<T>(token: unknown): T }
-      }
-    ).__getInjector()
-    return injector.get<{ pitchTopUndoElement(): unknown }>(IUndoRedoService).pitchTopUndoElement()
+    return runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
   } catch {
     return null
   }
 }
 
+/// Appends a step to the undo entry a Univer command just pushed, so ONE ⌘Z reverts the
+/// whole user action (cells + shadow journal op) instead of needing a second,
+/// visually-inert undo press. Without such an entry the step gets its own.
 export function attachVisualUndoToLastStep(
   runtime: UniverRuntime,
   step: VisualUndoStep,
-  /// topUndoElement() snapshot taken before the command this step shadows;
-  /// when the top is unchanged the step gets its own standalone entry instead
+  /// topUndoElement() snapshot taken before the command this step shadows
   notThisElement?: unknown,
 ): void {
-  const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
-  if (!unitId) return
-  const injector = (
-    runtime.univer as unknown as {
-      __getInjector(): { get<T>(token: unknown): T }
-    }
-  ).__getInjector()
-  ensureVisualUndoCommand(injector, runtime)
-  const token = registerVisualUndoStep(step)
-  const mutation = (direction: 'undo' | 'redo') => ({
-    id: VISUAL_UNDO_COMMAND_ID,
-    params: { token, direction },
-  })
-  const service = injector.get<{
-    pitchTopUndoElement(): {
-      unitID: string
-      undoMutations: { id: string; params: unknown }[]
-      redoMutations: { id: string; params: unknown }[]
-    } | null
-    pushUndoRedo(item: {
-      unitID: string
-      undoMutations: { id: string; params: unknown }[]
-      redoMutations: { id: string; params: unknown }[]
-    }): void
-  }>(IUndoRedoService)
-  const top = service.pitchTopUndoElement()
-  if (top && top.unitID === unitId && top !== notThisElement) {
-    top.undoMutations.push(mutation('undo'))
-    top.redoMutations.push(mutation('redo'))
-    return
-  }
-  service.pushUndoRedo({
-    unitID: unitId,
-    undoMutations: [mutation('undo')],
-    redoMutations: [mutation('redo')],
-  })
+  const top = topUndoElement(runtime) as IUndoRedoItem | null
+  const own =
+    top !== notThisElement && top?.unitID === runtime.univerAPI.getActiveWorkbook()?.getId()
+  pushVisualUndo(runtime, step, own ? top : null)
 }
 
 /// Interactive visual ops (chart edits, moves, deletes, inserts) enter
 /// Univer's own undo stack as a custom mutation pair, so ⌘Z interleaves
 /// them correctly with cell edits.
-function ensureVisualUndoCommand(
-  injector: { get<T>(token: unknown): T },
-  runtime: UniverRuntime,
-): void {
+function ensureVisualUndoCommand(runtime: UniverRuntime): void {
   if (visualUndoRuntimes.has(runtime)) return
   visualUndoRuntimes.add(runtime)
-  injector
-    .get<{
-      registerCommand(command: {
-        id: string
-        type: unknown
-        handler: (
-          accessor: unknown,
-          params?: { token: number; direction: 'undo' | 'redo' },
-        ) => boolean
-      }): unknown
-    }>(ICommandService)
+  runtime.univer
+    .__getInjector()
+    .get(ICommandService)
     .registerCommand({
       id: VISUAL_UNDO_COMMAND_ID,
       type: CommandType.MUTATION,
       handler: (_accessor, params) => {
-        const entry = params ? visualUndoRegistry.get(params.token) : undefined
-        if (!entry || !params) return false
-        // Refresh recency so a step the user is stepping through is never the
-        // one evicted ahead of untouched entries.
-        visualUndoRegistry.delete(params.token)
-        visualUndoRegistry.set(params.token, entry)
-        if (params.direction === 'undo') entry.undo()
-        else entry.redo()
+        if (!params) return false
+        const { step, direction } = params as VisualUndoParams
+        step[direction]()
         return true
       },
     })
 }
 
-export function pushVisualUndo(runtime: UniverRuntime, step: VisualUndoStep): void {
-  const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
-  if (!unitId) return
-  const injector = (
-    runtime.univer as unknown as {
-      __getInjector(): { get<T>(token: unknown): T }
-    }
-  ).__getInjector()
-  ensureVisualUndoCommand(injector, runtime)
-  const token = registerVisualUndoStep(step)
-  injector
-    .get<{
-      pushUndoRedo(item: {
-        unitID: string
-        undoMutations: { id: string; params: { token: number; direction: 'undo' | 'redo' } }[]
-        redoMutations: { id: string; params: { token: number; direction: 'undo' | 'redo' } }[]
-      }): void
-    }>(IUndoRedoService)
+/// Puts a step in the history: at the end of `entry`, or as an entry of its own.
+export function pushVisualUndo(
+  runtime: UniverRuntime,
+  step: VisualUndoStep,
+  entry: IUndoRedoItem | null = null,
+): void {
+  const unitID = runtime.univerAPI.getActiveWorkbook()?.getId()
+  if (!unitID) return
+  ensureVisualUndoCommand(runtime)
+  const mutation = (direction: VisualUndoParams['direction']) => ({
+    id: VISUAL_UNDO_COMMAND_ID,
+    params: { step, direction } satisfies VisualUndoParams,
+  })
+  if (entry) {
+    entry.undoMutations.push(mutation('undo'))
+    entry.redoMutations.push(mutation('redo'))
+    return
+  }
+  runtime.univer
+    .__getInjector()
+    .get(IUndoRedoService)
     .pushUndoRedo({
-      unitID: unitId,
-      undoMutations: [{ id: VISUAL_UNDO_COMMAND_ID, params: { token, direction: 'undo' } }],
-      redoMutations: [{ id: VISUAL_UNDO_COMMAND_ID, params: { token, direction: 'redo' } }],
+      unitID,
+      undoMutations: [mutation('undo')],
+      redoMutations: [mutation('redo')],
     })
 }
 
@@ -314,6 +245,16 @@ export async function readChartGridValues(
   return (await readChartGrid(state, runtime, sheetId, rangeText)).values
 }
 
+/// The largest range a chart is read from.
+export const CHART_GRID_CELLS = 2000
+
+/// A formula's result as the grid has calculated it, else the file's.
+const shownResult = (
+  target: UniverWorksheet,
+  { row, column, value, formula }: StreamedCellLike,
+): ChartGridValue =>
+  formula === undefined ? value : (target.getRange(row, column).getRawValue() ?? value)
+
 /// Also reports formula cells with no value to read, so the chart sync can
 /// keep the series cache rather than bake them as 0.
 export async function readChartGrid(
@@ -327,8 +268,8 @@ export async function readChartGrid(
   if (!target) throw new Error(`Unknown sheet: ${sheetId}`)
   const range = rangeText.toUpperCase().replace(/\$/g, '')
   const bounds = parseRange(range)
-  if (rangeCellCount(bounds) > 2000)
-    throw new Error(t('appRangeTooManyCells', { range, max: 2000 }))
+  if (rangeCellCount(bounds) > CHART_GRID_CELLS)
+    throw new Error(t('appRangeTooManyCells', { range, max: CHART_GRID_CELLS }))
   if (state.formulaMode) {
     // Raw model values: getValues() reads the view model, where numfmt and
     // formula-view interceptors have replaced numbers with display strings
@@ -350,7 +291,10 @@ export async function readChartGrid(
     ) {
       throw new Error(t('appSheetStillIndexing'))
     }
-    screenCells = mapped?.screen.cells ?? []
+    screenCells = (mapped?.screen.cells ?? []).map((cell) => ({
+      ...cell,
+      value: shownResult(target, cell),
+    }))
   }
   return buildStreamedChartGrid(
     bounds,
@@ -390,6 +334,9 @@ export async function readChartRangeVector(
   if (rangeCellCount(bounds) > 1000)
     throw new Error(t('appRangeTooManyCells', { range, max: 1000 }))
   const ref = absRangeRef(target.getSheetName(), range)
+  // cells that are still to come would read as empty ones
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 150))
+  while (state.flags.preloadRunning) await wait()
   if (state.formulaMode) {
     // Raw values: the view model may hold interceptor display strings.
     const vector = (
@@ -400,16 +347,18 @@ export async function readChartRangeVector(
   const cells = new Map<string, string | number | boolean | null | undefined>()
   const sheetMeta = state.file.sheets.find((candidate) => candidate.id === sheetId)
   if (sheetMeta) {
-    const mapped = await readSheetRangeMapped(state, sheetId, { ...bounds }, sheetMeta)
-    if (
+    const read = () => readSheetRangeMapped(state, sheetId, { ...bounds }, sheetMeta)
+    let mapped = await read()
+    while (
       mapped &&
       !mapped.raw.indexingComplete &&
       (mapped.indexedThroughScreen === null || mapped.indexedThroughScreen < bounds.endRow)
     ) {
-      throw new Error(t('appSheetStillIndexing'))
+      await wait()
+      mapped = await read()
     }
     for (const cell of mapped?.screen.cells ?? []) {
-      cells.set(`${cell.row}:${cell.column}`, cell.value)
+      cells.set(`${cell.row}:${cell.column}`, shownResult(target, cell))
     }
   }
   for (const entry of journalEntriesInRange(state.editJournal, sheetId, bounds)) {
@@ -508,17 +457,31 @@ export function resolveRenderedSheetId(runtime: UniverRuntime): string | undefin
   return sheetId
 }
 
+/// Whether the lines under an object are loaded and those its anchor was written for: the file's
+/// as nobody changed them, or for a move or resize of this session the present ones.
+export const linesAreItsOwn =
+  (state: LazyWorkbookState, sheetId: string) =>
+  ({ id, anchor }: WorkbookVisualObject, startRow: number, endRow: number, at: number): boolean => {
+    const { structuralOps, filterDirty, visualEdits } = state.editJournal
+    const changed = structuralOps.get(sheetId)?.length || filterDirty.has(sheetId)
+    if (changed && visualEdits.get(id)?.anchor !== anchor) return false
+    return lazyRangeEditable(state, sheetId, { startRow, endRow, startColumn: at, endColumn: at })
+  }
+
 export function queueVisualInstall(
   runtime: UniverRuntime,
   lazyWorkbookRef: { current: LazyWorkbookState | null },
-  visualDisposablesRef: { current: { dispose(): void }[] },
+  visualDisposablesRef: { current: InstalledVisual[] },
   visualInstallTimerRef: { current: ReturnType<typeof setTimeout> | null },
   chartEditRef?: { current: (chartPath: string, edit: ChartEditData) => void },
   chartVectorRef?: { current: (chartPath: string, range: string) => Promise<ChartVectorRead> },
   shapeEditRef?: { current: (visualId: string, changes: ShapeEditChanges) => void },
+  scrolled = false,
 ): void {
   const state = lazyWorkbookRef.current
   if (!state) return
+  // marked at once, so that a scroll before the timer fires does not save a stale object
+  if (!scrolled) for (const installed of visualDisposablesRef.current) installed.place = undefined
   if (visualInstallTimerRef.current) clearTimeout(visualInstallTimerRef.current)
   visualInstallTimerRef.current = setTimeout(function install() {
     visualInstallTimerRef.current = null
@@ -548,7 +511,6 @@ export function queueVisualInstall(
       visualInstallTimerRef.current = setTimeout(install, 100)
       return
     }
-    disposeVisuals(visualDisposablesRef.current)
     const addedVisuals = state.editJournal.visualAdds
     const visualEdits = state.editJournal.visualEdits
     // File visuals reflect pending edits: deleted ones disappear, moved ones
@@ -581,9 +543,9 @@ export function queueVisualInstall(
       addedVisuals.length > 0 || fileVisuals !== state.file.visuals
         ? { ...state.file, visuals: [...fileVisuals, ...addedVisuals] }
         : state.file
-    visualDisposablesRef.current = []
     // a workbook without visuals never loads their code (editors.md, Sheets chrome, First open)
     if (file.visuals.length === 0) {
+      disposeVisuals(visualDisposablesRef.current)
       setInstalledVisualFrames(sheetId, [])
       return
     }
@@ -620,6 +582,8 @@ export function queueVisualInstall(
       shapeEditRef
         ? { onEdit: (visualId, changes) => shapeEditRef.current(visualId, changes) }
         : undefined,
+      linesAreItsOwn(state, sheetId),
+      visualDisposablesRef.current,
     )
   }, 100)
 }

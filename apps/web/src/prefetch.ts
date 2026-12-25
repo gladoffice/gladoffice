@@ -19,6 +19,8 @@ interface PrefetchManifest {
   likely?: Partial<Record<EditorKind, string[]>>
   /** what an open editor loads on first use, fetched first by the idle preload (same section) */
   onUse?: Partial<Record<EditorKind, string[]>>
+  /** the likely files a Save and a recovery copy run */
+  save?: Partial<Record<EditorKind, string[]>>
 }
 /** One file's fetch, shared by the prefetch and every opening tab. */
 interface Download {
@@ -57,8 +59,8 @@ function compileWasm(href: string): void {
   compiler.postMessage(href)
 }
 /**
- * Which files of an editor a prefetch asks for. `work`: what saves an edited document, on an
- * unmetered connection: all of them but `RARE_CODECS`.
+ * Which files of an editor a prefetch asks for. `work`: what saves an edited document: all of
+ * them but `RARE_CODECS`, on a metered connection the `save` list alone.
  */
 type Part = 'opening' | 'likely' | 'all' | 'work'
 /** encoders of rare formats (AVIF alone is 0.97 MB), which the host keeps after a release */
@@ -399,8 +401,10 @@ export function downloadShare(
 const sameOrigin = (asset: string) => new URL(asset, document.baseURI)
 
 function filesOf(preload: PrefetchManifest, kind: EditorKind, part: Part): string[] {
-  if (part === 'likely') return preload.likely?.[kind] ?? []
+  const save = (meteredHere() && preload.save?.[kind]) || []
+  if (part === 'likely') return (preload.likely?.[kind] ?? []).filter((f) => !save.includes(f))
   if (part === 'opening') return preload.opening?.[kind] ?? preload.editors[kind] ?? []
+  if (part === 'work' && meteredHere()) return save
   const all = preload.editors[kind] ?? []
   return part === 'work' ? all.filter((file) => !RARE_CODECS.test(file)) : all
 }
@@ -449,7 +453,7 @@ function startSpeculative(href: string, then?: (failed: boolean) => void): void 
  * `work` with a document's edits. Waits for the first paint.
  */
 export async function prefetchEditor(kind: EditorKind, part: Part = 'likely'): Promise<void> {
-  if (filesOnDisk() || (part === 'work' && (forWork.has(kind) || meteredHere()))) return
+  if (filesOnDisk() || (part === 'work' && forWork.has(kind))) return
   if (!painted) {
     // asked again on every switch to a tab (Background tabs rest): queued once
     if (!queued.some(([k, p]) => k === kind && p === part)) queued.push([kind, part])

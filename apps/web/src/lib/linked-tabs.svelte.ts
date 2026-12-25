@@ -81,7 +81,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
   const host = link && findTab(link.hostId)
   if (!link || !host) return saveTab(tab)
   if (host.openElsewhere) {
-    notify(() => t('openElsewhereSaveBlocked', { name: host.title }), true)
+    notify(() => t('openElsewhereSaveBlocked', { name: host.title }), { input: true })
     return false
   }
   tab.phase = 'writing'

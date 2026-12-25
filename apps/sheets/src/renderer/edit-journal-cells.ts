@@ -184,8 +184,7 @@ export function recordNeutralStyleRange(
       recordNeutralStyleEdit(journal, sheetId, row, column, delta)
     }
   }
-  // undo puts back only the delta's keys: Format Cells writes protection without an undo step,
-  // and a later write of another key must survive
+  // undo puts back only the delta's keys: a write of another key that is no step must survive
   return () => {
     const entries = journal.cells.get(sheetId)
     for (const [key, entry] of before) {
@@ -206,6 +205,8 @@ export function recordNeutralStyleRange(
   }
 }
 
+/// Every write of a cell comes through here. A cell whose value the step an Undo takes back was the
+/// first to change is the file's again, with what the grid cannot hold, such as a picture in it.
 function mergeIntoJournal(
   journal: EditJournal,
   sheetId: string,
@@ -213,19 +214,25 @@ function mergeIntoJournal(
   column: number,
   cell: unknown,
 ): JournalEntry | null {
+  const { mutation, undone } = journal.step ?? {}
   let sheetEntries = journal.cells.get(sheetId)
   const previous = sheetEntries?.get(`${row}:${column}`)
-  const entry = mergeCellIntoEntry(previous, row, column, cell)
-  if (!entry) {
+  const merged = mergeCellIntoEntry(previous, row, column, cell)
+  if (!merged) {
     if (previous && isHeld(cell)) sheetEntries!.delete(`${row}:${column}`)
     return isHeld(cell) ? (previous ?? null) : null
   }
+  const { text: _text, formula: _formula, rich: _rich, ...file } = merged
+  const by = previous?.hasValue || !mutation ? previous?.by : [...(previous?.by ?? []), mutation]
+  const back = by?.some((one) => undone?.includes(one))
   if (!sheetEntries) {
     sheetEntries = new Map()
     journal.cells.set(sheetId, sheetEntries)
   }
-  sheetEntries.set(`${row}:${column}`, entry)
-  return entry
+  const entry = back ? { ...file, hasValue: false, value: null } : merged
+  sheetEntries.set(`${row}:${column}`, by ? { ...entry, by } : entry)
+  // charts and formulas that read the cell follow an Undo too
+  return merged
 }
 
 function mergeCellIntoEntry(
@@ -251,7 +258,8 @@ function mergeCellIntoEntry(
   // and drop; later deltas stack on the default style.
   if ('s' in data && data.s === null) {
     styleReset = true
-    style = undefined
+    // a formula that stays would take a format over again (taken-format.ts)
+    style = previous?.formula && !('f' in data) ? { numberFormat: 'General' } : undefined
   }
   // Univer's undo of a format the cell lacked: the file's own format applies again
   if ((data.s as { n?: unknown } | undefined)?.n === null) style = withoutNumberFormat(style)
@@ -515,6 +523,7 @@ export function toSaveEdits(journal: EditJournal): WorkbookCellEdit[] {
   for (const [sheetId, sheetEntries] of journal.cells) {
     if (isSheetRemoved(journal, sheetId)) continue
     for (const entry of sheetEntries.values()) {
+      if (!entry.hasValue && !entry.style && !entry.styleReset) continue
       edits.push({
         sheetId,
         row: entry.row,

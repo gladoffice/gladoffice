@@ -33,6 +33,7 @@ import {
 } from './data-tools-actions'
 import { setWorkbookStructureLock } from './protection-actions'
 import { isSheetRemoved, journalSize } from './edit-journal'
+import { inOneStep } from './undo-batch'
 import { t } from './i18n/locale'
 import type { ChromeDialog } from '../chrome/types'
 import { type PivotActionContext, handleRefreshAllPivots } from './pivot-actions'
@@ -88,7 +89,7 @@ export interface RibbonCommandContext {
   /// Opens one of the chrome's dialogs (Svelte; see src/chrome).
   openDialog: (dialog: ChromeDialog) => void
   openRecommendedCharts: () => void
-  setPendingEdits: (count: number) => void
+  setPendingEdits: (count: number, place: string) => void
   visualContext: () => VisualActionContext
   dataToolsContext: () => DataToolsContext
   pivotContext: () => PivotActionContext
@@ -321,11 +322,12 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         return
       }
       const current = workbookStructureLocked(state)
-      if (setWorkbookStructureLock(state, !current) === 'password') {
+      const lock = () => setWorkbookStructureLock(state, !current)
+      if (inOneStep(runtime, state, lock) === 'password') {
         ctx.setMessage(t('appWorkbookProtectedWithPassword'))
         return
       }
-      ctx.setPendingEdits(journalSize(state.editJournal))
+      ctx.setPendingEdits(journalSize(state.editJournal), 'the protection of the workbook')
       ctx.setMessage(
         !current ? t('appWorkbookProtectionWillWrite') : t('appWorkbookProtectionWillRemove'),
       )

@@ -41,13 +41,13 @@
   ],
   "changes": [
     {
-      "text": "Las fechas se leen como texto, no como fechas, por lo que conservan su forma exacta en el archivo."
+      "text": "Cuando Configuración › Región es Estados Unidos, las fechas se leen como texto y conservan su forma exacta en el archivo. Con otra Región, las fechas escritas a su manera se convierten en fechas."
     },
     {
       "text": "No se abren las filas posteriores a 1,048,576 ni las columnas posteriores a 16,384; la aplicación lo indica al abrir el archivo."
     },
     {
-      "text": "Los formatos numéricos de otras configuraciones regionales, como `1.234,5`, siguen siendo texto."
+      "text": "Los números escritos como en otra Región siguen siendo texto, como `1.234,5` cuando la tuya es Estados Unidos."
     }
   ],
   "sections": [

@@ -5,6 +5,7 @@
  * saves it as Word does (an svgBlip over the PNG). String work only, but for `svgPng`,
  * which draws on a canvas.
  */
+import type { NewImage } from '@gladoffice/docx-engine'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 
 const SVG_DATA_URL = /^data:image\/svg\+xml((?:;[^,;]*)*?)(;base64)?,/i
@@ -30,7 +31,7 @@ export function svgTextOf(src: string): string | null {
   }
 }
 
-/** markup as base64 of its UTF-8 bytes, as `NewImage.svg` wants it */
+/** markup as base64 of its UTF-8 bytes, as `NewImage.svgBase64` wants it */
 export const svgBase64 = (text: string): string => toBase64(new TextEncoder().encode(text))
 
 /** markup as an SVG data URL, UTF-8 in base64 */
@@ -141,6 +142,11 @@ export async function svgPictureAttrs(
     imageSvg: svgDataUrl(text),
     imageWidthPx: size.widthPx,
     imageHeightPx: size.heightPx,
-    genImage: { base64: png, mime: 'image/png', svg: svgBase64(text), ...size },
+    genImage: {
+      base64: png,
+      mime: 'image/png',
+      svgBase64: svgBase64(text),
+      ...size,
+    } satisfies NewImage,
   }
 }

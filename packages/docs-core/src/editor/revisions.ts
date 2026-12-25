@@ -137,7 +137,7 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
     const kind = ins && del ? 'both' : ins ? 'ins' : 'del'
     if (isSuppressed(from, kind)) return
     const by = (del ?? ins)!
-    add(from, to, by.move && kind !== 'both' ? (del ? 'moveFrom' : 'moveTo') : kind, by)
+    add(from, to, by.move != null && kind !== 'both' ? (del ? 'moveFrom' : 'moveTo') : kind, by)
   }
   doc.descendants((block, start) => {
     if (!block.isTextblock) return

@@ -27,7 +27,6 @@ export async function executeConvertToValues(
   const lazy = lazyWorkbookRef.current
   const fileFormulasOutsideGrid = lazy !== null && !lazy.formulaMode
   await awaitFormulaResults(state, targetSheet, parseRange(op.range))
-  run.assertCurrent()
   await applyRangeInLoadedChunks(
     runtime,
     lazyWorkbookRef,

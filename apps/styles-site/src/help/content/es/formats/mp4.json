@@ -55,7 +55,7 @@
       "h2": "MP4 en GladOffice",
       "paragraphs": [
         "[Vídeo](apps/video) reproduce MP4 con el reproductor del navegador, por lo que admite los códecs que el navegador descodifique.",
-        "Para guardar como MP4, el navegador necesita un codificador H.264. Si no lo tiene, MP4 no aparece en Archivo › Guardar como. El sonido es AAC u Opus si el navegador no codifica AAC. Un MP4 creado con WebCodecs del navegador lleva el índice al principio."
+        "Para guardar como MP4, el navegador necesita un codificador H.264. Si no lo tiene, MP4 no aparece en Archivo › Guardar como. El sonido es AAC; un navegador sin codificador AAC usa el de GladOffice. Un MP4 creado con WebCodecs del navegador lleva el índice al principio."
       ]
     }
   ],

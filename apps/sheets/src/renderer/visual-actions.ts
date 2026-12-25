@@ -66,7 +66,7 @@ export interface VisualActionContext {
   shapeEditRef: { current: (visualId: string, changes: ShapeEditChanges) => void }
   setMessage: (message: string) => void
   setRevision: (revision: number) => void
-  setPendingEdits: (count: number) => void
+  setPendingEdits: (count: number, place: string) => void
   pivotContext: () => PivotActionContext
   queueDemoVisualInstall: (runtime: UniverRuntime) => void
   refreshLazyVisuals: (state: LazyWorkbookState) => void
@@ -91,6 +91,10 @@ function pushVisualAddUndo(
   visual: WorkbookVisualObject,
 ): void {
   recordVisualAdd(state.editJournal, visual)
+  ctx.setPendingEdits(
+    journalSize(state.editJournal),
+    `${visual.sheetId} ${visual.kind} ${visual.id}`,
+  )
   pushVisualUndo(runtime, {
     undo: () => {
       removeVisualAdd(state.editJournal, visual.id)
@@ -284,7 +288,6 @@ export async function handleInsertChart(
     },
   }
   pushVisualAddUndo(ctx, runtime, state, visual)
-  ctx.setPendingEdits(journalSize(state.editJournal))
   queueCtxVisualInstall(ctx, runtime)
   ctx.setMessage(t('appChartInserted'))
 }
@@ -376,7 +379,6 @@ export async function handleInsertPivotChart(
     },
   }
   pushVisualAddUndo(ctx, runtime, state, visual)
-  ctx.setPendingEdits(journalSize(state.editJournal))
   queueCtxVisualInstall(ctx, runtime)
   ctx.setMessage(
     chartData.truncated ? t('appPivotChartInsertedTruncated') : t('appPivotChartInserted'),
@@ -426,7 +428,6 @@ function insertShapeAtAnchor(
     fillColor: '#DDEBF7',
   }
   pushVisualAddUndo(ctx, runtime, state, visual)
-  ctx.setPendingEdits(journalSize(state.editJournal))
   queueCtxVisualInstall(ctx, runtime)
   ctx.setMessage(t('appShapeInserted'))
 }
@@ -474,7 +475,6 @@ export function handleInsertShape(
       : { fillColor: '#DDEBF7' }),
   }
   pushVisualAddUndo(ctx, runtime, state, visual)
-  ctx.setPendingEdits(journalSize(state.editJournal))
   queueCtxVisualInstall(ctx, runtime)
   ctx.setMessage(isTextBox ? t('appTextBoxInserted') : t('appShapeInserted'))
 }
@@ -610,8 +610,7 @@ export async function insertAiChartVisual(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   op: AddChartOperation,
-  assertCurrent?: () => void,
-  committed?: () => void,
+  write = (apply: () => void) => apply(),
 ): Promise<void> {
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const target = workbook?.getSheetBySheetId(op.sheetId)
@@ -629,9 +628,7 @@ export async function insertAiChartVisual(
     values,
     columnWidthPx: (column) => target.getColumnWidth(column),
   })
-  assertCurrent?.()
-  pushVisualAddUndo(ctx, runtime, state, visual)
-  committed?.()
+  write(() => pushVisualAddUndo(ctx, runtime, state, visual))
   queueCtxVisualInstall(ctx, runtime)
 }
 
@@ -886,7 +883,6 @@ function insertPictureVisual(
     name: fileName,
   }
   pushVisualAddUndo(ctx, runtime, state, visual)
-  ctx.setPendingEdits(journalSize(state.editJournal))
   queueCtxVisualInstall(ctx, runtime)
   ctx.setMessage(t('appPictureInserted'))
 }

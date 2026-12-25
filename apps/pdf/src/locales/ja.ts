@@ -258,7 +258,6 @@ export default {
   'dialogs.extract.remove': '抽出後にこのドキュメントからページを削除',
   'dialogs.extract.submit': '抽出…',
   'dialogs.extract.notCopied': '元の文書からコピーされなかったもの：{parts}',
-  'dialogs.extract.pageLabels': 'ページラベル',
   'dialogs.extract.tags': 'タグ',
   'dialogs.replace.title': 'ページを置換',
   'dialogs.replace.file': '置換用ファイル',
@@ -616,6 +615,8 @@ export default {
   'forms.signatureHint':
     'ドラッグして空の署名フィールドを配置します。署名するには「保護 ▸ 署名」を使用します。',
   'forms.name': '名前',
+  'forms.nameTaken': '「{name}」という名前のフィールドが既にあります。別の名前を指定してください。',
+  'forms.nameDot': 'フィールド名にピリオドは使用できません。',
   'forms.tooltip': 'ヒント',
   'forms.tooltipSigned':
     'このPDFには電子署名が付いています。フィールドのヒントを変更すると署名が無効になるため、ヒントは変更されませんでした。',

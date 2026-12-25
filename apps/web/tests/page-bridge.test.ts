@@ -99,17 +99,20 @@ function setup(kind: EndpointKind = 'web', failures = 0, extra: Partial<PageBrid
   const transport = memoryTransport(kind)
   const user = fakeUser()
   const controls: ReturnType<typeof fakeControl>[] = []
+  /** the token each control was created with */
+  const tokens: (string | undefined)[] = []
   const clients: string[][] = []
   const bridge: PageBridge = createPageBridge({
     ...extra,
     transport,
     version: '1.2.3',
     controlVersion: 1,
-    createControl: () => {
+    createControl: (token) => {
       // a page still loading its modules cannot create the control yet
       if (failures-- > 0) throw new Error('Failed to fetch dynamically imported module')
       const control = fakeControl()
       controls.push(control)
+      tokens.push(token)
       return control as unknown as WorkspaceControl
     },
     ask: user.ask,
@@ -121,13 +124,13 @@ function setup(kind: EndpointKind = 'web', failures = 0, extra: Partial<PageBrid
   /** The messages sent to one session (undefined: the default one). */
   const to = (session?: string) =>
     transport.sent.filter((msg) => msg.session === session) as unknown as Record<string, unknown>[]
-  return { transport, user, controls, clients, bridge, to }
+  return { transport, user, controls, tokens, clients, bridge, to }
 }
 
-const hello = (session: string | undefined, name: string, id = 'h') => ({
+const hello = (session: string | undefined, name: string, id = 'h', token?: string) => ({
   type: 'hello',
   id,
-  client: { name, version: '1' },
+  client: { name, version: '1', ...(token ? { token } : {}) },
   ...(session ? { session } : {}),
 })
 const welcome = (session?: string, id = 'h') => ({
@@ -168,6 +171,26 @@ describe('page bridge', () => {
     await vi.waitFor(() => expect(to('s5')).toHaveLength(1))
     expect(to('s5')[0]).toMatchObject({ type: 'denied', reason: 'declined' })
     expect(user.ask).toHaveBeenCalledTimes(2)
+  })
+
+  it('page bridge gives each control the token of its client, and none to a client without one', async () => {
+    const { transport, user, to, tokens } = setup()
+    const sessions = [
+      ['s1', 'gladoffice CLI'],
+      ['s2', 'gladoffice CLI'],
+      ['s3', undefined],
+    ] as const
+    for (const [session, token] of sessions) {
+      transport.deliver(hello(session, 'CLI', 'h', token))
+      if (session === 's1') {
+        await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+        user.questions[0]!.answer(true)
+      }
+      await vi.waitFor(() => expect(to(session)).toEqual([welcome(session)]))
+      transport.deliver({ type: 'list_tools', id: 'l', session })
+      await vi.waitFor(() => expect(to(session).some((msg) => msg.type === 'tools')).toBe(true))
+    }
+    expect(tokens).toEqual(['gladoffice CLI', 'gladoffice CLI', undefined])
   })
 
   it('page bridge answers open_check without a welcome and reveals only that path', async () => {

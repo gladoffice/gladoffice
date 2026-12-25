@@ -30,7 +30,7 @@
       "text": "Durasi penuh atau hanya bagian antara Tetapkan awal dan Tetapkan akhir."
     },
     {
-      "text": "Audio dipertahankan sebagai AAC jika browser dapat mengodekannya, atau sebagai Opus jika tidak."
+      "text": "Suara, dikodekan ulang sebagai AAC."
     }
   ],
   "changes": [

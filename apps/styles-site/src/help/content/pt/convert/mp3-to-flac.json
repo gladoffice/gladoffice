@@ -37,7 +37,7 @@
       "text": "Os detalhes descartados pelo codificador MP3 não voltam."
     },
     {
-      "text": "A etiqueta ID3 e a capa não são copiadas; o FLAC só tem seu bloco `STREAMINFO`."
+      "text": "O título, o artista e o álbum da etiqueta ID3 são copiados; a capa não."
     }
   ],
   "sections": [

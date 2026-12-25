@@ -133,8 +133,9 @@
           ]
         },
         {
-          "text": "Other layer effects, such as inner shadow, bevel, satin or a gradient overlay, are not drawn and are lost when the file is saved.",
+          "text": "Other layer effects, such as inner shadow, bevel, satin or a gradient overlay, are not drawn, but saving as PSD keeps them. Effects with a pattern are lost.",
           "src": [
+            "packages/image-editor/src/formats/psd.ts decodePsd effectsPatterned effectsUndrawn",
             "docs/spec/image-editor.md › Full image editor › Layer styles (Files)",
             "packages/image-editor/src/formats/psd-effects.ts"
           ]

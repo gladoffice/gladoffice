@@ -19,7 +19,7 @@
     },
     {
       "title": "Xuất",
-      "text": "Nhấn **Xuất**. Một trang chiếu tạo một `.jpg`; tất cả trang chiếu tạo một ZIP chứa các ảnh `.jpg`."
+      "text": "Nhấn **Xuất**. Một trang chiếu tạo một `.jpg`; tất cả trang chiếu tạo một ZIP chứa các ảnh `.jpg`, không gồm trang ẩn trừ khi bạn chọn **Bao gồm trang chiếu bị ẩn**."
     }
   ],
   "kept": [

@@ -55,7 +55,7 @@
       "h2": "Welche WAV-Dateien GladOffice liest und schreibt",
       "paragraphs": [
         "Die App Audio liest WAV selbst: ganzzahliges PCM mit 8, 16, 24 und 32 Bit, Gleitkomma mit 32 und 64 Bit sowie den erweiterbaren Header. Andere Codierungen wie ADPCM oder µ-law gehen an den Browserdecoder, der sie je nach Unterstützung öffnen kann oder nicht.",
-        "Geschrieben wird PCM mit 16 oder 24 Bit, allen Kanälen und der ursprünglichen Abtastrate. WAV mit 24 Bit, 32 Bit oder Gleitkommawerten wird mit 24 Bit gespeichert, WAV mit 8 oder 16 Bit mit 16 Bit. Marken bleiben als Cue-Punkte mit Text und Bereichslänge erhalten; beim Öffnen erscheinen vorhandene Cue-Punkte als Marken. Weitere `LIST`-Daten wie der Titel werden nicht geschrieben."
+        "Geschrieben wird PCM mit 16 oder 24 Bit, allen Kanälen und der ursprünglichen Abtastrate. WAV mit 24 Bit, 32 Bit oder Gleitkommawerten wird mit 24 Bit gespeichert, WAV mit 8 oder 16 Bit mit 16 Bit. Marken bleiben als Cue-Punkte mit Text und Bereichslänge erhalten; beim Öffnen erscheinen vorhandene Cue-Punkte als Marken. Titel, Interpret, Album und die anderen Text-Tags der geöffneten Datei werden in einen `LIST`-Chunk geschrieben."
       ]
     }
   ],

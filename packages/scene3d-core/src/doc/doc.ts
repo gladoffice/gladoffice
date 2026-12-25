@@ -81,7 +81,7 @@ interface Undo {
   undo(): void
   redo(): void
 }
-interface Step {
+export interface Step {
   id: number
   label?: string
   undos: Undo[]
@@ -157,11 +157,11 @@ export class SceneDoc {
     activeCamera: null,
   }
   private readonly assets = new Map<string, Asset>()
-  private readonly done: Step[] = []
+  readonly done: Step[] = []
   private readonly undone: Step[] = []
   private step = 0
   /** the step under the oldest kept one: undoing everything kept lands here */
-  private base = 0
+  base = 0
   private saved = 0
   private nextStep = 1
   private queue: Promise<unknown> = Promise.resolve()
@@ -394,9 +394,9 @@ export class SceneDoc {
     return run
   }
 
-  private async applyNow(ops: SceneOp[], label: string | undefined, options: ApplyOptions) {
+  private async applyNow(ops: SceneOp[], label?: string, options: ApplyOptions = {}) {
+    const { autoKey, commit = (write) => write() } = options
     if (!Array.isArray(ops)) throw new SceneOpError(0, '', 'operations must be a list')
-    const autoKey = options.autoKey
     if (autoKey !== undefined && (typeof autoKey !== 'number' || !Number.isFinite(autoKey)))
       throw new SceneOpError(0, '', 'autoKey must be the playhead time in seconds')
     const ran: Ran[] = []
@@ -435,24 +435,22 @@ export class SceneDoc {
             `the document would have more than ${LIMITS.nodes.toLocaleString('en')} nodes`,
           )
       }
+      if (!ran.length) return
+      const ids = [...new Set(ran.flatMap((r) => r.ids))]
+      const structure = ran.some((r) => r.structure)
+      const animation = ran.some((r) => r.animation)
+      const step: Step = { id: this.nextStep++, label, undos: ran, ids, structure, animation }
+      commit(() => {
+        this.done.push(step)
+        if (this.done.length > LIMITS.undo) this.base = this.done.shift()!.id
+        this.undone.length = 0
+        this.step = step.id
+        this.emit(step)
+      })
     } catch (error) {
       for (const r of ran.reverse()) r.undo()
       throw error
     }
-    if (!ran.length) return
-    const step: Step = {
-      id: this.nextStep++,
-      label,
-      undos: ran,
-      ids: [...new Set(ran.flatMap((r) => r.ids))],
-      structure: ran.some((r) => r.structure),
-      animation: ran.some((r) => r.animation),
-    }
-    this.done.push(step)
-    if (this.done.length > LIMITS.undo) this.base = this.done.shift()!.id
-    this.undone.length = 0
-    this.step = step.id
-    this.emit(step)
   }
 
   /** the node `id`, or an error naming it */

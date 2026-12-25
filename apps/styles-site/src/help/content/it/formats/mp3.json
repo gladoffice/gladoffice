@@ -51,8 +51,8 @@
     {
       "h2": "Cosa scrive GladOffice in MP3",
       "paragraphs": [
-        "L’app Audio scrive MP3 stereo a bitrate costante, da 96 a 320 kbit/s (inizialmente 192), impostato in Salva con nome, e a 32, 44,1 o 48 kHz. L’audio a frequenze diverse viene prima ricampionato a 48 kHz. Un file mono viene salvato con lo stesso audio in entrambi i canali.",
-        "Il primo frame registra il ritardo del codificatore e il riempimento finale, così i lettori che lo leggono rifilano il file alla durata esatta. L'app non scrive tag ID3."
+        "L’app Audio scrive MP3 stereo a bitrate costante, da 96 a 320 kbit/s (inizialmente 192), impostato in Salva con nome, e a 32, 44,1 o 48 kHz. L’audio a frequenze diverse viene prima ricampionato a 48 kHz. Un file mono di un altro formato viene salvato con lo stesso audio in entrambi i canali; un MP3 aperto che salvi mantiene la frequenza di campionamento e resta mono.",
+        "Il primo frame registra il ritardo del codificatore e il riempimento finale, così i lettori che lo leggono rifilano il file alla durata esatta. Un tag ID3 contiene titolo, artista, album e gli altri tag di testo del file aperto, e la copertina se anche quello era un MP3."
       ]
     }
   ],

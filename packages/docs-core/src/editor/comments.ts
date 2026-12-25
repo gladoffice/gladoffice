@@ -168,10 +168,8 @@ export function commentAnchors(doc: PmNode): CommentAnchor[] {
       }
       return
     }
-    const starts = Array.isArray(node.attrs?.commentStarts)
-      ? (node.attrs.commentStarts as string[])
-      : []
-    for (const id of starts) {
+    // a comment that lost its first paragraph still stands at its last
+    for (const id of [...(node.attrs.commentStarts ?? []), ...(node.attrs.commentEnds ?? [])]) {
       if (!seen.has(id)) seen.set(id, { id, from: pos + 1, to: pos + 1 })
     }
   })

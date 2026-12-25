@@ -55,7 +55,7 @@
       "h2": "Hoe GladOffice ODT opent",
       "paragraphs": [
         "De Document-app bewerkt documenten als DOCX. Een ODT gaat door de documentconverter, LibreOffice gebouwd voor WebAssembly, die in je browser draait: het wordt DOCX bij het openen en weer ODT bij het opslaan. Opslaan behoudt het `.odt`-formaat.",
-        "De converter is ongeveer 35 MB en wordt bij het eerste openen of opslaan van zo'n bestand vanaf de eigen site van GladOffice gedownload en daarna voor offlinegebruik bewaard. Sommige opmaak kan bij het heen en weer omzetten veranderen en de converter vermeldt nog niet wat niet is overgenomen."
+        "De converter is ongeveer 35 MB en wordt bij het eerste openen of opslaan van zo'n bestand vanaf de eigen site van GladOffice gedownload en daarna voor offlinegebruik bewaard. Sommige opmaak kan bij het heen en weer omzetten veranderen. Wat niet is overgenomen wordt genoemd wanneer het bestand wordt geopend, en de eerste keer Opslaan vraagt waar je wilt opslaan."
       ]
     }
   ],

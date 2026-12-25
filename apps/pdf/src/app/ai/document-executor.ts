@@ -8,7 +8,7 @@ import { readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
 import { PDF_INFO_OP, PDF_INFO_TOOL, pdfInfoPatch } from './info-op';
 import { viewStore } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
-import { FIELD_FLAG, readFields } from '@/engine/pdfium/forms';
+import { FIELD_FLAG, readFields, type FieldInput } from '@/engine/pdfium/forms';
 import { preparePdfPageOperation } from './page-operation-catalog';
 import { fieldFillProblem, PDF_FIELDS_SET_TOOL } from './form-fill';
 import { PdfAgentFailure, type PdfAgentPermissions } from './page-executor';
@@ -99,7 +99,7 @@ type PdfDocumentOperation =
       index: number;
       fieldIndex: number;
       name: string;
-      value: string | boolean | string[];
+      value: FieldInput;
     };
 
 export function preparePdfDocumentOperation(
@@ -174,6 +174,7 @@ export function preparePdfDocumentOperation(
     !validText(input.name, 512) ||
     !(
       typeof input.value === 'boolean' ||
+      typeof input.value === 'number' ||
       (typeof input.value === 'string' && input.value.length <= 4096) ||
       (Array.isArray(input.value) &&
         input.value.length <= 100 &&
@@ -186,7 +187,7 @@ export function preparePdfDocumentOperation(
     index,
     fieldIndex: input.fieldIndex as number,
     name: input.name,
-    value: input.value as string | boolean | string[],
+    value: input.value as FieldInput,
   };
 }
 
@@ -238,7 +239,7 @@ export async function executePdfDocumentOperation(
     case 'metadata':
       return edited(
         await runDocumentOp(
-          'properties',
+          `properties: ${JSON.stringify(operation.values)}`,
           // as Properties' OK: the Info; the dates stay (docs/format/README.md, Common metadata)
           (target) => writePdfInfo(target, operation.values),
           guard,

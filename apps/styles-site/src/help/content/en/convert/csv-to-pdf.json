@@ -44,7 +44,7 @@
     {
       "text": "Every value as the sheet shows it, with leading zeros and long IDs intact because they were read as text.",
       "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value",
+        "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value",
         "docs/spec/editors.md › Spreadsheet › File › Export PDF"
       ]
     },
@@ -59,7 +59,7 @@
   ],
   "changes": [
     {
-      "text": "Without page settings the PDF is A4 portrait at 100 %, without gridlines, because a CSV carries no page setup.",
+      "text": "Without page settings the PDF is portrait at 100 % on the paper of your Region, Letter or A4, without gridlines, because a CSV carries no page setup.",
       "src": [
         "apps/sheets/src/renderer/print-settings.ts",
         "apps/sheets/src/renderer/print-html.ts PAPER_SIZES"

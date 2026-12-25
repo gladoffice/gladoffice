@@ -56,8 +56,8 @@ const CELLS = new Map<string, { at: string; move: MoveRef }>([
   ['table', { at: 'ref', move: (...args) => moveRange(...args) ?? args[0] }],
 ])
 
-/** What cells that move by themselves leave where it is: the editor sends the merges and the
- *  sheet's own filter, and keeps the page breaks. */
+/** What cells that move by themselves leave where it is: the editor sends the merges, and keeps the
+ *  page breaks. The sheet's own filter goes with a block on its sheet only; the editor sends others. */
 const BY_THEMSELVES = new Set<Move['kind']>(['block', 'insert-cells', 'delete-cells', 'sort'])
 const NOT_WITH_CELLS = new Set(['mergeCells', 'autoFilter', 'dimension', 'rowBreaks', 'colBreaks'])
 
@@ -197,7 +197,8 @@ export function resizeFormats(worksheetXml: string, ranges: ReadonlyMap<number, 
 function elementAfter(xml: string, node: Node, sheet: string, move: Move): string[] {
   const { local } = node
   const text = xml.slice(node.start, node.end)
-  const stays = NOT_WITH_CELLS.has(local) && node.parent?.local !== 'table'
+  const goes = local === 'autoFilter' && move.kind === 'block' && move.toSheet === move.sheet
+  const stays = NOT_WITH_CELLS.has(local) && !goes && node.parent?.local !== 'table'
   if (stays && BY_THEMSELVES.has(move.kind)) return [text]
   const kind = RULES.get(local)
   if (kind) return rulesAfter(xml, node, kind, (rule) => moveRule(rule, sheet, move))

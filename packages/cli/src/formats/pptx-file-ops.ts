@@ -55,11 +55,19 @@ export const FILE_OPS: Record<string, FileOpDoc> = {
   },
 }
 
-/** A group guide with these ops' app-only blocks replaced by the CLI's. */
-export function withFileOps(markdown: string): string {
+/** Whether the CLI and MCP list an op: one the app's agent may call too, or one of these. */
+export const isListed = (op: string, doc: { aiCallable?: boolean; pending?: boolean }): boolean =>
+  (doc.aiCallable !== false || Object.hasOwn(FILE_OPS, op)) && !doc.pending
+
+/** A group guide with only the listed ops, these in the CLI's words. */
+export function withFileOps(
+  markdown: string,
+  docs: Record<string, { aiCallable?: boolean; pending?: boolean }>,
+): string {
   return markdown.replace(
-    /^### (\w+) \(not-ai-callable\)\n[\s\S]*?(?=^### |(?![\s\S]))/gm,
+    /^### (\w+)[^\n]*\n[\s\S]*?(?=^### |(?![\s\S]))/gm,
     (block, name: string) => {
+      if (docs[name] && !isListed(name, docs[name])) return ''
       const doc = FILE_OPS[name]
       return doc ? `### ${name}\n\n\`${doc.sig}\`\n\n${doc.body}\n\n` : block
     },

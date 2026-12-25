@@ -52,7 +52,7 @@
       "h2": "GladOffice ghi gì thành FLAC",
       "paragraphs": [
         "Ứng dụng Âm thanh có bộ mã hóa FLAC riêng, dùng bộ dự đoán cố định và LPC cùng mã hóa Rice. Giữ mọi kênh, tối đa tám, và tần số lấy mẫu của tệp, ghi 16 hoặc 24 bit. Giải mã trả lại mọi mẫu.",
-        "Lệnh Lưu giữ độ sâu bit của tệp đã mở, 16 hoặc 24 bit, đọc từ phần đầu tệp. Lưu dưới dạng liệt kê **Âm thanh FLAC, 16 bit** và **Âm thanh FLAC, 24 bit**, ưu tiên độ sâu của tệp. Khối siêu dữ liệu duy nhất là `STREAMINFO` có tổng kiểm MD5; không có thẻ hay ảnh bìa."
+        "Lệnh Lưu giữ độ sâu bit của tệp đã mở, 16 hoặc 24 bit, đọc từ phần đầu tệp. Lưu dưới dạng liệt kê **Âm thanh FLAC 16 bit** và **Âm thanh FLAC 24 bit**, ưu tiên độ sâu của tệp. Các thẻ của tệp đã mở được ghi thành khối `VORBIS_COMMENT`."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "Có giữ thẻ và ảnh bìa không?",
-      "a": "Không sau khi chỉnh sửa. FLAC do ứng dụng Âm thanh ghi chỉ có khối `STREAMINFO`. Lưu không thay đổi sẽ ghi lại tệp gốc."
+      "a": "Có, khi bạn lưu FLAC thành FLAC, kể cả sau khi chỉnh sửa. Lưu thành WAV, MP3 hoặc Ogg Opus thì giữ tiêu đề, nghệ sĩ và album nhưng không giữ bìa, còn thành M4A thì không giữ mục nào; một thông báo nêu những gì bị bỏ lại."
     }
   ],
   "related": ["formats/wav", "formats/mp3", "formats/ogg"]

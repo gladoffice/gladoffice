@@ -43,7 +43,7 @@
     },
     {
       "text": "Codes with leading zeros (`007`), values with a `+` sign and integers longer than 15 digits, which stay text instead of becoming numbers.",
-      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"]
+      "src": ["apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value"]
     },
     {
       "text": "Plain numbers, including decimals and exponents such as `1.5e3`, which become numbers you can calculate with.",
@@ -57,16 +57,17 @@
       "text": "Quoted fields with commas or line breaks inside them.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › Large CSVs",
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs"
+        "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs"
       ]
     }
   ],
   "changes": [
     {
-      "text": "Dates are read as text, not as dates, so they keep the exact form they had in the file.",
+      "text": "When Settings › Region is United States, dates are read as text and keep the exact form they had in the file. With another Region, dates written its way become dates.",
       "src": [
+        "docs/spec/editors/spreadsheet.md › Region formats (CSV; not in en-US)",
         "docs/spec/editors.md › Spreadsheet › Large CSVs",
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
+        "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value"
       ]
     },
     {
@@ -74,7 +75,7 @@
       "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs"]
     },
     {
-      "text": "Number formats in other locales, such as `1.234,5`, stay text.",
+      "text": "Numbers written as another Region writes them stay text, such as `1.234,5` when yours is United States.",
       "src": ["packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"]
     }
   ],

@@ -34,7 +34,7 @@
       "text": "L’audio viene decodificato e ricodificato in MP3 al bitrate scelto: è una seconda compressione con perdita."
     },
     {
-      "text": "I commenti Vorbis (titolo, artista) non vengono copiati nell'MP3."
+      "text": "Titolo, artista e album dei commenti Vorbis vengono copiati nell'MP3; l'immagine di copertina no."
     },
     {
       "text": "Un file mono diventa MP3 stereo; un file con più di due canali conserva i primi due."

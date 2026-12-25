@@ -77,7 +77,7 @@
           "text": "Các lớp hình dạng tô chuyển sắc hoặc họa tiết, cũng như các đối tượng thông minh, đều mở dưới dạng điểm ảnh."
         },
         {
-          "text": "Các hiệu ứng lớp khác như bóng trong, vát cạnh, sa tanh hoặc phủ chuyển sắc không hiển thị và sẽ mất khi lưu tệp."
+          "text": "Các hiệu ứng lớp khác như bóng trong, vát cạnh, sa tanh hoặc phủ chuyển sắc không hiển thị, nhưng lưu dạng PSD vẫn giữ chúng. Hiệu ứng có họa tiết sẽ mất."
         },
         {
           "text": "Các lớp điều chỉnh khác như Độ rực màu hoặc Độ phơi sáng bị bỏ qua khi mở tệp."

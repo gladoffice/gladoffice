@@ -44,7 +44,7 @@
           "text": "Zestaw znaków jest wykrywany z pierwszego megabajta: znacznik kolejności bajtów, UTF-8 lub UTF-16, potem GB18030, Shift_JIS, Big5, EUC-KR lub Windows-1252."
         },
         {
-          "text": "Zwykłe liczby stają się liczbami. Zera wiodące (`007`), znak `+` i liczby całkowite dłuższe niż 15 cyfr pozostają tekstem, więc kody, telefony i identyfikatory przetrwają. Daty pozostają tekstem."
+          "text": "Zwykłe liczby stają się liczbami. Zera wiodące (`007`), znak `+` i liczby całkowite dłuższe niż 15 cyfr pozostają tekstem, więc kody, telefony i identyfikatory przetrwają. Daty pozostają tekstem, gdy w Ustawienia › Region wybrane są Stany Zjednoczone; przy innym regionie daty i liczby zapisane tak, jak pisze je ten region, są odczytywane jako takie."
         },
         {
           "text": "Otwiera do 1,048,576 wierszy i 16,384 kolumn, jak Excel. Gdy plik jest dłuższy, aplikacja otwiera pierwsze wiersze i informuje o tym."
@@ -54,7 +54,7 @@
     {
       "h2": "Jak GladOffice zapisuje CSV",
       "paragraphs": [
-        "Zapisz zapisuje plik z powrotem jako CSV: wyświetlane wartości aktywnego arkusza w UTF-8 ze znacznikiem kolejności bajtów i zakończeniami wierszy Windows, poprawnie odczytywanymi przez Excel. Jeśli skoroszyt zawiera więcej niż zwykłe wartości (formuły, formatowanie, dodatkowe arkusze), aplikacja najpierw pyta, czy zachować CSV, czy zapisać jako `.xlsx`.",
+        "Zapisz zapisuje plik z powrotem jako CSV: wyświetlane wartości aktywnego arkusza, z separatorem, zestawem znaków i zakończeniami wierszy, które miał plik. Jeśli nowy znak nie mieści się w tym zestawie znaków, plik staje się UTF-8 i informuje o tym powiadomienie. Nowy CSV utworzony z innego formatu to UTF-8 ze znacznikiem kolejności bajtów i zakończeniami wierszy Windows, poprawnie odczytywanymi przez Excel. Jeśli skoroszyt zawiera więcej niż zwykłe wartości (formuły, formatowanie, dodatkowe arkusze), aplikacja najpierw pyta, czy zachować CSV, czy zapisać jako `.xlsx`.",
         "Dane › Z pliku tekstowego/CSV importuje CSV do bieżącego zaznaczenia w innym skoroszycie, do 50,000 komórek."
       ]
     }

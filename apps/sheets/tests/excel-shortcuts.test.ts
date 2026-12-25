@@ -4,23 +4,42 @@
  * Excel-standard shortcuts Univer doesn't ship: worksheet-tab switching,
  * Ctrl+Home/End, Home, whole row/column selection.
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
+  CommandType,
+  DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
+  DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
+  DocumentDataModel,
   EDITOR_ACTIVATED,
   FOCUSING_FX_BAR_EDITOR,
   FOCUSING_SHEET,
   FOCUSING_UNIVER_EDITOR,
+  ICommandService,
+  IContextService,
+  IUndoRedoService,
+  RedoCommand,
   Styles,
+  UndoCommand,
+  Univer,
+  UniverInstanceType,
   Worksheet,
 } from '@univerjs/core'
-import type { IContextService, IWorksheetData } from '@univerjs/core'
-import { _shortcutInternals } from '../src/renderer/excel-shortcuts'
+import type { IWorksheetData } from '@univerjs/core'
+import { RichTextEditingMutation } from '@univerjs/docs'
+import {
+  DocIMEInputManagerService,
+  DocSelectionRenderService,
+  DocStateChangeManagerService,
+  ReplaceSnapshotCommand,
+} from '@univerjs/docs-ui'
+import { IRenderManagerService } from '@univerjs/engine-render'
+import { _shortcutInternals, watchUndo } from '../src/renderer/excel-shortcuts'
 
 const {
   unfrozenOrigin,
   whenCellEditing,
   whenGridOrCellEditor,
-  canUndoTyping,
+  guardCellEditorUndo,
   lineEdge,
   KEY_PAGE_UP,
   KEY_PAGE_DOWN,
@@ -101,25 +120,123 @@ describe('unfrozenOrigin skips hidden lines', () => {
 
 describe('undo and redo keys while a cell is edited', () => {
   const sheet = [FOCUSING_SHEET, FOCUSING_UNIVER_EDITOR]
-  it('take the cell editor, never the idle grid or the formula bar', () => {
+  it('take the cell editor and the formula bar, never the idle grid', () => {
     expect(whenCellEditing(context(...sheet, EDITOR_ACTIVATED))).toBe(true)
     // the idle grid keeps Univer's own undo and redo bindings
     expect(whenCellEditing(context(...sheet))).toBe(false)
-    expect(whenCellEditing(context(...sheet, EDITOR_ACTIVATED, FOCUSING_FX_BAR_EDITOR))).toBe(false)
+    expect(whenCellEditing(context(...sheet, EDITOR_ACTIVATED, FOCUSING_FX_BAR_EDITOR))).toBe(true)
     // another editor (a dialog's field) keeps the browser's
     expect(whenCellEditing(context(FOCUSING_UNIVER_EDITOR, EDITOR_ACTIVATED))).toBe(false)
   })
-  it('Shift redo works on the grid and in the cell editor, not outside the workbook', () => {
+  it('Shift redo works on the grid and while a cell is edited, not outside the workbook', () => {
     expect(whenGridOrCellEditor(context(...sheet))).toBe(true)
     expect(whenGridOrCellEditor(context(...sheet, EDITOR_ACTIVATED))).toBe(true)
-    expect(whenGridOrCellEditor(context(...sheet, FOCUSING_FX_BAR_EDITOR))).toBe(false)
+    expect(whenGridOrCellEditor(context(...sheet, FOCUSING_FX_BAR_EDITOR))).toBe(true)
     expect(whenGridOrCellEditor(context(FOCUSING_UNIVER_EDITOR))).toBe(false)
   })
-  it('undo stops at the text the cell was loaded with', () => {
-    expect(canUndoTyping('typo\r\n', '\r\n')).toBe(true)
-    expect(canUndoTyping('\r\n', '\r\n')).toBe(false)
-    expect(canUndoTyping('old\r\n', undefined)).toBe(true)
-    expect(canUndoTyping(undefined, '\r\n')).toBe(false)
+  it('Undo by any way ends the word being composed, and never takes back the loading of the cell', async () => {
+    const univer = new Univer()
+    const injector = univer.__getInjector()
+    const unitId = DOCS_NORMAL_EDITOR_UNIT_ID_KEY
+    const doc = univer.createUnit<object, DocumentDataModel>(UniverInstanceType.UNIVER_DOC, {
+      id: unitId,
+      body: { dataStream: 'the cell before\r\n' },
+      documentStyle: {},
+    })
+    const commands = injector.get(ICommandService)
+    const write = (text: string) => ({
+      id: RichTextEditingMutation.id,
+      params: { unitId, text },
+    })
+    commands.registerCommand({
+      id: RichTextEditingMutation.id,
+      type: CommandType.MUTATION,
+      handler: (_: unknown, { text: next }: { text: string }) => {
+        doc.getBody()!.dataStream = `${next}\r\n`
+        return true
+      },
+    } as never)
+    // Univer puts the loading of a cell into the history as well
+    commands.registerCommand({
+      id: ReplaceSnapshotCommand.id,
+      type: CommandType.COMMAND,
+      handler: (_: unknown, { text: next }: { text: string }) => {
+        step(text(), next)
+        return commands.syncExecuteCommand(RichTextEditingMutation.id, write(next).params)
+      },
+    } as never)
+    const text = () => doc.getBody()!.dataStream.trimEnd()
+    const step = (from: string, to: string) =>
+      injector.get(IUndoRedoService).pushUndoRedo({
+        unitID: unitId,
+        undoMutations: [write(from)],
+        redoMutations: [write(to)],
+      })
+    // a composed word is in the text; its step comes with its end, when the field loses the focus
+    let composing: string | null = null
+    const compose = (word: string) => {
+      composing = text()
+      commands.syncExecuteCommand(RichTextEditingMutation.id, write(word).params)
+    }
+    const field = {
+      getActiveRange: () => (composing === null ? null : {}),
+      blur() {
+        step(composing!, text())
+        composing = null
+      },
+      focus() {},
+    }
+    injector.add([
+      IRenderManagerService,
+      {
+        useValue: {
+          getRenderById: () => ({
+            with: (part: unknown) =>
+              [DocIMEInputManagerService, DocSelectionRenderService].includes(part as never) &&
+              field,
+          }),
+        } as never,
+      },
+    ])
+    const setStateCache = vi.fn()
+    injector.add([DocStateChangeManagerService, { useValue: { setStateCache } as never }])
+    guardCellEditorUndo(injector)
+    const buttons: boolean[] = []
+    watchUndo(injector, ({ canUndo }) => buttons.push(canUndo))
+    const editing = injector.get(IContextService)
+    editing.setContextValue(FOCUSING_SHEET, true)
+    editing.setContextValue(EDITOR_ACTIVATED, true)
+
+    // on with no step yet, as while the first word is composed
+    expect(buttons.at(-1)).toBe(true)
+
+    // the cell, holding 12, is loaded into the editor, which held the cell before it
+    commands.syncExecuteCommand(ReplaceSnapshotCommand.id, write('12').params)
+    const bar = DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY
+    const none = { history: [], collaboration: [] }
+    expect(setStateCache.mock.calls).toEqual([
+      [unitId, none],
+      [bar, none],
+    ])
+    expect(await commands.executeCommand(UndoCommand.id)).toBe(false)
+    compose('123')
+    // the formula bar shows the same text and has the same steps
+    const history = injector.get(IUndoRedoService)
+    const clear = vi.spyOn(history, 'clearUndoRedo')
+    clear.mockClear()
+    await commands.executeCommand(UndoCommand.id)
+    expect(clear.mock.calls).toEqual([[bar]])
+    expect(setStateCache).toHaveBeenLastCalledWith(bar, none)
+    expect([text(), composing]).toEqual(['12', null])
+    expect(await commands.executeCommand(UndoCommand.id)).toBe(false)
+    expect(text()).toBe('12')
+    await commands.executeCommand(RedoCommand.id)
+    expect(text()).toBe('123')
+    editing.setContextValue(EDITOR_ACTIVATED, false)
+    editing.setContextValue(FOCUSING_SHEET, false)
+    history.clearUndoRedo(unitId)
+    expect(buttons.at(-1)).toBe(false)
+    univer.dispose()
   })
 })
 

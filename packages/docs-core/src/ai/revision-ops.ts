@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { wordDate } from '@gladoffice/platform/wall-time'
+import { changeIds } from './block-numbers'
 import {
   applyRevisions,
   collectRevisions,
@@ -21,7 +22,7 @@ export const REVISION_TYPES: readonly RevisionType[] = [
 ]
 
 export interface RevisionEntry {
-  /** positional id (r1 = first pending change in document order); renumbered after every edit */
+  /** r1 = the first pending change in document order; in the app a change keeps it (block-numbers.ts) */
   id: string
   type: RevisionType
   kind: RevisionRange['kind']
@@ -146,7 +147,15 @@ function textOf(doc: PmNode, r: RevisionRange): string {
 
 /** Every pending tracked change with a positional id and enough context to pick it. */
 export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
-  return collectRevisions(doc).map((r, i) => {
+  const revisions = collectRevisions(doc)
+  const ids = changeIds(
+    doc,
+    revisions.map((r) => ({
+      ...r,
+      key: [r.kind, r.author, r.date, doc.textBetween(r.from, r.to, '\n', ' ')].join('|'),
+    })),
+  )
+  return revisions.map((r, i) => {
     const change =
       r.kind === 'rPrChange'
         ? runFormatChange(doc, r)
@@ -154,7 +163,7 @@ export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
           ? paragraphFormatChange(doc, r)
           : undefined
     return {
-      id: `r${i + 1}`,
+      id: ids[i]!,
       type: TYPE_OF[r.kind],
       kind: r.kind,
       // moves and some importers leave no author; one spelling so `author: "unknown"` selects them
@@ -247,7 +256,7 @@ export function selectRevisions(
     const unknown = sel.ids.filter((id) => !known.has(id))
     if (unknown.length)
       return {
-        error: `unknown revision id(s) ${unknown.join(', ')}; valid ids are r1–r${all.length} (call read_revisions after every edit, ids are positional)`,
+        error: `unknown revision id(s) ${unknown.join(', ')}; call read_revisions for the ids there are now`,
       }
   }
   // a day alone begins at the writer's midnight, as the dates of the changes are the writer's clock

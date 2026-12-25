@@ -13,12 +13,14 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
   let base: PptxBase | null = null
   let next = 0
   let queue: Promise<void> = Promise.resolve()
-  const pictures = new Map<number, (picture: Picture) => void>()
+  const pictures = new Map<number, (answer: { picture: Picture; failed?: string }) => void>()
 
   const loadImage = (src: string) =>
-    new Promise<Picture>((resolve) => {
+    new Promise<Picture>((resolve, reject) => {
       const id = next++
-      pictures.set(id, resolve)
+      pictures.set(id, ({ picture, failed }) =>
+        failed === undefined ? resolve(picture) : reject(new Error(failed)),
+      )
       post({ kind: 'picture', id, src })
     })
 
@@ -42,7 +44,7 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
     else if (message.kind === 'loaded') {
       if (base) base = { ...base, snapshot: message.snapshot }
     } else if (message.kind === 'picture') {
-      pictures.get(message.id)?.(message.picture)
+      pictures.get(message.id)?.(message)
       pictures.delete(message.id)
     } else if (message.kind === 'save') {
       // one save at a time: each writes onto the one before

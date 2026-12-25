@@ -208,7 +208,7 @@ export const fr = {
   appOpenWorkbookFirst: "Ouvrez d'abord un classeur.",
   appOpenXlsxFirst: "Ouvrez d'abord un fichier XLSX.",
   appPivotCreated:
-    "Tableau croisé dynamique créé en {cell} — écrit dans le fichier à l'enregistrement. Après l'enregistrement, les segments, les chronologies et l'actualisation seront disponibles.",
+    'Tableau croisé dynamique créé en {cell}. Pour le modifier ou l’actualiser, ou pour ajouter des segments et des chronologies, enregistrez le classeur et rouvrez-le.',
   appPivotCreateFailed: 'Échec de la création du tableau croisé dynamique.',
   appPutCursorInPivot:
     'Placez le curseur dans la zone de sortie du tableau croisé dynamique à modifier.',
@@ -372,6 +372,12 @@ export const fr = {
   appDvListFromRange: 'Liste (depuis la plage {range})',
   appDvListTooLong:
     'Les choix dépassent {max} caractères au total, ce qu’Excel ne peut pas ouvrir. Placez-les dans des cellules et sélectionnez cette plage.',
+  appDvListChoice:
+    'Dans une liste Excel, un choix ne peut pas contenir de virgule ni commencer par =. Placez les choix dans des cellules et sélectionnez cette plage.',
+  appDvListLeftOut:
+    'Excel ne peut pas contenir les choix de ces listes déroulantes ; le fichier enregistré n’en a donc aucune ici : {places}. Placez les choix dans des cellules et sélectionnez cette plage.',
+  appDvMultipleSaved:
+    'Une liste Excel n’accepte qu’un choix par cellule ; les listes suivantes ont donc été enregistrées comme des listes déroulantes ordinaires : {places}.',
   appDvMessageTooLong:
     'Le message peut contenir {max} caractères, comme dans Excel. Le reste n’est pas conservé.',
   appRuleBrokenRef: 'Référence rompue (#REF!) — cette règle ne peut jamais s’appliquer',
@@ -405,7 +411,7 @@ export const fr = {
   appPictureInserted: "Image insérée — écrite dans le fichier à l'enregistrement (⌘S).",
   appTableNeedsRows: "Un tableau nécessite une ligne d'en-tête plus au moins une ligne de données.",
   appTableTooWide: 'Un tableau peut comporter au maximum 1 000 colonnes.',
-  appTableNameUsed: 'Le nom de tableau « {name} » a déjà été utilisé pendant cette session.',
+  appTableNameUsed: 'Un tableau ou un nom « {name} » existe déjà dans ce classeur.',
   appTableOverlapsSession: 'La plage chevauche le tableau « {name} » créé pendant cette session.',
   appTableOverlapsFilter:
     "La plage chevauche le filtre automatique de la feuille ({range}) — désactivez d'abord le filtre ; le tableau apporte ses propres boutons de filtre.",
@@ -437,8 +443,7 @@ export const fr = {
     'La sortie du tableau croisé dynamique chevaucherait un tableau croisé dynamique existant sur la feuille cible.',
   appPivotOverlapSession:
     'La sortie du tableau croisé dynamique chevaucherait le tableau croisé dynamique « {name} » créé pendant cette session.',
-  appPivotNameUsed:
-    'Le nom de tableau croisé dynamique « {name} » a déjà été utilisé pendant cette session.',
+  appPivotNameUsed: 'Un tableau croisé dynamique « {name} » existe déjà dans ce classeur.',
   appActiveCellFallback: 'la cellule active',
   appFormulaStartsEquals: 'Une formule commence par « = ».',
   appUnbalancedParens: 'Parenthèses non équilibrées — complétez les arguments.',
@@ -665,10 +670,6 @@ export const fr = {
   appSaveFailed: "Impossible d'enregistrer le classeur.",
   appCfRuleUnsaveable:
     'Cette règle de mise en forme conditionnelle ne peut pas être enregistrée en xlsx — utilisez un autre type de règle.',
-  appSaveErrX14Dv:
-    "Cette feuille comporte une validation des données étendue (x14) ; la modification de ses règles de validation n'est pas encore prise en charge.",
-  appSaveErrMultiSelectList:
-    "La validation par liste à sélection multiple ne peut pas être enregistrée en xlsx — supprimez la règle avant d'enregistrer.",
   appSaveErrX14Cf:
     'Cette plage comporte une mise en forme conditionnelle étendue (x14) et ne peut pas être modifiée pour le moment.',
   appSaveErrPivotWithSheetOps:
