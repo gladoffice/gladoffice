@@ -20,6 +20,7 @@
   import { buildExactLines } from '@/engine/text/util/exactLayout';
   import { stackLineBoxes } from '@/engine/text/util/lineLayout';
   import {
+    caretAfterWrap,
     caretToEnd,
     isLinePainted,
     normalizeContainerCaret,
@@ -561,7 +562,8 @@
       // ended the edit, so re-seating it into a blurred run takes focus BACK -
       // and the user's next click elsewhere then fires this run's blur handler,
       // dispatching a spurious wrap that also wipes the redo stack.
-      if (caret !== null && ownsFocus) restoreCaretOffset(el, caret);
+      if (caret !== null && ownsFocus)
+        restoreCaretOffset(el, caretAfterWrap(domText, run.text, caret));
     });
   });
 
