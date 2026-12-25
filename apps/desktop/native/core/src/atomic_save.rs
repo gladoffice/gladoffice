@@ -340,14 +340,24 @@ fn write_with(path: &Path, checked: bool, write: impl FnOnce(&mut File) -> io::R
     let mut temporary = TemporaryFile::create(path, &NEXT_TEMPORARY, checked)?;
     #[cfg(not(unix))]
     temporary.keep_permissions(path);
-    write(
-        temporary
-            .file
-            .as_mut()
-            .expect("new temporary file has an open handle"),
-    )
-        .map_err(|error| cannot_write(path, error))?;
+    let file = temporary.file.as_mut().expect("new temporary file has an open handle");
+    write(file).and_then(|()| sync(file)).map_err(|error| cannot_write(path, error))?;
     temporary.replace(path)
+}
+
+/// The bytes are on the disk before the file takes its name: a file system may write the name
+/// first, and a computer switched off in between then has an empty or cut file there.
+fn sync(file: &File) -> io::Result<()> {
+    #[cfg(unix)]
+    const CANNOT: &[i32] = &[libc::EINVAL, libc::ENOSYS, libc::ENOTSUP, libc::EOPNOTSUPP, libc::ENOTTY];
+    // ERROR_INVALID_FUNCTION, ERROR_NOT_SUPPORTED, ERROR_INVALID_PARAMETER
+    #[cfg(windows)]
+    const CANNOT: &[i32] = &[1, 50, 87];
+    match file.sync_all() {
+        // a volume that knows no such request (some network shares) still takes the save
+        Err(error) if error.raw_os_error().is_some_and(|code| CANNOT.contains(&code)) => Ok(()),
+        done => done,
+    }
 }
 
 // The replacement takes the destination's permissions, so a private (0600) file
@@ -402,6 +412,55 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
+    }
+
+    /// The app killed in the middle of a save: this test runs itself again as the writer, which
+    /// the system ends at the 4,096th byte of its file.
+    #[cfg(unix)]
+    #[test]
+    fn a_save_killed_in_the_middle_leaves_the_earlier_document() {
+        const TARGET: &str = "GLADOFFICE_TEST_KILLED_SAVE";
+        if let Some(path) = std::env::var_os(TARGET) {
+            let limit = |most| libc::rlimit { rlim_cur: most, rlim_max: most };
+            // SAFETY: plain integers for this process alone; no core file is left behind
+            unsafe {
+                libc::setrlimit(libc::RLIMIT_CORE, &limit(0));
+                libc::setrlimit(libc::RLIMIT_FSIZE, &limit(4096));
+            }
+            let _ = write_atomically(Path::new(&path), &[b'n'; 100_000]);
+            return;
+        }
+        let scratch = Scratch::new();
+        let path = scratch.path("document.txt");
+        std::fs::write(&path, b"original").unwrap();
+        let ended = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "atomic_save::tests::a_save_killed_in_the_middle_leaves_the_earlier_document"])
+            .env(TARGET, &path)
+            .output()
+            .unwrap();
+        assert_eq!(std::os::unix::process::ExitStatusExt::signal(&ended.status), Some(libc::SIGXFSZ));
+        assert_eq!(std::fs::read(&path).unwrap(), b"original");
+        let cut = scratch.entries().into_iter().find(|name| name.ends_with(".tmp")).unwrap();
+        assert_eq!(std::fs::metadata(scratch.path(&cut)).unwrap().len(), 4096);
+    }
+
+    /// Bytes that did not reach the disk never take the document's place: the handle put in
+    /// here cannot be synced (EBADF), as a disk that fails.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_save_is_on_the_disk_before_it_takes_the_documents_place() {
+        use std::os::unix::fs::OpenOptionsExt;
+        let scratch = Scratch::new();
+        let path = scratch.path("document.txt");
+        std::fs::write(&path, b"original").unwrap();
+        let refused = write_with(&path, false, |file| {
+            file.write_all(b"new")?;
+            *file = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_PATH).open(&path)?;
+            Ok(())
+        });
+        assert!(refused.is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), b"original");
+        assert_eq!(scratch.entries(), ["document.txt"]);
     }
 
     #[test]
