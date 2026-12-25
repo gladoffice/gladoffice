@@ -158,7 +158,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
   let restoring: { step: unknown; filled: boolean } | undefined
   const restore = () => (restoring?.step === topStep() ? restoring : undefined)
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
-    holdTableFilter(runtime, lazyWorkbookRef.current, event)
+    if (event.id === SET_RANGE_VALUES_MUTATION) holdTableFilter(runtime, lazyWorkbookRef, event)
     if (journalSuppression.active) return
     // The formula engine re-applies cached results with these execution
     // options; they are derived state, never user edits.
@@ -494,7 +494,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
           ?.getSheetBySheetId(structuralSheetId)
           ?.getSheetName() ??
         state.file.sheets.find((sheet) => sheet.id === structuralSheetId)?.name
-      const step = topStep()
       const refills = recordStructuralOp(
         state.editJournal,
         structuralSheetId,
@@ -502,7 +501,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
         structuralSheetName,
         isUndo(params),
       )
-      restoring = refills ? { step, filled: false } : undefined
+      restoring = refills ? { step: topStep(), filled: false } : undefined
+      holdTableFilter(runtime, lazyWorkbookRef, event)
       // File visuals shift on-screen too (the save shifts the file's own
       // anchors and c:f refs independently); keeping the in-memory copy in
       // the new space keeps the preview and the live data sync honest.

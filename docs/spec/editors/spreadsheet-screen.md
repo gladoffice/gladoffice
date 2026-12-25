@@ -89,13 +89,15 @@ the format of its neighbour, not the colour a rule shows`.
   tables, whose choice no save reads: until 2026-12-24 it hid rows that came back with the file. It
   is refused in the same words.
 - Filter (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for
-  such a filter; until 2026-12-24 only the save said so. Within a table, of the
-  file or made since it was opened, it covers the whole table without its totals, as the saved filter
-  does.
-- A table's filter never covers its totals row or anything below the table, whoever writes there: a
-  person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is written
-  just below it, so a choice hid the totals row, in the file too, and Clear did not bring it back once
-  the file was opened again. A row inserted above the totals is the table's. Excel makes a table
+  such a filter; until 2026-12-24 only the save said so. Within a table made since the file was
+  opened it filters that table. Within a table of the file it covers the whole table without its
+  totals, as the saved filter does.
+- The filter of a file's table never covers its totals row or anything below the table, whoever writes
+  there: a person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is
+  written just below it, so a choice hid the totals row, in the file too, and Clear did not bring it
+  back once the file was opened again. That growth alone is cut back, to where the table ends now;
+  Univer moves the filter with rows and columns itself. A row inserted above the totals joins the
+  filter once something is written in it. Excel makes a table
   without totals larger when a row is typed straight below it, and its filter with it; here the table
   does not grow, so the row stays outside its filter, as in Excel with that automatic option off.
 - The save finds a table by its relationship, in Transitional and Strict workbooks alike. Where the

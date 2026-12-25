@@ -264,9 +264,15 @@ it('the totals row never joins the filter of its table: typed into, undone, belo
   expect(area()).toBe('A1:C9')
   await f.runOps([{ op: 'set_cell', sheetId: 'data', address: 'B10', value: 7 }])
   expect(area()).toBe('A1:C9')
-  // a row inserted above the totals is one of the table's
-  await f.runOps([{ op: 'insert_rows', sheetId: 'data', row: 10, count: 1 }])
+  // a row inserted above the totals and filled is one of the table's, until its Undo
+  const insert = { op: 'insert_rows' as const, sheetId: 'data', row: 10, count: 1 }
+  await f.runOps([insert])
+  await f.worksheet.getRange('A10').setValue(20)
   expect(area()).toBe('A1:C10')
+  await f.command('univer.command.undo')
+  await f.command('univer.command.undo')
+  expect(area()).toBe('A1:C9')
+  await f.runOps([insert])
   await f.worksheet.getRange('A10').setValue(20)
   await f.worksheet.getRange('A11').setValue('Sum')
   await choose(0, '20')
