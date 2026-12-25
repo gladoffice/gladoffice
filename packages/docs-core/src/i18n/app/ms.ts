@@ -56,8 +56,6 @@ export const ms = {
   appNewFailed: 'Gagal membuat dokumen: {error}',
   appSaveFailed: 'Gagal menyimpan: {error}',
   appSectionBreakInserted: 'Pemisah seksyen disisipkan ({type})',
-  appSectionBreakPending:
-    'Pemisah seksyen disisipkan; seksyen baharu berkuat kuasa selepas disimpan',
   appBreakNextPage: 'Halaman Berikutnya',
   appBreakContinuous: 'Berterusan',
   appBreakEvenPage: 'Halaman Genap',
@@ -458,6 +456,8 @@ export const ms = {
   appReplacePlaceholder: 'Ganti dengan',
   appReplace: 'Ganti',
   appReplaceAll: 'Ganti Semua',
+  appReplacedCount: 'Diganti: {count}.',
+  appStillElsewhere: 'Masih ada di tempat lain: {places}.',
   appUseWildcards: 'Guna kad bebas (? * [ ] < >)',
   appUseRegex: 'Guna ungkapan nalar',
   appMatchWidth: 'Bezakan lebar separuh/penuh',

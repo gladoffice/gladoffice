@@ -19,6 +19,7 @@
   import type { ColorizeResult, DenoiseResult, UpscaleResult, UpscaleScale } from './upscale-dialog'
   import { alphaAt, TILE_MODELS } from './upscale-tiles'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
 
   /**
@@ -368,6 +369,7 @@
     data-upscale
     data-busy-exempt
     onkeydown={(e) => wrapTab(e.currentTarget, e)}
+    {@attach keepFocus}
   >
     <div class="gladoffice-dialog-header upscale-head">
       <h2 id={headingId} class="gladoffice-dialog-title">
@@ -465,7 +467,7 @@
           <p class="upscale-note" data-upscale-first-use>{t('firstUse', { size: firstUseSize })}</p>
         {/if}
         {#if downloading}
-          <progress max="100" value={percent}></progress>
+          <progress max="100" value={percent} aria-labelledby={headingId}></progress>
           <p class="upscale-note">{t('downloading', { percent })}</p>
         {:else}
           <p class="upscale-note">{t('upscalePreviewing')}</p>

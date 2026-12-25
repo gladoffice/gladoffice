@@ -6,41 +6,35 @@ import { t } from '@/app/i18n.svelte';
 import { createStore } from '@/app/stores/store.svelte';
 import type { Rect } from '@/engine/pdfium/links';
 import { clearMetadata } from '@/engine/pdfium/metadata';
-import {
-  applyRedactions,
-  listRedactions,
-  markAreaRedaction,
-  markTextRedaction,
-  redactedText,
-} from '@/engine/pdfium/redact';
-import { findTextPlaces, type Redacted } from '@/engine/pdfium/text-places';
+import { listRedactions, markAreaRedaction, markTextRedaction } from '@/engine/pdfium/redact';
+import type { Redacted } from '@/engine/pdfium/text-places';
 import {
   encryptDocument,
   isEncrypted,
   isOwnerUnlocked,
   removeEncryption,
 } from '@/engine/pdfium/security';
-import {
-  createSelfSignedId,
-  loadPkcs12,
-  signDocument,
-  type DigitalId,
-  type SignatureReport,
-} from '@/engine/sign';
-import type { SignOptions } from '@/engine/sign';
-import { encodeJpegInBrowser as encodeJpeg } from '@/engine/text/util/jpegEncoder';
+import type { DigitalId, SignatureReport, SignOptions } from '@/engine/sign';
 import { getPlatform, hostFetch, type OpenedFile } from '@/platform';
-import { readDocument, runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import { runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
 import type { DocumentOpGuard } from '@/app/document/runDocumentOp';
-import { errorMessage } from '@/app/error-message';
+import { errorMessage, UserFacingError } from '@/app/error-message';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { runRedaction } from './redaction';
 import { trustedCertificateBytes } from './trustStore';
 
 const P12_FILTER = { name: 'Digital ID', extensions: ['p12', 'pfx'] };
+
+/** Signing and its library, loaded on use: most files are never signed. */
+const signing = () =>
+  import('@/engine/sign').catch((error: unknown) => {
+    console.error(error);
+    throw new UserFacingError(t('dialogs.error.unexpected'));
+  });
 
 interface SignState {
   /**
@@ -129,34 +123,12 @@ export const protectActions = {
   },
 
   /** Applies the marks, after marking `areas`; null when not done. */
-  async applyRedactions(
+  applyRedactions(
     rasterizePages: boolean,
     guard: DocumentOpGuard = {},
     areas: { index: number; rect: Rect }[] = [],
   ): Promise<Redacted | null> {
-    const password = documentStore.getState().password;
-    let text = new Set<string>();
-    let applied!: Awaited<ReturnType<typeof applyRedactions>>;
-    const ok = await runBytesOp(
-      'redactApply',
-      async (bytes) => {
-        // Work on a private document: a failed sanitisation cannot half-redact the viewer.
-        const doc = await PdfDocument.open(bytes, password);
-        try {
-          for (const area of areas) markAreaRedaction(doc, area.index, area.rect);
-          text = redactedText(doc);
-          applied = await applyRedactions(doc, { rasterizePages, encodeJpeg });
-          return applied.pages.length ? doc.save() : bytes;
-        } finally {
-          doc.dispose();
-        }
-      },
-      guard,
-    );
-    if (!ok) return null;
-    const places = await readDocument('redactApply', (doc) => findTextPlaces(doc, text));
-    const pictures = applied.pictures.map((page) => page + 1);
-    return places && { places, pictures, removed: applied.removed };
+    return runRedaction('redactApply', 'redact', [rasterizePages, areas], guard);
   },
 
   // --- signatures -------------------------------------------------------
@@ -165,8 +137,9 @@ export const protectActions = {
     return files[0] ?? null;
   },
 
-  loadId(file: OpenedFile, password: string): DigitalId {
-    const id = loadPkcs12(file.bytes, password);
+  async loadId(file: OpenedFile, password: string): Promise<DigitalId> {
+    const { loadPkcs12 } = await signing();
+    const id = await loadPkcs12(file.bytes, password);
     signStore.getState().setId(id, `${id.subject} (${file.name})`);
     return id;
   },
@@ -181,6 +154,7 @@ export const protectActions = {
     const ui = uiStore.getState();
     ui.setBusy('createId');
     try {
+      const { createSelfSignedId } = await signing();
       const { id, p12 } = await createSelfSignedId({
         name: opts.name,
         email: opts.email,
@@ -204,8 +178,8 @@ export const protectActions = {
   async sign(opts: Omit<SignOptions, 'id'>): Promise<boolean> {
     const id = signStore.getState().id;
     if (!id) return false;
-    const ok = await runBytesOp('sign: the document', (bytes) =>
-      signDocument(bytes, {
+    const ok = await runBytesOp('sign: the document', async (bytes) =>
+      (await signing()).signDocument(bytes, {
         ...opts,
         id,
         trustedCertificates: trustedCertificateBytes(),

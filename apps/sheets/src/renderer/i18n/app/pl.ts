@@ -346,7 +346,7 @@ export const pl = {
   appDuplicateScopedNames:
     'Ten arkusz zawiera nazwy zdefiniowane o zasięgu arkusza — jego duplikowanie nie jest jeszcze obsługiwane.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'Duplikowanie arkusza wymaga trybu pełnego ładowania — ten skoroszyt jest zbyt duży i jest ładowany częściowo strumieniowo.',
   appMoveRowsColsUnsaved:
     'Przenoszenia całych kolumn nie można jeszcze zapisać w zaimportowanych skoroszytach — przenoszenie całych wierszy jest już obsługiwane.',
   appNoWorkbookOpen: 'Żaden skoroszyt nie jest otwarty.',

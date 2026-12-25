@@ -45,6 +45,21 @@ const flyoutOf = ($: (s: string) => HTMLElement | null, group: string) =>
 const pressed = (root: HTMLElement) =>
   root.querySelector<HTMLElement>('[data-pe-group][aria-pressed="true"]')?.dataset.peTool
 
+it('Delete layer, turned off once one layer is left, hands the keyboard focus on', async () => {
+  const doc = new PictureDoc(8, 8, solid(8, 8, [255, 255, 255, 255]))
+  doc.addLayer(blank(8, 8), 'Top')
+  const { $ } = mountEditor({ doc })
+  const button = $<HTMLButtonElement>('[data-command="image.layers.delete"]')!
+  // the focus code comes after the first open
+  await vi.dynamicImportSettled()
+  button.focus()
+  await fireEvent.keyDown(button, { key: 'Enter' })
+  await fireEvent.click(button)
+  await waitFor(() => expect(button.disabled).toBe(true))
+  await waitFor(() => expect($('.pe-layers')!.contains(document.activeElement)).toBe(true))
+  expect(document.activeElement).not.toBe(button)
+})
+
 describe('tool rail', () => {
   it('the rail shows one button a group and the flyout chooses another tool of the group', async () => {
     const { root, $ } = mountEditor({ packs: [] })

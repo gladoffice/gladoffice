@@ -219,9 +219,13 @@ export default {
     '이 텍스트에 필요한 글꼴을 불러올 수 없습니다. 편집이 적용되지 않았습니다. 인터넷에 연결한 후 다시 시도하세요.',
   'dialogs.error.fontCoverage':
     '이 글꼴은 해당 문자를 모두 지원하지 않습니다. 편집이 적용되지 않았습니다.',
+  'dialogs.error.fontLettersLeftOut':
+    '이 문자에 사용할 글꼴을 불러올 수 없어 다음 문자를 제외했습니다: {characters}',
   'dialogs.error.title': '문제가 발생했습니다',
   'dialogs.error.invalidFile': '"{name}"은(는) 올바른 PDF 파일이 아닙니다.',
   'dialogs.error.unsupportedSecurity': '"{name}"은(는) 지원되지 않는 보안 처리기를 사용합니다.',
+  'dialogs.error.unsupportedKey':
+    '이 디지털 ID는 지원되지 않는 키를 사용합니다. RSA 키가 있는 디지털 ID를 사용하세요.',
   'dialogs.error.outOfMemory':
     '"{name}" 파일이 너무 커서 사용 가능한 메모리로는 열 수 없습니다. 다른 탭을 닫고 다시 시도하세요.',
   'dialogs.error.tooLarge':
@@ -781,6 +785,9 @@ export default {
   'convert.pageProgress': '{page} / {total}페이지',
   'convert.scannedNotice':
     '대부분의 페이지가 스캔한 이미지이므로 새 파일에서도 이미지로 유지됩니다. 편집 가능한 텍스트를 얻으려면 먼저 OCR을 실행하세요.',
+  'convert.pagesAsImages': '편집 가능한 텍스트가 아닌 이미지로 변환됨: {pages}페이지',
+  'convert.pagesLeftOut':
+    '셀로 변환되지 않음: {pages}페이지. 스캔한 페이지라면 먼저 OCR을 실행하세요.',
   'convert.noImages': '이미지를 찾을 수 없습니다',
   'imageTools.crop': '이미지 자르기',
   'imageTools.cutout': '배경 제거',

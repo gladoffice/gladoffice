@@ -19,14 +19,12 @@ import {
   artboardWorkers,
   audioLikely,
   audioOnUse,
-  audioSave,
   audioWorkerParts,
   colorField,
   docsLikely,
   docsOnUse,
   docsWorkerParts,
   docsWorkers,
-  docxSave,
   archiveOnUse,
   cadOnUse,
   calendarOnUse,
@@ -40,20 +38,16 @@ import {
   officeLastSteps,
   pagedOnUse,
   pagedWorkerParts,
-  gladSave,
   imageLikely,
   imageOnUse,
-  imageSave,
   imageWorkerParts,
   lazySelect,
   libraryAgentTools,
   pdfOutput,
-  pdfSave,
-  pptxSave,
   sheetsLikely,
-  sheetsSave,
   shortcutListOnUse,
   codeDiffOnUse,
+  codeSaveOnUse,
   svgLikely,
   svgOnUse,
   videoLikely,
@@ -681,7 +675,6 @@ export const kindBuild = {
     onUseAfterOpen: docsOnUse,
     workersOnUse: docsWorkers,
     workerPartsOnUse: docsWorkerParts,
-    saveCode: [docxSave],
   },
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
@@ -697,7 +690,6 @@ export const kindBuild = {
       officeLastSteps,
       colorField,
     ],
-    saveCode: [sheetsSave],
   },
   // Slides is the artboard editor on a deck (docs/spec/editors.md)
   slides: {
@@ -708,13 +700,11 @@ export const kindBuild = {
     onUseAfterOpen: artboardOnUse,
     workersOnUse: artboardWorkers,
     workerPartsOnUse: artboardWorkerParts,
-    saveCode: [gladSave, pptxSave],
   },
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
     mount: 'island',
     firstOpenMs: 11270,
-    saveCode: [pdfSave],
     likelyAfterOpen: [
       {
         module: /\/packages\/pdf-text\/src\/subset\.ts$|\/packages\/fonts\/src\/index\.ts$/,
@@ -730,8 +720,12 @@ export const kindBuild = {
       libraryAgentTools,
       {
         module:
-          /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/SignDialog\.svelte|engine\/pdfium\/missing-text\.ts)$/,
+          /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/SignDialog\.svelte|engine\/pdfium\/missing-text\.ts)$|\/packages\/pdf-text\/src\/shaping\.ts$/,
         why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own) and the text a field’s font lacks (editors/pdf.md, Text in any script), out of the first open but there offline',
+      },
+      {
+        module: /\/apps\/pdf\/src\/engine\/(?:sign\/index|forms\/scriptRunner)\.ts$/,
+        why: 'signing and the check of signatures with node-forge, and the scripts of a form with their Worker, which most files never use, out of the first open but there offline',
       },
       {
         module:
@@ -739,6 +733,13 @@ export const kindBuild = {
         why: 'the dialogs with a Select (shell.md, Selects are our own), out of the first open but there offline',
       },
       colorField,
+    ],
+    workerPartsOnUse: [
+      {
+        module:
+          /\/apps\/pdf\/src\/(?:app\/document\/operations|engine\/pdfdoc\/page-tools-redaction)\.ts$/,
+        why: 'the operations the PDFium worker does, redactions among them, so a first offline one finds them',
+      },
     ],
   },
   design: {
@@ -749,16 +750,13 @@ export const kindBuild = {
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: artboardWorkers,
     workerPartsOnUse: artboardWorkerParts,
-    saveCode: [gladSave],
   },
-  // Code & Text saves plain text, which needs nothing more
   code: {
     source: '/apps/code/src/index.ts',
     mount: 'page',
     firstOpenMs: 1650,
     likelyAfterOpen: [],
-    saveCode: [],
-    onUseAfterOpen: [shortcutListOnUse, codeDiffOnUse],
+    onUseAfterOpen: [shortcutListOnUse, codeDiffOnUse, codeSaveOnUse],
   },
   music: {
     source: '/apps/music/src/index.ts',
@@ -766,7 +764,6 @@ export const kindBuild = {
     // owner decision 2026-12-19, the bundled UI fonts: 2390 → 2392 ms for the tokens' longer
     // --font-ui and the new --font-mono (+55 B Brotli in the shared tokens CSS; 2391 ms measured)
     firstOpenMs: 2392,
-    saveCode: [], // but for the check of kept instrument sounds, a likely part below
     likelyAfterOpen: [
       {
         module: /\/apps\/music\/src\/score-export\.ts$/,
@@ -834,7 +831,6 @@ export const kindBuild = {
     likelyAfterOpen: imageLikely,
     onUseAfterOpen: imageOnUse,
     workerPartsOnUse: imageWorkerParts,
-    saveCode: [imageSave],
   },
   // the SVG editor (svg-editor.md, Shell)
   svg: {
@@ -843,7 +839,6 @@ export const kindBuild = {
     firstOpenMs: 1270,
     likelyAfterOpen: svgLikely,
     onUseAfterOpen: svgOnUse,
-    saveCode: [],
   },
   // the viewers and Audio (viewers.md, Budgets)
   audio: {
@@ -854,7 +849,6 @@ export const kindBuild = {
     likelyAfterOpen: audioLikely,
     onUseAfterOpen: [shortcutListOnUse, ...audioOnUse],
     workerPartsOnUse: audioWorkerParts,
-    saveCode: [audioSave],
     workersOnUse: [
       {
         // apps/audio/src/encode/worker.ts; the effect Worker is effect.worker-*.js
@@ -955,7 +949,6 @@ export const kindBuild = {
     source: '/apps/scene3d/src/index.ts',
     mount: 'page',
     likelyAfterOpen: [lazySelect('Properties: camera kind')],
-    saveCode: [],
     onUseAfterOpen: [colorField],
     ownCode:
       /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
@@ -970,9 +963,7 @@ export const kindBuild = {
     ownCode: /packages\/viewer-hex\/src\//,
     firstOpenBrotli: 20 * 1024,
   },
-} satisfies {
-  [K in EditorKind]: KindBuild & (K extends ViewerKindOf ? object : { saveCode: object })
-}
+} satisfies Record<EditorKind, KindBuild>
 
 /** the kinds a build has: without those whose switch is off (architecture.md, Feature switches) */
 export const kindsWith = (on: Record<Exclude<FeatureSwitch, 'video'>, boolean>): EditorKind[] =>

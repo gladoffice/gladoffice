@@ -546,6 +546,45 @@ it('keeps the focus on a fold button when the ribbon is measured again', async (
   expect(document.activeElement).toBe(elsewhere)
 })
 
+it.each([
+  ['home', 'home.find', 'onFind'],
+  ['review', 'review.ribbonShowComments', 'onShowComments'],
+] as const)(
+  'closes a folded group when a button in it opens a panel: %s',
+  async (tab, id, prop) => {
+    const open = vi.fn()
+    const view = ui({ [prop]: open })
+    // a press on the tab shown would collapse the ribbon
+    if (tab !== 'home') await view.select(tab)
+    const body = view.target.querySelector<HTMLElement>('.ribbon-body')!
+    Object.defineProperty(body, 'clientWidth', { configurable: true, value: 20 })
+    Object.defineProperty(body, 'scrollWidth', {
+      configurable: true,
+      get: () =>
+        view.target.querySelectorAll('.ribbon-group:not(.docs-ribbon-group-folded)').length * 100,
+    })
+    window.dispatchEvent(new Event('resize'))
+    const button = view.target.querySelector<HTMLElement>(`[data-command="${id}"]`)!
+    const group = button.closest<HTMLElement>('.ribbon-group')!
+    const fold = await vi.waitFor(() => {
+      const found = view.target.querySelector<HTMLButtonElement>(
+        `[data-ribbon-fold][aria-controls="${group.id}"]`,
+      )
+      expect(found).not.toBeNull()
+      return found!
+    })
+    // folding goes on group by group
+    for (let i = 0; i < 4; i++) await settle()
+    fold.click()
+    await settle()
+    expect(group.classList.contains('docs-ribbon-group-open')).toBe(true)
+    button.click()
+    await settle()
+    expect(open).toHaveBeenCalledOnce()
+    expect(group.classList.contains('docs-ribbon-group-open')).toBe(false)
+  },
+)
+
 it('keeps the folded Styles toggle usable until Escape returns focus to its launcher', async () => {
   const onShowStylesPane = vi.fn()
   const view = ui({ onShowStylesPane })
@@ -995,6 +1034,30 @@ it('keeps focused drafts visible when resizing folds their group and live langua
   expect(field.selectionStart).toBe(2)
   expect(document.activeElement).toBe(field)
   expect(root.dir).toBe('rtl')
+})
+it('a choice from a ribbon menu gives the focus to the text', async () => {
+  const view = ui()
+  const text = view.props.editor.view.dom
+  for (const [menu, item] of [
+    ['bulletLib', '.list-gallery-glyph'],
+    ['spacing', '[data-command="home.spaceBefore"]'],
+  ]) {
+    const trigger = view.target.querySelector<HTMLButtonElement>(`[data-paragraph-menu="${menu}"]`)!
+    trigger.focus()
+    trigger.click()
+    await settle()
+    const choice = trigger.closest('.rb-split-wrap')!.querySelector<HTMLButtonElement>(item!)!
+    choice.focus()
+    choice.click()
+    await settle()
+    expect(choice.isConnected).toBe(false)
+    expect(document.activeElement).toBe(text)
+  }
+  const trigger = view.target.querySelector<HTMLButtonElement>('[data-paragraph-menu="spacing"]')!
+  trigger.focus()
+  trigger.click()
+  await settle()
+  expect(document.activeElement).toBe(trigger)
 })
 it('handles Mac density shortcuts and a double-click relative to its first press', async () => {
   platform.apple = true

@@ -3,19 +3,18 @@
 /** The gates the grid's own listeners and dialogs ask as well as the planner. Apart from
  *  plan-operations/gates.ts, which loads on use: this module is in the first open. */
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { Rectangle } from '@univerjs/core'
-import { SheetsFilterService } from '@univerjs/sheets-filter'
 import { MAX_PATCH_ENTRY_BYTES } from '../shared/desktop-api'
 import type { StringKey } from './i18n/locale'
 import { pivotAreas } from './sheet-pivots'
-import { tablesNow } from './table-references'
+import { tablesOn } from './table-references'
 import {
   isWholeInGrid,
   type LazyWorkbookState,
   pivotSourceSheetName,
   type UniverRuntime,
 } from './univer-state'
+import { filterModelOf } from './univer-sync/grid-filters'
 
 /** A gate refusal: the model-facing reason plus, where the ribbon shows the
  * same refusal today, its localized status-bar string. */
@@ -104,9 +103,8 @@ export function tableOverlapping(
   bounds: RangeBounds,
   reachingBeyond = false,
 ): string | null {
-  const table = tablesNow(state).find(
-    ({ sheetId: on, area, headers }) =>
-      on === sheetId &&
+  const table = tablesOn(state, sheetId).find(
+    ({ area, headers }) =>
       area &&
       bounds.startRow <= area.endRow &&
       bounds.endRow >= area.startRow &&
@@ -120,27 +118,23 @@ export function tableOverlapping(
 /// Where a filter laid on `range` goes: inside a file's table over that whole table without its
 /// totals, as the save writes it. A new range, as the grid's selection may hold the given one.
 export function filterAreaFor(state: LazyWorkbookState, sheetId: string, range: RangeBounds) {
-  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
   const first = { ...range, endRow: range.startRow }
-  for (const table of state.file.sheets.find(({ id }) => id === sheetId)?.tables ?? []) {
-    const area = shiftCellArea(table.range, ops)
-    if (area && Rectangle.contains(area, first))
-      return { ...area, endRow: area.endRow - (table.totalsRowCount ?? 0) }
-  }
+  const table = tablesOn(state, sheetId).find(
+    (one) => !one.isNew && one.area && Rectangle.contains(one.area, first),
+  )
+  return table && { ...table.area!, endRow: table.area!.endRow - table.totals }
 }
 
 /// Univer spreads a filter over what is written just below it, also as the file loads: the filter of
-/// a file's table is cut back to where the table's rows end now. Univer moves it with rows itself.
+/// a file's table ends where the table's rows do. Univer moves it with rows itself, but leaves out
+/// those that an Undo brings back or a move puts at its end.
 export function holdTableFilter(
-  { univer, univerAPI }: UniverRuntime,
+  runtime: UniverRuntime,
   { current: state }: { current: LazyWorkbookState | null },
   { params }: { params?: object },
 ): void {
   const { subUnitId: sheetId = '' } = (params ?? {}) as { subUnitId?: string }
-  const injector = univer.__getInjector()
-  const unitId = univerAPI.getActiveWorkbook()?.getId()
-  if (!state || !unitId || !injector.has(SheetsFilterService)) return
-  const model = injector.get(SheetsFilterService).getFilterModel(unitId, sheetId)
+  const model = state && filterModelOf(runtime, sheetId)
   const endRow = model && filterAreaFor(state, sheetId, model.getRange())?.endRow
-  if (endRow && endRow < model.getRange().endRow) model.setRange({ ...model.getRange(), endRow })
+  if (endRow && endRow !== model.getRange().endRow) model.setRange({ ...model.getRange(), endRow })
 }

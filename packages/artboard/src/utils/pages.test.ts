@@ -97,6 +97,13 @@ describe('pages', () => {
       'A',
     )
   })
+  it('a page link keeps its transition when its page gets a new id', () => {
+    const transition = { effect: 'push' as const, duration: 300 }
+    const el = createText({ link: { page: 'a', element: 'e', transition } })
+    const pages = [{ ...createPage(), id: 'a', elements: [el] }] as Page[]
+    remapPageLinks(pages, new Map([['a', 'A']]), new Map([['a', new Map([['e', 'E']])]]))
+    expect(el.link).toEqual({ page: 'A', element: 'E', transition })
+  })
   it('a custom show starts on its first shown slide', () => {
     const pages = [createPage(), { ...createPage(), hidden: true }, createPage()] as Page[]
     expect(showStart(pages, [1, 2, 0])).toBe(2)

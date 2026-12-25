@@ -4,12 +4,15 @@ import {
   effectiveCellBorders,
   effectiveCellFill,
   type Block,
+  type PropChangeInfo,
   type TableCell,
   type TableModel,
+  type TableParagraph,
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
 import { borderDrawnPx, collapsedEdgePx } from '../border-metrics'
 import type { PmNode, PmDocOptions, RunDefaults } from '../convert'
+import { ownOutlineLevel } from '../headings'
 import {
   formatAttrs,
   type TableWidthBudget,
@@ -28,10 +31,10 @@ import {
 } from './pm-table-model'
 import { runsToInline } from './to-pm-inline'
 
-const trackedAttrs = (block: Block) => {
+const trackedAttrs = (block: Block | TableParagraph) => {
   const json = (info: object | undefined) => (info ? JSON.stringify(info) : null)
   return {
-    pPrChange: json(block.pPrChangeInfo),
+    pPrChange: 'pPrChange' in block ? block.pPrChange : json((block as Block).pPrChangeInfo),
     paraMarkIns: json(block.paraMarkIns),
     paraMarkDel: json(block.paraMarkDel),
   }
@@ -78,6 +81,7 @@ export function blockToPmNode(
           kind: block.list?.kind ?? 'bullet',
           numId: block.list?.numId ?? null,
           ilvl: block.list?.ilvl ?? 0,
+          ...ownOutlineLevel(block.rawPPr),
           bookmarks: block.bookmarks ?? null,
           hiddenBookmarks: block.hiddenBookmarks ?? null,
           commentStarts: block.commentStarts ?? null,
@@ -261,10 +265,41 @@ export function cellClipTwips(
   return Math.max(0, h - padTop - padBottom - borderTwips)
 }
 
+/** attributes that are not a property's: the raw bytes are settled by themselves, columns stay */
+const NOT_OLD = /^(?:raw|original|colspan|rowspan|colwidth|colWidths|widthPx|prChange)|Revision$/
+
+const trackedProps = (info: PropChangeInfo | null | undefined) =>
+  info ? { author: info.author, date: info.date, old: null } : null
+
+/** the grid columns and rows the cells of a row take up */
+const gridOf = (row: PmNode | undefined) =>
+  JSON.stringify(row?.content?.map(({ attrs }) => [attrs?.gridGap, attrs?.colspan, attrs?.rowspan]))
+
+/** Gives each tracked property change of a table, its rows and cells the attributes it had before.
+ *  A row whose cells stood over other columns keeps none: Reject leaves its changes pending. */
+function keepOldProps(node: PmNode, before: PmNode | undefined): void {
+  if (!before || (node.type === 'docTableRow' && gridOf(node) !== gridOf(before))) return
+  const { attrs = {} } = node
+  if (attrs.prChange)
+    (attrs.prChange as { old: object }).old = Object.fromEntries(
+      Object.entries(before.attrs ?? {}).filter(
+        ([name, was]) => !NOT_OLD.test(name) && JSON.stringify(was) !== JSON.stringify(attrs[name]),
+      ),
+    )
+  if (attrs.gridGap === undefined)
+    node.content?.forEach((child, i) => keepOldProps(child, before.content![i]))
+}
+
 /** free side beside a text-anchored float below which Word's side text is only word fragments */
 const FLOAT_SIDE_MIN_TWIPS = 1440
 
-export function tableModelToPmNode(
+export function tableModelToPmNode(...[model, ...rest]: Parameters<typeof tableNode>): PmNode {
+  const table = tableNode(model, ...rest)
+  if (model.before) keepOldProps(table, tableNode(model.before, ...rest))
+  return table
+}
+
+function tableNode(
   model: TableModel,
   docxIndex: number | null = null,
   blockRevision: Block['blockRevision'] | null = null,
@@ -289,6 +324,10 @@ export function tableModelToPmNode(
     )
     model = clampTableColWidths(model, paperTwips ?? availTwips)
   }
+  // counted with those in vertically merged cells, which no node holds
+  const nested = model.rows.flat().flatMap((cell) => cell.nestedTables ?? [])
+  const nestedPlace = (table: TableModel) =>
+    docxIndex === null ? null : `${docxIndex}.${nested.indexOf(table)}`
   const positions = model.rows.map((row) => {
     let column = 0
     return row.map((cell) => {
@@ -352,6 +391,7 @@ export function tableModelToPmNode(
     attrs: {
       docxIndex,
       blockRevision,
+      prChange: trackedProps(model.tblPrChange),
       colWidthsPct: model.colWidthsPct ?? null,
       colWidthsTwips: model.colWidthsTwips ?? null,
       // never narrower than the grid: Word's autofit columns hold their widest
@@ -413,7 +453,9 @@ export function tableModelToPmNode(
         cantSplitEdited: false,
         rawTrPr: model.rawTrPrs?.[rowIndex] ?? null,
         rowRevision: model.rowRevisions?.[rowIndex] ?? null,
+        prChange: trackedProps(model.rowPrChanges?.[rowIndex]),
         vMergeEnd: mergeEnds.has(rowIndex),
+        rowSource: rowIndex,
       },
       content: row.flatMap((cell, cellIndex) => {
         if (cell.vMerge === 'continue') return []
@@ -445,8 +487,9 @@ export function tableModelToPmNode(
               collapsedBw: collapsedCellBw(row, cellIndex),
               rawTcPr: cell.rawTcPr ?? null,
               cellRevision: cell.cellRevision ?? null,
+              prChange: trackedProps(cell.tcPrChange),
             },
-            content: cellContentNodes(cell),
+            content: cellContentNodes(cell, nestedPlace),
           },
         ]
       }),
@@ -459,7 +502,7 @@ export function tableModelToPmNode(
 }
 
 /** cell paragraphs with nested tables (read-only atoms) spliced in at their anchors */
-function cellContentNodes(cell: TableCell): PmNode[] {
+function cellContentNodes(cell: TableCell, place: (table: TableModel) => string | null): PmNode[] {
   const paraNodes: PmNode[] = (
     cell.richParas?.length
       ? cell.richParas
@@ -471,26 +514,21 @@ function cellContentNodes(cell: TableCell): PmNode[] {
     const list = 'list' in paragraph ? paragraph.list : undefined
     const styleId = ('styleId' in paragraph ? paragraph.styleId : undefined) ?? null
     const markHidden = !!cell.hideMark && pi === all.length - 1
-    const paraMarkIns =
-      'paraMarkIns' in paragraph && paragraph.paraMarkIns
-        ? JSON.stringify(paragraph.paraMarkIns)
-        : null
+    const tracked = trackedAttrs(paragraph as TableParagraph)
     const cellSdt =
       'control' in paragraph && paragraph.control ? JSON.stringify(paragraph.control) : null
-    const commentEnds = {
-      ...('commentStarts' in paragraph ? { commentStarts: paragraph.commentStarts } : {}),
-      ...('commentEnds' in paragraph ? { commentEnds: paragraph.commentEnds } : {}),
-    }
+    const { commentStarts, commentEnds, bookmarks, hiddenBookmarks } = paragraph as TableParagraph
+    const ranges = { commentStarts, commentEnds, bookmarks, hiddenBookmarks }
     return list
       ? {
           type: 'docListItem',
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
-            ...commentEnds,
+            ...ranges,
             markHidden,
             cellSource: pi,
             cellSdt,
-            paraMarkIns,
+            ...tracked,
             styleId,
             kind: list.kind,
             numId: list.numId,
@@ -502,11 +540,12 @@ function cellContentNodes(cell: TableCell): PmNode[] {
           type: 'docParagraph',
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
-            ...commentEnds,
+            ...ranges,
             markHidden,
             styleId,
             cellSource: pi,
             cellSdt,
+            ...tracked,
           },
           content: runsToInline(paragraph.runs),
         }
@@ -517,7 +556,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
   for (let i = 0; i < nested.length; i++) {
     inserts.push({
       at: Math.min(cell.nestedTableAnchors?.[i] ?? paraNodes.length, paraNodes.length),
-      node: { type: 'docNestedTable', attrs: { model: nested[i] } },
+      node: { type: 'docNestedTable', attrs: { model: nested[i], place: place(nested[i]) } },
     })
   }
   // anchored shapes/textboxes (display-only): a zero-width float strut before
@@ -532,7 +571,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
     else boxGroups.set(at, [boxes[i]])
   }
   for (const [at, group] of boxGroups) {
-    inserts.push({ at, node: { type: 'docCellBoxes', attrs: { boxes: group } } })
+    inserts.push({ at, node: { type: 'docCellBoxes', attrs: { boxes: group, cellSource: at } } })
   }
   const content = [...paraNodes]
   inserts.sort((a, b) => a.at - b.at)

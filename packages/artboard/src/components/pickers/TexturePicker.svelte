@@ -31,7 +31,7 @@
     image: BackgroundImage | null
     /** the colour under the texture: the shape's fill or the page's colour */
     base: string
-    onChange: (image: BackgroundImage | null, transient?: boolean) => void
+    onChange: (image: BackgroundImage | null) => void
   } = $props()
 
   type Generator = Awaited<ReturnType<typeof loadTextures>>
@@ -42,11 +42,11 @@
   /** which of the two colours the colour picker edits */
   let side = $state<0 | 1>(0)
 
-  const set = (next: TextureSpec, transient = false) => {
-    if (gen) onChange(gen.textureFill(next, designScale()), transient)
+  const set = (next: TextureSpec) => {
+    if (gen) onChange(gen.textureFill(next, designScale()))
   }
-  const patch = (p: Partial<TextureSpec>, transient = false) => {
-    if (spec) set({ ...spec, ...p }, transient)
+  const patch = (p: Partial<TextureSpec>) => {
+    if (spec) set({ ...spec, ...p })
   }
   const choose = (kind: TextureKind) =>
     set(textureSpec(kind, spec?.base ?? base, spec ?? undefined))
@@ -113,6 +113,7 @@
             data-texture-side={which ? 'ground' : 'ink'}
             class="side"
             class:on={side === which}
+            aria-pressed={side === which}
             onclick={() => (side = which)}
           >
             <span class="chip" style:background={spec.colors[which]}></span>
@@ -126,7 +127,7 @@
         onChange={(c) => {
           const colors = [...spec.colors!] as [string, string]
           colors[side] = c
-          patch({ colors }, true)
+          patch({ colors })
         }}
       />
     {/if}
@@ -147,7 +148,7 @@
         min={25}
         max={400}
         step={5}
-        onChange={(v) => patch({ scale: v / 100 }, true)}
+        onChange={(v) => patch({ scale: v / 100 })}
       />
       <SliderRow
         label={t('Contrast')}
@@ -156,7 +157,7 @@
         value={Math.round(spec.contrast * 100)}
         min={0}
         max={100}
-        onChange={(v) => patch({ contrast: v / 100 }, true)}
+        onChange={(v) => patch({ contrast: v / 100 })}
       />
       <SliderRow
         label={t('Opacity')}
@@ -165,7 +166,7 @@
         value={Math.round(spec.opacity * 100)}
         min={0}
         max={100}
-        onChange={(v) => patch({ opacity: v / 100 }, true)}
+        onChange={(v) => patch({ opacity: v / 100 })}
       />
     </div>
 

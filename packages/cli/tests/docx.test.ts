@@ -15,6 +15,57 @@ async function documentXml(path: string): Promise<string> {
 }
 
 describe('gladoffice docx (docs editor under jsdom)', () => {
+  it('docs read --fields lists a table of contents once and the fields of headers and footers', async () => {
+    const file = join(REPO, 'fixtures/docs/27-long-document.docx')
+    const { detail } = (await run(['docs', 'read', file, '--fields', '--json'])).json()
+    const contents = detail.fields.filter((f: { type: string }) => f.type === 'TOC')
+    expect(contents).toEqual([
+      {
+        blockIndex: expect.any(Number),
+        lastBlockIndex: expect.any(Number),
+        type: 'TOC',
+        instr: expect.stringContaining('\\o "1-3"'),
+        dirty: expect.any(Boolean),
+        protected: true,
+      },
+    ])
+    expect(contents[0].lastBlockIndex).toBeGreaterThan(contents[0].blockIndex)
+    const order = detail.fields.map((f: { blockIndex: number }) => f.blockIndex)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(detail.headerFooterFields).toContainEqual({
+      part: 'footer1.xml',
+      type: 'PAGE',
+      instr: 'PAGE',
+      result: expect.any(String),
+      dirty: false,
+    })
+    const plain = (await run(['docs', 'read', file, '--json'])).json().detail
+    expect(plain).not.toHaveProperty('headerFooterFields')
+  })
+
+  it('docs read --fields lists a field in a text box once and no deleted field', async () => {
+    const file = join(REPO, 'fixtures/docs/27-long-document.docx')
+    const zip = await JSZip.loadAsync(readFileSync(file))
+    const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+    const field = (code: string) => `<w:p>${mark('begin')}<w:r>${code}</w:r>${mark('end')}</w:p>`
+    const page = field('<w:instrText>PAGE</w:instrText>')
+    const footer = await zip.file('word/footer1.xml')!.async('string')
+    zip.file(
+      'word/footer1.xml',
+      footer.replace(
+        /(<w:ftr\b[^>]*>)[\s\S]*(<\/w:ftr>)/,
+        `$1<mc:AlternateContent><mc:Choice Requires="wps">${page}</mc:Choice><mc:Fallback>${page}</mc:Fallback></mc:AlternateContent>${field('<w:delInstrText>DATE</w:delInstrText>')}$2`,
+      ),
+    )
+    const boxed = join(tempDir(), 'boxed.docx')
+    writeFileSync(boxed, await zip.generateAsync({ type: 'nodebuffer' }))
+    const { detail } = (await run(['docs', 'read', boxed, '--fields', '--json'])).json()
+    const ofFooter = detail.headerFooterFields.filter(
+      (f: { part: string }) => f.part === 'footer1.xml',
+    )
+    expect(ofFooter.map((f: { instr: string }) => f.instr)).toEqual(['PAGE'])
+  })
+
   it('creates a document from markdown and from a restricted-HTML fragment', async () => {
     const dir = tempDir()
     const md = join(dir, 'report.md')
@@ -1396,6 +1447,52 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(read.json().detail.headerFooter.titlePg).toBe(false)
   })
 
+  it('a header typed in the batch that inserts a break is in both parts', async () => {
+    const dir = tempDir()
+    const copy = join(dir, 'new-break.docx')
+    writeFileSync(copy, readFileSync(DOCX))
+    const ops = join(dir, 'ops.json')
+    const list = [
+      { op: 'insert_section_break', afterBlockIndex: 1, type: 'oddPage' },
+      { op: 'set_header_footer', kind: 'header', section: 1, text: 'Both' },
+      { op: 'set_page_setup', section: 0, orientation: 'landscape' },
+    ]
+    writeFileSync(ops, JSON.stringify(list))
+    const r = await run(['docs', 'apply', copy, '--ops', ops, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const { parseDocx, readSections } = await import('@gladoffice/docx-engine')
+    const parsed = await parseDocx(readFileSync(copy))
+    const [first, second, ...more] = readSections(parsed)
+    expect(more).toEqual([])
+    expect(parsed.hfParts![first!.headerRefs.default!]!.text).toBe('Both')
+    expect(second!.headerRefs.default).toBeUndefined()
+    expect([first!.settings.orientation, second!.settings.orientation]).toEqual([
+      'landscape',
+      'portrait',
+    ])
+    expect(second!.startType).toBe('oddPage')
+  })
+
+  it('a batch inserts a break and sets a different header on each side', async () => {
+    const dir = tempDir()
+    const copy = join(dir, 'each-side.docx')
+    writeFileSync(copy, readFileSync(DOCX))
+    const ops = join(dir, 'ops.json')
+    const header = { op: 'set_header_footer', kind: 'header' }
+    const list = [
+      { op: 'insert_section_break', afterBlockIndex: 1, type: 'nextPage' },
+      { ...header, section: 1, linkToPrevious: false, text: 'After' },
+      { ...header, section: 0, text: 'Before' },
+    ]
+    writeFileSync(ops, JSON.stringify(list))
+    const r = await run(['docs', 'apply', copy, '--ops', ops, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const { parseDocx, readSections } = await import('@gladoffice/docx-engine')
+    const parsed = await parseDocx(readFileSync(copy))
+    const texts = readSections(parsed).map((s) => parsed.hfParts![s.headerRefs.default!]!.text)
+    expect(texts).toEqual(['Before', 'After'])
+  })
+
   it("writes a later section's header, unlinks it and switches odd and even pages off", async () => {
     const dir = tempDir()
     const copy = join(dir, 'hf-sections.docx')
@@ -1406,13 +1503,11 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
       return run(['docs', 'apply', copy, '--ops', ops, '--json'])
     }
     const brk = { op: 'insert_section_break', afterBlockIndex: 1, type: 'continuous' }
-    const early = await apply([brk, { op: 'set_header_footer', kind: 'header', text: 'Intro' }])
-    expect(early.code).toBe(1)
-    expect(early.json().message).toContain('section break is new')
+    const apart = { op: 'set_header_footer', kind: 'header', section: 1, linkToPrevious: false }
     expect((await apply([brk])).code).toBe(0)
 
     const r = await apply([
-      { op: 'set_header_footer', kind: 'header', section: 1, linkToPrevious: false },
+      apart,
       { op: 'set_header_footer', kind: 'header', section: 1, text: 'Chapter' },
       { op: 'set_header_footer', kind: 'header', text: 'Intro' },
       { op: 'set_header_footer', kind: 'footer', view: 'even', text: 'Even' },

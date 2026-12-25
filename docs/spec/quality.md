@@ -300,9 +300,14 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   `apps/pdf/tests/app/convert-load-failure.test.ts`; 3D's Render image, `Render image whose
 code cannot load says so and can be tried again`, `apps/scene3d/tests/render-load-failure.test.ts`).
 - **Late results.** What a person chose for one element goes into that element, also when
-  another one is selected before it arrives (a library picture, an icon's weight, a shape's
+  another one is selected, or another page shown, before it arrives (a library picture, a photo
+  or video for a frame, an icon's weight, a shape's
   picture fill: `packages/artboard/src/components/toolbar/late-picture.test.ts` and
-  `picture-fill.test.ts`; Living Photo's Fill, Detect and Freeze subject: `LivingPanel.test.ts`).
+  `picture-fill.test.ts`; Living Photo's Fill, Detect and Freeze subject: `LivingPanel.test.ts`;
+  3D's Replace model: `model3d/controls.test.ts`).
+  In the design editors every change of elements goes to the page that has them, the page
+  shown first (`a picture or a video for a frame goes into it, also when another page is
+shown by then`).
   A dialog closed while it works changes nothing when the work ends, says nothing and leaves
   a dialog opened since alone (background music, the equation, Print; Sheets' equation and
   icons: `apps/sheets/tests/late-picture-dialogs.test.ts`).
@@ -991,14 +996,15 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   - the page's own copy of the engine's parser (`docx-engine/src/parse.ts`) and JSZip
     (2026-12-24, about 100 KB). The parse worker reads every opened file and makes and reads
     every new document (`parseBlankOffThread`, `renderer/parse-off-thread.ts`); the page parses
-    only when the worker cannot, through `renderer/engine-on-use.ts`, which is in `docs-text`
+    only when the worker cannot, or for a new document while the worker still reads a file, through `renderer/engine-on-use.ts`, which is in `docs-text`
     and so comes while idle and is in the offline copy. When it cannot load, the open fails with
     the worker's own reason. The small helpers of large engine modules that the opening calls
     (`glad/drawing-images.ts`, `glad/field-code.ts`, `glad/page-helpers.ts`) get instances of those
     modules to themselves, of which the build keeps the helpers only
     (`apps/web/config/engine-slices.ts`), as upstream's text does not move to other files.
-    Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`
-    (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
+    Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`,
+    `a module variable is a let, or a const that starts empty` (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
+    `a new document does not wait for a file the worker still reads`,
     `a new document is made on the page after a worker crash, which loses a file`, `a file the
 worker refuses shows the worker's reason when the page's parser cannot load`
     (`apps/docs/tests/parse-off-thread.test.ts`);
@@ -1487,6 +1493,7 @@ library controls are links to the library route that handle only a plain click`
   (`tools/tests/upstream.test.mjs`):
   `the check passes at the recorded distance only, and fails for an unlisted file`,
   `the lines of ours that an update took away are listed`,
+  `an export of src/glad that no source uses any more fails the check`,
   `an update keeps both sides where they do not meet, and records the new commit`,
   `an update shows what upstream changed in the text that ours replaces`,
   `the first vendor commit changes no file and is an ancestor afterwards`,
@@ -1719,7 +1726,9 @@ load`). The shell loads it on first use (the image editor's
   list; so the value of a recovery copy in parts lies in `settings` too, under `[key]`. That tab
   lists a file in parts and says that it cannot be read when opened or renamed; it does not see a
   recovery copy in parts. What it stores itself is whole, and counts as the newer one here. The
-  parts of a file it removes stay until this version stores or removes a file of that id.
+  parts of a file it removes or stores whole are swept once after each start, in idle time and in
+  one transaction (`sweep`); a recovery copy whose value in `settings` is still there stays, as
+  nothing tells that such a tab removed it.
   Reading goes by each part's own length, so the size may change.
   Storing copies each part, so a save and a recovery copy of more than 4 MiB make no snapshot
   either: whoever hands such a file over leaves its bytes unchanged (an editor's capture is a new
@@ -1729,13 +1738,58 @@ load`). The shell loads it on first use (the image editor's
   busy machine, below the 100 ms that a task may take here.
   Acceptance: `stores and reads a large file in parts, one short task each, as one value`, `reads
 a file stored in parts of another size`, `a tab from before parts lists what it can read, and the
-copy it stores is the newer one`, `a removed file leaves the recovery copy in parts of the same
+copy it stores is the newer one`, `the parts of a file an older tab removed or stored whole are
+swept, and no others`, `a removed file leaves the recovery copy in parts of the same
 document`, `a large file whose buffer is given away while it is
 stored is not stored`, `a large recovery copy is compared part by part, and only an equal one is
 removed` (`packages/platform/tests/storage.test.ts`), `a file over 4 MiB is stored in parts and opens
 whole after a restart` (`e2e/web/recent-files.spec.ts`), `opens and reads a file without one more copy of
 its bytes`, `a save makes one snapshot of the bytes`, `a file over 4 MiB is saved and
 kept for recovery without a copy of its bytes` (`packages/platform/tests/platform.test.ts`).
+
+- **Opening a package folder** (`setFolderWork`, `@gladoffice/platform/package-formats`;
+  `apps/web/src/folder-work.ts`; every format's folder form, and a folder looked at again as its
+  tab or recent file opens): the page reads the files, the worker says which the package owns (it
+  asks the page for the text it reads, over a port), packs them into the ZIP form and compares two
+  packages. Longest time the page was held in Chromium on a busy machine, before and after
+  (2026-12-25): the open of a 0.7 MB workbook of 14 entries 0.9 to 1.2 s and 19 ms, of an 18 MB
+  document of 706 entries 0.3 to 0.5 s and 14 to 79 ms, of an 11 MB design 0.3 to 0.4 s and 8 ms;
+  the compare 0.2 to 0.7 s and 9 to 180 ms (the copy of both packages to the worker). The files' bytes are moved to the worker, so when it cannot
+  load the folder is read again and packed on the page; a listing that fails is made again on the
+  page, whose error has its own class; a compare whose worker fails is made on the page. A listing
+  is whole or it failed: the first read that fails ends it, in the worker and on the page
+  alike, and nothing half read is opened or replaces the stored copy.
+  Acceptance: `a manifest that comes late never opens a folder half read, nor replaces its copy
+so`, `a Save after an open that fell back to the copy removes no file on disk`
+  (`apps/web/tests/folder-late.test.ts`), `a manifest that cannot be read once is no manifest that
+names nothing` (`packages/platform/tests/package-entries.test.ts`), `a folder whose manifest
+cannot be read once is listed whole`, `a file that cannot be read ends the listing on the page too, once the worker failed
+to load`, `a file that cannot be read stops no other folder in the worker`
+  (`apps/web/tests/folder-work.test.ts`), `two packages are compared on the page when the worker
+crashes on them` (`packages/platform/tests/platform-folders.test.ts`), `a folder is listed, packed and compared in the worker with the answers of the page`,
+  `a file that cannot be read ends the listing instead of waiting for it`, `a folder is listed on
+the page when the worker cannot load, and its entries are asked for again`
+  (`apps/web/tests/folder-work.test.ts`), `a folder whose worker fails is read again and packed on
+the page` (`packages/platform/tests/platform-folders.test.ts`).
+- **Saving into a package folder** (the same worker; `writeFolderHandle`): the worker unpacks the
+  bytes to save, compares the folder on disk with what the tab last read or wrote (packages of the
+  same bytes are found equal on the page, without a copy), and makes the format's two checks: what
+  the previous package owns, and why the reader would refuse the folder as the save leaves it. Only
+  then does the page write, file by file, so a worker that fails has written nothing, and each part
+  it fails is done on the page. The bytes are unpacked before the look at the disk (shell.md, A
+  file changed on disk), but the format's checks come between that look and the first write, and
+  they wait for any other folder's job in the one worker: a change on disk in that time is not
+  noticed. A worker whose script neither loads nor fails holds each job for the 60 s load allowance
+  before the page does it. An audio project is unpacked on the
+  page: its sounds are views of the bytes. Longest time the page was held in one Save in Chromium on
+  a busy machine, before and after (2026-12-25, a folder in memory): a design of 400 pictures, 80 MB,
+  0.28 to 0.45 s and 0.10 to 0.18 s; a document of 1,106 entries with 420 pictures, 98 MB, 0.8 to
+  0.9 s and 0.07 to 0.14 s; a 0.7 MB workbook 1.2 to 1.5 s and 0.02 s. Acceptance: `a folder Save is
+unpacked, compared and checked in the worker, and writes what the page writes`, `an unchanged folder
+is not copied to the worker to be compared`, `a folder changed on disk while the worker unpacks a
+Save is not written over`, `a folder the worker finds the reader would refuse is left as it was`, `a
+check in the worker that cannot read a file gives the reason the page gives`
+  (`apps/web/tests/folder-work.test.ts`).
 
 The work is the same code the page ran: the same bytes, the same document, the same
 errors. A worker's error comes back with its name and message, so the user sees the same
@@ -1930,7 +1984,8 @@ refused` (`tools/tests/check-composing.test.mjs`). The AI panel's Escape (it sto
   and prints nothing. Docs matches its other shortcuts the same way (`shortcutCode`,
   `@gladoffice/docs-core/commands`): `+ = - / [ ]` by the sign the layout types (German has `-` on
   the US slash key and `+` on the bracket's), the digits it uses and all other keys by their place,
-  and a place that types a letter is never a sign (Dvorak's V is on the full stop). On a Hebrew
+  and a place that types a letter is never a sign (Dvorak's V is on the full stop); a comma or full
+  stop on a letter's place, as on Dvorak's W and E, is that sign. On a Hebrew
   layout the W place, and on a Greek one the Q place, type punctuation, so those two have no
   letter there. Acceptance: `a shortcut letter is the one the layout types, on AZERTY and Dvorak
 too`, `a layout without Latin letters, and Option on macOS, give the letter by its place`, `a key
@@ -2335,7 +2390,12 @@ drafts of its own.
   once every tab with an edit since its last copy, and an unsaved one pressed or typed in since: a
   cell or a header still being typed is no reported edit yet. After a copy, or a try that failed, that
   took longer than a second, the tab gets no other for three times as long, at most 20 s; a crash
-  can then lose the edits of that pause too. A hidden page has no such pause, and when a copy was
+  can then lose the edits of that pause too. What was edited while a copy was being
+  made is copied when the pause ends, not at the next 15 s round (`a slow copy is followed by a pause of three times its own time, at
+most 20 seconds`). The copy of a new document nobody has edited is
+  followed by no such pause: it holds nothing, so its time (an encoder that loads) says nothing about
+  the next (`a slow copy of a new document nobody edited is followed by no pause`,
+  `apps/web/tests/workspace-recovery.test.ts`). A hidden page has no such pause, and when a copy was
   being made as it was hidden, another follows if something was edited since.
 - **What a copy holds.** The whole open document. Where the file's own format cannot hold it, the
   copy never leads to less or something else being written over the file. A Docs .txt, .md or .html

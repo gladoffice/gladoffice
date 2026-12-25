@@ -33,6 +33,7 @@ export function mountChromePart<Props extends Record<string, unknown>>(
       command: (command: string) => void commands.push(command),
       isCellEditing: () => false,
       routeShortcut: () => false,
+      // once a workbook is open, and after every choice from a ribbon menu
       focusGrid: () => {},
       ...options.actions,
     } as ChromeActions,

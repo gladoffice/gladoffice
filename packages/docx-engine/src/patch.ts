@@ -174,7 +174,9 @@ import {
 import { applyPropertyChanges, type PropertyChanges } from './doc-properties'
 import { patchHfPicturesXml } from './run-picture'
 import type { BlockRevisionMark } from './glad/block-revision-xml'
+import { freeNumber, ownChart, type ChartEdit } from './glad/chart-copy'
 import { passOnSave, withoutOldContent } from './glad/document-pass'
+import { writeCommentTimes } from './glad/comment-times'
 import { dropUnreachable } from './glad/unreachable'
 import { hfPartCopy, hfPartXml, withoutWatermark } from './glad/hf-part'
 import { loadHash, mediaPathFor, settleDrawingIds } from './glad/ids'
@@ -486,7 +488,7 @@ function rehomeLostPermMarkers(
 /** Body content in final editor order (hidden trailing elements are appended automatically). */
 export type SaveBlock = (
   | { kind: 'original'; docxIndex: number }
-  | { kind: 'generated'; block: GeneratedBlock; docxIndex?: number }
+  | { kind: 'generated'; block: GeneratedBlock; docxIndex?: number; opened?: GeneratedBlock }
   /** self-contained OOXML fragment created by the editor (e.g. a new table);
    *  docxIndex marks the source block (kept when a section-break paragraph is
    *  rewritten, used to inject per-section header references); replaceImage
@@ -500,6 +502,8 @@ export type SaveBlock = (
       replaceImage?: { base64: string; mime: NewImage['mime']; svgBase64?: string }
       /** the outside file the fragment's picture is linked to from now on; null breaks the link */
       imageLink?: string | null
+      /** a copied chart: its data differ, so it gets parts of its own (glad/chart-copy.ts) */
+      chart?: ChartEdit
     }
   /** a new inline image; bytes become word/media/... + relationship */
   | { kind: 'image'; image: NewImage }
@@ -1193,6 +1197,11 @@ export async function saveDocx(
     headingStyleIds,
     listParagraphStyleId: parsed.listParagraphStyleId,
     allocateHyperlinkRel,
+    rtlByStyle: (styleId?: string, list?: GeneratedBlock['list']) =>
+      (list && parsed.numbering.get(list.numId)?.levels[list.ilvl]?.bidi) ??
+      parsed.styles.get(styleId ?? defaultParagraphStyleId(parsed.styles) ?? '')?.display?.bidi ??
+      parsed.docDefaults?.bidi ??
+      false,
     allocateBookmarkId: nextBookmarkIdAllocator(documentXml + preRenderedXml),
     allocateRevisionId: nextRevisionIdAllocator(
       [documentXml, preRenderedXml, ...(await storyPartsXml(zip))],
@@ -1373,13 +1382,10 @@ export async function saveDocx(
     // a chart of the 2014 extension is a part of its own kind, with its own names
     const ex = chart.layout
     const stem = ex ? 'chartEx' : 'chart'
-    let n = 1
-    while (
-      zip.file(`word/charts/${stem}${n}.xml`) ||
-      newChartParts.some((p) => p.path === `word/charts/${stem}${n}.xml`)
-    ) {
-      n++
-    }
+    const n = freeNumber(
+      (part) => !!zip.file(part) || newChartParts.some((p) => p.path === part),
+      (i) => [`word/charts/${stem}${i}.xml`],
+    )
     const path = `word/charts/${stem}${n}.xml`
     const rId = `rId${nextRelNum++}`
     newRels.push({
@@ -2052,7 +2058,7 @@ export async function saveDocx(
     // part already exists
     const needExt =
       zip.file(commentsExtPath) !== null ||
-      withParaIds.some((c) => c.parentId !== undefined || c.done !== undefined)
+      withParaIds.some((c) => c.parentId !== undefined || c.done !== undefined || c.dateUtc)
     if (needExt) {
       commentsExtXml = buildCommentsExtendedXml(withParaIds)
       if (!zip.file(commentsExtPath)) {
@@ -2389,6 +2395,14 @@ export async function saveDocx(
       }
       if (fb.imageLink !== undefined)
         xml = withPictureLink(xml, fb.imageLink === null ? null : linkImageFile(fb.imageLink))
+      const chart =
+        fb.chart &&
+        (await ownChart({ zip, parsed }, fb.chart, newChartParts, newChartWorkbooks, hfRelsOut))
+      if (chart) {
+        const rId = `rId${nextRelNum++}`
+        newRels.push({ rId, type: CHART_REL_TYPE, target: `/${chart}`, external: false })
+        xml = xml.replace(/(?<=<c:chart\b[^>]*\br:id=")[^"]+/, () => rId)
+      }
     } else if (fb.kind === 'chart') {
       xml = await embedChart(fb.chart, fb.extentPx)
     } else if (fb.kind === 'images') {
@@ -3182,6 +3196,7 @@ export async function saveDocx(
       : undefined,
   )
   await cleanStoryMoveRanges(out, docPath)
+  if (options.comments) await writeCommentTimes(out, relsPath, options.comments)
   await dropUnreachable(zip, out, docPath)
   if (removedStyleIds.length > 0) {
     for (const [name, entry] of Object.entries(out.files)) {
@@ -4270,15 +4285,21 @@ const RANGE_BOOKMARK = /<w:bookmark(Start|End) w:id="" w:name="([^"]*)"\/>/g
 /**
  * The ends of range bookmarks (Run.rangeMark) are written without an id: each
  * pair takes one above every id of the part. An end left without its other
- * end, or a second start of a name, is dropped.
+ * end, or a name the document already has, is dropped.
  */
 export function pairRangeBookmarks(documentXml: string): string {
   if (!documentXml.includes('w:id="" w:name="')) return documentXml
   const open = new Map<string, number>()
   const paired = new Map<string, number>()
+  const taken = new Set(
+    [...documentXml.matchAll(/<w:bookmarkStart\b[^>]*>/g)].flatMap(([tag]) =>
+      tag.includes(' w:id=""') ? [] : (/ w:name="([^"]*)"/.exec(tag)?.[1] ?? []),
+    ),
+  )
   let next = maxBookmarkId(documentXml) + 1
   for (const m of documentXml.matchAll(RANGE_BOOKMARK)) {
     const name = m[2]!
+    if (taken.has(name)) continue
     if (m[1] === 'Start') {
       if (!open.has(name) && !paired.has(name)) open.set(name, m.index)
     } else if (open.has(name) && !paired.has(name)) paired.set(name, next++)

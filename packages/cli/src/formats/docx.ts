@@ -11,7 +11,10 @@ import {
   parseDocx,
   readSections,
   saveDocx,
+  replaceOutside,
+  settleOutside,
   type CommentInfo,
+  type FindHits,
   type HeaderFooter,
   type NoteInfo,
   type SaveOptions,
@@ -30,12 +33,12 @@ import {
 } from '@gladoffice/docs-core/editor/pending-numbering'
 import { ensureDom } from '../dom'
 import { CliError, EXIT } from '../result'
+import { headingLevelOf } from '@gladoffice/docs-core/editor/headings'
 import { heldMarks } from '@gladoffice/docs-core/ai/held-marks'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
-import { applySectionEdits, hfState } from './docx-sections'
+import { sectionSave } from './docx-sections'
 import {
-  hfFromPart,
-  hfSaveOptions,
+  hfDocStrips,
   trailingTitlePg,
   type HfDocStrips,
 } from '@gladoffice/docs-core/editor/hf-sections'
@@ -44,8 +47,10 @@ export { notesInHtml, notesMarkdown } from '@gladoffice/docs-core/export-content
 export { importDesignMdDocx, applyDocOps } from './docx-apply'
 export type { DocOpsOutcome } from './docx-apply'
 export {
+  changesLeft,
   listNotes,
-  listFields,
+  readFields,
+  headerFooterFields,
   headerFooterState,
   listStyles,
   listComments,
@@ -77,6 +82,8 @@ export async function docsModules() {
     revisions,
     pageSetup,
     revisionOps,
+    unsettled,
+    elsewhere,
     floating,
     noteOps,
     tableOps,
@@ -99,6 +106,8 @@ export async function docsModules() {
     import('@gladoffice/docs-core/editor/revisions'),
     import('@gladoffice/docs-core/ai/page-setup'),
     import('@gladoffice/docs-core/ai/revision-ops'),
+    import('@gladoffice/docs-core/editor/unsettled-changes'),
+    import('@gladoffice/docs-core/editor/settle-elsewhere'),
     import('@gladoffice/docs-core/ai/floating-ops'),
     import('@gladoffice/docs-core/ai/note-ops'),
     import('@gladoffice/docs-core/ai/table-ops'),
@@ -128,6 +137,8 @@ export async function docsModules() {
     revisions,
     pageSetup,
     revisionOps,
+    unsettled,
+    elsewhere,
     floating,
     noteOps,
     tableOps,
@@ -223,25 +234,8 @@ function savedNumbering(doc: OpenDocument, json: unknown): SaveOptions['numberin
 }
 
 function sideStateOf(parsed: Parsed): Omit<SideState, 'numbering'> {
-  const dflt = (kind: 'header' | 'footer'): HeaderFooter | null => {
-    const text = kind === 'header' ? parsed.headerText : parsed.footerText
-    const pageNumber = kind === 'header' ? parsed.headerHasPageNumber : parsed.footerHasPageNumber
-    const paras = kind === 'header' ? parsed.headerParas : parsed.footerParas
-    return text || pageNumber || paras?.length
-      ? { text: text ?? '', pageNumber, paras: paras ?? undefined }
-      : null
-  }
   return {
-    hfDoc: {
-      header: dflt('header'),
-      footer: dflt('footer'),
-      variants: {
-        headerFirst: hfFromPart(parsed.headerFirst),
-        footerFirst: hfFromPart(parsed.footerFirst),
-        headerEven: hfFromPart(parsed.headerEven),
-        footerEven: hfFromPart(parsed.footerEven),
-      },
-    },
+    hfDoc: hfDocStrips(parsed),
     hfEdits: {},
     hfLinks: {},
     titlePg: trailingTitlePg(parsed),
@@ -264,23 +258,73 @@ function sideStateOf(parsed: Parsed): Omit<SideState, 'numbering'> {
 /** docs-core's 3D picture passes (docs/spec/docs-model3d.md), loaded for a file with a model */
 const model3dPasses = () => import('@gladoffice/docs-core/model3d/docx')
 
-export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
+/**
+ * `use: 'read'` for a caller that edits nothing: the editor then draws no page. Drawing in
+ * jsdom takes most of the time and memory of a long document, minutes and gigabytes for the
+ * tables of a converted PDF.
+ */
+export async function openDocument(
+  bytes: Uint8Array,
+  use: 'read' | 'edit' = 'edit',
+): Promise<OpenDocument> {
   const mods = await docsModules()
   const { mayHoldModel3d } = await import('@gladoffice/docs-core/model3d/picture')
   const passes = mayHoldModel3d(bytes) ? await model3dPasses() : null
   const pass = passes?.openModel3dDocx(bytes) ?? null
   const parsed = await parseDocx(pass?.bytes ?? bytes, { documentPass: refreshDataBindings })
   const editor = new mods.Editor({
-    element: document.createElement('div'),
+    element: use === 'edit' ? document.createElement('div') : null,
     extensions: mods.extensions.editorExtensions,
   })
   const json = mods.convert.blocksToPmDoc(parsed.blocks, readSections(parsed))
   if (pass && passes) passes.attachModel3d(json as never, parsed.blocks, pass.found)
+  // the drawn editor puts a paragraph below a last table: both count the same blocks
+  if (use === 'read' && json.content?.at(-1)?.type === 'docTable')
+    json.content.push({ type: 'docParagraph' })
   editor.commands.setContent(json as never)
   editor.storage.listNumbering.styles = parsed.styles
   editor.storage.listNumbering.docDefaults = parsed.docDefaults
+  editor.storage.noteNumbers.file = parsed
   const { numIds, numbering } = listNumIds(parsed, mods.protocol.findNumId)
   return { parsed, editor, numIds, mods, side: { ...sideStateOf(parsed), numbering } }
+}
+
+/** accept_changes or reject_changes with `all`: the changes outside the text, where this session edited nothing */
+export async function settleElsewhere(
+  doc: OpenDocument,
+  mode: 'accept' | 'reject',
+): Promise<boolean> {
+  if (!doc.mods.elsewhere.holdsElsewhere(doc.parsed)) return false
+  const done = await rewriteElsewhere(doc, mode, (bytes, kept) => settleOutside(bytes, mode, kept))
+  return done !== null
+}
+
+/** findReplace over the whole document, in the same places; how many it replaced */
+export const replaceElsewhere = async (doc: OpenDocument, hits: FindHits, author?: string) =>
+  (await rewriteElsewhere(doc, null, (bytes, kept) => replaceOutside(bytes, hits, author, kept))) ??
+  0
+
+async function rewriteElsewhere(
+  doc: OpenDocument,
+  mode: 'accept' | 'reject' | null,
+  rewrite: (bytes: Uint8Array, kept: string) => ReturnType<typeof settleOutside>,
+): Promise<number | null> {
+  const { editedInText, takeSettled } = doc.mods.elsewhere
+  const { parsed, editor, side } = doc
+  const inText = editedInText(editor.state.doc)
+  const hfEdited =
+    inText.includes('header footer') || Object.keys({ ...side.hfEdits, ...side.hfLinks }).length > 0
+  const kept = `${hfEdited ? 'header footer' : ''} ${side.notesDirty ? 'footnotes endnotes' : ''} ${side.commentsDirty ? 'comments' : ''} ${side.sectPr.size || side.titlePgDirty || inText.includes('sections') ? 'sections' : ''}`
+  const done = await rewrite(parsed.internal.originalBytes, kept)
+  if (!done) return null
+  doc.parsed = await parseDocx(done.bytes, { documentPass: refreshDataBindings })
+  editor.view.dispatch(takeSettled(editor.state.tr, parsed, doc.parsed, mode))
+  const { hfDoc, comments, footnotes, endnotes, titlePg } = sideStateOf(doc.parsed)
+  if (!hfEdited) side.hfDoc = hfDoc
+  if (!side.commentsDirty) side.comments = comments
+  if (!side.notesDirty) Object.assign(side, { footnotes, endnotes })
+  if (!side.titlePgDirty) side.titlePg = titlePg
+  return done.count
 }
 
 export async function blankDocument(): Promise<OpenDocument> {
@@ -292,11 +336,10 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   const { side, parsed } = doc
   const { pmDocToSavePlan } = doc.mods.convert
   const plan = pmDocToSavePlan(pmJson as never, parsed.blocks, undefined, side.comments)
-  const sectionEdits = applySectionEdits(doc, plan)
+  const sectionEdits = sectionSave(doc, plan)
   const options: SaveOptions = {
     ...sectionEdits.options,
     numbering: savedNumbering(doc, pmJson),
-    ...hfSaveOptions(hfState(doc)),
     titlePg: side.titlePgDirty ? side.titlePg : undefined,
     evenAndOddHeaders: side.evenOddHfDirty ? side.evenOddHf : undefined,
     comments: side.commentsDirty ? side.comments : undefined,
@@ -514,11 +557,12 @@ export function describeDocument(
     const node = root.child(i)
     const { text, truncated } = clipText(readableText(node, xmlOf), maxChars)
     const holds = heldMarks([node])
+    const level = headingLevelOf(node.type.name, node.attrs, doc.parsed.styles)
     out.push({
       index: i,
       ...(ids[i] ? { id: ids[i] } : {}),
-      type: node.type.name.replace(/^doc/, '').toLowerCase(),
-      ...(typeof node.attrs.level === 'number' ? { level: node.attrs.level } : {}),
+      type: level ? 'heading' : node.type.name.replace(/^doc/, '').toLowerCase(),
+      ...(level ? { level } : {}),
       ...(node.type.name === 'docListItem'
         ? {
             list: {

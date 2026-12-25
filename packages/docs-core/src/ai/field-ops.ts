@@ -430,6 +430,7 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
   let recomputed = 0
   let dirtied = 0
   let missing = 0
+  const unread: string[] = []
   const retag = (marks: readonly Mark[], dirty: boolean | null) =>
     marks.map((m) =>
       (m.type.name === 'instrField' || m.type.name === 'refField') && dirty !== null
@@ -498,7 +499,10 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
     } else if (keyword === 'DATE' || keyword === 'TIME') {
       if (scope !== 'all' && scope !== 'DATE') continue
       const result = dateResult(keyword, args, now, env.ctx.styles?.lang)
-      if (!result) continue
+      if (!result) {
+        unread.push(switchOf(args, '@')!)
+        continue
+      }
       rewrite(run, result, false)
       recomputed++
     } else if (
@@ -515,6 +519,10 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
   const parts = [`${recomputed} recomputed`]
   if (dirtied) parts.push(`${dirtied} marked for Word to recompute on open`)
   if (missing) parts.push(`${missing} REF field(s) point at a missing bookmark`)
+  if (unread.length)
+    parts.push(
+      `${unread.length} DATE/TIME field(s) keep their old text, as only Word can write their picture (${[...new Set(unread)].join(', ')})`,
+    )
   return {
     op: 'updateFields',
     matched: runs.length,

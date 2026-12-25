@@ -17,13 +17,37 @@ import { testHost } from './docs-host'
  * (shared-agent-stores.test.ts): a run that never saves or exports.
  */
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (value: string) => value }
+
+// The ribbon's live style preview loads the engine and reads the document's zip, and nothing in a
+// test awaits either. JSZip then goes on over setImmediate and throws once the file's jsdom, whose
+// Uint8Array it uses, is torn down: after each test, the fixture waits for the engine calls.
+const engineCalls = vi.hoisted(() => new Set<unknown>())
+vi.mock('../../src/renderer/engine-on-use', async (original) =>
+  Object.fromEntries(
+    Object.entries(await original<Record<string, (...args: unknown[]) => unknown>>()).map(
+      ([name, run]) => [
+        name,
+        (...args: unknown[]) => {
+          const call = run(...args)
+          engineCalls.add(call)
+          return call
+        },
+      ],
+    ),
+  ),
+)
+
 export const disposals: Array<() => void> = []
 beforeEach(() => vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null))
-afterEach(() => {
+afterEach(async () => {
   disposals
     .splice(0)
     .reverse()
     .forEach((dispose) => dispose())
+  // a call may still wait for the lazy module
+  await vi.dynamicImportSettled()
+  await Promise.allSettled(engineCalls)
+  engineCalls.clear()
   vi.restoreAllMocks()
 })
 export const value = <T>(reply: Reply<T>): T => {
@@ -39,9 +63,9 @@ const PARAGRAPHS: JSONContent[] = ['Alpha source.', 'Beta source.', 'Manual area
   }),
 )
 
-/** `input`: the paragraphs to start from, or a docx of fixtures/docs to open */
+/** `input`: the paragraphs to start from, or a docx to open: its bytes, or its name in fixtures/docs */
 export async function fixture(
-  input: JSONContent[] | string = PARAGRAPHS,
+  input: JSONContent[] | string | Uint8Array = PARAGRAPHS,
   options: Partial<DocsAgentOptions> = {},
 ) {
   // an AI run never saves or exports the document
@@ -72,12 +96,16 @@ export async function fixture(
   controller.editor.setOptions({
     editorProps: { ...controller.editor.options.editorProps, handleScrollToSelection: () => true },
   })
-  if (typeof input === 'string') {
-    const docxBytes = new Uint8Array(
-      readFileSync(join(import.meta.dirname, '../../../../fixtures/docs', input)),
-    )
+  if (!Array.isArray(input)) {
+    const name = typeof input === 'string' ? input : 'test.docx'
+    const docxBytes =
+      typeof input === 'string'
+        ? new Uint8Array(
+            readFileSync(join(import.meta.dirname, '../../../../fixtures/docs', input)),
+          )
+        : input
     await controller.initializeDocument({
-      file: { id: input, name: input },
+      file: { id: name, name },
       docxBytes,
       parsed: await parseDocx(docxBytes),
     })

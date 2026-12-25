@@ -7,7 +7,7 @@
 
   /**
    * Texture: film grain or halftone dots over a picture or the page (design-styles.md, Grain
-   * and halftone). `onChange(undefined)` removes it; `transient` while a slider is dragged.
+   * and halftone). `onChange(undefined)` removes it.
    */
   let {
     grain,
@@ -17,7 +17,7 @@
     grain: Grain | undefined
     /** the coverage id's prefix (docs/testing/coverage.md) */
     command: string
-    onChange: (grain: Grain | undefined, transient?: boolean) => void
+    onChange: (grain: Grain | undefined) => void
   } = $props()
 
   type Kind = Grain['kind'] | 'none'
@@ -48,7 +48,7 @@
       value={Math.round(grain.amount * 100)}
       min={1}
       max={100}
-      onChange={(v) => onChange({ ...grain, amount: v / 100 }, true)}
+      onChange={(v) => onChange({ ...grain, amount: v / 100 })}
     />
     <SliderRow
       label={t('Size')}
@@ -58,7 +58,7 @@
       min={GRAIN_SIZE[grain.kind][0]}
       max={GRAIN_SIZE[grain.kind][1]}
       step={grain.kind === 'film' ? 0.5 : 1}
-      onChange={(v) => onChange({ ...grain, size: v }, true)}
+      onChange={(v) => onChange({ ...grain, size: v })}
     />
   {/if}
 </div>

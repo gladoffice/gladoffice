@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Modified by GladOffice. */
+/* sectPr w:textDirection sections (verticalTextSpecs): blocks are measured as
+   horizontal paragraphs wrapping at the line length (--col-w) and shown as
+   writing-mode boxes of that height, translated to their sideways slot. The
+   negative --vert-mb trims each box's flow footprint back to the measured one.
+   Preview clones position the same way: verticalPageCss sets --pv-* per page. */
+.doc-page:not(.measuring-columns) .doc-vert-block {
+  writing-mode: vertical-rl;
+  height: var(--col-w) !important;
+  width: fit-content !important;
+  margin-bottom: calc(var(--vert-mb, 0px) - var(--vert-trim, 0px)) !important;
+  transform: translate(
+      var(--pv-vdx, calc(var(--col-dx, 0px) + var(--page-cx, 0px))),
+      var(--pv-vdy, var(--col-dy, 0px))
+    )
+    scaleX(var(--pv-vsx, 1));
+  transform-origin: 0 0;
+}
+.doc-page:not(.measuring-columns) .doc-vert-block:not(.doc-vert-lead) {
+  margin-top: 0 !important;
+}
+.pv-content .doc-vert-block {
+  --vert-trim: 0px !important;
+}
+/* the shift of the glyphs in a line's height would run along the line, off the page */
+.doc-page:not(.measuring-columns) .doc-vert-block,
+.doc-page:not(.measuring-columns) table.doc-vert-block :is(td, th) > * {
+  --doc-lead-shift: 0px !important;
+}
+/* a cell's width would be the thickness of its row */
+.doc-page:not(.measuring-columns) .doc-vert-block :is(td, th) {
+  width: auto !important;
+}
+/* a box beside a paragraph's own words keeps its direction and its place across the page */
+.doc-page:not(.measuring-columns) .doc-vert-block > .doc-textbox {
+  writing-mode: horizontal-tb;
+  translate: calc(-1 * var(--pv-vdx, var(--col-dx, 0px))) var(--page-float-dy, 0px);
+}
+.doc-page:not(.measuring-columns) .doc-vert-tbRlV {
+  text-orientation: sideways;
+}
+.doc-page:not(.measuring-columns) .doc-vert-btLr {
+  writing-mode: sideways-lr;
+}

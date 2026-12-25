@@ -51,7 +51,7 @@ describe('every edit is a step', () => {
     const { container } = render(ColorPicker, {
       value: '#336699',
       allowGradient: false,
-      onChange: (fill) => editor.setPageBackground(fill, { transient: true }),
+      onChange: (fill) => editor.setPageBackground(fill),
     })
     const start = editor.page.background
     const swatch = [...container.querySelectorAll<HTMLElement>('.swatch')].find(
@@ -129,6 +129,25 @@ describe('a session ends as one step', () => {
     expect(text()).toBe('Hello')
   })
 
+  it('New Slide takes an emptied text box away, in the step before the slide', () => {
+    editor.startTextEdit('text')
+    type('')
+    editor.addPage()
+    expect(find('text')).toBeUndefined()
+    expect([steps(), editor.pageIndex, editor.editingTextId]).toEqual([3, 1, null])
+    editor.undo()
+    expect([editor.doc.pages.length, find('text')]).toEqual([2, undefined])
+    editor.undo()
+    expect(text()).toBe('Hello')
+    // also when the session's own Undo and Redo came first
+    editor.startTextEdit('text')
+    type('')
+    editor.undo()
+    editor.redo()
+    editor.addPage()
+    expect(find('text')).toBeUndefined()
+  })
+
   it('a slider pressed before the first letter leaves the words their step', async () => {
     const { container } = render(GestureSlider, { value: 1, min: 0, max: 9, onChange: () => {} })
     editor.startTextEdit('text')
@@ -145,7 +164,7 @@ describe('a session ends as one step', () => {
       value: 400,
       min: 100,
       max: 900,
-      onChange: (v) => styleText(['text'], { fontWeight: v }, { transient: true }),
+      onChange: (v) => styleText(['text'], { fontWeight: v }),
     }).container.querySelector('input')!
     editor.startTextEdit('text')
     type('Hello you')

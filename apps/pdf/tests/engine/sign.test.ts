@@ -15,6 +15,7 @@ import {
   signDocument,
   verifySignatures,
   type DigitalId,
+  type RsaDigitalId,
 } from '@/engine/sign';
 import { makeFixture } from './helpers/fixtures';
 
@@ -100,11 +101,11 @@ describe('digital IDs', () => {
     });
     expect(id.subject).toBe('Alice Example');
     expect(id.selfSigned).toBe(true);
-    const loaded = loadPkcs12(p12, 'secret');
+    const loaded = (await loadPkcs12(p12, 'secret')) as RsaDigitalId;
     expect(loaded.subject).toBe('Alice Example');
     expect(loaded.email).toBe('alice@example.com');
     expect(loaded.serialNumber).toBe(id.serialNumber);
-    expect(() => loadPkcs12(p12, 'nope')).toThrow();
+    await expect(loadPkcs12(p12, 'nope')).rejects.toThrow();
   });
 });
 
@@ -185,6 +186,24 @@ describe('signing', () => {
     expect(reports.every((r) => r.intact)).toBe(true);
     expect(reports.filter((r) => r.coversWholeDocument)).toHaveLength(1);
     doc.dispose();
+  });
+
+  it('a signature whose CMS leaves its length open, as LibreOffice writes it, is checked', async () => {
+    const signed = await signDocument(await makeFixture('text'), {
+      id: await testId(),
+      pageIndex: 0,
+    });
+    // `30 82 length … ` as `30 80 … 00 00`: the same signature, in the room the zeros filled
+    const text = Buffer.from(signed).toString('latin1');
+    const [, before, length, rest] = /^(.*\/Contents <30)82(.{4})(.*)$/is.exec(text)!;
+    const size = 2 * parseInt(length!, 16);
+    const open = `${before}80${rest!.slice(0, size)}0000${rest!.slice(size)}`;
+    expect(open).toHaveLength(text.length);
+    const bytes = new Uint8Array(Buffer.from(open, 'latin1'));
+    const doc = await PdfDocument.open(bytes);
+    const [report] = verifySignatures(doc, bytes);
+    doc.dispose();
+    expect(report).toMatchObject({ intact: true, signer: 'Test Signer' });
   });
 
   it('detects tampering', async () => {

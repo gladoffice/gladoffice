@@ -29,8 +29,8 @@ describe('the list', () => {
         'set_col_width autofit_row_height autofit_col_width edit_chart add_chart add_shape ' +
         'edit_shape add_image add_table add_table_row add_table_column delete_table_row ' +
         'delete_table_column add_pivot edit_pivot set_rows_hidden set_cols_hidden set_hyperlink ' +
-        'protect_sheet set_filter clear_filter set_filter_criteria add_conditional_format ' +
-        'clear_conditional_formats set_data_validation add_defined_name delete_defined_name ' +
+        'protect_sheet set_filter clear_filter reapply_filter set_filter_criteria ' +
+        'add_conditional_format clear_conditional_formats set_data_validation add_defined_name delete_defined_name ' +
         'set_page_setup set_freeze set_note refresh_pivot insert_rows delete_rows insert_cols ' +
         'delete_cols add_sheet delete_sheet duplicate_sheet set_sheet_hidden move_sheet ' +
         'rename_sheet delete_visual delete_table find_replace add_sparkline remove_duplicates ' +
@@ -172,5 +172,8 @@ describe('the labels', () => {
         seriesData: [{ index: 1, remove: true }],
       }),
     ).toBe('Edit chart added-chart-1: title "T", value axis min 0, remove series #1')
+    const clear = { op: 'clear_filter', sheetId } as const
+    expect(layoutOpLabel(clear)).toBe('Remove auto-filter')
+    expect(layoutOpLabel({ ...clear, tableName: 'T' })).toBe('Clear the filter of table "T"')
   })
 })

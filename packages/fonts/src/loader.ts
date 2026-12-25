@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. Moved from the artboard.
+import { fetchLive } from '@gladoffice/platform/fetch-live'
 import { fontFaceRule } from './face-rule'
 import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 import { fontFileUrl } from './urls'
@@ -22,7 +23,7 @@ export async function familyFaces(family: string): Promise<HostedFaces | null> {
   const info = HOSTED[family]
   if (!info) return null
   try {
-    const res = await fetch(fontFileUrl(info.slug, 'faces.json'))
+    const res = await fetchLive(fontFileUrl(info.slug, 'faces.json'))
     return res.ok ? ((await res.json()) as HostedFaces) : null
   } catch {
     return null

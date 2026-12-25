@@ -341,7 +341,7 @@
       canvasTop={vm.canvasTop}
       sections={vm.sections}
       mirrorMargins={vm.mirrorMargins}
-      delSectBreaks={vm.delSectBreaks}
+      sectionEnds={vm.sectionEnds}
       hfParts={vm.doc.parsed.hfParts ?? {}}
       styles={vm.doc.parsed.styles}
       pageColor={vm.pageColor}

@@ -23,6 +23,14 @@ import {
 import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
 import { filterAreaFor, holdTableFilter, tableOverlapping } from '../sheet-gates'
+import {
+  bringForCommand,
+  copyFilters,
+  dragFilters,
+  filterModelOf,
+  installFilterRows,
+  moveFilters,
+} from '../univer-sync/grid-filters'
 import { changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
@@ -95,7 +103,6 @@ import {
   SET_ZOOM_COMMAND,
   pixelsToCharacterWidth,
   SET_RANGE_VALUES_COMMAND,
-  SET_TABLE_FILTER_COMMAND,
   STRUCTURAL_EDIT_COMMAND_PATTERN,
   CF_RULE_COMMAND_PATTERN,
   SORT_COMMAND_PATTERN,
@@ -118,7 +125,7 @@ import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { holdsArrayResults } from '../held-formulas'
 import { laysTableOnTable, onlyFollows, partsTableFromHeader, TABLE_ON_TABLE } from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
-import { mapFilterRange, mapProtectedRanges } from '../moved-file-state'
+import { mapProtectedRanges } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
 import { t } from '../i18n/locale'
 import { watchKeptState } from '../undo-batch'
@@ -172,8 +179,10 @@ export function installJournalListener(deps: JournalListenerDeps) {
     setPendingEdits(journalSize(state.editJournal), placeOf(runtime, event))
   /** between the mark that cells will be inserted or deleted and the one that they were */
   let movingCells = false
+  installFilterRows(runtime, lazyWorkbookRef)
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
-    if (event.id === SET_RANGE_VALUES_MUTATION) holdTableFilter(runtime, lazyWorkbookRef, event)
+    if (event.id === SET_RANGE_VALUES_MUTATION || event.id === 'sheet.mutation.set-filter-range')
+      holdTableFilter(runtime, lazyWorkbookRef, event)
     if (journalSuppression.active) return
     // The formula engine re-applies cached results with these execution
     // options; they are derived state, never user edits.
@@ -275,6 +284,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
           if (pendingCopySource !== undefined) {
             recordSheetDuplicate(state.editJournal, id, name, pendingCopySource)
             inheritDuplicateFileState(state, id, pendingCopySource)
+            copyFilters(state, id, pendingCopySource)
             if (holdsVisuals(state, pendingCopySource)) setMessage(t('appDuplicateVisuals'))
             pendingCopySource = undefined
           } else {
@@ -325,6 +335,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
       for (const [sheetId, bounds] of recordCellsMoved(runtime, state, moved))
         queueChartDataSync(sheetId, bounds)
       if (moved.op) refreshLazyVisuals(state)
+      dragFilters(state, moved)
       report(state, event)
       queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
       return
@@ -412,7 +423,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
       return
     }
     if (FILTER_MUTATIONS.has(event.id)) {
-      if (!onlyFollows(params)) recordFilterChange(state.editJournal, params.subUnitId)
+      const { table } = state.filterOrigins.get(params.subUnitId) ?? {}
+      if (!onlyFollows(params)) recordFilterChange(state.editJournal, params.subUnitId, table)
       if (pageBreakLayersRef.current.has(params.subUnitId)) installPageBreakLayers(params.subUnitId)
       if (holdsVisuals(state, params.subUnitId)) refreshLazyVisuals(state)
       report(state, event)
@@ -510,14 +522,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         )
       })
       refreshLazyVisuals(state)
-      const filter = state.filterOrigins.get(structuralSheetId)
-      if (filter)
-        state.filterOrigins.set(
-          structuralSheetId,
-          movedWith(structuralOp, 'filter', filter, (origin) =>
-            mapFilterRange(origin, structuralOp),
-          ),
-        )
+      moveFilters(state, structuralSheetId, structuralOp)
       // Allow-edit ranges are kept in screen space; the page-break
       // overlay's boundaries moved with the rows/columns too.
       const protectedRanges = state.sheetProtectedRanges.get(structuralSheetId)
@@ -647,6 +652,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
     const state = lazyWorkbookRef.current
     if (journalSuppression.active || !state) return
+    if (bringForCommand(runtime, state, event)) return
     // a command refused below never ends; the next one starts anew
     if (REFILTER_COMMAND_PATTERN.test(event.id)) endCommandStep = watchKeptState(runtime, state)
     const cut = holdToExcelLimits(event.id, event.params, runtime, state, pendingCopySource)
@@ -841,7 +847,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         setMessage(t(pivotRefusal))
         return
       }
-      if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, event)) {
+      if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, state, event)) {
         event.cancel = true
         const locale = runtime.univer.__getInjector().get(LocaleService)
         setMessage(locale.t(TABLE_ON_TABLE))
@@ -856,17 +862,13 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         const to = (event.params ?? {}) as { range?: IRange }
         // the save has no place for a sheet's filter that reaches beyond a table
         const reaches = !!to.range && tableOverlapping(state, subUnitId, to.range, true) !== null
-        const ofTable = state.filterOrigins.get(subUnitId)?.origin === 'table'
+        const held = filterModelOf(runtime, subUnitId)
+        const ofTable = held && state.filterOrigins.get(subUnitId)?.origin === 'table'
         if (to.range) to.range = filterAreaFor(state, subUnitId, to.range) ?? to.range
         if (!reaches && !ofTable) return
         event.cancel = true
         showToast(t(ofTable ? 'appTableFilterNoEdit' : 'appAutoFilterCreateFailed'), 'info')
       }
-      return
-    }
-    if (event.id === SET_TABLE_FILTER_COMMAND) {
-      event.cancel = true
-      showToast(t('appTableFilterNoEdit'), 'info')
       return
     }
     if (event.id === AUTO_FILL_COMMAND && !state.flags.preloadComplete) {

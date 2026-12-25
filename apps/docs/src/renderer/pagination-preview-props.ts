@@ -31,8 +31,8 @@ export type PreviewProps = {
   sections: SectionInfo[]
   /** settings.xml w:mirrorMargins: even pages swap the side margins */
   mirrorMargins?: boolean
-  /** section-break paragraphs whose mark is a tracked deletion (no break in markup views) */
-  delSectBreaks?: Set<number>
+  /** the elements that end the sections of a list that long */
+  sectionEnds: (count: number) => ReadonlySet<Node | null>
   /** rId → header/footer parts (multi-section picks by each section's references) */
   hfParts: Record<string, HfPartInfo>
   /** paragraph styles (STYLEREF matches them by name; docs-layout-fields.md) */

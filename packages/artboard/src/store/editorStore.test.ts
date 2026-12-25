@@ -45,7 +45,7 @@ describe('gestures and undo', () => {
     expect(store().doc).toBe(moved)
     store().undo()
     store().startCrop(a.id)
-    store().updateElements([a.id], { x: 5 }, { transient: true })
+    store().updateElements([a.id], { x: 5 })
     store().undo()
     expect(store().croppingId).toBeNull()
     expect(store().doc).toBe(before)
@@ -283,7 +283,7 @@ describe('elements & history', () => {
     store().addElements([el])
     store().beginGesture()
     for (let i = 1; i <= 25; i++) {
-      store().updateElements([el.id], { x: i * 4 }, { transient: true })
+      store().updateElements([el.id], { x: i * 4 })
     }
     store().endGesture()
     expect((findElement(store().doc.pages[0], el.id) as ShapeElement).x).toBe(100)
@@ -298,6 +298,27 @@ describe('elements & history', () => {
     store().updateElements([el.id], { height: 222 }, { noHistory: true })
     expect(store().past).toHaveLength(pastLen)
     expect((findElement(store().doc.pages[0], el.id) as TextElement).height).toBe(222)
+  })
+
+  it('what the canvas measures is no edit: Undo stays off and the document saved, an open box too', () => {
+    const el = createText({ id: 'title' })
+    for (const kind of ['deck', 'design'] as const) {
+      const doc = createDocument({ width: 1000, height: 800 })
+      store().loadDoc({ ...doc, kind, pages: [{ ...doc.pages[0]!, elements: [el] }] })
+      const { updatedAt } = store().doc
+      const measured = (height: number) => {
+        store().updateElements(['title'], { height }, { noHistory: true })
+        expect(store().canUndo).toBe(false)
+        expect(store().unsaved).toBe(false)
+        expect(store().doc.updatedAt).toBe(updatedAt)
+      }
+      measured(222)
+      store().startTextEdit('title')
+      measured(333)
+      store().stopTextEdit()
+      expect(store().canUndo).toBe(false)
+      expect(store().unsaved).toBe(false)
+    }
   })
 
   it('delete prunes the selection', () => {
@@ -629,8 +650,8 @@ describe('gesture history (lazy checkpoint)', () => {
     const pastLen = store().past.length
 
     store().beginGesture()
-    store().updateElements([el.id], { x: 20 }, { transient: true })
-    store().updateElements([el.id], { x: 40 }, { transient: true })
+    store().updateElements([el.id], { x: 20 })
+    store().updateElements([el.id], { x: 40 })
     store().endGesture()
 
     expect(store().past).toHaveLength(pastLen + 1)

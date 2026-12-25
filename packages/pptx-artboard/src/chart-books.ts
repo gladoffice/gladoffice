@@ -12,7 +12,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { chartMark, noChartBooks, type ChartBooks } from './chart'
 import type { PptxBase } from './save-slides'
-import { canonical } from './save-elements'
+import { canonical } from './save-compare'
 import { ownIdsXml } from './shape-ids'
 
 /** A chart's data, apart from its look */

@@ -110,7 +110,11 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   comments and bookmarks stay, and Track Changes records it:
   `keeps notes, comments, bookmarks and struck text, and with tracking can be rejected`
   (`docx-track-ops.test.ts`). Slides and Design have no such command: their Uppercase button
-  is a style, `textTransform` in the design ops.
+  is a style, `textTransform` in the design ops. Shift+F3 and
+  the menu change every selected cell of a table and keep the cells selected; the op, which knows
+  a cell selection by its first cell only, refuses one, as `findReplace` does:
+  `changes every cell of a selected table column, and keeps the cells selected`,
+  `changeCase refuses a selection of several table cells and changes nothing`.
 - `insert_break {blockIndex, kind, afterText?}`: Layout › Breaks (page, column, text
   wrapping) and Shift+Enter (line) at the spot `insert_footnote` also uses, with the
   Track Changes recorder on for tracked runs.
@@ -196,6 +200,24 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply findReplace takes whole words and regular expressions`.
 
+- Numbered headings (2026-12-24). A heading that has its number from its style is a list item
+  in the editor's document (`docListItem`), as Word numbers it like one. Whoever asks whether a
+  block is a heading, and of which level, asks `headingLevelOf` (`editor/headings.ts`), which
+  knows the styles; no other code compares node types for it. A numbered paragraph's own outline
+  level (`w:outlineLvl`, the list item's `outlineLevel`) wins over its style's, and 9 there is body
+  text; it stays with the paragraph in a save, and so do the paragraph's other properties
+  (`with an own outline level keeps its other properties when it is centred or split`). Promote and
+  Demote replace it by the style of the new level (`takes the level Promote and Demote give it, also
+over one of its own`). So such a block is a heading in
+  the assistant's reads (`<h2>`, without its number, which comes from the style), in targets
+  (`nodeType: 'docHeading'` and `headingLevel` match it, `docListItem` does not; `withBlockIndexes`
+  resolves both), in `insertToc`, in `docs read` (`type: "heading"` with `level`, and `list`
+  besides) and in `docs check`. List ops leave it alone, as every heading, and a rewrite of the
+  block keeps its node, style and number. On the page it has `role="heading"` and `aria-level`,
+  by which the PDF finds its bookmarks.
+  Acceptance: `apps/docs/tests/numbered-headings.test.ts` (`takes the paragraph's own outline level
+before the style's, also after an edit and a save`) and
+  `packages/cli/tests/docx-numbered-headings.test.ts`.
 - Lists (apply_ops, 2026-12-01; see List numbering below). Levels are 0-based (0 = the
   top level), as `docs read` shows `list.level`:
   - `setListLevel {target, level}`: Home › Change List Level and Tab / Shift+Tab on list
@@ -211,8 +233,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
     numbering (1, 1.1, 1.1.1), as Word's Define New Multilevel List with "Link level to
     style": level n of the new definition is linked to the style of heading level n + 1
     (`w:lvl/w:pStyle`, for the given levels only) and that style gets the list
-    (`w:numPr`, through `defineStyle`'s store), so every heading in that style is numbered,
-    later ones too. A definition a style links to is saved even when no list item uses it.
+    (`w:numPr`, through `defineStyle`'s store) and its outline level (`w:outlineLvl` n for
+    level n + 1), so every heading in that style is numbered, later ones too. A definition a
+    style links to is saved even when no list item uses it.
     There is one such list per set of heading styles: when a list is already linked to the
     Heading 1 style (the file's own heading numbering, or an earlier `defineList headings`),
     its levels are rewritten instead of a second list being made: all nine, the ones not
@@ -312,11 +335,13 @@ bookmark around its label and number, and check finds it`.
   Cover Page with one of the gallery's 12 presets by id (`COVER_PRESETS`,
   `editor/cover-pages.ts`), at the start of the document and replacing an earlier gallery
   cover, as the gallery does (`setCoverPageTr`, shared with it); `title`, `subtitle` and
-  `author` replace the preset's placeholder text where it has that line. `preset: null` is
+  `author` replace the preset's placeholder text where it has that line, and `""` leaves it
+  out; the answer names the fields whose sample text is left on the cover. `preset: null` is
   Remove Current Cover Page; without a gallery cover it is refused. The ops guide sends a
   cover request to `setCoverPage`, never to plain paragraphs and a page break, which it
   could not remove. Acceptance (`packages/docs-core/tests/cover-page-op.test.ts`):
   `setCoverPage inserts a gallery cover with the given texts, replaces it and removes it`,
+  `setCoverPage names the sample text it leaves on the cover, and an empty text leaves it out`,
   `setCoverPage refuses an unknown preset and a removal without a cover`,
   `the Docs guide's cover advice goes through setCoverPage, never plain paragraphs`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
@@ -632,6 +657,9 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   measured on the document before and after, not kept as a list of ops:
   `an edit Track Changes cannot record says so`. When one call holds several ops, the
   answer names the ops concerned: `in one call, only the ops Track Changes cannot record are named`.
+- A tracked rewrite, insertion or replacement is a plain edit under Track Changes with the agent's
+  name, so it looks and settles as the same edit of a user (docs-word-fidelity.md, 10):
+  `that writes in an empty paragraph leaves nothing after Reject All`.
 - A tracked rewrite of a table (or another block marked as a whole) strikes the old block and
   adds the new one without the comments and tracked changes of the old, which stay with it; a
   block the same author's pending insertion added is replaced, not struck. A paragraph that
@@ -656,10 +684,12 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   `replaceBlocks refuses to drop a note, a comment or a tracked change, and names them`,
   `a tracked rewrite leaves another author's deletion theirs`,
   `an untracked table rewrite refuses when one of two changes by one author would go`.
-- `findReplace` without a target changes body text only. Its answer (and its refusal, when
-  the body holds no match) names the headers, footers, notes, comments and protected blocks
-  where the text is still found:
-  `findReplace over the whole document names where matches remain`.
+- `findReplace` without a target also changes headers, footers, notes and text boxes, by the
+  code of the panel's Replace All (docs-navigation-ui.md); one with a target changes the body
+  only. Its answer (and its refusal, when nothing matched) names the comments, protected blocks
+  and other places where the text is still found:
+  `findReplace over the whole document also changes headers, notes and text boxes, and names what stays`,
+  `the assistant's findReplace without a target does the same, and says where the text stays`.
   In a deck, `remaining` names speaker notes, charts and SmartArt
   (`packages/cli/tests/slides-ops-core.test.ts`):
   `findReplace names the notes and charts where the text is still found`.
@@ -724,7 +754,11 @@ Acceptance:
   status stays `ok` and the file is written. `batchCounts` takes the no-op count for any
   `*_apply` with that notion; `sheet apply` already words its no-ops (`clearFilter` on
   a sheet without a filter) as `op_warning`s with their index, and `slides apply`
-  rejects them (`applyHeaderFooter`: nothing changed).
+  rejects them (`applyHeaderFooter`: nothing changed). A `findReplace` that finds nothing is
+  rejected in documents and slides, where one op reads the whole file. In a sheet it is an
+  `op_no_change` with "0 replaced": an op there covers at most 2,000 cells, so a large sheet
+  takes several, and a part without a match is normal (`a replace that finds nothing warns, and
+the batch goes on`, `packages/cli/tests/xlsx.test.ts`).
 - **Track Changes switched on.** `docs apply` without `--track` on a document whose settings
   switch Track Changes on (`w:trackRevisions`) makes the edits untracked, as asked, and
   gives the warning `track_changes_on`, with `--dry-run` too. Comment ops, accepting or
@@ -771,6 +805,10 @@ The parity recount (`../tmp/parity-recount/GAPS.md`) found two Docs dialogs with
 CLI or MCP route. Both close in docs-core; the app, `docs apply` and MCP `docs_apply` call
 the same code.
 
+- **Tracked changes** in a header or a note: struck words are no text to read, as in the body
+  (`struck words of a header and a note are no text to read, and an edit keeps the tracked changes`).
+  `set_header_footer` leaves a line that stays the same as it is, and refuses to rewrite one that
+  holds tracked changes; `accept_changes` or `reject_changes` with `all: true` settles them first.
 - **`set_header_footer`** takes, besides `text`, `align` (left, center, right: every text
   line) and `font` (`bold`, `italic`, `underline`, `fontSize` in points, `fontFamily`,
   `color` `#RRGGBB`: every run of the written lines). Besides `{PAGE}` and `{NUMPAGES}`,
@@ -782,7 +820,8 @@ the same code.
   (`a page number taken out of the footer text is gone after the save`, CLI).
 - **Sections** (2026-12-09, second step). `set_header_footer` takes `section` (0-based,
   as `set_page_setup`); without it a header goes to the first section and a footer to the
-  last, as before. An edit on a linked section writes the part it shows, as Word does.
+  last, as before. An edit on a linked section writes the part it shows, as Word does; when no
+  section before it has one, the first section's.
   `linkToPrevious` (sections after the first) switches Word's Link to Previous: on drops
   the section's own part, off copies the inherited one into an own part; `text` is then
   optional. Unlinking, from the agent or the app's Link to Previous button, copies the
@@ -816,6 +855,24 @@ already has its own part changes nothing`; all three in
   from the last section's first-page flag, the one `off` and the save switch, as Word's
   Header & Footer tab shows the current section's (not the first flag anywhere in the
   document; `hf-sections.ts` `trailingTitlePg`).
+  The part before a new section break shows the header and footer of the part after it, as both
+  were one section (`hf-sections.ts`, `homeOf`), and an edit of either is kept with the section
+  that stays, so it outlives the break. The save writes what Word writes: the first part names
+  the header, the next is linked to it, and an untouched header part keeps its bytes. Link to
+  Previous off tells the two parts apart: the break then holds the header of the part before it
+  (`cut.strips`), so it goes with the break when that is moved or deleted; on again, the part
+  after takes the header of the part before. Tests:
+  `apps/docs/tests/section-break-header.test.ts`
+  (`a header typed before or after the break was made is in both parts and in the file`,
+  `a break in a relinked section brings no old header back`,
+  `the header typed in a new document stays when the break is deleted`,
+  `an untouched header part keeps its bytes when its section is cut`,
+  `a watermark set beside a new break stands in both parts`,
+  `Link to Previous off after a new break keeps both headers and later typing changes one`,
+  `Link to Previous on again takes the header of the part before, in one Undo step`,
+  `a break with its own header takes it along when moved`,
+  `headers, links and page setup are the same after save and reopen`) and, for the CLI,
+  `a batch inserts a break and sets a different header on each side`.
 - **Pictures** (2026-12-09, third step). `set_header_footer` takes `image` (an http(s) or
   data: URL in the app; also a local path in `docs apply`): the picture is added as its
   own line at the end of the strip (`align` places it), scaled to at most 48 pt high

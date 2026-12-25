@@ -11,6 +11,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { TextSelection } from '@tiptap/pm/state'
+import { CellSelection } from '@tiptap/pm/tables'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { applyCase, nextCaseMode, selectionText } from '@gladoffice/docs-core/editor/case-transform'
 import { stepHangingIndent, stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
@@ -98,6 +99,47 @@ describe('Shift+F3 case ring', () => {
     expect(selectionText(editor)).toBe('STRASSE HELL')
     applyCase(editor, nextCaseMode(selectionText(editor)))
     expect(editor.state.doc.textContent).toBe('Strasse Hell')
+    editor.destroy()
+  })
+
+  it('changes every cell of a selected table column, and keeps the cells selected', () => {
+    const cell = (text: string) => ({
+      type: 'docTableCell',
+      content: [{ type: 'docParagraph', content: [{ type: 'text', text }] }],
+    })
+    const editor = makeEditor()
+    editor.commands.setContent({
+      type: 'doc',
+      content: [
+        {
+          type: 'docTable',
+          content: [
+            ['straße', 'one'],
+            ['hello', 'two'],
+            ['world', 'three'],
+          ].map((row) => ({ type: 'docTableRow', content: row.map(cell) })),
+        },
+      ],
+    })
+    const cells: number[] = []
+    editor.state.doc.descendants((node, pos) => {
+      if (node.type.name === 'docTableCell') cells.push(pos)
+    })
+    editor.view.dispatch(
+      editor.state.tr.setSelection(CellSelection.create(editor.state.doc, cells[0]!, cells[4]!)),
+    )
+    const texts = () => {
+      const out: string[] = []
+      editor.state.doc.descendants((node) => {
+        if (node.type.name === 'docTableCell') out.push(node.textContent)
+      })
+      return out
+    }
+    applyCase(editor, nextCaseMode(selectionText(editor)))
+    expect(texts()).toEqual(['STRASSE', 'one', 'HELLO', 'two', 'WORLD', 'three'])
+    expect(editor.state.selection).toBeInstanceOf(CellSelection)
+    applyCase(editor, nextCaseMode(selectionText(editor)))
+    expect(texts()).toEqual(['Strasse', 'one', 'Hello', 'two', 'World', 'three'])
     editor.destroy()
   })
 

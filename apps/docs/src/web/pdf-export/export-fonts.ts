@@ -3,12 +3,13 @@
  * The font bytes a Docs PDF export embeds besides its metric-compatible faces
  * (docs/spec/docs-pdf-export.md, Faces), from `sfntBytes`: subsets of the document's
  * own families that the sheets draw (a GladOffice font Docs draws, or a device font the
- * user has already granted Local Font Access to; never a prompt), and of the GladOffice
- * Noto Sans SC for the CJK fallback. Each subset becomes a face of its own, served to
- * the face loader from memory under its own URL. The CJK fallback's subsets are shared
- * with the page pictures (`cjkFallback`), so each character is cut once per export.
+ * user has already granted Local Font Access to; never a prompt), of the GladOffice
+ * Noto Sans SC for the CJK fallback, and of the fallbacks of other scripts
+ * (`scriptFaces`). Each subset becomes a face of its own, served to the face loader from
+ * memory under its own URL. The CJK fallback's subsets are shared with the page pictures
+ * (`cjkFallback`), so each character is cut once per export.
  */
-import { HOSTED, sfntBytes, type SfntFace, type SfntResult } from '@gladoffice/fonts'
+import { HOSTED, scriptFaces, sfntBytes, type SfntFace, type SfntResult } from '@gladoffice/fonts'
 import type { FaceSource } from '@gladoffice/pdf-text'
 import { hostedFamily, gladofficeFamily } from '../../renderer/gladoffice-fonts'
 import { cleanFamily, drawnStyle, ownKey, type ExportFonts } from './faces'
@@ -61,6 +62,8 @@ export async function exportFonts(
   const named = new Set(documentFamilies.map((family) => family.toLowerCase()))
   const wanted = new Map<string, Wanted>()
   const cjk = new Set<string>()
+  // Noto Sans SC's files leave Hangul out
+  const scripts = scriptFaces(sfntBytes, ['Noto Sans KR'])
   const view = sheets[0]?.ownerDocument.defaultView
   for (const node of view ? sheetNodes(sheets, NodeFilter.SHOW_TEXT) : []) {
     const text = node.nodeValue ?? ''
@@ -68,6 +71,7 @@ export async function exportFonts(
     if (!element || !text.trim()) continue
     const style = view!.getComputedStyle(element)
     const { bold, italic } = drawnStyle(style)
+    scripts.add(text, bold)
     for (const char of text) if (char.codePointAt(0)! >= CJK_FROM) cjk.add(char)
     for (const raw of style.fontFamily.split(',')) {
       const family = cleanFamily(raw)
@@ -104,6 +108,9 @@ export async function exportFonts(
     fonts: {
       own,
       cjk: faces ? sources(faces, false, false) : [],
+      scripts: (await scripts.faces())
+        .flatMap(({ face, bold }) => sources([face], bold, false))
+        .map((source) => ({ ...source, fallback: true })),
       documentFamilies: named,
     },
     bytes,

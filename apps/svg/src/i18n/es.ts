@@ -318,8 +318,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Los trazados de recorte, las máscaras, los filtros y demás marcado SVG conservado se omiten en el PDF.',
-  'export.pdf.textFont':
-    'El texto en {fonts} se dibuja en Helvetica; los caracteres que esta no tiene se omiten.',
+  'export.pdf.textFont': 'El texto en {fonts} se dibuja en Helvetica.',
+  'export.pdf.leftOut': 'Se omiten los caracteres que Helvetica no tiene: {characters}',
   'export.pdf.pictures': 'Las imágenes que no son PNG ni JPEG se omiten en el PDF.',
   'export.pdf.stopOpacity':
     'La transparencia de las paradas del degradado se dibuja opaca en el PDF.',
@@ -556,6 +556,8 @@ export default {
     'Se eliminaron las partes de la hoja de estilos que se cargan desde fuera del archivo, como una fuente vinculada.',
   'io.svg.scriptStripped':
     'Se eliminaron los scripts y los controladores de eventos del marcado importado.',
+  'io.svg.outsideStripped':
+    'Se eliminaron las partes del dibujo que se cargan desde fuera del archivo, como una imagen indicada en un estilo.',
   'io.svg.nestedTooDeep':
     'No se puede abrir este dibujo: sus grupos están anidados en más de {levels} niveles. Desagrupa algunos en la aplicación con la que se creó.',
   'io.svg.linkedPictures':

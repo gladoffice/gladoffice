@@ -1565,6 +1565,8 @@ export interface NoteRun {
   ins?: RevisionInfo
   /** run is inside a w:del (tracked deletion; text came from w:delText) */
   del?: RevisionInfo
+  /** hidden text (w:vanish, its style's included): kept, never drawn */
+  hidden?: true
   /** w:vertAlign through the run's whole chain (a "(1)" mark's brackets wear the reference style) */
   vertAlign?: 'superscript' | 'subscript'
   /** stands for the note's own number where the file puts it after other text (text is '') */
@@ -1812,6 +1814,8 @@ export interface ChartDisplay {
   /** a chart of the 2014 extension (cx:): the shape it is drawn as. `kind` stays the nearest
    *  classic kind, which the legend and the plot margins go by */
   layout?: ChartexLayout
+  /** read from a part of that extension, which the save cannot write new data into */
+  displayOnly?: true
   /** bar charts: c:barDir="bar" (horizontal bars); default is column direction */
   horizontal?: boolean
   /** c:grouping: series stack per category (percentStacked normalizes each category to 100%) */
@@ -2821,7 +2825,8 @@ export type FinalBlock =
 export interface GeneratedBlock {
   type: 'paragraph' | 'heading' | 'listItem'
   level?: number
-  /** heading by direct w:outlineLvl only: write the level, never a Heading style */
+  /** heading by direct w:outlineLvl only: write the level, never a Heading style; on a list item
+   *  its own w:outlineLvl, level 10 for body text */
   outlineOnly?: boolean
   styleId?: string
   list?: { kind: 'bullet' | 'ordered'; numId: string; ilvl: number }
@@ -3302,6 +3307,8 @@ export interface ThemeColors {
 
 export interface ParsedDoc {
   blocks: Block[]
+  /** the tracked changes the editor does not show, by place (glad/changes-outside.ts) */
+  changesOutsideBody?: Record<string, number>
   /** Zotero document preferences stored in Word custom properties */
   zoteroDocumentData: string
   /** the Customizations part (keyboard assignments the document carries), as written */

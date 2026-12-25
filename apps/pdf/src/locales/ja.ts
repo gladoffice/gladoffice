@@ -219,10 +219,14 @@ export default {
     'このテキストに必要なフォントを読み込めませんでした。編集は適用されていません。インターネットに接続して、もう一度お試しください。',
   'dialogs.error.fontCoverage':
     'このフォントには、これらの文字がすべて含まれているわけではありません。編集は適用されていません。',
+  'dialogs.error.fontLettersLeftOut':
+    'これらの文字に使えるフォントを読み込めなかったため、省略しました：{characters}',
   'dialogs.error.title': '問題が発生しました',
   'dialogs.error.invalidFile': '「{name}」は有効なPDFファイルではありません。',
   'dialogs.error.unsupportedSecurity':
     '「{name}」はサポートされていないセキュリティ ハンドラーを使用しています。',
+  'dialogs.error.unsupportedKey':
+    'この電子IDはサポートされていない鍵を使用しています。RSA鍵の電子IDを使用してください。',
   'dialogs.error.outOfMemory':
     '「{name}」は、使用可能なメモリでは開けないほど大きいファイルです。他のタブを閉じて、もう一度お試しください。',
   'dialogs.error.tooLarge':
@@ -791,6 +795,9 @@ export default {
   'convert.pageProgress': '{page} / {total}ページ',
   'convert.scannedNotice':
     'ほとんどのページはスキャンした画像のため、新しいファイルでも画像のままになります。編集可能なテキストにするには、先にOCRを実行してください。',
+  'convert.pagesAsImages': '編集可能なテキストではなく画像に変換されたページ：{pages}ページ',
+  'convert.pagesLeftOut':
+    'セルに変換されなかったページ：{pages}ページ。スキャンしたページの場合は、先にOCRを実行してください。',
   'convert.noImages': '画像が見つかりません',
   'imageTools.crop': '画像をトリミング',
   'imageTools.cutout': '背景を削除',

@@ -40,7 +40,7 @@ it('a failed plan drops the table it added, so the name and range are free again
       run([
         { op: 'clearFilter', sheetId: 'data' },
         table,
-        { op: 'setFilterCriteria', sheetId: 'data', column: 'B', values: ['West'] },
+        { op: 'setFilterCriteria', sheetId: 'data', column: 'Z', values: ['West'] },
       ]),
     ),
   )
@@ -81,23 +81,27 @@ it('addTable over the sheet auto-filter is refused with the workbook unchanged',
   await f.end()
 })
 
-it("setFilter over a table and criteria on a table's filter are refused", async () => {
+it("setFilter in a table sets the table's filter, and beyond it is refused", async () => {
   const { f, sheet } = setup()
   await f.begin()
-  const filterOver = value(
-    await f.execute(run([table, { op: 'setFilter', sheetId: 'data', range: 'A1:C4' }])),
+  const beyond = value(
+    await f.execute(run([table, { op: 'setFilter', sheetId: 'data', range: 'A1:D4' }])),
   )
-  expect(filterOver.isError).toBe(true)
-  expect(filterOver.output).toMatch(/table/)
+  expect(beyond.isError).toBe(true)
+  expect(beyond.output).toMatch(/table/)
   expect(f.state.editJournal.tableAdds).toEqual([])
   expect(sheet.getFilter()).toBeNull()
-  value(await f.execute(run([table])))
-  const criteria = value(
+  const set = value(
     await f.execute(
-      run([{ op: 'setFilterCriteria', sheetId: 'data', column: 'B', values: ['West'] }]),
+      run([
+        table,
+        { op: 'setFilter', sheetId: 'data', range: 'A1:C4' },
+        { op: 'setFilterCriteria', sheetId: 'data', column: 'B', values: ['West'] },
+      ]),
     ),
   )
-  expect(criteria.isError).toBe(true)
-  expect(criteria.output).toMatch(/table "Sales"/)
+  expect(set.isError).not.toBe(true)
+  expect(sheet.getSheet().getRowVisible(2)).toBe(false)
+  expect(sheet.getSheet().getRowVisible(1)).toBe(true)
   await f.end()
 })

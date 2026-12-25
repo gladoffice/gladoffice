@@ -3,6 +3,7 @@
 <script lang="ts">
   import { tick } from 'svelte'
   import { noteMarkText } from '@gladoffice/docs-core/note-format'
+  import { shownNoteText } from '@gladoffice/docs-core/editor/left-out'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
   import type { PageNotesProps } from '../renderer/header-footer-ui'
   import { appendNoteRuns } from '../renderer/note-dom'
@@ -85,7 +86,7 @@
                 numberOf?.(note, notes.indexOf(note)) ?? notes.indexOf(note) + 1,
               )}</sup
             >{/if}
-          <span class="page-note-text">{note.text}</span>{/if}
+          <span class="page-note-text">{shownNoteText(note)}</span>{/if}
         <span class="page-note-tools"
           ><button
             class="page-note-btn"

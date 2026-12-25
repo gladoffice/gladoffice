@@ -15,6 +15,7 @@ const LAYOUT_OPS = new Set([
   'autofit_row_height',
   'autofit_col_width',
   'edit_pivot',
+  'reapply_filter',
   'group_rows',
   'group_cols',
   'protect_workbook',

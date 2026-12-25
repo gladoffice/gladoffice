@@ -31,7 +31,7 @@ import {
   type PackageFormat,
   type PackageListing,
 } from './package-entries'
-import { packageFormat } from './package-formats'
+import { folderWork, packageFormat, type FolderWork } from './package-formats'
 import {
   GLAD_MIMETYPE,
   GLADAUDIO_MIMETYPE,
@@ -386,8 +386,9 @@ async function previousOwner(
     if (own.length > MIMETYPE_MAX || new TextDecoder().decode(own).trim() !== mimetype) return none
     const listed = await format.listedEntries(listing)
     return listed ? (path) => listed.has(path) : none
-  } catch {
-    return none
+  } catch (error) {
+    if (error instanceof PackageOverLimits) return none
+    throw error
   }
 }
 
@@ -903,10 +904,11 @@ async function saveFolder(
 export async function openPackageFolder(
   dir: PackageDirectory,
   accept: readonly string[],
+  work?: FolderWork,
 ): Promise<PackageFiles> {
   const mimetype = await folderMimetype(dir)
   if (!mimetype || !accept.includes(mimetype)) throw notAPackage(dir.name)
-  const format = await packageFormat(mimetype)
+  const format = work ? work.format(mimetype) : await packageFormat(mimetype)
   if (!format) return readPackageFolder(dir)
   // listed once; the format reads only the text it needs, each file held to the package's
   // limit by its listed size before it is read; a file it does not own is never read
@@ -955,22 +957,34 @@ const lineEndsRead = new WeakMap<object, Set<string>>()
 /** A package folder's handle read as the package's ZIP bytes and media type (the platform). */
 export async function readFolderHandle(
   handle: DirectoryHandleLike,
+  dir = fsaDirectory(handle),
 ): Promise<{ bytes: Uint8Array; mimeType: string }> {
-  const files = await openPackageFolder(fsaDirectory(handle), FOLDER_PACKAGES)
+  const work = await folderWork()
+  const files = await openPackageFolder(dir, FOLDER_PACKAGES, work)
   lineEndsRead.set(handle, crlfEntries(files))
-  return { bytes: packPackage(files), mimeType: packageMimetype(files)! }
+  const mimeType = packageMimetype(files)!
+  if (!work) return { bytes: packPackage(files), mimeType }
+  // the entries went with a worker that failed: read again
+  const again = async () => packPackage(await openPackageFolder(dir, FOLDER_PACKAGES))
+  return { bytes: await work.pack(files).catch(again), mimeType }
 }
 
 /** The package's ZIP bytes written into a folder's handle, only the changed entries, each
- * text entry with the line ends the folder was read with. */
+ * text entry with the line ends the folder was read with; `check` may refuse the folder. */
 export async function writeFolderHandle(
   handle: DirectoryHandleLike,
   bytes: Uint8Array,
+  check?: () => Promise<void>,
 ): Promise<PackageFiles> {
   const dir = fsaDirectory(handle)
+  // an audio project's sounds are only views of `bytes`: nothing to gain off the page
+  const work = storedMimetype(bytes) === GLADAUDIO_MIMETYPE ? undefined : await folderWork()
+  const files = (await work?.unpack(bytes).catch(() => undefined)) ?? unpackPackage(bytes)
   // the folder as it is now, which another program may have changed since it opened
+  await check?.()
   await assertWritableTarget({ kind: 'folder', name: dir.name, dir })
-  const { entries } = await writePackageFolder(dir, unpackPackage(bytes), lineEndsRead.get(handle))
+  const format = work?.format(packageMimetype(files) ?? '')
+  const { entries } = await writePackageFolder(dir, files, lineEndsRead.get(handle), format)
   lineEndsRead.set(handle, crlfEntries(entries))
   return entries
 }
@@ -981,6 +995,6 @@ export async function saveFolderHandle(
   name: string,
   bytes: Uint8Array,
 ): Promise<DirectoryHandleLike> {
-  const mimetype = packageMimetype(unpackPackage(bytes)) ?? ''
+  const mimetype = packageMimetype(unpackPackage(bytes, (path) => path === 'mimetype')) ?? ''
   return (await prepareSaveFolder(fsaDirectory(picked), name, mimetype)).handle!
 }

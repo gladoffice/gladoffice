@@ -28,6 +28,15 @@ export function toLatin1(bytes: Uint8Array): string {
   return out;
 }
 
+/** Whether the file has `word`, read piece by piece: as one string a large file is held twice. */
+export function holds(bytes: Uint8Array, word: RegExp): boolean {
+  const decoder = new TextDecoder('latin1');
+  const CHUNK = 1 << 20;
+  for (let at = 0; at < bytes.length; at += CHUNK)
+    if (word.test(decoder.decode(bytes.subarray(at, at + CHUNK + 32)))) return true;
+  return false;
+}
+
 export function fromLatin1(text: string): Uint8Array {
   const out = new Uint8Array(text.length);
   for (let i = 0; i < text.length; i += 1) out[i] = text.charCodeAt(i) & 0xff;
@@ -128,9 +137,8 @@ async function inflateCapped(
   format: CompressionFormat,
   limit: number,
 ): Promise<Uint8Array | null> {
-  const reader = new Blob([data as BlobPart])
-    .stream()
-    .pipeThrough(new DecompressionStream(format))
+  const reader = new Response(data as BodyInit)
+    .body!.pipeThrough(new DecompressionStream(format))
     .getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;

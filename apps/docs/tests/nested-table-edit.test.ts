@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx, type TableModel } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { t } from '@gladoffice/docs-core/i18n/locale'
+import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import { buildDocx, NESTED_TABLE_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
 
 async function openNestedDoc() {
@@ -27,13 +30,70 @@ function editNestedCell(editor: Editor, newText: string) {
     const rows = model.rows.map((row, r) =>
       row.map((cell, c) => (r === 0 && c === 0 ? { ...cell, paras: [newText] } : cell)),
     )
-    editor.view.dispatch(
-      editor.view.state.tr.setNodeMarkup(pos, undefined, { model: { ...model, rows } }),
-    )
+    editor.view.dispatch(editor.view.state.tr.setNodeAttribute(pos, 'model', { ...model, rows }))
     done = true
   })
   expect(done).toBe(true)
 }
+
+/** the cell of a nested table as saved after `edit` of its paragraphs' texts */
+async function savedNestedCell(cell: string, edit: (paras: string[]) => string[]) {
+  const table = (content: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc>${content}</w:tc></w:tr></w:tbl>`
+  const bytes = await buildDocx({ bodyXml: table(table(cell) + '<w:p/>') + '<w:p/>' })
+  const parsed = await parseDocx(bytes)
+  const doc = blocksToPmDoc(parsed.blocks)
+  const nested = doc.content![0]!.content![0]!.content![0]!.content![0]!
+  const model = nested.attrs!.model as TableModel
+  const { richParas: _, ...read } = model.rows[0]![0]!
+  nested.attrs!.model = { ...model, rows: [[{ ...read, paras: edit(read.paras) }]] }
+  const zip = await JSZip.loadAsync(
+    await saveDocx(parsed, pmDocToSavePlan(doc, parsed.blocks).saveBlocks),
+  )
+  const xml = await zip.file('word/document.xml')!.async('string')
+  return xml
+    .slice(xml.lastIndexOf('<w:tc>') + 6, xml.indexOf('</w:tc>'))
+    .replace(/ w14:paraId="\w+"/g, '')
+}
+const p = (content: string) => `<w:p>${content}</w:p>`
+const run = (text: string, rPr = '') => `<w:r>${rPr}<w:t xml:space="preserve">${text}</w:t></w:r>`
+const BOLD = '<w:rPr><w:b/></w:rPr>'
+const [START, END] = ['<w:bookmarkStart w:id="3" w:name="bm"/>', '<w:bookmarkEnd w:id="3"/>']
+const COMMENT = (content: string) =>
+  `<w:commentRangeStart w:id="1"/>${content}<w:commentRangeEnd w:id="1"/><w:r><w:commentReference w:id="1"/></w:r>`
+const CONTROL = (content: string) =>
+  `<w:sdt><w:sdtPr><w:id w:val="5"/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+const LINK = (content: string) => `<w:hyperlink w:anchor="bm">${content}</w:hyperlink>`
+const PAGE = (content: string) => `<w:fldSimple w:instr=" PAGE ">${content}</w:fldSimple>`
+const typed = ([first, ...rest]: string[]) => [`${first}X`, ...rest]
+
+describe('typing in a cell of a nested table keeps what stands beside the text', () => {
+  it.each([
+    ['a bookmark', p(START + run('Inner') + END)],
+    ['a bookmark over two paragraphs', p(START + run('Inner')) + p(run('Second') + END)],
+    ['a bookmark round the paragraph', START + p(run('Inner')) + END],
+    ['a comment', p(COMMENT(run('Inner')))],
+    ['a control round the paragraph', CONTROL(p(run('Inner'))) + p('')],
+    ['the look of the other words', p(run('One ', BOLD) + run('Inner'))],
+    ['a link', p(run('See ') + LINK(run('Inner')))],
+  ])('%s', async (_name, cell) => {
+    expect(await savedNestedCell(cell, typed)).toBe(cell.replace('Inner', 'InnerX'))
+  })
+
+  it('a line added or taken out leaves the marks of the others at their text', async () => {
+    const cell = CONTROL(p(run('Inner'))) + p(START + run('Second') + END)
+    const added = await savedNestedCell(cell, ([a, b]) => [a!, 'New', b!])
+    expect(added).toMatch(/^<w:sdt>.*Inner.*<\/w:sdt><w:p>.*New.*<\/w:p><w:p>/)
+    expect(added.endsWith(p(START + run('Second') + END))).toBe(true)
+    expect(await savedNestedCell(cell, ([, b]) => [b!])).toBe(p(START + run('Second') + END))
+  })
+})
+
+it('text deleted in a cell of a nested table is gone, with its link and field', async () => {
+  const cell = p(run('Keep') + LINK(run('Link')) + PAGE(run('7')) + CONTROL(run('Held')))
+  expect(await savedNestedCell(cell, () => ['Keep'])).toBe(p(run('Keep')))
+  expect(await savedNestedCell(cell, () => [''])).toBe(p(''))
+})
 
 describe('nested table editing end to end', () => {
   it('untouched round-trip is byte-identical', async () => {
@@ -86,6 +146,33 @@ describe('nested table editing end to end', () => {
     ])
     editor.destroy()
   })
+
+  it('a row rebuilt for text beside a nested table keeps its tracked rows and every other byte of it', async () => {
+    const row = /<w:tr>(?:(?!<w:tr>).)*InnerB.*?<\/w:tr>/.exec(NESTED_TABLE_XML)![0]
+    const rows = ['ins', 'del'].map((kind, id) =>
+      row.replace('<w:tr>', `<w:tr><w:trPr><w:${kind} w:id="${id + 8}" w:author="Bob"/></w:trPr>`),
+    )
+    const nested = /<w:tbl>(?:(?!<w:tbl>).)*InnerB.*?<\/w:tbl>/
+    const bodyXml = NESTED_TABLE_XML.replace(row, row + rows.join(''))
+    const parsed = await parseDocx(await buildDocx({ bodyXml }))
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    const save = async () => {
+      const { saveBlocks } = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+      const zip = await JSZip.loadAsync(await saveDocx(parsed, saveBlocks))
+      const xml = await zip.file('word/document.xml')!.async('string')
+      return nested.exec(xml.replace(/ w14:paraId="\w+"/g, ''))![0]
+    }
+    const was = nested.exec(bodyXml)![0]
+    editor.commands.insertContentAt(3, 'Typed ')
+    expect(await save()).toBe(was)
+    editNestedCell(editor, 'Edited')
+    expect(await save()).toBe(was.replace('<w:t>InnerA', '<w:t xml:space="preserve">Edited'))
+    editor.destroy()
+  })
 })
 
 // the DOM read-back is not a faithful text encoding of the model (a trailing
@@ -119,6 +206,44 @@ describe('nested cell pre-save commit', () => {
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
     expect(plan.changedCount).toBe(0)
     expect(await saveDocx(parsed, plan.saveBlocks)).toEqual(bytes)
+    editor.destroy()
+  })
+
+  it('a cell that holds tracked changes takes no typing and a click says why, so no struck word comes back as text', async () => {
+    const by = 'w:id="9" w:author="Bob" w:date="2026-12-01T00:00:00Z"'
+    const bodyXml = NESTED_TABLE_XML.replace(
+      '<w:r><w:t>InnerA</w:t></w:r>',
+      `<w:r><w:t>Kept</w:t></w:r><w:ins ${by}><w:r><w:t>new</w:t></w:r></w:ins><w:del ${by}><w:r><w:delText>old</w:delText></w:r></w:del>`,
+    )
+    const parsed = await parseDocx(await buildDocx({ bodyXml }))
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    for (const td of editor.view.dom.querySelectorAll('.doc-nested-table td')) {
+      if (td.getAttribute('contenteditable') !== 'true') continue
+      td.textContent += '!'
+      td.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    const said: string[] = []
+    setToastEmitter((toast) => said.push(toast.text))
+    const [locked, open] = editor.view.dom.querySelectorAll('.doc-nested-table td')
+    for (const [td, detail] of [
+      [open!, 1],
+      [locked!, 1],
+      [locked!, 2],
+    ] as const)
+      td.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }))
+    setToastEmitter(null)
+    expect(said).toEqual([t('ribbonCellLocked')])
+    window.dispatchEvent(new Event('ai-docs-commit-tables'))
+    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    const zip = await JSZip.loadAsync(await saveDocx(parsed, plan.saveBlocks))
+    const xml = await zip.file('word/document.xml')!.async('string')
+    expect(xml).toContain('<w:delText>old</w:delText>')
+    expect(xml).toMatch(/<w:ins [^>]*><w:r><w:t>new</)
+    expect(xml).toContain('InnerB!')
     editor.destroy()
   })
 

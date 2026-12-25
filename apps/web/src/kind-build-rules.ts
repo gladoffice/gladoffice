@@ -59,18 +59,6 @@ export interface KindBuild {
    * synthesizer instruments are 75 files; docs/spec/shell.md, Idle preload of the main editors).
    */
   workerPartsOnUse?: AfterOpenRule[]
-  /**
-   * The code a Save and a recovery copy run through. These modules and what they load
-   * (`import()`) come first of the kind's likely parts, and the build fails when its offline list
-   * lacks one, since a save that cannot load a part is refused (docs/spec/shell.md, Idle preload
-   * of the main editors). Every kind but a viewer names its own, `[]` when a save loads nothing.
-   */
-  saveCode?: SaveCodeRule[]
-}
-
-/** a module of the save's path; `notSaves`: the parts it loads for something else */
-export interface SaveCodeRule extends AfterOpenRule {
-  notSaves?: RegExp
 }
 
 /** a worker script an editor starts on use: the pattern of its file name, and why */
@@ -105,8 +93,8 @@ export const artboardWorkerParts: AfterOpenRule[] = [
     why: 'the Office repair and the document properties of every .pptx save (glad-jobs.ts), so a first offline save finds them',
   },
   {
-    module: /\/packages\/pptx-artboard\/src\/model3d\.ts$/,
-    why: 'the 3D models of a .pptx, its import and its save (save-elements.ts), so a first offline save finds them',
+    module: /\/packages\/pptx-artboard\/src\/model3d(?:-element)?\.ts$/,
+    why: 'the 3D models of a .pptx, its import and its save (save-elements.ts, export.ts), so a first offline save finds them',
   },
 ]
 export const docsWorkers: WorkerOnUseRule[] = [
@@ -176,52 +164,6 @@ export const officeLastSteps: AfterOpenRule = {
   why: 'the document properties of a workbook that has some, and the macros a .pptx or .xlsx leaves out: a save fails without them; for a deck also where the .glad worker cannot run',
 }
 
-/** a design's save; a deck, which may write a .pptx, adds `pptxSave` */
-export const gladSave: SaveCodeRule = {
-  module:
-    /\/packages\/artboard\/src\/(?:mount|export\/(?:glad-package|glad-jobs|glad\.worker)|fonts\/embedding)\.ts$/,
-  why: 'the .glad save',
-  notSaves:
-    /\/packages\/artboard\/src\/(?:export\/(?:hyperframes\/|remotion\/|(?:handouts|docx|pdf|dialog-exports|pptx-pages)\.ts$)|components\/dialogs\/|library-insert\.ts$)/,
-}
-export const pptxSave: SaveCodeRule = {
-  module:
-    /\/packages\/artboard\/src\/export\/(?:pptx-write|pptx-file)\.ts$|\/packages\/pptx-artboard\/src\/(?:save-elements|pptxSave\.worker)\.ts$/,
-  why: 'the .pptx save',
-}
-export const docxSave: SaveCodeRule = {
-  module:
-    /\/apps\/docs\/src\/renderer\/(?:doc-bytes|docx-build-jobs|docx-build\.worker|font-embed-save|model3d-open)\.ts$|\/packages\/docx-engine\/src\/glad\/sha256-hex\.ts$/,
-  why: 'the .docx save',
-}
-export const sheetsSave: SaveCodeRule = {
-  module: /\/apps\/sheets\/src\/web\/(?:bridge|gladsheet-format|engine-tasks|engine\.worker)\.ts$/,
-  why: 'the workbook save, and the formula engine that recalculates each edit',
-  // the desktop app's own engine; a pivot's reading, a text file's opening, print, the font notice
-  notSaves:
-    /\/(?:native-sheets|number-format-ids|xlsx-pivot|csv-import|region-formats|json-table|doc-info|print-pages|font-report)\.ts$/,
-}
-export const pdfSave: SaveCodeRule = {
-  module:
-    /\/apps\/pdf\/src\/(?:app\/document\/finishedSave|engine\/(?:pdfdoc\/(?:finish-off-page|finish-save\.worker)|pdfium\/undrawn-text|fonts\/fallback))\.ts$/,
-  why: 'the save, its text in fonts of our own and the worker that finishes it',
-}
-export const imageSave: SaveCodeRule = {
-  module:
-    /\/packages\/image-editor\/src\/(?:shell\.svelte|codec|animation\/encode|formats\/(?:run|formats\.worker))\.ts$/,
-  why: 'the save, its formats Worker and a recovery copy, a PSD',
-  // reading a file; the formats few files have, whose writer comes with their opening or on use
-  notSaves:
-    /\/packages\/image-editor\/src\/(?!codec\.ts$|formats\/(?:run|finish|carry|psd|png-indexed|save-options)\.ts$|layers\/(?:psd|composite)\.ts$|animation\/encode\.ts$)|\/node_modules\//,
-}
-export const audioSave: SaveCodeRule = {
-  module:
-    /\/apps\/audio\/src\/(?:project|sound-info|encode\/(?:save|worker))\.ts$|\/packages\/audio-core\/src\/encoders\/encode\.ts$/,
-  why: "the project's and a sound's save with the encode Worker",
-  // M4A, whose own encoder the host keeps; the encoding on the page where there is no Worker
-  notSaves: /\/(?:m4a|aac-choice|pcm)\.ts$/,
-}
-
 /**
  * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
  * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
@@ -289,8 +231,8 @@ export const imageOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/packages\/image-editor\/src\/(?:size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|save-options|ask-options|avif-native))\.ts$/,
-    why: "a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it does not keep, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
+      /\/packages\/image-editor\/src\/(?:(?:size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|save-options|ask-options|avif-native|bmp|ico))\.ts|formats\/Notice\.svelte)$/,
+    why: "the BMP and ICO writers, a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it or a flat save does not keep, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
   },
   colorField,
 ]
@@ -303,8 +245,8 @@ export const imageOnUse: AfterOpenRule[] = [
 export const imageWorkerParts: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|tiff|png-info|finish|carry|losses|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
-    why: "the formats Worker's GIF, PSD and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
+      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|tga|tiff|png-info|finish|carry|losses|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
+    why: "the formats Worker's GIF, PSD, TGA and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
   },
 ]
 
@@ -465,6 +407,10 @@ export const svgLikely: AfterOpenRule[] = [
     module: /\/apps\/svg\/src\/components\/CanvasStage\/TextEditBox\.svelte$/,
     why: 'the box a text layer is typed in on the canvas (lazy-parts.ts, textEditBox)',
   },
+  {
+    module: /\/apps\/svg\/src\/components\/Timeline\/Timeline\.svelte$/,
+    why: "Animate mode's timeline (lazy-parts.ts, timeline)",
+  },
   lazySelect('Properties: stroke cap and join, bone, font weight, blend mode'),
 ]
 
@@ -507,6 +453,12 @@ export const shortcutListOnUse: AfterOpenRule = {
 export const codeDiffOnUse: AfterOpenRule = {
   module: /\/apps\/code\/src\/DiffView\.svelte$/,
   why: 'the diff view of Compare with current and Compare with file on disk, so a first offline use finds it',
+}
+
+export const codeSaveOnUse: AfterOpenRule = {
+  module:
+    /\/apps\/code\/src\/convert\/data\.ts$|\/packages\/platform\/src\/text-legacy\.ts$|\/node_modules\/(?:yaml|smol-toml)\//,
+  why: 'Save As between the data and subtitle formats, and a save in an encoding other than Unicode',
 }
 
 /** Audio's lazy parts very likely needed soon (`likelyAfterOpen`; audio.md, Budgets) */
@@ -613,6 +565,10 @@ export const docsLikely: AfterOpenRule[] = [
 /** Docs' parts loaded on first use and kept offline (`onUseAfterOpen`) */
 export const docsOnUse: AfterOpenRule[] = [
   {
+    module: /\/packages\/ooxml-repair\/src\/old-content\.ts$/,
+    why: 'what drops the old content of a .docx, for a Save built on the page where the .docx worker cannot run (docx-engine patch.ts)',
+  },
+  {
     module:
       /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
     why: 'the ribbon tabs other than Home (Ribbon.svelte)',
@@ -637,8 +593,13 @@ export const docsOnUse: AfterOpenRule[] = [
     why: "the agent's tools, guide, catalogue and executors with its first call or AI press, its render tool's drawing with the first render (docs-shared-agent.md, Browser adapter mount, Render)",
   },
   {
-    module: /\/apps\/docs\/src\/web\/capture-as\.ts$/,
-    why: 'Save As in another format (docs-format-entry.md), loaded with its first use',
+    module: /\/apps\/docs\/src\/web\/(?:capture-as|gladdoc-format)\.ts$/,
+    why: 'Save As in another format (docs-format-entry.md) and the .gladdoc writer',
+  },
+  {
+    module:
+      /\/packages\/markdown-docx\/src\/(?:index|editor|math-html)\.ts$|\/node_modules\/@tiptap\/(?:starter-kit|markdown|extension-(?:code-block|table|list|image|mathematics))\/|\/packages\/platform\/src\/text-legacy\.ts$|\/packages\/ooxml-repair\/src\/(?:index|hidden-data\/picture)\.ts$/,
+    why: 'what writes a Markdown or HTML file (editor.ts), also in an encoding other than Unicode, on every Save of one, and a .docx as .docm, .dotx or .dotm',
   },
   {
     module: /\/packages\/docs-core\/src\/model3d\/(?:docx|lazy)\.ts$/,

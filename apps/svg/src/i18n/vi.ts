@@ -316,8 +316,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Đường dẫn cắt, mặt nạ, bộ lọc và markup SVG được giữ lại khác không được đưa vào PDF.',
-  'export.pdf.textFont':
-    'Văn bản trong {fonts} được vẽ bằng Helvetica; ký tự mà Helvetica không có sẽ bị bỏ qua.',
+  'export.pdf.textFont': 'Văn bản trong {fonts} được vẽ bằng Helvetica.',
+  'export.pdf.leftOut': 'Các ký tự mà Helvetica không có sẽ bị bỏ qua: {characters}',
   'export.pdf.pictures': 'Hình ảnh không phải PNG hoặc JPEG không được đưa vào PDF.',
   'export.pdf.stopOpacity': 'Độ trong suốt của điểm dừng gradient sẽ được vẽ thành đục trong PDF.',
   'export.png.outputSize': '{width}×{height} px',
@@ -553,6 +553,8 @@ export default {
   'io.svg.cssStripped':
     'Đã gỡ các phần của stylesheet được tải từ bên ngoài tệp, chẳng hạn như phông chữ liên kết.',
   'io.svg.scriptStripped': 'Đã gỡ script và trình xử lý sự kiện khỏi markup được nhập.',
+  'io.svg.outsideStripped':
+    'Đã gỡ các phần của bản vẽ được tải từ bên ngoài tệp, chẳng hạn như hình ảnh được chỉ định trong một style.',
   'io.svg.nestedTooDeep':
     'Không thể mở bản vẽ này: các nhóm lồng nhau sâu hơn {levels} cấp. Hãy bỏ bớt một số nhóm trong ứng dụng đã tạo ra bản vẽ.',
   'io.svg.linkedPictures':

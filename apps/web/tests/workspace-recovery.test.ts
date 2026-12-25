@@ -10,11 +10,8 @@ import type {
   EditorSaveOptions,
   OfficeFile,
   Platform,
-  PlatformStorage,
-  StorageMutation,
-  StoreName,
 } from '@gladoffice/platform'
-import { equalFileContent } from '@gladoffice/platform/storage'
+import { MemoryStorage } from './platform-storage'
 
 const f = vi.hoisted(() => ({ platform: undefined as unknown, notify: vi.fn() }))
 vi.mock('@gladoffice/platform', async (original) => ({
@@ -47,44 +44,6 @@ vi.mock('../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
 }))
-
-class MemoryStorage implements PlatformStorage {
-  stores = new Map<StoreName, Map<string, unknown>>()
-  store(name: StoreName) {
-    if (!this.stores.has(name)) this.stores.set(name, new Map())
-    return this.stores.get(name)!
-  }
-  async get<T>(store: StoreName, key: string) {
-    return this.store(store).get(key) as T | undefined
-  }
-  async all<T>(store: StoreName, prefix = '') {
-    return [...this.store(store)].flatMap(([key, value]) =>
-      key.startsWith(prefix) ? [value as T] : [],
-    )
-  }
-  async keys(store: StoreName) {
-    return [...this.store(store).keys()]
-  }
-  async update<T>(
-    read: { store: StoreName; key: string },
-    keysOf: StoreName[],
-    plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
-  ) {
-    const value = await this.get<T>(read.store, read.key)
-    await this.write(plan(value, ...(await Promise.all(keysOf.map((store) => this.keys(store))))))
-  }
-  async write(mutations: StorageMutation[]) {
-    for (const mutation of mutations) {
-      const store = this.store(mutation.store)
-      if (!mutation.delete) store.set(mutation.key, mutation.value)
-      else if (
-        !mutation.ifFileEquals ||
-        equalFileContent(store.get(mutation.key) as OfficeFile | undefined, mutation.ifFileEquals)
-      )
-        store.delete(mutation.key)
-    }
-  }
-}
 
 /** The text of every notice shown so far (lazy notices are read as the shell shows them). */
 const notified = () =>
@@ -210,7 +169,7 @@ beforeEach(async () => {
   workspace = await import('../src/lib/workspace.svelte')
   loaded.push(workspace)
 })
-afterEach(() => {
+afterEach(async () => {
   // A tab left open keeps its real timers (a recovery copy 3 s after the last input), and the
   // platform mock points at the next test's storage: closed, it writes nothing there.
   for (const shell of loaded.splice(0)) {
@@ -224,6 +183,8 @@ afterEach(() => {
   // a test that failed between useFakeTimers and useRealTimers must not leave them to the next
   vi.useRealTimers()
   endShellTimers()
+  // a part the shell loads after a save would load into the next test's modules, half-way
+  await vi.dynamicImportSettled()
   vi.unstubAllGlobals()
 })
 
@@ -1601,15 +1562,45 @@ it('a slow copy is followed by a pause of three times its own time, at most 20 s
   onPageClock(async ({ step }) => {
     const { state, edit } = await slowCopyTab(4000)
     edit('v1')
-    await step(8000)
+    await step(6000)
     expect(state.began).toHaveLength(1)
+    // while the copy is made
     edit('v2')
-    await step(9500)
+    await step(11_500)
     expect(state.began).toHaveLength(1)
     await step(17_000)
     expect(state.began).toHaveLength(2)
     expect(state.began[1]! - state.began[0]!).toBeGreaterThanOrEqual(16_000)
+    // when the pause ends, not at the next 15 s round
+    expect(state.began[1]! - state.began[0]!).toBeLessThanOrEqual(17_500)
     expect(text(await platform.autosave.get('report'))).toBe('v2')
+  }))
+
+it('a slow copy of a new document nobody edited is followed by no pause', () =>
+  onPageClock(async ({ step }) => {
+    const tab = workspace.createTab('audio')
+    const state = { text: '', began: [] as number[] }
+    const context = await mount(tab, async () => {
+      state.began.push(performance.now())
+      const held = state.text
+      await new Promise((done) => setTimeout(done, 7000))
+      return officeFile('sound', 'Untitled.wav', held)
+    })
+    const edit = (value: string) => {
+      state.text = value
+      context.onDirty(true)
+    }
+    await step(14_000)
+    expect(state.began).toHaveLength(1)
+    // the first edit waits only for input to rest; its copy holds something, so a pause follows
+    edit('imported')
+    await step(4000)
+    expect(state.began).toHaveLength(2)
+    await step(7000)
+    expect(text(await platform.autosave.get('sound'))).toBe('imported')
+    edit('more')
+    await step(8000)
+    expect(state.began).toHaveLength(2)
   }))
 
 it('a hidden page waits for no pause, and copies once more what was edited during a copy', () =>

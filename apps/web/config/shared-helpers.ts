@@ -183,6 +183,10 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'settings'
+  // The SVG editor's timeline is one chunk with its number field, which the onion skin's settings
+  // use too: they show in the timeline's own settings row, so the timeline is there before them.
+  if (/\/apps\/svg\/src\/components\/Timeline\/[\w-]+\.(?:svelte|ts)(?:\?|$)/.test(path))
+    return 'svg-timeline'
   // The canvas's right-click layer menu joins the Layers panel's chunk, which shows it too.
   if (
     /\/apps\/svg\/src\/components\/LayersPanel\/(?:LayersPanel|LayerContextMenu)\.svelte(?:\?|$)/.test(
@@ -326,7 +330,9 @@ export const synthPrng = /\/packages\/music-core\/src\/synth\/(?:prng|reverb)\.t
  * open with it, and the image editor fetches it right after its first open, where it put that
  * first open over its cap (100.0 KiB of 99.5, 2026-12-21).
  * What keeps the focus of a control that its own press removes (`@gladoffice/ui/keep-focus`,
- * about 0.5 KB) joins them, as the Tab wrap reads its Tab stops: the viewers open with it.
+ * about 0.5 KB) joins them, as the Tab wrap reads its Tab stops: the viewers open with it, and
+ * the image editor's layers column fetches it as it does the clipboard target (101.9 KiB of
+ * 100, 2026-12-25).
  */
 export const dialogShared =
   /\/packages\/ui\/src\/(?:modal|dialog-tab|keep-focus|in-view|user-name|clipboard-target)\.ts$/
@@ -496,14 +502,15 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * actions `renderer/numbering-dialog-actions.ts`; docs/spec/
  * docs-shared-agent.md, List numbering); and the save's serialization (`renderer/doc-bytes.ts`,
  * which the first save or recovery copy loads); and the page's own Word parser with the preview of
- * changed styles (`renderer/engine-on-use.ts`); and the reading of a paste
+ * changed styles (`renderer/engine-on-use.ts`); Replace All outside the body
+ * (`renderer/replace-elsewhere.ts`); and the reading of a paste
  * (`renderer/paste-html.ts`), which a paste before it is in waits for. ONE chunk, `docs-text`, fetched while idle
  * (shell-registry.ts, `likelyAfterOpen`), so they stay out of Docs' first open without
  * waiting for pdf-lib (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats|own-copy|paste-(?:text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats|own-copy|paste-(?:text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
@@ -628,13 +635,14 @@ export const codeDiff = /\/(?:apps\/code\/src\/DiffView\.svelte|node_modules\/@c
 
 /**
  * Audio's sound model with what it opens with (docs/spec/audio.md, Budgets): the document
- * model (`audio-core/src/model.ts`), its peaks, its resampler and the range effects, ONE
- * chunk, `peaks`, in Audio's first open. The effects and the resampler are also imported by
- * the parts loaded on use (the effect runner, speech's loudness), which otherwise cut each
- * into a chunk of its own, one request more each in the opening. None imports anything
- * outside the four at run time.
+ * model (`audio-core/src/model.ts`, with `label-moves.ts`), its peaks, its resampler and the
+ * range effects, ONE chunk, `peaks`, in Audio's first open. The effects and the resampler are
+ * also imported by the parts loaded on use (the effect runner, speech's loudness), which
+ * otherwise cut each into a chunk of its own, one request more each in the opening. None
+ * imports anything outside the five at run time.
  */
-export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resample|effects)\.ts$/
+export const audioModelParts =
+  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects)\.ts$/
 
 /**
  * A sound file's tag reader and the one writer of Info into sound files (docs/format/
@@ -646,15 +654,16 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  * src/shell-registry.ts; the static import of review r11 put Audio's first open at 873 ms of
  * its 810 ms budget); the Music editor's audio export loads the writer with its reader on
  * use, one request instead of two. A WAV's cue-point reader and writer (`wav-labels.ts`, about
- * 1 KB, used only beside them) joins it: left to Rollup it sat in the 500 KB MP3 encoder's
- * chunk, which a WAV with cue points then loaded and the offline copy lacked. Music's compressed
- * audio encoder (`apps/music/src/audio-encode.ts`, about 1 KB, out of Music's first open) joins
- * it too: every compressed export loads both, so one request instead of a chunk of its own.
+ * 1 KB, used only beside them) and the chapters' and a project's tags (`chapters.ts`,
+ * `text-tags.ts`) join it: left to Rollup the first sat in the 500 KB MP3 encoder's chunk, which
+ * a WAV with cue points then loaded and the offline copy lacked. Music's compressed audio
+ * encoder (`apps/music/src/audio-encode.ts`, about 1 KB, out of Music's first open) joins it
+ * too: every compressed export loads both, so one request instead of a chunk of its own.
  * So do the header sniffers (`sniff.ts`, about 2 KB): the writer and the decoder read them, and
  * Audio's opening held them for an MP3 save's bitrate alone.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels|sniff)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels|sniff|chapters|text-tags)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
 
 /**
  * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner

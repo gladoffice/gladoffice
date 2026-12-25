@@ -13,9 +13,13 @@ progress in `TODO.md`, never only in a chat.
   (`https://github.com/gladoffice/gladoffice`) has been public since its first push (2026-12-19).
 - **Engine packages are upstream code.** `packages/{docx-engine,pptx-engine,pptx-render,
 pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-gate}`
-  stay at these paths and as close to GenOffice as possible, so upstream fixes can be
-  cherry-picked (`git cherry-pick` from the `upstream` remote). Put GladOffice additions
-  in other packages. Each unavoidable engine edit gets a `Modified by GladOffice.` header line.
+  stay at these paths and as close to GenOffice as possible, so
+  upstream's updates merge (`UPSTREAM.md`: `node tools/upstream.mjs update <engine> <commit>`,
+  merged only with a merge commit). Put GladOffice additions in other packages, or in the engine's
+  `src/glad/` when the engine calls them. Each unavoidable engine edit gets a `Modified by GladOffice.` header line.
+  An upstream function that a GladOffice one replaces stays in upstream's file, even when nothing
+  calls it any more, so that upstream's fixes still apply cleanly; the rule to delete unused code
+  does not cover it (decision 2026-12-25).
 - **Spec first, test first.** Change or add the spec, write the failing test, then
   the code. Acceptance criteria in the specs are phrased as test names.
 - **KISS, reuse, delete.** Prefer an existing module to a new one. Delete code,

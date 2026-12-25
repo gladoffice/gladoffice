@@ -6,13 +6,12 @@ import {
   appendEndnotesBlock,
   appendFloatSpillBlock,
   pageTextEnds,
-  assignSections,
   effectiveBottomPx,
   effectiveHfRefs,
   effectiveTopPx,
-  liveSections,
   measureBlocks,
   markTableSeamSlices,
+  paperWidthPx,
   pinnedFloatPage,
   anchorBoxLift,
   applyLeadSpills,
@@ -46,6 +45,7 @@ import {
   hoistWindow,
   hoistPaperClamp,
   hoistSlotOf,
+  extendVerticalClones,
   verticalPageCss,
   leadLeakCss,
 } from './pagination-preview-model'
@@ -64,6 +64,9 @@ export function emptyPreview(sections: SectionInfo[]) {
     html: '',
     cloneKids: null as CloneChild[] | null,
     secs: sections,
+    /** the canvas's column width where its blocks carry their section's: the pages are
+     *  measured at it, so every clone must be laid out at it or its lines leave the windows */
+    flowW: null as number | null,
     commentSpots: [] as CommentSpot[],
     revSpots: [] as RevSpot[],
     fields: NO_LAYOUT_FIELDS as LayoutFields,
@@ -75,7 +78,7 @@ export function snapshotPreview(props: PreviewProps) {
     section,
     canvasTop,
     sections,
-    delSectBreaks,
+    sectionEnds,
     hfParts,
     colMode,
     hf,
@@ -119,14 +122,21 @@ export function snapshotPreview(props: PreviewProps) {
         s.settings.vAlign === 'bottom' ||
         sectionVertical(s.settings),
     )
+  const drawnWidths = new Map<Element, number>()
+  for (const el of pm.querySelectorAll(':scope > .doc-vert-block'))
+    drawnWidths.set(el, el.getBoundingClientRect().width)
   const wasMeasuring = pm.classList.contains('measuring-columns')
   if (measureNeutralize) pm.classList.add('measuring-columns')
   try {
     const origin = pm.getBoundingClientRect().top + canvasTop * factor
-    const { blocks, totalHeight, floats, sectBreaks } = measureBlocks(pm, origin, factor)
-    const live = liveSections(sections, blocks, sectBreaks, delSectBreaks)
-    state.secs = live
-    if (live.length > 0) assignSections(blocks, live)
+    const ends = sectionEnds(sections.length)
+    const { blocks, totalHeight, floats } = measureBlocks(pm, origin, factor, ends)
+    for (const b of blocks) if (b.el) b.drawnPx = drawnWidths.get(b.el)
+    if (pm.querySelector(':scope > .doc-col-block[style*="--doc-content-w"]')) {
+      const canvas = sections[0]?.settings ?? section
+      state.flowW =
+        paperWidthPx(sections, canvas) - twipsToPx(canvas.marginLeft + canvas.marginRight)
+    }
     const withEndnotes = appendEndnotesBlock(
       blocks,
       totalHeight,
@@ -135,7 +145,7 @@ export function snapshotPreview(props: PreviewProps) {
     )
     // floating boxes below the flow end still need pages to land on; bottom-
     // margin overhang stays on the page (same allowance as the canvas)
-    const lastSec = live.length > 0 ? live[live.length - 1].settings : section
+    const lastSec = sections.length > 0 ? sections[sections.length - 1].settings : section
     const flowWithFloats = appendFloatSpillBlock(
       blocks,
       withEndnotes?.totalHeight ?? totalHeight,
@@ -150,15 +160,15 @@ export function snapshotPreview(props: PreviewProps) {
     let winEndOf: (s: PageSlice, i: number) => number
     let liveGeoms: SectionGeom[] = []
     let liveHfHs: SectionHfHeights[] = []
-    if (live.length > 0) {
+    if (sections.length > 0) {
       // each section's default-variant header/footer estimated heights → body push-down (matching the canvas)
-      const refs = effectiveHfRefs(live)
-      const hfHs: SectionHfHeights[] = live.map((s, i) => {
+      const refs = effectiveHfRefs(sections)
+      const hfHs: SectionHfHeights[] = sections.map((s, i) => {
         const set = s.settings
         const w = twipsToPx(set.pageWidth - set.marginLeft - set.marginRight)
         const pick = (kind: 'header' | 'footer'): HeaderFooter | null => {
-          if (resolveHf) return resolveHf(live, i, kind, 'default').value
-          if (i === live.length - 1) return kind === 'header' ? hf.header : hf.footer
+          if (resolveHf) return resolveHf(sections, i, kind, 'default').value
+          if (i === sections.length - 1) return kind === 'header' ? hf.header : hf.footer
           const rId = refs[i]?.[kind]?.default
           const part = rId ? hfParts[rId] : undefined
           return part
@@ -166,17 +176,17 @@ export function snapshotPreview(props: PreviewProps) {
             : null
         }
         const imagesOf = (kind: 'header' | 'footer') => {
-          if (resolveHf) return resolveHf(live, i, kind, 'default').images
+          if (resolveHf) return resolveHf(sections, i, kind, 'default').images
           const rId = refs[i]?.[kind]?.default
           const fromPart = rId ? hfParts[rId]?.images : undefined
           if (fromPart?.length) return fromPart
-          return i === live.length - 1 ? hf.images?.[kind] : undefined
+          return i === sections.length - 1 ? hf.images?.[kind] : undefined
         }
         // titlePg first-page variant heights: the section's first page renders
         // these strips (hfFor), so its slice capacity must match or the taller
         // variant's push-down clips slice content off the page (prod100r4/43)
         const firstPart = (kind: 'header' | 'footer') => {
-          if (resolveHf) return resolveHf(live, i, kind, 'first').value
+          if (resolveHf) return resolveHf(sections, i, kind, 'first').value
           const rId = refs[i]?.[kind]?.first
           const part = rId ? hfParts[rId] : undefined
           return part
@@ -184,7 +194,7 @@ export function snapshotPreview(props: PreviewProps) {
             : null
         }
         const firstImagesOf = (kind: 'header' | 'footer') => {
-          if (resolveHf) return resolveHf(live, i, kind, 'first').images
+          if (resolveHf) return resolveHf(sections, i, kind, 'first').images
           const rId = refs[i]?.[kind]?.first
           return rId ? hfParts[rId]?.images : undefined
         }
@@ -199,7 +209,7 @@ export function snapshotPreview(props: PreviewProps) {
           footerPx: hfReservedHeightPx('footer', pick('footer'), w, imagesOf('footer')),
           // a single-section preview follows the live "different first page"
           // toggle (hfFor), so its first-page geometry must too
-          ...((live.length === 1 ? hf.titlePg : s.titlePg)
+          ...((sections.length === 1 ? hf.titlePg : s.titlePg)
             ? {
                 firstHeaderPx: hfReservedHeightPx(
                   'header',
@@ -218,7 +228,7 @@ export function snapshotPreview(props: PreviewProps) {
             : {}),
         }
       })
-      const geoms = sectionGeoms(live, hfHs)
+      const geoms = sectionGeoms(sections, hfHs)
       liveGeoms = geoms
       liveHfHs = hfHs
       // when the canvas column layout is inactive, measure as full-width single flow; the geometry drops column flow to match
@@ -229,7 +239,7 @@ export function snapshotPreview(props: PreviewProps) {
       winEndOf = (s, i) => {
         const g = geoms[Math.min(s.section, geoms.length - 1)]
         const cap = (firsts[i] ? g?.firstContentHeight : undefined) ?? g?.contentHeight ?? flowH
-        const vAlign = live[Math.min(s.section, live.length - 1)]?.settings.vAlign
+        const vAlign = sections[Math.min(s.section, sections.length - 1)]?.settings.vAlign
         const full = i === last && vAlign !== 'center' && vAlign !== 'bottom'
         return full ? s.start + cap : Math.min(s.end, s.start + cap)
       }
@@ -377,8 +387,8 @@ export function snapshotPreview(props: PreviewProps) {
     const hoistFirsts = sectionFirstPages(computed)
     const hoistPageTopPx = (pg: number, section: number): number => {
       const first = liveHfHs[section]?.firstHeaderPx
-      return hoistFirsts[pg] && first !== undefined && live[section]
-        ? effectiveTopPx(live[section].settings, first)
+      return hoistFirsts[pg] && first !== undefined && sections[section]
+        ? effectiveTopPx(sections[section].settings, first)
         : (liveGeoms[section]?.topPx ?? 0)
     }
     const wrapFloats = new Map<HTMLElement, FloatBox[]>()
@@ -400,7 +410,8 @@ export function snapshotPreview(props: PreviewProps) {
       if (!slot || !wfs.every((f) => hoistSlotOf(f) === slot)) continue
       const pg = pinnedFloatPage(computed, wfs[0].anchorTop)
       const slice = computed[pg]
-      if (!slice || slice.repeatHeader) continue
+      // a vertical-text page's window is the whole body height: nothing on it needs the hoist
+      if (!slice || slice.repeatHeader || liveGeoms[slice.section]?.vertical) continue
       const win = hoistWindow(slice, wfs[0].anchorTop)
       if (!win) continue
       // in a multi-column region only page-relative X boxes re-pin to the
@@ -424,7 +435,7 @@ export function snapshotPreview(props: PreviewProps) {
     applyLeadSpills(computed, blocks, liveGeoms)
     state.splitCss = rowSplitCss(splitOut.rowSplits ?? [], blocks, computed)
     state.vertCss = liveGeoms.some((g) => g.vertical)
-      ? verticalPageCss(blocks, computed, live, liveGeoms)
+      ? verticalPageCss(blocks, computed, sections, liveGeoms, floats)
       : ''
     state.leakCss = leadLeakCss(blocks, computed)
     state.slices = computed
@@ -473,11 +484,13 @@ export function snapshotPreview(props: PreviewProps) {
           html: cloneBlockHtml(el),
           vTop,
           vBottom: vTop + h,
-          mt: parseFloat(cs.marginTop) || 0,
+          mt: el.matches('.doc-vert-block:not(.doc-vert-lead)') ? 0 : parseFloat(cs.marginTop) || 0,
           mb: parseFloat(cs.marginBottom) || 0,
           zero: rect.height <= 0,
+          vertical: el.classList.contains('doc-vert-block'),
         })
       }
+      extendVerticalClones(metas)
       state.cloneKids = metas
       state.html = ''
     } else {

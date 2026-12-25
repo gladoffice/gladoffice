@@ -186,7 +186,15 @@
       if (row.expanded) setExpanded(row.el.id, false)
       else if (row.parentId) void focusRow(row.parentId)
     } else if (e.key === 'Enter') pick(row.el.id, { range: e.shiftKey, toggle: mod })
-    else handled = ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)
+    else {
+      handled = ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)
+      // the shortcuts, on the window, delete the row after this
+      if (e.key === 'Delete' || e.key === 'Backspace')
+        setTimeout(() => {
+          if (rows.length && !indexOf.has(row.el.id))
+            void focusRow(rows[Math.min(i, rows.length - 1)]!.el.id)
+        })
+    }
     if (handled) {
       // the canvas never sees them (the arrows would nudge the selection)
       e.preventDefault()
@@ -327,6 +335,7 @@
         {#if renamingId === el.id}
           <input
             type="text"
+            aria-label={labelOf(el)}
             bind:value={draft}
             {@attach (node) => node.focus()}
             onfocus={(e) => e.currentTarget.select()}

@@ -16,14 +16,9 @@
  * failure mode, and is invisible to everything else: one stream in, one
  * stream out, same bytes of content.
  */
-import { concatBytes, deflate, fromLatin1 } from '@/engine/text/pdfdoc/bytes';
-import { RawPdf, spliceValue } from '@/engine/text/pdfdoc/raw';
-import {
-  appendRevision,
-  plainObject,
-  streamObject,
-  type RevisionObject,
-} from '@/engine/text/pdfdoc/revision';
+import { concatBytes, deflate, fromLatin1 } from '../bytes';
+import { RawPdf, spliceValue } from '../raw';
+import { appendRevision, plainObject, streamObject, type RevisionObject } from '../revision';
 
 interface ConsolidateResult {
   bytes: Uint8Array;
@@ -31,8 +26,11 @@ interface ConsolidateResult {
   pages: number[];
 }
 
-export async function consolidateContents(bytes: Uint8Array): Promise<ConsolidateResult | null> {
-  const pdf = await RawPdf.parse(bytes);
+export async function consolidateContents(
+  bytes: Uint8Array,
+  read?: RawPdf | null,
+): Promise<ConsolidateResult | null> {
+  const pdf = read ?? (await RawPdf.parse(bytes));
   if (!pdf) return null;
   if (pdf.encrypted) return null;
 

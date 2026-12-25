@@ -175,10 +175,16 @@ pub const FILE_IN_USE: &str = "file-in-use: The file is in use by another progra
 /// adapter in the user's language.
 const PERMISSION_DENIED: &str = "permission-denied: ";
 
+/// The start of a save's refusal when the disk, or the user's share of it, is full: shown likewise.
+const DISK_FULL: &str = "disk-full: ";
+
 /// A failed write, by the document's own name, never its temporary file's.
 fn cannot_write(destination: &Path, error: io::Error) -> String {
-    let denied = matches!(error.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem);
-    let start = if denied { PERMISSION_DENIED } else { "" };
+    let start = match error.kind() {
+        io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem => PERMISSION_DENIED,
+        io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded => DISK_FULL,
+        _ => "",
+    };
     format!("{start}Cannot write {}: {error}", destination.display())
 }
 
@@ -321,27 +327,50 @@ impl Drop for TemporaryFile {
 /// Publish complete bytes by replacing the destination with an owned sibling.
 /// Failure before replacement leaves the previous destination untouched.
 pub fn write_atomically(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    write_with(path, false, |file| file.write_all(bytes))
+    write_with(path, false, true, |file| file.write_all(bytes))
+}
+
+/// `write_atomically` for a note that may be lost: it never waits for the disk.
+pub(crate) fn write_unsynced(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    write_with(path, false, false, |file| file.write_all(bytes))
 }
 
 /// `write_atomically` for a resolved path a grant check allowed: its folder is opened refusing
 /// links and every step works in it (desktop-file-access.md, Checked, then used).
 pub(crate) fn write_checked(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    write_with(path, true, |file| file.write_all(bytes))
+    // a folder save's staged copy only holds room: it is removed before its file is replaced
+    // (packages/platform/src/folder-writes.ts)
+    let staged = path.file_name().is_some_and(|name| name.to_string_lossy().starts_with(".gladoffice-save-"));
+    write_with(path, true, !staged, |file| file.write_all(bytes))
 }
 
-fn write_with(path: &Path, checked: bool, write: impl FnOnce(&mut File) -> io::Result<()>) -> Result<(), String> {
+fn write_with(
+    path: &Path,
+    checked: bool,
+    synced: bool,
+    write: impl FnOnce(&mut File) -> io::Result<()>,
+) -> Result<(), String> {
     let mut temporary = TemporaryFile::create(path, &NEXT_TEMPORARY, checked)?;
     #[cfg(not(unix))]
     temporary.keep_permissions(path);
-    write(
-        temporary
-            .file
-            .as_mut()
-            .expect("new temporary file has an open handle"),
-    )
-        .map_err(|error| cannot_write(path, error))?;
+    let file = temporary.file.as_mut().expect("new temporary file has an open handle");
+    write(file).and_then(|()| if synced { sync(file) } else { Ok(()) }).map_err(|error| cannot_write(path, error))?;
     temporary.replace(path)
+}
+
+/// The bytes are on the disk before the file takes its name: a file system may write the name
+/// first, and a computer switched off in between then has an empty or cut file there.
+fn sync(file: &File) -> io::Result<()> {
+    #[cfg(unix)]
+    const CANNOT: &[i32] = &[libc::EINVAL, libc::ENOSYS, libc::ENOTSUP, libc::EOPNOTSUPP, libc::ENOTTY];
+    // ERROR_INVALID_FUNCTION, ERROR_NOT_SUPPORTED, ERROR_INVALID_PARAMETER
+    #[cfg(windows)]
+    const CANNOT: &[i32] = &[1, 50, 87];
+    match file.sync_all() {
+        // a volume that knows no such request (some network shares) still takes the save
+        Err(error) if error.raw_os_error().is_some_and(|code| CANNOT.contains(&code)) => Ok(()),
+        done => done,
+    }
 }
 
 // The replacement takes the destination's permissions, so a private (0600) file
@@ -396,6 +425,55 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
+    }
+
+    /// The app killed in the middle of a save: this test runs itself again as the writer, which
+    /// the system ends at the 4,096th byte of its file.
+    #[cfg(unix)]
+    #[test]
+    fn a_save_killed_in_the_middle_leaves_the_earlier_document() {
+        const TARGET: &str = "GLADOFFICE_TEST_KILLED_SAVE";
+        if let Some(path) = std::env::var_os(TARGET) {
+            let limit = |most| libc::rlimit { rlim_cur: most, rlim_max: most };
+            // SAFETY: plain integers for this process alone; no core file is left behind
+            unsafe {
+                libc::setrlimit(libc::RLIMIT_CORE, &limit(0));
+                libc::setrlimit(libc::RLIMIT_FSIZE, &limit(4096));
+            }
+            let _ = write_atomically(Path::new(&path), &[b'n'; 100_000]);
+            return;
+        }
+        let scratch = Scratch::new();
+        let path = scratch.path("document.txt");
+        std::fs::write(&path, b"original").unwrap();
+        let ended = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "atomic_save::tests::a_save_killed_in_the_middle_leaves_the_earlier_document"])
+            .env(TARGET, &path)
+            .output()
+            .unwrap();
+        assert_eq!(std::os::unix::process::ExitStatusExt::signal(&ended.status), Some(libc::SIGXFSZ));
+        assert_eq!(std::fs::read(&path).unwrap(), b"original");
+        let cut = scratch.entries().into_iter().find(|name| name.ends_with(".tmp")).unwrap();
+        assert_eq!(std::fs::metadata(scratch.path(&cut)).unwrap().len(), 4096);
+    }
+
+    /// Bytes that did not reach the disk never take the document's place: the handle put in
+    /// here cannot be synced (EBADF), as a disk that fails.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_save_is_on_the_disk_before_it_takes_the_documents_place() {
+        use std::os::unix::fs::OpenOptionsExt;
+        let scratch = Scratch::new();
+        let path = scratch.path("document.txt");
+        std::fs::write(&path, b"original").unwrap();
+        let refused = write_with(&path, false, true, |file| {
+            file.write_all(b"new")?;
+            *file = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_PATH).open(&path)?;
+            Ok(())
+        });
+        assert!(refused.is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), b"original");
+        assert_eq!(scratch.entries(), ["document.txt"]);
     }
 
     #[test]
@@ -595,7 +673,7 @@ mod tests {
         std::fs::write(&path, b"original").unwrap();
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
         let mut seen = None;
-        write_with(&path, false, |file| {
+        write_with(&path, false, true, |file| {
             seen = Some(file.metadata()?.permissions().mode() & 0o777);
             file.write_all(b"saved")
         })
@@ -637,7 +715,7 @@ mod tests {
             std::fs::rename(&folder, root.join(moved)).unwrap();
             std::os::unix::fs::symlink(&outside, &folder).unwrap();
         };
-        write_with(&folder.join("a.txt"), true, |file| {
+        write_with(&folder.join("a.txt"), true, true, |file| {
             swap("moved");
             file.write_all(b"saved")
         })
@@ -648,7 +726,7 @@ mod tests {
         // a write that fails after the swap removes its temporary file from the folder it opened
         std::fs::remove_file(&folder).unwrap();
         std::fs::create_dir(&folder).unwrap();
-        let error = write_with(&folder.join("a.txt"), true, |_| {
+        let error = write_with(&folder.join("a.txt"), true, true, |_| {
             swap("moved-again");
             Err(io::Error::other("injected"))
         })
@@ -662,6 +740,14 @@ mod tests {
         // and a checked save refuses a folder that is a link when it starts
         assert!(write_checked(&folder.join("b.txt"), b"x").is_err());
         assert!(!outside.join("b.txt").exists());
+    }
+
+    #[test]
+    fn a_full_disk_refuses_the_save_with_its_own_code() {
+        for kind in [io::ErrorKind::StorageFull, io::ErrorKind::QuotaExceeded] {
+            let error = cannot_write(Path::new("report.txt"), kind.into());
+            assert!(error.starts_with("disk-full: Cannot write report.txt"), "{error}");
+        }
     }
 
     /// a rename needs only the folder's leave, so a read-only file would be replaced in silence
@@ -792,7 +878,7 @@ mod tests {
         let scratch = Scratch::new();
         let path = scratch.path("document.txt");
         std::fs::write(&path, b"original").unwrap();
-        let error = write_with(&path, false, |file| {
+        let error = write_with(&path, false, true, |file| {
             file.write_all(b"partial")?;
             Err(io::Error::other("injected disk write failure"))
         })

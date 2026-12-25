@@ -68,6 +68,7 @@ const EXAMPLES: { [K in Op]: Example<K> } = {
   protect_sheet: { protected: true },
   set_filter: { range: 'A1:C5' },
   clear_filter: { sheetId: 'total' },
+  reapply_filter: { sheetId: 'total' },
   set_filter_criteria: { sheetId: 'total', column: 'A', values: ['a'] },
   add_conditional_format: {
     range: 'C2:C5',

@@ -151,6 +151,8 @@ export interface EditorContext {
    * tab shows that kind's tile (docs/spec/shell.md, Kind colours).
    */
   onDocKind?(kind: NonNullable<DesignBlank['kind']>): void
+  /** `EditorHandle.saveFormats` changed with the document (docs/spec/shell.md, Save as type). */
+  onSaveFormats?(formats: SaveFormat[]): void
   /**
    * Whether the document makes sound in the page now, reported when it changes: the
    * shell's tab shows a speaker (docs/spec/shell.md, Tabs › Playing). With `detail`, the
@@ -621,12 +623,13 @@ export interface EditorHandle {
    * `settings` are a dialog export's options (Batch convert; conversions.md 10.7): the
    * editor takes what fits its format and its defaults (`exportSettingsFor`) for the rest.
    * `notices`: what the caller should know about the file (a workbook's formulas still
-   * calculating when its PDF was laid out).
+   * calculating when its PDF was laid out). `pictureTexts`: the texts of a PDF that are in its
+   * page pictures only, where search does not find them.
    */
   exportAs?(
     format: string,
     options?: AgentCallOptions & { settings?: ExportSettings },
-  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[] }>
+  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[]; pictureTexts?: string[] }>
 }
 
 export interface OpenOptions {
@@ -725,6 +728,8 @@ export interface Platform {
       id: string,
       options?: { ask?: boolean; disk?: boolean; quick?: boolean; signal?: AbortSignal },
     ): Promise<OfficeFile | undefined>
+    /** Whether `get` gave this stored copy because the file itself could not be read. */
+    isUnreadCopy?(file: OfficeFile): boolean
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`
      * knows it (a git folder's history; docs/spec/git-folder.md). Whether it has one.
@@ -746,6 +751,8 @@ export interface Platform {
      * unsaved work, none that may be the only copy (docs/spec/shell.md, Recent files).
      */
     limitCopies?(bytes: number, inUse: ReadonlySet<string>): Promise<void>
+    /** Remove what an older app's tab left of large files it removed (docs/spec/quality.md). */
+    sweep?(): Promise<void>
     /** Drop files from the recent list, with the copies and handles kept for them. */
     forget(ids: string[]): Promise<void>
     /** How the save of `id` went; read once: the result, a full copy of the bytes, is dropped */
@@ -968,4 +975,6 @@ export interface PlatformStorage {
     keysOf: StoreName[],
     plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
   ): Promise<void>
+  /** Remove the parts of values that a tab from before parts removed or stored whole. */
+  sweep?(): Promise<void>
 }

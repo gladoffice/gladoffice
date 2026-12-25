@@ -318,8 +318,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Контуры обрезки, маски, фильтры и другая сохранённая разметка SVG не попадают в PDF.',
-  'export.pdf.textFont':
-    'Текст со шрифтами {fonts} рисуется шрифтом Helvetica; символы, которых в нём нет, пропускаются.',
+  'export.pdf.textFont': 'Текст со шрифтами {fonts} рисуется шрифтом Helvetica.',
+  'export.pdf.leftOut': 'Символы, которых нет в Helvetica, пропускаются: {characters}',
   'export.pdf.pictures': 'Изображения, кроме PNG и JPEG, не попадают в PDF.',
   'export.pdf.stopOpacity': 'Точки градиента с прозрачностью рисуются в PDF непрозрачными.',
   'export.png.outputSize': '{width}×{height} px',
@@ -555,6 +555,8 @@ export default {
   'io.svg.cssStripped':
     'Части таблицы стилей, загружаемые извне файла, например связанный шрифт, удалены.',
   'io.svg.scriptStripped': 'Скрипты и обработчики событий удалены из импортированной разметки.',
+  'io.svg.outsideStripped':
+    'Части рисунка, загружаемые извне файла, например изображение, указанное в стиле, удалены.',
   'io.svg.nestedTooDeep':
     'Этот рисунок нельзя открыть: вложенность групп в нём превышает {levels} уровней. Разгруппируйте некоторые из них в приложении, в котором он был создан.',
   'io.svg.linkedPictures':

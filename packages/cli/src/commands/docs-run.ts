@@ -7,16 +7,18 @@ import {
   applyDocOps,
   type DocOpsOutcome,
   blockRangeHtml,
+  changesLeft,
   closeDocument,
   describeDocument,
   headerFooterState,
   listComments,
-  listFields,
+  headerFooterFields,
   listNotes,
   listTableStyles,
   listRevisions,
   listStyles,
   openDocument,
+  readFields,
   saveDocument,
 } from '../formats/docx'
 import { previewChars } from '../preview'
@@ -102,7 +104,7 @@ async function read(
   const path = resolveInput(file, ctx, 'docx')
   const input = await docsInput(path, password)
   const { docx } = input
-  const doc = await openDocument(docx)
+  const doc = await openDocument(docx, 'read')
   try {
     const count = doc.editor.state.doc.childCount
     const range = parseRange(flagString(args, 'range'), count)
@@ -120,11 +122,18 @@ async function read(
       detail.html = blockRangeHtml(doc, s, e)
     }
     if (flagBool(args, 'comments')) detail.comments = listComments(doc)
-    if (flagBool(args, 'revisions')) detail.revisions = listRevisions(doc)
+    if (flagBool(args, 'revisions')) {
+      detail.revisions = listRevisions(doc)
+      const left = changesLeft(doc)
+      if (left.length) detail.revisions_elsewhere = left
+    }
     if (flagBool(args, 'styles')) detail.styles = listStyles(doc)
     if (flagBool(args, 'header-footer')) detail.headerFooter = headerFooterState(doc)
     if (flagBool(args, 'sections')) detail.sections = listSections(doc)
-    if (flagBool(args, 'fields')) detail.fields = listFields(doc)
+    if (flagBool(args, 'fields')) {
+      detail.fields = readFields(doc)
+      detail.headerFooterFields = headerFooterFields(docx)
+    }
     if (flagBool(args, 'notes')) detail.notes = listNotes(doc)
     // each family with its embedding status, and the stored setting (font-embedding.md, 6)
     detail.fonts = await fontsField(docx, 'docx')
@@ -156,6 +165,7 @@ async function check(
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, DOCS_CHECKS)
   const doc = await openDocument(
     gladdoc ? gladdocDocx(gladdoc, path) : (await officePackage(path, password, 'docx')).plain,
+    'read',
   )
   try {
     return checkResult(path, [...own, ...checkDocument(doc)], DOCS_CHECKS)
@@ -208,6 +218,7 @@ async function apply(
         mode: 'best-effort',
         baseDir: source === 'stdin' ? undefined : dirname(source),
         ...(trackAuthor ? { trackAuthor } : {}),
+        author: flagString(args, 'author')?.trim() || undefined,
       })
     } catch (err) {
       throw err instanceof CliError ? failedBatch(err, ops.length) : err

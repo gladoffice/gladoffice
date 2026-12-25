@@ -31,12 +31,12 @@ import type { FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
 import {
-  hfVariantsFromParsed,
   type DocState,
   type HfVariantKey,
   type HfVariantsState,
   type PendingNumbering,
 } from './doc-state'
+import { hfDocStrips } from '@gladoffice/docs-core/editor/hf-sections'
 import { docStyleCss } from './doc-style-css'
 import type { CompareEntry } from '@gladoffice/docs-core/editor/compare'
 import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/convert'
@@ -78,8 +78,11 @@ export {
 } from './file-export'
 export type { PdfExportKind, DocsExportFormat } from './file-export'
 
-/** Receives the rendered PDF instead of the shell's export (Export Pages as Images). */
-export type PdfTake = (pdf: Uint8Array) => void
+/**
+ * Receives the rendered PDF instead of the shell's export (Export Pages as Images), with the
+ * texts that are in its page pictures only.
+ */
+export type PdfTake = (pdf: Uint8Array, pictureTexts: string[]) => void
 /**
  * Receives an export instead of the shell's export (the workspace control's export,
  * docs/spec/agent-rpc.md): true once it took the file.
@@ -118,6 +121,9 @@ export interface FileActionContext {
   /** a PDF or page-image export of the user's runs (docs/spec/docs-pdf-export.md, Progress) */
   setExportBusy?: (busy: boolean) => void
   setDoc: StateSetter<DocState | null>
+  /** which of `doc.sources` the document goes on from */
+  source: number
+  setSource: (index: number) => void
   setAiPanelKey: StateSetter<number>
   setDocCss: (css: string) => void
   /** true while a phased open streams the document tail (editor stays read-only) */
@@ -134,12 +140,10 @@ export interface FileActionContext {
   sectionDirty: boolean
   sections: SectionInfo[]
   sectionsDirty: number[]
-  trailingStartType: SectionInfo['startType'] | null
   setSection: (value: SectionSettings | null) => void
   setSections: (value: SectionInfo[]) => void
   setSectionDirty: (dirty: boolean) => void
   setSectionsDirty: (value: number[]) => void
-  setTrailingStartType: (value: SectionInfo['startType'] | null) => void
   pageColor: string | null
   pageColorDirty: boolean
   setPageColor: (value: string | null) => void
@@ -292,7 +296,7 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
     ctx.setHeaderDirty(false)
     ctx.setFooter(null)
     ctx.setFooterDirty(false)
-    ctx.setHfVariants(hfVariantsFromParsed(parsed))
+    ctx.setHfVariants(hfDocStrips(parsed).variants)
     ctx.setHfVariantsDirty([])
     resetCrossDocEditState(ctx)
     ctx.setShowComments(false)

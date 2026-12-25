@@ -17,10 +17,13 @@ export const DATE_1904_OFFSET = 1462
 const CURRENCY_LCID_TAG = /\[\$([^\]-]+)-[^\]]*\]/g
 const EMPTY_CURRENCY_TAG = /\[\$\]/g
 
+/// The commas between a digit and the decimal point (`#,.#`), outside quotes.
+const COMMAS_BEFORE_POINT = /([0#?])(,+)(\.[0#?]*)(?=(?:[^"]*"[^"]*")*[^"]*$)/g
+
 /// Excel accepts `[$]` (no symbol, no locale) as a token that prints nothing; numfmt rejects
-/// the pattern and returns its `######` error text.
+/// the pattern and returns its `######` error text. It scales by a comma only after the last digit.
 export function dropEmptyCurrency(pattern: string): string {
-  return pattern.replace(EMPTY_CURRENCY_TAG, '')
+  return pattern.replace(EMPTY_CURRENCY_TAG, '').replace(COMMAS_BEFORE_POINT, '$1$3$2')
 }
 
 const patternTypeCache = new Map<string, string>()

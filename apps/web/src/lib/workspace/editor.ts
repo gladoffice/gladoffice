@@ -86,8 +86,6 @@ function receive(tab: Tab, data: EditorToShell): void {
     // an editor that already said its file cannot open keeps its failure panel
     if (typeof tab.failure === 'string') return
     tab.mounted = true
-    // from here on a part that does not arrive can be asked for again (config/whole-imports.ts)
-    Object.assign(globalThis, { gladofficeEditing: true })
     // a slow editor that loads after all leaves no failure panel behind
     tab.failure = undefined
     void armFirstRecovery(tab)
@@ -678,6 +676,7 @@ export async function mountInPage(
       onSaveAsFirst: () => receiveMounted({ type: 'save-as-first' }),
       onSigned: () => receiveMounted({ type: 'signed' }),
       onOpenedAsCopy: () => receiveMounted({ type: 'opened-as-copy' }),
+      onSaveFormats: (formats) => receiveMounted({ type: 'save-formats', formats }),
       onNewerFormat: (newer) => receiveMounted({ type: 'newer-format', newer }),
       onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),
       request: (command) => receiveMounted({ type: 'command', command }),

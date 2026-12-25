@@ -316,8 +316,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'クリッピングパス、マスク、フィルター、その他の保持されたSVGマークアップはPDFに含まれません。',
-  'export.pdf.textFont':
-    '{fonts}のテキストはHelveticaで描画され、Helveticaにない文字は省略されます。',
+  'export.pdf.textFont': '{fonts}のテキストはHelveticaで描画されます。',
+  'export.pdf.leftOut': 'Helveticaにない文字は省略されます：{characters}',
   'export.pdf.pictures': 'PNGとJPEG以外の画像はPDFに含まれません。',
   'export.pdf.stopOpacity': 'グラデーションの分岐点の透明度は、PDFでは不透明として描画されます。',
   'export.png.outputSize': '{width}×{height} px',
@@ -549,6 +549,8 @@ export default {
     'スタイルシートのうち、リンクされたフォントなど、ファイルの外部から読み込む部分を削除しました。',
   'io.svg.scriptStripped':
     'インポートしたマークアップからスクリプトとイベントハンドラーを削除しました。',
+  'io.svg.outsideStripped':
+    '描画のうち、スタイルで指定された画像など、ファイルの外部から読み込む部分を削除しました。',
   'io.svg.nestedTooDeep':
     'この図は開けません。グループの入れ子が{levels}階層を超えています。作成に使ったアプリで一部のグループを解除してください。',
   'io.svg.linkedPictures':

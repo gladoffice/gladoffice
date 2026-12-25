@@ -57,10 +57,11 @@ import {
   NOTE_MUTATIONS,
 } from './app-constants'
 import { movedFormat } from './format-rules'
+import { sheetFilterOn } from './univer-sync/grid-filters'
 import { installFormulaMoves } from './formula-moves'
 import { gridMoveOf, type GridMove } from './grid-moves'
 import { movedRule } from './moved-file-state'
-import type { UniverRuntime } from './univer-state'
+import { nameFilter, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 
 /** The parameters of the mutations that only follow rows or columns: Undo and Redo run the
  *  same objects again. */
@@ -237,13 +238,17 @@ export const TABLE_ON_TABLE = 'sheets-table-ui.tableRangeWithOtherTableError'
 
 /** Whether a dragged block would lay a table over another or the sheet's filter, which no file can
  *  hold; one that already stands there, as a filter does in its table, may. */
-export function laysTableOnTable({ univer, univerAPI }: UniverRuntime, info: ICommandInfo) {
-  const workbook = univerAPI.getActiveWorkbook()!
-  const injector = univer.__getInjector()
+export function laysTableOnTable(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState | null,
+  info: ICommandInfo,
+) {
+  const workbook = runtime.univerAPI.getActiveWorkbook()!
+  const injector = runtime.univer.__getInjector()
   const known = gridMoveOf(info, undefined, injector)
   const places = moveTables(injector, workbook.getId(), known)
   if (!known?.op || known.op.kind === 'remove-sheet' || places.length === 0) return false
-  const was = workbook.getSheetBySheetId(known.sheetId)?.getFilter()?.getRange().getRange()
+  const was = state && sheetFilterOn(runtime, state, known.sheetId)?.range
   if (was) places.push({ was, area: shiftCellArea(was, [known.op])!, redos: [], undos: [] })
   return places.some((a, at) =>
     places.slice(at + 1).some((b) => areasOverlap(a.area, b.area) && !areasOverlap(a.was, b.was)),
@@ -252,7 +257,11 @@ export function laysTableOnTable({ univer, univerAPI }: UniverRuntime, info: ICo
 
 /** A cut block pasted that would do so is refused as the drag is: Univer pastes it as a move, but
  *  runs no command for it. On another sheet the table stays behind. */
-export function refuseTablePaste(runtime: UniverRuntime, setMessage: (text: string) => void): void {
+export function refuseTablePaste(
+  runtime: UniverRuntime,
+  state: { readonly current: LazyWorkbookState | null },
+  setMessage: (text: string) => void,
+): void {
   const injector = runtime.univer.__getInjector()
   type Place = { subUnitId: string }
   const clipboard = injector.get(ISheetClipboardService) as unknown as {
@@ -268,7 +277,7 @@ export function refuseTablePaste(runtime: UniverRuntime, setMessage: (text: stri
     if (source?.copyType === 'CUT' && source.subUnitId === target.subUnitId) {
       const [fromRange, toRange] = [source.range, target.pastedRange].map(discreteRangeToRange)
       const params = { subUnitId: source.subUnitId, fromRange, toRange }
-      if (laysTableOnTable(runtime, { id: MOVE_RANGE_COMMAND, params })) {
+      if (laysTableOnTable(runtime, state.current, { id: MOVE_RANGE_COMMAND, params })) {
         setMessage(injector.get(LocaleService).t(TABLE_ON_TABLE))
         return false
       }
@@ -398,9 +407,12 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     }
     // a filter after a drag is an edit of it: other rows may be hidden
     const dragged = moves.some(({ kind }) => kind === 'block')
-    for (const mutation of Object.values(all).flat())
+    for (const mutation of Object.values(all).flat()) {
+      // named now: the command itself may select cells that have another filter
+      if (FILTER_MUTATIONS.has(mutation.id)) nameFilter(mutation.params)
       if (isMark(mutation) && !(dragged && FILTER_MUTATIONS.has(mutation.id)))
         followers.add(mutation.params as object)
+    }
     return all
   }
 

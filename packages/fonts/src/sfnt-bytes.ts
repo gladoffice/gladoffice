@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Subsetter } from '@gladoffice/pdf-text/subset'
+import { fetchLive } from '@gladoffice/platform/fetch-live'
 import { deviceFaceFile } from './device-faces'
 import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 import { facesForWeight, familyFaces, inRange } from './loader'
@@ -53,7 +54,7 @@ export const subset: Subsetter = {
 
 async function fetchBytes(url: string): Promise<Uint8Array | null> {
   try {
-    const res = await fetch(url)
+    const res = await fetchLive(url)
     return res.ok ? new Uint8Array(await res.arrayBuffer()) : null
   } catch {
     return null
@@ -76,6 +77,12 @@ export function sliceText(
     while (at >= 0 && !covers[at]!(char.codePointAt(0)!)) at--
     if (at >= 0) textOf.set(faces[at]!, (textOf.get(faces[at]!) ?? '') + char)
   }
+  // a joiner shapes the letters beside it, so every other file that draws some of the text
+  // needs it too
+  for (const joiner of new Set(text.match(/[\u200c\u200d]/g)))
+    for (const [face, chars] of textOf)
+      if (!chars.includes(joiner) && covers[faces.indexOf(face)]!(joiner.codePointAt(0)!))
+        textOf.set(face, chars + joiner)
   return textOf
 }
 

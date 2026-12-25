@@ -72,6 +72,12 @@
     ),
   )
 
+  /** back from a narrow window's right edge (shell.md, Menus stay in the window) */
+  function keepInWindow(node: HTMLElement) {
+    const over = node.getBoundingClientRect().right + 8 - innerWidth
+    if (over > 0) node.style.left = `${-over}px`
+  }
+
   function keydown(event: KeyboardEvent) {
     if (event.key !== 'Escape') return
     event.preventDefault()
@@ -104,6 +110,7 @@
   aria-label={c.t('soundEffects')}
   tabindex="-1"
   bind:this={root}
+  {@attach keepInWindow}
   onkeydown={keydown}
 >
   <ul class="au-sounds">

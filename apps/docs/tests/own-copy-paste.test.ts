@@ -910,6 +910,27 @@ describe('copy and paste inside one document', () => {
     )
   })
 
+  it('Docs a bound paragraph cut and pasted into a table cell keeps its control and binding', async () => {
+    for (const place of ['c1', 'Around']) {
+      const cell = TABLE.replace(
+        run('c2'),
+        `${run('c2')}</w:p>${control(77, para(run('Around')))}<w:p>`,
+      )
+      const controller = await open(cell + WHOLE + para(run('mid')), { title: 'Plan' })
+      const { editor } = controller
+      selectNode(editor, 2)
+      const held = take(editor, 'cut')
+      selectText(editor, place, place.length)
+      act(() => editor.commands.splitBlock())
+      paste(editor, held)
+      const { xml } = await saved(controller)
+      expect([controlIds(xml).sort(), bound(xml)], place).toEqual([['76', '77'], 1])
+      expect(xml.slice(xml.indexOf('<w:tbl>'), xml.indexOf('</w:tbl>'))).toContain(
+        '<w:dataBinding ',
+      )
+    }
+  })
+
   it('Docs a bound control cut, undone and pasted, or pasted twice, has one binding', async () => {
     for (const undone of [true, false]) {
       const controller = await titled()

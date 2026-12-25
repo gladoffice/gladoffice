@@ -277,6 +277,8 @@ export default {
   lossArtboardsMoved:
     'Memangkas, memutar, membalik, atau mengubah ukuran gambar akan menghapus artboard.',
   lossGuides: 'garis panduan',
+  lossGuidesMoved:
+    'Memangkas, memutar, membalik, atau mengubah ukuran gambar akan menghapus garis panduan.',
   lossChannels: 'saluran alfa',
   lossPaths: 'path tersimpan',
   lossComps: 'komposisi lapisan',
@@ -284,6 +286,8 @@ export default {
   lossMotion: 'video dari foto bergerak',
   lossUndrawn:
     'Gambar ditampilkan tanpa hal berikut, tetapi menyimpan sebagai PSD mempertahankannya: {items}.',
+  lossTextSettings:
+    'Teks ini kehilangan pengaturan Photoshop yang tidak ada di editor ini, seperti jarak antarhuruf, jarak antarbaris, dan perataan. Urungkan akan mengembalikannya.',
   lossHdr:
     'Penyimpanan tidak menyertakan peta gain HDR, sehingga foto tampak kurang terang di layar HDR.',
   restoredFlat:

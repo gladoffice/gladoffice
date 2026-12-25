@@ -10,6 +10,7 @@ import { localPrefs } from '@gladoffice/platform/local-pref'
 import { ownPageRunner } from '@gladoffice/office-convert/page-runner'
 // the package formats a folder save asks, each loaded on its first save (docs/spec/gladdoc.md)
 import './package-formats'
+import { setFolderWork } from '@gladoffice/platform/package-formats'
 import '@gladoffice/ui/tokens.css'
 // the UI fonts with the page, not in the tokens' chunk that every editor's first open counts
 // (docs/spec/shell.md, One UI font); editor.html loads them in editor-runtime.ts
@@ -92,6 +93,7 @@ if (new URLSearchParams(location.search).has('quickbar')) void loadQuickBar()
 else {
   // the shared converter runner, owned by the shell before any editor iframe imports the converter
   ownPageRunner()
+  setFolderWork(() => import('./folder-work').then(({ folderWork }) => folderWork))
   // before anything awaits: Chromium offers its install prompt once, early
   watchInstall()
   startErrorReports(
@@ -117,11 +119,11 @@ else {
         .then(() => import('./lib/page-bridge.svelte'))
         .then((bridge) => bridge.loadWindowBridge()),
     )
+  // The shell never waits for browser storage: another window may be writing a very large recovery
+  // copy, which holds up every read of it.
+  const aiMoved = platform.keychain ? undefined : migrateStoredAiConfiguration(platform.settings)
   // Strings load before anything renders; English needs no extra request.
-  const [language] = await Promise.all([
-    setLanguage(deepLink.lang ?? resolveLanguage()),
-    platform.keychain ? undefined : migrateStoredAiConfiguration(platform.settings),
-  ])
+  const language = await setLanguage(deepLink.lang ?? resolveLanguage())
   // The address is read only now, in the task that mounts the shell (whose hashchange listener
   // follows every later change): one changed while the strings loaded had no listener and was
   // lost, the shell opening the address it had left (shell.md, Session recovery).
@@ -292,17 +294,19 @@ else {
   window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)
 
   // Loaded after first paint: the shell bundle never carries the AI client.
-  void import('@gladoffice/ai-web/settings')
+  void Promise.all([import('@gladoffice/ai-web/settings'), aiMoved])
     .then(
-      ({
-        gateProvider,
-        getConfiguration,
-        modelReadsPictures,
-        noEndpoint,
-        onConfigurationChange,
-        rereadStored,
-        usableConfiguration,
-      }) => {
+      ([
+        {
+          gateProvider,
+          getConfiguration,
+          modelReadsPictures,
+          noEndpoint,
+          onConfigurationChange,
+          rereadStored,
+          usableConfiguration,
+        },
+      ]) => {
         // an outside session still finishing its last call keeps the provider closed too
         // (docs/spec/ai.md, One AI at a time)
         gateAppAi(gateProvider)

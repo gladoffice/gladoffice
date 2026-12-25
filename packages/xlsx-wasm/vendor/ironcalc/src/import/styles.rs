@@ -10,7 +10,7 @@ use roxmltree::Node;
 
 use crate::error::XlsxError;
 
-use super::util::{get_attribute, get_bool, get_bool_false, get_color, get_number};
+use super::util::{get_bool, get_bool_false, get_color, get_number};
 
 fn get_border(node: Node, name: &str) -> Result<Option<BorderItem>, XlsxError> {
     let style;
@@ -70,7 +70,7 @@ pub(super) fn load_styles<R: Read + std::io::Seek>(
         .filter(|n| n.has_tag_name("numFmts"))
         .collect::<Vec<Node>>();
     if num_fmts_nodes.len() == 1 {
-        for num_fmt in num_fmts_nodes[0].children() {
+        for num_fmt in num_fmts_nodes[0].children().filter(|n| n.is_element()) {
             let num_fmt_id = get_number(num_fmt, "numFmtId");
             let format_code = num_fmt.attribute("formatCode").unwrap_or("").to_string();
             num_fmts.push(NumFmt {
@@ -85,7 +85,7 @@ pub(super) fn load_styles<R: Read + std::io::Seek>(
         .children()
         .filter(|n| n.has_tag_name("fonts"))
         .collect::<Vec<Node>>()[0];
-    for font in font_nodes.children() {
+    for font in font_nodes.children().filter(|n| n.is_element()) {
         let mut sz = 11;
         let mut name = "Calibri".to_string();
         // NOTE: In Excel you can have simple underline or double underline
@@ -166,7 +166,7 @@ pub(super) fn load_styles<R: Read + std::io::Seek>(
         .children()
         .filter(|n| n.has_tag_name("fills"))
         .collect::<Vec<Node>>()[0];
-    for fill in fill_nodes.children() {
+    for fill in fill_nodes.children().filter(|n| n.is_element()) {
         let pattern_fill = fill
             .children()
             .filter(|n| n.has_tag_name("patternFill"))
@@ -215,7 +215,7 @@ pub(super) fn load_styles<R: Read + std::io::Seek>(
         .children()
         .filter(|n| n.has_tag_name("borders"))
         .collect::<Vec<Node>>()[0];
-    for border in border_nodes.children() {
+    for border in border_nodes.children().filter(|n| n.is_element()) {
         let diagonal_up = get_bool_false(border, "diagonal_up");
         let diagonal_down = get_bool_false(border, "diagonal_down");
         let left = get_border(border, "left")?;
@@ -239,7 +239,7 @@ pub(super) fn load_styles<R: Read + std::io::Seek>(
         .children()
         .filter(|n| n.has_tag_name("cellStyleXfs"))
         .collect::<Vec<Node>>()[0];
-    for xfs in cell_style_xfs_nodes.children() {
+    for xfs in cell_style_xfs_nodes.children().filter(|n| n.is_element()) {
         let num_fmt_id = get_number(xfs, "numFmtId");
         let font_id = get_number(xfs, "fontId");
         let fill_id = get_number(xfs, "fillId");
@@ -271,8 +271,8 @@ pub(super) fn load_styles<R: Read + std::io::Seek>(
         .children()
         .filter(|n| n.has_tag_name("cellStyles"))
         .collect::<Vec<Node>>()[0];
-    for cell_style in cell_style_nodes.children() {
-        let name = get_attribute(&cell_style, "name")?.to_string();
+    for cell_style in cell_style_nodes.children().filter(|n| n.is_element()) {
+        let name = cell_style.attribute("name").unwrap_or("").to_string();
         let xf_id = get_number(cell_style, "xfId");
         let builtin_id = get_number(cell_style, "builtinId");
         style_names.insert(xf_id, name.clone());

@@ -5,9 +5,15 @@
  * do it (docs/spec/editors/pdf.md, PDFium off the page thread).
  */
 import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
-import { preserveShadings } from '../text/pdfdoc/passes/preserveShadings';
 import { closeXrefGaps, linkInfo } from '../pdfium/xref';
-import { get, readCanonicalPdf, rewriteCanonicalPdf, set, type Value } from './compact';
+import {
+  get,
+  readCanonicalPdf,
+  resolveValue,
+  rewriteCanonicalPdf,
+  set,
+  type Value,
+} from './compact';
 import { withCopiedFields } from './form-copy';
 import { separateCopiedFields } from './form-duplicate';
 import { removeFields } from './form-remove';
@@ -28,8 +34,12 @@ export interface RawSave {
   removed?: ReadonlySet<number> | null;
   /** To copy fields from: what a save would take out stays in. */
   copying?: boolean;
+  /** The file had its objects in object streams, which PDFium never writes: they go into some again. */
+  packed?: boolean;
   /** Take `/NeedAppearances` out. */
   keepAppearances?: boolean;
+  /** The file had no form when it was opened, and has one now. */
+  newForm?: boolean;
   /** The first entry of the Info in name order. */
   infoKey?: string;
   /** What each bookmark had before it moved, by its place, depth first. */
@@ -42,13 +52,11 @@ export interface RawSave {
   sources?: { raw: RawSave; pages: [number, number][] }[];
   tooltips?: ReadonlyMap<number, string>;
   passwords?: string[];
-  /** Edit mode: the file as opened, and the pages drawn anew, which may have lost their gradients. */
-  shadings?: { opened: Uint8Array; pages: number[] };
 }
 
-/** Where the value of a set `/NeedAppearances` is, as PDFium writes it from `start` on, or -1. */
+/** Where the value of a set `/NeedAppearances` is, as PDFium or `withSpaces` writes it from `start` on, or -1. */
 export function needAppearances(bytes: Uint8Array, start: number): number {
-  const found = /\/NeedAppearances (?=true[/>])/.exec(toLatin1(bytes.subarray(start)));
+  const found = /\/NeedAppearances (?=true ?[/>])/.exec(toLatin1(bytes.subarray(start)));
   return found ? start + found.index + found[0].length : -1;
 }
 
@@ -73,6 +81,7 @@ export function finishSave(raw: RawSave): Uint8Array {
   bytes = linkInfo(bytes, () => raw.infoKey);
   // a rewrite would break the signatures an appended revision keeps
   if (raw.appendedAt !== undefined) return exact(bytes);
+  if (raw.newForm) bytes = withFields(bytes);
   if (raw.outline) bytes = finishOutline(bytes, raw.outline);
   if (raw.labels) bytes = withLabels(bytes, raw.labels, raw.passwords ?? []);
   if (copiedFields?.size) bytes = separateCopiedFields(bytes, copiedFields);
@@ -88,7 +97,13 @@ export function finishSave(raw: RawSave): Uint8Array {
       })),
     );
   if (!raw.copying || removed)
-    bytes = withoutDeleted(bytes, scrub, () => readCanonicalPdf(raw.readable!), removed);
+    bytes = withoutDeleted(
+      bytes,
+      scrub,
+      () => readCanonicalPdf(raw.readable!),
+      removed,
+      raw.packed && !tooltips?.size,
+    );
   if (tooltips?.size) bytes = withTooltips(bytes, tooltips, raw);
   return raw.copying ? bytes : exact(closeXrefGaps(bytes));
 }
@@ -97,24 +112,26 @@ export function finishSave(raw: RawSave): Uint8Array {
 const exact = (bytes: Uint8Array) =>
   bytes.length === bytes.buffer.byteLength ? bytes : bytes.slice();
 
-/** `finishSave`, and in edit mode the gradients PDFium leaves out of a page it draws anew. */
-export async function finishEdit(raw: RawSave): Promise<Uint8Array> {
-  const bytes = finishSave(raw);
-  if (!raw.shadings) return bytes;
-  try {
-    const { opened, pages } = raw.shadings;
-    return (await preserveShadings(bytes, opened, { pages })) ?? bytes;
-  } catch {
-    return bytes; // still a correct save
-  }
+/**
+ * PDFium makes a form dictionary for the font of a text box, without the /Fields that ISO 32000
+ * requires, and other readers report the file as damaged.
+ */
+function withFields(bytes: Uint8Array): Uint8Array {
+  return rewriteCanonicalPdf(bytes, {
+    mutate: (pdf) => {
+      const form = resolveValue(pdf, get(resolveValue(pdf, get(pdf.trailer, 'Root'))!, 'AcroForm'));
+      if (form && !get(form, 'Fields')) set(form, 'Fields', { kind: 'array', items: [] });
+    },
+  });
 }
 
 function withTooltips(
   bytes: Uint8Array,
   tooltips: ReadonlyMap<number, string>,
-  { passwords = [], removed }: RawSave,
+  { passwords = [], removed, packed }: RawSave,
 ): Uint8Array {
   return rewriteCanonicalPdf(bytes, {
+    packed,
     mutate: (pdf) => {
       const encrypt = stringEncryptor(pdf, passwords);
       const numbers = new Set(pdf.numbers);

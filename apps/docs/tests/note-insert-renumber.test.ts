@@ -2,8 +2,11 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { nextNoteId, type NoteInfo } from '@gladoffice/docx-engine'
+import { nextNoteId, parseDocx, type NoteInfo } from '@gladoffice/docx-engine'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { notesPart } from './helpers/notes'
 import { deleteNote, submitNote, type ReviewContext } from '../src/renderer/review-actions'
 
 /** the in-text reference marks of one kind, in document order */
@@ -116,6 +119,108 @@ describe('inserting a note above the existing ones', () => {
 
     expect(marks(editor, 'endnote')).toEqual([{ id: '9', num: 1 }])
     expect(marks(editor, 'footnote').map((m) => m.num)).toEqual([1, 2])
+    editor.destroy()
+  })
+})
+
+const ref = (id: number) => `<w:r><w:footnoteReference w:id="${id}"/></w:r>`
+const para = (text: string, rest = '', pPr = '') =>
+  `<w:p>${pPr}<w:r><w:t>${text}</w:t></w:r>${rest}</w:p>`
+const RESTART = '<w:footnotePr><w:numRestart w:val="eachSect"/></w:footnotePr>'
+const BREAK = `<w:pPr><w:sectPr>${RESTART}<w:pgSz w:w="11906" w:h="16838"/></w:sectPr></w:pPr>`
+
+async function openBody(bodyXml: string, sectPrExtra = ''): Promise<Editor> {
+  const file = await parseDocx(
+    await buildDocx({
+      bodyXml,
+      sectPrExtra,
+      ...notesPart('footnote', [1, 2, 3, 4, 5]),
+    }),
+  )
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+  })
+  editor.storage.noteNumbers.file = file
+  const content = blocksToPmDoc(file.blocks) as never
+  editor.chain().setMeta('addToHistory', false).setContent(content).run()
+  return editor
+}
+const nums = (editor: Editor) => marks(editor, 'footnote').map(({ id, num }) => [id, num])
+const markPos = (editor: Editor, id: string) => {
+  let at = -1
+  editor.state.doc.descendants((node, pos) => {
+    if (node.type.name === 'docNoteRef' && node.attrs.id === id) at = pos
+  })
+  return at
+}
+const takeOut = (editor: Editor, id: string) => {
+  const at = markPos(editor, id)
+  editor.view.dispatch(editor.state.tr.delete(at, at + 1))
+}
+
+describe('the numbers after a mark comes or goes', () => {
+  it('a mark deleted by hand moves the later ones up, and one Undo puts all back', async () => {
+    const editor = await openBody(para('a', ref(1)) + para('b', ref(2)) + para('c', ref(3)))
+    takeOut(editor, '2')
+    expect(nums(editor)).toEqual([
+      ['1', 1],
+      ['3', 2],
+    ])
+    editor.commands.undo()
+    expect(nums(editor)).toEqual([
+      ['1', 1],
+      ['2', 2],
+      ['3', 3],
+    ])
+    editor.destroy()
+  })
+
+  it('a new note keeps the start number and the restart of each section', async () => {
+    const editor = await openBody(
+      para('a', ref(1)) + para('b', ref(2), BREAK) + para('c', ref(3)) + para('d', ref(4)),
+      '<w:footnotePr><w:numStart w:val="5"/><w:numRestart w:val="eachSect"/></w:footnotePr>',
+    )
+    expect(nums(editor).map(([, num]) => num)).toEqual([1, 2, 5, 6])
+    const { ctx } = makeCtx(
+      editor,
+      [1, 2, 3, 4, 5].map((id) => ({ id: String(id), text: '' })),
+    )
+    editor.commands.setTextSelection(1)
+    submitNote(ctx, 'first')
+    expect(nums(editor).map(([, num]) => num)).toEqual([1, 2, 3, 5, 6])
+    takeOut(editor, '3')
+    expect(nums(editor).map(([, num]) => num)).toEqual([1, 2, 3, 5])
+    editor.destroy()
+  })
+
+  it('a note marked in a block that is drawn as read is counted', async () => {
+    const nested = `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr>${para('in', ref(2))}</w:tc></w:tr></w:tbl>`
+    const outer = `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>${nested}<w:p/></w:tc></w:tr></w:tbl>`
+    const editor = await openBody(para('a', ref(1)) + outer + para('b', ref(3)) + para('c', ref(4)))
+    expect(nums(editor)).toEqual([
+      ['1', 1],
+      ['3', 3],
+      ['4', 4],
+    ])
+    takeOut(editor, '3')
+    expect(nums(editor)).toEqual([
+      ['1', 1],
+      ['4', 3],
+    ])
+    editor.destroy()
+  })
+
+  it('typing leaves the numbers as read', async () => {
+    const editor = await openBody(para('a', ref(1)) + para('b', ref(2)))
+    editor.commands.insertContentAt(1, 'x')
+    const before = editor.state
+    editor.view.dispatch(editor.state.tr.insertText('y', 1))
+    expect(before.doc.childCount).toBe(editor.state.doc.childCount)
+    expect(nums(editor)).toEqual([
+      ['1', 1],
+      ['2', 2],
+    ])
     editor.destroy()
   })
 })

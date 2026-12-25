@@ -810,6 +810,7 @@
         "@gladoffice/agent-core": "*",
         "@gladoffice/math-latex": "*",
         "@gladoffice/ooxml-repair": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",

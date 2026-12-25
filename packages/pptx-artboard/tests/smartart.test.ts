@@ -102,6 +102,40 @@ describe('SmartArt', () => {
     expect(paragraphMarkers(again.paragraphs!)).toEqual(['', '•', '•'])
   })
 
+  it.each([
+    ['grouped with another shape', false],
+    ['cut and pasted on another slide', true],
+  ])('SmartArt %s is loose shapes, and the save says so', async (_name, pasted) => {
+    const bytes = new Uint8Array(
+      readFileSync(resolve(import.meta.dirname, '../../../fixtures/slides/06-smartart.pptx')),
+    )
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    const [first, page] = [doc.pages[0]!, doc.pages[1]!]
+    const at = page.elements.findIndex((el) => el.type === 'group')
+    const [diagram] = page.elements.splice(at, 1) as [GroupElement]
+    if (pasted) {
+      const again = structuredClone(diagram)
+      const rename = (el: GroupElement['children'][number]) => {
+        el.id += '-2'
+        if (el.type === 'group') el.children.forEach(rename)
+      }
+      rename(again)
+      first.elements.push({ ...again, x: again.x + 20 })
+    } else
+      page.elements.push({
+        ...diagram,
+        id: 'both',
+        x: 0,
+        y: 0,
+        width: doc.width,
+        height: doc.height,
+        children: [diagram, ...page.elements.splice(0, 1)],
+      })
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    expect(exportLosses(saved.notice).lost).toEqual([{ slide: pasted ? 1 : 2, kind: 'smartart' }])
+  })
+
   it('inserted SmartArt round-trips through PowerPoint as its shapes and text', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'SmartArt' })
     doc.pages = SMARTART_LAYOUTS.map(({ id }) => {

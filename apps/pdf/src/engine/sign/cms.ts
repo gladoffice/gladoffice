@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Detached CMS/PKCS#7 signatures (node-forge). */
 import forge from 'node-forge';
-import type { DigitalId } from './pkcs12';
+import type { RsaDigitalId } from './pkcs12';
 import { fromBinary, toBinary } from './pkcs12';
 
 /**
@@ -10,7 +10,7 @@ import { fromBinary, toBinary } from './pkcs12';
  */
 export function signDetached(
   data: Uint8Array,
-  id: DigitalId,
+  id: RsaDigitalId,
   signingTime = new Date(),
 ): Uint8Array {
   const p7 = forge.pkcs7.createSignedData();

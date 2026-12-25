@@ -68,7 +68,7 @@ describe('buildStandaloneHtml', () => {
     const root = mount(
       '<h2 data-style="Heading2">Head</h2>' +
         '<p data-style="Quote">Said</p><p data-style="Zitat">Gesagt</p>' +
-        '<p data-style="HTMLPreformatted">let a = 1</p>' +
+        '<p data-style="HTMLPreformatted">let a = 1</p><p data-style="SourceCode">  b()</p>' +
         '<p data-style="Caption">Figure 1</p><p data-style="Title">Doc</p>' +
         '<p>A <span data-style="HTMLCode">x()</span> <span data-style="Emphasis">e</span> ' +
         '<span data-style="Strong">s</span> <span data-style="BookTitle">Book</span> ' +
@@ -77,11 +77,12 @@ describe('buildStandaloneHtml', () => {
     const styles = new Map([
       ['Zitat', { styleId: 'Zitat', name: 'Quote', type: 'paragraph' as const }],
       ['Custom', { styleId: 'Custom', name: 'Custom', type: 'paragraph' as const }],
+      ['SourceCode', { styleId: 'SourceCode', name: 'Source Code', type: 'paragraph' as const }],
     ])
     const out = buildStandaloneHtml(root, { title: 'T', styles })
     expect(out).toMatch(/<h2[^>]*>Head<\/h2>/)
     expect(out).toContain('<blockquote>Said</blockquote><blockquote>Gesagt</blockquote>')
-    expect(out).toContain('<pre><code>let a = 1</code></pre>')
+    expect(out).toContain('<pre><code>let a = 1</code></pre><pre><code>  b()</code></pre>')
     expect(out).toContain('<p class="caption">Figure 1</p><p class="title">Doc</p>')
     expect(out).toContain(
       '<p>A <code>x()</code> <em>e</em> <strong>s</strong> <cite>Book</cite> <span>c</span></p>',
@@ -206,6 +207,13 @@ describe('buildStandaloneHtml', () => {
         '<span class="ProseMirror-widget doc-field-result">12</span></p>',
     )
     expect(buildStandaloneHtml(root, { title: 'T' })).toMatch(/Page <span[^>]*>12<\/span><\/p>/)
+  })
+
+  it('a numbered heading, drawn as a list item, is a heading element', () => {
+    const root = mount(
+      '<div class="doc-li" data-marker="1" role="heading" aria-level="1">Intro</div><div class="doc-li" data-marker="1.">Item</div>',
+    )
+    expect(buildBookHtml(root, {})).toMatch(/^<h1[^>]*>Intro<\/h1><div[^>]*>Item<\/div>$/)
   })
 
   it('a book keeps relative sizes and leaves face, line height and width to the reader', () => {

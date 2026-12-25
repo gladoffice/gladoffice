@@ -7,6 +7,7 @@ export default {
   previousMonth: 'Bulan sebelumnya',
   nextMonth: 'Bulan seterusnya',
   noEvents: 'Tiada acara',
+  todosLeftOut: 'Tugasan dalam fail ini, yang tidak dipaparkan atau dieksport: {count}',
   noContacts: 'Tiada kenalan',
   untitled: '(tanpa tajuk)',
   allDay: 'Sepanjang hari',

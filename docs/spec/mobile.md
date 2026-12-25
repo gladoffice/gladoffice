@@ -161,7 +161,33 @@ Android the shell saves and exports through the system's document picker instead
   picked it), in mode `wt` (truncate; `w` where a provider has no `wt`), and hands the
   file descriptor to Rust, which writes the bytes and closes it. A document is rewritten
   in place, not replaced atomically: a provider offers no rename. Save then writes to the
-  same document; Save As and a new file ask again.
+  same document; Save As and a new file ask again. A write for want of room is refused with
+  `disk-full:`, as in the desktop app (`a full device refuses the save with its own code`,
+  `documents.rs`; `a save to a full phone says so`, `packages/platform/tests/desktop-ai.test.ts`).
+- **A save that is cut.** Emptied, then written, a document would stay cut if the app were
+  killed or the phone switched off in between. So the shell first keeps the new bytes and the
+  document's address in one file in `no_backup/saves` of the app's private storage (Android never
+  puts that folder in a backup), synced, then writes the document, then removes the file
+  (`save`, `documents.rs`). At the next start, behind the page, it looks at each file left there
+  (`finish_saves`) and reads its document. The user sees nothing of it: the document is whole
+  again, and the tab with unsaved work comes back as after any crash.
+  - _Cut_: a strict beginning of the new bytes, empty included, as they are written in order into
+    the emptied document: written again. Any other document is whole, or another program's work
+    since: it is left alone and the copy goes. Two things this rule does not tell: a cut document
+    that another program shortened further or emptied before the next start is finished all the
+    same, and one that a power cut left with zeros in it is not.
+  - _Full device_: the copy needs as much room as the document for the moment of the save. Without
+    it the save is refused with `disk-full:` before the document is touched. A document that
+    fills up its own storage (a full card) is cut, and the save is refused as before: the user
+    knows, the tab stays unsaved, and the copy goes.
+  - _Moved, deleted or away_ (a card taken out): nothing is written anywhere else; the copy
+    waits up to 30 days, then goes.
+  - _No longer granted_: the copy goes at once. So with a provider that gives no lasting
+    permission the document stays cut after a restart; the unsaved tab is what is left.
+  - _Two saves_: the app has one window. One save or one finishing writes at a time, and a save
+    made while a cut document is looked at wins. The plugin opens documents off Android's main
+    thread, as a cloud provider may download one first; no save waits for that look.
+  - iOS has no save yet. The desktop app never writes in place (desktop-atomic-save.md).
 - **Name.** A name the user changed to another extension is refused by the platform's
   extension check before anything is written; the empty document the picker made stays.
 
@@ -335,6 +361,13 @@ Rust (`cargo test` in `apps/mobile/src-tauri`, when mobile is scheduled):
 `the_android_plugin_refusals_read_as_fixed_text`,
 `the_document_plugin_refusals_read_as_fixed_text`,
 `a_picked_document_is_written_whole_through_its_descriptor`,
+`a_save_killed_in_the_middle_is_finished_at_the_next_start` (Linux: the test ends a second process
+in the middle of its write),
+`only_a_document_the_save_left_cut_is_finished`,
+`a_save_made_while_a_cut_one_is_looked_at_wins`,
+`a_save_the_user_was_told_failed_is_not_finished_later`,
+`a_cut_save_waits_for_a_document_that_is_away_and_is_dropped_for_one_no_longer_granted`,
+`a_save_that_cannot_be_kept_first_leaves_the_document_as_it_was`,
 `the_mobile_app_claims_no_file_types_it_cannot_open_yet`,
 `only_a_debug_build_reaches_the_local_test_sites_over_http`.
 

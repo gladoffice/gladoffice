@@ -7,9 +7,9 @@
  * ReviewContext built fresh per call so state never goes stale.
  */
 import type { Editor } from '@tiptap/core'
-import { TextSelection } from '@tiptap/pm/state'
+import { TextSelection, type Transaction } from '@tiptap/pm/state'
 import { nextNoteId, type CommentInfo, type NoteInfo } from '@gladoffice/docx-engine'
-import { wordNow } from '@gladoffice/platform/wall-time'
+import { wordTimes } from '@gladoffice/platform/wall-time'
 import { currentDocGeneration } from './file-actions'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { parseDocxOffThread } from './parse-off-thread'
@@ -33,15 +33,16 @@ import {
 } from '@gladoffice/docs-core/editor/compare'
 import { pendingCommentPluginKey } from '@gladoffice/docs-core/editor/extensions'
 import type { InkAnnotation } from '@gladoffice/docs-core/editor/ink'
-import { renumber } from '@gladoffice/docs-core/ai/note-ops'
+import { besideSelection } from '@gladoffice/docs-core/editor/place'
 import {
   TRACK_IGNORE,
-  acceptAllRevisions,
+  applyRevisions,
+  collectRevisions,
   acceptCurrentRevision,
-  rejectAllRevisions,
   rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
-import { keepsChanges } from '@gladoffice/docs-core/editor/unsettled-changes'
+import { holdsElsewhere } from '@gladoffice/docs-core/editor/settle-elsewhere'
+import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void
@@ -102,6 +103,8 @@ export interface ReviewContext {
   pickComparisonFile(): Promise<ComparisonFile | null>
   editor: Editor | null
   doc: DocState | null
+  /** settles the changes the editor does not list (settle-elsewhere.ts) */
+  settledElsewhere?: (mode: 'accept' | 'reject') => Promise<Transaction | undefined>
   dirtyRef: { current: boolean }
   setStatus: (status: string) => void
   notePrompt: NotePrompt | null
@@ -142,22 +145,14 @@ export function submitNote(ctx: ReviewContext, text: string): void {
     ctx.editor
       .chain()
       .focus()
-      .insertContent({
-        type: 'docNoteRef',
-        attrs: { kind, id: newId, num: list.length + 1 },
-      } as never)
+      .command(besideSelection)
+      .insertContent({ type: 'docNoteRef', attrs: { kind, id: newId } })
       .run()
-    // the mark lands at the caret, which can be above marks that are already
-    // in the body, so the `num` it was given is only the append order: rewrite
-    // every mark of this kind in document order before anything reads it
-    const tr = ctx.editor.state.tr
-    renumber(tr, kind)
-    if (tr.docChanged) ctx.editor.view.dispatch(tr)
   }
   ctx.setNotesDirty(true)
 }
 
-/** delete a note, remove its in-text marker, renumber the remaining markers */
+/** delete a note and its in-text marker */
 export function deleteNote(ctx: ReviewContext, kind: 'footnote' | 'endnote', id: string): void {
   const list = kind === 'footnote' ? ctx.footnotes : ctx.endnotes
   const next = list.filter((n) => n.id !== id)
@@ -174,10 +169,6 @@ export function deleteNote(ctx: ReviewContext, kind: 'footnote' | 'endnote', id:
     }
   })
   for (const { pos, size } of removals.reverse()) tr.delete(pos, pos + size)
-  // number the survivors by where they sit in the body, the order submitNote
-  // uses; the list order is not the document order once a note has been
-  // inserted above one that was already there
-  renumber(tr, kind)
   if (tr.docChanged) editor.view.dispatch(tr)
 }
 
@@ -225,8 +216,8 @@ export function submitNewComment(ctx: ReviewContext, text: string): void {
     ctx.setCommentComposing(false)
     return
   }
-  const now = wordNow()
-  ctx.setComments((prev) => [...prev, { id, author: 'User', date: now, text }])
+  const times = wordTimes()
+  ctx.setComments((prev) => [...prev, { id, author: 'User', ...times, text }])
   ctx.setCommentsDirty(true)
   ctx.setCommentComposing(false)
   ctx.dirtyRef.current = true
@@ -244,10 +235,10 @@ export function addCommentAt(
   if (!ctx.editor) return null
   const id = nextCommentId(ctx.comments)
   if (!addCommentToRange(ctx.editor, range.from, range.to, id)) return null
-  const now = wordNow()
+  const times = wordTimes()
   ctx.setComments((prev) => [
     ...prev,
-    { id, author, date: now, text, ...(initials ? { initials } : {}) },
+    { id, author, ...times, text, ...(initials ? { initials } : {}) },
   ])
   ctx.setCommentsDirty(true)
   ctx.dirtyRef.current = true
@@ -268,8 +259,8 @@ export function replyToComment(
     ctx.setStatus(t('appCommentAnchorGone'))
     return false
   }
-  const now = wordNow()
-  ctx.setComments((prev) => [...prev, { id, author, date: now, text, parentId }])
+  const times = wordTimes()
+  ctx.setComments((prev) => [...prev, { id, author, ...times, text, parentId }])
   ctx.setCommentsDirty(true)
   ctx.dirtyRef.current = true
   ctx.setStatus(t('appCommentReplied'))
@@ -368,17 +359,27 @@ export function handleRevision(
 ): void {
   if (!ctx.editor) return
   if (all) {
-    if (action === 'accept') acceptAllRevisions(ctx.editor)
-    else rejectAllRevisions(ctx.editor)
-    const all = action === 'accept' ? 'appAllRevisionsAccepted' : 'appAllRevisionsRejected'
-    const left = keepsChanges(ctx.editor.state.doc, ctx.doc?.parsed.blocks ?? [])
-    ctx.setStatus(t(left ? 'appRevisionsLeft' : all))
+    const { editor } = ctx
+    const generation = currentDocGeneration(editor)
+    const settle = (tr?: Transaction) => {
+      if (editor.isDestroyed || currentDocGeneration(editor) !== generation) return
+      applyRevisions(editor, collectRevisions((tr ?? editor.state).doc), action, true, tr)
+      const all = action === 'accept' ? 'appAllRevisionsAccepted' : 'appAllRevisionsRejected'
+      const left = ctx.doc && placesLeft(editor.state.doc, ctx.doc.parsed).length
+      ctx.setStatus(t(left ? 'appRevisionsLeft' : all))
+      ctx.dirtyRef.current = true
+    }
+    if (ctx.settledElsewhere && ctx.doc && holdsElsewhere(ctx.doc.parsed))
+      ctx
+        .settledElsewhere(action)
+        .then(settle, (error: Error) => ctx.setStatus(t('appOpenFailed', { error: error.message })))
+    else settle()
   } else {
     const ok =
       action === 'accept' ? acceptCurrentRevision(ctx.editor) : rejectCurrentRevision(ctx.editor)
     if (!ok) ctx.setStatus(t('appNoRevisionsToHandle'))
+    ctx.dirtyRef.current = true
   }
-  ctx.dirtyRef.current = true
 }
 
 // ---- Draw: overlay annotations ----

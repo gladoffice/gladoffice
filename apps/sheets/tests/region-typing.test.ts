@@ -216,7 +216,10 @@ it('Data From Text/CSV reads by the Region', () => {
     ],
   ])
   expect(csvImportValues('9.3.2016\n', csv, true)?.[0]?.[0]).toMatchObject({ v: 40976 })
-  // a grouped number stays General, as an opened CSV's does
+  // a grouped number keeps its groups, or stays General where its format would hide decimals
+  expect(csvImportValues('1.234,5\n', csv, false)).toEqual([
+    [{ v: 1234.5, t: NUMBER, s: { n: { pattern: '#,##0.00' } } }],
+  ])
   expect(csvImportValues('1.234,5678\n', csv, false)).toEqual([[{ v: 1234.5678, t: NUMBER }]])
   // a decimal comma does not split a single column
   expect(csvImportValues('1,5\n2,25\n', csv, false)).toEqual([
@@ -242,9 +245,9 @@ it('Data From Text/CSV reads by the Region', () => {
   // codes and long numbers stay text in every region: the grid would make them numbers
   expect(csvImportValues(`1.5,1,5,9.3.2016,02134,${id}\n`, csv, false)).toEqual([
     [
-      { v: 1.5 },
-      { v: 1 },
-      { v: 5 },
+      { v: 1.5, t: NUMBER },
+      { v: 1, t: NUMBER },
+      { v: 5, t: NUMBER },
       { v: '9.3.2016', t: STRING },
       { v: '02134', t: STRING },
       { v: id, t: STRING },
@@ -254,7 +257,7 @@ it('Data From Text/CSV reads by the Region', () => {
 
 it('From Text/CSV reads a number with a space beside it, and no TRUE', () => {
   expect(csvImportValues('a, 12,TRUE\n', csv, false)?.[0]?.slice(1)).toEqual([
-    { v: 12 },
+    { v: 12, t: NUMBER },
     { v: 'TRUE', t: CellValueType.STRING },
   ])
 })
@@ -269,7 +272,10 @@ it('From Text/CSV parses a semicolon file once', () => {
       { v: 'a', t: CellValueType.STRING },
       { v: 'b', t: CellValueType.STRING },
     ],
-    [{ v: 1 }, { v: 2 }],
+    [
+      { v: 1, t: NUMBER },
+      { v: 2, t: NUMBER },
+    ],
   ])
   expect(parseCsvAuto).toHaveBeenCalledOnce()
   expect(parseCsv).not.toHaveBeenCalled()

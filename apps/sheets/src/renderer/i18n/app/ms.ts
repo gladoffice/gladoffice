@@ -328,7 +328,7 @@ export const ms = {
   appDuplicateScopedNames:
     'Helaian ini mempunyai nama tertakrif berskop helaian — penduaan belum disokong.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'Menduakan helaian memerlukan mod muat penuh — buku kerja ini terlalu besar dan distrim sebahagian.',
   appMoveRowsColsUnsaved:
     'Pengalihan keseluruhan lajur belum boleh disimpan ke buku kerja yang diimport — pengalihan keseluruhan baris sudah disokong.',
   appNoWorkbookOpen: 'Tiada buku kerja dibuka.',

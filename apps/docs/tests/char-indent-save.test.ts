@@ -80,6 +80,22 @@ describe('character-unit indents: saving an indent edit', () => {
     expect(parsed.blocks[1].format).toMatchObject({ align: 'justify', indentFirstLine: 480 })
   })
 
+  it('Backspace takes the indent away for good', async () => {
+    const { editor, parsed } = await openEditor()
+    editor.storage.listNumbering.styles = parsed.styles
+    editor.commands.setTextSelection(1)
+    const key = new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true })
+    editor.view.someProp('handleKeyDown', (handle) => handle(editor.view, key))
+    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    expect(plan.changedCount).toBe(1)
+    const reparsed = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
+    // the style's indent is in characters, so the bare cancel is the whole of it
+    expect(reparsed.internal.documentXml).toContain('<w:pPr><w:ind w:firstLineChars="0"/></w:pPr>')
+    expect(own(reparsed.blocks[0])).toEqual({})
+    expect(reparsed.blocks[0].format?.effective?.indent.firstLine).toBe(0)
+    expect(own(reparsed.blocks[1]).indentFirstLine).toBe(480)
+  })
+
   it('a new first-line indent is saved with the cancel and survives a reload', async () => {
     const { editor, parsed } = await openEditor()
     await setFirstLine(editor, 720)

@@ -15,7 +15,7 @@ import {
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { setFloatingWrap } from '@gladoffice/docs-core/editor/floating-z-order'
+import { bringToFront, setFloatingWrap } from '@gladoffice/docs-core/editor/floating-z-order'
 import { rasterPictureAttrs } from '@gladoffice/docs-core/editor/image-actions'
 import { setPicturePlace } from '@gladoffice/docs-core/editor/picture-place'
 import { setPictureAttrs } from '@gladoffice/docs-core/editor/run-picture'
@@ -239,6 +239,28 @@ describe('the frame of a picture block', () => {
     drag(editor, { left: COLUMN, dx: 40, dy: 10 })
     expect(picture(editor).attrs).toMatchObject({ imageRelH: null, imageRelV: null })
     expect(await savedAnchor(editor, parsed)).toEqual({ h: ['column', 40], v: ['paragraph', 70] })
+  })
+
+  const kept: [string, (ed: Editor) => void][] = [
+    ['its Position gallery place pressed again', (ed) => setPicturePlace(ed, 'left', 'top')],
+    ['another text wrap', (ed) => setFloatingWrap(ed, 'tight-left')],
+    ['Bring to Front', bringToFront],
+  ]
+  it.each(kept)('a picture aligned in the margin stays there through %s', async (_, press) => {
+    const align = (value: string) => `relativeFrom="margin"><wp:align>${value}</wp:align>`
+    const { editor, parsed } = await open(
+      anchored(align('left'), align('top'), '<wp:wrapSquare wrapText="left"/>'),
+    )
+    editor.view.dispatch(
+      editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, picture(editor).pos)),
+    )
+    const before = picture(editor).attrs.imageWrap
+    press(editor)
+    expect(picture(editor).attrs.imageWrap).not.toBe(before)
+    expect(await savedAnchor(editor, parsed)).toEqual({
+      h: ['margin', 'left'],
+      v: ['margin', 'top'],
+    })
   })
 
   // turned a quarter, a box of 100 × 60 is drawn 60 × 100 about the same centre

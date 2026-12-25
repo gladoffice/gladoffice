@@ -313,7 +313,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'נתיבי חיתוך, מסכות, מסננים וקוד סימון אחר של SVG שנשמר אינם נכללים ב-PDF.',
-  'export.pdf.textFont': 'טקסט ב-{fonts} מצויר בגופן Helvetica; תווים שחסרים בו מושמטים.',
+  'export.pdf.textFont': 'טקסט ב-{fonts} מצויר בגופן Helvetica.',
+  'export.pdf.leftOut': 'תווים שחסרים ב-Helvetica מושמטים: {characters}',
   'export.pdf.pictures': 'תמונות שאינן PNG או JPEG אינן נכללות ב-PDF.',
   'export.pdf.stopOpacity': 'שקיפות עצירות מעבר הצבעים מצוירת כאטומה ב-PDF.',
   'export.png.outputSize': '{width}×{height} px',
@@ -537,6 +538,7 @@ export default {
   'io.svg.cssUnsupported': 'כללי CSS שאינם נתמכים נשמרו כגיליון סגנונות: {selectors}.',
   'io.svg.cssStripped': 'חלקים בגיליון הסגנונות שנטענים מחוץ לקובץ, כגון גופן מקושר, הוסרו.',
   'io.svg.scriptStripped': 'סקריפטים ומטפלי אירועים הוסרו מהסימון המיובא.',
+  'io.svg.outsideStripped': 'חלקים בשרטוט שנטענים מחוץ לקובץ, כגון תמונה שצוינה בסגנון, הוסרו.',
   'io.svg.nestedTooDeep':
     'לא ניתן לפתוח את השרטוט הזה: הקבוצות בו מקוננות ביותר מ-{levels} רמות. יש לבטל את הקיבוץ של חלק מהן ביישום שבו הוא נוצר.',
   'io.svg.linkedPictures':

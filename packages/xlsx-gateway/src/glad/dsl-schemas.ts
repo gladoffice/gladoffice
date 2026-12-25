@@ -229,6 +229,16 @@ export const protectSheetSchema = theirProtection
   .extend({ allow: theirProtection.shape.allow.unwrap().strict().optional() })
   .strict()
 
+const filteredTableSchema = z.string().min(1).max(255).optional()
+export const clearFilterSchema = upstreams('clear_filter').extend({
+  tableName: filteredTableSchema,
+})
+export const reapplyFilterSchema = z.object({
+  op: z.literal('reapply_filter'),
+  sheetId: z.string().min(1),
+  tableName: filteredTableSchema,
+})
+
 // Column criteria on an existing auto-filter: rows whose cell text is in `values` stay
 // visible (values: null clears the column's criteria), or the rows that meet one or two
 // Advanced Filter `conditions` (docs/spec/sheets-agent.md, Filter by condition).
@@ -236,6 +246,7 @@ export const setFilterCriteriaSchema = z
   .object({
     op: z.literal('set_filter_criteria'),
     sheetId: z.string().min(1),
+    tableName: filteredTableSchema,
     column: columnLabelSchema,
     values: z.array(z.string().max(32_767)).min(1).max(1000).nullable().optional(),
     conditions: z

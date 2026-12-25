@@ -313,6 +313,32 @@ describe('music single chord notes in entry', () => {
     const semitone = moveChordNote(doc, 'melody', at, 67, { semitones: -3 })
     expect(semitone && 'ops' in semitone && semitone.chordNote).toBe(61)
   })
+
+  it('a new value, a tie and a step keep the letter a note is written on', () => {
+    const flats = score()
+    flats.global.key = 'Bb major'
+    const doc = run(flats, {
+      ops: [{ op: 'setBarNotes', section: 'a', bar: 1, notes: 'F#4/4 G4/4 D4+F#4/4 r/4' }],
+    })
+    const names = (edit: EditResult) =>
+      [1, 2].flatMap((bar) =>
+        melody(run(doc, edit), bar).flatMap((e) => (e.pitch === null ? [] : [e.spelled])),
+      )
+    const sharp = ['F#4']
+    for (const base of [8, 2] as const)
+      expect(names(setValue(doc, 'melody', at(1, 1), { base }))[0]).toEqual(sharp)
+    // over the bar line, tied
+    expect(names(setValue(doc, 'melody', at(1, 3), { base: 1 }))).toEqual([
+      ...[sharp, undefined, sharp, sharp],
+    ])
+    const all = [1, 2, 3].map((note) => at(1, note))
+    expect(names(setValues(doc, 'melody', all, { base: 8 }))).toEqual([sharp, undefined, sharp])
+    expect(names(toggleTie(doc, 'melody', at(1, 3)))).toEqual([sharp, undefined, sharp, sharp])
+    expect(names(movePitch(doc, 'melody', at(1, 1), 1))[0]).toEqual(['G#4'])
+    const up = moveChordNote(doc, 'melody', at(1, 3), 66, { steps: 1 })
+    expect(up && 'ops' in up && up.chordNote).toBe(68)
+    expect(names(up)[2]).toEqual(['G#4'])
+  })
 })
 
 describe('a click or tap at a rest (owner decision #8)', () => {

@@ -129,6 +129,7 @@
     {#key `c${info.name}${info.contents}`}
       <textarea
         class="contents-input"
+        aria-label={t('comments.contents')}
         defaultValue={info.contents}
         data-testid="prop-contents"
         onblur={(e) =>

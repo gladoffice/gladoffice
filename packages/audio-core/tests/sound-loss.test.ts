@@ -2,9 +2,13 @@
 // What a save of another program's sound file keeps and what it names (docs/format/gladaudio.md,
 // One save rule): the chunks of a WAV, its channel layout, an M4A's tags.
 import { describe, expect, it } from 'vitest'
+import { chapterFrames, chapterLabels, id3Frame } from '../src/chapters'
 import { encodeFlacFile } from '../src/flac'
+import { AudioDoc } from '../src/model'
+import { applyAudioOps } from '../src/ops'
 import { muxM4a } from '../src/encoders/mp4-mux'
 import { planSave, soundEncoding, writeSoundInfo } from '../src/sound-write'
+import { commentItem, withTags } from '../src/tags'
 import { readSoundTags, soundInfo, tagLoss } from '../src/tags-file'
 import { readWav, writeWav } from '../src/wav'
 import { readWavLabels, withWavLabels } from '../src/wav-labels'
@@ -140,33 +144,153 @@ describe('a WAV of another program', () => {
     expect(soundInfo(plain)).toEqual({ meta: {} })
   })
 
-  it('an edit that moves the sound names the loops, time and beats that stayed where they were, once', () => {
+  it('an edit that moves the sound leaves out its loops, names them, and names the beats that stayed where they were', () => {
     const source = grown(
       wav,
       chunk('smpl', enc('l')),
       chunk('acid', enc('a')),
       chunk('inst', enc('i')),
     )
-    const from = { channelCount: 1, sampleRate: 48000, tracks: [] }
+    const from = { channelCount: 1, sampleRate: 48000, moved: false }
     const cut = writeWav([Float32Array.of(0.1, 0.2)], 48000)
-    // into the file itself too: the loops are carried, so the save is not refused
+    // into the file itself too: the save is not refused
     const out = writeSoundInfo(cut, {}, { toSource: true, source, from })
-    expect(out.dropped).toEqual(['new places for its smpl, acid chunks'])
-    expect(chunksOf(out.bytes).smpl).toEqual(enc('l'))
+    expect(out.dropped).toEqual(['smpl', 'new places for its acid chunks'])
+    expect(chunksOf(out.bytes).smpl).toBeUndefined()
+    expect(chunksOf(out.bytes).acid).toEqual(enc('a'))
     // at another depth the length is the same
     const deep = writeWav(channels(1), 48000, 24)
     expect(writeSoundInfo(deep, {}, { toSource: false, source, from }).dropped).toEqual([])
-    // two halves in each other's place: as long as before
-    const half = { source: channels(1), length: 2 }
-    const clips = [
-      { ...half, offset: 2, at: 0 },
-      { ...half, offset: 0, at: 2 },
-    ]
-    const track = { id: 't1', name: '', clips, volume: 1, mute: false, solo: false }
-    const swapped = { ...from, tracks: [track] }
-    expect(writeSoundInfo(wav, {}, { toSource: true, source, from: swapped }).dropped).toHaveLength(
-      1,
-    )
+  })
+
+  it('an edit that moves the sound and leaves it as long leaves out its loops too, until it is undone or saved', async () => {
+    const RATE = 8000
+    const source = grown(wav, chunk('smpl', enc('l')))
+    const tone = Float32Array.from({ length: 2 * RATE }, (_, i) => Math.sin(i / 9) / 2)
+    const dropped = (doc: AudioDoc) => {
+      const from = { channelCount: 1, sampleRate: 48000, moved: doc.moved }
+      return writeSoundInfo(wav, {}, { toSource: true, source, from }).dropped
+    }
+    const edited = async (...ops: object[]) => {
+      const doc = AudioDoc.fromChannels([tone], RATE, 'Voice')
+      expect(await applyAudioOps(doc, ops)).not.toHaveProperty('failure')
+      expect(doc.length).toBe(tone.length)
+      return doc
+    }
+    const cut = { op: 'cut', from: 0, to: 0.5 }
+    const whole = { op: 'setLength', seconds: 2 }
+    for (const ops of [
+      [{ op: 'reverse' }],
+      [{ op: 'speed', speed: 200 }, whole],
+      [cut, { op: 'normalize' }, whole],
+      [cut, { op: 'paste', at: 1 }],
+    ]) {
+      const doc = await edited(...ops)
+      expect(dropped(doc), JSON.stringify(ops)).toEqual(['smpl'])
+      doc.undo()
+      expect(dropped(doc)).toEqual([])
+      doc.redo()
+      doc.markSaved()
+      expect(dropped(doc)).toEqual([])
+    }
+    expect(dropped(await edited({ op: 'gain', db: -3 }, { op: 'fadeIn' }))).toEqual([])
+  })
+
+  describe('chapters are the labels of the document', () => {
+    const marked = {
+      sampleRate: 1000,
+      length: 9000,
+      labels: [
+        { id: 'l1', at: 0, end: 2500, text: 'Intro' },
+        { id: 'l2', at: 4000, end: 4000, text: 'Größe' },
+        { id: 'l3', at: 7000, end: 7000, text: 'Out' },
+      ],
+    }
+    const flac = encodeFlacFile(channels(1), 48000, 16)
+    const chaptersOf = (b: Uint8Array) => soundInfo(b).chapters ?? []
+
+    it('an MP3 and a FLAC keep the labels as chapters, a point up to the next one in an MP3', () => {
+      const inMp3 = writeSoundInfo(mp3, {}, { toSource: false, marked })
+      expect(inMp3.dropped).toEqual([])
+      expect(chaptersOf(inMp3.bytes)).toEqual([
+        { at: 0, end: 2.5, text: 'Intro' },
+        { at: 4, end: 7, text: 'Größe' },
+        { at: 7, end: 9, text: 'Out' },
+      ])
+      // players list the chapters by the table of contents: at the top, in order
+      expect(text(inMp3.bytes)).toContain('toc\0\x03\x03ch0\0ch1\0ch2\0')
+      const inFlac = writeSoundInfo(flac, { title: 'T' }, { toSource: false, marked }).bytes
+      expect(text(inFlac)).toContain('CHAPTER002=00:00:04.000')
+      expect(chapterLabels(chaptersOf(inFlac), 1000, 9000)).toEqual(marked.labels)
+      expect(soundInfo(inFlac).meta).toEqual({ title: 'T' })
+      // none left, none in the file
+      const none = { ...marked, labels: [] }
+      const emptied = writeSoundInfo(mp3, {}, { toSource: true, source: inMp3.bytes, marked: none })
+      expect(chaptersOf(emptied.bytes)).toEqual([])
+      expect(emptied.dropped).toEqual([])
+    })
+
+    it('an M4A names the labels it cannot hold', () => {
+      expect(writeSoundInfo(m4a(), {}, { toSource: false, marked }).dropped).toEqual(['labels'])
+    })
+
+    it("a chapter's picture stays with the label of its text, and is named where none took it", () => {
+      const cover = id3Frame('APIC', enc('\0image/png\0\x03\0pic'))
+      const plain = chapterFrames({ ...marked, labels: marked.labels.slice(0, 1) }, []).frames[1]!
+      const chap = id3Frame('CHAP', cat(plain.subarray(10), cover))
+      const size = [0, 0, chap.length >> 7, chap.length & 0x7f]
+      const source = cat(enc('ID3'), [4, 0, 0], size, chap, mp3)
+      expect(tagLoss(source)).toBeUndefined()
+      const kept = writeSoundInfo(mp3, {}, { toSource: true, source, marked })
+      expect(kept.dropped).toEqual([])
+      expect(readSoundTags(kept.bytes).chapters!.map((c) => c.more)).toEqual([
+        [cover],
+        undefined,
+        undefined,
+      ])
+      const renamed = { ...marked, labels: marked.labels.slice(1) }
+      expect(writeSoundInfo(mp3, {}, { toSource: true, source, marked: renamed }).dropped).toEqual([
+        'CHAP APIC',
+      ])
+      expect(writeSoundInfo(flac, {}, { toSource: false, source, marked }).dropped).toEqual([
+        'CHAP APIC',
+      ])
+    })
+
+    it("only the labels are written as a FLAC's chapters: a comment that does not read is named, one number given twice is two chapters", () => {
+      const written = (...comments: [id: string, text: string][]) => {
+        const items = [...comments, ['GENRE', 'Jazz'] as const].map(([id, s]) => commentItem(id, s))
+        const source = withTags(flac, {}, { items })
+        const labels = chapterLabels(chaptersOf(source), 1000, 9000)
+        labels.push({ id: 'l9', at: 8000, end: 8000, text: 'Mine' })
+        const how = { source, marked: { ...marked, labels } }
+        const out = writeSoundInfo(flac, {}, { ...how, toSource: false })
+        // into the file itself too, unless a comment would be lost
+        const own = () => writeSoundInfo(flac, {}, { ...how, toSource: true })
+        if (out.dropped.length) expect(own).toThrow(out.dropped[0])
+        else expect(own().bytes).toEqual(out.bytes)
+        expect(readSoundTags(out.bytes).kept!.ids).toEqual(['GENRE'])
+        return [out.dropped, chaptersOf(out.bytes).map((c) => `${c.at} ${c.text}`)]
+      }
+      const first = ['CHAPTER001', '0:5:00.000'] as [string, string]
+      const second: [string, string][] = [
+        ['CHAPTER002', '00:00:02.000'],
+        ['CHAPTER002NAME', 'Two'],
+      ]
+      expect(written(first, ['CHAPTER001NAME', 'One'], ...second)).toEqual([
+        ['CHAPTER001'],
+        ['2 Two', '8 Mine'],
+      ])
+      expect(written(['CHAPTER003NAME', 'Alone'])).toEqual([['CHAPTER003NAME'], ['8 Mine']])
+      expect(written(...second, ['CHAPTER002', '00:00:03'], ['CHAPTER002NAME', 'Too'])).toEqual([
+        [],
+        ['2 Two', '3 Too', '8 Mine'],
+      ])
+      expect(written(...second, ['CHAPTER002URL', 'https://example.com'])).toEqual([
+        ['CHAPTER002URL'],
+        ['2 Two', '8 Mine'],
+      ])
+    })
   })
 
   it('an ID3 tag in it is carried, and locks the Info, as an edit would leave the old title there', () => {
@@ -238,7 +362,7 @@ describe('the channel layout', () => {
   })
 
   it('channels mixed down and a rate cut by a lossy format are named', () => {
-    const from = { channelCount: 6, sampleRate: 96000, tracks: [] }
+    const from = { channelCount: 6, sampleRate: 96000, moved: false }
     expect(writeSoundInfo(mp3, {}, { toSource: false, from }).dropped).toEqual([
       '6 channels',
       '96000 Hz',
@@ -246,7 +370,7 @@ describe('the channel layout', () => {
     expect(writeSoundInfo(wav, {}, { toSource: false, from }).dropped).toEqual([])
     // saved into itself, the file is mixed down already
     expect(writeSoundInfo(mp3, {}, { toSource: true, source: mp3, from }).dropped).toEqual([])
-    const stereo = { channelCount: 2, sampleRate: 44100, tracks: [] }
+    const stereo = { channelCount: 2, sampleRate: 44100, moved: false }
     expect(writeSoundInfo(mp3, {}, { toSource: false, from: stereo }).dropped).toEqual([])
   })
 

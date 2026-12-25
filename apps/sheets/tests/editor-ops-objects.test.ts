@@ -252,7 +252,7 @@ it.each(tableCases)(
 it('set_filter refuses a range overlapping a live table without changing either save payload', async () => {
   const f = await tableFixture()
   const before = structuredClone(tableSave(f))
-  const result = await apply(f, { op: 'set_filter', sheetId: 'data', range: 'A1:C4' })
+  const result = await apply(f, { op: 'set_filter', sheetId: 'data', range: 'A1:D4' })
   expect(result).toMatchObject({ ok: false })
   expect(JSON.stringify(result)).toMatch(/table/i)
   expect(f.sheet().getFilter()).toBeNull()

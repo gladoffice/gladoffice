@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { Editor, Storage } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { TextSelection, type Transaction } from '@tiptap/pm/state'
+import { TextSelection, type Selection, type Transaction } from '@tiptap/pm/state'
 import { replaceText } from './caret-marks'
 
 export type CaseMode =
@@ -149,23 +149,27 @@ export function rewriteCase(
   return changed
 }
 
+const rangesOf = ({ ranges }: Selection) => [...ranges].sort((a, b) => a.$from.pos - b.$from.pos)
+
 /**
  * Rewrite every text run in the selection, keeping its marks. `main` is the document's editor,
  * which alone knows the document's language, when `editor` is a text box's or a header's.
  */
 export function applyCase(editor: Editor, mode: CaseMode, main = editor): boolean {
-  const { from, to } = editor.state.selection
-  if (from === to) return false
+  if (editor.state.selection.empty) return false
   return editor
     .chain()
     .focus()
     .command(({ state, tr }) => {
-      rewriteCase(tr, state.doc, from, to, mode, main.storage)
+      const { from, to } = state.selection
+      // selected cells are a range each: last first, so that the ones before keep their place
+      for (const range of rangesOf(state.selection).reverse())
+        rewriteCase(tr, state.doc, range.$from.pos, range.$to.pos, mode, main.storage)
       // Restore the range: without this, replacing the leading run pushes the
       // anchor to its end and the next Shift+F3 only sees the tail of the
       // phrase. Every rewrite happened inside the selection, so the document's
       // growth is the selection's growth (ß → SS and friends lengthen it).
-      if (tr.docChanged) {
+      if (tr.docChanged && state.selection instanceof TextSelection) {
         const grew = tr.doc.content.size - state.doc.content.size
         tr.setSelection(TextSelection.create(tr.doc, from, to + grew))
       }
@@ -176,6 +180,7 @@ export function applyCase(editor: Editor, mode: CaseMode, main = editor): boolea
 
 /** the selection's text, used to decide where the Shift+F3 ring resumes */
 export function selectionText(editor: Editor): string {
-  const { from, to } = editor.state.selection
-  return editor.state.doc.textBetween(from, to, '\n', '\n')
+  return rangesOf(editor.state.selection)
+    .map(({ $from, $to }) => editor.state.doc.textBetween($from.pos, $to.pos, '\n', '\n'))
+    .join('\n')
 }

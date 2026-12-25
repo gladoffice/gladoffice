@@ -194,8 +194,7 @@ it('a slider moved with the keyboard makes an undo step', async () => {
       value: 60,
       min: 0,
       max: 100,
-      onChange: (v: number) =>
-        editor.updateElements(['s'], (el) => (el.opacity = v / 100), { transient: true }),
+      onChange: (v: number) => editor.updateElements(['s'], (el) => (el.opacity = v / 100)),
     },
   })
   flushSync()

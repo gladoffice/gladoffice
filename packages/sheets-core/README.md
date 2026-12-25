@@ -90,6 +90,12 @@ Filter by condition), used by the editor's `set_filter_criteria` and `sheet appl
 `customFilters(conditions)` is the op's conditions as the custom filters the editor applies and
 the gateway saves; `customFiltersMatch(customs, value)` keeps a row as the editor's filter does.
 
+`@gladoffice/sheets-core/sheet-filters`
+([spreadsheet-screen.md](../../docs/spec/editors/spreadsheet-screen.md), The filters of a sheet and
+its tables), used by the editor and `sheet apply`: `filterFor(filters, { tableName, column })` is the
+filter an op means, `fileCriteria(xml)` the criteria kept as the file writes them, and
+`criterionTest(xml, date1904)` the test of a cell under one.
+
 `@gladoffice/sheets-core/workbook-html` ([conversions.md](../../docs/spec/conversions.md), 6):
 `workbookHtmlPage` is the standalone page File › Export HTML and `convert --to html` write;
 `valuesTable` and `VALUES_TABLE_CSS` are the CLI's tables of displayed text.

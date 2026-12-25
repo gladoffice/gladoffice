@@ -12,7 +12,7 @@ use ironcalc_base::{
         parser::{stringify::to_rc_format, DefinedNameS},
         token::{get_error_by_english_name, Error},
         types::CellReferenceRC,
-        utils::{column_to_number, parse_reference_a1},
+        utils::{column_to_number, number_to_column, parse_reference_a1},
     },
     types::{
         Cell, Col, Comment, DefinedName, Row, SheetData, SheetState, Table, Worksheet,
@@ -147,6 +147,12 @@ fn load_columns(ws: Node) -> Result<Vec<Col>, XlsxError> {
     //     <col min="8" max="8" width="4" customWidth="1"/>
     // </cols>
     let mut cols = Vec::new();
+    // The width is optional: a <col> may only hide, group or style its columns
+    let default_width = ws
+        .children()
+        .find(|n| n.has_tag_name("sheetFormatPr"))
+        .and_then(|n| n.attribute("defaultColWidth"))
+        .unwrap_or("8.43");
     let columns = ws
         .children()
         .filter(|n| n.has_tag_name("cols"))
@@ -157,7 +163,7 @@ fn load_columns(ws: Node) -> Result<Vec<Col>, XlsxError> {
             let min = min.parse::<i32>()?;
             let max = get_attribute(&col, "max")?;
             let max = max.parse::<i32>()?;
-            let width = get_attribute(&col, "width")?;
+            let width = col.attribute("width").unwrap_or(default_width);
             let width = width.parse::<f64>()?;
             let custom_width = matches!(col.attribute("customWidth"), Some("1"));
             let style = col
@@ -752,9 +758,14 @@ pub(super) fn load_sheet<R: Read + std::io::Seek>(
 
     // holds a map from the formula index in Excel to the index in IronCalc
     let mut index_map = HashMap::new();
-    for row in sheet_data_nodes.children() {
+    // `r` is optional: a row or a cell without it follows the one before
+    let mut row_index = 0;
+    for row in sheet_data_nodes.children().filter(|n| n.is_element()) {
         // This is the row number 1-indexed
-        let row_index = get_attribute(&row, "r")?.parse::<i32>()?;
+        row_index = match row.attribute("r") {
+            Some(r) => r.parse::<i32>()?,
+            None => row_index + 1,
+        };
         // `spans` is not used in IronCalc at the moment (it's an optimization)
         // let spans = row.attribute("spans");
         // This is the height of the row
@@ -809,10 +820,19 @@ pub(super) fn load_sheet<R: Read + std::io::Seek>(
         // cm: cell metadata (used for dynamic arrays)
         // vm: value metadata (used for #SPILL! and #CALC! errors)
         // ph: Show Phonetic, unused
-        for cell in row.children() {
-            let cell_ref = get_attribute(&cell, "r")?;
+        let mut column = 0;
+        for cell in row.children().filter(|n| n.is_element()) {
+            let counted_ref;
+            let cell_ref = match cell.attribute("r") {
+                Some(r) => r,
+                None => {
+                    let letters = number_to_column(column + 1).unwrap_or_default();
+                    counted_ref = format!("{letters}{row_index}");
+                    &counted_ref
+                }
+            };
             let column_letter = get_column_from_ref(cell_ref);
-            let column = column_to_number(column_letter.as_str()).map_err(XlsxError::Xml)?;
+            column = column_to_number(column_letter.as_str()).map_err(XlsxError::Xml)?;
 
             let value_metadata = cell.attribute("vm");
 

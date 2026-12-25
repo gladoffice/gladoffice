@@ -318,8 +318,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Ścieżki przycinania, maski, filtry i inne zachowane znaczniki SVG są pomijane w PDF.',
-  'export.pdf.textFont':
-    'Tekst w czcionkach {fonts} jest rysowany czcionką Helvetica; brakujące w niej znaki są pomijane.',
+  'export.pdf.textFont': 'Tekst w czcionkach {fonts} jest rysowany czcionką Helvetica.',
+  'export.pdf.leftOut': 'Znaki, których nie ma w czcionce Helvetica, są pomijane: {characters}',
   'export.pdf.pictures': 'Obrazy w formatach innych niż PNG i JPEG są pomijane w PDF.',
   'export.pdf.stopOpacity':
     'Przezroczystość punktów gradientu jest w PDF rysowana jako nieprzezroczysta.',
@@ -558,6 +558,8 @@ export default {
     'Usunięto części arkusza stylów wczytywane spoza pliku, takie jak połączona czcionka.',
   'io.svg.scriptStripped':
     'Z zaimportowanych znaczników usunięto skrypty i procedury obsługi zdarzeń.',
+  'io.svg.outsideStripped':
+    'Usunięto części rysunku wczytywane spoza pliku, takie jak obraz wskazany w stylu.',
   'io.svg.nestedTooDeep':
     'Nie można otworzyć tego rysunku: grupy są w nim zagnieżdżone na więcej niż {levels} poziomach. Rozgrupuj niektóre z nich w aplikacji, w której powstał.',
   'io.svg.linkedPictures':

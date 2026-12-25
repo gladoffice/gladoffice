@@ -53,6 +53,12 @@
 
   /** a row's thumbnail, drawn by `../thumb` (fetched after the first open, Budgets), again when the picture changes */
   const thumbCode = import('../thumb')
+  // fetched right after the first open, which its chunk would put over its cap (Budgets)
+  const focusCode = import('@gladoffice/ui/keep-focus')
+  const kept = (column: HTMLElement) => {
+    const off = focusCode.then(({ keepFocus }) => keepFocus(column))
+    return () => void off.then((stop) => stop())
+  }
   const thumb = (pixels: () => Pixels) => (canvas: HTMLCanvasElement) => {
     void ed.version
     const p = pixels()
@@ -60,7 +66,13 @@
   }
 </script>
 
-<aside class="pe-layers" class:pe-sheet-open={ed.layersOpen} aria-label={ed.t('layers')} {id}>
+<aside
+  class="pe-layers"
+  class:pe-sheet-open={ed.layersOpen}
+  aria-label={ed.t('layers')}
+  {id}
+  {@attach kept}
+>
   <h3>{ed.t('layers')}</h3>
   <!-- the header: the blend mode (named, not labelled) on its own row, the opacity below -->
   <div class="pe-layers-head" data-pe-layers-head>

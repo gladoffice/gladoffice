@@ -5,6 +5,8 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { ReplaceStep } from '@tiptap/pm/transform'
 import type { DocDefaults, NumberingDef, StyleInfo } from '@gladoffice/docx-engine'
+import { isIgnored } from '../revision-fields'
+import { writtenLevel } from '../headings'
 import { anchorAttrs, clipboardParaAttrs, paraContentSpec, blockAttrs } from './block-attrs'
 
 export const DocParagraph = Node.create({
@@ -26,17 +28,24 @@ export const DocParagraph = Node.create({
   },
   addKeyboardShortcuts() {
     return {
-      // Word: Backspace at the start of a paragraph with its own left indent
-      // (a list item after its number was removed) takes the indent away
-      // before it can join the previous paragraph
+      // Word: Backspace at the start of a paragraph takes its first-line indent away, then its
+      // own left indent (a list item after its number was removed), and only then joins the
+      // previous paragraph
       Backspace: () => {
         const { state } = this.editor
         const { $from, empty } = state.selection
         if (!empty || $from.parentOffset !== 0) return false
         const node = $from.parent
-        if (node.type.name !== 'docParagraph' || !(Number(node.attrs.indentLeft) > 0)) return false
-        const styleLeft = styleIndentLeftTw(node.attrs.styleId as string | null, this.editor)
+        if (node.type.name !== 'docParagraph') return false
+        const styleFirst = styleFirstLineTw(node.attrs.styleId as string | null, this.editor)
         const firstLine = node.attrs.indentFirstLine as number | null
+        if ((firstLine ?? styleFirst) > 0)
+          return this.editor.commands.command(({ tr }) => {
+            tr.setNodeAttribute($from.before(), 'indentFirstLine', styleFirst > 0 ? 0 : null)
+            return true
+          })
+        if (!(Number(node.attrs.indentLeft) > 0)) return false
+        const styleLeft = styleIndentLeftTw(node.attrs.styleId as string | null, this.editor)
         return this.editor.commands.command(({ tr }) => {
           tr.setNodeMarkup($from.before(), undefined, {
             ...node.attrs,
@@ -59,8 +68,9 @@ function markCellBefore(trs: readonly Transaction[], _old: EditorState, state: E
   const at: number[] = []
   trs.forEach((t, n) =>
     t.steps.forEach((step, i) => {
-      // a split: an empty closing part and an empty opening part, inserted at one point
-      if (!(step instanceof ReplaceStep) || step.from !== step.to) return
+      // a split: an empty closing part and an empty opening part, inserted at one point; that of an
+      // undone join gives back what was there
+      if (isIgnored(t) || !(step instanceof ReplaceStep) || step.from !== step.to) return
       const { content, openStart, openEnd } = step.slice
       if (openStart !== 1 || openEnd !== 1 || content.childCount !== 2 || content.size !== 4) return
       const $at = t.docs[i]!.resolve(step.from)
@@ -81,6 +91,16 @@ function markCellBefore(trs: readonly Transaction[], _old: EditorState, state: E
       tr.setNodeAttribute($pos.before(), 'cellBefore', true)
   }
   return tr.docChanged ? tr : null
+}
+
+/** the style's first-line indent; a paragraph without a style has the default one's */
+function styleFirstLineTw(styleId: string | null, editor: Editor): number {
+  const storage = editor.storage.listNumbering as ListNumberingStorage | undefined
+  const styles = storage?.styles
+  const style = styleId
+    ? styles?.get(styleId)
+    : [...(styles?.values() ?? [])].find((s) => s.isDefault && s.type === 'paragraph')
+  return style?.display?.indentFirstLineTwips ?? 0
 }
 
 function styleIndentLeftTw(styleId: string | null, editor: Editor): number | null {
@@ -136,7 +156,7 @@ export const DocHeading = Node.create({
     }))
   },
   renderHTML({ node }) {
-    const level = Math.min(Math.max(Number(node.attrs.level) || 1, 1), 6)
+    const level = writtenLevel(node.attrs.level)
     const attrs = blockAttrs(node)
     // heading by direct w:outlineLvl alone: the built-in h1-h6 font rules skip this class
     if (node.attrs.outlineOnly) attrs.class = `${attrs.class ?? ''} doc-outline-only`.trim()
@@ -154,6 +174,8 @@ export const DocListItem = Node.create({
       kind: { default: 'bullet' as 'bullet' | 'ordered' },
       numId: { default: null as string | null },
       ilvl: { default: 0 },
+      /** the paragraph's own w:outlineLvl as a heading level, 0 for body text (headings.ts) */
+      outlineLevel: { default: null as number | null },
     }
   },
   parseHTML() {
@@ -281,13 +303,11 @@ export const DocListItem = Node.create({
               const pos = tr.selection.$from.before(tr.selection.$from.depth)
               const created = tr.doc.nodeAt(pos)
               if (!created) return false
-              // The split half is a fresh paragraph: turn it back into a sibling
-              // list item, without inheriting the original's docx anchor, unless a section
-              // ends there: the break goes with the last half
+              // The split half is a fresh paragraph: turn it back into a sibling list item
               if (dispatch) {
                 tr.setNodeMarkup(pos, state.schema.nodes.docListItem, {
                   ...created.attrs,
-                  docxIndex: node.attrs.sectionBreak ? node.attrs.docxIndex : null,
+                  docxIndex: node.attrs.docxIndex,
                   kind: node.attrs.kind,
                   numId: node.attrs.numId,
                   ilvl: node.attrs.ilvl,

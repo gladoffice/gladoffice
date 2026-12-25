@@ -10,6 +10,7 @@ import { jpegMetadata, jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { webpMetadata } from '@gladoffice/ooxml-repair/webp'
 import { carried } from '../src/formats/carry'
 import { pngParts, withChunksAfterHead } from '../src/formats/png-info'
+import { tiffAt } from '../src/formats/ifd'
 import { finish } from '../src/formats/finish'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { decodeTiff, encodeTiff } from '../src/formats/tiff'
@@ -40,6 +41,38 @@ const webp = webpLossless(picture)
 const photo = jpegFile({ exif: exifBlock(), xmp: XMP_PACKET, icc: icc('p3') })
 
 describe('carried', () => {
+  it('the place of the subject goes once the picture was cut or turned', () => {
+    const area = Uint8Array.of(9, 0, 8, 0, 7, 0, 6, 0)
+    // the directories start at 8 and 38
+    const exif = (orientation: number) =>
+      tiffBlock([
+        [
+          [0x112, 3, orientation],
+          [0x8769, 4, 38],
+        ],
+        [
+          [0x9209, 3, 16],
+          [0x9214, 3, area],
+          [0xa214, 3, 5],
+          [0xa402, 3, 1],
+        ],
+      ])
+    const xmp =
+      '<x:xmpmeta><rdf:Description dc:title="Harbour"><exif:SubjectArea><rdf:Seq><rdf:li>9</rdf:li>' +
+      '</rdf:Seq></exif:SubjectArea></rdf:Description></x:xmpmeta>'
+    const tags = (orientation: number, moved: boolean) => {
+      const saved = carried(jpegFile(), jpegFile({ exif: exif(orientation), xmp }), false, moved)
+      expect(holds(saved, 'Harbour')).toBe(true)
+      const { tiff, first } = tiffAt(saved, Buffer.from(saved).indexOf('II*'))!
+      const sub = tiff.nums(tiff.ifd(first)!.entries.get(0x8769))[0]!
+      return [[...tiff.ifd(tiff.base + sub)!.entries.keys()], holds(saved, 'exif:SubjectArea')]
+    }
+    expect(tags(1, false)).toEqual([[0x9209, 0x9214, 0xa214, 0xa402], true])
+    expect(tags(1, true)).toEqual([[0x9209, 0xa402], false])
+    // the camera's own turn, which the saved picture has in its pixels
+    expect(tags(6, false)).toEqual([[0x9209, 0xa402], false])
+  })
+
   it('EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails', () => {
     expect(holds(photo, THUMBNAIL)).toBe(true)
     // from a JPEG into each, then from each into a JPEG again

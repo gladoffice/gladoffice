@@ -4,7 +4,7 @@ import { WorkerTimeoutError, createTimedWorker } from '@gladoffice/platform/time
 import type { RawSave } from './finish-save';
 
 // not a static import: this chunk would then bring the whole clean-up with it
-const finishHere = async (raw: RawSave) => (await import('./finish-save')).finishEdit(raw);
+const finishHere = async (raw: RawSave) => (await import('./finish-save')).finishSave(raw);
 
 const finisher = () =>
   createTimedWorker<RawSave, Uint8Array>({

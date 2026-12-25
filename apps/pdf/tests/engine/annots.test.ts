@@ -20,7 +20,7 @@ import {
 import { extractPageText } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
-import { get, readCanonicalPdf } from '@/engine/pdfdoc/compact';
+import { get, readCanonicalPdf, resolveValue } from '@/engine/pdfdoc/compact';
 import { readText } from '@/engine/pdfdoc/stringSecurity';
 import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { decodeFormContent } from '@/engine/text/pdfdoc/formContent';
@@ -53,6 +53,18 @@ describe('text selection and search', () => {
 });
 
 describe('annotations', () => {
+  it('a text box in a PDF without a form leaves a form dictionary with its /Fields', async () => {
+    const doc = await PdfDocument.open(await makeFixture('text'));
+    const rect = { left: 100, bottom: 600, right: 300, top: 640 };
+    createAnnotation(doc, 0, { subtype: ANNOT.FREETEXT, rect, contents: 'Hello', fontSize: 12 });
+    const pdf = readCanonicalPdf(doc.save());
+    doc.dispose();
+    const root = resolveValue(pdf, get(pdf.trailer, 'Root'))!;
+    const form = resolveValue(pdf, get(root, 'AcroForm'))!;
+    expect(get(form, 'DR')).toBeDefined();
+    expect(get(form, 'Fields')).toEqual({ kind: 'array', items: [] });
+  });
+
   it('creates every supported subtype and reads it back after a save', async () => {
     let doc = await PdfDocument.open(await makeFixture('text'));
     const hit = searchPage(doc, 0, 'Hello')[0]!;

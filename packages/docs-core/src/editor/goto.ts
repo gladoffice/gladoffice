@@ -6,8 +6,10 @@
  * read from the ProseMirror doc; page / section / line targets need the last
  * pagination pass (`PageLayout`), which App feeds through a ref.
  */
+import type { SectionInfo } from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { EditorView } from '@tiptap/pm/view'
+import { collectHeadings, type HeadingStyles } from './headings'
 import { BlockIndex } from '../pagination-index'
 import type { BlockBox, PageSlice } from '../pagination-types'
 
@@ -42,19 +44,17 @@ export interface GoToItem {
 export interface PageLayout {
   blocks: BlockBox[]
   slices: PageSlice[]
-  sections: Array<{ firstBlockIndex: number }>
+  sections: SectionInfo[]
 }
 
 /** structural targets in document order (bookmarks carry their name as label) */
-export function listGoToItems(doc: PmNode, target: GoToTarget): GoToItem[] {
+export function listGoToItems(doc: PmNode, target: GoToTarget, styles?: HeadingStyles): GoToItem[] {
+  if (target === 'heading')
+    return collectHeadings(doc, styles).map(({ pos, text }) => ({ pos, label: text.slice(0, 60) }))
   const items: GoToItem[] = []
   const seenComments = new Set<string>()
   doc.descendants((node, pos) => {
     switch (target) {
-      case 'heading':
-        if (node.type.name === 'docHeading')
-          items.push({ pos, label: node.textContent.slice(0, 60) })
-        return true
       case 'table':
         if (node.type.name === 'docTable') {
           items.push({ pos, label: node.textContent.slice(0, 60) })
@@ -140,12 +140,9 @@ export function pagePositions(view: EditorView, layout: PageLayout): Array<numbe
 }
 
 export function sectionPositions(view: EditorView, layout: PageLayout): Array<number | null> {
-  return layout.sections.map((s) => {
-    const block =
-      layout.blocks.find((b) => b.docxIndex === s.firstBlockIndex) ??
-      layout.blocks[Math.min(s.firstBlockIndex, layout.blocks.length - 1)]
-    return blockPos(view, block)
-  })
+  return layout.sections.map((_, i) =>
+    blockPos(view, layout.blocks.find((b) => (b.section ?? 0) >= i) ?? layout.blocks.at(-1)),
+  )
 }
 
 /** cumulative measured lines per block (a block without line boxes counts as one line) */

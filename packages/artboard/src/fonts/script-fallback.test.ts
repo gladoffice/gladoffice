@@ -98,5 +98,8 @@ describe('script fallback', { timeout: 30_000 }, () => {
     expect(
       sources.find((s) => s.url.startsWith('gladoffice-sfnt:Noto%20Sans%20Thai/700/')),
     ).toMatchObject({ bold: true })
+    // a stand-in keeps the baseline of the text's own font (docs/spec/fonts.md, Script fallback)
+    expect(sources[0]!.fallback).toBeUndefined()
+    expect(sources.filter((s) => /Thai|Arabic/.test(s.url)).every((s) => s.fallback)).toBe(true)
   })
 })

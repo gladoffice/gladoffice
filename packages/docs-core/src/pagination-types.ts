@@ -50,11 +50,13 @@ export interface BlockBox {
   domHeight?: number
   /** the block's docxIndex (DOM data-idx; new unsaved blocks lack one) */
   docxIndex?: number
-  /** owning section index (filled by assignSections) */
+  /** owning section index */
   section?: number
   /** horizontal margin/padding/border total read while measuring (vertical-text
    *  blocks: their writing-mode decoration would remap those margins later) */
   inlineExtraPx?: number
+  /** width a vertical-text block's box is drawn with: engines space upright lines otherwise */
+  drawnPx?: number
   /** CSS-floated block (square/tight/through image wrap, w:tblpPr table): the
    *  wrapped text beside it carries the vertical extent, so it consumes no
    *  column height itself (block boxes in normal flow stack ignoring floats) */
@@ -508,9 +510,11 @@ export interface ColumnSplitShape {
 
 export interface VerticalBlockSpec {
   mode: TextFlowDirection
+  /** it follows no vertical block, whose room would hold the space above it: its own margin stays */
+  lead?: boolean
   marginBottomPx: number
-  /** page-leading block keeps its space-before (it sets the flow start like a horizontal page) */
-  firstOnPage: boolean
+  /** flow the canvas gives back below the page's last block (the page's fill beyond its body height) */
+  trimPx?: number
 }
 
 export interface MeasuredContent {
@@ -518,9 +522,6 @@ export interface MeasuredContent {
   totalHeight: number
   /** absolutely-positioned boxes of floating-textbox anchors (virtual coords, shift-neutral) */
   floats: FloatBox[]
-  /** docxIndex of section-break chips present in the DOM but excluded from the block
-   *  list (zero-height in Word): liveSections must still see their boundaries */
-  sectBreaks: Set<number>
 }
 
 /** one floating textbox/shape box: DOM element + gapless virtual position */
@@ -572,6 +573,8 @@ export interface PageNoteItem {
       strike?: boolean
       /** a tracked deletion: drawn struck through */
       del?: object
+      /** hidden text: not drawn */
+      hidden?: true
       color?: string
       sizeHalfPoints?: number
       fontAscii?: string
@@ -620,4 +623,5 @@ export interface BlockMeta {
   footnoteBands?: Array<{ heightPx: number }>
 }
 
-export type BlockMetaOf = (docxIndex: number) => BlockMeta | undefined
+/** `docxIndex` is undefined for a block new since the file was read; `el` tells its notes now */
+export type BlockMetaOf = (docxIndex: number | undefined, el?: HTMLElement) => BlockMeta | undefined

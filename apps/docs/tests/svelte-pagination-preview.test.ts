@@ -53,7 +53,6 @@ beforeEach(() => {
     })),
     totalHeight: 2200,
     floats: [],
-    sectBreaks: new Set<number>(),
   }))
 })
 afterEach(async () => {
@@ -81,6 +80,7 @@ async function setup(extra: Partial<PreviewProps> = {}) {
     section: { ...LETTER },
     canvasTop: 0,
     sections: [],
+    sectionEnds: () => new Set(),
     hfParts: {},
     colMode: 'none' as const,
     hf: {
@@ -199,7 +199,6 @@ it('Docs Svelte preview snapshots its own editor and restores zoom and measureme
       blocks: [{ top: 0, height: 2200 }],
       totalHeight: 2200,
       floats: [],
-      sectBreaks: new Set<number>(),
     }
   })
   const ui = await setup({ source: pm, colMode: 'mixed' })
@@ -324,6 +323,38 @@ it('Docs Svelte preview preserves mixed paper sizes section numbering and pendin
   expect(pages[0].querySelector('.page-hf-header')!.textContent).toBe('0 header first III')
   expect(pages[1].querySelector('.page-hf-footer')!.textContent).toBe('1 footer first 7')
   expect(resolve).toHaveBeenCalledWith(expect.any(Array), 1, 'header', 'first')
+})
+
+it('Docs preview lays every sheet out at the width the pages were measured at', async () => {
+  vi.mocked(sliceWithLineSplit).mockReturnValue([
+    { start: 0, end: 800, section: 0 },
+    { start: 800, end: 1600, section: 1 },
+  ])
+  const part = (lastBlockIndex: number, pageWidth: number) => ({
+    settings: { ...LETTER, pageWidth },
+    firstBlockIndex: lastBlockIndex,
+    lastBlockIndex,
+    sectPrXml: '',
+    startType: 'nextPage' as const,
+    headerRefs: {},
+    footerRefs: {},
+    titlePg: false,
+  })
+  const sections = [part(0, 12240), part(2, 15840)]
+  const widths = async (stamped: boolean) => {
+    const pm = source()
+    // the canvas stamps each block with its section's width in Print Layout only
+    if (stamped)
+      for (const el of pm.querySelectorAll<HTMLElement>('p')) {
+        el.className = 'doc-col-block'
+        el.style.setProperty('--doc-content-w', '624px')
+      }
+    const ui = await setup({ source: pm, sections })
+    return [...ui.target.querySelectorAll<HTMLElement>('.pv-offset')].map((el) => el.style.width)
+  }
+  // 15840 twips of the widest paper less the first section's margins
+  expect(await widths(true)).toEqual(['864px', '864px'])
+  expect(await widths(false)).toEqual(['624px', '864px'])
 })
 
 it('Docs Svelte preview restores an existing measurement state after a failed snapshot', async () => {

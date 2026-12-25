@@ -251,6 +251,19 @@ export function isUnsafeAttribute(name: string, value: string, tag?: string): bo
   return hasRemoteUrl(value)
 }
 
+export type StrippedKey = 'io.svg.scriptStripped' | 'io.svg.outsideStripped'
+
+/** The notice for an attribute that is not kept: what it held runs, or loads from outside. */
+export function strippedKey(name: string, value: string): StrippedKey {
+  const local = name.toLowerCase().replace(/^.*:/, '')
+  const plain = compact(plainNames(value))
+  const runs =
+    local.startsWith('on') ||
+    /(?:java|vb)script:|data:text|expression\(|behavior:|-moz-binding:/.test(plain)
+  const loads = local === 'style' || URL_ATTRIBUTES.has(local) || hasRemoteUrl(value)
+  return loads && !runs ? 'io.svg.outsideStripped' : 'io.svg.scriptStripped'
+}
+
 /**
  * SMIL added through `innerHTML` does run, so an animation that rewrites a link, an event
  * handler or a style, or writes a `javascript:` value or a remote `url(…)`, is as dangerous
@@ -348,33 +361,37 @@ function dropMarkupNodes(element: Element): void {
 
 /**
  * Keeps only what the allowlist allows (see `isAllowedElement`, `isUnsafeAttribute` and
- * `sanitizeCss`) and returns true when something went. The document being imported is
+ * `sanitizeCss`) and adds to `stripped` the notices for what went. The document being imported is
  * a throwaway parse, so this mutates it. The caller has checked `element` itself.
  */
-function sanitizeElementTree(element: Element, inForeignObject = false): boolean {
-  let changed = false
+function sanitizeElementTree(
+  element: Element,
+  stripped: Set<StrippedKey>,
+  inForeignObject = false,
+): void {
   dropMarkupNodes(element)
   keepWebAddress(element)
   for (const attribute of Array.from(element.attributes)) {
     if (keepsAttribute(element, attribute)) continue
     element.removeAttributeNode(attribute)
-    changed = true
+    stripped.add(strippedKey(attribute.name, attribute.value))
   }
   if (element.localName === 'style') {
-    const result = sanitizeCss(element.textContent ?? '')
+    const css = element.textContent ?? ''
+    const result = sanitizeCss(css)
     if (result.stripped) {
       element.textContent = result.css
-      changed = true
+      stripped.add(strippedKey('style', css))
     }
   }
   const inside = inForeignObject || isSvgElement(element, 'foreignObject')
   for (const child of Array.from(element.children)) {
     if (!isAllowedElement(child, inside)) {
       child.remove()
-      changed = true
-    } else if (sanitizeElementTree(child, inside)) changed = true
+      const picture = child.localName === 'img' && child.getAttribute('src')
+      stripped.add(picture ? strippedKey('src', picture) : 'io.svg.scriptStripped')
+    } else sanitizeElementTree(child, stripped, inside)
   }
-  return changed
 }
 
 /**
@@ -457,15 +474,17 @@ function parseFragment(markup: string, declarations: string): Element | null {
  * markup read back from a project file. Markup that cannot be parsed at all — even
  * with the usual prefixes declared — is dropped rather than injected as it is.
  */
-export function sanitizeMarkup(markup: string): { markup: string; stripped: boolean } {
+export function sanitizeMarkup(markup: string): { markup: string; stripped: StrippedKey[] } {
   const root = parseMarkup(markup)
-  if (!root) return { markup: '', stripped: true }
+  if (!root) return { markup: '', stripped: ['io.svg.scriptStripped'] }
   // the fragment's own root is the wrapper `<svg>`: its children are checked like any
-  const stripped = sanitizeElementTree(root)
+  const gone = new Set<StrippedKey>()
+  sanitizeElementTree(root, gone)
+  const stripped = [...gone]
   // XML has no other way to write a comment, processing instruction or CDATA, which the
   // walk drops without calling it stripped; untouched markup keeps its prefixes undeclared
   const untouched = !/<!--|<\?|<!\[CDATA\[/i.test(markup) && !root.querySelector(`[${WEB_ADDRESS}]`)
-  if (!stripped && untouched) return { markup, stripped }
+  if (stripped.length === 0 && untouched) return { markup, stripped }
   return {
     markup: Array.from(root.children)
       .map((child) => serializeElement(child, root))
@@ -478,7 +497,8 @@ export interface PreservationContext {
   root: Element
   head: string[]
   defs: string[]
-  scriptStripped: boolean
+  /** the notices for what did not survive */
+  stripped: Set<StrippedKey>
   /** A `<script>` kept verbatim in `preserved.head`; the editor never runs it. */
   scriptPreserved: boolean
   measureBBox?(markup: string, element?: Element): SvgRect | null
@@ -488,7 +508,7 @@ export function createPreservationContext(
   root: Element,
   measureBBox?: (markup: string, element?: Element) => SvgRect | null,
 ): PreservationContext {
-  return { root, head: [], defs: [], scriptStripped: false, scriptPreserved: false, measureBBox }
+  return { root, head: [], defs: [], stripped: new Set(), scriptPreserved: false, measureBBox }
 }
 
 /** All `<svg>` attributes the importer does not map, namespace declarations included. */
@@ -538,10 +558,10 @@ export function preserveHeadElement(context: PreservationContext, element: Eleme
 
 export function preserveDefinition(context: PreservationContext, element: Element): void {
   if (isUnsafeElement(element)) {
-    context.scriptStripped = true
+    context.stripped.add('io.svg.scriptStripped')
     return
   }
-  if (sanitizeElementTree(element, hasForeignObjectAncestor(element))) context.scriptStripped = true
+  sanitizeElementTree(element, context.stripped, hasForeignObjectAncestor(element))
   context.defs.push(serializeElement(element, context.root))
 }
 
@@ -557,10 +577,10 @@ export function preservedChildrenOf(
     .filter(isNonRenderingChild)
     .filter((child) => {
       if (isUnsafeElement(child)) {
-        context.scriptStripped = true
+        context.stripped.add('io.svg.scriptStripped')
         return false
       }
-      if (sanitizeElementTree(child)) context.scriptStripped = true
+      sanitizeElementTree(child, context.stripped)
       return true
     })
     .map((child) => serializeElement(child, context.root))
@@ -578,10 +598,10 @@ export function foreignNodeFromElement(
   id: string | undefined,
 ): ForeignNode | null {
   if (isUnsafeElement(element)) {
-    context.scriptStripped = true
+    context.stripped.add('io.svg.scriptStripped')
     return null
   }
-  if (sanitizeElementTree(element, hasForeignObjectAncestor(element))) context.scriptStripped = true
+  sanitizeElementTree(element, context.stripped, hasForeignObjectAncestor(element))
   const tag = qualifiedTagName(element)
   const markup = serializeElement(element, context.root)
   return createForeign({

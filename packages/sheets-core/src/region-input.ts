@@ -2,7 +2,7 @@
 // Typed values and CSV fields read as the Region writes them, whole or not at all
 // (docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files). The engine's
 // CSV reader (`CsvRegion`,apps/sheets/native/xlsx-engine/src/glad/csv_import.rs) keeps the same
-// rules. en-US's plain numbers and dates are left to the grid's and the engine's own readers.
+// rules. en-US's typed plain numbers and dates are left to the grid's own reader.
 import { regionFormats, type RegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { readAmount, readNumber, type RegionValue } from '@gladoffice/platform/region-number'
 
@@ -11,24 +11,42 @@ export type { RegionValue }
 const TIMED = /^(\S+) (\d{1,2}):(\d{2})(?::(\d{2}))?$/
 const DATE = /^(\d{1,4})([./-]) ?(\d{1,2})(?:\2 ?(\d{1,4}))?\.?$/
 const MONTH_YEAR = /^(\d{1,2})\/(\d{4})$/
-const LONG_HOURS = /^(\d{2,4}):([0-5]\d)(?::([0-5]\d))?$/
+const HOURS = /^(\d{1,4}):([0-5]\d)(?::([0-5]\d))?$/
 const DAY_MS = 86_400_000
 const EPOCH = Date.UTC(1899, 11, 30)
 
-/** What only typing reads, in every region: money, a negative in brackets, 24 hours and more. */
-function typedAmount(text: string, formats: RegionFormats): RegionValue | null {
-  const [, hours = '', minutes = '', seconds] = LONG_HOURS.exec(text) ?? []
-  if (+hours > 23)
+/** Money, a negative in brackets, and times from `hoursFrom` on; typing leaves the grid the rest. */
+function typedAmount(text: string, formats: RegionFormats, hoursFrom = 24): RegionValue | null {
+  const [, hours = '', minutes = '', seconds] = HOURS.exec(text) ?? []
+  if (hours && +hours >= hoursFrom)
     return {
       v: (+hours * 3600 + +minutes * 60 + +(seconds ?? 0)) / 86_400,
-      z: seconds === undefined ? '[h]:mm' : '[h]:mm:ss',
+      z: `${+hours > 23 ? '[h]' : 'h'}:mm${seconds === undefined ? '' : ':ss'}`,
     }
   return readAmount(text, formats)
 }
 
+/** en-US's own marks: a CSV's dates stay text (spreadsheet.md, Typed values and CSV files). */
+export const ownUs = ({ locale, decimal, asked }: RegionFormats): boolean =>
+  locale === 'en-US' && decimal === '.' && !asked
+
+/** A CSV field that is money, a number in brackets, a time or a percent. */
+export function csvAmount(text: string, formats: RegionFormats): RegionValue | null {
+  const percent = text.endsWith('%') && text[0] !== '+'
+  const read = percent ? readNumber(text, true, formats) : typedAmount(text, formats, 0)
+  if (!read?.z) return read
+  // `(1.23456e5)` and `1e-5%` would be saved rounded once they moved
+  if (/\de[+-]?\d/i.test(text)) return null
+  // every decimal shows, so a moved cell is saved whole (`£1.859`)
+  const at = text.indexOf(formats.decimal)
+  const decimals = at < 0 ? 0 : text.slice(at + 1).search(/\D|$/)
+  if (decimals < 3) return read
+  return { v: read.v, z: read.z.replaceAll('.00', () => `.${'0'.repeat(decimals)}`) }
+}
+
 /**
  * The text as the Region (or `formats`, a CSV's decimal chosen by hand) reads it: a number or
- * a date; null for anything else and for en-US's own plain numbers and dates.
+ * a date; null for anything else, for en-US's own dates and for its typed plain numbers.
  * `typed` also reads a percent, a date without its year and `typedAmount`'s forms, as typing
  * in Excel does.
  */
@@ -38,7 +56,7 @@ export function regionValue(
   formats = regionFormats(),
 ): RegionValue | null {
   const amount = typed ? typedAmount(text, formats) : null
-  if (amount || (formats.locale === 'en-US' && formats.decimal === '.')) return amount
+  if (amount || (typed && ownUs(formats))) return amount
   const timed = typed ? TIMED.exec(text) : null
   if (timed) {
     const [, day = '', hours = '', minutes = '', seconds = '0'] = timed
@@ -48,7 +66,7 @@ export function regionValue(
     return { v: date.v + (+hours * 3600 + +minutes * 60 + +seconds) / 86_400, z: `${date.z} hh:mm` }
   }
   const number = readNumber(text, typed, formats)
-  if (number) return number
+  if (number || ownUs(formats)) return number
   const order = formats.shortDate.replace(/[^dmy]/g, '')
   const dayFirst = order.indexOf('d') < order.indexOf('m')
   const yearFirst = order.startsWith('y')

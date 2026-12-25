@@ -3,6 +3,7 @@
 import { allowedByValueFilter, matchesLabelFilter, type PivotFilterDef } from './pivot-filters'
 import { evaluatePivotFormula, parsePivotFormula } from './pivot-formula'
 import { groupValue, type PivotFieldGrouping } from './pivot-grouping'
+import { memberNamed, oneSpelling } from '../glad/pivot-members'
 import {
   defaultDataFieldCaption,
   normalizePivotPageFields,
@@ -170,15 +171,16 @@ export const PIVOT_SOURCE_COL_LIMIT = 200
  * app and the CLI both call it, then place the result on a sheet.
  */
 export function buildPivotLayout(
-  grid: readonly (readonly PivotScalar[])[],
+  source: readonly (readonly PivotScalar[])[],
   op: PivotLayoutSpec,
   labels: PivotLayoutLabels = { subtotal: 'Subtotal', grandTotal: 'Grand Total' },
 ): PivotLayout {
-  if (grid.length < 2) throw new PivotLayoutError('sourceNeedsRows')
-  if (grid.length > PIVOT_SOURCE_ROW_LIMIT) throw new PivotLayoutError('sourceRowLimit')
-  if ((grid[0]?.length ?? 0) > PIVOT_SOURCE_COL_LIMIT) throw new PivotLayoutError('sourceColLimit')
+  if (source.length < 2) throw new PivotLayoutError('sourceNeedsRows')
+  if (source.length > PIVOT_SOURCE_ROW_LIMIT) throw new PivotLayoutError('sourceRowLimit')
+  if ((source[0]?.length ?? 0) > PIVOT_SOURCE_COL_LIMIT)
+    throw new PivotLayoutError('sourceColLimit')
 
-  const fieldNames = (grid[0] ?? []).map((value) => String(value ?? '').trim())
+  const fieldNames = (source[0] ?? []).map((value) => String(value ?? '').trim())
   if (fieldNames.some((name) => name.length === 0)) throw new PivotLayoutError('headerBlank')
   if (new Set(fieldNames.map((name) => name.toLowerCase())).size !== fieldNames.length) {
     throw new PivotLayoutError('headerDuplicate')
@@ -270,7 +272,11 @@ export function buildPivotLayout(
   const levelSortKeys: Map<string, number | null>[] = rowFieldIndices.map(() => new Map())
   const colLevelSortKeys: Map<string, number | null>[] = columnFieldIndices.map(() => new Map())
   const joinPath = (path: readonly string[]): string => path.join('\u0000')
-  const allDataRows = grid.slice(1)
+  const allDataRows = oneSpelling(source.slice(1), [
+    ...rowFieldIndices,
+    ...columnFieldIndices,
+    ...pageFieldIndices,
+  ])
   // Page (report filter) members come from every source row; a selected item
   // then narrows the rows the rest of the report sees, as in Excel.
   const pageLevelItems: string[][] = pageFieldIndices.map((fieldIdx) => {
@@ -283,7 +289,7 @@ export function buildPivotLayout(
   })
   const pageItems: (number | null)[] = pageSpecs.map((page, index) => {
     if (page.item === undefined) return null
-    const at = pageLevelItems[index]!.indexOf(page.item)
+    const at = memberNamed(pageLevelItems[index]!, page.item)
     if (at < 0)
       throw new PivotLayoutError('pageItemMissing', { item: page.item, label: page.field })
     return at
@@ -484,7 +490,7 @@ export function buildPivotLayout(
     let baseItemIndex: number | undefined
     if (showDataAsNeedsBaseItem(mode)) {
       const itemLabel = spec.baseItemLabel ?? ''
-      baseItemIndex = items.indexOf(itemLabel)
+      baseItemIndex = memberNamed(items, itemLabel)
       if (baseItemIndex < 0) {
         throw new PivotLayoutError('baseItemMissing', { item: itemLabel, label })
       }

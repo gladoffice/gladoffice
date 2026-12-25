@@ -73,5 +73,11 @@ describe('filter conditions (docs/spec/sheets-agent.md, Filter by condition)', (
     expect(customFiltersMatch(exponent, 150)).toBe(false)
     const textBound = customFilters({ filters: [{ operator: 'lessThan', value: 'm' }] })
     expect(customFiltersMatch(textBound, 1)).toBe(false)
+    expect(['Apple', 'M', 'pear', ''].map((cell) => customFiltersMatch(textBound, cell))).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ])
   })
 })

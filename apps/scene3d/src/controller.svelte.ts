@@ -483,7 +483,17 @@ export class SceneController {
     // one selection: the new object, not a mesh still in edit mode
     this.leaveEditMode()
     const id = this.mintId()
-    await this.edit([{ op: 'add', node, id }], label)
+    this.message = ''
+    await this.run(async () => {
+      this.liveKey = null
+      await this.doc.apply([{ op: 'add', node, id }], label, this.applyOptions())
+      // its size is known only now: added again beside what it stands in, still one undo step
+      const x = node.position ? null : this.view?.beside(id)
+      if (typeof x !== 'number') return
+      this.doc.undo()
+      const beside: NodeSpec = { ...node, position: [round6(x), 0, 0] }
+      await this.doc.apply([{ op: 'add', node: beside, id }], label, this.applyOptions())
+    })
     if (this.nodes.has(id)) {
       this.select([id])
       this.frameSelection()

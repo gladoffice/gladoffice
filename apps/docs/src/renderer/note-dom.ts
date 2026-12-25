@@ -24,15 +24,19 @@ export function appendNoteRuns(
     sup.style.lineHeight = '0'
     row.append(sup)
   }
+  // a note's paragraph runs the way of its first letter, as it is saved (docx-engine, notes.ts)
+  row.dir = 'auto'
   if (it.richParas || it.text.includes('\n')) {
     const paras: NonNullable<PageNoteItem['richParas']> =
       it.richParas ?? it.text.split('\n').map((text) => [{ text }])
     paras.forEach((para, pi) => {
       const paragraph = document.createElement('span')
+      paragraph.dir = 'auto'
       paragraph.style.cssText = `display:block;min-height:1lh;padding-top:${it.spaceBeforePx ?? 0}px;padding-bottom:${it.spaceAfterPx ?? 0}px`
       if (pi === 0 && !it.noRefMark) paragraph.append(row.firstChild!)
       row.append(paragraph)
       for (const run of para) {
+        if (run.hidden) continue
         const span = document.createElement('span')
         span.textContent = run.label ?? run.text
         if (run.bold) span.style.fontWeight = '600'

@@ -134,7 +134,7 @@ it('convert --region reads a CSV as that region writes it', async () => {
   const source = join(dir, 'de.csv')
   writeFileSync(
     source,
-    'Datum;Preis;Menge;IP;ID;Code\r\n09.03.2016;1.234,50;1,5;192.168.1.1;123456789012345678;007\r\n',
+    'Datum;Preis;Menge;IP;ID;Code;Betrag\r\n09.03.2016;1.234,50;1,5;192.168.1.1;123456789012345678;007;1.234,50 €\r\n',
   )
   const back = async (...flags: string[]) => {
     const book = join(dir, 'de.xlsx')
@@ -157,10 +157,48 @@ it('convert --region reads a CSV as that region writes it', async () => {
   }
   // the date keeps its short date; the IP address and the long ID stay text
   expect(await back('--region', 'DE')).toBe(
-    '9.3.2016;1234,5;1,5;192.168.1.1;123456789012345678;007',
+    '9.3.2016;1.234,50;1,5;192.168.1.1;123456789012345678;007;1.234,50 €',
   )
-  // en-US reads them as text, as before
-  expect(await back()).toBe('09.03.2016,"1.234,50","1,5",192.168.1.1,123456789012345678,007')
+  // en-US writes none of them so
+  expect(await back()).toBe(
+    '09.03.2016,"1.234,50","1,5",192.168.1.1,123456789012345678,007,"1.234,50 €"',
+  )
+})
+
+it('--region US reads a CSV as the United States write it, no region leaves its dates text', async () => {
+  const dir = tempDir()
+  const source = join(dir, 'us.csv')
+  writeFileSync(source, 'Date,Price,Code\r\n12/31/2026,"1,234.56",007\r\n')
+  const back = async (...flags: string[]) => {
+    const book = join(dir, 'us.xlsx')
+    const made = await run(['convert', source, '--to', 'xlsx', '--out', book, '--force', ...flags])
+    expect(made.code, made.stderr).toBe(0)
+    const read = await run(['sheet', 'read', book, '--json'])
+    return read.json().detail.rows[1]
+  }
+  expect(await back('--region', 'US')).toEqual([46387, 1234.56, '007'])
+  // the next run without the flag keeps the dates (one MCP server runs many)
+  expect(await back()).toEqual(['12/31/2026', 1234.56, '007'])
+})
+
+it('a CSV read without a region has the numbers en-US writes', async () => {
+  const dir = tempDir()
+  const source = join(dir, 'us.csv')
+  const book = join(dir, 'us.xlsx')
+  writeFileSync(
+    source,
+    '"1,234",$5.50,"(1,234)",-$5.50,($5.50),12%\r\n"1,23",007,3/9/2016,(555) 123-4567,a,b\r\n',
+  )
+  const rows = [
+    [1234, 5.5, -1234, -5.5, -5.5, 0.12],
+    ['1,23', '007', '3/9/2016', '(555) 123-4567', 'a', 'b'],
+  ]
+  const read = async (file: string) =>
+    (await run(['sheet', 'read', file, '--json'])).json().detail.rows
+  expect(await read(source)).toEqual(rows)
+  const made = await run(['convert', source, '--to', 'xlsx', '--out', book])
+  expect(made.code, made.stderr).toBe(0)
+  expect(await read(book)).toEqual(rows)
 })
 
 // spreadsheet.md, CSV delimiter (owner decision, 2026-12-08)

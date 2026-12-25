@@ -80,7 +80,7 @@ interface Token {
 }
 
 /** The markup of a fragment in order: tags, comments/CDATA/PIs (`misc`) and the text between. */
-function tokens(xml: string): Token[] {
+export function tokens(xml: string): Token[] {
   const out: Token[] = []
   let at = 0
   while (at < xml.length) {
@@ -107,7 +107,7 @@ function tokens(xml: string): Token[] {
 }
 
 /** The token that closes the element opened at `i` (`i` for an empty one); -1 when unclosed. */
-function closeOf(toks: Token[], i: number): number {
+export function closeOf(toks: Token[], i: number): number {
   if (toks[i]!.kind !== 'open') return i
   let depth = 0
   for (let j = i; j < toks.length; j++) {
@@ -118,7 +118,7 @@ function closeOf(toks: Token[], i: number): number {
 }
 
 /** Open tag, inner xml and close tag of one element (null for a self-closing one). */
-function splitElement(xml: string): { open: string; inner: string; close: string } | null {
+export function splitElement(xml: string): { open: string; inner: string; close: string } | null {
   if (/\/>$/.test(xml) && markupEnd(xml, 0) === xml.length) return null
   const openEnd = markupEnd(xml, 0)
   const closeStart = xml.lastIndexOf('</')
@@ -409,7 +409,7 @@ export function unwrapBlockRevision(xml: string): string {
 }
 
 /** Attribute values of a raw tag, references decoded (escaped again on write). */
-function attrsOfTag(tag: string): Record<string, string> {
+export function attrsOfTag(tag: string): Record<string, string> {
   const out: Record<string, string> = {}
   const open = tag.slice(0, markupEnd(tag, 0))
   for (const m of open.matchAll(/([A-Za-z0-9:_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))
@@ -516,13 +516,19 @@ export function readTableRevision(xml: string): BlockRevision | null {
       (row) => editChild(row, 'w:trPr', (trPr) => withoutMarks(trPr, kind, author)),
       (p) => unmarkParagraph(p, kind, author),
     )
-    const under = kind === 'del' ? readTableRevision(plainXml) : null
-    return {
-      mark: { ...mark, ...(under?.mark.kind === 'ins' ? { over: under.mark } : {}) },
-      plainXml: under?.mark.kind === 'ins' ? under.plainXml : plainXml,
-    }
+    return overInsertion({ mark, plainXml }, readTableRevision)
   }
   return null
+}
+
+/** A deletion of what another author inserted holds that insertion, which `read` finds under it. */
+function overInsertion(
+  { mark, plainXml }: BlockRevision,
+  read: (xml: string) => BlockRevision | null,
+): BlockRevision {
+  const under = mark.kind === 'del' ? read(plainXml) : null
+  if (under?.mark.kind !== 'ins') return { mark, plainXml }
+  return { mark: { ...mark, over: under.mark }, plainXml: under.plainXml }
 }
 
 /**
@@ -568,16 +574,16 @@ function readMarkedParagraph(xml: string): BlockRevision | null {
   const rPrParts = rPr ? splitElement(rPr.xml) : null
   if (!rPrParts) return null
   const rPrChildren = splitXmlChildren(rPrParts.inner)
-  const markerIndex = rPrChildren.findIndex((c) => c.name === 'w:ins' || c.name === 'w:del')
-  if (markerIndex < 0) return null
-  // a paragraph mark both inserted and deleted is left to the run-level model
-  if (rPrChildren.filter((c) => c.name === 'w:ins' || c.name === 'w:del').length > 1) return null
-  const kind = rPrChildren[markerIndex].name === 'w:ins' ? 'ins' : 'del'
+  const deleted = rPrChildren.find((c) => c.name === 'w:del')
+  const marker = deleted ?? rPrChildren.find((c) => c.name === 'w:ins')
+  if (!marker) return null
+  const kind = deleted ? 'del' : 'ins'
   const runContent = children
     .filter((c) => c.name !== 'w:pPr')
     .map((c) => c.xml)
     .join('')
-  const mark = markOf(kind, rPrChildren[markerIndex].xml)
+  const mark = markOf(kind, marker.xml)
   if (!allRunsWrapped(runContent, kind, mark.author)) return null
-  return { mark, plainXml: unmarkParagraph(xml, kind, mark.author) }
+  const plainXml = unmarkParagraph(xml, kind, mark.author)
+  return overInsertion({ mark, plainXml }, readMarkedParagraph)
 }

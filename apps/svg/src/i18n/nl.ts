@@ -318,8 +318,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Uitknippaden, maskers, filters en andere behouden SVG-markup worden niet in de PDF opgenomen.',
-  'export.pdf.textFont':
-    'Tekst in {fonts} wordt in Helvetica getekend; tekens die ontbreken, worden weggelaten.',
+  'export.pdf.textFont': 'Tekst in {fonts} wordt in Helvetica getekend.',
+  'export.pdf.leftOut': 'Tekens die Helvetica niet heeft, worden weggelaten: {characters}',
   'export.pdf.pictures': 'Afbeeldingen die geen PNG of JPEG zijn, worden niet in de PDF opgenomen.',
   'export.pdf.stopOpacity':
     'De transparantie van stops in een verloop wordt in de PDF ondoorzichtig getekend.',
@@ -556,6 +556,8 @@ export default {
     'Delen van het stijlblad die van buiten het bestand worden geladen, zoals een gekoppeld lettertype, zijn verwijderd.',
   'io.svg.scriptStripped':
     'Scripts en gebeurtenis-handlers zijn verwijderd uit de geïmporteerde markup.',
+  'io.svg.outsideStripped':
+    'Delen van de tekening die van buiten het bestand worden geladen, zoals een in een stijl genoemde afbeelding, zijn verwijderd.',
   'io.svg.nestedTooDeep':
     'Deze tekening kan niet worden geopend: de groepen zijn meer dan {levels} niveaus diep genest. Hef enkele groeperingen op in de app waarin de tekening is gemaakt.',
   'io.svg.linkedPictures':

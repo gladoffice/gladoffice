@@ -436,7 +436,7 @@ export function packageFolderOpeningErrors(preload, report) {
 /**
  * What the SVG editor loads on use, never at its opening (svg-editor.md, Export and Inspector
  * tabs; Trace image; svg-asset-library.md, 10): the Embed fonts list, the inspector tabs other
- * than Properties, the motion library and Trace image.
+ * than Properties, Animate mode's timeline, the motion library and Trace image.
  * @type {[RegExp, string][]}
  */
 const svgOnUse = [
@@ -445,19 +445,51 @@ const svgOnUse = [
     /apps\/svg\/src\/components\/(?:LayersPanel\/LayersPanel|BonesPanel\/BonesPanel|SwatchesPanel\/SwatchesPanel)\.svelte$/,
     'an inspector tab but Properties',
   ],
+  [/apps\/svg\/src\/components\/Timeline\//, 'the timeline'],
   // the motion library's code, with the Bones panel (svg-asset-library.md, 10)
   [/apps\/svg\/src\/library\/(?:motion|clips)\.ts$/, 'the motion library'],
   // Trace image: the dialog, its strings, client, worker and tracer (svg-editor.md, Trace image)
   [/(?:apps\/svg\/src\/(?:trace|i18n\/trace)\/|packages\/trace-wasm\/)/, 'the image tracer'],
 ]
 
-export function svgFontEmbedOpeningErrors(preload, report) {
+/**
+ * What the Music editor loads on use, never at its opening (music/editor.md, Selection): the
+ * reader of MusicXML from another application's clipboard, and the ZIP code of a compressed one.
+ * @type {[RegExp, string][]}
+ */
+const musicOnUse = [
+  [
+    /packages\/music-core\/src\/interchange\/(?:musicxml|musicxml-import)\.ts$/,
+    'the MusicXML reader',
+  ],
+  [/node_modules\/fflate\//, 'the ZIP code'],
+]
+
+/**
+ * What the PDF editor loads on use (editors/pdf.md, Loaded on use): node-forge as a whole, for
+ * signatures, and the runner of form scripts, whose Worker holds QuickJS.
+ * @type {[RegExp, string][]}
+ */
+const pdfOnUse = [
+  [/node_modules\/node-forge\/lib\/index\.js$/, 'all of node-forge'],
+  [/apps\/pdf\/src\/engine\/forms\/scriptRunner\.ts$/, 'the runner of form scripts'],
+]
+
+/** @type {[string, string, [RegExp, string][]][]} */
+const onUseOfKinds = [
+  ['svg', 'SVG', svgOnUse],
+  ['music', 'Music', musicOnUse],
+  ['pdf', 'PDF', pdfOnUse],
+]
+
+export function onUseOpeningErrors(preload, report) {
   const errors = []
-  for (const file of new Set(preload.opening?.svg ?? []))
-    for (const id of report.modules?.[file] ?? [])
-      for (const [pattern, what] of svgOnUse)
-        if (pattern.test(id.replaceAll('\\', '/')))
-          errors.push(`SVG first open holds ${what}: ${id}`)
+  for (const [kind, name, onUse] of onUseOfKinds)
+    for (const file of new Set(preload.opening?.[kind] ?? []))
+      for (const id of report.modules?.[file] ?? [])
+        for (const [pattern, what] of onUse)
+          if (pattern.test(id.replaceAll('\\', '/')))
+            errors.push(`${name} first open holds ${what}: ${id}`)
   return errors
 }
 

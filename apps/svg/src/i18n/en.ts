@@ -364,7 +364,8 @@ export const en = {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Clip paths, masks, filters and other kept SVG markup are left out of the PDF.',
-  'export.pdf.textFont': 'Text in {fonts} is drawn in Helvetica; characters it lacks are left out.',
+  'export.pdf.textFont': 'Text in {fonts} is drawn in Helvetica.',
+  'export.pdf.leftOut': 'Characters Helvetica does not have are left out: {characters}',
   'export.pdf.pictures': 'Pictures other than PNG and JPEG are left out of the PDF.',
   'export.pdf.stopOpacity': 'Gradient stop transparency is drawn opaque in the PDF.',
   'export.png.outputSize': '{width}×{height} px',
@@ -593,6 +594,8 @@ export const en = {
   'io.svg.cssStripped':
     'Parts of the stylesheet that load from outside the file, such as a linked font, were removed.',
   'io.svg.scriptStripped': 'Scripts and event handlers were removed from the imported markup.',
+  'io.svg.outsideStripped':
+    'Parts of the drawing that load from outside the file, such as a picture named in a style, were removed.',
   'io.svg.nestedTooDeep':
     'This drawing cannot be opened: its groups are nested more than {levels} levels deep. Ungroup some of them in the app it was made in.',
   'io.svg.linkedPictures':

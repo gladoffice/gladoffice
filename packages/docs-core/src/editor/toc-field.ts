@@ -58,7 +58,8 @@ function bookmarkedBlocks(doc: PmNode, blocks: Block[], bookmark: string) {
     if (ended) return
     const own = bookmarksOf(node).some(same)
     const open = id !== undefined
-    if (!open && node.isTextblock && !own) return
+    // in a content control a mark may stand beside the paragraph, where the editor has none
+    if (!open && node.isTextblock && !own && !node.attrs.sdtShell) return
     const xml = xmlOfNode(node, blocks)
     const tags = [...xml.matchAll(/<w:bookmark(Start|End)\s[^>]*>/g)]
     const start = open ? null : tags.find((m) => m[1] === 'Start' && same(value(m[0], 'name')))

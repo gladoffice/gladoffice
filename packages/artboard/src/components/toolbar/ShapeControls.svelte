@@ -32,8 +32,8 @@
   const uid = $props.id()
 
   const s = $derived(els[0])
-  const set = (patch: Partial<ShapeElement>, transient = false) =>
-    editor.updateElements(ids, patch as Partial<CanvasElement>, { transient })
+  const set = (patch: Partial<ShapeElement>) =>
+    editor.updateElements(ids, patch as Partial<CanvasElement>)
   /** PowerPoint's Compound type, Cap type and Join type (single, flat, round when absent) */
   const OUTLINE = [
     {
@@ -129,50 +129,34 @@
   allowGradient
   value={s.fill}
   onChange={(fill) =>
-    editor.updateElements(
-      ids,
-      (el) => {
-        if (el.type === 'shape') setShapeFill(el, fill)
-      },
-      { transient: true },
-    )}
+    editor.updateElements(ids, (el) => {
+      if (el.type === 'shape') setShapeFill(el, fill)
+    })}
   pattern={s.fillPattern ?? null}
   onPattern={(pattern) =>
-    editor.updateElements(
-      ids,
-      (el) => {
-        if (el.type === 'shape') setShapePattern(el, pattern)
-      },
-      { transient: true },
-    )}
+    editor.updateElements(ids, (el) => {
+      if (el.type === 'shape') setShapePattern(el, pattern)
+    })}
   texture={s.fillImage?.texture ? s.fillImage : null}
-  onTexture={(image, transient) =>
-    editor.updateElements(
-      ids,
-      (el) => {
-        if (el.type === 'shape') setShapeTexture(el, image)
-      },
-      { transient },
-    )}
+  onTexture={(image) =>
+    editor.updateElements(ids, (el) => {
+      if (el.type === 'shape') setShapeTexture(el, image)
+    })}
   sketch={s.fillSketch ?? null}
-  onSketch={(sketch, transient, keep) =>
-    editor.updateElements(
-      ids,
-      (el) => {
-        if (el.type !== 'shape') return
-        // a hand-drawn fill replaces a pattern or picture fill; the fill stays its colour,
-        // made solid and visible for each shape on its own (a gradient's first stop, no
-        // colour: the default ink), never another selected shape's
-        if (sketch) {
-          if (!el.fillSketch) el.fill = sketchInk(el.fill)
-          else if (keep) return
-          el.fillSketch = { ...sketch }
-          delete el.fillPattern
-          delete el.fillImage
-        } else delete el.fillSketch
-      },
-      { transient },
-    )}
+  onSketch={(sketch, keep) =>
+    editor.updateElements(ids, (el) => {
+      if (el.type !== 'shape') return
+      // a hand-drawn fill replaces a pattern or picture fill; the fill stays its colour,
+      // made solid and visible for each shape on its own (a gradient's first stop, no
+      // colour: the default ink), never another selected shape's
+      if (sketch) {
+        if (!el.fillSketch) el.fill = sketchInk(el.fill)
+        else if (keep) return
+        el.fillSketch = { ...sketch }
+        delete el.fillPattern
+        delete el.fillImage
+      } else delete el.fillSketch
+    })}
 />
 <PictureFillPopover {els} {ids} />
 <Popover width={264}>
@@ -224,26 +208,23 @@
           allowGradient
           value={s.strokeGradient ?? s.stroke ?? '#1f232d'}
           onChange={(fill) =>
-            editor.updateElements(
-              ids,
-              (el) => {
-                if (el.type !== 'shape') return
-                // a gradient line keeps its first stop as the colour
-                if (typeof fill === 'string') {
-                  el.stroke = fill
-                  delete el.strokeGradient
-                } else {
-                  el.strokeGradient = fill
-                  el.stroke = fill.stops[0]?.color ?? el.stroke
-                }
-              },
-              { transient: true },
-            )}
+            editor.updateElements(ids, (el) => {
+              if (el.type !== 'shape') return
+              // a gradient line keeps its first stop as the colour
+              if (typeof fill === 'string') {
+                el.stroke = fill
+                delete el.strokeGradient
+              } else {
+                el.strokeGradient = fill
+                el.stroke = fill.stops[0]?.color ?? el.stroke
+              }
+            })}
         />
       </div>
       <div class="field" data-outline-width>
         <span class="field-label">{t('Width')}</span>
         <NumberField
+          ariaLabel={t('Width')}
           value={s.strokeWidth}
           min={0}
           max={60}

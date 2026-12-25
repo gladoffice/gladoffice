@@ -29,6 +29,8 @@ const SIGNS: Record<string, string> = {
   '[': 'BracketLeft',
   ']': 'BracketRight',
 }
+/** a comma or full stop on a letter's place (Dvorak's W and E), with Shift too */
+const POINTS: Record<string, string> = { ',': 'Comma', '<': 'Comma', '.': 'Period', '>': 'Period' }
 
 /**
  * The US key a shortcut means (docs/spec/quality.md, Shortcut letters): of the letter or the
@@ -41,7 +43,8 @@ export function shortcutCode(event: KeyboardEvent): string {
   // the digits Docs has shortcuts for stay digits: Czech types + on the 1
   if (/^Digit[0-35]$/.test(place)) return place
   // a letter's place that types a sign, such as Colemak's semicolon on P, is not that letter
-  return SIGNS[letter] ?? (letter === 'process' || place.startsWith('Key') ? '' : place)
+  if (letter === 'process') return ''
+  return SIGNS[letter] ?? (place.startsWith('Key') ? (POINTS[letter] ?? '') : place)
 }
 
 function matches(event: KeyboardEvent, shortcut: DocsShortcut): boolean {

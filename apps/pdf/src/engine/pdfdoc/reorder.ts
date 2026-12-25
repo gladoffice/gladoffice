@@ -6,12 +6,13 @@
  */
 import { PdfError } from '../errors';
 import { PdfDocument } from '../pdfium/document';
+import { countSignatures } from '../pdfium/signatures';
 import { withAlloc, writeI32 } from '../pdfium/memory';
 import { keepLabels, labelNames, labelTree } from './page-labels';
 import { textValue } from './stringSecurity';
 import { RawPdf, spliceValue } from '../text/pdfdoc/raw';
 import { appendRevision, type RevisionObject } from '../text/pdfdoc/revision';
-import { fromLatin1 } from '../text/pdfdoc/bytes';
+import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 
 /** The same move in a protected PDF, whose bytes cannot be read here: PDFium's own. */
 export function movePages(doc: PdfDocument, order: number[]): void {
@@ -27,8 +28,16 @@ export function movePages(doc: PdfDocument, order: number[]): void {
 
 const INHERITABLE = ['Resources', 'MediaBox', 'CropBox', 'Rotate'] as const;
 
+/**
+ * Whether the last revision broke off. PDFium looks for `startxref` in the last 4 KB and else shows
+ * the objects it finds, but a revision appended here would refer to the older one that is whole.
+ */
+const tailCut = (bytes: Uint8Array) =>
+  !toLatin1(bytes.subarray(-4096)).includes('startxref') && toLatin1(bytes).includes('startxref');
+
 /** `order[k]` is the current index of the page that should land at position k. */
 export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<Uint8Array> {
+  if (tailCut(bytes)) return movedByPdfium(bytes, order);
   const pdf = await RawPdf.parse(bytes);
   if (!pdf) throw new PdfError('INVALID_FILE', 'Cannot parse the document structure');
   if (pdf.encrypted)
@@ -51,7 +60,8 @@ export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<
   // New root: same dictionary, Kids in the new order, Count = n.
   let newPages = pagesBody;
   const kids = pdf.valueSpan(newPages, 'Kids');
-  const kidsText = `[ ${order.map((i) => `${pages[i]} 0 R`).join(' ')} ]`;
+  const ref = (num: number) => `${num} ${pdf.generationOf(num)} R`;
+  const kidsText = `[ ${order.map((i) => ref(pages[i]!)).join(' ')} ]`;
   newPages = kids
     ? spliceValue(newPages, kids, kidsText)
     : newPages.replace(/>>\s*$/, ` /Kids ${kidsText} >>`);
@@ -70,8 +80,8 @@ export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<
     let next = body;
     const parent = pdf.valueSpan(next, 'Parent');
     next = parent
-      ? spliceValue(next, parent, `${pagesNum} 0 R`)
-      : next.replace(/>>\s*$/, ` /Parent ${pagesNum} 0 R >>`);
+      ? spliceValue(next, parent, ref(pagesNum))
+      : next.replace(/>>\s*$/, ` /Parent ${ref(pagesNum)} >>`);
     for (const key of INHERITABLE) {
       if (pdf.valueSpan(next, key)) continue;
       const inherited = inheritedValue(pdf, num, key, pagesNum);
@@ -93,8 +103,19 @@ export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<
   }
 
   const out = appendRevision(pdf, objects);
-  if (!out) throw new PdfError('UNSUPPORTED', 'This file structure cannot be extended');
-  return out;
+  // a file without a cross-reference section has nothing a revision could follow
+  return out ?? movedByPdfium(bytes, order);
+}
+
+/** The move as PDFium reads the file; a signed one keeps its bytes. */
+async function movedByPdfium(bytes: Uint8Array, order: number[]): Promise<Uint8Array> {
+  const doc = await PdfDocument.open(bytes);
+  try {
+    movePages(doc, order);
+    return doc.save({ incremental: countSignatures(doc) > 0 });
+  } finally {
+    doc.dispose();
+  }
 }
 
 /** Raw value text of an inheritable key from the page's ancestors below the root. */

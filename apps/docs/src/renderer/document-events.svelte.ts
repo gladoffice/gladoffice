@@ -13,8 +13,11 @@ import {
 } from '@gladoffice/docs-core/editor/hf-editor'
 import { formatPageNumber } from '@gladoffice/docs-core/pagination'
 import type { HfAction, HfEditingInfo } from './header-footer-ui'
-import { PAGE_MARK } from '@gladoffice/docx-engine'
-import { hfHasPageField, hfWithoutPageMarks } from '@gladoffice/docs-core/editor/hf-dom'
+import {
+  hfHasPageField,
+  hfWithoutPageMarks,
+  hfWithPageNumber,
+} from '@gladoffice/docs-core/editor/hf-dom'
 import { rasterPictureAttrs, svgPictureAttrsFor } from '@gladoffice/docs-core/editor/image-actions'
 import { svgTextOf } from '@gladoffice/docs-core/editor/svg-picture'
 import { focusDocumentNow } from './ribbon-focus'
@@ -28,6 +31,7 @@ import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentHf } from './document-hf.svelte'
 import type { DocumentSections } from './document-sections.svelte'
 import type { DocumentActions } from './document-actions.svelte'
+import type { DocumentLayout } from './document-layout.svelte'
 import type { DocumentControllerOptions, StoreUndo } from './document-controller.svelte'
 
 type DocumentMouseEvent = MouseEvent
@@ -45,6 +49,7 @@ export function createDocumentEvents(
   hf: DocumentHf,
   sect: DocumentSections,
   actions: DocumentActions,
+  layout: DocumentLayout,
   late: StoreUndo,
 ) {
   const {
@@ -274,6 +279,8 @@ export function createDocumentEvents(
     const pageIdx = Number(el.dataset.hfPageIdx ?? 0)
     const page = el.dataset.hfPage ?? '1'
     const resolved = hf.hfResolveAt(si, kind, variant)
+    const place = () => [hf.hfSections.length, hf.hfSections[si]?.lastBlockIndex].join()
+    const opened = place()
     const value = resolved.value ?? { text: '' }
     let host = el
     let saved = Array.from(el.childNodes)
@@ -287,7 +294,9 @@ export function createDocumentEvents(
       spellcheck: st.spellcheckActive,
       onCommit: (next) => {
         committed = true
-        // the ribbon may have unlinked the section since the editor opened
+        // the assistant may have made a break above since the editor opened
+        if (place() !== opened) return
+        // the ribbon may have unlinked the section since then
         commitHfAtRef.current(si, kind, variant, next, resolved.owner)
       },
       onExit: () => {
@@ -335,7 +344,7 @@ export function createDocumentEvents(
   }
 
   const firstPageNoText = $derived(
-    formatPageNumber(st.sections[0]?.pageNumberStart ?? 1, st.sections[0]?.pageNumberFmt),
+    formatPageNumber(hf.hfSections[0]?.pageNumberStart ?? 1, hf.hfSections[0]?.pageNumberFmt),
   )
 
   const lastPageNoText = $derived(st.lastPageNo?.text ?? String(st.pageInfo.total))
@@ -389,29 +398,27 @@ export function createDocumentEvents(
     const refocus = () => {
       if (hfEditorRef.current) sub?.commands.focus()
     }
-    const sectionOf = (kind: 'header' | 'footer') =>
-      cur?.section ?? (kind === 'header' ? 0 : hf.lastSectionIdx)
-    const variant = cur?.variant ?? 'default'
+    // from the open strip, else for the page of the caret
+    const { section, variant, pageIdx } = cur ?? layout.caretHf()
     switch (action.type) {
       case 'close':
         hfEditorRef.current?.exit()
         break
       case 'goto':
       case 'edit':
-        openHfEditor(action.kind, cur?.pageIdx)
+        openHfEditor(action.kind, pageIdx)
         break
       case 'remove':
         hfEditorRef.current?.exit()
-        commitHfAt(sectionOf(action.kind), action.kind, variant, { text: '' })
+        commitHfAt(section, action.kind, variant, { text: '' })
         break
-      case 'pageNumber':
+      case 'pageNumber': {
         hfEditorRef.current?.exit()
-        commitHfAt(sectionOf(action.kind), action.kind, variant, {
-          text: PAGE_MARK,
-          pageNumber: true,
-          paras: [{ align: action.align, runs: [{ text: PAGE_MARK }] }],
-        })
+        const { value, images } = hf.hfResolveAt(section, action.kind, variant)
+        const next = hfWithPageNumber(value, images, action.align)
+        commitHfAt(section, action.kind, variant, next)
         break
+      }
       case 'pageNumberHere':
         if (sub) insertHfField(sub, 'PAGE')
         break
@@ -425,9 +432,8 @@ export function createDocumentEvents(
         hfEditorRef.current?.exit()
         late.withStoreUndo(() => {
           for (const kind of ['header', 'footer'] as const) {
-            const v = hf.hfValueAt(sectionOf(kind), kind, variant)
-            if (hfHasPageField(v))
-              commitHfAt(sectionOf(kind), kind, variant, hfWithoutPageMarks(v!))
+            const v = hf.hfValueAt(section, kind, variant)
+            if (hfHasPageField(v)) commitHfAt(section, kind, variant, hfWithoutPageMarks(v!))
           }
         })
         break
@@ -535,7 +541,6 @@ export function createDocumentEvents(
     get lastPageIdx() {
       return lastPageIdx
     },
-    openHfEditor,
     onHfAction,
     get hfEditingInfo() {
       return hfEditingInfo

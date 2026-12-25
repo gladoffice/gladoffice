@@ -2,7 +2,7 @@
 // Text boxes of a header or footer part as the strip edits them
 // (docs/spec/docs-source-roundtrip.md, Save fidelity).
 import type { TextboxParaPatch } from '../generate'
-import { PAGE_MARK, TOTAL_PAGES_MARK, type HfParagraph } from '../types'
+import { PAGE_MARK, TOTAL_PAGES_MARK, type HfParagraph, type Run } from '../types'
 
 function hfBoxesByIndex(paras: HfParagraph[]): Map<number, HfParagraph[]> {
   const boxes = new Map<number, HfParagraph[]>()
@@ -14,6 +14,20 @@ function hfBoxesByIndex(paras: HfParagraph[]): Map<number, HfParagraph[]> {
   }
   return boxes
 }
+
+const withPageRuns = (runs: readonly Run[]): Run[] =>
+  runs.flatMap((run) => {
+    if (!run.text.includes(PAGE_MARK) && !run.text.includes(TOTAL_PAGES_MARK)) return [run]
+    return run.text
+      .split(/([\uE000\uE001])/)
+      .filter(Boolean)
+      .map((text) => {
+        if (text === PAGE_MARK || text === TOTAL_PAGES_MARK) {
+          return { ...run, text: '1', instrField: text === PAGE_MARK ? 'PAGE' : 'NUMPAGES' }
+        }
+        return { ...run, text }
+      })
+  })
 
 export function hfTextboxPatches(
   edited: HfParagraph[],
@@ -31,19 +45,11 @@ export function hfTextboxPatches(
         JSON.stringify(p.runs) === JSON.stringify(before[i]?.runs)
       )
         return null
-      const runs = p.runs.flatMap((run) => {
-        if (!run.text.includes(PAGE_MARK) && !run.text.includes(TOTAL_PAGES_MARK)) return [run]
-        return run.text
-          .split(/([\uE000\uE001])/)
-          .filter(Boolean)
-          .map((text) => {
-            if (text === PAGE_MARK || text === TOTAL_PAGES_MARK) {
-              return { ...run, text: '1', instrField: text === PAGE_MARK ? 'PAGE' : 'NUMPAGES' }
-            }
-            return { ...run, text }
-          })
-      })
-      return { runs, ...(p.align !== before[i]?.align ? { align: p.align ?? null } : {}) }
+      return {
+        runs: withPageRuns(p.runs),
+        opened: before[i] && withPageRuns(before[i].runs),
+        ...(p.align !== before[i]?.align ? { align: p.align ?? null } : {}),
+      }
     })
     if (patches.length !== before.length || patches.some(Boolean)) byIndex[index] = patches
   }

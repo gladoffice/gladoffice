@@ -31,6 +31,20 @@
     ['none', 'ribbonRevDisplayNone'],
     ['original', 'ribbonRevDisplayOriginal'],
   ]
+  const PLACES: Record<string, StringKey> = {
+    header: 'ribbonAlsoHeaders',
+    footer: 'ribbonAlsoFooters',
+    footnotes: 'ribbonAlsoFootnotes',
+    endnotes: 'ribbonAlsoEndnotes',
+    comments: 'ribbonAlsoComments',
+    styles: 'ribbonAlsoStyles',
+    numbering: 'ribbonAlsoLists',
+    'building blocks': 'ribbonAlsoBlocks',
+    body: 'ribbonAlsoBody',
+  }
+  const alsoIn = $derived(
+    props.revisionsElsewhere.map(([place, count]) => `${t(PLACES[place]!)} (${count})`).join(', '),
+  )
   $effect(() => {
     if (!props.aiAvailable && props.dropdown === 'translate') props.setDropdown(() => null)
   })
@@ -359,16 +373,16 @@
             count: props.revisionCount,
           }),
           kind === 'accept' ? 'Accept' : 'Reject',
-          !revisionWritable || props.revisionCount === 0,
+          !revisionWritable || (props.revisionCount === 0 && !alsoIn),
         )}
         {#if props.dropdown === `${kind}Rev`}
           <div data-rb-panel="" class="layout-menu">
             {#each [false, true] as all (all)}
               <button
                 data-command={`review.${kind}-${all ? 'all' : 'one'}`}
-                disabled={!revisionWritable || props.revisionCount === 0}
+                disabled={!revisionWritable || (props.revisionCount === 0 && !(all && alsoIn))}
                 onclick={() =>
-                  command(revisionWritable && props.revisionCount > 0, () =>
+                  command(revisionWritable, () =>
                     (kind === 'accept' ? props.onAcceptRevision : props.onRejectRevision)(all),
                   )}
                 >{t(
@@ -382,6 +396,7 @@
                 )}</button
               >
             {/each}
+            {#if alsoIn}<p class="also-in">{t('ribbonAlsoIn', { places: alsoIn })}</p>{/if}
           </div>
         {/if}
       </div>
@@ -453,3 +468,11 @@
   </div>
   <div class="ribbon-group-label">{t('ribbonGroupProtect')}</div>
 </div>
+
+<style>
+  .also-in {
+    max-width: 260px;
+    margin: 4px 10px;
+    color: var(--text-muted);
+  }
+</style>

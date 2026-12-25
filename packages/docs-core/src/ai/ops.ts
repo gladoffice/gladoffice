@@ -10,6 +10,7 @@ import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { tableOpDefs } from './table-ops'
 import { loadedPlace, moreOpDefs } from './more-op-catalog'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
+import { withTrackRecorder } from '../editor/revisions'
 import { MAKES_3D, model3dOpDefs } from './model3d-op-catalog'
 import { FEATURE_3D } from '@gladoffice/platform/features'
 import { normalizeOps, opAliasIndex } from '@gladoffice/platform/op-catalog'
@@ -57,7 +58,7 @@ import {
 } from './ops/runners'
 import { frozenSelectionRange, summarize, receipt, changedBlocksLine, failure } from './ops/report'
 import { atIndexes, carryNumbers } from './block-numbers'
-import { idTargetError, withIdIndexes, type ParaIdLookup } from './block-ids'
+import { idTargetError, withBlockIndexes, type ParaIdLookup } from './block-ids'
 export { MIN_FONT_SIZE_PT, MAX_FONT_SIZE_PT } from './ops/validate'
 export type { TopBlock } from './ops/targets'
 
@@ -131,6 +132,9 @@ export interface Op {
 /** text outside the body that findReplace does not change, named for the model */
 export interface FindPlace {
   name: string
+  /** the Find panel's name for it; null for what a person does not see as text (a description) */
+  kind:
+    'header' | 'footer' | 'footnote' | 'endnote' | 'comment' | 'textBox' | 'chart' | 'field' | null
   text: string
 }
 
@@ -166,8 +170,6 @@ export interface OpContext {
   contentWidthPx?: (blockIndex: number) => number | null
   /** the opened file's w14:paraId by docxIndex, for { id } targets (docs/spec/agent-editors.md, Docs block ids) */
   paraIdOf?: ParaIdLookup
-  /** headers, footers, notes and comments, for findReplace over the whole document */
-  outsideBody?: () => FindPlace[]
 }
 
 export interface OpResult {
@@ -640,8 +642,10 @@ export function deletedBlockCount(editor: Editor, given: unknown, paraIdOf?: Par
   for (const raw of ops) {
     if (!raw || typeof raw !== 'object' || (raw as Op).op !== 'deleteBlocks') continue
     try {
-      const op = withIdIndexes(atIndexes(raw as Op, editor.state.doc), editor.state.doc, paraIdOf)
-      for (const block of matchTarget(editor.state.doc, targetOf(op), { from, to }))
+      const { doc } = editor.state
+      const styles = editor.storage.listNumbering?.styles
+      const op = withBlockIndexes(atIndexes(raw as Op, doc), doc, paraIdOf, styles)
+      for (const block of matchTarget(doc, targetOf(op), { from, to }))
         if (!isTrackedDeleted(block.node)) deleted.add(block.index)
     } catch {
       /* executeOps reports the op */
@@ -702,6 +706,7 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
 
   const tr = editor.state.tr
   const schema = editor.schema
+  const styles = editor.storage.listNumbering?.styles
   const selection = frozenSelectionRange(editor, ctx.selection) ?? editor.state.selection
   const cells = ctx.selection ? ctx.selection.cells : editor.state.selection.ranges.length > 1
   const results: OpResult[] = []
@@ -717,7 +722,7 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
       }
       const before = tr.doc
       const done = tr.steps.length
-      const resolved = withIdIndexes(atIndexes(op, tr.doc), tr.doc, ctx.paraIdOf)
+      const resolved = withBlockIndexes(atIndexes(op, tr.doc), tr.doc, ctx.paraIdOf, styles)
       const result = def.apply(resolved, { tr, schema, sel, ctx, editor })
       carryNumbers(tr, done)
       results.push(result)
@@ -728,7 +733,7 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
           `op #${ops.indexOf(op)} ${op.op}: ${typeof result.report === 'string' ? result.report : result.report()}`,
         )
       else if (op.target !== undefined && ctx.source !== 'ui') {
-        const line = changedBlocksLine(before, tr.doc)
+        const line = changedBlocksLine(before, tr.doc, styles)
         if (line) reports.push(`op #${ops.indexOf(op)} ${op.op} changed blocks ${line}`)
       }
     }
@@ -741,22 +746,10 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
     tr.setMeta('docsOps', { source: ctx.source ?? 'ai', ops: planned.map(([op]) => op.op) })
     // route through the TrackChanges recorder so AI format/text edits become
     // reviewable revisions under the AI author (same pipeline as manual edits)
-    const storage = editor.storage.trackChanges as { enabled: boolean; author: string } | undefined
-    if (ctx.track && storage) {
-      const prev = { enabled: storage.enabled, author: storage.author }
-      storage.enabled = true
-      storage.author = ctx.track.author
-      try {
-        reportUnrecorded(editor, edits, reports)
-        editor.view.dispatch(tr)
-      } finally {
-        storage.enabled = prev.enabled
-        storage.author = prev.author
-      }
-    } else {
-      if (ctx.source !== 'ui') reportUnrecorded(editor, edits, reports)
+    withTrackRecorder(editor, ctx.track, () => {
+      if (ctx.track || ctx.source !== 'ui') reportUnrecorded(editor, edits, reports)
       editor.view.dispatch(tr)
-    }
+    })
   }
   const summary = summarize(results)
   return {

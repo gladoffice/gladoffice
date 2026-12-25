@@ -56,8 +56,6 @@ export const es = {
   appNewFailed: 'Error al crear el documento: {error}',
   appSaveFailed: 'Error al guardar: {error}',
   appSectionBreakInserted: 'Salto de sección insertado ({type})',
-  appSectionBreakPending:
-    'Salto de sección insertado; la nueva sección se aplicará después de guardar',
   appBreakNextPage: 'Página siguiente',
   appBreakContinuous: 'Continua',
   appBreakEvenPage: 'Página par',
@@ -461,6 +459,8 @@ export const es = {
   appReplacePlaceholder: 'Reemplazar con',
   appReplace: 'Reemplazar',
   appReplaceAll: 'Reemplazar todo',
+  appReplacedCount: 'Reemplazos: {count}.',
+  appStillElsewhere: 'Aún aparece en otros lugares: {places}.',
   appUseWildcards: 'Usar caracteres comodín (? * [ ] < >)',
   appUseRegex: 'Usar expresiones regulares',
   appMatchWidth: 'Distinguir ancho medio/completo',

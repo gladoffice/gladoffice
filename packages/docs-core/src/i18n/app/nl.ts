@@ -57,8 +57,6 @@ export const nl = {
   appNewFailed: 'Document maken mislukt: {error}',
   appSaveFailed: 'Opslaan mislukt: {error}',
   appSectionBreakInserted: 'Sectie-einde ingevoegd ({type})',
-  appSectionBreakPending:
-    'Sectie-einde ingevoegd; de nieuwe sectie wordt van kracht na het opslaan',
   appBreakNextPage: 'Volgende pagina',
   appBreakContinuous: 'Doorlopend',
   appBreakEvenPage: 'Even pagina',
@@ -465,6 +463,8 @@ export const nl = {
   appReplacePlaceholder: 'Vervangen door',
   appReplace: 'Vervangen',
   appReplaceAll: 'Alles vervangen',
+  appReplacedCount: 'Vervangen: {count}.',
+  appStillElsewhere: 'Staat nog op andere plaatsen: {places}.',
   appUseWildcards: 'Jokertekens gebruiken (? * [ ] < >)',
   appUseRegex: 'Reguliere expressies gebruiken',
   appMatchWidth: 'Halve/volle breedte onderscheiden',

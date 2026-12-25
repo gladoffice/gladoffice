@@ -250,6 +250,17 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     doc.dispose();
   });
 
+  it('Flatten bakes in the number format in a form that has readers draw its fields', async () => {
+    const amount = widget(
+      '50 600 300 620',
+      '/FT /Tx /T (A) /DA (/Helv 12 Tf 0 g) /V (1234.5) /AA << /F << /S /JavaScript /JS (AFNumber_Format\\(2, 0, 0, 0, "$", true\\);) >> >>',
+    );
+    const doc = await PdfDocument.open(form([amount], '/NeedAppearances true'));
+    await flattenForms(doc);
+    expect(extractPageText(doc, 0)).toContain('$1,234.50');
+    doc.dispose();
+  });
+
   it('a form whose fields are all drawn again keeps the number format of the others', async () => {
     const amount = (name: string, value: string, script: string) =>
       widget(
@@ -437,6 +448,43 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
       failure: { error: expect.stringContaining('Connect to the internet') },
     });
   });
+});
+
+it('XFDF has the export value of every choice in a list, and fills by it', async () => {
+  const list = (more: string) =>
+    form([
+      widget('50 600 200 700', `/FT /Ch /Ff 2097152 /T (L) /DA (/Helv 12 Tf 0 g) ${more}`),
+      widget('50 400 200 500', '/FT /Ch /Ff 2097152 /T (P) /Opt [(x) (y) (z)]'),
+    ]);
+  const doc = await PdfDocument.open(
+    list('/Opt [[(DE) (Germany)] (Spain) [<FEFF67714EAC> (Tokyo)]]'),
+  );
+  const chosen = (index: number) =>
+    readFields(doc, 0)[index]!.options!.flatMap((o) => (o.selected ? [o.label] : []));
+  setFieldValue(doc, 0, 1, ['Germany', 'Tokyo']);
+  setFieldValue(doc, 0, 2, ['x', 'z']);
+  const xml = exportXfdf(doc);
+  expect(xml).toMatch(/<value>DE<\/value>\s*<value>東京<\/value>/);
+  expect(xml).toMatch(/<value>x<\/value>\s*<value>z<\/value>/);
+  setFieldValue(doc, 0, 1, []);
+  const none = exportXfdf(doc);
+  setFieldValue(doc, 0, 1, ['Spain']);
+  importXfdf(doc, xml);
+  expect([chosen(1), chosen(2)]).toEqual([
+    ['Germany', 'Tokyo'],
+    ['x', 'z'],
+  ]);
+  // a file with the labels, as earlier versions wrote it
+  importXfdf(doc, xml.replace('<value>DE<', '<value>Germany<').replace('東京', 'Spain'));
+  expect(chosen(1)).toEqual(['Germany', 'Spain']);
+  importXfdf(doc, none);
+  expect([chosen(1), chosen(2)]).toEqual([[], ['x', 'z']]);
+  doc.dispose();
+  // "Please choose" stores nothing, and a list without a choice does not take it
+  const ask = await PdfDocument.open(list('/Opt [[() (Please choose)] [(DE) (Germany)]]'));
+  importXfdf(ask, exportXfdf(ask));
+  expect(readFields(ask, 0)[1]!.options!.some((o) => o.selected)).toBe(false);
+  ask.dispose();
 });
 
 it('a drop-down stores the export value of its choice and shows the label', async () => {

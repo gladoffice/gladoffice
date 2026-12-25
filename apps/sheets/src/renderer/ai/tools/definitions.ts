@@ -30,9 +30,9 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
   {
     name: 'read_range',
     description:
-      'Read current values/formulas by rectangular range, returning a grid with row numbers and column letters. ' +
+      'Read current values/formulas of a rectangular range as a grid with row numbers and column letters. ' +
       'The requested range is not the worksheet data extent: never infer total row or record count from its ending row; use get_workbook_context. ' +
-      'This is the preferred way to read data; max 2000 cells — read larger regions in multiple calls. ' +
+      'The preferred way to read data; max 2000 cells — read larger regions in several calls. ' +
       "A leading ' marks a number stored as text ('210): SUM and SUMIF skip it; the ' is not part of the text.",
     inputSchema: {
       type: 'object',
@@ -43,8 +43,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
         },
         sheetId: {
           type: 'string',
-          description:
-            'Sheet to read from (id from get_workbook_context); reads the active sheet when omitted',
+          description: 'Sheet id from get_workbook_context; the active sheet when omitted',
         },
       },
       required: ['range'],
@@ -53,7 +52,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
   {
     name: 'aggregate_range',
     description:
-      'Compute statistics for a range without reading or modifying it cell by cell: non-empty count, distinct-value count, ' +
+      'Compute statistics for a range without reading it cell by cell: non-empty count, distinct-value count, ' +
       'numeric sum/average/min/max, and the most frequent values. Handles very large ranges (up to 1,000,000 cells) efficiently. ' +
       'ALWAYS use this for questions like "how many distinct suppliers/customers", value distributions, or column totals on large sheets — ' +
       'never loop read_range over big data and never write COUNTIF/SUMPRODUCT distinct-count formulas (they are rejected as too expensive). ' +
@@ -100,8 +99,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
         range: { type: 'string', description: 'Range like "A1:D20"' },
         sheetId: {
           type: 'string',
-          description:
-            'Sheet to read from (id from get_workbook_context); reads the active sheet when omitted',
+          description: 'Sheet id from get_workbook_context; the active sheet when omitted',
         },
       },
       required: ['range'],
@@ -139,8 +137,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
         },
         sheetId: {
           type: 'string',
-          description:
-            'Sheet to read from (id from get_workbook_context); reads the active sheet when omitted',
+          description: 'Sheet id from get_workbook_context; the active sheet when omitted',
         },
       },
       required: ['addresses'],
@@ -246,7 +243,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'Submit a batch of change operations, applied to the workbook immediately (the user can roll back with the [Undo] button or ⌘Z). Basic operations: ' +
       '{op:"setCell",sheetId,address,value} | {op:"setFormula",sheetId,address,formula(starts with =)} | ' +
       '{op:"clearCell",sheetId,address} | {op:"renameSheet",sheetId,name}. ' +
-      'Field definitions for the remaining operations live in the guides — read guide <topic> before using them: ' +
+      'The fields of the other operations are in the guides — read guide <topic> before using them: ' +
       'writing(setRange/fillRange/copyRange/moveRange/convertToValues/clearRange/findReplace) | formatting(formatRange/applyCellStyle/setTheme) | ' +
       'layout(sortRange/mergeCells/unmergeCells/setRowHeight/setColWidth/autofitRowHeight/autofitColWidth/setRowsHidden/setColsHidden/groupRows/groupCols/setFreeze/setPageSetup) | ' +
       'structure(insertRows/deleteRows/insertCols/deleteCols/insertCells/deleteCells/addSheet/deleteSheet/' +
@@ -254,7 +251,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'charts(addChart/editChart/deleteVisual/addSparkline/addShape/editShape/addImage) | ' +
       'pivot(addPivot/editPivot/refreshPivot) | ' +
       'table(addTable/addTableRow/addTableColumn/deleteTableRow/deleteTableColumn/deleteTable) | ' +
-      'data(setHyperlink/setFilter/clearFilter/setFilterCriteria/addConditionalFormat/' +
+      'data(setHyperlink/setFilter/clearFilter/reapplyFilter/setFilterCriteria/addConditionalFormat/' +
       'clearConditionalFormats/setDataValidation/setNote/addDefinedName/deleteDefinedName/removeDuplicates/textToColumns/subtotal/goalSeek/setCalculationMode/calculate/setDocumentInfo, the last alone in its batch). ' +
       'Limits: structural operations (row/column/cell insert-delete, subtotal, sheet add/delete/duplicate/move/hide) cannot share a batch with other classes; at most 2000 expanded cell changes — ' +
       'except the range-level bulk ops fillRange / copyRange / moveRange / convertToValues / clearRange / findReplace / sortRange / formatRange, which take up to 200,000 cells each ' +

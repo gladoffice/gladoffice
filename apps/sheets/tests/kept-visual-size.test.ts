@@ -111,6 +111,8 @@ async function open(
     await act(async () => root.render(createElement(view)))
     const box = host.querySelector<HTMLElement>('.shape-editable')!
     Object.assign(box, { setPointerCapture() {}, releasePointerCapture() {} })
+    // jsdom lays nothing out, and a corner scales the picture by the size it has on screen
+    Object.defineProperties(box, { offsetWidth: { value: 200 }, offsetHeight: { value: 80 } })
     const send = (type: string, clientX: number, clientY: number, target: Element = box) =>
       act(async () => {
         target.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, clientX, clientY }))
@@ -296,7 +298,7 @@ it('such a picture moved or resized over hidden lines has its size again when op
   }
   for (const { corner, size } of [
     { corner: undefined, size: [200, 80] },
-    { corner: 'se', size: [230, 130] },
+    { corner: 'se', size: [325, 130] },
   ]) {
     const f = await open(over)
     expect(f.size()).toEqual([200, 80])

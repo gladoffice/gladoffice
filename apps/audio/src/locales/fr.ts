@@ -128,6 +128,8 @@ export default {
   mix: 'Dosage',
   delay: 'Retard',
   decay: 'Décroissance',
+  labelsGone:
+    '{count, plural, one {# marqueur a été supprimé} many {# marqueurs ont été supprimés} other {# marqueurs ont été supprimés}} avec le son : {names}. La commande Annuler les rétablit.',
   tailNote:
     'L’effet s’arrête à la fin de la sélection : incluez un silence après le son pour entendre l’effet s’éteindre.',
   highPass: 'Filtre passe-haut',
@@ -153,7 +155,7 @@ export default {
   labelsExported:
     '{count, plural, one {# plage marquée exportée.} many {# plages marquées exportées.} other {# plages marquées exportées.}}',
   labelsNotKept:
-    'Seuls les fichiers WAV conservent les marqueurs. Ce fichier a été enregistré sans ses marqueurs.',
+    'Les marqueurs dans leur état actuel ne sont pas dans ce fichier. Pour les conserver, enregistrez-le au format WAV, FLAC ou comme projet .gladaudio.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, one {# son du projet n’est utilisé par aucun clip et sera omis au prochain enregistrement.} many {# sons du projet ne sont utilisés par aucun clip et seront omis au prochain enregistrement.} other {# sons du projet ne sont utilisés par aucun clip et seront omis au prochain enregistrement.}}',

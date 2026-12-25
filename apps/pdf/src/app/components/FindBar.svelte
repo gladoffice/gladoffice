@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { ChevronDown, ChevronUp, X } from 'lucide';
   import { searchDocument, type SearchHit } from '@/engine/pdfium/textsel';
   import { searchPageHits } from '@/app/render/pageMirror';
@@ -20,19 +21,31 @@
   const current = $derived(annotation.current.findCurrent);
   const revision = $derived(document.current.revision);
 
-  /** A search is running and has found nothing yet: no "No matches" before its end. */
-  let searching = $state(false);
+  /** What is searched for: another object after each change. */
+  const asked = $derived({ open, query, matchCase, wholeWord, revision });
+  let ended = $state.raw<typeof asked>();
+  /** From the first key to the end of the search: no "No matches" before it. */
+  const searching = $derived(asked !== ended);
+
+  const count = $derived(
+    hits.length
+      ? t('find.count', { current: current + 1, total: hits.length })
+      : query && !searching
+        ? t('find.none')
+        : '',
+  );
 
   // Re-run the search when the query, options or document change.
   $effect(() => {
-    const text = query;
+    const search = asked;
+    const { query: text, matchCase, wholeWord } = search;
     const options = { matchCase, wholeWord };
-    void revision;
-    if (!open) return;
+    if (!search.open) return;
     const st = annotationStore.getState();
     const doc = documentStore.getState().doc;
     if (!doc || !text.trim()) {
       st.setFindHits([], -1);
+      ended = search;
       return;
     }
     // the next keystroke, option or document stops this search (pdf.md, Search keeps the
@@ -50,7 +63,6 @@
     };
     const timer = setTimeout(() => {
       // the last query's hits go; the count stays empty until this search finds one or ends
-      searching = true;
       st.setFindHits([], -1);
       void searchDocument(doc, text, options, {
         signal: controller.signal,
@@ -68,13 +80,12 @@
           if (!doc.isDisposed) console.error('search failed', error);
         })
         .finally(() => {
-          if (!controller.signal.aborted) searching = false;
+          if (!controller.signal.aborted) ended = search;
         });
     }, 150);
     return () => {
       clearTimeout(timer);
       controller.abort();
-      searching = false;
     };
   });
 
@@ -89,11 +100,23 @@
 {#if open}
   <div class="find-bar" data-testid="find-bar">
     <input
-      {@attach (input) => input.focus()}
+      {@attach (input) => {
+        input.focus();
+        // the page takes the keys of the closed bar, so the arrows scroll on from the match
+        return () =>
+          void tick().then(() => {
+            const page = input.ownerDocument;
+            if (page.activeElement === page.body)
+              page
+                .querySelector<HTMLElement>('[data-testid="page-stage"]')
+                ?.focus({ preventScroll: true });
+          });
+      }}
       data-testid="find-input"
       data-command="find.query"
       class="find-input"
       placeholder={t('find.placeholder')}
+      aria-label={t('find.placeholder')}
       value={query}
       oninput={(e) => annotationStore.getState().setFindQuery(e.currentTarget.value)}
       onkeydown={(e) => {
@@ -102,13 +125,9 @@
         if (e.key === 'Escape') annotationStore.getState().setFindOpen(false);
       }}
     />
-    <span class="find-count" data-testid="find-count"
-      >{hits.length
-        ? t('find.count', { current: current + 1, total: hits.length })
-        : query && !searching
-          ? t('find.none')
-          : ''}</span
-    >
+    <span class="find-count" aria-hidden="true" data-testid="find-count">{count}</span>
+    <!-- said once: the shown count grows ten times a second while a long PDF is searched -->
+    <span class="said" role="status">{searching ? '' : count}</span>
     <button type="button" aria-label={t('find.prev')}
       data-command="find.prev" onclick={() => step(-1)} class="find-button"
       ><Icon icon={ChevronUp} size={14} /></button
@@ -271,5 +290,14 @@
 
   .spacer {
     flex: 1;
+  }
+
+  .said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 </style>

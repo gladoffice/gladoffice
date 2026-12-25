@@ -57,6 +57,11 @@ export function tabStops(root: HTMLElement): HTMLElement[] {
   )
 }
 
+/** Whether `el` can take the focus now. */
+export const usable = (el: HTMLElement): boolean =>
+  // jsdom has no checkVisibility
+  el.isConnected && !el.matches(':disabled') && el.checkVisibility?.() !== false
+
 /**
  * A control that its own press removes, moves or turns off (Undo at the last step, a deleted
  * bookmark, the last page's Next) drops the keyboard focus on the page's body. While this is
@@ -65,31 +70,50 @@ export function tabStops(root: HTMLElement): HTMLElement[] {
  * keyboard's focus is kept: after a mouse press a later Space must run nothing. With `home`,
  * which holds no such command, the focus goes there, a mouse's too; a `root` beside its `home`
  * is a list: the same control of the row after or before comes first. An open modal dialog keeps
- * the focus of its own controls. Returns the teardown, so it fits an attachment.
+ * the focus of its own controls: a field turned off while the dialog works waits on the dialog
+ * itself, where a typed Enter presses nothing, and what is turned on again gets the focus back
+ * if the user has not gone on since. Enter or Space still held never presses the control that
+ * was handed the focus. Returns the teardown, so it fits an attachment.
  */
 export function keepFocus(root: HTMLElement, home?: HTMLElement): () => void {
   const document = root.ownerDocument
+  const frame = document.defaultView?.frameElement
   let last: HTMLElement | null = null
   let scope = root
   let order: HTMLElement[] = []
   let key: KeyboardEvent | null = null
-  const usable = (el: HTMLElement) =>
-    // jsdom has no checkVisibility
-    el.isConnected && !el.matches(':disabled') && el.checkVisibility?.() !== false
+  let given: HTMLElement | null = null
+  let back: HTMLElement | null = null
   const into = (event: Event): void => {
     const target = event.target as HTMLElement
     key = event.type === 'keydown' ? (event as KeyboardEvent) : null
+    if (target !== scope && (target !== given || (key && !key.repeat))) back = null
+    if (key && !key.repeat) given = null
+    if (key && target === given && /^(?:Enter| )$/.test(key.key)) key.preventDefault()
     if (target === last) return
     last = home || event.type === 'keydown' || target.matches(':focus-visible') ? target : null
     if (!last) return
     scope = target.closest<HTMLElement>('[aria-modal="true"]') ?? root
-    order = tabStops(scope)
+    // never Close: a second press would drop the work
+    order = tabStops(scope).filter((el) => !el.matches('[data-close]'))
   }
   const pressed = (): void => {
+    back = null
     if (!home) last = null
   }
   const observer = new MutationObserver((records) => {
     const active = document.activeElement
+    // the user is outside the editor's frame, whose own activeElement does not say so
+    if (frame && frame.ownerDocument.activeElement !== frame) {
+      last = back = null
+      return
+    }
+    if (back && usable(back)) {
+      const again = back
+      back = null
+      if (active === document.body || root.contains(active)) again.focus({ preventScroll: true })
+      return
+    }
     if (!last || (active && active !== document.body && active !== last)) return
     const lost = last
     if (
@@ -108,8 +132,12 @@ export function keepFocus(root: HTMLElement, home?: HTMLElement): () => void {
     const near = [...order.slice(at + 1), ...order.slice(0, Math.max(0, at)).reverse()]
     const rows = near.filter((el) => el.classList[0] === lost.classList[0])
     const kept = !home || scope !== root ? near : [...(root.contains(home) ? [] : rows), home]
-    const next = [lost, ...kept, scope].find(usable)
+    const waits = lost.isConnected && scope.matches('[aria-modal="true"]')
+    const field = waits && lost.matches('input, select, textarea')
+    const next = [lost, ...(field ? [] : kept), scope].find(usable)
     last = null
+    back = waits && next !== lost ? lost : null
+    given = next ?? null
     next?.focus({ preventScroll: true })
   })
   root.addEventListener('focusin', into)

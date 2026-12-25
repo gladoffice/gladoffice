@@ -516,7 +516,15 @@ control before Zoom out and opens the list`; (`apps/music/tests/shortcut-rows.te
   also as plain text) and its MusicXML (`application/vnd.recordare.musicxml+xml`); a
   cut is the copy and `deleteNotes` in one step; a paste reads our JSON, else MusicXML
   from another application, else the editor's last copy, and runs `paste` at the
-  selected event (a bars clip at its bar). Selected bars without notes copy as a bars
+  selected event (a bars clip at its bar). The MusicXML reader is not in the editor's first
+  open: it loads with the first such paste (`import-score.ts`, `onUseAfterOpen`, so an
+  offline copy holds it), which lands where the selection was when it was made; if the reader
+  does not load, nothing is pasted and the status line says "That change could not be made."
+  Our own clip pastes at once. Tests (`apps/music/tests/paste-musicxml.test.ts`): `lands where
+the paste was made, though the selection moved while its reader loaded`, `says so and changes
+nothing when its reader does not load`, `leaves the reader alone for the editor's own clip,
+which pastes at once`; (`tools/tests/check-web-build.test.mjs`) `Music first open holds no
+MusicXML reader and no ZIP code`. Selected bars without notes copy as a bars
   clip of every notes track. A paste that runs past the end of the section keeps what
   fits and says so in the status line: "The paste stopped at the end of the section;
   the rest of the clip was left out." (`pasteCut`). Test
@@ -546,7 +554,11 @@ inserts the clip after the selected bar instead of overwriting`.
 - **Phone layout**: at 760 px and below the side panel is a bottom sheet that starts
   collapsed to its tab strip, so the score gets most of the screen; a tab, its handle
   (an expand button with `aria-expanded`) or the Marks button opens it, up to 60 % of
-  the height, and the handle collapses it again.
+  the height, and the handle collapses it again. Where 60 % would leave little more than
+  the tabs, as with the piano keyboard open, it takes up to 168 px. In the status bar a
+  long note name takes lines of its own above the key, the time and the zoom. E2E
+  (`e2e/web/music-phone-listen.spec.ts`): `music phone: the Marks panel shows its note above
+the piano keyboard`.
 - **Desktop: select first, kept** (owner decision #8, M-N12, "try first, then pick with
   evidence", 2026-11-14). Both rules were tried against the review's observations
   (the Alpha music usability review of 2026-11-13, findings 1.2, 1.6 and 8.3) as
@@ -1134,7 +1146,9 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
   underscore marks the previous syllable: a hyphen makes it `begin`/`middle`, so a word's
   last syllable (`end`) becomes `middle` again, an underscore sets its `extend`; "previous" is the nearest earlier sung note with a
   syllable in the verse). Moving on past the last sung note of the track, or Shift+Tab
-  in its first bar, stays on that note. Text longer than 40 characters (the
+  in its first bar, stays on that note, the caret after its text, so a word typed on joins the
+  written syllable instead of replacing it (`apps/music/tests/editor.test.ts`: `a word past the
+last note joins the last syllable instead of replacing it`). Text longer than 40 characters (the
   model's limit, a line of Chinese for instance) is written as a pasted line,
   spread over the notes from this one (format-ops.md, `setLyrics`); what finds no note is left
   out, so the track's last note keeps the first 40.

@@ -4,6 +4,7 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { EDIT_QUEUE_MAX } from '@gladoffice/docs-core/ai/edit-queue'
+  import { textOutsideBody } from '@gladoffice/docs-core/ai/find-places'
   import type { Lang } from '@gladoffice/i18n'
   import type { DocsHost } from '../web/host'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
@@ -247,6 +248,7 @@
     spellcheck={vm.spellcheckActive}
     revisionDisplay={vm.revisionDisplay}
     revisionCount={vm.revisionCount}
+    revisionsElsewhere={vm.revisionsElsewhere}
     isProtected={vm.isProtected}
     commentsAllowed={vm.commentsAllowed}
     trackChangesForced={vm.trackChangesForced}
@@ -299,6 +301,11 @@
             focusReplaceNonce={vm.findFocusReplace}
             focusGoToNonce={vm.findFocusGoTo}
             layout={() => vm.pageLayoutRef.current}
+            outsideBody={() => {
+              const { headerFooter, notes, comments } = vm.agentStores.read()
+              return textOutsideBody(headerFooter, notes, comments)
+            }}
+            replaceElsewhere={vm.agentStores.replaceElsewhere}
             {lang}
           />{/if}{#if vm.doc && vm.showNav}{#if need(docsPanels.navigation) && NavigationPane}<NavigationPane
               editor={editorIdentity}
@@ -435,7 +442,7 @@
                     {lang}
                   />{/if}<EditorSurface editor={editorIdentity} /><PageNotes
                   canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
-                  notes={vm.footnotes}
+                  notes={vm.notesInOrder('footnote')}
                   skipIds={vm.gapNoteIds}
                   area={vm.footnotesArea}
                   numberOf={(n, i) => vm.noteNo('footnote', n.id, i)}
@@ -445,7 +452,7 @@
                   kind="footnote"
                 /><PageNotes
                   canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
-                  notes={vm.endnotes}
+                  notes={vm.notesInOrder('endnote')}
                   top={vm.endnotesAreaTop}
                   numberOf={(n, i) => vm.noteNo('endnote', n.id, i)}
                   onEdit={(id) => vm.editNote('endnote', id)}

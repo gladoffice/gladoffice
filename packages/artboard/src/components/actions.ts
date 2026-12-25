@@ -324,9 +324,7 @@ export function typeInShape(id: string): boolean {
   })
   // one step with the typing: the group and the text come in the edit's own gesture
   editor.beginGesture()
-  editor.mapDocument((d) => void wrapShapeText(d.pages[editor.pageIndex]!, id, text), {
-    transient: true,
-  })
+  editor.mapDocument((d) => void wrapShapeText(d.pages[editor.pageIndex]!, id, text))
   editor.startTextEdit(text.id)
   return true
 }

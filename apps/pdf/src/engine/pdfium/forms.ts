@@ -2,14 +2,21 @@
 /** AcroForm fields: read, create, edit, fill, reset, flatten. */
 import { PdfError } from '../errors';
 import { PdfDocument } from './document';
-import { get, readCanonicalPdf } from '../pdfdoc/compact';
+import {
+  get,
+  readCanonicalPdf,
+  resolveValue,
+  type CanonicalPdf,
+  type Value,
+} from '../pdfdoc/compact';
+import { isText, readText } from '../pdfdoc/stringSecurity';
 import { flattenPageWidgets } from '../pdfdoc/page-tools-widgets';
 import { free, readF32, readI32, readUtf16, withAlloc, withUtf16 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName } from './annots';
 import { defaultAppearance } from './annot-fields';
 import type { Base14 } from './objects';
-import { appearanceOf, drawnFully, noteUndrawnText } from './undrawn-text';
+import { appearanceOf, drawnFully, drawUndrawnText, noteUndrawnText } from './undrawn-text';
 import { formattedNumber, typedNumber } from '../forms/number-format';
 
 export const FIELD = {
@@ -187,9 +194,7 @@ function readField(doc: PdfDocument, annot: number, index: number): FormField {
   };
   if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON) {
     field.checked = m.FPDFAnnot_IsChecked(form, annot);
-    field.exportValue =
-      readUtf16(m, (b, l) => m.EPDFAnnot_GetButtonExportValue(annot, b, l)) ||
-      readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(form, annot, b, l));
+    field.exportValue = buttonState(doc, annot) || buttonValue(doc, annot);
   }
   if (type === FIELD.COMBOBOX || type === FIELD.LISTBOX) {
     const n = m.FPDFAnnot_GetOptionCount(form, annot);
@@ -223,6 +228,23 @@ function readField(doc: PdfDocument, annot: number, index: number): FormField {
   }
   return field;
 }
+
+/** The state a button stores when it is on. */
+const buttonState = (doc: PdfDocument, annot: number): string =>
+  readUtf16(doc.m, (b, l) => doc.m.EPDFAnnot_GetButtonExportValue(annot, b, l));
+
+/** The value a button is ticked by: from `/Opt`, where Acrobat keeps it with 0, 1, 2 as states. */
+const buttonValue = ({ m, form }: PdfDocument, annot: number): string =>
+  readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(form, annot, b, l));
+
+/** What form data says for a button that is on. */
+export const buttonExport = (doc: PdfDocument, pageIndex: number, index: number): string =>
+  withWidget(
+    doc,
+    pageIndex,
+    index,
+    (annot) => buttonValue(doc, annot) || buttonState(doc, annot) || 'Yes',
+  );
 
 /** What the file holds for a field that is no button: a drop-down shows a label for it. */
 export const storedValue = (field: FormField): string =>
@@ -384,6 +406,15 @@ export function renamedTo(doc: PdfDocument, pageIndex: number, index: number, ty
   return { name: freeName(doc, typed.trim(), type, group, name), group };
 }
 
+/**
+ * The form environment lists a page's widgets once, when the page loads: until this is done a
+ * list created since then cannot take focus, nor a button be seen as on.
+ */
+function rebuildPageView({ m, form }: PdfDocument, page: number): void {
+  m.FORM_OnBeforeClosePage(page, form);
+  m.FORM_OnAfterLoadPage(page, form);
+}
+
 /** Create a widget + field on a page. Returns the annotation index. */
 export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec): number {
   const m = doc.m;
@@ -453,6 +484,7 @@ export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec
     } else if (spec.value !== undefined && spec.type !== FIELD.PUSHBUTTON)
       setValue(doc, annot, spec.value);
     drawField(doc, pageIndex, annot, true);
+    rebuildPageView(doc, page);
     return m.FPDFPage_GetAnnotIndex(page, annot);
   } finally {
     m.FPDFPage_CloseAnnot(annot);
@@ -506,6 +538,26 @@ const fieldOf = (doc: PdfDocument, annot: number): number =>
   doc.m.FPDFAnnot_GetSubtype(annot) === ANNOT.WIDGET
     ? doc.m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot)
     : 0;
+
+/** Reads the export values of a list's options (`/Opt`), in order: PDFium gives the labels only. */
+export function optionReader(doc: PdfDocument) {
+  let pdf: CanonicalPdf | undefined;
+  return (pageIndex: number, index: number): string[] => {
+    const num = withWidget(doc, pageIndex, index, (annot) => fieldOf(doc, annot));
+    if (!num) return [];
+    const of = (pdf ??= readCanonicalPdf(doc.saveWithoutSecurity()));
+    let holder: Value | undefined = of.object(num).value;
+    for (let depth = 0; depth < 32 && holder && !get(holder, 'Opt'); depth++)
+      holder = resolveValue(of, get(holder, 'Parent'));
+    const list = resolveValue(of, holder && get(holder, 'Opt'));
+    if (list?.kind !== 'array') return [];
+    return list.items.map((item) => {
+      const option = resolveValue(of, item);
+      const value = option?.kind === 'array' ? resolveValue(of, option.items[0]) : option;
+      return value && isText(value) ? readText(value) : '';
+    });
+  };
+}
 
 /** Every widget of a field, which a form may repeat on several pages; each is open for its turn. */
 function* widgetsOf(doc: PdfDocument, field: number) {
@@ -650,18 +702,13 @@ export function setFieldValue(
       stored && setValue(doc, annot, String(value)) && has((option) => option.selected);
     const chosen = !exported && has((option) => option.label === value);
     if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON) {
-      const on =
-        readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(doc.form, annot, b, l)) || 'Yes';
+      const on = buttonValue(doc, annot) || buttonState(doc, annot) || 'Yes';
       text = value === true ? on : value === false ? 'Off' : String(value);
     } else if (chosen || (Array.isArray(value) && type === FIELD.LISTBOX)) {
       // The value setter takes one string, which a multi-select list refuses; the form
       // environment writes /V as an array with matching /I, as a click in Acrobat does. For a
       // drop-down it stores the export value of the label.
       const page = doc.page(pageIndex);
-      // The form environment lists a page's widgets once, when the page loads, so a list
-      // created since then cannot take focus until the page view is rebuilt.
-      m.FORM_OnBeforeClosePage(page, doc.form);
-      m.FORM_OnAfterLoadPage(page, doc.form);
       if (!m.FORM_SetFocusedAnnot(doc.form, annot))
         throw new PdfError('INTERNAL', 'FORM_SetFocusedAnnot failed');
       try {
@@ -743,6 +790,9 @@ export async function flattenForms(doc: PdfDocument): Promise<void> {
       m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot),
     ]),
   );
+  // the bare values that PDFium draws on opening a form with /NeedAppearances get their formats
+  if (doc.keepAppearances()) redrawFields(doc);
+  await drawUndrawnText(doc);
   const appearances = await PdfDocument.open(doc.saveWithoutSecurity());
   try {
     for (let p = 0; p < doc.pageCount; p++) flattenPageWidgets(doc, appearances, p);

@@ -189,6 +189,8 @@ export const en = {
     'Once you have allowed such a tool, it reads without asking you again. That includes two lists. Your open tabs in GladOffice: each one’s name and type, whether it has unsaved changes, the formats it can be saved in, and what it is playing. Your recent files: each one’s name, type, size and the date it last changed, whether you starred it, and whether it is open. The lists hold nothing of what is in the files.',
   extensionOpenCheck:
     'A program on your computer that names a file by its full path can learn, without asking you, whether that file is open in GladOffice and has unsaved changes. This keeps it from writing over your work.',
+  extensionLimitedUse:
+    'GladOffice Bridge’s use of information complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.',
   desktopHeading: 'Desktop and mobile apps, command line',
   desktopText:
     'The desktop and mobile apps and the command-line tool collect nothing. In the apps, AI works as described above, except that requests go out from the app rather than from a browser, and keys you choose to remember are kept in the system’s secure storage. The desktop app looks for a new version on GitHub, where its releases are published, about once a day, sending no identifier beyond its version number; in Updates & storage you can choose to be told first or not to check at all. The command-line tool makes no network requests of its own.',

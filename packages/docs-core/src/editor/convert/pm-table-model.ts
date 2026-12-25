@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { type TableCell, type TableModel, type TextboxDisplay } from '@gladoffice/docx-engine'
+import {
+  type TableCell,
+  type TableModel,
+  type TableParagraph,
+  type TextboxDisplay,
+} from '@gladoffice/docx-engine'
 import type { PmNode } from '../convert'
-import { nodeBookmarks, nodeFormat, inlineToRuns } from './generated-blocks'
+import { nodeBookmarks, nodeFormat, nodeShell, inlineToRuns } from './generated-blocks'
 import { normalizedFormat } from './signatures'
+import { markRevision } from '../revision-fields'
 
 export function tableStructureSignature(table: PmNode): string {
   return JSON.stringify({
@@ -28,6 +34,7 @@ export function tableStructureSignature(table: PmNode): string {
     tblCaption: table.attrs?.tblCaption ?? null,
     tblDescription: table.attrs?.tblDescription ?? null,
     tblAltEdited: table.attrs?.tblAltEdited ?? false,
+    tblPrSettled: table.attrs?.tblPrSettled ?? null,
     rows: (table.content ?? []).map(rowStructure),
   })
 }
@@ -96,129 +103,173 @@ function inlineFormattingSignature(content: PmNode[] | undefined): string[] {
  * another since (by their cellSource): the cell patch writes the others in place
  */
 export function tableFormattingSignature(table: PmNode, original?: unknown): string {
-  let was: unknown[][][][] = []
-  try {
-    if (typeof original === 'string') was = JSON.parse(original)
-  } catch {
-    // a signature that does not parse stands in for nothing
-  }
+  const was = readFormatting(original)
   return JSON.stringify((table.content ?? []).map((row, r) => rowFormatting(row, was[r])))
 }
 
-function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[] {
+function readFormatting(signature: unknown): unknown[][][][] {
+  try {
+    return typeof signature === 'string' ? JSON.parse(signature) : []
+  } catch {
+    return []
+  }
+}
+
+/** the paragraph attributes the cell patch writes (cellPPr, setMarkRevisions) */
+const PATCHED =
+  'styleId kind numId ilvl bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentRight indentFirstLine tabStops bookmarks hiddenBookmarks pageBreakBefore keepNext keepLines widowControl suppressLineNumbers contextualSpacing borders borderLines shadingFill sdtShell pPrChange paraMarkIns paraMarkDel'
+/** those of them, and the comment ends, that are no part of a paragraph's format */
+const LOOK =
+  'styleId kind numId ilvl pPrChange bookmarks hiddenBookmarks commentStarts commentEnds'.split(' ')
+/** those the file has nothing of, and the comment ends: the save takes out a deleted comment's */
+const UNWRITTEN =
+  'docxIndex sectionBreak cellSource cellBefore aiChanged caretMarks markHidden bidiInferred shadingDisplay shadingClear borderReset commentStarts commentEnds'
+const IN_PLACE = new Set(`${PATCHED} ${UNWRITTEN}`.split(' '))
+
+/** every other attribute, also one that is not known here: a change of it rebuilds the row */
+const unpatched = ({ type, attrs }: PmNode) =>
+  type === 'docParagraph' || type === 'docListItem'
+    ? Object.entries(attrs ?? {})
+        .filter(([key, value]) => value != null && !IN_PLACE.has(key))
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+    : null
+
+function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
   return (row.content ?? []).map((cell, c) => {
     const out: unknown[][] = []
     const sources: unknown[] = []
+    // paragraphs from elsewhere: an edit the cell patch writes beside the ones the file has
+    const added: unknown[][] = []
     let source: unknown = null
     for (const paragraph of cell.content ?? []) {
+      // the cell patch compares these itself, and cellSource counts paragraphs alone
+      if (paragraph.type === 'docNestedTable' || paragraph.type === 'docCellBoxes') continue
       const entry = [
-        normalizedFormat(nodeFormat(paragraph)),
-        // list toggles and an accepted inserted mark must force regeneration (the text patch
-        // keeps old pPr)
-        paragraph.type === 'docListItem'
-          ? [
-              paragraph.attrs?.kind,
-              paragraph.attrs?.numId,
-              paragraph.attrs?.ilvl,
-              paragraph.attrs?.paraMarkIns ?? null,
-            ]
-          : null,
+        [normalizedFormat(nodeFormat(paragraph)), ...LOOK.map((key) => paragraph.attrs?.[key])],
+        unpatched(paragraph),
         inlineFormattingSignature(paragraph.content),
+        [paragraph.attrs?.paraMarkIns ?? null, paragraph.attrs?.paraMarkDel ?? null],
       ]
+      if (paragraph.attrs?.cellSource == null && (entry[1] as unknown[] | null)?.length === 0) {
+        added.push(entry)
+        source = null
+        continue
+      }
       // the second half of an Enter with its source's properties is written by the cell
       // patch like its source, so it does not rewrite the table
       const prev = out.at(-1)
-      const split =
+      const half =
         source != null &&
         paragraph.attrs?.cellSource === source &&
-        JSON.stringify(entry.slice(0, 2)) === JSON.stringify(prev?.slice(0, 2))
+        JSON.stringify(entry[1]) === JSON.stringify(prev?.[1])
+      const split = half && JSON.stringify(entry[0]) === JSON.stringify(prev![0])
       source = paragraph.attrs?.cellSource ?? null
       // after Enter at the very start the text, and its formatting, is in the second part
       if (split && (prev![2] as string[]).length === 0) out[out.length - 1] = entry
+      // a half with a look of its own is an edit, and still written in place
+      else if (half && !split) prev![0] = [prev![0], entry[0]]
       else if (!split) {
         out.push(entry)
         sources.push(source)
       }
     }
+    if (!out.length) return added
+    if (added.length) out[0]![0] = [out[0]![0], added]
     const read = was?.[c]
-    const removed =
-      Array.isArray(read) &&
-      out.length < read.length &&
-      sources.every(
-        (s, i) =>
-          typeof s === 'number' && s < read.length && (i === 0 || s > Number(sources[i - 1])),
-      )
-    return removed ? read.map((entry, s) => out[sources.indexOf(s)] ?? entry) : out
+    // new paragraphs have no such place: compared in order
+    if (!Array.isArray(read) || !sources.every((s) => read[s as number])) return out
+    const inOrder = sources.every((s, i) => !i || Number(s) > Number(sources[i - 1]))
+    if (out.length < read.length && inOrder)
+      return read.map((entry, s) => out[sources.indexOf(s)] ?? entry)
+    // one that stands elsewhere in the cell now is patched as the one it was
+    const isOther = ([, rest]: unknown[], i: number) =>
+      JSON.stringify(rest) !== JSON.stringify(read[sources[i] as number]![1])
+    return out.some(isOther) ? [...out, []] : out
   })
 }
 
-/**
- * One signature per row, from the same parts as the table's structure and formatting
- * signatures plus the cells' text and the attributes of what they hold besides text. A
- * table rewritten because its rows changed writes a row whose signature is the one it was
- * read with as the original bytes (docs-source-roundtrip.md, Writer hygiene); anything
- * the signature misses only makes a row look changed, which regenerates it as before.
- */
-export function tableRowSignatures(table: PmNode): string[] {
-  return (table.content ?? []).map((row) =>
-    JSON.stringify([
-      rowStructure(row),
-      rowFormatting(row),
-      (row.content ?? []).map((cell) =>
-        (cell.content ?? []).map((block) =>
-          block.type === 'docParagraph' ||
-          block.type === 'docListItem' ||
-          block.type === 'docHeading'
-            ? [
-                paragraphText(block),
-                (block.content ?? [])
-                  .filter((inline) => inline.type !== 'text')
-                  .map((inline) => [inline.type, inline.attrs ?? null]),
-              ]
-            : [block.type, block.attrs ?? null],
-        ),
+/** what of a row the cell patch cannot write: its structure, its paragraphs' other attributes and
+ *  any block but those it compares itself (docs-source-roundtrip.md, Writer hygiene) */
+const rowSignature = (row: PmNode, formatting: unknown[][][]) =>
+  JSON.stringify([
+    rowStructure(row),
+    formatting.map((cell) => cell.map(([, rest]) => rest)),
+    (row.content ?? []).map((cell) =>
+      (cell.content ?? []).flatMap(({ type, attrs }) =>
+        /^doc(?:Paragraph|ListItem|NestedTable|CellBoxes)$/.test(type)
+          ? []
+          : [[type, attrs ?? null]],
       ),
-    ]),
-  )
+    ),
+  ])
+
+export const tableRowSignatures = (table: PmNode): string[] =>
+  (table.content ?? []).map((row) => rowSignature(row, rowFormatting(row)))
+
+/** per row of `table`, the row of the opened table it was read as, each taken once */
+export function rowSources(table: PmNode): Array<number | null> {
+  const taken = new Set<unknown>()
+  return (table.content ?? []).map((row) => {
+    const source = row.attrs?.rowSource as number | null | undefined
+    if (source == null || taken.has(source)) return null
+    taken.add(source)
+    return source
+  })
 }
 
-/**
- * Per row of `table`, the index of the original row it still is (its signature is the
- * one recorded when the table was read), each original row taken once and in order.
- */
-export function unchangedTableRows(table: PmNode): Array<number | null> | null {
-  const original = table.attrs?.originalRows as string[] | null | undefined
-  if (!original?.length) return null
-  const current = tableRowSignatures(table)
-  const keep: Array<number | null> = []
-  let next = 0
-  for (const sig of current) {
-    const at = original.indexOf(sig, next)
-    if (at === -1) keep.push(null)
-    else {
-      keep.push(at)
-      next = at + 1
-    }
+/** the controls and custom XML that came into a row with paragraphs from elsewhere */
+export const addedControls = (row: TableModel['rows'][number]): number =>
+  row
+    .flatMap((cell) => cell.richParas ?? [])
+    .map(({ shell }) => shell?.openXml.match(/<w:(?:sdt|customXml)[\s>]/g)?.length ?? 0)
+    .reduce((sum, n) => sum + n, 0)
+
+/** per row, the content controls and custom XML inside its cells, not around them or the row */
+export function cellControls(tableXml: string): number[] {
+  let depth = 0
+  const counts: number[] = []
+  for (const [tag] of tableXml.matchAll(/<\/?w:tc[\s>]|<w:(?:tr|sdt|customXml)[\s>]/g)) {
+    if (tag.startsWith('</')) depth--
+    else if (tag.startsWith('<w:tc')) depth++
+    else if (depth === 0 && tag.startsWith('<w:tr')) counts.push(0)
+    else if (depth > 0 && !tag.startsWith('<w:tr')) counts[counts.length - 1]!++
   }
-  return keep.some((k) => k !== null) ? keep : null
+  return counts
 }
 
-/** a table formatting signature without the cells' character formatting: whether only
- *  runs changed (which the cell patch writes) or the paragraphs' own properties too */
-export function paragraphFormatsOf(signature: unknown): string | null {
-  if (typeof signature !== 'string') return null
-  try {
-    const rows = JSON.parse(signature) as unknown[][][][]
-    return JSON.stringify(rows.map((row) => row.map((cell) => cell.map((p) => p.slice(0, 2)))))
-  } catch {
-    return null
-  }
+/** those of `rowSources` whose changes the cell patch can write */
+export function patchableRows(table: PmNode): Array<number | null> {
+  const signatures = (table.attrs?.originalRows as string[] | null | undefined) ?? []
+  const was = readFormatting(table.attrs?.originalFormatting)
+  return rowSources(table).map((source, i) => {
+    if (source === null) return null
+    const row = table.content![i]!
+    return rowSignature(row, rowFormatting(row, was[source])) === signatures[source] ? source : null
+  })
 }
 
 function paragraphText(node: PmNode): string {
   return inlineToRuns(node.content ?? [])
     .map((run) => run.text)
     .join('')
+}
+
+/** a nested table is the one opened as `opened`, of which only cells were typed in since: plain text */
+export function isTypedIn(table: TableModel, opened: TableModel): boolean {
+  const [now, was] = [table, opened].map(({ rows }) => rows.flat())
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+  return (
+    now!.length === was!.length &&
+    same(table.rowRevisions, opened.rowRevisions) &&
+    now!.every((cell, i) => !cell.richParas || same(cell.richParas, was![i]!.richParas))
+  )
+}
+
+/** the control a paragraph came into its cell with; of one over several blocks it may hold
+ *  only the opening or closing tags, so its text comes alone */
+function cellShell(paragraph: PmNode) {
+  const shell = nodeShell(paragraph)
+  return shell?.group === undefined ? shell : undefined
 }
 
 /** Convert native table cells back to the physical OOXML-style TableModel grid. */
@@ -238,13 +289,16 @@ export function pmTableToModel(table: PmNode): TableModel {
   const rowCantSplit: Array<boolean | null> = []
   const rawTrPrs: Array<string | null> = []
   const rowRevisions: TableModel['rowRevisions'] = []
-  // both halves of a split paragraph hold its comment ends: the first writes them
-  const written = { commentStarts: new Set<string>(), commentEnds: new Set<string>() }
-  const fresh = (paragraph: PmNode, end: 'commentStarts' | 'commentEnds') => {
-    const ids = nodeBookmarks(paragraph, end)?.filter((id) => !written[end].has(id))
-    ids?.forEach((id) => written[end].add(id))
-    return ids?.length ? { [end]: ids } : {}
-  }
+  // both halves of a split paragraph hold its comment ends and bookmarks: the first writes them
+  const written = new Set<string>()
+  const fresh = (paragraph: PmNode) =>
+    Object.fromEntries(
+      (['commentStarts', 'commentEnds', 'bookmarks', 'hiddenBookmarks'] as const).flatMap((end) => {
+        const ids = nodeBookmarks(paragraph, end)?.filter((id) => !written.has(end + id))
+        ids?.forEach((id) => written.add(end + id))
+        return ids?.length ? [[end, ids]] : []
+      }),
+    ) as Pick<TableParagraph, 'commentStarts' | 'commentEnds' | 'bookmarks' | 'hiddenBookmarks'>
   for (const rowNode of table.content ?? []) {
     rowHeightsTwips.push((rowNode.attrs?.heightTwips as number | null) ?? null)
     rowHeightRules.push(
@@ -274,6 +328,8 @@ export function pmTableToModel(table: PmNode): TableModel {
           paras: [''],
           colSpan: span.span > 1 ? span.span : undefined,
           vMerge: 'continue',
+          // the change of the cell above is its own
+          tcPrChange: null,
         },
       })
       for (let i = 0; i < span.span; i++) occupied.add(column + i)
@@ -315,12 +371,14 @@ export function pmTableToModel(table: PmNode): TableModel {
       let paraCount = 0
       const cellBoxes: TextboxDisplay[] = []
       const cellBoxAnchors: number[] = []
+      const heldBoxes: number[] = []
       for (const n of cellNode.content ?? []) {
         if (n.type === 'docParagraph' || n.type === 'docListItem') paraCount++
         else if (n.type === 'docNestedTable' && n.attrs?.model) {
-          nestedModels.push(n.attrs.model as TableModel)
+          nestedModels.push({ ...(n.attrs.model as TableModel), place: n.attrs.place as string })
           nestedAnchors.push(paraCount)
         } else if (n.type === 'docCellBoxes' && Array.isArray(n.attrs?.boxes)) {
+          heldBoxes.push((n.attrs.cellSource as number | null | undefined) ?? -1)
           for (const box of n.attrs.boxes as TextboxDisplay[]) {
             cellBoxes.push(box)
             cellBoxAnchors.push(paraCount)
@@ -348,8 +406,11 @@ export function pmTableToModel(table: PmNode): TableModel {
               ? { source: paragraph.attrs.cellSource }
               : {}),
             ...(paragraph.attrs?.cellBefore ? { before: true as const } : {}),
-            ...fresh(paragraph, 'commentStarts'),
-            ...fresh(paragraph, 'commentEnds'),
+            shell: cellShell(paragraph),
+            ...(paragraph.attrs?.pPrChange ? { pPrChange: String(paragraph.attrs.pPrChange) } : {}),
+            paraMarkIns: markRevision(paragraph, 'ins') ?? undefined,
+            paraMarkDel: markRevision(paragraph, 'del') ?? undefined,
+            ...(paragraph.attrs?.cellBefore ? {} : fresh(paragraph)),
             runs: inlineToRuns(paragraph.content ?? []),
           })),
           ...(nestedModels.length > 0
@@ -358,6 +419,7 @@ export function pmTableToModel(table: PmNode): TableModel {
           ...(cellBoxes.length > 0
             ? { anchoredBoxes: cellBoxes, anchoredBoxAnchors: cellBoxAnchors }
             : {}),
+          heldBoxes,
           colSpan: colspan > 1 ? colspan : undefined,
           vMerge: rowspan > 1 ? 'restart' : undefined,
         },
@@ -441,6 +503,9 @@ export function pmTableToModel(table: PmNode): TableModel {
     ...(colWidthsTwips ? { colWidthsTwips } : {}),
     ...(table.attrs?.cellSpacingTwips
       ? { cellSpacingTwips: Number(table.attrs.cellSpacingTwips) }
+      : {}),
+    ...(table.attrs?.tblPrSettled
+      ? { tblPrChange: { author: '', resolved: table.attrs.tblPrSettled as 'accept' | 'reject' } }
       : {}),
     ...(table.attrs?.tblFill ? { fill: String(table.attrs.tblFill) } : {}),
     ...(rowHeightsTwips.some((h) => h !== null) ? { rowHeightsTwips, rowHeightRules } : {}),

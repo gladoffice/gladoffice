@@ -20,6 +20,7 @@ import {
   widthPassGate,
   type BlockBox,
   type ColumnBlockPlacement,
+  type FloatBox,
   type FloatFlowPatch,
   type FloatSplitPatch,
   type FloatVShiftPatch,
@@ -171,8 +172,10 @@ export function applyBlockPatches(input: BlockPatchesInput): boolean {
 /** What the per-block layout specs read from mountPagination and its pass. */
 interface LayoutSpecsInput {
   blocks: BlockBox[]
+  floats: FloatBox[]
   slices: PageSlice[]
   secList: SectionInfo[] | null
+  ends: ReadonlySet<Node | null> | undefined
   hfHs: SectionHfHeights[] | null
   section: SectionSettings
   viewMode: ViewMode
@@ -193,8 +196,10 @@ interface LayoutSpecsInput {
 export function applyLayoutSpecs(input: LayoutSpecsInput) {
   const {
     blocks,
+    floats,
     slices,
     secList,
+    ends,
     hfHs,
     section,
     viewMode,
@@ -223,7 +228,7 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
   // sections whose content width differs from the canvas section: per-block wrap widths
   const secWSpecs =
     viewMode === 'print' && !readMode && secList && hfHs
-      ? sectionWidthSpecs(blocks, secList, sectionGeoms(secList, hfHs), paperWPx)
+      ? sectionWidthSpecs(blocks, secList, sectionGeoms(secList, hfHs), paperWPx, ends)
       : []
   // sections disagreeing on the typed docGrid pitch: per-block pitch vars
   const gridSpecs =
@@ -248,7 +253,7 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
   // sectPr w:textDirection sections: writing-mode boxes placed sideways (width wins)
   const vertSpecs =
     viewMode === 'print' && !readMode && secList && hfHs
-      ? verticalTextSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs))
+      ? verticalTextSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs), floats)
       : []
   // one spec per block: mixed-column placement wins the width, translates add up
   const specLists = [

@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import { randomBytes } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, saveDownload } from './helpers'
 import { inspectPdf, openPdf, samplePdf, saveAndReopenPdf } from './pdf-helpers'
+import { extractImages } from '../../apps/pdf/src/engine/convert/extractImages'
 import { addAttachment } from '../../apps/pdf/src/engine/pdfium/attachments'
+import {
+  createImageObject,
+  generateContent,
+  insertObject,
+} from '../../apps/pdf/src/engine/pdfium/objects'
+import { markAreaRedaction } from '../../apps/pdf/src/engine/pdfium/redact'
 import { extractDocumentText } from '../../apps/pdf/src/engine/pdfium/text'
 
 test('PDF paper dialog saves searchable vector pages at the selected landscape size', async ({
@@ -90,9 +97,9 @@ for (const mode of ['nup', 'grid'] as const) {
   })
 }
 
-test('PDF operations on a large document run in the PDFium worker', async ({ page }, info) => {
-  await fallbackFileApis(page)
-  await page.addInitScript(() => {
+/** Keeps the operations that the PDFium worker is asked for, and how each ended. */
+const recordRuns = (page: Page) =>
+  page.addInitScript(() => {
     const runs: string[] = []
     Object.assign(window, { pdfRuns: runs })
     const post = Worker.prototype.postMessage
@@ -104,6 +111,51 @@ test('PDF operations on a large document run in the PDFium worker', async ({ pag
       post.call(this, message, transfer as StructuredSerializeOptions)
     }
   })
+const runsOf = (frame: FrameLocator) =>
+  frame.getByTestId('tab-pages').evaluate(() => (window as Window & { pdfRuns?: string[] }).pdfRuns)
+
+test('Apply redactions runs in the PDFium worker and stores a photo as a JPEG', async ({
+  page,
+}, info) => {
+  await fallbackFileApis(page)
+  await recordRuns(page)
+  await page.goto('/')
+  const jpeg = new Uint8Array(
+    await page.evaluate(async () => {
+      const canvas = new OffscreenCanvas(200, 280)
+      const context = canvas.getContext('2d')!
+      context.fillStyle = 'red'
+      context.fillRect(0, 0, 200, 280)
+      const blob = await canvas.convertToBlob({ type: 'image/jpeg' })
+      return [...new Uint8Array(await blob.arrayBuffer())]
+    }),
+  )
+  const photo = info.outputPath('photo.pdf')
+  await inspectPdf(readFileSync(samplePdf), (doc) => {
+    const image = { jpeg, width: 200, height: 280 }
+    insertObject(doc, 0, createImageObject(doc, 0, image, 0, 0, 595, 842))
+    generateContent(doc, 0)
+    markAreaRedaction(doc, 0, { left: 60, bottom: 700, right: 300, top: 800 })
+    writeFileSync(photo, doc.save())
+  })
+  const frame = await openPdf(page, photo)
+  await frame.getByTestId('tab-protect').click()
+  await frame.getByTestId('protect-apply-redactions').click()
+  await frame.getByTestId('apply-redactions-submit').click()
+  await expect(frame.getByTestId('apply-redactions-dialog')).toHaveCount(0)
+  expect(await runsOf(frame)).toEqual(['redact: done'])
+  const saved = await saveDownload(page, info, 'photo-redacted.pdf')
+  await inspectPdf(saved.bytes, async (doc) => {
+    expect((await extractImages(doc, [0])).map(({ kind }) => kind)).toEqual(['jpeg'])
+    const text = extractDocumentText(doc)
+    expect(text[0]).not.toContain('Sample')
+    expect(text[1]).toContain('Sample page 2')
+  })
+})
+
+test('PDF operations on a large document run in the PDFium worker', async ({ page }, info) => {
+  await fallbackFileApis(page)
+  await recordRuns(page)
   const large = info.outputPath('large.pdf')
   await inspectPdf(readFileSync(samplePdf), (doc) => {
     addAttachment(doc, 'noise.bin', new Uint8Array(randomBytes(600_000)))
@@ -111,10 +163,7 @@ test('PDF operations on a large document run in the PDFium worker', async ({ pag
   })
   await page.goto('/')
   const frame = await openPdf(page, large)
-  const runs = () =>
-    frame
-      .getByTestId('tab-pages')
-      .evaluate(() => (window as Window & { pdfRuns?: string[] }).pdfRuns)
+  const runs = () => runsOf(frame)
   await frame.getByTestId('tab-pages').click()
   await frame.getByTestId('layout-reverse').click()
   await expect.poll(runs).toEqual(['reorder: done'])

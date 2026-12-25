@@ -10,11 +10,13 @@ import { readSheetFeatures } from '../src/renderer/ai/workbook-readers'
 import { handleCreateSubtotal } from '../src/renderer/data-tools-actions'
 import { installExtraFunctions } from '../src/renderer/formula-extra-functions'
 import { t } from '../src/renderer/i18n/locale'
+import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
 import type { PivotFieldPicker, SlicerUiState } from '../src/renderer/panel-models'
 import {
   handleCreateSlicer,
   handleEditPivotApply,
   handleOpenSlicerPicker,
+  handleRefreshAllPivots,
   handleRefreshPivot,
   handleSlicerToggle,
   pivotEditInitial,
@@ -190,6 +192,64 @@ it('a PivotTable reads its source sheet by any name, not the sheet that took the
   expect(readSheetFeatures(f.refs, 'data')).toContain(' source=Sales 2026!A1:C5 ')
 })
 
+it('members that differ only in case are one, on screen, after Refresh and in the records', async () => {
+  f.worksheet.getRange('A3').setValue('EAST')
+  await f.runOps([
+    {
+      op: 'add_pivot',
+      sheetId: 'data',
+      sourceRange: 'A1:C5',
+      targetCell: 'J1',
+      rowFields: ['Region'],
+      values: [{ field: 'Sales', agg: 'sum' }],
+    },
+  ])
+  await settle()
+  const shown = [
+    ['East', 3],
+    ['West', 12],
+    [expect.any(String), 15],
+  ]
+  expect(cells('J2:K4')).toEqual(shown)
+  f.select('J2')
+  expect(handleRefreshPivot(ctx)).toBeNull()
+  expect(cells('J2:K4')).toEqual(shown)
+  const { parts } = await f.saved()
+  const records = Object.keys(parts).filter((name) => name.includes('pivotCacheRecords'))
+  expect(records.filter((name) => name.endsWith('.xml'))).toHaveLength(2)
+  for (const name of records)
+    expect([...parts[name]!.matchAll(/<r><x v="(\d)"/g)].map(([, at]) => at)).toEqual([
+      '0',
+      '0',
+      '1',
+      '1',
+    ])
+})
+
+it('Refresh All leaves out a PivotTable whose sheet was deleted', async () => {
+  await f.runOps([
+    {
+      op: 'add_pivot',
+      sheetId: 'data',
+      targetSheetId: 'total',
+      sourceRange: 'A1:C5',
+      targetCell: 'F1',
+      rowFields: ['Rep'],
+      values: [{ field: 'Sales', agg: 'sum' }],
+    },
+  ])
+  await settle()
+  // the harness leaves the file's second sheet out of the list
+  const [data] = f.state.file.sheets
+  ;(f.state.file.sheets as unknown[]).push({ ...data!, id: 'total', name: 'Other' })
+  expect(sheetPivots(f.state, 'total')).toHaveLength(1)
+  await f.command('sheet.command.remove-sheet', { subUnitId: 'total' })
+  f.worksheet.getRange('C5').setValue(9)
+  expect(handleRefreshAllPivots(ctx)).toBeNull()
+  expect(messages.at(-1)).toBe(t('appPivotsRefreshed', { count: 1 }))
+  expect(cells('G4')).toEqual([[16]])
+})
+
 describe.each([
   ['before a save', false],
   ['after a save', true],
@@ -228,6 +288,54 @@ describe.each([
       { at: 'F1:G5', source: 'Data!A1:C5', rows: [['Ann', 'Bob', 'Cy']] },
     ])
   })
+
+  it.each(['dialog', 'assistant'])(
+    'after Edit PivotTable its slicer shows what is shown, or goes with its field: %s',
+    async (door) => {
+      const edit = async (field: number) => {
+        if (door === 'dialog') {
+          const seed = pivotEditInitial(ctx)!
+          return handleEditPivotApply(ctx, {
+            sourceRange: seed.sourceRange,
+            rowFieldIndices: [field],
+            colFieldIndices: [],
+            groupings: [],
+            labelFilters: [],
+            valueFilters: [],
+            values: [{ fieldIndex: 2, agg: 'sum' }],
+            targetCell: 'F1',
+          } as never)
+        }
+        const op = {
+          op: 'edit_pivot',
+          sheetId: 'data',
+          cell: 'F2',
+          rowFields: [['Region', 'Rep'][field]!],
+          values: [{ field: 'Sales', agg: 'sum' }],
+        } as const
+        const context = {
+          ...f.executorContext(), // a copy, as the App's
+          pivotContext: () => ({ ...ctx }),
+        }
+        const plan = planFromOps([op as never], f.workbook, 'Edit')
+        const { ok } = await applyChangePlan(plan, context, { userFacing: true })
+        return ok ? null : 'refused'
+      }
+      const { id, members } = slicer()
+      handleSlicerToggle(ctx, id, members[0]!.member)
+      const filtered = slicers
+      await settle()
+      expect(await edit(0)).toBeNull()
+      expect(cells('F2:G4').map((row) => row[1])).toEqual([3, 12, 15])
+      expect(slicers.map(({ selected }) => selected)).toEqual([[0, 1]])
+      await settle()
+      await f.command('univer.command.undo')
+      expect(slicers).toEqual(filtered)
+      await f.command('univer.command.redo')
+      expect(await edit(1)).toBeNull()
+      expect(slicers).toEqual([])
+    },
+  )
 
   it('Refresh of a new PivotTable takes a region its source has since', async () => {
     f.worksheet.getRange('A5:C5').setValues([['North', 'Cy', 8]])

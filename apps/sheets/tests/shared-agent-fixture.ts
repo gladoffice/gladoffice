@@ -99,6 +99,8 @@ export function workbookFixture(
       getActiveWorkbook: () => workbook,
       undo: () => univer.__getInjector().get(ICommandService).executeCommand('univer.command.undo'),
       redo: () => univer.__getInjector().get(ICommandService).executeCommand('univer.command.redo'),
+      syncExecuteCommand: (id: string, params: object) =>
+        univer.__getInjector().get(ICommandService).syncExecuteCommand(id, params),
       // records Calculate Now; nothing calculates
       getFormula: () => formula,
     },
@@ -265,9 +267,15 @@ export function workbookFixture(
           setPendingEdits,
           refreshLazyVisuals() {},
         }) as never,
-      pivotContext: () => {
-        throw new Error('Pivot context is not installed in this fixture')
-      },
+      // as App.tsx gives it, with no slicer or timeline open
+      pivotContext: () =>
+        ({
+          ...refs,
+          slicers: [],
+          timelines: [],
+          setMessage() {},
+          setPendingEdits,
+        }) as never,
     }) as OpExecutorContext
   const surface = createSheetsAgentSurface({
     edits,

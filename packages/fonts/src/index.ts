@@ -42,7 +42,8 @@ export {
 } from './sfnt-bytes'
 export { metricCompatible } from './metric-compatible'
 export { widthFamily } from './width'
-export { fallbackFamilies, fallbackRuns, fontStack } from './fallback'
+export { fallbackFamilies, fallbackRuns, fallbackText, fontStack } from './fallback'
+export { scriptFaces } from './script-faces'
 export { FONT_EMBED_STRINGS, type FontEmbedString } from './embed-strings'
 export {
   FONT_PICKER_STRINGS,

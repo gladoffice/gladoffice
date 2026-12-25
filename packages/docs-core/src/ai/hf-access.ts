@@ -8,6 +8,7 @@ import {
   withHfLink,
   type HfKind,
   type HfSectionState,
+  type HfStrips,
   type HfView,
 } from '../editor/hf-sections'
 import {
@@ -59,8 +60,7 @@ export function hfPictureInput(value: unknown): HfPicture | undefined | null {
 /** A host's pending header/footer state: the app's file stores, or the CLI's side state. */
 export interface HfStore {
   state(): HfSectionState
-  setEdits(edits: Record<string, HeaderFooter>): void
-  setLinks(links: Record<string, true>): void
+  setStrips(next: HfStrips): void
   variantOn(view: 'first' | 'even'): boolean
   setVariant(view: 'first' | 'even', on: boolean): void
   /** the language of the dates written into a part (dateLang) */
@@ -103,7 +103,7 @@ export function hfTexts(store: HfStore, numbers?: readonly number[]): FindPlace[
         if (!value || owner !== si) return []
         const name = view === 'default' ? kind : `${view}-page ${kind}`
         const section = count > 1 ? ` of section ${numbers?.[si] ?? si}` : ''
-        return [{ name: name + section, text: hfEditText(value) }]
+        return [{ name: name + section, kind, text: hfEditText(value) }]
       }),
     ),
   ).flat()
@@ -126,17 +126,13 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   }
   // nothing reaches the store before the whole request is accepted
   let state = store.state()
-  const write = () => {
-    if (req.linkToPrevious !== undefined) store.setLinks(state.links)
-    store.setEdits(state.edits)
-  }
   if (req.linkToPrevious !== undefined) {
     const next = withHfLink(state, si, kind, view, req.linkToPrevious)
     if (!next) return 'linkToPrevious needs a section after the first'
     state = { ...state, ...next }
   }
   if (req.text === undefined && !req.picture) {
-    if (req.linkToPrevious !== undefined) write()
+    if (req.linkToPrevious !== undefined) store.setStrips(state)
     return null
   }
   const current = resolveHf(state, si, kind, view).value
@@ -144,16 +140,19 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
     req.text === undefined
       ? (current ?? { text: '' })
       : applyHfText(current, req.text, req.format, store.lang?.())
-  const locked = current?.paras?.find((p) => p.locked && !next.paras?.includes(p))
-  if (locked) {
-    const line = hfEditText({ text: '', paras: [locked] })
-    return `the line ${JSON.stringify(line)} holds a field or drawing an edit would lose: keep that line as it is, at its place, without format`
+  const tracked = (p: HfParagraph) => p.runs.some((r) => r.ins || r.del || r.rPrChange)
+  const lost = current?.paras?.find((p) => (p.locked || tracked(p)) && !next.paras?.includes(p))
+  if (lost) {
+    const line = JSON.stringify(hfEditText({ text: '', paras: [lost] }))
+    return tracked(lost)
+      ? `the line ${line} holds tracked changes an edit would lose: keep that line as it is, at its place, without format, or settle them first (accept_changes or reject_changes with all: true)`
+      : `the line ${line} holds a field or drawing an edit would lose: keep that line as it is, at its place, without format`
   }
   if (req.picture) next = withPicture(next, req.picture, req.format?.align)
   const commit = hfCommit(state, si, kind, view, next)
   if (!commit) return 'The header/footer section no longer exists.'
   state = { ...state, edits: commit(state.edits) }
-  write()
+  store.setStrips(state)
   if (view !== 'default' && ownsFlag && !store.variantOn(view)) store.setVariant(view, true)
   return null
 }

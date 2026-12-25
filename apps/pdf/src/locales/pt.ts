@@ -218,10 +218,14 @@ export default {
     'Não foi possível carregar uma fonte necessária para este texto. A edição não foi aplicada. Conecte-se à Internet e tente novamente.',
   'dialogs.error.fontCoverage':
     'A fonte não abrange todos esses caracteres. A edição não foi aplicada.',
+  'dialogs.error.fontLettersLeftOut':
+    'Não foi possível carregar nenhuma fonte para estes caracteres, por isso eles foram omitidos: {characters}',
   'dialogs.error.title': 'Algo deu errado',
   'dialogs.error.invalidFile': '"{name}" não é um arquivo PDF válido.',
   'dialogs.error.unsupportedSecurity':
     '"{name}" usa um manipulador de segurança que não é compatível.',
+  'dialogs.error.unsupportedKey':
+    'Esta ID digital usa uma chave que não é compatível. Use uma com chave RSA.',
   'dialogs.error.outOfMemory':
     '"{name}" é grande demais para ser aberto com a memória disponível. Feche outras guias e tente novamente.',
   'dialogs.error.tooLarge':
@@ -792,6 +796,9 @@ export default {
   'convert.pageProgress': 'Página {page} de {total}',
   'convert.scannedNotice':
     'A maioria das páginas são imagens digitalizadas, portanto continuam sendo imagens no novo arquivo. Execute o OCR primeiro para obter texto editável.',
+  'convert.pagesAsImages': 'Convertido em imagens, não em texto editável: página {pages}',
+  'convert.pagesLeftOut':
+    'Não convertido em células: página {pages}. Se uma página for uma digitalização, execute o OCR primeiro.',
   'convert.noImages': 'Nenhuma imagem encontrada',
   'imageTools.crop': 'Cortar imagem',
   'imageTools.cutout': 'Remover fundo',

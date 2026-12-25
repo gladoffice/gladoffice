@@ -6,7 +6,7 @@ import { needsReadable, type RawSave } from '@/engine/pdfdoc/finish-save';
 import type { Scrub } from '@/engine/pdfdoc/scrub';
 import { FULL, INCREMENTAL, WITHOUT_SECURITY, writeDocument } from '@/engine/pdfium/write';
 
-/** Write the current edited document; `finishEdit` completes it. */
+/** Write the current edited document; `finishSave` completes it. */
 export class PdfiumSave {
   static raw(doc: EditorDocument, incremental: boolean): RawSave {
     const m = doc.module;

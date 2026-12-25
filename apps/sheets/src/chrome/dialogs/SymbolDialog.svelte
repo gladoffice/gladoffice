@@ -4,6 +4,7 @@
      appends the symbol to the active cell and keeps the dialog open, so several
      can go in a row; Close dismisses it. -->
 <script lang="ts">
+  import { tabList } from '@gladoffice/ui/tab-keys'
   import { getChrome } from '../context'
   import type { SheetsKey } from '../i18n'
   import Dialog from './Dialog.svelte'
@@ -169,7 +170,7 @@
 </script>
 
 <Dialog label={t('dlgSymbolTitle')} onClose={chrome.closeDialog} title={t('dlgSymbolTitle')}>
-  <div class="dialog-tabs" role="tablist">
+  <div class="dialog-tabs" role="tablist" aria-label={t('dlgSymbolTitle')} {@attach tabList}>
     {#each SYMBOL_CATEGORIES as candidate, index (candidate.labelKey)}
       <button
         role="tab"

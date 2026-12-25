@@ -186,7 +186,6 @@ interface PrintGapsInput {
   editNote: PaginationContext['editNote']
   evenOddHf: boolean
   hfResolveAt: PaginationContext['hfResolveAt']
-  hfSections: SectionInfo[]
   mirrorMargins: boolean
   pageFootnotesOf: PaginationContext['pageFootnotesOf']
   pendingWatermarkImage: PaginationContext['pendingWatermarkImage']
@@ -226,7 +225,6 @@ export function buildPrintPageGaps(
     editNote,
     evenOddHf,
     hfResolveAt,
-    hfSections,
     mirrorMargins,
     pageFootnotesOf,
     pendingWatermarkImage,
@@ -271,13 +269,6 @@ export function buildPrintPageGaps(
   const parsed = doc.parsed
   // floating shapes (watermarks) must not stack into the strip (mirrors
   // PaginationPreview); they render separately as per-page behind-text images
-  // measured and document-derived section lists agree except mid-transition:
-  // bridge them by the break paragraph so the strip matches what an edit targets
-  const resolveLive = (si: number, kind: 'header' | 'footer', variant: HfView) => {
-    const end = secList?.[si]?.lastBlockIndex
-    const hsi = end === undefined ? -1 : hfSections.findIndex((s) => s.lastBlockIndex === end)
-    return hfResolveAt(hsi >= 0 ? hsi : si, kind, variant)
-  }
   const pageHfOf = (
     pageIdx: number,
     kind: 'header' | 'footer',
@@ -313,7 +304,7 @@ export function buildPrintPageGaps(
             : 'default'
         : hfVariantOf(secList[si].titlePg, firsts[pageIdx], evenOddHf, pageNo)
     if (pageSlice.parityBlank) return { value: null, floats: [], section: si, variant }
-    const resolved = resolveLive(si, kind, variant)
+    const resolved = hfResolveAt(si, kind, variant)
     return { value: resolved.value, ...split(resolved.images), section: si, variant }
   }
   // Like Word there is no variant switcher: a header/footer part is edited on a

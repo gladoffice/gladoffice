@@ -20,7 +20,9 @@ Part of [editors.md](../editors.md).
   and underlined; otherwise the whole element as before. Run links follow in the show
   and in HTML exports (`data-link-*` on the run's span). PPTX: `a:hlinkClick` on the run
   (a slide jump or an external address) both ways; a box linked as a whole keeps an
-  element link.
+  element link. A typed address with spaces in its path (a file's name) is linked with
+  `%20` for each; two addresses in the field are refused (`writes a space after the host as a
+browser does`, `refuses two addresses in one`, `links.test.ts`).
 - **Slide links** (owner decision, 2026-11-28, Alpha): besides a chosen page (`{ page }`,
   "a place in this document") a link on an element or a run in a deck can go to the
   **First slide, Last slide, Next slide or Previous slide**: `ElementLink` `{ show: 'first' |
@@ -148,7 +150,10 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   PowerPoint shows them (`masterGraphicsFor`): copies of those a slide on that layout
   shows (what the import gave it), else of the master's shapes (unless the layout
   hides them, `hidesMaster`) and the layout's own, never their date and slide-number
-  boxes (a slide shows those only in boxes of its own).
+  boxes (a slide shows those only in boxes of its own). A built-in layout names no text
+  colour: its boxes are dark, and white on a ground where dark text cannot be read (3:1), as in
+  a deck from a dark template. Acceptance: `a new slide on a dark ground has light text where
+its layout names no colour` (`packages/artboard/src/store/slides.test.ts`).
 - **From this template** (owner decision, 2026-12-05): the New slide menu (the chevron
   beside New slide, `data-add-slide-layout`) starts with a group "From this template"
   (`components/pickers/TemplatePages.svelte`, `data-template-pages`, each page
@@ -255,8 +260,9 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   (`listMasterParts`, `parseMasterPart`, the same renderer as slides; the master's
   shapes a layout shows belong to the master page only; a layout's `showMasterSp="0"` is
   `hidesMaster`). Saving onto the original writes
-  back to a changed master or layout part its background and the moves, resizes and
-  deletions of its own shapes and placeholders (engine byte surgery, untouched bytes
+  back to a changed master or layout part its background and the moves, resizes,
+  deletions and hiding of its own shapes and placeholders (`a shape hidden in Slide Master view is
+hidden in the master part, and shown again by a later save`, engine byte surgery, untouched bytes
   kept). Everything else an edit changed reaches PowerPoint through the slides: a slide
   whose background graphics changed carries its own copies (`showMasterSp="0"`), and
   placeholders sit where the slide has them. Export (a deck with no original to save
@@ -308,7 +314,8 @@ slide looks: it only adds `masters` and `layouts` and marks what the slides alre
   nothing: on every slide no element below it that is not shared overlaps its box (its
   rotated bounds, 24 px wider each way), and the shared ones keep their order. Only
   decoration and the roles `brand`, `logo`, `footer` and `page-number` qualify; never a
-  hidden element, one with an animation or a link, a table, chart, media, embed or form,
+  hidden element, one with an animation or a link, one whose click starts an effect (`a button whose
+click starts an effect is never shared, alone or in a group`), a table, chart, media, embed or form,
   nor, on a slide with a camera move, one the camera moves (a depth other than 0 or
   fixed). When the slides having every master shape are under 80%, the least common
   shape is dropped until they are not. A layout with a slide that lacks one hides the

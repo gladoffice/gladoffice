@@ -228,7 +228,7 @@ agentGateContract('Sheets', () => {
       whole()
       return propose(
         { op: 'add_table', sheetId: 'data', range: 'E12:F14', name: 'Sales' },
-        { op: 'set_filter_criteria', sheetId: 'data', column: 'E', values: ['a'] },
+        { op: 'set_filter_criteria', sheetId: 'data', column: 'Z', values: ['a'] },
       )
     },
     failsLate: true,

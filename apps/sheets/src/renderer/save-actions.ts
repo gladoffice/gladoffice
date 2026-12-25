@@ -8,6 +8,7 @@
  * to the original archive, so the live workbook and its journal never change.
  */
 import { FormulaDataModel } from '@univerjs/engine-formula'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { isLineMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { sheetProtectionWrite } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import type { WorkbookFilterState } from '../shared/desktop-api'
@@ -186,6 +187,9 @@ export async function handleSave(
   const hasShifts = structuralOps.length > 0 || sheetOps.length > 0
   const heldPivots = hasShifts ? pivotAdditions : []
   const heldTables = structuralOps.some(isLineMove) ? tableAdditions : []
+  // before its table is there a filter would become the sheet's own
+  const isHeld = ({ sheetId, filter }: WorkbookFilterState) =>
+    heldTables.some((to) => to.sheetId === sheetId && filter && areasOverlap(to.area, filter.range))
   const heldNames = hasShifts ? definedNamesState : null
   const splitSave = heldPivots.length > 0 || heldTables.length > 0 || heldNames !== null
   if (splitSave) {
@@ -250,7 +254,7 @@ export async function handleSave(
       pivotAdditions: splitSave && heldPivots.length > 0 ? [] : pivotAdditions,
       sheetOps,
       sheetOrder,
-      filterStates,
+      filterStates: filterStates.filter((one) => !isHeld(one)),
       hyperlinkEdits,
       cfStates,
       dvStates,
@@ -303,7 +307,7 @@ export async function handleSave(
         pivotAdditions: heldPivots,
         sheetOps: [],
         sheetOrder: [],
-        filterStates: [],
+        filterStates: filterStates.filter(isHeld),
         hyperlinkEdits: [],
         cfStates: [],
         dvStates: [],

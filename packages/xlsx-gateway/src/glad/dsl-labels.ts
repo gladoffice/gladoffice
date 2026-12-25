@@ -110,6 +110,11 @@ export function layoutOpLabel(op: LayoutOperation): string {
         `values: ${op.values.map((value) => `${value.agg} ${value.field}`).join(', ')})`
       )
     }
+    case 'clear_filter':
+      if (!op.tableName) break
+      return `Clear the filter of table "${op.tableName}"`
+    case 'reapply_filter':
+      return 'Reapply filters'
     case 'set_filter_criteria':
       if (op.conditions)
         return `Filter column ${op.column} by ${op.conditions.filters

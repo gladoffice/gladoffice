@@ -101,14 +101,19 @@ Alpha ships it on, with no Preview label. With it off:
   an embedded HTML layer's section, and Properties' Effects, font field and dropdowns (any
   selection; 2026-12-07, when those dropdowns became LazySelects: until the parts are there a
   dropdown's label stands alone); since build 34 also the box a text layer is typed in
-  on the canvas (`TextEditBox.svelte`, its own chunk). The Basic shapes flyout's thumbnails and a gallery shape's yellow
+  on the canvas (`TextEditBox.svelte`, its own chunk), and since 2026-12-24 Animate mode's
+  timeline (`components/Timeline`, the `svg-timeline` chunk with the number field the onion
+  skin's settings share, about 9 KB Brotli): a drawing without tracks opens in Design mode,
+  which shows none, and one that opens in Animate mode waits for it, so its timeline is there
+  from the start. The Basic shapes flyout's thumbnails and a gallery shape's yellow
   handles join the shape gallery's chunk, which they wait for anyway; the canvas's right-click
   layer menu the Layers panel's chunk, which shows it too; a selected bone's Properties section
   the Bones panel's chunk (`onUseAfterOpen`, so the offline copy holds them, the Layers panel
   too). Acceptance (`lazy-parts.test.ts`): `no first-use part is in the first open`, `a
 rectangle's handles and Properties section load with the first selected rectangle`, `the
-Node tool's points load with its first use`, `the canvas layer menu loads with the first
-right-click`.
+Node tool's points load with its first use`, `the timeline loads with the first Animate
+mode, never in Design mode`, `the canvas layer menu loads with the first right-click`;
+  `SVG first open holds no timeline` (`tools/tests/check-web-build.test.mjs`).
 - **Editor contract:** `mountEditor(container, context)` returns the `EditorHandle`. The
   shell owns the File menu, Quick access, the title bar, autosave and recovery, the close
   guard, theme and language. The editor reports dirty state and title through
@@ -365,8 +370,8 @@ frame onto the page`). Dropping them is no stripping: no notice;
     `<image>` or `<feImage>` in a `<pattern>`, a `<symbol>` or other kept markup keeps it the
     same way (`a pattern keeps it too, and says the picture is not loaded`). A drawing with
     such pictures says on opening how many are not loaded, as they show empty. An `<img>`
-    inside a `<foreignObject>` and a `url(…)` in CSS still lose the address, with the notice
-    below;
+    inside a `<foreignObject>`, a `url(…)` in CSS and an address of any
+    other element (a `<use>` of another file) still go, with a notice of their own (below);
   - SMIL stays (`<animate>`, `<animateTransform>`, `<animateMotion>`, `<mpath>`,
     `<set>`), except an animation of `href`, `xlink:href`, `src`, `style` or an event
     attribute, or one whose `values`/`to`/`from`/`by` hold `javascript:` or a remote
@@ -391,7 +396,8 @@ no rule of the file outranks it`). A rule of a state (`:hover`, `:focus`…), on
     namespace or an escape, and every at-rule stay as written; of a list that mixes both, only
     the states stay (`keeps only the state of a list that holds one`). An edit changes the
     look at rest: a kept `:hover` or `@media` rule still shows in its own state, over the
-    edit too. A `font` shorthand is read as its longhands (`reads a font shorthand as its
+    edit too. Limit: a kept rule weaker than a resolved one (dark mode's `path{fill}` against
+    `.a{fill}`) wins over it after a save, as the resolved one is an attribute then. A `font` shorthand is read as its longhands (`reads a font shorthand as its
 longhands`); `font: caption` and other forms the model has no parts for stay CSS. A
     consumed rule writes onto the elements only the declarations that work as attributes: SVG 2's presentation attributes (but
     `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
@@ -423,7 +429,10 @@ same file`); a `<style>` inside a `<foreignObject>` stays in the file but is nev
     empty `<g>` before it is attached, so the RDF a file keeps and other programs' private
     elements never reach the editor's page (`an import with RDF metadata and a switch
 attaches no metadata or foreign element to the page`, `io/svg-import-safety.test.ts`);
-  - the import says "Scripts and event handlers were removed" when anything went.
+  - the import says "Scripts and event handlers were removed" when anything that runs went,
+    and "Parts of the drawing that load from outside the file, such as a picture named in a
+    style, were removed." for a style or an address that only loads (`that loads from outside
+says so, not that a script went`, `io/svg-save-keeps.test.ts`).
     `<script>` at the top level stays in the file's kept head, never run in the editor
     (owner, option A, 2026-11-24). **View › Run script preview** (enabled when the drawing
     has such a script) plays the saved drawing with its scripts in a dialog whose frame is
@@ -1408,7 +1417,11 @@ same bytes as the dialog`.
   cannot write are left out. What a PDF page cannot hold is left out or simplified, and
   each kind is said once (a notice in the app, a result warning with code `pdf_export` in
   the CLI): `export.pdf.keptMarkup` (clip paths, masks, filters and other kept SVG markup
-  are left out), `export.pdf.textFont` (text in {fonts} is drawn in Helvetica),
+  are left out), `export.pdf.textFont` (text in {fonts} is drawn in Helvetica; not said of
+  Helvetica itself),
+  `export.pdf.leftOut` (names the characters left out, once each, five at most, and is there
+  only when a character that shows was: `names five characters at most, no invisible one, and
+no font for text in Helvetica`),
   `export.pdf.pictures` (pictures other than PNG and JPEG are left out),
   `export.pdf.stopOpacity` (gradient stop transparency is drawn opaque). The PDF tab has
   the file name only (no scale or background: the page is the artboard and its ground);
@@ -2058,7 +2071,8 @@ and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   are document content and are the same in both themes.
 - **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
   editor's own entries) above the editor, exactly as in Image and Code & Text
-  (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
+  (shell.md, Shared editor File menu). Save is on from the start in a tab that opens with
+  unsaved work (`a drawing restored with unsaved edits can be saved before the next edit`). The editor draws no title bar, File menu, theme
   switch or language picker of its own. Its menu buttons, menus and tool buttons are the
   reference for the SVG family (shell.md, Editor families) and are drawn by the shared
   pieces in `packages/ui` (`menu-bar.css`, `MenuBar.svelte`); its look is unchanged.

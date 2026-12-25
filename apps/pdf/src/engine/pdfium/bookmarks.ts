@@ -27,16 +27,26 @@ const PDFACTION_LAUNCH = 4;
 type Target = Pick<Bookmark, 'pageIndex' | 'y' | 'uri' | 'file'>;
 
 /** The page and, when the destination sets one, the vertical position, so a rewrite keeps it. */
-export function readDest(doc: PdfDocument, dest: number): Target {
+export function readPlace(
+  doc: PdfDocument,
+  dest: number,
+): { pageIndex: number; x?: number; y?: number } {
   const m = doc.m;
   const pageIndex = m.FPDFDest_GetDestPageIndex(doc.handle, dest);
   // hasX, hasY, hasZoom (FPDF_BOOL), then x, y, zoom (float)
-  const y = withAlloc(m, 24, (ptr) =>
-    m.FPDFDest_GetLocationInPage(dest, ptr, ptr + 4, ptr + 8, ptr + 12, ptr + 16, ptr + 20) &&
-    readI32(m, ptr + 4)
-      ? Math.round(readF32(m, ptr + 16) * 100) / 100
-      : undefined,
-  );
+  return withAlloc(m, 24, (ptr) => {
+    const [x, y, zoom] = [ptr + 12, ptr + 16, ptr + 20];
+    const known = m.FPDFDest_GetLocationInPage(dest, ptr, ptr + 4, ptr + 8, x, y, zoom);
+    const at = (k: number) =>
+      known && readI32(m, ptr + k * 4)
+        ? Math.round(readF32(m, ptr + 12 + k * 4) * 100) / 100
+        : undefined;
+    return { pageIndex, x: at(0), y: at(1) };
+  });
+}
+
+export function readDest(doc: PdfDocument, dest: number): Target {
+  const { pageIndex, y } = readPlace(doc, dest);
   return y === undefined ? { pageIndex } : { pageIndex, y };
 }
 
@@ -157,6 +167,22 @@ export function bookmarksOfPages(list: readonly Bookmark[], pages: readonly numb
     if (at < 0 && !children.length) return [];
     return [{ ...node, pageIndex: at < 0 ? null : at, children }];
   });
+}
+
+/**
+ * Every bookmark of a page that `moved` names opens the page it gives. An outline past the read
+ * limits stays as it is.
+ */
+export function moveBookmarks(doc: PdfDocument, moved: ReadonlyMap<number, number>): void {
+  const { list, complete } = readOutline(doc);
+  if (!complete) return;
+  const follow = (nodes: Bookmark[]): Bookmark[] =>
+    nodes.map((node) => ({
+      ...node,
+      pageIndex: moved.get(node.pageIndex!) ?? node.pageIndex,
+      children: follow(node.children),
+    }));
+  writeBookmarks(doc, follow(list));
 }
 
 /** A GoTo destination pointing at the top of a page (or `y` when given). */
@@ -294,7 +320,7 @@ function settle(
     if (old) moved.push([handles.get(old)!, bm]);
   }
   if (moved.length) {
-    const items = outlineItems(readCanonicalPdf(doc.saveWithoutSecurity()));
+    const items = outlineItems(readCanonicalPdf(doc.save({ withoutSecurity: true, open: true })));
     const held = new Map(handlesUnder(doc).map((bm, i) => [bm, items[i]!]));
     for (const [from, to] of moved) doc.movedBookmarks.set(to, held.get(from)!);
   }

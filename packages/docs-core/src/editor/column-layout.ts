@@ -90,6 +90,7 @@ const PATCH_PROPS = [
   '--doc-grid-pitch',
   '--doc-char-space',
   '--vert-mb',
+  '--vert-trim',
 ]
 
 const PATCH_CLASSES = [
@@ -98,7 +99,6 @@ const PATCH_CLASSES = [
   'doc-grid-nosnap',
   'doc-charspace-block',
   'doc-vert-block',
-  'doc-vert-first',
   'doc-vert-tbRl',
   'doc-vert-tbRlV',
   'doc-vert-btLr',
@@ -125,7 +125,7 @@ function specClass(spec: ColumnBlockSpec): string {
   if (spec.charSpacePt !== undefined) cls += ' doc-charspace-block'
   if (spec.vertical) {
     cls += ` doc-vert-block doc-vert-${spec.vertical.mode}`
-    if (spec.vertical.firstOnPage) cls += ' doc-vert-first'
+    if (spec.vertical.lead) cls += ' doc-vert-lead'
   }
   return cls
 }
@@ -162,7 +162,9 @@ export function setColumnLayout(
         : '') +
       (spec.charSpacePt !== undefined ? `--doc-char-space:${round4(spec.charSpacePt)}pt;` : '') +
       (spec.pageDx ? `--page-cx:${round2(spec.pageDx)}px;` : '') +
-      (spec.vertical ? `--vert-mb:${round2(spec.vertical.marginBottomPx)}px;` : '') +
+      (spec.vertical
+        ? `--vert-mb:${round2(spec.vertical.marginBottomPx)}px;--vert-trim:${round2(spec.vertical.trimPx ?? 0)}px;`
+        : '') +
       `--col-dx:${round2(spec.dx)}px;--col-dy:${round2(spec.dy)}px`
     const cls = specClass(spec)
     styleOf.set(spec.el, { style, cls })

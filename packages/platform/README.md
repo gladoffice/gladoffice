@@ -38,10 +38,16 @@ Browser storage is origin-local, quota-limited and can be evicted or cleared. Pr
 every browser; listen through it, never to `loadingdone`, which WebKit does not fire
 (docs/spec/fonts.md, Late fonts).
 
+`./fetch-live` (`fetchLive`) is `fetch` that gives up once the server has sent nothing for 15 s;
+the font files an export reads come through it (docs/spec/fonts.md, Late fonts).
+
 `./region` (`writtenDate`, `writtenDateParts`) is every date a document or an export shows: in the
 document's language, else the Region's, Gregorian, with Latin digits (docs/spec/shell.md, Region).
 `./wall-time` (`wallTime`, `wordNow`, `wordDate`) is for times a file keeps without their zone:
 Word's `w:date`, a ZIP entry's date (docs/spec/docs-review-ui.md, docs/spec/viewers.md).
+
+`./text-direction` (`firstStrongDir`, `RTL_CHAR`) is which letters are written right to left, for
+every editor and engine (docs/spec/docs-direction-controls-ui.md, Runs by script).
 
 `./json-lines` (`formatJsonLines`) writes JSON laid out for git's line diffs: keys in a fixed
 order, a small object on one line, a larger one a field per line, chosen lists always an item

@@ -780,6 +780,7 @@ describe('the office converter', () => {
         skeleton: new Uint8Array([1]),
         name: 'Data [2026].csv',
         delimiter: undefined,
+        marks: '.,',
       },
     ])
     expect(worker.files).toEqual([])

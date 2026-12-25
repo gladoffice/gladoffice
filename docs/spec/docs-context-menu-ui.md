@@ -29,7 +29,9 @@ and all 21 translation targets; six wrap modes and four stacking commands; edita
 links, safe Open/Copy, TOC restrictions and Remove; and New Comment. Image Copy/Cut
 continues through the editor clipboard pipeline, retaining image metadata and the
 existing successful-write-before-delete rule. Parent-owned dialogs and operations
-keep their callbacks.
+keep their callbacks. A press outside closes the menu, on the ribbon too, whose buttons prevent the
+`pointerdown` so that no `mousedown` follows (`Svelte context menu closes once and releases editor
+and window listeners: ribbon`).
 
 The menu captures the editor, document, selection and clicked target for one opening.
 The selection it captures is the one the right-click left: Safari on macOS selects the word

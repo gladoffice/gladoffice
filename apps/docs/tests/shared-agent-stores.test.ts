@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, expect, it, vi } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { closeHistory, undoDepth } from '@tiptap/pm/history'
 import { parseDocx } from '@gladoffice/docx-engine'
@@ -25,26 +25,6 @@ vi.mock('@gladoffice/image-editor/picture-search-tool', async (original) => ({
     }
   },
 }))
-
-// A style change starts the ribbon's live style preview (document-styles-agent.svelte.ts),
-// which nothing in the test awaits. JSZip keeps inflating on setImmediate after the test and
-// threw on CI once the file's jsdom environment, whose Uint8Array it was using, was torn down.
-const previews = vi.hoisted(() => new Set<Promise<unknown>>())
-vi.mock('@gladoffice/docx-engine', async (original) => {
-  const engine = await original<typeof import('@gladoffice/docx-engine')>()
-  return {
-    ...engine,
-    previewFontSettings: (...args: Parameters<typeof engine.previewFontSettings>) => {
-      const preview = engine.previewFontSettings(...args)
-      previews.add(preview)
-      return preview
-    },
-  }
-})
-afterEach(async () => {
-  await Promise.allSettled(previews)
-  previews.clear()
-})
 
 it('a page setup changed while a library picture loads makes the indexed call stale', async () => {
   // review r8 P2: an edit outside the body (page setup, notes…) is a change of the document

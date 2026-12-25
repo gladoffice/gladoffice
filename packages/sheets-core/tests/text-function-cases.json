@@ -19,6 +19,8 @@
     "expected": "|123456.789|e|0|",
     "source": "0ed1e8300600 A9"
   },
+  { "code": "#,.#,", "value": 1234567, "expected": "1.2", "source": "a11d437ee538 A93" },
+  { "code": "#,.#,", "value": -1234567, "expected": "-1.2", "source": "a11d437ee538 A97" },
   { "code": "0.00", "value": 12.344, "expected": "12.34", "source": "a11d437ee538 A2" },
   { "code": "0.0", "value": 12.344, "expected": "12.3", "source": "a11d437ee538 A3" },
   { "code": "000.00", "value": 12.3, "expected": "012.30", "source": "a11d437ee538 A4" },

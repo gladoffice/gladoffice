@@ -21,6 +21,7 @@ import { finishedSave } from '@/app/document/finishedSave';
 import { isSigned, rawDocument } from '@/app/document/saveDocument';
 import { adoptBytes } from '@/app/document/turns';
 import {
+  FallbackFontError,
   ensureFamilyFont,
   ensureFontsForText,
   fallbackFontFor,
@@ -45,14 +46,17 @@ let pendingTextEdits: Promise<boolean> | null = null;
 /**
  * Keep PDF mutations synchronous, but wait for a missing font before touching any objects:
  * subsets of `family` (the run's GladOffice or device face) and of the fallbacks for `text`.
- * `supportedText` is what the run's own font already draws.
+ * `supportedText` is what the run's own font already draws. An edit that waits gives a promise
+ * of whether it was made. Without the font, `editWithout` gets the letters of `text` that lack one
+ * and may make the edit without them: true when it did.
  */
 export function withTextFonts(
   text: string,
   edit: () => void,
   supportedText = '',
   family = '',
-): void {
+  editWithout?: (lacking: string[]) => boolean,
+): Promise<boolean> | void {
   const doc = editorStore.document;
   if (!doc) return;
   const familyDraws = (ch: string) => !!family && !!familyFontFor(family, ch);
@@ -88,7 +92,18 @@ export function withTextFonts(
     edit();
     return true;
   })().catch((error: unknown) => {
-    if (editorStore.document === doc) ui.showError(t('dialogs.error.title'), errorMessage(error));
+    if (editorStore.document !== doc) return false;
+    const lacking =
+      error instanceof FallbackFontError
+        ? [...new Set(error.characters)].filter(
+            (ch) => ch.codePointAt(0)! >= 128 && !supportedText.includes(ch),
+          )
+        : [];
+    const message =
+      lacking.length && editWithout?.(lacking)
+        ? t('dialogs.error.fontLettersLeftOut', { characters: lacking.join(' ') })
+        : errorMessage(error);
+    ui.showError(t('dialogs.error.title'), message);
     return false;
   });
   const tracked = work.finally(() => {
@@ -98,6 +113,7 @@ export function withTextFonts(
     }
   });
   pendingTextEdits = tracked;
+  return work;
 }
 
 /** True when the editor is attached to the document currently open in the viewer. */
@@ -131,19 +147,21 @@ export async function attachToCurrentDocument(): Promise<void> {
   const work = (async () => {
     if (isEditorAttached()) return;
     // Repairs and native snapshot publication must never cross a source epoch.
-    const prepared = isSigned(st.doc!) ? st.file!.bytes : await prepareBytes(st.file!.bytes);
+    const { bytes } = st.file!;
+    const prepared = isSigned(st.doc!) ? bytes : await prepareBytes(bytes);
     if (!isCurrent()) return;
-    if (prepared !== st.file!.bytes) {
-      const adopted = await adoptBytes(prepared, () => {
+    if (prepared !== bytes) {
+      const assertCurrent = () => {
         if (!isCurrent()) throw new EditorAttachmentSuperseded();
-      });
+      };
+      const adopted = await adoptBytes(bytes, assertCurrent, prepared);
       if (!adopted) return;
       expected = adopted;
     }
     if (!isCurrent()) return;
     lastPages = [];
     try {
-      await attachEditor(expected, prepared, editorStore, documentStore.getState().dirty);
+      await attachEditor(expected, bytes, editorStore, documentStore.getState().dirty);
     } catch (error) {
       if (error instanceof EditorAttachmentSuperseded || !isCurrent()) return;
       throw error;

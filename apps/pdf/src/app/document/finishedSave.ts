@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { finishEdit, type RawSave } from '@/engine/pdfdoc/finish-save';
+import { finishSave, type RawSave } from '@/engine/pdfdoc/finish-save';
 
 /** Below this a save is finished, and an operation done, before a worker has started. */
 export const SMALL = 1 << 19;
@@ -15,13 +15,13 @@ export async function finishedSave(
 ): Promise<Uint8Array> {
   const raw = take();
   if (raw instanceof Uint8Array) return raw;
-  if (raw.bytes.length < SMALL) return finishEdit(raw);
+  if (raw.bytes.length < SMALL) return finishSave(raw);
   try {
     const { finishOffPage } = await import('@/engine/pdfdoc/finish-off-page');
     return await finishOffPage(raw, recovery);
   } catch {
     recovery?.throwIfAborted();
     const again = take();
-    return again instanceof Uint8Array ? again : finishEdit(again);
+    return again instanceof Uint8Array ? again : finishSave(again);
   }
 }

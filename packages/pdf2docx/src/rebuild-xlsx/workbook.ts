@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Minimal xlsx packaging (P26): a fresh workbook written from scratch —
  * [Content_Types].xml, _rels, workbook.xml, one worksheet per page, and a
@@ -65,6 +67,8 @@ export interface SheetCell {
   value?: CellValue
   /** index from StylePool.cellXf; 0 = default */
   styleId: number
+  /** targets of the links in its text */
+  links?: string[]
 }
 
 export interface SheetSpec {
@@ -74,6 +78,9 @@ export interface SheetSpec {
   colWidths?: Array<number | undefined>
   /** measured row heights in points, by 0-based row index */
   rowHeightsPt?: Map<number, number>
+  /** the cells' links, and the sheet's relationships for them (glad/cell-links.ts) */
+  linksXml?: string
+  relsXml?: string
   /** merged ranges in A1 notation ("A1:B2") */
   merges?: string[]
   /** print header/footer strings, already &-encoded (repeated PDF furniture) */
@@ -566,11 +573,13 @@ export function worksheetXml(input: SheetSpec): string {
   const dimension = `A1:${cellRef(Math.max(maxRow, 0), Math.max(maxCol, 0))}`
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
     `<dimension ref="${dimension}"/>` +
     colsXml +
     `<sheetData>${rowsXml}</sheetData>` +
     mergesXml +
+    (sheet.linksXml ?? '') +
     pageSetupXml +
     hfXml +
     '</worksheet>'
@@ -647,6 +656,8 @@ export async function buildXlsxPackage(
 
   zip.file('xl/styles.xml', styles.stylesXml())
   sheets.forEach((sheet, i) => zip.file(`xl/worksheets/sheet${i + 1}.xml`, worksheetXml(sheet)))
+  for (const [i, { relsXml }] of sheets.entries())
+    if (relsXml) zip.file(`xl/worksheets/_rels/sheet${i + 1}.xml.rels`, relsXml)
 
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
 }

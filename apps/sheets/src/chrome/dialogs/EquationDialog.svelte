@@ -133,10 +133,11 @@
       class="equation-latex"
       bind:value={latex}
       placeholder={t('dlgEquationPlaceholder')}
+      aria-label={t('dlgEquationPlaceholder')}
       data-autofocus
       onkeydown={(event) => event.key === 'Enter' && !isComposing(event) && insert()}
     />
-    <div class="equation-preview">
+    <div class="equation-preview" role="status">
       {#if preview === null}
         <span class="dialog-note">{t('dlgEquationHint')}</span>
       {:else if 'error' in preview}

@@ -43,7 +43,7 @@ export interface RevisionXmlResult {
   remaining: number
 }
 
-interface El {
+export interface El {
   name: string
   attrs: string
   start: number
@@ -57,7 +57,7 @@ interface El {
 const TAG_RE =
   /<(\/?)([A-Za-z][\w.-]*:?[\w.-]*)((?:\s+[^>]*?)?)(\/?)>|<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>/g
 
-function scan(xml: string): El[] {
+export function scan(xml: string): El[] {
   const out: El[] = []
   const stack: number[] = []
   TAG_RE.lastIndex = 0
@@ -94,7 +94,7 @@ function scan(xml: string): El[] {
   return out
 }
 
-const attrOf = (el: El, name: string): string | undefined =>
+export const attrOf = (el: El, name: string): string | undefined =>
   new RegExp(`\\s${name}="([^"]*)"`).exec(el.attrs)?.[1]
 
 const PROP_CHANGE: Record<string, string> = {
@@ -169,6 +169,13 @@ function markerSlot(els: El[], el: El): 'paraMark' | 'row' | 'other' | null {
   if (parent.name === 'w:trPr') return 'row'
   if (parent.name === 'w:rPr' && parentOf(els, parent)?.name === 'w:pPr') return 'paraMark'
   return 'other'
+}
+
+/** from its parent outward */
+export function ancestorsOf(els: El[], el: El): El[] {
+  const out: El[] = []
+  for (let p = parentOf(els, el); p; p = parentOf(els, p)) out.push(p)
+  return out
 }
 
 const ancestor = (els: El[], el: El, name: string): El | undefined => {
@@ -261,7 +268,14 @@ function revertPropChange(els: El[], xml: string, change: El): Edit[] {
   const holder = parentOf(els, change)
   if (!holder || holder.name !== holderName) return [remove(change)]
   const old = children(els, change).find((c) => c.name === holderName)
-  const oldInner = old ? xml.slice(old.innerStart, old.innerEnd) : ''
+  // the holder's own tracked markers (paragraph-mark / row ins, del, move) are
+  // separate revisions; Word repeats them in the old properties, which must not add a second one
+  const isMarker = (c: El) =>
+    c.selfClosing && /^w:(?:ins|del|moveFrom|moveTo|cellIns|cellDel|cellMerge)$/.test(c.name)
+  const oldInner = (old ? children(els, old) : [])
+    .filter((c) => !isMarker(c))
+    .map((c) => xml.slice(c.start, c.end))
+    .join('')
   if (holderName === 'w:pPr') {
     // the paragraph mark's rPr and the sectPr are not part of the record: keep them in place
     const keepFrom = children(els, holder).find(
@@ -281,17 +295,17 @@ function revertPropChange(els: El[], xml: string, change: El): Edit[] {
       .join('')
     return [{ start: holder.innerStart, end: holder.innerEnd, text: refs + oldInner }]
   }
-  // the holder's own tracked markers (paragraph-mark / row ins, del, move) are
-  // separate revisions: edit around them so their own removal in the same pass
+  // edit around the markers so their own removal in the same pass
   // is not swallowed by a whole-holder replacement
-  const isMarker = (c: El) =>
-    c.selfClosing && /^w:(?:ins|del|moveFrom|moveTo|cellIns|cellDel|cellMerge)$/.test(c.name)
   const kids = children(els, holder)
   if (kids.some(isMarker)) {
-    return [
-      ...kids.filter((c) => !isMarker(c)).map(remove),
-      { start: holder.innerEnd, end: holder.innerEnd, text: oldInner },
-    ]
+    const kept = kids.filter((c) => !isMarker(c)).map(remove)
+    // only a paragraph mark's properties follow the markers. With the holder's tag, as an insertion
+    // where the first child starts would be swallowed by that child's removal
+    if (holderName === 'w:rPr')
+      return [...kept, { start: holder.innerEnd, end: holder.innerEnd, text: oldInner }]
+    const tag = xml.slice(holder.start, holder.innerStart)
+    return [...kept, { start: holder.start, end: holder.innerStart, text: tag + oldInner }]
   }
   if (!oldInner.trim() && holderName !== 'w:tblPr' && holderName !== 'w:tblGrid')
     return [remove(holder)]
@@ -510,7 +524,7 @@ function undoDownShifts(
   return { xml: out, applied }
 }
 
-function applyEdits(xml: string, edits: Edit[]): string {
+export function applyEdits(xml: string, edits: Edit[]): string {
   const sorted = [...edits].sort((a, b) => a.start - b.start || b.end - a.end)
   // an edit inside a region another edit replaces is moot
   const kept: Edit[] = []
@@ -520,12 +534,13 @@ function applyEdits(xml: string, edits: Edit[]): string {
     kept.push(e)
     cutoff = Math.max(cutoff, e.end)
   }
-  let out = xml
-  for (let i = kept.length - 1; i >= 0; i--) {
-    const e = kept[i]!
-    out = out.slice(0, e.start) + e.text + out.slice(e.end)
-  }
-  return out
+  let at = 0
+  const out = kept.map(({ start, end, text }) => {
+    const between = xml.slice(at, start)
+    at = end
+    return between + text
+  })
+  return out.join('') + xml.slice(at)
 }
 
 /** pending tracked changes in a part (range markers not counted) */

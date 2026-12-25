@@ -24,10 +24,10 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
       post({ kind: 'picture', id, src })
     })
 
-  async function save(id: number, doc: ArtboardDocument) {
+  async function save(id: number, doc: ArtboardDocument, copied: ReadonlyMap<string, string>) {
     try {
       if (!base) throw new Error('No PowerPoint file to save onto.')
-      const saved = await savePptxOnto(doc, base, { loadImage })
+      const saved = await savePptxOnto(doc, base, { loadImage, copied })
       base = { bytes: saved.bytes, source: saved.source, snapshot: doc }
       // the worker keeps its own copy: the page gets the file to write
       const bytes = saved.bytes.slice()
@@ -48,10 +48,10 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
       pictures.delete(message.id)
     } else if (message.kind === 'save') {
       // one save at a time: each writes onto the one before
-      const { id, doc, region } = message
+      const { id, doc, copied, region } = message
       queue = queue.then(() => {
         setRegionMark('region', region)
-        return save(id, doc)
+        return save(id, doc, copied)
       })
     }
   }

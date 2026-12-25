@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   prunedCloneHtml,
   shouldPruneClones,
+  extendVerticalClones,
   type CloneChild,
 } from '../src/renderer/pagination-preview-model'
 
@@ -53,6 +54,20 @@ describe('prunedCloneHtml', () => {
     // based on the previous kept block's margin edge (8200 + 10)
     const out = prunedCloneHtml(kids, FROM, TO)
     expect(spacerHeights(out)).toEqual([8500 - 20 - (8200 + 10)])
+  })
+
+  it('vertical text reaches as far as its room, not its margins', () => {
+    const vertical = true
+    const kids = [
+      kid({ html: '<p id="a"></p>', vTop: 8032, vBottom: 8132, mt: 32, mb: 11, vertical }),
+      kid({ html: '<i></i>', vTop: 8143, vBottom: 8143, zero: true }),
+      kid({ html: '<p id="p"></p>', vTop: 8164, vBottom: 8264, mb: 11, vertical }),
+      kid({ html: '<p id="b"></p>', vTop: 8296, vBottom: 8396, mb: 11, vertical }),
+      kid({ html: '<p id="c"></p>', vTop: 8428, vBottom: 8450, mt: 20, mb: 5 }),
+    ]
+    extendVerticalClones(kids)
+    expect(kids.map((k) => k.vBottom + k.mb)).toEqual([8164, 8164, 8296, 8408, 8455])
+    expect(kids[1].vTop).toBe(8164)
   })
 
   it('advances the flow base across zero-height markers (regression: stale spacer base)', () => {

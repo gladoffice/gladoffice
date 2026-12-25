@@ -20,6 +20,7 @@ import type {
   WorkbookPagePrintSettings,
   WorkbookPivotDefinition,
 } from '../shared/desktop-api'
+import { FILTER_MUTATIONS } from './app-constants'
 import type { createUniver } from './create-univer'
 import type { EditJournal } from './edit-journal'
 import type { FileFormat } from './format-rules'
@@ -96,10 +97,13 @@ export interface LazyWorkbookState {
   readonly uninstalledDefinedNames: Set<WorkbookFile['definedNames'][number]>
   readonly hyperlinkTargets: Map<string, Map<string, string>>
   readonly frozenStripKeys: Map<string, string>
-  /// Where each sheet's filter button came from: the worksheet's own
-  /// autoFilter or a table part (whose filter lives in the table XML: its
-  /// choices are edited, the filter itself stays on).
-  readonly filterOrigins: Map<string, { origin: 'worksheet' | 'table'; range: IRange }>
+  /// What the filter in each sheet's grid is: the worksheet's own autoFilter or that of `table`
+  /// (which lives in the table XML: its choices are edited, the filter itself stays on). The
+  /// sheet's others: univer-sync/grid-filters.ts.
+  readonly filterOrigins: Map<
+    string,
+    { origin: 'worksheet' | 'table'; table?: string | undefined; range: IRange }
+  >
   /// Data-row span of a filter whose file criteria were restored at install:
   /// the filter model owns row visibility there, so streamed hidden="1" rows
   /// feed its filtered-out cache instead of becoming manual row hides.
@@ -278,7 +282,8 @@ export const aiBulkUndoGate = { active: false, dropped: false, cells: 0, pushed:
 
 interface UndoRedoItemLike {
   readonly unitID: string
-  readonly redoMutations?: readonly { params?: unknown }[]
+  readonly undoMutations?: readonly { id?: string; params?: unknown }[]
+  readonly redoMutations?: readonly { id?: string; params?: unknown }[]
 }
 
 /// Bounded: stops counting past `cap` (the budget check needs no exact total).
@@ -298,6 +303,14 @@ export function undoPayloadCells(item: UndoRedoItemLike, cap: number): number {
   return cells
 }
 
+/// The table whose filter a sheet's grid holds: a step's filter mutations name it, as its Undo
+/// may run while the grid holds another (univer-sync/grid-filters.ts).
+export const filterTable = { of: (_sheetId: string): string | null => null }
+export function nameFilter(params: unknown): void {
+  const to = params as { subUnitId: string; table?: string | null }
+  to.table ??= filterTable.of(to.subUnitId)
+}
+
 let undoFilterInstalled = false
 
 /// Drops undo-stack entries pushed while journalSuppression is active.
@@ -315,6 +328,8 @@ export function installJournalSuppressionUndoFilter(): void {
   const originalPush = proto.pushUndoRedo
   proto.pushUndoRedo = function (this: unknown, item: UndoRedoItemLike) {
     if (journalSuppression.active) return
+    for (const { id, params } of [...(item.undoMutations ?? []), ...(item.redoMutations ?? [])])
+      if (FILTER_MUTATIONS.has(id!)) nameFilter(params)
     if (aiBulkUndoGate.active) {
       aiBulkUndoGate.pushed += 1
       if (aiBulkUndoGate.dropped) return

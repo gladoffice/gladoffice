@@ -314,8 +314,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     '클리핑 패스, 마스크, 필터 및 기타 유지된 SVG 마크업은 PDF에서 제외됩니다.',
-  'export.pdf.textFont':
-    '{fonts} 글꼴의 텍스트는 Helvetica로 그려지며, Helvetica에 없는 문자는 제외됩니다.',
+  'export.pdf.textFont': '{fonts} 글꼴의 텍스트는 Helvetica로 그려집니다.',
+  'export.pdf.leftOut': 'Helvetica에 없는 문자는 제외됩니다: {characters}',
   'export.pdf.pictures': 'PNG와 JPEG 이외의 이미지는 PDF에서 제외됩니다.',
   'export.pdf.stopOpacity': '그라디언트 정지점의 투명도는 PDF에서 불투명하게 그려집니다.',
   'export.png.outputSize': '{width}×{height} px',
@@ -548,6 +548,8 @@ export default {
   'io.svg.cssStripped':
     '스타일시트에서 연결된 글꼴처럼 파일 외부에서 불러오는 부분을 제거했습니다.',
   'io.svg.scriptStripped': '가져온 마크업에서 스크립트와 이벤트 핸들러를 제거했습니다.',
+  'io.svg.outsideStripped':
+    '그림에서 스타일에 지정된 이미지처럼 파일 외부에서 불러오는 부분을 제거했습니다.',
   'io.svg.nestedTooDeep':
     '이 그림은 열 수 없습니다: 그룹이 {levels}단계를 넘게 중첩되어 있습니다. 그림을 만든 앱에서 일부 그룹을 해제하세요.',
   'io.svg.linkedPictures':

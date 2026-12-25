@@ -1222,6 +1222,15 @@
       "status": "covered"
     },
     {
+      "id": "editor-op.reapply_filter",
+      "surface": "ai-op",
+      "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
+      "tests": [
+        "apps/sheets/tests/table-filters.test.ts › a filter that waits moves with an inserted row and hides anew when it is reapplied"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-op.refresh_pivot",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
@@ -2344,6 +2353,15 @@
       "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › protects and unprotects the workbook structure headless"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.reapply_filter",
+      "surface": "ai-op",
+      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "tests": [
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › two tables of a sheet keep their own filters: set with their table, changed, reapplied, cleared"
       ],
       "status": "covered"
     },

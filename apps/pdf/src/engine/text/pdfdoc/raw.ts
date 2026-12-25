@@ -63,6 +63,7 @@ export class RawPdf {
   trailerId: string | null = null;
   /** The reference to the file's title, author and dates. */
   trailerInfo: string | null = null;
+  trailerEncrypt: string | null = null;
   /** True when the file has an /Encrypt dictionary. */
   encrypted = false;
 
@@ -81,23 +82,29 @@ export class RawPdf {
     readonly file: Uint8Array,
     readonly bytes: Uint8Array,
     readonly src: string,
+    private readonly lazy: boolean,
   ) {}
 
-  static async parse(file: Uint8Array): Promise<RawPdf | null> {
-    const src = toLatin1(file);
+  /** `lazy` reads the page tree alone; `load` then reads each other object that is asked for. */
+  static async parse(file: Uint8Array, lazy = false): Promise<RawPdf | null> {
+    // of a view of its own, or the string would be held as long as the file, by the undo history too
+    const src = toLatin1(file.subarray());
     const header = src.indexOf('%PDF-');
     if (header > 1024) return null;
     const pdf =
       header > 0
-        ? new RawPdf(file, file.subarray(header), src.slice(header))
-        : new RawPdf(file, file, src);
+        ? new RawPdf(file, file.subarray(header), src.slice(header), lazy)
+        : new RawPdf(file, file, src, lazy);
     return (await pdf.index()) ? pdf : null;
   }
 
   private async index(): Promise<boolean> {
     const { src } = this;
     const at = src.lastIndexOf('startxref');
-    const start = at < 0 ? -1 : parseInt(src.slice(at + 9, at + 40).trim(), 10);
+    // Readers look for it in the last 4096 bytes: one before them is an older revision's, in a
+    // file whose newest was cut off.
+    const start =
+      at < Math.max(0, src.length - 4096) ? -1 : parseInt(src.slice(at + 9, at + 40).trim(), 10);
     if (await this.readFrom(start)) return true;
     // a wrong or lost startxref: the file ends with its newest section, unless its tail is cut off
     let last = -1;
@@ -138,13 +145,15 @@ export class RawPdf {
     this.rootNum = parseInt(root[1], 10);
     this.trailerId = values('ID')[0] ?? null;
     this.trailerInfo = values('Info')[0] ?? null;
-    this.encrypted = (values('Encrypt')[0] ?? 'null') !== 'null';
+    this.trailerEncrypt = values('Encrypt')[0] ?? null;
+    this.encrypted = (this.trailerEncrypt ?? 'null') !== 'null';
 
     // Appended objects must number past every revision the file has, not
     // just the newest one, so /Size takes the maximum of all trailers.
     for (const size of values('Size'))
       this.highestObj = Math.max(this.highestObj, (parseInt(size, 10) || 0) - 1);
-    await this.indexObjectStreams();
+    if (this.lazy && this.compressed) await this.loadPages();
+    else await this.indexObjectStreams();
     return true;
   }
 
@@ -297,35 +306,57 @@ export class RawPdf {
       : [...this.objects.keys()]
           .filter((num) => this.dictName(this.objectBody(num) ?? '', 'Type') === 'ObjStm')
           .sort((a, b) => place(a) - place(b));
-    for (const num of containers) {
-      const from = place(num);
-      const data = await this.streamData(num);
-      if (!data) continue;
-      const body = this.objectBody(num);
-      if (!body) continue;
-      const n = this.dictInt(body, 'N');
-      const first = this.dictInt(body, 'First');
-      if (n === null || first === null || first < 0) continue;
-      const text = toLatin1(data);
-      const header = text.slice(0, first).trim();
-      const nums = header.length ? header.split(/\s+/).map(Number) : [];
-      for (let i = 0; i < n; i += 1) {
-        const objNum = nums[i * 2];
-        const off = nums[i * 2 + 1];
-        if (!Number.isFinite(objNum) || !Number.isFinite(off)) continue;
-        // Without cross-reference sections, what comes later in the file is newer.
-        if (compressed ? compressed.get(objNum) !== num : place(objNum) > from) continue;
-        const nextOff = i + 1 < n ? nums[i * 2 + 3] : data.length - first;
-        const end = Number.isFinite(nextOff) ? first + nextOff : text.length;
-        // Objects inside an object stream are generation 0 by definition.
-        this.objects.set(objNum, {
-          gen: 0,
-          body: text.slice(first + off, end),
-        });
-        // The container scan above cached the stale top-level body.
-        this.bodyCache.delete(objNum);
-        if (objNum > this.highestObj) this.highestObj = objNum;
-      }
+    for (const num of containers) await this.unpack(num);
+  }
+
+  private async unpack(num: number): Promise<void> {
+    const { compressed } = this;
+    const from = this.objects.get(num)?.offset ?? -1;
+    const data = await this.streamData(num);
+    if (!data) return;
+    const body = this.objectBody(num);
+    if (!body) return;
+    const n = this.dictInt(body, 'N');
+    const first = this.dictInt(body, 'First');
+    if (n === null || first === null || first < 0) return;
+    const text = toLatin1(data);
+    const header = text.slice(0, first).trim();
+    const nums = header.length ? header.split(/\s+/).map(Number) : [];
+    for (let i = 0; i < n; i += 1) {
+      const objNum = nums[i * 2];
+      const off = nums[i * 2 + 1];
+      if (!Number.isFinite(objNum) || !Number.isFinite(off)) continue;
+      // Without cross-reference sections, what comes later in the file is newer.
+      if (compressed ? compressed.get(objNum) !== num : this.bodyOffset(objNum) > from) continue;
+      const nextOff = i + 1 < n ? nums[i * 2 + 3] : data.length - first;
+      const end = Number.isFinite(nextOff) ? first + nextOff : text.length;
+      // Objects inside an object stream are generation 0 by definition.
+      this.objects.set(objNum, {
+        gen: 0,
+        body: text.slice(first + off, end),
+      });
+      // The container scan above cached the stale top-level body.
+      this.bodyCache.delete(objNum);
+      if (objNum > this.highestObj) this.highestObj = objNum;
+    }
+  }
+
+  /** `objectBody` of a file read lazily. */
+  async load(num: number): Promise<string | null> {
+    const container = this.objects.has(num) ? undefined : this.compressed?.get(num);
+    if (container !== undefined) await this.unpack(container);
+    return this.objectBody(num);
+  }
+
+  private async loadPages(): Promise<void> {
+    const seen = new Set([this.rootNum]);
+    for (const num of seen) {
+      const body = (await this.load(num)) ?? '';
+      const list = this.dictRef(body, 'Kids');
+      const kids = list === null ? this.valueSpan(body, 'Kids')?.text : await this.load(list);
+      for (const [, kid] of (kids ?? '').matchAll(/(\d+)\s+\d+\s+R/g)) seen.add(Number(kid));
+      const pages = num === this.rootNum ? this.dictRef(body, 'Pages') : null;
+      if (pages !== null) seen.add(pages);
     }
   }
 

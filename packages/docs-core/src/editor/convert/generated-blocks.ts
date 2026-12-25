@@ -5,6 +5,7 @@ import {
   firstElement,
   mergePPrFormat,
   parseLazyMediaUrl,
+  resolvePropChangeXml,
   setMarkRevisions,
   setPPrChange,
   stripPPrChange,
@@ -17,8 +18,10 @@ import {
   type ParaFormat,
   type RevisionInfo,
   type Run,
+  type SdtShell,
 } from '@gladoffice/docx-engine'
 import { symbolFontCovers } from '../../font-check'
+import { ownOutlineLevel } from '../headings'
 import { parseRunBorderAttr } from '../run-border'
 import { parseTextOutlineAttr } from '../text-outline'
 import { parseGlowAttr, parseTextEffectAttr } from '../text-effects'
@@ -27,6 +30,10 @@ import { WRAPPER_MARKS } from './to-pm-inline'
 import { keptKey, keptLink, keptRun } from './run-kept'
 import { indentSame, normalizedFormat } from './signatures'
 
+/** what a list item with an outline level of its own is written with: 10 for body text */
+const itemOutline = (level: unknown): { outlineOnly?: true; level?: number } =>
+  typeof level === 'number' ? { outlineOnly: true, level: level || 10 } : {}
+
 /**
  * High-fidelity pPr passthrough for in-place paragraph edits: text-only edits
  * reuse the original <w:pPr> bytes verbatim; format edits merge the six
@@ -34,9 +41,14 @@ import { indentSame, normalizedFormat } from './signatures'
  * changes (type / style / list) fall back to a full rebuild around the section break.
  */
 export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
+  // the reader gives a list item no level
+  const level =
+    original.type === 'listItem'
+      ? itemOutline(ownOutlineLevel(original.rawPPr)?.outlineLevel).level
+      : original.level
   const structureSame =
     original.type === generated.type &&
-    (original.level ?? null) === (generated.level ?? null) &&
+    (level ?? null) === (generated.level ?? null) &&
     (original.styleId ?? null) === (generated.styleId ?? null) &&
     JSON.stringify(original.list ?? null) === JSON.stringify(generated.list ?? null)
   if (original.rawPPr === undefined) {
@@ -56,14 +68,19 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     generated.rawPPr = withMarks(built, generated)
     return
   }
+  const formatSame = sameFormat(original.format, generated.format)
+  const settled = generated.pPrChange === null ? original.pPrChangeInfo : undefined
+  // rejected: the file's own record also has what the editor has no field for
+  if (settled && !(structureSame && formatSame) && isAsRecorded(generated, settled.old)) {
+    const old = resolvePropChangeXml(original.rawPPr, 'w:pPrChange', 'reject')
+    generated.rawPPr = withMarks(old, generated)
+    return
+  }
   if (!structureSame) {
     const sectPr = firstElement(original.rawPPr, 'w:sectPr')
     if (sectPr) generated.sectPr = sectPr
     return
   }
-  const formatSame =
-    JSON.stringify(normalizedFormat(original.format)) ===
-    JSON.stringify(normalizedFormat(generated.format))
   let rawPPr = formatSame
     ? original.rawPPr
     : mergePPrFormat(
@@ -74,10 +91,30 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
   // Strip pPrChange when the user accepted/rejected it (pPrChange: null in generated block)
   if (generated.pPrChange === null && original.pPrChangeInfo !== undefined) {
     rawPPr = stripPPrChange(rawPPr)
-  } else if (generated.pPrChange) {
+  } else if (
+    generated.pPrChange &&
+    // the file's own record keeps its bytes
+    generated.pPrChange !== JSON.stringify(original.pPrChangeInfo)
+  ) {
     rawPPr = setPPrChange(rawPPr, generated.pPrChange)
   }
   generated.rawPPr = withMarks(rawPPr, generated)
+}
+
+const sameFormat = (a: ParaFormat | undefined, b: ParaFormat | undefined): boolean =>
+  JSON.stringify(normalizedFormat(a)) === JSON.stringify(normalizedFormat(b))
+
+/** whether a paragraph has the properties that a tracked format change gives as the old ones */
+function isAsRecorded(
+  { styleId, list, format }: GeneratedBlock,
+  old: NonNullable<Block['pPrChangeInfo']>['old'] = {},
+): boolean {
+  return (
+    (styleId ?? null) === (old.styleId ?? null) &&
+    (list?.numId ?? null) === (old.numId ?? null) &&
+    (list?.ilvl ?? null) === (old.ilvl ?? null) &&
+    sameFormat(old, format)
+  )
 }
 
 /** `rawPPr` with the tracked changes the editor holds for the paragraph's mark */
@@ -89,6 +126,7 @@ function withMarks(rawPPr: string, { paraMarkIns, paraMarkDel }: GeneratedBlock)
 
 /** paragraph settings the editor shows or ignores but never sets */
 const UNMODELLED_FORMAT = [
+  'bidiInherited',
   'snapToGrid',
   'adjustRightInd',
   'suppressAutoHyphens',
@@ -208,17 +246,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   const hiddenBookmarks = nodeBookmarks(node, 'hiddenBookmarks')
   const commentStarts = nodeBookmarks(node, 'commentStarts')
   const commentEnds = nodeBookmarks(node, 'commentEnds')
-  // the content control shell (serialized as JSON) of a paragraph, heading or list item
-  const sdtShell = node.attrs?.sdtShell
-    ? (() => {
-        try {
-          const parsed = JSON.parse(String(node.attrs.sdtShell))
-          return parsed && typeof parsed === 'object' ? parsed : undefined
-        } catch {
-          return undefined
-        }
-      })()
-    : undefined
+  const sdtShell = nodeShell(node)
   const marks = {
     paraMarkIns: (node.attrs?.paraMarkIns as string | null | undefined) ?? null,
     paraMarkDel: (node.attrs?.paraMarkDel as string | null | undefined) ?? null,
@@ -253,6 +281,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
           numId,
           ilvl: Number(node.attrs?.ilvl) || 0,
         },
+        ...itemOutline(node.attrs?.outlineLevel),
         format,
         bookmarks,
         hiddenBookmarks,
@@ -291,6 +320,17 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
     // carry pPrChange through: null means "user accepted/rejected, strip from rawPPr"
     ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
     ...marks,
+  }
+}
+
+/** the content control shell (serialized as JSON) of a paragraph, heading or list item */
+export function nodeShell(node: PmNode): SdtShell | undefined {
+  if (!node.attrs?.sdtShell) return undefined
+  try {
+    const parsed = JSON.parse(String(node.attrs.sdtShell))
+    return parsed && typeof parsed === 'object' ? parsed : undefined
+  } catch {
+    return undefined
   }
 }
 
@@ -647,6 +687,7 @@ function runStyleKey(run: Run): string {
   return JSON.stringify([
     run.rawRPr ?? null,
     run.styleId ?? null,
+    run.rtl ?? null,
     !!run.bold,
     !!run.italic,
     !!run.underline,

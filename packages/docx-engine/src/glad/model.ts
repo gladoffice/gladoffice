@@ -127,6 +127,11 @@ declare module '../types' {
     sourcePart?: string
   }
 
+  interface CommentInfo {
+    /** the true time of the comment (commentsExtensible.xml); `date` is the writer's clock time */
+    dateUtc?: string
+  }
+
   interface NoteInfo {
     /** what an export leaves out of the text, as Block.leftOut */
     leftOut?: LeftOutText[]
@@ -161,25 +166,38 @@ declare module '../types' {
     before?: true
     /** as Block.paraMarkIns */
     paraMarkIns?: RevisionInfo
+    /** as Block.paraMarkDel */
+    paraMarkDel?: RevisionInfo
     /** the block content control around this cell paragraph (display-only: the cell patch keeps
      *  the control's bytes); group numbers the controls of one cell, item = a repeating-section
      *  item, which takes the paragraphs Enter adds in it; first/last = the paragraph opens or
      *  ends the control's content, so Enter at its start or end leaves the control */
     control?: { alias: string; group: number; item?: true; first?: true; last?: true }
+    /** the content control of a paragraph moved or copied into the cell; set by the editor */
+    shell?: Pick<SdtShell, 'openXml' | 'closeXml'>
   }
 
   interface TableCell {
     /** display-only (docs-core autofit): a noWrap line wider than its final columns wraps */
     noWrapSpill?: boolean
+    /** the text boxes an edited cell still holds of the opened one, by the paragraph that anchors
+     *  them; -1 for one from elsewhere */
+    heldBoxes?: number[]
   }
 
   interface TableModel {
+    /** the table with the old properties of its tracked changes (w:tblPrChange, w:trPrChange, w:tcPrChange) */
+    before?: TableModel
     /**
      * per row, the index of the original table's row (top-level w:tr of the original table
      * XML) that an edit left as it was: regeneration writes that row's bytes instead of
      * generating it, aligned with rows (docs-source-roundtrip.md, Writer hygiene)
      */
     keepRows?: Array<number | null>
+    /** a nested table: its block in the opened file, and which of the tables in that one it is */
+    place?: string | null
+    /** a nested table: what it is written as; without it it is generated */
+    xml?: string
   }
 
   interface Block {

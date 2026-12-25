@@ -84,8 +84,11 @@ for (const item of custom) {
     await item.open()(page)
     const frame = await editor(page, item.kind)
     await page.waitForTimeout(1000)
+    // the ribbon may hold the same words, hidden or shown
+    const entries = frame.getByText(item.item, { exact: true }).filter({ visible: true })
+    const before = await entries.count()
     expect(await rightClick(page, frame, item.target, [], item.at)).toBe(true)
-    await expect(frame.getByText(item.item, { exact: true }).first()).toBeVisible()
+    await expect.poll(() => entries.count()).toBeGreaterThan(before)
   })
 }
 

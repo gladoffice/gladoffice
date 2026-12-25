@@ -3,6 +3,7 @@
 @import '@gladoffice/ui/form-controls.css';
 @import '@gladoffice/ui/dialog-frame.css';
 @import './password-form.css';
+@import './styles-vertical-text.css';
 /* Per-app accent (word-blue family) + docs-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
  * @gladoffice/ui/tokens.css; nothing here may shadow those names. */
@@ -2220,34 +2221,6 @@ th.cell-rev-del {
    keep it — inline wins — a rare combination accepted as-is. */
 .editor-scroll .doc-page:not(.measuring-columns) .doc-col-block [data-page-rel-x='1'] {
   transform: translateX(calc(-1 * var(--col-dx, 0px)));
-}
-
-/* sectPr w:textDirection sections (verticalTextSpecs): blocks are measured as
-   horizontal paragraphs wrapping at the line length (--col-w) and shown as
-   writing-mode boxes of that height, translated to their sideways slot. The
-   negative --vert-mb trims each box's flow footprint back to the measured one
-   so gaps and paper heights stay those of a horizontal page; only the
-   page-leading block keeps its space-before (it defines the flow start).
-   Not gated on .editor-scroll: preview clones position the same way, with
-   --pv-vdx/--pv-vdy overriding per page (verticalPageCss). */
-.doc-page:not(.measuring-columns) .doc-vert-block {
-  writing-mode: vertical-rl;
-  height: var(--col-w);
-  width: fit-content;
-  margin-bottom: var(--vert-mb, 0px) !important;
-  transform: translate(
-    var(--pv-vdx, calc(var(--col-dx, 0px) + var(--page-cx, 0px))),
-    var(--pv-vdy, var(--col-dy, 0px))
-  );
-}
-.doc-page:not(.measuring-columns) .doc-vert-block:not(.doc-vert-first) {
-  margin-top: 0 !important;
-}
-.doc-page:not(.measuring-columns) .doc-vert-tbRlV {
-  text-orientation: sideways;
-}
-.doc-page:not(.measuring-columns) .doc-vert-btLr {
-  writing-mode: sideways-lr;
 }
 
 /* w:framePr paragraph frame: fixed box beside which body text wraps (see para-frame.ts) */
@@ -4483,8 +4456,8 @@ th.cell-rev-del {
   font-size: inherit;
 }
 
-/* text of a w:bidi paragraph whose runs carry no w:rtl: one LTR item on an RTL line (Word) */
-.doc-ltr-runs {
+/* a w:bidi paragraph's text without w:rtl runs: one LTR item on an RTL line (Word); :has, as it is drawn once */
+.doc-ltr-runs:not(:has([data-rtl])) {
   direction: ltr;
   unicode-bidi: isolate;
 }
@@ -6523,7 +6496,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   float: right;
   width: fit-content;
   max-width: 60%;
-  margin: 0 0 0 12px;
+  margin: 0 calc(100% - var(--doc-content-w, 100%)) 0 12px; /* PAST_SECTION, para-frame.ts */
   /* above the following positioned paragraphs, so a click on the picture selects it */
   z-index: 1;
 }
@@ -6540,7 +6513,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 
 .doc-table.doc-table-float-right {
   float: right;
-  margin: 2px 0 6px 12px;
+  margin: 2px calc(100% - var(--doc-content-w, 100%)) 6px 12px;
 }
 
 /* floating table with an over-page row: the engine flows it so the row page-breaks */
