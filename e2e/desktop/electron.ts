@@ -46,6 +46,25 @@ function runOf(userData: string, extraSwitches: string[], extraEnv: Record<strin
 const START_MS = 60_000
 
 /**
+ * Playwright leaves promises of its own unhandled when a launch times out or a page crashes, and
+ * its runner would fail the test for them: those that begin with `words` are let go.
+ */
+export async function lettingGo<T>(words: string, run: () => Promise<T>): Promise<T> {
+  const listeners = process.listeners('unhandledRejection')
+  const others = (reason: unknown, promise: Promise<unknown>) => {
+    if (reason instanceof Error && reason.message.startsWith(words)) return
+    for (const listener of listeners) listener(reason, promise)
+  }
+  process.removeAllListeners('unhandledRejection').on('unhandledRejection', others)
+  try {
+    return await run()
+  } finally {
+    process.off('unhandledRejection', others)
+    for (const listener of listeners) process.on('unhandledRejection', listener)
+  }
+}
+
+/**
  * Playwright waits three minutes for a start by default, the whole time of a test. One that
  * hangs is killed after a minute and tried once more; an app that ends by itself is not.
  */
@@ -53,23 +72,11 @@ async function start(
   options: Parameters<typeof _electron.launch>[0],
 ): Promise<ElectronApplication> {
   const limited = { ...options, timeout: START_MS }
-  // Playwright leaves promises of its own unhandled when a launch times out, and its runner
-  // would fail the test for them whatever the second start does
-  const listeners = process.listeners('unhandledRejection')
-  const others = (reason: unknown, promise: Promise<unknown>) => {
-    if (reason instanceof Error && reason.message.startsWith(`Timeout ${START_MS}ms exceeded`))
-      return
-    for (const listener of listeners) listener(reason, promise)
-  }
-  process.removeAllListeners('unhandledRejection').on('unhandledRejection', others)
   try {
-    return await _electron.launch(limited)
+    return await lettingGo(`Timeout ${START_MS}ms exceeded`, () => _electron.launch(limited))
   } catch (error) {
     if (!(error instanceof errors.TimeoutError)) throw error
     console.warn(`The app did not start within ${START_MS / 1000} s: started once more`)
-  } finally {
-    process.off('unhandledRejection', others)
-    for (const listener of listeners) process.on('unhandledRejection', listener)
   }
   return _electron.launch(limited)
 }
