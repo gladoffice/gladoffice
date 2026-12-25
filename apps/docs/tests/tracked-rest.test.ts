@@ -3,6 +3,7 @@
 // cells, two authors' changes on one row, table or picture, properties, and an agent's edits.
 import {
   acceptAllRevisions,
+  applyRevisions,
   applyRevisionsBy,
   collectRevisions,
   rejectAllRevisions,
@@ -422,6 +423,21 @@ describe('a move', () => {
     it(`${mode} leaves no mark of where it began or ended`, async () => {
       expect(await act(body, settle)).not.toMatch(/<w:move/)
     })
+
+  it('settled beside a pending one takes only the marks of its own range', async () => {
+    const whole = (side: string, id: number, text: string) =>
+      range(side, id, `<w:p><w:move${side} ${by('Bob')}>${run(text)}</w:move${side}></w:p>`)
+    const two = `${whole('From', 1, 'Moved')}${whole('From', 2, 'Other')}<w:p>${run('One')}</w:p>`
+    const xml = await act(two + TAIL, (editor) => {
+      const { doc } = editor.state
+      const first = collectRevisions(doc).filter((r) => doc.textBetween(r.from, r.to) === 'Moved')
+      applyRevisions(editor, first, 'reject')
+    })
+    expect(xml.match(/<w:moveFromRange\w+ w:id="\d+"/g)).toEqual([
+      '<w:moveFromRangeStart w:id="2"',
+      '<w:moveFromRangeEnd w:id="2"',
+    ])
+  })
 
   it('that stays pending keeps the marks of its range', async () => {
     const xml = await act(body, (editor) =>

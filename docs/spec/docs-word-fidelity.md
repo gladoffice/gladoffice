@@ -740,9 +740,10 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   - Text alone never takes its paragraph along: rejecting text typed into an empty paragraph leaves
     the empty paragraph.
   - A move (`w:moveFrom`, `w:moveTo`) is a deletion and an insertion of the moved text and mark; live
-    text beside a moved phrase stays. Once no moved content of a side is tracked any more, the save
-    drops the marks of its ranges (`w:moveFromRangeStart` …): `accepted leaves no mark of where it
-began or ended`.
+    text beside a moved phrase stays. Once no moved content of a range is tracked any more, the save
+    drops its marks (`w:moveFromRangeStart` …), whatever other moves are pending: `accepted leaves
+no mark of where it began or ended`, `settled beside a pending one takes only the marks of its own
+range`.
   - A split leaves the tracked change with the last part, whose mark is the old one.
   - Original shows a paragraph with an inserted mark joined with the next, as the final views show
     a deleted one.
