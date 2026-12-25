@@ -105,6 +105,26 @@ it('a Hindi glyph of several letters has one code for them, so no virama lies on
   }
 })
 
+it('letter spacing moves Hindi and Thai letters apart, their marks with them; Arabic stays joined', async () => {
+  const cases = [
+    ['notosansdevanagari/3b3cae4d2600cb50.woff2', 'हिन्दी में', 'ltr', 4],
+    ['notosansthai/1f5a173641bbcb3c.woff2', 'น้ำที่', 'ltr', 2],
+    ['notosansarabic/ce85091f020920b6.woff2', 'سَلام', 'rtl', 0],
+  ] as const
+  for (const [path, text, direction, spaces] of cases) {
+    const [plain] = await embedded(path, [text], { direction })
+    const [spaced] = await embedded(path, [text], { direction, letterSpacing: 3.6 })
+    const unit = plain!.unitsPerEm / 10
+    expect((spaced!.advance - plain!.advance) / unit).toBeCloseTo(spaces)
+    // a mark keeps its place over its letter
+    spaced!.glyphs.forEach((glyph, i) => {
+      if (direction === 'ltr' && i && !glyph.xAdvance)
+        expect(glyph.x - spaced!.glyphs[i - 1]!.x).toBeCloseTo(
+          plain!.glyphs[i]!.x - plain!.glyphs[i - 1]!.x,
+        )
+    })
+  }
+})
 
 
 it('shaped RTL glyphs extract as the original Unicode text', async () => {
