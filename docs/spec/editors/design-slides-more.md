@@ -289,7 +289,8 @@ until a provider is configured`.
   `a deck becomes a template of its visible slides without media, notes or comments`,
   `my templates are stored as .glad files; a stored list of template objects is converted once`,
   `my templates are stored newest first and deleted by id`, `save as template writes a
-template file and keeps a cached copy`, `open template file adds it to My templates and
+template file and keeps a cached copy`, `save as template says how many values the file leaves
+out`, `open template file adds it to My templates and
 opens it on the library preview`, `a file that is not a deck is refused`; `My templates is
 the first category of a deck's library, only when there are some`
   (`packages/artboard/src/components/library/scope.test.ts`); `the web app asks for persistent storage`
