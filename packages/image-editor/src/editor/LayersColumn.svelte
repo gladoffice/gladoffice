@@ -19,7 +19,6 @@
     RectangleCircle,
     Trash2,
   } from '../vendor/lucide/icons'
-  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import type { Key } from '../i18n'
@@ -54,6 +53,12 @@
 
   /** a row's thumbnail, drawn by `../thumb` (fetched after the first open, Budgets), again when the picture changes */
   const thumbCode = import('../thumb')
+  // fetched right after the first open, which its chunk would put over its cap (Budgets)
+  const focusCode = import('@gladoffice/ui/keep-focus')
+  const kept = (column: HTMLElement) => {
+    const off = focusCode.then(({ keepFocus }) => keepFocus(column))
+    return () => void off.then((stop) => stop())
+  }
   const thumb = (pixels: () => Pixels) => (canvas: HTMLCanvasElement) => {
     void ed.version
     const p = pixels()
@@ -66,7 +71,7 @@
   class:pe-sheet-open={ed.layersOpen}
   aria-label={ed.t('layers')}
   {id}
-  {@attach (node) => keepFocus(node)}
+  {@attach kept}
 >
   <h3>{ed.t('layers')}</h3>
   <!-- the header: the blend mode (named, not labelled) on its own row, the opacity below -->

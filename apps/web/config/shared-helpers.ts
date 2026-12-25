@@ -330,7 +330,9 @@ export const synthPrng = /\/packages\/music-core\/src\/synth\/(?:prng|reverb)\.t
  * open with it, and the image editor fetches it right after its first open, where it put that
  * first open over its cap (100.0 KiB of 99.5, 2026-12-21).
  * What keeps the focus of a control that its own press removes (`@gladoffice/ui/keep-focus`,
- * about 0.5 KB) joins them, as the Tab wrap reads its Tab stops: the viewers open with it.
+ * about 0.5 KB) joins them, as the Tab wrap reads its Tab stops: the viewers open with it, and
+ * the image editor's layers column fetches it as it does the clipboard target (101.9 KiB of
+ * 100, 2026-12-25).
  */
 export const dialogShared =
   /\/packages\/ui\/src\/(?:modal|dialog-tab|keep-focus|in-view|user-name|clipboard-target)\.ts$/
