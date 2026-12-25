@@ -154,11 +154,14 @@ export async function syncTableHeaders(
   for (const path of new Set([...paths, ...(await partsNamedBy(pkg, 'table'))])) {
     // of a large sheet the save holds only the rows it edits: the file itself is asked
     if (source.canPatch && !(await source.canPatch(path))) {
-      for (const table of renames.keys())
-        if (await source.containsText?.(path, `${table}[`))
+      for (const [table, columns] of renames) {
+        // the name of a deleted column stays there: it says as little as #REF! would
+        const renamed = [...columns.values()].some((name) => name !== null)
+        if (renamed && (await source.containsText?.(path, `${table}[`)))
           throw new Error(
-            `${path} names a column of "${table}" but is too large to rewrite: renaming or deleting a column of that table cannot be saved.`,
+            `${path} names a column of "${table}" but is too large to rewrite: renaming that header cannot be saved.`,
           )
+      }
       continue
     }
     const xml = await pkg.readText(path)

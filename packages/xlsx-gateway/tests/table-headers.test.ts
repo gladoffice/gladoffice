@@ -302,6 +302,8 @@ describe('table headers', () => {
     const plan = (needle: boolean) => planCellEditsToXlsx(large(needle), [edit(1, 'Net')])
     await expect(plan(true)).rejects.toThrow('too large to rewrite')
     await expect(plan(false)).resolves.toBeDefined()
+    const ops = [{ sheetName: 'Data', ops: [{ kind: 'remove-cols', index: 0, count: 1 }] }] as Ops
+    await expect(planCellEditsToXlsx(large(true), [], ops)).resolves.toBeDefined()
   })
 
   it('a line break is written in the column name as Excel writes it', async () => {
