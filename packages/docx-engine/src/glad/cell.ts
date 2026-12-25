@@ -11,7 +11,8 @@ import {
   type CellParaPatch,
 } from '../generate'
 import { resolvePropChangeXml } from '../revision-xml'
-import type { ParaFormat, Run, TableParagraph } from '../types'
+import type { ParaFormat, Run, TableCell, TableParagraph } from '../types'
+import { besideNested } from './nested-tables'
 import { editedParagraph, joinedParagraph, textOf, typedParagraph } from './paragraph-merge'
 import { escapeXmlAttr } from '../xml-utils'
 import { EMPTY_SDT } from './values'
@@ -107,22 +108,46 @@ export function withoutEmptied(tcXml: string, out: string): string {
   return /<w:p[\s/>]/.test(out) ? out : out.replace(/<\/w:tc>$/, '<w:p/></w:tc>')
 }
 
+/** a cell typed in is plain text: the pictures it had stand after the text of their paragraph, on
+ * the page and in the file */
+export function typedParas(cell: TableCell): TableParagraph[] | undefined {
+  const { typedOver = [], align, bold, color } = cell
+  const paras = cell.paras.length ? cell.paras : ['']
+  const last = paras.length - 1
+  const pictures = typedOver.flatMap(({ runs }, i) =>
+    runs.flatMap(({ image }) =>
+      image ? [{ at: Math.min(i, last), run: { text: '', image } }] : [],
+    ),
+  )
+  if (!pictures.length) return undefined
+  return paras.map((text, i) => ({
+    align,
+    runs: [
+      ...(text ? [{ text, bold, color }] : []),
+      ...pictures.filter(({ at }) => at === i).map(({ run }) => run),
+    ],
+  }))
+}
+
 /** the cell without those drawings: `drawing` counts as the reader does, past every fallback;
- * whatever else the paragraph holds stays, and all of it beside a nested table */
+ * whatever else the paragraph holds stays, and all of it beside a text box with a table in it */
 export function withoutDrawings(tcXml: string, gone: readonly CellDrawing[]): string {
-  if (/<w:tbl[\s>]/.test(tcXml)) return tcXml
+  if (/<w:tbl[\s>]/.test(tcXml))
+    return besideNested(tcXml, (bare) => withoutDrawings(bare, gone)) ?? tcXml
   const read = tcXml.replace(/<mc:Fallback[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
   const paras = xmlSegments(tcXml, 'w:p', 0, tcXml.length)
-  // with its fallback, but one of several drawings in a choice goes by itself
-  const choices = xmlSegments(tcXml, 'mc:AlternateContent', 0, tcXml.length).filter(
-    ({ start, end }) => xmlSegments(read, 'w:drawing', start, end).length === 1,
-  )
-  return gone
-    .flatMap(({ para, drawing }) => {
-      const p = paras[para]
-      const at = p && xmlSegments(read, 'w:drawing', p.start, p.end)[drawing]
-      return at ? [choices.find((c) => c.start < at.start && at.end < c.end) ?? at] : []
-    })
+  const cuts = gone.flatMap(({ para, drawing }) => {
+    const p = paras[para]
+    return (p && xmlSegments(read, 'w:drawing', p.start, p.end)[drawing]) ?? []
+  })
+  // a choice goes with its fallback once none of its drawings stays
+  const choices = xmlSegments(tcXml, 'mc:AlternateContent', 0, tcXml.length).filter((choice) => {
+    const held = xmlSegments(read, 'w:drawing', choice.start, choice.end)
+    return held.length && held.every(({ start }) => cuts.some((cut) => cut.start === start))
+  })
+  return cuts
+    .filter((cut) => !choices.some((c) => c.start < cut.start && cut.end < c.end))
+    .concat(choices)
     .sort((a, b) => b.start - a.start)
     .reduce((xml, cut) => xml.slice(0, cut.start) + xml.slice(cut.end), tcXml)
 }

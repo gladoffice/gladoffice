@@ -378,6 +378,10 @@ one; an unedited paragraph costs nothing.
   stay; a field or control in the line becomes text.
   - `typing in a cell of a nested table keeps what stands beside the text` (`apps/docs/tests/nested-table-edit.test.ts`)
   - `text deleted in a cell of a nested table is gone, with its link and field`
+  - `a table with cells merged the old way takes what is typed after and inside them` (`w:hMerge`, `cell-delete-save.test.ts`)
+  - `the file of the only picture goes with it, and typing alone keeps it`: on the page too, after
+    the text of its paragraph
+  - `a copied nested table typed in is saved with the pictures its page shows`
   - `the comment of a paragraph taken out of a nested cell goes, one joined to another stays`: it
     goes when the cell has fewer paragraphs, each text left is an original's and none has its words
   - `a picture deleted from a cell of a nested table is gone, also after typing`
@@ -439,18 +443,46 @@ engine.
   edited cells are patched in that row's XML. The patch names the paragraph attributes it
   writes (its style, list, alignment, spacing, indents, tabs, borders, shading, page flags and its
   tracked change); a row where any other one changed (a drop cap, one added to the schema later), or
-  its structure, is generated like a new row. Where that would drop a content control, the save
-  is refused.
-  A nested table in a generated row is still written from the bytes at its `place`, with the cells
-  typed in patched there, also when it was moved; two that changed places take their bytes along.
-  Only a new or copied one is generated, with the marks of its tracked rows.
+  its structure, is generated: its properties from the model, but what a cell holds still from the
+  cell's own bytes, patched, wherever the cell stands now (`cellPlace`,
+  `packages/docs-core/src/editor/convert/cell-writer.ts`), so its text boxes, charts, bookmarks and
+  controls stay. It holds for a column added or taken out, a cell split, a table split in two and a
+  row the assistant wrote again. Only a cell that itself holds what no patch writes (a drop cap, a
+  nested table from elsewhere or with other rows) is generated whole, and loses what the editor does
+  not write; of cells merged into another only the paragraphs, pictures and nested tables come
+  along. Where either would drop a content control, the save is refused.
+  - `a cell that must be generated leaves the other cells of its row as read` (`cell-rebuilt-save.test.ts`, as those below)
+  - `a column added on the left keeps what the cells hold, and an edit beside it`, and on the right
+  - `a column deleted, a cell filled and a row made higher keep what the other cells hold`
+  - `a cell split in two keeps its content in the first`
+  - `the rows a table is split into keep what their cells hold`
+  - `two cells merged keep the words of both and what the first holds`
+  - `a merge that would lose the control of the other cell refuses the save`
+  - `a cleared cell keeps what the page does not show, and nothing that was on it`
+  - `a picture put into a cell keeps what that cell and the others hold`
+  - `a picture put into a table in a control keeps the control`: the control around the table, also with a row added
+  - `typing beside a nested table keeps it and the text boxes of the cell`
+  - `an empty cell made of another one does not bring back what was deleted with that`: a place
+    belongs to one cell; one made empty by a split or a shift has none
+  - `Delete Cells, shift up, moves the text boxes with their text`: a row is patched in place only
+    while its cells are those it was opened with
+  - `a picture deleted after a chart is the one that goes, in a row kept or written again`: drawings
+    are told apart by what they show and their number, not by their order
+  - `random table <seed>` (`cell-random-save.test.ts`): random tables under random table commands
+  - a bookmark end between the rows or cells of a table written again stays by the same row: `a
+bookmark that ends between rows keeps its place or goes whole`, and starts, and after a cell
+  - `Enter and a deleted paragraph beside a nested table keep the order`
+  - `a paragraph put between a nested table and the text after it stays there`: such a cell is generated
+    A nested table in a generated row is still written from the bytes at its `place`, with the cells
+    typed in patched there, also when it was moved; two that changed places take their bytes along.
+    Only a new or copied one is generated, with the marks of its tracked rows.
   - `two alike that changed places take their own bytes along`
   - `a row rebuilt for text beside a nested table keeps its tracked rows and every other byte of it`
   - `of every paragraph attribute only the ones written in place leave a row in place`
   - `a style, a list and other settings of a cell keep its row`
   - `a style set on the second half of an Enter in a cell is saved`
   - `a list in a cell changes its level and is taken off`
-  - `a column added by the assistant refuses the save where a control would go`
+  - `a column added by the assistant keeps the controls, and refuses where one would go`
   - `an empty cell that turns with its first letter leaves the control beside it`
   - `a line break replaced by Enter in a cell is saved as two paragraphs`
   - `a row moved into a vertical merge keeps every cell`
@@ -472,8 +504,9 @@ direction` (`edited-paragraph.test.ts`). Limit: a cell paragraph given such a st
   object) stays when something beside it is deleted. Tables in headers, footers, notes, comments
   and text boxes are display-only: nothing is deleted in them. Losing what was not deleted is
   worse than keeping what was, so a deletion that cannot be cut out alone is not written: a text
-  box in a cell that also holds a nested table or a text box with a table in it, a shape of a group or of VML, and a nested table
-  in a cell where the file has a table the editor does not show.
+  box in a cell that also holds a text box with a table in it, and a shape of a group or of VML.
+  The end of a bookmark, comment or permission that stands in a deleted nested table stays where the
+  other end does.
   Acceptance (`apps/docs/tests/cell-delete-save.test.ts`):
   - `a deleted nested table is gone from the file, the rest of its cell as read`
   - `of several nested tables the deleted one goes, and an edit in one that stays lands in it`
@@ -482,11 +515,12 @@ direction` (`edited-paragraph.test.ts`). Limit: a cell paragraph given such a st
   - `a deleted floating picture is gone from its cell, its file with it`
   - `a deleted text box is gone from its cell, also of two paragraphs that read the same`
   - `a deleted text box takes nothing with it that the editor does not show`
-  - `beside a nested table that stays a deleted text box stays too, and no row is rebuilt`
+  - `a text box deleted beside a nested table is gone, and the table stays`
   - `of two floating pictures in one paragraph, shown as boxes, both go`
-  - `two deleted text boxes in one choice take nothing after them along`
+  - `two deleted text boxes in one choice take it along, and nothing after it`
   - `a deleted horizontal rule is gone from its cell`
-  - `nothing is cut where the tables of the file are not those shown`
+  - `a nested table deleted beside one without rows, which is not shown, is gone`
+  - `a bookmark that starts or ends in a deleted nested table keeps both its ends`
 - **Bookmarks stay paired.** A paragraph or table-cell paragraph written again after
   typing keeps the bookmark starts and ends it had, with their ids: the starts after its
   properties, the ends at its end, so a bookmark that ends in another paragraph stays
@@ -496,8 +530,9 @@ direction` (`edited-paragraph.test.ts`). Limit: a cell paragraph given such a st
   the paragraph is written there with a new id (found by the real-file round trip,
   `tools/roundtrip`, 2026-12-04). Limits until Beta's strict writer keeps markers in place: a
   bookmark over part of a rewritten paragraph covers the whole paragraph (a `REF` to it shows
-  the paragraph); a bookmark removed from the paragraph it starts in keeps its end in a later
-  paragraph; the paragraphs of a content control are not covered. A bookmark added in a table
+  the paragraph); a bookmark whose start went loses its end in a later paragraph too, and one
+  whose end went ends where it starts (`a deleted paragraph that starts a bookmark takes its end in a
+later one along`, `cell-rebuilt-save.test.ts`); the paragraphs of a content control are not covered. A bookmark added in a table
   cell is saved there, a row written again keeps its bookmarks with new ids, and a reply to a
   comment in a cell takes the comment's own range. Acceptance (`apps/docs/tests/bookmark-roundtrip.test.ts`):
   - `typing into a paragraph keeps the bookmark around its text`

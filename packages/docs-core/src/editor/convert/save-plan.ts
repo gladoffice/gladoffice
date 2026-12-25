@@ -42,10 +42,9 @@ import {
   cellControls,
   patchableRows,
   pmTableToModel,
-  rowSources,
 } from './pm-table-model'
 import {
-  tableHasNewImages,
+  placeNewPictures,
   retargetOf,
   asDrawn,
   offsetsOf,
@@ -69,6 +68,7 @@ import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
 import { keepCommentEnds } from './comment-ends'
+import { cellWriter } from './cell-writer'
 import { groupTags, movedGroups, shellRoundHalves, type Halves } from './sdt-group'
 
 export { normalizeZoteroFieldParts }
@@ -229,7 +229,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   for (const block of originalBlocks) {
     if (!block.hidden && block.docxIndex !== null) originalByIndex.set(block.docxIndex, block)
   }
-  const withNestedXml = nestedXmlWriter(inputDoc, originalByIndex)
 
   // Mixed-encoding guard: parse compresses wild producer relativeHeight values
   // (LibreOffice writes 1, 2, …) to compact ranks, but the raw XML keeps the
@@ -272,6 +271,13 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         ? { ...n, content: n.content.map(reRanked) }
         : n
   const doc = harmonizeZOrders ? reRanked(zoteroDoc) : zoteroDoc
+  const withNestedXml = nestedXmlWriter(doc, originalByIndex)
+  const cells = cellWriter(doc, originalByIndex, (block) => {
+    const node = blockToPmNode(block)
+    return { node, model: asDirected(pmTableToModel(node), block) }
+  })
+  /** `model` of a table that is written again, with what the opened file has for it */
+  const withOpened = (table: PmNode, model: TableModel) => cells.write(table, withNestedXml(model))
   // the re-ranked text boxes of a block whose own rank edits (`ranked`) are already written
   const reRankBoxes = (
     xml: string,
@@ -340,9 +346,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     } else if (sb.kind === 'generated') {
       open = !!sb.block.sdtShell?.openXml
       close = !!sb.block.sdtShell?.closeXml
-    } else if (sb.kind === 'table') {
-      open = !!sb.sdtShell?.openXml
-      close = !!sb.sdtShell?.closeXml
     } else if (sb.kind === 'xml') {
       open = !!shell.openXml && sb.xml.startsWith(shell.openXml)
       close = !!shell.closeXml && sb.xml.endsWith(shell.closeXml)
@@ -376,32 +379,17 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           ? originalByIndex.get(idx)
           : undefined
       const model = pmTableToModel(node)
-      if (tableHasNewImages(model)) {
-        changedCount++
-        if (original) {
-          usedIndexes.add(idx!)
-          mapAnchor(idx!)
-        }
-        pushBlock({
-          kind: 'table',
-          table: withNestedXml(model),
-          ...(original
-            ? {
-                docxIndex: idx!,
-                originalXml: original.originalXml ?? undefined,
-                sdtShell: original.sdtShell,
-              }
-            : {}),
-        })
-        return
-      }
+      placeNewPictures(model)
       if (original?.type === 'table') {
         usedIndexes.add(idx!)
         mapAnchor(idx!)
         const structurallyUnchanged =
           node.attrs?.originalStructure === tableStructureSignature(node)
         const was = node.attrs?.originalFormatting
-        const looksAsRead = structurallyUnchanged && was === tableFormattingSignature(node, was)
+        const looksAsRead =
+          structurallyUnchanged &&
+          was === tableFormattingSignature(node, was) &&
+          patchableRows(node).every((row, r) => row === r)
         // edits patch the bare table; a revision it still has is written on it again
         const revisionCleared =
           !!original.blockRevision && original.blockRevision.kind !== revision?.kind
@@ -433,17 +421,19 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         } else {
           changedCount++
           // rows the edit left keep their bytes (docs-source-roundtrip.md, Writer hygiene)
-          const again = { ...withNestedXml(model), keepRows: rows }
+          const again = withOpened(node, { ...model, keepRows: rows })
           const xml = generateTableModelXml(again, patched ?? undefined)
           // a rebuilt row has no content controls: the save refuses rather than drop one
           // silently (docs-source-roundtrip.md); a deleted row takes its controls with it
-          const [had, has] = [cellControls(baseXml ?? ''), cellControls(xml)]
-          const lost = (row: number | null, r: number) =>
-            row !== null && rows[r] === null && has[r]! - addedControls(model.rows[r]!) < had[row]!
-          if (rowSources(node).some(lost)) throw new Error(t('appDocsCellControlMoved'))
+          const has = cellControls(xml)
+          const lost = (row: PmNode, r: number) =>
+            rows[r] === null && has[r]! - addedControls(model.rows[r]!) < cells.controls(row, idx!)
+          if (node.content?.some(lost)) throw new Error(t('appDocsCellControlMoved'))
+          // a control around the table stays
+          const [before = '', after = ''] = baseXml?.split(/<w:tbl[ >][^]*<\/w:tbl>/) ?? []
           pushBlock({
             kind: 'xml',
-            xml,
+            xml: before + xml + after,
             // the table keeps its first paragraph's id (agent-editors.md, Docs block ids)
             docxIndex: idx!,
             ...retargetOf(model),
@@ -451,7 +441,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         }
       } else {
         changedCount++
-        pushBlock({ kind: 'xml', xml: generateTableModelXml(withNestedXml(model)) })
+        const xml = generateTableModelXml(withOpened(node, model))
+        pushBlock({ kind: 'xml', xml, ...retargetOf(model) })
       }
       return
     }
@@ -891,11 +882,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       if (side === 'open') gShell.openXml = add + (gShell.openXml ?? '')
       else gShell.closeXml = (gShell.closeXml ?? '') + add
       sb.block.sdtShell = gShell
-    } else if (sb.kind === 'table') {
-      const tShell = sb.sdtShell ?? { ...shell, openXml: '', closeXml: '' }
-      if (side === 'open') tShell.openXml = add + tShell.openXml
-      else tShell.closeXml += add
-      sb.sdtShell = tShell
     } else if (sb.kind === 'xml') {
       sb.xml = side === 'open' ? add + sb.xml : sb.xml + add
     }
@@ -928,11 +914,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       sb.block.sdtShell = shell
     } else if (sb.kind === 'xml') {
       sb.xml = before ? frag + sb.xml : sb.xml + frag
-    } else if (sb.kind === 'table') {
-      const shell = sb.sdtShell ?? { ...sdtGroupShells.get(group)!, openXml: '', closeXml: '' }
-      if (before) shell.openXml = frag + shell.openXml
-      else shell.closeXml += frag
-      sb.sdtShell = shell
     }
   }
   const moved = movedGroups(sdtGroupEmits)
@@ -951,7 +932,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       const bare = hasTags ? withoutGroupShell(xml, sdtShell) : xml
       saveBlocks[at] = { ...base, xml: openXml + bare + closeXml }
     } else if (sb.kind === 'generated') sb.block.sdtShell = { ...sdtShell!, openXml, closeXml }
-    else if (sb.kind === 'table') sb.sdtShell = { ...sdtShell!, openXml, closeXml }
   }
   for (const [group, emits] of sdtGroupEmits) {
     if (moved.has(group)) continue

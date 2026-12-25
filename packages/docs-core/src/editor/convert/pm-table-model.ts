@@ -192,23 +192,33 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
 /** what of a row the cell patch cannot write: its structure, its paragraphs' other attributes and
  *  any block but those it compares itself (docs-source-roundtrip.md, Writer hygiene) */
 const rowSignature = (row: PmNode, formatting: unknown[][][]) =>
-  JSON.stringify([
-    rowStructure(row),
-    formatting.map((cell) => cell.map(([, rest]) => rest)),
-    (row.content ?? []).map((cell) =>
-      (cell.content ?? []).flatMap(({ type, attrs }) =>
-        /^doc(?:Paragraph|ListItem|NestedTable|CellBoxes)$/.test(type)
-          ? []
-          : [[type, attrs ?? null]],
-      ),
+  JSON.stringify([rowStructure(row), ...contentSignature(row, formatting)])
+
+const contentSignature = (row: PmNode, formatting: unknown[][][]) => [
+  // a paragraph without such attributes counts for nothing, however many there are
+  formatting.map((cell) =>
+    cell
+      .map(([, rest]) => rest as unknown[] | null | undefined)
+      .filter((rest) => rest?.length !== 0),
+  ),
+  (row.content ?? []).map((cell) =>
+    (cell.content ?? []).flatMap(({ type, attrs }) =>
+      /^doc(?:Paragraph|ListItem|NestedTable|CellBoxes)$/.test(type) ? [] : [[type, attrs ?? null]],
     ),
-  ])
+  ),
+]
+
+/** the same of one cell's content, opened as `was` */
+export function cellSignature(cell: PmNode, was: PmNode): string {
+  const [now, opened] = [cell, was].map((one) => ({ type: 'docTableRow', content: [one] }))
+  return JSON.stringify(contentSignature(now!, rowFormatting(now!, rowFormatting(opened!))))
+}
 
 export const tableRowSignatures = (table: PmNode): string[] =>
   (table.content ?? []).map((row) => rowSignature(row, rowFormatting(row)))
 
 /** per row of `table`, the row of the opened table it was read as, each taken once */
-export function rowSources(table: PmNode): Array<number | null> {
+function rowSources(table: PmNode): Array<number | null> {
   const taken = new Set<unknown>()
   return (table.content ?? []).map((row) => {
     const source = row.attrs?.rowSource as number | null | undefined
@@ -222,8 +232,11 @@ export function rowSources(table: PmNode): Array<number | null> {
 export const addedControls = (row: TableModel['rows'][number]): number =>
   row
     .flatMap((cell) => cell.richParas ?? [])
-    .map(({ shell }) => shell?.openXml.match(/<w:(?:sdt|customXml)[\s>]/g)?.length ?? 0)
+    .map(({ shell }) => controlsIn(shell?.openXml))
     .reduce((sum, n) => sum + n, 0)
+
+const CONTROL = /<w:(?:sdt|customXml)[\s>]/g
+export const controlsIn = (xml = ''): number => xml.match(CONTROL)?.length ?? 0
 
 /** per row, the content controls and custom XML inside its cells, not around them or the row */
 export function cellControls(tableXml: string): number[] {
@@ -238,13 +251,25 @@ export function cellControls(tableXml: string): number[] {
   return counts
 }
 
+/** the cells of `row` are still those of the opened row `source`, in their order */
+const hasItsCells = (row: PmNode, source: number): boolean => {
+  let last = -1
+  return (row.content ?? []).every(({ attrs }) => {
+    if (attrs?.cellPlace === undefined) return true
+    const [, from, column] = String(attrs.cellPlace).split('.').map(Number)
+    const isNext = from === source && column! > last
+    last = column!
+    return isNext
+  })
+}
+
 /** those of `rowSources` whose changes the cell patch can write */
 export function patchableRows(table: PmNode): Array<number | null> {
   const signatures = (table.attrs?.originalRows as string[] | null | undefined) ?? []
   const was = readFormatting(table.attrs?.originalFormatting)
   return rowSources(table).map((source, i) => {
-    if (source === null) return null
     const row = table.content![i]!
+    if (source === null || !hasItsCells(row, source)) return null
     return rowSignature(row, rowFormatting(row, was[source])) === signatures[source] ? source : null
   })
 }

@@ -22,6 +22,7 @@ import {
   effectiveCellFill,
   type Run,
   type TableModel,
+  typedParas,
   type TableParagraph,
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
@@ -248,8 +249,9 @@ export function renderTableSpec(model: TableModel, nested = false): DomSpec {
       if (cell.gridGap) tdAttrs['data-grid-gap'] = '1'
       if (cell.colSpan && cell.colSpan > 1) tdAttrs.colspan = String(cell.colSpan)
       if (rowSpan > 1) tdAttrs.rowspan = String(rowSpan)
-      const paraBlocks: DomSpec[] = cell.richParas?.length
-        ? cell.richParas.map((p, pi, all) => {
+      const richParas = cell.richParas ?? typedParas(cell)
+      const paraBlocks: DomSpec[] = richParas?.length
+        ? richParas.map((p, pi, all) => {
             const runs = p.runs.filter((run) => run.text !== '' || run.image)
             return cellParaSpec(
               runSpansWithPads(runs, p.autoSpace),

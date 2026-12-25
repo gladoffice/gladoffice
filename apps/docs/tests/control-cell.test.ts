@@ -331,7 +331,7 @@ describe('a table cell holding a content control', () => {
     expect(rowOf(await save())).toBe(ROW)
   })
 
-  it('a column added by the assistant refuses the save where a control would go', async () => {
+  it('a column added by the assistant keeps the controls, and refuses where one would go', async () => {
     const { editor, save } = await open(TWO_ROWS)
     const old = editor.state.doc.firstChild!
     const cell = (text: string) => ({
@@ -340,17 +340,23 @@ describe('a table cell holding a content control', () => {
         .split('|')
         .map((line) => ({ type: 'docParagraph', content: [{ type: 'text', text: line }] })),
     })
-    const next = {
-      type: 'docTable',
-      content: ['Alice|Notes', 'Leeds|Site'].map((text) => ({
-        type: 'docTableRow',
-        content: [cell(text), cell('New')],
-      })),
+    const rewrite = (texts: string[]) => {
+      const next = {
+        type: 'docTable',
+        content: texts.map((text) => ({
+          type: 'docTableRow',
+          content: [cell(text), cell('New')],
+        })),
+      }
+      const table = inheritTableFormatting(old, next, { anchor: true })
+      const { doc, tr } = editor.state
+      editor.view.dispatch(
+        tr.replaceWith(0, doc.firstChild!.nodeSize, editor.schema.nodeFromJSON(table)),
+      )
     }
-    const table = inheritTableFormatting(old, next, { anchor: true })
-    editor.view.dispatch(
-      editor.state.tr.replaceWith(0, old.nodeSize, editor.schema.nodeFromJSON(table)),
-    )
+    rewrite(['Alice|Notes', 'Leeds|Site'])
+    expect(await save()).toMatch(/w:val="Customer".*>New<.*w:val="City".*>New</s)
+    rewrite(['Alice|Notes', 'Leeds and York'])
     await expect(save()).rejects.toThrow(t('appDocsCellControlMoved'))
   })
 

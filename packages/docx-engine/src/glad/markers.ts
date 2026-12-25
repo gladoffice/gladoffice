@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The markers of ranges in a written body: one pair and one reference for each comment, none for a
-// move that is settled (docs/spec/docs-source-roundtrip.md, Writer hygiene).
+// The markers of ranges in a written body: one pair and one reference for each comment, bookmarks in
+// pairs, none for a move that is settled (docs/spec/docs-source-roundtrip.md, Writer hygiene).
 
 // a reference is a run of its own: only its properties beside it, never past its run's end
 const COMMENT_MARKER_RE =
@@ -35,6 +35,31 @@ function oneMarkerPerComment(xml: string): string {
   return cursor ? out + xml.slice(cursor) : xml
 }
 
+const BOOKMARK_RE = /<w:bookmark(Start|End)\b[^>]*?(?:\/>|>\s*<\/w:bookmark(?:Start|End)>)/g
+
+/** a bookmark that was one pair stays one: its first start and last end after it. Without an end it
+ * ends where it starts; an end without its start goes */
+function pairedBookmarks(xml: string, original: string): string {
+  const orders = (body: string) => {
+    const order = new Map<string, string>()
+    for (const [tag, side] of body.matchAll(BOOKMARK_RE))
+      order.set(idOf(tag), (order.get(idOf(tag)) ?? '') + side![0])
+    return order
+  }
+  const [was, now, seen] = [orders(original), orders(xml), new Map<string, number>()]
+  return xml.replace(BOOKMARK_RE, (tag: string, side: string) => {
+    const id = idOf(tag)
+    const order = now.get(id)!
+    if (was.get(id) !== 'SE' || order === 'SE') return tag
+    const at = seen.get(id) ?? 0
+    seen.set(id, at + 1)
+    const [start, end] = [order.indexOf('S'), order.lastIndexOf('E')]
+    if (side === 'End') return at === end && start >= 0 && start < end ? tag : ''
+    if (at !== start) return ''
+    return start < end ? tag : `${tag}<w:bookmarkEnd w:id="${id}"/>`
+  })
+}
+
 /** Without the marks of where moves began or ended once none of the moved content is tracked. */
 function withoutSettledMoves(xml: string, original: string): string {
   for (const side of ['moveFrom', 'moveTo']) {
@@ -60,5 +85,5 @@ export function settleMarkers(xml: string, original: string): string {
     xml = xml.replace(/<w:commentRange(?:Start|End)\b[^>]*?w:id="([^"]*)"[^>]*\/>/g, (tag, id) =>
       alone.has(id) ? '' : tag,
     )
-  return withoutSettledMoves(oneMarkerPerComment(xml), original)
+  return withoutSettledMoves(pairedBookmarks(oneMarkerPerComment(xml), original), original)
 }

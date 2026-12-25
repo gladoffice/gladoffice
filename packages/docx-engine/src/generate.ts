@@ -49,6 +49,7 @@ import { markerXml, setMarkRevisions } from './glad/block-revision-xml'
 import {
   cellPPr,
   editedCell,
+  typedParas,
   withoutDrawings,
   withoutEmptied,
   type CellDrawing,
@@ -59,8 +60,8 @@ import { editedParagraph } from './glad/paragraph-merge'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
-import { nestedSegments } from './glad/nested-tables'
-import { keptRows, rowMarks, trPrChangeOf } from './glad/rows'
+import { besideNested, cellsOf, nestedSegments, strayEnds } from './glad/nested-tables'
+import { keptRows, rowMarks, trPrChangeOf, withBookmarksBetween } from './glad/rows'
 import { codeIn, withBookmarkEnds, withMarkupRuns } from './glad/run-markup'
 import { boxContent, boxOrdinals, boxParagraphs } from './glad/textbox-text'
 import { firstElement } from './glad/values'
@@ -663,16 +664,19 @@ export function xmlSegments(
  * behavior (first paragraph's pPr / first run's rPr for every paragraph); rich
  * entries regenerate full runs against their own original paragraph's pPr, and
  * null entries keep the original paragraph bytes untouched.
- * Returns null when the cell is too complex to patch safely (nested table).
+ * Returns null when the cell is too complex to patch safely.
  */
 function patchCellXml(
   tcXml: string,
   paras: readonly CellParaPatch[],
   originalCell?: TableCell,
+  anchors?: readonly number[],
 ): string | null {
   // a nested table of the cell (a table inside a text box in the cell is the box's)
   if (/<w:tbl[\s>]/.test(tcXml.replace(/<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g, '')))
-    return null
+    return anchors
+      ? besideNested(tcXml, (bare) => patchCellXml(bare, paras, originalCell), anchors)
+      : null
   const openTag = /^<w:tc(?: [^>]*)?>/.exec(tcXml)?.[0]
   if (!openTag) return null
   const tcPr = firstElement(tcXml, 'w:tcPr')
@@ -873,8 +877,10 @@ type NestedPatch =
 export type CellTextsPatch =
   | readonly CellParaPatch[]
   | {
-      /** this cell's own text (optional; rewriting the outer text of a cell containing a nested table is not supported yet) */
+      /** this cell's own text */
       paras?: readonly CellParaPatch[]
+      /** per nested table left in the cell, how many of `paras` stand before it */
+      anchors?: readonly number[]
       pPrPatches?: readonly CellParagraphPropertiesPatch[]
       /** one cell grid per direct nested table (null = leave that nested table untouched, 'gone' = deleted) */
       nested?: ReadonlyArray<NestedPatch>
@@ -905,7 +911,7 @@ export function patchTableCellTexts(
     const rowTexts = texts[r]
     if (!rowTexts) return
     const originalCells = originalTable?.rows[r]?.filter((cell) => !cell.gridGap)
-    const tcSegs = xmlSegments(tableXml, 'w:tc', tr.start, tr.end)
+    const tcSegs = cellsOf(tableXml, tr.start, tr.end)
     tcSegs.forEach((tc, c) => {
       const entry = rowTexts[c]
       if (entry == null) return
@@ -924,7 +930,8 @@ export function patchTableCellTexts(
       if ('pictures' in entry && entry.pictures)
         patched = take(patchCellXml(patched, entry.pictures, originalCell))
       const paras = 'paras' in entry ? entry.paras : Array.isArray(entry) ? entry : undefined
-      if (paras) patched = take(patchCellXml(patched, paras, originalCell))
+      const anchors = 'anchors' in entry ? entry.anchors : undefined
+      if (paras) patched = take(patchCellXml(patched, paras, originalCell, anchors))
       if (patched === tcXml) return
       out += tableXml.slice(cursor, tc.start) + patched
       cursor = tc.end
@@ -952,7 +959,8 @@ function patchNestedInCell(
     const grid = nested[i]
     if (!grid) return
     out += tcXml.slice(cursor, seg.start)
-    if (grid !== 'gone')
+    if (grid === 'gone') out += strayEnds(tcXml.slice(seg.start, seg.end))
+    else
       out += patchTableCellTexts(
         tcXml.slice(seg.start, seg.end),
         grid,
@@ -3016,12 +3024,15 @@ function tableCellXml(
     setTcPrChild(children, 'w:tcFitText', cell.fitText ? '<w:tcFitText/>' : null)
   }
   const tcPr = children.map((c) => c.xml)
+  if (cell.contentXml !== undefined)
+    return `<w:tc><w:tcPr>${tcPr.join('')}</w:tcPr>${cell.contentXml}</w:tc>`
   const paragraphs = cell.richParas?.length
     ? cell.richParas
-    : (cell.paras.length > 0 ? cell.paras : ['']).map((text) => ({
+    : (typedParas(cell) ??
+      (cell.paras.length > 0 ? cell.paras : ['']).map((text) => ({
         align: cell.align,
         runs: text === '' ? [] : [{ text, bold: cell.bold, color: cell.color }],
-      }))
+      })))
   const paraXmls = paragraphs.map((paragraph) => {
     const list = 'list' in paragraph ? paragraph.list : undefined
     const numPr = list
@@ -3149,7 +3160,12 @@ export function generateTableModelXml(
   ctx?: Pick<GenerateContext, 'allocateBookmarkId'>,
 ): string {
   const xml = tableModelXml(model, originalTableXml, ctx)
-  return originalTableXml ? restoreTablePermMarkers(originalTableXml, xml) : xml
+  if (!originalTableXml) return xml
+  return withBookmarksBetween(
+    restoreTablePermMarkers(originalTableXml, xml),
+    originalTableXml,
+    model.keepRows,
+  )
 }
 
 const PERM_MARKER_RE = /<w:perm(?:Start|End)\b[^>]*?\/>/g

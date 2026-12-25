@@ -147,10 +147,11 @@ describe('a picture in a cell of a nested table', () => {
     }
     const save = async () => {
       const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
-      const zip = await JSZip.loadAsync(await saveDocx(parsed, plan.saveBlocks))
+      const bytes = await saveDocx(parsed, plan.saveBlocks)
+      const zip = await JSZip.loadAsync(bytes)
       const xml = await zip.file('word/document.xml')!.async('string')
       const media = Object.keys(zip.files).filter((file) => file.startsWith('word/media/'))
-      return { xml, media, alts: [...xml.matchAll(/descr="(\w+)"/g)].map((m) => m[1]) }
+      return { bytes, xml, media, alts: [...xml.matchAll(/descr="(\w+)"/g)].map((m) => m[1]) }
     }
     return { editor, tds, pictures, commit, save }
   }
@@ -206,6 +207,13 @@ describe('a picture in a cell of a nested table', () => {
     tds()[0]!.querySelector('span')!.textContent = 'Wordsx'
     commit(tds()[0]!)
     expect(await save()).toMatchObject({ alts: ['Alt1'] })
+    // the page shows what the file keeps, and one deleted later goes
+    expect(tds()[0]!.textContent).toBe('Wordsx')
+    expect(pictures()).toHaveLength(1)
+    pictures()[0]!.remove()
+    commit(tds()[0]!)
+    expect(await save()).toMatchObject({ alts: [] })
+    editor.commands.undo()
     editor.commands.undo()
     pictures()[0]!.remove()
     commit(tds()[0]!)
@@ -213,6 +221,43 @@ describe('a picture in a cell of a nested table', () => {
     expect(alts).toEqual([])
     expect(media).not.toContain('word/media/p1.png')
     editor.destroy()
+  })
+
+  it('a copied nested table typed in is saved with the pictures its page shows', async () => {
+    const drawing = (uri: string, graphic: string) =>
+      `<w:r><w:drawing><wp:inline><wp:extent cx="300000" cy="300000"/><wp:docPr id="9" name="D"/><a:graphic><a:graphicData uri="${uri}">${graphic}</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
+    const chart = drawing(
+      'http://schemas.openxmlformats.org/drawingml/2006/chart',
+      '<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId30"/>',
+    )
+    const wps = 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape'
+    const box = drawing(
+      wps,
+      `<wps:wsp xmlns:wps="${wps}"><wps:cNvSpPr txBox="1"/><wps:spPr/><wps:txbx><w:txbxContent>${p(run('Boxed'))}</w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>`,
+    )
+    for (const beside of ['', chart, box]) {
+      const { editor, tds, pictures, commit, save } = await open(
+        p(run('Words', BOLD) + beside + picture(1)) + p(run('Second') + picture(2)),
+      )
+      let at = -1
+      editor.state.doc.descendants(
+        (node, pos) => void (node.type.name === 'docNestedTable' && (at = pos)),
+      )
+      editor.view.dispatch(editor.state.tr.insert(at + 1, editor.state.doc.nodeAt(at)!))
+      const copy = tds()[1]!
+      copy.querySelector('span')!.textContent = 'Wordsx'
+      commit(copy)
+      expect(pictures()).toHaveLength(4)
+      const { xml, alts, bytes } = await save()
+      expect(alts).toEqual(['Alt1', 'Alt2', 'Alt1', 'Alt2'])
+      expect(xml).toMatch(
+        /Wordsx<(?:(?!<\/w:p>).)*descr="Alt1".*Second<(?:(?!<\/w:p>).)*descr="Alt2"/,
+      )
+      const again = JSON.stringify(blocksToPmDoc((await parseDocx(bytes)).blocks))
+      expect(again).toContain('Wordsx')
+      expect(new Set(again.match(/Alt\d/g))).toEqual(new Set(['Alt1', 'Alt2']))
+      editor.destroy()
+    }
   })
 
   it('a picture deleted from a cell stays in the file while the page shows the same one elsewhere', async () => {
@@ -331,14 +376,26 @@ it('Delete Table of the menu of a nested table deletes that table, never the one
     (node, pos) => void (node.type.name === 'docNestedTable' && (at = pos)),
   )
   editor.commands.setTextSelection(4)
-  const item = (nestedTable?: number) =>
+  const items = (nestedTable?: number) =>
     contextMenuItems(
       { editor, menu: { x: 0, y: 0, nestedTable } } as Parameters<typeof contextMenuItems>[0],
       'en',
       true,
     )
-      .find(({ id }) => id === 'tableDelete')!
-      .children!.find(({ id }) => id === 'deleteTable')!
+  const parts = (menu: string, nestedTable?: number) =>
+    items(nestedTable).find(({ id }) => id === menu)!.children!
+  const item = (nestedTable?: number) =>
+    parts('tableDelete', nestedTable).find(({ id }) => id === 'deleteTable')!
+  // the commands know the table round it alone
+  const others = (nestedTable?: number) =>
+    ['tableDelete', 'tableInsert', 'tableDistribute', 'tableAlign', 'tableTextDir', 'tableAutoFit']
+      .flatMap((menu) => parts(menu, nestedTable))
+      .concat(items(nestedTable).filter(({ id }) => /^(?:mergeCells|split)/.test(id)))
+      .filter(({ id }) => id !== 'deleteTable')
+  expect(others(at).every(({ disabled }) => disabled)).toBe(true)
+  // a caret in the only row of one cell: nothing to merge, no table to split off
+  const off = others().filter(({ disabled }) => disabled)
+  expect(off.map(({ id }) => id)).toEqual(['mergeCells', 'splitTable'])
   // a table inside the nested one has no place of its own in the document
   expect(item(-1).disabled).toBe(true)
   await item(at).run!()
