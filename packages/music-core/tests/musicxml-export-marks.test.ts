@@ -49,7 +49,11 @@ describe('MusicXML export marks', () => {
       orn: { type: 'turn', upper: 72, lower: 69, accUpper: 0 },
     })
     bars(doc)[0]!.notes.track1![1] = q(63, { orn: { type: 'mordent', lower: 61, accLower: -1 } })
-    expect(bars(await back(doc))).toEqual(bars(doc))
+    const read = await back(doc)
+    // and the file's names stay the notes'
+    bars(doc)[0]!.notes.track1![0]!.spelled = ['Bb4']
+    bars(doc)[0]!.notes.track1![1]!.spelled = ['Eb4']
+    expect(bars(read)).toEqual(bars(doc))
   })
 
   it('musicxml keeps the voice numbers our export writes', async () => {

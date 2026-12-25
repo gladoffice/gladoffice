@@ -547,6 +547,16 @@ describe("the person's own", () => {
     const whole = createGroup({ x: 100, y: 900, width: 200, height: 120, link, children: [box()] })
     const after = apply(own([createText({ text: 'My title', fontSize: 90 }), whole]), B)
     expect(holders(after).map((el) => el.id)).toEqual([whole.id])
+    // one taken apart for a drawing with a role leaves it to its drawings
+    const mark = box({ role: 'icon' })
+    const parts = createGroup({ x: 100, y: 900, width: 400, height: 420, link })
+    parts.children = [mark, box({ y: 0 })]
+    const drawn = apply(own([createText({ text: 'My title', fontSize: 90 }), parts]), B)
+    expect(
+      holders(drawn)
+        .map((el) => el.id)
+        .sort(),
+    ).toEqual(parts.children.map((el) => el.id).sort())
     // where every word has a link, one to a page gives way, never a web link of the user's
     const words = ['Shop', 'Home', 'About'].map((text, i) =>
       createText({ text, role: 'label', x: i * 200, width: 180 }),

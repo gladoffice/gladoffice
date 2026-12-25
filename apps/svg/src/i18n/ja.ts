@@ -316,8 +316,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'クリッピングパス、マスク、フィルター、その他の保持されたSVGマークアップはPDFに含まれません。',
-  'export.pdf.textFont':
-    '{fonts}のテキストはHelveticaで描画され、Helveticaにない文字は省略されます。',
+  'export.pdf.textFont': '{fonts}のテキストはHelveticaで描画されます。',
+  'export.pdf.leftOut': 'Helveticaにない文字は省略されます：{characters}',
   'export.pdf.pictures': 'PNGとJPEG以外の画像はPDFに含まれません。',
   'export.pdf.stopOpacity': 'グラデーションの分岐点の透明度は、PDFでは不透明として描画されます。',
   'export.png.outputSize': '{width}×{height} px',

@@ -7,7 +7,6 @@
  */
 import {
   sameFontEmbedSetting,
-  type EmbedFace,
   type FaceStyle,
   type FontEmbedSetting,
   type FontEmbedState,
@@ -64,18 +63,20 @@ export function setFontEmbedSetting(editor: Editor, setting: FontEmbedSetting): 
   editor.dirty = true
 }
 
-/** The faces a save writes for the document's setting (none when it does not embed). */
-async function facesFor(doc: ArtboardDocument, setting: FontEmbedSetting): Promise<EmbedFace[]> {
+/** The faces a save writes for the document's setting; `left` gets the families it could not. */
+async function facesFor(doc: ArtboardDocument, setting: FontEmbedSetting, left?: string[]) {
   if (!setting.embed) return []
   const { embedFaces } = await import('@gladoffice/fonts/embed')
-  return (await embedFaces(fontUses(doc), storedFaces(), setting)).faces
+  const { faces, kept } = await embedFaces(fontUses(doc), storedFaces(), setting)
+  left?.push(...kept.map(({ family }) => family))
+  return faces
 }
 
 /** The document as a `.glad` save writes it: its setting with the faces it chooses. */
-export async function gladWithFonts(doc: ArtboardDocument): Promise<ArtboardDocument> {
+export async function gladWithFonts(doc: ArtboardDocument, left?: string[]) {
   if (!doc.fonts) return doc
   const setting = gladFontSetting(doc.fonts)
-  return { ...doc, fonts: docFontsOf(setting, await facesFor(doc, setting)) }
+  return { ...doc, fonts: docFontsOf(setting, await facesFor(doc, setting, left)) }
 }
 
 /**
@@ -83,12 +84,12 @@ export async function gladWithFonts(doc: ArtboardDocument): Promise<ArtboardDocu
  * bytes as they are for a document that stores no setting (a deck opened from a file that
  * embeds fonts stores the file's).
  */
-export async function pptxWithFonts(bytes: Uint8Array, doc: ArtboardDocument): Promise<Uint8Array> {
+export async function pptxWithFonts(bytes: Uint8Array, doc: ArtboardDocument, left?: string[]) {
   if (!doc.fonts) return bytes
   const setting = gladFontSetting(doc.fonts)
   const [{ embedPptxFonts }, faces] = await Promise.all([
     import('../pptx/embed-fonts'),
-    facesFor(doc, setting),
+    facesFor(doc, setting, left),
   ])
   return embedPptxFonts(bytes, faces, setting)
 }

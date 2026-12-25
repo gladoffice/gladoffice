@@ -4,6 +4,7 @@
      format, alignment, font, border, fill and protection. It opens with the
      selection's format and emits the ribbon's commands, only for what changed. -->
 <script lang="ts">
+  import { tabList } from '@gladoffice/ui/tab-keys'
   import {
     draftFromSelection,
     formatCellsCommands,
@@ -171,7 +172,7 @@
 </script>
 
 <Dialog label={t('dlgFcTitle')} onClose={chrome.closeDialog} title={t('dlgFcTitle')}>
-  <div class="dialog-tabs" role="tablist">
+  <div class="dialog-tabs" role="tablist" aria-label={t('dlgFcTitle')} {@attach tabList}>
     {#each TABS as candidate (candidate)}
       <button
         role="tab"

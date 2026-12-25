@@ -128,9 +128,8 @@ async function inflateCapped(
   format: CompressionFormat,
   limit: number,
 ): Promise<Uint8Array | null> {
-  const reader = new Blob([data as BlobPart])
-    .stream()
-    .pipeThrough(new DecompressionStream(format))
+  const reader = new Response(data as BodyInit)
+    .body!.pipeThrough(new DecompressionStream(format))
     .getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;

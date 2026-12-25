@@ -100,6 +100,14 @@ describe('mcp tool parameters', () => {
     expect(prop('ebook_read', 'offset')).toMatchObject({ type: 'integer', minimum: 0 })
   })
 
+  it('cols of sheet_read are column letters, as --cols takes them', () => {
+    expect(prop('sheet_read', 'cols')).toMatchObject({ type: 'string' })
+    const read = resolveTools(defaultRegistry()).find((t) => t.name === 'sheet_read')!
+    expect(buildArgv(read, { file: 'a.xlsx', cols: 'A,C,E:G' }).argv).toEqual(
+      expect.arrayContaining(['--cols', 'A,C,E:G']),
+    )
+  })
+
   it('a value that looks like a switch never becomes one', () => {
     const convert = resolveTools(defaultRegistry()).find((t) => t.name === 'convert')!
     // code runs only with run_code: true, never from a file named like the switch

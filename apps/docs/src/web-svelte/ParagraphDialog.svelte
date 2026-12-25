@@ -25,6 +25,7 @@
   import Dropdown from './DialogDropdown.svelte'
   import LengthInput from './LengthInput.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
+  import { tabList } from '@gladoffice/ui/tab-keys'
 
   let {
     editor,
@@ -106,7 +107,7 @@
   {onClose}
   returnFocus={returnFocus ?? session.target.view.dom}
 >
-  <div class="dlg-tabs" role="tablist">
+  <div class="dlg-tabs" role="tablist" aria-label={t('appParagraph')} {@attach tabList}>
     {#each ['indents', 'breaks'] as kind}
       <button
         type="button"

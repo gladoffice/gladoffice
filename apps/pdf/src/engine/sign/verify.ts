@@ -389,15 +389,32 @@ export function verifySignatures(
   return out;
 }
 
-/** DER length-aware trim (the /Contents string is padded with zero bytes). */
+/**
+ * The first value of /Contents, without the zero bytes that pad it. LibreOffice writes BER, whose
+ * length byte 0x80 leaves a value open until two zero bytes end it.
+ */
 function trimDer(bytes: Uint8Array): Uint8Array {
   if (bytes.length < 2 || bytes[0] !== 0x30) return bytes;
-  let i = 1;
-  let len = bytes[i++]!;
-  if (len & 0x80) {
-    const n = len & 0x7f;
-    len = 0;
-    for (let k = 0; k < n; k++) len = (len << 8) | bytes[i++]!;
-  }
-  return bytes.subarray(0, Math.min(bytes.length, i + len));
+  let at = 0;
+  let open = 0;
+  do {
+    if (open && !bytes[at] && !bytes[at + 1]) {
+      at += 2;
+      open--;
+      continue;
+    }
+    let length = bytes[at + 1]!;
+    at += 2;
+    if (length === 0x80) {
+      open++;
+      continue;
+    }
+    if (length > 0x80) {
+      let size = 0;
+      for (const end = at + length - 0x80; at < end; at++) size = size * 256 + bytes[at]!;
+      length = size;
+    }
+    at += length;
+  } while (open && at < bytes.length);
+  return bytes.subarray(0, Math.min(bytes.length, at));
 }

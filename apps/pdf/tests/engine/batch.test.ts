@@ -98,7 +98,10 @@ describe('batch processing', () => {
       value: 'ada@example.org',
     });
     const size = 600;
-    const rgba = new Uint8Array(size * size * 4).fill(180);
+    // opaque and with grain, as a photo: transparency and what a JPEG makes larger stay as they are
+    const rgba = Uint8Array.from({ length: size * size * 4 }, (_, i) =>
+      i % 4 === 3 ? 255 : Math.imul(i, 0x9e3779b1) >>> 24,
+    );
     // 600 px over one inch: 600 dpi, which the 150 dpi limit resamples
     insertObject(
       source,

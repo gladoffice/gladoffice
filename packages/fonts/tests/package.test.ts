@@ -41,6 +41,27 @@ const okFaces = async (result: ReturnType<typeof sfntBytes>) => {
 }
 
 describe('the package', () => {
+  it('a font file whose server never answers is unavailable, not waited for', async () => {
+    const serve = globalThis.fetch
+    // as a browser's fetch: it ends only when it is aborted
+    vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
+      url.endsWith('.woff2')
+        ? new Promise((_, reject) =>
+            init.signal!.addEventListener('abort', () => reject(init.signal!.reason)),
+          )
+        : serve(url),
+    )
+    vi.useFakeTimers()
+    try {
+      const result = sfntBytes('Pacifico', 400, 'late')
+      await vi.waitFor(() => expect(requested).toHaveLength(1))
+      await vi.advanceTimersByTimeAsync(20_000)
+      expect(await result).toEqual({ ok: false, reason: 'unavailable' })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('Simplified Chinese sample text loads only matching slices and exports glyph-complete subsets', async () => {
     const fontkit = await loadFontkit()
     const cases: [string, number[], string, string][] = [
@@ -48,7 +69,12 @@ describe('the package', () => {
       ['GladOffice Joy Sans', [400], '春日山水 ABC かな', 'GladOfficeJoySans-'],
       ['Zhuque Fangsong', [400], '春日山水 ABC かな', 'ZhuqueFangsong-'],
       ['Resource Han Rounded CN', [400, 700], '春日山水 ABC かな 體國', 'Resource-Han-Rounded-CN-'],
-      ['Fusion Pixel 12px', [400], '春日山水 ABC かな 한글 體國', 'Fusion-Pixel-12px-Prop-zh-Hans-'],
+      [
+        'Fusion Pixel 12px',
+        [400],
+        '春日山水 ABC かな 한글 體國',
+        'Fusion-Pixel-12px-Prop-zh-Hans-',
+      ],
     ]
     for (const [family, weights, text, name] of cases) {
       expect(previewable(family)).toBe(true)

@@ -493,7 +493,7 @@ export const formActions = {
       applied = importXfdf(doc, xml).applied;
       outcome = await recalculate(doc);
     });
-    if (ok) showToast(t('forms.imported', { count: applied }), 'success');
+    if (ok) showToast(t('forms.imported', { count: applied }), applied ? 'success' : 'info');
     report(outcome);
     return ok;
   },

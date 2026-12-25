@@ -334,7 +334,7 @@ export type EditorToShell =
   | { type: 'font-report'; fonts: FontSubstitution[] }
   /** what a HyperFrames composition's import left out (video.md, 5) */
   | { type: 'composition-notes'; notes: CompositionImportNote[] }
-  /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted */
+  /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted and when they change */
   | { type: 'save-formats'; formats: SaveFormat[] }
   /** the extensions the editor's compare takes (`EditorHandle.compareExtensions`), once mounted */
   | { type: 'compare-formats'; extensions: string[] }

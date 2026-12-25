@@ -264,6 +264,7 @@
         class:active={activeId === comment.id}
         role="button"
         tabindex="0"
+        aria-current={activeId === comment.id}
         data-command="panel.comments-jump"
         onclick={() => jumpTo(comment.id)}
         onkeydown={(event) => {

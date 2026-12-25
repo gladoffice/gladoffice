@@ -370,6 +370,7 @@ describe('PPTX export', () => {
       lost: [{ slide: 2, kind: 'picture' }],
       effects: ['typewriter'],
       workbooks: 0,
+      pictures: 0,
       scaled: false,
     })
   })

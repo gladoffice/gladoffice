@@ -68,11 +68,18 @@ export interface ExportFonts {
   own: ReadonlyMap<string, readonly FaceSource[]>
   /** the CJK fallback: subsets of the GladOffice Noto Sans SC */
   cjk: readonly FaceSource[]
+  /** the fallbacks of the other scripts (Arabic, Thai, Devanagari, Hangul) */
+  scripts: readonly FaceSource[]
   /** the families the document names, lowercased */
   documentFamilies: ReadonlySet<string>
 }
 
-export const NO_EXPORT_FONTS: ExportFonts = { own: new Map(), cjk: [], documentFamilies: new Set() }
+export const NO_EXPORT_FONTS: ExportFonts = {
+  own: new Map(),
+  cjk: [],
+  scripts: [],
+  documentFamilies: new Set(),
+}
 
 /** A CSS family name without its quotes. */
 export const cleanFamily = (name: string) => name.trim().replace(/^["']|["']$/g, '')
@@ -123,7 +130,8 @@ const pick = (family: Family, bold: boolean, italic: boolean): FaceSource => ({
 /**
  * The faces to try for a computed style (docs/spec/docs-pdf-export.md, Faces): each
  * family in order, as its own subsets when the export has them, else its
- * metric-compatible face; then Carlito, Liberation Sans and the CJK fallback. A face
+ * metric-compatible face; then Carlito, Liberation Sans, the CJK fallback and the other
+ * scripts' (those of the text's weight first). A face
  * standing in for a document family that has no bytes says so (`substitutes`).
  */
 export function faceChooser(fonts: ExportFonts): FaceChooser {
@@ -132,11 +140,13 @@ export function faceChooser(fonts: ExportFonts): FaceChooser {
     const out: ExportFace[] = []
     const used = new Set<Family | typeof CJK>()
     let missing: string | undefined
+    const push = (faces: readonly FaceSource[]) => {
+      for (const face of faces) out.push(missing ? { ...face, substitutes: missing } : face)
+    }
     const add = (family: Family | typeof CJK) => {
       if (used.has(family)) return
       used.add(family)
-      const faces = family === CJK ? fonts.cjk : [pick(family, bold, italic)]
-      for (const face of faces) out.push(missing ? { ...face, substitutes: missing } : face)
+      push(family === CJK ? fonts.cjk : [pick(family, bold, italic)])
     }
     for (const raw of style.fontFamily.split(',')) {
       const name = cleanFamily(raw)
@@ -154,6 +164,8 @@ export function faceChooser(fonts: ExportFonts): FaceChooser {
       if (family) add(family)
     }
     for (const fallback of [CARLITO, SANS, CJK] as const) add(fallback)
+    push(fonts.scripts.filter((face) => face.bold === bold))
+    push(fonts.scripts.filter((face) => face.bold !== bold))
     return out
   }
 }

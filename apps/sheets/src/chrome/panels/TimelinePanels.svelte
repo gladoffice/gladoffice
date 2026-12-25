@@ -65,10 +65,10 @@
     <div class="timeline-months">
       {#each monthsOf(timeline) as key (key)}
         {@const month = monthKeyParts(key).month}
+        {@const on = range !== null && key >= range.start && key <= range.end}
         <button
-          class={range !== null && key >= range.start && key <= range.end
-            ? 'timeline-month selected'
-            : 'timeline-month'}
+          class={on ? 'timeline-month selected' : 'timeline-month'}
+          aria-pressed={on}
           data-tip={monthLabel(key)}
           onclick={(event) => pick(timeline, key, event)}
           >{month === 1 ? monthLabel(key) : String(month)}</button

@@ -2,6 +2,7 @@
 <script lang="ts">
   // The Ask me prompt for a version the app found by itself (docs/spec/desktop-electron.md,
   // Ask me). A close without a button neither installs nor skips.
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import { showModalWhen } from '@gladoffice/ui/show-modal'
   import { t } from '../i18n/runtime.svelte'
   import { runUpdateCommand, setUpdateMode, skipUpdate } from '../lib/desktop-updates'
@@ -41,6 +42,7 @@
   aria-labelledby="update-ready-title"
   bind:this={dialog}
   onclose={closed}
+  {@attach keepFocus}
 >
   <div class="gladoffice-dialog-header">
     <h2 id="update-ready-title" class="gladoffice-dialog-title">

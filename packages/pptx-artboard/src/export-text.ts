@@ -72,10 +72,12 @@ function ownMarker(m: NonNullable<TextParagraph['marker']>): Partial<Paragraph> 
 export function paragraphs(
   el: TextElement,
   hyperlink: (href: string) => string | undefined = () => undefined,
+  /** a run is split where its script fallback changes (docs/spec/fonts.md, Script fallback) */
+  fallback = true,
 ): Paragraph[] {
   const out: Paragraph[] = []
   for (const [i, p] of textParagraphs(el).entries()) {
-    const written = writtenParagraph(el, p, hyperlink)
+    const written = writtenParagraph(el, p, hyperlink, fallback)
     // the line after a soft break goes back into its paragraph, after an <a:br/>
     const prev = out[out.length - 1]
     if (p.marker?.soft && prev && i > 0) prev.runs.push({ text: '\n' }, ...written.runs)
@@ -88,6 +90,7 @@ function writtenParagraph(
   el: TextElement,
   paragraph: TextParagraph,
   hyperlink: (href: string) => string | undefined,
+  fallback: boolean,
 ): Paragraph {
   return {
     align: paragraph.align ?? el.align,
@@ -117,12 +120,13 @@ function writtenParagraph(
         }
       : {}),
     ...(paragraph.marker ? ownMarker(paragraph.marker) : {}),
-    // a run is split where its script fallback changes (docs/spec/fonts.md, Script fallback)
     runs: paragraph.runs.flatMap((run): TextRun[] => {
       const style = resolveStyle(el, run)
       const pt = ptFromPx(style.fontSize)
       // PowerPoint fades a text box in its letters' colour
       const color = withOpacity(style.color, el.opacity ?? 1)
+      // the box's Highlight lies under every run without its own; a clear colour marks nothing
+      const highlight = hexColor(style.highlight || el.backgroundColor || '')
       const written: TextRun = {
         text: run.text,
         // all caps is a run property in PowerPoint: the letters stay as typed
@@ -140,9 +144,7 @@ function writtenParagraph(
         // PowerPoint's own superscript and subscript offsets
         ...(style.baseline === 'super' ? { baseline: 30 } : {}),
         ...(style.baseline === 'sub' ? { baseline: -25 } : {}),
-        ...(style.highlight && hexColor(style.highlight)
-          ? { highlight: hexColor(style.highlight)!.slice(0, 7) }
-          : {}),
+        ...(highlight && highlight.slice(7) !== '00' ? { highlight: highlight.slice(0, 7) } : {}),
         // the box's text outline (WordArt) on every run
         ...(el.strokeWidth && el.strokeColor && hexColor(el.strokeColor)
           ? {
@@ -154,6 +156,7 @@ function writtenParagraph(
           : {}),
         ...(style.href && hyperlink(style.href) ? { hyperlink: hyperlink(style.href) } : {}),
       }
+      if (!fallback) return [written]
       return fallbackRuns(written.fontFamily!, run.text).map((piece) => ({
         ...written,
         text: piece.text,
@@ -313,7 +316,7 @@ const AFTER_EFFECTS =
   /<a:(highlight|uLnTx|uLn|uFillTx|uFill|latin|ea|cs|sym|hlinkClick|hlinkMouseOver|rtl|extLst)\b/
 
 /** every run's `<a:rPr>` with `<a:effectLst>` holding `effects`, in schema order */
-function withRunEffects(xml: string, effects: string): string {
+export function withRunEffects(xml: string, effects: string): string {
   const list = `<a:effectLst>${effects}</a:effectLst>`
   return xml.replace(
     /<a:rPr\b([^>]*?)(\/>|>([\s\S]*?)<\/a:rPr>)/g,

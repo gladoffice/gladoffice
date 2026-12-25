@@ -6,6 +6,7 @@ import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import { PdfiumTextWriter } from '@/engine/text/pdfium/PdfiumTextWriter';
 import { sampleBackground } from '@/engine/text/pdfium/BackgroundSampler';
 import { liftRunOutOfForms } from '@/engine/text/commands/liftFromForm';
+import { emptySlot, relayLines } from '@/engine/text/commands/lineObjects';
 import {
   charcodesResolveFully,
   collectContainersByPtr,
@@ -25,7 +26,6 @@ import {
   bestFontPtrForText,
   applyParagraphEditPlan,
   applyPartialEditPlan,
-  cloneSlot,
   objBoundsLR,
   planModifiesWhitespace,
   planParagraphEdit,
@@ -40,7 +40,7 @@ import {
 import { fallbackFamilyFor, fallbackFontIdFor } from '@/engine/text/util/fontCapability';
 import type { Page } from '@/engine/text/model/Page';
 import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
-import { transformObject } from '@/engine/text/util/objectTransform';
+import { cloneParagraphLineSlot as cloneSlot } from '@/engine/text/model/TextRun';
 
 interface RevertLine {
   text: string;
@@ -127,20 +127,18 @@ export class EditTextCommand implements Command {
   /** Page-object changes of the partial / paragraph paths, for an exact undo. */
   private journal: EditJournal | null = null;
   private lastRevertExact = false;
+  private lettersLost = false;
+
+  /** The edit was not made: it would have taken letters out of the document that nobody deleted. */
+  refused(): boolean {
+    return this.lettersLost;
+  }
 
   revertedExactly(): boolean {
     return this.lastRevertExact;
   }
-  /** Set when the apply path took the paragraph line add/remove shortcut. */
-  private lineEdit: {
-    /** Matched lines translated to a new baseline (reversed on revert). */
-    moves: Array<{ ptr: number; dy: number }>;
-    /** Fresh objects emitted for new/changed lines (removed on revert). */
-    createdPtrs: number[];
-    /** Deleted lines, re-emitted as fallback on revert. */
-    removed: Array<{ text: string; x: number; y: number; fontSize: number }>;
-    prev: RunModelSnapshot;
-  } | null = null;
+  /** Set when the apply path appended lines: their objects, and the run before. */
+  private lineEdit: { createdPtrs: number[]; prev: RunModelSnapshot } | null = null;
 
   constructor(opts: { pageIndex: number; runId: string; nextText: string }) {
     this.pageIndex = opts.pageIndex;
@@ -178,36 +176,7 @@ export class EditTextCommand implements Command {
     ) {
       const paraPlan = planParagraphEdit(run, this.prevText ?? '', this.nextText);
       if (paraPlan) {
-        this.paragraphPlan = paraPlan;
-        this.prevParagraphSlots = paraPlan.prevSlots;
-        this.editSnapshot = snapshotRunModel(run);
-        const { result, journal } = recordEdits(() =>
-          applyParagraphEditPlan(doc, page, run, paraPlan),
-        );
-        this.journal = journal;
-        this.paragraphInsertedPtrs = result.insertedPtrs;
-        run.paragraphLineSlots = result.newSlots;
-        run.bounds = {
-          ...run.bounds,
-          x: result.newBoundsX,
-          width: clampWidthToPage(result.newBoundsX, result.newBoundsWidth, page),
-        };
-        // Keep mergedFrom* synchronized with slot[0] so a later
-        // single-line partial edit on the rep continues to work.
-        const firstSlot = result.newSlots[0];
-        run.mergedFromPtrs = [...firstSlot.mergedFromPtrs];
-        run.mergedFromTexts = [...firstSlot.mergedFromTexts];
-        run.mergedFromBounds = firstSlot.mergedFromBounds.map((b) => ({
-          ...b,
-        }));
-        run.mergedFromCharStarts = [...firstSlot.mergedFromCharStarts];
-        if (firstSlot.mergedFromPtrs.length > 0) {
-          run.pdfiumObjPtr = firstSlot.mergedFromPtrs[0];
-        }
-        run.text = this.nextText;
-        run.dirty = true;
-        page.markDirty();
-        page.markNeedsGenerate();
+        this.editParagraph(doc, page, run, () => ({ plan: paraPlan, inserted: [] }));
         return;
       }
     }
@@ -227,11 +196,27 @@ export class EditTextCommand implements Command {
       if (prevLines.length !== nextLines.length) {
         if (run.paragraphLineSlots.length === prevLines.length) {
           // Slots map 1:1 to lines (a grow-mode paragraph) - diff per line.
-          this.applyParagraphLineEdit(doc, page, run, prevLines, nextLines);
-          run.text = this.nextText;
-          run.dirty = true;
-          page.markDirty();
-          page.markNeedsGenerate();
+          const lineHeight = run.paragraphLineHeight || run.fontSize * 1.2;
+          const family = fallbackFamilyFor(this.prevFontId ?? run.fontId);
+          this.editParagraph(doc, page, run, () =>
+            relayLines(doc, page, run, prevLines, nextLines, lineHeight, family),
+          );
+          if (this.lettersLost) {
+            this.revert(doc);
+            return;
+          }
+          const slots = run.paragraphLineSlots;
+          run.paragraphMemberPtrs = slots.map((slot) => slot.mergedFromPtrs[0] ?? 0);
+          run.paragraphMemberContainers = slots.map(() => 0);
+          run.paragraphMemberFs = slots.map((slot) => slot.baselineY);
+          run.paragraphLineHeight = lineHeight;
+          const [{ matrixE: e, baselineY: f }] = slots;
+          run.matrix = { ...run.matrix, e, f };
+          run.bounds = {
+            ...run.bounds,
+            y: f - (slots.length - 1) * lineHeight - run.fontSize * 0.25,
+            height: slots.length * lineHeight + run.fontSize * 0.25,
+          };
           return;
         }
         if (
@@ -538,22 +523,14 @@ export class EditTextCommand implements Command {
   revert(doc: EditorDocument): void {
     const page = doc.page(this.pageIndex);
     const run = page.findRun(this.runId);
-    if (!run || this.prevText === null) return;
+    // a refused edit in a group has already been undone
+    if (!run || this.prevText === null || run.text === this.prevText) return;
     this.assertSingleRevertPath();
     const m = doc.module;
     this.lastRevertExact = false;
 
-    // Paragraph line add/remove revert: move matched lines back to their
-    // original baselines, drop the freshly-emitted new/changed lines.
+    // Appended lines: drop them, the others were not touched.
     if (this.lineEdit) {
-      for (let i = this.lineEdit.moves.length - 1; i >= 0; i--) {
-        const mv = this.lineEdit.moves[i];
-        try {
-          transformObject(m, mv.ptr, 1, 0, 0, 1, 0, -mv.dy);
-        } catch {
-          /* best-effort */
-        }
-      }
       for (const ptr of this.lineEdit.createdPtrs) {
         if (!ptr) continue;
         try {
@@ -563,26 +540,6 @@ export class EditTextCommand implements Command {
         }
       }
       restoreRunModel(run, this.lineEdit.prev);
-      if (this.lineEdit.removed.length > 0) {
-        const fallbackFamily = fallbackFamilyFor(this.prevFontId ?? run.fontId);
-        for (const rem of this.lineEdit.removed) {
-          const ptrs = emitTextLine({
-            doc,
-            page,
-            text: rem.text,
-            x: rem.x,
-            y: rem.y,
-            fontSize: rem.fontSize,
-            fill: run.fill,
-            ...inkFromRun(run),
-            originalFontPtr: 0,
-            charSpacingPt: run.charSpacingPt,
-            fallbackFamily,
-          });
-          patchSlotPtrsByBaseline(m, run, rem.y, ptrs, rem.text);
-        }
-        reflattenLeafArrays(run);
-      }
       run.text = this.prevText;
       run.dirty = true;
       this.lineEdit = null;
@@ -844,187 +801,44 @@ export class EditTextCommand implements Command {
     page.markNeedsGenerate();
   }
 
-  // Apply a paragraph edit that changed the LINE COUNT (Enter typed or a
-  // newline deleted) where slots map 1:1 to lines.
-  private applyParagraphLineEdit(
+  /** Edit the lines of a paragraph by the plan that `prepare` makes, which may also add objects. */
+  private editParagraph(
     doc: EditorDocument,
     page: Page,
     run: TextRun,
-    prevLines: string[],
-    nextLines: string[],
+    prepare: () => { plan: ParagraphEditPlan; inserted: number[]; lettersLost?: boolean },
   ): void {
-    const m = doc.module;
-    const slots = run.paragraphLineSlots;
-    const lineHeight = run.paragraphLineHeight > 0 ? run.paragraphLineHeight : run.fontSize * 1.2;
-    const topBaseline = slots[0]?.baselineY ?? run.matrix.f;
-    const leftX = slots[0]?.matrixE ?? run.matrix.e;
-    const fallbackFamily = fallbackFamilyFor(this.prevFontId ?? run.fontId);
-    // Re-emitted lines keep the run's embedded face. Joining two lines with
-    // Delete/Backspace only REMOVES characters, so every glyph the joined line
-    // needs already rendered in this font; emitting at base-14 turned the whole
-    // line a different typeface. Read before the loop starts mutating.
-    const memberPtrs = collectMemberPtrs(run);
-    const memberTexts =
-      run.mergedFromTexts.length === memberPtrs.length
-        ? run.mergedFromTexts
-        : memberPtrs.map(() => run.text);
-    const reuseFontPtr =
-      run.containerPtr === 0
-        ? bestFontPtrForText(m, memberPtrs, memberTexts, run.text) ||
-          (run.pdfiumObjPtr ? safeGetFont(m, run.pdfiumObjPtr) : 0)
-        : 0;
-    const match = lineLCS(prevLines, nextLines);
-
-    this.lineEdit = {
-      moves: [],
-      createdPtrs: [],
-      removed: [],
-      prev: snapshotRunModel(run),
-    };
-
-    const newSlots: ParagraphLineSlot[] = [];
-    const newLeaf: number[] = [];
-    const newLeafContainers: number[] = [];
-    const newMemberPtrs: number[] = [];
-    const newMemberFs: number[] = [];
-    const usedPrev = new Set<number>();
-    let cursor = 0;
-    const baselines = keptLeadingBaselines(nextLines.length, match, slots, topBaseline, lineHeight);
-    for (let i = 0; i < nextLines.length; i++) {
-      const text = nextLines[i];
-      const y = baselines[i];
-      const prevIdx = match.get(i);
-      let slot: ParagraphLineSlot;
-      if (prevIdx !== undefined && slots[prevIdx]) {
-        // Unchanged line: keep its objects, translate to the new baseline.
-        usedPrev.add(prevIdx);
-        const src = slots[prevIdx];
-        const dy = y - src.baselineY;
-        if (Math.abs(dy) > 0.001) {
-          for (const ptr of src.mergedFromPtrs) {
-            if (!ptr) continue;
-            try {
-              transformObject(m, ptr, 1, 0, 0, 1, 0, dy);
-            } catch {
-              /* best-effort - stale ptr */
-            }
-            this.lineEdit.moves.push({ ptr, dy });
-          }
-        }
-        slot = cloneSlot(src);
-        slot.baselineY = y;
-        for (const ptr of src.mergedFromPtrs) {
-          if (ptr) {
-            newLeaf.push(ptr);
-            newLeafContainers.push(src.containerPtr);
-          }
-        }
-        newMemberPtrs.push(src.mergedFromPtrs[0] ?? 0);
-        newMemberFs.push(y);
-      } else if (text.length === 0) {
-        // Seeded from the line this one was split off, so the blank line keeps
-        // the paragraph's font instead of being stamped base-14 before the
-        // user has typed a character into it.
-        slot = emptySlot(y, leftX, run, fallbackFamily, newSlots[newSlots.length - 1] ?? slots[0]);
-        newMemberPtrs.push(0);
-        newMemberFs.push(y);
-      } else {
-        // New / changed line: re-emit it reusing the run's embedded face.
-        // Keep the line's OWN left edge - a table row grouped as a paragraph
-        // has a different x per line, and slot 0's x drops it into the
-        // neighbouring column.
-        const lineX = slots[i]?.matrixE ?? leftX;
-        const emittedTexts: string[] = [];
-        const ptrs = emitTextLine({
-          outTexts: emittedTexts,
-          doc,
-          page,
-          text,
-          x: lineX,
-          y,
-          fontSize: run.fontSize,
-          fill: run.fill,
-          ...inkFromRun(run),
-          originalFontPtr: reuseFontPtr,
-          originalFontSubset: run.fontSubset,
-          charSpacingPt: run.charSpacingPt,
-          fallbackFamily,
-        });
-        this.lineEdit.createdPtrs.push(...ptrs);
-        for (const p of ptrs) {
-          newLeaf.push(p);
-          newLeafContainers.push(0);
-        }
-        newMemberPtrs.push(ptrs[0] ?? 0);
-        newMemberFs.push(y);
-        slot = buildSlotForLine(
-          m,
-          ptrs,
-          text,
-          y,
-          lineX,
-          run,
-          reuseFontPtr ? run.fontId : fallbackFontIdFor(fallbackFamily),
-          emittedTexts,
-        );
-      }
-      slot.startChar = cursor;
-      slot.endChar = cursor + text.length;
-      cursor += text.length + 1;
-      newSlots.push(slot);
-    }
-
-    // Remove objects of any prev line no next line reused.
-    for (let j = 0; j < slots.length; j++) {
-      if (usedPrev.has(j)) continue;
-      const src = slots[j];
-      if (prevLines[j]) {
-        this.lineEdit.removed.push({
-          text: prevLines[j],
-          x: src.mergedFromBounds[0]?.x ?? src.matrixE,
-          y: src.baselineY,
-          fontSize: src.fontSize,
-        });
-      }
-      for (const ptr of src.mergedFromPtrs) {
-        if (!ptr) continue;
-        try {
-          m.FPDFPage_RemoveObject(page.pagePtr, ptr);
-        } catch {
-          /* best-effort */
-        }
-      }
-    }
-
-    // Write the model, PRESERVING matched lines' original objects.
-    run.paragraphLineSlots = newSlots;
-    run.paragraphLeafPtrs = newLeaf;
-    run.paragraphLeafContainers = newLeafContainers;
-    run.paragraphMemberPtrs = newMemberPtrs;
-    run.paragraphMemberContainers = newMemberPtrs.map(() => 0);
-    run.paragraphMemberFs = newMemberFs;
-    run.paragraphLineHeight = lineHeight;
-    run.matrix = { ...run.matrix, e: leftX, f: topBaseline };
-    if (newLeaf[0]) run.pdfiumObjPtr = newLeaf[0];
-    const s0 = newSlots[0];
-    if (s0) {
-      run.mergedFromPtrs = [...s0.mergedFromPtrs];
-      run.mergedFromTexts = [...s0.mergedFromTexts];
-      run.mergedFromBounds = s0.mergedFromBounds.map((b) => ({ ...b }));
-      run.mergedFromCharStarts = [...s0.mergedFromCharStarts];
-    }
-    let maxRight = leftX;
-    for (const s of newSlots) {
-      for (const b of s.mergedFromBounds) {
-        if (b.right > maxRight) maxRight = b.right;
-      }
-    }
+    this.editSnapshot = snapshotRunModel(run);
+    const { result, journal } = recordEdits(() => {
+      const { plan, inserted, lettersLost = false } = prepare();
+      this.lettersLost = lettersLost;
+      this.paragraphPlan = plan;
+      this.prevParagraphSlots = plan.prevSlots;
+      const applied = applyParagraphEditPlan(doc, page, run, plan);
+      this.paragraphInsertedPtrs = [...inserted, ...applied.insertedPtrs];
+      return applied;
+    });
+    this.journal = journal;
+    run.paragraphLineSlots = result.newSlots;
     run.bounds = {
-      x: leftX,
-      y: topBaseline - (newSlots.length - 1) * lineHeight - run.fontSize * 0.25,
-      width: Math.max(0, maxRight - leftX),
-      height: newSlots.length * lineHeight + run.fontSize * 0.25,
+      ...run.bounds,
+      x: result.newBoundsX,
+      width: clampWidthToPage(result.newBoundsX, result.newBoundsWidth, page),
     };
+    // Keep mergedFrom* synchronized with slot[0] so a later
+    // single-line partial edit on the rep continues to work.
+    const firstSlot = result.newSlots[0];
+    run.mergedFromPtrs = [...firstSlot.mergedFromPtrs];
+    run.mergedFromTexts = [...firstSlot.mergedFromTexts];
+    run.mergedFromBounds = firstSlot.mergedFromBounds.map((b) => ({ ...b }));
+    run.mergedFromCharStarts = [...firstSlot.mergedFromCharStarts];
+    if (firstSlot.mergedFromPtrs.length > 0) {
+      run.pdfiumObjPtr = firstSlot.mergedFromPtrs[0];
+    }
+    run.text = this.nextText;
+    run.dirty = true;
+    page.markDirty();
+    page.markNeedsGenerate();
   }
 
   /** Apply a paragraph edit that APPENDED lines (Enter + text at the end). */
@@ -1036,12 +850,7 @@ export class EditTextCommand implements Command {
     const bottomBaseline = Math.min(run.matrix.f, ...slots.map((s) => s.baselineY));
     const fallbackFamily = fallbackFamilyFor(this.prevFontId ?? run.fontId);
 
-    this.lineEdit = {
-      moves: [],
-      createdPtrs: [],
-      removed: [],
-      prev: snapshotRunModel(run),
-    };
+    this.lineEdit = { createdPtrs: [], prev: snapshotRunModel(run) };
 
     // The caller only routes here when the suffix is a pure newline-prefixed
     // append, so split keeps a leading "" entry for that first break, skipped.
@@ -1388,71 +1197,6 @@ function buildSlotsFromOverlayEmit(
   return slots;
 }
 
-function keptLeadingBaselines(
-  lineCount: number,
-  match: Map<number, number>,
-  slots: ParagraphLineSlot[],
-  topBaseline: number,
-  lineHeight: number,
-): number[] {
-  const out: number[] = [];
-  let y = topBaseline;
-  for (let i = 0; i < lineCount; i++) {
-    if (i > 0) y -= stepBetween(i, match, slots, lineHeight);
-    out.push(y);
-  }
-  return out;
-}
-
-const MIN_REAL_LEADING = 0.5;
-
-function stepBetween(
-  i: number,
-  match: Map<number, number>,
-  slots: ParagraphLineSlot[],
-  lineHeight: number,
-): number {
-  const above = match.get(i - 1);
-  const here = match.get(i);
-  if (above === undefined || here === undefined) return lineHeight;
-  if (here !== above + 1) return lineHeight;
-  const delta = slots[above]?.baselineY - slots[here]?.baselineY;
-  if (!Number.isFinite(delta)) return lineHeight;
-  return delta >= MIN_REAL_LEADING * lineHeight ? delta : lineHeight;
-}
-
-/**
- * A blank line, inheriting its font from the line it was split off.
- *
- * Without `seed` the slot is stamped base-14 the moment Enter is pressed, and
- * everything typed into it afterwards re-emits against that - so a new line
- * came out in Helvetica while the paragraph around it kept the document's own
- * face. The blank line has no glyphs of its own to judge by, so the only honest
- * default is the font of the line it came from.
- */
-function emptySlot(
-  baselineY: number,
-  leftX: number,
-  run: TextRun,
-  fallbackFamily: string,
-  seed?: ParagraphLineSlot,
-): ParagraphLineSlot {
-  return {
-    startChar: 0,
-    endChar: 0,
-    baselineY,
-    matrixE: leftX,
-    containerPtr: 0,
-    fontId: seed ? seed.fontId : fallbackFontIdFor(fallbackFamily),
-    fontSize: run.fontSize,
-    fontSubset: seed ? seed.fontSubset : false,
-    mergedFromPtrs: [],
-    mergedFromTexts: [],
-    mergedFromBounds: [],
-    mergedFromCharStarts: [],
-  };
-}
-
 /** Build a slot for a freshly-emitted line, mapping each ptr to its word. */
 // Map the objects an emit produced back onto the line's text.
 //
@@ -1571,64 +1315,4 @@ function restoreRunModel(run: TextRun, snap: RunModelSnapshot): void {
   run.fontId = snap.fontId;
   run.fontSubset = snap.fontSubset;
   run.pdfiumObjPtr = snap.pdfiumObjPtr;
-}
-
-/** LCS over lines: maps next-line index -> matched prev-line index. */
-function lineLCS(a: string[], b: string[]): Map<number, number> {
-  const m = a.length;
-  const n = b.length;
-  const dp: Int32Array[] = new Array(m + 1);
-  for (let i = 0; i <= m; i++) dp[i] = new Int32Array(n + 1);
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      dp[i][j] =
-        a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
-    }
-  }
-  const map = new Map<number, number>();
-  let i = m;
-  let j = n;
-  while (i > 0 && j > 0) {
-    if (a[i - 1] === b[j - 1]) {
-      map.set(j - 1, i - 1);
-      i--;
-      j--;
-    } else if (dp[i - 1][j] >= dp[i][j - 1]) {
-      i--;
-    } else {
-      j--;
-    }
-  }
-  return map;
-}
-
-/** Rebuild the flat leaf arrays from the run's slots. */
-function reflattenLeafArrays(run: TextRun): void {
-  const leaf: number[] = [];
-  const leafContainers: number[] = [];
-  for (const s of run.paragraphLineSlots) {
-    for (const p of s.mergedFromPtrs) {
-      leaf.push(p);
-      leafContainers.push(s.containerPtr);
-    }
-  }
-  run.paragraphLeafPtrs = leaf;
-  run.paragraphLeafContainers = leafContainers;
-}
-
-/** Replace a restored slot (matched by baseline) with re-emitted objects. */
-function patchSlotPtrsByBaseline(
-  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
-  run: TextRun,
-  baselineY: number,
-  ptrs: number[],
-  text: string,
-): void {
-  const idx = run.paragraphLineSlots.findIndex((s) => Math.abs(s.baselineY - baselineY) < 1);
-  if (idx < 0) return;
-  const old = run.paragraphLineSlots[idx];
-  const rebuilt = buildSlotForLine(m, ptrs, text, baselineY, old.matrixE, run, old.fontId);
-  rebuilt.startChar = old.startChar;
-  rebuilt.endChar = old.endChar;
-  run.paragraphLineSlots[idx] = rebuilt;
 }

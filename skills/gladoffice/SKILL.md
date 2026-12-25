@@ -71,6 +71,7 @@ Never guess op names or fields: the guide is generated from the validator `apply
 
 - Pass absolute paths or paths relative to the current directory; gladoffice never writes outside the `--out` path or the file being edited.
 - `create` and `convert` refuse to overwrite an existing output without `--force`. `apply` edits in place unless `--out` is given; `--out` onto another existing file also needs `--force`.
+- When others may save the file between your `read` and your `apply` (`docs`, `sheet`, `slides`, `pdf`, `design`), pass the read's `detail.fingerprint` as `--fingerprint <id>`: a file changed since is refused (`stale`), so read it again.
 - If `GLADOFFICE_ALLOWED_ROOTS` is set in the environment, gladoffice only reads and writes inside those directories (exit 2 otherwise); stay within them. Every executed command is logged to `cli-audit.jsonl` in gladoffice's config folder (`GLADOFFICE_AUDIT_LOG` moves or disables it).
 - Image ops (`addPicture`, `setImageFill`, `addMedia`) accept a local file path in their `bytes` field; gladoffice reads it.
 

@@ -44,6 +44,9 @@ async function datedDeck() {
   return { doc: opened.doc, base: base as never }
 }
 
+/** a box cut and pasted is written again, with today's date; one only changed keeps its own */
+const paste = (box: { id: string }, id: number) => (box.id += id)
+
 const savedDate = (bytes: Uint8Array) =>
   /<a:fld[\s\S]*?<a:t>([^<]*)/.exec(strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!))?.[1]
 
@@ -54,7 +57,7 @@ it("the save worker writes a date in the page's Region", async () => {
   })
   const { doc, base } = await datedDeck()
   const box = doc.pages[0]!.elements[0]!
-  box.x += 10
+  paste(box, 0)
   expect(withPageNumber(box as never, 1).text).toBe('3.4.2026')
   const saver = pptxSaver(base, async () => null, savingWorker)
   expect(savedDate((await saver.save(doc)).bytes)).toBe('3.4.2026')
@@ -71,8 +74,8 @@ it('two saves that overlap each write their own Region', async () => {
     handle({ kind: 'open', base })
     for (const [id, region] of ['DE', 'US'].entries()) {
       const next = structuredClone(doc)
-      next.pages[0]!.elements[0]!.x += 10 * (id + 1)
-      handle({ kind: 'save', id, doc: next, region })
+      paste(next.pages[0]!.elements[0]!, id)
+      handle({ kind: 'save', id, doc: next, copied: new Map(), region })
     }
   })
   expect(dates).toEqual(['3.4.2026', '4/3/2026'])

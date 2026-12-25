@@ -23,6 +23,7 @@
     "./doc-info-lift": "./src/doc-info-lift.ts",
     "./doc-info-op": "./src/doc-info-op.ts",
     "./xml": "./src/xml.ts",
+    "./rules": "./src/rules.ts",
     "./formula-shift": "./src/formula-shift.ts",
     "./opc": "./src/opc.ts",
     "./main-part": "./src/main-part.ts",

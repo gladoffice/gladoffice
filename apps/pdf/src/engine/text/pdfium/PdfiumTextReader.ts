@@ -14,7 +14,7 @@ import type { Affine, GroupingMode, PageRect, RGBA } from '@/engine/text/types';
 import { readUtf16 } from '@/engine/text/pdfiumShim';
 import { composeAffine, transformRectAABB } from '@/engine/text/model/affine';
 import { registerEmbeddedFace } from '@/engine/text/util/embeddedFace';
-import { isStandardFontName } from '@/engine/text/util/fontFamily';
+import { isBoldFamily, isItalicFamily, isStandardFontName } from '@/engine/text/util/fontFamily';
 
 /** PDFium page-object type constants - mirrors `public/fpdf_edit.h`. */
 const FPDF_PAGEOBJ_TEXT = 1;
@@ -458,7 +458,7 @@ export function readMatrix(m: WrappedPdfiumModule, objPtr: number): Affine {
   }
 }
 
-function readFill(m: WrappedPdfiumModule, objPtr: number): RGBA {
+export function readFill(m: WrappedPdfiumModule, objPtr: number): RGBA {
   const r = m.pdfium.wasmExports.malloc(4);
   const g = m.pdfium.wasmExports.malloc(4);
   const b = m.pdfium.wasmExports.malloc(4);
@@ -586,7 +586,10 @@ function readFontFamily(
   const nameRaw = familyRaw ?? baseRaw;
   if (nameRaw == null) return { family: 'Unknown', subset: false };
   const tagged = SUBSET_TAG_RE.test(nameRaw);
-  const family = tagged ? nameRaw.slice(7) : nameRaw;
+  let family = tagged ? nameRaw.slice(7) : nameRaw;
+  // An embedded face often calls itself "Calibri" and leaves the style to /BaseFont.
+  if (isBoldFamily(baseRaw ?? '') && !isBoldFamily(family)) family += ' Bold';
+  if (isItalicFamily(baseRaw ?? '') && !isItalicFamily(family)) family += ' Italic';
   if (tagged) return { family, subset: true };
   return { family, subset: baseRaw != null && SUBSET_TAG_RE.test(baseRaw) };
 }

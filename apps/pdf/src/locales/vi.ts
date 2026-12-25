@@ -218,6 +218,8 @@ export default {
     'Không tải được phông chữ cần cho văn bản này. Chỉnh sửa chưa được áp dụng. Hãy kết nối Internet rồi thử lại.',
   'dialogs.error.fontCoverage':
     'Phông chữ không hỗ trợ hết các ký tự này. Chỉnh sửa chưa được áp dụng.',
+  'dialogs.error.fontLettersLeftOut':
+    'Không tải được phông chữ nào cho các ký tự này nên chúng đã bị bỏ qua: {characters}',
   'dialogs.error.title': 'Đã xảy ra lỗi',
   'dialogs.error.invalidFile': '"{name}" không phải là tệp PDF hợp lệ.',
   'dialogs.error.unsupportedSecurity': '"{name}" dùng trình xử lý bảo mật không được hỗ trợ.',

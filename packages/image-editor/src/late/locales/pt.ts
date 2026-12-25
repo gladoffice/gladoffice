@@ -276,12 +276,15 @@ export default {
   lossArtboards: 'pranchetas',
   lossArtboardsMoved: 'Cortar, girar, inverter ou redimensionar a imagem remove as pranchetas.',
   lossGuides: 'guias',
+  lossGuidesMoved: 'Cortar, girar, inverter ou redimensionar a imagem remove as guias.',
   lossChannels: 'canais alfa',
   lossPaths: 'demarcadores salvos',
   lossComps: 'composições de camadas',
   lossGeo: 'a posição no mapa (GeoTIFF)',
   lossMotion: 'o vídeo da foto em movimento',
   lossUndrawn: 'A imagem é exibida sem isto, mas salvar como PSD mantém: {items}.',
+  lossTextSettings:
+    'Este texto perdeu as configurações do Photoshop que este editor não tem, como o espaçamento entre letras, o espaçamento entre linhas e o alinhamento. Desfazer as traz de volta.',
   lossHdr:
     'Ao salvar, o mapa de ganho HDR fica de fora, então a foto parece menos brilhante em uma tela HDR.',
   restoredFlat:

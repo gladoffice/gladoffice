@@ -803,8 +803,14 @@ drawing and a playing GIF rest behind Home and play on in front`.
     (`onTitle`) no longer rename a tab the user named. A new document keeps its
     "Untitled …" against its editor's reports until the editor reports a real name
     (`onTitle(title, true)`, the `title` message's `named`: the user named the document
-    inside the editor). Tests: `an untitled tab takes a real name its editor reports and
-keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`).
+    inside the editor). A Design, Slides, Website & App or Video editor that opens a `.glad` file
+    does not report the name kept inside it, which can still be "Untitled design" after the first
+    save: the tab keeps its file's name, or the session's. A name given later, by the
+    assistant's `renameDocument` for example, is a real one, after a reload too. Tests:
+    `an untitled tab takes a real name its editor reports and
+keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`), `a design file keeps its tab
+named as the file, and a later rename in the editor reaches it`
+    (`packages/artboard/src/mount.test.ts`).
     The name is kept with the session.
     On disk (`platform.files.rename`):
     - a file with a handle is never renamed in place. `FileSystemFileHandle.move()` replaces a
@@ -2640,29 +2646,69 @@ worker's own lazy chunks in the offline copy`, `e2e/web/offline.spec.ts`).
       `apps/web/tests/editor-preload.test.ts`).
     - Every part a Save or a recovery copy loads is in the kind's offline list: a save whose
       part does not load is refused, and a browser keeps a failed `import()` failed for as
-      long as the page is open. Every kind that saves names the modules its save runs through
-      (`saveCode` in the `kindBuild` entry, with the parts those load for something else,
-      `notSaves`; empty when a save loads nothing), or the registry does not compile, and the
-      build fails on a part of theirs that the list leaves out. The page and each worker have
-      copies of their own, and each is asked for its own (`the build fails on a part of a
-kind's save that its offline copy leaves out`,
+      long as the page is open. One table, `apps/web/src/save-code.ts`, names for each kind the
+      formats it writes, the recovery copy and a text file's other encodings among them, and the
+      modules that write them (`starts`, on the page and in every worker that saves). The build
+      follows the code from there, through what those modules import and every part they load, to
+      the end, and fails on a part it reaches, or a file such a part imports, that the list leaves
+      out. The formats are the app's own (`savedFormats`: what a kind of `kindRegistry` opens and
+      writes back, its Open with formats, and its Save As types in `conversions.json`): the build
+      fails on one the table does not name, and on a named one the kind does not write. A format
+      whose writer is not kept is named with the reason and its save is refused without a line
+      (`online`: the office converter's, and M4A outside the installed app), as is one that is
+      only opened (`never`). A part no
+      save runs is an exception (`leaves`): one module, never a pattern, with its reason. A start
+      or an exception that is no longer in the build fails it. A kind that saves and is not in
+      the table does not compile. On the page the modules of the kind's opening are not followed,
+      as they load the parts of every other command. So the rule for the code: what a save loads,
+      a dialog of Save As too, it loads from a module the walk follows, never through another
+      module of the opening.
+      The build cannot tell when the code breaks this rule, nor see an `import()` of a name put
+      together at run time, so an E2E test goes through the same table: format by format it opens
+      a document, waits for the likely parts alone (for a format of `idle` for the on-use parts
+      too), cuts the line, edits, sees the recovery copy, saves with Save and with Save As and
+      reads the edit back; it fails on a script of the editor that is asked for after the edit
+      and is in neither the opening nor the save's list, even when it happens to be there (one that
+      ran earlier it does not see). The page and
+      each worker have copies of their own, and each is asked for its own (`the build fails on a
+part of a kind's save that its offline copy leaves out`, `the build also fails on a part that only a
+part of the save loads`, `every format a kind saves in, from the app's own lists, has a start or a
+reason`, `a new part, a new part of a part and a new package in the save of %s fail the build`,
       `a first offline save of %s finds the page's last steps, the document properties and the
 macros left out`, the same
-      file; E2E `a .pptx opens, presents and saves with a new picture for the first time
-offline`, `e2e/web/offline.spec.ts`).
+      file; E2E `<kind>: the first edit after the line is gone has a recovery copy and saves as
+<format>`, the usual format of each kind in `e2e/web/offline-saves.spec.ts`, the others in
+      `offline-saves.nightly.spec.ts`, as is `sheets: the question before a workbook is saved as
+<format> comes with the line gone`; `a .pptx opens, presents and saves with a new picture for
+the first time offline`, `e2e/web/offline.spec.ts`).
+    - An export's code need not be kept: without a line the export is refused with the reason and
+      the document stays as it was (E2E `an export whose code is not there is refused with the
+reason and keeps the document`, `e2e/web/offline-saves.spec.ts`).
     - Those files are the first of the opened editor's likely parts, so a document opened
       online gets its recovery copy and saves when the connection is lost before its first
-      edit; on a metered connection they come with the first edit (`what a save runs is
-fetched while idle, before the other likely parts`, the same file; E2E `an .xlsx edited for
-the first time offline has a recovery copy and saves`, `a .docx edited on a metered line has a
-recovery copy and saves once the line is gone`, `e2e/web/bad-networks.spec.ts`).
+      edit. The writer of a format few documents have (`idle` in the table: Markdown and HTML,
+      .gladdoc, AVIF, Code & Text's data formats) comes with the on-use parts instead, and on
+      a metered connection with the first recovery copy or save that needs it (`what a save runs is
+fetched while idle, before the other likely parts`, the same file; E2E `a .docx edited on a metered
+line has a recovery copy and saves once the line is gone`, `e2e/web/bad-networks.spec.ts`). Two
+      limits: a .docx saved with Embed fonts and a PDF text in a font of ours read a WOFF2 font,
+      which itself comes from the network, as does the code that reads it. On a metered
+      connection a Slides or Design save made offline does not embed fonts it has not embedded
+      before (font-embedding.md, 4; decision 2026-12-25).
     - A connection lost before they came refuses the save, and the next one asks again. On the
-      page, once an editor has mounted, an `import()` starts only when its files have been
+      page, an `import()` starts only when its files have been
       read: a browser keeps a failed one as failed until the page is loaded again, also under
       another address when a file it imports was the one missing (Chromium, Firefox and WebKit,
-      2026-12-24). The build puts this around Vite's own helper, so it holds for every lazy
+      2026-12-24). In the shell's page this holds from the first opening on, so Try again
+      works after a line that dropped while the first document opened; the files the opening
+      brought are not read again. In an editor's frame it holds once the editor has mounted, as
+      a frame that failed is loaded anew. The build puts this around Vite's own helper, so it
+      holds for every lazy
       part (`apps/web/config/whole-imports.ts`; `a part whose %s does not arrive is not
-imported, and loads once the connection is back`, `apps/web/tests/whole-imports.test.ts`; E2E,
+imported, and loads once the connection is back`, `a file the opening's download brought is not
+read again`, `apps/web/tests/whole-imports.test.ts`; `a file that did not arrive for an opening is
+not counted as there, so its import asks again`, `apps/web/tests/prefetch.test.ts`; E2E `a flapping
+connection ends in the editor or in Try again, never an endless spinner`, and,
       for every editor of the registry that holds work, `a new <kind> document whose recovery
 copy lost the connection saves once it is back`). A
       worker that could not load a part is replaced once it has no other call (`a worker that
@@ -3054,7 +3100,9 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       (`folder-missing`, `errorFolderMissing`), never to be unreadable for its version. In the
       desktop app the native check tells it, and only of a path that was granted (`a granted file
 whose folder is gone says so`, `apps/desktop/native/core/src/grants.rs`; `a Save to a drive or
-folder that is gone says so`).
+folder that is gone says so`). A save to a disk without room says that the disk is
+      full (`disk-full`, `errorDiskFull`), never that browser storage is, which would send the user
+      to the wrong place (`a Save to a full disk says so, never that browser storage is full`).
     - A recovery copy carries the digest of the file its edits were made on (`OfficeFile.base`).
       A tab restored from it on any other file asks at its next Save. The digest is counted
       ahead, as the file opens (which a second pick needs anyway) and after each save, in a
@@ -3071,13 +3119,27 @@ unrecorded save of it wrote`, `save-model.test.ts`). An id is the file its tab h
       opens under an id of its own (`a file opened again from the picker before the Save As of its
 tab is recorded opens in a tab of its own`, also from Recent files). Where reading it would ask, the stored copy opens and the
       check above protects the file. So it does for a file that is gone or was emptied (a save
-      picker empties the file it is given): the copy may be the only one left. A network drive or
-      a cloud folder that does not answer is given 3 s, then the stored copy opens too. A file
+      picker empties the file it is given): the copy may be the only one left. So it does, too, for a
+      file whose length changes while it is read from Recent files, and for one whose reading fails.
+      In all these cases Save asks before it replaces a file that differs from the copy. A network
+      drive or a cloud folder that does not answer is given 3 s, then the stored copy opens too.
+      When the copy opens because the file could not be read (no answer, changed while it was read,
+      a failed reading, a file that is gone), one notice names the file and says so, and that the
+      file may be newer (`openedStoredCopy`; decision 2026-12-25): once per opening, and for the
+      tabs of the last session one with all the names, in the notice about restored work if there
+      is one. There is none where reading would ask for permission (every reload would say it), for
+      a file that was emptied (it was read), where a tab that is already open is only shown, or
+      where unsaved work comes back. It gives no time: the stored one is that of the last opening
+      or save, whichever came later. A file
       the person opens from Recent files is read as it comes, and the 3 s count from the last part
       that came (in the desktop app, parts of 1 MB), so a large one on a slow drive that does answer
       opens as it is on disk, however long it takes. After 1 s a notice says that it is opening, with
-      Cancel; other work goes on, and whoever has gone to another tab stays there when it opens. The last
-      session's files (and a package folder) have 3 s in all, as the tabs wait for them; they are
+      Cancel; other work goes on, and whoever has gone to another tab stays there when it opens. A
+      reading given up stores nothing and changes no handle, and a file whose handle was set
+      meanwhile (another opening of it, a save) is read again, never opened from the older copy. A
+      package folder is read the same way: each listing, size and part of a file has the 3 s, and
+      work on what was read does not count. The last
+      session's files have 3 s in all, as the tabs wait for them; they are
       read together, so several such files are waited for once. Only the read
       for the version Replace keeps has no limit. Opening a changed file that a tab already shows (a double
       click, a pick, Recent files) opens it again in that tab's place when the tab has no
@@ -3085,7 +3147,8 @@ tab is recorded opens in a tab of its own`, also from Recent files). Where readi
       look, the tab shows as it is (`a file opened again shows its tab when storage refuses the
 look for a change`).
     - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package
-folder changed on disk`, `on a slow drive, opened from Recent files`), `a slow recent file says
+folder changed on disk`, `on a slow drive, opened from Recent files`, `a package folder on a slow
+drive, opened from Recent files`, `tells a copy opened for a file that could not be read from any other`), `a slow recent file says
 that it is opening, and can be given up or left to open` (`apps/web/tests/recent-open.test.ts`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
 file changed on disk answers Replace, Save As or nothing`
       (`apps/web/tests/components/dialog-frame.test.ts`), `e2e/web/disk-changes.spec.ts`.
@@ -3221,7 +3284,12 @@ as it was before`; one restored with later edits knows its file by the digest on
       picture whose host closed, a derived document an editor opens, such as Docs' New Window or
       a design's generated page) have `own` none plus `seed` (the file they started from, for the
       dialog's folder and name and the Save as type preselection), so their first Save asks where
-      and is an adopt; a rename never changes this. An import report and a newer file keep their
+      and is an adopt; a rename never changes this. A duplicate also keeps its document's
+      `saveAsFirst`: one of an .odt that lost something as it opened may be saved over that .odt by
+      hand, so its first Save warns as the original's does (`a duplicate of an .odt that lost
+something warns on its first Save, as the original does`), also after the document was saved under
+      another name, which still lacks it (`a duplicate of an .odt that lost something warns after
+its Save As under another name too`; until the app is reloaded). An import report and a newer file keep their
       file as `own` with `saveAsFirst` instead (the session keeps it across a reload), because features that act on the document's file
       (Inspect document, versions and Restore, Remove from list) must work for these tabs.
     - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
@@ -3237,7 +3305,13 @@ as it was before`; one restored with later edits knows its file by the digest on
       after an edit. The session is stored with each recovery copy, not a moment later: a
       never-saved tab has no file to compare its copy with, and the page may be going (`a linked
 tab typed in as the page goes comes back unsaved, so closing it asks`,
-      `save-model.test.ts`). A recovery copy may be in another format than the tab's own file (an
+      `save-model.test.ts`). It also says which tabs had edits (`edited`): one of them that comes
+      back without a recovery copy shows its file as it was before them, so the notice names it as
+      opened without its latest changes, never as restored, at each start until it is saved (`a
+tab whose recovery copy is gone is said to be without its changes, also after the next start`,
+      `disk-changes.test.ts`). A version opened from the history and a tab tried again count too.
+      A document in no file yet that nobody edited is its stored file and
+      counts as restored. A recovery copy may be in another format than the tab's own file (an
       `.xls` file's `.xlsx`): the editor opened
       that format, so a plain Save of such a tab names the own file's format to the editor,
       marked `ownFormat`, as nobody chose it (so does a Save of a tab that was not restored, once
@@ -3403,7 +3477,14 @@ shows the macros caution after its own`). The chosen format travels in the captu
   file the tab's own, without reopening, even from an opened file (audio.md, Project file);
   every flat or lossy format (WAV, FLAC, MP3, M4A, Ogg) still writes a copy. Acceptance:
   `an Audio Save As in its own project format takes the written project as the tab’s own
-without reopening`.
+without reopening`. **A document its own format no longer holds** (2026-12-24): once more than
+  one track of an Audio tab holds sound, every sound file is only their mix, so the editor marks
+  the sound formats `export` (`EditorContext.onSaveFormats` tells the shell). `tab-format.ts`
+  then answers the project for Save, Save As, Duplicate and an outside tool alike: Save asks
+  where, on the project first; a sound file is a copy, the tab stays unsaved and closing asks.
+  Acceptance: `Save of a sound with more than one track asks for the project first, and a sound
+file leaves the tab unsaved`, `Duplicate and an outside tool take a sound with more than one
+track as its project`.
   Acceptance: `an Image, Audio or Music Save As in another format writes a copy and the
 tab keeps its document`, `an Image, Audio or Music Save As in another format writes its
 copy under a new id, so the tab's next Save writes its own file`, `a never-saved picture's
@@ -3561,6 +3642,14 @@ removes that copy`.
     them (each only if no window rewrote it since, and none that another window edits). Dismissing the notice keeps them for
     the next start. Test: `recovery copies no tab claims are offered in one notice,
 to restore or discard`.
+  - A stored record the browser cannot read hides no other. At the start such a recovery copy is
+    left out of that notice, stays in storage and is named in the console; a tab with an
+    unreadable copy or file is named as not reopened, and the tabs after it come back; a copy whose
+    file cannot be read is offered as a document without one. Clear all data and a backup, which
+    must know every copy, still fail (`autosave.list()` without a callback). Tests: `a stored
+record the browser cannot read hides no other recovery copy and stays in storage`, `the list of
+recovery copies passes over the ones it cannot read only for who asks`
+    (`packages/platform/tests/storage.test.ts`).
   - Opening a file that has a recovery copy asks, with Restore, Discard and Cancel. Only
     **Discard** removes the copy (unless another window replaced it meanwhile, or edits the
     file: the copy is then that window's) and opens the saved file, also after a reload. Cancel, × and Escape open nothing, as edits made in the
@@ -3961,6 +4050,9 @@ Undo would take back something else` (`actions.test.ts`).
   whose browser copy failed shows that reason the same way. Tests:
   `a wrong extension rejects with a stable code and the extension to use`,
   `platform errors are shown in the shell language` (`apps/web/tests/error-message.test.ts`).
+  A save or a recovery copy that could not load a part of the app says that files could not be
+  downloaded and to check the connection, never the browser's own words with a file's address
+  (`a save that lost the connection asks to check it`, there too).
 
 ## Settings
 
@@ -5583,7 +5675,11 @@ to no ribbon tab, so it shows whatever tab is open, and no editor restyles it:
   as it mounts (`EditorContext.unsaved`), and Save agrees with Ctrl/⌘+S (tests:
   `an in-page editor hears that its file exists nowhere yet`,
   `apps/web/tests/workspace-busy.test.ts`; Music: `a never-saved library copy enables
-quick access Save`, `apps/music/tests/mount.test.ts`). Disabled buttons take the shared disabled
+quick access Save`, `apps/music/tests/mount.test.ts`; Design and Slides, whose bar also says
+  "Unsaved changes" then: `a design the shell counts as unsaved opens with Save on, until it is
+saved`, `packages/artboard/src/mount.test.ts`; Audio, Code & Text, 3D and Image, with one shared
+  shape, `tools/testing/save-when-unsaved.mjs`: `Save is on for a document the shell counts as
+unsaved, as one restored after a reload`). Disabled buttons take the shared disabled
   look (Disabled controls, above); enabled ones show the pointer;
 - the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
   shell to save (as File › Save does), Undo and Redo step the editor's own history;

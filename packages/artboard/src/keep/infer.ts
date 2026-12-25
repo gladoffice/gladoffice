@@ -213,9 +213,11 @@ function linked(el: CanvasElement): CanvasElement {
   const group = { ...el, children: el.children.map(linked) }
   if (!el.link || isSample(el)) return group
   const { link, ...own } = JSON.parse(JSON.stringify(group)) as GroupElement
-  const holds = placedElements(own.children)
+  const parts = placedElements(own.children)
     .map((p) => p.el)
-    .filter((c) => !/^(group|shape|line|form)$/.test(c.type) && (c.role || !isSample(c)))
+    .filter((c) => c.type !== 'group' && (c.role || !isSample(c)))
+  const words = parts.filter((c) => !/^(shape|line|form)$/.test(c.type))
+  const holds = words.length ? words : parts
   const free = holds.filter((c) => !c.link)
   if (!free.length) free.push(...holds.filter((c) => isSample(c) || 'page' in c.link!).slice(0, 1))
   for (const c of free) c.link = link

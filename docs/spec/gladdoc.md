@@ -98,7 +98,8 @@ a file field`), the raw
     them back (a previous save's styles carry over). A `.gladdoc` save never owns
     `workbook.json`, nor a `.gladsheet` save `document.json`. Without a manifest its reader
     reads (a `workbook.json` of `{}`, another package's mimetype) nothing is owned and nothing
-    is removed (`without a previous manifest nothing is removed`, `a workbook.json its reader
+    is removed; a manifest that cannot be read at all fails the open or the save instead
+    (`without a previous manifest nothing is removed`, `a workbook.json its reader
 refuses owns nothing: the save is refused, nothing removed`). Every entry the encoder writes
     is owned by its manifest (`owns every entry the encoder writes`, both codecs, every repo
     sample). A file the manifest does not make its own is never removed (`a file the previous
