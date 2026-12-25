@@ -26,7 +26,7 @@ import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
 import { fitsText, same } from './save-compare'
-import { boxesOf, hasEquation } from './save-in-place'
+import { boxesOf, hasEquation, keepXml } from './save-in-place'
 import type { PptxBase } from './save-slides'
 import { ownIds } from './shape-ids'
 
@@ -385,6 +385,19 @@ export async function patchGroup(
     for (const id of ids) slide().bodySuffix = canonicalMediaTargetXml(slide().bodySuffix, id)
     pruneTimingForSpids(slide(), ids)
   }
+  /** what changed of a child but its frame, written into its XML in the group; false when it has
+   * to be written again */
+  const keepChild = async (pieces: number[], c: CanvasElement, w: CanvasElement) => {
+    const grp = group()
+    const child = grp.children.find((e) => pieces.length === 1 && e.nvId === String(pieces[0]))
+    const xml = groupChildSlices(grp.anchor.originalXml).find((s) => s.nvId === child?.nvId)?.xml
+    const on = { opened, index, load, pages: doc.pages.map((p) => p.id) }
+    const kept = child && xml && (await keepXml(on, xml, c, w))
+    if (!kept || !patchGroupChildXml(grp, child, () => kept)) return false
+    slide().structureDirty = true
+    cleanupSupersededSlideResources(opened, slide(), xml, patchSlideXml(slide()))
+    return true
+  }
   /** a child written as on a slide the size of the group's box, moved into its child space */
   const write = async (c: CanvasElement): Promise<{ xml: string; spids: number[] } | null> => {
     // an object shown without a picture cannot be written again (a new empty frame, or
@@ -443,6 +456,10 @@ export async function patchGroup(
     if (pieces.length) ids[c.id] = pieces
     // a nested group's children keep their shape ids unless it is written again (below)
     if (w) keepNested(c, true)
+    if (w && changed.has(c) && (await keepChild(pieces, c, w))) {
+      changed.delete(c)
+      if (!same([c.animation, c.animations], [w.animation, w.animations])) rewritten = true
+    }
     if (w && !changed.has(c)) {
       const grp = group()
       const child =

@@ -310,16 +310,15 @@ describe('a changed group saved onto the original pptx', () => {
       '<a:off x="914400" y="1828800"/><a:ext cx="10972800" cy="4114800"/>' +
         '<a:chOff x="0" y="0"/><a:chExt cx="14630400" cy="5486400"/>',
     )
-    // the text is larger: only it is written again, in the group's child space
-    expect(after.has('12')).toBe(false)
-    const text = [...after.values()].find((xml) => xml.includes('Caption'))!
+    // the text is larger, in the shape it has
+    const text = after.get('12')!
     expect(text).toContain('<a:off x="0" y="3657600"/>')
     expect(text).toContain('sz="3000"')
     expect(media(saved.bytes)).toEqual(media(original))
     if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
   })
 
-  it('changing one child of a group keeps the others, only that child is written again', async () => {
+  it('changing one child of a group keeps the others, only that child changes', async () => {
     const original = groupDeck()
     const { doc, base, group } = await open(original)
     setText(caption(group), 'Revenue by region')
@@ -330,10 +329,7 @@ describe('a changed group saved onto the original pptx', () => {
     const after = childrenOf(slide)
     for (const id of OBJECTS) expect(after.get(id), id).toBe(before.get(id))
     expect(slide).toContain(`<p:grpSpPr>${GROUP}</p:grpSpPr>`)
-    const text = [...after.values()].find((xml) => xml.includes('Revenue by region'))!
-    expect(text).toContain('<a:off x="0" y="3657600"/>')
-    expect(text).toContain('cx="3657600"')
-    expect(after.has('12')).toBe(false)
+    expect(after.get('12')).toBe(before.get('12')!.replace('Caption', 'Revenue by region'))
     expect(media(saved.bytes)).toEqual(media(original))
     if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
   })
@@ -514,9 +510,8 @@ describe('a changed group saved onto the original pptx', () => {
     for (const id of [...OBJECTS, '12']) expect(after.get(id), id).toBe(before.get(id))
     expect(slide).toContain(`<p:grpSpPr>${GROUP}</p:grpSpPr>`)
     // the rectangle takes the opacity in its fill, as Export writes it
-    expect(after.has('13')).toBe(false)
-    const rect = [...after.values()].find((xml) => /2E75B6/i.test(xml))
-    expect(rect).toMatch(/<a:alpha val="50\d{3}"\/>/)
+    expect(after.get('13')).toMatch(/2E75B6/i)
+    expect(after.get('13')).toMatch(/<a:alpha val="50\d{3}"\/>/)
     expect(media(saved.bytes)).toEqual(media(original))
     await valid(saved.bytes)
   })
@@ -685,7 +680,7 @@ describe('a changed group saved onto the original pptx', () => {
     }
     const before = nestedOf(original)
 
-    // a new colour on a rectangle in the nested group: only that rectangle is written again
+    // a new colour on a rectangle in the nested group: only that rectangle changes
     const { doc, base, group } = await open(original)
     const inner = group.children.find((c) => c.type === 'group') as GroupElement
     const red = inner.children.find((c) => c.type === 'shape' && c.fill === '#c00000')
@@ -699,10 +694,7 @@ describe('a changed group saved onto the original pptx', () => {
     expect(head(after.inner)).toBe(head(before.inner))
     for (const id of ['23', '24'])
       expect(after.children.get(id), `shape ${id}`).toBe(before.children.get(id))
-    expect(after.children.has('22')).toBe(false)
-    const written = [...after.children.values()].find((xml) => xml.includes('FFC000'))!
-    // in the nested group's child space, where the rectangle was
-    expect(written).toMatch(/<a:off x="603515\d" y="196482\d"\/>/)
+    expect(after.children.get('22')).toBe(before.children.get('22')!.replace('C00000', 'FFC000'))
     expect(groupChildSlices(after.group).find((s) => s.nvId === '25')?.xml).toBe(
       groupChildSlices(before.group).find((s) => s.nvId === '25')?.xml,
     )
@@ -715,10 +707,9 @@ describe('a changed group saved onto the original pptx', () => {
     expect(blue?.type).toBe('shape')
     if (blue?.type === 'shape') blue.fill = '#00b050'
     const again = nestedOf((await savePptxOnto(doc, next)).bytes)
-    expect(again.children.get('24')).toBe(before.children.get('24'))
-    expect([...again.children.values()].some((xml) => xml.includes('FFC000'))).toBe(true)
-    expect([...again.children.values()].some((xml) => xml.includes('00B050'))).toBe(true)
-    expect(again.children.has('23')).toBe(false)
+    for (const id of ['22', '24'])
+      expect(again.children.get(id), `shape ${id}`).toBe(after.children.get(id))
+    expect(again.children.get('23')).toBe(before.children.get('23')!.replace('0070C0', '00B050'))
   })
 
   it('a group written in one save keeps its own animation on every shape in the next', async () => {

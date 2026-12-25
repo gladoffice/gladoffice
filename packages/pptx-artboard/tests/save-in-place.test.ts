@@ -330,4 +330,16 @@ describe('one small edit of a shape changes only that in the file', () => {
         .replace('cx="7315200"', 'cx="7378700"'),
     )
   })
+
+  it('a shape in a group typed into, filled and moved keeps the rest', async () => {
+    const slide = await saved(GROUP, (el) => {
+      const inner = (el as { children: CanvasElement[] }).children[0]!
+      type(inner, 'Plan', 'Plans')
+      inner.x += 10
+    })
+    expect(slide).toContain(
+      TEXT_IN_SHAPE.replace('Plan ', 'Plans ').replace('x="914400"', 'x="977900"'),
+    )
+    expect(slide).toContain(TIMING)
+  })
 })
