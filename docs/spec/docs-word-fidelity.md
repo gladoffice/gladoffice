@@ -306,6 +306,10 @@ document through its editor, which puts the selection back with it`
 - **Place.** Footnotes sit inside the text area, at its bottom: the separator row and the
   entries end at the bottom margin line, on every page, the document's last page included.
   The separator is Word's: a black rule 2 in long (clamped to the column).
+  On the canvas the page breaks where the sheet does: the room kept for a paragraph's notes is no
+  part of the paragraph when the block at a page end is looked up. Acceptance:
+  `does not take the room kept for the footnotes of a block for the block`.
+  Vertical text: docs-vertical-text.md, Footnotes.
 - **Which notes.** A page carries the footnotes whose marks stand on it now, with the numbers
   the marks show: a note inserted, moved or deleted since the file was read counts at once, on
   the canvas, in Print Preview and in the PDF. The endnotes, and the notes at the last page's
