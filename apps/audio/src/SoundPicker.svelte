@@ -4,6 +4,7 @@
   import { Play } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { plainClick } from '@gladoffice/ui/plain-click'
+  import { menuAt } from '@gladoffice/ui/menu-position'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { SFX, type SfxId } from '@gladoffice/music-core/sfx-ids'
   import { soundLabelsIn } from '@gladoffice/artboard/sound/label-names'
@@ -72,6 +73,13 @@
     ),
   )
 
+  /** under its button, kept in the window (shell.md, Menus stay in the window) */
+  function belowButton(node: HTMLElement) {
+    const box = node.parentElement!.getBoundingClientRect()
+    const rtl = getComputedStyle(node).direction === 'rtl'
+    return menuAt({ x: rtl ? box.right : box.left, y: box.bottom }, { rtl })(node)
+  }
+
   function keydown(event: KeyboardEvent) {
     if (event.key !== 'Escape') return
     event.preventDefault()
@@ -104,6 +112,7 @@
   aria-label={c.t('soundEffects')}
   tabindex="-1"
   bind:this={root}
+  {@attach belowButton}
   onkeydown={keydown}
 >
   <ul class="au-sounds">
@@ -138,9 +147,6 @@
 
 <style>
   .au-pop {
-    position: absolute;
-    top: 100%;
-    left: 0;
     z-index: 5;
     display: flex;
     flex-direction: column;

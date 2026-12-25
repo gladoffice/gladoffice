@@ -138,6 +138,19 @@ test('one track fills the height, the ruler seeks, Zoom to fit, and Save As MP3 
   expect(kbps[bytes[info + 2]! >> 4]).toBe(128)
 })
 
+test('audio: the Sound effects popover stays in the window on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.locator('.create-card.audio').click()
+  const root = await audioEditor(page)
+  await root.getByRole('button', { name: 'Sound effects', exact: true }).click()
+  const pop = root.getByRole('dialog', { name: 'Sound effects' })
+  await expect(pop.locator('[data-sfx]')).toHaveCount(SFX.length)
+  const box = (await pop.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
+})
+
 // docs/spec/audio.md, Editor: one row that folds its trailing groups into More
 test('audio: the toolbar stays one row and folds into More on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
