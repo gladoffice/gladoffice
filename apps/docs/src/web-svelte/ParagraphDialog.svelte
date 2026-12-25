@@ -107,7 +107,7 @@
   {onClose}
   returnFocus={returnFocus ?? session.target.view.dom}
 >
-  <div class="dlg-tabs" role="tablist" {@attach tabList}>
+  <div class="dlg-tabs" role="tablist" aria-label={t('appParagraph')} {@attach tabList}>
     {#each ['indents', 'breaks'] as kind}
       <button
         type="button"

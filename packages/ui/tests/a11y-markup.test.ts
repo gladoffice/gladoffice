@@ -55,6 +55,8 @@ const EXCEPT = {
   chosen: /\/(?:ElementsPanel|EffectsPopover|QuickSignDialog)\.svelte/,
   // the open documents' tabs have arrow keys of their own (Header.svelte)
   tabs: /\/TopBar\.svelte/,
+  // the PDF editor's ribbon (TODO.md, Accessibility)
+  names: /^apps\/pdf\//,
   // the PDF editor's dialogs (TODO.md, Accessibility)
   errors: /^apps\/pdf\//,
 }
@@ -78,13 +80,16 @@ it('a button drawn as the chosen one says that it is', () => {
   expect(silent.map(place).filter((at) => !EXCEPT.chosen.test(at))).toEqual([])
 })
 
-it('every tab list moves with the arrow keys', () => {
-  const still = elements.filter(
-    (found) =>
-      attribute(found, found.element, 'role') === 'tablist' &&
-      !/\{@attach tabList\}|\btabListKeydown\(/.test(found.source),
+it('every tab list has a name and moves with the arrow keys', () => {
+  const lists = elements.filter((found) => attribute(found, found.element, 'role') === 'tablist')
+  const still = lists.filter(
+    ({ source, element }) =>
+      // its own attachment or key handler, or its tabs'
+      !/\{@attach tabList\}|\bonkeydown\b/.test(source.slice(element.start, element.end)),
   )
   expect(still.map(place).filter((at) => !EXCEPT.tabs.test(at))).toEqual([])
+  const nameless = lists.filter((found) => !has(found, 'aria-label', 'aria-labelledby'))
+  expect(nameless.map(place).filter((at) => !EXCEPT.names.test(at))).toEqual([])
 })
 
 it('an error message is announced, or has an id for its field to name it by', () => {

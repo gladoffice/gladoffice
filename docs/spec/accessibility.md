@@ -108,6 +108,10 @@ button gives it back`, `apps/sheets/tests/keyboard-focus.test.ts`).
   Only the keyboard's focus is handed on: after a mouse press a later Space must run nothing, and
   Enter or Space still held never presses the control that was handed the focus (`a key still held
 does not press the control that was handed the focus`, `packages/ui/tests/keep-focus.test.ts`).
+  A field that a dialog turns off while it works waits on the dialog itself, not on Cancel, and
+  what is turned on again gets the focus back unless the user has gone on since; Close is never
+  handed the focus; an editor whose frame has lost the focus takes nothing back from the shell
+  (the same test file).
   Every dialog of the shared modal contract does it (`keeps the focus of a control its own press
 turns off, until it closes`, `packages/ui/tests/modal.test.ts`), and so do SVG Vector's Export, the
   Remove background and Upscale dialogs, Settings, the update question and Music's popovers, of
@@ -149,7 +153,7 @@ footer while a video is made and after Cancel`
   (shell.md, Menus); a tab list moves with Right and Left (mirrored right to left, wrapping),
   Home and End, and Enter or Space picks the tab; only the picked tab is in the Tab order
   (`{@attach tabList}` does it all, `tabListKeydown` the keys alone, `@gladoffice/ui/tab-keys`):
-  every ribbon, panel and dialog with tabs (`every tab list moves with the arrow keys`,
+  every ribbon, panel and dialog with tabs (`every tab list has a name and moves with the arrow keys`,
   `packages/ui/tests/a11y-markup.test.ts`; `tabList gives a tab list the arrow keys and one Tab
 stop, the picked tab`, `packages/ui/tests/tab-keys.test.ts`). In the Slide Sorter Space chooses the
   slide, with Shift and Ctrl as a click does, and Enter opens it. A toolbar keeps plain Tab between its controls (an editor's

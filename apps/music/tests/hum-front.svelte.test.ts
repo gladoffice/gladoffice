@@ -157,7 +157,8 @@ it('Record melody takes the keyboard focus, keeps it when Stop goes away and giv
   flushSync()
   await new Promise((resolve) => setTimeout(resolve))
   expect(document.querySelector('.music-hum-stop')).toBeNull()
-  expect(popover.contains(document.activeElement)).toBe(true)
+  // not Close: a second Enter would drop the take
+  expect(document.activeElement).toBe(popover)
   unmount(app)
   expect(document.activeElement).toBe(opener)
 })
