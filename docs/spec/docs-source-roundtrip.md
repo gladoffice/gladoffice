@@ -352,6 +352,7 @@ engine.
   changed (a row inserted, deleted or moved) writes the rows the edit did not touch
   exactly as they were read; only the new or changed rows are generated.
   - `insertTableRow leaves the existing rows as written`
+  - `a row added to a table leaves a row with a picture, a text box and a chart as written` (`apps/docs/tests/cell-delete-save.test.ts`)
 - **What is deleted from a table cell is gone from the file** (2026-12-25): a nested table, by
   itself or beside others, a floating picture, a horizontal rule and a text box, a nested table
   with the content control that held nothing else. The rest of the cell and its row keep their

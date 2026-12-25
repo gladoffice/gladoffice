@@ -155,6 +155,13 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[] {
   })
 }
 
+/** the attributes that say something, in one order: a node as read names neither every one the
+ *  schema has nor in its order, the editor's does */
+const setAttrs = (node: PmNode) =>
+  Object.entries(node.attrs ?? {})
+    .filter(([, value]) => value != null && value !== false)
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+
 /**
  * One signature per row, from the same parts as the table's structure and formatting
  * signatures plus the cells' text and the attributes of what they hold besides text. A
@@ -176,9 +183,9 @@ export function tableRowSignatures(table: PmNode): string[] {
                 paragraphText(block),
                 (block.content ?? [])
                   .filter((inline) => inline.type !== 'text')
-                  .map((inline) => [inline.type, inline.attrs ?? null]),
+                  .map((inline) => [inline.type, setAttrs(inline)]),
               ]
-            : [block.type, block.attrs ?? null],
+            : [block.type, setAttrs(block)],
         ),
       ),
     ]),

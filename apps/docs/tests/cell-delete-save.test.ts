@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // What is deleted from a table cell is gone from the saved file (docs-source-roundtrip.md,
 // Writer hygiene).
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { Editor } from '@tiptap/core'
+import { addRowAfter } from '@tiptap/pm/tables'
 import { parseDocx, saveDocx, type TableModel } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
@@ -46,7 +50,18 @@ const NEIGHBOUR = p(run('Other') + box('Beside'))
 
 async function open(cell: string) {
   const bodyXml = table(cell, NEIGHBOUR) + p(run('End'))
-  const parsed = await parseDocx(await buildDocx({ bodyXml, withImage: true }))
+  const file = await edit(await buildDocx({ bodyXml, withImage: true }))
+  const save = async () => {
+    const saved = await file.save()
+    // the cell beside it keeps its bytes
+    expect(saved.xml).toContain(`<w:tc>${NEIGHBOUR}</w:tc>`)
+    return saved
+  }
+  return { ...file, save }
+}
+
+async function edit(bytes: Uint8Array) {
+  const parsed = await parseDocx(bytes)
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
@@ -59,18 +74,21 @@ async function open(cell: string) {
     return found
   }
   const drop = (pos: number) => editor.view.dispatch(editor.state.tr.delete(pos, pos + 1))
+  const addRow = () => {
+    editor.commands.setTextSelection(at('docParagraph')[0]! + 1)
+    addRowAfter(editor.state, editor.view.dispatch)
+  }
   const save = async () => {
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
     const zip = await JSZip.loadAsync(await saveDocx(parsed, plan.saveBlocks))
     const xml = await zip.file('word/document.xml')!.async('string')
-    // the cell beside it keeps its bytes
-    expect(xml).toContain(`<w:tc>${NEIGHBOUR}</w:tc>`)
     return {
+      xml,
       cell: xml.slice(xml.indexOf('<w:body>'), xml.indexOf(`<w:tc>${NEIGHBOUR}`)),
       files: Object.keys(zip.files),
     }
   }
-  return { editor, at, drop, save }
+  return { editor, at, drop, addRow, save }
 }
 const inner = (text: string) => table(p(run(text)))
 
@@ -177,3 +195,30 @@ it('nothing is cut where the tables of the file are not those shown', async () =
   drop(at('docNestedTable')[0]!)
   expect((await save()).cell).toContain(cell)
 })
+
+it('a row added to a table leaves a row with a picture, a text box and a chart as written', async () => {
+  const cell = p(run('Words') + PICTURE) + p(CHART(inLine)) + p(run('More') + box('Boxed'))
+  const { addRow, save } = await open(cell)
+  addRow()
+  expect((await save()).xml).toContain(`<w:tr><w:tc>${cell}</w:tc><w:tc>${NEIGHBOUR}</w:tc></w:tr>`)
+})
+
+// a file of the local corpus, which git does not hold
+const git = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'])
+const REAL = join(
+  dirname(dirname(git.toString().trim())),
+  'fixtures-local/office-corpus/docx/2c85bb1477d3-textframe-in-shape.docx',
+)
+it.skipIf(!existsSync(REAL))(
+  'a row added to a table of a real file loses no text box',
+  async () => {
+    const bytes = new Uint8Array(readFileSync(REAL))
+    const boxes = (xml: string) => xml.split('<wps:wsp').length
+    const read = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+    const { at, addRow, save } = await edit(bytes)
+    const rows = at('docTableRow').length
+    addRow()
+    expect(at('docTableRow')).toHaveLength(rows + 1)
+    expect(boxes((await save()).xml)).toBe(boxes(read))
+  },
+)
