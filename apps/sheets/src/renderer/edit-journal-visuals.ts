@@ -11,7 +11,6 @@ import {
 } from '../shared/desktop-api'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 import { type EditJournal, isSheetRemoved } from './edit-journal'
-import { lastOperation } from './edit-journal-moves'
 
 export function recordChartEdit(
   journal: EditJournal,
@@ -124,10 +123,8 @@ export interface SparklineAddEntry {
   readonly sheetId: string
   readonly type: 'line' | 'column' | 'stacked'
   readonly color?: string | undefined
-  /// As they were when it was added; sparklinesNow has them where the moves since took them.
+  /// Where they stand now: every move takes them along (edit-journal-moves.ts).
   readonly cells: readonly SparklineCell[]
-  /// The last operation before it was first added: its Redo comes back below the later ones.
-  since?: number
 }
 export interface SparklineCell {
   readonly cell: string
@@ -135,7 +132,6 @@ export interface SparklineCell {
 }
 
 export function recordSparklineAdd(journal: EditJournal, entry: SparklineAddEntry): void {
-  entry.since ??= lastOperation()
   journal.sparklineAdds.push(entry)
 }
 

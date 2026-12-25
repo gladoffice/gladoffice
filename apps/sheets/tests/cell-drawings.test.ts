@@ -82,6 +82,112 @@ it('an added sparkline is saved where the later moves took its cell, also after 
   expect(added()).toEqual(["E5 'Data'!$B$5:$D$5"])
 })
 
+const cut = (from: ReturnType<typeof at>, to: ReturnType<typeof at>, target = 'data') =>
+  command('sheet.command.move-range', {
+    fromRange: from,
+    toRange: to,
+    fromSubUnitId: 'data',
+    toSubUnitId: target,
+  })
+const addAt = async (cells: string) => {
+  f.sheet().getRange(cells).activate()
+  await f.run('sparkline:line')
+}
+const chartAt = () =>
+  f.state.editJournal.visualAdds.map(({ anchor, chart }) => [
+    anchor.fromRow,
+    anchor.fromColumn,
+    chart?.series.map(({ valuesRef }) => valuesRef),
+  ])
+
+it.each<[string, () => unknown, string]>([
+  ['an inserted row', () => f.sheet().insertRowsBefore(0, 1), "E7 'Data'!$B$7:$D$7"],
+  ['a deleted row', () => f.sheet().deleteRows(0, 1), "E5 'Data'!$B$5:$D$5"],
+  ['an inserted column', () => f.sheet().insertColumnsBefore(0, 1), "F6 'Data'!$C$6:$E$6"],
+  ['a deleted column', () => f.sheet().deleteColumns(0, 1), "D6 'Data'!$A$6:$C$6"],
+  ['its own deleted row', () => f.sheet().deleteRows(5, 1), ''],
+  ['a cut', () => cut(at(5, 1, 5, 4), at(8, 1, 8, 4)), "E9 'Data'!$B$9:$D$9"],
+])(
+  'an added sparkline and %s, in either order, come back through Undo and Redo',
+  async (_, move, moved) => {
+    const drawn = () => [added(), chartAt()]
+    const both = async (first: () => unknown, second: () => unknown) => {
+      const states = [drawn()]
+      for (const step of [first, second]) {
+        await step()
+        await settle()
+        states.push(drawn())
+      }
+      for (let round = 0; round < 2; round += 1) {
+        await undo()
+        expect(drawn()).toEqual(states[1])
+        await undo()
+        expect(drawn()).toEqual(states[0])
+        await redo()
+        expect(drawn()).toEqual(states[1])
+        await redo()
+        expect(drawn()).toEqual(states[2])
+      }
+      await undo()
+      await undo()
+    }
+    const add = () => addAt('B6:D6')
+    await both(add, async () => {
+      await move()
+      await settle()
+      expect(added()).toEqual(moved ? [moved] : [])
+    })
+    await both(move, async () => {
+      await add()
+      expect(added()).toEqual(["E6 'Data'!$B$6:$D$6"])
+    })
+    const chart = () =>
+      f.runOps([
+        {
+          op: 'add_chart',
+          sheetId: 'data',
+          chartType: 'line',
+          dataRange: 'B5:D6',
+          anchorCell: 'G6',
+        },
+      ] as never)
+    f.sheet()
+      .getRange('B5:D6')
+      .setValues([
+        ['x', 'y', 'z'],
+        [1, 2, 3],
+      ])
+    await chart()
+    expect(chartAt()).toHaveLength(1)
+    await undo()
+    await both(chart, move)
+    await both(move, chart)
+  },
+)
+
+it('an added sparkline follows the delete of a row inserted before it, and its Undo', async () => {
+  f.sheet().insertRowsBefore(0, 1)
+  await settle()
+  await addAt('B6:D6')
+  f.sheet().deleteRows(0, 1)
+  await settle()
+  expect(added()).toEqual(["E5 'Data'!$B$5:$D$5"])
+  await undo()
+  expect(added()).toEqual(["E6 'Data'!$B$6:$D$6"])
+})
+
+it('an added sparkline deleted with its row comes back after a rename and a copy of the sheet', async () => {
+  await addAt('B2:D3')
+  f.sheet().deleteRows(1, 1)
+  await settle()
+  expect(added()).toEqual(["E2 'Data'!$B$2:$D$2"])
+  f.sheet().setName('Two words')
+  await settle()
+  await command('sheet.command.copy-sheet')
+  for (let step = 0; step < 3; step += 1) await undo()
+  expect(added()).toEqual(["E2 'Data'!$B$2:$D$2", "E3 'Data'!$B$3:$D$3"])
+})
+
 it('a copied sheet shows the sparklines and cell pictures of its source, read from its own cells', async () => {
   f.sheet().getRange('B2:D2').activate()
   await f.run('sparkline:line')

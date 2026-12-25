@@ -20,7 +20,7 @@ import {
 } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { isSheetRemoved, resolveDuplicateSource, type StructuralJournalOp } from './edit-journal'
-import { operationsOf, timeOf } from './edit-journal-moves'
+import { operationsOf } from './edit-journal-moves'
 import type { SparklineCell } from './edit-journal-visuals'
 import type { LazyWorkbookState } from './univer-state'
 
@@ -150,7 +150,7 @@ export function validationsNow<
   )
 }
 
-const sparklineCellsAfter = (
+export const sparklineCellsAfter = (
   cells: readonly SparklineCell[],
   sheet: string,
   moves: readonly Move[],
@@ -177,15 +177,10 @@ export function fileSparklinesNow(state: LazyWorkbookState, sheetId: string) {
   }))
 }
 
-/** The sparklines added in this session, where the moves since have put them. */
-export function addedSparklinesNow(state: LazyWorkbookState) {
-  const { sparklineAdds } = state.editJournal
-  if (sparklineAdds.length === 0) return []
-  const moves = movesNow(state)
-  return sparklineAdds.flatMap(({ sheetId, type, color, cells, since = 0 }) => {
-    if (isSheetRemoved(state.editJournal, sheetId)) return []
-    const later = moves.flatMap(({ move, op }) => (op && timeOf(op) > since ? [move] : []))
-    const now = sparklineCellsAfter(cells, nameNow(state, sheetId), later)
-    return now.length === 0 ? [] : [{ sheetId, type, ...(color && { color }), cells: now }]
-  })
-}
+/** The sparklines added in this session that have cells left. */
+export const addedSparklinesNow = ({ editJournal }: LazyWorkbookState) =>
+  editJournal.sparklineAdds.flatMap(({ sheetId, type, color, cells }) =>
+    cells.length === 0 || isSheetRemoved(editJournal, sheetId)
+      ? []
+      : [{ sheetId, type, ...(color && { color }), cells: [...cells] }],
+  )
