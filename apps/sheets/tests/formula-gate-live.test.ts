@@ -100,6 +100,24 @@ describe('a formula that throws', () => {
   }, 60_000)
 })
 
+it('a formula over whole columns of a sheet is right after the sheet is renamed', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      P1: { f: 'SUMPRODUCT(SUMIF(Stock!A:A,L1:L9,Stock!B:B))', v: 15 },
+      L1: 'x',
+      L2: 'y',
+      L3: 'z',
+    }),
+  )
+  b.sheet('Stock').setName('Inventory')
+  await b.settle()
+  // the first cost was 5
+  await put(b, 'Inventory', 'B2', 50)
+  expect(b.sheet('Ledger').getRange('P1').getFormula()).toContain('Inventory!A:A')
+  expect(values(b, 'P1')).toEqual([60])
+  expect(cellXml(await b.save(), 'P1')).toContain('Inventory!A:A')
+}, 60_000)
+
 it('LET and LAMBDA are right at every step, from the file and typed', async () => {
   // the first cost is 5, then 50
   const forms: [formula: string, before: number, after: number][] = [
