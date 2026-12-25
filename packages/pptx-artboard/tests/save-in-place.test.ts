@@ -10,9 +10,11 @@ import { describe, expect, it } from 'vitest'
 import {
   routeConnectors,
   type CanvasElement,
+  type GroupElement,
   type Page,
   type TableElement,
   type TextElement,
+  type TextParagraph,
 } from '@gladoffice/artboard/model'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
@@ -147,6 +149,21 @@ describe('one small edit of a shape changes only that in the file', () => {
     expect(slide).toContain(TITLE.replace(' of many', ' of ten'))
   })
 
+  it('typing before and after two fields leaves both', async () => {
+    const field = (type: string, text: string) =>
+      `<a:fld id="{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}" type="${type}"><a:rPr lang="de-DE" altLang="en-US"/><a:t>${text}</a:t></a:fld>`
+    const [date, number] = [field('datetime1', '24.12.2026'), field('slidenum', '1')]
+    const box = (inner: string) =>
+      shape(
+        `<p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p>${inner}</a:p></p:txBody>`,
+      )
+    for (const between of ['', run(' of ')]) {
+      const text = between ? '24.12.2026 of 1' : '24.12.20261'
+      const slide = await saved(box(date + between + number), (el) => type(el, text, `a${text}1`))
+      expect(slide).toContain(box(run('a') + date + between + number + run('1')))
+    }
+  })
+
   it('text that shrinks further when it is typed takes the new scale', async () => {
     const slide = await saved(TITLE, (el) => {
       type(el, 'First', 'The very first')
@@ -208,6 +225,48 @@ describe('one small edit of a shape changes only that in the file', () => {
     expect(await saved(xml, (el) => type(el, 'Hello', 'Hello you'))).toContain(
       xml.replace('Hello', 'Hello you'),
     )
+  })
+
+  it('lines joined at a break, and a break or a line after one made a paragraph, leave the next paragraph', async () => {
+    const spaced = '<a:pPr><a:spcBef><a:spcPts val="1000"/></a:spcBef></a:pPr>'
+    const br = '<a:br><a:rPr lang="de-DE" altLang="en-US"/></a:br>'
+    const box = (...paragraphs: string[]) =>
+      shape(
+        `<p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/>${paragraphs.map((p) => `<a:p>${spaced}${p}</a:p>`).join('')}</p:txBody>`,
+      )
+    const xml = box(run('Hello') + br + run('office'), run('Next'))
+    /** the saved text of each paragraph, a break as | */
+    const lines = async (edit: (lines: TextParagraph[]) => TextParagraph[]) => {
+      const slide = await saved(xml, (el) => {
+        const text = (el as GroupElement).children.at(-1) as TextElement
+        text.paragraphs = edit(text.paragraphs!)
+      })
+      return [...slide.matchAll(/<a:p>.*?<\/a:p>/gs)].map(([p]) => {
+        expect(p).toContain(spaced)
+        return p.replace(/<a:br>/g, '|').replace(/<[^>]*>/g, '')
+      })
+    }
+    const said = (p: TextParagraph, text: string) => ({ ...p, runs: [{ ...p.runs[0]!, text }] })
+    expect(await lines((l) => l)).toEqual(['Hello|office', 'Next'])
+    expect(await lines(([a, b, c]) => [{ ...a!, runs: [...a!.runs, ...b!.runs] }, c!])).toEqual([
+      'Hellooffice',
+      'Next',
+    ])
+    expect(await lines(([a, b, c]) => [a!, { ...a!, runs: b!.runs }, c!])).toEqual([
+      'Hello',
+      'office',
+      'Next',
+    ])
+    expect(await lines(([a, b, c]) => [a!, said(b!, 'off'), said(b!, 'ice'), c!])).toEqual([
+      'Hello|off',
+      'ice',
+      'Next',
+    ])
+    expect(await lines(([a, b, c]) => [said(a!, 'Hel'), said(a!, 'lo'), b!, c!])).toEqual([
+      'Hel',
+      'lo|office',
+      'Next',
+    ])
   })
 
   it('typing at two places of a paragraph, or into an empty one, takes the looks there', async () => {

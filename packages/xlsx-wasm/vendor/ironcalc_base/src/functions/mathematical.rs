@@ -548,7 +548,23 @@ impl<'a> Model<'a> {
 
         let mut result = 0.0;
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            let value = self.evaluate_node_in_context(arg, cell);
+            // GladOffice: a text or logical value written in the formula counts, one in a cell does not
+            let is_written = matches!(
+                arg,
+                Node::StringKind(_)
+                    | Node::BooleanKind(_)
+                    | Node::OpConcatenateKind { .. }
+                    | Node::CompareKind { .. }
+            );
+            if is_written && matches!(value, CalcResult::String(_) | CalcResult::Boolean(_)) {
+                match self.cast_to_number(value, cell) {
+                    Ok(number) => result += number,
+                    Err(error) => return error,
+                }
+                continue;
+            }
+            match value {
                 CalcResult::Number(value) => result += value,
                 CalcResult::Range { left, right } => {
                     if left.sheet != right.sheet {

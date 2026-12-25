@@ -1787,9 +1787,11 @@
     "@univerjs/sheets-data-validation-ui@0.25.1": "patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch",
     "@univerjs/docs-ui@0.25.1": "patches/@univerjs%2Fdocs-ui@0.25.1.patch",
     "@univerjs/ui@0.25.1": "patches/@univerjs%2Fui@0.25.1.patch",
+    "numfmt@3.2.6": "patches/numfmt@3.2.6.patch",
     "rollup@4.62.2": "patches/rollup@4.62.2.patch",
-    "@univerjs/sheets-note-ui@0.25.1": "patches/@univerjs%2Fsheets-note-ui@0.25.1.patch",
+    "@univerjs/sheets-conditional-formatting-ui@0.25.1": "patches/@univerjs%2Fsheets-conditional-formatting-ui@0.25.1.patch",
     "@univerjs/sheets-ui@0.25.1": "patches/@univerjs%2Fsheets-ui@0.25.1.patch",
+    "@univerjs/sheets-note-ui@0.25.1": "patches/@univerjs%2Fsheets-note-ui@0.25.1.patch",
   },
   "overrides": {
     "@grpc/grpc-js": "1.14.6",

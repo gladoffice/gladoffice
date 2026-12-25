@@ -227,6 +227,17 @@ const recordedAt = new WeakMap<StructuralJournalOp, number>()
 let recorded = 0
 export const timeOf = (op: StructuralJournalOp): number => recordedAt.get(op) ?? 0
 
+/** Operations without a history item: no Undo takes them back. */
+const lasting = new WeakSet<StructuralJournalOp>()
+export const lasts = (op: StructuralJournalOp): boolean => lasting.has(op)
+export const asLasting = (op: StructuralJournalOp) => (lasting.add(op), op)
+export const lastOperation = (): number => recorded
+/** Marks what was recorded after `since` as lasting: the history dropped its batch. */
+export function keepOperations({ structuralOps }: EditJournal, since: number): void {
+  for (const ops of structuralOps.values())
+    for (const op of ops) if (timeOf(op) > since) asLasting(op)
+}
+
 /** Takes one operation out of the list, by identity. */
 export function removeStructuralOp(
   journal: EditJournal,

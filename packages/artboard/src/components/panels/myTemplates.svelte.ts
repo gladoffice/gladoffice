@@ -179,8 +179,8 @@ export async function saveAsTemplate(
   const resets: string[] = []
   const bytes = await writeGlad(docFromTemplate(template), undefined, { resets })
   await cached
-  const said = t('Saved as a template: {name}', { name: template.name })
-  toast([said, gladLossNotice(resets)].filter(Boolean).join('. '))
+  const saved = t('Saved as a template: {name}', { name: template.name })
+  toast([saved, gladLossNotice(resets)].filter(Boolean).join('. '))
   try {
     await config.saveExport(
       new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME }),

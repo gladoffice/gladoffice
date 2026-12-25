@@ -4,7 +4,10 @@ import { scaleTable } from './table'
 import {
   CHART_STYLE_RANGES,
   type ArtboardDocument,
+  type AutoLayout,
   type CanvasElement,
+  type Insets,
+  type LayoutChild,
   type LineElement,
   type Page,
   type TextElement,
@@ -53,8 +56,29 @@ function scaleParagraphs(of: Pick<TextElement, 'paragraphs'>, s: number) {
   }
 }
 
-/** Scale everything an element draws (type, text margins, strokes, radii, effects) by s. */
+/**
+ * The px of a layout: its gaps and padding, and a child's margins and limits. What the tablet and
+ * phone widths change stays: those widths do not grow with the design.
+ */
+function scaleLayout(of: { autoLayout?: AutoLayout }, layout: LayoutChild | undefined, s: number) {
+  if (s === 1) return
+  const sides = ({ t, r, b, l }: Insets) => ({ t: t * s, r: r * s, b: b * s, l: l * s })
+  if (of.autoLayout) {
+    const { gap, lineGap, padding } = of.autoLayout
+    of.autoLayout = { ...of.autoLayout, gap: gap * s, padding: sides(padding) }
+    if (lineGap !== undefined) of.autoLayout.lineGap = lineGap * s
+  }
+  if (!layout) return
+  for (const k of ['minWidth', 'maxWidth', 'minHeight'] as const)
+    if (layout[k] !== undefined) layout[k] *= s
+  if (layout.margin) layout.margin = sides(layout.margin)
+}
+
+/** Scale everything an element draws (type, text margins, strokes, radii, effects) and the px of
+ * its layout by s. */
 export function scaleInternals(el: CanvasElement, s: number) {
+  if (el.layout) el.layout = { ...el.layout }
+  scaleLayout(el.type === 'group' ? el : {}, el.layout, s)
   if ('glow' in el && el.glow) el.glow = { ...el.glow, size: el.glow.size * s }
   if ('softEdge' in el && el.softEdge) el.softEdge *= s
   if ('reflection' in el && el.reflection)
@@ -125,6 +149,7 @@ export function scaleInternals(el: CanvasElement, s: number) {
       }
       break
     case 'group':
+      if (el.honeycomb) el.honeycomb = { ...el.honeycomb, gap: el.honeycomb.gap * s }
       for (const child of el.children) {
         child.x *= s
         child.y *= s
@@ -194,6 +219,7 @@ export function resizePageContent(
   to: { width: number; height: number },
 ) {
   if (from.width === to.width && from.height === to.height) return
+  scaleLayout(page, undefined, Math.min(to.width / from.width, to.height / from.height))
   for (const el of page.elements) resizeElement(el, from, to)
 }
 
@@ -228,6 +254,7 @@ export function scaledWhole(doc: ArtboardDocument, s: number): ArtboardDocument 
     at.y *= s
   }
   const scale = (page: Page) => {
+    scaleLayout(page, undefined, s)
     // as the children of one group
     scaleInternals({ type: 'group', children: page.elements } as never, s)
     for (const comment of page.comments ?? []) place(comment)

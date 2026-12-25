@@ -1077,7 +1077,12 @@ picture, given %s, leaves none that is not shown`).
 
 - **Frame.** `a:xfrm` moves by the element's change, so what the file rounds otherwise stays. A
   line's goes from end to end, a connector's says its flips too; a line that is the diagonal of a
-  turned box keeps its slope (`a turned line made longer keeps its direction`). A text box that fits its text and
+  turned box keeps its slope (`a turned line made longer keeps its direction`). An upright or level
+  line does not show that the file flips it across itself: the flip it had is taken from the way it runs (`%s line with%s,
+turned or longer, opens where it was left`). In a group stretched unevenly the change is worked out on the
+  slide and taken back to the group's space; a child turned a quarter has its own width along the
+  group's height there, as when it is opened (`a line or shape with "%s" in a group stretched unevenly
+opens where it was left`). A text box that fits its text and
   was only moved keeps its height. Acceptance: `moving %s changes only its place`, `a wider text
 box, and a taller shape, get only a new size`, `a connector follows the shape moved, and keeps its
 style and glue`.
@@ -1094,12 +1099,15 @@ leaves the rest`, `a shape moved, typed into and filled before one save keeps th
   like the end of the one before it, as after Enter in PowerPoint. Letters next to each other with
   one run and one look are one run; a run whose letters did not change is not touched, and in a
   changed one only what looks otherwise is written. An equation, a field and a line break stay or go
-  as a whole; typing into an equation writes the box again. A line break the model shows as a new
-  line stays a break while the lines on both sides are as they were or alike (`a word typed before
-a line break leaves it, in a paragraph with space before it`).
+  as a whole, and what is typed beside a field is a run of its own; typing into an equation writes
+  the box again. A line break the model shows as a new
+  line stays a break while a line of its paragraph follows it and the lines on both sides are as they were or alike (`a word typed before
+a line break leaves it, in a paragraph with space before it`, `lines joined at a break, and a break or a
+line after one made a paragraph, leave the next paragraph`).
 
   Acceptance: `a word typed into a shape with text goes into
-its run`, `a word typed into a text with a line break and a field leaves both`, `a word made bold
+its run`, `a word typed into a text with a line break and a field leaves both`, `typing before and after two
+fields leaves both`, `a word made bold
 keeps its other formatting, and the other words theirs`, `text typed at the border of two runs
 goes on in the one before`, `a paragraph emptied and refilled keeps the formatting it had`, `Enter in a
 paragraph makes two of its own properties and runs`, `a paragraph added or removed leaves the
@@ -1125,10 +1133,18 @@ a table cell changes only that cell`, `a wider column and a filled cell leave th
 keeps the rest`).
 - Its shape id stays, so its animations, those of the other shapes and the glue of connectors do
   too, and an edit that is undone writes the bytes that were opened (`an edit that is undone saves
-the slide as it was opened`). A paragraph added to a list that builds by paragraph has no effect, and
-  only the effects on paragraphs past the new end go (`a paragraph added to a list that builds by
-paragraph leaves the timing as it was`, `a paragraph removed from a list that builds by paragraph takes
-only the effect no paragraph has`). The slide is parsed again after the edits, so a kept embedded font
+the slide as it was opened`). A paragraph added to a list that builds by paragraph has no effect, also
+  one brought back after a save without it; the notice counts it among the effects left out (`a paragraph added to a list that builds by
+paragraph leaves the timing as it was, and the save says it is not in the build`, `a paragraph brought back
+after a save without it has no effect, and the save says so`, `a list that lost its only effect with a
+paragraph says so when the paragraph is back`, `a paragraph added to a list a kept click sequence builds
+is named also when the rest is written again`).
+  Only the effects on paragraphs past the new end go, each whole, in kept click sequences too (`a paragraph removed from a list that builds by paragraph takes
+only the effect no paragraph has`, `an effect goes with its paragraph as a whole: what it does to the
+whole shape after, its sound, and in a click sequence`), and what holds nothing without them goes too
+  (`the main sequence goes with its only effect when a sound keeps the timing`, `a click sequence that loses
+its only effect leaves the effects of other shapes as they were`, `a build entry goes with
+the last effect of its group`). The slide is parsed again after the edits, so a kept embedded font
   subset covers what was typed.
 
 ## Export (artboard → pptx)

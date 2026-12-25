@@ -79,6 +79,18 @@ export const tablesOn = (state: LazyWorkbookState, sheetId: string) => [
   ...sessionTables(state).filter((table) => table.sheetId === sheetId),
 ]
 
+/** The table a cell stands in; none on a copied sheet, whose tables get their names in the save. */
+export const tableAt = (state: LazyWorkbookState, sheetId: string, row: number, column: number) =>
+  tablesNow(state).find(
+    ({ sheetId: on, area }) =>
+      on === sheetId &&
+      area &&
+      row >= area.startRow &&
+      row <= area.endRow &&
+      column >= area.startColumn &&
+      column <= area.endColumn,
+  )
+
 /** The table with the headers the grid has. A formula of the file has the names of the file, also
  *  after a header was changed. */
 function forEngine(runtime: UniverRuntime, state: LazyWorkbookState, table: TableNow): EngineTable {
@@ -96,27 +108,42 @@ function forEngine(runtime: UniverRuntime, state: LazyWorkbookState, table: Tabl
   return { ...table, sheet: nameNow(state, sheetId), columns }
 }
 
-/** The engine's own reference to a table's row reads the row of its formula: a table over a whole
- *  sheet, whose columns are named by their number. Univer takes no '_' in its name. */
+/** The engine's own reference to a table's row reads the row of its formula: a table of its own as
+ *  wide as the sheet, whose columns are named by their number. Univer takes no '_' in its name. */
 export const TABLE_ROWS = 'GladofficeRows'
-const rowsOf = (sheetId: string) => `${TABLE_ROWS}${sheetId.replace(/[^A-Za-z0-9]/g, 'Z')}`
+const rowsOf = (table: string) =>
+  TABLE_ROWS + Array.from(table.toLowerCase(), (letter) => letter.codePointAt(0)!).join('x')
+
+/** The table's name alone, for its data. */
+const BARE_NAME =
+  /"[^"]*"|'(?:[^']|'')*'|\[(?:'[^]|[^[\]']|\[(?:'[^]|[^\]'])*\])*\]|(?<![\p{L}\p{N}_.\\!\]#])([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)(?![\p{L}\p{M}\p{N}_.\\([!])/gu
 const EVERY_COLUMN = new Map(Array.from({ length: 16_384 }, (_, at) => [`c${at}`, at]))
 
 /** The formula with the cells its table references stand for; `used` gets the tables. */
-export function expandTables(formula: string, used?: Set<string>): string {
+export function expandTables(
+  formula: string,
+  used?: Set<string>,
+  isName: (name: string) => boolean = () => false,
+): string {
   if (tables.size === 0) return formula
-  return editTableReferences(formula, (name, asked) => {
+  // a variable may be spelled like a table
+  const named = /\b(?:LET|LAMBDA)\s*\(/i.test(formula)
+    ? formula
+    : formula.replace(BARE_NAME, (match, name?: string) =>
+        name && tables.has(name.toLowerCase()) && !isName(name) ? `${name}[]` : match,
+      )
+  return editTableReferences(named, (name, asked) => {
     const table = tables.get(name.toLowerCase())
     const { parts, columns: names } = tableRequest(asked)
     if (!table || names.some((column) => !table.columns.has(column))) return undefined
     used?.add(table.name)
-    const { sheet, sheetId, area } = table
+    const { sheet, area } = table
     const asks = names.map((column) => table.columns.get(column)!)
     if (!area || asks.includes(null as never)) return '#REF!'
     const columns = asks.length > 0 ? asks : [area.startColumn, area.endColumn]
     const [startColumn, endColumn] = [Math.min(...columns), Math.max(...columns)]
     if (parts.includes('#this row'))
-      return `${rowsOf(sheetId)}[[#This Row],[c${startColumn}]:[c${endColumn}]]`
+      return `${rowsOf(table.name)}[[#This Row],[c${startColumn}]:[c${endColumn}]]`
     const [first, last] = [area.startRow + table.headers, area.endRow - table.totals]
     const rows = (parts.length > 0 ? parts : ['#data']).map(
       (part) =>
@@ -136,6 +163,8 @@ export function expandTables(formula: string, used?: Set<string>): string {
   })
 }
 
+export const namesTable = (formula: string) => expandTables(formula) !== formula
+
 /** Finds the tables anew; the names of those that changed. */
 export function readTables(runtime: UniverRuntime, state: LazyWorkbookState | null): string[] {
   const before = tables
@@ -144,11 +173,17 @@ export function readTables(runtime: UniverRuntime, state: LazyWorkbookState | nu
   const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
   if (unitId && now.length > 0) {
     const service = runtime.univer.__getInjector().get(ISuperTableService)
-    for (const { sheetId } of now)
-      if (!service.getTable(unitId, rowsOf(sheetId)))
-        service.registerTable(unitId, rowsOf(sheetId), {
+    for (const { name, sheetId, area, headers, totals } of now)
+      if (area)
+        service.registerTable(unitId, rowsOf(name), {
           sheetId,
-          range: { startRow: 0, endRow: 1_048_575, startColumn: 0, endColumn: 16_383 },
+          // Univer takes the first row for the headers
+          range: {
+            startRow: area.startRow + headers - 1,
+            endRow: area.endRow - totals,
+            startColumn: 0,
+            endColumn: 16_383,
+          },
           titleMap: EVERY_COLUMN,
         })
   }

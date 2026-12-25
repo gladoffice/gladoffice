@@ -294,7 +294,8 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   meanwhile (architecture.md, Heavy files on use). What the page draws by itself, a chart's plot
   in Docs or the preview of a changed style, has no command to repeat: its code is asked for again
   when the browser says it is online or the page is shown again; a hidden page asks nothing, and closing
-  the document ends it (`loadUntilThere`,
+  the document ends it; meanwhile a chart shows its values (`a chart whose drawing does not load shows
+its values`) (`loadUntilThere`,
   `packages/docs-core/src/editor/load-until-there.ts`; `a part that did not arrive is asked for
 again once %s`; `a chart opened while the connection is gone gets its plot once it is back`,
   `apps/docs/tests/chart-caption-render.test.ts`). A command whose code loads on use and

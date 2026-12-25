@@ -65,7 +65,7 @@ the next key to arrive.
 - `undo during a running document operation is ignored and the operation commits`
 - `undo while the busy overlay is shown is ignored`
 - `undo and redo pressed during a running undo run after it, in order`
-- `PDF undo keys pressed one task apart after a text edit all count`
+- `PDF undo keys pressed while the restore after a text edit still runs all count`
 - `PDF Save during a running Undo waits for it and writes the undone document`
 - `PDF a field committed during running Undos lands after them, and the save has it`
 

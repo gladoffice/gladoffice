@@ -92,6 +92,38 @@ describe('chart caption rendering', () => {
     editor.destroy()
   })
 
+  it('a chart whose drawing does not load shows its values', async () => {
+    vi.resetModules()
+    vi.doMock('@gladoffice/docs-core/editor/protected-render/chart-svg', () => {
+      throw new TypeError('Failed to fetch dynamically imported module')
+    })
+    const { editorExtensions: extensions } = await import('@gladoffice/docs-core/editor/extensions')
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: CHART_PARAGRAPH_XML,
+        extraRels: CHART_RELS,
+        extraParts: [
+          {
+            path: 'word/charts/chart1.xml',
+            xml: CHART_PART_XML,
+            contentType: 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml',
+          },
+        ],
+      }),
+    )
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    const values = () => editor.view.dom.querySelector<HTMLElement>('.doc-chart-data')
+    await vi.waitFor(() => expect(values()?.style.display).toBe('table'))
+    expect(editor.view.dom.querySelector('.doc-chart-svg')).toBeNull()
+    editor.destroy()
+    vi.doUnmock('@gladoffice/docs-core/editor/protected-render/chart-svg')
+    vi.resetModules()
+  })
+
   // strict.docx: "This is a chart:" then the inline chart, on one line in Word
   it("text before an inline chart stays on the chart's line, before the plot", async () => {
     const parsed = await parseDocx(

@@ -69,11 +69,29 @@ const place = ({ x, y, width, height, rotation }: CanvasElement) => ({
 })
 
 /** The boxes (px), turns and flips of an element now and as it was, as its shape's `a:xfrm` says
- * them; the shape's own moves by the change. */
-export function boxesOf(live: SlideElement, el: CanvasElement, was: CanvasElement) {
-  const { rot, offset } = live.transform
-  const turned = rot || (!el.rotation && !was.rotation) ? offset : undefined
-  return [boxOf(el, turned), boxOf(was, turned)] as const
+ * them; the shape's own moves by the change. `size`: the shape's on the slide. */
+export function boxesOf(
+  live: SlideElement,
+  el: CanvasElement,
+  was: CanvasElement,
+  size = live.transform.offset,
+) {
+  const { rot, flipH, flipV } = live.transform
+  const turned = rot || (!el.rotation && !was.rotation) ? size : undefined
+  const [now, old] = [boxOf(el, turned), boxOf(was, turned)]
+  // an upright or level line is not seen to be flipped across itself, but the file may say so;
+  // it runs from its start as its other flip says
+  if (el.type === 'line' && !turned) {
+    const flat = (b: typeof old, side: 'width' | 'height') => b[side] < 0.01
+    if (flat(old, 'width')) {
+      old.flipH = flipH !== (flipV !== old.flipV)
+      if (flat(now, 'width')) now.flipH = old.flipH
+    } else if (flat(old, 'height')) {
+      old.flipV = flipV !== (flipH !== old.flipH)
+      if (flat(now, 'height')) now.flipV = old.flipV
+    }
+  }
+  return [now, old] as const
 }
 
 /** A plain line's box goes from end to end; of one whose box is `turned`, the line is the diagonal. */

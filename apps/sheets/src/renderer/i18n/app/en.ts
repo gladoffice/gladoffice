@@ -283,6 +283,8 @@ export const en = {
   appFormulaTooExpensive:
     'This formula evaluates a large range once per element — the computation would freeze the app, so it was cancelled. Narrow the referenced range and try again.',
   appFormulaTooLong: 'Excel takes at most 8,192 characters in a formula. This one was not entered.',
+  appFormulaNoTable:
+    'A column in [ ] needs the name of its table here, as in Items[@Cost]. The formula was entered as text.',
   appCellTextCut:
     'Excel holds at most 32,767 characters in a cell. The text was cut there, and formats inside it were left out.',
   appMergeCleared:

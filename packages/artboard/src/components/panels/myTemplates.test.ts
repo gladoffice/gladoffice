@@ -12,12 +12,10 @@ import type {
   ImageElement,
   MediaElement,
   Template,
-  TextElement,
 } from '../../types'
 import { createDocument, createImage, createPage, createText } from '../../utils/factory'
 import { docFromTemplate } from '../../utils/factory'
 import { readGlad, writeGlad } from '../../export/glad-package'
-import { lastToast } from '../../../dev/src/toasts'
 import { ui } from '../uiState.svelte'
 import {
   deleteMyTemplate,
@@ -29,6 +27,7 @@ import {
   templateFromDeck,
 } from './myTemplates.svelte'
 import { loadLazyParts } from '../lazy-parts'
+import { lastToast } from '../../../dev/src/toasts'
 import { fromBase64 } from '@gladoffice/platform/base64'
 
 // the dialogs, panels and mode bars load when first shown; the app's idle preload fetches them early
@@ -261,15 +260,13 @@ describe('my templates', () => {
     )
   })
 
-  it('save as template says how many values its file leaves out', async () => {
+  it('save as template says how many values the file leaves out', async () => {
     await opened()
-    await saveAsTemplate(config, editor.documentNow, 'Whole')
-    expect(lastToast()?.text).toBe('Saved as a template: Whole')
-    const doc = sampleDeck()
-    ;(doc.pages[0]!.elements[0] as TextElement).columnGap = 2001
-    await saveAsTemplate(config, doc, 'Cut')
+    const doc = structuredClone(editor.documentNow)
+    doc.pages[0]!.elements[0]!.opacity = 7
+    await saveAsTemplate(config, doc, 'Brand')
     expect(lastToast()?.text).toBe(
-      'Saved as a template: Cut. Left out or reset, as the .glad format cannot hold them (values): 1',
+      'Saved as a template: Brand. Left out or reset, as the .glad format cannot hold them (values): 1',
     )
   })
 

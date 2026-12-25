@@ -93,5 +93,12 @@ export function installPanelNumbers(injector: Injector, date1904: () => boolean)
   // the conditional formats' list of rules
   const locale = injector.get(LocaleService)
   const say = locale.t
-  locale.t = (key, ...args) => say(key, ...(CF_NUMBERS.test(key) ? args.map(shown) : args))
+  locale.t = (key, ...args) => {
+    if (!CF_NUMBERS.test(key)) return say(key, ...args)
+    // these two are said of texts too, which stay as written; the patched list leaves a number one
+    const either = /[.](?:equal|notEqual)$/.test(key)
+    const written = (arg: unknown) =>
+      either && typeof arg !== 'number' ? arg : shown(arg as string)
+    return say(key, ...(args.map(written) as string[]))
+  }
 }

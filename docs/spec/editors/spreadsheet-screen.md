@@ -184,6 +184,8 @@ statistics, whichever they are`.
   gives the library's number field its reader. The filter panel's plain text field takes the
   module's own field instead, for the conditions on numbers
   (`patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch`).
+- The list of conditional formats says "Equal to" of a number and of a text: the number is written as
+  the Region does, the text stays (`patches/@univerjs%2Fsheets-conditional-formatting-ui@0.25.1.patch`).
 - The filter's list of values has the numbers by size, whatever text their format or the Region makes
   of them; Univer sorted the texts, so 30 stood before 1,5 (the same patch).
 - The Advanced Filter dialog reads its values with the same function, but an equality keeps

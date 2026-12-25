@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { editTableReferences, tableRequest, withStoredRows } from '../src/glad/table-references'
+import {
+  editTableReferences,
+  tableRequest,
+  withStoredRows,
+  withTableName,
+} from '../src/glad/table-references'
 
 describe('table references in formula text', () => {
   it('are found with their brackets and apostrophes, and nothing else is', () => {
@@ -36,6 +41,14 @@ describe('table references in formula text', () => {
       [' [#This Row], [a] ', ['#this row'], ['a']],
     ] as const)
       expect(tableRequest(asked), asked).toEqual({ parts, columns })
+  })
+
+  it('get the name of the table they stand in, and another workbook does not', () => {
+    expect(
+      withTableName("[@Cost]*[@[Unit Price]]+SUM([Cost])+Fees[Fee]+[@['# Left]]", 'Items'),
+    ).toBe("Items[@Cost]*Items[@[Unit Price]]+SUM(Items[Cost])+Fees[Fee]+Items[@['# Left]]")
+    const others = '[1]Sheet1!A1+\'[Book 2.xlsx]A\'!A1+[1]!Rate+"[Cost]"'
+    expect(withTableName(others, 'Items')).toBe(others)
   })
 
   it('are stored without the @ a person writes', () => {
