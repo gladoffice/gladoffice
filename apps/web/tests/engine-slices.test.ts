@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/quality.md, Budgets: What Docs loads only on use
 import { resolve } from 'node:path'
-import { build, type Rollup } from 'vite'
+import { build, normalizePath, type Rollup } from 'vite'
 import { expect, it } from 'vitest'
 import { engineSlices } from '../config/engine-slices'
 
-const engine = resolve(import.meta.dirname, '../../../packages/docx-engine/src')
+const engine = normalizePath(resolve(import.meta.dirname, '../../../packages/docx-engine/src'))
 const entry = '\0page-helpers'
 /** the lines of built code that make a module variable */
 const STATE =
