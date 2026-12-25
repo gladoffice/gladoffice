@@ -208,9 +208,7 @@ describe('the numbers after a mark comes or goes', () => {
   it('a note marked in a block that is drawn as read is counted', async () => {
     const nested = `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr>${para('in', ref(2))}</w:tc></w:tr></w:tbl>`
     const outer = `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>${nested}<w:p/></w:tc></w:tr></w:tbl>`
-    const editor = await openBody(
-      para('a', ref(1)) + outer + para('b', ref(3)) + para('c', ref(4)),
-    )
+    const editor = await openBody(para('a', ref(1)) + outer + para('b', ref(3)) + para('c', ref(4)))
     expect(nums(editor)).toEqual([
       ['1', 1],
       ['3', 3],
