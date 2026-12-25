@@ -6,6 +6,8 @@ import { nextNoteId, parseDocx, type NoteInfo } from '@gladoffice/docx-engine'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
+import { PHASED_MIN_BLOCKS, setContentPhased } from '@gladoffice/docs-core/phased-content'
+import { appendStreamedNodes } from '../src/renderer/file-load'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { notesPart } from './helpers/notes'
 import { deleteNote, submitNote, type ReviewContext } from '../src/renderer/review-actions'
@@ -278,6 +280,48 @@ describe('the numbers after a mark comes or goes', () => {
     ])
     editor.commands.redo()
     expect(nums(editor).map(([, num]) => num)).toEqual([1, 2, 3])
+    editor.destroy()
+  })
+
+  it('a mark put in while a long file loads counts in its very last block too', async () => {
+    const last = PHASED_MIN_BLOCKS + 99
+    const body = Array.from({ length: last + 1 }, (_, i) =>
+      para(`p${i}`, i === 0 ? ref(1) : i === last ? ref(2) : ''),
+    )
+    const file = await parseDocx(
+      await buildDocx({ bodyXml: body.join(''), ...notesPart('footnote', [1, 2]) }),
+    )
+    const editor = await openBody(para('a'))
+    editor.storage.noteNumbers.file = file
+    const chunks: (() => void)[] = []
+    setContentPhased(
+      {
+        owner: editor.view,
+        setContent: (doc) =>
+          void editor
+            .chain()
+            .setMeta(PHASED_APPEND, true)
+            .setContent(doc as never)
+            .run(),
+        appendNodes: (nodes) => appendStreamedNodes(editor, nodes),
+        isDestroyed: () => false,
+        resetHistory: () => {},
+        setLoading: () => {},
+        getDirty: () => true,
+        setDirty: () => {},
+      },
+      blocksToPmDoc(file.blocks) as never,
+      (chunk) => chunks.push(chunk),
+    )
+    const added = editor.schema.nodes.docNoteRef!.create({ kind: 'footnote', id: '9', num: 1 })
+    editor.view.dispatch(editor.state.tr.insert(1, added))
+    expect(chunks.length).toBeGreaterThan(0)
+    while (chunks.length) chunks.shift()!()
+    expect(nums(editor)).toEqual([
+      ['9', 1],
+      ['1', 2],
+      ['2', 3],
+    ])
     editor.destroy()
   })
 

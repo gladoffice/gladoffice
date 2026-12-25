@@ -147,7 +147,9 @@ export const NoteNumbers = Extension.create<object, NoteNumbersStorage>({
           storage.edited ||= changed
           // Undo gives back the numbers of what was there, not of what came later
           const late = storage.edited && (has(PHASED_APPEND) || has('history$'))
-          return changed || late ? numbered(state, storage.file) : null
+          const tr = changed || late ? numbered(state, storage.file) : null
+          // else the tail's guard refuses a number in the last block, and nothing follows it
+          return tr && has(PHASED_APPEND) ? tr.setMeta(PHASED_APPEND, true) : tr
         },
       }),
     ]
