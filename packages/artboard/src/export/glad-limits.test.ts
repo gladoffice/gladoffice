@@ -75,6 +75,7 @@ describe('an op takes no value the file does not keep', () => {
       design('deck', [
         { op: 'addAnimation', id: 'shape', effect: 'fade' },
         { op: 'addSection', page: 0, name: 'One' },
+        { op: 'addSmartArt', page: 0, layout: 'basic-list' },
       ]),
       design('video', [
         { op: 'setCaptions', cues: [{ start: 0, end: 500, text: 'x' }] },
@@ -110,10 +111,11 @@ describe('an op takes no value the file does not keep', () => {
     retimeAnimation: { id: 'other', index: 0, duration: 500 },
     setFilm: { vignette: 0.5 },
     addResult: { formula: 'n + 1' },
+    editSmartArt: { action: 'add', text: 'x' },
   }
   // these need an app, a library, a file or a document of their own
   const apart =
-    /^(importDesignMd|fixPositions|.*Model3d.*|.*Map.*|highlightCountries|addEquation|setEquation|removeBackground|tts|.*Code|bulkCreate|editMasters|.*Layout|.*FlyThrough.*|arrangeBoards|.*LightField|.*AudioClip|setMediaClip|splitElement|addBlurredBackdrop|setAnimation|reorderAnimation|removeAnimation|.*Section|setQrCode|setSizing|ungroupElement)$/
+    /^(importDesignMd|fixPositions|.*Model3d.*|.*Map.*|highlightCountries|addEquation|setEquation|removeBackground|tts|transcribeCaptions|.*Code|bulkCreate|editMasters|.*Layout|.*FlyThrough.*|arrangeBoards|.*LightField|.*AudioClip|setMediaClip|splitElement|addBlurredBackdrop|setAnimation|reorderAnimation|removeAnimation|.*Section|setQrCode|setSizing|ungroupElement)$/
   const ids = (doc: ArtboardDocument) => [
     ...doc.pages[0]!.elements.map((el) => el.id),
     doc.captions?.cues[0]?.id ?? '',

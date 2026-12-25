@@ -721,6 +721,7 @@ describe('music agent surface', () => {
   it("the editor's agent reports a transcription as one record", async () => {
     const { handle, agent, value, send } = await withTake(() => sungWav([67, 69, 71, 72]))
     try {
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
       const result = await send(1)
       expect(result.isError, result.output).toBeFalsy()
@@ -736,6 +737,7 @@ describe('music agent surface', () => {
   it("the editor's agent names the first op sent alone in a batch, as the command line does", async () => {
     const { handle, agent, value } = await open('transcribe', { requestAgent: vi.fn() })
     try {
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'mixed', attachmentIds: [] }))
       const take = { op: 'transcribeAudio', file: 'attachment:0', section: 'a', bar: 1 }
       const result = value(

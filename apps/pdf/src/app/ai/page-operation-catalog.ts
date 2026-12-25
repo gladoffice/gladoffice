@@ -131,7 +131,7 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
   ),
   tool(
     'pdf_pages_delete',
-    'Delete explicit one-based pages, retaining at least one page in the document.',
+    'Delete explicit one-based pages, keeping at least one page.',
     'source-edit',
     { pages },
   ),

@@ -35,7 +35,7 @@ export const PDF_FIELDS_SET_TOOL = opTool(
         { type: 'array', items: { type: 'string', maxLength: 512 }, maxItems: 100 },
       ],
       description:
-        'Text for text fields and dropdowns, or a number, stored as given; a text is read as typed, so "12.125" is 12125 in a field whose format has a decimal comma; true or false for a checkbox or a radio button (true on the widget of the choice); text or a list of labels for a list.',
+        'Text for text fields and dropdowns, or any number, stored as given; a text is read as typed, so "12.125" is 12125 in a field whose format has a decimal comma; true or false for a checkbox or a radio button (true on the widget of the choice); text or a list of labels for a list.',
     },
   },
 );

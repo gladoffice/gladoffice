@@ -151,11 +151,11 @@ export async function openVectorFile(
   name: string,
   closed?: AbortSignal,
 ): Promise<EnglishKey | null> {
-  const edits = editor.document.edits
+  const { count } = editor.document.edits
   // a copy: the worker takes its bytes, and the shell keeps the file it opened
   const imported = await vectorPages(editor, bytes.slice(), name, true, closed)
   if (typeof imported === 'string') return imported
-  const drawnMeanwhile = editor.document.edits !== edits
+  const drawnMeanwhile = editor.document.edits.count !== count
   if (drawnMeanwhile && editor.host.openNew) openEach(editor, imported.drawings)
   else {
     if (imported.first) replaceWith(editor, imported.first)
