@@ -404,6 +404,14 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
         return { missing, cut, doubled }
       })
       .toEqual({ missing: [], cut: [], doubled: [] })
+    // the engines' own line spacing is all a box is scaled for (docs-vertical-text.md)
+    const scales = await docs
+      .locator('.pagination-preview .pv-content > .doc-vert-block')
+      .evaluateAll((all) =>
+        all.map((el) => Number(getComputedStyle(el).getPropertyValue('--pv-vsx') || 1)),
+      )
+    expect(Math.min(...scales)).toBeGreaterThan(0.8)
+    expect(Math.max(...scales)).toBeLessThan(1.25)
     // every sheet draws only what belongs to it, a picture too, which has no words to count
     const pictures = docs.locator('.pagination-preview .pv-content > .doc-img-float')
     const shown = () =>

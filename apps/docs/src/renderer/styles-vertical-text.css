@@ -8,7 +8,7 @@
 .doc-page:not(.measuring-columns) .doc-vert-block {
   writing-mode: vertical-rl;
   height: var(--col-w) !important;
-  width: fit-content;
+  width: fit-content !important;
   margin-bottom: calc(var(--vert-mb, 0px) - var(--vert-trim, 0px)) !important;
   transform: translate(
       var(--pv-vdx, calc(var(--col-dx, 0px) + var(--page-cx, 0px))),
