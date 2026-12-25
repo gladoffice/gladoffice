@@ -18,7 +18,7 @@ import { ocrPageScale } from '../../apps/pdf/src/engine/ocr/raster'
 
 async function openScan(page: Page, info: TestInfo) {
   const path = info.outputPath('scan.pdf')
-  await inspectPdf(await createBlankDocument(2, { width: 400, height: 200 }), (doc) => {
+  await inspectPdf(await createBlankDocument(2, { width: 400, height: 200 }), async (doc) => {
     for (let index = 0; index < 2; index++) {
       insertObject(
         doc,
@@ -34,7 +34,7 @@ async function openScan(page: Page, info: TestInfo) {
       )
       generateContent(doc, index)
     }
-    rasterizePage(doc, 0, 150)
+    await rasterizePage(doc, 0, 150)
     expect(extractPageText(doc, 0).trim()).toBe('')
     writeFileSync(path, doc.save())
   })
@@ -209,9 +209,9 @@ test('scanned meeting minutes export readable Word and PowerPoint documents', as
   const path = info.outputPath('meeting-minutes-scan.pdf')
   await inspectPdf(
     readFileSync(resolve(__dirname, '../../apps/pdf/tests/fixtures/libreoffice-paragraphs.pdf')),
-    (doc) => {
+    async (doc) => {
       for (let index = 0; index < doc.pageCount; index++) {
-        rasterizePage(doc, index, 150)
+        await rasterizePage(doc, index, 150)
         expect(extractPageText(doc, index).trim()).toBe('')
       }
       writeFileSync(path, doc.save())

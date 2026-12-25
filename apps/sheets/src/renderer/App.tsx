@@ -66,7 +66,6 @@ import {
   type VisualSyncContext,
 } from './visual-edit-sync'
 
-import { journalSize } from './edit-journal'
 import { getLang, t } from './i18n/locale'
 import { selectionFormatEquals, toSelectionFormat, type SelectionFormat } from './selection-format'
 import type { SlicerUiState, TimelineUiState } from './panel-models'
@@ -168,7 +167,11 @@ export function App({
   /// marks them, a clean save clears them. A new workbook offers its first save.
   const [needsSave, setNeedsSave] = useState(false)
   const [setPendingEdits] = useState(() =>
-    pendingEditsReporter({ setNeedsSave, setCount: setPendingEditsState }),
+    pendingEditsReporter({
+      setNeedsSave,
+      setCount: setPendingEditsState,
+      tell: (place, nobodys) => window.desktopApi?.notifyPendingEdits?.(place, nobodys),
+    }),
   )
   useEffect(() => listenSaveComplete({ setNeedsSave, setMessage }), [])
   useEffect(() => listenSaving({ setMessage }), [])
@@ -365,6 +368,7 @@ export function App({
       lazyWorkbookRef,
       chartSyncRef,
       setMessage,
+      setPendingEdits,
       refreshLazyVisuals,
       refreshDemoVisuals,
     }
@@ -774,7 +778,6 @@ export function App({
   function refreshLazyVisuals(state: LazyWorkbookState): void {
     const runtime = univerRef.current
     if (!runtime || lazyWorkbookRef.current !== state) return
-    setPendingEdits(journalSize(state.editJournal))
     setVisualEditTick((tick) => tick + 1)
     queueVisualInstall(
       runtime,

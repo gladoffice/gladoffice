@@ -201,7 +201,8 @@ export interface ImportContext {
   takenOver: Set<Element>
   documentIds: Set<string>
   nextLayerId: number
-  cssRules: CssRule[]
+  /** The stylesheet rules of each element (`matchRules`). */
+  matched: Map<Element, CssRule[]>
   /** The stylesheet rules kept as they are, which may name definitions. */
   keptCss: string
   preservation: PreservationContext
@@ -512,7 +513,7 @@ export function inlineDeclarations(element: Element, warnings: WarningList): Dec
  * §6.2.1): stylesheet < inline `style` < stylesheet `!important` < inline `!important`.
  */
 export function elementDeclarations(element: Element, context: ImportContext): Map<string, string> {
-  const matched = resolveMatchedStyle(element, context.cssRules)
+  const matched = resolveMatchedStyle(context.matched.get(element))
   const inline = inlineDeclarations(element, context.warnings)
   const declarations = new Map(Object.entries(matched.declarations))
   for (const [property, value] of Object.entries(inline.declarations)) {

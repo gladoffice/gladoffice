@@ -70,6 +70,7 @@ const out = (result: ToolExecution) => JSON.parse(result.output) as Record<strin
 describe('artboard agent helpers for outside harnesses', () => {
   it("measure_text measures a text's lines and height at a width", async () => {
     const { agent, value, call } = open(false)
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const one = out(await call('measure_text', { text: 'Quarterly review', fontSize: 40 }))
     expect(one.lines).toBe(1)
@@ -90,6 +91,7 @@ describe('artboard agent helpers for outside harnesses', () => {
 
   it("measure_text's natural width is the text's own advance, not the narrowest box", async () => {
     const { agent, value, call } = open(false)
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     // one glyph, one unbreakable word: neither wraps, so line count cannot find their width
     const glyph = out(await call('measure_text', { text: 'A', fontSize: 40 }))
@@ -106,6 +108,7 @@ describe('artboard agent helpers for outside harnesses', () => {
       if (el.type !== 'text') return
       el.paragraphs = [{ runs: [{ text: 'Hello' }], spaceBefore: 40, spaceAfter: 40 }]
     })
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const spaced = out(await call('measure_text', { id: 'title', width: 300 }))
     expect(spaced.lines).toBe(1)
@@ -114,6 +117,8 @@ describe('artboard agent helpers for outside harnesses', () => {
       if (el.type !== 'text') return
       el.paragraphs = [{ runs: [{ text: 'Big', fontSize: 120 }] }]
     })
+    // the first answer after a change says so before its own words
+    await call('measure_text', { id: 'title', width: 600 })
     expect(out(await call('measure_text', { id: 'title', width: 600 })).lines).toBe(1)
   })
 
@@ -123,6 +128,7 @@ describe('artboard agent helpers for outside harnesses', () => {
     const names = context.manifest.tools.map((t) => t.name)
     expect(names).toEqual(expect.arrayContaining(['picture_search', 'picture_replace']))
     expect(context.manifest.systemPrompt).toMatch(/picture_search/)
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const found = out(await call('picture_search', { query: 'finance', id: 'photo' }))
     expect(found.pictures.map((p: PictureHit) => p.name)).toEqual(['coins.jpg', 'chart.jpg'])
@@ -159,6 +165,7 @@ describe('artboard agent helpers for outside harnesses', () => {
       'collage',
       'texture',
     ])
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     await call('picture_search', { query: 'finance', type: 'painted' })
     expect(pictures.search).toHaveBeenLastCalledWith('finance', {
@@ -176,6 +183,7 @@ describe('artboard agent helpers for outside harnesses', () => {
 
   it('picture_replace puts a library picture into a frame', async () => {
     const { agent, value, call } = open()
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const done = out(await call('picture_replace', { id: 'photo', name: 'coins.jpg' }))
     expect(done).toMatchObject({ applied: true, picture: 'coins.jpg' })
@@ -190,6 +198,7 @@ describe('artboard agent helpers for outside harnesses', () => {
 
   it('picture_replace stopped while the picture loads changes nothing', async () => {
     const { agent, value } = open()
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     let release!: () => void
     const held = new Promise<void>((done) => (release = done))
@@ -227,6 +236,7 @@ describe('artboard agent helpers for outside harnesses', () => {
       /Fonts in use: Inter \(other self-hosted families: guide fonts\)/,
     )
     expect(context.document).not.toMatch(/most used first/)
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const guide = await call('guide', { topic: 'fonts' })
     expect(guide.output).toMatch(/^Chinese: .*Noto Sans SC/m)
@@ -256,6 +266,7 @@ describe('design_read on a design too large to read at once', () => {
       if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
       return reply.value
     }
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const result = value(
       await agent.execute({ runId: 'r', call: { id: 'c', name: 'design_read', input: {} } }),
@@ -298,6 +309,7 @@ describe('design_check and the pictures a template brought', () => {
       if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
       return reply.value
     }
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const check = out(
       value(
@@ -321,6 +333,7 @@ describe('design_apply and text it hides', () => {
       if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
       return reply.value
     }
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const title = editor.doc.pages[0]!.elements.find((e) => e.id === 'title')!
     const card = {
@@ -361,6 +374,7 @@ describe('a website page and what is placed below it', () => {
       if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
       return reply.value
     }
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const element = {
       type: 'shape',
@@ -435,6 +449,7 @@ describe('new elements on a page laid out automatically', () => {
       if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
       return reply.value
     }
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const result = value(
       await agent.execute({ runId: 'r', call: { id: 'c', name: 'design_apply', input: { ops } } }),
@@ -516,6 +531,7 @@ it('design_apply keeps a music trim made after a longer scene in the same batch'
   ]
   editor.loadDoc(doc)
   const agent = createArtboardAgentSurface({})
+  await agent.inspect({})
   await agent.beginRun({ runId: 'v', attachmentIds: [] })
   const ops = [
     { op: 'setSceneLength', page: 0, length: 8000 },

@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { findComposed } from '@gladoffice/platform/composed-text'
 
 /** ProseMirror positions of a top-level child index range */
 export function blockRangePositions(
@@ -37,6 +38,40 @@ export function liveText(node: ProseMirrorNode): string {
   }
   node.forEach(walk)
   return out
+}
+
+/** A paragraph's live text with each character's offset in it; -1 for an inline object's stand-in text. */
+export function liveChars(block: ProseMirrorNode): { text: string; at: number[] } {
+  let text = ''
+  const at: number[] = []
+  block.descendants((child, pos) => {
+    if (hasDelMark(child)) return false
+    const part = child.isText
+      ? (child.text ?? '')
+      : child.isLeaf
+        ? (child.type.spec.leafText?.(child) ?? '')
+        : ''
+    for (let i = 0; i < part.length; i++) at.push(child.isText ? pos + i : -1)
+    text += part
+    return true
+  })
+  return { text, at }
+}
+
+/**
+ * Where `needle` stands in a paragraph's live text: what an `occurrence` counts, for find_text,
+ * setLink and add_comment alike. Offsets in the paragraph; -1 where it overlaps an inline object.
+ */
+export function liveMatches(
+  block: ProseMirrorNode,
+  needle: string,
+  matchCase = true,
+): Array<{ from: number; to: number }> {
+  const { text, at } = liveChars(block)
+  return findComposed(text, needle, matchCase).map(({ start, end }) => {
+    const places = at.slice(start, end)
+    return places.includes(-1) ? { from: -1, to: -1 } : { from: places[0]!, to: places.at(-1)! + 1 }
+  })
 }
 
 /**

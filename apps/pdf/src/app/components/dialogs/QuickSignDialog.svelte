@@ -101,7 +101,7 @@
   }
 
   let { onClose, target }: { onClose: () => void; target?: VisualSignatureTarget } = $props();
-  const owner = documentStore.getState().doc;
+  const source = documentStore.getState().sourceGeneration;
   let lifetime = 0;
   let working = false;
   let busy = $state(false);
@@ -121,16 +121,10 @@
     onClose();
   };
   const isCurrent = (version: number) => {
-    if (
-      version !== lifetime ||
-      !owner ||
-      owner.isDisposed ||
-      documentStore.getState().doc !== owner ||
-      (target && target.document !== owner)
-    )
-      return false;
-    const permissions = readPermissions(owner);
-    return isOwnerUnlocked(owner) || (permissions.annotate && (!target || permissions.fillForms));
+    const { doc, sourceGeneration } = documentStore.getState();
+    if (version !== lifetime || !doc || doc.isDisposed || sourceGeneration !== source) return false;
+    const permissions = readPermissions(doc);
+    return isOwnerUnlocked(doc) || (permissions.annotate && (!target || permissions.fillForms));
   };
   let tab = $state<'draw' | 'type' | 'image'>('draw');
   let saved = $state.raw<SavedSignature[]>(loadSaved());

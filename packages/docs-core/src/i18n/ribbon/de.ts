@@ -402,6 +402,7 @@ export const de = {
   ribbonCategoryN: 'Kategorie {n}',
   ribbonSeriesN: 'Reihe {n}',
   ribbonChartAddCategory: '+ Kategorie',
+  ribbonChartNotNumbers: 'Werte, die keine Zahlen sind: {count}',
   ribbonChartAddSeries: '+ Reihe',
   ribbonLinkInsertTitle: 'Link einfügen',
   ribbonLinkEditTitle: 'Hyperlink bearbeiten',

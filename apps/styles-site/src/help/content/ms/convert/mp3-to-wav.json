@@ -40,7 +40,7 @@
       "text": "Perincian yang ditinggalkan oleh pengekod MP3 tidak kembali: WAV berbunyi sama seperti MP3."
     },
     {
-      "text": "Tag ID3 dengan tajuk, artis dan imej kulit album tidak disalin ke WAV."
+      "text": "Tajuk, artis dan album daripada tag ID3 disalin ke dalam WAV; imej kulit tidak."
     }
   ],
   "sections": [

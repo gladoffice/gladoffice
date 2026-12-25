@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { editorEdits } from './helpers/editor-edits'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 import { createDocsAgentQueue } from '../src/renderer/ai/agent-queue'
 import { removeQueueAnchors } from '@gladoffice/docs-core/editor/ai-queue-anchors'
@@ -61,6 +62,7 @@ function fixture(fetch: typeof globalThis.fetch) {
   const adapter = createDocsAgentSurface({
     getEditor: () => editor,
     getSourceGeneration: () => 1,
+    edits: editorEdits(editor),
     editable: () => true,
     getNumIds: () => ({ bullet: null, ordered: null }),
   })

@@ -74,7 +74,7 @@
     {
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
-        "Eksport miksuje każdy klip, efekt dźwiękowy i ścieżkę muzyczną w jedną ścieżkę audio. Koduje ją przeglądarka: AAC w MP4, jeśli potrafi, inaczej Opus. Jeśli nie potrafi kodować żadnego audio, film zapisuje się bez dźwięku, o czym informuje powiadomienie. Animowany GIF nigdy nie ma dźwięku."
+        "Eksport miksuje każdy klip, efekt dźwiękowy i ścieżkę muzyczną w jedną ścieżkę audio. W MP4 jest to AAC, z kodera przeglądarki lub z kodera dołączonego do GladOffice. Jeśli przeglądarka nie potrafi kodować żadnego audio, film zapisuje się bez dźwięku, o czym informuje powiadomienie. Animowany GIF nigdy nie ma dźwięku."
       ]
     },
     {

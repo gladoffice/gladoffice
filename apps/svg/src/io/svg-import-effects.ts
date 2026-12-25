@@ -182,6 +182,7 @@ export function mapImportedClips(
     if (!shape || referenceCount(root, id) !== nodeIds.length) continue
     for (const [index, nodeId] of nodeIds.entries()) {
       const copy = shape.cloneNode(true) as Element
+      context.matched.set(copy, context.matched.get(shape) ?? [])
       // one layer keeps the shape's id; the copies in other groups get their own
       if (index > 0) copy.removeAttribute('id')
       const shapeId = importShape(copy)

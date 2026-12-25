@@ -241,7 +241,9 @@ export interface WorkspaceControlHost {
  * conversation on Home, bound to no tab: only the tools marked `home`, with the dock's limits.
  */
 export type ControlCaller =
-  { caller: 'dock'; tabId: string } | { caller: 'home' } | { caller: 'bridge' }
+  | { caller: 'dock'; tabId: string }
+  | { caller: 'home' }
+  | { caller: 'bridge'; reader?: string | undefined }
 export interface ControlCallOptions {
   /**
    * Dock callers: ask the user before a destructive call (Allow once or Deny). A dock
@@ -256,6 +258,8 @@ export interface ControlCallOptions {
    * means the editor is still working (docs/spec/agent-rpc.md, Long calls).
    */
   onProgress?(progress: AgentProgress): void
+  /** The model turn that wrote the call, where the caller knows it (agent-rpc.md, Places). */
+  turn?: AgentToolCall['turn']
 }
 export interface WorkspaceControl {
   readonly version: typeof CONTROL_VERSION
@@ -311,6 +315,7 @@ export function createWorkspaceControl(
   const bridge = caller.caller === 'bridge'
   const own = caller.caller === 'dock' ? caller.tabId : undefined
   const home = caller.caller === 'home'
+  const reader = `control:${(bridge && caller.reader) || globalThis.crypto.randomUUID()}`
   const specs = TOOLS.filter((spec) =>
     bridge ? true : home ? spec.home === true : spec.bridgeOnly !== true,
   )
@@ -435,12 +440,7 @@ export function createWorkspaceControl(
     target: ControlTabInfo,
     confirm: ControlCallOptions['confirm'],
   ) => confirmed(TOOLS.find((spec) => spec.name === name)!.destructive!(input, target), confirm)
-  type Handler = (
-    input: Record<string, unknown>,
-    signal?: AbortSignal,
-    onProgress?: ControlCallOptions['onProgress'],
-    confirm?: ControlCallOptions['confirm'],
-  ) => Promise<unknown>
+  type Handler = (input: Record<string, unknown>, options: ControlCallOptions) => Promise<unknown>
   const progressOptions = (onProgress?: ControlCallOptions['onProgress']) =>
     onProgress ? { onProgress } : {}
   const handlers: Record<string, Handler> = {
@@ -456,7 +456,7 @@ export function createWorkspaceControl(
       host.activate(target.id)
       return { active: target.id }
     },
-    async tab_close(input, signal, _onProgress, confirm) {
+    async tab_close(input, { signal, confirm }) {
       const target = tab(input.tabId)
       if (target.id === own)
         throw new ControlError('forbidden', "The conversation's own tab cannot close itself.")
@@ -510,7 +510,7 @@ export function createWorkspaceControl(
         limit: (input.limit as number | undefined) ?? 20,
       }) as Promise<Json>
     },
-    async music_library_open(input, signal) {
+    async music_library_open(input, { signal }) {
       const tabId = await host.openMusicPiece(
         input.id as string,
         bridge && input.activate !== false,
@@ -518,7 +518,7 @@ export function createWorkspaceControl(
       )
       return started(tabId, signal)
     },
-    async document_new(input, signal) {
+    async document_new(input, { signal }) {
       const kind = input.kind as NewKind
       const design = kind === 'design' || kind === 'web' || kind === 'video'
       if (!design && (input.template !== undefined || input.width !== undefined))
@@ -537,7 +537,7 @@ export function createWorkspaceControl(
       })
       return started(id, signal)
     },
-    async file_open(input, signal) {
+    async file_open(input, { signal }) {
       const activate = bridge && input.activate !== false
       const editor = input.editor as string | undefined
       const bytes = input.name !== undefined || input.bytesBase64 !== undefined
@@ -562,7 +562,7 @@ export function createWorkspaceControl(
         signal,
       )
     },
-    async document_version_history(input, signal, _onProgress, confirm) {
+    async document_version_history(input, { signal, confirm }) {
       const target = tab(input.tabId)
       if (input.versionId !== undefined) {
         notConversing(target)
@@ -571,14 +571,14 @@ export function createWorkspaceControl(
       }
       return host.versionHistory(target.id, input.versionId as string | undefined, signal)
     },
-    async document_save(input, signal, _onProgress, confirm) {
+    async document_save(input, { signal, confirm }) {
       const target = tab(input.tabId)
       if (input.deliver === 'bytes') return deliverBytes(target, undefined)
       await guard('document_save', input, target, confirm)
       if (signal?.aborted) throw new ControlError('stale', 'The request was canceled.')
       return host.save(target.id, { saveAs: false, ...(signal ? { signal } : {}) })
     },
-    async document_save_as(input, signal) {
+    async document_save_as(input, { signal }) {
       const target = tab(input.tabId)
       const format = saveFormat(target, input.format)
       // a save that reopens the tab on the written file would end this conversation
@@ -602,7 +602,7 @@ export function createWorkspaceControl(
       })
       return saved.saved ? { ...saved, ...fonts } : saved
     },
-    async document_export(input, signal, onProgress) {
+    async document_export(input, { signal, onProgress }) {
       const target = tab(input.tabId)
       const formats = await exportFormats(target)
       if (input.format === undefined) return { formats }
@@ -723,17 +723,18 @@ export function createWorkspaceControl(
       const request = { [place]: input[place] } as NavigateTarget
       return { moved: unwrap(await editor(target).navigate(request)) }
     },
-    async tab_inspect(input, signal) {
+    async tab_inspect(input, { signal }) {
       const target = tab(input.tabId)
       const surface = await surfaceOf(target, signal)
       return unwrap(
         await surface.inspect({
           ...(input.selectionId !== undefined ? { selectionId: input.selectionId as string } : {}),
           ...(bridge ? { outside: true } : {}),
+          reader,
         }),
       )
     },
-    async tab_execute(input, signal, onProgress, confirm) {
+    async tab_execute(input, { signal, onProgress, confirm, turn }) {
       const target = tab(input.tabId)
       const surface = await surfaceOf(target, signal)
       let run = held.get(target.id)
@@ -746,6 +747,7 @@ export function createWorkspaceControl(
         id: globalThis.crypto.randomUUID(),
         name: input.tool as string,
         input: input.input as Record<string, unknown>,
+        turn,
       }
       if (!run) {
         run = { runId: `control:${globalThis.crypto.randomUUID()}`, surface }
@@ -758,6 +760,7 @@ export function createWorkspaceControl(
               : {}),
             attachmentIds: [],
             ...(bridge ? { outside: true } : {}),
+            reader,
           }),
         )
         // the caller ended (a Disconnect) while the run began: end it, or the tab stays busy
@@ -838,9 +841,7 @@ export function createWorkspaceControl(
       try {
         const value = await handlers[name]!(
           structuredClone(input) as Record<string, unknown>,
-          options.signal,
-          options.onProgress,
-          options.confirm,
+          options,
         )
         return ok(json(value))
       } catch (error) {
@@ -939,6 +940,7 @@ export function createControlSkill(
       if (signal?.aborted || !isCurrent())
         return { output: 'The run was canceled.', isError: true, summary: call.name }
       const reply = await control.call(call.name, call.input, {
+        turn: call.turn,
         ...(confirm
           ? { confirm: (notice: DestructiveNotice | null) => confirm(call, notice) }
           : {}),
@@ -953,7 +955,7 @@ export function createControlSkill(
         if (typeof made.tabId === 'string') allowedTabs.add(made.tabId)
       if (!reply.ok)
         return {
-          output: `The workspace refused this action (${reply.code}): ${reply.message.slice(0, 500)}`,
+          output: `The workspace refused this action (${reply.code}): ${reply.message}`,
           isError: true,
           summary: call.name,
         }

@@ -52,7 +52,7 @@
       "h2": "Jak GladOffice pracuje s AAC",
       "paragraphs": [
         "Aplikace Zvuk otevírá `.aac`, pokud je prohlížeč dekóduje, ale samostatné `.aac` nezapisuje. Při uložení upraveného AAC vznikne WAV stejného názvu a originál zůstane beze změny.",
-        "Pro zachování zvuku AAC zvolte Soubor › Uložit jako… a **Zvuk M4A, AAC**. V prohlížečích s kodérem AAC se zapíše AAC-LC při 192 kbit/s uvnitř M4A. Firefox takový kodér nemá."
+        "Pro zachování zvuku AAC zvolte Soubor › Uložit jako… a **Zvuk M4A, AAC**. Zapíše se AAC-LC při 192 kbit/s uvnitř M4A."
       ]
     }
   ],

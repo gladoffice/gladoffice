@@ -106,9 +106,7 @@ export function createSurfaceAgentSkill(options: SurfaceAgentSkillOptions): Agen
       if (lost(reply)) return rejected(EDITOR_LOST)
       if (!reply.ok && reply.code === 'timeout') return rejected(EDITOR_TIMEOUT_OUTPUT)
       if (!reply.ok)
-        return rejected(
-          `The editor refused this action (${reply.code}): ${reply.message.slice(0, 500)}`,
-        )
+        return rejected(`The editor refused this action (${reply.code}): ${reply.message}`)
       if (!execution(reply.value)) return rejected('The editor returned an invalid result.')
       options.onExecuted?.(call, reply.value)
       return reply.value

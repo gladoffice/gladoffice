@@ -76,7 +76,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Ke PowerPoint',
   'ribbon.convert.toImages': 'Ke imej',
   'ribbon.convert.toText': 'Ke teks',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Kenal pasti teks',
   'ribbon.convert.extractImages': 'Ekstrak imej',
   'ribbon.convert.extractText': 'Ekstrak teks',
   'ribbon.review.highlight': 'Serlah',
@@ -227,6 +227,8 @@ export default {
     '"{name}" menggunakan pengendali keselamatan yang tidak disokong.',
   'dialogs.error.outOfMemory':
     '"{name}" terlalu besar untuk dibuka dengan memori yang ada. Tutup tab lain dan cuba lagi.',
+  'dialogs.error.tooLarge':
+    'Hasilnya akan menjadi terlalu besar untuk disimpan, jadi tiada apa-apa diubah. Pisahkan PDF dan cuba lagi dengan bahagian-bahagiannya.',
   'dialogs.error.unexpected': 'Ini tidak dapat diselesaikan. Cuba lagi.',
   'dialogs.error.copyNotAllowed':
     'Tetapan kebenaran PDF ini tidak membenarkan halamannya disalin tanpa kata laluan pemilik.',
@@ -258,7 +260,6 @@ export default {
   'dialogs.extract.remove': 'Padam halaman daripada dokumen ini selepas pengekstrakan',
   'dialogs.extract.submit': 'Ekstrak…',
   'dialogs.extract.notCopied': 'Tidak disalin daripada fail asal: {parts}',
-  'dialogs.extract.pageLabels': 'Label halaman',
   'dialogs.extract.tags': 'Teg',
   'dialogs.replace.title': 'Ganti halaman',
   'dialogs.replace.file': 'Fail pengganti',
@@ -388,8 +389,11 @@ export default {
     'Mengalih keluar semua objek teks dan vektor pada halaman tersebut supaya tiada apa-apa dapat dipulihkan, tetapi teks tidak lagi boleh dicari.',
   'dialogs.applyRedactions.submit': 'Gunakan',
   'dialogs.applyRedactions.done': '{count} bahagian kandungan dipadam.',
+  'dialogs.applyRedactions.pictures':
+    'Ditukar kepada imej kerana teks tersembunyi atau lebih daripada teks biasa dan garisan perlu dibuang (Kenal pasti teks menjadikannya boleh dicari semula): halaman {pages}',
+  'dialogs.applyRedactions.removed': 'Medan borang dan komen yang turut dialih keluar: {items}',
   'dialogs.applyRedactions.elsewhere': 'Teks yang dipadam masih terdapat dalam: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
   'dialogs.removeMetadata.signed':
     'PDF ini telah ditandatangani secara digital. Jika metadata dialih keluar, seluruh fail akan ditulis semula dan semua tandatangan akan menjadi tidak sah.',
   'dialogs.createId.title': 'ID digital baharu',
@@ -616,6 +620,8 @@ export default {
   'forms.signatureHint':
     'Seret untuk meletakkan medan tandatangan kosong; tandatangani dengan Lindungi ▸ Tandatangani.',
   'forms.name': 'Nama',
+  'forms.nameTaken': 'Medan lain sudah dinamakan “{name}”. Pilih nama yang berbeza.',
+  'forms.nameDot': 'Nama medan tidak boleh mengandungi titik.',
   'forms.tooltip': 'Petua alat',
   'forms.tooltipSigned':
     'PDF ini ditandatangani secara digital. Menukar petua alat medan akan membatalkan tandatangannya, jadi petua alat tidak ditukar.',
@@ -677,6 +683,8 @@ export default {
   'protect.certifyHint': 'Perakui dokumen dan sekat perubahan seterusnya.',
   'protect.redactTextHint': 'Seret merentasi teks untuk menandakannya bagi pemadaman kandungan.',
   'protect.redactAreaHint': 'Seret kotak untuk menandakan kawasan bagi pemadaman kandungan.',
+  'protect.redactScan':
+    'Teks pada halaman ini tersembunyi atau berada di bawah gambar, jadi Tandakan teks tidak boleh digunakan di sini. Gunakan Tandakan kawasan dan lukis kotak di atas perkataan tersebut.',
   'signatures.none': 'Dokumen ini tidak mempunyai tandatangan digital.',
   'signatures.status.valid': 'Tandatangan sah',
   'signatures.status.modified': 'Dokumen berubah selepas ditandatangani',

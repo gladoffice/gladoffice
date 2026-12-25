@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
@@ -443,6 +443,12 @@ it('Docs Svelte Insert Chart handles all kinds categories series and numeric val
     input(numbers[2]!, '')
     view.button('ribbonInsert').click()
     await tick()
+    // a value that is no number is said, not left out in silence
+    expect(view.target.querySelector('[role="alert"]')!.textContent).toContain('1')
+    expect(view.props.onClose).not.toHaveBeenCalled()
+    input(numbers[1]!, '')
+    view.button('ribbonInsert').click()
+    await tick()
     const chart = view.owner.state.doc.child(1).attrs.genChart
     expect(chart.kind).toBe(kind)
     expect(chart.categories).toHaveLength(4)
@@ -450,40 +456,19 @@ it('Docs Svelte Insert Chart handles all kinds categories series and numeric val
     expect(chart.series[0].values).toEqual([1234.5, null, null, null])
   }
 })
-it('Docs Svelte Insert Chart reads decimal commas in the UI language', async () => {
+it('Docs Svelte Insert Chart reads the values as the Region writes them, in every UI language', async () => {
+  localStorage.setItem('gladoffice.ui.region', 'DE')
+  onTestFinished(() => localStorage.removeItem('gladoffice.ui.region'))
   const view = dialog('chart')
-  flushSync(() => {
-    Object.assign(view.props, { lang: 'de' })
-  })
   const numbers = view.target.querySelectorAll<HTMLInputElement>('td input')
   input(numbers[0]!, '1.234,5')
   input(numbers[1]!, '2,5')
+  // the Region while it was typed counts, not the one at Insert
+  localStorage.setItem('gladoffice.ui.region', 'US')
   view.button('ribbonInsert').click()
   await tick()
   const chart = view.owner.state.doc.child(1).attrs.genChart
   expect(chart.series[0].values.slice(0, 2)).toEqual([1234.5, 2.5])
-})
-it('Docs Svelte Insert Chart preserves numeric drafts across language changes', async () => {
-  for (const [from, to, first, second] of [
-    ['en', 'de', '1.5', '2,5'],
-    ['de', 'en', '1,5', '2.5'],
-  ] as const) {
-    const view = dialog('chart')
-    Object.assign(view.props, { lang: from })
-    await tick()
-    const numbers = view.target.querySelectorAll<HTMLInputElement>('td input')
-    numbers[0]!.focus()
-    input(numbers[0]!, first)
-    Object.assign(view.props, { lang: to })
-    await tick()
-    expect(document.activeElement).toBe(numbers[0])
-    expect(numbers[0]!.value).toBe(first)
-    input(numbers[1]!, second)
-    view.button('ribbonInsert').click()
-    await tick()
-    const chart = view.owner.state.doc.child(1).attrs.genChart
-    expect(chart.series[0].values.slice(0, 2)).toEqual([1.5, 2.5])
-  }
 })
 it('Docs Svelte Insert Chart reads Arabic formatted numbers', async () => {
   const view = dialog('chart')

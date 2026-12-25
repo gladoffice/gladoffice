@@ -89,6 +89,7 @@ async function openWith(attachment: Uint8Array) {
   handle = await mountEditor(host, ctx)
   flushSync()
   const agent = handle.agent!
+  await agent.inspect({})
   await agent.beginRun({ runId: 'r1', attachmentIds: ['a1'] })
   const reply = await agent.execute({
     runId: 'r1',

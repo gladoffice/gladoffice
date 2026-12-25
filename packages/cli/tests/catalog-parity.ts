@@ -10,6 +10,7 @@ import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { FEATURE_3D } from '@gladoffice/platform/features'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { textTools } from '@gladoffice/code/agent/tools'
 import { TEXT_RENDER } from '@gladoffice/code/agent/render'
@@ -120,7 +121,7 @@ const OWN_INPUT = ['guide', 'picture_search', 'svg_asset_search', 'svg_asset_ins
 /** The SVG editor's tools, from its surface over a blank drawing (the tools need no live editor). */
 async function svgTools(): Promise<{ tool: { name: string; inputSchema: unknown } }[]> {
   const editor = {
-    document: { project: createBlankProject() },
+    document: { project: createBlankProject(), edits: documentEdits({ onDirty() {} }) },
     selection: { selectedIds: [], selectedBoneId: null },
     playback: { currentTime: 0 },
   }

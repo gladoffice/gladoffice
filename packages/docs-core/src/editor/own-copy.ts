@@ -13,9 +13,9 @@ const NO_PLACE = { docxIndex: null, cellSource: null, cellBefore: false, cellSdt
 /**
  * A copied node as a new one: no place in the opened file (a protected block names the block it
  * comes from), no revision ids, and its notes, comments, bookmarks and content control under
- * what `rename` gives.
+ * what `rename` gives. Null: a mark whose note is gone.
  */
-function renewed(node: PmNode, rename: Rename): PmNode {
+function renewed(node: PmNode, rename: Rename): PmNode | null {
   const list = (kind: Named, ids: unknown) => {
     const kept = ((ids as string[] | null) ?? []).flatMap((id) => rename(kind, id) ?? [])
     return kept.length ? kept : null
@@ -52,6 +52,8 @@ function renewed(node: PmNode, rename: Rename): PmNode {
     pPrChange: from.pPrChange && JSON.stringify(noId(JSON.parse(from.pPrChange))),
   }
   const id = node.type.name === 'docNoteRef' && rename(from.kind, String(from.id))
+  // a label without a mark stands for a note that the opened file lacks too
+  if (id === null && (from.label === null || from.mark !== null)) return null
   return node.type.create(id ? { ...attrs, id } : attrs, node.content, marks)
 }
 
@@ -93,13 +95,12 @@ export function moveBookmarks(tr: Transaction, content: Fragment, at: number): v
 
 /**
  * transformPasted: the editor's own latest copy when the pasted HTML names it and still has its
- * text, else null. Of what the document still holds, a note or comment gets the id `copyBody`
- * gives its copy, and a bookmark or content control stays with the original, unless the
- * bookmark's text was cut (moveBookmarks). A comment on several paragraphs needs both its ends.
+ * text, else null. A note or comment gets the id `copyBody` gives it, and a bookmark or content
+ * control stays with the original, unless the bookmark's text was cut (moveBookmarks). A comment on several paragraphs needs both its ends.
  */
 export function ownCopy(
   view: EditorView,
-  copyBody: (kind: WithBody, id: string, rename: Rename) => string | null,
+  copyBody: (kind: WithBody, id: string, held: boolean, rename: Rename) => string | null,
 ): Slice | null {
   const copy = namedCopy(view)
   if (!copy) return null
@@ -121,9 +122,9 @@ export function ownCopy(
   })
   const rename: Rename = (kind, name) => {
     if (kind === 'comment' && loneEnds.has(name)) return null
-    if (!held.has(kind + name)) return name
-    if (kind === 'bookmark' || kind === 'control') return null
-    if (!names.has(kind + name)) names.set(kind + name, copyBody(kind, name, rename))
+    const isHeld = held.has(kind + name)
+    if (kind === 'bookmark' || kind === 'control') return isHeld ? null : name
+    if (!names.has(kind + name)) names.set(kind + name, copyBody(kind, name, isHeld, rename))
     return names.get(kind + name)!
   }
   return new Slice(

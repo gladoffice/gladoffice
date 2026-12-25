@@ -44,7 +44,7 @@
     {
       "h2": "Guardar AAC tal como está",
       "paragraphs": [
-        "Audio no escribe `.aac` sin contenedor. Si editas AAC y pulsas Guardar, pasa a WAV del mismo nombre y el original queda intacto. Para conservar AAC, guarda como **Audio M4A, AAC** en un navegador que codifique AAC."
+        "La aplicación Audio no escribe archivos `.aac` sueltos. Si editas un AAC y pulsas Guardar, se convierte en un WAV del mismo nombre y el original queda intacto. Para conservar AAC, guarda como **Audio M4A, AAC**."
       ]
     }
   ],

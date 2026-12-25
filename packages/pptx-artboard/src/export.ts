@@ -73,6 +73,7 @@ import { writeCustomShows } from './custom-shows'
 import { packPptx, setHidden } from './hidden'
 import { SHOW_ACTIONS } from './show-links'
 import { writeShowAnimation, writeShowLoop } from './show-props'
+import { inSlideSize } from './slide-size'
 import { emu, hexColor } from './units'
 import { lostOutlines, writeSmartArt } from './export-smartart'
 import {
@@ -492,7 +493,12 @@ export function exportPptx(
   doc: ArtboardDocument,
   options: { loadImage?: LoadImage } = {},
 ): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
-  return withParseMemo(() => exportDeck(doc, options))
+  return withParseMemo(async () => {
+    const sized = inSlideSize(doc)
+    const made = await exportDeck(sized, options)
+    if (sized !== doc) made.notice.push({ page: 0, kind: 'scaled', element: '' })
+    return made
+  })
 }
 
 async function exportDeck(

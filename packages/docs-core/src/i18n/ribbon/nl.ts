@@ -400,6 +400,7 @@ export const nl = {
   ribbonCategoryN: 'Categorie {n}',
   ribbonSeriesN: 'Reeks {n}',
   ribbonChartAddCategory: '+ Categorie',
+  ribbonChartNotNumbers: 'Waarden die geen getal zijn: {count}',
   ribbonChartAddSeries: '+ Reeks',
   ribbonLinkInsertTitle: 'Hyperlink invoegen',
   ribbonLinkEditTitle: 'Hyperlink bewerken',

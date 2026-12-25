@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { readBookmarks, writeBookmarks } from '@/engine/pdfium/bookmarks';
+import { readLinks } from '@/engine/pdfium/links';
+import { notCopied } from '@/engine/pdfium/not-copied';
 import {
   chunkRanges,
   clearCropBox,
   cropPages,
   deletePages,
+  extractPageRanges,
   extractPages,
   getPageBoxes,
   importFilePages,
@@ -79,6 +83,75 @@ describe('page operations', () => {
     expect(widths(ex)).toEqual([842, 200]);
     ex.dispose();
     doc.dispose();
+  });
+
+  it('extracted pages keep their bookmarks, under the titles above them', async () => {
+    const doc = await PdfDocument.open(await distinctPages(4));
+    const leaf = (title: string, pageIndex: number) => ({ title, pageIndex, y: 400, children: [] });
+    writeBookmarks(doc, [
+      { ...leaf('One', 0), children: [leaf('Two', 1), leaf('Three', 2)] },
+      { title: 'Site', pageIndex: null, uri: 'https://example.com/', children: [] },
+      { title: 'Part', pageIndex: null, children: [leaf('Four', 3)] },
+    ]);
+    const [two, last, none] = await Promise.all(
+      (await extractPageRanges(doc, [[2, 0], [3], [1]])).map(async (bytes) => {
+        const part = await PdfDocument.open(bytes);
+        const list = readBookmarks(part);
+        part.dispose();
+        return list;
+      }),
+    );
+    expect(two).toEqual([{ ...leaf('One', 1), children: [leaf('Three', 0)] }]);
+    expect(last).toEqual([{ title: 'Part', pageIndex: null, children: [leaf('Four', 0)] }]);
+    expect(none).toEqual([{ title: 'One', pageIndex: null, children: [leaf('Two', 0)] }]);
+    expect(notCopied(doc)).toEqual(['bookmarks']);
+    writeBookmarks(doc, [leaf('One', 0)]);
+    expect(notCopied(doc)).toEqual([]);
+    doc.dispose();
+  });
+
+  it('extracted and inserted pages keep their links to each other, to later pages and named places too', async () => {
+    const page = '/Type /Page /Parent 2 0 R /MediaBox [0 0 300 500]';
+    const link = (target: string) =>
+      `<< /Type /Annot /Subtype /Link /Rect [10 10 50 50] /Border [0 0 0] ${target} >>`;
+    const links = [
+      link('/Dest [6 0 R /XYZ null 400 null]'),
+      link('/A << /S /GoTo /D [6 0 R /Fit] >>'),
+      link('/Dest /place'),
+      link('/Dest [5 0 R /Fit]'),
+      link('/A << /S /URI /URI (https://example.com/) >>'),
+    ];
+    const book = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /Dests << /place [6 0 R /Fit] >> >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R 5 0 R 6 0 R] /Count 3 >>' },
+        { num: 3, body: `<< ${page} /Annots [${links.join(' ')}] >>` },
+        { num: 5, body: `<< ${page} >>` },
+        { num: 6, body: `<< ${page} /Annots [${link('/Dest [3 0 R /Fit]')}] >>` },
+      ],
+      1,
+    );
+    const targets = async (bytes: Uint8Array) => {
+      const doc = await PdfDocument.open(bytes);
+      const all = Array.from({ length: doc.pageCount }, (_, i) =>
+        readLinks(doc, i).map(({ pageIndex, uri }) => uri ?? pageIndex),
+      );
+      doc.dispose();
+      return all;
+    };
+    const site = 'https://example.com/';
+    const doc = await PdfDocument.open(book);
+    const forward = [1, 1, 1, undefined, site];
+    expect(await targets(await extractPages(doc, [0, 2]))).toEqual([forward, [0]]);
+    expect(await targets(await extractPages(doc, [2, 0]))).toEqual([
+      [1],
+      [0, 0, 0, undefined, site],
+    ]);
+    doc.dispose();
+    const other = await PdfDocument.open(await distinctPages(1));
+    await importFilePages(other, book, 1);
+    expect(await targets(other.save())).toEqual([[], [3, 3, 3, 2, site], [], [1]]);
+    other.dispose();
   });
 
   it('crops pages', async () => {

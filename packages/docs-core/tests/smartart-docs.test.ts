@@ -8,7 +8,7 @@ import { buildBlankDocx, parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { editorExtensions } from '../src/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
-import { executeTool, markDocSeen } from '../src/ai/tools'
+import { executeTool } from '../src/ai/tools'
 import { smartArtActionAttrs, newSmartArtAttrs } from '../src/editor/smartart'
 import { diagramSpecOf } from '../src/editor/extensions/protected-box-spec'
 import { selectedSmartArt, smartArtCommand } from '../src/editor/smartart-pick'
@@ -67,14 +67,12 @@ it('a node picture in Docs is PNG, JPEG or GIF bytes, drawn in the node and refu
   expect(smartArtActionAttrs(next, { picture: null }, 'n1')!.genDiagram).toEqual(attrs.genDiagram)
 })
 
-const run = (editor: Editor, name: string, input: object) => {
-  markDocSeen(editor)
-  return executeTool(
+const run = (editor: Editor, name: string, input: object) =>
+  executeTool(
     editor,
     { id: 'c', name, input: input as Record<string, unknown> },
     { bullet: null, ordered: null },
   ) as Awaited<ReturnType<typeof executeTool>>
-}
 
 const diagramBlock = (editor: Editor) => {
   let found: Record<string, unknown> | null = null

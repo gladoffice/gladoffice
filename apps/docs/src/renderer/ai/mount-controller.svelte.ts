@@ -100,6 +100,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         getSourceGeneration: () => currentDocGeneration(controller.editor),
         editable: () => policy().editable,
         stores: controller.agentStores,
+        edits: controller.edits,
         headingPages: () => controller.ribbonActions.headingPages(),
         getNumIds,
         ...(writer

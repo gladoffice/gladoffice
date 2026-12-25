@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Bỏ trang tính ẩn và trang biểu đồ, cũng như ảnh và biểu đồ."
+      "text": "Bỏ trang tính ẩn, hàng và cột ẩn, hàng bị bộ lọc ẩn và trang biểu đồ, cũng như ảnh và biểu đồ."
     },
     {
       "text": "Bảng cố định: công thức, sắp xếp và lọc không hoạt động trong trang."

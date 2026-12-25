@@ -47,7 +47,7 @@
       "text": "Vzorce se změní na výsledky a formátování, sloučené buňky, grafy a obrázky se vynechají."
     },
     {
-      "text": "Oddělovačem je vždy čárka a řádky končí konci řádků Windows (CRLF)."
+      "text": "Oddělovačem je čárka, nebo středník, pokud vaše Oblast píše desetinná čísla s čárkou, stejně jako v Excelu. Řádky končí konci řádků Windows (CRLF)."
     },
     {
       "text": "List, jehož text přesáhne 64 milionů znaků, je pro export příliš velký a aplikace to oznámí."
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Mohu získat CSV se středníky místo čárek?",
-      "a": "Exportovat CSV vždy používá čárky. V programech očekávajících středníky lze obvykle oddělovač nastavit při importu. Pokud vyhovují tabulátory, použijte místo toho Soubor › Exportovat TSV…."
+      "a": "Ano. Exportovat CSV používá středníky, když je v Nastavení › Oblast země, která píše desetinná čísla s čárkou, například Německo, jinak čárky. Pokud vyhovují tabulátory, použijte místo toho Soubor › Exportovat TSV…."
     },
     {
       "q": "Proč moje data nebo čísla v CSV vypadají jinak?",

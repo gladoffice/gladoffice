@@ -41,7 +41,15 @@
     svgImageUrl,
     textPrintDocument,
   } from './preview'
-  import { endingOf, lineEndingExtension, withEnding, type LineEnding } from './line-endings'
+  import {
+    endingHistory,
+    endingIn,
+    endingOf,
+    lineEndingExtension,
+    setEnding,
+    withEnding,
+    type LineEnding,
+  } from './line-endings'
   import { searchPhrases, translate, type CodeKey, type CodeStrings } from './strings'
   import type { Params } from '@gladoffice/i18n'
 
@@ -94,8 +102,8 @@
     onSaveEncoding: (encoding: TextEncodingName) => void
     lang: string
     strings: CodeStrings
-    /** a change; the text itself is read from the view when it is needed */
-    onEdit: () => void
+    /** a change of the state `before`; the text itself is read from the view when it is needed */
+    onEdit: (before: EditorState) => void
     onOpen: () => void
     onSave: () => void
     onSaveAs: () => void
@@ -293,6 +301,7 @@
         extensions: [
           ...editorSetup([{ key: 'Mod-p', preventDefault: true, run: () => (void print(), true) }]),
           separator.of(lineEndingExtension(untrack(() => lineEnding))),
+          endingHistory(separator),
           wrapping.of([]),
           language.of([]),
           labels.of(interfaceText()),
@@ -306,9 +315,15 @@
               line = at.number
               column = head - at.from + 1
             }
+            // a reopen has set it already
+            if (endingIn(update.state) !== lineEnding) {
+              lineEnding = endingIn(update.state)
+              current = update.state.sliceDoc()
+              onEdit(update.startState)
+            }
             if (!update.docChanged) return
             readAfterPause()
-            if (!reopening) onEdit()
+            if (!reopening) onEdit(update.startState)
           }),
         ],
       }),
@@ -386,11 +401,7 @@
    */
   function setLineEnding(ending: LineEnding): void {
     closeStatusMenu()
-    if (!view || ending === lineEnding) return
-    lineEnding = ending
-    view.dispatch({ effects: separator.reconfigure(lineEndingExtension(ending)) })
-    current = view.state.sliceDoc()
-    onEdit()
+    if (ending !== lineEnding) view?.dispatch({ effects: setEnding.of(ending) })
   }
 
   function reopenWith(next: TextEncodingName): void {

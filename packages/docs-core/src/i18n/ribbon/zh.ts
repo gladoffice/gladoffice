@@ -404,6 +404,7 @@ export const zh = {
   ribbonCategoryN: '类别{n}',
   ribbonSeriesN: '系列{n}',
   ribbonChartAddCategory: '+类别',
+  ribbonChartNotNumbers: '不是数字的值：{count}',
   ribbonChartAddSeries: '+系列',
   // Hyperlink dialog
   ribbonLinkInsertTitle: '插入超链接',

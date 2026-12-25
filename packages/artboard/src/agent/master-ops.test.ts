@@ -493,6 +493,7 @@ describe('master ops through the agent surface', () => {
   async function surface(doc: ArtboardDocument, runId: string) {
     editor.loadDoc(doc)
     const agent = createArtboardAgentSurface()
+    await agent.inspect({})
     value(await agent.beginRun({ runId, attachmentIds: [] }))
     const call = async (name: string, input: Record<string, unknown>) =>
       value(await agent.execute({ runId, call: { id: name, name, input } }))

@@ -1,11 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { AgentSurfaceError, createAgentSurface, SAVE_THROUGH_WORKSPACE } from '../src/agent-surface'
 import type { AgentToolCapability, UndoStatus } from '../src/agent'
+import { COMPARED, documentEdits } from '../src/document-edits'
 
 /** A tiny editor: a list of lines with an undo stack of whole states. */
 function editor() {
-  const doc = { lines: ['a', 'b'], selected: null as string | null, readOnly: false }
+  const edits = documentEdits({ onDirty() {} })
+  let lines = ['a', 'b']
+  const doc = {
+    get lines() {
+      return lines
+    },
+    set lines(now) {
+      lines = now
+      edits.changed(COMPARED)
+    },
+    selected: null as string | null,
+    readOnly: false,
+  }
   const past: string[][] = []
   const runs = new Map<string, { steps: number; top: string[] }>()
   const tools: AgentToolCapability[] = [
@@ -31,6 +44,8 @@ function editor() {
     // A selection run gets no 'explode' tool.
     tools: (selection) => (selection ? tools.filter((t) => t.tool.name !== 'explode') : tools),
     editable: () => !doc.readOnly,
+    edits: () => edits,
+    content: () => doc.lines,
     selection: () => doc.selected,
     summarize: (selection) => `Selected ${selection}`,
     document: () => doc.lines.join('\n'),
@@ -52,7 +67,7 @@ function editor() {
       if (call.name === 'explode') throw new Error('internal detail')
       if (call.name === 'refuse') throw new AgentSurfaceError('invalid', 'Line 9 does not exist.')
       past.push(doc.lines)
-      doc.lines = [...doc.lines, String(call.input.text)]
+      run.commit(() => (doc.lines = [...doc.lines, String(call.input.text)]))
       const entry = runs.get(run.id) ?? { steps: 0, top: doc.lines }
       runs.set(run.id, { steps: entry.steps + 1, top: doc.lines })
       return { output: 'ok', mutated: true, summary: `Appended (${run.selection ?? 'none'})` }
@@ -73,6 +88,7 @@ const call = (name: string, input: Record<string, unknown> = {}) => ({ id: name,
 describe('agent surface helper', () => {
   it('the host hears which run ends and answers listen only between runs', async () => {
     const ended: unknown[] = []
+    const edits = documentEdits({ onDirty() {} })
     const surface = createAgentSurface<string>({
       domain: 'audio',
       systemPrompt: () => '',
@@ -80,6 +96,7 @@ describe('agent surface helper', () => {
       selection: () => null,
       summarize: String,
       document: () => '',
+      edits: () => edits,
       execute: () => ({ output: '', summary: '' }),
       endRun: (runId, { outside, continues }) => void ended.push([runId, outside, continues]),
       undoRun: () => 'gone',
@@ -170,6 +187,7 @@ describe('agent surface helper', () => {
 
   it('agent surface keeps editor error messages and hides thrown ones', async () => {
     const { surface } = editor()
+    await surface.inspect({})
     await surface.beginRun({ runId: 'r1', attachmentIds: [] })
     expect(await surface.execute({ runId: 'r1', call: call('refuse') })).toEqual({
       ok: false,
@@ -185,6 +203,7 @@ describe('agent surface helper', () => {
 
   it('agent surface undoes a run only while it is the latest change', async () => {
     const { doc, surface } = editor()
+    await surface.inspect({})
     await surface.beginRun({ runId: 'r1', attachmentIds: [] })
     await surface.execute({ runId: 'r1', call: call('append', { text: 'c' }) })
     await surface.execute({ runId: 'r1', call: call('append', { text: 'd' }) })
@@ -244,6 +263,7 @@ describe('agent surface helper', () => {
 
   it('agent surface assesses a destructive call without running it', async () => {
     const { doc, surface } = editor()
+    await surface.inspect({})
     await surface.beginRun({ runId: 'r1', attachmentIds: [] })
     const many = await surface.assess!({ runId: 'r1', call: call('append', { many: [1, 2, 3] }) })
     expect(many).toEqual({ ok: true, value: { kind: 'delete-content', count: 3 } })
@@ -271,130 +291,6 @@ describe('agent surface helper', () => {
       ok: true,
       value: null,
     })
-  })
-})
-
-describe('places', () => {
-  it('an edit by a place the person moved is refused until the model reads, also after a wait', async () => {
-    let lines = ['a', 'b']
-    let loaded: (() => void) | undefined
-    const tool = (name: string, effect: 'read' | 'edit'): AgentToolCapability => ({
-      tool: { name, description: name, inputSchema: {} },
-      effect,
-      destructive: () => ({ kind: 'delete-content', count: 1 }),
-    })
-    const surface = createAgentSurface<string>({
-      domain: 'text',
-      systemPrompt: () => '',
-      tools: () => [tool('read', 'read'), tool('guide', 'read'), tool('set', 'edit')],
-      places: {
-        now: () => lines,
-        used: (call) => call.input.line !== undefined,
-        shown: /^read$/,
-        words: 'line numbers',
-        read: 'read',
-      },
-      selection: () => 'b',
-      summarize: (s) => s,
-      document: () => lines.join('\n'),
-      async execute({ name, input }, run) {
-        if (name !== 'set') return { output: '', summary: '' }
-        if (input.slow) await new Promise<void>((resolve) => (loaded = resolve))
-        run.assertPlaces()
-        lines = [...lines, 'mine']
-        return { output: '', summary: '', mutated: true }
-      },
-      undoRun() {
-        lines = lines.slice(0, -1)
-        return 'undone'
-      },
-    })
-    const context = await surface.inspect({})
-    const selectionId = context.ok ? context.value.selection!.id : ''
-    await surface.beginRun({ runId: 'r', selectionId, attachmentIds: [] })
-    const run = (name: string, input = {}) =>
-      surface.execute({ runId: 'r', call: call(name, input) })
-    const assess = () => surface.assess!({ runId: 'r', call: call('set', { line: 1 }) })
-    const typed = () => (lines = ['typed', ...lines])
-    expect(await run('set', { line: 1 })).toMatchObject({ ok: true })
-    expect(await run('set', { line: 1 })).toMatchObject({ ok: true })
-    expect(await assess()).toMatchObject({ value: { kind: 'delete-content' } })
-
-    typed()
-    const refused = await run('set', { line: 1 })
-    expect(refused).toMatchObject({ ok: false, code: 'stale' })
-    expect(!refused.ok && refused.message).toContain('selection of the request may have moved')
-    // execute refuses it: the dock has nothing to ask
-    expect(await assess()).toEqual({ ok: true, value: null })
-    // a guide, the dock looking for itself and an edit without a place show the model nothing
-    await run('guide')
-    await surface.inspect({})
-    expect(await run('set')).toMatchObject({ ok: true })
-    expect(await run('set', { line: 1 })).toMatchObject({ ok: false, code: 'stale' })
-    await run('read')
-    expect(await run('set', { line: 1 })).toMatchObject({ ok: true })
-
-    // the person types while the call waits for a picture
-    const slow = run('set', { line: 1, slow: true })
-    await vi.waitFor(() => expect(loaded).toBeDefined())
-    typed()
-    const now = lines
-    loaded!()
-    expect(await slow).toMatchObject({ ok: false, code: 'stale' })
-    expect(lines).toBe(now)
-
-    // the run's own undo is no edit of the person's, and shows none
-    const again = async (runId: string) => {
-      await surface.endRun({ runId: 'r' })
-      expect(await surface.undoRun({ runId: 'r' })).toEqual({ ok: true, value: 'undone' })
-      await surface.beginRun({ runId, attachmentIds: [] })
-      const reply = await surface.execute({ runId, call: call('set', { line: 1 }) })
-      await surface.endRun({ runId })
-      await surface.beginRun({ runId: 'r', attachmentIds: [] })
-      return reply
-    }
-    expect(await again('typed')).toMatchObject({ ok: false, code: 'stale' })
-    await run('read')
-    expect(await again('undone')).toMatchObject({ ok: true })
-
-    // the third refusal of a run: a person who keeps typing must not keep the model going
-    const messages: string[] = []
-    for (let i = 0; i < 3; i++) {
-      typed()
-      const reply = await run('set', { line: 1 })
-      messages.push(reply.ok ? '' : reply.message)
-      await run('read')
-    }
-    expect(messages.map((text) => /read it again/.test(text))).toEqual([true, true, false])
-    expect(messages[2]).toMatch(/still editing.*Stop here/)
-
-    // a call that waited after its run ended commits nothing
-    loaded = undefined as typeof loaded
-    const late = run('set', { slow: true })
-    await vi.waitFor(() => expect(loaded).toBeDefined())
-    const ended = surface.endRun({ runId: 'r' })
-    const kept = lines
-    loaded!()
-    expect(await late).toMatchObject({ ok: false, code: 'stale' })
-    await ended
-    expect(lines).toBe(kept)
-
-    // what the app's own assistant sees and edits is not seen by an outside agent, nor the reverse
-    const outside = async (runId: string) => {
-      await surface.beginRun({ runId, attachmentIds: [], outside: true })
-      const reply = await surface.execute({ runId, call: call('set', { line: 1 }) })
-      await surface.endRun({ runId })
-      return reply
-    }
-    await surface.inspect({ outside: true })
-    expect(await outside('o1')).toMatchObject({ ok: true })
-    await surface.inspect({})
-    await surface.beginRun({ runId: 'own', attachmentIds: [] })
-    await surface.execute({ runId: 'own', call: call('set', { line: 1 }) })
-    await surface.endRun({ runId: 'own' })
-    expect(await outside('o2')).toMatchObject({ ok: false, code: 'stale' })
-    await surface.inspect({ outside: true })
-    expect(await outside('o3')).toMatchObject({ ok: true })
   })
 })
 

@@ -117,7 +117,7 @@
           "text": "Las capas de forma con relleno o trazo de color uniforme se abren como capas de forma. Los rectángulos, los rectángulos redondeados y las elipses conservan su tipo. Las demás formas se importan como trazados con el mismo aspecto."
         },
         {
-          "text": "Los efectos de sombra paralela, trazo, resplandor exterior y superposición de colores se abren como estilos de capa. Otros efectos, como la sombra interior, el bisel o la superposición de degradado, no se muestran y se pierden al guardar."
+          "text": "Los efectos de sombra paralela, trazo, resplandor exterior y superposición de colores se abren como estilos de capa. Otros efectos, como la sombra interior, el bisel o la superposición de degradado, no se muestran, pero al guardar como PSD se conservan. Los efectos con un motivo se pierden."
         }
       ]
     },
@@ -182,7 +182,7 @@
           "text": "El editor trabaja con 8 bits por canal de color. Un PNG, TIFF o PSD de 16 bits se abre con 8 bits."
         },
         {
-          "text": "Una imagen modificada se guarda solo con sus píxeles. No se escriben datos de cámara, ubicación ni perfiles de color. Una imagen sin modificar se guarda como estaba el archivo original."
+          "text": "Un JPEG, PNG, WebP o PSD modificado conserva los datos de cámara y la ubicación, también si lo guardas en otro de estos formatos. Para hacer copias sin ellos, usa Archivo › Conversión por lotes…. Los colores se convierten a sRGB; solo los archivos PSD y TIFF conservan su perfil de color. Una imagen sin modificar se guarda como estaba el archivo original."
         },
         {
           "text": "Un AVIF animado se abre en su primer fotograma."

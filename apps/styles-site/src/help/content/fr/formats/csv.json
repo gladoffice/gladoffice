@@ -44,7 +44,7 @@
           "text": "Le jeu de caractères est détecté dans le premier mégaoctet : marque d’ordre des octets, UTF-8 ou UTF-16, puis GB18030, Shift_JIS, Big5, EUC-KR ou Windows-1252."
         },
         {
-          "text": "Les nombres simples deviennent des nombres. Les zéros initiaux (`007`), un signe `+` et les entiers de plus de 15 chiffres restent du texte, pour préserver codes, téléphones et identifiants. Les dates restent du texte."
+          "text": "Les nombres simples deviennent des nombres. Les zéros initiaux (`007`), un signe `+` et les entiers de plus de 15 chiffres restent du texte, pour préserver codes, téléphones et identifiants. Les dates restent du texte quand Paramètres › Région est sur États-Unis ; avec une autre Région, les dates et les nombres écrits à sa manière sont lus comme tels."
         },
         {
           "text": "Jusqu’à 1,048,576 lignes et 16,384 colonnes s’ouvrent, comme dans Excel. Si le fichier est plus long, l’application ouvre les premières lignes et le signale."
@@ -54,7 +54,7 @@
     {
       "h2": "Comment GladOffice enregistre un CSV",
       "paragraphs": [
-        "Enregistrer réécrit le fichier en CSV : les valeurs affichées de la feuille active, en UTF-8 avec marque d’ordre des octets et fins de ligne Windows, correctement lues par Excel. Si le classeur contient plus que des valeurs simples (formules, mise en forme, autres feuilles), l’application demande d’abord s’il faut garder CSV ou enregistrer en `.xlsx`.",
+        "Enregistrer réécrit le fichier en CSV : les valeurs affichées de la feuille active, avec le séparateur, le jeu de caractères et les fins de ligne qu’avait le fichier. Si un nouveau caractère n’entre pas dans ce jeu de caractères, le fichier passe en UTF-8 et un avis le signale. Un nouveau CSV créé depuis un autre format est en UTF-8 avec marque d’ordre des octets et fins de ligne Windows, correctement lues par Excel. Si le classeur contient plus que des valeurs simples (formules, mise en forme, autres feuilles), l’application demande d’abord s’il faut garder CSV ou enregistrer en `.xlsx`.",
         "Données › À partir d’un fichier texte/CSV importe un CSV dans la sélection active d’un autre classeur, jusqu’à 50,000 cellules."
       ]
     }

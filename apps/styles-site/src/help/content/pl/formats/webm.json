@@ -44,7 +44,7 @@
           "text": "Zapisuje WebM z obrazem VP9 lub VP8, jeśli przeglądarka nie koduje VP9, oraz dźwiękiem Opus lub Vorbis."
         },
         {
-          "text": "Przy zapisie WebM jako MP4 obraz VP9, VP8 lub AV1 jest ponownie kodowany w H.264. Dźwięk Opus staje się AAC, jeśli przeglądarka koduje AAC."
+          "text": "Przy zapisie WebM jako MP4 obraz VP9, VP8 lub AV1 jest ponownie kodowany w H.264, a dźwięk Opus staje się AAC."
         },
         {
           "text": "Przezroczystość w WebM z VP9 lub VP8 nie jest zachowywana przy zapisie."

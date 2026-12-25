@@ -16,6 +16,7 @@ import {
   newSmartArtAttrs,
   smartArtOutline,
 } from '../../editor/smartart'
+import { blockNumber } from '../block-numbers'
 import { blockRangePositions } from '../protocol'
 import type { ToolExecution } from '../tools'
 import { fail } from './tool-helpers'
@@ -48,7 +49,7 @@ export function runSmartArtTool(
       const { to } = blockRangePositions(editor, after, after)
       editor.chain().insertContentAt(to, { type: 'docProtected', attrs }).run()
       return {
-        output: `Inserted a ${layout} SmartArt diagram at block ${after + 1}: ${smartArtOutline(attrs.genDiagram)}`,
+        output: `Inserted a ${layout} SmartArt diagram at block ${blockNumber(editor.state.doc, after + 1)}: ${smartArtOutline(attrs.genDiagram)}`,
         mutated: true,
         summary: t('aiSumSmartArt'),
       }
@@ -61,7 +62,10 @@ export function runSmartArtTool(
       const node = editor.state.doc.child(idx)
       let attrs: Record<string, unknown> = { ...node.attrs }
       if (node.type.name !== 'docProtected' || !diagramOfAttrs(attrs))
-        return fail(t('aiSumSmartArt'), `block ${idx} is not a SmartArt diagram with an outline`)
+        return fail(
+          t('aiSumSmartArt'),
+          `block ${blockNumber(editor.state.doc, idx)} is not a SmartArt diagram with an outline`,
+        )
       const ops: unknown[] = Array.isArray(call.input.ops) ? call.input.ops : []
       for (const op of ops) {
         try {
@@ -74,7 +78,7 @@ export function runSmartArtTool(
       const { from } = blockRangePositions(editor, idx, idx)
       editor.view.dispatch(editor.state.tr.setNodeMarkup(from, undefined, attrs))
       return {
-        output: `Updated SmartArt block ${idx}: ${smartArtOutline(diagramOfAttrs(attrs)!)}`,
+        output: `Updated SmartArt block ${blockNumber(editor.state.doc, idx)}: ${smartArtOutline(diagramOfAttrs(attrs)!)}`,
         mutated: true,
         summary: t('aiSumSmartArt'),
       }

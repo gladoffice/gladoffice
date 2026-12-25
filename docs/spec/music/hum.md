@@ -362,10 +362,9 @@ The dock asks before a transcription that may write over notes (Codex review, 20
 its length is known only once heard, so `destructive` counts the bars of the target track
 that hold notes from the op's bar to the section's end, and any such bar asks, "Delete or
 empty bars: N" (`delete-content`, unit `bars`); a take into empty bars is not asked about.
-The answer holds for the score as it was asked about: a transcription the dock asked about
-is refused, unread, when the score changed before it ran (an Undo while the question was
-open), and is sent again to be asked again. The answer holds for its run only: a run's end
-forgets it, so a later run's same transcription is asked about afresh.
+The answer holds for the score as it was asked about: when the score changed before the
+transcription ran (an Undo while the question was open), or while the take was heard, it is
+refused as every edit is ([agent-rpc.md](../agent-rpc.md), Places) and asked about again.
 Acceptance (`apps/music/tests/surface.test.ts`): `the editor's agent transcribes an
 attached audio file as one undo step`, `the editor's agent refuses transcribeAudio
 without an attached audio file it can decode`, `the editor's agent transcribes an attached MP3

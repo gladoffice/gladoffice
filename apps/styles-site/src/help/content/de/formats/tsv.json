@@ -41,7 +41,7 @@
           "text": "Eine `.tsv` öffnet sich immer mit Tabulator als Trennzeichen. Der Zeichensatz wird wie bei CSV erkannt."
         },
         {
-          "text": "Speichern schreibt wieder TSV: die angezeigten Werte des aktiven Blatts in UTF-8 mit Byte-Reihenfolgemarkierung."
+          "text": "Speichern schreibt wieder TSV: die angezeigten Werte des aktiven Blatts im Zeichensatz und mit den Zeilenenden, die die Datei hatte. Eine neue TSV ist UTF-8 mit Byte-Reihenfolgemarkierung."
         },
         {
           "text": "Ein Feld mit Tabulator, Zeilenumbruch oder Anführungszeichen wird wie bei CSV in doppelte Anführungszeichen gesetzt."

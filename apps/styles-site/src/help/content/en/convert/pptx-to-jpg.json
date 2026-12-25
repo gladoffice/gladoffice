@@ -29,7 +29,7 @@
     },
     {
       "title": "Export",
-      "text": "Press **Export**. One slide gives a `.jpg`; all slides give one ZIP of `.jpg` images.",
+      "text": "Press **Export**. One slide gives a `.jpg`; all slides give one ZIP of `.jpg` images, without the hidden ones unless you tick **Include hidden slides**.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
         "packages/artboard/src/export/images.ts (numbers padded to two digits)",

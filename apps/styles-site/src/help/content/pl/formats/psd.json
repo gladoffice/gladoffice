@@ -77,7 +77,7 @@
           "text": "Warstwy kształtów wypełnione gradientem lub wzorkiem oraz obiekty inteligentne otwierają się jako piksele."
         },
         {
-          "text": "Inne efekty warstwy, takie jak Cień wewnętrzny, Faza, Satyna czy Nałożenie gradientu, nie są wyświetlane i przepadają przy zapisie pliku."
+          "text": "Inne efekty warstwy, takie jak Cień wewnętrzny, Faza, Satyna czy Nałożenie gradientu, nie są wyświetlane, ale zapis jako PSD je zachowuje. Efekty ze wzorkiem przepadają."
         },
         {
           "text": "Inne warstwy dopasowania, takie jak Jaskrawość lub Ekspozycja, są pomijane przy otwieraniu pliku."

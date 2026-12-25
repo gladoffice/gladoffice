@@ -73,7 +73,7 @@ file of a skill folder (`skills/<name>/`, `SKILL.md` or a reference file beside 
 - The envelope, the error codes and their exit codes are in `src/result.ts`; adding a
   code means a row in `EXIT_CODES`, the table in `docs/spec/agent-connector.md` (Results
   and errors) and the skill's error table (`tests/skill-names.test.ts` checks both ways).
-- A breaking change bumps `API_VERSION` (`src/api-version.ts`) and adds a "Breaking" line
+- A breaking change bumps `API_VERSION` (`src/api-version.ts`, 2 since 2026-12-24) and adds a "Breaking" line
   to `CHANGELOG.md` (README, Stability).
 - The MCP `tools/list` stays under its byte budget (`tests/mcp.test.ts`); never raise it.
 

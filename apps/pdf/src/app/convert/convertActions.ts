@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Convert tab actions: PDF to images, text and Office files, image extraction, OCR. */
+import { isPlatformCancellation } from '@gladoffice/platform/errors';
+import { untilAborted } from '@gladoffice/platform/worker-task';
 import { showToast } from '@gladoffice/ui/toast-bus';
 import { zipSync } from 'fflate';
 import {
@@ -10,6 +12,7 @@ import {
   type ExtractImagesOptions,
 } from '@/engine/convert';
 import { getPlatform, type Platform } from '@/platform';
+import { onPages } from '@/app/document/edits';
 import { openDocumentWorker } from '@/app/render/pageMirror';
 import { encodeJpegInBrowser } from '@/engine/text/util/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
@@ -67,7 +70,7 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T | nul
   try {
     return await fn();
   } catch (e) {
-    if (e instanceof DOMException && e.name === 'AbortError') return null;
+    if (isPlatformCancellation(e)) return null;
     ui.showError(t('dialogs.error.title'), errorMessage(e));
     return null;
   } finally {
@@ -116,7 +119,7 @@ export const convertActions = {
     target: OfficeTarget,
     dest: { deliver?: Deliver; onProgress?: ExportProgress } = {},
   ): Promise<boolean> {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     // An unencrypted copy: the converter never needs the document password.
     const bytes = await readDocument('toOffice', (doc) => doc.saveWithoutSecurity());
@@ -124,10 +127,10 @@ export const convertActions = {
     const result = await withCancellableBusy('toOffice', async (options) => {
       // Loaded on first use: the converter and its worker, and the OCR language map, stay out
       // of the editor's first download.
-      const [{ pdfToOffice }, { ocrLanguagesFor }] = await Promise.all([
-        import('@/engine/convert/office'),
-        import('@gladoffice/i18n/ocr-languages'),
-      ]);
+      const [{ pdfToOffice }, { ocrLanguagesFor }] = await untilAborted(
+        Promise.all([import('@/engine/convert/office'), import('@gladoffice/i18n/ocr-languages')]),
+        options.signal,
+      );
       return pdfToOffice(bytes, target, {
         ...options,
         onProgress: (page, total) => {
@@ -159,7 +162,7 @@ export const convertActions = {
     /** JPEG or nothing: no PNG when the browser cannot encode JPEG */
     requireJpeg?: boolean;
   }): Promise<boolean> {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     const files = await readDocument('toImages', async (doc) => {
       const out: Record<string, Uint8Array> = {};
@@ -201,14 +204,14 @@ export const convertActions = {
   },
 
   async text(pages?: number[]): Promise<string | null> {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return null;
     const text = await readDocument('text', (doc) => documentText(doc, pages));
     return source.isCurrent() ? text : null;
   },
 
   async toText(pages?: number[], deliver: Deliver = saveAs): Promise<boolean> {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     const text = await readDocument('text', (doc) => documentText(doc, pages));
     if (text === null || !source.isCurrent()) return false;
@@ -217,7 +220,7 @@ export const convertActions = {
 
   async extractImages(pages?: number[], options?: ExtractImagesOptions): Promise<boolean> {
     try {
-      const source = captureCopySource();
+      const source = await captureCopySource();
       if (!source) return saveFailed();
       const images = await readDocument('extractImages', (doc) =>
         extractImages(
@@ -245,7 +248,7 @@ export const convertActions = {
   /** Save one image object (Select tool › Save image as…), in its own format. */
   async saveImage(pageIndex: number, objectIndex: number): Promise<boolean> {
     try {
-      const source = captureCopySource();
+      const source = await captureCopySource();
       if (!source) return saveFailed();
       const [img] =
         (await readDocument('extractImages', (doc) =>
@@ -294,21 +297,27 @@ export const convertActions = {
     let reported = -1;
     let nothing = false;
     const ok = await runDocumentOp(
-      'ocr',
+      `ocr: ${onPages(opts.pages)}`,
       async (doc) => {
+        // Cancel ends the download, and every Tesseract worker mid-page (native-compute.md,
+        // Multi-core OCR)
+        const cancel = new AbortController();
+        uiStore.getState().setBusyCancel(() => cancel.abort(new DocumentOpCancelled()));
         // Loaded on first use, with tesseract.js.
         const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
-          await Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]);
+          await untilAborted(
+            Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]),
+            cancel.signal,
+          );
         // the warm PDFium worker renders: its copy of the open document when that is the
         // document as stored (OCR only adds invisible text, after each page is drawn)
         const shared = await openDocumentWorker();
         const renderer = shared?.slot
           ? workerOcrRenderer(shared.worker, shared.slot)
           : await createOcrRenderer(doc, shared?.worker);
-        // Cancel ends every Tesseract worker mid-page (native-compute.md, Multi-core OCR)
-        const cancel = new AbortController();
-        uiStore.getState().setBusyCancel(() => cancel.abort(new DocumentOpCancelled()));
         try {
+          // ocrPages hears only a Cancel that comes after it starts
+          cancel.signal.throwIfAborted();
           result = await ocrPages(doc, opts.pages, {
             renderer,
             signal: cancel.signal,

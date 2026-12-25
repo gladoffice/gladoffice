@@ -4,6 +4,7 @@
  * the selected cues and the linked media. Every edit is a function of the shared package.
  */
 import type { Params } from '@gladoffice/i18n'
+import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import { checkDocument, type CueIssue } from '@gladoffice/subtitles-core/check'
 import type { Cue, SubtitleDoc } from '@gladoffice/subtitles-core/document'
 import {
@@ -79,6 +80,8 @@ export class SubtitleController {
 
   #past: Step[] = []
   #future: Step[] = []
+  /** The document's changes; the mount gives the ones it tells the shell. */
+  edits = documentEdits({ onDirty() {} })
   /** what the last step edited: the next edit of the same thing joins it */
   #joins: string | undefined
 
@@ -102,6 +105,7 @@ export class SubtitleController {
     this.selected = new Set(id === undefined ? [] : [id])
     this.current = id
     this.caret = this.#joins = undefined
+    this.edits.replaced()
   }
 
   t = (key: Key, params?: Params): string => text(this.strings, uiLang(this.lang), key, params)
@@ -202,6 +206,7 @@ export class SubtitleController {
     this.#joins = undefined
     this.canUndo = this.#past.length > 0
     this.canRedo = this.#future.length > 0
+    this.edits.changed(COMPARED)
     this.changed()
   }
 

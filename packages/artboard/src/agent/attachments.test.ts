@@ -63,6 +63,7 @@ function design(kind?: ArtboardDocument['kind']): ArtboardDocument {
 async function open(doc: ArtboardDocument) {
   editor.loadDoc(doc)
   const agent = createArtboardAgentSurface({ readAttachment })
+  await agent.inspect({})
   const begun = await agent.beginRun({ runId: 'r', attachmentIds: IDS })
   if (!begun.ok) throw new Error(begun.message)
   return async (ops: unknown[]) => {

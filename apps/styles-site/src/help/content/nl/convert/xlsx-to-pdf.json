@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Alleen het actieve werkblad wordt geëxporteerd."
+      "text": "Alleen het actieve werkblad wordt geëxporteerd, zonder de verborgen rijen en kolommen en de rijen die een filter verbergt."
     },
     {
       "text": "Er gaan maximaal 50,000 cellen in één export. Een groter werkblad heeft een kleiner Afdrukbereik nodig en de app meldt dat."
@@ -72,7 +72,7 @@
     },
     {
       "q": "Welk papierformaat gebruikt de PDF?",
-      "a": "Het formaat dat in de werkmap is ingesteld. Een werkmap zonder papierformaat gebruikt A4 staand op 100 %. Wijzig dit via Pagina-indeling › Formaat."
+      "a": "Het formaat dat in de werkmap is ingesteld. Een werkblad zonder papierformaat gebruikt dat van je Regio in Instellingen, Letter of A4. Wijzig dit via Pagina-indeling › Formaat."
     }
   ],
   "related": [

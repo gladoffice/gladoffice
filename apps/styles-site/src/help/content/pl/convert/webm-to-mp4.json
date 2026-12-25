@@ -30,7 +30,7 @@
       "text": "Cała długość nagrania lub tylko zakres między Ustaw początek i Ustaw koniec."
     },
     {
-      "text": "Dźwięk w AAC, jeśli przeglądarka go koduje, lub w Opus w przeciwnym razie."
+      "text": "Dźwięk, ponownie zakodowany jako AAC."
     }
   ],
   "changes": [

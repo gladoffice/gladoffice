@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Nếu không thiết lập trang, PDF là A4 dọc ở 100 %, không đường lưới, vì CSV không mang thiết lập trang."
+      "text": "Nếu không thiết lập trang, PDF là khổ dọc ở 100 % trên giấy theo Khu vực của bạn, Letter hoặc A4, không đường lưới, vì CSV không mang thiết lập trang."
     },
     {
       "text": "Cột giữ độ rộng của trang tính nên chữ dài hơn cột bị cắt tại ô có nội dung kế tiếp. Hãy mở rộng các cột trước khi xuất."

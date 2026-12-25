@@ -43,9 +43,8 @@
     canApply={allowed()}
     onClose={close}
     onApply={async (action, signal) => {
-      const owner = documentStore.getState().doc;
-      if (!owner || !allowed()) return false;
-      const guard = { document: owner, signal, canApply: allowed };
+      if (!allowed()) return false;
+      const guard = { signal, canApply: allowed };
       const ok =
         action.type === 'size'
           ? await pageActions.scaleToPaper(action.size, guard)

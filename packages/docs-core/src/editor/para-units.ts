@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { ParaFormat, ParsedDoc } from '@gladoffice/docx-engine'
-import { typedNumber } from '@gladoffice/i18n/digits'
+import { typedNumber } from '@gladoffice/platform/digits'
 import { unitOf } from '@gladoffice/ui/units'
 
 // docs/spec/docs-format-dialogs-ui.md, Indents in characters, spacing in lines

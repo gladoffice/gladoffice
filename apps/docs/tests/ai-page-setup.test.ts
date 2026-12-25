@@ -15,7 +15,7 @@ import {
 } from '@gladoffice/docs-core/ai/page-setup'
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import { buildDocContext } from '@gladoffice/docs-core/ai/protocol'
-import { executeTool, markDocSeen } from '@gladoffice/docs-core/ai/tools'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 const LETTER_SECT_PR =
   '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/><w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr>'
@@ -236,7 +236,7 @@ describe('page setup tools', () => {
     expect(breaks).toEqual([{ type: 'continuous', after: 1 }])
   })
 
-  it('set_page_setup by blockIndex is refused after a user edit until the context is re-read', () => {
+  it('set_page_setup addresses a section, all of them, or the section of a block', () => {
     const editor = createEditor(['a', 'b', 'c', 'd', 'e'])
     const infos = [sectionFromSectPr(LETTER_SECT_PR, 0, 1), sectionFromSectPr(LETTER_SECT_PR, 2, 4)]
     const { access, calls } = fakeAccess(infos)
@@ -253,15 +253,6 @@ describe('page setup tools', () => {
         undefined,
         access,
       ) as { output: string; isError?: boolean }
-    markDocSeen(editor)
-    editor.view.dispatch(editor.state.tr.insertText('typed by user ', 1))
-
-    const stale = run('set_page_setup', { blockIndex: 3, orientation: 'landscape' })
-    expect(stale.isError).toBe(true)
-    expect(stale.output).toContain('edited by the user')
-    expect(calls).toHaveLength(0)
-
-    // section numbers and the all-sections form do not depend on block indexes
     expect(run('set_page_setup', { section: 1, paper: 'A4' }).isError).toBeFalsy()
     expect(run('set_page_setup', { margins: { top: '3cm' } }).isError).toBeFalsy()
     expect(calls.map((c) => c.index)).toEqual([1, 0, 1])
@@ -276,7 +267,9 @@ describe('page setup tools', () => {
   it('the document context carries one page-setup line per section', () => {
     const editor = createEditor(['a', 'b'])
     const single = [describeSection(section(), 0, 0, 1)]
-    expect(pageSetupContextLines(single)[0]).toContain('Letter portrait, margins top 2.54cm')
+    expect(pageSetupContextLines(single, editor.state.doc)[0]).toContain(
+      'Letter portrait, margins top 2.54cm',
+    )
     const ctx = buildDocContext(editor, undefined, undefined, undefined, single)
     expect(ctx).toContain('Page setup (change with set_page_setup)')
   })

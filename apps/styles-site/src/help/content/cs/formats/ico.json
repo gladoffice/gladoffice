@@ -38,7 +38,7 @@
       "h2": "Co dělá aplikace Obrázek s ICO",
       "paragraphs": [
         "Aplikace Obrázek otevírá ICO vlastním dekodérem prohlížeče. Ikona s několika velikostmi se otevře jako jeden obrázek ve velikosti vybrané prohlížečem. Můžete ho upravovat a Soubor › Uložit jako… s **Obrázek PNG (.png)** vytvoří PNG s průhledností.",
-        "Uložit jako **Ikona Windows (.ico)** zapíše ICO z libovolného obrázku: čtyři obrázky PNG o 16, 32, 48 a 256 px, každý zmenšený či zvětšený do svého čtverce, se zbytkem průhledným. Soubor › Uložit zapisuje otevřenou ikonu stejně."
+        "Uložit jako **Ikona Windows (.ico)** zapíše ICO z libovolného obrázku: čtyři obrázky PNG o 16, 32, 48 a 256 px, každý zmenšený či zvětšený do svého čtverce, se zbytkem průhledným. Soubor › Uložit u otevřené ikony zapíše velikosti, které měla, a větší, pokud jste obrázek zvětšili."
       ]
     }
   ],

@@ -38,7 +38,7 @@
       "text": "Les images dont le grand côté dépasse 4096 pixels sont réduites à 4096 à l’ouverture."
     },
     {
-      "text": "Les données EXIF (date, appareil, localisation) ne sont pas copiées dans le PNG."
+      "text": "Les données EXIF (date, appareil, localisation) sont copiées dans le PNG. Pour un PNG sans elles, utilisez Fichier › Conversion par lot…."
     }
   ],
   "sections": [

@@ -117,7 +117,7 @@
           "text": "Lapisan bentuk dengan isian atau garis tepi berwarna solid terbuka sebagai lapisan bentuk. Persegi panjang, persegi panjang bersudut bulat, dan elips tetap berupa bentuk aslinya. Bentuk lain diimpor sebagai garis luar yang menghasilkan tampilan yang sama."
         },
         {
-          "text": "Bayangan jatuh, garis tepi, cahaya luar, dan hamparan warna terbuka sebagai gaya lapisan. Efek lain seperti bayangan dalam, bevel, atau hamparan gradasi tidak ditampilkan dan akan hilang saat Anda menyimpan berkas."
+          "text": "Bayangan jatuh, garis tepi, cahaya luar, dan hamparan warna terbuka sebagai gaya lapisan. Efek lain seperti bayangan dalam, bevel, atau hamparan gradasi tidak ditampilkan, tetapi menyimpan sebagai PSD mempertahankannya. Efek dengan pola akan hilang."
         }
       ]
     },
@@ -182,7 +182,7 @@
           "text": "Editor bekerja dengan 8 bit per kanal warna. PNG, TIFF, atau PSD 16-bit dibuka pada 8 bit."
         },
         {
-          "text": "Gambar yang diubah disimpan hanya dengan pikselnya. Data kamera, lokasi, dan profil warna tidak ditulis. Gambar yang belum Anda ubah disimpan sebagaimana berkas aslinya."
+          "text": "JPEG, PNG, WebP, atau PSD yang diubah tetap menyimpan data kamera dan lokasinya, juga saat Anda menyimpannya sebagai format lain di antara format ini. Untuk membuat salinan tanpa data itu, gunakan File › Konversi massal…. Warna dikonversi ke sRGB; hanya berkas PSD dan TIFF yang mempertahankan profil warnanya. Gambar yang belum Anda ubah disimpan sebagaimana berkas aslinya."
         },
         {
           "text": "Saat AVIF animasi dibuka, hanya frame pertama yang ditampilkan."

@@ -60,14 +60,16 @@
     {
       "h2": "What GladOffice writes as MP3",
       "paragraphs": [
-        "The Audio app writes stereo MP3 at a constant bitrate that Save As asks for, from 96 to 320 kbit/s (192 to start), at 32, 44.1 or 48 kHz. Sound at another rate is resampled to 48 kHz first. A mono file is saved with the same sound in both channels.",
-        "The first frame records the encoder delay and the end padding, so players that read it trim the file to its exact length. The app writes no ID3 tag."
+        "The Audio app writes stereo MP3 at a constant bitrate that Save As asks for, from 96 to 320 kbit/s (192 to start), at 32, 44.1 or 48 kHz. Sound at another rate is resampled to 48 kHz first. A mono file of another format is saved with the same sound in both channels; an opened MP3 that you save keeps its sample rate and stays mono.",
+        "The first frame records the encoder delay and the end padding, so players that read it trim the file to its exact length. An ID3 tag holds the title, artist, album and other text tags of the file you opened, and the cover if that was an MP3 too."
       ],
       "src": [
         "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
         "apps/audio/src/encode/pcm.ts mp3 rates",
         "apps/audio/src/encode/stereo.ts stereo",
-        "tools/mp3-wasm/README.md Info frame, rewrites no metadata",
+        "tools/mp3-wasm/README.md Info frame",
+        "packages/audio-core/src/encoders/encode.ts inPlace",
+        "packages/audio-core/src/sound-write.ts writeSoundInfo",
         "docs/spec/audio.md › Formats (Bitrate)",
         "packages/audio-core/src/encoders/encode.ts MP3_RATES"
       ]

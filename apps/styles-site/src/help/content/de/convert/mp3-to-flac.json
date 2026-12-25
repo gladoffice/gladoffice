@@ -37,7 +37,7 @@
       "text": "Vom MP3-Encoder entfernte Details kehren nicht zurück."
     },
     {
-      "text": "ID3-Metadaten und Cover werden nicht kopiert; FLAC enthält nur seinen `STREAMINFO`-Block."
+      "text": "Titel, Interpret und Album aus dem ID3-Tag werden kopiert; das Cover nicht."
     }
   ],
   "sections": [

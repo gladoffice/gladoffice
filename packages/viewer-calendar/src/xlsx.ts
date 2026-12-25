@@ -5,6 +5,7 @@
  * The repository's spreadsheet writer is the Sheets engine and its WASM, far too heavy for
  * a table of text; this module loads only on Save As XLSX. DOM-free.
  */
+import { cutText } from '@gladoffice/platform/cut-text'
 import { strToU8, zipSync } from 'fflate'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
@@ -23,7 +24,7 @@ function column(index: number): string {
 
 /** a sheet name Excel accepts */
 function sheetName(name: string): string {
-  return name.replace(/[[\]:*?/\\]/g, ' ').slice(0, 31) || 'Sheet1'
+  return cutText(name.replace(/[[\]:*?/\\]/g, ' '), 31) || 'Sheet1'
 }
 
 const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'

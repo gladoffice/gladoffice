@@ -33,6 +33,7 @@ describe('new-list indent is live', () => {
       restartNums: unknown[]
     }
     const ctx: NumberingContext = {
+      withStoreUndo: (change) => change(),
       editor,
       doc: { parsed } as never,
       pendingNumbering: pending as never,

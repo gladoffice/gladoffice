@@ -34,7 +34,7 @@
       "text": "Safari nie zapisuje WebP, więc Zapisz jako oferuje go tylko w Chrome, Edge, Firefoksie i innych przeglądarkach kodujących WebP. Plik stratny zapisuje koder przeglądarki."
     },
     {
-      "text": "Dane EXIF zdjęcia (data, aparat, lokalizacja) nie są kopiowane, więc nie trafią też do witryny."
+      "text": "Dane EXIF zdjęcia (data, aparat, lokalizacja) są kopiowane do WebP. Aby nie trafiły do witryny, utwórz WebP przez Plik › Konwersja zbiorcza…."
     },
     {
       "text": "Zdjęcia większe niż 4096 pikseli na dłuższym boku są przy otwarciu zmniejszane do 4096."

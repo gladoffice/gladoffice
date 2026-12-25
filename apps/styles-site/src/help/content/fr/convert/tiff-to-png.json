@@ -37,7 +37,7 @@
       "text": "Les images de plus de 4096 pixels sur le côté le plus long sont réduites à 4096."
     },
     {
-      "text": "Les balises TIFF comme la résolution (dpi), EXIF et les profils colorimétriques ne sont pas copiées."
+      "text": "Les balises TIFF comme la résolution (dpi) et EXIF ne sont pas copiées ; les données XMP et un profil colorimétrique RVB le sont."
     }
   ],
   "sections": [

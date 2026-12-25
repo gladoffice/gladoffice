@@ -400,6 +400,7 @@ export const pt = {
   ribbonCategoryN: 'Categoria {n}',
   ribbonSeriesN: 'Série {n}',
   ribbonChartAddCategory: '+ Categoria',
+  ribbonChartNotNumbers: 'Valores que não são números: {count}',
   ribbonChartAddSeries: '+ Série',
   ribbonLinkInsertTitle: 'Inserir Hiperlink',
   ribbonLinkEditTitle: 'Editar hiperlink',

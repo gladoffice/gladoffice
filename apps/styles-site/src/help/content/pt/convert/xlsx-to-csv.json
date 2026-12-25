@@ -47,7 +47,7 @@
       "text": "Fórmulas viram resultados, e formatação, células mescladas, gráficos e imagens são omitidos."
     },
     {
-      "text": "O delimitador sempre é vírgula, e linhas terminam com fins de linha Windows (CRLF)."
+      "text": "O delimitador é vírgula, ou ponto e vírgula quando sua Região escreve decimais com vírgula, como no Excel. Linhas terminam com fins de linha Windows (CRLF)."
     },
     {
       "text": "Uma planilha cujo texto passa de 64 milhões de caracteres é grande demais para exportar, e o app informa."
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Posso obter CSV com ponto e vírgula em vez de vírgula?",
-      "a": "Exportar CSV sempre usa vírgulas. Programas que esperam ponto e vírgula geralmente permitem informar o delimitador na importação. Se tabulações servirem, use Arquivo › Exportar TSV…."
+      "a": "Sim. Exportar CSV usa ponto e vírgula quando Configurações › Região é um país que escreve decimais com vírgula, como a Alemanha, e vírgulas nos demais casos. Se tabulações servirem, use Arquivo › Exportar TSV…."
     },
     {
       "q": "Por que datas ou números ficam diferentes no CSV?",

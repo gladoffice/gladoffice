@@ -409,6 +409,7 @@ export const ja = {
   ribbonCategoryN: 'カテゴリ{n}',
   ribbonSeriesN: '系列{n}',
   ribbonChartAddCategory: '+カテゴリ',
+  ribbonChartNotNumbers: '数値ではない値：{count}',
   ribbonChartAddSeries: '+系列',
   // Hyperlink dialog
   ribbonLinkInsertTitle: 'ハイパーリンクの挿入',

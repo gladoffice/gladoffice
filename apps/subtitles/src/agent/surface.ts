@@ -15,6 +15,7 @@ import {
   AgentSurfaceError,
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
+  type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
 import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
@@ -109,7 +110,7 @@ export function createSubtitleAgentSurface(
   const runs = new Map<string, SubtitleDoc[]>()
   const topics = opGroupTopics(subtitleOpCatalogBody())
 
-  function apply(ops: unknown, runId: string): ToolExecution {
+  function apply(ops: unknown, run: AgentSurfaceRun<Selection>): ToolExecution {
     const refused = (output: string): ToolExecution => ({
       output,
       isError: true,
@@ -120,8 +121,8 @@ export function createSubtitleAgentSurface(
     const result = applySubtitleOps(controller.doc, ops)
     if ('failure' in result)
       return refused(JSON.stringify({ applied: false, failure: result.failure }))
-    const changed = controller.commit(result.doc)
-    if (changed) runs.set(runId, [...(runs.get(runId) ?? []), result.doc])
+    const changed = run.commit(() => controller.commit(result.doc))
+    if (changed) runs.set(run.id, [...(runs.get(run.id) ?? []), result.doc])
     return {
       ...(changed ? { mutated: true } : {}),
       output: JSON.stringify({
@@ -146,6 +147,8 @@ export function createSubtitleAgentSurface(
     selection: () => (controller.selected.size ? { ids: controller.chosen() } : null),
     summarize: ({ ids }) => `cues ${ids.slice(0, 50).join(', ')}${ids.length > 50 ? '…' : ''}`,
     document: () => JSON.stringify(describeSubtitles(controller.doc)),
+    edits: () => controller.edits,
+    content: () => controller.doc,
     execute({ name, input }, run) {
       const number = (value: unknown) => (typeof value === 'number' ? value : undefined)
       if (name === 'subtitles_read') {
@@ -167,7 +170,7 @@ export function createSubtitleAgentSurface(
           summary: 'Checked the subtitles',
         }
       if (name === 'guide') return { ...readGuide(topics, input), summary: 'Read the guide' }
-      if (name === 'subtitles_apply') return apply(input.ops, run.id)
+      if (name === 'subtitles_apply') return apply(input.ops, run)
       throw new AgentSurfaceError('unsupported', `Unknown tool ${name}.`)
     },
     undoRun(runId): UndoStatus {

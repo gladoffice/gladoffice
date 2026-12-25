@@ -28,6 +28,7 @@ function open() {
     player,
     agent,
     async run(runId: string, ...batches: Record<string, unknown>[][]) {
+      value(await agent.inspect({}))
       value(await agent.beginRun({ runId, attachmentIds: [] }))
       for (const [i, ops] of batches.entries()) {
         const call = { id: `${i}`, name: 'music_apply', input: { ops } }

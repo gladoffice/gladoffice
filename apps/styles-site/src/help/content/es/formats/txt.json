@@ -60,7 +60,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Lo abre y guarda en cualquiera de ocho codificaciones, con finales LF o CRLF, búsqueda, revisión ortográfica e impresión."
+      "text": "Lo abre y guarda en cualquiera de 20 codificaciones, con finales LF o CRLF, búsqueda, revisión ortográfica e impresión."
     },
     {
       "app": "doc",

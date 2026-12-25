@@ -43,7 +43,7 @@
       "text": "Een mono-MP3 wordt stereo-Ogg Opus."
     },
     {
-      "text": "De ID3-tag wordt niet gekopieerd. De Ogg-tags noemen alleen de encoder, GladOffice."
+      "text": "De titel, artiest en het album gaan van de ID3-tag naar de Ogg-tags; de omslag niet."
     }
   ],
   "sections": [

@@ -44,7 +44,7 @@
       "text": "Le son 24 bits est encodé comme tout autre : le MP3 n’a pas de profondeur en bits à conserver."
     },
     {
-      "text": "Les métadonnées (titre, artiste, album, numéro de piste) et la pochette ne sont pas copiées dans le MP3."
+      "text": "Le titre, l’artiste et l’album sont copiés dans le MP3 ; le numéro de piste et la pochette ne le sont pas, et un avis le signale."
     },
     {
       "text": "Un FLAC multicanal ne garde que ses deux premiers canaux."
@@ -54,7 +54,7 @@
     {
       "h2": "Votre bibliothèque musicale",
       "paragraphs": [
-        "Comme les métadonnées et la pochette ne sont pas reprises, votre application musicale répertorie le nouveau MP3 par son nom de fichier. Renseignez-y de nouveau titre, artiste et pochette, ou conservez un nom de fichier identifiant le morceau."
+        "Une application musicale répertorie le nouveau MP3 par son titre, son artiste et son album, mais sans la pochette ni le numéro de piste. Ajoutez-les de nouveau dans cette application."
       ]
     }
   ],

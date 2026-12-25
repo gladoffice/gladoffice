@@ -459,6 +459,9 @@ describe('design and deck exports without the browser', () => {
     expect(shapes).toMatchObject({ code: 'smartart_as_shapes' })
     expect(shapes!.message).toMatch(/slide 3$/)
     expect(pptxLossWarnings({ lost: [], effects: [], smartArtAsShapes: [] })).toEqual([])
+    expect(
+      pptxLossWarnings({ lost: [], effects: [], smartArtAsShapes: [], scaled: true }),
+    ).toMatchObject([{ code: 'pages_scaled' }])
   })
 
   it('the HTML export of a website warns about pictures without alt text', async () => {

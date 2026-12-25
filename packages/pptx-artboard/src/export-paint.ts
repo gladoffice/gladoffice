@@ -35,6 +35,7 @@ export interface ExportNotice {
     | 'smartart'
     | 'smartart-shapes'
     | 'show-setting'
+    | 'scaled'
   /** the element's name or id */
   element: string
 }
@@ -53,24 +54,29 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   /** the 1-based slides whose SmartArt is in the file as shapes */
   smartArtAsShapes: number[]
   showSettings?: true
+  /** the pages were scaled into the sizes PowerPoint opens */
+  scaled: boolean
 } {
   const inFile = new Set<ExportNotice['kind']>([
     'animation-effect',
     'workbook',
     'smartart-shapes',
     'show-setting',
+    'scaled',
   ])
   const lost = notice
     .filter((n) => !inFile.has(n.kind))
     .map((n) => ({ slide: n.page + 1, kind: n.kind === 'image-source' ? 'picture' : n.kind }))
   const effects = notice.filter((n) => n.kind === 'animation-effect').map((n) => n.element)
   const workbooks = notice.filter((n) => n.kind === 'workbook').length
+  const scaled = notice.some((n) => n.kind === 'scaled')
   const smartArtAsShapes = notice.filter((n) => n.kind === 'smartart-shapes').map((n) => n.page + 1)
   return {
     lost,
     effects: [...new Set(effects)],
     workbooks,
     smartArtAsShapes,
+    scaled,
     ...(notice.some((n) => n.kind === 'show-setting') ? { showSettings: true as const } : {}),
   }
 }

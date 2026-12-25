@@ -11,6 +11,8 @@ const start = async () => {
     agentHost: { requestAgent: async () => undefined } as never,
   })
   const agent = ui.handle.agent!
+  // an AI looks before it edits (agent-rpc.md, Places)
+  await agent.inspect({})
   expect((await agent.beginRun({ runId: 'r1', attachmentIds: [] })).ok).toBe(true)
   return agent
 }

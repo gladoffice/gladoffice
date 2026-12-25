@@ -9,6 +9,7 @@ import { BrowserLimitError, EditorNotReadyError } from '@gladoffice/platform/bro
 import type { Decoded, DecodeOptions, SaveType } from './codec'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc, type SavePoint } from './doc'
+import { pictureEdits } from './edits'
 import { cloneLayer } from './pixels'
 import { canvasWrites, FORMATS, typeFor } from './save-formats'
 import type { Loss } from './formats/losses'
@@ -121,11 +122,8 @@ export async function mountEditor(
   // a file that only opens here is unsaved until it is saved as PNG; one scaled down on
   // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
   let converted = Boolean((original && !saves(original.name)) || decoded?.scaled)
-  // the picture's revision for the shell: one more on every move of its history, an undo and a
-  // redo included (docs/spec/shell.md, Save state); a converted file is a change from the file
-  let rev = converted ? 1 : 0
-  let at = doc.savePoint().revision
-  const tell = () => (context.onEdit ? context.onEdit(rev) : context.onDirty(true))
+  // a converted file is a change from the file (docs/spec/shell.md, Save state)
+  const edits = pictureEdits(doc, context, converted ? 1 : 0)
   const openLibrary = context.openLibrary?.bind(context)
   const props = $state({
     doc,
@@ -164,13 +162,7 @@ export async function mountEditor(
     },
     onChange() {
       props.unsaved = doc.dirty || converted
-      // a new revision only when the history moves (an edit, an undo, a redo), never for a
-      // change no saved byte holds (docs/spec/shell.md, Save state)
-      const now = doc.savePoint().revision
-      if (now === at) return
-      at = now
-      rev += 1
-      tell()
+      edits()
     },
     openPicture: pickPicture,
     fileItems: [] as FileMenuItem[],
@@ -238,6 +230,7 @@ export async function mountEditor(
     ? createLazyPictureAgentSurface(
         {
           doc: () => doc,
+          edits,
           // a copy of the tab's colours, black and white before the editor is up
           colors: () => ({
             foreground: '#000000',
@@ -271,7 +264,7 @@ export async function mountEditor(
   }
   if (agent) void loadStrings(context.lang)
   context.onTitle(name)
-  if (converted) tell()
+  if (converted) edits().tell()
   // the smaller picture never goes over the larger file unasked; a linked tab's picture is part
   // of its host's document, which takes it back as before (image-editor.md, Document). Nor does
   // a file go over one that holds more than a save keeps (What a file holds beside the picture)
@@ -330,7 +323,7 @@ export async function mountEditor(
     const editor = props.editor
     if (!background) editor?.context().hold('save')
     let bytes: Uint8Array
-    const captured = rev
+    const captured = edits().rev
     const from = original
     try {
       const point = doc.savePoint()
@@ -377,7 +370,7 @@ export async function mountEditor(
       clearInterval(waiting)
       waiting = undefined
       // the same revision again: the shell asks for the recovery copy it deferred
-      if (props.unsaved) tell()
+      if (props.unsaved) edits().tell()
     }, 500)
   }
 
@@ -440,7 +433,7 @@ export async function mountEditor(
         const asOpened = !recovered || options?.background
         if (original && !doc.dirty && !converted && !format && asOpened) {
           written.set(original.bytes, doc.savePoint())
-          return { file: { ...original, rev } }
+          return { file: { ...original, rev: edits().rev } }
         }
         // in an object, so that the promise does not hold a recovery copy's turn
         return {

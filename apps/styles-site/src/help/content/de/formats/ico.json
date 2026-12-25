@@ -38,7 +38,7 @@
       "h2": "Was die App Bild mit ICO macht",
       "paragraphs": [
         "Die App Bild öffnet ICO mit dem eigenen Decoder des Browsers. Ein Symbol mit mehreren Größen öffnet sich als ein Bild in der vom Browser gewählten Größe. Sie können es bearbeiten; Datei › Speichern unter… mit **PNG-Bild (.png)** ergibt eine PNG mit Transparenz.",
-        "Speichern unter… als **Windows-Symbol (.ico)** erstellt aus jedem Bild eine ICO: vier PNG-Bilder mit 16, 32, 48 und 256 px, jeweils in das Quadrat eingepasst, der Rest transparent. Datei › Speichern schreibt ein geöffnetes Symbol auf dieselbe Weise."
+        "Speichern unter… als **Windows-Symbol (.ico)** erstellt aus jedem Bild eine ICO: vier PNG-Bilder mit 16, 32, 48 und 256 px, jeweils in das Quadrat eingepasst, der Rest transparent. Datei › Speichern schreibt bei einem geöffneten Symbol die Größen, die es hatte, und größere, wenn Sie das Bild vergrößert haben."
       ]
     }
   ],

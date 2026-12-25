@@ -38,7 +38,7 @@
       "text": "Obrazy większe niż 4096 pikseli na dłuższym boku są przy otwarciu zmniejszane do 4096."
     },
     {
-      "text": "Dane EXIF zdjęcia (data, aparat, lokalizacja) nie są kopiowane do PNG."
+      "text": "Dane EXIF zdjęcia (data, aparat, lokalizacja) są kopiowane do PNG. Aby uzyskać PNG bez nich, użyj Plik › Konwersja zbiorcza…."
     }
   ],
   "sections": [

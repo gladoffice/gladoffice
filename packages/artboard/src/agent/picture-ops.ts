@@ -4,7 +4,7 @@ import { OpError } from '@gladoffice/platform/op-catalog'
 import { latexToMathML } from '@gladoffice/math-latex/parse'
 import type { ArtboardDocument, ImageElement } from '../types'
 import { createImage } from '../utils/factory'
-import { createQrImage, refreshGenerated } from '../utils/generated'
+import { createQrImage, fitsQr, refreshGenerated } from '../utils/generated'
 import { designScaleOf, pageHeight } from '../utils/pages'
 import {
   color,
@@ -32,6 +32,11 @@ const place = {
   x: z.number().optional().describe('page px, any'),
   y: z.number().optional().describe('page px, any'),
 }
+const qrText = z
+  .string()
+  .min(1)
+  .max(2000)
+  .refine(fitsQr, 'too long for a QR code: at most 2,331 bytes, 3 for a Chinese character')
 const newId = z.string().min(1).optional().describe("the new element's id (unique)")
 
 export const PICTURE_OP_SCHEMAS = {
@@ -39,7 +44,7 @@ export const PICTURE_OP_SCHEMAS = {
     .object({
       op: z.literal('addQrCode'),
       page: pageRef,
-      text: z.string().min(1).max(2000).describe('what the code holds: a link, a text'),
+      text: qrText.describe('what the code holds: a link, a text'),
       color: color.optional().describe('the modules, default #1f232d'),
       background: color.optional().describe('default #ffffff'),
       id: newId,
@@ -51,7 +56,7 @@ export const PICTURE_OP_SCHEMAS = {
     .object({
       op: z.literal('setQrCode'),
       id: elementId,
-      text: z.string().min(1).max(2000).optional(),
+      text: qrText.optional(),
       color: color.optional(),
       background: color.optional(),
     })

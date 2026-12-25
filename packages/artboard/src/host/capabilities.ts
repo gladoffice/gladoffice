@@ -52,6 +52,7 @@ export interface PptxModule {
     workbooks: number
     /** a save: a Set Up Slide Show setting it could not write */
     showSettings?: true
+    scaled: boolean
   }
   loadDataUrl: PptxLoadImage
   /** starts the import worker the next `importPptxOffThread` uses, while the editor boots */

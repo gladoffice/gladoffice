@@ -117,7 +117,7 @@
           "text": "Les calques de forme dont le fond ou le contour est de couleur unie s’ouvrent comme des calques de forme. Les rectangles, rectangles arrondis et ellipses conservent leur type. Les autres formes sont importées sous forme de tracés à l’aspect identique."
         },
         {
-          "text": "Les effets Ombre portée, Contour, Lueur externe et Incrustation couleur s’ouvrent comme styles de calque. Les autres effets, tels qu’Ombre interne, Biseautage ou Incrustation en dégradé, ne s’affichent pas et sont perdus à l’enregistrement."
+          "text": "Les effets Ombre portée, Contour, Lueur externe et Incrustation couleur s’ouvrent comme styles de calque. Les autres effets, tels qu’Ombre interne, Biseautage ou Incrustation en dégradé, ne s’affichent pas, mais l’enregistrement en PSD les conserve. Les effets avec motif sont perdus."
         }
       ]
     },
@@ -182,7 +182,7 @@
           "text": "L’éditeur utilise 8 bits par canal de couleur. Un PNG, TIFF ou PSD 16 bits s’ouvre en 8 bits."
         },
         {
-          "text": "Une image modifiée n’enregistre que ses pixels. Données de l’appareil photo, localisation et profils colorimétriques ne sont pas écrits. Une image non modifiée s’enregistre comme le fichier d’origine."
+          "text": "Un JPEG, PNG, WebP ou PSD modifié conserve les données de l’appareil photo et la localisation, même si vous l’enregistrez dans un autre de ces formats. Pour en faire des copies sans ces données, utilisez Fichier › Conversion par lot…. Les couleurs sont converties en sRGB ; seuls les fichiers PSD et TIFF gardent leur profil colorimétrique. Une image non modifiée s’enregistre comme le fichier d’origine."
         },
         {
           "text": "Un AVIF animé s’ouvre sur sa première image."

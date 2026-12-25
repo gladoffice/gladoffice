@@ -233,7 +233,8 @@ export async function openHidden(
               if (progress.done !== undefined || progress.total !== undefined)
                 onProgress?.(progress.done ?? 0, progress.total)
             },
-            settings,
+            // no user has chosen a sheet here (conversions.md, Which sheets)
+            kind === 'sheets' && format === 'pdf' ? { workbook: true, ...settings } : settings,
           ),
         )
         if (reply.ok) return reply.value as EditorCapture

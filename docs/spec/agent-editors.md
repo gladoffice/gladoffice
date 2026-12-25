@@ -47,9 +47,11 @@ editor yet" state disappears for these editors because the handle now has a surf
   properties OK ([document-info.md](document-info.md), Agents). Each domain's read gives
   the Info.
 - Generic catalog helpers (`signatureOf`, `didYouMean`, `compactSchema`,
-  `opsSchemaFromCatalog` for schema catalogs, the op failure shape) live in
-  `packages/platform/src/op-catalog.ts`, a subpath export that the shell index does
-  not re-export.
+  `opsSchemaFromCatalog` for schema catalogs, the op failure shape) come from
+  `@gladoffice/platform/op-catalog`, a subpath export that the shell index does
+  not re-export. What running an op needs (its refusal, the unknown-field check, the typo
+  suggestion) is in `op-check.ts`; the tool schemas and guides stay in `op-catalog.ts`, which
+  loads with the agent surface, not with an editor's first open.
 - The template validator's pure rules live in
   `packages/artboard/src/template-rules/validate-rules.mjs`; `validate-core.mjs` adds the Node
   catalog loader and template-asset checks. The browser catalog takes the
@@ -653,8 +655,8 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   `{ "id": ["1A2B3C4D", "…"] }`, 8 hex digits in either case, next to `blockIndexes`,
   `nodeType`, `headingLevel`, `containsText` and `scope`; conditions are ANDed as before.
   The ops catalogue is shared, so the CLI's `docs apply`, MCP `docs_apply` and the in-app
-  `apply_ops` all take it (the in-app block list stays by index: it is rebuilt for every
-  request). An id is looked up in the document as the ops before it left it, so it
+  `apply_ops` all take it (in the app a `blockIndex` stays with its block as well:
+  [docs-shared-agent.md](docs-shared-agent.md), Block numbers). An id is looked up in the document as the ops before it left it, so it
   survives an earlier op's added or removed blocks; an id no block has is refused
   (`target_not_found`, naming the id and `docs read`). Ids are read from the opened file
   (`OpContext.paraIdOf`, from the parsed blocks); a host without the file refuses an id
@@ -805,10 +807,10 @@ frozen at Alpha; a better name later is added as an alias
 agent and `live_tab_execute`, which runs the tab's tool) call before validating, so an op is
 read the same way everywhere; an editor that loads an op's code on use decides that by the
 canonical name too (`a first apply_ops with find_replace loads its code and runs`,
-`packages/docs-core/tests/more-ops-alias-load.test.ts`). `op-alias.ts` is bundled in the op catalogue's chunk
-(`opCatalog` in `apps/web/config/shared-helpers.ts`): every opening that loads one loads the
+`packages/docs-core/tests/more-ops-alias-load.test.ts`). `op-alias.ts` is bundled in the op checks' chunk
+(`opCheck` in `apps/web/config/shared-helpers.ts`): every opening that loads one loads the
 other, and a chunk of its own was one request more for Code, Music and Audio (2026-11-20;
-acceptance: `the op aliases join the op catalogue's chunk`). It turns each op into its canonical form:
+acceptance: `the op aliases join the op checks' chunk`). It turns each op into its canonical form:
 
 - **Name.** In this order: the exact name; an entry of the op's `aliases`
   (`OpEntry.aliases` in the domain's catalogue); the same name in the other casing
@@ -848,7 +850,7 @@ Unknown fields: every domain refuses an op field it does not take, with the fail
 `code: "unknown_field"`, `field` (the first unknown one, with its path for a nested field) and
 `did_you_mean` (the closest allowed field, or the one it shortens), after field aliases are
 resolved. One helper builds the refusal (`unknownFieldError` in
-`packages/platform/src/op-catalog.ts`; the CLI's checks for slides, docs and design use it
+`packages/platform/src/op-check.ts`; the CLI's checks for slides, docs and design use it
 too), so the message reads `unknown field "colour" (did you mean "color"?); fields: …` in
 every domain.
 
@@ -950,9 +952,7 @@ Docs: [docs-shared-agent.md](docs-shared-agent.md), Browser adapter mount;
   stay with the mount's save path. Its step summary, which the dock shows as given, is
   in the interface language and says what changed where ("Inserted 3 lines at line 12",
   "Deleted …", "Changed …"), as are the read and render summaries (`text step summaries
-say which lines changed, in the interface language`). Ops by line number are refused once the
-  user typed, until the agent reads again ([agent-rpc.md](agent-rpc.md), Places; the artboard's
-  page indexes, Sheets' addresses and PDF's page numbers alike).
+say which lines changed, in the interface language`).
 - `text_diff {}` returns the unified diff from the file as it is on disk now to the open
   text (the shared `textDiff`; editors/code-text.md, Compare), or says the file has none on
   disk. The MCP `text_diff {file, from}` diffs two files with the same function.
@@ -1695,10 +1695,10 @@ subject and for a frame`, `picture_replace puts a library picture into a frame`)
   - A name or an id that is not in the library is refused with the search tool to use; the
     library files come from GladOffice's own sites (no third-party request). Each insert is
     one undoable edit, as before. The model never gives an SVG itself: only the library's
-    asset becomes an SVG picture, at the menu's size when no size is given. A download
-    ends with the same check as an index named before it: a document edited meanwhile (its
-    body in any way, pictures swapped included, or its page setup, notes, styles and other
-    stores; review rounds 7 and 8) makes the call stale. The PDF searches are offered only
+    asset becomes an SVG picture, at the menu's size when no size is given. The call
+    checks the document again after its download, as every edit does
+    ([agent-rpc.md](agent-rpc.md), Places): one edited meanwhile, in its body or its page setup,
+    notes, styles and other stores, makes the call stale. The PDF searches are offered only
     where the PDF may change, and their 512-character query counts characters (code
     points). The searches keep all their fields (`kinds`, `type`), and an editor
     frame provides the search lexicon, so a word in any language finds the assets (review
@@ -1794,6 +1794,8 @@ edit and, like every op, lands in the batch's one undo step. The ops live in the
   - `addQrCode {page, text, color?, background?, id?, x?, y?, width?}` is Insert › QR code:
     a re-encodable picture (`createQrImage`, the image keeps `generated`), with Insert › QR
     code's colours and size (240 px at the 1280 px design scale), centred unless placed. `setQrCode {id, text?, color?, background?}` encodes it again.
+    A text of more than 2,331 bytes (777 Chinese characters) is refused as too long for a QR
+    code, here and in the toolbar's field.
     Both run in the CLI too.
   - `addEquation {page, latex, id?, x?, y?, height?}` and `setEquation {id, latex}` are
     Insert › Equation: the LaTeX goes through the Docs pipeline (LaTeX → MathML) and is drawn

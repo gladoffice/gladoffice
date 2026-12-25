@@ -407,6 +407,7 @@ export const ko = {
   ribbonCategoryN: '항목 {n}',
   ribbonSeriesN: '계열 {n}',
   ribbonChartAddCategory: '+ 항목',
+  ribbonChartNotNumbers: '숫자가 아닌 값: {count}',
   ribbonChartAddSeries: '+ 계열',
   // Hyperlink dialog
   ribbonLinkInsertTitle: '하이퍼링크 삽입',

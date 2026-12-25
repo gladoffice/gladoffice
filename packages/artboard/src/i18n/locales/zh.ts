@@ -25,6 +25,7 @@ export default {
   'Paste data': '粘贴数据',
   'No table on the clipboard': '剪贴板中没有表格',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}': '因不含数字而留空的单元格：{count}',
   'Your page is empty': '这一页还是空的',
   'Press T for text, R for a rectangle — or drop an image here':
     '按T添加文字，按R添加矩形，也可以把图片拖到这里',
@@ -1552,6 +1553,12 @@ export default {
   Calligraphy: '书法',
   Decorative: '装饰',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': '此文本过长，无法生成二维码',
+  'A chart holds at most 1,000 categories and 255 series': '一个图表最多包含1,000个类别和255个系列',
+  'Pages scaled to fit slides of 1 to 56 inches': '页面已缩放，以适应1到56英寸的幻灯片尺寸',
+  'A PowerPoint chart holds at most 255 series': '一个PowerPoint图表最多包含255个系列',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    '因.glad格式无法保存而省略或重置的值：{count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     '已导出。字体未嵌入，其他设备可能显示为其他字体：{fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

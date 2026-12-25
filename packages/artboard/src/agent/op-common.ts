@@ -2,7 +2,7 @@
 import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { cleanVariation, STRETCH_MAX, STRETCH_MIN } from '../text/axes'
-import { isRunHref } from '../text/runs'
+import { firstFamily, isFontFamilyName, isRunHref } from '../text/runs'
 import {
   TEXTURE_KINDS,
   type ArtboardDocument,
@@ -60,10 +60,11 @@ export const stackIndex = z
   .describe('0-based stacking index (default: on top)')
 export const elementId = z.string().describe('element id from `design read`')
 export const elementIds = z.array(elementId).min(1).describe('element ids from `design read`')
-export const styleValue = z
+/** a font family name, as the file's reader takes it; of a CSS list ("Inter, sans-serif") the first */
+export const fontName = z
   .string()
-  .min(1)
-  .regex(/^[^;"'\\{}<>]+$/)
+  .transform(firstFamily)
+  .refine(isFontFamilyName, 'a font name has 1 to 100 characters and none of " \\ : ; { } < >')
 
 /** a font width and variable axes, checked as a file's are (text/axes.ts) */
 export const fontStretch = z.number().min(STRETCH_MIN).max(STRETCH_MAX).describe('%')
@@ -78,7 +79,7 @@ export const fontVariation = z
 const textRun = z
   .object({
     text: z.string(),
-    fontFamily: styleValue.optional(),
+    fontFamily: fontName.optional(),
     fontSize: z.number().min(2).max(800).optional().describe('px'),
     fontWeight: z.number().min(1).max(1000).optional().describe('CSS weight units'),
     fontStretch: fontStretch.optional(),

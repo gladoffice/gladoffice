@@ -28,6 +28,8 @@ import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
 import { GLAD_TRANSITIONS } from './glad-transitions'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 import { PLATE_SHAPES } from './glad-names'
+import { LIMITS } from './glad-limits'
+import { FONT_FAMILY } from '../text/runs'
 
 export type Schema = Record<string, unknown>
 /** a level's fields and their schemas (`false`: never written, `true`: any value) */
@@ -120,8 +122,6 @@ export const COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i
 export const color = pattern(COLOR)
 /** a theme colour: #rrggbb */
 export const hex6 = pattern(/^#[0-9a-f]{6}$/i)
-/** a font family name, as `isFontFamilyName` (text/runs.ts) takes it */
-export const FONT_FAMILY = /^[\p{L}\p{N}\p{M} _.-]{1,100}$/u
 export const fontFamily = pattern(FONT_FAMILY)
 export const fontWeight = int(1, 1000)
 export const ALIGNS = ['left', 'center', 'right', 'justify']
@@ -349,13 +349,12 @@ export const ELEMENT_VALUES: Fields = {
   blend: oneOf(BLEND_MODES),
   clipShape: object,
   shadow,
-  glow: obj({ color, size: { ...positive, maximum: 500 } }, ['color', 'size']),
-  softEdge: { ...positive, maximum: 500 },
-  reflection: obj({ size: range(0, 1), transparency: range(0, 1), distance: range(0, 2000) }, [
-    'size',
-    'transparency',
-    'distance',
-  ]),
+  glow: obj({ color, size: { ...positive, maximum: LIMITS.effect } }, ['color', 'size']),
+  softEdge: { ...positive, maximum: LIMITS.effect },
+  reflection: obj(
+    { size: range(0, 1), transparency: range(0, 1), distance: range(0, LIMITS.gap) },
+    ['size', 'transparency', 'distance'],
+  ),
   grain,
   strokeWidth: atLeast0,
   backgroundColor: color,

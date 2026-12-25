@@ -126,7 +126,7 @@ export {
   type MusicClip,
   type NotesClip,
 } from './clipboard'
-export { splitLyrics, type LyricStep } from './lyrics'
+export { MAX_LYRIC_TEXT, splitLyrics, type LyricStep } from './lyrics'
 export {
   suggestChords,
   harmonyCandidates,

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Annotation dictionary values: strings, colours and /DA, shared by annotations and form fields. */
+import { escapeText } from '@gladoffice/ooxml-repair/xml';
 import type { PdfDocument } from './document';
 import { readF32, readI32, readUtf16, withAlloc, withUtf16 } from './memory';
 
@@ -21,6 +22,14 @@ export function str(doc: PdfDocument, annot: number, key: string): string {
 
 export function setStr(doc: PdfDocument, annot: number, key: string, value: string): void {
   withUtf16(doc.m, value, (ptr) => doc.m.FPDFAnnot_SetStringValue(annot, key, ptr));
+}
+
+/** The text, also in the formatted copy that viewers show, which would keep the old words. */
+export function setContents(doc: PdfDocument, annot: number, contents: string): void {
+  setStr(doc, annot, 'Contents', contents);
+  const text = escapeText(contents).replace(/\r\n?|\n/g, '</p><p>');
+  const rich = `<body xmlns="http://www.w3.org/1999/xhtml"><p>${text}</p></body>`;
+  if (doc.m.FPDFAnnot_HasKey(annot, 'RC')) setStr(doc, annot, 'RC', rich);
 }
 
 export function readColor(doc: PdfDocument, annot: number, slot: number): RGB | null {

@@ -75,7 +75,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'A PowerPoint',
   'ribbon.convert.toImages': 'A imágenes',
   'ribbon.convert.toText': 'A texto',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Reconocer texto',
   'ribbon.convert.extractImages': 'Extraer imágenes',
   'ribbon.convert.extractText': 'Extraer texto',
   'ribbon.review.highlight': 'Resaltar',
@@ -228,6 +228,8 @@ export default {
     '"{name}" usa un controlador de seguridad que no es compatible.',
   'dialogs.error.outOfMemory':
     '"{name}" es demasiado grande para abrirse con la memoria disponible. Cierra otras pestañas e inténtalo de nuevo.',
+  'dialogs.error.tooLarge':
+    'El resultado sería demasiado grande para guardarlo, así que no se cambió nada. Divide el PDF y vuelve a intentarlo con sus partes.',
   'dialogs.error.unexpected': 'No se pudo completar la operación. Inténtalo de nuevo.',
   'dialogs.error.copyNotAllowed':
     'Este PDF no permite copiar sus páginas sin la contraseña de propietario.',
@@ -259,7 +261,6 @@ export default {
   'dialogs.extract.remove': 'Eliminar las páginas de este documento después de extraerlas',
   'dialogs.extract.submit': 'Extraer…',
   'dialogs.extract.notCopied': 'No se copió del original: {parts}',
-  'dialogs.extract.pageLabels': 'Etiquetas de página',
   'dialogs.extract.tags': 'Etiquetas de estructura',
   'dialogs.replace.title': 'Reemplazar páginas',
   'dialogs.replace.file': 'Archivo de reemplazo',
@@ -389,8 +390,12 @@ export default {
     'Elimina todos los objetos de texto y vectoriales de esas páginas para impedir su recuperación. El texto dejará de ser buscable.',
   'dialogs.applyRedactions.submit': 'Aplicar',
   'dialogs.applyRedactions.done': 'Se aplicaron {count} censura(s).',
+  'dialogs.applyRedactions.pictures':
+    'Convertido en imágenes porque había que eliminar texto oculto o algo más que texto sin formato y líneas (Reconocer texto permite volver a buscar en ellas): páginas: {pages}',
+  'dialogs.applyRedactions.removed':
+    'También se eliminaron campos de formulario y comentarios: {items}',
   'dialogs.applyRedactions.elsewhere': 'El texto censurado sigue estando en: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'No se buscó en: {places}',
   'dialogs.removeMetadata.signed':
     'Este PDF tiene firma digital. Al quitar los metadatos, se reescribe todo el archivo y se invalidan sus firmas.',
   'dialogs.createId.title': 'Nuevo ID digital',
@@ -616,6 +621,8 @@ export default {
   'forms.signatureHint':
     'Arrastra para colocar un campo de firma vacío; fírmalo con Proteger ▸ Firmar.',
   'forms.name': 'Nombre',
+  'forms.nameTaken': 'Ya hay otro campo llamado «{name}». Elige otro nombre.',
+  'forms.nameDot': 'El nombre de un campo no puede contener un punto.',
   'forms.tooltip': 'Texto de ayuda',
   'forms.tooltipSigned':
     'Este PDF está firmado digitalmente. Cambiar el texto de ayuda de un campo invalidaría sus firmas, por lo que no se cambió.',
@@ -677,6 +684,8 @@ export default {
   'protect.certifyHint': 'Certifica el documento y restringe los cambios posteriores.',
   'protect.redactTextHint': 'Arrastra sobre el texto para marcarlo para censurar.',
   'protect.redactAreaHint': 'Arrastra un cuadro para marcar un área para censurar.',
+  'protect.redactScan':
+    'El texto de esta página está oculto o queda debajo de una imagen, así que aquí no se puede usar Marcar texto. Usa Marcar área y dibuja un cuadro sobre las palabras.',
   'signatures.none': 'Este documento no tiene firmas digitales.',
   'signatures.status.valid': 'Firma válida',
   'signatures.status.modified': 'El documento cambió después de firmarse',

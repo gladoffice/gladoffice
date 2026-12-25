@@ -78,6 +78,7 @@ export interface EditorConfig {
     bytes: Uint8Array
     skipped: number
     effects?: string[]
+    scaled?: boolean
     flyThroughLosses?: string[]
   }>
   /** open generated code next to the design (the host's Code & Text) */

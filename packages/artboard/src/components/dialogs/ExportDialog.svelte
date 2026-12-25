@@ -38,7 +38,7 @@
   import type { DocKind } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, confirmReplacedFonts, errorToast, toast } from '../overlays.svelte'
-  import { pptxLossNotice } from '../../export/pptx-notice'
+  import { gladLossNotice, pptxLossNotice } from '../../export/pptx-notice'
   import { copyEditorError } from '@gladoffice/platform/error-report'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -356,7 +356,9 @@
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
-        const { bytes, skipped, effects, flyThroughLosses } = await config.toPptx(pptxDocument(doc))
+        const { bytes, skipped, effects, scaled, flyThroughLosses } = await config.toPptx(
+          pptxDocument(doc),
+        )
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -367,7 +369,7 @@
         // (docs/spec/fly-through.md, 5): the closing toast, in place of "Exported"
         losses =
           [
-            pptxLossNotice(skipped, effects),
+            pptxLossNotice(skipped, effects, 0, scaled),
             flyThroughLosses?.length
               ? t('PowerPoint leaves out: {list}|fly-through pptx notice', {
                   list: flyThroughLosses.join(', '),
@@ -487,7 +489,9 @@
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'gladoffice') {
         const { writeGlad } = await import('../../export/glad-package')
-        const bytes = await writeGlad(doc)
+        const resets: string[] = []
+        const bytes = await writeGlad(doc, undefined, { resets })
+        losses = gladLossNotice(resets)
         saved = await save(new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME }), `${name}.glad`)
       } else if (format === 'pdf') {
         const blob = await exportPdf(doc, {

@@ -575,12 +575,10 @@ describe('saving through the shell', () => {
     expect(worker.closed).toEqual(worker.opened.slice(before))
   })
 
-  it('a committed edit marks the tab unsaved; a count of zero does not', async () => {
+  it('a committed edit marks the tab unsaved', async () => {
     const { api, onEdit } = await mount()
-    api.notifyPendingEdits(0)
-    expect(onEdit).not.toHaveBeenCalled()
-    api.notifyPendingEdits(1)
-    api.notifyPendingEdits(1)
+    api.notifyPendingEdits('Data A1 one')
+    api.notifyPendingEdits('Data A1 one')
     expect(onEdit.mock.calls).toEqual([[1], [2]])
   })
 
@@ -591,7 +589,7 @@ describe('saving through the shell', () => {
       save: () => bridge.save(),
       edit: () => {
         edit()
-        api.notifyPendingEdits(1)
+        api.notifyPendingEdits('Data A1 one')
       },
       reported: () => onEdit.mock.lastCall?.[0] ?? 0,
       saved: (file) =>
@@ -787,7 +785,7 @@ describe('the office converter', () => {
     expect(worker.csv.at(-1)).toMatchObject({ name: 'Prices.csv', delimiter: ',' })
     expect(reopened.sessionId).not.toBe(metadata.sessionId)
     // after an edit it asks; No keeps the tab as it is
-    api.notifyPendingEdits(1)
+    api.notifyPendingEdits('Data A1 one')
     const opens = worker.csv.length
     expect(await api.reopenText({ delimiter: ';' })).toBeNull()
     expect(confirm).toHaveBeenCalledOnce()
@@ -816,7 +814,7 @@ describe('the office converter', () => {
         detail: { file: { ...csv, bytes: undefined } },
       }),
     )
-    api.notifyPendingEdits(1)
+    api.notifyPendingEdits('Data A1 one')
     confirm.mockResolvedValueOnce(true)
     await api.reopenText({ delimiter: ',' })
     expect(onReverted).toHaveBeenCalledOnce()
@@ -1227,7 +1225,7 @@ describe('delimited saves', () => {
     const { bridge, api, onEdit } = await mount({ file: book('Data.csv'), delimited: hooks })
     const { capture } = await editDuringSave({
       save: () => bridge.save(),
-      edit: () => api.notifyPendingEdits(1),
+      edit: () => api.notifyPendingEdits('Data A1 one'),
       reported: () => onEdit.mock.lastCall?.[0] ?? 0,
       saved: (file) =>
         window.dispatchEvent(

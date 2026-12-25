@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Xuất ghi gói mới từ trang chiếu nên hình ở trang chiếu cái và bố trí thành hình thường trên từng trang."
+      "text": "Các chỉnh sửa của bạn được ghi vào chính nội dung của PPSX, nên trang chiếu cái và bố trí của nó giữ nguyên."
     },
     {
-      "text": "Hình có chữ thành nhóm gồm hình và hộp chữ."
+      "text": "Đối tượng mà trình chỉnh sửa chưa sửa được, như đối tượng nhúng, được đưa nguyên vào PPTX."
     },
     {
       "text": "Mọi thứ không xuất được đều được đếm trong thông báo, ví dụ \"Không thể xuất 3 phần tử sang PowerPoint\"."

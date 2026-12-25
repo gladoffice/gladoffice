@@ -44,7 +44,7 @@
     {
       "h2": "Enregistrer un fichier AAC tel quel",
       "paragraphs": [
-        "L’application Audio n’écrit pas de fichiers `.aac` bruts. Si vous modifiez un AAC puis appuyez sur Enregistrer, elle crée un WAV du même nom et laisse l’original intact. Pour conserver le son AAC, enregistrez en **Audio M4A, AAC** dans un navigateur capable d’encoder l’AAC."
+        "L’application Audio n’écrit pas de fichiers `.aac` bruts. Si vous modifiez un AAC puis appuyez sur Enregistrer, elle crée un WAV du même nom et laisse l’original intact. Pour conserver le son AAC, enregistrez en **Audio M4A, AAC**."
       ]
     }
   ],

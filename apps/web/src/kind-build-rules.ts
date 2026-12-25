@@ -411,18 +411,18 @@ export const subtitlesOnUse: AfterOpenRule[] = [
 
 export const audioLikely: AfterOpenRule[] = [
   {
-    module: /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)$/,
-    why: 'an effect, its dialog with the runner of its Preview and Apply (`effect-run`)',
+    module: /\/apps\/audio\/src\/(?:(?:EffectDialog|DuckingFields)\.svelte|effect-run\.ts)$/,
+    why: 'an effect, its dialog with the runner of its Preview and Apply, and the settings of a track that ducks (`effect-run`)',
   },
   {
     module:
       /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/,
-    why: "a sound file's tag reader, the one Info writer and the save encoder (`sound-tags`): loaded beside an opened file's decoding and by every save or export of a sound (gladaudio.md, One save rule)",
+    why: "a sound file's tag reader and header sniffers, the one Info writer and the save encoder (`sound-tags`): loaded beside an opened file's decoding and by every save or export of a sound (gladaudio.md, One save rule)",
   },
   {
     module:
       /\/(?:apps\/audio\/src\/(?:decode|recorder)|packages\/audio-core\/src\/source-keep)\.ts$/,
-    why: "the decoder with the WAV reader and the header sniffers, the recorder and an import's kept source: what opening a sound file, Import, Join and Record need first, so they also work offline; a WAV's cue-point reader comes with `sound-tags` (audio.md, Budgets)",
+    why: "the decoder with the WAV reader, the recorder and an import's kept source: what opening a sound file, Import, Join and Record need first, so they also work offline; a WAV's cue-point reader comes with `sound-tags` (audio.md, Budgets)",
   },
   {
     module: /\/(?:apps\/audio\/src\/project|packages\/audio-core\/src\/flac)\.ts$/,

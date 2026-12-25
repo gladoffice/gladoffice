@@ -2,8 +2,8 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
+import { blockAt } from '../block-numbers'
 import type { SelectionScope } from '../protocol'
 import { isBlankDocument } from '../protocol/context'
 import type { WritePosition } from '../doc-writer'
@@ -72,47 +72,6 @@ export function selectionRange(
 export const FRAGMENT_MARK_TYPES = new Set(['bold', 'italic', 'underline', 'strike', 'link'])
 export const REVISION_MARK_TYPES = new Set(['ins', 'del'])
 
-/** Doc as last seen by the AI pipeline (context build / read / own write); a differing doc means the user edited in between. */
-const docBaseline = new WeakMap<Editor, ProseMirrorNode>()
-
-export function markDocSeen(editor: Editor): void {
-  docBaseline.set(editor, editor.state.doc)
-}
-
-/** A streamed load tail is not a user edit: appending at the end keeps every block index the model saw valid. */
-export function carryDocSeen(editor: Editor, before: ProseMirrorNode): void {
-  if (docBaseline.get(editor) === before) docBaseline.set(editor, editor.state.doc)
-}
-
-export function editedExternally(editor: Editor): boolean {
-  const seen = docBaseline.get(editor)
-  return seen !== undefined && seen !== editor.state.doc
-}
-
-/** tools addressing the document by block index: refused after an external edit until the model re-reads */
-const INDEX_WRITE_SUMMARIES: Record<string, () => string> = {
-  insert_content: () => t('aiSumInsertContent'),
-  write_document: () => t('aiSumWriteDocument'),
-  replace_blocks: () => t('aiSumReplaceContent'),
-  replace_selection: () => t('aiSumReplaceSelection'),
-  apply_ops: () => t('aiSumApplyCommands'),
-  insert_chart: () => t('aiSumInsertChart'),
-  edit_chart: () => t('aiSumEditChart'),
-  insert_smart_art: () => t('aiSumSmartArt'),
-  edit_smart_art: () => t('aiSumSmartArt'),
-  insert_section_break: () => t('aiSumInsertSectionBreak'),
-  insert_break: () => t('aiSumInsertBreak'),
-  accept_changes: () => t('aiSumAcceptChanges'),
-  reject_changes: () => t('aiSumRejectChanges'),
-  insert_text_box: () => t('aiSumInsertTextBox'),
-  insert_picture: () => t('aiSumInsertPicture'),
-  replace_picture: () => t('aiSumReplacePicture'),
-  crop_picture: () => t('aiSumCropPicture'),
-  insert_footnote: () => t('aiSumInsertFootnote'),
-  insert_endnote: () => t('aiSumInsertEndnote'),
-  add_comment: () => t('aiSumAddComment'),
-}
-
 /**
  * A step's summary for the user (the dock shows it as given): how many paragraphs, and the
  * heading they sit under, never block indexes.
@@ -133,21 +92,6 @@ export function placeSummary(
   return t(`${key}Under` as const, { count, heading: short })
 }
 
-/** set_page_setup only addresses the document by index through blockIndex; section / all-sections stay valid */
-export function staleSummaryOf(call: AgentToolCall): (() => string) | undefined {
-  if (call.name === 'set_page_setup') {
-    const { blockIndex } = call.input
-    return blockIndex === undefined || blockIndex === null
-      ? undefined
-      : () => t('aiSumSetPageSetup')
-  }
-  return INDEX_WRITE_SUMMARIES[call.name]
-}
-
-export const STALE_DOC_ERROR =
-  'The document was edited by the user since it was last read; block indexes may be stale. ' +
-  'Call get_document_context (or read_blocks) to get the current state, then retry.'
-
 export function rangeError(editor: Editor): string {
   return `block index invalid or out of range (the document has ${editor.state.doc.childCount} blocks); call get_document_context for fresh indexes`
 }
@@ -163,13 +107,9 @@ export function resolveWritePosition(
 ): { position: WritePosition } | { error: string } {
   const afterRaw = input.afterBlockIndex
   if (afterRaw !== undefined && afterRaw !== null) {
-    if (
-      !Number.isInteger(afterRaw) ||
-      Number(afterRaw) < -1 ||
-      Number(afterRaw) >= editor.state.doc.childCount
-    )
-      return { error: rangeError(editor) }
-    return { position: { kind: 'after', index: Number(afterRaw) } }
+    const index = Number.isInteger(afterRaw) ? blockAt(editor.state.doc, Number(afterRaw)) : -1
+    if (index < 0 && afterRaw !== -1) return { error: rangeError(editor) }
+    return { position: { kind: 'after', index } }
   }
   if (isBlankDocument(editor) || input.replaceDocument === true)
     return { position: { kind: 'whole' } }

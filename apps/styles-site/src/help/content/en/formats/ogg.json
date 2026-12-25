@@ -108,9 +108,9 @@
   "faq": [
     {
       "q": "Are the tags kept?",
-      "a": "Not after an edit. The Ogg Opus file the Audio app writes names only the encoder, GladOffice, in its tags. A file saved without changes is written back untouched.",
+      "a": "Yes. The Ogg Opus file the Audio app writes takes the tags of the Ogg file you opened, also after an edit. A file saved without changes is written back untouched.",
       "src": [
-        "packages/audio-core/src/encoders/ogg-mux.ts OpusTags vendor",
+        "packages/audio-core/src/sound-write.ts writeSoundInfo",
         "apps/audio/src/mount.svelte.ts save returns original"
       ]
     }

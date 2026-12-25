@@ -90,62 +90,102 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Templates with values the `.glad` reader drops, so the first save shows "Left out or reset…" (2026-12-24, alpha/doc-limits-1224): 27 templates (20 video, 5 mobile video, 2 story; 567 places) have `strokeCap: "butt"`, which is `"flat"` in the format and draws the same. A sample of the 12,303 also showed a few websites with half a `margin`, `autoLayout` or `ctaBar` in `responsive` (g31917, g31764, g33748, g2264), and two a `backgroundImage.texture` with `scale` or `blend` the format has not got (g33405, g32022). Fix them in `gladoffice/assets` and let the template check refuse such values — spec: docs/spec/editors/design.md (Resets are named)
+- [ ] Resize scales a page as a whole only in part (2026-12-24, found on alpha/doc-limits-1224; `packages/artboard/src/utils/resize.ts`): `anchor` pulls an object whose centre is within 4 % of the page's middle onto it, also when both sides scale alike, so every Design-to-PowerPoint export (`pptxDocument`, × 1.5) moves such objects; and `scaleInternals` leaves glow, soft edges, reflection distance, paragraph spacing, column gap, bevel and chart text at their old size — spec: docs/spec/editors/design.md
+- [ ] Lyrics that find no note are left out without a word (2026-12-24, review of alpha/doc-limits-1224; `apps/music/src/lyrics.ts`, `pasteLyrics`): 60 characters typed on a track's last note keep 40. Say it in the lyric field, with a new text — spec: docs/spec/music/editor.md
+- [ ] A chart's title, axis titles, categories and series names have no limit in the editor (2026-12-24, review of alpha/doc-limits-1224; `ChartDataDialog.svelte`, `ChartControls.svelte`): past 500 characters the `.glad` file cuts them and only the save says so. Refuse with a sentence in a `.glad` document, not in a deck opened from PowerPoint; saving a design as a template says nothing of what it leaves out either (`myTemplates.svelte.ts`) — spec: docs/spec/editors/design.md (Resets are named)
 - [ ] Findings of the audits and reviews of 24 December 2026 that were still open on alpha/int-1224 when they were entered: small faults and known limits, checked against the code. Several are being worked on already (SVG, Music, Design, the Excel engine). The owner decides which of them the Alpha waits for.
   - Docs
     - [ ] A table whose rows different authors deleted leaves an empty row on Accept; files with the old tracked-table wrapper keep it until the table is edited
     - [ ] Track Changes records no marks for some cell, row and block edits, emptied section paragraphs and property changes; tracked AI rewrites record no paragraph marks
     - [ ] Rejecting only my changes can lose another author's pending paragraph format: one record is kept per paragraph
     - [ ] Update Table ignores \b and \n until Word refreshes the fields (references.ts, tocSources)
-    - [ ] Saving an edited paragraph makes a hidden note mark visible; the page and PDF draw a note's hidden words
-    - [ ] Pasted tables lose content controls in their cells (paste-word.ts)
-    - [ ] Pictures pasted from Word into a header or text box are left out, with a notice
+    - [ ] The page and PDF draw a note's hidden words
+    - [x] Pasted tables lose content controls in their cells (paste-word.ts) — done, 600f96296a
+    - [ ] Pictures pasted from Word into a text box are left out, with a notice
     - [ ] A content control in a table is lost in a rare row edit (save-plan.ts, keepRows)
-    - [ ] A floating picture on an indented paragraph is off by the indent; needs a redesign (image-actions.ts)
+    - [x] A floating picture on an indented paragraph is off by the indent; needs a redesign (image-actions.ts) — done, 3aed468c84
     - [ ] Data changed in a copied chart is not saved while the original remains (spec limit, docs-native-clipboard.md)
     - [ ] Header and footer: positional tabs, bookmarks in text boxes, picture fields, a last line after a table and per-section watermarks are not handled (docx-engine)
-    - [ ] .md: a formula block replaced by a sentence is still written as a formula (markdown-files.ts, near line 667)
+    - [x] .md: a formula block replaced by a sentence is still written as a formula (markdown-files.ts, near line 667) — done, 05cae551b8
     - [ ] .md: bold code beside code saves literal **, reference links in lists are lost, a list starting at 0 restarts at 1
-    - [ ] Markdown to Word: wrapped lines become breaks and embedded pictures lose their links (engine); check after the wrapped-line fixes
+    - [x] Markdown to Word: wrapped lines become breaks and embedded pictures lose their links (engine); check after the wrapped-line fixes — done, a913a0e1af and 18658604cb
     - [ ] The assistant's findReplace drops a comment that starts inside its match (read in code, untested)
+    - [ ] The ruler shows no first-line indent beside a lone equation when the indent comes from a style (ruler-model.ts)
+    - [ ] Update Table treats a table of captions (TOC \c) as a table of headings (references.ts, tocSources)
+    - [ ] Update Table refuses when the \b bookmark stands round headings inside one block content control
+    - [ ] An HTML page loses the id on its <body> without a note (html-page.ts)
+    - [ ] The assistant's and CLI's updateFields do not say why a date with an unknown picture stays, only "0 recomputed" (field-ops.ts)
+    - [ ] A date picture with an unquoted letter that is no code, such as yyyy-MM-ddTHH:mm, is refused or left stale; Word writes the letter (field-ops.ts)
+    - [ ] Deleting a comment that has no anchor in the text has no Undo step
+    - [ ] After Undo of the plain list button the tab counts as clean; check that this is right (read in code, untested)
+    - [ ] A Ctrl-drag copy of a content control, and Enter inside one, repeat its id
+    - [ ] Choosing the same place again in the Position gallery for a margin-aligned picture may save it as column or paragraph (untested)
+    - [ ] A redraw while the mouse button is down loses the press, so the caret stays at its old place
+    - [ ] Grow and shrink font and super/subscript keys follow the US comma and full stop places, so Dvorak has none (shortcuts.ts)
+    - [ ] File > New waits in the one parse worker while another tab reads a very large file (parse-off-thread.ts)
+    - [ ] A changed style is not previewed when the lazy engine fails to load, until the next change (document-styles-agent.svelte.ts); the style is saved
+    - [ ] Word field check: losses go unseen for MERGEFIELD, REF and PAGE in text boxes, REF and PAGE in notes and comments, and PAGE in headers and footers; deleting a DOCPROPERTY, SEQ or form field in a table cell is refused
   - Sheets
-    - [ ] Renaming a table header that a formula names keeps the old column name, and Excel repairs the file; needs an editor step with Undo
-    - [ ] An empty, number, date or formula table header, or a sheet over 64 MiB, keeps the old column name in the saved file
+    - [x] Renaming a table header that a formula names keeps the old column name, and Excel repairs the file; needs an editor step with Undo — done, aff1b0afe8
+    - [x] An empty, number, date or formula table header, or a sheet over 64 MiB, keeps the old column name in the saved file — done, aff1b0afe8 (a sheet too large to rewrite now refuses the save)
     - [ ] A new table's columns stay Column1 if headers are typed and a row changed before the first save
     - [ ] A value held from the file does not follow edits until Excel recalculates; the CLI saves no held values
     - [ ] A multi-row array formula in a sorted range becomes a one-cell array
-    - [ ] A link stays at its old cell on screen after a row insert; a block moved to another sheet leaves notes, links and chart ranges behind
-    - [ ] Notes with the same author and text can swap their fonts when they move; editing one note rewrites the sheet's notes without fonts or box sizes
+    - [ ] A block moved to another sheet leaves notes, links and chart ranges behind; a table cut and pasted there stays behind and its filter lands on the old sheet (a link after a row insert is fixed, 3e800ba415)
+    - [x] Notes with the same author and text can swap their fonts when they move; editing one note rewrites the sheet's notes without fonts or box sizes — done, 71ddf855d4 for moves; the editing part is in the line on notes written anew below
     - [ ] An allow-edit range on deleted rows or columns stays shortened or gone after Undo
     - [ ] A row inserted while formulas calculate gets zeros in formula columns; seen in a unit test only
     - [ ] After an AI batch over 100,000 cells, Undo of an older delete loses that batch's merges, sizes and rule marks in the save
     - [ ] A formula moved to another sheet keeps that sheet's own names unqualified (with alpha/xlsx-engine-1224)
     - [ ] Shifting 40,000 formulas takes about 1 s of CPU under load; the old function took 0.4 s (with alpha/xlsx-engine-1224)
-    - [ ] Text cells pasted from Google Sheets and LibreOffice become numbers (region-paste.ts reads only Excel's format)
+    - [x] Text cells pasted from Google Sheets and LibreOffice become numbers (region-paste.ts reads only Excel's format) — done, db34068aee
     - [ ] Paste Formula may turn an Excel Text cell's =1+2 into a formula; untested
     - [ ] A paste of 5,000 cells takes about 24 s in jsdom under load, as before the region fix: measure in a browser
     - [ ] The desktop CSV reader takes Indian grouping (1,23,456) as text: it accepts groups of three only (csv_import.rs)
     - [ ] Typing under a table does not extend it
     - [ ] Print: a picture set to move but not size still changes size over hidden rows; editAs is not read
-    - [ ] Blank or text cells in a chart series are cached as 0, so the line drops where Excel leaves a gap (chart-series.ts)
+    - [x] Blank or text cells in a chart series are cached as 0, so the line drops where Excel leaves a gap (chart-series.ts) — done, 9d896198f8
+    - [ ] A picture set to move but not size shows and reopens smaller when the assistant hid rows under it before the sheet was shown: its size is not known, and the save keeps the old end marker (univer-sync/visuals.ts, linesAreItsOwn). After an Undo of that it is not measured either, until the journal is as before the act (with alpha/sheets-undo-1224)
+    - [ ] Rows hidden after the last cell, as down to the sheet's end, are shown, and a picture set to move but not size that ends below them reopens too tall: the reader gives them (alpha/xlsx-rows-1224, 368d6caab7, not merged), but the first window then takes 16 s for 1.7 s with a million of them. They must reach the grid as runs, and no window may load past the last cell because of them (lazy-window.ts, extendWindowPastHiddenRows)
+    - [ ] Pictures set to move but not size: 2,000 of them with a filter cost 1.8 s per install, and each scroll installs; sum the lines once per install (editable-frame.tsx, anchorMarkers)
+    - [ ] Pictures set to move but not size: a merge or hidden line elsewhere rewrites the end marker over a row grown by auto height, and one whose offset passes its line; groups and slicers keep the old one (save-actions.ts, withKeptSizes)
     - [ ] Add or remove series, and Switch Row/Column, in a combo chart: refused; the engine can rebuild a bar and line combo once the chart's reader says which axis each series is on (chart-series.ts, seriesReplaceable)
-    - [ ] The data validation panel accepts a list over 255 characters, a prompt of 300 or a title of 40, which the assistant refuses
+    - [x] The data validation panel accepts a list over 255 characters, a prompt of 300 or a title of 40, which the assistant refuses — done, 31f48b1e25
     - [ ] Every note of a sheet is written anew, as plain text in default boxes, when one note is new or edited (spec'd, spreadsheet.md)
     - [ ] The assistant's set_cell texts are read as en-US in other regions: decide whether they count as typed
     - [ ] First open loads the save request schema and opentype.js before they are needed (about 3 KB)
     - [ ] Touch: no glide after a swipe and no pinch zoom (spec'd, spreadsheet.md)
+    - [ ] Typing and paste outside en-US keep a pasted Excel cell such as `1,5 kg` as text, as its number format is dropped
+    - [ ] `£5.50`, `(1,234)` and `25:30` written to CSV come back as text; `1.10` from an Excel Text column becomes 1 October in Germany (by report)
+    - [ ] Deleting ledger rows is refused when a formula refers only to them, as in any running balance
+    - [ ] Insert rows inside a filter, filter another column, Undo both: two data rows stay hidden on screen and in the file
+    - [ ] A row hidden by hand between a filter's old and new place is shown again in the file after the filter is dragged; a dragged filter loses its sort mark and hidden buttons there (by report)
+    - [ ] Rows dragged from inside a filter to above its header, or columns inserted at its last column, widen the filter in the file
+    - [ ] A colour or icon filter of the file treats two equal values alike after the first change of a filter, until Excel applies it again
+    - [ ] Single XML cells, named-sheet-view filters, a query parameter's cell and oleSize do not move with rows, columns and blocks
+    - [ ] A column inserted by hand inside a table made in the session may not widen the table's saved range, and the new table may lose its last column (check first)
+    - [ ] A new PivotTable may be laid over another one's report filter rows, as only the bodies are compared (workbook-ops.ts)
+    - [ ] A table cut and pasted onto another table is refused only by the save, not at once as the drag is (laysTableOnTable)
+    - [ ] A formula nested or chained about 4,000 deep stops every calculation without a word, as the grid's engine overflows the stack
+    - [ ] A picture placed in a cell is lost on screen and in the save when its cell is moved by a cut, a sort or inserted cells
+    - [ ] While an AI plan is open, what the person does joins its Undo step, so the plan cannot be undone alone (docs/spec/sheets-agent.md)
+    - [ ] Page Break Preview gives hidden columns full width; an export by the workspace control does not enter the person's open cell edit
+    - [ ] A scatter point whose x is no number stands at its row index, where Slides, Design and Docs leave it out (scatter-pie.tsx)
   - Slides
     - [ ] PowerPoint 365 threaded comments are named on import but cannot be read: decide whether to show them read-only
-    - [ ] Ungrouping an object that starts effects hands them all to its first child (with alpha/slides-anim-1224)
+    - [x] Ungrouping an object that starts effects hands them all to its first child (with alpha/slides-anim-1224) — done, c553538c75
     - [ ] `slides apply` on a .pptx cannot write click triggers (pptx-ops)
     - [ ] `slides findReplace` with an elementId never matches the ids that slides read gives (pptx-ops)
-    - [ ] Renaming or linking an equation box loses the equation
+    - [x] Renaming or linking an equation box loses the equation — done, 735e7c693d
     - [ ] Save as PowerPoint: locked text, weight 600 and embeds saved as linked boxes are not named in the notice; hiding master objects is not saved; repeated creationIds
-    - [ ] Saving as .ppt or .odp skips the notice naming what PowerPoint cannot hold (mount.ts)
-    - [ ] Presenter view: check that a looping clip's restart never seeks the audience's copy
+    - [x] Saving as .ppt or .odp skips the notice naming what PowerPoint cannot hold (mount.ts) — done, 87ca7754a0
+    - [x] Presenter view: check that a looping clip's restart never seeks the audience's copy — done, 3e4b96ccd1 and 58fb7908c6
     - [ ] Two screens: check by hand that a web link clicked in the presenter window opens where the presenter sees it
-    - [ ] macOS: Cmd+Q during Presenter View, then Cancel, closes the presenter window
+    - [x] macOS: Cmd+Q during Presenter View, then Cancel, closes the presenter window — done, eee8204d3f
     - [ ] Test a .ppt protected by PowerPoint itself
     - [ ] Engine: a parse option for hidden shapes in place of the renamed attribute, about 35 lines less
+    - [ ] An opened deck under PowerPoint's 1 inch minimum size (728 x 90 px saves 0.625 in) is saved without a word (by report)
   - PDF
     - [ ] A field that names a font the form does not define stays empty in every script (forms.ts; open in pdf.md)
     - [ ] Merge: field names built by scripts and document-level scripts are not renamed (pages.ts)
@@ -158,64 +198,95 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Combine aborts at about 600 MB, at PDFium's 2 GB
     - [ ] Check in Acrobat how a German number field reads 1.500; GladOffice reads it as 1.5
     - [ ] Create rewrites the open document once (AddFilesDialog; costs time only)
+    - [ ] A word still being composed is lost when its page unloads, or missing from a save or recovery copy made meanwhile
+    - [ ] An Undo with a silent worker shows nothing for up to 60 s
+    - [ ] No size warning on phones: a 300 MB scan peaks at 1.9 GB on an operation and 670 MB on opening, and Save makes two copies of the result
+    - [ ] Cancel does not end the wait while the code of OCR or of the Office export downloads; OCR shows no Cancel until then (convert/convertActions.ts)
+    - [ ] A new or renamed form field whose name another field has is refused, in the app, CLI and MCP; only radio buttons of one group share a name
   - Design
     - [ ] Keeping content: say when plain shapes of a hand-made page go with its design
-    - [ ] PDF export draws capitalize and lowercase text unchanged (pdf-text/src/words.ts)
+    - [x] PDF export draws capitalize and lowercase text unchanged (pdf-text/src/words.ts) — done, e3ca649421
     - [ ] The assistant can report a refused change as applied, as most tools ignore the result of edit() (artboard agent/surface.ts)
     - [ ] Design videos keep their recording dates, and a location in its own track: decide whether to cut the dates too
-    - [ ] Design to PowerPoint keeps camera data (Inspect covers it): decide whether to take it out
+    - [x] Design to PowerPoint keeps camera data (Inspect covers it): decide whether to take it out — done, 165ca4bf58: taken out
+    - [ ] A library picture chosen just before changing page may be dropped without a word when it arrives
+    - [ ] Video: the Music lane's picker says nothing when its code cannot load (video/audio/AddClipMenu.svelte)
+    - [ ] A text box emptied and left by New Slide stays as an empty box; an emptied box and its Undo step
+    - [ ] Undo stays grey during a document's first text session (untested after 7e8847b614)
+    - [ ] An SVG asset file that lands late, during a drag, joins the drag's Undo step (by report)
+    - [ ] The unused `transient` option of artboard edits is still there
+    - [ ] Two addresses in one setLink become one address (`https://a.com/x%20https://b.com/y`)
+    - [ ] A template change takes apart a person's group that holds an element with a role: its name goes, and its link too when the group holds only shapes
+    - [ ] A template page that takes an empty slide keeps that slide's id, so its sample notes count as the person's (keep/template-page.ts)
+    - [ ] docs/spec/editors/design-objects.md does not say that the assistant's chart ops take at most 1,000 categories in a PowerPoint deck too
+    - [ ] Templates data (gladoffice/assets): video-the-glass-house-new-play-g35328 has the invalid fillRule "nonzero" and mobile-video-streak-habit-app-g35031 an icon path with NaN; correct both and add the check to the validator
   - SVG
-    - [ ] While a large drawing fills in, later draw turns hold the window 0.64 to 1.2 s (first-draw.svelte.ts)
-    - [ ] Groups nested 2,000 deep no longer open
-    - [ ] A pasted <use> of another layer does not bring that layer
-    - [ ] Two inserted drawings can repeat the ids of <switch> gradients and <animate> (older)
-    - [ ] Import: a diagonal box gradient on a non-square shape gets the wrong angle (80x20: 650 px differ)
-    - [ ] A kept <animateTransform> without additive="sum" plays at the old place after its layer is moved, turned or scaled
-    - [ ] An arrowhead on a currentColor line is dropped on import of plain markup
-    - [ ] A second finger on the canvas during a handle drag starts its own gesture
-    - [ ] The trace cache is keyed by the whole picture address (trace-op.ts; costs memory only)
+    - [x] While a large drawing fills in, later draw turns hold the window 0.64 to 1.2 s (first-draw.svelte.ts) — done, 4d181487fa
+    - [x] Groups nested 2,000 deep no longer open — done, 97e0b4d7a8: files and edits stop at 50 levels and say so
+    - [x] A pasted <use> of another layer does not bring that layer — done, 7e5674eafc
+    - [x] Two inserted drawings can repeat the ids of <switch> gradients and <animate> (older) — done, 7e5674eafc
+    - [x] Import: a diagonal box gradient on a non-square shape gets the wrong angle (80x20: 650 px differ) — done, 3165e539f8
+    - [x] A kept <animateTransform> without additive="sum" plays at the old place after its layer is moved, turned or scaled — done, 3165e539f8
+    - [x] An arrowhead on a currentColor line is dropped on import of plain markup — done, 3165e539f8
+    - [x] A second finger on the canvas during a handle drag starts its own gesture — done, dfd98d41df
+    - [x] The trace cache is keyed by the whole picture address (trace-op.ts; costs memory only) — done, 7313ac4ca5
   - Image
-    - [ ] A save names PSD Fill opacity, Blend If, mask density and feather as lost instead of keeping them (psd.ts)
-    - [ ] Recovery copy: keep adjustment layers that PSD cannot hold editable; say after a restore that the copy is flat
+    - [x] A save names PSD Fill opacity, Blend If, mask density and feather as lost instead of keeping them (psd.ts) — done, c7dad0a070
+    - [ ] Recovery copy: keep adjustment layers that PSD cannot hold editable (the restore now says which came back as pixels)
     - [ ] A move refused as too far from the canvas shows no notice; free transform on a cropped 50 MP layer takes seconds
-    - [ ] The AI's move refuses what the Move tool keeps; two kept undo steps have no ceiling; deleted and merged layers are not counted
+    - [ ] Two kept undo steps have no ceiling (the AI's move and the counting of deleted layers are fixed, 9d49740d53)
+    - [ ] A PSD text that is edited, or a resized picture, drops tracking and leading without a notice (by report); effects using a pattern and guides are lost, and named
+    - [ ] Each empty PSD layer still takes a full-size buffer (by report)
+    - [ ] Face regions in the XMP (mwg-rs:Regions, MP:RegionInfo) and the EXIF SubjectArea are not fitted to a crop or turn, so names of people cropped out can stay (review 20261224-image-loss-2)
   - Audio
-    - [ ] A track name over 200 characters, a label over 1,000 or a sound past 24 hours is accepted, then Save refuses the project
-    - [ ] Storing half an hour of sound holds the window 1 to 2.6 s (platform storage.ts)
-    - [ ] Recording into a project made by a newer version loses the take (needs a future format version)
+    - [x] A track name over 200 characters, a label over 1,000 or a sound past 24 hours is accepted, then Save refuses the project — done, 417c3950cc
+    - [x] Storing half an hour of sound holds the window 1 to 2.6 s (platform storage.ts) — done, 6ef931da2b and 26345b6413
+    - [x] Recording into a project made by a newer version loses the take (needs a future format version) — done, cf4610eb2b: the take is offered as a file
+    - [ ] An undo step whose sound is no longer in the document keeps a whole old project copy in memory, as a sound's kept file is a view into the newest ZIP (projectBytes, audio-core project.ts)
   - Music
-    - [ ] MusicXML export: a tempo ramp can run past its section (barDirections)
-    - [ ] Halving a passage whose ramp a tempo cuts short changes its length (worst 12.6 %)
-    - [ ] Layout ignores accidentals, so dense chords run up to 29 px past the bar line
-    - [ ] MusicXML import does not split overlong measures with several parts or voices (with alpha/recurring-g-fixes-1224)
-    - [ ] MusicXML import flattens consecutive tuplets that carry no marks
-    - [ ] Bars with over 256 events refuse to open
-    - [ ] ABC: very large tuplets lose notes on reading (Liszt Rhapsody 2 bars 65 and 96, Chopin C-sharp minor Nocturne bar 59), and export does not say so
+    - [x] MusicXML export: a tempo ramp can run past its section (barDirections) — done, 34648fd36f
+    - [x] Halving a passage whose ramp a tempo cuts short changes its length (worst 12.6 %) — done, 34648fd36f
+    - [x] Layout ignores accidentals, so dense chords run up to 29 px past the bar line — done, aa1dc7d392
+    - [ ] MusicXML import does not split overlong measures with several parts or voices; the report counts the notes left out (cf8a910661)
+    - [x] MusicXML import flattens consecutive tuplets that carry no marks — done, b4dcabedb6
+    - [x] Bars with over 256 events refuse to open — done, e5fc4110ca
+    - [x] ABC: very large tuplets lose notes on reading (Liszt Rhapsody 2 bars 65 and 96, Chopin C-sharp minor Nocturne bar 59), and export does not say so — done, e5fc4110ca
     - [ ] Paste as new bars pastes an older copy where the clipboard is refused; Ctrl+V does something else there
     - [ ] abcjs plays a bar's second voice in the old key after a key change inside a line; a new line there may help, untested
   - Desktop
-    - [ ] Windows: suggestions and Add to Dictionary do not work for languages Windows checks itself, only the red line shows (electron issue 28684)
+    - [ ] Windows: suggestions and Add to Dictionary do not work for languages Windows checks itself, only the red line shows (electron issue 28684); with only such languages the Spelling Language menu cannot be reached, so no second language can be added
+    - [ ] Windows: running the installer by hand over an open GladOffice closes it after one OK/Cancel box, without asking about unsaved work (needs our own customCheckAppRunning)
+    - [ ] Windows: GladOffice reopened while an update installs is closed by the installer without a question
     - [ ] Windows, mixed languages: it is unproven that no corrections are offered on right words; read spell.spec.ts's log
     - [ ] Built AppImage: check that usr/lib holds only libnotify and that a notification shows
-    - [ ] Menu Paste cannot read the clipboard: decide whether it may, on the person's click and only on our own page
+    - [x] Menu Paste cannot read the clipboard: decide whether it may, on the person's click and only on our own page — done, e8d7636daf: it may
     - [ ] Android app: a file is truncated before it is written, so a crash loses it (mobile documents.rs, write_descriptor)
   - Shell
-    - [ ] Windows-1250, 1251 and 1253 are not offered as encodings, and long CJK UTF-16 without a byte-order mark reads as binary
+    - [x] Windows-1250, 1251 and 1253 are not offered as encodings, and long CJK UTF-16 without a byte-order mark reads as binary — done, 10fd4ab0d7
+    - [ ] Browser storage: parts whose file or version a dev.4 tab removed stay in `settings` until that id is stored or removed again; sweep them once, idle, in one transaction
+    - [ ] Browser storage: measure the longest hold of a save at 350 MB in Chromium on a quiet machine (aim under 100 ms)
+    - [ ] A second window does not open while a very large recovery copy is written, as the shell waits for the AI settings migration before mounting (apps/web/src/main.ts)
+    - [ ] A window of dev.4 still open drops the value 'opened' from a recovery copy, so restoring such a copy of a newer file there saves without asking
     - [ ] Folder save: after a crash or a failed removal, leftover plainly named files can still block saves
     - [ ] Save right after Restore: in the moment (about 0.3 s) before a tab restored from the start's notice learns that another window edits its file, a Save that leaves it unsaved (cancelled, failed or typed in meanwhile) copies its older text over that window's recovery copy, which is lost if that window then crashes before its next copy. Seed 1230527 of `apps/web/tests/save-model.test.ts`; the model excuses a copy replaced by any Save in that moment (`savedRightAfterRestore` in `save-model-world.ts`), so take the excuse out with the fix
     - [ ] Save As, then a crash within 0.25 s: the stored session is still the one from before the save, so a tab that had to ask where to save comes back asking, and its next Save asks where to save once more, though nothing is lost. The model excuses it (`sessionBehind` in `save-model-world.ts`), so take the excuse out with the fix
   - AI
     - [ ] AI edits can remove unseen user words in large Sheets pastes and PDF notes; Docs should hold shown text until `turn` changes
     - [ ] After a person's change, a sheet the run adds or cells beyond those read cost one more read; a paged read_blocks counts its whole range
-    - [ ] tabs_list and recent_list give an outside agent file names without asking: decide whether to ask or say it on the Privacy page
+    - [x] tabs_list and recent_list give an outside agent file names without asking: decide whether to ask or say it on the Privacy page — done, 765513aef0: the Privacy page says it
+    - [ ] Someone typing steadily in Sheets or PDF can make the assistant read again and again; reading one part clears the guard for the whole document; Music bars and Audio seconds may not be checked (by report)
+    - [ ] tab_inspect during a held run shows the document but does not count as a read, which costs a round
   - CLI and MCP
-    - [ ] `sheet check` reports engine results for formulas that hide an engine gap (sheet-run.ts)
+    - [x] `sheet check` reports engine results for formulas that hide an engine gap (sheet-run.ts) — done, e8c5e3d092
+    - [ ] A formula that only reads a cell the engine cannot compute (`=C2*2`) may still count as computed, so Remove Duplicates on that column can delete rows that differ
+    - [ ] `;` between arguments in conditional-format and defined-name formulas is not checked; two processes writing within microseconds can still lose an edit (no lock file)
+    - [ ] `docs read` shows a caption's moved-away text as live (by report)
     - [ ] Sheets protectSheet with a password and allowed actions, and Place in Cell for addImage, in app, CLI and MCP
-    - [ ] Find in the assistant and CLI does not match accents stored differently
+    - [x] Find in the assistant and CLI does not match accents stored differently — done, 41921cb3ec
   - Tools
-    - [ ] WebKit: tts-narration, video-phone and music score export tests are still skipped; try them
-    - [ ] PresenterView.test.ts waits a fixed 30 ms (line 273)
-    - [ ] The test "a refused save keeps the file" should wait for the Save As capture
+    - [x] WebKit: tts-narration, video-phone and music score export tests are still skipped; try them — done, 415e7e9d4e
+    - [x] PresenterView.test.ts waits a fixed 30 ms (line 273) — done, 4769f04759
+    - [x] The test "a refused save keeps the file" should wait for the Save As capture — done, 4769f04759
     - [ ] The early paste (before its code is loaded) has no browser test
     - [ ] zh-TW library texts say `套用` (Apply) where `應用程式` (app) is meant; add per-path rules to tools/zh-tw.mjs at the next SVG and music library packing
     - [ ] A rollback keeps newer releases' files only for tags from dev.5 on (docs/RELEASE.md)
@@ -738,7 +809,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [x] Pre-Alpha format items A1–A6, A8, A9 and the code layer's reserved shape (owner decision, 2026-11-30; audit ../tmp/format-audit/REPORT-zh.md, section 2; branch fix/pre-alpha-formats; specs: docs/format/README.md, glad.md, gladdoc.md, gladsheet.md, gladmusic.md, docs/spec/shell.md (A file of a newer version), svg-editor.md, scene3d.md, editors/design.md, agent-connector.md): one newer-file error for every reader (`NewerFormatError`, `@gladoffice/platform/newer-format`), worded once by the shell with Get the latest GladOffice; the CLI's `newer_format` code; SVG and 3D files of a newer major open read-only; nested unknown keys kept and warned (`unknown_field`); package entries a save leaves out warned (`unknown_entry` / `unknown-entry`). Left: the three new shell keys `newerFileTitle`, `newerFile`, `newerFileGet` are English in every dictionary until the next Dot TR package translates them; A7 (desktop file associations) comes with the desktop build at the end of Alpha. — done (merged 6fad430329, audit 2026-12-07)
 - [x] `.glad` folder form (owner, 2026-11-24, Alpha; branch feat/glad-folder, with feat/glad-folder-app and feat/glad-folder-cli merged into it; specs: docs/spec/editors/design.md (The .glad file), docs/spec/shell.md, docs/spec/ai.md (The folder form), docs/format/glad.md): `document.json` laid out for git (fixed key order, one field or element per line, no save times), media in name order, git merge tests (different pages, elements and media merge; two insertions at one place conflict); the app opens and saves a `.glad` folder in Chromium and the desktop app (Save As type, File › Open folder…, Recent, recovery, versions; the folder code loads only when used); CLI `design pack` and `design unpack`, every design command takes a folder; the Knowledge GLAD page (English) and the agent guides say it; strings in 19 languages (Codex gpt-6.2-sol). The branches are merged to the integration branch, the folder specs exist (`e2e/web/glad-folder.spec.ts`) and the Knowledge GLAD page is in 19 languages (Dot TR20). Done; the final all-browser E2E is line 55.
 - [x] SVG Vector: git-friendly saved `.svg` and an Optimized SVG export (owner, 2026-11-24, Alpha; branch feat/svg-git-friendly, merged in batch37; spec: docs/spec/svg-editor.md › Git-friendly layout, When the markup and the model disagree, Optimized SVG; docs/format/README.md; shell.md › Format bubbles `alsoSaved`; conversions.md `.svg` → `svg`): the artwork one element per line and the model JSON a field per line (`@gladoffice/platform/json-lines`), no hash (checked by regenerating the artwork), a differing markup opens the model with a notice and **Open the markup instead**; real `git merge` tests; round trip over every sample, fixture and all 2,173 library assets; Optimized SVG through SVGO 4.1.0 (lazy; defaults = preset-default minus collapseGroups, removeHiddenElems, convertShapeToPath, inlineStyles, from a render check of every sample), dialog options with Advanced and Reset, remembered per browser; CLI `svg export --format optimized --svgo`, `convert --to svg`, MCP `svgo`; strings translated by Codex Sol. Left: build + `node tools/check-web-build.mjs` (SVGO's lazy chunk), Batch E2E Chromium: `e2e/web/svg-export.spec.ts` (new Optimized SVG test), `svg.spec.ts` and `svg-artwork.spec.ts` (save layout); Knowledge: the other languages of apps/svg.json are done (Dot TR20, branch i18n/tr20, 2026-11-25); the samples could be re-saved in the new layout (`gladoffice svg export` thumbnails unchanged). Left: check-web-build (SVGO lazy chunk), Chromium svg-export, svg and svg-artwork specs (audit 2026-12-07) Done, Chromium part (build b38s (int/b38 6b2e8e0c6e, 2026-12-09)): check-web-build passes with SVGO in its own lazy chunk (svgo.browser-*.js, 568 KB), imported only by the SVG Export dialog and headless export, not on SVG first open; svg-export, svg and svg-artwork specs pass.
-- [ ] Main-thread responsiveness (2026-11-24, Alpha; spec: docs/spec/quality.md, Long actions). Done 2026-12-23 on alpha/main-thread-2-1224: PDF comments of link-only pages, the audio mix and player copy, the SVG and HTML zip, the Office repair and long decks. The deck's copy before a .pptx save (916727f38d) and CSV, TSV and JSON (b53db73442) are done too. Left: PDFium's own save (4.4 s for a rotate in 5,030 pages, 27 s in a 40 MB file; needs the document in a worker); the IndexedDB copies of large files (1 to 2.6 s for half an hour of sound); the 3 s limit for restored tabs, package folders and desktop reads; PDF print measured on a quiet machine
+- [ ] Main-thread responsiveness (2026-11-24, Alpha; spec: docs/spec/quality.md, Long actions). Done 2026-12-23 on alpha/main-thread-2-1224: PDF comments of link-only pages, the audio mix and player copy, the SVG and HTML zip, the Office repair and long decks. The deck's copy before a .pptx save (916727f38d) and CSV, TSV and JSON (b53db73442) are done too. Left: PDFium's own save (4.4 s for a rotate in 5,030 pages, 27 s in a 40 MB file; needs the document in a worker); the 3 s limit for package folders; PDF print measured on a quiet machine. The IndexedDB copies of large files (6ef931da2b, 26345b6413) and slow drives for large and recent files (ae57b7bfce, c765eeb18d) are done
   - [x] Opening large drawings, the rest (alpha/long-open-1223, 2026-12-23: longest task 4.0 s to 0.3 s for a 17,000-path SVG in the Image editor, 0.9 s to 0.3 s for a 200,000-face OBJ): SVG Vector: split the import of a large SVG (one task of about 1 s for 17,000 paths; needs an async importer, shared with the CLI); its first-draw steps limit each layer list, not the total, so many short groups still draw in one task. Measure a large ASCII STL in the 3D viewer. [2026-12-24: done, 632568bdb8 and a43a0db5e6; the later draw turns are among the findings of 24 December, SVG]
 - [x] First-open budget fix (owner rule, 2026-11-24: lazy-load first, a small budget raise is allowed with a reason; branch fix/b37-budget, merged): the docx-engine SHA-256 loads with the first save that changes the file, out of Docs' first open (6.4 KB Brotli less), and among Docs' likely parts, fetched while idle. Closed 2026-11-29: `node tools/check-web-build.mjs` passed at builds 7, 8 and 10 (Docs 5402 of 5570 ms); the bundle regroup (1f4f8df6e2) then lowered the budgets (Docs 5560, Slides and Design 6970, Audio 810). The provider mark now loads with the first visible AI control (a failed load never hides a control; tooltip in every language), and Docs fetches its context menu while idle after the open, or on a right-click before that (owner, 2026-12-02; 965,830 B Brotli at first open, fix/aimark-lazy 003c7491e6, `check-web-build` passing).
 - [x] Word display fidelity fixes (owner, 2026-11-24, Alpha; branch fix/docs-word-fidelity, merged; issue list ../tmp/docs-fidelity/ISSUES.md, Chinese summary ISSUES-zh.md; spec: docs/spec/docs-word-fidelity.md): from the 500-file run of `tools/docs-fidelity` (mean layout score 0.548 then), per feature, what our editor draws wrongly against what is by design, a LibreOffice artefact or the harness. Closed 2026-11-29 as a duplicate of the open item "Docs: Word files shown faithfully" above: rounds 6 to 8 are merged (e42027aec6, 1b1a235acf, 49ef26d258) and 486 of 500 page counts equal Word's.
@@ -1596,7 +1667,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] The keyboard does not reach the content of Run script preview and Preview original animation: Tab stays on the ×. Counting the frame as a stop in `wrapTab` works in Chromium and WebKit, but in Firefox Tab stays in the frame and Shift+Tab stops on the dialog; a scroll region of our own around the frame has nothing to scroll, as the drawing is fitted to the frame and the page around it cannot scroll what is inside (2026-12-23) — code: `packages/ui/src/svelte/ContentPreviewDialog.svelte`, `packages/ui/src/dialog-tab.ts`
 - [x] The dropdowns of Insert Function, Sort and PivotTable say what they are for, not only their value (2026-12-23) — spec: docs/spec/accessibility.md, Names, roles and states
 - [x] Sheets' ribbon tabs are a tab list, as in Docs and PDF: arrow keys, one Tab stop (2026-12-23) — spec: docs/spec/accessibility.md, Composite widgets
-- [ ] `1,920` typed in a number field reads as 1.92 (review of packages/ui, 2026-12-22): a comma is always the decimal mark; decide between refusing it and reading a comma before exactly three digits as thousands in languages that group with one (`typedNumber`, `packages/i18n/src/digits.ts`, which knows no language today)
+- [ ] `1,920` typed in a number field reads as 1.92 (review of packages/ui, 2026-12-22): a comma is always the decimal mark; decide between refusing it and reading a comma before exactly three digits as thousands in languages that group with one (`typedNumber`, `packages/platform/src/digits.ts`, which knows no language today)
+- [ ] Docs' Change Case does not see a Turkish or Azeri language that a paragraph or character style sets, only the run's own `w:lang` and the document's default (review of the region numbers, 2026-12-24) — code: `languageOf`, `packages/docs-core/src/editor/case-transform.ts`
 - [ ] Text fields that apply on blur to the current object (found with the number fields, 2026-12-22, read in the code, not run): PDF's annotation contents and author and form field properties (`AnnotationProperties.svelte`, `FieldProperties.svelte`) and Sheets' chart format pane (`ChartFormatPane.svelte`) may write to the object pressed next, as number fields did; mark them with `markTyped` (shell.md, When a typed value applies) after a failing test
 - [ ] AVIF: the native encoder (rav1e via ravif) writes 23–53% larger files than the WASM one (libaom) on smooth synthetic graphics at q60, up to 30% at q80; photos are within ±8% (measured 2026-12-21, docs/spec/native-compute.md › Measured (the command line)); tune rav1e for graphics or use libaom natively — affects the desktop and the CLI (2026-12-21)
 - [ ] Image editor first open: move the ~147 English strings only later-loaded modules use (tool options, adjustment fields, frame strip, layer style, hints; 217 with the AI tools) out of the first-open dictionary into a second English file merged right after open (the other 20 languages already load on demand; their `satisfies` line points at the full key set), freeing about 1.3 KiB; do it before anything else joins the image editor's first open (decision 2026-12-21: the cap went 99.5 → 100.5 KiB for Safari's canvas clipboard keys instead; analysis and a reverted menu-move attempt in ../tmp/wkpaste/; tools/check-web-build/pictures.mjs)

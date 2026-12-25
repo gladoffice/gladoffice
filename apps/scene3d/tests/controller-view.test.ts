@@ -45,6 +45,19 @@ const box = (id: string, extra: Partial<SceneNode> = {}) =>
   node(id, 'primitive', { shape: 'box', ...extra })
 
 describe('the controller and the view', () => {
+  it('Undo waits for a batch of the AI that is still being built', async () => {
+    const { doc, controller } = controllerOf()
+    await controller.addLight('directional')
+    let built = () => {}
+    doc.settled = () => new Promise((resolve) => (built = resolve))
+    const undone = controller.undo()
+    await tick()
+    expect(doc.steps).toBe(1)
+    built()
+    await undone
+    expect(doc.steps).toBe(0)
+  })
+
   it('Render image draws the current view when the scene has no render camera', () => {
     const { doc, controller, view } = controllerOf([box('a'), node('cam', 'camera')])
     expect(controller.renderSource().camera).toBe(view.orbit)
@@ -53,6 +66,21 @@ describe('the controller and the view', () => {
     doc.state.settings.activeCamera = 'cam'
     controller.refresh()
     expect(controller.renderSource().camera).toBe(cam)
+  })
+
+  it('a drag keeps a step the AI made between two of its values', async () => {
+    const { doc, controller } = controllerOf([box('a')])
+    const drag = (x: number) => {
+      controller.live('x', [{ op: 'transform', id: 'a', position: [x, 0, 0] }], 'Move')
+      return controller.idle()
+    }
+    await drag(1)
+    await drag(2)
+    expect(doc.steps).toBe(1)
+    await doc.apply([{ op: 'rename', id: 'a', name: 'AI' }])
+    await drag(3)
+    expect(controller.find('a')).toMatchObject({ name: 'AI', position: [3, 0, 0] })
+    expect(doc.steps).toBe(3)
   })
 
   it("the scene's background shows in the view; none follows the theme", async () => {

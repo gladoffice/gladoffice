@@ -35,6 +35,7 @@ async function openSound() {
     /** the sound's clock at `seconds` */
     clock: (seconds: number) => void (contexts[0]!.currentTime = seconds),
     async run(runId: string, ...batches: Record<string, unknown>[][]) {
+      value(await agent.inspect({}))
       value(await agent.beginRun({ runId, attachmentIds: [] }))
       for (const [i, ops] of batches.entries()) {
         const call = { id: `${i}`, name: 'audio_apply', input: { ops } }
@@ -147,6 +148,7 @@ it('Discard gives back the very same tracks', async () => {
   const { agent, run, listen } = await openSound()
   const before = await saved()
   await run('r1', [quieter], [shorter])
+  value(await agent.inspect({}))
   value(await agent.beginRun({ runId: 'r2', continues: 'r1', attachmentIds: [] }))
   const call = {
     id: 'c',

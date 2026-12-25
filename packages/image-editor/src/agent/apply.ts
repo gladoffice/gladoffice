@@ -34,6 +34,7 @@ import {
 } from '../selection'
 import { ellipseMask, feather } from '../selection-shapes'
 import { nearColor } from './near-color'
+import { batchStep } from './batch-step'
 import { canvasSize, type Anchor } from '../size/canvas'
 import { cropTurned, reframe } from '../size/reframe'
 import { imageSize, ofRatio, type Ratio } from '../size/resize'
@@ -124,6 +125,8 @@ export interface ApplyEnv {
   filter?(name: string, values: FilterValues, src: Pixels): Promise<Pixels>
   /** why an op of this need cannot run here (the catalogue's reason without it) */
   unavailable?(need: Need): string
+  /** runs `write`, which records the batch as one step: a throw takes the batch back */
+  commit?(write: () => void): void
 }
 
 /** what an op did that the caller may not expect */
@@ -134,9 +137,6 @@ interface ApplyWarning {
 
 type ApplyResult =
   { summary: string[]; changed: boolean; warnings?: ApplyWarning[] } | { failure: OpFailure }
-
-/** shown before a batch's name in the History panel: "AI: Levels" */
-const AI_PREFIX = 'AI' // M: move to the dictionary
 
 type Raw = Record<string, unknown>
 
@@ -943,15 +943,11 @@ export async function applyImageOps(
     }
   const defs: OpDef[] = []
   let index = 0
-  const failure = (err: OpError): ApplyResult => ({
-    failure: {
-      index,
-      op: String((ops[index] as Raw | null)?.op ?? '?'),
-      error: err.message,
-      reason: err.reason,
-      ...err.extra,
-    },
-  })
+  const failure = (err: unknown): ApplyResult => {
+    if (!(err instanceof OpError)) throw err
+    const op = String((ops[index] as Raw | null)?.op ?? '?')
+    return { failure: { index, op, error: err.message, reason: err.reason, ...err.extra } }
+  }
   try {
     for (; index < ops.length; index++) {
       const def = validateOp(ops[index])
@@ -961,26 +957,19 @@ export async function applyImageOps(
       defs.push(def)
     }
   } catch (err) {
-    if (err instanceof OpError) return failure(err)
-    throw err
+    return failure(err)
   }
   const summary: string[] = []
   const warnings: ApplyWarning[] = []
   try {
     index = 0
-    const step = await doc.group(
-      labelOf(defs[0]!, ops[0] as Raw, env),
-      async () => {
-        for (; index < ops.length; index++)
-          summary.push(
-            await run(doc, defs[index]!, ops[index] as Raw, env, (w) => warnings.push(w)),
-          )
-      },
-      AI_PREFIX,
-    )
+    const change = async () => {
+      for (; index < ops.length; index++)
+        summary.push(await run(doc, defs[index]!, ops[index] as Raw, env, (w) => warnings.push(w)))
+    }
+    const step = await batchStep(doc, labelOf(defs[0]!, ops[0] as Raw, env), change, env.commit)
     return { summary, changed: !!step, ...(warnings.length ? { warnings } : {}) }
   } catch (err) {
-    if (err instanceof OpError) return failure(err)
-    throw err
+    return failure(err)
   }
 }

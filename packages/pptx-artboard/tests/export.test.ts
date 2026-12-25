@@ -371,6 +371,7 @@ describe('PPTX export', () => {
       effects: ['typewriter'],
       smartArtAsShapes: [],
       workbooks: 0,
+      scaled: false,
     })
   })
 

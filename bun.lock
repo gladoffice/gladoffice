@@ -1037,6 +1037,9 @@
     "packages/i18n": {
       "name": "@gladoffice/i18n",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/platform": "*",
+      },
       "devDependencies": {
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flushSync, mount, unmount } from 'svelte'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import {
   MUSIC_EXTENSION,
@@ -167,13 +168,10 @@ export async function mountEditor(
 
   // the score's revision for the shell: one more on every step, an undo and a redo included
   // (docs/spec/shell.md, Save state); an imported score is a change from the file opened
-  let rev = importedName ? 1 : 0
-  const reportEdit = () => (context.onEdit ? context.onEdit(rev) : context.onDirty(true))
+  controller.edits = documentEdits(context, importedName ? 1 : 0)
   controller.onChange = (next) => {
     edited = true
     props.unsaved = true
-    rev += 1
-    reportEdit()
     if (deriveName) {
       const derived = nameFor(next.meta.title, translate(strings, 'untitledTitle'))
       if (derived !== name) {
@@ -573,7 +571,7 @@ export async function mountEditor(
     })
   })
   context.onTitle(tabName())
-  if (importedName) reportEdit()
+  if (importedName) controller.edits.tell()
   // the newer file is never saved over: the first Save asks where (Save As)
   if (readOnly) context.onSaveAsFirst?.()
   if (initialReport.length || initialMix.length) {
@@ -595,7 +593,7 @@ export async function mountEditor(
 
   return {
     async save(options): Promise<EditorCapture> {
-      const captured = rev
+      const captured = controller.edits.rev
       // a recovery copy of a read-only file is the file itself; a user's save is a Save As
       // (onSaveAsFirst) and writes this version's file
       if (original && (readOnly ? options?.background : !edited))
@@ -658,7 +656,7 @@ export async function mountEditor(
         savedRev === undefined
           ? new TextDecoder().decode(serialize(controller.doc)) !==
             new TextDecoder().decode(file.bytes)
-          : savedRev !== rev
+          : savedRev !== controller.edits.rev
       props.unsaved = edited
     },
     exportFormats: () => exportFormats,

@@ -399,6 +399,7 @@ export const vi = {
   ribbonCategoryN: 'Danh mục {n}',
   ribbonSeriesN: 'Chuỗi dữ liệu {n}',
   ribbonChartAddCategory: '+ Danh mục',
+  ribbonChartNotNumbers: 'Giá trị không phải là số: {count}',
   ribbonChartAddSeries: '+ Chuỗi dữ liệu',
   ribbonLinkInsertTitle: 'Chèn siêu liên kết',
   ribbonLinkEditTitle: 'Chỉnh sửa siêu liên kết',

@@ -54,6 +54,8 @@ function paraIdsOf(blocks: Parameters<typeof paraIdLookup>[0] | undefined): Para
 
 export interface DocsAgentStorePort extends DocsStoreAuthority {
   read(): DocsAgentReads
+  /** The Info chosen in this session (File › Document properties), if any. */
+  info?(): unknown
   prepare(editor: Editor): {
     accesses: DocsAgentReads
     before: DocsStoreSnapshot
@@ -72,6 +74,7 @@ export function createDocsAgentStores(
     capture: () => captureDocsStores(getFile()),
     install: (next) => installDocsStores(getFile(), next),
     read: () => accesses(getFile(), getReview(), false, getHeaderSections?.(), getTrackMode),
+    info: () => getFile().docInfo,
     prepare(editor) {
       const before = captureDocsStores(getFile())
       const draft = draftDocsContext(getFile(), editor)
@@ -270,7 +273,7 @@ function accesses(
     },
     headerFooter: {
       read: () => readHf(hfStore),
-      texts: () => hfTexts(hfStore),
+      texts: (numbers) => hfTexts(hfStore, numbers),
       set: (req) => setHf(hfStore, req),
     },
     extras: {

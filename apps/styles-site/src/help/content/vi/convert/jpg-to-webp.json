@@ -34,7 +34,7 @@
       "text": "Safari không ghi được WebP, nên Lưu dưới dạng chỉ đưa ra tùy chọn này trên Chrome, Edge, Firefox và các trình duyệt mã hóa được WebP. Tệp mất dữ liệu được ghi bằng bộ mã hóa của trình duyệt."
     },
     {
-      "text": "Dữ liệu EXIF ảnh (ngày chụp, máy ảnh, vị trí) không được chép, cũng giúp tránh đưa lên trang web."
+      "text": "Dữ liệu EXIF ảnh (ngày chụp, máy ảnh, vị trí) được chép vào WebP. Để không đưa nó lên trang web, hãy tạo WebP bằng Tệp › Chuyển đổi hàng loạt…."
     },
     {
       "text": "Ảnh cạnh dài vượt 4096 pixel bị thu xuống 4096 khi mở."

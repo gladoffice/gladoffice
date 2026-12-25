@@ -247,7 +247,10 @@ Operations are plain JSON and are the only way to change a document: the editor'
 edits, undo and redo, the AI and the CLI all use them. `apply` runs a batch as one undo
 step; a bad operation rejects the whole batch with an error that names its index, the
 reason and the usage, and leaves the document unchanged. Each operation records what it
-needs to undo itself (inverse operations, or the detached object for a removal).
+needs to undo itself (inverse operations, or the detached object for a removal). The described
+tree rounds light, camera and transform values; an operation changes only the values that differ
+from what is described, so the others keep the full precision they were read with (also when a value is typed exactly as shown), as does a
+value brought back by undo.
 
 | Operation   | Fields                                                      | Does                                                                         |
 | ----------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -444,6 +447,7 @@ Acceptance (`packages/scene3d-core/tests/doc*.test.ts`):
 
 - `a new document adds every primitive resting on the ground`
 - `each operation undoes and redoes to the same described tree`
+- `a value nobody changed keeps its full precision, and undo brings back the exact one`
 - `a batch with a bad operation changes nothing and names the operation`
 - `move keeps the world transform under a new parent`
 - `set rebuilds a primitive's geometry from its parameters`
@@ -785,6 +789,9 @@ two panels become drawers opened from the toolbar.
   Scene (background colour, ambient light; while the background follows the theme its
   well shows the theme's canvas colour, as the viewport does). A slider drag is one undo step.
 - Every edit is one or more operations through `SceneDoc.apply`.
+- **An Undo waits for a batch that is still being built** (an AI's, with a library
+  model): `Undo waits for a batch of the AI that is still being built`. A drag replaces its own
+  last value only: `a drag keeps a step the AI made between two of its values`.
 - **A drag is one undo step** without a second kind of apply: each value of a slider or
   number drag undoes the drag's previous value and applies the new one, so the release
   leaves one step; a gizmo drag moves the node live in the view, which puts it back on
@@ -1302,7 +1309,9 @@ transparent?}` (only with `render`; 1920 × 1080 PNG by default, 16 to 8192 pixe
   8 nodes or more, or every node, is confirmed first (`delete-content`, unit
   `elements`). Run undo undoes the run's steps while no other change came between or
   after them, also while a library model loaded, else answers `not-latest`, as Music does
-  (`Undo run keeps what the person added while a library model loaded`). The prompt
+  (`Undo run keeps what the person added while a library model loaded`, `a batch the person
+overtook while its model loaded builds nothing`, `Stop ends the download of a library model, and
+the next run starts`). The prompt
   (`SCENE_SYSTEM_PROMPT`) says: read first, the guide before the first operation, an
   object the user asks for ("a bookshelf, five shelves") is one `add` of a recipe node
   (a gallery id with the values asked, or a recipe written from the recipe guide) whose

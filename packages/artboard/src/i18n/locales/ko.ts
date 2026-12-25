@@ -25,6 +25,7 @@ export default {
   'Paste data': '데이터 붙여넣기',
   'No table on the clipboard': '클립보드에 표가 없습니다',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}': '숫자가 없어 비워 둔 셀: {count}',
   'Your page is empty': '페이지가 비어 있습니다',
   'Press T for text, R for a rectangle — or drop an image here':
     'T를 눌러 텍스트, R을 눌러 사각형을 추가하세요 — 또는 이미지를 여기에 끌어다 놓으세요',
@@ -1562,6 +1563,15 @@ export default {
   Calligraphy: '캘리그래피',
   Decorative: '장식',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': '이 텍스트는 QR 코드에 넣기에 너무 깁니다',
+  'A chart holds at most 1,000 categories and 255 series':
+    '차트 하나에는 항목 1,000개와 계열 255개까지 넣을 수 있습니다',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    '1~56인치 슬라이드에 맞게 페이지 크기를 조정했습니다',
+  'A PowerPoint chart holds at most 255 series':
+    'PowerPoint 차트 하나에는 계열을 255개까지 넣을 수 있습니다',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    '.glad 형식에 담을 수 없어 제외하거나 초기화한 값: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     '내보냈습니다. 포함되지 않아 다른 기기에서는 다른 글꼴로 표시될 수 있습니다: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

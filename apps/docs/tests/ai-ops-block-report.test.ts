@@ -11,7 +11,7 @@ import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 
 /**
  * The apply_ops result names the blocks a targeted op changed, and nodeType docParagraph
- * is what "all body text" means (docs/spec/docs-shared-agent.md, Edits by block index).
+ * is what "all body text" means (docs/spec/docs-shared-agent.md, Block numbers).
  * The document is the one of the 2026-11-13 evaluation, opened from a real docx.
  */
 

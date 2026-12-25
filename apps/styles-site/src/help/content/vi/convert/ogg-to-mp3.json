@@ -34,7 +34,7 @@
       "text": "Âm thanh được giải mã rồi mã hóa lại thành MP3 ở tốc độ bit bạn chọn. Đây là lần nén mất dữ liệu thứ hai."
     },
     {
-      "text": "Chú thích Vorbis (tiêu đề, nghệ sĩ) không chép vào MP3."
+      "text": "Tiêu đề, nghệ sĩ và album từ chú thích Vorbis được chép vào MP3; ảnh bìa thì không."
     },
     {
       "text": "Tệp mono thành MP3 stereo; tệp hơn hai kênh giữ hai kênh đầu."

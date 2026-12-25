@@ -5,7 +5,7 @@
  * typing a value with a unit (also a localized word, such as the Chinese for point) converts it to the
  * field's unit.
  */
-import { typedNumber } from '@gladoffice/i18n/digits'
+import { typedNumber } from '@gladoffice/platform/digits'
 
 /** A field's unit, as shown inside it. */
 export type Unit =

@@ -34,7 +34,7 @@
       "text": "O Safari não grava WebP. Salvar como só oferece o formato no Chrome, Edge, Firefox e em outros navegadores que codificam WebP. Neles, a versão com perdas usa o codificador do navegador."
     },
     {
-      "text": "Os dados EXIF da foto (data, câmera, localização) não são copiados, o que também os mantém fora do seu site."
+      "text": "Os dados EXIF da foto (data, câmera, localização) são copiados para o WebP. Para mantê-los fora do seu site, crie o WebP com Arquivo › Conversão em lote…."
     },
     {
       "text": "Fotos com mais de 4096 pixels no lado maior são reduzidas a 4096 ao abrir."

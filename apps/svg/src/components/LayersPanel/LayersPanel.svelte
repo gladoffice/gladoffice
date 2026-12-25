@@ -36,6 +36,7 @@
 <script lang="ts">
   import { getEditor } from '../../store/editor.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   const editor = getEditor()
   const { t } = editor
 
@@ -243,6 +244,11 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="layers-panel"
+  {@attach (list) =>
+    keepFocus(
+      list,
+      list.closest('.gladoffice-svg')?.querySelector<HTMLElement>('.canvas-viewport') ?? undefined,
+    )}
   ondragover={(event) => {
     if (event.target !== event.currentTarget || !draggedId) return
     event.preventDefault()

@@ -2,13 +2,15 @@
 /** AcroForm fields: read, create, edit, fill, reset, flatten. */
 import { PdfError } from '../errors';
 import { PdfDocument } from './document';
+import { get, readCanonicalPdf } from '../pdfdoc/compact';
 import { flattenPageWidgets } from '../pdfdoc/page-tools-widgets';
 import { free, readF32, readI32, readUtf16, withAlloc, withUtf16 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName } from './annots';
 import { defaultAppearance } from './annot-fields';
 import type { Base14 } from './objects';
-import { appearanceOf, noteUndrawnText } from './undrawn-text';
+import { appearanceOf, drawnFully, noteUndrawnText } from './undrawn-text';
+import { formattedNumber, typedNumber } from '../forms/number-format';
 
 export const FIELD = {
   UNKNOWN: 0,
@@ -47,6 +49,8 @@ const DA_FONT: Record<Base14, number> = {
   'Times-Bold': 9,
   'Times-Italic': 11,
 };
+/** PDFium's FPDF_ANNOT_AACTION_* event codes. */
+export const AACTION = { KEYSTROKE: 12, FORMAT: 13, VALIDATE: 14, CALCULATE: 15 } as const;
 const MK_BORDER = 0;
 const MK_BACKGROUND = 1;
 
@@ -118,6 +122,13 @@ export interface FieldPatch {
 
 function str(doc: PdfDocument, annot: number, key: string): string {
   return readUtf16(doc.m, (buf, len) => doc.m.FPDFAnnot_GetStringValue(annot, key, buf, len));
+}
+
+export function fieldScript(doc: PdfDocument, annot: number, event: number): string {
+  const m = doc.m;
+  return readUtf16(m, (buf, len) =>
+    m.FPDFAnnot_GetFormAdditionalActionJavaScript(doc.form, annot, event, buf, len),
+  ).trim();
 }
 
 /** Keep a font resource in /DA when zero asks PDFium to size the text automatically. */
@@ -260,6 +271,23 @@ function withWidget<T>(
   }
 }
 
+/** What a field shows on its page, as text; '' for a hidden one, a password or a button. */
+export function shownText(doc: PdfDocument, pageIndex: number, field: FormField): string {
+  const { index, type, flags, checked, options = [], value } = field;
+  return withWidget(doc, pageIndex, index, (annot) => {
+    // Invisible, Hidden and NoView
+    if (doc.m.FPDFAnnot_GetFlags(annot) & (1 | 2 | 32)) return '';
+    // the Office converter's marks
+    if (type === FIELD.CHECKBOX) return checked ? '☒' : '☐';
+    if (type === FIELD.RADIOBUTTON) return checked ? '◉' : '○';
+    if (type === FIELD.LISTBOX)
+      return options.flatMap((option) => (option.selected ? option.label : [])).join('\n');
+    if (type === FIELD.COMBOBOX) return value;
+    if (type !== FIELD.TEXTFIELD || flags & FIELD_FLAG.PASSWORD) return '';
+    return formattedNumber(value, fieldScript(doc, annot, AACTION.FORMAT));
+  });
+}
+
 function setOptions(doc: PdfDocument, annot: number, options: string[]): void {
   const m = doc.m;
   if (options.length === 0) return;
@@ -311,6 +339,51 @@ function suggestFieldName(doc: PdfDocument, type: FieldType): string {
   return `${prefix}${n}`;
 }
 
+/**
+ * The full name a field of `type` gets when `typed` is asked for it in `group` (`addr.`), or a
+ * refusal: readers show one value in two fields of one name, and take a field named as a group for
+ * the group. The buttons of a radio group share their name. A dot parts a group from its field, and
+ * PDFium cannot make groups.
+ */
+export function freeName(
+  doc: PdfDocument,
+  typed: string,
+  type: FieldType,
+  group = '',
+  own = '',
+): string {
+  const part = typed.startsWith(group) ? typed.slice(group.length) : typed;
+  const name = group + part;
+  if (typed === own || name === own) return own;
+  if (!part || part.includes('.'))
+    throw new PdfError('NAME_DOT', 'A field name cannot hold a dot: groups cannot be made here');
+  const taken = ({ field }: { field: FormField }) =>
+    (field.name === name && !(type === FIELD.RADIOBUTTON && field.type === type)) ||
+    (field.name !== own && field.name.startsWith(`${name}.`));
+  if (allFields(doc).some(taken))
+    throw new PdfError(
+      'NAME_TAKEN',
+      `Another field or group is already named "${name}"; only radio buttons share a name`,
+      name,
+    );
+  return name;
+}
+
+/** The full name a field gets when it is renamed to `typed`, and the group it stays in. */
+export function renamedTo(doc: PdfDocument, pageIndex: number, index: number, typed: string) {
+  const [{ name, type }, num] = withWidget(doc, pageIndex, index, (annot) => [
+    readField(doc, annot, index),
+    fieldOf(doc, annot),
+  ]);
+  // a name can hold a dot without a group, as other programs and earlier versions wrote it
+  const field =
+    name.includes('.') && num
+      ? readCanonicalPdf(doc.saveWithoutSecurity()).object(num).value
+      : undefined;
+  const group = field && get(field, 'Parent') ? name.slice(0, name.lastIndexOf('.') + 1) : '';
+  return { name: freeName(doc, typed.trim(), type, group, name), group };
+}
+
 /** Create a widget + field on a page. Returns the annotation index. */
 export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec): number {
   const m = doc.m;
@@ -320,7 +393,8 @@ export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec
     // PDFium cannot author signature fields; `engine/sign` writes them as a raw revision.
     throw new PdfError('UNSUPPORTED', 'Signature fields are created through the signing module');
   }
-  const name = spec.name?.trim() || suggestFieldName(doc, spec.type);
+  const given = spec.name?.trim();
+  const name = given ? freeName(doc, given, spec.type) : suggestFieldName(doc, spec.type);
   const annot = withUtf16(m, name, (ptr) =>
     m.EPDFPage_CreateFormField(page, doc.form, spec.type, ptr),
   );
@@ -392,7 +466,9 @@ export function updateField(
   patch: FieldPatch,
 ): void {
   const m = doc.m;
+  const renamed = patch.name?.trim() ? renamedTo(doc, pageIndex, index, patch.name) : null;
   withWidget(doc, pageIndex, index, (annot) => {
+    const { name } = readField(doc, annot, index);
     if (patch.alternateName !== undefined)
       doc.setFieldTooltip(
         m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot),
@@ -418,8 +494,10 @@ export function updateField(
     drawField(doc, pageIndex, annot, !!patch.options);
     // Renaming invalidates the form environment's field lookup until the
     // document is reloaded, so it must come last.
-    if (patch.name !== undefined && patch.name.trim())
-      withUtf16(m, patch.name.trim(), (p) => m.EPDFAnnot_SetFormFieldName(doc.form, annot, p));
+    if (renamed && renamed.name !== name)
+      withUtf16(m, renamed.name.slice(renamed.group.length), (p) =>
+        m.EPDFAnnot_SetFormFieldName(doc.form, annot, p),
+      );
   });
 }
 
@@ -448,19 +526,51 @@ function* widgetsOf(doc: PdfDocument, field: number) {
 const setValue = (doc: PdfDocument, annot: number, value: string): boolean =>
   withUtf16(doc.m, value, (p) => doc.m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
 
-/** Draw one widget; `typed`: what it shows is new, not from the file. */
-function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: boolean): void {
+/**
+ * Draw one widget; `typed`: what it shows is new, not from the file; `formatted`: as its number
+ * format shows it.
+ */
+function drawField(
+  doc: PdfDocument,
+  pageIndex: number,
+  annot: number,
+  typed: boolean,
+  formatted = false,
+): void {
   const m = doc.m;
   m.EPDFAnnot_GenerateFormFieldAP(annot);
   const field = readField(doc, annot, 0);
-  const { type, flags, value, options = [], fontSize } = field;
+  const { type, flags, options = [], fontSize } = field;
+  // PDFium draws no text object in a font that neither the field nor the form defines
+  if (field.value && type === FIELD.TEXTFIELD && !/^BT$/m.test(appearanceOf(doc, annot))) {
+    const color = field.textColor ?? { r: 0, g: 0, b: 0 };
+    setDefaultAppearance(doc, annot, DA_FONT.Helvetica, fontSize ?? 0, color);
+    m.EPDFAnnot_GenerateFormFieldAP(annot);
+  }
+  let value = formatted
+    ? formattedNumber(field.value, fieldScript(doc, annot, AACTION.FORMAT))
+    : field.value;
+  const comb = !!(flags & FIELD_FLAG.COMB);
+  // the limit counts what is typed, not what the format draws
+  const limit = value !== field.value && !comb ? field.maxLen : undefined;
   const note = { pageIndex, size: fontSize ?? 0, typed };
   const render = (target: number, text: string) => {
+    if (limit) m.EPDFAnnot_SetNumberValue(target, 'MaxLen', Math.max(limit, text.length));
     setValue(doc, target, text);
     m.EPDFAnnot_GenerateFormFieldAP(target);
     setValue(doc, target, storedValue(field));
+    if (limit) m.EPDFAnnot_SetNumberValue(target, 'MaxLen', limit);
   };
   if (value !== storedValue(field)) render(annot, value);
+  // cut all the same: a comb has no more cells, or the limit is one the field inherits
+  if (
+    value !== field.value &&
+    (comb || !/\P{ASCII}/u.test(value)) &&
+    !drawnFully(appearanceOf(doc, annot), value)
+  ) {
+    value = field.value;
+    render(annot, value);
+  }
   if (type === FIELD.LISTBOX) {
     const rows = appearanceOf(doc, annot).match(/^BT$/gm)?.length ?? 0;
     const top = withAlloc(m, 4, (p) =>
@@ -477,20 +587,20 @@ function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: bo
         ? 'line'
         : flags & FIELD_FLAG.MULTILINE
           ? 'lines'
-          : flags & FIELD_FLAG.COMB
+          : comb
             ? 'comb'
             : 'line';
     noteUndrawnText(doc, annot, { ...note, text: value, layout, render });
   }
 }
 
-/** Draw what every field holds, except in those with text still to be drawn. */
+/** Draw what every field shows, except in those with text still to be drawn. */
 export function redrawFields(doc: PdfDocument): void {
   const drawn = new Set<number>([FIELD.TEXTFIELD, FIELD.COMBOBOX, FIELD.LISTBOX]);
   for (const { pageIndex, field } of allFields(doc))
     withWidget(doc, pageIndex, field.index, (annot) => {
       if (drawn.has(field.type) && !doc.undrawnText.has(doc.m.EPDFAnnot_GetObjectNumber(annot)))
-        drawField(doc, pageIndex, annot, false);
+        drawField(doc, pageIndex, annot, false, true);
     });
 }
 
@@ -501,6 +611,20 @@ function redrawField(doc: PdfDocument, pageIndex: number, annot: number, typed: 
   const shared = field && m.FPDFAnnot_GetFormControlCount(doc.form, annot) > 1;
   for (const widget of shared ? widgetsOf(doc, field) : [{ annot, pageIndex }])
     drawField(doc, widget.pageIndex, widget.annot, typed);
+}
+
+/** What a fill may give: a number is stored as it is, a text as a person types it. */
+export type FieldInput = string | number | boolean | string[];
+
+/** `value` as typed into a text field: see `typedNumber`. One that is not changed stays. */
+export function typedValue(doc: PdfDocument, pageIndex: number, index: number, value: FieldInput) {
+  if (typeof value === 'number') return String(value);
+  return withWidget(doc, pageIndex, index, (annot) => {
+    const field = readField(doc, annot, index);
+    if (typeof value !== 'string' || field.type !== FIELD.TEXTFIELD || value === field.value)
+      return value;
+    return typedNumber(value, fieldScript(doc, annot, AACTION.FORMAT));
+  });
 }
 
 /**
@@ -604,12 +728,9 @@ export function freeSignatureName(doc: PdfDocument): string {
 export function resetFields(doc: PdfDocument): void {
   for (const { pageIndex, field } of allFields(doc)) {
     if (field.type === FIELD.PUSHBUTTON || field.type === FIELD.SIGNATURE) continue;
-    setFieldValue(
-      doc,
-      pageIndex,
-      field.index,
-      field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON ? false : '',
-    );
+    const toggle = field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON;
+    const list = field.type === FIELD.LISTBOX;
+    setFieldValue(doc, pageIndex, field.index, toggle ? false : list ? [] : '');
   }
 }
 

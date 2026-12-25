@@ -195,6 +195,12 @@ it('PDF field properties edit names and flags and show the restored value after 
   formStore.getState().select({ pageIndex: 0, index: field.index, name: field.name });
   const ui = setup(PropertiesPanel);
   expect(ui.getByDisplayValue('Paris')).toBeInTheDocument();
+  // a refused name leaves the box
+  fireEvent.input(ui.getByTestId('field-name'), { target: { value: 'my.city' } });
+  fireEvent.blur(ui.getByTestId('field-name'));
+  await waitFor(() => expect(uiStore.getState().errorDialog).not.toBeNull());
+  await waitFor(() => expect(ui.getByTestId('field-name')).toHaveValue('City'));
+  uiStore.setState({ errorDialog: null });
   fireEvent.input(ui.getByTestId('field-name'), { target: { value: 'Town' } });
   fireEvent.blur(ui.getByTestId('field-name'));
   await waitFor(() => expect(uiStore.getState().busy).toBeNull());

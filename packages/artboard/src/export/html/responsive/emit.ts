@@ -2,6 +2,7 @@
 // Responsive websites (docs/spec/responsive-web.md, Emitting HTML and CSS): the export's
 // own rendered page, moved from absolute boxes into sections, rows, columns, boxes and
 // canvases. Only CSS lays it out; nothing here runs in the exported page.
+import { webStack } from '@gladoffice/fonts/fallback'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { CanvasElement, Page } from '../../../types'
 import { isPlainColor } from '../../../text/runs'
@@ -330,7 +331,7 @@ function menu(ctx: Ctx, page: Page, ids: string[], bg: string, label: string): H
         ? '#111111'
         : '#ffffff',
     '--menu-bg': bg,
-    '--menu-font': first.fontFamily ? `'${first.fontFamily}', system-ui, sans-serif` : undefined,
+    '--menu-font': first.fontFamily ? webStack(first.fontFamily) : undefined,
   })
   const s = ctx.doc.createElement('summary')
   s.setAttribute('aria-label', label)

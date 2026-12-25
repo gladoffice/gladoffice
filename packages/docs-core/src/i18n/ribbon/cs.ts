@@ -398,6 +398,7 @@ export const cs = {
   ribbonCategoryN: 'Kategorie {n}',
   ribbonSeriesN: 'Řada {n}',
   ribbonChartAddCategory: '+ Kategorie',
+  ribbonChartNotNumbers: 'Hodnoty, které nejsou čísla: {count}',
   ribbonChartAddSeries: '+ Řada',
   ribbonLinkInsertTitle: 'Vložit hypertextový odkaz',
   ribbonLinkEditTitle: 'Upravit hypertextový odkaz',

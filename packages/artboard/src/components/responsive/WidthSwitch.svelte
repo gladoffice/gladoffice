@@ -5,7 +5,7 @@
    * on a phone window, where the top bar has no room and the page's width handle stays
    */
   import { Laptop, Maximize2, Monitor, Smartphone, Tablet } from 'lucide'
-  import { typedNumber } from '@gladoffice/i18n/digits'
+  import { typedNumber } from '@gladoffice/platform/digits'
   import { t } from '../../i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { preview, type Preset } from './preview.svelte'

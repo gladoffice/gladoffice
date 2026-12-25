@@ -11,6 +11,7 @@ import type {
   EditorSaveOptions,
   OfficeFile,
 } from '@gladoffice/platform'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { playbackReporter } from '@gladoffice/platform/playback'
 import {
   isUnicodeEncoding,
@@ -77,14 +78,11 @@ export async function mountEditor(
   /** the document as its file has it */
   let savedDoc = original ? opened.doc : undefined
 
-  let rev = 0
   const controller = new SubtitleController(opened.doc, () => {
-    rev += 1
     props.unsaved = controller.doc !== savedDoc
     props.canReread = !props.unsaved
-    if (context.onEdit) context.onEdit(rev)
-    else context.onDirty(true)
   })
+  controller.edits = documentEdits(context)
   const props = $state({
     controller,
     title: name,
@@ -212,7 +210,7 @@ export async function mountEditor(
 
   return {
     async save(options): Promise<EditorCapture> {
-      const captured = rev
+      const captured = controller.edits.rev
       const { doc } = controller
       /** bytes for somewhere else than the tab's own file: `saved` never follows */
       const aside = options?.background || options?.copy
@@ -254,7 +252,8 @@ export async function mountEditor(
         encoding = last.as
         exact = true
         for (const problem of last.problems) accepted.add(problem)
-      } else if (savedRev === undefined || savedRev === rev) savedDoc = controller.doc
+      } else if (savedRev === undefined || savedRev === controller.edits.rev)
+        savedDoc = controller.doc
       props.unsaved = controller.doc !== savedDoc
       props.canReread = !props.unsaved
       if (props.encoding) props.encoding = encoding.encoding

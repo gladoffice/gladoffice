@@ -95,7 +95,7 @@
   "faq": [
     {
       "q": "Apakah tag dipertahankan?",
-      "a": "Tidak setelah pengeditan. Ogg Opus yang ditulis aplikasi Audio hanya menyebut encoder, GladOffice, dalam tag. Berkas yang disimpan tanpa perubahan ditulis kembali tanpa disentuh."
+      "a": "Ya. Berkas Ogg Opus yang ditulis aplikasi Audio mengambil tag berkas Ogg yang Anda buka, juga setelah pengeditan. Berkas yang disimpan tanpa perubahan ditulis kembali tanpa disentuh."
     }
   ]
 }

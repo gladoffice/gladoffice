@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Export zapíše nový balíček ze snímků, takže tvary předloh a rozvržení se změní na běžné tvary na jednotlivých snímcích."
+      "text": "Vaše úpravy se zapíšou do vlastního obsahu PPSX, takže jeho předlohy a rozvržení zůstanou, jak byly."
     },
     {
-      "text": "Tvar s textem se změní na skupinu tvaru a textového pole."
+      "text": "Objekty, které editor zatím neumí upravovat, například vložené objekty, přejdou do PPTX beze změny."
     },
     {
       "text": "Vše, co export nedokáže zapsat, se započítá v oznámení, například „3 prvky se nepodařilo exportovat do PowerPointu“."

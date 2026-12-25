@@ -26,6 +26,7 @@ import type {
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
+  changedParts,
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
   type HostedAgentSurface,
@@ -361,8 +362,6 @@ export function createMusicAgentSurface(
       return moved
     },
   })
-  /** transcriptions the dock asked about, by their ops, and the score's revision then */
-  const assessed = new Map<string, number>()
   const topics = opGroupTopics(musicOpCatalogBody())
 
   async function apply(ops: unknown, run: AgentSurfaceRun<Address[]>): Promise<ToolExecution> {
@@ -373,10 +372,7 @@ export function createMusicAgentSurface(
         isError: true,
         summary: rejected,
       }
-    if (stretches(ops)) {
-      await loadStretchRhythm()
-      run.assertPlaces()
-    }
+    if (stretches(ops)) await loadStretchRhythm()
     const before = controller.doc
     // an op sent alone (a score import, an attached take) with other ops is refused for that
     // first, naming the first such op, as the command line refuses it (music/hum.md)
@@ -391,15 +387,7 @@ export function createMusicAgentSurface(
     const take = audioTranscribeOp(ops)
     let sung: object[] | undefined
     if (take && !controller.readOnly && !controller.lockedElsewhere) {
-      const revision = controller.revision
-      // the dock asked about the bars at risk in the score as it was then
-      const asked = assessed.get(JSON.stringify(ops))
-      assessed.delete(JSON.stringify(ops))
       try {
-        if (asked !== undefined && asked !== revision)
-          throw new Error(
-            'The score changed after this transcription was allowed; nothing was written. Send it again.',
-          )
         // alive from the start, the module's first download included (music/hum.md)
         const call = longCall(run)
         try {
@@ -408,10 +396,6 @@ export function createMusicAgentSurface(
         } finally {
           call.end()
         }
-        if (controller.revision !== revision)
-          throw new Error(
-            'The score changed while the take was read or heard; nothing was written. Read it again first.',
-          )
       } catch (error) {
         return {
           isError: true,
@@ -428,10 +412,6 @@ export function createMusicAgentSurface(
         if (!before.reference) throw new Error('The song has no reference recording.')
         const { detectTempo } = await untilAborted(import('../reference/recording'), call.signal)
         const bpm = await detectTempo(before.reference, before.global.bpm, call.signal)
-        if (controller.doc.reference?.hash !== before.reference.hash)
-          throw new Error(
-            'The reference recording changed while it was heard; nothing was written.',
-          )
         sung = [{ op: 'setGlobal', bpm }]
       } catch (error) {
         return {
@@ -446,16 +426,12 @@ export function createMusicAgentSurface(
     const file = scoreImportFile(ops)
     let imported: ImportResult | undefined
     if (file && !controller.readOnly && !controller.lockedElsewhere) {
-      const revision = controller.revision
       try {
         const source = await readRunAttachment(readAttachment, run, file, SCORE_IMPORT_EXTENSIONS)
         run.signal.throwIfAborted()
         const { checkAgentScore, importInWorker } = await import('../import-score')
         checkAgentScore(source.name, source.bytes.byteLength)
         imported = await importInWorker(source, run.signal)
-        run.signal.throwIfAborted()
-        if (controller.revision !== revision)
-          throw new Error('The score changed during import. Read it again before importing.')
       } catch (error) {
         return {
           isError: true,
@@ -467,7 +443,7 @@ export function createMusicAgentSurface(
     // the ops a take stands for land as one step and one record, as the caller's one op,
     // as the command line reports them (music/hum.md)
     const heard = sung && (take ? 'transcribeAudio' : 'detectTempo')
-    const result = controller.apply(sung ?? ops, undefined, imported)
+    const result = run.commit(() => controller.apply(sung ?? ops, undefined, imported))
     if ('failure' in result)
       return {
         output: JSON.stringify({
@@ -551,21 +527,19 @@ export function createMusicAgentSurface(
               destructive: async (input: Record<string, unknown>) => {
                 // a stretch is assessed by running it: its engine loads first
                 if (stretches(input.ops)) await loadStretchRhythm()
-                // a transcription is allowed for the score as it is now (music/hum.md)
-                if (Array.isArray(input.ops) && audioTranscribeOp(input.ops))
-                  assessed.set(JSON.stringify(input.ops), controller.revision)
                 return deletedBars(controller.doc, input)
               },
             }
           : entry,
       ),
-    places: {
-      now: () => controller.revision,
-      used: (call) => call.name === 'music_apply',
-      shown: /^music_read$/,
-      words: 'bar and note numbers',
-      read: 'music_read',
-    },
+    edits: () => controller.edits,
+    content: () => controller.doc,
+    changes: (before, now) =>
+      changedParts(
+        scoreText(before as MusicDoc).split('\n'),
+        scoreText(now as MusicDoc).split('\n'),
+        (line) => line,
+      ),
     selection: () => {
       const selected = controller.selected()
       return selected.length ? selected : null
@@ -594,11 +568,7 @@ export function createMusicAgentSurface(
       if (call.name === 'music_apply') return apply(call.input.ops, run)
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
-    // a surface has one run at a time: the transcriptions it asked about end with it (music/hum.md)
-    endRun(runId, run) {
-      assessed.clear()
-      edits.end(runId, run)
-    },
+    endRun: edits.end,
     undoRun: edits.undoRun,
     listen: edits.listen,
   })

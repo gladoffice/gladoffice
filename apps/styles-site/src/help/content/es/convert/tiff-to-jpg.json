@@ -40,7 +40,7 @@
       "text": "Las zonas transparentes se vuelven blancas y el JPG tiene pérdidas con la calidad elegida."
     },
     {
-      "text": "No se copian etiquetas TIFF como resolución (ppp), EXIF y perfiles de color."
+      "text": "No se copian etiquetas TIFF como resolución (ppp) y EXIF; sí los datos XMP y un perfil de color RGB."
     }
   ],
   "sections": [

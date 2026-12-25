@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Daten einfügen',
   'No table on the clipboard': 'Keine Tabelle in der Zwischenablage',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Leer gelassene Zellen, da sie keine Zahl enthalten: {count}',
   'Your page is empty': 'Ihre Seite ist leer',
   'Press T for text, R for a rectangle — or drop an image here':
     'Drücken Sie T für Text, R für ein Rechteck — oder ziehen Sie ein Bild hierher',
@@ -1569,6 +1571,15 @@ export default {
   Calligraphy: 'Kalligrafie',
   Decorative: 'Dekorativ',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'Dieser Text ist zu lang für einen QR-Code',
+  'A chart holds at most 1,000 categories and 255 series':
+    'Ein Diagramm fasst höchstens 1.000 Kategorien und 255 Datenreihen',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'Seiten wurden auf Folien von 1 bis 56 Zoll skaliert',
+  'A PowerPoint chart holds at most 255 series':
+    'Ein PowerPoint-Diagramm fasst höchstens 255 Datenreihen',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'Ausgelassen oder zurückgesetzt, da das Format .glad sie nicht speichern kann (Werte): {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Exportiert. Nicht eingebettet, daher zeigen andere Geräte möglicherweise eine andere Schrift: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

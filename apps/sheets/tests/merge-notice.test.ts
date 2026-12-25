@@ -105,11 +105,15 @@ describe('merging over filled cells', () => {
     )
     await applyChangePlan(plan, f.executorContext(), {
       userFacing: true,
-      // called again once the batch is open: its count is then at the limit
       agentGuard: {
-        assertCurrent: () => {
-          if (aiBulkUndoGate.active) aiBulkUndoGate.cells = 100_000
+        assertCurrent() {},
+        // a write runs once the batch is open: its count is then at the limit
+        commit(write) {
+          aiBulkUndoGate.cells = 100_000
+          write()
         },
+        ifAlone: (write) => (write(), true),
+        landed() {},
       },
     })
     expect(said()).toEqual([

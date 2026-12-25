@@ -985,6 +985,7 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
       effects: [],
       workbooks: 0,
       smartArtAsShapes: [],
+      scaled: false,
       showSettings: true,
     })
     // a part it can edit: no notice

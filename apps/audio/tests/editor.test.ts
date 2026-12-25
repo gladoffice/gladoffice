@@ -1525,6 +1525,7 @@ describe('audio editor usability', () => {
   it('controls are at least 28 px, 44 px on touch, and a phone gives the waveform the width', async () => {
     const editor = (await import('../src/AudioEditor.svelte?raw')).default
     const track = (await import('../src/Track.svelte?raw')).default
+    const ducking = (await import('../src/DuckingFields.svelte?raw')).default
     const dialog = (await import('../src/EffectDialog.svelte?raw')).default
     const rule = (css: string, selector: string) =>
       css.slice(css.indexOf(selector)).slice(0, css.slice(css.indexOf(selector)).indexOf('}'))
@@ -1533,7 +1534,7 @@ describe('audio editor usability', () => {
     // the dialogs' fields are the shared form controls, 28 px (shell.md, UI consistency)
     expect(dialog).toContain('gladoffice-form')
     expect(rule(dialog, '.au-field :global(input) {')).not.toContain('min-height')
-    expect(rule(track, '.au-ducking :global(input) {')).toContain('min-height: 24px')
+    expect(rule(ducking, '.au-ducking :global(input) {')).toContain('min-height: 24px')
     const touch = editor.slice(editor.indexOf('@media (pointer: coarse)'))
     expect(touch).toMatch(/min-height: 44px/)
     expect(touch).toMatch(/min-width: 44px/)

@@ -117,7 +117,7 @@
           "text": "As camadas de forma com preenchimento ou traçado de cor sólida são abertas como camadas de forma. Retângulos, retângulos arredondados e elipses mantêm seu tipo. As outras formas são importadas como demarcadores com a mesma aparência."
         },
         {
-          "text": "Sombra projetada, traçado, brilho externo e sobreposição de cor são abertos como estilos de camada. Outros efeitos, como sombra interna, chanfro ou sobreposição de degradê, não são exibidos e se perdem quando você salva o arquivo."
+          "text": "Sombra projetada, traçado, brilho externo e sobreposição de cor são abertos como estilos de camada. Outros efeitos, como sombra interna, chanfro ou sobreposição de degradê, não são exibidos, mas salvar como PSD os mantém. Efeitos com padrão se perdem."
         }
       ]
     },
@@ -182,7 +182,7 @@
           "text": "O editor trabalha com 8 bits por canal de cor. Um PNG, TIFF ou PSD de 16 bits abre em 8 bits."
         },
         {
-          "text": "Uma imagem alterada é salva apenas com seus pixels. Dados da câmera, localização e perfis de cor não são gravados. Uma imagem que você não alterou é salva como o arquivo original."
+          "text": "Um JPEG, PNG, WebP ou PSD alterado mantém os dados da câmera e a localização, também quando você o salva em outro desses formatos. Para fazer cópias sem eles, use Arquivo › Conversão em lote…. As cores são convertidas para sRGB; só arquivos PSD e TIFF mantêm o perfil de cor. Uma imagem que você não alterou é salva como o arquivo original."
         },
         {
           "text": "Um AVIF animado é aberto no primeiro quadro."

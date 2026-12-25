@@ -37,7 +37,7 @@
       "text": "Les détails supprimés par l’encodeur MP3 ne reviennent pas."
     },
     {
-      "text": "Les métadonnées ID3 et la pochette ne sont pas copiées ; le FLAC ne possède que son bloc `STREAMINFO`."
+      "text": "Le titre, l’artiste et l’album de l’étiquette ID3 sont copiés ; la pochette ne l’est pas."
     }
   ],
   "sections": [

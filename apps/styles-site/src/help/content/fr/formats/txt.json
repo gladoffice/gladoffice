@@ -60,7 +60,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "L’ouvre et l’enregistre dans l’un de huit encodages, avec fins de ligne LF ou CRLF, recherche, correction orthographique et impression."
+      "text": "L’ouvre et l’enregistre dans l’un de 20 encodages, avec fins de ligne LF ou CRLF, recherche, correction orthographique et impression."
     },
     {
       "app": "doc",

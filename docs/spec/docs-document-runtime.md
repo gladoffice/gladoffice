@@ -91,7 +91,8 @@ initial dirty baseline is captured afterward. Markdown keeps its original source
 and saved file identity in its host session, independently of that DOCX backing
 archive. The controller rejects stale and disposed initialization results.
 A DOCX opened at boot takes the same clean baseline once its content is complete,
-so undoing back to the opened document reports it clean to the shell.
+so undoing back to the opened document reports it clean to the shell, what lies outside the
+body (comments, notes, headers, page setup) compared by content.
 
 - `Docs prepared import installs enriched content before its clean baseline`
 - `Docs browser entry reports clean after undoing back to the opened DOCX`

@@ -8,6 +8,9 @@
   import { viewStore, MARKUP_TOOLS, type AnnotTool } from '@/app/stores/viewStore';
   import { annotationActions, hexToRgb } from '@/app/annotations/annotationActions';
   import { protectActions } from '@/app/protect/protectActions';
+  import { printCheck } from '@/engine/pdfium/scan';
+  import { readLetters } from '@/engine/pdfium/text';
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import { capturePdfAgentSelection } from '../ai/pdf-agent-entry';
   import PdfSelectionAiHost from '../ai/PdfSelectionAiHost.svelte';
   import ActionMenu from '@/web-svelte/ActionMenu.svelte';
@@ -169,7 +172,11 @@
       const quads = selectionRects(captured, pageIndex, sel.start, sel.count);
       annotationStore.getState().setTextSelection(null);
       rects = [];
-      void protectActions.markText(pageIndex, quads);
+      const letters = readLetters(captured, pageIndex, true);
+      const own = letters.slice(sel.start, sel.start + sel.count);
+      if (printCheck(captured, pageIndex, letters)(own))
+        showToast(t('protect.redactScan'), 'error');
+      else void protectActions.markText(pageIndex, quads);
       return;
     }
     if (isMarkup && sel && sel.pageIndex === pageIndex && sel.count > 0) {

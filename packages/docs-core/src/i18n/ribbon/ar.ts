@@ -398,6 +398,7 @@ export const ar = {
   ribbonCategoryN: 'الفئة {n}',
   ribbonSeriesN: 'السلسلة {n}',
   ribbonChartAddCategory: '+ فئة',
+  ribbonChartNotNumbers: 'القيم التي ليست أرقامًا: {count}',
   ribbonChartAddSeries: '+ سلسلة',
   ribbonLinkInsertTitle: 'إدراج ارتباط تشعبي',
   ribbonLinkEditTitle: 'تحرير الارتباط التشعبي',

@@ -400,6 +400,7 @@ export const id = {
   ribbonCategoryN: 'Kategori {n}',
   ribbonSeriesN: 'Seri {n}',
   ribbonChartAddCategory: '+ Kategori',
+  ribbonChartNotNumbers: 'Nilai yang bukan angka: {count}',
   ribbonChartAddSeries: '+ Seri',
   ribbonLinkInsertTitle: 'Sisipkan Tautan',
   ribbonLinkEditTitle: 'Edit Tautan',

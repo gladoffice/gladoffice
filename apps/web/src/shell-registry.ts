@@ -562,8 +562,8 @@ export const kindBuild = {
         why: 'embeds fonts when a text edit is saved',
       },
       {
-        module: /\/apps\/pdf\/src\/engine\/pdfium\/worker-client\.ts$/,
-        why: 'the PDFium worker that draws and searches pages, started when the open page is idle',
+        module: /\/apps\/pdf\/src\/engine\/pdf(?:ium\/worker-client|doc\/finish-off-page)\.ts$/,
+        why: 'the PDFium worker that draws and searches pages, started when the open page is idle, and the one that finishes the saves of larger files',
       },
       lazySelect('the ribbon font size, line width and opacity'),
     ],

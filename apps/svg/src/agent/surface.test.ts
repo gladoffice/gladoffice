@@ -44,6 +44,7 @@ function setup(options: Partial<SvgSurfaceOptions> = {}) {
   const surface = createSvgAgentSurface({ editor, ...options })
   let calls = 0
   const begin = async (runId: string) => {
+    await surface.inspect({})
     expect((await surface.beginRun({ runId, attachmentIds: [] })).ok).toBe(true)
   }
   const call = async (runId: string, name: string, input: Record<string, unknown>) => {
@@ -360,8 +361,10 @@ describe('svg agent and attached pictures', () => {
     })
     return {
       ...setUp,
-      begin: async () =>
-        expect((await setUp.surface.beginRun({ runId, attachmentIds: ids })).ok).toBe(true),
+      begin: async () => {
+        await setUp.surface.inspect({})
+        expect((await setUp.surface.beginRun({ runId, attachmentIds: ids })).ok).toBe(true)
+      },
     }
   }
 
@@ -486,6 +489,7 @@ describe('svg agent and attached pictures', () => {
       { ...createBlankProject(), nodes: { star, box }, rootIds: ['star', 'box'] },
       true,
     )
+    await call('r', 'svg_read', {})
     const reused = await call('r', 'svg_apply', {
       ops: [
         { op: 'remove', ids: ['box'] },

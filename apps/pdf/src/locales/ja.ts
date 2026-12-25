@@ -228,6 +228,8 @@ export default {
     '「{name}」はサポートされていないセキュリティ ハンドラーを使用しています。',
   'dialogs.error.outOfMemory':
     '「{name}」は、使用可能なメモリでは開けないほど大きいファイルです。他のタブを閉じて、もう一度お試しください。',
+  'dialogs.error.tooLarge':
+    '結果が大きすぎて保存できないため、何も変更していません。PDFを分割して、分割した各ファイルでもう一度お試しください。',
   'dialogs.error.unexpected': '完了できませんでした。もう一度お試しください。',
   'dialogs.error.copyNotAllowed':
     'このPDFの権限設定では、所有者パスワードがないとページをコピーできません。',
@@ -259,7 +261,6 @@ export default {
   'dialogs.extract.remove': '抽出後にこのドキュメントからページを削除',
   'dialogs.extract.submit': '抽出…',
   'dialogs.extract.notCopied': '元の文書からコピーされなかったもの：{parts}',
-  'dialogs.extract.pageLabels': 'ページラベル',
   'dialogs.extract.tags': 'タグ',
   'dialogs.replace.title': 'ページを置換',
   'dialogs.replace.file': '置換用ファイル',
@@ -388,8 +389,11 @@ export default {
     'これらのページのテキストとベクター オブジェクトをすべて削除して復元できないようにします。その代わり、テキスト検索はできなくなります。',
   'dialogs.applyRedactions.submit': '適用',
   'dialogs.applyRedactions.done': '{count}件の墨消しを適用しました。',
+  'dialogs.applyRedactions.pictures':
+    '非表示のテキスト、または通常のテキストと線以外の内容を取り除く必要があったため、画像に変換しました（「テキストを認識」で再び検索できるようになります）：{pages}ページ',
+  'dialogs.applyRedactions.removed': 'フォームフィールドとコメントも削除しました：{items}',
   'dialogs.applyRedactions.elsewhere': '墨消ししたテキストは次の場所に残っています：{places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': '検索していない場所：{places}',
   'dialogs.removeMetadata.signed':
     'このPDFには電子署名が付いています。メタデータを削除するとファイル全体が書き換えられるため、署名が無効になります。',
   'dialogs.createId.title': '新しい電子ID',
@@ -614,6 +618,8 @@ export default {
   'forms.signatureHint':
     'ドラッグして空の署名フィールドを配置します。署名するには「保護 ▸ 署名」を使用します。',
   'forms.name': '名前',
+  'forms.nameTaken': '「{name}」という名前のフィールドが既にあります。別の名前を指定してください。',
+  'forms.nameDot': 'フィールド名にピリオドは使用できません。',
   'forms.tooltip': 'ヒント',
   'forms.tooltipSigned':
     'このPDFには電子署名が付いています。フィールドのヒントを変更すると署名が無効になるため、ヒントは変更されませんでした。',
@@ -676,6 +682,8 @@ export default {
   'protect.certifyHint': 'ドキュメントを認証し、以降の変更を制限します。',
   'protect.redactTextHint': 'テキスト上をドラッグして墨消しのマークを付けます。',
   'protect.redactAreaHint': 'ドラッグして枠を作成し、領域に墨消しのマークを付けます。',
+  'protect.redactScan':
+    'このページのテキストは非表示か画像の下にあるため、ここでは「テキストをマーク」を使用できません。「領域をマーク」を使用して、語句の上に枠を描いてください。',
   'signatures.none': 'このドキュメントには電子署名がありません。',
   'signatures.status.valid': '署名は有効です',
   'signatures.status.modified': '署名後にドキュメントが変更されました',

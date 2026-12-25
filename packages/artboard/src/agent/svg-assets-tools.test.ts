@@ -53,6 +53,7 @@ describe('the SVG assets tools', () => {
 
   it('svg_asset_insert places an asset as one undo step', async () => {
     const { agent, value, call } = open()
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><rect width="9" height="9"/></svg>'
@@ -79,6 +80,7 @@ describe('the SVG assets tools', () => {
 
   it('svg_asset_insert puts an asset into an image element', async () => {
     const { agent, value, call } = open()
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="9" height="9"/></svg>'

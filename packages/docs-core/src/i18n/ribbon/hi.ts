@@ -398,6 +398,7 @@ export const hi = {
   ribbonCategoryN: 'श्रेणी {n}',
   ribbonSeriesN: 'शृंखला {n}',
   ribbonChartAddCategory: '+ श्रेणी',
+  ribbonChartNotNumbers: 'ऐसे मान जो संख्या नहीं हैं: {count}',
   ribbonChartAddSeries: '+ शृंखला',
   ribbonLinkInsertTitle: 'हाइपरलिंक सम्मिलित करें',
   ribbonLinkEditTitle: 'हाइपरलिंक संपादित करें',

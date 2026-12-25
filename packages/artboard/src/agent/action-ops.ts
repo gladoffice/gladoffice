@@ -29,7 +29,7 @@ import {
   pageRef,
   relayIn,
   stackIndex,
-  styleValue,
+  fontName,
   type OpRecord,
 } from './op-common'
 import { restyle } from './generate'
@@ -161,7 +161,7 @@ export const ACTION_OP_SCHEMAS = {
         .enum(['whole', 'accents'])
         .optional()
         .describe('whole (default): backgrounds and text too; accents: accent colours only'),
-      font: styleValue.optional().describe('then every text box in this font family'),
+      font: fontName.optional().describe('then every text box in this font family'),
     })
     .describe(
       'Recolor panel: map the whole design onto a palette, text kept readable; returns changed (colours moved) and fonts (text boxes refonted)',

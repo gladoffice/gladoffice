@@ -60,7 +60,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Membuka dan menyimpannya dalam mana-mana lapan pengekodan, dengan akhir baris LF atau CRLF, carian, semakan ejaan dan percetakan."
+      "text": "Membuka dan menyimpannya dalam mana-mana 20 pengekodan, dengan akhir baris LF atau CRLF, carian, semakan ejaan dan percetakan."
     },
     {
       "app": "doc",

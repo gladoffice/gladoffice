@@ -24,6 +24,7 @@ import { createDocsAgentMount } from '../renderer/ai/mount-controller.svelte'
 import { currentDocGeneration } from '../renderer/file-actions'
 import { stopRecoveryBuild } from '../renderer/recovery-stop'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
 import type { BrowserDocsProps } from './browser-props'
@@ -402,21 +403,24 @@ export async function mountEditor(
     let loading = true
     // Called from the controller's dirty effect: reading the Markdown document here must
     // not subscribe that effect to the editor, or every transaction (a save's own history
-    // boundary included) re-sends "dirty", which the shell counts as a new edit and so
-    // keeps the tab dirty after the save (e2e/web/docs-markdown.nightly.spec.ts)
-    // the document's revision for the shell: one more on every unsaved report (an edit, an
-    // undo, a setting), none for a clean one (docs/spec/shell.md, Save state)
-    let rev = 0
-    // Markdown is unsaved while it differs from the file, so an edit back to the opened text
-    // reads clean; it is still a change the recovery copy must take (shell.md, Save state)
-    let markdownUnsaved = false
+    // boundary included) re-sends "dirty" (e2e/web/docs-markdown.nightly.spec.ts)
     const reportDirty = (dirty: boolean) => {
-      if (disposed || loading) return
-      const unsaved = untrack(() => (markdown ? markdown.dirty : dirty))
-      const backToFile = markdownUnsaved && !unsaved
-      markdownUnsaved = !!markdown && unsaved
-      if (!context.onEdit) context.onDirty(unsaved)
-      else if (unsaved || backToFile) context.onEdit((rev += 1))
+      if (disposed || loading || context.onEdit) return
+      context.onDirty(untrack(() => (markdown ? markdown.dirty : dirty)))
+    }
+    const edits = documentEdits({
+      get onEdit() {
+        return context.onEdit
+      },
+      onDirty: reportDirty,
+    })
+    const opened = () => {
+      const first = loading
+      loading = false
+      const unsaved = markdown ? markdown.dirty : !!controller?.hasUnsavedChanges
+      // edited while it opened, which nothing below counts
+      if (first && unsaved) edits.changed(null)
+      else reportDirty(unsaved)
     }
     let readyToken: object | undefined
     const ready = signal()
@@ -473,13 +477,15 @@ export async function mountEditor(
       ready() {
         const token = {}
         readyToken = token
-        if (!markdown) loading = false
-        reportDirty(controller?.hasUnsavedChanges ?? false)
+        if (!markdown) opened()
         ready.emit()
         return () => {
           if (readyToken === token) readyToken = undefined
         }
       },
+      edits,
+      changed: (place) => void (disposed || loading || edits.changed(place)),
+      nobody: (change) => void (disposed || loading || edits.nobody(change)),
       onDirty: reportDirty,
       onFontReport(fonts) {
         if (!disposed) context.onFontReport?.(fonts)
@@ -633,9 +639,6 @@ export async function mountEditor(
           (!capture.markdownReceipt || !markdown.adoptSaved(file, capture.markdownReceipt))
         )
           return
-        // before the controller's adoption reports: the text is now the file's, so reaching
-        // it is no edit back to the file, which would leave the saved tab unsaved
-        markdownUnsaved = false
         if (!controller.adoptSavedFile(file, { clean, receipt: capture.receipt })) return
         captures.clear()
         session.adoptSaved(file)
@@ -899,13 +902,13 @@ export async function mountEditor(
           }
           // the snapshot holds at least this revision, and exactly the one read with it
           // when the capture reads the document itself (shell.md, Save state)
-          let captured = rev
+          let captured = edits.rev
           const capture = await captureCurrent(
             options?.background ? 'recovery' : 'save',
             false,
             options?.format,
             options?.onProgress,
-            () => (captured = rev),
+            () => (captured = edits.rev),
           )
           return context.onEdit ? { ...capture, rev: captured } : capture
         })
@@ -957,11 +960,11 @@ export async function mountEditor(
     }
     // a failed open is released by the catch below, which keeps the open error
     if (markdown && context.file) {
-      const opened = await markdown.open(sourceFile!)
-      if (!opened.ok) {
-        reportFormat(opened.diagnostics)
+      const answer = await markdown.open(sourceFile!)
+      if (!answer.ok) {
+        reportFormat(answer.diagnostics)
         // a file over the Markdown limits says so (docs/spec/quality.md, Malformed files)
-        const codes = opened.diagnostics.map((item) => item.code)
+        const codes = answer.diagnostics.map((item) => item.code)
         throw new Error(
           codes.includes(FILE_TOO_LARGE)
             ? translate(props.lang, 'appDocsFileTooLarge', {
@@ -970,15 +973,14 @@ export async function mountEditor(
             : codes.includes(FILE_TOO_COMPLEX)
               ? translate(props.lang, 'appDocsFileTooComplex')
               : translate(props.lang, 'appDocsFormatOpenUnsupported', {
-                  details: diagnosticDetails(opened.diagnostics) || opened.reason,
+                  details: diagnosticDetails(answer.diagnostics) || answer.reason,
                 }),
         )
       }
-      loading = false
       flushSync()
-      reportDirty(false)
-      if (opened.diagnostics.some((item) => item.code === INVALID_BYTES)) context.onSaveAsFirst?.()
-      reportFormat(opened.diagnostics)
+      opened()
+      if (answer.diagnostics.some((item) => item.code === INVALID_BYTES)) context.onSaveAsFirst?.()
+      reportFormat(answer.diagnostics)
     }
     // the shell reads Save as type once mounted: doc, odt and rtf need the probe's answer
     await converter.ready

@@ -3111,7 +3111,8 @@ file changed on disk answers Replace, Save As or nothing`
       tab follows the form the user chose; in a git folder the tracked form is the one versions
       are made of, so the other form is a copy that makes no version (git-folder.md, Opening).
     - **Revisions.** The editor numbers its document: `rev` starts at 0 and grows by one on every
-      change the user or an agent makes, an undo and a redo included, never back. It reports
+      change the user or an agent makes, an undo and a redo included, never back
+      (`documentEdits`, which counts for the AI's gate too: agent-rpc.md, Places). It reports
       `onEdit(rev)` (replacing `onDirty`; a clean report no longer exists). The tab keeps
       `editRev` (last reported), `savedRev` (what its own file holds) and `copy.rev` (what its
       recovery copy holds). **Unsaved is `editRev > savedRev`**, nothing else; an undo back to
@@ -3125,8 +3126,8 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       preview, an open dialog's or tool's state, or a mesh in edit), then encodes from that
       snapshot. An editor whose capture must first wait (a queue, a renderer, a dialog) reads
       `rev` in the step that reads the document, after those waits: Sheets just before the
-      renderer reads its edit journal, PDF with its revision token (a capture an edit overtook
-      is taken again), Docs with its save snapshot (after its operation queue and its fonts
+      renderer reads its edit journal, PDF in the step in which PDFium writes the
+      document, Docs with its save snapshot (after its operation queue and its fonts
       settle), Audio with the state its encoder mixes. Reading `rev` earlier is only ever safe
       (the tab stays unsaved for an edit the file already holds); later never is. The viewers
       cannot edit: they report no revision, and a capture of theirs is a copy. A late answer to a capture the shell stopped waiting for (timeout, closed host)
@@ -3462,7 +3463,8 @@ under any name`).
   file's editor kind, the light theme so the export never depends on the theme, the
   current language, a new agent session id, no AI) and, once it has mounted, asks for
   the agent RPC export `exportAs({ format: 'pdf' })` (the same export as File › Export
-  PDF), asking again while the editor answers that it is not ready or busy. Export
+  PDF; of a workbook, every visible sheet: conversions.md, Which sheets), asking again while
+  the editor answers that it is not ready or busy. Export
   progress reaches `onProgress(done, total)`. The frame is disposed and removed when the
   export arrives, fails, times out or the signal aborts. That editor talks only to the
   asking frame, never to the shell: it opens no tab and leaves no recent file or
@@ -3980,9 +3982,11 @@ keep their own controls in the top bar.
   By default nothing is stored and the region follows the system: in the desktop app the
   operating system's regional format (the `system_region` command, read at startup:
   Windows' user locale, macOS's current locale, on Linux `LC_ALL`, `LC_TIME` or `LANG`;
-  kept in `gladoffice.desktop.systemRegion`, never exported), else the first of the
-  browser's languages that names a region (`de-DE` → DE), else the interface language's
-  main region (`de` → DE, `en` → US). Choosing the default region stores nothing. A choice
+  kept in `gladoffice.desktop.systemRegion`, never exported), else the
+  browser's first language decides: the region it names (`de-DE` → DE), else its main one
+  (`de` → DE, as Firefox lists `de, en-US, en`). A bare `en` says nothing of a region: there
+  the first later language that names one counts, else US. A browser without languages gives
+  the interface language's region. Choosing the default region stores nothing. A choice
   that storage refuses holds for the visit, marked on the shell's root (`data-region`), which
   editors in the shell's frames read from the shell's document, not their own; an import of
   the settings drops that mark, so the imported Region (or Region default) applies. Editors
@@ -4009,12 +4013,23 @@ keep their own controls in the top bar.
     for the region's main language (`de-CH`, `en-US`), the Gregorian calendar and Latin
     digits; Save as CSV writes semicolons where the decimal is a comma, and copied cells are
     their shown text (owner decision, 2026-12-09);
+  - **numbers in chart tables** (the Edit data dialog of Slides and Design, a Docs chart's
+    cells and its Insert dialog; `@gladoffice/platform/typed-number`): typed and pasted
+    numbers are read, and shown, with the region's separators by the reader Sheets uses
+    (`@gladoffice/platform/region-number`: whole or not at all, with a currency sign, a
+    percent or brackets), in any script's digits. In Germany `1.234,50` is 1234.5 and `1.5`
+    is no number. A text is read by the region of the moment it is typed, and a cell nobody
+    typed in keeps its number, whatever the region is when the document is saved. A text that is
+    none is never guessed at: the dialogs say how many cells held one, and a Docs chart cell
+    shows its number again.
   - **dates in documents**: an updating date in Slides and Design, a PDF header's `{date}` and
     `{time}`, a Sheets print header's `&D` and `&T`, and in Docs the dates of a document that names
     no language (`writtenDate`), Gregorian and with Latin digits.
 
-  Acceptance (`packages/platform/tests/region.test.ts`): `the region follows the system,
-then the browser's languages, then the interface language`, `a stored region wins and an
+  Acceptance (`packages/platform/tests/region.test.ts`): `a typed or pasted number is read as
+the Region writes it, or not at all`, `the region follows the system,
+then the browser's languages, then the interface language`, `the first of the browser's languages
+decides the region, in every browser's default list`, `a stored region wins and an
 unknown one is ignored`, `Letter regions print on Letter and the rest on A4`, `Region
 default follows the region`, `an editor frame reads the shell's refused Region choice, not its
 own document's`, `a written date is Gregorian with Latin digits, in the document's language
@@ -4612,7 +4627,7 @@ the Inter Latin slice, once, before their CSS`.
   Docs' length fields follow its measurement-unit preference. A typed number may be in ASCII,
   full-width, Arabic-Indic, Persian, Devanagari or Thai digits, with a point, a comma, their
   full-width forms or the Arabic decimal mark (U+066B) before the decimals; one reader
-  (`typedNumber`, `@gladoffice/i18n/digits`) serves the unit parser, the status bar's zoom and
+  (`typedNumber`, `@gladoffice/platform/digits`) serves the unit parser, the status bar's zoom and
   the page and preview-size fields, and typed dates share its digits. Acceptance:
   `full-width, Arabic-Indic and Persian digits and decimal marks read as numbers`
   (`packages/ui/tests/units.test.ts`). The reader takes scientific notation too, `1e-2`, as a

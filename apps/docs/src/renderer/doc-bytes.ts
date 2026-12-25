@@ -36,6 +36,7 @@ export async function buildDocBytes(
     pmJson,
     doc.parsed.blocks,
     doc.parsed.extras.elements,
+    ctx.comments,
     yieldToMain,
   )
   // Ink must be passed whenever any annotation exists (not only when

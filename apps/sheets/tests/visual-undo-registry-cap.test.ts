@@ -50,7 +50,7 @@ function fakeRuntime(): {
   }
   const runtime = {
     univer: { __getInjector: () => injector },
-    univerAPI: { getActiveWorkbook: () => ({ getId: () => 'wb' }) },
+    univerAPI: { getActiveWorkbook: () => ({ getId: () => 'wb', getActiveSheet: () => null }) },
   } as unknown as UniverRuntime
   return {
     runtime,
