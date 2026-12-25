@@ -64,6 +64,35 @@ describe('an edited layout saves into slideLayoutN.xml and untouched slides stay
   })
 })
 
+describe('a shape hidden in Slide Master view', () => {
+  it('is hidden in the master part, and shown again by a later save', async () => {
+    const zip = unzipSync(business())
+    const path = 'ppt/slideMasters/slideMaster1.xml'
+    zip[path] = strToU8(
+      strFromU8(zip[path]!).replace(
+        '</p:grpSpPr>',
+        '</p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id="99" name="Badge"/><p:cNvSpPr/><p:nvPr userDrawn="1"/></p:nvSpPr><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="E8242B"/></a:solidFill></p:spPr></p:sp>',
+      ),
+    )
+    const original = zipSync(zip)
+    const { doc, source } = await importPptx(original)
+    const hide = async (base: PptxBase, hidden: boolean) => {
+      const before = structuredClone(doc.masters!)
+      const badge = doc.masters![0]!.page.elements.find((e) => e.name === 'Badge')!
+      badge.hidden = hidden
+      propagateMasters(doc, before)
+      return savePptxOnto(doc, base)
+    }
+    const badge = (bytes: Uint8Array) =>
+      /<p:cNvPr id="99"[^>]*>/.exec(strFromU8(unzipSync(bytes)[path]!))![0]
+    const base = { bytes: original, source, snapshot: structuredClone(doc) }
+    const saved = await hide(base, true)
+    expect(badge(saved.bytes)).toContain('hidden="1"')
+    const again = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
+    expect(badge((await hide(again, false)).bytes)).not.toContain('hidden')
+  })
+})
+
 describe('the master background', () => {
   it('a new master background goes into slideMaster1.xml and onto the slides that followed it', async () => {
     const original = business()

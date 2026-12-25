@@ -20,6 +20,7 @@ import {
   materializeSlide,
   moveSlide,
   patchedElementXml,
+  patchNvPrTag,
   patchSlideXml,
   removeRelationshipAndCollectOwnedTarget,
   reorderElement,
@@ -552,8 +553,8 @@ export async function writeNewPage(
 
 /**
  * Slide Master view's edits that PowerPoint's master and layout parts take back: the
- * background, and the moves, resizes and deletions of their own shapes. The rest reaches
- * PowerPoint through the slides (docs/spec/editors.md, Slide Master view).
+ * background, and the moves, resizes, deletions and hiding of their own shapes. The rest
+ * reaches PowerPoint through the slides (docs/spec/editors.md, Slide Master view).
  */
 export async function writeMasters(
   opened: OpenedPptx,
@@ -603,6 +604,8 @@ export async function writeMasters(
       }
       map[el.id] = spids
       if (!same(el, was) && !same(placementOf(el), placementOf(was))) moveFrame(live, el, was)
+      if (!!el.hidden !== !!was.hidden)
+        live.anchor.originalXml = patchNvPrTag(live.anchor.originalXml, { hidden: !!el.hidden })
     }
     if (
       !same(mp.page.background, old.page.background) ||

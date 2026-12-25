@@ -258,8 +258,9 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   (`listMasterParts`, `parseMasterPart`, the same renderer as slides; the master's
   shapes a layout shows belong to the master page only; a layout's `showMasterSp="0"` is
   `hidesMaster`). Saving onto the original writes
-  back to a changed master or layout part its background and the moves, resizes and
-  deletions of its own shapes and placeholders (engine byte surgery, untouched bytes
+  back to a changed master or layout part its background and the moves, resizes,
+  deletions and hiding of its own shapes and placeholders (`a shape hidden in Slide Master view is
+hidden in the master part, and shown again by a later save`, engine byte surgery, untouched bytes
   kept). Everything else an edit changed reaches PowerPoint through the slides: a slide
   whose background graphics changed carries its own copies (`showMasterSp="0"`), and
   placeholders sit where the slide has them. Export (a deck with no original to save

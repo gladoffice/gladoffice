@@ -177,7 +177,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Ungrouping an object that starts effects hands them all to its first child (with alpha/slides-anim-1224) — done, c553538c75
     - [ ] `slides apply` on a .pptx cannot write click triggers (pptx-ops)
     - [x] Renaming or linking an equation box loses the equation — done, 735e7c693d
-    - [ ] Save as PowerPoint: locked text, weight 600 and embeds saved as linked boxes are not named in the notice; hiding master objects is not saved; repeated creationIds
+    - [ ] Save as PowerPoint: locked text, weight 600 and embeds saved as linked boxes are not named in the notice; repeated creationIds
     - [x] Saving as .ppt or .odp skips the notice naming what PowerPoint cannot hold (mount.ts) — done, 87ca7754a0
     - [x] Presenter view: check that a looping clip's restart never seeks the audience's copy — done, 3e4b96ccd1 and 58fb7908c6
     - [ ] Two screens: check by hand that a web link clicked in the presenter window opens where the presenter sees it
