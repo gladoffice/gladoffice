@@ -108,9 +108,18 @@ export function unplayedParagraphs(
   ).length
 }
 
-/** Which paragraph of `now` each one of `was` is: the one with its words, also moved, else the
- * one typed in its place; none when it is gone. */
-function paragraphsNow(was: string, now: string): (number | undefined)[] {
+const letterPairs = (words: string) =>
+  new Set(Array.from(words, (_, i) => words.slice(i, i + 2)).filter((pair) => pair.length > 1))
+/** how much of two paragraphs is the same, 0 to 1, by their pairs of letters */
+function likeness(a: string, b: string): number {
+  const [x, y] = [letterPairs(a), letterPairs(b)]
+  return (2 * [...x].filter((pair) => y.has(pair)).length) / (x.size + y.size || 1)
+}
+
+/** Which paragraph of `now` each one of `was` is: the one with its words, also moved, else one
+ * mostly like it, else the one typed in its place; none when it is gone. `sure`: not when some are
+ * gone and others typed anew, which only their places tell apart. */
+function paragraphsNow(was: string, now: string): { to: (number | undefined)[]; sure: boolean } {
   const [before, after] = [was, now].map((xml) =>
     paragraphs(xml).map((p) => [...p.matchAll(/<a:t>([^<]*)/g)].map((m) => m[1]).join('')),
   ) as [string[], string[]]
@@ -126,24 +135,34 @@ function paragraphsNow(was: string, now: string): (number | undefined)[] {
         i,
         [...free].find((j) => after[j] === words),
       )
+  const open = () => before.flatMap((words, i) => (words && to[i] === undefined ? [i] : []))
+  const typed = () => [...free].filter((j) => after[j])
+  const alike = open()
+    .flatMap((i) => typed().map((j) => ({ i, j, by: likeness(before[i]!, after[j]!) })))
+    .filter(({ by }) => by >= 0.5)
+    .sort((a, b) => b.by - a.by)
+  for (const { i, j } of alike) if (to[i] === undefined) pair(i, j)
+  const sure = !typed().length || typed().length >= open().length
   let last = -1
   for (const i of before.keys()) {
     // its neighbours may have changed places around it
     if (to[i] === undefined) pair(i, free.has(last + 1) ? last + 1 : i)
     last = to[i] ?? last
   }
-  return to
+  return { to, sure }
 }
 
-/** The effects on paragraphs of shape `spid`, from `was` to `now`, go with their paragraphs. */
+/** The effects on paragraphs of shape `spid`, from `was` to `now`, go with their paragraphs.
+ * Returns whether it is sure which those are. */
 export function moveParagraphEffects(
   slide: Slide,
   spid: number,
   [was, now]: [string, string],
-): void {
-  const to = paragraphsNow(was, now)
+): boolean {
+  const { to, sure } = paragraphsNow(was, now)
   const own = `(<p:spTgt (?:spid|held)=")${spid}"`
   const target = new RegExp(`${own}(\\s*>\\s*<p:txEl>\\s*<p:pRg )st="(\\d+)" end="(\\d+)"`, 'g')
+  const builds = slide.bodySuffix.search(target) >= 0
   const body = slide.bodySuffix.replace(/<p:timing>.*?<\/p:timing>/gs, (timing) => {
     const marked = timing.replace(target, (_, head: string, rest: string, st, end) => {
       const there = to.slice(Number(st), Number(end) + 1).filter((at) => at !== undefined)
@@ -169,6 +188,7 @@ export function moveParagraphEffects(
     return withoutBuilds(one.bodySuffix, (key) => before.has(key) && !left.has(key))
   })
   if (body !== slide.bodySuffix) slide.bodySuffix = settledTiming(body, 'mainSeq')
+  return sure || !builds
 }
 
 /** the slide's sequences that are not held: those of the model */

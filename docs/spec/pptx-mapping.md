@@ -1139,8 +1139,10 @@ paragraph leaves the timing as it was, and the save says it is not in the build`
 after a save without it has no effect, and the save says so`, `a list that lost its only effect with a
 paragraph says so when the paragraph is back`, `a paragraph added to a list a kept click sequence builds
 is named also when the rest is written again`).
-  An effect follows its paragraph, known by its words, else by its place among the others (`paragraphs in
-another order or typed again keep their effects`); one whose paragraph is gone goes, whole, in kept click
+  An effect follows its paragraph, known by its words, else by most of them (`a paragraph
+changed a little keeps its effect when the one before it is deleted`), else by its place among the others (`paragraphs in
+another order or typed again keep their effects`). When paragraphs went and others were typed anew, only the place
+tells which is which, and the notice counts it (`a save says so when it cannot tell which paragraph an effect belongs to`); one whose paragraph is gone goes, whole, in kept click
   sequences too (`a paragraph removed from a list that builds by paragraph takes its own effect, the others go on with theirs`, `an effect goes with its paragraph as a whole: what it does to the
 whole shape after, its sound, and in a click sequence`), and what holds nothing without them goes too
   (`the main sequence goes with its only effect when a sound keeps the timing`, `a click sequence that loses
