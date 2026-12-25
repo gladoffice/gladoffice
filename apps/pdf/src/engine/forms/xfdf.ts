@@ -96,7 +96,9 @@ function fill(doc: PdfDocument, values: Map<string, string[]>, states: boolean):
     if (off || on.length) {
       // off goes first: it is the whole group's value
       for (const { pageIndex, field } of buttons) setFieldValue(doc, pageIndex, field.index, false);
-      for (const { pageIndex, field } of on) setFieldValue(doc, pageIndex, field.index, true);
+      // the last one ticked is on: of two buttons with one value, the first
+      for (const { pageIndex, field } of on.reverse())
+        setFieldValue(doc, pageIndex, field.index, true);
       result.applied += buttons.length;
     }
     for (const { pageIndex, field } of matches) {

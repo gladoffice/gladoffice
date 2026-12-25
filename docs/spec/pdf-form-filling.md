@@ -163,6 +163,9 @@ error dialog and changes nothing.
 - `XFDF carries the chosen button of a radio group, whichever it is`
 - `XFDF has the export value of every choice in a list, and fills by it`
 - `buttons whose values stand in /Opt can be ticked, and XFDF fills them by state or by value`
+- `of two buttons with one value in /Opt, the one that is ticked is on`: PDFium's value setter ticks
+  the first button that has the value, so the later one is ticked by a press of Space. Form data
+  names the value only, and ticks the first.
 - `XFDF ticks a check box by any word for on, and counts only the fields it filled`
 - `XFDF is read as XML, however another program writes it`
 - `FDF fills the fields it names, nested, in Unicode and in lists`

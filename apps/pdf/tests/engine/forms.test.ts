@@ -385,6 +385,52 @@ describe('forms engine', () => {
     doc.dispose();
   });
 
+  it('of two buttons with one value in /Opt, the one that is ticked is on', async () => {
+    for (const [name, flags] of Object.entries({ radio: 49152, box: 0 })) {
+      const button = (state: number) => ({
+        num: 11 + state,
+        body: `<< /Type /Annot /Subtype /Widget /P 3 0 R /Parent 10 0 R /AS /Off /Rect [20 ${20 + state * 20} 40 ${35 + state * 20}] /AP << /N << /${state} 9 0 R /Off 9 0 R >> >> >>`,
+      });
+      const bytes = buildClassicPdf(
+        [
+          { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [10 0 R] >> >>' },
+          { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+          {
+            num: 3,
+            body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 600] /Annots [11 0 R 12 0 R 13 0 R] >>',
+          },
+          {
+            num: 9,
+            body: '<< /Type /XObject /Subtype /Form /BBox [0 0 20 15] /Length 0 >>\nstream\n\nendstream',
+          },
+          {
+            num: 10,
+            body: `<< /FT /Btn /Ff ${flags} /T (${name}) /V /Off /Opt [(No) (Yes) (Yes)] /Kids [11 0 R 12 0 R 13 0 R] >>`,
+          },
+          button(0),
+          button(1),
+          button(2),
+        ],
+        1,
+      );
+      let doc = await PdfDocument.open(bytes);
+      const ticked = () => readFields(doc, 0).flatMap((f, i) => (f.checked ? [i] : []));
+      for (const index of [2, 1, 2, 0, 2]) {
+        setFieldValue(doc, 0, index, true);
+        expect([name, ticked()]).toEqual([name, [index]]);
+        doc = await reopen(doc);
+        expect([name, ticked()]).toEqual([name, [index]]);
+      }
+      expect(toLatin1(doc.saveWithoutSecurity())).toMatch(/\/V\s*\/2\b/);
+      setFieldValue(doc, 0, 2, false);
+      expect(ticked()).toEqual([]);
+      // form data names the value only: the first button that has it
+      importXfdf(doc, `<xfdf><field name="${name}"><value>Yes</value></field></xfdf>`);
+      expect(ticked()).toEqual([1]);
+      doc.dispose();
+    }
+  });
+
   it('XFDF ticks a check box by any word for on, and counts only the fields it filled', async () => {
     const doc = await PdfDocument.open(await makeFixture('blank'));
     const add = (type: FieldType, name: string, exportValue?: string) =>

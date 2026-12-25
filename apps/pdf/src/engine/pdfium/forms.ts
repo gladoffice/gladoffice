@@ -731,6 +731,12 @@ export function setFieldValue(
     }
     if (!setValue(doc, annot, text))
       throw new PdfError('INTERNAL', 'EPDFAnnot_SetFormFieldValue failed');
+    // the setter ticks the first button that has the value; a press of Space ticks this one
+    if (value === true && !m.FPDFAnnot_IsChecked(doc.form, annot)) {
+      if (m.FORM_SetFocusedAnnot(doc.form, annot))
+        m.FORM_OnChar(doc.form, doc.page(pageIndex), 32, 0);
+      m.FORM_ForceToKillFocus(doc.form);
+    }
     // the other buttons of a group keep their own look; PDFium has switched their state
     if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON)
       m.EPDFAnnot_GenerateFormFieldAP(annot);
