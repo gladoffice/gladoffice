@@ -8,6 +8,7 @@
  */
 import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { caseText, shownCase } from '@gladoffice/platform/text-case'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { bidiRuns, type Direction } from './shaping'
 
 /** A face the PDF can embed: a TTF file of our own origin. */
@@ -260,7 +261,7 @@ function svgPictureTexts(element: Element): string[] {
     // a browser shows a URL with a bare `%` that decodeURIComponent refuses
     return []
   }
-  const svg = new DOMParser().parseFromString(file, 'image/svg+xml')
+  const svg = new DOMParser().parseFromString(trustedHtml(file), 'image/svg+xml')
   return Array.from(svg.getElementsByTagName('text'), (text) => text.textContent ?? '')
 }
 

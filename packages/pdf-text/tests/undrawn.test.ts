@@ -9,6 +9,7 @@ import { layOut, localLoader } from './helpers'
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   document.body.replaceChildren()
 })
 
@@ -41,6 +42,11 @@ describe('pictureTexts', () => {
 
   it('lists the words of an SVG picture that shows', () => {
     layOut()
+    // where Trusted Types are enforced, the parser refuses a plain string
+    vi.stubGlobal('trustedTypes', {
+      createPolicy: () => ({ createHTML: (html: string) => ({ toString: () => html }) }),
+    })
+    const parse = vi.spyOn(DOMParser.prototype, 'parseFromString')
     const svg = (text: string) =>
       `<svg xmlns="http://www.w3.org/2000/svg"><text>${text}</text><text>•</text></svg>`
     const url = (text: string) => `data:image/svg+xml,${encodeURIComponent(svg(text))}`
@@ -53,6 +59,7 @@ describe('pictureTexts', () => {
       `<img ${box(20)} style="opacity: 0" src="${url('Unseen')}"><img ${box(200)} src="${url('Off')}"></div>`
     const page = document.body.firstElementChild as HTMLElement
     expect(pictureTexts(page, new Set())).toEqual(['Q1 Größe', 'Filled'])
+    expect(parse.mock.calls.filter(([file]) => typeof file === 'string')).toEqual([])
   })
 })
 
