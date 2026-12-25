@@ -102,7 +102,8 @@ Extract and Split copy pages, not what belongs to the whole document. The bookma
 page go with it (2026-12-24), at the same height; a title above them whose own page is left out
 stays without a target. So do the page labels, and the links between the copied pages, to
 a named place too (`mendLinks`: PDFium's import drops the target of a link to a page that comes
-later; pages inserted from another PDF get theirs back as well). Split writes a file for each
+later; pages inserted from another PDF get theirs back as well, also where both files have a place
+of the same name). Split writes a file for each
 range: two that would have one name are numbered. After the save, a notice
 names what the document has of these and the new files do not: tags, attached files, password protection, and bookmarks where one opens a link or another file or the
 outline is too large to be read whole (`notCopied`). The assistant's answer to

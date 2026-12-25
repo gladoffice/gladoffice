@@ -162,7 +162,8 @@ export function moveLinks(doc: PdfDocument, moved: ReadonlyMap<number, number>):
 
 /**
  * PDFium's import leaves a link to a page that comes later in the list without a target, and one
- * to a named place: the copies of `list` in `doc`, from page `at` on, get them back.
+ * to a named place without it or with the place of that name in `doc`: the copies of `list` in
+ * `doc`, from page `at` on, get theirs back.
  */
 export function mendLinks(doc: PdfDocument, src: PdfDocument, list: number[], at: number): void {
   const m = doc.m;
@@ -171,10 +172,12 @@ export function mendLinks(doc: PdfDocument, src: PdfDocument, list: number[], at
       const from = m.EPDFPage_GetAnnotRaw(src.handle, page, i);
       const to = m.EPDFPage_GetAnnotRaw(doc.handle, at + k, i);
       const dest = destOf(src, from);
-      if (dest && destOf(doc, to) === 0) {
+      const now = destOf(doc, to);
+      if (dest && now !== null) {
         const { pageIndex, y } = readDest(src, dest);
         const target = list.indexOf(pageIndex!);
-        if (target >= 0) openPage(doc, to, at + target, y);
+        const right = now && list[readDest(doc, now).pageIndex! - at] === pageIndex;
+        if (target >= 0 && !right) openPage(doc, to, at + target, y);
       }
       m.FPDFPage_CloseAnnot(from);
       m.FPDFPage_CloseAnnot(to);

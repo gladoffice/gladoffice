@@ -142,6 +142,10 @@ describe('page operations', () => {
       expect(widths(doc)).toEqual([300, width, 300]);
       expect(targets()).toEqual([1, 1, 1, 2, 1]);
     }
+    // the names of a file added later may be the same ones
+    await importFilePages(doc, doc.save(), 3);
+    expect(readLinks(doc, 3).map((link) => link.pageIndex)).toEqual([4, 4, 4, 5, 4]);
+    expect(targets()).toEqual([1, 1, 1, 2, 1]);
     doc.dispose();
   });
 
