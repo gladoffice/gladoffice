@@ -8,7 +8,7 @@ import { inkOf } from '@/engine/text/pdfium/lineWords';
 import { recordHalf, removeOriginal } from './partialEdit';
 
 /** A letter or space a page draws: its object, place, right edge and the middle of its room. */
-export interface Letter {
+interface Letter {
   text: string;
   ptr: number;
   x: number;

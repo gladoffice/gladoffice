@@ -16,7 +16,7 @@ export interface Word {
   right: number;
 }
 
-export type LettersByObject = Map<number, DrawnLetter[]>;
+type LettersByObject = Map<number, DrawnLetter[]>;
 
 export function byObject(letters: DrawnLetter[]): LettersByObject {
   const map: LettersByObject = new Map();

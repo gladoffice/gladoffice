@@ -183,7 +183,7 @@ export function objBoundsLR(
 // slot's mergedFrom* arrays. `emitted` is emitTextLine's own record of what
 // each ptr holds - it emits per word OR per character, so deriving it from the
 // text mislabels every ptr past the word count.
-export function buildSlotMerged(
+function buildSlotMerged(
   m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   ptrs: number[],
   text: string,

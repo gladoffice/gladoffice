@@ -103,7 +103,7 @@ export const MAX_ZOOM = 5
 export type { ReorderOp }
 import type { PanelId } from './panel-id'
 
-export interface UpdateOpts {
+interface UpdateOpts {
   /** derived data sync (auto-height, natural aspect) — never makes history */
   noHistory?: boolean
   /** design ops' result: music fitted op by op (agent/settle.ts) */ settled?: boolean

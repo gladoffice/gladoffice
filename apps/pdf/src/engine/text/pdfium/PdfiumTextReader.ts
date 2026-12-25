@@ -471,7 +471,7 @@ export function readMatrix(m: WrappedPdfiumModule, objPtr: number): Affine {
   }
 }
 
-export function readFill(m: WrappedPdfiumModule, objPtr: number): RGBA {
+function readFill(m: WrappedPdfiumModule, objPtr: number): RGBA {
   const r = m.pdfium.wasmExports.malloc(4);
   const g = m.pdfium.wasmExports.malloc(4);
   const b = m.pdfium.wasmExports.malloc(4);
