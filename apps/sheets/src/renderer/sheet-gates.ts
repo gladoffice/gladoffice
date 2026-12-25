@@ -128,7 +128,8 @@ export function filterAreaFor(state: LazyWorkbookState, sheetId: string, range: 
 }
 
 /// Univer spreads a filter over what is written just below it, also as the file loads: the filter of
-/// a file's table is cut back to where the table's rows end now. Univer moves it with rows itself.
+/// a file's table ends where the table's rows do. Univer moves it with rows itself, but leaves out
+/// those that an Undo brings back or a move puts at its end.
 export function holdTableFilter(
   runtime: UniverRuntime,
   { current: state }: { current: LazyWorkbookState | null },
@@ -137,5 +138,5 @@ export function holdTableFilter(
   const { subUnitId: sheetId = '' } = (params ?? {}) as { subUnitId?: string }
   const model = state && filterModelOf(runtime, sheetId)
   const endRow = model && filterAreaFor(state, sheetId, model.getRange())?.endRow
-  if (endRow && endRow < model.getRange().endRow) model.setRange({ ...model.getRange(), endRow })
+  if (endRow && endRow !== model.getRange().endRow) model.setRange({ ...model.getRange(), endRow })
 }

@@ -104,8 +104,9 @@ the format of its neighbour, not the colour a rule shows`.
 - The filter of a file's table never covers its totals row or anything below the table, whoever writes
   there: a person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is
   written just below it, so a choice hid the totals row, in the file too, and Clear did not bring it
-  back once the file was opened again. That growth alone is cut back, to where the table ends now;
-  Univer moves the filter with rows and columns itself. A row inserted above the totals joins the
+  back once the file was opened again. The filter ends where the table's rows end now, also after an
+  Undo brings the totals row back or rows move to just above it, which Univer leaves out; it moves
+  the filter with other rows and columns itself. A row inserted above the totals joins the
   filter once something is written in it. Excel makes a table
   without totals larger when a row is typed straight below it, and its filter with it; here the table
   does not grow, so the row stays outside its filter, as in Excel with that automatic option off.
@@ -114,7 +115,8 @@ the format of its neighbour, not the colour a rule shows`.
   over a table makes a file Excel repairs.
 - Acceptance (unit): `the totals row never joins the filter of its table: typed into, undone, below an
 inserted row, opened again`, `what is typed below a table stays out of its filter, as the table does
-not grow, and the save takes it`, `a table whose filter buttons are off gets no filter, and a later table keeps its
+not grow, and the save takes it`, `a filter has all rows of its table after the totals row is deleted
+and undone, and rows moved to just above it`, `a table whose filter buttons are off gets no filter, and a later table keeps its
 own`, `a filter laid on a table whose buttons are off covers the table's rows without its totals`, `a choice in one column of a file's table keeps the other column's, on screen, in
 the file and opened again`, `what the grid has no form for stays in a table's filter: a date group, a
 hidden button, a sort`, `Clear takes a table's criteria away and shows its rows, and the button

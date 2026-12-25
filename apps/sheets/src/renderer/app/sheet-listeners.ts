@@ -181,7 +181,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
   filterTable.of = (sheetId) =>
     lazyWorkbookRef.current ? filterInGrid(lazyWorkbookRef.current, sheetId) : undefined
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
-    if (event.id === SET_RANGE_VALUES_MUTATION) holdTableFilter(runtime, lazyWorkbookRef, event)
+    if (event.id === SET_RANGE_VALUES_MUTATION || event.id === 'sheet.mutation.set-filter-range')
+      holdTableFilter(runtime, lazyWorkbookRef, event)
     if (journalSuppression.active) return
     // The formula engine re-applies cached results with these execution
     // options; they are derived state, never user edits.
