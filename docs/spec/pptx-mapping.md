@@ -1070,7 +1070,9 @@ leaves the rest`, `a shape moved, typed into and filled before one save keeps th
   like the end of the one before it, as after Enter in PowerPoint. Letters next to each other with
   one run and one look are one run; a run whose letters did not change is not touched, and in a
   changed one only what looks otherwise is written. An equation, a field and a line break stay or go
-  as a whole; typing into an equation writes the box again.
+  as a whole; typing into an equation writes the box again. A line break the model shows as a new
+  line stays a break while the lines on both sides are as they were or alike (`a word typed before
+a line break leaves it, in a paragraph with space before it`).
 
   Acceptance: `a word typed into a shape with text goes into
 its run`, `a word typed into a text with a line break and a field leaves both`, `a word made bold

@@ -200,6 +200,16 @@ describe('one small edit of a shape changes only that in the file', () => {
     expect(less).toContain(LIST.replace(para(run('Second')), ''))
   })
 
+  it('a word typed before a line break leaves it, in a paragraph with space before it', async () => {
+    const xml = TITLE.replace(
+      /<a:p>.*<\/a:p>/,
+      `<a:p><a:pPr algn="ctr"><a:spcBef><a:spcPts val="1000"/></a:spcBef></a:pPr>${run('Hello')}<a:br><a:rPr lang="de-DE"/></a:br>${run('office')}</a:p>`,
+    )
+    expect(await saved(xml, (el) => type(el, 'Hello', 'Hello you'))).toContain(
+      xml.replace('Hello', 'Hello you'),
+    )
+  })
+
   it('typing at two places of a paragraph, or into an empty one, takes the looks there', async () => {
     const slide = await saved(LIST, (el) => {
       const [first, , empty] = lines(el)

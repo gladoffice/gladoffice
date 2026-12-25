@@ -236,14 +236,18 @@ export function carryText(body: El, el: TextElement, was: TextElement, link: Lin
   const propsIn = ({ el }: Held) => children(el, 'a:rPr').map(serialize).join('')
   const opened = held.map(propsIn)
   const from = sources(before, after)
-  // such a break stays one while the lines on both sides are one paragraph's
-  let next: Look | undefined
+  // such a break stays one while the lines on both sides are one paragraph's, or as they were: a
+  // paragraph's space before is its first line's alone
+  let next: { key: string; opened: number } | undefined
   for (let j = after.length - 1; j >= 0; j--) {
     const letter = after[j]!
     const { at, fresh } = from[j]!
     if (letter.c !== '\n') continue
-    if (!fresh && held[at]!.c === '\v' && letter.own!.key === next?.key) letter.c = '\v'
-    else next = letter.own
+    const key = letter.own!.key
+    const asOpened = !fresh && key === before[at]!.own?.key
+    const both = () => asOpened && next?.opened === before.findIndex((l, i) => i > at && l.own)
+    if (!fresh && held[at]!.c === '\v' && (key === next?.key || both())) letter.c = '\v'
+    next = { key, opened: asOpened ? at : -1 }
   }
   const made: El[] = []
   let pieces: Piece[] = []
