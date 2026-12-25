@@ -326,7 +326,8 @@ it('a right-click takes what lay under the press, though the page moved before t
   under([picture], 3)
   controller.onDocMouseDown(event)
   under([], 8)
-  controller.onDocContextMenu(event)
+  // the hand moved a little before the release
+  controller.onDocContextMenu({ ...event, clientX: 31, preventDefault() {} } as typeof event)
   flushSync()
   expect(editor.state.selection.toJSON()).toEqual({ type: 'node', anchor: 12 })
   // text beside it: the caret goes where the press was

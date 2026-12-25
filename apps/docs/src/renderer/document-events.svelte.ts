@@ -150,7 +150,8 @@ export function createDocumentEvents(
   const underPointer = (view: EditorView, x: number, y: number) => {
     const press = pressed
     pressed = undefined
-    return press?.x === x && press.y === y
+    // a hand moves a little between press and release
+    return press && Math.hypot(press.x - x, press.y - y) < 4
       ? press
       : {
           picture: findFloatImageAt(x, y),
