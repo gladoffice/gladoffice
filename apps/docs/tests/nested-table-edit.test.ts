@@ -104,6 +104,96 @@ it('the comment of a paragraph taken out of a nested cell goes, one joined to an
   expect(await savedNestedCell(cell, ([a, b, c]) => [a!, b! + c!])).toContain('w:commentReference')
 })
 
+describe('a picture in a cell of a nested table', () => {
+  const picture = (id: number) =>
+    `<w:r><w:drawing><wp:inline><wp:extent cx="300000" cy="300000"/><wp:docPr id="${id}" name="P" descr="Alt${id}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="P"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId10"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="300000" cy="300000"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
+  const table = (...cells: string[]) =>
+    `<w:tbl><w:tblPr/><w:tblGrid>${cells.map(() => '<w:gridCol w:w="900"/>').join('')}</w:tblGrid><w:tr>${cells.map((cell) => `<w:tc>${cell}</w:tc>`).join('')}</w:tr></w:tbl>`
+  async function open(...cells: string[]) {
+    const bodyXml = table(table(...cells) + p('')) + p('')
+    const parsed = await parseDocx(await buildDocx({ bodyXml, withImage: true }))
+    const element = document.body.appendChild(document.createElement('div'))
+    const content = blocksToPmDoc(parsed.blocks) as never
+    const editor = new Editor({ element, extensions: editorExtensions, content })
+    const tds = () => [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-nested-table td')]
+    const pictures = () => editor.view.dom.querySelectorAll('.doc-nested-table .doc-inline-img')
+    const commit = (td: HTMLElement) => {
+      td.dispatchEvent(new Event('input', { bubbles: true }))
+      window.dispatchEvent(new Event('ai-docs-commit-tables'))
+    }
+    const save = async () => {
+      const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+      const zip = await JSZip.loadAsync(await saveDocx(parsed, plan.saveBlocks))
+      const xml = await zip.file('word/document.xml')!.async('string')
+      const media = Object.keys(zip.files).filter((file) => file.startsWith('word/media/'))
+      return { xml, media, alts: [...xml.matchAll(/descr="(\w+)"/g)].map((m) => m[1]) }
+    }
+    return { editor, tds, pictures, commit, save }
+  }
+
+  it('a picture deleted from a cell of a nested table is gone, also after typing', async () => {
+    const other = p(run('Beside') + picture(3))
+    const { editor, tds, pictures, commit, save } = await open(
+      p(run('Words') + picture(1)) + p(picture(2)),
+      other,
+    )
+    pictures()[0]!.remove()
+    commit(tds()[0]!)
+    expect(pictures()).toHaveLength(2)
+    const one = await save()
+    expect(one.alts).toEqual(['Alt2', 'Alt3'])
+    expect(one.xml).toContain(`<w:tc>${other}</w:tc>`)
+    // the second in a later step, with a word typed beside it
+    pictures()[0]!.remove()
+    tds()[0]!.firstElementChild!.textContent = 'Wordsx'
+    commit(tds()[0]!)
+    const both = await save()
+    expect(both.alts).toEqual(['Alt3'])
+    expect(both.xml).toContain('Wordsx')
+    editor.commands.undo()
+    editor.commands.undo()
+    expect(pictures()).toHaveLength(3)
+    expect((await save()).alts).toEqual(['Alt1', 'Alt2', 'Alt3'])
+    editor.destroy()
+  })
+
+  it('the file of the only picture goes with it, and typing alone keeps it', async () => {
+    const { editor, tds, pictures, commit, save } = await open(p(run('Words') + picture(1)))
+    tds()[0]!.querySelector('span')!.textContent = 'Wordsx'
+    commit(tds()[0]!)
+    expect(await save()).toMatchObject({ alts: ['Alt1'] })
+    editor.commands.undo()
+    pictures()[0]!.remove()
+    commit(tds()[0]!)
+    expect(await save()).toMatchObject({ alts: [], media: [] })
+    editor.destroy()
+  })
+
+  it('of one picture used twice in a cell, the deleted one goes and the other keeps its place and file', async () => {
+    const cell = (first: string, second: string) =>
+      p(run('One') + first + run('Two') + second + run('Three'))
+    for (const place of [0, 1]) {
+      const { editor, tds, pictures, commit, save } = await open(cell(picture(1), picture(1)))
+      pictures()[place]!.remove()
+      commit(tds()[0]!)
+      const { xml, media } = await save()
+      expect(xml).toContain(place ? cell(picture(1), '') : cell('', picture(1)))
+      expect(media).toHaveLength(1)
+      editor.commands.undo()
+      expect((await save()).xml).toContain(cell(picture(1), picture(1)))
+      editor.destroy()
+    }
+  })
+
+  it('a picture dragged to another cell of a nested table stays in the file', async () => {
+    const { editor, tds, pictures, commit, save } = await open(p(picture(1)), p(run('Beside')))
+    tds()[1]!.firstElementChild!.append(pictures()[0]!)
+    commit(tds()[0]!)
+    expect((await save()).alts).toEqual(['Alt1'])
+    editor.destroy()
+  })
+})
+
 describe('nested table editing end to end', () => {
   it('untouched round-trip is byte-identical', async () => {
     const { editor, parsed, bytes } = await openNestedDoc()

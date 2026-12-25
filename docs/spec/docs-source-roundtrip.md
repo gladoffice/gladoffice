@@ -367,6 +367,8 @@ one; an unedited paragraph costs nothing.
   - `text deleted in a cell of a nested table is gone, with its link and field`
   - `the comment of a paragraph taken out of a nested cell goes, one joined to another stays`: only
     while each text left is an original's, else it may be joined on and the comment stays
+  - `a picture deleted from a cell of a nested table is gone, also after typing`
+  - `a picture dragged to another cell of a nested table stays in the file`, where it was
 - **A header or footer line and a paragraph of a text box** are merged too. A page number keeps
   the result the file has. A box paragraph whose page number shows another number than the one
   written is written as a whole.

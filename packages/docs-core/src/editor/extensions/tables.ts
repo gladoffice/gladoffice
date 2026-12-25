@@ -28,6 +28,7 @@ import {
   revisionDisplayState,
 } from '../revision-view'
 import { cellSpacingGridSharesTwips } from '../convert'
+import { withoutPictures } from '../convert/save-patches'
 import { constrainTableWidthAtCell } from '../table-sizing'
 import { tableColumnDrag } from '../table-column-drag'
 import { cellBoxesSpec, renderTableSpec } from '../protected-render'
@@ -624,6 +625,28 @@ export const DocNestedTable = Node.create({
         return flat
       }
 
+      const picturesOf = (el: HTMLElement) =>
+        Array.from(el.querySelectorAll('img.doc-inline-img')).filter(
+          (img) => !img.closest('.doc-cell-boxes'),
+        )
+      /** the pictures of each cell as drawn */
+      const drawn = new Map<HTMLElement, Element[]>()
+      /** the cell without the pictures deleted from its `td`; none is where one was dragged */
+      const withoutDeleted = (cell: TableCell, td: HTMLElement): TableCell => {
+        const own = drawn.get(td) ?? []
+        const places = (cell.richParas ?? [])
+          .flatMap(({ runs }) => runs)
+          .flatMap(({ image }, i) => (image?.dataUrl && !image.rule ? [i] : []))
+        const gone = places.filter((_, i) => !td.contains(own[i]!))
+        const isMoved = [...drawn].some(([el, was]) => picturesOf(el).some((i) => !was.includes(i)))
+        if (!gone.length || isMoved || places.length !== own.length) return cell
+        return {
+          ...cell,
+          richParas: withoutPictures(cell.richParas, gone),
+          gonePictures: [...(cell.gonePictures ?? []), ...gone],
+        }
+      }
+
       const applyEditable = () => {
         const cells = flatCells()
         ownTds().forEach((td, i) => {
@@ -640,6 +663,8 @@ export const DocNestedTable = Node.create({
           const rendered = DOMSerializer.renderSpec(document, renderTableSpec(model, true) as never)
           dom.appendChild(rendered.dom)
         }
+        drawn.clear()
+        for (const td of ownTds()) drawn.set(td, picturesOf(td))
         applyEditable()
       }
       render()
@@ -656,9 +681,13 @@ export const DocNestedTable = Node.create({
             const td = tds[k++]
             if (!td || cell.nestedTables?.length || !dirty.has(td)) return cell
             const paras = tdParas(td)
-            if (paras.join('\n') === cell.paras.join('\n')) return cell
+            const left = withoutDeleted(cell, td)
+            if (paras.join('\n') === cell.paras.join('\n')) {
+              changed ||= left !== cell
+              return left
+            }
             changed = true
-            const next = { ...cell, paras }
+            const next = { ...left, paras }
             delete next.richParas
             return next
           }),
