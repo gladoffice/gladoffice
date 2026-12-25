@@ -20,6 +20,7 @@ import { hexColor } from '../text-color'
 import type { TableCell, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
 import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
+import { PAST_SECTION } from '../para-frame'
 import { TRACK_IGNORE } from '../revisions'
 import {
   protectedHasFormatRevision,
@@ -336,7 +337,7 @@ export const DocTable = Node.create({
         if (left) styles.push(`margin-left:${left.toFixed(1)}px`)
         if (node.attrs.tblFloatXTwips != null && tblWidth > 0) {
           styles.push(
-            `margin-right:max(0px,calc(var(--doc-content-w,100%) - ${xExpr} - ${tblWidth.toFixed(1)}px))`,
+            `margin-right:max(${PAST_SECTION},calc(100% - ${xExpr} - ${tblWidth.toFixed(1)}px))`,
           )
         }
       }
@@ -344,8 +345,12 @@ export const DocTable = Node.create({
       styles.push(`margin-left:max(calc(0px - var(--doc-margin-left,0px)),${inFlowX})`)
     } else if (node.attrs.tblAlign === 'center') {
       if (centerMargin) styles.push(centerMargin)
-      else styles.push('margin-left:auto', 'margin-right:auto')
-    } else if (node.attrs.tblAlign === 'right') styles.push('margin-left:auto')
+      else {
+        styles.push('margin-left:auto', 'margin-right:auto', `left:calc(${PAST_SECTION}/-2)`)
+        attrs.class += ' doc-table-centered'
+      }
+    } else if (node.attrs.tblAlign === 'right')
+      styles.push('margin-left:auto', `margin-right:${PAST_SECTION}`)
     else if (rtlStart) {
       styles.push(...rtlStartMarginCss(widthExpr, Number(node.attrs.indentTwips ?? 0) / 15))
     } else if (node.attrs.indentTwips) {
