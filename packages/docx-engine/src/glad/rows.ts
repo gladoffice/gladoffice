@@ -73,7 +73,10 @@ function controlsOver(parent: string, tag: 'tr' | 'tc'): Around[] {
   const open: Around[] = []
   let [count, depth] = [0, 0]
   // properties hold no row and no cell, so each opening goes to its own content
-  const tags = new RegExp(`<w:sdt(?=[\\s>])[^]*?<w:sdtContent>|</w:sdt>|<(/?)w:${tag}(?=[\\s>])`, 'g')
+  const tags = new RegExp(
+    `<w:sdt(?=[\\s>])[^]*?<w:sdtContent>|</w:sdt>|<(/?)w:${tag}(?=[\\s>])`,
+    'g',
+  )
   for (const [xml, close] of parent.matchAll(tags)) {
     if (close !== undefined) {
       depth += close ? -1 : 1
