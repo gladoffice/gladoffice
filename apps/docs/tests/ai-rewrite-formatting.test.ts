@@ -253,6 +253,17 @@ describe('replace_blocks keeps the replaced blocks formatting (issue #175)', () 
     expect(textStyle(quote)).toMatchObject({ ...BODY_STYLE, color: '666666' })
   })
 
+  it('a rewritten paragraph of a code style keeps the look of its style', async () => {
+    const { editor } = await createEditor([para('x = 1', { styleId: 'HTMLPreformatted' }, {}, 0)])
+    await replaceBlocks(editor, 0, 0, '<pre>x = 2</pre>')
+    const [pre] = blocks(editor)
+    expect(pre.attrs).toMatchObject({
+      styleId: 'HTMLPreformatted',
+      shadingFill: null,
+      borders: null,
+    })
+  })
+
   it('the run style comes from the run with the most text, not the first run', async () => {
     const { editor } = await createEditor([
       {
@@ -281,11 +292,14 @@ describe('replace_blocks keeps the replaced blocks formatting (issue #175)', () 
   })
 
   it('a tracked rewrite gives the inserted (ins) blocks the same inheritance', async () => {
-    const { editor } = await createEditor([para('Tracked original.', BODY_ATTRS, BODY_STYLE, 4)])
+    const { editor } = await createEditor([
+      para('Tracked original.', BODY_ATTRS, BODY_STYLE, 4),
+      para('Next.', BODY_ATTRS, BODY_STYLE, 5),
+    ])
     await replaceBlocks(editor, 0, 0, '<p>Tracked rewrite.</p>', TRACK)
     const all = blocks(editor)
-    expect(all).toHaveLength(2)
-    const [old, fresh] = all
+    expect(all).toHaveLength(3)
+    const [fresh, old] = all
     expect(old.content?.[0].marks?.some((m) => m.type === 'del')).toBe(true)
     expect(fresh.content?.[0].marks?.some((m) => m.type === 'ins')).toBe(true)
     // the struck-through original stays in the document and keeps its anchor

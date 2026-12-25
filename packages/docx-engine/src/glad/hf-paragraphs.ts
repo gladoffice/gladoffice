@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // The paragraphs of a header or footer part between its model and its bytes
 // (docs/spec/docs-source-roundtrip.md, Save fidelity).
-import { splitXmlChildren } from '../generate'
-import { hfContentFromXml } from '../parse'
-import type { HfParagraph, Run } from '../types'
-import { attrsOf, serializeXNode, xmlParser, type XNode } from '../xml-utils'
+import { inlineRunsXml, mergePPrFormat, splitXmlChildren } from '../generate'
+import { rawPPrOf } from '../parse-props'
+import {
+  PAGE_MARK,
+  SECTION_PAGES_MARK,
+  TOTAL_PAGES_MARK,
+  type HfParagraph,
+  type Run,
+} from '../types'
+import { attrsOf, type XNode } from '../xml-utils'
 import type { InlineSdt } from './model'
+import { editedParagraph, isReadAs } from './paragraph-merge'
 import { RUN_PICTURES } from './picture-runs'
 import { firstElement } from './values'
 
@@ -75,109 +82,95 @@ export function lockHfParagraphs(partXml: string, paras: HfParagraph[]): HfParag
   return paras
 }
 
-/** stands for hidden child n while the paragraph is read again: private-use, as PAGE_MARK */
-const SLOT = /\uE00E(\d+)\uE00F/
-
-const textOf = (runs: readonly Run[]) => runs.map((r) => r.text).join('')
-
-/** the run children `model` does not show (RUN_PICTURES, also an emoji's), each with its place in the text; `text` is the rest */
-function hiddenOf(pXml: string, model: HfParagraph) {
-  const shown = [...model.runs, ...(model.anchors ?? [])].flatMap((r) => r.image?.xml || [])
-  const isShown = (xml: string) => {
-    if (!shown.length) return false
-    const own = (xmlParser.parse(xml) as XNode[]).map(serializeXNode).join('')
-    return shown.some((picture) => own.includes(picture))
-  }
-  const xmls: string[] = []
-  let marked = ''
-  let rest = pXml
-  for (let run = firstElement(rest, 'w:r'); run; run = firstElement(rest, 'w:r')) {
-    const at = rest.indexOf(run)
-    let out = run
-    for (const child of splitXmlChildren(run.replace(/^<[^>]*>|<\/w:r>$/g, '')))
-      if (RUN_PICTURES.has(child.name) && !isShown(child.xml))
-        out = out.replace(child.xml, () => `<w:t>\uE00E${xmls.push(child.xml) - 1}\uE00F</w:t>`)
-    marked += rest.slice(0, at) + out
-    rest = rest.slice(at + run.length)
-  }
-  if (!xmls.length) return null
-  const part = `<w:hdr>${marked}${rest}</w:hdr>`
-  const read = hfContentFromXml(part, 'header', null, new Map()).paras[0]?.runs ?? []
-  const places: { at: number; run: Run }[] = []
-  let text = ''
-  for (const run of read)
-    run.text.split(SLOT).forEach((part, i) => {
-      if (i % 2 === 0) text += part
-      else {
-        const image = { dataUrl: '', xml: xmls[Number(part)]! }
-        places.push({ at: text.length, run: { ...run, text: '', image } })
-      }
-    })
-  return { places, text, complete: places.length === xmls.length }
-}
+/** whether `xml` holds a picture, a shape or an object */
+export const holdsPicture = (xml: string) => PICTURE.test(xml)
+const PICTURE = new RegExp(`<(?:${[...RUN_PICTURES].join('|')})[\\s/>]`)
 
 /**
  * Whether an edit of the line can write its paragraph without losing or doubling content: not
- * part of a field over several paragraphs, nor one with a drawing outside a run or in a field.
+ * part of a field over several paragraphs, nor one with a picture in a field or with a picture
+ * whose text the line does not have piece by piece.
  */
 function canRewriteHfPara(pXml: string, model: HfParagraph): boolean {
   let depth = 0
   for (const piece of pXml.split(/(?=w:fldCharType="(?:begin|end)")/)) {
     if (piece.startsWith('w:fldCharType="')) depth += piece.includes('="begin"') ? 1 : -1
-    if (depth < 0 || (depth > 0 && /<w:(?:drawing|pict|object)\b/.test(piece))) return false
+    if (depth < 0 || (depth > 0 && holdsPicture(piece))) return false
   }
   if (depth) return false
-  const children = splitXmlChildren(pXml.replace(/^<[^>]*>|<\/w:p>$/g, ''))
-  if (children.some((c) => RUN_PICTURES.has(c.name))) return false
-  const hidden = hiddenOf(pXml, model)
-  return !hidden || (hidden.complete && hidden.text === textOf(model.runs))
+  return !holdsPicture(pXml) || isReadAs(pXml, lineWriter(pXml, model, model, {})(model))
 }
 
-/** keys of a paragraph read alone count anew: never the ones of the part */
-const withOwnKeys = (sdt: InlineSdt): InlineSdt => ({
-  ...sdt,
-  key: -1 - sdt.key,
-  text: '',
-  ...(sdt.parent ? { parent: withOwnKeys(sdt.parent) } : {}),
-})
-
-/** where a place in the old text is in the new one: before or after what was typed */
-function movedOffset(at: number, before: string, after: string): number {
-  if (at === 0) return 0
-  let same = 0
-  while (same < before.length && before[same] === after[same]) same++
-  const moved =
-    at < before.length && at <= same ? at : Math.max(same, after.length - (before.length - at))
-  // never between the halves of an emoji
-  return /[\uDC00-\uDFFF]/.test(after[moved] ?? '') ? moved - 1 : moved
+/** the runs with every page mark (and, for `typed`, the first '#') a field in that run's format */
+function withPageFields(runs: Run[], results: Results, typed: () => boolean): Run[] {
+  return runs.flatMap((run) =>
+    run.text
+      .split(new RegExp(`([${PAGE_MARK}${TOTAL_PAGES_MARK}${SECTION_PAGES_MARK}#])`))
+      .reduce<Run[]>((out, piece) => {
+        const instr =
+          piece === TOTAL_PAGES_MARK
+            ? 'NUMPAGES'
+            : piece === SECTION_PAGES_MARK
+              ? 'SECTIONPAGES'
+              : piece === PAGE_MARK || (piece === '#' && typed())
+                ? 'PAGE'
+                : null
+        if (instr) out.push({ ...run, text: results[instr] ?? '', instrField: instr })
+        else if (piece) {
+          const last = out.at(-1)
+          if (last && last.instrField === run.instrField && last.text !== '')
+            out[out.length - 1] = { ...last, text: last.text + piece }
+          else out.push({ ...run, text: piece })
+        } else if (run.text === '') out.push(run)
+        return out
+      }, []),
+  )
 }
 
-/** `runs` with `extra` after `at` characters; a field's result is not cut in two */
-function withRunAt(runs: readonly Run[], at: number, extra: Run): Run[] {
-  let i = 0
-  while (i < runs.length && at > 0 && at >= runs[i]!.text.length) at -= runs[i++]!.text.length
-  const run = runs[i]
-  if (!run || at === 0) return [...runs.slice(0, i), extra, ...runs.slice(i)]
-  if (run.instrField !== undefined || run.refField || run.fldSimple || run.fldCodeXml)
-    return [...runs.slice(0, i + 1), extra, ...runs.slice(i + 1)]
-  const [head, tail] = [run.text.slice(0, at), run.text.slice(at)].map((text) => ({ ...run, text }))
-  return [...runs.slice(0, i), head!, extra, tail!, ...runs.slice(i + 1)]
+/** what the page fields show, by field */
+export type Results = Readonly<Record<string, string>>
+
+/** a line's runs as XML */
+export const lineRunsXml = (line: HfParagraph, results: Results, typed = () => false) =>
+  inlineRunsXml([
+    ...(line.anchors ?? []),
+    ...withPageFields(withoutStaleBindings(line.runs), results, typed),
+  ])
+
+const PAGE_FIELD =
+  /(?:w:instr="|<w:instrText\b[^>]*>)\s*(PAGE|NUMPAGES|SECTIONPAGES)\b([^]*?)(?:<w:fldChar\b[^>]*"end"|<\/w:fldSimple>)/gi
+
+/** writes `line`, or the `model` it was opened as, with the properties of its paragraph `pXml` */
+function lineWriter(pXml: string, model: HfParagraph, line: HfParagraph, results: Results) {
+  const raw = rawPPrOf(pXml) ?? '<w:pPr/>'
+  // a number the file has stays until Word counts again
+  const own = [...pXml.matchAll(PAGE_FIELD)].map(([, name, rest]): [string, string] => [
+    name!.toUpperCase(),
+    [...rest!.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)/g)].map((t) => t[1]).join(''),
+  ])
+  const shown = { ...results, ...Object.fromEntries(own.reverse()) }
+  // the writer puts anchored pictures first: unchanged ones stay where the file has them
+  const same = JSON.stringify(line.anchors) === JSON.stringify(model.anchors)
+  return (para: HfParagraph, typed?: () => boolean) =>
+    `<w:p>${mergePPrFormat(raw, para, model)}${lineRunsXml(same ? { ...para, anchors: undefined } : para, shown, typed)}</w:p>`
 }
 
-/** `runs`, the new text of the paragraph `pXml` read as `model`, with what the model hides */
-export function withHiddenRuns(runs: Run[], pXml: string, model: HfParagraph): Run[] {
-  const hidden = hiddenOf(pXml, model)
-  // from the last one, so that two at one place keep their order
-  return (hidden?.places ?? []).reduceRight((out, { at, run }) => {
-    // a control shared with text is the text's
-    const sdt =
-      run.sdt && (runs.find((r) => r.sdt?.pr === run.sdt!.pr)?.sdt ?? withOwnKeys(run.sdt))
-    return withRunAt(out, movedOffset(at, hidden!.text, textOf(runs)), { ...run, sdt })
-  }, runs)
+/** the paragraph `pXml`, opened as `model`, with the edits of `line` (docs-source-roundtrip.md, An edited paragraph) */
+export function editedLine(
+  pXml: string,
+  model: HfParagraph,
+  line: HfParagraph,
+  results: Results,
+  typed?: () => boolean,
+): string {
+  const write = lineWriter(pXml, model, line, results)
+  return editedParagraph(pXml, write(model), write(line, typed))
 }
+
+const textOf = (runs: readonly Run[]) => runs.map((r) => r.text).join('')
 
 /** a line's `runs`, each content control in them unbound once its text is not the one it was read with */
-export function withoutStaleBindings(runs: Run[]): Run[] {
+function withoutStaleBindings(runs: Run[]): Run[] {
   const unbind = (sdt: InlineSdt): InlineSdt => {
     const within = runs.map((run) => {
       let at = run.sdt

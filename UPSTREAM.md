@@ -15,18 +15,18 @@ The commit above is the clone. The engine packages have moved on since; each has
 | ------------ | --------------- | ------------- |
 | zip-gate     | `6f20ab6380`    | 6             |
 | font-metrics | `6f20ab6380`    | 14            |
-| html2docx    | `6f20ab6380`    | 229           |
+| html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 122           |
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
-| pptx-render  | `6f20ab6380`    | 26            |
+| pptx-render  | `6f20ab6380`    | 27            |
 | xlsx-gateway | `6f20ab6380`    | 6431          |
-| docx-engine  | `6f20ab6380`    | 3068          |
+| docx-engine  | `6f20ab6380`    | 3317          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
-included. `bun run check:upstream` fails when an engine has more than its number, or when a
-changed file is not listed below. `open`: the engine is not split yet, so it is only reported.
+included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
+a changed file is not listed below: fewer lines can be a call of ours that an update took away. `open`: the engine is not split yet, so it is only reported.
 
 ## Where a change of ours goes
 
@@ -54,31 +54,52 @@ commit in the table above again (`init` if the engine has no vendor commit left)
 
 ## Update an engine
 
-In a worktree of its own, with nothing uncommitted. One engine at a time, in the order of the
-table; pptx-engine, pptx-ops and pptx-render belong together.
+In a worktree of its own, with nothing uncommitted, after `bun install` and `bun run assets:fetch`
+(the type checks and tests need both). `packages/xlsx-wasm/generated` is built
+(`packages/xlsx-wasm/README.md`) or copied from another worktree.
 
 ```bash
 git remote add upstream https://github.com/genspark-ai/genoffice   # once in a new clone
 git fetch upstream
-git log --oneline <commit in the table>..upstream/main -- packages/<engine>   # what is new
-node tools/upstream.mjs update <engine> <new upstream commit>
+git log -1 --format=%h upstream/main                               # <new>: the same for every engine
+git log --oneline <commit in the table>..<new> -- packages/<engine>   # what is new
+node tools/upstream.mjs update <engine> <new>
 ```
 
-The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
-again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the conflict places. Then:
+One engine at a time, in the order of the table. pptx-engine, pptx-ops and pptx-render belong
+together, and come before docx-engine, which imports pptx-engine.
 
-1. Resolve them: read why each side changed the line, and use the order above.
+The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
+again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the
+conflict places. `git merge --abort` gives it up. Then:
+
+1. Resolve them: read why each side changed the line, and use the order above. "Deleted by us"
+   (`DU` in `git status --short`) is a file we left out: read upstream's change for what our
+   replacement needs too, then `git rm` it.
 2. `bun install --lockfile-only` if a `package.json` changed; check a new dependency's licence and
    add it to NOTICE.md.
-3. `bun run --filter @gladoffice/<engine> typecheck`, the same for the packages and apps that
-   import it, and their tests.
+3. `git add` the files and `git commit` (the message is ready). The checks below compare with the
+   history, so they report false problems before it.
+4. `node tools/upstream.mjs lost <engine> HEAD~1` lists the lines of ours that are gone. Each needs a
+   reason: upstream has it now, or it stands there in another form.
+5. `bunx oxlint packages/<engine>` names an import or a function that nothing uses any more: one of
+   ours, or a function of upstream's that held a call of ours, which then belongs in its successor.
+   `bun run check:upstream` names an export of `src/glad/` that no source uses.
+6. `bun run --filter @gladoffice/<engine> typecheck`, and the same for what imports it, also where
+   nothing conflicted: a name of upstream's that our files call or stand in for may have changed.
+
+   ```bash
+   grep -rlE "@gladoffice/<engine>['/]" packages apps --include=*.ts --include=*.svelte \
+     --exclude-dir=node_modules | cut -d/ -f1,2 | sort -u
+   ```
+
+7. The engine's tests that changed, its `tests/glad/`, every test its list below names, and the
+   tests of what imports it. Only they find a call of ours whose place in upstream's code no longer
+   does the work. The browser tests of html2docx need a short `TMPDIR` (Chrome's socket path has a limit).
    A kind that is renamed or new (a transition, an effect, a chart) is often no type error in
    them: import real files with the old and the new engine and compare the result.
-4. Set the engine's commit and changed lines in the table, and correct its list below.
-   `bun run check:upstream` prints the number.
-5. `bun run check:licence-headers`, then `git commit` (the merge message is ready).
-
-To give up: `git merge --abort`.
+8. Set the engine's commit and changed lines in the table, and correct its list below.
+   `bun run check:upstream` prints the number. `bun run check:licence-headers`, then commit.
 
 ## Our changes
 
@@ -203,6 +224,8 @@ The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's c
 - `src/build-chart.ts`: `dashArray` is exported, a label's own separator, no more x labels of a
   scatter chart than fit, and room for a line's legend key beside the plot. Test: `tests/glad/chart.test.ts`.
 - `src/build-slide.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
+- `src/image-dpi.ts`: without the `Buffer` import, as it asks for the global itself: Docs opens
+  without that package. Test: `tests/image-dpi.test.ts`, `tools/tests/check-web-build-lazy.test.mjs`.
 - `src/preset-geometry.ts`: the rounded callout as one outline. Test: `tests/glad/callout.test.ts`.
 - `src/render-tree.ts`: a marker's symbol, and the line and marker of a legend key. Test:
   `tests/glad/chart.test.ts`.
@@ -321,7 +344,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/sections.test.ts`), the link around an equation, note mark or field, and the grid space
   after a short row, what an export leaves out of a note, and a note marked in a field's result
   (`tests/notes.test.ts`, `apps/docs/tests/citation-fields.test.ts`). In its lines: a picture deleted
-  with the words beside it (`tests/block-revision-xml.test.ts`); a field's end without its begin is a mark
+  with the words beside it (`tests/block-revision-xml.test.ts`); text after a picture in its run read
+  after it (`tests/hf-paragraphs.test.ts`); a field's end without its begin is a mark
   where it stands, and a result only part of which is a tracked change keeps the revision of each run
   (`apps/docs/tests/field-guard.test.ts`); a form field in a header
   (`apps/docs/tests/field-comment-roundtrip.test.ts`); a field without a result is a run without text that holds the
@@ -333,17 +357,21 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/colour-attributes.test.ts`).
 - `src/patch.ts`: calls into `src/glad/` for edited paragraphs, pictures, ids, header parts, notes and
   comments (`tests/para-id.test.ts`, `tests/hf-unlink-copy.test.ts`, `tests/notes.test.ts`,
-  `tests/comments.test.ts`, `tests/svg-image.test.ts`). In its lines: a relationship id written `r:id`,
+  `tests/comments.test.ts`, `tests/svg-image.test.ts`), and for a copied chart with data of its own
+  (`packages/docs-core/tests/chart-copy.test.ts`). In its lines: a relationship id written `r:id`,
   a section without a page size, a header reference written as an element pair
   (`tests/watermark-spec.test.ts`, `tests/hf-reference-quote-forms.test.ts`).
+- `src/parse.ts`, `src/patch.ts`: one call each into `src/glad/comment-times.ts`, for the true time of
+  a comment; a new comment with one brings `commentsExtended.xml` too. Test: `tests/glad/comment-times.test.ts`.
 - `src/generate.ts`: calls into `src/glad/` for runs with markup around them, cells, kept rows, box
   content, a turned picture's room and paragraph settings from a clipboard
   (`tests/ppr-attribute-escaping.test.ts`, `tests/tracked-properties.test.ts`). In its lines: `w:jc` put
   in schema order, comments and white space in tags (`tests/image-edit.test.ts`,
   `tests/hostile-input.test.ts`), a list's second and third level
-  (`tests/numbering-defs.test.ts`), `w:em` escaped, `w:bidiVisual` of a copied table
-  (`apps/docs/tests/own-copy-paste.test.ts`),
-  a `w:hAnsi` that stands alone kept (`apps/docs/tests/inline-kept.test.ts`), one range around moved text that was changed since.
+  (`tests/numbering-defs.test.ts`), `w:em` escaped, `w:bidiVisual` of a new or copied table
+  (`apps/docs/tests/table-trailing-paragraph.test.ts`, `apps/docs/tests/own-copy-paste.test.ts`),
+  a `w:hAnsi` that stands alone kept (`apps/docs/tests/inline-kept.test.ts`), the direction of a
+  paragraph in a cell (`apps/docs/tests/control-cell.test.ts`), one range around moved text that was changed since.
 - `src/section.ts`: a section's tracked older copy is neither read nor changed; A4 is the page of a
   section without one. Test: `tests/sections.test.ts`.
 - `src/parse-sdt.ts`: a control nested in a control, and tracked tables in one. Test: `tests/sdt.test.ts`.
@@ -351,9 +379,11 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   line breaks in attributes, a colour that is no colour. Tests: `tests/entity-decoding.test.ts`,
   `tests/xml-attr-escape.test.ts`, `tests/colour-attributes.test.ts`.
 - `src/blank.ts`, `src/doc-properties.ts`: three styles of our gallery, any page size, settings always
-  written, our name as the application. Test: `tests/blank-template.test.ts`.
+  written, our name as the application, headings bold in right-to-left text too. Test:
+  `tests/blank-template.test.ts`.
 - `src/chart.ts`: colours of the chart area and title, labels off, a workbook that inflates past the
-  limits. Tests: `tests/chart-insert.test.ts`, `tests/chart-workbook-bomb.test.ts`.
+  limits, a chart of the 2014 extension marked as shown only. Tests: `tests/chart-insert.test.ts`,
+  `tests/chart-workbook-bomb.test.ts`, `apps/docs/tests/ai-chart-tools.test.ts`.
 - `src/parse-block-passes.ts`: the order of a drawing at the base. Test: `tests/drawing-shapes-fidelity.test.ts`.
 - `src/parse-drawing-geometry.ts`, `src/parse-vml.ts`, `src/watermark.ts`: line strokes, and WordArt
   as painted. Tests: `tests/drawing-shapes-fidelity.test.ts`, `tests/watermark-paint.test.ts`.
@@ -370,13 +400,15 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/style-upsert.ts`: shading and gallery order of a style. Test: `tests/built-in-style-upsert.test.ts`.
 - `src/text-patch.ts`: a changed number of paragraphs. Test: `tests/text-patch.test.ts`.
 - `src/metafile.ts`, `src/tiff.ts`: limits before the decoders. Test: `tests/tiff-dims.test.ts`.
-- `src/notes.ts`: the indent of a note, and a field without a result at its start. Test: `tests/note-styles.test.ts`.
+- `src/notes.ts`: the indent of a note, a field without a result at its start, and right-to-left text
+  marked as such. Tests: `tests/note-styles.test.ts`, `tests/run-sides.test.ts`.
 - `src/list-markers.ts`: Arabic letters as numbers. Test: `tests/numbering-defs.test.ts`.
 - `src/compare.ts`: a field without a result taken from the other document leaves nothing.
 - `src/resource-cleanup.ts`: its readers of relationships exported for `src/glad/unreachable.ts`, which
   takes out what a save left without a reference (one call in `src/patch.ts`). Tests: `tests/replace-image-vml.test.ts`, `tests/glad/unreachable.test.ts`.
 - `src/run-picture.ts`: turned and resized in one step. Test: `tests/image-edit.test.ts`.
-- `src/revision-xml.ts`: a table that loses its last row goes.
+- `src/revision-xml.ts`: a table that loses its last row goes; a rejected property change writes the old
+  properties in front of a marker that stays, and the marker once. Test: `tests/glad/upstream-corrections.test.ts`.
 - `src/media-reduce.ts`: the pictures of a plan have a fixed order (`check:locale-calls`).
 - `src/blank.ts`, `src/chart.ts`: JSZip loads with the first zip they write or patch, and
   `src/index.ts`: the small helpers Docs' first open calls come from `src/glad/page-helpers.ts`
@@ -386,6 +418,10 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `tests/compare-leftovers.test.ts`, `tests/compare-merged-columns.test.ts`,
   `tests/compare.test.ts`: a changed table is its old rows deleted and its new rows inserted, as
   Word writes it, not one wrapper around the table (docs/spec/docs-source-roundtrip.md).
+- `tests/out-of-body-revisions.test.ts`: a header line beside an edit keeps the file's own bytes.
+- `tests/protected-text-edit.test.ts`: the text of a caption is compared, not dealt out by length
+  (`src/glad/field-text.ts`), so a letter that stays keeps its run.
+  Test: `apps/docs/tests/field-paragraph-text.test.ts`.
 - `tests/blank-template.test.ts`, `tests/bugfix-regressions.test.ts`,
   `tests/built-in-doc-defaults.test.ts`, `tests/caption-number-format.test.ts`,
   `tests/chart-insert.test.ts`, `tests/comments.test.ts`,

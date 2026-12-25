@@ -191,6 +191,18 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply findReplace takes whole words and regular expressions`.
 
+- Numbered headings (2026-12-24). A heading that has its number from its style is a list item
+  in the editor's document (`docListItem`), as Word numbers it like one. Whoever asks whether a
+  block is a heading, and of which level, asks `headingLevelOf` (`editor/headings.ts`), which
+  knows the styles; no other code compares node types for it. So such a block is a heading in
+  the assistant's reads (`<h2>`, without its number, which comes from the style), in targets
+  (`nodeType: 'docHeading'` and `headingLevel` match it, `docListItem` does not; `withBlockIndexes`
+  resolves both), in `insertToc`, in `docs read` (`type: "heading"` with `level`, and `list`
+  besides) and in `docs check`. List ops leave it alone, as every heading, and a rewrite of the
+  block keeps its node, style and number. On the page it has `role="heading"` and `aria-level`,
+  by which the PDF finds its bookmarks.
+  Acceptance: `apps/docs/tests/numbered-headings.test.ts` and
+  `packages/cli/tests/docx-numbered-headings.test.ts`.
 - Lists (apply_ops, 2026-12-01; see List numbering below). Levels are 0-based (0 = the
   top level), as `docs read` shows `list.level`:
   - `setListLevel {target, level}`: Home › Change List Level and Tab / Shift+Tab on list
@@ -206,8 +218,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
     numbering (1, 1.1, 1.1.1), as Word's Define New Multilevel List with "Link level to
     style": level n of the new definition is linked to the style of heading level n + 1
     (`w:lvl/w:pStyle`, for the given levels only) and that style gets the list
-    (`w:numPr`, through `defineStyle`'s store), so every heading in that style is numbered,
-    later ones too. A definition a style links to is saved even when no list item uses it.
+    (`w:numPr`, through `defineStyle`'s store) and its outline level (`w:outlineLvl` n for
+    level n + 1), so every heading in that style is numbered, later ones too. A definition a
+    style links to is saved even when no list item uses it.
     There is one such list per set of heading styles: when a list is already linked to the
     Heading 1 style (the file's own heading numbering, or an earlier `defineList headings`),
     its levels are rewritten instead of a second list being made: all nine, the ones not
@@ -627,6 +640,9 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   measured on the document before and after, not kept as a list of ops:
   `an edit Track Changes cannot record says so`. When one call holds several ops, the
   answer names the ops concerned: `in one call, only the ops Track Changes cannot record are named`.
+- A tracked rewrite, insertion or replacement is a plain edit under Track Changes with the agent's
+  name, so it looks and settles as the same edit of a user (docs-word-fidelity.md, 10):
+  `that writes in an empty paragraph leaves nothing after Reject All`.
 - A tracked rewrite of a table (or another block marked as a whole) strikes the old block and
   adds the new one without the comments and tracked changes of the old, which stay with it; a
   block the same author's pending insertion added is replaced, not struck. A paragraph that
@@ -777,7 +793,8 @@ the same code.
   (`a page number taken out of the footer text is gone after the save`, CLI).
 - **Sections** (2026-12-09, second step). `set_header_footer` takes `section` (0-based,
   as `set_page_setup`); without it a header goes to the first section and a footer to the
-  last, as before. An edit on a linked section writes the part it shows, as Word does.
+  last, as before. An edit on a linked section writes the part it shows, as Word does; when no
+  section before it has one, the first section's.
   `linkToPrevious` (sections after the first) switches Word's Link to Previous: on drops
   the section's own part, off copies the inherited one into an own part; `text` is then
   optional. Unlinking, from the agent or the app's Link to Previous button, copies the
@@ -982,7 +999,12 @@ op catalogue, reference and library tools) loads with the mount's first agent ca
 press or queue send, through `lazyAgentSurface` ([agent-editors.md](agent-editors.md),
 Lifecycle). Docs' first open carries only the mount: its launch, queue (Locate included)
 and track ports; the op registry, validators and runners stay in it, since the paragraph
-controls run their edits through them (`runUiOps`). The surface is a chunk of its own, about
+controls run their edits through them (`runUiOps`). Of the writer it holds the state its card
+shows and Stop, Keep and Discard; the protocol (the context, the HTML reader and writer) and the
+live draft (`renderer/ai/document-writing.ts`) come with the surface that runs the call, about
+17 KB Brotli out of the first open since 2026-12-24 (`Docs fails the build when its navigation
+pane, text-file, chart, shape-gallery or Ask AI parts enter the opening`,
+`tools/tests/check-web-build-lazy.test.mjs`). The surface is a chunk of its own, about
 18 KB Brotli, like the other editors' surfaces, with the small shared attachment and
 library-search helpers it imports. Execution passes its call options (progress) through.
 Nothing needs following before the load: a run, a captured selection or a queued batch

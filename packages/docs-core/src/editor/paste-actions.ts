@@ -85,7 +85,8 @@ function htmlText(html: string): string {
 function insertBlobImage(editor: Editor, blob: Blob, canApply: () => boolean): void {
   void blobToDataUrl(blob).then(
     (dataUrl) => {
-      if (canApply()) void insertImageFromDataUrl(editor, dataUrl, 'Image (pasted)', canApply)
+      if (canApply())
+        void insertImageFromDataUrl(editor, dataUrl, 'Image (pasted)', canApply, { over: true })
     },
     () => {},
   )

@@ -17,6 +17,7 @@ import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/a
 import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
 import { type AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
 import { paraIdLookup, type ParaIdLookup } from '@gladoffice/docs-core/ai/block-ids'
+import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import type { englishDesignPresets } from '@gladoffice/docs-core/editor/theme-presets'
 import type { AiInfoAccess } from '@gladoffice/docs-core/ai/info-tool'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
@@ -278,6 +279,7 @@ function accesses(
     extras: {
       // apply_ops { id } targets: the opened file's paragraph ids (agent-editors.md, Docs block ids)
       paraIdOf: (docxIndex) => paraIdsOf(file.doc?.parsed.blocks)(docxIndex),
+      placesLeft: () => (file.doc ? placesLeft(editor.state.doc, file.doc.parsed) : []),
       // pending list numbering, carried by the run's store step (docs-shared-agent.md, List numbering)
       lists: {
         parsed: () => file.doc?.parsed.numbering,
@@ -474,7 +476,7 @@ function accesses(
         let pos = 0
         for (let i = 0; i <= afterBlockIndex && i < doc.childCount; i++)
           pos += doc.child(i).nodeSize
-        editor.commands.insertContentAt(pos, {
+        const content = {
           type: 'docProtected',
           attrs: {
             blockType: 'passthrough',
@@ -482,7 +484,8 @@ function accesses(
             previewText: '',
             genXml: `<w:p><w:pPr>${xml}</w:pPr></w:p>`,
           },
-        })
+        }
+        editor.commands.insertContentAt(pos, content, { updateSelection: false })
         let last: number | null = null
         for (let i = Math.min(afterBlockIndex, doc.childCount - 1); i >= 0; i--)
           if (typeof doc.child(i).attrs.docxIndex === 'number') {

@@ -1812,6 +1812,8 @@ export interface ChartDisplay {
   /** a chart of the 2014 extension (cx:): the shape it is drawn as. `kind` stays the nearest
    *  classic kind, which the legend and the plot margins go by */
   layout?: ChartexLayout
+  /** read from a part of that extension, which the save cannot write new data into */
+  displayOnly?: true
   /** bar charts: c:barDir="bar" (horizontal bars); default is column direction */
   horizontal?: boolean
   /** c:grouping: series stack per category (percentStacked normalizes each category to 100%) */
@@ -3302,6 +3304,8 @@ export interface ThemeColors {
 
 export interface ParsedDoc {
   blocks: Block[]
+  /** the tracked changes the editor does not show, by place (glad/changes-outside.ts) */
+  changesOutsideBody?: Record<string, number>
   /** Zotero document preferences stored in Word custom properties */
   zoteroDocumentData: string
   /** the Customizations part (keyboard assignments the document carries), as written */

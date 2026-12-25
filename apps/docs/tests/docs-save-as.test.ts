@@ -437,7 +437,7 @@ it('Save As Markdown and Web Page keep captions, text boxes, whole cells and the
   expect(markdown).toContain('```\ncode()[^3]\n```')
   expect(markdown).toMatch(/\| A +\| B1 B2 +\|/)
   expect(markdown).toMatch(
-    /\n\n\[\^1\]: Two\n {4}\\<lines>\n\[\^2\]: \\\*See\\\* a_b_c\n\[\^3\]: Code\n\[\^i\]: End\n$/,
+    /\n\n\[\^1\]: Two\n\n {4}\\<lines>\n\[\^2\]: \\\*See\\\* a_b_c\n\[\^3\]: Code\n\[\^i\]: End\n$/,
   )
 
   const page = new DOMParser().parseFromString(await saved('html'), 'text/html')

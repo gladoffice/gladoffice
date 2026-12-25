@@ -421,17 +421,17 @@ Audit D6 (2026-11-18): Word writes a PDF's bookmarks from the headings; so does 
 (owner decision, 2026-11-19); no feature switch (it adds a
 small module to the PDF export, which loads only when the user exports).
 
-- Every heading 1 to 6 the PDF's pages show (a heading block, `h1`–`h6` directly in a page's
-  text) becomes a bookmark in the PDF's outline, titled with its text (spaces collapsed;
+- Every heading 1 to 6 the PDF's pages show (a heading block directly in a page's text:
+  `h1`–`h6`, or one numbered through its style, which is drawn as a list item with the
+  heading's `aria-level`) becomes a bookmark in the PDF's outline, titled with its number, as
+  in Word, and its text (spaces collapsed;
   an empty heading is left out) and pointing at the top of the heading on the page where
   it starts (`/XYZ` at its top, the zoom kept). Bookmarks nest by level: a heading holds
   the deeper ones after it, a skipped level nests one deep (a heading 4 under a heading 2
   is its child). Every level starts open, and the PDF opens with the bookmarks shown
   (`/PageMode /UseOutlines`). A document without headings gets no outline.
 - Headings come from the laid-out sheets, so the bookmarks follow the pages exactly as
-  exported. Headings inside tables, text boxes, headers and footers, and paragraphs that
-  are headings only through a numbered heading style (`docListItem`, which the navigation
-  pane lists), are not bookmarked (not seen in the sheets as headings; a later round).
+  exported. Headings inside tables, text boxes, headers and footers are not bookmarked.
 - **On by default.** File › Export PDF and the preview's Export PDF always write them. The
   option lives where the PDF export's options already are: the `pdf` group of
   `@gladoffice/platform/export-settings` (`bookmarks`, start on), which `exportAs('pdf',

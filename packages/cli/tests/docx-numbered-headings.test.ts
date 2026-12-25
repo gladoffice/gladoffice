@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: Apache-2.0
+// Headings numbered through their styles, as `docs read`, `docs check` and `convert` tell of them
+// (docs/spec/docs-shared-agent.md, Numbered headings; docs/spec/docs-export-lifecycle.md).
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { expect, it } from 'vitest'
+import { run, tempDir } from './helpers'
+
+const LEVELS = [
+  { format: 'decimal', text: '%1' },
+  { format: 'decimal', text: '%1.%2' },
+]
+
+it('numbered headings are headings, with their numbers in the exports', async () => {
+  const dir = tempDir()
+  const file = (name: string) => join(dir, name)
+  writeFileSync(file('in.md'), '# One\n\nText\n\n## Part\n\n# Two\n\n1. First\n2. Second\n')
+  const doc = file('doc.docx')
+  expect((await run(['convert', file('in.md'), '--to', 'docx', '--out', doc])).code).toBe(0)
+  const ops = [
+    { op: 'defineList', headings: true, levels: LEVELS },
+    { op: 'insertToc', afterBlockIndex: -1 },
+  ]
+  writeFileSync(file('ops.json'), JSON.stringify(ops))
+  const applied = await run(['docs', 'apply', doc, '--ops', file('ops.json'), '--json'])
+  expect(applied.code, applied.stdout + applied.stderr).toBe(0)
+
+  const read = await run(['docs', 'read', doc, '--json'])
+  const blocks = read.json().detail.items as Array<{ type: string; level?: number; text: string }>
+  expect(blocks.filter((b) => b.type === 'heading').map((b) => [b.level, b.text])).toEqual([
+    [1, 'One'],
+    [2, 'Part'],
+    [1, 'Two'],
+  ])
+  expect(blocks.filter((b) => b.type === 'listitem')).toHaveLength(2)
+
+  const check = await run(['docs', 'check', doc, '--json'])
+  const codes = (check.json().detail.issues as Array<{ code: string }>).map((issue) => issue.code)
+  expect(codes).not.toContain('toc_stale')
+  expect(codes).not.toContain('fake_heading')
+
+  for (const to of ['md', 'html'])
+    expect((await run(['convert', doc, '--to', to, '--out', file(`out.${to}`)])).code).toBe(0)
+  expect(readFileSync(file('out.md'), 'utf8')).toContain(
+    '# 1 One\n\nText\n\n## 1.1 Part\n\n# 2 Two\n\n1. First\n2. Second\n',
+  )
+  const html = readFileSync(file('out.html'), 'utf8')
+  for (const heading of [
+    /<h1[^>]*>1 One<\/h1>/,
+    /<h2[^>]*>1\.1 Part<\/h2>/,
+    /<h1[^>]*>2 Two<\/h1>/,
+  ])
+    expect(html).toMatch(heading)
+})

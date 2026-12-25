@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
+  import { leaveClosedMenu, onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import {
     flushSync,
     mount,
@@ -34,7 +34,7 @@
     formatPainterCommands,
     type PainterState,
   } from '../renderer/format-painter'
-  import { keepDocumentFocus } from '../renderer/ribbon-focus'
+  import { focusDocumentNow, keepDocumentFocus } from '../renderer/ribbon-focus'
   import { capturePictureTarget } from './picture-edit-target'
   import { linkHost, svgEditing } from './link-host'
   import { pickModelFile } from './model3d-pick'
@@ -680,7 +680,7 @@
   const CropDialog = $derived(docsDialogs.crop.component)
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
+<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 <div
   bind:this={root}
   class="ribbon docs-ribbon ribbon-collapsible"
@@ -692,6 +692,8 @@
   dir={isRtlUiLang(props.lang) ? 'rtl' : 'ltr'}
   onpointerdown={(event) => keepDocumentFocus(target, event)}
   onmousedown={(event) => keepDocumentFocus(target, event)}
+  onclick={(event) =>
+    void leaveClosedMenu(event, '[data-rb-panel]', () => focusDocumentNow(target))}
 >
   <div class="ribbon-tabs gladoffice-file-row">
     <DocumentMenu

@@ -12,7 +12,7 @@ import type { resolveHf } from './hf-sections'
 import type { FootnoteArea } from './last-page-footnotes'
 import type {
   BlockBox,
-  BlockMeta,
+  BlockMetaOf,
   PageNoteItem,
   PageSlice,
   SectionGeom,
@@ -46,7 +46,7 @@ export interface PaginationContext {
   endnoteItems: PageNoteItem[]
   hfHeightsOf: (secs: SectionInfo[]) => SectionHfHeights[]
   colGeomsFor: (geoms: SectionGeom[], sections: SectionInfo[]) => SectionGeom[]
-  blockMetaOf: (docxIndex: number) => BlockMeta | undefined
+  blockMetaOf: BlockMetaOf
   singleFirstContentH: number | undefined
   mirrorMargins: boolean
   locateCaretPageRef: Ref<() => void>

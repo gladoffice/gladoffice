@@ -56,7 +56,6 @@ export const pt = {
   appNewFailed: 'Falha ao criar o documento: {error}',
   appSaveFailed: 'Falha ao salvar: {error}',
   appSectionBreakInserted: 'Quebra de seção inserida ({type})',
-  appSectionBreakPending: 'Quebra de seção inserida; a nova seção entra em vigor após salvar',
   appBreakNextPage: 'Próxima página',
   appBreakContinuous: 'Contínua',
   appBreakEvenPage: 'Página par',

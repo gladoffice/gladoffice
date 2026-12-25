@@ -7,6 +7,7 @@
 //
 //   node tools/upstream.mjs update <engine> <upstream commit>   merge an update, not committed
 //   node tools/upstream.mjs check                               our distance from upstream
+//   node tools/upstream.mjs lost <engine> <commit before>       our changes that are gone since then
 //   node tools/upstream.mjs init <engine> <upstream commit>     the first vendor commit
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, rmSync } from 'node:fs'
@@ -125,16 +126,16 @@ function git(cwd, args, options) {
 }
 
 /**
- * The newest vendor commit of an engine in the history of HEAD, with its upstream commit. A
+ * The newest vendor commit of an engine in the history of a commit, with its upstream commit. A
  * squash or a rebase can carry the trailers into a commit that holds our files: that is none.
  */
-export function vendorCommit(cwd, engine) {
+export function vendorCommit(cwd, engine, of = 'HEAD') {
   const log = git(cwd, [
     'log',
     '--topo-order',
     `--grep=^Upstream-Engine: ${engine}$`,
     '--format=%H %(trailers:key=Upstream-Commit,valueonly,separator=)',
-    'HEAD',
+    of,
   ])
   for (const line of log.split('\n').filter(Boolean)) {
     const [commit, upstream] = line.split(' ')
@@ -267,6 +268,71 @@ export function distance(cwd, engine) {
   return { ...vendor, changed, own }
 }
 
+/** Our changed lines at a commit that are no change of ours now, each with its file */
+export function lost(cwd, engine, before) {
+  const changes = (at) => {
+    const vendor = vendorCommit(cwd, engine, at)
+    if (!vendor) throw new Error(`${engine} has no vendor commit in the history of ${at}`)
+    const args = [
+      'diff',
+      '-U0',
+      '--no-renames',
+      '--diff-filter=MD',
+      `--relative=packages/${engine}/`,
+    ]
+    let path = ''
+    return git(cwd, [...args, vendor.commit, at, '--'])
+      .split('\n')
+      .flatMap((line) => {
+        if (line.startsWith('--- a/')) path = line.slice(6)
+        return /^[+-](?!--|\+\+).*\S/.test(line) ? [`${path}: ${line}`] : []
+      })
+  }
+  const now = new Map()
+  for (const line of changes('HEAD')) now.set(line, (now.get(line) ?? 0) + 1)
+  return changes(before).filter((line) => {
+    const left = now.get(line) ?? 0
+    now.set(line, left - 1)
+    return left < 1
+  })
+}
+
+const TESTS = /(?:^|\/)tests?\/|\.test\.ts$/
+
+/** Exports of an engine's src/glad/ that no source uses: an update can have taken the call away */
+export function uncalled(cwd, engine) {
+  const list = (...paths) =>
+    git(cwd, ['ls-files', '-z', '--', ...paths])
+      .split('\0')
+      .filter((path) => path && !TESTS.test(path))
+  // a list that only hands names on is no use of them
+  const texts = list(`packages/${engine}/src/*.ts`).map((path) => [
+    path,
+    readFileSync(join(cwd, path), 'utf8').replace(/^export \{[^}]*\} from .*/gm, ''),
+  ])
+  const words = new Map()
+  for (const [, text] of texts)
+    for (const word of text.match(/\w+/g) ?? []) words.set(word, (words.get(word) ?? 0) + 1)
+  const alone = texts.flatMap(([path, text]) =>
+    path.includes('/src/glad/')
+      ? [...text.matchAll(/^export (?:async )?(?:function|const|class) (\w+)/gm)]
+          .filter(([, name]) => words.get(name) < 2)
+          .map(([, name]) => ({ path: path.slice(`packages/${engine}/`.length), name }))
+      : [],
+  )
+  if (!alone.length) return []
+  const grep = ['grep', '-howF', ...alone.flatMap(({ name }) => ['-e', name]), '--']
+  const outside = [
+    ':(exclude)packages/' + engine,
+    ':(exclude,glob)**/tests/**',
+    '*.ts',
+    '*.svelte',
+    '*.mjs',
+  ]
+  const used = new Set(run(cwd, [...grep, ...outside]).stdout.split('\n'))
+  return alone.filter(({ name }) => !used.has(name)).map(({ path, name }) => `${path} ${name}`)
+}
+
 const sum = (files) => files.reduce((total, file) => total + file.lines, 0)
 
 /** Compare each engine with its record in UPSTREAM.md */
@@ -300,14 +366,21 @@ export function check(cwd, engines = ENGINES) {
       )
     // not split yet: nothing is listed, so there is nothing to hold it to
     if (row[2] === 'open') continue
-    if (total > +row[2])
-      problems.push(`${engine}: ${total} changed lines, ${row[2]} recorded in UPSTREAM.md`)
+    if (total !== +row[2])
+      problems.push(
+        `${engine}: ${total} changed lines, ${row[2]} recorded in UPSTREAM.md` +
+          (total < +row[2]
+            ? `. Which are gone: node tools/upstream.mjs lost ${engine} <commit before>`
+            : ''),
+      )
     const section = new RegExp(`^### ${engine}\\n([\\s\\S]*?)(?=^##|(?![\\s\\S]))`, 'm').exec(
       record,
     )
     for (const { path } of now.changed)
       if (path !== 'package.json' && !section?.[1].includes(`\`${path}\``))
         problems.push(`${engine}: ${path} is changed but not listed in UPSTREAM.md`)
+    for (const name of uncalled(cwd, engine))
+      problems.push(`${engine}: ${name}: nothing calls it: a lost call, or code to delete`)
   }
   return { problems, report }
 }
@@ -325,15 +398,20 @@ function main([command, engine, ref, ...rest]) {
     )
     return 1
   }
-  if (!ref || rest.length || !['init', 'update'].includes(command)) {
+  if (!ref || rest.length || !['init', 'lost', 'update'].includes(command)) {
     console.error(
-      'Usage: node tools/upstream.mjs check | update <engine> <commit> | init <engine> <commit>',
+      'Usage: node tools/upstream.mjs check | update <engine> <commit> | lost <engine> <commit before>' +
+        ' | init <engine> <commit>',
     )
     return 2
   }
   if (command === 'init') {
     const { commit } = init(cwd, engine, ref)
     console.log(`${engine}: vendor commit ${commit.slice(0, 10)}`)
+    return 0
+  }
+  if (command === 'lost') {
+    console.log(lost(cwd, engine, ref).join('\n'))
     return 0
   }
   const { conflicts, upstream } = update(cwd, engine, ref)

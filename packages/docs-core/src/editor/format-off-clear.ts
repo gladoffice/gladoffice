@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { Extension, combineTransactionSteps, getChangedRanges } from '@tiptap/core'
+import { Extension } from '@tiptap/core'
 import type { Mark as PmMark } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
+import { changedRanges } from './carried-ranges'
 
 /** Imported runs carry explicit Word off-switches (w:b/w:i val=0 → docTextStyle
  * boldOff/italicOff, painted as font-weight/style:normal). They coexist with a
@@ -29,7 +30,7 @@ export const FormatOffClearExtension = Extension.create({
     return [
       new Plugin({
         key: new PluginKey('formatOffClear'),
-        appendTransaction: (trs, oldState, state) => {
+        appendTransaction: (trs, _old, state) => {
           if (!trs.some((tr) => tr.docChanged || tr.storedMarksSet)) return null
           const styleType = state.schema.marks.docTextStyle
           if (!styleType) return null
@@ -49,9 +50,9 @@ export const FormatOffClearExtension = Extension.create({
 
           const docTrs = trs.filter((t) => t.docChanged)
           if (docTrs.length) {
-            const transform = combineTransactionSteps(oldState.doc, [...docTrs])
-            for (const { newRange } of getChangedRanges(transform)) {
-              state.doc.nodesBetween(newRange.from, newRange.to, (node, pos) => {
+            const whole = [{ from: 0, to: state.doc.content.size }]
+            for (const { from, to } of changedRanges(docTrs) ?? whole) {
+              state.doc.nodesBetween(from, to, (node, pos) => {
                 if (!node.isText) return
                 const attrs = clearedAttrs(node.marks)
                 if (!attrs) return

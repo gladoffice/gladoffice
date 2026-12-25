@@ -106,7 +106,7 @@ describe('content controls through edits', () => {
     expect(inside(xml, 3)).toEqual(['kept'])
     expect(inside(xml, 4)).toEqual(['gam'])
     expect(xml).toMatch(
-      />alphabeta<[^]*<w:id w:val="4"\/>[^]*<\/w:sdt><w:p\b[^>]*>(?:(?!<\/w:p>)[^])*>ma</,
+      />alpha<(?:(?!<\/w:p>)[^])*>beta<[^]*<w:id w:val="4"\/>[^]*<\/w:sdt><w:p\b[^>]*>(?:(?!<\/w:p>)[^])*>ma</,
     )
     expect(xml).not.toContain('<w:id w:val="2"/>')
     expect(xml).not.toMatch(/<w:sdtContent>\s*<\/w:sdtContent>/)
@@ -134,6 +134,40 @@ describe('content controls through edits', () => {
       /<\/w:tcPr><w:p\b(?:(?!<\/w:p>)[^])*>Label<\/w:t><\/w:r><\/w:p><w:sdt><w:sdtPr><w:id w:val="1"\/>/,
     )
     expect(inside(xml, 3)).toEqual(['', 'entry'])
+  })
+
+  it.each([
+    ['two paragraphs', control(1, p('one') + p('two')), ['one', 'two'], ''],
+    [
+      'a control and a paragraph',
+      control(1, control(2, p('one')) + p('two')),
+      ['one', 'two'],
+      'one',
+    ],
+    [
+      'a paragraph and a control',
+      control(1, p('one') + control(2, p('two'))),
+      ['one', 'two'],
+      'two',
+    ],
+  ])('Enter anywhere in a body control over %s stays in it', async (_, body, paras, inner) => {
+    for (const track of [false, true])
+      for (const [n, text] of paras.entries())
+        for (const at of [0, 1, 3]) {
+          const { xml } = saved(
+            await editAndSave(p('Before') + body + p('After'), (editor) => {
+              editor.storage.trackChanges.enabled = track
+              editor.commands.setTextSelection(after(editor, text, at))
+              editor.commands.splitBlock()
+            }),
+          )
+          const split = paras.flatMap((each, i) =>
+            i === n ? [text.slice(0, at), text.slice(at)] : each,
+          )
+          expect(inside(xml, 1), `${text} at ${at}`).toEqual(split)
+          expect(xml.match(/<w:sdt>/g)).toHaveLength(body.match(/<w:sdt>/g)!.length)
+          if (inner) expect(inside(xml, 2)).toHaveLength(text === inner ? 2 : 1)
+        }
   })
 
   it('a block content control in a table cell marks its paragraphs, not the ones Enter put outside it', async () => {

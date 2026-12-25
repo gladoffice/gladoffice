@@ -15,7 +15,7 @@ import type { AiCommentsAccess, AiHeaderFooterAccess } from '@gladoffice/docs-co
 import type { HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import type { AiHfState } from '@gladoffice/docs-core/ai/protocol'
 import { fieldMarks } from '@gladoffice/docs-core/editor/field-codes'
-import { wordNow } from '@gladoffice/platform/wall-time'
+import { wordTimes } from '@gladoffice/platform/wall-time'
 import { pictureFit } from '@gladoffice/ooxml-repair'
 import { jpegOrientation, jpegUpright } from '@gladoffice/ooxml-repair/hidden-data'
 import { readImageSource } from './image-source'
@@ -41,7 +41,7 @@ export function commentsAccess(
         id,
         author: meta.author ?? CLI_COMMENT_AUTHOR,
         ...(meta.initials ? { initials: meta.initials } : {}),
-        date: wordNow(),
+        ...wordTimes(),
         text,
       })
       side.commentsDirty = true
@@ -62,7 +62,7 @@ export function commentsAccess(
       const id = doc.mods.comments.nextCommentId(side.comments)
       if (!doc.mods.comments.addReplyToCommentRange(doc.editor, parentId, id)) return false
       const author = reply.author ?? CLI_COMMENT_AUTHOR
-      side.comments.push({ id, author, date: wordNow(), text, parentId })
+      side.comments.push({ id, author, ...wordTimes(), text, parentId })
       side.commentsDirty = true
       return true
     },
@@ -601,6 +601,7 @@ type DocExtras = NonNullable<Parameters<Modules['tools']['executeTool']>[10]>
 /** styles.xml catalog plus this batch's define_style entries, and the header watermark. */
 export function docExtras(doc: OpenDocument): DocExtras {
   return {
+    placesLeft: () => changesLeft(doc),
     styles: {
       lang: docLang(doc),
       list: () => listStyles(doc),
@@ -742,6 +743,10 @@ interface RevisionSummary {
   /** formatting changes: `field: old → new` pairs */
   change?: string
 }
+
+/** where tracked changes stay that accept_changes and reject_changes cannot settle */
+export const changesLeft = (doc: OpenDocument): string[] =>
+  doc.mods.unsettled.placesLeft(doc.editor.state.doc, doc.parsed)
 
 /** Pending tracked changes in document order, ids as accept_changes / reject_changes take them. */
 export function listRevisions(doc: OpenDocument): RevisionSummary[] {

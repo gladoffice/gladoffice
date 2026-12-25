@@ -119,9 +119,12 @@ export const DocTable = Node.create({
       tblAltEdited: { default: false },
       originalStructure: { default: null as string | null },
       originalFormatting: { default: null as string | null },
-      /** per-row signatures as read (tableRowSignatures): rows an edit left keep their bytes */
+      /** per-row signatures as read (tableRowSignatures), for the rows a save can patch */
       originalRows: { default: null as string[] | null },
       blockRevision: { default: null as Record<string, string> | null },
+      prChange: { default: null as object | null },
+      // the raw w:tblPr stays in the file's block, so the save settles its change
+      tblPrSettled: { default: null as 'accept' | 'reject' | null },
     }
   },
   parseHTML() {
@@ -448,9 +451,12 @@ export const DocTableRow = Node.create({
       rawTrPr: { default: null as string | null },
       /** trPr w:ins/w:del row-level revision ({kind, author, ...} | null) */
       rowRevision: { default: null as Record<string, string> | null },
+      prChange: { default: null as object | null },
       /** display-only (convert.ts): a merged cell from a row above ends in this exact row;
        *  Word grows this row, not the others, when the merged cell's text is taller */
       vMergeEnd: { default: false },
+      /** the row of the opened table it was read as (openedRows) */
+      rowSource: { default: null as number | null },
     }
   },
   parseHTML() {

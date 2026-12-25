@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { CommentInfo } from '@gladoffice/docx-engine'
 import type { RevisionRange } from '../../editor/revisions'
+import { headingLevelOf, writtenLevel } from '../../editor/headings'
 import { countWords } from '../../word-count'
 import { blockNumber } from '../block-numbers'
 import { isTrackedDeleted, liveText } from '../doc-utils'
@@ -80,6 +81,7 @@ export function buildDocumentContext(
   const entries: ContextEntry[] = []
   let fullText = ''
   let hasPendingDeletions = false
+  const styles = editor.storage.listNumbering?.styles
   const doc = editor.state.doc
   doc.forEach((node, _offset, at) => {
     const index = blockNumber(doc, at)
@@ -110,8 +112,9 @@ export function buildDocumentContext(
         preview = `(${pictures} picture(s) in the text: pictureIndex 0-${pictures - 1}) ${preview}`
       if (!deleted) fullText += live
       if (deleted || live !== node.textContent) hasPendingDeletions = true
-      if (node.type.name === 'docHeading') {
-        type = `h${Math.min(Math.max(Number(node.attrs.level) || 1, 1), 6)}`
+      const level = headingLevelOf(node.type.name, node.attrs, styles)
+      if (level) {
+        type = `h${writtenLevel(level)}`
         isHeading = true
       } else if (node.type.name === 'docListItem') {
         type = 'li'
@@ -197,6 +200,7 @@ const REVISION_KIND_LABEL: Record<RevisionRange['kind'], string> = {
   // never part of the base document; both accept and reject remove it
   both: 'inserted then deleted (not in the base document)',
   pPrChange: 'paragraph formatting changed',
+  tablePrChange: 'table, row or cell properties changed',
   rPrChange: 'text formatting changed',
   moveFrom: 'moved away',
   moveTo: 'moved here',

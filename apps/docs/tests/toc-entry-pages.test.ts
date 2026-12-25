@@ -39,8 +39,8 @@ const table = (lines: Line[], code = ' TOC \\o "1-3" ') =>
 
 let editor: Editor
 afterEach(() => editor.destroy())
-async function open(body: string) {
-  const { blocks, styles } = await parseDocx(await buildDocx({ bodyXml: body }))
+async function open(body: string, extraStylesXml = '') {
+  const { blocks, styles } = await parseDocx(await buildDocx({ bodyXml: body, extraStylesXml }))
   editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
@@ -81,6 +81,21 @@ describe('TOC entry pages', () => {
         heading(2, ' Costs '),
     )
     expect(named(blocks)).toEqual([4, 6, 7, undefined])
+  })
+
+  it('a numbered heading, drawn as a list item, is a heading of its level', async () => {
+    const styled = (level: number) =>
+      `<w:style w:type="paragraph" w:styleId="Num${level}"><w:name w:val="Num ${level}"/><w:pPr><w:numPr><w:ilvl w:val="${level - 1}"/><w:numId w:val="7"/></w:numPr><w:outlineLvl w:val="${level - 1}"/></w:pPr></w:style>`
+    const costs = (props: string) => `<w:p><w:pPr>${props}</w:pPr>${run('Costs')}</w:p>`
+    const blocks = await open(
+      table([line('Costs', { level: 2 })]) +
+        costs('<w:pStyle w:val="Num1"/>') +
+        costs('<w:numPr><w:ilvl w:val="0"/><w:numId w:val="7"/></w:numPr>') +
+        costs('<w:pStyle w:val="Num2"/>'),
+      styled(1) + styled(2),
+    )
+    expect(editor.state.doc.child(3).type.name).toBe('docListItem')
+    expect(named(blocks)).toEqual([3])
   })
 
   it('an entry with a link takes the heading its bookmark is on, whatever the titles', async () => {
