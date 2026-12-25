@@ -158,6 +158,10 @@ export function mountPagination(context: PaginationContext): () => void {
   const contentH = twipsToPx(section.pageHeight) - effTopSingle - effBottomSingle
   let slices: PageSlice[] = []
   let timer: number | null = null
+  let hfTimer: number | undefined
+  /** the page preview waits for the passes still to come */
+  const showPending = () =>
+    scroller.toggleAttribute('data-layout-pending', timer !== null || hfTimer !== undefined)
   let suppressSig = ''
   // passes a pass schedules for itself (widths / suppression applied late);
   // a document whose column widths never settle must not paginate forever
@@ -380,6 +384,7 @@ export function mountPagination(context: PaginationContext): () => void {
       // a pass that threw between the add and the pre-setPageGaps remove
       // must not leave the gap widgets hidden
       if (pmEl() && editor) setMeasuringNatural(editor.view, false)
+      showPending()
     }
   }
   const remeasurePass = (dirty: number | null) => {
@@ -897,6 +902,7 @@ export function mountPagination(context: PaginationContext): () => void {
     selfScheduled ||= isFollowUp
     if (timer) window.clearTimeout(timer)
     timer = window.setTimeout(remeasure, editPassDelay(lastPassMs, isFollowUp))
+    showPending()
   }
   // while a phased open streams its tail, this effect re-runs as the section
   // state fills in: a synchronous whole-document pass per run made a long
@@ -908,14 +914,17 @@ export function mountPagination(context: PaginationContext): () => void {
   // must be remeasured, and cached line samples invalidated (block heights may not change)
   // header/footer strips probed under a fallback face re-measure too
   // (debounced: loadingdone fires per face, thousands of times on CJK documents)
-  let hfTimer: number | undefined
   const onFontsChanged = (reprobeHf: boolean) => {
     if (disposed || editor?.isDestroyed) return
     bumpLineSampleFontEpoch()
     if (reprobeHf) {
       bumpHfProbeFontEpoch()
       if (hfTimer) window.clearTimeout(hfTimer)
-      hfTimer = window.setTimeout(() => setHfMeasureEpoch((e) => e + 1), 300)
+      hfTimer = window.setTimeout(() => {
+        hfTimer = undefined
+        showPending()
+        setHfMeasureEpoch((e) => e + 1)
+      }, 300)
     }
     onUpdate()
   }

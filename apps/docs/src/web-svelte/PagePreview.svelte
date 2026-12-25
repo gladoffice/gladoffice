@@ -43,6 +43,7 @@
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { PreviewProps } from '../renderer/pagination-preview-props'
   import { emptyPreview, snapshotPreview } from '../renderer/pagination-preview-snapshot'
+  import { facesLoaded } from '../web/pdf-export/sheets'
   import { twipsToPx } from '../renderer/units'
   import {
     MARKUP_EXTRA_W,
@@ -139,8 +140,15 @@
 
   // where focus goes back when the preview closes, or hides while its export finishes
   let opener: HTMLElement | null = null
-  onMount(() => {
-    opener = document.activeElement as HTMLElement | null
+  const layoutPending = () => !!source?.closest('.editor-scroll[data-layout-pending]')
+  /** The sheets are cut once: from the layout with the document's fonts, not their stand-ins. */
+  async function laidOut() {
+    await facesLoaded(document)
+    // Safari tells late that a font has come (font-loads.ts)
+    document.fonts?.dispatchEvent(new Event('loadingdone'))
+    while (root && layoutPending()) await new Promise((done) => setTimeout(done, 50))
+  }
+  const cutSheets = () => {
     snapshot = snapshotPreview({
       section,
       canvasTop,
@@ -169,6 +177,12 @@
       lang,
       source,
     })
+  }
+  onMount(() => {
+    opener = document.activeElement as HTMLElement | null
+    if (document.fonts?.status === 'loading' || layoutPending())
+      void laidOut().then(() => root && cutSheets())
+    else cutSheets()
     const closeButton = root.querySelector<HTMLButtonElement>('.pv-dismiss')
     if (!suppressEscape) closeButton?.focus({ preventScroll: true })
     return () => {
