@@ -40,6 +40,9 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 Known gaps, on the canvas only:
 
 - A vertical table is not divided at a page end: its rows run on across the page's edge.
+- Safari sets upright lines closer than the measured ones, Firefox a little wider, and only the
+  sheets draw a paragraph at the width of its measured room. On the canvas its lines stand too far
+  left in Safari and too far right in Firefox, the more the longer the paragraph is.
 - A page gap between two paragraphs keeps their spaces from collapsing while the next layout is
   measured, in every document. Where the page breaks have moved, as when a font arrives late, a
   page may so end some lines earlier than on the sheets.
