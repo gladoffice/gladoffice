@@ -18,6 +18,7 @@ import { fieldMarks } from '@gladoffice/docs-core/editor/field-codes'
 import { wordNow } from '@gladoffice/platform/wall-time'
 import { pictureFit } from '@gladoffice/ooxml-repair'
 import { jpegOrientation, jpegUpright } from '@gladoffice/ooxml-repair/hidden-data'
+import { withoutFallbacks } from '@gladoffice/ooxml-repair/opc'
 import { readImageSource } from './image-source'
 import { officePicture } from './picture-convert'
 import { imageSize } from './image-size'
@@ -200,8 +201,10 @@ const isDirty = (attrs: string) => /\bw:dirty="(?:true|1)"/.test(attrs)
 /** complex (fldChar) fields at depth 1 and fldSimple fields in a block's or a part's XML */
 function xmlFields(xml: string): Array<Omit<FieldSummary, 'blockIndex' | 'protected'>> {
   const out: Array<Omit<FieldSummary, 'blockIndex' | 'protected'>> = []
-  const add = (instr: string, result: string, dirty: boolean) =>
-    out.push({ type: keywordOf(instr), instr, result: decode(result), dirty })
+  const add = (instr: string, result: string, dirty: boolean) => {
+    // a field deleted with Track Changes on keeps its marks without an instruction
+    if (instr) out.push({ type: keywordOf(instr), instr, result: decode(result), dirty })
+  }
   let depth = 0
   let instr = ''
   let result: string | null = null
@@ -209,7 +212,7 @@ function xmlFields(xml: string): Array<Omit<FieldSummary, 'blockIndex' | 'protec
   const simple: Array<{ instr: string; dirty: boolean; result: string }> = []
   const re =
     /<w:fldChar\b([^>]*)\/?>|<w:instrText\b[^>]*>([\s\S]*?)<\/w:instrText>|<w:t\b[^>]*>([^<]*)<\/w:t>|<w:fldSimple\b([^>]*)>|<\/w:fldSimple>/g
-  for (const m of xml.matchAll(re)) {
+  for (const m of withoutFallbacks(xml).matchAll(re)) {
     if (m[1] !== undefined) {
       const type = /w:fldCharType="(\w+)"/.exec(m[1])?.[1]
       if (type === 'begin') {

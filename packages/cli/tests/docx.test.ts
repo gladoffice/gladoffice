@@ -43,6 +43,29 @@ describe('gladoffice docx (docs editor under jsdom)', () => {
     expect(plain).not.toHaveProperty('headerFooterFields')
   })
 
+  it('docs read --fields lists a field in a text box once and no deleted field', async () => {
+    const file = join(REPO, 'fixtures/docs/27-long-document.docx')
+    const zip = await JSZip.loadAsync(readFileSync(file))
+    const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+    const field = (code: string) => `<w:p>${mark('begin')}<w:r>${code}</w:r>${mark('end')}</w:p>`
+    const page = field('<w:instrText>PAGE</w:instrText>')
+    const footer = await zip.file('word/footer1.xml')!.async('string')
+    zip.file(
+      'word/footer1.xml',
+      footer.replace(
+        /(<w:ftr\b[^>]*>)[\s\S]*(<\/w:ftr>)/,
+        `$1<mc:AlternateContent><mc:Choice Requires="wps">${page}</mc:Choice><mc:Fallback>${page}</mc:Fallback></mc:AlternateContent>${field('<w:delInstrText>DATE</w:delInstrText>')}$2`,
+      ),
+    )
+    const boxed = join(tempDir(), 'boxed.docx')
+    writeFileSync(boxed, await zip.generateAsync({ type: 'nodebuffer' }))
+    const { detail } = (await run(['docs', 'read', boxed, '--fields', '--json'])).json()
+    const ofFooter = detail.headerFooterFields.filter(
+      (f: { part: string }) => f.part === 'footer1.xml',
+    )
+    expect(ofFooter.map((f: { instr: string }) => f.instr)).toEqual(['PAGE'])
+  })
+
   it('creates a document from markdown and from a restricted-HTML fragment', async () => {
     const dir = tempDir()
     const md = join(dir, 'report.md')
