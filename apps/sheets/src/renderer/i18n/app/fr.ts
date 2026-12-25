@@ -542,6 +542,8 @@ export const fr = {
   appSortedCustom: 'Trié selon vos niveaux personnalisés.',
   appDedupeNeedsFullLoad:
     'La suppression des doublons nécessite le mode de chargement complet — ce classeur est trop volumineux et est chargé partiellement en flux.',
+  appCellPicturesNoMove:
+    'Cette action ne déplace que les valeurs et ferait perdre les images placées dans les cellules. Sélectionnez une plage qui n’en contient pas.',
   appDedupeSelectRows: "Sélectionnez d'abord les lignes à vérifier.",
   appNoDuplicates: 'Aucune ligne en double trouvée dans la sélection.',
   appDuplicatesRemoved: '{count} ligne(s) en double supprimée(s).',

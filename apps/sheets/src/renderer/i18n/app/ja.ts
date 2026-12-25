@@ -517,6 +517,8 @@ export const ja = {
   appSortedCustom: 'ユーザー設定のレベルで並べ替えました。',
   appDedupeNeedsFullLoad:
     '重複の削除には完全読み込みモードが必要です。このブックは大きすぎるため、ストリーミング読み込みのみ行われました。',
+  appCellPicturesNoMove:
+    'この操作では値のみが移動するため、セル内に配置された画像は失われます。画像を含まない範囲を選択してください。',
   appDedupeSelectRows: '先に重複を確認する行を選択してください。',
   appNoDuplicates: '選択範囲に重複行はありません。',
   appDuplicatesRemoved: '重複行を{count}行削除しました。',

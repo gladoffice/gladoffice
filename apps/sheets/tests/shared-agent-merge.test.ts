@@ -7,6 +7,7 @@ import { RemoveSheetMutation } from '@univerjs/sheets'
 import type { AgentAttachmentRequest, AgentAttachmentFile, Reply } from '@gladoffice/platform'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { t } from '../src/renderer/i18n/locale'
+import { aiBulkUndoGate } from '../src/renderer/univer-state'
 import { characterWidthToPixels } from '../src/renderer/univer-sync'
 import { value, workbookFixture } from './shared-agent-fixture'
 
@@ -107,6 +108,16 @@ describe('Sheets merge_attached_workbooks', () => {
     expect(ui.reads[0]!.accept).toEqual(['xlsx', 'xlsm', 'xls', 'csv', 'tsv'])
     expect(ui.opened[0]!.map((file) => file.name)).toEqual(['Sales.csv', 'Costs.xlsx'])
     expect(ui.closeWorkbook).toHaveBeenCalledTimes(2)
+    await ui.f.end()
+    expect(await ui.f.undo()).toBe('undone')
+    expect(ui.names()).toEqual(['Data', 'Total'])
+  })
+
+  it('a merge after a run too large for the undo history is undone with its own run', async () => {
+    const ui = setup(['att-xlsx'])
+    aiBulkUndoGate.dropped = true
+    await ui.begin()
+    expect(result(await ui.merge()).isError).toBeFalsy()
     await ui.f.end()
     expect(await ui.f.undo()).toBe('undone')
     expect(ui.names()).toEqual(['Data', 'Total'])

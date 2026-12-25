@@ -79,6 +79,22 @@ describe('tables stand on the screen where the file has them, and are back with 
     expect(onScreen()).toEqual(after)
   })
 
+  it.each([
+    ['its first', 0, 0, ['A2:A5', 'C7:D10']],
+    ['its last', 1, 1, ['A2:A5', 'C7:D10']],
+    ['one across its end', 4, 6, ['A2:B5', 'D7:D10']],
+  ])('columns deleted while another sheet is open: %s', async (_, first, last, after) => {
+    f = await editWorkbook(client, withTables(['A2:B5', 'D7:E10']))
+    f.workbook.setActiveSheet(f.workbook.getSheetBySheetId('total')!)
+    const range = { startRow: 0, endRow: 199, startColumn: first, endColumn: last, rangeType: 2 }
+    await f.command('sheet.command.remove-col-by-range', { subUnitId: 'data', range })
+    const { parts } = await f.saved()
+    expect([0, 1].map((at) => refOf(parts[tablePart(at)]!))).toEqual(after)
+    expect(onScreen().sort()).toEqual(after)
+    await f.command('univer.command.undo')
+    expect(onScreen().sort()).toEqual(['A2:B5', 'D7:E10'])
+  })
+
   it('rows deleted on another sheet than the open one', async () => {
     f = await editWorkbook(client, withTable())
     const range = { startRow: 0, endRow: 2, startColumn: 0, endColumn: 5, rangeType: 1 }
@@ -165,6 +181,26 @@ const sessionTable = async () => {
   const table = { op: 'add_table', sheetId: 'data', range: 'A1:C5', name: 'Regions' }
   await f.runOps([table] as never)
 }
+
+it.each([
+  ['all its rows of data', false, 2, 5],
+  ['its header row', false, 1, 1],
+  ['all its rows of data on a sheet that is not open', true, 2, 5],
+  ['its header row on a sheet that is not open', true, 1, 1],
+])('a table made in this session goes from the screen without %s', async (_, away, first, last) => {
+  await sessionTable()
+  if (away) f.workbook.setActiveSheet(f.workbook.getSheetBySheetId('total')!)
+  await f.command('sheet.command.remove-row-by-range', {
+    subUnitId: 'data',
+    range: rows(first, last),
+  })
+  expect(onScreen()).toEqual([])
+  expect((await f.saved()).parts[tablePart(0)]).toBeUndefined()
+  await f.command('univer.command.undo')
+  expect(onScreen()).toEqual(['A1:C5'])
+  await f.command('univer.command.redo')
+  expect(onScreen()).toEqual([])
+})
 
 describe('a name no column has any more is #REF! in the file after a deletion, whoever had it', () => {
   const opened = {
