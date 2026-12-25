@@ -22,7 +22,7 @@ import type {
 } from '../shared/desktop-api'
 import type { createUniver } from './create-univer'
 import type { EditJournal } from './edit-journal'
-import { netAxisDelta } from './view-transform'
+import type { FileFormat } from './format-rules'
 
 export type UniverRuntime = ReturnType<typeof createUniver>
 export type ActiveWorkbook = NonNullable<
@@ -52,10 +52,6 @@ export interface LazyWorkbookState {
   file: WorkbookFile
   readonly generation: number
   readonly loadedRanges: Map<string, IRange>
-  /// Sheets duplicated this session from a streaming source: Univer's copy
-  /// cloned only the resident window, so the copy streams from its source's
-  /// worksheet part (the save clones that part) until the workbook reloads.
-  readonly streamAliases: Map<string, string>
   readonly loadingKeys: Map<string, string>
   readonly retryTimers: Map<string, ReturnType<typeof setTimeout>>
   readonly appliedMerges: Map<string, Set<string>>
@@ -74,7 +70,8 @@ export interface LazyWorkbookState {
   /// per-property, but an OOXML cell xf is complete: styled cells null these
   /// keys out so nothing bleeds through (Excel semantics).
   readonly rowColStyleKeys: Map<string, Set<string>>
-  readonly appliedCfSheets: Set<string>
+  /// The rules of the file the grid has of each sheet whose formats came in.
+  readonly appliedCfSheets: Map<string, FileFormat[]>
   readonly appliedFilterSheets: Set<string>
   readonly appliedDvSheets: Set<string>
   /// Sheets whose last range read predated the sidecar's indexingComplete:
@@ -100,8 +97,8 @@ export interface LazyWorkbookState {
   readonly hyperlinkTargets: Map<string, Map<string, string>>
   readonly frozenStripKeys: Map<string, string>
   /// Where each sheet's filter button came from: the worksheet's own
-  /// autoFilter (saveable) or a table part (whose filter lives in the table
-  /// XML — editing it is blocked).
+  /// autoFilter or a table part (whose filter lives in the table XML: its
+  /// choices are edited, the filter itself stays on).
   readonly filterOrigins: Map<string, { origin: 'worksheet' | 'table'; range: IRange }>
   /// Data-row span of a filter whose file criteria were restored at install:
   /// the filter model owns row visibility there, so streamed hidden="1" rows
@@ -190,32 +187,12 @@ export interface PinnedClosureCell {
   readonly isError?: boolean
 }
 
-/// Data extent in screen coordinates: the file extent shifted by this
-/// session's structural row/column ops. Null when the sheet is unknown.
-export function lazySheetScreenExtent(
-  state: LazyWorkbookState,
+/// Whether the grid has every cell of the sheet with its formula: a sheet made here, or a fully
+/// loaded one.
+export const isWholeInGrid = (
+  { editJournal, formulaMode, flags }: LazyWorkbookState,
   sheetId: string,
-): { rows: number; columns: number } | null {
-  const sheet = lazySheetMeta(state, sheetId)
-  if (!sheet) return null
-  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-  return {
-    rows: Math.max(sheet.rowCount + netAxisDelta(ops, 'row'), 0),
-    columns: Math.max(sheet.columnCount + netAxisDelta(ops, 'column'), 0),
-  }
-}
-
-/// The file sheet a grid sheet streams from: itself, or the end of its
-/// duplicate chain.
-export function lazyFileSheetId(state: LazyWorkbookState, sheetId: string): string {
-  let current = sheetId
-  for (let hops = 0; hops < 64; hops += 1) {
-    const source = state.streamAliases?.get(current)
-    if (source === undefined) break
-    current = source
-  }
-  return current
-}
+): boolean => editJournal.sheets.added.has(sheetId) || (formulaMode && flags.preloadComplete)
 
 /// Whether the sheet has charts, pictures or shapes, the file's or this session's: its
 /// duplicate shows none before it is saved and opened again, then the file's.
@@ -255,9 +232,11 @@ export function inheritDuplicateFileState(
   if (filterOrigin) state.filterOrigins.set(sheetId, { ...filterOrigin })
   const filterSpan = state.restoredFilterSpans.get(sourceSheetId)
   if (filterSpan) state.restoredFilterSpans.set(sheetId, { ...filterSpan })
+  // as many as the source has by now: those still on their way never reach the copy
+  const formats = state.appliedCfSheets.get(sourceSheetId)
+  if (formats) state.appliedCfSheets.set(sheetId, [...formats])
   for (const sheets of [
     state.showFormulaSheets,
-    state.appliedCfSheets,
     state.appliedFilterSheets,
     state.appliedDvSheets,
   ]) {
@@ -269,8 +248,7 @@ export function lazySheetMeta(
   state: LazyWorkbookState,
   sheetId: string,
 ): WorkbookFile['sheets'][number] | undefined {
-  const fileSheetId = lazyFileSheetId(state, sheetId)
-  return state.file.sheets.find((candidate) => candidate.id === fileSheetId)
+  return state.file.sheets.find((candidate) => candidate.id === sheetId)
 }
 
 /// Budget for closure mode: formula cells plus every precedent they read.
@@ -431,12 +409,15 @@ export const BORDER_LINE_STYLE_TYPES: Record<string, BorderStyleTypes> = {
 }
 
 /**
- * The name of `sheetId` when a file PivotTable reads its data from it (definitions
- * load at open, `pivotDefinitions`), else null.
+ * The name of `sheetId` when a PivotTable reads its data from it, the file's (definitions
+ * load at open, `pivotDefinitions`) or one made since, else null.
  */
 export function pivotSourceSheetName(state: LazyWorkbookState, sheetId: string): string | null {
   const name = state.file.sheets.find((sheet) => sheet.id === sheetId)?.name
   if (name === undefined || state.editJournal.sheets.added.has(sheetId)) return null
+  const { pivotAdds, sheets } = state.editJournal
+  if (pivotAdds.some((add) => add.sourceSheetId === sheetId && !sheets.removed.has(add.sheetId)))
+    return name
   for (const definition of state.pivotDefinitions?.values() ?? [])
     if (definition.sourceSheet.toLowerCase() === name.toLowerCase()) return name
   return null

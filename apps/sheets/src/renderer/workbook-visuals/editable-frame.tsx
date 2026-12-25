@@ -169,27 +169,53 @@ const XLSX_MAX_ROW = 1048575
 
 type Anchor = WorkbookVisualObject['anchor']
 
-/// An anchor's markers and the px each line counts between them: past the data-sized grid's
-/// edge the sheet's default, and nothing for a hidden one under an object that does not size
-/// with its cells, as Excel saves its `to` marker. Such an object ends where its kept size does.
-export function anchorMarkers(worksheet: UniverWorksheet, anchor: Anchor) {
-  const { editAs, explicitTo = false } = anchor
+/// The corner of the sheet.
+export const CORNER: AnchorMarker = { index: 0, offset: 0 }
+
+type ShownLines = Record<'row' | 'column', (index: number) => boolean>
+
+/// Which lines show, each asked once: under a filter Univer takes its time over it.
+export function shownLines(worksheet: UniverWorksheet): ShownLines {
   const sheet = worksheet.getSheet()
+  const once = (ask: (index: number) => boolean) => {
+    const known = new Map<number, boolean>()
+    return (index: number): boolean => known.get(index) ?? known.set(index, ask(index)).get(index)!
+  }
+  return {
+    row: once((index) => sheet.getRowVisible(index)),
+    column: once((index) => sheet.getColVisible(index)),
+  }
+}
+
+/// An anchor's markers and the px each line counts between them: past the data-sized grid's
+/// edge the sheet's default, and nothing for a hidden one, as in Excel; only a made-up `to`
+/// marker, which holds a size, counts it. An object that does not size or move with its cells
+/// ends and starts where its kept size and place do.
+export function anchorMarkers(
+  worksheet: UniverWorksheet,
+  anchor: Anchor,
+  shown: ShownLines = shownLines(worksheet),
+) {
+  const { editAs, explicitTo = false } = anchor
+  const real = explicitTo || editAs !== undefined
   const columnWidth = (index: number): number =>
-    editAs && !sheet.getColVisible(index) ? 0 : Math.max(worksheet.getColumnWidth(index), 1)
+    real && !shown.column(index) ? 0 : Math.max(worksheet.getColumnWidth(index), 1)
   const rowHeight = (index: number): number =>
-    editAs && !sheet.getRowVisible(index) ? 0 : Math.max(worksheet.getRowHeight(index), 1)
+    real && !shown.row(index) ? 0 : Math.max(worksheet.getRowHeight(index), 1)
   const end = (from: AnchorMarker, own: AnchorMarker, px: typeof rowHeight, size?: number) => {
     const to = clampExplicitTo(own, explicitTo, px)
     if (size === undefined || Math.abs(markerSpan(from, to, px) - size) < 0.5) return to
     return walkMarker(from, size, px, px === rowHeight ? XLSX_MAX_ROW : XLSX_MAX_COLUMN)
   }
   // an offset in a hidden line is nothing either, in both markers of Excel's own files
-  const start = (index: number, offset: number, px: typeof rowHeight) =>
-    clampExplicitTo(markerFrom(index, Math.max(0, offset)), explicitTo, px)
+  const start = (index: number, offset: number, px: typeof rowHeight, place?: number) => {
+    const from = clampExplicitTo(markerFrom(index, Math.max(0, offset)), explicitTo, px)
+    if (place === undefined || Math.abs(markerSpan(CORNER, from, px) - place) < 0.5) return from
+    return walkMarker(CORNER, place, px, px === rowHeight ? XLSX_MAX_ROW : XLSX_MAX_COLUMN)
+  }
   const kept = keptSizes.get(anchor)
-  const fromX = start(anchor.fromColumn, anchor.fromColumnOffset, columnWidth)
-  const fromY = start(anchor.fromRow, anchor.fromRowOffset, rowHeight)
+  const fromX = start(anchor.fromColumn, anchor.fromColumnOffset, columnWidth, kept?.left)
+  const fromY = start(anchor.fromRow, anchor.fromRowOffset, rowHeight, kept?.top)
   const ownX = markerFrom(anchor.toColumn, anchor.toColumnOffset)
   const ownY = markerFrom(anchor.toRow, anchor.toRowOffset)
   const toX = end(fromX, ownX, columnWidth, kept?.width)

@@ -55,8 +55,11 @@ export interface SheetEditPlan {
     readonly name: string
     readonly sourceSheetName?: string | undefined
   }[]
-  /// file names of sheets to delete (a deleted sheet is never renamed)
+  /// names of sheets to delete: the file's, or the one a rename to REMOVED_SHEET gave it
   readonly removals: readonly string[]
+  /// GladOffice: sheets made and deleted since the file was opened, from which cells went to
+  /// other sheets: they have their part while the operations are replayed, and none in the file
+  readonly passing?: SheetEditPlan['additions']
   /// the complete final tab order, as final names
   readonly order: readonly string[]
   /// visibility toggles, by final name

@@ -24,10 +24,16 @@ runs:
         # the committed MP3 encoder's included (tools/web-notices/README.md, Rust toolchain)
         toolchain: '1.94.0'
         targets: ${{ inputs.targets }}
+    # what cargo built on the newer Ubuntu asks for a glibc the older one, which the CLI addon
+    # is built on, does not have
+    - name: Cargo cache name
+      id: cargo
+      shell: bash
+      run: echo "key=gladoffice$([ "$ImageOS" = ubuntu22 ] && echo -ubuntu22)" >> "$GITHUB_OUTPUT"
     - name: Cargo cache
       uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
       with:
-        shared-key: gladoffice
+        shared-key: ${{ steps.cargo.outputs.key }}
         save-if: ${{ inputs.save-cargo == 'true' && github.ref == 'refs/heads/main' }}
         # the wasm-bindgen binary has its own cache below
         cache-bin: 'false'

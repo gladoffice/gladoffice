@@ -24,7 +24,8 @@ import { RENDER_RAW_FORMULA_KEY } from '@univerjs/preset-sheets-core'
 import { BEFORE_CELL_EDIT, INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
 import { IEditorBridgeService } from '@univerjs/sheets-ui'
 
-import { changesStructure } from './edit-journal'
+import { journalCellContentAt } from './edit-journal'
+import { fileFormulaAt } from './file-cells'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 /// Formula-view sheets for blank/demo workbooks (no LazyWorkbookState).
@@ -48,19 +49,17 @@ export function applyShowFormulasView(
   }
 }
 
-/// Formula text for a cell whose model carries no `f`: the harvested
-/// per-sheet index, unless the coordinates are unreliable (structural
-/// edits shifted them) or the user overwrote the cell this session.
+/// Formula text for a cell whose model carries no `f`: the file's, wherever
+/// it stands now, unless the user overwrote the cell this session.
 export function indexedFormulaText(
   state: LazyWorkbookState | null,
   sheetId: string,
   row: number,
   column: number,
 ): string | undefined {
-  if (!state) return undefined
-  if (changesStructure(state.editJournal.structuralOps.get(sheetId))) return undefined
-  if (state.editJournal.cells.get(sheetId)?.has(`${row}:${column}`)) return undefined
-  return state.formulaText.get(sheetId)?.get(`${row}:${column}`)
+  if (!state || journalCellContentAt(state.editJournal, sheetId, row, column).found)
+    return undefined
+  return fileFormulaAt(state, sheetId, row, column)
 }
 
 export function installFormulaViewInterceptor(

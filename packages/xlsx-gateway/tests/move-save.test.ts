@@ -170,6 +170,15 @@ describe('notes with the same words', () => {
     expect(await part(boxes)).not.toContain('_x0000_s1025')
   })
 
+  it('stay behind when their cells go to another sheet', async () => {
+    const from = { startRow: 4, endRow: 5, startColumn: 0, endColumn: 0 }
+    const block = { kind: 'move-range', from, to: from } as const
+    const part = await save([{ ...block, toSheet: 'Report' }])
+    expect(await part(comments)).toBe(PARTS[comments])
+    expect(await part(boxes)).toBe(PARTS[boxes])
+    expect(await part('xl/worksheets/sheet2.xml')).toContain('<c r="A5"><v>1</v></c>')
+  })
+
   it('a moved note keeps its picture when another one is written', async () => {
     const part = await save(
       [insert],

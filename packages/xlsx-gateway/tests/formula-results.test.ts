@@ -255,6 +255,30 @@ describe('withoutFormulaResults', () => {
     )
   })
 
+  it('leaves a held formula its value, and a held array its results and extent', () => {
+    const rows = (b1: string, c1: string, c2: string) =>
+      sheet(
+        `<row r="1"><c r="A1"><f>1</f>${b1}</c><c r="B1" t="str"><f>2</f><v>b</v></c><c r="C1" cm="1"><f t="array" ref="${c1}</c></row>` +
+          `<row r="2"><c r="C2">${c2}</c></row>`,
+      )
+    const xml = rows('<v>1</v>', 'C1:C3">X()</f><v>3</v>', '<v>4</v>')
+    const held = [{ top: 1, left: 2, bottom: 2, right: 3 }]
+    const options = {
+      dynamic: new Set([1]),
+      former: [{ top: 1, left: 3, bottom: 3, right: 3 }],
+      held,
+    }
+    expect(withoutFormulaResults(xml, 'p', options)).toBe(
+      rows('', 'C1:C3">X()</f><v>3</v>', '<v>4</v>'),
+    )
+    // a value written among the results stands in their way
+    const blocked = rows('', 'C1">X()</f>', '')
+    const way = { ...options, written: new Set(['3|3']) }
+    expect(withoutFormulaResults(xml, 'p', way)).toBe(blocked)
+    const filled = [{ top: 3, left: 1, bottom: 3, right: 9 }]
+    expect(withoutFormulaResults(xml, 'p', { ...options, filled })).toBe(blocked)
+  })
+
   it('a worksheet given in bands of rows carries its array ranges across bands', () => {
     const strip = formulaResultsStripper()
     const first = strip(
@@ -277,6 +301,16 @@ describe('ranges of the original file (Codex review 11)', () => {
         ),
       ),
     ).toEqual([{ top: 2, left: 13, bottom: 6, right: 13 }])
+  })
+
+  it('shiftedRanges takes an array along with the block that holds it, and not with a part', () => {
+    const range = { top: 2, left: 13, bottom: 6, right: 13 }
+    const block = (startRow: number, endRow: number): StructuralOp => {
+      const from = { startRow, endRow, startColumn: 12, endColumn: 12 }
+      return { kind: 'move-range', from, to: { ...from, startColumn: 2, endColumn: 2 } }
+    }
+    expect(shiftedRanges([range], [block(0, 6)])).toEqual([{ ...range, left: 3, right: 3 }])
+    expect(shiftedRanges([range], [block(2, 6)])).toEqual([range])
   })
 
   it('shiftedRanges moves, grows and shrinks ranges with the row and column operations', () => {

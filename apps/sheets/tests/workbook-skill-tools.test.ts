@@ -10,6 +10,7 @@ import {
   type ToolExecution,
 } from '../src/renderer/ai/tools'
 import { getActiveSheetInfo } from '../src/renderer/ai/workbook-readers'
+import { createEditJournal } from '../src/renderer/edit-journal'
 import type { ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 
 function call(name: string, input: Record<string, unknown>) {
@@ -270,7 +271,7 @@ describe('getActiveSheetInfo: lazy extents after structural ops', () => {
             sheets: [{ id: 'sh1', name: 'Data', rowCount: 100, columnCount: 8 }],
           },
           loadedRanges: new Map(),
-          editJournal: { visualAdds: [], structuralOps },
+          editJournal: { ...createEditJournal(), structuralOps },
         },
       },
       adapterRef: { current: { getSnapshot: () => ({ revision: 0, sheets: [] }) } },

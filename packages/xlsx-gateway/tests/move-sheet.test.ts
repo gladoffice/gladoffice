@@ -200,15 +200,20 @@ describe('dragged rows and blocks', () => {
     expect(after(rows + columns, change('delete', 'row', 0))).toBe(rows.replace('4', '3') + columns)
   })
 
-  it('a block takes its links, ranges, rules and sparkline along; merges, filter and breaks stay', () => {
+  it('a block takes its links, ranges, rules, filter and sparkline along; merges and breaks stay', () => {
     const element = (ref: string, link = ref) =>
       `<hyperlinks><hyperlink ref="${link}" display="d"/></hyperlinks>` +
       `<ignoredErrors><ignoredError sqref="${ref}"/></ignoredErrors>` +
       cf(ref, `${ref}=1`)
     const stay =
-      '<autoFilter ref="A2:B4"/><mergeCells count="1"><mergeCell ref="A2:B2"/></mergeCells>' +
+      '<mergeCells count="1"><mergeCell ref="A2:B2"/></mergeCells>' +
       '<rowBreaks count="1"><brk id="2"/></rowBreaks>'
     expect(after(stay + element('A2'), block)).toBe(stay + element('E2'))
+    const filter = (ref: string) => `<autoFilter ref="${ref}"/>`
+    expect(after(filter('A2:B4'), block)).toBe(filter('E2:F4'))
+    expect(after(filter('A1:B4'), block)).toBe(filter('A1:B4'))
+    // the sheet keeps its own when the cells leave it
+    expect(after(filter('A2:B4'), { ...block, toSheet: 'Other' })).toBe(filter('A2:B4'))
     // what stood where the block lands is overwritten
     expect(after(element('F3'), block)).toBe('')
   })
@@ -241,5 +246,53 @@ describe('a filter', () => {
     expect(moved('$A$2:$B$4')).toBe(names('$E$2:$F$4'))
     expect(moved('$A$1:$B$4')).toBe(names('$A$1:$B$4'))
     expect(moved('$E$2:$F$4')).toBe(names('$E$2:$F$4'))
+  })
+})
+
+describe('a rule some of whose cells come to read differently', () => {
+  // each of A5:A8 is compared with the cell above it: next to the line it reads another one
+  const ABOVE = 'A4&lt;&gt;A5'
+  const removed = change('delete', 'row', 5)
+  const found = (xml: string, pattern: RegExp) => [...xml.matchAll(pattern)].map(([full]) => full)
+
+  it('is split alone, and the others of its block stay whole', () => {
+    const xml = after(
+      '<conditionalFormatting sqref="A5:A8">' +
+        `<cfRule type="expression" dxfId="3" priority="1"><formula>${ABOVE}</formula></cfRule>` +
+        '<cfRule type="cellIs" dxfId="4" priority="2" operator="greaterThan"><formula>7</formula></cfRule>' +
+        '</conditionalFormatting>',
+      removed,
+    )
+    expect(found(xml, /<conditionalFormatting[\s\S]*?<\/conditionalFormatting>/g)).toEqual([
+      '<conditionalFormatting sqref="A5 A7"><cfRule type="expression" dxfId="3" priority="1">' +
+        `<formula>${ABOVE}</formula></cfRule></conditionalFormatting>`,
+      '<conditionalFormatting sqref="A6"><cfRule type="expression" dxfId="3" priority="1">' +
+        '<formula>#REF!&lt;&gt;A6</formula></cfRule></conditionalFormatting>',
+      '<conditionalFormatting sqref="A5:A7"><cfRule type="cellIs" dxfId="4" priority="2" ' +
+        'operator="greaterThan"><formula>7</formula></cfRule></conditionalFormatting>',
+    ])
+  })
+
+  it('is split in the extension list too, which counts its parts', () => {
+    const xml = after(
+      '<extLst><ext uri="{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}" xmlns:x14="x14">' +
+        '<x14:dataValidations xmlns:xm="xm" count="2">' +
+        '<x14:dataValidation type="custom" xr:uid="{1}"><x14:formula1>' +
+        `<xm:f>${ABOVE}</xm:f></x14:formula1><xm:sqref>A5:A8</xm:sqref></x14:dataValidation>` +
+        '<x14:dataValidation type="custom" xr:uid="{2}"><x14:formula1>' +
+        '<xm:f>Other!B1&gt;$B$8</xm:f></x14:formula1><xm:sqref>B1:B2</xm:sqref>' +
+        '</x14:dataValidation></x14:dataValidations></ext></extLst>',
+      removed,
+    )
+    expect(xml).toContain('count="3"')
+    expect(found(xml, /xr:uid="[^"]*"/g)).toEqual(['xr:uid="{1}"', 'xr:uid="{2}"'])
+    expect(found(xml, /<xm:(f|sqref)>.*?<\/xm:\1>/g)).toEqual([
+      `<xm:f>${ABOVE}</xm:f>`,
+      '<xm:sqref>A5 A7</xm:sqref>',
+      '<xm:f>#REF!&lt;&gt;A6</xm:f>',
+      '<xm:sqref>A6</xm:sqref>',
+      '<xm:f>Other!B1&gt;$B$7</xm:f>',
+      '<xm:sqref>B1:B2</xm:sqref>',
+    ])
   })
 })

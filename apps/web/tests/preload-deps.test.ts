@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { resolve } from 'node:path'
+import { build, loadConfigFromFile, type Rollup } from 'vite'
 import { describe, expect, it } from 'vitest'
 import { loadedWith, trimPreloads } from '../config/preload-deps'
 
@@ -32,4 +34,53 @@ describe('the preload list of a dynamic import', () => {
       resolveDependencies('assets/lazy.js', deps, { hostId: 'worker.js', hostType: 'js' }),
     ).toEqual(deps)
   })
+})
+
+it('a lazy chunk names only the files it imports itself, and its preload list all of them', async () => {
+  const web = resolve(__dirname, '..')
+  const config = await loadConfigFromFile(
+    { command: 'build', mode: 'production' },
+    resolve(web, 'vite.config.ts'),
+  )
+  const output = config!.config.build!.rollupOptions!.output as Rollup.OutputOptions
+  const files: Record<string, string> = {
+    entry: "export const open = () => import('lazy')",
+    lazy: "import { shared } from 'shared'\nexport const lazy = () => shared() + 1",
+    shared: "import { base } from 'base'\nexport const shared = () => base() + 1",
+    base: 'export const base = () => Math.random()',
+  }
+  const built = (await build({
+    configFile: false,
+    root: web,
+    logLevel: 'silent',
+    build: {
+      write: false,
+      copyPublicDir: false,
+      rollupOptions: {
+        input: 'entry',
+        preserveEntrySignatures: 'strict',
+        output: {
+          ...output,
+          manualChunks: (id) => (/^\0(shared|base)$/.test(id) ? id.slice(1) : undefined),
+        },
+      },
+    },
+    plugins: [
+      {
+        name: 'files',
+        enforce: 'pre',
+        resolveId: (id) => (id in files ? `\0${id}` : undefined),
+        load: (id) => files[id.slice(1)],
+      },
+    ],
+  })) as Rollup.RollupOutput
+  // the files the chunk of a module names
+  const named = (module: string) => {
+    const code = built.output
+      .filter((file) => file.type === 'chunk')
+      .find((file) => file.moduleIds.includes(`\0${module}`))!.code
+    return ['shared', 'base'].filter((name) => code.includes(`/${name}-`))
+  }
+  expect(named('lazy')).toEqual(['shared'])
+  expect(named('entry')).toEqual(['shared', 'base'])
 })

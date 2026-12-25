@@ -194,8 +194,7 @@ export const ko = {
   appWorkbookNotReady: '통합 문서가 준비되지 않았습니다.',
   appOpenWorkbookFirst: '먼저 통합 문서를 여십시오.',
   appOpenXlsxFirst: '먼저 XLSX 파일을 여십시오.',
-  appPivotCreated:
-    '피벗 테이블을 만들었습니다. 대상 셀은 {cell}이며, 저장하면 파일에 기록됩니다. 저장 후에는 슬라이서, 시간 표시 막대, 새로 고침을 사용할 수 있습니다.',
+  appPivotCreated: '피벗 테이블을 만들었습니다. 대상 셀은 {cell}입니다.',
   appPivotCreateFailed: '피벗 테이블을 만들지 못했습니다.',
   appPutCursorInPivot: '먼저 편집할 피벗 테이블 출력 영역 안에 커서를 두십시오.',
   appPivotNoCacheDef: '이 피벗 테이블에는 캐시 정의가 없어 편집할 수 없습니다.',
@@ -296,7 +295,8 @@ export const ko = {
     '병합하면 첫 번째 값만 유지됩니다. {count, plural, other {셀 #개}}를 지웠습니다. 실행 취소하면 값이 복원됩니다.',
   appMergeClearedNoUndo:
     '병합하면 첫 번째 값만 유지됩니다. {count, plural, other {셀 #개}}를 지웠습니다. 작업이 너무 커서 실행 취소할 수 없습니다.',
-  appPivotSheetNoStructural: '이 시트에는 피벗 테이블이 있어 아직 구조 변경을 지원하지 않습니다.',
+  appPivotSheetNoStructural:
+    '이 시트의 피벗 테이블은 셀과 함께 이동하지 않습니다 — 여기서는 행과 열을 삽입하거나 삭제할 수 없고, 셀을 병합할 수도 없습니다. 데이터 사본처럼 피벗 테이블이 없는 시트에서 변경하세요.',
   appPivotSourceNoStructural:
     '피벗 테이블은 이 시트에서 데이터를 가져옵니다 — 여기서는 행, 열, 셀을 삽입하거나 삭제할 수 없습니다. 값은 그 자리에서 변경하거나, 다른 시트에 복사본을 만들어 작업하세요.',
   appSaveErrPivotSourceShift:
@@ -316,8 +316,7 @@ export const ko = {
   appDialogCancel: '취소',
   appPivotSheetNoMove: '이 시트에는 피벗 테이블이 있어 아직 범위 이동을 지원하지 않습니다.',
   appMergeOverTable: '선택 영역이 Excel 표와 겹칩니다 — 표 안의 셀 병합은 아직 지원되지 않습니다.',
-  appTableFilterNoEdit:
-    '이 시트의 필터는 Excel 표에 속해 있어 편집 후에도 당분간 저장할 수 없습니다.',
+  appTableFilterNoEdit: '이 필터는 Excel 표에 속해 있어 이 변경 내용은 아직 저장할 수 없습니다.',
   appAutofillStreaming: '아직 스트리밍 로드 중인 영역으로는 자동 채우기를 할 수 없습니다.',
   appDvNeedsIndexed:
     '데이터 유효성 검사를 편집하려면 먼저 이 시트의 인덱싱이 완료되어야 합니다 — 잠시 후 다시 시도하십시오.',
@@ -328,6 +327,8 @@ export const ko = {
     '통합 문서를 저장한 후 다시 열면 복사본에 차트, 그림, 도형이 현재 파일에 있는 상태 그대로 표시됩니다.',
   appDuplicateScopedNames:
     '이 시트에는 시트 범위로 정의된 이름이 있어 아직 시트 복제를 지원하지 않습니다.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     '전체 열 이동은 가져온 통합 문서에 아직 저장할 수 없습니다 — 전체 행 이동은 지원됩니다.',
   // Preview / apply / undo
@@ -336,6 +337,12 @@ export const ko = {
   appDvListFromRange: '목록(범위 {range}에서)',
   appDvListTooLong:
     '선택 항목을 모두 합치면 {max}자를 넘어 Excel에서 열 수 없습니다. 항목을 셀에 입력하고 해당 범위를 선택하세요.',
+  appDvListChoice:
+    'Excel 목록에서는 선택 항목에 쉼표를 넣거나 =로 시작할 수 없습니다. 항목을 셀에 입력하고 해당 범위를 선택하세요.',
+  appDvListLeftOut:
+    'Excel은 이 드롭다운 목록의 선택 항목을 담을 수 없어 저장된 파일의 다음 위치에는 목록이 없습니다: {places}. 항목을 셀에 입력하고 해당 범위를 선택하세요.',
+  appDvMultipleSaved:
+    'Excel 목록은 셀마다 하나의 항목만 선택할 수 있어 다음 위치는 일반 드롭다운 목록으로 저장했습니다: {places}.',
   appDvMessageTooLong:
     '메시지는 Excel과 마찬가지로 {max}자까지 입력할 수 있습니다. 나머지는 보관되지 않습니다.',
   appRuleBrokenRef: '참조가 유효하지 않습니다(#REF!) — 이 규칙은 적용되지 않습니다',
@@ -370,7 +377,7 @@ export const ko = {
   // Tables
   appTableNeedsRows: '표에는 머리글 행과 데이터 행이 하나 이상 필요합니다.',
   appTableTooWide: '표는 최대 1,000개 열까지 지원합니다.',
-  appTableNameUsed: '표 이름 "{name}"은(는) 이번 세션에서 이미 사용되었습니다.',
+  appTableNameUsed: '이 통합 문서에는 이름이 "{name}"인 표 또는 정의된 이름이 이미 있습니다.',
   appTableOverlapsSession: '이 범위는 이번 세션에서 만든 표 "{name}"과(와) 겹칩니다.',
   appTableOverlapsFilter:
     '이 범위가 시트의 자동 필터({range})과(와) 겹칩니다 — 먼저 필터를 끄십시오. 표에는 자체 필터 버튼이 있습니다.',
@@ -396,7 +403,7 @@ export const ko = {
   appPivotOverlapExisting: '피벗 테이블 출력 영역이 대상 시트의 기존 피벗 테이블과 겹칩니다.',
   appPivotOverlapSession:
     '피벗 테이블 출력 영역이 이번 세션에서 만든 피벗 테이블 "{name}"과(와) 겹칩니다.',
-  appPivotNameUsed: '피벗 테이블 이름 "{name}"은(는) 이번 세션에서 이미 사용되었습니다.',
+  appPivotNameUsed: '이 통합 문서에는 이름이 "{name}"인 피벗 테이블이 이미 있습니다.',
   // Formulas / subtotal / consolidate
   appActiveCellFallback: '활성 셀',
   appFormulaStartsEquals: '수식은 "="로 시작해야 합니다.',
@@ -610,10 +617,6 @@ export const ko = {
   appSaveFailed: '통합 문서를 저장할 수 없습니다.',
   appCfRuleUnsaveable:
     '이 조건부 서식 규칙은 xlsx로 저장할 수 없습니다 — 다른 규칙 유형을 사용하십시오.',
-  appSaveErrX14Dv:
-    '이 시트에는 확장(x14) 데이터 유효성 검사가 있어 해당 유효성 검사 규칙 편집은 아직 지원되지 않습니다.',
-  appSaveErrMultiSelectList:
-    '다중 선택 목록 유효성 검사는 xlsx로 저장할 수 없습니다 — 저장하기 전에 해당 규칙을 삭제하십시오.',
   appSaveErrX14Cf: '이 영역에는 확장(x14) 조건부 서식이 있어 당분간 수정할 수 없습니다.',
   appSaveErrPivotWithSheetOps:
     '새로 만든 피벗 테이블은 시트 관리 변경과 함께 저장할 수 없습니다 — 먼저 피벗 테이블을 저장하십시오.',

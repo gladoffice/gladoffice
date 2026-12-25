@@ -4,8 +4,6 @@ import type { RefObject, Dispatch, SetStateAction } from 'react'
 import {
   cellValueBounds,
   loadVisibleRange,
-  matrixBounds,
-  journalRangeSnapshot,
   queueSparklineInstall,
   RECALC_MAX_FAILURES,
   queueFormulaRecalc,
@@ -16,15 +14,19 @@ import {
   journalSuppression,
   holdsVisuals,
   inheritDuplicateFileState,
+  isWholeInGrid,
   lazySheetMeta,
   type UniverRuntime,
   type LazyWorkbookState,
   pivotSourceSheetName,
 } from '../univer-state'
-import { recordRangeMove } from '../range-move'
+import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
+import { recordCellsMoved, sheetNamesOf } from '../range-move'
+import { filterAreaFor, holdTableFilter, tableOverlapping } from '../plan-operations/gates'
+import { changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
-import { boundsToA1 } from '../ai/selection-scope'
+import { placeOf, type GridChange } from './change-place'
 import type { pendingEditsReporter } from './save-status'
 import {
   DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
@@ -33,6 +35,7 @@ import {
   LocaleService,
   type IRange,
 } from '@univerjs/core'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { holdToExcelLimits } from '../excel-limits'
 import { collectCellFormulaTexts, quadraticFormulaError } from '../formula-cost'
@@ -47,11 +50,13 @@ import {
   recordSheetHidden,
   recordSheetRename,
   journalSize,
+  mutationNumber,
   recordDefinedNamesChange,
   recordNoteChange,
   recordStructuralOp,
+  recordLines,
+  undoLines,
   movedWith,
-  moveLinks,
   recordFilterChange,
   recordCfChange,
   recordDvChange,
@@ -64,6 +69,7 @@ import {
 } from '../edit-journal'
 import {
   COPY_SHEET_COMMAND,
+  REMOVE_SHEET_COMMAND,
   ROW_COLUMN_MUTATIONS,
   MERGE_MUTATIONS,
   AXIS_ATTR_MUTATIONS,
@@ -85,10 +91,13 @@ import {
   SET_ZOOM_COMMAND,
   pixelsToCharacterWidth,
   SET_RANGE_VALUES_COMMAND,
+  SET_TABLE_FILTER_COMMAND,
   STRUCTURAL_EDIT_COMMAND_PATTERN,
   CF_RULE_COMMAND_PATTERN,
   SORT_COMMAND_PATTERN,
+  FILTER_AREA_COMMAND_PATTERN,
   FILTER_COMMAND_PATTERN,
+  REFILTER_COMMAND_PATTERN,
   OPEN_FILTER_PANEL_OPERATION,
   MOVE_RANGE_COMMAND,
   MOVE_ROWS_COMMAND,
@@ -100,39 +109,23 @@ import {
   STRUCTURE_LOCK_COMMANDS,
   BLOCKED_COMMAND_PATTERN,
 } from '../app-constants'
+import { afterFullLoad } from '../after-full-load'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
-import { laysTableOnTable, onlyFollows } from '../line-moves'
+import { holdsArrayResults } from '../held-formulas'
+import { laysTableOnTable, onlyFollows, partsTableFromHeader, TABLE_ON_TABLE } from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapFilterRange, mapProtectedRanges } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
 import { t } from '../i18n/locale'
+import { watchKeptState } from '../undo-batch'
 import { netAxisDelta } from '../view-transform'
 
 // Source sheet id of an in-flight copy-sheet command; the next insert-sheet
 // mutation is that copy and must journal as a duplicate, not a blank add.
 let pendingCopySource: string | undefined
-
-interface GridChange {
-  id: string
-  params?: unknown
-}
-/** What a change of the grid wrote and where, for the AI (docs/spec/agent-rpc.md, Places). */
-function placeOf(runtime: UniverRuntime, { id, params }: GridChange): string {
-  const words = [id.split('.').at(-1)]
-  const workbook = runtime.univerAPI.getActiveWorkbook()
-  JSON.stringify(params, (key, value) => {
-    if (key === 'subUnitId' || key === 'sheetId')
-      words.push(workbook?.getSheetBySheetId(value)?.getSheetName())
-    if (key === 'name') words.push(value)
-    const area: CellBounds | null = value?.endRow === undefined ? cellValueBounds(value) : value
-    if (!area) return value
-    const first = value[area.startRow]?.[area.startColumn]
-    // whole rows and columns have no other bounds
-    if (Object.values(area).every(Number.isInteger)) words.push(boundsToA1(area))
-    words.push(String(first?.f ?? first?.v ?? '').slice(0, 80))
-  })
-  return words.filter(Boolean).join(' ')
-}
+// Ends the reading of the command that runs: the grid's own menu runs those that change what a
+// filter hides in no batch.
+let endCommandStep: (() => void) | undefined
 
 interface JournalListenerDeps {
   readonly runtime: UniverRuntime
@@ -173,12 +166,16 @@ export function installJournalListener(deps: JournalListenerDeps) {
   const restore = () => (restoring?.step === topStep() ? restoring : undefined)
   const report = (state: LazyWorkbookState, event: GridChange) =>
     setPendingEdits(journalSize(state.editJournal), placeOf(runtime, event))
+  /** between the mark that cells will be inserted or deleted and the one that they were */
+  let movingCells = false
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
+    if (event.id === SET_RANGE_VALUES_MUTATION) holdTableFilter(runtime, lazyWorkbookRef, event)
     if (journalSuppression.active) return
     // The formula engine re-applies cached results with these execution
     // options; they are derived state, never user edits.
     const options = event.options as { fromFormula?: boolean } | undefined
     if (options?.fromFormula) return
+    if (event.id === SET_RANGE_VALUES_MUTATION && onlyFollows(event.params)) return
     if (event.id === 'doc.mutation.rich-text-editing' && editingCellRef.current) {
       const params = event.params as { unitId?: string; isSync?: boolean } | undefined
       if (
@@ -197,12 +194,20 @@ export function installJournalListener(deps: JournalListenerDeps) {
       pendingCopySource = undefined
       return
     }
+    if (endCommandStep && REFILTER_COMMAND_PATTERN.test(event.id)) {
+      endCommandStep()
+      endCommandStep = undefined
+      return
+    }
     // Undo and Redo of what the journal holds beside the grid: one report for every such step
     if (event.id === VISUAL_UNDO_COMMAND_ID) {
       const { direction } = event.params as { direction: string }
       const state = lazyWorkbookRef.current
+      if (!state) return
       const what = `${direction} of a step beside the cells: a table, chart, shape, link or setting`
-      if (state) setPendingEdits(journalSize(state.editJournal), what)
+      setPendingEdits(journalSize(state.editJournal), what)
+      // a page setup may be among it, and no mutation tells of that
+      for (const sheetId of [...pageBreakLayersRef.current.keys()]) installPageBreakLayers(sheetId)
       return
     }
     const rowColumn = ROW_COLUMN_MUTATIONS[event.id]
@@ -216,13 +221,13 @@ export function installJournalListener(deps: JournalListenerDeps) {
       !merge &&
       !axisAttr &&
       !SHEET_LIFECYCLE_MUTATIONS.has(event.id) &&
-      event.id !== REORDER_RANGE_MUTATION &&
       !FILTER_MUTATIONS.has(event.id) &&
       !CF_MUTATIONS.has(event.id) &&
       !DV_MUTATIONS.has(event.id) &&
       !DEFINED_NAME_MUTATIONS.has(event.id) &&
       !NOTE_MUTATIONS.has(event.id) &&
-      event.id !== MOVE_RANGE_MUTATION &&
+      event.id !== CELLS_MOVED_MUTATION &&
+      event.id !== REORDER_RANGE_MUTATION &&
       event.id !== MOVE_ROWS_MUTATION &&
       event.id !== SET_FROZEN_MUTATION &&
       event.id !== TOGGLE_GRIDLINES_MUTATION &&
@@ -254,6 +259,11 @@ export function installJournalListener(deps: JournalListenerDeps) {
         }
       | undefined
     if (params?.unitId !== `file-${state.file.sha256}`) return
+    const undone = isUndo(params) ? topStep()!.redoMutations : []
+    state.editJournal.step = {
+      mutation: mutationNumber(params),
+      undone: undone.map((one) => mutationNumber(one.params!)),
+    }
     if (SHEET_LIFECYCLE_MUTATIONS.has(event.id)) {
       if (event.id === 'sheet.mutation.insert-sheet') {
         const { id, name } = params.sheet ?? {}
@@ -262,24 +272,11 @@ export function installJournalListener(deps: JournalListenerDeps) {
             recordSheetDuplicate(state.editJournal, id, name, pendingCopySource)
             inheritDuplicateFileState(state, id, pendingCopySource)
             if (holdsVisuals(state, pendingCopySource)) setMessage(t('appDuplicateVisuals'))
-            if (
-              lazySheetMeta(state, pendingCopySource) &&
-              !(state.formulaMode && state.flags.preloadComplete)
-            ) {
-              state.streamAliases.set(id, pendingCopySource)
-              const resident = state.loadedRanges.get(pendingCopySource)
-              if (resident) state.loadedRanges.set(id, resident)
-              // The copy becomes active before this handler ran; its
-              // first viewport load found no meta and bailed.
-              setTimeout(() => {
-                if (lazyWorkbookRef.current !== state) return
-                const copy = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(id)
-                if (copy) void loadVisibleRange(runtime, lazyWorkbookRef, copy, setMessage)
-              }, 0)
-            }
             pendingCopySource = undefined
           } else {
             recordSheetInsert(state.editJournal, id, name)
+            // back from a deletion, it lacks the rows that were loaded meanwhile
+            if (!state.formulaMode && lazySheetMeta(state, id)) state.flags.preloadComplete = false
           }
         }
       } else if (event.id === 'sheet.mutation.remove-sheet') {
@@ -315,35 +312,20 @@ export function installJournalListener(deps: JournalListenerDeps) {
         }
       }
       report(state, event)
+      if (state.formulaMode) queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
       return
     }
-    // Move-range carries its sheet ids inside from/to, not at top level.
-    if (event.id === MOVE_RANGE_MUTATION) {
-      const move = event.params as
-        | {
-            from?: { subUnitId?: string; value?: unknown }
-            to?: { subUnitId?: string; value?: unknown }
-            fromRange?: IRange
-            toRange?: IRange
-          }
-        | undefined
-      const fromSheet = move?.from?.subUnitId ?? params.subUnitId
-      const toSheet = move?.to?.subUnitId ?? params.subUnitId
-      const fromRange = move?.fromRange ?? matrixBounds(move?.from?.value)
-      const toRange = move?.toRange ?? matrixBounds(move?.to?.value)
-      if (fromSheet && fromRange) journalRangeSnapshot(runtime, state, fromSheet, fromRange)
-      if (toSheet && toRange) journalRangeSnapshot(runtime, state, toSheet, toRange)
-      // what follows a block to another sheet is not modelled
-      if (fromSheet && fromSheet === toSheet && fromRange && toRange) {
-        recordRangeMove(runtime, state, fromSheet, fromRange, toRange, isUndo(event.params))
-        refreshLazyVisuals(state)
-      }
-      // Moved cells feed charts too, same as value mutations.
-      if (fromSheet && fromRange) queueChartDataSync(fromSheet, fromRange)
-      if (toSheet && toRange) queueChartDataSync(toSheet, toRange)
+    if (event.id === CELLS_MOVED_MUTATION) {
+      const moved = event.params as CellsMovedParams
+      movingCells = !moved.op
+      for (const [sheetId, bounds] of recordCellsMoved(runtime, state, moved))
+        queueChartDataSync(sheetId, bounds)
+      if (moved.op) refreshLazyVisuals(state)
       report(state, event)
+      queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
       return
     }
+    if (movingCells && (event.id === SET_RANGE_VALUES_MUTATION || rowColumn)) return
     // Workbook-level: defined-name mutations carry no subUnitId.
     if (DEFINED_NAME_MUTATIONS.has(event.id)) {
       if (onlyFollows(params)) return
@@ -371,19 +353,21 @@ export function installJournalListener(deps: JournalListenerDeps) {
         rowHeight?: number | Record<number, number>
         colWidth?: number | Record<number, number>
         autoHeightInfo?: number | Record<number, number>
+        fitted?: true
       }
-      const uniform = axisAttr.axis === 'row' ? attrParams.rowHeight : attrParams.colWidth
+      const { fitted } = attrParams
+      const sizes = attrParams.rowHeight ?? attrParams.colWidth ?? attrParams.autoHeightInfo
       const toFileSize = (pixels: number): number =>
         axisAttr.axis === 'row'
           ? Math.round(pixels * 0.75 * 100) / 100
           : pixelsToCharacterWidth(pixels)
-      for (const range of attrParams.ranges ?? []) {
+      if (isUndo(params)) undoLines(state.editJournal, params.subUnitId)
+      for (const range of isUndo(params) ? [] : (attrParams.ranges ?? [])) {
         const start = axisAttr.axis === 'row' ? range.startRow : range.startColumn
         const end = axisAttr.axis === 'row' ? range.endRow : range.endColumn
         if (!Number.isInteger(start) || !Number.isInteger(end) || end < start) continue
-        const sizeKind = axisAttr.axis === 'row' ? 'set-row-size' : 'set-col-size'
         if (axisAttr.kind === 'hidden') {
-          recordStructuralOp(state.editJournal, params.subUnitId, {
+          recordLines(state.editJournal, params.subUnitId, {
             kind: axisAttr.axis === 'row' ? 'set-rows-hidden' : 'set-cols-hidden',
             start,
             end,
@@ -392,23 +376,23 @@ export function installJournalListener(deps: JournalListenerDeps) {
         } else {
           // Setting an explicit height ALSO emits the auto-size mutation with
           // autoHeightInfo=0 (auto off) — only auto ON resets the height.
-          const sizes = axisAttr.kind === 'auto-size' ? attrParams.autoHeightInfo : uniform
           const sizeOf = (line: number): number | null | undefined => {
             const size = typeof sizes === 'number' ? sizes : sizes?.[line]
             if (axisAttr.kind === 'auto-size') return size === 1 ? null : undefined
             return typeof size === 'number' ? toFileSize(size) : undefined
           }
-          // an undo names each line's size: one op a run of equal lines
+          // AutoFit names each column's width: one op a run of equal lines
           let first = start
           for (let line = start; line <= end; line += 1) {
             const size = sizeOf(line)
             if (line < end && sizeOf(line + 1) === size) continue
             if (size !== undefined)
-              recordStructuralOp(state.editJournal, params.subUnitId, {
-                kind: sizeKind,
+              recordLines(state.editJournal, params.subUnitId, {
+                kind: axisAttr.axis === 'row' ? 'set-row-size' : 'set-col-size',
                 start: first,
                 end: line,
                 size,
+                ...(fitted && { fitted }),
               })
             first = line + 1
           }
@@ -418,14 +402,15 @@ export function installJournalListener(deps: JournalListenerDeps) {
       if (pageBreakLayersRef.current.has(params.subUnitId)) {
         installPageBreakLayers(params.subUnitId)
       }
+      // Univer moves a picture with the cell it stands on, also one that keeps its place
+      if (holdsVisuals(state, params.subUnitId)) refreshLazyVisuals(state)
       report(state, event)
       return
     }
     if (FILTER_MUTATIONS.has(event.id)) {
-      // a table's filter is never edited, and goes along with its table
-      if (!onlyFollows(params) && state.filterOrigins.get(params.subUnitId)?.origin !== 'table')
-        recordFilterChange(state.editJournal, params.subUnitId)
+      if (!onlyFollows(params)) recordFilterChange(state.editJournal, params.subUnitId)
       if (pageBreakLayersRef.current.has(params.subUnitId)) installPageBreakLayers(params.subUnitId)
+      if (holdsVisuals(state, params.subUnitId)) refreshLazyVisuals(state)
       report(state, event)
       return
     }
@@ -486,15 +471,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
     // only a CSV or TSV Save asks where a cell stood
     if (cellMove && state.file.textDelimiter)
       recordCellMove(state.editJournal.cellMoves, params.subUnitId, cellMove)
-    if (event.id === REORDER_RANGE_MUTATION) {
-      if (params.range) {
-        journalRangeSnapshot(runtime, state, params.subUnitId, params.range, params.order)
-        // Sorted cells feed charts too, same as value mutations.
-        queueChartDataSync(params.subUnitId, params.range)
-        report(state, event)
-      }
-      return
-    }
+    // the marks around a sort tell the journal the rest
+    if (event.id === REORDER_RANGE_MUTATION) return
     if (rowColumn || event.id === MOVE_ROWS_MUTATION) {
       if (!cellMove || !('index' in cellMove)) return
       const structuralOp = cellMove
@@ -506,15 +484,16 @@ export function installJournalListener(deps: JournalListenerDeps) {
           ?.getSheetBySheetId(structuralSheetId)
           ?.getSheetName() ??
         state.file.sheets.find((sheet) => sheet.id === structuralSheetId)?.name
-      const step = topStep()
       const refills = recordStructuralOp(
         state.editJournal,
         structuralSheetId,
         structuralOp,
         structuralSheetName,
         isUndo(params),
+        sheetNamesOf(runtime),
       )
-      restoring = refills ? { step, filled: false } : undefined
+      restoring = refills ? { step: topStep(), filled: false } : undefined
+      holdTableFilter(runtime, lazyWorkbookRef, event)
       // File visuals shift on-screen too (the save shifts the file's own
       // anchors and c:f refs independently); keeping the in-memory copy in
       // the new space keeps the preview and the live data sync honest.
@@ -527,7 +506,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
         )
       })
       refreshLazyVisuals(state)
-      moveLinks(state.hyperlinkTargets, structuralSheetId, structuralSheetName ?? '', structuralOp)
       const filter = state.filterOrigins.get(structuralSheetId)
       if (filter)
         state.filterOrigins.set(
@@ -551,10 +529,10 @@ export function installJournalListener(deps: JournalListenerDeps) {
       }
       // Univer shifted its installed cells itself, but the loaded-range
       // bookkeeping and frozen strip are now stale — refetch the viewport
-      // through the updated coordinate mapping. Moves are exempt: they
-      // are gated to fully loaded sheets, and the refetch would re-install
-      // cells through undoable commands, burying the move's undo entry.
-      if (structuralOp.kind !== 'move-rows') {
+      // through the updated coordinate mapping. A full load has every cell:
+      // the refetch would re-install them through undoable commands, burying
+      // the undo entry, and have their formulas computed again.
+      if (!state.flags.preloadComplete) {
         state.loadedRanges.delete(params.subUnitId)
         state.frozenStripKeys.delete(params.subUnitId)
       }
@@ -578,6 +556,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         void loadVisibleRange(runtime, lazyWorkbookRef, activeSheet, setMessage)
       }
       report(state, event)
+      queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
       return
     }
     if (merge) {
@@ -594,19 +573,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
         })
       }
       report(state, event)
-      return
-    }
-    // Copy-sheet batches a large source's cellData into follow-up chunk
-    // mutations; the save clones the worksheet part, so journaling them
-    // as edits would duplicate (and re-encode) content the clone covers.
-    // A >20k-cell paste (and its undo/redo) splits into chunks with the
-    // same flag but runs them as plain mutations; copy-sheet's real local
-    // pass is the idle re-run, which carries onlyLocal.
-    const chunkOptions = event.options as { onlyLocal?: boolean } | undefined
-    if (
-      (event.params as { __splitChunk__?: boolean } | undefined)?.__splitChunk__ &&
-      chunkOptions?.onlyLocal
-    ) {
       return
     }
     // the journal has the edits of the deleted lines back; their other cells are the file's
@@ -637,6 +603,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
     report(state, event)
     const contentEdited = recorded.some((entry) => entry.hasValue || entry.formula !== undefined)
     if (contentEdited) {
+      queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
       const valueEntries = recorded.filter((entry) => entry.hasValue || entry.formula !== undefined)
       queueChartDataSync(params.subUnitId, {
         startRow: Math.min(...valueEntries.map((entry) => entry.row)),
@@ -654,14 +621,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
     }
     if (
       !state.formulaMode &&
-      contentEdited &&
-      state.closure.status === 'unavailable' &&
-      state.recalc.failures < RECALC_MAX_FAILURES
-    ) {
-      queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
-    } else if (
-      !state.formulaMode &&
       state.closure.status !== 'active' &&
+      (state.closure.status !== 'unavailable' || state.recalc.failures >= RECALC_MAX_FAILURES) &&
       recorded.some((entry) => entry.formula)
     ) {
       setMessage(t('appFormulaRecordedPartial'))
@@ -682,6 +643,8 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
     const state = lazyWorkbookRef.current
     if (journalSuppression.active || !state) return
+    // a command refused below never ends; the next one starts anew
+    if (REFILTER_COMMAND_PATTERN.test(event.id)) endCommandStep = watchKeptState(runtime, state)
     const cut = holdToExcelLimits(event.id, event.params, runtime, state, pendingCopySource)
     if (cut) setMessage(cut)
     const options = event.options as { fromFormula?: boolean } | undefined
@@ -788,12 +751,13 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
       const sheet = state.file.sheets.find((candidate) => candidate.id === subUnitId)
-      if (sheet && sheet.pivotRanges.length > 0) {
+      if (subUnitId !== undefined && pivotAreas(state, subUnitId).length > 0) {
         event.cancel = true
         setMessage(t('appPivotSheetNoStructural'))
         return
       }
-      // The save refuses shifts on a sheet a file PivotTable reads its data from.
+      // The save refuses shifts on a sheet a file's PivotTable reads its data from, and a new
+      // one's area does not move with them.
       if (
         sheet &&
         /^sheet\.command\.(insert|remove)-(row|col)/.test(event.id) &&
@@ -801,8 +765,12 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       ) {
         event.cancel = true
         setMessage(t('appPivotSourceNoStructural'))
-        return
       }
+      return
+    }
+    if (changesPivotCells(runtime, state, event)) {
+      event.cancel = true
+      setMessage(t('appPivotCellNoEdit'))
       return
     }
     if (
@@ -849,35 +817,56 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       // streamed data would silently produce wrong results, and in
       // value mode a rewrite would detach formula cells from their
       // sidecar-held formulas — those stay gated on formula mode.
-      if (!isFilter && !isAddedSheet && (!state.formulaMode || !state.flags.preloadComplete)) {
+      if (!isFilter && !isWholeInGrid(state, subUnitId ?? '')) {
         event.cancel = true
         setMessage(t('appNeedFullLoadSort'))
         return
       }
+      const { unitId, range } = (event.params ?? {}) as { unitId?: string; range?: IRange }
       if (
-        (event.id === MOVE_RANGE_COMMAND ||
-          event.id === MOVE_ROWS_COMMAND ||
-          RANGE_SHIFT_COMMAND_PATTERN.test(event.id)) &&
-        state.file.sheets.find((candidate) => candidate.id === subUnitId)?.pivotRanges.length
+        /\.(?:sort|reorder)-range$/.test(event.id) &&
+        unitId !== undefined &&
+        subUnitId !== undefined &&
+        range &&
+        holdsArrayResults(runtime, lazyWorkbookRef, { unitId, subUnitId }, range)
       ) {
-        event.cancel = true
-        setMessage(t('appPivotSheetNoMove'))
-        return
-      }
-      if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, event, subUnitId ?? '')) {
         event.cancel = true
         const locale = runtime.univer.__getInjector().get(LocaleService)
-        setMessage(locale.t('sheets-table-ui.tableRangeWithOtherTableError'))
+        setMessage(locale.t('sheets-sort-ui.error.formula-array'))
         return
       }
-      if (
-        FILTER_COMMAND_PATTERN.test(event.id) &&
-        subUnitId !== undefined &&
-        state.filterOrigins.get(subUnitId)?.origin === 'table'
-      ) {
+      const pivotRefusal = pivotMoveRefusal(state, subUnitId ?? '', event.id)
+      if (pivotRefusal) {
         event.cancel = true
-        setMessage(t('appTableFilterNoEdit'))
+        setMessage(t(pivotRefusal))
+        return
       }
+      if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, event)) {
+        event.cancel = true
+        const locale = runtime.univer.__getInjector().get(LocaleService)
+        setMessage(locale.t(TABLE_ON_TABLE))
+        return
+      }
+      if (event.id === MOVE_ROWS_COMMAND && partsTableFromHeader(runtime, event)) {
+        event.cancel = true
+        setMessage(t('appTableNeedsRows'))
+        return
+      }
+      if (FILTER_AREA_COMMAND_PATTERN.test(event.id) && subUnitId !== undefined) {
+        const to = (event.params ?? {}) as { range?: IRange }
+        // the save has no place for a sheet's filter that reaches beyond a table
+        const reaches = !!to.range && tableOverlapping(state, subUnitId, to.range, true) !== null
+        const ofTable = state.filterOrigins.get(subUnitId)?.origin === 'table'
+        if (to.range) to.range = filterAreaFor(state, subUnitId, to.range) ?? to.range
+        if (!reaches && !ofTable) return
+        event.cancel = true
+        showToast(t(ofTable ? 'appTableFilterNoEdit' : 'appAutoFilterCreateFailed'), 'info')
+      }
+      return
+    }
+    if (event.id === SET_TABLE_FILTER_COMMAND) {
+      event.cancel = true
+      showToast(t('appTableFilterNoEdit'), 'info')
       return
     }
     if (event.id === AUTO_FILL_COMMAND && !state.flags.preloadComplete) {
@@ -926,16 +915,23 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       setMessage(t('appWorkbookStructureLocked'))
       return
     }
+    // A copy, and a deleted sheet that Undo brings back, have the cells the grid had then.
+    const afterLoad = (waiting: string, subUnitId: string | undefined) => {
+      event.cancel = true
+      const run = () => runtime.univerAPI.executeCommand(event.id, { ...event.params, subUnitId })
+      afterFullLoad({ lazyWorkbookRef, setMessage }, waiting, run).catch(() => {})
+    }
+    if (event.id === REMOVE_SHEET_COMMAND && state.flags.preloadRunning) {
+      afterLoad('', (event.params as { subUnitId?: string } | undefined)?.subUnitId)
+      return
+    }
     if (event.id === COPY_SHEET_COMMAND) {
       const subUnitId =
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
       const isAddedSheet = subUnitId !== undefined && state.editJournal.sheets.added.has(subUnitId)
-      // The Univer-side copy clones only the resident window of a
-      // streamed source; the insert-sheet handler below aliases the copy
-      // to its source so the rest streams in like any other sheet.
       const sheet = subUnitId === undefined ? undefined : lazySheetMeta(state, subUnitId)
-      if (sheet && sheet.pivotRanges.length > 0) {
+      if (sheet && pivotAreas(state, sheet.id).length > 0) {
         event.cancel = true
         setMessage(t('appPivotSheetNoDuplicate'))
         return
@@ -958,6 +954,15 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       if (!isAddedSheet && scopedNames) {
         event.cancel = true
         setMessage(t('appDuplicateScopedNames'))
+        return
+      }
+      if (sheet && !isWholeInGrid(state, sheet.id)) {
+        if (state.formulaMode && state.flags.preloadRunning)
+          afterLoad(t('appCopyLoadingRange', { range: sheet.name }), sheet.id)
+        else {
+          event.cancel = true
+          setMessage(t('appDuplicateNeedsFullLoad'))
+        }
         return
       }
       if (subUnitId !== undefined) pendingCopySource = subUnitId

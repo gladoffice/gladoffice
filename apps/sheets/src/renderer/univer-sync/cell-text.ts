@@ -88,7 +88,7 @@ export function shrinkToFitFontSize(
 /// or differently-aligned cell. Excel centers the anchor text across that
 /// run without merging; single-cell runs are omitted.
 export function centerContinuousRunEnds(
-  cells: WorkbookRangeResult['cells'],
+  cells: readonly WorkbookRangeResult['cells'][number][],
   range: IRange,
   styles: readonly WorkbookCellStyle[],
 ): Map<number, Map<number, number>> {

@@ -619,18 +619,18 @@ export async function runWorkbookDsl(
       TWO_BATCHES,
     )
   }
-  // and a new table next to row/column changes on its own sheet
+  // and a new table next to moved lines or merges on its own sheet; a size moves no cell
   for (const table of ops.filter((op) => op.op === 'addTable')) {
     const clash = ops.find(
       (op) =>
         op !== table &&
-        (STRUCTURAL.has(op.op) || ROW_COL.has(op.op)) &&
+        (STRUCTURAL.has(op.op) || op.op === 'mergeCells' || op.op === 'unmergeCells') &&
         (op.sheetId === undefined || op.sheetId === table.sheetId),
     )
     if (clash) {
       throw new CliError(
         EXIT.usage,
-        `ops rejected: addTable cannot share a batch with row/column, merge or size ops on the same sheet (${clash.op}); run them as two batches`,
+        `ops rejected: addTable cannot share a batch with row/column or merge ops on the same sheet (${clash.op}); run them as two batches`,
         undefined,
         TWO_BATCHES,
       )

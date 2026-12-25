@@ -53,7 +53,7 @@ export function renameColumnsInFormula(formula: string, renames: ColumnRenames):
   })
 }
 
-/** What a save wrote on one sheet; `moved` when a dragged block's cells are among it. */
+/** What a save wrote on one sheet; `moved` when cells moved by themselves there. */
 export interface WrittenCells {
   readonly path: string
   readonly edits: readonly CellEdit[]
@@ -85,12 +85,13 @@ export async function syncTableHeaders(
       if (headerRows === 0) continue
       const typed = edits.filter((edit) => edit.writeValue && edit.row === row)
       const filled = fills.filter((fill) => fill.startRow <= row && row <= fill.endRow)
-      if (typed.length + filled.length === 0) continue
+      if (typed.length + filled.length === 0 && !moved) continue
       let sheetXml = await pkg.readText(path)
       const sharedStrings = await readSharedStrings(pkg)
       const columns = listTableColumns(tableXml).map(({ id, name }, index) => {
         const column = startColumn + index
         const written =
+          moved ||
           typed.some((edit) => edit.column === column) ||
           filled.some((fill) => fill.startColumn <= column && column <= fill.endColumn)
         const cell = `${columnLabel(column)}${row + 1}`

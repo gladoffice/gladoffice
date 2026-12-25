@@ -11,6 +11,7 @@ import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import { outlineLevelRuns } from '@gladoffice/sheets-core/outline-subtotal'
 import { dvRuleModel } from '@gladoffice/sheets-core/data-validation'
 import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
+import { freeName } from '@gladoffice/sheets-core/free-name'
 import {
   absRangeRef,
   seriesDataEdit,
@@ -28,7 +29,6 @@ import {
   areasOverlap,
   buildPivotLayout,
   PivotLayoutError,
-  pivotOutputArea,
   type PivotScalar,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import type { SheetFilterState } from '@gladoffice/xlsx-gateway/gateway/xlsx-filter'
@@ -41,6 +41,14 @@ import type {
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import { placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import {
+  PASSWORD_REFUSAL,
+  protectSheetRefusal,
+  sheetProtectionWish,
+  sheetProtectionWrite,
+  type SheetProtectionWish,
+} from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
 import type {
@@ -128,11 +136,13 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const fileState = (sheetName: string): SheetFileState =>
     file.sheets.get(sheetName) ?? {
       conditionalFormats: 0,
-      dataValidations: 0,
+      validated: false,
       autoFilter: null,
+      tables: [],
       hiddenRows: [],
       rowOutline: new Map(),
       colOutline: new Map(),
+      passwordProtected: false,
       notes: [],
       pivots: [],
     }
@@ -149,6 +159,20 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       },
     )
   }
+  const gone = input.tableEdits?.flatMap((edit) => (edit.remove ? edit.name : [])) ?? []
+  const tablesOn = (at: string) => fileState(at).tables.filter((t) => !gone.includes(t.name))
+  /** Refuses an op on the filter of a table that has criteria, which this writer would drop. */
+  const keepTableCriteria = (index: number, op: string, sheet: string, range?: RangeBounds) => {
+    const table = tablesOn(sheet).find(
+      (held) => held.filtered && (!range || areasOverlap(held.range, range)),
+    )
+    if (table)
+      reject(
+        index,
+        op,
+        `table "${table.name}" has filter criteria, which the CLI cannot keep; change them in the GladOffice app or Excel, or run setFilter on a range outside the table`,
+      )
+  }
 
   const hyperlinks = new Map<string, SheetHyperlinkEdits['edits'][number][]>()
   const notes = new Map<string, SheetNote[]>()
@@ -159,7 +183,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const filters = new Map<string, FilterDraft>()
   const cf = new Map<string, { rules: CfWireRule[]; cleared: boolean; remove: RangeBounds[] }>()
   const dv = new Map<string, { rules: DvWireRule[]; remove: RangeBounds[] }>()
-  const protections = new Map<string, boolean>()
+  const protections = new Map<string, SheetProtectionWish>()
   let workbookProtection: { lockStructure: boolean } | null = null
   const hidden = new Map<string, SheetStructuralOps['ops'][number][]>()
   /** `r:` / `c:` + sheet name → outline levels as the batch's group ops have left them */
@@ -176,14 +200,18 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const tabs: SheetTabOps = { moves: [], hidden: [], duplicates: [] }
   const warnings: string[] = []
   let names: DefinedNameEntry[] | null = null
-  const tableNames = new Set(file.tableNames)
-  const nextTableName = () => {
-    for (let n = 1; ; n++) if (!tableNames.has(`Table${n}`)) return `Table${n}`
-  }
+  const tableNames = new Set(file.tableNames.map((n) => n.toLowerCase()))
+  // Excel keeps tables and defined names in one list
+  const tableAndDefinedNames = () =>
+    new Set([...tableNames, ...(names ?? file.definedNames).map((n) => n.name.toLowerCase())])
 
   for (const op of ops) {
     const i = op.__index
     switch (op.op) {
+      case 'formatRange':
+        if (op.format.locked === false && fileState(name(op.sheetId)).passwordProtected)
+          reject(i, op.op, PASSWORD_REFUSAL)
+        break
       case 'setHyperlink': {
         const sheet = name(op.sheetId)
         const { row, column } = parseAddress(op.address)
@@ -341,20 +369,36 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         tabs.duplicates.push({ source, name: copy })
         break
       }
-      case 'protectSheet':
-        protections.set(name(op.sheetId), op.protected)
+      case 'protectSheet': {
+        const sheet = name(op.sheetId)
+        const refusal = protectSheetRefusal(op, fileState(sheet).passwordProtected)
+        if (refusal) reject(i, op.op, refusal)
+        protections.set(sheet, sheetProtectionWish(op, protections.get(sheet)))
         break
+      }
       case 'protectWorkbook':
         workbookProtection = { lockStructure: op.protected }
         break
       case 'setFilter': {
         const sheet = name(op.sheetId)
-        filters.set(sheet, { range: parseRange(op.range), columns: new Map(), cleared: false })
+        let range = parseRange(op.range)
+        keepTableCriteria(i, op.op, sheet, range)
+        // the save writes a filter inside a table over all its rows but the totals
+        const table = tablesOn(sheet).find(
+          ({ range: area }) =>
+            range.startRow >= area.startRow &&
+            range.endRow <= area.endRow &&
+            range.startColumn >= area.startColumn &&
+            range.endColumn <= area.endColumn,
+        )
+        if (table) range = { ...table.range, endRow: table.range.endRow - table.totalsRows }
+        filters.set(sheet, { range, columns: new Map(), cleared: false })
         break
       }
       case 'clearFilter': {
         const sheet = name(op.sheetId)
         const current = filters.get(sheet)?.range ?? fileState(sheet).autoFilter?.range
+        keepTableCriteria(i, op.op, sheet, current)
         if (!current) {
           warnings.push(`ops[${i}] (clearFilter): ${sheet} has no filter; nothing to clear`)
           break
@@ -374,6 +418,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         }
         if (!draft) {
           const existing = fileState(sheet).autoFilter
+          keepTableCriteria(i, op.op, sheet, existing?.range)
           if (!existing) reject(i, op.op, `${sheet} has no filter; run setFilter first`)
           if (existing!.hasCriteria) {
             reject(
@@ -419,17 +464,14 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         const sheet = name(op.sheetId)
         const bounds = parseRange(op.range)
         const draft = dv.get(sheet) ?? { rules: [], remove: [] }
-        const before = draft.rules.length
+        if (op.validation === null && draft.rules.length === 0 && !fileState(sheet).validated)
+          warnings.push(
+            `ops[${i}] (setDataValidation): ${sheet}!${op.range} has no validation; nothing to remove`,
+          )
         draft.rules = draft.rules.filter((r) => !sameArea(r.ranges[0]!, bounds))
         draft.remove = draft.remove.filter((r) => !sameArea(r, bounds))
-        if (op.validation === null) {
-          if (fileState(sheet).dataValidations > 0) draft.remove.push(bounds)
-          else if (draft.rules.length === before) {
-            warnings.push(
-              `ops[${i}] (setDataValidation): ${sheet}!${op.range} has no validation; nothing to remove`,
-            )
-          }
-        } else {
+        if (op.validation === null) draft.remove.push(bounds)
+        else {
           draft.rules.push({
             ranges: [bounds],
             rule: dvRuleModel(op.validation, file.date1904 === true),
@@ -439,6 +481,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         break
       }
       case 'addDefinedName': {
+        if (tableNames.has(op.name.toLowerCase()))
+          reject(i, op.op, `a table named "${op.name}" already exists`)
         names ??= [...file.definedNames]
         const existing = names.findIndex((n) => n.name === op.name && n.sheetIndex === undefined)
         const entry = { name: op.name, formula: op.ref.replace(/^=/, '') }
@@ -596,10 +640,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         }
         if (bounds.endRow === bounds.startRow)
           reject(i, op.op, 'the range needs at least one data row under the header')
-        const tableName = op.name ?? nextTableName()
-        if (tableNames.has(tableName))
-          reject(i, op.op, `a table named "${tableName}" already exists`)
-        tableNames.add(tableName)
+        const taken = tableAndDefinedNames()
+        const tableName = op.name ?? freeName('Table', taken)
+        if (taken.has(tableName.toLowerCase()))
+          reject(i, op.op, `a table or defined name "${tableName}" already exists`)
+        tableNames.add(tableName.toLowerCase())
         tables.push({
           sheetName: sheet,
           area: bounds,
@@ -716,25 +761,24 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           if (err instanceof PivotLayoutError) reject(i, op.op, err.message)
           throw err
         }
-        const anchor = parseAddress(op.targetCell)
-        const location = pivotOutputArea(anchor, layout!)
-        const ref = `${columnLabel(location.startColumn)}${location.startRow + 1}:${columnLabel(location.endColumn)}${location.endRow + 1}`
-        if (targetId === op.sheetId && areasOverlap(location, source)) {
+        const { anchor, matrix, headerRows, block, location } = placePivot(layout!, op.targetCell)
+        const ref = `${columnLabel(block.startColumn)}${block.startRow + 1}:${columnLabel(block.endColumn)}${block.endRow + 1}`
+        if (targetId === op.sheetId && areasOverlap(block, source)) {
           reject(i, op.op, `the pivot output ${ref} would overlap its source ${op.sourceRange}`)
         }
         const clash =
-          fileState(targetName).pivots.find((p) => areasOverlap(location, p.range)) ??
-          pivots.find((p) => p.sheetName === targetName && areasOverlap(location, p.location))
+          fileState(targetName).pivots.find((p) => areasOverlap(block, p.range)) ??
+          pivots.find((p) => p.sheetName === targetName && areasOverlap(block, p.location))
         if (clash) reject(i, op.op, `the pivot output ${ref} would overlap pivot "${clash.name}"`)
         const targetCells = sheetAfter(targetId)?.cells ?? {}
         const occupied = Object.entries(targetCells).filter(([address, cell]) => {
           if ((cell.value === null || cell.value === '') && !cell.formula) return false
           const at = parseAddress(address)
           return (
-            at.row >= location.startRow &&
-            at.row <= location.endRow &&
-            at.column >= location.startColumn &&
-            at.column <= location.endColumn
+            at.row >= block.startRow &&
+            at.row <= block.endRow &&
+            at.column >= block.startColumn &&
+            at.column <= block.endColumn
           )
         })
         if (occupied.length) {
@@ -751,31 +795,23 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           [...file.sheets.values()].flatMap((s) => s.pivots.map((p) => p.name.toLowerCase())),
         )
         for (const p of pivots) taken.add(p.name.toLowerCase())
-        let pivotName = op.name
-        if (pivotName === undefined) {
-          for (let n = 1; ; n++) {
-            if (!taken.has(`pivottable${n}`)) {
-              pivotName = `PivotTable${n}`
-              break
-            }
-          }
-        } else if (taken.has(pivotName.toLowerCase())) {
+        const pivotName = op.name ?? freeName('PivotTable', taken)
+        if (taken.has(pivotName.toLowerCase()))
           reject(i, op.op, `a pivot named "${pivotName}" already exists`)
-        }
         pivots.push({
           sheetName: targetName,
           sourceSheetName: sourceName,
           sourceArea: source,
           location,
-          name: pivotName!,
+          name: pivotName,
           ...layout!.definition,
         })
         const formats = new Map(layout!.numberFormats.map((f) => [f.columnOffset, f.format]))
-        layout!.matrix.forEach((line, r) => {
+        matrix.forEach((line, r) => {
           line.forEach((value, c) => {
             if (value === null || value === '') return
             // a value's numFmt covers its data rows and grand total, as Excel formats them
-            const format = r >= layout!.headerRows ? formats.get(c) : undefined
+            const format = r >= headerRows ? formats.get(c) : undefined
             baked.push({
               sheetName: targetName,
               row: anchor.row + r,
@@ -843,19 +879,23 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     filterStates,
     cfStates: [...cf].map(([sheetName, s]) => ({
       sheetName,
-      rules: s.rules,
+      // the last one made comes first, as on the screen
+      rules: [...s.rules].reverse(),
       append: !s.cleared,
       ...(s.remove.length > 0 ? { remove: s.remove } : {}),
     })),
     dvStates: [...dv].map(([sheetName, d]) => ({
       sheetName,
       rules: d.rules,
-      append: fileState(sheetName).dataValidations > 0,
+      append: true,
       remove: d.remove,
     })),
     definedNamesState: names === null ? null : { names, preserveNames: [] },
     visualAdditions: visuals,
-    sheetProtections: [...protections].map(([sheetName, p]) => ({ sheetName, protected: p })),
+    sheetProtections: [...protections].map(([sheetName, wish]) => ({
+      sheetName,
+      ...sheetProtectionWrite(wish),
+    })),
     workbookProtectionState: workbookProtection,
     tableAdditions: tables,
     tableEdits: input.tableEdits ?? [],

@@ -225,4 +225,13 @@ describe('table additions', () => {
       ]),
     ).rejects.toThrow(/save the table first/)
   })
+
+  it('goes with a column width set on its sheet in the same save', async () => {
+    const width = { kind: 'set-col-size', start: 1, end: 1, size: 12 } as const
+    const plan = await planWith([tableAddition()], undefined, [{ sheetName: 'Data', ops: [width] }])
+    expect(plan.added.get('xl/tables/table1.xml')).toContain('ref="A1:B4"')
+    const sheet = String(plan.replaced.get('xl/worksheets/sheet1.xml'))
+    expect(sheet).toContain('<col min="2" max="2" width="12" customWidth="1"')
+    expect(sheet).toContain('<tablePart ')
+  })
 })
