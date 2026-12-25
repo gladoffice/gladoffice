@@ -19,9 +19,9 @@ The commit above is the clone. The engine packages have moved on since; each has
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 181           |
 | pptx-engine  | `6f20ab6380`    | 211           |
-| pptx-ops     | `6f20ab6380`    | 21            |
+| pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 4394          |
+| xlsx-gateway | `6f20ab6380`    | 4474          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3386          |
 
@@ -234,6 +234,8 @@ our words in upstream's prompt files, and its test names each one whose place up
 - `src/ops/table-ops.ts`: `resolveChart` is exported. Test: `tests/glad/ops.test.ts`.
 - `tests/op-docs-sync.test.ts`: our three layout ops have their headings in our guide.
 - `tests/connector-group-follow.test.ts`: attributes in double quotes, as in pptx-engine.
+- `src/prompts/ops/deck.md`: `findReplace` with an `elementId` needs its `slideIndex`
+  (`src/glad/ops.ts`). Test: `tests/glad/ops.test.ts`.
 
 ### pptx-render
 
@@ -276,6 +278,9 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   upstream expects `#REF!`.
 - `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:
   `tests/chart-visual-size.test.ts`.
+- `src/domain/pivot-engine.ts`, `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot-add.ts`: members
+  that differ only in case are one, when a PivotTable is made, refreshed and saved
+  (`src/glad/pivot-members.ts`). Test: `tests/pivot-members.test.ts`.
 - `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot.ts`, `src/gateway/xlsx-pivot-add.ts`,
   `src/gateway/xlsx-pivot-expand.ts`: the caption row, header texts and number formats as Excel
   writes them; XML reader; a source read in one pass; a refresh names its pivot, as two can share

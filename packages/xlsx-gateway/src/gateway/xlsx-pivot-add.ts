@@ -26,6 +26,7 @@ import {
 } from './xlsx-drawing-add'
 import { parseSheetElements } from './xlsx-sheets'
 import { CELL_TEXT_MAX, cutText, longTextAttribute } from '../glad/excel-limits'
+import { PivotMembers } from '../glad/pivot-members'
 import * as ours from '../glad/pivot-parts'
 import { pivotNumberFormats } from '../glad/pivot-parts'
 import { sharedStringTexts } from '../glad/shared-strings'
@@ -455,7 +456,7 @@ function buildCacheRecordsXml(
 
   // Each row/column-level field has its own member table (independent per level
   // when multi-level); records write <x v="idx"/>.
-  const sharedItemsByField = new Map<number, Map<string, number>>()
+  const sharedItemsByField = new Map<number, PivotMembers>()
   const registerLevelItems = (
     fieldIndices: readonly number[],
     levelItems: readonly (readonly string[])[],
@@ -463,9 +464,7 @@ function buildCacheRecordsXml(
     levelItems.forEach((items, level) => {
       const fieldIdx = fieldIndices[level]
       if (fieldIdx === undefined) return
-      const lookup = new Map<string, number>()
-      items.forEach((item, i) => lookup.set(String(item), i))
-      sharedItemsByField.set(fieldIdx, lookup)
+      sharedItemsByField.set(fieldIdx, new PivotMembers(items))
     })
   }
   registerLevelItems(addition.rowFieldIndices, rowLevelItemsOf(addition))
@@ -488,7 +487,7 @@ function buildCacheRecordsXml(
           const lookup = sharedItemsByField.get(colOffset)!
           const grouping = groupingByField.get(colOffset)
           const key = grouping ? groupLabel(grouping, value) : value === null ? '' : String(value)
-          const idx = lookup.get(key)
+          const idx = lookup.indexOf(key)
           if (idx === undefined) {
             return '<m/>'
           }

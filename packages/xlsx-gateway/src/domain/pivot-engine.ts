@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type {
   PivotDataField,
   PivotDefinition,
@@ -8,6 +10,7 @@ import type {
 import { allowedByValueFilter, matchesLabelFilter } from './pivot-filters'
 import { evaluatePivotFormula, parsePivotFormula, type PivotFormulaAst } from './pivot-formula'
 import { groupLabel } from './pivot-grouping'
+import { PivotMembers } from '../glad/pivot-members'
 import { showDataAsNeedsBaseField } from './pivot-value-modes'
 
 /// Recomputes a pivot table's DATA AREA from fresh source values, keeping the
@@ -25,14 +28,11 @@ export interface PivotRecomputeResult {
 
 type SourceCell = string | number | boolean | null | undefined
 
-/// Case-insensitive string grouping for pivot buckets.
-function groupKey(value: PivotSharedItem | SourceCell): string {
-  if (value === null || value === undefined || value === '') return '\u0000blank'
-  if (typeof value === 'number') return `n:${value}`
-  if (typeof value === 'boolean') return `b:${value}`
-  const numeric = Number(value)
-  if (String(value).trim() !== '' && Number.isFinite(numeric)) return `n:${numeric}`
-  return `s:${String(value).trim().toLowerCase()}`
+const memberTables = new WeakMap<readonly PivotSharedItem[], PivotMembers>()
+function membersOf(items: readonly PivotSharedItem[]): PivotMembers {
+  let members = memberTables.get(items)
+  if (!members) memberTables.set(items, (members = new PivotMembers(items)))
+  return members
 }
 
 interface AxisPredicate {
@@ -40,12 +40,13 @@ interface AxisPredicate {
   readonly key: string
 }
 
-/// Grouping key of a source cell on a dimension field: grouped fields
-/// (date/numeric ranges) are first bucketed into labels, then keyed with pivot
-/// semantics — the cache's sharedItems are the group labels, so both sides agree.
+/// Key of a source cell on a dimension field: the sharedItems index of its
+/// member. Grouped fields (date/numeric ranges) are first bucketed into labels,
+/// which are the cache's sharedItems.
 function sourceKey(definition: PivotDefinition, field: number, value: SourceCell): string {
   const grouping = definition.fields[field]?.grouping
-  return groupKey(grouping ? groupLabel(grouping, value) : value)
+  const members = membersOf(definition.fields[field]?.sharedItems ?? [])
+  return String(members.indexOf(grouping ? groupLabel(grouping, value) : value))
 }
 
 /// Fixed members of a layout line as source-value predicates. The data-field
@@ -74,7 +75,7 @@ function linePredicates(
     if (shared === undefined) {
       throw new PivotRefreshError(`Shared item ${item.x} of field ${field} is missing.`)
     }
-    predicates.push({ field, key: groupKey(shared) })
+    predicates.push({ field, key: String(item.x) })
   }
   return { predicates, dataField }
 }
@@ -189,9 +190,8 @@ export function recomputePivotData(
   // first, then recompute.
   const axisFieldSet = axisFields(definition)
   for (const field of axisFieldSet) {
-    const known = new Set(definition.fields[field]?.sharedItems.map(groupKey) ?? [])
     for (const row of rows) {
-      if (!known.has(sourceKey(definition, field, row[field]))) {
+      if (sourceKey(definition, field, row[field]) === 'undefined') {
         throw new PivotRefreshError(
           `The source data column "${definition.fields[field]?.name}" contains a new item not in the cache ` +
             `("${String(row[field])}") — refresh the layout in Excel before it can be recomputed.`,
@@ -207,7 +207,7 @@ export function recomputePivotData(
     for (const item of definition.fieldItems[field] ?? []) {
       if (!item.hidden || item.x === null) continue
       const shared = definition.fields[field]?.sharedItems[item.x]
-      if (shared !== undefined) hidden.add(groupKey(shared))
+      if (shared !== undefined) hidden.add(String(item.x))
     }
     if (hidden.size > 0) hiddenKeys.set(field, hidden)
   }
@@ -222,7 +222,7 @@ export function recomputePivotData(
     if (shared === undefined) {
       throw new PivotRefreshError('The selected report filter item cannot be resolved.')
     }
-    pagePredicates.push({ field: page.field, key: groupKey(shared) })
+    pagePredicates.push({ field: page.field, key: String(item!.x) })
   }
 
   const visibleRows = rows.filter((row) => {
@@ -321,7 +321,7 @@ export function recomputePivotData(
       const shared = definition.fields[baseField]?.sharedItems[item.x]
       if (shared === undefined) return
       visible.push(member)
-      keys.set(member, groupKey(shared))
+      keys.set(member, String(item.x))
     })
     return {
       field: baseField,
@@ -571,13 +571,12 @@ export function growPivotDefinition(
   const additionsByField = new Map<number, PivotSharedItem[]>()
   for (const field of axisFields(definition)) {
     const grouping = definition.fields[field]?.grouping
-    const known = new Set(definition.fields[field]?.sharedItems.map(groupKey) ?? [])
+    const known = new PivotMembers(definition.fields[field]?.sharedItems ?? [])
     const additions: PivotSharedItem[] = []
     for (const row of rows) {
       const value = grouping ? groupLabel(grouping, row[field]) : row[field]
-      const key = groupKey(value)
-      if (known.has(key)) continue
-      known.add(key)
+      if (known.indexOf(value) !== undefined) continue
+      known.add(value)
       // Blank cells are represented in the cache as <m/> (null).
       additions.push(value === undefined || value === '' ? null : value)
     }
@@ -753,7 +752,7 @@ function reapplyPivotFilters(
         : definition.fields[page.field]?.sharedItems[item.x]
     if (shared === undefined)
       throw new PivotRefreshError('The selected report filter item cannot be resolved.')
-    pagePredicates.push({ field: page.field, key: groupKey(shared) })
+    pagePredicates.push({ field: page.field, key: String(item!.x) })
   }
   // Member key → member index (within candidate sets), used to assign source
   // rows to members.
@@ -765,7 +764,7 @@ function reapplyPivotFilters(
       itemsOf(field).forEach((item, member) => {
         if (item.x === null) return
         const shared = definition.fields[field]?.sharedItems[item.x]
-        if (shared !== undefined) keys!.set(groupKey(shared), member)
+        if (shared !== undefined) keys!.set(String(item.x), member)
       })
       memberKeys.set(field, keys)
     }
@@ -897,7 +896,7 @@ function rebuildAxisLines(
     definition.fieldItems[field]?.forEach((item, member) => {
       if (item.hidden || item.x === null) return
       const shared = definition.fields[field]?.sharedItems[item.x]
-      if (shared !== undefined) entries.push({ member, key: groupKey(shared) })
+      if (shared !== undefined) entries.push({ member, key: String(item.x) })
     })
     return entries
   })
