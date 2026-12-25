@@ -17,11 +17,13 @@ const worker = createTimedWorker<FolderJob, unknown>({
 
 async function owned(mimetype: string, listing: PackageListing) {
   const { port1, port2 } = new MessageChannel()
-  const unread = new AbortController()
   port1.onmessage = ({ data: { what, path } }: MessageEvent<{ what: 'read'; path: string }>) =>
-    void (async () => port1.postMessage(await listing[what]?.(path)))().catch(() => unread.abort())
+    void (async () => listing[what]?.(path))()
+      .then((answer) => ({ answer }))
+      .catch((error: unknown) => ({ failed: String(error) }))
+      .then((reply) => port1.postMessage(reply))
   const job: FolderJob = { op: 'owned', mimetype, names: listing.names, drive: port2 }
-  const reply = worker.run(job, { transfer: [port2], signal: unread.signal })
+  const reply = worker.run(job, { transfer: [port2] })
   return (reply as Promise<ReadonlySet<string> | null>)
     .finally(() => port1.close())
     .catch(async () => (await packageFormat(mimetype))!.listedEntries(listing)) // says why, in full

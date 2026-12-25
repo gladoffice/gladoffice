@@ -12,6 +12,7 @@ import {
   unpackPackage,
   writePackageFolder,
 } from '../src/package-folder'
+import { sameFolder } from '../src/folder-changes'
 import { packageFormat, setFolderWork } from '../src/package-formats'
 import { fsaHandle } from './fsa-memory'
 import { MemoryStorage } from './memory-storage'
@@ -76,6 +77,21 @@ describe('package folders in the platform', () => {
       setFolderWork(() => Promise.reject(new Error('offline')))
       const platform = createPlatform({ storage: new MemoryStorage() })
       expect((await platform.files.openHandles([handle]))[0]!.bytes).toEqual(packed)
+      setFolderWork(undefined)
+    }
+  })
+
+  it('two packages are compared on the page when the worker crashes on them', async () => {
+    const one = zip({ mimetype: DOC, 'body.gdt': 'one\n' })
+    setFolderWork(async () => ({
+      format: () => undefined,
+      pack: async () => one,
+      same: () => Promise.reject(new Error('The worker stopped before it finished.')),
+    }))
+    try {
+      expect(await sameFolder(one, one)).toBe(true)
+      expect(await sameFolder(one, zip({ mimetype: DOC, 'body.gdt': 'two\n' }))).toBe(false)
+    } finally {
       setFolderWork(undefined)
     }
   })

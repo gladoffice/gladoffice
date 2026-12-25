@@ -83,6 +83,27 @@ it('a file that cannot be read ends the listing instead of waiting for it', asyn
   expect(await work.format(GLAD_MIMETYPE)!.listedEntries(listing)).toBeNull()
 })
 
+it('a file that cannot be read ends the listing on the page too, once the worker failed to load', async () => {
+  const work = await load(UnreachableWorker)
+  const listing = { ...listingOf(design()), read: () => Promise.reject(new Error('gone')) }
+  const list = () => work.format(GLAD_MIMETYPE)!.listedEntries(listing)
+  expect(await list()).toBeNull()
+  // the worker is not asked for again: the job runs on the page
+  expect(await list()).toBeNull()
+}, 5000)
+
+it('a file that cannot be read stops no other folder in the worker', async () => {
+  const work = await load(FolderWorker)
+  const terminate = vi.spyOn(FolderWorker.prototype, 'terminate')
+  const unread = { ...listingOf(design()), read: () => Promise.reject(new Error('gone')) }
+  const [bad, same] = await Promise.all([
+    work.format(GLAD_MIMETYPE)!.listedEntries(unread),
+    work.same(packed, packed),
+  ])
+  expect([bad, same]).toEqual([null, true])
+  expect(terminate).not.toHaveBeenCalled()
+})
+
 it('a folder is listed on the page when the worker cannot load, and its entries are asked for again', async () => {
   const work = await load(UnreachableWorker)
   const own = await (await packageFormat(GLAD_MIMETYPE))!.listedEntries(listingOf(design()))

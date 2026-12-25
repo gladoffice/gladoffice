@@ -21,8 +21,9 @@ export async function runFolderJob(job: FolderJob, call: CallContext) {
   }
   const { mimetype, names, drive } = job
   const ask = (what: 'read' | 'size') => (path: string) =>
-    new Promise<never>((resolve) => {
-      drive.onmessage = ({ data }) => resolve(data as never)
+    new Promise<never>((resolve, reject) => {
+      drive.onmessage = ({ data }) =>
+        'failed' in data ? reject(new Error(data.failed)) : resolve(data.answer as never)
       drive.postMessage({ what, path })
     })
   const format = (await packageFormat(mimetype))!
