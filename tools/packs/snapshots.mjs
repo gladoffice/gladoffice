@@ -279,7 +279,7 @@ export async function editSnapshot(root, lock, group, { clone, ...options }) {
   for (const rel of edits) placeFile(join(from, rel), join(root, rel), { link: false })
   for (const rel of listFiles(store, group, generated))
     placeFile(join(store, rel), join(root, rel), { link: false })
-  writeStamp(root, group, 'edit', head)
+  writeStamp(root, group, from === clone ? `edit ${head}` : 'edit')
 }
 
 /** Files committed in the clone since the edit began that this checkout still has as they were */
