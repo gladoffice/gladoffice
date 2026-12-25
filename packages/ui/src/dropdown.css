@@ -48,6 +48,7 @@
 /* a flex box cuts its text without an ellipsis; a value drawn as an element stays one */
 .gs-dd-value:not(:has(> *)) {
   display: block;
+  text-align: start;
   text-overflow: ellipsis;
 }
 

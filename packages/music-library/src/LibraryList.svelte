@@ -72,14 +72,15 @@
     // the tag's padding and border, and a pixel for rounding
     return (text: string) => (pen?.measureText(text).width ?? 0) + 17
   })
-  /** how many tags fit whole, with the "+1" that counts the others; at least one */
-  function moodsThatFit(tags: string[]): number {
-    if (!moodRoom) return tags.length
-    for (let n = tags.length; n > 1; n--) {
-      const row = n < tags.length ? [...tags.slice(0, n), `+${tags.length - n}`] : tags
-      if (row.reduce((sum, tag) => sum + tagWidth(tag) + 4, -4) <= moodRoom) return n
+  /** the tags that fit whole and the "+1" that counts the others; else the first tag alone */
+  function moodsThatFit(tags: string[]): { fits: number; more: number } {
+    for (let fits = tags.length; fits > 0; fits--) {
+      const more = tags.length - fits
+      const row = more ? [...tags.slice(0, fits), `+${more}`] : tags
+      if (!moodRoom || row.reduce((sum, tag) => sum + tagWidth(tag) + 4, -4) <= moodRoom)
+        return { fits, more }
     }
-    return 1
+    return { fits: 1, more: 0 }
   }
 </script>
 
@@ -131,7 +132,7 @@
             : modelOf(author),
         )}
         {@const tags = piece.moods.slice(0, 3).map((mood) => valueLabel('mood', mood))}
-        {@const fits = moodsThatFit(tags)}
+        {@const { fits, more } = moodsThatFit(tags)}
         {@const active = player.current === piece.id}
         {@const state = active
           ? player.status === 'loading'
@@ -183,13 +184,13 @@
           <span class="ml-col-moods"
             >{#each piece.moods.slice(0, fits) as mood, index (mood)}<a
                 class="ml-tag"
-                title={tags[index]}
+                title={more || fits > 1 ? tags[index] : tags.join(', ')}
                 href={href(valueView('mood', mood))}
                 onclick={(event) => follow(event, valueView('mood', mood))}>{tags[index]}</a
-              >{/each}{#if fits < tags.length}<span
+              >{/each}{#if more}<span
                 class="ml-tag ml-tag-rest"
                 data-more-moods
-                title={tags.slice(fits).join(', ')}>+{tags.length - fits}</span
+                title={tags.slice(fits).join(', ')}>+{more}</span
               >{/if}</span
           >
           <span class="ml-col-num">{formatLength(piece.seconds)}</span>

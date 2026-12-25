@@ -344,10 +344,4 @@
     flex-shrink: 0;
     scroll-snap-align: start;
   }
-
-  @media (max-width: 340px) {
-    .strip-tools {
-      flex-wrap: wrap;
-    }
-  }
 </style>

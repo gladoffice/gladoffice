@@ -207,6 +207,11 @@ test('the music library shows whole mood tags and counts the others', async ({ p
       .map((cell) => cell.textContent),
   )
   expect(cut).toEqual([])
+  // a narrow column keeps a tag it can show whole, without a count beside it
+  await page.setViewportSize({ width: 1100, height: 800 })
+  await expect(cells.locator('[data-more-moods]')).toHaveCount(0)
+  const calm = cells.getByRole('link', { name: 'Calm', exact: true }).first()
+  expect(await calm.evaluate((tag) => tag.scrollWidth - tag.clientWidth)).toBeLessThanOrEqual(0)
 })
 
 test('the music library searches, filters, previews and opens a piece', async ({ page }) => {

@@ -621,6 +621,7 @@ body:has(.editor-panel:not([hidden]) > .editor-frame[data-editor-modal])::after 
   .recent-tools .search-field {
     flex: 1 0 100%;
   }
+  .recent-tools,
   :is(.template-search, .music-search, .recent-tools) .search-field input {
     width: 100%;
   }

@@ -88,12 +88,12 @@ test('Sheets row header menu: in Arabic the insert box shows its number beside +
   const header = await gridPoint(frame, { row: 1 })
   await page.mouse.click(header.x, header.y)
   await page.mouse.click(header.x, header.y, { button: 'right' })
-  const box = frame.locator('section.univer-popup .univer-relative:has(> div > input)').first()
-  await expect(box).toBeVisible()
+  const menu = frame.locator('section.univer-popup')
+  await expect(menu.locator('input').first()).toBeVisible()
   // the workbench is left to right, so the number is at the box's left
   const [input, buttons] = await Promise.all([
-    box.locator('input').boundingBox(),
-    box.locator('[role="button"]').first().boundingBox(),
+    menu.locator('input').first().boundingBox(),
+    menu.locator('[aria-label="increment"]').first().boundingBox(),
   ])
   expect(buttons!.x).toBeGreaterThan(input!.x + input!.width / 2)
 })

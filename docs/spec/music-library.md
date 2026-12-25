@@ -1486,8 +1486,9 @@ other-classical and the groups human and ai`.
   nothing else (owner, 2026-10-27). Rows are added 60 at a
   time as the list scrolls. Header and rows share one desktop column template: the
   author's width is fixed, and length, BPM and Open grow with their words. A mood tag that
-  does not fit whole is left out and counted in a "+1" whose tooltip names it
-  (2026-12-25; `the music library shows whole mood tags and counts the others`,
+  does not fit whole is left out and counted in a "+1" whose tooltip names it;
+  where not even one tag fits beside the "+1", the first stands alone and its tooltip names
+  them all (2026-12-25; `the music library shows whole mood tags and counts the others`,
   `e2e/web/music-library.spec.ts`). Numbers align to the inline end with
   tabular numerals; RTL mirrors the columns. The phone's `ml-phone-meta` layout stays.
 - **Author:** the localized title; the group buttons **Classical** and **AI**; then the

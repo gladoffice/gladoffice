@@ -92,6 +92,7 @@
   >
     <span
       class="gs-dd-value"
+      title={value}
       style:font-family={value && !isSymbolFontFamily(value) ? cssFontFamily(value) : undefined}
       >{value || placeholder}</span
     >

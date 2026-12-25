@@ -15,18 +15,21 @@ import { dismissPhoneDialog, inspectPhoneDialog } from './narrow-dialog-helpers'
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, actionTimeout: 30_000 })
 
-/** nothing of the matched elements lies past the window's sides */
+/** the matched elements are there, and nothing of them lies past the window's sides */
 async function expectInWindow(elements: Locator) {
   await expect(elements.first()).toBeVisible()
   await expect
     .poll(() =>
       elements.evaluateAll((nodes) =>
-        nodes
-          .filter((node) => {
-            const box = node.getBoundingClientRect()
-            return box.left < -0.5 || box.right > innerWidth + 0.5
-          })
-          .map((node) => node.outerHTML.slice(0, 120)),
+        // a notice that has closed by itself is not in the window
+        nodes.length
+          ? nodes
+              .filter((node) => {
+                const box = node.getBoundingClientRect()
+                return box.left < -0.5 || box.right > innerWidth + 0.5
+              })
+              .map((node) => node.outerHTML.slice(0, 120))
+          : ['gone'],
       ),
     )
     .toEqual([])
