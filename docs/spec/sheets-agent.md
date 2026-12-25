@@ -277,10 +277,13 @@ one step`).
   No op takes a password (agent-editors.md, Not offered; `refuses a sheet password instead of
 dropping it`). On a sheet the file protects with a password, an op neither removes the
   protection nor changes its permissions, which would drop the password: the refusal names a
-  program that takes the password.
+  program that takes the password. Such a sheet's cells are not unlocked (`formatRange` with
+  `locked: false`) and its edit ranges not set by an op either, as Excel refuses both: `nothing opens
+cells of a sheet protected with a password, and other formats go through`.
   Tests: `protectSheet writes what stays permitted, and a later op without allow keeps it`,
   `protectSheet leaves a sheet with a password as it is` (CLI), `a sheet with a password keeps its
-protection and permissions`, `a save writes the permissions of protectSheet beside those the dialog starts with` (app).
+protection and permissions`, `a save writes the permissions of protectSheet beside those the dialog
+starts with` (app).
 - **protectWorkbook** `{protected}` and **setAllowEditRanges** `{sheetId, ranges}` run the
   Review › Protection cores (`protection-actions.ts`) the ribbon and the Allow Edit Ranges
   dialog use: the structure lock and the sheet's range list are save payloads in the journal;

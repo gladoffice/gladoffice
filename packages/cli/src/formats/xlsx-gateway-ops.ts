@@ -43,6 +43,7 @@ import type {
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import { placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
+  PASSWORD_REFUSAL,
   protectSheetRefusal,
   sheetProtectionWish,
   sheetProtectionWrite,
@@ -192,6 +193,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   for (const op of ops) {
     const i = op.__index
     switch (op.op) {
+      case 'formatRange':
+        if (op.format.locked === false && fileState(name(op.sheetId)).passwordProtected)
+          reject(i, op.op, PASSWORD_REFUSAL)
+        break
       case 'setHyperlink': {
         const sheet = name(op.sheetId)
         const { row, column } = parseAddress(op.address)

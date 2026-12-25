@@ -94,8 +94,12 @@ it.each([
     xml.replace(/<\/(?:x:)?sheetData>/, (end) => end + element),
   )
   writeFileSync(path, await zip.generateAsync({ type: 'nodebuffer' }))
-  for (const change of [{ protected: false }, { protected: true, allow: { sort: true } }]) {
-    writeFileSync(ops, JSON.stringify([{ op: 'protectSheet', sheet: 'table', ...change }]))
+  for (const op of [
+    { op: 'protectSheet', protected: false },
+    { op: 'protectSheet', protected: true, allow: { sort: true } },
+    { op: 'formatRange', range: 'A1', format: { locked: false } },
+  ]) {
+    writeFileSync(ops, JSON.stringify([{ sheet: 'table', ...op }]))
     const result = await run(['sheet', 'apply', path, '--ops', ops, '--json'])
     expect(result.code, result.stdout).toBe(1)
     expect(result.json().message).toContain('protected with a password')

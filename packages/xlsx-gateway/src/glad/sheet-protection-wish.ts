@@ -11,10 +11,12 @@ interface ProtectSheet {
   readonly allow?: Allow | undefined
 }
 
+export const PASSWORD_REFUSAL =
+  'This sheet is protected with a password; its protection can only be changed in a program that takes the password, such as Excel.'
+
 /** why the op cannot run, or null; `hasPassword`: the file protects the sheet with one */
 export function protectSheetRefusal(op: ProtectSheet, hasPassword: boolean): string | null {
-  if (hasPassword && (!op.protected || op.allow))
-    return 'This sheet is protected with a password; its protection can only be changed in a program that takes the password, such as Excel.'
+  if (hasPassword && (!op.protected || op.allow)) return PASSWORD_REFUSAL
   return op.allow && !op.protected ? 'allow needs protected: true' : null
 }
 
