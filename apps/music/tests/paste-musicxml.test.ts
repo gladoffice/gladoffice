@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // docs/spec/music/editor.md, Selection: MusicXML from another application's clipboard is read by a
 // module that loads with the first such paste.
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import {
   CLIP_MIME,
@@ -10,6 +10,7 @@ import {
   clipToMusicXml,
   copySelection,
 } from '@gladoffice/music-core'
+import { en } from '../src/strings'
 import { open, score, setupEditor } from './editor-open'
 
 const reader = vi.hoisted(() => ({ ready: Promise.resolve() as Promise<void>, loads: 0 }))
@@ -63,14 +64,56 @@ async function editor() {
     flushSync()
     return event
   }
+  const copy = () => {
+    const event = new Event('copy', { bubbles: true, cancelable: true })
+    Object.defineProperty(event, 'clipboardData', { value: { setData: () => {} } })
+    surface.dispatchEvent(event)
+    flushSync()
+  }
   const pitches = (bar: number) =>
     controller.doc.sections[0]!.bars[bar - 1]!.notes.melody!.map((note) => note.pitch)
   const at = (bar: number) => {
     controller.select({ section, bar, note: 1 })
     flushSync()
   }
-  return { controller, host, paste, pitches, at }
+  return { controller, host, paste, copy, pitches, at }
 }
+
+describe("the bar menu's Paste as new bars where the clipboard is refused", () => {
+  const refused = () => Promise.reject(new DOMException('refused', 'NotAllowedError'))
+  afterEach(() => void Reflect.deleteProperty(navigator, 'clipboard'))
+
+  it('pastes the last copy, but never one that may be older than the clipboard', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { readText: refused },
+    })
+    const { controller, host, at, copy } = await editor()
+    const bars = () => controller.doc.sections[0]!.bars.length
+    const fromMenu = () => {
+      host
+        .querySelector<HTMLElement>('.music-bar-number')!
+        .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+      flushSync()
+      const items = [...host.querySelectorAll<HTMLElement>('.music-menu [role="menuitem"]')]
+      items.find((item) => item.textContent === en.pasteAsNewBars)!.click()
+    }
+    const before = bars()
+    at(1)
+    copy()
+    fromMenu()
+    await vi.waitFor(() => expect(bars()).toBe(before + 1))
+    // the focus was elsewhere, where something else may have been copied
+    window.dispatchEvent(new Event('blur'))
+    fromMenu()
+    await vi.waitFor(() => expect(host.textContent).toContain(en.pasteNothing))
+    expect(bars()).toBe(before + 1)
+    at(1)
+    copy()
+    fromMenu()
+    await vi.waitFor(() => expect(bars()).toBe(before + 2))
+  })
+})
 
 describe('a paste of MusicXML from another application', () => {
   it('lands where the paste was made, though the selection moved while its reader loaded', async () => {

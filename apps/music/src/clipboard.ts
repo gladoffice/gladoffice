@@ -110,6 +110,23 @@ export function readClip(
   return xml ? readXmlClip(xml).then((read) => read ?? last) : (clip ?? last)
 }
 
+/**
+ * The clip for the bar menu's paste, which has no paste event: the system clipboard's where the
+ * browser lets the page read it, else the editor's last copy; none where it refuses and since that
+ * copy the focus was elsewhere or a field's text was copied: something newer may be there.
+ */
+export async function menuClip(last: {
+  clip?: MusicClip
+  mayBeOlder?: boolean
+}): Promise<MusicClip | undefined> {
+  try {
+    const text = await navigator.clipboard.readText()
+    return (text && parseClip(text)) || last.clip
+  } catch {
+    return last.mayBeOlder ? undefined : last.clip
+  }
+}
+
 async function readXmlClip(xml: string): Promise<MusicClip | undefined> {
   const { clipFromMusicXml } = await import('./import-score')
   try {
