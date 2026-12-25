@@ -95,6 +95,15 @@ it('text deleted in a cell of a nested table is gone, with its link and field', 
   expect(await savedNestedCell(cell, () => [''])).toBe(p(''))
 })
 
+it('the comment of a paragraph taken out of a nested cell goes, one joined to another stays', async () => {
+  const cell = p(run('First')) + p(COMMENT(run('Second'))) + p(run('Third'))
+  expect(await savedNestedCell(cell, ([a, , c]) => [a!, c!])).toBe(
+    p(run('First')) + p(run('Third')),
+  )
+  expect(await savedNestedCell(cell, ([a, b, c]) => [a! + b!, c!])).toContain('w:commentReference')
+  expect(await savedNestedCell(cell, ([a, b, c]) => [a!, b! + c!])).toContain('w:commentReference')
+})
+
 describe('nested table editing end to end', () => {
   it('untouched round-trip is byte-identical', async () => {
     const { editor, parsed, bytes } = await openNestedDoc()

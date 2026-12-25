@@ -2,7 +2,7 @@
 // An edited table cell (docs/spec/docs-source-roundtrip.md, An edited paragraph): each written
 // paragraph in the place of the original it came from, inside the content control that held it.
 import { xmlSegments, type CellParaPatch } from '../generate'
-import type { TableParagraph } from '../types'
+import type { Run, TableParagraph } from '../types'
 import { editedParagraph, joinedParagraph, textOf, typedParagraph } from './paragraph-merge'
 import { EMPTY_SDT } from './values'
 
@@ -105,9 +105,15 @@ export function editedCell(
   })
   let place = sources.find((source) => source !== undefined) ?? 0
   const places = sources.map((source) => (place = source ?? place))
-  const carried = new Set(
-    patches.flatMap((entry) => (entry ? entry.runs.flatMap((run) => run.commentIds ?? []) : [])),
-  )
+  const commentsOf = (paragraphs: readonly ({ runs: Run[] } | null)[] = []) =>
+    paragraphs.flatMap((paragraph) => paragraph?.runs.flatMap((run) => run.commentIds ?? []) ?? [])
+  // a comment goes with the paragraph taken out, unless it is on another one of the cell too
+  const stays = commentsOf(opened?.filter((_, i) => places.includes(i)))
+  // plain texts tell a paragraph taken out from one joined on only while each is an original's
+  const texts = [null, '', ...originals.map(textOf)]
+  const isSure = paras.every((text) => (text && typeof text === 'object') || texts.includes(text))
+  const gone = new Set(commentsOf(opened).filter((id) => isSure && !stays.includes(id)))
+  const carried = new Set([...commentsOf(patches), ...gone])
 
   /** patch `w` as the original `i`, with those the edit removed after it (or before the first) */
   const kept = (w: number, i: number) => {
@@ -116,7 +122,8 @@ export function editedCell(
     const from = i === places[0] ? 0 : i
     const to = places.find((at) => at > i) ?? segs.length
     const original = joinedParagraph(originals.slice(from, to), i - from)
-    if (!entry) return typedParagraph(original, text as string, (typed) => write(typed, original))
+    if (!entry)
+      return typedParagraph(original, text as string, (typed) => write(typed, original), gone)
     const now = write(entry, originals[i]!)
     const runs = opened!.slice(from, to).flatMap((paragraph) => paragraph.runs)
     return editedParagraph(original, write({ runs }, originals[i]!), now, carried)

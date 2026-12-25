@@ -357,13 +357,16 @@ one; an unedited paragraph costs nothing.
   part of another paragraph's field, empty controls, objects the reader does not show.
 - **In a table cell** (`packages/docx-engine/src/glad/cell.ts`) each paragraph is merged the same
   way, at its original's place and in the content control that holds it. A paragraph taken out
-  or joined to another leaves what stands beside its text with the paragraph before it. A row
+  or joined to another leaves what stands beside its text with the paragraph before it; a
+  comment on it alone goes when its text does, as in the body. A row
   written again (other paragraph properties, a pasted paragraph, a changed table) is not merged.
 - **A cell of a nested table** hands back only the texts of its paragraphs. What changed of a text
   is typed in its original, and bookmarks, comments, pictures and the control round the paragraph
   stay; a field or control in the line becomes text.
   - `typing in a cell of a nested table keeps what stands beside the text` (`apps/docs/tests/nested-table-edit.test.ts`)
   - `text deleted in a cell of a nested table is gone, with its link and field`
+  - `the comment of a paragraph taken out of a nested cell goes, one joined to another stays`: only
+    while each text left is an original's, else it may be joined on and the comment stays
 - **A header or footer line and a paragraph of a text box** are merged too. A page number keeps
   the result the file has. A box paragraph whose page number shows another number than the one
   written is written as a whole.
