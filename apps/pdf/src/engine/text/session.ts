@@ -11,7 +11,7 @@ import { PdfiumTextReader } from '@/engine/text/pdfium/PdfiumTextReader';
 import { PdfiumSave } from '@/engine/text/pdfium/PdfiumSave';
 import { prepareForEditing } from '@/engine/text/pdfdoc/prepareForEditing';
 import { finishSave, type RawSave } from '@/engine/pdfdoc/finish-save';
-import { countSignatures } from '@/engine/sign/verify';
+import { countSignatures } from '@/engine/pdfium/signatures';
 import type { PageSnapshot } from '@/engine/text/types';
 
 export interface EditSession {
