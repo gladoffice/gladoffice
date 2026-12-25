@@ -5412,7 +5412,9 @@ refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (secu
 - TIFF, PSD, GIF out and AVIF out run in the format worker (`src/formats/formats.worker.ts`;
   a pool of up to four for a batch, native-compute.md, Multi-core batch), started on the first such file and loading each format on its first use: a large picture
   does not stop the page, and the libraries never share a chunk with an editor that uses
-  them too (UTIF.js in Docs), so no editor's first open grows.
+  them too (UTIF.js in Docs), so no editor's first open grows. A PSD's layers are held once
+  while it is read: acceptance `a PSD's layers are held once: a full one is not copied, a
+smaller one is let go once placed` (`tests/psd-buffers.test.ts`).
 - **HEIC in** (iPhone photos): libheif and its HEVC decoder libde265 are LGPL-3.0, and the
   project ships no GPL or LGPL code (music.md, editors.md Video export), so neither is
   used. Safari opens HEIC as an image. Elsewhere our own HEIF reader (Apache-2.0; ISO/IEC
