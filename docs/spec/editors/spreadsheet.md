@@ -3502,6 +3502,9 @@ saves its drawing and undoes`;
   (`apps/sheets/tests/empty-text.test.ts`):
   `the result "" of a formula is a text, and an empty cell equals 0 and ""`,
   `a held formula with the value "" is a text for the others`.
+  In `COUNTIF` and its family (2026-12-25) such a `""` is some content for the criterion `"<>"` and a
+  text for `"*"`; as the test of `IF` it is `#VALUE!`, like every text but TRUE and FALSE. Left: the
+  criterion `"="` counts it too, and an exact `VLOOKUP` of an empty cell finds it (Excel: neither).
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured

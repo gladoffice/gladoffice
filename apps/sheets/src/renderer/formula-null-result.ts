@@ -3,18 +3,21 @@
 // What the engine reads of a cell, and what a cell gets of its result (docs/spec/editors/spreadsheet.md,
 // Own row, Numbers in Text cells and Empty texts).
 import {
+  ALL_IMPLEMENTED_FUNCTIONS,
+  ArrayValueObject,
   BaseReferenceObject,
+  BooleanValueObject,
   ErrorType,
   ErrorValueObject,
   IFormulaRuntimeService,
   NullValueObject,
   NumberValueObject,
   StringValueObject,
-  type ArrayValueObject,
   type BaseValueObject,
 } from '@univerjs/engine-formula'
 import { CellValueType, type IRange } from '@univerjs/core'
 import { isOrdinaryFormula } from './file-cells'
+import { builtin } from './formula-functions'
 import { isHeld } from './held-cells'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
@@ -62,6 +65,46 @@ const compareText = StringValueObject.prototype.compare
 StringValueObject.prototype.compare = function (other, ...how) {
   // beside a text an empty cell is "", where Univer has 0
   return compareText.call(this, other.isNull() ? StringValueObject.create('') : other, ...how)
+}
+
+const If = builtin(ALL_IMPLEMENTED_FUNCTIONS, 'IF').prototype as unknown as {
+  _handleSingleObject(test: BaseValueObject, ...results: BaseValueObject[]): BaseValueObject
+}
+const choose = If._handleSingleObject
+If._handleSingleObject = function (test, ...results) {
+  if (!test.isString()) return choose.call(this, test, ...results)
+  const at = ['TRUE', 'FALSE'].indexOf(`${test.getValue()}`.toUpperCase())
+  return results[at] ?? ErrorValueObject.create(ErrorType.VALUE)
+}
+
+let inCriteria = false
+for (const name of 'COUNTIF COUNTIFS SUMIF SUMIFS AVERAGEIF AVERAGEIFS MAXIFS MINIFS'.split(' ')) {
+  const { prototype } = builtin(ALL_IMPLEMENTED_FUNCTIONS, name)
+  const { calculate } = prototype
+  prototype.calculate = function (...args: BaseValueObject[]) {
+    inCriteria = true
+    try {
+      return calculate.apply(this, args)
+    } finally {
+      inCriteria = false
+    }
+  }
+}
+
+const compareAll = ArrayValueObject.prototype.compare
+ArrayValueObject.prototype.compare = function (criterion, operator, ...how) {
+  const result = compareAll.call(this, criterion, operator, ...how) as ArrayValueObject
+  const text = inCriteria && criterion.isString() ? criterion.getValue() : null
+  if ((text !== '' && text !== '*') || !/^(=|<>)$/.test(operator)) return result
+  // for "<>" and "*" a formula's "" is a content and a text; Univer takes it for a blank
+  const matches = BooleanValueObject.create(text === '' || operator === '=')
+  const { mapValue } = result
+  result.mapValue = (each) =>
+    mapValue.call(result, (value, row, column) => {
+      const cell = this.get(row, column)
+      return cell?.isString() && cell.getValue() === '' ? matches : each(value, row, column)
+    })
+  return result
 }
 
 /** Of the results of a column or a row the one that comes from the formula's own row or column. */
