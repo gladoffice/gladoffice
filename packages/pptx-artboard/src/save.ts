@@ -42,7 +42,6 @@ import {
   type LoadImage,
   type Written,
 } from './export'
-import { nameLeftOut } from './export-paint'
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
@@ -575,7 +574,6 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   if (never(doc) !== never(base.snapshot)) writeShowAnimation(opened, !never(doc))
   // Loop until Esc, only when it changed
   if (!!doc.show?.loop !== !!base.snapshot.show?.loop) writeShowLoop(opened, !!doc.show?.loop)
-  nameLeftOut(doc, notice, base.snapshot)
   if (!same(doc, base.snapshot)) await dropOldContentFrom(opened.archive.entries, 'pptx')
   return { bytes: await packPptx(opened), notice, source }
 }

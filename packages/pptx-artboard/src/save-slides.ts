@@ -231,7 +231,7 @@ function insertCopy(opened: OpenedPptx, k: number, slide: string): boolean {
     copy.bodySuffix = copy.bodySuffix.replace(mark, '')
     copy.structureDirty = true
   }
-  // PowerPoint tells slides apart by it, also when it compares or merges two files
+  // each slide has a number of its own, by which programs tell slides apart
   copy.bodySuffix = copy.bodySuffix.replace(
     /(<p14:creationId\b[^>]*\sval=")\d+/,
     (_, head: string) => {

@@ -1139,10 +1139,9 @@ paragraph leaves the timing as it was, and the save says it is not in the build`
 after a save without it has no effect, and the save says so`, `a list that lost its only effect with a
 paragraph says so when the paragraph is back`, `a paragraph added to a list a kept click sequence builds
 is named also when the rest is written again`).
-  An effect follows its paragraph, known by its words, else by most of them (`a paragraph
-changed a little keeps its effect when the one before it is deleted`), else by its place among the others (`paragraphs in
+  An effect follows its paragraph, known by its words, else by its place among the others (`paragraphs in
 another order or typed again keep their effects`). When paragraphs went and others were typed anew, only the place
-  tells which is which, and the notice counts it (`a save says so when it cannot tell which paragraph an effect belongs to`); one whose paragraph is gone goes, whole, in kept click
+  tells which is which, and the notice counts it when one of them has an effect (`a save says so when it cannot tell which paragraph an effect belongs to`); one whose paragraph is gone goes, whole, in kept click
   sequences too (`a paragraph removed from a list that builds by paragraph takes its own effect, the others go on with theirs`, `an effect goes with its paragraph as a whole: what it does to the
 whole shape after, its sound, and in a click sequence`), and what holds nothing without them goes too
   (`the main sequence goes with its only effect when a sound keeps the timing`, `a click sequence that loses
@@ -1387,13 +1386,11 @@ animation effects as others or leaves them out` (each effect counted once, as
 `exportLosses` lists them; `export/pptx-notice.ts`),
 `Saved to PowerPoint as pictures, no longer editable there: {count}` (an equation, an embedded
 object: in the file, so not among the elements left out), and
-`Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Chart workbooks), and
-`PowerPoint leaves out: {list}`: a fly-through's moves, then `Embed` (an embed, now a linked box). A save
-onto a .pptx names it only for elements that did not have it at the last save. The export's own notice also has
-`Lock` (a locked element) and `Weight` (a font weight other than 400 and 700), each once (`a lock and a weight
-PowerPoint does not have are named, once, and not as elements left out`), and the CLI and MCP warning
-`settings_left_out` names all three. The app leaves these two unsaid: nobody loses content by them, and a notice
-that most design exports show teaches people to ignore it. Export › PowerPoint outside the dialog (Save As)
+`Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Chart workbooks). The CLI and MCP warning
+`settings_left_out` names a locked element (`Lock`), a font weight other than 400 and 700 (`Weight`) and an embed,
+now a linked box (`Embed`), each once (`a lock and a weight PowerPoint does not have are named, once, and not as
+elements left out`). The app does not say these: nobody loses content by the first two, a notice that most
+design exports show teaches people to ignore it, and it has no word for an embed that fits a list. Export › PowerPoint outside the dialog (Save As)
 has the same text as a notice, and the CLI the warning `chart_workbooks_replaced`. A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture
 already wrote those slides). A save as .ppt or .odp says the same, once the converter has made

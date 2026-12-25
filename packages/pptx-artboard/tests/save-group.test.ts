@@ -634,7 +634,7 @@ describe('a changed group saved onto the original pptx', () => {
     group.locked = true
     caption(group).hidden = true
     const saved = await savePptxOnto(doc, base)
-    expect(saved.notice).toEqual([{ page: 0, kind: 'left-out', element: 'Lock' }])
+    expect(saved.notice).toEqual([])
     const slide = slideOf(saved.bytes)
     const want = childrenOf(slideOf(original).replace('name="TextBox 12"', '$& hidden="1"'))
     expect(childrenOf(slide)).toEqual(want)

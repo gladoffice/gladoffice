@@ -11,7 +11,6 @@ import './styles.css'
 import type { EditorCapture, OfficeFile } from '@gladoffice/platform'
 import Editor from './Editor.svelte'
 import type { EditorConfig } from './components/config'
-import type { PptxLeftOut } from './host/capabilities'
 import type {
   ArtboardEditorContext,
   ArtboardEditorHandle,
@@ -429,14 +428,7 @@ export async function mountEditor(
     : undefined
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
   const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
-  const nothingLost = () => ({
-    skipped: 0,
-    effects: new Set<string>(),
-    workbooks: 0,
-    pictures: 0,
-    leftOut: new Set<PptxLeftOut>(),
-  })
-  let unsaid = nothingLost()
+  let unsaid = { skipped: 0, effects: new Set<string>(), workbooks: 0, pictures: 0 }
   type Say = (notice: string) => void
   /** a .glad file of `doc`; what it cannot hold is said */
   const gladFile = async (
@@ -664,8 +656,7 @@ export async function mountEditor(
         // with the slides, also while Slide Master view is open
         const deck = plainCopy(editor.documentNow)
         const left: string[] = []
-        const made = await savePptx!(deck, left)
-        const { bytes, skipped, effects, workbooks, pictures } = made
+        const { bytes, skipped, effects, workbooks, pictures } = await savePptx!(deck, left)
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
@@ -677,20 +668,12 @@ export async function mountEditor(
         for (const e of effects ?? []) unsaid.effects.add(e)
         unsaid.workbooks += workbooks ?? 0
         unsaid.pictures += pictures ?? 0
-        for (const what of made.leftOut ?? []) unsaid.leftOut.add(what)
         const say = () => {
           if (background) return
           const said = unsaid
-          unsaid = nothingLost()
-          const losses = pptxLossNotice(
-            said.skipped,
-            [...said.effects],
-            said.workbooks,
-            [],
-            false,
-            said.pictures,
-            [...said.leftOut],
-          )
+          unsaid = { skipped: 0, effects: new Set(), workbooks: 0, pictures: 0 }
+          const [effects, books] = [[...said.effects], said.workbooks]
+          const losses = pptxLossNotice(said.skipped, effects, books, [], false, said.pictures)
           const notice = saveNotice(left, losses)
           if (notice) toast(notice)
         }
@@ -921,16 +904,9 @@ export async function mountEditor(
       } else if (format === 'pptx' && toPptx && toSlides(doc)) {
         const { pptxDocument } = await import('./export/pptx-pages')
         const made = await toPptx(pptxDocument(doc))
+        const { effects, workbooks, flyThroughLosses, scaled, pictures } = made
         lossNotice =
-          pptxLossNotice(
-            made.skipped,
-            made.effects,
-            made.workbooks,
-            made.flyThroughLosses,
-            made.scaled,
-            made.pictures,
-            made.leftOut,
-          ) ?? ''
+          pptxLossNotice(made.skipped, effects, workbooks, flyThroughLosses, scaled, pictures) ?? ''
         blob = new Blob([made.bytes.slice()], { type: PPTX_MIME })
       } else if (format === 'docx' && kind === 'design') {
         // the document's fonts first (docs/spec/design-docx-export.md)

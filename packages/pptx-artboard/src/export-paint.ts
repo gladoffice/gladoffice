@@ -70,7 +70,6 @@ export function exportLosses(notice: readonly ExportNotice[]): {
 }
 const PICTURED = ['equation', 'ole']
 
-/** interface words, which the notice lists in the user's language */
 export type LeftOut = 'Lock' | 'Weight' | 'Embed'
 
 /** a font weight PowerPoint, which has regular and bold, does not know */
@@ -92,23 +91,17 @@ function leftOutOf(el: CanvasElement): LeftOut[] {
   ]
 }
 
-/** Names, each once, what the file has no place for in the elements of `doc`, but for what those
- * of `before`, the document as last saved, had too. */
-export function nameLeftOut(
-  doc: ArtboardDocument,
-  notice: ExportNotice[],
-  before?: ArtboardDocument,
-): void {
-  const said = new Map<string, LeftOut[]>()
-  for (const page of before?.pages ?? [])
-    forEachElement(page, (el) => void said.set(el.id, leftOutOf(el)))
-  const found = new Map<LeftOut, number>()
+/** Names, each once, what the file has no place for in the elements of `doc`. */
+export function nameLeftOut(doc: ArtboardDocument, notice: ExportNotice[]): void {
+  const said = new Set<LeftOut>()
   for (const [index, page] of doc.pages.entries())
     forEachElement(page, (el) => {
       for (const element of leftOutOf(el))
-        if (!found.has(element) && !said.get(el.id)?.includes(element)) found.set(element, index)
+        if (!said.has(element)) {
+          said.add(element)
+          notice.push({ page: index, kind: 'left-out', element })
+        }
     })
-  for (const [element, page] of found) notice.push({ page, kind: 'left-out', element })
 }
 
 export const offset = (el: CanvasElement) => ({

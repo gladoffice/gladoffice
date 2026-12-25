@@ -2,10 +2,8 @@
 // The editor's PowerPoint export notice (docs/spec/pptx-mapping.md, Lossy on export): the
 // elements the file leaves out, and apart those it has only as pictures, the animation effects
 // (each effect once, as `exportLosses` lists them) it plays as others or leaves out, the changed
-// charts whose own workbook gave way to a new one, and what it has no place for: a fly-through's
-// moves (docs/spec/fly-through.md, 5) and an embed; in one toast (the CLI's
-// warnings say the same, and also name a lock and a font weight: exports/design.ts).
-import type { PptxLeftOut } from '../host/capabilities'
+// charts whose own workbook gave way to a new one, and a fly-through's moves it does not play
+// (docs/spec/fly-through.md, 5), in one toast (the CLI's warnings say the same: exports/design.ts).
 import { t } from '../i18n'
 
 /** A save's one notice: the fonts it could not embed (font-embedding.md, 4), then `losses`. */
@@ -30,9 +28,7 @@ export function pptxLossNotice(
   flyThroughLosses: readonly string[] = [],
   scaled = false,
   pictures = 0,
-  leftOut: readonly PptxLeftOut[] = [],
 ): string | null {
-  const without = [...flyThroughLosses, ...(leftOut.includes('Embed') ? [t('Embed')] : [])]
   const parts = [
     skipped ? t('{count} elements could not be exported to PowerPoint', { count: skipped }) : '',
     pictures
@@ -49,9 +45,9 @@ export function pptxLossNotice(
           { count: workbooks },
         )
       : '',
-    without.length
+    flyThroughLosses.length
       ? t('PowerPoint leaves out: {list}|fly-through pptx notice', {
-          list: without.join(', '),
+          list: flyThroughLosses.join(', '),
         })
       : '',
     scaled ? t('Pages scaled to fit slides of 1 to 56 inches') : '',
