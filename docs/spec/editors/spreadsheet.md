@@ -3604,7 +3604,7 @@ saves its drawing and undoes`;
   happens inside one script's task (Playwright gives Firefox a `£` this way, and `£5.50` became
   `5.50££`). Univer noted the text only after a wait. In Firefox one Undo now takes the
   composition back; before, the input event Firefox sends after a composition's end was a step of
-  its own, so the first Undo did nothing. Both are in
+  its own, so the first Undo did nothing. Redo of a composed word leaves the caret after it. All are in
   `patches/@univerjs%2Fdocs-ui@0.25.1.patch` (`cell-composition.test.ts`; E2E,
   `sheets-region.spec.ts`: `money, brackets and hours over 24 typed in Britain`, in Firefox).
 - **Names spelled like a function (2026-12-25).** A defined name may be spelled like a function or a
