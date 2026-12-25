@@ -169,7 +169,8 @@ replaces files leaves the folder as it was, and goes through later`). What is pu
     two never a manifest whose texts are missing (`one fault at any step leaves a complete version`,
     `two faults at any steps leave no manifest whose texts are missing`). When a file cannot be
     put back, the error says so and the new files stay, for the new text may name them (`a stopped save that cannot
-be undone keeps its new files, which the old ones may name`). Both writers share these steps
+be undone keeps its new files, which the old ones may name`), also on a full disk or a missing drive
+    (`a full disk that also stops the way back is said as a folder that may hold both versions`). Both writers share these steps
     (`@gladoffice/platform/folder-writes`). A temporary
     file's name is short, so a 255-byte name is written (`a name of 255 bytes is written: the
 temporary file name stays short`). Each removal is an owned entry, never recursive; a

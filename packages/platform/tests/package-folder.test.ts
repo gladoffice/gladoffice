@@ -17,6 +17,7 @@ import {
 } from '../src/package-folder'
 import type { PackageFormat } from '../src/package-entries'
 import { SAVE_NOTE } from '../src/folder-writes'
+import { diskFault } from '../src/write-guard'
 import { reportMessage } from '../src/report-text'
 import { fsaHandle } from './fsa-memory'
 import { refusing } from './doc-format'
@@ -1232,6 +1233,25 @@ describe('package folders', () => {
     await expect(writePackageFolder(dir, next)).rejects.toThrow('cannot write z.gdt')
     expect(strFromU8(await dir.read('a.gdt'))).toBe('A')
     expect(strFromU8(await dir.read('new.gdt'))).toBe('n')
+  })
+
+  it('a full disk that also stops the way back is said as a folder that may hold both versions', async () => {
+    const dir = new MemoryDirectory()
+    const owned = [{ file: 'a.gdt' }, { file: 'z.gdt' }]
+    await writePackageFolder(dir, doc({ 'a.gdt': 'a', 'z.gdt': 'z' }, owned))
+    const write = dir.write.bind(dir)
+    let full = false
+    dir.write = async (name, bytes) => {
+      if (full) throw new DOMException('no room', 'QuotaExceededError')
+      await write(name, bytes)
+      full = name === 'a.gdt'
+    }
+    const failed = await writePackageFolder(dir, doc({ 'a.gdt': 'A', 'z.gdt': 'Z' }, owned)).then(
+      () => undefined,
+      (error: unknown) => error,
+    )
+    const said = diskFault('Report.gladdoc', failed) as Error
+    expect(said.message).toMatch(/^no room \("a\.gdt" could not be put back/)
   })
 
   it('a file named by the hash of its bytes that holds them already counts as written; any other is refused', async () => {

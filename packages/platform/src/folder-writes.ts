@@ -164,8 +164,12 @@ export async function writeAll(
       } catch {
         // the new files stay: the new texts still there name them
         const value = `${(error as Error).message} ("${path}" could not be put back: the folder may hold files of both versions)`
-        // defined, not set: a browser's DOMException has only a getter
-        throw Object.defineProperty(error as Error, 'message', { value })
+        // defined, not set: a browser's DOMException has only getters; by its own name (a full
+        // disk, a missing folder) the app would say only that (`diskFault`)
+        throw Object.defineProperties(error as Error, {
+          message: { value },
+          name: { value: 'FolderNotPutBack' },
+        })
       }
     }
     for (const path of created) await quiet(files.remove(path, 'file'))
