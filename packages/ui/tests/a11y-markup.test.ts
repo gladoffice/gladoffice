@@ -55,8 +55,8 @@ const EXCEPT = {
   chosen: /\/(?:ElementsPanel|EffectsPopover)\.svelte/,
   // the open documents' tabs have arrow keys of their own (Header.svelte)
   tabs: /\/TopBar\.svelte/,
-  // named by the label its dialogs draw around it
-  fields: /\/PasswordInput\.svelte/,
+  // named where they are used: by a label around them or the attributes handed on
+  fields: /\/(?:PasswordInput|NumberInput)\.svelte/,
 }
 
 it('a button drawn as the chosen one says that it is', () => {
@@ -105,14 +105,27 @@ it('an error message is announced, or has an id for its field to name it by', ()
 })
 
 it('every field, progress bar and dialog has a name; a placeholder is none', () => {
+  const labelled = (found: Found) => {
+    // `{id}` is written without its braces in the tree
+    const bare = (value?: string) => value?.replace(/^\{(.*)\}$/, '$1')
+    const id = bare(attribute(found, found.element, 'id'))
+    return (
+      !!id &&
+      elements.some(
+        (other) =>
+          other.file === found.file &&
+          other.element.name === 'label' &&
+          bare(attribute(other, other.element, 'for')) === id,
+      )
+    )
+  }
   const nameless = elements.filter(
     (found) =>
-      ['input', 'textarea', 'progress', 'dialog'].includes(found.element.name) &&
-      !found.element.attributes.some((a) => a.type === 'SpreadAttribute') &&
+      ['input', 'textarea', 'select', 'progress', 'dialog'].includes(found.element.name) &&
       !has(found, 'aria-label', 'aria-labelledby', 'aria-hidden', 'hidden') &&
       // opened by a button that has the name
       !/^(?:file|hidden)$/.test(attribute(found, found.element, 'type') ?? '') &&
-      !(has(found, 'id') && /\bfor=/.test(found.source)) &&
+      !labelled(found) &&
       !found.parents.some((parent) => parent.name === 'label'),
   )
   expect(nameless.map(place).filter((at) => !EXCEPT.fields.test(at))).toEqual([])
