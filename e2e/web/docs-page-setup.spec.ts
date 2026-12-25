@@ -137,12 +137,12 @@ test('the pages show a new section at once and drop it when its break is deleted
   await page.keyboard.press('Escape')
   await expect(sheets).toHaveCount(0)
 
-  // a break has no height to click: Backspace after it selects it
+  // a break has no height to click: Backspace at the start of the text after it deletes it
   await content.getByText('Wide part', { exact: true }).click()
   await page.keyboard.press('Home')
   await page.keyboard.press('Backspace')
-  await expect(content.locator('.doc-protected-sectbreak.ProseMirror-selectednode')).toHaveCount(1)
-  await page.keyboard.press('Delete')
   await expect(content.locator(':scope > .doc-protected-sectbreak')).toHaveCount(0)
+  await expect(content.getByText('Page setup target', { exact: true })).toBeVisible()
+  await expect(content.getByText('Wide part', { exact: true })).toBeVisible()
   await expect(content.locator('.page-gap:not(.page-gap-carry)')).toHaveCount(0)
 })

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Page setup right after Layout > Breaks, before a save, changes the part the caret is in. */
+import { closeHistory } from '@tiptap/pm/history'
 import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
 import { readSections } from '@gladoffice/docx-engine'
@@ -80,6 +81,27 @@ it('a break deleted again leaves one section, and Undo brings its part back', as
   expect(c.sections).toHaveLength(2)
   turn(opened, 'Alpha')
   expect(await pages(opened)).toEqual(['L', 'P'])
+})
+
+it('Backspace at the start of the text after a break deletes the break alone, and Undo brings it back', async () => {
+  const opened = await fixture()
+  const { editor } = opened.controller
+  insertBreak(opened, 'Beta')
+  turn(opened, 'Beta')
+  const before = editor.state.doc
+  const [at] = newBreaks(opened)
+  caret(opened, 'Beta')
+  editor.view.dispatch(closeHistory(editor.state.tr))
+  const event = new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true })
+  editor.view.someProp('handleKeyDown', (handle) => handle(editor.view, event))
+  flushSync()
+  expect(
+    editor.state.doc.content.eq(before.content.cut(0, at).append(before.content.cut(at! + 1))),
+  ).toBe(true)
+  expect(await pages(opened)).toHaveLength(1)
+  step(opened, 'undo')
+  expect(editor.state.doc.eq(before)).toBe(true)
+  expect(await pages(opened)).toEqual(['P', 'L'])
 })
 
 it('of two breaks the one that is deleted takes its part with it', async () => {
