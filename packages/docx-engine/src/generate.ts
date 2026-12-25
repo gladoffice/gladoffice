@@ -56,7 +56,7 @@ import {
   type CellParaFormat,
 } from './glad/cell'
 import { soundFormat } from './glad/format-values'
-import { editedParagraph } from './glad/paragraph-merge'
+import { editedParagraph, withoutSymbolFont } from './glad/paragraph-merge'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
@@ -685,7 +685,7 @@ function patchCellXml(
   const pPrOf = rawPprOfParagraph
   const firstPPr = pPrOf(originals[0] ?? '')
   const firstRun = /<w:r(?: [^>]*)?>[\s\S]*?<\/w:r>/.exec(originals[0] ?? '')?.[0] ?? ''
-  const rPr = firstElement(firstRun, 'w:rPr')
+  const rPr = withoutSymbolFont(firstElement(firstRun, 'w:rPr'))
   const textXml = (text: string) =>
     `<w:p>${firstPPr}${text && `<w:r>${rPr}${cellRunContentXml(text)}</w:r>`}</w:p>`
   const edited = editedCell(tcXml, segs, paras, originalCell?.richParas, (entry, template) => {

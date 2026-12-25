@@ -378,9 +378,11 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
 - **A cell of a nested table** hands back only the texts of its paragraphs. What changed of a text
   is typed in its original, and bookmarks, comments, pictures and the control round the paragraph
   stay; a field or control in the line becomes text. A symbol is the character the page shows, and
-  stays until it is deleted. A cell with a note mark, an equation or a phonetic guide takes no
+  stays until it is deleted; what is typed beside a letter in a symbol font takes its look without
+  that font. A cell with a note mark, an equation or a phonetic guide takes no
   typing, as they would become text; a click says so.
   - `typing in a line with a symbol keeps it, also one with no plain character`
+  - `a line with a letter in a symbol font keeps it, and what is typed is in no symbol font`
   - `a deleted symbol is gone`
   - `a cell with a note mark takes no typing in any line, and a click says so`, and with an equation
     or a phonetic guide
