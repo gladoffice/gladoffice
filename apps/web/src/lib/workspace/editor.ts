@@ -676,6 +676,7 @@ export async function mountInPage(
       onSaveAsFirst: () => receiveMounted({ type: 'save-as-first' }),
       onSigned: () => receiveMounted({ type: 'signed' }),
       onOpenedAsCopy: () => receiveMounted({ type: 'opened-as-copy' }),
+      onSaveFormats: (formats) => receiveMounted({ type: 'save-formats', formats }),
       onNewerFormat: (newer) => receiveMounted({ type: 'newer-format', newer }),
       onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),
       request: (command) => receiveMounted({ type: 'command', command }),

@@ -3469,7 +3469,14 @@ shows the macros caution after its own`). The chosen format travels in the captu
   file the tab's own, without reopening, even from an opened file (audio.md, Project file);
   every flat or lossy format (WAV, FLAC, MP3, M4A, Ogg) still writes a copy. Acceptance:
   `an Audio Save As in its own project format takes the written project as the tab’s own
-without reopening`.
+without reopening`. **A document its own format no longer holds** (2026-12-24): once more than
+  one track of an Audio tab holds sound, every sound file is only their mix, so the editor marks
+  the sound formats `export` (`EditorContext.onSaveFormats` tells the shell). `tab-format.ts`
+  then answers the project for Save, Save As, Duplicate and an outside tool alike: Save asks
+  where, on the project first; a sound file is a copy, the tab stays unsaved and closing asks.
+  Acceptance: `Save of a sound with more than one track asks for the project first, and a sound
+file leaves the tab unsaved`, `Duplicate and an outside tool take a sound with more than one
+track as its project`.
   Acceptance: `an Image, Audio or Music Save As in another format writes a copy and the
 tab keeps its document`, `an Image, Audio or Music Save As in another format writes its
 copy under a new id, so the tab's next Save writes its own file`, `a never-saved picture's
@@ -5662,7 +5669,8 @@ to no ribbon tab, so it shows whatever tab is open, and no editor restyles it:
   `apps/web/tests/workspace-busy.test.ts`; Music: `a never-saved library copy enables
 quick access Save`, `apps/music/tests/mount.test.ts`; Design and Slides, whose bar also says
   "Unsaved changes" then: `a design the shell counts as unsaved opens with Save on, until it is
-saved`, `packages/artboard/src/mount.test.ts`). Disabled buttons take the shared disabled
+saved`, `packages/artboard/src/mount.test.ts`; Audio: `Save is on for a sound the shell counts as unsaved, as
+  one restored after a reload`, `apps/audio/tests/project.test.ts`). Disabled buttons take the shared disabled
   look (Disabled controls, above); enabled ones show the pointer;
 - the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
   shell to save (as File › Save does), Undo and Redo step the editor's own history;

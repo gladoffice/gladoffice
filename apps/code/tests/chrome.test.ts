@@ -135,6 +135,35 @@ describe('Code & Text chrome', () => {
     handle.dispose()
   })
 
+  it('find and replace is literal unless it is a regular expression', async () => {
+    const { host, button, handle, view } = await open(file('a.txt', 'a X b\\n c'))
+    button('Find').click()
+    flushSync()
+    const set = (name: string, value: string | boolean) => {
+      const input = host.querySelector<HTMLInputElement>(`.cm-search [name="${name}"]`)!
+      if (typeof value === 'boolean') input.checked = value
+      else input.value = value
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    const all = () =>
+      host.querySelector<HTMLButtonElement>('.cm-search button[name="replaceAll"]')!.click()
+    set('search', 'X')
+    set('replace', 'C:\\new\\table')
+    all()
+    expect(view.state.doc.toString()).toBe('a C:\\new\\table b\\n c')
+    set('search', 'b\\n')
+    set('replace', 'd')
+    all()
+    expect(view.state.doc.toString()).toBe('a C:\\new\\table d c')
+    // a regular expression keeps its line ends and tabs
+    set('re', true)
+    set('search', ' d ')
+    set('replace', '\\n')
+    all()
+    expect(view.state.doc.toString()).toBe('a C:\\new\\table\nc')
+    handle.dispose()
+  })
+
   it('the search panel speaks the interface language', async () => {
     const { host, view, button, handle } = await open(file('a.txt', 'x'))
     button('Find').click()

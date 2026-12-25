@@ -274,6 +274,30 @@ describe('3D editor', () => {
     expect(view.framed).toHaveLength(framings)
   })
 
+  it('a new object that would stand inside another goes beside it, one undo step', async () => {
+    await open()
+    const add = async (label: string) => {
+      button('Add')!.click()
+      flushSync()
+      menuItem(label)!.click()
+      await settle()
+    }
+    await add('Cube')
+    FakeView.last!.nextBeside = 1.1
+    await add('Sphere')
+    await settle()
+    expect(doc.describe().map((n) => n.position)).toEqual([
+      [0, 0, 0],
+      [1.1, 0, 0],
+    ])
+    await handle!.undo!()
+    await settle()
+    expect(doc.describe()).toHaveLength(1)
+    // a light keeps its own place
+    await add('Sunlight')
+    expect(doc.describe()[1]!.position).toEqual([2, 4, 3])
+  })
+
   it('a light makes the view use the scene lights instead of the rig', async () => {
     await open()
     button('Add')!.click()

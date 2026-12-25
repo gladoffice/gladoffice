@@ -122,6 +122,31 @@ export function frameBox(objects: readonly Object3D[], model: Object3D): Box3 {
   return box
 }
 
+/** the gap between a new object and the one it goes beside, in metres */
+const BESIDE_GAP = 0.1
+
+/**
+ * Where on x `added`, an object at the top of `scene`, goes to stand clear of the others: right
+ * of every one it would meet; null where it is clear already. Lights and cameras have no box,
+ * and a flat object (a floor) is stood on, not avoided.
+ */
+export function besideOthers(added: Object3D, scene: Object3D): number | null {
+  const own = new Box3().setFromObject(added)
+  if (own.isEmpty()) return null
+  const boxes = scene.children
+    .filter((o) => o !== added)
+    .map((o) => new Box3().setFromObject(o))
+    .filter((box) => !box.isEmpty() && Math.min(...box.getSize(new Vector3())) > 1e-3)
+  const here = own.clone()
+  for (;;) {
+    const met = boxes.find((box) => box.intersectsBox(here))
+    if (!met) break
+    here.translate(new Vector3(met.max.x + BESIDE_GAP - here.min.x, 0, 0))
+  }
+  const x = here.min.x - own.min.x
+  return x > 0 ? added.position.x + x : null
+}
+
 /** room around a framed object: its sphere fills about three quarters of the shorter side */
 const FRAME_MARGIN = 1.3
 

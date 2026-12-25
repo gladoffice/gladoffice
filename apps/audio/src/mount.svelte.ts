@@ -62,9 +62,12 @@ const holdsLabels = (encoding: EncodingId | undefined) => /^(?:wav|flac)/.test(e
 
 type TagParts = (typeof import('./sound-info'))['soundInfoParts']
 let tagParts: TagParts | undefined
-/** a document whose mix is all of it */
+/** a document whose mix is all of it, for a recovery copy: every setting counts */
 const onePlainTrack = ([track, ...others]: AudioDoc['tracks']): boolean =>
   !others.length && (!track || (asRecorded(track) && !track.solo && !track.colour))
+/** a document a sound file holds only the mix of, for a save (docs/spec/shell.md, Save as type) */
+const severalTracks = (tracks: AudioDoc['tracks']): boolean =>
+  tracks.filter((track) => track.clips.length).length > 1
 
 /**
  * The tag reader and the one writer of Info into sound files (docs/format/gladaudio.md, One
@@ -323,7 +326,7 @@ export async function mountEditor(
   const props = $state({
     controller: undefined as unknown as AudioController,
     title: name,
-    unsaved: converted,
+    unsaved: converted || !!context.unsaved,
     canUndo: false,
     canRedo: false,
     onOpen: () => context.request?.('open'),
@@ -356,7 +359,28 @@ export async function mountEditor(
   )
   // the project's revision for the shell: one more on every change of its state, an undo and a
   // redo included (docs/spec/shell.md, Save state); a converted file is a change from the file
-  controller.edits = documentEdits(context, converted ? 1 : 0)
+  controller.edits = documentEdits(
+    {
+      onDirty(dirty) {
+        context.onDirty(dirty)
+        tellFormats()
+      },
+      // read at every report, as documentEdits itself does
+      get onEdit() {
+        return context.onEdit && ((rev: number) => (context.onEdit!(rev), tellFormats()))
+      },
+    },
+    converted ? 1 : 0,
+  )
+  // the shell hears when the sound formats become copies of the mix, and when no longer
+  let mixes = false
+  const saveFormats = () => {
+    mixes = severalTracks(doc.tracks)
+    return mixes ? formats.map((f) => (f.project ? f : { ...f, export: true as const })) : formats
+  }
+  const tellFormats = () => {
+    if (severalTracks(doc.tracks) !== mixes) context.onSaveFormats?.(saveFormats())
+  }
   // the tab's speaker and its playback control (docs/spec/shell.md, Playback control on the tab)
   const sound = playbackReporter(context.onPlaying, () => ({
     playing: controller.playing,
@@ -762,7 +786,7 @@ export async function mountEditor(
       return notices.length ? { ...file, notices } : file
     },
     stopRecoveryCopy: () => recoveryStop?.abort(),
-    saveFormats: () => formats,
+    saveFormats,
     exportFormats: () => (doc.labels.some((l) => l.end > l.at) ? [...formats, LABELS] : formats),
     exportAs,
     ...(agent ? { agent } : {}),

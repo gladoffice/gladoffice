@@ -134,6 +134,9 @@ three bytes`).
 
 Code & Text (`apps/code`):
 
+- **Find and Replace** take their text as typed: `\n` and `\t` mean a line end and a tab only with
+  Regular expression on (`tests/chrome.test.ts`: `find and replace is literal unless it is a
+regular expression`).
 - The status bar's encoding and line-ending labels become **pickers** (a button that
   opens a small menu, keyboard reachable, `aria-haspopup="menu"`).
 - **Encoding picker.** Two groups: _Reopen with encoding_ (reads the file's bytes again
