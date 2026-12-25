@@ -10,6 +10,7 @@ import {
   type CellRange,
   isSheetRemoved,
   sheetOpCount,
+  toSaveSparklineAdds,
 } from './edit-journal'
 import { unescapeCssLeadingDigit, toNeutralStyle } from './edit-journal-styles'
 import { isHeld } from './held-cells'
@@ -484,9 +485,7 @@ export function journalSize(journal: EditJournal): number {
       total += 1
     }
   }
-  for (const sparkline of journal.sparklineAdds) {
-    if (!isSheetRemoved(journal, sparkline.sheetId)) total += 1
-  }
+  total += toSaveSparklineAdds(journal).length
   for (const sheetId of journal.filterDirty) {
     if (!isSheetRemoved(journal, sheetId)) total += 1
   }

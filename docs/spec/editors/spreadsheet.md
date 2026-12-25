@@ -2755,7 +2755,21 @@ deleted with their rows are whole again after Undo`; in
   Acceptance: `a picture in a cell: …` and `a picture in a cell, …: the screen and the save have
 it where the cell is` in `undo-delete-save.test.ts`.
 
-  **Drawings in cells.** A copied sheet shows the pictures in cells of its source (`cellImagesNow`).
+  **Added objects.** The charts, pictures and sparklines made in the session are kept where they
+  stand now: every insert, delete, cut and drag of lines moves them and what they read. Each
+  operation on lines leaves one record of its mutation (`lineMoves`; Undo and Redo run the same
+  mutations), with every item as it was and as the operation left it. Undo takes the last record
+  of its step: what is still as it was left gets its old state back, the rest only moves.
+  Whether an insert and its delete cancelled each other in the save's list does not matter. The
+  records of cuts and sorts go by their operation. A sparkline whose cells are gone stays in the
+  list for the Undo; `toSaveSparklineAdds` gives the screen and the save those that have cells, on
+  the sheet these were cut to. A sort leaves sparklines in their cells, as the save does with the
+  file's, and they draw the rows that are beside them now. Acceptance: `added-objects-random.test.ts`.
+
+  **Drawings in cells.** The file's sparklines and pictures in cells are drawn where the session's
+  moves put them, by the functions the save uses (`fileSparklinesNow`, `cellImagesNow`); a copied
+  sheet shows those of its source and reads its own cells. Not yet: a sparkline of the file whose
+  cell is cut to another sheet goes, and a copied sheet lacks the sparklines added to its source.
   What writes values into other cells cannot take a picture along, so the assistant's, the CLI's and
   MCP's `sortRange`, `moveRange` and `removeDuplicates`, and Data › Remove Duplicates, are refused over such a cell, however few cells the
   range has; the grid's own Sort and a cut move it. A cell with a formula, such as one that shows
