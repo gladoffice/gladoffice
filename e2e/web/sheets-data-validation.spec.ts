@@ -140,7 +140,7 @@ test('a dropdown list typed in the panel is saved right after Done, as Excel lis
     await choices.nth(index).fill(choice)
   }
   // another kind of change within the second in which Univer waits with the choices
-  await detail.getByText('Advance options').click()
+  await detail.getByText('Advanced options').click()
   await detail.getByText('Reject input').click()
   await detail.getByRole('button', { name: 'Done', exact: true }).click()
   await expect(detail).toBeHidden()
