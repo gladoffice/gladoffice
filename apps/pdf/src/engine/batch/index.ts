@@ -7,7 +7,7 @@ import { flattenPage } from '../pdfium/annots';
 import { addBatesNumbers, type BatesOptions } from '../pdfium/bates';
 import { addWatermark } from '../pdfium/decorations';
 import { compressDocument, type JpegEncoder } from '../pdfium/compress';
-import { countSignatures } from '../sign/verify';
+import { countSignatures } from '../pdfium/signatures';
 import { isOwnerUnlocked, readPermissions } from '../pdfium/security';
 import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 

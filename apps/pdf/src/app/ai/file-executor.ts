@@ -69,7 +69,7 @@ function readOp(
       const { doc, file } = documentStore.getState();
       if (!doc || doc.isDisposed || !file)
         throw new PdfAgentFailure('stale', 'The PDF is unavailable.');
-      return { output: JSON.stringify(read(doc, input, context.pageCount)) };
+      return { output: JSON.stringify(await read(doc, input, context.pageCount)) };
     },
   };
 }

@@ -4,9 +4,10 @@
   import { showToast } from '@gladoffice/ui/toast-bus';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { onDestroy, untrack } from 'svelte';
-  import { certifiedWithoutChanges } from '@/engine/sign/verify';
+  import { certifiedWithoutChanges } from '@/engine/pdfium/signatures';
   import { t } from '@/web-svelte/reactive';
   import type { Rect } from '@/engine/pdfium/links';
+  import { UserFacingError } from '@/app/error-message';
   import { protectActions, signStore } from '@/app/protect/protectActions';
   import { uiStore } from '@/app/stores/uiStore';
   import { documentStore } from '@/app/stores/documentStore';
@@ -46,7 +47,11 @@
   const canCertify = $derived(!doc || !isSigned(doc));
   const noChanges = $derived(!!doc && certifiedWithoutChanges(doc));
   // The unlocked key lives only while this dialog is open (docs/spec/pdf-digital-signatures.md).
-  onDestroy(() => signStore.getState().setId(null));
+  let closed = false;
+  onDestroy(() => {
+    closed = true;
+    signStore.getState().setId(null);
+  });
   const locked = $derived.by(() => {
     if (!doc) return false;
     try {
@@ -62,17 +67,20 @@
       loadError = null;
     }
   };
-  const load = () => {
+  const load = async () => {
     if (!file) return;
     try {
-      protectActions.loadId(file, password);
+      await protectActions.loadId(file, password);
+      if (closed) signStore.getState().setId(null);
       loadError = null;
       password = '';
     } catch (e) {
       // the library's own words are English: the dialog says it in the UI language
       loadError = isPdfError(e, 'WRONG_PASSWORD')
         ? t('dialogs.password.wrong')
-        : t('signatures.certificateUnreadable');
+        : e instanceof UserFacingError
+          ? e.message
+          : t('signatures.certificateUnreadable');
     }
   };
   const submit = async () => {

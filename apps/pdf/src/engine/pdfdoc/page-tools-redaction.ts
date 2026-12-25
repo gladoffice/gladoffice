@@ -15,7 +15,7 @@ import { readLetters, type Letter } from '../pdfium/text';
 import { readFields } from '../pdfium/forms';
 import type { Rect } from '../pdfium/links';
 import { PdfError } from '../errors';
-import { countSignatures } from '../sign/verify';
+import { countSignatures } from '../pdfium/signatures';
 
 interface VisibleCharacter extends Letter {
   start: number;

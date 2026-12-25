@@ -315,12 +315,12 @@ it('PDF sign dialog loads an ID with Enter and certifies the document', async ()
   await waitFor(() => expect(screen.getByTestId('sign-id-password')).toBeEnabled());
   input(screen.getByTestId('sign-id-password'), 'wrong');
   flushSync(() => fireEvent.keyDown(screen.getByTestId('sign-id-password'), { key: 'Enter' }));
-  expect(screen.getByTestId('sign-submit')).toBeDisabled();
   // the dialog's own words, not the library's English
-  expect(screen.getByText(t('dialogs.password.wrong'))).toBeInTheDocument();
+  expect(await screen.findByText(t('dialogs.password.wrong'))).toBeInTheDocument();
+  expect(screen.getByTestId('sign-submit')).toBeDisabled();
   input(screen.getByTestId('sign-id-password'), 'secret');
   flushSync(() => fireEvent.keyDown(screen.getByTestId('sign-id-password'), { key: 'Enter' }));
-  expect(screen.getByTestId('sign-id-label')).toHaveTextContent('Dialog Signer');
+  expect(await screen.findByTestId('sign-id-label')).toHaveTextContent('Dialog Signer');
   input(screen.getByTestId('sign-reason'), 'Approved');
   click(screen.getByTestId('sign-certify'));
   // the allowed changes are the shared Select (docs/spec/shell.md, Selects are our own)

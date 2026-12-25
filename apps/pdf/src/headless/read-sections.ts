@@ -94,7 +94,7 @@ export async function readPdfSections(
         out[section] = bounded(section, READERS[section](doc, indices));
         continue;
       }
-      const security = readSecurity(doc, bytes);
+      const security = await readSecurity(doc, bytes);
       out.security = { ...security, signatures: bounded('signatures', security.signatures) };
     }
     if (options.find) {
