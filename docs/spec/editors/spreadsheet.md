@@ -3247,7 +3247,9 @@ saves its drawing and undoes`;
   (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`,
   `patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch`). Acceptance (E2E,
   `sheets-dialogs.nightly.spec.ts`):
-  `Sheets Cmd adds a range with the mouse, on the grid and in a formula`.
+  `Sheets Cmd adds a range with the mouse, on the grid and in a formula`. Cmd adds a picture, shape or
+  chart to the selected ones too (`patches/@univerjs%2Fengine-render@0.25.1.patch`;
+  `object-multi-select.test.ts`).
 - **Formats of several ranges (2026-12-24).** The formulas of a conditional format are written
   for one cell, and the others count from it. In a file that is the corner of the box around
   all its ranges, also when it lies in none of them (`B3:C6 F1:G2`: B1), as in all rules
