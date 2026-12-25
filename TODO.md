@@ -120,7 +120,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] A Ctrl-drag copy of a content control, and Enter inside one, repeat its id
     - [ ] Choosing the same place again in the Position gallery for a margin-aligned picture may save it as column or paragraph (untested)
     - [ ] A redraw while the mouse button is down loses the press, so the caret stays at its old place
-    - [ ] Grow and shrink font and super/subscript keys follow the US comma and full stop places, so Dvorak has none (shortcuts.ts)
     - [ ] File > New waits in the one parse worker while another tab reads a very large file (parse-off-thread.ts)
     - [ ] A changed style is not previewed when the lazy engine fails to load, until the next change (document-styles-agent.svelte.ts); the style is saved
     - [ ] Word field check: losses go unseen for MERGEFIELD, REF and PAGE in text boxes, REF and PAGE in notes and comments, and PAGE in headers and footers; deleting a DOCPROPERTY, SEQ or form field in a table cell is refused

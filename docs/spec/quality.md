@@ -1924,7 +1924,8 @@ refused` (`tools/tests/check-composing.test.mjs`). The AI panel's Escape (it sto
   and prints nothing. Docs matches its other shortcuts the same way (`shortcutCode`,
   `@gladoffice/docs-core/commands`): `+ = - / [ ]` by the sign the layout types (German has `-` on
   the US slash key and `+` on the bracket's), the digits it uses and all other keys by their place,
-  and a place that types a letter is never a sign (Dvorak's V is on the full stop). On a Hebrew
+  and a place that types a letter is never a sign (Dvorak's V is on the full stop); a comma or full
+  stop on a letter's place, as on Dvorak's W and E, is that sign. On a Hebrew
   layout the W place, and on a Greek one the Q place, type punctuation, so those two have no
   letter there. Acceptance: `a shortcut letter is the one the layout types, on AZERTY and Dvorak
 too`, `a layout without Latin letters, and Option on macOS, give the letter by its place`, `a key
