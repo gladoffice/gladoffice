@@ -362,6 +362,10 @@
   pointer-events: none;
   z-index: 1;
 }
+/* scaled back to screen pixels: on a phone it wraps inside the window */
+.gladoffice-artboard .artboard-empty-hint > div {
+  max-width: calc(100vw - 32px);
+}
 
 .gladoffice-artboard .artboard-empty-title {
   font: 600 15px/1.4 var(--font-sans);

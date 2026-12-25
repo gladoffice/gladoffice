@@ -442,6 +442,8 @@
     color: var(--text);
     font-weight: 500;
     text-align: start;
+    /* a word wider than the column breaks (Dutch: afbeeldingenbibliotheek) */
+    overflow-wrap: break-word;
   }
   .install-actions td {
     vertical-align: top;
