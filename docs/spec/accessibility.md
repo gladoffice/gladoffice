@@ -38,7 +38,9 @@ comment is a button that selects it and F2 edits it` (`apps/pdf/tests/app/svelte
   from its File button goes back to the shell. Some surfaces keep Tab for themselves as their
   desktop counterparts do (the Docs page types a tab character, a sheet moves to the next
   cell, the code editor indents; the 2026-11-22 Tab walks stayed there): **F6** (Ctrl+F6
-  where the browser keeps F6; Shift+F6 the same, as there are two places) moves the focus from
+  where the browser keeps F6; Shift+F6 the same, as there are two places, but Sheets has three:
+  in its grid, which keeps Tab, Shift+F6 goes to the sheet tabs first, and from them to the top
+  bar; editors/spreadsheet.md, Menus from the keyboard) moves the focus from
   anywhere in the open editor to the open tab in the top bar, and from the top bar to the
   editor's File button, as Office's F6 moves between regions; with no editor open (Home)
   there is no second region, so the key is left to the browser (`regionKeydown` and

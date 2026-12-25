@@ -3586,6 +3586,38 @@ one`; `Suggestions in the formula bar, by mouse and during an IME composition`).
   came 30 ms later, and keys typed right away landed inside the name (`=SU1,2)BTOTAL(`; same test). The 300 ms
   stay: until the list shows, Tab keeps `=TRUE` or a defined name as typed, and with the list
   it accepts the first row, so a faster list would change those quick entries.
+- **Menus from the keyboard.** Shift+F10 or the Menu key in the grid opens the menu a right click
+  on the active cell opens, beside that cell (at the grid's edge when the cell is scrolled away):
+  whole rows give the row menu, whole columns the column menu, and the selection stays. While a
+  cell is edited the keys stay the browser's. On a sheet tab they open the tab's menu. In both
+  menus ↑ and ↓ go round the rows, Home and End to the first and last, letters to the next row
+  that starts with them (`letterSearch`, shared with Docs; as typed, or by the key's Latin place),
+  → or Enter opens a submenu, ← or Escape closes it alone, and Escape or Tab closes the menu. A
+  row with a count box has the focus in the box: digits change the count and Enter runs the row.
+  The focus goes back to the grid, or to the tab after the tab menu, its commands with their
+  dialogs, and a new name (to the grid when the sheet was deleted or hidden). A menu opened by the
+  pointer takes the keys from the first ↓ or ↑. Keys pressed before a menu is drawn are dropped,
+  and Univer's own shortcuts are off until then: they moved the selection, and the menu then acted
+  on another cell. The menus have the roles of accessibility.md (Names, roles and states), set by
+  the `@univerjs/ui` patch, a count box is named by the words around it, and a closed menu is
+  hidden. Shift+F6 in the grid goes to the selected sheet's tab, as Tab there moves to the next
+  cell; ← and → switch sheets, Escape goes back to the grid, and F6 or Shift+F6 goes on to the top
+  bar; while a cell is edited Shift+F6 is F6 (accessibility.md, No trap). The menus are Univer's,
+  which opens them for a pointer only: `apps/sheets/src/renderer/univer-menu-keys.ts` moves the
+  focus, with the shared `menuRowsKey` (`@gladoffice/ui/svelte/menu`), opens a submenu with a
+  click on its row, and closes it as the pointer leaving it does. Acceptance
+  (`apps/sheets/tests/univer-menu-keys.test.ts`):
+  `Sheets grid opens the active cell menu by Shift+F10 and the Menu key, and Escape goes back`,
+  `Sheets menu keys: arrows go round, Home and End, letters in any script, no disabled row`,
+  `Sheets submenu: → opens it on its count box, which keeps the digits, and ← closes it alone`,
+  `keys pressed before a Sheets menu is drawn reach neither the grid nor a row`,
+  `a Sheets menu opened by the pointer takes the keys from the first arrow`,
+  `Sheets tab menu: Escape, a command and a new name leave the focus on the tab`,
+  `Shift+F6 goes from the Sheets grid to the sheet tabs, on to the top bar, and Escape back`; E2E
+  (`sheets-menu-keys.spec.ts`): `Sheets cell menu from the keyboard: letters, a submenu, a
+count and Escape`, `Sheets cell menu: keys pressed at once stay off the grid, and → leaves a submenu
+the pointer opened`, `Sheets row and column menus open from the keyboard for whole rows and
+columns`, `Sheets tabs from the keyboard: Shift+F6 reaches them, their menu renames and deletes`.
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.

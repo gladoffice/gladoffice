@@ -81,6 +81,7 @@ import { installArrowCollapse } from '../arrow-collapse-fix'
 import { installCtrlDragFill } from '../ctrl-drag-fill'
 import { installHeldFormulas } from '../held-formulas'
 import { installContextSubmenuReopenFix } from '../context-submenu-reopen-fix'
+import { installUniverMenuKeys } from '../univer-menu-keys'
 import { installUniverMenuFit } from '../univer-menu-fit'
 import { installMenuInputEnter } from '../menu-input-enter'
 import { installClipboardAnchorTile } from '../clipboard-anchor-tile'
@@ -427,6 +428,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const contextSubmenuReopenDisposable = installContextSubmenuReopenFix()
   // Univer's menus stay in the window once their items arrive (docs/spec/shell.md)
   const univerMenuFitDisposable = installUniverMenuFit()
+  const univerMenuKeysDisposable = installUniverMenuKeys(runtime)
   // Enter in a context-menu count box (insert N rows/columns, column
   // width) runs the row's action instead of only committing the number.
   installMenuInputEnter(runtime)
@@ -861,6 +863,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     ctrlDragFillDisposable.dispose()
     contextSubmenuReopenDisposable.dispose()
     univerMenuFitDisposable.dispose()
+    univerMenuKeysDisposable.dispose()
     multiRowAutofitDisposable.dispose()
     formatPainterDisposable.dispose()
     cfFormulaFoldDisposable.dispose()
