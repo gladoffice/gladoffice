@@ -24,7 +24,8 @@ export function readPrintedText() {
         holds: cs.position !== 'static' || cs.transform !== 'none',
         clips: cs.overflowY !== 'visible' || cs.overflowX !== 'visible',
         // a row split over sheets shows its part of each cell this way (rowSplitCss)
-        inset: /^inset\((-?[\d.]+)px(?: \S+)?(?: (-?[\d.]+)px)?/.exec(cs.clipPath),
+        inset: /^inset\((.+)\)$/.exec(cs.clipPath)?.[1].split(' '),
+        upright: cs.writingMode !== 'horizontal-tb',
         hidden: cs.visibility !== 'visible' || cs.opacity === '0' || cs.display === 'none',
       }
       styles.set(el, style)
@@ -47,13 +48,12 @@ export function readPrintedText() {
       if (escaped && style.holds) escaped = false
       if (style.clips && !escaped) box = cross(box, e.getBoundingClientRect())
       if (style.inset) {
-        const { top, bottom } = e.getBoundingClientRect()
-        const [, above, below = above] = style.inset
-        box = cross(box, {
-          ...EVERYWHERE,
-          top: top + Number(above),
-          bottom: bottom - Number(below),
-        })
+        const { left, top, right, bottom } = e.getBoundingClientRect()
+        const px = (side, of) => (parseFloat(side) * (side.endsWith('%') ? of : 100)) / 100
+        const [a, b = a, c = a, d = b] = style.inset
+        const [t, r] = [px(a, bottom - top), px(b, right - left)]
+        const [u, l] = [px(c, bottom - top), px(d, right - left)]
+        box = cross(box, { left: left + l, top: top + t, right: right - r, bottom: bottom - u })
       }
       if (style.absolute) escaped = true
     }
@@ -85,8 +85,10 @@ export function readPrintedText() {
         if (near && (rect.bottom < near.top || rect.top > near.bottom)) continue
         if (!windows.has(parent)) windows.set(parent, windowOf(parent, root))
         const seen = cross(rect, windows.get(parent))
-        const share = seen.right <= seen.left ? 0 : (seen.bottom - seen.top) / rect.height
-        each(at, match[0], Math.max(0, share))
+        const high = Math.max(0, (seen.bottom - seen.top) / rect.height)
+        const wide = Math.max(0, (seen.right - seen.left) / rect.width)
+        // a line's neighbours may show an edge: across a vertical line that is its width
+        each(at, match[0], styleOf(parent).upright ? high * wide : wide && high)
       }
     }
   }

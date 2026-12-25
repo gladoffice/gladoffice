@@ -123,11 +123,15 @@ export function snapshotPreview(props: PreviewProps) {
         s.settings.vAlign === 'bottom' ||
         sectionVertical(s.settings),
     )
+  const drawnWidths = new Map<Element, number>()
+  for (const el of pm.querySelectorAll(':scope > .doc-vert-block'))
+    drawnWidths.set(el, el.getBoundingClientRect().width)
   const wasMeasuring = pm.classList.contains('measuring-columns')
   if (measureNeutralize) pm.classList.add('measuring-columns')
   try {
     const origin = pm.getBoundingClientRect().top + canvasTop * factor
     const { blocks, totalHeight, floats, sectBreaks } = measureBlocks(pm, origin, factor)
+    for (const b of blocks) if (b.el) b.drawnPx = drawnWidths.get(b.el)
     const live = liveSections(sections, blocks, sectBreaks, delSectBreaks)
     state.secs = live
     if (pm.querySelector(':scope > .doc-col-block[style*="--doc-content-w"]')) {
@@ -409,7 +413,8 @@ export function snapshotPreview(props: PreviewProps) {
       if (!slot || !wfs.every((f) => hoistSlotOf(f) === slot)) continue
       const pg = pinnedFloatPage(computed, wfs[0].anchorTop)
       const slice = computed[pg]
-      if (!slice || slice.repeatHeader) continue
+      // a vertical-text page's window is the whole body height: nothing on it needs the hoist
+      if (!slice || slice.repeatHeader || liveGeoms[slice.section]?.vertical) continue
       const win = hoistWindow(slice, wfs[0].anchorTop)
       if (!win) continue
       // in a multi-column region only page-relative X boxes re-pin to the
@@ -433,7 +438,7 @@ export function snapshotPreview(props: PreviewProps) {
     applyLeadSpills(computed, blocks, liveGeoms)
     state.splitCss = rowSplitCss(splitOut.rowSplits ?? [], blocks, computed)
     state.vertCss = liveGeoms.some((g) => g.vertical)
-      ? verticalPageCss(blocks, computed, live, liveGeoms)
+      ? verticalPageCss(blocks, computed, live, liveGeoms, floats)
       : ''
     state.leakCss = leadLeakCss(blocks, computed)
     state.slices = computed
