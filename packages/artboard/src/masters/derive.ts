@@ -2,6 +2,7 @@
 // Masters derived from the deck's design (docs/spec/editors.md, Masters derived from the
 // deck's design): a template deck's master and layouts, taken from its own slides.
 import { depthOf } from '../animation/depth'
+import { effectsOf } from '../animation/effects'
 import { resolveKind } from '../export/html/kind'
 import { builtinLayouts, layoutsOf, placeholderBox, promptOf } from '../layouts/layouts'
 import type {
@@ -153,6 +154,13 @@ const overlaps = (a: CanvasElement, b: CanvasElement) => {
   return ax < bx2 && bx < ax2 && ay < by2 && by < ay2
 }
 
+const withChildren = (el: CanvasElement): CanvasElement[] =>
+  el.type === 'group' ? [el, ...el.children.flatMap(withChildren)] : [el]
+
+/** the elements whose click starts an effect: in PowerPoint only a slide's own shape can */
+const clickedOn = (page: Page) =>
+  new Set(page.elements.flatMap(withChildren).flatMap((el) => effectsOf(el).map((a) => a.clickOn)))
+
 /** an element a master or layout may draw instead of the slide */
 function shareable(el: CanvasElement, page: Page, size: { width: number; height: number }) {
   if (!SHARED_TYPES.has(el.type) || !SHARED_ROLES.has(el.role)) return false
@@ -182,8 +190,10 @@ function sharedShapes(
   const index = pages.map((page) => {
     const at = new Map<string, number>()
     const twice = new Set<string>()
+    const clicked = clickedOn(page)
     page.elements.forEach((el, i) => {
       if (fixed(page).has(el) || !shareable(el, page, size)) return
+      if (withChildren(el).some((e) => clicked.has(e.id))) return
       const sig = signature(el)
       if (at.has(sig)) twice.add(sig)
       else at.set(sig, i)

@@ -209,24 +209,27 @@ export function runDocumentOp(
 }
 
 /** Apply an operation of `operations.ts` at `place`, in the PDFium worker when it can, and commit. */
-export function runNamedOp<Name extends OperationName>(
+export function runNamedOp<Name extends Exclude<OperationName, 'redact' | 'redactTexts'>>(
   name: Name,
   args: OperationArgs<Name>,
   place: string,
   opts: DocumentOpGuard = {},
 ): Promise<boolean> {
-  return commitOp(`${name}: ${place}`, opts, (before, assertCurrent, password) =>
-    runOperation(name, before, password, args, assertCurrent),
+  return commitOp(
+    `${name}: ${place}`,
+    opts,
+    (before, assertCurrent, password) =>
+      runOperation(name, before, password, args, assertCurrent) as Promise<Uint8Array>,
   );
 }
 
 /** Apply a bytes → bytes transformation (e.g. a text replacement) and commit. */
 export function runBytesOp(
   label: string,
-  op: (bytes: Uint8Array) => Promise<Uint8Array>,
+  op: Parameters<typeof commitOp>[2],
   opts: DocumentOpGuard = {},
 ): Promise<boolean> {
-  return commitOp(label, opts, (before) => op(before));
+  return commitOp(label, opts, op);
 }
 
 /**

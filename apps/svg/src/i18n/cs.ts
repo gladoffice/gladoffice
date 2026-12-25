@@ -317,8 +317,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Ořezové cesty, masky, filtry a další zachovaný kód SVG se do PDF nezahrnují.',
-  'export.pdf.textFont':
-    'Text v písmech {fonts} se kreslí písmem Helvetica; znaky, které v něm chybí, se vynechají.',
+  'export.pdf.textFont': 'Text v písmech {fonts} se kreslí písmem Helvetica.',
+  'export.pdf.leftOut': 'Znaky, které v písmu Helvetica chybí, se vynechají: {characters}',
   'export.pdf.pictures': 'Obrázky jiné než PNG a JPEG se do PDF nezahrnují.',
   'export.pdf.stopOpacity': 'Průhlednost zarážek přechodu se v PDF vykreslí jako neprůhledná.',
   'export.png.outputSize': '{width}×{height} px',
@@ -557,6 +557,8 @@ export default {
     'Části šablony stylů načítané mimo soubor, například propojené písmo, byly odstraněny.',
   'io.svg.scriptStripped':
     'Skripty a obslužné rutiny událostí byly z importovaného kódu odstraněny.',
+  'io.svg.outsideStripped':
+    'Části kresby načítané mimo soubor, například obrázek uvedený ve stylu, byly odstraněny.',
   'io.svg.nestedTooDeep':
     'Tuto kresbu nelze otevřít: skupiny jsou v ní vnořené do více než {levels} úrovní. V aplikaci, ve které vznikla, některá seskupení zrušte.',
   'io.svg.linkedPictures':

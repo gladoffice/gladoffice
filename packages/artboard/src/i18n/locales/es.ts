@@ -299,6 +299,8 @@ export default {
     'Efectos de animación que PowerPoint sustituye u omite: {count}',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     'Los gráficos modificados solo conservan sus valores en Excel, sin fórmulas ni otras hojas: {count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    'Guardados en PowerPoint como imágenes, ya no se pueden editar allí: {count}',
   'Pictures without alt text: {list}': 'Imágenes sin texto alternativo: {list}',
   'Picture|missing alt text': 'Imagen',
   '{count} more|missing alt text': '{count} más',
@@ -1569,6 +1571,8 @@ export default {
   'This text is too long for a QR code': 'Este texto es demasiado largo para un código QR',
   'A chart holds at most 1,000 categories and 255 series':
     'Un gráfico admite como máximo 1000 categorías y 255 series',
+  'Titles and names in a chart hold at most 500 characters':
+    'Los títulos y nombres de un gráfico admiten como máximo 500 caracteres',
   'Pages scaled to fit slides of 1 to 56 inches':
     'Páginas ajustadas a escala para caber en diapositivas de 1 a 56 pulgadas',
   'A PowerPoint chart holds at most 255 series':

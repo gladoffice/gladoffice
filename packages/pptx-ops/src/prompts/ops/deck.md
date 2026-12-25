@@ -26,14 +26,14 @@ Text substitution inside runs across text boxes, shapes, table cells and direct
 group children. Matches that span two differently formatted runs are not
 replaced.
 
-| Field      | Type             | Notes                                       |
-| ---------- | ---------------- | ------------------------------------------- |
-| find       | non-empty string |                                             |
-| replace    | string           | May be empty to delete the text             |
-| matchCase  | boolean          | Default false                               |
-| slideIndex | integer          | Restrict to one page                        |
-| elementId  | string           | Restrict to one element (with `slideIndex`) |
-| firstOnly  | boolean          | Replace only the first match                |
+| Field      | Type             | Notes                                |
+| ---------- | ---------------- | ------------------------------------ |
+| find       | non-empty string |                                      |
+| replace    | string           | May be empty to delete the text      |
+| matchCase  | boolean          | Default false                        |
+| slideIndex | integer          | Restrict to one page                 |
+| elementId  | string           | Restrict to one element of that page |
+| firstOnly  | boolean          | Replace only the first match         |
 
 ```json
 { "op": "findReplace", "find": "2023", "replace": "2024" }

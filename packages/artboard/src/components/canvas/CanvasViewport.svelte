@@ -151,6 +151,7 @@
     takeTextFitCheck: (id) => editor.takeTextFitCheck(id),
     onImageAspect: (id, aspect) => storeAspect(id, aspect),
     onTextInput: (id, paragraphs) => editor.setEditedText(id, paragraphs),
+    directedByHand: (id) => editor.directedByHand.has(id),
     onTextSelection: (id, range) => {
       const s = editor.textSelection
       if (s?.id !== id || s.start !== range.start || s.end !== range.end)
@@ -166,10 +167,8 @@
     onTextHistory: (redo) => (redo ? editor.redo() : editor.undo()),
     // the Link popover for the selected text, as the text's context menu opens it
     onTextLink: () => clickToolbar('link'),
-    onTextParagraph: (id, command) => {
-      if ('align' in command) alignText([id], command.align)
-      else indentText([id], command.indent)
-    },
+    onTextParagraph: (id, command) =>
+      'align' in command ? alignText([id], command.align) : indentText([id], command.indent),
     onTextTab: (id, back) => {
       const s = editor.textSelection
       const box = findElement(editor.page, id)
@@ -322,15 +321,11 @@
           return el?.type === 'line' && (lets(el.connector?.start) || lets(el.connector?.end))
         })
         if (loose.length)
-          editor.updateElements(
-            loose,
-            (d) => {
-              if (d.type !== 'line' || !d.connector) return
-              if (lets(d.connector.start)) delete d.connector.start
-              if (lets(d.connector.end)) delete d.connector.end
-            },
-            { transient: true },
-          )
+          editor.updateElements(loose, (d) => {
+            if (d.type !== 'line' || !d.connector) return
+            if (lets(d.connector.start)) delete d.connector.start
+            if (lets(d.connector.end)) delete d.connector.end
+          })
         snapCandidates = collectSnapCandidates(
           pg,
           editor.doc.width,
@@ -356,16 +351,12 @@
           editor.snapLines = snap.lines
         }
         const local = deltaToLocal(pdx, pdy, ancestorRotation)
-        editor.updateElements(
-          [...startPositions.keys()],
-          (draft) => {
-            const sp = startPositions.get(draft.id)
-            if (!sp) return
-            draft.x = sp.x + local.dx
-            draft.y = sp.y + local.dy
-          },
-          { transient: true },
-        )
+        editor.updateElements([...startPositions.keys()], (draft) => {
+          const sp = startPositions.get(draft.id)
+          if (!sp) return
+          draft.x = sp.x + local.dx
+          draft.y = sp.y + local.dy
+        })
       },
       onEnd: (moved, ev) => {
         drop()
@@ -908,6 +899,7 @@
   {@attach canvasClipboard}
   {@attach holdForMenu}
   role="application"
+  aria-labelledby="artboard-page-number"
   tabindex="-1"
   data-file-drop
   data-command="canvas.marquee"

@@ -316,8 +316,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Laluan keratan, topeng, penapis dan markup SVG lain yang dikekalkan tidak disertakan dalam PDF.',
-  'export.pdf.textFont':
-    'Teks dalam {fonts} dilukis dengan Helvetica; aksara yang tiada padanya ditinggalkan.',
+  'export.pdf.textFont': 'Teks dalam {fonts} dilukis dengan Helvetica.',
+  'export.pdf.leftOut': 'Aksara yang tiada dalam Helvetica ditinggalkan: {characters}',
   'export.pdf.pictures': 'Imej selain PNG dan JPEG tidak disertakan dalam PDF.',
   'export.pdf.stopOpacity': 'Ketelusan perhentian kecerunan dilukis legap dalam PDF.',
   'export.png.outputSize': '{width}×{height} px',
@@ -554,6 +554,8 @@ export default {
     'Bahagian helaian gaya yang dimuatkan dari luar fail, seperti fon terpaut, telah dialih keluar.',
   'io.svg.scriptStripped':
     'Skrip dan pengendali peristiwa telah dialih keluar daripada markup yang diimport.',
+  'io.svg.outsideStripped':
+    'Bahagian lukisan yang dimuatkan dari luar fail, seperti imej yang dinyatakan dalam gaya, telah dialih keluar.',
   'io.svg.nestedTooDeep':
     'Lukisan ini tidak dapat dibuka: kumpulannya bersarang lebih daripada {levels} aras. Nyahkumpul sebahagian daripadanya dalam aplikasi tempat lukisan ini dibuat.',
   'io.svg.linkedPictures':

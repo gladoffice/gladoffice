@@ -6,6 +6,7 @@ import { Grammar, readEvents } from '../file-text'
 import {
   TICKS_PER_QUARTER,
   rests,
+  sectionContexts,
   VOICE_NUMBERS,
   voiceEvents,
   voicesIn,
@@ -15,7 +16,7 @@ import {
 import { units } from '../voice-edit'
 import { rejected } from './catalog'
 import type { MusicOp } from './schemas'
-import { contextOf, findSection, findTrack, voiceList } from './helpers'
+import { findSection, findTrack, voiceList } from './helpers'
 
 type SetBarNotes = Extract<MusicOp, { op: 'setBarNotes' }>
 
@@ -59,6 +60,7 @@ export function setBarNotes(doc: MusicDoc, op: SetBarNotes): string {
   const fail = (message: string) => rejected(`notes, ${message}`, op.op)
   const section = findSection(doc, op.section)
   const track = findTrack(doc, op.track, 'notes')
+  const contexts = sectionContexts(doc, section)
   const texts = barTokens(op.notes)
   // the text's bar numbers counted from the op's bar
   const bars = texts.map((tokens, i) => {
@@ -70,7 +72,7 @@ export function setBarNotes(doc: MusicDoc, op: SetBarNotes): string {
         `bar ${b}: "${segment}" starts another voice, and the op writes voice ${op.voice} only; leave out voice, or write that voice in its own op`,
       )
     try {
-      return readEvents(tokens.join(' '))
+      return readEvents(tokens.join(' '), contexts[b - 1]?.key)
     } catch (err) {
       if (!(err instanceof Grammar)) throw err
       throw fail(`bar ${b}: ${err.message}`)
@@ -92,7 +94,7 @@ export function setBarNotes(doc: MusicDoc, op: SetBarNotes): string {
         )
       }
     })
-    const { ticks } = contextOf(doc, section, b)
+    const { ticks } = contexts[b - 1]!
     // each event's token, without its marks, in the order readEvents read them
     const words = texts[i]!.filter((t) => !VOICE_SEGMENT.test(t)).map((t) => t.split(';')[0]!)
     const filled = new Map<number, NoteEvent[]>()

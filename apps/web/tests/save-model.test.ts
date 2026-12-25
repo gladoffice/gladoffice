@@ -278,12 +278,10 @@ async function restart(world: World) {
 }
 /** the person takes what the app offers to restore */
 async function offered(world: World, process: Process) {
-  const before = process.open()
   for (const { text, actions } of world.notices)
     if (text.startsWith('recoveryAvailable')) actions[0]!.run()
   world.notices = []
   await process.settle()
-  world.restoredNow = process.open().filter((tab) => !before.includes(tab))
   await process.mountAll()
   await process.settle()
 }
@@ -450,6 +448,46 @@ async function opened(
   return { world, process, tab: process.open()[0]!, editor: [...process.editors.values()][0]! }
 }
 const holding = (tab: Tab, text: string) => ({ ...tab.file!, bytes: encode(text) })
+
+it("a Save cancelled right after Restore leaves the editing window's recovery copy", async () => {
+  const { world, process, tab, editor } = await opened({ 'c.csv': 'csv::c' })
+  world.type(editor)
+  await process.advance(20_000)
+  await world.otherOpens(tab, 'c.csv')
+  await process.shell.closeTab(tab, { discard: true })
+  await process.advance(300)
+  process.end()
+  const next = await world.start()
+  world.notices.find(({ text }) => text.startsWith('recoveryAvailable'))!.actions[0]!.run()
+  await next.settle()
+  await next.mountAll()
+  await world.other!.edit()
+  const theirs = world.other!.copy()!
+  const [restored] = next.open()
+  // it has not asked for the file's lock yet
+  expect(restored!.openElsewhere).toBeFalsy()
+  world.answerPicker = () => undefined
+  expect(await next.shell.saveTab(restored!)).toBe(false)
+  await next.settle()
+  expect(world.other!.copy()).toEqual(theirs)
+})
+
+it('a crash right after a Save As leaves no question where to save', async () => {
+  const { world, process, tab, editor } = await opened({ 'c.csv': 'csv::c' })
+  world.type(editor)
+  await process.advance(20_000)
+  tab.asks = { saveAsFirst: true }
+  // of the app under test, not the last one's
+  const { scheduleSession } = await import('../src/lib/workspace/state.svelte')
+  scheduleSession(true)
+  await process.settle()
+  world.answerPicker = (name) => (world.asked.picked.add(name), name)
+  expect(await process.shell.saveTab(tab)).toBe(true)
+  await process.settle()
+  process.end()
+  await restart(world)
+  expect(world.process.open().map((open) => open.asks?.saveAsFirst)).toEqual([undefined])
+})
 
 it('an edit made while Inspect document removes the recovery copy is copied again', async () => {
   const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
@@ -635,6 +673,51 @@ it('a duplicate of a signed file behind a password still asks once it is saved u
   world.answerPicker = () => 'b.docx'
   expect(await process.shell.saveTab(copy)).toBe(true)
   expect([world.disk.get('b.docx'), copy.asks?.signedInside]).toEqual(['docx:locked:a', true])
+})
+
+it('a duplicate of an .odt that lost something warns on its first Save, as the original does', async () => {
+  const { world, process, tab } = await opened({ 'o.odt': 'odt:newer:o' })
+  await process.shell.duplicateTab(tab)
+  await process.settle()
+  await process.mountAll()
+  await process.settle()
+  const asked = vi.fn((_formats: unknown, _current?: unknown) => undefined)
+  world.answerType = asked
+  world.answerPicker = () => 'o.odt'
+  for (const each of process.open()) expect(await process.shell.saveTab(each)).toBe(false)
+  expect(asked).toHaveBeenCalledTimes(2)
+  expect(world.disk.get('o.odt')).toBe('odt:newer:o')
+})
+
+it('a duplicate of an .odt that lost something warns after its Save As under another name too', async () => {
+  const { world, process, tab } = await opened({ 'o.odt': 'odt:newer:o' })
+  world.answerType = (_formats, current) => current
+  world.answerPicker = () => 'moved.odt'
+  expect(await process.shell.saveTab(tab, true)).toBe(true)
+  await process.settle()
+  await process.shell.duplicateTab(process.open()[0]!)
+  await process.settle()
+  await process.mountAll()
+  await process.settle()
+  const asked = vi.fn((_formats: unknown, _current?: unknown) => undefined)
+  world.answerType = asked
+  world.answerPicker = () => 'o.odt'
+  expect(await process.shell.saveTab(process.open()[1]!)).toBe(false)
+  expect(asked).toHaveBeenCalledOnce()
+  expect(world.disk.get('o.odt')).toBe('odt:newer:o')
+})
+
+it('a duplicate of an .odt that lost nothing asks only where to save', async () => {
+  const { world, process, tab } = await opened({ 'o.odt': 'odt::o' })
+  await process.shell.duplicateTab(tab)
+  await process.settle()
+  await process.mountAll()
+  await process.settle()
+  const asked = vi.fn((_formats: unknown, _current?: unknown) => undefined)
+  world.answerType = asked
+  world.answerPicker = () => 'p.odt'
+  expect(await process.shell.saveTab(process.open()[1]!)).toBe(true)
+  expect(asked).not.toHaveBeenCalled()
 })
 
 it('a version restored after Save in its question asks nothing about its own file', async () => {

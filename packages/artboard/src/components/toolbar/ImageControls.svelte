@@ -49,14 +49,10 @@
   const single = $derived(els.length === 1)
   let fileInput = $state<HTMLInputElement>()
 
-  const update = (fn: (el: ImageElement) => void, transient = false) =>
-    editor.updateElements(
-      ids,
-      (el) => {
-        if (el.type === 'image') fn(el)
-      },
-      { transient },
-    )
+  const update = (fn: (el: ImageElement) => void) =>
+    editor.updateElements(ids, (el) => {
+      if (el.type === 'image') fn(el)
+    })
 
   /** Crop to shape (docs/spec/editors.md, Pictures cut to a shape): the circle and the
    * rounded rectangle are radii, the other shapes masks; none is a rectangle */
@@ -133,17 +129,17 @@
             min={f.min}
             max={f.max}
             step={f.step ?? 1}
-            onChange={(v) => update((el) => (el.filters = { ...el.filters, [f.key]: v }), true)}
+            onChange={(v) => update((el) => (el.filters = { ...el.filters, [f.key]: v }))}
           />
         {/each}
         <GrainControls
           grain={img.grain}
           command="toolbar.image.Texture"
-          onChange={(grain, transient) =>
+          onChange={(grain) =>
             update((el) => {
               if (grain) el.grain = grain
               else delete el.grain
-            }, transient)}
+            })}
         />
         <button
           type="button"

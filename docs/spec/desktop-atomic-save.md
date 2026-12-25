@@ -3,7 +3,7 @@
 # Native atomic document saves
 
 The desktop save command writes complete bytes into an exclusively created sibling
-file, closes that file, and renames it over the destination. The rename is the only
+file, syncs and closes that file, and renames it over the destination. The rename is the only
 step that modifies the destination. A failed creation, write or replacement must
 leave the previous destination unchanged and remove only the temporary file owned
 by that invocation.
@@ -17,6 +17,16 @@ OS strings, including non-UTF-8 names. The implementation uses the platform's
 replacement rename semantics and closes temporary handles before renaming so it
 also supports Windows. This promises atomic visibility on supported local file
 systems, not ordering of simultaneous saves or crash durability on every filesystem.
+
+The app killed in the middle leaves the earlier document, and the cut temporary file beside it.
+A computer switched off is different: a file system may write the new name before the bytes, and
+the document is then empty or cut, so the temporary file is synced (`sync_all`) before it is
+renamed. A sync that fails refuses the save as a failed write does, the document unchanged; a
+volume that knows no such request (some network shares) takes the save without it. The folder is not
+synced: switched off right after a save, the computer may come back with the earlier document, whole,
+or without a file that was new. Not synced: a folder save's staged copies, which only hold room and
+are removed before their files are replaced, and the list of granted files, which may be lost.
+
 Directory permission changes and malicious replacement of paths in a shared writable
 directory are not a new security boundary supplied by this helper.
 
@@ -66,8 +76,9 @@ can be removed. The Windows code needs the `windows` crate.
 On Unix a rename asks only for the folder's leave, so a save of a granted file first asks
 whether the user may write the file it replaces (`faccessat`): a read-only file is refused, not
 replaced. That refusal, and a read-only folder's or drive's on every system, starts with
-`permission-denied:` (platform `permission-denied`, shell `errorPermissionDenied`), and a failed
-write names the document, never its temporary file.
+`permission-denied:` (platform `permission-denied`, shell `errorPermissionDenied`), one for want of
+room with `disk-full:` (platform `disk-full`, shell `errorDiskFull`; `a full disk refuses the save
+with its own code`), and a failed write names the document, never its temporary file.
 
 On Unix every step after the destination's folder is opened works relative to that folder's
 handle (`folder.rs`): the destination is looked at once with `fstatat` (for the temporary
@@ -87,6 +98,8 @@ Acceptance criteria:
 
 - `creates and replaces complete documents`
 - `failed replacement preserves the destination`
+- `a save killed in the middle leaves the earlier document` (Unix)
+- `a save is on the disk before it takes the document's place` (Linux)
 - `replacement keeps the destination permissions`
 - `replacement keeps the destination's ACL` (Windows, in Windows CI)
 - `a temporary file that cannot be renamed in after the destination went is kept`

@@ -86,11 +86,13 @@ export async function mountEditor(
   // a file that is not GLB (a .gltf too) becomes a GLB scene beside it
   let converted = Boolean(original && !/\.glb$/i.test(name))
   if (converted) name = `${base(name)}.glb`
+  // in no file yet, whatever its history says (docs/spec/shell.md, Quick access)
+  let unkept = !!context.unsaved
   const untitledId = crypto.randomUUID()
 
   const props = $state({
     controller: undefined as unknown as SceneController,
-    unsaved: converted,
+    unsaved: converted || unkept,
     canUndo: false,
     canRedo: false,
     onOpen: () => context.request?.('open'),
@@ -100,7 +102,7 @@ export async function mountEditor(
   const report = () => {
     props.canUndo = doc.canUndo
     props.canRedo = doc.canRedo
-    props.unsaved = doc.dirty || converted
+    props.unsaved = doc.dirty || converted || unkept
   }
   // the scene's revision for the shell: one more on every change, an undo and a redo included
   // (docs/spec/shell.md, Save state); a converted file is a change from the file opened
@@ -192,7 +194,7 @@ export async function mountEditor(
     saved(saved: OfficeFile, savedRev?: number) {
       original = saved
       name = saved.name
-      converted = false
+      converted = unkept = false
       controller.title = base(name)
       // exactly the step the written capture holds; a host without revisions: the current one
       if (savedRev === undefined) doc.markSaved()

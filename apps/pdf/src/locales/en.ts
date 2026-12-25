@@ -218,9 +218,13 @@ export const en = {
     'A font this text needs could not be loaded. The edit was not applied. Connect to the internet and try again.',
   'dialogs.error.fontCoverage':
     'The font does not cover all of these characters. The edit was not applied.',
+  'dialogs.error.fontLettersLeftOut':
+    'No font could be loaded for these characters, so they were left out: {characters}',
   'dialogs.error.title': 'Something went wrong',
   'dialogs.error.invalidFile': '"{name}" is not a valid PDF file.',
   'dialogs.error.unsupportedSecurity': '"{name}" uses a security handler that is not supported.',
+  'dialogs.error.unsupportedKey':
+    'This digital ID uses a key that is not supported. Use one with an RSA key.',
   'dialogs.error.outOfMemory':
     '"{name}" is too large to open with the memory available. Close other tabs and try again.',
   'dialogs.error.tooLarge':
@@ -780,6 +784,9 @@ export const en = {
   'convert.pageProgress': 'Page {page} of {total}',
   'convert.scannedNotice':
     'Most pages are scanned images, so they stay images in the new file. Run OCR first to get editable text.',
+  'convert.pagesAsImages': 'Converted to images, not editable text: page {pages}',
+  'convert.pagesLeftOut':
+    'Not converted to cells: page {pages}. If a page is a scan, run OCR first.',
   'convert.noImages': 'No images found',
   'imageTools.crop': 'Crop image',
   'imageTools.cutout': 'Remove background',

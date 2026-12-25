@@ -7,14 +7,20 @@ import { readF32, withAlloc, writeI32 } from './memory';
 import { FULL, writeDocument } from './write';
 import { assertCopyAllowed, isEncrypted } from './security';
 import { ANNOT } from './annots';
-import { bookmarksOfPages, readBookmarks, writeBookmarks, type Bookmark } from './bookmarks';
+import {
+  bookmarksOfPages,
+  moveBookmarks,
+  readBookmarks,
+  writeBookmarks,
+  type Bookmark,
+} from './bookmarks';
 import { allFields, flattenForms, readFields } from './forms';
-import { countSignatures } from '../sign/verify';
+import { countSignatures } from './signatures';
 import type { CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 import { finishOutline } from '../pdfdoc/outline';
 import { copyLabels, keepLabels, labelNames, withLabels } from '../pdfdoc/page-labels';
-import { mendLinks } from './links';
+import { mendLinks, moveLinks, type CopiedPlace } from './links';
 
 interface Box {
   left: number;
@@ -90,6 +96,7 @@ export function importPages(
   src: PdfDocument,
   insertIndex: number,
   list: number[],
+  copied?: CopiedPlace,
 ): number {
   if (insertIndex < 0 || insertIndex > doc.pageCount) {
     throw new PdfError('INVALID_ARGUMENT', `Insert index ${insertIndex} out of range`);
@@ -108,7 +115,7 @@ export function importPages(
   if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
   labelCopies(insertIndex);
   doc.invalidatePageInfo();
-  if (src !== doc) mendLinks(doc, src, list, insertIndex);
+  mendLinks(doc, src, list, insertIndex, copied);
   return list.length;
 }
 
@@ -133,6 +140,7 @@ export async function importFilePages(
     if (hasForm(src) && (countSignatures(doc) || isEncrypted(doc))) await flattenForms(src);
     const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
     const count = importPages(doc, src, insertIndex, list);
+    if (countSignatures(doc)) linkPopups(doc, src, list, insertIndex);
     const m = doc.m;
     // only annotations refer back to their file: scans and plain pages free its memory now
     if (list.some((i) => m.EPDFPage_GetAnnotCountRaw(src.handle, i) > 0)) {
@@ -149,6 +157,30 @@ export async function importFilePages(
   } finally {
     if (!kept) src.dispose();
   }
+}
+
+/**
+ * The window of a copied comment names its comment: PDFium leaves it the number the comment had in
+ * its own file, and only a full save mends that (form-copy.ts).
+ */
+function linkPopups(doc: PdfDocument, src: PdfDocument, list: number[], at: number): void {
+  const m = doc.m;
+  list.forEach((index, k) => {
+    const from = src.page(index);
+    const to = doc.page(at + k);
+    for (let i = m.FPDFPage_GetAnnotCount(from) - 1; i >= 0; i--) {
+      const popup = m.FPDFPage_GetAnnot(from, i);
+      const isPopup = m.FPDFAnnot_GetSubtype(popup) === ANNOT.POPUP;
+      const note = isPopup ? m.FPDFAnnot_GetLinkedAnnot(popup, 'Parent') : 0;
+      if (note) {
+        const window = m.FPDFPage_GetAnnot(to, i);
+        const parent = m.FPDFPage_GetAnnot(to, m.FPDFPage_GetAnnotIndex(from, note));
+        if (window && parent) m.EPDFAnnot_SetLinkedAnnot(window, 'Parent', parent);
+        for (const annot of [window, parent, note]) m.FPDFPage_CloseAnnot(annot);
+      }
+      m.FPDFPage_CloseAnnot(popup);
+    }
+  });
 }
 
 /** Insert `count` empty pages of `size` at `index`. */
@@ -197,7 +229,10 @@ export async function duplicatePages(doc: PdfDocument, indices: number[]): Promi
   return count;
 }
 
-/** Replace `indices` (in the current document) with pages from `source`. */
+/**
+ * Replace `indices` (in the current document) with pages from `source`. Bookmarks and links to a
+ * replaced page open the page that takes its place, the last one where there are fewer.
+ */
 export async function replacePages(
   doc: PdfDocument,
   indices: number[],
@@ -211,10 +246,13 @@ export async function replacePages(
   const first = targets[0]!;
   const inserted = await importFilePages(doc, source, first, sourceIndices, password);
   // The originals moved down by `inserted`.
-  deletePages(
-    doc,
-    targets.map((i) => i + inserted),
-  );
+  const old = targets.map((i) => i + inserted);
+  if (inserted) {
+    const moved = new Map(old.map((i, k) => [i, first + Math.min(k, inserted - 1)]));
+    moveBookmarks(doc, moved);
+    moveLinks(doc, moved);
+  }
+  deletePages(doc, old);
 }
 
 /** A new document made of the given pages (in the given order). */

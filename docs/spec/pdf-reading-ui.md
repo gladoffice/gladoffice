@@ -145,6 +145,12 @@ Save, quick access) first ends the text edit in progress, as a click elsewhere w
 so the saved file has the wrap that ending the edit applies. A background save leaves
 the caret where it is.
 
+The caret keeps its place in the text each time the box is drawn anew, on every line: right after
+a line is broken for its width the box shows plain text until the page is read again, and a line
+end counts as one character there too (`round-trips every offset through the line ends of plain
+text`, `apps/pdf/tests/app/text/overlayPainter.test.ts`; `pdf words replaced across a line end
+stay in the paragraph`, `e2e/web/pdf-edit.spec.ts`).
+
 A word an input method is still composing is no edit until it ends, but it is not lost: it
 lands as it stands when its page is unloaded (scrolled far away) and before the document is
 serialised (a save, a recovery copy, a document operation; `commitComposition`). After a
@@ -152,6 +158,78 @@ background save the input method goes on in the same box, and the finished word 
 edit. Tests: `PDF text overlay keeps a word still being composed when its page unloads` and
 `… when the document is saved` (`apps/pdf/tests/app/edit-overlays.test.ts`), `a word an input
 method still composes is kept when its page scrolls away` (`e2e/web/pdf-edit.spec.ts`).
+
+Wrap decides what a line does that grows as it is typed: off (the default), it widens to the
+right; on, it is broken again within the box. An edit that takes out a line end of a paragraph
+(words replaced across it, Delete at the end of a line) joins two lines the document had
+broken, so with Wrap off as well they are broken again within the width the paragraph had, in
+the same undo step, when they would be wider. Only a line that is too wide is broken. The words
+with no room go before those of the next line when the document had broken the paragraph there for
+its width only and the next line's first word still fits after them; else they get a line of their
+own and the lines below move down. So words run on line by line, and the first line that has room
+for them is the last one changed; every other line keeps its objects. Every line keeps its own
+left edge, as lines are centred, indented or hanging in a list: what is broken off a joined line
+goes to the edge its words had before, what is broken off another line to that line's. A justified
+line that takes words in or gives them away is not stretched again: its words keep their gaps, and
+the new gap is one space wide. Undo brings back the page's own objects in their order. Tests (`apps/pdf/tests/app/cov-edit-text-overlay.test.ts`): `Wrap: off breaks lines that
+an edit joined within the paragraph's width, while typing` and `… when the edit ends`, `Wrap: off
+leaves an edited run that outgrew its box as it is`; `…: a joined line too wide is broken, its
+rest at the edge its words had, the others stay` for centred lines, a first line indented and a
+hanging list, `words with no room run on, and the first line that takes them is the last one
+changed`, `lines nobody edited keep their objects and places`, `a line end taken out gives the old
+lines back`, `before a hard line end the rest gets a line of its own`, `justified lines lose no
+letter and keep their gaps`, `Undo of a wrap brings back the same objects in the same order`
+(`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
+a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
+
+Which line ends the document made for its width only is decided once, when the page is read
+(`lineWords.ts`, `softStart` of a line): the first word of the next line (character, in Chinese and
+Japanese) had no room there, measured from the places of the letters against the right edge of the
+paragraph. In doubt a line end is meant as it is: in a paragraph narrower than 12 em, beside a gap
+of more than 2.5 em (two cells) or leader dots, before a list mark, after a hyphen, and in
+right-to-left text. An edit carries the marks along; a line end typed with Enter is always meant.
+Tests (`apps/pdf/tests/engine/text/soft-line-ends.test.ts`): `a line whose next word had no room ends
+softly`, `cells, list items, contents lines and hyphenated ends are hard`.
+
+Lines that an edit joins or breaks (Delete at a line end, words replaced across it, Enter) keep
+their bold and coloured words: the page's own text objects move to the line they are in now
+(`lineObjects.ts`). An object that is broken in two is cut, not typed again (`splitObject.ts`):
+PDFium loads the page once more for a copy of it, and its redaction takes the letters of the other
+half out of each copy, so both keep their codes, kerning, font and colour, also letters that no
+font at hand could write. The cut counts only when the halves have exactly the letters of the
+object, each at its place; else, as within a glyph that draws two letters, the object stays whole
+and the break is refused with the message that the edit was not applied: no letter is lost that
+nobody deleted. Undo puts back the same objects at the same places. Tests: `an object cut in two
+keeps its codes, kerning, font and colour`, `an object cut twice, moved and undone is the page's own
+object again`, `an object that cannot be cut exactly stays whole, and Enter in it is refused with
+nothing to undo`, `Enter cuts an object also when PDFium leaves a gradient of the page out
+of the content it writes` (`apps/pdf/tests/engine/text/joined-line-styles.test.ts`), `Enter in a Hebrew line
+keeps every letter` (`apps/pdf/tests/engine/text/undrawable-letters.test.ts`).
+
+Typing never stops for a font. A letter the text's font lacks may have to wait for its font
+(fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile
+goes into the box at once and into the document in the same order, once the font is there. The
+box does not go back to the document's text before that, also when it is left and entered again.
+Undo, Redo, Duplicate, Merge and every key outside the box wait, as they would act on a text
+that is not in the document yet. When the font cannot be had, only the letters that no font at
+hand can draw are taken out; every other letter typed goes into the document, and the message names
+those left out (2026-12-25). What was to take the place of text is refused whole, with the message
+that the edit was not applied, so that the text is not lost for a part of the new one. Either way
+the box shows the text the document has again.
+A box always shows its run's text, with what was typed in it while that waits; this holds
+for a box that first appears or scrolls back into view meanwhile too, so the next letter never
+replaces the line. Tests (`apps/pdf/tests/app/typing-while-font-loads.test.ts`): `every letter
+typed, pasted or deleted while a font loads is in the text, in order`, `a box that appears while a
+font loads has its line, and a letter typed is added to it`, `a box scrolled away and back while
+its text waits for a font shows what was typed`, `a box left and entered again …`, `two boxes
+typed in by turns …`, `letters typed in the middle keep the caret, and Undo waits for them`, `a
+word composed while a font loads …`, `a word an input method composes while the font arrives goes
+on`, `another document opened while a font loads has its own text only`, `a font that cannot be
+had: the message says so as the box goes back to the text of the document`, `a font that cannot be
+had takes out only the letters that need it`, `a font that cannot be had: what would take the place
+of text is not put in, and the text stays`, `letters the line already has stay when a font
+cannot be had`, `a box left before the font fails …`; `letters typed while a fallback font loads
+are all saved` (`e2e/web/pdf-cjk.spec.ts`).
 
 These letters, copy, cut and paste, and the viewer's H (hand) and V (Select) follow the keyboard
 layout (quality.md, Shortcut letters). With Alt they are no shortcut: AltGr types letters.

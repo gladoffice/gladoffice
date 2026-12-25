@@ -111,6 +111,44 @@ describe('Export PDF faces', () => {
     expect(faces.substituted).toEqual(['Verdana', 'Aptos'])
   })
 
+  it('Arabic, Hindi and Thai cells fall back to the GladOffice family of their script', async () => {
+    const asked: string[] = []
+    const bytesOf = async (family: string, weight: number, text: string): Promise<SfntResult> => {
+      if (!family.startsWith('Noto')) return { ok: false, reason: 'unavailable' }
+      asked.push(`${family} ${weight}:${text}`)
+      return { ok: true, faces: [{ bytes: bytes(`${family} ${weight}`), text }] }
+    }
+    const latin = await pdfFaces([page([['Calibri', '400', 'Total שלום']])], 'en', bytesOf)
+    expect(asked).toEqual([])
+    const chain = latin.choose(style('Calibri')).length
+    const faces = await pdfFaces(
+      [
+        page([
+          ['Calibri', '400', 'Total مرحبا 25'],
+          ['Calibri', '700', 'नमस्ते'],
+          ['Arial', '400', 'น้ำ'],
+        ]),
+      ],
+      'en',
+      bytesOf,
+    )
+    expect(asked.map((entry) => entry.split(':')[0])).toEqual([
+      'Noto Sans Arabic 400',
+      'Noto Sans Thai 400',
+      'Noto Sans Devanagari 700',
+    ])
+    // each script's own characters only: no Latin letter or digit
+    expect(asked.join('')).not.toMatch(/Total|25/)
+    const bold = faces.choose(style('Calibri', '700'))
+    expect(bold).toHaveLength(chain + 3)
+    expect(bold[0]!.url).toMatch(/Carlito-Bold/)
+    // the bold cut first for bold text, the regular ones first for the rest
+    const cuts = (chosen: { url: string; bold: boolean }[]) =>
+      chosen.filter((face) => face.url.startsWith('gladoffice-sfnt:')).map((face) => face.bold)
+    expect(cuts(bold)).toEqual([true, false, false])
+    expect(cuts(faces.choose(style('Calibri')))).toEqual([false, false, true])
+  })
+
   it('CJK text falls back to the GladOffice Noto families, the UI language first', async () => {
     const asked: string[] = []
     const bytesOf = async (family: string, _weight: number, text: string): Promise<SfntResult> => {

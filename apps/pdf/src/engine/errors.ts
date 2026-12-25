@@ -4,6 +4,8 @@ type PdfErrorCode =
   | 'WRONG_PASSWORD'
   | 'INVALID_FILE'
   | 'UNSUPPORTED_SECURITY'
+  /** a digital ID whose key does not sign here (pkcs12.ts) */
+  | 'UNSUPPORTED_KEY'
   | 'PAGE_LOAD'
   | 'RENDER'
   | 'SAVE'

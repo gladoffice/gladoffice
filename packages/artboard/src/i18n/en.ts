@@ -502,6 +502,8 @@ export const en = {
     'PowerPoint plays {count} animation effects as others or leaves them out',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
     'Changed charts keep only their values in Excel, without formulas or other sheets: {count}',
+  'Saved to PowerPoint as pictures, no longer editable there: {count}':
+    'Saved to PowerPoint as pictures, no longer editable there: {count}',
   'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
   'Picture|missing alt text': 'Picture|missing alt text',
   '{count} more|missing alt text': '{count} more|missing alt text',
@@ -585,6 +587,8 @@ export const en = {
   'This text is too long for a QR code': 'This text is too long for a QR code',
   'A chart holds at most 1,000 categories and 255 series':
     'A chart holds at most 1,000 categories and 255 series',
+  'Titles and names in a chart hold at most 500 characters':
+    'Titles and names in a chart hold at most 500 characters',
   'Pages scaled to fit slides of 1 to 56 inches': 'Pages scaled to fit slides of 1 to 56 inches',
   'A PowerPoint chart holds at most 255 series': 'A PowerPoint chart holds at most 255 series',
   'Left out or reset, as the .glad format cannot hold them (values): {count}':

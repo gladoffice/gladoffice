@@ -224,10 +224,14 @@ export default {
     'Eine für diesen Text benötigte Schriftart konnte nicht geladen werden. Die Änderung wurde nicht angewendet. Stellen Sie eine Internetverbindung her und versuchen Sie es erneut.',
   'dialogs.error.fontCoverage':
     'Die Schriftart enthält nicht alle diese Zeichen. Die Änderung wurde nicht angewendet.',
+  'dialogs.error.fontLettersLeftOut':
+    'Für diese Zeichen konnte keine Schriftart geladen werden, daher wurden sie ausgelassen: {characters}',
   'dialogs.error.title': 'Ein Fehler ist aufgetreten',
   'dialogs.error.invalidFile': '„{name}“ ist keine gültige PDF-Datei.',
   'dialogs.error.unsupportedSecurity':
     '„{name}“ verwendet einen nicht unterstützten Sicherheitshandler.',
+  'dialogs.error.unsupportedKey':
+    'Diese digitale ID verwendet einen nicht unterstützten Schlüssel. Verwenden Sie eine mit einem RSA-Schlüssel.',
   'dialogs.error.outOfMemory':
     '„{name}“ ist zu groß, um mit dem verfügbaren Speicher geöffnet zu werden. Schließen Sie andere Tabs und versuchen Sie es erneut.',
   'dialogs.error.tooLarge':
@@ -810,6 +814,9 @@ export default {
   'convert.pageProgress': 'Seite {page} von {total}',
   'convert.scannedNotice':
     'Die meisten Seiten sind gescannte Bilder und bleiben in der neuen Datei Bilder. Führen Sie zuerst OCR aus, um bearbeitbaren Text zu erhalten.',
+  'convert.pagesAsImages': 'In Bilder statt in bearbeitbaren Text umgewandelt: Seite {pages}',
+  'convert.pagesLeftOut':
+    'Nicht in Zellen umgewandelt: Seite {pages}. Falls eine Seite ein Scan ist, führen Sie zuerst OCR aus.',
   'convert.noImages': 'Keine Bilder gefunden',
   'imageTools.crop': 'Bild zuschneiden',
   'imageTools.cutout': 'Hintergrund entfernen',

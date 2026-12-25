@@ -134,6 +134,10 @@ three bytes`).
 
 Code & Text (`apps/code`):
 
+- **Find and Replace** take their text as typed: `\n` and `\t` mean a line end and a tab only with
+  Regular expression on (`tests/chrome.test.ts`: `find and replace is literal unless it is a
+regular expression`). A selection of several lines goes into Find as `one\ntwo` and is still found as
+  those lines (`Find takes a selection of several lines, also when it opens again`).
 - The status bar's encoding and line-ending labels become **pickers** (a button that
   opens a small menu, keyboard reachable, `aria-haspopup="menu"`).
 - **Encoding picker.** Two groups: _Reopen with encoding_ (reads the file's bytes again
@@ -691,6 +695,14 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   exception is a line that is only a page number and counts with the pages: when it cannot
   become a PAGE field (numbering from 5, or i, ii, iii), it is removed from Word's text and
   kept in Excel's cells (2026-12-22).
+- **Links in PDF → Excel** (`packages/pdf2docx/src/glad/cell-links.ts`, 2026-12-25): a cell links to
+  the site or page that its text links to; a page is cell A1 of the sheet that holds it. A cell
+  holds one link in Excel, so the first is kept, and one longer than 2,079 characters is left out,
+  as Excel calls such a file damaged. The converter's notes count the links left out.
+- **Headings in PDF → Word**: a line that is bold as a whole and at least a tenth larger than
+  the line beside it is a paragraph of its own. Where every paragraph is one line, all gaps are
+  equally wide and do not tell where a paragraph ends
+  (`packages/pdf2docx/tests/glad/heading-line.test.ts`).
 
 Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`,
 `packages/pdf2docx/tests/glad/convert-pages.test.ts`):
@@ -701,6 +713,7 @@ Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.t
 - `a text file offers Docs under Open with`
 - `a PDF page’s running header stays on its slide in PowerPoint`
 - `Excel carries the running header as each sheet’s print header, page number as &P`
+- `PDF to Excel keeps links to sites and to pages, one to a cell, and counts those left out`
 - `a two-page letterhead loses only the lines that became the header` and
   `only numbers that count with the pages are page numbers without a seat`
   (`packages/pdf2docx/tests/glad/furniture.test.ts`)
@@ -1410,7 +1423,7 @@ package without macros as it is`, `dropMacros gives a macro-enabled package with
 project its plain content type`, `dropMacros with asDocument gives a template its document
 content type and leaves the default alone`, `dropMacros with asDocument makes a dotx, xltx
 or potx the document Office makes from it`, `dropMacros reads a prefixed ct:Override as an
-Override`, `dropMacros with asDocument makes a ppsm or potm a pptx`; `a .ppsm or .potm opens as a new
+Override`, `dropMacros with asDocument makes a ppsx, ppsm or potm a pptx`; `a .ppsm or .potm opens as a new
 .pptm, its macros kept` (`apps/web/tests/templates.test.ts`), `templateAsDocument makes a dotm a docm, its VBA project kept`
 (`packages/ooxml-repair/tests/macros.test.ts`); `a format
 list keeps the macros caution` (`apps/web/tests/save-intent.test.ts`); `Docs save formats
@@ -1530,11 +1543,20 @@ tool takes `sheet` and `formatted` the same way. Tests (`packages/cli/tests/xlsx
 `gladoffice create --type xlsx --from data.csv` starts from the same workbook and then
 writes only what the command adds on top of a plain open, as cell edits: an ISO date or
 date-time becomes a date with a `yyyy-mm-dd` format and a cell starting with `=` a formula.
+The day numbers are Excel's, which counts a 29 February 1900 (1900-02-28 is 59, 1900-03-01 is
+61); Excel shows `####` for a date before 1900-01-01, so it stays text (`gives the day numbers
+Excel shows for early 1900 and none before`, `xlsx.test.ts`).
 Numbers are the open's: `--decimal auto|point|comma` is `convert`'s choice, read by the engine
 (`comma`: `1.234,5` is 1234.5, and a dot number such as `3.5` stays text); the older `,` and `.`
 are refused with the new names. The rows split as the open splits them (its delimiter rules, the prose guard
 included: a single-column note whose lines hold semicolons stays one column, where `create`
 used to split it). The sheet is named after the file as before (`sheetNameFromStem`).
+
+In a `.json` table (MCP `create_xlsx` `data`) text stays text, a date too, as the author chose the
+type of every cell: a date is the cell `{ "date": "2026-01-15" }`, with an optional time
+(`2026-01-15 09:30`), written with the same formats as a CSV's. An earlier date than 1900-01-01
+and any other object are refused with the cell (`create --type xlsx writes a { "date" } cell as a date and refuses any other object`,
+`xlsx.test.ts`). The sheets guide says how `sheet apply` writes one: its day number and a number format.
 
 Acceptance (`packages/cli/tests/csv-open.test.ts`): `convert csv→xlsx writes the cells Sheets
 opens from the CSV`, `convert csv→xlsx writes an empty CSV as an empty sheet`, `create
@@ -1752,8 +1774,11 @@ editor behind, so its grid draws nothing`, `an editor still opening is asked aga
   results in the saved file; every `create` and `sheet apply` that changes values) prints
   and renders its results; a stored value is kept, and a workbook with array formulas, one
   the engine cannot load or one the save cannot rewrite goes as it is (build-26 coordinator
-  decision, 2026-12-05). Test (`packages/cli/tests/office-export.test.ts`):
-  `a workbook saved without formula values goes to the editor with the engine values`.
+  decision, 2026-12-05). A formula the engine cannot compute, one `IFERROR` hides too, and
+  every formula that rests on it stay without a value, never with a wrong one (2026-12-24).
+  Test (`packages/cli/tests/office-export.test.ts`):
+  `a workbook saved without formula values goes to the editor with the engine values`,
+  `a formula the engine cannot compute, and what rests on it, prints without a value`.
 - **Which sheets (trial, 2026-12-11).** A workbook's PDF holds every visible sheet in tab
   order, each laid out by its own page setup, as Excel's Print › Entire workbook does;
   `--sheet <name>` (MCP `sheet`) prints that sheet alone, a hidden one too. A name the
@@ -2016,7 +2041,18 @@ existing size budget.
 The PowerPoint-to-PDF route reports whether the output has selectable text.
 `detail.text_layer: false` identifies picture-only exports, and
 `detail.text_in_picture` lists the fonts whose unavailable font data kept
-their text in the picture. The PNG guide records the exact size and output name
+their text in the picture. `text_layer: true` says that some text is selectable, not all:
+the warning `text_in_picture` (a design, a deck or a Word file to PDF) names the texts that show on a page and are in its picture only, where
+search and copy do not find them: a chart's words, table cells in a font the renderer has no
+file of, turned text, a line with letters no embedded face has (Arabic, Hebrew, Hindi or Thai
+in a Word file), the words of an SVG picture (an imported deck's 3-D or stacked line chart is
+one). `pictureTexts` (`@gladoffice/pdf-text`) reads them off the laid-out page, so
+nothing is listed by kind; a text wholly under another shape is named too. The texts are given
+once each, the first five, words before numbers. Acceptance:
+`lists the words that show and are in the page picture only`, `lists the words of an SVG
+picture that shows` (`packages/pdf-text/tests/undrawn.test.ts`), `names the texts search does
+not find, each once, the first five`, `names words before the numbers of an axis`
+(`packages/cli/tests/text-in-picture.test.ts`). The PNG guide records the exact size and output name
 for a single 1080 × 1080 page at scale 1. Acceptance
 (`packages/cli/tests/export-front.test.ts`): `discloses raster slide PDFs and exact single-page PNG output`.
 

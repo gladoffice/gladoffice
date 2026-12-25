@@ -63,7 +63,7 @@ const presetOf = (shapeId: string) => {
 }
 
 /** The preset a library shape writes, with its yellow-handle values; none: a freeform. */
-function presetFor(
+export function presetFor(
   shapeId: string,
   adjust?: Record<string, number>,
 ): { kind: string; adjustments?: Record<string, number> } | undefined {
@@ -445,24 +445,35 @@ function lineStroke(added: ReturnType<typeof addElement>, el: LineElement): void
  * page box turned back about the center.
  */
 function connector(slide: Slide, el: LineElement, color: string): void {
+  const { kind } = el.connector!
+  const box = connectorFrame(el)
+  const added = addElement(slide, {
+    kind: kind === 'elbow' ? 'lineBent' : kind === 'curved' ? 'lineCurved' : 'line',
+    offset: { ...offset({ ...el, ...box }), cy: emu(box.height) },
+    stroke: { color, widthEmu: emu(el.strokeWidth) },
+    ...(box.flipH ? { flipH: true } : {}),
+    ...(box.flipV ? { flipV: true } : {}),
+  })
+  lineStroke(added, el)
+  rotate(added, box.rotation)
+}
+
+/** The box (px), quarter turn and flips a connector's `a:xfrm` says. */
+export function connectorFrame(el: LineElement) {
   const c = el.connector!
   const vertical = !!c.vertical && c.kind !== 'straight'
   const { start, end } = connectorEnds(el)
-  const cx = el.x + el.width / 2
-  const cy = el.y + el.height / 2
-  const w = vertical ? el.height : el.width
-  const h = vertical ? el.width : el.height
-  const flipH = vertical ? start.y > end.y : !!c.flipH
-  const flipV = vertical ? start.x < end.x : !!c.flipV
-  const added = addElement(slide, {
-    kind: c.kind === 'elbow' ? 'lineBent' : c.kind === 'curved' ? 'lineCurved' : 'line',
-    offset: { x: emu(cx - w / 2), y: emu(cy - h / 2), cx: Math.max(1, emu(w)), cy: emu(h) },
-    stroke: { color, widthEmu: emu(el.strokeWidth) },
-    ...(flipH ? { flipH: true } : {}),
-    ...(flipV ? { flipV: true } : {}),
-  })
-  lineStroke(added, el)
-  if (vertical) rotate(added, 90)
+  const width = vertical ? el.height : el.width
+  const height = vertical ? el.width : el.height
+  return {
+    x: el.x + (el.width - width) / 2,
+    y: el.y + (el.height - height) / 2,
+    width,
+    height,
+    rotation: vertical ? 90 : 0,
+    flipH: vertical ? start.y > end.y : !!c.flipH,
+    flipV: vertical ? start.x < end.x : !!c.flipV,
+  }
 }
 
 /** A group's children in page coordinates: its offset and rotation folded in. */

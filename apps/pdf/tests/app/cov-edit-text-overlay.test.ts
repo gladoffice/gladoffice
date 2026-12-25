@@ -169,6 +169,47 @@ it('Wrap: on rewraps an edited run that outgrew its box when the edit ends', asy
   expect((wrap as unknown as { maxWidthPt: number }).maxWidthPt).toBeCloseTo(fox.bounds.width, 0);
 });
 
+it.each(['while typing', 'when the edit ends'])(
+  "Wrap: off breaks lines that an edit joined within the paragraph's width, %s",
+  async (when) => {
+    const bytes = new Uint8Array(readFileSync('tests/fixtures/libreoffice-paragraphs.pdf'));
+    await documentStore.getState().openBytes({ name: 'paragraphs.pdf', bytes });
+    await enterEditMode();
+    readPage(editorStore, 0);
+    viewStore.getState().setTool('edit');
+    const ui = showOverlay();
+    const { id, text, bounds } = runs().find((r) => r.text.startsWith('The board'))!;
+    const run = () => runs().find((r) => r.id === id)!;
+    const longest = (of: string) => Math.max(...of.split('\n').map((line) => line.length));
+    vi.mocked(measureMaxLineWidth).mockImplementation(
+      (of) => (longest(of) / longest(text)) * bounds.width,
+    );
+    const box = ui.getByTestId(`pdf-editor-run-${id}`);
+    Object.defineProperty(box, 'innerText', {
+      set(value: string) {
+        this.textContent = value;
+      },
+    });
+    box.focus();
+    flushSync();
+    // the first letter replaces the selected words, the others follow it
+    for (const typed of ['w', 'we have agreed']) {
+      box.textContent = text.replace('the members\nagreed', typed);
+      flushSync(() => fireEvent.input(box));
+    }
+    if (when === 'when the edit ends') flushSync(() => box.blur());
+    await vi.waitFor(() => expect(run().text.split('\n')).toHaveLength(3), 3000);
+    expect(run().text.replace(/\n/g, ' ')).toBe(
+      text.replace('the members\nagreed', 'we have agreed').replace(/\n/g, ' '),
+    );
+    // the words with no room run on into the last line, which gives away its first ones
+    expect(text.endsWith(run().text.split('\n')[2]!)).toBe(true);
+    expect(run().bounds.width).toBeLessThan(bounds.width + 1);
+    expect(await undoEditorOp()).toBe(true);
+    expect(run().text).toBe(text);
+  },
+);
+
 it('Wrap: off leaves an edited run that outgrew its box as it is', async () => {
   viewStore.getState().setTool('edit');
   editorStore.setWidthMode('grow');

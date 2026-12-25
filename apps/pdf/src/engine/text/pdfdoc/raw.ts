@@ -97,7 +97,10 @@ export class RawPdf {
   private async index(): Promise<boolean> {
     const { src } = this;
     const at = src.lastIndexOf('startxref');
-    const start = at < 0 ? -1 : parseInt(src.slice(at + 9, at + 40).trim(), 10);
+    // Readers look for it in the last 4096 bytes: one before them is an older revision's, in a
+    // file whose newest was cut off.
+    const start =
+      at < Math.max(0, src.length - 4096) ? -1 : parseInt(src.slice(at + 9, at + 40).trim(), 10);
     if (await this.readFrom(start)) return true;
     // a wrong or lost startxref: the file ends with its newest section, unless its tail is cut off
     let last = -1;

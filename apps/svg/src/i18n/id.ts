@@ -315,8 +315,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Clip path, mask, filter, dan markup SVG lain yang dipertahankan tidak disertakan dalam PDF.',
-  'export.pdf.textFont':
-    'Teks dalam {fonts} digambar dengan Helvetica; karakter yang tidak dimilikinya dihilangkan.',
+  'export.pdf.textFont': 'Teks dalam {fonts} digambar dengan Helvetica.',
+  'export.pdf.leftOut': 'Karakter yang tidak dimiliki Helvetica dihilangkan: {characters}',
   'export.pdf.pictures': 'Gambar selain PNG dan JPEG tidak disertakan dalam PDF.',
   'export.pdf.stopOpacity': 'Transparansi stop gradien digambar opak di PDF.',
   'export.png.outputSize': '{width}×{height} px',
@@ -552,6 +552,8 @@ export default {
   'io.svg.cssStripped':
     'Bagian stylesheet yang dimuat dari luar file, seperti font tertaut, telah dihapus.',
   'io.svg.scriptStripped': 'Skrip dan event handler dihapus dari markup yang diimpor.',
+  'io.svg.outsideStripped':
+    'Bagian gambar yang dimuat dari luar file, seperti file gambar yang disebut dalam gaya, telah dihapus.',
   'io.svg.nestedTooDeep':
     'Gambar ini tidak dapat dibuka: grupnya bertingkat lebih dari {levels} level. Pisahkan sebagian grup di aplikasi tempat gambar ini dibuat.',
   'io.svg.linkedPictures':

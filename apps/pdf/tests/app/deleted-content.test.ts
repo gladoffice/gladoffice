@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What was deleted or replaced is in no object of an unsigned save
 // (docs/spec/editors/pdf.md, A save keeps nothing that was deleted).
-import { inflateSync } from 'node:zlib';
+import { deflateSync, inflateSync } from 'node:zlib';
 import { expect, it } from 'vitest';
 import '../engine/helpers/pdfium';
 import { buildClassicPdf, streamBody } from '../engine/text/pdfFixtures';
@@ -189,6 +189,32 @@ it('a changed title and removed keywords leave the XMP, which keeps the rest', a
     writeMetadata(doc, { keywords: '' });
   });
   expect(again.gone).toEqual(['OldTitle', 'OldKeyword']);
+});
+
+it('a compressed XMP is saved readable, and loses only the title that changed', async () => {
+  const bytes = buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /Metadata 60 0 R >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 300] >>' },
+      { num: 3, body: '<< /Type /Page /Parent 2 0 R >>' },
+      {
+        num: 60,
+        body: streamBody(
+          '/Type /Metadata /Subtype /XML /Filter /FlateDecode',
+          toLatin1(deflateSync(XMP)),
+        ),
+      },
+    ],
+    1,
+  );
+  for (const title of [undefined, 'New']) {
+    const doc = await PdfDocument.open(bytes);
+    if (title) writeMetadata(doc, { title });
+    const saved = toLatin1(doc.save());
+    doc.dispose();
+    expect(saved).toContain('KeptRights');
+    expect(saved.includes('OldTitle')).toBe(!title);
+  }
 });
 
 /** `bytes` after one command in the text editor, saved as the editor saves. */

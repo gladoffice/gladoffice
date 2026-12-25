@@ -43,7 +43,6 @@ import {
   setSections,
   setSlideAdvanceTime,
   setSlideHidden,
-  setSlideNotes,
   setSlideSize,
   withParseMemo,
   type OpenedPptx,
@@ -67,6 +66,7 @@ import { urlBytes } from './media'
 import { patchMediaTimingXml } from './media-timing'
 import { writeComments } from './comments'
 import type { PptxSource } from './import'
+import { writeNotes } from './notes'
 import { recolorXml } from './recolor'
 import { FRAME_FILL, FRAME_LINE, frameDescr } from './frame'
 import { addSvgBlip } from './svg-blip'
@@ -463,9 +463,10 @@ export function writeSlideSettings(
     ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
   ]
   // a group in a group is its children's shapes, as a top one is
-  const spidOf = (id: string): number | undefined => {
+  const spidOf = (id: string): number | null | undefined => {
     const own = written.find((w) => w.el.id === id || w.top === id)?.spid
     const el = own === undefined ? findElement(page, id) : undefined
+    if (el?.master) return null
     if (el?.type !== 'group') return own
     return el.children.map((c) => spidOf(c.id)).find((spid) => spid !== undefined)
   }
@@ -475,7 +476,7 @@ export function writeSlideSettings(
   if (page.advanceAfter !== undefined)
     setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
   if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
-  if (page.notes) setSlideNotes(opened, index, page.notes)
+  if (page.notes) writeNotes(opened, index, page.notes)
 }
 
 // every slide re-reads its layout and master; one parse of each serves the whole export

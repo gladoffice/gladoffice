@@ -219,9 +219,13 @@ export default {
     'Impossibile caricare un font necessario per questo testo. La modifica non è stata applicata. Connettiti a Internet e riprova.',
   'dialogs.error.fontCoverage':
     'Il font non contiene tutti questi caratteri. La modifica non è stata applicata.',
+  'dialogs.error.fontLettersLeftOut':
+    'Non è stato possibile caricare alcun font per questi caratteri, che quindi sono stati omessi: {characters}',
   'dialogs.error.title': 'Si è verificato un problema',
   'dialogs.error.invalidFile': '"{name}" non è un file PDF valido.',
   'dialogs.error.unsupportedSecurity': '"{name}" utilizza un gestore di sicurezza non supportato.',
+  'dialogs.error.unsupportedKey':
+    'Questo ID digitale utilizza una chiave non supportata. Usane uno con una chiave RSA.',
   'dialogs.error.outOfMemory':
     '"{name}" è troppo grande per essere aperto con la memoria disponibile. Chiudi le altre schede e riprova.',
   'dialogs.error.tooLarge':
@@ -795,6 +799,9 @@ export default {
   'convert.pageProgress': 'Pagina {page} di {total}',
   'convert.scannedNotice':
     "La maggior parte delle pagine sono immagini scansionate, quindi nel nuovo file restano immagini. Esegui prima l'OCR per ottenere testo modificabile.",
+  'convert.pagesAsImages': 'Convertito in immagini, non in testo modificabile: pagina {pages}',
+  'convert.pagesLeftOut':
+    "Non convertito in celle: pagina {pages}. Se una pagina è una scansione, esegui prima l'OCR.",
   'convert.noImages': 'Nessuna immagine trovata',
   'imageTools.crop': 'Ritaglia immagine',
   'imageTools.cutout': 'Rimuovi sfondo',

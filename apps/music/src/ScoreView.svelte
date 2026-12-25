@@ -513,7 +513,7 @@
       const pitches = [event.pitch, ...(event.chord ?? [])].sort((a, b) => a - b)
       const chord = pitches.length > 1 && staff.clef !== 'percussion'
       const one = chord ? (pitches[e.heads.indexOf(head)] ?? event.pitch) : event.pitch
-      return { address, drawn: e, pitch: event.pitch, one, chord, stem, head, dur: event.dur }
+      return { address, drawn: e, event, one, chord, stem, head }
     }
     for (const e of staff.events) {
       if (e.rest || !e.ticks || x < e.box.x - 4 || x > e.box.x + e.box.w + 4) continue
@@ -775,8 +775,8 @@
         p.staff,
         p.head.drawn.x,
         step0 + delta,
-        diatonicStep(p.head.one, -delta, p.bar.key),
-        p.head.dur,
+        diatonicStep(p.head.one, -delta, p.bar.key, p.head.event.spelled),
+        p.head.event.dur,
       )
       return
     }

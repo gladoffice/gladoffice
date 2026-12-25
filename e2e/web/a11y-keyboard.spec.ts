@@ -193,6 +193,46 @@ test('Sheets: the ribbon tabs take the arrow keys, and the Watch Window takes th
   await expect(watch).toBeFocused()
 })
 
+test("Sheets: a dialog's tabs take the arrow keys, and Delete in Name Manager keeps the focus in the dialog", async ({
+  page,
+}) => {
+  // wide enough that no ribbon group folds its buttons away
+  await page.setViewportSize({ width: 1600, height: 800 })
+  await page.goto('./')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  const ribbonTab = frame.getByRole('tab', { name: 'Formulas', exact: true })
+  await frame
+    .locator('.ribbon')
+    .getByRole('button', { name: /^Format Cells/ })
+    .press('Enter')
+  const cells = frame.getByRole('dialog', { name: 'Format Cells' })
+  const tab = (name: string) => cells.getByRole('tab', { name, exact: true })
+  await tab('Number').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(tab('Alignment')).toBeFocused()
+  await expect(tab('Number')).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('Enter')
+  await expect(tab('Alignment')).toHaveAttribute('aria-selected', 'true')
+  await expect(tab('Number')).toHaveAttribute('tabindex', '-1')
+  await page.keyboard.press('Escape')
+  await expect(cells).toHaveCount(0)
+
+  await ribbonTab.press('Enter')
+  await frame
+    .locator('.ribbon')
+    .getByRole('button', { name: /^Name Manager/ })
+    .press('Enter')
+  const names = frame.getByRole('dialog', { name: 'Name Manager' })
+  await names.getByRole('textbox', { name: 'Name', exact: true }).fill('Rate')
+  await names.getByRole('textbox', { name: 'Refers to' }).fill('Sheet1!$A$1')
+  await names.getByRole('button', { name: 'Add', exact: true }).press('Enter')
+  const remove = names.getByRole('button', { name: 'Delete name' })
+  await remove.press('Enter')
+  await expect(remove).toHaveCount(0)
+  expect(await names.evaluate((dialog) => dialog.contains(document.activeElement))).toBe(true)
+})
+
 test('Sheets: the Gridlines button of the sheet bar shows the focus ring', async ({ page }) => {
   await page.goto('./')
   await page.locator('.create-card.sheets').click()

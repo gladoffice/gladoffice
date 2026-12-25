@@ -7,7 +7,7 @@
  */
 import type { ArtboardDocument } from '../types'
 import { pageHeight, pxPerInch } from '../utils/pages'
-import { resizeDocument, resizePageContent } from '../utils/resize'
+import { resizePageContent, scaledWhole } from '../utils/resize'
 
 /** PowerPoint's px to the inch in the PPTX writer (pptx-artboard: 6350 EMU a px) */
 const PPTX_PX_PER_INCH = 144
@@ -22,10 +22,7 @@ const PPTX_PX_PER_INCH = 144
 export function pptxDocument(doc: ArtboardDocument): ArtboardDocument {
   const same = slidesOfOneSize(doc)
   const scale = PPTX_PX_PER_INCH / pxPerInch(doc)
-  if (scale === 1) return same
-  const copy = same === doc ? structuredClone(doc) : same
-  resizeDocument(copy, copy.width * scale, copy.height * scale, true)
-  return copy
+  return scale === 1 ? same : scaledWhole(same, scale)
 }
 
 /** The document with every page at the first page's size; itself when they already are. */

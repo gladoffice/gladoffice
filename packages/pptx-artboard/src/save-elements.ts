@@ -1,21 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Saving onto the original: comparing elements and patching changed ones in place (save.ts).
-import type {
-  ArtboardDocument,
-  CanvasElement,
-  GroupElement,
-  TextElement,
-} from '@gladoffice/artboard/model'
+import type { ArtboardDocument, CanvasElement, GroupElement } from '@gladoffice/artboard/model'
 import {
   cleanupSupersededSlideResources,
   cNvPrIdsInXml,
   deleteElement,
   elementSpid,
   escapeXmlAttr,
-  escapeXmlText,
-  unescapeXml,
   groupChildSlices,
-  ommlToText,
   patchedElementXml,
   patchElementXfrm,
   patchGroupChildXml,
@@ -28,77 +20,62 @@ import {
   type SlideElement,
 } from '@gladoffice/pptx-engine'
 import { linkTarget, writeElements, writeLinks } from './export'
-import type { ExportNotice, LoadImage, Written } from './export'
+import type { ExportNotice, LoadImage } from './export'
 import type { ChartBooks } from './chart'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
+import { canonical, fitsText, graphic, same, unlabelled } from './save-compare'
+import { boxesOf, hasEquation, keepXml, tidy } from './save-in-place'
 import type { PptxBase } from './save-slides'
 import { ownIds } from './shape-ids'
+import { dropParagraphEffects } from './triggers'
 
-/** JSON with sorted keys and no undefined values: equal data gives equal strings. */
-export function canonical(value: unknown): string {
-  return JSON.stringify(value, (_key, v: unknown) =>
-    v && typeof v === 'object' && !Array.isArray(v)
-      ? Object.fromEntries(
-          Object.keys(v)
-            .sort()
-            .filter((k) => (v as Record<string, unknown>)[k] !== undefined)
-            .map((k) => [k, (v as Record<string, unknown>)[k]]),
-        )
-      : v,
-  )
-}
+/** Whether `xml` holds an embedded or linked object (a workbook, a Word document). */
+const hasObject = (xml: string): boolean => /<p:oleObj\b/.test(xml)
 
-export const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
-
-/** An element apart from its frame and its animations, which are the slide's timing: written
- * again for them, a chart would lose its workbook. */
-export const unframed = (el: CanvasElement) => ({
-  ...{ ...el, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
-  ...{ animation: undefined, animations: undefined },
-})
-
-/** An element apart from its name and link too, which an equation box takes in place. */
-export const unlabelled = (el: CanvasElement) => ({
-  ...unframed(el),
-  ...{ name: undefined, link: undefined },
-})
-
-/** A picture or chart changed only in its frame (position, size, rotation) or animations, or
- * a group only moved or turned: a resized group scales its children, which the group's frame cannot say;
- * nor can a resized picture cut to a shape say its outline at the new size (a pill's
- * or an arch's round ends stay round, docs/spec/editors.md, Pictures cut to a shape). */
-export const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
-  ((el.type === 'image' &&
-    was.type === 'image' &&
-    !(el.mask && (el.width !== was.width || el.height !== was.height))) ||
-    (el.type === 'group' && el.width === was.width && el.height === was.height) ||
-    (el.type === 'chart' && was.type === 'chart') ||
-    // a 3D model's block takes the new frame in both branches (docs/spec/pptx-3d.md)
-    (el.type === 'model3d' && was.type === 'model3d')) &&
-  same(unframed(el), unframed(was))
-
-/** Whether a shape's XML holds a PowerPoint equation, which the model has only a picture of. */
-export const hasEquation = (xml: string | undefined): boolean => !!xml && /<m:oMath\b/.test(xml)
-
-/** Says which written elements are copies of an equation's box: a copy has only its picture. */
-export function equationCopies(opened: OpenedPptx, base: PptxBase, notice: ExportNotice[]) {
-  const picture = (el: CanvasElement) => ('fillImage' in el ? el.fillImage?.src : undefined)
-  const equations = new Set<string | undefined>()
+/** Names the elements that are copies of a shape of the file with something a copy does not have
+ * (`lostWith`): an equation or an embedded object by its picture, a SmartArt diagram by all it
+ * draws. A chart takes its workbook along (./chart-books). */
+export function lostInCopies(opened: OpenedPptx, base: PptxBase, notice: ExportNotice[]) {
+  const look = (el: CanvasElement) =>
+    el.type === 'image'
+      ? el.src
+      : el.type === 'group'
+        ? canonical(graphic(unlabelled(el)))
+        : 'fillImage' in el
+          ? el.fillImage?.src
+          : undefined
+  const kinds = new Map<string, ExportNotice['kind']>()
   for (const { id, elements } of base.snapshot.pages) {
     const from = base.source.pages[id]
     const slide = opened.deck.slides.find((s) => s.path === from?.slide)
-    if (!slide?.elements.some((box) => hasEquation(box.anchor.originalXml))) continue
-    const boxes = ownIds(slide).filter((_, i) => hasEquation(slide.elements[i]!.anchor.originalXml))
-    for (const el of elements)
-      if (boxes.includes(Number([from!.elements[el.id]].flat()[0]))) equations.add(picture(el))
+    const lossy = new Map<number, ExportNotice['kind']>()
+    const find = (xml: string, spid: number) => {
+      const [kind] = lostWith(xml)
+      if (kind && !xml.startsWith('<p:grpSp>')) lossy.set(spid, kind)
+      else if (kind) for (const c of groupChildSlices(xml)) find(c.xml, Number(c.nvId))
+    }
+    const xmls = slide?.elements.map((box) => box.anchor.originalXml) ?? []
+    if (!xmls.some((xml) => lostWith(xml).length)) continue
+    ownIds(slide!).forEach((spid, i) => find(xmls[i]!, Number(spid)))
+    const walk = (els: CanvasElement[]) => {
+      for (const el of els) {
+        const kind = lossy.get(Number([from!.elements[el.id] ?? from!.children?.[el.id]].flat()[0]))
+        const drawn = kind && look(el)
+        if (drawn) kinds.set(drawn, kind)
+        if (el.type === 'group') walk(el.children)
+      }
+    }
+    walk(elements)
   }
-  equations.delete(undefined)
-  return (page: number, written: Written) => {
-    for (const { el } of written)
-      if (equations.has(picture(el)))
-        notice.push({ page, kind: 'equation', element: el.name ?? el.id })
+  return function name(page: number, els: CanvasElement[]) {
+    if (!kinds.size) return
+    for (const el of els) {
+      const kind = kinds.get(look(el) ?? '')
+      if (kind) notice.push({ page, kind, element: el.name ?? el.id })
+      else if (el.type === 'group') name(page, el.children)
+    }
   }
 }
 
@@ -110,8 +87,16 @@ export function notWritten(notice: ExportNotice[], before: number): boolean {
   return lost.length > 0
 }
 
+/** What goes with the shape `xml` when it is written again, as the notice names it (a chart
+ * takes its workbook along, ./chart-books). */
+export const lostWith = (xml: string): ExportNotice['kind'][] => [
+  ...(hasEquation(xml) ? (['equation'] as const) : []),
+  ...(hasSmartArt(xml) ? (['smartart'] as const) : []),
+  ...(hasObject(xml) ? (['ole'] as const) : []),
+]
+
 /** Whether `xml` holds a SmartArt diagram; written again, it is loose shapes. */
-export const hasSmartArt = (xml: string): boolean => /<dgm:relIds\b/.test(xml)
+const hasSmartArt = (xml: string): boolean => /<dgm:relIds\b/.test(xml)
 
 export const hasMissingPicture = (el: CanvasElement): boolean =>
   el.type === 'group' ? el.children.some(hasMissingPicture) : el.type === 'image' && !el.src
@@ -134,104 +119,6 @@ const renamed = (xml: string, name = ''): string =>
     (_all, head: string) => `${head}"${escapeXmlAttr(name)}"`,
   )
 
-/** Writes an equation box's new name and link: the engine's in the first branch of its
- * markup-compatibility block, then the same in the other. */
-export function labelEquation(
-  opened: OpenedPptx,
-  index: number,
-  spid: number,
-  doc: ArtboardDocument,
-  [el, was]: [CanvasElement, CanvasElement],
-): void {
-  const box = () => findBySpid(opened, index, spid)!
-  if (!same(el.link, was.link)) setElementLink(opened, index, box().id, linkTarget(doc, el.link))
-  const { anchor } = box()
-  const slide = opened.deck.slides[index]!
-  const before = anchor.originalXml
-  const LABEL = /<p:cNvPr(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*(?:\/>|>[\s\S]*?<\/p:cNvPr>)/g
-  const label = renamed(before.match(LABEL)![0], el.name)
-  anchor.originalXml = before.replace(LABEL, () => label)
-  slide.structureDirty = true
-  cleanupSupersededSlideResources(opened, slide, before, patchSlideXml(slide))
-}
-
-const runTexts = (el: TextElement): string[][] =>
-  el.paragraphs?.map((p) => p.runs.map((r) => r.text)) ?? el.text.split('\n').map((t) => [t])
-
-const untyped = (el: TextElement) => ({
-  ...el,
-  text: '',
-  paragraphs: el.paragraphs?.map((p) => ({ ...p, runs: p.runs.map((r) => ({ ...r, text: '' })) })),
-})
-
-/**
- * The original XML `xml` of text element `was` with only the text typed into `el`, and the
- * shape's runs (paragraph `k`, run `j`) that changed: each gets its new `a:t`, and everything
- * else keeps its bytes, what the model
- * does not hold included (letters filled with a picture, effects, the shape id its animation
- * names). Null when `el` changed in more than its runs' text, or the shape's runs are not the
- * model's one for one (a break, a field, runs the import joined): the shape is written again
- * (docs/spec/pptx-mapping.md, Saving onto the original).
- */
-export function typedTextXml(xml: string, el: CanvasElement, was: CanvasElement) {
-  if (el.type !== 'text' || was.type !== 'text' || !same(untyped(el), untyped(was))) return null
-  const before = runTexts(was)
-  const after = runTexts(el)
-  // a box with an equation, beside PowerPoint's picture of it (./equations): the box is typed into
-  const choice = xml.split('</mc:Choice>')[0]!
-  const own = choice.includes('<a14:m') ? choice : xml
-  const body = /<p:txBody\b[\s\S]*<\/p:txBody>/.exec(own)
-  if (!body || body[0].lastIndexOf('<p:txBody') > 0) return null
-  if (/<a:(?:br|fld)\b|<mc:AlternateContent\b/.test(body[0])) return null
-  const paras = [...body[0].matchAll(/<a:p\b[^>]*?(?:\/>|>[\s\S]*?<\/a:p>)/g)]
-  if (paras.length !== before.length || after.length !== before.length) return null
-  let out = ''
-  let done = 0
-  const typed: { k: number; j: number; old: string; text: string }[] = []
-  for (const [k, para] of paras.entries()) {
-    const runs = [...para[0].matchAll(/<a14:m\b[\s\S]*?<\/a14:m>|<a:r[\s>][\s\S]*?<\/a:r>/g)].map(
-      (r) => {
-        if (r[0].startsWith('<a14:m')) return { text: ommlToText(r[0]), at: -1, end: -1 }
-        const t = /<a:t(?:\s[^>]*)?(?:\/>|>([^<]*)<\/a:t>)/.exec(r[0])
-        if (!t) return null
-        const at = body.index + para.index + r.index + t.index
-        return { text: unescapeXml(t[1] ?? ''), at, end: at + t[0].length }
-      },
-    )
-    // the import joins runs that look alike: the shape's runs must still spell the text
-    if (runs.some((r) => !r) || runs.map((r) => r!.text).join('') !== before[k]!.join(''))
-      return null
-    const changed = before[k]!.flatMap((t, j) => (t === after[k]![j] ? [] : [j]))
-    if (!changed.length) continue
-    if (changed.length !== 1) return null
-    const old = before[k]![changed[0]!]!
-    const now = after[k]![changed[0]!]!
-    const from = before[k]!.slice(0, changed[0]).join('').length
-    // the stretch typing replaced in the model's run, between what old and new share
-    let p = 0
-    while (p < old.length && p < now.length && old[p] === now[p]) p++
-    let s = 0
-    while (s < old.length - p && s < now.length - p && old.at(-1 - s) === now.at(-1 - s)) s++
-    // it goes into the shape's run that holds it, inside the model's run
-    const [lo, hi] = [from + p, from + old.length - s]
-    let a = 0
-    const j = runs.findIndex((r) => {
-      const b = a + r!.text.length
-      const hit = a <= lo && hi <= b && from <= a && b <= from + old.length
-      if (!hit) a = b
-      return hit
-    })
-    if (j < 0) return null
-    const run = runs[j]!
-    if (run.at < 0) return null
-    const text = run.text.slice(0, lo - a) + now.slice(p, now.length - s) + run.text.slice(hi - a)
-    out += xml.slice(done, run.at) + `<a:t>${escapeXmlText(text)}</a:t>`
-    done = run.end
-    typed.push({ k, j, old: run.text, text })
-  }
-  return done ? { xml: out + xml.slice(done), typed } : null
-}
-
 export const placementOf = (e: CanvasElement) => [e.x, e.y, e.width, e.height, e.rotation]
 
 /** the 3D model frame code, loaded by the first save of a deck with a GLB part */
@@ -243,21 +130,31 @@ export async function loadModel3dFrames(opened: OpenedPptx): Promise<void> {
     model3dFrames = await import('./model3d')
 }
 
+type Box = ReturnType<typeof boxesOf>[0]
+/** the turn and flips of a shape, changed as its element's */
+const turned = ({ transform: t }: SlideElement, now: Box, old: Box) => ({
+  rot: (t.rot ?? 0) + Math.round((now.rotation - old.rotation) * 60000),
+  flipH: now.flipH === old.flipH ? t.flipH : !t.flipH,
+  flipV: now.flipV === old.flipV ? t.flipV : !t.flipV,
+})
+
 /** Moves a shape's frame in place by the element's change, so whatever its own box adds
  * (and its exact EMU values) stays as it was; the shape's XML is otherwise untouched.
  * True when the XML was rewritten here (a 3D model's two branches, docs/spec/pptx-3d.md),
  * so the slide must be written again. */
 export function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElement): boolean {
   const o = live.transform.offset
+  const [now, old] = boxesOf(live, el, was)
+  if (same(now, old)) return false
   live.transform = {
     ...live.transform,
     offset: {
-      x: o.x + emu(el.x - was.x),
-      y: o.y + emu(el.y - was.y),
-      cx: Math.max(1, o.cx + emu(el.width - was.width)),
-      cy: Math.max(1, o.cy + emu(el.height - was.height)),
+      x: o.x + emu(now.x - old.x),
+      y: o.y + emu(now.y - old.y),
+      cx: Math.max(1, o.cx + emu(now.width - old.width)),
+      cy: Math.max(1, o.cy + emu(now.height - old.height)),
     },
-    rot: (live.transform.rot ?? 0) + Math.round((el.rotation - was.rotation) * 60000),
+    ...turned(live, now, old),
   }
   if (model3dFrames?.isModel3d(live.anchor.originalXml)) {
     const { offset, rot } = live.transform
@@ -284,7 +181,7 @@ function content(el: CanvasElement): unknown {
       part(c.x, el.width),
       part(c.y, el.height),
       part(c.width, el.width),
-      part(c.height, el.height),
+      fitsText(c) ? 0 : part(c.height, el.height),
       c.rotation,
     ]),
   }
@@ -486,15 +383,28 @@ export async function patchGroup(
     slide().structureDirty = true
     const removed = gone.map((s) => s.xml).join('')
     if (!removed) return
-    if (xml && hasEquation(removed))
-      notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
-    if (xml && hasSmartArt(removed))
-      notice.push({ page: index, kind: 'smartart', element: el.name ?? el.id })
+    if (xml)
+      for (const kind of lostWith(removed))
+        notice.push({ page: index, kind, element: el.name ?? el.id })
     cleanupSupersededSlideResources(opened, slide(), removed, patchSlideXml(slide()))
     const ids = cNvPrIdsInXml(removed)
     // a clip's timing node is found by its exact spelling (as on the slide)
     for (const id of ids) slide().bodySuffix = canonicalMediaTargetXml(slide().bodySuffix, id)
     pruneTimingForSpids(slide(), ids)
+  }
+  /** what changed of a child but its frame, written into its XML in the group; false when it has
+   * to be written again */
+  const keepChild = async (pieces: number[], c: CanvasElement, w: CanvasElement) => {
+    const grp = group()
+    const child = grp.children.find((e) => pieces.length === 1 && e.nvId === String(pieces[0]))
+    const xml = groupChildSlices(grp.anchor.originalXml).find((s) => s.nvId === child?.nvId)?.xml
+    const on = { opened, index, load, pages: doc.pages.map((p) => p.id) }
+    const kept = child && xml && (await keepXml(on, xml, c, w))
+    if (!kept || !patchGroupChildXml(grp, child, () => kept)) return false
+    slide().structureDirty = true
+    tidy(opened, index, xml)
+    dropParagraphEffects(slide(), pieces[0]!, kept)
+    return true
   }
   /** a child written as on a slide the size of the group's box, moved into its child space */
   const write = async (c: CanvasElement): Promise<{ xml: string; spids: number[] } | null> => {
@@ -554,24 +464,28 @@ export async function patchGroup(
     if (pieces.length) ids[c.id] = pieces
     // a nested group's children keep their shape ids unless it is written again (below)
     if (w) keepNested(c, true)
+    if (w && changed.has(c) && (await keepChild(pieces, c, w))) {
+      changed.delete(c)
+      if (!same([c.animation, c.animations], [w.animation, w.animations])) rewritten = true
+    }
     if (w && !changed.has(c)) {
       const grp = group()
       const child =
         pieces.length === 1 ? grp.children.find((e) => e.nvId === String(pieces[0])) : undefined
-      if (!child) {
-        // several shapes for one child: kept while the group carries them as they were
-        if (same(c, w) && sx === sx0 && sy === sy0) {
-          previous = pieces
-          continue
-        }
-      } else {
+      // the group carries it as it was (also a child that is several shapes)
+      if (same(c, w) && sx === sx0 && sy === sy0) {
+        previous = pieces
+        continue
+      }
+      if (child) {
         // where the child's frame now is, in child space: where it was plus its change
         const o = child.transform.offset
+        const [box, old] = boxesOf(child, c, w)
         const next = {
-          x: ch.x + ((o.x - ch.x) * sx0 + emu(c.x - w.x)) / sx,
-          y: ch.y + ((o.y - ch.y) * sy0 + emu(c.y - w.y)) / sy,
-          cx: (o.cx * sx0 + emu(c.width - w.width)) / sx,
-          cy: (o.cy * sy0 + emu(c.height - w.height)) / sy,
+          x: ch.x + ((o.x - ch.x) * sx0 + emu(box.x - old.x)) / sx,
+          y: ch.y + ((o.y - ch.y) * sy0 + emu(box.y - old.y)) / sy,
+          cx: (o.cx * sx0 + emu(box.width - old.width)) / sx,
+          cy: (o.cy * sy0 + emu(box.height - old.height)) / sy,
         }
         // within half a pixel on the slide, the group still puts it there
         const near = (a: number, b: number, s: number) => Math.abs(a - b) * s <= EMU_PER_PX / 2
@@ -580,7 +494,7 @@ export async function patchGroup(
           near(next.y, o.y, sy) &&
           near(next.cx, o.cx, sx) &&
           near(next.cy, o.cy, sy) &&
-          c.rotation === w.rotation
+          same([box.rotation, box.flipH, box.flipV], [old.rotation, old.flipH, old.flipV])
         ) {
           previous = pieces
           continue
@@ -593,7 +507,7 @@ export async function patchGroup(
             cx: Math.max(1, Math.round(next.cx)),
             cy: Math.max(1, Math.round(next.cy)),
           },
-          rot: (child.transform.rot ?? 0) + Math.round((c.rotation - w.rotation) * 60000),
+          ...turned(child, box, old),
         }
         if (patchGroupChildXml(grp, child, (xml) => patchElementXfrm(child, xml))) {
           slide().structureDirty = true

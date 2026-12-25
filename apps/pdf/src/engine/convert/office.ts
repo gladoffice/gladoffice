@@ -12,10 +12,12 @@ export interface OfficeConversionOptions {
   ocrLangs?: string[];
 }
 
-interface OfficeConversion {
+export interface OfficeConversion {
   bytes: Uint8Array;
   /** Most pages are scans: they come out as page images, not editable text. */
   scanned: boolean;
+  /** One-based pages that could not be rebuilt: images in Word and PowerPoint, left out of Excel. */
+  asPictures: number[];
 }
 
 /** `bytes` must be an unencrypted PDF (see PdfDocument.saveWithoutSecurity); it is transferred. */
@@ -40,7 +42,7 @@ export function pdfToOffice(
       if (data.type === 'progress') options.onProgress?.(data.page, data.total);
       else {
         finish();
-        if (data.type === 'done') resolve({ bytes: data.bytes, scanned: data.scanned });
+        if (data.type === 'done') resolve(data);
         else reject(new Error(data.message));
       }
     };

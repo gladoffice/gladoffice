@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fontStack } from '@gladoffice/fonts/fallback'
 import type { ParagraphProps, TextElement, TextParagraph, TextRun, TextRunStyle } from '../types'
+import { isList, LIST_INDENT } from './list'
 import {
   hasOverrides,
   paragraphProps,
@@ -58,7 +59,7 @@ export function paragraphCss(p: ParagraphProps): string {
     p.spaceAfter && `padding-bottom:${p.spaceAfter}px`,
     p.marker
       ? `padding-inline-start:${p.marker.x}px`
-      : p.level && `padding-inline-start:${p.level * 1.4}em`,
+      : p.level && `padding-inline-start:${p.level * LIST_INDENT}em`,
     p.rtl && 'direction:rtl',
   ]
     .filter(Boolean)
@@ -80,6 +81,7 @@ export function runData(run: TextRunStyle): string {
 export function writeEditorDom(host: HTMLElement, el: TextElement): void {
   const doc = host.ownerDocument
   const styled = !!el.paragraphs
+  const inList = isList(el)
   const span = (run: TextRun, child: Node) => {
     if (!styled) return child
     const s = doc.createElement('span')
@@ -105,8 +107,13 @@ export function writeEditorDom(host: HTMLElement, el: TextElement): void {
         div.style.display = 'list-item'
         div.style.listStyleType = list === 'number' ? 'decimal' : 'disc'
         div.style.listStylePosition = 'outside'
-        // Outside markers move with the paragraph's indent.
-        div.style.marginInlineStart = div.style.paddingInlineStart
+      }
+      if (inList) {
+        // the text starts where it does on the slide, on the side of its direction; a margin,
+        // as an outside marker hangs before it
+        div.style.marginInlineStart = p.marker
+          ? `${p.marker.indent}px`
+          : `${round2((1 + (p.level ?? 0)) * LIST_INDENT)}em`
         div.style.paddingInlineStart = ''
       }
       const runs = p.runs.filter((r) => r.text.length > 0)

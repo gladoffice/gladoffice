@@ -21,5 +21,8 @@
   "72af47df099bdc71": "新增音轨保留的乐器音色（`instrument.engine`、`instrument.voice`）、乐曲的歌词版本（`lyrics`及`lyric[id]`标记），以及`meta`中的公共元数据（见[README.md](README.md)的“公共元数据”：`description`、`keywords`、`authors`、`license`、`licenseText`、`source`、`language`）和音乐专用的`transcription`（作品转录记录），详见[gladmusic.md](gladmusic.md)。移除了`meta.composer`及`meta.source`对象。若乐曲既不保留音色也没有歌词，写入时省略`minor`。",
   "7de4e8dc3e33290a": "## glad-svg（SVG编辑器的模型）",
   "8511fd5d1575f985": "首个发布版本（Alpha）：项目模型位于`<metadata><gladoffice:svg>`中，布局便于使用git管理。模型的`info`保存公共元数据（见[README.md](README.md)的“公共元数据”），标记中另以Dublin Core RDF保存这些信息。详见[docs/spec/svg-editor.md](../spec/svg-editor.md)的“文件格式”。",
-  "fdf5a10b1500925f": "组的可选字段`map`（2026-12-11，兼容）保存地图规格，地图各部分位于组内（docs/spec/map-element.md）；不支持该字段的读取器会保留组及其各部分。这类组内的形状路径最长可达500,000个字符（其他位置为20,000个）。"
+  "fdf5a10b1500925f": "组的可选字段`map`（2026-12-11，兼容）保存地图规格，地图各部分位于组内（docs/spec/map-element.md）；不支持该字段的读取器会保留组及其各部分。这类组内的形状路径最长可达500,000个字符（其他位置为20,000个）。",
+  "128577063fa6dc13": "组的可选字段`map`（2026-12-11，兼容变更）：组内各部分所构成地图的规格（docs/spec/map-element.md）；不支持它的读取程序会保留组及其各部分。无论是否位于这类组内，形状路径的长度最多为500,000个字符（此前为20,000）。地图路线的`delay`最多10,000 ms，镜头停靠点的`at`和`duration`最多20,000，其`easing`不可为`on-twos`或`on-threes`（2026-12-16，文档检查的步骤限制；读取程序会丢弃超出限制的字段）。\n链接的`show`可以是`last-viewed`或`end`（2026-12-24，兼容变更），文字片段的`href`可以是`show:last-viewed`或`show:end`：分别对应PowerPoint的“最近查看的幻灯片”和“结束放映”；不支持它们的读取程序会丢弃该链接。",
+  "4e0204fbf5cc7b8a": "字体系列名称（2026-12-24，兼容变更）可以包含除控制字符和`\" \\ , : ; { } < >`以外的任何字符；此前只能包含字母、数字、空格、`_`、`.`和`-`。不支持此变更的读取程序仍能打开文件，但会用Inter绘制这类文字。",
+  "3f1a8f130c9cb717": "首个发布版本（Alpha）：项目模型位于`<metadata><gladoffice:svg>`中，布局便于使用git管理。模型的`info`保存公共元数据（见[README.md](README.md)的“公共元数据”），标记中另以Dublin Core RDF保存这些信息。详见[docs/spec/svg-editor.md](../spec/svg-editor.md)的“文件格式”。次版本1新增图库`shape`图层，次版本2（2026-12-24）新增图层的`origin`（见该文档中的Source coordinates一节）。"
 }

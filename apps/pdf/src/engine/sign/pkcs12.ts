@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Digital IDs: PKCS#12 loading and self-signed creation (node-forge). */
 import forge from 'node-forge';
+import type { Certificate } from 'pkijs';
 import { PdfError } from '../errors';
 
-export interface DigitalId {
+export interface RsaDigitalId {
   privateKey: forge.pki.rsa.PrivateKey;
   certificate: forge.pki.Certificate;
   /** Issuer chain (excluding the signer certificate). */
@@ -16,6 +17,16 @@ export interface DigitalId {
   serialNumber: string;
   selfSigned: boolean;
 }
+
+/** An ID with an elliptic curve key (ec.ts); `hash` is the digest that goes with its curve. */
+export interface EcDigitalId extends Pick<RsaDigitalId, 'subject' | 'selfSigned'> {
+  ecKey: CryptoKey;
+  hash: string;
+  /** The signer certificate, then its issuer chain. */
+  certificates: Certificate[];
+}
+
+export type DigitalId = RsaDigitalId | EcDigitalId;
 
 function attr(
   cert: forge.pki.Certificate,
@@ -70,7 +81,7 @@ export function fromBinary(s: string): Uint8Array {
 }
 
 /** Load a .p12/.pfx file. */
-export function loadPkcs12(bytes: Uint8Array, password: string): DigitalId {
+export async function loadPkcs12(bytes: Uint8Array, password: string): Promise<DigitalId> {
   let p12: forge.pkcs12.Pkcs12Pfx;
   try {
     const asn1 = forge.asn1.fromDer(toBinary(bytes));
@@ -96,13 +107,22 @@ export function loadPkcs12(bytes: Uint8Array, password: string): DigitalId {
     .map((b) => b.cert)
     .filter((c): c is forge.pki.Certificate => !!c)
     .map(decodeNames);
-  if (!keys.length) throw new PdfError('INVALID_FILE', 'The digital ID contains no private key');
+  if (!keyBags.length) throw new PdfError('INVALID_FILE', 'The digital ID contains no private key');
   for (const key of keys) {
     const signer = certs.find((c) => {
       const pub = c.publicKey as forge.pki.rsa.PublicKey;
       return !!pub.n && pub.n.equals(key.n) && pub.e.equals(key.e);
     });
     if (signer) return describe(key, signer, issuerChain(signer, certs));
+  }
+  // forge leaves the ASN.1 of a key or certificate that is not RSA in its bag
+  const otherKeys = keyBags.flatMap((b) => (b.key ? [] : [b.asn1]));
+  if (otherKeys.length) {
+    const ders = certBags.map((b) => {
+      const cert = b.cert ? forge.pki.certificateToAsn1(b.cert) : b.asn1;
+      return fromBinary(forge.asn1.toDer(cert).getBytes());
+    });
+    return (await import('./ec')).loadEcId(otherKeys, ders);
   }
   throw new PdfError('INVALID_FILE', 'The digital ID has no certificate for its private key');
 }
@@ -132,7 +152,7 @@ function describe(
   key: forge.pki.rsa.PrivateKey,
   cert: forge.pki.Certificate,
   chain: forge.pki.Certificate[],
-): DigitalId {
+): RsaDigitalId {
   return {
     privateKey: key,
     certificate: cert,
@@ -190,7 +210,7 @@ async function generateKeyPair(bits: number): Promise<forge.pki.rsa.KeyPair> {
 /** Create a self-signed digital ID and return it together with its .p12 bytes. */
 export async function createSelfSignedId(
   opts: SelfSignedOptions,
-): Promise<{ id: DigitalId; p12: Uint8Array }> {
+): Promise<{ id: RsaDigitalId; p12: Uint8Array }> {
   const keys = await generateKeyPair(opts.bits ?? 2048);
   const cert = forge.pki.createCertificate();
   cert.publicKey = keys.publicKey;
@@ -224,9 +244,4 @@ export async function createSelfSignedId(
   });
   const der = forge.asn1.toDer(p12Asn1).getBytes();
   return { id: describe(keys.privateKey, cert, []), p12: fromBinary(der) };
-}
-
-/** PEM of the certificate (for display / export). */
-export function certificatePem(id: DigitalId): string {
-  return forge.pki.certificateToPem(id.certificate);
 }

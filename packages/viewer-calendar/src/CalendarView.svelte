@@ -14,10 +14,16 @@
    * The events of an ics file (docs/spec/viewers.md, Calendar and contacts): a list by date
    * and a month view; choosing an event shows its details beside them.
    */
-  let { events, lang, strings }: { events: CalEvent[]; lang: string; strings: Strings } = $props()
+  let {
+    events,
+    todos,
+    lang,
+    strings,
+  }: { events: CalEvent[]; todos: number; lang: string; strings: Strings } = $props()
 
   const DAY = 86_400_000
-  const t = (key: keyof Strings) => text(strings, uiLang(lang), key)
+  const t = (key: keyof Strings, params?: { count: number }) =>
+    text(strings, uiLang(lang), key, params)
 
   let mode = $state<'list' | 'month'>('list')
   // raw: a proxied occurrence would never be `===` the event it was chosen from
@@ -131,6 +137,9 @@
   </div>
   <div class="vc-body">
     <div class="vc-main">
+      {#if todos}
+        <p class="vc-empty">{t('todosLeftOut', { count: todos })}</p>
+      {/if}
       {#if mode === 'list'}
         {#if !events.length}
           <p class="vc-empty">{t('noEvents')}</p>

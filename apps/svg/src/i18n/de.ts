@@ -320,8 +320,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Beschneidungspfade, Masken, Filter und anderes beibehaltenes SVG-Markup werden nicht ins PDF übernommen.',
-  'export.pdf.textFont':
-    'Text in {fonts} wird in Helvetica gezeichnet; Zeichen, die dort fehlen, werden weggelassen.',
+  'export.pdf.textFont': 'Text in {fonts} wird in Helvetica gezeichnet.',
+  'export.pdf.leftOut': 'Zeichen, die in Helvetica fehlen, werden weggelassen: {characters}',
   'export.pdf.pictures':
     'Bilder in anderen Formaten als PNG und JPEG werden nicht ins PDF übernommen.',
   'export.pdf.stopOpacity':
@@ -560,6 +560,8 @@ export default {
     'Teile des Stylesheets, die von außerhalb der Datei geladen werden, etwa eine verknüpfte Schriftart, wurden entfernt.',
   'io.svg.scriptStripped':
     'Skripte und Ereignis-Handler wurden aus dem importierten Markup entfernt.',
+  'io.svg.outsideStripped':
+    'Teile der Zeichnung, die von außerhalb der Datei geladen werden, etwa ein in einem Stil angegebenes Bild, wurden entfernt.',
   'io.svg.nestedTooDeep':
     'Diese Zeichnung kann nicht geöffnet werden: Ihre Gruppen sind tiefer als {levels} Ebenen verschachtelt. Heben Sie in der App, in der sie erstellt wurde, einige Gruppierungen auf.',
   'io.svg.linkedPictures':

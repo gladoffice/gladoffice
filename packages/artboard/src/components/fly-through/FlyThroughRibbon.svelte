@@ -59,7 +59,7 @@
       const gap = Math.round(
         Math.min(max, Math.max(min, startGap + (ev.clientX - startX) / layout.perUnit)),
       )
-      editor.mapDocument((d) => setFlyThroughStop(d, stop.id, { gap }, target), { transient: true })
+      editor.mapDocument((d) => setFlyThroughStop(d, stop.id, { gap }, target))
     }
     const up = () => {
       node.removeEventListener('pointermove', move)

@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Objects hidden in PowerPoint's Selection pane (docs/spec/pptx-mapping.md, Hidden objects).
 import type { CanvasElement } from '@gladoffice/artboard/model'
-import { materializeSlide, savePptx, type OpenedPptx, type Slide } from '@gladoffice/pptx-engine'
+import {
+  materializeSlide,
+  parseMasterPart,
+  patchSlideXml,
+  savePptx,
+  type OpenedPptx,
+  type Slide,
+} from '@gladoffice/pptx-engine'
 import type { PptxSource } from './import'
+import { masterOfOwnIds } from './shape-ids'
 
 /** The engine reads a shape with `hidden` as bytes alone. While a slide is read or written its
  * shapes have the attribute under this name, so that a hidden shape is a shape like any other;
@@ -13,6 +21,7 @@ const MARK = 'gladHidden'
 const TAG =
   /<p:oleObj\b[^>]*\/>|<p:oleObj\b[\s\S]*?<\/p:oleObj>|<(?:p|p14):cNvPr(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*\/?>/g
 const idOf = (tag: string) => Number(/\sid\s*=\s*["'](\d+)["']/.exec(tag)?.[1] ?? NaN)
+const marked = (tag: string) => tag.replace(/(?<=\s)hidden(?=\s*=)/, () => MARK)
 const isHidden = (tag: string) => /\sgladHidden\s*=\s*["'](?:1|true)["']/.test(tag)
 
 /** Rewrites the `cNvPr` tags of `slide`; true when one changed. */
@@ -32,8 +41,20 @@ function eachTag(slide: Slide, change: (tag: string) => string): boolean {
 /** Slide `index` with its hidden shapes read like the others. */
 export function slideWithHidden(opened: OpenedPptx, index: number): Slide {
   const slide = opened.deck.slides[index]!
-  const marked = eachTag(slide, (tag) => tag.replace(/(?<=\s)hidden(?=\s*=)/, () => MARK))
-  return (marked && materializeSlide(opened, index)) || slide
+  return (eachTag(slide, marked) && materializeSlide(opened, index)) || slide
+}
+
+/** A master or layout with its hidden shapes read like the others; the part keeps its bytes. */
+export function masterWithHidden(archive: OpenedPptx['archive'], path: string): Slide | null {
+  const part = masterOfOwnIds(archive, path)
+  if (!part || !eachTag(part, marked)) return part
+  const bytes = archive.entries.get(path)!
+  archive.entries.set(path, new TextEncoder().encode(patchSlideXml(part)))
+  try {
+    return parseMasterPart(archive, path)
+  } finally {
+    archive.entries.set(path, bytes)
+  }
 }
 
 /** The ids of the shapes of a `slideWithHidden` that are hidden, in groups too. */
@@ -93,10 +114,12 @@ export function hideInPlace(
   return done
 }
 
+/** Gives the hidden shapes of a slide or master part PowerPoint's name for it again. */
+export const unmark = (slide: Slide): boolean =>
+  eachTag(slide, (tag) => tag.replace(/(\s)gladHidden(\s*=)/, '$1hidden$2'))
+
 /** The package's bytes, its hidden shapes as PowerPoint names them. */
 export function packPptx(opened: OpenedPptx): Promise<Uint8Array> {
-  for (const slide of opened.deck.slides)
-    if (eachTag(slide, (tag) => tag.replace(/(\s)gladHidden(\s*=)/, '$1hidden$2')))
-      slide.structureDirty = true
+  for (const slide of opened.deck.slides) if (unmark(slide)) slide.structureDirty = true
   return savePptx(opened)
 }

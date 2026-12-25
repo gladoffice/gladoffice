@@ -14,7 +14,6 @@ import { createDocument } from '../../utils/factory'
 
 /** Options of a document change (the editor store's `UpdateOpts`). */
 interface CanvasUpdateOpts {
-  transient?: boolean
   noHistory?: boolean
 }
 

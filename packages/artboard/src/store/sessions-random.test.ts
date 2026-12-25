@@ -54,7 +54,7 @@ function play(seed: number) {
   const has = (id: string) => !!findElement(editor.page, id)
   const anyPage = () => random(editor.doc.pages.length)
   let count = 0
-  const move = () => editor.updateElements([boxId()], { x: ++count }, { transient: true })
+  const move = () => editor.updateElements([boxId()], { x: ++count })
   /** `edit` is a step of its own beside whatever is open */
   const beside = (edit: () => void) => {
     const before = now()
@@ -120,16 +120,14 @@ function play(seed: number) {
       if (open?.kind === 'drag' || !has(textId())) return
       const drag = () => {
         editor.beginGesture()
-        for (let k = 0; k < 3; k++)
-          styleText([textId()], { letterSpacing: ++count % 50 }, { transient: true })
+        for (let k = 0; k < 3; k++) styleText([textId()], { letterSpacing: ++count % 50 })
         editor.endGesture()
       }
       if (open) inText(drag, false)
       else beside(drag)
     },
     swatch: () => {
-      if (open?.kind !== 'drag')
-        beside(() => editor.setPageBackground(`#${100 + random(800)}`, { transient: true }))
+      if (open?.kind !== 'drag') beside(() => editor.setPageBackground(`#${100 + random(800)}`))
     },
     moveBeside() {
       if (open?.kind === 'drag') return

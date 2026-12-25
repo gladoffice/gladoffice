@@ -18,7 +18,7 @@
 
   // cropping in the editor uses the cover-fit crop: a PowerPoint stretch crop goes
   const setCrop = (patch: Partial<ImageElement>) =>
-    editor.updateElements([el!.id], { ...patch, stretch: undefined }, { transient: true })
+    editor.updateElements([el!.id], { ...patch, stretch: undefined })
 
   const beginPanCrop = (e: PointerEvent) => {
     if (!el || !crop) return

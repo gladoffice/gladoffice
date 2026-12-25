@@ -48,9 +48,7 @@ describe('the canvas map', () => {
     expect(base).toEqual({ x: 960, y: 1890, rotation: 0, scale: 1 })
     editor.beginGesture()
     for (const g of [{ dx: 10 }, { dx: 100, dy: -50, turn: 200, scale: 1.5 }])
-      editor.mapDocument((d) => applyGesture(editableCanvas(d, target)!, { board: 'b' }, base, g), {
-        transient: true,
-      })
+      editor.mapDocument((d) => applyGesture(editableCanvas(d, target)!, { board: 'b' }, base, g))
     editor.endGesture()
     expect(editableCanvas(editor.documentNow, target)!.boards).toEqual({
       b: { x: 1060, y: 1840, rotation: -160, scale: 1.5 },

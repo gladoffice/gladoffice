@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Saving a .pptx off the main thread (docs/spec/pptx-mapping.md, Saving onto the original).
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
 import { exportPptx, importPptx } from '@gladoffice/pptx-artboard'
 import { registerArtboardCapabilities } from '../host/capabilities'
-import { createDocument, createImage, createPage, createShape } from '../utils/factory'
+import { editor } from '../store/editorStore.svelte'
+import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
+import { plainCopy } from '../utils/plain-copy'
 import { saveHost } from '@gladoffice/pptx-artboard/save-host'
 import { pptxSaver, type Picture, type ToSaver } from './pptxSaver'
 
@@ -39,6 +44,42 @@ async function deck() {
 }
 
 describe('pptx saver', () => {
+  it('a slide duplicated in the editor keeps its SmartArt, after Undo and Redo too', async () => {
+    const bytes = new Uint8Array(
+      readFileSync(resolve(import.meta.dirname, '../../../../fixtures/slides/06-smartart.pptx')),
+    )
+    const { doc, source } = await importPptx(bytes)
+    editor.loadDoc(doc)
+    const base = { bytes, source, snapshot: plainCopy(editor.doc) }
+    const worker = () => new LocalWorker() as unknown as Worker
+    editor.duplicatePages([0])
+    // the title goes, and the copy gets three texts of its own and another layout
+    editor.mapDocument((d) => {
+      const page = d.pages[1]!
+      page.elements = page.elements.filter((e) => e.type === 'group')
+      for (const y of [100, 200, 300]) page.elements.push(createText({ text: 'New', y }))
+      page.layout = d.layouts!.find((l) => l.id !== page.layout)!.id
+    })
+    const copy = editor.doc.pages[1]!.id
+    editor.undo()
+    editor.undo()
+    expect(editor.doc.pages.some((p) => p.id === copy)).toBe(false)
+    editor.redo()
+    editor.redo()
+    expect(editor.doc.pages[1]!.id).toBe(copy)
+    const count = ({ bytes }: { bytes: Uint8Array }) =>
+      Object.entries(unzipSync(bytes)).filter(
+        ([name, xml]) => /slides\/slide\d+\.xml$/.test(name) && /dgm:relIds/.test(strFromU8(xml)),
+      ).length
+    const before = count({ bytes })
+    for (const createWorker of [worker, () => null]) {
+      const saver = pptxSaver(base, async () => null, createWorker)
+      const saved = await saver.save(plainCopy(editor.doc))
+      expect(count(saved)).toBe(before + 1)
+      expect(saved.skipped).toBe(0)
+    }
+  })
+
   it('saves in the worker and falls back to the page when it fails', async () => {
     // in the worker: pictures are asked of the page
     const { opened, base } = await deck()

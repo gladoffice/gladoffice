@@ -220,9 +220,13 @@ export default {
     'Nie udało się załadować czcionki potrzebnej do tego tekstu. Zmiana nie została zastosowana. Połącz się z internetem i spróbuj ponownie.',
   'dialogs.error.fontCoverage':
     'Czcionka nie zawiera wszystkich tych znaków. Zmiana nie została zastosowana.',
+  'dialogs.error.fontLettersLeftOut':
+    'Nie udało się wczytać żadnej czcionki dla tych znaków, więc zostały pominięte: {characters}',
   'dialogs.error.title': 'Coś poszło nie tak',
   'dialogs.error.invalidFile': 'Plik „{name}” nie jest prawidłowym plikiem PDF.',
   'dialogs.error.unsupportedSecurity': 'Plik „{name}” używa nieobsługiwanego modułu zabezpieczeń.',
+  'dialogs.error.unsupportedKey':
+    'Ten identyfikator cyfrowy używa nieobsługiwanego klucza. Użyj identyfikatora z kluczem RSA.',
   'dialogs.error.outOfMemory':
     'Plik „{name}” jest zbyt duży, aby go otworzyć przy dostępnej pamięci. Zamknij inne karty i spróbuj ponownie.',
   'dialogs.error.tooLarge':
@@ -795,6 +799,9 @@ export default {
   'convert.pageProgress': 'Strona {page} z {total}',
   'convert.scannedNotice':
     'Większość stron to zeskanowane obrazy, więc w nowym pliku pozostaną obrazami. Najpierw uruchom OCR, aby uzyskać edytowalny tekst.',
+  'convert.pagesAsImages': 'Przekonwertowano na obrazy, nie na edytowalny tekst: strona {pages}',
+  'convert.pagesLeftOut':
+    'Nie przekonwertowano na komórki: strona {pages}. Jeśli strona jest skanem, najpierw uruchom OCR.',
   'convert.noImages': 'Nie znaleziono obrazów',
   'imageTools.crop': 'Przytnij obraz',
   'imageTools.cutout': 'Usuń tło',

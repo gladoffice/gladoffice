@@ -6,9 +6,7 @@
  * matching delete op in one batch.
  */
 import { z } from 'zod'
-import { exportMusicXml } from './interchange/musicxml'
-import { importScore } from './interchange/musicxml-import'
-import { readXml } from './interchange/musicxml-xml'
+import { exportScore } from './interchange/musicxml-export'
 import {
   barEvents,
   validDuration,
@@ -377,20 +375,5 @@ export function clipToMusicXml(
   clip: MusicClip,
   context: Parameters<typeof clipScore>[1] = {},
 ): string {
-  return exportMusicXml(clipScore(clip, context)).text
-}
-
-/**
- * MusicXML from another application's clipboard as a bars clip: every part and staff a
- * clip track, every measure a bar, chord symbols kept.
- */
-export function clipFromMusicXml(text: string): BarsClip {
-  const { doc } = importScore(readXml(text), { defaultMix: false })
-  const copied = copySelection(doc, {
-    kind: 'bars',
-    section: doc.sections[0]!.id,
-    bar: 1,
-    toBar: doc.sections[0]!.bars.length,
-  })
-  return copied as BarsClip
+  return exportScore(clipScore(clip, context)).text
 }

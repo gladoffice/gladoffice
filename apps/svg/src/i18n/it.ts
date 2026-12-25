@@ -318,8 +318,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'I tracciati di ritaglio, le maschere, i filtri e il resto del markup SVG conservato non sono inclusi nel PDF.',
-  'export.pdf.textFont':
-    'Il testo in {fonts} viene disegnato in Helvetica; i caratteri che non contiene vengono omessi.',
+  'export.pdf.textFont': 'Il testo in {fonts} viene disegnato in Helvetica.',
+  'export.pdf.leftOut': 'I caratteri che Helvetica non contiene vengono omessi: {characters}',
   'export.pdf.pictures': 'Le immagini diverse da PNG e JPEG non sono incluse nel PDF.',
   'export.pdf.stopOpacity':
     'La trasparenza dei punti colore della sfumatura viene disegnata opaca nel PDF.',
@@ -557,6 +557,8 @@ export default {
   'io.svg.cssStripped':
     'Sono state rimosse le parti del foglio di stile caricate dall’esterno del file, come un font collegato.',
   'io.svg.scriptStripped': 'Script e gestori di eventi sono stati rimossi dal markup importato.',
+  'io.svg.outsideStripped':
+    'Sono state rimosse le parti del disegno caricate dall’esterno del file, come un’immagine indicata in uno stile.',
   'io.svg.nestedTooDeep':
     'Impossibile aprire questo disegno: i gruppi sono annidati su più di {levels} livelli. Separane alcuni nell’app con cui è stato creato.',
   'io.svg.linkedPictures':

@@ -41,7 +41,7 @@ const snapshots = new WeakMap<PdfDocument, CanonicalPdf>();
 export function fieldSnapshot(doc: PdfDocument): CanonicalPdf {
   let pdf = snapshots.get(doc);
   if (!pdf) {
-    pdf = readCanonicalPdf(doc.save());
+    pdf = readCanonicalPdf(doc.save({ open: true }));
     snapshots.set(doc, pdf);
   }
   return pdf;

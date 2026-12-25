@@ -319,8 +319,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Les tracés d’écrêtage, les masques, les filtres et le reste du balisage SVG conservé sont omis du PDF.',
-  'export.pdf.textFont':
-    'Le texte en {fonts} est dessiné en Helvetica ; les caractères qu’elle ne contient pas sont omis.',
+  'export.pdf.textFont': 'Le texte en {fonts} est dessiné en Helvetica.',
+  'export.pdf.leftOut': 'Les caractères absents d’Helvetica sont omis : {characters}',
   'export.pdf.pictures': 'Les images autres que PNG et JPEG sont omises du PDF.',
   'export.pdf.stopOpacity':
     'La transparence des points du dégradé est dessinée opaque dans le PDF.',
@@ -563,6 +563,8 @@ export default {
     'Les parties de la feuille de style chargées depuis l’extérieur du fichier, comme une police liée, ont été supprimées.',
   'io.svg.scriptStripped':
     'Les scripts et les gestionnaires d’événements ont été supprimés du balisage importé.',
+  'io.svg.outsideStripped':
+    'Les parties du dessin chargées depuis l’extérieur du fichier, comme une image désignée dans un style, ont été supprimées.',
   'io.svg.nestedTooDeep':
     'Impossible d’ouvrir ce dessin : ses groupes sont imbriqués sur plus de {levels} niveaux. Dissociez-en certains dans l’application qui a servi à le créer.',
   'io.svg.linkedPictures':

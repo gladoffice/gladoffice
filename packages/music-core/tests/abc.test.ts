@@ -443,7 +443,7 @@ describe('music ABC import', () => {
       { pitch: 72, dur: { base: 4 }, voice: 2 },
     ])
     // the drum voice came after P:B: its bars are in part B
-    expect(track(doc, 1, 'D1', 1)).toEqual([{ pitch: 46, dur: { base: 1 } }])
+    expect(track(doc, 1, 'D1', 1)).toEqual([{ pitch: 46, spelled: ['Bb2'], dur: { base: 1 } }])
     expect(bars(doc, 1)[0]!.key).toBe('D major')
     expect(whats(report)).toContain('underfull voice padded with rests')
   })

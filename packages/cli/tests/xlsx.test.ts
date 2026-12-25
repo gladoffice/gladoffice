@@ -149,13 +149,47 @@ describe('gladoffice create --type xlsx / sheet', () => {
       expect(read.json().detail.formulas.C9).toMatch(/^=/)
       // the formula without a cached value is left empty, and the read says why
       expect(read.json().detail.not_evaluated).toMatchObject({ cells: 1 })
+      const codes = (r: { warnings?: { code: string }[] }) => r.warnings?.map((w) => w.code)
+      expect(codes(read.json())).toEqual(['formula_not_evaluated'])
       const csv = join(dir, 'book.csv')
       const converted = await run(['convert', out, '--to', 'csv', '--out', csv, '--json'])
       expect(converted.code, converted.stdout).toBe(0)
       expect(readFileSync(csv, 'utf8')).toContain('2,two')
       expect(converted.json().detail.not_evaluated).toMatchObject({ cells: 1 })
+      expect(codes(converted.json())).toEqual(['formula_not_evaluated'])
     },
   )
+
+  it.each([
+    [
+      'columns hidden without a width',
+      (sheet: string) =>
+        sheet.replace('<sheetData>', '<cols><col min="2" max="2" hidden="1"/></cols><sheetData>'),
+    ],
+    [
+      'rows and cells without their address',
+      (sheet: string) => sheet.replace(/<(row|c) r="[A-Z]*\d+"/g, '\n<$1'),
+    ],
+  ])('the formulas of a workbook with %s are evaluated', async (_kind, patch) => {
+    const dir = tempDir()
+    const table = join(dir, 't.json')
+    const rows = [
+      ['item', 'qty', 'price', 'total'],
+      ['A', 10, 3, '=B2*C2'],
+    ]
+    writeFileSync(table, JSON.stringify(rows))
+    const out = join(dir, 'book.xlsx')
+    expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', out])).code).toBe(0)
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const sheet = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
+    const patched = patch(sheet)
+    expect(patched).not.toBe(sheet)
+    zip.file('xl/worksheets/sheet1.xml', patched)
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+    const read = await run(['sheet', 'read', out, '--json'])
+    expect(read.json().detail.rows, read.stdout).toEqual([rows[0], ['A', 10, 3, 30]])
+    expect(read.json().warnings ?? []).toEqual([])
+  })
 
   // a workbook with an array formula gets no recomputed result (spreadsheet.md): it reads and
   // converts with the values it stores, a formula without one left empty
@@ -269,6 +303,53 @@ describe('gladoffice create --type xlsx / sheet', () => {
       serial: 45292.5,
       format: 'yyyy-mm-dd hh:mm:ss',
     })
+  })
+
+  it('gives the day numbers Excel shows for early 1900 and none before', () => {
+    const serial = (date: string) => isoDateSerial(date)?.serial
+    expect(serial('1900-01-01')).toBe(1)
+    expect(serial('1900-02-28 12:00')).toBe(59.5)
+    // 60 is 29 February 1900, a day only Excel knows
+    expect(serial('1900-03-01')).toBe(61)
+    expect(serial('1899-12-31')).toBeUndefined()
+  })
+
+  it('create --type xlsx writes a { "date" } cell as a date and refuses any other object', async () => {
+    const dir = tempDir()
+    const table = join(dir, 't.json')
+    const out = join(dir, 't.xlsx')
+    const create = async (cell: unknown) => {
+      writeFileSync(
+        table,
+        JSON.stringify({
+          sheets: [
+            {
+              name: 'Log',
+              rows: [
+                ['day', 'as text'],
+                [cell, '2026-01-15'],
+              ],
+            },
+          ],
+        }),
+      )
+      return run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--force', '--json'])
+    }
+    expect((await create({ date: '2026-01-15' })).code).toBe(0)
+    const sheet = await part(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet).toMatch(/<c r="A2" s="\d+"><v>46037<\/v><\/c>/)
+    expect(sheet).toMatch(/<c r="B2"[^>]* t="(?:s|inlineStr)"/)
+    expect(await part(out, 'xl/styles.xml')).toContain('yyyy-mm-dd')
+    for (const bad of [{ date: '15/01/2026' }, { date: '2026-02-30' }, { value: 1 }, [1]]) {
+      const refused = (await create(bad)).json()
+      expect(refused.code, JSON.stringify(bad)).toBe('invalid_argument')
+      expect(refused.message).toContain('Log!A2')
+      expect(refused.message).toContain('{ "date": "2026-01-15" }')
+    }
+    const early = (await create({ date: '1865-04-14' })).json()
+    expect(early.code).toBe('invalid_argument')
+    expect(early.message).toContain('from 1900-01-01 on; write an earlier one as text')
+    expect((await run(['guide', 'sheets'])).stdout).toContain('2026-01-15 is 46037')
   })
 
   it('sheet apply writes values, formulas and styles into an existing workbook', async () => {
@@ -731,6 +812,37 @@ describe('sheet guard rails', () => {
       'b',
       'gamma',
     ])
+  })
+
+  it('a replace that finds nothing warns, and the batch goes on', async () => {
+    const dir = tempDir()
+    const xlsx = await book(dir, [['name'], ['c']])
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'noSuchOp' },
+        { op: 'findReplace', range: 'A1:A2', find: 'zebra', replace: 'x' },
+        { op: 'findReplace', range: 'A1:A2', find: 'name', replace: 'title' },
+      ]),
+    )
+    const r = await run(['sheet', 'apply', xlsx, '--ops', ops, '--mode', 'best-effort', '--json'])
+    expect(r.json().detail.batch).toMatchObject({ applied: 1, failed: 1, noop: 1 })
+    expect(r.json().warnings).toEqual([
+      {
+        code: 'op_no_change',
+        message: expect.stringMatching(
+          /^op 1 \(findReplace\): 0 replaced: no text in A1:A2 holds "zebra"/,
+        ),
+      },
+    ])
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'findReplace', range: 'A1:A2', find: 'zebra', replace: 'x' }]),
+    )
+    expect((await run(['sheet', 'apply', xlsx, '--ops', ops])).code).toBe(0)
+    const read = await run(['sheet', 'read', xlsx, '--json'])
+    expect(read.stdout).toContain('title')
   })
 
   it('sortRange moves row-local formulas with their rows and refuses cross-row ones', async () => {

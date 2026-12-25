@@ -219,10 +219,14 @@ export default {
     'इस टेक्स्ट के लिए ज़रूरी फ़ॉन्ट लोड नहीं हो सका। बदलाव लागू नहीं हुआ। इंटरनेट से जुड़कर फिर कोशिश करें।',
   'dialogs.error.fontCoverage':
     'यह फ़ॉन्ट इन सभी वर्णों को समर्थित नहीं करता. संपादन लागू नहीं किया गया.',
+  'dialogs.error.fontLettersLeftOut':
+    'इन वर्णों के लिए कोई फ़ॉन्ट लोड नहीं हो सका, इसलिए इन्हें छोड़ दिया गया: {characters}',
   'dialogs.error.title': 'कुछ गड़बड़ हो गई',
   'dialogs.error.invalidFile': '"{name}" मान्य PDF फ़ाइल नहीं है.',
   'dialogs.error.unsupportedSecurity':
     '"{name}" ऐसे सुरक्षा हैंडलर का उपयोग करती है जो समर्थित नहीं है.',
+  'dialogs.error.unsupportedKey':
+    'यह डिजिटल ID ऐसी कुंजी का उपयोग करती है जो समर्थित नहीं है. RSA कुंजी वाली ID का उपयोग करें.',
   'dialogs.error.outOfMemory':
     'उपलब्ध मेमोरी में "{name}" को खोलना संभव नहीं, यह बहुत बड़ी है. अन्य टैब बंद करें और फिर से प्रयास करें.',
   'dialogs.error.tooLarge':
@@ -787,6 +791,9 @@ export default {
   'convert.pageProgress': 'पृष्ठ {page} / {total}',
   'convert.scannedNotice':
     'अधिकांश पृष्ठ स्कैन की गई छवियाँ हैं, इसलिए वे नई फ़ाइल में भी छवियाँ ही रहेंगे. संपादन योग्य टेक्स्ट के लिए पहले OCR चलाएँ.',
+  'convert.pagesAsImages': 'संपादन योग्य टेक्स्ट में नहीं, छवियों में बदला गया: पृष्ठ {pages}',
+  'convert.pagesLeftOut':
+    'सेल में नहीं बदला गया: पृष्ठ {pages}. यदि कोई पृष्ठ स्कैन है, तो पहले OCR चलाएँ.',
   'convert.noImages': 'कोई छवि नहीं मिली',
   'imageTools.crop': 'छवि क्रॉप करें',
   'imageTools.cutout': 'पृष्ठभूमि हटाएँ',

@@ -481,6 +481,7 @@ Decided by the owner, not built yet:
 - `music surface reads schema 3 marks`
 - `music notation draws short notes, rests and double dots`
 - `music notation draws a bracketed triplet numbered 3`
+- `lyrics stand below a triplet bracket under the staff`
 - `music notation draws grace groups before the main note`
 - `music notation leaves a dangling grace to the check warning`
 - `music notation draws a chord on one stem with per-key accidentals`

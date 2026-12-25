@@ -7,10 +7,11 @@ const host = globalThis as unknown as {
   onmessage: (event: MessageEvent<{ id: number; request: MirrorRequest }>) => void;
   postMessage(value: unknown, transfer?: Transferable[]): void;
 };
-const mirror = createMirror();
+// no request's id: tells the client that this script runs, and goes on
+const goesOn = () => host.postMessage({ id: 0 });
+const mirror = createMirror(goesOn);
 let queue: Promise<void> = Promise.resolve();
-// no request's id: tells the client that this script runs
-host.postMessage({ id: 0 });
+goesOn();
 host.onmessage = ({ data: { id, request } }) => {
   // one request at a time: an open's await must not let a render reach the old document
   queue = queue.then(async () => {

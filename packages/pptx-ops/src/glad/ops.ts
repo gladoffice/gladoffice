@@ -18,6 +18,7 @@ import {
   type OpDef,
   type OpRecord,
   register,
+  resolveElement,
   resolveSlide,
 } from '../ops/registry'
 import { resolveChart } from '../ops/table-ops'
@@ -183,11 +184,27 @@ function setSpeed(slide: Slide, ms: number): void {
   )
 }
 
+/** findReplace's `elementId` as every op names an element, on the slide it needs */
+const inElement = (op: Op): Op => {
+  if (op.slideIndex == null)
+    throw new GuidedError('op "findReplace": "elementId" needs "slideIndex", the slide it is on.')
+  return { ...op, target: { slide: op.slideIndex as number, el: op.elementId as string } }
+}
+
 extend('findReplace', (theirs) => ({
+  validate(op, ctx) {
+    theirs.validate(op, ctx)
+    if (op.elementId == null) return
+    refuseRepeatedIds(inElement(op), ctx)
+    resolveElement(ctx, inElement(op))
+  },
   apply(op, ctx) {
     let record: OpRecord
     try {
-      record = theirs.apply(op, ctx)
+      // the engine compares its own ids, which no reading gives
+      const named =
+        op.elementId == null ? op : { ...op, elementId: resolveElement(ctx, inElement(op)).el.id }
+      record = { ...theirs.apply(named, ctx), op }
     } catch (error) {
       const elsewhere = remainingMatches(ctx, op)
       if (!elsewhere.length) throw error

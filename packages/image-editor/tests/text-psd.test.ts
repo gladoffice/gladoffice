@@ -6,8 +6,10 @@ import { describe, expect, it } from 'vitest'
 import type { LayerData } from '../src/codec'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { familyOf, textFromPsd, textsFromXmp } from '../src/formats/psd-text'
+import type { Layer } from '../src/pixels'
 import type { Affine } from '../src/text/affine'
 import type { TextSource } from '../src/text/commit'
+import { psdOnly } from '../src/text/psd-only'
 import { runsOf, type RunStyle } from '../src/text/runs'
 import { solid } from './harness'
 
@@ -20,7 +22,99 @@ const A: RunStyle = {
   color: '#112233',
 }
 
+/** what a text would lose drawn here, by the type layer it was opened from */
+const own = (text: object) =>
+  psdOnly({ text: {}, psdKept: { text: { text: 'Hi', ...text } } } as unknown as Layer)
+
 describe('PSD type layers', () => {
+  it("a text is the editor's own only where it holds every setting and its value, known or not", () => {
+    const plain = [
+      {},
+      { style: { font: { name: 'Arial-BoldItalicMT' }, fontSize: 3, fauxBold: true } },
+      { style: { fillColor: { r: 1, g: 2, b: 3 }, leading: 5, autoLeading: true, tracking: 0 } },
+      { style: { strokeFlag: true, strokeColor: { r: 1, g: 2, b: 3 }, outlineWidth: 4 } },
+      { warp: { style: 'arc', value: 20 }, antiAlias: 'crisp', superscriptSize: 0.5 },
+      { paragraphStyle: { justification: 'left', firstLineIndent: 0, spaceAfter: 0 } },
+    ]
+    expect(plain.map(own)).toEqual(plain.map(() => false))
+    const styles = [
+      { fontBaseline: 1 },
+      { fontBaseline: 2 },
+      { kerning: 40 },
+      { autoKerning: false },
+      { tracking: 20 },
+      { baselineShift: 2 },
+      { horizontalScale: 0.8 },
+      { autoLeading: false, leading: 30 },
+      { fontCaps: 2 },
+      { font: { name: 'HelveticaNeue-Light' } },
+      { fillColor: { c: 1, m: 2, y: 3, k: 4 } },
+      { inventedLater: 1 },
+    ]
+    const paragraphs = [
+      { justification: 'center' },
+      { firstLineIndent: 8 },
+      { startIndent: 8 },
+      { spaceBefore: 4 },
+      { spaceAfter: 4 },
+      { inventedLater: 1 },
+    ]
+    const foreign = [
+      ...styles.flatMap((style) => [{ style }, { styleRuns: [{ length: 2, style }] }]),
+      ...paragraphs.flatMap((style) => [
+        { paragraphStyle: style },
+        { paragraphStyleRuns: [{ length: 2, style }] },
+      ]),
+      { styleRuns: [{ length: 1, style: { strokeFlag: true } }] },
+      { warp: { style: 'custom' } },
+      { textPath: { data: { type: 2 } } },
+      { antiAlias: 'none' },
+      { inventedLater: 1 },
+    ]
+    expect(foreign.filter((text) => !own(text))).toEqual([])
+  })
+
+  it("a plain text of Photoshop's is the editor's own", () => {
+    // as ag-psd reads one typed in Photoshop: a frame for a text on no path, a language, and
+    // the hyphenation the user's paragraph panel had
+    const style = {
+      ...{ font: { name: 'ArialMT', script: 0, type: 1, synthetic: 0 }, fontSize: 48 },
+      ...{ autoLeading: true, leading: 6, autoKerning: true, kerning: 0, dLigatures: false },
+      ...{ baselineDirection: 1, language: 14, fillFirst: false, yUnderline: 0 },
+      ...{ styleRunAlignment: 3, fillColor: { r: 185.99955, g: 89.71665, b: 89.71665 } },
+    }
+    const typed = {
+      ...{ transform: [1, 0, 0, 1, 52, 73], left: 0, top: 0, right: 0, bottom: 0, index: 0 },
+      ...{ gridding: 'none', antiAlias: 'sharp', orientation: 'horizontal' },
+      warp: { style: 'none', value: 0, perspective: 0, perspectiveOther: 0, rotate: 'horizontal' },
+      ...{ useFractionalGlyphWidths: true, superscriptSize: 0.583, superscriptPosition: 0.333 },
+      ...{ subscriptSize: 0.583, subscriptPosition: 0.333, smallCapSize: 0.7 },
+      ...{ shapeType: 'point', pointBase: [0, 0] },
+      paragraphStyle: {
+        ...{ justification: 'left', firstLineIndent: 0, startIndent: 0, endIndent: 0 },
+        ...{ spaceBefore: 0, spaceAfter: 0, autoHyphenate: false, hyphenatedWordSize: 8 },
+        ...{ preHyphen: 3, postHyphen: 3, consecutiveHyphens: 2, zone: 24 },
+        ...{ wordSpacing: [0.8, 1, 1.33], letterSpacing: [0, 0, 0], glyphSpacing: [1, 1, 1] },
+        ...{ autoLeading: 1.2, leadingType: 0, hanging: false, burasagari: false },
+        ...{ kinsokuOrder: 0, everyLineComposer: false },
+      },
+      style,
+      styleRuns: [{ length: 2, style }],
+      textPath: { data: { textRange: [-1, -1], pathData: { 7: false, spacing: -1 } } },
+    }
+    expect(own(typed)).toBe(false)
+    // a text box's frame
+    expect(
+      own({ ...typed, textPath: { data: { type: 1, frameMatrix: [1, 0, 0, 1, 0, 0] } } }),
+    ).toBe(false)
+    // optical kerning shows
+    expect(own({ ...typed, style: { ...style, autoKerning: false } })).toBe(true)
+    // which way Latin letters stand shows in a vertical text only
+    const vertical = { ...typed, orientation: 'vertical', styleRuns: [] }
+    expect(own(vertical)).toBe(true)
+    expect(own({ ...vertical, style: { ...style, baselineDirection: 2 } })).toBe(false)
+  })
+
   it('PSD round trip of runs keeps the runs and the pixels', () => {
     const pixels = solid(40, 30, [0, 0, 0, 0])
     // the lettering's pixels: a block where the text was drawn
@@ -68,6 +162,9 @@ describe('PSD type layers', () => {
       strokeColor: '#00ff00',
     })
     expect(text.box).toEqual([4, 6, 30, 20])
+    // all of it is ours, as read back with every setting a type layer has
+    expect(back.layers[1]!.psdKept!.text).toHaveProperty('paragraphStyle.zone')
+    expect(psdOnly(back.layers[1] as Layer)).toBe(false)
     // the pixels as drawn
     expect([
       ...back.layers[1]!.pixels.data.subarray((10 * 40 + 10) * 4, (10 * 40 + 10) * 4 + 4),

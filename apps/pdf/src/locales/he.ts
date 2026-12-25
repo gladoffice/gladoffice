@@ -216,9 +216,13 @@ export default {
   'dialogs.error.fontDownload':
     'לא ניתן היה לטעון גופן שנדרש לטקסט הזה. העריכה לא הוחלה. יש להתחבר לאינטרנט ולנסות שוב.',
   'dialogs.error.fontCoverage': 'הגופן אינו מכסה את כל התווים הללו. העריכה לא הוחלה.',
+  'dialogs.error.fontLettersLeftOut':
+    'לא ניתן היה לטעון גופן לתווים אלה, ולכן הם הושמטו: {characters}',
   'dialogs.error.title': 'משהו השתבש',
   'dialogs.error.invalidFile': '“{name}” אינו קובץ PDF תקין.',
   'dialogs.error.unsupportedSecurity': '“{name}” משתמש במטפל אבטחה שאינו נתמך.',
+  'dialogs.error.unsupportedKey':
+    'הזהות הדיגיטלית הזו משתמשת במפתח שאינו נתמך. יש להשתמש בזהות עם מפתח RSA.',
   'dialogs.error.outOfMemory':
     '“{name}” גדול מדי לפתיחה עם הזיכרון הזמין. סגור כרטיסיות אחרות ונסה שוב.',
   'dialogs.error.tooLarge':
@@ -772,6 +776,8 @@ export default {
   'convert.pageProgress': 'עמוד {page} מתוך {total}',
   'convert.scannedNotice':
     'רוב העמודים הם תמונות סרוקות ולכן יישארו תמונות בקובץ החדש. הרץ תחילה OCR כדי לקבל טקסט הניתן לעריכה.',
+  'convert.pagesAsImages': 'הומרו לתמונות ולא לטקסט הניתן לעריכה: עמוד {pages}',
+  'convert.pagesLeftOut': 'לא הומרו לתאים: עמוד {pages}. אם עמוד הוא סריקה, יש להריץ תחילה OCR.',
   'convert.noImages': 'לא נמצאו תמונות',
   'imageTools.crop': 'חיתוך תמונה',
   'imageTools.cutout': 'הסרת רקע',

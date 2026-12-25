@@ -187,6 +187,8 @@ export default {
     'Gdy raz zezwolisz takiemu narzędziu na połączenie, odczytuje ono dane bez ponownego pytania. Obejmuje to dwie listy. Otwarte karty w GladOffice: nazwa i typ każdej z nich, czy ma niezapisane zmiany, w jakich formatach można ją zapisać i co jest w niej odtwarzane. Ostatnie pliki: nazwa, typ, rozmiar i data ostatniej zmiany każdego z nich, czy oznaczono go gwiazdką i czy jest otwarty. Listy nie zawierają niczego z zawartości plików.',
   extensionOpenCheck:
     'Program na Twoim komputerze, który wskazuje plik pełną ścieżką, może bez pytania dowiedzieć się, czy ten plik jest otwarty w GladOffice i ma niezapisane zmiany. Dzięki temu nie nadpisze Twojej pracy.',
+  extensionLimitedUse:
+    'Wykorzystywanie informacji przez GladOffice Bridge jest zgodne z zasadami Chrome Web Store dotyczącymi danych użytkownika, w tym z wymogami ograniczonego użycia (Limited Use).',
   desktopHeading: 'Aplikacje komputerowe i mobilne, wiersz poleceń',
   desktopText:
     'Aplikacje komputerowe i mobilne oraz narzędzie wiersza poleceń nie zbierają żadnych danych. W aplikacjach AI działa tak, jak opisano powyżej, z tym że żądania są wysyłane z aplikacji, a nie z przeglądarki. Klucze, które zechcesz zapamiętać, są przechowywane w bezpiecznym magazynie systemu. Mniej więcej raz dziennie aplikacja komputerowa sprawdza, czy na GitHub, gdzie publikowane są jej wydania, pojawiła się nowsza wersja. Przesyła przy tym tylko swój numer wersji, bez innych identyfikatorów. W sekcji Aktualizacje i pamięć możesz włączyć powiadomienie przed sprawdzeniem albo całkowicie z niego zrezygnować. Narzędzie wiersza poleceń nie wysyła samodzielnie żądań sieciowych.',

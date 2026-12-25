@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { unzipSync } from 'fflate';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { numberedPages } from '../engine/helpers/page-tools';
-import { FakePdfiumWorker, isPdfiumWorker } from './helpers/pdfium-worker';
+import { FakePdfiumWorker, readable, sameId, stubPdfiumWorker } from './helpers/pdfium-worker';
 import { preparePdfOutput } from '@/app/ai/page-executor';
 import { operate, type OperationCall } from '@/app/document/operations';
 import { pageActions } from '@/app/document/pageActions';
@@ -25,18 +25,11 @@ import { createField, FIELD, setFieldValue } from '@/engine/pdfium/forms';
 import { getPlatform, setPlatform, type OpenedFile } from '@/platform';
 import { encryptDocument } from '@/engine/pdfium/security';
 import { extractPageText } from '@/engine/pdfium/text';
-import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 
 let starts: (() => void)[] = [];
 beforeEach(() => {
-  FakePdfiumWorker.ran = [];
-  FakePdfiumWorker.hold = null;
   starts = [];
-  vi.stubGlobal('Worker', function (url: URL) {
-    // no worker for saves: the page finishes those
-    if (!isPdfiumWorker(url)) throw new Error('none');
-    return new FakePdfiumWorker();
-  });
+  stubPdfiumWorker();
 });
 afterEach(() => {
   documentStore.getState().close();
@@ -78,17 +71,6 @@ const labels = () =>
     .doc!.allPageInfos()
     .map(({ label }) => label);
 const bytesNow = () => documentStore.getState().file!.bytes;
-/** PDFium makes half of the file ID anew at each write, and dates a document it creates. */
-const sameId = (bytes: Uint8Array) =>
-  toLatin1(bytes)
-    .replace(/\/ID ?\[[^\]]*\]/, '/ID')
-    .replace(/\/CreationDate ?\(D:\d+\)/, '/CreationDate');
-async function readable(bytes: Uint8Array, password: string) {
-  const doc = await PdfDocument.open(bytes, password);
-  const plain = sameId(doc.saveWithoutSecurity());
-  doc.dispose();
-  return plain;
-}
 const steps = () => historyStore.getState().past.length;
 const BACK = ['P05', 'P04', 'P03', 'P02', 'P01'];
 
@@ -164,7 +146,7 @@ it('random operations, undos and redos have the bytes of the same done on the pa
       if (name === 'insert') own.splice(at, 0, 'X-2', 'X-1');
       if (name === 'delete') own.splice(at % count, 1);
       if (name === 'replace') own[at % count] = 'X-2';
-      const onPage = await operate({ name, args, bytes: before, password });
+      const onPage = (await operate({ name, args, bytes: before, password })) as Uint8Array;
       expect(await ask(), why).toBe(true);
       expect(labels(), why).toEqual(name === 'reorder' ? order.map((i) => own[i]) : own);
       // two writes of a protected document never agree: each draws the ciphers' first blocks anew
@@ -437,6 +419,40 @@ it.each(['nup', 'splitGrid'] as const)(
     expect(FakePdfiumWorker.ran).toEqual([name, 'reorder', name]);
   },
 );
+
+it.each([
+  ['nup', tools.nup, false],
+  ['reorder', () => pageActions.reverse(), true],
+] as const)(
+  'a worker that could not load the code of the operations is replaced for the next one (%s)',
+  async (name, ask, onPage) => {
+    await openForTools();
+    let offline: FakePdfiumWorker | null = null;
+    FakePdfiumWorker.hold = (start) => {
+      offline ??= FakePdfiumWorker.last;
+      if (FakePdfiumWorker.last !== offline) return start();
+      throw new Error('Failed to fetch dynamically imported module: /assets/operations-a.js');
+    };
+    expect(await ask()).toBe(onPage);
+    expect(offline!.stopped).toBe(true);
+    expect(await ask()).toBe(true);
+    expect(FakePdfiumWorker.ran).toEqual([name, name]);
+    expect(FakePdfiumWorker.last!.stopped).toBe(false);
+  },
+);
+
+it('a worker that dies in N-up as the document changes is replaced, so later operations have one', async () => {
+  await openForTools();
+  const op = await begin(tools.nup);
+  const lost = FakePdfiumWorker.last!;
+  await documentStore.getState().replaceBytes(bytesNow().slice());
+  lost.fail();
+  expect(await op.done).toBe(false);
+  expect(FakePdfiumWorker.last).not.toBe(lost);
+  expect(await pageActions.reverse()).toBe(true);
+  expect(names()).toEqual(BACK);
+  expect(FakePdfiumWorker.ran).toEqual(['nup', 'reorder']);
+});
 
 it.each(['is refused', 'fails before its script runs'] as const)(
   'N-up is done on the page where a worker %s',

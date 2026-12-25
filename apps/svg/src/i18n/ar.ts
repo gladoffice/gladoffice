@@ -314,8 +314,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'مسارات القص والأقنعة والمرشحات وغيرها من ترميز SVG المحفوظ تُستبعد من PDF.',
-  'export.pdf.textFont':
-    'يُرسم النص المكتوب بـ {fonts} بخط Helvetica، وتُحذف الأحرف التي يفتقر إليها.',
+  'export.pdf.textFont': 'يُرسم النص المكتوب بـ {fonts} بخط Helvetica.',
+  'export.pdf.leftOut': 'تُحذف الأحرف التي يفتقر إليها خط Helvetica: {characters}',
   'export.pdf.pictures': 'تُستبعد من PDF الصور التي ليست بصيغة PNG أو JPEG.',
   'export.pdf.stopOpacity': 'شفافية نقاط توقف التدرج تُرسم معتمة في PDF.',
   'export.png.outputSize': '{width}×{height} px',
@@ -541,6 +541,8 @@ export default {
   'io.svg.cssUnsupported': 'تم الاحتفاظ بقواعد CSS غير المدعومة كورقة أنماط: {selectors}.',
   'io.svg.cssStripped': 'تمت إزالة أجزاء ورقة الأنماط التي تُحمَّل من خارج الملف، مثل خط مرتبط.',
   'io.svg.scriptStripped': 'تمت إزالة النصوص البرمجية ومعالجات الأحداث من الترميز المستورد.',
+  'io.svg.outsideStripped':
+    'تمت إزالة أجزاء الرسم التي تُحمَّل من خارج الملف، مثل صورة محددة في نمط.',
   'io.svg.nestedTooDeep':
     'تعذّر فتح هذا الرسم: المجموعات فيه متداخلة بأكثر من {levels} مستوى. فك تجميع بعضها في التطبيق الذي أُنشئ فيه.',
   'io.svg.linkedPictures':

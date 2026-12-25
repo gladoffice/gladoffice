@@ -151,14 +151,10 @@
       threshold: 1,
       onMove: (_dx, _dy, ev) => {
         const [u, v] = photoAt(ev)
-        editLiving(
-          pic.id,
-          (living) => {
-            if (what === 'horizon') living.horizon = unit(v)
-            else living.sun = [unit(u), unit(v)]
-          },
-          true,
-        )
+        editLiving(pic.id, (living) => {
+          if (what === 'horizon') living.horizon = unit(v)
+          else living.sun = [unit(u), unit(v)]
+        })
       },
       onEnd: () => editor.endGesture(),
     })

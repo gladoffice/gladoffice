@@ -3,6 +3,7 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { menuAt } from '@gladoffice/ui/menu-position'
+  import { menuRowsKey } from '@gladoffice/ui/svelte/menu'
   import { ChevronLeft, ChevronRight, Volume2, VolumeOff, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -719,9 +720,13 @@
       data-show-menu
       class="show-menu"
       {@attach menuAt({ x: menu.x, y: menu.y })}
+      {@attach (node) => node.focus({ preventScroll: true })}
       onclick={(e) => e.stopPropagation()}
       oncontextmenu={(e) => e.preventDefault()}
-      onkeydown={(e) => e.stopPropagation()}
+      onkeydown={(e) => {
+        e.stopPropagation()
+        menuRowsKey(e, () => (menu = null))
+      }}
     >
       {#each [{ label: t('Next'), run: forward }, { label: t('Previous'), run: back }, { label: t('Last Viewed'), run: () => lastViewed !== null && go(lastViewed), disabled: lastViewed === null }, { label: t('See All Slides'), run: () => (grid = true) }, { label: tools.screen === 'black' ? t('Unblack screen') : t('Black screen'), run: () => tools.toggleScreen('black') }, { label: tools.screen === 'white' ? t('Unwhite screen') : t('White screen'), run: () => tools.toggleScreen('white') }, { label: t('End Show'), run: exit }] as item (item.label)}
         <button

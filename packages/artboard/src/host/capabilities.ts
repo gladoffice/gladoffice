@@ -48,12 +48,13 @@ export interface PptxModule {
     lost: { slide: number; kind: string }[]
     effects: string[]
     workbooks: number
+    pictures: number
     scaled: boolean
   }
   savePptxOnto(
     doc: ArtboardDocument,
     base: PptxBase,
-    options?: { loadImage?: PptxLoadImage },
+    options?: { loadImage?: PptxLoadImage; copied?: ReadonlyMap<string, string> },
   ): Promise<{ bytes: Uint8Array; notice: unknown[]; source: unknown }>
 }
 
