@@ -302,7 +302,8 @@ record new visual-diff baselines after an intended change:
 - `ui-sweep`: `bun run sweep:ui` (`e2e/sweep/`) against the build on 4174 with
   `GLADOFFICE_SWEEP_OUT=ui-sweep`; the folder (its `REPORT.md` and screenshots) is the
   artifact `ui-sweep`. A report, not a gate: it fails only when the sweep crashes
-  ([`ui-sweep.md`](ui-sweep.md)).
+  ([`ui-sweep.md`](ui-sweep.md)). The overflow walk ([`overflow.md`](overflow.md)) is a report
+  as well, in no suite: `overflow.yml`, by hand or by a push to `check/overflow-*`.
 - `lighthouse`: the complete Lighthouse release check (`docs/spec/quality.md` › Release
   checks): `node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --runs 3 --out lighthouse`
   with `--perf-report-only` on Home and every editor's first open that the default build
