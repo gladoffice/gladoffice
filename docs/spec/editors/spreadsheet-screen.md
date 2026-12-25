@@ -274,4 +274,8 @@ the sheet is not copied under a new PivotTable, as under a file's`
 `e2e/web/sheets-screen.spec.ts`: `Page Break Preview shows the pages of a landscape file and
 follows a filter`, `Find and Replace All find an accent stored as its own character`, `Paste
 says that the browser refuses the clipboard, and pastes nothing`, `a sheet renamed quickly at its
-tab is not left in a drag`, `selected numbers show Average, Count and Sum in the status bar`.
+tab is not left in a drag`, `selected numbers show Average, Count and Sum in the status bar`, `the
+button of each of three tables opens its own values, and the choices hold side by side and in the
+saved file`, `rows deleted by their headers leave the rows a table's filter hides, whichever table
+was selected last`, `an inserted row in a table undone on a sheet with its own filter leaves both
+filters, and the file saves`.
