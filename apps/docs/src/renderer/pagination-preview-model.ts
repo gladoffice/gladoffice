@@ -6,7 +6,10 @@ import {
   outerTableRows,
   sectionVertical,
   verticalBlockShift,
+  verticalExtentPx,
+  verticalFloatCarriers,
   type BlockBox,
+  type FloatBox,
   type PageSlice,
   type SectionGeom,
 } from '@gladoffice/docs-core/pagination'
@@ -559,27 +562,36 @@ export function hoistSlotOf(f: { el: HTMLElement }): 'left' | 'center' | 'right'
   return null
 }
 
+const idxSel = (el: HTMLElement) => `[data-idx="${el.dataset.idx}"]`
+
 /**
  * Vertical-text pages: every window clone carries the canvas' own-page translate
  * (--col-dx/dy), so per-page rules re-place each block against THIS page's
  * start (a paragraph continued from the previous page gets a negative offset and
- * its already-shown lines fall outside the clip) and hide the ride-along copies
- * that belong to other pages. The measured horizontal height stands in for the
- * sideways extent (same line count, same line pitch).
+ * its already-shown lines are clipped away, like those that run on past this page)
+ * and hide the ride-along copies that belong to other pages, on horizontal pages too:
+ * a box is taller than its room in the flow. The measured horizontal height is the
+ * sideways extent the box is scaled to (same line count).
  */
 export function verticalPageCss(
   blocks: BlockBox[],
   slices: PageSlice[],
   sections: SectionInfo[],
   geoms: SectionGeom[],
+  floats: FloatBox[] = [],
 ): string {
   const rules: string[] = []
+  const carriers = verticalFloatCarriers(floats, slices, geoms)
+  const others = ['.doc-vert-block', ...Array.from(carriers.keys(), idxSel)].join(',')
   slices.forEach((slice, i) => {
     const si = Math.max(0, Math.min(slice.section, sections.length - 1))
     const mode = sectionVertical(sections[si]?.settings)
     const g = geoms[Math.min(si, geoms.length - 1)]
-    if (!mode || !g || slice.regions) return
     const page = `.pv-page[data-pv-page="${i}"]`
+    if (!mode || !g || slice.regions) {
+      rules.push(`${page} .pv-content > :is(${others}){visibility:hidden;}`)
+      return
+    }
     // the clip is the full body height (lines span it), so the window pad's
     // ride-along neighbours must not show: hide the addressable blocks and
     // reveal those intersecting this page (floated frames and other
@@ -593,17 +605,31 @@ export function verticalPageCss(
     for (const b of blocks) {
       if (!b.el || b.top >= slice.end - 0.5 || b.top + b.height <= slice.start + 0.5) continue
       const idx = b.el.dataset.idx
-      if (idx === undefined) continue
+      if (idx === undefined || carriers.has(b.el)) continue
       const sel = `${page} .pv-content > [data-idx="${idx}"]`
       if (!b.el.classList.contains('doc-vert-block')) {
         rules.push(`${sel}{visibility:visible;}`)
         continue
       }
-      const { dx, dy } = verticalBlockShift(mode, g.contentHeight, b.top - slice.start, b.height)
+      const { dx, dy } = verticalBlockShift(mode, g.contentHeight, b.top - slice.start, b)
+      // the lines of the pages before and after this one, at the box's start and end
+      const from = b.top + (b.leadFoldPx ?? 0)
+      const extent = verticalExtentPx(b)
+      const cut = [slice.start - from, from + extent - slice.end].map((px) =>
+        ((100 * Math.max(0, px)) / extent).toFixed(3),
+      )
+      if (mode === 'btLr') cut.reverse()
+      const clip = cut.some(Number) ? `clip-path:inset(0% ${cut[0]}% 0% ${cut[1]}%);` : ''
       rules.push(
-        `${sel}{visibility:visible;--pv-vdx:${dx.toFixed(2)}px;--pv-vdy:${dy.toFixed(2)}px;}`,
+        `${sel}{visibility:visible;--pv-vdx:${dx.toFixed(2)}px;--pv-vdy:${dy.toFixed(2)}px;` +
+          `--pv-vsx:${(extent / (b.drawnPx || extent)).toFixed(4)};${clip}}`,
       )
     }
+    for (const [el, carrier] of carriers)
+      if (carrier.page === i)
+        rules.push(
+          `${page} .pv-content > ${idxSel(el)}{visibility:visible;top:${carrier.dy.toFixed(2)}px;}`,
+        )
   })
   return rules.join('\n')
 }

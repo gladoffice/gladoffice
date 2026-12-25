@@ -151,11 +151,11 @@ const KINDS: Record<string, Kind> = {
   },
 }
 
-async function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
+function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
   const { body = () => '', end = '', margins } = kind
-  const bytes = await buildDocx({
-    bodyXml:
-      lines('First', 3) +
+  return openBody(
+    page,
+    lines('First', 3) +
       body('First') +
       lines('First again', 40) +
       end +
@@ -165,7 +165,15 @@ async function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
       `<w:p><w:pPr>${sectPr(!margins)}</w:pPr></w:p>` +
       body('Last') +
       lines('Last again', 45),
-    sectPrXml: sectPr(false, margins?.[1]),
+    sectPr(false, margins?.[1]),
+  )
+}
+
+/** Opens a document whose last line is "Last again line 45". */
+async function openBody(page: Page, bodyXml: string, sectPrXml: string): Promise<FrameLocator> {
+  const bytes = await buildDocx({
+    bodyXml,
+    sectPrXml,
     docRootExtraAttrs:
       'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"',
     extraRels:
@@ -187,7 +195,25 @@ async function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
   )
   const docs = await editor(page, 'docs')
   // the document's own editor comes first: a text box holds one of its own
-  await expect(docs.locator('.editor-scroll .tiptap').first()).toContainText('Last again line 45')
+  const canvas = docs.locator('.editor-scroll .tiptap').first()
+  await expect(canvas).toContainText('Last again line 45')
+  // the sheets are measured once, as they open: with a font still to come they would keep the
+  // places of its stand-in
+  await canvas.evaluate(() => document.fonts.ready.then(() => undefined))
+  let last = ''
+  await expect
+    .poll(
+      async () => {
+        const now = await canvas.evaluate((el) =>
+          [el, ...el.children].map((e) => (e as HTMLElement).style.cssText + e.scrollHeight).join(),
+        )
+        const same = now === last
+        last = now
+        return same
+      },
+      { message: 'the pages still change', intervals: [500] },
+    )
+    .toBe(true)
   return docs
 }
 
@@ -290,5 +316,61 @@ for (const [name, kind] of Object.entries(KINDS)) {
         )
       expect(Math.abs(past)).toBeLessThan(8)
     }
+  })
+}
+
+/** paragraphs of several lines, so that page ends fall inside them */
+const upright = (tag: string, count: number, repeat = 5) =>
+  Array.from({ length: count }, (_, i) =>
+    p(`${tag} ${i} ${'縦書きの 文章です。 上から 下へ 進みます。 '.repeat(repeat * 4)}`),
+  ).join('')
+const VERTICAL: Record<string, { body: string; direction?: string; landscape?: boolean }> = {
+  'paragraphs that run over page ends': { body: upright('Upright', 14) },
+  'landscape pages, filled further than they are high': {
+    body: upright('Upright', 14),
+    landscape: true,
+  },
+  'a paragraph longer than two pages': { body: upright('Upright', 1, 40) + upright('After', 3) },
+  'lines from the left': { body: upright('Upright', 14), direction: 'btLr' },
+  'a picture and a text box over the text': {
+    body:
+      upright('Before', 3) +
+      `<w:p>${picture(160, 60, 200, 'wrapNone')}</w:p>` +
+      `<w:p>${textBox('Boxed words', 120, 60, 20)}</w:p>` +
+      upright('After', 5),
+  },
+}
+for (const [name, { body, direction = 'tbRl', landscape = false }] of Object.entries(VERTICAL)) {
+  test(`Docs prints every word once in a document with vertical text: ${name}`, async ({
+    page,
+  }) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const sect = sectPr(landscape).replace(
+      '</w:sectPr>',
+      `<w:textDirection w:val="${direction}"/></w:sectPr>`,
+    )
+    const docs = await openBody(
+      page,
+      `${body}<w:p><w:pPr>${sect}</w:pPr></w:p>${lines('Last again', 45)}`,
+      sectPr(landscape),
+    )
+    const canvas = docs.locator('.editor-scroll .tiptap').first()
+    await expect(canvas.locator(':scope > .doc-vert-block').first()).toBeAttached()
+    await canvas.press('ControlOrMeta+p')
+    await expect(docs.locator('.pv-page').first()).toBeAttached()
+    await expect
+      .poll(async () => {
+        const { missing, cut, doubled } = await docs.locator('body').evaluate(readPrintedText)
+        return { missing, cut, doubled }
+      })
+      .toEqual({ missing: [], cut: [], doubled: [] })
+    // every sheet draws only what belongs to it, a picture too, which has no words to count
+    const pictures = docs.locator('.pagination-preview .pv-content > .doc-img-float')
+    const shown = () =>
+      pictures.evaluateAll(
+        (all) => all.filter((el) => getComputedStyle(el).visibility === 'visible').length,
+      )
+    await expect.poll(shown).toBe(name.startsWith('a picture') ? 1 : 0)
   })
 }

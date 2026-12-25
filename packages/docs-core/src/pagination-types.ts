@@ -55,6 +55,8 @@ export interface BlockBox {
   /** horizontal margin/padding/border total read while measuring (vertical-text
    *  blocks: their writing-mode decoration would remap those margins later) */
   inlineExtraPx?: number
+  /** width a vertical-text block's box is drawn with: engines space upright lines otherwise */
+  drawnPx?: number
   /** CSS-floated block (square/tight/through image wrap, w:tblpPr table): the
    *  wrapped text beside it carries the vertical extent, so it consumes no
    *  column height itself (block boxes in normal flow stack ignoring floats) */
@@ -509,8 +511,8 @@ export interface ColumnSplitShape {
 export interface VerticalBlockSpec {
   mode: TextFlowDirection
   marginBottomPx: number
-  /** page-leading block keeps its space-before (it sets the flow start like a horizontal page) */
-  firstOnPage: boolean
+  /** flow the canvas gives back below the page's last block (the page's fill beyond its body height) */
+  trimPx?: number
 }
 
 export interface MeasuredContent {

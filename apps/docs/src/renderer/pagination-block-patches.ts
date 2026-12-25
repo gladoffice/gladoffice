@@ -20,6 +20,7 @@ import {
   widthPassGate,
   type BlockBox,
   type ColumnBlockPlacement,
+  type FloatBox,
   type FloatFlowPatch,
   type FloatSplitPatch,
   type FloatVShiftPatch,
@@ -171,6 +172,7 @@ export function applyBlockPatches(input: BlockPatchesInput): boolean {
 /** What the per-block layout specs read from mountPagination and its pass. */
 interface LayoutSpecsInput {
   blocks: BlockBox[]
+  floats: FloatBox[]
   slices: PageSlice[]
   secList: SectionInfo[] | null
   hfHs: SectionHfHeights[] | null
@@ -193,6 +195,7 @@ interface LayoutSpecsInput {
 export function applyLayoutSpecs(input: LayoutSpecsInput) {
   const {
     blocks,
+    floats,
     slices,
     secList,
     hfHs,
@@ -248,7 +251,7 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
   // sectPr w:textDirection sections: writing-mode boxes placed sideways (width wins)
   const vertSpecs =
     viewMode === 'print' && !readMode && secList && hfHs
-      ? verticalTextSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs))
+      ? verticalTextSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs), floats)
       : []
   // one spec per block: mixed-column placement wins the width, translates add up
   const specLists = [
