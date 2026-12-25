@@ -205,6 +205,13 @@ describe('bookmarks survive typing', () => {
     }
   })
 
+  it('typing beside a phonetic guide in a table cell keeps its reading', async () => {
+    const guide = `<w:r><w:ruby><w:rubyPr><w:hps w:val="10"/></w:rubyPr><w:rt>${run('かん')}</w:rt><w:rubyBase>${run('漢')}</w:rubyBase></w:ruby></w:r>`
+    const out = saved(await editAndSave(table([`${guide}${run('One')}`]), typeAt('One')))
+    expect(out.xml).toContain(guide)
+    expect(out.xml).toContain('typed')
+  })
+
   it('a reply to a comment over two paragraphs of a cell gets its own range', async () => {
     const word = 'application/vnd.openxmlformats-officedocument.wordprocessingml'
     const comment = (id: number) =>
