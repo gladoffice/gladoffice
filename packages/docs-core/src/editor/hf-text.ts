@@ -193,6 +193,7 @@ export function applyHfText(
       instrField: _,
       image: _image,
       sym: _sym,
+      ruby: _ruby,
       // new words are no part of another author's change
       ins: _ins,
       del: _del,

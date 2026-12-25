@@ -2965,6 +2965,10 @@ function mathSourceXmlOf(xml: string): string {
   )
 }
 
+/** the phonetic guides of a paragraph read without its XML at hand */
+const rubyOf = (p: XNode): string[] =>
+  hasDeepChild(p, new Set(['w:ruby'])) ? rubyFragmentsOf(mathSourceXmlOf(serializeXNode(p))) : []
+
 function textParagraphNode(xml: string): XNode | undefined | null {
   try {
     return (xmlParser.parse(xml) as XNode[]).find((n) => nameOf(n) === 'w:p')
@@ -7231,11 +7235,8 @@ function extractCell(
     const mathFragments = hasDeepChild(p, MATH_HOSTS)
       ? paragraphMathFragments(mathSourceXmlOf(serializeXNode(p)), !!fields)
       : []
-    const ruby = hasDeepChild(p, new Set(['w:ruby']))
-      ? rubyFragmentsOf(mathSourceXmlOf(serializeXNode(p)))
-      : []
     const runs = cellAnchoredRuns(
-      extractRuns(p, ctx, mathFragments, ruby, true, undefined, { eff: eff0, rctx }, fields),
+      extractRuns(p, ctx, mathFragments, rubyOf(p), true, undefined, { eff: eff0, rctx }, fields),
     )
     const eff = eff0.indent.chars
       ? resolveParagraphProps(pPr, rctx, {
@@ -8738,7 +8739,7 @@ function hfParagraphs(
       flushDeferred()
       continue
     }
-    let runs = extractRuns(pNode, ctx)
+    let runs = extractRuns(pNode, ctx, [], rubyOf(pNode))
     // Word lays an inline picture out at its run position (after a tab, on the
     // text line); only a picture sharing its paragraph with text takes this
     // path, picture-only paragraphs stay on the part-level image list
@@ -8747,7 +8748,7 @@ function hfParagraphs(
         pNode,
         { ...ctx, mediaByRid: tableMedia } as BuildContext,
         [],
-        [],
+        rubyOf(pNode),
         true,
       ).flatMap((r) => {
         if (!r.image) return r

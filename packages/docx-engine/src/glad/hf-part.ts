@@ -15,7 +15,13 @@ import { PAGE_MARK, type HeaderFooter, type HfParagraph, type HfPartInfo } from 
 import { isPictureWatermarkShape, isWatermarkChild, WATERMARK_NS } from '../watermark'
 import { escapeXmlAttr } from '../xml-utils'
 import { hfTextboxPatches } from './hf-boxes'
-import { editedLine, hfPartParagraphs, holdsPicture, lineRunsXml } from './hf-paragraphs'
+import {
+  editedLine,
+  hfPartParagraphs,
+  holdsPicture,
+  lineRunsXml,
+  withIdsOnce,
+} from './hf-paragraphs'
 import { boxesFound } from './textbox-text'
 import { EMPTY_SDT } from './values'
 
@@ -37,7 +43,7 @@ export function hfPartXml(
   // without paragraphs: one centred line, its page number last unless the text places it
   const number = hf.pageNumber && !hf.text.includes(PAGE_MARK) && !hf.text.includes('#')
   const text = hf.text + (number ? (hf.text && ' ') + PAGE_MARK : '')
-  const lines: HfParagraph[] = hf.paras ?? [{ align: 'center', runs: text ? [{ text }] : [] }]
+  const lines = withIdsOnce(hf.paras ?? [{ align: 'center', runs: text ? [{ text }] : [] }])
   const models = new Map(
     (read?.paras ?? []).filter((p) => p.source !== undefined).map((p) => [p.source!, p]),
   )

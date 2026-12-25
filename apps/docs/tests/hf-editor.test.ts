@@ -96,6 +96,53 @@ describe('a header that holds tracked changes', () => {
   })
 })
 
+/** the header part of `inner` after `act` in its editor */
+async function editedHeader(inner: string, act: (editor: Editor) => void): Promise<string> {
+  const parsed = await parseDocx(
+    await buildDocx({ bodyXml: '<w:p><w:r><w:t>Body</w:t></w:r></w:p>', headerXml: inner }),
+  )
+  let header: HeaderFooter = { text: '', pageNumber: false, paras: parsed.headerParas! }
+  const { editor, handle } = mount(header, (next) => (header = next))
+  act(editor)
+  handle.exit()
+  const blocks = parsed.blocks.map(
+    (b) => ({ kind: 'original', docxIndex: b.docxIndex }) as SaveBlock,
+  )
+  const zip = await JSZip.loadAsync(await saveDocx(parsed, blocks, { header }))
+  return zip.file('word/header1.xml')!.async('string')
+}
+
+describe('the markup in a header line', () => {
+  const r = (text: string) => `<w:r><w:t>${text}</w:t></w:r>`
+
+  it('Enter inside a content control of a header writes its id once', async () => {
+    const id = '<w:id w:val="77"/>'
+    const xml = await editedHeader(
+      `<w:p>${r('To')}<w:sdt><w:sdtPr>${id}<w:text/></w:sdtPr><w:sdtContent>${r('Smith')}</w:sdtContent></w:sdt></w:p>`,
+      (editor) => editor.chain().setTextSelection(6).splitBlock().run(),
+    )
+    expect(xml.match(/<w:t[ >][^<]*/g)!.map((t) => t.split('>')[1])).toEqual(['To', 'Smi', 'th'])
+    expect(xml.split(id)).toHaveLength(2)
+    expect(xml.indexOf(id)).toBeLessThan(xml.indexOf('Smi'))
+  })
+
+  it('typing beside a phonetic guide in a header keeps its reading', async () => {
+    const guide = `<w:r><w:ruby><w:rubyPr><w:hps w:val="10"/></w:rubyPr><w:rt>${r('かん')}</w:rt><w:rubyBase>${r('漢')}</w:rubyBase></w:ruby></w:r>`
+    const xml = await editedHeader(`<w:p>${guide}${r('One')}</w:p>`, (editor) => {
+      expect(editor.getHTML()).toContain('<rt>かん</rt>')
+      editor.commands.insertContentAt(editor.state.doc.content.size - 1, ' typed')
+    })
+    expect(xml).toContain(guide)
+    expect(xml).toContain('typed')
+  })
+
+  it('the assistant writes a line that begins with a phonetic guide as text', () => {
+    const ruby = { rt: 'かん', xml: '<w:ruby/>' }
+    const next = applyHfText({ text: '', paras: [{ runs: [{ text: '漢', ruby }] }] }, 'New')
+    expect(next.paras![0]!.runs).toEqual([{ text: 'New' }])
+  })
+})
+
 const RICH: HeaderFooter = {
   text: '',
   pageNumber: true,

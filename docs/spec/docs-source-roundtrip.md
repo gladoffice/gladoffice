@@ -160,6 +160,8 @@ rules those cases hold:
   - `text in an inline shape is edited in the shape`
   - `a line in a bound content control loses the binding when edited, not before`
   - `a bound control in a line loses the binding when its own text changes, not the text beside it`
+  - `Enter inside a content control of a header writes its id once` (`apps/docs/tests/hf-editor.test.ts`)
+  - `typing beside a phonetic guide in a header keeps its reading` (the same file)
   - `a footer edit keeps the pictures and tables of a content control, once`
   - `set_header_footer keeps the text after a symbol and refuses a locked line` (docs-core)
   - `set_header_footer leaves a line whose text stays as it was` (docs-core)
