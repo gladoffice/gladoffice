@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Block, GeneratedBlock, ParaFormat, Run } from '@gladoffice/docx-engine'
 import { mergeRuns, charFormatKey, revisionKey } from './generated-blocks'
+import { withoutFormatRecord } from '../revision-fields'
 import { keptKey } from './run-kept'
 
 // ---- signatures: "did the user actually change this block?" ----
@@ -29,7 +30,9 @@ export function normalizedRuns(runs: Run[]): unknown[] {
         ]
       : [
           r.text,
-          r.rawRPr ?? null,
+          withoutFormatRecord(r.rawRPr) ?? null,
+          // a tracked format change: the editor's, or the file's own
+          !!r.rPrChange || withoutFormatRecord(r.rawRPr) !== r.rawRPr,
           r.styleId ?? null,
           !!r.bold,
           !!r.italic,

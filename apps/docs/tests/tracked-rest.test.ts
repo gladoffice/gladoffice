@@ -3,6 +3,7 @@
 // cells, two authors' changes on one row, table or picture, properties, and an agent's edits.
 import {
   acceptAllRevisions,
+  applyRevisions,
   applyRevisionsBy,
   collectRevisions,
   rejectAllRevisions,
@@ -286,6 +287,42 @@ describe('properties', () => {
       expect(await shown(body, rejectAllRevisions)).toEqual(await shown(open(rejected)))
     })
 
+  const level = (n: number) => `<w:outlineLvl w:val="${n}"/>`
+  const item = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
+  const heading = '<w:pStyle w:val="Heading1"/>'
+  for (const [name, now, old] of [
+    ['taken away', level(1), ''],
+    ['given back', '', level(0)],
+    ['of a heading style again', level(1), heading],
+    ['in place of a heading style', heading, level(1)],
+    ['of a list item', item + level(1), item + level(2)],
+  ] as const)
+    it(`a rejected outline level is that of the reopened file: ${name}`, async () => {
+      const outline = (editor: Editor) => {
+        const { type, attrs } = editor.state.doc.firstChild!
+        return [type.name, attrs.level, attrs.outlineOnly]
+      }
+      const body = p('Text', now + change('pPr', old)) + TAIL
+      let live: unknown
+      const xml = await act(body, (editor) => {
+        rejectAllRevisions(editor)
+        live = outline(editor)
+      })
+      await act(xml.slice('<w:body>'.length), (editor) => {
+        expect(live).toEqual(outline(editor))
+      })
+      // and recorded by the editor itself, saved and reopened
+      const pending = await act(p('Text', old) + TAIL, (editor) => {
+        track(editor)
+        live = outline(editor)
+        editor.commands.setNode('docParagraph', { level: null, numId: null, outlineOnly: null })
+      })
+      await act(pending.slice('<w:body>'.length), (editor) => {
+        rejectAllRevisions(editor)
+        expect(outline(editor)).toEqual(live)
+      })
+    })
+
   describe('a rejected change of a property Docs has no field for', () => {
     const old = '<w:kinsoku w:val="0"/>'
     const text = (jc: string) =>
@@ -371,6 +408,48 @@ describe('properties', () => {
   })
 })
 
+it('a deleted mark joins its paragraph with the next past the end of a bookmark between them', async () => {
+  const xml = await act(
+    `<w:p>${run('One')}<w:bookmarkStart w:id="5" w:name="here"/>${run('Two')}</w:p>` +
+      p('Three', '', del('Bob')) +
+      '<w:bookmarkEnd w:id="5"/>' +
+      p('Four') +
+      TAIL,
+    (editor) => {
+      acceptAllRevisions(editor)
+      expect(texts(editor)).toEqual([':OneTwo', ':ThreeFour', ':Tail'])
+    },
+  )
+  expect(xml).toMatch(/bookmarkStart w:id="5".*Two.*Three.*bookmarkEnd w:id="5"/s)
+})
+
+it('a joined paragraph never comes to stand in a range of deleted custom XML', async () => {
+  const mark = (end: string) => `<w:customXmlDelRange${end} ${by('Bob', 5)}/>`
+  const body = p('Three', '', del('Bob')) + mark('Start') + mark('End') + p('Four') + TAIL
+  expect(await act(body, acceptAllRevisions)).toMatch(/RangeStart[^>]*><w:customXmlDelRangeEnd/)
+})
+
+it('Enter before a bookmarked paragraph keeps the bookmark in the saved file', async () => {
+  const named = `<w:bookmarkStart w:id="5" w:name="here"/>${run('Two')}<w:bookmarkEnd w:id="5"/>`
+  const cell = table(row(`${p('One')}<w:p>${named}</w:p>`))
+  for (const isTracked of [true, false]) {
+    const xml = await act(cell + TAIL, (editor) => {
+      if (isTracked) track(editor)
+      editor.commands.setTextSelection(after(editor, 'Two', 0))
+      editor.commands.splitBlock()
+    })
+    expect(xml, String(isTracked)).toMatch(/w:name="here"/)
+    await act(xml.slice('<w:body>'.length), (editor) => {
+      rejectAllRevisions(editor)
+      const names: unknown[] = []
+      editor.state.doc.descendants(
+        ({ attrs }) => void (attrs.bookmarks && names.push(attrs.bookmarks)),
+      )
+      expect(names).toEqual([['here']])
+    })
+  }
+})
+
 describe('a move', () => {
   const range = (side: string, id: number, inner: string) =>
     `<w:move${side}RangeStart w:id="${id}" w:name="move1" ${by('Bob').replace(/^\S+ /, '')}/>${inner}<w:move${side}RangeEnd w:id="${id}"/>`
@@ -386,6 +465,37 @@ describe('a move', () => {
     it(`${mode} leaves no mark of where it began or ended`, async () => {
       expect(await act(body, settle)).not.toMatch(/<w:move/)
     })
+
+  it('settled beside a pending one takes only the marks of its own range', async () => {
+    const whole = (side: string, id: number, text: string) =>
+      range(side, id, `<w:p><w:move${side} ${by('Bob')}>${run(text)}</w:move${side}></w:p>`)
+    const two = `${whole('From', 1, 'Moved')}${whole('From', 2, 'Other')}<w:p>${run('One')}</w:p>`
+    const xml = await act(two + TAIL, (editor) => {
+      const { doc } = editor.state
+      const first = collectRevisions(doc).filter((r) => doc.textBetween(r.from, r.to) === 'Moved')
+      applyRevisions(editor, first, 'reject')
+    })
+    expect(xml.match(/<w:moveFromRange\w+ w:id="\d+"/g)).toEqual([
+      '<w:moveFromRangeStart w:id="2"',
+      '<w:moveFromRangeEnd w:id="2"',
+    ])
+  })
+
+  it('to between two paragraphs, partly deleted and rejected from its end, leaves no paragraph', async () => {
+    const part = (text: string, inner = run(text)) => `<w:moveTo ${by('Bob')}>${inner}</w:moveTo>`
+    const struck = `<w:del ${by('Ann', 8)}><w:r><w:delText>two</w:delText></w:r></w:del>`
+    const body =
+      p('Before') +
+      `<w:p><w:pPr><w:rPr><w:moveTo ${by('Bob')}/></w:rPr></w:pPr>${range('To', 1, part('one') + part('', struck) + part('three'))}</w:p>`.replace(
+        /(<w:moveToRangeEnd[^>]*>)<\/w:p>/,
+        '</w:p>$1',
+      )
+    await act(body + TAIL, (editor) => {
+      for (let left = 9; left && collectRevisions(editor.state.doc).length; left--)
+        applyRevisions(editor, collectRevisions(editor.state.doc).slice(-1), 'reject')
+      expect(texts(editor)).toEqual([':Before', ':Tail'])
+    })
+  })
 
   it('that stays pending keeps the marks of its range', async () => {
     const xml = await act(body, (editor) =>

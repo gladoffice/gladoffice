@@ -2703,6 +2703,11 @@ function revisionPPrChangeXml(changeJson: string): string | null {
       xml: `<w:numPr><w:ilvl w:val="${ilvl}"/><w:numId w:val="${escapeXmlAttr(String(old.numId))}"/></w:numPr>`,
     })
   }
+  if ((old.outlineOnly || old.type === 'docListItem') && typeof old.level === 'number')
+    children.push({
+      name: 'w:outlineLvl',
+      xml: `<w:outlineLvl w:val="${(old.level || 10) - 1}"/>`,
+    })
   children.push(...formatPPrChildren(oldFormat))
   children.sort((a, b) => PPR_CHILD_ORDER.indexOf(a.name) - PPR_CHILD_ORDER.indexOf(b.name))
   const attrs =

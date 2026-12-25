@@ -441,9 +441,8 @@ export const RprChangeMark = Mark.create({
       date: { default: null as string | null },
       id: { default: null as string | null },
       dateUtc: { default: null as string | null, rendered: false },
+      /** the whole format before the change (formatSnapshot), as the file or the editor had it */
       old: { default: null as Record<string, unknown> | null, rendered: false },
-      /** the previous w:rPr as recorded */
-      oldRPr: { default: null as string | null, rendered: false },
       /** another author's change this one was made over, and the format it gave */
       over: { default: null as Record<string, unknown> | null, rendered: false },
     }

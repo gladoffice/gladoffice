@@ -2415,11 +2415,14 @@ function pPrChangeInfoOf(pPr: XNode | undefined, ctx: BuildContext): Block['pPrC
     old.numId = oldNumId
     old.ilvl = parseInt(attrsOf(findChild(oldNumPr!, 'w:ilvl') ?? {})['w:val'] ?? '0', 10) || 0
     old.kind = listKindOf(ctx, oldNumId, old.ilvl)
+    // its own level, 0 for body text
+    if (findChild(oldPPr, 'w:outlineLvl')) old.level = headingLevelOf(oldPPr, undefined, ctx) ?? 0
   } else {
     const oldLevel = headingLevelOf(oldPPr, oldStyleId, ctx)
     if (oldLevel) {
       old.type = 'docHeading'
       old.level = oldLevel
+      if (outlineOnlyHeading(oldPPr, oldStyleId, ctx)) old.outlineOnly = true
     } else if (oldStyleId) {
       old.type = 'docParagraph'
     }
@@ -6305,6 +6308,8 @@ function buildRun(
         ...(Object.keys(old).length > 0 ? { old } : {}),
         ...(oldRPr ? { oldRPr: childrenOf(oldRPr).map(serializeXNode).join('') } : {}),
       }
+      const was = { 'w:r': [...(oldRPr ? [oldRPr] : []), { 'w:t': [{ '#text': text || 'x' }] }] }
+      run.was = buildRun(was, undefined, theme, themeFonts, undefined, res, true) ?? undefined
     }
   }
   // Symbol-encoded fonts (Symbol/Wingdings…): swap the glyph codes for their Unicode

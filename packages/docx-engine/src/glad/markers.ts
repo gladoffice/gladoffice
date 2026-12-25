@@ -60,11 +60,22 @@ function pairedBookmarks(xml: string, original: string): string {
   })
 }
 
-/** Without the marks of where moves began or ended once none of the moved content is tracked. */
+/** Without the marks of where a move began and ended once none of what it moved is tracked. */
 function withoutSettledMoves(xml: string, original: string): string {
   for (const side of ['moveFrom', 'moveTo']) {
     const moved = new RegExp(`<w:${side}[\\s>]`)
-    if (!moved.test(original) || moved.test(xml)) continue
+    if (!moved.test(original)) continue
+    const range = new RegExp(
+      `(<w:${side}RangeStart\\b[^>]*?\\bw:id="([^"]*)"[^>]*>)([\\s\\S]*?)<w:${side}RangeEnd\\b[^>]*?\\bw:id="\\2"[^>]*/>`,
+      'g',
+    )
+    const held = new Set(
+      [...original.matchAll(range)].flatMap((m) => (moved.test(m[3]!) ? m[2] : [])),
+    )
+    xml = xml.replace(range, (whole, _start, id, inner) =>
+      held.has(id) && !moved.test(inner) ? inner : whole,
+    )
+    if (moved.test(xml)) continue
     const name = `w:(?:m|customXmlM)${side.slice(1)}Range(?:Start|End)`
     xml = xml.replace(new RegExp(`<${name}\\b[^>]*?(?:/>|>\\s*</${name}>)`, 'g'), '')
   }

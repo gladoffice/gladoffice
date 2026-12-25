@@ -6,6 +6,7 @@
 import { Fragment, Slice, type Mark, type Node as PmNode, type ResolvedPos } from '@tiptap/pm/model'
 import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { ReplaceAroundStep, ReplaceStep, type Step } from '@tiptap/pm/transform'
+import { formatXml } from './convert/generated-blocks'
 import {
   formatSnapshot,
   isParagraph,
@@ -87,7 +88,7 @@ type Attrs = Record<string, unknown>
 /** what belongs to a paragraph's mark, whatever a command makes of the paragraph */
 const MARK_ATTRS = 'docxIndex sectionBreak paraMarkIns paraMarkDel pPrChange pPrRejected'.split(' ')
 /** the properties a paragraph takes on when its end is joined to another's start */
-const PROPERTIES = [...PARAGRAPH_FORMAT_FIELDS, ...PARAGRAPH_STRUCTURE_FIELDS, 'outlineOnly']
+const PROPERTIES = [...PARAGRAPH_FORMAT_FIELDS, ...PARAGRAPH_STRUCTURE_FIELDS]
 
 /** a step that gives nodes other attributes or another type, and moves nothing */
 function restyles(step: Step): boolean {
@@ -659,20 +660,16 @@ export function recordChanges(
     const old = formatSnapshot(match.node)
     const [was, is] = [old, formatSnapshot(node)].map((format) => JSON.stringify(format))
     if (was === is) return
-    const held = rprChange!.isInSet(node.marks) as Mark | undefined
+    const held = rprChange!.isInSet(match.node.marks) as Mark | undefined
     if (!held) tr.addMark(pos, to, rprChange!.create({ author, date, old }))
     else if (held.attrs.author !== author) {
-      const { old: first, oldRPr } = held.attrs
       const over = { change: held.attrs, now: old }
-      tr.addMark(pos, to, rprChange!.create({ author, date, old: first, oldRPr, over }))
+      tr.addMark(pos, to, rprChange!.create({ author, date, old: held.attrs.old, over }))
     } else if (held.attrs.over) {
       const { change, now } = held.attrs.over
       if (JSON.stringify(now) === is) tr.addMark(pos, to, rprChange!.create(change))
-    } else if (JSON.stringify(held.attrs.old) === is) {
-      // a change the file holds stays in the run's properties until it is settled
-      const style = node.marks.find((mark) => mark.type.name === 'docTextStyle')
-      if (!String(style?.attrs.rawRPr ?? '').includes('<w:rPrChange')) tr.removeMark(pos, to, held)
-    }
+    } else if (formatXml(held.attrs.old ?? {}) === formatXml(formatSnapshot(node)))
+      tr.removeMark(pos, to, held)
   }
 
   /** The rows that came or went, and the text of the cells that stayed. */

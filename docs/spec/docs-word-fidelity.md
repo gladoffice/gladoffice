@@ -736,13 +736,17 @@ change were accepted (No Markup likewise; Original as if every change were rejec
     goes (a deletion accepted, an insertion rejected) joins its paragraph with the next: the text of
     both, the bookmarks and comment ends of both, type and properties of the **last**, as Word. Where no
     paragraph follows (before a table, at the very end) an empty paragraph goes and another stays.
+    The marks of a range that a file has between the two (`w:bookmarkEnd`, `w:moveToRangeEnd`) are no
+    obstacle and stay round the joined paragraph: `a deleted mark joins its paragraph with the next past
+the end of a bookmark between them`.
     A section break in the mark stays. Settled marks leave the saved file.
   - Text alone never takes its paragraph along: rejecting text typed into an empty paragraph leaves
     the empty paragraph.
   - A move (`w:moveFrom`, `w:moveTo`) is a deletion and an insertion of the moved text and mark; live
-    text beside a moved phrase stays. Once no moved content of a side is tracked any more, the save
-    drops the marks of its ranges (`w:moveFromRangeStart` …): `accepted leaves no mark of where it
-began or ended`.
+    text beside a moved phrase stays. Once no moved content of a range is tracked any more, the save
+    drops its marks (`w:moveFromRangeStart` …), whatever other moves are pending: `accepted leaves
+no mark of where it began or ended`, `settled beside a pending one takes only the marks of its own
+range`.
   - A split leaves the tracked change with the last part, whose mark is the old one.
   - Original shows a paragraph with an inserted mark joined with the next, as the final views show
     a deleted one.
@@ -767,8 +771,9 @@ began or ended`.
     in the paragraph, the caret waits at its edge for the next press.
   - What a plugin appends to Accept, Reject, Undo or a load belongs to it and is not recorded.
   - A format change on inserted or deleted text is a change of its own beside it, listed and settled
-    apart. Rejecting one gives back the run properties Docs has no field for too (the language, the
-    complex-script font and size).
+    apart. The change alone holds the whole format before it, with the run properties Docs has no
+    field for as the file had them (`w:rPr` in `w:rPrChange`): rejecting one puts that back whole,
+    and the save writes the record from it. Text typed into it is no part of the change.
   - A paragraph holds one record of a format change (`w:pPrChange` in the schema): one author and the
     properties before the first pending change. A further format change keeps those properties and
     takes the last author's name, so rejecting it gives the original paragraph. A join or a paste is
@@ -837,7 +842,9 @@ counted as rejected`.
 only what the editor has no field for`). The paragraph keeps a note of it (`pPrRejected`): however it
   is written after that, in a table cell too, the save starts from those old properties, left and right on the
   sides that the direction of their style gives them (`a rejected
-change of a property Docs has no field for`).
+change of a property Docs has no field for`). The record holds the paragraph's own outline level
+  too, so the Navigation pane is right without reopening (`a rejected outline level is that of the
+reopened file`).
 - **Two authors on the same content.** Deleting a block another author's pending change inserted
   marks it deleted and keeps that insertion under the deletion, in the file too (a table's rows
   carry both marks), and so does deleting one row: its `w:trPr` keeps the row's own properties. A
@@ -902,7 +909,10 @@ alignment and his record back when only the later format is rejected`, …); `fo
 behind`, the same for Reject All, `selected when Undo goes
 back to an empty paragraph leaves no change behind`, `is listed apart
 from its insertion or deletion, and settled with it or alone`, `takes back every property when its new
-format is rejected`)
+format is rejected`, `a rejected change gives the old run properties as the file had them`, `over
+another author's change, each is taken back alone`, `text typed into it is no part of it, and Accept
+All leaves nothing behind`, `beside text with the same format and no change, only the changed words
+hold it`)
 - `apps/docs/tests/revisions.test.ts`: `a composition over several paragraphs` (`strikes the selected
 text and inserts the typed text, as typing does`, `Reject All and one Undo bring the text back,
 Accept All leaves the typed text`); in a browser `e2e/web/docs-review.spec.ts`, `an input method

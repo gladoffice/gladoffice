@@ -3,11 +3,11 @@
 // Accept and Reject (docs-word-fidelity.md, 10): first what stands in the paragraphs, then their
 // marks, each of which is the end of its paragraph.
 import type { Editor } from '@tiptap/core'
-import type { Node as PmNode } from '@tiptap/pm/model'
+import { Fragment, type Node as PmNode, type ResolvedPos } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
-import { mergeRPrModel, resolvePropChangeXml, type Run } from '@gladoffice/docx-engine'
+import { resolvePropChangeXml } from '@gladoffice/docx-engine'
 import {
-  EAST_ASIAN_FIELDS,
+  FLAG_MARKS,
   type FormatChange,
   formatSnapshot,
   isFromFile,
@@ -21,7 +21,6 @@ import {
   type RevisionRange,
   stripTrackMarker,
   takesFormat,
-  TEXT_STYLE_FIELDS,
   TRACK_IGNORE,
   underAccepted,
 } from './revision-fields'
@@ -34,10 +33,6 @@ interface SettledMark {
   /** the change it no longer has when it stays */
   attr: 'paraMarkIns' | 'paraMarkDel'
 }
-
-/** the file's record of a format change, with the run properties before it */
-const RPR_CHANGE = /<w:rPrChange\b(?:[^>]*\/>|[^>]*>([\s\S]*?)<\/w:rPrChange>)/
-const OLD_RPR = /<w:rPr\s*\/>|<w:rPr[\s>][\s\S]*<\/w:rPr>/
 
 /** The attributes of `first` joined with `last`: Word keeps those of the last mark. */
 function joinedAttrs(first: PmNode, last: PmNode, deleted: boolean) {
@@ -70,6 +65,19 @@ function settleWithin(
   })
 }
 
+/** the marks of ranges (a bookmark, a move) that a file has between two paragraphs; not those of
+ * deleted custom XML, which would come to stand round live text */
+function rangeEndsAt($pos: ResolvedPos): PmNode[] {
+  const { parent } = $pos
+  const marks: PmNode[] = []
+  for (let at = $pos.index(); at < parent.childCount; at++) {
+    const { invisibleMarker, label } = parent.child(at).attrs
+    if (!invisibleMarker || !/^w:(?!customXml).*(?:Start|End|Err)$/.test(label)) break
+    marks.push(parent.child(at))
+  }
+  return marks
+}
+
 function settleMarks(tr: Transaction, marks: SettledMark[], start: number): void {
   // last first: a paragraph joins one that has already taken what follows it
   for (const { end, goes, attr } of [...marks].sort((a, b) => b.end - a.end)) {
@@ -83,10 +91,16 @@ function settleMarks(tr: Transaction, marks: SettledMark[], start: number): void
       continue
     }
     const $after = tr.doc.resolve($end.after())
-    const next = $after.nodeAfter
-    if (next && isParagraph(next)) {
+    const between = rangeEndsAt($after)
+    const next = $after.parent.maybeChild($after.index() + between.length)
+    if (next && isParagraph(next) && (node.content.size || !between.length)) {
+      if (between.length) tr.delete($after.pos, $after.pos + Fragment.from(between).size)
       tr.setNodeMarkup(pos, next.type, joinedAttrs(node, next, attr === 'paraMarkIns'))
       tr.join($after.pos)
+      // round the joined paragraph, so that no range ends before it starts
+      const starts = between.filter((mark) => mark.attrs.label.endsWith('Start'))
+      const ends = between.filter((mark) => !starts.includes(mark))
+      tr.insert(pos + tr.doc.nodeAt(pos)!.nodeSize, ends).insert(pos, starts)
       continue
     }
     // nothing to join, before a table or at the very end: an empty paragraph goes, unless it holds
@@ -192,62 +206,33 @@ export function applyRevisions(
     }
 
     if (r.kind === 'rPrChange') {
-      // accept = keep the current format; reject = restore the pre-revision modeled format subset.
-      // Both clear the rprChange mark and the file's own record in rawRPr (takes effect on save)
-      const { rprChange } = state.schema.marks
-      tr.removeMark(r.from, r.to, rprChange)
+      // accept: the current format stays, and another author's change under this one; reject: the
+      // whole format before it is put back
+      const { rprChange, docTextStyle } = state.schema.marks
       doc.nodesBetween(r.from, r.to, (node, pos) => {
-        if (!takesFormat(node)) return
-        const from = Math.max(pos, r.from)
-        const to = Math.min(pos + node.nodeSize, r.to)
-        const rpr = node.marks.find((m) => m.type.name === 'rprChange')
-        const ts = node.marks.find((m) => m.type.name === 'docTextStyle')
-        const raw = (ts?.attrs.rawRPr ?? null) as string | null
-        const record = RPR_CHANGE.exec(raw ?? '')
-        const over = all ? null : rpr?.attrs.over
-        const under =
-          mode === 'accept' && over && underAccepted(over.change, over.now, formatSnapshot(node))
-        if (under) tr.addMark(from, to, rprChange!.create({ ...under, oldRPr: null }))
-        if (mode === 'reject' && rpr) {
-          const old = (over?.now ?? rpr.attrs.old ?? {}) as Record<string, unknown>
-          if (over) tr.addMark(from, to, rprChange!.create(over.change))
-          for (const flag of ['bold', 'italic', 'underline', 'strike'] as const) {
-            const markType = state.schema.marks[flag]
-            if (!markType) continue
-            if (old[flag]) tr.addMark(from, to, markType.create())
-            else tr.removeMark(from, to, markType)
-          }
-          const tsType = state.schema.marks.docTextStyle
-          if (tsType) {
-            const baseAttrs = ts ? { ...ts.attrs } : {}
-            const nextAttrs: Record<string, unknown> = { ...baseAttrs }
-            for (const field of [...TEXT_STYLE_FIELDS, ...EAST_ASIAN_FIELDS])
-              nextAttrs[field] = old[field] ?? null
-            // a file's record gives it as `font`
-            if (!over && / w:eastAsia=/.test(record?.[1] ?? ''))
-              nextAttrs.eastAsiaFont = old.font ?? null
-            // what the model has no field for (a language) is as the file's record says, or
-            // was never changed; the save writes the fields over it
-            nextAttrs.rawRPr = record && !over ? (record[1] ?? null) : raw
-            const hasAny = TEXT_STYLE_FIELDS.some(
-              (field) => nextAttrs[field] !== null && nextAttrs[field] !== undefined,
-            )
-            if (ts || hasAny) tr.addMark(from, to, tsType.create(nextAttrs))
-          }
-        }
-        if (mode === 'accept' && ts && record) {
-          const old: Record<string, unknown> = { ...(under && under.old), text: '' }
+        const change = node.marks.find(({ type }) => type === rprChange)?.attrs
+        if (!change || !takesFormat(node)) return
+        const range = [Math.max(pos, r.from), Math.min(pos + node.nodeSize, r.to)] as const
+        tr.removeMark(...range, rprChange)
+        const over = all ? null : change.over
+        if (mode === 'accept') {
+          if (!over) return
+          const is = formatSnapshot(node)
           // a Latin font alone, which the writer would give to East Asian text too
-          if (!old.eastAsiaFont && old.font === old.fontAscii) delete old.font
-          const kept = under
-            ? record[0].replace(
-                OLD_RPR,
-                (rPr) => mergeRPrModel(rPr, old as unknown as Run, false) || '<w:rPr/>',
-              )
-            : ''
-          const rawRPr = raw!.replace(record[0], () => kept)
-          tr.addMark(from, to, ts.type.create({ ...ts.attrs, rawRPr }))
+          const isNew = is.font !== over.now.font
+          if (isNew && !is.eastAsiaFont && is.font === is.fontAscii) delete is.font
+          const under = underAccepted(over.change, over.now, is)
+          tr.addMark(...range, rprChange!.create(under))
+          return
         }
+        if (over) tr.addMark(...range, rprChange!.create(over.change))
+        const old = (over?.now ?? change.old ?? {}) as Record<string, unknown>
+        for (const flag of FLAG_MARKS)
+          if (old[flag]) tr.addMark(...range, state.schema.marks[flag]!.create())
+          else tr.removeMark(...range, state.schema.marks[flag])
+        const isStyled = Object.keys(docTextStyle!.create().attrs).some((name) => old[name] != null)
+        if (isStyled) tr.addMark(...range, docTextStyle!.create(old))
+        else tr.removeMark(...range, docTextStyle)
       })
       continue
     }
