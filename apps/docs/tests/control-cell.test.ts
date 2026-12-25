@@ -131,6 +131,21 @@ describe('a table cell holding a content control', () => {
     },
   )
 
+  it('a line break replaced by Enter in a cell is saved as two paragraphs', async () => {
+    const { editor, textAt, save } = await open(
+      TWO_ROWS.replace('<w:t>Notes</w:t>', '<w:t>No</w:t><w:br/><w:t>tes</w:t>'),
+    )
+    const at = textAt('No') + 2
+    editor.commands.deleteRange({ from: at, to: at + 1 })
+    editor.commands.setTextSelection(at)
+    editor.commands.splitBlock()
+    const xml = await save()
+    expect(xml).not.toContain('<w:br/>')
+    expect(xml).toMatch(/<w:t>No<\/w:t><\/w:r><\/w:p><w:p\b[^>]*>(?:(?!<\/w:p>).)*<w:t[^>]*>tes</)
+    expect(xml).toContain('<w:alias w:val="Customer"/>')
+    expect(rowOf(xml)).toBe(ROW)
+  })
+
   it('a row edited while another is deleted keeps its control and its bytes', async () => {
     const { editor, textAt, save } = await open(TWO_ROWS)
     attr(editor, textAt('Site') - 1, { align: 'center' })

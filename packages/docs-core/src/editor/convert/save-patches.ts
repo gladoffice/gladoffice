@@ -312,7 +312,6 @@ export function tableTextsPatchFromModel(
       if (rows) {
         const rich = cell.richParas
         if (!rich || !origRich || rich.length !== origRich.length || moved(rich)) {
-          if (cell.paras.join('\n') === origTexts.join('\n')) return null
           // paragraphs added, removed or joined: each goes back with its source's controls
           if (rich?.every((p) => typeof p.source === 'number')) {
             changed = true

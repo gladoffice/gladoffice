@@ -413,6 +413,8 @@ engine.
   - `of every paragraph attribute only the ones written in place leave a row in place`
   - `a style set in a cell is written, or the save refused where a control would go`
   - `a column added by the assistant refuses the save where a control would go`
+  - `an empty cell that turns with its first letter leaves the control beside it`
+  - `a line break replaced by Enter in a cell is saved as two paragraphs`
   - `insertTableRow leaves the existing rows as written`
   - `a paragraph setting changed in a cell changes that setting only`
   - `a paragraph turned right to left in a cell keeps the row`
