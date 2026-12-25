@@ -548,18 +548,20 @@ piano, on two staves`. One section `score`, form
   (to the nearest 64th, at most 16 whole notes; less is the rounding of the source's
   divisions) (a long `partial`, schema 4; reported as
   `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
-  note is cut or dropped. In a score of one part, a measure longer than 16 whole notes
-  (chant is often one measure) is split into bars of at most that, each cut at the last
-  place where no tuplet is open, before the grace notes that lead into the next note, its
+  note is cut or dropped. A measure longer than 16 whole notes
+  (chant is often one measure) is split into bars of at most that, at the same times in every part
+  and voice: each cut at the last place where no note sounds and no tuplet is open in any of them
+  (a rest is cut in two), before the grace notes that lead into the next note, the
   closing barline on the last (reported as
   `measure longer than 16 whole notes split into N bars`;
   `musicxml splits a measure longer than a bar can be, and no note is lost`,
-  `musicxml splits one of tuplets, graces and chords only between them, every note read`).
-  With several parts, or a step back for a second voice, it is not split yet, and the report
-  counts what is past the longest bar, chord notes too, parts of one name together
+  `musicxml splits one of tuplets, graces and chords only between them, every note read`,
+  `musicxml splits one of several voices or parts at one time in all, every note read`,
+  `musicxml cuts a rest that lasts over the cut, and starts each voice at its own time`).
+  Where the voices leave no such place, or the divisions change within the measure, it is not split,
+  and the report counts what is past the longest bar, chord notes too, parts of one name together
   (`N notes past the longest bar (16 whole notes) left out`;
-  `musicxml says how many notes of a measure it cannot split are left out`,
-  `musicxml reads or counts every note of one it cannot split`). Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
+  `musicxml counts every note of one it cannot split`). Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
   then they played as ordinary notes): a cue note becomes a rest of its length, a cue grace
   note or cue chord member is left out, and so are the graces that lead into a cue note in their
   staff and voice (MuseScore anchors a grace on a hidden cue note; with the note silent the grace would dangle) (reported once per measure: `cue note (silent in
