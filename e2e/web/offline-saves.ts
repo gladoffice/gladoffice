@@ -349,6 +349,8 @@ const offlineSaves: Partial<Record<SavingKind, OfflineSave>> = {
       await page.mouse.down()
       await page.mouse.move(...at(0.7, 0.7), { steps: 8 })
       await page.mouse.up()
+      // the selected shape loads its handles: the edit's code, no save's
+      await expect(root.locator('.shape-handle[data-shape-handle="rect-size"]')).toBeVisible()
     },
     holds: (bytes) => textOf(bytes).includes('<rect'),
   },
