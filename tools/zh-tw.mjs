@@ -577,8 +577,6 @@ export const OVERRIDES = [
   // use and a combination, never Apply or Group. These come last, so they win (see above).
   ['应用', '應用', /packages\/templates\//],
   ['组合', '組合', /packages\/templates\//],
-  // The SVG and music libraries' names and descriptions speak of apps, never of Apply.
-  ['应用', '應用程式', /(?:apps\/svg\/library|packages\/music-library)\/translations\//],
   // The Help and docs pages say app far more often than Apply; OpenCC's word reads as both.
   ['应用', '應用', SITE_PAGES],
 ]
