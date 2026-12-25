@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { cutTold } from '@gladoffice/platform/cut-text'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { boundsToA1 } from '../ai/selection-scope'
 import { cellValueBounds } from '../univer-sync'
@@ -7,6 +8,24 @@ import type { UniverRuntime } from '../univer-state'
 export interface GridChange {
   id: string
   params?: unknown
+}
+
+type Written = Record<string, Record<string, { f?: unknown; v?: unknown } | null> | null>
+
+/** The texts of the cells a change wrote, as far as they fit, and how many are left out. */
+function writtenText(cells: Written, several: boolean): string {
+  let shown = ''
+  let left = 0
+  for (const [row, columns] of Object.entries(cells))
+    for (const [column, cell] of Object.entries(columns ?? {})) {
+      const text = String(cell?.f ?? cell?.v ?? '')
+      if (!text) continue
+      const at = { startRow: +row, endRow: +row, startColumn: +column, endColumn: +column }
+      const next = `${shown && `${shown}, `}${several ? `${boundsToA1(at)}: ` : ''}${cutTold(text, 80)}`
+      if (left || next.length > 200) left++
+      else shown = next
+    }
+  return left ? `${shown} (${left} more cells not shown)` : shown
 }
 
 /** What a change of the grid wrote and where, for the AI (docs/spec/agent-rpc.md, Places). */
@@ -19,10 +38,9 @@ export function placeOf(runtime: UniverRuntime, { id, params }: GridChange): str
     if (key === 'name') words.push(value)
     const area: CellBounds | null = value?.endRow === undefined ? cellValueBounds(value) : value
     if (!area) return value
-    const first = value[area.startRow]?.[area.startColumn]
     // whole rows and columns have no other bounds
     if (Object.values(area).every(Number.isInteger)) words.push(boundsToA1(area))
-    words.push(String(first?.f ?? first?.v ?? '').slice(0, 80))
+    if (area !== value) words.push(writtenText(value, boundsToA1(area).includes(':')))
   })
   return words.filter(Boolean).join(' ')
 }

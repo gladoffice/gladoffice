@@ -208,9 +208,11 @@ number is named anywhere:
   the place. An editor whose content is a value says `COMPARED` instead, and the words are the
   difference between the content its AI saw and the content now (`content()`, `changes()`). A
   refusal and a read begin with the places since the caller's look. Above 5,000 characters the
-  places come without their words. Sheets names a changed range with the text of its first cell
-  only, and PDF a note by its page, so a refusal asks the model to read first every place named
-  without all its words (`a refusal asks to read first what it names without its words`). A change
+  places come without their words. Sheets names a changed range with the text of its first cells
+  and says how many cells it does not show, and PDF a note by its page with its words, up to 200
+  characters and how many are left out, so a refusal asks the model to read first every place named
+  without all its words (`a refusal asks to read first what it names without its words`,
+  `a paste is named with the words of its cells, and how many the model is not shown`). A change
   that was taken back again is told as that, and the gate opens.
 - **A change that cannot be named** (`changed(null)`, words over 12,000 characters, more than 1,000
   changes) keeps the gate shut until the caller looks at the whole document (`inspect`), and the
@@ -236,19 +238,19 @@ number is named anywhere:
   makes itself (`turn: 'app'`, the design review) shows the model nothing, and its answer names no
   change. A call that will be refused is not asked about (`assess` answers null).
 
-| Editor      | Who counts                                               | Names the change by                                                            |
-| ----------- | -------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Code & Text | every change of the text                                 | the changed lines (a diff)                                                     |
-| Artboard    | the store's edit stamp                                   | page, element, field and its value                                             |
-| Docs        | every body transaction, every document store, the Info   | block by its lasting number, with its HTML; store or Info field and its value  |
-| Music       | the score model                                          | the changed text lines                                                         |
-| Sheets      | the grid's changes; a dialog or operation that has none  | the change, its sheet, ranges and first text; the dialog's or operation's name |
-| PDF         | every operation's commit, undo and redo; the text editor | the operation, its pages, the field or name; one over the whole file has none  |
-| Audio       | the project model                                        | track, clip or label, field and its value                                      |
-| SVG         | the drawing's store                                      | node, field and its value                                                      |
-| Image       | the picture's history                                    | the step's name and layer                                                      |
-| 3D          | the scene's history                                      | the nodes' ids                                                                 |
-| Viewers     | nothing changes                                          | nothing                                                                        |
+| Editor      | Who counts                                               | Names the change by                                                                 |
+| ----------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Code & Text | every change of the text                                 | the changed lines (a diff)                                                          |
+| Artboard    | the store's edit stamp                                   | page, element, field and its value                                                  |
+| Docs        | every body transaction, every document store, the Info   | block by its lasting number, with its HTML; store or Info field and its value       |
+| Music       | the score model                                          | the changed text lines                                                              |
+| Sheets      | the grid's changes; a dialog or operation that has none  | the change, its sheet, ranges and first texts; the dialog's or operation's name     |
+| PDF         | every operation's commit, undo and redo; the text editor | the operation, its pages, the field, name or note; one over the whole file has none |
+| Audio       | the project model                                        | track, clip or label, field and its value                                           |
+| SVG         | the drawing's store                                      | node, field and its value                                                           |
+| Image       | the picture's history                                    | the step's name and layer                                                           |
+| 3D          | the scene's history                                      | the nodes' ids                                                                      |
+| Viewers     | nothing changes                                          | nothing                                                                             |
 
 Acceptance: every editor runs one contract on its own surface
 (`packages/platform/tests/agent-gate-contract.ts`), and one without it fails
