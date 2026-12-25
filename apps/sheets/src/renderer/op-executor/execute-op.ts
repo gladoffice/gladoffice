@@ -52,7 +52,7 @@ import {
   type HeaderFooterParts,
   recordHyperlinkEdit,
 } from '../edit-journal'
-import { refreshPivotTables } from '../pivot-actions'
+import { panelsAfterPivotEdit, refreshPivotTables } from '../pivot-actions'
 import { refuseTakenDefinedName } from '../workbook-names'
 import { holdsVisuals } from '../univer-state'
 import { lazyGateFailure, editPivotTarget, tableOverlapping } from '../plan-operations'
@@ -297,6 +297,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         oldBounds: context.oldBounds,
       },
     )
+    panelsAfterPivotEdit(ctx.pivotContext(), context.pivotPath)
     setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'set_hyperlink') {
     // The cell's link style undoes natively; the target lives in the journal and the

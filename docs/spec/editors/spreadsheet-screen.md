@@ -116,6 +116,9 @@ statistics, whichever they are`.
   and the saved records place a row in the same member (`packages/xlsx-gateway/src/glad/pivot-members.ts`).
   A cell that is no member's text goes to the one with the same number, such as 7 shown as 7.00 since.
   Until 2026-12-25 "East" and "east" were two rows, and Refresh wrote the sum of both in each.
+- After Edit PivotTable, by the dialog or the assistant, its slicers show the members that are shown and
+  its timelines no range. A panel goes when the new layout has nothing for it: its field was taken out,
+  or the PivotTable is the file's, whose new definition is read after a save. Undo brings it back.
 - Refresh All leaves out the PivotTables of a deleted sheet.
 - Not offered until the file is opened again: a slicer or timeline on one of its report filters.
 - Acceptance (unit): `a new PivotTable reads as its file will`, `what a refresh finds is kept by a
@@ -127,7 +130,7 @@ takes the slicer back, then the PivotTable, which no command finds any more`, `G
 new PivotTable`, `the assistant is told of a new PivotTable`, `Subtotal beside a PivotTable or in its
 source is refused before it writes`, `a PivotTable reads its source sheet by any name, not the sheet
 that took the old one`, `members that differ only in case are one, on screen, after Refresh and in the
-records`, `Refresh All
+records`, `after Edit PivotTable its slicer shows what is shown, or goes with its field`, `Refresh All
 leaves out a PivotTable whose sheet was deleted`, `rows do not move and
 the sheet is not copied under a new PivotTable, as under a file's`
   (`apps/sheets/tests/new-pivot.test.ts`).

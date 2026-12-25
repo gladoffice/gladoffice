@@ -8,6 +8,7 @@ import { readSheetFeatures } from '../src/renderer/ai/workbook-readers'
 import { handleCreateSubtotal } from '../src/renderer/data-tools-actions'
 import { installExtraFunctions } from '../src/renderer/formula-extra-functions'
 import { t } from '../src/renderer/i18n/locale'
+import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
 import type { PivotFieldPicker, SlicerUiState } from '../src/renderer/panel-models'
 import {
   handleCreateSlicer,
@@ -256,6 +257,51 @@ describe.each([
       { at: 'F1:G5', source: 'Data!A1:C5', rows: [['Ann', 'Bob', 'Cy']] },
     ])
   })
+
+  it.each(['dialog', 'assistant'])(
+    'after Edit PivotTable its slicer shows what is shown, or goes with its field: %s',
+    async (door) => {
+      const edit = async (field: number) => {
+        if (door === 'dialog') {
+          const seed = pivotEditInitial(ctx)!
+          return handleEditPivotApply(ctx, {
+            sourceRange: seed.sourceRange,
+            rowFieldIndices: [field],
+            colFieldIndices: [],
+            groupings: [],
+            labelFilters: [],
+            valueFilters: [],
+            values: [{ fieldIndex: 2, agg: 'sum' }],
+            targetCell: 'F1',
+          } as never)
+        }
+        const op = {
+          op: 'edit_pivot',
+          sheetId: 'data',
+          cell: 'F2',
+          rowFields: [['Region', 'Rep'][field]!],
+          values: [{ field: 'Sales', agg: 'sum' }],
+        } as const
+        const context = { ...f.executorContext(), pivotContext: () => ctx }
+        const plan = planFromOps([op as never], f.workbook, 'Edit')
+        const { ok } = await applyChangePlan(plan, context, { userFacing: true })
+        return ok ? null : 'refused'
+      }
+      const { id, members } = slicer()
+      handleSlicerToggle(ctx, id, members[0]!.member)
+      const filtered = slicers
+      await settle()
+      expect(await edit(0)).toBeNull()
+      expect(cells('F2:G4').map((row) => row[1])).toEqual([3, 12, 15])
+      expect(slicers.map(({ selected }) => selected)).toEqual([[0, 1]])
+      await settle()
+      await f.command('univer.command.undo')
+      expect(slicers).toEqual(filtered)
+      await f.command('univer.command.redo')
+      expect(await edit(1)).toBeNull()
+      expect(slicers).toEqual([])
+    },
+  )
 
   it('Refresh of a new PivotTable takes a region its source has since', async () => {
     f.worksheet.getRange('A5:C5').setValues([['North', 'Cy', 8]])
