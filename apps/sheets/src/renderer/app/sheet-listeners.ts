@@ -73,6 +73,7 @@ import {
   SET_NUMFMT_MUTATION,
   REMOVE_NUMFMT_MUTATION,
   SHEET_LIFECYCLE_MUTATIONS,
+  REORDER_RANGE_MUTATION,
   FILTER_MUTATIONS,
   CF_MUTATIONS,
   DV_MUTATIONS,
@@ -220,6 +221,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
       !DEFINED_NAME_MUTATIONS.has(event.id) &&
       !NOTE_MUTATIONS.has(event.id) &&
       event.id !== CELLS_MOVED_MUTATION &&
+      event.id !== REORDER_RANGE_MUTATION &&
       event.id !== MOVE_ROWS_MUTATION &&
       event.id !== SET_FROZEN_MUTATION &&
       event.id !== TOGGLE_GRIDLINES_MUTATION &&
@@ -472,6 +474,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
     // only a CSV or TSV Save asks where a cell stood
     if (cellMove && state.file.textDelimiter)
       recordCellMove(state.editJournal.cellMoves, params.subUnitId, cellMove)
+    // the marks around a sort tell the journal the rest
+    if (event.id === REORDER_RANGE_MUTATION) return
     if (rowColumn || event.id === MOVE_ROWS_MUTATION) {
       if (!cellMove || !('index' in cellMove)) return
       const structuralOp = cellMove
