@@ -534,12 +534,13 @@ export function applyEdits(xml: string, edits: Edit[]): string {
     kept.push(e)
     cutoff = Math.max(cutoff, e.end)
   }
-  let out = xml
-  for (let i = kept.length - 1; i >= 0; i--) {
-    const e = kept[i]!
-    out = out.slice(0, e.start) + e.text + out.slice(e.end)
-  }
-  return out
+  let at = 0
+  const out = kept.map(({ start, end, text }) => {
+    const between = xml.slice(at, start)
+    at = end
+    return between + text
+  })
+  return out.join('') + xml.slice(at)
 }
 
 /** pending tracked changes in a part (range markers not counted) */
