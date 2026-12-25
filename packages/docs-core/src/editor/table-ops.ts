@@ -10,9 +10,9 @@ import {
   deleteColumn,
   deleteRow,
   isInTable,
-  mergeCells,
   selectedRect,
 } from '@tiptap/pm/tables'
+import { mergeCells } from './merged-cells'
 import { alignAttrFor, effectiveBidi } from './direction'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { t } from '../i18n/locale'
@@ -107,7 +107,7 @@ function blankCellContent(schema: Schema, like: PmNode): Fragment | PmNode {
 /** an empty cell that looks like `like`; what that one holds in the file is not its own */
 const emptyCell = (like: PmNode, attrs: Record<string, unknown> = {}): PmNode =>
   like.type.create(
-    { ...like.attrs, cellPlace: '', ...attrs },
+    { ...like.attrs, cellPlace: '', cellMerged: null, ...attrs },
     blankCellContent(like.type.schema, like),
   )
 

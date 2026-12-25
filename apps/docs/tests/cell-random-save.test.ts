@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Random tables under random table commands (docs-source-roundtrip.md, Writer hygiene): the file has
 // what the page shows and nothing deleted, each chart as long as its cell stands, and whole bookmarks.
-import { addColumnBefore, addRowBefore, deleteColumn, deleteRow } from '@tiptap/pm/tables'
+import {
+  addColumnBefore,
+  addRowBefore,
+  CellSelection,
+  deleteColumn,
+  deleteRow,
+} from '@tiptap/pm/tables'
 import type { Command } from '@tiptap/pm/state'
+import { mergeCells, placesOf } from '@gladoffice/docs-core/editor/merged-cells'
 import {
   deleteCells,
   insertRowsOrColumns,
@@ -83,20 +90,40 @@ const COMMANDS: Command[] = [
 const tokens = (text: string, kinds: string) =>
   (text.match(new RegExp(`[${kinds}]\\d+z`, 'g')) ?? []).sort()
 
-it.each(Array.from({ length: 60 }, (_, seed) => seed))('random table %i', async (seed) => {
+it.each(Array.from({ length: 120 }, (_, seed) => seed))('random table %i', async (seed) => {
   const random = randomOf(seed)
   const { bodyXml, charts } = randomTable(random)
   const file = await edit(await buildDocx({ bodyXml, withImage: true }))
   const { editor, at, drop, save } = file
   const pick = (places: number[]) => places[Math.floor(random() * places.length)]
+  /** nothing is typed in the space where a row ends early */
+  const isEditable = (pos: number) => !editor.state.doc.resolve(pos).parent.attrs.gridGap
+  const merge = () => {
+    const [from, to] = [pick(at('docTableCell')), pick(at('docTableCell'))]
+    const { state, view } = editor
+    if (state.doc.resolve(from!).node(1) !== state.doc.resolve(to!).node(1)) return
+    view.dispatch(state.tr.setSelection(CellSelection.create(state.doc, from!, to!)))
+    mergeCells(view.state, view.dispatch)
+  }
+  /** as a drop does: the paragraph comes with its attributes */
+  const move = (paragraph: number) => {
+    const { doc, tr } = editor.state
+    const node = doc.nodeAt(paragraph)!
+    if (doc.resolve(paragraph).parent.childCount < 2) return
+    const cells = at('docTableCell').filter((cell) => isEditable(cell + 1))
+    tr.delete(paragraph, paragraph + node.nodeSize)
+    editor.view.dispatch(tr.insert(tr.mapping.map(pick(cells)! + 1), node))
+  }
   for (let i = 0; i < 3; i++) {
-    const paragraph = pick(at('docParagraph').slice(0, -1))
+    const paragraph = pick(at('docParagraph').slice(0, -1).filter(isEditable))
     const picture = pick(at('docInlineImage'))
     const kind = random()
     if (kind < 0.2 && picture !== undefined) drop(picture)
     else if (paragraph !== undefined) {
       editor.commands.setTextSelection(paragraph + 1)
-      if (kind < 0.35) editor.view.dispatch(editor.state.tr.insertText(`T${900 + i}z `))
+      if (kind < 0.3) editor.view.dispatch(editor.state.tr.insertText(`T${900 + i}z `))
+      else if (kind < 0.5) merge()
+      else if (kind < 0.6) move(paragraph)
       else COMMANDS[Math.floor(random() * COMMANDS.length)]!(editor.state, editor.view.dispatch)
     }
   }
@@ -106,10 +133,13 @@ it.each(Array.from({ length: 60 }, (_, seed) => seed))('random table %i', async 
     page += `${text ?? ''} `
     if (type.name === 'docCellBoxes') page += JSON.stringify(attrs.boxes)
     if (type.name === 'docInlineImage') page += attrs.xml
-    if (attrs.cellPlace) places.add(attrs.cellPlace)
+    if ('cellPlace' in attrs) placesOf(attrs).forEach((place) => places.add(place))
   })
   const { xml } = await save()
-  expect(tokens(xml, 'TXI')).toEqual(tokens(page, 'TXI'))
+  expect(tokens(xml, 'XI')).toEqual(tokens(page, 'XI'))
+  // a letter alike by chance keeps its run, with marks and drawings between it and the next
+  const text = xml.replace(/<w:drawing>.*?<\/w:drawing>|<[^>]+>/gs, '')
+  expect(tokens(text, 'T')).toEqual(tokens(page, 'T'))
   const alive = [...charts].flatMap(([chart, place]) => (places.has(place) ? [chart] : []))
   expect(tokens(xml, 'C')).toEqual(alive.sort())
   const order = new Map<string, string>()

@@ -567,7 +567,8 @@ export function inheritTableFormatting(
             const mapped = mapGridRow(j, row, rowMerged(j))
             mapped.attrs = { ...mapped.attrs, rowSource }
             if (rowSource == null)
-              for (const cell of mapped.content!) cell.attrs = { ...cell.attrs, cellPlace: null }
+              for (const cell of mapped.content!)
+                cell.attrs = { ...cell.attrs, cellPlace: null, cellMerged: null }
             return mapped
           }
           const oldRow = old.child(j)
@@ -582,8 +583,10 @@ export function inheritTableFormatting(
             const k = Math.min(c, oldCells.length - 1)
             const cell = inheritCell(oldRow.child(k), oldCells[k], newCell, 'style')
             // the same column, or the same words where the columns are others
-            if (rowSource != null && (geometry || cellText(oldCells[k]!) === cellText(newCell)))
-              cell.attrs!.cellPlace = oldCells[k]!.attrs?.cellPlace ?? null
+            if (rowSource != null && (geometry || cellText(oldCells[k]!) === cellText(newCell))) {
+              const { cellPlace = null, cellMerged = null } = oldCells[k]!.attrs ?? {}
+              Object.assign(cell.attrs!, { cellPlace, cellMerged })
+            }
             if (geometry) {
               cell.attrs!.colspan = oldCells[k].attrs?.colspan ?? 1
               cell.attrs!.colwidth = oldCells[k].attrs?.colwidth ?? null

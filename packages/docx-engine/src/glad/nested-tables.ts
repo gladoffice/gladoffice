@@ -54,6 +54,23 @@ export function besideNested(
     .join('')
 }
 
+/** what a cell holds with `tables` put in, each after so many (`at`) of its paragraphs and tables,
+ *  and after the controls that end there */
+export function withTables(content: string, tables: readonly { at: number; xml: string }[]) {
+  const held = nestedSegments(content, 0)
+  const paragraphs = xmlSegments(content, 'w:p', 0, content.length)
+  const items = [
+    ...held,
+    ...paragraphs.filter((p) => !held.some(({ start, end }) => start < p.start && p.end < end)),
+  ].sort((a, b) => a.start - b.start)
+  const out = tables.reduceRight((xml, table) => {
+    let at = items[table.at - 1]?.end ?? 0
+    if (at) at += /^(?:\s*<\/w:sdtContent>\s*<\/w:sdt>)*/.exec(content.slice(at))![0].length
+    return xml.slice(0, at) + table.xml + xml.slice(at)
+  }, content)
+  return out.endsWith('</w:tbl>') ? `${out}<w:p/>` : out
+}
+
 /** the ends in `xml` of a bookmark, comment or permission whose other end stands outside it */
 export function strayEnds(xml: string): string {
   const ends = [...xml.matchAll(/<w:(bookmark|commentRange|perm)(?:Start|End)\b[^>]*\/>/g)].map(

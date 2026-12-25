@@ -30,7 +30,7 @@ import { replaceEquations } from '../equation'
 import { shapeWrapOf } from '../floating-z-order'
 import type { PmNode } from '../convert'
 import { cellAsRejected, mergeRuns } from './generated-blocks'
-import { isTypedIn, withoutPictures } from './pm-table-model'
+import { cellTexts, isTypedIn, withoutPictures } from './pm-table-model'
 import { normalizedFormat, normalizedRuns } from './signatures'
 
 type Attrs = NonNullable<PmNode['attrs']>
@@ -334,6 +334,10 @@ export function tableTextsPatchFromModel(
           if (shape(nt) !== shape(origNt)) rebuild(r)
           return nestedTextsDiff(nt, origNt)
         })
+        // a paragraph dragged past a table: the texts are as they were
+        const was = originalCell.nestedTableAnchors
+        const isElsewhere = (at: number, i: number) => from[i]! >= 0 && at !== was?.[from[i]!]
+        if (!paras && cell.nestedTableAnchors?.some(isElsewhere)) rebuild(r)
         if (!paras && nested.every((g) => g === null)) return null
         changed = true
         return { nested, paras, anchors: cell.nestedTableAnchors }
@@ -450,7 +454,8 @@ function nestedTextsDiff(
       if (!originalCell || cell.vMerge === 'continue') return null
       const text = cell.paras.join('\n')
       const richTexts = parsedCellParaTexts(originalCell)
-      const isSame = text === originalCell.paras.join('\n') || text === richTexts.join('\n')
+      const plain = cell.richParas ? originalCell.paras : cellTexts(originalCell)
+      const isSame = text === plain.join('\n') || text === richTexts.join('\n')
       if (isSame && !cell.gonePictures) return null
       changed = true
       const pictures =
@@ -462,9 +467,7 @@ function nestedTextsDiff(
         )
       if (isSame) return { pictures }
       if (cell.paras.length !== originalCell.paras.length) return { pictures, paras: cell.paras }
-      const paras = cell.paras.map((p, i) =>
-        p === originalCell.paras[i] || p === richTexts[i] ? null : p,
-      )
+      const paras = cell.paras.map((p, i) => (p === plain[i] || p === richTexts[i] ? null : p))
       return { pictures, paras }
     })
   })

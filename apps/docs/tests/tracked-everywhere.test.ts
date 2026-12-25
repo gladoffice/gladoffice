@@ -534,6 +534,26 @@ describe('nested tables: what is saved and settled is what stands there', () => 
     }
   })
 
+  it.each(['accept', 'reject'] as const)(
+    '%s all leaves the picture of a nested cell that was typed in on the page',
+    async (mode) => {
+      const typed = `<w:tc><w:p><w:r><w:t>Words</w:t></w:r>${/<w:r>.*<\/w:r>/.exec(IMAGE_PARAGRAPH_XML)![0]}</w:p></w:tc>`
+      const { editor, nested, xml, all } = await start(
+        outer(table(struck, row(typed + cell('K2')))),
+      )
+      const [{ node, pos }] = nested() as [{ node: typeof editor.state.doc; pos: number }]
+      const model = structuredClone(node.attrs.model)
+      const own = model.rows[1][0]
+      Object.assign(own, { paras: ['Typed'], typedOver: own.richParas, richParas: undefined })
+      editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, 'model', model))
+      const pictures = () => editor.view.dom.querySelectorAll('.doc-nested-table img').length
+      expect(pictures()).toBe(1)
+      await all(mode)
+      expect(pictures()).toBe(1)
+      expect(await xml()).toMatch(/Typed<\/w:t>.*<w:drawing/)
+    },
+  )
+
   it('a nested table that Reject cannot settle leaves its neighbour alone', async () => {
     const merged = table(
       row(cell('G1', `<w:cellMerge ${by('Bob')} w:vMerge="rest"/>`) + cell('G2'), ins),

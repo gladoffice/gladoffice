@@ -3,6 +3,7 @@
 // paragraph in the place of the original it came from, inside the content control that held it.
 import {
   mergeCellParaFormat,
+  mergePPrFormat,
   PPR_CHILD_ORDER,
   setPPrChange,
   splitXmlChildren,
@@ -43,7 +44,7 @@ const inShell = (shell: TableParagraph['shell'], xml: string) =>
 /** the properties of a cell paragraph opened as `was`: only what is other in `now` is written */
 export function cellPPr(raw: string, now: CellParaFormat, was: CellParaFormat = {}): string {
   if (now.pPrRejected) raw = resolvePropChangeXml(raw, 'w:pPrChange', 'reject')
-  const differs = (key: 'styleId' | 'list' | 'pPrChange') =>
+  const differs = (key: 'styleId' | 'list' | 'dropCap' | 'pPrChange') =>
     JSON.stringify(now[key] ?? null) !== JSON.stringify(was[key] ?? null)
   const style = differs('styleId')
   // the direction the style gives, which the editor does not hold: left and right turn with it
@@ -62,6 +63,10 @@ export function cellPPr(raw: string, now: CellParaFormat, was: CellParaFormat = 
     const xml = `<w:numPr><w:ilvl w:val="${ilvl}"/><w:numId w:val="${escapeXmlAttr(numId)}"/></w:numPr>`
     out = withPPrChild(out, 'w:numPr', off ? null : xml)
   }
+  if (differs('dropCap'))
+    out = now.dropCap
+      ? mergePPrFormat(out || '<w:pPr></w:pPr>', now, was, new Set(['w:framePr']))
+      : withPPrChild(out, 'w:framePr', null)
   if (!differs('pPrChange')) return out
   return now.pPrChange ? setPPrChange(out, now.pPrChange) : stripPPrChange(out)
 }
@@ -170,9 +175,10 @@ export function editedCell(
   const patches = paras.map((entry) => (typeof entry === 'string' ? null : entry))
   if (opened?.length !== segs.length && patches.some(Boolean)) return null
   const originals = segs.map((seg) => tcXml.slice(seg.start, seg.end))
-  // of plain texts those at the end that stayed are told by their text, the others by their place
+  // of plain texts those at the end that stayed are told by their text, the others by their place;
+  // the line of a cleared cell is its first, so that a control round that one stays
   let tail = 0
-  if (!aligned)
+  if (!aligned && paras.some(Boolean))
     while (tail < segs.length && paras.at(-1 - tail) === textOf(originals.at(-1 - tail)!)) tail++
   const placeOf = (i: number) =>
     i >= paras.length - tail ? i - paras.length + segs.length : i < segs.length - tail ? i : -1

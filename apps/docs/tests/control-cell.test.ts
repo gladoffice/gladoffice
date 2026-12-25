@@ -21,7 +21,8 @@ const BODY =
   '</w:tc></w:tr></w:tbl><w:p/>'
 
 /** a drop cap in a cell: only a rebuilt row can write it */
-const DROP = { dropCap: '{"type":"drop","lines":3}' }
+/** what no patch writes */
+const DROP = { textDirection: 'tbRl' }
 const LIST = { kind: 'bullet', numId: '1', ilvl: 0 }
 
 const editors: Editor[] = []
@@ -199,7 +200,7 @@ describe('a table cell holding a content control', () => {
       return patchableRows(tr.doc.firstChild!.toJSON() as PmNode)[1] === 1
     })
     const written =
-      'align bidi bookmarks borderLines borders contextualSpacing hiddenBookmarks indentFirstLine indentLeft indentRight keepLines keepNext lineRawTwips lineRule lineSpacing pPrChange pPrRejected pageBreakBefore paraMarkDel paraMarkIns sdtShell shadingFill spaceAfter spaceBefore styleId suppressLineNumbers tabStops widowControl'
+      'align bidi bookmarks borderLines borders contextualSpacing dropCap hiddenBookmarks indentFirstLine indentLeft indentRight keepLines keepNext lineRawTwips lineRule lineSpacing pPrChange pPrRejected pageBreakBefore paraMarkDel paraMarkIns sdtShell shadingFill spaceAfter spaceBefore styleId suppressLineNumbers tabStops widowControl'
     const notOfTheParagraph =
       'aiChanged bidiInferred borderReset caretMarks cellBefore cellSource commentEnds commentStarts docxIndex markHidden sectionBreak shadingClear shadingDisplay'
     expect(patched.sort()).toEqual(`${written} ${notOfTheParagraph}`.split(' ').sort())
@@ -213,6 +214,10 @@ describe('a table cell holding a content control', () => {
     [
       { styleId: 'Heading2', align: 'center' },
       '<w:pStyle w:val="Heading2"/><w:keepNext/><w:jc w:val="center"/>',
+    ],
+    [
+      { dropCap: '{"type":"margin","lines":2}' },
+      '<w:keepNext/><w:framePr w:dropCap="margin" w:lines="2" w:wrap="around" w:vAnchor="text" w:hAnchor="text"/>',
     ],
     [LIST, `<w:keepNext/>${NUM}`],
     [{ indentRight: 240 }, '<w:keepNext/><w:ind w:right="240"/>'],

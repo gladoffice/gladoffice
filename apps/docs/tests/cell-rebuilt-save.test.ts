@@ -1,14 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the cells of a table hold stays in the file when their row or table is written again
 // (docs-source-roundtrip.md, Writer hygiene).
-import { deleteColumn, mergeCells, CellSelection, deleteCellSelection } from '@tiptap/pm/tables'
+import type { Command } from '@tiptap/pm/state'
+import {
+  addRowBefore,
+  deleteColumn,
+  deleteRow,
+  CellSelection,
+  deleteCellSelection,
+} from '@tiptap/pm/tables'
+import { mergeCells } from '@gladoffice/docs-core/editor/merged-cells'
 import {
   deleteCells,
   splitCellsInto,
   insertRowsOrColumns,
   splitTableAtSelection,
 } from '@gladoffice/docs-core/editor/table-ops'
-import { expect, it } from 'vitest'
+import { insertTableAt } from '../src/renderer/insert-actions'
+import { executeOps } from '@gladoffice/docs-core/ai/ops'
+import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
+import { NodeSelection } from '@tiptap/pm/state'
+import { describe, expect, it, vi } from 'vitest'
 import { buildDocx, TINY_PNG_BASE64 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import {
   box,
@@ -57,11 +69,38 @@ const holds = async ({ save }: File) => {
   return xml
 }
 
+it('a drop cap and a new nested table leave all the cell holds', async () => {
+  const file = await held()
+  setBlock(file, 'Words', DROP)
+  expect((await file.save()).xml).toContain(
+    HELD.replace(
+      '<w:p>',
+      '<w:p><w:pPr><w:framePr w:dropCap="drop" w:lines="3" w:wrap="around" w:vAnchor="text" w:hAnchor="text"/></w:pPr>',
+    ),
+  )
+  setBlock(file, 'Words', { dropCap: null })
+  caret(file, 'Words')
+  insertTableAt(file.editor, 1, 2)
+  const xml = await holds(file)
+  expect(xml.split(HELD)[1]).toMatch(/^<w:tbl>.*?<\/w:tbl><w:p><\/w:p><\/w:tc>/)
+  expect(xml).toContain(NEIGHBOUR)
+  // between the paragraphs, beside a table the cell had
+  const cell = p(run('Before') + box('Boxed')) + inner('Inner') + p(run('After'))
+  const both = await edit(await buildDocx({ bodyXml: table(cell) }))
+  const { state, view } = both.editor
+  const at = both.at('docNestedTable')[0]!
+  const [model, place] = [{ rows: [[{ paras: ['New'] }]] }, null]
+  const node = state.schema.nodes.docNestedTable!.create({ model, place })
+  view.dispatch(state.tr.insert(at + 1, node).insert(at, node))
+  const words = (await both.save()).xml.match(/<w:t[ >][^<]+/g)!.map((t) => t.replace(/.*>/, ''))
+  expect(words).toEqual(['Before', 'Boxed', 'New', 'Inner', 'New', 'After'])
+})
+
 it('a cell that must be generated leaves the other cells of its row as read', async () => {
   const file = await held()
-  setBlock(file, 'Edited', DROP)
+  setBlock(file, 'Edited', { textDirection: 'tbRl' })
   const xml = await holds(file)
-  expect(xml).toContain('w:dropCap="drop"')
+  expect(xml).toContain('<w:textDirection w:val="tbRl"/>')
   expect(xml).toContain(NEIGHBOUR)
 })
 
@@ -135,13 +174,193 @@ it('two cells merged keep the words of both and what the first holds', async () 
   expect(xml).toContain('<c:chart')
 })
 
-it('a merge that would lose the control of the other cell refuses the save', async () => {
-  const file = await held(control(p(run('Bound'))))
-  const [first, second] = file.at('docTableCell')
-  const { state, view } = file.editor
-  view.dispatch(state.tr.setSelection(CellSelection.create(state.doc, first!, second!)))
+/** Merge Cells over the cells from one to another */
+const mergeOver = ({ editor, at }: File, from: number, to: number) => {
+  const cells = at('docTableCell')
+  const { state, view } = editor
+  view.dispatch(state.tr.setSelection(CellSelection.create(state.doc, cells[from]!, cells[to]!)))
   mergeCells(view.state, view.dispatch)
-  await expect(file.save()).rejects.toThrow()
+}
+
+it('cells merged keep all they hold: text boxes, charts, bookmarks, controls, nested tables', async () => {
+  const second =
+    p('<w:bookmarkStart w:id="4" w:name="two"/>' + run('Two') + '<w:bookmarkEnd w:id="4"/>') +
+    inner('Inner') +
+    control(p(run('Bound') + CHART(inLine))) +
+    p(run('Last') + box('Second'))
+  const file = await held(second)
+  mergeOver(file, 0, 1)
+  expect((await file.save()).xml).toContain(HELD + second + '</w:tc>')
+  // a merged cell merged again, and an edit in it
+  mergeOver(file, 0, 1)
+  const at = caret(file, 'Bound')
+  file.editor.view.dispatch(file.editor.state.tr.insertText('X', at + 'Bound'.length))
+  const all = HELD + second.replace('Bound', 'BoundX') + NEIGHBOUR
+  expect((await file.save()).xml).toContain(all + '</w:tc>')
+  file.editor.commands.undo()
+  file.editor.commands.undo()
+  file.editor.commands.undo()
+  const { xml } = await file.save()
+  expect(xml).toContain(`${HELD}</w:tc><w:tc>${second}</w:tc><w:tc>${NEIGHBOUR}</w:tc>`)
+})
+
+it('an empty cell merged into another, or the other way round, keeps its chart', async () => {
+  const chart = p(CHART(inLine))
+  for (const cells of [
+    [chart, p(run('Words'))],
+    [p(run('Words')), chart],
+  ]) {
+    const file = await edit(await buildDocx({ bodyXml: table(...cells, NEIGHBOUR) + p() }))
+    mergeOver(file, 0, 1)
+    const { xml } = await file.save()
+    expect(xml.match(/<c:chart/g)).toHaveLength(1)
+    expect(xml).toContain('Words')
+    // one paragraph, as in Word, and the cell beside it
+    expect(xml.slice(0, xml.indexOf('Other')).match(/<w:p>/g)).toHaveLength(2)
+  }
+})
+
+it('the assistant merges cells with all they hold', async () => {
+  const second = p(run('Two') + CHART(inLine)) + control(p(run('Bound') + box('Second')))
+  const file = await held(second)
+  const range = { row: 0, col: 0, colEnd: 1 }
+  const done = executeOps(file.editor, [
+    { op: 'mergeTableCells', target: { blockIndexes: [0] }, range },
+  ])
+  expect(done.error ?? '').toBe('')
+  expect((await file.save()).xml).toContain(HELD + second + '</w:tc>')
+})
+
+it('a paragraph dropped into another cell takes nothing of that cell, and a merge after it', async () => {
+  const file = await held(p(run('Moved')) + p(run('Stays') + box('Second')))
+  const { view } = file.editor
+  view.setProps({ handleDOMEvents: { drop: noteDrop }, transformPasted: freshDragCopy })
+  const at = caret(file, 'Moved') - 1
+  view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, at)))
+  const picked = view.state.selection as NodeSelection
+  vi.spyOn(view, 'posAtCoords').mockReturnValue({ pos: caret(file, 'Held') - 1, inside: -1 })
+  view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, at)))
+  view.dragging = { slice: picked.content(), move: true, node: picked } as typeof view.dragging
+  const drop = new Event('drop', { bubbles: true, cancelable: true })
+  Object.assign(drop, { dataTransfer: {}, clientX: 0, clientY: 0 })
+  view.dom.dispatchEvent(drop)
+  const left = p(run('Stays') + box('Second'))
+  const words = (xml: string) =>
+    xml
+      .replace(/<w:drawing>.*?<\/w:drawing>|<[^>]+>/gs, ' ')
+      .split(/\s+/)
+      .join(' ')
+  const { xml } = await file.save()
+  expect(words(xml)).toContain('Words Moved Held Stays Other')
+  expect(xml).toContain(control(p(run('Held'))))
+  expect(xml).toContain(`<w:tc>${left}</w:tc>`)
+  mergeOver(file, 0, 1)
+  expect((await file.save()).xml).toContain(`${control(p(run('Held')))}${left}</w:tc>`)
+})
+
+const CONTROL = (id: number, content: string) => control(content).replace('"5"', `"${id}"`)
+const ROW = (...cells: string[]) => `<w:tr>${cells.join('')}</w:tr>`
+const CELL = (text: string) => `<w:tc>${p(run(text))}</w:tc>`
+it('the controls around rows and around cells stay when the table is written again', async () => {
+  const body =
+    ROW(CELL('Head'), CELL('Top')) +
+    CONTROL(
+      1,
+      CONTROL(2, ROW(CELL('One'), CONTROL(3, CELL('Two')))) +
+        CONTROL(4, ROW(CELL('Three'), CELL('Four'))),
+    ) +
+    ROW(CELL('Foot'), CELL('Low'))
+  /** the words of the saved file, a control as its number and brackets */
+  const after = async (words: string, ...commands: Command[]) => {
+    const file = await edit(await buildDocx({ bodyXml: rows(body) + p(run('End')) }))
+    caret(file, words)
+    for (const command of commands) command(file.editor.state, file.editor.view.dispatch)
+    const { xml } = await file.save()
+    return xml
+      .slice(xml.indexOf('<w:body>'))
+      .replace(/<w:id w:val="(\d)"\/>/g, '$1(')
+      .replace(/<\/w:sdt>/g, ')')
+      .replace(/<\/w:tr>/g, '/')
+      .replace(/<\/w:t[ch]>/g, ' ')
+      .replace(/<[^>]+>/g, '')
+      .replace('End', '')
+  }
+  const right = insertRowsOrColumns(1, 'right', 900)
+  expect(await after('Head', right)).toBe(
+    'Head  Top /1(2(One  3(Two )/)4(Three  Four /))Foot  Low /',
+  )
+  expect(await after('Two', deleteColumn)).toBe('Head /1(2(One /)4(Three /))Foot /')
+  expect(await after('One', insertRowsOrColumns(1, 'below', 900))).toBe(
+    'Head Top /1(2(One 3(Two )/)  /4(Three Four /))Foot Low /',
+  )
+  expect(await after('One', deleteRow)).toBe('Head Top /1(4(Three Four /))Foot Low /')
+  expect(await after('Three', splitTableAtSelection())).toMatch(
+    /^Head Top \/1\(2\(One 3\(Two \)\/\)\).*4\(Three Four \/\)Foot Low \/$/s,
+  )
+})
+
+describe('a table whose rows are written again', () => {
+  const again = async (bodyXml: string, act: Command = addRowBefore) => {
+    const file = await edit(await buildDocx({ bodyXml: bodyXml + p(run('End')) }))
+    caret(file, 'Here')
+    act(file.editor.state, file.editor.view.dispatch)
+    return (await file.save()).xml.replace(/.*<w:body>/s, '')
+  }
+  const twice = async (bodyXml: string) => {
+    const first = await again(bodyXml)
+    return [first, await again(first.replace(/<w:p[^>]*><w:r><w:t>End.*/s, ''))]
+  }
+  const count = (xml: string, tag: string) => xml.split(tag).length - 1
+
+  it('saves with a row of only merged-down cells', async () => {
+    const down = (merge: string, text = '') =>
+      `<w:tc><w:tcPr><w:vMerge${merge}/></w:tcPr>${p(text && run(text))}</w:tc>`
+    const start = ' w:val="restart"'
+    const body = rows(
+      ROW(CELL('Here'), CELL('Top')) +
+        ROW(down(start, 'A'), down(start, 'B')) +
+        ROW(down(''), down('')),
+    )
+    for (const act of [addRowBefore, insertRowsOrColumns(1, 'right', 900), deleteRow])
+      expect(await again(body, act)).toContain('<w:vMerge/>')
+  })
+
+  it('has the control around the whole table once, after every session', async () => {
+    const own = CONTROL(2, ROW(CELL('Here'), CELL('Two')))
+    for (const [xml, n] of [
+      [control(rows(ROW(CELL('Here'), CELL('Two')))), 1],
+      [control(rows(own + ROW(CELL('Three'), CELL('Four')))), 2],
+      [control(p(run('Before')) + rows(own)), 2],
+      [control(rows(own) + p(run('After'))), 2],
+      [control(rows(own)) + rows(ROW(CELL('Next'))), 2],
+    ] as const)
+      for (const saved of await twice(xml)) {
+        expect([count(saved, '<w:sdt>'), count(saved, '</w:sdt>')], xml).toEqual([n, n])
+        expect(count(saved, '<w:id w:val="5"/>')).toBe(1)
+      }
+  })
+
+  it('takes a control without content for none of its rows', async () => {
+    const empty = (content: string) =>
+      `<w:sdt><w:sdtPr><w:id w:val="8"/></w:sdtPr>${content}</w:sdt>`
+    for (const content of ['<w:sdtContent/>', '<w:sdtContent></w:sdtContent>', '']) {
+      const xml = await again(
+        rows(empty(content) + CONTROL(2, ROW(CELL('Here'))) + ROW(CELL('Low'))),
+      )
+      expect(xml).toMatch(/w:val="2".*Here.*<\/w:tr><\/w:sdtContent><\/w:sdt>.*Low/s)
+      expect([count(xml, 'Here'), count(xml, '<w:sdt>'), count(xml, '</w:sdt>')]).toEqual([1, 1, 1])
+    }
+  })
+})
+
+it('a text box deleted from a merged cell is the one that goes', async () => {
+  const file = await held(p(run('Two') + box('Second')) + p(run('Three') + box('Third')))
+  mergeOver(file, 0, 1)
+  file.drop(file.at('docCellBoxes')[1]!)
+  const { xml } = await file.save()
+  expect(xml).toContain(
+    `${HELD}${p(run('Two') + '<w:r></w:r>')}${p(run('Three') + box('Third'))}</w:tc>`,
+  )
 })
 
 it('a cleared cell keeps what the page does not show, and nothing that was on it', async () => {
@@ -293,6 +512,22 @@ it('Enter and a deleted paragraph beside a nested table keep the order', async (
   file.editor.view.dispatch(file.editor.state.tr.delete(from, from + 'After'.length + 4))
   expect(await words()).toEqual(['Before', 'Boxed', 'Inner'])
   expect((await file.save()).cell).toMatch(/<\/w:tbl><w:p[^>]*\/><\/w:tc>$/)
+})
+
+it.each([
+  ['one more before it', p(run('Lead')), 'LeadInnerMovedBoxedAfter'],
+  ['none before it', '', 'InnerMovedBoxedAfter'],
+])('a paragraph dragged behind a nested table is saved there, with %s', async (_, lead, words) => {
+  const cell = lead + p(run('Moved') + box('Boxed')) + inner('Inner') + p(run('After'))
+  const file = await edit(await buildDocx({ bodyXml: table(cell) }))
+  const from = caret(file, 'Moved') - 1
+  const { state, view } = file.editor
+  const node = state.doc.nodeAt(from)!
+  const to = file.at('docNestedTable')[0]! + 1
+  view.dispatch(state.tr.insert(to, node).delete(from, from + node.nodeSize))
+  expect(file.editor.getText()).toContain('Moved')
+  const { xml } = await file.save()
+  expect(xml.replace(/<wp:pos[^/]*\/wp:posOffset>|<[^>]+>|\s/g, '')).toBe(words)
 })
 
 it('a paragraph put between a nested table and the text after it stays there', async () => {
