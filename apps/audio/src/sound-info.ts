@@ -238,6 +238,7 @@ function recoveryCopy(
   wav: Uint8Array,
   source: Uint8Array | undefined,
   meta: RecoverySource['meta'],
+  moved: boolean,
   name?: string,
 ): { bytes: Uint8Array; keepsTags?: true; saveAsFirst?: true } {
   if (!source) return { bytes: wav }
@@ -251,7 +252,7 @@ function recoveryCopy(
     return { bytes: wav, saveAsFirst: true }
   // a WAV's own tags are in its copy already
   if (encoding.startsWith('wav')) return { bytes: wav }
-  return { bytes: withRecoverySource(wav, source, meta), keepsTags: true }
+  return { bytes: withRecoverySource(wav, source, meta, moved), keepsTags: true }
 }
 
 /** what the editor takes, as one value (the editor reads it after one dynamic import) */

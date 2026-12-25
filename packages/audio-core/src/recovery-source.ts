@@ -16,6 +16,8 @@ export interface RecoverySource {
   /** the file's start: every tag and metadata block, no sound to speak of */
   head: Uint8Array
   meta: ProjectMeta
+  /** the sound was moved in time since the file was read (`AudioDoc.moved`) */
+  moved: boolean
 }
 
 /** the start of a FLAC, Ogg or MP3 whose tags read (tags-file.ts), up to its sound */
@@ -57,8 +59,9 @@ export function withRecoverySource(
   wav: Uint8Array,
   source: Uint8Array,
   meta: ProjectMeta,
+  moved = false,
 ): Uint8Array {
-  const json = new TextEncoder().encode(JSON.stringify(meta))
+  const json = new TextEncoder().encode(JSON.stringify(moved ? { ...meta, moved } : meta))
   const body = concat([le32(json.length), json, headOf(source)])
   const even = (b: Uint8Array) => (b.length % 2 ? [b, new Uint8Array(1)] : [b])
   return sized(
@@ -75,9 +78,11 @@ export function recoverySource(b: Uint8Array): (RecoverySource & { wav: Uint8Arr
     if (ascii(b, at) === CHUNK) {
       const from = at + 12
       const json = from + view.getUint32(at + 8, true)
+      const kept = JSON.parse(new TextDecoder().decode(b.subarray(from, json)))
       return {
         wav: sized(b.slice(0, at)),
-        meta: cleanProjectMeta(JSON.parse(new TextDecoder().decode(b.subarray(from, json)))),
+        meta: cleanProjectMeta(kept),
+        moved: kept.moved === true,
         head: b.slice(json, at + 8 + size),
       }
     }

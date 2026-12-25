@@ -322,14 +322,16 @@ export function nameEvent(
   if (names.length) event.spelled = names
   else delete event.spelled
 }
-/** An event's kept names after a move by `steps`, of all its pitches or of `from`; none after another move. */
+/**
+ * An event's names after a move by `steps`, of all its pitches or of `from`; none after another
+ * move. A pitch the key names itself counts too: a step can pass through one (B♭ major's B♮).
+ */
 export const steppedNames = (event: NoteEvent, key: KeyInfo, steps?: number, from?: number) =>
-  (steps === undefined ? [] : (event.spelled ?? [])).flatMap((name) => {
-    const pitch = parsePitchName(name)!
-    return from === undefined || pitch === from
-      ? [spelledName(stepSpelled(pitch, steps!, key, [name]))]
-      : []
-  })
+  steps === undefined || event.pitch === null
+    ? []
+    : (from === undefined ? [event.pitch, ...(event.chord ?? [])] : [from]).map((pitch) =>
+        spelledName(stepSpelled(pitch, steps, key, event.spelled)),
+      )
 /** Changes a key; the notes of the bars it holds in are spelled by it (format-ops.md, Event strings). */
 export function changeKey(doc: MusicDoc, change: () => void): void {
   const keys = () => doc.sections.map((s) => sectionContexts(doc, s).map((c) => c.key))

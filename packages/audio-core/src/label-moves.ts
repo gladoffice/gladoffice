@@ -28,12 +28,14 @@ export function movedLabels(labels: readonly Label[], edit: Moved): readonly Lab
   const { from, to, length, how } = edit
   if (how === 'reversed') {
     const last = from + length
-    const out = labels.map((l) =>
+    const out = labels.map((l) => {
       // a point where it ends marks what follows, if anything does
-      l.at < from || l.end > last || l.at >= to
-        ? l
-        : { ...l, at: from + last - l.end, end: from + last - l.at },
-    )
+      if (l.at < from || l.end > last || l.at >= to) return l
+      // a point marks the frame that starts there, so a second Reverse brings it back
+      const end = Math.max(l.end, l.at + 1)
+      const at = from + last - end
+      return { ...l, at, end: l.end > l.at ? from + last - l.at : at }
+    })
     return out.every((l, i) => l === labels[i])
       ? labels
       : out.sort((a, b) => a.at - b.at || a.end - b.end)

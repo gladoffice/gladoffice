@@ -97,6 +97,10 @@ describe('the written spelling of a note', () => {
     expect(line(move(1, { note: 4, pitch: 62 }))).toMatch(/ Eb4\+F#4\/4~F#4;\(1$/)
     expect(line({ op: 'transpose', ...at, steps: 1 })).toBe('A4/4 G#4/4 Ab4/4 Eb4+G#4/4~G#4;(1')
     expect(line({ op: 'transpose', ...at, semitones: 2 })).toBe('A4/4 Ab4/4 Ab4/4 E4+Ab4/4~Ab4;(1')
+    // single steps through notes the key names itself (B natural) keep the offset, both ways
+    const steps = (n: number, by: number) => Array.from({ length: n }, () => move(by, { note: 2 }))
+    expect(line(...steps(4, 1))).toMatch(/^G4\/4 C#5\/4 /)
+    expect(line(...steps(8, 1), ...steps(8, -1))).toBe(LINE)
     const orn = (note: number, type: string) =>
       events(run({ op: 'setExpression', ...at, bar: 1, note, orn: { type } }), melody)[note - 1]!
         .orn

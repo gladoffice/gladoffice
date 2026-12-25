@@ -145,7 +145,7 @@ export async function mountEditor(
   let sourceEncoding: EncodingId | undefined
   // a tab restored from its recovery copy, a WAV: what its own file held beside the sound,
   // until a save writes that file (docs/spec/audio.md, Recovery)
-  let restored: RecoverySource | undefined
+  let restored: Omit<RecoverySource, 'moved'> | undefined
 
   /**
    * The opened file decoded, with the step "Decoding…" and Cancel in front of the shell's
@@ -250,6 +250,8 @@ export async function mountEditor(
     otherTags = projectTags(restored?.head ?? bytes)
     doc.labelsHeld = holdsLabels(sourceEncoding)
     onDisk = true
+    // the sound its copy holds is no longer where the file's cue sheet says
+    if (kept?.moved) doc.markSaved({ ...doc.state, places: {} })
     diskMeta = doc.meta
     diskLabels = doc.labels
   } else
@@ -548,8 +550,8 @@ export async function mountEditor(
   /** the WAV of a recovery copy with what the tab's own file holds beside its sound */
   const recoveryCopy = (wav: Uint8Array, meta: AudioDoc['meta']) =>
     restored
-      ? tags().recoveryCopy(wav, restored.head, meta)
-      : tags().recoveryCopy(wav, ownSource(), meta, name)
+      ? tags().recoveryCopy(wav, restored.head, meta, doc.moved)
+      : tags().recoveryCopy(wav, ownSource(), meta, doc.moved, name)
 
   /** the format the opened file's own encoding is written in, or undefined (sound-info.ts) */
   const sourceTarget = () => tags().sourceTarget(sourceEncoding, original?.bytes, formats)
