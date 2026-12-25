@@ -17,7 +17,7 @@ const ROW_2: Record<string, [formula: string, value: number | string, after: num
   Q2: ['IF(Price&gt;250,Qty,"")', 2, 3],
   R2: ['ROUND(Price/SUM(Price),1)', 0.4, 0.4],
   S2: ['SUM(Price)*3/Qty', 1500, 1000],
-  T2: ['Items[Cost]*Qty', 10, 15],
+  T2: ['Items[Cost]*N2:N4', 10, 15],
   U2: ['-B2:B5', -400, -400],
   V2: ['VLOOKUP(Price,B2:N5,13,FALSE)', 2, 3],
 }
@@ -86,4 +86,33 @@ describe('a formula the file has for one cell', () => {
       750,
     ])
   }, 120_000)
+
+  it('is held where the ranges cover different rows, or a function takes them in its own way', async () => {
+    const held = [
+      'B2:B5*C:C',
+      'B2:B5*B3:B6',
+      'B2:B5*{1;2;3;4}',
+      'SKEW.P(B2:B5*2)',
+      'MULTINOMIAL(B2:B5/100)',
+      'HYPERLINK("x",B2:B5)',
+      'MATCH(A2:A5,A5:A8,0)',
+      'ROW(A2:A5)',
+      'VLOOKUP("c",A2:C5,C2:C5,FALSE)',
+      'OFFSET(B2,C2:C5,0)',
+      'SUM(INDIRECT("Items[Cost]"))',
+    ]
+    // where Excel has 2500 the engine would have 7500; B3 is 100
+    const computed = { 'ROUND(B2:B5, 0)': 100, '(B2:B5&"x")': '100x', 'SUM(B2:B5)*2': 2200 }
+    const at = (n: number) => `${String.fromCharCode(75 + n)}3`
+    const formulas = [...held, ...Object.keys(computed)]
+    const cells = formulas.map((f, n) => [at(n), { f: f.replace('&', '&amp;'), v: 'FILE' }])
+    const b = await liveWorkbook(
+      trickyBook({ ...Object.fromEntries(cells), Z3: { f: 'B2:B5*C:C' } } as never),
+    )
+    b.sheet('Ledger').getRange('B2').setValue(500)
+    await b.settle()
+    const values = formulas.map((_, n) => b.sheet('Ledger').getRange(at(n)).getValue())
+    expect(values).toEqual([...held.map(() => 'FILE'), ...Object.values(computed)])
+    expect(b.sheet('Ledger').getRange('Z3').getValue()).toBe('#VALUE!')
+  }, 60_000)
 })

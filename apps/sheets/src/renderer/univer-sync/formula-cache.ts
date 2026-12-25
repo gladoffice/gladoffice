@@ -89,23 +89,31 @@ function kindOf(reference: BaseAstNode | undefined): string | undefined {
 
 /** `SUMIF2`: a function that reads a whole range as its third argument. */
 const READS_RANGE =
-  /^(?:(?:AND|AREAS|AVEDEV|AVERAGE|AVERAGEA|COLUMNS|CONCAT|CORREL|COUNT|COUNTA|COUNTBLANK|COVAR|COVARIANCE.P|COVARIANCE.S|DEVSQ|FILTER|GCD|GEOMEAN|HARMEAN|INTERCEPT|KURT|LCM|MAX|MAXA|MEDIAN|MIN|MINA|MODE|MODE.SNGL|OR|PEARSON|PRODUCT|ROWS|RSQ|SKEW|SLOPE|SORT|SORTBY|STDEV|STDEV.P|STDEV.S|STDEVA|STDEVP|STDEVPA|STEYX|SUM|SUMPRODUCT|SUMSQ|SUMX2MY2|SUMX2PY2|SUMXMY2|TEXTJOIN|UNIQUE|VAR|VAR.P|VAR.S|VARA|VARP|VARPA|XOR)\d+|(?:COUNTIF|INDEX|IRR|LARGE|N|PERCENTILE|PERCENTILE.EXC|PERCENTILE.INC|PERCENTRANK|QUARTILE|QUARTILE.EXC|QUARTILE.INC|SMALL|T|TRIMMEAN)0|(?:HLOOKUP|MATCH|NPV|RANK|RANK.AVG|RANK.EQ|REDUCE|SUBTOTAL|VLOOKUP|XMATCH)1|(?:AGGREGATE|LOOKUP|XLOOKUP)[12]|(?:AVERAGEIFS|MAXIFS|MINIFS|SUMIFS)(?:0|\d*[13579])|(?:AVERAGEIF|COUNTIFS|SUMIF)\d*[02468])$/
+  /^(?:(?:AND|AREAS|AVEDEV|AVERAGE|AVERAGEA|COLUMNS|CONCAT|CORREL|COUNT|COUNTA|COUNTBLANK|COVAR|COVARIANCE.P|COVARIANCE.S|DEVSQ|FILTER|GCD|GEOMEAN|HARMEAN|INTERCEPT|KURT|LCM|MAX|MAXA|MEDIAN|MIN|MINA|MODE|MODE.SNGL|OR|PEARSON|PRODUCT|ROWS|RSQ|SKEW|SKEW.P|SLOPE|SORT|SORTBY|STDEV|STDEV.P|STDEV.S|STDEVA|STDEVP|STDEVPA|STEYX|SUM|SUMPRODUCT|SUMSQ|SUMX2MY2|SUMX2PY2|SUMXMY2|TEXTJOIN|UNIQUE|VAR|VAR.P|VAR.S|VARA|VARP|VARPA|XOR)\d+|(?:COUNTIF|INDEX|IRR|LARGE|N|PERCENTILE|PERCENTILE.EXC|PERCENTILE.INC|PERCENTRANK|QUARTILE|QUARTILE.EXC|QUARTILE.INC|SMALL|T|TRIMMEAN)0|(?:HLOOKUP|MATCH|RANK|RANK.AVG|RANK.EQ|VLOOKUP|XMATCH)1|(?:NPV|SUBTOTAL)[1-9]\d*|(?:NETWORKDAYS|WORKDAY)2|XIRR[01]|(?:AGGREGATE|LOOKUP|XLOOKUP|XNPV)[12]|(?:DAVERAGE|DCOUNT|DCOUNTA|DGET|DMAX|DMIN|DSUM)[02]|(?:AVERAGEIFS|MAXIFS|MINIFS|SUMIFS)(?:0|\d*[13579])|(?:AVERAGEIF|COUNTIFS|SUMIF)\d*[02468])$/
+
+/** `LEFT0`: what takes a range cell by cell in this argument in Excel as in our engine, in SUMPRODUCT
+ *  too, and what only outside of it. A formula with anything else on the way is held. */
+const BY_CELL =
+  /^(?:(?:R_\d+|[-+*/^&=<>%]+|ABS|CEILING|CHAR|CODE|CONCATENATE|COS|DATE|DATEVALUE|DAY|EXACT|EXP|FIND|FLOOR|HOUR|INT|ISBLANK|ISERROR|ISNUMBER|ISTEXT|LEFT|LEN|LN|LOG|LOG10|LOWER|MID|MINUTE|MOD|MONTH|NOT|POWER|PROPER|REPLACE|RIGHT|ROUND|ROUNDDOWN|ROUNDUP|SEARCH|SIGN|SIN|SQRT|SUBSTITUTE|TEXT|TIME|TRIM|TRUNC|UPPER|VALUE|WEEKDAY|YEAR)\d+|(?:COUNTIF|SUMIF)1|COUNTIFS\d*[13579]|SUMIFS\d*[02468]|MATCH0)$/
+const BY_CELL_IN_A_CELL = /^(?:(?:CHOOSE|IF|IFERROR|IFNA)\d+|AVERAGEIF1|HLOOKUP0|RANK0|VLOOKUP0)$/
 
 /** Whether Excel takes one cell of this range (`SUM(B2:B5*2)`) or of what a function makes of it,
  *  as the file does not have the formula as an array. Our engine goes through all of it. */
 function isCutToOneCell(range: BaseAstNode): boolean {
-  let passed = ''
+  const passed: string[] = []
+  // the functions take all of a constant, `{1;2}`; for a cell Excel takes its first, not our own row
+  const isConstant = range.getToken().startsWith('{')
   for (let node = range, reader; (reader = node.getParent()); node = reader) {
-    const name = reader.getToken().toUpperCase()
+    const name = reader.getToken().trim().toUpperCase()
+    const argument = name + reader.getChildren().indexOf(node)
     const isOfLambda = (reader.nodeType as number) === NODE.root && !!reader.getParent()
-    // three go through what is made of a range in any formula, but not through IF or TRANSPOSE
-    const cuts = /^(?:AGGREGATE|LOOKUP|SUMPRODUCT)$/.test(name) ? / (?:IF|TRANSPOSE)/ : /./
-    if (isOfLambda || READS_RANGE.test(name + reader.getChildren().indexOf(node)))
-      return cuts.test(passed)
-    passed += ` ${name}`
+    if (isOfLambda || READS_RANGE.test(argument))
+      return !/^(?:AGGREGATE|LOOKUP|SUMPRODUCT)$/.test(name)
+        ? !isConstant && passed.length > 0
+        : !passed.every((of) => BY_CELL.test(of))
+    passed.push(argument)
   }
-  // of these it takes the first, not the one in the own row
-  return / (COLUMN|FREQUENCY|GROWTH|LINEST|LOGEST|MINVERSE|MMULT|ROW|TRANSPOSE|TREND) /.test(passed)
+  return isConstant || !passed.every((of) => BY_CELL.test(of) || BY_CELL_IN_A_CELL.test(of))
 }
 
 /** Whether the engine takes this part of a formula for something else than Excel does. */
@@ -113,9 +121,9 @@ function isUnknown(node: BaseAstNode, _at: number, all: BaseAstNode[]): boolean 
   const [kind, token] = [node.nodeType as number, node.getToken()]
   const isUnion = ({ nodeType }: BaseAstNode) => (nodeType as number) === NODE.union
   const isRange = isUnion(node) || (kind === NODE.parameter && all.some(isUnion))
-  if ((isRange || /^(?:INDEX|INDIRECT|OFFSET)$/i.test(token)) && isCutToOneCell(node)) return true
-  // what Univer calls a function, or a name, that it does not have
-  if (kind === NODE.function) return token === 'Error'
+  if ((isRange || /^(?:INDEX$|OFFSET$|\{)/i.test(token)) && isCutToOneCell(node)) return true
+  // what Univer calls a function, or a name, that it does not have; a table named in a text is none
+  if (kind === NODE.function) return /^(?:Error|INDIRECT)$/i.test(token)
   if (kind === NODE.union) {
     const [from, to] = node.getChildren()
     return !kindOf(from) || kindOf(from) !== kindOf(to) || to!.getToken().includes('!')
@@ -144,9 +152,8 @@ export const engineLacksFormula = byShape(
     formula.includes('__xludf.') ||
     callsOutsideSource(formula) ||
     usesLocaleDependentFunction(formula) ||
-    // a LAMBDA inside another loses variables; Jan:Mar!B2 is other cells when a sheet comes or goes
-    /\b(?:LET|LAMBDA)\(.*\bLAMBDA\(/i.test(formula) ||
-    /:(?:[\p{L}\p{N}_.\\]+|(?:[^:"']|'')*')!/u.test(formula) ||
+    // a LAMBDA can lose a variable; Jan:Mar!B2 is other cells when a sheet comes or goes
+    /LAMBDA|:(?:[\p{L}\p{N}_.\\]+|(?:[^:"']|'')*')!/iu.test(formula) ||
     (tree !== undefined && (!tree || nodesOf(tree).some(isUnknown))),
 )
 

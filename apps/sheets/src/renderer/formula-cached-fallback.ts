@@ -26,8 +26,9 @@ import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 export function isPlainArithmeticFormula(formula: string): boolean {
   let body = formula.startsWith('=') ? formula.slice(1) : formula
   body = body.replace(/"(?:[^"]|"")*"/g, '""').replace(/\$/g, '')
-  // Structured/external refs, array literals and spill refs are not "plain".
-  if (/[[{#]/.test(body)) return false
+  // Structured/external refs, array literals, spill refs and ranges are not "plain": with a range
+  // the result can be held to the file's value (Own row), which has to be in the cell then.
+  if (/[[{#:]/.test(body)) return false
   body = body.replace(/'(?:[^']|'')*'!/g, '').replace(/[A-Za-z_][\w.]*!/g, '')
   // Scientific literals (1E-3) would otherwise shed a bare E token.
   body = body.replace(/(?<![\w.])\d+(?:\.\d+)?E[+-]?\d+/gi, '0')

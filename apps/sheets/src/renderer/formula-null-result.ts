@@ -39,19 +39,14 @@ BaseReferenceObject.prototype.toArrayValueObject = function (useCache) {
 
 /** Of the results of a column or a row the one that comes from the formula's own row or column. */
 function ownResult(results: BaseReferenceObject | ArrayValueObject, row: number, column: number) {
-  const span = ({ startRow, endRow, startColumn, endColumn }: IRange) =>
-    [endRow - startRow, endColumn - startColumn] as const
-  const [rows, columns] = span(results.getRangePosition())
-  const from = results.isReferenceObject()
-    ? [results.getRangePosition()]
-    : read.filter((range) => String(span(range)) === String([rows, columns]))
-  const places = new Set(
-    from.map(({ startRow, startColumn }) => (rows ? row - startRow : column - startColumn)),
-  )
+  const { startRow, endRow, startColumn, endColumn } = results.getRangePosition()
+  const [rows, columns] = [endRow - startRow, endColumn - startColumn]
   if (!rows && !columns) return results
+  const from = results.isReferenceObject() ? [results.getRangePosition()] : read
+  const lines = from.map((of) => (rows ? [of.startRow, of.endRow] : [of.startColumn, of.endColumn]))
   // Excel takes one of a block, or of ranges in different rows, by rules we do not have
-  if ((rows && columns) || places.size !== 1) throw new Error('no own row')
-  const [at] = [...places] as [number]
+  if ((rows && columns) || new Set(lines.map(String)).size !== 1) throw new Error('no own row')
+  const at = (rows ? row : column) - lines[0]![0]!
   if (at < 0 || at > (rows || columns)) return ErrorValueObject.create(ErrorType.VALUE)
   const cells = results.isReferenceObject()
     ? (results as BaseReferenceObject).toArrayValueObject()

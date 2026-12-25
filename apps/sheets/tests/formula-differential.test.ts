@@ -32,7 +32,6 @@ const SAME = lines(`
   INDEX(B2:B5,MATCH("a",A2:A5,0))
   INDEX(B2:B5,2)*2
   SUM(OFFSET(B2,0,0,4,1))
-  SUM(INDIRECT("B2:B5"))
   SUM(INDEX(B2:C5,0,1))
   SUM(LARGE(B2:B5,{1,2}))
   SUM({1,2,3}*2)
@@ -44,7 +43,7 @@ const SAME = lines(`
   SUM(UNIQUE(B2:B5))
   SUM(SEQUENCE(4)*B2)
   SUM(FILTER(B2:B5,C2:C5))
-  REDUCE(0,B2:B5,LAMBDA(a,v,a+v))
+  SUM(COUNTIF(A2:A5,{"a","b"}))
   Rates!A1*B2
   Loaded*B2
   SUM(Costs)
@@ -85,7 +84,11 @@ const BY_HAND: Record<string, number | string | boolean> = {
   'LET(x,B2,SUM(x*2,1))': 1001,
   'LET(taxrate,2,B2*taxrate)': 1000,
   'LET(TaxRate,2,B2*TaxRate)': 1000,
-  'LAMBDA(taxrate,taxrate+1)(B2)': 501,
+  'LET(\nx,B2,\n y , x*2,\nx+y)': 1500,
+  'LET(x,\nB2:B5, SUM( x ) )': 1100,
+  'LET(x, B2, LET( y,\n x+1, LET(z,y+x, z*2)))': 2002,
+  'LET(x,LET(y,B2,y+1),x*2)+LET(y,B3,y)': 1102,
+  'LET(x,B2,y,LET(z,x+1,z*x),y-x)': 250000,
   'LET(cost,Items[Cost],SUM(cost))': 60,
   'LET(x,B2,LET(y,x+1,y*2))': 1002,
   'FORMULATEXT(C2)': '=B2*TaxRate',
@@ -124,6 +127,11 @@ const HELD: Record<string, number | string | boolean> = {
   // more or fewer cells after a sheet came
   'SUM(Rates:Stock!B2)': 50,
   "SUM('Rates:Stock'!B2)": 50,
+  // any LAMBDA, any INDIRECT
+  'SUM(INDIRECT("B2:B5"))': 1100,
+  'LAMBDA(taxrate,taxrate+1)(B2)': 501,
+  'REDUCE(0,B2:B5,LAMBDA(a,v,a+v))': 1100,
+  'LET(x,B2,\nREDUCE(x,B3:B5,\nLAMBDA(a,v,a+v+x)))': '0',
   // the engine is wrong, or was not looked at any closer
   'LET(x,B2,REDUCE(x,B3:B5,LAMBDA(a,v,a+v+x)))': '0',
   'LET(x,B2,LET(x,x+1,x*2))': '#VALUE!',
@@ -144,7 +152,7 @@ const LEFT_OUT =
 
 /** The functions whose example is held in a file. */
 const HELD_FUNCTIONS =
-  'ARRAY_CONSTRAIN DOLLAR FILTER FLATTEN FREQUENCY GROWTH LINEST LOGEST MINVERSE MMULT MUNIT TRANSPOSE TREND'
+  'ARRAYTOTEXT ARRAY_CONSTRAIN CHISQ.TEST CHITEST CHOOSECOLS CHOOSEROWS DOLLAR DPRODUCT DROP DSTDEV DSTDEVP DVAR DVARP F.TEST FILTER FLATTEN FORECAST FORECAST.LINEAR FORMULATEXT FREQUENCY FTEST FVSCHEDULE GROWTH HSTACK INDIRECT ISEVEN ISODD LINEST LOGEST MARGINOFERROR MDETERM MINVERSE MIRR MMULT MODE.MULT MUNIT PERCENTRANK.EXC PERCENTRANK.INC PROB SERIESSUM T.TEST TAKE TEXTSPLIT TOCOL TOROW TRANSPOSE TREND TTEST VSTACK WRAPCOLS WRAPROWS Z.TEST ZTEST'
 
 type Value = number | string | boolean | null
 const xml = (formula: string) =>
@@ -267,9 +275,9 @@ it('every function has the value of plain Univer for the example of its descript
   const held = results.filter(({ file }) => file === 'held')
   expect(held.map(({ formula }) => nameOf(formula)).sort()).toEqual(HELD_FUNCTIONS.split(' '))
   const others = results.filter(({ file, plain }) => file !== 'held' && file !== plain)
-  // its own column; no own row; rich text beside the file's value; results too near to each other
+  // its own column; rich text beside the file's value; results too near to each other
   expect(others.map(({ formula }) => nameOf(formula)).sort()).toEqual(
-    'COLUMN FORMULATEXT HYPERLINK SORTBY TOROW'.split(' '),
+    'COLUMN HYPERLINK SORTBY'.split(' '),
   )
 }, 600_000)
 

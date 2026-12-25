@@ -30,7 +30,7 @@ describe('engineLacksFormula', () => {
     )
   })
 
-  it('passes what the engine computes: functions, cells of any sheet, LET and LAMBDA', () => {
+  it('passes what the engine computes: functions, cells of any sheet, LET', () => {
     expect(
       lacked(
         'CONCAT(A1,FILTER(B:B,C:C))',
@@ -42,8 +42,7 @@ describe('engineLacksFormula', () => {
         'Sheet1!A1+LOG10(A1)',
         "SUM('Data (2024)'!A1:A3,$B:$B,3:$4)",
         'LET(x,A1,y,x+1,x*y)',
-        'LAMBDA(a,b,a+b)(A1,2)',
-        '-A1%&"[x]"&{1,2;3,4}',
+        '-A1%&"[x]"&SUM({1,2;3,4})',
         'IF(#REF!>1,#N/A,TRUE)',
         'ROW()',
       ),
@@ -57,6 +56,11 @@ describe('engineLacksFormula', () => {
       'SUM(G1#)',
       '@A1:A9',
       '1+(B2,C4)',
+      // what it can compute wrongly, or a constant's first value in a cell
+      'LAMBDA(a,b,a+b)(A1,2)',
+      'SUM(INDIRECT("A1:A9"))',
+      '-A1&{1,2;3,4}',
+      'TREND(A1:A9)',
       // no cells of any sheet, a range it does not put together
       'XFE1',
       'A1048577',

@@ -269,9 +269,8 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
   - Implicit intersection inside a legacy formula: of the result of a whole formula the grid takes
     the formula's own row or column (Own row below). Where Excel takes one cell of a range inside
     the formula (`SUM(Price*2)` in a file from before Excel 365), the engine reads all of it, as a
-    dynamic array does, so such a formula is held (Held values below). `INDIRECT("ScoreNames")` of
-    a name over a table column still reads the whole range (forum-mso-en4-134670.xlsx,
-    tablerefsnamed.xlsx).
+    dynamic array does, so such a formula is held (Held values below), and so is each `INDIRECT`
+    (forum-mso-en4-134670.xlsx, tablerefsnamed.xlsx).
   - The spill reference `F5#` (held, Held values below), the intersection operator (a space), `@`
     on a range and a sheet name holding `!` (`'!"'!A1`) are not read by Univer's lexer; the
     fixtures are
@@ -3311,12 +3310,16 @@ saves its drawing and undoes`;
       `SUM(COUNTIF(r,r))`. Excel takes one cell of the range there, the engine all. A range that
       goes straight into such a function is computed (`SUM(B2:B5)`, `SUMIFS`, `INDEX`, `MATCH`), and
       so is what goes through `SUMPRODUCT`, `LOOKUP` and `AGGREGATE`, but not through an `IF` or
-      `TRANSPOSE` in them. `READS_RANGE` (`formula-cache.ts`) has the functions and their
-      arguments; a function that is not there makes a formula held, never wrong;
-    - one whose result is many cells of which Excel shows the first (`TREND`, `ROW(B2:B5)`,
-      `TRANSPOSE`), a block, or made of ranges in different rows (`B2:B5-C3:C6`);
+      `TRANSPOSE` in them;
+    - one that takes a range, for one cell, through a function not known to go cell by cell
+      (`TREND`, `ROW(B2:B5)`, `HYPERLINK("x",B2:B5)`), or through a constant (`B2:B5*{1;2}`);
+      `READS_RANGE`, `BY_CELL` and `BY_CELL_IN_A_CELL` (`formula-cache.ts`) have the known
+      functions, and one that is in none of them makes a formula held, never wrong;
+    - one whose result is a block, or whose ranges do not all cover the same rows, or the same
+      columns (`B2:B5-C3:C6`, `B2:B5*C:C`);
     - a sum over sheets (`SUM(Jan:Mar!B2)`): other cells when a sheet comes, goes or moves;
-    - a `LAMBDA` inside a `LET` or another `LAMBDA`, which can lose a variable of the outer one;
+    - every one with `LAMBDA` in its text, as the engine can lose a variable in one, and every one
+      with `INDIRECT`, whose text can name a table, which the engine does not read there;
     - on a copied sheet, each formula that names a table: the copy's own tables get their names
       when it is saved, and until then the engine would read the source's. One without a value is
       `#VALUE!`.
@@ -3439,11 +3442,12 @@ saves its drawing and undoes`;
   the formula's row, of a row the cell in its column (`=Price*2` with `Price` for a column), and
   outside of them answers `#VALUE!`. The grid computes a dynamic array and would write the results
   over the cells below. So for a formula as the file has it (`isOrdinaryFormula`) the cell gets
-  the one result (`formula-null-result.ts`): where the results are a single column or row as long
-  as the ranges the formula read, and these ranges name one place. With a block of several rows and
-  columns, or ranges that begin in different rows, it is held (Held values above). A formula typed, copied or
+  the one result (`formula-null-result.ts`): where the results are a single column or row, and
+  all the ranges the formula read cover the same rows or columns. In every other case it is held
+  (Held values above). A formula typed, copied or
   filled here is a new one and spills, as in Excel. Acceptance (`apps/sheets/tests/own-row.test.ts`):
-  `a formula the file has for one cell takes of a range the cell in its own row or column, an array all of them`.
+  `a formula the file has for one cell takes of a range the cell in its own row or column, an array all of them`,
+  `is held where the ranges cover different rows, or a function takes them in its own way`.
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured

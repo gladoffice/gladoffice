@@ -62,6 +62,7 @@ describe('isPlainArithmeticFormula', () => {
     expect(isPlainArithmeticFormula('=Table1[Total]+1')).toBe(false)
     expect(isPlainArithmeticFormula('=[1]Sheet1!A1')).toBe(false)
     expect(isPlainArithmeticFormula('=A:B')).toBe(false)
+    expect(isPlainArithmeticFormula('=B2:B5*B3:B6')).toBe(false)
   })
 
   it('ignores function-looking text inside string literals', () => {
