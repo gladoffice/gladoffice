@@ -36,6 +36,7 @@ import {
 
 import { betaPrecisionExecutors } from './formula-beta-precision'
 import { builtin, elementwise, firstValue, type Builtin } from './formula-functions'
+import { INDEX_AS_RANGE_END } from './formula-parser'
 import type { UniverRuntime } from './univer-state'
 
 /** Excel's last row and column index (0-based). */
@@ -239,6 +240,22 @@ class MirrWithoutNaN extends builtin(functionFinancial, 'MIRR') {
   }
 }
 
+/** INDEX as the end of a range, `B2:INDEX(B:B,K1)`. Univer finds the cells of such a range without
+ *  the ones that say where INDEX points, and so missed a change of K1; of a function that gives an
+ *  address, as OFFSET is one, it asks for them. */
+class IndexAsRangeEnd extends builtin(functionLookup, 'INDEX') {
+  override isAddress(): boolean {
+    return true
+  }
+  override calculate(...args: BaseValueObject[]): BaseValueObject {
+    const end = super.calculate(...args) as BaseValueObject
+    // row 0 is the whole column, which Univer cannot join to a cell
+    if (!end.isError() && !(end as unknown as BaseReferenceObject).isCell?.())
+      throw new Error('no single cell')
+    return end
+  }
+}
+
 /** Univer sorts in place the rows it gets, which every other formula with the same range reads. */
 class SortOfCopy extends builtin(functionLookup, 'SORT') {
   override calculate(from: BaseValueObject, ...how: BaseValueObject[]): BaseValueObject {
@@ -301,6 +318,7 @@ export function installFormulaExcelFixes(
     new TypedHyperlink('HYPERLINK'),
     new MirrWithoutNaN('MIRR'),
     new SortOfCopy('SORT'),
+    new IndexAsRangeEnd(INDEX_AS_RANGE_END),
   ]
   const lists = [
     ...(functionFinancial as [Builtin, string][]),
@@ -327,8 +345,8 @@ export function installFormulaExcelFixes(
     dispose() {
       clearTimeout(timer)
       if (isExceedRange) Object.defineProperty(prototype, 'isExceedRange', isExceedRange)
-      // ISO.CEILING is not Univer's
-      service.unregisterExecutors('ISO.CEILING' as never)
+      // these are not Univer's
+      service.unregisterExecutors('ISO.CEILING' as never, INDEX_AS_RANGE_END as never)
       service.registerExecutors(...originals)
     },
   }

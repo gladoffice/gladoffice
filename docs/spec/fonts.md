@@ -739,11 +739,10 @@ page's CJK and Arabic fallbacks`).
     letter's own. PDFium reads a code the font has no character for as the character of that
     number, so a read-back is no proof: a Chrome subset keeps the accent of "è" as glyph 0x43,
     which read as "C". Such a code is told by `FPDFText_HasUnicodeMapError`; in a simple font
-    that numbers its glyphs from 1 (LibreOffice), by an ASCII letter that reads as itself where
-    others do not. A code that draws nothing, or the outline that more than three characters
+    that numbers its glyphs from 1 (LibreOffice), by a letter that reads as what the Mac or
+    the Windows encoding has at its code, where others do not. A code that draws nothing, or the outline that more than three characters
     share, is .notdef: Word keeps the codes of the letters it leaves out. The same holds for
-    each key typed after the first, and text nobody edited keeps its codes. Not told: a sign
-    without text at a code above 0x7F of a simple font with more than 127 glyphs.
+    each key typed after the first, and text nobody edited keeps its codes.
   - A run's font is named with its style. Many programs embed a bold face that calls itself
     "Liberation Sans" and say only in `/BaseFont` that it is `LiberationSans-Bold`; the run is
     then in "Liberation Sans Bold" (or "… Italic"), so the ribbon's Bold is on and letters the

@@ -102,6 +102,8 @@ export interface PivotDefinition {
   readonly filters: readonly PivotFilterDef[]
   readonly sourceSheet: string
   readonly sourceRef: string
+  /// the table or defined name read instead of an area
+  readonly sourceName?: string | undefined
   /// reasons this pivot cannot be recomputed; empty = refresh supported.
   readonly unsupported: readonly string[]
 }
@@ -493,6 +495,7 @@ export function parsePivotDefinition(
     filters,
     sourceSheet,
     sourceRef,
+    sourceName: decodeEntities(attr(worksheetSource ?? '', 'name') ?? '') || undefined,
     unsupported,
   }
 }

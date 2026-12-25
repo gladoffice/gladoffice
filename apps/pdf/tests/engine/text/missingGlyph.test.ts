@@ -5,6 +5,7 @@ import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 import {
   lacksGlyph,
   numbersItsLetters,
+  readsAsCode,
   resetMissingGlyphs,
 } from '@/engine/text/util/missing-glyph';
 
@@ -54,4 +55,14 @@ it('a font numbers its letters when one ASCII letter reads as another character'
   // TeX's own encodings move signs, and small capitals read as capitals
   expect(numbersItsLetters(ascii.map((ch) => (ch === '<' ? '¡' : ch.toUpperCase())))).toBe(false);
   expect(numbersItsLetters(ascii.map((ch) => (ch === 'C' ? 'ढ' : ch)))).toBe(true);
+});
+
+it('a glyph without text reads as its code in a Mac or a Windows font, above ASCII too', () => {
+  expect([readsAsCode('C', 0x43), readsAsCode('é', 0x8e), readsAsCode('é', 0xe9)]).toEqual([
+    true,
+    true,
+    true,
+  ]);
+  expect([readsAsCode('’', 0x92), readsAsCode('’', 0xd5)]).toEqual([true, true]);
+  expect([readsAsCode('é', 0x43), readsAsCode('र्थी', 0x8e)]).toEqual([false, false]);
 });

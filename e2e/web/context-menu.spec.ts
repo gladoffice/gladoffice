@@ -74,7 +74,9 @@ const custom: {
   {
     kind: 'sheets',
     open: () => (page) => page.locator('.create-card.sheets').click(),
-    target: '#univer-container canvas',
+    // the grid's own canvas: the first one of the page is the formula bar's
+    target: '#univer-container canvas[id^="univer-sheet-main-canvas"]',
+    at: () => ({ x: 160, y: 80 }),
     item: 'Copy',
   },
 ]

@@ -88,10 +88,9 @@ formula keeps the grid's last result").
 - What the person does while a plan waits (rows that stream in, results, Goal Seek's
   recalculations) stops it there, a header or a page setup as much as a cell
   ([agent-rpc.md](agent-rpc.md), Places). Nothing is rolled back then: the part of the plan that
-  landed stays, the tool says so, and Undo run is not offered for it. Univer has one undo step for
-  the open plan and puts what the person does meanwhile into the same step, so taking back the plan
-  would take the person's words with it. For the same reason one Ctrl/Cmd+Z of the person's takes
-  back both.
+  landed stays, the tool says so, and Undo run is not offered for it. The assistant's change goes
+  only to its own entry of the history, and each edit of the person's to one of its own (decision
+  2026-12-25): the first Ctrl/Cmd+Z takes back the person's, the next the part of the plan.
 - Goal Seek stopped by the person leaves no guess behind: the changing cell gets its number back
   while it still holds the last guess. When the person typed in that very cell, theirs stays.
 - An operation of a plan changes the workbook before its first wait, or in parts of its own after
@@ -99,7 +98,9 @@ formula keeps the grid's last result").
 - A plan that fails part-way (an operation the grid refuses after others landed) is
   rolled back with the batch's own undo item: the workbook is unchanged and the tool
   says so. Only when the batch was too large for the undo history does the result
-  say that the part before the failure stayed. The rollback also drops what the plan
+  say that the part before the failure stayed: such a plan has no entry of its own, so neither the
+  rollback nor Undo run takes anything back, the person's last edit least of all (`a plan that
+grows too large for the history in a later part`). The rollback also drops what the plan
   registered for the save: a table it added frees its name and range again, as Ctrl/Cmd+Z
   on an added table does.
 - `mergeCells` keeps the first value of the range and clears the others, as the ribbon does. Its
@@ -132,10 +133,11 @@ name has, in any case`.
   cell keeps its formula in the grid and in the saved file (test: "assistant format ops
   keep formulas", "set_hyperlink keeps the formula"). They used to rewrite each cell with
   its value.
-- Inserting or deleting rows, columns or cells on a sheet a file PivotTable reads
-  its data from is refused before it applies (AI ops and the grid's own row/column
-  commands alike, from the pivot definitions loaded at open): the save cannot
-  rewrite the pivot cache's source range, so such a change used to leave the
+- Inserting columns or cells, or deleting rows, columns or cells, on a sheet a PivotTable
+  reads its data from is refused before it applies (AI ops and the grid's own row/column
+  commands alike, from the pivot definitions loaded at open). Inserted rows alone are taken:
+  the source goes with them (editors/spreadsheet-screen.md, A new PivotTable). The save
+  rewrites the pivot cache's source range for nothing else, so such a change used to leave the
   workbook unsaveable (recovery and Save As failed). The save's own refusal, as a
   backstop, is shown translated.
 - `read_range` over cells past the sheet's data extent answers with the part inside
@@ -275,7 +277,9 @@ one step`).
   selected, the rest is locked. Without `allow` a sheet keeps the permissions it has, in the
   file or from an earlier op. `allow` with `protected: false` is refused.
   No op takes a password (agent-editors.md, Not offered; `refuses a sheet password instead of
-dropping it`). On a sheet the file protects with a password, an op neither removes the
+dropping it`). A password beside protection that is off guards nothing: it goes when the protection is
+  switched on (`drops a password beside protection that is off when it is switched on`). On a sheet the
+  file protects with a password, an op neither removes the
   protection nor changes its permissions, which would drop the password: the refusal names a
   program that takes the password. Such a sheet's cells are not unlocked (`formatRange` with
   `locked: false`) and its edit ranges not set by an op either, as Excel refuses both: `nothing opens

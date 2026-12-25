@@ -70,17 +70,6 @@ export function findReplaceAfterWriteError(
   return null
 }
 
-/** Ops that shift cells, which the save refuses on a file pivot's source sheet. */
-const PIVOT_SOURCE_SHIFT_OPS = new Set([
-  'insert_rows',
-  'delete_rows',
-  'insert_cols',
-  'delete_cols',
-  'insert_cells',
-  'delete_cells',
-  'subtotal',
-])
-
 const PIVOT_GATED_OPS = new Set([
   'insert_rows',
   'delete_rows',
@@ -160,10 +149,8 @@ export function lazyGateFailure(
       messageKey: 'appPivotSheetNoMove',
     }
   }
-  if (PIVOT_SOURCE_SHIFT_OPS.has(operation.op)) {
-    const failure = pivotSourceFailure(state, sheetId)
-    if (failure) return failure
-  }
+  const sourceFailure = pivotSourceFailure(state, sheetId, operation.op)
+  if (sourceFailure) return sourceFailure
   if (PIVOT_GATED_OPS.has(operation.op)) {
     const failure = pivotSheetFailure(state, sheetId)
     if (failure) return failure

@@ -3,7 +3,13 @@
 // the save writes and in what the editor keeps beside them, one Undo takes back and one Redo
 // brings again. Each edit goes the person's own way and is judged by the file that Save writes.
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CommandType, ICommandService, IUndoRedoService, sequenceExecute } from '@univerjs/core'
+import {
+  CommandType,
+  ICommandService,
+  IUndoRedoService,
+  sequenceExecute,
+  type IStyleData,
+} from '@univerjs/core'
 import { FUniver } from '@univerjs/core/lib/facade'
 import { getMoveRangeCommandMutations } from '@univerjs/sheets'
 import { SheetsFilterService } from '@univerjs/sheets-filter'
@@ -16,6 +22,7 @@ import { installClipboardAnchorTile } from '../src/renderer/clipboard-anchor-til
 import { handleApplyHeaderFooter } from '../src/renderer/page-layout-actions'
 import { journalSize, recordPageSetup } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
+import { replaceRangeStyles } from '../src/renderer/style-replay-undo'
 import { beginUndoBatch, inOneStep } from '../src/renderer/undo-batch'
 import { applyFilterCriteria } from '../src/renderer/univer-sync/filters'
 import { applyRowProperties } from '../src/renderer/univer-sync/row-properties'
@@ -253,6 +260,61 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
     expect((await f.saved()).result, 'nothing left to save').toBe('unchanged')
   })
 
+  it('Undo of a formats paste over a formula leaves the cell the format of its column', async () => {
+    f.worksheet.getRange('F1').setFormula('=A1*2')
+    await settle()
+    const entry = () => f.state.editJournal.cells.get('data')?.get('0:5')
+    const { style, styleReset } = entry()!
+    replaceRangeStyles(f.runtime, f.worksheet.getRange('F1'), [[null]])
+    expect(entry()).toMatchObject({ styleReset: true, style: { numberFormat: 'General' } })
+    await undo()
+    expect([entry()?.style, entry()?.styleReset]).toEqual([style, styleReset])
+    expect(entry()?.formula).toBe('=A1*2')
+    await redo()
+    expect(entry()).toMatchObject({ styleReset: true, style: { numberFormat: 'General' } })
+  })
+
+  it.each<[string, ...(IStyleData | null)[]]>([
+    ['no format twice', null, null],
+    ['bold, then no format', { bl: 1 }, null],
+    ['no format, then bold', null, { bl: 1 }],
+    ['bold, then italic', { bl: 1 }, { it: 1 }],
+  ])(
+    'Undo of two formats pastes over a formula, %s, leaves it as it was',
+    async (_name, ...pastes) => {
+      f.worksheet.getRange('F1').setFormula('=A1*2')
+      await settle()
+      const states: unknown[] = []
+      const now = async () => {
+        const { style, styleReset, formula } = f.state.editJournal.cells.get('data')!.get('0:5')!
+        return {
+          style,
+          styleReset,
+          formula,
+          cell: /<c r="F1".*?<\/c>/.exec((await file())[SHEET]!)![0],
+        }
+      }
+      states.push(await now())
+      for (const style of pastes) {
+        replaceRangeStyles(f.runtime, f.worksheet.getRange('F1'), [[style]])
+        await settle()
+        states.push(await now())
+      }
+      for (const [step, at] of [
+        [undo, 1],
+        [undo, 0],
+        [redo, 1],
+        [redo, 2],
+        [undo, 1],
+        [undo, 0],
+      ] as const) {
+        await step()
+        const { cell, ...entry } = states[at] as Awaited<ReturnType<typeof now>>
+        expect(await now()).toEqual({ ...entry, cell })
+      }
+    },
+  )
+
   it('a zoom, which is no step, outlives the Undo of the print setting before it', async () => {
     await f.run('page-layout:orientation:landscape')
     // the grid's view, which no test here has, zooms
@@ -276,7 +338,9 @@ describe('while an assistant works', () => {
   const run = async (meanwhile: () => unknown) => {
     const batch = beginUndoBatch(f.runtime)
     const set = (setup: object) =>
-      inOneStep(f.runtime, f.state, () => recordPageSetup(f.state.editJournal, 'data', setup))
+      batch.own(() =>
+        inOneStep(f.runtime, f.state, () => recordPageSetup(f.state.editJournal, 'data', setup)),
+      )
     set({ orientation: 'landscape' })
     await settle()
     await meanwhile()
@@ -309,35 +373,45 @@ describe('while an assistant works', () => {
     }
   })
 
-  it("a person's own edit shares its step, as its cells do", async () => {
+  it("a person's own edit is a step of its own, and what the run does after it another", async () => {
     const at = steps()
     await run(() => {
       f.worksheet.getRange('A9').setValue(999)
       handleApplyHeaderFooter(f.pageLayout, { header: { center: 'Draft' }, footer: null })
     })
-    expect(steps() - at).toBe(1)
+    // the run, the number, the header, the rest of the run
+    expect(steps() - at).toBe(4)
     const after = await file()
-    expect(after[SHEET]).toContain('Draft')
+    const there = async () => {
+      const { [SHEET]: sheet } = await file()
+      return ['landscape', '999', 'Draft', 'scale="80"'].filter((part) => sheet!.includes(part))
+    }
+    expect(await there()).toHaveLength(4)
     await undo()
-    expect(f.worksheet.getRange('A9').getValue()).toBe(90)
-    expect((await file())[SHEET]).not.toMatch(/Draft|landscape|999/)
-    await redo()
+    expect(await there()).toEqual(['landscape', '999', 'Draft'])
+    await undo()
+    await undo()
+    expect(await there()).toEqual(['landscape'])
+    await undo()
+    expect(await there()).toEqual([])
+    for (let step = 0; step < 4; step++) await redo()
     expect(await file()).toEqual(after)
   })
 
   it.each([
-    // with no cell of the run in the history yet, the Undo takes the person's last edit, A9
-    ['page settings', () => {}, 'A8'],
-    ['cells and settings', (row: number) => f.worksheet.getRange(row, 5).setValue(row), 'A9'],
-  ])('Undo pressed in the wait, %s: the rest is a step of its own', async (_name, cell, kept) => {
+    ['page settings', () => {}],
+    ['cells and settings', (row: number) => f.worksheet.getRange(row, 5).setValue(row)],
+  ])('Undo pressed in the wait, %s: the rest is a step of its own', async (_name, cell) => {
     for (const address of ['A8', 'A9']) f.worksheet.getRange(address).setValue(999)
     await settle()
     const batch = beginUndoBatch(f.runtime)
     const set = (setup: object, row: number) =>
-      inOneStep(f.runtime, f.state, () => {
-        recordPageSetup(f.state.editJournal, 'data', setup)
-        cell(row)
-      })
+      batch.own(() =>
+        inOneStep(f.runtime, f.state, () => {
+          recordPageSetup(f.state.editJournal, 'data', setup)
+          cell(row)
+        }),
+      )
     set({ orientation: 'landscape' }, 1)
     await settle()
     await undo()
@@ -347,16 +421,18 @@ describe('while an assistant works', () => {
     await undo()
     const { [SHEET]: sheet } = await file()
     expect(sheet).not.toMatch(/landscape|scale=|r="F/)
-    expect(f.worksheet.getRange(kept).getValue(), "the person's own edit").toBe(999)
+    expect(f.worksheet.getRange('A9').getValue(), "the person's own edit").toBe(999)
   })
 
   it('Undo and Redo pressed in the wait: each part of the run keeps its settings with its cells', async () => {
     const batch = beginUndoBatch(f.runtime)
     const set = (setup: object, address: string) =>
-      inOneStep(f.runtime, f.state, () => {
-        recordPageSetup(f.state.editJournal, 'data', setup)
-        f.worksheet.getRange(address).setValue(1)
-      })
+      batch.own(() =>
+        inOneStep(f.runtime, f.state, () => {
+          recordPageSetup(f.state.editJournal, 'data', setup)
+          f.worksheet.getRange(address).setValue(1)
+        }),
+      )
     /** which of the four changes the file has */
     const there = async () => {
       expect(f.pending.count, 'unsaved edits').toBe(journalSize(f.state.editJournal))

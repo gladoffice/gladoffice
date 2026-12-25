@@ -178,6 +178,7 @@ export function applySheetProtection(
   state: boolean | SheetProtectionWrite,
 ): string {
   const write: SheetProtectionWrite = typeof state === 'boolean' ? { protected: state } : state
+  if (GLAD) worksheetXml = ours.withoutIdlePassword(worksheetXml)
   const existing = ELEMENT_PATTERN.exec(worksheetXml)
   // GladOffice: either quote; new permissions would drop the password too
   if (

@@ -409,6 +409,59 @@ fn text_formats_with_the_host_formatter() {
 }
 
 #[test]
+fn a_criterion_tells_an_empty_cell_from_an_empty_text() {
+    let mut model = new_empty_model();
+    model._set("A1", "q");
+    model._set("A2", "7");
+    model._set("A3", "=\"\"");
+    model._set("A4", "TRUE");
+    model._set("B1", "=COUNTIF(A1:A5,\"=\")");
+    model._set("B2", "=COUNTIF(A1:A5,\"\")");
+    model._set("B3", "=COUNTIF(A1:A5,\"<>q\")");
+    model._set("B4", "=COUNTIF(A1:A5,\"<>\")");
+    model.evaluate();
+    assert_eq!(model._get_text("B1"), *"1");
+    assert_eq!(model._get_text("B2"), *"2");
+    assert_eq!(model._get_text("B3"), *"4");
+    assert_eq!(model._get_text("B4"), *"4");
+}
+
+#[test]
+fn a_lookup_of_an_empty_cell_finds_a_zero_only() {
+    let mut model = new_empty_model();
+    model._set("A1", "=\"\"");
+    model._set("B1", "text");
+    model._set("B2", "blank");
+    model._set("C1", "=VLOOKUP(Z1,A1:B3,2,FALSE)");
+    model._set("C2", "=VLOOKUP(0,A1:B3,2,FALSE)");
+    model._set("C3", "=HLOOKUP(Z1,A2:B3,1,FALSE)");
+    model._set("A5", "0");
+    model._set("B5", "zero");
+    model._set("C4", "=VLOOKUP(Z1,A1:B5,2,FALSE)");
+    model.evaluate();
+    assert_eq!(model._get_text("C1"), *"#N/A");
+    assert_eq!(model._get_text("C2"), *"#N/A");
+    assert_eq!(model._get_text("C3"), *"#N/A");
+    assert_eq!(model._get_text("C4"), *"zero");
+}
+
+#[test]
+fn sum_counts_a_text_or_logical_value_written_in_it() {
+    let mut model = new_empty_model();
+    model._set("A1", "'3");
+    model._set("A2", "TRUE");
+    model._set("B1", "=SUM(\"3\",5)");
+    model._set("B2", "=SUM(TRUE,A1>5,5)");
+    model._set("B3", "=SUM(\"\",5)");
+    model._set("B4", "=SUM(A1,A2,5)");
+    model.evaluate();
+    assert_eq!(model._get_text("B1"), *"8");
+    assert_eq!(model._get_text("B2"), *"7");
+    assert_eq!(model._get_text("B3"), *"#VALUE!");
+    assert_eq!(model._get_text("B4"), *"5");
+}
+
+#[test]
 fn index_zero_and_match_over_an_array_find_the_first_month() {
     let mut model = new_empty_model();
     model.add_sheet("Forecast").unwrap();

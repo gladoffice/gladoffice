@@ -80,7 +80,6 @@ describe('lazyGateError', () => {
 
   it.each([
     { op: 'delete_rows', row: 20, count: 12 },
-    { op: 'insert_rows', row: 2, count: 1 },
     { op: 'delete_cols', column: 'B', count: 1 },
     { op: 'insert_cols', column: 'B', count: 1 },
   ] as const)('blocks $op on the source sheet of a PivotTable, which the save refuses', (op) => {

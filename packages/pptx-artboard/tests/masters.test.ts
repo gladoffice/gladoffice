@@ -66,20 +66,29 @@ describe('an edited layout saves into slideLayoutN.xml and untouched slides stay
 })
 
 describe('a shape hidden in Slide Master view', () => {
-  it('is hidden in the master part, and shown again by a later save', async () => {
+  it.each([
+    ['alone', '', ''],
+    [
+      'in a group',
+      '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="98" name="Pair"/><p:cNvGrpSpPr/><p:nvPr userDrawn="1"/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/><a:chOff x="0" y="0"/><a:chExt cx="914400" cy="914400"/></a:xfrm></p:grpSpPr>',
+      '</p:grpSp>',
+    ],
+  ])('%s is hidden in the master part, and shown again by a later save', async (_, open, close) => {
     const zip = unzipSync(business())
     const path = 'ppt/slideMasters/slideMaster1.xml'
     zip[path] = strToU8(
       strFromU8(zip[path]!).replace(
         '</p:grpSpPr>',
-        '</p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id="99" name="Badge"/><p:cNvSpPr/><p:nvPr userDrawn="1"/></p:nvSpPr><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="E8242B"/></a:solidFill></p:spPr></p:sp>',
+        `</p:grpSpPr>${open}<p:sp><p:nvSpPr><p:cNvPr id="99" name="Badge"/><p:cNvSpPr/><p:nvPr userDrawn="1"/></p:nvSpPr><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="E8242B"/></a:solidFill></p:spPr></p:sp>${close}`,
       ),
     )
     const original = zipSync(zip)
     const { doc, source } = await importPptx(original)
     const hide = async (base: PptxBase, hidden: boolean) => {
       const before = structuredClone(doc.masters!)
-      const badge = doc.masters![0]!.page.elements.find((e) => e.name === 'Badge')!
+      const badge = doc
+        .masters![0]!.page.elements.flatMap((e) => (e.type === 'group' ? e.children : [e]))
+        .find((e) => e.name === 'Badge')!
       badge.hidden = hidden
       propagateMasters(doc, before)
       return savePptxOnto(doc, base)
@@ -143,6 +152,24 @@ describe('hidden shapes of a master or layout in the file', () => {
     expect(drawn(doc)).toEqual([1])
     propagateMasters(doc, before)
     expect(drawn(doc)).toEqual([1])
+  })
+
+  it('are no boxes of a new slide', async () => {
+    const zip = unzipSync(business())
+    const path = 'ppt/slideLayouts/slideLayout2.xml'
+    const rolesOf = async () => {
+      const { doc } = await importPptx(zipSync(zip))
+      return doc.layouts!.find((l) => l.id === path)!.placeholders.map((p) => p.role)
+    }
+    const all = await rolesOf()
+    expect(all).toContain('title')
+    zip[path] = strToU8(
+      strFromU8(zip[path]!).replace(
+        /<p:sp>\s*<p:nvSpPr>\s*<p:cNvPr\b(?=(?:(?!<\/p:sp>)[\s\S])*?<p:ph type="title")/,
+        (tag) => `${tag} hidden="1"`,
+      ),
+    )
+    expect(await rolesOf()).toEqual(all.filter((role) => role !== 'title'))
   })
 
   it('are kept byte for byte, and one shown and moved is shown there and on the slides', async () => {

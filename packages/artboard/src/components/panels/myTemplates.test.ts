@@ -27,6 +27,7 @@ import {
   templateFromDeck,
 } from './myTemplates.svelte'
 import { loadLazyParts } from '../lazy-parts'
+import { lastToast } from '../../../dev/src/toasts'
 import { fromBase64 } from '@gladoffice/platform/base64'
 
 // the dialogs, panels and mode bars load when first shown; the app's idle preload fetches them early
@@ -256,6 +257,16 @@ describe('my templates', () => {
     expect(doc.pages[0]!.notes).toBeUndefined()
     expect(els.filter((el): el is ImageElement => el.type === 'image').map((el) => el.src)).toEqual(
       ['', 'data:image/png;base64,iVBORw0KGgo='],
+    )
+  })
+
+  it('save as template says how many values the file leaves out', async () => {
+    await opened()
+    const doc = structuredClone(editor.documentNow)
+    doc.pages[0]!.elements[0]!.opacity = 7
+    await saveAsTemplate(config, doc, 'Brand')
+    expect(lastToast()?.text).toBe(
+      'Saved as a template: Brand. Left out or reset, as the .glad format cannot hold them (values): 1',
     )
   })
 

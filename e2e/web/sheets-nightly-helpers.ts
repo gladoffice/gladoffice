@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Helpers for the Sheets nightly specs (keys, Univer menus, dialogs): a new sheet, the
 // grid's debug API (on in tests), and grid coordinates for right-clicks on the canvas.
-import { expect, type FrameLocator, type Locator, type Page } from '@playwright/test'
+import type { FrameLocator, Locator, Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
 /** Univer's row header width and column header height in GladOffice (view-insert-commands.ts). */
@@ -21,8 +21,6 @@ export async function newSheet(page: Page): Promise<FrameLocator> {
   await page.goto('/')
   await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
-  // while the workbook opens the frame is inert: it holds no focus and takes no keys
-  await expect(frame.locator('main.app-shell')).toHaveAttribute('aria-busy', 'false')
   await frame.locator('#univer-container [contenteditable="true"]').first().focus()
   return frame
 }

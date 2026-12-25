@@ -124,6 +124,17 @@ it.each([
   expect(markup.includes('R² = 1')).toBe(squared === true)
 })
 
+it('leaves out a scatter point whose x is no number, and counts the points when none is one', () => {
+  const xs = (categories: string[]) => {
+    const seriesList = [{ name: 'Measured', categories, values: [1, 2, 3] }]
+    const xAxis = { min: 0, max: 10, majorGridlines: false }
+    const markup = renderToStaticMarkup(createElement(ScatterChart, { seriesList, xAxis }))
+    return [...markup.matchAll(/<circle cx="([^"]+)"/g)].map(([, x]) => (Number(x) - 60) / 52)
+  }
+  expect(xs(['5', 'n/a', '10'])).toEqual([5, 10])
+  expect(xs(['a', 'b', 'c'])).toEqual([1, 2, 3])
+})
+
 describe('lineSegments', () => {
   it('plots one run when there are no blanks or the mode keeps zeros', () => {
     expect(lineSegments(3, undefined, 'gap')).toEqual([[0, 1, 2]])

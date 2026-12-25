@@ -278,7 +278,14 @@ export const DocProtected = Node.create({
       // document without charts opens without it
       const chartModel = currentNode.attrs.chartDisplay as ChartDisplay | null
       if (chartModel?.series.length)
-        void import('../protected-render/chart-svg').then((m) => m.drawChartSvg(dom, chartModel))
+        void import('../protected-render/chart-svg').then(
+          (m) => m.drawChartSvg(dom, chartModel),
+          // with the connection lost it does not load until the page does: the values show instead
+          () =>
+            dom
+              .querySelector<HTMLElement>('.doc-chart-data')
+              ?.style.setProperty('display', 'table'),
+        )
       const cleanups = [
         wireProtectedInteractionMode(
           dom,

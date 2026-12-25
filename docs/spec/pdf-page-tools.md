@@ -214,7 +214,8 @@ writes the same ones.
 
 - Extracted and split-off pages take their labels along.
 - Pages from another PDF bring their labels. A page of a file without labels brings the number it
-  had there, which is what readers show for it; a copied page has the label of its original. An empty page
+  had there, which is what readers show for it; a document without labels gives its own pages the
+  numbers they have when labelled pages first come in. A copied page has the label of its original. An empty page
   has no label. Adobe's PDF Library merges the label trees of both files on insert; what
   Acrobat itself writes for an empty page or a file without labels has not been compared.
 - Where no file has labels, none are written. Labels that all only repeat the page numbers, as

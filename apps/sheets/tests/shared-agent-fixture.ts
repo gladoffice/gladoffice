@@ -115,6 +115,7 @@ export function workbookFixture(
     pivotTables: [],
     columnWidths: [],
     sparklines: [],
+    cellImages: [],
   })
   const editJournal = createEditJournal()
   const state = {

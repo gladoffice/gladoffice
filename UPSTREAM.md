@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 211           |
 | pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 2367          |
+| xlsx-gateway | `6f20ab6380`    | 2422          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3531          |
 
@@ -297,7 +297,7 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot.ts`, `src/gateway/xlsx-pivot-add.ts`,
   `src/gateway/xlsx-pivot-expand.ts`: the caption row, header texts and number formats as Excel
   writes them; XML reader; a source read in one pass; a refresh names its pivot, as two can share
-  a cache. The source's part, the list of caches and the number formats are ours
+  a cache; a source that is a table's name is kept (`sourceName`). The source's part, the list of caches and the number formats are ours
   (`src/glad/pivot-parts.ts`). Tests: `tests/pivot-layout-excel.test.ts`, `tests/pivot-relayout-roundtrip.test.ts`,
   apps/sheets/tests/xlsx-pivot-add.test.ts and xlsx-pivot-expand.test.ts.
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot-add.ts`: the shared strings are read by
@@ -324,6 +324,9 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   deleted meanwhile (`src/glad/move-cells.ts`, `src/glad/sheet-positions.ts`). A new table column
   finds its header by its id once all have moved. Tests: `tests/move-cells.test.ts`,
   `tests/table-headers.test.ts`.
+- `src/gateway/xlsx-gateway.ts`: the area a PivotTable reads goes with rows inserted in it, where upstream
+  refuses the save (`movePivotSources` in `src/glad/save-parts.ts`, `src/glad/pivot-sources.ts`). Test:
+  `tests/structural-pivot-source.test.ts`, where upstream expects the refusal.
 - `src/gateway/xlsx-sheet-clone.ts`: a copy's sparklines, linked text boxes and filtered charts read the
   copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
 - `showDataAs` of a pivot op (`src/glad/dsl-schemas.ts`): only the modes `dataField@showDataAs` can hold
@@ -353,8 +356,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   and workbook-xml-writers.test.ts.
 - `src/gateway/xlsx-hyperlinks.ts`, `src/gateway/xlsx-namespace.ts`, `src/gateway/xlsx-defined-names.ts`,
   `src/gateway/xlsx-protection.ts`: ours run instead of upstream's writers (`src/glad/sheet-parts.ts`,
-  `src/glad/workbook-protection.ts`; XML reader): any prefix, strict files, names the editor does not model kept by their sheet. Tests:
-  `tests/sheet-list-ours.test.ts`, `tests/xml-attribute-edits.test.ts`,
+  `src/glad/workbook-protection.ts`; XML reader): any prefix, strict files, names the editor does not model kept by their sheet; a
+  password beside protection that is off goes. Tests: `tests/sheet-list-ours.test.ts`, `tests/idle-password.test.ts`, `tests/xml-attribute-edits.test.ts`,
   apps/sheets/tests/scoped-names-save.test.ts and xlsx-prefixed-namespace.test.ts.
 - `src/gateway/xlsx-page-setup.ts`: ours run for the print names (`src/glad/page-setup.ts`; XML reader);
   the settings of a saved custom view stay; the tab's colour. Tests: `tests/feature-parts-ours.test.ts`,

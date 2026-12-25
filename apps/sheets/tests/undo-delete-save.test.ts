@@ -5,11 +5,12 @@
 // App's journal listeners, then the browser's own save path.
 import fs from 'node:fs'
 import path from 'node:path'
-import { afterAll, afterEach, beforeEach, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { FUniver } from '@univerjs/core/lib/facade'
 import { UniverDataValidationPlugin } from '@univerjs/data-validation'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import '@univerjs/sheets-data-validation/facade'
+import { FRange } from '@univerjs/sheets/facade'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
 import {
   assembleWithJsZip,
@@ -28,6 +29,10 @@ import {
   toSavePageSetupStates,
   toSaveStructuralOps,
 } from '../src/renderer/edit-journal'
+import { AI_UNDO_CELL_BUDGET, aiBulkUndoGate } from '../src/renderer/univer-state'
+import { recordCellsMoved } from '../src/renderer/range-move'
+import { cellImagesNow } from '../src/renderer/workbook-visuals/cell-images-now'
+import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { cleanSaveProblems, parts, save, saveRequest } from './helpers/browser-save'
 import { InProcessWorker } from './helpers/in-process-worker'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
@@ -272,6 +277,31 @@ it('rules and notes that a delete and its Undo move count as changed only when t
   expect([dvDirty.size, noteDirty.size]).toEqual([1, 0])
 })
 
+it('Undo of a delete keeps the merges and sizes of a later batch that the history had no room for', async () => {
+  await remove('row', 3, 4)
+  aiBulkUndoGate.cells = 0
+  const setValues = FRange.prototype.setValues
+  const large = vi.spyOn(FRange.prototype, 'setValues').mockImplementation(function (
+    this: FRange,
+    values,
+  ) {
+    // carries the batch past the budget, as a very large write would
+    aiBulkUndoGate.cells = AI_UNDO_CELL_BUDGET
+    return setValues.call(this, values)
+  })
+  await f.runOps([
+    { op: 'merge_cells', sheetId: 'data', range: 'B8:C9' },
+    { op: 'set_row_height', sheetId: 'data', row: 2, count: 1, heightPoints: 50 },
+    { op: 'set_cell', sheetId: 'data', address: 'D1', value: 'x' },
+  ] as never)
+  large.mockRestore()
+  await undo()
+  const ops = journal().structuralOps
+  expect(ops.map((op) => op.kind)).toEqual(['merge-cells', 'set-row-size'])
+  expect(ops[0]).toMatchObject({ range: { startRow: 9, endRow: 10, startColumn: 1, endColumn: 2 } })
+  expect(ops[1]).toMatchObject({ start: 1, end: 1 })
+})
+
 it('allow-edit ranges cut or deleted with their rows are whole again after Undo', async () => {
   const range = (name: string, sqref: string) => ({ name, sqref, hasPassword: false })
   const ranges = [range('cut', 'A2:C5'), range('gone', 'A4:C5 E5'), range('below', 'A9')]
@@ -454,3 +484,56 @@ it.each<[string, (() => unknown)[], boolean]>([
   expect(text.includes('TKcellpictureKT')).toBe(kept)
   expect(/<c r="A30"[^>]* vm="1"/.test(text)).toBe(kept)
 })
+
+it.each<[string, () => unknown, string, boolean]>([
+  [
+    'cut and pasted',
+    () => moveCells('move-range', { fromRange: at(29, 0), toRange: at(29, 6) }),
+    'G30',
+    true,
+  ],
+  [
+    'a cell put in above',
+    () => moveCells('insert-range-move-down', { range: at(27, 0) }),
+    'A31',
+    true,
+  ],
+  ['a row put in above', () => insert(1, 1), 'A31', true],
+  [
+    'sorted',
+    () => {
+      // the mark a sort leaves: row 30 comes first
+      const { rangeType: _, ...cell } = at(27, 0)
+      const op = { kind: 'sort-rows', area: { ...cell, endRow: 29 }, rows: [29, 27, 28] } as const
+      recordCellsMoved(f.runtime, f.state, {
+        unitId: f.workbook.getId(),
+        subUnitId: 'data',
+        op,
+      })
+    },
+    'A28',
+    true,
+  ],
+  ['cleared', () => f.sheet().getRange('A30').clearContent(), 'A30', false],
+])(
+  'a picture in a cell, %s: the screen and the save have it where the cell is',
+  async (_name, step, place, stays) => {
+    f.state.file.sheets[0]!.cellImages.push({ id: 'image', row: 29, column: 0 })
+    // the test grid draws no element over a cell
+    Object.assign(f.runtime.univerAPI, { registerComponent: () => ({ dispose() {} }) })
+    Object.assign(f.sheet().constructor.prototype, { addFloatDomToRange: () => null })
+    f.sheet().getRange('J30').setValue('kept')
+    await settle()
+    await step()
+    await settle()
+    const { row, column } = parseAddress(place)
+    const shown = () => cellImagesNow(f.state, 'data')
+    expect(shown()).toEqual(stays ? [{ id: 'image', row, column }] : [])
+    const file = parts(await saved('picture.xlsx', await withCellPicture()))
+    const sheet = new TextDecoder().decode(file['xl/worksheets/sheet1.xml'])
+    expect(new RegExp(`<c r="${place}"[^>]* vm="1"`).test(sheet)).toBe(stays)
+    if (_name === 'sorted') return
+    await undo()
+    expect(shown()).toEqual([{ id: 'image', row: 29, column: 0 }])
+  },
+)

@@ -24,6 +24,10 @@ import {
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { columnsOf } from '@gladoffice/xlsx-gateway/glad/filter-parts'
+import {
+  pivotCacheReadsFromTable,
+  sourcesOnSheet,
+} from '@gladoffice/xlsx-gateway/glad/pivot-sources'
 import { sheetChild } from '@gladoffice/xlsx-gateway/glad/sheet-children'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
@@ -61,6 +65,11 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   const merges = new Map<string, string[]>()
   const states = new Map<string, SheetFileState>()
   const tables: FileTable[] = []
+  const caches = await Promise.all(
+    (await entries.paths())
+      .filter((path) => /\/pivotCacheDefinition[^/]*\.xml$/i.test(path))
+      .map((path) => entries.readText(path)),
+  )
   for (const sheet of sheets) {
     if (!sheet.path) continue
     const xml = await file(sheet.path)
@@ -92,11 +101,18 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
         (m) => Number(m[1]) - 1,
       ),
       ...outlineLevels(xml),
-      passwordProtected: /<(?:[\w.-]+:)?sheetProtection\b[^>]*\s(?:password|hashValue)\s*=/.test(
-        xml,
-      ),
+      // a password beside protection that is off guards nothing
+      passwordProtected:
+        /<(?:[\w.-]+:)?sheetProtection\b(?=[^>]*\ssheet=["'](?:1|true)["'])[^>]*\s(?:password|hashValue)\s*=/.test(
+          xml,
+        ),
       notes: await readNotes(file, sheet.path),
       pivots: await readPivots(file, sheet.path),
+      feedsPivot: caches.some(
+        (cache) =>
+          sourcesOnSheet(cache, sheet.name).length > 0 ||
+          pivotCacheReadsFromTable(cache, new Set(own.map(({ name }) => name.toLowerCase()))),
+      ),
     })
   }
   const tableNames: string[] = []

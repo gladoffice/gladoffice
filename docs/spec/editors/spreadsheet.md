@@ -151,9 +151,12 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     A lowercase `e+` or `e-` in a number pattern is the exponent, shown in lowercase
     (`TEXT(3.14159, "#,##0.00e+00")` is `3.14e+00`; numfmt reads the `e` as an era year), while
     `e-m-d` stays a date. A comma before the decimal point divides by a thousand as one at the end
-    does (`#,.#,` of 1234567 is `1.2`), in the grid too; a second percent sign (`0%%`) does not
-    multiply again yet. Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
+    does (`#,.#,` of 1234567 is `1.2`), in the grid too; every percent sign
+    multiplies (`0%%` of 0.5 is `5000%%`), and a fraction that rounds to one is carried into the
+    integer (`# ??/??` of 2.96 is `2 24/25`; `patches/numfmt@3.2.6.patch`). Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
     `reads a comma before the decimal point as thousands`,
+    `scales by every percent sign, and by thousands beside them`,
+    `carries a fraction that rounds to one into the integer before it`,
     `reads a lowercase e+ or e- as an exponent in a number pattern (NumberFormatTests.xlsx)`.
   - `WEEKNUM(date, 21)` and `ISOWEEKNUM` are the ISO 8601 week (Monday weeks, week 1 holds
     4 January): 2016-01-04 is week 1, 2015-12-28 week 53 (Univer counted up to 54). Before
@@ -802,7 +805,7 @@ keeps the computer's order after a conversion's region and after a DOM`;
     Excel's HTML names is used; outside en-US, where not every region reads the cell's text
     alike, only when the format draws the number read as that text (`1,5 kg`); a date is read in
     the Region's order, else in its format's (`mm-dd-yyyy`). A cell of an Excel Text column stays text and brings the Text format
-    (Paste Values: only to a cell without a number format; Paste Formats: the format alone). A text cell
+    (Paste Values and Paste Formula: only to a cell without a number format, and `=1+2` stays a text; Paste Formats: the format alone). A text cell
     marked by Google Sheets (`data-sheets-value` of type 2), which LibreOffice (seen in 26.2) writes
     too, stays text in the cell's own format; their Text format (`data-sheets-numberformat` 1,
     `sdnum` with `@`) comes along as Excel's does. A cell or column formatted as Text keeps
@@ -1100,7 +1103,8 @@ typing, Ctrl+Enter and Replace All`.
     brings none in the grid (`=A1*2` shows 25, where Excel takes the currency over too). The cell's
     own format, its row's or column's, and one chosen for the formula later, General too, stay, and
     so does the General that Clear Formats leaves. Undo of the formula takes the format away with it
-    and leaves a General chosen before. A file's formula nobody edited is saved as it is, whatever
+    and leaves a General chosen before. Undo of Paste Formats or Clear Formats over a formula gives
+    the save the style from before it, not the General that they left. A file's formula nobody edited is saved as it is, whatever
     the grid shows. Acceptance
     (`apps/sheets/tests/taken-format.test.ts`): `a formula typed, filled or pasted is saved in the
 format it shows`, `Undo takes the format away, Redo brings it again`, `a format somebody chose is
@@ -1709,8 +1713,10 @@ but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `a
       distance from the corner of the sheet, whatever happens to the lines before it
       (`a picture set neither to move nor to size stays where it is on the sheet`). It is measured
       when all rows above it are loaded; until then it stands with its cell. A save does the same
-      for one nobody moved when its lines were hidden, shown, filtered or resized, and leaves every
-      other drawing as it is (`kept-size-save.test.ts`). A turned shape that sizes with its cells
+      for one nobody moved when lines under it (or, for a fixed one, before it) were hidden, shown,
+      filtered or resized and its own ends no longer give that size, and leaves every other drawing
+      as it is (`kept-size-save.test.ts`, `the save leaves the ends of a picture alone while its own
+still give its size`). A turned shape that sizes with its cells
       keeps its size and place on screen when lines under it are hidden (`a turned shape stays
 where it is when lines under it are hidden`). A print area of hidden cells alone gets no page; with nothing left, Print
       says there is nothing to print, and Export HTML writes the sheet's heading without a
@@ -2647,7 +2653,9 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
   blank lines and lose what the file had there. Undo always reverses the newest row or
   column operation, and whatever was recorded after it has been undone too: the list of
   operations is cut back to just before it (`edit-journal-structure.ts`), after a check
-  that the Undo is its exact inverse; if not, the Undo is recorded as an operation. So the
+  that the Undo is its exact inverse; if not, the Undo is recorded as an operation. An AI batch
+  too large for the history is not undone with it: its merges and sizes stay in the list, where the
+  Undo moves them. So the
   save writes the file as if nothing had been deleted, with its charts, pictures, links,
   row heights and tables. What the session had changed on those lines before the delete
   (cells, fills, links, page breaks), the places of pictures, allow-edit ranges and the
@@ -2659,7 +2667,8 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
   `a delete that was undone leaves every part of the saved file as it was` (rows and
   columns, seven real workbooks, also with a save in between), `what was edited on the
 deleted lines before the delete is back after Undo, and nothing else`, `a file's chart and picture stand where they stood
-after the Undo`, `merged cells and a size set after the delete do not keep the Undo from
+after the Undo`, `Undo of a delete keeps the merges and sizes of a later batch that the history had
+no room for`, `merged cells and a size set after the delete do not keep the Undo from
 giving the lines back`, `Redo deletes the lines again, and Undo brings them back once
 more`, `rows inserted by hand where rows were deleted stay blank rows`, `one Undo of a batch
 that wrote cells and then deleted rows takes the cells back too`, `a picture added this
@@ -2737,13 +2746,14 @@ deleted with their rows are whole again after Undo`; in
   | the text box of a note's shape                                                                                                                  | the note                               | written empty with every change of notes                                                                                                                                                                       |
   | the note that repeats a comment thread                                                                                                          | the thread                             | written (Comments)                                                                                                                                                                                             |
 
-  The grid cannot show a picture in a cell or any other rich value, so an Undo could only write
+  The grid has no value for a picture in a cell or any other rich value, so an Undo could only write
   back what stood for it. The journal of edits therefore remembers which steps led to a cell's
   first new value; when Undo takes one of them back, the cell is the file's again and the save
   does not write it. This holds for every step, a cut, a sort and cells put in or taken out
-  included. Without the Undo, a cell moved by a cut, a sort or cells put in loses its picture:
-  the journal writes what the grid holds at the new place. Acceptance: `a picture in a cell: …` in
-  `undo-delete-save.test.ts`.
+  included. A cell that moves takes its picture along: the save moves the file's own cell, and the
+  screen draws the picture where the same moves take it, and not on a cell with a new value.
+  Acceptance: `a picture in a cell: …` and `a picture in a cell, …: the screen and the save have
+it where the cell is` in `undo-delete-save.test.ts`.
 
   Copies that stay, and why:
 
@@ -2780,8 +2790,8 @@ deleted with their rows are whole again after Undo`; in
   grid's own Undo, which moves them back with those that loaded since. The step is held by its
   entry of the grid's history and goes with it. What loads from the file, or a person does,
   while an assistant's run waits is not read into the run's step by it; a person's own edit in
-  that time shares the step, as its cells do, and after a person's Undo in that time, which
-  takes back the run so far, the rest of the run is a step of its own. Links, cell
+  that time is a step of its own, and after it, or after a person's Undo in that time, which
+  takes back the run so far, the rest of the run is another. Links, cell
   protection, sparklines, charts, slicer and timeline panels and row and column groups put
   themselves back, in the same step. Undo of a row height, a column width or a hidden or shown
   row or column writes no size back: it takes what the edit gave the file out of the save, so
@@ -2900,12 +2910,14 @@ button, and still takes keys`, which presses the bar as soon as it shows.
   While a workbook opens the frame is inert and holds no focus. Once it is open the grid takes the
   focus, unless another part has it, so that typing lands in A1. Acceptance: `the grid has the focus
 once the workbook is open, unless another part took it`; E2E (`e2e/web/sheets-focus.spec.ts`)
-  `Sheets: a new spreadsheet takes typing without a click`.
+  `Sheets: a new spreadsheet takes typing without a click`. A browser test's keys wait for this
+  state: `editor()` (`e2e/web/helpers.ts`) returns once the workbook is open.
 - **A new sheet** has the cell size Excel gives one (`holdToExcelLimits`), as the first sheet has and
   as it opens again, not Univer's larger one. Acceptance: `apps/sheets/tests/excel-limits.test.ts`.
 - **A picture's corner** scales it in proportion, as in Excel, and an edge stretches it
   (`inProportion`, `workbook-visuals/editable-frame.tsx`). Acceptance: `a picture's corner keeps its
-proportions`.
+proportions`. The picture fills its frame, as the file has it (`a picture fills its frame, also one stretched by an
+edge`).
 - **A dropdown list beside the open cell editor** has no search field: it took the focus, and with it
   what was typed into the cell (`patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch`).
   Opened by the cell's arrow, the list has one, and Escape there closes the list and goes back to the
@@ -3273,7 +3285,9 @@ saves its drawing and undoes`;
   (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`,
   `patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch`). Acceptance (E2E,
   `sheets-dialogs.nightly.spec.ts`):
-  `Sheets Cmd adds a range with the mouse, on the grid and in a formula`.
+  `Sheets Cmd adds a range with the mouse, on the grid and in a formula`. Cmd adds a picture, shape or
+  chart to the selected ones too (`patches/@univerjs%2Fengine-render@0.25.1.patch`;
+  `object-multi-select.test.ts`).
 - **Formats of several ranges (2026-12-24).** The formulas of a conditional format are written
   for one cell, and the others count from it. In a file that is the corner of the box around
   all its ranges, also when it lies in none of them (`B3:C6 F1:G2`: B1), as in all rules
@@ -3421,6 +3435,11 @@ saves its drawing and undoes`;
       functions, and one that is in none of them makes a formula held, never wrong;
     - one whose result is a block, or whose ranges do not all cover the same rows, or the same
       columns (`B2:B5-C3:C6`, `B2:B5*C:C`);
+    - a range between two references that name different sheets, or between a cell and an `OFFSET`
+      with a size. `B2:INDEX(B:B,n)`, `B2:OFFSET(B2,n,0)` and `Jan!B2:Jan!B5` are computed
+      (`IndexAsRangeEnd`: Univer did not see that a change of `n` changes the range). Acceptance
+      (`apps/sheets/tests/range-ends.test.ts`):
+      `a range that ends at INDEX or OFFSET follows what they read, typed and from a file`;
     - a sum over sheets (`SUM(Jan:Mar!B2)`): other cells when a sheet comes, goes or moves;
     - every one with `LAMBDA` in its text, as the engine can lose a variable in one, and every one
       with `INDIRECT`, whose text can name a table, which the engine does not read there;
@@ -3517,8 +3536,16 @@ saves its drawing and undoes`;
     formulas that name a table that changed are read anew with it. A table goes along when it is
     dragged whole. A deleted column, or the table's deleted sheet, is `#REF!` until an Undo.
   - `[#All]`, `[#Data]`, `[#Headers]`, `[#Totals]`, `[#This Row]` and `@`, columns and column
-    ranges are read. `[#This Row]` becomes the engine's own reference to a row, of a table over
-    the whole sheet, as the engine alone knows the row it computes for.
+    ranges are read. `[#This Row]` becomes the engine's own reference to a row, of a table as
+    wide as the sheet, as the engine alone knows the row it computes for; in a row above or below
+    the table's data it is `#VALUE!`.
+  - A table's name alone is its data (`ROWS(Items)`), also in a defined name. A variable
+    of a `LET` or a defined name goes before the table of that name.
+  - A file may not have a column without its table (`[@Cost]`, `SUM([Cost])`). One typed inside a
+    table gets the table's name. Elsewhere, and on a copied sheet, whose tables get their names in
+    the save, the formula is entered as text, so that nothing typed is lost, and a message says so;
+    the assistant is told the same. The CLI and MCP refuse every such formula and ask for the name
+    (`packages/cli/tests/formula-syntax.test.ts`).
   - After a header is renamed on the screen, both the file's name of the column and the new one
     are understood; the formulas go on showing the old one until the file is opened again (Table
     headers below).
@@ -3526,13 +3553,13 @@ saves its drawing and undoes`;
     may have.
   - Not computed: a range from one table reference to another
     (`SUM(Items[[#Headers],[Cost]]:[@Cost])`, a running total), which Univer cannot read; one of
-    the file is held, one typed here shows an error and is right in Excel. A name of a table alone
-    (`ROWS(Items)`) and a column without its table (`[@Cost]`) typed here are `#NAME?`. Outside
-    the table's rows `[#This Row]` reads the row of the sheet, where Excel answers `#VALUE!`.
+    the file is held, one typed here shows an error and is right in Excel.
     In a copied sheet the formulas that name a table are held until the file is opened again.
     Acceptance (`apps/sheets/tests/table-references.test.ts`; each begins `table references`):
     `and names spelled like a function are computed at every step, and keep their text`,
     `of one row read the row of their formula, also after rows and columns were added`,
+    `may be a table alone, or a column alone inside of the table`,
+    `without a table are text outside one and on a copied sheet, and a defined name goes before a table`,
     `follow a renamed column, a renamed sheet and a table dragged whole`,
     `to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo`,
     `of a workbook calculated by hand wait for Calculate Now`,
@@ -3540,6 +3567,7 @@ saves its drawing and undoes`;
     (`packages/xlsx-gateway/tests/table-references.test.ts`)
     `are found with their brackets and apostrophes, and nothing else is`,
     `ask for parts and columns`,
+    `get the name of the table they stand in, and another workbook does not`,
     `are stored without the @ a person writes`.
 - **Own row (2026-12-24).** Excel stores a formula it computes as an array with an array range or a
   mark (`cm`); any other formula of a file has one result, and Excel takes of a column the cell in
@@ -3578,8 +3606,14 @@ saves its drawing and undoes`;
   `the result "" of a formula is a text, and an empty cell equals 0 and ""`,
   `a held formula with the value "" is a text for the others`.
   In `COUNTIF` and its family (2026-12-25) such a `""` is some content for the criterion `"<>"` and a
-  text for `"*"`; as the test of `IF` it is `#VALUE!`, like every text but TRUE and FALSE. Left: the
-  criterion `"="` counts it too, and an exact `VLOOKUP` of an empty cell finds it (Excel: neither).
+  text for `"*"`; as the test of `IF` it is `#VALUE!`, like every text but TRUE and FALSE. The
+  criterion `"="` is met only by a cell without a content, `""` by both. An exact `VLOOKUP` or
+  `HLOOKUP` of an empty cell looks for 0, and finds neither an empty cell nor a `""`; an empty cell
+  as the result of one is 0. The headless engine agrees (`vendor/ironcalc_base`,
+  `test_gladoffice_functions.rs`), and counts a text or logical value written into `SUM` as a constant,
+  a comparison or a join (`SUM("3",5)` is 8). Left: the headless `SUM` skips one that a function
+  gives (`SUM(LEFT("3",1),5)` is 5, in the grid 8), its `MAX` and `PRODUCT` skip every one, and the
+  grid's `SUM` skips a comparison (`SUM(B2>5,5)`).
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured
@@ -3632,15 +3666,16 @@ saves its drawing and undoes`;
   happens inside one script's task (Playwright gives Firefox a `£` this way, and `£5.50` became
   `5.50££`). Univer noted the text only after a wait. In Firefox one Undo now takes the
   composition back; before, the input event Firefox sends after a composition's end was a step of
-  its own, so the first Undo did nothing. Both are in
+  its own, so the first Undo did nothing. Redo of a composed word leaves the caret after it. All are in
   `patches/@univerjs%2Fdocs-ui@0.25.1.patch` (`cell-composition.test.ts`; E2E,
   `sheets-region.spec.ts`: `money, brackets and hours over 24 typed in Britain`, in Firefox).
 - **Names spelled like a function (2026-12-25).** A defined name may be spelled like a function or a
-  sheet (`Rate`, `Stock`), as in Excel, from Name Manager, Create from Selection, the assistant and
-  a file: `=Rate*4` reads the name, `RATE(…)` is the function. Univer's builder refused them
-  (`univer-sync/names-notes.ts`). A cell address (`LOG10`), TRUE and FALSE stay refused, and the Name
-  Box still takes none of these names. Acceptance (`apps/sheets/tests/names-like-functions.test.ts`):
-  `Name Manager takes a name spelled like a function or a sheet, and formulas tell the two apart`.
+  sheet (`Rate`, `Stock`), as in Excel, from Name Manager, the Name Box, Create from Selection, the
+  assistant and a file: `=Rate*4` reads the name, `RATE(…)` is the function. Univer's check of a new
+  name refused them (`patches/@univerjs%2Fsheets@0.25.1.patch`). A cell address (`LOG10`), TRUE and
+  FALSE stay refused. Acceptance (`apps/sheets/tests/names-like-functions.test.ts`):
+  `Name Manager takes a name spelled like a function or a sheet, and formulas tell the two apart`;
+  (E2E, `e2e/web/sheets-formulas.spec.ts`) `the Name Box takes a name spelled like a function`.
 - **Function suggestions.** The list shown while a function name is typed takes Tab, the
   arrows and, for a row they chose, Enter from the moment it shows. Univer listened
   only after the browser had drawn it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next
@@ -3684,8 +3719,9 @@ one`; `Suggestions in the formula bar, by mouse and during an IME composition`).
   on another cell. The menus have the roles of accessibility.md (Names, roles and states), set by
   the `@univerjs/ui` patch, a count box is named by the words around it, and a closed menu is
   hidden. Shift+F6 in the grid goes to the selected sheet's tab, as Tab there moves to the next
-  cell; ← and → switch sheets, Escape goes back to the grid, and F6 or Shift+F6 goes on to the top
-  bar; while a cell is edited Shift+F6 is F6 (accessibility.md, No trap). The menus are Univer's,
+  cell; ← and → switch sheets, Escape goes back to the grid, as it does from the File button and the
+  row it is in (`Escape on the File button goes back to the grid, with its menu open to the button`,
+  `keyboard-focus.test.ts`), and F6 or Shift+F6 goes on to the top bar; while a cell is edited Shift+F6 is F6 (accessibility.md, No trap). The menus are Univer's,
   which opens them for a pointer only: `apps/sheets/src/renderer/univer-menu-keys.ts` moves the
   focus, with the shared `menuRowsKey` (`@gladoffice/ui/svelte/menu`), opens a submenu with a
   click on its row, and closes it as the pointer leaving it does. Acceptance

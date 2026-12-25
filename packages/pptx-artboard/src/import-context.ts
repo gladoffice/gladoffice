@@ -53,8 +53,12 @@ export interface PptxSource {
       comments?: Record<string, CommentRef>
     }
   >
-  /** master pages by id: the master or layout part, and each element's shape ids there */
-  masters?: Record<string, { part: string; elements: Record<string, number[]> }>
+  /** master pages by id: the master or layout part, and the shape ids there of each element and
+   * of the children of its groups */
+  masters?: Record<
+    string,
+    { part: string; elements: Record<string, number[]>; children?: Record<string, number[]> }
+  >
 }
 
 export interface ImportOptions {

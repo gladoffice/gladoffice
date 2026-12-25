@@ -59,13 +59,21 @@ export function wholeGridFailure(op: string): GateFailure {
   }
 }
 
-export function pivotSourceFailure(state: LazyWorkbookState, sheetId: string): GateFailure | null {
-  const source = pivotSourceSheetName(state, sheetId)
+/** `op` is an op's name or the grid's command: what a PivotTable reads follows inserted rows alone
+ *  (movePivotSources). */
+export function pivotSourceFailure(
+  state: LazyWorkbookState,
+  sheetId: string,
+  op: string,
+): GateFailure | null {
+  const shifts =
+    /^(sheet\.command\.)?(insert.(col|cells)|(remove|delete).(row|col|cells)|subtotal$)/.test(op)
+  const source = shifts ? pivotSourceSheetName(state, sheetId) : null
   if (source !== null)
     return {
       reason:
-        `A PivotTable reads its source data from "${source}" — inserting or deleting rows, ` +
-        'columns or cells there cannot be saved. Change the values in place, or work on a copy of the data on another sheet.',
+        `A PivotTable reads its source data from "${source}" — rows can be inserted there, but ` +
+        'not columns, cells or subtotals, and nothing can be deleted. Change the values in place, or work on a copy of the data on another sheet.',
       messageKey: 'appPivotSourceNoStructural',
     }
   return null
@@ -136,9 +144,7 @@ export const structuralFailure = (
   deleted: readonly Lines[],
 ): GateFailure | null =>
   pivotSheetFailure(state, sheetId) ??
-  // The save refuses shifts on a sheet a file's PivotTable reads its data from, and a new one's
-  // area does not move with them.
-  (id.includes('merge') ? null : pivotSourceFailure(state, sheetId)) ??
+  pivotSourceFailure(state, sheetId, id) ??
   tableLinesFailure(state, sheetId, deleted)
 
 /** What lazyGateFailure says of a subtotal. */
@@ -147,7 +153,7 @@ export const subtotalFailure = (state: LazyWorkbookState, sheetId: string): Gate
     ? null
     : sheetPartFailure(state, sheetId, 'subtotal')) ??
   (isWholeInGrid(state, sheetId) ? null : wholeGridFailure('subtotal')) ??
-  pivotSourceFailure(state, sheetId) ??
+  pivotSourceFailure(state, sheetId, 'subtotal') ??
   pivotSheetFailure(state, sheetId)
 
 /// Name of the first table (file or added this session) whose range

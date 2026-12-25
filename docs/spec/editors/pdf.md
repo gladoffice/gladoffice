@@ -460,8 +460,10 @@ box in a PDF without a form leaves a form dictionary with its /Fields`,
     PDFium draws the bare value of a field with a format script (`1234.5`), already when it
     opens such a form. In this one redraw a field whose whole format script is
     `AFNumber_Format(…)` or `AFPercent_Format(…)` shows its number as that format does
-    (`$1,234.50`), read from the call's arguments without running it (`formattedNumber`); the
-    stored value stays. A negative amount in red shows a minus, in black.
+    (`$1,234.50`), read from the call's arguments without running it (`formattedValue`); the
+    stored value stays. So does one of `AFDate_FormatEx(…)`, for a date of three numbers in the
+    order of the format or with the year first, and of `AFSpecial_Format(…)` (ZIP codes,
+    telephone and social security numbers), when the digits are as many as it takes. A negative amount in red shows a minus, in black.
     The field's length limit counts what is typed and does not cut the formatted number (`the length
 limit of a field does not cut its formatted number`); a comb with too few cells, and a field
     that inherits its limit, show the bare value instead of a cut one. Bare as before: any
