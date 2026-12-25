@@ -823,7 +823,7 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/editor-ops-layout.test.ts › add_defined_name and delete_defined_name change the workbook names and mark the save",
-        "apps/sheets/tests/editor-ops-layout.test.ts › add_defined_name refuses a name that is a function name",
+        "apps/sheets/tests/editor-ops-layout.test.ts › add_defined_name refuses a name that is a cell and takes one spelled like a function",
         "apps/sheets/tests/editor-ops-layout.test.ts › Undo after add_defined_name removes the name from the workbook and the save"
       ],
       "status": "covered"
