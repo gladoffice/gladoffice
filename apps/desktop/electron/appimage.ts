@@ -4,13 +4,25 @@
 // on another disk: a full disk or a power cut in between leaves no app. Here the whole new file
 // lies beside the installed one first, and one rename puts it in place.
 import { spawn } from 'node:child_process'
-import { accessSync, constants, mkdirSync, renameSync, rmSync, statSync, statfsSync } from 'node:fs'
+import {
+  accessSync,
+  constants,
+  mkdirSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+  statfsSync,
+} from 'node:fs'
 import { chmod, copyFile, open, rm, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 
 /** The new version beside the installed file until the app quits, one for each account. */
 export const stagedPath = (installed: string) =>
   join(dirname(installed), `.${basename(installed)}.${process.getuid!()}.update`)
+
+/** Where electron-updater keeps a download in its cache folder. */
+export const pendingFolder = (cache: string) => join(cache, 'pending')
 
 /** Which file lies there, whatever its name: a moved or replaced one is another. */
 export function identity(path: string): string | undefined {
@@ -49,24 +61,31 @@ export function replaceable(installed: string, own: string | undefined): boolean
 
 /**
  * Whether the disks have room for the download in `cache` and its copy beside the installed
- * file, each about as large as that file; true when the system does not say.
+ * file, each about as large as that file; true when the system does not say. A download already
+ * in the cache is used again or replaced, so it takes no room of its own.
  */
 export function roomFor(installed: string, cache: string): boolean {
   try {
-    mkdirSync(cache, { recursive: true })
+    const pending = pendingFolder(cache)
+    mkdirSync(pending, { recursive: true })
+    const sizes = readdirSync(pending).map((name) => statSync(join(pending, name)).size)
+    const held = sizes.reduce((sum, size) => sum + size, 0)
     const { size, dev } = statSync(installed)
     const free = (path: string) => {
       const { bavail, bsize } = statfsSync(path)
       return bavail * bsize
     }
-    if (statSync(cache).dev === dev) return free(cache) >= 2 * size
-    return free(cache) >= size && free(dirname(installed)) >= size
+    if (statSync(cache).dev === dev) return free(cache) + held >= 2 * size
+    return free(cache) + held >= size && free(dirname(installed)) >= size
   } catch {
     return true
   }
 }
 
-/** Moves a download beside the installed file, on the disk before it is answered. */
+/**
+ * Copies a download beside the installed file, on the disk before it is answered. The download
+ * stays until the app quits: a computer shut down before that would download it again every day.
+ */
 export async function stage(download: string, installed: string): Promise<string> {
   const staged = stagedPath(installed)
   try {
@@ -77,9 +96,8 @@ export async function stage(download: string, installed: string): Promise<string
     return staged
   } catch (error) {
     await rm(staged, { force: true })
-    throw error
-  } finally {
     await rm(download, { force: true })
+    throw error
   }
 }
 

@@ -113,6 +113,7 @@
             data-texture-side={which ? 'ground' : 'ink'}
             class="side"
             class:on={side === which}
+            aria-pressed={side === which}
             onclick={() => (side = which)}
           >
             <span class="chip" style:background={spec.colors[which]}></span>

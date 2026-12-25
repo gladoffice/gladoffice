@@ -4,10 +4,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { AudioDoc, keepSourceMedia, readWav, writeWav } from '@gladoffice/audio-core'
 import { decodeProject, projectBytes, readProject } from '@gladoffice/audio-core/project'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import type { OfficeFile } from '@gladoffice/platform'
+import type { OfficeFile, SaveFormat } from '@gladoffice/platform'
+import { encodeFlacFile } from '@gladoffice/audio-core/flac'
+import { commentItem, withTags } from '@gladoffice/audio-core/tags'
 import { readSoundTags } from '@gladoffice/audio-core/tags-file'
+import { projectTags } from '@gladoffice/audio-core/text-tags'
 import { flushSync } from 'svelte'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
+import { saveWhenUnsaved } from '../../../tools/testing/save-when-unsaved.mjs'
 import {
   RATE,
   button,
@@ -18,6 +22,7 @@ import {
   ramp,
   setup,
   sources,
+  stubDecoder,
   stubMicrophone,
   ui,
 } from './harness'
@@ -67,6 +72,33 @@ async function projectFile(meta?: Record<string, string>): Promise<OfficeFile> {
 const reopen = async (bytes: Uint8Array) => (await decodeProject(await readProject(bytes))).doc
 
 describe('the audio project file', () => {
+  it('Save is on for a document the shell counts as unsaved, as one restored after a reload', async () => {
+    await open(await projectFile(), { unsaved: true })
+    const edit = () => click('toolbar.addTrack')
+    await saveWhenUnsaved({ host: ui.host, handle: ui.handle!, edit })
+  })
+
+  it('sound files are copies while more than one track holds sound', async () => {
+    const told: SaveFormat[][] = []
+    const bytes = writeWav([ramp(1), ramp(1)], RATE, 16)
+    const wav = { id: 'a', name: 'a.wav', bytes, mimeType: 'audio/wav', lastModified: 1 }
+    await open(wav, { onSaveFormats: (formats) => void told.push(formats) })
+    const copies = (formats: SaveFormat[]) => formats.filter((f) => f.export).map((f) => f.id)
+    const sounds = ui.handle!.saveFormats!()
+      .filter((f) => !f.project)
+      .map((f) => f.id)
+    expect(copies(ui.handle!.saveFormats!())).toEqual([])
+    // an empty track loses nothing
+    click('toolbar.addTrack')
+    expect(told).toEqual([])
+    pickNext(new File([bytes.slice()], 'b.wav'))
+    click('toolbar.importAudio')
+    await vi.waitFor(() => expect(told).toHaveLength(1))
+    expect(copies(told[0]!)).toEqual(sounds)
+    ui.handle!.undo!()
+    expect(copies(told[1]!)).toEqual([])
+  })
+
   it('a .gladaudio opens with its tracks and labels and saves them back', async () => {
     const file = await projectFile()
     await open(file)
@@ -235,6 +267,29 @@ describe('the audio project file', () => {
     // the WAV went in as its own bytes
     const json = strFromU8(unzipSync(next.bytes)['project.json']!)
     expect(json).toContain('"name": "take.wav"')
+  })
+
+  it('Save As .gladaudio keeps the track number and genre, a sound file made from it has them, and the save names a cover', async () => {
+    const tags = { TRACKNUMBER: '3', GENRE: 'Podcast' }
+    const plain = encodeFlacFile([ramp(1), ramp(1)], RATE, 16)
+    const items = Object.entries(tags).map(([name, text]) => commentItem(name, text))
+    const blocks = [{ type: 6, body: new Uint8Array(32) }]
+    const bytes = withTags(plain, {}, { items, blocks })
+    stubDecoder([ramp(1), ramp(1)])
+    await open({ id: 'a', name: 'a.flac', bytes, mimeType: 'audio/flac', lastModified: 1 })
+    const project = await ui.handle!.save({ format: 'gladaudio' })
+    expect(project.notices!.join()).toContain('PICTURE')
+    ui.handle!.saved?.(project)
+    expect(projectTags((await ui.handle!.save({ format: 'flac' })).bytes)).toEqual({
+      tags,
+      left: [],
+    })
+    // named once: the next save is of the project
+    click('toolbar.addTrack')
+    const next = await ui.handle!.save()
+    expect(next.notices ?? []).toEqual([])
+    const { info } = await decodeProject(await readProject(next.bytes))
+    expect(info.tags).toEqual(tags)
   })
 
   it('Import audio takes a project as its mix', async () => {

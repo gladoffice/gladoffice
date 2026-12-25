@@ -315,6 +315,26 @@ describe('the mouse wheel', () => {
   })
 })
 
+it("the show's right-click menu takes the focus, its rows the arrow keys, and Escape closes it", () => {
+  present(3)
+  document
+    .querySelector('.present-mode')!
+    .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+  flushSync()
+  const menu = document.querySelector<HTMLElement>('[data-show-menu]')!
+  expect(document.activeElement).toBe(menu)
+  const press = (k: string) => {
+    const init = { key: k, bubbles: true, cancelable: true }
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', init))
+    flushSync()
+  }
+  press('ArrowDown')
+  expect(document.activeElement).toBe(menu.querySelector('button:not(:disabled)'))
+  press('Escape')
+  expect(document.querySelector('[data-show-menu]')).toBeNull()
+  expect(ui.presenting).toBe(true)
+})
+
 describe('the show toolbar', () => {
   it('Previous page and Next page turn the slides; Exit presentation ends the show there', () => {
     present(3)

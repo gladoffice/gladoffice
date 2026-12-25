@@ -58,6 +58,8 @@ export async function exportPdf(
     /** the families whose text stays in the page picture, for the export notice */
     onMissingFonts?: (families: string[]) => void
     onTextLayer?: (selectable: boolean) => void
+    /** a page's texts that are in its picture only: a chart's, a turned one, covered ones */
+    onPictureTexts?: (texts: string[]) => void
   } = {},
 ): Promise<Blob> {
   // loaded only when someone exports
@@ -100,7 +102,10 @@ export async function exportPdf(
         const covered = coveredLeaves(leaves)
         for (const { leaf } of covered) leaf.setAttribute('data-pdf-picture-text', '')
         try {
-          const words = await text.readWords(node, fonts.choose, load)
+          const words = await text.readWords(node, fonts.choose, load, (read) => {
+            opts.onPictureTexts?.(text.pictureTexts(node, new Set(read)))
+            text.hideText(read)
+          })
           const svg = await domToForeignObjectSvg(node, { font: await pictureFont(node) })
           return { words, jpeg: await text.pagePicture(node, svg, pictureScale), links }
         } finally {

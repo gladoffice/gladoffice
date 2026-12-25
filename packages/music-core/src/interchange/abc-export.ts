@@ -489,8 +489,9 @@ function pitchText(
   info: KeyInfo,
   acc: Map<string, number>,
   tied: Map<string, number>,
+  written?: string[],
 ): string {
-  const s = spell(p, info)
+  const s = spell(p, info, written)
   const where = `${s.letter}:${s.octave}`
   // an accidental holds in its octave as we read it, in every octave by ABC 2.1's default
   const anyOctave = `${s.letter}`
@@ -521,10 +522,10 @@ function noteText(
 ): string {
   if (e.pitch === null) return 'z'
   const pitches = [e.pitch, ...(e.chord ?? [])]
-  if (pitches.length === 1) return pitchText(e.pitch, info, acc, tied)
+  if (pitches.length === 1) return pitchText(e.pitch, info, acc, tied, e.spelled)
   const tiedHere = tiedPitches(e)
   const partial = tiedHere.length < pitches.length ? tiedHere : []
-  return `[${pitches.map((p) => pitchText(p, info, acc, tied) + (partial.includes(p) ? '-' : '')).join('')}]`
+  return `[${pitches.map((p) => pitchText(p, info, acc, tied, e.spelled) + (partial.includes(p) ? '-' : '')).join('')}]`
 }
 /** What the importer's tie rule will carry into the next note (letter and octave → pitch). */
 function tiedSpelling(e: NoteEvent, info: KeyInfo, acc: Map<string, number>): Map<string, number> {
@@ -610,8 +611,8 @@ function decorations(
     out += e.orn.line ? `!${name}(!!${name})!` : `!${name}!`
     if (e.orn.type.startsWith('delayed'))
       lost(track.name, 'delayed turn written as a turn', 'approximated')
-    const upper = ornamentNeighbor(e.pitch, 1, info)
-    const lower = ornamentNeighbor(e.pitch, -1, info)
+    const upper = ornamentNeighbor(e.pitch, 1, info, undefined, e.spelled)
+    const lower = ornamentNeighbor(e.pitch, -1, info, undefined, e.spelled)
     if (
       (e.orn.upper !== undefined && e.orn.upper !== upper) ||
       (e.orn.lower !== undefined && e.orn.lower !== lower) ||

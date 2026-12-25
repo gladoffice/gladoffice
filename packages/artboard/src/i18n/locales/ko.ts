@@ -1557,6 +1557,8 @@ export default {
   'This text is too long for a QR code': '이 텍스트는 QR 코드에 넣기에 너무 깁니다',
   'A chart holds at most 1,000 categories and 255 series':
     '차트 하나에는 항목 1,000개와 계열 255개까지 넣을 수 있습니다',
+  'Titles and names in a chart hold at most 500 characters':
+    '차트의 제목과 이름은 각각 최대 500자까지 넣을 수 있습니다',
   'Pages scaled to fit slides of 1 to 56 inches':
     '1~56인치 슬라이드에 맞게 페이지 크기를 조정했습니다',
   'A PowerPoint chart holds at most 255 series':

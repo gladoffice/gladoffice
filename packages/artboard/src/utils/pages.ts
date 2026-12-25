@@ -95,7 +95,7 @@ export function remapPageLinks(
         const { page, element } = el.link
         const to = idMap.get(page)
         if (!to) return
-        el.link = { page: to }
+        el.link = { ...el.link, page: to }
         if (element) el.link.element = elementIds?.get(page)?.get(element) ?? element
       }
     })

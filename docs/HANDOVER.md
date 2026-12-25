@@ -108,7 +108,7 @@ shape daily work:
 - **Web first** (2026-10-10). The goal is the static web app. The desktop app follows it
   (§1.3) and keeps the same WebAssembly engines (§3.7).
 - **Engines stay upstream.** GenOffice's format engines keep their paths and stay
-  close to upstream so fixes can be cherry-picked (`AGENTS.md` lists them).
+  close to upstream so its updates merge (`UPSTREAM.md`; `AGENTS.md` lists them).
 - **Svelte 5 everywhere.** React remains only in the Sheets controller (`App.tsx`), its grid overlays and the selection Ask, and in Univer's own UI.
 - **Microsoft Office parity** (2026-10-10). Keep every feature; list what is not built
   as to-do; drop only what is impossible or pointless, with the reason. What may be

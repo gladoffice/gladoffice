@@ -183,11 +183,13 @@ export function withoutDeleted(
   scrub: Scrub,
   readable: () => CanonicalPdf,
   removed: ReadonlySet<number> | null = null,
+  packed = false,
 ): Uint8Array {
   const out = new Set(removed);
   try {
     return rewriteCanonicalPdf(bytes, {
       removed: out,
+      packed,
       mutate: (pdf) => scrubCopies(pdf, scrub, out, readable),
     });
   } catch (error) {

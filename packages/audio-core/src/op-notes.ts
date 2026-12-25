@@ -138,7 +138,7 @@ export const OP_NOTES: Readonly<Record<AudioOpName, { note: string; example?: st
       '{"op":"insertSynth","recipe":"impact","at":2,"params":{"freq":80,"toFreq":40},"reverbSend":0.3}',
   },
   addLabel: {
-    note: 'Add a label: a point at `at` seconds, or a range from `at` to `to` (default: the selection, a range when it is one, else the cursor). Labels name parts of the sound; they stay where they are when the sound is edited.',
+    note: 'Add a label: a point at `at` seconds, or a range from `at` to `to` (default: the selection, a range when it is one, else the cursor). Labels name parts of the sound: with one track they move with it when it is cut, pasted into or changed in speed, and a label whose sound is cut goes with it; with more tracks they stay where they are. A WAV keeps them as cue points, an MP3, FLAC or Ogg as chapters.',
     example: '{"op":"addLabel","text":"Chorus","at":4,"to":9.5}',
   },
   setLabel: {

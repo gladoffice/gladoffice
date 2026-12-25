@@ -219,6 +219,8 @@ export default {
   'dialogs.error.fontDownload':
     'Не удалось загрузить шрифт, необходимый для этого текста. Изменение не применено. Подключитесь к интернету и повторите попытку.',
   'dialogs.error.fontCoverage': 'Шрифт не содержит всех этих символов. Изменение не применено.',
+  'dialogs.error.fontLettersLeftOut':
+    'Не удалось загрузить ни одного шрифта для этих символов, поэтому они пропущены: {characters}',
   'dialogs.error.title': 'Что-то пошло не так',
   'dialogs.error.invalidFile': '«{name}» не является допустимым файлом PDF.',
   'dialogs.error.unsupportedSecurity': '«{name}» использует неподдерживаемый обработчик защиты.',

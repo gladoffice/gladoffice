@@ -118,6 +118,8 @@ export interface InspectRequest {
   outside?: boolean
   /** Whose model reads, when not this editor's own assistant (agent-rpc.md, Places). */
   reader?: string
+  /** The model turn that asks, as in `AgentToolCall`; counted by the `reader`. */
+  turn?: AgentToolCall['turn']
   /** The answer goes to no model: it is no look of the reader's (agent-rpc.md, Places). */
   unseen?: boolean
 }

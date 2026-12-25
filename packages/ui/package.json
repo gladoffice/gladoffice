@@ -14,6 +14,7 @@
     "./command-search/assistant": "./src/command-search/assistant.ts",
     "./command-search/types": "./src/command-search/types.ts",
     "./file-menu-host": "./src/file-menu-host.ts",
+    "./frame-host": "./src/frame-host.ts",
     "./ai-mark": "./src/ai-mark.ts",
     "./ai-mark-load": "./src/ai-mark-load.ts",
     "./ai-panel-prefs": "./src/ai-panel-prefs.ts",

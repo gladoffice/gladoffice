@@ -63,5 +63,7 @@
   "a6437a853f9d5a3a": "Surih lapisan imej menjadi bentuk vektor seperti Sunting › Surih imej: satu kumpulan bagi setiap warna diletakkan betul-betul di atas lapisan itu. Imej disembunyikan kecuali jika menggunakan keepOriginal. Imej mesti sudah berada dalam lukisan sebelum kelompok operasi dimulakan",
   "5697eb75db551e4c": "Tetapkan Campuran atau Kelembutan IK itu sendiri",
   "3c714b2f09147f99": "Tetapkan bingkai utama untuk gerakan aset yang dipasangkan dengan rangka tulang atau aset piksel (motions daripada svg_read: walk, run…), seperti menu Gerakan; tempoh dilanjutkan mengikut keperluan. Bagi rangka, medan lain mengadunkan gerakan itu dengan bingkai utama yang sedia ada",
-  "05d5daed3b6dc20e": "Gantikan lukisan dengan fail Lottie (.json atau .lottie), seperti Fail › Import Lottie; baca lukisan semula untuk mendapatkan ID baharunya"
+  "05d5daed3b6dc20e": "Gantikan lukisan dengan fail Lottie (.json atau .lottie), seperti Fail › Import Lottie; baca lukisan semula untuk mendapatkan ID baharunya",
+  "29bb4dfd2f0e3c0b": "saiz dan latar belakang papan seni, Maklumat, import Lottie, ganti dengan penanda",
+  "b06a2e9a979bea9d": "Ganti lukisan dengan penanda SVG, seperti butang Guna dalam mod Kod; baca semula untuk mendapatkan ID-nya"
 }

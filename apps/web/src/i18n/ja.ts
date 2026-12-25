@@ -331,6 +331,8 @@ export default {
   convertReasonTooLong: '変換に時間がかかりすぎました',
   convertReasonNoVideo: 'このブラウザーではビデオをエクスポートできません',
   storageUnavailable: 'ブラウザーのストレージを利用できません: {error}',
+  errorDiskFull:
+    'ディスクがいっぱいです。空き容量を増やしてもう一度試すか、「名前を付けて保存」で開いているドキュメントを別の場所に保存してください。',
   languageSaveFailed: 'このブラウザーでは言語の選択を保存できません。',
   recoveryAvailable: '「{name}」のローカル復元用コピーがあります。',
   recoveryAvailableMany: '前回のセッションの未保存の作業があります: {n}件のドキュメント。',
@@ -338,11 +340,15 @@ export default {
   discardRecovery: '破棄',
   restored:
     'ローカル復元から{n}個のファイルを復元しました。このブラウザーの外にも作業を残すにはコピーを保存してください。',
+  openedWithoutChanges:
+    '復元用コピーが見つからなかったため、最新の変更がない状態で開きました：{names}。',
   safariKeepsCopies:
     'Safariは未保存のコピーを7日間保持します。長期保存にはアプリをインストールしてください。',
   restoreTabsFailed: '開いていたタブを復元できませんでした: {error}',
   tabsNotReopened:
     '再び開けませんでした: {names}。「最近のファイル」から開いてください。ブラウザーがアクセス許可を求める場合があります。',
+  openedStoredCopy:
+    '読み込めませんでした: {names}。代わりにGladOfficeが保存していたコピーを開きました。元のファイルのほうが新しい可能性があります。',
   updateReady:
     'GladOfficeの新しいバージョンが利用できます。新しいバージョンを使うには再読み込みしてください。',
   newVersionReload:

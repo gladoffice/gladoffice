@@ -52,7 +52,7 @@ import { PDF_INFO_OP, pdfInfoPatch } from '../app/ai/info-op';
 import { pdfHeadlessOps, pdfOpUsage, type PdfHeadlessOp } from './catalog';
 import { FIRST_PAGE_OPS, reopenSaved, runEditOp, runPageTool } from './edit-ops';
 import { findTextPlaces, placesNote } from '../engine/pdfium/text-places';
-import { REDACTION_EXECUTORS } from './redact';
+import { applyMarks, MARKING_OPS, REDACTION_EXECUTORS, type RedactionMark } from './redact';
 import { openPdfForExport } from './convert';
 import { Rejected, plural } from './rejected';
 import { readAttachment } from '../engine/pdfium/attachments';
@@ -172,6 +172,8 @@ export interface PdfApplyState {
   /** whether any op changed the PDF */
   edited: boolean;
   redacted: Set<string>;
+  /** what redaction ops asked for and has not been applied yet, in one go with the next one's */
+  marks: RedactionMark[];
   decorationPagesLeft: number;
   /** the file as it was read; null for a new PDF */
   input: Uint8Array | null;
@@ -527,6 +529,7 @@ async function applyOps(
     doc: await PdfDocument.open(bytes ?? (await createBlankDocument(0)), env.password),
     edited: false,
     redacted: new Set(),
+    marks: [],
     decorationPagesLeft: MAX_PAGE_ARGUMENTS,
     input: bytes,
   };
@@ -535,6 +538,14 @@ async function applyOps(
     outputs: [] as PdfOutputFile[],
     warnings: [] as { code: string; message: string }[],
     index: 0,
+  };
+  /** Applies the marks that wait; the failure of the op whose mark was refused. */
+  const applyWaiting = async (): Promise<OpFailure | undefined> => {
+    const refused = await applyMarks(state, env, out);
+    if (!refused) return undefined;
+    const { op } = ops[refused.op] as { op: string };
+    const def = catalog.find((candidate) => candidate.tool.name === op);
+    return failure(refused.op, op, refused.error, def);
   };
   try {
     for (const [index, raw] of ops.entries()) {
@@ -559,6 +570,8 @@ async function applyOps(
         };
       }
       const { op: _op, ...input } = raw as Record<string, unknown>;
+      const refused = MARKING_OPS.includes(op) ? undefined : await applyWaiting();
+      if (refused) return { ok: false, failure: refused };
       try {
         const execute = EXECUTORS[op];
         const pageTool = PDF_PAGE_TOOL_CATALOG.some((tool) => tool.name === op);
@@ -595,6 +608,8 @@ async function applyOps(
         return { ok: false, failure: failure(index, op, err, def) };
       }
     }
+    const refused = await applyWaiting();
+    if (refused) return { ok: false, failure: refused };
     if (!state.doc.pageCount) {
       const last = ops.length - 1;
       const op = String((ops[last] as { op?: unknown } | undefined)?.op ?? '(none)');

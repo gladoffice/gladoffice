@@ -313,7 +313,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'נתיבי חיתוך, מסכות, מסננים וקוד סימון אחר של SVG שנשמר אינם נכללים ב-PDF.',
-  'export.pdf.textFont': 'טקסט ב-{fonts} מצויר בגופן Helvetica; תווים שחסרים בו מושמטים.',
+  'export.pdf.textFont': 'טקסט ב-{fonts} מצויר בגופן Helvetica.',
+  'export.pdf.leftOut': 'תווים שחסרים ב-Helvetica מושמטים: {characters}',
   'export.pdf.pictures': 'תמונות שאינן PNG או JPEG אינן נכללות ב-PDF.',
   'export.pdf.stopOpacity': 'שקיפות עצירות מעבר הצבעים מצוירת כאטומה ב-PDF.',
   'export.png.outputSize': '{width}×{height} px',

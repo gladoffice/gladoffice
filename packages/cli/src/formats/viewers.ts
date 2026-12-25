@@ -322,6 +322,7 @@ async function calendarReader(ext: string, bytes: Uint8Array): Promise<ViewerRea
   const source = await fileText(bytes)
   const isCalendar = ext !== 'vcf'
   let entries: Record<string, unknown>[]
+  let todos = 0
   try {
     if (isCalendar) {
       const [{ eventTime, parseIcs }, { describeRule }, { en }] = await Promise.all([
@@ -329,7 +330,9 @@ async function calendarReader(ext: string, bytes: Uint8Array): Promise<ViewerRea
         import('@gladoffice/viewer-calendar/rule-text'),
         import('@gladoffice/viewer-calendar/locales/en'),
       ])
-      entries = parseIcs(source).events.map((e) => ({
+      const calendar = parseIcs(source)
+      todos = calendar.todos
+      entries = calendar.events.map((e) => ({
         title: e.summary,
         start: eventTime(e, e.start),
         end: eventTime(e, e.end),
@@ -365,6 +368,7 @@ async function calendarReader(ext: string, bytes: Uint8Array): Promise<ViewerRea
         summary: `${entries.length} ${isCalendar ? 'event(s)' : 'contact(s)'}`,
         kind,
         entries: entries.length,
+        ...(todos ? { todos_left_out: todos } : {}),
         parts: 'entries (offset: the first entry index)',
       }
     },

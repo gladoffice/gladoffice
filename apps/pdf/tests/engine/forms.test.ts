@@ -6,6 +6,7 @@ import {
   deleteField,
   FIELD,
   FIELD_FLAG,
+  type FieldType,
   flattenForms,
   readFields,
   resetFields,
@@ -16,6 +17,7 @@ import { exportXfdf, importXfdf, parseXfdfValues } from '@/engine/forms/xfdf';
 import { extractPageText } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
+import { buildClassicPdf } from './text/pdfFixtures';
 import { readFileSync } from 'node:fs';
 import { readUtf16 } from '@/engine/pdfium/memory';
 import { encryptDocument, isEncrypted } from '@/engine/pdfium/security';
@@ -243,6 +245,206 @@ describe('forms engine', () => {
     setFieldValue(doc, 0, 0, ['Ham']);
     doc = await reopen(doc);
     expect(readFields(doc, 0)[0]!.options!.map((o) => o.selected)).toEqual([false, true, false]);
+    doc.dispose();
+  });
+
+  it('Reset clears list boxes of one and of several choices, chosen or not', async () => {
+    let doc = await PdfDocument.open(await makeFixture('blank'));
+    [FIELD_FLAG.MULTISELECT, 0].forEach((flags, i) =>
+      createField(doc, 0, {
+        type: FIELD.LISTBOX,
+        rect: { left: 72, bottom: 450 - i * 100, right: 200, top: 520 - i * 100 },
+        name: `toppings${i}`,
+        options: ['Cheese', 'Ham', 'Olives'],
+        flags,
+      }),
+    );
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      rect: { left: 72, bottom: 700, right: 300, top: 724 },
+      name: 'customer',
+      value: 'Ada',
+    });
+    doc = await reopen(doc);
+    resetFields(doc);
+    expect(readFields(doc, 0)[2]!.value).toBe('');
+    setFieldValue(doc, 0, 0, ['Cheese', 'Olives']);
+    setFieldValue(doc, 0, 1, ['Ham']);
+    resetFields(doc);
+    doc = await reopen(doc);
+    for (const field of readFields(doc, 0).slice(0, 2))
+      expect(field.options!.map((o) => o.selected)).toEqual([false, false, false]);
+    doc.dispose();
+  });
+
+  it('XFDF carries the chosen button of a radio group, whichever it is', async () => {
+    const choices = ['Red', 'Green', 'Blue'];
+    const doc = await PdfDocument.open(await makeFixture('blank'));
+    choices.forEach((exportValue, i) =>
+      createField(doc, 0, {
+        type: FIELD.RADIOBUTTON,
+        rect: { left: 72, bottom: 600 - 30 * i, right: 86, top: 614 - 30 * i },
+        name: 'color',
+        exportValue,
+      }),
+    );
+    const checked = () => readFields(doc, 0).flatMap((f) => (f.checked ? [f.exportValue] : []));
+    const empty = exportXfdf(doc);
+    for (const [i, choice] of choices.entries()) {
+      setFieldValue(doc, 0, i, true);
+      expect(checked()).toEqual([choice]);
+      const xml = exportXfdf(doc);
+      expect(parseXfdfValues(xml)).toEqual(new Map([['color', [choice]]]));
+      importXfdf(doc, empty);
+      expect(checked()).toEqual([]);
+      importXfdf(doc, xml);
+      expect(checked()).toEqual([choice]);
+    }
+    doc.dispose();
+  });
+
+  it('buttons whose values stand in /Opt can be ticked, and XFDF fills them by state or by value', async () => {
+    const button = (num: number, parent: number, state: string) => ({
+      num,
+      body: `<< /Type /Annot /Subtype /Widget /P 3 0 R /Parent ${parent} 0 R /AS /Off /Rect [20 ${num * 20} 40 ${num * 20 + 15}] /AP << /N << /${state} 9 0 R /Off 9 0 R >> >> >>`,
+    });
+    const group = (num: number, flags: number, name: string, opt: string, kids: string) => ({
+      num,
+      body: `<< /FT /Btn /Ff ${flags} /T (${name}) /V /Off /Opt [${opt}] /Kids [${kids}] >>`,
+    });
+    const bytes = buildClassicPdf(
+      [
+        {
+          num: 1,
+          body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [10 0 R 20 0 R 25 0 R] >> >>',
+        },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+        {
+          num: 3,
+          body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 600] /Annots [11 0 R 12 0 R 21 0 R 22 0 R 26 0 R 27 0 R 28 0 R] >>',
+        },
+        {
+          num: 9,
+          body: '<< /Type /XObject /Subtype /Form /BBox [0 0 20 15] /Length 0 >>\nstream\n\nendstream',
+        },
+        group(10, 49152, 'colour', '(Red) <FEFF00470072006F00DF>', '11 0 R 12 0 R'),
+        button(11, 10, '0'),
+        button(12, 10, '1'),
+        group(20, 0, 'size', '(Small) (Large)', '21 0 R 22 0 R'),
+        button(21, 20, '0'),
+        button(22, 20, '1'),
+        // each value is the state of the button after it
+        group(25, 49152, 'rating', '(1) (2) (3)', '26 0 R 27 0 R 28 0 R'),
+        button(26, 25, '0'),
+        button(27, 25, '1'),
+        button(28, 25, '2'),
+      ],
+      1,
+    );
+    let doc = await PdfDocument.open(bytes);
+    const ticked = () => readFields(doc, 0).flatMap((f, i) => (f.checked ? [i] : []));
+    const buttons = 'colour Red,colour Groß,size Small,size Large,rating 1,rating 2,rating 3';
+    for (const [index, button] of buttons.split(',').entries()) {
+      const [name, value] = button.split(' ');
+      setFieldValue(doc, 0, index, true);
+      const xml = exportXfdf(doc);
+      expect(parseXfdfValues(xml).get(name!)).toEqual([value]);
+      doc = await reopen(doc);
+      expect(ticked()).toEqual([index]);
+      setFieldValue(doc, 0, index, false);
+      expect(ticked()).toEqual([]);
+      importXfdf(doc, xml);
+      expect(ticked()).toEqual([index]);
+      setFieldValue(doc, 0, index, false);
+      importXfdf(doc, `<xfdf><field name="${name}"><value>${value}</value></field></xfdf>`);
+      expect(ticked()).toEqual([index]);
+      importXfdf(doc, `<xfdf><field name="${name}"><value>Off</value></field></xfdf>`);
+      expect(ticked()).toEqual([]);
+    }
+    importXfdf(doc, '<xfdf><field name="colour"><value>0</value></field></xfdf>');
+    expect(ticked()).toEqual([0]);
+    doc.dispose();
+  });
+
+  it('XFDF ticks a check box by any word for on, and counts only the fields it filled', async () => {
+    const doc = await PdfDocument.open(await makeFixture('blank'));
+    const add = (type: FieldType, name: string, exportValue?: string) =>
+      createField(doc, 0, {
+        type,
+        rect: { left: 72, bottom: 600, right: 86, top: 614 },
+        name,
+        exportValue,
+      });
+    add(FIELD.CHECKBOX, 'agree');
+    add(FIELD.PUSHBUTTON, 'print');
+    add(FIELD.RADIOBUTTON, 'color', 'Red');
+    add(FIELD.RADIOBUTTON, 'color', 'Blue');
+    const fill = (name: string, value: string) =>
+      importXfdf(doc, `<xfdf><field name="${name}"><value>${value}</value></field></xfdf>`).applied;
+    const checked = () => readFields(doc, 0).map((f) => !!f.checked);
+    const words = { Yes: 'Off', On: 'off', 1: '0', true: 'false', x: 'No' };
+    for (const [on, off] of Object.entries(words)) {
+      expect([fill('agree', on), checked()[0]]).toEqual([1, true]);
+      expect([fill('agree', off), checked()[0]]).toEqual([1, false]);
+    }
+    expect(fill('print', 'x')).toBe(0);
+    expect(fill('color', 'Blue')).toBe(2);
+    // a value that no button has changes nothing
+    expect([fill('color', 'Green'), checked()[3]]).toEqual([0, true]);
+    doc.dispose();
+  });
+
+  it('XFDF is read as XML, however another program writes it', () => {
+    // Acrobat breaks lines inside its tags, so that they are no part of a value
+    const acrobat = `<?xml version="1.0" encoding="UTF-8"?>
+<xfdf xmlns="http://ns.adobe.com/xfdf/" xml:space="preserve"
+><fields
+><field name="Name"
+><value
+>Ren&#233; &amp;amp; Co&#xD;line 2</value
+></field
+><field name="group"
+><field name="a"
+><value
+>1</value
+></field
+></field
+></fields
+></xfdf
+>`;
+    expect(parseXfdfValues(acrobat)).toEqual(
+      new Map([
+        ['Name', ['René &amp; Co\rline 2']],
+        ['group.a', ['1']],
+      ]),
+    );
+    const other = `<x:xfdf xmlns:x='http://ns.adobe.com/xfdf/'><x:fields>
+      <!-- <x:field name="old"><x:value>1</x:value></x:field> -->
+      <x:field name='a'><x:value/></x:field>
+      <x:field name='b'><x:value><![CDATA[<b> & c]]></x:value></x:field>
+      <x:field name='none'/>
+    </x:fields></x:xfdf>`;
+    expect(parseXfdfValues(other)).toEqual(
+      new Map([
+        ['a', ['']],
+        ['b', ['<b> & c']],
+      ]),
+    );
+    expect(() => parseXfdfValues('%FDF-1.2\n1 0 obj\n<< /FDF << >> >>')).toThrow();
+  });
+
+  it('XFDF keeps the line breaks of a value', async () => {
+    const doc = await PdfDocument.open(await makeFixture('blank'));
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      rect: { left: 72, bottom: 600, right: 300, top: 700 },
+      name: 'notes',
+      flags: FIELD_FLAG.MULTILINE,
+    });
+    for (const text of ['one\rtwo', 'one\r\ntwo', 'one\ntwo']) {
+      setFieldValue(doc, 0, 0, text);
+      expect(parseXfdfValues(exportXfdf(doc)).get('notes')).toEqual([readFields(doc, 0)[0]!.value]);
+    }
     doc.dispose();
   });
 

@@ -311,6 +311,12 @@ export function writeOutput(
   const scope = writes.getStore()
   const create = existing !== undefined || scope?.creates.has(asked)
   const mode = !create && existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
+  // the rename below asks the folder's permission only, never the file's own
+  if (mode !== undefined && !(mode & 0o222))
+    throw new CliError(EXIT.file, `${asked} is write-protected; not written`, undefined, {
+      reason: 'not_writable',
+      suggestion: 'choose another --out path, or make the file writable',
+    })
   try {
     writeFileSync(tmp, bytes, mode === undefined ? {} : { mode })
     if (create) {

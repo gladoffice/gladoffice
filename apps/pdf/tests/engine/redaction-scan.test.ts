@@ -249,7 +249,7 @@ it.each(LAYERS)(
     const phrase = await apply(done.bytes!, { op: 'pdf_redact_text', page: 1, find: 'Mister' });
     expect(phrase).toMatchObject({
       ok: false,
-      failure: { error: expect.stringContaining('not in the text of page 1') },
+      failure: { error: expect.stringContaining('page 1 is a picture, its text cannot be') },
     });
   },
 );

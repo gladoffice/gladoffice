@@ -25,7 +25,15 @@ import { keyName, parseKey } from '../theory'
 import { accompanimentStyleOps, fittingStyles } from '../styles'
 import type { MusicOp } from './schemas'
 import { rejected } from './catalog'
-import { findSection, findBar, findTrack, uniqueId, emptyBar, resizeDrums } from './helpers'
+import {
+  changeKey,
+  findSection,
+  findBar,
+  findTrack,
+  uniqueId,
+  emptyBar,
+  resizeDrums,
+} from './helpers'
 
 /** Bar, section, form, global and track ops. */
 export function applyStructureOp(
@@ -182,7 +190,7 @@ export function applyStructureOp(
         const key = parseKey(op.key)
         if (!key)
           throw rejected(`unknown key "${op.key}" (write it as "D major" or "B minor")`, op.op)
-        doc.global.key = keyName(key)
+        changeKey(doc, () => (doc.global.key = keyName(key)))
         parts.push(doc.global.key)
       }
       if (op.timeSig !== undefined) {

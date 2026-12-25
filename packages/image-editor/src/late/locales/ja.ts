@@ -276,12 +276,15 @@ export default {
   lossArtboardsMoved:
     '画像の切り抜き、回転、反転、サイズ変更を行うと、アートボードは削除されます。',
   lossGuides: 'ガイド',
+  lossGuidesMoved: '画像の切り抜き、回転、反転、サイズ変更を行うと、ガイドは削除されます。',
   lossChannels: 'アルファチャンネル',
   lossPaths: '保存されたパス',
   lossComps: 'レイヤーカンプ',
   lossGeo: '地図上の位置（GeoTIFF）',
   lossMotion: 'モーションフォトの動画',
   lossUndrawn: '次のものは画像の表示に反映されませんが、PSDとして保存すれば保持されます：{items}。',
+  lossTextSettings:
+    'このテキストから、文字間隔、行間、揃えなど、このエディターにないPhotoshopの設定が失われました。「元に戻す」で復元できます。',
   lossHdr: '保存するとHDRゲインマップは含まれないため、HDR画面では写真の明るさが抑えられます。',
   restoredFlat: '復元用コピーから復元しました。次の調整レイヤーはピクセルになりました：{layers}',
   lossColors: 'sRGB外の色はsRGBに変換されました。保存すると変換後の色が書き込まれます。',
