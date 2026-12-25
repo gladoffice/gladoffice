@@ -149,7 +149,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Docs: left and right are saved on the wrong side in a paragraph whose style is right-to-left, in the body and in cells: the editor drops `bidiInherited`, and a style applied in the editor needs its direction at save, so the writer should ask the style (repro: `bun tbl.ts <worktree> '(b_left|b_center|b_style|sel_sl|st_left|s_align)'` in tmp/rev-word-writer2) (older)
     - [ ] Docs: a style, a list, shading or another setting that is written only by building the row again refuses the save when that row holds a content control; the cell patch could write the style and more of these itself (`PATCHED` in `packages/docs-core/src/editor/convert/pm-table-model.ts`, `mergeCellParaFormat` in the engine), and then the row stays as it is
     - [ ] Docs: a paragraph of more than about 1,100 letters that repeats one phrase, edited at many of its places at once, is compared only up to its ends, so what stands between the edits is written anew (`landmark` in `packages/docx-engine/src/glad/paragraph-merge.ts`)
-    - [ ] Docs: a caption typed wholly anew can stand on both sides of its number field where a letter is alike by chance ("Table 2. Headcount" to "New" is "N{SEQ}ew"), or have a word in the field; with number and title both new, two numbers are left when no space stands at the number (`图3市场` to `图4供应` reads 图94供应 after Update Fields) or when the old title holds a digit of the new number ("Figure 3 2024 results" to "Figure 4 Costs" reads "Figure 94 Costs"). Comparing how much is alike was tried and gave "Figure 94 Revenue" (`edit` in `packages/docx-engine/src/glad/field-text.ts`) (older)
+    - [ ] Docs: a caption typed wholly anew can stand on both sides of its number field where a letter is alike by chance ("Table 2. Headcount" to "New" is "N{SEQ}ew"), or have a word in the field; with number and title both new, two numbers are left when no space stands at the number (as in Chinese; "Figure3Market" to "Figure4Supply" reads "Figure94Supply" after Update Fields) or when the old title holds a digit of the new number ("Figure 3 2024 results" to "Figure 4 Costs" reads "Figure 94 Costs"). Comparing how much is alike was tried and gave "Figure 94 Revenue" (`edit` in `packages/docx-engine/src/glad/field-text.ts`) (older)
     - [ ] Docs, long documents: `blockMetaOf` (document-layout.svelte.ts), asked for every block after each keystroke, takes 97 to 481 ms at 6,000 blocks and 500 notes (jsdom, load about 50; older); measure in a browser first, then keep the answers of blocks that did not change
     - [ ] Docs: a footnote mark deleted by hand leaves the numbers of the rest as they are (marks 1, 2, 3, mark 2 deleted: the page shows 1 and 3); `renumberAfterLoss` (packages/docs-core/src/ai/note-ops.ts) runs only when a tracked change is settled (review 20261224-docs-small2-3, older)
     - [ ] Docs: a numbered paragraph's own outline level is not read (`w:outlineLvl` beside a `docListItem`): 58 such paragraphs of the corpus are headings in Word and none here, and a numbered Heading 1 with its own level 9 is body text in Word and a heading here (none in the corpus); `headingLevelOf` in `packages/docs-core/src/editor/headings.ts` needs the level as an attribute of the list item (review 20261224-docs-md-1)
@@ -330,7 +330,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] PDF: Import data does not read binary FDF; it fails with the general error dialog
     - [ ] PDF redaction: "properties were not searched" also when a JPEG's own Exif block holds no words (6 of 85 Word PDFs); skip such blocks.
     - [ ] PDF Split into grid: a page link opens the wrong cell or nothing (review pdf-finds3-1, P3-2).
-    - [ ] PDF: if the document changes while a worker fails to load an operation's code, the dead worker is not replaced and later operations run on the page (workerOperation.ts:50) (review shell-rest3-1, P3).
     - [ ] PDF: a word broken off a joined line stands alone on a line (HANDOVER-pdf-wrap.md, PDF-WRAP-DESIGN.md); pdf-edit.spec.ts "pdf words replaced across a line end" goes back from four lines to three with it. Alpha, after dev.5.
     - [ ] Vertical Chinese Word document to PDF (`23-chinese-vertical.docx`): the layout differs from run to run, on the older code too, and one variant cuts off the tops of the columns.
     - [ ] PDF text: two spaces where a wrap breaks become one line end, so the caret lands on the next line (Firefox); mending it means counting letters instead of offsets (overlayPainter.ts).
@@ -349,7 +348,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] A template change takes apart a person's group that holds an element with a role: its name goes
     - [x] A template page that takes an empty slide keeps that slide's id, so its sample notes count as the person's (keep/template-page.ts) — done, template-page.test.ts
     - [ ] Templates data (gladoffice/assets): video-the-glass-house-new-play-g35328 has the invalid fillRule "nonzero" and mobile-video-streak-habit-app-g35031 an icon path with NaN; correct both and add the check to the validator
-    - [ ] Design, Image and Music: after a deleted list row the focus falls to the body (keys still work)
   - SVG
     - [x] While a large drawing fills in, later draw turns hold the window 0.64 to 1.2 s (first-draw.svelte.ts) — done, 4d181487fa
     - [x] Groups nested 2,000 deep no longer open — done, 97e0b4d7a8: files and edits stop at 50 levels and say so
@@ -360,7 +358,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] An arrowhead on a currentColor line is dropped on import of plain markup — done, 3165e539f8
     - [x] A second finger on the canvas during a handle drag starts its own gesture — done, dfd98d41df
     - [x] The trace cache is keyed by the whole picture address (trace-op.ts; costs memory only) — done, 7313ac4ca5
-    - [ ] SVG Vector: Save is grey after a reload with unsaved work (Ctrl+S saves). Keep the unsaved flag beside `isDirty` so an unedited file still goes back byte for byte; test with tools/testing/save-when-unsaved.mjs (about four lines).
     - [ ] SVG import: the notice for a dropped style says "Scripts and event handlers"; own words need a new string (shell-small).
   - Image
     - [x] A save names PSD Fill opacity, Blend If, mask density and feather as lost instead of keeping them (psd.ts) — done, c7dad0a070
@@ -375,9 +372,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Storing half an hour of sound holds the window 1 to 2.6 s (platform storage.ts) — done, 6ef931da2b and 26345b6413
     - [x] Recording into a project made by a newer version loses the take (needs a future format version) — done, cf4610eb2b: the take is offered as a file
     - [x] An undo step whose sound is no longer in the document keeps a whole old project copy in memory, as a sound's kept file is a view into the newest ZIP (projectBytes, audio-core project.ts) — done, ad597abd65
-    - [ ] Audio: reversing the same part twice leaves a label from the part's start at its end (packages/audio-core/src/label-moves.ts:33); Undo is right.
     - [ ] Audio: the notice after an export says the format "cannot hold" tags that are left out on purpose (apps/audio/src/locales/en.ts:185, the CLI's infoDroppedWarning); new wording, translations with the next batch.
-    - [ ] Audio: a FLAC tab restored after a crash can keep an outdated cue sheet when the length is unchanged.
   - Music
     - [x] MusicXML export: a tempo ramp can run past its section (barDirections) — done, 34648fd36f
     - [x] Halving a passage whose ramp a tempo cuts short changes its length (worst 12.6 %) — done, 34648fd36f
@@ -409,9 +404,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Folder save: after a crash or a failed removal, leftover plainly named files can still block saves
     - [ ] Save right after Restore: in the moment (about 0.3 s) before a tab restored from the start's notice learns that another window edits its file, a Save that leaves it unsaved (cancelled, failed or typed in meanwhile) copies its older text over that window's recovery copy, which is lost if that window then crashes before its next copy. Seed 1230527 of `apps/web/tests/save-model.test.ts`; the model excuses a copy replaced by any Save in that moment (`savedRightAfterRestore` in `save-model-world.ts`), so take the excuse out with the fix
     - [ ] Save As, then a crash within 0.25 s: the stored session is still the one from before the save, so a tab that had to ask where to save comes back asking, and its next Save asks where to save once more, though nothing is lost. The model excuses it (`sessionBehind` in `save-model-world.ts`), so take the excuse out with the fix
-    - [ ] A save refused because a part of the app could not be fetched (line lost) shows the browser's own English error with a file address; use the translated "could not be loaded, check your connection" message (review shell-rest4-2, P3).
-    - [ ] Android: a save to a full disk has no code of its own, so the system's text shows (packages/platform/src/desktop.ts:328) (review shell-rest3-1, P3).
-    - [ ] Shell: a design opened again after a reload can be named "Untitled design" in its tab: probably the first title report after a reload lacks `named` (packages/artboard/src/mount.ts:530), so the shell ignores it; always sending it could show template names (music-small, by reading, not reproduced).
     - [ ] Package folders open off the page and wait while the drive answers. Left: folder saves (format checks, compare), PDFium's own save, PDF print measured on a quiet machine.
     - [ ] A package folder whose drive stops answering can take up to 9 s before its stored copy opens, as the listing is asked for again (`slow-drive.ts`).
     - [ ] E-book to PDF: "र्‍य" loses its eyelash form, as `packages/ebook/src/convert/pdf.ts:36` drops joiners.
@@ -438,7 +430,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] zh-TW library texts say `套用` (Apply) where `應用程式` (app) is meant; add per-path rules to tools/zh-tw.mjs at the next SVG and music library packing
     - [ ] A rollback keeps newer releases' files only for tags from dev.5 on (docs/RELEASE.md)
     - [ ] Electron starts hung under load in 1 of 345 and 1 of 37 runs; the start now has a limit, the cause is unknown
-    - [ ] Tests: the state guard of the engine slices does not catch a `const` Set, `{}` or `[]` used as a cache (apps/web/tests/engine-slices.test.ts:44).
     - [ ] Docs, Slides and Sheets: the app's own Export PDF does not say which words are in the page picture only (the CLI does: `pictureTexts`); needs one UI string; Sheets' chart words are not named in the CLI either
     - [ ] xlsx-gateway: about 6,000 product lines still differ in upstream files (forecast of the split: 475 inside, 307 hooks). Before the first monthly update move what the engine does not need inside: domain/workbook-dsl.ts 1,392, gateway/xlsx-structure.ts 854, xlsx-gateway.ts 847, xlsx-sheets.ts 537, domain/formula-shift.ts 287 (KEPT-xlsx.md). After dev.5. Still Alpha, never Beta
     - [ ] A second worktree's first `assets:save` can undo another's import (`tools/packs/snapshots.mjs`)
