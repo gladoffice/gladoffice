@@ -5,8 +5,8 @@ import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { Page } from '@/engine/text/model/Page';
 import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
 import { cloneParagraphLineSlot as cloneSlot } from '@/engine/text/model/TextRun';
-import { readFill, readFontSize, readMatrix } from '@/engine/text/pdfium/PdfiumTextReader';
-import { fallbackFamilyFor, fallbackFontIdFor } from '@/engine/text/util/fontCapability';
+import { readFill } from '@/engine/text/pdfium/PdfiumTextReader';
+import { fallbackFontIdFor } from '@/engine/text/util/fontCapability';
 import {
   emitTextLine,
   inkFromRun,
@@ -61,21 +61,6 @@ export function relayLines(
 
   const originOf = (slot: ParagraphLineSlot, k: number) =>
     objOriginX(m, slot.mergedFromPtrs[k] ?? 0) ?? slot.mergedFromBounds[k]?.x ?? slot.matrixE;
-  const rightOf = (slot: ParagraphLineSlot) => slot.mergedFromBounds.at(-1)?.right ?? slot.matrixE;
-  const farRight = Math.max(...slots.map(rightOf));
-  /** Whether line `i` ends where it does because the next word had no room, not as an item of a list. */
-  const runsOn = (i: number): boolean => {
-    const [slot, after] = [slots[i]!, slots[i + 1]];
-    if (slot.runsOn !== undefined || !after) return !!slot.runsOn;
-    if (Math.abs(after.matrixE - slot.matrixE) > 0.5) return false;
-    const text = prevLines[i + 1]!.trim();
-    const [word] = text.split(/\s/) as [string];
-    // the items of a list, and the cells of a column, may all be as long
-    if (/^(?:[\p{P}\p{S}]|\w{1,3}[.)])$/u.test(word)) return false;
-    if (farRight - slot.matrixE < 12 * slot.fontSize) return false;
-    const letter = (rightOf(after) - after.matrixE) / Math.max(1, text.length);
-    return rightOf(slot) + letter * (1 + word.length) > farRight;
-  };
   const spaces = (count: number, slot: ParagraphLineSlot) => {
     const font = slot.mergedFromPtrs.map((ptr) => objFontPtr(m, ptr)).find(Boolean) ?? 0;
     const em = onPageAdvanceEm(m, page.pagePtr, font, ' ');
@@ -108,7 +93,7 @@ export function relayLines(
 
   /** The old lines from `first` to before `end` as one, a space between them. */
   const join = (first: number, end: number, y: number): Line => {
-    const slot = { ...withoutObjects(slots[first]!), baselineY: y, runsOn: runsOn(end - 1) };
+    const slot = { ...withoutObjects(slots[first]!), baselineY: y };
     let text = '';
     for (let i = first; i < end; i++) {
       const from = slots[i]!;
@@ -132,7 +117,7 @@ export function relayLines(
    * is drawn anew as two, in its own font and colour.
    */
   const breakAt = ({ slot, text }: Line, at: number, x: number, y: number): [Line, Line] => {
-    const head = { ...withoutObjects(slot), runsOn: false };
+    const head = withoutObjects(slot);
     const tail = { ...withoutObjects(slot), matrixE: x, baselineY: y };
     const starts = slot.mergedFromCharStarts;
     const endOf = (k: number) => starts[k]! + slot.mergedFromTexts[k]!.length;
@@ -147,8 +132,8 @@ export function relayLines(
       const left = text.slice(from, at);
       const right = text.slice(at, endOf(across));
       const halves = [
-        drawAnew(doc, page, run, ptr, head, left, originOf(slot, across), from),
-        drawAnew(doc, page, run, ptr, tail, right, x, 0),
+        drawAnew(doc, page, run, ptr, head, left, originOf(slot, across), from, fallbackFamily),
+        drawAnew(doc, page, run, ptr, tail, right, x, 0, fallbackFamily),
       ];
       inserted.push(...halves.flatMap((made) => made ?? []));
       lettersLost ||= halves.includes(null);
@@ -223,6 +208,7 @@ function drawAnew(
   text: string,
   x: number,
   start: number,
+  fallbackFamily: string,
 ): number[] | null {
   const m = doc.module;
   const texts: string[] = [];
@@ -236,13 +222,13 @@ function drawAnew(
       text,
       x,
       y: line.baselineY,
-      fontSize: readFontSize(m, ptr, readMatrix(m, ptr)),
+      fontSize: line.fontSize,
       fill: readFill(m, ptr),
       ...inkFromRun(run),
       originalFontPtr: objFontPtr(m, ptr),
       originalFontSubset: line.fontSubset,
       charSpacingPt: run.charSpacingPt,
-      fallbackFamily: fallbackFamilyFor(run.fontId),
+      fallbackFamily,
       outTexts: texts,
       shortened,
     });
@@ -266,43 +252,6 @@ function drawAnew(
   line.mergedFromBounds.push(...built.bounds);
   line.mergedFromCharStarts.push(...built.charStarts.map((c) => c + start));
   return made;
-}
-
-/**
- * Draw every object of `slot` that has several words anew, a word an object, so that it can wrap;
- * one whose letters cannot be drawn anew stays whole.
- */
-export function wordByWord(
-  doc: EditorDocument,
-  page: Page,
-  run: TextRun,
-  slot: ParagraphLineSlot,
-): { slot: ParagraphLineSlot; inserted: number[] } {
-  const m = doc.module;
-  const line = withoutObjects(slot);
-  const inserted: number[] = [];
-  let dx = 0;
-  slot.mergedFromPtrs.forEach((ptr, k) => {
-    const text = slot.mergedFromTexts[k]!;
-    const start = slot.mergedFromCharStarts[k]!;
-    const { x, right } = slot.mergedFromBounds[k]!;
-    const left = (objOriginX(m, ptr) ?? x) + dx;
-    const drawn = /\S\s+\S/.test(text)
-      ? drawAnew(doc, page, run, ptr, line, text, left, start)
-      : null;
-    if (!drawn) {
-      if (Math.abs(dx) > 0.001) moveOriginal(m, ptr, dx);
-      line.mergedFromPtrs.push(ptr);
-      line.mergedFromTexts.push(text);
-      line.mergedFromBounds.push({ x: x + dx, right: right + dx });
-      line.mergedFromCharStarts.push(start);
-      return;
-    }
-    inserted.push(...drawn);
-    removeOriginal(m, page.pagePtr, ptr);
-    dx = (line.mergedFromBounds.at(-1)?.right ?? right) - right;
-  });
-  return { slot: line, inserted };
 }
 
 const withoutObjects = (slot: ParagraphLineSlot): ParagraphLineSlot => ({

@@ -157,19 +157,14 @@ Wrap decides what a line does that grows as it is typed: off (the default), it w
 right; on, it is broken again within the box. An edit that takes out a line end of a paragraph
 (words replaced across it, Delete at the end of a line) joins two lines the document had
 broken, so with Wrap off as well they are broken again within the width the paragraph had, in
-the same undo step, when they would be wider. What is broken off a joined line runs on into the
-next line, and so on through the paragraph, as long as the lines have the same left edge and
-the document broke them for their width (the next word had no room): otherwise a word would
-stand alone in the middle of the paragraph. The other lines keep their breaks, and every line
+the same undo step, when they would be wider. The other lines keep their breaks, and every line
 its own left edge, as lines are centred, indented or hanging in a list: what is broken off a
 joined line goes to the edge its words had before, what is broken off another line to that
-line's. Objects that hold several words are drawn anew a word an object only in the lines that
-wrap. Tests (`apps/pdf/tests/app/cov-edit-text-overlay.test.ts`): `Wrap: off breaks lines that
+line's. Tests (`apps/pdf/tests/app/cov-edit-text-overlay.test.ts`): `Wrap: off breaks lines that
 an edit joined within the paragraph's width, while typing` and `… when the edit ends`, `Wrap: off
 leaves an edited run that outgrew its box as it is`; `…: a joined line too wide is broken, its
 rest at the edge its words had, the others stay` for centred lines, a first line indented and a
-hanging list and `…: the rest of a joined line runs on through the lines broken for their width, no
-further` (`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
+hanging list (`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
 a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 
 Lines that an edit joins or breaks (Delete at a line end, words replaced across it, Enter) keep
@@ -177,10 +172,9 @@ their bold and coloured words: the page's own text objects move to the line they
 (`lineObjects.ts`). Only an object that is broken in two is drawn anew, in its own font and
 colour. Undo puts back the same objects at the same places. When neither that font nor one at hand
 can draw all its letters again, as with Hebrew stored from its right end, the break is refused
-with the message that the edit was not applied, and Wrap leaves the object whole: no letter is
-lost that nobody deleted. Tests: `apps/pdf/tests/engine/text/joined-line-styles.test.ts`, `Enter in
-a line whose letters no font can draw anew is refused, with nothing to undo` and `Wrap leaves a line
-whose letters no font can draw anew as it is` (`apps/pdf/tests/engine/text/undrawable-letters.test.ts`).
+with the message that the edit was not applied: no letter is lost that nobody deleted. Tests:
+`apps/pdf/tests/engine/text/joined-line-styles.test.ts`, `Enter in a line whose letters no font can
+draw anew is refused, with nothing to undo` (`apps/pdf/tests/engine/text/undrawable-letters.test.ts`).
 
 Typing never stops for a font. A letter the text's font lacks may have to wait for its font
 (fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile

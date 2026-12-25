@@ -95,61 +95,6 @@ const CASES: Record<string, { lines: Line[]; from: string; to: string }> = {
   },
 };
 
-/** Every object of the page in order, and where it is. */
-function objects(s: EditSession) {
-  const m = s.doc.module;
-  const sheet = s.doc.page(0).pagePtr;
-  return Array.from({ length: m.FPDFPage_CountObjects(sheet) }, (_, i) => {
-    const object = m.FPDFPage_GetObject(sheet, i);
-    return withAlloc(m, 24, (p) => {
-      m.FPDFPageObj_GetMatrix(object, p);
-      return [object, ...[16, 20].map((at) => Math.round(readF32(m, p + at) * 100))];
-    });
-  });
-}
-
-const RUNNING = [
-  'The spring meeting of the friends of the town library',
-  'will be held on Friday the second of May at seven in',
-  'the main hall, and all of the members are asked to be',
-  'there in time.',
-  'Tea will be served.',
-];
-
-for (const [name, from, to, wanted] of [
-  [
-    'longer words over a line end',
-    'library\nwill',
-    'library and garden will',
-    [
-      'The spring meeting of the friends of the town library',
-      'and garden will be held on Friday the second of May',
-      'at seven in the main hall, and all of the members are',
-      'asked to be there in time.',
-      'Tea will be served.',
-    ],
-  ],
-  ['a line end taken out', 'library\nwill', 'library will', RUNNING],
-] as const) {
-  it(`${name}: the rest of a joined line runs on through the lines broken for their width, no further`, async () => {
-    const s = await open(await page(RUNNING.map((text) => ({ text, x: 72 }))));
-    const [run] = runs(s);
-    const { width } = run!.bounds;
-    const before = objects(s);
-    const nextText = run!.text.replace(from, to);
-    s.store.dispatch(new EditTextCommand({ pageIndex: 0, runId: run!.id, nextText }));
-    s.store.dispatch(
-      new ReflowWrapCommand({ pageIndex: 0, runId: run!.id, maxWidthPt: width + 2 }),
-    );
-    expect(runs(s)[0]!.text.split('\n')).toEqual(wanted);
-    expect(edges(s)).toEqual(wanted.map(() => 72));
-    while (s.store.history.canUndo) s.store.undo();
-    expect(objects(s)).toEqual(before);
-    expect(runs(s)[0]!.text).toBe(RUNNING.join('\n'));
-    close(s);
-  });
-}
-
 it('words put in at a joined line end stand after what is there, also when a list number is larger', async () => {
   const items = ['1.', '2.'].flatMap((number, i) => [
     { text: number, x: 72, size: 18, row: i },

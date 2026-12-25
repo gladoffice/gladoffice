@@ -166,7 +166,9 @@ test('pdf words replaced across a line end stay in the paragraph', async ({ page
     getSelection()!.setBaseAndExtent(...place('members', false), ...place('agreed', true))
   })
   await page.keyboard.type('chair and all others agreed')
-  await expect(lines).toHaveCount(3)
+  // the last word of the second line has no room and stands alone: the third line, which nobody
+  // edited, is not drawn anew to take it in
+  await expect(lines).toHaveCount(4)
   await page.keyboard.type(' again')
   await page.keyboard.press('Escape')
   const saved = await saveAndReopenPdf(page, info, 'joined-lines.pdf')

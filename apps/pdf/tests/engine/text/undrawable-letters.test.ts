@@ -4,7 +4,6 @@
 import { expect, it } from 'vitest';
 import { resetFallbackFonts } from '@/engine/fonts/fallback';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
-import { ReflowWrapCommand } from '@/engine/text/commands/ReflowWrapCommand';
 import { close, open, reopen, runs } from './cov-obj-helpers';
 import { buildClassicPdf, streamBody } from './pdfFixtures';
 
@@ -79,16 +78,6 @@ it('Enter in a line whose letters no font can draw anew is refused, with nothing
   expect(command.refused()).toBe(true);
   expect(runs(s)[0]!.text).toBe(text);
   expect(s.store.history.canUndo).toBe(false);
-  expect(await savedText(s)).toBe(LINES.map(hebrew).join(' '));
-  close(s);
-});
-
-it('Wrap leaves a line whose letters no font can draw anew as it is', async () => {
-  const { s, run } = await paragraph();
-  const maxWidthPt = run.bounds.width;
-  const nextText = run.text.replace(/\s*\n/, ' ');
-  s.store.dispatch(new EditTextCommand({ pageIndex: 0, runId: run.id, nextText }));
-  s.store.dispatch(new ReflowWrapCommand({ pageIndex: 0, runId: run.id, maxWidthPt }));
   expect(await savedText(s)).toBe(LINES.map(hebrew).join(' '));
   close(s);
 });
