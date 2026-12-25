@@ -355,6 +355,12 @@ describe('gladoffice pdf read and apply', () => {
     expect(readFileSync(paths[0], 'utf8')).toBe('not a zip')
   })
 
+  it('guide pdf says that passwords and signing are done by the user in the app, and that page labels are read only', async () => {
+    const { stdout } = await cli(['guide', 'pdf'])
+    expect(stdout).toMatch(/password and digital signing are the user's own steps in the app/)
+    expect(stdout).toMatch(/Page labels have no op/)
+  })
+
   it('pdf apply points a single unknown op to the PDF guide', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'source.pdf'), ['One'])
