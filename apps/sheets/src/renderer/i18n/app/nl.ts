@@ -345,7 +345,7 @@ export const nl = {
   appDuplicateScopedNames:
     'Dit blad bevat gedefinieerde namen op bladniveau — dupliceren wordt nog niet ondersteund.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'Een werkblad dupliceren vereist de volledig geladen modus — deze werkmap is te groot en wordt gedeeltelijk streamend geladen.',
   appMoveRowsColsUnsaved:
     'Het verplaatsen van hele kolommen kan nog niet worden opgeslagen in geïmporteerde werkmappen — het verplaatsen van hele rijen wordt wel ondersteund.',
   appNoWorkbookOpen: 'Er is geen werkmap geopend.',

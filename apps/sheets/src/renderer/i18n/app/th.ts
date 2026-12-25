@@ -313,7 +313,7 @@ export const th = {
   appDuplicateScopedNames:
     'แผ่นงานนี้มีชื่อที่กำหนดระดับแผ่นงาน — ยังไม่รองรับการทำสำเนาแผ่นงานนี้',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'การทำสำเนาแผ่นงานต้องใช้โหมดโหลดเต็ม — สมุดงานนี้ใหญ่เกินไปจึงโหลดแบบสตรีมบางส่วน',
   appMoveRowsColsUnsaved:
     'การย้ายทั้งคอลัมน์ยังบันทึกลงสมุดงานที่นำเข้าไม่ได้ — ส่วนการย้ายทั้งแถวรองรับแล้ว',
   appNoWorkbookOpen: 'ไม่มีสมุดงานที่เปิดอยู่',

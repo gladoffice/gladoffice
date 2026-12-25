@@ -353,7 +353,7 @@ export const it = {
   appDuplicateScopedNames:
     'Questo foglio contiene nomi definiti a livello di foglio — la duplicazione non è ancora supportata.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'La duplicazione di un foglio richiede la modalità a caricamento completo — questa cartella di lavoro è troppo grande e viene caricata parzialmente in streaming.',
   appMoveRowsColsUnsaved:
     'Lo spostamento di intere colonne non può ancora essere salvato nelle cartelle di lavoro importate — lo spostamento di intere righe è supportato.',
   appNoWorkbookOpen: 'Nessuna cartella di lavoro aperta.',

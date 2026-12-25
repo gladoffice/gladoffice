@@ -338,7 +338,7 @@ export const ru = {
   appDuplicateScopedNames:
     'Этот лист содержит определённые имена уровня листа — его дублирование пока не поддерживается.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'Для дублирования листа нужен режим полной загрузки — эта книга слишком велика и загружается потоково частично.',
   appMoveRowsColsUnsaved:
     'Перемещение целых столбцов пока нельзя сохранить в импортированных книгах — перемещение целых строк уже поддерживается.',
   appNoWorkbookOpen: 'Нет открытой книги.',

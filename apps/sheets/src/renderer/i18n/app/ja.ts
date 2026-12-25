@@ -344,7 +344,7 @@ export const ja = {
   appDuplicateScopedNames:
     'このシートにはシート スコープの定義済み名前があるため、複製はまだサポートされていません。',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'シートの複製には完全読み込みモードが必要です。このブックは大きすぎるため、ストリーミング読み込みのみ行われました。',
   appMoveRowsColsUnsaved:
     '列全体の移動は、インポートしたブックには現時点では保存できません——行全体の移動には対応しています。',
   // Preview / apply / undo

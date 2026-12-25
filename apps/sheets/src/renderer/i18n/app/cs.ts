@@ -333,7 +333,7 @@ export const cs = {
   appDuplicateScopedNames:
     'Tento list má definované názvy s oborem listu — jeho duplikování zatím není podporováno.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'Duplikování listu vyžaduje režim úplného načtení — tento sešit je příliš velký a načítá se po částech.',
   appMoveRowsColsUnsaved:
     'Přesouvání celých sloupců zatím nelze v importovaných sešitech uložit — přesouvání celých řádků je podporováno.',
   appNoWorkbookOpen: 'Není otevřen žádný sešit.',

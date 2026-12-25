@@ -363,7 +363,7 @@ export const fr = {
   appDuplicateScopedNames:
     'Cette feuille contient des noms définis limités à la feuille — sa duplication n’est pas encore prise en charge.',
   appDuplicateNeedsFullLoad:
-    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+    'La duplication d’une feuille nécessite le mode de chargement complet — ce classeur est trop volumineux et est chargé partiellement en flux.',
   appMoveRowsColsUnsaved:
     'Le déplacement de colonnes entières ne peut pas encore être enregistré dans les classeurs importés — le déplacement de lignes entières est pris en charge.',
   appNoWorkbookOpen: "Aucun classeur n'est ouvert.",
