@@ -365,10 +365,12 @@ one; an unedited paragraph costs nothing.
   stay; a field or control in the line becomes text.
   - `typing in a cell of a nested table keeps what stands beside the text` (`apps/docs/tests/nested-table-edit.test.ts`)
   - `text deleted in a cell of a nested table is gone, with its link and field`
-  - `the comment of a paragraph taken out of a nested cell goes, one joined to another stays`: only
-    while each text left is an original's, else it may be joined on and the comment stays
+  - `the comment of a paragraph taken out of a nested cell goes, one joined to another stays`: it
+    goes when the cell has fewer paragraphs, each text left is an original's and none has its words
   - `a picture deleted from a cell of a nested table is gone, also after typing`
-  - `a picture dragged to another cell of a nested table stays in the file`, where it was
+  - `a picture deleted from a cell stays in the file while the page shows the same one elsewhere`
+  - `a picture dragged to a cell of this or another nested table stays in the file`, where it was
+  - `whatever is deleted, moved and undone in nested cells, what the page shows is saved`
 - **A header or footer line and a paragraph of a text box** are merged too. A page number keeps
   the result the file has. A box paragraph whose page number shows another number than the one
   written is written as a whole.

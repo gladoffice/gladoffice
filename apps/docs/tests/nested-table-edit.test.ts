@@ -103,6 +103,11 @@ it('the comment of a paragraph taken out of a nested cell goes, one joined to an
   )
   expect(await savedNestedCell(cell, ([a, b, c]) => [a! + b!, c!])).toContain('w:commentReference')
   expect(await savedNestedCell(cell, ([a, b, c]) => [a!, b! + c!])).toContain('w:commentReference')
+  // the one with the comment is all that is left, also with a letter typed in it
+  expect(await savedNestedCell(cell, ([, b]) => [b!])).toContain('w:commentReference')
+  expect(await savedNestedCell(cell, ([, b]) => [`${b}x`])).toContain('w:commentReference')
+  const four = p(run('Zero')) + cell
+  expect(await savedNestedCell(four, ([, b, c]) => [b!, c!])).toContain('w:commentReference')
 })
 
 describe('a picture in a cell of a nested table', () => {

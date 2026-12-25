@@ -107,12 +107,15 @@ export function editedCell(
   const places = sources.map((source) => (place = source ?? place))
   const commentsOf = (paragraphs: readonly ({ runs: Run[] } | null)[] = []) =>
     paragraphs.flatMap((paragraph) => paragraph?.runs.flatMap((run) => run.commentIds ?? []) ?? [])
+  const texts = originals.map(textOf)
+  const left = paras.filter((text) => typeof text === 'string')
+  // plain texts do not tell their originals: one is surely gone when what is left are whole other ones
+  const isSure = !aligned && left.every((text) => !text || texts.includes(text))
+  const isKept = (i: number) =>
+    left.length ? !isSure || left.some((text) => text.includes(texts[i]!)) : places.includes(i)
   // a comment goes with the paragraph taken out, unless it is on another one of the cell too
-  const stays = commentsOf(opened?.filter((_, i) => places.includes(i)))
-  // plain texts tell a paragraph taken out from one joined on only while each is an original's
-  const texts = [null, '', ...originals.map(textOf)]
-  const isSure = paras.every((text) => (text && typeof text === 'object') || texts.includes(text))
-  const gone = new Set(commentsOf(opened).filter((id) => isSure && !stays.includes(id)))
+  const stays = commentsOf(opened?.filter((_, i) => isKept(i)))
+  const gone = new Set(commentsOf(opened).filter((id) => !stays.includes(id)))
   const carried = new Set([...commentsOf(patches), ...gone])
 
   /** patch `w` as the original `i`, with those the edit removed after it (or before the first) */
