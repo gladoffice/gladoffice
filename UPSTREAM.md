@@ -17,7 +17,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 136           |
+| pdf2docx     | `6f20ab6380`    | 156           |
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
@@ -132,6 +132,8 @@ Per engine: file, why, and the test that fails without it.
 - `src/analyze/lists.ts`, `src/extract/fontname.ts`: the symbol-font bullets, and `SimSun,Bold`, as
   Word writes them. Test: `tests/glad/names-and-bullets.test.ts`.
 - `src/rebuild-pptx/rebuild.ts`: a fill painted twice is one shape. Test: `tests/glad/fills.test.ts`.
+- `src/rebuild-xlsx/rebuild.ts`, `src/rebuild-xlsx/workbook.ts`: a cell keeps the first link of its
+  text (`src/glad/cell-links.ts`). Test: `tests/glad/cell-links.test.ts`.
 - `src/rebuild-pptx/rebuild.ts`, `src/rebuild-pptx/text.ts`: links stay links, as in the Word file.
   Test: `tests/glad/slide-links.test.ts`.
 - `tests/canvas-rebuild.test.ts`, `tests/links.test.ts`, `tests/rebuild.test.ts`: a saved `<w:p>` has a

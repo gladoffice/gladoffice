@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * IR → xlsx workbook assembly (P26). One PDF page = one worksheet ("Page N",
  * Adobe's convention). Tables are the star: every TableBlock lands as a cell
@@ -8,6 +10,7 @@
  */
 import { HF_PAGE_MARK, type FurnitureHf } from '../analyze/furniture'
 import type { Span, TableBlock, TableCellBlock, TextBlock, IrPage } from '../ir'
+import { addLinks, linksOf } from '../glad/cell-links'
 import { blockRuns } from '../rebuild-pptx/text'
 import { parseCellValue } from './numbers'
 import { splitBandRows } from './rowsplit'
@@ -360,6 +363,7 @@ function emitTable(
 
       const spec: SheetCell = { row: sheetRow, col: sheetCol, styleId: styles.cellXf(style) }
       if (text !== '') {
+        spec.links = linksOf(cell.blocks)
         spec.value =
           parsed.kind === 'number'
             ? { kind: 'number', value: parsed.value }
@@ -401,6 +405,7 @@ function emitTextRow(sheet: SheetBuilder, styles: StylePool, block: TextBlock): 
   if (parsed.kind === 'number' && parsed.numFmt !== 'General') style.numFmt = parsed.numFmt
   const col = slotOf(sheet.slots, block.box.x0)
   const spec: SheetCell = { row: sheet.row, col, styleId: styles.cellXf(style) }
+  spec.links = linksOf([block])
   spec.value =
     parsed.kind === 'number' ? { kind: 'number', value: parsed.value } : { kind: 'text', text }
   sheet.cells.push(spec)
@@ -607,6 +612,8 @@ export async function rebuildXlsx(
     warnings.push(...normalized.warnings.map((warning) => `${sheet.name}: ${warning}`))
     return normalized.sheet
   })
+  const sheetOfPage = (page: number) => sheets[groups.findIndex((g) => g.includes(page - 1))]?.name
+  for (const sheet of sheets) warnings.push(...addLinks(sheet, sheetOfPage))
 
   const hasTable = pages.some((p) => p.blocks.some((b) => b.kind === 'table'))
   const hasOkPage = pages.some((p) => !p.scanned && !p.degraded)
