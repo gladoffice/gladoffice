@@ -372,6 +372,8 @@ export const id = {
   appPictureInserted: 'Gambar disisipkan — ditulis ke file saat disimpan (⌘S).',
   appTableNeedsRows: 'Tabel memerlukan satu baris header plus setidaknya satu baris data.',
   appTableTotalsRow: 'Baris total tabel tidak dapat dihapus atau dipindahkan.',
+  appTableMoveAcrossSheets:
+    'Sheets tidak dapat memindahkan tabel ini ke sheet lain. Gunakan Salin untuk mempertahankan tabel asli.',
   appTableTooWide: 'Tabel paling banyak mencakup 1.000 kolom.',
   appTableNameUsed: 'Sudah ada tabel atau nama "{name}" di buku kerja ini.',
   appTableOverlapsSession:

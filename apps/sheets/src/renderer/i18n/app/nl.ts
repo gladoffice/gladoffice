@@ -396,6 +396,8 @@ export const nl = {
     'Afbeelding ingevoegd — wordt bij het opslaan in het bestand geschreven (⌘S).',
   appTableNeedsRows: 'Een tabel heeft een veldnamenrij plus ten minste één gegevensrij nodig.',
   appTableTotalsRow: 'De totaalrij van een tabel kan niet worden verwijderd of verplaatst.',
+  appTableMoveAcrossSheets:
+    'Sheets kan deze tabel niet naar een ander blad verplaatsen. Gebruik Kopiëren om de oorspronkelijke tabel te behouden.',
   appTableTooWide: 'Een tabel kan maximaal 1.000 kolommen beslaan.',
   appTableNameUsed:
     'Er is in deze werkmap al een tabel of gedefinieerde naam met de naam "{name}".',

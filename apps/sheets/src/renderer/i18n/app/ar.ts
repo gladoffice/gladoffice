@@ -361,6 +361,8 @@ export const ar = {
   appPictureInserted: 'تم إدراج الصورة — تُكتب في الملف عند الحفظ (⌘S).',
   appTableNeedsRows: 'يحتاج الجدول إلى صف رؤوس وصف بيانات واحد على الأقل.',
   appTableTotalsRow: 'لا يمكن حذف صف الإجمالي في الجدول أو نقله.',
+  appTableMoveAcrossSheets:
+    'لا يمكن لتطبيق Sheets نقل هذا الجدول إلى ورقة أخرى. استخدم «نسخ» للاحتفاظ بالجدول الأصلي.',
   appTableTooWide: 'يمكن أن يمتد الجدول على 1,000 عمود كحد أقصى.',
   appTableNameUsed: 'يوجد بالفعل في هذا المصنف جدول أو اسم معرف باسم «{name}».',
   appTableOverlapsSession: 'يتداخل النطاق مع الجدول «{name}» الذي أُنشئ في هذه الجلسة.',

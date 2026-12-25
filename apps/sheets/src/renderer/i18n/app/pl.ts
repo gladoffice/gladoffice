@@ -390,6 +390,8 @@ export const pl = {
   appPictureInserted: 'Wstawiono obraz — zostanie zapisany w pliku przy zapisywaniu (⌘S).',
   appTableNeedsRows: 'Tabela wymaga wiersza nagłówka i co najmniej jednego wiersza danych.',
   appTableTotalsRow: 'Nie można usunąć ani przenieść wiersza sumy w tabeli.',
+  appTableMoveAcrossSheets:
+    'Sheets nie może przenieść tej tabeli do innego arkusza. Aby zachować oryginalną tabelę, użyj polecenia Kopiuj.',
   appTableTooWide: 'Tabela może obejmować maksymalnie 1000 kolumn.',
   appTableNameUsed: 'W tym skoroszycie jest już tabela lub nazwa „{name}”.',
   appTableOverlapsSession: 'Zakres nakłada się na tabelę „{name}” utworzoną w tej sesji.',

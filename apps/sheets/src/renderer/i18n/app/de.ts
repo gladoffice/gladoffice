@@ -399,6 +399,8 @@ export const de = {
   appPictureInserted: 'Bild eingefügt — wird beim Speichern in die Datei geschrieben (⌘S).',
   appTableNeedsRows: 'Eine Tabelle benötigt eine Kopfzeile plus mindestens eine Datenzeile.',
   appTableTotalsRow: 'Die Ergebniszeile einer Tabelle kann nicht gelöscht oder verschoben werden.',
+  appTableMoveAcrossSheets:
+    'Sheets kann diese Tabelle nicht auf ein anderes Blatt verschieben. Verwenden Sie „Kopieren“, um die ursprüngliche Tabelle zu behalten.',
   appTableTooWide: 'Eine Tabelle kann höchstens 1.000 Spalten umfassen.',
   appTableNameUsed:
     'In dieser Arbeitsmappe gibt es bereits eine Tabelle oder einen Namen „{name}“.',
