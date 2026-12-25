@@ -546,6 +546,8 @@ later one along`, `cell-rebuilt-save.test.ts`); the paragraphs of a content cont
   - `a bookmark taken from a table cell is not written back`
   - `a row written again keeps its bookmarks, with ids of their own`
   - `Enter in a bookmarked cell paragraph keeps one bookmark, with its text`
+  - with Track Changes on, where the new empty paragraph alone holds it: `Enter before a bookmarked
+    paragraph keeps the bookmark in the saved file` (`apps/docs/tests/tracked-rest.test.ts`)
   - `a reply to a comment over two paragraphs of a cell gets its own range`
 - **What stands around an atom stays.** An equation, picture, note reference, index entry,
   phonetic guide or line break in a paragraph keeps the tracked change (a move too), comment,

@@ -423,6 +423,27 @@ it('a deleted mark joins its paragraph with the next past the end of a bookmark 
   expect(xml).toMatch(/bookmarkStart w:id="5".*Two.*Three.*bookmarkEnd w:id="5"/s)
 })
 
+it('Enter before a bookmarked paragraph keeps the bookmark in the saved file', async () => {
+  const named = `<w:bookmarkStart w:id="5" w:name="here"/>${run('Two')}<w:bookmarkEnd w:id="5"/>`
+  const cell = table(row(`${p('One')}<w:p>${named}</w:p>`))
+  for (const isTracked of [true, false]) {
+    const xml = await act(cell + TAIL, (editor) => {
+      if (isTracked) track(editor)
+      editor.commands.setTextSelection(after(editor, 'Two', 0))
+      editor.commands.splitBlock()
+    })
+    expect(xml, String(isTracked)).toMatch(/w:name="here"/)
+    await act(xml.slice('<w:body>'.length), (editor) => {
+      rejectAllRevisions(editor)
+      const names: unknown[] = []
+      editor.state.doc.descendants(
+        ({ attrs }) => void (attrs.bookmarks && names.push(attrs.bookmarks)),
+      )
+      expect(names).toEqual([['here']])
+    })
+  }
+})
+
 describe('a move', () => {
   const range = (side: string, id: number, inner: string) =>
     `<w:move${side}RangeStart w:id="${id}" w:name="move1" ${by('Bob').replace(/^\S+ /, '')}/>${inner}<w:move${side}RangeEnd w:id="${id}"/>`
