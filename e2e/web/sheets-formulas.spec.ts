@@ -233,6 +233,26 @@ const formula = (frame: FrameLocator, ref: string) =>
     return univerAPI.getActiveWorkbook().getActiveSheet().getRange(at).getFormula()
   }, ref)
 
+test('the Name Box takes a name spelled like a function', async ({ page }) => {
+  const frame = await newSheet(page)
+  await fill(frame, 'A1', [[3]])
+  const nameBox = frame.locator('#univer-container input').first()
+  await expect(nameBox).toHaveValue('A1')
+  await nameBox.fill('Rate')
+  await nameBox.press('Enter')
+  const names = () =>
+    api<string[]>(
+      frame,
+      'return api.getActiveWorkbook().getDefinedNames().map((name) => name.getName())',
+    )
+  await expect.poll(names).toEqual(['Rate'])
+  await api(
+    frame,
+    "api.getActiveWorkbook().getActiveSheet().getRange('B1').setValue({ f: '=Rate*2' })",
+  )
+  await expect.poll(() => cell(frame, 'B1')).toBe(6)
+})
+
 test('Enter enters the formula while the suggestions show, unless the arrows chose one', async ({
   page,
 }) => {

@@ -151,9 +151,12 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     A lowercase `e+` or `e-` in a number pattern is the exponent, shown in lowercase
     (`TEXT(3.14159, "#,##0.00e+00")` is `3.14e+00`; numfmt reads the `e` as an era year), while
     `e-m-d` stays a date. A comma before the decimal point divides by a thousand as one at the end
-    does (`#,.#,` of 1234567 is `1.2`), in the grid too; a second percent sign (`0%%`) does not
-    multiply again yet. Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
+    does (`#,.#,` of 1234567 is `1.2`), in the grid too; every percent sign
+    multiplies (`0%%` of 0.5 is `5000%%`), and a fraction that rounds to one is carried into the
+    integer (`# ??/??` of 2.96 is `2 24/25`; `patches/numfmt@3.2.6.patch`). Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
     `reads a comma before the decimal point as thousands`,
+    `scales by every percent sign, and by thousands beside them`,
+    `carries a fraction that rounds to one into the integer before it`,
     `reads a lowercase e+ or e- as an exponent in a number pattern (NumberFormatTests.xlsx)`.
   - `WEEKNUM(date, 21)` and `ISOWEEKNUM` are the ISO 8601 week (Monday weeks, week 1 holds
     4 January): 2016-01-04 is week 1, 2015-12-28 week 53 (Univer counted up to 54). Before
@@ -802,7 +805,7 @@ keeps the computer's order after a conversion's region and after a DOM`;
     Excel's HTML names is used; outside en-US, where not every region reads the cell's text
     alike, only when the format draws the number read as that text (`1,5 kg`); a date is read in
     the Region's order, else in its format's (`mm-dd-yyyy`). A cell of an Excel Text column stays text and brings the Text format
-    (Paste Values: only to a cell without a number format; Paste Formats: the format alone). A text cell
+    (Paste Values and Paste Formula: only to a cell without a number format, and `=1+2` stays a text; Paste Formats: the format alone). A text cell
     marked by Google Sheets (`data-sheets-value` of type 2), which LibreOffice (seen in 26.2) writes
     too, stays text in the cell's own format; their Text format (`data-sheets-numberformat` 1,
     `sdnum` with `@`) comes along as Excel's does. A cell or column formatted as Text keeps
@@ -3388,6 +3391,11 @@ saves its drawing and undoes`;
       functions, and one that is in none of them makes a formula held, never wrong;
     - one whose result is a block, or whose ranges do not all cover the same rows, or the same
       columns (`B2:B5-C3:C6`, `B2:B5*C:C`);
+    - a range between two references that name different sheets, or between a cell and an `OFFSET`
+      with a size. `B2:INDEX(B:B,n)`, `B2:OFFSET(B2,n,0)` and `Jan!B2:Jan!B5` are computed
+      (`IndexAsRangeEnd`: Univer did not see that a change of `n` changes the range). Acceptance
+      (`apps/sheets/tests/range-ends.test.ts`):
+      `a range that ends at INDEX or OFFSET follows what they read, typed and from a file`;
     - a sum over sheets (`SUM(Jan:Mar!B2)`): other cells when a sheet comes, goes or moves;
     - every one with `LAMBDA` in its text, as the engine can lose a variable in one, and every one
       with `INDIRECT`, whose text can name a table, which the engine does not read there;
@@ -3484,8 +3492,16 @@ saves its drawing and undoes`;
     formulas that name a table that changed are read anew with it. A table goes along when it is
     dragged whole. A deleted column, or the table's deleted sheet, is `#REF!` until an Undo.
   - `[#All]`, `[#Data]`, `[#Headers]`, `[#Totals]`, `[#This Row]` and `@`, columns and column
-    ranges are read. `[#This Row]` becomes the engine's own reference to a row, of a table over
-    the whole sheet, as the engine alone knows the row it computes for.
+    ranges are read. `[#This Row]` becomes the engine's own reference to a row, of a table as
+    wide as the sheet, as the engine alone knows the row it computes for; in a row above or below
+    the table's data it is `#VALUE!`.
+  - A table's name alone is its data (`ROWS(Items)`), also in a defined name. A variable
+    of a `LET` or a defined name goes before the table of that name.
+  - A file may not have a column without its table (`[@Cost]`, `SUM([Cost])`). One typed inside a
+    table gets the table's name. Elsewhere, and on a copied sheet, whose tables get their names in
+    the save, the formula is entered as text, so that nothing typed is lost, and a message says so;
+    the assistant is told the same. The CLI and MCP refuse every such formula and ask for the name
+    (`packages/cli/tests/formula-syntax.test.ts`).
   - After a header is renamed on the screen, both the file's name of the column and the new one
     are understood; the formulas go on showing the old one until the file is opened again (Table
     headers below).
@@ -3493,13 +3509,13 @@ saves its drawing and undoes`;
     may have.
   - Not computed: a range from one table reference to another
     (`SUM(Items[[#Headers],[Cost]]:[@Cost])`, a running total), which Univer cannot read; one of
-    the file is held, one typed here shows an error and is right in Excel. A name of a table alone
-    (`ROWS(Items)`) and a column without its table (`[@Cost]`) typed here are `#NAME?`. Outside
-    the table's rows `[#This Row]` reads the row of the sheet, where Excel answers `#VALUE!`.
+    the file is held, one typed here shows an error and is right in Excel.
     In a copied sheet the formulas that name a table are held until the file is opened again.
     Acceptance (`apps/sheets/tests/table-references.test.ts`; each begins `table references`):
     `and names spelled like a function are computed at every step, and keep their text`,
     `of one row read the row of their formula, also after rows and columns were added`,
+    `may be a table alone, or a column alone inside of the table`,
+    `without a table are text outside one and on a copied sheet, and a defined name goes before a table`,
     `follow a renamed column, a renamed sheet and a table dragged whole`,
     `to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo`,
     `of a workbook calculated by hand wait for Calculate Now`,
@@ -3507,6 +3523,7 @@ saves its drawing and undoes`;
     (`packages/xlsx-gateway/tests/table-references.test.ts`)
     `are found with their brackets and apostrophes, and nothing else is`,
     `ask for parts and columns`,
+    `get the name of the table they stand in, and another workbook does not`,
     `are stored without the @ a person writes`.
 - **Own row (2026-12-24).** Excel stores a formula it computes as an array with an array range or a
   mark (`cm`); any other formula of a file has one result, and Excel takes of a column the cell in
@@ -3545,8 +3562,14 @@ saves its drawing and undoes`;
   `the result "" of a formula is a text, and an empty cell equals 0 and ""`,
   `a held formula with the value "" is a text for the others`.
   In `COUNTIF` and its family (2026-12-25) such a `""` is some content for the criterion `"<>"` and a
-  text for `"*"`; as the test of `IF` it is `#VALUE!`, like every text but TRUE and FALSE. Left: the
-  criterion `"="` counts it too, and an exact `VLOOKUP` of an empty cell finds it (Excel: neither).
+  text for `"*"`; as the test of `IF` it is `#VALUE!`, like every text but TRUE and FALSE. The
+  criterion `"="` is met only by a cell without a content, `""` by both. An exact `VLOOKUP` or
+  `HLOOKUP` of an empty cell looks for 0, and finds neither an empty cell nor a `""`; an empty cell
+  as the result of one is 0. The headless engine agrees (`vendor/ironcalc_base`,
+  `test_gladoffice_functions.rs`), and counts a text or logical value written into `SUM` as a constant,
+  a comparison or a join (`SUM("3",5)` is 8). Left: the headless `SUM` skips one that a function
+  gives (`SUM(LEFT("3",1),5)` is 5, in the grid 8), its `MAX` and `PRODUCT` skip every one, and the
+  grid's `SUM` skips a comparison (`SUM(B2>5,5)`).
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured
@@ -3599,11 +3622,12 @@ saves its drawing and undoes`;
   `patches/@univerjs%2Fdocs-ui@0.25.1.patch` (`cell-composition.test.ts`; E2E,
   `sheets-region.spec.ts`: `money, brackets and hours over 24 typed in Britain`, in Firefox).
 - **Names spelled like a function (2026-12-25).** A defined name may be spelled like a function or a
-  sheet (`Rate`, `Stock`), as in Excel, from Name Manager, Create from Selection, the assistant and
-  a file: `=Rate*4` reads the name, `RATE(…)` is the function. Univer's builder refused them
-  (`univer-sync/names-notes.ts`). A cell address (`LOG10`), TRUE and FALSE stay refused, and the Name
-  Box still takes none of these names. Acceptance (`apps/sheets/tests/names-like-functions.test.ts`):
-  `Name Manager takes a name spelled like a function or a sheet, and formulas tell the two apart`.
+  sheet (`Rate`, `Stock`), as in Excel, from Name Manager, the Name Box, Create from Selection, the
+  assistant and a file: `=Rate*4` reads the name, `RATE(…)` is the function. Univer's check of a new
+  name refused them (`patches/@univerjs%2Fsheets@0.25.1.patch`). A cell address (`LOG10`), TRUE and
+  FALSE stay refused. Acceptance (`apps/sheets/tests/names-like-functions.test.ts`):
+  `Name Manager takes a name spelled like a function or a sheet, and formulas tell the two apart`;
+  (E2E, `e2e/web/sheets-formulas.spec.ts`) `the Name Box takes a name spelled like a function`.
 - **Function suggestions.** The list shown while a function name is typed takes Tab, the
   arrows and, for a row they chose, Enter from the moment it shows. Univer listened
   only after the browser had drawn it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next

@@ -26,6 +26,9 @@ export const NODE = {
   suffix: 12,
 } as const
 
+/** What the engine calls INDEX beside a colon (formula-excel-fixes.ts). */
+export const INDEX_AS_RANGE_END = 'INDEX.END'
+
 /** Goes up when a name, a table, a sheet or a function comes, goes or changes: what was made of a
  *  formula before may be wrong then. */
 let engineVersion = 0
@@ -36,7 +39,6 @@ export const engineChanged = () => void (engineVersion += 1)
 export const fileNames = new Map<string, boolean>()
 
 interface FormulaParser {
-  has(name: string): boolean
   /** null for what the engine cannot read: everything, until it has its own functions */
   parse(formula: string): BaseAstNode | null
 }
@@ -46,8 +48,6 @@ let parser: FormulaParser | null = null
 /** undefined without an engine */
 export const parseFormula = (formula: string): BaseAstNode | null | undefined =>
   parser?.parse(formula)
-
-export const engineHasFunction = (name: string): boolean => parser?.has(name.toUpperCase()) ?? false
 
 const CELLS =
   /"[^"]*"|'[^']*'|\[[^[\]]*\]|(?<![\p{L}\p{N}_.\\])\$?[A-Z]{1,2}\$?\d{1,6}(?![\p{L}\p{N}_.\\([!])/gu
@@ -94,7 +94,6 @@ export function installFormulaParser(runtime: UniverRuntime): { dispose(): void 
   }
   const names = injector.get(IDefinedNamesService).update$.subscribe(engineChanged)
   parser = {
-    has: (name) => functions.hasExecutor(name),
     parse(formula) {
       if (!functions.hasExecutor(FUNCTION_NAMES_MATH.SUM)) return null
       // Univer knows whose names it reads only while it calculates

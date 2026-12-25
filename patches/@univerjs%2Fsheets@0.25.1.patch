@@ -1,7 +1,11 @@
+diff --git a/node_modules/@univerjs/sheets/.bun-tag-ae053321c5cc50ab b/.bun-tag-ae053321c5cc50ab
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
 diff --git a/lib/es/index.js b/lib/es/index.js
+index 73d5e003649b1530176acc612a0b4d5035a2dddc..907d90943d715a5bb94a2542f648a6d770eeb22f 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
-@@ -1417,6 +1417,13 @@
+@@ -1417,6 +1417,13 @@ let SheetRangeThemeModel = class SheetRangeThemeModel extends Disposable {
  				if (style) {
  					const newCell = !cell || cell === context.rawData ? { ...context.rawData } : cell;
  					newCell.themeStyle = style;
@@ -15,7 +19,8 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  					return next(newCell);
  				}
  				return next(cell);
-@@ -1956,11 +1963,17 @@
+@@ -1955,12 +1962,18 @@ const SetColDataMutation = {
+ 
  //#endregion
  //#region src/commands/mutations/set-col-visible.mutation.ts
 +// Modified by GladOffice: Undo of "hide" shows, and of "show" hides, only the lines the edit
@@ -34,7 +39,7 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  	};
  };
  const SetColHiddenMutation = {
-@@ -1985,7 +1998,7 @@
+@@ -1985,7 +1998,7 @@ const SetColVisibleUndoMutationFactory = (accessor, params) => {
  	return {
  		unitId: params.unitId,
  		subUnitId: params.subUnitId,
@@ -43,7 +48,7 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  	};
  };
  const SetColVisibleMutation = {
-@@ -2462,7 +2475,7 @@
+@@ -2462,7 +2475,7 @@ const SetRowVisibleUndoMutationFactory = (accessor, params) => {
  	return {
  		unitId: params.unitId,
  		subUnitId: params.subUnitId,
@@ -52,7 +57,7 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  	};
  };
  const SetRowVisibleMutation = {
-@@ -2487,7 +2500,7 @@
+@@ -2487,7 +2500,7 @@ const SetRowHiddenUndoMutationFactory = (accessor, params) => {
  	return {
  		unitId: params.unitId,
  		subUnitId: params.subUnitId,
@@ -61,7 +66,21 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  	};
  };
  const SetRowHiddenMutation = {
-@@ -4960,7 +4973,6 @@
+@@ -3086,12 +3099,8 @@ function validateDefinedName(name, options) {
+ 	const existingDefinedName = definedNamesService.getValueByName(unitId, name);
+ 	if (existingDefinedName && (id === null || id === void 0 || id.length === 0 || existingDefinedName.id !== id)) return "sheets.definedName.nameDuplicate";
+ 	if (superTableService.hasTable(unitId, name)) return "sheets.definedName.nameDuplicate";
+-	if (!Tools.isValidParameter(name) || isReferenceStringWithEffectiveColumn(name) || !Tools.isStartValidPosition(name) && !hasCJKText(name.substring(0, 1))) return "sheets.definedName.nameInvalid";
+-	const workbook = univerInstanceService.getUnit(unitId, UniverInstanceType.UNIVER_SHEET);
+-	if (!workbook) throw new Error(`Workbook not found for unitId: ${unitId}`);
+-	if (workbook.getSheets().some((sheet) => sheet.getName() === name)) return "sheets.definedName.nameSheetConflict";
++	if (/^([a-z]{1,3}\d+|r\d*c\d*|r|c|true|false)$/i.test(name) || !Tools.isValidParameter(name) || isReferenceStringWithEffectiveColumn(name) || !Tools.isStartValidPosition(name) && !hasCJKText(name.substring(0, 1))) return "sheets.definedName.nameInvalid";
+ 	if (formulaOrRefString.length === 0) return "sheets.definedName.formulaOrRefStringEmpty";
+-	if (functionService.hasExecutor(name.toUpperCase())) return "sheets.definedName.nameConflict";
+ 	return true;
+ }
+ 
+@@ -4960,7 +4969,6 @@ function createRangeIteratorWithSkipFilteredRows(sheet) {
  	}
  	return { forOperableEach };
  }
@@ -69,7 +88,7 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  /**
  * Copy the styles of a range of cells to another range. Used for insert row and insert column.
  * @param worksheet
-@@ -4974,7 +4986,9 @@
+@@ -4974,7 +4982,9 @@ const ignoreRangeThemeInterceptorFilter = (interceptor) => interceptor.id !== Ra
  function copyRangeStyles(worksheet, startRow, endRow, startColumn, endColumn, isRow, sourceRangeIndex) {
  	const cellValue = {};
  	for (let row = startRow; row <= endRow; row++) for (let column = startColumn; column <= endColumn; column++) {

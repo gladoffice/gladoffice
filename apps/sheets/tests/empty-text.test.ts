@@ -43,6 +43,16 @@ const FORMULAS: [formula: string, text: Value, empty: Value][] = [
   ['COUNTIF(@:@,"?*")', 0, 0],
   ['COUNTIF(@:@,"&lt;&gt;x")', 1, 1],
   ['COUNTIF(@:@,"&lt;&gt;0")', 1, 1],
+  ['COUNTIF(@:@,"=")', 0, 1],
+  ['SUMIF(@:@,"=",B5:B5)', 0, 200],
+  ['COUNTIF(@:@,"="&amp;N2)', 0, 1],
+  ['COUNTIFS(@:@,M4)', 0, 1],
+  ['SUMIFS(B5:B5,@:@,M4)', 0, 200],
+  // N2 is empty
+  ['IFERROR(VLOOKUP(N2,@:@,1,FALSE),"none")', 'none', 'none'],
+  ['IFERROR(HLOOKUP(N2,@:@,1,FALSE),"none")', 'none', 'none'],
+  ['IFERROR(VLOOKUP(0,@:@,1,FALSE),"none")', 'none', 'none'],
+  ['VLOOKUP("c",A2:@,13,FALSE)&amp;"x"', 'x', 'x'],
   ['COUNTBLANK(@:@)', 1, 1],
   ['COUNTA(@:@)', 1, 0],
   ['COUNT(@:@)', 0, 0],
@@ -62,7 +72,7 @@ it('the result "" of a formula is a text, and an empty cell equals 0 and ""', as
     ...['Q', 'R'].map((column) => [`${column}${n + 11}`, { f: f.replaceAll('@', 'N3'), v: empty }]),
   ])
   const b = await liveWorkbook(
-    trickyBook({ M3: { f: 'IF(B2&gt;0,"","x")', v: '' }, ...Object.fromEntries(cells) }),
+    trickyBook({ M3: { f: 'IF(B2&gt;0,"","x")', v: '' }, M4: '=', ...Object.fromEntries(cells) }),
   )
   const sheet = b.sheet('Ledger')
   const now = () =>

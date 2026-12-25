@@ -311,6 +311,11 @@ impl<'a> Model<'a> {
         if lookup_value.is_error() {
             return lookup_value;
         }
+        // GladOffice: an empty lookup value is 0
+        let lookup_value = match lookup_value {
+            CalcResult::EmptyCell | CalcResult::EmptyArg => CalcResult::Number(0.0),
+            value => value,
+        };
         let row_index = match self.get_number(&args[2], cell) {
             Ok(v) => v.floor() as i32,
             Err(s) => return s,
@@ -369,7 +374,11 @@ impl<'a> Model<'a> {
                                 Box::new(move |_| false)
                             }
                         } else {
-                            Box::new(move |x| compare_values(x, &lookup_value) == 0)
+                            // GladOffice: an empty cell of the table is never found
+                            Box::new(move |x| {
+                                !matches!(x, CalcResult::EmptyCell)
+                                    && compare_values(x, &lookup_value) == 0
+                            })
                         };
                     for l in 0..n {
                         let value = self.evaluate_cell(CellReferenceIndex {
@@ -418,6 +427,11 @@ impl<'a> Model<'a> {
         if lookup_value.is_error() {
             return lookup_value;
         }
+        // GladOffice: an empty lookup value is 0
+        let lookup_value = match lookup_value {
+            CalcResult::EmptyCell | CalcResult::EmptyArg => CalcResult::Number(0.0),
+            value => value,
+        };
         let column_index = match self.get_number(&args[2], cell) {
             Ok(v) => v.floor() as i32,
             Err(s) => return s,
@@ -476,7 +490,11 @@ impl<'a> Model<'a> {
                                 Box::new(move |_| false)
                             }
                         } else {
-                            Box::new(move |x| compare_values(x, &lookup_value) == 0)
+                            // GladOffice: an empty cell of the table is never found
+                            Box::new(move |x| {
+                                !matches!(x, CalcResult::EmptyCell)
+                                    && compare_values(x, &lookup_value) == 0
+                            })
                         };
                     for l in 0..n {
                         let value = self.evaluate_cell(CellReferenceIndex {

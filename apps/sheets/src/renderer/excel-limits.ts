@@ -5,6 +5,7 @@
  * so a corrected value is the one the person sees, saves, undoes and redoes.
  */
 import {
+  CellValueType,
   DEFAULT_WORKSHEET_COLUMN_WIDTH,
   DEFAULT_WORKSHEET_ROW_HEIGHT,
   IUndoRedoService,
@@ -12,6 +13,7 @@ import {
   type IRange,
 } from '@univerjs/core'
 import { CELL_TEXT_MAX, cutText, dedupeSheetName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { withTableName } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { getWorkbookMdw, SET_RANGE_VALUES_MUTATION } from './app-constants'
 import { t } from './i18n/locale'
 import {
@@ -19,6 +21,7 @@ import {
   paddedBaseColumnWidth,
   resolveDefaultRowHeightPt,
 } from './univer-sync/load'
+import { tableAt } from './table-references'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 interface LimitedParams {
@@ -38,8 +41,8 @@ const held = (size: number | Record<number, number>, max: number): typeof size =
         Object.entries(size).map(([line, px]) => [line, Math.min(Math.max(px, 1), max)]),
       )
 
-/** How often an edit's text was cut, for the assistant's answer (op-executor.ts). */
-export const textCuts = { count: 0 }
+/** How often an edit lost something, and what was said last, for the assistant (op-executor.ts). */
+export const textCuts = { count: 0, said: '' }
 
 function cutCell(cell: ICellData | null): boolean {
   // lines typed in a cell and formatted text come as a document, which ends in \r\n
@@ -99,13 +102,22 @@ export function holdToExcelLimits(
     // an Undo gives back what was there, a CSV file's longer text too
     const undo = runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
     if (undo?.undoMutations.some((mutation) => mutation.params === given)) return
-    let left = false
-    for (const row of Object.values(params.cellValue ?? {}))
-      for (const cell of Object.values(row ?? {})) left = cutCell(cell) || left
-    if (left) {
-      textCuts.count += 1
-      return t('appCellTextCut')
-    }
+    let said: string | undefined
+    for (const [row, cells] of Object.entries(params.cellValue ?? {}))
+      for (const [column, cell] of Object.entries(cells ?? {})) {
+        if (cutCell(cell)) said = t('appCellTextCut')
+        if (!cell?.f?.includes('[')) continue
+        const table = tableAt(state, params.subUnitId!, +row, +column)
+        const named = withTableName(cell.f, table?.name ?? 'T')
+        if (table) cell.f = named
+        else if (named !== cell.f) {
+          // a file may not hold it; Univer writes a formula even when the edit is cancelled here
+          Object.assign(cell, { v: cell.f, f: null, t: CellValueType.FORCE_STRING })
+          said = t('appFormulaNoTable')
+        }
+      }
+    if (said) Object.assign(textCuts, { count: textCuts.count + 1, said })
+    return said
   }
   return undefined
 }

@@ -27,6 +27,9 @@
  * Defined names. The lexer puts a name's definition in its place as text. It looks for the name
  * with the space after it or the minus before it (`Rate * 2`, `-Rate`: #NAME?), and
  * `Total * 2` with Total for `A1+A2` becomes `A1+A2 * 2`.
+ *
+ * A minus before a constant that is no number (`--"3"`, `-TRUE`, `-{1,2}`) is #NAME? to it; before a
+ * parenthesis it is right.
  */
 import {
   IDefinedNamesService,
@@ -36,7 +39,7 @@ import {
 } from '@univerjs/engine-formula'
 
 import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
-import { fileNames } from './formula-parser'
+import { fileNames, INDEX_AS_RANGE_END } from './formula-parser'
 import { expandTables } from './table-references'
 import type { UniverRuntime } from './univer-state'
 
@@ -300,6 +303,26 @@ function isMisread({ id, formulaOrRefString: says }: { id: string; formulaOrRefS
   return isDoubled || offsetFormula(says, 1, 1) !== says || /(?<![\p{L}\d_'])!/u.test(says)
 }
 
+const MINUS_BEFORE_CONSTANT =
+  /"(?:[^"]|"")*"|'(?:[^']|'')*'|-(\s*)("(?:[^"]|"")*"|\{[^}]*\}|(?:TRUE|FALSE)(?![\p{L}\p{N}_.(!]))/giu
+const constantsApart = (formula: string) =>
+  formula.replace(MINUS_BEFORE_CONSTANT, (all, space: string, constant?: string) =>
+    constant ? `-${space}(${constant})` : all,
+  )
+
+function markRangeEnds(tree: LexerNode): void {
+  const nodes = [tree]
+  // no recursion: a sum of 2,000 cells is 2,000 levels deep
+  for (const node of nodes) {
+    const below = node.getChildren().filter((child) => child instanceof LexerNode)
+    nodes.push(...below)
+    if (node.getToken().trim() !== ':') continue
+    for (const end of below.flatMap((side) => side.getChildren()))
+      if (end instanceof LexerNode && end.getToken().trim().toUpperCase() === 'INDEX')
+        end.setToken(INDEX_AS_RANGE_END)
+  }
+}
+
 const CELL = /^\$?[A-Z]{1,3}\$?\d+$|[:!]/i
 
 /**
@@ -313,10 +336,12 @@ function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
     if (!transformSuffix) return original.call(this, formula, transformSuffix, param)
     const used = new Set<string>()
     const names = param as NameParam | undefined
+    const isName = (name: string) => !!names?.getValueByName(names.unitId, name)
+    const read = (text: string) => constantsApart(expandTables(text, used, isName))
     const dirty = names?.getDirtyDefinedNameMap()[names.unitId]
     const node = original.call(
       this,
-      expandTables(formula, used),
+      read(formula),
       transformSuffix,
       names &&
         ({
@@ -328,12 +353,14 @@ function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
             if (!found && !CELL.test(name)) used.add(name).add(name.toLowerCase())
             if (!found || isMisread(found)) return null
             used.add(found.name)
-            return { ...found, formulaOrRefString: expandTables(found.formulaOrRefString, used) }
+            return { ...found, formulaOrRefString: read(found.formulaOrRefString) }
           },
         } as never),
     )
-    if (node instanceof LexerNode)
+    if (node instanceof LexerNode) {
+      markRangeEnds(node)
       node.setDefinedNames([...new Set([...(node.getDefinedNames() ?? []), ...used])])
+    }
     return node
   }
   return () => void (lexer.treeBuilder = original)
