@@ -196,6 +196,8 @@ test('Sheets: the ribbon tabs take the arrow keys, and the Watch Window takes th
 test("Sheets: a dialog's tabs take the arrow keys, and Delete in Name Manager keeps the focus in the dialog", async ({
   page,
 }) => {
+  // wide enough that no ribbon group folds its buttons away
+  await page.setViewportSize({ width: 1600, height: 800 })
   await page.goto('./')
   await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
