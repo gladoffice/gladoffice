@@ -4,6 +4,7 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import {
+  applyPlanToXlsx,
   assembleWithJsZip,
   createBufferEntrySource,
   planCellEditsToXlsx,
@@ -80,6 +81,47 @@ it.each([
   const parts = await partsOf((await assembleWithJsZip(book, plan)).buffer)
   expect(parts.get(RELS)).toMatch(new RegExp(`<p:Relationship [^>]*Target="${part}"`))
   expect(parts.get(TYPES)).toContain(`PartName="/xl/${part}"`)
+})
+
+it('a plan of ids refuses a sheet whose spelling cannot be kept', async () => {
+  const book = await changed(await withCells('<c r="A1"><v>1</v></c>'), (parts) => {
+    const xml = parts.get(SHEET)!.replace(/<(\/?)(\w+)(?=[\s/>])/g, '<$1x:$2')
+    parts.set(SHEET, xml.replace('xmlns=', 'xmlns:x='))
+  })
+  const cellChanges = [
+    { sheetId: 's', address: 'A1', before: { value: 1 }, after: { value: 2 } },
+  ] as unknown as Parameters<typeof applyPlanToXlsx>[1]['cellChanges']
+  const plan = { sheetRenames: [], cellChanges } as unknown as Parameters<typeof applyPlanToXlsx>[1]
+  await expect(applyPlanToXlsx(book, plan, { s: 'Main' })).rejects.toThrow(/can't safely rewrite/)
+})
+
+it.each(['chart', 'dialog'])(
+  'a %s sheet that passes for a worksheet is not edited',
+  async (kind) => {
+    const book = await changed(MARKED, (parts) => {
+      const root = `<${kind}sheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>`
+      parts.set(SHEET, root)
+    })
+    const edit = { sheetName: 'Main', row: 0, column: 0, writeValue: true, cell: { value: 1 } }
+    await expect(planCellEditsToXlsx(await createBufferEntrySource(book), [edit])).rejects.toThrow(
+      `"Main" is a ${kind} sheet; its cells cannot be edited.`,
+    )
+  },
+)
+
+it('a book held in memory has the lists of older versions repaired too', async () => {
+  const list = (text: string) =>
+    `<dataValidation type="list" sqref="C1"><formula1>${text}</formula1>`
+  const book = await changed(MARKED, (parts) => {
+    const rules = `<dataValidations count="1">${list('"[""a"",""b""]"')}</dataValidation></dataValidations>`
+    parts.set(
+      SHEET,
+      parts.get(SHEET)!.replace(/<dataValidations[\s\S]*<\/dataValidations>/, () => rules),
+    )
+  })
+  const edit = { sheetName: 'Main', row: 0, column: 0, writeValue: true, cell: { value: 1 } }
+  const plan = await planCellEditsToXlsx(await createBufferEntrySource(book), [edit])
+  expect(plan.replaced.get(SHEET)).toContain(list('"a,b"'))
 })
 
 describe('a reader of a few parts', () => {

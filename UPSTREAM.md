@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 2502          |
+| xlsx-gateway | `6f20ab6380`    | 2287          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
@@ -283,14 +283,15 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot-add.ts`: the shared strings are read by
   `src/glad/shared-strings.ts`: empty items count, a reading above the letters does not. Test:
   `tests/shared-strings.test.ts`.
-- `src/gateway/xlsx-gateway.ts`: the save calls our steps (`src/glad/save-parts.ts`, kept formula
-  results, table growth, spilled formulas) and keeps untouched parts byte for byte; its last step takes
-  out what the save made unreachable (`src/glad/drop-deleted.ts`). Tests:
+- `src/gateway/xlsx-gateway.ts`: the save calls ours at fixed places (`src/glad/save-hooks.ts`): its source reads
+  the parts in one spelling (`src/glad/save-parts.ts`), renames and long lists come first, blocks and pivots
+  before each move of lines, table headers after the cells, and last what the save made unreachable
+  goes (`src/glad/drop-deleted.ts`), compared, where a sheet was copied, with the copy before any edit.
+  All it takes from us comes by `src/glad/for-gateway.ts`. In upstream's text stay the parts found by
+  their relationships and not by their file names, table growth, moved notes, kept formula results
+  and untouched parts kept byte for byte. Tests: `tests/save-ours.test.ts`,
   `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`,
-  `tests/deleted-content.test.ts`,
-  apps/sheets/tests/deleted-content-save.test.ts. A sheet copied in the same save is compared with
-  `PackageEditor.copy()`, taken before any edit: only that class sees its pending parts.
-  `tests/cell-copies.test.ts` (a sheet copied in the same save).
+  `tests/deleted-content.test.ts`, `tests/cell-copies.test.ts`, apps/sheets/tests/deleted-content-save.test.ts.
 - `src/gateway/xlsx-gateway.ts`: ours run instead of upstream's patch of a cell and of a formula's result
   (`src/glad/formula-cells.ts`), its lookup of a sheet's part and its new styles and metadata parts
   (`src/glad/save-parts.ts`), its new sheets (`src/glad/added-sheets.ts`), its recalculation flag

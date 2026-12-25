@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { besideCustomViews, placeSheetChild } from '../glad/sheet-children'
-import { syncTableHeaders } from '../glad/table-headers'
-import { withStoredRows } from '../glad/table-references'
 import { Buffer } from 'buffer'
 import { createHash } from '#node'
 import { closeSync, fsyncSync, openSync, readFileSync, writeFileSync } from '#node'
@@ -89,8 +86,8 @@ import {
   addWorksheetOverride,
   addWorksheetRelationship,
   applySheetPlanToWorkbookXml,
+  assertAddedSheetsKeepRenamedNames,
   assertNoSheetScopedDefinedNames,
-  buildWorksheetPartXml,
   chartReferencesSheet,
   classifyRemovedSheetRels,
   definedNamesReferenceSheet,
@@ -112,27 +109,22 @@ import {
   validateSheetName,
   worksheetReferencesSheet,
 } from './xlsx-sheets'
-import { pivotCacheReadsFromTable } from '../glad/pivot-sources'
-import * as sheetList from '../glad/sheet-list'
+import * as ours from '../glad/for-gateway'
+import type {
+  CfKeptRule,
+  ShownCfRules,
+  CanonicalSource,
+  SheetTableGrowth,
+} from '../glad/for-gateway'
 import { GLAD } from '../glad/switch'
 import type { StructuralOp } from './xlsx-structure'
 import type { CfWireRule } from './xlsx-cf'
-import type { CfKeptRule, ShownCfRules } from '../glad/cf-rules'
-import { repairLists } from '../glad/repair-lists'
 import {
   applyDefinedNamesState,
   DefinedNameError,
   type DefinedNamesState,
 } from './xlsx-defined-names'
 import { applyDvRules, type DvCellArea, type DvWireRule } from './xlsx-dv'
-import { sharedStringTexts } from '../glad/shared-strings'
-import { keepFileFormats } from '../glad/file-formats'
-import { joinLongTexts } from '../glad/excel-limits'
-import { sparklinesOfCopy } from '../glad/sheet-copy'
-import { moveCells } from '../glad/move-cells'
-import { moveSheetNotes } from '../glad/move-notes'
-import { dropUnnamedPeople } from '../glad/threads'
-import { dropDeleted } from '../glad/drop-deleted'
 import { applyPageSetupState, applyPrintAreas, type SheetPageSetupState } from './xlsx-page-setup'
 import {
   applyProtectedRanges,
@@ -173,7 +165,6 @@ import {
   applyStructuralOps,
   inferWorksheetAddresses,
   isShiftingOp,
-  listTableColumns,
   materializeSharedFormulaGroups,
   type SharedFormulaCell,
   shiftChartReferences,
@@ -184,39 +175,9 @@ import {
   shiftTablePart,
   shiftVmlObjectAnchors,
   StructuralShiftError,
-  type InsertedTableColumn,
+  type InsertedTableColumn as TableColumnInsertion,
 } from './xlsx-structure'
 import { StylesheetEditor } from './xlsx-styles'
-
-import { dropOldContent } from '@gladoffice/ooxml-repair/old-content'
-import { NonCanonicalPart } from '../glad/canonical-xml'
-import { dynamicArrayMetadata } from '../glad/dynamic-array-metadata'
-import { allocateSheets } from '../glad/added-sheets'
-import { readWorkbook } from '../glad/basic-workbook'
-import * as cells from '../glad/formula-cells'
-import * as fullCalc from '../glad/full-calc'
-import {
-  addWorkbookPart,
-  assertNoCaseCollisions,
-  dropCalcChain,
-  mayReferenceSheet,
-  newSheetPaths,
-  FORMULA_PARTS,
-  movePivots,
-  partsNamedBy,
-  partsOfSheet,
-  relationshipsOf,
-  resolveWorksheetPath as sheetPart,
-  savedParts,
-  savedPartText,
-  tablesOnSheet,
-  worksheetPartPaths,
-} from '../glad/save-parts'
-import { isCellMove, isLineMove, runsOf, sheetsOf } from '../glad/sheet-positions'
-import { applySheetRenames, assertDistinctSheetNames, forgetSheets } from '../glad/sheet-renames'
-import { sheetOrder, writesValues } from '../glad/writes-values'
-import { PartNames, removePartOverrides } from '../glad/xlsx-part-names'
-import { applyTableGrowth, type SheetTableGrowth } from '../glad/table-growth'
 
 /** Shared with the CLI's pre-open check so both layers accept the same files. */
 export const XLSX_ZIP_LIMITS = {
@@ -370,14 +331,12 @@ class PackageEditor {
   private readonly removed = new Set<string>()
   private readonly addedPaths = new Set<string>()
 
-  /**
-   * GladOffice: `strict` for a save that writes values (writesValues): every part it reads
-   * is canonical or refused; else a refused part is read as the writers always took it.
-   */
-  constructor(
-    private readonly source: EntrySource,
-    readonly strict = true,
-  ) {}
+  constructor(private readonly source: EntrySource) {}
+
+  /** GladOffice: false for a save that writes no values (glad/save-hooks.ts) */
+  get strict(): boolean {
+    return (this.source as CanonicalSource).strict !== false
+  }
 
   async paths(): Promise<readonly string[]> {
     const base = (await this.source.paths()).filter((path) => !this.removed.has(path))
@@ -390,38 +349,18 @@ class PackageEditor {
     return this.source.has(path)
   }
 
-  /// GladOffice: the parts a save touches are read through the canonical reader
-  /// (savedPartText), so every text pattern below sees one spelling and a part it cannot
-  /// rewrite safely stops the save (canonical-xml.ts); other parts keep the upstream prefix
-  /// normalization.
   async readText(path: string): Promise<string> {
     if (!this.removed.has(path)) {
       const pending = this.overlay.get(path)
       if (pending !== undefined) return pending
-      const prepared = this.prepared.get(path)
-      if (prepared !== undefined) return prepared
-      if (await this.source.has(path)) {
-        const raw = await this.source.readText(path)
-        const text = savedPartText(raw, path, this.strict)
-        this.prepared.set(path, text)
-        return text
-      }
+      if (await this.source.has(path)) return this.source.readText(path)
     }
     throw new Error(`Workbook is missing ${path}.`)
   }
-  private readonly prepared = new Map<string, string>()
 
   write(path: string, content: string): void {
     if (this.removed.has(path)) throw new Error(`Cannot write removed entry ${path}.`)
     this.overlay.set(path, content)
-  }
-
-  /// GladOffice: the package as it is now, which later edits do not change
-  copy(): PackageEditor {
-    const copy = new PackageEditor(this.source, this.strict)
-    for (const [path, text] of this.overlay) copy.overlay.set(path, text)
-    for (const path of this.addedPaths) copy.addedPaths.add(path)
-    return copy
   }
 
   add(path: string, content: string): void {
@@ -452,23 +391,15 @@ class PackageEditor {
 
   async containsText(path: string, needle: string): Promise<boolean> {
     const pending = this.overlay.get(path)
-    if (pending !== undefined) return pending.toLowerCase().includes(needle.toLowerCase())
-    // GladOffice: a source that holds the parts in memory has no scan of its own
-    if (!this.source.containsText) return (await this.source.readText(path)).includes(needle)
+    if (pending !== undefined) return pending.includes(needle)
+    if (!this.source.containsText) {
+      throw new Error(`Cannot scan ${path} for references.`)
+    }
     return this.source.containsText(path, needle)
   }
 
   releaseSourceText(path: string): void {
-    this.prepared.delete(path)
     this.source.releaseText?.(path)
-  }
-
-  /// GladOffice: glad/save-parts.ts
-  async assertNoCaseCollisions(): Promise<void> {
-    assertNoCaseCollisions(
-      await this.paths(),
-      new Set([...this.addedPaths, ...this.binaryOverlay.keys()]),
-    )
   }
 
   toPlan(touchedEntries: ReadonlySet<string>): MutationPlan {
@@ -501,7 +432,8 @@ async function addDefaultStylesheet(
   const stylesPath = 'xl/styles.xml'
   pkg.add(stylesPath, DEFAULT_STYLESHEET_XML)
   touchedEntries.add(stylesPath)
-  if (GLAD) return addWorkbookPart(pkg, touchedEntries, 'styles', 'styles.xml', STYLES_CONTENT_TYPE)
+  if (GLAD)
+    return ours.addWorkbookPart(pkg, touchedEntries, 'styles', 'styles.xml', STYLES_CONTENT_TYPE)
 
   const relationshipsPath = 'xl/_rels/workbook.xml.rels'
   const relationships = await pkg.readText(relationshipsPath)
@@ -546,7 +478,7 @@ const DYNAMIC_ARRAY_METADATA_XML =
  * come first, so XLDAPR is looked up by name rather than assumed to be type 1.
  */
 export function dynamicArrayCellMetaIndex(metadataXml: string): number | null {
-  if (GLAD) return dynamicArrayMetadata(metadataXml, 'xl/metadata.xml').first
+  if (GLAD) return ours.dynamicArrayMetadata(metadataXml, 'xl/metadata.xml').first
   const types = [...metadataXml.matchAll(/<metadataType\b[^>]*\bname="([^"]*)"/g)].map((m) => m[1])
   const typeIndex = types.indexOf('XLDAPR') + 1
   if (typeIndex === 0) return null
@@ -570,7 +502,7 @@ async function ensureDynamicArrayMetadata(
   pkg.add(metadataPath, DYNAMIC_ARRAY_METADATA_XML)
   touchedEntries.add(metadataPath)
   if (GLAD) {
-    await addWorkbookPart(
+    await ours.addWorkbookPart(
       pkg,
       touchedEntries,
       'sheetMetadata',
@@ -651,7 +583,7 @@ export async function assembleWithJsZip(source: Buffer, plan: MutationPlan): Pro
 }
 
 export async function readBasicWorkbook(buffer: Buffer): Promise<ImportedXlsx> {
-  if (GLAD) return readWorkbook(await createBufferEntrySource(buffer))
+  if (GLAD) return ours.readWorkbook(await createBufferEntrySource(buffer))
   const zip = await createBufferEntrySource(buffer)
   const workbookXml = await zip.readText('xl/workbook.xml')
   const sharedStrings = await readSharedStrings(zip)
@@ -875,7 +807,7 @@ export async function applyPlanToXlsx(
   plan: ChangePlan,
   sheetNamesById: Readonly<Record<string, string>>,
 ): Promise<XlsxMutation> {
-  const pkg = new PackageEditor(await createBufferEntrySource(source))
+  const pkg = new PackageEditor(ours.canonicalSource(await createBufferEntrySource(source)))
   const touchedEntries = new Set<string>()
 
   for (const rename of plan.sheetRenames) {
@@ -905,7 +837,6 @@ export async function applyPlanToXlsx(
     touchedEntries.add(worksheetPath)
   }
 
-  await pkg.assertNoCaseCollisions()
   return assembleWithJsZip(source, pkg.toPlan(touchedEntries))
 }
 
@@ -1240,7 +1171,9 @@ export async function planCellEditsToXlsx(
       pivotAdditions.flatMap((pivot) => [pivot.sheetName, pivot.sourceSheetName]),
     )
     if (
-      structuralOps.some((sheet) => pivotSheets.has(sheet.sheetName) && sheet.ops.some(isLineMove))
+      structuralOps.some(
+        (sheet) => pivotSheets.has(sheet.sheetName) && sheet.ops.some(ours.isLineMove),
+      )
     ) {
       throw new Error(
         'A new pivot cannot be saved together with row/column changes on its ' +
@@ -1263,7 +1196,9 @@ export async function planCellEditsToXlsx(
   if (tableAdditions.length > 0) {
     const tableSheets = new Set(tableAdditions.map((table) => table.sheetName))
     if (
-      structuralOps.some((sheet) => sheet.ops.some(isLineMove) && tableSheets.has(sheet.sheetName))
+      structuralOps.some(
+        (sheet) => sheet.ops.some(ours.isLineMove) && tableSheets.has(sheet.sheetName),
+      )
     ) {
       throw new Error(
         'A new table cannot be saved together with row/column changes on its ' +
@@ -1296,49 +1231,60 @@ export async function planCellEditsToXlsx(
         'changes — save one of them first.',
     )
   }
-  const pkg = new PackageEditor(
-    source,
-    writesValues({
-      originalOrder: sheetPlan === undefined ? [] : await sheetOrder(source),
+  const request = {
+    edits,
+    structuralOps,
+    sheetPlan,
+    filterStates,
+    hyperlinkEdits,
+    definedNamesState,
+    tableAdditions,
+    pivotAdditions,
+    pivotCacheRefreshPaths,
+    pivotRefreshUpdates,
+    formulaValues,
+    bulkConstantFills,
+    tableEdits,
+    cellImageAdditions,
+    cellImageRemovals,
+    brokenLinks: externalLinkOps?.broken ?? [],
+    tableGrowth,
+  }
+  const given = source
+  source = await ours.requestedSource(given, request)
+  // the renames run first, in beforeSave, and all below names sheets by final names
+  if (sheetPlan !== undefined) sheetPlan = { ...sheetPlan, renames: [] }
+  if (sheetPlan !== undefined) {
+    const sheetStates: readonly (readonly { readonly sheetName: string }[])[] = [
       edits,
       structuralOps,
-      sheetPlan,
       filterStates,
       hyperlinkEdits,
-      definedNamesState,
+      cfStates,
+      dvStates,
+      sheetProtections,
+      visualAdditions,
+      pageSetupStates,
+      noteStates,
       tableAdditions,
       pivotAdditions,
-      pivotCacheRefreshPaths,
-      pivotRefreshUpdates,
+      sparklineAdditions,
       formulaValues,
+      protectedRangeStates,
       bulkConstantFills,
+      tabColorStates,
       tableEdits,
       cellImageAdditions,
       cellImageRemovals,
-      brokenLinks: externalLinkOps?.broken ?? [],
-      tableGrowth,
-    }),
-  )
+    ]
+    assertAddedSheetsKeepRenamedNames(
+      sheetPlan,
+      new Set(sheetStates.flatMap((states) => states.map((state) => state.sheetName))),
+    )
+  }
+  const pkg = new PackageEditor(source)
   const touchedEntries = new Set<string>()
-  // GladOffice: the planner edits the workbook at its usual path; a package whose
-  // officeDocument relationship names another part refuses (Codex review 12)
-  const { workbook: workbookEntry } = await savedParts(pkg)
-  if (workbookEntry !== 'xl/workbook.xml')
-    throw new NonCanonicalPart(workbookEntry, 'a workbook stored away from xl/workbook.xml')
-  // GladOffice: on every sheet, before one is renamed or copied; only one the scan finds is read
-  for (const path of await worksheetPartPaths(pkg)) {
-    if (!(await pkg.has(path)) || !(await pkg.canPatch(path))) continue
-    if (!(await pkg.containsText(path, '"[""'))) continue
-    pkg.write(path, repairLists(await pkg.readText(path)))
-    touchedEntries.add(path)
-  }
-
-  // Phase 1: the renames alone, on the file as it was opened. Everything below (phase 2)
-  // reads final names, names sheets by final names, and never renames again.
-  if (sheetPlan !== undefined && sheetPlan.renames.length > 0) {
-    await applySheetRenames(pkg, sheetPlan, touchedEntries)
-    sheetPlan = { ...sheetPlan, renames: [] }
-  }
+  await ours.beforeSave(pkg, request, touchedEntries)
 
   // Added sheets get their parts up front so cell edits, structural ops, and
   // the cross-sheet scan below all see them. Duplicates are seeded from the
@@ -1375,30 +1321,18 @@ export async function planCellEditsToXlsx(
     )
     if (parts.droppedPrinterSettings) cloneXml = stripPageSetupRelIds(cloneXml)
     cloneXml = renameTablesInWorksheet(cloneXml, parts.tableNames)
-    cloneXml = sparklinesOfCopy(cloneXml, sourceSheetName, addition.name)
+    cloneXml = ours.sparklinesOfCopy(cloneXml, sourceSheetName, addition.name)
     if (parts.relsXml !== null) pkg.add(relsPathFor(addition.path), parts.relsXml)
     pkg.write(addition.path, cloneXml)
   }
-  // GladOffice: a copied sheet's parts are compared with the copy before any edit, not with nothing
-  const copied = sheetPlan?.additions.some((one) => one.sourceSheetName) ? pkg.copy() : undefined
-  if (copied) {
-    const xml = await pkg.readText('xl/workbook.xml')
-    const order = [...parseSheetElements(xml), ...additions].map(({ name }) => name)
-    const plan = { ...sheetPlan!, removals: [], hiddenChanges: [], order }
-    copied.write('xl/workbook.xml', applySheetPlanToWorkbookXml(xml, plan, additions))
-  }
-  const passing = sheetPlan?.passing ?? []
-  const passingPaths = newSheetPaths(await pkg.paths(), passing.length)
-  for (const [index, { name, sourceSheetName: from }] of passing.entries()) {
-    const path = passingPaths[index]!
-    const source = from && (await pkg.readText(await resolveWorksheetPath(pkg, from)))
-    const cells = source && /<sheetData\b[^>]*>[\s\S]*<\/sheetData>/.exec(source)?.[0]
-    pkg.add(
-      path,
-      buildWorksheetPartXml().replace('<sheetData/>', (none) => cells || none),
-    )
-    additionPaths.set(name, path)
-  }
+  const { before, passing } = await ours.afterCopies(
+    pkg,
+    given,
+    source,
+    sheetPlan,
+    additions,
+    additionPaths,
+  )
 
   // Formula caches can be refreshed on a sheet the user did not edit (a
   // cross-sheet dependent), so those worksheets must be loaded too.
@@ -1407,7 +1341,7 @@ export async function planCellEditsToXlsx(
     // a cached-value-only save (no cell edits) still patches its sheets
     ...formulaValues.map((sheet) => sheet.sheetName),
     ...bulkConstantFills.map((fill) => fill.sheetName),
-    ...structuralOps.flatMap(sheetsOf),
+    ...structuralOps.flatMap(ours.sheetsOf),
     ...filterStates.map((state) => state.sheetName),
     ...hyperlinkEdits.map((sheet) => sheet.sheetName),
     ...cfStates.map((state) => state.sheetName),
@@ -1424,14 +1358,7 @@ export async function planCellEditsToXlsx(
       additionPaths.get(sheetName) ?? (await resolveWorksheetPath(pkg, sheetName))
     worksheetPaths.set(sheetName, worksheetPath)
     const worksheetXml = await pkg.readText(worksheetPath)
-    // A chart sheet holds one chart and no cells; the renderer refuses edits there.
-    if (/<(?:\w+:)?chartsheet[\s>/]/.test(worksheetXml)) {
-      throw new SheetEditError(`"${sheetName}" is a chart sheet; its cells cannot be edited.`)
-    }
-    // An Excel 5 dialog sheet has no cells either; it is kept as the part it is.
-    if (/<(?:\w+:)?dialogsheet[\s>/]/.test(worksheetXml)) {
-      throw new SheetEditError(`"${sheetName}" is a dialog sheet; its cells cannot be edited.`)
-    }
+    ours.assertHasCells(worksheetXml, sheetName)
     // Every later anchor lookup would report a bare "no sheetData"; name the
     // part and what was read so an empty or truncated extraction is visible.
     if (!worksheetXml.includes('<sheetData')) {
@@ -1444,9 +1371,7 @@ export async function planCellEditsToXlsx(
     pkg.releaseSourceText(worksheetPath)
   }
 
-  const formats = cfStates.map(
-    (state) => [state.sheetName, keepFileFormats(state, worksheetXmls)] as const,
-  )
+  const formats = ours.formatWriters(cfStates, worksheetXmls)
 
   // Pivot layout expansion: conflict-check and update pivotTableDefinition
   // location refs before any cell edits are applied, so the worksheetXml
@@ -1492,7 +1417,7 @@ export async function planCellEditsToXlsx(
   // the post-operation coordinate space. Qualified references from other
   // sheets, defined names, and chart series shift along with the edited sheet.
   const workbookPath = 'xl/workbook.xml'
-  const sheetParts = await worksheetPartPaths(pkg)
+  const sheetParts = await ours.worksheetPartPaths(pkg)
   // a worksheet the relationships name, wherever and however it is spelled, or a new one
   const addedSheetPaths = new Set(additionPaths.values())
   const isWorksheetPart = (path: string) => sheetParts.has(path) || addedSheetPaths.has(path)
@@ -1503,48 +1428,37 @@ export async function planCellEditsToXlsx(
   const pendingTableColumnSyncs: Array<{
     sheetName: string
     partPath: string
-    insertions: InsertedTableColumn[]
+    insertions: TableColumnInsertion[]
   }> = []
   // Only shifting ops desync a pivot cache's recorded source range; sizing,
   // visibility, and outline ops on the source sheet are safe to save.
   const pivotCacheDefinitionPaths = structuralOps.some(({ ops }) => ops.some(isShiftingOp))
-    ? [...(await partsNamedBy(pkg, 'pivotCacheDefinition'))]
+    ? [...(await ours.partsNamedBy(pkg, 'pivotCacheDefinition'))]
     : []
-  for (const { sheetName, ops } of runsOf(structuralOps)) {
+  for (const { sheetName, ops } of ours.runsOf(structuralOps)) {
     if (ops.length === 0) continue
-    // a pivot reading the sheet directly or one of its tables by name
-    const shifting = ops.some(isShiftingOp)
-    const tables = new Set(
-      [
-        ...(shifting && pivotCacheDefinitionPaths.length > 0
-          ? await tablesOnSheet(pkg, worksheetPaths.get(sheetName))
-          : new Map<string, string>()
-        ).values(),
-      ].map((name) => name.toLowerCase()),
-    )
-    for (const cachePath of shifting ? pivotCacheDefinitionPaths : []) {
-      const cacheXml = await pkg.readText(cachePath)
-      if (
-        pivotCacheReadsFromSheet(cacheXml, sheetName) ||
-        pivotCacheReadsFromTable(cacheXml, tables)
-      ) {
+    for (const cachePath of ops.some(isShiftingOp) ? pivotCacheDefinitionPaths : []) {
+      if (pivotCacheReadsFromSheet(await pkg.readText(cachePath), sheetName)) {
         throw new StructuralShiftError(
           `A pivot table reads its source data from "${sheetName}" — ` +
             'row/column changes there cannot be saved.',
         )
       }
     }
-    const [first] = ops
-    const done = isCellMove(first) ? moveCells(worksheetXmls, sheetName, first) : [sheetName]
-    if (!isCellMove(first)) {
-      worksheetXmls.set(
-        sheetName,
-        applyStructuralOps(worksheetXmls.get(sheetName) ?? '', ops, sheetName, resolveColStyle),
-      )
-    }
+    const { done, lines } = await ours.applyEntry(
+      pkg,
+      worksheetXmls,
+      worksheetPaths.get(sheetName),
+      { sheetName, ops },
+      pivotCacheDefinitionPaths,
+    )
+    worksheetXmls.set(
+      sheetName,
+      applyStructuralOps(worksheetXmls.get(sheetName) ?? '', lines, sheetName, resolveColStyle),
+    )
     const editedPath = worksheetPaths.get(sheetName)
     if (editedPath !== undefined) {
-      const tableInsertions: Array<{ partPath: string; insertions: InsertedTableColumn[] }> = []
+      const tableInsertions: Array<{ partPath: string; insertions: TableColumnInsertion[] }> = []
       await shiftAnchoredSheetParts(
         pkg,
         editedPath,
@@ -1558,9 +1472,9 @@ export async function planCellEditsToXlsx(
       }
     }
     const nameByPath = new Map([...worksheetPaths].map(([name, path]) => [path, name]))
-    formulaParts ??= await partsNamedBy(pkg, ...FORMULA_PARTS)
+    formulaParts ??= await ours.partsNamedBy(pkg, ...ours.FORMULA_PARTS)
     // the edited sheet's own tables, drawings and controls read it unqualified
-    const ownParts = await partsOfSheet(pkg, editedPath)
+    const ownParts = await ours.partsOfSheet(pkg, editedPath)
     for (const path of await pkg.paths()) {
       const isOtherSheet = isWorksheetPart(path) && !done.includes(nameByPath.get(path) ?? '')
       // a worksheet stored under xl/charts/ is still a worksheet; a table's calculated
@@ -1573,7 +1487,7 @@ export async function planCellEditsToXlsx(
       if (trackedName === undefined && !(await pkg.canPatch(path))) {
         // Too large to rewrite: safe to leave alone unless it references the
         // shifted sheet — an unshifted qualified reference would corrupt it.
-        if (await mayReferenceSheet(pkg, path, sheetName)) {
+        if (await ours.mayReferenceSheet(pkg, path, sheetName)) {
           throw new Error(
             `${path} references "${sheetName}" but is too large to rewrite — ` +
               'this structural change cannot be saved.',
@@ -1644,7 +1558,7 @@ export async function planCellEditsToXlsx(
       fillsBySheet.get(sheetName) ?? [],
       editsBySheet.get(sheetName) ?? [],
     )
-    const materialized = cells.clearRewrittenArrayRanges(
+    const materialized = ours.clearRewrittenArrayRanges(
       materializeEditedSharedFormulaGroups(worksheetXml, cellMutations),
       cellMutations,
     )
@@ -1729,29 +1643,28 @@ export async function planCellEditsToXlsx(
       for (const match of tableXml.matchAll(/<tableColumn\b[^>]*?\bname="([^"]*)"/g)) {
         names.add(decodeXmlText(match[1] ?? '').toLowerCase())
       }
-      const { headerRows, startRow, startColumn } = parseTablePart(tableXml)
-      const places = listTableColumns(tableXml).map(({ id }) => id)
-      for (const column of headerRows > 0 ? sync.insertions : []) {
-        const place = places.indexOf(column.id)
-        if (place < 0) continue
-        const address = toA1Address(startRow, startColumn + place)
-        const header = readHeaderCellText(worksheetXml, address, sharedStrings)
-        if (header.kind === 'blank') {
-          worksheetXml = writeHeaderCellText(worksheetXml, address, column.name)
-          continue
-        }
-        if (header.kind !== 'text') continue
-        const unique = uniqueTableColumnName(header.text, names, column.name)
-        // A non-string header (number/boolean) only adopts its text form
-        // when unique as-is — the stored value is never rewritten.
-        if (!header.plain && unique !== header.text) continue
-        if (unique.toLowerCase() !== column.name.toLowerCase()) {
-          names.delete(column.name.toLowerCase())
-          names.add(unique.toLowerCase())
-          tableXml = renameTableColumn(tableXml, column.id, unique)
-        }
-        if (header.plain && unique !== header.text) {
-          worksheetXml = writeHeaderCellText(worksheetXml, address, unique)
+      for (const insertion of ours.insertedHeaders(tableXml, sync.insertions)) {
+        if (insertion.headerRow === null) continue
+        for (const column of insertion.columns) {
+          const address = toA1Address(insertion.headerRow, column.column)
+          const header = readHeaderCellText(worksheetXml, address, sharedStrings)
+          if (header.kind === 'blank') {
+            worksheetXml = writeHeaderCellText(worksheetXml, address, column.name)
+            continue
+          }
+          if (header.kind !== 'text') continue
+          const unique = uniqueTableColumnName(header.text, names, column.name)
+          // A non-string header (number/boolean) only adopts its text form
+          // when unique as-is — the stored value is never rewritten.
+          if (!header.plain && unique !== header.text) continue
+          if (unique.toLowerCase() !== column.name.toLowerCase()) {
+            names.delete(column.name.toLowerCase())
+            names.add(unique.toLowerCase())
+            tableXml = renameTableColumn(tableXml, column.id, unique)
+          }
+          if (header.plain && unique !== header.text) {
+            worksheetXml = writeHeaderCellText(worksheetXml, address, unique)
+          }
         }
       }
       worksheetXmls.set(sync.sheetName, worksheetXml)
@@ -1930,8 +1843,7 @@ export async function planCellEditsToXlsx(
   // final sheet XML.
   // GladOffice: every note follows its cell first (glad/move-notes.ts)
   for (const { sheetName, ops } of structuralOps) {
-    const path = additionPaths.get(sheetName) ?? (await resolveWorksheetPath(pkg, sheetName))
-    await moveSheetNotes(pkg, path, sheetName, ops, touchedEntries)
+    await ours.moveSheetNotes(pkg, worksheetPaths.get(sheetName)!, sheetName, ops, touchedEntries)
   }
   for (const state of noteStates) {
     const worksheetPath =
@@ -1947,7 +1859,7 @@ export async function planCellEditsToXlsx(
     touchedEntries.add(cachePath)
   }
 
-  await applyTableGrowth(
+  await ours.applyTableGrowth(
     pkg,
     tableGrowth,
     async (name) => additionPaths.get(name) ?? (await resolveWorksheetPath(pkg, name)),
@@ -1984,18 +1896,13 @@ export async function planCellEditsToXlsx(
     }
     await applyTableAdditions(pkg, resolvedTables, touchedEntries)
   }
-  const renameColumns = await syncTableHeaders(
+  const renameColumns = await ours.afterCells(
     pkg,
-    source,
-    [...worksheetXmls.keys()].flatMap((sheetName) => {
-      const path = additionPaths.get(sheetName) ?? worksheetPaths.get(sheetName)
-      const edits = editsBySheet.get(sheetName) ?? []
-      const fills = fillsBySheet.get(sheetName) ?? []
-      const moved = structuralOps.some(
-        (entry) => entry.ops.some(isCellMove) && sheetsOf(entry).includes(sheetName),
-      )
-      return path ? [{ path, edits, fills, moved }] : []
-    }),
+    given,
+    structuralOps,
+    worksheetPaths,
+    editsBySheet,
+    fillsBySheet,
     touchedEntries,
   )
 
@@ -2045,7 +1952,7 @@ export async function planCellEditsToXlsx(
       sheetPlan.orderChanged === true)
   const worksheetTouched = [...touchedEntries].some((path) => isWorksheetPart(path))
   if (GLAD) {
-    if (worksheetTouched || sheetSetChanged) await dropCalcChain(pkg, touchedEntries)
+    if (worksheetTouched || sheetSetChanged) await ours.dropCalcChain(pkg, touchedEntries)
   } else if ((worksheetTouched || sheetSetChanged) && (await pkg.has('xl/calcChain.xml'))) {
     pkg.remove('xl/calcChain.xml')
     const contentTypesPath = '[Content_Types].xml'
@@ -2074,7 +1981,7 @@ export async function planCellEditsToXlsx(
   // in its final content, so rename rewrites and removal guards see the
   // saved state.
   if (sheetPlan !== undefined) {
-    for (const path of passingPaths) {
+    for (const path of passing) {
       pkg.remove(path)
       touchedEntries.delete(path)
     }
@@ -2200,28 +2107,13 @@ export async function planCellEditsToXlsx(
     pkg.write(workbookPath, workbookXml)
     touchedEntries.add(workbookPath)
   }
-  if (touchedEntries.size > 0) {
-    const parts = {
-      read: async (path: string) => ((await pkg.has(path)) ? pkg.readText(path) : undefined),
-      write: (path: string, xml: string) => {
-        pkg.write(path, xml)
-        touchedEntries.add(path)
-      },
-      remove: async (path: string) => {
-        if (await pkg.has(path)) pkg.remove(path)
-      },
-    }
-    await dropOldContent(parts, 'xlsx')
-  }
+  await ours.dropOld(pkg, touchedEntries)
 
   if (externalLinkOps !== null) {
     await applyExternalLinkOps(pkg, externalLinkOps, touchedEntries)
   }
 
-  await dropUnnamedPeople(pkg, touchedEntries)
-  await dropDeleted(pkg, copied ?? source, pivotCacheRefreshPaths, structuralOps, touchedEntries)
-  await pkg.assertNoCaseCollisions()
-  return pkg.toPlan(touchedEntries)
+  return ours.afterSave(pkg, before, pivotCacheRefreshPaths, structuralOps, touchedEntries)
 }
 
 /// Assigns non-colliding part paths, sheetId attributes, and relationship
@@ -2231,7 +2123,7 @@ async function allocateAddedSheets(
   names: readonly string[],
   touchedEntries: Set<string>,
 ): Promise<SheetAllocation[]> {
-  if (GLAD) return allocateSheets(pkg, names, touchedEntries)
+  if (GLAD) return ours.allocateSheets(pkg, names, touchedEntries)
   if (names.length === 0) return []
   const workbookXml = await pkg.readText('xl/workbook.xml')
   const relationshipsPath = 'xl/_rels/workbook.xml.rels'
@@ -2299,28 +2191,30 @@ async function applySheetPlanToPackage(
   if (new Set(finalNames).size !== finalNames.length) {
     throw new SheetEditError('Two sheets would end up with the same name — aborted.')
   }
-  assertDistinctSheetNames(finalNames)
+  ours.assertDistinctSheetNames(finalNames)
 
   const removalPaths = new Map<string, string>()
   for (const removal of plan.removals) {
-    removalPaths.set(removal, await sheetPart(pkg, removal, 'any'))
+    removalPaths.set(removal, await ours.resolveWorksheetPath(pkg, removal, 'any'))
   }
   const removedPathSet = new Set(removalPaths.values())
   const packagePaths = await pkg.paths()
   // one lookup for every part a relationship names (stored spelling, exact first)
-  const names = new PartNames(packagePaths)
+  const names = new ours.PartNames(packagePaths)
   // worksheets and charts are the parts relationships of those types name, under any
   // name and letter case; a file name names nothing. The sheets this save adds (their
   // parts are already in place) are worksheets too, so renames and removal guards cover
   // the duplicates.
-  const sheetParts = await worksheetPartPaths(pkg)
+  const sheetParts = await ours.worksheetPartPaths(pkg)
   const survivingWorksheetPaths = [
     ...[...sheetParts].filter((path) => !removedPathSet.has(path)),
     ...additions.map((addition) => addition.path).filter((path) => !sheetParts.has(path)),
   ]
-  const chartPaths = [...(await partsNamedBy(pkg, 'chart'))].filter((path) => !sheetParts.has(path))
+  const chartPaths = [...(await ours.partsNamedBy(pkg, 'chart'))].filter(
+    (path) => !sheetParts.has(path),
+  )
   // pivot caches too are the parts their Office relationship names, under any name
-  const pivotCacheDefinitionPaths = [...(await partsNamedBy(pkg, 'pivotCacheDefinition'))]
+  const pivotCacheDefinitionPaths = [...(await ours.partsNamedBy(pkg, 'pivotCacheDefinition'))]
 
   // Satellite parts owned by the removed sheets — drawings with their images
   // and charts, legacy VML, comments, tables — die with the sheet. The
@@ -2348,7 +2242,7 @@ async function applySheetPlanToPackage(
         const childRelsPath = names.find(relsPathFor(part))
         if (childRelsPath === undefined) continue
         owned.add(childRelsPath)
-        for (const entry of await relationshipsOf(pkg, childRelsPath)) {
+        for (const entry of await ours.relationshipsOf(pkg, childRelsPath)) {
           const target = entry.external ? undefined : names.target(part, entry.target)
           if (target !== undefined) queue.push(target)
         }
@@ -2373,7 +2267,7 @@ async function applySheetPlanToPackage(
     if (!/\.rels$/i.test(relsPath) || dyingRelsParts.has(relsPath)) continue
     const owner = names.find(partPathForRels(relsPath)) ?? partPathForRels(relsPath)
     if (removedPathSet.has(owner)) continue
-    for (const entry of await relationshipsOf(pkg, relsPath)) {
+    for (const entry of await ours.relationshipsOf(pkg, relsPath)) {
       if (entry.external) continue
       const target = names.target(owner, entry.target)
       if (target !== undefined && removedOwnedParts.has(target)) keepQueue.push(target)
@@ -2384,19 +2278,19 @@ async function applySheetPlanToPackage(
     if (!removedOwnedParts.delete(part)) continue
     const childRelsPath = names.find(relsPathFor(part))
     if (childRelsPath !== undefined && removedOwnedParts.delete(childRelsPath)) {
-      for (const entry of await relationshipsOf(pkg, childRelsPath)) {
+      for (const entry of await ours.relationshipsOf(pkg, childRelsPath)) {
         const target = entry.external ? undefined : names.target(part, entry.target)
         if (target !== undefined) keepQueue.push(target)
       }
     }
   }
 
-  workbookXml = await forgetSheets(
+  workbookXml = await ours.forgetSheets(
     pkg,
     [...plan.removals, ...(plan.passing ?? []).map(({ name }) => name)],
     originalNames,
     [...removalPaths.values()],
-    [...survivingWorksheetPaths, ...(await partsNamedBy(pkg, 'table'))],
+    [...survivingWorksheetPaths, ...(await ours.partsNamedBy(pkg, 'table'))],
     workbookXml,
     touchedEntries,
   )
@@ -2407,7 +2301,7 @@ async function applySheetPlanToPackage(
   for (const removal of plan.removals) {
     for (const path of survivingWorksheetPaths) {
       if (!(await pkg.canPatch(path))) {
-        if (await mayReferenceSheet(pkg, path, removal)) {
+        if (await ours.mayReferenceSheet(pkg, path, removal)) {
           throw new SheetEditError(
             `Another sheet's formulas reference "${removal}" — deleting it is not allowed.`,
           )
@@ -2451,12 +2345,15 @@ async function applySheetPlanToPackage(
     // Excel treats table names as case-insensitive, so the scan must too;
     // entries too large to patch fall back to the sidecar's exact-case scan.
     // the sheet's tables by relationship, stored in any capitals
-    for (const [part, name] of await tablesOnSheet(pkg, removalPaths.get(removal))) {
+    for (const [part, name] of await ours.tablesOnSheet(pkg, removalPaths.get(removal))) {
       if (!removedOwnedParts.has(part)) continue
       // a pivot whose cache reads the table by name (worksheetSource@name)
       for (const cachePath of pivotCacheDefinitionPaths) {
         if (
-          pivotCacheReadsFromTable(await pkg.readText(cachePath), new Set([name.toLowerCase()]))
+          ours.pivotCacheReadsFromTable(
+            await pkg.readText(cachePath),
+            new Set([name.toLowerCase()]),
+          )
         ) {
           throw new SheetEditError(
             `A pivot table reads its source data from table "${name}" on "${removal}" — deleting it is not allowed.`,
@@ -2543,7 +2440,7 @@ async function applySheetPlanToPackage(
   const contentTypesPath = '[Content_Types].xml'
   const originalContentTypes = await pkg.readText(contentTypesPath)
   let contentTypesXml = originalContentTypes
-  contentTypesXml = removePartOverrides(
+  contentTypesXml = ours.removePartOverrides(
     contentTypesXml,
     [...removalPaths.values(), ...removedOwnedParts],
     packagePaths,
@@ -2678,7 +2575,7 @@ export function sha256(input: Buffer | string): string {
 /// '\' separators, a leading '/' and empty segments are producer quirks Excel
 /// tolerates (genoffice#196 shipped `/xl/workbook.xml`); folding them keeps
 /// lookups and the saved package on conformant names.
-export function canonicalEntryName(raw: string): string | null {
+function canonicalEntryName(raw: string): string | null {
   if (raw.includes('\0')) return null
   const segments: string[] = []
   for (const segment of raw.split(/[/\\]/)) {
@@ -2728,12 +2625,12 @@ async function shiftAnchoredSheetParts(
   worksheetXml: string,
   ops: readonly StructuralOp[],
   touchedEntries: Set<string>,
-  tableInsertions?: Array<{ partPath: string; insertions: InsertedTableColumn[] }>,
+  tableInsertions?: Array<{ partPath: string; insertions: TableColumnInsertion[] }>,
 ): Promise<void> {
-  const dragged = ops.some(isCellMove)
+  const dragged = ops.some(ours.isCellMove)
   if (!dragged && !ops.some(isShiftingOp)) return
   const tables: ReturnType<typeof parseTablePart>[] = []
-  await movePivots(pkg, worksheetPath, ops, touchedEntries)
+  await ours.movePivots(pkg, worksheetPath, ops, touchedEntries)
   const parts: Array<{ relId: string; kind: 'drawing' | 'table' | 'vml' }> = []
   const drawingRelId = /<drawing\b[^>]*\br:id="([^"]+)"/.exec(worksheetXml)?.[1]
   if (drawingRelId !== undefined) parts.push({ relId: drawingRelId, kind: 'drawing' })
@@ -2754,7 +2651,7 @@ async function shiftAnchoredSheetParts(
         'rows/columns cannot shift here.',
     )
   }
-  const relationships = await relationshipsOf(pkg, relsPath)
+  const relationships = await ours.relationshipsOf(pkg, relsPath)
   for (const { relId, kind } of parts) {
     // read as XML: attributes in any order (openpyxl puts Target before Id), either quote
     const target = relationships.find((rel) => rel.id === relId)?.target
@@ -2771,7 +2668,7 @@ async function shiftAnchoredSheetParts(
       )
     }
     const xml = await pkg.readText(partPath)
-    const insertions: InsertedTableColumn[] = []
+    const insertions: TableColumnInsertion[] = []
     const shifted =
       kind === 'drawing'
         ? shiftDrawingAnchors(xml, ops)
@@ -2799,7 +2696,7 @@ function findSheetElement(workbookXml: string, sheetName: string): SheetElement 
   return parseSheetElements(workbookXml).find((element) => element.name === sheetName)
 }
 
-export function isMissingPartError(error: unknown): boolean {
+function isMissingPartError(error: unknown): boolean {
   return error instanceof Error && /was not found\.|Workbook is missing /.test(error.message)
 }
 
@@ -2847,7 +2744,7 @@ async function applyRoutedFilterState(
       throw new FilterEditError('A table of this sheet cannot be read, so no filter is saved.')
     pkg.write(
       worksheetPath,
-      besideCustomViews(worksheetXml, (xml) => applyFilterState(xml, state)),
+      ours.besideCustomViews(worksheetXml, (xml) => applyFilterState(xml, state)),
     )
     touchedEntries.add(worksheetPath)
     return
@@ -2886,7 +2783,7 @@ async function resolveWorksheetPath(
   reader: Pick<EntrySource, 'readText' | 'paths'>,
   sheetName: string,
 ): Promise<string> {
-  if (GLAD) return sheetPart(reader, sheetName)
+  if (GLAD) return ours.resolveWorksheetPath(reader, sheetName)
   const workbookXml = await reader.readText('xl/workbook.xml')
   const relationshipId = findSheetElement(workbookXml, sheetName)?.relationshipId
   if (relationshipId === undefined)
@@ -2906,7 +2803,7 @@ async function resolveWorksheetPath(
 }
 
 function replaceSheetName(workbookXml: string, before: string, after: string): string {
-  if (GLAD) return sheetList.renameSheetElement(workbookXml, before, after)
+  if (GLAD) return ours.renameSheetElement(workbookXml, before, after)
   const element = findSheetElement(workbookXml, before)
   if (!element) throw new Error(`Sheet "${before}" was not found.`)
   const renamedXml = element.xml.replace(
@@ -2961,7 +2858,7 @@ type HeaderCellText =
 
 /// Display text of a table header cell. 'opaque' (formula or error cells)
 /// means the text cannot be derived safely — leave both sides alone.
-export function readHeaderCellText(
+function readHeaderCellText(
   worksheetXml: string,
   address: string,
   sharedStrings: readonly string[],
@@ -2996,7 +2893,7 @@ export function readHeaderCellText(
 
 /// Rewrites a cell to hold plain text, keeping its style index (table header
 /// formatting) intact.
-export function writeHeaderCellText(worksheetXml: string, address: string, text: string): string {
+function writeHeaderCellText(worksheetXml: string, address: string, text: string): string {
   const pattern = new RegExp(`<c\\b([^>]*)\\br="${address}"([^>]*?)(?:/>|>[\\s\\S]*?</c>)`)
   const match = pattern.exec(worksheetXml)
   const body = `<is><t xml:space="preserve">${escapeCellText(text)}</t></is>`
@@ -3041,7 +2938,7 @@ export function writeHeaderCellText(worksheetXml: string, address: string, text:
 
 /// Excel-style de-duplication: a clashing header gets a numeric suffix. The
 /// column's own generated name never counts as a clash.
-export function uniqueTableColumnName(text: string, taken: Set<string>, ownName: string): string {
+function uniqueTableColumnName(text: string, taken: Set<string>, ownName: string): string {
   const isFree = (candidate: string): boolean =>
     candidate.toLowerCase() === ownName.toLowerCase() || !taken.has(candidate.toLowerCase())
   if (isFree(text)) return text
@@ -3051,7 +2948,7 @@ export function uniqueTableColumnName(text: string, taken: Set<string>, ownName:
   }
 }
 
-export function renameTableColumn(tableXml: string, id: number, name: string): string {
+function renameTableColumn(tableXml: string, id: number, name: string): string {
   return tableXml.replace(
     new RegExp(`(<tableColumn\\b[^>]*?\\bid="${id}"[^>]*?\\bname=")[^"]*(")`),
     (_m, prefix: string, suffix: string) => `${prefix}${escapeXmlAttribute(name)}${suffix}`,
@@ -3097,7 +2994,7 @@ function patchCellKeepingStyle(
   styleOverride?: number,
   rich?: readonly WorkbookRichRun[],
 ): string {
-  if (GLAD) return cells.patchCellKeepingStyle(worksheetXml, address, cell, styleOverride, rich)
+  if (GLAD) return ours.patchCellKeepingStyle(worksheetXml, address, cell, styleOverride, rich)
   const cellPattern = new RegExp(`<c\\b([^>]*)\\br="${address}"([^>]*?)(?:/>|>[\\s\\S]*?</c>)`)
   const existing = cellPattern.exec(worksheetXml)
   const styleIndex =
@@ -3131,7 +3028,7 @@ function patchFormulaCachedValue(
   address: string,
   value: FormulaCachedValue,
 ): string {
-  if (GLAD) return cells.patchFormulaCachedValue(worksheetXml, address, value)
+  if (GLAD) return ours.patchFormulaCachedValue(worksheetXml, address, value)
   // A self-closing <c/> has no formula to keep; it must match itself rather
   // than run on into the next cell.
   const cellPattern = new RegExp(`<c\\b([^>]*?)\\br="${address}"([^>]*?)(?:/>|>([\\s\\S]*?)</c>)`)
@@ -3339,7 +3236,7 @@ function groupFormulaValuesByCell(
 /// in ascending order, as Excel and this gateway write them. With
 /// insertMissing, transforms for absent rows/cells run against '' and any
 /// non-empty result is inserted in document order.
-export function transformWorksheetCells<T>(
+function transformWorksheetCells<T>(
   worksheetXml: string,
   cellItems: SheetCellItems<T>,
   applyItem: CellItemApply<T>,
@@ -3509,7 +3406,7 @@ function transformRowCells<T>(
   return `${openTag}${parts.join('')}</row>`
 }
 
-export function insertMissingCell(worksheetXml: string, address: string, cellXml: string): string {
+function insertMissingCell(worksheetXml: string, address: string, cellXml: string): string {
   const rowNumber = Number(/[1-9][0-9]*$/.exec(address)?.[0])
   if (!Number.isFinite(rowNumber)) throw new Error(`Invalid cell address: ${address}`)
   const targetColumn = parseA1Column(address)
@@ -3650,7 +3547,7 @@ function scanExplicitCellBounds(xml: string): { row: number; column: number } {
 /// viewport. Some minimal workbooks start at A1:A1; after inserting cells the
 /// dimension must grow too, or a successful save appears to lose every cell
 /// outside A1 when the workbook is reopened.
-export function expandWorksheetDimensionToCells(worksheetXml: string): string {
+function expandWorksheetDimensionToCells(worksheetXml: string): string {
   let maximumRow = 1
   let maximumColumn = 0
   const include = (reference: string): void => {
@@ -3676,10 +3573,10 @@ export function expandWorksheetDimensionToCells(worksheetXml: string): string {
   if (dimension) {
     return worksheetXml.replace(/(<dimension\b[^>]*\bref=")[^"]+("[^>]*\/?>)/, `$1${reference}$2`)
   }
-  return placeSheetChild(worksheetXml, 'dimension', `<dimension ref="${reference}"/>`)
+  return ours.placeSheetChild(worksheetXml, 'dimension', `<dimension ref="${reference}"/>`)
 }
 
-export function serializeStyledCell(
+function serializeStyledCell(
   address: string,
   cell: CellState,
   styleIndex: string | undefined,
@@ -3738,7 +3635,7 @@ function serializeRunProperties(run: WorkbookRichRun): string {
 }
 
 function ensureFullCalcOnLoad(workbookXml: string): string {
-  if (GLAD) return fullCalc.ensureFullCalcOnLoad(workbookXml)
+  if (GLAD) return ours.ensureFullCalcOnLoad(workbookXml)
   if (/<calcPr\b[^>]*\bfullCalcOnLoad="1"/.test(workbookXml)) return workbookXml
   if (/<calcPr\b/.test(workbookXml)) {
     return workbookXml.replace(
@@ -3788,7 +3685,9 @@ function existingArrayRef(cellXml: string): string | undefined {
 }
 
 function formulaXml(address: string, formula: string, arrayRef?: string): string {
-  const text = escapeXmlText(withFutureFunctionMarkers(withStoredRows(joinLongTexts(formula))))
+  const text = escapeXmlText(
+    withFutureFunctionMarkers(ours.withStoredRows(ours.joinLongTexts(formula))),
+  )
   // An existing array extent wins over the spill heuristic, which can only
   // guess the master's own address.
   const ref = arrayRef ?? (spillsDynamicArray(formula) ? address : undefined)
@@ -3835,7 +3734,7 @@ function parseCell(worksheetXml: string, address: string): CellState {
   return { value: numericValue }
 }
 
-export function parseWorksheetCells(
+function parseWorksheetCells(
   worksheetXml: string,
   sharedStrings: readonly string[],
 ): Readonly<Record<string, CellState>> {
@@ -3880,14 +3779,14 @@ export function parseWorksheetCells(
   return cells
 }
 
-export async function readSharedStrings(source: EntrySource): Promise<readonly string[]> {
+async function readSharedStrings(source: EntrySource): Promise<readonly string[]> {
   if (!(await source.has('xl/sharedStrings.xml'))) return []
   const xml = await source.readText('xl/sharedStrings.xml')
   return parseSharedStringsXml(xml)
 }
 
 export function parseSharedStringsXml(xml: string): string[] {
-  if (GLAD) return sharedStringTexts(xml, decodeCellText)
+  if (GLAD) return ours.sharedStringTexts(xml, decodeCellText)
   return [...xml.matchAll(/<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g)].map((itemMatch) =>
     [...(itemMatch[1] ?? '').matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)]
       .map((textMatch) => decodeCellText(textMatch[1] ?? ''))
@@ -3932,6 +3831,22 @@ function escapeXmlAttribute(input: string): string {
 }
 
 function readXmlAttribute(attributes: string, name: string): string | undefined {
-  if (GLAD) return sheetList.readAttribute(attributes, name)
+  if (GLAD) return ours.readAttribute(attributes, name)
   return new RegExp(`(?:^|\\s)${escapeRegExp(name)}="([^"]*)"`).exec(attributes)?.[1]
+}
+
+/** For our own modules beside this one */
+export {
+  canonicalEntryName,
+  isMissingPartError,
+  readHeaderCellText,
+  writeHeaderCellText,
+  uniqueTableColumnName,
+  renameTableColumn,
+  transformWorksheetCells,
+  insertMissingCell,
+  expandWorksheetDimensionToCells,
+  serializeStyledCell,
+  parseWorksheetCells,
+  readSharedStrings,
 }
