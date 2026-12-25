@@ -199,7 +199,7 @@ export function cellWriter(
   return {
     /** the table written as `xml` with the controls that were around its rows and cells */
     around: (table: PmNode, model: TableModel, xml: string): string => {
-      const opened = (table.content ?? []).map((row) => row.content!.map(openedAs))
+      const opened = (table.content ?? []).map((row) => (row.content ?? []).map(openedAs))
       const block = opened.flat().find(Boolean)?.block
       if (!block?.originalXml?.includes('<w:sdt')) return xml
       if (!around.has(block)) around.set(block, controlsAround(bareXml(block)))

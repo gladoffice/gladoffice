@@ -59,22 +59,26 @@ interface Around {
   to: number
 }
 
-/** the controls around the rows of a table and, per row, around its cells */
-export const controlsAround = (table: string) => ({
-  rows: controlsOver(table, 'tr'),
-  cells: xmlSegments(table, 'w:tr', 0, table.length).map(({ start, end }) =>
-    controlsOver(table.slice(start, end), 'tc'),
-  ),
-})
+/** the controls around the rows of a block's table and, per row, around its cells; one around the
+ *  table itself, whose ends may stand in other blocks, is the block's */
+export function controlsAround(block: string) {
+  const table = /<w:tbl[\s>][^]*<\/w:tbl>/.exec(block)?.[0] ?? ''
+  return {
+    rows: controlsOver(table, 'tr'),
+    cells: xmlSegments(table, 'w:tr', 0, table.length).map(({ start, end }) =>
+      controlsOver(table.slice(start, end), 'tc'),
+    ),
+  }
+}
 
 /** an outer one before those in it */
 function controlsOver(parent: string, tag: 'tr' | 'tc'): Around[] {
   const found: Around[] = []
   const open: Around[] = []
   let [count, depth] = [0, 0]
-  // properties hold no row and no cell, so each opening goes to its own content
+  // an opening goes to its own content, which may be missing
   const tags = new RegExp(
-    `<w:sdt(?=[\\s>])[^]*?<w:sdtContent>|</w:sdt>|<(/?)w:${tag}(?=[\\s>])`,
+    `<w:sdt(?=[\\s>])(?:(?!<w:sdtContent|</w:sdt>)[^])*(?:<w:sdtContent\\s*/?>)?|</w:sdt>|<(/?)w:${tag}(?=[\\s>])`,
     'g',
   )
   for (const [xml, close] of parent.matchAll(tags)) {

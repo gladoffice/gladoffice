@@ -2,7 +2,13 @@
 // What the cells of a table hold stays in the file when their row or table is written again
 // (docs-source-roundtrip.md, Writer hygiene).
 import type { Command } from '@tiptap/pm/state'
-import { deleteColumn, deleteRow, CellSelection, deleteCellSelection } from '@tiptap/pm/tables'
+import {
+  addRowBefore,
+  deleteColumn,
+  deleteRow,
+  CellSelection,
+  deleteCellSelection,
+} from '@tiptap/pm/tables'
 import { mergeCells } from '@gladoffice/docs-core/editor/merged-cells'
 import {
   deleteCells,
@@ -14,7 +20,7 @@ import { insertTableAt } from '../src/renderer/insert-actions'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
 import { NodeSelection } from '@tiptap/pm/state'
-import { expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { buildDocx, TINY_PNG_BASE64 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import {
   box,
@@ -291,6 +297,60 @@ it('the controls around rows and around cells stay when the table is written aga
   expect(await after('Three', splitTableAtSelection())).toMatch(
     /^Head Top \/1\(2\(One 3\(Two \)\/\)\).*4\(Three Four \/\)Foot Low \/$/s,
   )
+})
+
+describe('a table whose rows are written again', () => {
+  const again = async (bodyXml: string, act: Command = addRowBefore) => {
+    const file = await edit(await buildDocx({ bodyXml: bodyXml + p(run('End')) }))
+    caret(file, 'Here')
+    act(file.editor.state, file.editor.view.dispatch)
+    return (await file.save()).xml.replace(/.*<w:body>/s, '')
+  }
+  const twice = async (bodyXml: string) => {
+    const first = await again(bodyXml)
+    return [first, await again(first.replace(/<w:p[^>]*><w:r><w:t>End.*/s, ''))]
+  }
+  const count = (xml: string, tag: string) => xml.split(tag).length - 1
+
+  it('saves with a row of only merged-down cells', async () => {
+    const down = (merge: string, text = '') =>
+      `<w:tc><w:tcPr><w:vMerge${merge}/></w:tcPr>${p(text && run(text))}</w:tc>`
+    const start = ' w:val="restart"'
+    const body = rows(
+      ROW(CELL('Here'), CELL('Top')) +
+        ROW(down(start, 'A'), down(start, 'B')) +
+        ROW(down(''), down('')),
+    )
+    for (const act of [addRowBefore, insertRowsOrColumns(1, 'right', 900), deleteRow])
+      expect(await again(body, act)).toContain('<w:vMerge/>')
+  })
+
+  it('has the control around the whole table once, after every session', async () => {
+    const own = CONTROL(2, ROW(CELL('Here'), CELL('Two')))
+    for (const [xml, n] of [
+      [control(rows(ROW(CELL('Here'), CELL('Two')))), 1],
+      [control(rows(own + ROW(CELL('Three'), CELL('Four')))), 2],
+      [control(p(run('Before')) + rows(own)), 2],
+      [control(rows(own) + p(run('After'))), 2],
+      [control(rows(own)) + rows(ROW(CELL('Next'))), 2],
+    ] as const)
+      for (const saved of await twice(xml)) {
+        expect([count(saved, '<w:sdt>'), count(saved, '</w:sdt>')], xml).toEqual([n, n])
+        expect(count(saved, '<w:id w:val="5"/>')).toBe(1)
+      }
+  })
+
+  it('takes a control without content for none of its rows', async () => {
+    const empty = (content: string) =>
+      `<w:sdt><w:sdtPr><w:id w:val="8"/></w:sdtPr>${content}</w:sdt>`
+    for (const content of ['<w:sdtContent/>', '<w:sdtContent></w:sdtContent>', '']) {
+      const xml = await again(
+        rows(empty(content) + CONTROL(2, ROW(CELL('Here'))) + ROW(CELL('Low'))),
+      )
+      expect(xml).toMatch(/w:val="2".*Here.*<\/w:tr><\/w:sdtContent><\/w:sdt>.*Low/s)
+      expect([count(xml, 'Here'), count(xml, '<w:sdt>'), count(xml, '</w:sdt>')]).toEqual([1, 1, 1])
+    }
+  })
 })
 
 it('a text box deleted from a merged cell is the one that goes', async () => {
