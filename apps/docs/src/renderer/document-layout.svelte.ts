@@ -265,14 +265,14 @@ export function createDocumentLayout(
       >()
       return (fn: NoteInfo | undefined, no: number, sec: SectionSettings, kind: NoteKind) => {
         const contentW = twipsToPx(sec.pageWidth - sec.marginLeft - sec.marginRight)
-        const key = `${kind}|${fn?.id ?? ''}|${no}|${Math.round(contentW)}|${fn?.styleId ?? ''}|${fn?.text ?? ''}`
+        const text = fn ? shownNoteText(fn) : ''
+        const key = `${kind}|${fn?.id ?? ''}|${no}|${Math.round(contentW)}|${fn?.styleId ?? ''}|${text}`
         let v = cache.get(key)
         if (!v) {
           const style = noteStyleOf(fn)
           const spaceBeforePx = twipsToPx(style.spaceBeforeTwips ?? 0)
           const spaceAfterPx = twipsToPx(style.spaceAfterTwips ?? 0)
-          const eaFactor =
-            st.doc && fn?.text && textHasCjk(fn.text) ? docLineFactor(st.doc.parsed, true) : 0
+          const eaFactor = st.doc && textHasCjk(text) ? docLineFactor(st.doc.parsed, true) : 0
           const lineHeightPx = noteLineHeightPx(sec.docGrid, style, eaFactor)
           const fontSizePt = style.sizeHalfPoints ? style.sizeHalfPoints / 2 : 10
           const fontFamily = style.fontFamily ? cssFontFamily(style.fontFamily) : undefined
@@ -286,7 +286,7 @@ export function createDocumentLayout(
             measureNoteHeightDom(
               {
                 no,
-                text: fn?.text ?? '',
+                text,
                 spaceBeforePx,
                 spaceAfterPx,
                 ...indent,
@@ -299,14 +299,7 @@ export function createDocumentLayout(
               fontSizePt,
               fontFamily,
             ) ??
-            estimateFootnoteHeight(
-              fn?.text ?? '',
-              contentW,
-              sec.docGrid,
-              undefined,
-              style,
-              fn?.richParas,
-            )
+            estimateFootnoteHeight(text, contentW, sec.docGrid, undefined, style, fn?.richParas)
           v = {
             height,
             lineHeightPx,
