@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 /** The streamed-workbook gates, table overlap and pivot-edit targets the planner and the executor check (plan-operations.ts). */
 import {
+  columnIndex,
   parseRange,
   type RangeBounds,
   parseAddress,
@@ -17,6 +18,7 @@ import {
   pivotSheetFailure,
   pivotSourceFailure,
   sheetPartFailure,
+  tableLinesFailure,
   tableOverlapping,
   wholeGridFailure,
 } from '../sheet-gates'
@@ -178,6 +180,14 @@ export function lazyGateFailure(
         }
       }
     }
+    if (operation.op === 'delete_rows')
+      return tableLinesFailure(state, sheetId, [
+        { axis: 'row', at: operation.row - 1, count: operation.count },
+      ])
+    if (operation.op === 'delete_cols')
+      return tableLinesFailure(state, sheetId, [
+        { axis: 'column', at: columnIndex(operation.column), count: operation.count },
+      ])
     return null
   }
   if (FILTER_GATED_OPS.has(operation.op)) {

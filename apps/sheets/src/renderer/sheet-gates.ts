@@ -85,6 +85,57 @@ export function pivotSheetFailure(state: LazyWorkbookState, sheetId: string): Ga
   return null
 }
 
+/** Rows or columns that lie together, the first counted from 0. */
+interface Lines {
+  readonly axis: 'row' | 'column'
+  readonly at: number
+  readonly count: number
+}
+
+/** Deleting these lines would leave a table of the file without its header row, its data or its
+ *  columns, which the save refuses. One made in this session is dissolved instead. */
+export function tableLinesFailure(
+  state: LazyWorkbookState,
+  sheetId: string,
+  lines: readonly Lines[],
+): GateFailure | null {
+  const deleted = (axis: Lines['axis'], first: number, last: number) =>
+    lines
+      .filter((line) => line.axis === axis)
+      .map(({ at, count }) => Math.min(last, at + count - 1) - Math.max(first, at) + 1)
+      .reduce((sum, overlap) => sum + Math.max(0, overlap), 0)
+  for (const { name, area, headers, totals, isNew } of tablesOn(state, sheetId)) {
+    if (isNew || !area) continue
+    const { startRow, endRow, startColumn, endColumn } = area
+    const [first, last] = [startRow + headers, endRow - totals]
+    if (
+      deleted('row', startRow, first - 1) > 0 ||
+      (first <= last && deleted('row', first, last) === last - first + 1) ||
+      deleted('column', startColumn, endColumn) === endColumn - startColumn + 1
+    )
+      return {
+        reason:
+          `Table "${name}" would lose its header row, all its rows of data or all its columns, ` +
+          'which cannot be saved. Leave these, or clear the cells instead.',
+        messageKey: 'appTableNeedsRows',
+      }
+  }
+  return null
+}
+
+/** Why the grid's command `id` over rows, columns or a merge may not run; `deleted` are its lines. */
+export const structuralFailure = (
+  state: LazyWorkbookState,
+  sheetId: string,
+  id: string,
+  deleted: readonly Lines[],
+): GateFailure | null =>
+  pivotSheetFailure(state, sheetId) ??
+  // The save refuses shifts on a sheet a file's PivotTable reads its data from, and a new one's
+  // area does not move with them.
+  (id.includes('merge') ? null : pivotSourceFailure(state, sheetId)) ??
+  tableLinesFailure(state, sheetId, deleted)
+
 /** What lazyGateFailure says of a subtotal. */
 export const subtotalFailure = (state: LazyWorkbookState, sheetId: string): GateFailure | null =>
   (state.editJournal.sheets.added.has(sheetId)

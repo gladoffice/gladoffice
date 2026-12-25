@@ -18,11 +18,10 @@ import {
   lazySheetMeta,
   type UniverRuntime,
   type LazyWorkbookState,
-  pivotSourceSheetName,
 } from '../univer-state'
 import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
-import { filterAreaFor, holdTableFilter, tableOverlapping } from '../sheet-gates'
+import { filterAreaFor, holdTableFilter, structuralFailure, tableOverlapping } from '../sheet-gates'
 import {
   bringForCommand,
   copyFilters,
@@ -123,7 +122,13 @@ import {
 import { afterFullLoad } from '../after-full-load'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { holdsArrayResults } from '../held-formulas'
-import { laysTableOnTable, onlyFollows, partsTableFromHeader, TABLE_ON_TABLE } from '../line-moves'
+import {
+  deletedLines,
+  laysTableOnTable,
+  onlyFollows,
+  partsTableFromHeader,
+  TABLE_ON_TABLE,
+} from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapProtectedRanges } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
@@ -756,22 +761,11 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       const subUnitId =
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
-      const sheet = state.file.sheets.find((candidate) => candidate.id === subUnitId)
-      if (subUnitId !== undefined && pivotAreas(state, subUnitId).length > 0) {
-        event.cancel = true
-        setMessage(t('appPivotSheetNoStructural'))
-        return
-      }
-      // The save refuses shifts on a sheet a file's PivotTable reads its data from, and a new
-      // one's area does not move with them.
-      if (
-        sheet &&
-        /^sheet\.command\.(insert|remove)-(row|col)/.test(event.id) &&
-        pivotSourceSheetName(state, sheet.id) !== null
-      ) {
-        event.cancel = true
-        setMessage(t('appPivotSourceNoStructural'))
-      }
+      if (subUnitId === undefined) return
+      const refusal = structuralFailure(state, subUnitId, event.id, deletedLines(runtime, event))
+      if (!refusal) return
+      event.cancel = true
+      setMessage(t(refusal.messageKey!))
       return
     }
     if (changesPivotCells(runtime, state, event)) {

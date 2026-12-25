@@ -3233,6 +3233,13 @@ saves its drawing and undoes`;
   `has the header of a new column where it stands after all operations`;
   (E2E, `sheets-notes.nightly.spec.ts`)
   `Sheets a moved block takes its conditional format, link and note along in the saved file`.
+- **Tables and their lines (2026-12-25).** Deleting rows or columns so that a table of the file
+  would lose its header row, all its rows of data or all its columns is refused at once, with a
+  message, for a person and the assistant alike: no save can write it, and before, only the save
+  said so. Rows a filter hides are not deleted and count as left. A table made in the same session
+  goes instead and leaves its cells. Acceptance (`table-lines.test.ts`):
+  `a deletion the save cannot write is refused at once: a file's table` (its header row, all its
+  rows of data, all of it, all its columns; the assistant is told so, and other lines go).
 - **Several ranges with the mouse (2026-12-25).** A click or drag with Ctrl adds a range to the
   selection, on cells and on headers, and an argument to the formula being typed; so does one
   with Cmd, as on a Mac Ctrl+click opens the context menu
