@@ -164,6 +164,19 @@ it('Link to Previous off where nothing is written yet leaves the other part empt
   expect(await headers(opened)).toEqual(['', 'After'])
 })
 
+it.each(['header', 'footer'] as const)(
+  'a %s typed in the first part stays out of the second one, unlinked while both were empty',
+  async (kind) => {
+    const opened = await fixture()
+    insertBreak(opened, 'Beta')
+    await link(opened, 1, false, kind)
+    const { controller: c } = opened
+    expect(c.commitHfAt(0, kind, 'default', { text: 'Only part one' })).toBe(true)
+    flushSync()
+    expect(await headers(opened, kind)).toEqual(['Only part one', ''])
+  },
+)
+
 it('Link to Previous on again takes the header of the part before, in one Undo step', async () => {
   const opened = await fixture(SIX)
   insertBreak(opened, 'This title page')

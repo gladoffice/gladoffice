@@ -377,7 +377,8 @@ export function withHfLink(
     else if (si === 1) edits[previous] = { text: '' }
     else links[previous] = true
   }
-  if (!own) {
+  // the empty strip of a file's one section is in no part yet
+  if (!own?.value) {
     edits[key] = copy
     delete links[key]
   }
