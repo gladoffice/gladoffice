@@ -188,8 +188,10 @@ goes into the box at once and into the document in the same order, once the font
 box does not go back to the document's text before that, also when it is left and entered again.
 Undo, Redo, Duplicate, Merge and every key outside the box wait, as they would act on a text
 that is not in the document yet. When the font cannot be had, only the letters that no font at
-hand can draw are taken out; every other letter typed goes into the document (2026-12-25). The
-message comes with that, and the box shows the text the document has again: never without a word.
+hand can draw are taken out; every other letter typed goes into the document, and the message names
+those left out (2026-12-25). What was to take the place of text is refused whole, with the message
+that the edit was not applied, so that the text is not lost for a part of the new one. Either way
+the box shows the text the document has again.
 A box always shows its run's text, with what was typed in it while that waits; this holds
 for a box that first appears or scrolls back into view meanwhile too, so the next letter never
 replaces the line. Tests (`apps/pdf/tests/app/typing-while-font-loads.test.ts`): `every letter
@@ -200,7 +202,8 @@ typed in by turns …`, `letters typed in the middle keep the caret, and Undo wa
 word composed while a font loads …`, `a word an input method composes while the font arrives goes
 on`, `another document opened while a font loads has its own text only`, `a font that cannot be
 had: the message says so as the box goes back to the text of the document`, `a font that cannot be
-had takes out only the letters that need it`, `letters the line already has stay when a font
+had takes out only the letters that need it`, `a font that cannot be had: what would take the place
+of text is not put in, and the text stays`, `letters the line already has stay when a font
 cannot be had`, `a box left before the font fails …`; `letters typed while a fallback font loads
 are all saved` (`e2e/web/pdf-cjk.spec.ts`).
 

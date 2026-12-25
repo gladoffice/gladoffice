@@ -118,6 +118,7 @@ function enter(
   inputType: string,
   data = '',
   at = readOverlayText(box).length,
+  to = at,
 ): void {
   const deletes = inputType === 'deleteContentBackward';
   if (
@@ -128,7 +129,7 @@ function enter(
   const init = { bubbles: true, cancelable: true, inputType, data };
   if (!box.dispatchEvent(new InputEvent('beforeinput', init))) return;
   const text = readOverlayText(box);
-  box.textContent = text.slice(0, deletes ? at - 1 : at) + data + text.slice(at);
+  box.textContent = text.slice(0, deletes ? at - 1 : at) + data + text.slice(to);
   getSelection()!.collapse(box.firstChild, at + (deletes ? -1 : data.length));
   box.dispatchEvent(new InputEvent('input', { ...init, cancelable: false }));
   flushSync();
@@ -140,6 +141,8 @@ function compose(box: HTMLElement, text: string) {
   box.textContent = text;
   fireEvent.input(box, { isComposing: true });
 }
+
+const errorText = () => document.querySelector('[data-testid="error-dialog"]')?.textContent;
 
 async function savedText(): Promise<string> {
   const doc = await PdfDocument.open((await currentDocumentBytes())!);
@@ -277,9 +280,8 @@ it('a font that cannot be had: the message says so as the box goes back to the t
   const box = focus(0);
   type(box, 'aśni');
   expect(await answer(null)).toBe(false);
-  expect(document.querySelector('[data-testid="error-dialog"]')?.textContent).toContain(
-    'The edit was not applied',
-  );
+  expect(errorText()).toContain('so they were left out: ś');
+  expect(errorText()).not.toContain('not applied');
   expect([line(0).text, readOverlayText(box)]).toEqual([`${before}ani`, `${before}ani`]);
   flushSync(() => uiStore.getState().clearError());
   expect(document.activeElement).toBe(box);
@@ -296,10 +298,20 @@ it('a font that cannot be had takes out only the letters that need it', async ()
   const box = focus(0);
   type(box, 'aśnieg i Łuk');
   await answer(null);
-  expect(uiStore.getState().errorDialog).not.toBeNull();
+  expect(errorText()).toContain('so they were left out: ś Ł');
   const kept = `${before}anieg i uk`;
   expect([line(0).text, readOverlayText(box)]).toEqual([kept, kept]);
   expect(await savedText()).toContain('anieg i uk');
+});
+
+it('a font that cannot be had: what would take the place of text is not put in, and the text stays', async () => {
+  const before = line(0).text;
+  const box = focus(0);
+  enter(box, 'insertText', 'śnieg, 2024', 1, 3);
+  type(box, 'x');
+  await answer(null);
+  expect(errorText()).toContain('The edit was not applied');
+  expect([line(0).text, readOverlayText(box)]).toEqual([before, before]);
 });
 
 it('letters the line already has stay when a font cannot be had', async () => {

@@ -46,14 +46,15 @@ let pendingTextEdits: Promise<boolean> | null = null;
  * Keep PDF mutations synchronous, but wait for a missing font before touching any objects:
  * subsets of `family` (the run's GladOffice or device face) and of the fallbacks for `text`.
  * `supportedText` is what the run's own font already draws. An edit that waits gives a promise
- * of whether it was made. Without the font, `editWithout` gets the letters of `text` that lack one.
+ * of whether it was made. Without the font, `editWithout` gets the letters of `text` that lack one
+ * and may make the edit without them: true when it did.
  */
 export function withTextFonts(
   text: string,
   edit: () => void,
   supportedText = '',
   family = '',
-  editWithout?: (lacking: string[]) => void,
+  editWithout?: (lacking: string[]) => boolean,
 ): Promise<boolean> | void {
   const doc = editorStore.document;
   if (!doc) return;
@@ -91,13 +92,17 @@ export function withTextFonts(
     return true;
   })().catch((error: unknown) => {
     if (editorStore.document !== doc) return false;
-    if (error instanceof FallbackFontError)
-      editWithout?.(
-        [...error.characters].filter(
-          (ch) => ch.codePointAt(0)! >= 128 && !supportedText.includes(ch),
-        ),
-      );
-    ui.showError(t('dialogs.error.title'), errorMessage(error));
+    const lacking =
+      error instanceof FallbackFontError
+        ? [...new Set(error.characters)].filter(
+            (ch) => ch.codePointAt(0)! >= 128 && !supportedText.includes(ch),
+          )
+        : [];
+    const message =
+      lacking.length && editWithout?.(lacking)
+        ? t('dialogs.error.fontLettersLeftOut', { characters: lacking.join(' ') })
+        : errorMessage(error);
+    ui.showError(t('dialogs.error.title'), message);
     return false;
   });
   const tracked = work.finally(() => {

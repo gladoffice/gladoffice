@@ -218,6 +218,8 @@ export const en = {
     'A font this text needs could not be loaded. The edit was not applied. Connect to the internet and try again.',
   'dialogs.error.fontCoverage':
     'The font does not cover all of these characters. The edit was not applied.',
+  'dialogs.error.fontLettersLeftOut':
+    'No font could be loaded for these characters, so they were left out: {characters}',
   'dialogs.error.title': 'Something went wrong',
   'dialogs.error.invalidFile': '"{name}" is not a valid PDF file.',
   'dialogs.error.unsupportedSecurity': '"{name}" uses a security handler that is not supported.',
