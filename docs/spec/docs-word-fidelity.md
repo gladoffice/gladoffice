@@ -830,8 +830,8 @@ began or ended`.
   agent's answer counts none of these as rejected: `a rejected change without a way back is not
 counted as rejected`.
   Rejecting a paragraph's format change gives the old `w:pPr` of the file's record, with what
-  Docs has no field for; where the record differs from the paragraph only in that, both answers keep
-  the paragraph as it is.
+  Docs has no field for, also where the record differs from the paragraph only in that (`a paragraph,
+only what the editor has no field for`); of a paragraph in a table cell such a change is lost.
 - **Two authors on the same content.** Deleting a block another author's pending change inserted
   marks it deleted and keeps that insertion under the deletion, in the file too (a table's rows
   carry both marks), and so does deleting one row: its `w:trPr` keeps the row's own properties. A

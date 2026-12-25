@@ -69,6 +69,12 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     generated.rawPPr = withMarks(built, generated)
     return
   }
+  // rejected, and the record differs only in what the editor has no field for
+  const isRejected = generated.pPrChange === ''
+  if (isRejected) generated.pPrChange = null
+  const opened = isRejected
+    ? resolvePropChangeXml(original.rawPPr, 'w:pPrChange', 'reject')
+    : original.rawPPr
   const formatSame = sameFormat(original.format, generated.format)
   const settled = generated.pPrChange === null ? original.pPrChangeInfo : undefined
   // rejected: the file's own record also has what the editor has no field for
@@ -83,9 +89,9 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     return
   }
   let rawPPr = formatSame
-    ? original.rawPPr
+    ? opened
     : mergePPrFormat(
-        original.rawPPr,
+        opened,
         { ...unmodelledFormat(original.format, generated.format), ...generated.format },
         original.format,
       )

@@ -250,6 +250,14 @@ describe('properties', () => {
       ) + TAIL,
       '<w:kinsoku w:val="0"/>',
     ],
+    [
+      'a paragraph, only what the editor has no field for',
+      p(
+        'Text',
+        `<w:kinsoku/><w:jc w:val="right"/>${change('pPr', '<w:kinsoku w:val="0"/><w:jc w:val="right"/>')}`,
+      ) + TAIL,
+      '<w:kinsoku w:val="0"/>',
+    ],
   ] as const)
     it(`${name}: the change is listed and settled`, async () => {
       await act(body, (editor) => {
@@ -269,7 +277,7 @@ describe('properties', () => {
         await act(xml, (editor) => {
           settle(editor)
           doc = JSON.stringify(editor.getJSON(), (key, value) =>
-            /^original|^tblPrSettled$/.test(key) ? null : value,
+            /^original|^tblPrSettled$/.test(key) || (key === 'pPrChange' && !value) ? null : value,
           )
         })
         return JSON.parse(doc)

@@ -179,7 +179,11 @@ export function applyRevisions(
           }
           restoreFrom(oldFormat, PARAGRAPH_FORMAT_FIELDS)
           restoreFrom(old, PARAGRAPH_STRUCTURE_FIELDS)
-          const pPrChange = under && JSON.stringify(under)
+          // the record tells of a property Docs has no field for: the save takes the file's old ones
+          const isSame =
+            oldType === node.type &&
+            Object.keys(restore).every((field) => restore[field] === (node.attrs[field] ?? null))
+          const pPrChange = under ? JSON.stringify(under) : isSame ? '' : null
           tr.setNodeMarkup(nodePos, oldType, { ...node.attrs, pPrChange, ...restore })
         } else {
           // accept: just clear the pPrChange attr (keep current format)
