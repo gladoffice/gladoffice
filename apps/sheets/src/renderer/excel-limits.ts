@@ -12,6 +12,7 @@ import {
   type IRange,
 } from '@univerjs/core'
 import { CELL_TEXT_MAX, cutText, dedupeSheetName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { withTableName } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { getWorkbookMdw, SET_RANGE_VALUES_MUTATION } from './app-constants'
 import { t } from './i18n/locale'
 import {
@@ -19,6 +20,7 @@ import {
   paddedBaseColumnWidth,
   resolveDefaultRowHeightPt,
 } from './univer-sync/load'
+import { tableAt } from './table-references'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 interface LimitedParams {
@@ -100,8 +102,12 @@ export function holdToExcelLimits(
     const undo = runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
     if (undo?.undoMutations.some((mutation) => mutation.params === given)) return
     let left = false
-    for (const row of Object.values(params.cellValue ?? {}))
-      for (const cell of Object.values(row ?? {})) left = cutCell(cell) || left
+    for (const [row, cells] of Object.entries(params.cellValue ?? {}))
+      for (const [column, cell] of Object.entries(cells ?? {})) {
+        left = cutCell(cell) || left
+        const table = cell?.f?.includes('[') && tableAt(state, params.subUnitId!, +row, +column)
+        if (table) cell!.f = withTableName(cell!.f!, table.name)
+      }
     if (left) {
       textCuts.count += 1
       return t('appCellTextCut')

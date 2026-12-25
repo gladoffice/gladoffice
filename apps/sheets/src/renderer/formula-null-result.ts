@@ -39,7 +39,14 @@ export function coerceNullResult<T>(variant: T): T | NumberValueObject {
 let read: IRange[] = []
 const asArray = BaseReferenceObject.prototype.toArrayValueObject
 BaseReferenceObject.prototype.toArrayValueObject = function (useCache) {
-  read.push(this.getRangePosition())
+  const at = this.getRangePosition()
+  read.push(at)
+  if (this.isTable()) {
+    // the row of a formula that stands above or below the table
+    const { range } = (this as unknown as { _tableData: { range: IRange } })._tableData
+    if (at.startRow <= range.startRow || at.startRow > range.endRow)
+      return ArrayValueObject.createByArray([[ErrorType.VALUE]])
+  }
   return asArray.call(this, useCache)
 }
 

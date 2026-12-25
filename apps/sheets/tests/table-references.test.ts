@@ -200,6 +200,36 @@ describe('table references', () => {
     ])
   }, 120_000)
 
+  it('may be a table alone, or a column alone inside of the table', async () => {
+    const own = {
+      Q8: { f: 'ROWS(Items)*100+SUM(Items)', v: 324 },
+      Q9: { f: 'VLOOKUP("y",Items,2,FALSE)', v: 4 },
+    }
+    const b = await liveWorkbook(
+      trickyBook({ ...own, Q1: { f: 'Items[[#This Row],[Cost]]*2', v: 7 } }, { Every: 'Items' }),
+    )
+    await put(b, 'Stock', 'B3', 40)
+    expect(['Q8', 'Q9'].map((a1) => value(b, 'Ledger', a1))).toEqual([360, 40])
+    await perform(b, typed('Ledger', 9, 16, '=ROWS(Every)&"Items"'))
+    await perform(b, typed('Stock', 2, 2, '=[@Cost]*2'))
+    await perform(b, typed('Stock', 3, 2, '=SUM([Cost])'))
+    // beside the headers and below the last row
+    await perform(b, typed('Stock', 0, 4, '=Items[@Cost]*2'))
+    await perform(b, typed('Stock', 5, 4, '=Items[@Cost]*2'))
+    await b.settle()
+    const answers = ['3Items', 80, 51, '#VALUE!', '#VALUE!']
+    const now = (of: Live) => [
+      value(of, 'Ledger', 'Q10'),
+      ...['C3', 'C4', 'E1', 'E6'].map((a1) => value(of, 'Stock', a1)),
+    ]
+    expect(now(b)).toEqual(answers)
+    const saved = await b.save()
+    expect(strFromU8(unzipSync(saved)['xl/worksheets/sheet3.xml']!)).toMatch(
+      /<f>Items\[\[#This Row\],\[Cost\]\]\*2<\/f>.*<f>SUM\(Items\[Cost\]\)<\/f>/,
+    )
+    expect(now(await liveWorkbook(saved, 'again.xlsx'))).toEqual(answers)
+  }, 120_000)
+
   it('follow a renamed column, a renamed sheet and a table dragged whole', async () => {
     const b = await liveWorkbook(tablesBook())
     await perform(b, typed('Stock', 0, 1, 'Paid'))

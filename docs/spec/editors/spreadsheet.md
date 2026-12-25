@@ -3492,8 +3492,13 @@ saves its drawing and undoes`;
     formulas that name a table that changed are read anew with it. A table goes along when it is
     dragged whole. A deleted column, or the table's deleted sheet, is `#REF!` until an Undo.
   - `[#All]`, `[#Data]`, `[#Headers]`, `[#Totals]`, `[#This Row]` and `@`, columns and column
-    ranges are read. `[#This Row]` becomes the engine's own reference to a row, of a table over
-    the whole sheet, as the engine alone knows the row it computes for.
+    ranges are read. `[#This Row]` becomes the engine's own reference to a row, of a table as
+    wide as the sheet, as the engine alone knows the row it computes for; in a row above or below
+    the table's data it is `#VALUE!`.
+  - A table's name alone is its data (`ROWS(Items)`), also in a defined name. A column without its
+    table (`[@Cost]`, `SUM([Cost])`) typed inside a table gets the table's name, as a file may not
+    have it without one; the CLI and MCP refuse it and ask for the name
+    (`packages/cli/tests/formula-syntax.test.ts`).
   - After a header is renamed on the screen, both the file's name of the column and the new one
     are understood; the formulas go on showing the old one until the file is opened again (Table
     headers below).
@@ -3501,9 +3506,7 @@ saves its drawing and undoes`;
     may have.
   - Not computed: a range from one table reference to another
     (`SUM(Items[[#Headers],[Cost]]:[@Cost])`, a running total), which Univer cannot read; one of
-    the file is held, one typed here shows an error and is right in Excel. A name of a table alone
-    (`ROWS(Items)`) and a column without its table (`[@Cost]`) typed here are `#NAME?`. Outside
-    the table's rows `[#This Row]` reads the row of the sheet, where Excel answers `#VALUE!`.
+    the file is held, one typed here shows an error and is right in Excel.
     In a copied sheet the formulas that name a table are held until the file is opened again.
     Acceptance (`apps/sheets/tests/table-references.test.ts`; each begins `table references`):
     `and names spelled like a function are computed at every step, and keep their text`,
@@ -3513,6 +3516,7 @@ saves its drawing and undoes`;
     `of a workbook calculated by hand wait for Calculate Now`,
     `to a table made here are computed, in a workbook without a name too`;
     (`packages/xlsx-gateway/tests/table-references.test.ts`)
+    `may be a table alone, or a column alone inside of the table`,
     `are found with their brackets and apostrophes, and nothing else is`,
     `ask for parts and columns`,
     `are stored without the @ a person writes`.
@@ -3520,6 +3524,7 @@ saves its drawing and undoes`;
   mark (`cm`); any other formula of a file has one result, and Excel takes of a column the cell in
   the formula's row, of a row the cell in its column (`=Price*2` with `Price` for a column), and
   outside of them answers `#VALUE!`. The grid computes a dynamic array and would write the results
+    `get the name of the table they stand in, and another workbook does not`,
   over the cells below. So for a formula as the file has it (`isOrdinaryFormula`) the cell gets
   the one result (`formula-null-result.ts`): where the results are a single column or row, and
   all the ranges the formula read cover the same rows or columns. In every other case it is held
