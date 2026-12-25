@@ -58,7 +58,7 @@ it('extension manifests ask only for nativeMessaging, storage and gladoffice.com
   expect(firefox.background).toEqual({ scripts: ['background.js'] })
   expect(firefox).toMatchObject({
     browser_specific_settings: {
-      gecko: { id: FIREFOX_EXTENSION_ID, data_collection_permissions: { required: ['none'] } },
+      gecko: { id: FIREFOX_EXTENSION_ID, data_collection_permissions: { required: ['websiteContent'] } },
     },
   })
   expect(firefox).not.toHaveProperty('minimum_chrome_version')

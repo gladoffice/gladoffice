@@ -463,7 +463,8 @@ remove).
   `CHROME_DEV_EXTENSION_KEY` (id `CHROME_DEV_EXTENSION_ID`); store ids are added to
   `CHROME_STORE_EXTENSION_IDS` after the first upload (owner), which updates
   `allowed_origins`. Firefox: `browser_specific_settings.gecko.id` =
-  `FIREFOX_EXTENSION_ID` and `data_collection_permissions: { required: ["none"] }`.
+  `FIREFOX_EXTENSION_ID` and `data_collection_permissions: { required: ["websiteContent"] }` (Mozilla counts data
+  handed to a native program as transmitted).
 - **Background** (Chrome service worker, Firefox background script; `src/background.ts`,
   `createBackground` over an injected API so it is tested with fakes): keeps the
   GladOffice tabs that announced `page_ready` (with their focus order), the native port,
@@ -537,8 +538,9 @@ messages.json`, English the source and default): Chrome's folder names for the 2
 - **Store listing** text and answers: `apps/extension/STORE.md`.
 - **Store checklist** (Chrome Web Store, Edge Add-ons, Firefox AMO): single purpose
   ("lets AI tools on this computer work in GladOffice tabs"); `nativeMessaging` and
-  `storage` justifications; no remote code; no data collected (the disclosure forms say so);
-  privacy policy URL `https://gladoffice.com/privacy` with an extension section (P7);
+  `storage` justifications; no remote code; the data forms declare website content, which
+  goes only to the local connector; privacy policy URL `https://gladoffice.com/privacy` with an
+  extension section (P7);
   icons 16/32/48/128 and screenshots; AMO also gets the source and build instructions
   for the bundled code.
 
