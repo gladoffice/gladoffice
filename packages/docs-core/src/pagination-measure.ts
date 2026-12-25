@@ -12,6 +12,7 @@ import type {
 } from './pagination-types'
 import { effectiveParaFlags } from './editor/para-flags'
 import { autoLineMultOf } from './line-metrics'
+import { linesDown } from './upright-rects'
 
 /**
  * Collect the editor's top-level block boxes (relative to the content-area top,
@@ -93,7 +94,9 @@ export function measureBlocks(
   const imgsByBlock = bucketByBlock(pm, 'img')
   const tablesByBlock = bucketByBlock(pm, 'table')
   for (const el of Array.from(pm.children) as HTMLElement[]) {
-    const rect = el.getBoundingClientRect()
+    const drawn = el.getBoundingClientRect()
+    const turn = linesDown(el)
+    const rect = turn(drawn)
     const section = ended
     if (ends?.has(el)) ended++
     if (el.classList.contains('page-gap') || el.classList.contains('page-float-host')) {
@@ -241,10 +244,9 @@ export function measureBlocks(
         if (!before && i !== leadingCount - 1) return
         r.setStartAfter(b)
         r.setEnd(el, el.childNodes.length)
-        const first = Array.from(r.getClientRects?.() ?? []).find(
-          (c) => c.height > 0 && c.width > 0,
-        )
-        if (!first) return
+        const line = Array.from(r.getClientRects?.() ?? []).find((c) => c.height > 0 && c.width > 0)
+        if (!line) return
+        const first = turn(line)
         innerBreaks.push((first.top - rect.top - gapAbove(first.top)) / zoomFactor)
         if (!before) leadingCut = true
       })
@@ -338,6 +340,8 @@ export function measureBlocks(
     // a CSS float's in-table gaps grow only the float's own box: the blocks
     // after it stack where they would without them
     if (!floated) gapAccum += innerGap
+    // a vertical block is as tall as its lines are long, its room only as wide as they stand
+    gapAccum += drawn.height - rect.height
     totalHeight = Math.max(totalHeight, top + height)
     if (pictureBandRect)
       totalHeight = Math.max(totalHeight, bandTop + pictureBandRect.height / zoomFactor)
@@ -603,7 +607,8 @@ export function offsetsInBlock(el: HTMLElement, tops: number[], zoomFactor: numb
 
 /** In-block virtual offsets of the block's footnote markers (document order) */
 export function noteRefOffsets(el: HTMLElement, zoomFactor: number): number[] {
-  const tops = footnoteMarks(el).map((mark) => mark.getBoundingClientRect().top)
+  const turn = linesDown(el)
+  const tops = footnoteMarks(el).map((mark) => turn(mark.getBoundingClientRect()).top)
   return offsetsInBlock(el, tops, zoomFactor)
 }
 
@@ -632,8 +637,9 @@ function midBreakYs(
     if (!r.toString().trim() || !textAfter(el, b)) continue
     r.setStartAfter(b)
     r.setEnd(el, el.childNodes.length)
-    const first = Array.from(r.getClientRects?.() ?? []).find((c) => c.height > 0 && c.width > 0)
-    if (!first) continue
+    const line = Array.from(r.getClientRects?.() ?? []).find((c) => c.height > 0 && c.width > 0)
+    if (!line) continue
+    const first = linesDown(el)(line)
     const gapAbove = gapRects.reduce((sum, g) => (g.top <= first.top ? sum + g.height : sum), 0)
     out.push((first.top - top - gapAbove) / zoom)
   }
@@ -667,6 +673,8 @@ export function applyBlockMeta(
       // marker offsets pair with the per-ref heights (both in document order):
       // a count mismatch keeps the block-level fallback (whole reservation on
       // the paragraph's last line; a table's notes all on its first page)
+      const linePx = Math.max(0, ...(meta.footnoteBands ?? []).map((band) => band.linePx ?? 0))
+      if (linePx) b.noteLinePx = linePx
       if (meta.footnoteBands && b.el) {
         const offsets = noteRefOffsets(b.el, zoomFactor)
         if (offsets.length === meta.footnoteBands.length) {

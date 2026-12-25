@@ -7,6 +7,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { sameLine } from './justify-shrink'
 import { ShrinkView, shrinkPlugin } from './shrink-view'
 import { rangeSlot } from '../dom-range'
+import { linesDown } from '../upright-rects'
 
 /**
  * Word's CJK line breaking (settings characterSpacingControl =
@@ -446,8 +447,13 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
     // content-box width: capacity reference for the ragged last line, whose
     // rendered extent shrinks with its own compression (using it would ratchet
     // the keep amount by EPS every round)
-    const contentW =
-      el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)
+    // vertical text is measured along its lines, which run down
+    const upright =
+      cs.writingMode === 'horizontal-tb' ? null : el.closest<HTMLElement>('.doc-vert-block')
+    const turn = upright && linesDown(upright)
+    const contentW = upright
+      ? el.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0)
+      : el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)
     const textIndent = parseFloat(cs.textIndent) || 0
     const paraLang = (node.attrs.eaLang as string | null) ?? this.storage.docEastAsiaLang
 
@@ -476,6 +482,8 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
     }
     let bail = false
     const mapped = mapTextNodes(el, node, pos, eaOf)
+    // caret coords do not say where an upright line runs
+    if (!mapped && turn) return []
     if (mapped) {
       breakPositions = mapped.breaks
       const range = charRange()
@@ -485,7 +493,8 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
         for (let i = 0; i < data.length; i++) {
           range.setStart(slot.dom, i)
           range.setEnd(slot.dom, i + 1)
-          const r = range.getBoundingClientRect()
+          const drawn = range.getBoundingClientRect()
+          const r = turn ? turn(drawn) : drawn
           const width = charAdvancePx(font, data[i]) + baseLs
           chars.push({
             ch: data[i],
@@ -651,6 +660,8 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
       }
     }
     if (!this.storage.enabled) {
+      // line by line, a stop hung for lines that broke anew since can end up inside a line
+      if (turn) return out
       lines.forEach((line, k) => {
         const decision = decideCjkHang(hangModels[k])
         if (decision === null) return

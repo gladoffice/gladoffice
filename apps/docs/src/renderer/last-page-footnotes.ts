@@ -2,6 +2,8 @@
 import type { SectionInfo, SectionSettings } from '@gladoffice/docx-engine'
 import {
   effectiveBottomPx,
+  effectiveTopPx,
+  verticalNotesBox,
   pageNumbers,
   sectionFirstPages,
   type PageNoteItem,
@@ -17,6 +19,8 @@ export interface FootnoteArea {
   top: number
   left: number
   width: number
+  /** of notes in vertical text */
+  height?: number
   items: PageNoteItem[]
 }
 
@@ -74,12 +78,21 @@ export function lastPageFootnoteAreaOf(input: {
     ? (hf.firstFooterPx ?? hf.footerPx)
     : hf.footerPx
   const pageNo = input.secList ? pageNumbers(input.slices, input.secList)[k] : k + 1
+  const left = input.paperLeft + twipsToPx(pageMargins(set, pageNo, input.mirrorMargins).left)
+  const width = twipsToPx(set.pageWidth - set.marginLeft - set.marginRight)
+  const { flow } = items[0]
+  if (flow) {
+    const thickness = items.reduce((sum, n) => sum + n.height, 0) + FOOTNOTE_SEPARATOR_H
+    const top = input.paperTop + effectiveTopPx(set, hf.headerPx)
+    const page = { left, top, fill: width }
+    return { ...verticalNotesBox(flow, page, width - thickness, thickness), items }
+  }
   return lastPageFootnoteArea({
     items,
     paperTop: input.paperTop,
     pageHeightPx: twipsToPx(set.pageHeight),
     marginBottomPx: effectiveBottomPx(set, footerPx),
-    left: input.paperLeft + twipsToPx(pageMargins(set, pageNo, input.mirrorMargins).left),
-    width: twipsToPx(set.pageWidth - set.marginLeft - set.marginRight),
+    left,
+    width,
   })
 }

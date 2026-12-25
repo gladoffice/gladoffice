@@ -88,3 +88,36 @@ it('the anchored footnote area draws each entry in its own style', async () => {
   expect(row.querySelector('button')).not.toBeNull()
   await unmount()
 })
+
+it('a vertical note that began on an earlier page shows its end on the last page', async () => {
+  const flow = { mode: 'btLr' as const, linePx: 900 }
+  const { container, unmount } = renderNative(PageNotes, {
+    lang: 'en',
+    canEdit: true,
+    kind: 'footnote',
+    notes: [
+      { id: '1', text: 'note 1' },
+      { id: '2', text: 'note 2' },
+    ],
+    // both have been drawn in a page gap
+    skipIds: new Set(['1', '2']),
+    area: {
+      top: 90,
+      left: 96,
+      width: 66,
+      height: 900,
+      items: [item('2', 50, { flow, fromPx: 300 })],
+    },
+    onEdit: () => {},
+    onDelete: () => {},
+  })
+  const root = container.querySelector<HTMLElement>('.page-notes')!
+  expect(root.className).toContain('doc-vert-notes doc-notes-go-on')
+  expect(root.style.height).toBe('900px')
+  const texts = [...root.querySelectorAll<HTMLElement>('.page-note-text')]
+  expect(texts.map((el) => el.textContent)).toEqual(['2note 2'])
+  // its own lines only: the ones above are cut off
+  expect(texts[0].style.overflow).toBe('hidden')
+  expect(texts[0].firstElementChild!.getAttribute('style')).toContain('-300px')
+  await unmount()
+})

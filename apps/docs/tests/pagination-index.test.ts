@@ -70,6 +70,12 @@ describe('BlockIndex', () => {
     expect(index.containing(939.4)).toBe(blocks[5])
   })
 
+  it('does not take the room kept for the footnotes of a block for the block', () => {
+    const noted = [box(0, 500, { footnoteExtraPx: 400 }), box(100, 200)]
+    expect(new BlockIndex(noted).containing(90)).toBe(noted[0])
+    expect(new BlockIndex(noted).containing(180)).toBe(noted[1])
+  })
+
   it('agrees with the linear predicates on random layouts', () => {
     const rnd = (n: number) => Math.floor(Math.random() * n)
     for (let round = 0; round < 20; round++) {

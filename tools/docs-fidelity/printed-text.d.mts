@@ -17,4 +17,6 @@ export function readPrintedText(): {
   doubled: PrintedWords[]
   notes: number
   notesPrinted: number
+  /** by sheet, the words of its footnotes that are to see */
+  noteText: string[]
 }

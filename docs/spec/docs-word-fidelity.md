@@ -306,6 +306,10 @@ document through its editor, which puts the selection back with it`
 - **Place.** Footnotes sit inside the text area, at its bottom: the separator row and the
   entries end at the bottom margin line, on every page, the document's last page included.
   The separator is Word's: a black rule 2 in long (clamped to the column).
+  On the canvas the page breaks where the sheet does: the room kept for a paragraph's notes is no
+  part of the paragraph when the block at a page end is looked up. Acceptance:
+  `does not take the room kept for the footnotes of a block for the block`.
+  Vertical text: docs-vertical-text.md, Footnotes.
 - **Which notes.** A page carries the footnotes whose marks stand on it now, with the numbers
   the marks show: a note inserted, moved or deleted since the file was read counts at once, on
   the canvas, in Print Preview and in the PDF. The endnotes, and the notes at the last page's
@@ -458,6 +462,10 @@ their VML twins, as Word draws them.
   picture: against the margin box, the page, or (single-column section) the column. An in-column
   square-wrapped box aligned this way floats at that place, the body text flowing on its wider
   side.
+- **Vertically aligned sections** (`w:vAlign` `center` or `bottom`). The text moves down on its page,
+  and the pictures and boxes that hang from a paragraph or a line move with it; those placed from
+  the page or the margin stay. The canvas, print and PDF export place them alike (E2E
+  `Docs vertical alignment moves the drawings that hang from the text, not those of the page`).
 - **Top-and-bottom pictures at an offset.** A picture wrapped top and bottom with a numeric
   `wp:positionH` offset sits at that X (from the column, or from the page edge for
   `relativeFrom="page"`), not centred (`strict`: a page-anchored logo 1 in from the page edge

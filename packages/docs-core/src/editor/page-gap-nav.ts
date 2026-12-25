@@ -84,6 +84,10 @@ const consumePress = (head: number): boolean => {
 function crossPageGap(view: EditorView, dir: -1 | 1, extend: boolean): boolean {
   const { selection, doc } = view.state
   if (!(selection instanceof TextSelection)) return false
+  // in vertical text the key moves along the line, which ends on its own page
+  const { node } = view.domAtPos(selection.head)
+  if ((node instanceof Element ? node : node.parentElement)?.closest('.doc-vert-block'))
+    return false
   const caret = caretRect(view, selection.head, dir)
   const lineH = Math.max(caret.bottom - caret.top, 8)
   // Horizontal comes from the POSITION estimate, not the DOM rect: under key

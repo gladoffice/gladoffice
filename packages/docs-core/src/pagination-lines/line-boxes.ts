@@ -287,6 +287,12 @@ export function fillLineBoxes(
         ...(soleLineBottom !== undefined ? { soleLineBottom, soleLineTop } : {}),
       })
     }
+    // in vertical text what is too much for the page is its note, which goes on on the next
+    if (boundaries.length === 0 && block.noteLinePx && textH <= capH) {
+      block.lineBoxes = tileBoxes([], textH)
+      changed = true
+      continue
+    }
     // sole line taller than the column (oversized inline picture): no break
     // points exist, so flag the block for the atomic page-bottom clip instead
     // of cutting (Word overflow-clips the line; see the placement branch).

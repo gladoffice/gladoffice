@@ -3,6 +3,7 @@
 import { rangeSlot } from '../dom-range'
 import { footnoteMarks } from '../pagination-measure'
 import type { BlockBox, RowCellBox, RowSplitPatch, TableRowBox } from '../pagination-types'
+import { linesDown } from '../upright-rects'
 import { tileBoxes } from './line-boxes'
 
 const rowRange = rangeSlot()
@@ -104,11 +105,12 @@ export function domTableRows(
   const elTop = el.getBoundingClientRect().top
   const trs = outerTableRows(el)
   const tops: number[] = []
+  const turn = linesDown(el)
   // skip trs[0]: the first row starts at box 0 by definition — its measured
   // offset is just the collapsed-border half-width (1px at w:sz=12), and
   // letting it through creates a phantom row that shifts the trs[i] pairing
   for (const tr of trs.slice(1)) {
-    const trTop = tr.getBoundingClientRect().top
+    const trTop = turn(tr.getBoundingClientRect()).top
     const off = (trTop - elTop - gapAbove(trTop)) / zoomFactor
     if (off > 0.5) tops.push(off)
   }
@@ -121,6 +123,7 @@ export function domTableRows(
       elTop,
       gapAbove,
       zoomFactor,
+      turn,
     )
     const splitExtra = parseFloat(trs[i].dataset.splitExtra ?? '')
     return {
@@ -152,6 +155,7 @@ function rowCutYs(
   elTop: number,
   gapAbove: (top: number) => number,
   zoomFactor: number,
+  turn: (r: DOMRect) => DOMRect,
 ): { cuts: number[]; contentBottom: number; cells?: RowCellBox[] } {
   const cells = Array.from(tr.children).filter((c) => c.tagName === 'TD' || c.tagName === 'TH')
   const range = rowRange()
@@ -160,17 +164,22 @@ function rowCutYs(
   const cellBoxes: RowCellBox[] = []
   // exact-height clip boxes and vertical text are not line-splittable content
   let cellsOk =
-    cells.length >= 2 && !tr.querySelector(':scope > * > .cell-clip, :scope > * > .cell-vert')
+    cells.length >= 2 &&
+    !tr.closest('.doc-vert-block') &&
+    !tr.querySelector(':scope > * > .cell-clip, :scope > * > .cell-vert')
   let paraSeq = 0
   for (const cell of cells) {
     const bands: Array<[number, number]> = []
     const byPara = new Map<Element, Array<[number, number]>>()
     const paraIds = new Map<Element, number>()
     const entries: Array<{ band: [number, number]; child: number; para: number }> = []
-    const toBand = (r: DOMRect): [number, number] => [
-      (r.top - elTop - gapAbove(r.top)) / zoomFactor - rowTop,
-      (r.bottom - elTop - gapAbove(r.bottom)) / zoomFactor - rowTop,
-    ]
+    const toBand = (box: DOMRect): [number, number] => {
+      const r = turn(box)
+      return [
+        (r.top - elTop - gapAbove(r.top)) / zoomFactor - rowTop,
+        (r.bottom - elTop - gapAbove(r.bottom)) / zoomFactor - rowTop,
+      ]
+    }
     const childIndexOf = (node: Node | null): number => {
       let e: Node | null = node
       while (e && e.parentNode !== cell) e = e.parentNode

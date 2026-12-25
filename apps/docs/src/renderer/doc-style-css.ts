@@ -499,7 +499,7 @@ export function docStyleCss(parsed: ParsedDocFull): string {
   // and preview clones outside .doc-page
   if (docAutospaceOff(parsed)) {
     rules.push(
-      '.page-wrap, .doc-page, .pv-page { text-autospace:no-autospace; --doc-autospace-pad:0 }',
+      '.page-wrap, .doc-page, .pv-page, .doc-page .doc-vert-block > .doc-textbox { text-autospace:no-autospace; --doc-autospace-pad:0 }',
     )
   }
   {

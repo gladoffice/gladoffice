@@ -21,6 +21,7 @@
     sectionVertical,
     sectionPageBox,
     seamWindow,
+    verticalNotesBox,
     type PageNoteItem,
     type PageSlice,
   } from '@gladoffice/docs-core/pagination'
@@ -32,7 +33,7 @@
     pageBorderArtStripStyle,
     pageBorderStyleOf,
   } from '@gladoffice/docs-core/editor/pagination-gaps'
-  import { appendNoteRuns } from '../renderer/note-dom'
+  import { appendPageNote, noteFlowStyle } from '../renderer/note-dom'
   import {
     hfFloatPagePos,
     hfImageHangsOnPara,
@@ -287,7 +288,7 @@
   <div
     class="pv-footnote"
     style={previewStyle({
-      minHeight,
+      ...(n.flow ? { minBlockSize: `${minHeight}px` } : { minHeight }),
       ...(n.lineHeightPx ? { lineHeight: `${n.lineHeightPx}px` } : {}),
       ...(n.fontSizePt ? { fontSize: `${n.fontSizePt}pt` } : {}),
       ...(n.fontFamily ? { fontFamily: n.fontFamily } : {}),
@@ -296,7 +297,7 @@
     {#if separator}<div class="pv-endnote-separator"></div>{/if}
     <div
       {@attach (el) => {
-        appendNoteRuns(el, n, kind)
+        appendPageNote(el, n, kind)
         return () => el.replaceChildren()
       }}
     ></div>
@@ -367,14 +368,20 @@
           : s.vAlign === 'bottom'
             ? vSpare
             : 0}
-      {@const noteArea = noteAreaPlacement(notesH, textEnds[i], slice, {
-        pageH,
-        mTop,
-        mBottom,
-        headerH: slice.repeatHeader?.height ?? 0,
-        vOffset,
-      })}
-      {@const openTop = i === 0 ? mTop : Math.min(slice.liftTop ?? 0, mTop)}
+      {@const fill = pageW - mL - mR}
+      {@const flow = notes[0]?.flow}
+      {@const noteArea = noteAreaPlacement(
+        notesH,
+        textEnds[i],
+        slice,
+        flow
+          ? { pageH: fill, mTop: 0, mBottom: 0, headerH: 0, vOffset: 0 }
+          : { pageH, mTop, mBottom, headerH: slice.repeatHeader?.height ?? 0, vOffset },
+      )}
+      <!-- a stop may hang at the end of a vertical line: the window opens to the paper's edge there -->
+      {@const lineEnd = sectionVertical(s)}
+      {@const openTop = i === 0 || lineEnd === 'btLr' ? mTop : Math.min(slice.liftTop ?? 0, mTop)}
+      {@const openBottom = lineEnd && lineEnd !== 'btLr' ? mBottom : 0}
       {@const seam = seamWindow(slice, slices[i + 1])}
       {@const seamLift = Math.max(seam.lift, 0)}
       {@const bodyLift = slice.repeatHeader ? 0 : seam.lift}
@@ -631,7 +638,9 @@
                     full: (i === slices.length - 1 && vOffset <= 0.5) || !!sectionVertical(s),
                     hasNotes: notes.length > 0,
                     seamExtend: seam.extend,
-                  }),
+                  }) +
+                  openBottom,
+                ...(openBottom ? { marginBottom: -openBottom } : {}),
                 ...(vOffset > 0.5 || openTop > 0 || bodyLift
                   ? { marginTop: (vOffset > 0.5 ? vOffset : 0) - openTop - bodyLift }
                   : {}),
@@ -660,14 +669,28 @@
               </div>
             </div>{/if}{#if notes.length > 0}<div
               class="pv-footnotes"
-              style={previewStyle({
-                left: mL,
-                width: pageW - mL - mR,
-                height: notesH,
-                ...(noteArea.top === null
-                  ? { bottom: twipsToPx(s.marginBottom) }
-                  : { top: noteArea.top }),
-              })}
+              class:doc-vert-notes={!!flow}
+              class:doc-notes-go-on={!!notes[0].fromPx}
+              style={previewStyle(
+                flow
+                  ? {
+                      ...noteFlowStyle(flow),
+                      ...verticalNotesBox(
+                        flow,
+                        { left: mL, top: mTop, fill },
+                        noteArea.top ?? fill - notesH,
+                        notesH,
+                      ),
+                    }
+                  : {
+                      left: mL,
+                      width: pageW - mL - mR,
+                      height: notesH,
+                      ...(noteArea.top === null
+                        ? { bottom: twipsToPx(s.marginBottom) }
+                        : { top: noteArea.top }),
+                    },
+              )}
             >
               {#each notes as n}{@render noteEntry(n, 'footnote', n.height, false)}
               {/each}
@@ -676,17 +699,29 @@
               (r) => r.top >= slice.start - 0.5 && r.top < slice.end - 0.5,
             )}
             {#if !(rows.length === 0)}<div
-                class={`pv-endnotes${rows[0].withSeparator ? ' with-separator' : ''}`}
-                style={previewStyle({
-                  left: mL,
-                  width: pageW - mL - mR,
-                  top:
-                    mTop +
-                    (slice.regions ? 0 : vOffset) +
-                    (slice.repeatHeader?.height ?? 0) +
-                    (rows[0].top - slice.start) +
-                    noteArea.endnoteShift,
-                })}
+                class={`pv-endnotes${rows[0].withSeparator ? ' with-separator' : ''}${rows[0].item.flow ? ' doc-vert-notes' : ''}`}
+                style={previewStyle(
+                  rows[0].item.flow
+                    ? {
+                        ...noteFlowStyle(rows[0].item.flow),
+                        ...verticalNotesBox(
+                          rows[0].item.flow,
+                          { left: mL, top: mTop, fill },
+                          rows[0].top - slice.start + noteArea.endnoteShift,
+                          rows.reduce((sum, row) => sum + row.height, 0),
+                        ),
+                      }
+                    : {
+                        left: mL,
+                        width: pageW - mL - mR,
+                        top:
+                          mTop +
+                          (slice.regions ? 0 : vOffset) +
+                          (slice.repeatHeader?.height ?? 0) +
+                          (rows[0].top - slice.start) +
+                          noteArea.endnoteShift,
+                      },
+                )}
               >
                 {#each rows as { item: n, height, withSeparator }}{@render noteEntry(
                     n,

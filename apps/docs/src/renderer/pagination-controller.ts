@@ -595,6 +595,8 @@ export function mountPagination(context: PaginationContext): () => void {
       const gapIds = new Set<string>()
       let firstPageFloats: { els: HTMLElement[]; key: string } | undefined
       if (viewMode === 'print' && !readMode) {
+        // a cut in vertical text is found among the lines as they were measured
+        if (hasVertical) pm.classList.add('measuring-columns')
         firstPageFloats = buildPrintPageGaps({
           doc,
           section,
@@ -626,6 +628,7 @@ export function mountPagination(context: PaginationContext): () => void {
           lineRectsOf,
           gapIds,
         })
+        if (hasVertical) pm.classList.remove('measuring-columns')
       }
       tGapsBuild = performance.now() - tGaps0
       const tSet0 = performance.now()
@@ -654,7 +657,7 @@ export function mountPagination(context: PaginationContext): () => void {
       setMeasuringNatural(editor.view, false)
       setPageGaps(editor.view, gaps, firstPageFloats, layoutBatch)
       stage('pageGaps')
-      const { colSpecs, colGranted, secWSpecs, vertSpecs, charSpecs } = applyLayoutSpecs({
+      const { colSpecs, colGranted, secWSpecs, vertSpecs, turned, charSpecs } = applyLayoutSpecs({
         blocks,
         floats,
         slices,
@@ -749,7 +752,7 @@ export function mountPagination(context: PaginationContext): () => void {
       const wSig = [...secWSpecs, ...colSpecs, ...vertSpecs]
         .map((s) => `${Math.round(s.widthPx ?? -1)}:${Math.round(s.contentWPx ?? -1)}`)
         .join(',')
-      if (wSig !== secWidthSig) {
+      if (wSig !== secWidthSig || turned) {
         secWidthSig = wSig
         followUp('width')
       }

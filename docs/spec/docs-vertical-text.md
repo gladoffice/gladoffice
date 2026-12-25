@@ -7,9 +7,11 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 
 ## How it is paged and drawn
 
-- Blocks are measured as horizontal ones whose line is as long as the page's text area is high,
-  and the flow is cut into pages by the text area's width. The canvas, print and PDF export use
-  the same page breaks.
+- Blocks are measured as they are drawn: upright, with lines as long as the page's text area is
+  high. A block's width is its room in the flow, and the edges between its lines are where a page
+  may end; the flow is cut into pages by the text area's width. Nothing is measured as horizontal
+  text, as an engine gives upright lines another size and with some fonts other line ends. The
+  canvas, print and PDF export use the same measure, so page breaks follow the machine's fonts.
 - A block is drawn as a box as tall as that line, moved to its place on the page. In the flow it
   keeps **exactly its measured room**, also where it runs over a page end, so everything after it
   stands where it was measured. After horizontal text or a picture it also keeps the space above it that
@@ -17,10 +19,9 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   gaps: a gap keeps the margins on its two sides from collapsing, so the canvas may have others.
   The shortened sheets of a long document (docs-pdf-export.md, Speed) leave the same rooms free.
 - A sheet shows its own blocks only, and of a paragraph that runs over a page end only its own
-  lines. Engines space upright lines a little wider or closer than the horizontal ones that were
-  measured, so a box is drawn at the width of its measured room. A box is taller than its room in
-  the flow, so the sheets of the horizontal sections of such a document hide the vertical blocks
-  too.
+  lines, clipped at the measured edge between two lines. Boxes are never stretched. A box is taller
+  than its room in the flow, so the sheets of the horizontal sections of such a document hide the
+  vertical blocks too.
 - What floats is no vertical text: a floating picture or text box keeps its own direction and
   stands at its offsets from the page's text area, on the page of the paragraph it hangs from.
   Offsets from the page or the margin stay as they are.
@@ -31,24 +32,112 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 - A section with another text direction than the one before it starts on a new page, whatever its
   start type.
 
-- Known gap: on the canvas the page gap still stands inside a vertical paragraph that runs over a
-  page end. Print and PDF export are not touched by it.
+- On the canvas the page gap stands after a vertical paragraph that runs over a page end, never
+  inside it, and is drawn higher, at the page end. The paragraph's lines from there on are drawn on
+  the next page, beginning at its first line's place, and take the caret and typed text there. The
+  gap takes no space of its own from the measured flow: the spaces of its two neighbours count
+  once, as without it. The same holds for a paragraph in a column (docs-columns.md).
+
+- A stop that hangs at a line's end, and the squeezed punctuation of a full line, are measured along
+  the vertical line, and again once a block first stands upright. A sheet shows vertical text to the
+  paper's edge at the lines' end, so that a stop of any size that hangs there is printed.
+- Vertical text has no automatic gap between Latin and East Asian characters (`text-autospace`):
+  Chromium paints the character after an upright number beside its place. Horizontal boxes in it
+  keep the gap.
+- The up and down arrow keys move the caret along the line, the left and right ones to the next
+  line; a page gap is in the way of neither. In Safari the up and down keys go to the next line, as
+  the browser has it.
+
+## Footnotes
+
+What Word does: the footnotes of a vertical page are vertical text themselves. They stand along the
+end of the page's text area, the left edge for lines from the right, and the separator is a vertical
+line between them and the body. In a section with columns whole notes are shared out over equal
+bands, and a note without room goes on on the next page. Microsoft does not describe this; the
+source is the comparison with Word's own pages in jade-core's pull request
+["Match Word footnote placement in vertical sections"](https://github.com/jade-rs/jade-core/pull/1856)
+(separators within half a point of Word's), read on 2026-12-25. It was not checked in Word here.
+
+What GladOffice does, alike on the canvas, on the sheets and in the PDF:
+
+- A note is measured as it is drawn: vertical, with lines as long as the body's. Its thickness is the
+  room it takes from the body, with the separator's.
+- The notes of a page stand at the end of its text area: at the left edge, for `btLr` at the right
+  one. Under `beneathText` they follow the text's last line. The separator stands beside them, two
+  inches long.
+- A line and its notes stay on one page, as in horizontal text: a line whose note has no room goes to
+  the next page with it.
+- A note that is longer than a page less its line goes on: it is cut between two of its lines, takes
+  whole pages while it needs them, and its end takes room from the next page of its section. There
+  the separator is as long as the lines, like Word's continuation separator. After the
+  section's last page the rest gets pages of its own.
+- The text goes on beside the end of such a note as far as there is room: a paragraph is divided
+  there, and a table row, a picture or a heading with its next lines that has no room goes one page further.
+- Endnotes in a vertical last section are vertical text on the sheets, after the last line.
+
+## Known gaps
+
+- A note with room for some of its lines only does not begin beside its line, as in Word, but
+  takes the line to the next page, which leaves the page before it emptier than Word's.
+- On the canvas the notes of a page that ends inside a vertical table are listed below
+  the document, horizontally, and the endnotes after vertical text are horizontal and lie across it. The sheets show both.
+- An endnote longer than a page is not divided.
+- On the canvas a vertical table is not divided at a page end: its rows run on across the page's edge.
+- On the canvas a page gap between two paragraphs keeps their spaces from collapsing while the next
+  layout is measured, in every document. Where the page breaks have moved, as when a font arrives
+  late, a page may so end some lines earlier than on the sheets, and the canvas may count a page more.
+- In a vertical paragraph with spaces, digits or Latin letters no stop hangs at a line's end: it goes
+  to the next line with the character before it.
+- Columns are not drawn: a vertical section with two or more is laid out in one, its lines as long
+  as the page's text area is high. Word sets them as bands, one above the other. The file keeps its columns.
 
 ## Acceptance
 
 Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 
 - `a paragraph that runs over a page end keeps its whole room, so what follows it stays in place`
+- `a paragraph over several pages gives back on the canvas what each page is filled further than it is high`
 - `each page shows only its own lines of a paragraph that runs over its end`
+- `a vertical paragraph is measured as it is drawn: its width is its room, its line edges are the cuts`
 - `a paragraph with floating drawings is no vertical text and keeps its drawings on its page`
 - `a vertical paragraph keeps the space above it that it was measured with, whatever stands before it`
 - `a paragraph with words of its own beside a box is vertical text, its box on its first page`
 - `a continuous section with another text direction starts on its own page`
+- `a note longer than its page goes on on the next pages, and its end takes room from the text`
+- `the end of a note stays in its section and takes pages of its own at the end of the text`
+- `a note that fits an empty page takes its line there and is not divided`
+- `the space below a paragraph whose note goes on does not open the next page`
+- `a horizontal page never divides a note`
+- `no pass resumes on the page that shows the rest of a note`
+- `the notes stand at the end of the text area, as high as the lines are long`
+- `the last paragraph keeps its room without the room of its notes`
+- `a paragraph is not shown on the page after its last line, though its note needs room`
+- `a vertical section with columns is laid out in one, so no column is lost`
+
+`vertical-notes-random.test.ts`: `random vertical text and its footnotes stand once, each page within its
+room`: 3,000 layouts of paragraphs, tables and whole boxes, with short and long notes, page breaks and kept blocks.
+
+`last-page-footnotes.test.ts`: `a vertical note that began on an earlier page shows its end on the
+last page`.
 
 E2E (`e2e/web/docs-print-text.spec.ts`): `Docs prints every word once in a document with vertical
-text`: paragraphs that run over page ends, landscape pages, a paragraph longer than two pages,
+text`: paragraphs that run over page ends, landscape pages, Chinese without spaces, Chinese and Japanese with
+stops that hang at the ends of lines (counted by their ink, as their boxes have no length), a paragraph longer than two pages,
 lines from the left, a picture and a text box over the text, a table, paragraphs with space above them
-after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box.
+after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box,
+footnotes (also on landscape pages, beside lines from the left, on the document's last page, half a page long,
+longer than two pages with and without text after them, and long enough to leave the next paragraph no
+room beside their end), and two columns after one without a page break.
+With footnotes, their words stand on the sheets once and in order, and the canvas has each page's notes
+at the same place. A stop that hangs stands behind its own line's end, so it never lies on the notes
+beside the text or on their separator (stops that hang, and footnotes; from the right and from the left).
 Each of them also looks at every vertical line on every sheet: within the page's margins, from its
-first letter on, about as thick as its font is high, and over no other line. Words that are all
-there can still be squashed or clipped.
+first letter on, about as thick as its font is high, and over no other line, and that no stop
+or bracket lies on the next character. Words that are all
+there can still be squashed or clipped. Save for the known gaps, the canvas shows each line on the
+same page and at the same place as the sheets, also after typing on a paragraph's second page.
+`Docs prints every word once where sections of every two directions meet at` `footnotes` and `footnotes that go
+on on the next page`: horizontal, `tbRl` and `btLr` sections, each after each, with a noted paragraph at every border.
+`Docs arrow keys in vertical text go along the line and to the next line, not to the next page`.
+`late-fonts.spec.ts`: `Docs Print of vertical text right after opening shows every word once, though a
+font is on its way`.

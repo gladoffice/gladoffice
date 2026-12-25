@@ -28,6 +28,15 @@ export function noteBandHeights(block: BlockBox, lineBoxes: LineBox[]): Float64A
   return bandH
 }
 
+/** Whether one of its lines or rows needs more with its notes than an empty page has. */
+export function noteRunsOn(block: BlockBox, pagePx: number): boolean {
+  if (block.tableRows) return block.tableRows.some((r) => r.height + (r.notesPx ?? 0) > pagePx)
+  const lines = block.lineBoxes ?? []
+  if (lines.length === 0) return block.height > pagePx
+  const notes = noteBandHeights(block, lines)
+  return lines.some((line, i) => line.height + (notes?.[i] ?? 0) > pagePx)
+}
+
 /**
  * Place a paragraph block (with widowControl).
  * With lineBoxes = null, degrades to F1 block-level placement.
@@ -89,7 +98,8 @@ export function _placeParaBlock(
   if (!lineBoxes || lineBoxes.length === 0) {
     // F1 block-level placement: push to the next page if it doesn't fit (when <= one page), otherwise F1-style hard cut
     if (totalH <= contentH) {
-      if (!pageEmpty()) newPage(block.top, curSection)
+      // again where the new page begins with the rest of a note
+      while (!pageEmpty() && !fits(totalH - spaceAfterPx - lead)) newPage(block.top, curSection)
     } else if (multiCol && !pageEmpty()) {
       // over-column block in a column region: single-column pages place it
       // directly and the NEXT block turns the page, but short columns can see
@@ -213,10 +223,11 @@ export function _placeParaBlock(
       newPage(block.top, curSection)
       // the next column of a region closing low on the page can be shorter than
       // the paragraph: place it again there, so it splits instead of running
-      // past the column bottom (its lines would show on no page)
+      // past the column bottom (its lines would show on no page); and a new page
+      // may begin with the rest of a note (flow.ts, startPage)
       const view = viewAt?.() ?? { block, lineBoxes }
       const viewH = view.block.height - spaceAfterPx - (view.block.lineLeadPx ?? 0)
-      if (multiCol && pageEmpty() && !fits(viewH)) {
+      if ((multiCol ? pageEmpty() : !pageEmpty()) && !fits(viewH)) {
         _placeParaBlock(
           view.block,
           view.lineBoxes,
@@ -374,13 +385,15 @@ export function _hardCutLines(
   for (let li = 0; li < lineBoxes.length; li++) {
     const lb = lineBoxes[li]
     const need = lb.height + (bandH?.[li] ?? 0)
-    if (!lb.lead && !fits(need - lead) && !pageEmpty()) {
+    // the next page may begin with the rest of a note, and be too full as well
+    while (!lb.lead && !fits(need - lead) && !pageEmpty()) {
       newPage(block.top + spaceBeforePx + lb.offsetInBlock, curSection)
     }
     place(need)
   }
   if (spaceAfterPx > 0) {
     if (!fits(spaceAfterPx) && !pageEmpty()) {
+      if (block.noteLinePx) return
       // geometric end of the block's text (height also carries the footnote reservation)
       newPage(block.top + block.height - spaceAfterPx - (block.footnoteExtraPx ?? 0), curSection)
     }

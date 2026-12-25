@@ -33,7 +33,12 @@ function rowOwnCells(row: TableRowBox): RowCellBox[] {
     while (n > 0 && c.lines[n - 1][0] >= naturalH - 0.5) n--
     return n === c.lines.length
       ? c
-      : { ...c, lines: c.lines.slice(0, n), childOf: c.childOf.slice(0, n), paraOf: c.paraOf.slice(0, n) }
+      : {
+          ...c,
+          lines: c.lines.slice(0, n),
+          childOf: c.childOf.slice(0, n),
+          paraOf: c.paraOf.slice(0, n),
+        }
   })
 }
 
@@ -232,6 +237,7 @@ export function _placeTable(
   curSection: number,
   onRowFill?: (row: number, targetPx: number, extraPx?: number) => void,
   onRowSplit?: (row: number, rules: RowSplitRule[]) => void,
+  besideNote?: () => boolean,
 ): number {
   // find header rows (the first N consecutive isHeader rows); a header block
   // taller than a full page doesn't repeat (Word probe 2026-08-16: a block at
@@ -258,9 +264,8 @@ export function _placeTable(
   // that doesn't fit the remaining space starts the table on a fresh page —
   // even when the block exceeds a full page (probe 2026-08-16, tdf88496 F30/F31;
   // legacy mode instead splits the header block in place)
-  if (block.modernTableHeaders && leadHeaderRows > 0 && !pageEmpty() && headerBlockH > remain()) {
+  while (block.modernTableHeaders && leadHeaderRows > 0 && !pageEmpty() && headerBlockH > remain())
     newPage(block.top, curSection)
-  }
 
   let rowCursor = block.top
   let placedHeader = false
@@ -279,6 +284,11 @@ export function _placeTable(
   let chainUntil = -1
   let retractable =
     block.modernTableHeaders && leadHeaderRows > 0 && headerBlockH <= contentH && !pageEmpty()
+  /** Goes on at `y` on a new page, and on the one after where the end of a note leaves no room. */
+  const turnTo = (y: number, repeatH: number, need: number) => {
+    newPage(y, curSection, repeatH, block.top)
+    if (besideNote?.() && !fits(need)) newPage(y, curSection, repeatH, block.top)
+  }
   const turnBeforeRow = (ri: number, repeatH: number): boolean => {
     if (retractable && ri === firstBodyRow) {
       retractable = false
@@ -292,7 +302,7 @@ export function _placeTable(
       newPage(block.top, curSection)
       return true
     }
-    newPage(rowCursor, curSection, repeatH, block.top)
+    turnTo(rowCursor, repeatH, rows[ri].height + (rows[ri].notesPx ?? 0))
     return false
   }
 
@@ -406,7 +416,7 @@ export function _placeTable(
           // the notes ride the first segment (the references sit in the row head)
           const need = seg + (prev === 0 ? notes : 0)
           if (!fits(need) && !pageEmpty()) {
-            newPage(rowCursor + prev, curSection, repeatH, block.top)
+            turnTo(rowCursor + prev, repeatH, need)
             segTurns++
             lastTurnPrev = prev
           }

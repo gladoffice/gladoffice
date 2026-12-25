@@ -30,6 +30,7 @@ import {
   type SectionHfHeights,
   type WidthPassState,
 } from '@gladoffice/docs-core/pagination'
+import { DOC_CSS_COMMITTED_EVENT } from '@gladoffice/docs-core/editor/cjk-punct-shrink'
 import { setColumnLayout } from '@gladoffice/docs-core/editor/column-layout'
 import type { ViewMode } from './doc-state'
 import {
@@ -223,7 +224,7 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
   // sectPr w:vAlign pages ride the same visual-translate channel
   const vaSpecs =
     viewMode === 'print' && !readMode && secList && hfHs
-      ? vAlignShiftSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs))
+      ? vAlignShiftSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs), floats)
       : []
   // sections whose content width differs from the canvas section: per-block wrap widths
   const secWSpecs =
@@ -255,6 +256,8 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
     viewMode === 'print' && !readMode && secList && hfHs
       ? verticalTextSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs), floats)
       : []
+  // measured before it stood upright: measure again
+  const turned = vertSpecs.some((s) => s.vertical && !s.el.classList.contains('doc-vert-block'))
   // one spec per block: mixed-column placement wins the width, translates add up
   const specLists = [
     gridSpecs,
@@ -276,5 +279,7 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
     layoutSpecs = [...mergedSpecs.values()]
   }
   setColumnLayout(editor.view, layoutSpecs, layoutBatch)
-  return { colSpecs, colGranted, secWSpecs, vertSpecs, charSpecs }
+  // the punctuation at the line ends was measured for lines of another length
+  if (turned) layoutBatch.then(() => document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT)))
+  return { colSpecs, colGranted, secWSpecs, vertSpecs, turned, charSpecs }
 }

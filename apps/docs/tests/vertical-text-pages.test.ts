@@ -1,14 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Vertical-text sections on the canvas and on the sheets (docs/spec/docs-vertical-text.md)
 import { describe, expect, it } from 'vitest'
+import { FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 import {
+  computeSectionedSlicesF2,
+  isResumePage,
+  lineStartAnchor,
+  measureBlocks,
+  runOnNotes,
   sectionGeoms,
+  sliceWithLineSplit,
   vAlignShiftSpecs,
+  verticalNotesBox,
   verticalTextSpecs,
   type BlockBox,
   type FloatBox,
+  type PageNoteItem,
   type PageSlice,
 } from '@gladoffice/docs-core/pagination'
+import { flowRects } from '@gladoffice/docs-core/upright-rects'
 import type { SectionInfo } from '@gladoffice/docx-engine'
 import { verticalPageCss } from '../src/renderer/pagination-preview-model'
 
@@ -54,6 +64,29 @@ const ruleOf = (css: string, page: number, idx: number) =>
     )
     .join('\n')
 
+describe('pages with a vertical alignment', () => {
+  it('the drawings that hang from a paragraph move with the text', () => {
+    const picture = paragraph(1, 'doc-img-float')
+    const image = picture.appendChild(document.createElement('div'))
+    const secs = [section({ vAlign: 'center' })]
+    const geoms = sectionGeoms(secs)
+    const dy = (geoms[0].contentHeight - 100) / 2
+    const beside = paragraph(2)
+    const pinned = paragraph(3)
+    const blocks = [
+      block(0, 0, 100, { el: paragraph(0) }),
+      block(2, 20, 40, { el: beside, floated: true }),
+      block(3, 20, 40, { el: pinned, floated: true, pageRelVyPx: 10 }),
+    ]
+    const floats = [
+      { el: image, top: 60, height: 60, anchorTop: 50, pinned: false, pageRelV: false },
+    ]
+    const slices: PageSlice[] = [{ start: 0, end: 100, section: 0 }]
+    const specs = vAlignShiftSpecs(blocks, slices, secs, geoms, floats)
+    expect(specs).toEqual([blocks[0].el, beside, picture].map((el) => ({ el, dx: 0, dy })))
+  })
+})
+
 describe('vertical-text pages', () => {
   it('a paragraph that runs over a page end keeps its whole room, so what follows it stays in place', () => {
     const blocks = [block(0, 0, 500), block(1, 500, 200), block(2, 700, 50)]
@@ -66,8 +99,23 @@ describe('vertical-text pages', () => {
     expect(rooms.map(Math.round)).toEqual([500, 200, 50])
   })
 
+  it('a paragraph over several pages gives back on the canvas what each page is filled further than it is high', () => {
+    const [wide] = sectionGeoms([
+      section({ textDirection: 'tbRl', pageWidth: 16838, pageHeight: 11906 }),
+    ])
+    const [fill, line] = [wide.contentHeight, wide.contentWidth!]
+    const blocks = [block(0, 0, 2 * fill + 100)]
+    const slices: PageSlice[] = [
+      { start: 0, end: fill, section: 0 },
+      { start: fill, end: 2 * fill, section: 0 },
+      { start: 2 * fill, end: 2 * fill + 100, section: 0 },
+    ]
+    const [spec] = verticalTextSpecs(blocks, slices, [vertical], [wide])
+    expect(spec.vertical!.trimPx).toBeCloseTo(2 * (fill - line))
+  })
+
   it('each page shows only its own lines of a paragraph that runs over its end', () => {
-    const blocks = [block(0, 0, 500), block(1, 500, 210, { spaceAfterPx: 10, drawnPx: 250 })]
+    const blocks = [block(0, 0, 500), block(1, 500, 210, { spaceAfterPx: 10 })]
     const slices: PageSlice[] = [
       { start: 0, end: 600, section: 0 },
       { start: 600, end: 710, section: 0 },
@@ -78,12 +126,45 @@ describe('vertical-text pages', () => {
     expect(css).toContain(
       `.pv-content > [data-idx="1"]{--vert-mb:${(210 - LINE).toFixed(2)}px !important;}`,
     )
-    // the box has room for 200, is drawn 250 wide, and its last half belongs to the next page
-    expect(ruleOf(css, 0, 1)).toContain('--pv-vsx:0.8000')
+    // the box is 200 wide, and its last half belongs to the next page
     expect(ruleOf(css, 0, 1)).toContain(`--pv-vdx:${(FILL - 700).toFixed(2)}px`)
-    expect(ruleOf(css, 0, 1)).toContain('clip-path:inset(0% 0.000% 0% 50.000%)')
+    expect(ruleOf(css, 0, 1)).toContain('clip-path:inset(-1in 0.00px -1in 100.00px)')
     expect(ruleOf(css, 1, 1)).toContain(`--pv-vdx:${(FILL - 100).toFixed(2)}px`)
-    expect(ruleOf(css, 1, 1)).toContain('clip-path:inset(0% 50.000% 0% 0.000%)')
+    expect(ruleOf(css, 1, 1)).toContain('clip-path:inset(-1in 100.00px -1in 0.00px)')
+  })
+
+  it('a vertical paragraph is measured as it is drawn: its width is its room, its line edges are the cuts', () => {
+    const page = document.createElement('div')
+    // drawn: lines 600 long, 20 thick, from the right edge at 700; the next block is horizontal
+    const [first, next] = [paragraph(0, 'doc-vert-block'), paragraph(1)]
+    first.textContent = 'three lines'
+    page.append(first, next)
+    const rect = (left: number, top: number, width: number, height: number) =>
+      new DOMRect(left, top, width, height)
+    first.getBoundingClientRect = () => rect(640, 100, 60, 600)
+    next.getBoundingClientRect = () => rect(100, 710, 600, 30)
+    const lines = [682, 662, 642].map((left) => rect(left, 100, 16, 500))
+    const { getClientRects } = Range.prototype
+    Range.prototype.getClientRects = () => lines as unknown as DOMRectList
+    try {
+      const { blocks } = measureBlocks(page, 100, 1)
+      expect(blocks.map((b) => [b.top, b.domHeight])).toEqual([
+        [0, 60],
+        [70, 30],
+      ])
+      const geoms = [{ contentHeight: 45, forceBreak: false }]
+      const slices = sliceWithLineSplit([{ ...blocks[0], widowControl: false }], geoms, 60, 1)
+      expect(slices.map((s) => [s.start, s.end])).toEqual([
+        [0, 40],
+        [40, 60],
+      ])
+      expect(lineStartAnchor(first, 42, 1)?.node).toBe(first.firstChild)
+      // a balloon's place beside the horizontal text below it, without the 540 px it is taller
+      const { top, left } = flowRects(page)(rect(100, 715, 50, 20))
+      expect([left, top]).toEqual([100, 175])
+    } finally {
+      Range.prototype.getClientRects = getClientRects
+    }
   })
 
   it('a paragraph with floating drawings is no vertical text and keeps its drawings on its page', () => {
@@ -163,7 +244,7 @@ describe('vertical-text pages', () => {
     expect(verticalTextSpecs(blocks, slices, [vertical], [geom], floats)[0].vertical).toBeDefined()
     const css = verticalPageCss(blocks, slices, [vertical], [geom], floats)
     expect(ruleOf(css, 0, 0)).toContain(
-      '.doc-textbox-stray{clip-path:inset(0% 0.000% 0% 50.000%);}',
+      '.doc-textbox-stray{clip-path:inset(-1in 0.00px -1in 100.00px);}',
     )
     expect(ruleOf(css, 0, 0)).not.toContain('hidden')
     expect(ruleOf(css, 1, 0)).toContain('> .doc-textbox{visibility:hidden;}')
@@ -176,6 +257,143 @@ describe('vertical-text pages', () => {
 })
 
 const lineBlock = (top: number, [height]: number[]): BlockBox => ({ top, height })
+
+describe('footnotes of vertical text', () => {
+  const PAGE = 600
+  const LINE_PX = 30
+  const geoms = [
+    { contentHeight: PAGE, forceBreak: false, vertical: 'tbRl' as const, contentWidth: 900 },
+    { contentHeight: PAGE, forceBreak: true },
+  ]
+  /** paragraphs of \`lines\` lines, each with the thickness of the note at its end */
+  const flow = (...paras: Array<[lines: number, notePx: number, section?: number]>) => {
+    let top = 0
+    return paras.map(([lines, notePx, section = 0]) => {
+      const textPx = lines * LINE_PX
+      const b: BlockBox = {
+        top,
+        height: textPx + notePx,
+        section,
+        lineBoxes: Array.from({ length: lines }, (_, i) => ({
+          offsetInBlock: i * LINE_PX,
+          height: LINE_PX,
+        })),
+        ...(notePx ? { footnoteExtraPx: notePx } : {}),
+        ...(notePx && section === 0 ? { noteLinePx: 20 } : {}),
+      }
+      top += textPx
+      return b
+    })
+  }
+  const slicesOf = (blocks: BlockBox[]) => {
+    const last = blocks.at(-1)!
+    return computeSectionedSlicesF2(
+      blocks,
+      geoms,
+      last.top + last.height - (last.footnoteExtraPx ?? 0),
+    )
+  }
+  const note = (id: string, height: number): PageNoteItem => ({
+    id,
+    no: Number(id),
+    text: id,
+    height,
+    lineEndsPx: Array.from({ length: height / 20 - 1 }, (_, i) => (i + 1) * 20),
+  })
+  /** what each page shows of its notes, and the room it has for them */
+  const shown = (slices: PageSlice[], notes: PageNoteItem[][]) => {
+    const pages = runOnNotes(
+      slices.map((_, i) => notes[i] ?? []),
+      slices,
+    )
+    pages.forEach((items, i) => {
+      const notesPx = items.reduce((sum, n) => sum + n.height, 0)
+      if (notesPx)
+        expect(slices[i].end - slices[i].start + notesPx + FOOTNOTE_SEPARATOR_H).toBeLessThan(
+          PAGE + 1,
+        )
+    })
+    return pages.map((items) => items.map((n) => [n.id, n.fromPx ?? 0, n.height]))
+  }
+  /** the parts of a note follow one another and make the whole */
+  const whole = (pages: ReturnType<typeof shown>, id: string) => {
+    let end = 0
+    for (const [, from, height] of pages.flat().filter((part) => part[0] === id)) {
+      expect(from).toBe(end)
+      end = Number(from) + Number(height)
+    }
+    return end
+  }
+
+  it('a note longer than its page goes on on the next pages, and its end takes room from the text', () => {
+    const slices = slicesOf(flow([1, 1500], [30, 0]))
+    const pages = shown(slices, [[note('1', 1500)]])
+    expect(whole(pages, '1')).toBe(1500)
+    // 554 px of the note beside its line, 584 less a line on a page of its own, 402 at most left
+    expect(slices.map((s) => s.end - s.start)).toEqual([30, 0, 180, 600, 120])
+  })
+
+  it('the end of a note stays in its section and takes pages of its own at the end of the text', () => {
+    for (const blocks of [flow([1, 700]), flow([1, 700], [3, 0, 1])]) {
+      const slices = slicesOf(blocks)
+      expect(slices[1]).toMatchObject({ start: 30, end: 30, section: 0 })
+      expect(whole(shown(slices, [[note('1', 700)]]), '1')).toBe(700)
+    }
+  })
+
+  it('a note that fits an empty page takes its line there and is not divided', () => {
+    const slices = slicesOf(flow([15, 0], [1, 400]))
+    expect(slices.map((s) => [s.start, s.end, s.noteOverPx])).toEqual([
+      [0, 450, undefined],
+      [450, 480, undefined],
+    ])
+  })
+
+  it('the space below a paragraph whose note goes on does not open the next page', () => {
+    const [noted, after] = flow([1, 700], [3, 0])
+    const blocks = [
+      { ...noted, height: noted.height + 10, spaceAfterPx: 10 },
+      { ...after, top: after.top + 10 },
+    ]
+    const slices = slicesOf(blocks)
+    expect(slices.map((s) => s.start)).toEqual([0, 40])
+  })
+
+  it('a horizontal page never divides a note', () => {
+    const [b] = flow([1, 1500, 1])
+    expect(slicesOf([b]).some((s) => s.noteOverPx)).toBe(false)
+  })
+
+  it('no pass resumes on the page that shows the rest of a note', () => {
+    const slices: PageSlice[] = [
+      { start: 0, end: 30, section: 0, noteOverPx: 50 },
+      { start: 30, end: 400, section: 0 },
+      { start: 400, end: 900, section: 0 },
+    ]
+    expect([1, 2].map((page) => isResumePage(slices, page))).toEqual([false, true])
+  })
+
+  it('the notes stand at the end of the text area, as high as the lines are long', () => {
+    const page = { left: 96, top: 90, fill: PAGE }
+    const at = (mode: 'tbRl' | 'btLr') =>
+      verticalNotesBox({ mode, linePx: 900 }, page, PAGE - 100, 100)
+    expect(at('tbRl')).toEqual({ left: 96, top: 90, width: 100, height: 900 })
+    expect(at('btLr')).toEqual({ left: 596, top: 90, width: 100, height: 900 })
+  })
+
+  it('the last paragraph keeps its room without the room of its notes', () => {
+    const blocks = [block(0, 0, 500, { footnoteExtraPx: 300 })]
+    const slices: PageSlice[] = [{ start: 0, end: 200, section: 0 }]
+    const [spec] = verticalTextSpecs(blocks, slices, [vertical], [geom])
+    expect(spec.vertical!.marginBottomPx + LINE).toBeCloseTo(200)
+  })
+
+  it('a vertical section with columns is laid out in one, so no column is lost', () => {
+    const [two] = sectionGeoms([section({ textDirection: 'tbRl', columns: 2 })])
+    expect(two).toMatchObject({ vertical: 'tbRl', contentWidth: LINE })
+    expect(two.cols ?? 1).toBe(1)
+  })
+})
 
 describe('vertical-text sections (sectPr w:textDirection)', () => {
   // landscape A4, 1800 twips top/bottom, 1440 left/right
@@ -282,6 +500,21 @@ describe('vertical-text sections (sectPr w:textDirection)', () => {
         sectionGeoms([section({})]),
       ),
     ).toEqual([])
+  })
+
+  it('a paragraph is not shown on the page after its last line, though its note needs room', () => {
+    const secs = [section(), section({ textDirection: 'btLr' })]
+    const blocks = [
+      block(0, 0, 100, { el: paragraph(0), footnoteExtraPx: 60 }),
+      block(1, 40, 30, { section: 1 }),
+    ]
+    const slices: PageSlice[] = [
+      { start: 0, end: 40, section: 0 },
+      { start: 40, end: 70, section: 1 },
+    ]
+    const css = verticalPageCss(blocks, slices, secs, sectionGeoms(secs))
+    expect(ruleOf(css, 1, 0)).toBe('')
+    expect(ruleOf(css, 1, 1)).toContain('visibility:visible')
   })
 
   it('verticalPageCss hides gap chrome siblings and reveals only the blocks on each page', () => {
