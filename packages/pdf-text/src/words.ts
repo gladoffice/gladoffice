@@ -16,6 +16,8 @@ export interface FaceSource {
   url: string
   bold: boolean
   italic: boolean
+  /** stands in for characters the font of the text lacks: the line box is not this face's */
+  fallback?: boolean
 }
 
 /** One word to draw, in CSS px from the page's top left. */
@@ -35,6 +37,8 @@ export interface Word {
   stroke?: { color: [number, number, number, number]; width: number }
   /** CSS letter-spacing in page px, after every character */
   letterSpacing?: number
+  /** where the baseline sits in the line box, when `face` does not say it (a fallback) */
+  baseline?: number
   face: FaceSource
   /** synthetic bold for a face without a bold style */
   fakeBold: boolean
@@ -115,12 +119,17 @@ export async function readWords(
       .flatMap((word) => (small ? smallCaps(word, lang) : [word]))
     if (!pieces.length) continue
     // a piece no face can draw leaves the whole node in the page picture
+    const sources = choose(style)
     const runs = await faceRuns(
       pieces.map((word) => word.text),
-      choose(style),
+      sources,
       load,
     )
     if (!runs) continue
+    // a browser gives text the line box of its own font, whichever font draws it
+    const line = [...runs.values()].flat().some((run) => run.face.fallback)
+      ? (await load(sources[0]!))?.baseline
+      : undefined
     const scale = element.offsetWidth
       ? element.getBoundingClientRect().width / element.offsetWidth
       : 1
@@ -149,6 +158,7 @@ export async function readWords(
           color,
           ...(stroke ? { stroke } : {}),
           ...(letterSpacing ? { letterSpacing } : {}),
+          ...(run.face.fallback && line ? { baseline: line } : {}),
           face: run.face,
           fakeBold: bold && !run.face.bold,
           fakeItalic: italic && !run.face.italic,
