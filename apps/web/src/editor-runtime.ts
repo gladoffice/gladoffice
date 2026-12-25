@@ -552,6 +552,9 @@ window.addEventListener(
     // and must not take the keys (shell.md, Editor dialogs over the whole window)
     if (isRegionKey(event)) {
       event.preventDefault()
+      // Sheets takes Shift+F6 in its grid for the sheet tabs
+      const back = new Event('gladoffice-previous-region', { cancelable: true })
+      if (event.shiftKey && !window.dispatchEvent(back)) return
       if (!document.querySelector('dialog[aria-modal="true"][open]'))
         send({ type: 'command', command: 'leave-editor' })
       return
