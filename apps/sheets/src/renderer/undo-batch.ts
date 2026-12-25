@@ -10,6 +10,7 @@ import { SheetsFilterService } from '@univerjs/sheets-filter'
 import { aiBulkUndoGate, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 import { preserveStyleReplay } from './style-replay-undo'
 import { attachVisualUndoToLastStep, pushVisualUndo, topUndoElement } from './univer-sync'
+import { filterInGrid } from './univer-sync/grid-filters'
 
 /** A value beside the grid's mutations, and how it is put back (undefined: it was not there). */
 interface Kept {
@@ -97,12 +98,14 @@ function* keptState(runtime: UniverRuntime, state: LazyWorkbookState): Iterable<
     // anew, from cells that may have changed since. Where they only moved with inserted or
     // deleted rows, the grid's Undo moves them back, and those that loaded since with them.
     const calculated = filter?.getAllFilterColumns().map(([, column]) => column.filteredOutRows)
+    const table = filterInGrid(state, sheetId)
     const put = (rows: unknown) => {
       const now = filters.getFilterModel(unitId, sheetId)
-      if (now && rows) now.filteredOutRows = rows as Set<number>
+      if (now && rows && table === filterInGrid(state, sheetId))
+        now.filteredOutRows = rows as Set<number>
     }
     yield [
-      `hidden ${sheetId}`,
+      `hidden ${sheetId} ${table}`,
       { value: filter?.filteredOutRows, put, mark: calculated && [filter, ...calculated] },
     ]
   }

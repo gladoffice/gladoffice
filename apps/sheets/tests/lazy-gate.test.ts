@@ -290,7 +290,7 @@ describe('lazyGateError', () => {
     expect(lazyGateError(state, { op: 'set_filter', sheetId: 'new1', range: 'A1:B5' })).toBeNull()
   })
 
-  it('keeps a table its filter, whose criteria can be set', () => {
+  it("lets a table's filter be set and cleared", () => {
     const state = lazyState({
       filterOrigins: new Map([
         [
@@ -307,7 +307,7 @@ describe('lazyGateError', () => {
         values: ['x'],
       }),
     ).toBeNull()
-    expect(lazyGateError(state, { op: 'clear_filter', sheetId: 'sh1' })).toContain('table')
+    expect(lazyGateError(state, { op: 'clear_filter', sheetId: 'sh1' })).toBeNull()
   })
 
   it('blocks set_data_validation until the sheet is indexed', () => {

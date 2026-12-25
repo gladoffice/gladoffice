@@ -88,7 +88,12 @@ const PIVOT_GATED_OPS = new Set([
   'unmerge_cells',
   'subtotal',
 ])
-const FILTER_GATED_OPS = new Set(['set_filter', 'clear_filter', 'set_filter_criteria'])
+const FILTER_GATED_OPS = new Set([
+  'set_filter',
+  'clear_filter',
+  'reapply_filter',
+  'set_filter_criteria',
+])
 /// Ops that only rewrite workbook.xml, never the sheet's own part.
 const SHEET_PART_EXEMPT_OPS = new Set([
   'rename_sheet',
@@ -188,25 +193,15 @@ export function lazyGateFailure(
               'Filter changes need the fully-loaded mode — this workbook is too large and streams partially, so filters cannot be edited.',
           }
     }
-    if (
-      operation.op !== 'set_filter_criteria' &&
-      state.filterOrigins.get(sheetId)?.origin === 'table'
-    ) {
-      return {
-        reason:
-          "This sheet's auto-filter belongs to a table and stays on it — only its criteria can be set.",
-        messageKey: 'appTableFilterNoEdit',
-      }
-    }
-    // A table keeps its own filter; the save refuses a sheet auto-filter over
+    // A table keeps its own filter; the save refuses a sheet auto-filter that reaches beyond
     // one. Re-checked per op at apply time, so a table earlier in the batch counts.
     if (operation.op === 'set_filter') {
-      const table = tableOverlapping(state, sheetId, parseRange(operation.range))
+      const table = tableOverlapping(state, sheetId, parseRange(operation.range), true)
       if (table !== null) {
         return {
           reason:
             `The range overlaps table "${table}", which has its own filter — a sheet auto-filter ` +
-            'cannot overlap a table. Filter a range outside the table.',
+            'cannot reach beyond a table. Filter a range in the table or outside it.',
         }
       }
     }

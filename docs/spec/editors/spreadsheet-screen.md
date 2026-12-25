@@ -74,24 +74,33 @@ Part of [editors.md](../editors.md); the other rules of Sheets are in
 shows its style, except over a fill or font colour of the cell`, `an inserted row or column takes
 the format of its neighbour, not the colour a rule shows`.
 
-### The filter of a file's table
+### The filters of a sheet and its tables
 
-- On a sheet without a filter of its own, the grid's filter is that of the first table, from the top
-  and then the left, that has a header and its filter buttons on: with them off the table's part has
-  no `<autoFilter>`, and no choice may write one. A choice in it, from its button, Clear, or
-  `set_filter_criteria`, is saved in the table, with the rows it hides. It opens with the choice the
-  file holds, its totals row is outside it, and what the grid has no form for stays in the file (a
-  date group, a hidden button, the sort), as in the sheet's own filter. Until 2026-12-24 no choice in
-  it was taken, as a save would have lost the criteria of the other columns.
-- It cannot be turned off or laid elsewhere, which a notice says. A line at the foot of the window
-  alone looked as if filtering were broken.
-- The button of every other table, and of one made since the file was opened, is that of Univer's
-  tables, whose choice no save reads: until 2026-12-24 it hid rows that came back with the file. It
-  is refused in the same words.
-- Filter (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for
-  such a filter; until 2026-12-24 only the save said so. Within a table made since the file was
-  opened it filters that table. Within a table of the file it covers the whole table without its
-  totals, as the saved filter does.
+- **Model.** A sheet has its own filter and one for each table that has a header and its filter
+  buttons on. A filter is its table's name (none: the sheet's own), its area and its columns'
+  criteria. The file is the source: `<autoFilter>` in the sheet and in each table's part. A criterion
+  nobody changed is kept as the file writes it, also a colour, icon or dynamic one. What picks a filter
+  for an op and what a criterion says of a cell is `packages/sheets-core/src/sheet-filters.ts`, for the
+  editor, the assistant's ops, the CLI and MCP alike.
+- **Which filter an op means.** `setFilter`: the one its range lies in (a whole table without its
+  totals). `setFilterCriteria`, `clearFilter` and `reapplyFilter` take `tableName`; without it, the
+  sheet's own filter, else the only one there is (for criteria: that has the column). Where several
+  fit, the op is refused and the tables are named. `clearFilter` takes the sheet's own filter off; a
+  table's stays on with no criteria. `reapplyFilter` without `tableName` takes every filter of the sheet.
+- **On the screen** the grid library holds one filter for a sheet. It is that of the table the
+  selection is in, else the sheet's own, else the last one; the button of another table brings its
+  filter in. The others wait in the state (`univer-sync/grid-filters.ts`): the rows they
+  hide stay hidden, they move with rows and columns, a save writes them, and an Undo first brings back
+  the filter it belongs to. A change of filter is no edit: it makes no Undo step and nothing to save.
+  Until all rows are loaded the grid stays with the sheet's own filter, else the first table's.
+- **Rows.** A row is hidden when any filter over it says so: with two tables side by side, Clear in one
+  leaves the rows the other hides. The save writes each filter of a changed sheet with the rows
+  that are hidden then.
+- With the buttons off the table's part has no `<autoFilter>`, and only Filter or `setFilter` in it
+  writes one. A table's filter cannot be turned off or laid elsewhere, which a notice says. Filter
+  (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for it.
+- Left out: a duplicated sheet's tables keep only the filter that was in the grid until the file is
+  opened again; the button of a table whose filter waits looks the same with and without criteria.
 - The filter of a file's table never covers its totals row or anything below the table, whoever writes
   there: a person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is
   written just below it, so a choice hid the totals row, in the file too, and Clear did not bring it
@@ -113,8 +122,15 @@ stays`, `the Undo of a choice in a table's filter leaves nothing to save`, `a ch
 an inserted row moved is written where the table is`, `a table without a header has no filter, as no
 save could write one`, `the assistant sets a table's filter as its
 button does` (`apps/sheets/tests/table-filter-edit.test.ts`); `the filter of a file's table is not
-turned off, which is said where it is seen` (`apps/sheets/tests/table-filter-notice.test.ts`); `a
-choice in the button of a table that no save writes is refused where it is made`, `Ctrl+Shift+L over
+turned off, which is said where it is seen` (`apps/sheets/tests/table-filter-notice.test.ts`); `two
+tables of a sheet keep their own filters: set, saved, opened again, one cleared`, `of two tables side
+by side, Clear in one leaves the rows the other hides`, `the grid has the filter of the table the
+selection is in, which is no edit`, `an Undo and a Redo go to the filter of their table, whichever is
+in the grid`, `a colour or dynamic criterion stays in the file until its column is changed`, `a filter
+that waits moves with an inserted row and hides anew when it is reapplied`, `the sheet's own filter
+and a table's are apart: the one goes, the other stays`, `an op that several tables fit is refused
+with their names, and the assistant reads them all` (`apps/sheets/tests/table-filters.test.ts`); `the
+button of a table opens the panel of the grid's filter, which is then the table's`, `Ctrl+Shift+L over
 cells that reach beyond a table is refused, and on the table it is saved`
   (`apps/sheets/tests/table-filter-choice.test.ts`); `finds the table of a Strict Open XML workbook`,
   `never lays a sheet's filter over a table it does not find`

@@ -412,7 +412,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const errorAlignDisposable = installErrorValueAlignment(runtime)
   const removeFormulaEngine = installFormulaEngine(runtime, lazyWorkbookRef)
   const lineMovesDisposable = installLineMoves(runtime)
-  refuseTablePaste(runtime, setMessage)
+  refuseTablePaste(runtime, lazyWorkbookRef, setMessage)
   // Renaming a sheet to a case variant of itself is not a duplicate.
   const sheetRenameFixDisposable = installSheetRenameFix()
   // Arrow keys stop at the sheet edge instead of wrapping to the far side.

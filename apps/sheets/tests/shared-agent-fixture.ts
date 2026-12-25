@@ -99,6 +99,8 @@ export function workbookFixture(
       getActiveWorkbook: () => workbook,
       undo: () => univer.__getInjector().get(ICommandService).executeCommand('univer.command.undo'),
       redo: () => univer.__getInjector().get(ICommandService).executeCommand('univer.command.redo'),
+      syncExecuteCommand: (id: string, params: object) =>
+        univer.__getInjector().get(ICommandService).syncExecuteCommand(id, params),
       // records Calculate Now; nothing calculates
       getFormula: () => formula,
     },

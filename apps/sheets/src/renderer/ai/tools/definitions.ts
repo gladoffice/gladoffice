@@ -254,7 +254,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'charts(addChart/editChart/deleteVisual/addSparkline/addShape/editShape/addImage) | ' +
       'pivot(addPivot/editPivot/refreshPivot) | ' +
       'table(addTable/addTableRow/addTableColumn/deleteTableRow/deleteTableColumn/deleteTable) | ' +
-      'data(setHyperlink/setFilter/clearFilter/setFilterCriteria/addConditionalFormat/' +
+      'data(setHyperlink/setFilter/clearFilter/reapplyFilter/setFilterCriteria/addConditionalFormat/' +
       'clearConditionalFormats/setDataValidation/setNote/addDefinedName/deleteDefinedName/removeDuplicates/textToColumns/subtotal/goalSeek/setCalculationMode/calculate/setDocumentInfo, the last alone in its batch). ' +
       'Limits: structural operations (row/column/cell insert-delete, subtotal, sheet add/delete/duplicate/move/hide) cannot share a batch with other classes; at most 2000 expanded cell changes — ' +
       'except the range-level bulk ops fillRange / copyRange / moveRange / convertToValues / clearRange / findReplace / sortRange / formatRange, which take up to 200,000 cells each ' +

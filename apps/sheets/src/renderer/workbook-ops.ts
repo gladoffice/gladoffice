@@ -39,6 +39,7 @@ import {
   type PivotLayout,
   type PivotLayoutErrorCode,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
@@ -54,6 +55,7 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { applyFormatPatchToRange } from './univer-sync'
+import { sheetFilterOn } from './univer-sync/grid-filters'
 import { aiBulkUndoGate } from './univer-state'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
@@ -88,18 +90,9 @@ export function applyAiTableAdd(
   }
   // The save refuses a table over the sheet auto-filter (a table keeps its own
   // filter), so it is refused here, before anything changes.
-  const filter = worksheet.getFilter()
-  if (filter) {
-    const filterBounds = filter.getRange().getRange()
-    if (
-      bounds.startRow <= filterBounds.endRow &&
-      filterBounds.startRow <= bounds.endRow &&
-      bounds.startColumn <= filterBounds.endColumn &&
-      filterBounds.startColumn <= bounds.endColumn
-    ) {
-      throw new Error(t('appTableOverlapsFilter', { range: filter.getRange().getA1Notation() }))
-    }
-  }
+  const filter = sheetFilterOn(runtime, state, op.sheetId)?.range
+  if (filter && areasOverlap(bounds, filter))
+    throw new Error(t('appTableOverlapsFilter', { range: areaText(filter) }))
   const headerValues =
     worksheet.getRange(bounds.startRow, bounds.startColumn, 1, width).getValues()[0] ?? []
   const columnNames: string[] = []

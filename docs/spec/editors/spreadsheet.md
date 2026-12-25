@@ -3092,7 +3092,7 @@ saves its drawing and undoes`;
   `OK without a change keeps a top 10 of the file, Clear takes it away`). The rows the
   file hides stand until a filter is set, cleared, applied again or moved; from then on each
   column's test is asked of the cell's present value, and a row is hidden when one says no
-  (`file-criteria.ts`). A date group, a month and a quarter compare the parts of the date (from 1904
+  (`packages/sheets-core/src/sheet-filters.ts`). A date group, a month and a quarter compare the parts of the date (from 1904
   where the workbook counts so), and a listed number is found in the
   notation of whoever saved the file (`4,00` is `4.00`). A condition such as greater than "Apple"
   compares texts in the order Sort has (Region formats); Univer lets none through. Top 10, averages and
