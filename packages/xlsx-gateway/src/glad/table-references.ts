@@ -10,15 +10,24 @@ const TOKENS = new RegExp(
 )
 const ITEMS = new RegExp(String.raw`\[(${ITEM})\]`, 'g')
 
-/** The formula with `edit`'s text for each `Table[asked]`; what `edit` leaves undefined stays. */
+/** The formula with `edit`'s text for each `Table[asked]`; what `edit` leaves undefined stays.
+ *  `isEnd`: it is one end of a range, beside a colon. */
 export function editTableReferences(
   formula: string,
-  edit: (table: string, asked: string) => string | undefined,
+  edit: (table: string, asked: string, isEnd: boolean) => string | undefined,
 ): string {
-  return formula.replace(TOKENS, (match, table?: string, asked?: string, at?: number) =>
+  return formula.replace(TOKENS, (match, table?: string, asked?: string, given?: number) => {
+    const at = Number(given)
     // after a '!' the name is another workbook's
-    table === undefined || formula[Number(at) - 1] === '!' ? match : (edit(table, asked!) ?? match),
-  )
+    if (table === undefined || formula[at - 1] === '!') return match
+    const isEnd =
+      formula.slice(0, at).trimEnd().endsWith(':') ||
+      formula
+        .slice(at + match.length)
+        .trimStart()
+        .startsWith(':')
+    return edit(table, asked!, isEnd) ?? match
+  })
 }
 
 /** The formula with the table's name for what a person writes without it inside the table:

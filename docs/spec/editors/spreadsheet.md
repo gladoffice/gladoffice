@@ -3417,7 +3417,7 @@ saves its drawing and undoes`;
   grid has the value the file gave it and no formula, so Univer neither reads nor computes it,
   and what reads the cell reads that value. Held are array formulas with their results, external
   workbooks, functions the engine lacks or that depend on the locale, outside sources, a range
-  from one table reference to another (Table references below), formulas that would take too long,
+  from one whole table column to another (Table references below), formulas that would take too long,
   and what is not certain: holding too much is acceptable, a wrong value is not. An error Excel computed is a value too; `#NAME?` and an empty text are none. A workbook too
   large to compute here holds every formula.
   - One gate decides (`holdFormulas` in `univer-sync/lazy-window.ts`), for every cell that is read
@@ -3558,13 +3558,17 @@ saves its drawing and undoes`;
     headers below).
   - `[@Cost]` as a person types it is stored as `[[#This Row],[Cost]]`, the only form a file
     may have.
-  - Not computed: a range from one table reference to another
-    (`SUM(Items[[#Headers],[Cost]]:[@Cost])`, a running total), which Univer cannot read; one of
-    the file is held, one typed here shows an error and is right in Excel.
+  - A range from one cell of a table to another is read
+    (`SUM(Items[[#Headers],[Cost]]:Items[[#This Row],[Cost]])`, a running total): Univer joins no
+    row to a cell, so an end in `[#This Row]` becomes `INDEX(column,ROW()-n)`. Not computed is one
+    between references of several cells (`Items[a]:Items[b]`, which Excel writes
+    `Items[[a]:[b]]`); one of the file is held, one typed here shows an error and is right in
+    Excel.
     In a copied sheet the formulas that name a table are held until the file is opened again.
     Acceptance (`apps/sheets/tests/table-references.test.ts`; each begins `table references`):
     `and names spelled like a function are computed at every step, and keep their text`,
     `of one row read the row of their formula, also after rows and columns were added`,
+    `make a running total, from the file and typed, from the header or down to the totals`,
     `may be a table alone, or a column alone inside of the table`,
     `without a table are text outside one and on a copied sheet, and a defined name goes before a table`,
     `follow a renamed column, a renamed sheet and a table dragged whole`,

@@ -162,7 +162,7 @@ export function expandTables(
   const named = formula.replace(BARE_NAME, (match, name?: string) =>
     name && isTable(name) ? `${name}[]` : match,
   )
-  return editTableReferences(named, (name, asked) => {
+  return editTableReferences(named, (name, asked, isEnd) => {
     const table = tables.get(name.toLowerCase())
     const { parts, columns: names } = tableRequest(asked)
     if (!table || names.some((column) => !table.columns.has(column))) return undefined
@@ -172,9 +172,16 @@ export function expandTables(
     if (!area || asks.includes(null as never)) return '#REF!'
     const columns = asks.length > 0 ? asks : [area.startColumn, area.endColumn]
     const [startColumn, endColumn] = [Math.min(...columns), Math.max(...columns)]
-    if (parts.includes('#this row'))
-      return `${rowsOf(table.name)}[[#This Row],[c${startColumn}]:[c${endColumn}]]`
     const [first, last] = [area.startRow + table.headers, area.endRow - table.totals]
+    const cellsOf = (startRow: number, endRow: number) => {
+      const cells = areaText({ startRow, endRow, startColumn, endColumn })
+      return `${formatSheetQualifier(sheet)}!${cells.replace(/[A-Z]+|\d+/g, '$$$&')}`
+    }
+    if (parts.includes('#this row'))
+      // the engine joins no row to a cell, but an INDEX, as in a running total
+      return isEnd && startColumn === endColumn && first < last
+        ? `INDEX(${cellsOf(first, last)},ROW()-${first})`
+        : `${rowsOf(table.name)}[[#This Row],[c${startColumn}]:[c${endColumn}]]`
     const rows = (parts.length > 0 ? parts : ['#data']).map(
       (part) =>
         ({
@@ -188,8 +195,7 @@ export function expandTables(
     const startRow = Math.min(...rows.map((row) => row![0]!))
     const endRow = Math.max(...rows.map((row) => row![1]!))
     if (startRow > endRow) return '#REF!'
-    const cells = areaText({ startRow, endRow, startColumn, endColumn })
-    return `${formatSheetQualifier(sheet)}!${cells.replace(/[A-Z]+|\d+/g, '$$$&')}`
+    return cellsOf(startRow, endRow)
   })
 }
 

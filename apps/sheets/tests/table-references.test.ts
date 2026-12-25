@@ -56,8 +56,8 @@ const READERS = {
   R3: { f: 'SUM(Fees[[#Headers],[Fee]]:Fees[[#This Row],[Fee]])', v: 3 },
 }
 
-function tablesBook(): Uint8Array {
-  const parts = unzipSync(trickyBook({ ...FEES, ...READERS } as never))
+function tablesBook(more = {}): Uint8Array {
+  const parts = unzipSync(trickyBook({ ...FEES, ...READERS, ...more } as never))
   const edit = (part: string, from: string, to: string) => {
     parts[part] = strToU8(strFromU8(parts[part]!).replace(from, to))
   }
@@ -185,8 +185,7 @@ describe('table references', () => {
     await put(b, 'Ledger', 'O5', 30)
     await b.settle()
     // Q and R stand in R and S, Fee in O
-    // the engine has no range up to the own row: held
-    expect(['R3', 'R4', 'S4', 'O6'].map((a1) => value(b, 'Ledger', a1))).toEqual([2, 40, 3, 51])
+    expect(['R3', 'R4', 'S4', 'O6'].map((a1) => value(b, 'Ledger', a1))).toEqual([2, 40, 21, 51])
     // typed as a person writes it
     await perform(b, typed('Ledger', 4, 17, '=Fees[@Fee]*3+Fees[@[Fee]]'))
     await b.settle()
@@ -197,8 +196,52 @@ describe('table references', () => {
     )
     const again = await liveWorkbook(saved, 'again.xlsx')
     expect(['R3', 'R4', 'S4', 'O6', 'R5'].map((a1) => value(again, 'Ledger', a1))).toEqual([
-      2, 40, 3, 51, 120,
+      2, 40, 21, 51, 120,
     ])
+  }, 120_000)
+
+  it('make a running total, from the file and typed, from the header or down to the totals', async () => {
+    const fee = (part: string) => `Fees[[#${part}],[Fee]]`
+    const down = `SUM(${fee('Headers')}:${fee('This Row')})`
+    const up = `SUM(${fee('This Row')}:${fee('Totals')})`
+    const whole = `ROWS(${fee('Headers')}:${fee('Totals')})`
+    const own = Object.fromEntries(
+      [2, 3, 4].flatMap((row) => [
+        [`S${row}`, { f: down, v: [1, 3, 6][row - 2] }],
+        [`T${row}`, { f: up, v: [12, 11, 9][row - 2] }],
+      ]),
+    )
+    const b = await liveWorkbook(tablesBook({ ...own, U2: { f: whole, v: 5 } }))
+    for (const row of [1, 2, 3])
+      await perform(b, typed('Ledger', row, 21, `=SUM(Fees[[#Headers],[Fee]]:Fees[@Fee])`))
+    // above the data and below it there is no such row
+    await perform(b, typed('Ledger', 0, 21, `=${down}`))
+    await perform(b, typed('Ledger', 7, 21, `=${down}`))
+    const at = (columns: string, rows: number[]) =>
+      columns.split('').map((column) => rows.map((row) => value(b, 'Ledger', `${column}${row}`)))
+    await b.settle()
+    expect(at('STV', [2, 3, 4])).toEqual([
+      [1, 3, 6],
+      [12, 11, 9],
+      [1, 3, 6],
+    ])
+    expect(at('UV', [2])).toEqual([[5], [1]])
+    for (const a1 of ['V1', 'V8']) expect(value(b, 'Ledger', a1)).toMatch(/^#/)
+    await put(b, 'Ledger', 'N3', 20)
+    expect(at('SV', [2, 3, 4])).toEqual([
+      [1, 21, 24],
+      [1, 21, 24],
+    ])
+    expect(at('T', [2, 3, 4])).toEqual([[48, 47, 27]])
+    await perform(b, insert('Ledger', 2))
+    await put(b, 'Ledger', 'N3', 5)
+    expect(at('SV', [2, 4, 5])).toEqual([
+      [1, 26, 29],
+      [1, 26, 29],
+    ])
+    expect(at('U', [2])).toEqual([[6]])
+    const saved = await b.save()
+    expect(strFromU8(unzipSync(saved)['xl/worksheets/sheet1.xml']!)).toContain(`<f>${down}</f>`)
   }, 120_000)
 
   it('may be a table alone, or a column alone inside of the table', async () => {
