@@ -35,6 +35,13 @@ const box = (text: string) =>
     WPS,
     `<wps:wsp xmlns:wps="${WPS}"><wps:cNvSpPr txBox="1"/><wps:spPr>${SHAPE}</wps:spPr><wps:txbx><w:txbxContent>${p(run(text))}</w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>`,
   )
+const CHART = (place: (uri: string, graphic: string) => string) =>
+  place(
+    'http://schemas.openxmlformats.org/drawingml/2006/chart',
+    '<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId30"/>',
+  )
+const inLine = (uri: string, graphic: string) =>
+  `<w:r><w:drawing><wp:inline><wp:extent cx="300000" cy="300000"/><wp:docPr id="8" name="C"/><a:graphic><a:graphicData uri="${uri}">${graphic}</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
 const NEIGHBOUR = p(run('Other') + box('Beside'))
 
 async function open(cell: string) {
@@ -132,4 +139,41 @@ it('a deleted text box is gone from its cell, also of two paragraphs that read t
   expect(cell).toContain(`<w:tc>${same}`)
   expect(cell.split('Boxed')).toHaveLength(2)
   expect(cell.split('Words')).toHaveLength(3)
+})
+
+it('a deleted text box takes nothing with it that the editor does not show', async () => {
+  for (const chart of [CHART(floating), CHART(inLine)]) {
+    const { at, drop, save } = await open(p(run('Words') + box('Boxed') + chart))
+    drop(at('docCellBoxes')[0]!)
+    expect((await save()).cell).toContain(`<w:tc>${p(run('Words') + '<w:r></w:r>' + chart)}</w:tc>`)
+  }
+})
+
+it('beside a nested table that stays a deleted text box stays too, and no row is rebuilt', async () => {
+  const cell = p(run('Words') + box('Boxed')) + inner('Inner') + p()
+  const { at, drop, save } = await open(cell)
+  drop(at('docCellBoxes')[0]!)
+  expect((await save()).cell).toContain(`<w:tc>${cell}</w:tc>`)
+})
+
+it('of two floating pictures in one paragraph, shown as boxes, both go', async () => {
+  const { at, drop, save } = await open(p(PICTURE + PICTURE) + p())
+  drop(at('docCellBoxes')[0]!)
+  expect((await save()).cell).not.toContain('<w:drawing')
+})
+
+it('a deleted horizontal rule is gone from its cell', async () => {
+  const rule =
+    '<w:r><w:pict xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">' +
+    '<v:rect style="width:0;height:1.5pt" o:hralign="center" o:hrstd="t" o:hr="t" fillcolor="#a0a0a0" stroked="f"/></w:pict></w:r>'
+  const { at, drop, save } = await open(p(run('Before')) + p(rule) + p())
+  drop(at('docInlineImage')[0]!)
+  expect((await save()).cell).not.toContain('<w:pict')
+})
+
+it('nothing is cut where the tables of the file are not those shown', async () => {
+  const cell = '<w:tbl><w:tblPr/></w:tbl>' + p() + inner('Inner') + p()
+  const { at, drop, save } = await open(cell)
+  drop(at('docNestedTable')[0]!)
+  expect((await save()).cell).toContain(cell)
 })

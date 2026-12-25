@@ -343,24 +343,22 @@ export function tableTextsPatchFromModel(
       if (!originalCell || cell.vMerge === 'continue') return null
       const patch = textsOf(cell, originalCell)
       const tables = [...(originalCell.nestedTables ?? []).keys()]
-      const boxes = [...new Set(originalCell.anchoredBoxAnchors)]
-      const held = cell.held ?? { tables, boxes }
-      const goneBoxes = boxes.filter((i) => !held.boxes.includes(i))
-      const inOrder = (now: number[], was: number[]) =>
-        now.every((n, i) => was.includes(n) && (!i || n > now[i - 1]!))
-      if (!inOrder(held.tables, tables) || !inOrder(held.boxes, boxes)) regenerate = true
-      // no paragraph patch beside a nested table that stays
-      if (goneBoxes.length && held.tables.length) regenerate = true
+      const anchors = originalCell.anchoredBoxAnchors ?? []
+      const held = cell.held ?? { tables, boxes: anchors }
+      // a shape of a group or of VML has no drawing of its own: it stays
+      const goneBoxes = (originalCell.anchoredBoxes ?? []).flatMap(({ drawingIndex }, i) =>
+        drawingIndex === undefined || held.boxes.includes(anchors[i]!)
+          ? []
+          : [{ para: anchors[i]!, drawing: drawingIndex }],
+      )
+      if (!held.tables.every((n, i) => n >= 0 && (!i || n > held.tables[i - 1]!))) regenerate = true
       if (!goneBoxes.length && held.tables.length === tables.length) return patch
       changed = true
       const kept = patch && 'nested' in patch ? patch.nested : undefined
       const nested = tables.map((i) =>
         held.tables.includes(i) ? (kept?.[held.tables.indexOf(i)] ?? null) : 'gone',
       )
-      const own = kept ? null : (patch as readonly CellParaPatch[] | null)
-      const paras = goneBoxes.length
-        ? cell.richParas!.map((p, i) => own?.[i] ?? (goneBoxes.includes(i) ? placed(p) : null))
-        : (own ?? undefined)
+      const paras = kept ? undefined : ((patch as readonly CellParaPatch[] | null) ?? undefined)
       return { nested, paras, goneBoxes }
     })
   })

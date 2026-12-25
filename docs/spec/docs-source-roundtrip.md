@@ -353,17 +353,26 @@ engine.
   exactly as they were read; only the new or changed rows are generated.
   - `insertTableRow leaves the existing rows as written`
 - **What is deleted from a table cell is gone from the file** (2026-12-25): a nested table, by
-  itself or beside others, a floating picture and a text box, each with a content control that
-  held nothing else. The rest of the cell and its row keep their bytes, and a cell always keeps
-  one paragraph, as Word asks. `setTableCell` replaces text alone and keeps all of these. A
-  chart in a cell is not shown, so it stays until its paragraph goes. Tables in headers,
-  footers, notes, comments and text boxes are display-only: nothing is deleted in them.
+  itself or beside others, a floating picture, a horizontal rule and a text box, a nested table
+  with the content control that held nothing else. The rest of the cell and its row keep their
+  bytes, and a cell always keeps one paragraph, as Word asks. `setTableCell` replaces text alone
+  and keeps all of these. What the editor does not show in a cell (a chart, ink, an embedded
+  object) stays when something beside it is deleted. Tables in headers, footers, notes, comments
+  and text boxes are display-only: nothing is deleted in them. Losing what was not deleted is
+  worse than keeping what was, so a deletion that cannot be cut out alone is not written: a text
+  box in a cell that also holds a nested table, a shape of a group or of VML, and a nested table
+  in a cell where the file has a table the editor does not show.
   Acceptance (`apps/docs/tests/cell-delete-save.test.ts`):
   - `a deleted nested table is gone from the file, the rest of its cell as read`
   - `of several nested tables the deleted one goes, and an edit in one that stays lands in it`
   - `a nested table replaced by text over a selection leaves the text alone`
   - `a deleted floating picture is gone from its cell, its file with it`
   - `a deleted text box is gone from its cell, also of two paragraphs that read the same`
+  - `a deleted text box takes nothing with it that the editor does not show`
+  - `beside a nested table that stays a deleted text box stays too, and no row is rebuilt`
+  - `of two floating pictures in one paragraph, shown as boxes, both go`
+  - `a deleted horizontal rule is gone from its cell`
+  - `nothing is cut where the tables of the file are not those shown`
 - **Bookmarks stay paired.** A paragraph or table-cell paragraph written again after
   typing keeps the bookmark starts and ends it had, with their ids: the starts after its
   properties, the ends at its end, so a bookmark that ends in another paragraph stays

@@ -3,11 +3,12 @@
 // original it came from, inside the content control that held it, with that original's
 // bookmarks and comment markers (docs/spec/docs-source-roundtrip.md, Writer hygiene).
 import { paragraphPermMarkers } from '../perm-ranges'
-import type { CellParaPatch } from '../generate'
+import { xmlSegments, type CellParaPatch } from '../generate'
 import { lostMarkers, withMarkers, type Markers } from './markers'
 import { EMPTY_SDT } from './values'
 
 type Seg = { start: number; end: number }
+export type CellDrawing = { para: number; drawing: number }
 
 /** a paragraph split from one in a content control: inside a repeating-section item, as
  * Word's own Enter there adds to the item; else after the controls that end with it */
@@ -49,6 +50,23 @@ export function withoutEmptied(tcXml: string, out: string): string {
   if (!EMPTY_SDT.test(tcXml))
     for (let prev = ''; prev !== out;) [prev, out] = [out, out.replace(EMPTY_SDT, '')]
   return /<w:p[\s/>]/.test(out) ? out : out.replace(/<\/w:tc>$/, '<w:p/></w:tc>')
+}
+
+/** the cell without those drawings: `drawing` counts as the reader does, past every fallback;
+ * whatever else the paragraph holds stays, and all of it beside a nested table */
+export function withoutDrawings(tcXml: string, gone: readonly CellDrawing[]): string {
+  if (/<w:tbl[\s>]/.test(tcXml)) return tcXml
+  const read = tcXml.replace(/<mc:Fallback[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
+  const paras = xmlSegments(tcXml, 'w:p', 0, tcXml.length)
+  const choices = xmlSegments(tcXml, 'mc:AlternateContent', 0, tcXml.length)
+  return gone
+    .flatMap(({ para, drawing }) => {
+      const p = paras[para]
+      const at = p && xmlSegments(read, 'w:drawing', p.start, p.end)[drawing]
+      return at ? [choices.find((c) => c.start < at.start && at.end < c.end) ?? at] : []
+    })
+    .sort((a, b) => b.start - a.start)
+    .reduce((xml, cut) => xml.slice(0, cut.start) + xml.slice(cut.end), tcXml)
 }
 
 export function cellPlacement(tcXml: string, paras: readonly CellParaPatch[], segs: Seg[]) {
