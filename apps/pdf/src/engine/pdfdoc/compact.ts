@@ -125,6 +125,9 @@ class Reader {
   }
 }
 
+/** The key that marks a profile whose alternate is the colour space the file had (liftResources.ts). */
+export const KEPT_SPACE = 'GladOfficeSpace';
+
 export const get = (value: Value, key: string) =>
   value.kind === 'dict' ? value.pairs.find((p) => name(p.key) === key)?.value : undefined;
 

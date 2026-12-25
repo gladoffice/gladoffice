@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { JpegEncoder } from '../pdfium/compress';
 import { PdfDocument } from '../pdfium/document';
+import { openToWrite } from '../text/pdfdoc/prepareForEditing';
 import {
   applyRedactions,
   listRedactions,
@@ -96,7 +97,7 @@ async function redactTogether(
   const refuse = (message: string): never => {
     throw new PdfError('UNSUPPORTED', message, at);
   };
-  const doc = await PdfDocument.open(bytes, password);
+  const doc = await openToWrite(bytes, password);
   const read = (index: number) => {
     const page = visibleText(doc, index, refuse);
     const letters = page.characters.length;

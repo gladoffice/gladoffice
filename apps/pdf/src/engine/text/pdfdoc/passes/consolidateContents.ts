@@ -31,8 +31,11 @@ interface ConsolidateResult {
   pages: number[];
 }
 
-export async function consolidateContents(bytes: Uint8Array): Promise<ConsolidateResult | null> {
-  const pdf = await RawPdf.parse(bytes);
+export async function consolidateContents(
+  bytes: Uint8Array,
+  read?: RawPdf | null,
+): Promise<ConsolidateResult | null> {
+  const pdf = read ?? (await RawPdf.parse(bytes));
   if (!pdf) return null;
   if (pdf.encrypted) return null;
 

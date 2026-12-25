@@ -1,53 +1,107 @@
 // SPDX-License-Identifier: Apache-2.0
-import { parseValue } from '@/engine/pdfdoc/compact';
+import { KEPT_SPACE, parseValue } from '@/engine/pdfdoc/compact';
+import { toLatin1 } from '../bytes';
 import { RawPdf, spliceValue } from '../raw';
 import { appendRevision, plainObject } from '../revision';
 
+/** Above this the reading costs more than the repair is worth. */
+const MAX_BYTES = 96 * 1024 * 1024;
 /** In a protected file a string is encrypted for the number of the object that holds it. */
 const STRING = /\(|(?<!<)<(?!<)/;
 
+/** The components of a colour space that PDFium does not write, where an ICC profile can have as many. */
+function componentsOf(space: string): number {
+  const family = /^\s*\[\s*\/(\w+)/.exec(space)?.[1] ?? '';
+  if (/^(CalRGB|Lab)$/.test(family)) return 3;
+  if (/^(CalGray|Separation|Indexed)$/.test(family)) return 1;
+  const value = family === 'DeviceN' ? parseValue(space) : null;
+  const inks = value?.kind === 'array' ? value.items[1] : undefined;
+  return inks?.kind === 'array' && [1, 3, 4].includes(inks.items.length) ? inks.items.length : 0;
+}
+
 /**
- * Gives each gradient and pattern that a page's resources hold inline an object of its own: PDFium
- * names them by object number in the content it writes, and `0 0 R` is nothing. Null when none is.
+ * Makes what the pages' resources name survive PDFium's writing of a page (docs/spec/editors/pdf.md,
+ * What an edit keeps of its page). Null when there is nothing to do.
+ *
+ * - An inline gradient or pattern gets an object of its own: PDFium names it by its number, and
+ *   `0 0 R` is nothing.
+ * - Of the colour spaces of an array PDFium writes only ICC-based ones. The others become the
+ *   alternate of a profile that nobody can read, which draws the same, until the save puts them
+ *   back (`keepSpaces`, scrub.ts).
+ *
+ * `imageSpaces` are the colour spaces that stay, as pictures in the page's content use them.
  */
-export async function liftResources(bytes: Uint8Array): Promise<Uint8Array | null> {
-  const pdf = await RawPdf.parse(bytes);
+export async function liftResources(
+  bytes: Uint8Array,
+  read?: RawPdf | null,
+  imageSpaces?: ReadonlySet<string>,
+): Promise<Uint8Array | null> {
+  // a signed file must stay as it is
+  if (bytes.length > MAX_BYTES || toLatin1(bytes).includes('/ByteRange')) return null;
+  const pdf = read ?? (await RawPdf.parse(bytes, true));
   if (!pdf) return null;
   const bodies = new Map<number, string>();
+  const spaces = new Map<string, number>();
+  /** Whether there is a space whose numbers a picture reads otherwise than a profile's. */
+  let decodes = false;
   let next = pdf.highestObjectNumber + 1;
 
-  const lift = (dict: string, [key, ...path]: string[]): string => {
-    const span = key ? pdf.valueSpan(dict, key) : null;
-    if (!span) return key ? dict : liftEntries(dict);
-    const ref = /^(\d+)\s+\d+\s+R\b/.exec(span.text);
-    if (!ref) return spliceValue(dict, span, lift(span.text, path));
-    visit(Number(ref[1]), path);
+  const lift = async (dict: string, [key, ...path]: string[], table: string): Promise<string> => {
+    if (!key) return liftEntries(dict, table);
+    const span = pdf.valueSpan(dict, key);
+    if (!span) return dict;
+    const ref = pdf.dictRef(dict, key);
+    if (ref === null) return spliceValue(dict, span, await lift(span.text, path, table));
+    await visit(ref, path, table);
     return dict;
   };
-  const liftEntries = (table: string): string => {
-    const value = parseValue(table);
-    for (const entry of value.kind === 'dict' ? value.pairs : []) {
-      const span = pdf.valueSpan(table, entry.key.slice(1));
-      if (entry.value.kind !== 'dict' || !span) continue;
-      if (pdf.encrypted && STRING.test(span.text)) continue;
-      bodies.set(next, span.text);
-      table = spliceValue(table, span, `${next++} 0 R`);
+  const liftEntries = async (dict: string, table: string): Promise<string> => {
+    const value = parseValue(dict);
+    for (const { key, value: held } of value.kind === 'dict' ? value.pairs : []) {
+      const span = pdf.valueSpan(dict, key.slice(1));
+      if (!span || (held.kind !== 'ref' && pdf.encrypted && STRING.test(span.text))) continue;
+      if (table !== 'ColorSpace') {
+        if (held.kind !== 'dict') continue;
+        bodies.set(next, span.text);
+        dict = spliceValue(dict, span, `${next++} 0 R`);
+        continue;
+      }
+      const space = held.kind === 'ref' ? ((await pdf.load(held.num)) ?? '') : span.text;
+      const n = key.startsWith('/Default') || imageSpaces?.has(key) ? 0 : componentsOf(space);
+      if (!n) continue;
+      decodes ||= /^\s*\[\s*\/(Indexed|Lab)/.test(space);
+      const profile = spaces.get(span.text) ?? next++;
+      spaces.set(span.text, profile);
+      const kept = `/N ${n} /Alternate ${span.text} /${KEPT_SPACE} true /Length 0`;
+      bodies.set(profile, `<< ${kept} >>\nstream\n\nendstream`);
+      dict = spliceValue(dict, span, `[/ICCBased ${profile} 0 R]`);
     }
-    return table;
+    return dict;
   };
-  const visit = (num: number, path: string[]): void => {
-    const body = bodies.get(num) ?? pdf.objectBody(num);
-    const lifted = body && lift(body, path);
+  const visit = async (num: number, path: string[], table: string): Promise<void> => {
+    const body = bodies.get(num) ?? (await pdf.load(num));
+    const lifted = body && (await lift(body, path, table));
     if (lifted && lifted !== body) bodies.set(num, lifted);
   };
 
   const seen = new Set<number>();
-  for (let at of pdf.pageNumbers() as (number | null)[])
+  for (const page of pdf.pageNumbers())
     // a page without resources of its own has its parent's
-    for (; at !== null && !seen.has(at); at = pdf.dictRef(pdf.objectBody(at) ?? '', 'Parent')) {
+    for (let at: number | null = page; at !== null && !seen.has(at);) {
       seen.add(at);
-      for (const table of ['Shading', 'Pattern']) visit(at, ['Resources', table]);
+      for (const table of ['Shading', 'Pattern', 'ColorSpace'])
+        await visit(at, ['Resources', table], table);
+      at = pdf.dictRef(pdf.objectBody(at) ?? '', 'Parent');
     }
+  if (decodes && !imageSpaces) {
+    const names = new Set<string>();
+    for (const num of pdf.pageNumbers()) {
+      const content = toLatin1((await pdf.pageContent(num)) ?? new Uint8Array());
+      for (const [, name] of content.matchAll(/\/(?:CS|ColorSpace)\s*(\/[^\s/<>()[\]]+)/g))
+        names.add(name!);
+    }
+    if (names.size) return liftResources(bytes, pdf, names);
+  }
   const objects = [...bodies].map(([num, body]) => ({ num, body: plainObject(body) }));
   return objects.length ? appendRevision(pdf, objects, true) : null;
 }

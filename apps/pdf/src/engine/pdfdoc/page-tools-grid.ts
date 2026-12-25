@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { PdfError } from '../errors';
 import { PdfDocument } from '../pdfium/document';
+import { openToWrite } from '../text/pdfdoc/prepareForEditing';
 import { createBlankDocument } from '../pdfium/create';
 import { deletePages, importPages } from '../pdfium/pages';
 import { DisplayTransform } from '../text/model/DisplayTransform';
@@ -20,7 +21,7 @@ export async function createGridSplit(
   if (![2, 4, 9].includes(count))
     throw new PdfError('INVALID_ARGUMENT', 'Grid split requires 2, 4 or 9 cells');
   const { cols, rows } = pageGrid(count);
-  const source = await PdfDocument.open(bytes, password);
+  const source = await openToWrite(bytes, password);
   let output: PdfDocument | undefined;
   let appearances: PdfDocument | undefined;
   try {

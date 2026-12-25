@@ -29,7 +29,7 @@ import { createNup } from '../engine/pdfdoc/page-tools-nup';
 import { scalePagesToPaper } from '../engine/pdfdoc/page-tools-size';
 import { createField, deleteField, freeSignatureName, updateField } from '../engine/pdfium/forms';
 import { duplicatePages, insertBlankPages } from '../engine/pdfium/pages';
-import { PdfDocument } from '../engine/pdfium/document';
+import { openToWrite } from '../engine/text/pdfdoc/prepareForEditing';
 import { drawUndrawnText } from '../engine/pdfium/undrawn-text';
 import { addSignatureField } from '../engine/sign/placeholder';
 import type { PdfApplyEnv, PdfOutputFile, PdfApplyState } from './apply';
@@ -314,7 +314,7 @@ export async function reopenSaved(
   bytes = saveDocument(state.doc),
 ): Promise<void> {
   const { doc } = state;
-  state.doc = await PdfDocument.open(bytes, env.password);
+  state.doc = await openToWrite(bytes, env.password);
   doc.dispose();
   state.edited = true;
 }

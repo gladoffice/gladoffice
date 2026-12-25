@@ -38,6 +38,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { openToWrite } from '@/engine/text/pdfdoc/prepareForEditing';
 import { trustedCertificateBytes } from './trustStore';
 
 const P12_FILTER = { name: 'Digital ID', extensions: ['p12', 'pfx'] };
@@ -141,7 +142,7 @@ export const protectActions = {
       'redactApply',
       async (bytes) => {
         // Work on a private document: a failed sanitisation cannot half-redact the viewer.
-        const doc = await PdfDocument.open(bytes, password);
+        const doc = await openToWrite(bytes, password);
         try {
           for (const area of areas) markAreaRedaction(doc, area.index, area.rect);
           text = redactedText(doc);

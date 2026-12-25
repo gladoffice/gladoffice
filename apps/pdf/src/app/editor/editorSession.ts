@@ -147,19 +147,21 @@ export async function attachToCurrentDocument(): Promise<void> {
   const work = (async () => {
     if (isEditorAttached()) return;
     // Repairs and native snapshot publication must never cross a source epoch.
-    const prepared = isSigned(st.doc!) ? st.file!.bytes : await prepareBytes(st.file!.bytes);
+    const { bytes } = st.file!;
+    const prepared = isSigned(st.doc!) ? bytes : await prepareBytes(bytes);
     if (!isCurrent()) return;
-    if (prepared !== st.file!.bytes) {
-      const adopted = await adoptBytes(prepared, () => {
+    if (prepared !== bytes) {
+      const assertCurrent = () => {
         if (!isCurrent()) throw new EditorAttachmentSuperseded();
-      });
+      };
+      const adopted = await adoptBytes(bytes, assertCurrent, prepared);
       if (!adopted) return;
       expected = adopted;
     }
     if (!isCurrent()) return;
     lastPages = [];
     try {
-      await attachEditor(expected, prepared, editorStore, documentStore.getState().dirty);
+      await attachEditor(expected, bytes, editorStore, documentStore.getState().dirty);
     } catch (error) {
       if (error instanceof EditorAttachmentSuperseded || !isCurrent()) return;
       throw error;

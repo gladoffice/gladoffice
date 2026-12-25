@@ -22,7 +22,8 @@ import { COMPRESS_PRESETS } from '../app/document/compress-presets';
 import { compressDocument, type JpegEncoder } from '../engine/pdfium/compress';
 import { createBlankDocument } from '../engine/pdfium/create';
 import { FallbackFontError, resetFallbackFonts } from '../engine/fonts/fallback';
-import { PdfDocument } from '../engine/pdfium/document';
+import type { PdfDocument } from '../engine/pdfium/document';
+import { openToWrite } from '../engine/text/pdfdoc/prepareForEditing';
 import { drawUndrawnText } from '../engine/pdfium/undrawn-text';
 import { pageHasText } from '../engine/pdfium/page-content';
 import type { ImageSource } from '../engine/pdfium/objects';
@@ -274,7 +275,7 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
       return `compressed the PDF from ${before.length} to ${after} bytes`;
     }
     state.doc.dispose();
-    state.doc = await PdfDocument.open(before, env.password);
+    state.doc = await openToWrite(before, env.password);
     out.warnings.push({
       code: 'not_smaller',
       message: `op ${out.index}: the compressed PDF was not smaller; kept it as it was`,
@@ -456,7 +457,7 @@ async function pageOp(
       else {
         const bytes = await reorderPages(saveDocument(state.doc), order);
         state.doc.dispose();
-        state.doc = await PdfDocument.open(bytes, env.password);
+        state.doc = await openToWrite(bytes, env.password);
       }
       state.edited = true;
       return operation.kind === 'reorder' ? 'reordered the pages' : 'reversed the pages';
@@ -526,7 +527,7 @@ async function applyOps(
   const catalog = pdfHeadlessOps();
   const names = catalog.map((def) => def.tool.name);
   const state: State = {
-    doc: await PdfDocument.open(bytes ?? (await createBlankDocument(0)), env.password),
+    doc: await openToWrite(bytes ?? (await createBlankDocument(0)), env.password),
     edited: false,
     redacted: new Set(),
     marks: [],

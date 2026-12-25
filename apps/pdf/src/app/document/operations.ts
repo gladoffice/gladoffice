@@ -4,7 +4,7 @@
  * PDFium worker can do them as the page does (docs/spec/editors/pdf.md, PDFium off the page thread).
  */
 import { zipSync } from 'fflate';
-import { finishEdit } from '../../engine/pdfdoc/finish-save';
+import { finishSave } from '../../engine/pdfdoc/finish-save';
 import { createGridSplit, type GridCount } from '../../engine/pdfdoc/page-tools-grid';
 import type { NupOptions } from '../../engine/pdfdoc/page-tools-layout';
 import { createNup } from '../../engine/pdfdoc/page-tools-nup';
@@ -38,7 +38,7 @@ const onDocument =
     try {
       await change(doc, ...args);
       await drawUndrawnText(doc);
-      return await finishEdit(rawDocument(doc));
+      return finishSave(rawDocument(doc));
     } finally {
       doc.dispose();
     }

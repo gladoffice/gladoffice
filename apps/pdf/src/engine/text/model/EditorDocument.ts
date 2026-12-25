@@ -54,8 +54,8 @@ export class EditorDocument {
 
   /**
    * Wrap an already-open `PdfDocument` so the viewer and the editor share one
-   * PDFium document. `openedBytes` must be the bytes that document was opened
-   * from (after `prepareForEditing`), because the save-time repairs re-read them.
+   * PDFium document. `openedBytes` is the file as it was before
+   * `prepareForEditing`: a document without an edit is saved as that.
    */
   static fromPdfDocument(pdf: PdfDocument, openedBytes: Uint8Array): EditorDocument {
     const keep = openedBytes.length <= MAX_RETAINED_BYTES ? openedBytes : EMPTY;

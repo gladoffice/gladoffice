@@ -22,6 +22,7 @@ export function compressPdf(
     },
     {
       ...guard,
+      writesPages: true,
       // a result that is not smaller is dropped, unless it also removes metadata or flattens
       keep: (before, after) =>
         after.length < before.length || options.removeMetadata || options.flattenAnnotations,

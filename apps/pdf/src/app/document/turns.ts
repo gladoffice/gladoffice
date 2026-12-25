@@ -45,13 +45,14 @@ const unblocked = () =>
 export async function adoptBytes(
   bytes: Uint8Array,
   assertCurrent: () => void,
+  repaired?: Uint8Array,
 ): Promise<PdfDocument | null> {
   const { doc, replaceBytes } = documentStore.getState();
   while (blocked()) await unblocked();
   if (documentStore.getState().doc !== doc) return null;
   const release = holdDocument();
   try {
-    return await replaceBytes(bytes, undefined, assertCurrent);
+    return await replaceBytes(bytes, undefined, assertCurrent, undefined, repaired);
   } finally {
     release();
   }

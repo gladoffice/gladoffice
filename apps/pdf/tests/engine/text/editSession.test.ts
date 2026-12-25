@@ -116,7 +116,7 @@ describe('editing a subset-font document', () => {
     pdf.dispose();
 
     const untouched = await openForEditing(ORIGINAL);
-    expect(await serialize(untouched.doc)).toBe(untouched.prepared);
+    expect(await serialize(untouched.doc)).toBe(untouched.opened);
     untouched.pdf.dispose();
   });
 });

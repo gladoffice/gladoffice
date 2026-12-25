@@ -55,6 +55,8 @@ export interface DocumentOpOptions extends DocumentOpGuard {
   typing?: boolean;
   /** Custom serialisation (e.g. dropping encryption). */
   save?: (doc: PdfDocument) => RawSave;
+  /** The operation has PDFium write pages anew. */
+  writesPages?: boolean;
   /** Password to reopen the result with: undefined keeps the current one, null clears it. */
   password?: string | null;
   /** Whether to commit the result; false keeps the current bytes and commits nothing. */
@@ -194,7 +196,9 @@ export function runDocumentOp(
   opts: DocumentOpOptions = {},
 ): Promise<boolean> {
   return commitOp(label, opts, async (before, assertCurrent, password) => {
-    const doc = await PdfDocument.open(before, password);
+    const doc = opts.writesPages
+      ? await (await import('@/engine/text/pdfdoc/prepareForEditing')).openToWrite(before, password)
+      : await PdfDocument.open(before, password);
     try {
       assertCurrent();
       await op(doc);

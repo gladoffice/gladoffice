@@ -554,17 +554,34 @@ annotations by their place.
 **Tests** (`apps/pdf/tests/app/deleted-content.test.ts`; `tests/engine/pages-merge-forms.test.ts`: `a page that lists
 the pop-up of a deleted note before its fields`).
 
-### What a text edit keeps of its page (2026-12-25)
+### What an edit keeps of its page (2026-12-25)
 
-PDFium writes the whole content of a page anew after an edit in the text editor, and names each gradient (`/Shading`) and
-pattern by its object number. One that is written inline in the page's resources has none: it became `0 0 R`, and was gone from the
-saved file. So before the text editor opens the file, `liftResources` (`prepareForEditing.ts`) gives each of them an object of its
-own, also in a protected file; it changes no drawing. A signed file is never prepared (`editorSession.ts`).
+PDFium writes the whole content of a page anew when anything on it changes, and leaves out what it cannot name. Before it opens a
+document whose pages it may write, `liftResources` changes what the pages' resources hold, in memory only; the page draws the same:
 
-Not kept yet: an inline gradient in a protected file whose objects are in object streams or that holds a string in it, and in what
-writes a page outside the text editor (a background, Compress, a redaction). PDFium also writes a fill or line colour of `CalRGB`, `Lab`, `Indexed`, `Separation` or `DeviceN` as black, inline or not;
-device colours and `ICCBased` stay.
-**Tests** (`apps/pdf/tests/engine/text/inline-resources.test.ts`): `a text edit keeps what the page holds inline`.
+- **An inline gradient or pattern** gets an object of its own. PDFium names it by its object number, and an inline one became
+  `0 0 R`: it was gone from the saved file.
+- **A colour space of an array** (`Separation`, `DeviceN` of 1, 3 or 4 inks, `Lab`, `CalRGB`, `CalGray`, `Indexed`) becomes the
+  alternate of an `ICCBased` one with an empty profile. PDFium writes only device and ICC-based colours; every other fill, line and
+  text became black. It draws with the alternate, as it cannot read the profile, and writes the colour's own numbers. The save puts
+  the space back (`keepSpaces`, `scrub.ts`), so a spot colour stays one. A colour the user chose is the user's, in RGB.
+
+This is done for the text editor (`prepareForEditing`), for a background, header and footer, page numbers, Bates numbers, watermark,
+Compress, OCR, a redaction, the split into a grid and a batch, and for every document the command line changes (`openToWrite`). The file that the app holds
+is never the changed one: without an edit the saved bytes are the opened ones. Only the page tree and the resources of its pages are
+read, so a file that needs nothing costs little.
+
+Not kept:
+
+- **Signed files** are never changed before they are opened, and neither are files over 96 MB.
+- **Protected files** whose objects are in object streams, and in any protected file an inline value that holds a string.
+- `DeviceN` of 2 or more than 4 inks, as no ICC profile has that many: still black. `Indexed` and `Lab` also stay when a picture
+  within the page's content reads its colours by them.
+- A space that is chosen without a colour after it (`cs` alone) gets the profile's first colour, 0, not the space's own.
+- Undo of a colour change gives the old colour in RGB.
+
+**Tests** (`apps/pdf/tests/app/text/inline-resources.test.ts`): `a text edit keeps what the page draws with`, `a page written anew
+keeps its gradients and colour spaces`.
 
 ### What redaction and Remove metadata take out (review, 2026-12-16)
 

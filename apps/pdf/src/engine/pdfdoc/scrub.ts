@@ -8,6 +8,7 @@ import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 import { decodeFormContent } from '../text/pdfdoc/formContent';
 import {
   get,
+  KEPT_SPACE,
   name,
   pageNumbers,
   resolveValue,
@@ -172,6 +173,19 @@ function scrubXmp(pdf: CanonicalPdf, root: Value, names: string, removed: Set<nu
   set(xmp.value, 'Length', { kind: 'atom', raw: String(xmp.stream.length) });
 }
 
+/** Puts back the colour spaces that `liftResources` made alternates of a profile. */
+function keepSpaces(pdf: CanonicalPdf): void {
+  const kept = (held: Value): Value => {
+    const value = resolveValue(pdf, held);
+    const profile = value?.kind === 'array' ? resolveValue(pdf, value.items[1]) : undefined;
+    if (profile && get(profile, KEPT_SPACE)) return get(profile, 'Alternate')!;
+    if (held.kind === 'array') held.items = held.items.map(kept);
+    if (held.kind === 'dict') for (const pair of held.pairs) pair.value = kept(pair.value);
+    return held;
+  };
+  for (const num of pdf.numbers) kept(pdf.object(num).value);
+}
+
 /**
  * A full save without what was deleted: PDFium still writes the objects it made or replaced in
  * the session, so the rewrite keeps only what the file refers to. `removed` are the objects that a
@@ -190,7 +204,10 @@ export function withoutDeleted(
     return rewriteCanonicalPdf(bytes, {
       removed: out,
       packed,
-      mutate: (pdf) => scrubCopies(pdf, scrub, out, readable),
+      mutate: (pdf) => {
+        if (toLatin1(bytes).includes(`/${KEPT_SPACE}`)) keepSpaces(pdf);
+        scrubCopies(pdf, scrub, out, readable);
+      },
     });
   } catch (error) {
     if (removed || outOfMemory(error)) throw error;
