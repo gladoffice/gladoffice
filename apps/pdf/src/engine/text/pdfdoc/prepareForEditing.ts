@@ -10,6 +10,7 @@
  */
 import { consolidateContents } from '@/engine/text/pdfdoc/passes/consolidateContents';
 import { liftResources } from '@/engine/text/pdfdoc/passes/liftResources';
+import { holds } from '@/engine/text/pdfdoc/bytes';
 import { RawPdf } from '@/engine/text/pdfdoc/raw';
 import { PdfDocument } from '@/engine/pdfium/document';
 
@@ -20,14 +21,11 @@ import { PdfDocument } from '@/engine/pdfium/document';
 const MAX_PREPARE_BYTES = 96 * 1024 * 1024;
 
 export async function prepareForEditing(bytes: Uint8Array): Promise<Uint8Array> {
-  if (bytes.length > MAX_PREPARE_BYTES) return bytes;
   let out = bytes;
   let pdf: RawPdf | null = null;
 
-  // Scanned over the bytes, not a decoded string: this runs on every open,
-  // and converting a multi-megabyte file to a string just to answer "is
-  // there anything to do?" is pure latency on the load path.
-  if (hasContentsArray(out)) {
+  // only a page whose /Contents is an array rather than one stream has something to merge
+  if (bytes.length <= MAX_PREPARE_BYTES && holds(bytes, /\/Contents[\0\s]*\[/)) {
     try {
       pdf = await RawPdf.parse(bytes, true);
       const merged = await consolidateContents(out, pdf);
@@ -41,6 +39,7 @@ export async function prepareForEditing(bytes: Uint8Array): Promise<Uint8Array> 
 }
 
 async function lifted(bytes: Uint8Array, pdf?: RawPdf | null): Promise<Uint8Array> {
+  if (bytes.length > MAX_PREPARE_BYTES) return bytes;
   try {
     return (await liftResources(bytes, pdf)) ?? bytes;
   } catch {
@@ -51,26 +50,3 @@ async function lifted(bytes: Uint8Array, pdf?: RawPdf | null): Promise<Uint8Arra
 /** Opens a document whose pages PDFium may write anew: then they keep what they draw with. */
 export const openToWrite = async (bytes: Uint8Array, password?: string): Promise<PdfDocument> =>
   PdfDocument.open(await lifted(bytes), password);
-
-const CONTENTS = '/Contents';
-const WHITESPACE = new Set([0x20, 0x09, 0x0d, 0x0a, 0x0c, 0x00]);
-const OPEN_BRACKET = 0x5b;
-
-/** True when some page's `/Contents` is an array rather than one stream. */
-function hasContentsArray(bytes: Uint8Array): boolean {
-  const first = CONTENTS.charCodeAt(0);
-  const limit = bytes.length - CONTENTS.length;
-  for (let i = 0; i < limit; i += 1) {
-    if (bytes[i] !== first) continue;
-    let k = 1;
-    while (k < CONTENTS.length && bytes[i + k] === CONTENTS.charCodeAt(k)) {
-      k += 1;
-    }
-    if (k < CONTENTS.length) continue;
-    let j = i + CONTENTS.length;
-    while (j < bytes.length && WHITESPACE.has(bytes[j])) j += 1;
-    if (bytes[j] === OPEN_BRACKET) return true;
-    i = j - 1;
-  }
-  return false;
-}

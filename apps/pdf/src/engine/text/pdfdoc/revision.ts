@@ -38,7 +38,7 @@ export function plainObject(body: string): Uint8Array {
  * Returns null when the file's structure is not one this can extend safely -
  * the caller then keeps the original bytes, which is always a valid outcome.
  * The objects of a protected file would have to be encrypted, unless they are `plain`: with no
- * stream that has data, and with no string that was not in the same object before.
+ * string that was not in the same object before, and no stream whose data has a meaning.
  */
 export function appendRevision(
   pdf: RawPdf,

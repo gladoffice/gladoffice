@@ -11,6 +11,7 @@ import { PdfiumTextReader } from '@/engine/text/pdfium/PdfiumTextReader';
 import { PdfiumSave } from '@/engine/text/pdfium/PdfiumSave';
 import { prepareForEditing } from '@/engine/text/pdfdoc/prepareForEditing';
 import { finishSave, type RawSave } from '@/engine/pdfdoc/finish-save';
+import { countSignatures } from '@/engine/sign/verify';
 import type { PageSnapshot } from '@/engine/text/types';
 
 export interface EditSession {
@@ -149,7 +150,8 @@ export function rawEdit(doc: EditorDocument, opts: SerializeOptions = {}): RawSa
 
 function documentIsSigned(doc: EditorDocument): boolean {
   try {
-    return doc.module.FPDF_GetSignatureCount(doc.docPtr) > 0;
+    // a blank signature field signs nothing
+    return countSignatures(doc.hostDocument!) > 0;
   } catch {
     return false;
   }

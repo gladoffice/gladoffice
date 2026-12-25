@@ -306,6 +306,8 @@ export function rewriteCanonicalPdf(
     mutate?: (pdf: EditablePdf) => void;
     /** Into object streams, which `readCanonicalPdf` cannot read; not for a protected file. */
     packed?: boolean;
+    /** What nothing refers to stays: a new Info has its place in the trailer only later. */
+    whole?: boolean;
   },
 ): Uint8Array {
   const removed = options.removed ?? new Set<number>();
@@ -318,7 +320,7 @@ export function rewriteCanonicalPdf(
     return { kind: 'ref', num: next++, gen: 0 };
   };
   options.mutate?.({ trailer, numbers: [...offsets.keys()], object, add });
-  const needed = new Set<number>();
+  const needed = new Set(options.whole ? [...offsets.keys()].filter((n) => !removed.has(n)) : []);
   // each object of a protected file is encrypted in its own way
   const isProtected = !!get(trailer, 'Encrypt');
   const alike = new Map<string, { num: number; stream: Uint8Array }[]>();

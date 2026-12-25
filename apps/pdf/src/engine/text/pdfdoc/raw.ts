@@ -87,7 +87,8 @@ export class RawPdf {
 
   /** `lazy` reads the page tree alone; `load` then reads each other object that is asked for. */
   static async parse(file: Uint8Array, lazy = false): Promise<RawPdf | null> {
-    const src = toLatin1(file);
+    // of a view of its own, or the string would be held as long as the file, by the undo history too
+    const src = toLatin1(file.subarray());
     const header = src.indexOf('%PDF-');
     if (header > 1024) return null;
     const pdf =

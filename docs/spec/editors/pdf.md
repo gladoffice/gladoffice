@@ -562,9 +562,11 @@ document whose pages it may write, `liftResources` changes what the pages' resou
 - **An inline gradient or pattern** gets an object of its own. PDFium names it by its object number, and an inline one became
   `0 0 R`: it was gone from the saved file.
 - **A colour space of an array** (`Separation`, `DeviceN` of 1, 3 or 4 inks, `Lab`, `CalRGB`, `CalGray`, `Indexed`) becomes the
-  alternate of an `ICCBased` one with an empty profile. PDFium writes only device and ICC-based colours; every other fill, line and
-  text became black. It draws with the alternate, as it cannot read the profile, and writes the colour's own numbers. The save puts
-  the space back (`keepSpaces`, `scrub.ts`), so a spot colour stays one. A colour the user chose is the user's, in RGB.
+  alternate of an `ICCBased` one whose profile is no profile, only a mark of its own: PDFium takes profiles of equal data for one,
+  and two inks would become the first of them. PDFium writes only device and ICC-based colours; every other fill, line and
+  text became black. It draws with the alternate, as it cannot read the profile, and writes the colour's own numbers. The one
+  function that has PDFium write a file (`writeDocument`) puts every space back (`withSpaces`, `scrub.ts`), so no save, copy,
+  extract or split can hold the mark, and a spot colour stays one. A colour the user chose is the user's, in RGB.
 
 This is done for the text editor (`prepareForEditing`), for a background, header and footer, page numbers, Bates numbers, watermark,
 Compress, OCR, a redaction, the split into a grid and a batch, and for every document the command line changes (`openToWrite`). The file that the app holds
@@ -577,8 +579,10 @@ Not kept:
 - **Signed files** are never changed before they are opened, and neither are files over 96 MB.
 - **Protected files** whose objects are in object streams, and in any protected file an inline value that holds a string.
 - `DeviceN` of 2 or more than 4 inks, as no ICC profile has that many: still black. `Indexed` and `Lab` also stay when a picture
-  within the page's content reads its colours by them.
-- A space that is chosen without a colour after it (`cs` alone) gets the profile's first colour, 0, not the space's own.
+  within the content of the page, or of a form that the page names, reads its colours by them.
+- An uncoloured pattern on such a space (`[/Pattern [/Separation …]]`): still black.
+- A `Separation` or `DeviceN` space that is chosen without a colour after it (`cs` alone) gets the profile's first colour, 0, not
+  its own, 1: what it draws is then as white as no ink, so it can no longer be seen.
 - Undo of a colour change gives the old colour in RGB.
 
 **Tests** (`apps/pdf/tests/app/text/inline-resources.test.ts`): `a text edit keeps what the page draws with`, `a page written anew

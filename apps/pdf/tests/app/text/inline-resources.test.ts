@@ -20,10 +20,13 @@ import {
 import { PdfDocument } from '@/engine/pdfium/document';
 import { applyRedactions, markAreaRedaction } from '@/engine/pdfium/redact';
 import { renderPage } from '@/engine/pdfium/render';
-import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
+import { fromLatin1, toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { openToWrite, prepareForEditing } from '@/engine/text/pdfdoc/prepareForEditing';
 import { RawPdf } from '@/engine/text/pdfdoc/raw';
 import { openForEditing, readPage, serialize, type EditSession } from '@/engine/text/session';
+import { addSignatureField } from '@/engine/sign';
+import { extractPageRanges, extractPages, saveHandle } from '@/engine/pdfium/pages';
+import { readMetadata, writeMetadata } from '@/engine/pdfium/metadata';
 import { applyPdfOps } from '@/headless/apply';
 import { encryptFixture } from '../../engine/helpers/fixtures';
 import { close, runs } from '../../engine/text/cov-obj-helpers';
@@ -80,6 +83,32 @@ const SPACES: Record<string, Kind> = {
   CalRGB: [`/ColorSpace << /R1 [/CalRGB ${WHITE}] >>`, inSpace('0.9 0.2 0.1')],
   CalGray: [`/ColorSpace << /R1 [/CalGray ${WHITE}] >>`, inSpace('0.6')],
   Indexed: ['/ColorSpace << /R1 [/Indexed /DeviceRGB 2 <FF000000FF000000FF>] >>', inSpace('2')],
+};
+const ink = (name: string, cmyk: string) =>
+  `[/Separation /${name} /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [${cmyk}] /N 1 >>]`;
+const INKS = [ink('Red', '0 1 1 0'), ink('Blue', '1 0.6 0 0'), ink('Beige', '0 0.1 0.3 0.1')];
+/** Bars in the colour spaces /S0, /S1 and so on. */
+const bars = (colours: string[]) =>
+  colours.map((c, i) => `/S${i} cs ${c} scn ${20 + i * 10} 20 10 60 re f`).join(' ') + ' 0 g';
+const named = (spaces: string[]) =>
+  `/ColorSpace << ${spaces.map((space, i) => `/S${i} ${space}`).join(' ')} >>`;
+const SEVERAL: Record<string, Kind> = {
+  'three inks, as Illustrator writes them': [
+    named(['20 0 R', '21 0 R', '22 0 R']),
+    bars(['1', '1', '1']),
+    INKS,
+  ],
+  'eight spaces of one and three components': [
+    named([
+      ...INKS,
+      '[/Indexed /DeviceRGB 1 <00FF00FF00FF>]',
+      `[/CalGray ${WHITE}]`,
+      `[/CalRGB ${WHITE}]`,
+      '[/Lab << /WhitePoint [0.95 1 1.09] /Range [-100 100 -100 100] >>]',
+      '[/Lab << /WhitePoint [0.95 1 1.09] /Range [0 100 0 100] >>]',
+    ]),
+    bars(['1', '0.5', '1', '1', '0.4', '0.1 0.8 0.1', '60 50 -20', '60 50 20']),
+  ],
 };
 /** One pixel of the third colour, which a profile's alternate would read as the first. */
 const INLINE_PICTURE = 'q 80 0 0 60 20 20 cm BI /W 1 /H 1 /BPC 8 /CS /R1 ID \x02 EI Q';
@@ -155,7 +184,7 @@ async function spacesOf(bytes: Uint8Array): Promise<string> {
 }
 
 describe('a text edit keeps what the page draws with', () => {
-  for (const [kind, parts] of Object.entries({ ...DRAWN, ...SPACES }))
+  for (const [kind, parts] of Object.entries({ ...DRAWN, ...SPACES, ...SEVERAL }))
     for (const build of [buildClassicPdf, buildXrefStreamPdf])
       it(`${kind}, in the saved file, after Undo and after a second save (${build.name})`, async () => {
         const bytes = pages(parts, build);
@@ -204,7 +233,8 @@ describe('a text edit keeps what the page draws with', () => {
   });
 
   it('in a protected file, which stays protected', async () => {
-    for (const parts of [DRAWN['a gradient']!, SPACES.Separation!]) {
+    const inks: Kind = [named(['20 0 R', '21 0 R', '22 0 R']), bars(['1', '1', '1']), INKS];
+    for (const parts of [DRAWN['a gradient']!, SPACES.Separation!, inks]) {
       const bytes = await encryptFixture(pages(parts), 'user', 'other');
       const before = await drawings(bytes, 'user');
       const s = await start(bytes, 'user');
@@ -217,11 +247,35 @@ describe('a text edit keeps what the page draws with', () => {
     }
   });
 
-  it('and leaves the colours that a picture in the content reads', async () => {
-    const bytes = pages([SPACES.Indexed![0], INLINE_PICTURE]);
+  it('and leaves the colours that a picture in the content, or in a form, reads', async () => {
+    const form = streamBody('/Type /XObject /Subtype /Form /BBox [0 0 200 200]', INLINE_PICTURE);
+    for (const parts of [
+      [SPACES.Indexed![0], INLINE_PICTURE],
+      [SPACES.Indexed![0], '/Im Do', [form]],
+    ] as Kind[]) {
+      const drawn = pages(parts);
+      // the form in the place of the picture
+      const text = toLatin1(drawn).replace('/Im 7 0 R >>', '/Im 20 0 R>>');
+      const bytes = parts[2] ? fromLatin1(text) : drawn;
+      const s = await start(bytes);
+      expect(same([drawing(s.pdf, 0), drawing(s.pdf, 1)], await drawings(bytes))).toBe(true);
+      close(s);
+    }
+  });
+
+  it('and a blank signature field, which signs nothing', async () => {
+    const bytes = await addSignatureField(
+      pages(BOTH),
+      0,
+      { left: 150, bottom: 150, right: 190, top: 190 },
+      'Blank',
+    );
     const s = await start(bytes);
-    expect(same([drawing(s.pdf, 0), drawing(s.pdf, 1)], await drawings(bytes))).toBe(true);
+    type(s, 'hello earth');
+    const saved = await serialize(s.doc);
     close(s);
+    expect(same(await drawings(saved), await drawings(bytes))).toBe(true);
+    expect(toLatin1(saved)).not.toContain(KEPT_SPACE);
   });
 
   it('and a page that needs nothing, and a signed file, are opened as they are', async () => {
@@ -258,8 +312,8 @@ const OPERATIONS: Record<string, (doc: PdfDocument) => unknown> = {
     }),
 };
 const BOTH: Kind = [
-  `${DRAWN['a gradient']![0].replace('/R1', '/S1')} ${SPACES.Separation![0]}`,
-  `q 20 20 80 10 re W n /S1 sh Q ${inSpace('0.8')}`,
+  `${DRAWN['a gradient']![0]} ${named(INKS)}`,
+  `q 20 20 80 10 re W n /R1 sh Q ${bars(['1', '1', '1'])}`,
 ];
 
 describe('a page written anew keeps its gradients and colour spaces', () => {
@@ -281,6 +335,84 @@ describe('a page written anew keeps its gradients and colour spaces', () => {
     const result = await applyPdfOps(bytes, ops, {} as never);
     if (!result.ok) throw new Error(JSON.stringify(result));
     expect(same(await drawings(result.bytes!), await drawings(bytes))).toBe(true);
+  });
+
+  it('in every file that is written, without a trace of how', async () => {
+    const bytes = pages(BOTH);
+    const before = await drawings(bytes);
+    const doc = await openToWrite(bytes);
+    const outputs = [
+      doc.save(),
+      doc.save({ open: true }),
+      doc.saveWithoutSecurity(),
+      saveHandle(doc, doc.handle),
+      await extractPages(doc, [0, 1]),
+      ...(await extractPageRanges(doc, [[0, 1]])),
+    ];
+    doc.dispose();
+    for (const op of ['pdf_pages_extract', 'pdf_pages_split']) {
+      const how = op === 'pdf_pages_extract' ? { pages: [1, 2] } : { every: 2 };
+      const result = await applyPdfOps(bytes, [{ op, ...how }], {} as never);
+      if (!result.ok) throw new Error(JSON.stringify(result));
+      outputs.push(result.outputs![0]!.bytes);
+    }
+    for (const output of outputs) {
+      expect(await spacesOf(output)).not.toContain('ICCBased');
+      expect((await spacesOf(output)).match(/\/Separation \/\w+/g)).toHaveLength(3);
+      expect(toLatin1(output)).not.toContain(KEPT_SPACE);
+      expect(same(await drawings(output), before)).toBe(true);
+    }
+  });
+
+  it('as one function writes every file', () => {
+    const sources = import.meta.glob<string>('/src/**/*.{ts,svelte}', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    });
+    const writers = Object.keys(sources).filter((path) =>
+      /FPDF_Save(AsCopy|WithVersion)\(/.test(sources[path]!),
+    );
+    expect(writers).toEqual(['/src/engine/pdfium/write.ts']);
+  });
+
+  it('and a title in a file that had none', async () => {
+    const doc = await openToWrite(pages(BOTH));
+    writeMetadata(doc, { title: 'New' });
+    const reopened = await PdfDocument.open(doc.save());
+    expect(readMetadata(reopened).title).toBe('New');
+    reopened.dispose();
+    doc.dispose();
+  });
+
+  it('and a picture like one that is redacted', async () => {
+    const picture = streamBody(
+      '/Type /XObject /Subtype /Image /Width 90 /Height 90 /ColorSpace /DeviceGray /BitsPerComponent 8',
+      'x'.repeat(8100),
+    );
+    const page = (own: number) =>
+      `<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /XObject << /Im ${own} 0 R >> ${named(INKS)} >> >>`;
+    const bytes = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 /MediaBox [0 0 200 200] >>' },
+        { num: 3, body: page(6) },
+        { num: 4, body: streamBody('', `q 60 0 0 60 100 20 cm /Im Do Q ${bars(['1', '1', '1'])}`) },
+        { num: 5, body: page(7) },
+        { num: 6, body: picture },
+        { num: 7, body: picture },
+      ],
+      1,
+    );
+    const doc = await openToWrite(bytes);
+    markAreaRedaction(doc, 0, { left: 95, right: 165, top: 85, bottom: 15 });
+    await applyRedactions(doc);
+    const saved = doc.save();
+    doc.dispose();
+    const [first, second] = await drawings(saved);
+    const before = await drawings(bytes);
+    expect(first === before[0]).toBe(false);
+    expect(second === before[1]).toBe(true);
   });
 
   it('by a split into a grid', async () => {

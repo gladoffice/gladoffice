@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { KEPT_SPACE, parseValue } from '@/engine/pdfdoc/compact';
-import { toLatin1 } from '../bytes';
+import { holds, toLatin1 } from '../bytes';
 import { RawPdf, spliceValue } from '../raw';
 import { appendRevision, plainObject } from '../revision';
 
-/** Above this the reading costs more than the repair is worth. */
-const MAX_BYTES = 96 * 1024 * 1024;
 /** In a protected file a string is encrypted for the number of the object that holds it. */
 const STRING = /\(|(?<!<)<(?!<)/;
+/** How a picture within a content names a colour space of the resources. */
+const INLINE_SPACE = /\/(?:CS|ColorSpace)\s*(\/[^\s/<>()[\]]+)/g;
 /** Without one of these words a file has nothing to lift, unless it is in an object stream. */
 const LIFTED = /\/(?:ObjStm|Shading|Pattern|Separation|DeviceN|Lab|CalRGB|CalGray|Indexed)\b/;
 
@@ -28,8 +28,8 @@ function componentsOf(space: string): number {
  * - An inline gradient or pattern gets an object of its own: PDFium names it by its number, and
  *   `0 0 R` is nothing.
  * - Of the colour spaces of an array PDFium writes only ICC-based ones. The others become the
- *   alternate of a profile that nobody can read, which draws the same, until the save puts them
- *   back (`keepSpaces`, scrub.ts).
+ *   alternate of a profile that nobody can read, which draws the same, until PDFium has written
+ *   the file (`withSpaces`, scrub.ts).
  *
  * `imageSpaces` are the colour spaces that stay, as pictures in the page's content use them.
  */
@@ -38,10 +38,8 @@ export async function liftResources(
   read?: RawPdf | null,
   imageSpaces?: ReadonlySet<string>,
 ): Promise<Uint8Array | null> {
-  if (bytes.length > MAX_BYTES) return null;
-  const src = toLatin1(bytes);
   // a signed file must stay as it is
-  if (src.includes('/ByteRange') || !LIFTED.test(src)) return null;
+  if (!holds(bytes, LIFTED) || holds(bytes, /\/ByteRange/)) return null;
   const pdf = read ?? (await RawPdf.parse(bytes, true));
   if (!pdf) return null;
   const bodies = new Map<number, string>();
@@ -76,8 +74,10 @@ export async function liftResources(
       if (/^\s*\[\s*\/(Indexed|Lab)/.test(space)) decoding.add(span.text);
       const profile = spaces.get(span.text) ?? next++;
       spaces.set(span.text, profile);
-      const kept = `/N ${n} /Alternate ${span.text} /${KEPT_SPACE} true /Length 0`;
-      bodies.set(profile, `<< ${kept} >>\nstream\n\nendstream`);
+      const kept = `/N ${n} /Alternate ${span.text} /${KEPT_SPACE} true /Length 48`;
+      // PDFium takes profiles of equal data for one. Of the three blocks a protected file would
+      // have, the first one alone makes what is read differ.
+      bodies.set(profile, `<< ${kept} >>\nstream\n${String(profile).padEnd(48)}\nendstream`);
       dict = spliceValue(dict, span, `[/ICCBased ${profile} 0 R]`);
     }
     return dict;
@@ -100,11 +100,17 @@ export async function liftResources(
   if (decoding.size && !imageSpaces) {
     const names = new Set<string>();
     for (const num of pdf.pageNumbers()) {
-      const table = pdf.resolve(pdf.pageInherited(num, 'Resources') ?? '', 'ColorSpace') ?? '';
+      const resources = pdf.pageInherited(num, 'Resources') ?? '';
+      const table = pdf.resolve(resources, 'ColorSpace') ?? '';
       if (![...decoding].some((space) => table.includes(space))) continue;
-      const content = toLatin1((await pdf.pageContent(num)) ?? new Uint8Array());
-      for (const [, name] of content.matchAll(/\/(?:CS|ColorSpace)\s*(\/[^\s/<>()[\]]+)/g))
-        names.add(name!);
+      const contents = [await pdf.pageContent(num)];
+      // a form without resources of its own has the page's
+      for (const [ref] of (pdf.resolve(resources, 'XObject') ?? '').matchAll(/\d+(?= \d+ R)/g))
+        if (pdf.dictName(pdf.objectBody(+ref) ?? '', 'Subtype') === 'Form')
+          contents.push(await pdf.streamData(+ref));
+      for (const content of contents)
+        for (const [, name] of toLatin1(content ?? new Uint8Array()).matchAll(INLINE_SPACE))
+          names.add(name!);
     }
     if (names.size) return liftResources(bytes, pdf, names);
   }
