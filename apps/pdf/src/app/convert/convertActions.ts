@@ -11,6 +11,7 @@ import {
   encodeRgbaAsPng,
   type ExtractImagesOptions,
 } from '@/engine/convert';
+import { droppedAnnotations } from '@/engine/convert/losses';
 import { getPlatform, type Platform } from '@/platform';
 import { onPages } from '@/app/document/edits';
 import { openDocumentWorker } from '@/app/render/pageMirror';
@@ -133,8 +134,12 @@ export const convertActions = {
     const source = await captureCopySource();
     if (!source) return false;
     // An unencrypted copy: the converter never needs the document password.
-    const bytes = await readDocument('toOffice', (doc) => doc.saveWithoutSecurity());
-    if (!bytes || !source.isCurrent()) return false;
+    const read = await readDocument('toOffice', (doc) => ({
+      bytes: doc.saveWithoutSecurity(),
+      dropped: Object.values(droppedAnnotations(doc)).reduce((sum, count) => sum + count, 0),
+    }));
+    if (!read || !source.isCurrent()) return false;
+    const { bytes, dropped } = read;
     const result = await withCancellableBusy('toOffice', async (options) => {
       // Loaded on first use: the converter and its worker, and the OCR language map, stay out
       // of the editor's first download.
@@ -161,6 +166,7 @@ export const convertActions = {
       // an Excel file holds no page images
       result.scanned && target !== 'xlsx' && t('convert.scannedNotice'),
       pages && t(target === 'xlsx' ? 'convert.pagesLeftOut' : 'convert.pagesAsImages', { pages }),
+      dropped && t('convert.commentsLeftOut', { count: dropped }),
     ].filter(Boolean);
     if (notes.length) showToast(notes.join('\n'), 'info');
     const label = target === 'docx' ? 'Word' : target === 'xlsx' ? 'Excel' : 'PowerPoint';

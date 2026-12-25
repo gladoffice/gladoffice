@@ -1956,7 +1956,7 @@ picture, repeated headers merged) as `conversion_note`; the annotations, which t
 drops, as `annotations_dropped` with the count by type (`3 annotations are not kept: 1
 Highlight, 1 FreeText, 1 Stamp`; links and form widgets are not counted); form fields, whose
 values become plain text without their field names, as `form_fields_flattened` with the
-count. One rule for every target, in the app, the CLI and MCP: what a field shows on its page is
+count. The app says the number of annotations in the notice that names pages kept as pictures (`PDF to Office says how many comments and marks the new file does not have`). One rule for every target, in the app, the CLI and MCP: what a field shows on its page is
 page text (`shownText`): a text field's value as its number, date or special format shows it, read-only or not,
 the chosen labels of a drop-down or list, ☒ ☐ for a check box and ◉ ○ for a radio button; a
 hidden field and a password show nothing. The Office converter reads text fields, check boxes
