@@ -47,6 +47,7 @@ const newScore = 'opens as a new score'
 const soundOnly = 'its sound opens as a new file'
 const export_ = 'an export'
 const opening = "a file's opening"
+const mxl = 'the check of a compressed MusicXML file, which is only opened'
 const desktop = 'the desktop app, whose files are on the disk'
 // with what it imports 170 KB on the page: too much to keep for a font of ours
 const woff2 = 'reads a WOFF2 font of ours: a save that has to embed one needs the connection'
@@ -194,6 +195,8 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       'packages/music-core/src/wav.ts': export_,
       'packages/audio-core/src/sound-write.ts': export_,
       'node_modules/fflate/esm/browser.js': export_,
+      'packages/zip-gate/src/glad/index.ts': mxl,
+      'packages/platform/src/zip-parts.ts': mxl,
       'packages/platform/src/content-digest-off-page.ts': "the shell's, kept with its own parts",
     },
     never: { musicxml: newScore, mid: newScore, midi: newScore, abc: newScore, ...notText },
