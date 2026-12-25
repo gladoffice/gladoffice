@@ -4393,8 +4393,9 @@ with a permissive licence); load everything on use.
   loads. No chunk is added.
 - **Tab's on-use code leaves the first open** (2026-12-24, after a PSD's kept fields and the
   copied move grew it): Export frames, Batch convert, the notices said once on opening or saving
-  and the loaders of Save As' options card, a library picture and the two size dialogs join
-  `src/editor/on-use.ts`, which one loader reaches (`src/editor/load-on-use.ts`). No
+  and the loaders of a library picture and the two size dialogs join
+  `src/editor/on-use.ts`, which one loader reaches (`src/editor/load-on-use.ts`). Save As' options
+  card is loaded by the save itself (2026-12-25; shell.md, Idle preload). No
   chunk is added; the moves and transforms stay in the first open, as a drag runs them at once.
 - **The pixel filters are one chunk** (2026-12-24): `image-filters` (`imageFilters`,
   apps/web/config/shared-helpers.ts), loaded with the first filter chosen; 14 chunks of 0.3 to

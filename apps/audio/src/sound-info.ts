@@ -241,6 +241,8 @@ function recoveryCopy(
 
 /** what the editor takes, as one value (the editor reads it after one dynamic import) */
 export const soundInfoParts = {
+  // here, as a save loads its parts from its own modules (shell.md, Idle preload)
+  bitrateDialog: () => import('./ask-bitrate'),
   infoFault,
   InfoNotWritten,
   mp3Kbps,

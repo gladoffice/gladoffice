@@ -12,8 +12,8 @@ import { kindRegistry, openWithChoices, type KindEntry, type ViewerKindOf } from
 type Named = Record<string, string>
 /**
  * `formats`: those written by code from `starts`, modules on the page and in every worker that
- * saves, and those a save asks an opening module for, as the walk stops there: a dialog of Save As.
- * `leaves`: modules they load that no save runs. `idle`: modules only its `formats` need, which
+ * saves. What a save loads it loads from one of them or from what they load: the walk follows no
+ * other module of the opening. `leaves`: modules they load that no save runs. `idle`: modules only its `formats` need, which
  * come after ten idle seconds and which a metered line's first edit does not fetch. `online`:
  * formats whose writer is not kept, so that a save is refused. `never`: formats only opened.
  */
@@ -124,9 +124,6 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       'apps/sheets/src/web/gladsheet-format.ts',
       'apps/sheets/src/web/engine-tasks.ts',
       'apps/sheets/src/web/engine.worker.ts',
-      // asked by a Save as text
-      'apps/sheets/src/renderer/calc-settle.ts',
-      'apps/sheets/src/chrome/dialogs/DelimitedSaveDialog.svelte',
     ],
     leaves: {
       'packages/platform/src/native-sheets.ts': desktop,
@@ -207,7 +204,6 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       'packages/image-editor/src/animation/encode.ts',
       'packages/image-editor/src/formats/run.ts',
       'packages/image-editor/src/formats/formats.worker.ts',
-      'packages/image-editor/src/formats/ask-options.ts',
     ],
     leaves: {
       'packages/image-editor/src/formats/pdf-page.ts': opening,
@@ -239,7 +235,6 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
     starts: [
       'apps/audio/src/project.ts',
       'apps/audio/src/sound-info.ts',
-      'apps/audio/src/ask-bitrate.ts',
       'apps/audio/src/encode/save.ts',
       'apps/audio/src/encode/worker.ts',
       'packages/audio-core/src/encoders/encode.ts',

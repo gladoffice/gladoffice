@@ -2654,13 +2654,16 @@ worker's own lazy chunks in the offline copy`, `e2e/web/offline.spec.ts`).
       save runs is an exception (`leaves`): one module, never a pattern, with its reason. A start
       or an exception that is no longer in the build fails it. A kind that saves and is not in
       the table does not compile. On the page the modules of the kind's opening are not followed,
-      as they load the parts of every other command: what one loads for a save is a start of its
-      own, as Image's options card, Audio's bitrate dialog and Sheets' question before a CSV are.
-      The build cannot tell when such a line is missing, nor see an `import()` of a name put
+      as they load the parts of every other command. So the rule for the code: what a save loads,
+      a dialog of Save As too, it loads from a module the walk follows, never through another
+      module of the opening.
+      The build cannot tell when the code breaks this rule, nor see an `import()` of a name put
       together at run time, so an E2E test goes through the same table: format by format it opens
       a document, waits for the likely parts alone (for a format of `idle` for the on-use parts
       too), cuts the line, edits, sees the recovery copy, saves with Save and with Save As and
-      reads the edit back. The page and
+      reads the edit back; it fails on a script of the editor that is asked for after the edit
+      and is in neither the opening nor the save's list, even when it happens to be there (one that
+      ran earlier it does not see). The page and
       each worker have copies of their own, and each is asked for its own (`the build fails on a
 part of a kind's save that its offline copy leaves out`, `the build also fails on a part that only a
 part of the save loads`, `every format a kind saves in, from the app's own lists, has a start or a
@@ -2669,7 +2672,8 @@ reason`, `a new part, a new part of a part and a new package in the save of %s f
 macros left out`, the same
       file; E2E `<kind>: the first edit after the line is gone has a recovery copy and saves as
 <format>`, the usual format of each kind in `e2e/web/offline-saves.spec.ts`, the others in
-      `offline-saves.nightly.spec.ts`; `a .pptx opens, presents and saves with a new picture for
+      `offline-saves.nightly.spec.ts`, as is `sheets: the question before a workbook is saved as
+<format> comes with the line gone`; `a .pptx opens, presents and saves with a new picture for
 the first time offline`, `e2e/web/offline.spec.ts`).
     - An export's code need not be kept: without a line the export is refused with the reason and
       the document stays as it was (E2E `an export whose code is not there is refused with the

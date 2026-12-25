@@ -56,7 +56,7 @@ const preload = (() => {
 })()
 /** whether there is a production build to serve */
 export const built = !!preload
-type List = 'editors' | 'likely' | 'onUse' | 'save'
+type List = 'editors' | 'opening' | 'likely' | 'onUse' | 'save'
 /** what an opened editor of `kind` fetches while idle: `likely`, its `save` first, then `onUse` */
 export const listed = (list: List, kind: string): string[] => preload?.[list][kind] ?? []
 
@@ -116,9 +116,25 @@ export function textOf(bytes: Uint8Array): string {
     : Buffer.from(bytes).toString()
 }
 
-export const words = 'Typed offline'
+const words = 'Typed offline'
 const hasWords = (bytes: Uint8Array) => textOf(bytes).includes(words)
 const notices = (page: Page) => page.locator('#notices [role="alert"]')
+
+/** the font list of the shell's Save As dialog, which the service worker keeps with the shell */
+const ofTheShell = /^assets\/(?:FontScopeChoice|embed-strings)-/
+
+/** The file a save answers with, or at once the app's reason, which names a part that is missing. */
+const orRefused = <T>(page: Page, strays: Set<string>, file: Promise<T>): Promise<T> =>
+  Promise.race([
+    file,
+    notices(page)
+      .first()
+      .waitFor({ timeout: 200_000 })
+      .then(async () => {
+        const reason = await notices(page).first().innerText()
+        throw new Error(`refused: ${reason}; in no list of a save: ${[...strays].join(' ')}`)
+      }),
+  ])
 
 /** a document to edit; `saveAs`, where it is of another format, the type to choose in Save As */
 interface Sample {
@@ -399,7 +415,12 @@ export function offlineSaveTests(which: 'common' | 'others') {
     await fallbackFileApis(page)
   })
 
-  /** `sample` open in `kind`, edited with the line gone, its recovery copy there */
+  /**
+   * `sample` open in `kind`, edited with the line gone, its recovery copy there. Answers with a
+   * list of the editor's files the copy and the saves after it run though no list of a save has
+   * them: they may be there by chance, as what the editor likely needs next. One that ran before
+   * the end of the edit is not seen.
+   */
   async function editedOffline(page: Page, kind: SavingKind, format: string, sample: Sample) {
     const { edit, holds, copyName = (name: string) => name } = offlineSaves[kind]!
     await dropFile(page, sample.name, sample.bytes, '')
@@ -414,11 +435,24 @@ export function offlineSaveTests(which: 'common' | 'others') {
       ...(idle ? (['onUse'] as const) : []),
     ])
     await edit(page, root, format)
+    const known = [
+      ...listed('opening', kind),
+      ...listed('save', kind),
+      ...(idle ? listed('onUse', kind) : []),
+    ]
+    const strays = new Set<string>()
+    // what the service worker answers is seen too; the idle preload's own requests are no scripts
+    page.on('request', (request) => {
+      const file = request.url().slice(main.length + 1)
+      if (request.resourceType() !== 'script' || !listed('editors', kind).includes(file)) return
+      if (!known.includes(file) && !ofTheShell.test(file)) strays.add(file)
+    })
     const kept = async () => {
       const copy = await recoveryBytes(page, copyName(sample.name))
       return !!copy && holds(copy)
     }
     await expect.poll(kept, { timeout: 60_000 }).toBe(true)
+    return strays
   }
   const inKind = async (page: Page, kind: SavingKind) => {
     test.skip(!listed('editors', kind).length, `${kind} is not in this build`)
@@ -445,16 +479,24 @@ export function offlineSaveTests(which: 'common' | 'others') {
       }, testInfo) => {
         await inKind(page, kind)
         const sample = await offlineSaves[kind]!.sample(format)
-        await editedOffline(page, kind, format, sample)
+        const strays = await editedOffline(page, kind, format, sample)
         const ending = format === 'encoding' ? sample.name.split('.').pop() : format
         const written: Uint8Array[] = []
         // Save is only of the document's own format; Save As loads more, as a card of options
-        if (!sample.saveAs) written.push(readFileSync(await (await save(page)).path()))
+        if (!sample.saveAs)
+          written.push(readFileSync(await (await orRefused(page, strays, save(page))).path()))
         if (format !== 'encoding')
           written.push(
-            (await saveDownload(page, testInfo, `download.${ending}`, sample.saveAs)).bytes,
+            (
+              await orRefused(
+                page,
+                strays,
+                saveDownload(page, testInfo, `download.${ending}`, sample.saveAs),
+              )
+            ).bytes,
           )
         await expect(notices(page)).toHaveCount(0)
+        expect([...strays], 'a save runs these, and no list of a save has them').toEqual([])
         const { holds, saved } = offlineSaves[kind]!
         if (saved) net.up()
         for (const [at, bytes] of written.entries()) {
@@ -498,6 +540,30 @@ export function offlineSaveTests(which: 'common' | 'others') {
         await refusedAndKept(page, notices(page), base.name)
       })
   }
+
+  for (const format of which === 'others' ? ['csv', 'json'] : [])
+    test(`sheets: the question before a workbook is saved as ${format} comes with the line gone`, async ({
+      page,
+    }, testInfo) => {
+      await inKind(page, 'sheets')
+      const workbook = await offlineSaves.sheets!.sample('xlsx')
+      const strays = await editedOffline(page, 'sheets', format, workbook)
+      const name = format.toUpperCase()
+      const root = await editor(page, 'sheets')
+      // a formula is lost in both, and the save waits for its result
+      await root.locator('#univer-container [contenteditable="true"]').first().focus()
+      await page.keyboard.type('=1+2')
+      await page.keyboard.press('Enter')
+      const keep = root
+        .getByRole('dialog', { name: `Save as ${name}?` })
+        .getByRole('button', { name: `Save as ${name}`, exact: true })
+      const [{ bytes }] = await Promise.all([
+        orRefused(page, strays, saveDownload(page, testInfo, `download.${format}`, format)),
+        keep.click(),
+      ])
+      expect([...strays]).toEqual([])
+      expect(hasWords(bytes)).toBe(true)
+    })
 
   async function refusedAndKept(page: Page, reason: Locator, name: string) {
     await expect(reason.first()).toBeVisible({ timeout: 60_000 })
