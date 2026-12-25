@@ -11,7 +11,7 @@ import {
   type splitXmlChildren,
 } from '../generate'
 import { resolveRelationshipTargetPath } from '../parse-package'
-import { PAGE_MARK, type HeaderFooter, type HfParagraph, type HfPartInfo } from '../types'
+import { PAGE_MARK, type HeaderFooter, type HfPartInfo } from '../types'
 import { isPictureWatermarkShape, isWatermarkChild, WATERMARK_NS } from '../watermark'
 import { escapeXmlAttr } from '../xml-utils'
 import { hfTextboxPatches } from './hf-boxes'

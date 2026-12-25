@@ -22,7 +22,11 @@ import {
   mountHfEditor,
   type HfEditorHandle,
 } from '@gladoffice/docs-core/editor/hf-editor'
-import { hfWithoutPageMarks, hfWithPageNumber, makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
+import {
+  hfWithoutPageMarks,
+  hfWithPageNumber,
+  makeGapHfEl,
+} from '@gladoffice/docs-core/editor/hf-dom'
 import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
 import { hfFromPart } from '@gladoffice/docs-core/editor/hf-sections'
 import JSZip from 'jszip'
