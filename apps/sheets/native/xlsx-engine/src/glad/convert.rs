@@ -215,7 +215,7 @@ fn without_layout_whitespace(zip: &mut ZipArchive<BufReader<File>>) -> Option<Ve
     }
     let content = writer.into_inner();
 
-    let mut out = ZipWriter::new(Cursor::new(Vec::new()));
+    let mut out = ZipWriter::new(File::buffer(0));
     for index in 0..zip.len() {
         let entry = zip.by_index_raw(index).ok()?;
         if entry.name().ok()? == "content.xml" {
@@ -227,7 +227,7 @@ fn without_layout_whitespace(zip: &mut ZipArchive<BufReader<File>>) -> Option<Ve
             out.raw_copy_file(entry).ok()?;
         }
     }
-    Some(out.finish().ok()?.into_inner())
+    Some(out.finish().ok()?.into_bytes())
 }
 
 fn convert_by_cell(source: &Path, target: &Path) -> Result<(), SidecarError> {

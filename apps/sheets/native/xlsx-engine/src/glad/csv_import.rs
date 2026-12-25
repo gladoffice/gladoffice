@@ -13,6 +13,7 @@ use std::sync::Arc;
 
 use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
 
+use super::memory_files::File;
 use crate::{
     CHUNK_ROW_COUNT, CellRecord, CellValue, ChunkData, SidecarError, WorkbookMetadata,
     WorkbookSessions,
@@ -777,7 +778,7 @@ fn write_package(skeleton: &[u8], sheet: &CsvSheet) -> Result<(Vec<u8>, u64), Si
     let options = SimpleFileOptions::default()
         .compression_method(CompressionMethod::Deflated)
         .compression_level(Some(1));
-    let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+    let mut writer = ZipWriter::new(File::buffer(0));
     let mut texts = SharedTexts::default();
     let mut sheet_bytes = 0;
     for position in 0..source.len() {
@@ -795,7 +796,7 @@ fn write_package(skeleton: &[u8], sheet: &CsvSheet) -> Result<(Vec<u8>, u64), Si
     }
     writer.start_file(SHARED_STRINGS, options)?;
     write_shared_strings(&mut writer, &texts.order)?;
-    Ok((writer.finish()?.into_inner(), sheet_bytes))
+    Ok((writer.finish()?.into_bytes(), sheet_bytes))
 }
 
 #[derive(Default)]

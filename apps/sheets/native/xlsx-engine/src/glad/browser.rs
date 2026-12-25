@@ -6,7 +6,7 @@
 //! (manifest, entry reads, scans, save) get the workbook bytes from the
 //! caller again; they parse only the central directory and inflate only the
 //! entries they were asked for, each bounded by its declared size.
-use super::entry_scan;
+use super::{entry_scan, memory_files::File};
 use crate::{SidecarError, archive};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -311,7 +311,7 @@ pub fn save_archive_patched(
         return Err(refused_save("256 MiB expanded limit"));
     }
     let names = archive::canonical_names(&zip);
-    let mut writer = ZipWriter::new(Cursor::new(Vec::with_capacity(bytes.len())));
+    let mut writer = ZipWriter::new(File::buffer(bytes.len()));
     let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
     for (index, name) in names.into_iter().enumerate() {
         let Some(name) = name else { continue };
@@ -334,7 +334,7 @@ pub fn save_archive_patched(
         writer.start_file(&entry.name, options)?;
         writer.write_all(&entry.bytes)?;
     }
-    let output = writer.finish()?.into_inner();
+    let output = writer.finish()?.into_bytes();
     // Untouched entries are raw copies and edited ones are size-checked above,
     // so the output needs only the central-directory checks, not inflating.
     check_reopens(&output)?;

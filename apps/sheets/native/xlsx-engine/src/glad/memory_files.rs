@@ -119,7 +119,11 @@ pub(crate) fn read(path: &Path) -> io::Result<Vec<u8>> {
 pub enum File {
     Disk(std::fs::File),
     Memory(Cursor<Arc<[u8]>>),
-    Written { path: PathBuf, out: Cursor<Vec<u8>> },
+    /// `path`: where the bytes are stored; none: `into_bytes` takes them.
+    Written {
+        path: Option<PathBuf>,
+        out: Cursor<Vec<u8>>,
+    },
 }
 
 impl File {
@@ -136,11 +140,28 @@ impl File {
         let path = path.as_ref();
         if in_memory(path) {
             Ok(Self::Written {
-                path: path.to_owned(),
+                path: Some(path.to_owned()),
                 out: Cursor::default(),
             })
         } else {
             std::fs::File::create(path).map(Self::Disk)
+        }
+    }
+
+    /// Bytes to write that no path names. Our own packages go through it because the ZIP
+    /// writer is compiled once per type it writes to, 13 KB of the browser's download.
+    pub(crate) fn buffer(capacity: usize) -> Self {
+        Self::Written {
+            path: None,
+            out: Cursor::new(Vec::with_capacity(capacity)),
+        }
+    }
+
+    /// What was written to a `buffer`.
+    pub(crate) fn into_bytes(mut self) -> Vec<u8> {
+        match &mut self {
+            Self::Written { out, .. } => std::mem::take(out).into_inner(),
+            _ => Vec::new(),
         }
     }
 
@@ -173,7 +194,11 @@ impl From<std::fs::File> for File {
 
 impl Drop for File {
     fn drop(&mut self) {
-        if let Self::Written { path, out } = self {
+        if let Self::Written {
+            path: Some(path),
+            out,
+        } = self
+        {
             let bytes = std::mem::take(out).into_inner().into();
             stored().insert(std::mem::take(path), Stored::Bytes(bytes));
         }
