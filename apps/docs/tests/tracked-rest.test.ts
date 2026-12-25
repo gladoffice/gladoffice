@@ -323,6 +323,41 @@ describe('properties', () => {
       })
   })
 
+  describe('a rejected change in a right-to-left paragraph', () => {
+    const extraStylesXml =
+      '<w:style w:type="paragraph" w:styleId="Rtl"><w:name w:val="Rtl"/><w:pPr><w:bidi/></w:pPr></w:style>'
+    const align = (value: string) => (editor: Editor) => {
+      editor.commands.setTextSelection(after(editor, 'Te'))
+      editor.commands.updateAttributes('docParagraph', { align: value })
+    }
+    // w:jc left is the right side of such a paragraph
+    for (const [name, own] of [
+      ['of its style', '<w:pStyle w:val="Rtl"/>'],
+      ['of its own', '<w:bidi/>'],
+    ] as const)
+      it(`keeps left and right on their sides, in a cell too: direction ${name}`, async () => {
+        const text = p(
+          'Text',
+          `${own}<w:jc w:val="center"/>${change('pPr', `${own}<w:kinsoku w:val="0"/><w:jc w:val="left"/>`)}`,
+        )
+        for (const bodyXml of [text + TAIL, table(row(text)) + TAIL])
+          for (const [steps, jc] of [
+            [[rejectAllRevisions], 'left'],
+            [[rejectAllRevisions, align('left')], 'right'],
+            [[rejectAllRevisions, align('center'), align('right')], 'left'],
+            [[align('left'), rejectAllRevisions], 'left'],
+          ] as const) {
+            const act = (editor: Editor) => {
+              steps.forEach((step) => step(editor))
+              expect(texts(editor)[0]).toBe(`${jc === 'left' ? 'right' : 'left'}:Text`)
+            }
+            const { xml } = saved(await editAndSave({ bodyXml, extraStylesXml }, act))
+            expect(xml).toContain(`<w:jc w:val="${jc}"/>`)
+            expect(xml).toContain('<w:kinsoku w:val="0"/>')
+          }
+      })
+  })
+
   it('a row inserted by one and given a height by another: each settles alone', async () => {
     const height = `<w:trHeight w:val="900" w:hRule="atLeast"/>${ins('Ann', 1)}${change('trPr', '')}`
     const body = table(row(p('Stay')) + row(p('Row'), height)) + TAIL

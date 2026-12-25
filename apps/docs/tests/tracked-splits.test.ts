@@ -250,6 +250,20 @@ describe("one author's format over another's", () => {
       }
     })
 
+  it("an accepted font goes into the other's old properties as it is on the text", async () => {
+    const cs = '<w:rFonts w:cs="Arial"/>'
+    const xml = saved(
+      await editAndSave(FILE.replace('<w:rPr/>', `<w:rPr>${cs}</w:rPr>`), (editor) => {
+        as(editor, 'Me')
+        select(editor, 'One', 'One')
+        editor.commands.setMark('docTextStyle', { font: 'Georgia', fontAscii: 'Georgia' })
+        applyRevisionsBy(editor, 'Me', 'accept')
+      }),
+    ).xml
+    expect(xml.match(/<w:rFonts[^>]*>/g)).toHaveLength(2)
+    expect(xml).not.toContain('w:eastAsia')
+  })
+
   it('random formats of two: settling the one settles nothing of the other', async () => {
     for (let seed = 1; seed <= 40; seed++)
       for (const body of [FILE, p('One') + p('Two')])

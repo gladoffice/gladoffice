@@ -833,7 +833,8 @@ counted as rejected`.
   Rejecting a paragraph's format change gives the old `w:pPr` of the file's record, with what
   Docs has no field for, also where the record differs from the paragraph only in that (`a paragraph,
 only what the editor has no field for`). The paragraph keeps a note of it (`pPrRejected`): however it
-  is written after that, in a table cell too, the save starts from those old properties (`a rejected
+  is written after that, in a table cell too, the save starts from those old properties, left and right on the
+  sides that the direction of their style gives them (`a rejected
 change of a property Docs has no field for`).
 - **Two authors on the same content.** Deleting a block another author's pending change inserted
   marks it deleted and keeps that insertion under the deletion, in the file too (a table's rows

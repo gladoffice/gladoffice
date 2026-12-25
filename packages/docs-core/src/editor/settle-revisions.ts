@@ -5,7 +5,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
-import { mergeRPrModel, resolvePropChangeXml } from '@gladoffice/docx-engine'
+import { mergeRPrModel, resolvePropChangeXml, type Run } from '@gladoffice/docx-engine'
 import {
   EAST_ASIAN_FIELDS,
   type FormatChange,
@@ -236,10 +236,13 @@ export function applyRevisions(
           }
         }
         if (mode === 'accept' && ts && record) {
+          const old: Record<string, unknown> = { ...(under && under.old), text: '' }
+          // a Latin font alone, which the writer would give to East Asian text too
+          if (!old.eastAsiaFont && old.font === old.fontAscii) delete old.font
           const kept = under
             ? record[0].replace(
                 OLD_RPR,
-                (rPr) => mergeRPrModel(rPr, { ...under.old, text: '' }, false) || '<w:rPr/>',
+                (rPr) => mergeRPrModel(rPr, old as unknown as Run, false) || '<w:rPr/>',
               )
             : ''
           const rawRPr = raw!.replace(record[0], () => kept)

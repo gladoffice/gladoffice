@@ -125,7 +125,8 @@ export function asRejected(original: Block): Block {
 export function cellAsRejected(original: TableParagraph): TableParagraph {
   if (!original.pPrChange) return original
   const { styleId, list, format } = oldProps(JSON.parse(original.pPrChange).old ?? {})
-  for (const key of UNMODELLED_FORMAT) delete format[key]
+  // but the direction of the style: left and right turn with it (cellPPr)
+  for (const key of UNMODELLED_FORMAT) if (key !== 'bidiInherited') delete format[key]
   return { ...format, styleId, list, runs: original.runs }
 }
 
