@@ -448,7 +448,8 @@ function isTypePosition(node) {
   for (let n = node.parent; n; n = n.parent) {
     if (ts.isTypeNode(n) && !ts.isExpressionWithTypeArguments(n)) return true
     if (ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n)) return true
-    if (ts.isHeritageClause(n)) return n.token === ts.SyntaxKind.ImplementsKeyword
+    if (ts.isHeritageClause(n))
+      return n.token === ts.SyntaxKind.ImplementsKeyword || ts.isInterfaceDeclaration(n.parent)
     if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n) || ts.isImportEqualsDeclaration(n))
       return true
     if (ts.isStatement(n) || ts.isSourceFile(n)) return false
