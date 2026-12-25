@@ -8,6 +8,7 @@
  * the wording of a codec's typed error.
  */
 import {
+  chmodSync,
   closeSync,
   constants as fsConstants,
   existsSync,
@@ -747,6 +748,8 @@ export async function writePackageFolder(
   // the last look before the writes: past it, another program changing the folder is out of
   // scope (docs/spec/gladdoc.md, Known limits)
   assertFolderUnchanged(root)
+  // a text removed and put back again is a new file: it keeps the permissions it had
+  const modes = new Map<string, number>()
   const files: FolderFiles = {
     read,
     create: async (name, bytes) => {
@@ -757,10 +760,18 @@ export async function writePackageFolder(
         anotherName(name, 'a file the folder listing did not show is in its place'),
       )
     },
-    write: async (name, bytes) => writeOutput(at(name), bytes),
+    write: async (name, bytes) => {
+      writeOutput(at(name), bytes)
+      const mode = modes.get(name)
+      if (mode !== undefined) chmodSync(at(name), mode)
+    },
     // a folder that is not empty, or gone, is left: the failure stays quiet
-    remove: async (name, kind) =>
-      kind === 'file' ? rmSync(at(name), { force: true }) : rmdirSync(at(name)),
+    remove: async (name, kind) => {
+      if (kind === 'directory') return rmdirSync(at(name))
+      const mode = lstatSync(at(name), { throwIfNoEntry: false })?.mode
+      rmSync(at(name), { force: true })
+      if (mode !== undefined) modes.set(name, mode & 0o7777)
+    },
   }
   await writeAll(
     files,

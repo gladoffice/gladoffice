@@ -651,8 +651,11 @@ describe('package folders', () => {
         new Map([
           ['mimetype', bytes('m')],
           ['old/a.txt', bytes('a')],
+          ['gone.txt', bytes('g')],
         ]),
       )
+      // removed before old/a.txt fails, then put back with its own permissions
+      chmodSync(join(dir, 'gone.txt'), 0o640)
       const next = new Map([
         ['mimetype', bytes('m\n')],
         ['b.txt', bytes('b')],
@@ -666,6 +669,7 @@ describe('package folders', () => {
         chmodSync(join(dir, 'old'), 0o755)
       }
       expect(readPackageFolder(dir)).toEqual(before)
+      expect(statSync(join(dir, 'gone.txt')).mode & 0o777).toBe(0o640)
       await writePackageFolder(dir, next, undefined, everyFile)
       expect(readPackageFolder(dir)).toEqual(next)
     },
