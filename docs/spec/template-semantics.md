@@ -2207,6 +2207,10 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
     goes to the words, pictures and other content in it that have none, which are the user's then.
     Where all have one, the first of the template's, or with a link to a page, takes it. A group
     with nothing but drawings leaves it to them.
+  - **A group of the user's with a name** that is taken apart, as it holds words with a role, stays
+    with its name round the drawings that were in it (`a person’s group whose words go to the
+template keeps its drawings together, and its name`). With one drawing or none, the drawing takes the
+    name, else the first text or picture in it without one.
   - **Content with no slot** is a text in the style of the template page's first body text
     (else its first text), or the picture, table, chart, video or collection as it was. A
     collection takes a slot only when every part of its cards finds a place in the new cards.

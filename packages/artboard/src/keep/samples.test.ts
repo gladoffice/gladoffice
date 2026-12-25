@@ -322,6 +322,54 @@ describe("the person's own", () => {
     }
   })
 
+  it('plain shapes and lines of a page made by hand stay with every template', () => {
+    for (const kind of ['design', 'deck', 'site'] as const) {
+      const band = box({ x: 0, y: 0, width: 1080, height: 90 })
+      const rule = createLine({ x: 60, y: 420, width: 700, height: 0 })
+      const plain = [band, box(), box({ x: 700, stroke: '#222222', fill: 'transparent' }), rule]
+      let d = own([createText({ text: 'My title', fontSize: 90 }), ...plain], kind)
+      for (const t of [B, bare, A]) {
+        d = apply(d, t)
+        for (const { id } of plain) {
+          const found = byId(d, id)
+          expect([kind, found.length, found[0]?.hidden ?? false]).toEqual([kind, 1, false])
+        }
+      }
+    }
+  })
+
+  it('a person’s group whose words go to the template keeps its drawings together, and its name', () => {
+    const title = (o: Partial<TextElement> = {}) =>
+      createText({ role: 'title', text: 'My title', width: 300, height: 60, y: 200, ...o })
+    const [a, b] = [box({ x: 0, y: 0 }), box({ x: 240, y: 20, width: 60, height: 60 })]
+    const at = { x: 100, y: 900, width: 300, height: 260, name: 'My banner' }
+    const banner = createGroup({ ...at, children: [a, b, title()] })
+    let d = own([banner])
+    for (const t of [B, bare, A]) {
+      d = apply(d, t)
+      const [g] = byId(d, banner.id) as GroupElement[]
+      expect(g).toMatchObject({ name: 'My banner', width: 300, height: 120 })
+      expect(g!.children.map((el) => [el.id, el.x, el.y])).toEqual([
+        [a.id, 0, 0],
+        [b.id, 240, 20],
+      ])
+      expect(words(d).filter((w) => w === 'My title')).toHaveLength(1)
+    }
+    // with one drawing or none, the drawing has the name, else the first in it without one
+    for (const [children, holder] of [
+      [[box({ x: 0, y: 0 }), title()], 0],
+      [[title()], 0],
+      [[box({ x: 0, y: 0, name: 'Mine' }), title()], 1],
+    ] as [CanvasElement[], number][]) {
+      const after = apply(own([createGroup({ ...at, children })]), B)
+      expect(
+        elements(after)
+          .filter((el) => el.name === 'My banner')
+          .map((el) => el.type),
+      ).toEqual([children[holder]!.type])
+    }
+  })
+
   it('a video, a table and a chart stay where they took a picture’s place in a group', () => {
     const t = structuredClone(bare)
     const band = box({ x: 0, y: 0, width: 960, height: 600 })

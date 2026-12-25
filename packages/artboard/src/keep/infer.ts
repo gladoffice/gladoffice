@@ -5,11 +5,13 @@
 // one to replace once every template carries its own roles.
 import type { ElementRole, PageRole } from '../roles'
 import type { CanvasElement, GroupElement, Page, PlaceholderRole, TextElement } from '../types'
-import { elementAabb, rectsIntersect } from '../utils/geometry'
+import { createGroup } from '../utils/factory'
+import { elementAabb, rectsIntersect, unionRects } from '../utils/geometry'
 import { placedElements } from '../utils/placed'
 import { isSample } from '../utils/sample'
 import { holdsContent } from '../utils/take-template'
 import { textCopies } from './copies'
+import { isGround } from './rest'
 
 export interface Box {
   x: number
@@ -207,15 +209,20 @@ export const holdsOwn = (el: CanvasElement): boolean =>
   (el.type === 'group' && el.children.some(holdsOwn)) ||
   ((el.type === 'group' ? !!el.link : holdsContent([el])) && !isSample(el))
 
-/** the user's link on a group goes to all its content without one, else to the first it may take */
-function linked(el: CanvasElement): CanvasElement {
+/** the user's link on a group goes to all its content without one, else to the first it may take;
+ * its name to its drawing, else to the first in it without one (`regroup`: to several drawings) */
+function handedDown(el: CanvasElement): CanvasElement {
   if (el.type !== 'group' || isThing(el)) return el
-  const group = { ...el, children: el.children.map(linked) }
-  if (!el.link || isSample(el)) return group
+  const group = { ...el, children: el.children.map(handedDown) }
+  if ((!el.link && !el.name) || isSample(el)) return group
   const { link, ...own } = JSON.parse(JSON.stringify(group)) as GroupElement
   const parts = placedElements(own.children)
     .map((p) => p.el)
     .filter((c) => c.type !== 'group' && (c.role || !isSample(c)))
+  const drawings = parts.filter(isThing)
+  const heir = drawings.length < 2 && [...drawings, ...parts].find((c) => !c.name)
+  if (heir && own.name) heir.name = own.name
+  if (!link) return own
   const words = parts.filter((c) => !/^(shape|line|form)$/.test(c.type))
   const holds = words.length ? words : parts
   const free = holds.filter((c) => !c.link)
@@ -261,6 +268,17 @@ function repeatedGroups(g: GroupElement): GroupElement[] | null {
 /** text that reads on its own: not a field (slide number, date) and not empty */
 const hasText = (el: TextElement) => !el.field && el.text.trim().length > 0
 const LETTER = /\p{L}/u
+
+/** The drawings of a group of the user's with a name, whose words go to the template, as that
+ * group: `found` is what the group holds. */
+function regroup(el: GroupElement, found: Found[], at: Omit<Found, 'el'>, page: Box): Found[] {
+  const drawn = found.filter((f) => f.thing && !f.el.hidden && !isGround(f.el, page))
+  if (!el.name || el.role || isSample(el) || drawn.length < 2) return found
+  const box = unionRects(drawn.map((f) => f.box))
+  const children = drawn.map((f) => ({ ...f.el, x: f.box.x - box.x, y: f.box.y - box.y }))
+  const group = createGroup({ id: el.id, name: el.name, ...box, children })
+  return [...found.filter((f) => !drawn.includes(f)), { ...at, el: group, box, thing: true }]
+}
 
 interface Found {
   el: CanvasElement
@@ -323,7 +341,9 @@ function find(
       else if (el.type === 'group') {
         const card =
           role === 'item' || (side === 'template' && !role && !item && repeatsBeside(el, els))
-        find(el.children, box, side, own, page, out, copies, card ? box : item)
+        const held: Found[] = []
+        find(el.children, box, side, own, page, held, copies, card ? box : item)
+        out.push(...(side === 'source' ? regroup(el, held, at, page) : held))
       }
       // a sample text without a role (not a number or a sign: decoration)
       else if (side === 'source' && el.type === 'text' && hasText(el) && LETTER.test(el.text))
@@ -506,7 +526,7 @@ export function pageRoles(
   count: number,
 ): PageRoles {
   const area = { x: 0, y: 0, width: size.width, height: page.height ?? size.height }
-  const elements = side === 'source' ? page.elements.map(linked) : page.elements
+  const elements = side === 'source' ? page.elements.map(handedDown) : page.elements
   const copies = textCopies({ ...page, elements }, size)
   const { slots, things } = slotsOf(elements, area, side, area, true, copies)
   if (page.role) return { role: page.role, ownRole: true, slots, things, copies }
