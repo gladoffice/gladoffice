@@ -49,3 +49,6 @@ E2E (`e2e/web/docs-print-text.spec.ts`): `Docs prints every word once in a docum
 text`: paragraphs that run over page ends, landscape pages, a paragraph longer than two pages,
 lines from the left, a picture and a text box over the text, a table, paragraphs with space above them
 after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box.
+Each of them also looks at every vertical line on every sheet: within the page's margins, from its
+first letter on, about as thick as its font is high, and over no other line. Words that are all
+there can still be squashed or clipped.

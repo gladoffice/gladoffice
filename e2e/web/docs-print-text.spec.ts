@@ -381,6 +381,63 @@ const VERTICAL: Record<string, Vertical> = {
       upright('After', 5),
   },
 }
+/**
+ * The lines of vertical text on the sheets that cannot be read as they stand, though every word is
+ * there: outside the page's margins (one inch), squeezed or stretched, or over another line.
+ */
+function misdrawnVerticalLines(body: Element): string[] {
+  const INCH = 96
+  const faults: string[] = []
+  let seen = 0
+  body.querySelectorAll('.pagination-preview .pv-page').forEach((sheet, number) => {
+    const page = sheet.getBoundingClientRect()
+    const lines: { box: DOMRect; text: string }[] = []
+    for (const block of sheet.querySelectorAll('.pv-content > .doc-vert-block')) {
+      if (getComputedStyle(block).visibility !== 'visible') continue
+      const clip = /^inset\((.+)\)$/.exec(getComputedStyle(block).clipPath)?.[1].split(' ')
+      const room = block.getBoundingClientRect()
+      const [right, left] = clip
+        ? [parseFloat(clip[1]) / 100, parseFloat(clip[3] ?? clip[1]) / 100]
+        : [0, 0]
+      const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+      while (texts.nextNode()) {
+        const text = texts.currentNode as Text
+        const host = text.parentElement!
+        // a box over the text keeps its own direction and may cover it
+        if (!text.data.trim() || host.closest('.doc-textbox, .doc-move-handle')) continue
+        const range = document.createRange()
+        range.selectNodeContents(text)
+        const em = parseFloat(getComputedStyle(host).fontSize)
+        for (const box of range.getClientRects()) {
+          const middle = (box.left + box.right) / 2
+          // another sheet's lines of a paragraph that runs over a page end
+          if (middle < room.left + left * room.width || middle > room.right - right * room.width)
+            continue
+          const at = `sheet ${number + 1} "${text.data.slice(0, 12)}"`
+          seen += 1
+          if (box.width < 0.8 * em || box.width > 2.5 * em)
+            faults.push(`${at}: ${box.width / em} em thick`)
+          const out = Math.max(
+            page.left + INCH - box.left,
+            box.right - page.right + INCH,
+            // the first letter would be clipped
+            page.top + INCH - box.top + 1.8,
+            box.bottom - page.bottom + INCH,
+          )
+          if (out > 3) faults.push(`${at}: ${out} px outside the margins`)
+          for (const other of lines) {
+            const across = Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left)
+            const along = Math.min(box.bottom, other.box.bottom) - Math.max(box.top, other.box.top)
+            if (across > 0.4 * em && along > 1) faults.push(`${at}: over "${other.text}"`)
+          }
+          lines.push({ box, text: text.data.slice(0, 12) })
+        }
+      }
+    }
+  })
+  return seen > 0 ? faults : ['no vertical line on any sheet']
+}
+
 for (const [name, kind] of Object.entries(VERTICAL)) {
   const { body, direction = 'tbRl', landscape = false, pictures: drawn = 0 } = kind
   test(`Docs prints every word once in a document with vertical text: ${name}`, async ({
@@ -407,14 +464,7 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
         return { missing, cut, doubled }
       })
       .toEqual({ missing: [], cut: [], doubled: [] })
-    // the engines' own line spacing is all a box is scaled for (docs-vertical-text.md)
-    const scales = await docs
-      .locator('.pagination-preview .pv-content > .doc-vert-block')
-      .evaluateAll((all) =>
-        all.map((el) => Number(getComputedStyle(el).getPropertyValue('--pv-vsx') || 1)),
-      )
-    expect(Math.min(...scales)).toBeGreaterThan(0.8)
-    expect(Math.max(...scales)).toBeLessThan(1.25)
+    expect(await docs.locator('body').evaluate(misdrawnVerticalLines)).toEqual([])
     // every sheet draws only what belongs to it, a picture too, which has no words to count
     const pictures = docs.locator('.pagination-preview .pv-content > .doc-img-float')
     const shown = () =>
