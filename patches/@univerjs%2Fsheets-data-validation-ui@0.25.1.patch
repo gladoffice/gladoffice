@@ -1,0 +1,33 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -1524,10 +1524,17 @@ function DateShowTimeOption(props) {
+
+ //#endregion
+ //#region src/views/components/detail/index.tsx
+-const debounceExecuteFactory = (commandService) => debounce(async (id, params, options, callback) => {
+-	const res = await commandService.executeCommand(id, params, options);
+-	callback === null || callback === void 0 || callback(res);
+-}, 1e3);
++// Modified by GladOffice: each kind of change waits by itself, as in one queue a change of the
++// options within the second dropped the choices; what still waits runs when the rule is left
++const debounceExecuteFactory = (commandService) => {
++	const waiting = new Map();
++	const execute = (id, params) => {
++		if (!waiting.has(id)) waiting.set(id, debounce((latest) => commandService.executeCommand(id, latest), 1e3));
++		waiting.get(id)(params);
++	};
++	execute.flush = () => waiting.forEach((run) => run.flush());
++	return execute;
++};
+ function getSheetIdByName(univerInstanceService, unitId, name) {
+ 	var _univerInstanceServic2;
+ 	if (unitId) {
+@@ -1563,6 +1570,7 @@ function DataValidationDetail() {
+ 		range: i
+ 	})));
+ 	const debounceExecute = useMemo(() => debounceExecuteFactory(commandService), [commandService]);
++	useEffect(() => () => debounceExecute.flush(), [debounceExecute]);
+ 	const [isRangeError, setIsRangeError] = useState(false);
+ 	const [isFocusRangeSelector, setIsFocusRangeSelector] = useState(false);
+ 	const rangeSelectorInstance = useRef(null);

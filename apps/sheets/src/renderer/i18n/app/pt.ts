@@ -203,7 +203,7 @@ export const pt = {
   appOpenWorkbookFirst: 'Abra uma pasta de trabalho primeiro.',
   appOpenXlsxFirst: 'Abra um arquivo XLSX primeiro.',
   appPivotCreated:
-    'Tabela Dinâmica criada em {cell} — gravada no arquivo ao salvar. Após salvar, você pode usar segmentações de dados, linhas do tempo e atualização.',
+    'Tabela Dinâmica criada em {cell}. Para editá-la ou atualizá-la, ou para adicionar segmentações de dados e linhas do tempo, salve a pasta de trabalho e abra-a novamente.',
   appPivotCreateFailed: 'Falha ao criar a Tabela Dinâmica.',
   appPutCursorInPivot: 'Posicione o cursor dentro da saída da Tabela Dinâmica que deseja editar.',
   appPivotNoCacheDef: 'Esta Tabela Dinâmica não tem definição de cache e não pode ser editada.',
@@ -359,6 +359,12 @@ export const pt = {
   appDvListFromRange: 'Lista (do intervalo {range})',
   appDvListTooLong:
     'As opções somam mais de {max} caracteres, o que o Excel não abre. Coloque-as em células e escolha esse intervalo.',
+  appDvListChoice:
+    'Em uma lista do Excel, uma opção não pode conter vírgula nem começar com =. Coloque as opções em células e escolha esse intervalo.',
+  appDvListLeftOut:
+    'O Excel não comporta as opções destas listas suspensas, por isso o arquivo salvo não tem nenhuma em: {places}. Coloque as opções em células e escolha esse intervalo.',
+  appDvMultipleSaved:
+    'Uma lista do Excel aceita uma só opção por célula, por isso estas foram salvas como listas suspensas comuns: {places}.',
   appDvMessageTooLong:
     'A mensagem pode ter {max} caracteres, como no Excel. O restante não é mantido.',
   appRuleBrokenRef: 'Referência quebrada (#REF!) — esta regra nunca será aplicada',
@@ -393,7 +399,8 @@ export const pt = {
   appTableNeedsRows:
     'Uma tabela precisa de uma linha de cabeçalho e pelo menos uma linha de dados.',
   appTableTooWide: 'Uma tabela pode ter no máximo 1.000 colunas.',
-  appTableNameUsed: 'O nome de tabela "{name}" já foi usado nesta sessão.',
+  appTableNameUsed:
+    'Já existe uma tabela ou um nome definido chamado "{name}" nesta pasta de trabalho.',
   appTableOverlapsSession: 'O intervalo sobrepõe a tabela "{name}" criada nesta sessão.',
   appTableOverlapsFilter:
     'O intervalo sobrepõe o AutoFiltro da planilha ({range}) — desative primeiro o filtro; a tabela traz seus próprios botões de filtro.',
@@ -421,7 +428,7 @@ export const pt = {
     'A saída da Tabela Dinâmica sobreporia uma Tabela Dinâmica existente na planilha de destino.',
   appPivotOverlapSession:
     'A saída da Tabela Dinâmica sobreporia a Tabela Dinâmica "{name}" criada nesta sessão.',
-  appPivotNameUsed: 'O nome de Tabela Dinâmica "{name}" já foi usado nesta sessão.',
+  appPivotNameUsed: 'Já existe uma Tabela Dinâmica chamada "{name}" nesta pasta de trabalho.',
   appActiveCellFallback: 'a célula ativa',
   appFormulaStartsEquals: 'Uma fórmula começa com "=".',
   appUnbalancedParens: 'Parênteses desbalanceados — complete os argumentos.',
@@ -644,10 +651,6 @@ export const pt = {
   appSaveFailed: 'Não foi possível salvar a pasta de trabalho.',
   appCfRuleUnsaveable:
     'Esta regra de formatação condicional não pode ser salva em xlsx — use outro tipo de regra.',
-  appSaveErrX14Dv:
-    'Esta planilha tem validação de dados estendida (x14); editar suas regras de validação ainda não é suportado.',
-  appSaveErrMultiSelectList:
-    'A validação de lista de seleção múltipla não pode ser salva em xlsx — exclua a regra antes de salvar.',
   appSaveErrX14Cf:
     'Este intervalo tem formatação condicional estendida (x14) e por enquanto não pode ser modificado.',
   appSaveErrPivotWithSheetOps:

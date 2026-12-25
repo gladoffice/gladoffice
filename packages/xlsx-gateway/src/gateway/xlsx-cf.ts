@@ -7,7 +7,7 @@
 import { placeSheetChild } from '../glad/sheet-children'
 import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc'
 import { joinLongTexts } from '../glad/excel-limits'
-import { onOtherCells } from '../glad/unread-parts'
+import { onOtherCells } from '../glad/linked-rules'
 import { parseRange } from '../domain/cell-address'
 import { areasOverlap } from '../domain/pivot-layout'
 

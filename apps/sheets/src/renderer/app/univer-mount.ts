@@ -18,13 +18,7 @@ import { installSortOrder } from '../sort-order'
 import { drawOnChange } from '../draw-on-change'
 import { installMutationFontLoads } from '../mutation-fonts'
 import { installJournalSuppressionUndoFilter, installLoadAutoHeightGate } from '../univer-state'
-import {
-  LocaleType,
-  ThemeService,
-  IUndoRedoService,
-  InterceptorEffectEnum,
-  CellValueType,
-} from '@univerjs/core'
+import { LocaleType, ThemeService, InterceptorEffectEnum, CellValueType } from '@univerjs/core'
 import { FormulaExecutedStateType } from '@univerjs/engine-formula'
 import { UniverSheetsConditionalFormattingPreset } from '@univerjs/preset-sheets-conditional-formatting'
 import UniverPresetSheetsConditionalFormattingEnUS from '@univerjs/preset-sheets-conditional-formatting/locales/en-US'
@@ -63,6 +57,7 @@ import { installPastePrivacy } from '../paste-privacy'
 import { installRemoteImageGuard } from '../remote-image'
 import { installFilteredCopyHook } from '../filtered-copy'
 import { installFormulaSafeFormatPaste } from '../style-replay-undo'
+import { keepFileCriteria } from '../filter-panel'
 import { installFilterRangeOutlineSuppression } from '../filter-range-outline'
 import { installFormulaBarAutosize } from '../formula-bar-autosize'
 import { installFormulaDescriptions } from '../formula-descriptions'
@@ -110,7 +105,7 @@ import { installRtlTextDirectionFix } from '../rtl-text-fix'
 import { installRtlGridMirror } from '../rtl-grid-mirror'
 import { installMultiRowAutofit } from '../autofit-multi-row'
 import { registerExcelJumpNav } from '../excel-jump-nav'
-import { registerExcelShortcuts } from '../excel-shortcuts'
+import { registerExcelShortcuts, watchUndo } from '../excel-shortcuts'
 import { installFormatPainter } from '../format-painter'
 import { installLightCanvas } from '../light-canvas'
 import { installCopyMaterialize } from '../copy-materialize'
@@ -265,6 +260,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // must precede the first render: the filter render module registers at
   // lifecycle Rendered, and Excel draws no outline around a filtered range
   installFilterRangeOutlineSuppression(runtime)
+  keepFileCriteria(runtime.univer.__getInjector())
   // the grid stays light in a dark interface (shell.md, UI consistency)
   installLightCanvas(runtime)
   loadSnapshotIntoUniver(runtime, initialWorkbook, 'new-workbook', 'Untitled')
@@ -307,12 +303,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   }
   const offThemeChanged = window.desktopApi?.onThemeChanged?.(applyUniverDark)
   prefersDark.addEventListener('change', applyUniverDark)
-  // Undo/redo stack occupancy: the QAT buttons grey out when there is nothing to apply
-  const undoRedoService = runtime.univer.__getInjector().get(IUndoRedoService)
-  const undoRedoSub = undoRedoService.undoRedoStatus$.subscribe(
-    ({ undos, redos }: { undos: number; redos: number }) =>
-      setUniverHist({ canUndo: undos > 0, canRedo: redos > 0 }),
-  )
+  const undoRedoSub = watchUndo(runtime.univer.__getInjector(), setUniverHist)
   // Programmatic installs (viewport streaming, file loads, merges, row
   // heights, notes, CF/filter rules) run through the same undoable commands
   // as user edits; they all raise journalSuppression, so drop their undo
@@ -483,7 +474,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   installMenuInputEnter(runtime)
   // Pasting into an anchor-shaped target (rows a multiple, columns
   // narrower than the copy — or vice versa) repeats like Excel.
-  installClipboardAnchorTile(runtime)
+  installClipboardAnchorTile(runtime, lazyWorkbookRef)
   // Row-header double-click autofits every selected row, like Excel.
   const multiRowAutofitDisposable = installMultiRowAutofit(runtime)
   const formatPainterDisposable = installFormatPainter(runtime, (active, turnedOff) => {

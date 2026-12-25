@@ -939,7 +939,7 @@ describe('editPivot', () => {
     expect(total.getRange('E2').getValue()).toBe(4)
     expect(total.getRange('D5').getValue()).toBe('Grand Total')
     expect(f.state.editJournal.pivotCacheRefresh.has(CACHE)).toBe(true)
-    expect(f.state.editJournal.pivotRefreshUpdates.get(CACHE)).toMatchObject({
+    expect(f.state.editJournal.pivotRefreshUpdates.get(PIVOT)).toMatchObject({
       sheetId: 'total',
       newOutputRef: 'D1:E5',
     })
@@ -949,7 +949,7 @@ describe('editPivot', () => {
     expect(total.getRange('D2').getValue()).toBe('East')
     expect(total.getRange('D5').getValue()).toBeFalsy()
     expect(f.state.editJournal.pivotCacheRefresh.has(CACHE)).toBe(false)
-    expect(f.state.editJournal.pivotRefreshUpdates.has(CACHE)).toBe(false)
+    expect(f.state.editJournal.pivotRefreshUpdates.has(PIVOT)).toBe(false)
     expect(f.state.pivotDefinitions.has(PIVOT)).toBe(true)
     expect(meta.outputRef).toBe('D1:E4')
   })

@@ -81,7 +81,12 @@ export function ribbonOpsFixture(
     { executorContext: appContext, ...extra },
     'ribbon-ops',
   )
-  const { setPendingEdits } = f
+  /** the number of unsaved edits that the status bar shows */
+  const pending = { count: 0 }
+  const setPendingEdits: typeof f.setPendingEdits = (count, ...change) => {
+    pending.count = count
+    f.setPendingEdits(count, ...change)
+  }
   // charts and shapes as in the App, which also draws them
   const visuals: VisualSyncContext = {
     ...f.refs,
@@ -138,7 +143,8 @@ export function ribbonOpsFixture(
   const setMessage = (message: string) => messages.push(message)
   const runOps = (ops: readonly WorkbookOperation[], successMessage?: string | null) => {
     applied.push(ops)
-    return applyChangePlan(planFromOps(ops, f.workbook, 'ribbon'), f.executorContext(), {
+    const context = { ...f.executorContext(), setPendingEdits }
+    return applyChangePlan(planFromOps(ops, f.workbook, 'ribbon'), context, {
       userFacing: true,
       ...(successMessage === undefined ? {} : { successMessage }),
     })
@@ -214,6 +220,7 @@ export function ribbonOpsFixture(
     pageLayout,
     data,
     messages,
+    pending,
     dialogs,
     applied,
     runOps,
