@@ -9,9 +9,18 @@ import {
 import { columnIndex } from '../domain/cell-address'
 import { spillsDynamicArray } from '../gateway/future-functions'
 import { escapeXmlText } from '../gateway/xlsx-drawing-add'
-import { isGridCellAddress, toA1Address, type FormulaCachedValue } from '../gateway/xlsx-gateway'
+import {
+  insertMissingCell,
+  isGridCellAddress,
+  serializeStyledCell,
+  toA1Address,
+  type FormulaCachedValue,
+} from '../gateway/xlsx-gateway'
+import type { CellState } from '../domain/workbook.types'
+import type { WorkbookRichRun } from '../shared/edit-schemas'
 import { encodeXlsxEscapes } from '../gateway/xlsx-escapes'
 import { escapeAttribute } from '../gateway/xlsx-table-add'
+import { readAttribute } from './sheet-list'
 import { worksheetCells } from './xlsx-worksheet-cells'
 
 const escapeCellText = (text: string) => escapeXmlText(encodeXlsxEscapes(text))
@@ -90,7 +99,7 @@ export function patchFormulaCachedValue(
 const ANY_CELL = /<c\b([^>]*)\br="([^"]*)"([^>]*?)(?:\/>|>[\s\S]*?<\/c>)/g
 
 /// The first `<c>` whose r attribute is `address`, like the per-address pattern did.
-export function findCell(xml: string, address: string): RegExpExecArray | null {
+function findCell(xml: string, address: string): RegExpExecArray | null {
   ANY_CELL.lastIndex = 0
   for (let match = ANY_CELL.exec(xml); match; match = ANY_CELL.exec(xml)) {
     if (match[2] === address) return match
@@ -109,7 +118,7 @@ export function findCell(xml: string, address: string): RegExpExecArray | null {
 /// anchor (a cell with `cm`) keeps its extent only for a formula that still spills: a
 /// scalar formula written over a spill is a plain formula, never an array over the former
 /// range (Codex review 10). A legacy CSE master keeps its extent.
-export function existingArrayRef(cellXml: string, formula: string | undefined): string | undefined {
+function existingArrayRef(cellXml: string, formula: string | undefined): string | undefined {
   if (cellXml === '') return undefined
   const tags = readXmlTags(cellXml)
   const cell = tags?.[0]
@@ -126,6 +135,29 @@ export function existingArrayRef(cellXml: string, formula: string | undefined): 
   if (start === undefined || !isGridCellAddress(start)) return undefined
   if (end !== undefined && !isGridCellAddress(end)) return undefined
   return ref
+}
+
+/** A cell written over the one of the file, whose style and array range it keeps */
+export function patchCellKeepingStyle(
+  worksheetXml: string,
+  address: string,
+  cell: CellState,
+  styleOverride?: number,
+  rich?: readonly WorkbookRichRun[],
+): string {
+  const existing = findCell(worksheetXml, address)
+  const style = existing && readAttribute(`${existing[1]} ${existing[3]}`, 's')
+  const replacement = serializeStyledCell(
+    address,
+    cell,
+    styleOverride === undefined ? (style ?? undefined) : String(styleOverride),
+    rich,
+    existingArrayRef(existing?.[0] ?? '', cell.formula),
+  )
+  if (!existing)
+    return replacement === '' ? worksheetXml : insertMissingCell(worksheetXml, address, replacement)
+  const end = existing.index + existing[0].length
+  return worksheetXml.slice(0, existing.index) + replacement + worksheetXml.slice(end)
 }
 
 /** Row number (1-based) → column (0-based) → what the save writes there */

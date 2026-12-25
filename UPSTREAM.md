@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 2884          |
+| xlsx-gateway | `6f20ab6380`    | 2502          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
@@ -291,6 +291,13 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   apps/sheets/tests/deleted-content-save.test.ts. A sheet copied in the same save is compared with
   `PackageEditor.copy()`, taken before any edit: only that class sees its pending parts.
   `tests/cell-copies.test.ts` (a sheet copied in the same save).
+- `src/gateway/xlsx-gateway.ts`: ours run instead of upstream's patch of a cell and of a formula's result
+  (`src/glad/formula-cells.ts`), its lookup of a sheet's part and its new styles and metadata parts
+  (`src/glad/save-parts.ts`), its new sheets (`src/glad/added-sheets.ts`), its recalculation flag
+  (`src/glad/full-calc.ts`), its reader of cells alone (`src/glad/basic-workbook.ts`, where the CLI's reader of a
+  few parts is too) and, in its plan of sheets, its renames, which find an empty list
+  (`src/glad/sheet-renames.ts` has done them). Tests: `tests/save-ours.test.ts`, `tests/workbook-parts.test.ts`,
+  `tests/xml-attribute-edits.test.ts`, apps/sheets/tests/xlsx-entry-names.test.ts.
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-sheets.ts`: blocks, sorts, inserted and deleted
   cells move in the file, in the order of the edits over all sheets, also through a sheet made and
   deleted meanwhile (`src/glad/move-cells.ts`, `src/glad/sheet-positions.ts`). A new table column

@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: Apache-2.0
+// What a save does by our own functions where upstream's file only calls them
+// (gateway/xlsx-gateway.ts): seen in the saved parts, so a call that a merge loses fails here.
+import JSZip from 'jszip'
+import { describe, expect, it } from 'vitest'
+import {
+  assembleWithJsZip,
+  createBufferEntrySource,
+  planCellEditsToXlsx,
+  readBasicWorkbook,
+  type SheetFormulaValues,
+} from '../src/gateway/xlsx-gateway'
+import { lazyEntrySource } from '../src/glad/basic-workbook'
+import { changed, MARKED, partsOf } from './deleted-content-kit'
+
+const SHEET = 'xl/worksheets/sheet1.xml'
+const RELS = 'xl/_rels/workbook.xml.rels'
+const TYPES = '[Content_Types].xml'
+const withCells = (cells: string) =>
+  changed(MARKED, (parts) => {
+    const rows = `<sheetData><row r="1">${cells}</row></sheetData>`
+    parts.set(
+      SHEET,
+      parts.get(SHEET)!.replace(/<sheetData>[\s\S]*<\/sheetData>/, () => rows),
+    )
+  })
+
+describe('the results of formulas', () => {
+  const saveResults = async (book: Buffer, cells: SheetFormulaValues['cells']) => {
+    const args: Parameters<typeof planCellEditsToXlsx> = [await createBufferEntrySource(book), []]
+    args[20] = [{ sheetName: 'Main', cells }]
+    // Array.from fills the places left out, which then take their defaults
+    const plan = await planCellEditsToXlsx(...(Array.from(args) as typeof args))
+    return (await partsOf((await assembleWithJsZip(book, plan)).buffer)).get(SHEET)!
+  }
+
+  it('leave a data table as the file has it and write one type on a cell', async () => {
+    const table = `<c r="A1"><f t="dataTable" ref="A1:A1" dt2D="1" r1="C1" r2="D1"/><v>4</v></c>`
+    const book = await withCells(`${table}<c r="B1" t='str'><f>C1</f><v>a</v></c>`)
+    const xml = await saveResults(book, [
+      { row: 0, column: 0, value: 9 },
+      { row: 0, column: 1, value: 'b' },
+    ])
+    expect(xml).toContain(table)
+    expect(xml).toContain('<c r="B1" t="str"><f>C1</f><v>b</v></c>')
+  })
+})
+
+it('a cell whose attributes stand in single quotes is read', async () => {
+  const book = await withCells(`<c r='A1' t='b'><v>1</v></c><c r='B1' t='str'><v>7</v></c>`)
+  const [main] = (await readBasicWorkbook(book)).snapshot.sheets
+  expect(main!.cells).toEqual({ A1: { value: true }, B1: { value: '7' } })
+})
+
+/** Without the part, and with the relationships as another writer spells them. */
+const without = (part: string) =>
+  changed(MARKED, (parts) => {
+    parts.delete(`xl/${part}`)
+    const rels = parts.get(RELS)!.replace(new RegExp(`<Relationship [^>]*"${part}"[^>]*/>`), '')
+    parts.set(
+      RELS,
+      rels
+        .replace(/(<\/?)(Relationship)/g, '$1p:$2')
+        .replace('xmlns=', 'xmlns:p=')
+        .replace('<p:Relationship ', '<!-- a vendor --><p:Relationship '),
+    )
+    const types = parts.get(TYPES)!
+    parts.set(TYPES, types.replace(new RegExp(`<Override [^>]*/xl/${part}"[^>]*/>`), ''))
+  })
+
+it.each([
+  ['styles.xml', { cell: { value: null }, writeValue: false, style: { bold: true } }],
+  ['metadata.xml', { cell: { value: null, formula: '=SEQUENCE(2)' }, writeValue: true }],
+])('a save that needs %s names the part in relationships of any spelling', async (part, edit) => {
+  const book = await without(part)
+  const source = await createBufferEntrySource(book)
+  const plan = await planCellEditsToXlsx(source, [
+    { sheetName: 'Main', row: 40, column: 0, ...edit },
+  ])
+  const parts = await partsOf((await assembleWithJsZip(book, plan)).buffer)
+  expect(parts.get(RELS)).toMatch(new RegExp(`<p:Relationship [^>]*Target="${part}"`))
+  expect(parts.get(TYPES)).toContain(`PartName="/xl/${part}"`)
+})
+
+describe('a reader of a few parts', () => {
+  const zipped = async (files: Record<string, string>) => {
+    const zip = new JSZip()
+    for (const [name, text] of Object.entries(files)) zip.file(name, text, { createFolders: false })
+    return zip.generateAsync({ type: 'nodebuffer' })
+  }
+
+  it('finds a part by its proper name, that spelling first', async () => {
+    const files = { '/xl/a.xml': 'other', 'xl/a.xml': 'own', 'xl\\b.xml': 'b', '/xl/b.xml': 'late' }
+    const source = await lazyEntrySource(await zipped(files))
+    expect(await source.paths()).toEqual(['xl/a.xml', 'xl/b.xml'])
+    expect(await source.readText('xl/a.xml')).toBe('own')
+    expect(await source.readText('xl/b.xml')).toBe('b')
+    await expect(source.readText('xl/c.xml')).rejects.toThrow('Workbook is missing xl/c.xml.')
+  })
+
+  it('refuses a damaged part when it is read, and a path that leaves the package', async () => {
+    const bytes = await zipped({ 'xl/a.xml': 'first', 'xl/b.xml': 'second' })
+    bytes.write('sEcond', bytes.indexOf('second'))
+    const source = await lazyEntrySource(bytes)
+    expect(await source.readText('xl/a.xml')).toBe('first')
+    await expect(source.readText('xl/b.xml')).rejects.toThrow('its checksum does not match')
+    await expect(lazyEntrySource(await zipped({ 'a\\..\\..\\b.xml': '' }))).rejects.toThrow(
+      'unsafe',
+    )
+  })
+})

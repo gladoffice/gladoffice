@@ -41,6 +41,14 @@ it('no gateway writer anchors on a literal workbook, relationships or content-ty
       .replace(/^(?:export )?(?:async )?function [\s\S]*?^}\n/gm, (text) =>
         /\{\n {2}if \(GLAD\)/.test(text) ? '' : text,
       )
+      // nor what stands after a hook that returns, or in the other branch of one
+      .replace(
+        /^ {2}if \(GLAD\)(?: return|\n {4}return| \{\n(?: {4}.*\n)*? {4}return)[\s\S]*?^}\n/gm,
+        '',
+      )
+      .replace(/^ {2}\} else if [\s\S]*?^ {2}\}\n/gm, (text, at: number, live: string) =>
+        /^ {2}if \(GLAD\) \{\n(?: {4}.*\n)*$/m.test(live.slice(0, at).slice(-400)) ? '' : text,
+      )
       // nor does a constant that only such functions use; EMPTY_RELS is a new part's whole text
       .replace(/^const (\w+) =[\s\S]*?\n(?=\n)/gm, (text, name: string, _at, live: string) =>
         name === 'EMPTY_RELS' || live.split(name).length === 2 ? '' : text,
