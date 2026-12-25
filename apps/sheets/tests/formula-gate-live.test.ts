@@ -5,6 +5,7 @@
 import { functionMath, type BaseFunction } from '@univerjs/engine-formula'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { applyAiPivotAdd } from '../src/renderer/workbook-ops'
 import { trickyBook } from './helpers/formula-book'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 
@@ -181,3 +182,18 @@ describe('a formula typed here', () => {
     expect(values(again, 'X8 X9 Y2')).toEqual([1000, 200, 1000])
   }, 60_000)
 })
+
+it('GETPIVOTDATA finds a PivotTable made since the file was opened', async () => {
+  const b = await liveWorkbook(trickyBook())
+  applyAiPivotAdd(b.runtime, b.state(), {
+    op: 'add_pivot',
+    sheetId: b.at('Ledger').subUnitId,
+    sourceRange: 'A1:B5',
+    targetSheetId: b.at('Rates').subUnitId,
+    targetCell: 'F1',
+    rowFields: ['Item'],
+    values: [{ field: 'Amount', agg: 'sum' }],
+  })
+  await put(b, 'Rates', 'J1', '=GETPIVOTDATA("Amount",F1,"Item","d")')
+  expect(values(b, 'J1', 'Rates')).toEqual([300])
+}, 60_000)
