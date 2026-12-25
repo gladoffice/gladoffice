@@ -1197,6 +1197,11 @@ export async function saveDocx(
     headingStyleIds,
     listParagraphStyleId: parsed.listParagraphStyleId,
     allocateHyperlinkRel,
+    rtlByStyle: (styleId?: string, list?: GeneratedBlock['list']) =>
+      (list && parsed.numbering.get(list.numId)?.levels[list.ilvl]?.bidi) ??
+      parsed.styles.get(styleId ?? defaultParagraphStyleId(parsed.styles) ?? '')?.display?.bidi ??
+      parsed.docDefaults?.bidi ??
+      false,
     allocateBookmarkId: nextBookmarkIdAllocator(documentXml + preRenderedXml),
     allocateRevisionId: nextRevisionIdAllocator(
       [documentXml, preRenderedXml, ...(await storyPartsXml(zip))],
@@ -4280,15 +4285,21 @@ const RANGE_BOOKMARK = /<w:bookmark(Start|End) w:id="" w:name="([^"]*)"\/>/g
 /**
  * The ends of range bookmarks (Run.rangeMark) are written without an id: each
  * pair takes one above every id of the part. An end left without its other
- * end, or a second start of a name, is dropped.
+ * end, or a name the document already has, is dropped.
  */
 export function pairRangeBookmarks(documentXml: string): string {
   if (!documentXml.includes('w:id="" w:name="')) return documentXml
   const open = new Map<string, number>()
   const paired = new Map<string, number>()
+  const taken = new Set(
+    [...documentXml.matchAll(/<w:bookmarkStart\b[^>]*>/g)].flatMap(([tag]) =>
+      tag.includes(' w:id=""') ? [] : (/ w:name="([^"]*)"/.exec(tag)?.[1] ?? []),
+    ),
+  )
   let next = maxBookmarkId(documentXml) + 1
   for (const m of documentXml.matchAll(RANGE_BOOKMARK)) {
     const name = m[2]!
+    if (taken.has(name)) continue
     if (m[1] === 'Start') {
       if (!open.has(name) && !paired.has(name)) open.set(name, m.index)
     } else if (open.has(name) && !paired.has(name)) paired.set(name, next++)

@@ -7231,8 +7231,11 @@ function extractCell(
     const mathFragments = hasDeepChild(p, MATH_HOSTS)
       ? paragraphMathFragments(mathSourceXmlOf(serializeXNode(p)), !!fields)
       : []
+    const ruby = hasDeepChild(p, new Set(['w:ruby']))
+      ? rubyFragmentsOf(mathSourceXmlOf(serializeXNode(p)))
+      : []
     const runs = cellAnchoredRuns(
-      extractRuns(p, ctx, mathFragments, [], true, undefined, { eff: eff0, rctx }, fields),
+      extractRuns(p, ctx, mathFragments, ruby, true, undefined, { eff: eff0, rctx }, fields),
     )
     const eff = eff0.indent.chars
       ? resolveParagraphProps(pPr, rctx, {

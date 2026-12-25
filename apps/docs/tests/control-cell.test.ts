@@ -20,7 +20,8 @@ const BODY =
   '<w:p><w:r><w:t>Notes</w:t></w:r></w:p>' +
   '</w:tc></w:tr></w:tbl><w:p/>'
 
-/** a list in a cell: only a rebuilt row can write it */
+/** a drop cap in a cell: only a rebuilt row can write it */
+const DROP = { dropCap: '{"type":"drop","lines":3}' }
 const LIST = { kind: 'bullet', numId: '1', ilvl: 0 }
 
 const editors: Editor[] = []
@@ -182,10 +183,10 @@ describe('a table cell holding a content control', () => {
 
   it('a row written again without its controls refuses the save, also beside a deleted row', async () => {
     const one = await open()
-    attr(one.editor, one.textAt('Notes') - 1, LIST, 'docListItem')
+    attr(one.editor, one.textAt('Notes') - 1, DROP)
     await expect(one.save()).rejects.toThrow(t('appDocsCellControlMoved'))
     const two = await open(TWO_ROWS)
-    attr(two.editor, two.textAt('Site') - 1, LIST, 'docListItem')
+    attr(two.editor, two.textAt('Site') - 1, DROP)
     deleteFirstRow(two.editor)
     await expect(two.save()).rejects.toThrow(t('appDocsCellControlMoved'))
   })
@@ -198,28 +199,137 @@ describe('a table cell holding a content control', () => {
       return patchableRows(tr.doc.firstChild!.toJSON() as PmNode)[1] === 1
     })
     const written =
-      'align bidi indentFirstLine indentLeft lineRawTwips lineRule lineSpacing paraMarkDel paraMarkIns spaceAfter spaceBefore tabStops'
+      'align bidi bookmarks borderLines borders contextualSpacing hiddenBookmarks indentFirstLine indentLeft indentRight keepLines keepNext lineRawTwips lineRule lineSpacing pPrChange pageBreakBefore paraMarkDel paraMarkIns sdtShell shadingFill spaceAfter spaceBefore styleId suppressLineNumbers tabStops widowControl'
     const notOfTheParagraph =
-      'aiChanged bidiInferred caretMarks cellBefore cellSource commentEnds commentStarts docxIndex markHidden sectionBreak'
+      'aiChanged bidiInferred borderReset caretMarks cellBefore cellSource commentEnds commentStarts docxIndex markHidden sectionBreak shadingClear shadingDisplay'
     expect(patched.sort()).toEqual(`${written} ${notOfTheParagraph}`.split(' ').sort())
     expect(patchableRows(editor.getJSON().content![0] as PmNode)).toEqual([0, 1])
   })
 
-  it.each([{}, { align: 'center' }, { spaceAfter: 120 }, { bidi: true }])(
-    'a style set in a cell is written, or the save refused where a control would go (%o)',
-    async (attrs) => {
-      const { editor, textAt, save } = await open(
-        TWO_ROWS.replace(/<w:sdt>.*?<w:sdtContent>(.*?)<\/w:sdtContent><\/w:sdt>/, '$1'),
-      )
-      const styled = { styleId: 'Heading2', ...attrs }
-      attr(editor, textAt('Notes') - 1, styled)
+  const NUM = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
+  const CHANGE = { id: '5', author: 'Ann', date: '2026-01-01T00:00:00Z', old: { align: null } }
+  it.each([
+    [{ styleId: 'Heading2' }, '<w:pStyle w:val="Heading2"/><w:keepNext/>'],
+    [
+      { styleId: 'Heading2', align: 'center' },
+      '<w:pStyle w:val="Heading2"/><w:keepNext/><w:jc w:val="center"/>',
+    ],
+    [LIST, `<w:keepNext/>${NUM}`],
+    [{ indentRight: 240 }, '<w:keepNext/><w:ind w:right="240"/>'],
+    [{ keepNext: null }, ''],
+    [{ pageBreakBefore: true }, '<w:keepNext/><w:pageBreakBefore/>'],
+    [
+      { shadingFill: 'FFFF00' },
+      '<w:keepNext/><w:shd w:val="clear" w:color="auto" w:fill="FFFF00"/>',
+    ],
+    [
+      { borders: 't' },
+      '<w:keepNext/><w:pBdr><w:top w:val="single" w:sz="4" w:space="0" w:color="auto"/></w:pBdr>',
+    ],
+    [
+      { align: 'center', pPrChange: JSON.stringify(CHANGE) },
+      '<w:keepNext/><w:jc w:val="center"/><w:pPrChange w:id="5" w:author="Ann" w:date="2026-01-01T00:00:00Z"><w:pPr></w:pPr></w:pPrChange>',
+    ],
+  ])('a style, a list and other settings of a cell keep its row (%o)', async (attrs, pPr) => {
+    const { editor, textAt, save } = await open(TWO_ROWS)
+    attr(editor, textAt('Site') - 1, attrs, 'numId' in attrs ? 'docListItem' : undefined)
+    expect(rowOf(await save())).toBe(
+      ROW.replace('<w:pPr><w:keepNext/></w:pPr>', pPr && `<w:pPr>${pPr}</w:pPr>`),
+    )
+  })
+
+  it('a style set on the second half of an Enter in a cell is saved', async () => {
+    const { editor, textAt, save } = await open(TWO_ROWS)
+    editor.commands.setTextSelection(textAt('Site') + 2)
+    editor.commands.splitBlock()
+    attr(editor, textAt('te') - 1, { styleId: 'Heading2' })
+    expect(await save()).toMatch(/<w:pStyle w:val="Heading2"\/>(?:(?!<\/w:p>).)*>te</)
+  })
+
+  it.each([
+    ['after', 1],
+    ['before', 0],
+  ])('a paragraph pasted into a cell %s its text keeps the control beside it', async (_, side) => {
+    const { editor, textAt, save } = await open(TWO_ROWS)
+    const site = textAt('Site') - 1
+    const at = side ? site + editor.state.doc.nodeAt(site)!.nodeSize : site
+    const pasted = { type: 'docParagraph', attrs: { align: 'center' } }
+    editor.view.dispatch(
+      editor.state.tr.insert(
+        at,
+        editor.schema.nodeFromJSON({ ...pasted, content: [{ type: 'text', text: 'Pasted' }] }),
+      ),
+    )
+    const [head, tail] = ROW.split('<w:p w:rsidR="00AA0003">')
+    const written = rowOf(await save())
+    const own =
+      /<w:p><w:pPr><w:jc w:val="center"\/><\/w:pPr><w:r>(?:(?!<\/w:p>).)*>Pasted<\/w:t><\/w:r><\/w:p>/
+    expect(written).toMatch(own)
+    expect(written.replace(own, '')).toBe(ROW)
+    expect(written.search(own)).toBe(
+      side
+        ? `${head}<w:p w:rsidR="00AA0003">${tail}`.length - '</w:tc></w:tr>'.length
+        : head!.length,
+    )
+  })
+
+  const line = (text: string) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`
+  const around = (inner: string, name: string) =>
+    `<w:sdt><w:sdtPr><w:alias w:val="${name}"/></w:sdtPr><w:sdtContent>${inner}</w:sdtContent></w:sdt>`
+
+  it.each([
+    ['G2', 'G3'],
+    ['G1', 'G2'],
+    ['G1', 'G3'],
+  ])(
+    'paragraphs %s to %s of a control over several, moved into a cell, bring their text alone',
+    async (first, last) => {
+      const group = around(['G1', 'G2', 'G3'].map(line).join(''), 'Group')
+      const { editor, textAt, save } = await open(group + line('mid') + BODY)
+      // a drag that moves, as ProseMirror does it
+      const [from, to] = [textAt(first), textAt(last) + 2]
+      const slice = editor.state.doc.slice(from, to)
+      const tr = editor.state.tr.delete(from, to)
+      const at = tr.mapping.map(textAt('Notes') + 5)
+      editor.view.dispatch(tr.replaceRange(at, at, slice))
       const xml = await save()
-      expect(xml).toContain('<w:pStyle w:val="Heading2"/>')
-      expect(rowOf(xml)).toBe(ROW)
-      attr(editor, textAt('Site') - 1, styled)
-      await expect(save()).rejects.toThrow(t('appDocsCellControlMoved'))
+      const doc = new DOMParser().parseFromString(xml, 'application/xml')
+      expect(doc.querySelector('parsererror')?.textContent ?? '').toBe('')
+      const table = xml.slice(xml.indexOf('<w:tbl>'))
+      expect(table).toContain(last)
+      expect(table).toContain('w:val="Customer"')
+      expect(table).not.toContain('w:val="Group"')
     },
   )
+
+  it('a control that came into a row does not hide one the rebuilt row loses', async () => {
+    const { editor, textAt, save } = await open(around(line('Bound'), 'Bound') + BODY)
+    const bound = editor.state.doc.firstChild!
+    const moved = bound.type.create({ ...bound.attrs, docxIndex: null }, bound.content)
+    editor.view.dispatch(editor.state.tr.delete(0, bound.nodeSize))
+    editor.view.dispatch(editor.state.tr.insert(textAt('Notes') + 6, moved))
+    expect(await save()).toMatch(/w:val="Customer".*w:val="Bound"/s)
+    attr(editor, textAt('Notes') - 1, DROP)
+    await expect(save()).rejects.toThrow(t('appDocsCellControlMoved'))
+  })
+
+  it('a list of a styled cell paragraph is switched off, so that its style brings none back', async () => {
+    const { editor, textAt, save } = await open(
+      TWO_ROWS.replace('<w:keepNext/>', `<w:pStyle w:val="ListParagraph"/>${NUM}`),
+    )
+    attr(editor, textAt('Site') - 1, { kind: null, numId: null, ilvl: null }, 'docParagraph')
+    expect(rowOf(await save())).toContain('<w:numId w:val="0"/>')
+  })
+
+  it('a list in a cell changes its level and is taken off', async () => {
+    const { editor, textAt, save } = await open(
+      TWO_ROWS.replace('<w:keepNext/>', `<w:keepNext/>${NUM}`),
+    )
+    attr(editor, textAt('Site') - 1, { ilvl: 1 })
+    expect(rowOf(await save())).toContain(NUM.replace('"0"', '"1"'))
+    attr(editor, textAt('Site') - 1, { ilvl: 0 }, 'docParagraph')
+    expect(rowOf(await save())).toBe(ROW)
+  })
 
   it('a column added by the assistant refuses the save where a control would go', async () => {
     const { editor, save } = await open(TWO_ROWS)
@@ -246,7 +356,7 @@ describe('a table cell holding a content control', () => {
 
   it('a control around rows never refuses a rebuilt row', async () => {
     const { editor, textAt, save } = await open(SECTION_BODY)
-    attr(editor, textAt('Item') - 1, LIST, 'docListItem')
+    attr(editor, textAt('Item') - 1, DROP)
     expect(await save()).toContain('Item')
   })
 
@@ -257,7 +367,7 @@ describe('a table cell holding a content control', () => {
     const { editor, textAt, save } = await open(
       `<w:tbl><w:tblGrid><w:gridCol w:w="4000"/><w:gridCol w:w="4000"/></w:tblGrid><w:tr>${cell(`<w:vMerge w:val="restart"/>${change}`, 'Upper')}${cell('', 'One')}</w:tr><w:tr>${cell('<w:vMerge/>', '')}${cell('', 'Two')}</w:tr></w:tbl><w:p/>`,
     )
-    attr(editor, textAt('Two') - 1, LIST, 'docListItem')
+    attr(editor, textAt('Two') - 1, DROP)
     const xml = await save()
     expect(xml.slice(xml.indexOf('</w:tr>'))).toContain('<w:vMerge/>')
     expect(xml.match(/<w:tcPrChange /g)).toHaveLength(1)

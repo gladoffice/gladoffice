@@ -62,9 +62,9 @@ rules those cases hold:
   - `a tracked table in a control reopens with its revision and the paragraph after it`
   - `an empty paragraph with attributes in a control keeps the bookmark after it`
 - A content control (or custom XML) inside a table cell is never dropped silently. Text
-  edits, paragraph splits and a paragraph's direction, alignment, spacing, indents and tabs are patched
+  edits, paragraph splits and a paragraph's style, list and other settings are patched
   in place, also while other rows are inserted, deleted or moved; a change the save can only
-  write by building the row again (a list) would lose the control, so the save is refused
+  write by building the row again (a drop cap, another number of cells) would lose the control, so the save is refused
   with a reason (`appDocsCellControlMoved`) and writes nothing. Deleting a whole row is
   allowed, and takes that row's controls only.
   - `a row edited while another is deleted keeps its control and its bytes`
@@ -228,7 +228,10 @@ rules those cases hold:
   an empty item of the same list before it, as Word does, and the item keeps its place. With cell paragraphs removed or joined, the others go back in their places
   with their controls; a control left without a paragraph goes, and the removed
   paragraph's bookmarks, comment markers and drawings go to the paragraph it was joined to
-  (the one before it, else the one after). In the editor a block control in a table cell
+  (the one before it, else the one after). A paragraph moved or copied into a cell is written
+  between the cell's own, with the content control and binding it came in; of a control over
+  several paragraphs only their text comes. A control that came in makes up for none that a row
+  written again would lose: that save is still refused. In the editor a block control in a table cell
   shows as one in the body does: its paragraphs carry the control (`data-sdt`), and with the
   caret in it the control's box and name light up over all its paragraphs; with the caret in
   controls nested in one another (a cell control in a body control around the table), the
@@ -265,6 +268,11 @@ rules those cases hold:
   - `a control nested in another control, with or without text of its own, is written inside it`
   - `a block control nested in another control keeps both around its paragraph`
   - `a rebuilt cell paragraph stays in the content control around it`
+  - `a paragraph pasted into a cell after its text keeps the control beside it`
+  - `paragraphs <first> to <last> of a control over several, moved into a cell, bring their text alone`
+  - `a control that came into a row does not hide one the rebuilt row loses`
+  - `a list of a styled cell paragraph is switched off, so that its style brings none back`
+  - `Docs a bound paragraph cut and pasted into a table cell keeps its control and binding` (`own-copy-paste.test.ts`)
   - `Enter in a controlled cell paragraph keeps the control, and a repeating-section item takes the new paragraph`
   - `a nested block control and a nested inline control in a controlled cell survive a save`
   - `an unedited save, and one that bolds everything, of each corpus file with bindings keeps every content control, writes no store and drops no binding`
@@ -358,7 +366,7 @@ one; an unedited paragraph costs nothing.
 - **In a table cell** (`packages/docx-engine/src/glad/cell.ts`) each paragraph is merged the same
   way, at its original's place and in the content control that holds it. A paragraph taken out
   or joined to another leaves what stands beside its text with the paragraph before it. A row
-  written again (other paragraph properties, a pasted paragraph, a changed table) is not merged.
+  written again (a drop cap, a pasted paragraph, a changed table) is not merged.
 - **A cell of a nested table** hands back only the texts of its paragraphs. What changed of a text
   is typed in its original, and bookmarks, comments, pictures and the control round the paragraph
   stay; a field or control in the line becomes text.
@@ -415,7 +423,8 @@ engine.
   changed (a row inserted, deleted or moved) writes the rows the edit did not touch
   exactly as they were read. A row knows the opened row it was read as (`rowSource`); its
   edited cells are patched in that row's XML. The patch names the paragraph attributes it
-  writes; a row where any other one changed (a style, a list, one added to the schema later), or
+  writes (its style, list, alignment, spacing, indents, tabs, borders, shading, page flags and its
+  tracked change); a row where any other one changed (a drop cap, one added to the schema later), or
   its structure, is generated like a new row. Where that would drop a content control, the save
   is refused.
   A nested table in a generated row is still written from the bytes at its `place`, with the cells
@@ -424,7 +433,9 @@ engine.
   - `two alike that changed places take their own bytes along`
   - `a row rebuilt for text beside a nested table keeps its tracked rows and every other byte of it`
   - `of every paragraph attribute only the ones written in place leave a row in place`
-  - `a style set in a cell is written, or the save refused where a control would go`
+  - `a style, a list and other settings of a cell keep its row`
+  - `a style set on the second half of an Enter in a cell is saved`
+  - `a list in a cell changes its level and is taken off`
   - `a column added by the assistant refuses the save where a control would go`
   - `an empty cell that turns with its first letter leaves the control beside it`
   - `a line break replaced by Enter in a cell is saved as two paragraphs`
@@ -432,6 +443,11 @@ engine.
   - `insertTableRow leaves the existing rows as written`
   - `a paragraph setting changed in a cell changes that setting only`
   - `a paragraph turned right to left in a cell keeps the row`
+  - `left and right in a paragraph its style turns right to left`: `in the body keeps its side in the file`,
+    `in a table cell keeps its side in the file`, `a body paragraph given the style takes its
+direction` (`edited-paragraph.test.ts`). Limit: a cell paragraph given such a style, with
+    a side of its own from before or set with it, and one in a row written again, show on the
+    other side when the file is opened
   - `a row written again has the upper cell's format change in the upper cell only`
   - `a row added to a table leaves a row with a picture, a text box and a chart as written` (`apps/docs/tests/cell-delete-save.test.ts`)
 - **What is deleted from a table cell is gone from the file** (2026-12-25): a nested table, by
@@ -467,8 +483,9 @@ engine.
   `tools/roundtrip`, 2026-12-04). Limits until Beta's strict writer keeps markers in place: a
   bookmark over part of a rewritten paragraph covers the whole paragraph (a `REF` to it shows
   the paragraph); a bookmark removed from the paragraph it starts in keeps its end in a later
-  paragraph; a bookmark added to a table cell, a row written again for a cell with a nested
-  table, and the paragraphs of a content control, are not covered. Acceptance (`apps/docs/tests/bookmark-roundtrip.test.ts`):
+  paragraph; the paragraphs of a content control are not covered. A bookmark added in a table
+  cell is saved there, a row written again keeps its bookmarks with new ids, and a reply to a
+  comment in a cell takes the comment's own range. Acceptance (`apps/docs/tests/bookmark-roundtrip.test.ts`):
   - `typing into a paragraph keeps the bookmark around its text`
   - `typing into the first paragraph of a bookmark over two paragraphs leaves it paired`
   - `typing into the last paragraph of a bookmark over two paragraphs leaves it paired`
@@ -476,6 +493,11 @@ engine.
   - `typing into a table cell keeps a bookmark that ends after its paragraph`
   - `typing into a table cell keeps the bookmarks in its row`
   - `a bookmark removed from a paragraph is not written back`
+  - `a bookmark added to a table cell is saved, the others as they were`
+  - `a bookmark taken from a table cell is not written back`
+  - `a row written again keeps its bookmarks, with ids of their own`
+  - `Enter in a bookmarked cell paragraph keeps one bookmark, with its text`
+  - `a reply to a comment over two paragraphs of a cell gets its own range`
 - **What stands around an atom stays.** An equation, picture, note reference, index entry,
   phonetic guide or line break in a paragraph keeps the tracked change (a move too), comment,
   content control and link around it, in an unedited paragraph and an edited one. Accept,

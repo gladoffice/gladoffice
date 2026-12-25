@@ -1,14 +1,66 @@
 // SPDX-License-Identifier: Apache-2.0
 // An edited table cell (docs/spec/docs-source-roundtrip.md, An edited paragraph): each written
 // paragraph in the place of the original it came from, inside the content control that held it.
-import { xmlSegments, type CellParaPatch } from '../generate'
-import type { TableParagraph } from '../types'
+import {
+  mergeCellParaFormat,
+  PPR_CHILD_ORDER,
+  setPPrChange,
+  splitXmlChildren,
+  stripPPrChange,
+  xmlSegments,
+  type CellParaPatch,
+} from '../generate'
+import type { ParaFormat, TableParagraph } from '../types'
 import { editedParagraph, joinedParagraph, textOf, typedParagraph } from './paragraph-merge'
+import { escapeXmlAttr } from '../xml-utils'
 import { EMPTY_SDT } from './values'
 
 type Seg = { start: number; end: number }
 export type CellDrawing = { para: number; drawing: number }
+export type CellParaFormat = ParaFormat & Pick<TableParagraph, 'styleId' | 'list' | 'pPrChange'>
 type RichPatch = Exclude<CellParaPatch, string | null>
+
+/** a w:pPr with one child put in its place, or taken out (null) */
+function withPPrChild(pPr: string, name: string, xml: string | null): string {
+  const open = /^<w:pPr(?: [^>]*)?>/.exec(pPr)?.[0]
+  const children = open ? splitXmlChildren(pPr.slice(open.length, -'</w:pPr>'.length)) : []
+  const others = children.filter((child) => child.name !== name)
+  if (xml) {
+    const rank = PPR_CHILD_ORDER.indexOf(name)
+    const at = others.findIndex((child) => PPR_CHILD_ORDER.indexOf(child.name) > rank)
+    others.splice(at < 0 ? others.length : at, 0, { name, xml })
+  }
+  if (!others.length) return ''
+  return `${open ?? '<w:pPr>'}${others.map((child) => child.xml).join('')}</w:pPr>`
+}
+
+const inShell = (shell: TableParagraph['shell'], xml: string) =>
+  shell ? shell.openXml + xml + shell.closeXml : xml
+
+/** the properties of a cell paragraph opened as `was`: only what is other in `now` is written */
+export function cellPPr(raw: string, now: CellParaFormat, was: CellParaFormat = {}): string {
+  const differs = (key: 'styleId' | 'list' | 'pPrChange') =>
+    JSON.stringify(now[key] ?? null) !== JSON.stringify(was[key] ?? null)
+  const style = differs('styleId')
+  // the direction the style gives, which the editor does not hold: left and right turn with it
+  const bidiInherited = !style && was.bidiInherited
+  let out = mergeCellParaFormat(raw, bidiInherited ? { ...now, bidiInherited } : now, was)
+  if (style) {
+    const xml = now.styleId ? `<w:pStyle w:val="${escapeXmlAttr(now.styleId)}"/>` : null
+    out = withPPrChild(out, 'w:pStyle', xml)
+  }
+  // the list of the old style is written with the new one; one the style alone gives is switched off
+  if (differs('list') || (style && now.list)) {
+    const { ilvl, numId } = now.list ?? { ilvl: 0, numId: '0' }
+    // the paragraph's own list may stand over one of its style, which would come back
+    const own = out.includes('<w:numPr>') && !out.includes('<w:pStyle ')
+    const off = !now.list && (style || own)
+    const xml = `<w:numPr><w:ilvl w:val="${ilvl}"/><w:numId w:val="${escapeXmlAttr(numId)}"/></w:numPr>`
+    out = withPPrChild(out, 'w:numPr', off ? null : xml)
+  }
+  if (!differs('pPrChange')) return out
+  return now.pPrChange ? setPPrChange(out, now.pPrChange) : stripPPrChange(out)
+}
 
 /** a paragraph split from one in a content control: inside a repeating-section item, as
  * Word's own Enter there adds to the item; else after the controls that end with it */
@@ -100,7 +152,7 @@ export function editedCell(
   // the original each was opened as; a new one, or one moved before an earlier one, has none
   let last = 0
   const sources = patches.map((entry, i) => {
-    const source = entry ? (entry.source ?? (aligned ? i : -1)) : placeOf(i)
+    const source = entry ? (entry.source ?? (aligned && !entry.format ? i : -1)) : placeOf(i)
     return source >= last && source < segs.length ? (last = source) : undefined
   })
   let place = sources.find((source) => source !== undefined) ?? 0
@@ -119,7 +171,10 @@ export function editedCell(
     if (!entry) return typedParagraph(original, text as string, (typed) => write(typed, original))
     const now = write(entry, originals[i]!)
     const runs = opened!.slice(from, to).flatMap((paragraph) => paragraph.runs)
-    return editedParagraph(original, write({ runs }, originals[i]!), now, carried)
+    const { bookmarks, hiddenBookmarks } = opened![i]!
+    const names = entry.bookmarks && [...(hiddenBookmarks ?? []), ...(bookmarks ?? [])]
+    const was = write({ runs, bookmarks: names }, originals[i]!)
+    return inShell(entry.shell, editedParagraph(original, was, now, carried))
   }
 
   let out = ''
@@ -134,8 +189,16 @@ export function editedCell(
     // of the parts of an Enter, the first not made at the very start of the original is it
     const own = group.findIndex((w) => sources[w] !== undefined && !patches[w]?.before)
     const lead = own < 0 ? group.length - 1 : own
+    // one put in from elsewhere has settings of its own, and the control it came in
     const fresh = (ws: number[]) =>
-      ws.map((w) => (paras[w] === null ? '' : write(paras[w]!, originals[i]!))).join('')
+      ws
+        .map((w) => {
+          const { source, format, shell } = patches[w] ?? {}
+          const own = source === undefined && format
+          const xml = paras[w] === null ? '' : write(paras[w]!, own ? '' : originals[source ?? i]!)
+          return inShell(shell, xml)
+        })
+        .join('')
     const before = lead ? startAt(tcXml, seg, cursor) : seg.start
     const at = group.length > lead + 1 ? splitAt(tcXml, seg) : seg.end
     out +=

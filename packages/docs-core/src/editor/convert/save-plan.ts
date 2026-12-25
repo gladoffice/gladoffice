@@ -38,6 +38,8 @@ import type { PmNode } from '../convert'
 import {
   tableStructureSignature,
   tableFormattingSignature,
+  addedControls,
+  cellControls,
   patchableRows,
   pmTableToModel,
   rowSources,
@@ -128,19 +130,6 @@ function withoutGroupShell(xml: string, shell?: SdtShell): string {
   return xml.slice(shell.openXml.length, xml.length - shell.closeXml.length)
 }
 
-/** per row, the content controls and custom XML inside its cells, not around them or the row */
-function cellControls(tableXml: string): number[] {
-  let depth = 0
-  const counts: number[] = []
-  for (const [tag] of tableXml.matchAll(/<\/?w:tc[\s>]|<w:(?:tr|sdt|customXml)[\s>]/g)) {
-    if (tag.startsWith('</')) depth--
-    else if (tag.startsWith('<w:tc')) depth++
-    else if (depth === 0 && tag.startsWith('<w:tr')) counts.push(0)
-    else if (depth > 0 && !tag.startsWith('<w:tr')) counts[counts.length - 1]!++
-  }
-  return counts
-}
-
 /**
  * Plan a save (docs/spec/docs-alt-chunks.md). A w:altChunk whose blocks all stay
  * original, in place and in order, is written back as the chunk element. When any
@@ -158,6 +147,18 @@ export function pmDocToSavePlan(
   let step = steps.next()
   while (!step.done) step = steps.next()
   return step.value
+}
+
+/** `model` with the right-to-left direction its paragraphs' styles give, which no editor node holds */
+function asDirected(model: TableModel, { table }: Block): TableModel {
+  model.rows.forEach((row, r) =>
+    row.forEach((cell, c) =>
+      cell.richParas?.forEach((paragraph, p) => {
+        if (table?.rows[r]?.[c]?.richParas?.[p]?.bidiInherited) paragraph.bidiInherited = true
+      }),
+    ),
+  )
+  return model
 }
 
 /** the block as it was opened, by the way an edited one takes: the save compares the two */
@@ -410,7 +411,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             : original.originalXml
         // the table as it was opened, by the way an edited one takes: the save compares the two
         let read: TableModel | undefined
-        const opened = () => (read ??= pmTableToModel(blockToPmNode(original)))
+        const opened = () =>
+          (read ??= asDirected(pmTableToModel(blockToPmNode(original)), original))
         // the opened rows still there, their cells patched in place; the others are rebuilt
         const sources = looksAsRead ? model.rows.map((_, r) => r) : patchableRows(node)
         const failed = new Set<number>()
@@ -437,7 +439,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           // silently (docs-source-roundtrip.md); a deleted row takes its controls with it
           const [had, has] = [cellControls(baseXml ?? ''), cellControls(xml)]
           const lost = (row: number | null, r: number) =>
-            row !== null && rows[r] === null && has[r]! < had[row]!
+            row !== null && rows[r] === null && has[r]! - addedControls(model.rows[r]!) < had[row]!
           if (rowSources(node).some(lost)) throw new Error(t('appDocsCellControlMoved'))
           pushBlock({
             kind: 'xml',

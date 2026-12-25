@@ -46,7 +46,14 @@ import {
   type CellParagraphPropertiesPatch,
 } from './revision-xml'
 import { markerXml, setMarkRevisions } from './glad/block-revision-xml'
-import { editedCell, withoutDrawings, withoutEmptied, type CellDrawing } from './glad/cell'
+import {
+  cellPPr,
+  editedCell,
+  withoutDrawings,
+  withoutEmptied,
+  type CellDrawing,
+  type CellParaFormat,
+} from './glad/cell'
 import { soundFormat } from './glad/format-values'
 import { editedParagraph } from './glad/paragraph-merge'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
@@ -73,6 +80,8 @@ export interface GenerateContext {
    * keeps them unique among themselves but is not coordinated with a part.
    */
   allocateBookmarkId?: (name: string) => number
+  /** the direction a paragraph takes from its list level or style, when it has none of its own */
+  rtlByStyle?: (styleId?: string, list?: GeneratedBlock['list']) => boolean
   /** Mint w:id for a tracked change that has none; document-wide so two edited paragraphs never share ids */
   allocateRevisionId?: () => string
 }
@@ -678,9 +687,12 @@ function patchCellXml(
   const edited = editedCell(tcXml, segs, paras, originalCell?.richParas, (entry, template) => {
     if (typeof entry === 'string') return textXml(entry)
     const pPr = pPrOf(template)
-    const own = entry.format ? mergeCellParaFormat(pPr, entry.format, entry.original) : pPr
+    const own = entry.format ? cellPPr(pPr, entry.format, entry.original) : pPr
     const marked = entry.marks ? setMarkRevisions(own, entry.marks) : own
-    return `<w:p>${marked}${entry.xml ?? runsXml(entry.runs, null)}</w:p>`
+    const marks = bookmarksXml(null, entry.bookmarks ?? [], entry.runs)
+    const comments = commentRangeEndsXml(entry)
+    const runs = entry.xml ?? runsXml(withBookmarkEnds(entry.runs, marks.ends), null)
+    return `<w:p>${marked}${marks.starts}${comments.starts}${runs}${comments.ends}</w:p>`
   })
   if (edited !== null) return edited
   // The run model re-emits every drawing it resolved media for (run.image.xml),
@@ -743,7 +755,7 @@ function patchCellXml(
       if (typeof entry === 'string') return textXml(entry)
       const template = originals[Math.min(i, originals.length - 1)] ?? ''
       const own = entry.format
-        ? mergeCellParaFormat(pPrOf(template), entry.format, entry.original)
+        ? cellPPr(pPrOf(template), entry.format, entry.original)
         : pPrOf(template)
       const pPr = entry.marks ? setMarkRevisions(own, entry.marks) : own
       const emitted = entry.xml ?? runsXml(entry.runs, null)
@@ -835,15 +847,22 @@ export type CellParaPatch =
       runs: Run[]
       /** pre-rendered run XML (fields etc.) used instead of runsXml(runs) */
       xml?: string
-      /** paragraph format: only the pPr groups that differ from `original` are rebuilt (mergeCellParaFormat) */
-      format?: ParaFormat
-      original?: ParaFormat
+      /** paragraph format: only the pPr groups that differ from `original` are rebuilt (cellPPr) */
+      format?: CellParaFormat
+      original?: CellParaFormat
       /** index of the cell paragraph this one was opened as (glad/cell.ts) */
       source?: number
       /** made by Enter at the very start of its `source` */
       before?: true
       /** the tracked changes its mark has now (glad/block-revision-xml.ts) */
       marks?: Parameters<typeof setMarkRevisions>[1]
+      /** the bookmarks it starts now, absent when they are not compared */
+      bookmarks?: string[]
+      /** the content control round a paragraph from elsewhere */
+      shell?: TableParagraph['shell']
+      /** the ends of comment ranges the file does not have yet */
+      commentStarts?: string[]
+      commentEnds?: string[]
     }
   | null
 
@@ -2283,7 +2302,15 @@ const CELL_PPR_GROUPS: Array<[tag: string, fields: Array<keyof ParaFormat>]> = [
   ['w:bidi', ['bidi']],
   ['w:jc', ['align', 'bidi']],
   ['w:spacing', ['spaceBefore', 'spaceAfter', 'lineSpacing', 'lineRule', 'lineRawTwips']],
-  ['w:ind', ['indentLeft', 'indentFirstLine']],
+  ['w:ind', ['indentLeft', 'indentRight', 'indentFirstLine']],
+  ['w:pageBreakBefore', ['pageBreakBefore']],
+  ['w:keepNext', ['keepNext']],
+  ['w:keepLines', ['keepLines']],
+  ['w:widowControl', ['widowControl']],
+  ['w:suppressLineNumbers', ['suppressLineNumbers']],
+  ['w:contextualSpacing', ['contextualSpacing']],
+  ['w:pBdr', ['borders', 'borderLines']],
+  ['w:shd', ['shadingFill']],
   ['w:tabs', ['tabStops']],
   ['w:kinsoku', ['kinsoku']],
   ['w:wordWrap', ['wordWrapDirect']],
@@ -2296,8 +2323,7 @@ const CELL_PPR_GROUPS: Array<[tag: string, fields: Array<keyof ParaFormat>]> = [
 /** attributes of w:ind / w:spacing the cell model drives, by group with the
  *  ParaFormat fields that drive it: only a group whose fields changed is rebuilt
  *  (a cleared field goes away with its character-unit and autospacing twins);
- *  the other groups, and attributes outside any group (right indent, …), keep
- *  their raw value — the parser drops explicit zeros, so an untouched
+ *  the other groups, and attributes outside any group, keep their raw value — the parser drops explicit zeros, so an untouched
  *  `w:after="0"` must never be regenerated from the model */
 const CELL_MODELED_ATTR_GROUPS: Record<
   string,
@@ -2305,6 +2331,7 @@ const CELL_MODELED_ATTR_GROUPS: Record<
 > = {
   'w:ind': [
     { attrs: ['w:left', 'w:start', 'w:leftChars', 'w:startChars'], fields: ['indentLeft'] },
+    { attrs: ['w:right', 'w:end', 'w:rightChars', 'w:endChars'], fields: ['indentRight'] },
     {
       attrs: ['w:firstLine', 'w:hanging', 'w:firstLineChars', 'w:hangingChars'],
       fields: ['indentFirstLine'],
@@ -2358,10 +2385,10 @@ function mergeCellElementAttrs(
 
 /**
  * Paragraph format edit inside a layout-table cell: only the groups whose
- * fields differ from `original` are rewritten, so unmodeled pPr children
- * (borders, shading, page break) and style-resolved values the editor
- * merely reports stay as they were. w:bidi / w:jc / w:tabs go through mergePPrFormat;
- * w:ind / w:spacing merge attribute-wise so their unmodeled attributes survive.
+ * fields differ from `original` are rewritten, so unmodeled pPr children and
+ * style-resolved values the editor merely reports stay as they were.
+ * w:ind / w:spacing merge attribute-wise so their unmodeled attributes survive; the
+ * others go through mergePPrFormat.
  */
 export function mergeCellParaFormat(
   rawPPr: string,
@@ -2380,9 +2407,11 @@ export function mergeCellParaFormat(
     tags.delete('w:tabs')
   }
   const viaMerge = new Set(
-    [...tags].filter((t) => /^w:(?:bidi|jc|tabs)$/.test(t) || t in PPR_FLAG_FIELDS),
+    [...tags].filter(
+      (t) => /^w:(?:bidi|jc|tabs|pageBreakBefore|pBdr|shd)$/.test(t) || t in PPR_FLAG_FIELDS,
+    ),
   )
-  if (viaMerge.size > 0) out = mergePPrFormat(out, format, undefined, viaMerge) || '<w:pPr></w:pPr>'
+  if (viaMerge.size > 0) out = mergePPrFormat(out, format, original, viaMerge) || '<w:pPr></w:pPr>'
   const fresh = formatPPrChildren(format)
   for (const tag of ['w:spacing', 'w:ind']) {
     if (!tags.has(tag)) continue
@@ -2770,8 +2799,8 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
 }
 
 /**
- * Fallback id source for a caller that has no document to coordinate with: a
- * counter, so ids stay unique among themselves. A hash of the name cannot do
+ * Fallback id source for a context that has no document to coordinate with (no context: the
+ * save numbers them, patch.ts pairRangeBookmarks): a counter, so ids stay unique among themselves. A hash of the name cannot do
  * that job: w:id is unique per part, the hash space overlaps the small ids
  * Word itself hands out, and two names collide by birthday at a few tens of
  * thousands of bookmarks — after which Word mis-pairs the bookmarks and a
@@ -2792,9 +2821,10 @@ function bookmarksXml(
   let ends = ''
   for (const name of names) {
     if (fieldBookmarks.has(name)) continue
-    const id = ctx?.allocateBookmarkId?.(name) ?? ++standaloneBookmarkSeq
-    starts += `<w:bookmarkStart w:id="${id}" w:name="${escapeXmlAttr(name)}"/>`
-    ends += `<w:bookmarkEnd w:id="${id}"/>`
+    const id = ctx ? (ctx.allocateBookmarkId?.(name) ?? ++standaloneBookmarkSeq) : ''
+    const named = ` w:name="${escapeXmlAttr(name)}"`
+    starts += `<w:bookmarkStart w:id="${id}"${named}/>`
+    ends += `<w:bookmarkEnd w:id="${id}"${ctx ? '' : named}/>`
   }
   return { starts, ends }
 }
@@ -3021,7 +3051,8 @@ function tableCellXml(
     const comments = commentRangeEndsXml(
       paragraph as { commentStarts?: string[]; commentEnds?: string[] },
     )
-    return `<w:p>${pPr}${marks.starts}${comments.starts}${runsXml(paragraph.runs, null, undefined, ctx ?? null)}${comments.ends}${marks.ends}</w:p>`
+    const { shell } = paragraph as TableParagraph
+    return `${shell?.openXml ?? ''}<w:p>${pPr}${marks.starts}${comments.starts}${runsXml(paragraph.runs, null, undefined, ctx ?? null)}${comments.ends}${marks.ends}</w:p>${shell?.closeXml ?? ''}`
   })
   // nested tables are regenerated from the model at their paragraph anchors (reverse
   // insertion keeps anchor indexes valid); OOXML requires tc to end with w:p
