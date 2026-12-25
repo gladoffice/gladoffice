@@ -5,7 +5,7 @@
 import { generateParagraphXml, splitXmlChildren, type GenerateContext } from '../generate'
 import { removeHfReference, type SaveBlock } from '../patch'
 import { hfReferenceTags, hfReferenceType, injectIntoSectPr } from '../section'
-import type { SdtShell } from '../types'
+import type { GeneratedBlock, SdtShell } from '../types'
 import {
   paragraphRevisionXml,
   readParagraphRevision,
@@ -33,7 +33,16 @@ export function paragraphWriter(
       fb.kind === 'generated' ? fb.block.runs.flatMap((r) => r.commentIds ?? []) : [],
     ),
   )
-  return ({ block, docxIndex, opened }) => {
+  // Word reads left and right of a right-to-left paragraph the other way round, also when only
+  // its style turns it, which the editor does not hold
+  const directed = (block: GeneratedBlock): GeneratedBlock => {
+    const heading = block.type === 'heading' ? ctx.headingStyleIds.get(block.level ?? 1) : undefined
+    return block.format?.align && ctx.rtlByStyle?.(block.styleId ?? heading, block.list)
+      ? { ...block, format: { ...block.format, bidiInherited: true } }
+      : block
+  }
+  return ({ block: held, docxIndex, opened }) => {
+    const block = directed(held)
     const el = docxIndex === undefined ? undefined : elements[docxIndex]
     const whole = el ? documentXml.slice(el.start, el.end) : ''
     // a paragraph in a content control: its own markup, inside the control's shell
@@ -55,7 +64,7 @@ export function paragraphWriter(
     // what only the opened paragraph has takes no number and no relationship from the file
     const was =
       opened &&
-      generateParagraphXml(opened, {
+      generateParagraphXml(directed(opened), {
         ...ctx,
         allocateHyperlinkRel: (href) => links.get(href) ?? 'gone',
         allocateBookmarkId: undefined,

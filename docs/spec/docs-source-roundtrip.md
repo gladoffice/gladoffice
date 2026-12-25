@@ -429,6 +429,10 @@ engine.
   - `insertTableRow leaves the existing rows as written`
   - `a paragraph setting changed in a cell changes that setting only`
   - `a paragraph turned right to left in a cell keeps the row`
+  - `left and right in a paragraph its style turns right to left`: `in the body keeps its side in the file`,
+    `in a table cell keeps its side in the file`, `a body paragraph given the style takes its
+direction` (`edited-paragraph.test.ts`). Limit: a cell paragraph given such a style and a side
+    in one save, and a row written again, still take the side as it is shown
   - `a row written again has the upper cell's format change in the upper cell only`
 - **Bookmarks stay paired.** A paragraph or table-cell paragraph written again after
   typing keeps the bookmark starts and ends it had, with their ids: the starts after its

@@ -72,6 +72,8 @@ export interface GenerateContext {
    * keeps them unique among themselves but is not coordinated with a part.
    */
   allocateBookmarkId?: (name: string) => number
+  /** the direction a paragraph takes from its list level or style, when it has none of its own */
+  rtlByStyle?: (styleId?: string, list?: GeneratedBlock['list']) => boolean
   /** Mint w:id for a tracked change that has none; document-wide so two edited paragraphs never share ids */
   allocateRevisionId?: () => string
 }

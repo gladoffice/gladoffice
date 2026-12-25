@@ -310,3 +310,42 @@ it('a Hebrew word typed in an empty cell turns its paragraph, and the row stays 
     ),
   )
 })
+
+describe('left and right in a paragraph its style turns right to left', () => {
+  const extraStylesXml =
+    '<w:style w:type="paragraph" w:styleId="Rtl"><w:name w:val="Rtl"/><w:pPr><w:bidi/></w:pPr></w:style>'
+  const rtl = (text: string) =>
+    `<w:p><w:pPr><w:pStyle w:val="Rtl"/></w:pPr><w:r><w:t>${text}</w:t></w:r></w:p>`
+  const cell = `<w:tbl><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>${rtl('Text')}</w:tc></w:tr></w:tbl><w:p/>`
+
+  it.each([
+    ['the body', rtl('Text'), 'left', 'right'],
+    ['the body', rtl('Text'), 'right', 'left'],
+    ['a table cell', cell, 'left', 'right'],
+    ['a table cell', cell, 'right', 'left'],
+  ])('in %s keeps its side in the file (%#)', async (_, bodyXml, align, jc) => {
+    const { xml } = saved(
+      await editAndSave({ bodyXml, extraStylesXml }, (editor) => {
+        const { doc, tr } = editor.state
+        const $at = doc.resolve(after(editor, 'Text'))
+        editor.view.dispatch(tr.setNodeAttribute($at.before(), 'align', align))
+      }),
+    )
+    expect(xml).toContain(`<w:pStyle w:val="Rtl"/><w:jc w:val="${jc}"/>`)
+  })
+
+  it('a body paragraph given the style takes its direction', async () => {
+    const { xml } = saved(
+      await editAndSave(
+        { bodyXml: '<w:p><w:r><w:t>Text</w:t></w:r></w:p>', extraStylesXml },
+        (editor) => {
+          const { doc, tr } = editor.state
+          const at = doc.resolve(after(editor, 'Text')).before()
+          const attrs = { ...doc.nodeAt(at)!.attrs, styleId: 'Rtl', align: 'left' }
+          editor.view.dispatch(tr.setNodeMarkup(at, undefined, attrs))
+        },
+      ),
+    )
+    expect(xml).toContain('<w:pStyle w:val="Rtl"/><w:jc w:val="right"/>')
+  })
+})

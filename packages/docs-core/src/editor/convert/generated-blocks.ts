@@ -116,6 +116,7 @@ function withMarks(rawPPr: string, { paraMarkIns, paraMarkDel }: GeneratedBlock)
 
 /** paragraph settings the editor shows or ignores but never sets */
 const UNMODELLED_FORMAT = [
+  'bidiInherited',
   'snapToGrid',
   'adjustRightInd',
   'suppressAutoHyphens',

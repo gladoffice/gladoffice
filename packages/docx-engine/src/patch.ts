@@ -1197,6 +1197,11 @@ export async function saveDocx(
     headingStyleIds,
     listParagraphStyleId: parsed.listParagraphStyleId,
     allocateHyperlinkRel,
+    rtlByStyle: (styleId?: string, list?: GeneratedBlock['list']) =>
+      (list && parsed.numbering.get(list.numId)?.levels[list.ilvl]?.bidi) ??
+      parsed.styles.get(styleId ?? defaultParagraphStyleId(parsed.styles) ?? '')?.display?.bidi ??
+      parsed.docDefaults?.bidi ??
+      false,
     allocateBookmarkId: nextBookmarkIdAllocator(documentXml + preRenderedXml),
     allocateRevisionId: nextRevisionIdAllocator(
       [documentXml, preRenderedXml, ...(await storyPartsXml(zip))],

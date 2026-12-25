@@ -159,6 +159,18 @@ export function pmDocToSavePlan(
   return step.value
 }
 
+/** `model` with the right-to-left direction its paragraphs' styles give, which no editor node holds */
+function asDirected(model: TableModel, { table }: Block): TableModel {
+  model.rows.forEach((row, r) =>
+    row.forEach((cell, c) =>
+      cell.richParas?.forEach((paragraph, p) => {
+        if (table?.rows[r]?.[c]?.richParas?.[p]?.bidiInherited) paragraph.bidiInherited = true
+      }),
+    ),
+  )
+  return model
+}
+
 /** the block as it was opened, by the way an edited one takes: the save compares the two */
 function openedBlock(original: Block) {
   const opened = pmNodeToGeneratedBlock(blockToPmNode(original))
@@ -408,7 +420,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             : original.originalXml
         // the table as it was opened, by the way an edited one takes: the save compares the two
         let read: TableModel | undefined
-        const opened = () => (read ??= pmTableToModel(blockToPmNode(original)))
+        const opened = () =>
+          (read ??= asDirected(pmTableToModel(blockToPmNode(original)), original))
         // the opened rows still there, their cells patched in place; the others are rebuilt
         const sources = looksAsRead ? model.rows.map((_, r) => r) : patchableRows(node)
         const failed = new Set<number>()
