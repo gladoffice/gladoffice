@@ -3496,7 +3496,8 @@ saves its drawing and undoes`;
     the table's data it is `#VALUE!`.
   - A table's name alone is its data (`ROWS(Items)`), also in a defined name. A column without its
     table (`[@Cost]`, `SUM([Cost])`) typed inside a table gets the table's name, as a file may not
-    have it without one; the CLI and MCP refuse it and ask for the name
+    have it without one, but not on a copied sheet, whose tables get their names in the save: there
+    it is `#NAME?`. A variable of a `LET` or a defined name goes before the table of that name; the CLI and MCP refuse it and ask for the name
     (`packages/cli/tests/formula-syntax.test.ts`).
   - After a header is renamed on the screen, both the file's name of the column and the new one
     are understood; the formulas go on showing the old one until the file is opened again (Table
@@ -3511,6 +3512,7 @@ saves its drawing and undoes`;
     `and names spelled like a function are computed at every step, and keep their text`,
     `of one row read the row of their formula, also after rows and columns were added`,
     `may be a table alone, or a column alone inside of the table`,
+    `without a table get no name on a copied sheet, and a defined name goes before a table`,
     `follow a renamed column, a renamed sheet and a table dragged whole`,
     `to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo`,
     `of a workbook calculated by hand wait for Calculate Now`,
@@ -3561,8 +3563,10 @@ saves its drawing and undoes`;
   criterion `"="` is met only by a cell without a content, `""` by both. An exact `VLOOKUP` or
   `HLOOKUP` of an empty cell looks for 0, and finds neither an empty cell nor a `""`; an empty cell
   as the result of one is 0. The headless engine agrees (`vendor/ironcalc_base`,
-  `test_gladoffice_functions.rs`), and counts a text or logical value written into `SUM` itself
-  (`SUM("3",5)` is 8).
+  `test_gladoffice_functions.rs`), and counts a text or logical value written into `SUM` as a constant,
+  a comparison or a join (`SUM("3",5)` is 8). Left: the headless `SUM` skips one that a function
+  gives (`SUM(LEFT("3",1),5)` is 5, in the grid 8), its `MAX` and `PRODUCT` skip every one, and the
+  grid's `SUM` skips a comparison (`SUM(B2>5,5)`).
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured

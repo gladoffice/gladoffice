@@ -335,8 +335,9 @@ function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
   lexer.treeBuilder = function (formula, transformSuffix = true, param) {
     if (!transformSuffix) return original.call(this, formula, transformSuffix, param)
     const used = new Set<string>()
-    const read = (text: string) => constantsApart(expandTables(text, used))
     const names = param as NameParam | undefined
+    const isName = (name: string) => !!names?.getValueByName(names.unitId, name)
+    const read = (text: string) => constantsApart(expandTables(text, used, isName))
     const dirty = names?.getDirtyDefinedNameMap()[names.unitId]
     const node = original.call(
       this,

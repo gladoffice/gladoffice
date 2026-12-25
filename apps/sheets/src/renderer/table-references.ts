@@ -79,9 +79,11 @@ export const tablesOn = (state: LazyWorkbookState, sheetId: string) => [
   ...sessionTables(state).filter((table) => table.sheetId === sheetId),
 ]
 
+/** The table a cell stands in; none on a copied sheet, whose tables get their names in the save. */
 export const tableAt = (state: LazyWorkbookState, sheetId: string, row: number, column: number) =>
-  tablesOn(state, sheetId).find(
-    ({ area }) =>
+  tablesNow(state).find(
+    ({ sheetId: on, area }) =>
+      on === sheetId &&
       area &&
       row >= area.startRow &&
       row <= area.endRow &&
@@ -118,11 +120,18 @@ const BARE_NAME =
 const EVERY_COLUMN = new Map(Array.from({ length: 16_384 }, (_, at) => [`c${at}`, at]))
 
 /** The formula with the cells its table references stand for; `used` gets the tables. */
-export function expandTables(formula: string, used?: Set<string>): string {
+export function expandTables(
+  formula: string,
+  used?: Set<string>,
+  isName: (name: string) => boolean = () => false,
+): string {
   if (tables.size === 0) return formula
-  const named = formula.replace(BARE_NAME, (match, name?: string) =>
-    name && tables.has(name.toLowerCase()) ? `${name}[]` : match,
-  )
+  // a variable may be spelled like a table
+  const named = /\b(?:LET|LAMBDA)\s*\(/i.test(formula)
+    ? formula
+    : formula.replace(BARE_NAME, (match, name?: string) =>
+        name && tables.has(name.toLowerCase()) && !isName(name) ? `${name}[]` : match,
+      )
   return editTableReferences(named, (name, asked) => {
     const table = tables.get(name.toLowerCase())
     const { parts, columns: names } = tableRequest(asked)

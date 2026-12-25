@@ -216,11 +216,14 @@ describe('table references', () => {
     // beside the headers and below the last row
     await perform(b, typed('Stock', 0, 4, '=Items[@Cost]*2'))
     await perform(b, typed('Stock', 5, 4, '=Items[@Cost]*2'))
+    // the reference alone, with a number below the table
+    await put(b, 'Stock', 'B6', 99)
+    await perform(b, typed('Stock', 5, 5, '=Items[@Cost]'))
     await b.settle()
-    const answers = ['3Items', 80, 51, '#VALUE!', '#VALUE!']
+    const answers = ['3Items', 80, 51, '#VALUE!', '#VALUE!', '#VALUE!']
     const now = (of: Live) => [
       value(of, 'Ledger', 'Q10'),
-      ...['C3', 'C4', 'E1', 'E6'].map((a1) => value(of, 'Stock', a1)),
+      ...['C3', 'C4', 'E1', 'E6', 'F6'].map((a1) => value(of, 'Stock', a1)),
     ]
     expect(now(b)).toEqual(answers)
     const saved = await b.save()
@@ -228,6 +231,25 @@ describe('table references', () => {
       /<f>Items\[\[#This Row\],\[Cost\]\]\*2<\/f>.*<f>SUM\(Items\[Cost\]\)<\/f>/,
     )
     expect(now(await liveWorkbook(saved, 'again.xlsx'))).toEqual(answers)
+  }, 120_000)
+
+  it('without a table get no name on a copied sheet, and a defined name goes before a table', async () => {
+    const b = await liveWorkbook(
+      trickyBook({ Q1: { f: 'Items*2', v: 1 } }, { Items: 'Rates!$A$1' }),
+    )
+    await put(b, 'Rates', 'A1', 3)
+    expect(value(b, 'Ledger', 'Q1')).toBe(6)
+    await b.run('sheet.command.copy-sheet', b.at('Stock'))
+    await b.settle()
+    const names = b.runtime.univerAPI
+      .getActiveWorkbook()!
+      .getSheets()
+      .map((s) => s.getSheetName())
+    const copy = names.find((name) => /Copy/.test(name))!
+    await put(b, copy, 'B2', 1000)
+    await perform(b, typed(copy, 1, 2, '=[@Cost]*2'))
+    await b.settle()
+    expect(b.cell(copy, 'C2')).toBe('=[@Cost]*2 → #NAME?')
   }, 120_000)
 
   it('follow a renamed column, a renamed sheet and a table dragged whole', async () => {

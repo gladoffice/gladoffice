@@ -21,12 +21,8 @@ import { builtin } from './formula-functions'
 import { isHeld } from './held-cells'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
-/**
- * An empty result is 0, as in Excel. The engine does so itself only for a bare `=H19` on a missing
- * cell: an empty one that came through a function (IFERROR, IF, CHOOSE…), or a cleared one, would
- * leave a blank. Only the result counts: `=IFERROR(H19,"NA")&""` still joins the emptiness.
- */
-export function coerceNullResult<T>(variant: T): T | NumberValueObject {
+/** A value, or the one cell of a reference or an array; false for several cells. */
+function onlyCell(variant: unknown): Partial<BaseValueObject> | false | null | undefined {
   const value = variant as
     | (Pick<BaseReferenceObject, 'getFirstCell' | 'getRangePosition'> & {
         isReferenceObject?(): boolean
@@ -34,27 +30,37 @@ export function coerceNullResult<T>(variant: T): T | NumberValueObject {
       })
     | null
     | undefined
-  const isRange = value?.isReferenceObject?.() || value?.isArray?.()
-  const range = isRange ? value!.getRangePosition!() : undefined
-  const isOne = range?.startRow === range?.endRow && range?.startColumn === range?.endColumn
+  if (!value?.isReferenceObject?.() && !value?.isArray?.()) return value as Partial<BaseValueObject>
+  const { startRow, endRow, startColumn, endColumn } = value.getRangePosition()
+  return startRow === endRow && startColumn === endColumn && value.getFirstCell()
+}
+
+/**
+ * An empty result is 0, as in Excel. The engine does so itself only for a bare `=H19` on a missing
+ * cell: an empty one that came through a function (IFERROR, IF, CHOOSE…), or a cleared one, would
+ * leave a blank. Only the result counts: `=IFERROR(H19,"NA")&""` still joins the emptiness.
+ */
+export function coerceNullResult<T>(variant: T): T | NumberValueObject {
   // several cells spill; VLOOKUP gives an array of one
-  const cell = (range ? isOne && value!.getFirstCell!() : value) as Partial<BaseValueObject> | null
+  const cell = onlyCell(variant)
   return cell && cell.isNull?.() ? NumberValueObject.create(0) : variant
 }
 
 /** The ranges the running formula has read. */
 let read: IRange[] = []
+/** Whether it is the row of a formula that stands above or below the table. */
+function isBesideTable(reference: BaseReferenceObject): boolean {
+  if (!reference.isTable()) return false
+  const { startRow } = reference.getRangePosition()
+  const { range } = (reference as unknown as { _tableData: { range: IRange } })._tableData
+  return startRow <= range.startRow || startRow > range.endRow
+}
 const asArray = BaseReferenceObject.prototype.toArrayValueObject
 BaseReferenceObject.prototype.toArrayValueObject = function (useCache) {
-  const at = this.getRangePosition()
-  read.push(at)
-  if (this.isTable()) {
-    // the row of a formula that stands above or below the table
-    const { range } = (this as unknown as { _tableData: { range: IRange } })._tableData
-    if (at.startRow <= range.startRow || at.startRow > range.endRow)
-      return ArrayValueObject.createByArray([[ErrorType.VALUE]])
-  }
-  return asArray.call(this, useCache)
+  read.push(this.getRangePosition())
+  return isBesideTable(this)
+    ? ArrayValueObject.createByArray([[ErrorType.VALUE]])
+    : asArray.call(this, useCache)
 }
 
 const valueOf = BaseReferenceObject.prototype.getCellValueObject
@@ -114,17 +120,25 @@ for (const name of ['VLOOKUP', 'HLOOKUP']) {
 
 /** Stands for the criterion "=", which only a cell without a content meets; Univer reads it as "". */
 const NO_CONTENT = '\uFDD2'
-const asCriterion = (arg: BaseValueObject) =>
-  arg?.isString?.() && arg.getValue() === '=' ? StringValueObject.create(NO_CONTENT) : arg
+const asCriterion = (arg: BaseValueObject) => {
+  const cell = onlyCell(arg)
+  return cell && cell.isString?.() && cell.getValue!() === '='
+    ? StringValueObject.create(NO_CONTENT)
+    : arg
+}
 
 let inCriteria = false
 for (const name of 'COUNTIF COUNTIFS SUMIF SUMIFS AVERAGEIF AVERAGEIFS MAXIFS MINIFS'.split(' ')) {
   const { prototype } = builtin(ALL_IMPLEMENTED_FUNCTIONS, name)
   const { calculate } = prototype
+  const criteria = /^COUNT|IF$/.test(name) ? 1 : 0
   prototype.calculate = function (...args: BaseValueObject[]) {
     inCriteria = true
     try {
-      return calculate.apply(this, args.map(asCriterion))
+      return calculate.apply(
+        this,
+        args.map((arg, at) => (at && at % 2 === criteria ? asCriterion(arg) : arg)),
+      )
     } finally {
       inCriteria = false
     }
@@ -180,6 +194,8 @@ export function installFormulaResults(
     setCurrent.apply(this, at)
   }
   service.setRuntimeData = function (result) {
+    if (result.isReferenceObject() && isBesideTable(result as BaseReferenceObject))
+      return setRuntimeData.call(this, ErrorValueObject.create(ErrorType.VALUE))
     const at = [this.currentSubUnitId, this.currentRow, this.currentColumn] as const
     const isMany = result.isReferenceObject() || (result.isValueObject() && result.isArray())
     const own =

@@ -79,6 +79,7 @@ const BY_HAND: Record<string, number | string | boolean> = {
   'SUM(Costs)-TaxRate': 59.75,
   'LET(x,Items[Cost],SUM(x))': 60,
   'LET(x,B2:B5,SUM(x))': 1100,
+  'LET(items,B2:B5,SUM(items))': 1100,
   'LET(x,B2,y,x*2,x+y)': 1500,
   'LET(x,A2,y,x&"1",y&x)': 'c1c',
   'LET(x,B2,SUM(x*2,1))': 1001,
@@ -148,8 +149,8 @@ const HELD: Record<string, number | string | boolean> = {
   'LET(f,LAMBDA(v,v*2),f(B2))': '#NAME?',
   'SUM(MAP(B2:B5,LAMBDA(v,v+1)))': 1104,
   'SUM(Stock!B:Stock!B)': '#REF!',
-  'SUM(G1#)': '#VALUE!',
   'SUM(INDEX(Stock!B:B,2):B4)': 60,
+  'SUM(G1#)': '#VALUE!',
   '@B2:B5': '#VALUE!',
   XFE1: '#NAME?',
 }
