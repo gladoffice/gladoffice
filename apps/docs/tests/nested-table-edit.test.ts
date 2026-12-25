@@ -94,6 +94,43 @@ describe('typing in a cell of a nested table keeps what stands beside the text',
   })
 })
 
+it('a cleared cell keeps the control round its first line, also with an empty line after it', async () => {
+  const cell = CONTROL(p(run('Inner'))) + p('')
+  expect(await savedNestedCell(cell, () => [''])).toBe(CONTROL(p('')))
+})
+
+it('a cell with a note mark, an equation or a symbol takes no typing, and a click says so', async () => {
+  const marks = [
+    '<w:r><w:footnoteReference w:id="1"/></w:r>',
+    '<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>',
+    '<w:r><w:sym w:font="Wingdings" w:char="F04A"/></w:r>',
+    '',
+  ]
+  const cells = marks.map((mark) => `<w:tc>${p(run('Inner') + mark)}</w:tc>`).join('')
+  const table = (content: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr>${content}</w:tr></w:tbl>`
+  const bodyXml = table(`<w:tc>${table(cells)}${p('')}</w:tc>`) + p('')
+  const parsed = await parseDocx(await buildDocx({ bodyXml }))
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+    content: blocksToPmDoc(parsed.blocks) as never,
+  })
+  const tds = [...editor.view.dom.querySelectorAll('.doc-nested-table td')]
+  expect(tds.map((td) => td.getAttribute('contenteditable'))).toEqual([
+    'false',
+    'false',
+    'false',
+    'true',
+  ])
+  const said: string[] = []
+  setToastEmitter((toast) => said.push(toast.text))
+  for (const td of tds) td.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+  setToastEmitter(null)
+  expect(said).toEqual(Array(3).fill(t('ribbonCellMarks')))
+  editor.destroy()
+})
+
 it('text deleted in a cell of a nested table is gone, with its link and field', async () => {
   const cell = p(run('Keep') + LINK(run('Link')) + PAGE(run('7')) + CONTROL(run('Held')))
   expect(await savedNestedCell(cell, () => ['Keep'])).toBe(p(run('Keep')))

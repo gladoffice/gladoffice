@@ -375,7 +375,10 @@ one; an unedited paragraph costs nothing.
   written again (a drop cap, a pasted paragraph, a changed table) is not merged.
 - **A cell of a nested table** hands back only the texts of its paragraphs. What changed of a text
   is typed in its original, and bookmarks, comments, pictures and the control round the paragraph
-  stay; a field or control in the line becomes text.
+  stay; a field or control in the line becomes text. A cell with a note mark, an equation, a symbol
+  or a phonetic guide takes no typing, as they would become text; a click says so.
+  - `a cell with a note mark, an equation or a symbol takes no typing, and a click says so`
+  - `a cleared cell keeps the control round its first line, also with an empty line after it`
   - `typing in a cell of a nested table keeps what stands beside the text` (`apps/docs/tests/nested-table-edit.test.ts`)
   - `text deleted in a cell of a nested table is gone, with its link and field`
   - `a table with cells merged the old way takes what is typed after and inside them` (`w:hMerge`, `cell-delete-save.test.ts`)

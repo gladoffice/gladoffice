@@ -175,9 +175,10 @@ export function editedCell(
   const patches = paras.map((entry) => (typeof entry === 'string' ? null : entry))
   if (opened?.length !== segs.length && patches.some(Boolean)) return null
   const originals = segs.map((seg) => tcXml.slice(seg.start, seg.end))
-  // of plain texts those at the end that stayed are told by their text, the others by their place
+  // of plain texts those at the end that stayed are told by their text, the others by their place;
+  // the line of a cleared cell is its first, so that a control round that one stays
   let tail = 0
-  if (!aligned)
+  if (!aligned && paras.some(Boolean))
     while (tail < segs.length && paras.at(-1 - tail) === textOf(originals.at(-1 - tail)!)) tail++
   const placeOf = (i: number) =>
     i >= paras.length - tail ? i - paras.length + segs.length : i < segs.length - tail ? i : -1
