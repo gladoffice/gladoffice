@@ -66,6 +66,8 @@ export interface ReviewControlsProps {
   revisionDisplay: RevisionDisplayMode
   onRevisionDisplay: (mode: RevisionDisplayMode) => void
   revisionCount: number
+  /** the changes Accept All and Reject All settle beside those, by place */
+  revisionsElsewhere: [place: string, count: number][]
   onAcceptRevision: (all: boolean) => void
   onRejectRevision: (all: boolean) => void
   onGotoRevision: (dir: 1 | -1) => void

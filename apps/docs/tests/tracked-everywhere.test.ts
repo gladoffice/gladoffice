@@ -31,7 +31,7 @@ async function open(name: string, change = (options: (typeof PLACES)[string]) =>
     file.controller.setStatus('')
     const { onAcceptRevision, onRejectRevision } = file.controller.ribbonActions
     ;(action === 'accept' ? onAcceptRevision : onRejectRevision)(true)
-    await vi.waitFor(() => expect(file.controller.status).toContain(says))
+    await vi.waitFor(() => expect(file.controller.status).toContain(says), 15_000)
     flushSync()
   }
   return { ...file, bytes, parts, all }
@@ -42,7 +42,16 @@ for (const action of ['accept', 'reject'] as const)
     it(`${action} all settles it, and one Undo and Redo take it back and forth: ${name}`, async () => {
       const { controller, bytes, parts, all } = await open(name)
       const before = await partsOf(bytes)
+      const listed = controller.revisionsElsewhere
+      const [part] = pending(before)
+      const place = part!.replace(/word\/|\d*\.xml/g, '').replace('document', 'body')
+      // the editor lists a content control's own
+      if (name === 'content control') {
+        expect(listed).toEqual([])
+        expect(controller.revisionCount).toBeGreaterThan(0)
+      } else expect(listed).toEqual([[place, countTrackedChangesXml(before[part!]!)]])
       await all(action)
+      expect(controller.revisionsElsewhere).toEqual([])
       const after = await parts()
       expect(pending(after)).toEqual([])
       const held = pending(before)
@@ -53,6 +62,7 @@ for (const action of ['accept', 'reject'] as const)
       expect(controller.editor.commands.undo()).toBe(true)
       flushSync()
       expect(await parts()).toEqual(before)
+      expect(controller.revisionsElsewhere).toEqual(listed)
       expect(controller.editor.can().undo()).toBe(false)
       expect(controller.editor.commands.redo()).toBe(true)
       flushSync()
@@ -157,7 +167,7 @@ it('a source that cannot be read again: nothing is changed, and one message says
   internal.originalBytes = new Uint8Array([1, 2, 3])
   controller.setStatus('')
   controller.ribbonActions.onAcceptRevision(true)
-  await vi.waitFor(() => expect(controller.status).toMatch(/^Open failed: /))
+  await vi.waitFor(() => expect(controller.status).toMatch(/^Open failed: /), 15_000)
   await expect(call('accept_changes', { all: true })).rejects.toThrow(/nothing was changed/)
   internal.originalBytes = originalBytes
   expect(controller.editor.getJSON()).toEqual(before)

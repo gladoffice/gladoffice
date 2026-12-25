@@ -2,17 +2,26 @@
 // Accept All and Reject All of the tracked changes the editor does not list, in headers, notes,
 // text boxes, sections: they are settled in the file's source, which is read again
 // (docs-word-fidelity.md, 10).
-import { readSections, settleInBody, type ParsedDocFull } from '@gladoffice/docx-engine'
+import {
+  countTrackedChangesXml,
+  readSections,
+  settleInBody,
+  type ParsedDocFull,
+} from '@gladoffice/docx-engine'
 import type { Node } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { blocksToPmDoc, type pmDocOptions } from './convert'
 import { TRACK_IGNORE } from './revision-fields'
 
-/** whether the source holds changes the editor does not list */
-export function holdsElsewhere({ changesOutsideBody, internal }: ParsedDocFull): boolean {
+/** how many changes the source holds that the editor does not list, by place */
+export function changesElsewhere({ changesOutsideBody, internal }: ParsedDocFull) {
   const { documentXml } = internal
-  return !!changesOutsideBody || settleInBody(documentXml, 'accept') !== documentXml
+  const rest = countTrackedChangesXml(settleInBody(documentXml, 'accept'))
+  const body = countTrackedChangesXml(documentXml) - rest
+  return Object.entries({ ...changesOutsideBody, ...(body && { body }) })
 }
+
+export const holdsElsewhere = (parsed: ParsedDocFull) => changesElsewhere(parsed).length > 0
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 /** `next` wherever `live` still holds what `old` did */
