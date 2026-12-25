@@ -382,6 +382,46 @@ describe('table references', () => {
     expect(shown(b)).toEqual(reads({ 2: '#REF!' }))
   }, 120_000)
 
+  it.each(['by the assistant', 'with its rows'])(
+    'to a table made here and deleted %s are #REF! in the file, its name alone too',
+    async (how) => {
+      const b = await liveWorkbook(trickyBook())
+      const { applyAiTableAdd, applyAiTableDelete } = await import('../src/renderer/workbook-ops')
+      const sheetId = b.at('Ledger').subUnitId
+      applyAiTableAdd(b.runtime, b.state(), { sheetId, range: 'A1:B5', name: 'Made' } as never)
+      await perform(b, typed('Rates', 9, 9, '=SUM(Made[Amount])+ROWS(Made)'))
+      await perform(b, typed('Rates', 10, 9, '=LET(made,1,made+1)&"Made"'))
+      await b.settle()
+      expect(value(b, 'Rates', 'J10')).toBe(1004)
+      if (how === 'with its rows')
+        await perform(b, { kind: 'delete', axis: 'row', sheet: 'Ledger', at: 0, count: 5 })
+      else applyAiTableDelete(b.runtime, b.state(), { sheetId, tableName: 'Made' })
+      await b.settle()
+      const saved = strFromU8(unzipSync(await b.save())['xl/worksheets/sheet2.xml']!)
+      expect(saved).toContain('<f>SUM(#REF!)+ROWS(#REF!)</f>')
+      expect(saved).toMatch(/LET\(.*made\+1\)&amp;"Made"<\/f>/)
+    },
+    120_000,
+  )
+
+  it('to a column deleted on a copied sheet are #REF! in the file', async () => {
+    const b = await liveWorkbook(trickyBook({}, {}, { F2: { f: 'SUM(Items[Cost])', v: 15 } }))
+    await b.run('sheet.command.copy-sheet', b.at('Stock'))
+    await b.settle()
+    const copy = b.runtime.univerAPI
+      .getActiveWorkbook()!
+      .getSheets()
+      .map((sheet) => sheet.getSheetName())
+      .find((name) => /Copy/.test(name))!
+    await perform(b, { kind: 'delete', axis: 'column', sheet: copy, at: 1, count: 1 })
+    await b.settle()
+    const parts = unzipSync(await b.save())
+    const xml = (part: string) => strFromU8(parts[`xl/${part}.xml`]!)
+    expect(xml('worksheets/sheet3')).toContain('<f>SUM(Items[Cost])</f>')
+    expect(xml('tables/table2')).not.toContain('name="Cost"')
+    expect(xml('worksheets/sheet4')).toContain('<f>SUM(#REF!)</f>')
+  }, 120_000)
+
   it('of a workbook calculated by hand wait for Calculate Now', async () => {
     const b = await liveWorkbook(tablesBook())
     setManualCalculation(b.runtime, true)

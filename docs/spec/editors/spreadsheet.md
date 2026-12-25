@@ -3573,6 +3573,9 @@ saves its drawing and undoes`;
     `without a table are text outside one and on a copied sheet, and a defined name goes before a table`,
     `follow a renamed column, a renamed sheet and a table dragged whole`,
     `to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo`,
+    `to a table made here and deleted by the assistant are #REF! in the file, its name alone too`,
+    `to a table made here and deleted with its rows are #REF! in the file, its name alone too`,
+    `to a column deleted on a copied sheet are #REF! in the file`,
     `of a workbook calculated by hand wait for Calculate Now`,
     `to a table made here are computed, in a workbook without a name too`;
     (`packages/xlsx-gateway/tests/table-references.test.ts`)

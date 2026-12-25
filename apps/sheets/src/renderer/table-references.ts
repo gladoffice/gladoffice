@@ -2,7 +2,7 @@
 // Table references (docs/spec/editors/spreadsheet.md, Table references): the person and the file
 // have `Items[Cost]`, the engine computes the cells it stands for now.
 import { ICommandService } from '@univerjs/core'
-import { ISuperTableService } from '@univerjs/engine-formula'
+import { IDefinedNamesService, ISuperTableService } from '@univerjs/engine-formula'
 import { decodeXlsxEscapes } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { areaText, type Area } from '@gladoffice/xlsx-gateway/glad/move-references'
@@ -147,6 +147,13 @@ function variablesOf(formula: string): Set<string> {
   }
   return variables
 }
+/** The formula with `Items[]` for a table's name alone. */
+function withBrackets(formula: string, isTable: (name: string) => boolean): string {
+  const variables = variablesOf(formula)
+  return formula.replace(BARE_NAME, (match, name?: string) =>
+    name && isTable(name) && !variables.has(name.toLowerCase()) ? `${name}[]` : match,
+  )
+}
 const EVERY_COLUMN = new Map(Array.from({ length: 16_384 }, (_, at) => [`c${at}`, at]))
 
 /** The formula with the cells its table references stand for; `used` gets the tables. */
@@ -156,12 +163,7 @@ export function expandTables(
   isName: (name: string) => boolean = () => false,
 ): string {
   if (tables.size === 0) return formula
-  const variables = variablesOf(formula)
-  const isTable = (name: string) =>
-    tables.has(name.toLowerCase()) && !variables.has(name.toLowerCase()) && !isName(name)
-  const named = formula.replace(BARE_NAME, (match, name?: string) =>
-    name && isTable(name) ? `${name}[]` : match,
-  )
+  const named = withBrackets(formula, (name) => tables.has(name.toLowerCase()) && !isName(name))
   return editTableReferences(named, (name, asked, isEnd) => {
     const table = tables.get(name.toLowerCase())
     const { parts, columns: names } = tableRequest(asked)
@@ -224,10 +226,17 @@ export function deletedAsErrors(
   const now = new Map(
     tablesNow(state).map((table) => [table.name.toLowerCase(), forEngine(runtime, state, table)]),
   )
+  const { cutTables } = state.editJournal
+  const unitId = runtime.univerAPI.getActiveWorkbook()?.getId() ?? ''
+  const names = runtime.univer.__getInjector().get(IDefinedNamesService)
+  const isDeleted = (name: string) =>
+    cutTables.has(name.toLowerCase()) &&
+    !now.get(name.toLowerCase())?.area &&
+    !names.getValueByName(unitId, name)
   return (formula) =>
-    editTableReferences(formula, (name, asked) => {
+    editTableReferences(withBrackets(formula, isDeleted), (name, asked) => {
       const table = now.get(name.toLowerCase())
-      const cut = state.editJournal.cutTables.has(name.toLowerCase())
+      const cut = cutTables.has(name.toLowerCase())
       if (!table) return cut ? '#REF!' : undefined
       // a space or '#' at an end may belong to the writing, and without headers the save names columns
       const gone = (column: string) =>
