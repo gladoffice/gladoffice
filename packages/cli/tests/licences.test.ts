@@ -94,6 +94,7 @@ describe('third-party licences', () => {
     // IronCalc is listed once, with its modification note; the wrapper crate is GladOffice's
     expect(text).not.toMatch(/^Rust\/WASM: ironcalc/m)
     expect(text).not.toMatch(/^Rust\/WASM: gladoffice-xlsx-wasm/m)
+    expect(text).not.toMatch(/^Rust\/WASM: zopfli/m)
     // and the image tracer's (trace.wasm, svg apply's traceImage): the vendored curve tracer
     expect(text).toMatch(/^Rust\/WASM: vtracer@/m)
     expect(text).toMatch(/^Rust\/WASM: visioncortex@/m)

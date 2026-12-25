@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use crate::archive::ArchiveEntry;
 use crate::browser::{self, BytesEntry};
+use crate::glad::memory_files::File;
 use std::io::{Cursor, Write};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
@@ -13,6 +14,24 @@ fn zip_of(entries: &[(&str, &str)]) -> Vec<u8> {
         writer.write_all(content.as_bytes()).unwrap();
     }
     writer.finish().unwrap().into_inner()
+}
+
+#[test]
+fn a_package_written_to_a_buffer_is_the_same_as_one_written_to_a_cursor() {
+    fn package<W: Write + std::io::Seek>(target: W) -> W {
+        let mut writer = ZipWriter::new(target);
+        for name in ["a.xml", "b.xml"] {
+            writer
+                .start_file(name, SimpleFileOptions::default())
+                .unwrap();
+            writer.write_all(name.repeat(500).as_bytes()).unwrap();
+        }
+        writer.finish().unwrap()
+    }
+    assert_eq!(
+        package(File::buffer(0)).into_bytes(),
+        package(Cursor::new(Vec::new())).into_inner()
+    );
 }
 
 fn build_fixture() -> Vec<u8> {
