@@ -64,24 +64,31 @@ function timeline(measure: Xml | undefined, divisions: number): Timeline {
   return { nodes, spans, divisions, mixed }
 }
 
-/** Where to cut a measure of every part: where no note sounds and no tuplet is open; none when it fits. */
+/** Where to cut a measure of every part: where no note sounds and no tuplet is open, and within a
+ * silence longer than a bar; none when it fits. */
 function cutTimes(parts: Timeline[]): number[] {
   if (parts.some((part) => part.mixed)) return []
   const cuts: number[] = []
   let from = 0
   let place = 0
   let open = 0
+  const fits = (to: number) => to - from < LONGEST_BAR + SLIP
   const reach = (to: number) => {
-    if (to - from >= LONGEST_BAR + SLIP && place > from) cuts.push((from = place))
-    return to - from < LONGEST_BAR + SLIP
+    if (!fits(to) && place > from) cuts.push((from = place))
+    return fits(to)
+  }
+  /** on to `to`, from `open` on in silence */
+  const rest = (to: number) => {
+    reach(to)
+    while (!fits(to) && open < from + LONGEST_BAR + SLIP) cuts.push((from += LONGEST_BAR))
   }
   for (const [start, end] of parts.flatMap((part) => part.spans).sort((a, b) => a[0] - b[0])) {
-    reach(start)
+    rest(start)
     if (start > open - SLIP) place = start
     if (!reach(end)) return []
     open = Math.max(open, end)
   }
-  reach(Math.max(0, ...parts.flatMap((part) => part.nodes.map((n) => n.end))))
+  rest(Math.max(0, ...parts.flatMap((part) => part.nodes.map((n) => n.end))))
   return cuts
 }
 

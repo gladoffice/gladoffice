@@ -3,7 +3,7 @@
 // read or counted as left out.
 import { describe, expect, it } from 'vitest'
 import { importMusicXml } from '../src/interchange/musicxml'
-import { eventPitches, type MusicDoc } from '../src/model'
+import { eventPitches, sectionContexts, type MusicDoc } from '../src/model'
 
 const LETTERS = 'CDEFGAB'
 const SCALE = [0, 2, 4, 5, 7, 9, 11]
@@ -160,6 +160,20 @@ describe('a MusicXML measure longer than a bar can be', () => {
     )
     expect(before.every((e) => e.pitch === null)).toBe(true)
     expect(before.length).toBeGreaterThan(0)
+  })
+
+  it('musicxml keeps the length of a rest longer than a bar in every part', async () => {
+    const rest = (n: number) => `<note><rest/><duration>${n}</duration></note>`
+    const { doc, report } = await importMusicXml(
+      score([
+        attributes(1) + quarters(4) + rest(150) + quarters(2),
+        attributes(1) + quarters(2) + rest(154),
+      ]),
+    )
+    const lengths = sectionContexts(doc, doc.sections[0]!).map((bar) => bar.ticks)
+    expect(lengths.reduce((sum, ticks) => sum + ticks, 0)).toBe(156 * 48)
+    expect(Math.max(...lengths)).toBe(16 * 192)
+    expect([heads(doc, 0).length, heads(doc, 1).length, leftOut(report)]).toEqual([6, 2, 0])
   })
 
   it('musicxml counts every note of one it cannot split', async () => {
