@@ -191,6 +191,48 @@ async function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
   return docs
 }
 
+test('Docs has its page gaps again after the Print dialog, closed or printed', async ({ page }) => {
+  // the preview that Print opens takes them off the canvas to measure it
+  await page.addInitScript(() => {
+    window.print = () => {}
+  })
+  await fallbackFileApis(page)
+  await page.goto('/')
+  // the first sections' text stands upright, the last section's does not
+  const upright = '<w:textDirection w:val="tbRl"/></w:sectPr>'
+  const docs = await openKind(page, {
+    end: `<w:p><w:pPr>${sectPr(false).replace('</w:sectPr>', upright)}</w:pPr></w:p>`,
+  })
+  const canvas = docs.locator('.editor-scroll .tiptap').first()
+  await expect(canvas.locator(':scope > .doc-vert-block').first()).toBeAttached()
+  /** where they stand, once the layout has the document's fonts and has settled */
+  const gaps = () =>
+    canvas.evaluate((root) => {
+      const loading = [...document.fonts].some((face) => face.status === 'loading')
+      if (loading || root.closest('[data-layout-pending]')) return 'not laid out'
+      const { top } = root.getBoundingClientRect()
+      return Array.from(root.querySelectorAll('.page-gap'), (gap) =>
+        Math.round(gap.getBoundingClientRect().top - top),
+      )
+    })
+  let before: number[] | string = []
+  await expect
+    .poll(async () => {
+      before = await gaps()
+      return typeof before !== 'string' && before.length
+    })
+    .toBeGreaterThan(3)
+  for (const button of ['Cancel', 'Print']) {
+    await canvas.press('ControlOrMeta+p')
+    const dialog = docs.locator('.print-dialog')
+    // the sheets are cut, for which the gaps went
+    await expect(dialog.locator('.print-preview-page')).toBeVisible()
+    await dialog.getByRole('button', { name: button, exact: true }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect.poll(gaps).toEqual(before)
+  }
+})
+
 test('Docs keeps a picture over or under the text beside it where sections differ in width', async ({
   page,
 }) => {
