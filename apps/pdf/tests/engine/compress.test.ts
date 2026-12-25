@@ -55,8 +55,15 @@ describe('compress', () => {
 
   const PHOTO = '/Width 600 /Height 400 /ColorSpace /DeviceRGB /BitsPerComponent 8';
   const pixels = (length: number) => 'P'.repeat(length);
-  /** A page for each content, with the pictures /I and /M to draw. */
-  const pictures = (contents: string[], picture: string, bytes: string) =>
+  const HALF = '\0'.repeat(600 * 200) + '\xff'.repeat(600 * 200);
+  const GRAY = '/ColorSpace /DeviceGray /BitsPerComponent 8';
+  /** A page for each content, with the picture /I to draw; `mask` is the mask it may name. */
+  const pictures = (
+    contents: string[],
+    picture: string,
+    bytes: string,
+    [mask, alpha] = [GRAY, HALF],
+  ) =>
     buildClassicPdf(
       [
         { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
@@ -67,10 +74,7 @@ describe('compress', () => {
         { num: 3, body: streamBody(`/Type /XObject /Subtype /Image ${picture}`, bytes) },
         {
           num: 4,
-          body: streamBody(
-            '/Type /XObject /Subtype /Image /Width 600 /Height 400 /ColorSpace /DeviceGray /BitsPerComponent 8',
-            '\0'.repeat(600 * 200) + '\xff'.repeat(600 * 200),
-          ),
+          body: streamBody(`/Type /XObject /Subtype /Image /Width 600 /Height 400 ${mask}`, alpha),
         },
         ...contents.flatMap((content, i) => [
           { num: 5 + 2 * i, body: `<< /Type /Page /Parent 2 0 R /Contents ${6 + 2 * i} 0 R >>` },
@@ -94,11 +98,24 @@ describe('compress', () => {
     ['transparency', `${PHOTO} /SMask 4 0 R`, pixels(720000)],
     ['colours that are not drawn', `${PHOTO} /Mask [80 80 80 80 80 80]`, pixels(720000)],
     ['one colour through a stencil', '/Width 1600 /Height 800 /ImageMask true', pixels(160000)],
-  ])('keeps a picture with %s as it looks', async (_, picture, bytes) => {
+    [
+      'a mask read the other way round that hides all of it',
+      `${PHOTO} /SMask 4 0 R`,
+      pixels(720000),
+      [`${GRAY} /Decode [1 0]`, '\xff'.repeat(240000)],
+    ],
+    [
+      'a stencil that hides all of it',
+      `${PHOTO} /Mask 4 0 R`,
+      pixels(720000),
+      ['/ImageMask true /BitsPerComponent 1', '\xff'.repeat(30000)],
+    ],
+  ])('keeps a picture with %s as it looks', async (_, picture, bytes, mask?: string[]) => {
     const file = pictures(
       ['0 1 0 rg 0 0 400 400 re f 1 0 0 rg q 150 0 0 100 50 50 cm /I Do Q'],
       picture,
       bytes,
+      mask as [string, string] | undefined,
     );
     const before = await PdfDocument.open(file);
     const { saved } = await compressed(file);

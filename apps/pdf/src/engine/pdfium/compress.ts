@@ -156,9 +156,13 @@ async function maskedSizes(doc: PdfDocument): Promise<Set<string>> {
     const { value } = pdf.object(num);
     const mask = get(value, 'SMask') ?? get(value, 'Mask');
     if (!mask) continue;
-    // PDFium gives every picture it makes from pixels a mask, also an opaque one.
-    const alpha = mask.kind === 'ref' && (await inflate(pdf.object(mask.num).stream!));
-    if (alpha && alpha.every((byte) => byte === 255)) continue;
+    // PDFium gives every picture it makes from pixels a mask, also an opaque one. In a stencil,
+    // or read the other way round, the same bytes hide the picture.
+    const made = mask.kind === 'ref' ? pdf.object(mask.num) : null;
+    if (made && !get(made.value, 'Decode') && !get(made.value, 'ImageMask')) {
+      const alpha = await inflate(made.stream!);
+      if (alpha?.every((byte) => byte === 255)) continue;
+    }
     const [width, height] = ['Width', 'Height'].map((key) => resolveValue(pdf, get(value, key)));
     if (width?.kind === 'atom' && height?.kind === 'atom') sizes.add(`${width.raw}x${height.raw}`);
   }
