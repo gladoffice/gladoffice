@@ -96,7 +96,10 @@ export function loadPkcs12(bytes: Uint8Array, password: string): DigitalId {
     .map((b) => b.cert)
     .filter((c): c is forge.pki.Certificate => !!c)
     .map(decodeNames);
-  if (!keys.length) throw new PdfError('INVALID_FILE', 'The digital ID contains no private key');
+  if (!keys.length)
+    throw keyBags.length
+      ? new PdfError('UNSUPPORTED_KEY', 'The private key of the digital ID is not an RSA key')
+      : new PdfError('INVALID_FILE', 'The digital ID contains no private key');
   for (const key of keys) {
     const signer = certs.find((c) => {
       const pub = c.publicKey as forge.pki.rsa.PublicKey;

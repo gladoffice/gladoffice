@@ -103,6 +103,8 @@ signatures both count), without the trust check.
 - A PKCS#12 file: the signer is the first private key with a matching certificate; a file
   without one is refused. Only that certificate's issuer chain (built from the file's
   certificates by name and signature) goes into the signature, never other identities.
+- Only RSA keys sign. For a file with another key, such as an EC one, the Sign dialog says that the
+  key is not supported.
 
 ## Private key lifetime
 
@@ -133,6 +135,7 @@ otherwise be lost with the session).
 - `a timestamp by a revoked authority is not trusted`
 - `a CRL without nextUpdate does not verify LTV, and a pinned signer stays revocable`
 - `a document timestamp verifies against its byte range`
+- `a digital ID with an EC key is refused for its key, not as unreadable`
 - `a digital ID with a non-Latin name signs and verifies after it is saved and loaded`
 - `the visible box draws a Chinese name in an embedded subset font`
 - `a delegated OCSP responder counts only with ocsp-nocheck or the issuer's own evidence`
@@ -144,6 +147,7 @@ forgotten after signing).
 
 `apps/pdf/tests/app/svelte-remaining-dialogs.test.ts`:
 
+- `the sign dialog says that the key of an EC digital ID is not supported`
 - `the sign dialog forgets the unlocked digital ID when it closes` (and on another document)
 - `the sign dialog refuses a document certified with no changes`
 - `cancelling the digital ID save creates nothing`

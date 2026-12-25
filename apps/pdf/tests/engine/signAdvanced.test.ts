@@ -24,6 +24,7 @@ import { verifySignaturesDetailed } from '@/engine/sign/verifyDetailed';
 import { asBuffer, requestTimestamp, SIGNED_DATA, TST_INFO } from '@/engine/sign/pki';
 import { appendValidationData } from '@/engine/sign/ltv';
 import { makeFixture } from './helpers/fixtures';
+import { EC_DIGITAL_ID } from './helpers/ec-digital-id';
 
 let root: forge.pki.Certificate, leaf: forge.pki.Certificate, tsa: forge.pki.Certificate;
 let rootKey: forge.pki.rsa.PrivateKey,
@@ -544,6 +545,17 @@ describe('signature review (docs/spec/pdf-digital-signatures.md)', () => {
     expect(loaded.certificate.serialNumber).toBe(leaf.serialNumber);
     expect(loaded.chain.map((c) => c.serialNumber)).toEqual([root.serialNumber]);
     expect(() => loadPkcs12(p12([other.cert, root]), 'pw')).toThrow();
+  });
+
+  it('a digital ID with an EC key is refused for its key, not as unreadable', () => {
+    const code = (password: string) => {
+      try {
+        loadPkcs12(EC_DIGITAL_ID, password);
+      } catch (error) {
+        return (error as { code: string }).code;
+      }
+    };
+    expect([code('pw'), code('no')]).toEqual(['UNSUPPORTED_KEY', 'WRONG_PASSWORD']);
   });
 
   it('signing keeps non-Latin reason, location and signer name', async () => {

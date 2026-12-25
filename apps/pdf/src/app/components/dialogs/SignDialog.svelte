@@ -72,7 +72,9 @@
       // the library's own words are English: the dialog says it in the UI language
       loadError = isPdfError(e, 'WRONG_PASSWORD')
         ? t('dialogs.password.wrong')
-        : t('signatures.certificateUnreadable');
+        : isPdfError(e, 'UNSUPPORTED_KEY')
+          ? t('dialogs.error.unsupportedKey')
+          : t('signatures.certificateUnreadable');
     }
   };
   const submit = async () => {

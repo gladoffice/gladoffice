@@ -26,6 +26,7 @@ import AddFilesDialog from '@/app/add-files/AddFilesDialog.svelte';
 import CompareDialog from '@/app/components/dialogs/CompareDialog.svelte';
 import MeasureDialog from '@/app/components/dialogs/MeasureDialog.svelte';
 import BatchDialog from '@/app/components/dialogs/BatchDialog.svelte';
+import { EC_DIGITAL_ID } from '../engine/helpers/ec-digital-id';
 import SignDialog from '@/app/components/dialogs/SignDialog.svelte';
 import PasswordDialog from '@/app/components/dialogs/PasswordDialog.svelte';
 import ErrorDialog from '@/app/components/dialogs/ErrorDialog.svelte';
@@ -337,6 +338,16 @@ it('PDF sign dialog loads an ID with Enter and certifies the document', async ()
   });
   expect(viewStore.getState().leftPanel).toBe('signatures');
   expect(signStore.getState().id).toBeNull();
+});
+
+it('the sign dialog says that the key of an EC digital ID is not supported', async () => {
+  openFiles.mockResolvedValue([{ name: 'ec.p12', bytes: EC_DIGITAL_ID }]);
+  setup(SignDialog);
+  click(screen.getByTestId('sign-pick-id'));
+  await waitFor(() => expect(screen.getByTestId('sign-id-password')).toBeEnabled());
+  input(screen.getByTestId('sign-id-password'), 'pw');
+  click(screen.getByTestId('sign-load-id'));
+  expect(screen.getByText(t('dialogs.error.unsupportedKey'))).toBeInTheDocument();
 });
 
 it('the sign dialog forgets the unlocked digital ID when it closes', async () => {
