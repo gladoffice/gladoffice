@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { describe, expect, it } from 'vitest'
-import { createDocument, createImage, createPage, createShape, createText } from './factory'
+import {
+  createDocument,
+  createGroup,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+} from './factory'
 import { resizePageContent, resizedCopy, copyPages } from './resize'
 import { elementAabb } from './geometry'
 import { styleRange } from '../text/runs'
@@ -135,6 +142,34 @@ describe('copyPages (templates applied inside the editor)', () => {
     const pages = copyPages(site(), { width: 720, height: 450 })
     expect(pages[0].height).toBe(1800)
     expect(pages[1].height).toBe(1500)
+  })
+})
+
+describe('resize with auto layout', () => {
+  it('scales the gaps, padding, margins and limits of a layout and the gap of a hive, but not the tablet and phone widths', () => {
+    const inner = createShape({ x: 0, y: 0, width: 100, height: 100 })
+    inner.layout = { width: 'fill', maxWidth: 300, margin: { t: 10, r: 0, b: 20, l: 0 } }
+    const stack = createGroup({ x: 100, y: 100, width: 400, height: 400, children: [inner] })
+    const padding = { t: 8, r: 12, b: 16, l: 20 }
+    const auto = { direction: 'row', gap: 24, padding, align: 'start', justify: 'start' } as const
+    stack.autoLayout = { ...auto, lineGap: 10 }
+    stack.responsive = { phone: { autoLayout: { gap: 12 } } }
+    const hive = createGroup({ x: 600, y: 100, width: 200, height: 200, children: [] })
+    hive.honeycomb = { columns: 3, gap: 8 }
+    const doc = createDocument(square)
+    const page = doc.pages[0]!
+    page.autoLayout = { ...auto, direction: 'column' }
+    page.elements.push(stack, hive)
+    resizePageContent(page, square, { width: 2160, height: 2160 })
+    const twice = { ...auto, gap: 48, padding: { t: 16, r: 24, b: 32, l: 40 } }
+    expect(page.autoLayout).toEqual({ ...twice, direction: 'column' })
+    expect(stack.autoLayout).toEqual({ ...twice, lineGap: 20 })
+    expect(stack.responsive).toEqual({ phone: { autoLayout: { gap: 12 } } })
+    expect(inner.layout).toEqual({
+      ...{ width: 'fill', maxWidth: 600 },
+      margin: { t: 20, r: 0, b: 40, l: 0 },
+    })
+    expect(hive.honeycomb).toEqual({ columns: 3, gap: 16 })
   })
 })
 
