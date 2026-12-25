@@ -40,7 +40,7 @@
       "text": "Een 8-bits WAV wordt geschreven als 16-bits FLAC."
     },
     {
-      "text": "De FLAC heeft geen tags of hoesafbeelding; het enige metadatablok is `STREAMINFO` met een MD5-controlesom van het geluid."
+      "text": "De titel, artiest en het album in de `LIST`-chunk van de WAV worden FLAC-tags."
     }
   ],
   "sections": [

@@ -49,7 +49,7 @@
       "text": "Głębia bitowa 24-bitowego lub zmiennoprzecinkowego WAV nie jest przenoszona: MP3 nie ma własnej głębi bitowej."
     },
     {
-      "text": "Tagi WAV, takie jak tytuł w bloku `LIST`, nie są zapisywane w MP3."
+      "text": "Tagi WAV, takie jak tytuł w bloku `LIST`, stają się znacznikami ID3 w MP3."
     }
   ],
   "sections": [

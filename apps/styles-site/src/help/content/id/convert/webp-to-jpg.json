@@ -40,7 +40,7 @@
       "text": "JPG sering lebih besar daripada WebP, karena WebP mengompresi lebih baik pada kualitas yang sama."
     },
     {
-      "text": "Metadata dalam WebP (EXIF, XMP) tidak disalin."
+      "text": "Metadata dalam WebP (EXIF, XMP) disalin, tetapi profil warna tidak: warna dikonversi ke sRGB."
     }
   ],
   "sections": [

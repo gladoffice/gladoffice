@@ -102,6 +102,8 @@ part of Info and are never changed by it.
   passes that Info without its authors and company (`infoToSave`), so the scrub, which runs
   first, stands; a Save As in another format then encodes the scrubbed document, never the
   unchanged file's own bytes (`removesPersonalInfo`).
+  A new Word document has both `docProps/` parts from the start, as Word writes them: the times it
+  was made and changed, and GladOffice as the application; no author, company or title.
 - **Sheets** (xlsx and variants, `.gladsheet`): File › **Document properties…**
   (`data-command="file.document-properties"`, the last row, after Print…) opens a dialog
   (`dialog.document-properties`) with the Info section only. Info is read from the

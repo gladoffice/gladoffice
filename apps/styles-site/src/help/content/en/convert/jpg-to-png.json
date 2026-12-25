@@ -67,8 +67,11 @@
       "src": ["docs/spec/image-editor.md › Document", "packages/image-editor/src/codec.ts decode"]
     },
     {
-      "text": "The photo's EXIF data (date taken, camera, location) is not copied into the PNG.",
-      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
+      "text": "The photo's EXIF data (date taken, camera, location) is copied into the PNG. For a PNG without it, use File › Batch convert….",
+      "src": [
+        "packages/image-editor/src/formats/carry.ts carried",
+        "packages/image-editor/src/batch/batch.ts convertPictures (pixels only)"
+      ]
     }
   ],
   "sections": [

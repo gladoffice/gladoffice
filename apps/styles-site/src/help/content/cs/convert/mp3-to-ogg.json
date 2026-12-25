@@ -43,7 +43,7 @@
       "text": "Monofonní MP3 se změní na stereofonní Ogg Opus."
     },
     {
-      "text": "Tag ID3 se nekopíruje; tagy Ogg uvádějí pouze kodér GladOffice."
+      "text": "Název, interpret a album přejdou z tagu ID3 do tagů Ogg; obal ne."
     }
   ],
   "sections": [

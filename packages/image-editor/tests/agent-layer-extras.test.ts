@@ -127,6 +127,7 @@ describe('edit text', () => {
       finishPending: () => {},
       undo: () => doc.undo(),
     })
+    await surface.inspect({})
     await surface.beginRun({ runId: 'text', attachmentIds: [] })
     const apply = (...ops: unknown[]) =>
       surface.execute({
@@ -213,6 +214,10 @@ describe('edit text', () => {
       'sans-serif',
       'sans-serif',
     ])
+    // a Photoshop text's own settings: the result names what the drawing here loses
+    layer.psdKept = { text: { text: 'Hi', style: { tracking: 100 } } }
+    const told = await applyImageOps(doc, [{ op: 'editText', layer: 1, font: 'serif' }], env)
+    expect(told).toMatchObject({ summary: [expect.stringContaining('tracking')] })
   })
 
   it('edit text sets italic, underline, vertical, stroke and shadow', async () => {

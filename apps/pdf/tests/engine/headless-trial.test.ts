@@ -126,7 +126,6 @@ describe('PDF trial fixes', () => {
     expect(await pdfConversionLosses(result.bytes!)).toEqual({
       annotations: { Highlight: 1, Text: 1, FreeText: 1 },
       fields: 0,
-      choices: 0,
     });
     expect((await pdfConversionLosses(formScriptPdf(SAMPLE_FIELDS))).fields).toBe(5);
   });

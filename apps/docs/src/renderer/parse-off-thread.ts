@@ -1,28 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import {
-  parseDocx,
-  setAltChunkHtmlConverter,
-  type AltChunkHtmlConverter,
-  type DocumentPass,
+import type {
+  AltChunkHtmlConverter,
+  BlankDocxOptions,
+  DocumentPass,
+  ParsedDocFull,
 } from '@gladoffice/docx-engine'
+import { defaultEastAsiaFontFor } from '@gladoffice/docs-core/font-list'
+import { getLang } from '@gladoffice/docs-core/i18n/locale'
 import { defaultPaper } from '@gladoffice/platform/region-settings'
 import { openPass } from './model3d-open'
 
-type Parsed = Awaited<ReturnType<typeof parseDocx>>
+type Parsed = ParsedDocFull
+
+/** what to parse: a file, or a new document from the blank template */
+export type ParseSource = { bytes: ArrayBuffer } | { blank: BlankDocxOptions }
 
 /**
  * page to worker: a parse, with the default paper for a section without a size (the worker
  * cannot read the setting), or the docx the page made from an altChunk's HTML
  */
 export type ParseWorkerRequest =
-  | { id: number; bytes: ArrayBuffer; paper: { w: number; h: number } }
+  | { id: number; source: ParseSource; paper: { w: number; h: number } }
   | { altChunk: number; docx: ArrayBuffer | null }
 
 /** worker to page: a parse result, or an altChunk's HTML for the page to convert */
 export type ParseWorkerResponse =
   | { id: number; ok: true; parsed: Parsed }
-  | { id: number; ok: false; error: string; bytes: ArrayBuffer }
+  | { id: number; ok: false; error: string; source: ParseSource }
   | { altChunk: number; html: string }
 
 type ParseResult = Exclude<ParseWorkerResponse, { altChunk: number }>
@@ -46,7 +51,6 @@ let altChunkHtml: AltChunkHtmlConverter | null = null
 /** The page's altChunk HTML converter, for inline parses and the worker's alike. */
 export function setDocsAltChunkHtmlConverter(fn: AltChunkHtmlConverter | null): void {
   altChunkHtml = fn
-  setAltChunkHtmlConverter(fn)
 }
 
 async function convertForWorker(w: Worker, altChunk: number, html: string): Promise<void> {
@@ -62,7 +66,7 @@ async function convertForWorker(w: Worker, altChunk: number, html: string): Prom
 
 let worker: Worker | null = null
 let nextId = 0
-const pending = new Map<number, (r: ParseResult) => void>()
+const pending = new Map<number, { source: ParseSource; resolve: (r: ParseResult) => void }>()
 
 function getWorker(): Worker | null {
   if (worker) return worker
@@ -75,10 +79,10 @@ function getWorker(): Worker | null {
   const w = worker
   worker.onmessage = (e: MessageEvent<ParseWorkerResponse>) => {
     if ('altChunk' in e.data) return void convertForWorker(w, e.data.altChunk, e.data.html)
-    const resolve = pending.get(e.data.id)
-    if (!resolve) return
+    const waiting = pending.get(e.data.id)
+    if (!waiting) return
     pending.delete(e.data.id)
-    resolve(e.data)
+    waiting.resolve(e.data)
   }
   // a crashed worker (out of memory on a huge file) fails every waiting parse;
   // they fall back inline and the next parse starts a fresh worker
@@ -87,9 +91,9 @@ function getWorker(): Worker | null {
     pending.clear()
     worker?.terminate()
     worker = null
-    for (const [id, resolve] of waiting) {
-      resolve({ id, ok: false, error: 'parse worker failed', bytes: new ArrayBuffer(0) })
-    }
+    // a file's transferred buffer is empty by now
+    for (const [id, { source, resolve }] of waiting)
+      resolve({ id, ok: false, error: 'parse worker failed', source })
   }
   return worker
 }
@@ -121,20 +125,33 @@ const documentPass: DocumentPass = async (xml, pkg) =>
     ? (await import('@gladoffice/docs-core/docx-data-binding')).refreshDataBindings(xml, pkg)
     : xml
 
-async function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Promise<Parsed> {
+async function parseInline(
+  source: ParseSource,
+  paper: { w: number; h: number },
+  workerError?: string,
+): Promise<Parsed> {
+  const engine = await import('./engine-on-use').catch((error: unknown) => {
+    // without the page's parser (offline) the worker's own error says what is wrong
+    throw workerError ? new Error(workerError) : error
+  })
+  parseStats.inline++
+  engine.setAltChunkHtmlConverter(altChunkHtml)
+  const bytes =
+    'blank' in source ? await engine.buildBlankDocx(source.blank) : new Uint8Array(source.bytes)
+  return engine.parseDocx(bytes, { paper, documentPass })
+}
+
+async function parseSource(source: ParseSource): Promise<Parsed> {
   const paper = defaultPaper()
   const w = getWorker()
-  if (!w) {
-    parseStats.inline++
-    return parseDocx(bytes, { paper, documentPass })
-  }
-  const whole = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
-  const owned =
-    options.owned && whole ? (bytes.buffer as ArrayBuffer) : (bytes.slice().buffer as ArrayBuffer)
-  const id = ++nextId
+  if (!w) return parseInline(source, paper)
   const response = await new Promise<ParseResult>((resolve) => {
-    pending.set(id, resolve)
-    w.postMessage({ id, bytes: owned, paper } satisfies ParseWorkerRequest, [owned])
+    const id = ++nextId
+    pending.set(id, { source, resolve })
+    w.postMessage(
+      { id, source, paper } satisfies ParseWorkerRequest,
+      'bytes' in source ? [source.bytes] : [],
+    )
   })
   if (response.ok) {
     parseStats.worker++
@@ -142,10 +159,29 @@ async function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Pr
   }
   // a parse error surfaces the same way inline (the caller reports it);
   // a lost buffer (worker crash) is the one case with nothing to retry on
-  if (response.bytes.byteLength === 0) throw new Error(response.error)
-  parseStats.inline++
-  return parseDocx(new Uint8Array(response.bytes), { paper, documentPass })
+  if ('bytes' in response.source && response.source.bytes.byteLength === 0)
+    throw new Error(response.error)
+  return parseInline(response.source, paper, response.error)
 }
+
+function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Promise<Parsed> {
+  const whole = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
+  return parseSource({
+    bytes: (options.owned && whole ? bytes.buffer : bytes.slice().buffer) as ArrayBuffer,
+  })
+}
+
+/** A new document, from the blank template: on the default paper, as Word's follows the regional settings. */
+export function parseBlankOffThread(): Promise<Parsed> {
+  return parseSource({
+    blank: {
+      eastAsiaFont: defaultEastAsiaFontFor(getLang()),
+      paperSize: defaultPaper(),
+      wordDefaults: true,
+    },
+  })
+}
+
 if (typeof window !== 'undefined') {
   ;(window as unknown as Record<string, unknown>).__docsParseStats = parseStats
 }

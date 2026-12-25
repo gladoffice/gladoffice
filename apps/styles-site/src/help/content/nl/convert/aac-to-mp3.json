@@ -44,7 +44,7 @@
     {
       "h2": "Een AAC-bestand rechtstreeks opslaan",
       "paragraphs": [
-        "De app Audio schrijft geen losse `.aac`-bestanden. Als je een AAC-bestand bewerkt en op Opslaan drukt, wordt het een WAV met dezelfde naam en blijft het origineel ongewijzigd. Om AAC-audio te behouden, sla je het op als **M4A-audio, AAC** in een browser die AAC kan coderen."
+        "De app Audio schrijft geen losse `.aac`-bestanden. Als je een AAC-bestand bewerkt en op Opslaan drukt, wordt het een WAV met dezelfde naam en blijft het origineel ongewijzigd. Om AAC-audio te behouden, sla je het op als **M4A-audio, AAC**."
       ]
     }
   ],

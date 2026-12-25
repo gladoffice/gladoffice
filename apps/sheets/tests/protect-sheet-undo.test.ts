@@ -24,9 +24,8 @@ describe('protect_sheet undo', () => {
       sheetProtections: new Map([['s1', { protected: false }]]),
       editJournal: createEditJournal(),
     } as unknown as LazyWorkbookState
-    const setPendingEdits = vi.fn()
     const run = {
-      ctx: { runtime: {}, state, lazyWorkbookRef: { current: state }, setPendingEdits },
+      ctx: { runtime: {}, state, lazyWorkbookRef: { current: state } },
       markApplied: () => {},
       notices: [],
     } as unknown as OpRun
@@ -38,6 +37,5 @@ describe('protect_sheet undo', () => {
     expect(state.editJournal.sheetProtection.has('s1')).toBe(false)
     step?.redo()
     expect(state.editJournal.sheetProtection.get('s1')).toBe(true)
-    expect(setPendingEdits).toHaveBeenCalled()
   })
 })

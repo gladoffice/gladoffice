@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Format suara bergantung pada browser. MP4 menggunakan AAC jika browser dapat mengodekannya, seperti Chrome, Edge, dan Safari, atau Opus di Firefox. Jika browser tidak dapat mengodekan audio, video disimpan tanpa suara dan pemberitahuan menjelaskannya."
+      "text": "Suara dikodekan ulang sebagai AAC, dengan enkoder browser atau yang disertakan dengan GladOffice. Jika keduanya tidak dapat berjalan, MP4 mendapat suara Opus dan pemberitahuan menjelaskannya. Jika browser tidak dapat mengodekan audio, video disimpan tanpa suara dan pemberitahuan menjelaskannya."
     },
     {
       "text": "Slide tersembunyi dilewati."

@@ -131,7 +131,7 @@
     },
     {
       "q": "¿Es segura la censura?",
-      "a": "Sí. La censura elimina del propio archivo el texto y las imágenes bajo el cuadro negro, no solo los tapa. Puedes comprobarlo buscando las palabras eliminadas en el PDF guardado."
+      "a": "Sí. La censura elimina del propio archivo el texto y las imágenes bajo el cuadro negro, no solo los tapa. Puedes comprobarlo buscando las palabras eliminadas en el PDF guardado. Los marcadores, las propiedades del documento y los archivos adjuntos no se modifican; tras **Aplicar**, un mensaje nombra los lugares que aún contienen las palabras o que no se pudieron buscar. Una página en la que una marca toca algo más que texto simple y líneas se convierte en una imagen. Puede quedar un rastro: una fuente dentro del PDF conserva las formas de todas las letras que traía, así que quien examine el archivo puede llegar a ver qué letras usaba el texto eliminado, pero no las palabras."
     },
     {
       "q": "¿La firma que se añade con Firmar es una firma digital?",

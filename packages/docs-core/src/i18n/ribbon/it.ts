@@ -377,6 +377,7 @@ export const it = {
   ribbonCategoryN: 'Categoria {n}',
   ribbonSeriesN: 'Serie {n}',
   ribbonChartAddCategory: '+ Categoria',
+  ribbonChartNotNumbers: 'Valori che non sono numeri: {count}',
   ribbonChartAddSeries: '+ Serie',
   ribbonLinkInsertTitle: 'Inserisci collegamento ipertestuale',
   ribbonLinkEditTitle: 'Modifica collegamento ipertestuale',
@@ -626,6 +627,8 @@ export const it = {
     'Nessun titolo (Titolo 1-6) nel documento: impossibile generare un sommario.',
   ribbonTocNotFound:
     'Nessun campo sommario da aggiornare; inseriscine uno prima con il pulsante "Sommario".',
+  ribbonTocFieldUnread:
+    'Il sommario non è stato aggiornato: impossibile leggere il segnalibro o i livelli indicati nel suo campo.',
   ribbonTocFieldLabel: 'Campo sommario',
   ribbonIndexFieldLabel: 'Campo indice',
   ribbonFootnote: 'Inserisci nota a piè di pagina',

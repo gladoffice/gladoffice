@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Las fechas se leen como texto y conservan su forma exacta."
+      "text": "Las fechas solo se convierten en fechas cuando están escritas como las escribe tu Región en Configuración; con Estados Unidos siguen como texto."
     },
     {
-      "text": "Los números con coma decimal, como `3,14`, siguen siendo texto."
+      "text": "Los números con coma decimal, como `3,14`, siguen siendo texto salvo que tu Región los escriba así."
     },
     {
       "text": "Las filas posteriores a 1,048,576 no se abren y la aplicación lo indica."

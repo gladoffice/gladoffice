@@ -15,24 +15,48 @@
 // host can be reached.
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import {
+  expect,
+  test,
+  type BrowserContext,
+  type Download,
+  type FrameLocator,
+  type Page,
+} from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
+import { readAnnotations } from '../../apps/pdf/src/engine/pdfium/annots'
+import { writeWav } from '../../packages/audio-core/src/wav'
+import { withWavLabels } from '../../packages/audio-core/src/wav-labels'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { TEMPLATE_FOLDER, templateShardFile } from '@gladoffice/templates/shards'
 import {
   closeActive,
   converterManifest,
   dropFile,
+  editableKinds,
   editor,
+  emulateConnection,
   fallbackFileApis,
   lanePort,
+  measure,
+  openFile,
+  recoveryBytes,
   repoRoot,
+  saveDownload,
+  savedSession,
   sparseBuild,
   sparseNoPictures,
   testDist as dist,
   useTemplate,
+  type EditorRoot,
+  type Kind,
 } from './helpers'
 import { TestNetwork, type SiteRoot } from './net-host'
-import { GLAD_MIME, gladBytes } from './glad-file'
+import { GLAD_MIME, gladBytes, gladText } from './glad-file'
+import { inspectPdf, samplePdf } from './pdf-helpers'
+import { cell, openSheet } from './sheets-helpers'
+
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 const port = Number(process.env.GLADOFFICE_TEST_NET_PORT ?? lanePort(40))
 const main = `http://127.0.0.1:${port}`
@@ -197,6 +221,400 @@ async function cutLora(page: Page) {
     .toBe(true)
   return frame
 }
+
+/** what an opened editor of `kind` fetches while idle, its save's code first */
+const listed = (list: 'editors' | 'likely' | 'save', kind: string): string[] =>
+  built
+    ? (JSON.parse(readFileSync(join(dist, 'editor-preload.json'), 'utf8'))[list][kind] ?? [])
+    : []
+const likelyFiles = (kind: string) => listed('likely', kind)
+
+const activeTab = (page: Page) => page.locator('.tab[aria-selected="true"]')
+
+async function save(page: Page) {
+  const next = page.waitForEvent('download', { timeout: 120_000 })
+  await page.keyboard.press('ControlOrMeta+s')
+  return next
+}
+
+// docs/spec/shell.md, No editor before the first open: a save's code is there before it is needed
+test.describe('the connection lost after a document has opened', () => {
+  const workbook = resolve(repoRoot, 'apps/sheets/fixtures/generated/compatibility-basic.xlsx')
+
+  async function editA1(page: Page, frame: FrameLocator, value: string) {
+    await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+    await page.keyboard.type(value)
+    await page.keyboard.press('Enter')
+    await expect.poll(() => cell(frame, 'A1')).toBe(value)
+  }
+  /** the text of every XML part of an Office file */
+  async function textOf(bytes: Uint8Array): Promise<string> {
+    const { strFromU8, unzipSync } = await import('fflate')
+    const parts = Object.entries(unzipSync(bytes)).filter(([name]) => name.endsWith('.xml'))
+    return parts.map(([, part]) => strFromU8(part)).join()
+  }
+  /** The line drops once the browser has what a save of `kind` runs, or the `list` asked for. */
+  async function lostOnceFetched(page: Page, kind: string, list: 'likely' | 'save' = 'save') {
+    const files = listed(list, kind)
+    // Code & Text loads nothing after its opening
+    if (kind !== 'code') expect(files.length).toBeGreaterThan(0)
+    const missing = () =>
+      page.evaluate(async (files) => {
+        const kept = await Promise.all(
+          files.map((file) => caches.match(new URL(file, document.baseURI))),
+        )
+        return files.filter((_, at) => !kept[at])
+      }, files)
+    await expect.poll(missing, { timeout: 120_000 }).toEqual([])
+    net.goDown()
+  }
+  /** The edit `text` gets a recovery copy and is saved, with the connection still gone. */
+  async function keptAndSaved(page: Page, name: string, text: string) {
+    const copy = async () => {
+      const bytes = await recoveryBytes(page, name)
+      return bytes ? textOf(bytes) : ''
+    }
+    await expect.poll(copy, { timeout: 60_000 }).toContain(text)
+    const file = await (await save(page)).path()
+    expect(await textOf(new Uint8Array(readFileSync(file)))).toContain(text)
+    await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+  }
+
+  test('an .xlsx edited for the first time offline has a recovery copy and saves', async ({
+    page,
+  }) => {
+    await controlledShell(page)
+    const frame = await openSheet(page, workbook)
+    await lostOnceFetched(page, 'sheets')
+    await editA1(page, frame, 'Typed offline')
+    await keptAndSaved(page, 'compatibility-basic.xlsx', 'Typed offline')
+  })
+
+  test('a .docx edited on a metered line has a recovery copy and saves once the line is gone', async ({
+    page,
+  }) => {
+    await emulateConnection(page, { saveData: true })
+    await controlledShell(page)
+    const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Dear Ann</w:t></w:r></w:p>' })
+    await dropFile(page, 'letter.docx', bytes, DOCX_MIME)
+    const text = (await editor(page, 'docs')).locator('.editor-scroll .tiptap').first()
+    await expect(text).toHaveText('Dear Ann')
+    await text.click()
+    await page.keyboard.type('Typed online ')
+    await expect(text).toContainText('Typed online')
+    await lostOnceFetched(page, 'docs')
+    await page.keyboard.type('Typed offline ')
+    await expect(text).toContainText('Typed offline')
+    await keptAndSaved(page, 'letter.docx', 'Typed offline')
+  })
+
+  const words = 'Typed offline'
+  const hasWords = (bytes: Uint8Array) => Buffer.from(bytes).includes(words)
+  const drawing = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160"></svg>\n'
+  const design = (kind: 'slides' | 'design') => {
+    const doc = createDocument({ width: 1280, height: 720 })
+    return {
+      name: `${kind}.glad`,
+      type: GLAD_MIME,
+      bytes: () => gladBytes(kind === 'slides' ? { ...doc, kind: 'deck' } : doc),
+      async edit(page: Page, root: EditorRoot) {
+        await root.locator('.artboard-viewport').click({ position: { x: 10, y: 10 } })
+        await page.keyboard.press('t')
+        const text = root.locator('.artboard-page-shell [data-artboard-page] .text-editing')
+        await expect(text).toBeFocused()
+        await page.keyboard.type(words)
+        await expect(text).toHaveText(words)
+        await page.keyboard.press('Escape')
+      },
+      holds: (bytes: Uint8Array) => gladText(bytes).includes(words),
+    }
+  }
+  interface OfflineEdit {
+    name: string
+    type: string
+    bytes: () => Uint8Array | Promise<Uint8Array>
+    edit: (page: Page, root: EditorRoot) => Promise<void>
+    /** whether a recovery copy has the edit, and a saved file where `saved` does not say */
+    holds: (bytes: Uint8Array) => boolean | Promise<boolean>
+    saved?: (bytes: Uint8Array) => boolean
+  }
+  /** one first edit of each kind; a workbook's is the .xlsx test above */
+  const offlineEdits: Partial<Record<Kind, OfflineEdit>> = {
+    docs: {
+      name: 'letter.docx',
+      type: DOCX_MIME,
+      bytes: () => buildDocx({ bodyXml: '<w:p><w:r><w:t>Dear Ann</w:t></w:r></w:p>' }),
+      async edit(page, root) {
+        await root.locator('.editor-scroll .tiptap').first().click()
+        await page.keyboard.type(words)
+      },
+      holds: async (bytes) => (await textOf(bytes)).includes(words),
+    },
+    slides: design('slides'),
+    design: design('design'),
+    pdf: {
+      name: 'sample.pdf',
+      type: 'application/pdf',
+      bytes: () => readFileSync(samplePdf),
+      // a note: text on the page may need a font, which comes from the network
+      async edit(_page, root) {
+        await root.getByTestId('tab-review').click()
+        await root.getByTestId('tool-note').click()
+        await root.getByTestId('page-0').click({ position: { x: 120, y: 120 } })
+        await root.getByTestId('prop-contents').fill(words)
+        await root.getByTestId('prop-contents').blur()
+      },
+      holds: (bytes) =>
+        inspectPdf(bytes, (doc) => readAnnotations(doc, 0).some((note) => note.contents === words)),
+    },
+    image: {
+      name: 'icon.png',
+      type: 'image/png',
+      bytes: () => readFileSync(resolve(repoRoot, 'apps/web/public/icon-192.png')),
+      async edit(_page, root) {
+        await root.locator('[data-pe-new-layer]').click()
+        await expect(root.locator('[data-pe-layer]')).toHaveCount(2)
+      },
+      // the copy keeps the layers, as a PSD; the file is a PNG again
+      holds: (bytes) => Buffer.from(bytes).subarray(0, 4).toString('latin1') === '8BPS',
+      saved: (bytes) => Buffer.from(bytes).subarray(1, 4).toString('latin1') === 'PNG',
+    },
+    svg: {
+      name: 'drawing.svg',
+      type: 'image/svg+xml',
+      bytes: () => Buffer.from(drawing),
+      async edit(page, root) {
+        await root.getByRole('button', { name: 'Rectangle', exact: true }).click()
+        const artboard = await measure(root.getByRole('img', { name: /artboard/ }))
+        const at = (x: number, y: number) =>
+          [artboard.x + artboard.width * x, artboard.y + artboard.height * y] as const
+        await page.mouse.move(...at(0.3, 0.3))
+        await page.mouse.down()
+        await page.mouse.move(...at(0.7, 0.7), { steps: 8 })
+        await page.mouse.up()
+      },
+      holds: (bytes) => Buffer.from(bytes).includes('<rect'),
+    },
+    code: {
+      name: 'notes.txt',
+      type: 'text/plain',
+      bytes: () => Buffer.from('First line\n'),
+      async edit(page, root) {
+        await root.locator('.cm-content').click()
+        await page.keyboard.type(words)
+      },
+      holds: hasWords,
+    },
+    music: {
+      name: 'morning-light.gladmusic',
+      type: 'application/json',
+      bytes: () => readFileSync(resolve(repoRoot, 'fixtures/music/morning-light.gladmusic')),
+      async edit(_page, root) {
+        const melody = root.locator('.music-track[data-track="melody"]')
+        await melody.locator('.music-track-name').dblclick()
+        await melody.locator('.music-track-name-input').fill(words)
+        await melody.locator('.music-track-name-input').press('Enter')
+      },
+      holds: hasWords,
+    },
+    audio: {
+      name: 'talk.wav',
+      type: 'audio/wav',
+      // its label brings the label strip with the opening
+      bytes: () =>
+        withWavLabels(writeWav([new Float32Array(44_100).fill(0.1)], 44_100), [
+          { id: 'l1', at: 11_025, end: 11_025, text: 'Verse' },
+        ]),
+      async edit(_page, root) {
+        await expect(root.locator('.au-labels')).toContainText('Verse')
+        await root.locator('[data-command="menu.edit"]').click()
+        await root.locator('[data-command="toolbar.addLabel"]').click()
+        await expect(root.locator('.au-label-field')).toBeFocused()
+        await root.locator('.au-label-field').fill(words)
+        await root.locator('.au-label-field').press('Enter')
+      },
+      holds: hasWords,
+    },
+  }
+
+  for (const { kind } of editableKinds.filter(({ kind }) => kind !== 'sheets'))
+    test(`${kind}: the first edit after the line is gone has a recovery copy and saves`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(!listed('editors', kind).length, `${kind} is not in this build`)
+      const { name, type, bytes, edit, holds, saved = holds } = offlineEdits[kind]!
+      await controlledShell(page)
+      await dropFile(page, name, await bytes(), type)
+      const root = await editor(page, kind)
+      // the edit's own code with the save's
+      await lostOnceFetched(page, kind, 'likely')
+      await edit(page, root)
+      const kept = async () => {
+        const copy = await recoveryBytes(page, name)
+        return !!copy && holds(copy)
+      }
+      await expect.poll(kept, { timeout: 60_000 }).toBe(true)
+      expect(await saved((await saveDownload(page, testInfo, name)).bytes)).toBe(true)
+      await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+    })
+
+  for (const { kind, type } of editableKinds)
+    test(`a new ${kind} document whose recovery copy lost the connection saves once it is back`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(!listed('editors', kind).length, `${kind} is not in this build`)
+      // metered: nothing but the recovery copy, soon after the opening, asks for its code
+      await emulateConnection(page, { saveData: true })
+      await controlledShell(page)
+      const files = listed('save', kind)
+      const code = (url: URL) => files.includes(below(`${main}/`, url) ?? '')
+      await page.goto(`/#/new/${type}`)
+      // some of these files an opening runs too, as a workbook's CSV reader: held before it, a
+      // new document never opened
+      await editor(page, kind)
+      net.hold = [code]
+      const kept = async () => (await savedSession(page)).tabs.map((tab) => tab.kind)
+      // a new document whose copy needs none of these files has it at once
+      const askedOrKept = async () => net.sendingNow(code, 0) || (await kept()).includes(kind)
+      await expect.poll(askedOrKept, { timeout: 60_000 }).toBe(true)
+      net.goDown()
+      const answer = () =>
+        page.evaluate(
+          (file) =>
+            fetch(file).then(
+              () => 'here',
+              () => 'lost',
+            ),
+          `${main}/nothing.json`,
+        )
+      await expect.poll(answer).toBe('lost')
+      net.up()
+      const { bytes } = await saveDownload(page, testInfo, 'kept')
+      // a new text file is empty
+      if (kind !== 'code') expect(bytes.length).toBeGreaterThan(0)
+      await expect.poll(kept, { timeout: 60_000 }).toEqual([kind])
+    })
+
+  test('a workbook whose save lost the connection before its code came saves once it is back', async ({
+    page,
+  }) => {
+    await controlledShell(page)
+    net.hold = [(url) => assetFile(url) && url.pathname.includes('/save-plan-')]
+    const frame = await openSheet(page, workbook)
+    await editA1(page, frame, 'Typed offline')
+    net.goDown()
+    await page.keyboard.press('ControlOrMeta+s')
+    await expect(
+      page.locator('#notices').getByText(/^Could not save “compatibility-basic/),
+    ).toBeVisible({ timeout: 60_000 })
+    await expect(activeTab(page)).toHaveClass(/is-dirty/)
+    net.up()
+    const file = await (await save(page)).path()
+    expect(await textOf(new Uint8Array(readFileSync(file)))).toContain('Typed offline')
+    // the workbook stays open in its engine
+    await expect.poll(() => cell(frame, 'A1')).toBe('Typed offline')
+  })
+})
+
+// Slides' opening leaves out the page's own PowerPoint code (`artboardLikely`,
+// apps/web/src/kind-build-rules.ts) and the workers (`artboardWorkers`)
+test.describe('a .pptx before the code after the opening is there', () => {
+  const deck = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
+  const importWorker = (url: URL) => assetFile(url) && url.pathname.includes('/pptxImport.worker-')
+  const saveWorker = (url: URL) =>
+    assetFile(url) && url.pathname.includes('/pptxSave.worker-modules-')
+  const pagePptx = new Set(
+    likelyFiles('slides').filter(
+      (file) =>
+        file.endsWith('.js') &&
+        !file.includes('/pptxSave.worker') &&
+        readFileSync(join(dist, file), 'utf8').includes('ppt/presentation.xml'),
+    ),
+  )
+  const pageCode = (url: URL) => pagePptx.has(below(`${main}/`, url) ?? '')
+
+  async function partsOf(download: Download): Promise<string[]> {
+    const { unzipSync } = await import('fflate')
+    return Object.keys(unzipSync(new Uint8Array(readFileSync(await download.path()))))
+  }
+  const mediaOf = (parts: string[]) => parts.filter((name) => /^ppt\/media\/./.test(name))
+
+  async function insertPicture(frame: Awaited<ReturnType<typeof designReady>>) {
+    const pictures = frame.locator(
+      '[data-artboard-page]:not([data-page-thumb] *) [data-el-type="image"]',
+    )
+    const before = await pictures.count()
+    await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
+    const uploads = frame.locator('[aria-label="Uploads"]')
+    await uploads
+      .locator('input[type="file"]')
+      .setInputFiles(resolve(repoRoot, 'apps/web/public/icon-192.png'))
+    await uploads.locator('[role="button"][draggable="true"]').first().click()
+    await expect(pictures).toHaveCount(before + 1)
+    return pictures
+  }
+
+  test('it opens, presents and saves with a new picture on a slow line, each waiting for what it needs', async ({
+    page,
+  }) => {
+    expect(pagePptx.size).toBeGreaterThan(0)
+    await controlledShell(page)
+    net.hold = [importWorker, saveWorker, pageCode]
+    await openFile(page, deck)
+    await expect.poll(() => net.sendingNow(importWorker, 0), { timeout: 60_000 }).toBe(true)
+    await expect(activeTab(page)).toHaveAttribute('aria-busy', 'true')
+    await expect(failurePanel(page)).toHaveCount(0)
+    net.release(importWorker)
+    const frame = await editor(page, 'slides')
+    await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+
+    await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+    const show = frame.locator('[data-show-ink]')
+    await expect(show).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(show).toHaveCount(0)
+
+    await frame.locator('body').click({ position: { x: 5, y: 5 } })
+    const first = save(page)
+    await expect(activeTab(page).locator('.tab-saving')).toBeVisible({ timeout: 30_000 })
+    await expect.poll(() => net.sendingNow(saveWorker, 0), { timeout: 60_000 }).toBe(true)
+    net.release(saveWorker)
+    const original = mediaOf(await partsOf(await first))
+    await expect(activeTab(page)).toHaveAttribute('aria-busy', 'false')
+
+    // the save worker asks the page for a new picture; the opening's code reads it, while the
+    // page's own PowerPoint code stays on its way
+    await insertPicture(frame)
+    expect(mediaOf(await partsOf(await save(page)))).toHaveLength(original.length + 1)
+    await expect(frame.getByText(/could not be exported to PowerPoint/)).toHaveCount(0)
+  })
+
+  test('a save that lost the connection before its code came says so, keeps the work, and saves it once back', async ({
+    page,
+  }) => {
+    await controlledShell(page)
+    net.hold = [saveWorker, pageCode]
+    await openFile(page, deck)
+    const frame = await editor(page, 'slides')
+    await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+    const pictures = await insertPicture(frame)
+    const shown = await pictures.count()
+    net.goDown()
+    await page.keyboard.press('ControlOrMeta+s')
+    await expect(
+      page.locator('#notices').getByText(/^Could not save “01_standard_business/),
+    ).toBeVisible({ timeout: 60_000 })
+    await expect(activeTab(page)).toHaveClass(/is-dirty/)
+    await expect(pictures).toHaveCount(shown)
+    await expect(releaseNotice(page)).toHaveCount(0)
+    net.up()
+    const original = mediaOf(
+      Object.keys((await import('fflate')).unzipSync(new Uint8Array(readFileSync(deck)))),
+    )
+    const parts = await partsOf(await save(page))
+    expect(mediaOf(parts)).toHaveLength(original.length + 1)
+  })
+})
 
 test.describe('a silent template stall', () => {
   // Test the active request without the worker serving an earlier complete preview.

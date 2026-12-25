@@ -15,12 +15,12 @@ import {
   escapeXmlText,
   unescapeXml,
   groupChildSlices,
+  ommlToText,
   patchedElementXml,
   patchElementXfrm,
   patchGroupChildXml,
   patchSlideXml,
   pruneTimingForSpids,
-  resolveTarget,
   setElementConnection,
   setElementLink,
   type GroupElement as PptxGroup,
@@ -29,6 +29,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { linkTarget, writeElements, writeLinks } from './export'
 import type { ExportNotice, LoadImage, Written } from './export'
+import type { ChartBooks } from './chart'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
@@ -132,26 +133,21 @@ export function pictureCopies(opened: OpenedPptx, base: PptxBase, notice: Export
   }
 }
 
-/** What goes with the shape `xml` of this slide when it is written again, as the notice names it. */
-export function lostWith(opened: OpenedPptx, slide: string, xml: string): ExportNotice['kind'][] {
-  return [
-    ...(hasWorkbook(opened, slide, xml) ? (['workbook'] as const) : []),
-    ...(hasEquation(xml) ? (['equation'] as const) : []),
-    ...(hasSmartArt(xml) ? (['smartart'] as const) : []),
-    ...(hasObject(xml) ? (['ole'] as const) : []),
-  ]
+/** Whether an element, whose notices are those after the first `before`, was not written whole:
+ * it goes, and what was said of the workbooks of its charts with it. */
+export function notWritten(notice: ExportNotice[], before: number): boolean {
+  const lost = notice.slice(before).filter((n) => n.kind !== 'workbook')
+  if (lost.length) notice.splice(before, Infinity, ...lost)
+  return lost.length > 0
 }
 
-/** Whether a chart in `xml` on this slide has the workbook PowerPoint's Edit Data opens. */
-function hasWorkbook({ archive }: OpenedPptx, slide: string, xml: string): boolean {
-  const rels = archive.readRels(slide)
-  return [...xml.matchAll(/<c\w*:chart\b[^>]*\br:id=["']([^"']+)["']/g)].some(([, id]) => {
-    const chart = rels.get(id!)
-    if (!chart) return false
-    const own = archive.readRels(resolveTarget(slide, chart.target)).values()
-    return [...own].some((rel) => /\/(?:package|oleObject)$/.test(rel.type))
-  })
-}
+/** What goes with the shape `xml` when it is written again, as the notice names it (a chart
+ * takes its workbook along, ./chart-books). */
+export const lostWith = (xml: string): ExportNotice['kind'][] => [
+  ...(hasEquation(xml) ? (['equation'] as const) : []),
+  ...(hasSmartArt(xml) ? (['smartart'] as const) : []),
+  ...(hasObject(xml) ? (['ole'] as const) : []),
+]
 
 /** Whether `xml` holds a SmartArt diagram; written again, it is loose shapes. */
 const hasSmartArt = (xml: string): boolean => /<dgm:relIds\b/.test(xml)
@@ -221,7 +217,10 @@ export function typedTextXml(xml: string, el: CanvasElement, was: CanvasElement)
   if (el.type !== 'text' || was.type !== 'text' || !same(untyped(el), untyped(was))) return null
   const before = runTexts(was)
   const after = runTexts(el)
-  const body = /<p:txBody\b[\s\S]*<\/p:txBody>/.exec(xml)
+  // a box with an equation, beside PowerPoint's picture of it (./equations): the box is typed into
+  const choice = xml.split('</mc:Choice>')[0]!
+  const own = choice.includes('<a14:m') ? choice : xml
+  const body = /<p:txBody\b[\s\S]*<\/p:txBody>/.exec(own)
   if (!body || body[0].lastIndexOf('<p:txBody') > 0) return null
   if (/<a:(?:br|fld)\b|<mc:AlternateContent\b/.test(body[0])) return null
   const paras = [...body[0].matchAll(/<a:p\b[^>]*?(?:\/>|>[\s\S]*?<\/a:p>)/g)]
@@ -230,12 +229,15 @@ export function typedTextXml(xml: string, el: CanvasElement, was: CanvasElement)
   let done = 0
   const typed: { k: number; j: number; old: string; text: string }[] = []
   for (const [k, para] of paras.entries()) {
-    const runs = [...para[0].matchAll(/<a:r[\s>][\s\S]*?<\/a:r>/g)].map((r) => {
-      const t = /<a:t(?:\s[^>]*)?(?:\/>|>([^<]*)<\/a:t>)/.exec(r[0])
-      if (!t) return null
-      const at = body.index + para.index + r.index + t.index
-      return { text: unescapeXml(t[1] ?? ''), at, end: at + t[0].length }
-    })
+    const runs = [...para[0].matchAll(/<a14:m\b[\s\S]*?<\/a14:m>|<a:r[\s>][\s\S]*?<\/a:r>/g)].map(
+      (r) => {
+        if (r[0].startsWith('<a14:m')) return { text: ommlToText(r[0]), at: -1, end: -1 }
+        const t = /<a:t(?:\s[^>]*)?(?:\/>|>([^<]*)<\/a:t>)/.exec(r[0])
+        if (!t) return null
+        const at = body.index + para.index + r.index + t.index
+        return { text: unescapeXml(t[1] ?? ''), at, end: at + t[0].length }
+      },
+    )
     // the import joins runs that look alike: the shape's runs must still spell the text
     if (runs.some((r) => !r) || runs.map((r) => r!.text).join('') !== before[k]!.join(''))
       return null
@@ -261,6 +263,7 @@ export function typedTextXml(xml: string, el: CanvasElement, was: CanvasElement)
     })
     if (j < 0) return null
     const run = runs[j]!
+    if (run.at < 0) return null
     const text = run.text.slice(0, lo - a) + now.slice(p, now.length - s) + run.text.slice(hi - a)
     out += xml.slice(done, run.at) + `<a:t>${escapeXmlText(text)}</a:t>`
     done = run.end
@@ -443,6 +446,7 @@ export async function patchGroup(
   spids: Record<string, number[]>,
   load: LoadImage,
   notice: ExportNotice[],
+  books: ChartBooks,
   /** a group nested in a kept group: its XML in its parent group, and how much slide one
    * unit of the parent's child space is */
   nested?: { group: () => PptxGroup; sx: number; sy: number },
@@ -523,7 +527,7 @@ export async function patchGroup(
     const removed = gone.map((s) => s.xml).join('')
     if (!removed) return
     if (xml)
-      for (const kind of lostWith(opened, slide().path, removed))
+      for (const kind of lostWith(removed))
         notice.push({ page: index, kind, element: el.name ?? el.id })
     cleanupSupersededSlideResources(opened, slide(), removed, patchSlideXml(slide()))
     const ids = cNvPrIdsInXml(removed)
@@ -545,9 +549,9 @@ export async function patchGroup(
     }
     const failures = notice.length
     const pages = doc.pages.map((p) => p.id)
-    const written = await writeElements(opened, index, [c], load, notice, pages)
+    const written = await writeElements(opened, index, [c], load, notice, pages, undefined, books)
     // a picture that does not load leaves nothing written
-    if (notice.length > failures) {
+    if (notWritten(notice, failures)) {
       for (const x of written) deleteElement(opened, slide(), findBySpid(opened, index, x.spid)!.id)
       return null
     }
@@ -660,6 +664,7 @@ export async function patchGroup(
         spids,
         load,
         notice,
+        books,
         {
           group: inner(nvId),
           sx,

@@ -99,7 +99,7 @@
   "faq": [
     {
       "q": "Czy tagi są zachowywane?",
-      "a": "Nie po edycji. Plik Ogg Opus zapisywany przez aplikację Audio podaje w tagach tylko koder, GladOffice. Plik zapisany bez zmian pozostaje nienaruszony."
+      "a": "Tak. Plik Ogg Opus zapisywany przez aplikację Audio przejmuje znaczniki otwartego pliku Ogg, także po edycji. Plik zapisany bez zmian pozostaje nienaruszony."
     }
   ]
 }

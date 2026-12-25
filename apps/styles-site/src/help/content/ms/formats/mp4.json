@@ -55,7 +55,7 @@
       "h2": "MP4 dalam GladOffice",
       "paragraphs": [
         "[Aplikasi Video](apps/video) memainkan MP4 dengan pemain pelayar anda sendiri, jadi ia memainkan kodek yang dapat dinyahkod oleh pelayar.",
-        "Penyimpanan sebagai MP4 memerlukan pengekod H.264 dalam pelayar. Jika tiada, MP4 tidak disenaraikan dalam Fail › Simpan Sebagai. Audio disimpan sebagai AAC, atau Opus jika pelayar tidak mengekod AAC. Indeks fail MP4 yang ditulis melalui WebCodecs pelayar berada di permulaan fail."
+        "Penyimpanan sebagai MP4 memerlukan pengekod H.264 dalam pelayar. Jika tiada, MP4 tidak disenaraikan dalam Fail › Simpan Sebagai. Audionya AAC; pelayar tanpa pengekod AAC menggunakan yang ada dalam GladOffice. Indeks fail MP4 yang ditulis melalui WebCodecs pelayar berada di permulaan fail."
       ]
     }
   ],

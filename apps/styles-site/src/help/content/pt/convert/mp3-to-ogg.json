@@ -43,7 +43,7 @@
       "text": "Um MP3 mono vira Ogg Opus estéreo."
     },
     {
-      "text": "A etiqueta ID3 não é copiada; as etiquetas Ogg identificam apenas o codificador, GladOffice."
+      "text": "O título, o artista e o álbum passam da etiqueta ID3 para as etiquetas Ogg; a capa não."
     }
   ],
   "sections": [

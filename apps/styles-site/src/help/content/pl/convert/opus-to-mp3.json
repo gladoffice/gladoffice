@@ -44,7 +44,7 @@
       "text": "Wiadomości głosowe są często kodowane z niską przepływnością, więc MP3 jest zwykle kilka razy większy od pliku `.opus`, nawet przy 96 kbit/s."
     },
     {
-      "text": "Tagi w nagłówku `OpusTags` nie są kopiowane."
+      "text": "Tytuł, wykonawca i album z nagłówka `OpusTags` są kopiowane; okładka nie."
     }
   ],
   "sections": [

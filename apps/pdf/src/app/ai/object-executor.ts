@@ -125,6 +125,8 @@ async function listObjects(indices: number[], context: PdfOpContext): Promise<st
 }
 
 /** Select `refs` in the session as the user would; a missing object is refused. */
+const pagesOf = (refs: readonly ObjectRef[]) => [...new Set(refs.map((ref) => ref.page - 1))];
+
 function select(session: EditSession, refs: ObjectRef[], pageCount: number) {
   const runIds: string[] = [];
   const imageIds: string[] = [];
@@ -216,7 +218,7 @@ export const PDF_OBJECT_OPS: readonly PdfOpDefinition[] = [
     async execute(input, context) {
       const refs = input.objects as ObjectRef[];
       return edited(
-        await editContent('editText', context, (session) => {
+        await editContent(pagesOf(refs), context, (session) => {
           select(session, refs, context.pageCount);
           selectionActions(session.store).deleteSelection();
           changed(session, 'Nothing was deleted.');
@@ -255,7 +257,7 @@ export const PDF_OBJECT_OPS: readonly PdfOpDefinition[] = [
         throw new PdfAgentFailure('invalid', 'Give either dx/dy or rect, not both.');
       const rect = input.rect ? validRect(input.rect as Rect) : null;
       return edited(
-        await editContent(ref.kind === 'text' ? 'editText' : 'editImage', context, (session) => {
+        await editContent(pagesOf([ref]), context, (session) => {
           const [object] = select(session, [ref], context.pageCount);
           const index = ref.page - 1;
           const dx = (input.dx as number | undefined) ?? 0;
@@ -310,9 +312,10 @@ export const PDF_OBJECT_OPS: readonly PdfOpDefinition[] = [
       const chosen = ['zOrder', 'align', 'distribute'].filter((key) => input[key] !== undefined);
       if (chosen.length !== 1)
         throw new PdfAgentFailure('invalid', 'Give exactly one of zOrder, align or distribute.');
+      const refs = input.objects as ObjectRef[];
       return edited(
-        await editContent('editText', context, (session) => {
-          select(session, input.objects as ObjectRef[], context.pageCount);
+        await editContent(pagesOf(refs), context, (session) => {
+          select(session, refs, context.pageCount);
           const toolbar = toolbarController(session.store);
           if (input.zOrder) toolbar.onChangeZOrder(Z_ORDER[input.zOrder as string]!);
           if (input.align) toolbar.onAlign(ALIGN[input.align as keyof typeof ALIGN]);
@@ -353,7 +356,7 @@ export const PDF_OBJECT_OPS: readonly PdfOpDefinition[] = [
       if (Object.keys(input).length < 2)
         throw new PdfAgentFailure('invalid', 'Give at least one style to change.');
       let note = '';
-      const applied = await editContent('editText', context, async (session) => {
+      const applied = await editContent(pagesOf(refs), context, async (session) => {
         const runs = select(session, refs, context.pageCount) as TextRun[];
         const family = input.fontFamily as string | undefined;
         if (family) {

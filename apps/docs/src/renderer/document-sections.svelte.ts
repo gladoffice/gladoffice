@@ -36,6 +36,7 @@ import { insertInlineField } from './inline-field-actions'
 import type { Mark as PmMark } from '@tiptap/pm/model'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import type { DocumentState } from './document-state.svelte'
+import { fieldMarks } from '@gladoffice/docs-core/editor/field-codes'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentFile } from './document-file.svelte'
@@ -191,6 +192,7 @@ export function createDocumentSections(
         setPendingNumbering,
         numIdFloorRef,
         setStatus,
+        withStoreUndo: late.withStoreUndo,
         linkStyle: (styleId, numId, ilvl) =>
           setStyleUpserts((prev) => ({
             ...prev,
@@ -207,12 +209,13 @@ export function createDocumentSections(
   const createCustomListDef = $derived.by(() => {
     void []
     return (levels: CustomNumberingLevel[]) =>
-      createCustomListDefImpl(numberingCtxRef.current, levels)
+      late.withNextEdit(() => createCustomListDefImpl(numberingCtxRef.current, levels))
   })
 
   const allocateListNumId = $derived.by(() => {
     void []
-    return (kind: 'bullet' | 'ordered') => allocateListNumIdImpl(numberingCtxRef.current, kind)
+    return (kind: 'bullet' | 'ordered') =>
+      late.withNextEdit(() => allocateListNumIdImpl(numberingCtxRef.current, kind))
   })
 
   const restartNumbering = $derived.by(() => {
@@ -290,7 +293,7 @@ export function createDocumentSections(
 
   const applyDefinedList = $derived.by(() => {
     void [editor]
-    return (levels: CustomNumberingLevel[], kind: 'bullets' | 'numbers' | 'multi') => {
+    const apply = (levels: CustomNumberingLevel[], kind: 'bullets' | 'numbers' | 'multi') => {
       if (!editor) return
       const numId = createCustomListDefImpl(numberingCtxRef.current, levels)
       if (!numId) return
@@ -310,6 +313,7 @@ export function createDocumentSections(
         .run()
       setListDialog(null)
     }
+    return (...defined: Parameters<typeof apply>) => late.withStoreUndo(() => apply(...defined))
   })
 
   const changeListLevel = $derived.by(() => {
@@ -389,12 +393,12 @@ export function createDocumentSections(
       const { state, view } = editor
       const jobs: Array<{ from: number; to: number; text: string; marks: readonly PmMark[] }> = []
       state.doc.descendants((node, pos) => {
-        if (!node.isText) return
-        const mark = node.marks.find((m) => m.type.name === 'instrField')
+        const marks = fieldMarks(node)
+        const mark = marks.find((m) => m.type.name === 'instrField')
         if (!mark) return
         const next = fieldValue(String(mark.attrs.instr))
         if (next && next !== node.text) {
-          jobs.push({ from: pos, to: pos + node.nodeSize, text: next, marks: node.marks })
+          jobs.push({ from: pos, to: pos + node.nodeSize, text: next, marks })
         }
       })
       if (jobs.length === 0) {

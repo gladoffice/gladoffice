@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Ausgeblendete Blätter und Diagrammblätter entfallen, ebenso Bilder und Diagramme."
+      "text": "Ausgeblendete Blätter, ausgeblendete Zeilen und Spalten, durch einen Filter ausgeblendete Zeilen und Diagrammblätter entfallen, ebenso Bilder und Diagramme."
     },
     {
       "text": "Die Tabelle ist statisch: Formeln, Sortierung und Filter funktionieren auf der Seite nicht."

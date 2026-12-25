@@ -7,13 +7,10 @@
   import { editor } from '../../store/editorStore.svelte'
   import type { ChartData, ChartElement } from '../../types'
   import { t } from '../../i18n'
-  import {
-    comboLayout,
-    fillChartData,
-    isPie,
-    parseChartNumber,
-    resizeChartData,
-  } from '../../chart/data'
+  import { readTypedNumber, typedNumberText } from '@gladoffice/platform/typed-number'
+  import { comboLayout, isPie, resizeChartData } from '../../chart/data'
+  import { categoryText, fillChartData, readCategory } from '../../chart/data-text'
+  import { chartHolds } from './chart-room'
   import { mayHoldTable } from '../../slides/paste-route'
   import { toast } from '../overlays.svelte'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
@@ -40,8 +37,24 @@
   })
   const pie = $derived(isPie(draft.type))
 
-  const parse = parseChartNumber
-  const resize = (rows: number, cols: number) => resizeChartData(draft, rows, cols)
+  const shown = (value: number | null | undefined) => (value == null ? '' : typedNumberText(value))
+  const sayUnread = (count: number) =>
+    toast(t('Cells left empty, as they hold no number: {count}', { count }))
+  const typeValue = (s: ChartData['series'][number], i: number, field: HTMLInputElement) => {
+    const value = readTypedNumber(field.value)
+    if (value === null && field.value.trim()) sayUnread(1)
+    s.values[i] = value
+    field.value = shown(value)
+  }
+  const typeCategory = (i: number, field: HTMLInputElement) => {
+    const category = readCategory(draft, field.value)
+    if (category === null) sayUnread(1)
+    draft.categories[i] = category ?? ''
+    field.value = categoryText(draft, draft.categories[i])
+  }
+  const resize = (rows: number, cols: number) => {
+    if (chartHolds(draft, rows, cols)) resizeChartData(draft, rows, cols)
+  }
   const removeRow = (i: number) => {
     draft.categories.splice(i, 1)
     for (const s of draft.series) {
@@ -54,7 +67,11 @@
   const fillFrom = async (html: string, text: string) => {
     const { tableFromClipboard } = await import('../../slides/paste-table')
     const grid = tableFromClipboard(html, text)?.map((row) => row.map((c) => c.text))
-    if (!grid || !fillChartData(draft, grid)) toast(t('No table on the clipboard'))
+    const cols = Math.max(0, ...(grid ?? []).map((row) => row.length - 1))
+    if (grid && !chartHolds(draft, grid.length - 1, cols)) return
+    const unread = grid ? fillChartData(draft, grid) : null
+    if (unread === null) toast(t('No table on the clipboard'))
+    else if (unread) sayUnread(unread)
   }
   const pasteData = async () => {
     let html = ''
@@ -198,7 +215,8 @@
                 <input
                   class="category"
                   aria-label={t('Categories')}
-                  bind:value={draft.categories[i]}
+                  value={categoryText(draft, draft.categories[i]!)}
+                  onchange={(e) => typeCategory(i, e.currentTarget)}
                 />
                 {#if pie && draft.series[0]}
                   {@const first = draft.series[0]}
@@ -222,8 +240,8 @@
                     inputmode="decimal"
                     aria-label="{s.name} · {draft.categories[i]}"
                     data-value="{i}:{j}"
-                    value={s.values[i] ?? ''}
-                    onchange={(e) => (s.values[i] = parse(e.currentTarget.value))}
+                    value={shown(s.values[i])}
+                    onchange={(e) => typeValue(s, i, e.currentTarget)}
                   />
                   {#if pointColors && !pie}
                     <ColorPickerPopover

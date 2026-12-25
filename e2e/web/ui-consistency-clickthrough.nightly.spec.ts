@@ -167,7 +167,7 @@ test.describe('ui consistency: click-through findings', () => {
     test.setTimeout(90_000)
     let scanned = Buffer.alloc(0)
     const blank = await createBlankDocument(1, { width: 360, height: 160 })
-    await inspectPdf(blank, (doc) => {
+    await inspectPdf(blank, async (doc) => {
       const text = createTextObject(
         doc,
         'A scanned page.',
@@ -176,7 +176,7 @@ test.describe('ui consistency: click-through findings', () => {
       )
       insertObject(doc, 0, text)
       generateContent(doc, 0)
-      rasterizePage(doc, 0, 100)
+      await rasterizePage(doc, 0, 100)
       scanned = Buffer.from(doc.save())
     })
     await page.setViewportSize({ width: 390, height: 844 })

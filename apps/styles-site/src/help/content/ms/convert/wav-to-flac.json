@@ -40,7 +40,7 @@
       "text": "WAV 8 bit ditulis sebagai FLAC 16 bit."
     },
     {
-      "text": "FLAC tiada tag atau kulit album; satu-satunya blok metadata ialah `STREAMINFO` dengan jumlah MD5 bunyi."
+      "text": "Tajuk, artis dan album dalam cebisan `LIST` WAV menjadi tag FLAC."
     }
   ],
   "sections": [

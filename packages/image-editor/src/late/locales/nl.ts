@@ -277,6 +277,8 @@ export default {
   lossArtboardsMoved:
     'Als je de afbeelding bijsnijdt, draait, spiegelt of het formaat ervan wijzigt, worden de tekengebieden verwijderd.',
   lossGuides: 'hulplijnen',
+  lossGuidesMoved:
+    'Als je de afbeelding bijsnijdt, draait, spiegelt of het formaat ervan wijzigt, worden de hulplijnen verwijderd.',
   lossChannels: 'alfakanalen',
   lossPaths: 'opgeslagen paden',
   lossComps: 'laagcomposities',
@@ -284,6 +286,8 @@ export default {
   lossMotion: 'de video van de bewegende foto',
   lossUndrawn:
     'De afbeelding wordt zonder dit weergegeven, maar bij opslaan als PSD blijft het behouden: {items}.',
+  lossTextSettings:
+    'Deze tekst is de Photoshop-instellingen kwijtgeraakt die deze editor niet heeft, zoals letterafstand, regelafstand en uitlijning. Met Ongedaan maken krijg je ze terug.',
   lossHdr:
     'Bij het opslaan wordt de HDR-gainmap weggelaten, waardoor de foto op een HDR-scherm minder helder lijkt.',
   restoredFlat: 'Hersteld uit een herstelkopie. Deze aanpassingslagen zijn nu pixels: {layers}',

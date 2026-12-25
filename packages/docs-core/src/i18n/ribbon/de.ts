@@ -377,6 +377,7 @@ export const de = {
   ribbonCategoryN: 'Kategorie {n}',
   ribbonSeriesN: 'Reihe {n}',
   ribbonChartAddCategory: '+ Kategorie',
+  ribbonChartNotNumbers: 'Werte, die keine Zahlen sind: {count}',
   ribbonChartAddSeries: '+ Reihe',
   ribbonLinkInsertTitle: 'Link einfügen',
   ribbonLinkEditTitle: 'Hyperlink bearbeiten',
@@ -624,6 +625,8 @@ export const de = {
     'Keine Überschriften (Überschrift 1-6) im Dokument, Inhaltsverzeichnis kann nicht erstellt werden.',
   ribbonTocNotFound:
     'Kein aktualisierbares Inhaltsverzeichnisfeld gefunden; fügen Sie zuerst über die Schaltfläche „Inhaltsverzeichnis“ eines ein.',
+  ribbonTocFieldUnread:
+    'Das Verzeichnis wurde nicht aktualisiert: Die in seinem Feld genannte Textmarke oder die Ebenen konnten nicht gelesen werden.',
   ribbonTocFieldLabel: 'Inhaltsverzeichnisfeld',
   ribbonIndexFieldLabel: 'Indexfeld',
   ribbonFootnote: 'Fußnote einfügen',

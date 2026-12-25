@@ -545,22 +545,18 @@ describe("a sound file's own tags", () => {
     expect(readFlac(out).channels[0]).toHaveLength(400)
   })
 
-  it('a trim saved into a FLAC keeps its cue sheet and application blocks as they were, and the file decodes', () => {
+  it('a trim saved into a FLAC leaves out and names its cue sheet, whose places it moved, and keeps its application blocks', () => {
     const app = cat(enc('abcd'), Uint8Array.of(1, 2, 3))
     const cue = cueSheet(200, 400)
     const source = flacWith([2, app], [5, cue])
     const trimmed = encodeFlacFile([tone[0]!.subarray(100, 300)], 8000, 16)
-    const out = writeSoundInfo(trimmed, {}, { toSource: true, source }).bytes
+    const { bytes: out, dropped } = writeSoundInfo(trimmed, {}, { toSource: true, source })
+    expect(dropped).toEqual(['CUESHEET'])
     const blocks = flacBlocksOf(out)
-    expect(blocks.filter(([type]) => type === 2 || type === 5)).toEqual([
-      [2, app],
-      [5, cue],
-    ])
+    expect(blocks.filter(([type]) => type === 2 || type === 5)).toEqual([[2, app]])
     const decoded = readFlac(out)
     expect(decoded.channels[0]).toHaveLength(200)
     expect(decoded.channels[0]![0]).toBeCloseTo(tone[0]![100]!, 3)
-    // stale, as docs/format/gladaudio.md says: its lead-out names the untrimmed length
-    expect(flacCueSheet(out)).toEqual({ leadIn: 0, tracks: cueTracks(200, 400) })
   })
 
   it('an Info edit of a FLAC with cover art keeps its picture blocks byte for byte', () => {
@@ -1082,25 +1078,51 @@ describe("a sound file's own tags", () => {
     ).toEqual(['ARTIST=Ono'])
   })
 
-  it('ID3v2.3 chapters, whose own frames have v2.3 sizes, are named as lost, once; ID3v2.4 ones are carried', () => {
+  it('the chapters of an ID3v2.3 and an ID3v2.4 tag read the same, sizes over 127 bytes too, and a damaged one is named', () => {
     // a chapter title over 127 bytes: its size reads as another in an ID3v2.4 tag
-    const title = latin1Text('A long chapter title. '.repeat(14))
-    const chapter = (size: Uint8Array) =>
-      cat(enc('ch1\0'), new Uint8Array(16), enc('TIT2'), size, Uint8Array.of(0, 0), title)
+    const text = 'A long chapter title. '.repeat(14).trim()
+    const title = latin1Text(text)
+    const chapter = (size: Uint8Array, at: number) =>
+      cat(
+        enc('ch1\0'),
+        be32(at),
+        be32(at + 500),
+        new Uint8Array(8),
+        enc('TIT2'),
+        size,
+        Uint8Array.of(0, 0),
+        title,
+      )
+    const toc = cat(enc('toc\0'), Uint8Array.of(3, 2), enc('ch1\0ch2\0'))
     const old = cat(
       id3v23([
-        ['CTOC', cat(enc('toc\0'), Uint8Array.of(3, 2), enc('ch1\0ch2\0'))],
-        ['CHAP', chapter(be32(title.length))],
-        ['CHAP', chapter(be32(title.length))],
+        ['CTOC', toc],
+        ['CHAP', chapter(be32(title.length), 0)],
+        ['CHAP', chapter(be32(title.length), 500)],
       ]),
       frames,
     )
-    expect(readSoundTags(old)).toMatchObject({ kept: { ids: [] }, lost: ['CTOC', 'CHAP'] })
-    expect(plan(old, { soundEdited: true, infoChanged: false }).route).toBe('refuse')
-    const body = chapter(syncsafe(title.length))
-    const frame = cat(enc('CHAP'), syncsafe(body.length), Uint8Array.of(0, 0), body)
-    const now = cat(enc('ID3'), Uint8Array.of(4, 0, 0), syncsafe(frame.length), frame, frames)
-    expect(readSoundTags(now)).toMatchObject({ kept: { ids: ['CHAP'] }, lost: [] })
+    const read = {
+      chapters: [
+        { at: 0, end: 0.5, text },
+        { at: 0.5, end: 1, text },
+      ],
+      kept: { ids: [] },
+      lost: [],
+    }
+    expect(readSoundTags(old)).toMatchObject(read)
+    expect(plan(old, { soundEdited: true, infoChanged: false }).route).toBe('encode')
+    const v24 = (...bodies: Uint8Array[]) => {
+      const all = cat(
+        ...bodies.map((b) => cat(enc('CHAP'), syncsafe(b.length), Uint8Array.of(0, 0), b)),
+      )
+      return cat(enc('ID3'), Uint8Array.of(4, 0, 0), syncsafe(all.length), all, frames)
+    }
+    const sizes = [syncsafe(title.length), be32(title.length)]
+    for (const size of sizes)
+      expect(readSoundTags(v24(chapter(size, 0), chapter(size, 500)))).toMatchObject(read)
+    const cut = v24(chapter(sizes[0]!, 0).subarray(0, 60))
+    expect(readSoundTags(cut)).toMatchObject({ chapters: [], lost: ['CHAP'] })
   })
 
   it('tags that cannot be carried refuse an encode in place and are named in another file', () => {

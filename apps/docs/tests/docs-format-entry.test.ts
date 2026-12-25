@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it, vi } from 'vitest'
 import JSZip from 'jszip'
-import { buildBlankDocx, parseDocx, readDocxPartBase64, saveDocx } from '@gladoffice/docx-engine'
+import { buildBlankDocx, parseDocx, docxPartBase64, saveDocx } from '@gladoffice/docx-engine'
 
 // a pass-through spy: the tests count the archive reads validation makes
 vi.mock('@gladoffice/docx-engine', async (importOriginal) => {
   const engine = await importOriginal<typeof import('@gladoffice/docx-engine')>()
-  return { ...engine, readDocxPartBase64: vi.fn(engine.readDocxPartBase64) }
+  return { ...engine, docxPartBase64: vi.fn(engine.docxPartBase64) }
 })
 import {
   docsFormatForName,
@@ -154,7 +154,7 @@ it('Docs formats type a main part without an Override by the Default for its ext
   })
 })
 it('Docs formats read only the content types when the main part has its usual Override', async () => {
-  const read = vi.mocked(readDocxPartBase64)
+  const read = vi.mocked(docxPartBase64)
   const types = await blankTypes()
   read.mockClear()
   await validateDocsFamily(await pack(types), 'docx')

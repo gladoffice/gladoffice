@@ -40,7 +40,7 @@
       "text": "Vom MP3-Encoder entfernte Details kehren nicht zurück: WAV klingt genauso wie MP3."
     },
     {
-      "text": "ID3-Metadaten mit Titel, Interpret und Coverbild werden nicht ins WAV kopiert."
+      "text": "Titel, Interpret und Album aus dem ID3-Tag werden ins WAV kopiert; das Coverbild nicht."
     }
   ],
   "sections": [

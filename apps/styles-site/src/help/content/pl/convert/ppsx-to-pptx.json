@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Eksport tworzy nowy pakiet ze slajdów, więc kształty wzorca i układu stają się zwykłymi kształtami na każdym slajdzie."
+      "text": "Twoje zmiany są zapisywane na własnej zawartości pliku PPSX, więc jego wzorce i układy pozostają takie, jak były."
     },
     {
-      "text": "Kształt z tekstem staje się grupą kształtu i pola tekstowego."
+      "text": "Obiekty, których edytor nie potrafi jeszcze edytować, takie jak obiekty osadzone, trafiają do PPTX bez zmian."
     },
     {
       "text": "Wszystko, czego eksport nie może zapisać, jest zliczane w komunikacie, np. „Nie udało się wyeksportować 3 elementów do PowerPoint”."

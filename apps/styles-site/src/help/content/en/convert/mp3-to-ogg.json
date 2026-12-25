@@ -83,8 +83,8 @@
       ]
     },
     {
-      "text": "The ID3 tag is not copied; the Ogg tags name only the encoder, GladOffice.",
-      "src": ["packages/audio-core/src/encoders/ogg-mux.ts OpusTags vendor GladOffice"]
+      "text": "The title, artist and album go from the ID3 tag into the Ogg tags; the cover does not.",
+      "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
     }
   ],
   "sections": [

@@ -41,13 +41,13 @@
   ],
   "changes": [
     {
-      "text": "Data se čtou jako text, ne jako datum, takže zachovají přesný tvar ze souboru."
+      "text": "Když je v Nastavení › Oblast zvoleno Spojené státy, data se čtou jako text a zachovají přesný tvar ze souboru. S jinou Oblastí se data zapsaná jejím způsobem změní na data."
     },
     {
       "text": "Řádky za 1 048 576 a sloupce za 16 384 se neotevřou; aplikace to oznámí při otevření."
     },
     {
-      "text": "Číselné formáty jiných oblastí, například `1.234,5`, zůstanou textem."
+      "text": "Čísla zapsaná tak, jak je píše jiná Oblast, zůstanou textem, například `1.234,5`, když vaše je Spojené státy."
     }
   ],
   "sections": [

@@ -514,11 +514,20 @@ export function isPlainColor(v: unknown): v is string {
 }
 
 /**
- * A font family name from a file: letters, digits, spaces, dots and hyphens in any
- * script, nothing a stylesheet or markup could read as syntax.
+ * A font family name ("M+ 1p", "Rock & Roll", "Hoefler Text's"): any character a font names
+ * itself with, but none that ends a quoted name in a stylesheet or starts markup, and none a
+ * font list or a URL is told apart by. A style quotes it (`cssFamily`), markup escapes it.
  */
+export const FONT_FAMILY = /^[^\p{C}\p{Zl}\p{Zp}"\\,:;{}<>]{1,100}$/u
+
+/** The first family of a CSS `font-family` list, unquoted: the design's own family. */
+export function firstFamily(fontFamily: string): string {
+  const first = fontFamily.split(',')[0] ?? ''
+  return first.trim().replace(/^(['"])(.*)\1$/, '$2')
+}
+
 export function isFontFamilyName(v: unknown): v is string {
-  return typeof v === 'string' && /^[\p{L}\p{N}\p{M} _.-]{1,100}$/u.test(v)
+  return typeof v === 'string' && FONT_FAMILY.test(v)
 }
 
 /** a font weight from a file: an integer from 1 to 1000 */

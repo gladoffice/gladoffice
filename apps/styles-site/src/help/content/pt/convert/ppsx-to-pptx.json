@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Exportar grava um novo pacote a partir dos slides, então formas de mestres e layouts viram formas comuns em cada slide."
+      "text": "Suas edições são gravadas sobre o conteúdo do próprio PPSX, então os mestres e layouts continuam como estavam."
     },
     {
-      "text": "Uma forma com texto vira um grupo de forma e caixa de texto."
+      "text": "Objetos que o editor ainda não consegue editar, como objetos incorporados, vão sem alterações para o PPTX."
     },
     {
       "text": "Tudo que a exportação não consegue gravar é contado em um aviso, por exemplo, \"3 elementos não puderam ser exportados para PowerPoint\"."

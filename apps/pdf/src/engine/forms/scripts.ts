@@ -10,21 +10,20 @@
  */
 import type { PdfDocument } from '../pdfium/document';
 import { ANNOT } from '../pdfium/annots';
-import { readUtf16 } from '../pdfium/memory';
 import { get, readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/compact';
 import {
+  AACTION,
   FIELD,
+  fieldScript,
   readFields,
   setFieldValue,
   storedValue,
   type FieldType,
   type FormField,
 } from '../pdfium/forms';
+import { DECIMAL_COMMA } from './number-format';
 import type { FormScriptResult, ScriptFieldValue } from './sandbox';
 import type { FormScriptRunner } from './scriptRunner';
-
-/** PDFium's FPDF_ANNOT_AACTION_* event codes. */
-const AACTION = { KEYSTROKE: 12, FORMAT: 13, VALIDATE: 14, CALCULATE: 15 } as const;
 
 interface ScriptedField {
   /** Object number of the field dictionary. */
@@ -71,18 +70,8 @@ const TYPE_NAME: Record<number, ScriptFieldValue['type']> = {
   [FIELD.SIGNATURE]: 'signature',
 };
 
-/** AFNumber_Format(decimals, style, …): styles 2 and 3 write 1.234,56 and 1234,56. */
-const DECIMAL_COMMA = /AF(?:Number|Percent)_Format\s*\(\s*\d+\s*,\s*[23]\b/;
-
 /** Calculations may only write fields that hold free text. */
 const WRITABLE = new Set<number>([FIELD.TEXTFIELD, FIELD.COMBOBOX]);
-
-function fieldScript(doc: PdfDocument, annot: number, event: number): string {
-  const m = doc.m;
-  return readUtf16(m, (buf, len) =>
-    m.FPDFAnnot_GetFormAdditionalActionJavaScript(doc.form, annot, event, buf, len),
-  ).trim();
-}
 
 function toggleValue(field: FormField): string {
   return field.checked ? field.exportValue || 'Yes' : 'Off';

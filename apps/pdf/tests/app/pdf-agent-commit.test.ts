@@ -26,7 +26,7 @@ it('PDF commit acknowledgement sees exact adopted bytes, history and dirty state
   const onCommitted = vi.fn((commit) => {
     expect(documentStore.getState().doc).toBe(commit.document);
     expect(documentStore.getState().file!.bytes).toBe(commit.after);
-    expect(historyStore.getState().past).toEqual([{ label: 'rotate', bytes: before }]);
+    expect(historyStore.getState().past).toEqual([{ label: 'rotate: page 1', bytes: before }]);
     expect(documentStore.getState().dirty).toBe(true);
   });
   expect(await pageActions.rotate([0], 1, { onCommitted })).toBe(true);

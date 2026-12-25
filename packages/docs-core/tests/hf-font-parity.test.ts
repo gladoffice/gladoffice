@@ -25,6 +25,14 @@ it('set_header_footer leaves a line whose text stays as it was', () => {
   expect(paras).toEqual([name, { runs: [{ text: 'Tel 2', italic: true }] }])
 })
 
+it('set_header_footer keeps the pictures of a line whose text it changes', () => {
+  const picture = (name: string) => ({ text: '', image: { dataUrl: 'data:,', xml: name } })
+  const [logo, seal] = [picture('logo'), picture('seal')]
+  const line = { runs: [logo, { text: 'Acme ', bold: true }, seal, { text: 'Ltd' }] }
+  const { paras } = applyHfText({ text: '', paras: [line] }, 'Acme Inc')
+  expect(paras).toEqual([{ runs: [logo, { text: 'Acme Inc', bold: true }, seal] }])
+})
+
 it('set_header_footer has a page number only where its text has one', () => {
   const value = { text: '', pageNumber: true, paras: [{ runs: [{ text: `First ${PAGE_MARK}` }] }] }
   expect(applyHfText(value, 'First page').pageNumber).toBe(false)

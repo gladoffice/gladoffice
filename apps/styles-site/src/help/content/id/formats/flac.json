@@ -52,7 +52,7 @@
       "h2": "Yang ditulis GladOffice sebagai FLAC",
       "paragraphs": [
         "Aplikasi Audio memiliki encoder FLAC sendiri, dengan prediktor tetap dan LPC serta pengodean Rice. Encoder mempertahankan semua kanal, hingga delapan, dan laju sampel berkas, lalu menulis 16 atau 24 bit. Dekode berkas mengembalikan setiap sampel.",
-        "Simpan mempertahankan kedalaman bit berkas yang dibuka, 16 atau 24 bit, berdasarkan header berkas tersebut. Simpan Sebagai menampilkan **Audio FLAC, 16-bit** dan **Audio FLAC, 24-bit**, dengan kedalaman bit asli di urutan pertama. Satu-satunya blok metadata adalah `STREAMINFO` dengan checksum MD5. Tag dan gambar sampul tidak disertakan."
+        "Simpan mempertahankan kedalaman bit berkas yang dibuka, 16 atau 24 bit, berdasarkan header berkas tersebut. Simpan Sebagai menampilkan **Audio FLAC, 16-bit** dan **Audio FLAC, 24-bit**, dengan kedalaman bit asli di urutan pertama. Tag berkas yang dibuka ditulis sebagai blok `VORBIS_COMMENT`."
       ]
     }
   ],
@@ -98,7 +98,7 @@
     },
     {
       "q": "Apakah tag dan gambar sampul dipertahankan?",
-      "a": "Tidak setelah pengeditan. FLAC yang ditulis aplikasi Audio hanya memiliki blok `STREAMINFO`. Menyimpan tanpa perubahan menulis kembali berkas asli."
+      "a": "Ya, jika Anda menyimpan FLAC sebagai FLAC, juga setelah pengeditan. Disimpan sebagai WAV, MP3, atau Ogg Opus, judul, artis, dan album dipertahankan tetapi sampul tidak, dan sebagai M4A tidak satu pun; pemberitahuan menyebutkan apa yang tidak disertakan."
     }
   ],
   "related": ["formats/wav", "formats/mp3", "formats/ogg"]

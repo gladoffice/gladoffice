@@ -306,9 +306,12 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     expect(gif).toMatchObject({ name: 'Talk.gif', mimeType: 'image/gif' })
     expect(calls.video[1]).toMatchObject({ format: 'gif', resolution: 405, fps: 15 })
     // the Project file: the deck as a .glad
-    const glad = await handle.exportAs!('glad')
+    editor.addElements([{ ...createText({ text: 'Wide' }), columnGap: 2001 }])
+    const glad = (await handle.exportAs!('glad')) as OfficeFile & { notices?: string[] }
     expect(glad.name).toBe('Talk.glad')
     expect((await readGlad(glad.bytes)).pages).toHaveLength(3)
+    // what the file cannot hold is told, as the toast of a save tells it
+    expect(glad.notices).toEqual([expect.stringContaining('Left out or reset')])
     handle.dispose()
   })
 

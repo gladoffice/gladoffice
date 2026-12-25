@@ -197,3 +197,30 @@ export async function drawWords(
     page.pushOperators(...draw)
   }
 }
+
+/** `parts` as one PDF, with the first one's document properties (conversions.md, Which sheets). */
+export async function joinPdfs(parts: readonly Uint8Array[]): Promise<Uint8Array> {
+  if (parts.length === 1) return parts[0]!
+  const { PDFDocument, PDFName } = await import('pdf-lib')
+  const out = await PDFDocument.create({ updateMetadata: false })
+  for (const [index, bytes] of parts.entries()) {
+    const part = await PDFDocument.load(bytes, { updateMetadata: false })
+    for (const page of await out.copyPages(part, part.getPageIndices())) out.addPage(page)
+    if (index > 0) continue
+    const text = (value: string | undefined, set: (value: string) => void) =>
+      value !== undefined && set(value)
+    text(part.getTitle(), (v) => out.setTitle(v))
+    text(part.getAuthor(), (v) => out.setAuthor(v))
+    text(part.getSubject(), (v) => out.setSubject(v))
+    text(part.getKeywords(), (v) => out.setKeywords([v]))
+    text(part.getCreator(), (v) => out.setCreator(v))
+    text(part.getProducer(), (v) => out.setProducer(v))
+    const created = part.getCreationDate()
+    if (created) out.setCreationDate(created)
+    const modified = part.getModificationDate()
+    if (modified) out.setModificationDate(modified)
+    const lang = part.catalog.lookup(PDFName.of('Lang'))
+    if (lang) out.catalog.set(PDFName.of('Lang'), lang)
+  }
+  return out.save()
+}

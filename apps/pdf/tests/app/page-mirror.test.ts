@@ -131,6 +131,25 @@ it("a new document reopens the worker's copy and closing stops the worker", asyn
   expect(worker.created).toBe(1);
 });
 
+it('the next version of a file of 100 MB or more gets a new worker, which draws it', async () => {
+  const { documentStore, renderPageBitmap } = await load();
+  // blanks between the trailer and the line that says where the objects are
+  const small = Buffer.from(await makeFixture('text'));
+  const end = small.lastIndexOf('startxref');
+  const bytes = new Uint8Array(small.length + 100_000_000).fill(32);
+  bytes.set(small.subarray(0, end));
+  bytes.set(small.subarray(end), end + 100_000_000);
+  await documentStore.getState().openBytes({ name: 'l.pdf', bytes: await makeFixture('text') });
+  await startWorker();
+  await documentStore.getState().replaceBytes(await makeFixture('text'));
+  expect(worker.created).toBe(1);
+  await documentStore.getState().replaceBytes(bytes);
+  expect(worker).toMatchObject({ created: 2, terminated: 1 });
+  await renderPageBitmap(documentStore.getState().doc!, 0, 0.25);
+  expect(sent('render', 0)).toBe(1);
+  documentStore.getState().close();
+});
+
 it("PDF OCR renders in the worker's copy of the open document", async () => {
   const { documentStore, openDocumentWorker } = await load();
   const { workerOcrRenderer } = await import('@/engine/ocr/rasterClient');

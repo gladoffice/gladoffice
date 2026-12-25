@@ -54,7 +54,7 @@ describe('.glad packages of templates', () => {
       const opened = parseGladOfficeFile(serializeDoc(doc))
       // and a file GladOffice wrote has nothing the reader resets (gladoffice design check)
       const notes = newNotes()
-      expect(await readGlad(await writeGlad(opened), notes)).toEqual(opened)
+      expect(await readGlad(await writeGlad(opened, undefined, notes), notes)).toEqual(opened)
       expect(notes.resets).toEqual([])
     },
   )

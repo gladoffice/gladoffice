@@ -1,8 +1,8 @@
 {
   "title": "MP3 kostenlos in M4A mit AAC umwandeln | GladOffice",
-  "description": "Wandeln Sie MP3 lokal in M4A mit AAC und 192 kbit/s um, in Browsern mit AAC-Encoder. Kostenlos, ohne Upload. Browserunterstützung und Änderungen.",
+  "description": "Wandeln Sie MP3 lokal in M4A mit AAC und 192 kbit/s um, in jedem aktuellen Browser. Kostenlos, ohne Upload. Was erhalten bleibt und was sich ändert.",
   "h1": "MP3 in M4A umwandeln",
-  "lead": "Erstellen Sie eine M4A-Kopie von MP3 für Apple-Geräte oder Programme, die AAC verlangen. Ihr Browser übernimmt die AAC-Codierung.",
+  "lead": "Erstellen Sie eine M4A-Kopie von MP3 für Apple-Geräte oder Programme, die AAC verlangen. Die AAC-Codierung läuft in Ihrem Browser.",
   "app": "audio",
   "why": {
     "h2": "Warum MP3 in M4A umwandeln",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Als M4A speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **M4A-Audio, AAC (.m4a)** und speichern Sie. Fehlt M4A, kann Ihr Browser kein AAC codieren."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **M4A-Audio, AAC (.m4a)** und speichern Sie."
     }
   ],
   "kept": [
@@ -44,8 +44,8 @@
     {
       "h2": "Welche Browser M4A speichern",
       "paragraphs": [
-        "Der WebCodecs-Audioencoder des Browsers codiert AAC; die Audio-App schreibt den M4A-Container selbst. Firefox hat keinen AAC-Encoder und bietet M4A nicht an. In anderen Browsern hängt es von den Systemencodern ab. Die App prüft vor der Auflistung, ob das Format funktioniert.",
-        "Fehlt M4A, speichern Sie MP3 oder FLAC oder öffnen Sie die Datei in einem anderen Browser."
+        "Alle aktuellen. Die Audio-App verwendet für AAC den WebCodecs-Audioencoder Ihres Browsers oder, in Browsern ohne einen solchen wie Firefox, den Encoder, der mit GladOffice geliefert wird, und schreibt den M4A-Container selbst.",
+        "Dieser Encoder wird beim ersten Bedarf von GladOffices eigener Website heruntergeladen; Ihr Ton bleibt auf Ihrem Gerät."
       ]
     }
   ],

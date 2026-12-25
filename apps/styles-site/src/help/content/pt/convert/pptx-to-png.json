@@ -19,7 +19,7 @@
     },
     {
       "title": "Exporte",
-      "text": "Pressione **Exportar**. Um slide gera um `.png`; todos geram um ZIP de imagens `.png`."
+      "text": "Pressione **Exportar**. Um slide gera um `.png`; todos geram um ZIP de imagens `.png`, sem os ocultos, a menos que você marque **Incluir slides ocultos**."
     }
   ],
   "kept": [

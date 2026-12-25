@@ -2,7 +2,8 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { Selection, TextSelection } from '@tiptap/pm/state'
-import { blockRangePositions } from './protocol'
+import { blockAt } from './block-numbers'
+import { blockRangePositions } from './doc-utils'
 
 /**
  * In-answer citations: the model links passages as [label](docnav://block/N);
@@ -17,12 +18,13 @@ export function parseDocNavHref(href: string): number | null {
   return m ? Number(m[1]) : null
 }
 
-/** select block `index` (clamped) and scroll it into view */
-export function navigateToBlock(editor: Editor, index: number): void {
+/** select the block with this number and scroll it into view; one that is gone leaves the view */
+export function navigateToBlock(editor: Editor, number: number): void {
   const doc = editor.state.doc
-  const clamped = Math.min(Math.max(index, 0), doc.childCount - 1)
-  const node = doc.child(clamped)
-  const { from, to } = blockRangePositions(editor, clamped, clamped)
+  const index = blockAt(doc, number)
+  const node = doc.maybeChild(index)
+  if (!node) return
+  const { from, to } = blockRangePositions(editor, index, index)
   // atoms (images/charts/fields) and tables are not valid TextSelection
   // endpoints — TextSelection.create throws there; settle near them instead
   const selection = node.isTextblock

@@ -16,10 +16,14 @@ import {
   type TextElement,
 } from '@gladoffice/artboard/model'
 import {
+  addChart,
+  addElement,
   addMedia,
+  createBlankPptx,
   elementSpid,
   getSlideAnimations,
   groupChildSlices,
+  groupElements,
   openPptx,
   savePptx,
 } from '@gladoffice/pptx-engine'
@@ -223,6 +227,30 @@ describe('a changed group saved onto the original pptx', () => {
       'text',
       'shape',
     ])
+  })
+
+  it('a chart changed in a group keeps its workbook', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    const offset = { x: 914400, y: 914400, cx: 4572000, cy: 2743200 }
+    const series = [{ name: 'North', values: [1, 2] }]
+    addChart(opened, 0, { kind: 'bar', categories: ['A', 'B'], series, offset })
+    addElement(opened.deck.slides[0]!, { kind: 'rect', offset })
+    const shapes = opened.deck.slides[0]!.elements.map((e) => e.id)
+    expect(groupElements(opened, 0, shapes)).not.toBeNull()
+    const original = await savePptx(opened)
+    const { doc, base, group } = await open(original)
+    const chart = group.children.find((el) => el.type === 'chart')!
+    chart.chart.title = 'Another title'
+    const book = (bytes: Uint8Array) =>
+      media(bytes).flatMap(([name, part]) => (/embeddings\/.*\.xlsx$/.test(name!) ? [part] : []))
+    const titled = await savePptxOnto(structuredClone(doc), base)
+    expect(titled.notice).toEqual([])
+    expect(book(titled.bytes)).toEqual(book(original))
+    chart.chart.series[0]!.values[0] = 4321
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    expect(book(saved.bytes)).toHaveLength(book(original).length)
+    expect(book(saved.bytes)).not.toEqual(book(original))
   })
 
   it('a group that was shown and scaled keeps its objects, nested ones too', async () => {

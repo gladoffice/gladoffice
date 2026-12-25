@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
+import { randomBytes } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis, saveDownload } from './helpers'
-import { inspectPdf, openPdf, saveAndReopenPdf } from './pdf-helpers'
+import { inspectPdf, openPdf, samplePdf, saveAndReopenPdf } from './pdf-helpers'
+import { addAttachment } from '../../apps/pdf/src/engine/pdfium/attachments'
 import { extractDocumentText } from '../../apps/pdf/src/engine/pdfium/text'
 
 test('PDF paper dialog saves searchable vector pages at the selected landscape size', async ({
@@ -86,6 +89,52 @@ for (const mode of ['nup', 'grid'] as const) {
     expect(text[1]).toContain('Sample page 2')
   })
 }
+
+test('PDF operations on a large document run in the PDFium worker', async ({ page }, info) => {
+  await fallbackFileApis(page)
+  await page.addInitScript(() => {
+    const runs: string[] = []
+    Object.assign(window, { pdfRuns: runs })
+    const post = Worker.prototype.postMessage
+    Worker.prototype.postMessage = function (message, transfer) {
+      if (message?.request?.type === 'run')
+        this.addEventListener('message', ({ data }) => {
+          if (data.id === message.id) runs.push(`${message.request.name}: ${data.error ?? 'done'}`)
+        })
+      post.call(this, message, transfer as StructuredSerializeOptions)
+    }
+  })
+  const large = info.outputPath('large.pdf')
+  await inspectPdf(readFileSync(samplePdf), (doc) => {
+    addAttachment(doc, 'noise.bin', new Uint8Array(randomBytes(600_000)))
+    writeFileSync(large, doc.save())
+  })
+  await page.goto('/')
+  const frame = await openPdf(page, large)
+  const runs = () =>
+    frame
+      .getByTestId('tab-pages')
+      .evaluate(() => (window as Window & { pdfRuns?: string[] }).pdfRuns)
+  await frame.getByTestId('tab-pages').click()
+  await frame.getByTestId('layout-reverse').click()
+  await expect.poll(runs).toEqual(['reorder: done'])
+  await expect(frame.getByTestId('busy')).toHaveCount(0)
+  await frame.getByTestId('layout-page-size').click()
+  const dialog = frame.getByTestId('page-tools-dialog')
+  await dialog.getByTestId('page-tools-submit').click()
+  await expect(dialog).toHaveCount(0)
+  await expect(frame.getByTestId('busy')).toHaveCount(0)
+  await frame.getByTestId('layout-nup').click()
+  await dialog.getByTestId('page-tools-submit').click()
+  await expect(page.locator('.tab')).toHaveCount(2)
+  const result = await editor(page, 'pdf')
+  await expect(result.getByTestId('page-count')).toContainText('1')
+  const saved = await saveDownload(page, info, 'large-nup.pdf')
+  const text = await inspectPdf(saved.bytes, extractDocumentText)
+  expect(text[0]).toContain('Sample page 1')
+  expect(text[0]).toContain('Sample page 2')
+  expect(await runs()).toEqual(['reorder: done', 'pageSize: done', 'nup: done'])
+})
 
 test('PDF page tool dialogs keep every field and action reachable on narrow RTL layouts', async ({
   page,

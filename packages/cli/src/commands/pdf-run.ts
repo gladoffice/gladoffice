@@ -264,7 +264,8 @@ async function apply(
       } catch (err) {
         throw pdfLoadCliError(engineLoadError(err), password)
       }
-      if (!r.ok && pictures.missing) throw pictures.missing
+      // a redaction does without the browser, so another op's failure is its own
+      if (!r.ok && r.failure.error === pictures.missing?.message) throw pictures.missing
       if (!r.ok && ocrMissing) {
         ocrAdvice = ocrMissing.suggestion
         ocrMissing = undefined
@@ -408,7 +409,7 @@ function pdfPictures(ctx: CommandContext) {
         ...(jpeg ? { jpeg } : {}),
       }
     },
-    /** pdf_compress's JPEG encoder, as the app's canvas encodes */
+    /** the JPEG encoder of pdf_compress and of redacted scans, as the app's canvas encodes */
     async encodeJpeg(rgba: Uint8Array, width: number, height: number, quality: number) {
       const data = new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.length)
       return codec((b) => b.encode({ data, width, height }, 'image/jpeg', quality))

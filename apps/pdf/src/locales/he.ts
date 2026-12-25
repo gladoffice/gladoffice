@@ -71,7 +71,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'אל PowerPoint',
   'ribbon.convert.toImages': 'אל תמונות',
   'ribbon.convert.toText': 'אל טקסט',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'זיהוי טקסט',
   'ribbon.convert.extractImages': 'חילוץ תמונות',
   'ribbon.convert.extractText': 'חילוץ טקסט',
   'ribbon.review.highlight': 'הדגשה',
@@ -221,6 +221,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '“{name}” משתמש במטפל אבטחה שאינו נתמך.',
   'dialogs.error.outOfMemory':
     '“{name}” גדול מדי לפתיחה עם הזיכרון הזמין. סגור כרטיסיות אחרות ונסה שוב.',
+  'dialogs.error.tooLarge':
+    'התוצאה תהיה גדולה מדי לשמירה, ולכן שום דבר לא השתנה. יש לפצל את ה-PDF ולנסות שוב עם כל חלק בנפרד.',
   'dialogs.error.unexpected': 'לא ניתן היה להשלים את הפעולה. נסה שוב.',
   'dialogs.error.copyNotAllowed':
     'ההרשאות של קובץ ה-PDF הזה אינן מאפשרות להעתיק את עמודיו ללא סיסמת הבעלים.',
@@ -252,7 +254,6 @@ export default {
   'dialogs.extract.remove': 'מחק את העמודים ממסמך זה לאחר החילוץ',
   'dialogs.extract.submit': 'חלץ…',
   'dialogs.extract.notCopied': 'לא הועתקו מהמקור: {parts}',
-  'dialogs.extract.pageLabels': 'תוויות עמודים',
   'dialogs.extract.tags': 'תגיות',
   'dialogs.replace.title': 'החלפת עמודים',
   'dialogs.replace.file': 'קובץ חלופי',
@@ -378,8 +379,11 @@ export default {
     'מסיר כל אובייקט טקסט ווקטור בעמודים אלה כך שלא ניתן לשחזר דבר, במחיר אובדן האפשרות לחפש בטקסט.',
   'dialogs.applyRedactions.submit': 'החל',
   'dialogs.applyRedactions.done': '{count} השחרות הוחלו.',
+  'dialogs.applyRedactions.pictures':
+    'הומר לתמונות, כי היה צריך להסיר טקסט מוסתר או יותר מטקסט רגיל וקווים („זיהוי טקסט” מאפשר לחפש בהם שוב): עמודים: {pages}',
+  'dialogs.applyRedactions.removed': 'הוסרו גם שדות טפסים והערות: {items}',
   'dialogs.applyRedactions.elsewhere': 'הטקסט שהושחר עדיין מופיע ב: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'לא נערך חיפוש במקומות הבאים: {places}',
   'dialogs.removeMetadata.signed':
     'קובץ PDF זה חתום בחתימה דיגיטלית. הסרת המטא-נתונים תגרום לכתיבה מחדש של הקובץ כולו, ולכן החתימות לא יהיו תקפות עוד.',
   'dialogs.createId.title': 'זהות דיגיטלית חדשה',
@@ -598,6 +602,8 @@ export default {
     'פעולה זו מציבה סימן חזותי בשדה. היא אינה חותמת על ה-PDF בחתימה דיגיטלית.',
   'forms.signatureHint': 'גרור כדי למקם שדה חתימה ריק; חתום עליו דרך הגנה ▸ חתימה.',
   'forms.name': 'שם',
+  'forms.nameTaken': 'שדה אחר כבר נקרא “{name}”. יש לבחור שם אחר.',
+  'forms.nameDot': 'שם של שדה אינו יכול לכלול נקודה.',
   'forms.tooltip': 'הסבר קצר',
   'forms.tooltipSigned':
     'קובץ PDF זה חתום דיגיטלית. שינוי ההסבר הקצר של שדה יבטל את החתימות שלו, ולכן ההסבר הקצר לא שונה.',
@@ -657,6 +663,8 @@ export default {
   'protect.certifyHint': 'אשר את המסמך והגבל שינויים עתידיים.',
   'protect.redactTextHint': 'גרור על פני טקסט כדי לסמן אותו להשחרה.',
   'protect.redactAreaHint': 'גרור תיבה כדי לסמן אזור להשחרה.',
+  'protect.redactScan':
+    'הטקסט בעמוד הזה מוסתר או נמצא מתחת לתמונה, ולכן אי אפשר להשתמש כאן ב„סימון טקסט”. השתמשו ב„סימון אזור” וציירו תיבה מעל המילים.',
   'signatures.none': 'במסמך זה אין חתימות דיגיטליות.',
   'signatures.status.valid': 'החתימה תקפה',
   'signatures.status.modified': 'המסמך שונה לאחר החתימה',

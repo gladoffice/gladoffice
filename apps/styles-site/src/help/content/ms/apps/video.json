@@ -63,7 +63,7 @@
           "text": "Dengan WebCodecs, imej atau bunyi yang sudah menggunakan kodek yang disokong oleh format baharu disalin tanpa pengekodan semula jika bahagian yang disimpan bermula dari awal video."
         },
         {
-          "text": "Jika tidak, MP4 menggunakan video H.264 dan audio AAC, atau Opus jika pelayar anda tidak mengekod AAC. WebM menggunakan video VP9, atau VP8 jika VP9 tidak boleh dikodkan, serta audio Opus atau Vorbis."
+          "text": "Jika tidak, MP4 menggunakan video H.264 dan audio AAC, atau audio Opus jika pelayar anda mahupun pengekod dalam GladOffice tidak dapat menghasilkan AAC. WebM menggunakan video VP9, atau VP8 jika VP9 tidak boleh dikodkan, serta audio Opus atau Vorbis."
         },
         {
           "text": "Jika pelayar tidak dapat mengekod audio dalam mana-mana kodek yang disokong oleh format baharu, fail ditulis tanpa bunyi dan notis dipaparkan."

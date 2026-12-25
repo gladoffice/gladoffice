@@ -44,7 +44,7 @@
     {
       "h2": "Menyimpan fail AAC dalam bentuk asal",
       "paragraphs": [
-        "Aplikasi Audio tidak menulis fail `.aac` tanpa bekas. Jika anda menyunting fail AAC dan menekan Simpan, fail itu menjadi WAV dengan nama yang sama dan fail asal tidak berubah. Untuk mengekalkan audio AAC, simpan sebagai **Audio M4A, AAC** dalam pelayar yang mengekod AAC."
+        "Aplikasi Audio tidak menulis fail `.aac` tanpa bekas. Jika anda menyunting fail AAC dan menekan Simpan, fail itu menjadi WAV dengan nama yang sama dan fail asal tidak berubah. Untuk mengekalkan audio AAC, simpan sebagai **Audio M4A, AAC**."
       ]
     }
   ],

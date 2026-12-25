@@ -52,7 +52,7 @@
       "h2": "Co GladOffice zapisuje jako FLAC",
       "paragraphs": [
         "Aplikace Zvuk má vlastní kodér FLAC s pevnými a LPC prediktory a Riceovým kódováním. Zachovává všechny kanály až do osmi i vzorkovací frekvenci souboru a zapisuje 16 nebo 24 bitů. Dekódováním souboru získáte každý vzorek zpět.",
-        "Uložit zachová bitovou hloubku otevřeného souboru (16 nebo 24 bitů) podle jeho hlavičky. Uložit jako nabízí **Zvuk FLAC, 16 bitů** a **Zvuk FLAC, 24 bitů**, původní hloubku na prvním místě. Jediným blokem metadat je `STREAMINFO` s kontrolním součtem MD5. Tagy ani obrázek obalu alba se nezapisují."
+        "Uložit zachová bitovou hloubku otevřeného souboru (16 nebo 24 bitů) podle jeho hlavičky. Uložit jako nabízí **Zvuk FLAC, 16 bitů** a **Zvuk FLAC, 24 bitů**, původní hloubku na prvním místě. Tagy otevřeného souboru se zapíší jako blok `VORBIS_COMMENT`."
       ]
     }
   ],
@@ -90,7 +90,7 @@
     },
     {
       "q": "Zachovají se tagy a obrázek obalu?",
-      "a": "Po úpravě ne. FLAC zapisovaný aplikací Zvuk má jen blok `STREAMINFO`. Uložení beze změn zapíše zpět původní soubor."
+      "a": "Ano, když FLAC uložíte jako FLAC, i po úpravě. Uložený jako WAV, MP3 nebo Ogg Opus si ponechá název, interpreta a album, ale ne obal, a jako M4A nic z toho; upozornění uvede, co se vynechává."
     }
   ],
   "related": ["formats/wav", "formats/mp3", "formats/ogg"]

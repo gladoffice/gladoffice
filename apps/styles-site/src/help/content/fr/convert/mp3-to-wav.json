@@ -40,7 +40,7 @@
       "text": "Les détails supprimés par l’encodeur MP3 ne reviennent pas : le WAV sonne comme le MP3."
     },
     {
-      "text": "Les métadonnées ID3 contenant titre, artiste et pochette ne sont pas copiées dans le WAV."
+      "text": "Le titre, l’artiste et l’album de l’étiquette ID3 sont copiés dans le WAV ; la pochette ne l’est pas."
     }
   ],
   "sections": [

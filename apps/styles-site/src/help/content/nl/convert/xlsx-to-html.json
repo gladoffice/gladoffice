@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Verborgen werkbladen en grafiekbladen worden weggelaten, evenals afbeeldingen en grafieken."
+      "text": "Verborgen werkbladen, verborgen rijen en kolommen, rijen die een filter verbergt en grafiekbladen worden weggelaten, evenals afbeeldingen en grafieken."
     },
     {
       "text": "De tabel staat vast: formules, sorteren en filteren werken niet op de pagina."

@@ -459,6 +459,7 @@ it('Svelte list dialogs apply only to their captured list-capable target', () =>
   const initialTarget = target.state.doc.toJSON()
   setActiveSubEditor(target)
   const ctx: NumberingContext = {
+    withStoreUndo: (change) => change(),
     editor: target,
     doc: { parsed: { numbering: new Map() } } as never,
     pendingNumbering: EMPTY_PENDING_NUMBERING,
@@ -566,6 +567,7 @@ it('Svelte list dialog callbacks preserve document presets, recents and undo', (
   const editor = makeEditor()
   const initial = editor.state.doc.toJSON()
   const ctx: NumberingContext = {
+    withStoreUndo: (change) => change(),
     editor,
     doc: { parsed: { numbering: new Map() } } as never,
     pendingNumbering: EMPTY_PENDING_NUMBERING,

@@ -67,6 +67,7 @@ function opRun({ runtime, sheet }: Grid): OpRun {
     notices: [],
     markApplied() {},
     assertCurrent() {},
+    write: (apply: () => void) => apply(),
   } as unknown as OpRun
 }
 

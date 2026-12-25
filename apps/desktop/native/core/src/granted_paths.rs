@@ -9,6 +9,9 @@ pub const LIMIT: usize = 1000;
 
 /// The mark of a granted folder's entry in the saved list.
 const FOLDER: &str = "folder:";
+/// The mark of the path that folder was given as (a link, a mapped drive): `holds` knows it by
+/// that name, and it grants nothing.
+const GIVEN: &str = "folder-given:";
 
 #[derive(Default, Debug)]
 pub struct GrantedPaths {
@@ -165,10 +168,10 @@ impl GrantedPaths {
         let Some(resolved) = resolve(Path::new(path)).and_then(|p| p.into_os_string().into_string().ok()) else {
             return false;
         };
-        let entry = format!("{FOLDER}{resolved}");
+        let entries = [format!("{GIVEN}{path}"), format!("{FOLDER}{resolved}")];
         let before = self.entries.clone();
-        self.entries.retain(|existing| existing != &entry);
-        self.entries.push(entry);
+        self.entries.retain(|existing| !entries.contains(existing));
+        self.entries.extend(entries);
         self.trim();
         self.entries != before
     }
@@ -193,7 +196,7 @@ impl GrantedPaths {
     /// Whether this exact path was granted, as a file or as a package folder itself (not
     /// what is inside it), compared as text: no file system call.
     pub fn holds(&self, path: &str) -> bool {
-        self.contains(path) || self.contains(&format!("{FOLDER}{path}"))
+        self.contains(path) || [FOLDER, GIVEN].iter().any(|mark| self.contains(&format!("{mark}{path}")))
     }
 
     /// The path as it resolved when it was allowed inside a granted folder (or as one).
@@ -313,6 +316,18 @@ mod tests {
         // compared as text: what is inside the folder, or the file written another way, is not held
         assert!(!granted.holds(&format!("{folder}/body.gdt")));
         assert!(!granted.holds(&format!("{report}/../report.docx")));
+        #[cfg(unix)]
+        {
+            // a folder granted through a link is known by that name, which grants nothing itself
+            let linked = scratch.0.join("Linked.gladdoc");
+            std::os::unix::fs::symlink(&folder, &linked).unwrap();
+            let linked = linked.to_string_lossy().into_owned();
+            assert!(!granted.holds(&linked));
+            assert!(granted.grant_folder(&linked) && granted.holds(&linked));
+            std::fs::remove_file(&linked).unwrap();
+            std::fs::create_dir(&linked).unwrap();
+            assert!(!granted.allows(&format!("{linked}/body.gdt")));
+        }
     }
 
     #[test]

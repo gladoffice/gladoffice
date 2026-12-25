@@ -61,9 +61,10 @@
       "h2": "What GladOffice writes as M4A",
       "paragraphs": [
         "The Audio app writes AAC-LC at 192 kbit/s, mono or stereo, at 44.1 or 48 kHz; other rates are resampled to 48 kHz. Its own MP4 writer puts the track description before the sound, so playback can start before the whole file has loaded, and adds an edit list that skips the encoder's start-up samples.",
-        "The AAC encoding is done by your browser's WebCodecs encoder. Firefox has no AAC encoder, so it does not offer M4A. Where M4A cannot be written, Save turns an opened M4A into a WAV of the same name, and the original file stays as it was."
+        "The AAC encoding is done by your browser's WebCodecs encoder or, in a browser without one, such as Firefox, by the encoder that comes with GladOffice. So every current browser can save M4A."
       ],
       "src": [
+        "packages/audio-core/src/encoders/aac-fallback.ts",
         "apps/audio/src/formats.ts aacConfig, AAC_BITRATE, availableFormats",
         "apps/audio/src/encode/mp4-mux.ts moov before mdat, edit list",
         "docs/spec/music.md › M4A (AAC)",
@@ -74,7 +75,7 @@
   "apps": [
     {
       "app": "audio",
-      "text": "Opens M4A as far as your browser decodes it, and saves it as M4A where your browser encodes AAC, or as MP3, WAV, FLAC or Ogg Opus.",
+      "text": "Opens M4A as far as your browser decodes it, and saves it as M4A, MP3, WAV, FLAC or Ogg Opus.",
       "src": ["docs/spec/audio.md › Formats", "apps/audio/src/formats.ts availableFormats"]
     }
   ],
@@ -103,7 +104,7 @@
   "faq": [
     {
       "q": "What happens to an Apple Lossless M4A when I save it?",
-      "a": "Where your browser opens it and encodes AAC, Save writes it back as AAC, which is lossy; where it cannot encode AAC, Save makes a WAV of the same name. Choose File › Save As and FLAC or WAV to keep it lossless.",
+      "a": "After an edit, Save opens Save As, because the Audio app does not write Apple Lossless. M4A there writes AAC, which is lossy. Choose FLAC or WAV to keep the sound lossless.",
       "src": [
         "apps/audio/src/formats.ts formatOf, FORMATS m4a",
         "apps/audio/src/encode/m4a.ts encodeM4a",

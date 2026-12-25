@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** Protect tab actions: security, redaction, signatures. */
+import { onPages } from '@/app/document/edits';
 import { t } from '@/app/i18n.svelte';
 import { createStore } from '@/app/stores/store.svelte';
 import type { Rect } from '@/engine/pdfium/links';
@@ -12,7 +13,7 @@ import {
   markTextRedaction,
   redactedText,
 } from '@/engine/pdfium/redact';
-import { findTextPlaces, type TextPlace } from '@/engine/pdfium/text-places';
+import { findTextPlaces, type Redacted } from '@/engine/pdfium/text-places';
 import {
   encryptDocument,
   isEncrypted,
@@ -27,8 +28,10 @@ import {
   type SignatureReport,
 } from '@/engine/sign';
 import type { SignOptions } from '@/engine/sign';
+import { encodeJpegInBrowser as encodeJpeg } from '@/engine/text/util/jpegEncoder';
 import { getPlatform, hostFetch, type OpenedFile } from '@/platform';
-import { runBytesOp, runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
+import { readDocument, runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import type { DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { errorMessage } from '@/app/error-message';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { documentStore } from '@/app/stores/documentStore';
@@ -72,7 +75,7 @@ export const protectActions = {
   async protect(opts: ProtectOptions): Promise<boolean> {
     const owner = opts.ownerPassword || opts.userPassword;
     return runDocumentOp(
-      'protect',
+      'protect: the password and the permissions',
       (doc) =>
         encryptDocument(doc, {
           userPassword: opts.userPassword,
@@ -92,25 +95,25 @@ export const protectActions = {
   },
 
   async removeSecurity(ownerPassword?: string): Promise<boolean> {
-    return runDocumentOp('removeSecurity', (doc) => removeEncryption(doc, ownerPassword), {
-      save: (doc) => doc.saveWithoutSecurity(),
+    return runDocumentOp('protect: none', (doc) => removeEncryption(doc, ownerPassword), {
+      save: (doc) => doc.rawSave({ withoutSecurity: true }),
       password: null,
     });
   },
 
   async removeMetadata(guard: DocumentOpGuard = {}): Promise<boolean> {
-    return runDocumentOp('removeMetadata', (doc) => clearMetadata(doc), guard);
+    return runDocumentOp('properties: all removed', (doc) => clearMetadata(doc), guard);
   },
 
   // --- redaction --------------------------------------------------------
   markText(pageIndex: number, quads: Rect[]): Promise<boolean> {
-    return runDocumentOp('redactMark', (doc) => {
+    return runDocumentOp(`redactMark: ${onPages([pageIndex])}`, (doc) => {
       markTextRedaction(doc, pageIndex, quads);
     });
   },
 
   markArea(pageIndex: number, rect: Rect): Promise<boolean> {
-    return runDocumentOp('redactMark', (doc) => {
+    return runDocumentOp(`redactMark: ${onPages([pageIndex])}`, (doc) => {
       markAreaRedaction(doc, pageIndex, rect);
     });
   },
@@ -125,14 +128,15 @@ export const protectActions = {
     }
   },
 
-  /** Applies the marks, after marking `areas`; returns where the text still stands, null when not done. */
+  /** Applies the marks, after marking `areas`; null when not done. */
   async applyRedactions(
     rasterizePages: boolean,
     guard: DocumentOpGuard = {},
     areas: { index: number; rect: Rect }[] = [],
-  ): Promise<TextPlace[] | null> {
+  ): Promise<Redacted | null> {
     const password = documentStore.getState().password;
     let text = new Set<string>();
+    let applied!: Awaited<ReturnType<typeof applyRedactions>>;
     const ok = await runBytesOp(
       'redactApply',
       async (bytes) => {
@@ -141,15 +145,18 @@ export const protectActions = {
         try {
           for (const area of areas) markAreaRedaction(doc, area.index, area.rect);
           text = redactedText(doc);
-          if (!applyRedactions(doc, { rasterizePages })) return bytes;
-          return doc.save();
+          applied = await applyRedactions(doc, { rasterizePages, encodeJpeg });
+          return applied.pages.length ? doc.save() : bytes;
         } finally {
           doc.dispose();
         }
       },
       guard,
     );
-    return ok ? findTextPlaces(documentStore.getState().doc!, text) : null;
+    if (!ok) return null;
+    const places = await readDocument('redactApply', (doc) => findTextPlaces(doc, text));
+    const pictures = applied.pictures.map((page) => page + 1);
+    return places && { places, pictures, removed: applied.removed };
   },
 
   // --- signatures -------------------------------------------------------
@@ -197,7 +204,7 @@ export const protectActions = {
   async sign(opts: Omit<SignOptions, 'id'>): Promise<boolean> {
     const id = signStore.getState().id;
     if (!id) return false;
-    const ok = await runBytesOp('sign', (bytes) =>
+    const ok = await runBytesOp('sign: the document', (bytes) =>
       signDocument(bytes, {
         ...opts,
         id,

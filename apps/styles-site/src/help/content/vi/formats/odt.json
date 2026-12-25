@@ -55,7 +55,7 @@
       "h2": "GladOffice mở ODT thế nào",
       "paragraphs": [
         "Ứng dụng Tài liệu sửa dưới dạng DOCX. ODT qua bộ chuyển đổi LibreOffice xây cho WebAssembly, chạy trong trình duyệt: thành DOCX khi mở, trở lại ODT khi lưu. Lưu giữ định dạng `.odt`.",
-        "Bộ chuyển đổi khoảng 35 MB, tải từ trang GladOffice khi mở hoặc lưu loại này lần đầu, rồi giữ để dùng ngoại tuyến. Một số định dạng có thể đổi qua lần chuyển đi-về; bộ chuyển đổi chưa liệt kê những gì không giữ được."
+        "Bộ chuyển đổi khoảng 35 MB, tải từ trang GladOffice khi mở hoặc lưu loại này lần đầu, rồi giữ để dùng ngoại tuyến. Một số định dạng có thể đổi qua lần chuyển đi-về. Những gì không giữ được sẽ được nêu khi mở tệp, và lần Lưu đầu tiên hỏi nơi lưu."
       ]
     }
   ],

@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { addDisplayedText } from '../engine/helpers/page-tools';
+import { buildClassicPdf, streamBody } from '../engine/text/pdfFixtures';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
@@ -26,6 +27,7 @@ async function setup(options: { selection?: boolean; bytes?: Uint8Array } = {}) 
   const selectionId = options.selection
     ? surface.captureSelection(pdfSelection('One True', [1]))!
     : undefined;
+  await surface.inspect({});
   expect(
     await surface.beginRun({
       runId: 'run',
@@ -181,6 +183,7 @@ it('PDF agent replaces a multi-line selection line by line in one history entry'
   const selectionId = surface.captureSelection(
     pdfSelection('first line of text,\r\nand the second line.', [1]),
   )!;
+  await surface.inspect({});
   await surface.beginRun({ runId: 'run', attachmentIds: [], selectionId });
   expect(
     await execute('pdf_replace_selection', {
@@ -199,6 +202,7 @@ it('PDF agent refuses a multi-line replacement with a different number of lines'
   const selectionId = surface.captureSelection(
     pdfSelection('first line of text,\r\nand the second line.', [1]),
   )!;
+  await surface.inspect({});
   await surface.beginRun({ runId: 'run', attachmentIds: [], selectionId });
   expect(
     await execute('pdf_replace_selection', { replacement: 'one long rewritten sentence.' }),
@@ -208,6 +212,35 @@ it('PDF agent refuses a multi-line replacement with a different number of lines'
     message: expect.stringContaining('exactly 2 lines'),
   });
   expect(historyStore.getState().past).toHaveLength(0);
+});
+
+it('PDF agent redacts several phrases of a page that becomes a picture', async () => {
+  const bytes = buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 300] >>' },
+      {
+        num: 3,
+        body: '<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      },
+      {
+        num: 4,
+        body: streamBody(
+          '',
+          'q 300 0 0 300 0 0 cm BI /W 1 /H 1 /CS /G /BPC 8 ID \xf0 EI Q BT /F1 12 Tf 40 200 Td (John Smithson 1984) Tj ET',
+        ),
+      },
+      { num: 5, body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>' },
+    ],
+    1,
+  );
+  await setup({ bytes });
+  const targets = ['Smithson', '1984'].map((find) => ({ page: 1, find }));
+  expect(await execute('pdf_redact_text', { targets })).toMatchObject({
+    ok: true,
+    value: { mutated: true, output: expect.stringContaining('page 1 became a picture') },
+  });
+  expect(await savedText()).toBe('');
 });
 
 it('PDF agent redacts a batch of targets in one history entry', async () => {

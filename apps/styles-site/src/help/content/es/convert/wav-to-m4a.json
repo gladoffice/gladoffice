@@ -1,8 +1,8 @@
 {
   "title": "Convertir WAV a M4A (AAC) gratis, sin subir archivos | GladOffice",
-  "description": "Convierte WAV a M4A con AAC a 192 kbit/s en tu dispositivo y navegadores que codifiquen AAC. Gratis, sin subir archivos ni cuenta. Qué se conserva y cambia.",
+  "description": "Convierte WAV a M4A con AAC a 192 kbit/s en tu dispositivo, en todos los navegadores actuales. Gratis, sin subir archivos ni cuenta. Qué se conserva y cambia.",
   "h1": "Convertir WAV a M4A",
-  "lead": "Comprime WAV en un AAC pequeño dentro de M4A, el formato de Apple Music y muchos teléfonos. Tu navegador realiza la codificación.",
+  "lead": "Comprime WAV en un AAC pequeño dentro de M4A, el formato de Apple Music y muchos teléfonos. La codificación se ejecuta en tu navegador.",
   "app": "audio",
   "why": {
     "h2": "Por qué convertir WAV a M4A",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como M4A",
-      "text": "Elige Archivo › Guardar como…, selecciona **Audio M4A, AAC (.m4a)** en Guardar como tipo y guarda. Si M4A no aparece, tu navegador no puede codificar AAC."
+      "text": "Elige Archivo › Guardar como…, selecciona **Audio M4A, AAC (.m4a)** en Guardar como tipo y guarda."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Qué navegadores pueden guardar M4A",
       "paragraphs": [
-        "Audio solicita AAC al codificador WebCodecs del navegador y escribe el contenedor M4A, con la descripción de pista antes del sonido para iniciar la reproducción al instante. Firefox no tiene codificador AAC y no ofrece M4A. Si falta M4A, MP3 es la opción más cercana."
+        "Audio solicita AAC al codificador WebCodecs del navegador y escribe el contenedor M4A, con la descripción de pista antes del sonido para iniciar la reproducción al instante. Un navegador sin codificador AAC, como Firefox, usa el que viene con GladOffice, así que todos los navegadores actuales pueden guardar M4A."
       ]
     }
   ],

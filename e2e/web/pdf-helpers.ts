@@ -14,6 +14,7 @@ export const samplePdf = resolve(repoRoot, 'e2e/web/fixtures/pdf/sample.pdf')
 export const scriptedPdf = resolve(repoRoot, 'e2e/web/fixtures/pdf/form-scripts.pdf')
 export const subsetPdf = resolve(repoRoot, 'apps/pdf/tests/fixtures/subset-fonts.pdf')
 export const chromiumPdf = resolve(repoRoot, 'apps/pdf/tests/fixtures/chromium-subset.pdf')
+export const paragraphsPdf = resolve(repoRoot, 'apps/pdf/tests/fixtures/libreoffice-paragraphs.pdf')
 
 export async function openPdf(page: Page, path = samplePdf): Promise<FrameLocator> {
   await openFile(page, path)
@@ -39,12 +40,12 @@ export async function setPdfZoom(frame: FrameLocator, percent: number) {
 
 export async function inspectPdf<T>(
   bytes: Uint8Array,
-  inspect: (document: PdfDocument) => T,
+  inspect: (document: PdfDocument) => T | Promise<T>,
   password?: string,
 ): Promise<T> {
   const document = await PdfDocument.open(bytes, password)
   try {
-    return inspect(document)
+    return await inspect(document)
   } finally {
     document.dispose()
   }

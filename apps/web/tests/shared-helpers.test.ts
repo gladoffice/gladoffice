@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   dialogShared,
   editorHelpers,
-  opCatalog,
+  opCheck,
   sharedHelpers,
   shapeGeometry,
   uiShapes,
@@ -62,6 +62,7 @@ describe("the editors' shared helpers", () => {
     const files = [
       'packages/platform/src/escape.ts',
       'packages/platform/src/base64.ts',
+      'packages/platform/src/cut-text.ts',
       'packages/platform/src/lazy-agent-surface.ts',
       'packages/ui/src/editable-target.ts',
       'packages/i18n/src/lazy-strings.ts',
@@ -214,13 +215,19 @@ describe("Audio's effect chunk", () => {
     expect(likely('/repo/apps/audio/src/project.test.ts')).toBe(false)
   })
 
-  it('the effect dialog joins the effect runner, one chunk on the first effect opened', () => {
+  it('the effect dialog and the ducking settings join the effect runner, one chunk on first use', () => {
     for (const file of [
       'apps/audio/src/EffectDialog.svelte',
       'apps/audio/src/EffectDialog.svelte?svelte&type=style&lang.css',
+      'apps/audio/src/DuckingFields.svelte',
       'apps/audio/src/effect-run.ts',
     ])
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('effect-run')
+    // fetched while idle after the opening, so both work offline
+    for (const file of ['EffectDialog.svelte', 'DuckingFields.svelte', 'effect-run.ts'])
+      expect(audioLikely.some(({ module }) => module.test(`/repo/apps/audio/src/${file}`))).toBe(
+        true,
+      )
     // the Effects menu's list stays in the first open; the Worker is bundled on its own
     expect(sharedLibraryChunk('/repo/apps/audio/src/effects.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/audio/src/effect.worker.ts')).toBeUndefined()
@@ -245,7 +252,7 @@ describe('the shortcut-table chunk', () => {
 describe('the sound-tags chunk', () => {
   it('the tag reader, the one Info writer and the save encoder are one chunk, and nothing else joins it', () => {
     // review r10 P3: sound-write had no chunk of its own and loaded after tags-file
-    for (const file of ['tags-file.ts', 'sound-write.ts', 'channel-mask.ts'])
+    for (const file of ['tags-file.ts', 'sound-write.ts', 'channel-mask.ts', 'sniff.ts'])
       expect(sharedLibraryChunk(`/repo/packages/audio-core/src/${file}`)).toBe('sound-tags')
     // a WAV's cue points: never in the MP3 encoder's chunk (docs/spec/audio.md, Budgets)
     expect(sharedLibraryChunk('/repo/packages/audio-core/src/wav-labels.ts')).toBe('sound-tags')
@@ -312,6 +319,11 @@ describe('the shapes chunk', () => {
     expect(sharedHelpers.test('/repo/packages/ui/src/shape-clip.ts')).toBe(false)
   })
 
+  it("MenuSelect is apart from the helpers of every menu, so Code's and Audio's openings load no Select", () => {
+    expect(sharedLibraryChunk('/repo/packages/ui/src/svelte/MenuSelect.svelte')).toBe('menu-select')
+    expect(sharedLibraryChunk('/repo/packages/ui/src/svelte/menu.ts')).toBe('menu-helpers')
+  })
+
   it('the unit box, the number field with a unit and the unit parser are one chunk', () => {
     for (const file of [
       'packages/ui/src/units.ts',
@@ -358,17 +370,23 @@ describe('the design editor in the export-fonts chunk', () => {
   })
 })
 
-describe('the op catalogue chunk', () => {
-  it("the op aliases join the op catalogue's chunk", () => {
+describe("the op checks' chunk", () => {
+  it("the op aliases join the op checks' chunk", () => {
     // op-alias.ts on its own was one request more in Code's, Music's and Audio's first opens
-    for (const file of ['packages/platform/src/op-catalog.ts', 'packages/platform/src/op-alias.ts'])
-      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('op-catalog')
-    // the normalizer imports nothing, so it takes nothing else into the chunk
-    expect(readFileSync(resolve(repo, 'packages/platform/src/op-alias.ts'), 'utf8')).not.toMatch(
-      /^\s*import\s(?!type\s)[^'"]*['"]/m,
-    )
-    expect(opCatalog.test('/repo/packages/platform/tests/op-alias.test.ts')).toBe(false)
-    expect(opCatalog.test('/repo/packages/platform/src/op-schema.ts')).toBe(false)
+    for (const file of ['packages/platform/src/op-check.ts', 'packages/platform/src/op-alias.ts']) {
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('op-check')
+      // neither imports anything, so they take nothing else into the chunk
+      expect(readFileSync(resolve(repo, file), 'utf8')).not.toMatch(
+        /^\s*import\s(?!type\s)[^'"]*['"]/m,
+      )
+    }
+    expect(opCheck.test('/repo/packages/platform/tests/op-alias.test.ts')).toBe(false)
+    expect(opCheck.test('/repo/packages/platform/src/op-schema.ts')).toBe(false)
+  })
+
+  it("the gate and the tool schemas share the agent surface's chunk", () => {
+    for (const file of ['agent-surface', 'op-catalog'])
+      expect(sharedLibraryChunk(`/repo/packages/platform/src/${file}.ts`)).toBe('agent-surface')
   })
 })
 
@@ -513,9 +531,13 @@ describe('the image editor on use', () => {
 })
 
 describe("PDF's idle part", () => {
-  it('the font subsetter and the PDFium worker client are one chunk, and nothing else joins it', () => {
-    expect(sharedLibraryChunk('/repo/packages/pdf-text/src/subset.ts')).toBe('pdf-idle')
+  it('the clients of the PDF workers are one chunk, which the font subsetter of every editor is not in', () => {
+    expect(sharedLibraryChunk('/repo/packages/pdf-text/src/subset.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfium/worker-client.ts')).toBe('pdf-idle')
+    expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfdoc/finish-off-page.ts')).toBe(
+      'pdf-idle',
+    )
+    expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfdoc/finish-save.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfium/pdfium.worker.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/pdf/src/app/render/pageMirror.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/packages/fonts/src/index.ts')).not.toBe('pdf-idle')

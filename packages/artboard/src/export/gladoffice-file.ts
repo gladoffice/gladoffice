@@ -48,6 +48,7 @@ import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '.
 import { isEffectSound } from '../sound/sounds'
 import { GLAD_DOC_KINDS, GLAD_FORMAT, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
 import { sanitizeChart } from './glad-chart'
+import { LIMITS } from './glad-limits'
 import { validCamera } from './glad-transitions'
 import { layoutOfPage } from '../masters/masters'
 import { sanitizeMarks } from './glad-names'
@@ -58,12 +59,16 @@ import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 import { fontsEntry, sanitizeFonts } from './glad-fonts'
 import { infoEntry, sanitizeInfo } from './glad-info'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
+import { gladDocumentForWorker } from './glad-unknown'
 import { unknownNestedKeys } from './glad-nested'
 import { formatGladJson } from './glad-json'
 import { sanitizeMediaFrame } from '../media/frame'
 
 /** a built-in sound's id, one this version does not know (kept: a name), or an imported sound */
 const keptSound = (v: unknown) => isEffectSound(v) || isCatalogName(v)
+/** set, but no number from `min` to `max` */
+const outside = (v: unknown, min: number, max: number) =>
+  v !== undefined && !(isFiniteNumber(v) && v >= min && v <= max)
 
 /**
  * A `.glad` document as the model holds it (docs/spec/editors/design.md, The .glad file),
@@ -121,8 +126,7 @@ function sanitizeMedia(el: MediaElement) {
   )
     delete el.poster
   if (el.loop !== undefined && el.loop !== true) delete el.loop
-  if (el.volume !== undefined && !(isFiniteNumber(el.volume) && el.volume >= 0 && el.volume <= 1))
-    delete el.volume
+  if (outside(el.volume, 0, 1)) delete el.volume
   if (el.duration !== undefined && !(isFiniteNumber(el.duration) && el.duration > 0))
     delete el.duration
   sanitizeMediaFrame(el as unknown as Record<string, unknown>)
@@ -623,30 +627,18 @@ function sanitizeExtras(doc: ArtboardDocument) {
         )
           delete el.bulletChar
         if (el.bulletColor !== undefined && !isPlainColor(el.bulletColor)) delete el.bulletColor
-        if (
-          el.bulletSize !== undefined &&
-          !(isFiniteNumber(el.bulletSize) && el.bulletSize >= 25 && el.bulletSize <= 400)
-        )
-          delete el.bulletSize
+        if (outside(el.bulletSize, 25, 400)) delete el.bulletSize
         if (el.numberStyle !== undefined && !NUMBER_STYLES.includes(el.numberStyle))
           delete el.numberStyle
         if (
           el.numberStart !== undefined &&
-          !(Number.isInteger(el.numberStart) && el.numberStart >= 1 && el.numberStart <= 32767)
+          (!Number.isInteger(el.numberStart) || outside(el.numberStart, 1, LIMITS.numberStart))
         )
           delete el.numberStart
         if (el.vertical !== undefined && !['vert', 'vert270', 'stacked'].includes(el.vertical))
           delete el.vertical
-        if (
-          el.columns !== undefined &&
-          !(Number.isInteger(el.columns) && el.columns >= 1 && el.columns <= 16)
-        )
-          delete el.columns
-        if (
-          el.columnGap !== undefined &&
-          !(isFiniteNumber(el.columnGap) && el.columnGap >= 0 && el.columnGap <= 2000)
-        )
-          delete el.columnGap
+        if (outside(el.columns, 1, 16) || el.columns! % 1) delete el.columns
+        if (outside(el.columnGap, 0, LIMITS.gap)) delete el.columnGap
         if (el.verticalAlign !== undefined && !VERTICAL_ALIGN.has(el.verticalAlign))
           delete el.verticalAlign
         // a nav link's state (docs/spec/motion.md, 9.30): its colour goes into CSS
@@ -695,7 +687,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
           !(
             ins &&
             ['l', 't', 'r', 'b'].every(
-              (k) => isFiniteNumber(ins[k]) && ins[k] >= 0 && ins[k] <= 2000,
+              (k) => isFiniteNumber(ins[k]) && ins[k] >= 0 && ins[k] <= LIMITS.gap,
             )
           )
         )
@@ -750,13 +742,13 @@ function sanitizeExtras(doc: ArtboardDocument) {
           isPlainColor(g.color) &&
           isFiniteNumber(g.size) &&
           g.size > 0 &&
-          g.size <= 500
+          g.size <= LIMITS.effect
         )
       )
         delete e.glow
       if (
         e.softEdge !== undefined &&
-        !(isFiniteNumber(e.softEdge) && e.softEdge > 0 && e.softEdge <= 500)
+        !(isFiniteNumber(e.softEdge) && e.softEdge > 0 && e.softEdge <= LIMITS.effect)
       )
         delete e.softEdge
       const r = e.reflection as Record<string, unknown> | undefined
@@ -767,7 +759,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
           [r.size, r.transparency].every((n) => isFiniteNumber(n) && n >= 0 && n <= 1) &&
           isFiniteNumber(r.distance) &&
           r.distance >= 0 &&
-          r.distance <= 2000
+          r.distance <= LIMITS.gap
         )
       )
         delete e.reflection
@@ -890,7 +882,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         !!r &&
         typeof r.id === 'string' &&
         typeof r.name === 'string' &&
-        r.name.length <= 500 &&
+        r.name.length <= LIMITS.name &&
         typeof r.start === 'string' &&
         (r.collapsed === undefined || typeof r.collapsed === 'boolean')
       )
@@ -925,11 +917,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
   for (const page of [...doc.pages, ...(doc.masters ?? []).map((m) => m.page)]) {
     const p = page as unknown as Record<string, unknown>
     if (!validFill(p.background)) p.background = '#ffffff'
-    if (
-      p.height !== undefined &&
-      !(isFiniteNumber(p.height) && p.height >= 50 && p.height <= 50000)
-    )
-      delete p.height
+    if (outside(p.height, 50, LIMITS.pageHeight)) delete p.height
     if (p.name !== undefined && typeof p.name !== 'string') delete p.name
     if (p.notes !== undefined && typeof p.notes !== 'string') delete p.notes
     if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
@@ -938,11 +926,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     sanitizeCustom(p)
     keepDecor(p)
     keepGrain(page)
-    if (
-      p.advanceAfter !== undefined &&
-      !(isFiniteNumber(p.advanceAfter) && p.advanceAfter >= 0 && p.advanceAfter <= 86400000)
-    )
-      delete p.advanceAfter
+    if (outside(p.advanceAfter, 0, 86400000)) delete p.advanceAfter
     if (p.backgroundImage !== undefined && !validBackgroundImage(p.backgroundImage))
       delete p.backgroundImage
     sanitizeComments(p)
@@ -1026,8 +1010,7 @@ export function parseGladModel(raw: unknown, options: GladModelOptions = {}): Ar
   })
 
   const doc = raw as ArtboardDocument
-  // what the checks below reset or drop is named in the notes (`gladoffice design check`)
-  const before = options.notes?.resets ? structuredClone(d) : undefined
+  const before = options.notes?.resets ? { ...gladDocumentForWorker(doc).doc } : undefined
   sanitizeExtras(doc)
   sanitizeFonts(d)
   sanitizeInfo(d)

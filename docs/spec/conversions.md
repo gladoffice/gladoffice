@@ -146,7 +146,9 @@ Code & Text (`apps/code`):
 - **Save writes UTF-8 by default**: a file read in a legacy encoding or in UTF-16 without
   a BOM saves as UTF-8 (no BOM) unless the user picks its original encoding under _Save
   with encoding_. UTF-8 and UTF-16 files with a BOM keep theirs. An unedited file whose
-  save encoding was not changed still goes back byte for byte.
+  save encoding was not changed still goes back byte for byte, and so does one whose edits were
+  all undone (the tab stays unsaved until that Save; shell.md, Save state); the next edited Save
+  is still in UTF-8.
 - When the chosen save encoding cannot hold a character, Save is refused and writes nothing
   (coordinator decision, 2026-12-07: a file is never rewritten in another encoding unasked):
   the save fails with "Not saved: some characters do not exist in {encoding}. Choose another
@@ -165,8 +167,8 @@ Code & Text (`apps/code`):
 that reading after a reload`).
 - **Line-ending picker**: LF or CRLF. The label shows what most of the file's line breaks
   are (CRLF when CRLF breaks are at least as many as bare LF ones; a file with neither is
-  LF); choosing the other converts every line ending, counts as an edit and is what Save
-  writes. A new file is LF. The editor splits lines on that one ending only (review
+  LF); choosing the other converts every line ending, counts as an edit (one undo step) and is
+  what Save writes. A new file is LF. The editor splits lines on that one ending only (review
   2026-12-17):
   - a mixed file opens with every line break shown as one; an unedited file still saves
     byte for byte, and the first edit writes the label's ending throughout;
@@ -209,6 +211,10 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `a lone CR survives an edit elsewhere`
 - `the outline goes to a heading's own line in a mixed file` (`apps/code/tests/chrome.test.ts`)
 - `an unedited file is saved byte for byte`
+- `a file whose edits were all undone is saved byte for byte`
+- `a Save after undoing every edit leaves the next edited Save in UTF-8`
+- `a line-ending change is one undo step`
+- `random edits of … undo and redo to the same text and bytes` (`apps/code/tests/undo-walk.test.ts`)
 - `a recovery copy keeps the chosen save encoding after a reload`
 - `text the chosen encoding cannot hold is in a UTF-8 recovery copy, which keeps the choice`
 - `a file's own charset parameter is not a save encoding the user chose`
@@ -597,7 +603,12 @@ exports as an HTML page`.
   `navigator.clipboard.read` (else `readText`); without permission it says to press
   Ctrl/⌘+V, whose paste event needs none. A grid smaller than two by two, or a clipboard
   with no table, leaves the data as it is and says "No table on the clipboard"; a single
-  value pasted into a field stays in that field.
+  value pasted into a field stays in that field. Numbers, typed ones too, are read as the
+  Region writes them (shell.md, Numbers in chart tables), a scatter chart's x values too;
+  cells with a text that is no number are left empty and counted in a message. A scatter
+  chart's row without an x keeps its values in the data sheet and is drawn nowhere: not on the
+  canvas, in the .pptx or in any other export; when no row has a readable x, the points stand
+  at 1 to n, as in Excel.
 
 As built (2026-11-12):
 
@@ -634,6 +645,7 @@ Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
 - `an HTML table and TSV text paste as a table element`
 - `text pasted inside a text box stays text`
 - `Paste data fills the chart grid from TSV and from an HTML table`
+- `Paste data reads the numbers as the Region writes them`
 
 E2E (`e2e/web/slides-conversions.spec.ts`, as built: `slides-convert.spec.ts` already holds
 the office converter's Slides tests): `a deck exports handouts as a Word file`, `a deck
@@ -1433,7 +1445,8 @@ and XML parse, EPUB layout, MOBI header, CSV rows, archive entries, the music fi
 `.gladmusic` with all its bars). Markdown and Word → EPUB embed a picture that is a file
 beside the source (as Markdown → Word does) by handing it to the EPUB writer as a `data:`
 URL; a picture that cannot be read (missing, remote, outside the allowed roots) is left out
-with its alt text and a `pictures_dropped` warning naming it. Word → HTML and EPUB keep a
+with its alt text and a `pictures_dropped` warning naming it, in the Word file too. A file
+is found by either Unicode form of its name (a folder copied from a Mac). Word → HTML and EPUB keep a
 picture that shares its paragraph with text (a picture and its caption, as LibreOffice and
 Word write them) in its place, with its Alt Text; Word → Markdown, which has no picture form,
 counts it in `skipped.images` and warns `images_dropped`, as for a picture of its own (td-cli,
@@ -1546,7 +1559,7 @@ routes (`audio-routes.ts`, `music-routes.ts`) run in Node with the dedicated com
 | `.glad`, `.pptx` → `pdf`                                                                | the Export dialog's PDF: one PDF page per page, the page picture with its uncovered text as real, selectable text in the faces it uses; links stay clickable. Text in a family with no bytes stays in the picture and warns `fonts_in_picture` naming the families                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `--scale 1\|2\|3` (picture density, × 144 dpi; default 2)                                                                                                                                                               |
 | `.glad`, `.pptx` → `png`, `jpg`                                                         | the dialog's page pictures (`pagesZip`): one file per page. One page: the output file itself (default `<stem>.png`). Several: `<stem>-NN.<ext>` (NN 1-based, as the dialog's ZIP numbers them) beside it. An `--out` folder (existing, or ending in `/`) is the batch's: the pictures go into it, like `render`; a new `--out` without a picture extension is made a folder                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `--scale 1\|2\|3` (default 2); `jpg`: `--quality 1-100` (default 92)                                                                                                                                                    |
 | `.pptx`, `.pptm`, `.ppsx`, `.potx` → `glad`                                             | the deck as Slides' Project file, in Node (Designs and decks below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                         |
-| `.glad` → `pptx`                                                                        | the dialog's PowerPoint export (a deck's or a design's pages, one slide size); `detail.skipped` counts what the file leaves out (pptx-mapping.md, Lossy on export) and the `elements_skipped` warning and `detail.lost` name each by slide (1-based) and kind; animation effects PowerPoint plays as another or not at all are named in an `animations_changed` warning, not counted. A website, app or video refuses with `unsupported` (the app offers PowerPoint only for decks and designs)                                                                                                                                                                                                                                                                                                                                                                                                         |                                                                                                                                                                                                                         |
+| `.glad` → `pptx`                                                                        | the dialog's PowerPoint export (a deck's or a design's pages, one slide size); `detail.skipped` counts what the file leaves out (pptx-mapping.md, Lossy on export) and the `elements_skipped` warning and `detail.lost` name each by slide (1-based) and kind; animation effects PowerPoint plays as another or not at all are named in an `animations_changed` warning, not counted; charts of an imported deck that get a new Excel workbook of their values are counted in a `chart_workbooks_replaced` warning. A website, app or video refuses with `unsupported` (the app offers PowerPoint only for decks and designs)                                                                                                                                                                                                                                                                           |                                                                                                                                                                                                                         |
 | `.glad`, `.pptx` → `html`                                                               | the dialog's HTML export (`htmlExport`): a website or app as its **website folder in a zip** (the pages with their `<title>`, `lang` and viewport `<meta>`, `css/` with the `@media` rules of the pages' breakpoints and auto layout, `js/site.js` with the scripts that recompute calculated results and play forms and motion, `fonts/` with the fonts' licences; the app's export writes no description or Open Graph tags, and a page laid out at a fixed size scales by CSS container units, not `@media`), written as `<stem>-html.zip` when the output is the default `<stem>.html`; a deck, design or video as **one self-contained HTML file**                                                                                                                                                                                                                                                 | `--html-format folder\|single` (default as the dialog: website and app folder, the rest single); `--exact` (pages with auto layout export fixed)                                                                        |
 | `.glad`, `.pptx` → `hyperframes` (a `.glad`'s alias `zip`)                              | the HyperFrames **video composition** (section video.md 5 and 6): `index.html` sized to the page with timed clips and `media/`, for HyperFrames' renderer. It is not a website: no `@media`, no scripts. Written as `<stem>-hyperframes.zip` when the output is the default                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |                                                                                                                                                                                                                         |
 | `.glad`, `.pptx` → `handouts`                                                           | Slides' Handouts (Word) (`exportHandouts`, 7. Slides and Design): a row per slide, its number and picture beside its speaker notes; a deck only (a `.glad` of another kind refuses with `unsupported`). Written as `<stem>-handouts.docx` when the output is the default (2026-12-06, SL2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |                                                                                                                                                                                                                         |
@@ -1693,6 +1706,8 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
     PDF with PDFium (`render`). An import of it on the page fails.
   - No Markdown parse worker: Markdown paste and files never run in an export, and
     `markdown-docx`'s jobs run on the page when the worker cannot load.
+  - No Docs parse worker, which holds the Word engine a second time: the page parses the
+    document itself.
   - One copy of each metric-compatible face (Carlito, Liberation Sans, Serif and Mono,
     Caladea): the WOFF2 ships, and when the PDF writer asks for the `.ttf` the CLI unpacks
     the WOFF2 into it (`@gladoffice/fonts/woff2`, once per process).
@@ -1737,8 +1752,11 @@ editor behind, so its grid draws nothing`, `an editor still opening is asked aga
   results in the saved file; every `create` and `sheet apply` that changes values) prints
   and renders its results; a stored value is kept, and a workbook with array formulas, one
   the engine cannot load or one the save cannot rewrite goes as it is (build-26 coordinator
-  decision, 2026-12-05). Test (`packages/cli/tests/office-export.test.ts`):
-  `a workbook saved without formula values goes to the editor with the engine values`.
+  decision, 2026-12-05). A formula the engine cannot compute, one `IFERROR` hides too, and
+  every formula that rests on it stay without a value, never with a wrong one (2026-12-24).
+  Test (`packages/cli/tests/office-export.test.ts`):
+  `a workbook saved without formula values goes to the editor with the engine values`,
+  `a formula the engine cannot compute, and what rests on it, prints without a value`.
 - **Which sheets (trial, 2026-12-11).** A workbook's PDF holds every visible sheet in tab
   order, each laid out by its own page setup, as Excel's Print › Entire workbook does;
   `--sheet <name>` (MCP `sheet`) prints that sheet alone, a hidden one too. A name the
@@ -1746,7 +1764,8 @@ editor behind, so its grid draws nothing`, `an editor still opening is asked aga
   editor for one sheet at a time (`exportAs('pdf', { settings: { sheet } })`, which makes
   that sheet the active one first) and the CLI joins the PDFs in order (pdf-lib), keeping the
   first part's document properties (title, author, subject, keywords, creator, producer,
-  dates, language) as the PDF of one sheet has them (Test `office-pdf-join.test.ts`: `the
+  dates, language) as the PDF of one sheet has them (`joinPdfs`,
+  `@gladoffice/pdf-text`; test `packages/pdf-text/tests/join.test.ts`: `the
 joined PDF of several sheets keeps the editor's document properties`); `detail.sheets`
   names what was printed. Chart sheets are left out of the default, as the CSV and HTML
   exports leave them. Of several sheets, one the editor cannot lay out (an empty one, one
@@ -1759,6 +1778,14 @@ joined PDF of several sheets keeps the editor's document properties`); `detail.s
   (`office-export.test.ts`): `an Excel PDF holds every visible sheet in order, and --sheet
 one`; (`apps/sheets/tests/control-hooks.test.ts`): `a PDF of a named sheet prints it though
 the opening makes another sheet active meanwhile`.
+  The app does the same where no user has chosen a sheet: Combine files, Pages > Insert and
+  Batch convert ask the hidden editor for the whole workbook (`settings.workbook`), which
+  prints the visible sheets (chart sheets too, as Excel does), leaves out empty ones and
+  names the hidden ones in a notice, which Batch convert lists. A sheet that cannot be laid
+  out for another reason fails the file with that reason. File > Export PDF stays the active
+  sheet. Tests: `a PDF of the whole workbook holds its visible sheets in order and names the
+hidden ones` (`control-hooks.test.ts`), `a hidden workbook's PDF is of all its visible
+sheets, for Combine and Batch convert alike` (`apps/web/tests/hidden-editor.test.ts`).
 - **Formula results are settled before the layout (trial, 2026-12-11).** The editor computes
   formulas in the background as the workbook loads, so an export that read the grid at once
   printed some results and left others blank, depending on the machine's load. The agent
@@ -1848,7 +1875,7 @@ browser): `convert docx→pdf writes the Docs editor's PDF with its pages and te
 a PDF from a Word file`; without a browser: `docx→pdf without a browser answers
 unavailable, needing a browser, naming Chrome`. (`packages/cli/tests/office-page.test.ts`, no browser): `office pages are one ES
 module per editor importing shared chunks`, `office pages leave out pdf.js, other languages'
-hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs` (the CLI decodes a `.gladdoc` to docx and a `.gladsheet` to xlsx before the page opens it), `the Sheets engine worker on the office page is the engine without its save tasks` (the page opens an xlsx and exports its PDF: the CSV open, the save plan and the Office compatibility repair that Sheets runs in its engine worker are modules that refuse there; the hash and the part-name repair the opening asks for, `part-case-task.ts`, stay), `office pages leave out the Docs .docx save worker and save serialization` (the
+hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs` (the CLI decodes a `.gladdoc` to docx and a `.gladsheet` to xlsx before the page opens it), `the Sheets engine worker on the office page is the engine without its save tasks` (the page opens an xlsx and exports its PDF: the CSV open, the save plan and the Office compatibility repair that Sheets runs in its engine worker are modules that refuse there; the hash and the part-name repair the opening asks for, `part-case-task.ts`, stay), `office pages parse the document without a worker`, `office pages leave out the Docs .docx save worker and save serialization` (the
 page never saves a .docx; were a build asked for, its fetch of the worker fails and the build
 runs on the page, as with the Markdown worker; the save's serialization, `doc-bytes.ts`, is a
 module that refuses there), `office pages leave out the image editor, the cut-out dialog and
@@ -1907,8 +1934,17 @@ picture, repeated headers merged) as `conversion_note`; the annotations, which t
 drops, as `annotations_dropped` with the count by type (`3 annotations are not kept: 1
 Highlight, 1 FreeText, 1 Stamp`; links and form widgets are not counted); form fields, whose
 values become plain text without their field names, as `form_fields_flattened` with the
-count; the same warning counts apart the dropdowns and lists, which the converter drops with
-their chosen values (`a PDF conversion says a dropdown is dropped, not kept as text`). To
+count. One rule for every target, in the app, the CLI and MCP: what a field shows on its page is
+page text (`shownText`): a text field's value as its number format shows it, read-only or not,
+the chosen labels of a drop-down or list, ☒ ☐ for a check box and ◉ ○ for a radio button; a
+hidden field and a password show nothing. The Office converter reads text fields, check boxes
+and radio buttons itself, so `withShownFields` hands it a copy whose drop-downs and lists are
+text fields and whose hidden fields are gone. `txt` puts each value beside the words of its
+line, after those on its left or else before those on its right, and one without words on its
+line at the page's end. Tests (`apps/pdf/tests/engine/convert-form-values.test.ts`): `To Text
+writes what a filled form shows beside its labels`, `Word, Excel and PowerPoint hold the chosen
+values of drop-downs and lists, and no hidden one`; (`pdf-read.test.ts`): `a PDF conversion
+keeps a dropdown's choice as text, to Word and to text`. To
 `txt`: pages that still have no text layer after OCR (only pictures, also inside a form
 XObject: a scan, as `pdf read` calls it; `a scan placed inside a form XObject also warns that
 it has no text layer`; `convert` recognizes such pages first, pdf-agent.md, OCR without the

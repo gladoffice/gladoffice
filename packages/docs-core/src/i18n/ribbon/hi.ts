@@ -374,6 +374,7 @@ export const hi = {
   ribbonCategoryN: 'श्रेणी {n}',
   ribbonSeriesN: 'शृंखला {n}',
   ribbonChartAddCategory: '+ श्रेणी',
+  ribbonChartNotNumbers: 'ऐसे मान जो संख्या नहीं हैं: {count}',
   ribbonChartAddSeries: '+ शृंखला',
   ribbonLinkInsertTitle: 'हाइपरलिंक सम्मिलित करें',
   ribbonLinkEditTitle: 'हाइपरलिंक संपादित करें',
@@ -619,6 +620,8 @@ export const hi = {
     'दस्तावेज़ में कोई शीर्षक (शीर्षक 1-6) नहीं है, विषय-सूची नहीं बनाई जा सकती।',
   ribbonTocNotFound:
     'अद्यतन करने के लिए कोई विषय-सूची फ़ील्ड नहीं मिली; पहले "विषय-सूची" बटन से एक सम्मिलित करें।',
+  ribbonTocFieldUnread:
+    'विषय-सूची अद्यतन नहीं हुई: इसकी फ़ील्ड में दिया गया बुकमार्क या स्तर पढ़े नहीं जा सके।',
   ribbonTocFieldLabel: 'विषय-सूची फ़ील्ड',
   ribbonIndexFieldLabel: 'अनुक्रमणिका फ़ील्ड',
   ribbonFootnote: 'फ़ुटनोट सम्मिलित करें',

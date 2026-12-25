@@ -8,6 +8,7 @@ import {
   removeQueueAnchors,
 } from '@gladoffice/docs-core/editor/ai-queue-anchors'
 import type { DocsEditQueueItem } from '@gladoffice/docs-core/ai/edit-queue'
+import { editorEdits } from './helpers/editor-edits'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 import { createDocsAgentQueue } from '../src/renderer/ai/agent-queue'
 const disposals: Array<() => void> = []
@@ -40,6 +41,7 @@ function fixture() {
   const adapter = createDocsAgentSurface({
     getEditor: () => editor,
     getSourceGeneration: () => 1,
+    edits: editorEdits(editor),
     editable: () => true,
     getNumIds: () => ({ bullet: null, ordered: null }),
   })

@@ -100,7 +100,7 @@ test('pdf OCR adds a searchable text layer using self-hosted assets', async ({ p
   test.setTimeout(90_000)
   const scanned = info.outputPath('scanned.pdf')
   const blank = await createBlankDocument(2, { width: 360, height: 160 })
-  await inspectPdf(blank, (doc) => {
+  await inspectPdf(blank, async (doc) => {
     // Full sentences let orientation detection recognize a confident upright scan.
     // Keep two pages to exercise the complete OCR job and saved text on both pages.
     for (let i = 0; i < 2; i++) {
@@ -112,7 +112,7 @@ test('pdf OCR adds a searchable text layer using self-hosted assets', async ({ p
       )
       insertObject(doc, i, text)
       generateContent(doc, i)
-      rasterizePage(doc, i, 150)
+      await rasterizePage(doc, i, 150)
       expect(extractPageText(doc, i).trim()).toBe('')
     }
     writeFileSync(scanned, doc.save())

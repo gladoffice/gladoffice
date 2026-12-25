@@ -37,7 +37,7 @@
       "text": "Afbeeldingen met een lange zijde groter dan 4096 pixels worden verkleind tot 4096."
     },
     {
-      "text": "TIFF-tags zoals resolutie (dpi), EXIF en kleurprofielen worden niet gekopieerd."
+      "text": "TIFF-tags zoals resolutie (dpi) en EXIF worden niet gekopieerd; XMP-gegevens en een RGB-kleurprofiel wel."
     }
   ],
   "sections": [

@@ -7,7 +7,7 @@ import { pageActions } from '@/app/document/pageActions';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { writeBookmarks } from '@/engine/pdfium/bookmarks';
+import { addAttachment } from '@/engine/pdfium/attachments';
 import { getPageBoxes } from '@/engine/pdfium/pages';
 import { ALL_PERMISSIONS, encryptDocument, PERMISSION } from '@/engine/pdfium/security';
 import { extractPageText } from '@/engine/pdfium/text';
@@ -128,6 +128,33 @@ it('PDF agent refuses attachments that are not readable PDFs without a change', 
   expect(await toolNames(agent)).not.toContain('pdf_pages_insert_file');
 });
 
+it('PDF agent moves the pages of an assemble-only PDF and is offered no other edit', async () => {
+  const locked = await PdfDocument.open(await textPdf());
+  encryptDocument(locked, {
+    userPassword: '',
+    ownerPassword: 'owner',
+    permissions: PERMISSION.ASSEMBLE,
+  });
+  const bytes = locked.save();
+  locked.dispose();
+  agent = await openAgent(bytes, {
+    readAttachment: attachments('other.pdf', await numberedPages(1)),
+  });
+  const names = await toolNames(agent);
+  expect(names).toEqual(
+    expect.arrayContaining(['pdf_pages_rotate', 'pdf_pages_insert_file', 'pdf_pages_replace']),
+  );
+  for (const name of ['pdf_pages_resize', 'pdf_pages_crop', 'pdf_text_replace', 'pdf_read_pages'])
+    expect(names).not.toContain(name);
+  const [moved, refused] = await send(agent, 'run', [
+    call('pdf_pages_reverse', {}),
+    call('pdf_text_replace', { page: 1, find: 'one', replacement: 'x' }),
+  ]);
+  expect(moved).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(refused).toMatchObject({ ok: false });
+  expect(historyStore.getState().past).toHaveLength(1);
+});
+
 it('PDF agent refuses pages of an attached PDF that does not allow copying', async () => {
   const locked = await PdfDocument.open(await textPdf());
   encryptDocument(locked, {
@@ -213,7 +240,7 @@ it('PDF agent offers page outputs only with new tabs and caps the number of part
 
 it('PDF agent says what extracted and split pages leave behind', async () => {
   const doc = await PdfDocument.open(await textPdf());
-  writeBookmarks(doc, [{ title: 'Two', pageIndex: 1, children: [] }]);
+  addAttachment(doc, 'data.txt', new Uint8Array([1]));
   const bytes = doc.save();
   doc.dispose();
   agent = await openAgent(bytes, { openOutput: () => true });
@@ -222,7 +249,7 @@ it('PDF agent says what extracted and split pages leave behind', async () => {
     call('pdf_pages_split', { every: 1 }),
   ]);
   for (const reply of replies)
-    expect(reply.ok && reply.value.output).toContain('Not copied from the original: bookmarks.');
+    expect(reply.ok && reply.value.output).toContain('Not copied from the original: attachments.');
 });
 
 it('PDF agent crops and restores pages through the crop command', async () => {

@@ -4,7 +4,7 @@
 // values (guard for the inline equation rule in docs/spec/docs-native-clipboard.md).
 import { expect, it } from 'vitest'
 import { latexToOmml } from '@gladoffice/math-latex/parse'
-import { ommlToMathML } from '../src/index'
+import { ommlToMathML } from '@gladoffice/math-latex'
 
 const MARKUP = /<img|<svg|<b>|<w:t>INJECTED/
 

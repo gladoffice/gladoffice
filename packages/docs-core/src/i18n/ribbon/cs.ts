@@ -374,6 +374,7 @@ export const cs = {
   ribbonCategoryN: 'Kategorie {n}',
   ribbonSeriesN: 'Řada {n}',
   ribbonChartAddCategory: '+ Kategorie',
+  ribbonChartNotNumbers: 'Hodnoty, které nejsou čísla: {count}',
   ribbonChartAddSeries: '+ Řada',
   ribbonLinkInsertTitle: 'Vložit hypertextový odkaz',
   ribbonLinkEditTitle: 'Upravit hypertextový odkaz',
@@ -618,6 +619,8 @@ export const cs = {
   ribbonTocNoHeadings: 'V dokumentu nejsou žádné nadpisy (Nadpis 1–6), obsah nelze vytvořit.',
   ribbonTocNotFound:
     'Nebylo nalezeno žádné pole obsahu k aktualizaci; nejprve ho vložte tlačítkem „Obsah“.',
+  ribbonTocFieldUnread:
+    'Obsah nebyl aktualizován: záložku ani úrovně uvedené v jeho poli se nepodařilo přečíst.',
   ribbonTocFieldLabel: 'Pole obsahu',
   ribbonIndexFieldLabel: 'Pole rejstříku',
   ribbonFootnote: 'Vložit poznámku pod čarou',

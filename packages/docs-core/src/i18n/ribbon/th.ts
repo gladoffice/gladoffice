@@ -373,6 +373,7 @@ export const th = {
   ribbonCategoryN: 'ประเภท {n}',
   ribbonSeriesN: 'ชุดข้อมูล {n}',
   ribbonChartAddCategory: '+ ประเภท',
+  ribbonChartNotNumbers: 'ค่าที่ไม่ใช่ตัวเลข: {count}',
   ribbonChartAddSeries: '+ ชุดข้อมูล',
   ribbonLinkInsertTitle: 'แทรกไฮเปอร์ลิงก์',
   ribbonLinkEditTitle: 'แก้ไขไฮเปอร์ลิงก์',
@@ -616,6 +617,8 @@ export const th = {
   ribbonTocUpdateTip: 'อัปเดตสารบัญให้ตรงกับหัวเรื่องปัจจุบัน',
   ribbonTocNoHeadings: 'เอกสารไม่มีหัวเรื่อง (หัวเรื่อง 1-6) จึงสร้างสารบัญไม่ได้',
   ribbonTocNotFound: 'ไม่พบเขตข้อมูลสารบัญที่จะอัปเดต โปรดแทรกสารบัญด้วยปุ่ม "สารบัญ" ก่อน',
+  ribbonTocFieldUnread:
+    'ไม่ได้อัปเดตสารบัญ: อ่านบุ๊กมาร์กหรือระดับที่เขตข้อมูลของสารบัญระบุไว้ไม่ได้',
   ribbonTocFieldLabel: 'เขตข้อมูลสารบัญ',
   ribbonIndexFieldLabel: 'เขตข้อมูลดัชนี',
   ribbonFootnote: 'แทรกเชิงอรรถ',

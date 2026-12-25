@@ -38,7 +38,7 @@
       "h2": "Ứng dụng Hình ảnh làm gì với ICO",
       "paragraphs": [
         "Ứng dụng Hình ảnh mở ICO bằng bộ giải mã trình duyệt. Biểu tượng nhiều cỡ mở thành một ảnh: cỡ trình duyệt chọn. Bạn sửa được; Tệp › Lưu dưới dạng… với **Hình ảnh PNG (.png)** tạo PNG giữ độ trong suốt.",
-        "Lưu dưới dạng **Biểu tượng Windows (.ico)** ghi ICO từ mọi ảnh: bốn PNG ở 16, 32, 48 và 256 px, mỗi ảnh co giãn vừa hình vuông, phần còn lại trong suốt. Tệp › Lưu với biểu tượng đã mở cũng ghi như vậy."
+        "Lưu dưới dạng **Biểu tượng Windows (.ico)** ghi ICO từ mọi ảnh: bốn PNG ở 16, 32, 48 và 256 px, mỗi ảnh co giãn vừa hình vuông, phần còn lại trong suốt. Tệp › Lưu với biểu tượng đã mở ghi các kích thước nó vốn có, và cả kích thước lớn hơn nếu bạn đã phóng to ảnh."
       ]
     }
   ],

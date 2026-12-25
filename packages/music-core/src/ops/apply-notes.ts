@@ -77,14 +77,13 @@ export function applyNoteOp(
       const { events } = list
       checkNote(events, op.note)
       const event = events[op.note - 1]!
+      const was = chordParts(event)
+      const allTied = event.tie === true
       if (op.pitch !== undefined) {
         if (op.pitch === null) {
           if (event.grace)
             throw rejected('a grace note is not a rest; deleteNote removes it', op.op)
-          event.pitch = null
-          delete event.tie
-          // the note's kept MusicXML elements go with it (score-model.md, Kept MusicXML elements)
-          delete event.extra
+          toRest(event)
         } else {
           event.pitch = resolvePitch(op.pitch, op.op)
           checkMidi(event.pitch, op.op)
@@ -97,8 +96,13 @@ export function applyNoteOp(
         if (chord.length) event.chord = [...new Set(chord)].sort((x, y) => x - y)
         else delete event.chord
       }
-      if (event.pitch === null) delete event.chord
-      if (!event.chord) delete event.blend
+      if (event.pitch !== null && (op.pitch !== undefined || op.chord !== undefined)) {
+        // each pitch keeps its velocity and tie; a new one takes the note's
+        const part = (pitch: number, from = was.find((p) => p.pitch === pitch)) =>
+          from ? { ...from, pitch } : { pitch, vel: event.vel, tie: allTied }
+        const chord = (event.chord ?? []).map((p) => part(p))
+        setChordParts(event, part(event.pitch, was[0]), chord)
+      }
       if (op.blend !== undefined) {
         if (op.blend && (!event.chord || event.grace))
           throw rejected('only a chord can blend: give the note more pitches with chord', op.op)

@@ -6,12 +6,14 @@ import {
   createField,
   deleteField,
   FIELD,
-  flattenForms,
   freeSignatureName,
   readFields,
+  renamedTo,
   resetFields,
   setFieldValue,
+  typedValue,
   updateField,
+  type FieldInput,
   type FieldPatch,
   type FieldSpec,
   type FieldType,
@@ -19,6 +21,7 @@ import {
 } from '@/engine/pdfium/forms';
 import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
 import type { PdfDocument } from '@/engine/pdfium/document';
+import { onPages } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import {
@@ -26,9 +29,10 @@ import {
   readDocument,
   runBytesOp,
   runDocumentOp,
-  settleRestores,
+  runNamedOp,
   type DocumentOpGuard,
 } from '@/app/document/runDocumentOp';
+import { commitTyped, typedCommit, typedIn } from '@/app/document/turns';
 import {
   commitFieldValue,
   hasFormScripts,
@@ -119,16 +123,15 @@ interface FormFillResult {
   status: 'complete' | 'missing' | 'rejected' | 'stale' | 'unavailable';
   missing: LogicalField[];
 }
-let pendingFieldCommit: Promise<boolean> | null = null;
 let fillingRequest = 0;
 
 /**
- * Ends the field edit in progress and waits for every field commit; false when one was
- * refused. Synchronous `true` with nothing to wait for, so a save that follows starts in
+ * Ends the field edit in progress and waits for every commit of typed text; false when one
+ * was refused. Synchronous `true` with nothing to wait for, so a save that follows starts in
  * the same task.
  */
 export function settleFieldCommits(): Promise<boolean> | true {
-  const pending = pendingFieldCommit;
+  const pending = typedCommit();
   if (!pending && !formFieldFocus.active()) return true;
   return (async () => {
     const accepted = await formFieldFocus.commitActive();
@@ -209,7 +212,7 @@ async function recalculate(doc: PdfDocument): Promise<ScriptOutcome | null> {
 async function applyFieldValue(
   pageIndex: number,
   index: number,
-  value: string | boolean | string[],
+  value: FieldInput,
   guard: DocumentOpGuard,
 ): Promise<boolean> {
   const captured = documentStore.getState();
@@ -235,32 +238,25 @@ async function applyFieldValue(
     return false;
   const assertCurrent = () => {
     guard.assertCurrent?.();
-    const current = documentStore.getState();
-    if (
-      current.doc !== expected ||
-      current.sourceGeneration !== captured.sourceGeneration ||
-      current.formScripts !== captured.formScripts ||
-      current.revision !== captured.revision ||
-      current.pageRevisions !== captured.pageRevisions ||
-      !canFillForms()
-    )
+    if (documentStore.getState().formScripts !== captured.formScripts || !canFillForms())
       throw new DocumentOpCancelled();
   };
   let outcome: ScriptOutcome | null = null;
   const ok = await runDocumentOp(
-    'fill',
+    `fill: ${onPages([pageIndex])}, field "${field.name}"`,
     async (doc) => {
       assertCurrent();
       const target = readFields(doc, pageIndex).find((item) => item.index === index);
       if (!target || target.name !== field.name || target.type !== field.type || target.readOnly)
         throw new DocumentOpCancelled();
-      if (!captured.formScripts) setFieldValue(doc, pageIndex, index, value);
+      const typed = typedValue(doc, pageIndex, index, value);
+      if (!captured.formScripts) setFieldValue(doc, pageIndex, index, typed);
       else {
-        outcome = await commitFieldValue(doc, pageIndex, index, value, getFormScriptRunner());
+        outcome = await commitFieldValue(doc, pageIndex, index, typed, getFormScriptRunner());
         if (!outcome.accepted) throw new DocumentOpCancelled();
       }
     },
-    { assertCurrent, onCommitted: guard.onCommitted, run: guard.run },
+    { ...guard, assertCurrent, typing: true },
   );
   if (documentStore.getState().sourceGeneration === captured.sourceGeneration) {
     report(outcome);
@@ -280,7 +276,7 @@ export const formActions = {
     const { doc } = documentStore.getState();
     const fieldName = name ?? (doc ? freeSignatureName(doc) : 'Signature1');
     return runBytesOp(
-      'field',
+      `field: ${onPages([pageIndex])}, "${fieldName}"`,
       (bytes) => addSignatureField(bytes, pageIndex, rect, fieldName),
       guard,
     );
@@ -288,7 +284,7 @@ export const formActions = {
   async create(pageIndex: number, spec: FieldSpec, guard: DocumentOpGuard = {}): Promise<boolean> {
     let name = '';
     const ok = await runDocumentOp(
-      'field',
+      `field: ${onPages([pageIndex])}, new`,
       (doc) => {
         const idx = createField(doc, pageIndex, spec);
         name = readFields(doc, pageIndex).find((f) => f.index === idx)?.name ?? '';
@@ -312,50 +308,38 @@ export const formActions = {
     patch: FieldPatch,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    if (patch.name !== undefined) {
-      const sel = formStore.getState().selected;
-      if (sel && sel.pageIndex === pageIndex && sel.index === index)
-        formStore.getState().select({ ...sel, name: patch.name });
-    }
-    return runDocumentOp(
-      'field',
-      (doc) => {
-        // A tooltip edit rewrites the file, which would invalidate its signatures.
-        if (patch.alternateName !== undefined && isSigned(doc))
-          throw new UserFacingError(t('forms.tooltipSigned'));
-        updateField(doc, pageIndex, index, patch);
-      },
-      guard,
-    );
+    return commitTyped(async () => {
+      const { selected: sel, select } = formStore.getState();
+      const { doc } = documentStore.getState();
+      let name: string | undefined;
+      if (doc && patch.name && sel?.pageIndex === pageIndex && sel.index === index)
+        try {
+          ({ name } = renamedTo(doc, pageIndex, index, patch.name));
+        } catch {
+          // the operation refuses the name with its sentence
+        }
+      if (name) select({ ...sel!, name });
+      const ok = await runDocumentOp(
+        `field: ${onPages([pageIndex])}, ${JSON.stringify(patch)}`,
+        (doc) => {
+          // A tooltip edit rewrites the file, which would invalidate its signatures.
+          if (patch.alternateName !== undefined && isSigned(doc))
+            throw new UserFacingError(t('forms.tooltipSigned'));
+          updateField(doc, pageIndex, index, patch);
+        },
+        { ...guard, typing: true },
+      );
+      if (!ok && name && formStore.getState().selected?.name === name) select(sel);
+      return ok;
+    });
   },
-  /**
-   * One field commit at a time: a commit made while another is saving waits for it
-   * instead of being refused (and its text reset) by the busy document pipeline.
-   */
   setValue(
     pageIndex: number,
     index: number,
-    value: string | boolean | string[],
+    value: FieldInput,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const { sourceGeneration } = documentStore.getState();
-    const previous = pendingFieldCommit;
-    const work = (async () => {
-      if (previous) await previous.catch(() => false);
-      // asked again after each wait: an Undo queued meanwhile may have taken the document
-      for (let restores; (restores = settleRestores());) await restores;
-      if (documentStore.getState().sourceGeneration !== sourceGeneration) return false;
-      return applyFieldValue(pageIndex, index, value, guard);
-    })();
-    pendingFieldCommit = work;
-    void work
-      .finally(() => {
-        if (pendingFieldCommit === work) pendingFieldCommit = null;
-      })
-      .catch(() => {
-        /* The caller receives committed-acknowledgement errors. */
-      });
-    return work;
+    return commitTyped(() => applyFieldValue(pageIndex, index, value, guard));
   },
   fillProgress() {
     const { doc, loading } = documentStore.getState();
@@ -445,7 +429,7 @@ export const formActions = {
   },
   async remove(pageIndex: number, index: number, guard: DocumentOpGuard = {}): Promise<boolean> {
     const ok = await runDocumentOp(
-      'field',
+      `field: ${onPages([pageIndex])}, one deleted`,
       // a signed file keeps its old revisions (and the value in them) to keep its signatures
       (doc) => deleteField(doc, pageIndex, index, !isSigned(doc)),
       guard,
@@ -456,7 +440,7 @@ export const formActions = {
   async reset(guard: DocumentOpGuard = {}): Promise<boolean> {
     let outcome: ScriptOutcome | null = null;
     const ok = await runDocumentOp(
-      'reset',
+      'reset: every form field',
       async (doc) => {
         resetFields(doc);
         outcome = await recalculate(doc);
@@ -471,9 +455,10 @@ export const formActions = {
     documentStore.getState().setFormScripts(on);
   },
   flatten(guard: DocumentOpGuard = {}): Promise<boolean> {
-    return runDocumentOp('flatten', (doc) => flattenForms(doc), guard);
+    return runNamedOp('flatten', [], 'every form field', guard);
   },
   async exportXfdf(): Promise<boolean> {
+    if (typedCommit() && !(await typedIn())) return false;
     const captured = documentStore.getState();
     const source = captured.doc;
     if (!source || source.isDisposed || captured.loading) return false;
@@ -504,7 +489,7 @@ export const formActions = {
     const xml = new TextDecoder().decode(file.bytes);
     let applied = 0;
     let outcome: ScriptOutcome | null = null;
-    const ok = await runDocumentOp('import', async (doc) => {
+    const ok = await runDocumentOp('import: form fields', async (doc) => {
       applied = importXfdf(doc, xml).applied;
       outcome = await recalculate(doc);
     });

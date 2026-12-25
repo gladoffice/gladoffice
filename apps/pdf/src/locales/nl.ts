@@ -72,7 +72,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Naar PowerPoint',
   'ribbon.convert.toImages': 'Naar afbeeldingen',
   'ribbon.convert.toText': 'Naar tekst',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Tekst herkennen',
   'ribbon.convert.extractImages': 'Afbeeldingen extraheren',
   'ribbon.convert.extractText': 'Tekst extraheren',
   'ribbon.review.highlight': 'Markeren',
@@ -225,6 +225,8 @@ export default {
     '“{name}” gebruikt een beveiligingshandler die niet wordt ondersteund.',
   'dialogs.error.outOfMemory':
     '“{name}” is te groot om te openen met het beschikbare geheugen. Sluit andere tabbladen en probeer het opnieuw.',
+  'dialogs.error.tooLarge':
+    'Het resultaat zou te groot zijn om op te slaan, dus is er niets gewijzigd. Splits de PDF en probeer het opnieuw met de delen.',
   'dialogs.error.unexpected': 'Dit kon niet worden voltooid. Probeer het opnieuw.',
   'dialogs.error.copyNotAllowed':
     'Met de machtigingen van deze PDF kun je de pagina’s niet kopiëren zonder het eigenaarswachtwoord.',
@@ -256,7 +258,6 @@ export default {
   'dialogs.extract.remove': 'De pagina’s na het extraheren uit dit document verwijderen',
   'dialogs.extract.submit': 'Extraheren…',
   'dialogs.extract.notCopied': 'Niet overgenomen uit het origineel: {parts}',
-  'dialogs.extract.pageLabels': 'Paginalabels',
   'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Pagina’s vervangen',
   'dialogs.replace.file': 'Vervangend bestand',
@@ -386,8 +387,11 @@ export default {
     'Verwijdert alle tekst- en vectorobjecten op die pagina’s zodat niets kan worden hersteld, ten koste van doorzoekbare tekst.',
   'dialogs.applyRedactions.submit': 'Toepassen',
   'dialogs.applyRedactions.done': '{count} markering(en) weggelakt.',
+  'dialogs.applyRedactions.pictures':
+    'Omgezet in afbeeldingen omdat verborgen tekst of meer dan gewone tekst en lijnen moest worden verwijderd (met Tekst herkennen zijn ze weer doorzoekbaar): pagina(’s) {pages}',
+  'dialogs.applyRedactions.removed': 'Ook verwijderde formuliervelden en opmerkingen: {items}',
   'dialogs.applyRedactions.elsewhere': 'De weggelakte tekst staat nog in: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Niet doorzocht: {places}',
   'dialogs.removeMetadata.signed':
     'Deze PDF is digitaal ondertekend. Bij het verwijderen van de metagegevens wordt het hele bestand herschreven, waardoor de handtekeningen ongeldig worden.',
   'dialogs.createId.title': 'Nieuw digitaal ID',
@@ -618,6 +622,8 @@ export default {
   'forms.signatureHint':
     'Sleep om een leeg handtekeningveld te plaatsen; onderteken het met Beveiligen ▸ Ondertekenen.',
   'forms.name': 'Naam',
+  'forms.nameTaken': 'Een ander veld heet al “{name}”. Kies een andere naam.',
+  'forms.nameDot': 'De naam van een veld mag geen punt bevatten.',
   'forms.tooltip': 'Knopinfo',
   'forms.tooltipSigned':
     'Deze PDF is digitaal ondertekend. Als je de knopinfo van een veld wijzigt, worden de handtekeningen ongeldig, dus de knopinfo is niet gewijzigd.',
@@ -681,6 +687,8 @@ export default {
   'protect.certifyHint': 'Het document certificeren en latere wijzigingen beperken.',
   'protect.redactTextHint': 'Sleep over tekst om die te markeren om weg te lakken.',
   'protect.redactAreaHint': 'Trek een kader om een gebied te markeren om weg te lakken.',
+  'protect.redactScan':
+    'De tekst op deze pagina is verborgen of ligt onder een afbeelding, dus Tekst markeren kan hier niet worden gebruikt. Gebruik Gebied markeren en teken een kader over de woorden.',
   'signatures.none': 'Dit document bevat geen digitale handtekeningen.',
   'signatures.status.valid': 'Handtekening geldig',
   'signatures.status.modified': 'Document gewijzigd na ondertekening',

@@ -21,6 +21,7 @@ import { NEUTRAL_FILTERS } from '../types-image'
 import { SHAPES } from '../data/shapes'
 import { RATE_MAX, RATE_MIN } from '../video/model'
 import { mapSpec } from '../map/glad-schema'
+import { LIMITS } from './glad-limits'
 import {
   autoLayout,
   ALIGNS,
@@ -129,14 +130,14 @@ const cell = obj(
 
 const styleRange = (key: keyof typeof CHART_STYLE_RANGES) =>
   range(CHART_STYLE_RANGES[key][0], CHART_STYLE_RANGES[key][1])
-const text500 = { type: 'string', maxLength: 500 }
+const text500 = { type: 'string', maxLength: LIMITS.name }
 /** a chart's data and options, as `sanitizeChart` (glad-chart.ts) rebuilds them */
 const chart = obj(
   {
     // the type and the lists' presence are the reader's gate (glad-schema.ts)
     type: true,
     grouping: oneOf(['clustered', 'stacked', 'percent']),
-    categories: list(text500, { maxItems: 1000 }),
+    categories: list(text500, { maxItems: LIMITS.chartCategories }),
     series: list(
       obj(
         {
@@ -150,7 +151,7 @@ const chart = obj(
         ['name', 'values'],
         true,
       ),
-      { maxItems: 255 },
+      { maxItems: LIMITS.chartSeries },
     ),
     title: text500,
     legend: oneOf(['none', 'bottom', 'top', 'right', 'left']),
@@ -223,10 +224,10 @@ export const TYPE_VALUES: Record<string, Fields> = {
     bulletColor: color,
     bulletSize: range(25, 400),
     numberStyle: oneOf(NUMBER_STYLES),
-    numberStart: int(1, 32767),
+    numberStart: int(1, LIMITS.numberStart),
     vertical: oneOf(['vert', 'vert270', 'stacked']),
     columns: int(1, 16),
-    columnGap: range(0, 2000),
+    columnGap: range(0, LIMITS.gap),
     navState: obj({ style: oneOf(NAV_STYLES), active: bool, color }, ['style']),
     warp: obj(
       {
@@ -235,7 +236,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
       },
       ['preset'],
     ),
-    insets: fourSides(range(0, 2000)),
+    insets: fourSides(range(0, LIMITS.gap)),
     wrap: bool,
     field: oneOf(['slide-number', 'date']),
     fieldType: pattern(/^datetime(?:[1-9]|1[0-3])$/),

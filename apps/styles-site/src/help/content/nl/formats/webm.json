@@ -44,7 +44,7 @@
           "text": "De app slaat WebM op met VP9-video of VP8 als je browser geen VP9 kan coderen, en Opus- of Vorbis-audio."
         },
         {
-          "text": "Bij opslaan als MP4 wordt VP9-, VP8- of AV1-beeld uit WebM opnieuw gecodeerd als H.264. Het Opus-geluid wordt AAC als je browser AAC kan coderen."
+          "text": "Bij opslaan als MP4 wordt VP9-, VP8- of AV1-beeld uit WebM opnieuw gecodeerd als H.264. Het Opus-geluid wordt AAC."
         },
         {
           "text": "Transparantie in een VP9- of VP8-WebM blijft niet behouden bij het opslaan."

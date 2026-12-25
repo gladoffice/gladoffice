@@ -18,15 +18,22 @@
   const count = protectActions.redactionCount();
   let rasterize = $state(false);
   const submit = async () => {
-    const places = await protectActions.applyRedactions(rasterize);
-    if (!places) return;
-    const message = t('dialogs.applyRedactions.done', { count });
-    if (places.length) {
-      const left = placesText(places, (place) =>
-        typeof place === 'number' ? t('view.pageLabel', { page: place }) : t(PLACES[place]),
-      );
-      showToast(`${message} ${t('dialogs.applyRedactions.elsewhere', { places: left })}`, 'info');
-    } else showToast(message, 'success');
+    const redacted = await protectActions.applyRedactions(rasterize);
+    if (!redacted) return;
+    const { places, pictures, removed } = redacted;
+    const page = (number: number) => t('view.pageLabel', { page: number });
+    const { found, unsearched } = placesText(places, (place, file) =>
+      typeof place === 'number' ? page(place) : file || t(PLACES[place]),
+    );
+    const items = removed.map((what) => (typeof what === 'number' ? page(what) : `"${what}"`));
+    const notes = [
+      pictures.length && t('dialogs.applyRedactions.pictures', { pages: pictures.join(', ') }),
+      items.length && t('dialogs.applyRedactions.removed', { items: items.join(', ') }),
+      found && t('dialogs.applyRedactions.elsewhere', { places: found }),
+      unsearched && t('dialogs.applyRedactions.unsearched', { places: unsearched }),
+    ].filter(Boolean);
+    const message = [t('dialogs.applyRedactions.done', { count }), notes.join('; ')];
+    showToast(message.join(' ').trim(), notes.length ? 'info' : 'success');
     done();
   };
 </script>

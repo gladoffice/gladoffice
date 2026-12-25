@@ -5,7 +5,9 @@ import type { Op, OpResult, RunEnv, Target, TopBlock } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
 import { dateResult, switchOf } from '../editor/date-field'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
+import { fieldMarks } from '../editor/field-codes'
 import { posAfterText } from './after-text'
+import { blockNumber } from './block-numbers'
 import { validateShape } from './ops/validate'
 import { markChanged, matchTarget } from './ops/targets'
 
@@ -228,10 +230,6 @@ function liveTextOf(node: PmNode, excludeRef?: string): string {
   return out
 }
 
-function markOf(node: PmNode, name: string): Mark | undefined {
-  return node.marks.find((m) => m.type.name === name)
-}
-
 function seqIdentifier(args: string): string | undefined {
   return tokens(args.replace(/\\\S+(?:\s+"[^"]*"|\s+\S+)?/g, ' '))[0]
 }
@@ -313,11 +311,12 @@ function resolveField(op: Op, doc: PmNode, pos: number, lang: string | undefined
 }
 
 /** position inside the block where the field goes: end, start, or right after `afterText` */
-function insertionPos(b: TopBlock, op: Op): number {
+function insertionPos(b: TopBlock, op: Op, doc: PmNode): number {
   const contentStart = b.pos + 1
   const contentEnd = b.pos + b.node.nodeSize - 1
   if (typeof op.afterText !== 'string') return op.position === 'start' ? contentStart : contentEnd
-  const where = posAfterText(b.node, contentStart, op.afterText, `block ${b.index}`)
+  const name = `block ${blockNumber(doc, b.index)}`
+  const where = posAfterText(b.node, contentStart, op.afterText, name)
   if ('error' in where) throw new Error(`insertField: ${where.error}`)
   return where.pos
 }
@@ -339,7 +338,7 @@ function singleTextBlock(op: Op, env: RunEnv, name: string): TopBlock {
   const b = blocks[0]!
   if (!TEXT_BLOCKS.has(b.node.type.name)) {
     throw new Error(
-      `${name}: block ${b.index} is ${b.node.type.name === 'docProtected' ? 'protected' : `a ${b.node.type.name}`}; target a paragraph, heading or list item`,
+      `${name}: block ${blockNumber(env.tr.doc, b.index)} is ${b.node.type.name === 'docProtected' ? 'protected' : `a ${b.node.type.name}`}; target a paragraph, heading or list item`,
     )
   }
   return b
@@ -348,7 +347,7 @@ function singleTextBlock(op: Op, env: RunEnv, name: string): TopBlock {
 function runInsertField(op: Op, env: RunEnv): OpResult {
   const { tr, schema } = env
   const b = singleTextBlock(op, env, 'insertField')
-  const pos = insertionPos(b, op)
+  const pos = insertionPos(b, op, tr.doc)
   const r = resolveField(op, tr.doc, pos, env.ctx.styles?.lang)
   const fieldMark = r.refName
     ? schema.marks.refField!.create({ name: r.refName, instr: ` ${r.instr.trim()} `, dirty: false })
@@ -394,13 +393,15 @@ interface FieldRun {
 function fieldRuns(doc: PmNode): FieldRun[] {
   const out: FieldRun[] = []
   doc.descendants((node, pos) => {
-    if (!node.isText) return true
-    const instr = markOf(node, 'instrField')
-    const ref = markOf(node, 'refField')
+    const empty = !node.isText
+    const own = fieldMarks(node)
+    const marks = empty && own.length ? [...inheritedMarks(doc, pos), ...own] : own
+    const instr = marks.find((m) => m.type.name === 'instrField')
+    const ref = marks.find((m) => m.type.name === 'refField')
     const mark = instr ?? ref
     if (!mark) return true
     const prev = out[out.length - 1]
-    if (prev && prev.end === pos && (prev.instr ?? prev.ref)!.eq(mark)) {
+    if (prev && !empty && prev.end === pos && (prev.instr ?? prev.ref)!.eq(mark)) {
       prev.end += node.nodeSize
       prev.text += node.text ?? ''
       prev.split = true
@@ -409,7 +410,7 @@ function fieldRuns(doc: PmNode): FieldRun[] {
         pos,
         end: pos + node.nodeSize,
         text: node.text ?? '',
-        marks: node.marks,
+        marks,
         split: false,
         instr,
         ref,
@@ -436,6 +437,7 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
         : m,
     )
   const rewrite = (run: FieldRun, value: string, dirty: boolean | null) => {
+    if (!value && !run.text) return
     const text = value || ' '
     const from = tr.mapping.map(run.pos)
     const to = tr.mapping.map(run.end)

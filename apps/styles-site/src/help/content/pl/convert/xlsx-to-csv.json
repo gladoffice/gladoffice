@@ -47,7 +47,7 @@
       "text": "Formuły stają się wynikami, a formatowanie, scalone komórki, wykresy i obrazy są pomijane."
     },
     {
-      "text": "Separatorem zawsze jest przecinek, a wiersze kończą się znakami końca wiersza Windows (CRLF)."
+      "text": "Separatorem jest przecinek albo średnik, gdy w Twoim regionie ułamki dziesiętne pisze się z przecinkiem, tak jak w Excelu. Wiersze kończą się znakami końca wiersza Windows (CRLF)."
     },
     {
       "text": "Arkusz, którego tekst przekracza 64 miliony znaków, jest za duży do eksportu, o czym aplikacja informuje."
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Czy mogę uzyskać CSV ze średnikami zamiast przecinków?",
-      "a": "Eksportuj CSV zawsze używa przecinków. W programach oczekujących średników zwykle można podać separator przy imporcie. Jeśli tabulatory są odpowiednie, użyj Plik › Eksportuj TSV…"
+      "a": "Tak. Eksportuj CSV używa średników, gdy w Ustawienia › Region wybrany jest kraj zapisujący ułamki dziesiętne z przecinkiem, np. Niemcy, a w pozostałych przypadkach przecinków. Jeśli tabulatory są odpowiednie, użyj Plik › Eksportuj TSV…"
     },
     {
       "q": "Dlaczego daty lub liczby w CSV wyglądają inaczej?",

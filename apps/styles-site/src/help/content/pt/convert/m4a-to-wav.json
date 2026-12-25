@@ -37,7 +37,7 @@
       "text": "O WAV é muito maior: cerca de 10 MB por minuto de som estéreo a 44.1 kHz e 16 bits."
     },
     {
-      "text": "Título, artista, imagem da capa e capítulos não são copiados."
+      "text": "O título, o artista e o álbum são copiados; a imagem da capa e os capítulos não."
     },
     {
       "text": "Os detalhes que um M4A AAC descartou não voltam."
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Posso converter M4A no Firefox?",
-      "a": "Sim. Converter de M4A só exige que o navegador o decodifique, o que os navegadores atuais fazem com AAC. Só salvar como M4A exige um codificador AAC, que o Firefox não tem."
+      "a": "Sim. Converter de M4A só exige que o navegador o decodifique, o que os navegadores atuais fazem com AAC."
     }
   ],
   "related": [

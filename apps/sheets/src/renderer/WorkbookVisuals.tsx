@@ -20,7 +20,8 @@ export {
   installCellImages,
 } from './workbook-visuals/install'
 export type { ShapeEditChanges, SparklineGroupState } from './workbook-visuals/install'
-export { mirrorCornerX, floatDomLayout, clampExplicitTo } from './workbook-visuals/editable-frame'
+export { mirrorCornerX, floatDomLayout } from './workbook-visuals/editable-frame'
+export { clampExplicitTo, keptAnchor } from './workbook-visuals/editable-frame'
 export { ImageVisual } from './workbook-visuals/shape-image'
 export { BarChart } from './workbook-visuals/bar-chart'
 export {

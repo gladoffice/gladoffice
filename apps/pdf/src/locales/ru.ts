@@ -73,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'В PowerPoint',
   'ribbon.convert.toImages': 'В изображения',
   'ribbon.convert.toText': 'В текст',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Распознать текст',
   'ribbon.convert.extractImages': 'Извлечь изображения',
   'ribbon.convert.extractText': 'Извлечь текст',
   'ribbon.review.highlight': 'Выделение цветом',
@@ -224,6 +224,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '«{name}» использует неподдерживаемый обработчик защиты.',
   'dialogs.error.outOfMemory':
     'Файл «{name}» слишком велик для открытия при доступном объёме памяти. Закройте другие вкладки и повторите попытку.',
+  'dialogs.error.tooLarge':
+    'Результат был бы слишком большим для сохранения, поэтому ничего не изменено. Разделите PDF и повторите попытку с его частями.',
   'dialogs.error.unexpected': 'Не удалось выполнить операцию. Повторите попытку.',
   'dialogs.error.copyNotAllowed':
     'Без пароля владельца настройки доступа к этому PDF не позволяют копировать его страницы.',
@@ -255,7 +257,6 @@ export default {
   'dialogs.extract.remove': 'Удалить страницы из этого документа после извлечения',
   'dialogs.extract.submit': 'Извлечь…',
   'dialogs.extract.notCopied': 'Не скопировано из оригинала: {parts}',
-  'dialogs.extract.pageLabels': 'Метки страниц',
   'dialogs.extract.tags': 'Теги',
   'dialogs.replace.title': 'Замена страниц',
   'dialogs.replace.file': 'Файл-замена',
@@ -383,8 +384,11 @@ export default {
     'Удаляет все текстовые и векторные объекты на этих страницах, чтобы ничего нельзя было восстановить, ценой потери возможности поиска по тексту.',
   'dialogs.applyRedactions.submit': 'Применить',
   'dialogs.applyRedactions.done': 'Применено пометок для скрытия: {count}.',
+  'dialogs.applyRedactions.pictures':
+    'Преобразовано в изображения, так как требовалось удалить скрытый текст или не только обычный текст и линии (команда «Распознать текст» вернёт возможность поиска): стр. {pages}',
+  'dialogs.applyRedactions.removed': 'Также удалены поля форм и комментарии: {items}',
   'dialogs.applyRedactions.elsewhere': 'Скрытый текст всё ещё есть здесь: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Поиск не выполнялся здесь: {places}',
   'dialogs.removeMetadata.signed':
     'В этом PDF есть цифровая подпись. При удалении метаданных весь файл будет перезаписан, и его подписи станут недействительными.',
   'dialogs.createId.title': 'Новый цифровой ID',
@@ -613,6 +617,8 @@ export default {
   'forms.signatureHint':
     'Перетащите, чтобы разместить пустое поле подписи; подпишите его через Защита ▸ Подписать.',
   'forms.name': 'Имя',
+  'forms.nameTaken': 'Другое поле уже называется «{name}». Выберите другое имя.',
+  'forms.nameDot': 'Имя поля не может содержать точку.',
   'forms.tooltip': 'Подсказка',
   'forms.tooltipSigned':
     'Этот PDF подписан цифровой подписью. Изменение подсказки поля сделало бы его подписи недействительными, поэтому подсказка не была изменена.',
@@ -672,6 +678,8 @@ export default {
   'protect.certifyHint': 'Заверьте документ и ограничьте последующие изменения.',
   'protect.redactTextHint': 'Проведите по тексту, чтобы пометить его для скрытия.',
   'protect.redactAreaHint': 'Выделите рамку, чтобы пометить область для скрытия.',
+  'protect.redactScan':
+    'Текст на этой странице скрыт или находится под изображением, поэтому команду «Пометить текст» здесь использовать нельзя. Выберите «Пометить область» и нарисуйте рамку поверх слов.',
   'signatures.none': 'В этом документе нет цифровых подписей.',
   'signatures.status.valid': 'Подпись действительна',
   'signatures.status.modified': 'Документ изменён после подписания',

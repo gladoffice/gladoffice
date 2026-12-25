@@ -145,6 +145,48 @@ Save, quick access) first ends the text edit in progress, as a click elsewhere w
 so the saved file has the wrap that ending the edit applies. A background save leaves
 the caret where it is.
 
+A word an input method is still composing is no edit until it ends, but it is not lost: it
+lands as it stands when its page is unloaded (scrolled far away) and before the document is
+serialised (a save, a recovery copy, a document operation; `commitComposition`). After a
+background save the input method goes on in the same box, and the finished word is the next
+edit. Tests: `PDF text overlay keeps a word still being composed when its page unloads` and
+`… when the document is saved` (`apps/pdf/tests/app/edit-overlays.test.ts`), `a word an input
+method still composes is kept when its page scrolls away` (`e2e/web/pdf-edit.spec.ts`).
+
+Wrap decides what a line does that grows as it is typed: off (the default), it widens to the
+right; on, it is broken again within the box. An edit that takes out a line end of a paragraph
+(words replaced across it, Delete at the end of a line) joins two lines the document had
+broken, so with Wrap off as well they are broken again within the width the paragraph had, in
+the same undo step, when they would be wider. The other lines keep their breaks, and every line
+its own left edge, as lines are centred, indented or hanging in a list: what is broken off a
+joined line goes to the edge its words had before, what is broken off another line to that
+line's. Tests (`apps/pdf/tests/app/cov-edit-text-overlay.test.ts`): `Wrap: off breaks lines that
+an edit joined within the paragraph's width, while typing` and `… when the edit ends`, `Wrap: off
+leaves an edited run that outgrew its box as it is`; `…: a joined line too wide is broken, its
+rest at the edge its words had, the others stay` for centred lines, a first line indented and a
+hanging list (`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
+a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
+
+Typing never stops for a font. A letter the text's font lacks may have to wait for its font
+(fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile
+goes into the box at once and into the document in the same order, once the font is there. The
+box does not go back to the document's text before that, also when it is left and entered again.
+Undo, Redo, Duplicate, Merge and every key outside the box wait, as they would act on a text
+that is not in the document yet. When the font cannot be had, the message says that the edit was
+not applied, and the box shows the text the document has again: with the message, never without a
+word. A box always shows its run's text, with what was typed in it while that waits; this holds
+for a box that first appears or scrolls back into view meanwhile too, so the next letter never
+replaces the line. Tests (`apps/pdf/tests/app/typing-while-font-loads.test.ts`): `every letter
+typed, pasted or deleted while a font loads is in the text, in order`, `a box that appears while a
+font loads has its line, and a letter typed is added to it`, `a box scrolled away and back while
+its text waits for a font shows what was typed`, `a box left and entered again …`, `two boxes
+typed in by turns …`, `letters typed in the middle keep the caret, and Undo waits for them`, `a
+word composed while a font loads …`, `a word an input method composes while the font arrives goes
+on`, `another document opened while a font loads has its own text only`, `a font that cannot be
+had: the message says so as the box goes back to the text of the document`, `a box left before the
+font fails …`; `letters typed while a fallback font loads are all saved`
+(`e2e/web/pdf-cjk.spec.ts`).
+
 These letters, copy, cut and paste, and the viewer's H (hand) and V (Select) follow the keyboard
 layout (quality.md, Shortcut letters). With Alt they are no shortcut: AltGr types letters.
 

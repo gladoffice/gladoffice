@@ -5,7 +5,7 @@ import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { Page } from '@/engine/text/model/Page';
 import type { TextRun } from '@/engine/text/model/TextRun';
 import { writeUtf16 } from '@/engine/text/pdfiumShim';
-import { collectMemberPtrs } from '@/engine/text/commands/editTextHelpers';
+import { collectMemberPtrs, drawsAs } from '@/engine/text/commands/editTextHelpers';
 import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 
 // Narrowest base-14 glyph ("i") is ~0.22em, so ink well under ~0.15em per
@@ -51,6 +51,7 @@ export class PdfiumTextWriter {
         return false;
       }
     }
+    if (!drawsAs(m, doc.docPtr, page.pagePtr, run.pdfiumObjPtr, run.text)) return false;
     run.bounds = { ...run.bounds, x: bbox.left, width };
     return true;
   }

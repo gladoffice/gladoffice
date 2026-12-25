@@ -99,7 +99,7 @@
   "faq": [
     {
       "q": "¿Se conservan las etiquetas?",
-      "a": "No después de editar. Las etiquetas del Ogg Opus que escribe Audio solo indican el codificador, GladOffice. Si guardas sin cambios, se escribe el archivo intacto."
+      "a": "Sí. El Ogg Opus que escribe Audio toma las etiquetas del archivo Ogg que abriste, también después de editar. Si guardas sin cambios, se escribe el archivo intacto."
     }
   ]
 }

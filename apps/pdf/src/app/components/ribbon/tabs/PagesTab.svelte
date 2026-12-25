@@ -42,7 +42,7 @@
   const setLeftPanel = viewStore.getState().setLeftPanel;
   const tool = $derived(view.current.tool);
   const setTool = viewStore.getState().setTool;
-  const busy = $derived(ui.current.busy !== null);
+  const busy = $derived(![null, 'typing'].includes(ui.current.busy));
   // running work does not turn off a dialog's button: closing the dialog returns the focus to it
   const canModify = $derived(documentAllows('modify'));
   const canAssemble = $derived(documentAllows('assemble'));

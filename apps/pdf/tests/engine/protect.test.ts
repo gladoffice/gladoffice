@@ -84,7 +84,7 @@ describe('redaction', () => {
     doc.dispose();
     doc = await PdfDocument.open(bytes);
     expect(listRedactions(doc)).toHaveLength(2);
-    expect(applyRedactions(doc)).toBe(1);
+    expect((await applyRedactions(doc)).pages).toHaveLength(1);
     const saved = doc.save();
     doc.dispose();
     doc = await PdfDocument.open(saved);
@@ -106,7 +106,7 @@ describe('redaction', () => {
     let doc = await PdfDocument.open(await makeFixture('text'));
     const hit = searchPage(doc, 0, 'Hello')[0]!;
     markTextRedaction(doc, 0, hit.rects);
-    applyRedactions(doc, { rasterizePages: true, dpi: 100 });
+    await applyRedactions(doc, { rasterizePages: true });
     const saved = doc.save();
     doc.dispose();
     doc = await PdfDocument.open(saved);

@@ -131,7 +131,7 @@
     },
     {
       "q": "L'oscuramento è sicuro?",
-      "a": "Sì. L'oscuramento rimuove dal file il testo e le immagini sotto il riquadro nero, non si limita a coprirli. Puoi verificarlo cercando le parole rimosse nel PDF salvato."
+      "a": "Sì. L’oscuramento rimuove dal file il testo e le immagini sotto il riquadro nero, non si limita a coprirli. Puoi verificarlo cercando le parole rimosse nel PDF salvato. Segnalibri, proprietà del documento e file allegati non vengono modificati; dopo **Applica**, un messaggio indica i punti che contengono ancora le parole o in cui non è stato possibile cercare. Una pagina in cui un segno tocca qualcosa di più di semplice testo e linee viene trasformata in immagine. Può restare una traccia: un font all’interno del PDF conserva le forme di tutte le lettere che conteneva in origine, quindi chi esamina il file può vedere quali lettere usava il testo rimosso, ma non le parole."
     },
     {
       "q": "La firma inserita con Firma è una firma digitale?",

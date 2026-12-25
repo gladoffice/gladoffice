@@ -26,13 +26,15 @@ import { PdfDocument } from '../engine/pdfium/document';
 import { drawUndrawnText } from '../engine/pdfium/undrawn-text';
 import { pageHasText } from '../engine/pdfium/page-content';
 import type { ImageSource } from '../engine/pdfium/objects';
-import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
+import { canModifyDocument, isEncrypted, userPermissions } from '../engine/pdfium/security';
 import {
   allFields,
   flattenForms,
   readFields,
   resetFields,
   setFieldValue,
+  typedValue,
+  type FieldInput,
 } from '../engine/pdfium/forms';
 import {
   chunkRanges,
@@ -43,7 +45,7 @@ import {
   replacePages,
   rotatePages,
 } from '../engine/pdfium/pages';
-import { reorderPages } from '../engine/pdfdoc/reorder';
+import { movePages, reorderPages } from '../engine/pdfdoc/reorder';
 import { readFormScripts } from '../engine/forms/scripts';
 import { writePdfInfo, type PdfInfo } from '../engine/pdfium/info';
 import { PDF_INFO_OP, pdfInfoPatch } from '../app/ai/info-op';
@@ -83,7 +85,7 @@ export interface PdfApplyEnv {
   readPicture?(path: string): Promise<ImageSource>;
   /** The PDF's file name, for the `{file}` macro of headers and footers. */
   fileName?: string;
-  /** The JPEG encoder `pdf_compress` re-encodes resampled images with (a local browser's). */
+  /** A local browser's JPEG encoder, for `pdf_compress` and a redacted scan. */
   encodeJpeg?: JpegEncoder;
   /** The author of new notes, markup and replies; "AI" when absent. */
   author?: string;
@@ -189,7 +191,7 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     const { doc } = state;
     const [index] = indexes([input.page as number], doc.pageCount);
     const name = input.name as string;
-    const value = input.value as string | boolean | string[];
+    const value = input.value as FieldInput;
     const field = readFields(doc, index!).find((item) => item.index === input.fieldIndex);
     const problem = fieldFillProblem(field, name, value);
     if (problem) {
@@ -204,7 +206,8 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
         listed ? { available: here.slice(0, 50) } : {},
       );
     }
-    setFieldValue(doc, index!, input.fieldIndex as number, value);
+    const at = input.fieldIndex as number;
+    setFieldValue(doc, index!, at, typedValue(doc, index!, at, value));
     state.edited = true;
     // as in the app before the user allows a document's scripts (pdf-agent.md, Command line)
     const scripted = out.warnings.some((w) => w.code === 'form_scripts_not_run')
@@ -447,9 +450,12 @@ async function pageOp(
         operation.kind === 'reorder'
           ? operation.order
           : Array.from({ length: count }, (_, i) => count - 1 - i);
-      const bytes = await reorderPages(saveDocument(state.doc), order);
-      state.doc.dispose();
-      state.doc = await PdfDocument.open(bytes, env.password);
+      if (isEncrypted(state.doc)) movePages(state.doc, order);
+      else {
+        const bytes = await reorderPages(saveDocument(state.doc), order);
+        state.doc.dispose();
+        state.doc = await PdfDocument.open(bytes, env.password);
+      }
       state.edited = true;
       return operation.kind === 'reorder' ? 'reordered the pages' : 'reversed the pages';
     }
@@ -483,6 +489,7 @@ const NEED_WORDS = {
   copy: 'copying its content',
   annotate: 'annotations',
   fillForms: 'filling its fields',
+  assemble: 'turning, adding, deleting or moving its pages',
 };
 
 const NO_PAGES =
@@ -594,7 +601,7 @@ async function applyOps(
       return { ok: false, failure: failure(last, op, new Rejected(NO_PAGES)) };
     }
     // only now: a later op of the batch may have taken the text out there too
-    const places = findTextPlaces(state.doc, state.redacted);
+    const places = await findTextPlaces(state.doc, state.redacted);
     if (places.length)
       out.warnings.push({ code: 'redacted_text_elsewhere', message: placesNote(places) });
     return {

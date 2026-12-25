@@ -12,12 +12,12 @@ import {
   type InstalledVisualFrame,
   setInstalledVisualFrames,
   EMU_PER_PIXEL,
-  markerFrom,
+  keptSizes,
   walkMarker,
 } from '../visual-state'
 import {
   markerSpan,
-  clampExplicitTo,
+  anchorMarkers,
   floatDomLayout,
   EditableShapeVisual,
   WorkbookVisual,
@@ -164,6 +164,12 @@ export function installWorkbookVisuals(
   sheetId: string,
   chartEditing?: ChartEditing,
   shapeEditing?: ShapeEditing,
+  measurable: (
+    visual: WorkbookVisualObject,
+    from: number,
+    to: number,
+    column: number,
+  ) => boolean = () => true,
 ): Disposable[] {
   const workbook = runtime.univerAPI.getActiveWorkbook()
   if (!workbook) return []
@@ -199,21 +205,17 @@ export function installWorkbookVisuals(
     // Pixel-exact frame (Excel twoCellAnchor semantics): each marker is a
     // cell plus an EMU offset inside it, so the box runs from the `from`
     // marker to the `to` marker — not across the whole cell range.
-    const columnWidth = (index: number): number => Math.max(worksheet.getColumnWidth(index), 1)
-    const rowHeight = (index: number): number => Math.max(worksheet.getRowHeight(index), 1)
-    let marginX = Math.max(0, visual.anchor.fromColumnOffset / EMU_PER_PIXEL)
-    let marginY = Math.max(0, visual.anchor.fromRowOffset / EMU_PER_PIXEL)
-    const explicitTo = visual.anchor.explicitTo === true
-    let width = markerSpan(
-      { index: fromColumn, offset: marginX },
-      clampExplicitTo(markerFrom(toColumn, visual.anchor.toColumnOffset), explicitTo, columnWidth),
-      columnWidth,
-    )
-    let height = markerSpan(
-      { index: fromRow, offset: marginY },
-      clampExplicitTo(markerFrom(toRow, visual.anchor.toRowOffset), explicitTo, rowHeight),
-      rowHeight,
-    )
+    const { columnWidth, rowHeight, ...at } = anchorMarkers(worksheet, visual.anchor)
+    let marginX = at.fromX.offset
+    let marginY = at.fromY.offset
+    let width = markerSpan(at.fromX, at.toX, columnWidth)
+    let height = markerSpan(at.fromY, at.toY, rowHeight)
+    if (visual.anchor.editAs) {
+      if (!keptSizes.has(visual.anchor) && measurable(visual, fromRow, toRow, fromColumn))
+        keptSizes.set(visual.anchor, { width, height })
+      toColumn = walkMarker(at.toX, 0, columnWidth, maxColumns - 1).index
+      toRow = walkMarker(at.toY, 0, rowHeight, maxRows - 1).index
+    }
     // A rotated shape's anchor holds its rotated bounds while xfrm ext keeps
     // the true frame; both share the same center. The float container clips
     // (Univer overflow-hidden), so re-anchor it to the AABB of the rotated

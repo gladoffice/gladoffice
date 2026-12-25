@@ -131,7 +131,7 @@
     },
     {
       "q": "Apakah penyensoran aman?",
-      "a": "Ya. Penyensoran menghapus teks dan gambar di bawah kotak hitam dari berkas itu sendiri, bukan sekadar menutupinya. Anda dapat memeriksanya dengan mencari kata yang dihapus dalam PDF hasil simpan."
+      "a": "Ya. Penyensoran menghapus teks dan gambar di bawah kotak hitam dari berkas itu sendiri, bukan sekadar menutupinya. Anda dapat memeriksanya dengan mencari kata yang dihapus dalam PDF hasil simpan. Markah, properti dokumen, dan berkas terlampir tidak diubah; setelah **Terapkan**, sebuah pesan menyebutkan tempat yang masih memuat kata-kata itu atau tidak dapat dicari. Halaman yang tandanya menyentuh lebih dari teks biasa dan garis diubah menjadi gambar. Satu jejak bisa tertinggal: font di dalam PDF menyimpan bentuk semua huruf yang dibawanya, sehingga orang yang memeriksa berkas mungkin dapat melihat huruf apa saja yang dipakai teks yang dihapus, tetapi tidak kata-katanya."
     },
     {
       "q": "Apakah tanda tangan dari Tandatangani termasuk tanda tangan digital?",

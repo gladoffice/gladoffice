@@ -52,7 +52,7 @@
       "h2": "Cosa scrive GladOffice in FLAC",
       "paragraphs": [
         "L'app Audio ha un proprio codificatore FLAC, con predittori fissi e LPC e codifica Rice. Mantiene tutti i canali, fino a otto, e la frequenza di campionamento del file e scrive a 16 o 24 bit. Decodificando il file si recupera ogni campione.",
-        "Salva mantiene la profondità in bit del file aperto, 16 o 24 bit, letta dalla sua intestazione. Salva con nome propone **Audio FLAC, 16 bit** e **Audio FLAC, 24 bit**, con la profondità del file al primo posto. L’unico blocco di metadati è `STREAMINFO`, con la somma MD5; non si salvano tag né immagini di copertina."
+        "Salva mantiene la profondità in bit del file aperto, 16 o 24 bit, letta dalla sua intestazione. Salva con nome propone **Audio FLAC, 16 bit** e **Audio FLAC, 24 bit**, con la profondità del file al primo posto. I tag del file aperto vengono scritti come blocco `VORBIS_COMMENT`."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "Tag e copertina vengono conservati?",
-      "a": "Non dopo una modifica. Il FLAC scritto dall'app Audio contiene solo il blocco `STREAMINFO`. Salvare senza modifiche riscrive il file originale."
+      "a": "Sì, quando salvi un FLAC come FLAC, anche dopo una modifica. Salvato come WAV, MP3 o Ogg Opus, conserva titolo, artista e album ma non la copertina, e come M4A nessuno di questi; un avviso indica cosa viene lasciato fuori."
     }
   ],
   "related": ["formats/wav", "formats/mp3", "formats/ogg"]

@@ -5,6 +5,7 @@
 // The other window is played by the test, through the same fake lock manager.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import { isInputError } from '@gladoffice/platform/error-report'
 
 const f = vi.hoisted(() => ({
   settings: {
@@ -192,6 +193,8 @@ it('a tab whose file is locked elsewhere is read-only and its save is refused', 
   expect(f.notify).toHaveBeenCalled()
   const notice = f.notify.mock.calls.at(-1)![0] as string | (() => string)
   expect(typeof notice === 'function' ? notice() : notice).toContain('openElsewhereSaveBlocked')
+  // no fault of the app: the notice offers no Report on GitHub
+  expect(isInputError(f.notify.mock.calls.at(-1)![1])).toBe(true)
 })
 
 it('Edit here steals the lock and the tab that lost it becomes read-only', async () => {
@@ -200,9 +203,12 @@ it('Edit here steals the lock and the tab that lost it becomes read-only', async
   await mount(tab)
   await sync()
   expect(tab.openElsewhere).toBe(true)
+  const send = vi.spyOn(tab, 'send')
   locks.takeOver(tab)
   await settle()
   expect(tab.openElsewhere).toBe(false)
+  // the strip goes with its button, so the editor takes the focus
+  expect(send.mock.calls.at(-1)).toEqual([{ type: 'focus' }])
   expect(other.lost).toHaveBeenCalled()
   expect(await workspace.saveTab(tab)).toBe(true)
   // the other window's own Edit here takes it back

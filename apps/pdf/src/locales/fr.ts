@@ -74,7 +74,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Vers PowerPoint',
   'ribbon.convert.toImages': 'Vers images',
   'ribbon.convert.toText': 'Vers texte',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Reconnaître le texte',
   'ribbon.convert.extractImages': 'Extraire les images',
   'ribbon.convert.extractText': 'Extraire le texte',
   'ribbon.review.highlight': 'Surligner',
@@ -227,6 +227,8 @@ export default {
     '« {name} » utilise un gestionnaire de sécurité non pris en charge.',
   'dialogs.error.outOfMemory':
     "« {name} » est trop volumineux pour la mémoire disponible. Fermez d'autres onglets et réessayez.",
+  'dialogs.error.tooLarge':
+    'Le résultat serait trop volumineux pour être enregistré, rien n’a donc été modifié. Fractionnez le PDF et réessayez avec ses parties.',
   'dialogs.error.unexpected': "L'opération n'a pas pu être terminée. Réessayez.",
   'dialogs.error.copyNotAllowed':
     'Les autorisations de ce PDF ne permettent pas d’en copier les pages sans le mot de passe du propriétaire.',
@@ -258,7 +260,6 @@ export default {
   'dialogs.extract.remove': "Supprimer les pages de ce document après l'extraction",
   'dialogs.extract.submit': 'Extraire…',
   'dialogs.extract.notCopied': 'Non copié depuis l’original : {parts}',
-  'dialogs.extract.pageLabels': 'Étiquettes de page',
   'dialogs.extract.tags': 'Balises',
   'dialogs.replace.title': 'Remplacer des pages',
   'dialogs.replace.file': 'Fichier de remplacement',
@@ -388,8 +389,12 @@ export default {
     'Supprime tous les objets texte et vectoriels de ces pages pour empêcher leur récupération. Le texte ne pourra plus être recherché.',
   'dialogs.applyRedactions.submit': 'Appliquer',
   'dialogs.applyRedactions.done': '{count} caviardage(s) appliqué(s).',
+  'dialogs.applyRedactions.pictures':
+    'Conversion en images, car il fallait retirer du texte masqué ou autre chose que du texte simple et des lignes (« Reconnaître le texte » permet d’y refaire des recherches) : page(s) {pages}',
+  'dialogs.applyRedactions.removed':
+    'Champs de formulaire et commentaires également supprimés : {items}',
   'dialogs.applyRedactions.elsewhere': 'Le texte caviardé figure encore dans : {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Recherche non effectuée dans : {places}',
   'dialogs.removeMetadata.signed':
     'Ce PDF porte une signature numérique. La suppression des métadonnées réécrit tout le fichier et invalide ses signatures.',
   'dialogs.createId.title': 'Nouvel ID numérique',
@@ -620,6 +625,8 @@ export default {
   'forms.signatureHint':
     'Faites glisser pour placer un champ de signature vide ; signez-le via Protéger ▸ Signer.',
   'forms.name': 'Nom',
+  'forms.nameTaken': 'Un autre champ s’appelle déjà « {name} ». Choisissez un autre nom.',
+  'forms.nameDot': 'Le nom d’un champ ne peut pas contenir de point.',
   'forms.tooltip': 'Info-bulle',
   'forms.tooltipSigned':
     'Ce PDF est signé numériquement. Modifier l’info-bulle d’un champ invaliderait ses signatures, donc l’info-bulle n’a pas été modifiée.',
@@ -681,6 +688,8 @@ export default {
   'protect.certifyHint': 'Certifiez le document et restreignez les modifications ultérieures.',
   'protect.redactTextHint': 'Faites glisser sur le texte pour le marquer en vue du caviardage.',
   'protect.redactAreaHint': 'Tracez un cadre pour marquer une zone à caviarder.',
+  'protect.redactScan':
+    'Le texte de cette page est masqué ou se trouve sous une image : « Marquer le texte » ne peut donc pas être utilisé ici. Utilisez « Marquer une zone » et tracez un rectangle sur les mots.',
   'signatures.none': 'Ce document ne contient aucune signature numérique.',
   'signatures.status.valid': 'Signature valide',
   'signatures.status.modified': 'Document modifié après la signature',

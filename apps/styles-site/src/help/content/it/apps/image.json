@@ -117,7 +117,7 @@
           "text": "I livelli forma con riempimento o traccia a tinta unita si aprono come livelli forma. Rettangoli, rettangoli arrotondati ed ellissi restano tali; le altre forme vengono importate come contorni che ne riproducono l’aspetto."
         },
         {
-          "text": "Ombra esterna, Traccia, Bagliore esterno e Sovrapposizione colore si aprono come stili livello. Altri effetti, come Ombra interna, Smusso o Sovrapposizione sfumatura, non vengono visualizzati e vanno persi al salvataggio."
+          "text": "Ombra esterna, Traccia, Bagliore esterno e Sovrapposizione colore si aprono come stili livello. Altri effetti, come Ombra interna, Smusso o Sovrapposizione sfumatura, non vengono visualizzati, ma salvando come PSD si conservano. Gli effetti con un pattern vanno persi."
         }
       ]
     },
@@ -182,7 +182,7 @@
           "text": "L'editor lavora con 8 bit per canale colore. Un PNG, TIFF o PSD a 16 bit si apre a 8 bit."
         },
         {
-          "text": "Un'immagine modificata viene salvata solo con i suoi pixel. Dati della fotocamera, posizione e profili colore non vengono scritti. Un'immagine non modificata viene salvata come il file originale."
+          "text": "Un JPEG, PNG, WebP o PSD modificato conserva i dati della fotocamera e la posizione, anche se lo salvi in un altro di questi formati. Per creare copie senza questi dati, usa File › Conversione batch…. I colori vengono convertiti in sRGB; solo i file PSD e TIFF mantengono il profilo colore. Un'immagine non modificata viene salvata come il file originale."
         },
         {
           "text": "Un AVIF animato si apre mostrando il primo fotogramma."

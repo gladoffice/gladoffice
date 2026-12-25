@@ -36,8 +36,7 @@ async function parseWithNote(entryBody: string) {
       {
         path: 'word/footnotes.xml',
         xml: footnotesXml(entryBody),
-        contentType:
-          'application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml',
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml',
       },
     ],
   })
@@ -93,6 +92,8 @@ describe('footnote character styles and indents', () => {
     )
     // the editable text holds live text only; the display runs show the deletion
     expect(note.text).toBe('')
-    expect(note.richParas?.[0]).toEqual([{ text: 'Aug.', strike: true }])
+    expect(note.richParas?.[0]).toEqual([
+      expect.objectContaining({ text: 'Aug.', del: { id: '5', author: 'A' } }),
+    ])
   })
 })
