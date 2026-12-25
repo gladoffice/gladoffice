@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // What the engine reads of a cell, and what a cell gets of its result (docs/spec/editors/spreadsheet.md,
-// Own row and Numbers in Text cells).
+// Own row, Numbers in Text cells and Empty texts).
 import {
   BaseReferenceObject,
   ErrorType,
@@ -9,11 +9,13 @@ import {
   IFormulaRuntimeService,
   NullValueObject,
   NumberValueObject,
+  StringValueObject,
   type ArrayValueObject,
   type BaseValueObject,
 } from '@univerjs/engine-formula'
 import { CellValueType, type IRange } from '@univerjs/core'
 import { isOrdinaryFormula } from './file-cells'
+import { isHeld } from './held-cells'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 /**
@@ -45,6 +47,21 @@ BaseReferenceObject.prototype.getCellValueObject = function (cell) {
   return cell.t === CellValueType.NUMBER && value.isString()
     ? NumberValueObject.create(Number(cell.v))
     : value
+}
+
+const dataOf = BaseReferenceObject.prototype.getCellData
+BaseReferenceObject.prototype.getCellData = function (row, column) {
+  const cell = dataOf.call(this, row, column)
+  if (cell?.v !== '' || cell.f) return cell
+  // Univer takes "" for no content: right for a cell the user emptied, not for a formula's result
+  const inSheet = this.getCurrentActiveSheetData()?.cellData.getValue(row, column)
+  return cell === inSheet && !isHeld(cell) ? cell : { ...cell, f: '=""' }
+}
+
+const compareText = StringValueObject.prototype.compare
+StringValueObject.prototype.compare = function (other, ...how) {
+  // beside a text an empty cell is "", where Univer has 0
+  return compareText.call(this, other.isNull() ? StringValueObject.create('') : other, ...how)
 }
 
 /** Of the results of a column or a row the one that comes from the formula's own row or column. */

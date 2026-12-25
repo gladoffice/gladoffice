@@ -3495,6 +3495,13 @@ saves its drawing and undoes`;
   columns has one key for both; `criteria-compare-cache.ts` compares again where such a text is involved.
   Acceptance (`apps/sheets/tests/text-number-compare.test.ts`):
   `a text that looks like a number equals no number, at the third comparison as at the first`.
+- **Empty texts (2026-12-25).** The result `""` of a formula, computed or held, is a text: not equal
+  to 0 and more than any number, `COUNTA` counts it, and `+1` on it is `#VALUE!`. An empty cell,
+  also one the user emptied, equals 0 and `""`. Univer takes both for no content
+  (`isNullCell`); `formula-null-result.ts` tells the results of formulas apart. Acceptance
+  (`apps/sheets/tests/empty-text.test.ts`):
+  `the result "" of a formula is a text, and an empty cell equals 0 and ""`,
+  `a held formula with the value "" is a text for the others`.
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured
