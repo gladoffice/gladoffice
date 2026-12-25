@@ -192,7 +192,8 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
   - a 3D reference used as a function argument, `SUM(Sheet1:Sheet4!C1)` or
     `SUM('Jan:Mar'!A1:B2)`, reads that cell or range on every sheet from the first named
     to the last in tab order (Univer read only the first sheet). The formula text, the
-    formula bar and the file keep the 3D form; only the engine reads the expansion. A 3D
+    formula bar and the file keep the 3D form; only the engine reads the expansion. One the
+    file has a value for is held (Held values below). A 3D
     reference anywhere else (`=Sheet1:Sheet3!A1`, `SUM(Sheet1:Sheet3!A1*2)`) is left to
     the engine, as Excel answers `#VALUE!` there. A union argument of a function that
     reads all its references alike (`SUM`, `COUNT`, `AVERAGE`, `MIN`, `MAX`, `PRODUCT`,
@@ -266,11 +267,11 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     Excel's cached forecasts in the third digit (tdf131380.xlsx), so computing would show a
     wrong number where the cache is right.
   - Implicit intersection inside a legacy formula: of the result of a whole formula the grid takes
-    the formula's own row or column (Own row below), but an argument that expects one value
-    (`SUM(Price*2)` in a file from before Excel 365, `INDIRECT("ScoreNames")` of a name over a
-    table column) still reads the whole range, as a dynamic array does (forum-mso-en4-134670.xlsx,
-    tablerefsnamed.xlsx). Fixing it needs Excel's per-parameter value/reference classes for every
-    function.
+    the formula's own row or column (Own row below). Where Excel takes one cell of a range inside
+    the formula (`SUM(Price*2)` in a file from before Excel 365), the engine reads all of it, as a
+    dynamic array does, so such a formula is held (Held values below). `INDIRECT("ScoreNames")` of
+    a name over a table column still reads the whole range (forum-mso-en4-134670.xlsx,
+    tablerefsnamed.xlsx).
   - The spill reference `F5#` (held, Held values below), the intersection operator (a space), `@`
     on a range and a sheet name holding `!` (`'!"'!A1`) are not read by Univer's lexer; the
     fixtures are
@@ -3054,8 +3055,8 @@ saves its drawing and undoes`;
   grid has the value the file gave it and no formula, so Univer neither reads nor computes it,
   and what reads the cell reads that value. Held are array formulas with their results, external
   workbooks, functions the engine lacks or that depend on the locale, outside sources, a range
-  from one table reference to another (Table references below), and formulas that would take too
-  long. An error Excel computed is a value too; `#NAME?` and an empty text are none. A workbook too
+  from one table reference to another (Table references below), formulas that would take too long,
+  and what is not certain: holding too much is acceptable, a wrong value is not. An error Excel computed is a value too; `#NAME?` and an empty text are none. A workbook too
   large to compute here holds every formula.
   - One gate decides (`holdFormulas` in `univer-sync/lazy-window.ts`), for every cell that is read
     from the file. It asks the engine's own parser (`formula-parser.ts`): the tree Univer would run
@@ -3063,6 +3064,24 @@ saves its drawing and undoes`;
     (`engineLacksFormula`), and the cost estimate reads the same tree (`formula-cost.ts`). An answer
     is kept until a name, a table, a sheet or a function comes, changes or goes. Until the engine
     has its own functions, every formula with a value is held.
+  - Not certain, so held (2026-12-25):
+    - a formula that is no array in the file and computes with a whole range on the way to a
+      function that reads ranges: `SUM(B2:B5*2)`, `MAX(IF(A2:A5="c",B2:B5))`,
+      `SUM(COUNTIF(r,r))`. Excel takes one cell of the range there, the engine all. A range that
+      goes straight into such a function is computed (`SUM(B2:B5)`, `SUMIFS`, `INDEX`, `MATCH`), and
+      so is what goes through `SUMPRODUCT`, `LOOKUP` and `AGGREGATE`, but not through an `IF` or
+      `TRANSPOSE` in them. `READS_RANGE` (`formula-cache.ts`) has the functions and their
+      arguments; a function that is not there makes a formula held, never wrong;
+    - one whose result is many cells of which Excel shows the first (`TREND`, `ROW(B2:B5)`,
+      `TRANSPOSE`), a block, or made of ranges in different rows (`B2:B5-C3:C6`);
+    - a sum over sheets (`SUM(Jan:Mar!B2)`): other cells when a sheet comes, goes or moves;
+    - a `LAMBDA` inside a `LET` or another `LAMBDA`, which can lose a variable of the outer one;
+    - on a copied sheet, each formula that names a table: the copy's own tables get their names
+      when it is saved, and until then the engine would read the source's. One without a value is
+      `#VALUE!`.
+  - The engine reads each formula anew every time (`wrapTreeBuilder` in `formula-lexer-fix.ts`).
+    Univer stores the tree of a text, but parsing a `LET` or `LAMBDA` changes its tree, so a tree
+    that was parsed before computes another value.
   - Every formula is read and run in a guard of its own (`formula-guard.ts`): Univer ends the
     calculation of the whole workbook at the first one that throws. A formula of the file that
     throws, or is too deep for the browser's stack, is held to its value until the engine gets
@@ -3124,6 +3143,15 @@ saves its drawing and undoes`;
     (`apps/sheets/tests/formula-gate-live.test.ts`, `a formula that throws`)
     `stops no other: held to the value of the file, or an error without one`,
     `is one too deep for the stack`;
+    (the same file)
+    `LET and LAMBDA are right at every step, from the file and typed`,
+    `a sum over sheets keeps its value, whatever sheet comes between`,
+    `a formula of a copied sheet that names a table keeps its value, and says so`;
+    (`apps/sheets/tests/formula-differential.test.ts`)
+    `formulas have the values of plain Univer, or those worked out by hand, or are held`,
+    `every function has the value of plain Univer for the example of its description`,
+    `a SORT leaves the range it sorts as it is for the other formulas` (Univer sorts in place the
+    rows that all formulas with the same range read);
     (`apps/sheets/tests/unsupported-function-cache.test.ts`)
     `answers anew when a name or a function comes`,
     `keeps every value until the engine has its own functions, and asks again then`;
@@ -3153,8 +3181,7 @@ saves its drawing and undoes`;
     the file is held, one typed here shows an error and is right in Excel. A name of a table alone
     (`ROWS(Items)`) and a column without its table (`[@Cost]`) typed here are `#NAME?`. Outside
     the table's rows `[#This Row]` reads the row of the sheet, where Excel answers `#VALUE!`.
-    In a copied sheet the formulas that read its own tables compute from the source's until the
-    file is opened again.
+    In a copied sheet the formulas that name a table are held until the file is opened again.
     Acceptance (`apps/sheets/tests/table-references.test.ts`; each begins `table references`):
     `and names spelled like a function are computed at every step, and keep their text`,
     `of one row read the row of their formula, also after rows and columns were added`,
@@ -3172,8 +3199,8 @@ saves its drawing and undoes`;
   outside of them answers `#VALUE!`. The grid computes a dynamic array and would write the results
   over the cells below. So for a formula as the file has it (`isOrdinaryFormula`) the cell gets
   the one result (`formula-null-result.ts`): where the results are a single column or row as long
-  as the ranges the formula read, and these ranges name one place. A block of several rows and
-  columns, and ranges that begin in different rows, spill as before. A formula typed, copied or
+  as the ranges the formula read, and these ranges name one place. With a block of several rows and
+  columns, or ranges that begin in different rows, it is held (Held values above). A formula typed, copied or
   filled here is a new one and spills, as in Excel. Acceptance (`apps/sheets/tests/own-row.test.ts`):
   `a formula the file has for one cell takes of a range the cell in its own row or column, an array all of them`.
 - **Table headers.** A table's header cell and its column's name are one text in the file, or

@@ -87,9 +87,33 @@ function kindOf(reference: BaseAstNode | undefined): string | undefined {
   return isInGrid && (column || row) ? `${column && 'column'}${row && 'row'}` : undefined
 }
 
+/** `SUMIF2`: a function that reads a whole range as its third argument. */
+const READS_RANGE =
+  /^(?:(?:AND|AREAS|AVEDEV|AVERAGE|AVERAGEA|COLUMNS|CONCAT|CORREL|COUNT|COUNTA|COUNTBLANK|COVAR|COVARIANCE.P|COVARIANCE.S|DEVSQ|FILTER|GCD|GEOMEAN|HARMEAN|INTERCEPT|KURT|LCM|MAX|MAXA|MEDIAN|MIN|MINA|MODE|MODE.SNGL|OR|PEARSON|PRODUCT|ROWS|RSQ|SKEW|SLOPE|SORT|SORTBY|STDEV|STDEV.P|STDEV.S|STDEVA|STDEVP|STDEVPA|STEYX|SUM|SUMPRODUCT|SUMSQ|SUMX2MY2|SUMX2PY2|SUMXMY2|TEXTJOIN|UNIQUE|VAR|VAR.P|VAR.S|VARA|VARP|VARPA|XOR)\d+|(?:COUNTIF|INDEX|IRR|LARGE|N|PERCENTILE|PERCENTILE.EXC|PERCENTILE.INC|PERCENTRANK|QUARTILE|QUARTILE.EXC|QUARTILE.INC|SMALL|T|TRIMMEAN)0|(?:HLOOKUP|MATCH|NPV|RANK|RANK.AVG|RANK.EQ|REDUCE|SUBTOTAL|VLOOKUP|XMATCH)1|(?:AGGREGATE|LOOKUP|XLOOKUP)[12]|(?:AVERAGEIFS|MAXIFS|MINIFS|SUMIFS)(?:0|\d*[13579])|(?:AVERAGEIF|COUNTIFS|SUMIF)\d*[02468])$/
+
+/** Whether Excel takes one cell of this range (`SUM(B2:B5*2)`) or of what a function makes of it,
+ *  as the file does not have the formula as an array. Our engine goes through all of it. */
+function isCutToOneCell(range: BaseAstNode): boolean {
+  let passed = ''
+  for (let node = range, reader; (reader = node.getParent()); node = reader) {
+    const name = reader.getToken().toUpperCase()
+    const isOfLambda = (reader.nodeType as number) === NODE.root && !!reader.getParent()
+    // three go through what is made of a range in any formula, but not through IF or TRANSPOSE
+    const cuts = /^(?:AGGREGATE|LOOKUP|SUMPRODUCT)$/.test(name) ? / (?:IF|TRANSPOSE)/ : /./
+    if (isOfLambda || READS_RANGE.test(name + reader.getChildren().indexOf(node)))
+      return cuts.test(passed)
+    passed += ` ${name}`
+  }
+  // of these it takes the first, not the one in the own row
+  return / (COLUMN|FREQUENCY|GROWTH|LINEST|LOGEST|MINVERSE|MMULT|ROW|TRANSPOSE|TREND) /.test(passed)
+}
+
 /** Whether the engine takes this part of a formula for something else than Excel does. */
-function isUnknown(node: BaseAstNode): boolean {
+function isUnknown(node: BaseAstNode, _at: number, all: BaseAstNode[]): boolean {
   const [kind, token] = [node.nodeType as number, node.getToken()]
+  const isUnion = ({ nodeType }: BaseAstNode) => (nodeType as number) === NODE.union
+  const isRange = isUnion(node) || (kind === NODE.parameter && all.some(isUnion))
+  if ((isRange || /^(?:INDEX|INDIRECT|OFFSET)$/i.test(token)) && isCutToOneCell(node)) return true
   // what Univer calls a function, or a name, that it does not have
   if (kind === NODE.function) return token === 'Error'
   if (kind === NODE.union) {
@@ -120,6 +144,9 @@ export const engineLacksFormula = byShape(
     formula.includes('__xludf.') ||
     callsOutsideSource(formula) ||
     usesLocaleDependentFunction(formula) ||
+    // a LAMBDA inside another loses variables; Jan:Mar!B2 is other cells when a sheet comes or goes
+    /\b(?:LET|LAMBDA)\(.*\bLAMBDA\(/i.test(formula) ||
+    /:(?:[\p{L}\p{N}_.\\]+|(?:[^:"']|'')*')!/u.test(formula) ||
     (tree !== undefined && (!tree || nodesOf(tree).some(isUnknown))),
 )
 

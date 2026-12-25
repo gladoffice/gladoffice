@@ -78,6 +78,62 @@ describe('a formula that throws', () => {
   }, 60_000)
 })
 
+it('LET and LAMBDA are right at every step, from the file and typed', async () => {
+  // the first cost is 5, then 50
+  const forms: [formula: string, before: number, after: number][] = [
+    ['LET(x,Items[Cost],SUM(x))', 15, 60],
+    ['LET(y,Stock!$B$2:$B$4,SUM(y))', 15, 60],
+    ['LET(x,SUM(Items[Cost]),x+1)', 16, 61],
+    ['LAMBDA(x,SUM(x))(Items[Cost])', 15, 60],
+    ['LET(x,Costs,SUM(x))', 15, 60],
+    ['LET(x,Stock!B2,x+10)', 15, 60],
+    ['LET(rate,B2,rate+1)', 401, 401],
+    ['LAMBDA(rate,rate+1)(B2)', 401, 401],
+  ]
+  const inFile = (formula: string) =>
+    formula.replace(/LET|LAMBDA/, '_xlfn.$&').replace(/\b(?:x|y|rate)\b/g, '_xlpm.$&')
+  const cells = forms.map(([f, v], at) => [`P${at + 20}`, { f: inFile(f), v }])
+  const b = await liveWorkbook(trickyBook(Object.fromEntries(cells), { Rate: '7' }))
+  const ledger = b.sheet('Ledger')
+  forms.forEach(([f], at) => ledger.getRange(`R${at + 20}`).setValue({ f: `=${f}` }))
+  await b.settle()
+  const now = () => forms.map(([f], at) => [f, ...values(b, `P${at + 20} R${at + 20}`)])
+  expect(now()).toEqual(forms.map(([f, before]) => [f, before, before]))
+  await put(b, 'Stock', 'B2', 50)
+  expect(now()).toEqual(forms.map(([f, , after]) => [f, after, after]))
+}, 60_000)
+
+it('a sum over sheets keeps its value, whatever sheet comes between', async () => {
+  const f = 'SUM(Rates:Stock!B2)*2'
+  const b = await liveWorkbook(trickyBook({ P1: { f, v: 10 }, P2: { f: 'P1+1', v: 11 } }))
+  const { unitId } = b.at('Ledger')
+  await b.run('sheet.command.insert-sheet', { unitId, index: 2, sheet: { id: 'n', name: 'New' } })
+  await put(b, 'New', 'B2', 3)
+  expect(values(b, 'E7 P1 P2')).toEqual([5, 10, 11])
+  expect(b.messages.join()).toContain('last calculation in Excel')
+  expect(cellXml(await b.save(), 'P1')).toBe(`<c r="P1"><f>${f}</f><v>10</v></c>`)
+}, 60_000)
+
+it('a formula of a copied sheet that names a table keeps its value, and says so', async () => {
+  const own = {
+    F2: { f: 'SUM(Items[Cost])', v: 15 },
+    F3: { f: 'Items[[#This Row],[Cost]]*2', v: 8 },
+    F4: { f: 'SUM(B2:B4)', v: 15 },
+  }
+  const b = await liveWorkbook(trickyBook({}, {}, own))
+  await b.run('sheet.command.copy-sheet', b.at('Stock'))
+  await b.settle()
+  const sheets = b.runtime.univerAPI.getActiveWorkbook()!.getSheets()
+  const copy = sheets.map((sheet) => sheet.getSheetName()).find((name) => /Copy/.test(name))!
+  await put(b, copy, 'B3', 500)
+  await put(b, 'Stock', 'B2', 50)
+  expect(values(b, 'F2 F3 F4', copy)).toEqual([15, 8, 511])
+  expect(values(b, 'F2 F3 F4', 'Stock')).toEqual([60, 8, 60])
+  expect(b.messages.join()).toContain('last calculation in Excel')
+  const saved = cellXml(await b.save(), 'F2', 4)
+  expect(saved).toMatch(/<f>SUM\((?!Items\[)[^[]+\[Cost\]\)<\/f><v>15<\/v>/)
+}, 60_000)
+
 describe('a formula typed here', () => {
   it('that fills more cells than its own does so in the file', async () => {
     const b = await liveWorkbook(trickyBook({}, { Price: 'Ledger!$B$2:$B$5' }))

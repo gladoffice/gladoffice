@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A formula the engine cannot get through stops no other: Univer ends the calculation of the whole
 // workbook at the first that throws (docs/spec/editors/spreadsheet.md, Held values).
-import {
-  IUniverInstanceService,
-  type CellValue,
-  type Nullable,
-  type Workbook,
-} from '@univerjs/core'
+import { IUniverInstanceService, type CellValue, type Workbook } from '@univerjs/core'
 import {
   AstTreeBuilder,
   BaseValueObject,
@@ -80,52 +75,48 @@ export function installFormulaGuard(
 
   const service = injector.get(IFormulaRuntimeService)
   const { setRuntimeData } = service
-  service.setRuntimeData = function (result) {
-    if (result !== UNCHANGED) setRuntimeData.call(this, result)
-  }
   const cellNow = () =>
     injector
       .get(IUniverInstanceService)
       .getUnit<Workbook>(service.currentUnitId)
       ?.getSheetBySheetId(service.currentSubUnitId)
       ?.getCellRaw(service.currentRow, service.currentColumn)
+  const fileFormula = (state = stateRef.current, at = service) =>
+    state && keptFormulaAt(state, at.currentSubUnitId, at.currentRow, at.currentColumn)
   const failed = () => {
-    const state = stateRef.current
-    const at = [service.currentSubUnitId, service.currentRow, service.currentColumn] as const
     const cell = cellNow()
-    const isOfFile = state && keptFormulaAt(state, ...at)
-    if (!isOfFile || !cell || !hasUsableCachedValue(cell.v as CellValue | undefined))
+    if (!cell || !fileFormula() || !hasUsableCachedValue(cell.v as CellValue | undefined))
       return ErrorValueObject.create(ErrorType.VALUE)
-    if (!isHeld(cell)) tellAgain(state)
+    if (!isHeld(cell)) tellAgain(stateRef.current!)
     cell.custom = hold(cell).custom!
     return UNCHANGED
   }
-  const passed = <Result>(result: Result): Result => {
-    const cell = cellNow()
-    if (cell && isHeld(cell)) cell.custom = withoutHold(cell)
-    return result
+  service.setRuntimeData = function (result) {
+    if (result === UNCHANGED) return
+    try {
+      const { added } = stateRef.current?.editJournal.sheets ?? {}
+      // the save names the tables of a copied sheet: until then these are the source's
+      if (added?.has(service.currentSubUnitId) && fileFormula()?.includes('['))
+        throw new Error('no such table')
+      setRuntimeData.call(this, result)
+      const cell = cellNow()
+      if (cell && isHeld(cell)) cell.custom = withoutHold(cell)
+    } catch {
+      const kept = failed()
+      if (kept !== UNCHANGED) setRuntimeData.call(this, kept)
+    }
   }
 
   const interpreter = injector.get(Interpreter)
   const { execute, executeAsync } = interpreter
-  // a node with a parent is only asked for the cells it reads
-  const isWhole = (node: Nullable<BaseAstNode>) => !node?.getParent()
-  const failedIn = (node: Nullable<BaseAstNode>) =>
-    isWhole(node) ? failed() : ErrorValueObject.create(ErrorType.VALUE)
   interpreter.execute = function (data) {
     try {
-      const result = execute.call(this, data)
-      return isWhole(data.node) ? passed(result) : result
+      return execute.call(this, data)
     } catch {
-      return failedIn(data.node)
+      // a node with a parent is only asked for the cells it reads
+      return data.node?.getParent() ? ErrorValueObject.create(ErrorType.VALUE) : failed()
     }
   }
   // whole formulas only
-  interpreter.executeAsync = async function (data) {
-    try {
-      return passed(await executeAsync.call(this, data))
-    } catch {
-      return failed()
-    }
-  }
+  interpreter.executeAsync = (data) => executeAsync.call(interpreter, data).catch(failed)
 }

@@ -48,8 +48,9 @@ function ownResult(results: BaseReferenceObject | ArrayValueObject, row: number,
   const places = new Set(
     from.map(({ startRow, startColumn }) => (rows ? row - startRow : column - startColumn)),
   )
-  // one result, a block, or none that belongs to a row
-  if (!rows === !columns || places.size !== 1) return results
+  if (!rows && !columns) return results
+  // Excel takes one of a block, or of ranges in different rows, by rules we do not have
+  if ((rows && columns) || places.size !== 1) throw new Error('no own row')
   const [at] = [...places] as [number]
   if (at < 0 || at > (rows || columns)) return ErrorValueObject.create(ErrorType.VALUE)
   const cells = results.isReferenceObject()

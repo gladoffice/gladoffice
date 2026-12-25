@@ -18,6 +18,7 @@ export const NODE = {
   reference: 1,
   operator: 3,
   function: 4,
+  parameter: 6,
   error: 7,
   root: 9,
   union: 10,
@@ -27,7 +28,7 @@ export const NODE = {
 
 /** Goes up when a name, a table, a sheet or a function comes, goes or changes: what was made of a
  *  formula before may be wrong then. */
-export let engineVersion = 0
+let engineVersion = 0
 export const engineChanged = () => void (engineVersion += 1)
 
 /** The names of the file by their id in Univer: whether it has several definitions of one, on
@@ -49,10 +50,10 @@ export const parseFormula = (formula: string): BaseAstNode | null | undefined =>
 export const engineHasFunction = (name: string): boolean => parser?.has(name.toUpperCase()) ?? false
 
 const CELLS =
-  /"[^"]*"|'[^']*'|(?<![\p{L}\p{N}_.\\])\$?[A-Z]{1,2}\$?\d{1,6}(?![\p{L}\p{N}_.\\([!])/gu
+  /"[^"]*"|'[^']*'|\[[^[\]]*\]|(?<![\p{L}\p{N}_.\\])\$?[A-Z]{1,2}\$?\d{1,6}(?![\p{L}\p{N}_.\\([!])/gu
 
 /** `ask`'s answers, each kept until something the engine knows changes. Formulas that differ in the
- *  cells they name only (inside any grid) are one question. */
+ *  cells they name only (inside any grid) are one question; a column `Q1` of a table is no cell. */
 export function byShape<Answer>(
   ask: (formula: string, tree: BaseAstNode | null | undefined) => Answer,
 ): (formula: string) => Answer {
@@ -61,7 +62,7 @@ export function byShape<Answer>(
   return (formula) => {
     if (version !== engineVersion || answers.size > 20_000) answers.clear()
     version = engineVersion
-    const shape = formula.replace(CELLS, (text) => (/^["']/.test(text) ? text : 'A1'))
+    const shape = formula.replace(CELLS, (text) => (/^["'[]/.test(text) ? text : 'A1'))
     const known = answers.get(shape)
     if (known !== undefined) return known
     const tree = parseFormula(formula)
