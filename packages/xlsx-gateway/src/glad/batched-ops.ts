@@ -13,8 +13,8 @@ import {
 import { MAX_GRID_ROWS } from '../shared/grid-bounds'
 import { placeSheetChild } from './sheet-children'
 
-type RowAttributeOp = Exclude<AxisAttributeOp, { style: unknown }>
-type MergeOp = Extract<StructuralOp, { range: CellArea }>
+export type RowAttributeOp = Exclude<AxisAttributeOp, { style: unknown }>
+export type MergeOp = Extract<StructuralOp, { range: CellArea }>
 
 export const isRowAttributeOp = (op: StructuralOp): op is RowAttributeOp =>
   op.kind.startsWith('set-row')

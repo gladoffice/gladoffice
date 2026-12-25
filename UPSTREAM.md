@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 6608          |
+| xlsx-gateway | `6f20ab6380`    | 5875          |
 | xlsx-engine  | `6f20ab6380`    | 7208          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
@@ -286,11 +286,12 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
 - `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
   (`src/glad/pivot-show-as.ts`); goes when upstream writes the others as Excel does.
-- `src/gateway/xlsx-structure.ts`: upstream's movers of references and ranged elements are gone for
-  ours, which the editor uses too (`src/glad/move-references.ts`, `src/glad/move-sheet.ts`,
-  `src/glad/formula-locations.ts`): deleted cells become `#REF!` in place of a refused save, every
-  place that holds a position follows, a table's filter and sort too. A fix of upstream's to one of
-  those movers is looked at in ours. Tests: `tests/move-sheet.test.ts`, `tests/move-save.test.ts`,
+- `src/gateway/xlsx-structure.ts`: ours run instead of upstream's movers of references and ranged
+  elements (`src/glad/structure.ts`), and the editor uses them too (`src/glad/move-references.ts`,
+  `src/glad/move-sheet.ts`, `src/glad/formula-locations.ts`): deleted cells become `#REF!` in place of a refused save, every
+  place that holds a position follows, a table's filter and sort too. `shiftFormulaText` is not
+  exported, as only idle functions use it. Deleted: `remapInsertionRecords`, as a new table column is
+  found by its id. Tests: `tests/move-sheet.test.ts`, `tests/move-save.test.ts`,
   `tests/structural-deleted-references.test.ts`, `tests/structural-shared-group-cut.test.ts`,
   `tests/structural-cross-sheet.test.ts`, `tests/structural-pivot-source.test.ts` and
   `tests/table-headers.test.ts`.

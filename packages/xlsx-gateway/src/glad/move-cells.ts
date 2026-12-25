@@ -5,11 +5,12 @@
 import { setAttribute } from '@gladoffice/ooxml-repair/opc'
 import { formatAddress, parseAddress } from '../domain/cell-address'
 import { expandWorksheetDimensionToCells, transformWorksheetCells } from '../gateway/xlsx-gateway'
-import { editSheetData, inferWorksheetAddresses } from '../gateway/xlsx-structure'
+import { inferWorksheetAddresses } from '../gateway/xlsx-structure'
 import { editFormulaLocations, moveFormulaLocations } from './formula-locations'
 import { cellMover, moveFormula, offsetFormula, type Area, type Move } from './move-references'
 import { moveSheetParts } from './move-sheet'
 import { moveOf, type CellMoveOp } from './sheet-positions'
+import { editSheetData } from './structure'
 import { withTornGroupsWritten } from './torn-groups'
 import { worksheetCells } from './xlsx-worksheet-cells'
 
