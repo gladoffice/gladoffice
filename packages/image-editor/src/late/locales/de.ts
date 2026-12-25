@@ -279,6 +279,8 @@ export default {
   lossArtboardsMoved:
     'Beim Zuschneiden, Drehen, Spiegeln oder Ändern der Bildgröße werden die Zeichenflächen entfernt.',
   lossGuides: 'Hilfslinien',
+  lossGuidesMoved:
+    'Beim Zuschneiden, Drehen, Spiegeln oder Ändern der Bildgröße werden die Hilfslinien entfernt.',
   lossChannels: 'Alphakanäle',
   lossPaths: 'gespeicherte Pfade',
   lossComps: 'Ebenenkompositionen',
@@ -286,6 +288,8 @@ export default {
   lossMotion: 'das Video des Bewegungsfotos',
   lossUndrawn:
     'Das Bild wird ohne Folgendes angezeigt, beim Speichern als PSD bleibt es aber erhalten: {items}.',
+  lossTextSettings:
+    'Dieser Text hat die Photoshop-Einstellungen verloren, die dieser Editor nicht kennt, etwa Zeichenabstand, Zeilenabstand und Ausrichtung. Mit „Rückgängig“ werden sie wiederhergestellt.',
   lossHdr:
     'Beim Speichern wird die HDR-Verstärkungskarte weggelassen, sodass das Foto auf einem HDR-Bildschirm weniger hell wirkt.',
   restoredFlat:

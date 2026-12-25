@@ -83,8 +83,8 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
 ### Decided by the user (2026-10-08)
 
 1. Prune this repository in place and keep its history and the `upstream` remote.
-   Engine packages stay as close to GenOffice as possible, so upstream engine fixes can
-   be cherry-picked.
+   Engine packages stay as close to GenOffice as possible, so its updates merge
+   (`UPSTREAM.md`).
 2. The owner's PDF editor and design editor are imported with their history. GladOffice
    becomes their only source. The owner's vector editor is not merged in the Alpha release. No code is taken from bento.
 3. **PDF** is the owner's PDF editor. GenOffice PDF strengths (for example the browser PDF-to-DOCX

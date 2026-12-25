@@ -15,6 +15,7 @@ import { affineOf, compose, isMove, translate, type Affine } from './affine'
 import { drawText } from './draw'
 import { hasEffects, textExtra } from './extra'
 import { movedPath } from './on-path'
+import { psdOnly } from './psd-only'
 import { sameWarp, warpPixels, type TextWarp } from './warp'
 import { aboveBaseline, canvasMeasure, cssFont, drawnLines, underline } from './layout'
 import { baseStyle, largest, runsOf, type Run } from './runs'
@@ -242,20 +243,27 @@ export function textAt(layer: Layer): TextSpec {
 
 /**
  * The edited text redrawn into its own layer, one undo step ('editText') that brings back
- * the old pixels, text and name. An empty text changes nothing.
+ * the old pixels, text and name. An empty text changes nothing. As the two below, it tells
+ * whether the drawing lost what only Photoshop sets (`psdOnly`).
  */
 export async function editText(
   ctx: Pick<ToolContext, 'doc'>,
   layer: Layer,
   spec: TextSpec,
-): Promise<void> {
-  if (!spec.value.trim() || !layer.text) return
+): Promise<boolean> {
+  if (!spec.value.trim() || !layer.text) return false
+  const loses = psdOnly(layer)
+  if (loses && JSON.stringify(spec) === JSON.stringify(textAt(layer))) return false
   const transform = transformOf(layer)
   const { pixels } = await render(ctx.doc, spec, transform)
   // the layer stopped being text while the lettering was drawn (rasterized, removed): the
   // typed text is never lost, it is a new text layer
-  if (!layer.text || !ctx.doc.layers.includes(layer)) return commitText(ctx, spec)
+  if (!layer.text || !ctx.doc.layers.includes(layer)) {
+    await commitText(ctx, spec)
+    return false
+  }
   redraw(ctx.doc, layer, spec, transform, pixels, 'editText')
+  return loses
 }
 
 /** the last layer restyle's step and when it ended (a run less than a second apart is one step) */
@@ -269,13 +277,15 @@ export async function rewarpText(
   doc: PictureDoc,
   layer: Layer,
   warp: TextWarp | null,
-): Promise<void> {
+): Promise<boolean> {
   const { warp: was, ...at } = textAt(layer)
-  if (sameWarp(was ?? null, warp)) return
+  if (sameWarp(was ?? null, warp)) return false
   const transform = transformOf(layer)
   const { pixels, spec } = await render(doc, warp ? { ...at, warp } : at, transform)
-  if (!layer.text || !doc.layers.includes(layer)) return
+  if (!layer.text || !doc.layers.includes(layer)) return false
+  const loses = psdOnly(layer)
   redraw(doc, layer, spec, transform, pixels, 'textStyle')
+  return loses
 }
 
 /** Redraw after the font is ready. Adjacent size inputs can still change the size until then. */
@@ -283,11 +293,12 @@ export async function restyleText(
   ctx: ToolContext,
   layer: Layer,
   style: TextSpec | (() => TextSpec),
-): Promise<void> {
-  if (!layer.text) return
+): Promise<boolean> {
+  if (!layer.text) return false
   const transform = transformOf(layer)
   const { pixels, spec } = await render(ctx.doc, style, transform)
-  if (!layer.text || !ctx.doc.layers.includes(layer)) return
+  if (!layer.text || !ctx.doc.layers.includes(layer)) return false
+  const loses = psdOnly(layer)
   const now = performance.now()
   const join = restyled.layer === layer && now - restyled.time < 1000 ? restyled.step : null
   restyled = {
@@ -295,9 +306,13 @@ export async function restyleText(
     layer,
     step: redraw(ctx.doc, layer, spec, transform, pixels, 'textStyle', join),
   }
+  return loses
 }
 
-/** the layer's pixels and text replaced as one step named `label` (joined to `join` when it is still the last step) */
+/**
+ * the layer's pixels and text replaced as one step named `label` (joined to `join` when it is still
+ * the last step); it is no longer the type layer a PSD held (`textOverPsd`)
+ */
 function redraw(
   doc: PictureDoc,
   layer: Layer,
@@ -307,11 +322,14 @@ function redraw(
   label: 'editText' | 'textStyle',
   join: Step | null = null,
 ): Step | null {
-  const before = { text: layer.text!, name: layer.name }
+  const { text, name, psdKept } = layer
+  const before = { text: text!, name, psdKept }
+  const { text: _, ...kept } = psdKept ?? {}
   // a layer named after its text takes the new first line
   const after = {
     text: sourceOf(pixels, spec, transform),
-    name: layer.name === nameOf(before.text.spec.value) ? nameOf(spec.value) : layer.name,
+    name: name === nameOf(text!.spec.value) ? nameOf(spec.value) : name,
+    psdKept: psdKept && kept,
   }
   const edit = doc.begin(label, layer, true)
   if (!edit) return null
@@ -353,8 +371,9 @@ shapeMoves.text = (doc, edit, box, quad, layer) => {
     old.transform ?? translate(0, 0),
   )
   const transform = compose(m, now)
-  // The headless tools keep the transformed bitmap when no canvas renderer is available.
-  if (typeof document !== 'undefined') {
+  // The headless tools keep the transformed bitmap when no canvas renderer is available; so does
+  // a Photoshop text that would lose its look.
+  if (typeof document !== 'undefined' && !psdOnly(layer)) {
     const pixels = draw(doc, old.spec, transform)
     layer.pixels.data.set(pixels.data)
   }

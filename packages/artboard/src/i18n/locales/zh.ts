@@ -1546,6 +1546,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'This text is too long for a QR code': '此文本过长，无法生成二维码',
   'A chart holds at most 1,000 categories and 255 series': '一个图表最多包含1,000个类别和255个系列',
+  'Titles and names in a chart hold at most 500 characters': '图表中的标题和名称最多包含500个字符',
   'Pages scaled to fit slides of 1 to 56 inches': '页面已缩放，以适应1到56英寸的幻灯片尺寸',
   'A PowerPoint chart holds at most 255 series': '一个PowerPoint图表最多包含255个系列',
   'Left out or reset, as the .glad format cannot hold them (values): {count}':

@@ -1068,8 +1068,7 @@ notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip'
   the same way: a save never fails with the person's work only in the editor. A library
   picture's address (`asset:<file>`, [ai.md](../ai.md), Template pictures) is written as it is. The ops and the editor's fields take the reader's own limits (`LIMITS`,
   `glad-limits.ts`; `isFontFamilyName`; `safeLinkUrl`), so a value past one is refused where it
-  is given; still open are the editor's fields for a chart's title, categories and names (500
-  characters in the file). Acceptance (`glad-limits.test.ts`): `an op takes no value
+  is given (a chart's fields: design-objects.md, Charts). Acceptance (`glad-limits.test.ts`): `an op takes no value
 the file does not keep` (every op at each limit of its schema and one past it), `a chart takes
 1,000 categories and 255 series, and refuses one more`, `a save names what the file cannot
 hold and writes a file that opens`, `a save says nothing of what is only tidied: a style equal
@@ -1247,7 +1246,9 @@ text open on its slide`, `that removes the slide being typed on ends the session
 - **Undo** in a session with no step of its own left takes back the last step of the document and
   ends the session; typing notes after it begins a new one. During a drag it takes back the drag so
   far, and the drag goes on. Undo and Redo show the page they brought back, or the one page they
-  changed.
+  changed. The Undo button is on as soon as the open session or drag changed something, the first
+  one after opening included. Acceptance: `Undo is on for the first words typed after opening, while
+their box is open` (`toolbar/top-bar.test.ts`).
 - **What is no edit** (the name the tab gives, the font setting, folded sections) is no step, and
   stays through Undo and Redo. Acceptance: `Undo and Redo keep the new name, the font setting and
 folded sections`, `a new name during a text session is no part of its step`, `Slide Master view

@@ -3,6 +3,7 @@
 import type { CommandDef } from '../registry'
 import { FAIL_ON_OPTION } from '../check'
 import { BATCH_OPTIONS } from '../batch'
+import { FINGERPRINT_OPTION } from '../fingerprint'
 import { READ_UNITS } from '../length-units'
 import { EMBED_FONTS_OPTION } from '../embed-fonts'
 
@@ -59,6 +60,7 @@ export const slidesCommand: CommandDef = {
       description: 'apply, replace: validate and print the plan without writing',
     },
     ...BATCH_OPTIONS,
+    FINGERPRINT_OPTION,
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
     { ...EMBED_FONTS_OPTION, description: `apply: ${EMBED_FONTS_OPTION.description}` },
     {

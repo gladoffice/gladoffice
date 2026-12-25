@@ -178,6 +178,22 @@ describe('exportPdf', () => {
       key: 'export.pdf.textFont',
       vars: { fonts: 'Fancy Sans' },
     })
+    expect(result.notices).toHaveLength(1)
+  })
+
+  it('the characters Helvetica lacks are named, and only when there are some', async () => {
+    const names = createText({ id: 't', text: 'Müller &\u200b Söhne 王 王 你', fontFamily: 'X' })
+    expect((await exportPdf(projectOf([names]))).notices).toEqual([
+      { key: 'export.pdf.textFont', vars: { fonts: 'X' } },
+      { key: 'export.pdf.leftOut', vars: { characters: '王 你' } },
+    ])
+  })
+
+  it('names five characters at most, no invisible one, and no font for text in Helvetica', async () => {
+    const own = createText({ id: 't', text: '❤️ 👩‍🚀 一二三四', fontFamily: 'Helvetica, sans-serif' })
+    expect((await exportPdf(projectOf([own]))).notices).toEqual([
+      { key: 'export.pdf.leftOut', vars: { characters: '❤ 👩 🚀 一 二 …' } },
+    ])
   })
 
   it('text with outlines is a path, with no font', async () => {

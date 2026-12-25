@@ -102,7 +102,10 @@ export const en = {
   addLabel: 'Add label',
   exportLabels: 'Export label ranges',
   labelsExported: '{count, plural, one {# label range} other {# label ranges}} exported.',
-  labelsNotKept: 'Labels are kept only in WAV files; this file was saved without them.',
+  labelsNotKept:
+    'The labels as they are now are not in this file. To keep them, save it as WAV, FLAC or a .gladaudio project.',
+  labelsGone:
+    '{count, plural, one {# label} other {# labels}} went with the sound: {names}. Undo restores them.',
   tailNote:
     'The effect ends with the selection: select some silence after the sound to hear its tail.',
   gainDb: 'Gain (dB)',

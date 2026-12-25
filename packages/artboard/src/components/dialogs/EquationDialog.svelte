@@ -117,7 +117,7 @@
       class="equation-latex"
       onkeydown={(e) => e.key === 'Enter' && !isComposing(e) && void apply()}
     />
-    <div class="equation-preview" data-equation-preview>
+    <div class="equation-preview" role="status" data-equation-preview>
       {#if preview === null}
         <span class="hint">{t('The formula shows here as you type.')}</span>
       {:else if 'error' in preview}

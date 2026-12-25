@@ -1028,6 +1028,62 @@ it.each([
   ])
 })
 
+it('a stored record the browser cannot read hides no other recovery copy and stays in storage', async () => {
+  const failure = () => new DOMException('Failed to read large IndexedDB value', 'UnknownError')
+  for (const [id, name] of [
+    ['damaged', 'Lost.md'],
+    ['draft', 'Draft.md'],
+    ['tab-copy', 'Open.md'],
+    ['orphan', 'Orphan.docx'],
+    ['report', 'Report.docx'],
+  ] as const)
+    await platform.autosave.put(officeFile(id, name, `${id} work`))
+  await storage.write([{ store: 'files', key: 'orphan', value: { id: 'orphan' } }])
+  const unread = [
+    ['autosaves', 'damaged'],
+    ['autosaves', 'tab-copy'],
+    ['files', 'orphan'],
+  ]
+  const { get, all } = storage
+  storage.get = async (store, key) => {
+    if (unread.some(([from, id]) => from === store && id === key)) throw failure()
+    return get.call(storage, store, key) as never
+  }
+  // one transaction reads them all, and one bad record ends it
+  storage.all = async (store, prefix) => {
+    if (store === 'autosaves') throw failure()
+    return all.call(storage, store, prefix) as never
+  }
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+  await reload([
+    { id: 'open-tab', kind: 'code', fileId: 'tab-copy', title: 'Open.md', dirty: true },
+    { id: 'report-tab', kind: 'docs', fileId: 'report', title: 'Report.docx', dirty: true },
+  ])
+  // the tab after the one that failed is back with its work
+  expect(workspace.workspace.tabs.map((tab) => text(tab.opens))).toEqual(['report work'])
+  expect(notified()).toContain('tabsNotReopened Open.md')
+  expect(notified()).not.toContain('restoreTabsFailed')
+  const offer = f.notify.mock.calls.find(([message]: unknown[]) =>
+    (message as () => string)().startsWith('recoveryAvailable'),
+  )!
+  await (offer[2] as { run(): unknown }[])[0]!.run()
+  expect(workspace.workspace.tabs.map((tab) => text(tab.opens)).sort()).toEqual([
+    'draft work',
+    'orphan work',
+    'report work',
+  ])
+  const named = logged.mock.calls.map((call) => call.join(' '))
+  for (const id of ['damaged', 'tab-copy', 'orphan'])
+    expect(named.some((line) => line.includes(id))).toBe(true)
+  // nothing is deleted, and who needs every copy is still told that one is missing
+  expect(await storage.keys('autosaves')).toEqual(
+    expect.arrayContaining(['damaged', 'tab-copy', 'draft']),
+  )
+  await expect(platform.autosave.list()).rejects.toThrow()
+  logged.mockRestore()
+})
+
 it('recovery copies no tab claims are offered in one notice, to restore or discard', async () => {
   type Action = { label: () => string; run(): unknown }
   const offer = () => {
@@ -1545,14 +1601,17 @@ it('a slow copy is followed by a pause of three times its own time, at most 20 s
   onPageClock(async ({ step }) => {
     const { state, edit } = await slowCopyTab(4000)
     edit('v1')
-    await step(8000)
+    await step(6000)
     expect(state.began).toHaveLength(1)
+    // while the copy is made
     edit('v2')
-    await step(9500)
+    await step(11_500)
     expect(state.began).toHaveLength(1)
     await step(17_000)
     expect(state.began).toHaveLength(2)
     expect(state.began[1]! - state.began[0]!).toBeGreaterThanOrEqual(16_000)
+    // when the pause ends, not at the next 15 s round
+    expect(state.began[1]! - state.began[0]!).toBeLessThanOrEqual(17_500)
     expect(text(await platform.autosave.get('report'))).toBe('v2')
   }))
 

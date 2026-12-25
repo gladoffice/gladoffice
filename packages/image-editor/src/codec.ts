@@ -595,7 +595,7 @@ const CARRIES: ReadonlySet<SaveType> = new Set([
   'image/vnd.adobe.photoshop',
 ])
 
-type Saved = Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info'>
+type Saved = Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info' | 'moved'>
 
 /**
  * A Save's bytes (docs/spec/image-editor.md, Formats › Info): the opened file's EXIF, XMP and
@@ -624,10 +624,10 @@ export async function saveBytes(
   if (!CARRIES.has(type)) return bytes
   if (!source && (type !== 'image/png' || (!doc.info && doc.paper === 'smooth'))) return bytes
   const { runFormat } = await import('./formats/run')
-  const { info, paper } = doc
+  const { info, paper, moved } = doc
   // a worker that cannot load or fails rejects here: the save fails rather than drop the parts
   const done = await runFormat<ReturnType<typeof finish>>(
-    { op: 'finish', bytes, source, info, paper },
+    { op: 'finish', bytes, source, info, paper, moved },
     [bytes.buffer],
   )
   if ('damaged' in done) throw new Error(damaged ? damaged(done.damaged) : done.message)

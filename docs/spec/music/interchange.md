@@ -798,7 +798,11 @@ and beside modelled dynamics`).
   arrange(), quantized to the grid, with chords on stems and ties across barlines;
   they become plain notes. Pitches are spelled as the bar's key spells them (a
   scale note by its scale name, others on the key's side: B♭ in F major, A♯ in D major,
-  C♯ in C major), the same spelling ABC export uses; ornament auxiliaries are measured
+  C♯ in C major), the same spelling ABC export uses, or as the note keeps being written
+  (`spelled`, format-ops.md, Event strings): MusicXML and ABC import keep a letter and
+  accidental that are not the key's, so a round trip writes them again. A part that sounds
+  at another pitch than written (a B♭ clarinet; not an octave) is stored at its sounding
+  pitch, which its written letters do not name: its notes go by the concert key. Ornament auxiliaries are measured
   from that letter. A note whose ornament shows an accidental is spelled on the letter
   below (above, for the lower auxiliary) the one that accidental stands on, so it reads back
   as written: B♭ under a turn with a natural C, which D major would spell A♯ with a sharp B

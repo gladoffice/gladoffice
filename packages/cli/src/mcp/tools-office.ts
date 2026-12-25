@@ -42,7 +42,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'sheet',
       { key: 'formatted', kind: 'boolean', description: 'xlsx→csv/tsv: shown text, not values' },
-      { key: 'region', description: 'xlsx→csv, csv→xlsx: XX, e.g. DE (US)' },
+      { key: 'region', description: 'xlsx→csv, csv→xlsx: XX, e.g. DE, US' },
       {
         key: 'delimiter',
         choices: ['auto', 'comma', 'semicolon', 'tab'],
@@ -157,7 +157,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'create_xlsx',
     command: 'create',
     description:
-      'Create a new workbook from data: a 2-D array of cell values, { "sheets": [{ "name", "rows" }] } for several sheets, or a .csv/.json file. Strings starting with "=" are formulas. Give exactly one of data or from. Formatting, charts, more sheets: sheet_apply.',
+      'Create a new workbook from data: a 2-D array of cell values, { "sheets": [{ "name", "rows" }] } for several sheets, or a .csv/.json file. Strings starting with "=" are formulas; a date is the cell { "date": "2026-01-15" }. Give exactly one of data or from. Formatting, charts, more sheets: sheet_apply.',
     fixed: ['--type', 'xlsx'],
     options: [
       {
@@ -261,6 +261,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
           'JSON array of ops, every entry with "op"; target is { "id": "<block id from docs_read>" } (stable across edits), { "blockIndexes": [n] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? }',
         required: true,
       },
+      'fingerprint',
       'track',
       'author',
       'password',
@@ -364,6 +365,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'JSON array of pdf ops, every entry with "op"',
         required: true,
       },
+      'fingerprint',
       'author',
       'password',
       'dry-run',
@@ -382,7 +384,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     options: [
       'sheet',
       'range',
-      'cols',
+      { key: 'cols', kind: 'string', description: 'only these columns of the range, e.g. A,C,E:G' },
       'max-rows',
       'where',
       'stats',
@@ -416,6 +418,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         typed: 'sheets-ops',
         description: 'JSON array of workbook DSL ops',
       },
+      'fingerprint',
       'password',
       'dry-run',
       'out',
@@ -466,6 +469,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'JSON array of ops; target is { "slide": <index|"s_n">, "el"?: "e_*" }',
         required: true,
       },
+      'fingerprint',
       'password',
       'dry-run',
       'out',

@@ -294,6 +294,8 @@ export interface DslOutcome {
   gateway: GatewayPayloads
   plan: string[]
   warnings: string[]
+  /** ops that ran and changed nothing, by their index in the batch */
+  noops: { index: number; op: string; output: string }[]
 }
 
 export async function runWorkbookDsl(
@@ -347,6 +349,7 @@ export async function runWorkbookDsl(
   let live = idByName
   const tables = fileTables(meta.tables, idByName)
   const addedTables = new Set<string>()
+  const noops: DslOutcome['noops'] = []
   const rejected = (index: number, op: string, err: unknown): never => {
     const message = describeError(err)
     throw new CliError(
@@ -525,6 +528,12 @@ export async function runWorkbookDsl(
           OP_REJECTED,
         )
       }
+      if (op.op === 'findReplace' && !plan.cellChanges.length && !plan.structuralChanges.length)
+        noops.push({
+          index,
+          op: op.op,
+          output: `0 replaced: no text in ${String(op.range)} holds "${String(op.find)}", or it already reads "${String(op.replace)}" (formulas and numbers are not searched)`,
+        })
       try {
         adapter.apply(plan)
       } catch (err) {
@@ -817,6 +826,7 @@ export async function runWorkbookDsl(
     ...(sheetPlan ? { sheetPlan } : {}),
     gateway,
     plan: labels,
+    noops,
     warnings: [
       ...deletedSheetWarnings,
       ...convertWarnings,

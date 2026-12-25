@@ -268,6 +268,7 @@
       class="music-tablist"
       role="tablist"
       tabindex="-1"
+      aria-label={t('panel')}
       onkeydown={(event) =>
         tabListKeydown(
           event,

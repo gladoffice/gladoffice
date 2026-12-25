@@ -461,6 +461,10 @@
     cursor: grab;
     outline: none;
   }
+  .canvas-map:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
   .map-world {
     position: absolute;
     inset: 0;

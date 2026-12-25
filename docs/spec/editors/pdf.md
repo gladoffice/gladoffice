@@ -214,7 +214,9 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     - N-up and the grid split have 5 minutes and Cancel. After the limit, an error in the worker or
       its death they end with a message and are not begun on the page, which they would freeze; nor
       is the next one. A new worker takes the place of one that Cancel, the limit or a failure
-      ended, also when another operation lost it. The page does them only where no worker's script
+      ended, also when another operation lost it. A worker that could not load the code of the
+      operations, as when the connection was gone, is replaced after any operation: a worker keeps
+      a failed `import()` failed for as long as it lives. The page does them only where no worker's script
       can run at all, and for a document under 512 KB. The assistant's run the same way, under the
       same overlay, and end with its Stop.
     - Memory for a 300 MB file: the worker's PDFium grows from 353 MB to 972 MB for Rotate, and to
@@ -290,7 +292,8 @@ minutes, then ends with a message and is not begun again; a cancelled one ends a
     the grid split too), `Extract and Split in the worker save the files of the page`, `the assistant's
 N-up runs in the worker under the overlay, and Stop ends it at once`, `an operation short of memory in the worker says so and is not begun again`,
     `nup ends with a message when its worker dies, and has a new one the next time, also after another
-operation lost one`, `N-up is done on the page where a worker is refused` (or fails before its script
+operation lost one`, `a worker that could not load the code of the operations is replaced for the
+next one`, `N-up is done on the page where a worker is refused` (or fails before its script
     runs); `the next version of a file of 100 MB or more gets a new worker, which draws it`
     (`tests/app/page-mirror.test.ts`); `PDF operations on a large document run in the PDFium worker`
     (`e2e/web/pdf-page-tools.spec.ts`); `a file with a 20 MB attachment, reordered twice and saved,
@@ -546,7 +549,9 @@ command line (pdf-agent.md).
   a mark, and no path or clipping path may have a point there, or a curve whose handles' box reaches it (the top of a bar in a chart is a value);
   otherwise the page becomes a picture too. A straight line that crosses a whole mark may stay: it tells no more
   than its ends outside. A page with text used as a clip becomes a picture as well, as PDFium writes a page anew
-  without that clip.
+  without that clip. The whole page is written once, black boxes included, and the letters are read back from that
+  (`a redacted page is written whole once`): a Word table whose borders are 4,400 pictures took PDFium
+  15 s to write, and a second writing of the same page 62 s.
   - **A page as a picture holds nothing of the old drawing**: the black boxes are laid over the marks, the page is drawn (200 dpi, 300
     where it has a sharper picture, at most 32 million pixels), every object is taken off it, and the picture is laid over the
     crop box, turned back by the page's rotation. A page that JPEG or JPEG 2000 pictures fill for more than half, a scan or a photo, is
@@ -567,8 +572,8 @@ command line (pdf-agent.md).
     - An area mark covers exactly the area. Unseen letters that are not over print (chart or cell text cut off at an edge, white text) go where it
       touches them, and do not hinder marks on other text.
     - A layer at about 0.2 opacity counts as visible.
-  - All phrases of one request are marked before any is applied, as the page of the first can become a picture without text; when one is refused,
-    nothing is changed.
+  - All phrases of one request, and all text and area redactions that follow one another in a batch, are marked before any is applied, as the
+    page of the first can become a picture without text; when one is refused, nothing is changed.
   - Letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
     first text it stands for is.
   - **A form field or note goes whole** when a mark touches it, or when it holds the marked words as whole words, on any page

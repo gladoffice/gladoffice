@@ -4,6 +4,8 @@
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
+  import { tabList } from '@gladoffice/ui/tab-keys'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { untrack } from 'svelte'
   import { on } from 'svelte/events'
@@ -589,6 +591,7 @@
     aria-labelledby="export-dialog-title"
     tabindex="-1"
     onkeydown={(event) => wrapTab(event.currentTarget, event)}
+    {@attach keepFocus}
   >
     <header class="gladoffice-dialog-header">
       <div class="export-dialog-heading">
@@ -609,7 +612,12 @@
       ></button>
     </header>
 
-    <div class="export-dialog-tabs" role="tablist" aria-label={t('export.format')}>
+    <div
+      class="export-dialog-tabs"
+      role="tablist"
+      aria-label={t('export.format')}
+      {@attach tabList}
+    >
       {#each FORMATS as option (option)}
         {@const needsAnimation = MEDIA_FORMATS.has(option) && !animated}
         <button

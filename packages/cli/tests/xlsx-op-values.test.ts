@@ -149,6 +149,40 @@ it('an op that decides by a formula the engine cannot compute is refused and nam
   expect(kept.sheet.get('C2')?.formula).toContain('AGGREGATE')
 })
 
+// t is 3, 2 and 1 in Excel; the engine makes 0 of each, so whatever reads it is wrong too.
+// The ranges leave t out: with it in, the op is refused for t itself
+it('an op that decides by a formula that reads one the engine cannot compute is refused and names the cells', async () => {
+  const rows = ['a', 'b', 'c'].map((k, i) => {
+    const row = i + 2
+    const total = `=IFERROR(AGGREGATE(9,0,B${row}:B${row}),0)`
+    return [k, 3 - i, total, `=C${row}*2`, `=IFERROR(D${row}+1,0)`, `=B${row}*2`]
+  })
+  const file = await book(tempDir(), [['k', 'n', 't', 'twice', 'next', 'own'], ...rows])
+  for (const column of ['D', 'E']) {
+    const range = `${column}1:${column}4`
+    for (const op of [
+      { op: 'removeDuplicates', range, hasHeader: true, columns: [column] },
+      { op: 'sortRange', range, byColumn: column, order: 'asc', hasHeader: true },
+    ]) {
+      const r = await apply(file, [op])
+      expect(r.code, `${op.op} ${column}`).toBe(1)
+      expect(r.json().message).toMatch(new RegExp(`\\b${column}[234]\\b`))
+    }
+  }
+  // a formula of the batch itself reads one too
+  const later = await apply(file, [
+    ...[2, 3, 4].map((row) => ({ op: 'setFormula', address: `G${row}`, formula: `=D${row}` })),
+    { op: 'removeDuplicates', range: 'G1:G4', hasHeader: true, columns: ['G'] },
+  ])
+  expect(later.code).toBe(1)
+  expect(later.json().message).toMatch(/\bG[234]\b/)
+  // one that reads none of them still counts
+  const { sheet, warnings } = await applied(file, [{ op: 'convertToValues', range: 'D2:F4' }])
+  expect(sheet.get('F2')).toEqual({ value: 6 })
+  expect(sheet.get('D2')?.formula).toBe('C2*2')
+  expect(warnings).toContain('keep their formula (D2, E2, D3, E3, D4)')
+})
+
 it('a filter takes the error of a formula as a value like any other', async () => {
   const file = await book(tempDir(), [...rows, ['fig', 0, '=1/B6']])
   const hiddenBy = async (criteria: object) => {

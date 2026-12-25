@@ -11,7 +11,7 @@ import { editorKinds, linkedKindFor } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
 import type { EditorToShell } from '../protocol'
 import { askConfirm } from './dialogs.svelte'
-import { messageForError } from './error-message'
+import { messageForSaveError } from './error-message'
 import { notify } from './notices.svelte'
 import {
   autosave,
@@ -132,7 +132,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
     return true
   } catch (error) {
     if (!isPlatformCancellation(error))
-      notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), error)
+      notify(() => t('saveFailed', { name: tab.title, error: messageForSaveError(error) }), error)
     return false
   } finally {
     saveEnded(tab)

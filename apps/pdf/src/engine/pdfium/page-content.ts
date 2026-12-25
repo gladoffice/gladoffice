@@ -4,7 +4,7 @@ import type { PdfDocument } from './document';
 import { extractPageText, FPDF_PAGEOBJ_IMAGE, objectsOf, withParts } from './text';
 
 /** Whether a page draws a picture, also inside form XObjects. */
-function pageHasImage(doc: PdfDocument, index: number): boolean {
+export function pageHasImage(doc: PdfDocument, index: number): boolean {
   return withParts(doc, objectsOf(doc, doc.page(index))).some(
     (object) => doc.m.FPDFPageObj_GetType(object) === FPDF_PAGEOBJ_IMAGE,
   );

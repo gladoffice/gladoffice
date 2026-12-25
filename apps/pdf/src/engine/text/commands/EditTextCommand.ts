@@ -25,7 +25,6 @@ import {
   bestFontPtrForText,
   applyParagraphEditPlan,
   applyPartialEditPlan,
-  cloneSlot,
   objBoundsLR,
   planModifiesWhitespace,
   planParagraphEdit,
@@ -40,6 +39,7 @@ import {
 import { fallbackFamilyFor, fallbackFontIdFor } from '@/engine/text/util/fontCapability';
 import type { Page } from '@/engine/text/model/Page';
 import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
+import { cloneParagraphLineSlot as cloneSlot } from '@/engine/text/model/TextRun';
 import { transformObject } from '@/engine/text/util/objectTransform';
 
 interface RevertLine {
@@ -929,10 +929,8 @@ export class EditTextCommand implements Command {
         newMemberPtrs.push(0);
         newMemberFs.push(y);
       } else {
-        // New / changed line: re-emit it reusing the run's embedded face.
-        // Keep the line's OWN left edge - a table row grouped as a paragraph
-        // has a different x per line, and slot 0's x drops it into the
-        // neighbouring column.
+        // Re-emitted in the run's embedded face at the line's OWN left edge: in a table row
+        // grouped as a paragraph, slot 0's x would drop it into the neighbouring column.
         const lineX = slots[i]?.matrixE ?? leftX;
         const emittedTexts: string[] = [];
         const ptrs = emitTextLine({
@@ -967,6 +965,8 @@ export class EditTextCommand implements Command {
           reuseFontPtr ? run.fontId : fallbackFontIdFor(fallbackFamily),
           emittedTexts,
         );
+        const next = [...match.values()].includes(i + 1) ? undefined : slots[i + 1];
+        if (next && nextLines.length < prevLines.length) slot.joinedShift = next.matrixE - lineX;
       }
       slot.startChar = cursor;
       slot.endChar = cursor + text.length;
@@ -981,7 +981,7 @@ export class EditTextCommand implements Command {
       if (prevLines[j]) {
         this.lineEdit.removed.push({
           text: prevLines[j],
-          x: src.mergedFromBounds[0]?.x ?? src.matrixE,
+          x: src.matrixE,
           y: src.baselineY,
           fontSize: src.fontSize,
         });

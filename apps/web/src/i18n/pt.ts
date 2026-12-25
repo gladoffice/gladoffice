@@ -332,6 +332,8 @@ export default {
   convertReasonTooLong: 'A conversão demorou demais',
   convertReasonNoVideo: 'Este navegador não pode exportar vídeos',
   storageUnavailable: 'O armazenamento do navegador não está disponível: {error}',
+  errorDiskFull:
+    'O disco está cheio. Libere espaço e tente novamente, ou salve um documento aberto em outro local com “Salvar Como”.',
   languageSaveFailed: 'Este navegador não permite salvar a escolha de idioma.',
   recoveryAvailable: 'Há uma cópia de recuperação local de “{name}”.',
   recoveryAvailableMany: 'Trabalho não salvo de uma sessão anterior: {n} documentos.',
@@ -339,11 +341,15 @@ export default {
   discardRecovery: 'Descartar',
   restored:
     'Arquivos restaurados da recuperação local: {n}. Salve uma cópia para manter seu trabalho fora deste navegador.',
+  openedWithoutChanges:
+    'Aberto sem as alterações mais recentes, porque nenhuma cópia de recuperação foi encontrada: {names}.',
   safariKeepsCopies:
     'O Safari mantém cópias não salvas por 7 dias; instale o aplicativo para mantê-las.',
   restoreTabsFailed: 'Não foi possível restaurar as abas abertas: {error}',
   tabsNotReopened:
     'Não reabertos: {names}. Abra em “Arquivos recentes”; o navegador pode pedir permissão.',
+  openedStoredCopy:
+    'Não foi possível ler: {names}. No lugar, foi aberta a cópia mantida pelo GladOffice; o arquivo pode ser mais recente.',
   updateReady:
     'Uma nova versão do GladOffice está disponível. Recarregue a página para usar a nova versão.',
   newVersionReload:

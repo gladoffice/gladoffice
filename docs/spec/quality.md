@@ -300,9 +300,14 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   `apps/pdf/tests/app/convert-load-failure.test.ts`; 3D's Render image, `Render image whose
 code cannot load says so and can be tried again`, `apps/scene3d/tests/render-load-failure.test.ts`).
 - **Late results.** What a person chose for one element goes into that element, also when
-  another one is selected before it arrives (a library picture, an icon's weight, a shape's
+  another one is selected, or another page shown, before it arrives (a library picture, a photo
+  or video for a frame, an icon's weight, a shape's
   picture fill: `packages/artboard/src/components/toolbar/late-picture.test.ts` and
-  `picture-fill.test.ts`; Living Photo's Fill, Detect and Freeze subject: `LivingPanel.test.ts`).
+  `picture-fill.test.ts`; Living Photo's Fill, Detect and Freeze subject: `LivingPanel.test.ts`;
+  3D's Replace model: `model3d/controls.test.ts`).
+  In the design editors every change of elements goes to the page that has them, the page
+  shown first (`a picture or a video for a frame goes into it, also when another page is
+shown by then`).
   A dialog closed while it works changes nothing when the work ends, says nothing and leaves
   a dialog opened since alone (background music, the equation, Print; Sheets' equation and
   icons: `apps/sheets/tests/late-picture-dialogs.test.ts`).
@@ -910,6 +915,16 @@ anything`), since the
     on the 2026-11-12 beta build, about 0.7 KB Brotli of Docs' first open). Stylesheets stay
     as Vite lists them. Acceptance (`apps/web/tests/preload-deps.test.ts`): `leaves out
 what the importing chunk already loaded and keeps the imported chunk's own`;
+  - A lazy chunk's code names only the files it imports itself
+    (`output.hoistTransitiveImports: false`, `apps/web/vite.config.ts`). By default Rollup
+    adds a bare `import "./x.js"` for every file those bring along, so that the browser asks
+    for them early; Vite's preload list, and the shell's opening lists, name them already. The
+    build of 2026-12-24 held 27,882 such imports in 3,063 chunks: 13.0 KiB Brotli of the image
+    editor, 4.6 KiB of Slides' and Design's first open, and each new small shared chunk added a
+    line to every chunk above it. Neither the order in which modules run nor that of the
+    stylesheets depends on them, as Rollup puts them after a chunk's own imports. Acceptance
+    (`apps/web/tests/preload-deps.test.ts`): `a lazy chunk names only the files it imports
+itself, and its preload list all of them`;
   - Docs bundles English only and loads another language's dictionaries on demand
     (editors.md, Docs, First open);
   - an engine an editor reaches only on a later action stays out of its opening: the font
@@ -981,8 +996,8 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     (`glad/drawing-images.ts`, `glad/field-code.ts`, `glad/page-helpers.ts`) get instances of those
     modules to themselves, of which the build keeps the helpers only
     (`apps/web/config/engine-slices.ts`), as upstream's text does not move to other files.
-    Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`
-    (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
+    Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`,
+    `a module variable is a let, or a const that starts empty` (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
     `a new document is made on the page after a worker crash, which loses a file`, `a file the
 worker refuses shows the worker's reason when the page's parser cannot load`
     (`apps/docs/tests/parse-off-thread.test.ts`);
@@ -1235,8 +1250,14 @@ preview worker, within its gzip budget`.
   Live language changes keep translated descriptions, with English fallback for
   languages without Univer packs.
   AI readers, planning and execution load on the first agent request; shared manual
-  editing and undo helpers stay available independently. Acceptance:
-  `Sheets first open excludes the function catalogue and AI surface`,
+  editing and undo helpers stay available independently. Nor does it open with opentype.js
+  (50 KB Brotli): Univer's renderer imports it for a text shaping nothing asks for, and with
+  the browser's permission to see the installed fonts it read every font's file at each opening;
+  `patches/@univerjs%2Fengine-render@0.25.1.patch` takes both out, and a new Univer needs the
+  patch again unless it does so itself. Acceptance:
+  `Sheets first open excludes the function catalogue, the AI surface and opentype.js`,
+  `the grid reads no installed font file where the browser lets the page see its fonts`
+  (`apps/sheets/tests/grid-reads-no-font-files.test.ts`),
   `formula descriptions load on demand and follow every UI language`,
   `a formula in a rule's field loads the descriptions, a selected cell's does not`,
   `first formula editing loads autocomplete without another keystroke`,
@@ -1463,7 +1484,8 @@ library controls are links to the library route that handle only a plain click`
   has changed; `bun run check:upstream` (`tools/upstream.mjs`) counts the lines changed in
   upstream's files against the engine's last vendor commit. Acceptance
   (`tools/tests/upstream.test.mjs`):
-  `the check passes at the recorded distance and fails above it or for an unlisted file`,
+  `the check passes at the recorded distance only, and fails for an unlisted file`,
+  `the lines of ours that an update took away are listed`,
   `an update keeps both sides where they do not meet, and records the new commit`,
   `the first vendor commit changes no file and is an ancestor afterwards`,
   `licence headers compare an engine with its vendor commit, not with the clone base`.
@@ -2311,7 +2333,9 @@ drafts of its own.
   once every tab with an edit since its last copy, and an unsaved one pressed or typed in since: a
   cell or a header still being typed is no reported edit yet. After a copy, or a try that failed, that
   took longer than a second, the tab gets no other for three times as long, at most 20 s; a crash
-  can then lose the edits of that pause too. A hidden page has no such pause, and when a copy was
+  can then lose the edits of that pause too. What was edited while a copy was being
+  made is copied when the pause ends, not at the next 15 s round (`a slow copy is followed by a pause of three times its own time, at
+most 20 seconds`). A hidden page has no such pause, and when a copy was
   being made as it was hidden, another follows if something was edited since.
 - **What a copy holds.** The whole open document. Where the file's own format cannot hold it, the
   copy never leads to less or something else being written over the file. A Docs .txt, .md or .html
