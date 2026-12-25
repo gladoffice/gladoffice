@@ -3,6 +3,7 @@
 // paragraph): the run writer writes it as opened and as it is now, and only where those two
 // differ do the new bytes take the place of the original's.
 import { decodeEntities } from '../parse-xml-text'
+import { symbolGlyph } from '../symbol-fonts'
 import { attrsOfTag, closeOf, splitElement, tokens } from './block-revision-xml'
 import { withDropdownText } from './dropdown-text'
 import { firstElement } from './values'
@@ -393,9 +394,17 @@ export function overParagraph(
 
 const isChar = ({ key, path }: Item) =>
   key.startsWith('char') && !path.some((frame) => /^w:(?:del|moveFrom)$/.test(frame.name))
+/** the pieces of a paragraph for plain text, in which a symbol is the character the page shows */
+const textItems = (inner: string): Item[] =>
+  itemsOf(inner).map((item) => {
+    if (item.key !== 'w:sym') return item
+    const { 'w:font': font = '', 'w:char': char = '' } = attrsOfTag(item.xml)
+    const glyph = symbolGlyph(decodeEntities(font), char)
+    return glyph === null ? item : { ...item, key: `char${glyph}` }
+  })
 /** the text of a paragraph, less what is deleted in Track Changes */
 export const textOf = (pXml: string) =>
-  itemsOf(partsOf(pXml)[2])
+  textItems(partsOf(pXml)[2])
     .flatMap((item) => (isChar(item) ? item.key.slice(4) : []))
     .join('')
 
@@ -412,7 +421,7 @@ export function typedParagraph(
   cut: ReadonlySet<string> = new Set(),
 ): string {
   const [open, pPr, inner] = partsOf(original)
-  const own = itemsOf(inner)
+  const own = textItems(inner)
   if (written(own) !== inner) return write(text)
   if (textOf(original) === text) return original
   // a field that begins or ends in another paragraph keeps its parts

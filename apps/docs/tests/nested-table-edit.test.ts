@@ -99,36 +99,110 @@ it('a cleared cell keeps the control round its first line, also with an empty li
   expect(await savedNestedCell(cell, () => [''])).toBe(CONTROL(p('')))
 })
 
-it('a cell with a note mark, an equation or a symbol takes no typing, and a click says so', async () => {
-  const marks = [
-    '<w:r><w:footnoteReference w:id="1"/></w:r>',
-    '<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>',
-    '<w:r><w:sym w:font="Wingdings" w:char="F04A"/></w:r>',
-    '',
-  ]
-  const cells = marks.map((mark) => `<w:tc>${p(run('Inner') + mark)}</w:tc>`).join('')
+const NOTE = '<w:r><w:footnoteReference w:id="1"/></w:r>'
+const SYM = (code: string, font = 'Wingdings') =>
+  `<w:r><w:sym w:font="${font}" w:char="${code}"/></w:r>`
+
+describe('symbols, note marks and equations in a cell of a nested table', () => {
   const table = (content: string) =>
     `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr>${content}</w:tr></w:tbl>`
-  const bodyXml = table(`<w:tc>${table(cells)}${p('')}</w:tc>`) + p('')
-  const parsed = await parseDocx(await buildDocx({ bodyXml }))
-  const editor = new Editor({
-    element: document.createElement('div'),
-    extensions: editorExtensions,
-    content: blocksToPmDoc(parsed.blocks) as never,
+  const open = async (...cells: string[]) => {
+    const inside = cells.map((cell) => `<w:tc>${cell}</w:tc>`).join('')
+    const bodyXml = table(`<w:tc>${table(inside)}${p('')}</w:tc>`) + p('')
+    const parsed = await parseDocx(await buildDocx({ bodyXml }))
+    const editor = new Editor({
+      element: document.body.appendChild(document.createElement('div')),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    const tds = () => [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-nested-table td')]
+    /** the lines of a cell that take no typing */
+    const locked = (td: HTMLElement) =>
+      [...td.children].map((line) => line.getAttribute('contenteditable') === 'false')
+    const commit = (td: HTMLElement) => {
+      td.dispatchEvent(new Event('input', { bubbles: true }))
+      window.dispatchEvent(new Event('ai-docs-commit-tables'))
+    }
+    /** the first cell as saved */
+    const save = async () => {
+      const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+      const zip = await JSZip.loadAsync(await saveDocx(parsed, plan.saveBlocks))
+      const xml = await zip.file('word/document.xml')!.async('string')
+      return xml
+        .slice(xml.lastIndexOf('<w:tbl>'))
+        .replace(/ w14:paraId="\w+"/g, '')
+        .replace(/^.*?<w:tc>|<\/w:tc>.*$/gs, '')
+    }
+    return { editor, tds, locked, commit, save }
+  }
+
+  it('typing in a line with a symbol keeps it, also one with no plain character', async () => {
+    for (const sym of [SYM('F0A8'), SYM('F0FE'), SYM('F041', 'Unknown Symbols')]) {
+      const file = await open(p(sym + run(' Yes')) + p(run('No')))
+      const [td] = file.tds()
+      expect(td!.getAttribute('contenteditable')).toBe('true')
+      expect(file.locked(td!)).toEqual([false, false])
+      td!.children[0]!.append('!')
+      file.commit(td!)
+      expect(await file.save()).toBe(p(sym + run(' Yes!')) + p(run('No')))
+      const again = file.tds()[0]!
+      again.children[0]!.append('?')
+      again.append(Object.assign(document.createElement('div'), { textContent: 'New' }))
+      file.commit(again)
+      const saved = await file.save()
+      expect(saved).toContain(p(sym + run(' Yes!?')) + p(run('No')))
+      expect(saved).toContain('New')
+      file.editor.destroy()
+    }
   })
-  const tds = [...editor.view.dom.querySelectorAll('.doc-nested-table td')]
-  expect(tds.map((td) => td.getAttribute('contenteditable'))).toEqual([
-    'false',
-    'false',
-    'false',
-    'true',
-  ])
-  const said: string[] = []
-  setToastEmitter((toast) => said.push(toast.text))
-  for (const td of tds) td.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
-  setToastEmitter(null)
-  expect(said).toEqual(Array(3).fill(t('ribbonCellMarks')))
-  editor.destroy()
+
+  it('a deleted symbol is gone', async () => {
+    const file = await open(p(SYM('F0A8') + run('Yes')))
+    file.tds()[0]!.children[0]!.textContent = 'Yes'
+    file.commit(file.tds()[0]!)
+    expect(await file.save()).toBe(p(run('Yes')))
+    file.editor.destroy()
+  })
+
+  it.each([
+    ['note mark', NOTE],
+    ['equation', '<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>'],
+  ])('only the line with a %s takes no typing, and stays as it is', async (_, mark) => {
+    const held = p(run('Held') + mark)
+    const file = await open(p(run('One')) + held + p(run('Two')), held)
+    const said: string[] = []
+    setToastEmitter((toast) => said.push(toast.text))
+    const click = (el: Element) =>
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+    const [td, alone] = file.tds()
+    expect([td, alone].map((one) => one!.getAttribute('contenteditable'))).toEqual([
+      'true',
+      'false',
+    ])
+    expect(file.locked(td!)).toEqual([false, true, false])
+    click(td!.children[0]!)
+    expect(said).toEqual([])
+    click(td!.children[1]!)
+    click(alone!)
+    setToastEmitter(null)
+    expect(said).toEqual(Array(2).fill(t('ribbonCellMarks')))
+    td!.children[0]!.append('!')
+    file.commit(td!)
+    expect(await file.save()).toBe(p(run('One!')) + held + p(run('Two')))
+    // typed in once, the line is still told, and a line put before it moves nothing
+    const again = file.tds()[0]!
+    expect(file.locked(again)).toEqual([false, true, false])
+    again.children[0]!.after(Object.assign(document.createElement('div'), { textContent: 'New' }))
+    again.children[3]!.append('?')
+    file.commit(again)
+    const saved = await file.save()
+    expect(saved).toContain(held)
+    expect(saved.match(/One!|New|Held|Two\?/g)).toEqual(['One!', 'New', 'Held', 'Two?'])
+    file.tds()[0]!.children[2]!.remove()
+    file.commit(file.tds()[0]!)
+    expect(await file.save()).not.toContain('Held')
+    file.editor.destroy()
+  })
 })
 
 it('text deleted in a cell of a nested table is gone, with its link and field', async () => {

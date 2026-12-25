@@ -281,6 +281,12 @@ function paragraphText(node: PmNode): string {
     .join('')
 }
 
+/** the lines of a nested cell as opened; its `paras` lack the symbols the page shows */
+export const cellTexts = ({ richParas, paras }: TableCell): string[] =>
+  richParas?.some(({ runs }) => runs.some((run) => run.sym))
+    ? richParas.map(({ runs }) => runs.map((run) => run.text).join(''))
+    : paras
+
 /** `paragraphs` without the pictures of the runs `gone`, counted over all of them; the runs stay */
 export function withoutPictures(
   paragraphs: readonly TableParagraph[] = [],

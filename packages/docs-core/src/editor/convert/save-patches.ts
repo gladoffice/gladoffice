@@ -30,7 +30,7 @@ import { replaceEquations } from '../equation'
 import { shapeWrapOf } from '../floating-z-order'
 import type { PmNode } from '../convert'
 import { cellAsRejected, mergeRuns } from './generated-blocks'
-import { isTypedIn, withoutPictures } from './pm-table-model'
+import { cellTexts, isTypedIn, withoutPictures } from './pm-table-model'
 import { normalizedFormat, normalizedRuns } from './signatures'
 
 type Attrs = NonNullable<PmNode['attrs']>
@@ -454,7 +454,8 @@ function nestedTextsDiff(
       if (!originalCell || cell.vMerge === 'continue') return null
       const text = cell.paras.join('\n')
       const richTexts = parsedCellParaTexts(originalCell)
-      const isSame = text === originalCell.paras.join('\n') || text === richTexts.join('\n')
+      const plain = cell.richParas ? originalCell.paras : cellTexts(originalCell)
+      const isSame = text === plain.join('\n') || text === richTexts.join('\n')
       if (isSame && !cell.gonePictures) return null
       changed = true
       const pictures =
@@ -466,9 +467,7 @@ function nestedTextsDiff(
         )
       if (isSame) return { pictures }
       if (cell.paras.length !== originalCell.paras.length) return { pictures, paras: cell.paras }
-      const paras = cell.paras.map((p, i) =>
-        p === originalCell.paras[i] || p === richTexts[i] ? null : p,
-      )
+      const paras = cell.paras.map((p, i) => (p === plain[i] || p === richTexts[i] ? null : p))
       return { pictures, paras }
     })
   })

@@ -938,7 +938,7 @@ export const en = {
   ribbonCellLocked:
     'This table cell cannot be edited here, because it holds another table or tracked changes. Tracked changes can be accepted or rejected first.',
   ribbonCellMarks:
-    'This table cell cannot be edited here, because it holds a footnote mark, an equation, a symbol or a phonetic guide.',
+    'This line cannot be edited here, because it holds a note mark, an equation or a phonetic guide.',
   ribbonEditPictureInTab: 'Edit image in a new tab',
   ribbonEditInSvgVector: 'Edit in the SVG Vector editor',
   ribbonOpenInNewTab: 'Open in a new tab',

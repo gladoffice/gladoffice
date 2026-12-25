@@ -375,9 +375,12 @@ one; an unedited paragraph costs nothing.
   written again (a drop cap, a pasted paragraph, a changed table) is not merged.
 - **A cell of a nested table** hands back only the texts of its paragraphs. What changed of a text
   is typed in its original, and bookmarks, comments, pictures and the control round the paragraph
-  stay; a field or control in the line becomes text. A cell with a note mark, an equation, a symbol
-  or a phonetic guide takes no typing, as they would become text; a click says so.
-  - `a cell with a note mark, an equation or a symbol takes no typing, and a click says so`
+  stay; a field or control in the line becomes text. A symbol is the character the page shows, and
+  stays until it is deleted. A line with a note mark, an equation or a phonetic guide takes no
+  typing, as they would become text, and a click says so; the other lines of its cell do.
+  - `typing in a line with a symbol keeps it, also one with no plain character`
+  - `a deleted symbol is gone`
+  - `only the line with a note mark takes no typing, and stays as it is`, and with an equation
   - `a cleared cell keeps the control round its first line, also with an empty line after it`
   - `typing in a cell of a nested table keeps what stands beside the text` (`apps/docs/tests/nested-table-edit.test.ts`)
   - `text deleted in a cell of a nested table is gone, with its link and field`
@@ -461,6 +464,9 @@ engine.
   control around rows or around cells stays around those of them that still stand together (`controlsAround`, `packages/docx-engine/src/glad/rows.ts`).
   - `a paragraph dragged behind a nested table is saved there, with none before it`, and with one
   - `a drop cap and a new nested table leave all the cell holds` (`cell-rebuilt-save.test.ts`, as those below)
+  - `saves with a row of only merged-down cells`
+  - `has the control around the whole table once, after every session`
+  - `takes a control without content for none of its rows`
   - `a cell that must be generated leaves the other cells of its row as read`
   - `a column added on the left keeps what the cells hold, and an edit beside it`, and on the right
   - `a column deleted, a cell filled and a row made higher keep what the other cells hold`

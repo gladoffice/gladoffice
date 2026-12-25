@@ -178,10 +178,22 @@ export function editedCell(
   // of plain texts those at the end that stayed are told by their text, the others by their place;
   // the line of a cleared cell is its first, so that a control round that one stays
   let tail = 0
+  const texts = originals.map(textOf)
+  // as the page showed them: a note's number and an equation are text there
+  const shown = segs.map((_, i) => opened?.[i]?.runs.map((run) => run.text).join('') ?? texts[i]!)
+  const isText = (text: unknown, i: number) => text === texts[i] || text === shown[i]
   if (!aligned && paras.some(Boolean))
-    while (tail < segs.length && paras.at(-1 - tail) === textOf(originals.at(-1 - tail)!)) tail++
-  const placeOf = (i: number) =>
-    i >= paras.length - tail ? i - paras.length + segs.length : i < segs.length - tail ? i : -1
+    while (tail < segs.length && isText(paras.at(-1 - tail), segs.length - 1 - tail)) tail++
+  // one with more than its text is told by it wherever it stands
+  const marked = paras.map((text) =>
+    aligned ? -1 : shown.findIndex((one, i) => one === text && one !== texts[i]),
+  )
+  const placeOf = (i: number) => {
+    if (marked[i]! >= 0) return marked[i]!
+    const at =
+      i >= paras.length - tail ? i - paras.length + segs.length : i < segs.length - tail ? i : -1
+    return marked.includes(at) ? -1 : at
+  }
 
   // the original each was opened as; a new one, or one moved before an earlier one, has none
   let last = 0
@@ -193,10 +205,9 @@ export function editedCell(
   const places = sources.map((source) => (place = source ?? place))
   const commentsOf = (paragraphs: readonly ({ runs: Run[] } | null)[] = []) =>
     paragraphs.flatMap((paragraph) => paragraph?.runs.flatMap((run) => run.commentIds ?? []) ?? [])
-  const texts = originals.map(textOf)
   const left = paras.filter((text) => typeof text === 'string')
   // plain texts do not tell their originals: one is surely gone when what is left are whole other ones
-  const isSure = !aligned && left.every((text) => !text || texts.includes(text))
+  const isSure = !aligned && left.every((text) => !text || segs.some((_, i) => isText(text, i)))
   const isKept = (i: number) =>
     left.length ? !isSure || left.some((text) => text.includes(texts[i]!)) : places.includes(i)
   // a comment goes with the paragraph taken out, unless it is on another one of the cell too
@@ -207,7 +218,7 @@ export function editedCell(
   /** patch `w` as the original `i`, with those the edit removed after it (or before the first) */
   const kept = (w: number, i: number) => {
     const [entry, text] = [patches[w], paras[w]]
-    if (text === null) return originals[i]!
+    if (text === null || (text === shown[i] && text !== texts[i])) return originals[i]!
     const from = i === places[0] ? 0 : i
     const to = places.find((at) => at > i) ?? segs.length
     const original = joinedParagraph(originals.slice(from, to), i - from)
