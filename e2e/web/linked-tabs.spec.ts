@@ -58,7 +58,7 @@ test('Edit picture opens in a new tab, Save updates the picture in the design, a
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Holiday')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Harbour.png')
   const chip = page.locator('.editor-panel:not([hidden]) [data-linked-chip]')
-  await expect(chip).toHaveText('Linked to Holiday')
+  await expect(chip).toHaveText('Linked to Holiday.glad')
 
   // a stroke, then Save: the design's picture changes, the tab is clean
   const canvas = root.locator('[data-pe-canvas]')
@@ -206,7 +206,7 @@ test('reopening the design keeps the edited background-music score', async ({ pa
   const root = await editor(page, 'music')
   await expect(root.locator('.music-title')).toHaveText('Edited theme')
   await expect(page.locator('.editor-panel:not([hidden]) [data-linked-chip]')).toHaveText(
-    'Linked to Party',
+    'Linked to Party.glad',
   )
 })
 
@@ -258,7 +258,7 @@ test('a voice clip edited in a linked Audio tab plays the shorter sound on the p
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Talk')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Greeting')
   const chip = page.locator('.editor-panel:not([hidden]) [data-linked-chip]')
-  await expect(chip).toHaveText('Linked to Talk')
+  await expect(chip).toHaveText('Linked to Talk.glad')
 
   // the second half cut, then Save: the tab is clean and the design is told
   const wave = root.locator('canvas.au-wave').first()
