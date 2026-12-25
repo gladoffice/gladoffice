@@ -98,7 +98,9 @@ formula keeps the grid's last result").
 - A plan that fails part-way (an operation the grid refuses after others landed) is
   rolled back with the batch's own undo item: the workbook is unchanged and the tool
   says so. Only when the batch was too large for the undo history does the result
-  say that the part before the failure stayed. The rollback also drops what the plan
+  say that the part before the failure stayed: such a plan has no entry of its own, so neither the
+  rollback nor Undo run takes anything back, the person's last edit least of all (`a plan that
+grows too large for the history in a later part`). The rollback also drops what the plan
   registered for the save: a table it added frees its name and range again, as Ctrl/Cmd+Z
   on an added table does.
 - `mergeCells` keeps the first value of the range and clears the others, as the ribbon does. Its

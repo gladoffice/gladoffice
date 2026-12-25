@@ -3,7 +3,7 @@
 // What the AI's gate stands on in Sheets (docs/spec/sheets-agent.md, Edits and undo): a part of a
 // plan changes the workbook and tells of it in one unbroken run. The contract for every editor
 // is agent-gate.test.ts.
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ICommandService } from '@univerjs/core'
 import { FUniver } from '@univerjs/core/lib/facade'
 import { UniverDataValidationPlugin } from '@univerjs/data-validation'
@@ -12,6 +12,7 @@ import '@univerjs/sheets-conditional-formatting/facade'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import '@univerjs/sheets-data-validation/facade'
+import { FWorksheet } from '@univerjs/sheets/facade'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
 import '@univerjs/sheets-filter/facade'
 import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
@@ -339,6 +340,46 @@ describe('the operations of a plan', () => {
     expect(await walk('delete_sheet', false, true)).toEqual([])
     expect(await walk('duplicate_sheet', false, true)).toEqual([])
   })
+})
+
+describe('a plan that grows too large for the history in a later part', () => {
+  const plan = [
+    { op: 'set_cell', sheetId: 'data', address: 'D1', value: 'Total' },
+    { op: 'format_range', sheetId: 'data', range: 'D1:D1', format: { bold: true } },
+    { op: 'set_formula', sheetId: 'data', address: 'H1', formula: '=A1*2' },
+    { op: 'fill_range', sheetId: 'data', source: 'H1', target: 'I1:I60000' },
+    { op: 'fill_range', sheetId: 'data', source: 'H1', target: 'J1:J60000' },
+  ]
+  /** The person types in A9, then the AI runs the plan and Undo run is pressed. */
+  async function after(operations: object[]) {
+    const f = opened()
+    f.sheet().getSheet().getConfig().rowCount = 70_000
+    f.sheet().getRange('A9').setValue('mine')
+    await settle()
+    await f.begin()
+    const reply = await f.execute({ summary: 'Fill', operations })
+    await f.end()
+    const undone = await f.undo()
+    await settle()
+    const [mine, total] = ['A9', 'D1'].map((cell) => f.sheet().getRange(cell).getValue())
+    return { said: JSON.stringify(reply), undone, mine, total }
+  }
+
+  it("stays whole and says so; Undo run leaves the person's last edit alone", async () => {
+    const { said, ...rest } = await after(plan)
+    expect(rest).toEqual({ undone: 'gone', mine: 'mine', total: 'Total' })
+    expect(said).toContain('too large for the undo history')
+  }, 120_000)
+
+  it("failing after that, it says what stays and takes back nothing of the person's", async () => {
+    const renamed = vi.spyOn(FWorksheet.prototype, 'setName').mockImplementation(() => {
+      throw new Error('refused')
+    })
+    const rename = { op: 'rename_sheet', sheetId: 'data', name: 'AI' }
+    const { said, ...rest } = await after([...plan, rename]).finally(() => renamed.mockRestore())
+    expect(rest).toEqual({ undone: 'gone', mine: 'mine', total: 'Total' })
+    expect(said).toContain('the committed part is too large for the undo history')
+  }, 120_000)
 })
 
 describe('what the person does during a Goal Seek', () => {

@@ -279,11 +279,12 @@ export function beginUndoBatch(
   // Univer appends each command's undo group while batching. Undo must run
   // newer commands first (inserting rows or overwriting a cell depends on
   // this), preserving the mutation order inside each command's own group.
-  let before: IUndoRedoItem | undefined
+  /** the steps there were when the window opened: a new part too large for the history shows them */
+  let others = new Set<IUndoRedoItem>()
   const subscription = service?.undoRedoStatus$.subscribe(() => {
     const top = stack().at(-1)
     if (!window && entry && top !== entry) interrupted = true
-    if (!window || !top || top === before) return
+    if (!window || !top || others.has(top)) return
     if (top !== entry) {
       entry = top
       undoCount = top.undoMutations.length
@@ -296,9 +297,9 @@ export function beginUndoBatch(
   const enter = () => {
     window = service?.__tempBatchingUndoRedo(unitId)
     open = changes
-    before = stack().at(-1)
-    if (entry && entry === before) {
-      before = undefined
+    others = new Set(stack())
+    if (entry && entry === stack().at(-1)) {
+      others.delete(entry)
       history!._batchingStatus.set(unitId, 1)
     }
     if (!options.userAction) aiBulkUndoGate.active = true
