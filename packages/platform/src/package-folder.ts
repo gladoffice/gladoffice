@@ -386,8 +386,9 @@ async function previousOwner(
     if (own.length > MIMETYPE_MAX || new TextDecoder().decode(own).trim() !== mimetype) return none
     const listed = await format.listedEntries(listing)
     return listed ? (path) => listed.has(path) : none
-  } catch {
-    return none
+  } catch (error) {
+    if (error instanceof PackageOverLimits) return none
+    throw error
   }
 }
 

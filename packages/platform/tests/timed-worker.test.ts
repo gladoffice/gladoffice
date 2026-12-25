@@ -316,28 +316,6 @@ describe('timed worker', () => {
     expect(fake.created).toHaveLength(2)
   })
 
-  it('a call run on the page ends by its signal and its time limit, as in the worker', async () => {
-    vi.useFakeTimers()
-    try {
-      const inline = vi.fn(never)
-      const worker = createTimedWorker<number, number>({ create: () => null, inline })
-      const stop = new AbortController()
-      const stopped = expect(worker.run(1, { signal: stop.signal })).rejects.toThrow('enough')
-      const late = expect(worker.run(2, { timeoutMs: 20, loadMs: 0 })).rejects.toMatchObject({
-        name: 'WorkerTimeoutError',
-        ms: 20,
-      })
-      stop.abort(new Error('enough'))
-      await vi.advanceTimersByTimeAsync(20)
-      await stopped
-      await late
-      expect(inline).toHaveBeenCalledTimes(2)
-      expect(vi.getTimerCount()).toBe(0)
-    } finally {
-      vi.useRealTimers()
-    }
-  }, 5000)
-
   it('a call with no time limit is never stopped', async () => {
     vi.useFakeTimers()
     try {

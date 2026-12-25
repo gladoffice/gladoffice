@@ -172,29 +172,16 @@ export function createTimedWorker<Request, Response>(
     progress: (value) => progress?.(value),
     transfer: () => {},
   })
-  // ends as in the worker: by its answer, the signal or the time limit; what then still runs
-  // cannot be stopped, only its answer is dropped
-  const runInline = (request: Request, call: RunOptions) =>
-    new Promise<Response>((resolve, reject) => {
-      const { signal, timeoutMs = Infinity, loadMs = LOAD_ALLOWANCE_MS } = call
-      const onAbort = () => reject(abortReason(signal!))
-      signal?.addEventListener('abort', onAbort, { once: true })
-      const late = () => reject(new WorkerTimeoutError(timeoutMs))
-      const timer = Number.isFinite(timeoutMs) ? setTimeout(late, timeoutMs + loadMs) : undefined
-      const work = async () => options.inline(request, context(call.progress))
-      work()
-        .catch((error: unknown) => {
-          // the connection may have been gone for both: a new worker asks the network again,
-          // while the page keeps an import() that failed as failed
-          inlineOnly = false
-          throw error
-        })
-        .finally(() => {
-          clearTimeout(timer)
-          signal?.removeEventListener('abort', onAbort)
-        })
-        .then(resolve, reject)
-    })
+  const runInline = async (request: Request, call: RunOptions): Promise<Response> => {
+    try {
+      return await options.inline(request, context(call.progress))
+    } catch (error) {
+      // the connection may have been gone for both: a new worker asks the network again, while
+      // the page keeps an import() that failed as failed
+      inlineOnly = false
+      throw error
+    }
+  }
 
   const start = (warming = false): WorkerLike | null => {
     if (worker) return worker
