@@ -11,11 +11,12 @@ import { buildPivotLayout, type PivotLayoutSpec } from '../src/domain/pivot-layo
 import { newPivotDefinition } from '../src/glad/pivot-definition'
 import { PivotMembers } from '../src/glad/pivot-members'
 
-type Row = [string | number | null, number]
+type Cell = string | number | boolean | null
+type Row = [Cell, number]
 const sum = { field: 'Sales', agg: 'sum' } as const
 
 function made(rows: Row[], spec: Partial<PivotLayoutSpec> = {}) {
-  const source: (string | number | null)[][] = [['Code', 'Sales'], ...rows]
+  const source: Cell[][] = [['Code', 'Sales'], ...rows]
   const layout = buildPivotLayout(source, { rowFields: ['Code'], values: [sum], ...spec })
   const definition = newPivotDefinition(
     {
@@ -59,6 +60,22 @@ describe('PivotTable members', () => {
     expect(values(recomputePivotData(definition, source).data)).toEqual(values(shown))
     const without = applyPivotSlicer(definition, source, 0, [1, 2, 3, 4])
     expect(values(recomputePivotData(without, source).data)).toEqual([2, 4, 8, 16, 30])
+  })
+
+  it('a logical value and its name in any case are one member', () => {
+    const { source, definition, shown } = made([
+      [true, 1],
+      ['TRUE', 2],
+      ['true', 4],
+    ])
+    expect(values(shown)).toEqual([7, 7])
+    expect(values(recomputePivotData(definition, source).data)).toEqual([7, 7])
+  })
+
+  it('a cell of spaces only, new since, is not blank, as when the PivotTable is made', () => {
+    const { source, definition } = made([[null, 1]])
+    const { definition: grown } = growPivotDefinition(definition, [...source, [' ', 2]])
+    expect(grown.fields[0]!.sharedItems).toEqual(['', ' '])
   })
 
   it('a file that has one member twice by its case adds up to its grand total', () => {

@@ -4,12 +4,13 @@
 type Cell = string | number | boolean | null | undefined
 
 /** What a value goes by, the closest first. The last finds the member of a cell that has another
- *  number format now: "7.00" for 7. */
+ *  number format now, "7.00" for 7, and takes "007" and "East " along. */
 function names(value: Cell): string[] {
   const text = String(value ?? '')
   const bare = text.trim().toLowerCase()
-  const number = bare === '' ? NaN : Number(bare)
-  return [`=${text}`, `~${text.toLowerCase()}`, `?${Number.isFinite(number) ? number : bare}`]
+  const number = Number(bare)
+  const exact = [`=${text}`, `~${text.toLowerCase()}`]
+  return bare === '' ? exact : [...exact, `?${Number.isFinite(number) ? number : bare}`]
 }
 
 export class PivotMembers {
@@ -39,16 +40,22 @@ export class PivotMembers {
 export const memberNamed = (items: readonly string[], name: string): number =>
   items.findIndex((item) => item.toLowerCase() === name.toLowerCase())
 
-/** The source with one spelling, the first, for the texts of a column that differ only in case,
+/** The rows with one spelling, the first, for what differs only in case in one of the `fields`,
  *  which Excel too takes for one member. */
-export function oneSpelling<T extends Cell>(grid: readonly (readonly T[])[]): (readonly T[])[] {
-  const first = new Map<string, T>()
-  return grid.map((row, at) =>
-    row.map((value, column) => {
-      if (at === 0 || typeof value !== 'string') return value
-      const key = `${column}:${value.toLowerCase()}`
-      if (!first.has(key)) first.set(key, value)
-      return first.get(key)!
-    }),
-  )
+export function oneSpelling<T extends Cell>(
+  rows: readonly (readonly T[])[],
+  fields: readonly number[],
+): (readonly T[])[] {
+  const first = fields.map(() => new Map<string, T>())
+  return rows.map((row) => {
+    const next = [...row]
+    fields.forEach((field, at) => {
+      const value = row[field]
+      if (typeof value !== 'string' && typeof value !== 'boolean') return
+      const key = String(value).toLowerCase()
+      if (!first[at]!.has(key)) first[at]!.set(key, value)
+      next[field] = first[at]!.get(key)!
+    })
+    return next
+  })
 }
