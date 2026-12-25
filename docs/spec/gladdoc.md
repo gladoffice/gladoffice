@@ -156,16 +156,26 @@ never leave a manifest whose new files are missing`); a file that was there befo
     project's folder has its own writer and no note.
   - **Opened after a cut-off save** (decision 2026-12-26). A cut leaves the old manifest with new
     files it does not list and some or all texts replaced, or the new manifest with files still to
-    remove. While the note is there the app and the CLI open the folder without the files the note
-    marks new or to remove that the manifest does not list: every file is whole, each the old one
+    remove. While the note is there the app and the CLI open the folder as it is if its reader takes
+    it, else without the new files that are still empty, else without all the note marks new or to
+    remove that the manifest does not list. So a new sheet written whole is shown, as a workbook has
+    no list of its sheets, also after a second cut (`a sheet written whole by a cut-off save is
+shown, stays shown through a second cut, and is never deleted`), and a new design page is not:
+    its place is only in the manifest. Every file is whole, each the old one
     or the new one, so pages of two versions can stand side by side, and a file someone changed
     since is shown as they left it (`opens with every file whole, old or new, in the app and the
 CLI, and a later save completes it`, `a page someone changed after the cut is shown as they left
 it`, `packages/cli/tests/cut-save.test.ts`). The app says so in one notice (`openedCutOffSave`),
-    the CLI in the warning `save_cut_off`: some pages or sheets may be from before that save, and
-    saving again completes the folder (once the note is ten minutes old, above). A save still
-    running in another window reads the same, as nothing tells the two apart. Reading writes and
-    removes nothing. Without a note a page or sheet the manifest does not list is refused as before
+    the CLI in the warning `save_cut_off`: some pages or sheets may be missing or
+    from before that save, so check the content, then save again (once the note is ten minutes old,
+    above); once per command (`a command that reads the folder twice warns of the cut-off save
+once`). A save that would remove or replace a new file which was written whole and not shown first
+    keeps it in the folder's root as `unsaved-<8 hex of its sha256>-<name>`, which no reader takes
+    for the package's and no save removes: so also when the window that wrote it saves again with
+    the page changed, as a save cannot tell who saw it. A save still running in another window
+    reads the same, as nothing tells the two apart; one that ends during the opening changes
+    nothing in it, for each file is read once (`a save that ends while the folder is read leaves
+the reader one manifest`). Reading writes and removes nothing. Without a note a page or sheet the manifest does not list is refused as before
     (`without its note a folder with a page the design does not list is refused as before`).
   - **Plan.** Before anything is written it refuses, with "save under another name": a save
     that needs a file to become a folder or a folder a file (`a file that becomes a folder is

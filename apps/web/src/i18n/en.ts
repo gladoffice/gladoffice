@@ -442,7 +442,7 @@ export const en = {
     'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   // {names}: document folders, separated by commas; may follow "Files restored…"
   openedCutOffSave:
-    'The last save was cut off: {names}. Some pages or sheets may be from before it. Save again to complete it.',
+    'The last save was cut off: {names}. Some pages or sheets may be missing or from before it. Check the content, then save again. Missing ones stay in the folder.',
   updateReady: 'A new version of GladOffice is available. Reload to use it.',
   newVersionReload: 'A new version of GladOffice is available. Reload to continue.',
   reload: 'Reload',

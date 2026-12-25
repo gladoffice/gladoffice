@@ -35,7 +35,8 @@ const STOPPED = 10 * RENEWED
 /** What saves that stopped left: the files their old note names that still hold the bytes it gives,
  * and those of them the manifest there does not list. */
 export interface StoppedSave {
-  left: ReadonlySet<string>
+  /** with their sizes: 0 for one a browser had made and not written yet */
+  left: ReadonlyMap<string, number>
   unlisted: ReadonlySet<string>
   note: string
   /** follows the reason of a refusal while the note may be a running save's, else empty */
@@ -69,14 +70,14 @@ export async function stoppedSave(
   }))
   const noted = new Set(entries.map(({ path }) => path))
   const known = new Set(entries.map(({ sha, path }) => sha + path))
-  const left = new Set<string>()
+  const left = new Map<string, number>()
   const manifests = new Set<string>()
   for (const path of names) {
     if (!noted.has(path)) continue
     const now = await quietly(path)
     const key = now && sha256Hex(now) + path
     if (key === undefined || (now!.length && !known.has(key))) continue
-    left.add(path)
+    left.set(path, now!.length)
     if (MANIFESTS.includes(path)) manifests.add(key)
   }
   // one save after the other: until its manifest is there its new files are unlisted; after it,
@@ -95,17 +96,21 @@ export async function stoppedSave(
 
 /** What the previous manifest lists; an unlisted page a stopped save left can keep its reader from it. */
 export const listedDespite = async (
-  unlisted: ReadonlySet<string>,
+  { left, unlisted }: StoppedSave,
   format: PackageFormat,
   listing: PackageListing,
-): Promise<ReadonlySet<string> | null> =>
-  (await format.listedEntries(listing)) ??
-  (unlisted.size
-    ? format.listedEntries({
-        ...listing,
-        names: listing.names.filter((name) => !unlisted.has(name)),
-      })
-    : null)
+): Promise<ReadonlySet<string> | null> => {
+  const only = (keep: (name: string) => boolean) =>
+    format.listedEntries({ ...listing, names: listing.names.filter(keep) })
+  const listed = await format.listedEntries(listing)
+  if (listed || !unlisted.size) return listed
+  // a workbook lists no sheets, so one written whole is shown and only an empty one left out
+  const written = await only((name) => !unlisted.has(name) || !!left.get(name))
+  return written ?? only((name) => !unlisted.has(name))
+}
+
+/** The note a save finds, and what it names that the previous package does not show. */
+export type Before = { note: string; hidden: readonly string[] }
 
 export interface FolderWrite {
   path: string
@@ -154,7 +159,7 @@ export async function writeAll(
   writes: readonly FolderWrite[],
   made: readonly string[],
   removals: readonly string[],
-  before = '',
+  { note: before, hidden }: Before = { note: '', hidden: [] },
   /** the folder's, for the user */
   name = '',
 ): Promise<void> {
@@ -204,6 +209,13 @@ export async function writeAll(
       await renewNote()
       await files.create(path, bytes)
       created.push(path)
+    }
+    // a page the stopped save had added whole, which nobody may have seen, is kept beside the
+    // package under a name no reader takes for its own
+    for (const [path, bytes] of old) {
+      if (!bytes.length || !hidden.includes(path) || !before.includes(` ${path}\n`)) continue
+      created.push(`unsaved-${sha256Hex(bytes).slice(0, 8)}-${path.split('/').pop()}`)
+      await files.write(created.at(-1)!, bytes)
     }
     for (; copied < copies.length; copied++) {
       await renewNote()

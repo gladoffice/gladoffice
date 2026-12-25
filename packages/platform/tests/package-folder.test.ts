@@ -16,6 +16,7 @@ import {
   type PackageDirectory,
 } from '../src/package-folder'
 import type { PackageFormat } from '../src/package-entries'
+import type { FolderWork } from '../src/package-formats'
 import { SAVE_NOTE } from '../src/folder-writes'
 import { diskFault } from '../src/write-guard'
 import { reportMessage } from '../src/report-text'
@@ -690,6 +691,15 @@ describe('package folders', () => {
       later()
       return { dir, inner }
     }
+    /** the package's files, and what a save kept beside them of a page nobody had seen */
+    const apart = async (dir: PackageDirectory) => {
+      const all = [...(await readPackageFolder(dir))]
+      const isKept = ([path]: [string, Uint8Array]) => /^unsaved-[0-9a-f]{8}-\w+\.json$/.test(path)
+      return {
+        own: new Map(all.filter((file) => !isKept(file))),
+        kept: all.filter(isKept).map(([, bytes]) => bytes),
+      }
+    }
     const later = () => {
       const now = Date.now() + 11 * 60_000
       vi.spyOn(Date, 'now').mockReturnValue(now)
@@ -733,8 +743,14 @@ describe('package folders', () => {
       for (const next of [pages('a', 'b'), changed, pages('a')]) {
         const { dir } = await stopped()
         await writePackageFolder(dir, next, undefined, format)
-        expect(await readPackageFolder(dir)).toEqual(next)
-        expect([...dir.entries.keys()].sort()).toEqual(['document.json', 'mimetype', 'pages'])
+        const { own, kept } = await apart(dir)
+        expect(own).toEqual(next)
+        // page b as the stopped save wrote it, unless it is still there
+        const b = pages('b').get('pages/b.json')!
+        const now = next.get('pages/b.json')
+        expect(kept).toEqual(now && strFromU8(now) === strFromU8(b) ? [] : [b])
+        const names = [...dir.entries.keys()].filter((name) => !name.startsWith('unsaved-'))
+        expect(names.sort()).toEqual(['document.json', 'mimetype', 'pages'])
       }
     })
 
@@ -765,7 +781,7 @@ describe('package folders', () => {
             await writePackageFolder(dir, last, undefined, format).catch((error: Error) => {
               throw new Error(`off at ${i}, then ${j}: ${error.message}`)
             })
-            expect(await readPackageFolder(dir), `off at ${i}, then ${j}`).toEqual(last)
+            expect((await apart(dir)).own, `off at ${i}, then ${j}`).toEqual(last)
           }
     })
 
@@ -783,6 +799,23 @@ describe('package folders', () => {
       expect(await readPackageFolder(dir)).toEqual(other)
     })
 
+    it('a save that ends while the folder is read leaves the reader one manifest', async () => {
+      const { dir } = await stopped()
+      const ending: PackageFormat = {
+        ...format,
+        listedEntries: async (listing) => {
+          const listed = await format.listedEntries(listing)
+          if (listed) {
+            await dir.write('document.json', pages('a', 'b').get('document.json')!)
+            await dir.remove(SAVE_NOTE, 'file')
+          }
+          return listed
+        },
+      }
+      const work = { format: () => ending } as unknown as FolderWork
+      expect(await openPackageFolder(dir, [GLAD], work)).toEqual(pages('a'))
+    })
+
     it('never counts a file as its own that someone changed or put there', async () => {
       const { dir, inner } = await stopped()
       await inner.write('b.json', strToU8('mine'))
@@ -798,8 +831,12 @@ describe('package folders', () => {
       dir.failing = (name) => name === 'document.json'
       await expect(writePackageFolder(dir, pages('a', 'b'), undefined, format)).rejects.toThrow()
       delete dir.failing
+      expect((await apart(dir)).kept).toEqual([])
       await writePackageFolder(dir, pages('a'), undefined, format)
-      expect(await readPackageFolder(dir)).toEqual(pages('a'))
+      expect(await apart(dir)).toEqual({
+        own: pages('a'),
+        kept: [pages('b').get('pages/b.json')],
+      })
     })
   })
 

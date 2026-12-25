@@ -290,7 +290,7 @@ export function warnCellTextCut(path: string): void {
 export function warnSaveCutOff(path: string): void {
   warnRunning({
     code: 'save_cut_off',
-    message: `${path}: the last save into this folder was cut off, so some pages or sheets may be from before it; saving again completes the folder`,
+    message: `${path}: the last save into this folder was cut off, so some pages or sheets may be missing or from before it; check the content, then save again (a missing one the save replaces or removes is kept in the folder as unsaved-…)`,
   })
 }
 

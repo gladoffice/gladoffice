@@ -729,7 +729,10 @@ describe('package folders', () => {
     next.set('b.txt', bytes('b2'))
     await writePackageFolder(dir, next, undefined, noPackage)
     expect(readFileSync(join(dir, 'b.txt'), 'utf-8')).toBe('b2')
-    expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype'])
+    // what the stopped save had written whole, which no opening showed, is kept beside it
+    const kept = `unsaved-${sha('b').slice(0, 8)}-b.txt`
+    expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype', kept])
+    expect(readFileSync(join(dir, kept), 'utf-8')).toBe('b')
   })
 
   it('a save refused because another began in the folder meanwhile is stale, exit 2', async () => {

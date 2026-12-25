@@ -9,7 +9,7 @@ import { gladFolderFormat, readGladEntries } from '@gladoffice/artboard/export/g
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { docxToGladdoc, gladdocFolderFormat, gladdocToDocx } from '@gladoffice/gladdoc'
 import { gladsheetFolderFormat, gladsheetToXlsx, xlsxToGladsheet } from '@gladoffice/gladsheet'
-import type { PackageFormat } from '@gladoffice/platform/package-entries'
+import { HASH_NAMED, type PackageFormat } from '@gladoffice/platform/package-entries'
 import {
   openPackageFolder,
   packageMimetype,
@@ -143,6 +143,23 @@ it.each([
       // eleven minutes later
       const later = Date.now() + 11 * 60_000
       vi.spyOn(Date, 'now').mockReturnValue(later)
+      // what was opened, saved: what the cut-off save had added whole stays in the folder
+      const kept = join(root, `kept-${at}`)
+      cpSync(path, kept, { recursive: true })
+      if (at % 2) await writeCli(kept, opened, undefined, format)
+      else await writePackageFolder(nodeDirectory(kept), opened, undefined, format)
+      const after = Object.values(texts(readPackageFolder(kept)))
+      const added = Object.entries(texts(onDisk)).filter(
+        ([file]) => !(file in versions[0]!) && !HASH_NAMED.test(file),
+      )
+      for (const [file, text] of added)
+        if (text && text === versions[1]![file])
+          expect(after.includes(text), `${file} is kept, cut at ${at}`).toBe(true)
+      expect(
+        texts(await openPackageFolder(nodeDirectory(kept), [mimetype], undefined, () => told++)),
+        `what was opened, saved, cut at ${at}`,
+      ).toEqual(shown)
+      expect(told).toBe(more && at > 0 ? 1 : 0)
       if (at % 2) await writePackageFolder(nodeDirectory(path), next, undefined, format)
       else await writeCli(path, next, undefined, format)
       vi.restoreAllMocks()
@@ -170,6 +187,65 @@ async function halfSaved(): Promise<string> {
   await writePackageFolder(cut.dir, next, undefined, gladFolderFormat).catch(() => {})
   return path
 }
+
+/** a workbook folder with a sheet more for each name, each one save after the other */
+async function sheetVersions(...names: string[]) {
+  const dir = tempDir()
+  const path = join(dir, 'book.gladsheet')
+  await writeCli(path, book('07-multi-sheets-hidden-tabs.xlsx'), undefined, gladsheetFolderFormat)
+  const versions = [readPackageFolder(path)]
+  for (const name of names) {
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'addSheet', name }]))
+    const r = await run(['sheet', 'apply', path, '--ops', ops, '--json'])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    versions.push(readPackageFolder(path))
+  }
+  return versions
+}
+
+it('a sheet written whole by a cut-off save is shown, stays shown through a second cut, and is never deleted', async () => {
+  const [old, orders, both] = await sheetVersions('Orders', 'Sales')
+  const added = (from: PackageFiles, to: PackageFiles) =>
+    [...to.keys()].filter((name) => /^sheets\/.*\.gst$/.test(name) && !from.has(name))
+  const [first] = added(old!, orders!)
+  const [second] = added(orders!, both!)
+  let now = Date.now()
+  vi.spyOn(Date, 'now').mockImplementation(() => now)
+  // one save adds both, or the second adds Sales over what the first left
+  for (const saves of [[both!], [orders!, both!]])
+    for (let at = 0, more = true; more; at++) {
+      const path = join(tempDir(), 'book.gladsheet')
+      await writeCli(path, old!, undefined, gladsheetFolderFormat)
+      for (const next of saves) {
+        const cut = cutting(nodeDirectory(path), at)
+        await writePackageFolder(cut.dir, next, undefined, gladsheetFolderFormat).catch(() => {})
+        more = cut.off()
+        now += 11 * 60_000
+      }
+      // the sheet it was cut off in, as a browser makes a file: empty
+      const there = readPackageFolder(path)
+      if (!there.has(second!)) writeFileSync(join(path, second!), '')
+      const opened = await openPackageFolder(nodeDirectory(path), [GLADSHEET_MIMETYPE])
+      if (there.has(first!) && more && at > 0) {
+        expect(opened.has(first!), `shown, cut at ${at}`).toBe(true)
+        expect(texts(await readFolderInput(path, gladsheetFolderFormat))).toEqual(texts(opened))
+        await writeCli(path, opened, undefined, gladsheetFolderFormat)
+        expect(readPackageFolder(path).get(first!)).toEqual(there.get(first!))
+      }
+    }
+}, 120_000)
+
+it('a command that reads the folder twice warns of the cut-off save once', async () => {
+  const [old, next] = await sheetVersions('Orders')
+  const path = join(tempDir(), 'cut.gladsheet')
+  await writeCli(path, old!, undefined, gladsheetFolderFormat)
+  const cut = cutting(nodeDirectory(path), 2)
+  await writePackageFolder(cut.dir, next!, undefined, gladsheetFolderFormat).catch(() => {})
+  const r = await run(['sheet', 'check', path, '--json'])
+  const { warnings } = r.json() as { warnings?: { code: string }[] }
+  expect(warnings?.filter(({ code }) => code === 'save_cut_off')).toHaveLength(1)
+})
 
 it('the CLI warns that the last save was cut off, and reads the design', async () => {
   const path = await halfSaved()

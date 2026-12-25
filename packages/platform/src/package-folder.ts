@@ -361,7 +361,7 @@ interface Plan {
   /** the folders that held them, deepest first: removed when they are left empty */
   emptied: string[]
   entries: PackageFiles
-  note: string
+  before: saving.Before
 }
 
 /** A name as every volume may compare it, in the platform and the CLI alike (`foldName`). */
@@ -386,14 +386,14 @@ async function previousOwner(
   listing: PackageListing,
   mimetype: string | undefined,
   format: PackageFormat | undefined,
-  unlisted: ReadonlySet<string>,
+  stopped: saving.StoppedSave,
 ): Promise<(path: string) => boolean> {
   const none = () => false
   if (!format || !mimetype || !listing.names.includes('mimetype')) return none
   try {
     const own = await listing.read('mimetype')
     if (own.length > MIMETYPE_MAX || new TextDecoder().decode(own).trim() !== mimetype) return none
-    const listed = await saving.listedDespite(unlisted, format, listing)
+    const listed = await saving.listedDespite(stopped, format, listing)
     return listed ? (path) => listed.has(path) : none
   } catch (error) {
     if (error instanceof PackageOverLimits) return none
@@ -521,8 +521,9 @@ async function planWrite(
     return readListed(path)
   }
   const names = [...listed.keys()]
-  const { left, unlisted, note, wait } = await saving.stoppedSave(names, readListed)
-  let owns = await previousOwner({ names, read, size }, mimetype, format, unlisted)
+  const stopped = await saving.stoppedSave(names, readListed)
+  const { left, unlisted, note, wait } = stopped
+  let owns = await previousOwner({ names, read, size }, mimetype, format, stopped)
   const owned = names.filter(owns)
   let held = 0
   let readable = entryCount(owned) <= limits.count
@@ -533,7 +534,8 @@ async function planWrite(
   }
   const manifest = readable ? owns : () => false
   owns = (path) => left.has(path) || manifest(path)
-  const plan: Plan = { writes: [], made: [], removals: [], emptied: [], entries: new Map(), note }
+  const before = { note, hidden: [...unlisted].filter((path) => !manifest(path)) }
+  const plan: Plan = { writes: [], made: [], removals: [], emptied: [], entries: new Map(), before }
   let total = 0
   for (const path of saving.writeOrder(files.keys())) {
     const bytes = files.get(path)!
@@ -702,7 +704,7 @@ async function carryOut(
     await folder?.remove(baseName(path), kind)
   }
   const files = { read, create, write, remove }
-  await saving.writeAll(files, plan.writes, plan.made, plan.removals, plan.note, dir.name)
+  await saving.writeAll(files, plan.writes, plan.made, plan.removals, plan.before, dir.name)
   // the save is whole by now: a folder another program has open stays
   for (const path of plan.emptied) await remove(path, 'directory').catch(() => {})
   const removed = [...plan.removals, ...plan.emptied]
@@ -907,25 +909,26 @@ export async function openPackageFolder(
   // limit by its listed size before it is read; a file it does not own is never read
   const limits = limitsOf(mimetype)
   const { listed, readListed, sizeOf } = await listFolder(dir, 'Open file')
-  const sized = async (path: string) => {
-    const found = listed.get(path)
-    const size = found && (await sizeOf(path, found))
-    if (size !== undefined && size > limits.entry) throw tooLarge(path, limits)
-    return size ?? 0
-  }
-  const read = async (path: string) => {
-    await sized(path)
-    return readListed(path, limits.entry)
-  }
   const size = async (path: string) => {
     const found = listed.get(path)
     return found && sizeOf(path, found)
+  }
+  const sized = async (path: string) => {
+    const bytes = (await size(path)) ?? 0
+    if (bytes > limits.entry) throw tooLarge(path, limits)
+    return bytes
+  }
+  // each file read once: a save that ends meanwhile never shows one opening two manifests
+  const had: PackageFiles = new Map()
+  const read = async (path: string) => {
+    await sized(path)
+    return had.get(path) ?? had.set(path, await readListed(path, limits.entry)).get(path)!
   }
   const listing = { names: [...listed.keys()], read, size }
   const cut = await saving.stoppedSave(listing.names, read, true)
   let owned: ReadonlySet<string> | null
   try {
-    owned = await saving.listedDespite(cut.unlisted, format, listing)
+    owned = await saving.listedDespite(cut, format, listing)
   } catch (error) {
     // over its limits by the listed sizes: refused from the listing, nothing more read
     if (error instanceof PackageOverLimits) throw tooLarge(error.path || dir.name, limits)
