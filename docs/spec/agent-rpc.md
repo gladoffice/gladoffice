@@ -223,7 +223,8 @@ number is named anywhere:
   `inspect({ unseen: true })` is the interface's own (the dock's context, Ask AI on a selection)
   and is nobody's look. An own edit counts too. An answer counts from the model's next turn on
   (`turn` in the call and in `inspect`): calls written in one turn were written before its answers,
-  `tab_inspect` too, and also when a run ended between them. An outside AI's calls carry no turn,
+  `tab_inspect` too, and also when a run ended between them. No turn's number comes again, in
+  another message or connection either. An outside AI's calls carry no turn,
   so a call counts what its caller had been answered when it arrived (one that arrives while a
   `tab_inspect` is unanswered is of its turn), and a refusal is no look for it: it reads again.
 - **The end.** A refusal counts when the person changed something since the refusal before it, or

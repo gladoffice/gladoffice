@@ -28,6 +28,7 @@ import {
   type WorkspaceControlHost,
 } from '../src/control'
 import { ASSISTANT_GUIDE } from '../src/assistant-guide'
+import { AgentLoop } from '@gladoffice/agent-core'
 import { createAgentSurface } from '@gladoffice/platform/agent-surface'
 import { documentEdits } from '@gladoffice/platform/document-edits'
 import { lazyAgentSurface } from '@gladoffice/platform/lazy-agent-surface'
@@ -933,7 +934,7 @@ describe('workspace control', () => {
     expect(surfaces.get('b')!.inspect).toHaveBeenCalledWith({
       outside: true,
       reader: vi.mocked(surfaces.get('b')!.beginRun).mock.calls[0]![0].reader,
-      turn: 1,
+      turn: expect.any(Number),
     })
   })
 
@@ -1083,6 +1084,71 @@ describe('workspace control', () => {
       value(await dock.call('tab_end_run', inspect, { turn: 3 }))
       expect(await dock.call('tab_execute', append, { turn: 3 })).toMatchObject({ code: 'stale' })
       value(await dock.call('tab_execute', append, { turn: 4 }))
+    })
+
+    it('what one message showed the assistant holds in the same turn of its next message', async () => {
+      const { host, words, add } = gated()
+      const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+      const outputs: string[] = []
+      /** One message to one conversation: the calls of each turn, then the closing words. */
+      let script: (readonly [string, Record<string, unknown>])[][] = []
+      let ended = () => {}
+      const loop = new AgentLoop({
+        skill: createControlSkill(dock, () => true),
+        transport: {
+          stream(_request, cb) {
+            const calls = script.shift()
+            queueMicrotask(() => {
+              calls?.forEach(([name, input], at) => cb.onToolCall({ id: `${at}`, name, input }))
+              if (!calls) cb.onDelta('Finished.')
+              cb.onDone()
+            })
+            return { cancel() {} }
+          },
+        },
+        events: {
+          onToolExecuted: ({ execution }) => outputs.push(execution.output),
+          onDone: () => ended(),
+        },
+      })
+      const send = async (...turns: typeof script) => {
+        script = turns
+        outputs.length = 0
+        await new Promise<void>((done) => {
+          ended = done
+          loop.run('Go on')
+        })
+        return outputs.at(-1)
+      }
+      const list = ['tabs_list', {}] as const
+      const look = ['tab_inspect', inspect] as const
+      const edit = ['tab_execute', append] as const
+      await send([list], [look])
+      expect(await send([list], [edit])).toBe('start AI')
+      add('typed')
+      expect(await send([list], [look, edit])).toContain('(stale)')
+      expect(words.at(-1)).toBe('typed')
+      expect(await send([list], [edit])).toBe('start AI typed AI')
+    })
+
+    it('what one connection was answered holds beside the first look of the next', async () => {
+      const { host, add } = gated()
+      const connect = () => createWorkspaceControl(host, { caller: 'bridge', reader: 'cli' })
+      const both = async () => {
+        const next = connect()
+        const [seen, edited] = await Promise.all([
+          next.call('tab_inspect', inspect),
+          next.call('tab_execute', append),
+        ])
+        value(seen)
+        await next.endRuns()
+        return edited
+      }
+      value(await connect().call('tab_inspect', inspect))
+      value(await both())
+      value(await connect().call('tab_inspect', inspect))
+      add('typed')
+      expect(await both()).toMatchObject({ ok: false, code: 'stale' })
     })
 
     it("tab_inspect in an outside agent's held run opens the gate for its next call", async () => {
