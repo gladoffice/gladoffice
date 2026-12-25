@@ -160,7 +160,9 @@ name has, in any case`.
   native undo for them while they are still the newest entries of the workbook's
   history; after a manual edit it answers `not-latest` and the user undoes with
   Ctrl/Cmd+Z in order. Replacing the source (opening another file in the tab)
-  makes earlier runs `gone`. What an op changes beside the grid (page settings, protection,
+  makes earlier runs `gone`, and so does an edit of the run that was too large for the history: it
+  would stay while the smaller ones go (`a run with a plan too large for the undo history is not said
+to be undone, and its other plan stays too`). What an op changes beside the grid (page settings, protection,
   theme, tables, PivotTables) is in the step as it is for the ribbon
   (editors/spreadsheet.md, One undo step); no op restores it by itself.
 - The dock asks "Allow this action?" for a large deletion or overwrite only when the
