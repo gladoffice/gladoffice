@@ -9,17 +9,22 @@ import {
   IContextMenuHostService,
   IContextMenuService,
   ILayoutService,
+  IShortcutService,
 } from '@univerjs/ui'
 import { installUniverMenuKeys } from '../src/renderer/univer-menu-keys'
 
 const row = (label: string, more = '') => `<div><button>${label}${more}</button></div>`
-const ARROW = '<svg></svg>'
+const owner = (label: string) =>
+  `<div><button aria-haspopup="menu" aria-controls="sub-${label}">${label}</button></div>`
 let dispose = () => {}
 let grid: HTMLElement
 let tab: HTMLElement
 let popup: HTMLElement
 const menus = { activeMenuId: null as string | null, hideActiveMenu: () => {} }
 const trigger = vi.fn()
+let editing = false
+/** Univer's own shortcuts, which move the cell: its listener comes before ours */
+let univerKeys = true
 
 /** what Univer does when a menu opens: the popup comes into view a frame later */
 function show(id: string): void {
@@ -33,7 +38,7 @@ beforeEach(() => {
       <div data-u-comp="slide-tab-item" tabindex="0" aria-selected="true"><span>Sheet1</span></div>
     </div>
     <section class="univer-popup" style="left: -9997px">
-      ${row('Copy')}${row('Clear', ARROW)}<div><button disabled>Cut</button></div>${row('Удалить')}${row('Sort')}
+      ${row('Copy')}${owner('Clear')}<div><button disabled>Cut</button></div>${row('Удалить')}${owner('Sort')}
     </section>`
   grid = document.querySelector('[contenteditable]')!
   tab = document.querySelector('[data-u-comp]')!
@@ -48,8 +53,22 @@ beforeEach(() => {
     [IContextMenuHostService, menus],
     [IContextMenuService, { triggerContextMenu: trigger }],
     [ILayoutService, { focus: () => grid.focus() }],
+    [
+      IShortcutService,
+      {
+        forceDisable: () => {
+          univerKeys = false
+          return { dispose: () => (univerKeys = true) }
+        },
+      },
+    ],
   ])
-  const runtime = { univer: { __getInjector: () => ({ get: (id: unknown) => services.get(id) }) } }
+  editing = false
+  univerKeys = true
+  const runtime = {
+    univer: { __getInjector: () => ({ get: (id: unknown) => services.get(id) }) },
+    univerAPI: { getActiveWorkbook: () => ({ isCellEditing: () => editing }) },
+  }
   dispose = installUniverMenuKeys(runtime as never, () => ({
     type: ContextMenuPosition.ROW_HEADER,
     clientX: 7,
@@ -66,6 +85,15 @@ function press(key: string, init: KeyboardEventInit = {}): KeyboardEvent {
   const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
   document.activeElement!.dispatchEvent(event)
   return event
+}
+function submenu(owner: string, rows: string): HTMLElement {
+  const sub = document.createElement('div')
+  sub.setAttribute('data-u-context-menu-submenu', 'true')
+  sub.id = `sub-${owner}`
+  sub.style.visibility = 'hidden'
+  sub.innerHTML = rows
+  document.body.append(sub)
+  return sub
 }
 async function open(from: HTMLElement): Promise<void> {
   from.focus()
@@ -85,6 +113,8 @@ it('Sheets grid opens the active cell menu by Shift+F10 and the Menu key, and Es
 })
 
 it('Sheets menu keys: arrows go round, Home and End, letters in any script, no disabled row', async () => {
+  let now = 0
+  vi.spyOn(Date, 'now').mockImplementation(() => now)
   await open(grid)
   press('ArrowUp')
   expect(focused()).toBe('Sort')
@@ -94,45 +124,72 @@ it('Sheets menu keys: arrows go round, Home and End, letters in any script, no d
   expect(focused()).toBe('Clear')
   press('c')
   expect(focused()).toBe('Copy')
+  // letters typed together spell a name; after a pause a new one starts
+  now += 1000
+  press('c')
+  expect(focused()).toBe('Clear')
+  press('o')
+  expect(focused()).toBe('Copy')
+  now += 1000
   press('у')
   expect(focused()).toBe('Удалить')
   // a Russian layout under an English label: the key's Latin place
+  now += 1000
   press('ы', { code: 'KeyS' })
   expect(focused()).toBe('Sort')
   press('Home')
   expect(focused()).toBe('Copy')
   press('End')
   expect(focused()).toBe('Sort')
+  vi.restoreAllMocks()
 })
 
 it('Sheets submenu: → opens it on its count box, which keeps the digits, and ← closes it alone', async () => {
   await open(grid)
   press('ArrowDown')
-  const owner = document.activeElement!
-  let left = false
-  owner.addEventListener('mouseover', () => {
-    const sub = document.createElement('div')
-    sub.setAttribute('data-u-context-menu-submenu', 'true')
-    sub.style.visibility = 'hidden'
-    sub.innerHTML = row('Insert', '<input value="1" />') + row('Formats')
-    sub.addEventListener('mouseout', (event) => (left = event.relatedTarget === popup))
-    document.body.append(sub)
+  const clear = document.activeElement!
+  // the pointer rests on another row, whose submenu is open
+  const hovered = submenu('Sort', row('Ascending'))
+  hovered.style.visibility = 'visible'
+  let left: EventTarget | null = null
+  let other: EventTarget | null = null
+  hovered.addEventListener('mouseout', (event) => (other = event.relatedTarget))
+  clear.addEventListener('click', () => {
+    const sub = submenu('Clear', row('Insert', '<input value="1" />') + row('Formats'))
+    sub.addEventListener('mouseout', (event) => (left = event.relatedTarget))
     requestAnimationFrame(() => (sub.style.visibility = 'visible'))
   })
   press('ArrowRight')
+  expect(other).toBe(popup)
   await vi.waitFor(() => expect(document.activeElement?.tagName).toBe('INPUT'))
   expect(press('3').defaultPrevented).toBe(false)
   press('ArrowDown')
   expect(focused()).toBe('Formats')
   press('ArrowLeft')
-  expect(document.activeElement).toBe(owner)
-  expect(left).toBe(true)
+  expect(document.activeElement).toBe(clear)
+  expect(left).toBe(popup)
   expect(menus.activeMenuId).not.toBeNull()
   // right to left, the arrows change places
   popup.style.direction = 'rtl'
   expect(press('ArrowRight').defaultPrevented).toBe(false)
   expect(press('ArrowLeft').defaultPrevented).toBe(true)
   await vi.waitFor(() => expect(document.activeElement?.tagName).toBe('INPUT'))
+})
+
+it('keys pressed before a Sheets menu is drawn reach neither the grid nor a row', async () => {
+  grid.focus()
+  press('F10', { shiftKey: true })
+  // placed but not visible yet, the menu refuses the focus once
+  vi.spyOn(HTMLElement.prototype, 'focus').mockImplementationOnce(() => {})
+  const grids = vi.fn()
+  grid.addEventListener('keydown', grids)
+  expect(press('ArrowDown').defaultPrevented).toBe(true)
+  expect(grids).not.toHaveBeenCalled()
+  expect(univerKeys).toBe(false)
+  await vi.waitFor(() => expect(focused()).toBe('Copy'))
+  expect(univerKeys).toBe(true)
+  press('ArrowDown')
+  expect(focused()).toBe('Clear')
 })
 
 it('a Sheets menu opened by the pointer takes the keys from the first arrow', async () => {
@@ -173,5 +230,9 @@ it('Shift+F6 goes from the Sheets grid to the sheet tabs, on to the top bar, and
   // not taken: the shell's top bar is next
   expect(region()).toBe(true)
   press('Escape')
+  expect(document.activeElement).toBe(grid)
+  // an open cell editor keeps it: the shell goes to the top bar, as F6 does
+  editing = true
+  expect(region()).toBe(true)
   expect(document.activeElement).toBe(grid)
 })

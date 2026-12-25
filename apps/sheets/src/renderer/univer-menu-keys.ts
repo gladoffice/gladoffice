@@ -2,9 +2,9 @@
 /**
  * Univer's cell menu and sheet tab menu from the keyboard (docs/spec/editors/spreadsheet.md,
  * Menus from the keyboard): Univer opens them for a pointer and gives them no keys. Its
- * submenus follow the pointer, so the keys send them the pointer's events.
+ * submenus follow the pointer, so the keys close them by the event of its leaving.
  */
-import { DOCS_NORMAL_EDITOR_UNIT_ID_KEY, RANGE_TYPE } from '@univerjs/core'
+import { DOCS_NORMAL_EDITOR_UNIT_ID_KEY, type IDisposable, RANGE_TYPE } from '@univerjs/core'
 import { type IPointerEvent, IRenderManagerService } from '@univerjs/engine-render'
 import { SheetSkeletonManagerService } from '@univerjs/preset-sheets-core'
 import { SheetsSelectionsService } from '@univerjs/sheets'
@@ -14,9 +14,10 @@ import {
   IContextMenuHostService,
   IContextMenuService,
   ILayoutService,
+  IShortcutService,
 } from '@univerjs/ui'
 import { isComposing } from '@gladoffice/ui/composing'
-import { letterKey } from '@gladoffice/ui/letter-key'
+import { letterSearch } from '@gladoffice/ui/letter-key'
 import { menuRowsKey } from '@gladoffice/ui/svelte/menu'
 import type { UniverRuntime } from './univer-state'
 
@@ -54,12 +55,16 @@ export function installUniverMenuKeys(runtime: UniverRuntime, cellMenu = activeC
   const menus = injector.get(IContextMenuHostService)
   // a key brought the focus to the count box: the first digit replaces the count
   let fresh = false
-  const rowOf = new WeakMap<Element, HTMLElement>()
+  // a menu was asked for and is not drawn yet: Univer's own shortcuts, whose listener comes
+  // before ours, are off
+  let opening: IDisposable | null = null
   const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)]
   // Univer keeps a closed popup in the page, far off its left edge
   const popup = () => all('section.univer-popup').find((menu) => parseFloat(menu.style.left) >= 0)
   const toTab = () => all(`${TAB}[aria-selected="true"]`)[0]?.focus()
   const toGrid = () => injector.get(ILayoutService).focus()
+  const search = letterSearch((row) => row.closest('button')!.textContent)
+  const editing = () => !!runtime.univerAPI.getActiveWorkbook()?.isCellEditing()
   const ofTab = () => !!menus.activeMenuId?.startsWith('sheetbar')
 
   /** what the keys go through: each row, or the count box in it */
@@ -68,26 +73,31 @@ export function installUniverMenuKeys(runtime: UniverRuntime, cellMenu = activeC
       (row) => row.querySelector('input') ?? row,
     )
   /** Univer draws and places a menu some frames after it is asked for */
-  const enter = (find: () => HTMLElement | undefined, frames = 60): void => {
-    const menu = find()
-    if (menu && rowsOf(menu).length) rowsOf(menu)[0]!.focus()
-    else if (frames) requestAnimationFrame(() => enter(find, frames - 1))
+  function enter(find: () => HTMLElement | null | undefined, frames = 60): void {
+    opening ??= injector.get(IShortcutService).forceDisable()
+    requestAnimationFrame(() => {
+      const menu = find()
+      const first = menu && rowsOf(menu)[0]
+      first?.focus()
+      // placed, but still hidden, it refuses the focus
+      if (frames && (!first || document.activeElement !== first)) return enter(find, frames - 1)
+      opening?.dispose()
+      opening = null
+    })
   }
-  const move = (from: Element, to: Element) =>
-    from.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: to }))
-
+  const ownerOf = (sub: HTMLElement) =>
+    document.querySelector<HTMLElement>(`[aria-controls="${sub.id}"]`)
+  /** as when the pointer leaves it for the menu it belongs to */
+  const closeSubmenu = (sub: HTMLElement) => {
+    const relatedTarget = ownerOf(sub)?.closest(MENU) ?? null
+    sub.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget }))
+  }
   function openSubmenu(row: HTMLElement, menu: HTMLElement): void {
-    // another row's submenu may still be closing
-    const find = () => {
-      const shown = all(SUBMENU).filter((sub) => sub.style.visibility === 'visible')
-      const own = shown.filter((sub) => sub !== menu && (rowOf.get(sub) ?? row) === row).at(-1)
-      if (own) rowOf.set(own, row)
-      return own
-    }
-    const closing = find()
-    if (closing) move(row, closing)
-    else row.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
-    enter(find)
+    const id = row.getAttribute('aria-controls')!
+    // one the pointer opened
+    for (const sub of all(SUBMENU)) if (sub !== menu && sub.id !== id) closeSubmenu(sub)
+    row.click()
+    enter(() => all(SUBMENU).find((sub) => sub.id === id && sub.style.visibility === 'visible'))
   }
 
   function menuKey(event: KeyboardEvent, menu: HTMLElement): void {
@@ -106,27 +116,19 @@ export function installUniverMenuKeys(runtime: UniverRuntime, cellMenu = activeC
     fresh = true
     event.stopImmediatePropagation()
     const rtl = getComputedStyle(menu).direction === 'rtl'
-    const parent = rowOf.get(menu)
+    const parent = menu.matches(SUBMENU) && ownerOf(menu)
     if (key === (rtl ? 'ArrowLeft' : 'ArrowRight') || key === 'Enter' || key === ' ') {
-      // only a row with a submenu ends in an arrow; Enter and Space click any other
-      if (!row?.querySelector(':scope > svg')) return
+      // Enter and Space click any other row
+      if (!row?.matches('[aria-haspopup]')) return
       event.preventDefault()
       openSubmenu(row, menu)
     } else if (parent && (key === 'Escape' || key === (rtl ? 'ArrowRight' : 'ArrowLeft'))) {
       event.preventDefault()
       parent.focus()
-      move(menu, parent.closest(MENU)!)
+      closeSubmenu(menu)
     } else if (/^\S$/u.test(key)) {
       event.preventDefault()
-      const rows = rowsOf(menu)
-      const next = rows.findIndex((item) => row?.contains(item)) + 1
-      // the letter typed, or its Latin place under a menu in another script
-      const letters = [key.toLocaleLowerCase(), letterKey(event)]
-      const starts = (item: HTMLElement) => {
-        const text = item.closest('button')!.textContent.trim().toLocaleLowerCase()
-        return letters.some((letter) => text.startsWith(letter))
-      }
-      ;[...rows.slice(next), ...rows.slice(0, next)].find(starts)?.focus()
+      search(event, rowsOf(menu))?.focus()
     } else {
       if (key === 'Tab') event.preventDefault()
       const close = () => {
@@ -141,13 +143,25 @@ export function installUniverMenuKeys(runtime: UniverRuntime, cellMenu = activeC
   /** Univer leaves the focus nowhere after a tab's new name, and after a dialog of its menu */
   const keepTab = () =>
     requestAnimationFrame(() => {
-      if (document.querySelector('[role="dialog"]')) keepTab()
-      else if (document.activeElement === document.body) toTab()
+      const dialog = document.activeElement?.closest('[role="dialog"]')
+      if (document.activeElement === document.body) toTab()
+      if (!dialog) return
+      const closed = new MutationObserver(() => {
+        if (dialog.isConnected) return
+        closed.disconnect()
+        keepTab()
+      })
+      closed.observe(document.body, { childList: true, subtree: true })
     })
 
   function onKeydown(event: KeyboardEvent): void {
     const { key, target } = event
     if (!(target instanceof Element) || isComposing(event)) return
+    // the grid must not take them, nor the menu act on the cell they lead to
+    if (opening) {
+      event.preventDefault()
+      return event.stopImmediatePropagation()
+    }
     const menu = menus.activeMenuId && (target.closest<HTMLElement>(MENU) ?? popup())
     if (menu) return menuKey(event, menu)
     const tab = target.closest(TAB)
@@ -179,13 +193,13 @@ export function installUniverMenuKeys(runtime: UniverRuntime, cellMenu = activeC
   // the closing menu keeps the focus: back to the tab before its command runs
   on('click', (event: MouseEvent) => {
     const row = (event.target as Element).closest('button')
-    if (event.detail || !ofTab() || !row?.closest(MENU) || row.querySelector(':scope > svg')) return
+    if (event.detail || !ofTab() || !row?.closest(MENU) || row.matches('[aria-haspopup]')) return
     toTab()
     keepTab()
   })
   // Shift+F6 in the grid (accessibility.md, No trap)
   on('gladoffice-previous-region', (event: Event) => {
-    if (!document.activeElement?.closest(GRID)) return
+    if (!document.activeElement?.closest(GRID) || editing()) return
     event.preventDefault()
     toTab()
   })

@@ -77,6 +77,7 @@ const EVIDENCE: Record<string, Evidence[]> = {
   'go-to': [g('KeyG', { mod: true }), g('F5')],
   'flash-fill': [g('KeyE', { mod: true })],
   regions: [{ region: { key: 'F6' } }, { region: { key: 'F6', ctrlKey: true } }],
+  'sheet-tabs': [{ region: { key: 'F6' } }],
   'command-search': [
     { search: { code: 'KeyQ', alt: true }, mac: false },
     { search: { code: 'KeyU', mod: true, meta: true }, mac: true },

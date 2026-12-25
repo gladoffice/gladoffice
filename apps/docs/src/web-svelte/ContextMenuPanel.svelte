@@ -16,6 +16,7 @@
   import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
   import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { letterSearch } from '@gladoffice/ui/letter-key'
   import { sayPasteKeys } from './paste-keys'
 
   let { props }: { props: EditorContextMenuProps & { lang: Lang } } = $props()
@@ -125,8 +126,7 @@
     submenu = null
     root.querySelector<HTMLButtonElement>(`[data-menu-id="${id}"]`)?.focus()
   }
-  let typed = ''
-  let lastTyped = 0
+  const search = letterSearch((row) => row.querySelector('.ctx-label')?.textContent ?? '')
   function keydown(event: KeyboardEvent) {
     if (isComposing(event) || closed || disposed) return
     const current = (event.target as HTMLElement).closest?.('[role="menu"]') as HTMLElement | null
@@ -175,20 +175,8 @@
     if (event.key === 'End') next = choices.length - 1
     if (event.key === 'ArrowDown') next = (at + 1) % choices.length
     if (event.key === 'ArrowUp') next = at <= 0 ? choices.length - 1 : at - 1
-    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      const now = Date.now()
-      typed = now - lastTyped < 700 ? typed + event.key : event.key
-      lastTyped = now
-      const query = [...typed].every((letter) => letter === typed[0]) ? typed[0] : typed
-      const order = [...choices.slice(at + 1), ...choices.slice(0, at + 1)]
-      const found = order.find((choice) =>
-        (choice.querySelector('.ctx-label')?.textContent ?? '')
-          .trim()
-          .toLocaleLowerCase(props.lang)
-          .startsWith(query.toLocaleLowerCase(props.lang)),
-      )
-      next = found ? choices.indexOf(found) : -1
-    }
+    const found = search(event, choices, props.lang)
+    if (found) next = choices.indexOf(found)
     if (next >= 0) {
       event.preventDefault()
       event.stopPropagation()
