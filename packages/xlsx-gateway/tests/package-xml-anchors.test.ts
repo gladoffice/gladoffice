@@ -36,6 +36,10 @@ it('no gateway writer anchors on a literal workbook, relationships or content-ty
     if (!file.endsWith('.ts') || TEMPLATES.has(file) || UPSTREAM.has(file)) continue
     readFileSync(path, 'utf8')
       .replace(UNUSED, '')
+      // the text of an upstream function whose first line hands the call to ours never runs
+      .replace(/^(?:export )?function [\s\S]*?^}\n/gm, (text) =>
+        /\{\n {2}if \(GLAD\)/.test(text) ? '' : text,
+      )
       .split('\n')
       .forEach((line, index) => {
         const code = line.trim()

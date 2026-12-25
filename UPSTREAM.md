@@ -292,7 +292,7 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   place that holds a position follows, a table's filter and sort too. `shiftFormulaText` is not
   exported, as only idle functions use it. Deleted: `remapInsertionRecords`, as a new table column is
   found by its id. Tests: `tests/move-sheet.test.ts`, `tests/move-save.test.ts`,
-  `tests/structural-deleted-references.test.ts`, `tests/structural-shared-group-cut.test.ts`,
+  `tests/structure-ours.test.ts`, `tests/structural-deleted-references.test.ts`, `tests/structural-shared-group-cut.test.ts`,
   `tests/structural-cross-sheet.test.ts`, `tests/structural-pivot-source.test.ts` and
   `tests/table-headers.test.ts`.
 - `src/gateway/xlsx-structure.ts`, `src/gateway/xlsx-filter.ts`, `src/gateway/xlsx-hyperlinks.ts`,
