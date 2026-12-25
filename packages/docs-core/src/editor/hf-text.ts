@@ -168,6 +168,10 @@ export function applyHfText(
       instrField: _,
       image: _image,
       sym: _sym,
+      // new words are no part of another author's change
+      ins: _ins,
+      del: _del,
+      rPrChange: _rPrChange,
       ...first
     } = template.runs.find((r) => !r.image) ?? { text: '' }
     const style = { ...first, ...runStyle(format.font) }

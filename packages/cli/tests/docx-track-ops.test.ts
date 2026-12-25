@@ -459,8 +459,15 @@ it(
       expect(xml).toMatch(/<w:ins [^>]*>(?:(?!<\/w:ins>).)*new</)
       expect(xml).toMatch(/<w:del [^>]*>(?:(?!<\/w:del>).)*old</)
     }
-    expect(part('header1')).toContain('Mine')
     expect(part('footnotes')).toContain('Held')
+    // the added line is live text of its own, not part of the change it stands under
+    expect(part('header1')).toContain('Mine')
+    const struck = `<w:del ${by(9, 'Bob')}><w:r><w:delText>old</w:delText></w:r></w:del>`
+    const headerXml = p(struck + run_('Kept'))
+    writeFileSync(docx, await buildDocx({ bodyXml: p(''), headerXml }))
+    expect((await apply(docx, [header('Kept\nMine')])).code).toBe(0)
+    expect(part('header1').match(/<w:del /g)).toHaveLength(1)
+    expect(part('header1')).toMatch(/<w:t[ >][^<]*Mine</)
   },
   T,
 )
