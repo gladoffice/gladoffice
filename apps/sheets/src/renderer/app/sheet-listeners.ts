@@ -21,7 +21,7 @@ import {
   type LazyWorkbookState,
   pivotSourceSheetName,
 } from '../univer-state'
-import { tableOverlapping } from '../plan-operations/gates'
+import { spreadOverTable, tableOverlapping } from '../plan-operations/gates'
 import { recordRangeMove } from '../range-move'
 import { changesPivotCells, pivotAreas } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
@@ -877,7 +877,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         // the save has no place for a sheet's filter that reaches beyond a table
         const reaches = !!range && tableOverlapping(state, subUnitId, range, true) !== null
         const ofTable = state.filterOrigins.get(subUnitId)?.origin === 'table'
-        if (!reaches && !ofTable) return
+        if (!reaches && !ofTable) return range && spreadOverTable(state, subUnitId, range)
         event.cancel = true
         showToast(t(ofTable ? 'appTableFilterNoEdit' : 'appAutoFilterCreateFailed'), 'info')
       }

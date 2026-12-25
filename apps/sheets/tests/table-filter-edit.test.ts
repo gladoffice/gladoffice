@@ -212,6 +212,29 @@ it('a table whose filter buttons are off gets no filter, and a later table keeps
   expect(parts[second]).toContain('<filterColumn colId="0"')
 })
 
+it("a filter laid on a table whose buttons are off covers the table's rows without its totals", async () => {
+  const files = unzipSync(withTable('', []))
+  files[TABLE] = strToU8(strFromU8(files[TABLE]!).replace(/<autoFilter.*<\/autoFilter>/, ''))
+  // the whole table as the grid spreads a cell's Filter, and a part of it
+  for (const [endRow, endColumn] of [
+    [9, 2],
+    [4, 1],
+  ] as const) {
+    await open(zipSync(files))
+    await f.runOps([{ op: 'insert_rows', sheetId: 'data', row: 1, count: 1 }])
+    const range = { startRow: 1, startColumn: 0, endRow: endRow + 1, endColumn }
+    await f.command('sheet.command.set-filter-range', { range })
+    expect(f.worksheet.getFilter()?.getRange().getA1Notation()).toBe('A2:C10')
+    await choose(0, '20')
+    expect(hiddenOnScreen()).toEqual([4, 5, 6, 7, 8, 9, 10])
+    const { hidden, table } = await saved()
+    expect(hidden).toEqual([4, 5, 6, 7, 8, 9, 10])
+    expect(table).toContain('<autoFilter ref="A2:C10">')
+    f.dispose()
+  }
+  await open(zipSync(files))
+})
+
 it("the assistant sets a table's filter as its button does", async () => {
   await open(withTable())
   await f.runOps([

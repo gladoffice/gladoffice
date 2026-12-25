@@ -325,6 +325,18 @@ export function tableOverlapping(
   return null
 }
 
+/// Lays a filter inside a file's table over that whole table without its totals, which is
+/// where the save writes it.
+export function spreadOverTable(state: LazyWorkbookState, sheetId: string, range: RangeBounds) {
+  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
+  for (const table of state.file.sheets.find(({ id }) => id === sheetId)?.tables ?? []) {
+    const area = shiftCellArea(table.range, ops)
+    if (area && range.startRow >= area.startRow && range.endRow <= area.endRow)
+      if (range.startColumn >= area.startColumn && range.endColumn <= area.endColumn)
+        Object.assign(range, area, { endRow: area.endRow - (table.totalsRowCount ?? 0) })
+  }
+}
+
 /** Model-facing reasons for the Edit PivotTable refusals. */
 const PIVOT_EDIT_REFUSALS: Partial<Record<StringKey, string>> = {
   appPivotNoCacheDef: 'the pivot has no cache definition, so its layout cannot be rebuilt',

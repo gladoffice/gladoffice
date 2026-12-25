@@ -90,12 +90,13 @@ the format of its neighbour, not the colour a rule shows`.
   is refused in the same words.
 - Filter (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for
   such a filter; until 2026-12-24 only the save said so. Within a table made since the file was
-  opened it filters that table.
+  opened it filters that table. Within a table of the file it covers the whole table without its
+  totals, as the saved filter does.
 - The save finds a table by its relationship, in Transitional and Strict workbooks alike. Where the
   sheet names a table that the save does not find, it refuses the filter: a sheet's filter written
   over a table makes a file Excel repairs.
 - Acceptance (unit): `a table whose filter buttons are off gets no filter, and a later table keeps its
-own`, `a choice in one column of a file's table keeps the other column's, on screen, in
+own`, `a filter laid on a table whose buttons are off covers the table's rows without its totals`, `a choice in one column of a file's table keeps the other column's, on screen, in
 the file and opened again`, `what the grid has no form for stays in a table's filter: a date group, a
 hidden button, a sort`, `Clear takes a table's criteria away and shows its rows, and the button
 stays`, `the Undo of a choice in a table's filter leaves nothing to save`, `a choice in a table that
