@@ -11,8 +11,10 @@ import {
   parseDocx,
   readSections,
   saveDocx,
+  replaceOutside,
   settleOutside,
   type CommentInfo,
+  type FindHits,
   type HeaderFooter,
   type NoteInfo,
   type SaveOptions,
@@ -278,12 +280,34 @@ export async function settleElsewhere(
   doc: OpenDocument,
   mode: 'accept' | 'reject',
 ): Promise<boolean> {
-  const { holdsElsewhere, takeSettled } = doc.mods.elsewhere
+  if (!doc.mods.elsewhere.holdsElsewhere(doc.parsed)) return false
+  return rewriteElsewhere(doc, (bytes, kept) => settleOutside(bytes, mode, kept))
+}
+
+/** findReplace over the whole document, in the same places; how many it replaced */
+export async function replaceElsewhere(
+  doc: OpenDocument,
+  hits: FindHits,
+  author?: string,
+): Promise<number> {
+  let count = 0
+  await rewriteElsewhere(doc, async (bytes, kept) => {
+    const done = await replaceOutside(bytes, hits, author, kept)
+    count = done?.count ?? 0
+    return done && done.bytes
+  })
+  return count
+}
+
+async function rewriteElsewhere(
+  doc: OpenDocument,
+  rewrite: (bytes: Uint8Array, kept: string) => Promise<Uint8Array | null>,
+): Promise<boolean> {
+  const { takeSettled } = doc.mods.elsewhere
   const { parsed, editor, side } = doc
-  if (!holdsElsewhere(parsed)) return false
   const hfEdited = Object.keys({ ...side.hfEdits, ...side.hfLinks }).length > 0
   const kept = `${hfEdited ? 'header footer' : ''} ${side.notesDirty ? 'footnotes endnotes' : ''} ${side.commentsDirty ? 'comments' : ''} ${side.sectPr.size || side.titlePgDirty ? 'sections' : ''}`
-  const bytes = await settleOutside(parsed.internal.originalBytes, mode, kept)
+  const bytes = await rewrite(parsed.internal.originalBytes, kept)
   if (!bytes) return false
   doc.parsed = await parseDocx(bytes, { documentPass: refreshDataBindings })
   editor.view.dispatch(takeSettled(editor.state.tr, parsed, doc.parsed))

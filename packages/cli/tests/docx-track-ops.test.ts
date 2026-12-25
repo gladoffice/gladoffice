@@ -473,24 +473,29 @@ it(
 )
 
 it(
-  'findReplace over the whole document names where matches remain',
+  'findReplace over the whole document also changes headers, notes and text boxes, and names what stays',
   async () => {
     const docx = await contract()
     const op = { op: 'findReplace', find: 'Acme', replace: 'Apex' }
     const r = await apply(docx, [op])
     expect(r.code, r.stdout).toBe(0)
     const { output } = r.json().detail.results[0]
-    expect(output).toContain(
-      'matches remain where findReplace does not reach: header, footnote 2, comment 0, block 5',
-    )
-    expect(output).toContain('setHeaderFooter')
-    // nothing left in the body: the warning, or the refusal, still says where the text is
-    expect((await apply(docx, [op])).stdout).toMatch(/matches remain where .*reach: header, foot/)
-    const headerOnly = await apply(await contract(BODY), [{ ...op, find: 'Contract' }])
-    expect(headerOnly.code).not.toBe(0)
-    expect(headerOnly.stdout).toMatch(
-      /No matching text: .* Matches remain where .*reach: header \(/,
-    )
+    expect(output).toContain('3 replaced in headers, footers, notes and text boxes')
+    expect(output).toContain('matches remain where findReplace does not reach: comment 0 (')
+    const text = () =>
+      Object.entries(unzipSync(readFileSync(docx)))
+        .filter(([name]) => /^word\/(?:document|header1|footnotes)\.xml$/.test(name))
+        .map(([, bytes]) => strFromU8(bytes))
+        .join('')
+    expect(text()).not.toContain('Acme')
+    // only the comment holds it now: the refusal still says so
+    const again = await apply(docx, [op])
+    expect(again.code).not.toBe(0)
+    expect(again.stdout).toMatch(/No matching text: .* Matches remain where .*reach: comment 0 \(/)
+    // only the header holds it: that is a change
+    const headerOnly = await contract(BODY)
+    const first = await apply(headerOnly, [{ ...op, find: 'Contract' }])
+    expect(first.code, first.stdout).toBe(0)
     const target = { blockIndexes: [4] }
     const scoped = await apply(docx, [{ ...op, find: 'Plain', target }])
     expect(scoped.stdout).not.toContain('matches remain')

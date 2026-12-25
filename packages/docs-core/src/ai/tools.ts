@@ -4,7 +4,7 @@ import { latexParserLoaded, latexParserReady } from '../editor/equation'
 import type { Editor } from '@tiptap/core'
 import { DocsHostUnavailableError } from '../host'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import type { CommentInfo } from '@gladoffice/docx-engine'
+import type { CommentInfo, FindHits } from '@gladoffice/docx-engine'
 import type { AgentToolCall } from '../shared/ipc'
 import { t } from '../i18n/locale'
 import { loadModel3dOps, needsModel3dOps } from './model3d-op-catalog'
@@ -18,7 +18,8 @@ import type { AiWatermarkAccess } from './floating-ops'
 import type { AiStyleAccess } from './style-ops'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
 import { loadMoreOps, needsMoreOps } from './more-op-catalog'
-import { canonicalDocOps } from './ops'
+import { canonicalDocOps, type Op } from './ops'
+import { textOutsideBody } from './find-places'
 import { validateSelector } from './revision-ops'
 import type { AiNotesAccess } from './note-ops'
 import type { HfRequest } from './hf-access'
@@ -77,6 +78,8 @@ export interface AiDocExtras {
   placesLeft?: () => string[]
   /** settles those, for `all: true` (editor/settle-elsewhere.ts); false when there are none */
   settleElsewhere?: (mode: 'accept' | 'reject') => Promise<boolean>
+  /** findReplace in headers, footers, notes and text boxes (glad/replace-text.ts): how many */
+  replaceElsewhere?: (hits: FindHits, author?: string) => Promise<number>
   design?: AiDesignAccess
   /** File › Document properties' Info (docs/spec/document-info.md, Agents) */
   info?: AiInfoAccess
@@ -306,7 +309,30 @@ export function executeTool(
         if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
         throw error
       })
-  return settle(run())
+  const exec = settle(run())
+  const replace = extras?.replaceElsewhere
+  if (call.name !== 'apply_ops' || !replace || exec.isError || call.input.dryRun === true)
+    return exec
+  const ops = canonical as Op[]
+  if (!ops.some((op) => op.op === 'findReplace' && !op.target)) return exec
+  const { enabled, author } = editor.storage.trackChanges ?? {}
+  const outside = () => textOutsideBody(hf, notes, comments)
+  return import('./find-replace-op')
+    .then((m) =>
+      m.replaceElsewhere(exec, ops, editor, outside, (hits) =>
+        replace(hits, track?.author ?? (enabled ? author : undefined)),
+      ),
+    )
+    .then(
+      (done) => {
+        if (done.mutated) markDocSeen(editor)
+        return done
+      },
+      (error: Error) => ({
+        ...exec,
+        output: `${exec.output}\nHeaders, footers, notes and text boxes were not changed: ${error.message}`,
+      }),
+    )
 }
 
 async function writeDocument(

@@ -31,16 +31,27 @@ function storesOf(parsed: ParsedDocFull) {
 export const sourceOf = ({ doc, source }: FileActionContext) =>
   doc?.sources?.[source] ?? doc?.parsed
 
-/**
- * Settles the changes the editor does not list, in the places the session has not edited: in the
- * file's source and in the stores of `file`, and in the text by the transaction it gives.
- */
+/** Settles the changes the editor does not list. */
 export async function settleElsewhere(
   file: FileActionContext,
   mode: 'accept' | 'reject',
 ): Promise<Transaction | null> {
   const was = sourceOf(file)
   if (!was || !holdsElsewhere(was)) return null
+  const { settleOutside } = await import('./engine-on-use')
+  return rewriteElsewhere(file, (bytes, kept) => settleOutside(bytes, mode, kept))
+}
+
+/**
+ * Changes the places outside the text that the session has not edited: in the file's source and in
+ * the stores of `file`, and in the text by the transaction it gives.
+ */
+export async function rewriteElsewhere(
+  file: FileActionContext,
+  rewrite: (bytes: Uint8Array, kept: string) => Promise<Uint8Array | null>,
+): Promise<Transaction | null> {
+  const was = sourceOf(file)
+  if (!was) return null
   const edited = Object.entries(storesOf(was)).flatMap(([place, stores]) =>
     Object.entries(stores).every(([key, value]) =>
       equalStoreValue(file[key as keyof FileActionContext], value),
@@ -48,8 +59,7 @@ export async function settleElsewhere(
       ? []
       : [place],
   )
-  const { settleOutside } = await import('./engine-on-use')
-  const bytes = await settleOutside(was.internal.originalBytes, mode, edited.join(' '))
+  const bytes = await rewrite(was.internal.originalBytes, edited.join(' '))
   if (!bytes) return null
   const now = await parseDocxOffThread(bytes, { owned: true })
   const next = Object.entries(storesOf(now)).filter(([place]) => !edited.includes(place))
@@ -62,14 +72,24 @@ export async function settleElsewhere(
 }
 
 /** For Accept All itself, which goes on from this transaction, so that one Undo takes all back. */
-export async function settledElsewhere(
+export const settledElsewhere = (
   file: { readonly current: FileActionContext },
   mode: 'accept' | 'reject',
+) =>
+  asOneStep(
+    () => file.current,
+    (draft) => settleElsewhere(draft, mode),
+  )
+
+/** The transaction with the change of the stores in it; none if they were edited meanwhile. */
+export async function asOneStep(
+  file: () => FileActionContext,
+  change: (draft: FileActionContext) => Promise<Transaction | null>,
 ): Promise<Transaction | undefined> {
-  const draft = draftDocsContext(file.current, file.current.editor!)
+  const draft = draftDocsContext(file(), file().editor!)
   const before = draft.snapshot()
-  const tr = await settleElsewhere(draft.context, mode)
-  // edited while the file was read: the changes stay, and are named
-  if (!tr || !equalStoreValue(before, captureDocsStores(file.current))) return undefined
+  const tr = await change(draft.context)
+  // edited while the file was read: the places stay as they are, and are named
+  if (!tr || !equalStoreValue(before, captureDocsStores(file()))) return undefined
   return tr.step(new DocsStoreStep({ before, after: draft.snapshot() }))
 }

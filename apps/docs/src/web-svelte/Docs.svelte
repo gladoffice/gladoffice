@@ -305,6 +305,7 @@
               const { headerFooter, notes, comments } = vm.agentStores.read()
               return textOutsideBody(headerFooter, notes, comments)
             }}
+            replaceElsewhere={vm.agentStores.replaceElsewhere}
             {lang}
           />{/if}{#if vm.doc && vm.showNav}{#if need(docsPanels.navigation) && NavigationPane}<NavigationPane
               editor={editorIdentity}

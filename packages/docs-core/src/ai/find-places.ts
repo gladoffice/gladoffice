@@ -23,7 +23,7 @@ export const textOutsideBody = (
   })),
 ]
 
-const lineOf = (runs: Run[]) => runs.map((run) => run.text).join('')
+const lineOf = (runs: Run[]) => runs.map((run) => (run.del ? '' : run.text)).join('')
 
 function keptBlock({ attrs }: PmNode, index: number): FindPlace {
   const boxes = attrs.textboxes as TextboxDisplay[] | null

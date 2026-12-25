@@ -218,6 +218,33 @@ it('Docs Svelte Find says how many Replace All changed, and names the places tha
   await ui.fill('.find-input', 'other')
   expect(said()).toBeUndefined()
 })
+it('Docs Svelte Find replaces all in the other places too, also where the body has no match', async () => {
+  const ui = setup()
+  let header = 'Contract cat'
+  const asked = vi.fn()
+  ui.props.outsideBody = () => [{ name: 'header', kind: 'header', text: header }]
+  ui.props.replaceElsewhere = async (op: { find?: unknown; replace?: unknown }, joins: boolean) => {
+    asked(op.find, op.replace, joins)
+    header = header.replace(String(op.find), String(op.replace))
+    return 1
+  }
+  const said = () => ui.target.querySelector('.find-elsewhere')?.textContent?.trim()
+  const button = () => ui.button('appReplaceAll')
+  ui.button('appReplace').click()
+  await tick()
+  await ui.enter(await ui.fill('.find-input', 'Contract'))
+  expect(button().disabled).toBe(false)
+  await ui.fill('input[aria-label="Replace with"]', 'Offer')
+  button().click()
+  await vi.waitFor(() => expect(said()).toBe('Replaced 1.'))
+  expect(asked).toHaveBeenLastCalledWith('Contract', 'Offer', false)
+  // the new text holds the old one: nothing is left all the same
+  await ui.enter(await ui.fill('.find-input', 'cat'))
+  await ui.fill('input[aria-label="Replace with"]', 'cat food')
+  button().click()
+  await vi.waitFor(() => expect(said()).toBe('Replaced 4.'))
+  expect(asked).toHaveBeenLastCalledWith('cat', 'cat food', true)
+})
 it('Docs Svelte Find names the places that hold a text the body does not', async () => {
   const ui = setup()
   ui.props.outsideBody = () => [{ name: 'header', kind: 'header', text: 'Contract' }]

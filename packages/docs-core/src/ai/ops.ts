@@ -170,8 +170,6 @@ export interface OpContext {
   contentWidthPx?: (blockIndex: number) => number | null
   /** the opened file's w14:paraId by docxIndex, for { id } targets (docs/spec/agent-editors.md, Docs block ids) */
   paraIdOf?: ParaIdLookup
-  /** headers, footers, notes and comments, for findReplace over the whole document */
-  outsideBody?: () => FindPlace[]
 }
 
 export interface OpResult {

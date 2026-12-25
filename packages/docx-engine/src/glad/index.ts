@@ -3,7 +3,8 @@
 export { blockRunGroups } from '../parse-block-passes'
 export { convertibleHyperlink, themedRFonts } from '../parse-props'
 export { settleInBody } from './changes-outside'
-export { settleOutside } from './settle-outside'
+export { replaceInPart, type FindHits } from './replace-text'
+export { replaceOutside, settleOutside } from './settle-outside'
 export {
   paragraphRevisionXml,
   readParagraphRevision,

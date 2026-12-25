@@ -20,7 +20,13 @@ import { jpegOrientation, jpegUpright } from '@gladoffice/ooxml-repair/hidden-da
 import { readImageSource } from './image-source'
 import { officePicture } from './picture-convert'
 import { imageSize } from './image-size'
-import { settleElsewhere, UNSUPPORTED_IMAGE, type Modules, type OpenDocument } from './docx'
+import {
+  replaceElsewhere,
+  settleElsewhere,
+  UNSUPPORTED_IMAGE,
+  type Modules,
+  type OpenDocument,
+} from './docx'
 import { hfState } from './docx-sections'
 import type { ApplyOptions } from './docx-apply'
 
@@ -602,6 +608,7 @@ export function docExtras(doc: OpenDocument): DocExtras {
   return {
     placesLeft: () => changesLeft(doc),
     settleElsewhere: (mode) => settleElsewhere(doc, mode),
+    replaceElsewhere: (hits, author) => replaceElsewhere(doc, hits, author),
     styles: {
       list: () => listStyles(doc),
       upsert: (up) => {

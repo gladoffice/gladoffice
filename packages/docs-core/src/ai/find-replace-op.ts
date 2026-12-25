@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // findReplace's checks and changes (docs/spec/docs-shared-agent.md): loaded on use with the other
 // more-ops (more-op-catalog.ts, where its signature stays from first open: the agent's most used op).
-import type { Node as PmDocNode } from '@tiptap/pm/model'
+import type { Editor } from '@tiptap/core'
+import type { FindHits } from '@gladoffice/docx-engine'
+import type { Node as PmDocNode, Schema } from '@tiptap/pm/model'
 import type { FindPlace, Op, OpResult, RunEnv } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
+import type { ToolExecution } from './tools'
 import { t } from '../i18n/locale'
 import { isTrackedDeleted } from './doc-utils'
 import {
@@ -36,6 +39,8 @@ const findOptions = (op: Op): FindOptions => ({
   matchCase: op.matchCase !== false,
   wholeWord: op.wholeWord === true,
   mode: (op.mode ?? 'literal') as FindMode,
+  // the panel's own
+  ...(op.matchWidth === true && { matchWidth: true }),
 })
 
 function validateFindPattern(op: Op, where: string): string | null {
@@ -52,7 +57,55 @@ function validateFindPattern(op: Op, where: string): string | null {
   return null
 }
 
-/** For the answer: where the text is still read, as findReplace changes body text only. */
+/** what the op replaces in a line outside the body; nothing if the new text splits the line (^p) */
+export function opHits(op: Op, schema: Schema): FindHits {
+  const find = String(op.find)
+  const replace = String(op.replace)
+  const options = findOptions(op)
+  const compiled = usesFindEngine(op) ? compileFind(find, options) : null
+  return (line) => {
+    if (!line) return []
+    const paragraph = schema.nodes.docParagraph!.create(null, schema.text(line))
+    if (!compiled?.ok)
+      return textMatches(paragraph, find, options.matchCase, false).map(({ offset: from }) => {
+        return { from, to: from + find.length, text: replace }
+      })
+    return findInTextblock(paragraph, 0, compiled.query, options).flatMap((match) => {
+      const [text, ...rest] = expandReplacement(replace, match, options.mode!)
+      const { offset: from } = match
+      return rest.length ? [] : [{ from, to: from + match.text.length, text: text! }]
+    })
+  }
+}
+
+/** The ops without a target, outside the body too: after the body's own changes, into its answer. */
+export async function replaceElsewhere(
+  exec: ToolExecution,
+  ops: Op[],
+  editor: Editor,
+  outside: () => FindPlace[],
+  replace: (hits: FindHits) => Promise<number>,
+): Promise<ToolExecution> {
+  let all = 0
+  const says: string[] = []
+  for (const [i, op] of ops.entries()) {
+    if (op.op !== 'findReplace' || op.target) continue
+    const hits = opHits(op, editor.schema)
+    const count = await replace(hits)
+    all += count
+    // a new text that holds the old one would be named as left
+    const left = hits(String(op.replace)).length
+      ? undefined
+      : matchesLeft(placesLeft(editor.state.doc, outside(), (p) => !!hits(p.textContent).length))
+    const done = count && `${count} replaced in headers, footers, notes and text boxes`
+    if (done || left) says.push(`op #${i} findReplace: ${[done, left].filter(Boolean).join('; ')}`)
+  }
+  const summary = exec.mutated || !all ? exec.summary : t('aiCmdReplacedCount', { count: all })
+  const first = exec.mutated || !all ? exec.output : summary
+  return { output: [first, ...says].join('\n'), mutated: exec.mutated || all > 0, summary }
+}
+
+/** For the answer: where the text is still read. */
 function matchesLeft(left: FindPlace[]) {
   if (!left.length) return undefined
   const names = left.slice(0, 20).map(({ name }) => name)
@@ -143,15 +196,6 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
     skippedProtected,
     skippedDeleted,
     detail: t('aiCmdReplacedCount', { count: replacements.length }),
-    report: op.target
-      ? undefined
-      : matchesLeft(
-          placesLeft(tr.doc, ctx.outsideBody?.() ?? [], (p) =>
-            query
-              ? findInTextblock(p, 0, query, options).length > 0
-              : textMatches(p, find, matchCase, false).length > 0,
-          ),
-        ),
   }
 }
 

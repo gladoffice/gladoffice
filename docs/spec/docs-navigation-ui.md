@@ -35,11 +35,16 @@ emoji or a supplementary-plane character moves past the whole character, so the 
 always ends, and whole word reads whole characters on both sides (`apps/docs/tests/find-replace.test.ts`:
 `ends on zero-length matches next to an emoji or a supplementary ideograph`, `ends when a
 whole-word match is rejected beside an emoji, and reads whole characters`).
-Find and Replace work on the body text. After Replace All the panel says how many it replaced,
-and names the other places that still hold the text: headers, footers, notes, comments, text
-boxes, charts and fields, found by the function the assistant's findReplace uses
-(`ai/find-places.ts`). It names them too when the body has no match, so a word seen in the
-header is not reported as missing. The line goes with the query or an option.
+Find and Replace step through the body text. Replace All also replaces in headers, footers,
+footnotes, endnotes and text boxes, as Word does, in the same Undo step, and as tracked changes
+where Track Changes is on (docs-word-fidelity.md, 10). It can be pressed when only those places
+hold the text. Then the panel says how many it replaced, and names the places that still hold
+the text, found by the function the assistant's findReplace uses (`ai/find-places.ts`):
+comments, charts, fields, locked or data-bound content controls, another author's pending
+insertion while changes are tracked, and headers, notes and text boxes edited since the last save, which
+no source holds yet. A replacement with `^p` stays in the body. When the new text holds the old
+one, no place is named. The places are named too when the body has no match, so a word seen in
+the header is not reported as missing. The line goes with the query or an option.
 Below 640px, Find stays inset within the editor workspace, including its expanded
 results. Search, replacement and Go To rows may wrap; their inputs shrink within
 the available width, and every option, result and Close control remains reachable.
@@ -72,6 +77,10 @@ Acceptance criteria (test names):
 - `Docs Svelte Find refreshes options, validates patterns and navigates capped results`
 - `Docs Svelte Find replaces fresh matches, groups and paragraph marks with undo`
 - `Docs Svelte Find says how many Replace All changed, and names the places that keep the text`
+- `Docs Svelte Find replaces all in the other places too, also where the body has no match`
+- `Replace All also replaces in headers, footers, notes and text boxes, in one Undo step`
+- `with Track Changes on every one is a tracked change, which Reject All takes back`
+- `a header edited in this session stays as it is; the other places are replaced`
 - `Docs Svelte Find names the places that hold a text the body does not`
 - `Docs Svelte Find routes every Go To target and relative movement`
 - `Docs Svelte Go To synchronizes the document caret without losing field focus`

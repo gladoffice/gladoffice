@@ -10,7 +10,6 @@ import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
 import { withTrackRecorder } from '../../editor/revisions'
 import { hfPictureInput } from '../hf-access'
-import { textOutsideBody } from '../find-places'
 import { findText } from '../find-tool'
 import { rewriteRefusal } from '../held-marks'
 import { BREAK_KINDS, runBreakCommand, type BreakKind } from '../break-tool'
@@ -924,7 +923,6 @@ export function executeSyncTool(
         styles: extras?.styles,
         lists: extras?.lists,
         paraIdOf: extras?.paraIdOf,
-        outsideBody: () => textOutsideBody(hf, notes, comments),
         ...(pageSetup
           ? {
               contentWidthPx: (blockIndex: number) => {
