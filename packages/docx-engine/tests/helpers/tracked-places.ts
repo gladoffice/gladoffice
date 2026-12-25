@@ -28,7 +28,7 @@ const sect = `<w:sectPr><w:pgSz w:w="9000" w:h="12000"/><w:sectPrChange ${by}><w
 const list = (code: string) =>
   '<w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:ddList><w:listEntry w:val="One"/><w:listEntry w:val="Two"/></w:ddList></w:ffData></w:fldChar></w:r>' +
   `<w:r><w:${code} xml:space="preserve"> FORMDROPDOWN </w:${code}></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>`
-export const PLAIN =`<w:p>${run('Text')}</w:p>`
+export const PLAIN = `<w:p>${run('Text')}</w:p>`
 
 type Options = Parameters<typeof buildDocx>[0]
 const notes = (kind: string): Options => ({

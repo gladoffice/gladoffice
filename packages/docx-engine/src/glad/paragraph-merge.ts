@@ -402,8 +402,7 @@ function symbolFontOf(rPr: string): string | undefined {
   return isSymbolFont(font) ? font : undefined
 }
 /** typed text is no symbol: in the font of one, Word would draw it as dingbats */
-export const withoutSymbolFont = (rPr: string) =>
-  symbolFontOf(rPr) ? rPr.replace(FONTS, '') : rPr
+export const withoutSymbolFont = (rPr: string) => (symbolFontOf(rPr) ? rPr.replace(FONTS, '') : rPr)
 
 /** the pieces of a paragraph for plain text, in which a symbol is the character the page shows */
 function textItems(inner: string): Item[] {

@@ -411,7 +411,9 @@ describe('left and right in a paragraph its style turns right to left', () => {
           const { doc, tr } = editor.state
           const $at = doc.resolve(after(editor, 'Text'))
           tr.setNodeMarkup($at.before(), undefined, { ...$at.parent.attrs, ...attrs })
-          editor.view.dispatch(rowIsNew ? tr.setNodeAttribute($at.before(2), 'rowSource', null) : tr)
+          editor.view.dispatch(
+            rowIsNew ? tr.setNodeAttribute($at.before(2), 'rowSource', null) : tr,
+          )
         }),
       )
       const style = attrs.styleId ? '<w:pStyle w:val="Rtl"/>' : ''

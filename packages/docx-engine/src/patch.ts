@@ -185,6 +185,7 @@ import { placeNewPictures, type EditorSaveBlock } from './glad/new-pictures'
 import { settleNotes } from './glad/notes'
 import { nameParagraphs } from './glad/para-id'
 import { withoutOldPicture } from './glad/picture-runs'
+import { rtlByStyle } from './glad/rtl-by-style'
 import { blockIds, markBlock, paragraphWriter, replaceHfRefs } from './glad/save-blocks'
 import {
   injectIntoParagraph,
@@ -955,24 +956,13 @@ function patchCoreProps(xml: string, savedAt?: string): string | null {
 }
 
 /** the paragraph style unstyled paragraphs resolve to (w:default), by id */
-function defaultParagraphStyleId(styles: ReadonlyMap<string, StyleInfo>): string | undefined {
+export function defaultParagraphStyleId(
+  styles: ReadonlyMap<string, StyleInfo>,
+): string | undefined {
   for (const info of styles.values())
     if (info.type === 'paragraph' && info.isDefault) return info.styleId
   return undefined
 }
-
-/** the direction a paragraph of the file takes from its list level or style */
-export const rtlByStyle =
-  ({
-    styles,
-    numbering,
-    docDefaults,
-  }: Pick<ParsedDocFull, 'styles' | 'numbering' | 'docDefaults'>) =>
-  (styleId?: string, list?: GeneratedBlock['list']): boolean =>
-    (list && numbering.get(list.numId)?.levels[list.ilvl]?.bidi) ??
-    styles.get(styleId ?? defaultParagraphStyleId(styles) ?? '')?.display?.bidi ??
-    docDefaults?.bidi ??
-    false
 
 /**
  * Word's built-in Header / Footer styles a saved header or footer paragraph

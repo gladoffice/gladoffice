@@ -28,7 +28,6 @@ import {
   type ImageWrap,
   type NewChart,
   type NewImage,
-  type rtlByStyle,
   type EditorSaveBlock as SaveBlock,
   type SdtShell,
   type TableModel,
@@ -71,6 +70,7 @@ import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
 import { keepCommentEnds } from './comment-ends'
 import { cellWriter } from './cell-writer'
+import { asDirected, asStyled, type RtlByStyle } from './table-direction'
 import { groupTags, movedGroups, shellRoundHalves, type Halves } from './sdt-group'
 
 export { normalizeZoteroFieldParts }
@@ -150,20 +150,6 @@ export function pmDocToSavePlan(
   let step = steps.next()
   while (!step.done) step = steps.next()
   return step.value
-}
-
-type RtlByStyle = ReturnType<typeof rtlByStyle>
-
-/** `model` with the right-to-left direction its paragraphs' styles give, which no editor node holds */
-function asDirected(model: TableModel, { table }: Block): TableModel {
-  model.rows.forEach((row, r) =>
-    row.forEach((cell, c) =>
-      cell.richParas?.forEach((paragraph, p) => {
-        if (table?.rows[r]?.[c]?.richParas?.[p]?.bidiInherited) paragraph.bidiInherited = true
-      }),
-    ),
-  )
-  return model
 }
 
 /** the block as it was opened, by the way an edited one takes: the save compares the two */
@@ -389,10 +375,7 @@ function* planSave(
         idx !== null && idx !== undefined && !usedIndexes.has(idx)
           ? originalByIndex.get(idx)
           : undefined
-      const model = pmTableToModel(node)
-      for (const { richParas = [] } of model.rows.flat())
-        for (const paragraph of richParas)
-          if (isRtl?.(paragraph.styleId, paragraph.list)) paragraph.bidiInherited = true
+      const model = asStyled(pmTableToModel(node), isRtl)
       standInPictures(model)
       if (original?.type === 'table') {
         usedIndexes.add(idx!)

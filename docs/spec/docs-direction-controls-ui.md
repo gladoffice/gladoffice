@@ -67,7 +67,7 @@ Acceptance (`packages/docs-core/tests/run-sides.test.ts`, `packages/docx-engine/
 - `right-to-left text gets its direction in the Word document, each run by its script`
   (`packages/markdown-docx/tests/markdown-docx.test.ts`)
 - `right-to-left text typed in a caption or a line of a table of contents is marked`
-  (`packages/docx-engine/tests/protected-text-edit.test.ts`)
+  (`packages/docx-engine/tests/glad/field-text-sides.test.ts`)
 
 A table inserted from the ribbon in a right-to-left paragraph is a right-to-left table
 (`w:bidiVisual`), drawn and saved: `a table inserted in a right-to-left paragraph has its first
