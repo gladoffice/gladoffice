@@ -919,7 +919,9 @@ the hosted fonts`, `a score PDF draws Korean, Hindi and Thai lyrics without the 
   them; before 2026-12-24 pdf-lib laid them out by advances alone, so marks stood beside
   their letters. A syllable whose glyphs are drawn out of reading order spreads its
   characters over them in reading order, one each and the rest on the last, so no glyph with
-  a width is left without text (readers would show a space). Acceptance: `shaped Hindi and
+  a width is left without text (readers would show a space). A word in a stand-in face
+  stands on the baseline of the text's own font, in every editor's PDF and the e-book's
+  (`FaceSource.fallback`, docs-pdf-export.md, Faces). Acceptance: `shaped Hindi and
 Thai glyphs carry their word in reading order`, `Hindi and Thai words extract as their text,
 their glyphs where the font puts them`.
   Browser line breaks, alignment and fallback-face geometry remain authoritative.

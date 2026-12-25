@@ -15,6 +15,7 @@ import carlito from '@gladoffice/ui/fonts/Carlito-Regular.ttf?url'
 import carlitoBold from '@gladoffice/ui/fonts/Carlito-Bold.ttf?url'
 import carlitoItalic from '@gladoffice/ui/fonts/Carlito-Italic.ttf?url'
 import carlitoBoldItalic from '@gladoffice/ui/fonts/Carlito-BoldItalic.ttf?url'
+import type { FaceSource } from '@gladoffice/pdf-text'
 import type { Book } from '../book'
 
 type Fonts = typeof import('@gladoffice/fonts')
@@ -30,7 +31,7 @@ async function fallbackFaces(
   carlitoFace: { has(codePoint: number): boolean } | null,
   fonts: Fonts,
   memory: Map<string, Uint8Array>,
-): Promise<{ url: string; bold: boolean; italic: boolean }[]> {
+): Promise<FaceSource[]> {
   const missing = [...new Set(text)]
     .filter((char) => !/\s|\p{Cf}/u.test(char) && !carlitoFace?.has(char.codePointAt(0)!))
     .join('')
@@ -46,7 +47,7 @@ async function fallbackFaces(
     for (const face of result.faces) {
       const url = `gladoffice-ebook-font:${memory.size}`
       memory.set(url, face.bytes)
-      faces.push({ url, bold: false, italic: false })
+      faces.push({ url, bold: false, italic: false, fallback: true })
     }
   }
   return faces
