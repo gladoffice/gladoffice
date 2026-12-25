@@ -808,6 +808,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     )
     let recovered = 0
+    /** opened from the stored copy, as the file could not be read */
+    const copies: string[] = []
     const missing: string[] = []
     // it stays in storage, and the others come back without it (shell.md, Recovery copies)
     const unreadable = (id: string, error: unknown) =>
@@ -853,6 +855,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       if (older)
         notify(() => t('changedOnDiskOpen', { name: file.name }), false, [], { stay: true })
       else if (dirty) recovered += 1
+      else if (platform.files.isUnreadCopy?.(file)) copies.push(file.name)
     }
     for (const { blank, template, templateLang, ...tab } of session.empty ?? [])
       if (editorKinds.includes(tab.kind))
@@ -883,7 +886,11 @@ export async function restoreSession(startupRoute: string): Promise<void> {
         findTab(startupRoute) || startupRoute === 'home' ? startupRoute : session.active,
         false,
       )
-    if (recovered) notify(() => withCopiesLimit(t('restored', { n: recovered })))
+    const parts: (() => string)[] = []
+    if (recovered) parts.push(() => withCopiesLimit(t('restored', { n: recovered })))
+    if (copies.length) parts.push(() => t('openedStoredCopy', { names: copies.join(', ') }))
+    if (parts.length)
+      notify(() => parts.map((part) => part()).join(' '), false, [], { stay: !!copies.length })
     if (missing.length)
       notify(() => t('tabsNotReopened', { names: missing.join(', ') }), false, [], { stay: true })
   } catch (error) {

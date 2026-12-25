@@ -336,6 +336,8 @@ export default {
   restoreTabsFailed: 'تعذّرت استعادة علامات التبويب المفتوحة: {error}',
   tabsNotReopened:
     'لم تتم إعادة فتح: {names}. يمكنك الفتح من «الملفات الأخيرة»؛ وقد يطلب المتصفح الإذن.',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady: 'يتوفر إصدار جديد من GladOffice. أعد التحميل لاستخدام الإصدار الجديد.',
   newVersionReload: 'يتوفر إصدار جديد من GladOffice. أعد التحميل للمتابعة.',
   reload: 'إعادة التحميل',

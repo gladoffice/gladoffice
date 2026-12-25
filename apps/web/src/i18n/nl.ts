@@ -345,6 +345,8 @@ export default {
   restoreTabsFailed: 'Geopende tabbladen konden niet worden hersteld: {error}',
   tabsNotReopened:
     'Niet opnieuw geopend: {names}. Open via “Recente bestanden”; de browser kan om toestemming vragen.',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady:
     'Er is een nieuwe versie van GladOffice beschikbaar. Laad opnieuw om de nieuwe versie te gebruiken.',
   newVersionReload:

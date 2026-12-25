@@ -343,6 +343,8 @@ export default {
   restoreTabsFailed: '開いていたタブを復元できませんでした: {error}',
   tabsNotReopened:
     '再び開けませんでした: {names}。「最近のファイル」から開いてください。ブラウザーがアクセス許可を求める場合があります。',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady:
     'GladOfficeの新しいバージョンが利用できます。新しいバージョンを使うには再読み込みしてください。',
   newVersionReload:

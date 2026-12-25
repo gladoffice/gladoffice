@@ -342,6 +342,8 @@ export default {
   restoreTabsFailed: 'Nie udało się przywrócić otwartych kart: {error}',
   tabsNotReopened:
     'Nie otwarto ponownie: {names}. Otwórz z sekcji „Ostatnie pliki”; przeglądarka może poprosić o uprawnienia.',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby z niej korzystać.',
   newVersionReload: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby kontynuować.',
   reload: 'Wczytaj ponownie',
