@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 3045          |
+| xlsx-gateway | `6f20ab6380`    | 2884          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
@@ -255,8 +255,13 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   bounds, copy check, find and replace). An op upstream adds comes in with
   its update; the list in the test fails until its place is chosen.
   Tests: `tests/workbook-dsl-ours.test.ts`, apps/sheets/tests, packages/cli/tests/xlsx-dsl.test.ts.
-- `src/domain/in-memory-workbook.ts`, `src/domain/workbook.types.ts`, `src/shared/edit-schemas.ts`: the
-  same ops' plans, fields and messages. Tests: as above.
+- `src/domain/in-memory-workbook.ts`: ours plan the ops upstream does not know, a transposed copy and
+  a copy of values, compare tab names as Excel does and rename in formulas
+  (`src/glad/in-memory-operations.ts`); in upstream's text stay the ids a deleted tab leaves taken, the
+  refusal of a new chart series and the column widths under a new chart. Test:
+  `tests/in-memory-workbook-ours.test.ts`.
+- `src/domain/workbook.types.ts`, `src/shared/edit-schemas.ts`: the same ops' fields and messages.
+  Tests: as above.
 - `src/domain/sort-range.ts`: more than one sort key; texts in the Region's order
   (`src/glad/text-order.ts`), and the comparator is exported for the grid's own Sort. Test:
   `tests/sort-range.test.ts`. The package list of `src/gateway/xlsx-gateway.ts` (`inventoryXlsx`) has a

@@ -20,7 +20,13 @@ import {
   type LayoutOperation,
   type StructuralOperation,
 } from '../glad/workbook-dsl'
-import { dedupeRows } from '../glad/dedupe'
+import {
+  nameTaken,
+  needsFile,
+  planOurs,
+  renameInFormulas,
+  type WorkbookOptions,
+} from '../glad/in-memory-operations'
 import {
   fillDisplayColor,
   normalizeStyleColor,
@@ -91,16 +97,9 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
   /** every sheet id this workbook has held: a deleted tab's id is never given to a new one */
   private readonly usedSheetIds: Set<string>
 
-  /**
-   * `renameInFormula`: a rename rewrites every formula that names the sheet with it, as
-   * Excel and the grid do, so a formula follows the renames made after it was entered
-   * and keeps the names it was given for any made before (the CLI's batch replay).
-   */
   constructor(
     snapshot: WorkbookSnapshot,
-    private readonly options: {
-      readonly renameInFormula?: (formula: string, before: string, after: string) => string
-    } = {},
+    private readonly options: WorkbookOptions = {},
   ) {
     this.snapshot = structuredClone(snapshot)
     this.usedSheetIds = new Set(snapshot.sheets.map((sheet) => sheet.id))
@@ -138,6 +137,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
     }
 
     for (const operation of expandToPrimitiveOps(batch.operations, readCell)) {
+      if (planOurs(working, operation, cellChanges, warnings)) continue
       if (operation.op === 'fill_range') {
         // Demo workbooks clone every cell per revision, so fills stay at the
         // per-cell preview scale; imported files get the range-level executor
@@ -190,6 +190,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
         const source = parseRange(operation.source)
         const sourceSheet = findSheet(working, operation.sourceSheetId ?? operation.sheetId)
         const targetBefore = findSheet(working, operation.sheetId)
+        const rowDelta = target.startRow - source.startRow
         const columnDelta = target.startColumn - source.startColumn
         // Filtered copies extract matching rows, compacted at the target, as
         // static values (the snapshot only knows written values, not what
@@ -202,58 +203,19 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
             `copy_range filter matched no source rows — none of the ${operation.filterColumn} cells equal ${(operation.filterValues ?? []).join(', ')} (matching is trimmed and case-insensitive).`,
           )
         }
-        // Paste Special: the snapshot holds neither formula results nor the
-        // file's cell formats, so those two modes need the live editor.
-        if (operation.paste === 'formats') {
-          throw new WorkbookConflictError(
-            "copy_range paste 'formats' needs a workbook opened in the editor (cell formats are not available here).",
-          )
-        }
-        const copyCell = (row: number, column: number, targetRow: number, targetColumn: number) => {
-          const cell = sourceSheet.cells[formatAddress(row, column)] ?? { value: null }
-          if (
-            cell.formula &&
-            operation.paste === 'values' &&
-            operation.filterColumn === undefined
-          ) {
-            throw new WorkbookConflictError(
-              `copy_range paste 'values' cannot read the result of the formula in ${formatAddress(row, column)} here — copy with paste 'formulas', then convert_to_values on the target in a later batch.`,
-            )
-          }
-          const after: CellState =
-            operation.filterColumn !== undefined
-              ? { value: cell.value }
-              : cell.formula
-                ? {
-                    value: null,
-                    formula: offsetFormulaRefs(
-                      cell.formula,
-                      targetRow - row,
-                      targetColumn - column,
-                    ),
-                  }
-                : { value: cell.value }
-          const address = formatAddress(targetRow, targetColumn)
-          const before = targetBefore.cells[address] ?? { value: null }
-          cellChanges.push({ sheetId: targetBefore.id, address, before, after })
-          replaceCell(working, targetBefore.id, address, after)
-        }
-        if (operation.transpose) {
-          for (let row = source.startRow; row <= source.endRow; row += 1) {
-            for (let column = source.startColumn; column <= source.endColumn; column += 1) {
-              copyCell(
-                row,
-                column,
-                target.startRow + (column - source.startColumn),
-                target.startColumn + (row - source.startRow),
-              )
-            }
-          }
-          continue
-        }
         for (const [targetOffset, row] of sourceRows.entries()) {
           for (let column = source.startColumn; column <= source.endColumn; column += 1) {
-            copyCell(row, column, target.startRow + targetOffset, column + columnDelta)
+            const cell = sourceSheet.cells[formatAddress(row, column)] ?? { value: null }
+            const after: CellState =
+              operation.filterColumn !== undefined
+                ? { value: cell.value }
+                : cell.formula
+                  ? { value: null, formula: offsetFormulaRefs(cell.formula, rowDelta, columnDelta) }
+                  : { value: cell.value }
+            const address = formatAddress(target.startRow + targetOffset, column + columnDelta)
+            const before = targetBefore.cells[address] ?? { value: null }
+            cellChanges.push({ sheetId: targetBefore.id, address, before, after })
+            replaceCell(working, targetBefore.id, address, after)
           }
         }
         continue
@@ -295,50 +257,6 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
         }
         continue
       }
-      if (operation.op === 'text_to_columns' || operation.op === 'goal_seek') {
-        throw new WorkbookConflictError(
-          `${operation.op} needs an imported xlsx file — the demo workbook does not support it.`,
-        )
-      }
-      if (operation.op === 'remove_duplicates') {
-        // The editor's Remove Duplicates over the snapshot: kept rows move up
-        // as values (a formula in a moved row lands as its stored result) and
-        // the rows left over are cleared.
-        const bounds = parseRange(operation.range)
-        const sheet = findSheet(working, operation.sheetId)
-        const read = (row: number, column: number): CellState =>
-          sheet.cells[formatAddress(row, column)] ?? { value: null }
-        const rows: CellState[][] = []
-        for (let row = bounds.startRow; row <= bounds.endRow; row += 1) {
-          const cells: CellState[] = []
-          for (let column = bounds.startColumn; column <= bounds.endColumn; column += 1)
-            cells.push(read(row, column))
-          rows.push(cells)
-        }
-        const { kept, removed } = dedupeRows(
-          rows.map((cells) => cells.map((cell) => cell.value)),
-          operation.hasHeader ?? false,
-          operation.columns?.map((label) => columnIndex(label) - bounds.startColumn),
-        )
-        if (removed === 0) warnings.push(`remove_duplicates ${operation.range}: no duplicate rows`)
-        rows.forEach((cells, offset) => {
-          const source = kept[offset]
-          if (source === offset) return
-          cells.forEach((before, columnOffset) => {
-            const after: CellState = {
-              value: source === undefined ? null : (rows[source]?.[columnOffset]?.value ?? null),
-            }
-            if (before.formula === undefined && before.value === after.value) return
-            const address = formatAddress(
-              bounds.startRow + offset,
-              bounds.startColumn + columnOffset,
-            )
-            cellChanges.push({ sheetId: sheet.id, address, before, after })
-            replaceCell(working, sheet.id, address, after)
-          })
-        })
-        continue
-      }
       if (isLayoutOp(operation)) {
         applyLayoutOp(working, operation)
         structuralChanges.push({ op: operation, label: layoutOpLabel(operation) })
@@ -367,13 +285,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
       }
       if (operation.op === 'rename_sheet') {
         const sheet = findSheet(working, operation.sheetId)
-        if (
-          working.sheets.some(
-            (candidate) =>
-              candidate.id !== sheet.id &&
-              candidate.name.toLowerCase() === operation.name.toLowerCase(),
-          )
-        ) {
+        if (nameTaken(working, operation.name, sheet.id)) {
           throw new WorkbookConflictError(`A sheet named "${operation.name}" already exists.`)
         }
         sheetRenames.push({ sheetId: sheet.id, before: sheet.name, after: operation.name })
@@ -432,9 +344,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
     for (const rename of plan.sheetRenames) {
       const sheet = findSheet(next, rename.sheetId)
       replaceSheet(next, { ...sheet, name: rename.after })
-      const rewrite = this.options.renameInFormula
-      if (rewrite)
-        renameSheetInFormulas(next, (formula) => rewrite(formula, rename.before, rename.after))
+      renameInFormulas(next, this.options, rename.before, rename.after)
     }
     for (const change of plan.structuralChanges) {
       if (isLayoutOp(change.op)) applyLayoutOp(next, change.op)
@@ -551,28 +461,18 @@ function applyStructuralOp(
   op: StructuralOperation,
   usedIds: Set<string>,
 ): string[] {
-  if (
-    op.op === 'duplicate_sheet' ||
-    op.op === 'set_sheet_hidden' ||
-    op.op === 'move_sheet' ||
-    op.op === 'insert_cells' ||
-    op.op === 'delete_cells' ||
-    op.op === 'subtotal'
-  ) {
+  if (needsFile(op)) {
     throw new WorkbookConflictError(
       `${op.op} needs an imported xlsx file — the demo workbook does not support it.`,
     )
   }
   if (op.op === 'add_sheet') {
-    if (
-      snapshot.sheets.some((candidate) => candidate.name.toLowerCase() === op.name.toLowerCase())
-    ) {
+    if (nameTaken(snapshot, op.name)) {
       throw new WorkbookConflictError(`A sheet named "${op.name}" already exists.`)
     }
     const sheets = snapshot.sheets as WorksheetState[]
     let serial = sheets.length + 1
-    while (usedIds.has(`sheet-${serial}`) || sheets.some((sheet) => sheet.id === `sheet-${serial}`))
-      serial += 1
+    while (usedIds.has(`sheet-${serial}`)) serial += 1
     usedIds.add(`sheet-${serial}`)
     sheets.push({
       id: `sheet-${serial}`,
@@ -957,7 +857,7 @@ function gridFromRange(sheet: WorksheetState, range: string): ChartGridValue[][]
   return grid
 }
 
-function findSheet(snapshot: WorkbookSnapshot, sheetId: string): WorksheetState {
+export function findSheet(snapshot: WorkbookSnapshot, sheetId: string): WorksheetState {
   const sheet = snapshot.sheets.find((candidate) => candidate.id === sheetId)
   if (!sheet) {
     throw new WorkbookConflictError(`Unknown sheet: ${sheetId}`)
@@ -965,54 +865,13 @@ function findSheet(snapshot: WorkbookSnapshot, sheetId: string): WorksheetState 
   return sheet
 }
 
-function replaceSheet(snapshot: WorkbookSnapshot, replacement: WorksheetState): void {
+export function replaceSheet(snapshot: WorkbookSnapshot, replacement: WorksheetState): void {
   const sheets = snapshot.sheets as WorksheetState[]
   const index = sheets.findIndex((sheet) => sheet.id === replacement.id)
   sheets[index] = replacement
 }
 
-/** every formula in the workbook passed through `rewrite` */
-/// Cell formulas and chart series references (a chart made earlier in the batch reads
-/// the renamed tab, not a new tab that takes the old name).
-function renameSheetInFormulas(
-  snapshot: WorkbookSnapshot,
-  rewrite: (formula: string) => string,
-): void {
-  const ref = (value: string | undefined) => (value === undefined ? undefined : rewrite(value))
-  for (const sheet of snapshot.sheets) {
-    let cells: Record<string, CellState> | undefined
-    for (const [address, cell] of Object.entries(sheet.cells)) {
-      if (cell.formula === undefined) continue
-      const formula = rewrite(cell.formula)
-      if (formula === cell.formula) continue
-      cells ??= { ...sheet.cells }
-      cells[address] = { ...cell, formula }
-    }
-    const visuals = sheet.visuals?.map((visual) => ({
-      ...visual,
-      chart: {
-        ...visual.chart,
-        series: visual.chart.series.map((series) => ({
-          ...series,
-          ...(series.nameRef === undefined ? {} : { nameRef: ref(series.nameRef) }),
-          ...(series.valuesRef === undefined ? {} : { valuesRef: ref(series.valuesRef) }),
-          ...(series.categoriesRef === undefined
-            ? {}
-            : { categoriesRef: ref(series.categoriesRef) }),
-        })),
-      },
-    }))
-    if (cells || visuals) {
-      replaceSheet(snapshot, {
-        ...sheet,
-        ...(cells ? { cells } : {}),
-        ...(visuals ? { visuals } : {}),
-      })
-    }
-  }
-}
-
-function replaceCell(
+export function replaceCell(
   snapshot: WorkbookSnapshot,
   sheetId: string,
   address: string,
