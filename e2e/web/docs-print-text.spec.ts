@@ -470,6 +470,39 @@ const chinese = (count: number) =>
     .map((text) => p(text.repeat(6), '<w:jc w:val="both"/>'))
     .join('')
     .repeat(count / 2)
+/** whole on a sheet or over a page end: each line of 58 characters is full before its stop, which hangs */
+const hanging = (text: string) =>
+  p(`${text.repeat(9).slice(0, 58)}。`.repeat(9), '<w:jc w:val="both"/>').repeat(5)
+/** How many stops hang at a line's end on the sheets: their boxes have no length. */
+const hungStops = (body: Element) =>
+  Array.from(body.querySelectorAll('.pagination-preview .doc-vert-block span')).filter(
+    (el) => el.textContent === '。' && el.getBoundingClientRect().height < 0.5,
+  ).length
+/** How many of them a sheet shows on its footnotes: the ink stands behind the line's end. */
+const stopsOnNotes = (body: Element) =>
+  Array.from(body.querySelectorAll('.pagination-preview .pv-page')).flatMap((sheet) => {
+    const notes = sheet.querySelector('.pv-footnotes')?.getBoundingClientRect()
+    if (!notes) return []
+    return Array.from(sheet.querySelectorAll('.doc-vert-block span')).filter((el) => {
+      const stop = el.getBoundingClientRect()
+      const block = el.closest('.doc-vert-block')!
+      const style = getComputedStyle(block)
+      if (el.textContent !== '。' || stop.height >= 0.5 || style.visibility !== 'visible')
+        return false
+      // the lines of the page before or after are clipped
+      const clip = /^inset\((.+)\)$/.exec(style.clipPath)?.[1].split(' ').map(parseFloat)
+      const room = block.getBoundingClientRect()
+      const [right, left] = clip ? [clip[1], clip[3] ?? clip[1]] : [0, 0]
+      const middle = (stop.left + stop.right) / 2
+      if (middle < room.left + left || middle > room.right - right) return false
+      const em = parseFloat(getComputedStyle(el).fontSize)
+      return (
+        Math.min(stop.right, notes.right) - Math.max(stop.left, notes.left) > 1 &&
+        stop.bottom + em > notes.top &&
+        stop.top - em < notes.bottom
+      )
+    })
+  }).length
 /** The vertical stops and brackets on the sheets that lie on the next character of their line. */
 function crowdedCharacters(body: Element): string[] {
   const crowded: string[] = []
@@ -503,6 +536,8 @@ interface Vertical {
   direction?: string
   landscape?: boolean
   pictures?: number
+  /** stops hang at the ends of its lines */
+  hangs?: true
   /** type into a line that the canvas shows on the paragraph's second page */
   typed?: true
   /** the canvas may show it on other pages than the sheets (docs-vertical-text.md, Known gaps) */
@@ -520,6 +555,11 @@ const noted = (tag: string, count: number, first = 1) =>
   Array.from({ length: count }, (_, i) =>
     upright(`${tag}${i}`, 1).replace('</w:p>', `${mark(first + i)}</w:p>`),
   ).join('')
+/** a short paragraph with footnote mark 1, 2, 3… after each: no stop hangs in a paragraph with a mark */
+const marked = (body: string) => {
+  let id = 0
+  return body.replaceAll('</w:p>', () => `</w:p>${p('注', '', mark(++id))}`)
+}
 const twoColumns = '<w:cols w:num="2" w:space="720"/>'
 const VERTICAL: Record<string, Vertical> = {
   'paragraphs that run over page ends': { body: upright('Upright', 14) },
@@ -528,6 +568,15 @@ const VERTICAL: Record<string, Vertical> = {
     landscape: true,
   },
   'Chinese without spaces, justified, with stops and years': { body: chinese(12) },
+  'Chinese with stops that hang at the ends of lines': {
+    body: hanging('古人写字从上到下从右到左今天还有人这样排版'),
+    hangs: true,
+  },
+  'Japanese with stops that hang at the ends of lines from the left': {
+    body: hanging('むかしの人は上から下へ字をならべて本をつくりました'),
+    direction: 'btLr',
+    hangs: true,
+  },
   'a paragraph longer than two pages': {
     body: upright('Upright', 1, 40) + upright('After', 3),
     typed: true,
@@ -590,6 +639,17 @@ const VERTICAL: Record<string, Vertical> = {
     body: upright('Before', 2) + noted('Noted', 1),
     notes: [NOTE.repeat(180)],
     last: true,
+  },
+  'stops that hang at the ends of lines, and footnotes': {
+    body: marked(hanging('古人写字从上到下从右到左今天还有人这样排版')),
+    notes: Array(5).fill(NOTE.repeat(3)),
+    hangs: true,
+  },
+  'stops that hang at the ends of lines from the left, and footnotes': {
+    body: marked(hanging('むかしの人は上から下へ字をならべて本をつくりました')),
+    notes: Array(5).fill(NOTE.repeat(3)),
+    direction: 'btLr',
+    hangs: true,
   },
   'two columns, after one without a page break': {
     body:
@@ -851,6 +911,8 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
         return { missing, cut, doubled }
       })
       .toEqual({ missing: [], cut: [], doubled: [] })
+    if (kind.hangs) expect(await docs.locator('body').evaluate(hungStops)).toBeGreaterThan(20)
+    expect(await docs.locator('body').evaluate(stopsOnNotes)).toBe(0)
     expect(await docs.locator('body').evaluate(misdrawnVerticalLines)).toEqual([])
     expect(await docs.locator('body').evaluate(crowdedCharacters)).toEqual([])
     if (kind.notes) {

@@ -39,7 +39,8 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   once, as without it. The same holds for a paragraph in a column (docs-columns.md).
 
 - A stop that hangs at a line's end, and the squeezed punctuation of a full line, are measured along
-  the vertical line, and again once a block first stands upright.
+  the vertical line, and again once a block first stands upright. A sheet shows vertical text to the
+  paper's edge at the lines' end, so that a stop of any size that hangs there is printed.
 - Vertical text has no automatic gap between Latin and East Asian characters (`text-autospace`):
   Chromium paints the character after an upright number beside its place. Horizontal boxes in it
   keep the gap.
@@ -114,13 +115,15 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 last page`.
 
 E2E (`e2e/web/docs-print-text.spec.ts`): `Docs prints every word once in a document with vertical
-text`: paragraphs that run over page ends, landscape pages, Chinese without spaces, a paragraph longer than two pages,
+text`: paragraphs that run over page ends, landscape pages, Chinese without spaces, Chinese and Japanese with
+stops that hang at the ends of lines (counted by their ink, as their boxes have no length), a paragraph longer than two pages,
 lines from the left, a picture and a text box over the text, a table, paragraphs with space above them
 after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box,
 footnotes (also on landscape pages, beside lines from the left, on the document's last page, half a page long,
 longer than two pages with and without text after them), and two columns after one without a page break.
 With footnotes, their words stand on the sheets once and in order, and the canvas has each page's notes
-at the same place.
+at the same place. A stop that hangs stands behind its own line's end, so it never lies on the notes
+beside the text or on their separator (stops that hang, and footnotes; from the right and from the left).
 Each of them also looks at every vertical line on every sheet: within the page's margins, from its
 first letter on, about as thick as its font is high, and over no other line, and that no stop
 or bracket lies on the next character. Words that are all

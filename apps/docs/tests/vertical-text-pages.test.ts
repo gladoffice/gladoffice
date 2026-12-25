@@ -128,9 +128,9 @@ describe('vertical-text pages', () => {
     )
     // the box is 200 wide, and its last half belongs to the next page
     expect(ruleOf(css, 0, 1)).toContain(`--pv-vdx:${(FILL - 700).toFixed(2)}px`)
-    expect(ruleOf(css, 0, 1)).toContain('clip-path:inset(0 0.00px 0 100.00px)')
+    expect(ruleOf(css, 0, 1)).toContain('clip-path:inset(-1in 0.00px -1in 100.00px)')
     expect(ruleOf(css, 1, 1)).toContain(`--pv-vdx:${(FILL - 100).toFixed(2)}px`)
-    expect(ruleOf(css, 1, 1)).toContain('clip-path:inset(0 100.00px 0 0.00px)')
+    expect(ruleOf(css, 1, 1)).toContain('clip-path:inset(-1in 100.00px -1in 0.00px)')
   })
 
   it('a vertical paragraph is measured as it is drawn: its width is its room, its line edges are the cuts', () => {
@@ -243,7 +243,9 @@ describe('vertical-text pages', () => {
     const floats = [{ el: box, top: 0, height: 60, anchorTop: 0, pinned: false, pageRelV: false }]
     expect(verticalTextSpecs(blocks, slices, [vertical], [geom], floats)[0].vertical).toBeDefined()
     const css = verticalPageCss(blocks, slices, [vertical], [geom], floats)
-    expect(ruleOf(css, 0, 0)).toContain('.doc-textbox-stray{clip-path:inset(0 0.00px 0 100.00px);}')
+    expect(ruleOf(css, 0, 0)).toContain(
+      '.doc-textbox-stray{clip-path:inset(-1in 0.00px -1in 100.00px);}',
+    )
     expect(ruleOf(css, 0, 0)).not.toContain('hidden')
     expect(ruleOf(css, 1, 0)).toContain('> .doc-textbox{visibility:hidden;}')
   })

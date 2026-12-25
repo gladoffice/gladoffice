@@ -378,7 +378,10 @@
           ? { pageH: fill, mTop: 0, mBottom: 0, headerH: 0, vOffset: 0 }
           : { pageH, mTop, mBottom, headerH: slice.repeatHeader?.height ?? 0, vOffset },
       )}
-      {@const openTop = i === 0 ? mTop : Math.min(slice.liftTop ?? 0, mTop)}
+      <!-- a stop may hang at the end of a vertical line: the window opens to the paper's edge there -->
+      {@const lineEnd = sectionVertical(s)}
+      {@const openTop = i === 0 || lineEnd === 'btLr' ? mTop : Math.min(slice.liftTop ?? 0, mTop)}
+      {@const openBottom = lineEnd && lineEnd !== 'btLr' ? mBottom : 0}
       {@const seam = seamWindow(slice, slices[i + 1])}
       {@const seamLift = Math.max(seam.lift, 0)}
       {@const bodyLift = slice.repeatHeader ? 0 : seam.lift}
@@ -635,7 +638,9 @@
                     full: (i === slices.length - 1 && vOffset <= 0.5) || !!sectionVertical(s),
                     hasNotes: notes.length > 0,
                     seamExtend: seam.extend,
-                  }),
+                  }) +
+                  openBottom,
+                ...(openBottom ? { marginBottom: -openBottom } : {}),
                 ...(vOffset > 0.5 || openTop > 0 || bodyLift
                   ? { marginTop: (vOffset > 0.5 ? vOffset : 0) - openTop - bodyLift }
                   : {}),
