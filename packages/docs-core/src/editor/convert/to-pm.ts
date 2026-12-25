@@ -12,6 +12,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { borderDrawnPx, collapsedEdgePx } from '../border-metrics'
 import type { PmNode, PmDocOptions, RunDefaults } from '../convert'
+import { ownOutlineLevel } from '../headings'
 import {
   formatAttrs,
   type TableWidthBudget,
@@ -80,6 +81,7 @@ export function blockToPmNode(
           kind: block.list?.kind ?? 'bullet',
           numId: block.list?.numId ?? null,
           ilvl: block.list?.ilvl ?? 0,
+          ...ownOutlineLevel(block.rawPPr),
           bookmarks: block.bookmarks ?? null,
           hiddenBookmarks: block.hiddenBookmarks ?? null,
           commentStarts: block.commentStarts ?? null,

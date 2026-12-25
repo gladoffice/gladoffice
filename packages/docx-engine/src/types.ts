@@ -2825,7 +2825,8 @@ export type FinalBlock =
 export interface GeneratedBlock {
   type: 'paragraph' | 'heading' | 'listItem'
   level?: number
-  /** heading by direct w:outlineLvl only: write the level, never a Heading style */
+  /** heading by direct w:outlineLvl only: write the level, never a Heading style; on a list item
+   *  its own w:outlineLvl, level 10 for body text */
   outlineOnly?: boolean
   styleId?: string
   list?: { kind: 'bullet' | 'ordered'; numId: string; ilvl: number }

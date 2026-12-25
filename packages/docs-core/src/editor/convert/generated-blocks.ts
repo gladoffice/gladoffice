@@ -279,6 +279,9 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
           numId,
           ilvl: Number(node.attrs?.ilvl) || 0,
         },
+        ...(typeof node.attrs?.outlineLevel === 'number'
+          ? { outlineOnly: true, level: node.attrs.outlineLevel || 10 }
+          : {}),
         format,
         bookmarks,
         hiddenBookmarks,

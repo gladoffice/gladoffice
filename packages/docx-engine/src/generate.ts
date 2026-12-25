@@ -2735,6 +2735,8 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
     } else styleId = block.styleId ?? ctx.headingStyleIds.get(level)
   } else if (block.type === 'listItem') {
     styleId = block.styleId ?? ctx.listParagraphStyleId
+    if (block.outlineOnly)
+      children.push({ name: 'w:outlineLvl', xml: `<w:outlineLvl w:val="${block.level! - 1}"/>` })
   } else {
     styleId = block.styleId
   }
