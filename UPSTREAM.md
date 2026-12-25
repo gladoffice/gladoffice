@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 122           |
-| pptx-engine  | `6f20ab6380`    | 202           |
+| pptx-engine  | `6f20ab6380`    | 207           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
 | xlsx-gateway | `6f20ab6380`    | 6431          |
@@ -175,6 +175,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `packages/pptx-render/tests/glad/chart.test.ts`.
 - `src/insert.ts`: a picture already in the deck keeps its part's extension. Test:
   `tests/glad/picture-ext.test.ts`.
+- `src/page-master.ts`: the notes and handout themes, copies of the deck's, have its pictures. Test:
+  `tests/glad/theme-copy.test.ts`.
 - `src/font-replace.ts`: the font list a save writes has a fixed order (`check:locale-calls`).
 - `src/xml-utils.ts`: a line break in an attribute. Test: `packages/pptx-artboard/tests/save.test.ts`.
   A renamed prefix is renamed in `mc:Ignorable` too (`src/glad/prefix-lists.ts`). Test:
