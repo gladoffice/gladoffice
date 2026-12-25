@@ -32,7 +32,12 @@ import {
   sheetPoints,
 } from '../src/web/pdf-export/sheets'
 import { documentRules, pageCss, pagePictures, selectorKeys } from '@gladoffice/pdf-text/page-svg'
-import { isStrutFace, pictureFace, pictureFaces } from '../src/web/pdf-export/picture-fonts'
+import {
+  isStrutFace,
+  pictureFace,
+  pictureFaces,
+  pictureFontCss,
+} from '../src/web/pdf-export/picture-fonts'
 import { ommlToMathML } from '@gladoffice/docx-engine'
 import { HIDDEN_TEXT } from '@gladoffice/pdf-text'
 import { serveOwnOrigin, weightClass } from '../../../packages/fonts/tests/helpers'
@@ -649,6 +654,41 @@ describe('Docs PDF equations', () => {
     expect(sources).toEqual([
       { src: 'url(data:font/ttf;base64,AAEAAA==) format("truetype")', range: 'U+4e2d,U+6587' },
     ])
+  })
+
+  // docs/spec/docs-pdf-export.md, Faces: a line takes its height from the first face with a space
+  it("a page picture's CJK subsets claim only the characters of the page's own rule", async () => {
+    class FontFaceRule {
+      style: unknown
+      constructor(css: Record<string, string>) {
+        this.style = Object.assign(Object.keys(css), {
+          getPropertyValue: (name: string) => css[name] ?? '',
+        })
+      }
+    }
+    vi.stubGlobal('CSSFontFaceRule', FontFaceRule)
+    vi.stubGlobal('CSSGroupingRule', class {})
+    const src = 'url("/fonts/notosanssc/0049f7154dcc3fa0.woff2") format("woff2")'
+    const rule = (range: Record<string, string>) =>
+      new FontFaceRule({ 'font-family': '"Noto Sans CJK GO"', src, ...range })
+    const sheet = document.createElement('div')
+    sheet.innerHTML = '<p style="font-family: Mangal, \'Noto Sans CJK GO\'">a 中</p>'
+    document.body.append(sheet)
+    const css = async (range: Record<string, string>) => {
+      vi.spyOn(document, 'styleSheets', 'get').mockReturnValue([
+        { cssRules: [rule(range)] },
+      ] as never)
+      const woff2 = new Uint8Array([0x77, 0x4f, 0x46, 0x32])
+      return pictureFontCss(
+        [sheet],
+        async () => ({ bytes: woff2, has: () => true, baseline: 0.8 }),
+        { subset: vi.fn() },
+        async (text) => [{ bytes: new Uint8Array([0, 1, 0, 0]), text }],
+      )
+    }
+    const cjkOnly = await css({ 'unicode-range': 'U+4E00-9FFF' })
+    expect(/unicode-range:([^;}]*)/.exec(cjkOnly)?.[1]).toBe('U+4e2d')
+    expect(await css({})).toMatch(/unicode-range:[^;}]*U\+20,/)
   })
 
   // text that stays in the picture (vertical text) keeps the face it was laid out in

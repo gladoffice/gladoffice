@@ -232,6 +232,12 @@ reports (`FaceSource.fallback`; `a word in a fallback face stands on the baselin
 font`). Text in a script without a face (Bengali, Tamil, emoji) stays in the picture, its
 whole text node with it.
 
+A picture's subset claims only the characters its page rule claims (`a page picture's CJK
+subsets claim only the characters of the page's own rule`). A line takes its height and
+baseline from the first face with a space: a CJK subset that claimed it made lines of
+Mangal or Leelawadee UI, and mixed lines, 2 px taller in the picture, and everything below
+slid down against the text (`26-mixed-scripts.docx`, table borders through the last rows).
+
 The page pictures replace the large bundled CJK faces with subsets of the same
 fallback (`picture-fonts.ts`), so the export cuts it once and shares it
 (`cjkFallback` in `export-fonts.ts`): the text's characters are cut first, a picture's
