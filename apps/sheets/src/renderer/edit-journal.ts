@@ -542,7 +542,27 @@ export function recordFilterChange(journal: EditJournal, sheetId: string, table 
   journal.filtersEdited.add(`${sheetId} ${table}`)
 }
 
-export function recordSheetInsert(journal: EditJournal, sheetId: string, name: string): void {
+/** A copied sheet has gone through what moved the cells of its source. */
+function copyMoves(journal: EditJournal, sheetId: string, source: string): void {
+  const copy = <T>(lists: Map<string, T[]>) => {
+    const list = lists.get(source)
+    if (list?.length) lists.set(sheetId, [...list])
+    else lists.delete(sheetId)
+  }
+  copy(journal.structuralOps)
+  copy(journal.arrivals)
+}
+
+export function recordSheetInsert(
+  journal: EditJournal,
+  sheetId: string,
+  name: string,
+  redone = false,
+): void {
+  // made again by a Redo, a copy's own list has operations from before the Undo, and those it
+  // shares have a new place among them; its source stands as when it was copied
+  const source = journal.sheets.added.get(sheetId)?.sourceSheetId
+  if (redone && source !== undefined) copyMoves(journal, sheetId, source)
   // A re-insert of a previously removed sheet (undo of the removal) just
   // clears the mark; its journal entries were kept and stay valid.
   if (journal.sheets.removed.delete(sheetId)) return
@@ -589,12 +609,7 @@ export function recordSheetDuplicate(
   }
   const fileLinks = journal.fileLinks.get(sourceSheetId)
   if (fileLinks) journal.fileLinks.set(sheetId, new Map(fileLinks))
-  const arrivals = journal.arrivals.get(sourceSheetId)
-  if (arrivals) journal.arrivals.set(sheetId, [...arrivals])
-  const sourceOps = journal.structuralOps.get(sourceSheetId)
-  if (sourceOps && sourceOps.length > 0) {
-    journal.structuralOps.set(sheetId, [...sourceOps])
-  }
+  copyMoves(journal, sheetId, sourceSheetId)
   // Freeze, zoom and print settings: the clone has the file's, the copy on
   // screen has the source's pending ones.
   const sourceSetup = journal.pageSetup.get(sourceSheetId)
