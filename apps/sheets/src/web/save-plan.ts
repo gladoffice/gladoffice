@@ -156,6 +156,7 @@ export async function planWorkbookChanges(
   const sheetProtections = request.sheetProtections.map((state) => ({
     sheetName: resolveSheetName(state.sheetId),
     protected: state.protected,
+    allow: state.allow,
   }))
   const protectedRangeStates = request.protectedRangeStates.map((state) => ({
     sheetName: resolveSheetName(state.sheetId),

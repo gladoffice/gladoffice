@@ -269,9 +269,21 @@ one step`).
   `{sheetId, range, groupBy, columns, function}` runs the Subtotal dialog's core (`insertSubtotals`, now with several value
   columns); it inserts rows, so it is structural and carries the full-load and pivot-sheet
   gates. Headless all three run (see Headless editor ops below).
-- **protectSheet** `{sheetId, protected}` takes no password and no list of what stays allowed
-  yet: both are refused, so that no sheet passes as locked with a password it does not have
-  (`refuses a sheet password instead of dropping it`).
+- **protectSheet** `{sheetId, protected, allow?}`. `allow` names what stays permitted on the
+  protected sheet, by the 15 permissions of Excel's Protect Sheet dialog
+  (`SHEET_PROTECTION_PERMISSIONS`). What it leaves out is as that dialog starts: cells can be
+  selected, the rest is locked. Without `allow` a sheet keeps the permissions it has, in the
+  file or from an earlier op. `allow` with `protected: false` is refused.
+  No op takes a password (agent-editors.md, Not offered; `refuses a sheet password instead of
+dropping it`). On a sheet the file protects with a password, an op neither removes the
+  protection nor changes its permissions, which would drop the password: the refusal names a
+  program that takes the password. Such a sheet's cells are not unlocked (`formatRange` with
+  `locked: false`) and its edit ranges not set by an op either, as Excel refuses both: `nothing opens
+cells of a sheet protected with a password, and other formats go through`.
+  Tests: `protectSheet writes what stays permitted, and a later op without allow keeps it`,
+  `protectSheet leaves a sheet with a password as it is` (CLI), `a sheet with a password keeps its
+protection and permissions`, `a save writes the permissions of protectSheet beside those the dialog
+starts with` (app).
 - **protectWorkbook** `{protected}` and **setAllowEditRanges** `{sheetId, ranges}` run the
   Review › Protection cores (`protection-actions.ts`) the ribbon and the Allow Edit Ranges
   dialog use: the structure lock and the sheet's range list are save payloads in the journal;

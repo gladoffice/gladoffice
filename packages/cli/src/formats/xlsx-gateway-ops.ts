@@ -42,6 +42,13 @@ import type {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import { placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import {
+  PASSWORD_REFUSAL,
+  protectSheetRefusal,
+  sheetProtectionWish,
+  sheetProtectionWrite,
+  type SheetProtectionWish,
+} from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
 import type {
@@ -134,6 +141,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       hiddenRows: [],
       rowOutline: new Map(),
       colOutline: new Map(),
+      passwordProtected: false,
       notes: [],
       pivots: [],
     }
@@ -160,7 +168,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const filters = new Map<string, FilterDraft>()
   const cf = new Map<string, { rules: CfWireRule[]; cleared: boolean; remove: RangeBounds[] }>()
   const dv = new Map<string, { rules: DvWireRule[]; remove: RangeBounds[] }>()
-  const protections = new Map<string, boolean>()
+  const protections = new Map<string, SheetProtectionWish>()
   let workbookProtection: { lockStructure: boolean } | null = null
   const hidden = new Map<string, SheetStructuralOps['ops'][number][]>()
   /** `r:` / `c:` + sheet name → outline levels as the batch's group ops have left them */
@@ -185,6 +193,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   for (const op of ops) {
     const i = op.__index
     switch (op.op) {
+      case 'formatRange':
+        if (op.format.locked === false && fileState(name(op.sheetId)).passwordProtected)
+          reject(i, op.op, PASSWORD_REFUSAL)
+        break
       case 'setHyperlink': {
         const sheet = name(op.sheetId)
         const { row, column } = parseAddress(op.address)
@@ -342,9 +354,13 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         tabs.duplicates.push({ source, name: copy })
         break
       }
-      case 'protectSheet':
-        protections.set(name(op.sheetId), op.protected)
+      case 'protectSheet': {
+        const sheet = name(op.sheetId)
+        const refusal = protectSheetRefusal(op, fileState(sheet).passwordProtected)
+        if (refusal) reject(i, op.op, refusal)
+        protections.set(sheet, sheetProtectionWish(op, protections.get(sheet)))
         break
+      }
       case 'protectWorkbook':
         workbookProtection = { lockStructure: op.protected }
         break
@@ -848,7 +864,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     })),
     definedNamesState: names === null ? null : { names, preserveNames: [] },
     visualAdditions: visuals,
-    sheetProtections: [...protections].map(([sheetName, p]) => ({ sheetName, protected: p })),
+    sheetProtections: [...protections].map(([sheetName, wish]) => ({
+      sheetName,
+      ...sheetProtectionWrite(wish),
+    })),
     workbookProtectionState: workbookProtection,
     tableAdditions: tables,
     tableEdits: input.tableEdits ?? [],

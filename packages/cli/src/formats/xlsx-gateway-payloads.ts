@@ -100,6 +100,8 @@ export interface SheetFileState {
   /** 0-based row / column → the file's outline level (levels 1-7 only) */
   rowOutline: Map<number, number>
   colOutline: Map<number, number>
+  /** the sheet's protection has a password */
+  passwordProtected: boolean
   notes: SheetNote[]
   pivots: { name: string; range: RangeBounds }[]
 }

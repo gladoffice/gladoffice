@@ -8,6 +8,7 @@
  * to the original archive, so the live workbook and its journal never change.
  */
 import { isLineMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import { sheetProtectionWrite } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import type { WorkbookFilterState } from '../shared/desktop-api'
 import {
   isSheetRemoved,
@@ -124,7 +125,7 @@ export async function handleSave(
   const dvStates = collectDvStates(ctx.univerRef.current, state)
   const sheetProtections = [...state.editJournal.sheetProtection]
     .filter(([sheetId]) => !isSheetRemoved(state.editJournal, sheetId))
-    .map(([sheetId, isProtected]) => ({ sheetId, protected: isProtected }))
+    .map(([sheetId, wish]) => ({ sheetId, ...sheetProtectionWrite(wish) }))
   const pageSetupStates = toSavePageSetupStates(state.editJournal)
   const noteStates = collectNoteStates(ctx.univerRef.current, state)
   const pivotCacheRefreshPaths = [...state.editJournal.pivotCacheRefresh]

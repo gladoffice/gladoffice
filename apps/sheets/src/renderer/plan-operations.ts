@@ -24,6 +24,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { seriesDataProblem } from '@gladoffice/sheets-core/chart-series'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
+import { PASSWORD_REFUSAL } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import { sortKeyError, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
 import {
   type WorkbookOperation,
@@ -94,6 +95,14 @@ export function proposeOperations(
       })
       const replaceError = findReplaceAfterWriteError(batch.operations)
       if (replaceError) return { ok: false, error: replaceError }
+      // as Excel, which asks for the password before cells or ranges of the sheet are opened
+      const opens = batch.operations.some(
+        (op) =>
+          (op.op === 'set_allow_edit_ranges' ||
+            (op.op === 'format_range' && op.format.locked === false)) &&
+          state.sheetProtections.get(op.sheetId)?.hasPassword,
+      )
+      if (opens) return { ok: false, error: PASSWORD_REFUSAL }
       // find_replace and sort_range plan against the grid; unloaded cells
       // read as empty and would silently miss matches / sort real rows as
       // blanks — fail early instead. Ranges above the per-cell expansion cap
@@ -420,7 +429,7 @@ export function proposeOperations(
           continue
         }
         if (operation.op === 'protect_sheet') {
-          const guard = protectSheetGuard(state, operation.sheetId, operation.protected)
+          const guard = protectSheetGuard(state, operation)
           if (guard) return { ok: false, error: guard }
           continue
         }

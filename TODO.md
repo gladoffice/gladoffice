@@ -284,7 +284,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] A formula that only reads a cell the engine cannot compute (`=C2*2`) may still count as computed, so Remove Duplicates on that column can delete rows that differ
     - [ ] `;` between arguments in conditional-format and defined-name formulas is not checked; two processes writing within microseconds can still lose an edit (no lock file)
     - [ ] `docs read` shows a caption's moved-away text as live (by report)
-    - [ ] Sheets protectSheet with a password and allowed actions, and Place in Cell for addImage, in app, CLI and MCP
+    - [x] Sheets protectSheet with allowed actions, in app, CLI and MCP; a password stays with the user (decision of 2026-12-07, docs/spec/agent-editors.md, Not offered) — done on alpha/assistant-ops-1224
+    - [ ] Sheets: Place in Cell and Place over Cells for a picture, in the editor first (it only shows and keeps a file's pictures in cells; the gateway can write one), then addImage in app, CLI and MCP
     - [x] Find in the assistant and CLI does not match accents stored differently — done, 41921cb3ec
   - Tools
     - [x] WebKit: tts-narration, video-phone and music score export tests are still skipped; try them — done, 415e7e9d4e
