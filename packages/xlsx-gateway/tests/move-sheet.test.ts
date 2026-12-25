@@ -212,6 +212,8 @@ describe('dragged rows and blocks', () => {
     const filter = (ref: string) => `<autoFilter ref="${ref}"/>`
     expect(after(filter('A2:B4'), block)).toBe(filter('E2:F4'))
     expect(after(filter('A1:B4'), block)).toBe(filter('A1:B4'))
+    // the sheet keeps its own when the cells leave it
+    expect(after(filter('A2:B4'), { ...block, toSheet: 'Other' })).toBe(filter('A2:B4'))
     // what stood where the block lands is overwritten
     expect(after(element('F3'), block)).toBe('')
   })
