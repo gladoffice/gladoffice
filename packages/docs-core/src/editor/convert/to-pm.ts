@@ -511,16 +511,14 @@ function cellContentNodes(cell: TableCell): PmNode[] {
     const tracked = trackedAttrs(paragraph as TableParagraph)
     const cellSdt =
       'control' in paragraph && paragraph.control ? JSON.stringify(paragraph.control) : null
-    const commentEnds = {
-      ...('commentStarts' in paragraph ? { commentStarts: paragraph.commentStarts } : {}),
-      ...('commentEnds' in paragraph ? { commentEnds: paragraph.commentEnds } : {}),
-    }
+    const { commentStarts, commentEnds, bookmarks, hiddenBookmarks } = paragraph as TableParagraph
+    const ranges = { commentStarts, commentEnds, bookmarks, hiddenBookmarks }
     return list
       ? {
           type: 'docListItem',
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
-            ...commentEnds,
+            ...ranges,
             markHidden,
             cellSource: pi,
             cellSdt,
@@ -536,7 +534,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
           type: 'docParagraph',
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
-            ...commentEnds,
+            ...ranges,
             markHidden,
             styleId,
             cellSource: pi,

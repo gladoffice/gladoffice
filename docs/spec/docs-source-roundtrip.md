@@ -437,8 +437,9 @@ engine.
   `tools/roundtrip`, 2026-12-04). Limits until Beta's strict writer keeps markers in place: a
   bookmark over part of a rewritten paragraph covers the whole paragraph (a `REF` to it shows
   the paragraph); a bookmark removed from the paragraph it starts in keeps its end in a later
-  paragraph; a bookmark added to a table cell, a row written again for a cell with a nested
-  table, and the paragraphs of a content control, are not covered. Acceptance (`apps/docs/tests/bookmark-roundtrip.test.ts`):
+  paragraph; the paragraphs of a content control are not covered. A bookmark added in a table
+  cell is saved there, a row written again keeps its bookmarks with new ids, and a reply to a
+  comment in a cell takes the comment's own range. Acceptance (`apps/docs/tests/bookmark-roundtrip.test.ts`):
   - `typing into a paragraph keeps the bookmark around its text`
   - `typing into the first paragraph of a bookmark over two paragraphs leaves it paired`
   - `typing into the last paragraph of a bookmark over two paragraphs leaves it paired`
@@ -446,6 +447,11 @@ engine.
   - `typing into a table cell keeps a bookmark that ends after its paragraph`
   - `typing into a table cell keeps the bookmarks in its row`
   - `a bookmark removed from a paragraph is not written back`
+  - `a bookmark added to a table cell is saved, the others as they were`
+  - `a bookmark taken from a table cell is not written back`
+  - `a row written again keeps its bookmarks, with ids of their own`
+  - `Enter in a bookmarked cell paragraph keeps one bookmark, with its text`
+  - `a reply to a comment over two paragraphs of a cell gets its own range`
 - **What stands around an atom stays.** An equation, picture, note reference, index entry,
   phonetic guide or line break in a paragraph keeps the tracked change (a move too), comment,
   content control and link around it, in an unedited paragraph and an edited one. Accept,

@@ -283,12 +283,38 @@ export function tableTextsPatchFromModel(
     ins: paraMarkIns ?? null,
     del: paraMarkDel ?? null,
   })
+  const namesOf = (p: TableParagraph) => [...(p.hiddenBookmarks ?? []), ...(p.bookmarks ?? [])]
   const look = (p: TableParagraph) =>
-    JSON.stringify([normalizedRuns(p.runs), formatOf(p), marksOf(p)])
+    JSON.stringify([normalizedRuns(p.runs), formatOf(p), marksOf(p), namesOf(p)])
+  // a reply to a comment over several paragraphs; what the file has stays at its place
+  const had = new Set(
+    original.table.rows
+      .flat()
+      .flatMap(({ richParas = [] }) =>
+        richParas.flatMap((p) => [
+          ...(p.commentStarts ?? []),
+          ...(p.commentEnds ?? []),
+          ...p.runs.flatMap((run) => run.commentIds ?? []),
+        ]),
+      ),
+  )
+  const repliesOf = (p: TableParagraph) => ({
+    commentStarts: p.commentStarts?.filter((id) => !had.has(id)),
+    commentEnds: p.commentEnds?.filter((id) => !had.has(id)),
+  })
+  const isReplied = (p: TableParagraph) =>
+    Object.values(repliesOf(p)).some((ids) => ids && ids.length > 0)
   const placedIn =
     (was: TableParagraph[] | undefined) =>
     (p: TableParagraph): CellParaPatch => {
-      const patch = { runs: p.runs, source: p.source, before: p.before, marks: marksOf(p) }
+      const patch = {
+        runs: p.runs,
+        source: p.source,
+        before: p.before,
+        marks: marksOf(p),
+        bookmarks: namesOf(p),
+        ...repliesOf(p),
+      }
       const from = rows && was?.[p.source!]
       if (!from || formatOf(p) === formatOf(from)) return patch
       return { ...patch, format: p, original: from }
@@ -351,7 +377,7 @@ export function tableTextsPatchFromModel(
           return null
         }
         const patch = rich.map((p, i): CellParaPatch =>
-          look(p) === look(origRich[i]!) ? null : placed({ ...p, source: i }),
+          look(p) === look(origRich[i]!) && !isReplied(p) ? null : placed({ ...p, source: i }),
         )
         if (patch.every((p) => p === null)) return null
         changed = true

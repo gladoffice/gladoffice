@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { type TableCell, type TableModel, type TextboxDisplay } from '@gladoffice/docx-engine'
+import {
+  type TableCell,
+  type TableModel,
+  type TableParagraph,
+  type TextboxDisplay,
+} from '@gladoffice/docx-engine'
 import type { PmNode } from '../convert'
 import { nodeBookmarks, nodeFormat, inlineToRuns } from './generated-blocks'
 import { normalizedFormat } from './signatures'
@@ -112,7 +117,10 @@ function readFormatting(signature: unknown): unknown[][][][] {
 
 /** the paragraph attributes the cell patch writes (cellPPr, setMarkRevisions) */
 const PATCHED =
-  'styleId kind numId ilvl bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentRight indentFirstLine tabStops pageBreakBefore keepNext keepLines widowControl suppressLineNumbers contextualSpacing borders borderLines shadingFill pPrChange paraMarkIns paraMarkDel'
+  'styleId kind numId ilvl bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentRight indentFirstLine tabStops bookmarks hiddenBookmarks pageBreakBefore keepNext keepLines widowControl suppressLineNumbers contextualSpacing borders borderLines shadingFill pPrChange paraMarkIns paraMarkDel'
+/** those of them, and the comment ends, that are no part of a paragraph's format */
+const LOOK =
+  'styleId kind numId ilvl pPrChange bookmarks hiddenBookmarks commentStarts commentEnds'.split(' ')
 /** those the file has nothing of, and the comment ends: the save takes out a deleted comment's */
 const UNWRITTEN =
   'docxIndex sectionBreak cellSource cellBefore aiChanged caretMarks markHidden bidiInferred shadingDisplay shadingClear borderReset commentStarts commentEnds'
@@ -132,9 +140,8 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
     const sources: unknown[] = []
     let source: unknown = null
     for (const paragraph of cell.content ?? []) {
-      const { styleId, kind, numId, ilvl, pPrChange } = paragraph.attrs ?? {}
       const entry = [
-        [normalizedFormat(nodeFormat(paragraph)), styleId, kind, numId, ilvl, pPrChange],
+        [normalizedFormat(nodeFormat(paragraph)), ...LOOK.map((key) => paragraph.attrs?.[key])],
         unpatched(paragraph),
         inlineFormattingSignature(paragraph.content),
         [paragraph.attrs?.paraMarkIns ?? null, paragraph.attrs?.paraMarkDel ?? null],
@@ -233,13 +240,16 @@ export function pmTableToModel(table: PmNode): TableModel {
   const rowCantSplit: Array<boolean | null> = []
   const rawTrPrs: Array<string | null> = []
   const rowRevisions: TableModel['rowRevisions'] = []
-  // both halves of a split paragraph hold its comment ends: the first writes them
-  const written = { commentStarts: new Set<string>(), commentEnds: new Set<string>() }
-  const fresh = (paragraph: PmNode, end: 'commentStarts' | 'commentEnds') => {
-    const ids = nodeBookmarks(paragraph, end)?.filter((id) => !written[end].has(id))
-    ids?.forEach((id) => written[end].add(id))
-    return ids?.length ? { [end]: ids } : {}
-  }
+  // both halves of a split paragraph hold its comment ends and bookmarks: the first writes them
+  const written = new Set<string>()
+  const fresh = (paragraph: PmNode) =>
+    Object.fromEntries(
+      (['commentStarts', 'commentEnds', 'bookmarks', 'hiddenBookmarks'] as const).flatMap((end) => {
+        const ids = nodeBookmarks(paragraph, end)?.filter((id) => !written.has(end + id))
+        ids?.forEach((id) => written.add(end + id))
+        return ids?.length ? [[end, ids]] : []
+      }),
+    ) as Pick<TableParagraph, 'commentStarts' | 'commentEnds' | 'bookmarks' | 'hiddenBookmarks'>
   for (const rowNode of table.content ?? []) {
     rowHeightsTwips.push((rowNode.attrs?.heightTwips as number | null) ?? null)
     rowHeightRules.push(
@@ -348,8 +358,7 @@ export function pmTableToModel(table: PmNode): TableModel {
             ...(paragraph.attrs?.pPrChange ? { pPrChange: String(paragraph.attrs.pPrChange) } : {}),
             paraMarkIns: markRevision(paragraph, 'ins') ?? undefined,
             paraMarkDel: markRevision(paragraph, 'del') ?? undefined,
-            ...fresh(paragraph, 'commentStarts'),
-            ...fresh(paragraph, 'commentEnds'),
+            ...(paragraph.attrs?.cellBefore ? {} : fresh(paragraph)),
             runs: inlineToRuns(paragraph.content ?? []),
           })),
           ...(nestedModels.length > 0

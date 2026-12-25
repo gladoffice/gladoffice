@@ -127,7 +127,9 @@ export function editedCell(
     const original = joinedParagraph(originals.slice(from, to), i - from)
     const now = write(entry, originals[i]!)
     const runs = opened.slice(from, to).flatMap((paragraph) => paragraph.runs)
-    return editedParagraph(original, write({ runs }, originals[i]!), now, carried)
+    const { bookmarks, hiddenBookmarks } = opened[i]!
+    const names = entry.bookmarks && [...(hiddenBookmarks ?? []), ...(bookmarks ?? [])]
+    return editedParagraph(original, write({ runs, bookmarks: names }, originals[i]!), now, carried)
   }
 
   let out = ''

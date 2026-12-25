@@ -673,7 +673,10 @@ function patchCellXml(
     const pPr = pPrOf(template)
     const own = entry.format ? cellPPr(pPr, entry.format, entry.original) : pPr
     const marked = entry.marks ? setMarkRevisions(own, entry.marks) : own
-    return `<w:p>${marked}${entry.xml ?? runsXml(entry.runs, null)}</w:p>`
+    const marks = bookmarksXml(null, entry.bookmarks ?? [], entry.runs)
+    const comments = commentRangeEndsXml(entry)
+    const runs = entry.xml ?? runsXml(withBookmarkEnds(entry.runs, marks.ends), null)
+    return `<w:p>${marked}${marks.starts}${comments.starts}${runs}${comments.ends}</w:p>`
   })
   if (edited !== null) return edited
   const firstPPr = pPrOf(originals[0] ?? '')
@@ -853,6 +856,11 @@ export type CellParaPatch =
       before?: true
       /** the tracked changes its mark has now (glad/block-revision-xml.ts) */
       marks?: Parameters<typeof setMarkRevisions>[1]
+      /** the bookmarks it starts now, absent when they are not compared */
+      bookmarks?: string[]
+      /** the ends of comment ranges the file does not have yet */
+      commentStarts?: string[]
+      commentEnds?: string[]
     }
   | null
 
@@ -2777,8 +2785,8 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
 }
 
 /**
- * Fallback id source for a caller that has no document to coordinate with: a
- * counter, so ids stay unique among themselves. A hash of the name cannot do
+ * Fallback id source for a context that has no document to coordinate with (no context: the
+ * save numbers them, patch.ts pairRangeBookmarks): a counter, so ids stay unique among themselves. A hash of the name cannot do
  * that job: w:id is unique per part, the hash space overlaps the small ids
  * Word itself hands out, and two names collide by birthday at a few tens of
  * thousands of bookmarks — after which Word mis-pairs the bookmarks and a
@@ -2799,9 +2807,10 @@ function bookmarksXml(
   let ends = ''
   for (const name of names) {
     if (fieldBookmarks.has(name)) continue
-    const id = ctx?.allocateBookmarkId?.(name) ?? ++standaloneBookmarkSeq
-    starts += `<w:bookmarkStart w:id="${id}" w:name="${escapeXmlAttr(name)}"/>`
-    ends += `<w:bookmarkEnd w:id="${id}"/>`
+    const id = ctx ? (ctx.allocateBookmarkId?.(name) ?? ++standaloneBookmarkSeq) : ''
+    const named = ` w:name="${escapeXmlAttr(name)}"`
+    starts += `<w:bookmarkStart w:id="${id}"${named}/>`
+    ends += `<w:bookmarkEnd w:id="${id}"${ctx ? '' : named}/>`
   }
   return { starts, ends }
 }
