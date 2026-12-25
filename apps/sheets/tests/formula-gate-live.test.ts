@@ -105,6 +105,23 @@ it('LET and LAMBDA are right at every step, from the file and typed', async () =
   expect(now()).toEqual(forms.map(([f, was, after]) => [f, held(f) ? was : after, after]))
 }, 60_000)
 
+it('a LAMBDA behind a name is held too', async () => {
+  const names = {
+    Twice: '_xlfn.LAMBDA(_xlpm.v,_xlpm.v*2)',
+    Nest: '_xlfn.LAMBDA(_xlpm.x,_xlfn.LAMBDA(_xlpm.y,_xlpm.x+_xlpm.y)(1)+_xlpm.x)',
+  }
+  const cells = {
+    P1: { f: 'Twice(B2)', v: 800 },
+    P2: { f: 'Nest(B2)', v: 801 },
+    P3: { f: 'SUM(Nest(B2),1)', v: 802 },
+  }
+  const b = await liveWorkbook(trickyBook(cells, names))
+  expect(values(b, 'P1 P2 P3')).toEqual([800, 801, 802])
+  await put(b, 'Ledger', 'B2', 500)
+  expect(values(b, 'P1 P2 P3')).toEqual([800, 801, 802])
+  expect(b.messages.join()).toContain('last calculation in Excel')
+}, 60_000)
+
 it('a sum over sheets keeps its value, whatever sheet comes between', async () => {
   const f = 'SUM(Rates:Stock!B2)*2'
   const b = await liveWorkbook(trickyBook({ P1: { f, v: 10 }, P2: { f: 'P1+1', v: 11 } }))
