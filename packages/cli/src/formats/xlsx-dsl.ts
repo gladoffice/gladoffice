@@ -8,6 +8,7 @@ import {
   rangeAddresses,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { regionLocale } from '@gladoffice/platform/region'
 import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { SheetVisual } from '@gladoffice/xlsx-gateway/domain/chart-visual'
@@ -402,6 +403,21 @@ export async function runWorkbookDsl(
     const sheetName = imported.sheetNamesById[String(normalized.sheetId)] ?? ''
     if (normalized.op === 'subtotal' && meta.sheets.get(sheetName)?.feedsPivot)
       rejected(index, 'subtotal', 'a pivot reads this sheet and would count the totals as data')
+    // a pivot's rows and columns are what its fields make them: Excel adds and deletes none in it
+    const lines = shiftsAfter([normalized as BatchOp], -1, normalized.sheetId)
+    for (const { name, range } of lines.length ? (meta.sheets.get(sheetName)?.pivots ?? []) : []) {
+      const now = shiftBounds(range, shiftsAfter(ops as BatchOp[], -1, normalized.sheetId))!
+      const next = shiftBounds(now, lines)
+      if (
+        next?.endRow !== now.endRow - now.startRow + (next?.startRow ?? 0) ||
+        next.endColumn !== now.endColumn - now.startColumn + next.startColumn
+      )
+        rejected(
+          index,
+          normalized.op,
+          `PivotTable "${name}" stands at ${areaText(now)}; no row or column goes in or out of it`,
+        )
+    }
     if (MOVES_VALUES.has(normalized.op)) {
       const from = normalized.op === 'moveRange' ? normalized.sourceSheetId : undefined
       const own = String(from ?? normalized.sheetId)
