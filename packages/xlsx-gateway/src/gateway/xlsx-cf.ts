@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /// Declarative conditional-formatting save: the renderer snapshots the full
-/// Univer rule set of a dirty sheet and this module writes the rules the file
-/// does not have as they are now (glad/file-formats.ts keeps the others).
+/// Univer rule set of a dirty sheet and this module rewrites every
+/// `<conditionalFormatting>` section from it (mirroring the filter recipe).
 /// Highlight styles intern as new dxf entries in the stylesheet.
-import { placeSheetChild } from '../glad/sheet-children'
 import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc'
+import * as ours from '../glad/cf-rules'
 import { joinLongTexts } from '../glad/excel-limits'
-import { parseRange } from '../domain/cell-address'
-import { areasOverlap } from '../domain/pivot-layout'
 import { formatInFile } from '../glad/format-origin'
+import { GLAD } from '../glad/switch'
 
 export class CfEditError extends Error {}
 
@@ -33,13 +32,6 @@ export interface CfWireRule {
   readonly dxfId?: number | undefined
   /** given by glad/file-formats.ts */
   readonly priority?: number
-}
-
-/** A rule of the file that stays as the file has it, but for its ranges when they are given. */
-export interface CfKeptRule {
-  readonly file: number
-  readonly same: true
-  readonly ranges?: readonly CfCellArea[] | undefined
 }
 
 export interface DxfSink {
@@ -100,23 +92,111 @@ export function cfRuleUnsaveableReason(rule: Record<string, unknown>): string | 
   }
 }
 
-interface LinkedBlock {
+interface PreservedBlock {
   readonly sqref: string
   readonly text: string
+  matched?: boolean
 }
 
-const CF_BLOCK_RE =
-  /<conditionalFormatting\b[^>]*?\/>|<conditionalFormatting\b[^>]*>[\s\S]*?<\/conditionalFormatting>/g
+export interface CfApplyOptions {
+  /** keep every existing section and add the rules after them (headless callers without the full rule set) */
+  readonly append?: boolean | undefined
+}
 
-/** Adds the rules after the sheet's own, with a free priority where they bring none. Sections that
- *  touch an area of `remove` go away first, with all their ranges. */
 export function applyCfRules(
   worksheetXml: string,
   rules: readonly CfWireRule[],
   dxfs: DxfSink,
-  remove: readonly CfCellArea[] = [],
+  options: CfApplyOptions = {},
 ): string {
-  const xml = remove.length > 0 ? removeCfSections(worksheetXml, remove) : worksheetXml
+  if (GLAD) return ours.applyCfRules(worksheetXml, rules, dxfs)
+  if (options.append) return appendCfRules(worksheetXml, rules, dxfs)
+  // Blocks whose cfRule carries an extLst are the base half of an x14
+  // extension (linked via x14:id) — kept verbatim and guarded below. The
+  // x14 part in the worksheet extLst is left alone except when a whole
+  // block is deleted (see removeX14CfTwins).
+  const preserved: PreservedBlock[] = []
+  let xml = worksheetXml.replace(
+    /<conditionalFormatting\b[^>]*>[\s\S]*?<\/conditionalFormatting>|<conditionalFormatting\b[^>]*\/>/g,
+    (block) => {
+      if (!/<extLst\b/.test(block)) return ''
+      const sqref = /\bsqref="([^"]*)"/.exec(block)?.[1]
+      if (sqref === undefined) throw new CfEditError(linkedMessage(block))
+      preserved.push({ sqref, text: block, matched: false })
+      return block
+    },
+  )
+
+  // x14 rules and preserved blocks keep their priorities; new rules take
+  // max+1 values.
+  let priority = 0
+  for (const match of xml.matchAll(/<(?:\w+:)?cfRule\b[^>]*?\spriority="(\d+)"/g)) {
+    const seen = Number(match[1])
+    if (seen > priority) priority = seen
+  }
+  const nextPriority = (): number => {
+    priority += 1
+    return priority
+  }
+
+  const sections: string[] = []
+  for (const rule of rules) {
+    const sqref = rule.ranges.map(toRef).join(' ')
+    const linked = preserved.find(
+      (block) => !block.matched && normalizeSqref(block.sqref) === normalizeSqref(sqref),
+    )
+    if (linked) {
+      // Only a byte-identical round trip proves the rule is unchanged; any
+      // difference means the extension's base half was edited.
+      const original = /<cfRule\b[^>]*?\spriority="(\d+)"/.exec(linked.text)
+      const bare = linked.text.replace(/<extLst\b[\s\S]*?<\/extLst>/, '')
+      let probe: string | null
+      try {
+        probe = original === null ? null : serializeRule(rule, Number(original[1]), dxfs)
+      } catch {
+        probe = null
+      }
+      const normBare = bare.replace(/\bsqref="([^"]*)"/, (_, s) => `sqref="${normalizeSqref(s)}"`)
+      const normProbe = probe?.replace(
+        /\bsqref="([^"]*)"/,
+        (_, s) => `sqref="${normalizeSqref(s)}"`,
+      )
+      if (normProbe !== normBare) throw new CfEditError(linkedMessage(linked.text))
+      linked.matched = true
+      continue
+    }
+    sections.push(serializeRule(rule, nextPriority(), dxfs))
+  }
+  // A preserved block the snapshot no longer carries was deleted in the UI
+  // (or the sheet's CF was cleared): drop both halves — the base block here
+  // and its twin in the worksheet extLst — instead of failing the whole
+  // save, which blocked unrelated table/filter/theme edits on files that
+  // carry an x14 bar (issue #2510). Edits to a surviving block still fail
+  // closed above so the extension's refinements are never silently lost.
+  const deleted = preserved.filter((block) => !block.matched)
+  if (deleted.length > 0) {
+    for (const block of deleted) {
+      const at = xml.indexOf(block.text)
+      if (at !== -1) xml = xml.slice(0, at) + xml.slice(at + block.text.length)
+    }
+    xml = removeX14CfTwins(xml, deleted)
+  }
+
+  if (sections.length === 0) return xml
+  const body = sections.join('')
+  const remaining = preserved.filter((block) => block.matched)
+  const last = remaining[remaining.length - 1]
+  if (last) {
+    const end = xml.lastIndexOf(last.text) + last.text.length
+    return xml.slice(0, end) + body + xml.slice(end)
+  }
+  return insertBeforeTail(xml, body)
+}
+
+export const CF_BLOCK_RE =
+  /<conditionalFormatting\b[^>]*?\/>|<conditionalFormatting\b[^>]*>[\s\S]*?<\/conditionalFormatting>/g
+
+function appendCfRules(xml: string, rules: readonly CfWireRule[], dxfs: DxfSink): string {
   if (rules.length === 0) return xml
   let priority = 0
   for (const match of xml.matchAll(/<(?:\w+:)?cfRule\b[^>]*?\spriority="(\d+)"/g)) {
@@ -127,47 +207,28 @@ export function applyCfRules(
     priority += 1
     return priority
   }
-  const body = rules
-    .map((rule) => {
-      const { dxfId, priority: own = nextPriority() } = rule
-      return serializeRule(rule, own, dxfId === undefined ? dxfs : { internDxf: () => dxfId })
-    })
-    .join('')
+  const body = rules.map((rule) => serializeRule(rule, nextPriority(), dxfs)).join('')
   let end = -1
   for (const block of xml.matchAll(CF_BLOCK_RE)) end = block.index + block[0].length
   if (end !== -1) return xml.slice(0, end) + body + xml.slice(end)
   return insertBeforeTail(xml, body)
 }
 
-function removeCfSections(xml: string, remove: readonly CfCellArea[]): string {
-  const gone: LinkedBlock[] = []
-  const left = xml.replace(CF_BLOCK_RE, (block) => {
-    const sqref = /\bsqref="([^"]*)"/.exec(block)?.[1] ?? ''
-    const touched = sqref
-      .split(/\s+/)
-      .filter(Boolean)
-      .some((part) => {
-        const area = sqrefArea(part)
-        return area !== null && remove.some((other) => areasOverlap(area, other))
-      })
-    if (!touched) return block
-    if (/<extLst\b/.test(block)) gone.push({ sqref, text: block })
-    return ''
-  })
-  return removeX14CfTwins(left, gone)
-}
-
-/** null for the forms parseRange does not read (whole rows or columns): such a section stays. */
-function sqrefArea(part: string): CfCellArea | null {
-  try {
-    return parseRange(part)
-  } catch {
-    return null
-  }
-}
-
 function insertBeforeTail(xml: string, body: string): string {
-  return placeSheetChild(xml, 'conditionalFormatting', body)
+  const anchor =
+    /<dataValidations\b|<hyperlinks\b|<printOptions\b|<pageMargins\b|<pageSetup\b|<headerFooter\b|<rowBreaks\b|<colBreaks\b|<drawing\b|<legacyDrawing\b|<picture\b|<oleObjects\b|<tableParts\b|<extLst\b/.exec(
+      xml,
+    )
+  if (anchor) return xml.slice(0, anchor.index) + body + xml.slice(anchor.index)
+  const end = xml.lastIndexOf('</worksheet>')
+  if (end === -1) throw new CfEditError('Worksheet has no closing element.')
+  return xml.slice(0, end) + body + xml.slice(end)
+}
+
+function linkedMessage(block: string): string {
+  return block.includes('type="dataBar"')
+    ? 'This range has a data-bar extension format (x14) that cannot be modified yet'
+    : 'This range has extended conditional formatting (x14) that cannot be modified yet'
 }
 
 /// The worksheet extLst extension carrying x14 conditional formatting.
@@ -187,7 +248,7 @@ const X14_CF_EXT_OPEN_RE = new RegExp(
 /// Entries, the wrapper, the extension and the extLst around it are
 /// removed when a step empties them, so a deleted rule leaves no husk
 /// Excel flags for repair.
-export function removeX14CfTwins(xml: string, deleted: readonly LinkedBlock[]): string {
+export function removeX14CfTwins(xml: string, deleted: readonly PreservedBlock[]): string {
   if (deleted.length === 0) return xml
   const extOpen = X14_CF_EXT_OPEN_RE.exec(xml)
   if (!extOpen) return xml
@@ -204,7 +265,7 @@ export function removeX14CfTwins(xml: string, deleted: readonly LinkedBlock[]): 
   return dropEmptyCfExt(next, extOpen.index, start + cleaned.length)
 }
 
-function cleanX14CfContent(content: string, deleted: readonly LinkedBlock[]): string {
+function cleanX14CfContent(content: string, deleted: readonly PreservedBlock[]): string {
   const ids = new Set<string>()
   const sqrefOnly = new Set<string>()
   for (const block of deleted) {
@@ -265,7 +326,7 @@ function dropEmptyCfExt(xml: string, extStart: number, close: number): string {
   return xml.slice(0, lstOpenAt) + xml.slice(lstClose + '</extLst>'.length)
 }
 
-function serializeRule(wireRule: CfWireRule, priority: number, dxfs: DxfSink): string {
+export function serializeRule(wireRule: CfWireRule, priority: number, dxfs: DxfSink): string {
   if (wireRule.ranges.length === 0) {
     throw new CfEditError('A conditional-formatting rule has no ranges.')
   }
@@ -611,7 +672,16 @@ function toArgb(hexColor: string): string {
   return `FF${hexColor.replace('#', '').toUpperCase()}`
 }
 
-// formula text and attribute values through the package's escapers: a carriage return,
-// tab or line feed stays a character reference
-const escapeXmlText = escapeElementText
-const escapeXmlAttribute = escapeAttribute
+function escapeXmlText(input: string): string {
+  if (GLAD) return escapeElementText(input)
+  return input.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+}
+
+function escapeXmlAttribute(input: string): string {
+  if (GLAD) return escapeAttribute(input)
+  return input
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+}

@@ -9,17 +9,17 @@
 /// instead, paired with nothing in the legacy section — the fallback shape
 /// Excel itself writes for those rules.
 
-import { dvListText, fileListText } from '../glad/dv-list'
-import { onFewerRanges } from '../glad/formula-locations'
-import { placeSheetChild } from '../glad/sheet-children'
+import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
 import {
   escapeAttribute,
   escapeElementText,
   setAttribute,
   strictTagAttributes,
 } from '@gladoffice/ooxml-repair/opc'
-import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
-import { unescapeXml } from './xlsx-defined-names'
+import { dvListText, fileListText } from '../glad/dv-list'
+import { onFewerRanges } from '../glad/formula-locations'
+import { placeElement } from '../glad/sheet-children'
+import { GLAD } from '../glad/switch'
 import { insertRootExt } from './xlsx-root-tail'
 
 export class DvEditError extends Error {}
@@ -168,18 +168,16 @@ function normalizeRef(ref: string): string {
   return b === undefined || b === a ? a! : `${a}:${b}`
 }
 
-/// GladOffice: a sheet's lists that versions up to dev.4 wrote as Univer's JSON, as Excel's own.
-export const repairLists = (xml: string): string =>
-  xml.replace(
-    /(<formula1>")(\[""[^<]*)("<\/formula1>)(?:<formula2>[^<]*<\/formula2>)?/g,
-    (entry, open: string, json: string, close: string) => {
-      const text = dvListText(unescapeXml(json.replaceAll('""', '"')))
-      return text ? open + escapeXmlText(fileListText(text).replaceAll('"', '""')) + close : entry
-    },
-  )
-
 function insertDvSection(xml: string, section: string): string {
-  return placeSheetChild(xml, 'dataValidations', section)
+  if (GLAD) return placeElement(xml, section)
+  const anchor =
+    /<hyperlinks\b|<printOptions\b|<pageMargins\b|<pageSetup\b|<headerFooter\b|<rowBreaks\b|<colBreaks\b|<drawing\b|<legacyDrawing\b|<picture\b|<oleObjects\b|<tableParts\b|<extLst\b/.exec(
+      xml,
+    )
+  if (anchor) return xml.slice(0, anchor.index) + section + xml.slice(anchor.index)
+  const end = xml.lastIndexOf('</worksheet>')
+  if (end === -1) throw new DvEditError('Worksheet has no closing element.')
+  return xml.slice(0, end) + section + xml.slice(end)
 }
 
 /// One wire rule after validation and normalization, holding the OOXML-level
@@ -616,7 +614,17 @@ function columnToLetters(column: number): string {
   return letters
 }
 
-// formula text and attribute values through the package's escapers: a carriage return,
-// tab or line feed stays a character reference
-const escapeXmlText = escapeElementText
-const escapeXmlAttribute = escapeAttribute
+function escapeXmlText(input: string): string {
+  if (GLAD) return escapeElementText(input)
+  return input.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+}
+
+function escapeXmlAttribute(input: string): string {
+  if (GLAD) return escapeAttribute(input)
+  return input
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\n', '&#10;')
+}

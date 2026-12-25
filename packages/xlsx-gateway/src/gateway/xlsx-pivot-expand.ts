@@ -15,12 +15,8 @@ import {
   showDataAsToOoxml,
 } from '../domain/pivot-value-modes'
 import { relsPathFor, resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
-import {
-  buildCacheDefinitionXml,
-  buildPivotTableXml,
-  pivotNumberFormats,
-  type PivotAddition,
-} from './xlsx-pivot-add'
+import { buildCacheDefinitionXml, buildPivotTableXml, type PivotAddition } from './xlsx-pivot-add'
+import { pivotNumberFormats } from '../glad/pivot-parts'
 
 export class PivotExpandError extends Error {}
 

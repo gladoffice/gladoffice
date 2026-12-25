@@ -3,7 +3,8 @@
 // (docs/spec/editors/spreadsheet.md, Rules of the file).
 import { describe, expect, it } from 'vitest'
 import { parseRange } from '../src/domain/cell-address'
-import type { CfKeptRule, CfWireRule } from '../src/gateway/xlsx-cf'
+import type { CfWireRule } from '../src/gateway/xlsx-cf'
+import type { CfKeptRule } from '../src/glad/cf-rules'
 import { applyDvRules } from '../src/gateway/xlsx-dv'
 import type { SheetCfState } from '../src/gateway/xlsx-gateway'
 import { keepFileFormats } from '../src/glad/file-formats'

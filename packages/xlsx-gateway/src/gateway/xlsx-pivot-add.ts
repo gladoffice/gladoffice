@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { elementMarkup, readRelationships } from '@gladoffice/ooxml-repair/opc'
-import { appendToWorkbookChild, workbookElements } from '../glad/xlsx-workbook-xml'
-import { CELL_TEXT_MAX, cutText, longTextAttribute } from '../glad/excel-limits'
 import { isTrueBooleanCell } from './xlsx-escapes'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { columnLabel } from '../domain/cell-address'
@@ -25,15 +22,14 @@ import {
   registerContentTypeOverride,
   relativeTarget,
   relsPathFor,
-  resolveRelTarget,
   type MutablePackage,
 } from './xlsx-drawing-add'
-import { sharedStringTexts } from '../glad/shared-strings'
-import { PartNames } from '../glad/xlsx-part-names'
 import { parseSheetElements } from './xlsx-sheets'
-import { StylesheetEditor } from './xlsx-styles'
-
-const STYLES_PATH = 'xl/styles.xml'
+import { CELL_TEXT_MAX, cutText, longTextAttribute } from '../glad/excel-limits'
+import * as ours from '../glad/pivot-parts'
+import { pivotNumberFormats } from '../glad/pivot-parts'
+import { sharedStringTexts } from '../glad/shared-strings'
+import { GLAD } from '../glad/switch'
 
 /// Persists pivots created in the editor as native OOXML parts: a cache
 /// definition with real sharedItems + records derived from the source range,
@@ -339,6 +335,7 @@ function decodePivotXmlEntities(s: string): string {
 /// entity encoding vary by producer, so the sheet is found by decoded name
 /// rather than by pattern-matching serialized XML.
 async function resolveSourcePath(pkg: MutablePackage, sheetName: string): Promise<string> {
+  if (GLAD) return ours.resolveSourcePath(pkg, sheetName)
   const workbookXml = await pkg.readText('xl/workbook.xml')
   const relationshipId = parseSheetElements(workbookXml).find(
     (element) => element.name === sheetName,
@@ -347,14 +344,17 @@ async function resolveSourcePath(pkg: MutablePackage, sheetName: string): Promis
     throw new PivotAddError(`Source sheet "${sheetName}" not found in workbook.xml.`)
 
   const relXml = await pkg.readText('xl/_rels/workbook.xml.rels')
-  // read as XML: attributes in any order (openpyxl puts Target before Id), either quote
-  const relTarget = readRelationships(relXml).find((rel) => rel.id === relationshipId)?.target
+  // Two-step lookup: attribute order varies by producer (openpyxl puts Target before Id)
+  const relationshipXml = new RegExp(
+    `<Relationship\\b[^>]*\\bId=["']${relationshipId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["'][^>]*/?>`,
+  ).exec(relXml)?.[0]
+  const relTarget =
+    relationshipXml === undefined
+      ? undefined
+      : /\bTarget=(["'])([^"']+)\1/.exec(relationshipXml)?.[2]
   if (!relTarget) throw new PivotAddError(`Relationship ${relationshipId} not found.`)
-  // resolved once by the OPC rule to the stored entry (never with `xl/` stripped)
-  return (
-    new PartNames(await pkg.paths()).target('xl/workbook.xml', relTarget) ??
-    resolveRelTarget('xl/workbook.xml', relTarget)
-  )
+  const target = relTarget.replace(/^\/?xl\//, '')
+  return `xl/${target.replace(/^\.\//, '')}`
 }
 
 /// Extract data rows (skipping the header row) from the source area.
@@ -676,10 +676,10 @@ async function collectExistingPivotNames(pkg: MutablePackage): Promise<Set<strin
 }
 
 function maxCacheId(workbookXml: string): number {
+  if (GLAD) return ours.maxCacheId(workbookXml)
   let max = 0
-  for (const { attributes } of workbookElements(workbookXml, ['pivotCaches', 'pivotCache'])) {
-    const id = attributes.get('cacheId')
-    if (id !== undefined && /^\d+$/.test(id)) max = Math.max(max, Number(id))
+  for (const match of workbookXml.matchAll(/<pivotCache\b[^>]*\bcacheId="(\d+)"/g)) {
+    max = Math.max(max, Number(match[1]))
   }
   return max
 }
@@ -687,16 +687,20 @@ function maxCacheId(workbookXml: string): number {
 /// Adds a <pivotCache> entry; workbook.xml schema order puts pivotCaches
 /// after calcPr, before extLst.
 export function addWorkbookPivotCache(workbookXml: string, cacheId: number, relId: string): string {
-  workbookXml = ensureRelationshipNamespace(workbookXml, 'xl/workbook.xml')
-  // inside workbook/pivotCaches with its prefix, the list made in schema order if missing
-  const added = appendToWorkbookChild(workbookXml, 'pivotCaches', (prefix) =>
-    elementMarkup(prefix, 'pivotCache', [
-      ['cacheId', String(cacheId)],
-      ['r:id', relId],
-    ]),
-  )
-  if (added === undefined) throw new PivotAddError('xl/workbook.xml is malformed.')
-  return added
+  if (GLAD) return ours.addWorkbookPivotCache(workbookXml, cacheId, relId)
+  workbookXml = ensureRelationshipNamespace(workbookXml)
+  const entry = `<pivotCache cacheId="${cacheId}" r:id="${relId}"/>`
+  if (workbookXml.includes('</pivotCaches>')) {
+    return workbookXml.replace('</pivotCaches>', `${entry}</pivotCaches>`)
+  }
+  const element = `<pivotCaches>${entry}</pivotCaches>`
+  const extLstAt = workbookXml.search(/<extLst\b/)
+  if (extLstAt >= 0) {
+    return workbookXml.slice(0, extLstAt) + element + workbookXml.slice(extLstAt)
+  }
+  const closeAt = workbookXml.lastIndexOf('</workbook>')
+  if (closeAt < 0) throw new PivotAddError('xl/workbook.xml is malformed.')
+  return workbookXml.slice(0, closeAt) + element + workbookXml.slice(closeAt)
 }
 
 /// Exported for pivot layout edits (A3): the cacheDefinition is regenerated
@@ -1034,7 +1038,7 @@ function buildGroupingExtLst(addition: PivotAddition): string {
 
 /// Map common Excel number format strings to built-in numFmtId values; any other pattern
 /// needs a <numFmt> of its own in styles.xml.
-function builtinNumFmtId(numFmt: string): number | undefined {
+export function builtinNumFmtId(numFmt: string): number | undefined {
   const fmt = numFmt.trim()
   const shortDate = shortDateNumFmtId(fmt)
   if (shortDate !== undefined) return shortDate
@@ -1058,28 +1062,6 @@ function builtinNumFmtId(numFmt: string): number | undefined {
     '#,##0.00;(#,##0.00)': 4,
   }
   return knownFormats[fmt]
-}
-
-/// The pivots' custom number formats, interned in styles.xml beside the value cells' own
-/// (sheets-agent.md, Pivot number format). Without a stylesheet such a format falls back to
-/// General. Both a new pivot and a layout edit build through this, so a format survives either.
-export async function pivotNumberFormats(
-  pkg: MutablePackage,
-  layouts: readonly { readonly values: readonly PivotValueSpec[] }[],
-): Promise<{ customNumFmtId?: (pattern: string) => number; save(touched: Set<string>): void }> {
-  const custom = layouts.some((layout) =>
-    layout.values.some((value) => value.numFmt && builtinNumFmtId(value.numFmt) === undefined),
-  )
-  if (!custom || !(await pkg.has(STYLES_PATH))) return { save: () => {} }
-  const styles = new StylesheetEditor(await pkg.readText(STYLES_PATH))
-  return {
-    customNumFmtId: (pattern) => styles.internNumberFormat(pattern),
-    save: (touched) => {
-      if (!styles.changed) return
-      pkg.write(STYLES_PATH, styles.serialize())
-      touched.add(STYLES_PATH)
-    },
-  }
 }
 
 function axisPivotField(

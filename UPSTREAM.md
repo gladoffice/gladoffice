@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 5061          |
+| xlsx-gateway | `6f20ab6380`    | 4394          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
@@ -264,7 +264,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot.ts`, `src/gateway/xlsx-pivot-add.ts`,
   `src/gateway/xlsx-pivot-expand.ts`: the caption row, header texts and number formats as Excel
   writes them; XML reader; a source read in one pass; a refresh names its pivot, as two can share
-  a cache. Tests: `tests/pivot-layout-excel.test.ts`, `tests/pivot-relayout-roundtrip.test.ts`,
+  a cache. The source's part, the list of caches and the number formats are ours
+  (`src/glad/pivot-parts.ts`). Tests: `tests/pivot-layout-excel.test.ts`, `tests/pivot-relayout-roundtrip.test.ts`,
   apps/sheets/tests/xlsx-pivot-add.test.ts and xlsx-pivot-expand.test.ts.
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot-add.ts`: the shared strings are read by
   `src/glad/shared-strings.ts`: empty items count, a reading above the letters does not. Test:
@@ -314,19 +315,24 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `src/glad/workbook-protection.ts`; XML reader): any prefix, strict files, names the editor does not model kept by their sheet. Tests:
   `tests/sheet-list-ours.test.ts`, `tests/xml-attribute-edits.test.ts`,
   apps/sheets/tests/scoped-names-save.test.ts and xlsx-prefixed-namespace.test.ts.
-- `src/gateway/xlsx-page-setup.ts`, `src/gateway/xlsx-table-add.ts`: XML reader.
+- `src/gateway/xlsx-page-setup.ts`: ours run for the print names (`src/glad/page-setup.ts`; XML reader);
+  the settings of a saved custom view stay; the tab's colour. Tests: `tests/feature-parts-ours.test.ts`,
+  apps/sheets/tests/xlsx-page-setup.test.ts. `src/gateway/xlsx-table-add.ts`: XML reader.
 - `src/gateway/xlsx-notes.ts`: notes follow moved cells and keep their box, and their fonts until they
   are edited (`src/glad/move-notes.ts`), threads go or become notes before upstream's writer sees them
-  (`src/glad/threads.ts`); the notes' own drawing beside a header's; strict files; XML reader. Test:
-  `tests/threads-removed.test.ts`.
+  (`src/glad/threads.ts`); the notes' own drawing beside a header's; strict files; relationships and content types by
+  ours (`src/glad/note-parts.ts`; XML reader). Tests: `tests/threads-removed.test.ts`,
+  `tests/feature-parts-ours.test.ts`.
 - `tests/threaded-comments-sync.test.ts`: a note without a thread's id is an ordinary note, never an
   edit in its writer's name.
 - `src/gateway/xlsx-drawing-add.ts`, `src/gateway/xlsx-drawing-edit.ts`: a shape's text and a picture's
-  source (`src/glad/shape-content.ts`); XML reader. Tests: `tests/xlsx-drawing-shape-edit.test.ts`,
-  `tests/picture-replacement.test.ts`.
+  source (`src/glad/shape-content.ts`); the relationships and content types of every added part are
+  written by ours (`src/glad/package-parts.ts`; XML reader). Tests: `tests/xlsx-drawing-shape-edit.test.ts`,
+  `tests/picture-replacement.test.ts`, `tests/feature-parts-ours.test.ts`.
 - `src/gateway/xlsx-drawing-add.ts` (`resolveRelTarget`): a `..` above the root is dropped, as
   LibreOffice's files need. Test: apps/sheets/tests/xlsx-sheets.test.ts.
-- `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines, and
+- `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines
+  (`src/glad/chart-patch.ts`), and
   `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
   `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
@@ -337,11 +343,12 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: upstream rewrites every format of a sheet and
   refuses the save for an extended data bar; ours writes the edited ones only, in place, and the
-  formulas for the cell Excel counts from (`src/glad/file-formats.ts`, `src/glad/format-origin.ts`).
+  formulas for the cell Excel counts from (`src/glad/cf-rules.ts`, `src/glad/file-formats.ts`,
+  `src/glad/format-origin.ts`).
   Test: `tests/file-formats.test.ts`.
 - `src/gateway/xlsx-dv.ts` (`prepareRule`), `src/domain/workbook-dsl.ts`: a list typed in Univer's
   panel, which is JSON there, is written as Excel's own (`src/glad/dv-list.ts`), one of several
-  choices for a cell too; `repairLists`, called by `src/gateway/xlsx-gateway.ts` before its edits,
+  choices for a cell too; `src/glad/repair-lists.ts`, called by `src/gateway/xlsx-gateway.ts` before its edits,
   mends the lists older versions wrote. Test: `apps/sheets/tests/validation-list-save.test.ts`.
 - `src/gateway/xlsx-pivot.ts` gives a PivotTable's name; `src/gateway/xlsx-sheet-clone.ts` keeps a
   copy's tables off the names of the tables the save adds. Test: `apps/sheets/tests/workbook-names.test.ts`.

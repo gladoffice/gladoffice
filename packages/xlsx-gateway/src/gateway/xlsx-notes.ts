@@ -1,25 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { placeSheetChild } from '../glad/sheet-children'
 import { Buffer } from 'buffer'
 /// Legacy-comment (note) writer: replaces a worksheet's full comment set —
 /// the comments part, the note shapes of the VML drawing Excel needs to show
 /// them, the worksheet rels, the `<legacyDrawing>` element, and the
 /// [Content_Types].xml entries. Non-note VML shapes (checkboxes, buttons)
-/// survive a rewrite untouched. Relationships and content types are read and
-/// written by span through @gladoffice/ooxml-repair/opc.
+/// survive a rewrite untouched.
 
-import {
-  addDefault,
-  addOverride,
-  addRelationship,
-  EMPTY_RELATIONSHIPS,
-  officeRelationshipKind,
-  readDefaultExtensions,
-  readOverrides,
-  readRelationships,
-  withoutSpans,
-} from '@gladoffice/ooxml-repair/opc'
 import { encodeXlsxEscapes } from './xlsx-escapes'
 import {
   allocatePartPath,
@@ -30,7 +17,7 @@ import {
   resolveRelTarget,
 } from './xlsx-drawing-add'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
-import { nextFreeRelationshipId, removePartOverride } from './xlsx-sheets'
+import { nextFreeRelationshipId } from './xlsx-sheets'
 import {
   parseLegacyComments,
   syncThreadedComments,
@@ -40,7 +27,10 @@ import {
 } from './xlsx-threaded-comments'
 
 export type { SheetThread, SheetThreadReply } from './xlsx-threaded-comments'
-import { asBefore, boxesOf, followNotes, NOTE_SHAPES, notesDrawing } from '../glad/move-notes'
+import { addRelationship, readRelationships, withoutSpans } from '@gladoffice/ooxml-repair/opc'
+import { asBefore, boxesOf, followNotes, notesDrawing } from '../glad/move-notes'
+import * as ours from '../glad/note-parts'
+import { GLAD } from '../glad/switch'
 
 export class NoteEditError extends Error {}
 
@@ -96,7 +86,7 @@ export const COMMENTS_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments'
 const VML_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing'
-const COMMENTS_CONTENT_TYPE =
+export const COMMENTS_CONTENT_TYPE =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml'
 const CONTENT_TYPES_PATH = '[Content_Types].xml'
 
@@ -116,16 +106,18 @@ export function columnName(index: number): string {
   return label
 }
 
-/// GladOffice: a type of Office's in either namespace, transitional or strict.
-function relationshipOf(relsXml: string, type: string) {
-  const kind = officeRelationshipKind(type) ?? type
-  return readRelationships(relsXml).find(
-    (rel) => (officeRelationshipKind(rel.type) ?? rel.type) === kind,
-  )
+function worksheetRelsPath(worksheetPath: string): string {
+  if (GLAD) return relsPathFor(worksheetPath)
+  return worksheetPath.replace(/^(xl\/worksheets\/)([^/]+)$/, '$1_rels/$2.rels')
 }
 
 export function relTarget(relsXml: string, type: string): string | null {
-  return relationshipOf(relsXml, type)?.target ?? null
+  if (GLAD) return ours.relTarget(relsXml, type)
+  const pattern = new RegExp(`<Relationship\\b[^>]*Type="${type}"[^>]*/?>`)
+  const found = pattern.exec(relsXml)
+  if (!found) return null
+  const target = / Target="([^"]*)"/.exec(found[0])
+  return target?.[1] ?? null
 }
 
 async function nextFreePath(
@@ -368,29 +360,41 @@ function noteShape(
 
 /// Drops every Note-typed shape, keeping other legacy objects verbatim.
 function stripNoteShapes(vmlXml: string): string {
-  return vmlXml.replace(NOTE_SHAPES, (shape) => (shape.includes('ObjectType="Note"') ? '' : shape))
+  return vmlXml.replace(/<v:shape\b(?![^>]*\/>)[\s\S]*?<\/v:shape>/g, (shape) =>
+    shape.includes('ObjectType="Note"') ? '' : shape,
+  )
 }
 
 function ensureContentTypeOverride(contentTypes: string, partName: string): string {
-  const wanted = partName.toLowerCase()
-  if (readOverrides(contentTypes).some((override) => override.partName.toLowerCase() === wanted))
-    return contentTypes
-  return addOverride(contentTypes, partName, COMMENTS_CONTENT_TYPE)
+  if (GLAD) return ours.ensureContentTypeOverride(contentTypes, partName)
+  if (contentTypes.includes(`PartName="/${partName}"`)) return contentTypes
+  return contentTypes.replace(
+    '</Types>',
+    `<Override PartName="/${partName}" ContentType="${COMMENTS_CONTENT_TYPE}"/></Types>`,
+  )
 }
 
 function ensureVmlDefault(contentTypes: string): string {
-  if (readDefaultExtensions(contentTypes).has('vml')) return contentTypes
-  return addDefault(contentTypes, 'vml', 'application/vnd.openxmlformats-officedocument.vmlDrawing')
+  if (GLAD) return ours.ensureVmlDefault(contentTypes)
+  if (/<Default\b[^>]*Extension="vml"/.test(contentTypes)) return contentTypes
+  return contentTypes.replace(
+    '</Types>',
+    '<Default Extension="vml"' +
+      ' ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/></Types>',
+  )
 }
 
 function appendRel(relsXml: string, id: string, type: string, target: string): string {
-  return addRelationship(relsXml, { id, type, target })
+  if (GLAD) return addRelationship(relsXml, { id, type, target })
+  return relsXml.replace(
+    '</Relationships>',
+    `<Relationship Id="${id}" Type="${type}" Target="${target}"/></Relationships>`,
+  )
 }
 
-/// The first relationship of `type`, removed by its span.
 function removeRel(relsXml: string, type: string): string {
-  const found = relationshipOf(relsXml, type)
-  return found ? withoutSpans(relsXml, [found]) : relsXml
+  if (GLAD) return ours.removeRel(relsXml, type)
+  return relsXml.replace(new RegExp(`<Relationship\\b[^>]*Type="${type}"[^>]*/?>`), '')
 }
 
 async function removeContentTypeOverride(
@@ -398,21 +402,41 @@ async function removeContentTypeOverride(
   partPath: string,
   touchedEntries: Set<string>,
 ): Promise<void> {
+  if (GLAD) return ours.removeContentTypeOverride(pkg, partPath, touchedEntries)
   const contentTypes = await pkg.readText(CONTENT_TYPES_PATH)
-  const stripped = removePartOverride(contentTypes, partPath)
+  const stripped = contentTypes.replace(
+    new RegExp(
+      `<Override\\b[^>]*PartName="/${partPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*/>`,
+    ),
+    '',
+  )
   if (stripped !== contentTypes) {
     pkg.write(CONTENT_TYPES_PATH, stripped)
     touchedEntries.add(CONTENT_TYPES_PATH)
   }
 }
 
+const EMPTY_RELS =
+  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '</Relationships>'
+
 /// CT_Worksheet order: legacyDrawing follows drawing and precedes these.
+const AFTER_LEGACY_DRAWING =
+  /<legacyDrawingHF\b|<picture\b|<oleObjects\b|<controls\b|<webPublishItems\b|<tableParts\b|<extLst\b/
 
 function ensureLegacyDrawingElement(worksheetXml: string, rid: string): string {
+  if (GLAD) return ours.ensureLegacyDrawingElement(worksheetXml, rid)
   if (/<legacyDrawing\b/.test(worksheetXml)) return worksheetXml
   worksheetXml = ensureRelationshipNamespace(worksheetXml)
   const element = `<legacyDrawing r:id="${rid}"/>`
-  return placeSheetChild(worksheetXml, 'legacyDrawing', element)
+  const anchor = AFTER_LEGACY_DRAWING.exec(worksheetXml)
+  if (anchor) {
+    return worksheetXml.slice(0, anchor.index) + element + worksheetXml.slice(anchor.index)
+  }
+  const end = worksheetXml.lastIndexOf('</worksheet>')
+  if (end === -1) throw new NoteEditError('Worksheet has no closing element.')
+  return worksheetXml.slice(0, end) + element + worksheetXml.slice(end)
 }
 
 /// Replaces the worksheet's whole comment set (empty list removes it).
@@ -422,9 +446,9 @@ export async function applySheetNotes(
   notes: readonly SheetNote[],
   touchedEntries: Set<string>,
 ): Promise<void> {
-  const relsPath = relsPathFor(worksheetPath)
+  const relsPath = worksheetRelsPath(worksheetPath)
   const hasRels = await pkg.has(relsPath)
-  let relsXml = hasRels ? await pkg.readText(relsPath) : EMPTY_RELATIONSHIPS
+  let relsXml = hasRels ? await pkg.readText(relsPath) : EMPTY_RELS
   const existingCommentsTarget = relTarget(relsXml, COMMENTS_REL_TYPE)
   const existingCommentsPath =
     existingCommentsTarget === null ? null : resolveRelTarget(worksheetPath, existingCommentsTarget)

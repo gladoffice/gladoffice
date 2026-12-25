@@ -121,13 +121,15 @@ import { pivotCacheReadsFromTable } from '../glad/pivot-sources'
 import * as sheetList from '../glad/sheet-list'
 import { GLAD } from '../glad/switch'
 import type { StructuralOp } from './xlsx-structure'
-import type { CfCellArea, CfKeptRule, CfWireRule } from './xlsx-cf'
+import type { CfCellArea, CfWireRule } from './xlsx-cf'
+import type { CfKeptRule } from '../glad/cf-rules'
+import { repairLists } from '../glad/repair-lists'
 import {
   applyDefinedNamesState,
   DefinedNameError,
   type DefinedNamesState,
 } from './xlsx-defined-names'
-import { applyDvRules, repairLists, type DvCellArea, type DvWireRule } from './xlsx-dv'
+import { applyDvRules, type DvCellArea, type DvWireRule } from './xlsx-dv'
 import { sharedStringTexts } from '../glad/shared-strings'
 import { keepFileFormats } from '../glad/file-formats'
 import { joinLongTexts } from '../glad/excel-limits'

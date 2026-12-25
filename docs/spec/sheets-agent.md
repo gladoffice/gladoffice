@@ -491,7 +491,7 @@ Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an exi
   no R²) in the series before its data, or removes it. Bar, column, line and scatter series.
 - **Where the writers live.** The chart part is the engine's (`xlsx-chart.ts`); the three
   writers are GladOffice code in `@gladoffice/sheets-core/chart-axes`. The engine's hook is
-  `setChartPartPatch` (marked Modified by GladOffice): `applyChartEdit` runs the installed patch
+  `setChartPartPatch` (`glad/chart-patch.ts`): `applyChartEdit` runs the installed patch
   after its own edits when an edit carries one of the three fields, and fails closed without
   one. The CLI (`xlsx-write.ts`) and the editor's save (`web/save-plan.ts`) install
   `chartAxesPatch`; the chart edit schema (`shared/edit-schemas.ts`) carries the fields, and
