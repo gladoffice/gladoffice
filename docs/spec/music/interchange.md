@@ -1112,7 +1112,8 @@ a `V:<track id> name="<name>"` line per track and `K:` (our key as `D` or `Bm`).
   written inline (`[K:…]`, `[M:…]`, `[Q:…]`) in every voice where ABC's running state
   differs from ours, including at a part's start. A voice also writes its key where the
   voice before it left another: abcjs passes a `[K:…]` on to the voices written after it.
-- Bars are written four to a line, voice by voice, with `|`, `|:`, `:|`, `:|:`, extra
+- Bars are written four to a line, fewer before a new key, which starts a line (inside one, abcjs
+  plays the overlays after it in the old key), voice by voice, with `|`, `|:`, `:|`, `:|:`, extra
   colons for more than two passes, endings (`|1`, `:|2`, a `||` after a volta that the
   next bar does not continue), `||` between parts and `|]` at the end. Internal voices
   are overlays `&`. Each event is written as it is, so dotted values, tied fragments,
