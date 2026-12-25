@@ -433,6 +433,39 @@ it(
 )
 
 it(
+  'struck words of a header and a note are no text to read, and an edit keeps the tracked changes',
+  async () => {
+    const { buildDocx } = await import(HELPERS)
+    const { PLACES } = await import(HELPERS.replace('build-docx', 'tracked-places'))
+    const docx = join(tempDir(), 'struck.docx')
+    writeFileSync(docx, await buildDocx({ ...PLACES.footnote, headerXml: PLACES.header.headerXml }))
+    const part = (name: string) => strFromU8(unzipSync(readFileSync(docx))[`word/${name}.xml`]!)
+    const read = async (...flags: string[]) =>
+      (await run(['docs', 'read', docx, ...flags, '--json'])).json().detail
+    expect((await read('--header-footer')).headerFooter.header).toBe('Keptnew')
+    expect((await read('--notes')).notes[0].text).toBe('Keptnew')
+
+    const header = (text: string) => ({ op: 'setHeaderFooter', kind: 'header', text })
+    const before = part('header1')
+    const refused = await apply(docx, [header('Other')])
+    expect(refused.code).not.toBe(0)
+    expect(refused.stdout).toContain('holds tracked changes an edit would lose')
+    expect(part('header1')).toBe(before)
+
+    const note = { op: 'editNote', id: '2', find: 'Kept', replace: 'Held' }
+    const edited = await apply(docx, [header('Keptnew\nMine'), note])
+    expect(edited.code, edited.stdout).toBe(0)
+    for (const xml of [part('header1'), part('footnotes')]) {
+      expect(xml).toMatch(/<w:ins [^>]*>(?:(?!<\/w:ins>).)*new</)
+      expect(xml).toMatch(/<w:del [^>]*>(?:(?!<\/w:del>).)*old</)
+    }
+    expect(part('header1')).toContain('Mine')
+    expect(part('footnotes')).toContain('Held')
+  },
+  T,
+)
+
+it(
   'findReplace over the whole document names where matches remain',
   async () => {
     const docx = await contract()

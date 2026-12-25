@@ -135,7 +135,7 @@ it.each([
       cell + editor.state.doc.nodeAt(cell)!.nodeSize - 2,
       'In the table',
     )
-    await call('set_header_footer', { kind: 'header', text: 'Keptnewold\nMine' })
+    await call('set_header_footer', { kind: 'header', text: 'Keptnew\nMine' })
     const edited = await parts()
     await all(action, 'some tracked changes stay in the file')
     const after = await parts()
@@ -180,7 +180,7 @@ it('a place the session has edited keeps its changes and the edit, and is named'
     ...options,
     headerXml: PLACES.header!.headerXml,
   }))
-  await call('set_header_footer', { kind: 'header', text: 'Keptnewold\nMine' })
+  await call('set_header_footer', { kind: 'header', text: 'Keptnew\nMine' })
   await all('accept', 'some tracked changes stay in the file')
   const after = await parts()
   expect(pending(after)).toEqual(['word/header1.xml'])
