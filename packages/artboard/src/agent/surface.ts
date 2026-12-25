@@ -37,6 +37,7 @@ import { categoryOfKind, docKindFor, forEachElement, kindFamily } from '../utils
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
+import { isGenerated, keepGenerated } from '../site/standard'
 import { holdsContent, restyleRefusal, takeTemplate } from '../utils/take-template'
 import { templateApplied, templateMusicFor } from '../utils/template-sound'
 import { videoTemplateTaken } from '../components/template-taken'
@@ -81,7 +82,7 @@ import { designCheck } from './design-check'
 import { attachedSound, giveLengths, inlineAttachments } from './attachments'
 import { sampleTextOf, wordsOf } from './sample-text'
 import { pageTexts } from './design-review'
-import { critiqueDesign, estimateLayouter } from './critic'
+import { hiddenTexts } from './critic'
 import { convertPage } from '../layout/convert'
 import { storedMeasure } from '../components/responsive/measure'
 import { ARTBOARD_RENDER, renderArtboard } from './render'
@@ -257,29 +258,6 @@ function plainPages(deck: Pick<ArtboardDocument, 'pages'>): WriteResult {
 const HIDDEN_HINT =
   'These texts are now hidden under an element drawn above them. Move the covering element below the text (reorderElement), or move one of them, so no text is lost.'
 
-/** The texts `next` hides under an element drawn above them that `before` did not, page by page. */
-function hiddenTexts(next: ArtboardDocument, before: ArtboardDocument) {
-  const old = new Map(before.pages.map((page) => [page.id, page]))
-  const pages = next.pages.flatMap((page, i) => (old.get(page.id) === page ? [] : [i]))
-  if (!pages.length) return []
-  const covered = (doc: ArtboardDocument, at: number[]) =>
-    critiqueDesign(doc, { layouter: estimateLayouter, pages: at }).filter(
-      (issue) => issue.check === 'overlap' && issue.message.includes('is hidden under'),
-    )
-  const was = new Set(
-    covered(
-      before,
-      pages.flatMap((i) => {
-        const j = before.pages.findIndex((page) => page.id === next.pages[i]!.id)
-        return j >= 0 ? [j] : []
-      }),
-    ).map((issue) => issue.ids[0]),
-  )
-  return covered(next, pages)
-    .filter((issue) => !was.has(issue.ids[0]))
-    .map((issue) => ({ page: issue.page, id: issue.ids[0], under: issue.ids[1] }))
-}
-
 /** after a design edit that left text hard to read (docs/spec/ai.md, Contrast) */
 const LOW_CONTRAST_HINT =
   'These texts now read below 3:1 against what is behind them. Use a lighter or darker shade of the colour (or change the backdrop) so they stay readable, or tell the user why not.'
@@ -294,6 +272,11 @@ const AGENT_WAYS = {
   write: 'write_content with a template id',
   sample: 'sampleContent: true',
 }
+
+/** an edit of a website's generated pages alone (docs/spec/editors/website-app.md, Read-only) */
+const GENERATED =
+  'Nothing changed: auto-generated pages cannot be edited. The user can turn one into an ordinary page with Convert to ordinary page.'
+const GENERATED_KEPT = 'auto-generated pages cannot be edited: what was asked of them was left out'
 
 export { sampleTextOf }
 
@@ -341,6 +324,8 @@ export function createArtboardAgentSurface(
   const runs = new Map<string, RunSteps>()
   /** the running call's */
   let commit: AgentSurfaceRun<unknown>['commit']
+  /** what the call's edit left undone, which its answer says */
+  let undone: { changed?: false; generatedPages?: string } = {}
   /** the document a review round may put back, by run (design_check snapshot and restore) */
   const snapshots = new Map<string, () => ArtboardDocument | null>()
   /**
@@ -397,10 +382,23 @@ export function createArtboardAgentSurface(
   const fitted = <R extends KeepResult>(run: (measurer?: LineMeasurer) => R | null) =>
     keepFitted((measurer) => (store.masterView ? null : run(measurer)))
   /** Install `next` (from immer on the current document) as one history step. */
-  const install = (next: ArtboardDocument, settled = false) =>
-    store.replaceDocument(next, { settled })
-  /** Run one store change and count it in the run's history steps (`whole`: it came in whole) */
+  const install = (next: ArtboardDocument, settled = false) => {
+    const kept = keepGenerated(store.doc, next)
+    // a whole new document comes without generated pages: they are made again
+    if (kept !== next && next.pages.some(isGenerated)) {
+      if (!kept) throw new AgentSurfaceError('forbidden', GENERATED)
+      undone.generatedPages = GENERATED_KEPT
+    }
+    return store.replaceDocument(next, { settled })
+  }
+  /**
+   * Run one store change and count it in the run's history steps (`whole`: it came in whole).
+   * Throws where the editor refuses it, so no tool reports it as applied; false: nothing changed.
+   */
   const edit = (runId: string, change: () => boolean, whole = false) => {
+    undone = {}
+    // opened while the call waited
+    if (store.masterView) throw masterViewOpen()
     const before = store.doc
     const past = store.past
     const branches = store.branches
@@ -410,7 +408,10 @@ export function createArtboardAgentSurface(
       if (whole) store.opened++
       return true
     })
-    if (!landed) return false
+    if (!landed) {
+      undone.changed = false
+      return false
+    }
     // the AI's change landed: sent annotations are done (docs/spec/ai.md, Annotate for AI)
     marks.landed()
     // forget runs whose start left the history for good (a new document, the history limit)
@@ -609,10 +610,9 @@ export function createArtboardAgentSurface(
     async execute(call, run) {
       commit = run.commit
       const input = canonicalDesignInput(call.name, call.input)
-      const edited = (output: unknown, summary: string): ToolExecution => ({
-        output: json(withEmptyPages(output)),
-        summary,
-        mutated: true,
+      const edited = (output: object, summary: string): ToolExecution => ({
+        output: json(withEmptyPages({ ...output, ...undone })),
+        ...(undone.changed === false ? { summary: 'Nothing changed' } : { summary, mutated: true }),
       })
       switch (call.name) {
         case 'guide': {

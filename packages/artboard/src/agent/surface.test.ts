@@ -589,6 +589,48 @@ describe('artboard agent surface', () => {
     await run.end()
   })
 
+  it('an edit the editor refuses is never reported as applied', async () => {
+    const doc = design()
+    doc.kind = 'site'
+    doc.site = { standardPages: { article: true } }
+    const { begin } = open(doc)
+    await vi.waitFor(() => expect(editor.doc.pages.length).toBeGreaterThan(1), { timeout: 20_000 })
+    const before = editor.doc
+    const run = await begin('refused')
+    const generated = { op: 'setPage', page: 1, role: 'about' }
+    expect(await run.call('design_apply', { ops: [generated] })).toMatchObject({
+      ok: false,
+      message: expect.stringContaining('auto-generated'),
+    })
+    expect(editor.doc).toBe(before)
+    // beside a change that lands, the answer says what stayed
+    const both = await run.call('design_apply', {
+      ops: [generated, { op: 'setPage', page: 0, role: 'home' }],
+    })
+    expect(both).toMatchObject({
+      ok: true,
+      value: { mutated: true, output: expect.stringContaining('"generatedPages":') },
+    })
+    expect(editor.doc.pages[0]!.role).toBe('home')
+    expect(editor.doc.pages[1]).toBe(before.pages[1])
+    await run.end()
+  })
+
+  it('an edit that finds everything as asked says that nothing changed', async () => {
+    const { begin } = open(design('site'))
+    const run = await begin('same')
+    const ops = [{ op: 'setPage', page: 0, role: 'home' }]
+    expect(await run.call('design_apply', { ops })).toMatchObject({ value: { mutated: true } })
+    const past = editor.past.length
+    const again = await run.call('design_apply', { ops })
+    expect(again).toMatchObject({ ok: true, value: { summary: 'Nothing changed' } })
+    if (!again.ok) return
+    expect(again.value.mutated).toBeUndefined()
+    expect(JSON.parse(again.value.output)).toMatchObject({ changed: false })
+    expect(editor.past).toHaveLength(past)
+    await run.end()
+  })
+
   it('marks removing slides or pages and replacing a design with content for the dock to confirm', async () => {
     const slides = deck()
     slides.pages.push(createPage(), createPage())

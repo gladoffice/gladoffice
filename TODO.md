@@ -204,7 +204,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - Design
     - [ ] Keeping content: say when plain shapes of a hand-made page go with its design
     - [x] PDF export draws capitalize and lowercase text unchanged (pdf-text/src/words.ts) — done, e3ca649421
-    - [ ] The assistant can report a refused change as applied, as most tools ignore the result of edit() (artboard agent/surface.ts)
     - [ ] Design videos keep their recording dates, and a location in its own track: decide whether to cut the dates too
     - [x] Design to PowerPoint keeps camera data (Inspect covers it): decide whether to take it out — done, 165ca4bf58: taken out
     - [ ] A library picture chosen just before changing page may be dropped without a word when it arrives
