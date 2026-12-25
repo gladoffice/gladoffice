@@ -218,7 +218,6 @@ export function renameSheetReferencesInDefinedNames(
   oldName: string,
   newName: string,
 ): string {
-  if (GLAD) return ours.renameSheetReferencesInDefinedNames(workbookXml, oldName, newName)
   return workbookXml.replace(
     /(<definedName\b[^>]*>)([\s\S]*?)(<\/definedName>)/g,
     (_full, open: string, body: string, close: string) =>
@@ -631,7 +630,6 @@ export function renameSheetInPivotCacheSource(
   oldName: string,
   newName: string,
 ): string {
-  if (GLAD) return ours.renameSheetInPivotCacheSource(cacheXml, oldName, newName)
   const target = oldName.toLowerCase()
   return cacheXml.replace(new RegExp(`<worksheetSource\\b${TAG_ATTRIBUTES}/?>`, 'g'), (element) => {
     const sheet = readAttribute(element, 'sheet')

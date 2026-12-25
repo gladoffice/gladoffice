@@ -5,7 +5,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { spillsDynamicArray } from '../src/gateway/future-functions'
-import { applyCfRules } from '../src/gateway/xlsx-cf'
 import {
   appendRelationship,
   buildChartXml,
@@ -18,6 +17,7 @@ import { applyFilterState } from '../src/gateway/xlsx-filter'
 import { applySheetNotes, COMMENTS_REL_TYPE, relTarget } from '../src/gateway/xlsx-notes'
 import { applyPageSetupState, applyPrintAreas } from '../src/gateway/xlsx-page-setup'
 import { addWorkbookPivotCache, applyPivotAdditions } from '../src/gateway/xlsx-pivot-add'
+import { applyCfRules } from '../src/glad/cf-rules'
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'

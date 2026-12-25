@@ -14,6 +14,7 @@ import {
 } from '../src/gateway/xlsx-namespace'
 import { applyWorkbookProtection } from '../src/gateway/xlsx-protection'
 import * as sheets from '../src/gateway/xlsx-sheets'
+import * as ours from '../src/glad/sheet-list'
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -89,11 +90,11 @@ describe('references to a sheet', () => {
   })
 
   it('are found in names and pivot sources with any prefix and quote', () => {
-    const renamed = sheets.renameSheetReferencesInDefinedNames(WORKBOOK, 'Data', 'New')
+    const renamed = ours.renameSheetReferencesInDefinedNames(WORKBOOK, 'Data', 'New')
     expect(renamed).toContain('New!$A$1')
     expect(sheets.definedNamesReferenceSheet(WORKBOOK, 'Data', new Set())).toBe(true)
     expect(sheets.pivotCacheReadsFromSheet(PIVOT_CACHE, 'data')).toBe(true)
-    expect(sheets.renameSheetInPivotCacheSource(PIVOT_CACHE, 'Data', 'New')).toContain('New')
+    expect(ours.renameSheetInPivotCacheSource(PIVOT_CACHE, 'Data', 'New')).toContain('New')
   })
 })
 

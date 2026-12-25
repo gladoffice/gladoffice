@@ -17,11 +17,8 @@ import {
   type FillSpec,
   type StyleColor,
 } from '@gladoffice/xlsx-gateway/domain/style-color'
-import {
-  createBufferEntrySource,
-  type CellEdit,
-  type EntrySource,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
+import type { CellEdit, EntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   parseRelationships,
   type SheetEditPlan,
@@ -52,9 +49,7 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   // GladOffice: the gateway's own entries (names normalised as its reader and writer see
   // them) and its one resolver, so the metadata describes the parts the save edits
   // (Codex reviews 13 and 14)
-  const entries = Buffer.isBuffer(source)
-    ? await createBufferEntrySource(source, { checkCRC32: false })
-    : source
+  const entries = Buffer.isBuffer(source) ? await lazyEntrySource(source) : source
   const parts = await workbookParts(entries, { read: true })
   const file: PartFile = async (path) => {
     const entry = parts.entry(path)

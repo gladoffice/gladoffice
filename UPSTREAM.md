@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 211           |
 | pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 4485          |
+| xlsx-gateway | `6f20ab6380`    | 2367          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3531          |
 
@@ -262,10 +262,23 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 "XML reader" below means that. Tests: `tests/xml-attribute-edits.test.ts`,
 `tests/workbook-parts.test.ts`, `tests/canonical-xml.test.ts`, `tests/package-xml-anchors.test.ts`.
 
-- `src/domain/workbook-dsl.ts`, `src/domain/in-memory-workbook.ts`, `src/domain/workbook.types.ts`,
-  `src/shared/edit-schemas.ts`: the ops of our app, CLI and MCP and their messages
-  (docs/spec/sheets-agent.md). `protect_sheet` takes no password and `add_image` no `placement`, which
-  nothing of ours carries out yet. Tests: apps/sheets/tests, packages/cli/tests/xlsx-dsl.test.ts.
+- `src/domain/workbook-dsl.ts`: `src/glad/workbook-dsl.ts` takes its place in `package.json`'s
+  `exports`, in packages/cli's `paths` and, by `vendorText`, in upstream's modules and tests. It gives
+  upstream's ops with our fields and limits and our own ops (`src/glad/dsl-schemas.ts`,
+  `dsl-expand.ts`, `dsl-labels.ts`, `copy-range.ts`), in a fixed order, as agents read the schema and
+  its errors in it (docs/spec/sheets-agent.md). `protect_sheet` takes no password and `add_image` no
+  `placement`, which nothing of ours carries out yet. In upstream's file stay `export`s, the messages
+  of its private cell and sheet-name rules, the sort's further keys and three calls of ours (copy
+  bounds, copy check, find and replace). An op upstream adds comes in with
+  its update; the list in the test fails until its place is chosen.
+  Tests: `tests/workbook-dsl-ours.test.ts`, apps/sheets/tests, packages/cli/tests/xlsx-dsl.test.ts.
+- `src/domain/in-memory-workbook.ts`: ours plan the ops upstream does not know, a transposed copy and
+  a copy of values, compare tab names as Excel does and rename in formulas
+  (`src/glad/in-memory-operations.ts`); in upstream's text stay the ids a deleted tab leaves taken, the
+  refusal of a new chart series and the column widths under a new chart. Test:
+  `tests/in-memory-workbook-ours.test.ts`.
+- `src/domain/workbook.types.ts`, `src/shared/edit-schemas.ts`: the same ops' fields and messages.
+  Tests: as above.
 - `src/domain/sort-range.ts`: more than one sort key; texts in the Region's order
   (`src/glad/text-order.ts`), and the comparator is exported for the grid's own Sort. Test:
   `tests/sort-range.test.ts`. The package list of `src/gateway/xlsx-gateway.ts` (`inventoryXlsx`) has a
@@ -290,14 +303,22 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot-add.ts`: the shared strings are read by
   `src/glad/shared-strings.ts`: empty items count, a reading above the letters does not. Test:
   `tests/shared-strings.test.ts`.
-- `src/gateway/xlsx-gateway.ts`: the save calls our steps (`src/glad/save-parts.ts`, kept formula
-  results, table growth, spilled formulas) and keeps untouched parts byte for byte; its last step takes
-  out what the save made unreachable (`src/glad/drop-deleted.ts`). Tests:
+- `src/gateway/xlsx-gateway.ts`: the save calls ours at fixed places (`src/glad/save-hooks.ts`): its source reads
+  the parts in one spelling (`src/glad/save-parts.ts`), renames and long lists come first, blocks and pivots
+  before each move of lines, table headers after the cells, and last what the save made unreachable
+  goes (`src/glad/drop-deleted.ts`), compared, where a sheet was copied, with the copy before any edit.
+  All it takes from us comes by `src/glad/for-gateway.ts`. In upstream's text stay the parts found by
+  their relationships and not by their file names, table growth, moved notes, kept formula results
+  and untouched parts kept byte for byte. Tests: `tests/save-ours.test.ts`,
   `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`,
-  `tests/deleted-content.test.ts`,
-  apps/sheets/tests/deleted-content-save.test.ts. A sheet copied in the same save is compared with
-  `PackageEditor.copy()`, taken before any edit: only that class sees its pending parts.
-  `tests/cell-copies.test.ts` (a sheet copied in the same save).
+  `tests/deleted-content.test.ts`, `tests/cell-copies.test.ts`, apps/sheets/tests/deleted-content-save.test.ts.
+- `src/gateway/xlsx-gateway.ts`: ours run instead of upstream's patch of a cell and of a formula's result
+  (`src/glad/formula-cells.ts`), its lookup of a sheet's part and its new styles and metadata parts
+  (`src/glad/save-parts.ts`), its new sheets (`src/glad/added-sheets.ts`), its recalculation flag
+  (`src/glad/full-calc.ts`), its reader of cells alone (`src/glad/basic-workbook.ts`, where the CLI's reader of a
+  few parts is too) and, in its plan of sheets, its renames, which find an empty list
+  (`src/glad/sheet-renames.ts` has done them). Tests: `tests/save-ours.test.ts`, `tests/workbook-parts.test.ts`,
+  `tests/xml-attribute-edits.test.ts`, apps/sheets/tests/xlsx-entry-names.test.ts.
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-sheets.ts`: blocks, sorts, inserted and deleted
   cells move in the file, in the order of the edits over all sheets, also through a sheet made and
   deleted meanwhile (`src/glad/move-cells.ts`, `src/glad/sheet-positions.ts`). A new table column
@@ -305,7 +326,7 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `tests/table-headers.test.ts`.
 - `src/gateway/xlsx-sheet-clone.ts`: a copy's sparklines, linked text boxes and filtered charts read the
   copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
-- `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
+- `showDataAs` of a pivot op (`src/glad/dsl-schemas.ts`): only the modes `dataField@showDataAs` can hold
   (`src/glad/pivot-show-as.ts`); goes when upstream writes the others as Excel does.
 - `src/gateway/xlsx-structure.ts`: ours run instead of upstream's movers of references and ranged
   elements (`src/glad/structure.ts`), and the editor uses them too (`src/glad/move-references.ts`,
@@ -322,7 +343,7 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-gateway.ts` (`formulaXml`),
   `src/gateway/xlsx-cf.ts` (`element`), `src/gateway/xlsx-defined-names.ts`,
   `src/gateway/xlsx-pivot-add.ts` and `src/gateway/xlsx-pivot-expand.ts` (`longText`),
-  `src/shared/edit-schemas.ts` (chart texts), `src/domain/workbook-dsl.ts`: Excel's
+  `src/shared/edit-schemas.ts` (chart texts), `src/glad/dsl-schemas.ts`: Excel's
   limits (`src/glad/excel-limits.ts`). Test: `tests/excel-limits.test.ts`.
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-gateway.ts` (`replaceSheetName`): ours run instead of
   upstream's readers and writers of the sheet list, relationships and content types
@@ -366,7 +387,7 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   formulas for the cell Excel counts from (`src/glad/cf-rules.ts`, `src/glad/file-formats.ts`,
   `src/glad/format-origin.ts`).
   Test: `tests/file-formats.test.ts`.
-- `src/gateway/xlsx-dv.ts` (`prepareRule`), `src/domain/workbook-dsl.ts`: a list typed in Univer's
+- `src/gateway/xlsx-dv.ts` (`prepareRule`), `src/glad/dsl-schemas.ts`: a list typed in Univer's
   panel, which is JSON there, is written as Excel's own (`src/glad/dv-list.ts`), one of several
   choices for a cell too; `src/glad/repair-lists.ts`, called by `src/gateway/xlsx-gateway.ts` before its edits,
   mends the lists older versions wrote. Test: `apps/sheets/tests/validation-list-save.test.ts`.

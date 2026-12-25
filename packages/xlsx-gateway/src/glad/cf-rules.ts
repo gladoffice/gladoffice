@@ -20,6 +20,13 @@ export interface CfKeptRule {
   readonly ranges?: readonly CfCellArea[] | undefined
 }
 
+export interface ShownCfRules {
+  /** the rules of the file the grid shows, by their place there; without it, all of them */
+  readonly shown?: readonly { n: number; type: string; priority: number }[]
+  /** append mode: the existing rules touching these areas go away */
+  readonly remove?: readonly CfCellArea[]
+}
+
 /** Adds the rules after the sheet's own, with a free priority where they bring none. Sections that
  *  touch an area of `remove` go away first, with all their ranges. */
 export function applyCfRules(

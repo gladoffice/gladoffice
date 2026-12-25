@@ -1390,9 +1390,11 @@ preview worker, within its gzip budget`.
   editor's sources. A string that cannot hold a `$` (a number, an id we make) may stay with a
   comment `replacement-ok: <reason>` on the call's line or the one before. Uses older than the
   check are counted per file in `tools/replacements-allowlist.json`; a count may only fall.
+  Upstream's text that an `if (GLAD)` hook leaves idle (UPSTREAM.md) is not read.
   Acceptance, `tools/tests/check-replacements.test.mjs`:
   `a replacement that is a variable or a filled template is refused`,
   `a function, a plain literal or an allow comment with a reason is fine`,
+  `only what a hook of ours always leaves idle is passed over`,
   `the counts of older uses may only fall`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages

@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import { applyCfRules } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
+import { applyCfRules } from '@gladoffice/xlsx-gateway/glad/cf-rules'
 
 class FakeDxfs {
   internDxf(): number {

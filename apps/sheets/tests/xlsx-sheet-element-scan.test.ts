@@ -15,8 +15,8 @@ import {
   maxSheetIdInWorkbook,
   parseSheetElements,
   pivotCacheReadsFromSheet,
-  renameSheetInPivotCacheSource,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { renameSheetInPivotCacheSource } from '@gladoffice/xlsx-gateway/glad/sheet-list'
 
 const MAIN_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'

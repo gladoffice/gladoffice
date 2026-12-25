@@ -10,7 +10,7 @@ import {
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
-import { createBufferEntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import {
   FORMULA_REFERENCE_PATTERN,
   qualifierMatches,
@@ -95,7 +95,7 @@ export async function checkWorkbook(
   // the gateway's own entries and its one resolver, as its reader and writer use them
   // (Codex reviews 13 and 14)
   // the entries it reads, without a CRC pass over every picture (Codex review 15)
-  const entries = await createBufferEntrySource(Buffer.from(bytes), { checkCRC32: false })
+  const entries = await lazyEntrySource(Buffer.from(bytes))
   const parts = await workbookParts(entries, { read: true })
   const text = async (path: string) => {
     const entry = parts.entry(path)

@@ -23,6 +23,7 @@
       "@gladoffice/pipelines/slides": ["../pipelines/src/slides/index.ts"],
       "@gladoffice/pptx-ops/op-docs": ["../pptx-ops/src/op-docs.ts"],
       "@gladoffice/pptx-ops/font-size": ["../pptx-ops/src/font-size.ts"],
+      "@gladoffice/xlsx-gateway/domain/workbook-dsl": ["../xlsx-gateway/src/glad/workbook-dsl.ts"],
       "@gladoffice/xlsx-gateway/*": ["../xlsx-gateway/src/*"],
       "@gladoffice/i18n": ["../i18n/src/index.ts"],
       "@gladoffice/docs-core/*": ["../docs-core/src/*"],
