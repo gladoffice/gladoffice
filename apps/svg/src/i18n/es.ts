@@ -556,6 +556,8 @@ export default {
     'Se eliminaron las partes de la hoja de estilos que se cargan desde fuera del archivo, como una fuente vinculada.',
   'io.svg.scriptStripped':
     'Se eliminaron los scripts y los controladores de eventos del marcado importado.',
+  'io.svg.outsideStripped':
+    'Se eliminaron las partes del dibujo que se cargan desde fuera del archivo, como una imagen indicada en un estilo.',
   'io.svg.nestedTooDeep':
     'No se puede abrir este dibujo: sus grupos están anidados en más de {levels} niveles. Desagrupa algunos en la aplicación con la que se creó.',
   'io.svg.linkedPictures':

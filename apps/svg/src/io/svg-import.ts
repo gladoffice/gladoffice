@@ -62,6 +62,7 @@ import {
   isUnsafeAttribute,
   preserveHeadElement,
   preservedChildrenOf,
+  strippedKey,
 } from './svg-preserve'
 import {
   SUPPORTED_ELEMENTS,
@@ -108,7 +109,7 @@ function collectAttrs(
   // `attrs` is spread onto the canvas element, so it is sanitised like markup.
   const keep = (name: string, value: string) => {
     if (isUnsafeAttribute(name, value, element.localName))
-      context.preservation.scriptStripped = true
+      context.preservation.stripped.add(strippedKey(name, value))
     else attrs[name] = value
   }
   for (const attribute of Array.from(element.attributes)) {
@@ -373,7 +374,8 @@ function bakeElementStyle(element: Element, context: ImportContext, quiet: Warni
   for (const [property, value] of Object.entries(matched)) {
     if (property in inline || NEVER_BAKED.has(property)) continue
     if (geometry && (geometry.has(property) || GEOMETRY_PROPERTIES.has(property))) continue
-    if (isUnsafeAttribute(property, value)) context.preservation.scriptStripped = true
+    if (isUnsafeAttribute(property, value))
+      context.preservation.stripped.add(strippedKey(property, value))
     else if (XML_NAME.test(property)) element.setAttribute(property, value)
     else remainder.push(`${property}:${value}`)
   }
@@ -441,7 +443,7 @@ function* importElement(
 ): Generator<void, string | null> {
   // Namespace-agnostic: an `<h:script>` in the content tree is dropped like an SVG one.
   if (element.localName === 'script') {
-    context.preservation.scriptStripped = true
+    context.preservation.stripped.add('io.svg.scriptStripped')
     return null
   }
   if (isDefinitionElement(element)) {
@@ -642,7 +644,7 @@ function* importElement(
     const source = element.getAttribute('href') ?? element.getAttribute('xlink:href') ?? ''
     const href = isSafeImageHref(source) ? source : ''
     const web = href !== source && isWebAddress(source)
-    if (href !== source && !web) context.preservation.scriptStripped = true
+    if (href !== source && !web) context.preservation.stripped.add('io.svg.scriptStripped')
     node = createImage({
       ...common,
       ...(web ? { attrs: { ...attrs, [WEB_ADDRESS]: source } } : {}),
@@ -865,11 +867,18 @@ export function* importSvgSteps(
       { count: context.hoistedCount },
     )
   }
-  if (preservation.scriptStripped) {
+  if (preservation.stripped.has('io.svg.scriptStripped')) {
     pushWarning(
       warnings,
       'Scripts and event handlers were removed from the imported markup.',
       'io.svg.scriptStripped',
+    )
+  }
+  if (preservation.stripped.has('io.svg.outsideStripped')) {
+    pushWarning(
+      warnings,
+      'Parts of the drawing that load from outside the file, such as a picture named in a style, were removed.',
+      'io.svg.outsideStripped',
     )
   }
   if (preservation.scriptPreserved) {

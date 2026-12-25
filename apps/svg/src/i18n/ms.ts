@@ -554,6 +554,8 @@ export default {
     'Bahagian helaian gaya yang dimuatkan dari luar fail, seperti fon terpaut, telah dialih keluar.',
   'io.svg.scriptStripped':
     'Skrip dan pengendali peristiwa telah dialih keluar daripada markup yang diimport.',
+  'io.svg.outsideStripped':
+    'Bahagian lukisan yang dimuatkan dari luar fail, seperti imej yang dinyatakan dalam gaya, telah dialih keluar.',
   'io.svg.nestedTooDeep':
     'Lukisan ini tidak dapat dibuka: kumpulannya bersarang lebih daripada {levels} aras. Nyahkumpul sebahagian daripadanya dalam aplikasi tempat lukisan ini dibuat.',
   'io.svg.linkedPictures':

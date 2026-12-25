@@ -556,6 +556,8 @@ export default {
     'Delen van het stijlblad die van buiten het bestand worden geladen, zoals een gekoppeld lettertype, zijn verwijderd.',
   'io.svg.scriptStripped':
     'Scripts en gebeurtenis-handlers zijn verwijderd uit de geïmporteerde markup.',
+  'io.svg.outsideStripped':
+    'Delen van de tekening die van buiten het bestand worden geladen, zoals een in een stijl genoemde afbeelding, zijn verwijderd.',
   'io.svg.nestedTooDeep':
     'Deze tekening kan niet worden geopend: de groepen zijn meer dan {levels} niveaus diep genest. Hef enkele groeperingen op in de app waarin de tekening is gemaakt.',
   'io.svg.linkedPictures':
