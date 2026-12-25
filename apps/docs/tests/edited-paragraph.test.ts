@@ -282,3 +282,31 @@ describe.each([
     expect(body(saved(again).xml)).toBe(swap('>all<', '>alll.<'))
   })
 })
+
+it('a Hebrew word typed in an empty cell turns its paragraph, and the row stays as written', async () => {
+  const props = '<w:tcPr><w:tcW w:w="3000" w:type="dxa"/></w:tcPr>'
+  const control = `<w:sdt><w:sdtPr><w:tag w:val="site"/></w:sdtPr><w:sdtContent>${own('Site')}</w:sdtContent></w:sdt>`
+  const box = `<w:r><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml" id="Box" style="width:60pt;height:20pt"><v:textbox><w:txbxContent><w:p>${run('Boxed')}</w:p></w:txbxContent></v:textbox></v:shape></w:pict></w:r>`
+  const cells = [
+    '<w:p/>',
+    `<w:p>${MARK[0]}${own('all')}${MARK[1]}${PERM[0]}${own('you')}${PERM[1]}</w:p>`,
+    `<w:p>${control}</w:p>`,
+    `<w:p>${own('By ')}${box}</w:p>`,
+  ]
+  const table = `<w:tbl><w:tblPr/><w:tblGrid>${'<w:gridCol w:w="3000"/>'.repeat(4)}</w:tblGrid><w:tr w:rsidR="00AA0003">${cells.map((cell) => `<w:tc>${props}${cell}</w:tc>`).join('')}</w:tr></w:tbl><w:p/>`
+  const { xml } = saved(
+    await editAndSave(table, (editor) => {
+      let at = -1
+      editor.state.doc.descendants((node, pos) => {
+        if (at < 0 && node.isTextblock) at = pos + 1
+      })
+      editor.view.dispatch(editor.state.tr.insertText('שלום', at))
+    }),
+  )
+  expect(xml.replace(/ w14:paraId="[^"]*"/g, '').replace('<w:body>', '')).toBe(
+    table.replace(
+      '<w:p/>',
+      '<w:p><w:pPr><w:bidi/></w:pPr><w:r><w:rPr><w:rtl/></w:rPr><w:t xml:space="preserve">שלום</w:t></w:r></w:p>',
+    ),
+  )
+})

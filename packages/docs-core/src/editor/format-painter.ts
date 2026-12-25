@@ -156,6 +156,9 @@ export function pickUpPainterFormat(
   // raw rPr pass-through belongs to the source run; stamping it on foreign
   // runs would smuggle unmodeled properties across the document
   delete ts.rawRPr
+  // the side of a run is its text's, no format
+  delete ts.rtl
+  delete ts.cs
   if (!includesParaMark) {
     // Char-only brush: resolve the EFFECTIVE character formatting (direct
     // marks → character style → paragraph style → docDefaults) and record it

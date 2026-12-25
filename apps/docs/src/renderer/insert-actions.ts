@@ -15,6 +15,7 @@ import {
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
 import { tableModelToPmNode } from '@gladoffice/docs-core/editor/convert'
+import { effectiveBidi } from '@gladoffice/docs-core/editor/direction'
 import { insertPageBreak } from '@gladoffice/docs-core/editor/page-break'
 import { insertBlock } from '@gladoffice/docs-core/editor/place'
 import { isStraightLineKind } from '@gladoffice/docs-core/editor/shape-svg'
@@ -32,7 +33,10 @@ export function insertTableAt(editor: Editor, rows: number, cols: number): void 
   // Word default single 0.5pt borders: also what generateTableModelXml writes on
   // save — without them the freshly inserted table renders invisible until reload
   const line = { style: 'single', szEighths: 4, color: 'auto' }
+  const { $to } = editor.state.selection
   const table = {
+    // as in Word, the first column stands where the paragraph's lines begin
+    bidiVisual: effectiveBidi($to.parent.attrs),
     rows: Array.from({ length: rows }, () => Array.from({ length: cols }, () => ({ paras: [''] }))),
     colWidthsPct: Array.from({ length: cols }, () => 100 / cols),
     widthPct: 100,
@@ -41,7 +45,6 @@ export function insertTableAt(editor: Editor, rows: number, cols: number): void 
   }
   // inside a cell a top-level docTable insert would split the outer table
   // — Word semantics is a nested child table at the end of the cell
-  const { $to } = editor.state.selection
   for (let depth = $to.depth; depth > 0; depth--) {
     const name = $to.node(depth).type.name
     if (name === 'docTableCell' || name === 'docTableHeader') {

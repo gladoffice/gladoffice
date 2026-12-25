@@ -8,8 +8,10 @@
  * keep their original content.
  */
 import {
+  firstStrongDir,
   PAGE_MARK,
   TOTAL_PAGES_MARK,
+  withRunSides,
   type HeaderFooter,
   type HfImage,
   type HfParagraph,
@@ -200,11 +202,16 @@ export function applyHfText(
     const textAt = own.findIndex((r) => r.text)
     const before = own.filter((r, at) => r.image && at < textAt)
     const after = own.filter((r, at) => r.image && at >= textAt)
+    const written = line === '' ? [] : lineRuns(line, style, had, lang)
+    const words = written.filter((r) => r.instrField === undefined).map((r) => r.text)
+    const dir = firstStrongDir(words.join(''))
+    const bidi = dir ? dir === 'rtl' : !!template.bidi
     return {
       ...template,
       locked: undefined,
       ...(format.align ? { align: format.align } : {}),
-      runs: [...before, ...(line === '' ? [] : lineRuns(line, style, had, lang)), ...after],
+      ...(bidi === !!template.bidi ? {} : { bidi }),
+      runs: [...before, ...withRunSides(written, bidi), ...after],
     }
   })
   const nextParas: HfParagraph[] = []

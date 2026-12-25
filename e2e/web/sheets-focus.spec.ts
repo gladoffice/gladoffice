@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
-import { modKey } from './sheets-nightly-helpers'
+import { modKey, ribbonControl } from './sheets-nightly-helpers'
 
 type SheetsWindow = Window & {
   __gladofficeDebug?: {
@@ -357,6 +357,33 @@ test('Sheets Shift+Home then Ctrl+B bolds the text typed in a cell', async ({
   await page.keyboard.type('a')
   await page.keyboard.press('Enter')
   await expect.poll(() => cell('A2')).toMatch(/"v":"abc"/)
+})
+
+test('text typed right after a choice from a ribbon menu reaches the cell', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await frame.locator('[data-command="tab.View"]').click()
+  // a command that writes no cell: Univer itself takes the focus only when the cell changes
+  await (await ribbonControl(frame, 'ribbon.menu:appFreezePanes')).click()
+  await frame.locator('[data-command="ribbon.menu:appFreezePanes/freeze-top-row"]').click()
+  await page.keyboard.type('42')
+  await page.keyboard.press('Enter')
+  await expect
+    .poll(() =>
+      frame
+        .locator('body')
+        .evaluate(() =>
+          (window as SheetsWindow).__gladofficeDebug?.univerAPI
+            ?.getActiveWorkbook()
+            .getActiveSheet()
+            .getRange('A1')
+            .getValue(),
+        ),
+    )
+    .toBe(42)
 })
 
 test('Sheets Alt+= sums the numbers above the cell', async ({ page }) => {
