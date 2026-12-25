@@ -2,7 +2,8 @@
 import { PdfError } from '../errors';
 import { PdfDocument } from '../pdfium/document';
 import { createBlankDocument } from '../pdfium/create';
-import { deletePages, importPages } from '../pdfium/pages';
+import { mendLinks } from '../pdfium/links';
+import { deletePages, getPageBoxes, importPages } from '../pdfium/pages';
 import { DisplayTransform } from '../text/model/DisplayTransform';
 import { pageGrid } from './page-tools-layout';
 import { flattenPageWidgets } from './page-tools-widgets';
@@ -67,6 +68,27 @@ export async function createGridSplit(
         output.invalidatePageInfo(start + cell);
       }
     }
+    // a link opens the cell that shows its place, one to a whole page the first
+    const [from, to] = [source, output];
+    const copies = Array.from({ length: source.pageCount * count }, (_, k) =>
+      Math.floor(k / count),
+    );
+    mendLinks(to, from, copies, 1, ({ pageIndex, x, y }) => {
+      const { width, height } = from.pageInfo(pageIndex);
+      const place =
+        y === undefined
+          ? { x: 0, y: height }
+          : DisplayTransform.fromPage(from.m, from.page(pageIndex), width, height).apply(
+              x ?? getPageBoxes(from, pageIndex).crop.left,
+              y,
+            );
+      // a place on the line between two cells is in the one after it
+      const cellAt = (part: number, cells: number) =>
+        Math.min(cells - 1, Math.max(0, Math.floor(part * cells + 0.001)));
+      const cell = cellAt(1 - place.y / height, rows) * cols + cellAt(place.x / width, cols);
+      const page = 1 + pageIndex * count + cell;
+      return { page, y: y ?? getPageBoxes(to, page).crop.top };
+    });
     deletePages(output, [0]);
     return output.save();
   } finally {
