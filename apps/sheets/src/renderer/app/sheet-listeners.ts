@@ -4,6 +4,7 @@ import type { RefObject, Dispatch, SetStateAction } from 'react'
 import {
   cellValueBounds,
   loadVisibleRange,
+  hasCellVisuals,
   queueSparklineInstall,
   RECALC_MAX_FAILURES,
   queueFormulaRecalc,
@@ -63,6 +64,7 @@ import {
   recordSheetRename,
   journalSize,
   mutationNumber,
+  sameMutation,
   recordDefinedNamesChange,
   recordNoteChange,
   recordStructuralOp,
@@ -171,12 +173,15 @@ export function installJournalListener(deps: JournalListenerDeps) {
   /** the step an Undo or Redo is in, or else the newest one, still on top of the history */
   const topStep = () => runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
   const isUndo = (params: unknown) =>
-    topStep()?.undoMutations.some((mutation) => mutation.params === params) ?? false
+    topStep()?.undoMutations.some((past) => sameMutation(past.params, params)) ?? false
   /** the Undo that brings deleted rows or columns back; its next cell write fills them */
   let restoring: { step: unknown; filled: boolean } | undefined
   const restore = () => (restoring?.step === topStep() ? restoring : undefined)
   const report = (state: LazyWorkbookState, event: GridChange) =>
     setPendingEdits(journalSize(state.editJournal), placeOf(runtime, event))
+  const redrawCellVisuals = (state: LazyWorkbookState) =>
+    hasCellVisuals(state) &&
+    queueSparklineInstall(runtime, lazyWorkbookRef, sparklineDisposablesRef, sparklineTimerRef)
   /** between the mark that cells will be inserted or deleted and the one that they were */
   let movingCells = false
   installFilterRows(runtime, lazyWorkbookRef)
@@ -334,7 +339,10 @@ export function installJournalListener(deps: JournalListenerDeps) {
       movingCells = !moved.op
       for (const [sheetId, bounds] of recordCellsMoved(runtime, state, moved))
         queueChartDataSync(sheetId, bounds)
-      if (moved.op) refreshLazyVisuals(state)
+      if (moved.op) {
+        refreshLazyVisuals(state)
+        redrawCellVisuals(state)
+      }
       dragFilters(state, moved)
       report(state, event)
       queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
@@ -522,6 +530,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         )
       })
       refreshLazyVisuals(state)
+      redrawCellVisuals(state)
       moveFilters(state, structuralSheetId, structuralOp)
       movePivotSources(state, structuralSheetId, structuralOp)
       // Allow-edit ranges are kept in screen space; the page-break
@@ -621,13 +630,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         startColumn: Math.min(...valueEntries.map((entry) => entry.column)),
         endColumn: Math.max(...valueEntries.map((entry) => entry.column)),
       })
-      // Sparkline values read live from the grid — re-render them too.
-      if (
-        state.editJournal.sparklineAdds.length > 0 ||
-        state.file.sheets.some((sheet) => sheet.sparklines.length > 0)
-      ) {
-        queueSparklineInstall(runtime, lazyWorkbookRef, sparklineDisposablesRef, sparklineTimerRef)
-      }
+      redrawCellVisuals(state)
     }
     if (
       !state.formulaMode &&

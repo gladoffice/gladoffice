@@ -7,6 +7,7 @@
  * AI proposes; every function receives its App-scope context explicitly.
  * The ops themselves live in op-executor/.
  */
+import { keepOperations, lastOperation } from './edit-journal-moves'
 import { beginUndoBatch, inOneStep, undoLastStep } from './undo-batch'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -159,9 +160,16 @@ async function applyChangePlanNow(
   const stale = options.verifyBeforeApply?.()
   if (stale) return stale
   const undoBatch = beginUndoBatch(runtime)
+  const before = lastOperation()
   let anyApplied = false
   const { agentGuard } = options
-  const commit = agentGuard?.commit ?? ((write: () => void) => write())
+  // inside the run's own check: a person's edit in a wait is no part of the step
+  const commit = (write: () => void) => {
+    // what it returns goes to the guard, which refuses a write that waits
+    const own = () => undoBatch.own(write)
+    if (agentGuard) agentGuard.commit(own)
+    else own()
+  }
   // what a part writes beside the grid has no other report than this
   let part: object = {}
   const cutsBefore = textCuts.count
@@ -211,7 +219,10 @@ async function applyChangePlanNow(
           run.markApplied()
           return result
         }),
-      ifAlone: agentGuard?.ifAlone ?? ((write) => (write(), true)),
+      takeBack: (write) => {
+        const own = () => undoBatch.own(write, true)
+        if (!agentGuard?.ifAlone(own)) own()
+      },
       userFacing: options.userFacing ?? false,
     }
     // Checked for the whole batch BEFORE anything applies — a mid-loop
@@ -313,8 +324,8 @@ async function applyChangePlanNow(
     // and a budget-dropped batch must not advertise the ⌘Z rollback.
     undoBatch.settle()
     // An AI plan is all or nothing: undo the part that landed, so the model never
-    // works on a half-applied batch (docs/spec/sheets-agent.md, Edits and undo); not over an
-    // edit of the person's, which joined the batch.
+    // works on a half-applied batch (docs/spec/sheets-agent.md, Edits and undo); not under a
+    // newer edit of the person's.
     if (anyApplied && agentGuard && undoBatch.step()) {
       try {
         await undoLastStep(runtime, workbook.getId(), agentGuard.ifAlone)
@@ -328,6 +339,7 @@ async function applyChangePlanNow(
       : { ok: false, reason }
   } finally {
     undoBatch.settle()
+    if (aiBulkUndoGate.dropped) keepOperations(state.editJournal, before)
     agentGuard?.landed(undoBatch.step())
   }
 }

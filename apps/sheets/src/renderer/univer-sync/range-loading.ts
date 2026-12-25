@@ -856,10 +856,9 @@ export function captureSheetFileState(
   result: WorkbookRangeResult,
 ): void {
   if (!state.sheetProtections.has(sheetId)) {
-    state.sheetProtections.set(
-      sheetId,
-      result.sheetProtection ?? { protected: false, hasPassword: false },
-    )
+    const { protected: on, hasPassword } = result.sheetProtection ?? {}
+    // a password beside protection that is off guards nothing
+    state.sheetProtections.set(sheetId, { protected: !!on, hasPassword: !!on && !!hasPassword })
   }
   if (!state.sheetPageBreaks.has(sheetId)) {
     state.sheetPageBreaks.set(sheetId, {

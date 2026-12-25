@@ -115,6 +115,7 @@ function cell(text: string, caret = text.length) {
   return {
     settle,
     text: () => doc.getBody()!.dataStream.slice(0, -2),
+    caret: () => range.startOffset,
     type: async (key: string) => {
       send('Input', key, key)
       await settle()
@@ -148,13 +149,14 @@ it('text committed in one step enters the cell once, before what is typed next',
 })
 
 it('text committed in one step goes where the caret is, and Undo takes it out', async () => {
-  const { compose, text, undo, redo } = cell('ab', 1)
+  const { compose, text, caret, undo, redo } = cell('ab', 1)
   await compose(['中文'], '中文', true)
   expect(text()).toBe('a中文b')
   await undo()
   expect(text()).toBe('ab')
   await redo()
   expect(text()).toBe('a中文b')
+  expect(caret()).toBe(3)
 })
 
 for (const inOneTask of [false, true])

@@ -20,3 +20,13 @@ index e019b7a..03235b4 100644
  	tabLineBreakExtension(breaker);
  	customBlockLineBreakExtension(breaker);
  	breaker = new LineBreakerLinkEnhancer(breaker);
+@@ -26643,7 +26643,8 @@ var Transformer = class extends Disposable {
+ 		const { isCropper } = this._getConfig(applyObject);
+ 		const targetObject = this._findGroupObject(applyObject);
+ 		if (this._selectedObjectMap.has(targetObject.oKey)) return;
+-		if (!evt.ctrlKey || SINGLE_ACTIVE_OBJECT_TYPE_MAP.has(targetObject.objectType)) {
++		// Modified by GladOffice: on a Mac Cmd+click adds an object, as Ctrl+click opens a menu there
++		if (!(evt.ctrlKey || evt.metaKey) || SINGLE_ACTIVE_OBJECT_TYPE_MAP.has(targetObject.objectType)) {
+ 			this._selectedObjectMap.clear();
+ 			this._clearControlMap();
+ 		}

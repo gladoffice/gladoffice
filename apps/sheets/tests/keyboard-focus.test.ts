@@ -101,6 +101,22 @@ it('the Watch Window takes the focus, and Escape or its close button gives it ba
   expect(focusGrid).toHaveBeenCalledTimes(1)
 })
 
+it('Escape on the File button goes back to the grid, with its menu open to the button', async () => {
+  const focusGrid = vi.fn()
+  mounted = mountChromePart(Chrome, {}, { actions: { focusGrid } })
+  const file = mounted.target.querySelector<HTMLElement>('.ribbon-tabs [aria-haspopup="menu"]')!
+  file.focus()
+  click(file)
+  await tick()
+  expect(file.getAttribute('aria-expanded')).toBe('true')
+  keydown(document.activeElement!, { key: 'Escape' })
+  await tick()
+  expect(file.getAttribute('aria-expanded')).toBe('false')
+  expect(focusGrid).not.toHaveBeenCalled()
+  keydown(file, { key: 'Escape' })
+  expect(focusGrid).toHaveBeenCalledTimes(1)
+})
+
 it('a choice from a ribbon menu gives the focus to the grid', async () => {
   const focusGrid = vi.fn()
   mounted = mountChromePart(Chrome, {}, { actions: { focusGrid } })

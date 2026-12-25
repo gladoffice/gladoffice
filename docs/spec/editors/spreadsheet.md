@@ -1103,7 +1103,8 @@ typing, Ctrl+Enter and Replace All`.
     brings none in the grid (`=A1*2` shows 25, where Excel takes the currency over too). The cell's
     own format, its row's or column's, and one chosen for the formula later, General too, stay, and
     so does the General that Clear Formats leaves. Undo of the formula takes the format away with it
-    and leaves a General chosen before. A file's formula nobody edited is saved as it is, whatever
+    and leaves a General chosen before. Undo of Paste Formats or Clear Formats over a formula gives
+    the save the style from before it, not the General that they left. A file's formula nobody edited is saved as it is, whatever
     the grid shows. Acceptance
     (`apps/sheets/tests/taken-format.test.ts`): `a formula typed, filled or pasted is saved in the
 format it shows`, `Undo takes the format away, Redo brings it again`, `a format somebody chose is
@@ -1712,8 +1713,10 @@ but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `a
       distance from the corner of the sheet, whatever happens to the lines before it
       (`a picture set neither to move nor to size stays where it is on the sheet`). It is measured
       when all rows above it are loaded; until then it stands with its cell. A save does the same
-      for one nobody moved when its lines were hidden, shown, filtered or resized, and leaves every
-      other drawing as it is (`kept-size-save.test.ts`). A turned shape that sizes with its cells
+      for one nobody moved when lines under it (or, for a fixed one, before it) were hidden, shown,
+      filtered or resized and its own ends no longer give that size, and leaves every other drawing
+      as it is (`kept-size-save.test.ts`, `the save leaves the ends of a picture alone while its own
+still give its size`). A turned shape that sizes with its cells
       keeps its size and place on screen when lines under it are hidden (`a turned shape stays
 where it is when lines under it are hidden`). A print area of hidden cells alone gets no page; with nothing left, Print
       says there is nothing to print, and Export HTML writes the sheet's heading without a
@@ -2650,7 +2653,9 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
   blank lines and lose what the file had there. Undo always reverses the newest row or
   column operation, and whatever was recorded after it has been undone too: the list of
   operations is cut back to just before it (`edit-journal-structure.ts`), after a check
-  that the Undo is its exact inverse; if not, the Undo is recorded as an operation. So the
+  that the Undo is its exact inverse; if not, the Undo is recorded as an operation. An AI batch
+  too large for the history is not undone with it: its merges and sizes stay in the list, where the
+  Undo moves them. So the
   save writes the file as if nothing had been deleted, with its charts, pictures, links,
   row heights and tables. What the session had changed on those lines before the delete
   (cells, fills, links, page breaks), the places of pictures, allow-edit ranges and the
@@ -2662,7 +2667,8 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
   `a delete that was undone leaves every part of the saved file as it was` (rows and
   columns, seven real workbooks, also with a save in between), `what was edited on the
 deleted lines before the delete is back after Undo, and nothing else`, `a file's chart and picture stand where they stood
-after the Undo`, `merged cells and a size set after the delete do not keep the Undo from
+after the Undo`, `Undo of a delete keeps the merges and sizes of a later batch that the history had
+no room for`, `merged cells and a size set after the delete do not keep the Undo from
 giving the lines back`, `Redo deletes the lines again, and Undo brings them back once
 more`, `rows inserted by hand where rows were deleted stay blank rows`, `one Undo of a batch
 that wrote cells and then deleted rows takes the cells back too`, `a picture added this
@@ -2740,13 +2746,14 @@ deleted with their rows are whole again after Undo`; in
   | the text box of a note's shape                                                                                                                  | the note                               | written empty with every change of notes                                                                                                                                                                       |
   | the note that repeats a comment thread                                                                                                          | the thread                             | written (Comments)                                                                                                                                                                                             |
 
-  The grid cannot show a picture in a cell or any other rich value, so an Undo could only write
+  The grid has no value for a picture in a cell or any other rich value, so an Undo could only write
   back what stood for it. The journal of edits therefore remembers which steps led to a cell's
   first new value; when Undo takes one of them back, the cell is the file's again and the save
   does not write it. This holds for every step, a cut, a sort and cells put in or taken out
-  included. Without the Undo, a cell moved by a cut, a sort or cells put in loses its picture:
-  the journal writes what the grid holds at the new place. Acceptance: `a picture in a cell: …` in
-  `undo-delete-save.test.ts`.
+  included. A cell that moves takes its picture along: the save moves the file's own cell, and the
+  screen draws the picture where the same moves take it, and not on a cell with a new value.
+  Acceptance: `a picture in a cell: …` and `a picture in a cell, …: the screen and the save have
+it where the cell is` in `undo-delete-save.test.ts`.
 
   Copies that stay, and why:
 
@@ -2783,8 +2790,8 @@ deleted with their rows are whole again after Undo`; in
   grid's own Undo, which moves them back with those that loaded since. The step is held by its
   entry of the grid's history and goes with it. What loads from the file, or a person does,
   while an assistant's run waits is not read into the run's step by it; a person's own edit in
-  that time shares the step, as its cells do, and after a person's Undo in that time, which
-  takes back the run so far, the rest of the run is a step of its own. Links, cell
+  that time is a step of its own, and after it, or after a person's Undo in that time, which
+  takes back the run so far, the rest of the run is another. Links, cell
   protection, sparklines, charts, slicer and timeline panels and row and column groups put
   themselves back, in the same step. Undo of a row height, a column width or a hidden or shown
   row or column writes no size back: it takes what the edit gave the file out of the save, so
@@ -2908,7 +2915,8 @@ once the workbook is open, unless another part took it`; E2E (`e2e/web/sheets-fo
   as it opens again, not Univer's larger one. Acceptance: `apps/sheets/tests/excel-limits.test.ts`.
 - **A picture's corner** scales it in proportion, as in Excel, and an edge stretches it
   (`inProportion`, `workbook-visuals/editable-frame.tsx`). Acceptance: `a picture's corner keeps its
-proportions`.
+proportions`. The picture fills its frame, as the file has it (`a picture fills its frame, also one stretched by an
+edge`).
 - **A dropdown list beside the open cell editor** has no search field: it took the focus, and with it
   what was typed into the cell (`patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch`).
   Opened by the cell's arrow, the list has one, and Escape there closes the list and goes back to the
@@ -3243,7 +3251,9 @@ saves its drawing and undoes`;
   (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`,
   `patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch`). Acceptance (E2E,
   `sheets-dialogs.nightly.spec.ts`):
-  `Sheets Cmd adds a range with the mouse, on the grid and in a formula`.
+  `Sheets Cmd adds a range with the mouse, on the grid and in a formula`. Cmd adds a picture, shape or
+  chart to the selected ones too (`patches/@univerjs%2Fengine-render@0.25.1.patch`;
+  `object-multi-select.test.ts`).
 - **Formats of several ranges (2026-12-24).** The formulas of a conditional format are written
   for one cell, and the others count from it. In a file that is the corner of the box around
   all its ranges, also when it lies in none of them (`B3:C6 F1:G2`: B1), as in all rules
@@ -3618,7 +3628,7 @@ saves its drawing and undoes`;
   happens inside one script's task (Playwright gives Firefox a `£` this way, and `£5.50` became
   `5.50££`). Univer noted the text only after a wait. In Firefox one Undo now takes the
   composition back; before, the input event Firefox sends after a composition's end was a step of
-  its own, so the first Undo did nothing. Both are in
+  its own, so the first Undo did nothing. Redo of a composed word leaves the caret after it. All are in
   `patches/@univerjs%2Fdocs-ui@0.25.1.patch` (`cell-composition.test.ts`; E2E,
   `sheets-region.spec.ts`: `money, brackets and hours over 24 typed in Britain`, in Firefox).
 - **Names spelled like a function (2026-12-25).** A defined name may be spelled like a function or a
@@ -3671,8 +3681,9 @@ one`; `Suggestions in the formula bar, by mouse and during an IME composition`).
   on another cell. The menus have the roles of accessibility.md (Names, roles and states), set by
   the `@univerjs/ui` patch, a count box is named by the words around it, and a closed menu is
   hidden. Shift+F6 in the grid goes to the selected sheet's tab, as Tab there moves to the next
-  cell; ← and → switch sheets, Escape goes back to the grid, and F6 or Shift+F6 goes on to the top
-  bar; while a cell is edited Shift+F6 is F6 (accessibility.md, No trap). The menus are Univer's,
+  cell; ← and → switch sheets, Escape goes back to the grid, as it does from the File button and the
+  row it is in (`Escape on the File button goes back to the grid, with its menu open to the button`,
+  `keyboard-focus.test.ts`), and F6 or Shift+F6 goes on to the top bar; while a cell is edited Shift+F6 is F6 (accessibility.md, No trap). The menus are Univer's,
   which opens them for a pointer only: `apps/sheets/src/renderer/univer-menu-keys.ts` moves the
   focus, with the shared `menuRowsKey` (`@gladoffice/ui/svelte/menu`), opens a submenu with a
   click on its row, and closes it as the pointer leaving it does. Acceptance

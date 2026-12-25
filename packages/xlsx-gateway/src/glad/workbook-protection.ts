@@ -42,3 +42,14 @@ export function applyWorkbookProtection(workbookXml: string, lockStructure: bool
   }
   return added
 }
+
+/** A password beside protection that is off guards nothing, and would lock the sheet once it is on. */
+export const withoutIdlePassword = (worksheetXml: string): string =>
+  worksheetXml.replace(/<sheetProtection\b[^>]*>/, (element) =>
+    /\ssheet\s*=\s*["'](?:1|true)["']/.test(element)
+      ? element
+      : element.replace(
+          /\s(?:password|algorithmName|hashValue|saltValue|spinCount)\s*=\s*(?:"[^"]*"|'[^']*')/g,
+          '',
+        ),
+  )
