@@ -764,6 +764,7 @@ export default {
     '大部分页面是扫描图像，在新文件中仍会保留为图像。请先运行OCR以获得可编辑的文字。',
   'convert.pagesAsImages': '以下页面已转换为图像，而非可编辑文字：第{pages}页',
   'convert.pagesLeftOut': '以下页面未转换为单元格：第{pages}页。如果某页是扫描件，请先运行OCR。',
+  'convert.commentsLeftOut': '新文件中未包含的批注和标记：{count}',
   'convert.noImages': '未找到图片',
   'imageTools.crop': '裁剪图片',
   'imageTools.cutout': '去背景（抠图）',

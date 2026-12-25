@@ -817,6 +817,8 @@ export default {
   'convert.pagesAsImages': 'In Bilder statt in bearbeitbaren Text umgewandelt: Seite {pages}',
   'convert.pagesLeftOut':
     'Nicht in Zellen umgewandelt: Seite {pages}. Falls eine Seite ein Scan ist, führen Sie zuerst OCR aus.',
+  'convert.commentsLeftOut':
+    'Kommentare und Anmerkungen, die nicht in der neuen Datei sind: {count}',
   'convert.noImages': 'Keine Bilder gefunden',
   'imageTools.crop': 'Bild zuschneiden',
   'imageTools.cutout': 'Hintergrund entfernen',

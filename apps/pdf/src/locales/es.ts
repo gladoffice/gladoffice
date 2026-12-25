@@ -802,6 +802,7 @@ export default {
   'convert.pagesAsImages': 'Convertido en imágenes, no en texto editable: página {pages}',
   'convert.pagesLeftOut':
     'No se ha convertido en celdas: página {pages}. Si una página es un escaneo, ejecuta OCR primero.',
+  'convert.commentsLeftOut': 'Comentarios y anotaciones que no están en el nuevo archivo: {count}',
   'convert.noImages': 'No se encontraron imágenes',
   'imageTools.crop': 'Recortar imagen',
   'imageTools.cutout': 'Quitar fondo',
