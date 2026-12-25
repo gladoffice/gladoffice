@@ -4,12 +4,7 @@ import { Rectangle, type IRange } from '@univerjs/core'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import type { WorkbookRangeResult } from '../../shared/desktop-api'
-import {
-  changesStructure,
-  isSheetRemoved,
-  journalSize,
-  toRecalcUserInput,
-} from '../edit-journal'
+import { changesStructure, isSheetRemoved, journalSize, toRecalcUserInput } from '../edit-journal'
 import { cellKey, recalcReadRanges, closureFetchRanges } from '../formula-closure'
 import { t } from '../i18n/locale'
 import { heldCells } from '../held-cells'
