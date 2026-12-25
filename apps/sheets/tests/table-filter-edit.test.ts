@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet-screen.md, The filter of a file's table: what a choice in
 // it changes in the saved file, and what it leaves.
+import { ICommandService } from '@univerjs/core'
+import { SmartToggleSheetsFilterCommand } from '@univerjs/sheets-filter'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterAll, afterEach, expect, it } from 'vitest'
@@ -222,14 +224,29 @@ it("a filter laid on a table whose buttons are off covers the table's rows witho
   ] as const) {
     await open(zipSync(files))
     await f.runOps([{ op: 'insert_rows', sheetId: 'data', row: 1, count: 1 }])
-    const range = { startRow: 1, startColumn: 0, endRow: endRow + 1, endColumn }
-    await f.command('sheet.command.set-filter-range', { range })
+    // the grid's interface registers it
+    const commands = f.runtime.univer.__getInjector().get(ICommandService)
+    commands.registerCommand(SmartToggleSheetsFilterCommand)
+    f.workbook.setActiveSheet(f.worksheet)
+    f.worksheet.setActiveRange(f.worksheet.getRange(1, 0, endRow + 1, endColumn + 1))
+    const selected = () => f.worksheet.getSelection()?.getActiveRange()?.getA1Notation()
+    const before = selected()
+    await f.command('sheet.command.smart-toggle-filter')
     expect(f.worksheet.getFilter()?.getRange().getA1Notation()).toBe('A2:C10')
     await choose(0, '20')
     expect(hiddenOnScreen()).toEqual([4, 5, 6, 7, 8, 9, 10])
     const { hidden, table } = await saved()
     expect(hidden).toEqual([4, 5, 6, 7, 8, 9, 10])
     expect(table).toContain('<autoFilter ref="A2:C10">')
+    // the grid hands the command the selection's own range: Delete still empties only what is selected
+    expect(selected()).toBe(before)
+    await f.command('sheet.command.clear-filter-criteria')
+    const rows = () => f.worksheet.getRange('A3:C11').getValues()
+    const kept = rows().map((row, r) =>
+      row.map((value, c) => (r < endRow && c <= endColumn ? null : value)),
+    )
+    await f.command('sheet.command.clear-selection-content')
+    expect(rows()).toEqual(kept)
     f.dispose()
   }
   await open(zipSync(files))

@@ -325,16 +325,17 @@ export function tableOverlapping(
   return null
 }
 
-/// Lays a filter inside a file's table over that whole table without its totals, which is
-/// where the save writes it.
-export function spreadOverTable(state: LazyWorkbookState, sheetId: string, range: RangeBounds) {
+/// Where a filter laid on `range` goes: inside a file's table over that whole table without its
+/// totals, as the save writes it. A new range, as the grid's selection may hold the given one.
+export function filterAreaFor(state: LazyWorkbookState, sheetId: string, range: RangeBounds) {
   const ops = state.editJournal.structuralOps.get(sheetId) ?? []
   for (const table of state.file.sheets.find(({ id }) => id === sheetId)?.tables ?? []) {
     const area = shiftCellArea(table.range, ops)
     if (area && range.startRow >= area.startRow && range.endRow <= area.endRow)
       if (range.startColumn >= area.startColumn && range.endColumn <= area.endColumn)
-        Object.assign(range, area, { endRow: area.endRow - (table.totalsRowCount ?? 0) })
+        return { ...area, endRow: area.endRow - (table.totalsRowCount ?? 0) }
   }
+  return range
 }
 
 /** Model-facing reasons for the Edit PivotTable refusals. */
