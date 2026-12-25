@@ -292,16 +292,10 @@ it('a filter read from a file compares sizes with its number and keeps every oth
   const sheet = f.sheet()
   const read = (val: string, operator?: 'greaterThan' | 'equal' | 'notEqual') => {
     f.state.appliedFilterSheets.clear()
-    applySheetFilter(
-      f.runtime,
-      sheet,
-      f.state,
-      sheet.getSheetId(),
-      {
-        autoFilter: { startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 },
-        autoFilterColumns: [{ colId: 0, customs: { filters: [{ val, operator }] } }],
-      } as unknown as WorkbookRangeResult,
-    )
+    applySheetFilter(f.runtime, sheet, f.state, sheet.getSheetId(), {
+      autoFilter: { startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 },
+      autoFilterColumns: [{ colId: 0, customs: { filters: [{ val, operator }] } }],
+    } as unknown as WorkbookRangeResult)
     f.state.editJournal.filterDirty.add(sheet.getSheetId())
     // any change of a filter compares every row again
     expect(() => sheet.getFilter()!.getFilteredOutRows()).not.toThrow()
