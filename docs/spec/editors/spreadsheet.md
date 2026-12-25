@@ -3514,6 +3514,7 @@ saves its drawing and undoes`;
     `has the value of the file again, also after it was computed here`,
     `is one too deep for the stack`;
     (the same file)
+    `a formula over whole columns of a sheet is right after the sheet is renamed`,
     `LET and LAMBDA are right at every step, from the file and typed`,
     `a sum over sheets keeps its value, whatever sheet comes between`,
     `a formula of a copied sheet that names a table keeps its value, and says so`;
@@ -3556,7 +3557,9 @@ saves its drawing and undoes`;
     may have.
   - A range from one cell of a table to another is read
     (`SUM(Items[[#Headers],[Cost]]:Items[[#This Row],[Cost]])`, a running total): Univer joins no
-    row to a cell, so an end in `[#This Row]` becomes `INDEX(column,ROW()-n)`. Not computed is one
+    row to a cell, so an end in `[#This Row]` becomes `INDEX(column,ROW()-n)`. Univer cannot join that
+    either in a table with one row: a formula of the file is held to its value while the table has
+    one. Not computed is one
     between references of several cells (`Items[a]:Items[b]`, which Excel writes
     `Items[[a]:[b]]`); one of the file is held, one typed here shows an error and is right in
     Excel.
@@ -3565,6 +3568,7 @@ saves its drawing and undoes`;
     `and names spelled like a function are computed at every step, and keep their text`,
     `of one row read the row of their formula, also after rows and columns were added`,
     `make a running total, from the file and typed, from the header or down to the totals`,
+    `leave a running total of the file its value while its table has one row, and compute it again after`,
     `may be a table alone, or a column alone inside of the table`,
     `without a table are text outside one and on a copied sheet, and a defined name goes before a table`,
     `follow a renamed column, a renamed sheet and a table dragged whole`,

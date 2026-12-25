@@ -244,6 +244,25 @@ describe('table references', () => {
     expect(strFromU8(unzipSync(saved)['xl/worksheets/sheet1.xml']!)).toContain(`<f>${down}</f>`)
   }, 120_000)
 
+  it('leave a running total of the file its value while its table has one row, and compute it again after', async () => {
+    const down = 'SUM(Items[[#Headers],[Cost]]:Items[[#This Row],[Cost]])'
+    const own = { E2: { f: down, v: 7 }, F2: { f: `IFERROR(${down},0)`, v: 7 } }
+    const b = await liveWorkbook(trickyBook({}, {}, own))
+    await put(b, 'Stock', 'B3', 6)
+    await b.settle()
+    const now = () => ['E2', 'F2'].map((a1) => value(b, 'Stock', a1))
+    // the cost in the first row
+    expect(now()).toEqual([5, 5])
+    await perform(b, { kind: 'delete', axis: 'row', sheet: 'Stock', at: 2, count: 2 })
+    await b.settle()
+    expect(now()).toEqual([7, 7])
+    const again = await liveWorkbook(await b.save(), 'again.xlsx')
+    expect(['E2', 'F2'].map((a1) => value(again, 'Stock', a1))).toEqual([7, 7])
+    await b.run('univer.command.undo')
+    await b.settle()
+    expect(now()).toEqual([5, 5])
+  }, 120_000)
+
   it('may be a table alone, or a column alone inside of the table', async () => {
     const own = {
       Q8: { f: 'ROWS(Items)*100+SUM(Items)', v: 324 },

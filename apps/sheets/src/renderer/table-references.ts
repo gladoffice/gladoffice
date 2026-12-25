@@ -201,6 +201,25 @@ export function expandTables(
   })
 }
 
+/** Whether a range of the formula, asked for only where a table has one row, ends in the row of a table that is left with one row: the engine
+ *  joins no cell to that, and an IFERROR would hide it. */
+export function endsInLoneRow(ask: () => string | undefined): boolean {
+  const lone = (table?: EngineTable) =>
+    !!table?.area && table.area.startRow + table.headers === table.area.endRow - table.totals
+  if (![...tables.values()].some(lone)) return false
+  const formula = ask()
+  if (!formula) return false
+  let found = false
+  editTableReferences(formula, (name, asked, isEnd) => {
+    found ||=
+      isEnd &&
+      lone(tables.get(name.toLowerCase())) &&
+      tableRequest(asked).parts.includes('#this row')
+    return undefined
+  })
+  return found
+}
+
 export const namesTable = (formula: string) => expandTables(formula) !== formula
 
 /** Called before a deletion of lines, gives what notes after it the tables that are narrower or gone:

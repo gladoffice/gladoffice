@@ -16,7 +16,7 @@ import {
 } from '@univerjs/engine-formula'
 import { fileValueAt, keptFormulaAt } from './file-cells'
 import { hold, isHeld, withoutHold } from './held-cells'
-import { namesTable } from './table-references'
+import { endsInLoneRow, namesTable } from './table-references'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { hasUsableCachedValue } from './univer-sync'
 import { constantCell } from './univer-sync/cell-text'
@@ -109,6 +109,7 @@ export function installFormulaGuard(
       const formula = added?.has(service.currentSubUnitId) && fileFormula()
       if (formula && (formula.includes('[') || namesTable(formula)))
         throw new Error('no such table')
+      if (endsInLoneRow(fileFormula)) throw new Error('no such range')
       setRuntimeData.call(this, result)
       const cell = cellNow()
       if (cell && isHeld(cell)) cell.custom = withoutHold(cell)
