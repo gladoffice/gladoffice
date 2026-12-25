@@ -3,12 +3,11 @@
 // docs/spec/editors/spreadsheet.md, Drawings in cells: sparklines and pictures in cells stand where
 // their cells went, on a copied sheet too, and the save has the added ones in the same places.
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { recordCellsMoved } from '../src/renderer/range-move'
 import { addedSparklinesNow, fileSparklinesNow } from '../src/renderer/moved-file-state'
-import { lazyGateFailure } from '../src/renderer/plan-operations/gates'
 import { loadWorkbookVisuals } from '../src/renderer/visuals-loader'
 import { cellImagesNow } from '../src/renderer/workbook-visuals/cell-images-now'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
+import { value } from './shared-agent-fixture'
 
 let f: ReturnType<typeof ribbonOpsFixture>
 beforeEach(() => {
@@ -212,20 +211,23 @@ it('a copied sheet shows the sparklines and cell pictures of its source, read fr
 })
 
 it.each([
-  { op: 'sort_range', range: 'A1:B8', byColumn: 'B', order: 'asc' },
-  { op: 'remove_duplicates', range: 'A1:B8' },
-  { op: 'move_range', source: 'A1:B8', target: 'G1' },
-] as const)('the assistant is refused $op over a picture in a cell', async (op) => {
+  { op: 'sortRange', range: 'A1:B8', byColumn: 'B', order: 'asc' },
+  { op: 'sortRange', range: 'A1:B3000', byColumn: 'B', order: 'asc' },
+  { op: 'removeDuplicates', range: 'A1:B8' },
+  { op: 'moveRange', source: 'A1:B8', target: 'G1' },
+])('the assistant is refused $op over a picture in a cell, however few cells', async (op) => {
   await loadWorkbookVisuals()
-  const refusal = () => lazyGateFailure(f.state, { ...op, sheetId: 'data' } as never)?.messageKey
-  expect(refusal()).toBe('appCellPicturesNoMove')
-  // once it stands elsewhere, the cells are free again
-  recordCellsMoved(f.runtime, f.state, {
-    unitId: f.workbook.getId(),
-    subUnitId: 'data',
-    op: { kind: 'move-range', from: at(5, 0), to: at(5, 8) },
-  })
-  expect(refusal()).toBeUndefined()
+  await f.begin()
+  const propose = async (range: object = {}) =>
+    value(await f.execute({ summary: 'Edit', operations: [{ ...op, ...range, sheetId: 'data' }] }))
+  const refused = await propose()
+  expect(refused.isError).toBe(true)
+  expect(refused.output).toContain('would lose the pictures placed in cells')
+  expect(cellImagesNow(f.state, 'data')).toEqual([{ id: 'image', row: 5, column: 0 }])
+  // beside the picture the values may move
+  const free = await propose(op.op === 'moveRange' ? { source: 'A1:B5' } : { range: 'A1:B5' })
+  expect(free.isError, free.output).not.toBe(true)
+  await f.end()
 })
 
 it('Remove Duplicates over a picture in a cell changes nothing and says why', async () => {

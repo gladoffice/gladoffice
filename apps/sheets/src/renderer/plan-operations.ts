@@ -51,7 +51,12 @@ import {
 import { pivotAreas, pivotDefinition, sheetPivots } from './sheet-pivots'
 import type { UniverRuntime, LazyWorkbookState } from './univer-state'
 import { convertibleType } from './visual-state'
-import { lazyGateError, editPivotTarget, findReplaceAfterWriteError } from './plan-operations/gates'
+import {
+  cellPicturesFailure,
+  editPivotTarget,
+  findReplaceAfterWriteError,
+  lazyGateError,
+} from './plan-operations/gates'
 import {
   type StreamedRefSheet,
   streamedRefSheetList,
@@ -109,6 +114,8 @@ export function proposeOperations(
       // are exempt: they stay range-level and the apply executor loads each
       // chunk before scanning it.
       for (const operation of batch.operations) {
+        const pictures = cellPicturesFailure(state, operation)
+        if (pictures) return { ok: false, error: pictures.reason }
         if (operation.op !== 'find_replace' && operation.op !== 'sort_range') continue
         const bounds = parseRange(operation.range)
         if (rangeCellCount(bounds) > MAX_EXPANDED_CELL_OPS) continue

@@ -105,6 +105,29 @@ export function lazyGateError(
   return lazyGateFailure(state, operation)?.reason ?? null
 }
 
+/** A move of values over pictures in cells. A plan asks before the operation becomes writes of
+ *  single cells, which do not say what they came from. */
+export function cellPicturesFailure(
+  state: LazyWorkbookState,
+  operation: WorkbookOperation | PrimitiveOperation,
+): GateFailure | null {
+  if (
+    (operation.op !== 'sort_range' &&
+      operation.op !== 'remove_duplicates' &&
+      operation.op !== 'move_range') ||
+    !holdsCellPictures(
+      state,
+      (operation.op === 'move_range' && operation.sourceSheetId) || operation.sheetId,
+      parseRange(operation.op === 'move_range' ? operation.source : operation.range),
+    )
+  )
+    return null
+  return {
+    reason: `${operation.op} moves values only and would lose the pictures placed in cells of the range — leave those cells out.`,
+    messageKey: 'appCellPicturesNoMove',
+  }
+}
+
 export function lazyGateFailure(
   state: LazyWorkbookState,
   operation: WorkbookOperation | PrimitiveOperation,
@@ -141,20 +164,8 @@ export function lazyGateFailure(
     !isWholeInGrid(state, sheetId)
   )
     return wholeGridFailure(operation.op)
-  if (
-    (operation.op === 'sort_range' ||
-      operation.op === 'remove_duplicates' ||
-      operation.op === 'move_range') &&
-    holdsCellPictures(
-      state,
-      (operation.op === 'move_range' && operation.sourceSheetId) || sheetId,
-      parseRange(operation.op === 'move_range' ? operation.source : operation.range),
-    )
-  )
-    return {
-      reason: `${operation.op} moves values only and would lose the pictures placed in cells of the range — leave those cells out.`,
-      messageKey: 'appCellPicturesNoMove',
-    }
+  const pictures = cellPicturesFailure(state, operation)
+  if (pictures) return pictures
   if (
     (operation.op === 'insert_cells' || operation.op === 'delete_cells') &&
     pivotAreas(state, sheetId).length > 0
