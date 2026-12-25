@@ -349,6 +349,8 @@ export default {
     'Tidak dibuka semula: {names}. Buka daripada “Fail terkini”; pelayar mungkin meminta kebenaran.',
   openedStoredCopy:
     'Tidak dapat dibaca: {names}. Salinan yang disimpan oleh GladOffice dibuka sebagai ganti; fail itu mungkin lebih baharu.',
+  openedCutOffSave:
+    'Penyimpanan terakhir terputus: {names}. Sesetengah halaman atau helaian mungkin hilang atau daripada sebelum penyimpanan itu. Semak kandungan, kemudian simpan sekali lagi. Yang hilang kekal dalam folder.',
   updateReady: 'Versi baharu GladOffice tersedia. Muat semula untuk menggunakannya.',
   newVersionReload: 'Versi baharu GladOffice tersedia. Muat semula untuk meneruskan.',
   reload: 'Muat semula',

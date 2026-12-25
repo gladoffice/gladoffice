@@ -349,6 +349,8 @@ export default {
     'Znovu neotevřeno: {names}. Otevřete z oblasti „Nedávné soubory“; prohlížeč může požádat o oprávnění.',
   openedStoredCopy:
     'Nepodařilo se přečíst: {names}. Místo toho se otevřela kopie uchovávaná aplikací GladOffice; soubor může být novější.',
+  openedCutOffSave:
+    'Poslední uložení bylo přerušeno: {names}. Některé stránky nebo listy mohou chybět nebo být z doby před ním. Zkontrolujte obsah a potom znovu uložte. Ty chybějící zůstanou ve složce.',
   updateReady:
     'Je k dispozici nová verze GladOffice. Načtěte stránku znovu, abyste mohli novou verzi používat.',
   newVersionReload:

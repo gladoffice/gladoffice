@@ -345,6 +345,8 @@ export default {
     '다시 열지 못함: {names}. “최근 파일”에서 여세요. 브라우저에서 권한을 요청할 수 있습니다.',
   openedStoredCopy:
     '읽을 수 없음: {names}. 대신 GladOffice가 보관한 사본을 열었습니다. 원본 파일이 더 최신일 수 있습니다.',
+  openedCutOffSave:
+    '마지막 저장이 중간에 끊겼습니다: {names}. 일부 페이지나 시트가 누락되었거나 저장 이전 상태일 수 있습니다. 내용을 확인한 후 다시 저장하세요. 누락된 항목은 폴더에 남아 있습니다.',
   updateReady: 'GladOffice 새 버전을 사용할 수 있습니다. 새 버전을 사용하려면 새로고침하세요.',
   newVersionReload: 'GladOffice 새 버전을 사용할 수 있습니다. 계속하려면 새로고침하세요.',
   reload: '새로고침',

@@ -353,6 +353,8 @@ export default {
     'Non rouvert\u00a0: {names}. Ouvrez depuis «\u00a0Fichiers récents\u00a0»\u00a0; le navigateur peut demander une autorisation.',
   openedStoredCopy:
     'Lecture impossible : {names}. La copie conservée par GladOffice a été ouverte à la place ; le fichier est peut-être plus récent.',
+  openedCutOffSave:
+    'Le dernier enregistrement a été interrompu : {names}. Certaines pages ou feuilles peuvent manquer ou dater d’avant celui-ci. Vérifiez le contenu, puis enregistrez à nouveau. Les éléments manquants restent dans le dossier.',
   updateReady: 'Une nouvelle version de GladOffice est disponible. Rechargez pour l’utiliser.',
   newVersionReload: 'Une nouvelle version de GladOffice est disponible. Rechargez pour continuer.',
   reload: 'Recharger',
