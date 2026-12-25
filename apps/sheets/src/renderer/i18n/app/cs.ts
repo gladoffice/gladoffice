@@ -726,6 +726,7 @@ export const cs = {
   appTabFormulas: 'Vzorce',
   appTabData: 'Data',
   appTabReview: 'Revize',
+  appRibbonTabs: 'Karty pásu karet',
   appRibbonCollapse: 'Sbalit pás karet',
   appRibbonExpand: 'Rozbalit pás karet',
   appTabView: 'Zobrazení',

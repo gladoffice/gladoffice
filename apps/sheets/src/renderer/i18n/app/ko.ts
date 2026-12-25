@@ -729,6 +729,7 @@ export const ko = {
   appTabFormulas: '수식',
   appTabData: '데이터',
   appTabReview: '검토',
+  appRibbonTabs: '리본 메뉴 탭',
   appRibbonCollapse: '리본 축소',
   appRibbonExpand: '리본 확장',
   appTabView: '보기',

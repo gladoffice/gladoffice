@@ -645,6 +645,7 @@ export const zh = {
   appTabFormulas: '公式',
   appTabData: '数据',
   appTabReview: '审阅',
+  appRibbonTabs: '功能区选项卡',
   appRibbonCollapse: '折叠功能区',
   appRibbonExpand: '展开功能区',
   appTabView: '视图',

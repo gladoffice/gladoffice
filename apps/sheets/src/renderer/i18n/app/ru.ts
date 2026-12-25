@@ -742,6 +742,7 @@ export const ru = {
   appTabFormulas: 'Формулы',
   appTabData: 'Данные',
   appTabReview: 'Рецензирование',
+  appRibbonTabs: 'Вкладки ленты',
   appRibbonCollapse: 'Свернуть ленту',
   appRibbonExpand: 'Развернуть ленту',
   appTabView: 'Вид',

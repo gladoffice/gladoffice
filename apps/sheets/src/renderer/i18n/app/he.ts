@@ -665,6 +665,7 @@ export const he = {
   appTabFormulas: 'נוסחאות',
   appTabData: 'נתונים',
   appTabReview: 'סקירה',
+  appRibbonTabs: 'כרטיסיות רצועת הכלים',
   appRibbonCollapse: 'כווץ את רצועת הכלים',
   appRibbonExpand: 'הרחב את רצועת הכלים',
   appTabView: 'תצוגה',

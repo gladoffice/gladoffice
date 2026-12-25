@@ -686,6 +686,7 @@ export const ar = {
   appTabFormulas: 'الصيغ',
   appTabData: 'البيانات',
   appTabReview: 'مراجعة',
+  appRibbonTabs: 'علامات تبويب الشريط',
   appRibbonCollapse: 'طي الشريط',
   appRibbonExpand: 'توسيع الشريط',
   appTabView: 'عرض',

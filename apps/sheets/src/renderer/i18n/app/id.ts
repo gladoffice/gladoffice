@@ -725,6 +725,7 @@ export const id = {
   appTabFormulas: 'Rumus',
   appTabData: 'Data',
   appTabReview: 'Tinjau',
+  appRibbonTabs: 'Tab pita',
   appRibbonCollapse: 'Ciutkan Pita',
   appRibbonExpand: 'Perluas Pita',
   appTabView: 'Tampilan',

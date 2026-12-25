@@ -723,6 +723,7 @@ export const ms = {
   appTabFormulas: 'Formula',
   appTabData: 'Data',
   appTabReview: 'Semakan',
+  appRibbonTabs: 'Tab reben',
   appRibbonCollapse: 'Kuncupkan Reben',
   appRibbonExpand: 'Kembangkan Reben',
   appTabView: 'Paparan',

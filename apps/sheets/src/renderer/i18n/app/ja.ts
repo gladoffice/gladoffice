@@ -752,6 +752,7 @@ export const ja = {
   appTabFormulas: '数式',
   appTabData: 'データ',
   appTabReview: '校閲',
+  appRibbonTabs: 'リボンのタブ',
   appRibbonCollapse: 'リボンを折りたたむ',
   appRibbonExpand: 'リボンを展開する',
   appTabView: '表示',

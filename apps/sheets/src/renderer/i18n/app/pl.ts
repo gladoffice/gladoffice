@@ -749,6 +749,7 @@ export const pl = {
   appTabFormulas: 'Formuły',
   appTabData: 'Dane',
   appTabReview: 'Recenzja',
+  appRibbonTabs: 'Karty wstążki',
   appRibbonCollapse: 'Zwiń wstążkę',
   appRibbonExpand: 'Rozwiń wstążkę',
   appTabView: 'Widok',

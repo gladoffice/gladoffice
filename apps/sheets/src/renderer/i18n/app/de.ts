@@ -771,6 +771,7 @@ export const de = {
   appTabFormulas: 'Formeln',
   appTabData: 'Daten',
   appTabReview: 'Überprüfen',
+  appRibbonTabs: 'Menübandregisterkarten',
   appRibbonCollapse: 'Menüband reduzieren',
   appRibbonExpand: 'Menüband erweitern',
   appTabView: 'Ansicht',

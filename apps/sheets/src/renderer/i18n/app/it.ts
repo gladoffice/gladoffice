@@ -761,6 +761,7 @@ export const it = {
   appTabFormulas: 'Formule',
   appTabData: 'Dati',
   appTabReview: 'Revisione',
+  appRibbonTabs: 'Schede della barra multifunzione',
   appRibbonCollapse: 'Comprimi la barra multifunzione',
   appRibbonExpand: 'Espandi la barra multifunzione',
   appTabView: 'Visualizza',

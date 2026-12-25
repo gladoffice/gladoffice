@@ -760,6 +760,7 @@ export const es = {
   appTabFormulas: 'Fórmulas',
   appTabData: 'Datos',
   appTabReview: 'Revisar',
+  appRibbonTabs: 'Pestañas de la cinta',
   appRibbonCollapse: 'Contraer la cinta de opciones',
   appRibbonExpand: 'Expandir la cinta de opciones',
   appTabView: 'Vista',

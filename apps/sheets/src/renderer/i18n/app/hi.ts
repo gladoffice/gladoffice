@@ -725,6 +725,7 @@ export const hi = {
   appTabFormulas: 'सूत्र',
   appTabData: 'डेटा',
   appTabReview: 'समीक्षा',
+  appRibbonTabs: 'रिबन टैब',
   appRibbonCollapse: 'रिबन संक्षिप्त करें',
   appRibbonExpand: 'रिबन विस्तृत करें',
   appTabView: 'दृश्य',

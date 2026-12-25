@@ -784,6 +784,7 @@ export const fr = {
   appTabFormulas: 'Formules',
   appTabData: 'Données',
   appTabReview: 'Révision',
+  appRibbonTabs: 'Onglets du ruban',
   appRibbonCollapse: 'Réduire le ruban',
   appRibbonExpand: 'Développer le ruban',
   appTabView: 'Affichage',

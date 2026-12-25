@@ -764,6 +764,7 @@ export const pt = {
   appTabFormulas: 'Fórmulas',
   appTabData: 'Dados',
   appTabReview: 'Revisão',
+  appRibbonTabs: 'Guias da faixa de opções',
   appRibbonCollapse: 'Recolher a Faixa de Opções',
   appRibbonExpand: 'Expandir a Faixa de Opções',
   appTabView: 'Exibir',

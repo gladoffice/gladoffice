@@ -714,6 +714,7 @@ export const vi = {
   appTabFormulas: 'Công thức',
   appTabData: 'Dữ liệu',
   appTabReview: 'Xem lại',
+  appRibbonTabs: 'Các tab trên dải băng',
   appRibbonCollapse: 'Thu gọn dải băng',
   appRibbonExpand: 'Mở rộng dải băng',
   appTabView: 'Xem',

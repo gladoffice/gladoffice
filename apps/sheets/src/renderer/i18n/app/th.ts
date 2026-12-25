@@ -684,6 +684,7 @@ export const th = {
   appTabFormulas: 'สูตร',
   appTabData: 'ข้อมูล',
   appTabReview: 'ตรวจทาน',
+  appRibbonTabs: 'แท็บริบบอน',
   appRibbonCollapse: 'ยุบริบบอน',
   appRibbonExpand: 'ขยายริบบอน',
   appTabView: 'มุมมอง',

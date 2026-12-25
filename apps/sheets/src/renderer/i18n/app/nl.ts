@@ -759,6 +759,7 @@ export const nl = {
   appTabFormulas: 'Formules',
   appTabData: 'Gegevens',
   appTabReview: 'Controleren',
+  appRibbonTabs: 'Linttabbladen',
   appRibbonCollapse: 'Het lint samenvouwen',
   appRibbonExpand: 'Het lint uitvouwen',
   appTabView: 'Beeld',
