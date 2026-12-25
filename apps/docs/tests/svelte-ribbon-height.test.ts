@@ -129,6 +129,12 @@ it('keeps wrapped Home fold launchers in a content-sized band and restores their
   expect(document.activeElement).toBe(find)
   find.click()
   expect(onFind).toHaveBeenCalledOnce()
+  await settle()
+  // Find closes the popup, which would cover its panel
+  expect(launcher.getAttribute('aria-expanded')).toBe('false')
+  launcher.click()
+  await settle()
+  expect(launcher.getAttribute('aria-expanded')).toBe('true')
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }))
   await settle()
   expect(document.activeElement).toBe(launcher)

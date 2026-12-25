@@ -6,6 +6,7 @@ import { nextNoteId, parseDocx, type NoteInfo } from '@gladoffice/docx-engine'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { notesPart } from './helpers/notes'
 import { deleteNote, submitNote, type ReviewContext } from '../src/renderer/review-actions'
 
 /** the in-text reference marks of one kind, in document order */
@@ -122,7 +123,6 @@ describe('inserting a note above the existing ones', () => {
   })
 })
 
-const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 const ref = (id: number) => `<w:r><w:footnoteReference w:id="${id}"/></w:r>`
 const para = (text: string, rest = '', pPr = '') =>
   `<w:p>${pPr}<w:r><w:t>${text}</w:t></w:r>${rest}</w:p>`
@@ -130,22 +130,11 @@ const RESTART = '<w:footnotePr><w:numRestart w:val="eachSect"/></w:footnotePr>'
 const BREAK = `<w:pPr><w:sectPr>${RESTART}<w:pgSz w:w="11906" w:h="16838"/></w:sectPr></w:pPr>`
 
 async function openBody(bodyXml: string, sectPrExtra = ''): Promise<Editor> {
-  const note = (id: number) =>
-    `<w:footnote w:id="${id}"><w:p><w:r><w:t>note ${id}</w:t></w:r></w:p></w:footnote>`
   const file = await parseDocx(
     await buildDocx({
       bodyXml,
       sectPrExtra,
-      extraRels:
-        '<Relationship Id="rId30" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>',
-      extraParts: [
-        {
-          path: 'word/footnotes.xml',
-          contentType:
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml',
-          xml: `<w:footnotes xmlns:w="${W}">${[1, 2, 3, 4, 5].map(note).join('')}</w:footnotes>`,
-        },
-      ],
+      ...notesPart('footnote', [1, 2, 3, 4, 5]),
     }),
   )
   const editor = new Editor({
