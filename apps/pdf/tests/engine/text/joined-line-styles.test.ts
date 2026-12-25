@@ -160,9 +160,12 @@ it('a joined line that Wrap breaks again keeps the bold and coloured words', asy
   const s = await open(await page());
   const [run] = runs(s);
   const maxWidthPt = run!.bounds.width;
-  const nextText = run!.text.replace('and\nkeep', 'and keep');
+  const before = objects(s);
+  const nextText = run!.text.replace('and\nkeep', 'and there keep');
   s.store.dispatch(new EditTextCommand({ pageIndex: 0, runId: run!.id, nextText }));
   s.store.dispatch(new ReflowWrapCommand({ pageIndex: 0, runId: run!.id, maxWidthPt }));
-  expect(styled(s).join(' ')).toBe(LINES.join(' '));
+  expect(styled(s).join(' ')).toBe(LINES.join(' ').replace('and keep', 'and there keep'));
+  while (s.store.history.canUndo) s.store.undo();
+  expect(objects(s)).toEqual(before);
   close(s);
 });

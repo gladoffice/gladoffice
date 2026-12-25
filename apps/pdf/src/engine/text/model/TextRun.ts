@@ -11,6 +11,8 @@ export interface ParagraphLineSlot {
   matrixE: number;
   /** How far right of this line the next one began when an edit joined it to this one. */
   joinedShift?: number;
+  /** The document broke this line only for its width, so words moved off it run on into the next. */
+  runsOn?: boolean;
   containerPtr: number;
   fontId: string;
   fontSize: number;

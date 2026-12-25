@@ -11,7 +11,7 @@ import type { EditSession } from '@/engine/text/session';
 import { saveDocumentBytes } from '../helpers/fixtures';
 import { close, open, runs } from './cov-obj-helpers';
 
-type Line = { text: string; x?: number; centre?: number };
+type Line = { text: string; x?: number; centre?: number; size?: number; row?: number };
 
 /** Lines of 12 pt Helvetica, 15 pt apart, at a left edge or around a centre. */
 async function page(lines: Line[]) {
@@ -19,14 +19,14 @@ async function page(lines: Line[]) {
   const doc = m.FPDF_CreateNewDocument();
   const sheet = m.FPDFPage_New(doc, 0, 595, 842);
   const font = m.FPDFText_LoadStandardFont(doc, 'Helvetica');
-  lines.forEach(({ text, x, centre }, i) => {
-    const object = m.FPDFPageObj_CreateTextObj(doc, font, 12);
+  lines.forEach(({ text, x, centre, size = 12, row }, i) => {
+    const object = m.FPDFPageObj_CreateTextObj(doc, font, size);
     withUtf16(m, text, (ptr) => m.FPDFText_SetText(object, ptr));
     const width = withAlloc(m, 16, (p) => {
       m.FPDFPageObj_GetBounds(object, p, p + 4, p + 8, p + 12);
       return readF32(m, p + 8);
     });
-    m.FPDFPageObj_Transform(object, 1, 0, 0, 1, x ?? centre! - width / 2, 700 - i * 15);
+    m.FPDFPageObj_Transform(object, 1, 0, 0, 1, x ?? centre! - width / 2, 700 - (row ?? i) * 15);
     m.FPDFPage_InsertObject(sheet, object);
   });
   m.FPDFPage_GenerateContent(sheet);
@@ -94,6 +94,61 @@ const CASES: Record<string, { lines: Line[]; from: string; to: string }> = {
     to: 'it to',
   },
 };
+
+/** Every object of the page in order, and where it is. */
+function objects(s: EditSession) {
+  const m = s.doc.module;
+  const sheet = s.doc.page(0).pagePtr;
+  return Array.from({ length: m.FPDFPage_CountObjects(sheet) }, (_, i) => {
+    const object = m.FPDFPage_GetObject(sheet, i);
+    return withAlloc(m, 24, (p) => {
+      m.FPDFPageObj_GetMatrix(object, p);
+      return [object, ...[16, 20].map((at) => Math.round(readF32(m, p + at) * 100))];
+    });
+  });
+}
+
+const RUNNING = [
+  'The spring meeting of the friends of the town library',
+  'will be held on Friday the second of May at seven in',
+  'the main hall, and all of the members are asked to be',
+  'there in time.',
+  'Tea will be served.',
+];
+
+for (const [name, from, to, wanted] of [
+  [
+    'longer words over a line end',
+    'library\nwill',
+    'library and garden will',
+    [
+      'The spring meeting of the friends of the town library',
+      'and garden will be held on Friday the second of May',
+      'at seven in the main hall, and all of the members are',
+      'asked to be there in time.',
+      'Tea will be served.',
+    ],
+  ],
+  ['a line end taken out', 'library\nwill', 'library will', RUNNING],
+] as const) {
+  it(`${name}: the rest of a joined line runs on through the lines broken for their width, no further`, async () => {
+    const s = await open(await page(RUNNING.map((text) => ({ text, x: 72 }))));
+    const [run] = runs(s);
+    const { width } = run!.bounds;
+    const before = objects(s);
+    const nextText = run!.text.replace(from, to);
+    s.store.dispatch(new EditTextCommand({ pageIndex: 0, runId: run!.id, nextText }));
+    s.store.dispatch(
+      new ReflowWrapCommand({ pageIndex: 0, runId: run!.id, maxWidthPt: width + 2 }),
+    );
+    expect(runs(s)[0]!.text.split('\n')).toEqual(wanted);
+    expect(edges(s)).toEqual(wanted.map(() => 72));
+    while (s.store.history.canUndo) s.store.undo();
+    expect(objects(s)).toEqual(before);
+    expect(runs(s)[0]!.text).toBe(RUNNING.join('\n'));
+    close(s);
+  });
+}
 
 for (const [name, { lines, from, to }] of Object.entries(CASES)) {
   it(`${name}: a joined line too wide is broken, its rest at the edge its words had, the others stay`, async () => {

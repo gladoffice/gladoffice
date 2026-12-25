@@ -439,6 +439,20 @@ function readBounds(m: WrappedPdfiumModule, objPtr: number): PageRect | null {
   }
 }
 
+/** The size `objPtr` is drawn at, `matrix` being its own on the page. */
+export function readFontSize(m: WrappedPdfiumModule, objPtr: number, matrix: Affine): number {
+  const sizePtr = m.pdfium.wasmExports.malloc(4);
+  let rawFontSize = 12;
+  try {
+    if (m.FPDFTextObj_GetFontSize(objPtr, sizePtr)) {
+      rawFontSize = m.pdfium.getValue(sizePtr, 'float');
+    }
+  } finally {
+    m.pdfium.wasmExports.free(sizePtr);
+  }
+  return rawFontSize * (Math.hypot(matrix.a, matrix.b) || 1);
+}
+
 export function readMatrix(m: WrappedPdfiumModule, objPtr: number): Affine {
   // FS_MATRIX: { a, b, c, d, e, f } as floats.
   const buf = m.pdfium.wasmExports.malloc(6 * 4);
@@ -621,18 +635,7 @@ function readTextRun(
     const bounds = ident ? localBounds : transformRectAABB(transform, localBounds);
     const matrix = ident ? localMatrix : composeAffine(transform, localMatrix);
 
-    const sizePtr = m.pdfium.wasmExports.malloc(4);
-    let rawFontSize = 12;
-    try {
-      if (m.FPDFTextObj_GetFontSize(objPtr, sizePtr)) {
-        rawFontSize = m.pdfium.getValue(sizePtr, 'float');
-      }
-    } finally {
-      m.pdfium.wasmExports.free(sizePtr);
-    }
-    // The on-page visible font size is `rawFontSize * |matrix scale|`.
-    const matrixScale = Math.sqrt(matrix.a * matrix.a + matrix.b * matrix.b) || 1;
-    const fontSize = rawFontSize * matrixScale;
+    const fontSize = readFontSize(m, objPtr, matrix);
 
     const fontPtr = m.FPDFTextObj_GetFont(objPtr);
     const { family, subset } = readFontFamily(m, fontPtr);

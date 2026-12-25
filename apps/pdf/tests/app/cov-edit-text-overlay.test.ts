@@ -202,7 +202,9 @@ it.each(['while typing', 'when the edit ends'])(
     expect(run().text.replace(/\n/g, ' ')).toBe(
       text.replace('the members\nagreed', 'we have agreed').replace(/\n/g, ' '),
     );
-    expect(run().text.split('\n')[2]).toBe(text.split('\n')[2]);
+    // its first word goes up when there is room for it
+    expect(text.split('\n')[2]).toContain(run().text.split('\n')[2]);
+    expect(run().text.split('\n')[2]).toMatch(/^(chair )?thanked/);
     expect(run().bounds.width).toBeLessThan(bounds.width + 1);
     expect(await undoEditorOp()).toBe(true);
     expect(run().text).toBe(text);

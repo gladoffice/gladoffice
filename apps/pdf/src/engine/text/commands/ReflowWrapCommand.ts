@@ -6,7 +6,10 @@ import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
 import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 import { readUtf16 } from '@/engine/text/pdfiumShim';
-import { rotationFromMatrix } from '@/engine/text/commands/editTextHelpers';
+import type { Page } from '@/engine/text/model/Page';
+import { rotationFromMatrix, warmOnPageAdvances } from '@/engine/text/commands/editTextHelpers';
+import { wordByWord } from '@/engine/text/commands/lineObjects';
+import { recordEdits, undoJournal, type EditJournal } from '@/engine/text/commands/partialEdit';
 import { cloneParagraphLineSlot as cloneSlot } from '@/engine/text/model/TextRun';
 import { transformObject } from '@/engine/text/util/objectTransform';
 
@@ -37,6 +40,7 @@ interface Line {
   hard: boolean;
   x: number;
   joinedShift?: number;
+  runsOn?: boolean;
 }
 
 interface RunSnapshot {
@@ -68,6 +72,9 @@ export class ReflowWrapCommand implements Command {
   /** Per-object translation applied, so revert can undo it exactly. */
   private moves: Array<{ ptr: number; dx: number; dy: number }> = [];
   private prev: RunSnapshot | null = null;
+  /** The objects drawn anew word by word, and those they replace. */
+  private split: { journal: EditJournal; inserted: number[] } | null = null;
+  private exact = true;
 
   constructor(opts: { pageIndex: number; runId: string; maxWidthPt: number }) {
     this.pageIndex = opts.pageIndex;
@@ -85,16 +92,7 @@ export class ReflowWrapCommand implements Command {
     if (rotationFromMatrix(run.matrix)) return;
 
     const m = doc.module;
-    // Geometry + text must reflect the latest edits, and FPDFTextObj_GetText
-    // reads the content stream, so flush then load a text page.
-    page.flushGenerate(m);
-    const textPage = m.FPDFText_LoadPage(page.pagePtr);
-    let leaves: Leaf[];
-    try {
-      leaves = extractLeaves(m, textPage, run);
-    } finally {
-      m.FPDFText_ClosePage(textPage);
-    }
+    let leaves = readLeaves(m, page, run);
     if (leaves.length === 0) return;
 
     const fontSize = run.fontSize > 0 ? run.fontSize : 12;
@@ -128,6 +126,28 @@ export class ReflowWrapCommand implements Command {
       if (!overflows) return;
     }
 
+    this.prev = snapshotRun(run);
+    // An object may hold a whole line, which only breaks between objects.
+    const wrapped = linesToWrap(run, startX + maxWidth + 0.5);
+    if (wrapped.size > 0) {
+      warmOnPageAdvances(m, page.pagePtr);
+      const { result, journal } = recordEdits(() =>
+        run.paragraphLineSlots.map((slot, i) =>
+          wrapped.has(i) ? wordByWord(doc, page, run, slot) : { slot, inserted: [] },
+        ),
+      );
+      this.split = { journal, inserted: result.flatMap(({ inserted }) => inserted) };
+      run.paragraphLineSlots = result.map(({ slot }) => slot);
+      run.paragraphLeafPtrs = run.paragraphLineSlots.flatMap((s) => s.mergedFromPtrs);
+      run.paragraphLeafContainers = run.paragraphLineSlots.flatMap((s) =>
+        s.mergedFromPtrs.map(() => s.containerPtr),
+      );
+      page.markNeedsGenerate();
+      leaves = readLeaves(m, page, run);
+    }
+    const slotOf = (w: Word) =>
+      run.paragraphLineSlots.find((s) => Math.abs(s.baselineY - w.baseline) <= 2);
+
     const words = groupWords(leaves, fontSize * 0.18);
     const spaceWidth = estimateSpaceWidth(words, fontSize);
     // The gap that FOLLOWED this word in the document, when the next word was
@@ -148,8 +168,6 @@ export class ReflowWrapCommand implements Command {
     // Manual line breaks the user typed (Enter) live in run.text as "\n".
     const hardBreaks = hardBreakNonWsCounts(run.text, run.paragraphSoftStarts);
 
-    this.prev = snapshotRun(run);
-
     // Blank lines BEFORE the first word have no glyphs, so topBaseline (the
     // highest glyph) is already the first CONTENT line.
     const leadingBreaks = hardBreaks.get(0) ?? 0;
@@ -160,8 +178,7 @@ export class ReflowWrapCommand implements Command {
       words: [],
       hard,
       x: words.find((o) => Math.abs(o.baseline - w.baseline) <= 2)!.originX,
-      joinedShift: run.paragraphLineSlots.find((s) => Math.abs(s.baselineY - w.baseline) <= 2)
-        ?.joinedShift,
+      joinedShift: slotOf(w)?.joinedShift,
     });
     const blankLine = (): Line => ({ words: [], hard: true, x: startX });
     const lines: Line[] = [];
@@ -172,17 +189,21 @@ export class ReflowWrapCommand implements Command {
     lines.push(line);
     let cursorX = 0;
     let cumNonWs = 0;
+    /** Words of the line before had no room and stand in this one. */
+    let pushed = false;
     for (let wordIndex = 0; wordIndex < words.length; wordIndex++) {
       const w = words[wordIndex];
       const width = w.right - w.x;
       const wordNonWs = w.glyphs.reduce((n, g) => n + g.text.replace(/\s+/g, '').length, 0);
       const breakCount = hardBreaks.get(cumNonWs) ?? 0;
-      const hardBreakHere = breakCount > 0;
       // Consume the entry: a following word contributing zero non-ws chars
       // (a standalone space object) must not re-apply the same break.
-      if (hardBreakHere) hardBreaks.delete(cumNonWs);
+      hardBreaks.delete(cumNonWs);
+      const goesOn: boolean = breakCount === 1 && pushed && !!line.runsOn;
+      const hardBreakHere: boolean = breakCount > 0 && !goesOn;
       const widthBreak = line.words.length > 0 && cursorX + width > startX + maxWidth;
       if (hardBreakHere || widthBreak) {
+        pushed = !hardBreakHere;
         // k consecutive newlines = k-1 blank lines + 1 content line; emit
         // empties so an intentional blank line survives reflow.
         for (let k = 1; k < breakCount; k++) lines.push(blankLine());
@@ -209,6 +230,7 @@ export class ReflowWrapCommand implements Command {
         }
       }
       line.words.push(w);
+      line.runsOn = slotOf(w)?.runsOn;
       cursorX = targetX + width + gapAfter(wordIndex);
       cumNonWs += wordNonWs;
     }
@@ -239,11 +261,20 @@ export class ReflowWrapCommand implements Command {
       }
     }
     this.moves = [];
+    if (this.split) {
+      undoJournal(m, page.pagePtr, this.split.journal, this.split.inserted);
+      this.exact = this.split.journal.complete;
+      this.split = null;
+    }
     restoreRun(run, this.prev);
     run.dirty = true;
     page.markDirty();
     page.markNeedsGenerate();
     this.applied = false;
+  }
+
+  revertedExactly(): boolean {
+    return this.exact;
   }
 
   describe(): string {
@@ -260,6 +291,30 @@ export class ReflowWrapCommand implements Command {
   // so the 600ms coalesce window must not apply here.
   coalesceIgnoresTimeWindow(): boolean {
     return true;
+  }
+}
+
+/** The lines past `limit`, and those their words run on into. */
+function linesToWrap(run: TextRun, limit: number): Set<number> {
+  const out = new Set<number>();
+  run.paragraphLineSlots.forEach((slot, i, slots) => {
+    if (slot.containerPtr) return;
+    const reached =
+      out.has(i - 1) && (run.paragraphSoftStarts[i] || (slots[i - 1]!.runsOn ?? false));
+    if (reached || slot.mergedFromBounds.some(({ right }) => right > limit)) out.add(i);
+  });
+  return out;
+}
+
+function readLeaves(m: WrappedPdfiumModule, page: Page, run: TextRun): Leaf[] {
+  // Geometry + text must reflect the latest edits, and FPDFTextObj_GetText
+  // reads the content stream, so flush then load a text page.
+  page.flushGenerate(m);
+  const textPage = m.FPDFText_LoadPage(page.pagePtr);
+  try {
+    return extractLeaves(m, textPage, run);
+  } finally {
+    m.FPDFText_ClosePage(textPage);
   }
 }
 
@@ -381,7 +436,7 @@ function rebuildRunFromLines(
   let maxRight = startX;
 
   for (let li = 0; li < lines.length; li++) {
-    const { words: lineWords, x: lineX, joinedShift } = lines[li]!;
+    const { words: lineWords, x: lineX, joinedShift, runsOn } = lines[li]!;
     const baseline = topBaseline - li * lineHeight;
     const mergedFromPtrs: number[] = [];
     const mergedFromTexts: string[] = [];
@@ -413,6 +468,7 @@ function rebuildRunFromLines(
       baselineY: baseline,
       matrixE: lineX,
       joinedShift,
+      runsOn,
       containerPtr: lineWords[0]?.glyphs[0]?.container ?? run.containerPtr,
       fontId: run.fontId,
       fontSize: run.fontSize,
@@ -607,7 +663,8 @@ function resegmentByLines(lineTexts: string[], preReflowText: string): string[] 
     }
     const start = posAtNonWsIndex(preReflowText, cumNw);
     const lastPos = posAtNonWsIndex(preReflowText, cumNw + nw - 1);
-    out.push(preReflowText.slice(start, lastPos + 1));
+    // a line end inside it is one that this wrap took out
+    out.push(preReflowText.slice(start, lastPos + 1).replace(/\n/g, ' '));
     cumNw += nw;
   }
   return out;
