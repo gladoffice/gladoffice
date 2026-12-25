@@ -167,8 +167,7 @@ export default {
     '{count, plural, one {Deze versie kan # geluid uit het project niet afspelen. Clips die dit geluid gebruiken, blijven hier stil.} other {Deze versie kan # geluiden uit het project niet afspelen. Clips die deze geluiden gebruiken, blijven hier stil.}}',
   mixTooLong: 'Dit project is te lang om in het geheugen te mixen.',
   infoNotWritten: 'De informatie kon niet naar dit bestand worden geschreven: {reason}',
-  infoDropped:
-    'Dit formaat ondersteunt {fields} niet. Het bestand is zonder die velden geschreven.',
+  infoDropped: 'Niet naar het bestand geschreven: {fields}.',
   shortcuts: 'Sneltoetsen',
   scPlayPause: 'Afspelen of pauzeren',
   scMoveCursor: 'De cursor verplaatsen',

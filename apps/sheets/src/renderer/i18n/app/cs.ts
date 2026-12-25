@@ -299,7 +299,7 @@ export const cs = {
   appPivotSheetNoStructural:
     'Kontingenční tabulka na tomto listu by se neposunula spolu se svými buňkami — řádky a sloupce zde nelze vkládat ani odstraňovat a buňky nelze slučovat. Změnu proveďte na listu bez kontingenční tabulky, například v kopii dat.',
   appPivotSourceNoStructural:
-    'Kontingenční tabulka čte data z tohoto listu — řádky, sloupce a buňky zde nelze vkládat ani odstraňovat. Měňte hodnoty přímo, nebo pracujte s kopií na jiném listu.',
+    'Kontingenční tabulka čte data z tohoto listu — řádky sem vkládat lze, ale sloupce ani buňky ne, a nic nelze odstranit. Měňte hodnoty přímo, nebo pracujte s kopií na jiném listu.',
   appSaveErrPivotSourceShift:
     'Kontingenční tabulka čte data z listu, ve kterém byly vloženy nebo odstraněny řádky či sloupce — to nelze uložit. Vraťte tyto změny zpět a poté uložte.',
   appSaveSerializeFailed: 'Sešit nelze uložit; vaše úpravy zůstávají v otevřeném dokumentu',
@@ -376,6 +376,7 @@ export const cs = {
   appPictureBadType: 'Podporovány jsou pouze obrázky PNG, JPEG nebo GIF.',
   appPictureInserted: 'Obrázek vložen — do souboru se zapíše při uložení (⌘S).',
   appTableNeedsRows: 'Tabulka potřebuje řádek záhlaví a alespoň jeden datový řádek.',
+  appTableTotalsRow: 'Řádek souhrnů tabulky nelze odstranit ani přesunout.',
   appTableTooWide: 'Tabulka může mít nejvýše 1 000 sloupců.',
   appTableNameUsed: 'V tomto sešitu už existuje tabulka nebo název „{name}“.',
   appTableOverlapsSession: 'Oblast se překrývá s tabulkou „{name}“ vytvořenou v této relaci.',
@@ -609,6 +610,8 @@ export const cs = {
   appThreadsBecameNotes:
     'Upravená vlákna komentářů byla uložena jako poznámky, bez dat a značky „vyřešeno“: {count}',
   appFormulaTooLong: 'Excel povoluje ve vzorci nejvýše 8\u00a0192 znaků. Tento vzorec nebyl zadán.',
+  appFormulaNoTable:
+    'Sloupec v [ ] tady potřebuje název své tabulky, například Items[@Cost]. Vzorec byl zadán jako text.',
   appCellTextCut:
     'Excel pojme do jedné buňky nejvýše 32\u00a0767 znaků. Text byl v tomto místě oříznut a formátování uvnitř textu bylo vynecháno.',
   appHfTooLong:

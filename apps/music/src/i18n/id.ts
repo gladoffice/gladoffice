@@ -142,6 +142,7 @@ export default {
   pitchOutOfRange: 'Nada itu akan berada di luar rentang yang dapat dimainkan.',
   tempoRange: 'Tempo harus antara {min} dan {max}.',
   pasteCut: 'Penempelan berhenti di akhir bagian; sisa klip tidak ditempelkan.',
+  lyricsCut: 'Tidak ada lagi not di trek untuk lirik; kata-kata selebihnya tidak disertakan.',
   timeSigRemoved:
     'Nada yang tidak lagi muat dalam tanda birama baru telah dihapus: {count}. Urungkan akan mengembalikannya.',
   editRefused: 'Perubahan itu tidak dapat dilakukan.',

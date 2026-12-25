@@ -143,6 +143,7 @@ export default {
   pitchOutOfRange: 'Not itu di luar julat yang boleh dimainkan.',
   tempoRange: 'Tempo mestilah antara {min} dan {max}.',
   pasteCut: 'Operasi tampal berhenti di hujung bahagian; baki klip tidak disertakan.',
+  lyricsCut: 'Trek tiada lagi not untuk lirik; perkataan selebihnya tidak disertakan.',
   timeSigRemoved:
     'Not yang tidak lagi muat dalam tanda masa baharu telah dialih keluar: {count}. Buat asal akan memulihkannya.',
   editRefused: 'Perubahan itu tidak dapat dibuat.',

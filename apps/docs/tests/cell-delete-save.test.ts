@@ -24,7 +24,6 @@ import {
   table,
 } from './helpers/cell-file'
 
-
 for (const [name, cell, left] of [
   ['the only block', inner('Inner') + p(), p()],
   ['the last block', p(run('Before')) + inner('Inner') + p(), p(run('Before')) + p()],
@@ -183,7 +182,8 @@ it('a bookmark that starts or ends in a deleted nested table keeps both its ends
     [start, end, ''],
     ['', start, end],
   ] as const) {
-    const cell = p(before + run('Before')) + table(p(within + own + run('In'))) + p(run('After') + after)
+    const cell =
+      p(before + run('Before')) + table(p(within + own + run('In'))) + p(run('After') + after)
     const { at, drop, save } = await open(cell)
     drop(at('docNestedTable')[0]!)
     expect((await save()).cell).toContain(

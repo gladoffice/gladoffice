@@ -314,8 +314,10 @@ document through its editor, which puts the selection back with it`
 - **Numbers.** When a mark is put in, moved or taken out, by hand or by any command, the marks
   after it are numbered anew in the same Undo step, as the reader numbers them: from the start
   number of their section, and from the start again where the file says so (`w:numStart`,
-  `w:numRestart="eachSect"`; a restart on each page counts on). Notes marked in blocks that are
-  drawn as read are counted too, but the number drawn there stays as read until the file is
+  `w:numRestart="eachSect"`; a restart on each page counts on). So they are when a section break
+  goes, and when the rest of a long file loads after such an edit. Notes marked in blocks that are
+  drawn as read, the caption of a kept picture too, are counted and have their place at the foot
+  of the page, but the number drawn there stays as read until the file is
   opened again (`editor/extensions/note-numbers.ts`). Other edits leave the numbers alone.
 - **Separator line.** A page with footnotes reserves the separator entry's paragraph
   (`w:footnote w:type="separator"` in footnotes.xml) above them: one line in its style

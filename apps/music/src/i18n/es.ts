@@ -149,6 +149,7 @@ export default {
   pitchOutOfRange: 'Esa nota quedaría fuera del rango reproducible.',
   tempoRange: 'El tempo debe estar entre {min} y {max}.',
   pasteCut: 'El pegado se detuvo al final de la sección; el resto del fragmento se dejó fuera.',
+  lyricsCut: 'La pista no tiene más notas para la letra; el resto de las palabras se dejó fuera.',
   timeSigRemoved:
     'Se eliminaron las notas que ya no caben en el nuevo compás: {count}. Deshacer las recupera.',
   editRefused: 'No se pudo realizar ese cambio.',

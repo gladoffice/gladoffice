@@ -87,6 +87,25 @@ describe.each([
     expect(xml).toBe(swap('>all<', '>alll<'))
   })
 
+  it('typing beside a check box or a list form field, which Word writes without a separate', async () => {
+    const box =
+      '<w:r w:rsidR="00AA0003"><w:fldChar w:fldCharType="begin"><w:ffData><w:name w:val="Check1"/><w:enabled/><w:checkBox><w:sizeAuto/><w:default w:val="0"/></w:checkBox></w:ffData></w:fldChar></w:r>' +
+      '<w:r w:rsidR="00AA0004"><w:instrText xml:space="preserve"> FORMCHECKBOX </w:instrText></w:r>'
+    const list =
+      '<w:r w:rsidR="00AA0003"><w:fldChar w:fldCharType="begin"><w:ffData><w:name w:val="Dept"/><w:enabled/><w:ddList><w:result w:val="1"/><w:listEntry w:val="Sales"/><w:listEntry w:val="R &amp; D"/></w:ddList></w:ffData></w:fldChar></w:r>' +
+      '<w:r w:rsidR="00AA0004"><w:instrText xml:space="preserve"> FORMDROPDOWN </w:instrText></w:r>'
+    const fields = [box + part('end'), box + part('separate') + part('end')]
+    // a body paragraph with a list form field is shown as it is, without editing
+    if (head) fields.push(list + part('end'))
+    for (const field of fields) {
+      const whole = BODY.replace(own('Dear '), own('Dear ') + field)
+      const done = await editAndSave(head + whole + tail, (editor) => {
+        editor.commands.insertContentAt(after(editor, 'tail'), ' typed')
+      })
+      expect(saved(done).xml).toContain(whole.replace(' tail', ' tail typed'))
+    }
+  })
+
   it('formatting only', async () => {
     const xml = await save((e) => bold(e, 'you'))
     expect(xml).toBe(

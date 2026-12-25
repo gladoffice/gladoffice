@@ -166,7 +166,7 @@ export default {
     '{count, plural, one {Esta versão não consegue reproduzir # som do projeto. Os clipes que o usam ficam sem áudio aqui.} many {Esta versão não consegue reproduzir # de sons do projeto. Os clipes que os usam ficam sem áudio aqui.} other {Esta versão não consegue reproduzir # sons do projeto. Os clipes que os usam ficam sem áudio aqui.}}',
   mixTooLong: 'O projeto é longo demais para fazer a mixagem na memória.',
   infoNotWritten: 'Não foi possível gravar as informações neste arquivo: {reason}',
-  infoDropped: 'Este formato não aceita {fields}, por isso o arquivo foi gravado sem esses campos.',
+  infoDropped: 'O arquivo foi gravado sem o seguinte: {fields}.',
   shortcuts: 'Atalhos de teclado',
   scPlayPause: 'Reproduzir ou pausar',
   scMoveCursor: 'Mover o cursor',

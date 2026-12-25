@@ -313,7 +313,7 @@ export const es = {
   appPivotSheetNoStructural:
     'Una tabla dinámica de esta hoja no se movería con sus celdas — aquí no se pueden insertar ni eliminar filas y columnas, ni combinar celdas. Haz el cambio en una hoja sin tabla dinámica, por ejemplo en una copia de los datos.',
   appPivotSourceNoStructural:
-    'Una tabla dinámica lee sus datos de esta hoja — aquí no se pueden insertar ni eliminar filas, columnas ni celdas. Cambia los valores directamente o trabaja con una copia en otra hoja.',
+    'Una tabla dinámica lee sus datos de esta hoja — aquí se pueden insertar filas, pero no columnas ni celdas, y no se puede eliminar nada. Cambia los valores directamente o trabaja con una copia en otra hoja.',
   appSaveErrPivotSourceShift:
     'Una tabla dinámica lee sus datos de una hoja en la que se insertaron o eliminaron filas o columnas — esto no se puede guardar. Deshaz esos cambios y luego guarda.',
   appSaveSerializeFailed: 'No se pudo guardar el libro; tus cambios siguen en el documento abierto',
@@ -393,6 +393,7 @@ export const es = {
   appPictureBadType: 'Solo se admiten imágenes PNG, JPEG o GIF.',
   appPictureInserted: 'Imagen insertada — se escribe en el archivo al guardar (⌘S).',
   appTableNeedsRows: 'Una tabla necesita una fila de encabezado más al menos una fila de datos.',
+  appTableTotalsRow: 'La fila de totales de una tabla no se puede eliminar ni mover.',
   appTableTooWide: 'Una tabla puede abarcar como máximo 1.000 columnas.',
   appTableNameUsed: 'En este libro ya hay una tabla o un nombre definido llamado "{name}".',
   appTableOverlapsSession: 'El rango se superpone con la tabla "{name}" creada en esta sesión.',
@@ -638,6 +639,8 @@ export const es = {
     'Los hilos de comentarios editados se guardaron como notas, sin las fechas ni la marca «resuelto»: {count}',
   appFormulaTooLong:
     'Excel admite como máximo 8192 caracteres en una fórmula. Esta no se introdujo.',
+  appFormulaNoTable:
+    'Aquí, una columna entre [ ] necesita el nombre de su tabla, como en Items[@Cost]. La fórmula se introdujo como texto.',
   appCellTextCut:
     'Excel admite como máximo 32.767 caracteres en una celda. El texto se cortó ahí y se omitieron los formatos que tenía dentro.',
   appHfTooLong:
