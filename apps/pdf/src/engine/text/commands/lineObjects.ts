@@ -7,7 +7,13 @@ import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
 import { cloneParagraphLineSlot as cloneSlot } from '@/engine/text/model/TextRun';
 import { readFill, readFontSize, readMatrix } from '@/engine/text/pdfium/PdfiumTextReader';
 import { fallbackFamilyFor, fallbackFontIdFor } from '@/engine/text/util/fontCapability';
-import { emitTextLine, inkFromRun, onPageAdvanceEm, warmOnPageAdvances } from './editTextHelpers';
+import {
+  emitTextLine,
+  inkFromRun,
+  onPageAdvanceEm,
+  visibleLetters,
+  warmOnPageAdvances,
+} from './editTextHelpers';
 import {
   buildSlotMerged,
   diffSpan,
@@ -30,7 +36,8 @@ interface Line {
  * The first half of an edit that changes how many lines `run` has: every object goes to the line it
  * is in from now on, with its font and colour (docs/spec/pdf-reading-ui.md). The plan then turns
  * the text of these lines into `nextLines`, as in an edit within a line. `inserted` are the
- * objects made here.
+ * objects made here; `lettersLost` says that no font could draw an object again that a break
+ * goes through.
  */
 export function relayLines(
   doc: EditorDocument,
@@ -40,7 +47,7 @@ export function relayLines(
   nextLines: string[],
   lineHeight: number,
   fallbackFamily: string,
-): { plan: ParagraphEditPlan; inserted: number[] } {
+): { plan: ParagraphEditPlan; inserted: number[]; lettersLost: boolean } {
   const m = doc.module;
   const slots = run.paragraphLineSlots;
   const leftX = slots[0]?.matrixE ?? run.matrix.e;
@@ -48,6 +55,7 @@ export function relayLines(
   const match = lineLCS(prevLines, nextLines);
   const baselines = keptLeadingBaselines(nextLines.length, match, slots, top, lineHeight);
   const inserted: number[] = [];
+  let lettersLost = false;
   // before any object is gone: the advances are measured on the page
   warmOnPageAdvances(m, page.pagePtr);
 
@@ -138,10 +146,12 @@ export function relayLines(
       const from = starts[across]!;
       const left = text.slice(from, at);
       const right = text.slice(at, endOf(across));
-      inserted.push(
-        ...drawAnew(doc, page, run, ptr, head, left, originOf(slot, across), from),
-        ...drawAnew(doc, page, run, ptr, tail, right, x, 0),
-      );
+      const halves = [
+        drawAnew(doc, page, run, ptr, head, left, originOf(slot, across), from),
+        drawAnew(doc, page, run, ptr, tail, right, x, 0),
+      ];
+      inserted.push(...halves.flatMap((made) => made ?? []));
+      lettersLost ||= halves.includes(null);
       removeOriginal(m, page.pagePtr, ptr);
       dx = (tail.mergedFromBounds.at(-1)?.right ?? x) - slot.mergedFromBounds[across]!.right;
     }
@@ -182,6 +192,13 @@ export function relayLines(
   const plan: ParagraphEditPlan = {
     perSlot: lines.flatMap(({ slot, text }, i) => {
       const nextLine = nextLines[i]!;
+      const last = slot.mergedFromCharStarts.at(-1) ?? text.length;
+      // the space at a break may stay in its object, which is then not drawn anew
+      const onlySpaceGoes = text !== nextLine && text.trimEnd() === nextLine;
+      if (onlySpaceGoes && last < nextLine.length) {
+        slot.mergedFromTexts.push(slot.mergedFromTexts.pop()!.slice(0, nextLine.length - last));
+        return [];
+      }
       return text === nextLine
         ? []
         : [{ slotIdx: i, plan: planLine(run, slot, text, nextLine), nextLine }];
@@ -190,10 +207,13 @@ export function relayLines(
     prevSlots: slots.map(cloneSlot),
   };
   run.paragraphLineSlots = lines.map(({ slot }) => slot);
-  return { plan, inserted };
+  return { plan, inserted, lettersLost };
 }
 
-/** Draw `text` at `x` of `line` as `ptr` looks; it is the text of `line` from `start`. */
+/**
+ * Draw `text` at `x` of `line` as `ptr` looks; it is the text of `line` from `start`. Nothing is
+ * drawn, and the result is null, when no font at hand has all its letters.
+ */
 function drawAnew(
   doc: EditorDocument,
   page: Page,
@@ -203,24 +223,43 @@ function drawAnew(
   text: string,
   x: number,
   start: number,
-): number[] {
+): number[] | null {
   const m = doc.module;
   const texts: string[] = [];
-  const made = emitTextLine({
-    doc,
-    page,
-    text,
-    x,
-    y: line.baselineY,
-    fontSize: readFontSize(m, ptr, readMatrix(m, ptr)),
-    fill: readFill(m, ptr),
-    ...inkFromRun(run),
-    originalFontPtr: objFontPtr(m, ptr),
-    originalFontSubset: line.fontSubset,
-    charSpacingPt: run.charSpacingPt,
-    fallbackFamily: fallbackFamilyFor(run.fontId),
-    outTexts: texts,
-  });
+  const shortened = new Set<number>();
+  const count = m.FPDFPage_CountObjects(page.pagePtr);
+  let made: number[] = [];
+  try {
+    made = emitTextLine({
+      doc,
+      page,
+      text,
+      x,
+      y: line.baselineY,
+      fontSize: readFontSize(m, ptr, readMatrix(m, ptr)),
+      fill: readFill(m, ptr),
+      ...inkFromRun(run),
+      originalFontPtr: objFontPtr(m, ptr),
+      originalFontSubset: line.fontSubset,
+      charSpacingPt: run.charSpacingPt,
+      fallbackFamily: fallbackFamilyFor(run.fontId),
+      outTexts: texts,
+      shortened,
+    });
+  } catch {
+    // a letter that no font has, after others were drawn
+    texts.length = 0;
+  }
+  if (
+    visibleLetters(texts.join('')) !== visibleLetters(text) ||
+    made.some((p) => shortened.has(p))
+  ) {
+    for (let i = m.FPDFPage_CountObjects(page.pagePtr) - 1; i >= count; i--) {
+      const drawn = m.FPDFPage_GetObject(page.pagePtr, i);
+      if (m.FPDFPage_RemoveObject(page.pagePtr, drawn)) m.FPDFPageObj_Destroy(drawn);
+    }
+    return null;
+  }
   const built = buildSlotMerged(m, made, text, x, texts);
   line.mergedFromPtrs.push(...built.ptrs);
   line.mergedFromTexts.push(...built.texts);
@@ -229,7 +268,10 @@ function drawAnew(
   return made;
 }
 
-/** Draw every object of `slot` that has several words anew, a word an object, so that it can wrap. */
+/**
+ * Draw every object of `slot` that has several words anew, a word an object, so that it can wrap;
+ * one whose letters cannot be drawn anew stays whole.
+ */
 export function wordByWord(
   doc: EditorDocument,
   page: Page,
@@ -244,7 +286,11 @@ export function wordByWord(
     const text = slot.mergedFromTexts[k]!;
     const start = slot.mergedFromCharStarts[k]!;
     const { x, right } = slot.mergedFromBounds[k]!;
-    if (!/\S\s+\S/.test(text)) {
+    const left = (objOriginX(m, ptr) ?? x) + dx;
+    const drawn = /\S\s+\S/.test(text)
+      ? drawAnew(doc, page, run, ptr, line, text, left, start)
+      : null;
+    if (!drawn) {
       if (Math.abs(dx) > 0.001) moveOriginal(m, ptr, dx);
       line.mergedFromPtrs.push(ptr);
       line.mergedFromTexts.push(text);
@@ -252,8 +298,7 @@ export function wordByWord(
       line.mergedFromCharStarts.push(start);
       return;
     }
-    const left = (objOriginX(m, ptr) ?? x) + dx;
-    inserted.push(...drawAnew(doc, page, run, ptr, line, text, left, start));
+    inserted.push(...drawn);
     removeOriginal(m, page.pagePtr, ptr);
     dx = (line.mergedFromBounds.at(-1)?.right ?? right) - right;
   });

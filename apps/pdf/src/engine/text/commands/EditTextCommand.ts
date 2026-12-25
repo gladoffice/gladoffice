@@ -127,6 +127,12 @@ export class EditTextCommand implements Command {
   /** Page-object changes of the partial / paragraph paths, for an exact undo. */
   private journal: EditJournal | null = null;
   private lastRevertExact = false;
+  private lettersLost = false;
+
+  /** The edit was not made: it would have taken letters out of the document that nobody deleted. */
+  refused(): boolean {
+    return this.lettersLost;
+  }
 
   revertedExactly(): boolean {
     return this.lastRevertExact;
@@ -195,6 +201,10 @@ export class EditTextCommand implements Command {
           this.editParagraph(doc, page, run, () =>
             relayLines(doc, page, run, prevLines, nextLines, lineHeight, family),
           );
+          if (this.lettersLost) {
+            this.revert(doc);
+            return;
+          }
           const slots = run.paragraphLineSlots;
           run.paragraphMemberPtrs = slots.map((slot) => slot.mergedFromPtrs[0] ?? 0);
           run.paragraphMemberContainers = slots.map(() => 0);
@@ -513,7 +523,8 @@ export class EditTextCommand implements Command {
   revert(doc: EditorDocument): void {
     const page = doc.page(this.pageIndex);
     const run = page.findRun(this.runId);
-    if (!run || this.prevText === null) return;
+    // a refused edit in a group has already been undone
+    if (!run || this.prevText === null || run.text === this.prevText) return;
     this.assertSingleRevertPath();
     const m = doc.module;
     this.lastRevertExact = false;
@@ -795,11 +806,12 @@ export class EditTextCommand implements Command {
     doc: EditorDocument,
     page: Page,
     run: TextRun,
-    prepare: () => { plan: ParagraphEditPlan; inserted: number[] },
+    prepare: () => { plan: ParagraphEditPlan; inserted: number[]; lettersLost?: boolean },
   ): void {
     this.editSnapshot = snapshotRunModel(run);
     const { result, journal } = recordEdits(() => {
-      const { plan, inserted } = prepare();
+      const { plan, inserted, lettersLost = false } = prepare();
+      this.lettersLost = lettersLost;
       this.paragraphPlan = plan;
       this.prevParagraphSlots = plan.prevSlots;
       const applied = applyParagraphEditPlan(doc, page, run, plan);

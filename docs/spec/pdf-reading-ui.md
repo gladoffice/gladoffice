@@ -175,8 +175,12 @@ a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 Lines that an edit joins or breaks (Delete at a line end, words replaced across it, Enter) keep
 their bold and coloured words: the page's own text objects move to the line they are in now
 (`lineObjects.ts`). Only an object that is broken in two is drawn anew, in its own font and
-colour. Undo puts back the same objects at the same places. Tests:
-`apps/pdf/tests/engine/text/joined-line-styles.test.ts`.
+colour. Undo puts back the same objects at the same places. When neither that font nor one at hand
+can draw all its letters again, as with Hebrew stored from its right end, the break is refused
+with the message that the edit was not applied, and Wrap leaves the object whole: no letter is
+lost that nobody deleted. Tests: `apps/pdf/tests/engine/text/joined-line-styles.test.ts`, `Enter in
+a line whose letters no font can draw anew is refused, with nothing to undo` and `Wrap leaves a line
+whose letters no font can draw anew as it is` (`apps/pdf/tests/engine/text/undrawable-letters.test.ts`).
 
 Typing never stops for a font. A letter the text's font lacks may have to wait for its font
 (fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile
