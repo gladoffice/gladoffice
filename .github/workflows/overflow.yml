@@ -48,17 +48,17 @@ jobs:
         timeout-minutes: 300
         env:
           GLADOFFICE_OVERFLOW_SHARD: ${{ matrix.shard }}/5
+          # what run 51721206128 and the local walk of Sheets have done
+          DONE: '(docs|sheets|slides|design|pdf|music|image) with|audio with (long-word at 1280|long-words at 390)|code with (long-word at|long-words at 1280)|sheets at 1280'
           WAIT_SECONDS: '600'
           GLADOFFICE_TEST_URL: http://127.0.0.1:4351
           GLADOFFICE_OVERFLOW_OUT: ${{ github.workspace }}/overflow
-          GLADOFFICE_OVERFLOW_MINUTES: ${{ inputs.minutes || '13' }}
+          GLADOFFICE_OVERFLOW_MINUTES: ${{ inputs.minutes || '30' }}
           GLADOFFICE_OVERFLOW_KINDS: ${{ inputs.kinds }}
         run: |
           (cd apps/web && exec bunx vite --config vite.config.ts --port 4351 --strictPort --host 127.0.0.1) > dev.log 2>&1 &
           tools/ci/wait-for-url.sh dev.log http://127.0.0.1:4351/
-          GLADOFFICE_OVERFLOW_OUT="$GLADOFFICE_OVERFLOW_OUT/first" GLADOFFICE_OVERFLOW_MINUTES=0 \
-            bunx playwright test -c e2e/web/overflow.config.ts --pass-with-no-tests editors shell || true
-          bunx playwright test -c e2e/web/overflow.config.ts --pass-with-no-tests
+          bunx playwright test -c e2e/web/overflow.config.ts --pass-with-no-tests --grep-invert "$DONE"
       - name: Keep the shard
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
