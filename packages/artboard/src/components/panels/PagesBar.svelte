@@ -374,6 +374,8 @@
             data-page-index={i}
             data-page-id={page.id}
             data-chosen={chosen || active || undefined}
+            aria-current={active}
+            aria-pressed={chosen || active}
             data-hidden-slide={page.hidden || undefined}
             data-auto-generated={generated ? '' : undefined}
             aria-label={generated ? `${label('item', i + 1)} · ${t('Auto-generated')}` : undefined}

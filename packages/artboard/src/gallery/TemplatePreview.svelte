@@ -250,6 +250,7 @@
                 aria-label={t('Page {n}', { n: i + 1 })}
                 class="page-thumb"
                 class:current={i === page}
+                aria-current={i === page}
               >
                 <PageThumbnail
                   page={p}

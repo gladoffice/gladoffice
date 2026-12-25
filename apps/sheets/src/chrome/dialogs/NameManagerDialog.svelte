@@ -105,7 +105,7 @@
         </label>
       {/if}
     </div>
-    {#if error}<p class="dialog-note dialog-error">{error}</p>{/if}
+    {#if error}<p class="dialog-note dialog-error" role="alert">{error}</p>{/if}
   </section>
   <footer class="gladoffice-dialog-actions">
     <button onclick={chrome.closeDialog}>{t('dlgClose')}</button>

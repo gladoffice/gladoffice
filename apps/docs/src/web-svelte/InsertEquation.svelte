@@ -88,7 +88,7 @@
       }}
     /></label
   >
-  <div class="equation-preview">
+  <div class="equation-preview" role="status">
     {#if preview === null}<span class="equation-preview-hint">{t('appLatexPreviewHint')}</span>
     {:else if 'error' in preview}<span class="equation-preview-error"
         >{latexErrorText(preview.error, latex, lang)}</span
