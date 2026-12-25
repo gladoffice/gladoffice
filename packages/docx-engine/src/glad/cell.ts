@@ -10,7 +10,7 @@ import {
   xmlSegments,
   type CellParaPatch,
 } from '../generate'
-import type { ParaFormat, Run, TableParagraph } from '../types'
+import type { ParaFormat, Run, TableCell, TableParagraph } from '../types'
 import { besideNested } from './nested-tables'
 import { editedParagraph, joinedParagraph, textOf, typedParagraph } from './paragraph-merge'
 import { escapeXmlAttr } from '../xml-utils'
@@ -103,6 +103,27 @@ export function withoutEmptied(tcXml: string, out: string): string {
   if (!EMPTY_SDT.test(tcXml))
     for (let prev = ''; prev !== out;) [prev, out] = [out, out.replace(EMPTY_SDT, '')]
   return /<w:p[\s/>]/.test(out) ? out : out.replace(/<\/w:tc>$/, '<w:p/></w:tc>')
+}
+
+/** a cell typed in is plain text: the pictures it had stand after the text of their paragraph, on
+ * the page and in the file */
+export function typedParas(cell: TableCell): TableParagraph[] | undefined {
+  const { typedOver = [], align, bold, color } = cell
+  const paras = cell.paras.length ? cell.paras : ['']
+  const last = paras.length - 1
+  const pictures = typedOver.flatMap(({ runs }, i) =>
+    runs.flatMap(({ image }) =>
+      image ? [{ at: Math.min(i, last), run: { text: '', image } }] : [],
+    ),
+  )
+  if (!pictures.length) return undefined
+  return paras.map((text, i) => ({
+    align,
+    runs: [
+      ...(text ? [{ text, bold, color }] : []),
+      ...pictures.filter(({ at }) => at === i).map(({ run }) => run),
+    ],
+  }))
 }
 
 /** the cell without those drawings: `drawing` counts as the reader does, past every fallback;

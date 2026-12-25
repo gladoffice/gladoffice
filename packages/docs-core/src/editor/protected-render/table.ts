@@ -21,8 +21,8 @@ import {
   effectiveCellBorders,
   effectiveCellFill,
   type Run,
-  type TableCell,
   type TableModel,
+  typedParas,
   type TableParagraph,
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
@@ -170,21 +170,6 @@ export function cellBoxesSpec(boxes: TextboxDisplay[]): DomSpec {
       ]
     }),
   ]
-}
-
-/** a cell typed in is plain text: the pictures it had, which the save keeps, stand after the text
- *  of their paragraph */
-function typedParas({ paras, typedOver = [] }: TableCell): TableParagraph[] | undefined {
-  const last = paras.length - 1
-  const pictures = typedOver.flatMap(({ runs }, i) =>
-    runs.flatMap(({ image }) =>
-      image ? [{ at: Math.min(i, last), run: { text: '', image } }] : [],
-    ),
-  )
-  if (!pictures.length) return undefined
-  return paras.map((text, i) => ({
-    runs: [{ text }, ...pictures.filter(({ at }) => at === i).map(({ run }) => run)],
-  }))
 }
 
 /** read-only <table> DOM spec from the display model (vMerge -> rowSpan);

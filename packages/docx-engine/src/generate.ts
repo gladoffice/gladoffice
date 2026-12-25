@@ -49,6 +49,7 @@ import { markerXml, setMarkRevisions } from './glad/block-revision-xml'
 import {
   cellPPr,
   editedCell,
+  typedParas,
   withoutDrawings,
   withoutEmptied,
   type CellDrawing,
@@ -3027,10 +3028,11 @@ function tableCellXml(
     return `<w:tc><w:tcPr>${tcPr.join('')}</w:tcPr>${cell.contentXml}</w:tc>`
   const paragraphs = cell.richParas?.length
     ? cell.richParas
-    : (cell.paras.length > 0 ? cell.paras : ['']).map((text) => ({
+    : (typedParas(cell) ??
+      (cell.paras.length > 0 ? cell.paras : ['']).map((text) => ({
         align: cell.align,
         runs: text === '' ? [] : [{ text, bold: cell.bold, color: cell.color }],
-      }))
+      })))
   const paraXmls = paragraphs.map((paragraph) => {
     const list = 'list' in paragraph ? paragraph.list : undefined
     const numPr = list

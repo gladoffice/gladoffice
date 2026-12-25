@@ -376,6 +376,7 @@ one; an unedited paragraph costs nothing.
   - `a table with cells merged the old way takes what is typed after and inside them` (`w:hMerge`, `cell-delete-save.test.ts`)
   - `the file of the only picture goes with it, and typing alone keeps it`: on the page too, after
     the text of its paragraph
+  - `a copied nested table typed in is saved with the pictures its page shows`
   - `the comment of a paragraph taken out of a nested cell goes, one joined to another stays`: it
     goes when the cell has fewer paragraphs, each text left is an original's and none has its words
   - `a picture deleted from a cell of a nested table is gone, also after typing`

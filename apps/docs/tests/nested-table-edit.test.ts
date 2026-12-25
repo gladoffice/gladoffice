@@ -147,10 +147,11 @@ describe('a picture in a cell of a nested table', () => {
     }
     const save = async () => {
       const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
-      const zip = await JSZip.loadAsync(await saveDocx(parsed, plan.saveBlocks))
+      const bytes = await saveDocx(parsed, plan.saveBlocks)
+      const zip = await JSZip.loadAsync(bytes)
       const xml = await zip.file('word/document.xml')!.async('string')
       const media = Object.keys(zip.files).filter((file) => file.startsWith('word/media/'))
-      return { xml, media, alts: [...xml.matchAll(/descr="(\w+)"/g)].map((m) => m[1]) }
+      return { bytes, xml, media, alts: [...xml.matchAll(/descr="(\w+)"/g)].map((m) => m[1]) }
     }
     return { editor, tds, pictures, commit, save }
   }
@@ -220,6 +221,43 @@ describe('a picture in a cell of a nested table', () => {
     expect(alts).toEqual([])
     expect(media).not.toContain('word/media/p1.png')
     editor.destroy()
+  })
+
+  it('a copied nested table typed in is saved with the pictures its page shows', async () => {
+    const drawing = (uri: string, graphic: string) =>
+      `<w:r><w:drawing><wp:inline><wp:extent cx="300000" cy="300000"/><wp:docPr id="9" name="D"/><a:graphic><a:graphicData uri="${uri}">${graphic}</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
+    const chart = drawing(
+      'http://schemas.openxmlformats.org/drawingml/2006/chart',
+      '<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId30"/>',
+    )
+    const wps = 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape'
+    const box = drawing(
+      wps,
+      `<wps:wsp xmlns:wps="${wps}"><wps:cNvSpPr txBox="1"/><wps:spPr/><wps:txbx><w:txbxContent>${p(run('Boxed'))}</w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>`,
+    )
+    for (const beside of ['', chart, box]) {
+      const { editor, tds, pictures, commit, save } = await open(
+        p(run('Words', BOLD) + beside + picture(1)) + p(run('Second') + picture(2)),
+      )
+      let at = -1
+      editor.state.doc.descendants(
+        (node, pos) => void (node.type.name === 'docNestedTable' && (at = pos)),
+      )
+      editor.view.dispatch(editor.state.tr.insert(at + 1, editor.state.doc.nodeAt(at)!))
+      const copy = tds()[1]!
+      copy.querySelector('span')!.textContent = 'Wordsx'
+      commit(copy)
+      expect(pictures()).toHaveLength(4)
+      const { xml, alts, bytes } = await save()
+      expect(alts).toEqual(['Alt1', 'Alt2', 'Alt1', 'Alt2'])
+      expect(xml).toMatch(
+        /Wordsx<(?:(?!<\/w:p>).)*descr="Alt1".*Second<(?:(?!<\/w:p>).)*descr="Alt2"/,
+      )
+      const again = JSON.stringify(blocksToPmDoc((await parseDocx(bytes)).blocks))
+      expect(again).toContain('Wordsx')
+      expect(new Set(again.match(/Alt\d/g))).toEqual(new Set(['Alt1', 'Alt2']))
+      editor.destroy()
+    }
   })
 
   it('a picture deleted from a cell stays in the file while the page shows the same one elsewhere', async () => {

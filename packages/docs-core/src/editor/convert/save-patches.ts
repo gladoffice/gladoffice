@@ -37,7 +37,7 @@ import { normalizedFormat, normalizedRuns } from './signatures'
 /** gives each picture new to a table a stand-in for its drawing, which the save puts in its place */
 export function placeNewPictures(table: TableModel, next = { n: 0 }): void {
   for (const cell of table.rows.flat()) {
-    for (const { image } of cell.richParas?.flatMap(({ runs }) => runs) ?? [])
+    for (const { image } of (cell.richParas ?? cell.typedOver ?? []).flatMap(({ runs }) => runs))
       if (image?.newImage && !image.xml) image.xml = newPictureStandIn(next.n++)
     for (const nested of cell.nestedTables ?? []) placeNewPictures(nested, next)
   }
@@ -47,7 +47,7 @@ export function placeNewPictures(table: TableModel, next = { n: 0 }): void {
 function retargetedPictures(table: TableModel): { xml: string; image: NewImage }[] {
   return table.rows.flatMap((row) =>
     row.flatMap((cell) => [
-      ...(cell.richParas ?? []).flatMap((paragraph) =>
+      ...(cell.richParas ?? cell.typedOver ?? []).flatMap((paragraph) =>
         paragraph.runs.flatMap((run) =>
           run.image?.xml && run.image.newImage
             ? [{ xml: run.image.xml, image: run.image.newImage }]
