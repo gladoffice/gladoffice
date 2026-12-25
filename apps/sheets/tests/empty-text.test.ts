@@ -43,6 +43,13 @@ const FORMULAS: [formula: string, text: Value, empty: Value][] = [
   ['COUNTIF(@:@,"?*")', 0, 0],
   ['COUNTIF(@:@,"&lt;&gt;x")', 1, 1],
   ['COUNTIF(@:@,"&lt;&gt;0")', 1, 1],
+  ['COUNTIF(@:@,"=")', 0, 1],
+  ['SUMIF(@:@,"=",B5:B5)', 0, 200],
+  // N2 is empty
+  ['IFERROR(VLOOKUP(N2,@:@,1,FALSE),"none")', 'none', 'none'],
+  ['IFERROR(HLOOKUP(N2,@:@,1,FALSE),"none")', 'none', 'none'],
+  ['IFERROR(VLOOKUP(0,@:@,1,FALSE),"none")', 'none', 'none'],
+  ['VLOOKUP("c",A2:@,13,FALSE)&amp;"x"', 'x', 'x'],
   ['COUNTBLANK(@:@)', 1, 1],
   ['COUNTA(@:@)', 1, 0],
   ['COUNT(@:@)', 0, 0],

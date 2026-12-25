@@ -27,12 +27,19 @@ import type { LazyWorkbookState, UniverRuntime } from './univer-state'
  * leave a blank. Only the result counts: `=IFERROR(H19,"NA")&""` still joins the emptiness.
  */
 export function coerceNullResult<T>(variant: T): T | NumberValueObject {
-  const value = variant as Partial<BaseReferenceObject> | null | undefined
-  const range = value?.isReferenceObject?.() ? value.getRangePosition!() : undefined
+  const value = variant as
+    | (Pick<BaseReferenceObject, 'getFirstCell' | 'getRangePosition'> & {
+        isReferenceObject?(): boolean
+        isArray?(): boolean
+      })
+    | null
+    | undefined
+  const isRange = value?.isReferenceObject?.() || value?.isArray?.()
+  const range = isRange ? value!.getRangePosition!() : undefined
   const isOne = range?.startRow === range?.endRow && range?.startColumn === range?.endColumn
-  // a reference to several cells spills
+  // several cells spill; VLOOKUP gives an array of one
   const cell = (range ? isOne && value!.getFirstCell!() : value) as Partial<BaseValueObject> | null
-  return cell?.isNull?.() && !cell.isArray?.() ? NumberValueObject.create(0) : variant
+  return cell && cell.isNull?.() ? NumberValueObject.create(0) : variant
 }
 
 /** The ranges the running formula has read. */
@@ -84,6 +91,32 @@ If._handleSingleObject = function (test, ...results) {
   return results[at] ?? ErrorValueObject.create(ErrorType.VALUE)
 }
 
+interface Lookup {
+  equalSearch(
+    value: BaseValueObject,
+    among: ArrayValueObject,
+    results: ArrayValueObject,
+  ): BaseValueObject
+}
+for (const name of ['VLOOKUP', 'HLOOKUP']) {
+  const lookup = builtin(ALL_IMPLEMENTED_FUNCTIONS, name).prototype as unknown as Lookup
+  const { equalSearch } = lookup
+  // an empty cell asks for 0, and is found by neither 0 nor "": Univer's MATCH knows, these do not
+  lookup.equalSearch = function (asked, among, results) {
+    const value = asked.isNull() ? NumberValueObject.create(0) : asked
+    if (value.getValue() !== 0 && value.getValue() !== '')
+      return equalSearch.call(this, value, among, results)
+    const at = among.orderSearch(value, 0)
+    if (!at || at instanceof ErrorValueObject) return at ?? ErrorValueObject.create(ErrorType.NA)
+    return results.get(at.row, at.column) ?? NullValueObject.create()
+  }
+}
+
+/** Stands for the criterion "=", which only a cell without a content meets; Univer reads it as "". */
+const NO_CONTENT = '\uFDD2'
+const asCriterion = (arg: BaseValueObject) =>
+  arg?.isString?.() && arg.getValue() === '=' ? StringValueObject.create(NO_CONTENT) : arg
+
 let inCriteria = false
 for (const name of 'COUNTIF COUNTIFS SUMIF SUMIFS AVERAGEIF AVERAGEIFS MAXIFS MINIFS'.split(' ')) {
   const { prototype } = builtin(ALL_IMPLEMENTED_FUNCTIONS, name)
@@ -91,7 +124,7 @@ for (const name of 'COUNTIF COUNTIFS SUMIF SUMIFS AVERAGEIF AVERAGEIFS MAXIFS MI
   prototype.calculate = function (...args: BaseValueObject[]) {
     inCriteria = true
     try {
-      return calculate.apply(this, args)
+      return calculate.apply(this, args.map(asCriterion))
     } finally {
       inCriteria = false
     }
@@ -100,16 +133,19 @@ for (const name of 'COUNTIF COUNTIFS SUMIF SUMIFS AVERAGEIF AVERAGEIFS MAXIFS MI
 
 const compareAll = ArrayValueObject.prototype.compare
 ArrayValueObject.prototype.compare = function (criterion, operator, ...how) {
-  const result = compareAll.call(this, criterion, operator, ...how) as ArrayValueObject
-  const text = inCriteria && criterion.isString() ? criterion.getValue() : null
+  const asked = inCriteria && criterion.isString() ? criterion.getValue() : null
+  const isNoContent = asked === NO_CONTENT
+  const [text, by] = isNoContent ? ['', StringValueObject.create('')] : [asked, criterion]
+  const result = compareAll.call(this, by, operator, ...how) as ArrayValueObject
   if ((text !== '' && text !== '*') || !/^(=|<>)$/.test(operator)) return result
-  // for "<>" and "*" a formula's "" is a content and a text; Univer takes it for a blank
-  const matches = BooleanValueObject.create(text === '' || operator === '=')
+  // for "=", "<>" and "*" a formula's "" is a content and a text; Univer takes it for a blank
+  const matches = BooleanValueObject.create(!isNoContent && (text === '' || operator === '='))
   const { mapValue } = result
   result.mapValue = (each) =>
     mapValue.call(result, (value, row, column) => {
       const cell = this.get(row, column)
-      return cell?.isString() && cell.getValue() === '' ? matches : each(value, row, column)
+      if (cell?.isString() && cell.getValue() === '') return matches
+      return isNoContent ? value : each(value, row, column)
     })
   return result
 }

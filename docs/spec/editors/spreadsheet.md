@@ -3516,20 +3516,20 @@ saves its drawing and undoes`;
     Acceptance (`apps/sheets/tests/table-references.test.ts`; each begins `table references`):
     `and names spelled like a function are computed at every step, and keep their text`,
     `of one row read the row of their formula, also after rows and columns were added`,
+    `may be a table alone, or a column alone inside of the table`,
     `follow a renamed column, a renamed sheet and a table dragged whole`,
     `to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo`,
     `of a workbook calculated by hand wait for Calculate Now`,
     `to a table made here are computed, in a workbook without a name too`;
     (`packages/xlsx-gateway/tests/table-references.test.ts`)
-    `may be a table alone, or a column alone inside of the table`,
     `are found with their brackets and apostrophes, and nothing else is`,
     `ask for parts and columns`,
+    `get the name of the table they stand in, and another workbook does not`,
     `are stored without the @ a person writes`.
 - **Own row (2026-12-24).** Excel stores a formula it computes as an array with an array range or a
   mark (`cm`); any other formula of a file has one result, and Excel takes of a column the cell in
   the formula's row, of a row the cell in its column (`=Price*2` with `Price` for a column), and
   outside of them answers `#VALUE!`. The grid computes a dynamic array and would write the results
-    `get the name of the table they stand in, and another workbook does not`,
   over the cells below. So for a formula as the file has it (`isOrdinaryFormula`) the cell gets
   the one result (`formula-null-result.ts`): where the results are a single column or row, and
   all the ranges the formula read cover the same rows or columns. In every other case it is held
@@ -3563,8 +3563,12 @@ saves its drawing and undoes`;
   `the result "" of a formula is a text, and an empty cell equals 0 and ""`,
   `a held formula with the value "" is a text for the others`.
   In `COUNTIF` and its family (2026-12-25) such a `""` is some content for the criterion `"<>"` and a
-  text for `"*"`; as the test of `IF` it is `#VALUE!`, like every text but TRUE and FALSE. Left: the
-  criterion `"="` counts it too, and an exact `VLOOKUP` of an empty cell finds it (Excel: neither).
+  text for `"*"`; as the test of `IF` it is `#VALUE!`, like every text but TRUE and FALSE. The
+  criterion `"="` is met only by a cell without a content, `""` by both. An exact `VLOOKUP` or
+  `HLOOKUP` of an empty cell looks for 0, and finds neither an empty cell nor a `""`; an empty cell
+  as the result of one is 0. The headless engine agrees (`vendor/ironcalc_base`,
+  `test_gladoffice_functions.rs`), and counts a text or logical value written into `SUM` itself
+  (`SUM("3",5)` is 8).
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured
