@@ -2948,10 +2948,14 @@ proportions`. The picture fills its frame, as the file has it (`a picture fills 
 edge`).
 - **A dropdown list beside the open cell editor** has no search field: it took the focus, and with it
   what was typed into the cell (`patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch`).
-  Opened by the cell's arrow, the list has one, and Escape there closes the list and goes back to the
-  grid. Acceptance: `Escape in the search field of a cell's list closes the list and goes back to the
-grid`; E2E (`e2e/web/sheets-focus.spec.ts`):
-  `Sheets: a cell with a dropdown list takes typing in its editor`.
+  Opened by the cell's arrow or Alt+Down in the grid, as in Excel, the list has one. ↓ and ↑ go
+  through the choices, Enter takes the one with the focus or the first match of what is searched
+  for, a letter goes on in the search field, and Escape or Tab closes the list; the focus goes back
+  to the grid each time. Acceptance (`apps/sheets/tests/data-validation-dropdown.test.ts`): `Escape in the search field of a cell's list closes the list and goes back to the
+grid`, `Alt+Down in the grid opens the list of a list cell`, `the keys choose from a cell's list:
+arrows, Enter and a letter back to the search`; E2E (`e2e/web/sheets-focus.spec.ts`):
+  `Sheets: a cell with a dropdown list takes typing in its editor`,
+  `Sheets: Alt+Down opens the list of a cell, and the keys choose from it`.
 - **A drag at the grid's edge** scrolls on from 15 px before it (`edge-scroll.ts`); Univer's 60 px at
   the right took in the whole last column. Acceptance: `a range drawn in the last column in view does
 not scroll the grid; at the edge it does`.

@@ -517,3 +517,29 @@ test('Sheets: a cell with a dropdown list takes typing in its editor', async ({ 
   await page.keyboard.press('Enter')
   await expect.poll(() => valueOf(frame, 'B2')).toBe('Gifts')
 })
+
+test('Sheets: Alt+Down opens the list of a cell, and the keys choose from it', async ({ page }) => {
+  const frame = await newSheet(page)
+  await api(
+    frame,
+    `const rule = api.newDataValidation().requireValueInList(['Gift', 'Gifts', 'Food']).build()
+     return api.getActiveWorkbook().getActiveSheet().getRange('B2').setDataValidation(rule)`,
+  )
+  await select(frame, 'B2')
+  const grid = frame.locator('#univer-container [contenteditable="true"]:focus')
+  await expect(grid).toHaveCount(1)
+  await page.keyboard.press('Alt+ArrowDown')
+  const list = frame.locator('[data-u-comp="sheets-dropdown-list"]')
+  await expect(list.locator('input')).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await expect(list.locator('div:focus')).toHaveText('Gifts')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => valueOf(frame, 'B2')).toBe('Gifts')
+  await expect(list).toBeHidden()
+  await expect(grid).toHaveCount(1)
+  // typing goes into the cell again
+  await page.keyboard.type('Food')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => valueOf(frame, 'B2')).toBe('Food')
+})
