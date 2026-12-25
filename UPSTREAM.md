@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 122           |
-| pptx-engine  | `6f20ab6380`    | 192           |
+| pptx-engine  | `6f20ab6380`    | 202           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
 | xlsx-gateway | `6f20ab6380`    | 6431          |
@@ -153,7 +153,9 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `src/dgm-write.ts`). Test: `tests/glad/diagram-ids.test.ts`.
 - `src/parse.ts`, `src/placeholder.ts`: the parser that keeps a master's tree for every slide. Test:
   `tests/glad/parse-memo.test.ts`. In `parse.ts` also a SmartArt node filled with a picture. Test:
-  `packages/pptx-artboard/tests/smartart.test.ts`.
+  `packages/pptx-artboard/tests/smartart.test.ts`. And a shape's own outline goes over its style's,
+  which gives what it does not say (`src/glad/style-outline.ts`). Test:
+  `tests/glad/outline-on-style.test.ts`.
 - `src/index.ts`: `openPptx` can give the main thread back between two slides; a slide that hides
   the master's graphics hides its footers too (`packages/pptx-artboard/tests/background.test.ts`);
   a layout's placeholder without a frame takes its master's, as in `src/layout.ts`
