@@ -118,8 +118,7 @@ refused at an incoming path even with the same bytes`): a later save could remov
     other bytes are someone's, and the save is refused (`a file named by the hash of its bytes
 that holds them already counts as written; any other is refused`, both writers).
   - **A save run again.** A save that fails puts the folder back (Write, below), so running it
-    again goes through. One that could not (the app quit, the grant was withdrawn, a removal
-    failed) leaves files the folder's manifest may not own. Those named by their bytes stop no
+    again goes through. One that could not (the app quit, the grant was withdrawn) leaves files the folder's manifest may not own. Those named by their bytes stop no
     later save; one with another name (a new `text/footnotes.gdt`, a `.glad` page no
     `document.json` lists) is refused with "save under another name" when a save needs its
     path, and a sheet or page its reader finds unlisted refuses every save until it is gone. The
@@ -146,7 +145,10 @@ drive or a UNC prefix is refused before anything is written`), as is a file and 
 the folder could not be read back from is refused before anything is written`, `a part past
 the byte limits, its kept line ends counted, is refused before anything is written`).
   - **Write.** `mimetype` first, the manifest last, then the removals once every write has
-    succeeded (`writes mimetype first and the manifest last, removals after`). A save that
+    succeeded (`writes mimetype first and the manifest last, removals after`), the media last of
+    all. A text that cannot be removed fails the save as a failed write does, for a page or sheet
+    the manifest no longer lists would refuse every later save (`a file that cannot be removed
+leaves the folder as it was, and the save goes through later`). A save that
     cannot write every file (a full disk) leaves the folder as it was: the new files go first,
     then each file the save replaces is written once beside itself (`.gladoffice-save-<n>`, a
     dot-file no reader lists) and only once all of them are on disk is each replaced, its copy
@@ -166,12 +168,14 @@ left, not removed`, `a folder holding a link is never removed, nor the link`).
   - **Known limits: a folder changed by another program during the save** (owner decision,
     2026-12-07: concurrent hostile processes are out of scope). The folder is checked when the
     save plans (a file the plan reads must still be the one listed: `a package file another
-editor replaced after the plan is never written over`), and the CLI compares every file it
-    read once more before the first write (agent-connector.md, A file changed since it was read),
+editor replaced after the plan is never written over`). Before the first write the CLI
+    compares every file it read once more (agent-connector.md, A file changed since it was read),
+    and a Save in the app the texts it is about to replace or remove (shell.md, A file changed on
+    disk),
     not again before each write, removal or folder creation: a file another
     program saves meanwhile can be overwritten, a folder swapped for a link meanwhile written
     through. A save the app cannot finish or undo is not transactional either: one that stops
-    while it writes (the app quit, the power went) or removes files (a removal refused) leaves
+    while it writes (the app quit, the power went) or removes files leaves
     the folder part written, and may leave a `.gladoffice-save-<n>` copy, which no reader lists
     and the next save writes over. Only save a package folder while nothing else is changing it.
 

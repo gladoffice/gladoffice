@@ -642,7 +642,7 @@ describe('package folders', () => {
   })
 
   it.skipIf(!canChmod)(
-    'a save run again after one that stopped is refused over what it wrote, and leaves no marker',
+    'a file that cannot be removed leaves the folder as it was, and the save goes through later',
     async () => {
       const dir = join(tempDir(), 'doc.gladdoc')
       await writePackageFolder(
@@ -656,20 +656,34 @@ describe('package folders', () => {
         ['mimetype', bytes('m\n')],
         ['b.txt', bytes('b')],
       ])
-      // the removal of old/a.txt fails: the writes are done
+      const before = readPackageFolder(dir)
+      // the removal of old/a.txt fails once the writes are done
       chmodSync(join(dir, 'old'), 0o555)
       try {
         await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow()
       } finally {
         chmodSync(join(dir, 'old'), 0o755)
       }
-      expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype', 'old'])
-      // the folder's manifest owns nothing of it now: the same save is refused
-      await expect(writePackageFolder(dir, next, undefined, noPackage)).rejects.toThrow(
-        /save under another name/,
-      )
+      expect(readPackageFolder(dir)).toEqual(before)
+      await writePackageFolder(dir, next, undefined, everyFile)
+      expect(readPackageFolder(dir)).toEqual(next)
     },
   )
+
+  it('a save run again after one that stopped is refused over what it wrote, and leaves no marker', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const next = new Map([
+      ['mimetype', bytes('m')],
+      ['b.txt', bytes('b')],
+    ])
+    // the computer went off: what the save wrote is there, its manifest is not
+    mkdirSync(dir)
+    for (const [name, content] of next) writeFileSync(join(dir, name), content)
+    await expect(writePackageFolder(dir, next, undefined, noPackage)).rejects.toThrow(
+      /save under another name/,
+    )
+    expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype'])
+  })
 
   it('a new file whose name the walk skips is never written over: save under another name', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')

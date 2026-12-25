@@ -14,7 +14,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { readAudioFolder, writeAudioEntries } from './audio-folder'
 import { unzipAudioPackage } from './audio-package'
 import { PlatformError } from './errors'
-import { isLeftover, writeAll, type FolderWrite } from './folder-writes'
+import { isLeftover, writeAll, writeOrder, type FolderWrite } from './folder-writes'
 import { sameBytes } from './same-bytes'
 import { unzipCapped } from './unzip-capped'
 import { assertWritableTarget } from './write-guard'
@@ -297,10 +297,17 @@ export async function writePackageFolder(
   files: PackageFiles,
   lineEnds?: ReadonlySet<string>,
   format?: PackageFormat,
+  /** the last look before the first write, at the files to be replaced or removed */
+  look?: (paths: string[]) => Promise<void>,
 ): Promise<{ written: string[]; removed: string[]; entries: PackageFiles }> {
   await assertSameKind(dir, files)
-  if (packageMimetype(files) === GLADAUDIO_MIMETYPE) return writeAudioFolder(dir, files)
-  return carryOut(dir, await planWrite(dir, files, lineEnds, format))
+  if (packageMimetype(files) === GLADAUDIO_MIMETYPE) {
+    await look?.(['project.json'])
+    return writeAudioFolder(dir, files)
+  }
+  const plan = await planWrite(dir, files, lineEnds, format)
+  await look?.([...plan.writes.filter((w) => !w.fresh).map((w) => w.path), ...plan.removals])
+  return carryOut(dir, plan)
 }
 
 /**
@@ -400,15 +407,6 @@ function filesOf(node: Found, prefix = '', out = new Map<string, Found>()): Map<
     else if (child.kind === 'file') out.set(path, child)
   }
   return out
-}
-
-/** the manifests a package's reader starts from: written after every file they name */
-const MANIFESTS = ['document.json', 'workbook.json']
-
-/** `mimetype` first, the manifests last, the rest by name */
-function writeOrder(files: PackageFiles): string[] {
-  const rank = (path: string) => (path === 'mimetype' ? 0 : MANIFESTS.includes(path) ? 2 : 1)
-  return [...files.keys()].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0))
 }
 
 /** The folder listed once, within the package limits, dot-entries counted and not entered. */
@@ -533,7 +531,7 @@ async function planWrite(
   if (!readable) owns = () => false
   const plan: Plan = { writes: [], made: [], removals: [], emptied: [], entries: new Map() }
   let total = 0
-  for (const path of writeOrder(files)) {
+  for (const path of writeOrder(files.keys())) {
     const bytes = files.get(path)!
     const parts = path.split('/')
     const name = parts.pop()!
@@ -702,8 +700,7 @@ async function carryOut(
     })
     await folder?.remove(baseName(path), kind)
   }
-  await writeAll({ read, create, write, remove }, plan.writes, plan.made)
-  for (const path of plan.removals) await remove(path, 'file')
+  await writeAll({ read, create, write, remove }, plan.writes, plan.made, plan.removals)
   for (const path of plan.emptied) await remove(path, 'directory')
   const removed = [...plan.removals, ...plan.emptied]
   return { written: plan.writes.map((w) => w.path), removed, entries: plan.entries }
@@ -974,17 +971,17 @@ export async function readFolderHandle(
 export async function writeFolderHandle(
   handle: DirectoryHandleLike,
   bytes: Uint8Array,
-  check?: () => Promise<void>,
+  check?: () => Promise<((paths: string[]) => Promise<void>) | void>,
 ): Promise<PackageFiles> {
   const dir = fsaDirectory(handle)
   // an audio project's sounds are only views of `bytes`: nothing to gain off the page
   const work = storedMimetype(bytes) === GLADAUDIO_MIMETYPE ? undefined : await folderWork()
   const files = (await work?.unpack(bytes).catch(() => undefined)) ?? unpackPackage(bytes)
   // the folder as it is now, which another program may have changed since it opened
-  await check?.()
+  const look = (await check?.()) || undefined
   await assertWritableTarget({ kind: 'folder', name: dir.name, dir })
   const format = work?.format(packageMimetype(files) ?? '')
-  const { entries } = await writePackageFolder(dir, files, lineEndsRead.get(handle), format)
+  const { entries } = await writePackageFolder(dir, files, lineEndsRead.get(handle), format, look)
   lineEndsRead.set(handle, crlfEntries(entries))
   return entries
 }

@@ -6,6 +6,18 @@
 import { HASH_NAMED } from './package-entries'
 import { sameBytes } from './same-bytes'
 
+/** the manifests a package's reader starts from: written after every file they name */
+const MANIFESTS = ['document.json', 'workbook.json']
+
+/** `mimetype` first, the manifests last, the rest by name */
+export function writeOrder(names: Iterable<string>): string[] {
+  const rank = (path: string) => (path === 'mimetype' ? 0 : MANIFESTS.includes(path) ? 2 : 1)
+  return [...names].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0))
+}
+
+/** a medium is named by its bytes: left behind it stops no save, and it is too large to hold */
+const isMedium = (path: string) => path.startsWith('media/')
+
 /** a copy a save writes beside a file it replaces: a dot-file, so no reader lists it */
 export const STAGED_COPY = '.gladoffice-save-'
 
@@ -43,7 +55,8 @@ const quiet = (done: Promise<void>) =>
 /**
  * The new files first, then a copy of each replacing file beside it, so a full disk is met
  * before anything is replaced; a copy goes just before its file is replaced, freeing the room it
- * needs. A failure (a full disk, a file another program holds) puts the replaced files back and
+ * needs. The `removals` go last, media once nothing else can fail. A failure (a full disk, a file
+ * another program holds) puts the replaced and removed files back and
  * takes away the new ones and the folders `made` for them (parents first): left there, the
  * folder's old manifest would not list them, and every later save would refuse them as someone
  * else's.
@@ -52,6 +65,7 @@ export async function writeAll(
   files: FolderFiles,
   writes: readonly FolderWrite[],
   made: readonly string[],
+  removals: readonly string[],
 ): Promise<void> {
   const fresh = writes.filter((w) => w.fresh)
   const replacing = writes.filter((w) => !w.fresh)
@@ -70,9 +84,15 @@ export async function writeAll(
       await files.write(copies[copied]!, replacing[copied]!.bytes)
     for (const [i, { path, bytes }] of replacing.entries()) {
       // a medium is replaced only when damaged (its name is its hash): never read, never put back
-      const old = path.startsWith('media/') ? undefined : await files.read(path)
+      const old = isMedium(path) ? undefined : await files.read(path)
       await files.remove(copies[i]!, 'file')
       await files.write(path, bytes)
+      if (old) replaced.push({ path, old })
+    }
+    for (const path of removals.filter((path) => !isMedium(path))) {
+      // one already gone, or not a file now, has nothing to put back
+      const old = await files.read(path).catch(() => undefined)
+      await files.remove(path, 'file')
       if (old) replaced.push({ path, old })
     }
   } catch (error) {
@@ -86,4 +106,5 @@ export async function writeAll(
     }
     throw error
   }
+  for (const path of removals.filter(isMedium)) await files.remove(path, 'file')
 }

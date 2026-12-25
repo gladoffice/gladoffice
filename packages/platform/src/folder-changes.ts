@@ -10,6 +10,7 @@ import {
   unpackPackage,
   type PackageDirectory,
 } from './package-folder'
+import { HASH_NAMED } from './package-entries'
 import { folderWork } from './package-formats'
 import { sameBytes } from './same-bytes'
 import { answered, answeredBytes } from './slow-drive'
@@ -53,11 +54,15 @@ export function answeringDirectory(
   }
 }
 
-/** Refuse to write over a folder that holds none of the `expected` packages. */
+/**
+ * Refuse to write over a folder that holds none of the `expected` packages. Gives the look to take
+ * once more right before the first write, as reading a large folder and planning its save take
+ * seconds: whether the texts the save replaces or removes are still those of the package found.
+ */
 export async function assertFolderUnchanged(
   handle: DirectoryHandleLike,
   expected: readonly Uint8Array[],
-): Promise<void> {
+): Promise<((paths: string[]) => Promise<void>) | void> {
   const dir = fsaDirectory(handle)
   // a folder that cannot be reached, or of a newer version, is said to be so first
   await assertWritableTarget({ kind: 'folder', name: dir.name, dir })
@@ -67,6 +72,24 @@ export async function assertFolderUnchanged(
     throw changedOnDisk(dir.name)
   })
   if (!disk) return
-  for (const bytes of expected) if (await sameFolder(disk.bytes, bytes)) return
+  for (const bytes of expected)
+    if (await sameFolder(disk.bytes, bytes))
+      return (paths) => assertTextsUnchanged(dir, bytes, paths)
   throw changedOnDisk(dir.name)
+}
+
+async function assertTextsUnchanged(dir: PackageDirectory, bytes: Uint8Array, paths: string[]) {
+  // a medium is named by its bytes, and `mimetype` may hold a line end the package leaves out
+  const texts = new Set(paths.filter((p) => !HASH_NAMED.test(p) && p !== 'mimetype'))
+  for (const [path, own] of unpackPackage(bytes, (name) => texts.has(name))) {
+    const names = path.split('/')
+    const name = names.pop()!
+    let folder = dir
+    // one gone meanwhile has nothing to lose
+    const there = await (async () => {
+      for (const part of names) folder = await folder.directory(part)
+      return folder.read(name)
+    })().catch(() => undefined)
+    if (there && keepLineEnds(name, there, own)) throw changedOnDisk(dir.name)
+  }
 }

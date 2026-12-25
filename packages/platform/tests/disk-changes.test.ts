@@ -5,7 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { strToU8 } from 'fflate'
 import { createPlatform } from '../src/platform'
 import type { BrowserFileHandle, OfficeFile, Platform } from '../src/types'
-import { fsaDirectory, packPackage, unpackPackage, writePackageFolder } from '../src/package-folder'
+import {
+  fsaDirectory,
+  packPackage,
+  unpackPackage,
+  writeFolderHandle,
+  writePackageFolder,
+} from '../src/package-folder'
+import { assertFolderUnchanged } from '../src/folder-changes'
 import { assertWritableTarget } from '../src/write-guard'
 import { fsaHandle } from './fsa-memory'
 import { MemoryStorage } from './memory-storage'
@@ -473,5 +480,23 @@ describe('a package folder changed on disk', () => {
     expect(await body()).toBe('theirs\n')
     await platform.files.save(mine, { base: again.bytes, replace: true })
     expect(await body()).toBe('mine\n')
+  })
+
+  it('a Save looks once more right before its first write', async () => {
+    const folder = fsaHandle('Report.gladdoc')
+    const dir = fsaDirectory(folder)
+    await writePackageFolder(dir, unpackPackage(zip('one\n')))
+    const save = (theirs: string) =>
+      writeFolderHandle(folder, zip('mine\n'), async () => {
+        const look = await assertFolderUnchanged(folder, [zip('one\n')])
+        // another program saves while the save is planned
+        await dir.write('body.gdt', strToU8(theirs))
+        return look
+      })
+    await expect(save('theirs\n')).rejects.toMatchObject({ code: 'changed-on-disk' })
+    expect(new TextDecoder().decode(await dir.read('body.gdt'))).toBe('theirs\n')
+    await dir.write('body.gdt', strToU8('one\n'))
+    await save('one\r\n')
+    expect(new TextDecoder().decode(await dir.read('body.gdt'))).toBe('mine\n')
   })
 })
