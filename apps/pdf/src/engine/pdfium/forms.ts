@@ -17,7 +17,7 @@ import { ANNOT, newAnnotName } from './annots';
 import { defaultAppearance } from './annot-fields';
 import type { Base14 } from './objects';
 import { appearanceOf, drawnFully, drawUndrawnText, noteUndrawnText } from './undrawn-text';
-import { formattedNumber, typedNumber } from '../forms/number-format';
+import { formattedValue, typedNumber } from '../forms/number-format';
 
 export const FIELD = {
   UNKNOWN: 0,
@@ -306,7 +306,7 @@ export function shownText(doc: PdfDocument, pageIndex: number, field: FormField)
       return options.flatMap((option) => (option.selected ? option.label : [])).join('\n');
     if (type === FIELD.COMBOBOX) return value;
     if (type !== FIELD.TEXTFIELD || flags & FIELD_FLAG.PASSWORD) return '';
-    return formattedNumber(value, fieldScript(doc, annot, AACTION.FORMAT));
+    return formattedValue(value, fieldScript(doc, annot, AACTION.FORMAT));
   });
 }
 
@@ -579,8 +579,8 @@ const setValue = (doc: PdfDocument, annot: number, value: string): boolean =>
   withUtf16(doc.m, value, (p) => doc.m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
 
 /**
- * Draw one widget; `typed`: what it shows is new, not from the file; `formatted`: as its number
- * format shows it.
+ * Draw one widget; `typed`: what it shows is new, not from the file; `formatted`: as its format
+ * shows it.
  */
 function drawField(
   doc: PdfDocument,
@@ -600,7 +600,7 @@ function drawField(
     m.EPDFAnnot_GenerateFormFieldAP(annot);
   }
   let value = formatted
-    ? formattedNumber(field.value, fieldScript(doc, annot, AACTION.FORMAT))
+    ? formattedValue(field.value, fieldScript(doc, annot, AACTION.FORMAT))
     : field.value;
   const comb = !!(flags & FIELD_FLAG.COMB);
   // the limit counts what is typed, not what the format draws

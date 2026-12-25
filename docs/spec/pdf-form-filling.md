@@ -118,10 +118,10 @@ their values leave the file too (PDFium keeps them in `/AcroForm /Fields`, where
 could still read a value, a hidden field's included), by the full rewrite `deleteField`
 uses; on a signed document they stay, since that rewrite would break the signatures.
 A form with `/NeedAppearances` is drawn first as a save draws it (editors/pdf.md, Text in any
-script), so an amount keeps its number format; a value with another format script is baked in bare.
+script), so an amount, a date and a telephone number keep their formats; a value with another format script is baked in bare.
 
 - `PDF Flatten bakes the fields into the page and keeps the comments`
-- `Flatten bakes in the number format in a form that has readers draw its fields`
+- `Flatten bakes in the number and date formats in a form that has readers draw its fields`
 
 ## Source-session identity
 

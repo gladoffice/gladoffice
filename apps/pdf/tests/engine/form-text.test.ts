@@ -17,7 +17,7 @@ import {
 } from '@/engine/pdfium/forms';
 import { readUtf16 } from '@/engine/pdfium/memory';
 import { extractPageText } from '@/engine/pdfium/text';
-import { formattedNumber } from '@/engine/forms/number-format';
+import { formattedValue } from '@/engine/forms/number-format';
 import { runCalculations } from '@/engine/forms/scripts';
 import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
 import { drawUndrawnText } from '@/engine/pdfium/undrawn-text';
@@ -250,14 +250,20 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     doc.dispose();
   });
 
-  it('Flatten bakes in the number format in a form that has readers draw its fields', async () => {
-    const amount = widget(
-      '50 600 300 620',
-      '/FT /Tx /T (A) /DA (/Helv 12 Tf 0 g) /V (1234.5) /AA << /F << /S /JavaScript /JS (AFNumber_Format\\(2, 0, 0, 0, "$", true\\);) >> >>',
-    );
-    const doc = await PdfDocument.open(form([amount], '/NeedAppearances true'));
+  it('Flatten bakes in the number and date formats in a form that has readers draw its fields', async () => {
+    const field = (rect: string, name: string, value: string, script: string) =>
+      widget(
+        rect,
+        `/FT /Tx /T (${name}) /DA (/Helv 12 Tf 0 g) /V (${value}) /AA << /F << /S /JavaScript /JS (${script}) >> >>`,
+      );
+    const fields = [
+      field('50 600 300 620', 'A', '1234.5', 'AFNumber_Format\\(2, 0, 0, 0, "$", true\\);'),
+      field('50 500 300 520', 'D', '1/3/26', 'AFDate_FormatEx\\("dd-mmm-yyyy"\\);'),
+    ];
+    const doc = await PdfDocument.open(form(fields, '/NeedAppearances true'));
     await flattenForms(doc);
     expect(extractPageText(doc, 0)).toContain('$1,234.50');
+    expect(extractPageText(doc, 0)).toMatch(/01.Mar.2026/);
     doc.dispose();
   });
 
@@ -309,7 +315,29 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     ['about 5', '2, 0, 0, 0, "$", true', 'about 5'],
     ['', '2, 0, 0, 0, "$", true', ''],
   ])('the value %s with AFNumber_Format(%s) shows %s', (value, args, shown) => {
-    expect(formattedNumber(value, `AFNumber_Format(${args});`)).toBe(shown);
+    expect(formattedValue(value, `AFNumber_Format(${args});`)).toBe(shown);
+  });
+
+  it.each([
+    ['1/3/26', 'AFDate_FormatEx("dd.mm.yyyy")', '01.03.2026'],
+    ['1/3/26', "AFDate_FormatEx('mmm d, yyyy');", 'Jan 3, 2026'],
+    ['2026-01-03', 'AFDate_FormatEx("m/d/yy");', '1/3/26'],
+    ['3.1.1999', 'AFDate_FormatEx("dddd, d mmmm yyyy")', 'Sunday, 3 January 1999'],
+    ['03.01.2026', 'AFDate_FormatEx("dd.mm.yyyy")', '03.01.2026'],
+    // no date in this order, a word, a part of a date, and a format with a time
+    ['25/12/2026', 'AFDate_FormatEx("mm/dd/yyyy")', '25/12/2026'],
+    ['3 Jan 2026', 'AFDate_FormatEx("dd.mm.yyyy")', '3 Jan 2026'],
+    ['1/26', 'AFDate_FormatEx("mm/yy")', '1/26'],
+    ['1/3/26', 'AFDate_FormatEx("m/d/yy HH:MM")', '1/3/26'],
+    ['5551234567', 'AFSpecial_Format(2);', '(555) 123-4567'],
+    ['555.1234', 'AFSpecial_Format(2);', '555-1234'],
+    ['123456789', 'AFSpecial_Format(1);', '12345-6789'],
+    ['02108', 'AFSpecial_Format(0);', '02108'],
+    ['123456789', 'AFSpecial_Format(3);', '123-45-6789'],
+    ['+49 30 1234', 'AFSpecial_Format(2);', '+49 30 1234'],
+    ['12', 'AFSpecial_Format(3);', '12'],
+  ])('the value %s with %s shows %s', (value, script, shown) => {
+    expect(formattedValue(value, script)).toBe(shown);
   });
 
   it('a field whose font the form does not define shows its text in any script', async () => {
