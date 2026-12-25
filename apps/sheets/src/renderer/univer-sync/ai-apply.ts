@@ -3,16 +3,22 @@
 import { BooleanNumber, type IRange } from '@univerjs/core'
 import type {
   SetHyperlinkOperation,
+  ProtectSheetOperation,
   AddConditionalFormatOperation,
   SetDataValidationOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { protectSheetRefusal } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import { isSheetRemoved, recordHyperlinkEdit } from '../edit-journal'
 import { t } from '../i18n/locale'
 import type { LazyWorkbookState, UniverWorksheet, UniverRuntime } from '../univer-state'
 import { cfScaleRule } from '@gladoffice/sheets-core/cf-scale-rules'
 import { dvRuleModel } from '@gladoffice/sheets-core/data-validation'
-import type { CfHighlightBuilder } from './conditional-format'
+import {
+  patchBuiltHighlightRule,
+  type BuiltHighlightRule,
+  type CfHighlightBuilder,
+} from './conditional-format'
 import { setRangeStyleKey } from './load'
 
 /// 2,083 characters with the https:// a bare domain gets
@@ -45,19 +51,19 @@ export function workbookStructureLocked(state: LazyWorkbookState | null): boolea
 /// Shared by propose (fail early) and apply (fail closed) for protect_sheet.
 export function protectSheetGuard(
   state: LazyWorkbookState,
-  sheetId: string,
-  nextProtected: boolean,
+  op: ProtectSheetOperation,
 ): string | null {
+  const { sheetId } = op
   if (isSheetRemoved(state.editJournal, sheetId)) return `Unknown sheet: ${sheetId}`
   const isAdded = state.editJournal.sheets.added.has(sheetId)
   const file = state.sheetProtections.get(sheetId)
   if (!file && !isAdded) {
     return t('appProtectionNeedsIndexed')
   }
-  if (!nextProtected && file?.hasPassword) {
+  if (!op.protected && file?.hasPassword) {
     return t('appProtectedWithPassword')
   }
-  return null
+  return protectSheetRefusal(op, file?.hasPassword ?? false)
 }
 
 /// Same journal write + link styling as the Insert Link menu action.
@@ -127,7 +133,14 @@ export function applyAiConditionalFormat(
   if (rule.format.fontColor !== undefined) styled = styled.setFontColor(rule.format.fontColor)
   if (rule.format.bold) styled = styled.setBold(true)
   if (rule.format.italic) styled = styled.setItalic(true)
-  worksheet.addConditionalFormattingRule(styled.setRanges(ranges).build())
+  const built = styled.setRanges(ranges).build()
+  if (rule.kind === 'blank')
+    patchBuiltHighlightRule(
+      built.rule as BuiltHighlightRule,
+      rule.blank ? 'containsBlanks' : 'notContainsBlanks',
+      undefined,
+    )
+  worksheet.addConditionalFormattingRule(built)
 }
 
 function buildAiHighlight(

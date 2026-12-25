@@ -181,7 +181,7 @@ export function shownVisual(
   worksheet: PrintWorksheet,
   shown: ShownLines,
 ): PrintVisual | null {
-  if (visual.keepsSize) return visual
+  if (visual.framed) return visual
   const { fromRow, toRow, fromColumn, toColumn } = visual
   const widthPx = shownPx(
     { from: fromColumn, to: toColumn, offset: visual.offsetXPx, size: visual.widthPx },

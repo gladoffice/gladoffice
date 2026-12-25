@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: Apache-2.0
+// The one reader of table references in formula text (docs/spec/editors/spreadsheet.md, Table
+// references).
+
+const ITEM = String.raw`(?:'[\s\S]|[^[\]'])*`
+// a string literal and a quoted sheet name are matched to be stepped over
+const TOKENS = new RegExp(
+  String.raw`"[^"]*"|'(?:[^']|'')*'|([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)?\[((?:'[\s\S]|[^[\]']|\[${ITEM}\])*)\]`,
+  'gu',
+)
+const ITEMS = new RegExp(String.raw`\[(${ITEM})\]`, 'g')
+
+/** The formula with `edit`'s text for each `Table[asked]`; what `edit` leaves undefined stays. */
+export function editTableReferences(
+  formula: string,
+  edit: (table: string, asked: string) => string | undefined,
+): string {
+  return formula.replace(TOKENS, (match, table?: string, asked?: string, at?: number) =>
+    // after a '!' the name is another workbook's
+    table === undefined || formula[Number(at) - 1] === '!' ? match : (edit(table, asked!) ?? match),
+  )
+}
+
+/** `asked` with `edit`'s text for each `[item]`; undefined when it is one item without brackets. */
+export const editItems = (asked: string, edit: (item: string) => string) =>
+  asked.replace(/'[\s\S]/g, '').includes('[')
+    ? asked.replace(ITEMS, (_, item) => `[${edit(item)}]`)
+    : undefined
+
+/** Excel writes a line break in the name of a column as CR LF in a formula, as LF in the table. */
+export const itemName = (item: string) => item.replace(/'([\s\S])/g, '$1').replaceAll('\r\n', '\n')
+export const asItem = (name: string) => name.replace(/[[\]#'@]/g, "'$&")
+
+/** What `Table[asked]` asks for: its parts (`#Data`, `#This Row`…) and its columns, in lower case. */
+export function tableRequest(asked: string): { parts: string[]; columns: string[] } {
+  const [, row, rest] = /^(\s*@)?([\s\S]*)$/.exec(asked)!
+  const inBrackets = [...rest!.matchAll(ITEMS)].map(([, item]) => item!)
+  const items = inBrackets.length > 0 ? inBrackets : rest!.trim() === '' ? [] : [rest!]
+  return {
+    parts: [...(row ? ['#This Row'] : []), ...items.filter((item) => item.startsWith('#'))].map(
+      (part) => part.toLowerCase(),
+    ),
+    columns: items
+      .filter((item) => !item.startsWith('#'))
+      .map((item) => itemName(item).toLowerCase()),
+  }
+}
+
+/** `Items[@Cost]` is how a person writes it; a file with it is damaged for Excel. */
+export const withStoredRows = (formula: string): string =>
+  editTableReferences(formula, (table, asked) => {
+    const rest = /^\s*@\s*([\s\S]*)$/.exec(asked)?.[1]
+    if (!rest) return rest === '' ? `${table}[#This Row]` : undefined
+    return `${table}[[#This Row],${rest.startsWith('[') ? rest : `[${rest}]`}]`
+  })

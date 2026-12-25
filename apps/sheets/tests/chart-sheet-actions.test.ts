@@ -61,13 +61,17 @@ async function savedChartWorkbook(book: ReturnType<typeof workbookFixture>, sour
     'xl/chartsheets/_rels/sheet1.xml.rels',
     'xl/drawings/drawing1.xml',
     'xl/drawings/_rels/drawing1.xml.rels',
-    'xl/charts/chart1.xml',
   ]) {
     expect(await output.file(path)!.async('string')).toBe(await input.file(path)!.async('string'))
   }
-  return (await readBasicWorkbook(saved.buffer)).snapshot.sheets.find(
+  const data = (await readBasicWorkbook(saved.buffer)).snapshot.sheets.find(
     (sheet) => sheet.name === 'Data',
   )!
+  // the chart's copy of A1 (8 in the file) says what A1 says now (spreadsheet.md, Copies of cells)
+  const chart = (zip: JSZip) => zip.file('xl/charts/chart1.xml')!.async('string')
+  const copy = `<c:v>${data.cells.A1?.value}</c:v>`
+  expect(await chart(output)).toBe((await chart(input)).replace('<c:v>8</c:v>', copy))
+  return data
 }
 
 it('refuses AI chart-sheet duplication and preserves chart parts when saving worksheet edits', async () => {

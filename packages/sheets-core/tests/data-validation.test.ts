@@ -34,6 +34,22 @@ describe('fileDvRuleModel', () => {
     expect(dvRuleSummary(model)).toBe('list 1,0; input "Done": "1 or 0"')
   })
 
+  it('says a list typed in the panel, live or as an older version saved it, by its choices', () => {
+    expect(dvRuleSummary({ type: 'list', formula1: '["Pen","Ink"]', formula2: ',' })).toBe(
+      'list Pen,Ink',
+    )
+    const file = fileDvRuleModel({
+      ranges: [{ startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 }],
+      ruleType: 'list',
+      formulas: ['"[""Pen"",""Ink""]"', '","'],
+      allowBlank: true,
+      suppressDropdown: false,
+      showInputMessage: false,
+      showErrorMessage: false,
+    })!
+    expect(dvRuleSummary(file)).toBe('list Pen,Ink')
+  })
+
   it('reads a limit that is a cell or a formula as one, and a number as it is', () => {
     const limits = (ruleType: string, formulas: string[]) => {
       const { formula1, formula2 } = fileDvRuleModel({

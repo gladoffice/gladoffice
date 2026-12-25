@@ -202,8 +202,7 @@ export const pt = {
   appWorkbookNotReady: 'A pasta de trabalho não está pronta.',
   appOpenWorkbookFirst: 'Abra uma pasta de trabalho primeiro.',
   appOpenXlsxFirst: 'Abra um arquivo XLSX primeiro.',
-  appPivotCreated:
-    'Tabela Dinâmica criada em {cell} — gravada no arquivo ao salvar. Após salvar, você pode usar segmentações de dados, linhas do tempo e atualização.',
+  appPivotCreated: 'Tabela Dinâmica criada em {cell}.',
   appPivotCreateFailed: 'Falha ao criar a Tabela Dinâmica.',
   appPutCursorInPivot: 'Posicione o cursor dentro da saída da Tabela Dinâmica que deseja editar.',
   appPivotNoCacheDef: 'Esta Tabela Dinâmica não tem definição de cache e não pode ser editada.',
@@ -314,7 +313,7 @@ export const pt = {
   appMergeClearedNoUndo:
     'A mesclagem mantém apenas o primeiro valor. {count, plural, one {# célula limpa} many {# de células limpas} other {# células limpas}}. A operação é grande demais para ser desfeita.',
   appPivotSheetNoStructural:
-    'Esta planilha contém uma Tabela Dinâmica — alterações estruturais ainda não são suportadas.',
+    'Uma Tabela Dinâmica desta planilha não se moveria junto com suas células — não é possível inserir nem excluir linhas e colunas aqui, nem mesclar células. Faça a alteração em uma planilha sem Tabela Dinâmica, por exemplo em uma cópia dos dados.',
   appPivotSourceNoStructural:
     'Uma Tabela Dinâmica lê seus dados desta planilha — não é possível inserir nem excluir linhas, colunas ou células aqui. Altere os valores diretamente ou trabalhe em uma cópia em outra planilha.',
   appSaveErrPivotSourceShift:
@@ -339,7 +338,7 @@ export const pt = {
   appMergeOverTable:
     'A seleção sobrepõe uma tabela do Excel — mesclar células dentro de uma tabela ainda não é suportado.',
   appTableFilterNoEdit:
-    'O filtro desta planilha pertence a uma tabela do Excel — a edição ainda não pode ser salva.',
+    'Este filtro pertence a uma tabela do Excel — esta alteração ainda não pode ser salva.',
   appAutofillStreaming:
     'O preenchimento automático em uma área ainda em streaming não é permitido por enquanto.',
   appDvNeedsIndexed:
@@ -352,6 +351,8 @@ export const pt = {
     'A cópia mostrará os gráficos, imagens e formas depois que a pasta de trabalho for salva e aberta novamente, como estão agora no arquivo.',
   appDuplicateScopedNames:
     'Esta planilha tem nomes definidos no escopo da planilha — duplicá-la ainda não é suportado.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Mover colunas inteiras ainda não pode ser salvo em pastas de trabalho importadas — mover linhas inteiras já é suportado.',
   appNoWorkbookOpen: 'Nenhuma pasta de trabalho aberta.',
@@ -359,6 +360,12 @@ export const pt = {
   appDvListFromRange: 'Lista (do intervalo {range})',
   appDvListTooLong:
     'As opções somam mais de {max} caracteres, o que o Excel não abre. Coloque-as em células e escolha esse intervalo.',
+  appDvListChoice:
+    'Em uma lista do Excel, uma opção não pode conter vírgula nem começar com =. Coloque as opções em células e escolha esse intervalo.',
+  appDvListLeftOut:
+    'O Excel não comporta as opções destas listas suspensas, por isso o arquivo salvo não tem nenhuma em: {places}. Coloque as opções em células e escolha esse intervalo.',
+  appDvMultipleSaved:
+    'Uma lista do Excel aceita uma só opção por célula, por isso estas foram salvas como listas suspensas comuns: {places}.',
   appDvMessageTooLong:
     'A mensagem pode ter {max} caracteres, como no Excel. O restante não é mantido.',
   appRuleBrokenRef: 'Referência quebrada (#REF!) — esta regra nunca será aplicada',
@@ -393,7 +400,8 @@ export const pt = {
   appTableNeedsRows:
     'Uma tabela precisa de uma linha de cabeçalho e pelo menos uma linha de dados.',
   appTableTooWide: 'Uma tabela pode ter no máximo 1.000 colunas.',
-  appTableNameUsed: 'O nome de tabela "{name}" já foi usado nesta sessão.',
+  appTableNameUsed:
+    'Já existe uma tabela ou um nome definido chamado "{name}" nesta pasta de trabalho.',
   appTableOverlapsSession: 'O intervalo sobrepõe a tabela "{name}" criada nesta sessão.',
   appTableOverlapsFilter:
     'O intervalo sobrepõe o AutoFiltro da planilha ({range}) — desative primeiro o filtro; a tabela traz seus próprios botões de filtro.',
@@ -421,7 +429,7 @@ export const pt = {
     'A saída da Tabela Dinâmica sobreporia uma Tabela Dinâmica existente na planilha de destino.',
   appPivotOverlapSession:
     'A saída da Tabela Dinâmica sobreporia a Tabela Dinâmica "{name}" criada nesta sessão.',
-  appPivotNameUsed: 'O nome de Tabela Dinâmica "{name}" já foi usado nesta sessão.',
+  appPivotNameUsed: 'Já existe uma Tabela Dinâmica chamada "{name}" nesta pasta de trabalho.',
   appActiveCellFallback: 'a célula ativa',
   appFormulaStartsEquals: 'Uma fórmula começa com "=".',
   appUnbalancedParens: 'Parênteses desbalanceados — complete os argumentos.',
@@ -644,10 +652,6 @@ export const pt = {
   appSaveFailed: 'Não foi possível salvar a pasta de trabalho.',
   appCfRuleUnsaveable:
     'Esta regra de formatação condicional não pode ser salva em xlsx — use outro tipo de regra.',
-  appSaveErrX14Dv:
-    'Esta planilha tem validação de dados estendida (x14); editar suas regras de validação ainda não é suportado.',
-  appSaveErrMultiSelectList:
-    'A validação de lista de seleção múltipla não pode ser salva em xlsx — exclua a regra antes de salvar.',
   appSaveErrX14Cf:
     'Este intervalo tem formatação condicional estendida (x14) e por enquanto não pode ser modificado.',
   appSaveErrPivotWithSheetOps:
@@ -709,6 +713,8 @@ export const pt = {
     '{count} fórmulas recalculam ao vivo (modo de fechamento); o restante da pasta de trabalho é carregado por streaming sob demanda.',
   appRecalcPartial:
     'Fórmulas recalculadas com base nas suas edições — {count} mantiveram valores em cache (funções ausentes no mecanismo de fallback).',
+  appHeldValues:
+    'Algumas fórmulas mostram o valor do último cálculo no Excel. O Excel as recalcula ao abrir o arquivo salvo.',
   appRecalcDone:
     'Fórmulas recalculadas com base nas suas edições ({count} células, mecanismo de fallback).',
   appIndexing: 'Indexando {name}: {rows} linhas prontas.',

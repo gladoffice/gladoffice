@@ -4,16 +4,27 @@
  * Limits). The parameters are the objects the grid, the journal and the history then use,
  * so a corrected value is the one the person sees, saves, undoes and redoes.
  */
-import { IUndoRedoService, type ICellData, type IRange } from '@univerjs/core'
+import {
+  DEFAULT_WORKSHEET_COLUMN_WIDTH,
+  DEFAULT_WORKSHEET_ROW_HEIGHT,
+  IUndoRedoService,
+  type ICellData,
+  type IRange,
+} from '@univerjs/core'
 import { CELL_TEXT_MAX, cutText, dedupeSheetName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { getWorkbookMdw, SET_RANGE_VALUES_MUTATION } from './app-constants'
 import { t } from './i18n/locale'
+import {
+  characterWidthToPixels,
+  paddedBaseColumnWidth,
+  resolveDefaultRowHeightPt,
+} from './univer-sync/load'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 interface LimitedParams {
   subUnitId?: string
   name?: string
-  sheet?: { id?: string; name?: string }
+  sheet?: { id?: string; name?: string; defaultColumnWidth?: number; defaultRowHeight?: number }
   ranges?: IRange[]
   rowHeight?: number | Record<number, number>
   colWidth?: number | Record<number, number>
@@ -56,6 +67,15 @@ export function holdToExcelLimits(
     const target = params.sheet ?? params
     // the file's own sheet, back after an undo, keeps the name it had
     if (!target.name || state.file.sheets.some((sheet) => sheet.id === params.sheet?.id)) return
+    // a new sheet has Univer's own cell size, and would open again with Excel's
+    if (
+      params.sheet?.defaultColumnWidth === DEFAULT_WORKSHEET_COLUMN_WIDTH &&
+      params.sheet.defaultRowHeight === DEFAULT_WORKSHEET_ROW_HEIGHT
+    ) {
+      const plain = { defaultRowHeight: null }
+      params.sheet.defaultColumnWidth = characterWidthToPixels(paddedBaseColumnWidth(null))
+      params.sheet.defaultRowHeight = (resolveDefaultRowHeightPt(state.file, plain) * 96) / 72
+    }
     const workbook = runtime.univerAPI.getActiveWorkbook()
     const sheets = workbook?.getSheets() ?? []
     const renamed = params.sheet

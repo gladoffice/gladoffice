@@ -137,6 +137,25 @@ const cornerNorth = (corner: ResizeCorner): boolean =>
 const cornerSouth = (corner: ResizeCorner): boolean =>
   corner === 'sw' || corner === 's' || corner === 'se'
 
+/// A picture's corner scales it, as in Excel; an edge stretches it.
+export function inProportion(
+  corner: ResizeCorner,
+  dx: number,
+  dy: number,
+  { width, height }: ShapeFrame,
+): { dx: number; dy: number } {
+  if (corner.length < 2) return { dx, dy }
+  const east = cornerEast(corner) ? 1 : -1
+  const south = cornerSouth(corner) ? 1 : -1
+  const byWidth = (east * dx) / width
+  const byHeight = (south * dy) / height
+  const grown = Math.max(
+    Math.abs(byWidth) > Math.abs(byHeight) ? byWidth : byHeight,
+    MIN_FRAME_PIXELS / Math.min(width, height) - 1,
+  )
+  return { dx: east * grown * width, dy: south * grown * height }
+}
+
 interface FloatDomLayout {
   readonly width: number
   readonly height: number
@@ -169,27 +188,53 @@ const XLSX_MAX_ROW = 1048575
 
 type Anchor = WorkbookVisualObject['anchor']
 
-/// An anchor's markers and the px each line counts between them: past the data-sized grid's
-/// edge the sheet's default, and nothing for a hidden one under an object that does not size
-/// with its cells, as Excel saves its `to` marker. Such an object ends where its kept size does.
-export function anchorMarkers(worksheet: UniverWorksheet, anchor: Anchor) {
-  const { editAs, explicitTo = false } = anchor
+/// The corner of the sheet.
+export const CORNER: AnchorMarker = { index: 0, offset: 0 }
+
+type ShownLines = Record<'row' | 'column', (index: number) => boolean>
+
+/// Which lines show, each asked once: under a filter Univer takes its time over it.
+export function shownLines(worksheet: UniverWorksheet): ShownLines {
   const sheet = worksheet.getSheet()
+  const once = (ask: (index: number) => boolean) => {
+    const known = new Map<number, boolean>()
+    return (index: number): boolean => known.get(index) ?? known.set(index, ask(index)).get(index)!
+  }
+  return {
+    row: once((index) => sheet.getRowVisible(index)),
+    column: once((index) => sheet.getColVisible(index)),
+  }
+}
+
+/// An anchor's markers and the px each line counts between them: past the data-sized grid's
+/// edge the sheet's default, and nothing for a hidden one, as in Excel; only a made-up `to`
+/// marker, which holds a size, counts it. An object that does not size or move with its cells
+/// ends and starts where its kept size and place do.
+export function anchorMarkers(
+  worksheet: UniverWorksheet,
+  anchor: Anchor,
+  shown: ShownLines = shownLines(worksheet),
+) {
+  const { editAs, explicitTo = false } = anchor
+  const real = explicitTo || editAs !== undefined
   const columnWidth = (index: number): number =>
-    editAs && !sheet.getColVisible(index) ? 0 : Math.max(worksheet.getColumnWidth(index), 1)
+    real && !shown.column(index) ? 0 : Math.max(worksheet.getColumnWidth(index), 1)
   const rowHeight = (index: number): number =>
-    editAs && !sheet.getRowVisible(index) ? 0 : Math.max(worksheet.getRowHeight(index), 1)
+    real && !shown.row(index) ? 0 : Math.max(worksheet.getRowHeight(index), 1)
   const end = (from: AnchorMarker, own: AnchorMarker, px: typeof rowHeight, size?: number) => {
     const to = clampExplicitTo(own, explicitTo, px)
     if (size === undefined || Math.abs(markerSpan(from, to, px) - size) < 0.5) return to
     return walkMarker(from, size, px, px === rowHeight ? XLSX_MAX_ROW : XLSX_MAX_COLUMN)
   }
   // an offset in a hidden line is nothing either, in both markers of Excel's own files
-  const start = (index: number, offset: number, px: typeof rowHeight) =>
-    clampExplicitTo(markerFrom(index, Math.max(0, offset)), explicitTo, px)
+  const start = (index: number, offset: number, px: typeof rowHeight, place?: number) => {
+    const from = clampExplicitTo(markerFrom(index, Math.max(0, offset)), explicitTo, px)
+    if (place === undefined || Math.abs(markerSpan(CORNER, from, px) - place) < 0.5) return from
+    return walkMarker(CORNER, place, px, px === rowHeight ? XLSX_MAX_ROW : XLSX_MAX_COLUMN)
+  }
   const kept = keptSizes.get(anchor)
-  const fromX = start(anchor.fromColumn, anchor.fromColumnOffset, columnWidth)
-  const fromY = start(anchor.fromRow, anchor.fromRowOffset, rowHeight)
+  const fromX = start(anchor.fromColumn, anchor.fromColumnOffset, columnWidth, kept?.left)
+  const fromY = start(anchor.fromRow, anchor.fromRowOffset, rowHeight, kept?.top)
   const ownX = markerFrom(anchor.toColumn, anchor.toColumnOffset)
   const ownY = markerFrom(anchor.toRow, anchor.toRowOffset)
   const toX = end(fromX, ownX, columnWidth, kept?.width)
@@ -529,7 +574,13 @@ export function EditableShapeVisual({
         const dx = event.clientX - drag.startX
         const dy = event.clientY - drag.startY
         if (drag.mode === 'resize') {
-          setDrag({ ...drag, dx, dy })
+          const { offsetWidth: width, offsetHeight: height } = event.currentTarget
+          setDrag({
+            ...drag,
+            ...(visual.kind === 'image'
+              ? inProportion(drag.corner, dx, dy, { width, height })
+              : { dx, dy }),
+          })
           return
         }
         // Move: drive the body-level ghost directly, no re-render per event.
