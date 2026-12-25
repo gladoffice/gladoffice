@@ -132,6 +132,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/wall-time',
   // the byte comparison of the Word field guard (docs-core field-check): byte code only
   '@gladoffice/platform/same-bytes',
+  // whether an error says that a chunk did not load: one pattern over its message
+  '@gladoffice/platform/stale-chunk',
   '@gladoffice/platform/unzip-capped',
   '@gladoffice/platform/zip-head',
   // the format a file's first bytes name, and the encrypted-Office test: byte code only

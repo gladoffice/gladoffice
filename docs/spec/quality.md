@@ -291,7 +291,14 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   limit, so a slow but working connection shows the moving download bar, not a failure.
   A download that keeps dropping ends in the editor or in the failure panel. The
   converter gives up after 3 minutes without a progress report and shows Cancel
-  meanwhile (architecture.md, Heavy files on use). A command whose code loads on use and
+  meanwhile (architecture.md, Heavy files on use). What the page draws by itself, a chart's plot
+  in Docs or the preview of a changed style, has no command to repeat: its code is asked for again
+  when the browser says it is online or the page is shown again; a hidden page asks nothing, and closing
+  the document ends it; meanwhile a chart shows its values (`a chart whose drawing does not load shows
+its values`) (`loadUntilThere`,
+  `packages/docs-core/src/editor/load-until-there.ts`; `a part that did not arrive is asked for
+again once %s`; `a chart opened while the connection is gone gets its plot once it is back`,
+  `apps/docs/tests/chart-caption-render.test.ts`). A command whose code loads on use and
   fails to load (offline before it was cached) replaces its "Exporting…" or "Printing…" with
   the failure (`an HTML, EPUB or images export whose code fails to load says it failed`,
   `apps/docs/tests/file-export-load-failure.test.ts`; Sheets' Page Layout, Print and Export

@@ -140,8 +140,12 @@ function readableObject(doc: ArtboardDocument, notes = newNotes()): Record<strin
   const copyOf = (d: ArtboardDocument) => gladDocumentFromWorker(gladDocumentForWorker(d))
   try {
     const copy = copyOf(doc)
-    // what the reader tidies in a text (a run's weight equal to its text's) is no loss to tell
-    forEachDocumentElement(copy, (el) => el.type === 'text' && normalizeText(el))
+    // what the reader tidies in a text (a run's weight equal to its text's) is no loss to tell,
+    // nor SVG's name for the flat cap, which some library templates have
+    forEachDocumentElement(copy, (el) => {
+      if (el.type === 'text') normalizeText(el)
+      else if (el.type === 'shape' && (el.strokeCap as string) === 'butt') delete el.strokeCap
+    })
     const object = documentObject(copy)
     const resets: string[] = []
     const picture = 'data:image/png;base64,'

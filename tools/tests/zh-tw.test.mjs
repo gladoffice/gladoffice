@@ -96,6 +96,11 @@ test("overrides replace OpenCC's phrase", () => {
   assert.equal(toTraditional('应用', 'packages/artboard/src/i18n/locales/zh.ts'), '套用')
   assert.equal(toTraditional('筹备应用与组合', template), '籌備應用與組合')
   assert.equal(toTraditional('“应用程序”', template), '「應用程式」')
+  for (const library of ['apps/svg/library', 'packages/music-library'])
+    assert.equal(
+      toTraditional('应用界面、应用程序与应用宣传', `${library}/translations/zh.json`),
+      '應用程式介面、應用程式與應用程式宣傳',
+    )
   // OpenCC phrase pitfalls in the interface: an app read as Apply, system read as relation, and
   // computing senses the text does not mean
   const ui = 'packages/ai-web/src/locales/zh.ts'

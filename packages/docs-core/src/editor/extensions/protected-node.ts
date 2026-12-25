@@ -17,6 +17,7 @@ import type {
   TableModel,
   TextboxDisplay,
 } from '@gladoffice/docx-engine'
+import { loadUntilThere } from '../load-until-there'
 import type { ListItemRef } from '../numbering'
 import { wireChartEditing } from '../protected-render/chart-editing'
 import {
@@ -277,14 +278,23 @@ export const DocProtected = Node.create({
       // the plot's SVG drawing loads on first use (the Docs print parts' chunk), so a
       // document without charts opens without it
       const chartModel = currentNode.attrs.chartDisplay as ChartDisplay | null
+      const closed = new AbortController()
+      // while the drawing is missing, as after a lost connection, the values show instead
+      const values = (display: string) =>
+        dom.querySelector<HTMLElement>('.doc-chart-data')?.style.setProperty('display', display)
+      const drawing = () =>
+        import('../protected-render/chart-svg').catch((error: unknown) => {
+          values('table')
+          throw error
+        })
       if (chartModel?.series.length)
-        void import('../protected-render/chart-svg').then(
-          (m) => m.drawChartSvg(dom, chartModel),
-          // with the connection lost it does not load until the page does: the values show instead
-          () =>
-            dom
-              .querySelector<HTMLElement>('.doc-chart-data')
-              ?.style.setProperty('display', 'table'),
+        void loadUntilThere(drawing, closed.signal).then(
+          (m) => {
+            if (!m) return
+            values('')
+            m.drawChartSvg(dom, chartModel)
+          },
+          () => undefined,
         )
       const cleanups = [
         wireProtectedInteractionMode(
@@ -299,6 +309,7 @@ export const DocProtected = Node.create({
         formula?.cleanup,
         chart?.cleanup,
         textboxes?.cleanup,
+        () => closed.abort(),
       ]
       return {
         dom,

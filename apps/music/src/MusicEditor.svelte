@@ -13,7 +13,6 @@
     deleteSelectionOp,
     durationTicks,
     notesTracks,
-    parseClip,
     parseKey,
     pitchName,
     sectionContexts,
@@ -40,7 +39,15 @@
     writeNote,
     type EditResult,
   } from './entry'
-  import { clipSelection, copyClip, pasteOp, pasteWasCut, readClip, writeClip } from './clipboard'
+  import {
+    clipSelection,
+    copyClip,
+    menuClip,
+    pasteOp,
+    pasteWasCut,
+    readClip,
+    writeClip,
+  } from './clipboard'
   import { clefFor } from './layout'
   import { staffStepPitch } from './staff-events'
   import { NotePreview, readPlayOnEntry, writePlayOnEntry } from './preview'
@@ -437,7 +444,8 @@
     })
   }
   /** The last clip copied here: pasting works even where the system clipboard is blocked. */
-  let lastClip: MusicClip | undefined
+  let lastCopy: Parameters<typeof menuClip>[0] = {}
+  const copyAged = () => (lastCopy.mayBeOlder = true)
   let clipboardTarget: HTMLTextAreaElement
   /** The selected bars, inside the first one's section, for a bars copy. */
   function barRange(): { section: string; bar: number; toBar: number } | null {
@@ -453,6 +461,7 @@
   }
   /** Copy, cut and paste (docs/spec/music.md, Clipboard): the system clipboard's events. */
   function clipboardEvent(event: ClipboardEvent): void {
+    if (event.type !== 'paste') copyAged()
     if (listening) return
     const target = event.target as HTMLElement
     // a copy in a Select's field or open list (.menu-select) is not the score's, as in a select
@@ -464,7 +473,7 @@
       const at = first ?? (currentBar && { ...currentBar, note: 1 })
       const [after, to] = [pasteAsBars && lastSelectedBar(), track()]
       pasteAsBars = false
-      const clip = readClip(event.clipboardData, lastClip)
+      const clip = readClip(event.clipboardData, lastCopy.clip)
       if (!clip || !at) return
       event.preventDefault()
       const paste = (read: MusicClip) =>
@@ -478,7 +487,7 @@
     event.preventDefault()
     try {
       const copied = copyClip(controller.doc, selection, chordPitch)
-      lastClip = copied.clip
+      lastCopy = { clip: copied.clip }
       if (event.clipboardData) writeClip(event.clipboardData, copied)
       if (event.type === 'cut') apply([copied.cut])
     } catch (error) {
@@ -545,14 +554,7 @@
 
   /** The bar menu's Paste as new bars: the system clipboard where readable, else the last copy. */
   async function pasteFromMenu(section: string, bar: number): Promise<void> {
-    let clip: MusicClip | undefined
-    try {
-      const text = await navigator.clipboard?.readText?.()
-      clip = text ? parseClip(text) : undefined
-    } catch {
-      // reading refused: the editor's own last copy
-    }
-    clip ??= lastClip
+    const clip = await menuClip(lastCopy)
     if (clip) pasteNewBars(clip, { section, bar }, track())
     else message = { key: 'pasteNothing' }
   }
@@ -1243,7 +1245,7 @@
   const pianoKeyInfo = $derived(parseKey(controller.doc.global.key) ?? parseKey('C major')!)
 </script>
 
-<svelte:window onkeydown={historyKeydown} onkeydowncapture={zoomKeydown} />
+<svelte:window onkeydown={historyKeydown} onkeydowncapture={zoomKeydown} onblur={copyAged} />
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div

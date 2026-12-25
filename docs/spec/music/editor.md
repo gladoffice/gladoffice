@@ -540,9 +540,12 @@ was left out`. These shortcuts reach the native clipboard in Chromium,
   then `paste`); the new bars are selected. This is how "copy these bars to the end" is
   one step. The paste op's own `insert` mode is not used for it: it inserts before a
   bar and cuts a notes clip at the bar line. The menu item reads the system clipboard
-  where the browser lets it (`navigator.clipboard.readText`), else the editor's last
-  copy; with nothing to paste the status line says "Copy notes or bars first, then paste
-  them." (`pasteNothing`). Test (`apps/music/tests/editor.test.ts`): `paste as new bars
+  where the browser lets it (`navigator.clipboard.readText`), and pastes nothing when that holds no
+  clip of ours; where the browser refuses, it takes the editor's last copy, unless the window lost the focus or a field's text was copied since: something newer may
+  then be on the clipboard, and an older copy is never pasted for it. With nothing to paste
+  the status line says "Copy notes or bars first, then paste them." (`pasteNothing`), which
+  then helps too. Test (`apps/music/tests/paste-musicxml.test.ts`): `pastes the last copy, but
+never one that may be older than the clipboard`. Test (`apps/music/tests/editor.test.ts`): `paste as new bars
 inserts the clip after the selected bar instead of overwriting`.
 - **Second voice**: the palette's voice toggle (and V) edits voice 2 of the staff. A
   bar without voice 2 offers a full-bar rest there to write into; clicking a note of the
