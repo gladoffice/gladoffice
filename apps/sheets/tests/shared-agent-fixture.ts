@@ -114,6 +114,7 @@ export function workbookFixture(
     columnWidths: [],
     sparklines: [],
   })
+  const editJournal = createEditJournal()
   const state = {
     generation: 1,
     file: {
@@ -126,7 +127,7 @@ export function workbookFixture(
     },
     formulaMode: full,
     flags: { preloadComplete: full, preloadRunning: false },
-    editJournal: createEditJournal(),
+    editJournal,
     loadedRanges: new Map(
       ['data', 'total'].map((id) => [
         id,
@@ -142,10 +143,13 @@ export function workbookFixture(
     sheetPageBreaks: new Map(),
     sheetFilePageSetups: new Map(),
     uninstalledDefinedNames: new Set(),
-    appliedCfSheets: new Set(['data', 'total']),
+    appliedCfSheets: new Map([
+      ['data', []],
+      ['total', []],
+    ]),
     appliedFilterSheets: new Set(['data', 'total']),
     decorationsPendingSheets: new Set(),
-    hyperlinkTargets: new Map(),
+    hyperlinkTargets: editJournal.fileLinks,
     frozenStripKeys: new Map(),
     restoredFilterSpans: new Map(),
     showFormulaSheets: new Set(),
@@ -166,7 +170,6 @@ export function workbookFixture(
     },
     appliedDvSheets: new Set(['data', 'total']),
     filterOrigins: new Map(),
-    streamAliases: new Map(),
     sheetProtections: new Map(
       ['data', 'total'].map((id) => [id, { protected: false, hasPassword: false }]),
     ),

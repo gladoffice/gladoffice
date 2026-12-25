@@ -81,6 +81,7 @@ describe('workbookSaveRequestSchema', () => {
         {
           sheetId,
           rules: many(600, () => ({ ranges: many(200, area), stopIfTrue: false, rule: {} })),
+          shown: many(600, (n) => ({ n, type: 'expression', priority: n })),
         },
       ],
       noteStates: [

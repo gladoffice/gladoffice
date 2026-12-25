@@ -272,7 +272,9 @@ describe('sheet apply: the trial ops', () => {
     ])
     expect(r.code, r.stdout).toBe(0)
     const read = await run(['sheet', 'read', out, '--sheet', 'Expenses', '--json'])
+    // the newest first, as in Excel
     expect(read.json().detail.features.conditionalFormats).toEqual([
+      expect.objectContaining({ range: 'C2:C4', type: 'dataBar', colors: ['#5B9BD5'] }),
       expect.objectContaining({
         range: 'C2:C4',
         type: 'cellIs',
@@ -280,7 +282,6 @@ describe('sheet apply: the trial ops', () => {
         formulas: ['0'],
         style: expect.objectContaining({ fillColor: '#FFC7CE', fontColor: '#9C0006' }),
       }),
-      expect.objectContaining({ range: 'C2:C4', type: 'dataBar', colors: ['#5B9BD5'] }),
     ])
   })
 

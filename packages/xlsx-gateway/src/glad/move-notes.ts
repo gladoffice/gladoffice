@@ -77,7 +77,11 @@ export async function moveSheetNotes(
   const notes = [...parseLegacyComments(await pkg.readText(path))].flatMap(([ref, entry]) => {
     const from = parseAddress(ref)
     let at: { row: number; column: number } | null = from
-    for (const mover of movers) at = at && mover(at.row, at.column)
+    for (const mover of movers) {
+      const to: ReturnType<typeof mover> = at && mover(at.row, at.column)
+      // a block takes no note to another sheet
+      if (!to || to.sheet === sheet) at = to
+    }
     changed ||= at?.row !== from.row || at.column !== from.column
     return at ? [{ ...entry, row: at.row, column: at.column, from: ref }] : []
   })
@@ -101,10 +105,82 @@ export async function notesDrawing(
   return drawings.find((rel) => rel.id === id)
 }
 
-/** A comments part written anew keeps the namespace of the old one, transitional or strict. */
+/** The comments of a part with their authors, and the elements that name those. */
+function commentsOf(xml: string) {
+  const under = (...path: string[]) =>
+    xmlElements(xml, SPREADSHEETML_NAMESPACES, ['comments', ...path])
+  const writers = under('authors', 'author')
+  const authors = writers.map((author) => decodeXlsxEscapes(author.text))
+  // a comment holds more than its text in a strict file: where its box stands
+  const texts = under('commentList', 'comment', 'text')
+  const written = under('commentList', 'comment').map((comment) => ({
+    ...comment,
+    ref: comment.attributes.get('ref') ?? '',
+    author: authors[Number(comment.attributes.get('authorId'))] ?? '',
+    text: (texts[0]?.start ?? comment.end) < comment.end ? texts.shift()!.text : '',
+  }))
+  return { writers, authors, written }
+}
+
+/** A comments part written anew keeps the root of the old one, transitional or strict, and with
+ *  its fonts every comment that says the same, in the same cell or where a sort took it: `went`
+ *  has the old cell of each with its new one. */
 export const asBefore = (old: string, xml: string) => {
-  const namespace = /<comments\b[^>]*?\sxmlns="([^"]*)"/.exec(old)?.[1]
-  return namespace ? xml.replace(/xmlns="[^"]*"/, () => `xmlns="${namespace}"`) : xml
+  const went = new Map<string, string>()
+  const root = /<comments\b[^>]*?\sxmlns="[^>]*>/.exec(old)?.[0]
+  if (!root) return { xml, went }
+  const left = new Set(commentsOf(old).written.filter(({ prefix }) => !prefix))
+  const anew = new Set(commentsOf(xml).written)
+  const same = [true, false].flatMap((own) =>
+    [...anew].flatMap((note) => {
+      const { ref, author, text, attributes, start, end } = note
+      const was = [...left].find(
+        (one) => (!own || one.ref === ref) && one.author === author && sameWords(one.text, text),
+      )
+      if (!was) return []
+      left.delete(was)
+      anew.delete(note)
+      went.set(was.ref, ref)
+      const kept = setAttribute(old.slice(was.start, was.end), 'ref', ref)
+      return [{ start, end, text: setAttribute(kept, 'authorId', attributes.get('authorId')) }]
+    }),
+  )
+  return { xml: spliceSpans(xml, same).replace(/<comments\b[^>]*>/, () => root), went }
+}
+
+function cellOfBox(shape: string) {
+  const row = Number(/<x:Row>\s*(\d+)/.exec(shape)?.[1])
+  const column = Number(/<x:Column>\s*(\d+)/.exec(shape)?.[1])
+  return { row, column, ref: `${columnName(column)}${row + 1}` }
+}
+
+/** The box moved with its note, as far as the note went. */
+function boxAt(shape: string, note: { readonly row: number; readonly column: number }): string {
+  const { row, column } = cellOfBox(shape)
+  if (note.row === row && note.column === column) return shape
+  const by = [note.column - column, 0, note.row - row, 0]
+  return shape
+    .replace(/<x:Row>[^<]*/, () => `<x:Row>${note.row}`)
+    .replace(/<x:Column>[^<]*/, () => `<x:Column>${note.column}`)
+    .replace(/(<x:Anchor>)([^<]*)/, (_match, open: string, marks: string) => {
+      const shifted = marks.split(',').map((mark, i) => Math.max(0, Number(mark) + by[i % 4]!))
+      return open + shifted.join(', ')
+    })
+}
+
+/** The boxes of a drawing's notes by the cells their notes `went` to; an edited note, which is
+ *  not in there, finds the box of its cell. */
+export function boxesOf(vml: string, went: ReadonlyMap<string, string>): Map<string, string> {
+  const boxes = (vml.match(NOTE_SHAPES) ?? [])
+    .filter((shape) => shape.includes('ObjectType="Note"'))
+    .map((shape) => [cellOfBox(shape).ref, shape] as const)
+  return new Map([
+    ...boxes.filter(([ref]) => !went.has(ref)),
+    ...boxes.flatMap(([ref, shape]) => {
+      const to = went.get(ref)
+      return to === undefined ? [] : [[to, boxAt(shape, parseAddress(to))] as const]
+    }),
+  ])
 }
 
 /// Notes that only moved or went (a sort, an inserted row) keep their fonts and boxes: their
@@ -117,20 +193,9 @@ async function moveNotes(
   notes: readonly PlacedNote[],
 ): Promise<boolean> {
   const xml = await pkg.readText(commentsPath)
-  const under = (...path: string[]) =>
-    xmlElements(xml, SPREADSHEETML_NAMESPACES, ['comments', ...path])
-  const writers = under('authors', 'author')
-  const authors = writers.map((author) => decodeXlsxEscapes(author.text))
+  const { writers, authors, written } = commentsOf(xml)
   const signed = new Set<string>()
-  // a comment holds more than its text in a strict file: where its box stands
-  const texts = under('commentList', 'comment', 'text')
   const moved = new Map<string, SheetNote>()
-  const written = under('commentList', 'comment').map((comment) => ({
-    ...comment,
-    ref: comment.attributes.get('ref') ?? '',
-    author: authors[Number(comment.attributes.get('authorId'))] ?? '',
-    text: (texts[0]?.start ?? comment.end) < comment.end ? texts.shift()!.text : '',
-  }))
   const left = [...notes]
   for (const own of [true, false])
     for (const { ref, author, text } of written) {
@@ -152,20 +217,10 @@ async function moveNotes(
   let boxes = 0
   const vml = (await pkg.readText(vmlPath)).replace(NOTE_SHAPES, (shape) => {
     if (!shape.includes('ObjectType="Note"')) return shape
-    const row = Number(/<x:Row>\s*(\d+)/.exec(shape)?.[1])
-    const column = Number(/<x:Column>\s*(\d+)/.exec(shape)?.[1])
-    const note = moved.get(`${columnName(column)}${row + 1}`)
+    const note = moved.get(cellOfBox(shape).ref)
     if (!note) return ''
     boxes += 1
-    if (note.row === row && note.column === column) return shape
-    const by = [note.column - column, 0, note.row - row, 0]
-    return shape
-      .replace(/<x:Row>[^<]*/, () => `<x:Row>${note.row}`)
-      .replace(/<x:Column>[^<]*/, () => `<x:Column>${note.column}`)
-      .replace(/(<x:Anchor>)([^<]*)/, (_match, open: string, marks: string) => {
-        const shifted = marks.split(',').map((mark, i) => Math.max(0, Number(mark) + by[i % 4]!))
-        return open + shifted.join(', ')
-      })
+    return boxAt(shape, note)
   })
   if (left.length > 0 || boxes !== notes.length) return false
   // the name of a deleted note's writer goes too; its place in the list stays, as the others count

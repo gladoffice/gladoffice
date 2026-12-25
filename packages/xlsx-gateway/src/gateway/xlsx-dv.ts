@@ -10,6 +10,7 @@
 /// Excel itself writes for those rules.
 
 import { dvListText, fileListText } from '../glad/dv-list'
+import { onFewerRanges } from '../glad/formula-locations'
 import { placeSheetChild } from '../glad/sheet-children'
 import {
   escapeAttribute,
@@ -132,7 +133,11 @@ function appendDvRules(
     kept.push(
       remaining.length === areas.length
         ? entry
-        : setAttribute(open, 'sqref', remaining.join(' ')) + entry.slice(open.length),
+        : onFewerRanges(
+            setAttribute(open, 'sqref', remaining.join(' ')) + entry.slice(open.length),
+            areas,
+            remaining,
+          ),
     )
   }
   const entries = [...kept, ...prepared.filter((rule) => !rule.needsX14).map(legacyEntry)]
@@ -473,7 +478,7 @@ function survivingX14Entries(xml: string, replaced: ReadonlySet<string>): string
         ? entry
         : // function replacer: the surviving areas are document-controlled and
           // a string replacement would expand $& / $1 in them
-          entry.replace(
+          onFewerRanges(entry, areas, remaining).replace(
             /<xm:sqref>[^<]*<\/xm:sqref>/,
             () => `<xm:sqref>${remaining.join(' ')}</xm:sqref>`,
           ),

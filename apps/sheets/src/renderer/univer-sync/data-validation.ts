@@ -10,7 +10,7 @@ import { dvListText } from '@gladoffice/xlsx-gateway/glad/dv-list'
 import { t } from '../i18n/locale'
 import type { WorkbookDvState, WorkbookRangeResult } from '../../shared/desktop-api'
 import { isSheetRemoved } from '../edit-journal'
-import { formulaNow, rulesNow } from '../moved-file-state'
+import { formulaNow, validationsNow } from '../moved-file-state'
 import { type UniverRuntime, type LazyWorkbookState, journalSuppression } from '../univer-state'
 import { collectDefinedNamesState } from './names-notes'
 
@@ -82,7 +82,7 @@ export function applyDataValidations(
   const unitId = `file-${state.file.sha256}`
   journalSuppression.active = true
   try {
-    for (const [index, rule] of rulesNow(state, sheetId, 'validation', rules).entries()) {
+    for (const [index, rule] of validationsNow(state, sheetId, rules).entries()) {
       const mapped = toUniverDvRule(rule, `file-dv-${sheetId}-${index}`, state.file)
       if (!mapped) continue
       const list = mapped.tableList as TableList | undefined

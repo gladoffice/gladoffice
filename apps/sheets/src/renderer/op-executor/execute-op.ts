@@ -72,6 +72,7 @@ import {
   insertAiImageVisual,
   buildAiChartEdit,
 } from '../visual-actions'
+import { afterFullLoad } from '../after-full-load'
 import type { PlannedOp, OpRun } from './types'
 import { executeClearRange, executeFillRange } from './range-fill'
 import { executeCopyRange } from './range-copy'
@@ -125,6 +126,10 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   // here so a gated op fails loud instead of reporting success.
   const gate = lazyGateFailure(state, op)
   if (gate) throw new Error(run.userFacing && gate.messageKey ? t(gate.messageKey) : gate.reason)
+  if (op.op === 'duplicate_sheet' || op.op === 'delete_sheet') {
+    await afterFullLoad(ctx, '', async () => {})
+    run.assertCurrent()
+  }
   if (op.op === 'insert_rows') sheetById(op.sheetId).insertRowsBefore(op.row - 1, op.count)
   else if (op.op === 'delete_rows') sheetById(op.sheetId).deleteRows(op.row - 1, op.count)
   else if (op.op === 'insert_cols')

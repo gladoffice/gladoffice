@@ -352,6 +352,8 @@ export const pt = {
     'A cópia mostrará os gráficos, imagens e formas depois que a pasta de trabalho for salva e aberta novamente, como estão agora no arquivo.',
   appDuplicateScopedNames:
     'Esta planilha tem nomes definidos no escopo da planilha — duplicá-la ainda não é suportado.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Mover colunas inteiras ainda não pode ser salvo em pastas de trabalho importadas — mover linhas inteiras já é suportado.',
   appNoWorkbookOpen: 'Nenhuma pasta de trabalho aberta.',

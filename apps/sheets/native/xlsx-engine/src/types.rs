@@ -232,6 +232,9 @@ pub struct ColumnWidth {
     pub end_column: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub width: Option<f64>,
+    /// Nobody set the width: a number typed into the column may still widen it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub fitted: bool,
     pub hidden: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub outline_level: Option<u8>,

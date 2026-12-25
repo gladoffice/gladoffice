@@ -347,6 +347,8 @@ export const es = {
     'La copia mostrará sus gráficos, imágenes y formas cuando se guarde el libro y se vuelva a abrir, tal como están ahora en el archivo.',
   appDuplicateScopedNames:
     'Esta hoja tiene nombres definidos con ámbito de hoja: duplicarla aún no es compatible.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Mover columnas enteras aún no se puede guardar en libros importados — mover filas enteras ya es compatible.',
   appNoWorkbookOpen: 'No hay ningún libro abierto.',

@@ -333,6 +333,8 @@ export const cs = {
     'Kopie zobrazí své grafy, obrázky a obrazce po uložení a opětovném otevření sešitu, a to v podobě, v jaké jsou nyní v souboru.',
   appDuplicateScopedNames:
     'Tento list má definované názvy s oborem listu — jeho duplikování zatím není podporováno.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Přesouvání celých sloupců zatím nelze v importovaných sešitech uložit — přesouvání celých řádků je podporováno.',
   appNoWorkbookOpen: 'Není otevřen žádný sešit.',

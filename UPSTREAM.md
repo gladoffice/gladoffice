@@ -271,6 +271,11 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   apps/sheets/tests/deleted-content-save.test.ts. A sheet copied in the same save is compared with
   `PackageEditor.copy()`, taken before any edit: only that class sees its pending parts.
   `tests/cell-copies.test.ts` (a sheet copied in the same save).
+- `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-sheets.ts`: blocks, sorts, inserted and deleted
+  cells move in the file, in the order of the edits over all sheets, also through a sheet made and
+  deleted meanwhile (`src/glad/move-cells.ts`, `src/glad/sheet-positions.ts`). A new table column
+  finds its header by its id once all have moved. Tests: `tests/move-cells.test.ts`,
+  `tests/table-headers.test.ts`.
 - `src/gateway/xlsx-sheet-clone.ts`: a copy's sparklines, linked text boxes and filtered charts read the
   copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
 - `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
@@ -294,9 +299,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-defined-names.ts`, `src/gateway/xlsx-page-setup.ts`,
   `src/gateway/xlsx-protection.ts`, `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-hyperlinks.ts`,
   `src/gateway/xlsx-namespace.ts`: XML reader.
-- `src/gateway/xlsx-notes.ts`: notes follow moved cells (`src/glad/move-notes.ts`), threads go or become
-  notes before upstream's writer sees them (`src/glad/threads.ts`); the notes' own drawing beside a
-  header's; strict files; XML reader. Test: `tests/threads-removed.test.ts`.
+- `src/gateway/xlsx-notes.ts`: notes follow moved cells and keep their box, and their fonts until they
+  are edited (`src/glad/move-notes.ts`), threads go or become notes before upstream's writer sees them
+  (`src/glad/threads.ts`); the notes' own drawing beside a header's; strict files; XML reader. Test:
+  `tests/threads-removed.test.ts`.
 - `tests/threaded-comments-sync.test.ts`: a note without a thread's id is an ordinary note, never an
   edit in its writer's name.
 - `src/gateway/xlsx-drawing-add.ts`, `src/gateway/xlsx-drawing-edit.ts`: a shape's text and a picture's
@@ -313,8 +319,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   pictures that do not size with the cells. Test: `apps/sheets/tests/kept-visual-size.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: rules of a range replaced alone; formula
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
-- `src/gateway/xlsx-cf.ts`: a data bar with extended settings is not moved to other cells
-  (`src/glad/linked-rules.ts`). Test: `tests/linked-rules.test.ts`.
+- `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: upstream rewrites every format of a sheet and
+  refuses the save for an extended data bar; ours writes the edited ones only, in place, and the
+  formulas for the cell Excel counts from (`src/glad/file-formats.ts`, `src/glad/format-origin.ts`).
+  Test: `tests/file-formats.test.ts`.
 - `src/gateway/xlsx-dv.ts` (`prepareRule`), `src/domain/workbook-dsl.ts`: a list typed in Univer's
   panel, which is JSON there, is written as Excel's own (`src/glad/dv-list.ts`), one of several
   choices for a cell too; `repairLists`, called by `src/gateway/xlsx-gateway.ts` before its edits,

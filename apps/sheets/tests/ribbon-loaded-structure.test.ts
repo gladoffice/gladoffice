@@ -6,7 +6,7 @@
 // Undo must all agree (docs/spec/editors.md, Spreadsheet; sheets-agent.md, Editor
 // operations).
 import { afterEach, describe, expect, it } from 'vitest'
-import { toSaveStructuralOps } from '../src/renderer/edit-journal-structure'
+import { toSaveStructuralOps } from '../src/renderer/edit-journal-moves'
 import { toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 

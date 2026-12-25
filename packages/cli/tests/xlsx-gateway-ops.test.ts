@@ -508,7 +508,8 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(more.code).toBe(0)
     const appended = (await parts(out)).get('xl/worksheets/sheet1.xml')!
     expect(appended.match(/<conditionalFormatting\b/g)).toHaveLength(5)
-    expect(appended).toMatch(/type="containsBlanks"[^>]*priority="5"/)
+    // the newest is asked first, as in Excel
+    expect(appended).toMatch(/type="containsBlanks"[^>]*priority="1"/)
 
     const reset = await apply(out, [
       { op: 'clearConditionalFormats' },
@@ -628,13 +629,16 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
         ])
       ).code,
     ).toBe(0)
-    const tableWithWidth = await apply(out, [
-      { op: 'setColWidth', sheet: 'More', column: 'A', widthPx: 120 },
-      { op: 'addTable', sheet: 'More', range: 'A1:B3' },
+    const addTable = { op: 'addTable', sheet: 'More', range: 'A1:B3' }
+    const tableWithMerge = await apply(out, [
+      { op: 'mergeCells', sheet: 'More', range: 'D1:E1' },
+      addTable,
     ])
-    expect(tableWithWidth.code).toBe(1)
-    expect(tableWithWidth.json().message).toContain('addTable cannot share a batch')
-    expect((await apply(out, [{ op: 'addTable', sheet: 'More', range: 'A1:B3' }])).code).toBe(0)
+    expect(tableWithMerge.code).toBe(1)
+    expect(tableWithMerge.json().message).toContain('addTable cannot share a batch')
+    // a size moves no cell
+    const width = { op: 'setColWidth', sheet: 'More', column: 'A', widthPx: 120 }
+    expect((await apply(out, [width, addTable])).code).toBe(0)
     expect(
       (await apply(out, [{ op: 'addTable', sheet: 'sales', range: 'A1:C4', name: 'Sales' }])).code,
     ).toBe(1)

@@ -7,9 +7,9 @@
  * The shell asks for it (EditorHandle.save); the bridge applies the request
  * to the original archive, so the live workbook and its journal never change.
  */
+import { isLineMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { WorkbookFilterState } from '../shared/desktop-api'
 import {
-  changesStructure,
   isSheetRemoved,
   recordVisualEdit,
   toSaveChartEdits,
@@ -25,6 +25,9 @@ import {
   toSaveVisualAdds,
   toSaveVisualEdits,
 } from './edit-journal'
+import type { FormatFault } from './format-rules'
+import { fileFormulaAt } from './file-cells'
+import { heldFormulas } from './overtaken-values'
 import { t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import {
@@ -91,7 +94,13 @@ export async function handleSave(
     }
     return 'failed'
   }
-  const edits = toSaveEdits(state.editJournal)
+  const edits = toSaveEdits(state.editJournal).flatMap((edit) => {
+    const { formula, ...rest } = edit
+    if (!formula || formula !== fileFormulaAt(state, edit.sheetId, edit.row, edit.column))
+      return [edit]
+    // brought back by an undo: the file's own, with all the file has around it
+    return edit.style || edit.styleReset ? [{ ...rest, writeValue: false }] : []
+  })
   const bulkConstantFills = toSaveBulkConstantFills(state.editJournal)
   const structuralOps = toSaveStructuralOps(state.editJournal)
   const chartEdits = toSaveChartEdits(state.editJournal)
@@ -108,7 +117,10 @@ export async function handleSave(
   } catch (error: unknown) {
     return fail(error instanceof Error ? error.message : t('appFilterSnapshotFailed'))
   }
-  const cfStates = collectCfStates(ctx.univerRef.current, state)
+  const faults = new Map<FormatFault, string[]>()
+  const cfStates = collectCfStates(ctx.univerRef.current, state, (kind, place) =>
+    faults.set(kind, [...(faults.get(kind) ?? []), place]),
+  )
   const dvStates = collectDvStates(ctx.univerRef.current, state)
   const sheetProtections = [...state.editJournal.sheetProtection]
     .filter(([sheetId]) => !isSheetRemoved(state.editJournal, sheetId))
@@ -159,9 +171,7 @@ export async function handleSave(
   // the exception and keep the explicit error.
   const hasShifts = structuralOps.length > 0 || sheetOps.length > 0
   const heldPivots = hasShifts ? pivotAdditions : []
-  const heldTables = [...state.editJournal.structuralOps.values()].some(changesStructure)
-    ? tableAdditions
-    : []
+  const heldTables = structuralOps.some(isLineMove) ? tableAdditions : []
   const heldNames = hasShifts ? definedNamesState : null
   const splitSave = heldPivots.length > 0 || heldTables.length > 0 || heldNames !== null
   if (splitSave) {
@@ -216,6 +226,7 @@ export async function handleSave(
       // the second phase needs the first phase's output as a session of its own
       ...(splitSave ? { reopen: true } : {}),
       edits,
+      heldCells: heldFormulas(ctx.univerRef.current, state).current,
       bulkConstantFills,
       structuralOps,
       chartEdits,
@@ -242,11 +253,34 @@ export async function handleSave(
     })
     if (splitSave) {
       if (!result.file) throw new Error(t('appSaveFailed'))
+      // A header typed in this save names its column only where the save has both.
+      const headers = heldTables.map(({ sheetId, area }) => ({
+        ...area,
+        sheetId,
+        row: area.startRow,
+      }))
       await window.desktopApi.saveWorkbookEdits({
         sessionId: result.file.sessionId,
         mode: 'save',
-        edits: [],
-        bulkConstantFills: [],
+        edits: edits.filter(({ sheetId, row, column }) =>
+          headers.some(
+            (at) =>
+              at.sheetId === sheetId &&
+              at.row === row &&
+              at.startColumn <= column &&
+              column <= at.endColumn,
+          ),
+        ),
+        bulkConstantFills: headers.flatMap((at) =>
+          bulkConstantFills.flatMap((fill) => {
+            const startColumn = Math.max(fill.startColumn, at.startColumn)
+            const endColumn = Math.min(fill.endColumn, at.endColumn)
+            const reaches = fill.startRow <= at.row && at.row <= fill.endRow
+            return fill.sheetId === at.sheetId && reaches && startColumn <= endColumn
+              ? [{ ...fill, startRow: at.row, endRow: at.row, startColumn, endColumn }]
+              : []
+          }),
+        ),
         structuralOps: [],
         chartEdits: [],
         visualEdits: [],
@@ -282,6 +316,7 @@ export async function handleSave(
       if (threads > (saidThreads.get(state) ?? 0))
         showToast(t('appThreadsBecameNotes', { count: threads }), 'info')
       saidThreads.set(state, threads)
+      for (const [kind, places] of faults) showToast(`${places.join(', ')}: ${t(kind)}`, 'info')
     }
     return 'saved'
   } catch (error: unknown) {
@@ -295,8 +330,6 @@ export async function handleSave(
 /// stable substring; unmatched messages surface verbatim (English) as before.
 const SAVE_ERROR_PATTERNS = [
   ['cannot shift here', 'appStructuralShiftBlocked'],
-  ['extended conditional formatting (x14)', 'appSaveErrX14Cf'],
-  ['data-bar extension format (x14)', 'appSaveErrX14Cf'],
   ['A new pivot cannot be saved together with sheet management', 'appSaveErrPivotWithSheetOps'],
   ['A new pivot cannot be saved together with row/column', 'appSaveErrPivotWithRowCol'],
   ['reads its source data from', 'appSaveErrPivotSourceShift'],

@@ -207,7 +207,16 @@ export const MOVE_ROWS_COMMAND = 'sheet.command.move-rows'
 export const MOVE_ROWS_MUTATION = 'sheet.mutation.move-rows'
 // Sheet duplication clones the worksheet part file-side; the journal records
 // the source so the save seeds the new part from it.
+export const GRID_CONFIG = {
+  // OOXML resolves style defaults as cell over row over column; the
+  // render skeleton defaults to column-wins unless this flag is set.
+  isRowStylePrecedeColumnStyle: true,
+  // Univer would fill a copied sheet of 6,000 cells while idle, and have no Undo for deleting one.
+  largeSheetOperation: { largeSheetCellCountThreshold: Infinity },
+}
+
 export const COPY_SHEET_COMMAND = 'sheet.command.copy-sheet'
+export const REMOVE_SHEET_COMMAND = 'sheet.command.remove-sheet'
 
 /// Sheet-structure commands blocked while the workbook structure is locked
 /// (Review > Protect Workbook): add/remove/rename/reorder/duplicate/hide.

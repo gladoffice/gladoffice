@@ -14,12 +14,15 @@ import {
 import { applyRowVisibilityState } from '../gateway/xlsx-filter'
 import { StructuralShiftError } from '../gateway/xlsx-structure'
 import {
+  areasOf,
   cellMover,
   moveFormula,
   moveLocation,
   moveRange,
   moveRanges,
   moveRule,
+  offsetInRule,
+  ownCell,
   type Area,
   type Move,
   type Rule,
@@ -53,8 +56,10 @@ const CELLS = new Map<string, { at: string; move: MoveRef }>([
   ['table', { at: 'ref', move: (...args) => moveRange(...args) ?? args[0] }],
 ])
 
-/** What a block leaves where it is: the editor sends the merges, and keeps the page breaks. */
-const NOT_WITH_A_BLOCK = new Set('mergeCells dimension rowBreaks colBreaks'.split(' '))
+/** What cells that move by themselves leave where it is: the editor sends the merges, and keeps the
+ *  page breaks. The sheet's own filter goes with a block on its sheet only; the editor sends others. */
+const BY_THEMSELVES = new Set<Move['kind']>(['block', 'insert-cells', 'delete-cells', 'sort'])
+const NOT_WITH_CELLS = new Set(['mergeCells', 'autoFilter', 'dimension', 'rowBreaks', 'colBreaks'])
 
 /** A list the schema or Excel refuses empty goes with its last entry. */
 const LISTS = new Set([
@@ -134,27 +139,69 @@ const descendants = (node: Node): Node[] =>
  * own sheet, '' when it is not known (then it is another one than the move's).
  */
 export function moveSheetParts(worksheetXml: string, sheet: string, move: Move): string {
-  // the cells can be a hundred megabytes, and are read by others
+  const lands = move.kind === 'block' && sameSheetName(sheet, move.toSheet)
+  return aroundCells(worksheetXml, (xml) =>
+    lands || sameSheetName(sheet, move.sheet) || /!|<dataRef/.test(xml)
+      ? elementAfter(xml, treeOf(xml), sheet, move).join('')
+      : xml,
+  )
+}
+
+/** The cells can be a hundred megabytes, and are read by others. */
+function aroundCells(worksheetXml: string, edit: (xml: string) => string): string {
   const from = /<sheetData\b[^>]*>/.exec(worksheetXml)?.index ?? -1
   const close = worksheetXml.lastIndexOf('</sheetData>')
   const cells = from < 0 || close < 0 ? '' : worksheetXml.slice(from, close + 12)
   const xml = cells
     ? `${worksheetXml.slice(0, from)}<sheetData/>${worksheetXml.slice(close + 12)}`
     : worksheetXml
-  if (!sameSheetName(sheet, move.sheet) && !/!|<dataRef/.test(xml)) return worksheetXml
-  const moved = elementAfter(xml, treeOf(xml), sheet, move).join('')
-  if (moved === xml) return worksheetXml
-  return cells ? moved.replace('<sheetData/>', () => cells) : moved
+  const edited = edit(xml)
+  if (edited === xml) return worksheetXml
+  return cells ? edited.replace('<sheetData/>', () => cells) : edited
+}
+
+/**
+ * Gives conditional formats other ranges, by the priority of the rule. Its formulas are written for
+ * the first of its cells, so they go along; so does its part in the extension list, by the id.
+ */
+export function resizeFormats(worksheetXml: string, ranges: ReadonlyMap<number, string>): string {
+  if (ranges.size === 0) return worksheetXml
+  const linked = new Map<string, string>()
+  const resize = (rule: Rule, element: Node): Rule[] => {
+    const attributes = attributesOf(element.tag)
+    const to =
+      ranges.get(Number(attributes.get('priority'))) ?? linked.get(attributes.get('id') ?? '')
+    if (to === undefined) return [rule]
+    for (const { local, text } of descendants(element))
+      if (local === 'id' && text) linked.set(text, to)
+    const [was, now] = [rule.ranges, to].map((list) => ownCell('format', areasOf(list)))
+    const rows = now!.startRow - was!.startRow
+    const columns = now!.startColumn - was!.startColumn
+    const formulas = rule.formulas.map((formula) => offsetInRule(formula, rows, columns))
+    return [{ ...rule, ranges: to, formulas }]
+  }
+  return aroundCells(worksheetXml, (xml) => {
+    const blocks = descendants(treeOf(xml)).filter(({ local }) => local === 'conditionalFormatting')
+    return spliceSpans(
+      xml,
+      blocks.map((block) => ({
+        start: block.start,
+        end: block.end,
+        text: rulesAfter(xml, block, 'format', resize).join(''),
+      })),
+    )
+  })
 }
 
 /** An element's text after the move: none when it goes, several when a rule is split. */
 function elementAfter(xml: string, node: Node, sheet: string, move: Move): string[] {
   const { local } = node
   const text = xml.slice(node.start, node.end)
-  if (move.kind === 'block' && NOT_WITH_A_BLOCK.has(local) && node.parent?.local !== 'table')
-    return [text]
+  const goes = local === 'autoFilter' && move.kind === 'block' && move.toSheet === move.sheet
+  const stays = NOT_WITH_CELLS.has(local) && !goes && node.parent?.local !== 'table'
+  if (stays && BY_THEMSELVES.has(move.kind)) return [text]
   const kind = RULES.get(local)
-  if (kind) return rulesAfter(xml, node, kind, sheet, move)
+  if (kind) return rulesAfter(xml, node, kind, (rule) => moveRule(rule, sheet, move))
   const tag = tagAfter(node, sheet, move)
   if (tag === null) return []
   if (node.text !== undefined && node.children.length === 0) {
@@ -309,15 +356,14 @@ function formulasIn(node: Node): Place[] {
 }
 
 /**
- * The rules of one conditionalFormatting or dataValidation element after the move, in an element
+ * The rules of one conditionalFormatting or dataValidation element after `change`, in an element
  * for each list of ranges: where cells come to read differently the rule is written once more.
  */
 function rulesAfter(
   xml: string,
   node: Node,
   kind: Rule['kind'],
-  sheet: string,
-  move: Move,
+  change: (rule: Rule, element: Node) => Rule[],
 ): string[] {
   const text = xml.slice(node.start, node.end)
   const child = node.children.find(({ local }) => local === 'sqref')
@@ -326,8 +372,8 @@ function rulesAfter(
   const formats = kind === 'format' ? node.children.filter(({ local }) => local === 'cfRule') : []
   const owners = formats.length > 0 ? formats : [node]
   const places = owners.map(formulasIn)
-  const rules = places.map((own) =>
-    moveRule({ kind, ranges, formulas: own.map(({ text }) => text) }, sheet, move),
+  const rules = places.map((own, at) =>
+    change({ kind, ranges, formulas: own.map(({ text }) => text) }, owners[at]!),
   )
   const lists = [...new Set(rules.flatMap((own) => own.map((rule) => rule.ranges)))]
   const same = (rule: Rule, own: readonly Place[]) =>

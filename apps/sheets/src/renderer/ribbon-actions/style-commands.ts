@@ -42,6 +42,7 @@ import {
 } from '../univer-sync'
 import {
   type ActiveWorkbook,
+  isWholeInGrid,
   type UniverRuntime,
   BORDER_COMMAND_TYPES,
   BORDER_LINE_STYLE_TYPES,
@@ -500,11 +501,7 @@ export function handleStyleCommand(
         const sheetId = worksheet.getSheetId()
         // Same data-dependency gate as sorting: partially streamed rows
         // would dedupe against data the user never saw.
-        if (
-          state &&
-          !state.editJournal.sheets.added.has(sheetId) &&
-          (!state.formulaMode || !state.flags.preloadComplete)
-        ) {
+        if (state && !isWholeInGrid(state, sheetId)) {
           ctx.setMessage(t('appDedupeNeedsFullLoad'))
           return
         }

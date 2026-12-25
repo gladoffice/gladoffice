@@ -483,6 +483,10 @@ fn read_sheet_dimensions_inner(
                     .and_then(|value| value.parse::<usize>().ok());
                 let width = attribute_value(&reader, &element, "width")?
                     .and_then(|value| value.parse::<f64>().ok());
+                let best_fit = attribute_value(&reader, &element, "bestFit")?
+                    .is_some_and(|value| value == "1" || value == "true");
+                let custom_width = attribute_value(&reader, &element, "customWidth")?
+                    .is_some_and(|value| value == "1" || value == "true");
                 let hidden = attribute_value(&reader, &element, "hidden")?
                     .is_some_and(|value| value == "1" || value == "true");
                 let outline_level = attribute_value(&reader, &element, "outlineLevel")?
@@ -506,6 +510,7 @@ fn read_sheet_dimensions_inner(
                             start_column: minimum.saturating_sub(1),
                             end_column: maximum.saturating_sub(1),
                             width,
+                            fitted: width.is_some() && (best_fit || !custom_width),
                             hidden,
                             outline_level,
                             collapsed,

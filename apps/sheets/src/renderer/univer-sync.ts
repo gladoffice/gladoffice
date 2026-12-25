@@ -114,8 +114,6 @@ export {
   normalizeVisibleRange,
   applyJournalOverlay,
   patchWorksheetRangeInner,
-  matrixBounds,
-  journalRangeSnapshot,
 } from './univer-sync/worksheet-patch'
 export {
   EXCEL_ERROR_LITERALS,
@@ -123,7 +121,8 @@ export {
   recalcResultKeepsCache,
   cachedFormulaCellData,
   setSupportedFunctionProbe,
-  formulaKeepsCache,
+  engineLacksFormula,
+  setNameDefinitions,
   formulaCellKeepsCache,
   hasUsableCachedValue,
 } from './univer-sync/formula-cache'

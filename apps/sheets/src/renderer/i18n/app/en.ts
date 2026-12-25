@@ -332,6 +332,8 @@ export const en = {
     'The copy shows its charts, pictures and shapes once the workbook is saved and opened again, as they are in the file now.',
   appDuplicateScopedNames:
     'This sheet has sheet-scoped defined names — duplicating it is not supported yet.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Moving whole columns cannot be saved to imported workbooks yet — moving whole rows is supported.',
   appNoWorkbookOpen: 'No workbook is open.',

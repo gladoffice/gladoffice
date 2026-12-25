@@ -8,8 +8,6 @@ describe('localizeSaveError', () => {
   it('maps user-reachable gateway errors to localized messages', () => {
     const localized = [
       'Charts or tables on "Sheet1" cannot shift here.',
-      'This range has extended conditional formatting (x14) that cannot be modified yet',
-      'This range has a data-bar extension format (x14) that cannot be modified yet',
       'A new pivot cannot be saved together with sheet management changes — save the pivot first.',
       'A new pivot cannot be saved together with row/column changes on its sheets — save the pivot first.',
       'A new table cannot be saved together with row/column changes on its sheet — save the table first.',

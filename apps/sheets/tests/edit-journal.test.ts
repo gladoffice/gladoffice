@@ -373,6 +373,15 @@ describe('recordSetRangeValues cell types', () => {
     expect(edit?.style).toEqual({ bold: true })
   })
 
+  it('leaves no pending edit after an undo brings a held cell back', () => {
+    const journal = createEditJournal()
+    recordSetRangeValues(journal, 'sheet-1', { 1: { 2: { v: 5, f: null, p: null } } })
+    expect(journalSize(journal)).toBe(1)
+    const back = { v: 12, f: null, p: null, custom: { held: true } }
+    expect(recordSetRangeValues(journal, 'sheet-1', { 1: { 2: back } })).toHaveLength(1)
+    expect(journalSize(journal)).toBe(0)
+  })
+
   it('leaves no pending edit after an undo removes a format-only edit', () => {
     const journal = createEditJournal()
     recordSetNumfmt(journal, 'sheet-2', {

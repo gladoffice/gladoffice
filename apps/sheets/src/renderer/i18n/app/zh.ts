@@ -291,6 +291,8 @@ export const zh = {
   appDuplicateVisuals:
     '保存工作簿并重新打开后，副本会显示其图表、图片和形状，内容与文件中现有的一致。',
   appDuplicateScopedNames: '该工作表含表级定义名称——暂不支持复制该表。',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved: '整列移动暂时无法保存到导入的工作簿——整行移动已支持。',
   // Preview / apply / undo
   appNoWorkbookOpen: '当前没有打开的工作簿。',

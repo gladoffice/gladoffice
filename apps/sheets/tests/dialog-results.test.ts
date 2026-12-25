@@ -19,7 +19,7 @@ import {
 } from '../src/renderer/data-tools-actions'
 import { runCellsChoice } from '../src/renderer/insert-delete-cells'
 import { calculateNow, setManualCalculation } from '../src/renderer/calc-options'
-import { toSaveStructuralOps } from '../src/renderer/edit-journal-structure'
+import { toSaveStructuralOps } from '../src/renderer/edit-journal-moves'
 import { toSaveHyperlinkEdits } from '../src/renderer/edit-journal'
 import { runChromeCommand } from '../src/chrome/commands'
 import { EMPTY_SNAPSHOT } from '../src/chrome/types'

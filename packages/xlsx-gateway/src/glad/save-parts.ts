@@ -25,8 +25,8 @@ import {
 } from '../gateway/xlsx-sheets'
 import type { StructuralOp } from '../gateway/xlsx-structure'
 import { canonicalKind, canonicalPart, NonCanonicalPart, packagePart } from './canonical-xml'
-import { moveRange } from './move-references'
-import { areaText, moveOf } from './sheet-positions'
+import { areaText, moveRange } from './move-references'
+import { moveOf } from './sheet-positions'
 import {
   FormulaResultsError,
   STORED_TWICE,

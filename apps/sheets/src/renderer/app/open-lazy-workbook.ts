@@ -128,11 +128,11 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
     // The preview's float layers belong to the closed workbook's sheets.
     for (const sheetId of [...pageBreakLayersRef.current.keys()]) disposePageBreakLayers(sheetId)
     setPageBreakPreviewSheets(new Set())
+    const editJournal = createEditJournal()
     const state: LazyWorkbookState = {
       file: selected,
       generation: Date.now(),
       loadedRanges: new Map(),
-      streamAliases: new Map(),
       loadingKeys: new Map(),
       retryTimers: new Map(),
       appliedMerges: new Map(),
@@ -144,11 +144,11 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
       sheetFilePageSetups: new Map(),
       sheetProtectedRanges: new Map(),
       uninstalledDefinedNames: new Set(),
-      appliedCfSheets: new Set(),
+      appliedCfSheets: new Map(),
       appliedFilterSheets: new Set(),
       appliedDvSheets: new Set(),
       decorationsPendingSheets: new Set(),
-      hyperlinkTargets: new Map(),
+      hyperlinkTargets: editJournal.fileLinks,
       frozenStripKeys: new Map(),
       filterOrigins: new Map(),
       restoredFilterSpans: new Map(),
@@ -156,7 +156,7 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
         selected.sheets.filter((sheet) => sheet.showFormulas).map((sheet) => sheet.id),
       ),
       formulaMode: gridCellCount <= FORMULA_MODE_MAX_CELLS,
-      editJournal: createEditJournal(),
+      editJournal,
       flags: { preloadComplete: false, preloadRunning: false },
       closure: { status: 'idle', pinned: new Map() },
       formulaText: new Map(),

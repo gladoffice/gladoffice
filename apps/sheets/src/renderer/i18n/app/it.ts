@@ -353,6 +353,8 @@ export const it = {
     'La copia mostrerà i suoi grafici, immagini e forme dopo che la cartella di lavoro sarà stata salvata e riaperta, così come sono ora nel file.',
   appDuplicateScopedNames:
     'Questo foglio contiene nomi definiti a livello di foglio — la duplicazione non è ancora supportata.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Lo spostamento di intere colonne non può ancora essere salvato nelle cartelle di lavoro importate — lo spostamento di intere righe è supportato.',
   appNoWorkbookOpen: 'Nessuna cartella di lavoro aperta.',

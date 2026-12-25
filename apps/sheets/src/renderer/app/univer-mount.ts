@@ -44,9 +44,10 @@ import { greenTheme } from '@univerjs/themes'
 import { createUniver } from '../create-univer'
 import { provideFind } from '../find-loader'
 import { installCrossHighlight } from '../cross-highlight'
-import { installLineMoves } from '../line-moves'
+import { installLineMoves, refuseTablePaste } from '../line-moves'
 import { isSelectionDrag } from '../ai/selection-ask'
 import {
+  GRID_CONFIG,
   SET_RANGE_VALUES_MUTATION,
   SET_NUMFMT_MUTATION,
   REMOVE_NUMFMT_MUTATION,
@@ -70,6 +71,7 @@ import {
 import { installCachedValueFallbackInterceptor } from '../formula-cached-fallback'
 import { installSupportedFunctionProbe } from '../function-registry-probe'
 import { installCellFilenameFunction } from '../cell-function'
+import { installFormatRules } from '../format-rules'
 import { installFormulaLexerFix } from '../formula-lexer-fix'
 import { installErrorValueAlignment } from '../error-value-align'
 import { installCellWriteRule } from '../cell-write-rule'
@@ -81,6 +83,7 @@ import { installCfFormulaFold } from '../cf-formula-fold'
 import { installSheetRenameFix } from '../sheet-rename-fix'
 import { installArrowCollapse } from '../arrow-collapse-fix'
 import { installCtrlDragFill } from '../ctrl-drag-fill'
+import { installHeldFormulas } from '../held-formulas'
 import { installContextSubmenuReopenFix } from '../context-submenu-reopen-fix'
 import { installUniverMenuFit } from '../univer-menu-fit'
 import { installMenuInputEnter } from '../menu-input-enter'
@@ -121,6 +124,7 @@ import {
 import { installFormulaNullResultFix } from '../formula-null-result'
 import { installNumberFormatFix } from '../numfmt-fix'
 import { installRegionTyping } from '../region-typing'
+import { installTypedWidth } from '../typed-width'
 import { installValidationDates } from '../validation-dates'
 import { provideRegionPaste } from '../region-paste-loader'
 import { installIfsEmptySetFix } from '../ifs-empty-set'
@@ -241,9 +245,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
           zoomSlider: false,
         },
         statusBarStatistic: true,
-        // OOXML resolves style defaults as cell over row over column; the
-        // render skeleton defaults to column-wins unless this flag is set.
-        sheets: { isRowStylePrecedeColumnStyle: true },
+        sheets: GRID_CONFIG,
       }),
       UniverSheetsDrawingPreset(),
       UniverSheetsConditionalFormattingPreset(),
@@ -352,6 +354,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // Hold the formula engine's per-chunk recalculation while file data streams
   // in; one merged cycle follows once the chunks stop.
   installFormulaStreamHold(runtime)
+  installFormatRules(runtime)
   // Pull any shell-queued workbook ourselves: the shell's 'open' nudge loop
   // gives up after 30s, and on slow dev cold starts Univer mounts later than
   // that — the tab would strand as a blank in-memory workbook (no save, no
@@ -414,6 +417,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   )
   const date1904 = () => lazyWorkbookRef.current?.file.date1904 === true
   const regionTypingDisposable = installRegionTyping(runtime, date1904)
+  const typedWidthDisposable = installTypedWidth(runtime, date1904)
   const validationDatesDisposable = installValidationDates(runtime, date1904)
   provideRegionPaste(runtime, date1904, setMessage)
   const errorAlignDisposable = installErrorValueAlignment(runtime)
@@ -456,6 +460,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // rewrite committed formulas.
   const formulaLexerFixDisposable = installFormulaLexerFix(runtime)
   const lineMovesDisposable = installLineMoves(runtime)
+  refuseTablePaste(runtime, setMessage)
   // Renaming a sheet to a case variant of itself is not a duplicate.
   const sheetRenameFixDisposable = installSheetRenameFix()
   // Arrow keys stop at the sheet edge instead of wrapping to the far side.
@@ -464,6 +469,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // then move one step (Excel), instead of stepping past the range edge.
   const arrowCollapseDisposable = installArrowCollapse(runtime)
   const ctrlDragFillDisposable = installCtrlDragFill(runtime)
+  installHeldFormulas(runtime, lazyWorkbookRef)
   // A context-menu submenu re-hovered within Univer's close delay stays
   // invisible; re-trigger its positioning (gladoffice#337).
   const contextSubmenuReopenDisposable = installContextSubmenuReopenFix()
@@ -896,6 +902,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     functionProbeDisposable.dispose()
     numberFormatFixDisposable.dispose()
     regionTypingDisposable.dispose()
+    typedWidthDisposable.dispose()
     validationDatesDisposable.dispose()
     errorAlignDisposable.dispose()
     cellFilenameDisposable.dispose()
