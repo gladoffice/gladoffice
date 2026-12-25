@@ -35,6 +35,8 @@ function repo(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
   git('init', '-q', '-b', 'up')
+  // git on Windows checks text out with CRLF unless told otherwise
+  git('config', 'core.autocrlf', 'false')
   git('config', 'user.name', 'T')
   git('config', 'user.email', 't@example.com')
   const write = (files) => {
