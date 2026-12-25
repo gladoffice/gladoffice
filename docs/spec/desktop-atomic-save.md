@@ -21,17 +21,20 @@ systems, not ordering of simultaneous saves or crash durability on every filesys
 The app killed in the middle leaves the earlier document, and the cut temporary file beside it.
 On Unix the first save a run makes in a folder removes such files there
 (`atomic_save_unix.rs`): plain files of exactly the name such a save gives
-(`.gladoffice-save-u<process>-<n>.tmp`), of the same user, more than a day older than the file just
+(`.gladoffice-save-u<process>-<n>-<tag>.tmp`, the tag a hash of the document's name), of the same user, more than a day older than the file just
 saved (both times are the volume's, and the day covers another computer's save on a shared folder),
-whose process no longer runs on this computer. On Windows they stay, and their name has no `u`: there
+whose process no longer runs on this computer, and only when their document is in the folder, is not
+empty and was written after them: else such a file may be the newest whole copy, and it stays. On Windows they stay, and their name has no `u`: there
 such a file can be the only copy of the document (below), and a shared or synced folder can show it
 to another system.
 A computer switched off is different: a file system may write the new name before the bytes, and
 the document is then empty or cut, so the temporary file is synced (`sync_all`) before it is
 renamed. A sync that fails refuses the save as a failed write does, the document unchanged; a
-volume that knows no such request (some network shares) takes the save without it. The folder is not
-synced: switched off right after a save, the computer may come back with the earlier document, whole,
-or without a file that was new. Not synced: a folder save's staged copies, which only hold room and
+volume that knows no such request (some network shares) takes the save without it. On Unix the
+folder is synced after the rename, before the save answers, so the new name is on the disk too; a
+refusal does not fail the save, whose document is in place. On Windows it is not: switched off right
+after a save, the computer may come back with the earlier document, whole, or without a file that was
+new. Not synced: a folder save's staged copies, which only hold room and
 are removed before their files are replaced, and the list of granted files, which may be lost.
 
 Directory permission changes and malicious replacement of paths in a shared writable
@@ -46,7 +49,11 @@ effort (a file system without permission bits keeps its defaults). On Unix it fi
 owner and group, as far as the system lets this user: only root keeps another user's ownership,
 and a member of the file's group keeps the group. On Linux it also takes the file's ACL, its
 `user.` extended attributes and its SELinux label, and none of the entries the folder's default
-ACL gives new files; file capabilities and integrity hashes end with the old content. A refusal
+ACL gives new files; file capabilities and integrity hashes end with the old content. When the group
+is refused, the new one gets no more than others have, in the mode and in the ACL; the same when a
+POSIX ACL cannot be read or copied, as the mode's group bits are then its mask. When the owner is
+refused, the user, who is the new owner, may always read and write. NFS and SMB ACLs are copied only
+where owner and group were kept. The mode is set last, so nobody has more in between. A refusal
 of any of these never fails the save. macOS ACLs and extended attributes (Finder tags) are not
 kept yet. On Windows a file's permissions are its ACL, which a rename would replace with
 the folder's inherited entries: an existing destination is replaced with `ReplaceFileW`,
@@ -120,6 +127,9 @@ Acceptance criteria:
 - `replace paths are verbatim`
 - `a long temporary path never drops the destination's ACL` (Windows, in Windows CI)
 - `a save removes only the abandoned temporary files of killed saves` (Unix)
+- `a temporary file whose document is gone, empty or older stays` (Unix)
+- `a group that is not the file's gets no more than others and a new owner may write` (Unix)
+- `an ACL whose group is refused gives the new group no more than others` (Linux)
 - `a save keeps the file's group` (Unix)
 - `a save keeps the file's ACL and extended attributes` (Linux)
 - `a file without an ACL gets none from its folder` (Linux)

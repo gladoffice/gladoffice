@@ -238,6 +238,11 @@ mod unix {
             done(unsafe { libc::unlinkat(self.fd.as_raw_fd(), name.as_ptr(), flags) })
         }
 
+        /// The names in it are on the disk before this returns.
+        pub fn sync(&self) -> io::Result<()> {
+            open_at(self.fd.as_raw_fd(), OsStr::new("."), libc::O_RDONLY | libc::O_DIRECTORY, 0).map(File::from)?.sync_all()
+        }
+
         pub fn make_dir(&self, name: &OsStr) -> io::Result<()> {
             let name = c_name(name)?;
             // SAFETY: `name` is NUL-terminated and alive for the call

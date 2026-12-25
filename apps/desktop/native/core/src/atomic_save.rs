@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::fs::File;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -15,12 +15,17 @@ const MAX_TEMPORARY_ATTEMPTS: usize = 128;
 #[cfg(windows)]
 static REPLACING: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-/// A save's temporary file. `u` marks one made on Unix, where it is never the only copy of a
-/// document: a later save may remove it (atomic_save_unix.rs). A Windows one may be
-/// (`finish_after_removal`), and a shared or synced folder can show it to a Unix computer.
-pub(crate) fn temporary_name(process: u32, number: u64) -> OsString {
-    let mark = if cfg!(unix) { "u" } else { "" };
-    format!(".gladoffice-save-{mark}{process}-{number}.tmp").into()
+/// The temporary file of a save of `target`. On Unix a later save may remove it once its document
+/// is there, which its name tells (atomic_save_unix.rs). A Windows one, without the `u`, stays: a
+/// shared or synced folder can show it to a Unix computer.
+fn temporary_name(process: u32, number: u64, target: &OsStr) -> OsString {
+    #[cfg(unix)]
+    return crate::atomic_save_unix::temporary_name(process, number, crate::atomic_save_unix::tag(target));
+    #[cfg(not(unix))]
+    {
+        let _ = target;
+        format!(".gladoffice-save-{process}-{number}.tmp").into()
+    }
 }
 
 /// An invocation owns a path only after create_new has exclusively created it.
@@ -59,7 +64,7 @@ impl TemporaryFile {
             // A bounded basename also supports destinations near NAME_MAX. The
             // sequence avoids sharing names between simultaneous saves; create_new
             // is the ownership check for stale files, other processes and symlinks.
-            let name = temporary_name(std::process::id(), sequence.fetch_add(1, Ordering::Relaxed));
+            let name = temporary_name(std::process::id(), sequence.fetch_add(1, Ordering::Relaxed), &target);
             if name == target {
                 continue;
             }
@@ -93,7 +98,7 @@ impl TemporaryFile {
         ))
     }
 
-    fn replace(mut self, destination: &Path) -> Result<(), String> {
+    fn replace(mut self, destination: &Path, synced: bool) -> Result<(), String> {
         drop(self.file.take());
         #[cfg(windows)]
         let _turn = REPLACING.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -138,8 +143,15 @@ impl TemporaryFile {
             .rename(&self.name, &self.target)
             .map_err(|error| format!("Cannot replace {}: {error}", destination.display()))?;
         self.owned = false;
+        // the name too is on the disk before the user is told: else a computer switched off now
+        // comes back with the temporary file alone. A folder that cannot be synced still has it.
         #[cfg(unix)]
-        crate::atomic_save_unix::remove_abandoned_once(&self.dir, &self.target);
+        if synced {
+            let _ = self.dir.sync();
+            crate::atomic_save_unix::remove_abandoned_once(&self.dir, &self.target);
+        }
+        #[cfg(not(unix))]
+        let _ = synced;
         Ok(())
     }
 
@@ -360,7 +372,7 @@ fn write_with(
     temporary.keep_permissions(path);
     let file = temporary.file.as_mut().expect("new temporary file has an open handle");
     write(file).and_then(|()| if synced { sync(file) } else { Ok(()) }).map_err(|error| cannot_write(path, error))?;
-    temporary.replace(path)
+    temporary.replace(path, synced)
 }
 
 /// The bytes are on the disk before the file takes its name: a file system may write the name
@@ -418,7 +430,7 @@ mod tests {
             self.0.join(name)
         }
         fn temporary(&self, number: u64) -> PathBuf {
-            self.0.join(temporary_name(std::process::id(), number))
+            self.0.join(temporary_name(std::process::id(), number, OsStr::new("document.txt")))
         }
         fn entries(&self) -> Vec<String> {
             let mut names: Vec<_> = std::fs::read_dir(&self.0)
