@@ -228,8 +228,10 @@ it('PDF comments keep the keyboard focus after Escape, a reply and a deletion', 
   const press = (index: number, keyboard: boolean) => {
     const button = row(index).getAllByRole('button', { name: 'Delete' }).at(-1)!;
     // jsdom does not tell the keyboard's focus from the mouse's
-    button.matches = (selector: string) =>
-      selector === ':focus-visible' ? keyboard : Element.prototype.matches.call(button, selector);
+    const matches = button.matches.bind(button);
+    vi.spyOn(button, 'matches').mockImplementation((selector) =>
+      selector === ':focus-visible' ? keyboard : matches(selector),
+    );
     button.focus();
     button.click();
   };
@@ -237,6 +239,10 @@ it('PDF comments keep the keyboard focus after Escape, a reply and a deletion', 
   await waitFor(() => expect(ui.queryByRole('button', { name: 'second' })).toBeNull());
   await idle();
   await waitFor(() => expect(ui.getByTestId('comments-panel')).toContainElement(focusedElement()));
+  // the key still held presses nothing there, a new press does
+  const passes = (repeat: boolean) => fireEvent.keyDown(focusedElement(), { key: 'Enter', repeat });
+  expect(focusedElement()).toHaveAccessibleName('Delete');
+  expect([passes(true), passes(false)]).toEqual([false, true]);
   press(0, false);
   await waitFor(() => expect(ui.queryByRole('button', { name: 'first' })).toBeNull());
   await idle();

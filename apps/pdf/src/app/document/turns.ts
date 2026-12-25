@@ -114,6 +114,11 @@ function around(at: HTMLElement): HTMLElement[] {
   ];
 }
 
+/** A key held since before the operation: it would delete comment after comment. */
+const heldKey = (event: KeyboardEvent) => {
+  if (event.repeat && /^(?:Enter| )$/.test(event.key)) event.preventDefault();
+};
+
 /**
  * What goes before an operation, asked again after each wait, as those asked for first go on
  * first: the text being typed, which leaving it commits; for an undo or redo (`restore`) also the
@@ -169,6 +174,14 @@ export async function takeTurn(label: string, work: () => Promise<boolean>): Pro
           focused.parentElement?.querySelector<HTMLElement>(':disabled ~ :enabled');
         const to = [focused, after || null, ...others].find((el) => el && usable(el));
         if (document.activeElement === document.body) to?.focus({ preventScroll: true });
+        // also when the next comment took over the button and its focus
+        const now = active();
+        if (others.length && now?.matches('button')) {
+          now.addEventListener('keydown', heldKey);
+          now.addEventListener('blur', () => now.removeEventListener('keydown', heldKey), {
+            once: true,
+          });
+        }
         focused = null;
         others = [];
       }

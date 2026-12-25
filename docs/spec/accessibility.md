@@ -137,7 +137,7 @@ focus, keeps it when Stop goes away and gives it back`, `apps/music/tests/hum-fr
   The PDF editor takes no input while an operation changes the document, so `takeTurn`
   (`apps/pdf/src/app/document/turns.ts`) gives the focus back at its end: to the control that asked,
   else, in a side panel, to the next control left, the one before, or the page (after a mouse press
-  the page at once). Enter and Escape in a bookmark's name, a comment and a reply go back to the title,
+  the page at once), where a key still held presses nothing. Enter and Escape in a bookmark's name, a comment and a reply go back to the title,
   the comment or its Reply button; Escape gives up what was typed (`PDF comments keep the keyboard focus
 after Escape, a reply and a deletion`, `apps/pdf/tests/app/svelte-side-panels.test.ts`; `PDF Bookmarks
 from the keyboard: …`, `cov-pages-bookmarks.test.ts` beside it).
