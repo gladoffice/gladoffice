@@ -389,7 +389,8 @@ export async function mountEditor(
       if (!background)
         lastSaved = {
           ...read,
-          bytes: bytes.slice(),
+          // not copied: only the shell's, below, may be given away or changed
+          bytes,
           sourceGeneration: target.sourceGeneration,
           generation,
         };

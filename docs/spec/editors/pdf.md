@@ -221,6 +221,11 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       it to 1,173 MB. PDFium gives nothing back, so each next version of a file of 100 MB or more is
       opened by a new worker. N-up and the grid split change no document: what they took stays with
       the worker until the next change or the closing.
+    - A file of 200 MB or more is opened with a notice that it may be slow; on a phone or tablet
+      (`pointer: coarse` and `hover: none`) one of 100 MB or more, as an operation takes about six
+      times the file (1.9 GB for 300 MB) and a tab there has less memory (`fileActions.ts`). The
+      100 MB is an estimate, not measured on a phone. A Save makes one copy of its result, the
+      shell's own.
   - **What stays on the page:** the other operations: their working copy, their change and PDFium's
     write. Thread time of the page in ms, in Node on a machine at load 30 to 50, without the
     clean-up, for a 50 MB scan of 100 pages and for 2,000 pages of text (5 MB):
@@ -279,7 +284,9 @@ while a page is deleted`, `a bookmark renamed by the click that adds another kee
     `an Undo that waits for a typed text shows the overlay until it is through`
     (`tests/app/typed-while-busy.test.ts`); `a page operation and Undo first take the text being
 typed, and give the input and the focus back` (`e2e/web/pdf-forms.spec.ts`); `PDF: an edit made while a save is finished is a later
-revision, and the save still holds` (`tests/app/pdf-host-lifecycle.test.ts`).
+revision, and the save still holds`, `PDF save copies the file once, for the shell, which may give
+its copy away` (`tests/app/pdf-host-lifecycle.test.ts`); `warns from 100 MB on a phone or tablet`
+    (`tests/app/openFile.test.ts`).
   - Acceptance of the operations by name (`tests/app/named-operations.test.ts`): `random operations,
 undos and redos have the bytes of the same done on the page`, `an operation in the worker is one
 step, and what is asked for meanwhile waits or is refused`, `pages in the order they have are no step,

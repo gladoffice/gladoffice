@@ -195,7 +195,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Check in Acrobat how a German number field reads 1.500; GladOffice reads it as 1.5
     - [ ] Create rewrites the open document once (AddFilesDialog; costs time only)
     - [ ] A word still being composed is lost when its page unloads, or missing from a save or recovery copy made meanwhile
-    - [ ] No size warning on phones: a 300 MB scan peaks at 1.9 GB on an operation and 670 MB on opening, and Save makes two copies of the result
     - [ ] Cancel does not end the wait while the code of OCR or of the Office export downloads; OCR shows no Cancel until then (convert/convertActions.ts)
     - [ ] A new or renamed form field whose name another field has is refused, in the app, CLI and MCP; only radio buttons of one group share a name
   - Design
