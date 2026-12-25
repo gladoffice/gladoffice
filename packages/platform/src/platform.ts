@@ -478,8 +478,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // a package folder: only the entries that changed are written; its entries as it holds
     // them now come back
     if (isDirectoryHandle(handle)) {
-      if (expected) await (await import('./folder-changes')).assertFolderUnchanged(handle, expected)
-      return (await import('./package-folder')).writeFolderHandle(handle, bytes).catch(fault)
+      const { writeFolderHandle } = await import('./package-folder')
+      const check =
+        expected &&
+        (async () => (await import('./folder-changes')).assertFolderUnchanged(handle, expected))
+      return writeFolderHandle(handle, bytes, check).catch(fault)
     }
     // no file is written over an audio project of a newer version, in any format
     // (gladaudio.md, Versions): only its project.json is read, by ranges

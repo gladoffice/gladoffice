@@ -9,7 +9,9 @@ import { listingOf, PackageOverLimits } from '@gladoffice/platform/package-entri
 import { packageFormat } from '@gladoffice/platform/package-formats'
 import { serveTimedWorker, type WorkerScope } from '@gladoffice/platform/timed-worker'
 import { GLAD_MIMETYPE, GLADDOC_MIMETYPE } from '@gladoffice/platform/zip-head'
-import { gladFile } from './glad-file'
+import { fsaHandle } from '../../../packages/platform/tests/fsa-memory'
+import { MemoryStorage } from '../../../packages/platform/tests/memory-storage'
+import { gladFile, page } from './glad-file'
 import { runFolderJob } from '../src/folder-job'
 
 const posted: string[] = []
@@ -62,7 +64,7 @@ it('a folder is listed, packed and compared in the worker with the answers of th
   expect(await work.pack(design())).toEqual(packPackage(design()))
   expect(await work.same(packPackage(design()), packPackage(design()))).toBe(true)
   expect(await work.same(packPackage(design()), packPackage(design('b')))).toBe(false)
-  expect(posted).toEqual(['owned', 'pack', 'same', 'same'])
+  expect(posted).toEqual(['listedEntries', 'pack', 'same', 'same'])
   expect(work.format('text/plain')).toBeUndefined()
 })
 
@@ -130,4 +132,101 @@ it('a folder is listed on the page when the worker cannot load, and its entries 
   await expect(work.pack(design())).rejects.toThrow('stopped')
   expect(await work.format(GLAD_MIMETYPE)!.listedEntries(listingOf(design()))).toEqual(own)
   expect(await work.pack(design())).toEqual(packPackage(design()))
+})
+
+/** loaded, but every call ends in a crash */
+class CrashingWorker extends UnreachableWorker {
+  onmessage: ((event: MessageEvent) => void) | null = null
+  constructor() {
+    super()
+    setTimeout(() => this.onmessage?.({ data: { ready: true } } as MessageEvent))
+  }
+}
+
+/** a design's folder open in a tab, the shell's worker being `worker` */
+async function openedFolder(worker: unknown) {
+  const work = await load(worker)
+  const folders = await import('@gladoffice/platform/package-folder')
+  const { setFolderWork } = await import('@gladoffice/platform/package-formats')
+  const { createPlatform } = await import('@gladoffice/platform')
+  setFolderWork(async () => work)
+  const handle = fsaHandle('Poster.glad')
+  const dir = folders.fsaDirectory(handle)
+  await folders.writePackageFolder(dir, unpackPackage(packed))
+  const { files } = createPlatform({ storage: new MemoryStorage() })
+  const [opened] = await files.openHandles([handle])
+  const save = async (pages: object[], replace = false) =>
+    files.save(
+      { ...opened!, bytes: await gladFile({ name: 'Poster', pages }) },
+      { base: opened!.bytes, replace },
+    )
+  return { work, dir, save, now: () => folders.readPackageFolder(dir) }
+}
+const twoPages = [page, { ...page, id: 'p2' }]
+
+it('a folder Save is unpacked, compared and checked in the worker, and writes what the page writes', async () => {
+  const saved: PackageFiles[] = []
+  for (const worker of [FolderWorker, UnreachableWorker, CrashingWorker]) {
+    const { dir, save, now } = await openedFolder(worker)
+    // a checkout's line ends: no change, but not the same bytes
+    const pages = await dir.directory('pages')
+    const own = new TextDecoder().decode(await pages.read('p1.json'))
+    await pages.write('p1.json', strToU8(own.replaceAll('\n', '\r\n')))
+    posted.length = 0
+    await save(twoPages)
+    saved.push(await now())
+    // unpacked first: the look at the disk comes right before the write
+    if (worker === FolderWorker)
+      expect(posted).toEqual([
+        'unpack',
+        'listedEntries',
+        'pack',
+        'same',
+        'listedEntries',
+        'refuses',
+      ])
+  }
+  expect([...saved[0]!.keys()]).toContain('pages/p2.json')
+  expect(new TextDecoder().decode(saved[0]!.get('pages/p1.json'))).toContain('\r\n')
+  expect(saved[1]).toEqual(saved[0])
+  expect(saved[2]).toEqual(saved[0])
+})
+
+it('an unchanged folder is not copied to the worker to be compared', async () => {
+  const { save } = await openedFolder(FolderWorker)
+  posted.length = 0
+  await save(twoPages)
+  expect(posted).not.toContain('same')
+})
+
+it('a folder changed on disk while the worker unpacks a Save is not written over', async () => {
+  const { work, dir, save, now } = await openedFolder(FolderWorker)
+  const { unpack } = work
+  const theirs = strToU8(JSON.stringify({ ...page, background: '#123456' }))
+  vi.spyOn(work, 'unpack').mockImplementation(async (bytes) => {
+    const files = await unpack(bytes)
+    await (await dir.directory('pages')).write('p1.json', theirs)
+    return files
+  })
+  await expect(save(twoPages)).rejects.toMatchObject({ code: 'changed-on-disk' })
+  const left = await now()
+  expect(left.get('pages/p1.json')).toEqual(theirs)
+  expect([...left.keys()]).not.toContain('pages/p2.json')
+})
+
+it('a folder the worker finds the reader would refuse is left as it was', async () => {
+  const { dir, save, now } = await openedFolder(FolderWorker)
+  await (await dir.directory('pages')).write('stray.json', strToU8('{}'))
+  const before = await now()
+  await expect(save(twoPages, true)).rejects.toThrow('cannot be saved into this folder')
+  expect(posted).toContain('refuses')
+  expect(await now()).toEqual(before)
+})
+
+it('a check in the worker that cannot read a file gives the reason the page gives', async () => {
+  const work = await load(FolderWorker)
+  const read = () => Promise.reject(new DOMException('gone', 'NotFoundError'))
+  const listing = { ...listingOf(design()), read }
+  expect(await (await packageFormat(GLAD_MIMETYPE))!.refuses(listing)).toBe('gone')
+  expect(await work.format(GLAD_MIMETYPE)!.refuses(listing)).toBe('gone')
 })

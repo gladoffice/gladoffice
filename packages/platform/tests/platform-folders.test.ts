@@ -63,6 +63,7 @@ describe('package folders in the platform', () => {
     const format = await packageFormat(DOC)
     setFolderWork(async () => ({
       format: () => format,
+      unpack: async (bytes) => unpackPackage(bytes),
       pack: async (files) => {
         for (const bytes of files.values()) structuredClone(bytes, { transfer: [bytes.buffer] })
         throw new Error('The worker stopped before it finished.')
@@ -85,6 +86,7 @@ describe('package folders in the platform', () => {
     const one = zip({ mimetype: DOC, 'body.gdt': 'one\n' })
     setFolderWork(async () => ({
       format: () => undefined,
+      unpack: async (bytes) => unpackPackage(bytes),
       pack: async () => one,
       same: () => Promise.reject(new Error('The worker stopped before it finished.')),
     }))

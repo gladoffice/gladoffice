@@ -27,10 +27,11 @@ export async function packageFormat(mimetype: string): Promise<PackageFormat | u
   return Object.hasOwn(formats, mimetype) ? formats[mimetype]!() : undefined
 }
 
-/** `packageFormat`, `packPackage` and `sameEntries` off the page (docs/spec/quality.md, Saves and
- * opens off the page). */
+/** `packageFormat`, `unpackPackage`, `packPackage` and `sameEntries` off the page
+ * (docs/spec/quality.md, Saves and opens off the page). */
 export interface FolderWork {
-  format(mimetype: string): Pick<PackageFormat, 'listedEntries'> | undefined
+  format(mimetype: string): PackageFormat | undefined
+  unpack(bytes: Uint8Array): Promise<PackageFiles>
   /** the entries' bytes are given away, also when it fails */
   pack(files: PackageFiles): Promise<Uint8Array>
   same(disk: Uint8Array, bytes: Uint8Array): Promise<boolean>

@@ -1746,7 +1746,7 @@ kept for recovery without a copy of its bytes` (`packages/platform/tests/platfor
   load the folder is read again and packed on the page; a listing that fails is made again on the
   page, whose error has its own class; a compare whose worker fails is made on the page. A listing
   is whole or it failed: the first read that fails ends it, in the worker and on the page
-  alike, and nothing half read is opened or replaces the stored copy. The writes of a folder save still run on the page.
+  alike, and nothing half read is opened or replaces the stored copy.
   Acceptance: `a manifest that comes late never opens a folder half read, nor replaces its copy
 so`, `a Save after an open that fell back to the copy removes no file on disk`
   (`apps/web/tests/folder-late.test.ts`), `a manifest that cannot be read once is no manifest that
@@ -1759,6 +1759,22 @@ crashes on them` (`packages/platform/tests/platform-folders.test.ts`), `a folder
 the page when the worker cannot load, and its entries are asked for again`
   (`apps/web/tests/folder-work.test.ts`), `a folder whose worker fails is read again and packed on
 the page` (`packages/platform/tests/platform-folders.test.ts`).
+- **Saving into a package folder** (the same worker; `writeFolderHandle`): the worker unpacks the
+  bytes to save, compares the folder on disk with what the tab last read or wrote (packages of the
+  same bytes are found equal on the page, without a copy), and makes the format's two checks: what
+  the previous package owns, and why the reader would refuse the folder as the save leaves it. Only
+  then does the page write, file by file, so a worker that fails has written nothing, and each part
+  it fails is done on the page. The bytes are unpacked before the look at the disk, which stays
+  right before the write (shell.md, A file changed on disk). An audio project is unpacked on the
+  page: its sounds are views of the bytes. Longest time the page was held in one Save in Chromium on
+  a busy machine, before and after (2026-12-25, a folder in memory): a design of 400 pictures, 80 MB,
+  0.28 to 0.45 s and 0.10 to 0.18 s; a document of 1,106 entries with 420 pictures, 98 MB, 0.8 to
+  0.9 s and 0.07 to 0.14 s; a 0.7 MB workbook 1.2 to 1.5 s and 0.02 s. Acceptance: `a folder Save is
+unpacked, compared and checked in the worker, and writes what the page writes`, `an unchanged folder
+is not copied to the worker to be compared`, `a folder changed on disk while the worker unpacks a
+Save is not written over`, `a folder the worker finds the reader would refuse is left as it was`, `a
+check in the worker that cannot read a file gives the reason the page gives`
+  (`apps/web/tests/folder-work.test.ts`).
 
 The work is the same code the page ran: the same bytes, the same document, the same
 errors. A worker's error comes back with its name and message, so the user sees the same
