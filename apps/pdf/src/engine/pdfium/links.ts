@@ -173,7 +173,8 @@ function shownPlace(doc: PdfDocument, dest: number): ReturnType<typeof readPlace
   return withAlloc(doc.m, 20, (ptr) => {
     const view = doc.m.FPDFDest_GetView(dest, ptr, ptr + 4);
     const value = (k: number) => readF32(doc.m, ptr + 4 + k * 4);
-    if (view === 3 || view === 7) return { ...place, y: value(0) };
+    // PDFium gives 0 for a height left out (null)
+    if (view === 3 || view === 7) return { ...place, y: value(0) || undefined };
     return view === 5 ? { ...place, x: value(0), y: value(3) } : place;
   });
 }

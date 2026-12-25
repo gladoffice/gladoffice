@@ -89,6 +89,7 @@ it('PDF grid split keeps page links: each opens the cell that shows its place', 
     link('/A << /S /URI /URI (https://example.com/) >>'),
     link('/Dest [4 0 R /FitH 100]'),
     link('/Dest [4 0 R /FitR 200 50 250 100]'),
+    link('/Dest [4 0 R /FitH null]'),
   ];
   const book = buildClassicPdf(
     [
@@ -102,8 +103,8 @@ it('PDF grid split keeps page links: each opens the cell that shows its place', 
   );
   const site = 'https://example.com/';
   for (const [count, targets] of [
-    [2, [2, 2, 3, 2, 0, 5, site, 2, 3]],
-    [4, [4, 4, 7, 6, 2, 9, site, 6, 7]],
+    [2, [2, 2, 3, 2, 0, 5, site, 2, 3, 2]],
+    [4, [4, 4, 7, 6, 2, 9, site, 6, 7, 4]],
   ] as const) {
     const output = await PdfDocument.open(await createGridSplit(book, count));
     for (let cell = 0; cell < count; cell++)
