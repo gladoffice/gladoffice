@@ -116,31 +116,74 @@ describe('a MusicXML measure longer than a bar can be', () => {
     }
   })
 
-  it('musicxml reads or counts every note of one it cannot split', async () => {
+  it('musicxml splits one of several voices or parts at one time in all, every note read', async () => {
     for (let seed = 1; seed <= 30; seed++) {
       const rand = random(seed)
       // mostly plain notes: the two voices of one bar hold 256 events at most
       const long = voice(rand, 420, 66 + Math.floor(rand() * 20), 1, 0.9)
       const other = voice(rand, 420, 66 + Math.floor(rand() * 20), 2, 0.9)
-      const total = long.pitches.length + other.pitches.length
       const steps = long.xml + '<backup><duration>999999</duration></backup>' + other.xml
       const parts =
         seed % 2 ? [attributes(420) + steps] : [long, other].map((v) => attributes(420) + v.xml)
       const { doc, report } = await importMusicXml(
         score(parts, seed % 3 ? undefined : parts.map(() => 'Voice')),
       )
-      const read = doc.tracks.reduce((n, _, i) => n + heads(doc, i).length, 0)
-      expect(leftOut(report), `seed ${seed}`).toBeGreaterThan(0)
-      expect(read + leftOut(report), `seed ${seed}`).toBe(total)
+      const count = doc.sections[0]!.bars.length
+      expect(leftOut(report), `seed ${seed}`).toBe(0)
+      expect(report.map((r) => r.what)).toContain(
+        `measure longer than 16 whole notes split into ${count} bars`,
+      )
+      const sorted = (list: number[]) => [...list].sort((a, b) => a - b)
+      expect(sorted(doc.tracks.flatMap((_, i) => heads(doc, i))), `seed ${seed}`).toEqual(
+        sorted([...long.pitches, ...other.pitches]),
+      )
     }
   })
 
+  it('musicxml cuts a rest that lasts over the cut, and starts each voice at its own time', async () => {
+    const rest = '<note><rest measure="yes"/><duration>80</duration><voice>2</voice></note>'
+    const late =
+      '<forward><duration>70</duration></forward><note><pitch><step>G</step><octave>5</octave></pitch><duration>4</duration><voice>3</voice><type>whole</type></note>'
+    const back = '<backup><duration>80</duration></backup>'
+    const { doc, report } = await importMusicXml(
+      score([attributes(1) + quarters(80) + back + rest + back + late]),
+    )
+    expect(leftOut(report)).toBe(0)
+    const bars = doc.sections[0]!.bars
+    expect(bars.map((bar) => bar.partial)).toEqual([64 * 48, 16 * 48])
+    const second = bars[1]!.notes[doc.tracks[0]!.id]!
+    const voiceOf = second.find((e) => eventPitches(e)[0] === 79)!.voice
+    const line = second.filter((e) => e.voice === voiceOf)
+    const before = line.slice(
+      0,
+      line.findIndex((e) => e.pitch !== null),
+    )
+    expect(before.every((e) => e.pitch === null)).toBe(true)
+    expect(before.length).toBeGreaterThan(0)
+  })
+
+  it('musicxml counts every note of one it cannot split', async () => {
+    // the voices are never both between two notes
+    const half =
+      '<note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><voice>2</voice><type>half</type></note>'
+    const held = quarters(1) + half.replaceAll('>2</voice>', '>1</voice>').repeat(34)
+    const { doc, report } = await importMusicXml(
+      score([attributes(1) + held + '<backup><duration>69</duration></backup>' + half.repeat(35)]),
+    )
+    expect(leftOut(report)).toBeGreaterThan(0)
+    expect(heads(doc, 0).length + leftOut(report)).toBe(70)
+  })
+
   it('musicxml counts what two parts of one name leave out together', async () => {
+    // never both between two notes, so no place to cut
+    const halves = (n: number) =>
+      quarters(n).replaceAll('<duration>1<', '<duration>2<').replaceAll('quarter', 'half')
+    const held = quarters(1) + halves(34)
     const { report } = await importMusicXml(
-      score([attributes(1) + quarters(70), attributes(1) + quarters(70)], ['Voice', 'Voice']),
+      score([attributes(1) + held, attributes(1) + halves(35)], ['Voice', 'Voice']),
     )
     expect(report.map((r) => r.what).filter((what) => /left out/.test(what))).toEqual([
-      '12 notes past the longest bar (16 whole notes) left out',
+      '5 notes past the longest bar (16 whole notes) left out',
     ])
   })
 
