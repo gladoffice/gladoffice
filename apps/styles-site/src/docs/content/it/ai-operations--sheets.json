@@ -48,5 +48,7 @@
   "0daa3c2a41795e1e": "Elimina intere colonne del foglio; la tabella conserva almeno una colonna.",
   "a72e5304fd5ce963": "Riconverte la tabella in un normale intervallo (celle e formati rimangono). L’operazione viene rifiutata se una formula, un nome definito o una tabella pivot fa riferimento alla tabella per nome.",
   "0c814fa3d28dce05": "visualId: ID di una forma restituito da sheet read (features.visuals). text ne sostituisce il testo (una riga per paragrafo), fillColor il riempimento; anchorCell la sposta senza ridimensionarla.",
-  "0bf4850b56ac00bd": "visualId: ID di un’immagine o di una forma restituito da sheet read (features.visuals), oppure ID o parte di un grafico (features.charts)."
+  "0bf4850b56ac00bd": "visualId: ID di un’immagine o di una forma restituito da sheet read (features.visuals), oppure ID o parte di un grafico (features.charts).",
+  "a149a14e2071bf7b": "copia l’origine nella destinazione come fa copyRange (i riferimenti relativi si spostano, le formule altrove che leggono il blocco non seguono), poi cancella le celle di origine mantenendone la formattazione; sourceSheet per un altro foglio; le due aree non possono sovrapporsi",
+  "2c2f61ab4fd6835e": "La prima chiave (byColumn e order) è quella principale. Le chiavi successive in thenBy risolvono le parità. A parità completa resta l’ordine originale. Ogni riga dell’intervallo selezionato si sposta per intero. hasHeader mantiene la prima riga al suo posto. Le formule che fanno riferimento solo alla propria riga (un totale di riga =SUM(B2:D2)) si spostano con la riga; una formula che fa riferimento a un’altra riga del blocco viene rifiutata. I testi seguono l’ordine della lingua dell’area geografica di questo computer, «item 2» prima di «item 10»"
 }

@@ -7,6 +7,7 @@ export default {
   previousMonth: 'Bulan sebelumnya',
   nextMonth: 'Bulan berikutnya',
   noEvents: 'Tidak ada acara',
+  todosLeftOut: 'Daftar tugas dalam file ini, yang tidak ditampilkan atau diekspor: {count}',
   noContacts: 'Tidak ada kontak',
   untitled: '(tanpa judul)',
   allDay: 'Sepanjang hari',

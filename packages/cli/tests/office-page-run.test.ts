@@ -26,7 +26,8 @@ beforeEach(async () => {
     return {
       exportAs: async () => {
         if (++asks <= staleAnswers) throw new AgentSurfaceError('stale', 'still opening')
-        return { id: '', name: 'b.pdf', bytes: new TextEncoder().encode('%PDF-'), mimeType: '' }
+        const bytes = new TextEncoder().encode('%PDF-')
+        return { id: '', name: 'b.pdf', bytes, mimeType: '', pictureTexts: ['สวัสดี'] }
       },
     } as unknown as EditorHandle
   })
@@ -44,6 +45,13 @@ describe('office page', () => {
     staleAnswers = 0
     await run({ name: 'b.xlsx', waitMs: 10_000 })
     expect(context?.front?.front).toBe(false)
+  })
+
+  it('the texts a document has in its page pictures only come back with the PDF', async () => {
+    staleAnswers = 0
+    expect(await run({ name: 'b.docx', waitMs: 10_000 })).toMatchObject({
+      pictureTexts: ['สวัสดี'],
+    })
   })
 
   it('an editor still opening is asked again within 100 ms', async () => {

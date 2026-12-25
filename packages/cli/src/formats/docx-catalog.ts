@@ -92,7 +92,7 @@ const CONTENT_NOTES: Record<ContentTool, string> = {
   insert_section_break:
     'the blocks after afterBlockIndex become a new section (a copy of the current setup, then change it with setPageSetup section: N); type nextPage (default) / continuous / evenPage / oddPage',
   add_comment:
-    'new thread on a block, or on an exact text span inside it (occurrence picks one of several matches); the document text is untouched; author defaults to "AI Assistant"',
+    'new thread on a block, or on an exact text span inside it (occurrence picks one of several matches); the document text is untouched; author defaults to --author, else "AI Assistant"',
   reply_comment: 'ids from `gladoffice docs read --comments`; replies attach to the thread root',
   resolve_comment:
     'ids from `gladoffice docs read --comments`; reopen: true opens a resolved thread again',
@@ -201,7 +201,7 @@ const BLOCK_ID = (index: string) =>
 function withReplyAuthor(schema: JsonSchema): JsonSchema {
   schema.properties = {
     ...schema.properties,
-    author: { type: 'string', description: 'reply author, default "AI Assistant"' },
+    author: { type: 'string', description: 'reply author, default --author, else "AI Assistant"' },
   }
   return schema
 }

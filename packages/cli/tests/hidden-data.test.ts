@@ -226,6 +226,7 @@ it('clean inspects and writes one workbook snapshot', async () => {
   const out = join(tempDir(), 'clean.xlsx')
   const earlier = await run(['clean', path, '--remove', 'hidden-sheets', '--json'])
   expect(earlier.code).toBe(0)
+  expect(earlier.json().summary).toContain('#REF!')
   const before = readFileSync(path)
   const last = readCentralDirectory(before)
     .filter((entry) => !entry.directory)

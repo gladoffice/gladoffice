@@ -332,7 +332,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
     const counts = told && shown && turn !== undefined && !stands
     if (counts) reader.next = { ...now, turn }
     if (!told) return words + outcome
-    return `${words}${outcome} ${counts ? 'Fit your edit to the document as it is now, then send it again' : `Read the document again, then ${stands ? 'do only what is missing' : 'edit'}`}.${run.selection === null ? '' : ' The selection of the request may have moved too: find it by its content.'}`
+    return `${words}${outcome} ${counts ? 'Fit your edit to the document as it is now (read first every place named above without all its words), then send it again' : `Read the document again, then ${stands ? 'do only what is missing' : 'edit'}`}.${run.selection === null ? '' : ' The selection of the request may have moved too: find it by its content.'}`
   }
 
   return {

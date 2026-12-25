@@ -78,8 +78,11 @@ export {
 } from './file-export'
 export type { PdfExportKind, DocsExportFormat } from './file-export'
 
-/** Receives the rendered PDF instead of the shell's export (Export Pages as Images). */
-export type PdfTake = (pdf: Uint8Array) => void
+/**
+ * Receives the rendered PDF instead of the shell's export (Export Pages as Images), with the
+ * texts that are in its page pictures only.
+ */
+export type PdfTake = (pdf: Uint8Array, pictureTexts: string[]) => void
 /**
  * Receives an export instead of the shell's export (the workspace control's export,
  * docs/spec/agent-rpc.md): true once it took the file.

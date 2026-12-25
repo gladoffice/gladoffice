@@ -314,8 +314,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     '클리핑 패스, 마스크, 필터 및 기타 유지된 SVG 마크업은 PDF에서 제외됩니다.',
-  'export.pdf.textFont':
-    '{fonts} 글꼴의 텍스트는 Helvetica로 그려지며, Helvetica에 없는 문자는 제외됩니다.',
+  'export.pdf.textFont': '{fonts} 글꼴의 텍스트는 Helvetica로 그려집니다.',
+  'export.pdf.leftOut': 'Helvetica에 없는 문자는 제외됩니다: {characters}',
   'export.pdf.pictures': 'PNG와 JPEG 이외의 이미지는 PDF에서 제외됩니다.',
   'export.pdf.stopOpacity': '그라디언트 정지점의 투명도는 PDF에서 불투명하게 그려집니다.',
   'export.png.outputSize': '{width}×{height} px',

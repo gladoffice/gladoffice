@@ -48,5 +48,7 @@
   "0daa3c2a41795e1e": "Verwijdert hele werkbladkolommen; de tabel houdt minstens één kolom.",
   "a72e5304fd5ce963": "Zet de tabel terug om in een gewoon bereik (cellen en opmaak blijven behouden). Niet toegestaan zolang een formule, gedefinieerde naam of draaitabel met de naam naar deze tabel verwijst.",
   "0c814fa3d28dce05": "visualId: ID van een vorm uit sheet read (features.visuals). text vervangt de tekst (één regel per alinea), fillColor de vulling; anchorCell verplaatst de vorm met behoud van de grootte.",
-  "0bf4850b56ac00bd": "visualId: ID van een afbeelding of vorm uit sheet read (features.visuals), of een grafiek-ID of grafiekonderdeel (features.charts)."
+  "0bf4850b56ac00bd": "visualId: ID van een afbeelding of vorm uit sheet read (features.visuals), of een grafiek-ID of grafiekonderdeel (features.charts).",
+  "a149a14e2071bf7b": "kopieert de bron naar het doel zoals copyRange (relatieve verwijzingen verschuiven, formules elders die het blok lezen, volgen niet) en wist daarna de broncellen met behoud van opmaak; sourceSheet voor een ander blad; de twee mogen elkaar niet overlappen",
+  "2c2f61ab4fd6835e": "De eerste sleutel (byColumn en order) is de hoofdsleutel. Latere sleutels in thenBy bepalen de volgorde bij gelijke waarden. Rijen met gelijke waarden voor alle sorteersleutels behouden hun oorspronkelijke volgorde. Elke rij in het geselecteerde bereik wordt in zijn geheel verplaatst. hasHeader houdt de eerste rij op zijn plaats. Formules die alleen naar hun eigen rij verwijzen (een rijtotaal =SUM(B2:D2)), bewegen met die rij mee; een formule die naar een andere rij in het blok verwijst wordt geweigerd. Teksten volgen de taal van de regio van deze computer, ‘item 2’ vóór ‘item 10’"
 }

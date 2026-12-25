@@ -314,11 +314,11 @@ const ACCIDENTAL_NAMES: Record<number, string> = {
 }
 const C_MAJOR = keyInfo('C major')
 /**
- * A sounding note as the key spells it, unless its ornament shows an accidental that stands
- * on a letter the key's spelling does not neighbour: then on the letter next to that one, so
- * the accidental reads back as written (interchange.md, MusicXML export).
+ * A sounding note as written or as the key spells it, unless its ornament shows an accidental
+ * that stands on a letter that spelling does not neighbour: then on the letter next to that
+ * one, so the accidental reads back as written (interchange.md, MusicXML export).
  */
-function noteSpelling(pitch: number, orn: NoteEvent['orn'], key: KeyInfo): Spelled {
+function noteSpelling({ orn, spelled }: NoteEvent, pitch: number, key: KeyInfo): Spelled {
   for (const [aux, acc, direction] of [
     [orn?.upper, orn?.accUpper, 1],
     [orn?.lower, orn?.accLower, -1],
@@ -332,7 +332,7 @@ function noteSpelling(pitch: number, orn: NoteEvent['orn'], key: KeyInfo): Spell
     const alt = pitch - midiOf({ letter, octave, alt: 0 })
     if (Math.abs(alt) <= 2) return { letter, octave, alt }
   }
-  return spell(pitch, key)
+  return spell(pitch, key, spelled)
 }
 /**
  * An ornament with its auxiliaries as accidental-marks against the letter above or below
@@ -583,7 +583,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             for (const k of e.slur?.end ?? []) notations.push(`<slur type="stop" number="${k}"/>`)
             for (const k of e.slur?.start ?? [])
               notations.push(`<slur type="start" number="${k}"/>`)
-            const main = e.pitch === null ? undefined : noteSpelling(e.pitch, e.orn, spelling)
+            const main = e.pitch === null ? undefined : noteSpelling(e, e.pitch, spelling)
             const ornaments = main ? ornamentsXml(e, main, report) : ''
             const tremolo = e.trem
               ? `<tremolo type="${e.trem.pair ? 'start' : e.trem.unmeasured ? 'unmeasured' : 'single'}">${e.trem.marks}</tremolo>`
@@ -604,7 +604,10 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
                 content += `<grace slash="${e.grace === 'acciaccatura' ? 'yes' : 'no'}"/>`
               content += keptOn(pi, ['cue'])
               if (pi) content += '<chord/>'
-              content += pitch === null ? '<rest/>' : pitchXml(pi ? spell(pitch, spelling) : main!)
+              content +=
+                pitch === null
+                  ? '<rest/>'
+                  : pitchXml(pi ? spell(pitch, spelling, e.spelled) : main!)
               if (!e.grace) content += tag('duration', units(duration))
               const stops = pitch !== null && stopping.includes(pitch)
               const starts = pitch !== null && starting.includes(pitch)

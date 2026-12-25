@@ -4,6 +4,7 @@
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { Page } from '@/engine/text/model/Page';
 import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
+import { cloneParagraphLineSlot as cloneSlot } from '@/engine/text/model/TextRun';
 import {
   cssFontSpecFor,
   emitTextLine,
@@ -43,7 +44,7 @@ export function setObjText(
  */
 export interface EditJournal {
   removed: Array<{ ptr: number; index: number }>;
-  moved: Array<{ ptr: number; dx: number }>;
+  moved: Array<{ ptr: number; dx: number; dy: number }>;
   /** False when something happened that the journal cannot reverse (objects in a form XObject). */
   complete: boolean;
 }
@@ -73,7 +74,7 @@ function pageObjectIndex(
 }
 
 /** Remove an original page object, remembering where it was (it stays alive for undo). */
-function removeOriginal(
+export function removeOriginal(
   m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   pagePtr: number,
   ptr: number,
@@ -90,15 +91,16 @@ function removeOriginal(
   }
 }
 
-/** Translate an original object horizontally, recording it for undo. */
-function moveOriginal(
+/** Translate an original object, recording it for undo. */
+export function moveOriginal(
   m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   ptr: number,
   dx: number,
+  dy = 0,
 ): void {
   try {
-    transformObject(m, ptr, 1, 0, 0, 1, dx, 0);
-    journal?.moved.push({ ptr, dx });
+    transformObject(m, ptr, 1, 0, 0, 1, dx, dy);
+    journal?.moved.push({ ptr, dx, dy });
   } catch {
     /* best-effort */
   }
@@ -111,24 +113,29 @@ export function undoJournal(
   entries: EditJournal,
   inserted: number[],
 ): void {
-  for (const ptr of inserted) {
+  // the edit may have moved or taken out again what it added, which is gone from here on
+  const added = new Set(inserted);
+  const takenOut = new Set(entries.removed.map(({ ptr }) => ptr));
+  for (const ptr of added) {
     if (!ptr) continue;
     try {
-      if (m.FPDFPage_RemoveObject(pagePtr, ptr)) m.FPDFPageObj_Destroy(ptr);
+      if (takenOut.has(ptr) || m.FPDFPage_RemoveObject(pagePtr, ptr)) m.FPDFPageObj_Destroy(ptr);
     } catch {
       /* best-effort */
     }
   }
   for (let i = entries.moved.length - 1; i >= 0; i--) {
-    const { ptr, dx } = entries.moved[i]!;
+    const { ptr, dx, dy } = entries.moved[i]!;
+    if (added.has(ptr)) continue;
     try {
-      transformObject(m, ptr, 1, 0, 0, 1, -dx, 0);
+      transformObject(m, ptr, 1, 0, 0, 1, -dx, -dy);
     } catch {
       /* best-effort */
     }
   }
   for (let i = entries.removed.length - 1; i >= 0; i--) {
     const { ptr, index } = entries.removed[i]!;
+    if (added.has(ptr)) continue;
     try {
       m.FPDFPage_InsertObjectAtIndex(
         pagePtr,
@@ -171,7 +178,7 @@ export function objBoundsLR(
 // slot's mergedFrom* arrays. `emitted` is emitTextLine's own record of what
 // each ptr holds - it emits per word OR per character, so deriving it from the
 // text mislabels every ptr past the word count.
-function buildSlotMerged(
+export function buildSlotMerged(
   m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   ptrs: number[],
   text: string,
@@ -688,7 +695,11 @@ export function planPartialEdit(
 
 let _wsMeasureCanvas: HTMLCanvasElement | null = null;
 /** Canvas-measured advance width for whitespace chars. */
-function measureWhitespaceAdvancePt(text: string, fontFamily: string, fontSizePt: number): number {
+export function measureWhitespaceAdvancePt(
+  text: string,
+  fontFamily: string,
+  fontSizePt: number,
+): number {
   if (typeof document === 'undefined') return text.length * fontSizePt * 0.27;
   if (!_wsMeasureCanvas) _wsMeasureCanvas = document.createElement('canvas');
   const ctx = _wsMeasureCanvas.getContext('2d');
@@ -904,10 +915,10 @@ export function applyPartialEditPlan(
       origins[i + 1]! > origins[i]!
     )
       return origins[i + 1]! - origins[i]!;
-    return (
-      textAdvance(text, objFontPtr(m, plan.prevMergedFromPtrs[i] ?? 0)) ??
-      b.right - b.x + trailingWs(text) * spaceAdv
-    );
+    const ink = b.right - Math.min(b.x, origins[i]!) + trailingWs(text) * spaceAdv;
+    const advance = textAdvance(text, objFontPtr(m, plan.prevMergedFromPtrs[i] ?? 0)) ?? ink;
+    // a justified object, or one in another size than the run's first, is not as wide as its glyphs
+    return Math.abs(advance - ink) > run.fontSize / 4 ? ink : advance;
   }
   /** Pen advance of `text` in `font` from on-page glyph advances (null if a glyph is unknown). */
   function textAdvance(text: string, font: number): number | null {
@@ -1342,7 +1353,10 @@ export function planModifiesWhitespace(plan: PartialEditPlan): boolean {
 }
 
 /** Text origin x (matrix translation) of a page-level object, or null. */
-function objOriginX(m: import('@embedpdf/pdfium').WrappedPdfiumModule, ptr: number): number | null {
+export function objOriginX(
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
+  ptr: number,
+): number | null {
   if (!ptr) return null;
   const buf = m.pdfium.wasmExports.malloc(6 * 4);
   try {
@@ -1355,7 +1369,7 @@ function objOriginX(m: import('@embedpdf/pdfium').WrappedPdfiumModule, ptr: numb
 }
 
 /** Read a text object's own font handle (0 when unavailable). */
-function objFontPtr(m: import('@embedpdf/pdfium').WrappedPdfiumModule, ptr: number): number {
+export function objFontPtr(m: import('@embedpdf/pdfium').WrappedPdfiumModule, ptr: number): number {
   const fontMod = m as unknown as FontReadingModule;
   if (!ptr || !fontMod.FPDFTextObj_GetFont) return 0;
   try {
@@ -1425,7 +1439,10 @@ export function bestFontPtrForText(
 
 // Locate the single contiguous edit between `prev` and `next` via a
 // prefix/suffix scan.
-function diffSpan(prev: string, next: string): { start: number; prevEnd: number; nextEnd: number } {
+export function diffSpan(
+  prev: string,
+  next: string,
+): { start: number; prevEnd: number; nextEnd: number } {
   const minLen = Math.min(prev.length, next.length);
   let start = 0;
   while (start < minLen && prev[start] === next[start]) start++;
@@ -1447,6 +1464,21 @@ function slotsTileText(slots: ParagraphLineSlot[], text: string): boolean {
     if (i > 0 && s.startChar !== slots[i - 1].endChar + 1) return false;
   }
   return slots[slots.length - 1].endChar === text.length;
+}
+
+/** The edit of one line of a paragraph; null has just this line emitted again. */
+export function planLine(
+  run: TextRun,
+  slot: ParagraphLineSlot,
+  prevLine: string,
+  nextLine: string,
+): PartialEditPlan | null {
+  // e.g. an empty line the user just typed the first character into
+  if (slot.mergedFromPtrs.length === 0) return null;
+  const slotView = makeSlotView(run, slot, prevLine);
+  const plan = planPartialEdit(slotView, prevLine, nextLine, { rebuildInterior: true });
+  // An in-place "modify" op re-SetTexts a sub-run's surviving chars.
+  return plan && !planModifiesWhitespace(plan) ? plan : null;
 }
 
 export function planParagraphEdit(
@@ -1500,33 +1532,12 @@ export function planParagraphEdit(
   const hit = slots[hitSlot];
   nextLines[hitSlot] = nextText.slice(hit.startChar, hit.endChar + delta);
 
-  const perSlot: Array<{
-    slotIdx: number;
-    plan: PartialEditPlan | null;
-    nextLine: string;
-  }> = [];
-
   const prevLine = prevLines[hitSlot];
   const nextLine = nextLines[hitSlot];
   if (prevLine === nextLine) return null;
-  // A slot with no sub-run objects can't be partially edited (e.g. an empty
-  // line the user just typed the first character into).
-  if (hit.mergedFromPtrs.length === 0) {
-    perSlot.push({ slotIdx: hitSlot, plan: null, nextLine });
-  } else {
-    // Build a synthetic mini-TextRun view of the slot so the existing
-    // planPartialEdit / applyPartialEditPlan code can operate on it.
-    const slotView = makeSlotView(run, hit, prevLine);
-    let plan = planPartialEdit(slotView, prevLine, nextLine, { rebuildInterior: true });
-    // An in-place "modify" op re-SetTexts a sub-run's surviving chars.
-    if (plan && planModifiesWhitespace(plan)) plan = null;
-    // Per-line LCS couldn't model the change - re-emit just this line
-    // rather than failing the whole paragraph to the overlay re-emit.
-    perSlot.push({ slotIdx: hitSlot, plan: plan ?? null, nextLine });
-  }
 
   return {
-    perSlot,
+    perSlot: [{ slotIdx: hitSlot, plan: planLine(run, hit, prevLine, nextLine), nextLine }],
     nextLines,
     prevSlots: slots.map((s) => cloneSlot(s)),
   };
@@ -1579,7 +1590,7 @@ export function applyParagraphEditPlan(
 
     if (planEntry.plan === null) {
       // Fresh-emit line: this line couldn't be partially edited.
-      const leftX = slot.mergedFromBounds[0]?.x ?? slot.matrixE;
+      const leftX = slot.matrixE;
       // Read the font handle BEFORE the objects are removed.
       const reuseFontPtr =
         bestFontPtrForText(m, slot.mergedFromPtrs, slot.mergedFromTexts, lineText) ||
@@ -1717,21 +1728,4 @@ function makeSlotView(run: TextRun, slot: ParagraphLineSlot, text: string): Text
     mergedFromBounds: slot.mergedFromBounds,
     mergedFromCharStarts: slot.mergedFromCharStarts,
   } as TextRun;
-}
-
-export function cloneSlot(s: ParagraphLineSlot): ParagraphLineSlot {
-  return {
-    startChar: s.startChar,
-    endChar: s.endChar,
-    baselineY: s.baselineY,
-    matrixE: s.matrixE,
-    containerPtr: s.containerPtr,
-    fontId: s.fontId,
-    fontSize: s.fontSize,
-    fontSubset: s.fontSubset,
-    mergedFromPtrs: [...s.mergedFromPtrs],
-    mergedFromTexts: [...s.mergedFromTexts],
-    mergedFromBounds: s.mergedFromBounds.map((b) => ({ ...b })),
-    mergedFromCharStarts: [...s.mergedFromCharStarts],
-  };
 }

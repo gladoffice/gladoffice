@@ -327,6 +327,7 @@
         {#if renamingId === el.id}
           <input
             type="text"
+            aria-label={labelOf(el)}
             bind:value={draft}
             {@attach (node) => node.focus()}
             onfocus={(e) => e.currentTarget.select()}

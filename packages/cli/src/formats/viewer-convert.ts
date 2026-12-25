@@ -111,15 +111,15 @@ async function produce(
       import('@gladoffice/viewer-calendar/locales/en'),
     ])
     const text = await fileText(bytes)
-    const rows =
-      from === 'ics'
-        ? table.eventRows(
-            (await import('@gladoffice/viewer-calendar/ics')).parseIcs(text).events,
-            en,
-            'en',
-          )
-        : table.contactRows((await import('@gladoffice/viewer-calendar/vcard')).parseVcf(text), en)
-    const detail = { rows: rows.length - 1 }
+    const calendar =
+      from === 'ics' && (await import('@gladoffice/viewer-calendar/ics')).parseIcs(text)
+    const rows = calendar
+      ? table.eventRows(calendar.events, en, 'en')
+      : table.contactRows((await import('@gladoffice/viewer-calendar/vcard')).parseVcf(text), en)
+    const detail = {
+      rows: rows.length - 1,
+      ...(calendar && calendar.todos ? { todos_left_out: calendar.todos } : {}),
+    }
     if (to === 'csv') return { bytes: table.writeCsv(rows), detail }
     const { writeXlsx } = await import('@gladoffice/viewer-calendar/xlsx')
     return { bytes: writeXlsx(rows, from === 'ics' ? en.events : en.contacts), detail }
@@ -236,7 +236,7 @@ async function toEpub(
   const language = (text: string) => documentLanguage(text, 'en').lang
   if (from === 'docx') {
     const { openDocument, closeDocument, documentHtml, notesInHtml } = await import('./docx')
-    const doc = await openDocument(readInput(input))
+    const doc = await openDocument(readInput(input), 'read')
     let html: string
     try {
       const exported = documentHtml(doc, ctx.warn, { images: true })

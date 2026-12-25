@@ -424,5 +424,21 @@
   "c3469e6c45142491": "bingkai .glad: jalankan kode yang Anda percayai dalam lingkungan terisolasi; jika tidak, gunakan gambar diamnya",
   "69226b7234a79b3c": "video→gif: s",
   "00caa6b76b6a8cfe": "video: 30; gif/apng/webp: 15; video→gif: 1-24 bingkai per detik",
-  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)",
+  "a57cc9f54ec05014": "strict (bawaan): satu op yang ditolak membuat tidak ada yang ditulis; best-effort: menulis op yang valid (image, audio: yang sebelum op pertama yang ditolak) dan menjawab partial",
+  "665bce9cf831b1fc": "kata sandi file terenkripsi (dipertahankan saat disimpan)",
+  "d5d4a482686361ff": "kata sandi untuk PDF, .docx, .xlsx, atau .pptx terenkripsi",
+  "3886db866862b208": "xlsx→csv, csv→xlsx: XX, mis. DE, US",
+  "5970d1e188f6819e": "Buat buku kerja baru dari parameter data: larik 2 dimensi berisi nilai sel, { \"sheets\": [{ \"name\", \"rows\" }] } untuk beberapa lembar, atau berkas .csv/.json. Untaian yang diawali \"=\" adalah rumus; tanggal adalah sel { \"date\": \"2026-01-15\" }. Berikan tepat satu dari data atau from. Untuk pemformatan, bagan, dan penambahan lembar, gunakan sheet_apply.",
+  "4477aec88e353ae4": "detail.fingerprint dari read; file yang berubah sejak itu ditolak (stale)",
+  "a4a07ed7f9d5f2f7": "penulis perubahan terlacak (track), serta komentar dan balasan yang op-nya tidak menyebut penulis",
+  "a6ec6cbc66f283b5": "catat penyuntingan isi sebagai perubahan terlacak (penulis: author, bawaan \"AI Assistant\"); penyuntingan yang tidak dapat dicatat (header, catatan, penataan halaman) disebutkan dalam jawabannya",
+  "713a75925646bad3": "tampilkan daftar bidang (SEQ, REF, DATE, PAGE, TOC …) di isi dokumen beserta indeks bloknya (lastBlockIndex: tempat bidang yang mencakup beberapa blok berakhir) dan bidang di header serta footer beserta bagiannya, tanpa yang ada di catatan kaki: kode bidang, hasil tersimpan, dan apakah Word menghitungnya ulang saat dibuka",
+  "3a2b87a06fdb76ab": "kata sandi file terenkripsi",
+  "4ca5740f5870a4c4": "kata sandi templat terenkripsi (dipertahankan pada file hasil gabungan)",
+  "3f8ebf835309b440": "Cari di pustaka model 3D CC0: ID, nama, kategori, ukuran dalam meter, jumlah segitiga. Gunakan ID sebagai {\"op\":\"addModel3d\",\"page\":0,\"src\":\"model:<id>\"} di design_apply. Memberi tahu bila pustaka belum terpasang.",
+  "db281c10543b76c6": "kata sandi untuk .docx, .xlsx, atau .pptx terenkripsi",
+  "44b53741b774fd71": "kata sandi .xlsx terenkripsi (dipertahankan saat disimpan)",
+  "f16fa34aca367638": "hanya kolom-kolom ini dalam rentang, mis. A,C,E:G",
+  "544dd0cc8e42641d": "kata sandi .pptx terenkripsi (dipertahankan saat disimpan)"
 }

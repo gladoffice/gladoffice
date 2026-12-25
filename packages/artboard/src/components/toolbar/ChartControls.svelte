@@ -18,7 +18,7 @@
     setChartPalette,
     switchRowColumn,
   } from '../../chart/data'
-  import { chartHolds } from './chart-room'
+  import { chartHolds, chartTextFits } from './chart-room'
   import { CHART_TYPE_UI } from '../../chart/types-ui'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
@@ -174,6 +174,10 @@
           value={chart.title ?? ''}
           onchange={(e) => {
             const v = e.currentTarget.value.trim()
+            if (!chartTextFits([v])) {
+              e.currentTarget.value = chart.title ?? ''
+              return
+            }
             change((c) => {
               if (v) c.title = v
               else delete c.title
@@ -192,7 +196,8 @@
               value={chart.axisTitles?.[axis] ?? ''}
               onchange={(e) => {
                 const v = e.currentTarget.value
-                change((c) => setAxisTitle(c, axis, v))
+                if (chartTextFits([v.trim()])) change((c) => setAxisTitle(c, axis, v))
+                else e.currentTarget.value = chart.axisTitles?.[axis] ?? ''
               }}
             />
           </label>

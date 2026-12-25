@@ -20,7 +20,6 @@ export {
   serialize,
   autosave,
   exportFromEditor,
-  currentTabFormat,
   requestSave,
   saveEnded,
   saveTab,
@@ -31,6 +30,7 @@ export {
   took,
   localVersionsSettled,
 } from './workspace/save'
+export { currentTabFormat } from './workspace/tab-format'
 export {
   closeTab,
   reopenIn,

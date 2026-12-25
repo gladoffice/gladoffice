@@ -32,7 +32,8 @@ Many subpath exports (see `package.json`); the ones that matter:
   closes it" listener), `./show-modal` (`showModalWhen`, a `<dialog>` open while wanted),
   `./menu-position`, `./keep-focus` (the focus over a ribbon's refit and a row's Move buttons),
   `./while-mounted` (a dialog's close after its save), `./screentip`, `./safe-external-url`, `./wheel-zoom`, `./font-list`,
-  `./shape-library`, `./color-palette`.
+  `./shape-library`, `./color-palette`, `./frame-host` (`hostOf`, the app's window above an
+  editor's frame, and where the frame lies in it).
 - `./css-baseline`: where CSS sets a line's baseline (`baselineInLine`: half the leading plus
   the ascent; `fontExtents`, a canvas font's ascent and descent), so a text drawn on a canvas or
   in SVG and the HTML box that edits it line up (the image editor's Text tool, SVG's editing

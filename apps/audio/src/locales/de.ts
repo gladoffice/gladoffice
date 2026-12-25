@@ -128,6 +128,8 @@ export default {
   mix: 'Mischanteil',
   delay: 'Verzögerung',
   decay: 'Abklingen',
+  labelsGone:
+    '{count, plural, one {# Marke wurde} other {# Marken wurden}} zusammen mit dem Ton entfernt: {names}. Mit „Rückgängig“ werden sie wiederhergestellt.',
   tailNote:
     'Der Effekt endet mit der Auswahl. Wählen Sie nach dem Ton auch etwas Stille aus, damit der Effekt hörbar ausklingen kann.',
   highPass: 'Hochpassfilter',
@@ -153,7 +155,7 @@ export default {
   labelsExported:
     '{count, plural, one {# markierter Bereich exportiert.} other {# markierte Bereiche exportiert.}}',
   labelsNotKept:
-    'Marken bleiben nur in WAV-Dateien erhalten. Diese Datei wurde ohne Marken gespeichert.',
+    'Die Marken im jetzigen Stand sind nicht in dieser Datei. Um sie zu behalten, speichern Sie sie als WAV, FLAC oder .gladaudio-Projekt.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, one {# Klang im Projekt wird von keinem Clip verwendet und beim nächsten Speichern weggelassen.} other {# Klänge im Projekt werden von keinem Clip verwendet und beim nächsten Speichern weggelassen.}}',

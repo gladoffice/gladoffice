@@ -321,6 +321,8 @@ export default {
   convertReasonTooLong: 'ההמרה ארכה זמן רב מדי',
   convertReasonNoVideo: 'הדפדפן הזה אינו יכול לייצא וידאו',
   storageUnavailable: 'אחסון הדפדפן אינו זמין: {error}',
+  errorDiskFull:
+    'הדיסק מלא. יש לפנות מקום ולנסות שוב, או לשמור מסמך פתוח במקום אחר באמצעות ״שמירה בשם״.',
   languageSaveFailed: 'הדפדפן הזה אינו מאפשר לשמור את בחירת השפה.',
   recoveryAvailable: 'קיים עותק שחזור מקומי של “{name}”.',
   recoveryAvailableMany: 'עבודה שלא נשמרה מהפעלה קודמת: {n} מסמכים.',
@@ -328,11 +330,14 @@ export default {
   discardRecovery: 'מחיקה',
   restored:
     'קבצים ששוחזרו מהשחזור המקומי: {n}. כדאי לשמור עותק כדי לשמור על העבודה מחוץ לדפדפן הזה.',
+  openedWithoutChanges: 'הפתיחה בוצעה ללא השינויים האחרונים, כי לא נמצא עותק שחזור: {names}.',
   safariKeepsCopies:
     'Safari שומר עותקים שלא נשמרו למשך 7 ימים; יש להתקין את האפליקציה כדי לשמור אותם לאורך זמן.',
   restoreTabsFailed: 'לא ניתן לשחזר את הכרטיסיות הפתוחות: {error}',
   tabsNotReopened:
     'לא נפתחו מחדש: {names}. אפשר לפתוח מתוך ״קבצים אחרונים״; ייתכן שהדפדפן יבקש הרשאה.',
+  openedStoredCopy:
+    'לא ניתן לקרוא: {names}. במקום זאת נפתח העותק ש־GladOffice שמר; ייתכן שהקובץ חדש יותר.',
   updateReady: 'גרסה חדשה של GladOffice זמינה. יש לטעון מחדש כדי להשתמש בה.',
   newVersionReload: 'גרסה חדשה של GladOffice זמינה. יש לטעון מחדש כדי להמשיך.',
   reload: 'טעינה מחדש',

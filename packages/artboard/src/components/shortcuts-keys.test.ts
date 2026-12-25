@@ -284,6 +284,25 @@ describe('PowerPoint habits (docs/spec/editors/design-editing.md, PowerPoint and
     expect(size()).toBe(41)
   })
 
+  it('Ctrl+B, Ctrl+I and Ctrl+U style the selected text boxes, and one undo takes a key back', () => {
+    open([createText({ id: 't', fontWeight: 400 }), createText({ id: 'u' }), box('a')])
+    editor.select(['a', 't', 'u'])
+    press('b', { ctrlKey: true })
+    expect(els().slice(0, 2)).toMatchObject([{ fontWeight: 700 }, { fontWeight: 700 }])
+    editor.undo()
+    expect(els()[0]).toMatchObject({ fontWeight: 400 })
+    press('i', { ctrlKey: true })
+    press('u', { metaKey: true })
+    expect(els()[0]).toMatchObject({ italic: true, underline: true })
+    press('i', { ctrlKey: true })
+    expect(els()[0]).toMatchObject({ italic: false, underline: true })
+    // a shape alone: the browser keeps the key
+    editor.select(['a'])
+    const key = new KeyboardEvent('keydown', { key: 'b', ctrlKey: true, cancelable: true })
+    window.dispatchEvent(key)
+    expect(key.defaultPrevented).toBe(false)
+  })
+
   it('letter keys insert only from the canvas, never from the outline view or the notes', () => {
     open([createText({ id: 'keep', text: 'Keep me' })], 'deck')
     const root = document.body.firstElementChild!

@@ -39,25 +39,30 @@ export const regionFormats = (): RegionFormats => current
 
 /**
  * The Region a CSV file's fields are read by: its own, or with the decimal chosen by hand and
- * the other mark as its group (spreadsheet.md, CSV decimal separator); none for en-US's own.
+ * the other mark as its group (spreadsheet.md, CSV decimal separator); none for the en-US
+ * nobody asked for.
  */
 export function regionCsvFormats(decimal?: string): RegionFormats | undefined {
   if (decimal === undefined || decimal === current.decimal)
-    return current.locale === 'en-US' ? undefined : current
+    return current === EN_US ? undefined : current
   return { ...current, decimal, group: decimal === ',' ? '.' : ',' }
 }
 
-/** The decimal and group separator the engine reads a CSV file's fields by; none in en-US. */
+/** The decimal and group separator the engine reads a CSV file's fields by, if by a region's. */
 export const regionCsvMarks = (decimal?: string): string | undefined => {
   const formats = regionCsvFormats(decimal)
   return formats && formats.decimal + formats.group
 }
 
-/** Formats and Sort's order for a two-letter region (its main language's), en-US for none. */
-export function useRegionFormats(region: string | undefined): void {
+/**
+ * Formats and Sort's order for a two-letter region (its main language's), en-US for none.
+ * `asked`: the caller named the region for this one file, so US reads a CSV by its own dates
+ * and numbers too; as the app's Region it leaves them text.
+ */
+export function useRegionFormats(region: string | undefined, asked = false): void {
   setSortLocale('en')
   if (!region || region === 'US') {
-    current = EN_US
+    current = region && asked ? { ...EN_US } : EN_US
     return
   }
   let locale: string

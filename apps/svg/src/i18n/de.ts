@@ -320,8 +320,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Beschneidungspfade, Masken, Filter und anderes beibehaltenes SVG-Markup werden nicht ins PDF übernommen.',
-  'export.pdf.textFont':
-    'Text in {fonts} wird in Helvetica gezeichnet; Zeichen, die dort fehlen, werden weggelassen.',
+  'export.pdf.textFont': 'Text in {fonts} wird in Helvetica gezeichnet.',
+  'export.pdf.leftOut': 'Zeichen, die in Helvetica fehlen, werden weggelassen: {characters}',
   'export.pdf.pictures':
     'Bilder in anderen Formaten als PNG und JPEG werden nicht ins PDF übernommen.',
   'export.pdf.stopOpacity':

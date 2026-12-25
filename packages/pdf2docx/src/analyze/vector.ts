@@ -12,6 +12,7 @@ import type { Rect } from '../geometry'
 import { approxEq, bboxOfPoints, median, rectArea, rectUnion } from '../geometry'
 import type { PdfChar, RawPath, RawSubpath } from '../ir'
 import { rectOfSubpath } from './shapes'
+import { isFilledHairline } from '../glad/fills'
 import { ART_VETO_CUT_LINES, cutTextLineCount } from '../glad/watermark'
 
 /** subpath bboxes within this distance (pt) cluster into one region */
@@ -151,13 +152,16 @@ export function detectVectorRegions(
 ): Rect[] {
   const artBoxes: Rect[] = []
   const allBoxes: Rect[] = []
+  const drawn: Rect[] = []
   for (const path of paths) {
     if (!path.filled && !path.stroked) continue
     for (const sub of path.subpaths) {
       const box = bboxOfSubpath(sub)
       if (!box) continue
       allBoxes.push(box)
-      if (isArtSubpath(path, sub)) artBoxes.push(box)
+      if (!isArtSubpath(path, sub)) continue
+      artBoxes.push(box)
+      if (!path.filled || !isFilledHairline(sub)) drawn.push(box)
     }
   }
   if (artBoxes.length < ART_MIN_SUBPATHS) return []
@@ -200,6 +204,8 @@ export function detectVectorRegions(
   for (const cluster of clusterRects(artBoxes, ART_CLUSTER_TOL_PT)) {
     if (cluster.length < ART_MIN_SUBPATHS) continue
     const base = cluster.reduce(rectUnion)
+    // only the borders of a table; a tick or an arrow in it is kept by the picture alone
+    if (!drawn.some((box) => centerInside(box, base))) continue
     let region = base
 
     // pull in the illustration's axis-aligned furniture (chart axes, frames):

@@ -553,6 +553,10 @@ describe('gladoffice pdf read and apply', () => {
     expect(kind.json().detail.failures[0].usage).toContain(
       'pdf_fields_set {page, fieldIndex, name, value}',
     )
+    // the usage shows what an object field holds
+    const blank = { op: 'pdf_pages_insert_blank', beforePage: 1, count: 1, paper: 'A4' }
+    const paper = await cli(['pdf', 'apply', pdf, '--ops', ops(dir, [blank], 'paper.json')])
+    expect(paper.json().detail.failures[0].usage).toContain('"paper":{"width":')
     // a page past the end
     const past = await cli([
       'pdf',

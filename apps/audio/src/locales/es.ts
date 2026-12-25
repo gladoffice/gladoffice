@@ -128,6 +128,8 @@ export default {
   mix: 'Mezcla',
   delay: 'Retardo',
   decay: 'Decaimiento',
+  labelsGone:
+    '{count, plural, one {Se eliminó # etiqueta} many {Se eliminaron # etiquetas} other {Se eliminaron # etiquetas}} junto con el sonido: {names}. Al deshacer se recuperan.',
   tailNote:
     'El efecto termina al final de la selección. Incluye un tramo de silencio después del sonido para oír la cola del efecto.',
   highPass: 'Filtro de paso alto',
@@ -153,7 +155,7 @@ export default {
   labelsExported:
     '{count, plural, one {Se exportó # intervalo etiquetado} many {Se exportaron # intervalos etiquetados} other {Se exportaron # intervalos etiquetados}}.',
   labelsNotKept:
-    'Las etiquetas solo se conservan en archivos WAV; este archivo se guardó sin ellas.',
+    'Las etiquetas tal como están ahora no están en este archivo. Para conservarlas, guárdalo como WAV, FLAC o proyecto .gladaudio.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, one {El proyecto contiene # sonido que ningún clip utiliza. Se omitirá la próxima vez que guardes.} many {El proyecto contiene # sonidos que ningún clip utiliza. Se omitirán la próxima vez que guardes.} other {El proyecto contiene # sonidos que ningún clip utiliza. Se omitirán la próxima vez que guardes.}}',

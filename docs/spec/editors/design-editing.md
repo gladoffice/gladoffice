@@ -148,7 +148,10 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   PowerPoint shows them (`masterGraphicsFor`): copies of those a slide on that layout
   shows (what the import gave it), else of the master's shapes (unless the layout
   hides them, `hidesMaster`) and the layout's own, never their date and slide-number
-  boxes (a slide shows those only in boxes of its own).
+  boxes (a slide shows those only in boxes of its own). A built-in layout names no text
+  colour: its boxes are dark, and white on a ground where dark text cannot be read (3:1), as in
+  a deck from a dark template. Acceptance: `a new slide on a dark ground has light text where
+its layout names no colour` (`packages/artboard/src/store/slides.test.ts`).
 - **From this template** (owner decision, 2026-12-05): the New slide menu (the chevron
   beside New slide, `data-add-slide-layout`) starts with a group "From this template"
   (`components/pickers/TemplatePages.svelte`, `data-template-pages`, each page

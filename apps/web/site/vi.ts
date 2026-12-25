@@ -190,6 +190,8 @@ export default {
     'Sau khi bạn đã cho phép một công cụ như vậy, công cụ đó đọc mà không hỏi lại bạn. Trong đó có hai danh sách. Các thẻ đang mở trong GladOffice: tên và loại của từng thẻ, có thay đổi chưa lưu hay không, các định dạng có thể lưu, và nội dung đang phát. Tệp gần đây: tên, loại, kích thước và ngày thay đổi gần nhất của từng tệp, bạn có gắn dấu sao hay không, và tệp có đang mở hay không. Các danh sách không chứa bất kỳ nội dung nào bên trong tệp.',
   extensionOpenCheck:
     'Một chương trình trên máy tính của bạn nêu tệp bằng đường dẫn đầy đủ có thể biết, mà không cần hỏi bạn, tệp đó có đang mở trong GladOffice và có thay đổi chưa lưu hay không. Nhờ vậy chương trình không ghi đè lên công việc của bạn.',
+  extensionLimitedUse:
+    'Việc GladOffice Bridge sử dụng thông tin tuân thủ Chính sách về dữ liệu người dùng của Chrome Web Store, bao gồm cả các yêu cầu về việc sử dụng hạn chế (Limited Use).',
   desktopHeading: 'Ứng dụng máy tính, di động và dòng lệnh',
   desktopText:
     'Ứng dụng máy tính, ứng dụng di động và công cụ dòng lệnh không thu thập dữ liệu. Trong các ứng dụng, AI hoạt động như mô tả ở trên, nhưng yêu cầu được gửi từ ứng dụng thay vì trình duyệt; các khóa bạn chọn ghi nhớ được giữ trong kho lưu trữ bảo mật của hệ thống. Khoảng một lần mỗi ngày, ứng dụng máy tính kiểm tra bản mới trên GitHub, nơi các bản phát hành được đăng, và không gửi thông tin nhận dạng nào ngoài số phiên bản. Trong Cập nhật và lưu trữ, bạn có thể chọn nhận thông báo trước hoặc không kiểm tra bản cập nhật. Bản thân công cụ dòng lệnh không gửi yêu cầu mạng.',

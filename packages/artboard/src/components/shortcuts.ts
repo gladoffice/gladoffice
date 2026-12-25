@@ -9,6 +9,7 @@ import { editor } from '../store/editorStore.svelte'
 import { cellId } from '../utils/table'
 import { escapeTarget, firstChild } from '../utils/deep-select'
 import { createLine, createShape, createText } from '../utils/factory'
+import type { TextToggle } from './canvas/bridge'
 import type { EditorConfig } from './config'
 import {
   copyStyleAction,
@@ -25,7 +26,7 @@ import {
   textSize,
   typeInShape,
 } from './actions'
-import { stepFont } from './toolbar/textStyle'
+import { stepFont, toggleText } from './toolbar/textStyle'
 import { resolveKind } from '../export/html/kind'
 import { ui } from './uiState.svelte'
 import { preview } from './responsive/preview.svelte'
@@ -33,6 +34,7 @@ import { addAutoLayoutToSelection, moveInLayout, selectedInAutoLayout } from './
 import { t } from '../i18n'
 import { annotate } from '../annotate/state.svelte'
 
+const STYLE_KEYS: Partial<Record<string, TextToggle>> = { b: 'bold', i: 'italic', u: 'underline' }
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 
 /**
@@ -74,8 +76,11 @@ export function bindShortcuts(
       if (annotate.active) annotate.close()
       else if (ui.painter) ui.painter = null
       else if (ui.drawShape || ui.pen) ui.putToolsDown()
-      else if (editor.editingTextId) editor.stopTextEdit()
-      else if (editor.croppingId) editor.stopCrop()
+      else if (editor.editingTextId) {
+        editor.stopTextEdit()
+        // the text box goes away: the canvas, whose element stays selected, takes the keys
+        root.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })
+      } else if (editor.croppingId) editor.stopCrop()
       else if (editor.pointsId) editor.stopEditPoints()
       // up one level: a text being edited stays selected, a selection selects its group
       else editor.select(escapeTarget(editor.page, editor.selection))
@@ -156,6 +161,21 @@ export function bindShortcuts(
       if (texts.length) {
         e.preventDefault()
         stepFont(texts, grow ? 1 : -1)
+        return
+      }
+    }
+
+    // ── Bold, italic, underline of the selected text boxes, as their toolbar buttons
+    const style = STYLE_KEYS[key]
+    if (mod && !e.altKey && !e.shiftKey && style) {
+      const texts = editor.selectedElements.filter((el) => el.type === 'text')
+      if (texts.length) {
+        e.preventDefault()
+        toggleText(
+          texts.map((el) => el.id),
+          texts[0]!,
+          style,
+        )
         return
       }
     }
