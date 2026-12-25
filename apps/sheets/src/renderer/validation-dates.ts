@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createElement, useState, type ComponentType } from 'react'
 import {
+  DataValidationRenderMode,
   DataValidationType,
   ICommandService,
   type IDataValidationRule,
@@ -126,7 +127,11 @@ export function installValidationDates(
   let limits: Promise<void> | undefined
   let numbers: Promise<void> | undefined
   // Univer makes its validators with the first workbook, after the editor's own set-up
-  return injector.get(ICommandService).beforeCommandExecuted(({ id }) => {
+  return injector.get(ICommandService).beforeCommandExecuted(({ id, params }) => {
+    // as a file's rule has it: Univer's own default is a chip, whose click opens the list and
+    // gives the typing to its search field. On this very object, which the panel goes on with.
+    if (id === AddSheetDataValidationCommand.id)
+      (params as { rule: IDataValidationRule }).rule.renderMode ??= DataValidationRenderMode.TEXT
     if (!says) says = sayDecimals(injector)
     if (!stores && STORING.has(id)) stores = storeSerials(injector, date1904)
     if (!PANELS.test(id)) return

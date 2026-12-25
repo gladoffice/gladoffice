@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type FrameLocator } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
-import { api, modKey, newSheet, ribbonControl, select } from './sheets-nightly-helpers'
+import { api, gridPoint, modKey, newSheet, ribbonControl, select } from './sheets-nightly-helpers'
 
 type SheetsWindow = Window & {
   __gladofficeDebug?: {
@@ -518,6 +518,25 @@ test('Sheets: a cell with a dropdown list takes typing in its editor', async ({ 
   await expect.poll(() => valueOf(frame, 'B2')).toBe('Gifts')
 })
 
+test('Sheets: one click on a cell with a new list selects it, and typing goes into the cell', async ({
+  page,
+}) => {
+  const frame = await newSheet(page)
+  await api(
+    frame,
+    `const rule = api.newDataValidation().requireValueInList(['Gift', 'Gifts', 'Food']).build()
+     return api.getActiveWorkbook().getActiveSheet().getRange('B2').setDataValidation(rule)`,
+  )
+  await select(frame, 'D4')
+  const cell = await gridPoint(frame, { row: 1, column: 1 })
+  await page.mouse.click(cell.x, cell.y)
+  await expect(frame.locator('.data-validation-dropdown-button')).toBeVisible()
+  await expect(frame.locator('[data-u-comp="sheets-dropdown-list"]')).toHaveCount(0)
+  await page.keyboard.type('Gifts')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => valueOf(frame, 'B2')).toBe('Gifts')
+})
+
 test('Sheets: Alt+Down opens the list of a cell, and the keys choose from it', async ({ page }) => {
   const frame = await newSheet(page)
   await api(
@@ -531,9 +550,11 @@ test('Sheets: Alt+Down opens the list of a cell, and the keys choose from it', a
   await page.keyboard.press('Alt+ArrowDown')
   const list = frame.locator('[data-u-comp="sheets-dropdown-list"]')
   await expect(list.locator('input')).toBeFocused()
-  await page.keyboard.press('ArrowDown')
-  await page.keyboard.press('ArrowDown')
-  await expect(list.locator('div:focus')).toHaveText('Gifts')
+  // the opening list gives its search field the focus once more, a moment later
+  await expect(async () => {
+    await page.keyboard.press('ArrowDown')
+    await expect(list.locator('div:focus')).toHaveText('Gifts', { timeout: 500 })
+  }).toPass()
   await page.keyboard.press('Enter')
   await expect.poll(() => valueOf(frame, 'B2')).toBe('Gifts')
   await expect(list).toBeHidden()

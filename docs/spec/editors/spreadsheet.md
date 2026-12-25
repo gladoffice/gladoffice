@@ -2956,6 +2956,13 @@ grid`, `Alt+Down in the grid opens the list of a list cell`, `the keys choose fr
 arrows, Enter and a letter back to the search`; E2E (`e2e/web/sheets-focus.spec.ts`):
   `Sheets: a cell with a dropdown list takes typing in its editor`,
   `Sheets: Alt+Down opens the list of a cell, and the keys choose from it`.
+- **A new rule's list looks as one from a file**, the cell's own look with the arrow beside it, unless
+  another look is chosen in the panel: one click selects the cell and typing goes into it, as in
+  Excel. Univer's own default is a chip, whose click opened the list and gave the typing to its search
+  field. The assistant's rules are the same (`validation-dates.ts`). Acceptance: `a list rule made in
+the panel looks as the same rule from a file, unless a look is chosen`; E2E
+  (`e2e/web/sheets-focus.spec.ts`): `Sheets: one click on a cell with a new list selects it, and typing
+goes into the cell`.
 - **A drag at the grid's edge** scrolls on from 15 px before it (`edge-scroll.ts`); Univer's 60 px at
   the right took in the whole last column. Acceptance: `a range drawn in the last column in view does
 not scroll the grid; at the edge it does`.
