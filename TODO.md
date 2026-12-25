@@ -258,7 +258,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Android app: a file is truncated before it is written, so a crash loses it (mobile documents.rs, write_descriptor)
   - Shell
     - [x] Windows-1250, 1251 and 1253 are not offered as encodings, and long CJK UTF-16 without a byte-order mark reads as binary — done, 10fd4ab0d7
-    - [ ] Browser storage: parts whose file or version a dev.4 tab removed stay in `settings` until that id is stored or removed again; sweep them once, idle, in one transaction
     - [ ] Browser storage: measure the longest hold of a save at 350 MB in Chromium on a quiet machine (aim under 100 ms)
     - [ ] A second window does not open while a very large recovery copy is written, as the shell waits for the AI settings migration before mounting (apps/web/src/main.ts)
     - [ ] A window of dev.4 still open drops the value 'opened' from a recovery copy, so restoring such a copy of a newer file there saves without asking
