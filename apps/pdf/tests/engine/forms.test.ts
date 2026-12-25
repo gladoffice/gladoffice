@@ -509,6 +509,12 @@ describe('forms engine', () => {
       `${num} 0 obj\n<<${dict} /Length ${body.length}>>\nstream\r\n${body}\r\nendstream\nendobj\n`;
     const packed = `%FDF-1.5\n${stream(2, `/Type /ObjStm /N 2 /First ${head.length} /Filter /FlateDecode`, data)}${stream(4, '/Type /XRef /W [1 1 1] /Size 5 /Root 1 0 R', '\0\0\0')}startxref\n0\n%%EOF`;
     expect(parseFdfValues(packed)).toEqual(values);
+    // another stream before the packed one, and a value that says trailer
+    const picture = stream(6, '/Type /XObject /Filter /DCTDecode', 'jpeg');
+    const said = '7 0 obj\n<< /T (c) /V (boat trailer) >>\nendobj\n';
+    expect(parseFdfValues(packed.replace('2 0 obj', () => `${said}${picture}2 0 obj`))).toEqual(
+      values,
+    );
   });
 
   it('XFDF is read as XML, however another program writes it', () => {
