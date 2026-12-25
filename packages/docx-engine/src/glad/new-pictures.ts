@@ -3,12 +3,13 @@
 // a placeholder token, whose bytes the save lands as a media part (SaveOptions.newPictures).
 import {
   applyImageWrap,
+  generateTableModelXml,
   inlinePictureDrawingXml,
   NEW_PICTURE_SVG_SUFFIX,
   NEW_PICTURE_TOKEN_PREFIX,
 } from '../generate'
 import { retargetImageBlip, type SaveBlock, type SaveOptions } from '../patch'
-import type { HeaderFooter, NewImage, Run } from '../types'
+import type { HeaderFooter, NewImage, Run, TableModel } from '../types'
 import { onPicture } from './picture-runs'
 
 type SaveBlockXml = Extract<SaveBlock, { kind: 'xml' }>
@@ -18,7 +19,7 @@ type Pictures = Record<string, Bytes>
 
 const STAND_IN = '<glad:picture '
 /** what stands for the drawing of the `n`th new picture of a table, until `retarget` draws it */
-export const newPictureStandIn = (n: number) => `${STAND_IN}n="${n}"/>`
+const newPictureStandIn = (n: number) => `${STAND_IN}n="${n}"/>`
 
 /** a save block as an editor hands it over: upstream's, and blocks with new pictures in them */
 export type EditorSaveBlock =
@@ -30,6 +31,43 @@ export type EditorSaveBlock =
        * exact XML, points at its new media part; for a stand-in one is made */
       retarget?: { xml: string; image: NewImage }[]
     })
+
+/** gives each picture new to a table a stand-in for its drawing, which the save puts in its place */
+export function standInPictures(table: TableModel, next = { n: 0 }): void {
+  for (const cell of table.rows.flat()) {
+    for (const { image } of (cell.richParas ?? cell.typedOver ?? []).flatMap(({ runs }) => runs))
+      if (image?.newImage && !image.xml) image.xml = newPictureStandIn(next.n++)
+    for (const nested of cell.nestedTables ?? []) standInPictures(nested, next)
+  }
+}
+
+/** a table's new and replaced run pictures: their drawings as written, and the new bytes */
+function retargetedPictures(table: TableModel): { xml: string; image: NewImage }[] {
+  return table.rows.flatMap((row) =>
+    row.flatMap((cell) => [
+      ...(cell.richParas ?? cell.typedOver ?? []).flatMap((paragraph) =>
+        paragraph.runs.flatMap((run) =>
+          run.image?.xml && run.image.newImage
+            ? [{ xml: run.image.xml, image: run.image.newImage }]
+            : [],
+        ),
+      ),
+      ...(cell.nestedTables ?? []).flatMap(retargetedPictures),
+    ]),
+  )
+}
+
+/** a table save block's `retarget`, when the table has new or replaced run pictures */
+export function retargetOf(table: TableModel) {
+  const retarget = retargetedPictures(table)
+  return retarget.length ? { retarget } : {}
+}
+
+/** a new table as a save block, its new pictures with it */
+export function tableBlock(table: TableModel): EditorSaveBlock {
+  standInPictures(table)
+  return { kind: 'xml', xml: generateTableModelXml(table), ...retargetOf(table) }
+}
 
 /** above the numbers the engine and the editors give tokens of their own */
 const FIRST_TOKEN = 3_000_000

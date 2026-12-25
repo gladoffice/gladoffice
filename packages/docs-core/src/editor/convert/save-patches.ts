@@ -2,7 +2,6 @@
 // Modified by GladOffice.
 import {
   nestedTableXmls,
-  newPictureStandIn,
   ommlFragmentsOf,
   parseLazyMediaUrl,
   patchTableCellTexts,
@@ -33,37 +32,6 @@ import type { PmNode } from '../convert'
 import { cellAsRejected, mergeRuns } from './generated-blocks'
 import { isTypedIn, withoutPictures } from './pm-table-model'
 import { normalizedFormat, normalizedRuns } from './signatures'
-
-/** gives each picture new to a table a stand-in for its drawing, which the save puts in its place */
-export function placeNewPictures(table: TableModel, next = { n: 0 }): void {
-  for (const cell of table.rows.flat()) {
-    for (const { image } of (cell.richParas ?? cell.typedOver ?? []).flatMap(({ runs }) => runs))
-      if (image?.newImage && !image.xml) image.xml = newPictureStandIn(next.n++)
-    for (const nested of cell.nestedTables ?? []) placeNewPictures(nested, next)
-  }
-}
-
-/** a table's new and replaced run pictures: their drawings as written, and the new bytes */
-function retargetedPictures(table: TableModel): { xml: string; image: NewImage }[] {
-  return table.rows.flatMap((row) =>
-    row.flatMap((cell) => [
-      ...(cell.richParas ?? cell.typedOver ?? []).flatMap((paragraph) =>
-        paragraph.runs.flatMap((run) =>
-          run.image?.xml && run.image.newImage
-            ? [{ xml: run.image.xml, image: run.image.newImage }]
-            : [],
-        ),
-      ),
-      ...(cell.nestedTables ?? []).flatMap(retargetedPictures),
-    ]),
-  )
-}
-
-/** a table save block's `retarget`, when the table has new or replaced run pictures */
-export function retargetOf(table: TableModel) {
-  const retarget = retargetedPictures(table)
-  return retarget.length ? { retarget } : {}
-}
 
 type Attrs = NonNullable<PmNode['attrs']>
 
