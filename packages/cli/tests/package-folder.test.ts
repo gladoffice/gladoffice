@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The folder form of a package (docs/spec/gladdoc.md, Conventions shared with .glad).
+import { createHash } from 'node:crypto'
 import {
   chmodSync,
   existsSync,
@@ -670,7 +671,7 @@ describe('package folders', () => {
     },
   )
 
-  it('a save run again after one that stopped is refused over what it wrote, and leaves no marker', async () => {
+  it('a save run again after one that stopped without a note is refused over what it wrote', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')
     const next = new Map([
       ['mimetype', bytes('m')],
@@ -682,6 +683,29 @@ describe('package folders', () => {
     await expect(writePackageFolder(dir, next, undefined, noPackage)).rejects.toThrow(
       /save under another name/,
     )
+    expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype'])
+  })
+
+  it('a save run again after one that stopped goes through by its note, never over a changed file', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const next = new Map([
+      ['mimetype', bytes('m')],
+      ['b.txt', bytes('b')],
+    ])
+    const sha = (text: string) => createHash('sha256').update(text).digest('hex')
+    mkdirSync(dir)
+    for (const [name, content] of next) writeFileSync(join(dir, name), content)
+    const note = `${sha('m')} mimetype\n${sha('b')} b.txt\n`
+    writeFileSync(join(dir, '.gladoffice-save'), note)
+    writeFileSync(join(dir, 'b.txt'), 'mine')
+    await expect(writePackageFolder(dir, next, undefined, noPackage)).rejects.toThrow(
+      /b\.txt.*save under another name/,
+    )
+    expect(readFileSync(join(dir, 'b.txt'), 'utf-8')).toBe('mine')
+    writeFileSync(join(dir, 'b.txt'), 'b')
+    next.set('b.txt', bytes('b2'))
+    await writePackageFolder(dir, next, undefined, noPackage)
+    expect(readFileSync(join(dir, 'b.txt'), 'utf-8')).toBe('b2')
     expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype'])
   })
 

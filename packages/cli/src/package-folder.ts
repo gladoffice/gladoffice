@@ -34,7 +34,14 @@ import {
   type ListedName,
   type PackageFormat,
 } from '@gladoffice/platform/package-entries'
-import { isLeftover, writeAll, writeOrder } from '@gladoffice/platform/folder-writes'
+import {
+  isLeftover,
+  listedDespite,
+  SAVE_NOTE,
+  stoppedSave,
+  writeAll,
+  writeOrder,
+} from '@gladoffice/platform/folder-writes'
 import type { FolderFiles, FolderWrite } from '@gladoffice/platform/folder-writes'
 import {
   assertSameKind,
@@ -633,9 +640,13 @@ export async function writePackageFolder(
     if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
     return data
   }
+  assertNoLink(root, SAVE_NOTE)
+  const { left, note } = await stoppedSave(listing.files, async (name) =>
+    name === SAVE_NOTE ? readEntry(root, at(name), limits.maxPartBytes).data : read(name),
+  )
   let listed: ReadonlySet<string> | null = null
   try {
-    if (format) listed = await format.listedEntries(formatListing(listing, read))
+    if (format) listed = await listedDespite(left, format, formatListing(listing, read))
   } catch (error) {
     // over its limits by the listed sizes: it owns nothing (below)
     if (!(error instanceof PackageOverLimits)) throw error
@@ -655,7 +666,7 @@ export async function writePackageFolder(
       listed = null
     }
   }
-  const owns = (name: string) => !!listed?.has(name)
+  const owns = (name: string) => left.has(name) || !!listed?.has(name)
   // the folder as listed, by folded name
   const named = new Map<string, string[]>()
   for (const path of listing.kinds.keys())
@@ -756,6 +767,7 @@ export async function writePackageFolder(
     writes,
     [...folders].filter((f) => !listing.kinds.has(f)).sort((x, y) => x.length - y.length),
     removals,
+    note,
   )
   // then each folder a removal touched, once, deepest first, only when left empty
   pruneEmpty(new Set(removals.map((name) => dirname(at(name)))), root)
