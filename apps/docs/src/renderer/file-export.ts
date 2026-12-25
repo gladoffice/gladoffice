@@ -80,22 +80,23 @@ async function exportPreviewPdf(
       take(bytes, pictureTexts)
       return true
     }
-    const ok = await ctx.host.exportFile({ name, bytes, mimeType: 'application/pdf' })
+    if (!(await ctx.host.exportFile({ name, bytes, mimeType: 'application/pdf' }))) {
+      if (owned()) ctx.setStatus(t('appExportPdfCanceled'))
+      return false
+    }
     // the file is written: a notice that fails to load changes nothing
     const unfound = await import('@gladoffice/pdf-text/picture-notice')
       .then((m) => m.pictureNotice(getLang(), pictureTexts))
       .catch(() => '')
     if (!owned()) return false
     ctx.setStatus(
-      ok
-        ? (groups > 1
-            ? t('appExportedPdfMixed', { path: name, n: groups })
-            : t('appExportedPdf', { path: name })) +
-            notice +
-            (unfound && ` ${unfound}`)
-        : t('appExportPdfCanceled'),
+      (groups > 1
+        ? t('appExportedPdfMixed', { path: name, n: groups })
+        : t('appExportedPdf', { path: name })) +
+        notice +
+        (unfound && ` ${unfound}`),
     )
-    return ok
+    return true
   } catch (error) {
     if (!owned()) return false
     const cancelled =

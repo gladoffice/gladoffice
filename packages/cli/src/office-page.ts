@@ -26,11 +26,11 @@ interface OfficePdfArgs {
 }
 
 /** the editor's answer: the PDF's size (kept for the chunks) and what it said on the way */
-interface OfficePdfMade {
+export interface OfficePdfMade {
   bytes: number
   notes: string[]
   /** the texts that are in the page pictures only (conversions.md, Export front door) */
-  pictureTexts?: string[]
+  pictureTexts: string[]
   /** with `sheets`: the size of each sheet's PDF, which follow each other in the bytes */
   parts?: number[]
   /** with `sheets`: the sheets those PDFs show, in order */

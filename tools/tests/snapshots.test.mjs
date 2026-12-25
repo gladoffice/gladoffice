@@ -445,6 +445,21 @@ describe('editing', () => {
     present(root, { ...TEMPLATES, [FERN]: 'mine', [CATALOG]: 'rebuilt' })
   })
 
+  test('a second edit from the pack cannot overwrite the first import', async () => {
+    const { lock, options } = await published('music', MUSIC)
+    const { root: clone, commit } = repository({ [FERN]: 'fern' })
+    const save = (root) => saveSnapshot(root, lock, 'music', { clone })
+    const [first, second] = [temp(), temp()]
+    for (const root of [first, second])
+      await editSnapshot(root, lock, 'music', { ...options, clone })
+    const air = `${M}pieces/air.gladmusic`
+    put(first, { [air]: 'revised' })
+    save(first)
+    commit()
+    assert.throws(() => save(second), /assets:save music --replace/)
+    assert.equal(read(clone, air), 'revised')
+  })
+
   test('a group the clone does not hold yet is edited from its pack and enters with the first save', async () => {
     const { lock, options, out, cacheDir } = await published('music', MUSIC)
     const root = temp()

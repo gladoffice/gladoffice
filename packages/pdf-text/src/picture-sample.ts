@@ -9,7 +9,10 @@ const quote = (text: string) => {
 
 const hasLetter = (text: string) => /\p{L}/u.test(text)
 
-const plain = (text: string) => text.replace(/\s+/g, ' ').toLowerCase()
+// Mark whole words on both sides of the search, leaving scripts without spaces alone.
+const word =
+  /(?:(?![\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}])[\p{L}\p{M}\p{N}_])+/gu
+const plain = (text: string) => text.replace(/\s+/g, ' ').toLowerCase().replace(word, '\0$&\0')
 
 /** The `texts` that a search of `text`, the text a PDF has as text, does not find. */
 export function absentFrom(texts: readonly string[], text: string): string[] {

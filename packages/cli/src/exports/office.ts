@@ -24,6 +24,7 @@ import { loadFontkit } from '@gladoffice/pdf-text/faces'
 import { absentFrom } from '@gladoffice/pdf-text/picture-sample'
 import { loadPdfium, pdfText } from '../formats/pdf'
 import { runPageExport } from '../formats/headless-export'
+import type { OfficePdfMade } from '../office-page'
 import { bundledFontsDir, hostedFontsDir, officePageFiles } from '../resources'
 import { CliError, EXIT, type Warning, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import { pictureTextNote } from '../text-in-picture'
@@ -64,7 +65,7 @@ export interface OfficePdf {
   /** the alerts the editor showed while opening or exporting */
   notes: string[]
   /** the texts that are in the page pictures only */
-  pictureTexts?: string[]
+  pictureTexts: string[]
   /** a workbook's: the sheets printed, in order */
   sheets?: string[]
 }
@@ -95,13 +96,7 @@ export async function officePdf(
       ? await (await import('../formats/xlsx-formulas')).withEngineValues(path, readInput(path))
       : readInput(path)
   const sheets = kind === 'sheets' ? await printedSheets(path, opts.sheet) : undefined
-  const { made, bytes } = await pagePdf<{
-    bytes: number
-    notes: string[]
-    pictureTexts?: string[]
-    parts?: number[]
-    printed?: string[]
-  }>(
+  const { made, bytes } = await pagePdf<OfficePdfMade>(
     executable,
     kind,
     input,
@@ -110,18 +105,12 @@ export async function officePdf(
     ctx,
     { ...(opts.onProgress ? { onProgress: opts.onProgress } : {}), stallMs: OPEN_WAIT_MS },
   )
-  const { notes, pictureTexts = [] } = made
+  const { notes, pictureTexts } = made
   if (!made.parts) return { bytes, notes, pictureTexts }
   let at = 0
   const parts = made.parts.map((length) => bytes.subarray(at, (at += length)))
   const { joinPdfs } = await import('@gladoffice/pdf-text')
-  const joined = await joinPdfs(parts)
-  const result = { bytes: joined, notes, pictureTexts, sheets: made.printed ?? [] }
-  if (!pictureTexts.length || parts.length === 1) return result
-  // each sheet's own PDF does not know the words of the others
-  const read = await pdfText(joined, { maxChars: Infinity, select: (count) => [1, count] })
-  const all = read.pages_read.map((page) => page.text).join('\n')
-  return { ...result, pictureTexts: absentFrom(pictureTexts, all) }
+  return { bytes: await joinPdfs(parts), notes, pictureTexts, sheets: made.printed }
 }
 
 /**
@@ -272,7 +261,12 @@ export async function produce(call: ExportCall): Promise<Produced> {
   })
   for (const warning of noteWarnings(made.notes)) call.ctx.warn(warning)
   if (call.to === 'zip') return pageImages(call.input, made.bytes)
-  const inPicture = pictureTextNote(made.pictureTexts ?? [])
+  let { pictureTexts } = made
+  if (pictureTexts.length && made.sheets && made.sheets.length > 1) {
+    const read = await pdfText(made.bytes, { maxChars: Infinity, select: (count) => [1, count] })
+    pictureTexts = absentFrom(pictureTexts, read.pages_read.map((page) => page.text).join('\n'))
+  }
+  const inPicture = pictureTextNote(pictureTexts)
   if (inPicture) call.ctx.warn({ code: 'text_in_picture', message: inPicture })
   return {
     bytes: made.bytes,

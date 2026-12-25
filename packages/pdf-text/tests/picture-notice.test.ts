@@ -12,6 +12,10 @@ vi.mock('@gladoffice/ui/open-errors', () => ({
 }))
 afterEach(() => vi.useRealTimers())
 
+it('a label inside another word is still missing', () => {
+  expect(absentFrom(['IT', 'art', 'HR'], 'With charts (hr)')).toEqual(['IT', 'art'])
+})
+
 it('the notice comes in English when the words of the language do not come', async () => {
   vi.useFakeTimers()
   const told = pictureNotice('fr', ['North'])

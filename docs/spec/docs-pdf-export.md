@@ -347,7 +347,8 @@ or saves, `.gladdoc` included: `Report.gladdoc` exports `Report.pdf`). Closing t
 it, or closing the preview, while pages
 render cancels the export before any destination is requested; a result that arrives
 after that is ignored and publishes no status. A cancelled destination reports "PDF
-export canceled" without a fallback. Exports never create save receipts, rename the
+export canceled" at once, without loading the export notice or trying another destination.
+Exports never create save receipts, rename the
 source, touch recents or recovery, or change dirty state or undo history. A second
 export while one runs, or while a Print job holds the preview's sheets, reports that
 an export is in progress.
