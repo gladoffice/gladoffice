@@ -206,8 +206,10 @@ number is named anywhere:
   the place. An editor whose content is a value says `COMPARED` instead, and the words are the
   difference between the content its AI saw and the content now (`content()`, `changes()`). A
   refusal and a read begin with the places since the caller's look. Above 5,000 characters the
-  places come without their words. A change that was taken back again is told as that, and the
-  gate opens.
+  places come without their words. Sheets names a changed range with the text of its first cell
+  only, and PDF a note by its page, so a refusal asks the model to read first every place named
+  without all its words (`a refusal asks to read first what it names without its words`). A change
+  that was taken back again is told as that, and the gate opens.
 - **A change that cannot be named** (`changed(null)`, words over 12,000 characters, more than 1,000
   changes) keeps the gate shut until the caller looks at the whole document (`inspect`), and the
   answer says so. `inspect` opens it, and says that a change could not be named and that the model
