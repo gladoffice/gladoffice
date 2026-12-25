@@ -2712,7 +2712,9 @@ deleted with their rows are whole again after Undo`; in
   protection, sparklines, charts, slicer and timeline panels and row and column groups put
   themselves back, in the same step. Undo of a row height, a column width or a hidden or shown
   row or column writes no size back: it takes what the edit gave the file out of the save, so
-  a size the file did not have, or did not fix, stays so. Acceptance: `undo-steps.test.ts`,
+  a size the file did not have, or did not fix, stays so. On the grid, Undo of Unhide hides
+  only the lines that were hidden, and Undo of Hide shows only those that were shown
+  (`patches/@univerjs%2Fsheets@0.25.1.patch`). Acceptance: `undo-steps.test.ts`,
   which compares the saved file for each edit after Undo, Redo and Undo, and
   `pivot-dialog-panels.test.ts`; in a browser, `sheets-clipboard.nightly.spec.ts`.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever

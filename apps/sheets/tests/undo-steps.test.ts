@@ -64,10 +64,14 @@ const themed = () =>
         '</Types>',
         '<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/></Types>',
       ),
-    // as Excel writes them: a width and a height it calculated, a height somebody set, a hidden row
+    // as Excel writes them: a width and a height it calculated, a height somebody set, a hidden
+    // row and a hidden column
     [SHEET]: (xml) =>
       xml
-        .replace('<sheetData>', '<cols><col min="2" max="2" width="12.7109375"/></cols><sheetData>')
+        .replace(
+          '<sheetData>',
+          '<cols><col min="2" max="2" width="12.7109375"/><col min="4" max="4" width="9" hidden="1" customWidth="1"/></cols><sheetData>',
+        )
         .replace('<row r="2">', '<row r="2" ht="21.6">')
         .replace('<row r="4">', '<row r="4" ht="40.5" customHeight="1">')
         .replace('<row r="8">', '<row r="8" hidden="1">'),
@@ -147,8 +151,15 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
     'Row Height 0, which hides': () => f.run('row-height:0'),
     'AutoFit Row Height': () =>
       f.command('sheet.command.set-row-is-auto-height', { ranges: [rows(1, 4)] }),
+    // row 8 and column D are hidden already, the lines beside them are not
     'Unhide Rows': () =>
       f.runOps([{ op: 'set_rows_hidden', sheetId: 'data', row: 7, count: 3, hidden: false }]),
+    'Unhide Columns': () =>
+      f.runOps([{ op: 'set_cols_hidden', sheetId: 'data', column: 'C', count: 3, hidden: false }]),
+    'Hide Rows': () =>
+      f.runOps([{ op: 'set_rows_hidden', sheetId: 'data', row: 8, count: 2, hidden: true }]),
+    'Hide Columns': () =>
+      f.runOps([{ op: 'set_cols_hidden', sheetId: 'data', column: 'D', count: 2, hidden: true }]),
     'a run that sizes lines before and after it inserts and hides some': () =>
       f.runOps([
         { op: 'set_row_height', sheetId: 'data', row: 2, count: 1, heightPoints: 30 },
@@ -189,6 +200,8 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
   const shown = () => ({
     heights: Array.from({ length: 12 }, (_, row) => f.worksheet.getSheet().getRowHeight(row)),
     widths: Array.from({ length: 5 }, (_, at) => f.worksheet.getSheet().getColumnWidth(at)),
+    hiddenRows: f.worksheet.getSheet().getHiddenRows(0, 11),
+    hiddenColumns: f.worksheet.getSheet().getHiddenCols(0, 11),
     theme: [f.state.file.themeColors, f.state.file.themeFonts],
     allowed: f.state.sheetProtectedRanges.get('data'),
   })
