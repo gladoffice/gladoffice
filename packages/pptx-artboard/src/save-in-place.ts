@@ -2,6 +2,8 @@
 // Saving onto the original: a changed element keeps its own XML, and only what changed is written
 // into it (docs/spec/pptx-mapping.md, A changed shape keeps its own XML).
 import {
+  cellBoxes,
+  cellText,
   connectorBox,
   linkHref,
   marksAsRuns,
@@ -9,6 +11,7 @@ import {
   type ElementLink,
   type GroupElement,
   type ShapeElement,
+  type TableElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
 import {
@@ -30,13 +33,14 @@ import {
   type OpenedPptx,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
-import { carry, carryAttrs, insertedFirst, parseIn } from './carry'
+import { carry, carryAttrs, insertedFirst, parseIn, put } from './carry'
 import { carryText, type LinkXml } from './carry-text'
 import type { LoadImage } from './export-paint'
 import { connectorFrame, line, presetFor, shape } from './export-shapes'
 import { engineRunLink, text } from './export-text'
 import { readsBack } from './read-back'
 import { fitsText, same, unlabelled } from './save-compare'
+import { tableXml } from './table'
 
 /** The slide an element is on, and what writing on it takes. */
 export interface OnSlide {
@@ -150,6 +154,43 @@ function sameWay(own: El, el: CanvasElement, was: CanvasElement): boolean {
 
 const table = (root: El) => walk(root).find((el) => el.name === 'a:tbl')!
 
+/** A table's new cells' looks, texts, column widths and row heights; false when it has other
+ * rows, columns or merged cells. */
+function keepTable(on: OnSlide, frame: El, el: TableElement, was: TableElement): boolean {
+  const spans = (t: TableElement) => [
+    t.columns.length,
+    t.rows.map((r) => r.cells.map((c) => [c.colSpan, c.rowSpan, c.merged])),
+  ]
+  if (!same(spans(el), spans(was))) return false
+  const xmls = [serialize(frame), tableXml(was, 1, () => []), tableXml(el, 1, () => [])] as const
+  const [own, before, after] = [frame, ...xmls.slice(1).map((xml) => parse(xml)!.root)].map(table)
+  const link = linkWriter(on)
+  /** each `name` element of the three tables */
+  const each = (name: string, write: (own: El, before: El, after: El, i: number) => boolean) => {
+    const [a, b, c] = [own, before, after].map((t) => walk(t!).filter((k) => k.name === name))
+    return a!.length === b!.length && a!.every((k, i) => write(k, b![i]!, c![i]!, i))
+  }
+  /** the text of each cell that is not merged into another, by its place in the table */
+  const texts = (t: TableElement) =>
+    new Map(cellBoxes(t).map((b) => [b.row * t.columns.length + b.col, cellText(t, b)]))
+  const [now, old] = [texts(el), texts(was)]
+  const attrs = (a: El, b: El, c: El) => (carryAttrs(a, b, c), true)
+  const props = (name: string, a: El, b: El, c: El) =>
+    carry(child(a, name) ?? put(a, `<${name}/>`), child(b, name), child(c, name))
+  props('a:tblPr', own!, before!, after!)
+  return (
+    each('a:gridCol', attrs) &&
+    each('a:tr', attrs) &&
+    each('a:tc', (cell, b, c, i) => {
+      if (serialize(b) !== serialize(c)) props('a:tcPr', cell, b, c)
+      const text = now.get(i)
+      const body = child(cell, 'a:txBody')
+      return !text || (!!body && carryText(body, text, old.get(i)!, link))
+    }) &&
+    readsBack(on, serialize(frame), ...xmls)
+  )
+}
+
 /** Writes what changed of one part of a shape, its body or its text. */
 async function keepPart(
   on: OnSlide,
@@ -209,7 +250,9 @@ export async function keepXml(
   const link = linkWriter(on)
   const changed = !same(unlabelled(el), unlabelled(was))
   const resized = !same([el.width, el.height], [was.width, was.height])
-  if (own.name === 'p:sp' || own.name === 'p:cxnSp') {
+  if (el.type === 'table' && changed) {
+    if (!keepTable(on, own, el, was as TableElement)) return null
+  } else if (own.name === 'p:sp' || own.name === 'p:cxnSp') {
     if (!sameLayout(el, was) || !sameWay(own, el, was)) return null
     if (changed && hasEquation(xml) && !now.some((p) => p.type === 'text')) return null
     for (const [i, part] of now.entries())

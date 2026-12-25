@@ -305,4 +305,29 @@ describe('one small edit of a shape changes only that in the file', () => {
       glued.replace('y="4114800"', 'y="4241800"').replace('cy="914400"', 'cy="787400"'),
     )
   })
+
+  it('a word typed into a table cell changes only that cell', async () => {
+    const slide = await saved(TABLE, (el) => {
+      ;(el as TableElement).rows[1]!.cells[1]!.text = '1300'
+    })
+    expect(slide).toContain(TABLE.replace('1200', '1300'))
+  })
+
+  it('a wider column and a filled cell leave the other cells', async () => {
+    const slide = await saved(TABLE, (el) => {
+      const table = el as TableElement
+      table.columns[0]! += 10
+      table.width += 10
+      table.rows[0]!.cells[1]!.fill = '#12ab34'
+    })
+    const filled = cell('Sales').replace(
+      '<a:tcPr marL="45720"/>',
+      '<a:tcPr marL="45720"><a:solidFill><a:srgbClr val="12AB34"></a:srgbClr></a:solidFill></a:tcPr>',
+    )
+    expect(slide).toContain(
+      TABLE.replace(cell('Sales'), filled)
+        .replace('gridCol w="3657600"', 'gridCol w="3721100"')
+        .replace('cx="7315200"', 'cx="7378700"'),
+    )
+  })
 })
