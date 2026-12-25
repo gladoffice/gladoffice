@@ -227,7 +227,8 @@ export class PdfDocument {
     if (flags === INCREMENTAL) return { ...raw, appendedAt: this.bufferLen };
     return {
       ...raw,
-      packed: this.packed,
+      // a copy is read again at once, object by object
+      packed: this.packed && !copying,
       ...(needsReadable(bytes, this.scrub) ? { readable: this.write(WITHOUT_SECURITY) } : {}),
       removed: this.redactedObjects,
       outline: this.outlineStyles?.(),

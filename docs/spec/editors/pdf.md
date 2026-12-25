@@ -138,7 +138,8 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     appended revision and a file that had its objects in the open are written as before. Over 30
     files of the corpus a save went from 1.22 to 0.95 times the size of its file, in the same
     time. Our own readers of a save (`readCanonicalPdf`) ask for it with the objects in the open
-    (`save({ open: true })`). Tests: `apps/pdf/tests/engine/packed-save.test.ts`.
+    (`save({ open: true })`), and a copy read for its fields or pictures always has them so.
+    Tests: `apps/pdf/tests/engine/packed-save.test.ts`.
   - **A picture is saved once, however often it is drawn** (2026-12-25). PDFium makes an object of
     its own for every copy of a watermark picture, and for a page's pictures and fonts with every
     page it copies. The rewrite of a full save, of Pages per sheet and of Split into grid writes

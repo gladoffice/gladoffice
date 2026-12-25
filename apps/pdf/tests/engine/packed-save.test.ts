@@ -4,7 +4,12 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import './helpers/pdfium';
 import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
+import { compressDocument } from '@/engine/pdfium/compress';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { allFields, createField, FIELD } from '@/engine/pdfium/forms';
+import { clearMetadata } from '@/engine/pdfium/metadata';
+import { extractPages } from '@/engine/pdfium/pages';
+import { applyRedactions, markAreaRedaction } from '@/engine/pdfium/redact';
 import { extractPageText } from '@/engine/pdfium/text';
 import { fieldSnapshot } from '@/engine/pdfium/visual-signatures';
 import { encryptDocument } from '@/engine/pdfium/security';
@@ -80,6 +85,38 @@ it('a packed file that is saved protected has its objects in the open', async ()
 it('the fields of a packed file can still be read from what a save would write', async () => {
   const doc = await PdfDocument.open(PACKED);
   expect(fieldSnapshot(doc).numbers.length).toBeGreaterThan(doc.pageCount);
+  doc.dispose();
+});
+
+it.each<[string, (doc: PdfDocument) => Promise<unknown>]>([
+  [
+    'an area is redacted',
+    (doc) => {
+      markAreaRedaction(doc, 0, { left: 60, right: 300, bottom: 600, top: 780 });
+      return applyRedactions(doc);
+    },
+  ],
+  ['it is compressed', (doc) => compressDocument(doc, { maxDpi: 150 })],
+  [
+    'a page is extracted with its field',
+    async (doc) => {
+      const page = await PdfDocument.open(await extractPages(doc, [0]));
+      expect(allFields(page).map(({ field }) => field.name)).toEqual(['one']);
+      page.dispose();
+    },
+  ],
+])('a packed file whose metadata was removed can be read again: %s', async (_, change) => {
+  const first = await PdfDocument.open(PACKED);
+  createField(first, 0, {
+    type: FIELD.TEXTFIELD,
+    name: 'one',
+    rect: { left: 50, right: 150, bottom: 50, top: 70 },
+  });
+  const doc = await PdfDocument.open(first.save());
+  first.dispose();
+  clearMetadata(doc);
+  await change(doc);
+  expect(isPacked(doc.save())).toBe(true);
   doc.dispose();
 });
 
