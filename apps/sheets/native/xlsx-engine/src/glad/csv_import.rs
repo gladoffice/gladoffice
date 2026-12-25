@@ -356,6 +356,8 @@ pub(crate) fn numeric_value(value: &str) -> Option<f64> {
 pub struct CsvRegion {
     decimal: char,
     groups: Vec<char>,
+    /// groups of two before the last three digits (`1,23,456`)
+    pairs: bool,
     day_first: bool,
     year_first: bool,
 }
@@ -364,11 +366,13 @@ pub struct CsvRegion {
 const DATE_STYLE: usize = 1;
 
 impl CsvRegion {
-    /// `marks` is the region's decimal and group separator, `short_date` its short date.
+    /// `marks` is `regionCsvMarks` (`@gladoffice/sheets-core/region-formats`), `short_date`
+    /// the region's short date.
     pub fn new(marks: &str, short_date: Option<&str>) -> Option<Self> {
         let mut chars = marks.chars();
         let decimal = chars.next()?;
-        let groups = match chars.next() {
+        let group = chars.next();
+        let groups = match group {
             Some(group) if group.is_whitespace() => vec![' ', '\u{a0}', '\u{202f}'],
             Some('\'' | '’') => vec!['\'', '’'],
             Some(group) => vec![group],
@@ -382,6 +386,7 @@ impl CsvRegion {
         Some(Self {
             decimal,
             groups,
+            pairs: group.is_some() && chars.next() == group,
             day_first: order.find('d') < order.find('m'),
             year_first: order.starts_with('y'),
         })
@@ -409,10 +414,16 @@ impl CsvRegion {
         }
         let (whole, fraction) = mantissa.split_once(self.decimal).unwrap_or((mantissa, ""));
         let groups: Vec<&str> = whole.split(|c| self.groups.contains(&c)).collect();
-        // a group separator only between groups of three
-        let grouped = groups.len() > 1
-            && (1..=3).contains(&groups[0].len())
-            && groups[1..].iter().all(|group| group.len() == 3);
+        // a group separator only between groups of three, or of two where the region has them
+        let grouped = |first: usize, middle: usize| {
+            groups.len() > 1
+                && (1..=first).contains(&groups[0].len())
+                && groups[1..groups.len() - 1]
+                    .iter()
+                    .all(|g| g.len() == middle)
+                && groups[groups.len() - 1].len() == 3
+        };
+        let grouped = grouped(3, 3) || (self.pairs && grouped(2, 2));
         if (groups.len() > 1 && !grouped) || !groups.iter().all(|g| all_digits(g)) {
             return None;
         }

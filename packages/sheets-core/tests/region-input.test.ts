@@ -99,8 +99,7 @@ it('India groups by two before the last three digits', () => {
     expect(regionValue('123,456', true)).toMatchObject({ v: 123456 })
     for (const text of ['1,23', '123,45,678', '1,234,56,789', '1,23,45', '0,12,345'])
       expect(regionValue(text, true), text).toBeNull()
-    // a CSV field is read as the engine reads it: by three
-    expect(regionValue('1,23,456')).toBeNull()
+    expect(regionValue('1,23,456')).toEqual({ v: 123456, z: '#,##0' })
   }
   useRegionFormats('GB')
   expect(regionValue('1,23,456', true)).toBeNull()

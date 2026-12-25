@@ -169,6 +169,7 @@ describe('a saved CSV is written as its file is', () => {
   it.each([
     ['a comma decimal in the US', undefined, ',', 'n;d\n1,50;x\n1.234,5;y\n'],
     ['a point decimal in Germany', 'DE', '.', 'n,d\n1.50,x\n"1,234.5",y\n'],
+    ['groups of two in India', 'IN', '.', 'n,d\n1.50,x\n"1,23,456.0",y\n'],
   ])(
     '%s: untouched numbers as they are, edited ones with the decimal of the file',
     async (...of) => {

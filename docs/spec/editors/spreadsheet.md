@@ -756,7 +756,7 @@ keeps the computer's order after a conversion's region and after a DOM`;
   the region writes it, or not at all:
   - a number: `-`, digits with the region's group separator only between groups of three
     (`1.234,5`, never `192.168.1.1` or `1.5` in Germany), the region's decimal separator, an
-    exponent; where the region writes them (India, Bangladesh, Nepal), a typed one may have groups
+    exponent; where the region writes them (India, Bangladesh, Nepal), it may have groups
     of two before the last three digits (`1,23,456`); a typed one may end in `%`, also after a space (`12,5 %`), and may begin with `+`
     unless spaces group it (`+33 123 456` is a telephone number). A space-like group separator accepts any space, the
     Swiss `’` also `'`. A CSV's `+`, a leading `0` (`007`) and integers past 15 digits are not read;
