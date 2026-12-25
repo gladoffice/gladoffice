@@ -640,7 +640,8 @@ export const DocNestedTable = Node.create({
       /** the cell without the pictures deleted from its `td`: those the page shows nowhere */
       const withoutDeleted = (cell: TableCell, td: HTMLElement): TableCell => {
         const own = drawn.get(td) ?? []
-        const places = (cell.richParas ?? [])
+        const held = cell.richParas ? 'richParas' : 'typedOver'
+        const places = (cell[held] ?? [])
           .flatMap(({ runs }) => runs)
           .flatMap(({ image }, i) => (image?.dataUrl && !image.rule ? [i] : []))
         if (!dom.isConnected || places.length !== own.length) return cell
@@ -651,7 +652,7 @@ export const DocNestedTable = Node.create({
         if (!gone.length) return cell
         return {
           ...cell,
-          richParas: withoutPictures(cell.richParas, gone),
+          [held]: withoutPictures(cell[held], gone),
           gonePictures: [...(cell.gonePictures ?? []), ...gone],
         }
       }
@@ -696,7 +697,7 @@ export const DocNestedTable = Node.create({
               return left
             }
             changed = true
-            const next = { ...left, paras }
+            const next = { ...left, paras, typedOver: left.richParas ?? left.typedOver }
             delete next.richParas
             return next
           }),

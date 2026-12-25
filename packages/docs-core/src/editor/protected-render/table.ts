@@ -21,6 +21,7 @@ import {
   effectiveCellBorders,
   effectiveCellFill,
   type Run,
+  type TableCell,
   type TableModel,
   type TableParagraph,
   type TextboxDisplay,
@@ -171,6 +172,21 @@ export function cellBoxesSpec(boxes: TextboxDisplay[]): DomSpec {
   ]
 }
 
+/** a cell typed in is plain text: the pictures it had, which the save keeps, stand after the text
+ *  of their paragraph */
+function typedParas({ paras, typedOver = [] }: TableCell): TableParagraph[] | undefined {
+  const last = paras.length - 1
+  const pictures = typedOver.flatMap(({ runs }, i) =>
+    runs.flatMap(({ image }) =>
+      image ? [{ at: Math.min(i, last), run: { text: '', image } }] : [],
+    ),
+  )
+  if (!pictures.length) return undefined
+  return paras.map((text, i) => ({
+    runs: [{ text }, ...pictures.filter(({ at }) => at === i).map(({ run }) => run)],
+  }))
+}
+
 /** read-only <table> DOM spec from the display model (vMerge -> rowSpan);
  *  nested = rendered inside a cell, capped at the cell instead of spilling into page margins */
 export function renderTableSpec(model: TableModel, nested = false): DomSpec {
@@ -248,8 +264,9 @@ export function renderTableSpec(model: TableModel, nested = false): DomSpec {
       if (cell.gridGap) tdAttrs['data-grid-gap'] = '1'
       if (cell.colSpan && cell.colSpan > 1) tdAttrs.colspan = String(cell.colSpan)
       if (rowSpan > 1) tdAttrs.rowspan = String(rowSpan)
-      const paraBlocks: DomSpec[] = cell.richParas?.length
-        ? cell.richParas.map((p, pi, all) => {
+      const richParas = cell.richParas ?? typedParas(cell)
+      const paraBlocks: DomSpec[] = richParas?.length
+        ? richParas.map((p, pi, all) => {
             const runs = p.runs.filter((run) => run.text !== '' || run.image)
             return cellParaSpec(
               runSpansWithPads(runs, p.autoSpace),

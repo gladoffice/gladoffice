@@ -237,15 +237,19 @@ export function contextMenuItems(
   if (inTableOrSelected(editor.state)) {
     const tableAction = (id: string, key: StringKey, command: Command) =>
       edit(id, key, { run: () => runTable(command) })
+    // these know the outer table alone, which is not the one under the pointer
+    const disabled = menu.nestedTable !== undefined
+    const partAction = (id: string, key: StringKey, command: Command) =>
+      edit(id, key, { disabled, run: () => runTable(command) })
     const insert: ContextMenuItem[] = [
-      tableAction('insertAbove', 'ribbonInsertAbove', addRowBefore),
-      tableAction('insertBelow', 'ribbonInsertBelow', addRowAfter),
-      tableAction('insertLeft', 'ribbonInsertLeft', addColumnBefore),
-      tableAction('insertRight', 'ribbonInsertRight', addColumnAfter),
+      partAction('insertAbove', 'ribbonInsertAbove', addRowBefore),
+      partAction('insertBelow', 'ribbonInsertBelow', addRowAfter),
+      partAction('insertLeft', 'ribbonInsertLeft', addColumnBefore),
+      partAction('insertRight', 'ribbonInsertRight', addColumnAfter),
     ]
     const deletion: ContextMenuItem[] = [
-      tableAction('deleteRow', 'ribbonDeleteRow', deleteRow),
-      tableAction('deleteColumn', 'ribbonDeleteColumn', deleteColumn),
+      partAction('deleteRow', 'ribbonDeleteRow', deleteRow),
+      partAction('deleteColumn', 'ribbonDeleteColumn', deleteColumn),
       menu.nestedTable === undefined
         ? tableAction('deleteTable', 'ribbonDeleteTable', deleteTable)
         : edit('deleteTable', 'ribbonDeleteTable', {
@@ -259,11 +263,13 @@ export function contextMenuItems(
     if (props.onTableDialog) {
       insert.push(
         edit('insertCells', 'ribbonInsertCells', {
+          disabled,
           run: () => props.onTableDialog?.('insertCells'),
         }),
       )
       deletion.push(
         edit('deleteCells', 'ribbonDeleteCells', {
+          disabled,
           run: () => props.onTableDialog?.('deleteCells'),
         }),
       )

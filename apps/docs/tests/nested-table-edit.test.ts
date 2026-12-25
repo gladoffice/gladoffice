@@ -206,6 +206,13 @@ describe('a picture in a cell of a nested table', () => {
     tds()[0]!.querySelector('span')!.textContent = 'Wordsx'
     commit(tds()[0]!)
     expect(await save()).toMatchObject({ alts: ['Alt1'] })
+    // the page shows what the file keeps, and one deleted later goes
+    expect(tds()[0]!.textContent).toBe('Wordsx')
+    expect(pictures()).toHaveLength(1)
+    pictures()[0]!.remove()
+    commit(tds()[0]!)
+    expect(await save()).toMatchObject({ alts: [] })
+    editor.commands.undo()
     editor.commands.undo()
     pictures()[0]!.remove()
     commit(tds()[0]!)
@@ -331,14 +338,21 @@ it('Delete Table of the menu of a nested table deletes that table, never the one
     (node, pos) => void (node.type.name === 'docNestedTable' && (at = pos)),
   )
   editor.commands.setTextSelection(4)
-  const item = (nestedTable?: number) =>
+  const parts = (menu: string, nestedTable?: number) =>
     contextMenuItems(
       { editor, menu: { x: 0, y: 0, nestedTable } } as Parameters<typeof contextMenuItems>[0],
       'en',
       true,
-    )
-      .find(({ id }) => id === 'tableDelete')!
-      .children!.find(({ id }) => id === 'deleteTable')!
+    ).find(({ id }) => id === menu)!.children!
+  const item = (nestedTable?: number) =>
+    parts('tableDelete', nestedTable).find(({ id }) => id === 'deleteTable')!
+  // rows, columns and cells: the commands know those of the table round it alone
+  const others = (nestedTable?: number) =>
+    ['tableDelete', 'tableInsert']
+      .flatMap((menu) => parts(menu, nestedTable))
+      .filter(({ id }) => id !== 'deleteTable')
+  expect(others(at).every(({ disabled }) => disabled)).toBe(true)
+  expect(others().some(({ disabled }) => disabled)).toBe(false)
   // a table inside the nested one has no place of its own in the document
   expect(item(-1).disabled).toBe(true)
   await item(at).run!()
