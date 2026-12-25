@@ -5,6 +5,8 @@ import { equalFileContent, IndexedDbStorage, PART } from './storage'
 import { sameBytes } from './same-bytes'
 import { checkExtension, ownExtensions, requiredExtensions } from './save-extension'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
+import type { PackageDirectory } from './package-folder'
+import { answered, answeredBytes } from './slow-drive'
 import type { RangeReader } from './write-guard'
 import {
   isPlatformCancellation,
@@ -159,21 +161,7 @@ async function openTarget(
 export async function sameFileContent(disk: OfficeFile, known: OfficeFile): Promise<boolean> {
   if (sameBytes(disk.bytes, known.bytes)) return true
   if (disk.form !== 'folder' || known.form !== 'folder') return false
-  return (await import('./folder-changes')).sameEntries(disk.bytes, known.bytes)
-}
-
-/** a network drive or a cloud folder may never answer */
-const DISK_WAIT_MS = 3000
-/** what the desktop app is asked for at once: little enough for a slow drive in that time */
-const RANGE_BYTES = 1 << 20
-
-/** What `read` gives, or nothing when that takes too long. */
-async function within<T>(ms: number, read: Promise<T>): Promise<T | undefined> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const late = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => resolve(undefined), ms)
-  })
-  return Promise.race([read, late]).finally(() => clearTimeout(timer))
+  return (await import('./folder-changes')).sameFolder(disk.bytes, known.bytes)
 }
 
 function browserId(): string {
@@ -364,57 +352,31 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return importHandles(selected)
   }
 
-  /** Read picked or launched handles, reusing the local ID of a file seen before. */
   /** A file's handle read as it is; a package folder's packed into its ZIP form. */
   async function readHandle(
     handle: BrowserFileHandle | DirectoryHandleLike,
     id: string,
+    dir?: PackageDirectory,
   ): Promise<OfficeFile> {
     if (!isDirectoryHandle(handle)) return readInput(await handle.getFile(), id)
     // the folder code and its ZIP library load only for a folder
-    const read = await (await import('./package-folder')).readFolderHandle(handle)
+    const read = await (await import('./package-folder')).readFolderHandle(handle, dir)
     return { id, name: handle.name, ...read, lastModified: now(), form: 'folder' }
   }
 
-  /**
-   * The same for a file the user waits for, or nothing once its drive gives none of it for
-   * `DISK_WAIT_MS`: however long a large file takes, it is read while the drive answers.
-   */
+  /** The same for one the user waits for, however long while its drive answers, else refused. */
   async function readAnswering(
     handle: BrowserFileHandle | DirectoryHandleLike,
     id: string,
     signal?: AbortSignal,
-  ): Promise<OfficeFile | undefined> {
-    if (isDirectoryHandle(handle)) return within(DISK_WAIT_MS, readHandle(handle, id))
-    // the desktop app's `getFile` reads the whole file first
-    const parts = handle.ranges && (await within(DISK_WAIT_MS, handle.ranges()))
-    const file = handle.ranges
-      ? parts && new File([], handle.name, { lastModified: now() })
-      : await within(DISK_WAIT_MS, handle.getFile())
-    if (!file) return undefined
-    const bytes = new Uint8Array((parts ?? file).size)
-    let at = 0
-    const reader = parts ? undefined : file.stream().getReader()
-    const next = async () =>
-      parts
-        ? at < parts.size && (await parts.read(at, Math.min(at + RANGE_BYTES, parts.size)))
-        : (await reader!.read()).value
-    for (;;) {
-      const part = await within(
-        DISK_WAIT_MS,
-        next().then((value) => ({ value })),
-      )
-      if (!part || signal?.aborted) {
-        void reader?.cancel().catch(() => {})
-        return undefined
-      }
-      if (!part.value || !part.value.length) break
-      bytes.set(part.value, at)
-      at += part.value.length
+  ): Promise<OfficeFile> {
+    if (isDirectoryHandle(handle)) {
+      const { answeringDirectory } = await import('./folder-changes')
+      return readHandle(handle, id, answeringDirectory(handle, signal))
     }
-    // changed while it was read
-    const size = handle.ranges ? (await within(DISK_WAIT_MS, handle.ranges()))?.size : at
-    return at === bytes.length && size === at ? readInput(file, id, bytes) : undefined
+    const read = await answeredBytes(handle, signal)
+    const file = read.file ?? new File([], handle.name, { lastModified: now() })
+    return readInput(file, id, read.bytes)
   }
 
   /** the other ids whose stored handle is this same file or folder */
@@ -725,7 +687,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (leave !== 'granted') return undefined
     // moved, deleted or emptied since (a save picker empties its file): the copy is what there is
     const read = ask ? readAnswering(stored.handle, id, signal) : readHandle(stored.handle, id)
-    const file = await (quick && !ask ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
+    const file = await (quick && !ask ? answered(read) : read).catch(() => undefined)
     if (!file) return 'unread'
     if (!file.bytes.length || (await sameFileContent(file, copy))) return undefined
     if (signal?.aborted || handles.get(id) !== live) return undefined
@@ -772,7 +734,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (leave !== 'granted') return undefined
     const read = readHandle(handle, id)
     // moved or deleted since, or on a platform that never reads a document back
-    return (quick ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
+    return (quick ? answered(read) : read).catch(() => undefined)
   }
 
   /** The user opens a file kept on disk only: its copy is stored again. */

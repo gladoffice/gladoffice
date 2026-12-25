@@ -3136,8 +3136,10 @@ tab is recorded opens in a tab of its own`, also from Recent files). Where readi
       opens as it is on disk, however long it takes. After 1 s a notice says that it is opening, with
       Cancel; other work goes on, and whoever has gone to another tab stays there when it opens. A
       reading given up stores nothing and changes no handle, and a file whose handle was set
-      meanwhile (another opening of it, a save) is read again, never opened from the older copy. The last
-      session's files (and a package folder) have 3 s in all, as the tabs wait for them; they are
+      meanwhile (another opening of it, a save) is read again, never opened from the older copy. A
+      package folder is read the same way: each listing, size and part of a file has the 3 s, and
+      work on what was read does not count. The last
+      session's files have 3 s in all, as the tabs wait for them; they are
       read together, so several such files are waited for once. Only the read
       for the version Replace keeps has no limit. Opening a changed file that a tab already shows (a double
       click, a pick, Recent files) opens it again in that tab's place when the tab has no
@@ -3145,8 +3147,8 @@ tab is recorded opens in a tab of its own`, also from Recent files). Where readi
       look, the tab shows as it is (`a file opened again shows its tab when storage refuses the
 look for a change`).
     - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package
-folder changed on disk`, `on a slow drive, opened from Recent files`, `tells a copy opened for a file
-that could not be read from any other`), `a slow recent file says
+folder changed on disk`, `on a slow drive, opened from Recent files`, `a package folder on a slow
+drive, opened from Recent files`, `tells a copy opened for a file that could not be read from any other`), `a slow recent file says
 that it is opening, and can be given up or left to open` (`apps/web/tests/recent-open.test.ts`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
 file changed on disk answers Replace, Save As or nothing`
       (`apps/web/tests/components/dialog-frame.test.ts`), `e2e/web/disk-changes.spec.ts`.
