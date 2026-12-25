@@ -1923,7 +1923,14 @@ user's reach the print, but not with fit to pages`.
   by a function, as in `ROWS(F2#)`, stays an ordinary formula. The text does not always tell
   (`=B2:B5*2`, `=Price*2`, `=Items[Cost]`), so the editor also says which written formulas fill
   more cells than their own, or would if nothing stood in the way (`spills` of a cell edit,
-  `spillFinder` in `save-actions.ts`); the CLI has only the text. Acceptance
+  `spillFinder` in `save-actions.ts`); the CLI has only the text. It saves such a formula as it
+  is written, an ordinary one, and names its cell in the warning `formula_fills_one_cell` when the
+  text tells for sure (`fillsUnmarked`: `=B2:B5*2`, `=ROUND(B2:B5,1)`, not a name or a table's
+  column). It does not mark it by itself: the unmarked form is how a workbook asks for one value.
+  Acceptance (`packages/xlsx-gateway/tests/glad/spill-rule.test.ts`)
+  `a formula that fills more cells without a spilling function is told, one value never`;
+  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved
+as it was and named, as Excel shows one value of it`. Acceptance
   (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`;

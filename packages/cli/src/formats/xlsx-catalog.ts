@@ -232,7 +232,8 @@ const FOOTER = [
   'names, tables, pivots, filters or links leaves every formula without its stored result and sets fullCalcOnLoad;',
   'styles or metadata alone keep them. sheet read computes them. Formulas a batch writes are checked by the engine:',
   'functions it lacks are named (warning formulas_not_cached), one it cannot parse apart (warning formula_error);',
-  'a manually calculated workbook gets manual_calculation (README, Formula engine limits).',
+  'a manually calculated workbook gets manual_calculation (README, Formula engine limits). A formula over a whole',
+  'range (=B2:B5*2) shows one value in Excel (warning formula_fills_one_cell): write one formula per cell.',
   '',
   ...GLADSHEET_NOTE,
 ]

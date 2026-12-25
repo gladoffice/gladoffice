@@ -25,6 +25,7 @@ import {
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { CELL_LIMIT_ERROR, fitsCell } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { fillsUnmarked } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import { batchCells, batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/glad/chart-patch'
@@ -374,6 +375,16 @@ export async function writeWorkbook(
         'the workbook has no theme part, so theme colors were written as their Office-theme rgb values',
     })
   }
+  const filling = edits.filter(
+    ({ writeValue, cell }) => writeValue && cell.formula && fillsUnmarked(cell.formula),
+  )
+  if (filling.length) {
+    const cells = filling.map((e) => `${e.sheetName}!${toA1Address(e.row, e.column)}`)
+    notes.push({
+      code: 'formula_fills_one_cell',
+      message: `${filling.length} formula(s) calculate with a whole range but are saved as ordinary formulas, of which Excel shows one value (${list(cells)}): write one formula per cell (=B2*2, =B3*2…), or put @ before the range if one value is meant`,
+    })
+  }
   const save = async (): Promise<XlsxMutation> => {
     const mutation = await planCellEditsToXlsx(
       await createBufferEntrySource(source),
@@ -527,6 +538,7 @@ export async function writeWorkbook(
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const XLSX_WRITE_WARNING_CODES = [
   'theme_colors_flattened',
+  'formula_fills_one_cell',
   'manual_calculation',
   // no longer given (no write keeps a value the engine could not compute, and a part the
   // writer cannot read refuses the write); listed until API 2

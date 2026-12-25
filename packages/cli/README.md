@@ -316,7 +316,9 @@ reads values without a formula engine (openpyxl, pandas) sees no result for thos
 until a spreadsheet application saves the file again. The formulas a batch writes are
 checked with the engine: those it cannot calculate are listed in the `formulas_not_cached`
 warning. A workbook that calculates manually (`calcMode="manual"`) keeps its mode and gets
-the `manual_calculation` warning. `sheet read` shows the engine's answer only for a formula
+the `manual_calculation` warning. A formula that calculates with a whole range
+(`=B2:B5*2`) is saved as an ordinary formula, of which Excel shows one value: the
+`formula_fills_one_cell` warning names its cell. `sheet read` shows the engine's answer only for a formula
 with no stored result.
 
 The Sheets editor computes these itself, except the `FORECAST.ETS` functions, the `CUBE`
