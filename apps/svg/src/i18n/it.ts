@@ -318,8 +318,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'I tracciati di ritaglio, le maschere, i filtri e il resto del markup SVG conservato non sono inclusi nel PDF.',
-  'export.pdf.textFont':
-    'Il testo in {fonts} viene disegnato in Helvetica; i caratteri che non contiene vengono omessi.',
+  'export.pdf.textFont': 'Il testo in {fonts} viene disegnato in Helvetica.',
+  'export.pdf.leftOut': 'I caratteri che Helvetica non contiene vengono omessi: {characters}',
   'export.pdf.pictures': 'Le immagini diverse da PNG e JPEG non sono incluse nel PDF.',
   'export.pdf.stopOpacity':
     'La trasparenza dei punti colore della sfumatura viene disegnata opaca nel PDF.',
