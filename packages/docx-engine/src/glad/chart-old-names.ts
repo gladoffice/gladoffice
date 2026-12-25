@@ -28,5 +28,9 @@ export async function dropOldNames(zip: JSZip, series: { name: string }[]): Prom
   const cells = sheets.flatMap((xml) => Array.from(xml.matchAll(STRING_CELL), ([, i]) => i))
   const used = new Set(cells)
   const kept = emptyStrings(await strings.async('string'), (i) => !used.has(i))
-  zip.file(strings.name, kept.replace(/(<(?:\w+:)?sst\b[^>]*?\scount=")\d+/, `$1${cells.length}`))
+  const count = /(<(?:\w+:)?sst\b[^>]*?\scount=")\d+/
+  zip.file(
+    strings.name,
+    kept.replace(count, (_all, head: string) => `${head}${cells.length}`),
+  )
 }
