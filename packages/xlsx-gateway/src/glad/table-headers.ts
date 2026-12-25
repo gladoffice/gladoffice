@@ -77,16 +77,18 @@ export async function syncTableHeaders(
     for (const [part, tableName] of await tablesOnSheet(pkg, path)) {
       let tableXml = await pkg.readText(part)
       const left = namesIn(tableXml)
-      const deleted = (await source.has(part))
-        ? namesIn(await source.readText(part)).filter((name) => !left.includes(name))
-        : []
+      // laid by this save, its cells may have moved in the one before (save-actions.ts, two phases)
+      const added = !(await source.has(part))
+      const deleted = added
+        ? []
+        : namesIn(await source.readText(part)).filter((name) => !left.includes(name))
       if (deleted.length > 0)
         renames.set(tableName.toLowerCase(), new Map(deleted.map((name) => [name, null])))
       const { headerRows, startRow: row, startColumn } = parseTablePart(tableXml)
       if (headerRows === 0) continue
       const typed = edits.filter((edit) => edit.writeValue && edit.row === row)
       const filled = fills.filter((fill) => fill.startRow <= row && row <= fill.endRow)
-      if (typed.length + filled.length === 0 && !moved) continue
+      if (typed.length + filled.length === 0 && !moved && !added) continue
       let sheetXml = await pkg.readText(path)
       const sharedStrings = await readSharedStrings(pkg)
       const columns = listTableColumns(tableXml).map(({ id, name }, index) => {
@@ -96,15 +98,18 @@ export async function syncTableHeaders(
           typed.some((edit) => edit.column === column) ||
           filled.some((fill) => fill.startColumn <= column && column <= fill.endColumn)
         const cell = `${columnLabel(column)}${row + 1}`
-        const header = written ? readHeaderCellText(sheetXml, cell, sharedStrings) : undefined
+        const header =
+          written || added ? readHeaderCellText(sheetXml, cell, sharedStrings) : undefined
         const old = decodeXlsxEscapes(name)
-        // a formula's result is not known here: the cell and the name stay
+        // a formula's result is not known here: the cell and the name stay, and so does a number
+        // nobody typed, whose format is not known either
         const same =
           !header ||
           header.kind === 'opaque' ||
-          (header.kind === 'text' && header.plain && header.text === old)
-        return { id, column, cell, header, old, same, name: old }
+          (header.kind === 'text' && (header.plain ? header.text === old : !written))
+        return { id, column, cell, header, old, same, written, name: old }
       })
+      const dragged = moved || columns.some(({ same, written }) => !same && !written)
       const taken = new Set(columns.flatMap((c) => (c.same ? [c.old.toLowerCase()] : [])))
       for (const entry of columns) {
         const { header, column, cell } = entry
@@ -131,7 +136,7 @@ export async function syncTableHeaders(
       pkg.write(part, tableXml)
       touched.add(path).add(part)
       const named = columns.filter(
-        ({ old, name }) => name !== old && !(moved && taken.has(old.toLowerCase())),
+        ({ old, name }) => name !== old && !(dragged && taken.has(old.toLowerCase())),
       )
       const entries = [
         ...deleted

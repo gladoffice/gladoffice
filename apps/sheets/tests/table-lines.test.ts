@@ -103,6 +103,29 @@ const readsTable = (reference: string) => {
   f.workbook.insertDefinedName('Total', `=SUM(${reference})`)
 }
 
+describe('a header of a table made in this session dragged away, in one save with an inserted row', () => {
+  it.each([
+    ['out of the table', 'F4', ['Item', 'Column1', 'Tax'], 'Column1'],
+    ['over another', 'A4', ['Sum', 'Column1', 'Tax'], 'Sum'],
+  ])('%s: header, column and formulas are one again', async (_, to, names, read) => {
+    f = await editWorkbook(client, madeWorkbook())
+    f.worksheet.getRange('A3:C3').setValues([['Item', 'Sum', 'Tax']])
+    const table = { op: 'add_table', sheetId: 'data', range: 'A3:C6', name: 'Regions' }
+    await f.runOps([table] as never)
+    f.worksheet.getRange('F12').setValue({ f: '=SUM(Regions[Sum])' })
+    await f.command('sheet.command.insert-row-by-range', { range: rows(2, 2) })
+    await f.command('sheet.command.move-range', {
+      fromRange: f.worksheet.getRange('B4').getRange(),
+      toRange: f.worksheet.getRange(to).getRange(),
+    })
+    const { parts } = await f.saved()
+    const columns = parts[tablePart(0)]!.matchAll(/<tableColumn [^>]*?\bname="([^"]+)"/g)
+    expect([...columns].map(([, name]) => name)).toEqual(names)
+    expect(parts[SHEET]).toMatch(/<c r="B4"[^>]*>(<is><t[^>]*>)Column1</)
+    expect(parts[SHEET]).toContain(`<f>SUM(Regions[${read}])</f>`)
+  })
+})
+
 describe('what names a deleted column or table is #REF! in the file, and has its words back with Undo', () => {
   it("a column of a file's table", async () => {
     f = await editWorkbook(client, withTable())

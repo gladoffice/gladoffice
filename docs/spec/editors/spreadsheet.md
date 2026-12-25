@@ -3575,7 +3575,11 @@ saves its drawing and undoes`;
   number or date becomes the text the cell shows, a duplicate gets a
   number (`Amount2`), an emptied one the first free `ColumnN`; the save writes that text into
   the cell too. Where a block of cells was dragged on the sheet, a name that still stands over a
-  column of the table keeps its formulas. A line break is `_x000a_` in the column's name. A
+  column of the table keeps its formulas. A table made in the same session has its names checked
+  against its header cells in every save, as a header may have been dragged away before the save
+  lays the table (`table-lines.test.ts`:
+  `a header of a table made in this session dragged away, in one save with an inserted row`).
+  A line break is `_x000a_` in the column's name. A
   table without a header row (`headerRowCount="0"`) keeps its names, and so does a column whose
   header is a formula: a save does not know results. On the screen the formulas go on naming the
   column as it was until the file is opened again; they calculate the same. Acceptance
