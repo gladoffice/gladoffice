@@ -125,6 +125,8 @@ export default {
   mix: '혼합 비율',
   delay: '지연',
   decay: '감쇠',
+  labelsGone:
+    '{count, plural, other {레이블 #개}}가 소리와 함께 제거되었습니다: {names}. 실행 취소하면 복원됩니다.',
   tailNote:
     '효과는 선택 구간 끝에서 멈춥니다. 효과의 여운까지 들으려면 소리 뒤의 무음 구간도 조금 선택하세요.',
   highPass: '고역 통과 필터',
@@ -148,7 +150,8 @@ export default {
   addLabel: '레이블 추가',
   exportLabels: '레이블 구간 내보내기',
   labelsExported: '레이블 구간 {count, plural, other {#개}}를 내보냈습니다.',
-  labelsNotKept: '레이블은 WAV 파일에서만 유지됩니다. 이 파일은 레이블 없이 저장했습니다.',
+  labelsNotKept:
+    '현재 상태의 레이블은 이 파일에 없습니다. 레이블을 유지하려면 WAV, FLAC 또는 .gladaudio 프로젝트로 저장하세요.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, other {프로젝트에 어떤 클립에서도 사용하지 않는 오디오가 #개 있습니다. 다음에 저장할 때 제외됩니다.}}',

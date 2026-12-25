@@ -104,21 +104,19 @@ import { keepXml, tidy } from './save-in-place'
 export { type PptxBase } from './save-slides'
 
 type Saved = Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }>
+/** `copied`: what each copied page and element was copied from, by its new id */
+type SaveOptions = { loadImage?: LoadImage; copied?: ReadonlyMap<string, string> }
 
 // every kept shape is read back with its layout, master and theme; one parse of each serves the save
 export function savePptxOnto(
   doc: ArtboardDocument,
   base: PptxBase,
-  options: { loadImage?: LoadImage } = {},
+  options: SaveOptions = {},
 ): Saved {
   return withParseMemo(() => saveOnto(doc, base, options))
 }
 
-async function saveOnto(
-  doc: ArtboardDocument,
-  base: PptxBase,
-  options: { loadImage?: LoadImage },
-): Saved {
+async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOptions): Saved {
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
   let opened = await openPptx(base.bytes)
@@ -136,7 +134,7 @@ async function saveOnto(
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
   const nameCopies = lostInCopies(opened, base, notice)
   const books = chartBooks(opened, base)
-  const copies = arrangeSlides(opened, doc, base, layouts)
+  const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
     writeSlideSize(opened, emu(doc.width), emu(doc.height))

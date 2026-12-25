@@ -103,7 +103,7 @@ gladoffice sheet read data.csv --json                       # a CSV or TSV opens
 #   a formula without a cached value is evaluated by the local engine; a workbook with an array formula is not:
 #   its formulas show what the file stores (none: empty), with one array_formulas_not_recomputed warning, and
 #   sheet apply keeps those values, caches nothing and leaves the workbook to recalculate on open; a workbook the
-#   engine cannot load (data tables, parts named by absolute paths) still reads, those cells empty and detail.not_evaluated saying why
+#   engine cannot load (data tables, parts named by absolute paths) still reads, those cells empty, with a formula_not_evaluated warning saying why
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
 gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers, broken_xml (a table, drawing or chart part Excel would repair)
@@ -558,7 +558,7 @@ PowerPoint and website are the app's own exports run in a local Chrome, Chromium
 (`convert`). `render` rasterizes PDF pages with PDFium, and draws PowerPoint slides and
 GladOffice design pages with the editor's own renderer in a local Chrome, Chromium or Edge
 (with the machine's fonts). A route that needs the browser and finds none answers
-`unavailable` with `detail.needs: "browser"` (`CHROME_PATH` picks one).
+`unavailable` with `detail.needs: "browser"` (`CHROME_PATH` picks one; a path that is not there is named on stderr).
 
 ### Word and Excel to PDF
 
@@ -611,8 +611,8 @@ the deck tools and `live_status` / `live_connect`; each parameter comes from the
 own option list. Ops, cell lists, specs and Markdown are passed inline. The apply tools
 name no op (`guide <domain>` lists them by group) and the model reads a group's fields
 with the `guide` tool before its first op, so the tool list stays small: 72 tools and about
-89 KB with every library, 66 tools and about 81 KB in the npm package, which carries no
-template, picture, music or SVG asset library (measured 2026-12-12; `tests/readme-mcp-size.test.ts`
+92 KB with every library, 66 tools and about 84 KB in the npm package, which carries no
+template, picture, music or SVG asset library (measured 2026-12-25; `tests/readme-mcp-size.test.ts`
 fails when these numbers go stale). Without a
 library its tools (`design_templates`, `design_pictures`, `music_library_search`,
 `music_library_open`) are not listed and the server's instructions say so (without the

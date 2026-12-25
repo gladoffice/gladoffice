@@ -1557,6 +1557,8 @@ export default {
   'This text is too long for a QR code': 'ข้อความนี้ยาวเกินไปสำหรับคิวอาร์โค้ด',
   'A chart holds at most 1,000 categories and 255 series':
     'แผนภูมิหนึ่งมีได้สูงสุด 1,000 ประเภทและ 255 ชุดข้อมูล',
+  'Titles and names in a chart hold at most 500 characters':
+    'ชื่อเรื่องและชื่อในแผนภูมิมีได้สูงสุด 500 อักขระ',
   'Pages scaled to fit slides of 1 to 56 inches':
     'ปรับขนาดหน้าให้พอดีกับสไลด์ขนาด 1 ถึง 56 นิ้วแล้ว',
   'A PowerPoint chart holds at most 255 series':

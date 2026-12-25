@@ -312,8 +312,8 @@ export default {
   'export.png': 'PNG',
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup': 'คลิปพาธ มาสก์ ตัวกรอง และมาร์กอัป SVG อื่นที่เก็บไว้จะไม่รวมอยู่ใน PDF',
-  'export.pdf.textFont':
-    'ข้อความที่ใช้ {fonts} จะวาดด้วย Helvetica และอักขระที่ Helvetica ไม่มีจะถูกข้าม',
+  'export.pdf.textFont': 'ข้อความที่ใช้ {fonts} จะวาดด้วย Helvetica',
+  'export.pdf.leftOut': 'อักขระที่ Helvetica ไม่มีจะถูกข้าม: {characters}',
   'export.pdf.pictures': 'รูปภาพนอกจาก PNG และ JPEG จะไม่รวมอยู่ใน PDF',
   'export.pdf.stopOpacity': 'ความโปร่งใสของจุดหยุดไล่สีจะถูกวาดเป็นแบบทึบใน PDF',
   'export.png.outputSize': '{width}×{height} px',

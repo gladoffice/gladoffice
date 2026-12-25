@@ -663,7 +663,8 @@ page's CJK and Arabic fallbacks`).
     device font once access is granted and its license allows embedding). A family
     without bytes keeps its metric-compatible face, and the status message names it.
     Text no face covers falls back to GladOffice Noto Sans SC, TC, JP and KR, the UI
-    language's script first.
+    language's script first, then to the family of its script (Script fallback, Docs and
+    Sheets PDFs).
 - **Design, Website & App, Slides.**
   - The picker adds the device group. `.glad` stores the name.
   - An installed family draws in its device face, also an Office family the editor
@@ -722,6 +723,23 @@ page's CJK and Arabic fallbacks`).
     from the run's family when it is a GladOffice font or an installed one the user has
     listed (prepared in the background once the run is selected, so typing never waits
     for it), else from the fallbacks.
+  - Letters a font lacks. A letter counts as one the embedded font has only when both hold,
+    whatever the font's kind (simple, Type0, Type 3, with or without `/ToUnicode`):
+    the font itself gives the written code that letter, and the code draws a glyph of the
+    letter's own. PDFium reads a code the font has no character for as the character of that
+    number, so a read-back is no proof: a Chrome subset keeps the accent of "è" as glyph 0x43,
+    which read as "C". Such a code is told by `FPDFText_HasUnicodeMapError`; in a simple font
+    that numbers its glyphs from 1 (LibreOffice), by an ASCII letter that reads as itself where
+    others do not. A code that draws nothing, or the outline that more than three characters
+    share, is .notdef: Word keeps the codes of the letters it leaves out. The same holds for
+    each key typed after the first, and text nobody edited keeps its codes. Not told: a sign
+    without text at a code above 0x7F of a simple font with more than 127 glyphs.
+  - A run's font is named with its style. Many programs embed a bold face that calls itself
+    "Liberation Sans" and say only in `/BaseFont` that it is `LiberationSans-Bold`; the run is
+    then in "Liberation Sans Bold" (or "… Italic"), so the ribbon's Bold is on and letters the
+    font lacks are drawn bold, from the bold face of a GladOffice or Office family too. An
+    italic run's come from the italic face, or from the upright one of a family that has none
+    here (the faces for Calibri and the other Office families), never from a standard PDF font.
   - A device font that cannot be read (Local Font Access not granted) or whose license
     forbids embedding is drawn in the nearest standard PDF font, and a notice names it;
     an Office family with a metric-compatible face embeds that face instead (above).
@@ -748,6 +766,11 @@ Acceptance:
 - `an installed family draws in its device face and is not reported missing`
 - `the PDF editor embeds a subset of a GladOffice or device font, never the whole file`
 - `the PDF editor's CJK fallback comes from the GladOffice Noto families`
+- `a letter the font only seems to have > Chrome: is drawn by another font`, and the same for
+  LibreOffice; `cairo: letters the line already uses never change its font`
+  (`apps/pdf/tests/app/text/fontKeeping.test.ts`)
+- `the outline that many characters share is .notdef, whatever U+0000 draws (Word, Calibri)`
+  (`apps/pdf/tests/engine/text/missingGlyph.test.ts`)
 - `fallback subsets start afresh for each opened document`, `an offline Latin fallback
 fails with the download message` (unit, `apps/pdf/tests/engine/cjk.test.ts`)
 
@@ -914,6 +937,15 @@ the hosted fonts`, `a score PDF draws Korean, Hindi and Thai lyrics without the 
   in Node. Acceptance:
   `a fontkit layout of Devanagari reorders the vowel sign i before its consonant`,
   `music render PDF shapes Devanagari lyrics: the vowel sign i drawn before its consonant`.
+  These words, and Thai's, are drawn as RTL ones are, glyph by glyph where the font puts
+  them; before 2026-12-24 pdf-lib laid them out by advances alone, so marks stood beside
+  their letters. A syllable whose glyphs are drawn out of reading order spreads its
+  characters over them in reading order, one each and the rest on the last, so no glyph with
+  a width is left without text (readers would show a space). A word in a stand-in face
+  stands on the baseline of the text's own font, in every editor's PDF and the e-book's
+  (`FaceSource.fallback`, docs-pdf-export.md, Faces). Acceptance: `shaped Hindi and
+Thai glyphs carry their word in reading order`, `Hindi and Thai words extract as their text,
+their glyphs where the font puts them`.
   Browser line breaks, alignment and fallback-face geometry remain authoritative.
   DOM measurement reads the union bounds of complete grapheme clusters: Firefox may give a base letter
   a zero-width range while its following mark carries the cluster width. Neither
@@ -926,7 +958,15 @@ the hosted fonts`, `a score PDF draws Korean, Hindi and Thai lyrics without the 
   one positioned text array in visual order, which readers resolve back to logical
   text. Positioned marks and non-text components (such as separate Arabic dots)
   have vector outlines; marks also carry their original Unicode in blank glyphs
-  at the baseline. Ligatures draw once and carry one Unicode code per character.
+  at the baseline. Marks stack as browsers stack them: the ring of Thai's sara am under the
+  tone mark, an Arabic vowel above its shadda whichever was typed first (`the ring of Thai's
+sara am stands under the tone mark, the tone mark above it`).
+  Ligatures draw once. In right-to-left text they carry one Unicode code per character; in
+  left-to-right text one code carries them all, as a virama on a code of its own lay on the
+  next glyph's virama and readers dropped one (`a Hindi glyph of several letters has one code
+for them, so no virama lies on the next`). Letter spacing goes after each character a reader
+  sees, its marks kept on it, and never between joined letters (`letter spacing moves Hindi and
+Thai letters apart, their marks with them; Arabic stays joined`).
   Blank glyphs have a minimal positive advance, cancelled by text positioning, so
   readers retain the first character of a ligature. RTL word spaces are explicit.
   Text stays selectable and searchable in logical order. Both libraries are MIT,
@@ -937,11 +977,23 @@ the hosted fonts`, `a score PDF draws Korean, Hindi and Thai lyrics without the 
   PDFium also preserves the accented phrase exactly. Font subsets retain the blank
   space glyph for Unicode represented by positioned outlines and ligatures.
   Zero-width joiners and non-joiners affect shaping and keep their original Unicode
-  mappings; they must not turn into word spaces when fontkit hides their outlines.
+  mappings; they must not turn into word spaces when fontkit hides their outlines. Every
+  downloaded slice of a face that draws some of the text gets them (`a joiner goes into every
+slice of the text that has it, so Marathi keeps its eyelash ra`).
   Reader limitations: PDF.js may insert whitespace before a combining mark or
   omit it between directional runs; the mixed-line assertion compares its logical
   characters. PDFium guesses the base direction of mixed Latin/RTL lines and can
   reorder their runs and punctuation, despite correct positions and Unicode maps.
+- **Docs and Sheets PDFs** (and the CLI's, the same code): the families are mostly Office
+  ones, whose coverage is unknown, so after every other face an export tries the fallbacks
+  of Arabic, Thai and Devanagari for the characters it holds (`scriptFaces`), regular and,
+  for bold text, bold; italic text is slanted. Docs adds Hangul's; Sheets has its own CJK
+  order. Hebrew, Greek and Cyrillic need none: Liberation draws them. The files are fetched
+  only for a document with such text, once each: Arabic 162 KB, Devanagari 118 KB, Thai
+  26 KB, Hangul only the slices its syllables touch. The e-book PDF takes its fallbacks
+  from the same table (`fallbackText`). Acceptance: `Arabic, Hindi, Thai and Korean have
+faces that draw them, bold ones for bold text; Latin asks for none` (Docs), `Arabic, Hindi and
+Thai cells fall back to the GladOffice family of their script` (Sheets).
 - **HTML and SVG:** the export carries the fallbacks' files for the characters they
   draw, as it carries the box's own family, and uses the same `font-family` lists.
 - **PPTX:** a run is split where the drawing family changes, each part naming its own

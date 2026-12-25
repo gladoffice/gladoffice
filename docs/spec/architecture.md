@@ -2455,12 +2455,14 @@ commit}}` (`files`: how many it holds; `commit`: the commit of `gladoffice/asset
     - `music`: `packages/music-library/library/` without `LICENSE-CONTENT` (in git) and
       `scores/` (the group `music-scores`); its git is `gladoffice/assets` too.
     - `assets:fetch` checks the pack's SHA-256, extracts it once into the shared read-only
-      store, links the files and writes the pack's name into `.cache/snapshots/<group>`. A
-      group is complete when that stamp is the pinned pack and its folders hold `files` files.
+      store, links the files and writes the pack's name and SHA-256 into `.cache/snapshots/<group>`
+      (the name alone in older checkouts, which is taken as it is). A group is complete when that stamp is the pinned pack and its folders hold `files` files.
       The stamp is written last, so a fetch cut short is never taken for a complete one, and
       the next fetch finishes it.
     - A changed pin replaces the group's files. A file that is neither the old pack's nor the
       new one's is a local edit: the fetch names it and changes nothing, unless `--replace`.
+      So are the files of an earlier pack of the same name, a tag packed again, as that pack is
+      no longer in the store to compare them with.
     - **Editing.** `bun run assets:edit templates` puts writable copies of the files of the
       `gladoffice/assets` clone (`../assets` beside the main checkout, or
       `GLADOFFICE_ASSETS_CLONE`) in place of the links; a fetch then leaves the group alone.

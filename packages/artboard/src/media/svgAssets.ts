@@ -84,11 +84,11 @@ function replaceIn(list: CanvasElement[], id: string, el: CanvasElement): boolea
 
 /**
  * A library asset's markup inserted as native elements (svg-asset-library.md, 11), one
- * undo step, the asset group selected: into the empty placeholder `placeholderId` (by
- * default the selected one), fitted and centred in its box, in its place in the stacking
- * order; else centred on `at` (a drop) or on the visible page, at a picture's width. `pack`:
- * the library pack it was read from, recorded on the group (section 13, Provenance). The
- * asset group's id.
+ * undo step of its own (a drag may go on while its file is read), the asset group selected:
+ * into the empty placeholder `placeholderId` (by default the selected one), fitted and
+ * centred in its box, in its place in the stacking order; else centred on `at` (a drop) or
+ * on the visible page, at a picture's width. `pack`: the library pack it was read from,
+ * recorded on the group (section 13, Provenance). The asset group's id.
  */
 export function placeAssetMarkup(
   svg: string,
@@ -109,7 +109,7 @@ export function placeAssetMarkup(
     group.x = Math.round(frame.x + (box.width - native.frame.width) / 2 + group.x)
     group.y = Math.round(frame.y + (box.height - native.frame.height) / 2 + group.y)
     const pageIndex = editor.pageIndex
-    editor.mapDocument((d) => void replaceIn(d.pages[pageIndex]!.elements, placeholderId, group))
+    editor.mapApart((d) => void replaceIn(d.pages[pageIndex]!.elements, placeholderId, group))
     editor.select([group.id])
     return group.id
   }
@@ -118,11 +118,11 @@ export function placeAssetMarkup(
     where.pack,
   )
   if (!where.at) {
-    insertElements([group])
+    editor.apart(() => insertElements([group]))
     return group.id
   }
   group.x = Math.round(where.at.x - group.width / 2)
   group.y = Math.round(where.at.y - group.height / 2)
-  editor.addElements([group])
+  editor.apart(() => editor.addElements([group]))
   return group.id
 }

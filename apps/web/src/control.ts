@@ -36,6 +36,7 @@ import {
   type Schema,
 } from './control-catalog'
 import { controlFinders } from './control-find'
+import { unmarkedTurns } from './control-turns'
 
 export { ControlError, newKinds, type NewKind } from './control-catalog'
 
@@ -349,6 +350,7 @@ export function createWorkspaceControl(
   /** Runs this caller began in other tabs, by tab id, and the last one per tab. */
   const held = new Map<string, HeldRun>()
   const last = new Map<string, HeldRun>()
+  const unmarked = unmarkedTurns()
   /** The latest delivery per tab id. */
   const delivered = new Map<string, Delivery>()
 
@@ -745,18 +747,15 @@ export function createWorkspaceControl(
       const request = { [place]: input[place] } as NavigateTarget
       return { moved: unwrap(await editor(target).navigate(request)) }
     },
-    async tab_inspect(input, { signal }) {
-      const target = tab(input.tabId)
-      const surface = await surfaceOf(target, signal)
-      return unwrap(
-        await surface.inspect({
-          ...(input.selectionId !== undefined ? { selectionId: input.selectionId as string } : {}),
-          ...(bridge ? { outside: true } : {}),
-          reader,
-        }),
-      )
-    },
-    async tab_execute(input, { signal, onProgress, confirm, turn }) {
+    tab_inspect: (input, { signal, turn }) =>
+      unmarked.look(async (look) => {
+        const surface = await surfaceOf(tab(input.tabId), signal)
+        const { selectionId } = input as { selectionId?: string }
+        const request = { ...(selectionId !== undefined ? { selectionId } : {}), reader }
+        const outside = bridge ? { outside: true } : {}
+        return unwrap(await surface.inspect({ ...request, ...outside, turn: turn ?? look }))
+      }),
+    async tab_execute(input, { signal, onProgress, confirm, turn = unmarked.now() }) {
       const target = tab(input.tabId)
       const surface = await surfaceOf(target, signal)
       let run = held.get(target.id)

@@ -128,6 +128,8 @@ export default {
   mix: 'Adunan',
   delay: 'Lengahan',
   decay: 'Susutan',
+  labelsGone:
+    '{count, plural, other {# label}} dibuang bersama bunyi itu: {names}. Buat asal akan memulihkannya.',
   tailNote:
     'Kesan tamat di hujung pilihan. Pilih juga sedikit ruang senyap selepas bunyi untuk mendengar kesan itu beransur hilang.',
   highPass: 'Penapis laluan tinggi',
@@ -151,7 +153,8 @@ export default {
   addLabel: 'Tambah label',
   exportLabels: 'Eksport julat berlabel',
   labelsExported: '{count, plural, other {# julat berlabel}} dieksport.',
-  labelsNotKept: 'Label hanya disimpan dalam fail WAV. Fail ini telah disimpan tanpa label.',
+  labelsNotKept:
+    'Label seperti keadaannya sekarang tiada dalam fail ini. Untuk mengekalkannya, simpan sebagai WAV, FLAC atau projek .gladaudio.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, other {# bunyi dalam projek tidak dimainkan oleh mana-mana klip dan tidak akan disertakan apabila projek disimpan semula.}}',

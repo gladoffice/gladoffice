@@ -101,14 +101,19 @@ Alpha ships it on, with no Preview label. With it off:
   an embedded HTML layer's section, and Properties' Effects, font field and dropdowns (any
   selection; 2026-12-07, when those dropdowns became LazySelects: until the parts are there a
   dropdown's label stands alone); since build 34 also the box a text layer is typed in
-  on the canvas (`TextEditBox.svelte`, its own chunk). The Basic shapes flyout's thumbnails and a gallery shape's yellow
+  on the canvas (`TextEditBox.svelte`, its own chunk), and since 2026-12-24 Animate mode's
+  timeline (`components/Timeline`, the `svg-timeline` chunk with the number field the onion
+  skin's settings share, about 9 KB Brotli): a drawing without tracks opens in Design mode,
+  which shows none, and one that opens in Animate mode waits for it, so its timeline is there
+  from the start. The Basic shapes flyout's thumbnails and a gallery shape's yellow
   handles join the shape gallery's chunk, which they wait for anyway; the canvas's right-click
   layer menu the Layers panel's chunk, which shows it too; a selected bone's Properties section
   the Bones panel's chunk (`onUseAfterOpen`, so the offline copy holds them, the Layers panel
   too). Acceptance (`lazy-parts.test.ts`): `no first-use part is in the first open`, `a
 rectangle's handles and Properties section load with the first selected rectangle`, `the
-Node tool's points load with its first use`, `the canvas layer menu loads with the first
-right-click`.
+Node tool's points load with its first use`, `the timeline loads with the first Animate
+mode, never in Design mode`, `the canvas layer menu loads with the first right-click`;
+  `SVG first open holds no timeline` (`tools/tests/check-web-build.test.mjs`).
 - **Editor contract:** `mountEditor(container, context)` returns the `EditorHandle`. The
   shell owns the File menu, Quick access, the title bar, autosave and recovery, the close
   guard, theme and language. The editor reports dirty state and title through
@@ -1408,7 +1413,11 @@ same bytes as the dialog`.
   cannot write are left out. What a PDF page cannot hold is left out or simplified, and
   each kind is said once (a notice in the app, a result warning with code `pdf_export` in
   the CLI): `export.pdf.keptMarkup` (clip paths, masks, filters and other kept SVG markup
-  are left out), `export.pdf.textFont` (text in {fonts} is drawn in Helvetica),
+  are left out), `export.pdf.textFont` (text in {fonts} is drawn in Helvetica; not said of
+  Helvetica itself),
+  `export.pdf.leftOut` (names the characters left out, once each, five at most, and is there
+  only when a character that shows was: `names five characters at most, no invisible one, and
+no font for text in Helvetica`),
   `export.pdf.pictures` (pictures other than PNG and JPEG are left out),
   `export.pdf.stopOpacity` (gradient stop transparency is drawn opaque). The PDF tab has
   the file name only (no scale or background: the page is the artboard and its ground);
@@ -2058,7 +2067,8 @@ and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   are document content and are the same in both themes.
 - **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
   editor's own entries) above the editor, exactly as in Image and Code & Text
-  (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
+  (shell.md, Shared editor File menu). Save is on from the start in a tab that opens with
+  unsaved work (`a drawing restored with unsaved edits can be saved before the next edit`). The editor draws no title bar, File menu, theme
   switch or language picker of its own. Its menu buttons, menus and tool buttons are the
   reference for the SVG family (shell.md, Editor families) and are drawn by the shared
   pieces in `packages/ui` (`menu-bar.css`, `MenuBar.svelte`); its look is unchanged.

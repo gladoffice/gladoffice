@@ -319,8 +319,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Les tracés d’écrêtage, les masques, les filtres et le reste du balisage SVG conservé sont omis du PDF.',
-  'export.pdf.textFont':
-    'Le texte en {fonts} est dessiné en Helvetica ; les caractères qu’elle ne contient pas sont omis.',
+  'export.pdf.textFont': 'Le texte en {fonts} est dessiné en Helvetica.',
+  'export.pdf.leftOut': 'Les caractères absents d’Helvetica sont omis : {characters}',
   'export.pdf.pictures': 'Les images autres que PNG et JPEG sont omises du PDF.',
   'export.pdf.stopOpacity':
     'La transparence des points du dégradé est dessinée opaque dans le PDF.',

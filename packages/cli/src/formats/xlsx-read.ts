@@ -45,6 +45,7 @@ import {
   type NotEvaluated,
   arrayFormulaCells,
   arrayFormulasWarning,
+  notEvaluatedWarning,
   boundingBox,
   recalcRangeForRead,
 } from './xlsx-formulas'
@@ -338,6 +339,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
         const box = boundingBox(pending)
         const evaluated = await recalcRangeForRead(client, path, meta.name, box, pending.length)
         notEvaluated = evaluated.notEvaluated
+        if (notEvaluated) warnings.push(notEvaluatedWarning(notEvaluated))
         const cells = evaluated.cells
         for (const cell of cells) {
           const r = cell.row - bounds.startRow

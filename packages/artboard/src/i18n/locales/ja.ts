@@ -1558,6 +1558,8 @@ export default {
   'This text is too long for a QR code': 'このテキストはQRコードには長すぎます',
   'A chart holds at most 1,000 categories and 255 series':
     '1つのグラフに含められるのは、カテゴリ1,000件と系列255件までです',
+  'Titles and names in a chart hold at most 500 characters':
+    'グラフ内のタイトルと名前は500文字までです',
   'Pages scaled to fit slides of 1 to 56 inches':
     '1～56インチのスライドに収まるようにページを拡大縮小しました',
   'A PowerPoint chart holds at most 255 series':

@@ -76,6 +76,12 @@ export function sliceText(
     while (at >= 0 && !covers[at]!(char.codePointAt(0)!)) at--
     if (at >= 0) textOf.set(faces[at]!, (textOf.get(faces[at]!) ?? '') + char)
   }
+  // a joiner shapes the letters beside it, so every other file that draws some of the text
+  // needs it too
+  for (const joiner of new Set(text.match(/[\u200c\u200d]/g)))
+    for (const [face, chars] of textOf)
+      if (!chars.includes(joiner) && covers[faces.indexOf(face)]!(joiner.codePointAt(0)!))
+        textOf.set(face, chars + joiner)
   return textOf
 }
 

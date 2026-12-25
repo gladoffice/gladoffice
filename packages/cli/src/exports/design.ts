@@ -33,6 +33,7 @@ import {
 } from '../formats/design-export'
 import { pictureBrowser } from '../formats/image-browser'
 import { qualityStart, savedAs, saveFlags } from '../formats/image-file'
+import { pictureTextNote } from '../text-in-picture'
 import type { ExportCall, Produced } from './types'
 import { PICTURE_ONLY_SLIDES } from './design-routes'
 import { jpegQuality, scale, writePagePictures } from './page-pictures'
@@ -113,6 +114,7 @@ async function pdf({ input, from, args, ctx }: ExportCall): Promise<Produced> {
     pages: number
     missingFonts: string[]
     textLayer: boolean
+    pictureTexts: string[]
   }>(
     input,
     ctx,
@@ -127,6 +129,8 @@ async function pdf({ input, from, args, ctx }: ExportCall): Promise<Produced> {
       message: `text in ${made.missingFonts.join(', ')} is part of the page picture, not selectable text: the PDF has no file of that font to embed`,
       suggestion: 'use a GladOffice font (guide design) for text that must be selectable',
     })
+  const inPicture = pictureTextNote(made.pictureTexts)
+  if (inPicture) ctx.warn({ code: 'text_in_picture', message: inPicture })
   return {
     bytes,
     detail: {
@@ -613,4 +617,5 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'fly_through_not_in_pptx',
   'svg_pages_zip',
   'missing_alt',
+  'text_in_picture',
 ] as const

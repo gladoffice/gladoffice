@@ -42,14 +42,17 @@ async function exportPdfFile(doc: ArtboardDocument, o: { scale: number } & Paged
   begin()
   let missing: string[] = []
   let textLayer = false
+  const pictureTexts: string[] = []
   const blob = await exportPdf(doc, {
     scale: o.scale,
     pageIndexes: o.pages,
     onProgress: exportProgress,
     onMissingFonts: (families) => (missing = families),
     onTextLayer: (selectable) => (textLayer = selectable),
+    onPictureTexts: (texts) => pictureTexts.push(...texts),
   })
-  return { bytes: await keep(blob), pages: count(doc, o), missingFonts: missing, textLayer }
+  const bytes = await keep(blob)
+  return { bytes, pages: count(doc, o), missingFonts: missing, textLayer, pictureTexts }
 }
 
 /** Every page as a PNG or JPEG, in the dialog's ZIP (`pagesZip`). */

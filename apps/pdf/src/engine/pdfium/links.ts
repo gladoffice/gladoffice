@@ -2,7 +2,7 @@
 /** Link annotations: list, add, remove. */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
-import { readF32, readUtf8, withAlloc, withUtf8, writeF32 } from './memory';
+import { readF32, readUtf8, withAlloc, withUtf16, withUtf8, writeF32 } from './memory';
 import { createPageDestination, PDFACTION_GOTO, PDFACTION_URI, readDest } from './bookmarks';
 
 const FPDF_ANNOT_LINK = 2;
@@ -117,34 +117,67 @@ export function addLink(
 }
 
 function openPage(doc: PdfDocument, annot: number, pageIndex: number, y?: number): void {
+  const { m, handle } = doc;
   const dest = createPageDestination(doc, pageIndex, y);
-  const action = doc.m.EPDFAction_CreateGoTo(doc.handle, dest);
-  if (!action || !doc.m.EPDFAnnot_SetAction(annot, action))
+  // A /Dest, as Word writes it, goes before an action, and PDFium can only make it a name.
+  if (m.FPDFAnnot_HasKey(annot, 'Dest')) {
+    let n = m.FPDF_CountNamedDests(handle);
+    while (m.FPDF_GetNamedDestByName(handle, `page-link-${n}`)) n++;
+    const name = `page-link-${n}`;
+    if (m.EPDFNamedDest_SetDest(handle, name, dest)) {
+      withUtf16(m, name, (ptr) => m.FPDFAnnot_SetStringValue(annot, 'Dest', ptr));
+      return;
+    }
+  }
+  const action = m.EPDFAction_CreateGoTo(handle, dest);
+  if (!action || !m.EPDFAnnot_SetAction(annot, action))
     throw new PdfError('INTERNAL', 'Cannot set link destination');
+}
+
+/** The place in its document that `annot` opens: 0 for a link without one, null for no link. */
+function destOf({ m, handle }: PdfDocument, annot: number): number | null {
+  const link = m.FPDFAnnot_GetSubtype(annot) === FPDF_ANNOT_LINK && m.FPDFAnnot_GetLink(annot);
+  if (!link) return null;
+  const action = m.FPDFLink_GetAction(link);
+  const goes = action && m.FPDFAction_GetType(action) === PDFACTION_GOTO;
+  return m.FPDFLink_GetDest(handle, link) || (goes && m.FPDFAction_GetDest(handle, action)) || 0;
+}
+
+/** Every link to a page that `moved` names opens the page it gives. */
+export function moveLinks(doc: PdfDocument, moved: ReadonlyMap<number, number>): void {
+  const m = doc.m;
+  for (let page = 0; page < doc.pageCount; page++)
+    for (let i = m.EPDFPage_GetAnnotCountRaw(doc.handle, page) - 1; i >= 0; i--) {
+      const annot = m.EPDFPage_GetAnnotRaw(doc.handle, page, i);
+      if (!annot) continue;
+      const dest = destOf(doc, annot);
+      if (dest) {
+        const { pageIndex, y } = readDest(doc, dest);
+        const to = moved.get(pageIndex!);
+        if (to !== undefined) openPage(doc, annot, to, y);
+      }
+      m.FPDFPage_CloseAnnot(annot);
+    }
 }
 
 /**
  * PDFium's import leaves a link to a page that comes later in the list without a target, and one
- * to a named place: the copies of `list` in `doc`, from page `at` on, get them back.
+ * to a named place without it or with the place of that name in `doc`: the copies of `list` in
+ * `doc`, from page `at` on, get theirs back.
  */
 export function mendLinks(doc: PdfDocument, src: PdfDocument, list: number[], at: number): void {
   const m = doc.m;
-  const destOf = ({ handle }: PdfDocument, annot: number) => {
-    const link = m.FPDFAnnot_GetSubtype(annot) === FPDF_ANNOT_LINK && m.FPDFAnnot_GetLink(annot);
-    if (!link) return null;
-    const action = m.FPDFLink_GetAction(link);
-    const goes = action && m.FPDFAction_GetType(action) === PDFACTION_GOTO;
-    return m.FPDFLink_GetDest(handle, link) || (goes && m.FPDFAction_GetDest(handle, action)) || 0;
-  };
   list.forEach((page, k) => {
     for (let i = m.EPDFPage_GetAnnotCountRaw(src.handle, page) - 1; i >= 0; i--) {
       const from = m.EPDFPage_GetAnnotRaw(src.handle, page, i);
       const to = m.EPDFPage_GetAnnotRaw(doc.handle, at + k, i);
       const dest = destOf(src, from);
-      if (dest && destOf(doc, to) === 0) {
+      const now = destOf(doc, to);
+      if (dest && now !== null) {
         const { pageIndex, y } = readDest(src, dest);
         const target = list.indexOf(pageIndex!);
-        if (target >= 0) openPage(doc, to, at + target, y);
+        const right = now && list[readDest(doc, now).pageIndex! - at] === pageIndex;
+        if (target >= 0 && !right) openPage(doc, to, at + target, y);
       }
       m.FPDFPage_CloseAnnot(from);
       m.FPDFPage_CloseAnnot(to);

@@ -123,6 +123,7 @@ export default {
   mix: '混合比例',
   delay: '延迟',
   decay: '衰减',
+  labelsGone: '{count, plural, other {#个标记}}随声音一起移除了：{names}。撤销即可恢复。',
   tailNote: '效果会在选区末尾停止。要听到尾音，请将声音之后的一段静音也选入。',
   highPass: '高通滤波器',
   lowPass: '低通滤波器',
@@ -145,7 +146,7 @@ export default {
   addLabel: '添加标记',
   exportLabels: '导出标记区间',
   labelsExported: '已导出{count, plural, other {#个标记区间}}。',
-  labelsNotKept: '只有WAV文件可保留标记。此文件已保存，未包含标记。',
+  labelsNotKept: '当前的标记未保存在此文件中。要保留标记，请保存为WAV、FLAC或.gladaudio项目。',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, other {项目中有#段声音未被任何片段使用，下次保存时将不再保留。}}',

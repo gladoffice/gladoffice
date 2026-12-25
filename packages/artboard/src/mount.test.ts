@@ -501,6 +501,28 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
+  it('a design file keeps its tab named as the file, and a later rename in the editor reaches it', async () => {
+    // saved as Flyer.glad while the document inside still had its untitled name
+    const bytes = await writeGlad(createDocument({ width: 300, height: 400 }))
+    const file = { id: 'f', name: 'Flyer.glad', bytes, mimeType: '', lastModified: 1 }
+    const ctx = context({ file })
+    const handle = await mountEditor(container(), ctx)
+    expect(ctx.onTitle).not.toHaveBeenCalled()
+    editor.mapDocument((doc) => void (doc.name = 'Summer sale'))
+    flushSync()
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Summer sale', true)
+    handle.dispose()
+
+    // a recovery copy of a named document: the tab only takes a name said to be real
+    const named = await writeGlad(createDocument({ name: 'My plan', width: 300, height: 400 }))
+    const again = context({ file: { ...file, bytes: named }, unsaved: true })
+    const restored = await mountEditor(container(), again)
+    editor.mapDocument((doc) => void (doc.name = 'My second plan'))
+    flushSync()
+    expect(again.onTitle).toHaveBeenLastCalledWith('My second plan', true)
+    restored.dispose()
+  })
+
   it('creates a design from a template id', async () => {
     const template: Template = {
       id: 'poster-x',

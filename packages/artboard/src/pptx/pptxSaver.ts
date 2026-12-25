@@ -6,13 +6,20 @@ import { region } from '@gladoffice/platform/region'
 import { isStaleChunkError } from '@gladoffice/platform/stale-chunk'
 import { pptx, type PptxBase } from '../host/capabilities'
 import type { ArtboardDocument } from '../types'
+import { copiedIds } from '../utils/resize'
 
 export type Picture = { bytes: Uint8Array; ext: string } | null
 
 export type ToSaver =
   | { kind: 'open'; base: PptxBase }
   | { kind: 'loaded'; snapshot: ArtboardDocument }
-  | { kind: 'save'; id: number; doc: ArtboardDocument; region: string }
+  | {
+      kind: 'save'
+      id: number
+      doc: ArtboardDocument
+      copied: ReadonlyMap<string, string>
+      region: string
+    }
   /** `failed`: why the picture could not be loaded; the save fails, and the next one writes it */
   | { kind: 'picture'; id: number; picture: Picture; failed?: string }
 
@@ -109,7 +116,8 @@ export function pptxSaver(
       return new Promise((resolve, reject) => {
         const id = next++
         pending.set(id, { doc, resolve, reject })
-        w.postMessage({ kind: 'save', id, doc, region: region() } satisfies ToSaver)
+        const message = { kind: 'save', id, doc, copied: copiedIds, region: region() } as const
+        w.postMessage(message satisfies ToSaver)
       })
     },
   }
@@ -124,7 +132,7 @@ function pageSaver(base: PptxBase, loadImage: (src: string) => Promise<Picture>)
     },
     save: async (doc: ArtboardDocument): Promise<SavedPptx> => {
       const { savePptxOnto, exportLosses } = await pptx()
-      const saved = await savePptxOnto(doc, base, { loadImage })
+      const saved = await savePptxOnto(doc, base, { loadImage, copied: copiedIds })
       base = { bytes: saved.bytes, source: saved.source, snapshot: doc }
       const { lost, ...losses } = exportLosses(saved.notice)
       return { bytes: saved.bytes, skipped: lost.length, ...losses }

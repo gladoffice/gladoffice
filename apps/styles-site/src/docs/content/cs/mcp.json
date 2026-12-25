@@ -423,5 +423,21 @@
   "c3469e6c45142491": "snímky .glad: izolovaně spustit kód, kterému důvěřujete; jinak použít náhledové obrázky",
   "69226b7234a79b3c": "video→gif: s",
   "00caa6b76b6a8cfe": "30 pro video, 15 pro gif/apng/webp; 1-24 pro video→gif",
-  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)",
+  "a57cc9f54ec05014": "strict (výchozí): při odmítnuté operaci se nezapíše nic; best-effort: zapíše platné operace (image, audio: ty před první odmítnutou) a odpoví partial",
+  "665bce9cf831b1fc": "heslo zašifrovaného souboru (při uložení zůstane)",
+  "d5d4a482686361ff": "heslo k zašifrovanému souboru PDF, .docx, .xlsx nebo .pptx",
+  "3886db866862b208": "xlsx→csv, csv→xlsx: XX, např. DE, US",
+  "5970d1e188f6819e": "Vytvoří nový sešit z dat (data): 2rozměrného pole hodnot buněk, objektu { \"sheets\": [{ \"name\", \"rows\" }] } pro několik listů nebo souboru .csv/.json. Řetězce začínající \"=\" jsou vzorce; datum je buňka { \"date\": \"2026-01-15\" }. Zadejte právě jeden z parametrů data nebo from. Formátování, grafy, další listy: sheet_apply.",
+  "4477aec88e353ae4": "detail.fingerprint z read; soubor od té doby změněný se odmítne (stale)",
+  "a4a07ed7f9d5f2f7": "autor sledovaných změn (track) a také komentářů a odpovědí, u nichž operace autora neuvádí",
+  "a6ec6cbc66f283b5": "zaznamenává úpravy obsahu jako sledované změny (autor: author, výchozí \"AI Assistant\"); úpravu, kterou takto zaznamenat nelze (záhlaví, poznámky, vzhled stránky), uvede odpověď",
+  "713a75925646bad3": "vypíše pole (SEQ, REF, DATE, PAGE, TOC …) v těle dokumentu s indexem bloku (lastBlockIndex: kde končí pole přes několik bloků) a pole v záhlavích a zápatích s jejich částí, ne pole v poznámkách pod čarou a na konci: kód pole, uložený výsledek a zda ho Word při otevření přepočítá",
+  "3a2b87a06fdb76ab": "heslo zašifrovaného souboru",
+  "4ca5740f5870a4c4": "heslo zašifrované šablony (zůstane i ve sloučených souborech)",
+  "3f8ebf835309b440": "Prohledá knihovnu 3D modelů CC0: identifikátory, názvy, kategorie, velikosti v metrech, počty trojúhelníků. Identifikátor použijte jako {\"op\":\"addModel3d\",\"page\":0,\"src\":\"model:<id>\"} v design_apply. Oznámí, když knihovna není nainstalovaná.",
+  "db281c10543b76c6": "heslo k zašifrovanému souboru .docx, .xlsx nebo .pptx",
+  "44b53741b774fd71": "heslo zašifrovaného souboru .xlsx (při uložení zůstane)",
+  "f16fa34aca367638": "pouze uvedené sloupce oblasti, např. A,C,E:G",
+  "544dd0cc8e42641d": "heslo zašifrovaného souboru .pptx (při uložení zůstane)"
 }

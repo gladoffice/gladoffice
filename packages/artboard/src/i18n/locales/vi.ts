@@ -1559,6 +1559,8 @@ export default {
   'This text is too long for a QR code': 'Văn bản này quá dài đối với mã QR',
   'A chart holds at most 1,000 categories and 255 series':
     'Một biểu đồ chứa tối đa 1.000 danh mục và 255 chuỗi dữ liệu',
+  'Titles and names in a chart hold at most 500 characters':
+    'Tiêu đề và tên trong biểu đồ chứa tối đa 500 ký tự',
   'Pages scaled to fit slides of 1 to 56 inches':
     'Đã đổi tỷ lệ các trang cho vừa trang chiếu từ 1 đến 56 inch',
   'A PowerPoint chart holds at most 255 series':

@@ -424,5 +424,21 @@
   "c3469e6c45142491": "fotogrammi .glad: esegue in una sandbox il codice di cui ti fidi; altrimenti usa le immagini statiche",
   "69226b7234a79b3c": "video→gif: s",
   "00caa6b76b6a8cfe": "30 per i video, 15 per gif/apng/webp; 1-24 per video→gif",
-  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)",
+  "a57cc9f54ec05014": "strict (predefinito): un’operazione rifiutata non scrive nulla; best-effort: scrive le operazioni valide (image, audio: quelle precedenti la prima rifiutata) e risponde partial",
+  "665bce9cf831b1fc": "password di un file crittografato (mantenuta al salvataggio)",
+  "d5d4a482686361ff": "password di un PDF, .docx, .xlsx o .pptx crittografato",
+  "3886db866862b208": "xlsx→csv, csv→xlsx: XX, ad es. DE, US",
+  "5970d1e188f6819e": "Crea una cartella di lavoro da dati (data): un array a 2 dimensioni di valori delle celle, { \"sheets\": [{ \"name\", \"rows\" }] } per più fogli o un file .csv/.json. Le stringhe che iniziano con \"=\" sono formule; una data è la cella { \"date\": \"2026-01-15\" }. Indica esattamente uno dei parametri data o from. Per formattazione, grafici e ulteriori fogli: sheet_apply.",
+  "4477aec88e353ae4": "detail.fingerprint di read; un file modificato nel frattempo viene rifiutato (stale)",
+  "a4a07ed7f9d5f2f7": "autore delle revisioni (track) e dei commenti e delle risposte la cui operazione non ne indica uno",
+  "a6ec6cbc66f283b5": "registra le modifiche al contenuto come revisioni (autore: author, predefinito \"AI Assistant\"); una modifica che non può essere registrata (intestazioni, note, impostazione pagina) viene segnalata nella risposta",
+  "713a75925646bad3": "elenca i campi (SEQ, REF, DATE, PAGE, TOC …) del corpo con l’indice del blocco (lastBlockIndex: dove termina un campo che si estende su più blocchi) e quelli di intestazioni e piè di pagina con la relativa parte, non quelli nelle note: codice di campo, risultato memorizzato e se Word lo ricalcola all’apertura",
+  "3a2b87a06fdb76ab": "password di un file crittografato",
+  "4ca5740f5870a4c4": "password di un modello crittografato (mantenuta nei file uniti)",
+  "3f8ebf835309b440": "Cerca nella libreria di modelli 3D CC0: ID, nomi, categorie, dimensioni in metri, triangoli. Usa un ID come {\"op\":\"addModel3d\",\"page\":0,\"src\":\"model:<id>\"} in design_apply. Lo segnala se non è installata.",
+  "db281c10543b76c6": "password di un .docx, .xlsx o .pptx crittografato",
+  "44b53741b774fd71": "password di un .xlsx crittografato (mantenuta al salvataggio)",
+  "f16fa34aca367638": "solo le colonne indicate dell’intervallo, ad es. A,C,E:G",
+  "544dd0cc8e42641d": "password di un .pptx crittografato (mantenuta al salvataggio)"
 }

@@ -587,6 +587,8 @@ export const en = {
   'This text is too long for a QR code': 'This text is too long for a QR code',
   'A chart holds at most 1,000 categories and 255 series':
     'A chart holds at most 1,000 categories and 255 series',
+  'Titles and names in a chart hold at most 500 characters':
+    'Titles and names in a chart hold at most 500 characters',
   'Pages scaled to fit slides of 1 to 56 inches': 'Pages scaled to fit slides of 1 to 56 inches',
   'A PowerPoint chart holds at most 255 series': 'A PowerPoint chart holds at most 255 series',
   'Left out or reset, as the .glad format cannot hold them (values): {count}':

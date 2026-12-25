@@ -17,16 +17,16 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 122           |
+| pdf2docx     | `6f20ab6380`    | 161           |
 | pptx-engine  | `6f20ab6380`    | 211           |
 | pptx-ops     | `6f20ab6380`    | 21            |
-| pptx-render  | `6f20ab6380`    | 26            |
+| pptx-render  | `6f20ab6380`    | 27            |
 | xlsx-gateway | `6f20ab6380`    | 6431          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
-included. `bun run check:upstream` fails when an engine has more than its number, or when a
-changed file is not listed below. `open`: the engine is not split yet, so it is only reported.
+included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
+a changed file is not listed below: fewer lines can be a call of ours that an update took away. `open`: the engine is not split yet, so it is only reported.
 
 ## Where a change of ours goes
 
@@ -54,31 +54,49 @@ commit in the table above again (`init` if the engine has no vendor commit left)
 
 ## Update an engine
 
-In a worktree of its own, with nothing uncommitted. One engine at a time, in the order of the
-table; pptx-engine, pptx-ops and pptx-render belong together.
+In a worktree of its own, with nothing uncommitted, after `bun install` and `bun run assets:fetch`
+(the type checks and tests need both). `packages/xlsx-wasm/generated` is built
+(`packages/xlsx-wasm/README.md`) or copied from another worktree.
 
 ```bash
 git remote add upstream https://github.com/genspark-ai/genoffice   # once in a new clone
 git fetch upstream
-git log --oneline <commit in the table>..upstream/main -- packages/<engine>   # what is new
-node tools/upstream.mjs update <engine> <new upstream commit>
+git log -1 --format=%h upstream/main                               # <new>: the same for every engine
+git log --oneline <commit in the table>..<new> -- packages/<engine>   # what is new
+node tools/upstream.mjs update <engine> <new>
 ```
 
-The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
-again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the conflict places. Then:
+One engine at a time, in the order of the table. pptx-engine, pptx-ops and pptx-render belong
+together, and come before docx-engine, which imports pptx-engine.
 
-1. Resolve them: read why each side changed the line, and use the order above.
+The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
+again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the
+conflict places. `git merge --abort` gives it up. Then:
+
+1. Resolve them: read why each side changed the line, and use the order above. "Deleted by us"
+   (`DU` in `git status --short`) is a file we left out: read upstream's change for what our
+   replacement needs too, then `git rm` it.
 2. `bun install --lockfile-only` if a `package.json` changed; check a new dependency's licence and
    add it to NOTICE.md.
-3. `bun run --filter @gladoffice/<engine> typecheck`, the same for the packages and apps that
-   import it, and their tests.
+3. `git add` the files and `git commit` (the message is ready). The checks below compare with the
+   history, so they report false problems before it.
+4. `node tools/upstream.mjs lost <engine> HEAD~1` lists the lines of ours that are gone. Each needs a
+   reason: upstream has it now, or it stands there in another form.
+5. `bun run --filter @gladoffice/<engine> typecheck`, and the same for what imports it, also where
+   nothing conflicted: a name of upstream's that our files call or stand in for may have changed.
+
+   ```bash
+   grep -rlE "@gladoffice/<engine>['/]" packages apps --include=*.ts --include=*.svelte \
+     --exclude-dir=node_modules | cut -d/ -f1,2 | sort -u
+   ```
+
+6. The engine's tests that changed, its `tests/glad/`, every test its list below names, and the
+   tests of what imports it. Only they find a call of ours in a function that upstream no longer
+   uses. The browser tests of html2docx need a short `TMPDIR` (Chrome's socket path has a limit).
    A kind that is renamed or new (a transition, an effect, a chart) is often no type error in
    them: import real files with the old and the new engine and compare the result.
-4. Set the engine's commit and changed lines in the table, and correct its list below.
-   `bun run check:upstream` prints the number.
-5. `bun run check:licence-headers`, then `git commit` (the merge message is ready).
-
-To give up: `git merge --abort`.
+7. Set the engine's commit and changed lines in the table, and correct its list below.
+   `bun run check:upstream` prints the number. `bun run check:licence-headers`, then commit.
 
 ## Our changes
 
@@ -128,11 +146,16 @@ Per engine: file, why, and the test that fails without it.
   the header or footer carries it; a two-page document has headers too. Tests:
   `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`, where upstream expects one copy
   to stay.
-- `src/analyze/vector.ts`: a watermark over the text is not rasterized with it. Test:
-  `tests/glad/watermark.test.ts`.
+- `src/analyze/vector.ts`: a watermark over the text is not rasterized with it, nor a small table
+  whose borders are filled hairlines and that has nothing drawn in it. Tests: `tests/glad/watermark.test.ts`,
+  `tests/glad/hairlines.test.ts`.
 - `src/analyze/lists.ts`, `src/extract/fontname.ts`: the symbol-font bullets, and `SimSun,Bold`, as
   Word writes them. Test: `tests/glad/names-and-bullets.test.ts`.
 - `src/rebuild-pptx/rebuild.ts`: a fill painted twice is one shape. Test: `tests/glad/fills.test.ts`.
+- `src/rebuild-pptx/rebuild.ts`, `src/rebuild-pptx/text.ts`: links stay links, as in the Word file.
+  Test: `tests/glad/slide-links.test.ts`.
+- `tests/canvas-rebuild.test.ts`, `tests/links.test.ts`, `tests/rebuild.test.ts`: a saved `<w:p>` has a
+  `w14:paraId`, which is our docx-engine's.
 - Given up: our wording of the note on repeated headers; upstream's says the same.
 
 ### pptx-engine
@@ -208,6 +231,8 @@ The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's c
 - `src/build-chart.ts`: `dashArray` is exported, a label's own separator, no more x labels of a
   scatter chart than fit, and room for a line's legend key beside the plot. Test: `tests/glad/chart.test.ts`.
 - `src/build-slide.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
+- `src/image-dpi.ts`: without the `Buffer` import, as it asks for the global itself: Docs opens
+  without that package. Test: `tests/image-dpi.test.ts`, `tools/tests/check-web-build-lazy.test.mjs`.
 - `src/preset-geometry.ts`: the rounded callout as one outline. Test: `tests/glad/callout.test.ts`.
 - `src/render-tree.ts`: a marker's symbol, and the line and marker of a legend key. Test:
   `tests/glad/chart.test.ts`.

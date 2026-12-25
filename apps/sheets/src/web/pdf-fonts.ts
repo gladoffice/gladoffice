@@ -6,7 +6,8 @@
  * the metric-compatible face the app ships (Calibri and Aptos → Carlito, Arial →
  * Liberation Sans, Times New Roman → Liberation Serif, Cambria → Caladea, Courier New →
  * Liberation Mono), and the export names it. CJK text no face covers comes from the
- * GladOffice Noto Sans SC, TC, JP and KR families.
+ * GladOffice Noto Sans SC, TC, JP and KR families; Arabic, Thai and Hindi from the
+ * GladOffice family of their script.
  */
 import carlito from '@gladoffice/ui/fonts/Carlito-Regular.ttf?url'
 import carlitoBold from '@gladoffice/ui/fonts/Carlito-Bold.ttf?url'
@@ -29,7 +30,7 @@ import caladea from '@gladoffice/ui/fonts/Caladea-Regular.ttf?url'
 import caladeaBold from '@gladoffice/ui/fonts/Caladea-Bold.ttf?url'
 import caladeaItalic from '@gladoffice/ui/fonts/Caladea-Italic.ttf?url'
 import caladeaBoldItalic from '@gladoffice/ui/fonts/Caladea-BoldItalic.ttf?url'
-import { metricCompatible, sfntBytes, type SfntResult } from '@gladoffice/fonts'
+import { metricCompatible, scriptFaces, sfntBytes, type SfntResult } from '@gladoffice/fonts'
 import {
   faceLoader,
   fetchFace,
@@ -123,6 +124,7 @@ export async function pdfFaces(
 ): Promise<PdfFaces> {
   const drawn = new Map<string, Map<number, Set<string>>>()
   const cjk = new Set<string>()
+  const scripts = scriptFaces(bytesOf)
   for (const page of pages) {
     const doc = page.ownerDocument
     const walker = doc.createTreeWalker(page, NodeFilter.SHOW_TEXT)
@@ -137,6 +139,7 @@ export async function pdfFaces(
       const weight = isBold(style) ? 700 : 400
       const chars = weights.get(weight) ?? new Set<string>()
       weights.set(weight, chars)
+      scripts.add(text, weight === 700)
       for (const char of text) {
         if (/\s/.test(char)) continue
         chars.add(char)
@@ -173,11 +176,19 @@ export async function pdfFaces(
     const covered = new Set(result.faces.flatMap((face) => [...face.text]))
     rest = [...rest].filter((char) => !covered.has(char)).join('')
   }
+  const others = (await scripts.faces())
+    .flatMap(({ face, bold }, i) => register({ ok: true, faces: [face] }, `script ${i}`, bold))
+    .map((source) => ({ ...source, fallback: true }))
   const load = faceLoader(async (url) => bytes.get(url) ?? fetchFace(url))
   const choose: FaceChooser = (style) => {
     const family = familyNames(style.fontFamily)[0] ?? ''
-    const own = chosen.get(`${isBold(style) ? 700 : 400} ${family}`) ?? []
-    return [...own, ...fallbackFaces(style), ...cjkFaces]
+    const bold = isBold(style)
+    const own = chosen.get(`${bold ? 700 : 400} ${family}`) ?? []
+    // the cuts of the text's weight first
+    const script = [true, false].flatMap((same) =>
+      others.filter((face) => (face.bold === bold) === same),
+    )
+    return [...own, ...fallbackFaces(style), ...cjkFaces, ...script]
   }
   return { choose, load, substituted }
 }

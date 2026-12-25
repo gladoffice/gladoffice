@@ -271,15 +271,17 @@ export function cameraProps(camera: Camera, round = shown): CameraProps {
   }
 }
 
-/** a model's material names, each once */
-export function slotsOf(object: Object3D): string[] {
-  const names = new Set<string>()
-  object.traverse((node) => {
-    const m = (node as Mesh).material
-    if (m) for (const one of Array.isArray(m) ? m : [m]) names.add(one.name)
-  })
-  return [...names]
+/** the materials of an object's parts, each once */
+export function materialsOf(object: Object3D): Material[] {
+  const all = new Set<Material>()
+  object.traverse((node) => [(node as Mesh).material ?? []].flat().forEach((m) => all.add(m)))
+  return [...all]
 }
+
+/** a model's material names, each once */
+export const slotsOf = (object: Object3D): string[] => [
+  ...new Set(materialsOf(object).map((m) => m.name)),
+]
 
 /**
  * A deep copy of `source` with its own geometries and materials (shared ones stay shared

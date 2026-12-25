@@ -63,5 +63,7 @@
   "a6437a853f9d5a3a": "Vektorisiert eine Bildebene wie Bearbeiten › Bild nachzeichnen: je Farbe eine Formgruppe unmittelbar darüber. Das Bild wird ohne keepOriginal ausgeblendet und muss schon vor Beginn des Stapels in der Zeichnung liegen",
   "5697eb75db551e4c": "Legt Einfluss oder Weichheit einer einzelnen IK-Beschränkung fest",
   "3c714b2f09147f99": "Setzt wie das Bewegungsmenü Keyframes für eine Bewegung eines Elements mit Skelett oder eines Pixelelements (svg_read motions: walk, run…). Die Dauer verlängert sich bei Bedarf; bei einem Skelett mischen die übrigen Felder die Bewegung mit den vorhandenen Keyframes",
-  "05d5daed3b6dc20e": "Ersetzt die Zeichnung wie Datei › Lottie importieren durch eine Lottie-Datei (.json oder .lottie); danach erneut einlesen, um die IDs zu erhalten"
+  "05d5daed3b6dc20e": "Ersetzt die Zeichnung wie Datei › Lottie importieren durch eine Lottie-Datei (.json oder .lottie); danach erneut einlesen, um die IDs zu erhalten",
+  "29bb4dfd2f0e3c0b": "Größe und Hintergrund der Zeichenfläche, Informationen, Lottie-Import, durch Markup ersetzen",
+  "b06a2e9a979bea9d": "Ersetzt die Zeichnung durch SVG-Markup, wie „Übernehmen“ im Code-Modus; lesen Sie sie erneut, um die IDs zu erhalten"
 }

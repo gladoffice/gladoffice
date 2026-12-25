@@ -219,6 +219,8 @@ export default {
     'このテキストに必要なフォントを読み込めませんでした。編集は適用されていません。インターネットに接続して、もう一度お試しください。',
   'dialogs.error.fontCoverage':
     'このフォントには、これらの文字がすべて含まれているわけではありません。編集は適用されていません。',
+  'dialogs.error.fontLettersLeftOut':
+    'これらの文字に使えるフォントを読み込めなかったため、省略しました：{characters}',
   'dialogs.error.title': '問題が発生しました',
   'dialogs.error.invalidFile': '「{name}」は有効なPDFファイルではありません。',
   'dialogs.error.unsupportedSecurity':

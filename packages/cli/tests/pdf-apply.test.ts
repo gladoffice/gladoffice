@@ -355,6 +355,12 @@ describe('gladoffice pdf read and apply', () => {
     expect(readFileSync(paths[0], 'utf8')).toBe('not a zip')
   })
 
+  it('guide pdf says that passwords and signing are done by the user in the app, and that page labels are read only', async () => {
+    const { stdout } = await cli(['guide', 'pdf'])
+    expect(stdout).toMatch(/password and digital signing are the user's own steps in the app/)
+    expect(stdout).toMatch(/Page labels have no op/)
+  })
+
   it('pdf apply points a single unknown op to the PDF guide', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'source.pdf'), ['One'])
@@ -553,6 +559,10 @@ describe('gladoffice pdf read and apply', () => {
     expect(kind.json().detail.failures[0].usage).toContain(
       'pdf_fields_set {page, fieldIndex, name, value}',
     )
+    // the usage shows what an object field holds
+    const blank = { op: 'pdf_pages_insert_blank', beforePage: 1, count: 1, paper: 'A4' }
+    const paper = await cli(['pdf', 'apply', pdf, '--ops', ops(dir, [blank], 'paper.json')])
+    expect(paper.json().detail.failures[0].usage).toContain('"paper":{"width":')
     // a page past the end
     const past = await cli([
       'pdf',

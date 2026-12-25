@@ -316,8 +316,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Laluan keratan, topeng, penapis dan markup SVG lain yang dikekalkan tidak disertakan dalam PDF.',
-  'export.pdf.textFont':
-    'Teks dalam {fonts} dilukis dengan Helvetica; aksara yang tiada padanya ditinggalkan.',
+  'export.pdf.textFont': 'Teks dalam {fonts} dilukis dengan Helvetica.',
+  'export.pdf.leftOut': 'Aksara yang tiada dalam Helvetica ditinggalkan: {characters}',
   'export.pdf.pictures': 'Imej selain PNG dan JPEG tidak disertakan dalam PDF.',
   'export.pdf.stopOpacity': 'Ketelusan perhentian kecerunan dilukis legap dalam PDF.',
   'export.png.outputSize': '{width}×{height} px',

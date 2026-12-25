@@ -4,6 +4,7 @@ import {
   alignBox,
   baseStyle,
   clearRunStyles,
+  directed,
   formatParagraphs,
   paragraphsIn,
   textParagraphs,
@@ -89,20 +90,20 @@ export function shownParagraph(el: TextElement): ParagraphProps & { align: TextA
   const range = paragraphRange()
   const at = range?.id === el.id ? (paragraphsIn(el, range.start, range.end)[0] ?? 0) : 0
   const { runs: _runs, ...props } = textParagraphs(el)[at] ?? { runs: [] }
-  return { ...props, align: range?.id === el.id ? (props.align ?? el.align) : el.align }
+  return { ...props, align: props.align ?? el.align }
 }
 
 /** change the paragraphs at the selection in the editor, else every paragraph of the boxes */
 export function formatText(
   ids: string[],
-  fn: (p: ParagraphProps) => ParagraphProps,
+  fn: (p: ParagraphProps, el: TextElement) => ParagraphProps,
   opts: { transient?: boolean } = {},
 ): void {
   const range = paragraphRange()
   editor.updateElements(
     range ? [range.id] : ids,
     (el) => {
-      if (el.type === 'text') formatParagraphs(el, range, fn)
+      if (el.type === 'text') formatParagraphs(el, range, (p) => fn(p, el))
     },
     opts,
   )
@@ -111,7 +112,7 @@ export function formatText(
 /** Left-to-right and Right-to-left of the Text direction menu */
 export function directText(ids: string[], rtl: boolean): void {
   for (const id of ids) editor.directedByHand.add(id)
-  formatText(ids, ({ rtl: _was, ...p }) => (rtl ? { ...p, rtl } : p))
+  formatText(ids, (p, el) => directed(p, rtl, el))
 }
 
 /** align: in the editor the paragraphs at the selection, else the whole boxes */

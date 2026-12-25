@@ -51,9 +51,6 @@ interface RenderBridge {
 
 export const [getRenderBridge, setRenderBridge, hasRenderBridge] = createContext<RenderBridge>()
 
-/** marker column width for bulleted / numbered text */
-export const LIST_INDENT = '1.4em'
-
 /** the text box's CSS (shared by the static text and the in-place editor) */
 export function textCss(el: TextElement): string {
   // with runs, each run span draws its own decoration (a parent's cannot be switched off)

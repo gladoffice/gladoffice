@@ -445,6 +445,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onSaveAsFirst: () => send({ type: 'save-as-first' }),
       onSigned: () => send({ type: 'signed' }),
       onOpenedAsCopy: () => send({ type: 'opened-as-copy' }),
+      onSaveFormats: (formats) => send({ type: 'save-formats', formats }),
       onNewerFormat: (newer) => send({ type: 'newer-format', newer }),
       ...(design
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
@@ -519,7 +520,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     if (compare) send({ type: 'compare-formats', extensions: compare })
     if (focusAsked) focusGuard.handOver(() => handle?.focus?.())
     // from here on a part that does not arrive can be asked for again (config/whole-imports.ts)
-    Object.assign(globalThis, { gladofficeEditing: true })
+    Object.assign(globalThis, { gladofficeArrived: new Set<string>() })
     send({ type: 'mounted' })
   } catch (error) {
     files?.dispose()

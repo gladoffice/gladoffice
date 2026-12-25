@@ -102,7 +102,7 @@ export async function findTextPlaces(
   for (const text of [title, author, subject, keywords, ...Object.values(custom)])
     look(text, 'properties', 'title');
   try {
-    const bytes = doc.saveWithoutSecurity();
+    const bytes = doc.save({ withoutSecurity: true, open: true });
     await lookInForms(bytes, searchObjects(readCanonicalPdf(bytes), look, miss), look);
   } catch {
     for (const place of [...PARTS, ...pages]) miss(place);

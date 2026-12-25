@@ -333,6 +333,8 @@ export default {
   convertReasonTooLong: 'De conversie duurde te lang',
   convertReasonNoVideo: 'Deze browser kan geen video exporteren',
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
+  errorDiskFull:
+    'De schijf is vol. Maak ruimte vrij en probeer het opnieuw, of sla een geopend document elders op met Opslaan als.',
   languageSaveFailed: 'Deze browser staat niet toe dat de taalkeuze wordt opgeslagen.',
   recoveryAvailable: 'Er is een lokale herstelkopie van ‘{name}’.',
   recoveryAvailableMany: 'Niet-opgeslagen werk uit een eerdere sessie: {n} documenten.',
@@ -340,11 +342,15 @@ export default {
   discardRecovery: 'Verwijderen',
   restored:
     'Bestanden hersteld uit lokaal herstel: {n}. Sla een kopie op om je werk buiten deze browser te bewaren.',
+  openedWithoutChanges:
+    'Geopend zonder de laatste wijzigingen, omdat er geen herstelkopie is gevonden: {names}.',
   safariKeepsCopies:
     'Safari bewaart niet-opgeslagen kopieën 7 dagen; installeer de app om ze te behouden.',
   restoreTabsFailed: 'Geopende tabbladen konden niet worden hersteld: {error}',
   tabsNotReopened:
     'Niet opnieuw geopend: {names}. Open via “Recente bestanden”; de browser kan om toestemming vragen.',
+  openedStoredCopy:
+    'Kan niet worden gelezen: {names}. In plaats daarvan is de door GladOffice bewaarde kopie geopend; het bestand is mogelijk nieuwer.',
   updateReady:
     'Er is een nieuwe versie van GladOffice beschikbaar. Laad opnieuw om de nieuwe versie te gebruiken.',
   newVersionReload:

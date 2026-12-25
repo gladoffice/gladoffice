@@ -202,7 +202,7 @@ paragraph 0, and the report lists boxes whose paragraphs differ. Later, the (b) 
 | Alignment              | `align` (E/types.ts:301)                                            | `align`; per paragraph `TextParagraph.align`                                                 | (a) when uniform, else (b).                                                                                   |
 | Bullets                | `bullet {type:'char', char, font, color, sizePct}` (E/types.ts:322) | `listStyle: 'bullet'` (artboard always draws "•")                                            | (a) for any char bullet. A custom glyph, font, colour or size is approx. `type:'blip'` is approx.             |
 | Numbering              | `bullet {type:'number', numType, startAt}`                          | `listStyle: 'number'` (artboard draws "1.")                                                  | (a) for `arabicPeriod`. Other `numType` values (`arabicParenR`, roman, alpha…) and `startAt != 1` are approx. |
-| Level, indent          | `level`, `marL`, `indent` (E/types.ts:313, :345, :349)              | the list indent is fixed at 1.4 em (A/components/canvas/bridge.ts:30); `TextParagraph.level` | (b). Without it: approx.                                                                                      |
+| Level, indent          | `level`, `marL`, `indent` (E/types.ts:313, :345, :349)              | the list indent is fixed at 1.4 em (A/text/list.ts, as `LIST_INDENT`); `TextParagraph.level` | (b). Without it: approx.                                                                                      |
 | Line spacing           | `lineHeight`, `lineExact`                                           | `lineHeight` (see [Units](#units))                                                           | (a) when uniform, else (b) `TextParagraph.lineHeight`.                                                        |
 | Space before and after | `spaceBefore`/`After` (pt), `*Pct` (E/types.ts:318-321)             | `TextParagraph.spaceBefore`/`spaceAfter` (px)                                                | (b). Without it: approx.                                                                                      |
 | Tabs                   | `tabStops`, `defTabSz`                                              | none                                                                                         | (c) approx.                                                                                                   |
@@ -773,7 +773,18 @@ saved and brought back has the links to it again`). A page that is a copy of a s
      same deck) starts as a copy of that slide (`duplicateSlide`, without its notes and
      comments), and the page's changes are saved onto it as onto any slide: what the page
      does not hold stays (SmartArt, click triggers, hover links, End Show actions, a chart's
-     workbook). A page does not say what it was copied from: its elements are paired with
+     workbook). The editor records what each page and element was copied from, beside the
+     document and until the editor closes (`copiedIds`, `packages/artboard/src/utils/resize.ts`;
+     the saver hands it over with each save), so a copy starts from its slide however much of it
+     was changed since, after Undo and Redo, when it is the copy of a copy, and when the slide it
+     came from is deleted before the save; a page recorded as another deck's is never taken for a
+     copy of a slide here (`a duplicated slide changed almost wholly keeps its SmartArt, workbook
+and hover link`, `a copy of a copy keeps its SmartArt when both slides it came from are deleted`,
+     `a slide pasted from another deck is not taken for a slide of this one`; `pptxSaver.test.ts`:
+     `a slide duplicated in the editor keeps its SmartArt, after Undo and Redo too`). A page
+     without a record (duplicated before a reload), and a copy of such a page (`a copy of a copy
+made before a reload keeps its SmartArt`), does not say what it was copied from: its
+     elements are paired with
      those of each slide on its layout by type and name, and it is a copy of the slide with
      the most pairs that differ at most in their frame, when these are at least half of the
      slide's own elements (`copiedFrom`); one changed more is written as a new page, and
@@ -1312,7 +1323,8 @@ Details for text elements:
   - a run's resolved `textTransform: 'uppercase'` → `capExplicit: 'all'`, the letters as
     typed (`all-caps text saves as PowerPoint caps, not as capital letters`).
 - **Element styles:**
-  - `backgroundColor` → run `highlight`;
+  - `backgroundColor` → run `highlight`, a run's own highlight over it
+    (`tests/script.test.ts`: `a text box's Highlight is written on its runs, a run's own over it`);
   - `strokeColor`/`strokeWidth` → run `outline`;
   - `shadow` → `setElementEffects` on the box (PowerPoint draws a no-fill box's shadow on
     the glyphs);

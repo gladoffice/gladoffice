@@ -219,6 +219,8 @@ export default {
     'No se pudo cargar una fuente necesaria para este texto. No se aplicó la edición. Conéctate a Internet e inténtalo de nuevo.',
   'dialogs.error.fontCoverage':
     'La fuente no incluye todos estos caracteres. No se aplicó la edición.',
+  'dialogs.error.fontLettersLeftOut':
+    'No se pudo cargar ninguna fuente para estos caracteres, por lo que se omitieron: {characters}',
   'dialogs.error.title': 'Algo salió mal',
   'dialogs.error.invalidFile': '"{name}" no es un archivo PDF válido.',
   'dialogs.error.unsupportedSecurity':

@@ -125,6 +125,8 @@ function writtenParagraph(
       const pt = ptFromPx(style.fontSize)
       // PowerPoint fades a text box in its letters' colour
       const color = withOpacity(style.color, el.opacity ?? 1)
+      // the box's Highlight lies under every run without its own; a clear colour marks nothing
+      const highlight = hexColor(style.highlight || el.backgroundColor || '')
       const written: TextRun = {
         text: run.text,
         // all caps is a run property in PowerPoint: the letters stay as typed
@@ -142,9 +144,7 @@ function writtenParagraph(
         // PowerPoint's own superscript and subscript offsets
         ...(style.baseline === 'super' ? { baseline: 30 } : {}),
         ...(style.baseline === 'sub' ? { baseline: -25 } : {}),
-        ...(style.highlight && hexColor(style.highlight)
-          ? { highlight: hexColor(style.highlight)!.slice(0, 7) }
-          : {}),
+        ...(highlight && highlight.slice(7) !== '00' ? { highlight: highlight.slice(0, 7) } : {}),
         // the box's text outline (WordArt) on every run
         ...(el.strokeWidth && el.strokeColor && hexColor(el.strokeColor)
           ? {

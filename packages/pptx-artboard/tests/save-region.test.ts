@@ -75,7 +75,7 @@ it('two saves that overlap each write their own Region', async () => {
     for (const [id, region] of ['DE', 'US'].entries()) {
       const next = structuredClone(doc)
       paste(next.pages[0]!.elements[0]!, id)
-      handle({ kind: 'save', id, doc: next, region })
+      handle({ kind: 'save', id, doc: next, copied: new Map(), region })
     }
   })
   expect(dates).toEqual(['3.4.2026', '4/3/2026'])

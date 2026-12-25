@@ -1564,6 +1564,8 @@ export default {
   'This text is too long for a QR code': 'यह टेक्स्ट QR कोड के लिए बहुत लंबा है',
   'A chart holds at most 1,000 categories and 255 series':
     'एक चार्ट में अधिकतम 1,000 श्रेणियाँ और 255 शृंखलाएँ हो सकती हैं',
+  'Titles and names in a chart hold at most 500 characters':
+    'चार्ट के शीर्षकों और नामों में अधिकतम 500 वर्ण हो सकते हैं',
   'Pages scaled to fit slides of 1 to 56 inches':
     'पेजों का आकार 1 से 56 इंच की स्लाइड में फ़िट होने के लिए बदला गया',
   'A PowerPoint chart holds at most 255 series':
