@@ -4,7 +4,15 @@
 // only a verified package installs, when the app quits.
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { dropStaged, identity, replaceable, roomFor, stage, swapIn } from './appimage'
+import {
+  dropStaged,
+  identity,
+  pendingFolder,
+  replaceable,
+  roomFor,
+  stage,
+  swapIn,
+} from './appimage'
 import { within } from './paths'
 
 export interface Status {
@@ -166,7 +174,7 @@ export class Updates {
   /** Ten seconds after start, then hourly: a check when the policy says one is due. */
   start(): void {
     const { appImage } = this.options
-    // a run that ended without quitting normally left it; the check downloads it again
+    // a run that ended without quitting normally left it; the check copies the download again
     if (appImage) dropStaged(appImage)
     const tick = () => {
       if (this.options.addon.updatesDue()) void this.check(true)
@@ -243,10 +251,14 @@ export class Updates {
     this.failed = undefined
     if (this.options.appImage) dropStaged(this.options.appImage)
     this.set({ state: 'idle' })
+    this.drop(this.options.cache)
+  }
+
+  private drop(folder: string): void {
     try {
-      rmSync(this.options.cache, { recursive: true, force: true })
+      rmSync(folder, { recursive: true, force: true })
     } catch (error) {
-      // the rest is cleared: a file in use must not keep the page from starting anew
+      // a file in use must not keep the page from starting anew, nor the app from quitting
       console.error("GladOffice: the updater's cache could not be deleted", error)
     }
   }
@@ -265,6 +277,7 @@ export class Updates {
     const { appImage } = this.options
     if (appImage) {
       swapIn(appImage, this.ownFile, this.installAtQuit)
+      this.drop(this.options.cache)
       // still beside the installed one: the rename was refused
       if (this.waiting(this.ready?.version)) this.remember(this.ready!.version)
       return
@@ -306,6 +319,8 @@ export class Updates {
       addon.updatesFound(null, automatic)
       return this.set({ state: 'failed' })
     }
+    // a download whose version the user installed another way: nothing else would delete it
+    if (!latest && !this.ready && !this.downloading) this.drop(pendingFolder(this.options.cache))
     let status = addon.updatesFound(latest, automatic)
     if (status.state === 'available' && this.waiting(status.version))
       return this.set({ state: 'ready', version: status.version })

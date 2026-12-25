@@ -12,6 +12,7 @@ import {
 import { layoutScore } from '../src/full-score'
 import { COARSE_HEADER, lowerStaves, staffSpacing } from '../src/layout'
 import { drawSystem, type DrawnBar, type SystemSpec } from '../src/notation'
+import { staveNotes } from '../src/notation-notes'
 import { fromNote, staffStepPitch } from '../src/staff-events'
 
 beforeAll(() => {
@@ -105,6 +106,22 @@ describe('music spacing', () => {
     // the staff tops are the staves' y, with the top line four spaces lower
     const spacing = staffSpacing(system([plain, plain]))
     expect(spacing.height).toBeGreaterThan(spacing.staffTops[1]! + ABOVE_LINES + 40)
+  })
+
+  it('a note written otherwise than its key spells it is drawn as written, under an ottava line too', () => {
+    const key = parseKey('Bb major')!
+    const keys = (event: NoteEvent, shift = 0) =>
+      staveNotes([fromNote(event)], 'treble', key, 192, true, [shift])[0]!.getKeys()
+    expect(keys(q(66))).toEqual(['gb/4'])
+    expect(keys(q(66, { spelled: ['F#4'] }))).toEqual(['f#/4'])
+    expect(keys(q(62, { chord: [66, 71], spelled: ['F#4', 'Cb5'] }), 12)).toEqual([
+      'd/5',
+      'f#/5',
+      'cb/6',
+    ])
+    // the room it takes is its own line's: C flat 9 stands a line above B 8
+    const high = (extra: Partial<NoteEvent>) => distance([plain, [q(119, extra), ...plain]])
+    expect(high({ spelled: ['Cb9'] })).toBeGreaterThan(high({}))
   })
 
   it('music spacing: high notes, verses and dynamics push the next staff down so nothing overlaps', () => {

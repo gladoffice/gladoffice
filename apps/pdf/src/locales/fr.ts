@@ -221,6 +221,8 @@ export default {
     'Impossible de charger une police nécessaire à ce texte. La modification n’a pas été appliquée. Connectez-vous à Internet et réessayez.',
   'dialogs.error.fontCoverage':
     'La police ne contient pas tous ces caractères. La modification n’a pas été appliquée.',
+  'dialogs.error.fontLettersLeftOut':
+    'Aucune police n’a pu être chargée pour ces caractères, ils ont donc été omis : {characters}',
   'dialogs.error.title': "Une erreur s'est produite",
   'dialogs.error.invalidFile': "« {name} » n'est pas un fichier PDF valide.",
   'dialogs.error.unsupportedSecurity':

@@ -3,6 +3,9 @@
 import { romanNumeral } from '../utils/roman'
 import type { NumberStyle, TextElement, TextParagraph } from '../types'
 
+/** the room of a marker, and a level's indent, in em */
+export const LIST_INDENT = 1.4
+
 export const BULLETS = ['•', '○', '■', '□', '◆', '➢', '✓', '–']
 export const NUMBER_STYLES: NumberStyle[] = [
   'arabicPeriod',
@@ -39,6 +42,10 @@ export function formatNumber(n: number, style: NumberStyle = 'arabicPeriod'): st
       return `${n}.`
   }
 }
+
+/** the box draws a marker column: it is a list, or a paragraph has a marker of its own */
+export const isList = (el: TextElement): boolean =>
+  !!el.paragraphs?.some((p) => p.marker) || (!!el.listStyle && el.listStyle !== 'none')
 
 /** the marker of the `item`th list item (1-based) of a box */
 export function listMarker(el: TextElement, item: number): string {

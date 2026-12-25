@@ -164,7 +164,7 @@ export const clean: CommandDef['run'] = async (args, ctx) => {
   if (cleaned !== bytes || output !== path) await writeChecked(output, cleaned, { encrypt })
   return {
     summary: removed.length
-      ? `removed ${removed.join(', ')} from ${basename(output)}`
+      ? `removed ${removed.join(', ')} from ${basename(output)}${removed.includes('hidden-sheets') ? '; a formula that read a removed sheet now gives #REF!' : ''}`
       : `nothing to remove from ${basename(path)}`,
     outputPath: output,
     detail: { removed, not_found: notFound },

@@ -201,6 +201,7 @@
         <input
           type="number"
           data-tip={t('dlgPivotRangeStep')}
+          aria-label={t('dlgPivotRangeStep')}
           class="cell-input"
           style:width="64px"
           min="1"
@@ -228,6 +229,7 @@
         <input
           type="text"
           data-tip={t('dlgPivotLabelFilterText')}
+          aria-label={t('dlgPivotLabelFilterText')}
           class="cell-input"
           placeholder={t('dlgPivotFilterTextPlaceholder')}
           style:width="76px"
@@ -358,6 +360,7 @@
               <input
                 type="number"
                 data-tip={t('dlgPivotTopNCount')}
+                aria-label={t('dlgPivotTopNCount')}
                 class="cell-input"
                 style:width="52px"
                 min="1"
@@ -371,6 +374,7 @@
               <input
                 type="number"
                 data-tip={t('dlgPivotGreaterThanValue')}
+                aria-label={t('dlgPivotGreaterThanValue')}
                 class="cell-input"
                 style:width="64px"
                 value={spec.filter.from ?? 0}
@@ -383,6 +387,7 @@
               <input
                 type="number"
                 data-tip={t('dlgPivotBetweenFrom')}
+                aria-label={t('dlgPivotBetweenFrom')}
                 class="cell-input"
                 style:width="56px"
                 value={spec.filter.from ?? 0}
@@ -398,6 +403,7 @@
               <input
                 type="number"
                 data-tip={t('dlgPivotBetweenTo')}
+                aria-label={t('dlgPivotBetweenTo')}
                 class="cell-input"
                 style:width="56px"
                 value={spec.filter.to ?? 100}
@@ -415,6 +421,7 @@
               <button
                 type="button"
                 class="secondary pivot-mini"
+                aria-label="{t('dlgRangeDelete')}: {t('dlgPivotValues')} {i + 1}"
                 onclick={() => (values = values.filter((_, at) => at !== i))}>✕</button
               >
             {/if}

@@ -219,6 +219,8 @@ export default {
     'Een lettertype dat nodig is voor deze tekst kon niet worden geladen. De bewerking is niet toegepast. Maak verbinding met internet en probeer het opnieuw.',
   'dialogs.error.fontCoverage':
     'Het lettertype bevat niet al deze tekens. De bewerking is niet toegepast.',
+  'dialogs.error.fontLettersLeftOut':
+    'Voor deze tekens kon geen lettertype worden geladen, dus zijn ze weggelaten: {characters}',
   'dialogs.error.title': 'Er is iets misgegaan',
   'dialogs.error.invalidFile': '“{name}” is geen geldig PDF-bestand.',
   'dialogs.error.unsupportedSecurity':

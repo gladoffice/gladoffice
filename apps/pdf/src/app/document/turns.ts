@@ -115,7 +115,13 @@ export async function takeTurn(label: string, work: () => Promise<boolean>): Pro
   const active = () =>
     document.activeElement === document.body ? null : (document.activeElement as HTMLElement);
   let at = active();
-  if (label !== 'typing') for (let first; (first = ahead(label)); at = active() ?? at) await first;
+  if (label !== 'typing') {
+    for (let first; (first = ahead(label)); at = active() ?? at) {
+      uiStore.setState({ waiting: true });
+      await first;
+    }
+    uiStore.setState({ waiting: false });
+  }
   // text that waits for a font is not in the document yet: no undo before it is
   if (blocked() || (label === 'restore' && uiStore.getState().busy)) return false;
   if (documentStore.getState().sourceGeneration !== sourceGeneration) return false;

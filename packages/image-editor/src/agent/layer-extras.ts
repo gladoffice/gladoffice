@@ -173,7 +173,7 @@ async function editTextOp(doc: PictureDoc, raw: Raw, h: ExtraHelpers): Promise<s
       key === 'strokeColor' ? h.color(raw[key] as string) : raw[key],
     ]),
   )
-  await editText({ doc }, layer, {
+  const loses = await editText({ doc }, layer, {
     ...now,
     ...style,
     value,
@@ -183,7 +183,10 @@ async function editTextOp(doc: PictureDoc, raw: Raw, h: ExtraHelpers): Promise<s
     ...(raw.text === undefined && runs ? { runs: applyStyle(runs, 0, value.length, style) } : {}),
     ...(warp ? { warp } : {}),
   })
-  return `text layer #${i} redrawn`
+  const lost = loses
+    ? ', without its Photoshop settings this editor does not have (tracking, leading, justification, caps…): tell the user'
+    : ''
+  return `text layer #${i} redrawn${lost}`
 }
 
 function shapeLayerOp(doc: PictureDoc, raw: Raw, h: ExtraHelpers): string {

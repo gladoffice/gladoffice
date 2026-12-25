@@ -41,6 +41,14 @@ describe('layout-aware resize', () => {
     expect(title.fontSize).toBe(48)
   })
 
+  it('keeps the place of an object with no height', () => {
+    const doc = createDocument(square)
+    const rule = createShape({ shapeId: 'rect', x: 100, y: 200, width: 300, height: 0 })
+    doc.pages[0].elements.push(rule)
+    resizePageContent(doc.pages[0], square, { width: 2160, height: 2160 })
+    expect([rule.x, rule.y]).toEqual([200, 400])
+  })
+
   it('scales type by the smaller ratio when shrinking', () => {
     const doc = createDocument(story)
     const t = createText({ x: 100, y: 100, width: 300, height: 60, fontSize: 60 })

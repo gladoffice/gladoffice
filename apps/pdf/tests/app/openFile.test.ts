@@ -44,6 +44,18 @@ describe('opening large files', () => {
     expect(toasts[0]).toMatchObject({ kind: 'info', text: expect.stringContaining('300 MB') });
   });
 
+  it('warns from 100 MB on a phone or tablet', async () => {
+    openBytes.mockResolvedValue();
+    const touch = '(pointer: coarse) and (hover: none)';
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === touch }));
+    const actions = fileActions();
+    await actions.openFile(fileOfSize(100 * 2 ** 20 - 1));
+    expect(toasts).toHaveLength(0);
+    await actions.openFile(fileOfSize(100 * 2 ** 20));
+    vi.unstubAllGlobals();
+    expect(toasts).toMatchObject([{ kind: 'info', text: expect.stringContaining('100 MB') }]);
+  });
+
   it('explains a failed wasm allocation instead of showing the raw error', async () => {
     openBytes.mockRejectedValue(new PdfError('OUT_OF_MEMORY', 'pdfium: malloc(1) failed'));
     const actions = fileActions();

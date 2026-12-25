@@ -318,8 +318,8 @@ export default {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Ścieżki przycinania, maski, filtry i inne zachowane znaczniki SVG są pomijane w PDF.',
-  'export.pdf.textFont':
-    'Tekst w czcionkach {fonts} jest rysowany czcionką Helvetica; brakujące w niej znaki są pomijane.',
+  'export.pdf.textFont': 'Tekst w czcionkach {fonts} jest rysowany czcionką Helvetica.',
+  'export.pdf.leftOut': 'Znaki, których nie ma w czcionce Helvetica, są pomijane: {characters}',
   'export.pdf.pictures': 'Obrazy w formatach innych niż PNG i JPEG są pomijane w PDF.',
   'export.pdf.stopOpacity':
     'Przezroczystość punktów gradientu jest w PDF rysowana jako nieprzezroczysta.',

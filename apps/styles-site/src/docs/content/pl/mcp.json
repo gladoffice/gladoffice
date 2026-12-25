@@ -424,5 +424,21 @@
   "c3469e6c45142491": "klatki .glad: uruchom zaufany kod (w izolacji); w przeciwnym razie użyj obrazów podglądu",
   "69226b7234a79b3c": "video→gif: s",
   "00caa6b76b6a8cfe": "wideo 30, gif/apng/webp 15; video→gif 1-24",
-  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)",
+  "a57cc9f54ec05014": "strict (domyślnie): odrzucona operacja sprawia, że nic nie jest zapisywane; best-effort: zapisuje poprawne operacje (image, audio: te sprzed pierwszej odrzuconej) i odpowiada partial",
+  "665bce9cf831b1fc": "hasło zaszyfrowanego pliku (zachowywane przy zapisie)",
+  "d5d4a482686361ff": "hasło do zaszyfrowanego pliku PDF, .docx, .xlsx lub .pptx",
+  "3886db866862b208": "xlsx→csv, csv→xlsx: XX, np. DE, US",
+  "5970d1e188f6819e": "Utwórz nowy skoroszyt z danych (data): 2-wymiarowej tablicy wartości komórek, obiektu { \"sheets\": [{ \"name\", \"rows\" }] } dla wielu arkuszy albo pliku .csv/.json. Ciągi zaczynające się od \"=\" są formułami; data to komórka { \"date\": \"2026-01-15\" }. Podaj dokładnie jeden parametr: data lub from. Formatowanie, wykresy i dodawanie arkuszy: sheet_apply.",
+  "4477aec88e353ae4": "detail.fingerprint z read; plik zmieniony od tamtej pory jest odrzucany (stale)",
+  "a4a07ed7f9d5f2f7": "autor śledzonych zmian (track) oraz komentarzy i odpowiedzi, których operacja nie podaje autora",
+  "a6ec6cbc66f283b5": "zapisuje zmiany treści jako śledzone zmiany (autor: author, domyślnie \"AI Assistant\"); zmiana, której nie da się tak zapisać (nagłówki, notatki, ustawienia strony), jest wskazana w odpowiedzi",
+  "713a75925646bad3": "wyświetla listę pól (SEQ, REF, DATE, PAGE, TOC …) w treści wraz z indeksem bloku (lastBlockIndex: gdzie kończy się pole obejmujące kilka bloków) oraz w nagłówkach i stopkach wraz z częścią, bez pól w przypisach: kod pola, zapamiętany wynik i to, czy Word przeliczy je przy otwarciu",
+  "3a2b87a06fdb76ab": "hasło zaszyfrowanego pliku",
+  "4ca5740f5870a4c4": "hasło zaszyfrowanego szablonu (zachowywane w scalonych plikach)",
+  "3f8ebf835309b440": "Przeszukuje bibliotekę modeli 3D CC0: identyfikatory, nazwy, kategorie, rozmiary w metrach, trójkąty. Identyfikatora używa się jako {\"op\":\"addModel3d\",\"page\":0,\"src\":\"model:<id>\"} w design_apply. Informuje, gdy biblioteka nie jest zainstalowana.",
+  "db281c10543b76c6": "hasło do zaszyfrowanego pliku .docx, .xlsx lub .pptx",
+  "44b53741b774fd71": "hasło zaszyfrowanego pliku .xlsx (zachowywane przy zapisie)",
+  "f16fa34aca367638": "tylko wskazane kolumny zakresu, np. A,C,E:G",
+  "544dd0cc8e42641d": "hasło zaszyfrowanego pliku .pptx (zachowywane przy zapisie)"
 }

@@ -423,5 +423,21 @@
   "c3469e6c45142491": "images d’un fichier .glad : exécuter le code de confiance (en environnement isolé) ; sinon, utiliser les images fixes",
   "69226b7234a79b3c": "video→gif : s",
   "00caa6b76b6a8cfe": "vidéo 30, gif/apng/webp 15 ; video→gif 1-24",
-  "35d1e8fd613ca22a": "svg : px ; video→gif : 16-720 (480)"
+  "35d1e8fd613ca22a": "svg : px ; video→gif : 16-720 (480)",
+  "a57cc9f54ec05014": "strict (par défaut) : une opération refusée empêche toute écriture ; best-effort : écrit les opérations valides (image, audio : celles qui précèdent la première refusée) et répond partial",
+  "665bce9cf831b1fc": "mot de passe d’un fichier chiffré (conservé à l’enregistrement)",
+  "d5d4a482686361ff": "mot de passe d’un PDF, .docx, .xlsx ou .pptx chiffré",
+  "3886db866862b208": "xlsx→csv, csv→xlsx : XX, p. ex. DE, US",
+  "5970d1e188f6819e": "Créer un classeur à partir de données (data) : tableau à 2 dimensions de valeurs de cellule, { \"sheets\": [{ \"name\", \"rows\" }] } pour plusieurs feuilles, ou fichier .csv/.json. Les chaînes commençant par \"=\" sont des formules ; une date est la cellule { \"date\": \"2026-01-15\" }. Fournir exactement un paramètre parmi data et from. Pour la mise en forme, les graphiques et l’ajout de feuilles : sheet_apply.",
+  "4477aec88e353ae4": "detail.fingerprint de read ; un fichier modifié depuis est refusé (stale)",
+  "a4a07ed7f9d5f2f7": "auteur des modifications suivies (track), ainsi que des commentaires et réponses dont l’opération n’en indique pas",
+  "a6ec6cbc66f283b5": "enregistre les modifications du contenu en mode suivi des modifications (auteur : author, par défaut \"AI Assistant\") ; une modification qui ne peut pas être enregistrée ainsi (en-têtes, notes, mise en page) est signalée dans la réponse",
+  "713a75925646bad3": "liste les champs (SEQ, REF, DATE, PAGE, TOC …) du corps avec leur index de bloc (lastBlockIndex : où s’arrête un champ couvrant plusieurs blocs) et ceux des en-têtes et pieds de page avec leur partie, mais pas ceux des notes : code de champ, résultat en cache et indication d’un recalcul par Word à l’ouverture",
+  "3a2b87a06fdb76ab": "mot de passe d’un fichier chiffré",
+  "4ca5740f5870a4c4": "mot de passe d’un modèle chiffré (conservé dans les fichiers fusionnés)",
+  "3f8ebf835309b440": "Recherche dans la bibliothèque de modèles 3D CC0 : identifiants, noms, catégories, dimensions en mètres, triangles. Utilisez un identifiant sous la forme {\"op\":\"addModel3d\",\"page\":0,\"src\":\"model:<id>\"} dans design_apply. Le signale si la bibliothèque n’est pas installée.",
+  "db281c10543b76c6": "mot de passe d’un .docx, .xlsx ou .pptx chiffré",
+  "44b53741b774fd71": "mot de passe d’un .xlsx chiffré (conservé à l’enregistrement)",
+  "f16fa34aca367638": "limiter la lecture aux colonnes indiquées de la plage, p. ex. A,C,E:G",
+  "544dd0cc8e42641d": "mot de passe d’un .pptx chiffré (conservé à l’enregistrement)"
 }

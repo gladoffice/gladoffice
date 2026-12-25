@@ -7,6 +7,7 @@ export default {
   previousMonth: 'Tháng trước',
   nextMonth: 'Tháng sau',
   noEvents: 'Không có sự kiện',
+  todosLeftOut: 'Việc cần làm trong tệp này, không được hiển thị hay xuất: {count}',
   noContacts: 'Không có liên hệ',
   untitled: '(không có tiêu đề)',
   allDay: 'Cả ngày',

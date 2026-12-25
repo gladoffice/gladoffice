@@ -16,6 +16,7 @@ import { rekeyFlyThrough } from '../fly-through/sanitize'
  * proportions) by s = min(rx, ry), then every top-level element is re-anchored
  * per axis to where it lived on the old page:
  *
+ * - on an axis that scales by s  → keeps its (scaled) place
  * - centered on the axis        → stays centered
  * - in the first third          → keeps its (scaled) margin to the start edge
  * - in the last third           → keeps its (scaled) margin to the end edge
@@ -95,10 +96,12 @@ function canStretch(el: CanvasElement): boolean {
 }
 
 function anchor(start: number, size: number, oldLen: number, newLen: number, newSize: number) {
+  const s = size ? newSize / size : newLen / oldLen
+  // the page itself only scales along this axis: everything keeps its place
+  if (Math.abs(newLen / oldLen - s) < 1e-9) return start * s
   const center = start + size / 2
   const rel = center / oldLen
   if (Math.abs(rel - 0.5) < CENTER_TOLERANCE) return newLen / 2 - newSize / 2
-  const s = newSize / (size || 1)
   if (rel < 1 / 3) return start * s
   if (rel > 2 / 3) return newLen - (oldLen - (start + size)) * s - newSize
   return rel * newLen - newSize / 2

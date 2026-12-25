@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { sameBytes } from '@gladoffice/platform/same-bytes';
+import { isStaleChunkError } from '@gladoffice/platform/stale-chunk';
 import { openDocumentWorker, restartDocumentWorker } from '@/app/render/pageMirror';
 import { isPdfError } from '@/engine/errors';
 import { SMALL } from './finishedSave';
@@ -46,8 +47,9 @@ export async function runOperation<Name extends OperationName>(
       );
       return sameBytes(bytes, after) ? bytes : after;
     } catch (error) {
+      // before the check, which throws when the document changed; a worker started since is kept
+      if (!worker.alive && (long || isStaleChunkError(error))) void openDocumentWorker(true);
       assertCurrent();
-      if (long && !worker.alive) restartDocumentWorker();
       // the page has no more memory for it than the worker
       if (isPdfError(error, 'OUT_OF_MEMORY') || (long && (late || worker.started))) throw error;
     } finally {

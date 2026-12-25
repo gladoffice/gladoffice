@@ -10,6 +10,8 @@ import { editor } from '../../store/editorStore.svelte'
 import type { TextElement } from '../../types'
 import { createDocument, createPage, createText } from '../../utils/factory'
 import IconsSection from './IconsSection.svelte'
+import LayersPanel from './LayersPanel.svelte'
+import PanelContent from './PanelContent.svelte'
 import TextPanel from './TextPanel.svelte'
 import UploadsPanel from './UploadsPanel.svelte'
 import { clearToast, lastToast } from '../../../dev/src/toasts'
@@ -175,5 +177,54 @@ it('each font combination adds a heading and body text in its two fonts, as one 
     'DM Serif Display + Sora',
     'Caveat + Montserrat',
   ])
+  panel.unmount()
+})
+
+it('a deleted comment hands the keyboard focus to the next one, the last to what follows the list', async () => {
+  const doc = createDocument({ width: 800, height: 600 })
+  doc.pages[0]!.comments = ['a', 'b', 'c'].map((id) => ({
+    ...{ id, author: 'Ada', text: id, at: '2026-10-01T15:30:00Z', x: 0, y: 0 },
+  }))
+  editor.loadDoc(doc)
+  const panel = render(PanelContent, { id: 'comments' })
+  const all = () => [...panel.container.querySelectorAll<HTMLElement>('[data-comment]')]
+  // the panel's module loads first
+  await vi.waitFor(() => expect(all()).toHaveLength(3), { timeout: 4000 })
+  const press = async (row: number) => {
+    const button = all()[row]!.querySelector<HTMLElement>('.delete')!
+    button.focus()
+    await fireEvent.keyDown(button, { key: 'Enter' })
+    await fireEvent.click(button)
+    await new Promise((resolve) => setTimeout(resolve))
+    return document.activeElement
+  }
+  expect(await press(1)).toBe(all()[1]!.querySelector('.delete'))
+  expect(await press(1)).toBe(panel.container.querySelector('[data-comment-author]'))
+  panel.unmount()
+})
+
+it('Delete on a layer hands the focus to the row that takes its place', async () => {
+  const doc = createDocument({ width: 800, height: 600 })
+  doc.pages[0]!.elements = ['a', 'b', 'c'].map((id) => createText({ id, text: id }))
+  editor.loadDoc(doc)
+  const panel = render(LayersPanel)
+  flushSync()
+  const row = (id: string) => panel.container.querySelector<HTMLElement>(`[data-layer-id="${id}"]`)!
+  vi.stubGlobal('CSS', { escape: (id: string) => id }) // jsdom has none
+  // the editor's own shortcut, on the window
+  const remove = () => editor.deleteElements(editor.selection)
+  window.addEventListener('keydown', remove)
+  const press = async (id: string) => {
+    editor.select([id])
+    row(id).focus()
+    await fireEvent.keyDown(row(id), { key: 'Delete' })
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    return (document.activeElement as HTMLElement).dataset.layerId
+  }
+  // top first: c, b, a
+  expect(await press('b')).toBe('a')
+  expect(await press('a')).toBe('c')
+  window.removeEventListener('keydown', remove)
+  vi.unstubAllGlobals()
   panel.unmount()
 })

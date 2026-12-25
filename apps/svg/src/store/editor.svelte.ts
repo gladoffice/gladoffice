@@ -140,6 +140,8 @@ class DocumentState {
   historyRevision = $state(0)
   /** The `historyRevision` that was last written to disk. */
   savedRevision = $state(0)
+  /** It opened with edits its file lacks (`EditorContext.unsaved`); the next save ends that. */
+  openedUnsaved = $state(false)
   #undoStack = $state.raw<HistoryEntry[]>([])
   #redoStack = $state.raw<HistoryEntry[]>([])
   #revisionSequence = 0

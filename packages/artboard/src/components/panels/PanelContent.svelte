@@ -4,6 +4,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import type { PanelId } from '../../store/panel-id'
   import { t } from '../../i18n'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LazyPart from '../LazyPart.svelte'
   import { lazyParts } from '../lazy-parts'
@@ -37,7 +38,7 @@
       <Icon icon={X} size={14} />
     </button>
   </div>
-  <div class="artboard-scroll body">
+  <div class="artboard-scroll body" {@attach (node) => keepFocus(node)}>
     {#if lazy}<LazyPart part={lazy} />{/if}
   </div>
 </div>

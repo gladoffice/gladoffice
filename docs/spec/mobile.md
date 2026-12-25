@@ -161,7 +161,9 @@ Android the shell saves and exports through the system's document picker instead
   picked it), in mode `wt` (truncate; `w` where a provider has no `wt`), and hands the
   file descriptor to Rust, which writes the bytes and closes it. A document is rewritten
   in place, not replaced atomically: a provider offers no rename. Save then writes to the
-  same document; Save As and a new file ask again.
+  same document; Save As and a new file ask again. A write for want of room is refused with
+  `disk-full:`, as in the desktop app (`a full device refuses the save with its own code`,
+  `documents.rs`; `a save to a full phone says so`, `packages/platform/tests/desktop-ai.test.ts`).
 - **Name.** A name the user changed to another extension is refused by the platform's
   extension check before anything is written; the empty document the picker made stays.
 

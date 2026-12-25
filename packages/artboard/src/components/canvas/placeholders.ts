@@ -72,9 +72,9 @@ export function placePixelPicture(src: string, width: number, height: number): v
 
 /** the empty frame made a video element in place, in one undo step (video.md, 11, Slots) */
 export function fillWithVideo(id: string, video: VideoSource): void {
-  const pageIndex = editor.pageIndex
+  const at = editor.pageOf([id])
   editor.mapApart((d) => {
-    const el = findElement(d.pages[pageIndex]!, id)
+    const el = findElement(d.pages[at]!, id)
     if (el?.type === 'image') becomeVideo(el, video)
   })
 }

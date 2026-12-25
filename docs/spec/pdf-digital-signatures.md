@@ -25,6 +25,9 @@ changed or untrusted, never as valid:
      timestamp token over the byte range (`verifyTimestamp`: imprint, signature, an
      authority only for timestamping, its chain at the token's time).
    - Any other subfilter is invalid ("unsupported").
+     The CMS is the first value in `/Contents`; the zero bytes after it are padding. It may be BER
+     with open lengths, as LibreOffice writes it (`a signature whose CMS leaves its length open, as
+LibreOffice writes it, is checked`).
 2. **CMS signature.** The signer's signature over the signed attributes verifies, and their
    `messageDigest` is the digest of the content step 1 gave. The quick check (node-forge,
    RSA) and the detailed check of the Signatures panel (PKI.js, also ECDSA) both verify

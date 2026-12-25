@@ -13,6 +13,8 @@ export interface Finish {
   source?: Uint8Array | undefined
   info?: ImageInfo | undefined
   paper: PaperId
+  /** `PictureDoc.moved` */
+  moved?: boolean
   /** `bytes` is a recovery copy's PSD, which takes these (codec.ts, recoveryBytes) and no more */
   own?: OwnParts | undefined
 }
@@ -23,14 +25,15 @@ export function finish({
   source,
   info,
   paper,
+  moved,
   own,
 }: Finish): { bytes: Uint8Array } | { damaged: string; message: string } {
   if (own) return { bytes: withOwnParts(bytes, own) }
-  const out = source ? carried(bytes, source) : bytes
+  const out = source ? carried(bytes, source, false, moved) : bytes
   // a PNG by its bytes
   if (out[0] !== 0x89) return { bytes: out }
   try {
-    return { bytes: withPngPaper(withPngInfo(out, info, source), paper) }
+    return { bytes: withPngPaper(withPngInfo(out, info, source, moved), paper) }
   } catch (error) {
     if (!(error instanceof PngTextError)) throw error
     return { damaged: error.keyword ?? error.chunk, message: error.message }

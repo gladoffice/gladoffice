@@ -219,6 +219,8 @@ export default {
     'इस टेक्स्ट के लिए ज़रूरी फ़ॉन्ट लोड नहीं हो सका। बदलाव लागू नहीं हुआ। इंटरनेट से जुड़कर फिर कोशिश करें।',
   'dialogs.error.fontCoverage':
     'यह फ़ॉन्ट इन सभी वर्णों को समर्थित नहीं करता. संपादन लागू नहीं किया गया.',
+  'dialogs.error.fontLettersLeftOut':
+    'इन वर्णों के लिए कोई फ़ॉन्ट लोड नहीं हो सका, इसलिए इन्हें छोड़ दिया गया: {characters}',
   'dialogs.error.title': 'कुछ गड़बड़ हो गई',
   'dialogs.error.invalidFile': '"{name}" मान्य PDF फ़ाइल नहीं है.',
   'dialogs.error.unsupportedSecurity':

@@ -26,6 +26,8 @@ One entry, `.` (`src/index.ts`). The parts that matter:
 - `src/search-rank.ts` (`@gladoffice/i18n/search-rank`): the one ranking of every search over
   named things, with per-language stop words (docs/spec/command-search.md, Ranking), which the
   libraries' query expander reuses (`stopWord`, `dictionaryApart`; libraries.md, 9).
+- `src/direction.ts` (`@gladoffice/i18n/direction`): `firstStrongDir`, the direction of a text's
+  first strong letter (Docs and the design editors, while typing).
 - `tests/i18n.test.ts`: the unit tests.
 
 ## Test

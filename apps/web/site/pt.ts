@@ -188,6 +188,8 @@ export default {
     'Depois que você autoriza uma ferramenta assim, ela lê sem perguntar novamente. Isso inclui duas listas. Suas guias abertas no GladOffice: o nome e o tipo de cada uma, se há alterações não salvas, os formatos em que pode ser salva e o que está reproduzindo. Seus arquivos recentes: o nome, o tipo, o tamanho e a data da última alteração de cada um, se você o marcou com estrela e se está aberto. As listas não contêm nada do que há nos arquivos.',
   extensionOpenCheck:
     'Um programa no seu computador que indique um arquivo pelo caminho completo pode saber, sem perguntar a você, se esse arquivo está aberto no GladOffice e tem alterações não salvas. Isso impede que ele grave por cima do seu trabalho.',
+  extensionLimitedUse:
+    'O uso de informações pelo GladOffice Bridge está em conformidade com a Política de Dados do Usuário da Chrome Web Store, incluindo os requisitos de uso limitado (Limited Use).',
   desktopHeading: 'Aplicativos para computador e dispositivos móveis, linha de comando',
   desktopText:
     'Os aplicativos para computador e dispositivos móveis e a ferramenta de linha de comando não coletam nada. Nos aplicativos, a IA funciona como descrito acima, mas as solicitações saem do aplicativo, não do navegador. As chaves que você optar por memorizar ficam no armazenamento seguro do sistema. Cerca de uma vez por dia, o aplicativo para computador consulta o GitHub, onde as versões são publicadas, para verificar se há uma nova versão. O único identificador enviado é o número da versão. Em Atualizações e armazenamento, é possível optar por receber um aviso antes da verificação ou desativá-la. A ferramenta de linha de comando não faz solicitações de rede por conta própria.',

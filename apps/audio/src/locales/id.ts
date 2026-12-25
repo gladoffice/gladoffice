@@ -128,6 +128,8 @@ export default {
   mix: 'Campuran',
   delay: 'Waktu tunda',
   decay: 'Peluruhan',
+  labelsGone:
+    '{count, plural, other {# label}} terhapus bersama suaranya: {names}. Urungkan akan memulihkannya.',
   tailNote:
     'Efek berhenti di ujung seleksi. Sertakan bagian hening setelah suara untuk mendengar sisa bunyi efek.',
   highPass: 'Filter lolos tinggi',
@@ -151,7 +153,8 @@ export default {
   addLabel: 'Tambahkan label',
   exportLabels: 'Ekspor rentang berlabel',
   labelsExported: '{count, plural, other {# rentang berlabel telah diekspor}}.',
-  labelsNotKept: 'Label hanya tersimpan dalam berkas WAV. Berkas ini disimpan tanpa label.',
+  labelsNotKept:
+    'Label dalam keadaannya sekarang tidak ada di berkas ini. Untuk menyimpannya, simpan sebagai WAV, FLAC, atau proyek .gladaudio.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, other {# suara dalam proyek tidak diputar oleh klip mana pun dan tidak akan disertakan saat proyek disimpan lagi.}}',
