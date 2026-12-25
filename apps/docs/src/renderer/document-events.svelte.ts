@@ -4,6 +4,7 @@ import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
 import { linkTarget } from '@gladoffice/docs-core/editor/link-actions'
 import { findFloatImageAt, runPicturePos } from '@gladoffice/docs-core/editor/extensions'
 import { NodeSelection } from '@tiptap/pm/state'
+import type { EditorView } from '@tiptap/pm/view'
 import type { HfView } from './doc-state'
 import {
   mountHfEditor,
@@ -130,6 +131,33 @@ export function createDocumentEvents(
     }
   })
 
+  // Windows sends contextmenu at the button's release: by then the press may have taken the
+  // selection from a picture, whose ribbon tab is higher, and moved the page under the pointer
+  let pressed: { x: number; y: number; picture: HTMLElement | null; pos?: number } | undefined
+  const onDocMouseDown = (e: DocumentMouseEvent) => {
+    const { clientX: x, clientY: y } = e
+    pressed =
+      e.button === 2 && editor
+        ? {
+            x,
+            y,
+            picture: findFloatImageAt(x, y),
+            pos: editor.view.posAtCoords({ left: x, top: y })?.pos,
+          }
+        : undefined
+  }
+  /** what lay under the pointer as the button went down there, else what lies there now */
+  const underPointer = (view: EditorView, x: number, y: number) => {
+    const press = pressed
+    pressed = undefined
+    return press?.x === x && press.y === y
+      ? press
+      : {
+          picture: findFloatImageAt(x, y),
+          pos: view.posAtCoords({ left: x, top: y })?.pos,
+        }
+  }
+
   const onDocContextMenu = $derived.by(() => {
     void [st.readMode, file.isProtected, editor]
     return (e: DocumentMouseEvent) => {
@@ -183,8 +211,9 @@ export function createDocumentEvents(
         // press hits no glyph, fall through to the picture painted below
         // (Word selects it there too)
         let runImg = (e.target as HTMLElement).closest('img.doc-inline-img')
-        if (!protectedEl && !runImg && !fromKeyboard) {
-          const under = findFloatImageAt(x, y)
+        const at = fromKeyboard ? null : underPointer(editor.view, x, y)
+        if (!protectedEl && !runImg && at) {
+          const under = at.picture
           if (under?.matches('img')) runImg = under
           else if (under) protectedEl = under.closest('.doc-protected') as HTMLElement | null
         }
@@ -215,19 +244,14 @@ export function createDocumentEvents(
             selectedNode = true
           }
         }
-        if (!selectedNode && !fromKeyboard) {
-          const hit = editor.view.posAtCoords({ left: x, top: y })
-          if (hit) {
-            pos = hit.pos
-            const { selection } = editor.state
-            const { from, to } = selection
-            // past the end of a line the "word" Safari on macOS selects is the paragraph break
-            const onlyBreak =
-              hit.pos === from && to - from === 2 && !selection.$from.sameParent(selection.$to)
-            if (hit.pos < from || hit.pos > to || onlyBreak) {
-              editor.commands.setTextSelection(hit.pos)
-            }
-          }
+        if (!selectedNode && at?.pos !== undefined) {
+          pos = at.pos
+          const { selection } = editor.state
+          const { from, to } = selection
+          // past the end of a line the "word" Safari on macOS selects is the paragraph break
+          const onlyBreak =
+            pos === from && to - from === 2 && !selection.$from.sameParent(selection.$to)
+          if (pos < from || pos > to || onlyBreak) editor.commands.setTextSelection(pos)
         }
       }
       const anchorEl = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null
@@ -534,6 +558,7 @@ export function createDocumentEvents(
     get onDocClick() {
       return onDocClick
     },
+    onDocMouseDown,
     get onDocContextMenu() {
       return onDocContextMenu
     },

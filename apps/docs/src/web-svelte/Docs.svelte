@@ -357,6 +357,7 @@
               hidden={!vm.doc}
               class={vm.docZoomClass}
               onclick={vm.onDocClick}
+              onmousedown={vm.onDocMouseDown}
               oncontextmenu={vm.onDocContextMenu}
               ondblclick={vm.onDocDoubleClick}
               style={previewStyle({ ...vm.docZoomStyle, zoom: String(vm.zoom / 100) })}
