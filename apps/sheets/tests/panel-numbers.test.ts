@@ -159,15 +159,22 @@ it('Data Validation takes a decimal comma and keeps the plain number', async () 
   const locale = injector.get(LocaleService)
   locale.load({
     [locale.getCurrentLocale()]: {
-      'sheets-data-validation': { ruleName: { equal: 'equals {FORMULA1}' } },
+      'sheets-data-validation': {
+        ruleName: { equal: 'equals {FORMULA1}' },
+        errorMsg: { equal: 'must equal {FORMULA1}' },
+      },
     },
   } as never)
-  // the panel's own opening loads the reader
   const registry = injector.get(DataValidatorRegistryService)
   const decimal = registry.getValidatorItem('decimal')!
-  const name = () =>
-    decimal.generateRuleName({ type: 'decimal', operator: 'equal', formula1: '2.5' } as never)
-  await vi.waitFor(() => expect(name()).toContain('2,5'))
+  const ranges = [{ startRow: 0, startColumn: 0 }]
+  const rule = { type: 'decimal', operator: 'equal', formula1: '2.5', ranges } as never
+  expect(decimal.generateRuleName(rule)).toContain('equals 2,5')
+  // at a refused cell
+  expect(decimal.getRuleFinalError(rule, { row: 0, col: 0 } as never)).toBe('must equal 2,5')
+  // the panel's own opening loads the reader
+  const loaded = () => injector.get(ComponentManager).get('gladoffice-typed-value')
+  await vi.waitFor(() => expect(loaded()).toBeTruthy())
 
   const field = (type: string, opened: Record<string, string>) => {
     const Field = injector
@@ -223,6 +230,7 @@ it('a filter condition with a decimal comma hides the smaller numbers only', asy
     changeFilterBy(by: number): void
     filterByModel: {
       filterConditionFormParams: { val1: string }
+      conditionItem: { operator: string }
       rawFilterItems: { title: string }[]
       onPrimaryConditionChange(operator: string): void
       apply(): Promise<boolean>
@@ -250,6 +258,20 @@ it('a filter condition with a decimal comma hides the smaller numbers only', asy
   act(() => panel.filterByModel.onPrimaryConditionChange('contains'))
   again.type('2,5')
   expect(panel.filterByModel.filterConditionFormParams.val1).toBe('2,5')
+
+  // a saved equality names no operator: a number's comes back as the condition on numbers
+  for (const [val, operator, hidden] of [
+    ['2.5', 'equal', [1, 3, 4]],
+    ['Rest', 'equals', [1, 2, 3, 4]],
+  ] as const) {
+    const customFilters = { customFilters: [{ val }] as [{ val: string }] }
+    filter.setColumnFilterCriteria(0, { colId: 0, customFilters })
+    expect([filter.getFilteredOutRows(), open().shown().at(-1)]).toEqual([
+      hidden,
+      val.replace('.', ','),
+    ])
+    expect(panel.filterByModel.conditionItem.operator).toBe(operator)
+  }
 
   // the list of values has the numbers by size, whatever the Region makes of their text
   injector.get(SheetInterceptorService).intercept(INTERCEPTOR_POINT.CELL_CONTENT, {

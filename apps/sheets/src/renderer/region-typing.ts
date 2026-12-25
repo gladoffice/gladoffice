@@ -33,6 +33,10 @@ export function regionEditorCell(cell: Cell): Cell {
   return EN_NUMBER.test(text) ? { ...cell, v: text.replace('.', decimal) } : cell
 }
 
+/** A rule's number, held as text, as the Region writes it; any other text as it is. */
+export const regionNumber = (value: string | number | undefined) =>
+  String(regionEditorCell({ v: value ?? '', t: CellValueType.NUMBER })!.v)
+
 /** Rich text Univer keeps as text: a superscript (`10²`), a link, a list, two paragraphs. */
 function richText(cell: ICellData): boolean {
   const { textRuns, paragraphs = [], customRanges, customBlocks } = cell.p?.body ?? {}

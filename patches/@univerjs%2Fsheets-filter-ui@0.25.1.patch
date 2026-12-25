@@ -1,8 +1,36 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index 0c811b6..4f3658e 100644
+index 0c811b6..88b1514 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
-@@ -737,8 +737,11 @@ function getFilterTreeByValueItems(filters, localeService, iterateRange, workshe
+@@ -207,7 +207,7 @@ let FilterConditionItems;
+ 					operator1: "equals",
+ 					val1: ""
+ 				};
+-				if (((_filterColumn$customF7 = filterColumn.customFilters) === null || _filterColumn$customF7 === void 0 ? void 0 : _filterColumn$customF7.customFilters.length) === 1 && !filterColumn.customFilters.customFilters[0].operator) return {
++				if (((_filterColumn$customF7 = filterColumn.customFilters) === null || _filterColumn$customF7 === void 0 ? void 0 : _filterColumn$customF7.customFilters.length) === 1 && !filterColumn.customFilters.customFilters[0].operator && !isNumeric(filterColumn.customFilters.customFilters[0].val)) return {
+ 					operator1: "equals",
+ 					val1: filterColumn.customFilters.customFilters[0].val.toString()
+ 				};
+@@ -339,15 +339,16 @@ let FilterConditionItems;
+ 				const [op] = getOnlyOperatorAndVal(params);
+ 				return op === CustomFilterOperator.EQUAL;
+ 			},
++			// Modified by GladOffice: a file names no operator for an equality, so a number tells this condition from the one on texts
+ 			mapToFilterColumn: (mapParams) => ({ customFilters: { customFilters: [{
+ 				val: mapParams.val1,
+-				operator: CustomFilterOperator.EQUAL
++				...isNumeric(mapParams.val1) ? {} : { operator: CustomFilterOperator.EQUAL }
+ 			}] } }),
+ 			testMappingFilterColumn: (filterColumn) => {
+ 				var _filterColumn$customF12;
+ 				if (((_filterColumn$customF12 = filterColumn.customFilters) === null || _filterColumn$customF12 === void 0 ? void 0 : _filterColumn$customF12.customFilters.length) !== 1) return false;
+ 				const firstCustomFilter = filterColumn.customFilters.customFilters[0];
+-				if (firstCustomFilter.operator !== CustomFilterOperator.EQUAL) return false;
++				if (firstCustomFilter.operator !== CustomFilterOperator.EQUAL && (firstCustomFilter.operator || !isNumeric(firstCustomFilter.val))) return false;
+ 				return {
+ 					operator1: CustomFilterOperator.EQUAL,
+ 					val1: firstCustomFilter.val.toString()
+@@ -737,8 +738,11 @@ function getFilterTreeByValueItems(filters, localeService, iterateRange, workshe
  				const key = value;
  				let item = items.get(key);
  				if (!item) {
@@ -14,7 +42,7 @@ index 0c811b6..4f3658e 100644
  						leaf: true,
  						checked: isNeedClearCheckedStatus ? false : alreadyChecked.size ? alreadyChecked.has(value) : !blankChecked,
  						key,
-@@ -772,7 +775,7 @@ function generateFilterTreeBySort(tree) {
+@@ -772,7 +776,7 @@ function generateFilterTreeBySort(tree) {
  	return Array.from(tree).sort((a, b) => {
  		if (a.children && !b.children) return -1;
  		if (!a.children && b.children) return 1;
@@ -23,7 +51,7 @@ index 0c811b6..4f3658e 100644
  	}).map((yearItem) => {
  		if (yearItem.children) yearItem.children.sort((a, b) => {
  			return Number.parseInt(a.key.split("-")[1], 10) - Number.parseInt(b.key.split("-")[1], 10);
-@@ -2074,6 +2077,8 @@ function FilterByCondition(props) {
+@@ -2074,6 +2078,8 @@ function FilterByCondition(props) {
  		model.onConditionFormChange(diffParams);
  	}, [model]);
  	const placeholder = localeService.t("sheets-filter-ui.panel.input-values-placeholder");
@@ -32,7 +60,7 @@ index 0c811b6..4f3658e 100644
  	function renderSecondaryCondition(operator, val, name) {
  		const shouldRenderInput = FilterConditionItems.getItemByOperator(operator).numOfParameters === 1;
  		return /* @__PURE__ */ jsxs(Fragment, { children: [
-@@ -2093,7 +2098,7 @@ function FilterByCondition(props) {
+@@ -2093,7 +2099,7 @@ function FilterByCondition(props) {
  				options: secondaryOptions,
  				onChange: (operator) => onFormParamsChange({ [name]: operator })
  			}),

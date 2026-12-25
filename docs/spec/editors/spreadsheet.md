@@ -2866,22 +2866,55 @@ paints the next selection` (E2E). The formula bar shows about half a second befo
   with the cell (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`). Acceptance (E2E,
   `sheets-focus.spec.ts`): `Sheets Undo in the formula bar takes back the typing by key and by
 button, and still takes keys`, which presses the bar as soon as it shows.
+  While a workbook opens the frame is inert and holds no focus. Once it is open the grid takes the
+  focus, unless another part has it, so that typing lands in A1. Acceptance: `the grid has the focus
+once the workbook is open, unless another part took it`; E2E (`e2e/web/sheets-focus.spec.ts`)
+  `Sheets: a new spreadsheet takes typing without a click`.
+- **A new sheet** has the cell size Excel gives one (`holdToExcelLimits`), as the first sheet has and
+  as it opens again, not Univer's larger one. Acceptance: `apps/sheets/tests/excel-limits.test.ts`.
+- **A picture's corner** scales it in proportion, as in Excel, and an edge stretches it
+  (`inProportion`, `workbook-visuals/editable-frame.tsx`). Acceptance: `a picture's corner keeps its
+proportions`.
+- **A dropdown list beside the open cell editor** has no search field: it took the focus, and with it
+  what was typed into the cell (`patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch`).
+  Opened by the cell's arrow, the list has one, and Escape there closes the list and goes back to the
+  grid. Acceptance: `Escape in the search field of a cell's list closes the list and goes back to the
+grid`; E2E (`e2e/web/sheets-focus.spec.ts`):
+  `Sheets: a cell with a dropdown list takes typing in its editor`.
+- **A drag at the grid's edge** scrolls on from 15 px before it (`edge-scroll.ts`); Univer's 60 px at
+  the right took in the whole last column. Acceptance: `a range drawn in the last column in view does
+not scroll the grid; at the edge it does`.
 - **Bridge.** `mountEditor` mounts the Svelte frame first, so `#univer-container`
   exists before Univer starts. The React controller (`App.tsx`) then publishes a state
   snapshot to a `$state` store and renders only what stays React into slots of the
   frame.
 - **Touch.** On a device with a touch screen one finger dragged over the cells scrolls the
   grid (`touch-scroll.ts`, loaded once the grid stands; Univer's desktop grid would select);
-  a tap selects a cell, and a press held still for 500 ms selects as the finger moves on. The
-  fill handle, the scroll bars and the headers keep their own drags, and a mouse and a pen
-  work as before. Scrolling does not glide on after the finger lifts, and two fingers do not
-  zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
+  a tap selects a cell, and a press held still for 500 ms selects as the finger moves on. Held
+  still and lifted, a press on a cell, a header or a sheet tab opens the menu a right click opens
+  there, with the same selection. The scroll bars and the headers keep their own drags, and a mouse
+  and a pen work as before. A finger is wider than a pointer: it takes the fill handle from 12 px
+  around it, and a header's edge shows its grip as the finger comes down. A picture, a shape or a
+  chart moves with a finger only once it is selected; until then the grid has
+  the finger, although the scroll draws the picture anew: a drag scrolls, a tap selects. The open
+  sheet's tab, held,
+  follows a finger to its new place. Scrolling does not glide on after the finger lifts, and two fingers do not zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
 one-finger drag scrolls the grid and selects nothing`, `a tap reaches Univer as one press
 where the finger came down`, `a finger held still selects as it moves on`, `Android's own long
 press, which may come first, selects too`, `a second finger,
-or a press the system takes, changes nothing`, `the fill handle, the scroll bars, the
-headers, a mouse and a pen keep their drags`; E2E (`e2e/web/phone-touch.spec.ts`) `Sheets: a
-finger scrolls the grid, and a tap selects a cell`.
+or a press the system takes, changes nothing`, `the fill handle, the scroll bars,
+a mouse and a pen keep their drags`, `a finger held still and lifted opens the menu, and a range it
+was on stays selected`, `a finger held still on a sheet tab opens its menu, which an iPhone does not
+ask for`, `a finger on a header hovers first, which is when Univer shows the grip of an edge`, `a
+drag from beside the fill handle fills, and a tap there is the cell's`, `a finger passing over a
+picture scrolls, a tap selects it, and it hears of neither`, `a selected picture has its fingers to
+itself`, `a picture drawn anew under a finger
+keeps no finger: the scroll and the next tap go on`, `a press on a picture never means the fill
+handle, wherever in the picture it is`; E2E (`e2e/web/phone-touch.spec.ts`)
+  `Sheets: a finger scrolls the grid, and a tap selects a cell`, `Sheets: a finger held still opens
+the menu of the cells`, `Sheets: a finger widens a column by its edge`, `Sheets: a finger scrolls
+from a picture, again and again, and a tap still selects a cell`, `Sheets: a tap on a picture selects
+it, and a mouse passing over it then drags nothing`.
 - **Objects while scrolling.** A scroll leaves a chart, picture or shape in place as long as its
   size and its place in the sheet are the same; Univer moves the node along. Where row heights
   read in by the scroll have moved one, it is put in again together with those after it, so the

@@ -14,6 +14,7 @@ import { handleApplyHeaderFooter } from '../src/renderer/header-footer-apply'
 import { normalizeLinkTarget } from '../src/renderer/univer-sync'
 import { handleSave } from '../src/renderer/save-actions'
 import { workbookSaveRequestSchema, type WorkbookSaveRequest } from '../src/shared/desktop-api'
+import { characterWidthToPixels, paddedBaseColumnWidth } from '../src/renderer/univer-sync/load'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 let dispose = () => {}
@@ -90,6 +91,19 @@ describe('sheet names', () => {
     await f.command('sheet.command.insert-sheet', { sheet: { name: 'History' } })
     expect(f.names()).toContain('History (2)')
     await f.save()
+  })
+
+  it("a new sheet has Excel's cell size, with which it opens again", async () => {
+    const f = open()
+    await f.command('sheet.command.insert-sheet')
+    const { defaultColumnWidth, defaultRowHeight } = f.workbook
+      .getSheets()
+      .at(-1)!
+      .getSheet()
+      .getConfig()
+    // what a sheet of a file without sizes of its own opens with, measured with this machine's font
+    expect(defaultColumnWidth).toBe(characterWidthToPixels(paddedBaseColumnWidth(null)))
+    expect(defaultRowHeight).toBe(20)
   })
 
   it('a deleted sheet of the file comes back under its own name', async () => {

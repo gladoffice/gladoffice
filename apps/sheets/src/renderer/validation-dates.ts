@@ -4,6 +4,7 @@ import {
   DataValidationType,
   ICommandService,
   type IDataValidationRule,
+  type IDataValidationRuleBase,
   type Injector,
 } from '@univerjs/core'
 import { DataValidatorRegistryService } from '@univerjs/data-validation'
@@ -14,6 +15,7 @@ import {
 } from '@univerjs/sheets-data-validation'
 import { ComponentManager } from '@univerjs/ui'
 import { iso1904, serial1904 } from '@gladoffice/sheets-core/data-validation'
+import { regionNumber } from './region-typing'
 import type { UniverRuntime } from './univer-state'
 
 const STORING = new Set([
@@ -95,17 +97,37 @@ function showDates(injector: Injector, date1904: () => boolean): boolean {
   return true
 }
 
+/** A number rule's name in the panel and its message at a refused cell, as the Region writes them. */
+function sayDecimals(injector: Injector): boolean {
+  const validator = injector
+    .get(DataValidatorRegistryService)
+    .getValidatorItem(DataValidationType.DECIMAL)
+  if (!validator) return false
+  const own = <Rule extends IDataValidationRuleBase>(rule: Rule): Rule => ({
+    ...rule,
+    formula1: regionNumber(rule.formula1),
+    formula2: regionNumber(rule.formula2),
+  })
+  const name = validator.generateRuleName.bind(validator)
+  const error = validator.generateRuleErrorMessage.bind(validator)
+  validator.generateRuleName = (rule) => name(own(rule))
+  validator.generateRuleErrorMessage = (rule, at) => error(own(rule), at)
+  return true
+}
+
 export function installValidationDates(
   runtime: UniverRuntime,
   date1904: () => boolean,
 ): { dispose(): void } {
   const injector = runtime.univer.__getInjector()
+  let says = false
   let stores = false
   let shows = false
   let limits: Promise<void> | undefined
   let numbers: Promise<void> | undefined
   // Univer makes its validators with the first workbook, after the editor's own set-up
   return injector.get(ICommandService).beforeCommandExecuted(({ id }) => {
+    if (!says) says = sayDecimals(injector)
     if (!stores && STORING.has(id)) stores = storeSerials(injector, date1904)
     if (!PANELS.test(id)) return
     // offline, or the workbook closed meanwhile: the next opening tries again
