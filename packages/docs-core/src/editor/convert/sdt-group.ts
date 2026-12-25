@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { Block, SdtShell } from '@gladoffice/docx-engine'
+import type { Block, SaveBlock, SdtShell } from '@gladoffice/docx-engine'
 
 /** where a block of a content control over several blocks stands among the saved blocks */
 export interface GroupEmit {
@@ -99,4 +99,56 @@ export function groupTags(emits: GroupEmit[], members: Block[]) {
       tag.closeXml += open.pop()!.level.closeXml
   })
   return tags
+}
+
+/** The saved blocks `from` to `to` that Enter made of one opened paragraph, with what stands between. */
+export interface Halves {
+  idx: number
+  from: number
+  to: number
+}
+
+/** Puts the control round all halves of its paragraph: the half that is the original brings the tags. */
+export function shellRoundHalves(
+  saveBlocks: SaveBlock[],
+  { from, to }: Halves,
+  at: number | undefined,
+  { originalXml, sdtShell }: Block,
+): void {
+  if (from === to || at === undefined || at < from || at > to || !originalXml || !sdtShell) return
+  const holder = saveBlocks[at]!
+  let openXml: string
+  let closeXml: string
+  if (holder.kind === 'generated') {
+    openXml = holder.block.sdtShell?.openXml ?? ''
+    closeXml = holder.block.sdtShell?.closeXml ?? ''
+    delete holder.block.sdtShell
+  } else {
+    if (holder.kind !== 'original' && holder.kind !== 'xml') return
+    const xml = holder.kind === 'xml' ? holder.xml : originalXml
+    const bare = originalXml.slice(
+      sdtShell.openXml.length,
+      originalXml.length - sdtShell.closeXml.length,
+    )
+    const start = xml.indexOf(bare)
+    if (start < 0) return
+    openXml = xml.slice(0, start)
+    closeXml = xml.slice(start + bare.length)
+    saveBlocks[at] =
+      holder.kind === 'xml' ? { ...holder, xml: bare } : { ...holder, kind: 'xml', xml: bare }
+  }
+  const wrap = (end: number, open: string, close: string) => {
+    const block = saveBlocks[end]!
+    if (block.kind === 'xml') block.xml = open + block.xml + close
+    else if (block.kind === 'generated') {
+      const own = block.block.sdtShell
+      block.block.sdtShell = {
+        ...sdtShell,
+        openXml: open + (own?.openXml ?? ''),
+        closeXml: (own?.closeXml ?? '') + close,
+      }
+    }
+  }
+  wrap(from, openXml, '')
+  wrap(to, '', closeXml)
 }
