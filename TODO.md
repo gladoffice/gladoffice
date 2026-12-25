@@ -275,8 +275,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] tabs_list and recent_list give an outside agent file names without asking: decide whether to ask or say it on the Privacy page — done, 765513aef0: the Privacy page says it
   - CLI and MCP
     - [x] `sheet check` reports engine results for formulas that hide an engine gap (sheet-run.ts) — done, e8c5e3d092
-    - [ ] A formula that only reads a cell the engine cannot compute (`=C2*2`) may still count as computed, so Remove Duplicates on that column can delete rows that differ
-    - [ ] `;` between arguments in conditional-format and defined-name formulas is not checked; two processes writing within microseconds can still lose an edit (no lock file)
+    - [ ] Two processes writing one file within microseconds can still lose an edit (no lock file; a known limit, docs/spec/agent-connector.md)
     - [ ] `docs read` shows a caption's moved-away text as live (by report)
     - [ ] Sheets protectSheet with a password and allowed actions, and Place in Cell for addImage, in app, CLI and MCP
     - [x] Find in the assistant and CLI does not match accents stored differently — done, 41921cb3ec
