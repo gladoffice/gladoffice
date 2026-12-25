@@ -29,25 +29,17 @@
   const image = $derived(first.type === 'image' ? first : null)
   /** shapes and pictures take PowerPoint's glow, soft edges and reflection */
   const fx = $derived(first.type === 'shape' || first.type === 'image' ? first : null)
-  const patchFx = (fn: (el: ShapeElement | ImageElement) => void, transient = false) =>
-    editor.updateElements(
-      ids,
-      (el) => {
-        if (el.type === 'shape' || el.type === 'image') fn(el)
-      },
-      { transient },
-    )
+  const patchFx = (fn: (el: ShapeElement | ImageElement) => void) =>
+    editor.updateElements(ids, (el) => {
+      if (el.type === 'shape' || el.type === 'image') fn(el)
+    })
   /** text, shapes and pictures take a glow (design-styles.md, Text glow) */
   const glow = $derived(first.glow)
   const patchGlow = (fn: (g: NonNullable<Styled['glow']>) => Styled['glow']) =>
-    editor.updateElements(
-      ids,
-      (el) => {
-        if ((el.type === 'text' || el.type === 'shape' || el.type === 'image') && el.glow)
-          el.glow = fn(el.glow)
-      },
-      { transient: true },
-    )
+    editor.updateElements(ids, (el) => {
+      if ((el.type === 'text' || el.type === 'shape' || el.type === 'image') && el.glow)
+        el.glow = fn(el.glow)
+    })
   /** the glow colour's alpha as a transparency, 0–100 % */
   const glowTransparency = $derived(
     glow ? Math.round((1 - (parseColor(glow.color)?.a ?? 1)) * 100) : 0,
@@ -97,43 +89,27 @@
     setShadow(shadowOffset(p.distance ?? polar.distance, p.angle ?? polar.angle))
   /** PowerPoint's Size: the silhouette's scale (a ground shadow keeps its squash) */
   const setSize = (pct: number) =>
-    patch<Styled>(
-      null,
-      (el) => {
-        if (!el.shadow) return
-        const sx = el.shadow.sx ?? 1
-        const sy = el.shadow.sy ?? 1
-        const size = pct / 100
-        el.shadow = { ...el.shadow, sx: size, sy: sx ? (sy / sx) * size : size }
-        if (el.shadow.sx === 1 && el.shadow.sy === 1) {
-          delete el.shadow.sx
-          delete el.shadow.sy
-        }
-      },
-      true,
-    )
+    patch<Styled>(null, (el) => {
+      if (!el.shadow) return
+      const sx = el.shadow.sx ?? 1
+      const sy = el.shadow.sy ?? 1
+      const size = pct / 100
+      el.shadow = { ...el.shadow, sx: size, sy: sx ? (sy / sx) * size : size }
+      if (el.shadow.sx === 1 && el.shadow.sy === 1) {
+        delete el.shadow.sx
+        delete el.shadow.sy
+      }
+    })
 
   /** change every selected element that has the edited look */
-  const patch = <T extends Styled>(
-    type: T['type'] | null,
-    fn: (el: T) => void,
-    transient = false,
-  ) =>
-    editor.updateElements(
-      ids,
-      (el) => {
-        if (type ? el.type === type : el.type !== 'line' && el.type !== 'group') fn(el as T)
-      },
-      { transient },
-    )
+  const patch = <T extends Styled>(type: T['type'] | null, fn: (el: T) => void) =>
+    editor.updateElements(ids, (el) => {
+      if (type ? el.type === type : el.type !== 'line' && el.type !== 'group') fn(el as T)
+    })
   const setShadow = (p: Partial<Shadow>) =>
-    patch<Styled>(
-      null,
-      (el) => {
-        if (el.shadow) el.shadow = { ...el.shadow, ...p }
-      },
-      true,
-    )
+    patch<Styled>(null, (el) => {
+      if (el.shadow) el.shadow = { ...el.shadow, ...p }
+    })
 </script>
 
 {#snippet section(title: string, on: boolean, onToggle: (on: boolean) => void, body?: Snippet)}
@@ -211,14 +187,14 @@
 {#snippet outlineBody()}
   {#if text?.strokeWidth}
     {@render colorRow(t('Color'), text.strokeColor ?? '#1f232d', (c) =>
-      patch<TextElement>('text', (el) => (el.strokeColor = c), true),
+      patch<TextElement>('text', (el) => (el.strokeColor = c)),
     )}
     {@render sliderRow(
       t('Thickness'),
       text.strokeWidth,
       0.5,
       Math.max(12, Math.round(text.fontSize / 6)),
-      (v) => patch<TextElement>('text', (el) => (el.strokeWidth = v), true),
+      (v) => patch<TextElement>('text', (el) => (el.strokeWidth = v)),
       0.5,
     )}
   {/if}
@@ -227,7 +203,7 @@
 {#snippet highlightBody()}
   {#if text?.backgroundColor}
     {@render colorRow(t('Color'), text.backgroundColor, (c) =>
-      patch<TextElement>('text', (el) => (el.backgroundColor = c), true),
+      patch<TextElement>('text', (el) => (el.backgroundColor = c)),
     )}
   {/if}
 {/snippet}
@@ -246,26 +222,24 @@
 
 {#snippet softEdgeBody()}
   {#if fx?.softEdge}
-    {@render sliderRow(t('Size'), fx.softEdge, 1, 100, (v) =>
-      patchFx((el) => (el.softEdge = v), true),
-    )}
+    {@render sliderRow(t('Size'), fx.softEdge, 1, 100, (v) => patchFx((el) => (el.softEdge = v)))}
   {/if}
 {/snippet}
 
 {#snippet reflectionBody()}
   {#if fx?.reflection}
     {@render sliderRow(t('Size'), Math.round(fx.reflection.size * 100), 10, 100, (v) =>
-      patchFx((el) => (el.reflection = { ...el.reflection!, size: v / 100 }), true),
+      patchFx((el) => (el.reflection = { ...el.reflection!, size: v / 100 })),
     )}
     {@render sliderRow(t('Distance'), fx.reflection.distance, 0, 100, (distance) =>
-      patchFx((el) => (el.reflection = { ...el.reflection!, distance }), true),
+      patchFx((el) => (el.reflection = { ...el.reflection!, distance })),
     )}
     {@render sliderRow(
       t('Transparency'),
       Math.round(fx.reflection.transparency * 100),
       0,
       100,
-      (v) => patchFx((el) => (el.reflection = { ...el.reflection!, transparency: v / 100 }), true),
+      (v) => patchFx((el) => (el.reflection = { ...el.reflection!, transparency: v / 100 })),
     )}
   {/if}
 {/snippet}
@@ -273,10 +247,10 @@
 {#snippet borderBody()}
   {#if image?.borderWidth}
     {@render colorRow(t('Color'), image.borderColor ?? '#ffffff', (c) =>
-      patch<ImageElement>('image', (el) => (el.borderColor = c), true),
+      patch<ImageElement>('image', (el) => (el.borderColor = c)),
     )}
     {@render sliderRow(t('Thickness'), image.borderWidth, 1, 80, (v) =>
-      patch<ImageElement>('image', (el) => (el.borderWidth = v), true),
+      patch<ImageElement>('image', (el) => (el.borderWidth = v)),
     )}
   {/if}
 {/snippet}

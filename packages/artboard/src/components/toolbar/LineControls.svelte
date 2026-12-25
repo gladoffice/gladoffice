@@ -16,8 +16,8 @@
 
   const LINE_CAPS: LineCap[] = ['none', 'arrow', 'triangle', 'circle', 'square', 'bar']
   const l = $derived(els[0])
-  const set = (patch: Partial<LineElement>, transient = false) =>
-    editor.updateElements(ids, patch as Partial<CanvasElement>, { transient })
+  const set = (patch: Partial<LineElement>) =>
+    editor.updateElements(ids, patch as Partial<CanvasElement>)
 </script>
 
 {#snippet capPicker(
@@ -61,7 +61,7 @@
   label="Line color"
   value={l.stroke}
   onChange={(fill) => {
-    if (typeof fill === 'string') set({ stroke: fill }, true)
+    if (typeof fill === 'string') set({ stroke: fill })
   }}
 />
 <NumberField

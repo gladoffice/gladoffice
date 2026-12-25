@@ -370,14 +370,10 @@ export function bindShortcuts(
         editor.beginGesture()
         nudging = true
       }
-      editor.updateElements(
-        editor.selection,
-        (el) => {
-          el.x += dx
-          el.y += dy
-        },
-        { transient: true },
-      )
+      editor.updateElements(editor.selection, (el) => {
+        el.x += dx
+        el.y += dy
+      })
       return
     }
 

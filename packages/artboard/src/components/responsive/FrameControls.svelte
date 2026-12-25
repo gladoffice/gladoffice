@@ -44,13 +44,9 @@
         allowGradient
         value={ground.fill}
         onChange={(fill) =>
-          editGround(
-            group.id,
-            (g) => {
-              if (g.type === 'shape') setShapeFill(g, fill)
-            },
-            { transient: true },
-          )}
+          editGround(group.id, (g) => {
+            if (g.type === 'shape') setShapeFill(g, fill)
+          })}
       />
     {:else}
       <IconBtn
@@ -89,7 +85,7 @@
                 value={border.color}
                 onChange={(fill) =>
                   typeof fill === 'string' &&
-                  editGround(group.id, (g) => setBorder(g, { color: fill }), { transient: true })}
+                  editGround(group.id, (g) => setBorder(g, { color: fill }))}
               />
             </div>
             <div class="field">

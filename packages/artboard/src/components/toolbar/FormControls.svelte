@@ -16,8 +16,7 @@
   import { parseTextLength, textLengthPx, textLengthShown, textUnit } from '../../utils/fontSteps'
 
   let { el }: { el: FormControlElement } = $props()
-  const set = (patch: Partial<FormControlElement>, transient = false) =>
-    editor.updateElements([el.id], patch, { transient })
+  const set = (patch: Partial<FormControlElement>) => editor.updateElements([el.id], patch)
   const FIELD = 'field'
   const toggle = $derived(el.control === 'checkbox' || el.control === 'radio')
   const number = $derived(el.control === 'number')
@@ -202,7 +201,7 @@
   label="Text color"
   value={el.color}
   onChange={(color) => {
-    if (typeof color === 'string') set({ color }, true)
+    if (typeof color === 'string') set({ color })
   }}
 />
 {#if !toggle}
@@ -210,14 +209,14 @@
     label="Fill color"
     value={el.fill}
     onChange={(fill) => {
-      if (typeof fill === 'string') set({ fill }, true)
+      if (typeof fill === 'string') set({ fill })
     }}
   />
   <ColorPickerPopover
     label="Border color"
     value={el.stroke}
     onChange={(stroke) => {
-      if (typeof stroke === 'string') set({ stroke }, true)
+      if (typeof stroke === 'string') set({ stroke })
     }}
   />
   <NumberField

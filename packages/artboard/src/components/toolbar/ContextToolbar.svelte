@@ -252,8 +252,7 @@
               value={Math.round(first.opacity * 100)}
               min={0}
               max={100}
-              onChange={(v) =>
-                editor.updateElements(ids, { opacity: v / 100 }, { transient: true })}
+              onChange={(v) => editor.updateElements(ids, { opacity: v / 100 })}
             />
           </div>
         {/snippet}

@@ -211,7 +211,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Video: the Music lane's picker says nothing when its code cannot load (video/audio/AddClipMenu.svelte)
     - [ ] Undo stays grey during a document's first text session (untested after 7e8847b614)
     - [ ] An SVG asset file that lands late, during a drag, joins the drag's Undo step (by report)
-    - [ ] The unused `transient` option of artboard edits is still there
     - [ ] Two addresses in one setLink become one address (`https://a.com/x%20https://b.com/y`)
     - [ ] A template change takes apart a person's group that holds an element with a role: its name goes
     - [ ] A template page that takes an empty slide keeps that slide's id, so its sample notes count as the person's (keep/template-page.ts)

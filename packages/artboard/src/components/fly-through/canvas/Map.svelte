@@ -268,13 +268,10 @@
       if (e.shiftKey) turn = Math.round((base.rotation + turn) / 15) * 15 - base.rotation
       g = { turn }
     }
-    editor.mapDocument(
-      (d) => {
-        const s = editableCanvas(d, target)
-        if (s) applyGesture(s, pick, base, g)
-      },
-      { transient: true },
-    )
+    editor.mapDocument((d) => {
+      const s = editableCanvas(d, target)
+      if (s) applyGesture(s, pick, base, g)
+    })
   }
 
   function end() {

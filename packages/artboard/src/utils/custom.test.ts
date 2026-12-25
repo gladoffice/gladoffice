@@ -108,13 +108,9 @@ describe('custom properties in the editor', () => {
     })
     // a cell's formatting goes through the cell's text box
     editor.updateElements([`${table.id}:0:1`], { color: '#ff0000' })
-    editor.updateElements(
-      [shape.id],
-      (e) => {
-        if (e.type === 'shape') e.adjust = { adj: 30000 }
-      },
-      { transient: true },
-    )
+    editor.updateElements([shape.id], (e) => {
+      if (e.type === 'shape') e.adjust = { adj: 30000 }
+    })
     expect(el(icon.id).custom).toEqual(['generated'])
     expect(el(chart.id).custom).toEqual(['chart'])
     expect(el(table.id).custom).toEqual(['rows'])
@@ -272,7 +268,7 @@ describe('custom marks on pages', () => {
     )
     editor.loadDoc(doc)
     const page = (i: number) => editor.doc.pages[i]!
-    editor.setPageBackground('#123456', { transient: true })
+    editor.setPageBackground('#123456')
     expect(page(0).custom).toEqual(['background'])
     editor.setPageIndex(1)
     editor.setPageBackgroundImage({ src: 'data:image/png;base64,AAAA', mode: 'stretch' })

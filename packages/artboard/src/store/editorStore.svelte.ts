@@ -104,8 +104,6 @@ export type { ReorderOp }
 import type { PanelId } from './panel-id'
 
 export interface UpdateOpts {
-  /** part of an ongoing gesture, whose step it joins; without one it is a step of its own */
-  transient?: boolean
   /** derived data sync (auto-height, natural aspect) — never makes history */
   noHistory?: boolean
   /** design ops' result: music fitted op by op (agent/settle.ts) */ settled?: boolean
@@ -474,7 +472,7 @@ class EditorStore extends Steps {
             ),
           )
       },
-      { transient: true },
+      {},
       id === this.editingTextId,
     )
     if (id === this.editingTextId) this.textChanged(before, true)
@@ -1342,14 +1340,10 @@ class EditorStore extends Steps {
 
   /** move one vertex of the shape's path (page px are the caller's business: viewBox units) */
   moveShapeVertex(id: string, index: number, x: number, y: number) {
-    this.updateElements(
-      [id],
-      (e) => {
-        if (e.type === 'shape' && e.path)
-          e.path = commandsPath(moveVertex(absoluteCommands(e.path), index, x, y))
-      },
-      { transient: true },
-    )
+    this.updateElements([id], (e) => {
+      if (e.type === 'shape' && e.path)
+        e.path = commandsPath(moveVertex(absoluteCommands(e.path), index, x, y))
+    })
   }
 
   // ───────────────────────── ruler guides (docs/spec/editors.md, Slides rail and views)
@@ -1374,13 +1368,10 @@ class EditorStore extends Steps {
 
   /** a guide on its way (inside a drag gesture) */
   moveGuide(i: number, pos: number) {
-    this.#mutate(
-      (d) => {
-        const g = d.guides?.[i]
-        if (g) g.pos = Math.round(pos * 4) / 4
-      },
-      { transient: true },
-    )
+    this.#mutate((d) => {
+      const g = d.guides?.[i]
+      if (g) g.pos = Math.round(pos * 4) / 4
+    })
   }
 
   /** a guide let go: where it is, or gone when it left the slide */
