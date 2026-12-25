@@ -21,6 +21,8 @@ const STORING = new Set([
   UpdateSheetDataValidationSettingCommand.id,
 ])
 const OPEN_PANEL = 'data-validation.operation.open-validation-panel'
+// the panels a number is typed in
+const PANELS = /\.open.(?:validation|(?:table-)?filter|conditional\.formatting).panel$/
 const DATE_FIELD = 'gladoffice-validation-date-field'
 
 type Limits = { [key in 'formula1' | 'formula2']?: string | undefined }
@@ -62,8 +64,9 @@ function storeSerials(injector: Injector, date1904: () => boolean): boolean {
 function showDates(injector: Injector, date1904: () => boolean): boolean {
   const validator = dateValidator(injector)
   const components = injector.get(ComponentManager)
-  const Fields = components.get(BASE_FORMULA_INPUT_NAME) as ComponentType<FieldProps> | undefined
-  if (!validator || !Fields) return false
+  // read at each drawing: panel-numbers.ts puts its own in, once loaded
+  const fields = () => components.get(BASE_FORMULA_INPUT_NAME) as ComponentType<FieldProps>
+  if (!validator || !fields()) return false
   const dates = ({ formula1, formula2 }: Limits): Limits =>
     date1904()
       ? { formula1: formula1 && iso1904(formula1), formula2: formula2 && iso1904(formula2) }
@@ -78,7 +81,7 @@ function showDates(injector: Injector, date1904: () => boolean): boolean {
     const written = dates(opened)
     for (const key of ['formula1', 'formula2'] as const)
       if (value[key] === opened[key]) shown[key] = written[key]
-    return createElement(Fields, {
+    return createElement(fields(), {
       ...rest,
       value: shown,
       onChange(next) {
@@ -100,12 +103,17 @@ export function installValidationDates(
   let stores = false
   let shows = false
   let limits: Promise<void> | undefined
+  let numbers: Promise<void> | undefined
   // Univer makes its validators with the first workbook, after the editor's own set-up
   return injector.get(ICommandService).beforeCommandExecuted(({ id }) => {
     if (!stores && STORING.has(id)) stores = storeSerials(injector, date1904)
+    if (!PANELS.test(id)) return
+    // offline, or the workbook closed meanwhile: the next opening tries again
+    numbers ??= import('./panel-numbers')
+      .then((m) => m.installPanelNumbers(injector, date1904))
+      .catch(() => (numbers = undefined))
     if (id !== OPEN_PANEL) return
     if (!shows) shows = showDates(injector, date1904)
-    // offline, or the workbook closed meanwhile: the next opening tries again
     limits ??= import('./validation-limits')
       .then((m) => m.installValidationLimits(injector))
       .catch(() => (limits = undefined))

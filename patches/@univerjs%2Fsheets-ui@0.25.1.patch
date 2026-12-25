@@ -39,7 +39,20 @@ index f7987c3..b98a1e8 100644
  			const editor = editorService.getEditor(DOCS_NORMAL_EDITOR_UNIT_ID_KEY);
  			const docSelectionRenderService = editor === null || editor === void 0 ? void 0 : editor.render.with(DocSelectionRenderService);
  			if (!(docSelectionRenderService === null || docSelectionRenderService === void 0 ? void 0 : docSelectionRenderService.isFocusing)) docSelectionRenderService === null || docSelectionRenderService === void 0 || docSelectionRenderService.focus();
-@@ -24802,10 +24810,14 @@ let EditorDataSyncController = class EditorDataSyncController extends Disposable
+@@ -22348,7 +22356,11 @@ var SlideTabBar = class SlideTabBar {
+ 			const diffTime = current - lastTime <= SlideTabBar.DoubleClickDelay;
+ 			const diffPageX = Math.abs(pageX - lastPageX) < 10;
+ 			const diffPageY = Math.abs(pageY - lastPageY) < 10;
+-			if (diffTime && diffPageX && diffPageY) this._activeTabItem.setEditor();
++			if (diffTime && diffPageX && diffPageY) {
++				// Modified by GladOffice: no long press begins with a rename, which never ends it
++				this._activeTabItem.setEditor();
++				return;
++			}
+ 			lastPageX = pageX;
+ 			lastPageY = pageY;
+ 			lastTime = current;
+@@ -24802,10 +24814,14 @@ let EditorDataSyncController = class EditorDataSyncController extends Disposable
  			}
  		}));
  		const needUpdateFormulaEditorContentCommandList = [SetRangeValuesMutation.id, MoveRangeMutation.id];

@@ -124,6 +124,50 @@ const tableBody = (cells: string[]) => {
 }
 const added = (id: number, text: string) => `<w:ins ${by(id, 'Anna')}>${run_(text)}</w:ins>`
 
+describe('changeCase', () => {
+  it(
+    'keeps notes, comments, bookmarks and struck text, and with tracking can be rejected',
+    async () => {
+      const marked = p(
+        `<w:bookmarkStart w:id="9" w:name="Mark"/>${run_('Straße ')}<w:bookmarkEnd w:id="9"/>` +
+          '<w:r><w:rPr><w:lang w:val="tr-TR"/></w:rPr><w:t>izmir</w:t></w:r>',
+      )
+      const op = { op: 'changeCase', target: { blockIndexes: [0, 1, 2, 3, 5] }, mode: 'upper' }
+      const texts = async (docx: string) => (await blocks(docx)).map((b) => b.text)
+      const changed = async (...flags: string[]) => {
+        const docx = await contract(BODY + marked)
+        const before = await texts(docx)
+        const r = await apply(docx, [op], ...flags)
+        expect(r.code, r.stdout).toBe(0)
+        const xml = documentXml(docx)
+        for (const kept of [
+          '<w:footnoteReference w:id="2"/>',
+          '<w:commentRangeStart w:id="0"/>',
+          '<w:commentReference w:id="0"/>',
+          'w:name="Mark"',
+          '>30 days</w:delText>',
+        ])
+          expect(xml.split(kept), kept).toHaveLength(2)
+        return { docx, before }
+      }
+      const untracked = (await changed()).docx
+      const plain = await texts(untracked)
+      expect(plain[2]).toContain('LIABILITY IS LIMITED.')
+      expect(plain.slice(3)).toEqual([
+        'PARTY | CITY\nSELLER | BERLIN',
+        'Plain words.',
+        'STRASSE İZMİR',
+      ])
+      const tracked = await changed(...TRACK)
+      expect(await settled(tracked.docx, 'acceptChanges')).toEqual(
+        await settled(untracked, 'acceptChanges'),
+      )
+      expect(await settled(tracked.docx, 'rejectChanges', 'Agent')).toEqual(tracked.before)
+    },
+    T,
+  )
+})
+
 describe('a tracked table', () => {
   it(
     'a table inserted or deleted with tracking is saved with marks on its rows',

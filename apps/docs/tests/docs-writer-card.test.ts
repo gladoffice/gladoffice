@@ -7,9 +7,12 @@ import type { AgentWriterHandle, AgentWriterPort, AgentWriterUpdate } from '@gla
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { createDocsAgentWriter } from '../src/renderer/ai/agent-writer.svelte'
+import { openDraft } from '../src/renderer/ai/document-writing'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import AiWriterStatus from '../src/web-svelte/AiWriterStatus.svelte'
 
+const draftAt = (editor: Editor, input: Record<string, unknown>) =>
+  openDraft(editor, input, { bullet: null, ordered: null })
 const cleanup: Array<() => void> = []
 afterEach(() =>
   cleanup
@@ -42,7 +45,6 @@ it('the writer card renders progress Stop and Keep Discard in the live language'
   const writer = createDocsAgentWriter({
     port,
     getEditor: () => editor,
-    getNumIds: () => ({ bullet: null, ordered: null }),
   })
   const target = document.body.appendChild(document.createElement('div'))
   const props = createComponentProps<{ writer: typeof writer; lang: Lang }>({ writer, lang: 'en' })
@@ -56,7 +58,7 @@ it('the writer card renders progress Stop and Keep Discard in the live language'
   flushSync()
   expect(target.textContent?.trim()).toBe('')
   const pending = writer
-    .forRun({ runId: 'run', input: { afterBlockIndex: 0 } })
+    .forRun({ runId: 'run', input: { afterBlockIndex: 0 } }, draftAt)
     .write({ plan: 'Plan' }, () => {})
   onUpdate({ status: 'writing', writeId: 3, html: '<p>a</p><p>b</p>', blocks: 2 })
   flushSync()
@@ -109,7 +111,6 @@ it('the Docs writer keeps its write_document call alive while the write is open'
       },
     },
     getEditor: () => editor,
-    getNumIds: () => ({ bullet: null, ordered: null }),
   })
   cleanup.push(
     () => vi.useRealTimers(),
@@ -118,11 +119,14 @@ it('the Docs writer keeps its write_document call alive while the write is open'
   )
   const progress: unknown[] = []
   const pending = writer
-    .forRun({
-      runId: 'run',
-      input: { afterBlockIndex: 0 },
-      progress: (report) => progress.push(report),
-    })
+    .forRun(
+      {
+        runId: 'run',
+        input: { afterBlockIndex: 0 },
+        progress: (report) => progress.push(report),
+      },
+      draftAt,
+    )
     .write({ plan: 'Plan' }, () => {})
   onUpdate({ status: 'writing', writeId: 1, html: '<p>a</p><p>b</p>', blocks: 2 })
   expect(progress).toEqual([{ done: 2 }])

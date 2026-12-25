@@ -7,7 +7,7 @@
  * AI proposes; every function receives its App-scope context explicitly.
  * The ops themselves live in op-executor/.
  */
-import { beginUndoBatch, undoLastStep } from './undo-batch'
+import { beginUndoBatch, inOneStep, undoLastStep } from './undo-batch'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { ChangePlan, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
@@ -222,7 +222,7 @@ async function applyChangePlanNow(
     for (const op of plannedOps) {
       part = op
       let ended: Promise<void> | undefined
-      commit(() => void (ended = executeOp(op, run)))
+      commit(() => void (ended = inOneStep(runtime, state, () => executeOp(op, run))))
       await ended
     }
     // Streaming mode: formulas in this batch may reference file cells the

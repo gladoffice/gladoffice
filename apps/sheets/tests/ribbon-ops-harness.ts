@@ -20,12 +20,15 @@ import {
   installJournalListener,
   installStructuralListener,
 } from '../src/renderer/app/sheet-listeners'
+import { ConditionalFormattingRuleModel } from '@univerjs/preset-sheets-conditional-formatting'
+import { installFormatRules } from '../src/renderer/format-rules'
 import { installLineMoves } from '../src/renderer/line-moves'
 import type { SheetsChrome } from '../src/chrome/store.svelte'
 import type { SheetsAgentOptions } from '../src/renderer/ai/shared-agent'
 import {
   applyChartEdit,
   applyShapeEdit,
+  followCalculation,
   queueChartDataSync,
   type VisualSyncContext,
 } from '../src/renderer/visual-edit-sync'
@@ -81,11 +84,16 @@ export function ribbonOpsFixture(
     { executorContext: appContext, ...extra },
     'ribbon-ops',
   )
-  const { setPendingEdits } = f
+  /** the number of unsaved edits that the status bar shows */
+  const pending = { count: 0 }
+  const setPendingEdits: typeof f.setPendingEdits = (count, ...change) => {
+    pending.count = count
+    f.setPendingEdits(count, ...change)
+  }
   // charts and shapes as in the App, which also draws them
   const visuals: VisualSyncContext = {
     ...f.refs,
-    chartSyncRef: { current: { timer: null, dirty: new Map(), pending: new Map() } },
+    chartSyncRef: { current: { timer: null, dirty: new Map() } },
     setMessage: (message) => messages.push(message),
     setPendingEdits,
     refreshLazyVisuals() {},
@@ -108,8 +116,11 @@ export function ribbonOpsFixture(
     layers: { current: new Map<string, { dispose(): void }[]>() },
     draw: (_sheetId: string) => {},
   }
+  if (f.runtime.univer.__getInjector().has(ConditionalFormattingRuleModel))
+    installFormatRules(f.runtime)
   const listeners = [
     installLineMoves(f.runtime),
+    followCalculation(f.runtime, () => visuals),
     installJournalListener({
       runtime: f.runtime,
       editingCellRef: { current: false },
@@ -138,7 +149,8 @@ export function ribbonOpsFixture(
   const setMessage = (message: string) => messages.push(message)
   const runOps = (ops: readonly WorkbookOperation[], successMessage?: string | null) => {
     applied.push(ops)
-    return applyChangePlan(planFromOps(ops, f.workbook, 'ribbon'), f.executorContext(), {
+    const context = { ...f.executorContext(), setPendingEdits }
+    return applyChangePlan(planFromOps(ops, f.workbook, 'ribbon'), context, {
       userFacing: true,
       ...(successMessage === undefined ? {} : { successMessage }),
     })
@@ -214,6 +226,7 @@ export function ribbonOpsFixture(
     pageLayout,
     data,
     messages,
+    pending,
     dialogs,
     applied,
     runOps,

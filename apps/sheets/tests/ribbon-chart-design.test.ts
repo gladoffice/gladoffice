@@ -70,7 +70,7 @@ function boot(xml: string, chart: ChartSelection | null = { isPie: false, canLab
     adapterRef: { current: {} as InMemoryWorkbookAdapter },
     univerRef: book.data.univerRef,
     lazyWorkbookRef: book.data.lazyWorkbookRef,
-    chartSyncRef: { current: { timer: null, dirty: new Map(), pending: new Map() } },
+    chartSyncRef: { current: { timer: null, dirty: new Map() } },
     setMessage: (message) => book.messages.push(message),
     setPendingEdits() {},
     refreshLazyVisuals: () => {},

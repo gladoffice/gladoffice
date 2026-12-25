@@ -247,14 +247,49 @@ describe('note snapshots', () => {
       expect(vml).not.toContain('_x0000_s1026')
     })
 
-    it('an edited note is saved with its new text', async () => {
+    it('an edited note is saved with its new text and leaves the other one as it was', async () => {
       const { comments, vml } = await excelNotes([
         { row: 0, column: 1, ...first },
         { row: 4, column: 0, author: 'Ann', text: 'edited' },
       ])
       expect(comments).toContain('edited</t>')
       expect(comments).not.toContain('second')
+      expect(comments).toMatch(/<author>Ben<\/author><author>Ann<\/author>/)
+      expect(comments).toContain(
+        `<comment ref="B1" authorId="0" shapeId="0"><text>${bold}</text></comment>`,
+      )
       expect(vml.match(/ObjectType="Note"/g)).toHaveLength(2)
+      expect(vml).toContain(shape(1025, '\n   2, 15, 0, 2, 9, 15, 12, 2', 0, 1))
+      expect(vml).toContain(shape(1026, '1, 15, 4, 2, 3, 15, 8, 2', 4, 0))
+    })
+
+    it('a note a sort moved keeps its fonts and its box beside an edited one, and a copy has none', async () => {
+      const { comments, vml } = await excelNotes([
+        { row: 4, column: 0, ...first },
+        { row: 0, column: 1, author: 'Ann', text: 'edited' },
+        { row: 6, column: 1, ...first },
+      ])
+      expect(comments).toContain(
+        `<comment ref="A5" authorId="0" shapeId="0"><text>${bold}</text></comment>`,
+      )
+      expect(comments.match(/<b\/>/g)).toHaveLength(1)
+      expect(vml).toContain(shape(1025, '1, 15, 4, 2, 8, 15, 16, 2', 4, 0))
+      expect(vml.match(/infoBackground/g)).toHaveLength(1)
+    })
+
+    it('a new note leaves the others as they were and gets a box of its own', async () => {
+      const { comments, vml } = await excelNotes([
+        { row: 0, column: 1, ...first },
+        { row: 4, column: 0, author: 'Ann', text: 'second' },
+        { row: 6, column: 2, author: 'Eve', text: 'new' },
+      ])
+      expect(comments).toContain(`<text>${bold}</text></comment>`)
+      expect(comments).toContain('<text><t>second</t></text></comment>')
+      expect(comments).toContain('new</t>')
+      expect(vml).toContain(shape(1025, '\n   2, 15, 0, 2, 9, 15, 12, 2', 0, 1))
+      expect(vml).toContain(shape(1026, '1, 15, 4, 2, 3, 15, 8, 2', 4, 0))
+      const ids = [...vml.matchAll(/<v:shape id="([^"]*)"/g)].map((match) => match[1])
+      expect(new Set(ids).size).toBe(3)
     })
   })
 
@@ -321,6 +356,18 @@ describe('note pictures', () => {
     )
   })
 
+  it('a picture goes with its note when a sort moves it, and a new note in its cell has none', async () => {
+    const notes = [
+      { row: 4, column: 0, author: 'fixture', text: 'note' },
+      { row: 0, column: 1, author: 'fixture', text: 'new here' },
+    ]
+    const plan = await planNotes([{ sheetName: 'Data', notes }], await workbookWithPictureNote())
+    const shapes = plan.replaced.get('xl/drawings/vmlDrawing1.vml')!.split('<v:shape ').slice(1)
+    const withPicture = shapes.filter((shape) => shape.includes('type="frame"'))
+    expect(withPicture).toHaveLength(1)
+    expect(withPicture[0]).toContain('<x:Row>4</x:Row><x:Column>0</x:Column>')
+  })
+
   it('reads back a picture an older producer hung on v:imagedata', async () => {
     const plan = await planNotes(
       NOTES,
@@ -340,7 +387,7 @@ describe('note pictures', () => {
       plan.replaced.get('xl/drawings/vmlDrawing1.vml') ??
       plan.added.get('xl/drawings/vmlDrawing1.vml')
     expect(vml).not.toContain('type="frame"')
-    expect(vml).not.toContain('<v:imagedata')
+    expect(vml).not.toContain('relid=')
   })
 
   it('leaves the VML relationships and the media part alone', async () => {
