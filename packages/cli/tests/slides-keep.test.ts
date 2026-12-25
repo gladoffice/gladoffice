@@ -27,7 +27,7 @@ async function after(ops: object[]): Promise<string> {
   writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
   await applyOk(
     file,
-    ops.map((op) => ({ ...op, target: { slide: 4, el: 'Box' } })),
+    ops.map((op) => ({ ...op, target: { slide: 4, el: 'e_940' } })),
   )
   const saved = await part(file, SLIDE)
   const at = saved.indexOf('<p:cNvPr id="940"')
@@ -40,7 +40,7 @@ async function after(ops: object[]): Promise<string> {
 it('slides apply moves and fills a shape in its own XML', async () => {
   expect(
     await after([
-      { op: 'setTransform', offset: { x: 1000000, y: 3657600, cx: 3657600, cy: 914400 } },
+      { op: 'setTransform', box: { x: 1000000, y: 3657600, cx: 3657600, cy: 914400 } },
       { op: 'setFill', fill: '#12AB34' },
     ]),
   ).toBe(
