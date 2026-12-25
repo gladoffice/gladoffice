@@ -183,6 +183,9 @@ const data: Record<string, string> = {
   yaml: `- name: ${words}\n`,
 }
 const dataSource = (format: string) => ({ srt: 'vtt', vtt: 'srt', json: 'yaml' })[format] ?? 'json'
+/** what is typed to be saved as `format`; a TOML file is an object, never a list */
+const dataFor = (format: string) =>
+  format === 'toml' ? `{"name": "${words}"}` : data[dataSource(format)]!
 const converted = (format: string) =>
   format !== 'encoding' && targetsOf('code').some(({ ext }) => ext === format)
 
@@ -284,14 +287,14 @@ const offlineSaves: Partial<Record<SavingKind, OfflineSave>> = {
     sample(format) {
       if (format === 'encoding') return inGbk('cities.txt')
       if (!converted(format)) return text(`notes.${format}`, 'First line\n')
-      const source = dataSource(format)
-      return from('code', text(`notes.${source}`, data[source]!.replace(words, 'Ann')), format)
+      const name = `notes.${dataSource(format)}`
+      return from('code', text(name, dataFor(format).replace(words, 'Ann')), format)
     },
     async edit(page, root, format) {
       await root.locator('.cm-content').click()
       if (converted(format)) {
         await page.keyboard.press('ControlOrMeta+a')
-        await page.keyboard.insertText(data[dataSource(format)]!)
+        await page.keyboard.insertText(dataFor(format))
       } else await page.keyboard.type(words)
       if (format !== 'encoding') return
       await root.locator('.code-encoding-picker').click()
