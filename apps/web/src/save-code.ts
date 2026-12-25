@@ -5,7 +5,7 @@
  * offline test saves in every format of it (e2e/web/offline-saves.ts). Data only.
  */
 import type { EditorKind } from '@gladoffice/platform'
-import conversions from '../../../packages/platform/src/conversions.json' with { type: 'json' }
+import conversions from '@gladoffice/platform/conversions.json' with { type: 'json' }
 import { kindRegistry, openWithChoices, type KindEntry, type ViewerKindOf } from './shell-registry'
 
 /** module or format, and the reason */

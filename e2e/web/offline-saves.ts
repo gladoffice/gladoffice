@@ -17,7 +17,7 @@ import { saveCode } from '../../apps/web/src/save-code'
 import { writeWav } from '../../packages/audio-core/src/wav'
 import { withWavLabels } from '../../packages/audio-core/src/wav-labels'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
-import conversions from '../../packages/platform/src/conversions.json' with { type: 'json' }
+import conversions from '@gladoffice/platform/conversions.json' with { type: 'json' }
 import { gladBytes } from './glad-file'
 import {
   closeActive,
