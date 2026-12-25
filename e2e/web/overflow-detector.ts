@@ -491,6 +491,8 @@ export async function measureOverflow({
       if (ltr) own.r = Math.min(own.r, (own.l += parseFloat(s.paddingLeft)) + long)
       else own.l = Math.max(own.l, (own.r -= parseFloat(s.paddingRight)) - long)
     }
+    // a button laid over a whole card draws nothing of its own
+    else if (el.localName !== 'input' && !solid(el) && !el.querySelector('svg, img')) continue
     seen.push({ el, box: own, text: `<${name.slice(0, 40)}>`, path: at })
   }
 

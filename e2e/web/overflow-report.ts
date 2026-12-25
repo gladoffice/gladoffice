@@ -22,8 +22,18 @@ const all = parts.flatMap((part) => part.finds)
 const inEnglish = new Set(
   all.filter((f) => f.variant === 'en').map((f) => `${f.selector}|${f.kind}|${f.text}`),
 )
+// a control that is gone takes its text with it: one find
+const goneControls = new Set(
+  all
+    .filter((f) => f.kind === 'gone' && f.control)
+    .map((f) => `${f.editor}|${f.width}|${f.variant}|${f.text}`),
+)
 const finds = all.filter(
-  (f) => !f.variant.startsWith('long') || !inEnglish.has(`${f.selector}|${f.kind}|${f.text}`),
+  (f) =>
+    (f.kind !== 'gone' ||
+      f.control ||
+      !goneControls.has(`${f.editor}|${f.width}|${f.variant}|${f.text}`)) &&
+    (!f.variant.startsWith('long') || !inEnglish.has(`${f.selector}|${f.kind}|${f.text}`)),
 )
 writeFileSync(join(out, 'finds.jsonl'), finds.map((find) => JSON.stringify(find)).join('\n') + '\n')
 

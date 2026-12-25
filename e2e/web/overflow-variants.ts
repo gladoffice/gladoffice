@@ -180,7 +180,7 @@ export async function serveVariants(context: BrowserContext, prepared: Prepared)
     if (!source) return route.fallback()
     const table = prepared.dictionaries.inline[source]
     if (table) {
-      const response = await route.fetch()
+      const response = await route.fetch({ maxRetries: 3 })
       const patch = Object.entries(mixed).map(
         ([lang, variant]) =>
           `${table.table}[${JSON.stringify(lang)}] = ${JSON.stringify(nested(textsOf(prepared, source, variant)))}`,
