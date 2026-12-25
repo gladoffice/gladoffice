@@ -26,10 +26,12 @@ import {
   type El,
 } from '@gladoffice/ooxml-repair/xml'
 import {
+  cleanupSupersededSlideResources,
   ensureRunLinkRels,
   escapeXmlAttr,
   generateParagraphXml,
   patchedElementXml,
+  patchSlideXml,
   type OpenedPptx,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
@@ -49,6 +51,16 @@ export interface OnSlide {
   load: LoadImage
   /** the document's page ids in order, for links to a page */
   pages: string[]
+}
+/** With what was written on the slide only to compare, which names the pictures and links it added. */
+type Writing = OnSlide & { made: string[] }
+
+/** Takes the pictures and links the XML `gone` names off the slide, but what the slide or `kept`
+ * still names. */
+export function tidy(opened: OpenedPptx, index: number, gone: string, kept = ''): void {
+  const slide = opened.deck.slides[index]!
+  if (/\sr:\w+=/.test(gone))
+    cleanupSupersededSlideResources(opened, slide, gone, patchSlideXml(slide) + kept)
 }
 
 const place = ({ x, y, width, height, rotation }: CanvasElement) => ({
@@ -77,7 +89,7 @@ function boxOf(el: CanvasElement, turned: boolean) {
 
 /** the element as the export writes it, on an empty copy of the slide and without its text; null
  * for a drawn line or fill, which is several shapes, or when a picture does not load */
-async function written(on: OnSlide, el: CanvasElement): Promise<El | null> {
+async function written(on: Writing, el: CanvasElement): Promise<El | null> {
   const { opened, index } = on
   const slide = { ...opened.deck.slides[index]!, elements: [] as SlideElement[] }
   const slides = opened.deck.slides.map((s, i) => (i === index ? slide : s))
@@ -88,20 +100,23 @@ async function written(on: OnSlide, el: CanvasElement): Promise<El | null> {
   else if (el.type === 'line') line(empty, index, slide, el)
   else if (el.type !== 'shape' || el.fillSketch || !(await shape(empty, slide, el, on.load)))
     return null
-  return slide.elements.length === 1 ? parse(patchedElementXml(slide.elements[0]!))!.root : null
+  const xmls = slide.elements.map(patchedElementXml)
+  on.made.push(...xmls)
+  return xmls.length === 1 ? parse(xmls[0]!)!.root : null
 }
 
 /** `a:hlinkClick` for a link, with one relationship for it on the slide */
-function linkWriter({ opened, index, pages }: OnSlide): LinkXml {
-  const made = new Map<string, string | undefined>()
+function linkWriter({ opened, index, pages, made }: Writing): LinkXml {
+  const links = new Map<string, string | undefined>()
   return (href) => {
-    if (!made.has(href)) {
+    if (!links.has(href)) {
       const runs = [{ text: '-', hyperlink: engineRunLink(href, pages) }]
       ensureRunLinkRels(opened, index, [{ runs }])
       const xml = generateParagraphXml({ runs } as never)
-      made.set(href, /<a:hlinkClick\b[^>]*>/.exec(xml)?.[0])
+      made.push(xml)
+      links.set(href, /<a:hlinkClick\b[^>]*>/.exec(xml)?.[0])
     }
-    return made.get(href)
+    return links.get(href)
   }
 }
 
@@ -156,7 +171,7 @@ const table = (root: El) => walk(root).find((el) => el.name === 'a:tbl')!
 
 /** A table's new cells' looks, texts, column widths and row heights; false when it has other
  * rows, columns or merged cells. */
-function keepTable(on: OnSlide, frame: El, el: TableElement, was: TableElement): boolean {
+function keepTable(on: Writing, frame: El, el: TableElement, was: TableElement): boolean {
   const spans = (t: TableElement) => [
     t.columns.length,
     t.rows.map((r) => r.cells.map((c) => [c.colSpan, c.rowSpan, c.merged])),
@@ -193,7 +208,7 @@ function keepTable(on: OnSlide, frame: El, el: TableElement, was: TableElement):
 
 /** Writes what changed of one part of a shape, its body or its text. */
 async function keepPart(
-  on: OnSlide,
+  on: Writing,
   own: El,
   el: CanvasElement,
   was: CanvasElement,
@@ -236,6 +251,18 @@ export const hasEquation = (xml: string): boolean => /<m:oMath\b/.test(xml)
  */
 export async function keepXml(
   on: OnSlide,
+  xml: string,
+  el: CanvasElement,
+  was: CanvasElement,
+): Promise<string | null> {
+  const made: string[] = []
+  const kept = await keep({ ...on, made }, xml, el, was)
+  tidy(on.opened, on.index, made.join(''), kept ?? '')
+  return kept
+}
+
+async function keep(
+  on: Writing,
   xml: string,
   el: CanvasElement,
   was: CanvasElement,

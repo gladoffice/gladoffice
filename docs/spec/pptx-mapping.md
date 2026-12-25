@@ -1046,10 +1046,14 @@ of the theme colour; one table (`NONE`) says what is written where a property go
 shape's placeholder, list level or style would give back. What has no sure place is written
 again as in Export: another number of rows, columns or merged cells, a drawn line or fill, a shape
 and its text pulled apart, SmartArt, an equation's picture. A shape of ours that PowerPoint does not
-have (a pill) gets its outline anew at another size.
+have (a pill) gets its outline anew at another size. A picture (`p:pic`) is moved in place; any other
+change of it, such as its opacity, flip or corners, writes it again. The two written versions are only
+compared: a picture or link they put on the slide goes unless the shape names it (`a shape filled with a
+picture, given %s, leaves none that is not shown`).
 
 - **Frame.** `a:xfrm` moves by the element's change, so what the file rounds otherwise stays. A
-  line's goes from end to end, a connector's says its flips too. A text box that fits its text and
+  line's goes from end to end, a connector's says its flips too; a line that is the diagonal of a
+  turned box keeps its slope (`a turned line made longer keeps its direction`). A text box that fits its text and
   was only moved keeps its height. Acceptance: `moving %s changes only its place`, `a wider text
 box, and a taller shape, get only a new size`, `a connector follows the shape moved, and keeps its
 style and glue`.

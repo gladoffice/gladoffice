@@ -11,7 +11,6 @@ import {
   type GroupElement,
 } from '@gladoffice/artboard/model'
 import {
-  cleanupSupersededSlideResources,
   deleteElement,
   elementSpid,
   cNvPrIdsInXml,
@@ -92,7 +91,7 @@ import {
   patchGroup,
 } from './save-elements'
 import { fitsText, same, unlabelled } from './save-compare'
-import { keepXml } from './save-in-place'
+import { keepXml, tidy } from './save-in-place'
 
 export { type PptxBase } from './save-slides'
 
@@ -260,11 +259,10 @@ export async function savePptxOnto(
       const kept = await keepXml({ opened, index, load, pages }, xml, el, was)
       if (kept === null) return false
       if (kept !== xml) {
-        const before = patchSlideXml(slide)
         live.anchor.originalXml = kept
         slide.structureDirty = true
         inPlace = true
-        cleanupSupersededSlideResources(opened, slide, before, patchSlideXml(slide))
+        tidy(opened, index, xml)
       }
       // a box only moved keeps its height, which the canvas measured with its own fonts
       const only = same(unlabelled(el), unlabelled(was)) && el.width === was.width

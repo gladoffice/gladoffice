@@ -62,11 +62,24 @@ const TIMING =
   '<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"/></p:par>' +
   '</p:tnLst><p:bldLst><p:bldP spid="40" grpId="0" animBg="1"/></p:bldLst></p:timing>'
 
+/** two pictures of one pixel */
+const PNG = [
+  'NkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'NkYPj/HwADBwIAMCbHYQAAAABJRU5ErkJggg==',
+].map(
+  (end) => `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42m${end}`,
+)
+
+type Edit = (el: CanvasElement, page: Page) => void
+
 /** The slide's XML after each of `edits` was done to the element `xml` is imported as, and saved. */
-async function saved(
-  xml: string,
-  ...edits: ((el: CanvasElement, page: Page) => void)[]
-): Promise<string> {
+async function saved(xml: string, ...edits: Edit[]): Promise<string> {
+  const slide = strFromU8((await savedParts(xml, ...edits))[SLIDE]!)
+  // from the element on: a failure shows what matters
+  return slide.slice(slide.lastIndexOf('</p:graphicFrame>', slide.indexOf('What it shows')))
+}
+
+async function savedParts(xml: string, ...edits: Edit[]): Promise<Record<string, Uint8Array>> {
   const zip = unzipSync(new Uint8Array(readFileSync(DECK)))
   zip[SLIDE] = strToU8(
     strFromU8(zip[SLIDE]!)
@@ -82,9 +95,7 @@ async function saved(
     expect(notice).toEqual([])
     base = { ...out, snapshot: structuredClone(doc) }
   }
-  const slide = strFromU8(unzipSync(base.bytes)[SLIDE]!)
-  // from the element on: a failure shows what matters
-  return slide.slice(slide.lastIndexOf('</p:graphicFrame>', slide.indexOf('What it shows')))
+  return unzipSync(base.bytes)
 }
 
 /** types `now` over `old` in the first text `el` holds */
@@ -294,6 +305,25 @@ describe('one small edit of a shape changes only that in the file', () => {
     expect(slide).toMatch(/id="40" name="Plan &amp; more" descr="What it shows"><a:hlinkClick /)
     expect(slide).toContain('creationId')
   })
+
+  it.each<[string, object, number]>([
+    ['another picture', { fillImage: { src: PNG[1], mode: 'stretch' } }, 1],
+    ['a plain colour', { fillImage: undefined, fill: '#12ab34' }, 0],
+    ['another opacity', { opacity: 0.5 }, 1],
+    ['another outline', { strokeWidth: 4 }, 1],
+  ])(
+    'a shape filled with a picture, given %s, leaves none that is not shown',
+    async (_n, to, n) => {
+      const parts = await savedParts(
+        shape(),
+        (el) => Object.assign(el, { fillImage: { src: PNG[0], mode: 'stretch' } }),
+        (el) => Object.assign(el, to),
+      )
+      const rels = strFromU8(parts['ppt/slides/_rels/slide1.xml.rels']!)
+      expect(rels.match(/\/image"/g) ?? []).toHaveLength(n)
+      expect(Object.keys(parts).filter((p) => /^ppt\/media\/./.test(p))).toHaveLength(n)
+    },
+  )
 
   it('a shape moved, typed into and filled before one save keeps the rest', async () => {
     const slide = await saved(TEXT_IN_SHAPE, (el) => {

@@ -26,7 +26,7 @@ import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
 import { canonical, fitsText, graphic, same, unlabelled } from './save-compare'
-import { boxesOf, hasEquation, keepXml } from './save-in-place'
+import { boxesOf, hasEquation, keepXml, tidy } from './save-in-place'
 import type { PptxBase } from './save-slides'
 import { ownIds } from './shape-ids'
 
@@ -401,7 +401,7 @@ export async function patchGroup(
     const kept = child && xml && (await keepXml(on, xml, c, w))
     if (!kept || !patchGroupChildXml(grp, child, () => kept)) return false
     slide().structureDirty = true
-    cleanupSupersededSlideResources(opened, slide(), xml, patchSlideXml(slide()))
+    tidy(opened, index, xml)
     return true
   }
   /** a child written as on a slide the size of the group's box, moved into its child space */
