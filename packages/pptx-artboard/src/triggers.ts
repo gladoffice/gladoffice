@@ -128,7 +128,8 @@ function paragraphsNow(was: string, now: string): (number | undefined)[] {
       )
   let last = -1
   for (const i of before.keys()) {
-    if (to[i] === undefined) pair(i, last + 1)
+    // its neighbours may have changed places around it
+    if (to[i] === undefined) pair(i, free.has(last + 1) ? last + 1 : i)
     last = to[i] ?? last
   }
   return to

@@ -218,6 +218,7 @@ it('a paragraph removed from a list that builds by paragraph takes its own effec
 it('paragraphs in another order or typed again keep their effects', async () => {
   expect(played(await timing('Three', 'One', 'Two'))).toEqual([1, 2, 0])
   expect(await timing('One', 'Second', 'Three')).toBe(TIMING)
+  expect(played(await timing('Three', 'Second', 'One'))).toEqual([2, 1, 0])
   const added = await saves(TIMING, ['Zero', 'One', 'Two', 'Three'])
   expect(played(added.timing)).toEqual([1, 2, 3])
   expect(added.said).toEqual(['animation-effect paragraph'])
