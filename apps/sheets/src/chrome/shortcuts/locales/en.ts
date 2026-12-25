@@ -59,6 +59,7 @@ export const en = {
   scNote: 'Note',
   scSheet: 'New sheet',
   scCommandSearch: 'Search commands',
+  scOpenMenu: 'Open the menu',
   // F6, the shell's key between the top bar and the editor (docs/spec/accessibility.md)
   scRegions: 'Move between the top bar and the editor',
 }

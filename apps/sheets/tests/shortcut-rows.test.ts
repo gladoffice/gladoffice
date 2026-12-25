@@ -23,6 +23,7 @@ const univer = (name: string) =>
   read(resolve(__dirname, '../../../node_modules/@univerjs', name, 'lib/es/index.js'))
 const excelShortcuts = read(resolve(__dirname, '../src/renderer/excel-shortcuts.ts'))
 const shellKeys = read(resolve(__dirname, '../../web/src/shell-keys.ts'))
+const menuKeys = read(resolve(__dirname, '../src/renderer/univer-menu-keys.ts'))
 
 interface Chord {
   code: string
@@ -41,6 +42,8 @@ type Evidence =
   | { excel: string }
   /** the shell's own key (apps/web/src/shell-keys.ts) */
   | { shell: string }
+  /** the key that opens the grid's menu (univer-menu-keys.ts) */
+  | { menu: string }
   | { clear: string }
   /** quick access's Search commands key (docs/spec/command-search.md, Keys) */
   | { search: Chord; mac: boolean }
@@ -77,6 +80,7 @@ const EVIDENCE: Record<string, Evidence[]> = {
   'go-to': [g('KeyG', { mod: true }), g('F5')],
   'flash-fill': [g('KeyE', { mod: true })],
   regions: [{ region: { key: 'F6' } }, { region: { key: 'F6', ctrlKey: true } }],
+  'open-menu': [{ menu: "key === 'F10' && event.shiftKey" }],
   'sheet-tabs': [{ region: { key: 'F6' } }],
   'command-search': [
     { search: { code: 'KeyQ', alt: true }, mac: false },
@@ -208,6 +212,7 @@ function holds(evidence: Evidence): boolean {
   if ('univer' in evidence) return univer(evidence.univer).includes(evidence.binding)
   if ('excel' in evidence) return excelShortcuts.includes(evidence.excel)
   if ('shell' in evidence) return shellKeys.includes(evidence.shell)
+  if ('menu' in evidence) return menuKeys.includes(evidence.menu)
   if ('region' in evidence)
     return isRegionKey({ altKey: false, metaKey: false, ...evidence.region } as never)
   if ('search' in evidence)

@@ -84,6 +84,7 @@ export function sheetsShortcutRows(inApp: boolean, mac: boolean): SheetsShortcut
     // F6: the shell's, between the top bar and the editor (docs/spec/accessibility.md, No trap)
     row('scGroupEdit', 'regions', 'scRegions', REGION_KEYS),
     // from the grid (renderer/univer-menu-keys.ts)
+    row('scGroupEdit', 'open-menu', 'scOpenMenu', ['⇧F10']),
     row('scGroupView', 'sheet-tabs', 'appSheetTabs', ['⇧F6']),
 
     row('scGroupEntry', 'edit-cell', 'scEditCell', ['F2']),
