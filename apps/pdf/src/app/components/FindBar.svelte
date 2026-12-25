@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { ChevronDown, ChevronUp, X } from 'lucide';
   import { searchDocument, type SearchHit } from '@/engine/pdfium/textsel';
   import { searchPageHits } from '@/app/render/pageMirror';
@@ -89,11 +90,23 @@
 {#if open}
   <div class="find-bar" data-testid="find-bar">
     <input
-      {@attach (input) => input.focus()}
+      {@attach (input) => {
+        input.focus();
+        // the page takes the keys of the closed bar, so the arrows scroll on from the match
+        return () =>
+          void tick().then(() => {
+            const page = input.ownerDocument;
+            if (page.activeElement === page.body)
+              page
+                .querySelector<HTMLElement>('[data-testid="page-stage"]')
+                ?.focus({ preventScroll: true });
+          });
+      }}
       data-testid="find-input"
       data-command="find.query"
       class="find-input"
       placeholder={t('find.placeholder')}
+      aria-label={t('find.placeholder')}
       value={query}
       oninput={(e) => annotationStore.getState().setFindQuery(e.currentTarget.value)}
       onkeydown={(e) => {
@@ -102,7 +115,7 @@
         if (e.key === 'Escape') annotationStore.getState().setFindOpen(false);
       }}
     />
-    <span class="find-count" data-testid="find-count"
+    <span class="find-count" role="status" data-testid="find-count"
       >{hits.length
         ? t('find.count', { current: current + 1, total: hits.length })
         : query && !searching

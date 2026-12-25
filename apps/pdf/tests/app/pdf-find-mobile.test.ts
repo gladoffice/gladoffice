@@ -41,6 +41,20 @@ function render() {
   return screen;
 }
 
+// docs/spec/accessibility.md, Keyboard, Escape
+it('PDF Find says its count and gives the focus to the page when it closes', async () => {
+  const stage = document.createElement('div');
+  stage.tabIndex = 0;
+  stage.dataset.testid = 'page-stage';
+  document.body.append(stage);
+  const view = render();
+  expect(view.getByRole('textbox', { name: 'Search this PDF…' })).toHaveFocus();
+  expect(view.getByTestId('find-count')).toHaveAttribute('role', 'status');
+  fireEvent.keyDown(view.getByTestId('find-input'), { key: 'Escape' });
+  flushSync();
+  await vi.waitFor(() => expect(stage).toHaveFocus());
+});
+
 it('PDF Find wraps narrow controls and preserves keyboard search navigation', () => {
   const view = render();
   const bar = view.getByTestId('find-bar');
