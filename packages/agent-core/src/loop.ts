@@ -83,6 +83,9 @@ const STALE_TOOL_OUTPUT_MAX = 1_000
 /** Unified turn budget across the suite's chat panels (apps may still override per loop) */
 export const DEFAULT_MAX_TURNS = 100
 
+/** Numbers each turn's calls. Never starts again: a tool may know its caller across messages. */
+let turnsWritten = 0
+
 /** Cap on consecutive turns whose tool input was all unusable (a turn that executes a call resets it); abort beyond it (keeps the model from burning turns on bad JSON) */
 const MAX_INPUT_PARSE_RETRIES = 3
 
@@ -804,6 +807,7 @@ export class AgentLoop<TSnapshot = unknown> {
     })
     const generation = this.generation
     const results: AgentToolResult[] = []
+    const turn = ++turnsWritten
     let turnMutated = false
     // unusable-input streak is counted per turn: a batch of empty calls in one
     // turn is one failed attempt, and any executed call in the turn resets it
@@ -852,7 +856,7 @@ export class AgentLoop<TSnapshot = unknown> {
       let raced: ToolExecution | typeof TOOL_ABORTED
       try {
         raced = await awaitToolOrAbort(
-          skill.executeTool({ ...call, turn: this.turns }, this.abortController?.signal),
+          skill.executeTool({ ...call, turn }, this.abortController?.signal),
           this.abortController?.signal,
         )
       } catch (e) {
