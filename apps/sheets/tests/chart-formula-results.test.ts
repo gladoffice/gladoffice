@@ -64,6 +64,19 @@ it('a chart with cached values shows and saves the new results, redrawn once', a
   expect(f.redrawn).toHaveBeenCalledTimes(1)
 })
 
+it('a formula error stays the gap the file has, in another calculation and its Undo', async () => {
+  const stored = chart(CHART, 'Data!$B$1:$B$3', [2, 0, 6])
+  Object.assign(stored.chart.series[0]!, { blanks: [1] })
+  const f = await open(stored)
+  await f.change(() => f.sheet().getRange('B2').setValue('=IF(A1>0,NA(),1)'))
+  expect(f.state.editJournal.chartEdits.size).toBe(0)
+  const saved = (values: number[]) => [{ series: [{ index: 0, values, blanks: [1] }] }]
+  await f.change(() => f.sheet().getRange('A1').setValue(10))
+  expect(toSaveChartEdits(f.state.editJournal)).toMatchObject(saved([10, 0, 30]))
+  await f.change(() => f.runtime.univerAPI.undo())
+  expect(toSaveChartEdits(f.state.editJournal)).toMatchObject(saved([2, 0, 6]))
+})
+
 it('a chart without cached values is redrawn once, and nothing is written into it', async () => {
   const f = await open(chart(CHART, 'Data!$B$1:$B$3', []))
   await f.change(() => f.sheet().getRange('A1').setValue(10))

@@ -11,7 +11,7 @@ import {
   SetFormulaCalculationResultMutation,
   type ISetFormulaCalculationResultMutation,
 } from '@univerjs/engine-formula'
-import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { parseRange, rangeCellCount } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { chartCategoryVector, seriesOrientation } from './chart-category-vector'
 import {
   applyChartStateEdit,
@@ -40,6 +40,7 @@ import {
 } from './edit-journal'
 import { t } from './i18n/locale'
 import {
+  CHART_GRID_CELLS,
   captureVisualJournal,
   pushVisualUndo,
   readChartGrid,
@@ -100,15 +101,14 @@ export function followCalculation(
     // cells still to be loaded would read as zeros; the loading ends with a calculation of all
     if (unitId === undefined || state?.flags.preloadRunning) return
     const written = (params as ISetFormulaCalculationResultMutation).unitData[unitId]
-    const wrote = (sheetId: string, area: CellBounds) =>
-      Object.entries(written?.[sheetId] ?? {}).some(
-        ([row, cells]) =>
-          Number(row) >= area.startRow &&
-          Number(row) <= area.endRow &&
-          Object.keys(cells ?? {}).some(
-            (column) => Number(column) >= area.startColumn && Number(column) <= area.endColumn,
-          ),
-      )
+    const wrote = (sheetId: string, area: CellBounds) => {
+      const rows = written?.[sheetId]
+      if (!rows || rangeCellCount(area) > CHART_GRID_CELLS) return false
+      for (let row = area.startRow; row <= area.endRow; row += 1)
+        for (let column = area.startColumn; column <= area.endColumn; column += 1)
+          if (rows[row]?.[column] !== undefined) return true
+      return false
+    }
     for (const { visualId } of liveCharts(ctx)) queueChartRefResync(ctx, visualId, wrote)
   })
 }

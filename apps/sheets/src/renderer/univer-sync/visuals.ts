@@ -245,6 +245,9 @@ export async function readChartGridValues(
   return (await readChartGrid(state, runtime, sheetId, rangeText)).values
 }
 
+/// The largest range a chart is read from.
+export const CHART_GRID_CELLS = 2000
+
 /// A formula's result as the grid has calculated it, else the file's.
 const shownResult = (
   target: UniverWorksheet,
@@ -265,8 +268,8 @@ export async function readChartGrid(
   if (!target) throw new Error(`Unknown sheet: ${sheetId}`)
   const range = rangeText.toUpperCase().replace(/\$/g, '')
   const bounds = parseRange(range)
-  if (rangeCellCount(bounds) > 2000)
-    throw new Error(t('appRangeTooManyCells', { range, max: 2000 }))
+  if (rangeCellCount(bounds) > CHART_GRID_CELLS)
+    throw new Error(t('appRangeTooManyCells', { range, max: CHART_GRID_CELLS }))
   if (state.formulaMode) {
     // Raw model values: getValues() reads the view model, where numfmt and
     // formula-view interceptors have replaced numbers with display strings

@@ -2846,8 +2846,10 @@ the sheet scrolls`, `an object left in place by a scroll lies where a new one wo
 - **Charts over formulas.** At the end of a calculation the charts whose ranges hold a cell it has
   written are read again, all at once, and the new results go into the chart's stored copy as an
   edited number does. A calculation of a workbook nobody has changed writes nothing into its
-  charts. A chart the file holds no values for reads its cells once they have loaded. Acceptance
-  (`apps/sheets/tests/chart-formula-results.test.ts`): `a chart with cached values shows and saves
+  charts. A chart the file holds no values for reads its cells once they have loaded. A formula
+  error is a gap, as in the stored points of a file. Acceptance
+  (`apps/sheets/tests/chart-formula-results.test.ts`): `a formula error stays the gap the file
+has, in another calculation and its Undo`, `a chart with cached values shows and saves
 the new results, redrawn once`, `a chart without cached values is redrawn once, and nothing is
 written into it`, `a chart over other cells is left alone`, `a calculation without an edit, as
 after opening, changes no chart of the file`, `a chart without cached values reads its cells once

@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useSyncExternalStore, useLayoutEffect } fr
 import { createPortal } from 'react-dom'
 import { useDismissablePopover, Dropdown } from '@gladoffice/ui'
 import { menuAt } from '@gladoffice/ui/menu-position'
+import { blanksOf } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import {
   applyChartStateEdit,
   chartCategoryFormat,
@@ -134,6 +135,7 @@ export function ChartVisual({
     number,
     {
       values: readonly number[] | null
+      blanks?: number[]
       categories: readonly string[] | null
       name: string | null
     }
@@ -149,6 +151,7 @@ export function ChartVisual({
         number,
         {
           values: readonly number[] | null
+          blanks?: number[]
           categories: readonly string[] | null
           name: string | null
         }
@@ -162,6 +165,7 @@ export function ChartVisual({
         if (values === null && categories === null && name === null) continue
         const nameText = String(name?.vector[0] ?? '').slice(0, 255)
         entries.set(index, {
+          ...blanksOf(values?.vector ?? []),
           values:
             values?.vector.map((value) => {
               const numeric = typeof value === 'number' ? value : Number(String(value ?? '').trim())
@@ -185,7 +189,9 @@ export function ChartVisual({
           if (!entry) return series
           return {
             ...series,
-            ...(entry.values && series.values.length === 0 ? { values: [...entry.values] } : {}),
+            ...(entry.values && series.values.length === 0
+              ? { values: [...entry.values], blanks: entry.blanks }
+              : {}),
             ...(series.categories.length === 0 && entry.categories
               ? { categories: [...entry.categories] }
               : {}),
