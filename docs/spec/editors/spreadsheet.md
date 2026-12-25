@@ -2677,6 +2677,9 @@ once the workbook is open, unless another part took it`; E2E (`e2e/web/sheets-fo
   `Sheets: a new spreadsheet takes typing without a click`.
 - **A new sheet** has the cell size Excel gives one (`holdToExcelLimits`), as the first sheet has and
   as it opens again, not Univer's larger one. Acceptance: `apps/sheets/tests/excel-limits.test.ts`.
+- **A picture's corner** scales it in proportion, as in Excel, and an edge stretches it
+  (`inProportion`, `workbook-visuals/editable-frame.tsx`). Acceptance: `a picture's corner keeps its
+proportions`.
 - **A dropdown list beside the open cell editor** has no search field: it took the focus, and with it
   what was typed into the cell (`patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch`).
   Opened by the cell's arrow, the list has one, and Escape there closes the list and goes back to the

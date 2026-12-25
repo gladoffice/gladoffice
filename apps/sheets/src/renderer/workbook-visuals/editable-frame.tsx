@@ -136,6 +136,25 @@ const cornerNorth = (corner: ResizeCorner): boolean =>
 const cornerSouth = (corner: ResizeCorner): boolean =>
   corner === 'sw' || corner === 's' || corner === 'se'
 
+/// A picture's corner scales it, as in Excel; an edge stretches it.
+export function inProportion(
+  corner: ResizeCorner,
+  dx: number,
+  dy: number,
+  { width, height }: ShapeFrame,
+): { dx: number; dy: number } {
+  if (corner.length < 2) return { dx, dy }
+  const east = cornerEast(corner) ? 1 : -1
+  const south = cornerSouth(corner) ? 1 : -1
+  const byWidth = (east * dx) / width
+  const byHeight = (south * dy) / height
+  const grown = Math.max(
+    Math.abs(byWidth) > Math.abs(byHeight) ? byWidth : byHeight,
+    MIN_FRAME_PIXELS / Math.min(width, height) - 1,
+  )
+  return { dx: east * grown * width, dy: south * grown * height }
+}
+
 interface FloatDomLayout {
   readonly width: number
   readonly height: number
@@ -515,7 +534,13 @@ export function EditableShapeVisual({
         const dx = event.clientX - drag.startX
         const dy = event.clientY - drag.startY
         if (drag.mode === 'resize') {
-          setDrag({ ...drag, dx, dy })
+          const { offsetWidth: width, offsetHeight: height } = event.currentTarget
+          setDrag({
+            ...drag,
+            ...(visual.kind === 'image'
+              ? inProportion(drag.corner, dx, dy, { width, height })
+              : { dx, dy }),
+          })
           return
         }
         // Move: drive the body-level ghost directly, no re-render per event.
