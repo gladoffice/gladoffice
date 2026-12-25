@@ -101,13 +101,14 @@ the format of its neighbour, not the colour a rule shows`.
   that a row is hidden, so once all cells are there each such row is given to the filter whose criteria
   say so, else to the one with a criterion that has no form here (a colour). The save writes only the
   filters that were changed, with the rows that are hidden then.
-- With the buttons off the table's part has no `<autoFilter>`, and only Filter or `setFilter` in it
-  writes one. A table's filter cannot be turned off or laid elsewhere, which a notice says. Filter
+- With the buttons off the table's part has no `<autoFilter>`, the grid shows none on it, and only
+  Filter or `setFilter` in it writes one. A table's filter cannot be turned off or laid elsewhere, which a notice says. Filter
   (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for it.
 - A duplicated sheet has the file's tables but none made in this session, nor the filter of one: before
   the copy the grid goes back to the sheet's own filter, and the tables' entries are copied.
 - Left out: a duplicated sheet applies the sheet's own filter anew, so rows inserted since then hide there; the button of a table whose filter waits looks the same with and without criteria.
-- The filter of a file's table never covers its totals row or anything below the table, whoever writes
+- A block cut to another sheet leaves its table behind, and the filter with it, which stays where it is.
+- The filter of a table, also of one made in this session, never covers its totals row or anything below the table, whoever writes
   there: a person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is
   written just below it, so a choice hid the totals row, in the file too, and Clear did not bring it
   back once the file was opened again. The filter ends where the table's rows end now, also after an
@@ -146,7 +147,10 @@ second one`, `Clear leaves a row that was hidden by hand, also after a look at a
 that was only looked at stays as the file has it`, `side by side, Clear in one table leaves the rows the
 other's colour hides`, `a duplicated sheet, which has no table of this session, does not have its filter
 either`, `the filter of a table made in this session is saved as the table's, also after
-a row went`, `a choice after a row was inserted hides no row by what another column hid before`
+a row went`, `a table made in this session keeps its filter to its rows: typed below, a part of it
+selected, a row inserted`, `a table cut to another sheet stays with its filter, and no other row is
+hidden`, `a table shows filter buttons on the screen when the file has them on, or once it gets a
+filter`, `a choice after a row was inserted hides no row by what another column hid before`
   (`apps/sheets/tests/table-filters.test.ts`); `a random series of edits leaves
 every filter as the file has it` (`apps/sheets/tests/table-filter-series.test.ts`); `the
 button of a table opens the panel of the grid's filter, which is then the table's`, `Ctrl+Shift+L over

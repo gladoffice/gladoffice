@@ -166,18 +166,18 @@ export function tableOverlapping(
   return table ? table.name || '(unnamed)' : null
 }
 
-/// Where a filter laid on `range` goes: inside a file's table over that whole table without its
-/// totals, as the save writes it. A new range, as the grid's selection may hold the given one.
+/// Where a filter laid on `range` goes: inside a table over that whole table without its totals, as
+/// the save writes it. A new range, as the grid's selection may hold the given one.
 export function filterAreaFor(state: LazyWorkbookState, sheetId: string, range: RangeBounds) {
   const first = { ...range, endRow: range.startRow }
   const table = tablesOn(state, sheetId).find(
-    (one) => !one.isNew && one.area && Rectangle.contains(one.area, first),
+    (one) => one.area && Rectangle.contains(one.area, first),
   )
   return table && { ...table.area!, endRow: table.area!.endRow - table.totals }
 }
 
 /// Univer spreads a filter over what is written just below it, also as the file loads: the filter of
-/// a file's table ends where the table's rows do. Univer moves it with rows itself, but leaves out
+/// a table ends where the table's rows do. Univer moves it with rows itself, but leaves out
 /// those that an Undo brings back or a move puts at its end.
 export function holdTableFilter(
   runtime: UniverRuntime,
