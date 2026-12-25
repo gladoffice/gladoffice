@@ -51,7 +51,10 @@ export const FormatOffClearExtension = Extension.create({
           const docTrs = trs.filter((t) => t.docChanged)
           if (docTrs.length) {
             const whole = [{ from: 0, to: state.doc.content.size }]
-            for (const { from, to } of changedRanges(docTrs) ?? whole) {
+            // the steps Track Changes adds to a large Replace All stand between its own, and each
+            // would move the ranges of all of them
+            const isLarge = docTrs.length > 1 && docTrs[0]!.steps.length > 1000
+            for (const { from, to } of (!isLarge && changedRanges(docTrs)) || whole) {
               state.doc.nodesBetween(from, to, (node, pos) => {
                 if (!node.isText) return
                 const attrs = clearedAttrs(node.marks)
