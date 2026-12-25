@@ -936,7 +936,15 @@ their glyphs where the font puts them`.
   one positioned text array in visual order, which readers resolve back to logical
   text. Positioned marks and non-text components (such as separate Arabic dots)
   have vector outlines; marks also carry their original Unicode in blank glyphs
-  at the baseline. Ligatures draw once and carry one Unicode code per character.
+  at the baseline. Marks stack as browsers stack them: the ring of Thai's sara am under the
+  tone mark, an Arabic vowel above its shadda whichever was typed first (`the ring of Thai's
+sara am stands under the tone mark, the tone mark above it`).
+  Ligatures draw once. In right-to-left text they carry one Unicode code per character; in
+  left-to-right text one code carries them all, as a virama on a code of its own lay on the
+  next glyph's virama and readers dropped one (`a Hindi glyph of several letters has one code
+for them, so no virama lies on the next`). Letter spacing goes after each character a reader
+  sees, its marks kept on it, and never between joined letters (`letter spacing moves Hindi and
+Thai letters apart, their marks with them; Arabic stays joined`).
   Blank glyphs have a minimal positive advance, cancelled by text positioning, so
   readers retain the first character of a ligature. RTL word spaces are explicit.
   Text stays selectable and searchable in logical order. Both libraries are MIT,
@@ -947,7 +955,9 @@ their glyphs where the font puts them`.
   PDFium also preserves the accented phrase exactly. Font subsets retain the blank
   space glyph for Unicode represented by positioned outlines and ligatures.
   Zero-width joiners and non-joiners affect shaping and keep their original Unicode
-  mappings; they must not turn into word spaces when fontkit hides their outlines.
+  mappings; they must not turn into word spaces when fontkit hides their outlines. Every
+  downloaded slice of a face that draws some of the text gets them (`a joiner goes into every
+slice of the text that has it, so Marathi keeps its eyelash ra`).
   Reader limitations: PDF.js may insert whitespace before a combining mark or
   omit it between directional runs; the mixed-line assertion compares its logical
   characters. PDFium guesses the base direction of mixed Latin/RTL lines and can

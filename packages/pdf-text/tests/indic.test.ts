@@ -45,6 +45,35 @@ it('shaped Hindi and Thai glyphs carry their word in reading order', async () =>
   }
 })
 
+const load = async (face: string) =>
+  (await loadFontkit()).create(readFileSync(resolve(hosted, face)))
+
+it("the ring of Thai's sara am stands under the tone mark, the tone mark above it", async () => {
+  const font = await load('notosansthai/1f5a173641bbcb3c.woff2')
+  const [ring, aa] = shapeText(font, 'ำ', 'ltr').glyphs
+  for (const word of ['น้ำ', 'ค่ำ']) {
+    const { glyphs } = shapeText(font, word, 'ltr')
+    expect(glyphs.map((g) => g.id)).toEqual([
+      font.glyphForCodePoint(word.codePointAt(0)!).id,
+      ring!.id,
+      expect.any(Number),
+      aa!.id,
+    ])
+    const [under, tone] = glyphs.slice(1, 3).map((g) => ({ box: font.getGlyph(g.id).bbox, y: g.y }))
+    expect(tone!.box.minY + tone!.y).toBeGreaterThan(under!.box.maxY + under!.y)
+    expect(glyphs.map((g) => g.text).join('')).toBe(word)
+  }
+})
+
+it('an Arabic vowel stands above the shadda in either order of typing', async () => {
+  const font = await load('notosansarabic/ce85091f020920b6.woff2')
+  const place = (text: string) =>
+    shapeText(font, text, 'rtl').glyphs.map((g) => [g.id, g.x, g.y] as const)
+  expect(place('ب\u064e\u0651')).toEqual(place('ب\u0651\u064e'))
+  const read = [...shapeText(font, 'ب\u064e\u0651', 'rtl').glyphs].reverse()
+  expect(read.map((g) => g.text).join('')).toBe('ب\u064e\u0651')
+})
+
 it('a fontkit layout of Bengali reorders the vowel sign i before its consonant', async () => {
   expect(await shaped('notosansbengali/4ccdc6269af75817.woff2', 'কি')).toEqual(['ি', 'ক'])
 })
