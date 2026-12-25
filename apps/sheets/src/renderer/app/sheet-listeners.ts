@@ -171,7 +171,9 @@ export function installJournalListener(deps: JournalListenerDeps) {
   /** the step an Undo or Redo is in, or else the newest one, still on top of the history */
   const topStep = () => runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
   const isUndo = (params: unknown) =>
-    topStep()?.undoMutations.some((mutation) => mutation.params === params) ?? false
+    topStep()?.undoMutations.some(
+      ({ params: past }) => past && mutationNumber(past) === mutationNumber(params as object),
+    ) ?? false
   /** the Undo that brings deleted rows or columns back; its next cell write fills them */
   let restoring: { step: unknown; filled: boolean } | undefined
   const restore = () => (restoring?.step === topStep() ? restoring : undefined)

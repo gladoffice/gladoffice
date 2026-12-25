@@ -16,6 +16,7 @@ import { installClipboardAnchorTile } from '../src/renderer/clipboard-anchor-til
 import { handleApplyHeaderFooter } from '../src/renderer/page-layout-actions'
 import { journalSize, recordPageSetup } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
+import { replaceRangeStyles } from '../src/renderer/style-replay-undo'
 import { beginUndoBatch, inOneStep } from '../src/renderer/undo-batch'
 import { applyFilterCriteria } from '../src/renderer/univer-sync/filters'
 import { applyRowProperties } from '../src/renderer/univer-sync/row-properties'
@@ -251,6 +252,20 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
     await undo()
     expect(await look()).toEqual(opened)
     expect((await f.saved()).result, 'nothing left to save').toBe('unchanged')
+  })
+
+  it('Undo of a formats paste over a formula leaves the cell the format of its column', async () => {
+    f.worksheet.getRange('F1').setFormula('=A1*2')
+    await settle()
+    const entry = () => f.state.editJournal.cells.get('data')?.get('0:5')
+    const { style, styleReset } = entry()!
+    replaceRangeStyles(f.runtime, f.worksheet.getRange('F1'), [[null]])
+    expect(entry()).toMatchObject({ styleReset: true, style: { numberFormat: 'General' } })
+    await undo()
+    expect([entry()?.style, entry()?.styleReset]).toEqual([style, styleReset])
+    expect(entry()?.formula).toBe('=A1*2')
+    await redo()
+    expect(entry()).toMatchObject({ styleReset: true, style: { numberFormat: 'General' } })
   })
 
   it('a zoom, which is no step, outlives the Undo of the print setting before it', async () => {

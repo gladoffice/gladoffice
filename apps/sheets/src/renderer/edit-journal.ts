@@ -87,6 +87,8 @@ export interface JournalEntry {
   readonly styleReset?: boolean
   /// The mutations up to the one that gave the file's cell another value (mutationNumber).
   readonly by?: readonly number[]
+  /// The mutation that reset the style, and the style from before it, for its Undo.
+  readonly reset?: Pick<JournalEntry, 'style' | 'styleReset'> & { readonly by: number }
 }
 
 const mutationNumbers = new WeakMap<object, number>()
@@ -98,6 +100,9 @@ export function mutationNumber(params: object): number {
   mutationNumbers.set(params, number)
   return number
 }
+/// `params` stands for the mutation of `of`, which runs it.
+export const actsFor = (params: object, of: object): unknown =>
+  mutationNumbers.set(params, mutationNumber(of))
 
 export interface JournalBulkConstantFill extends WorkbookBulkConstantFill {
   readonly journalId: number

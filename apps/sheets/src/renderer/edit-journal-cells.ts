@@ -216,7 +216,22 @@ function mergeIntoJournal(
 ): JournalEntry | null {
   const { mutation, undone } = journal.step ?? {}
   let sheetEntries = journal.cells.get(sheetId)
-  const previous = sheetEntries?.get(`${row}:${column}`)
+  let previous = sheetEntries?.get(`${row}:${column}`)
+  const resets = (cell as { s?: unknown } | null | undefined)?.s === null
+  if (resets && previous?.reset && undone?.includes(previous.reset.by)) {
+    // the step's reset is taken back: the style is the one from before it
+    const { style: _style, styleReset: _styleReset, ...kept } = previous
+    const { by: _by, ...style } = previous.reset
+    previous = { ...kept, ...style }
+    const { s: _s, ...content } = cell as { s: null }
+    cell = content
+    sheetEntries!.set(`${row}:${column}`, previous)
+    if (Object.keys(content).length === 0) return previous
+  }
+  const reset =
+    resets && mutation && !undone?.length
+      ? { by: mutation, style: previous?.style, styleReset: previous?.styleReset }
+      : previous?.reset
   const merged = mergeCellIntoEntry(previous, row, column, cell)
   if (!merged) {
     if (previous && isHeld(cell)) sheetEntries!.delete(`${row}:${column}`)
@@ -230,7 +245,7 @@ function mergeIntoJournal(
     journal.cells.set(sheetId, sheetEntries)
   }
   const entry = back ? { ...file, hasValue: false, value: null } : merged
-  sheetEntries.set(`${row}:${column}`, by ? { ...entry, by } : entry)
+  sheetEntries.set(`${row}:${column}`, { ...entry, ...(by && { by }), ...(reset && { reset }) })
   // charts and formulas that read the cell follow an Undo too
   return merged
 }

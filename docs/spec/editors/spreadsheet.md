@@ -1100,7 +1100,8 @@ typing, Ctrl+Enter and Replace All`.
     brings none in the grid (`=A1*2` shows 25, where Excel takes the currency over too). The cell's
     own format, its row's or column's, and one chosen for the formula later, General too, stay, and
     so does the General that Clear Formats leaves. Undo of the formula takes the format away with it
-    and leaves a General chosen before. A file's formula nobody edited is saved as it is, whatever
+    and leaves a General chosen before. Undo of Paste Formats or Clear Formats over a formula gives
+    the save the style from before it, not the General that they left. A file's formula nobody edited is saved as it is, whatever
     the grid shows. Acceptance
     (`apps/sheets/tests/taken-format.test.ts`): `a formula typed, filled or pasted is saved in the
 format it shows`, `Undo takes the format away, Redo brings it again`, `a format somebody chose is
