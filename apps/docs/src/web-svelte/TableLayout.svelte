@@ -11,7 +11,6 @@
     deleteColumn,
     deleteRow,
     deleteTable,
-    mergeCells,
   } from '@tiptap/pm/tables'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import {
@@ -21,6 +20,7 @@
     setCellTextDirection,
     splitTableAtSelection,
   } from '@gladoffice/docs-core/editor/table-ops'
+  import { mergeCells } from '@gladoffice/docs-core/editor/merged-cells'
   import { distributeSelectedColumns } from '@gladoffice/docs-core/editor/table-sizing'
   import {
     setTableAutoFit,

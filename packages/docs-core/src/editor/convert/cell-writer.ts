@@ -11,6 +11,7 @@ import {
   type TableModel,
 } from '@gladoffice/docx-engine'
 import type { PmNode } from '../convert'
+import { MERGED_FROM, placesOf } from '../merged-cells'
 import { cellSignature, controlsIn } from './pm-table-model'
 import { tableTextsPatchFromModel } from './save-patches'
 
@@ -32,6 +33,71 @@ const cellsIn = ({ type, content = [] }: PmNode): PmNode[] =>
       ? content.flatMap(cellsIn)
       : []
 
+interface MergedCell extends OpenedCell {
+  /** a live cell with its paragraphs counted as in this one */
+  numbered: (node: PmNode, model: TableCell) => [PmNode, TableCell]
+}
+
+const renumbered = (node: PmNode, to: (source: number) => number | null): PmNode => ({
+  ...node,
+  content: node.content?.map((child) => {
+    const source = child.attrs?.cellSource
+    if (typeof source !== 'number') return child
+    return { ...child, attrs: { ...child.attrs, cellSource: to(source) } }
+  }),
+})
+
+/** the opened cells a merged one is made of as one cell, their paragraphs counted through */
+function asOne(parts: readonly (OpenedCell | undefined)[]): MergedCell {
+  let count = 0
+  const starts = parts.map((part) => {
+    const start = count
+    count += part?.model.richParas!.length ?? 0
+    return part && start
+  })
+  const held = parts.flatMap((part, i) => (part ? [{ ...part, start: starts[i]! }] : []))
+  const all = <T>(list: (model: TableCell) => T[] | undefined) =>
+    held.flatMap(({ model }) => list(model) ?? [])
+  const anchors = (key: 'nestedTableAnchors' | 'anchoredBoxAnchors') =>
+    held.flatMap(({ model, start }) => (model[key] ?? []).map((at) => start + at))
+  const place = (source: number) => {
+    const start = starts[Math.floor(source / MERGED_FROM)]
+    return start === undefined ? null : start + (source % MERGED_FROM)
+  }
+  const { block, node, model } = held[0]!
+  return {
+    block,
+    node: {
+      ...node,
+      content: held.flatMap((part) => renumbered(part.node, (at) => part.start + at).content ?? []),
+    },
+    model: {
+      ...model,
+      paras: all(({ paras }) => paras),
+      richParas: all(({ richParas }) => richParas),
+      nestedTables: all(({ nestedTables }) => nestedTables),
+      nestedTableAnchors: anchors('nestedTableAnchors'),
+      anchoredBoxes: all(({ anchoredBoxes }) => anchoredBoxes),
+      anchoredBoxAnchors: anchors('anchoredBoxAnchors'),
+    },
+    content: held.map(({ content }) => content).join(''),
+    numbered: (live, now) => [
+      renumbered(live, place),
+      {
+        ...now,
+        richParas: now.richParas?.map(({ source, ...paragraph }) => {
+          const at = source === undefined ? null : place(source)
+          return at === null ? paragraph : { ...paragraph, source: at }
+        }),
+        heldBoxes: now.heldBoxes?.map((at) => (at < 0 ? at : (place(at) ?? -1))),
+      },
+    ],
+  }
+}
+
+const bareXml = ({ blockRevision, originalXml = '' }: Block) =>
+  blockRevision ? unwrapBlockRevision(originalXml) : originalXml
+
 export function cellWriter(
   doc: PmNode,
   originals: ReadonlyMap<number, Block>,
@@ -45,9 +111,7 @@ export function cellWriter(
     read.set(index, (cells = new Map()))
     const block = originals.get(index)
     if (block?.type !== 'table' || !block.originalXml) return cells
-    const contents = tableCellContents(
-      block.blockRevision ? unwrapBlockRevision(block.originalXml) : block.originalXml,
-    )
+    const contents = tableCellContents(bareXml(block))
     const { node, model } = opened(block)
     const filed = model.rows.map((row) => row.filter((cell) => !cell.gridGap))
     const sizes = (rows: unknown[][]) => rows.map((row) => row.length).join()
@@ -69,18 +133,24 @@ export function cellWriter(
     holders ??= new Map(
       cellsIn(doc)
         .reverse()
-        .map((cell) => [cell.attrs?.cellPlace, cell]),
+        .flatMap((cell) => placesOf(cell.attrs).map((place) => [place, cell] as const)),
     )
     return holders.get(place)
   }
-  const openedAs = (cell: PmNode | undefined) => {
-    const place = cell?.attrs?.cellPlace as string | null | undefined
-    if (!place || cell!.attrs!.gridGap || holderOf(place) !== cell) return undefined
-    return openedCells(Number.parseInt(place, 10)).get(place)
+  /** what the cell was opened as: of a merged one, all it is made of as one cell */
+  const openedAs = (cell: PmNode | undefined): MergedCell | undefined => {
+    if (!cell || cell.attrs?.gridGap) return undefined
+    const parts = placesOf(cell.attrs).map((place) =>
+      place && holderOf(place) === cell
+        ? openedCells(Number.parseInt(place, 10)).get(place)
+        : undefined,
+    )
+    return parts.some(Boolean) ? asOne(parts) : undefined
   }
 
   /** undefined where the cell holds what no patch can write */
-  const contentOf = (node: PmNode, cell: TableCell, was: OpenedCell): string | undefined => {
+  const contentOf = (held: PmNode, live: TableCell, was: MergedCell): string | undefined => {
+    const [node, cell] = was.numbered(held, live)
     if (cellSignature(node, was.node) !== cellSignature(was.node, was.node)) return undefined
     let isWritten = true
     const fail = () => void (isWritten = false)

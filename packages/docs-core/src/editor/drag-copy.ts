@@ -4,6 +4,7 @@
 // objects (apps/docs/src/web-svelte/linked-picture.ts). The copy's atoms get their own.
 import { IS_MAC } from '@gladoffice/i18n'
 import { Slice, type Attrs, type Fragment, type Mark, type Node as PmNode } from '@tiptap/pm/model'
+import { cellAround } from '@tiptap/pm/tables'
 import type { EditorView } from '@tiptap/pm/view'
 import { NAMES } from '../control-names'
 import { newFieldId } from './convert/to-pm-inline'
@@ -23,7 +24,7 @@ export function noteDrop(_view: EditorView, event: DragEvent): boolean {
 export const placeless = ({ attrs, type }: PmNode): Attrs => ({
   ...attrs,
   ...{ docxIndex: null, rowSource: null, cellSource: null, cellBefore: false, cellSdt: null },
-  cellPlace: null,
+  ...{ cellPlace: null, cellMerged: null },
   copyOf: attrs.docxIndex ?? attrs.copyOf,
   // a row and a cell take their raw properties along, a table does not
   prChange: type.name === 'docTable' ? null : attrs.prChange,
@@ -80,9 +81,15 @@ export function freshDragCopy(slice: Slice, view: EditorView): Slice {
     if (!fields.has(was)) fields.set(was, newFieldId())
     return mark.type.create({ ...mark.attrs, fieldId: fields.get(was) })
   }
+  const cellAt = (pos: number) => cellAround(view.state.doc.resolve(pos))?.pos
+  const isElsewhere = at === undefined || cellAt(at) !== cellAt(view.state.selection.from)
   const content = mapNodes(slice.content, (node) => {
     if (node.isText) return node.mark(node.marks.map(renewed))
-    return copying ? node.type.create(placeless(node), node.content, node.marks) : node
+    if (copying) return node.type.create(placeless(node), node.content, node.marks)
+    // a paragraph's place counts in the cell it was opened in
+    if (!isElsewhere || node.attrs.cellSource == null) return node
+    const attrs = { ...node.attrs, cellSource: null, cellBefore: false, cellSdt: null }
+    return node.type.create(attrs, node.content, node.marks)
   })
   return new Slice(withoutHeld(content, view, copying, at), slice.openStart, slice.openEnd)
 }

@@ -256,6 +256,7 @@ const hasItsCells = (row: PmNode, source: number): boolean => {
   let last = -1
   return (row.content ?? []).every(({ attrs }) => {
     if (attrs?.cellPlace === undefined) return true
+    if (attrs.cellMerged) return false
     const [, from, column] = String(attrs.cellPlace).split('.').map(Number)
     const isNext = from === source && column! > last
     last = column!
@@ -405,6 +406,8 @@ export function pmTableToModel(table: PmNode): TableModel {
       const cellParas = (cellNode.content ?? []).filter(
         (n) => n.type === 'docParagraph' || n.type === 'docListItem',
       )
+      // its last paragraph was moved away from its text boxes
+      if (!cellParas.length) cellParas.push({ type: 'docParagraph' })
       // nested tables round-trip with the model: text edits use the surgical patch, structural regeneration emits the whole table (nested tables no longer dropped)
       const nestedModels: TableModel[] = []
       const nestedAnchors: number[] = []

@@ -10,7 +10,6 @@ import {
   deleteColumn,
   deleteRow,
   deleteTable,
-  mergeCells,
 } from '@tiptap/pm/tables'
 import type { Lang, Params } from '@gladoffice/i18n'
 import type { TextboxDisplay } from '@gladoffice/docx-engine'
@@ -24,6 +23,7 @@ import {
   setFloatingWrap,
   shapeWrapOf,
 } from '@gladoffice/docs-core/editor/floating-z-order'
+import { mergeCells } from '@gladoffice/docs-core/editor/merged-cells'
 import { selectedPicture } from '@gladoffice/docs-core/editor/run-picture'
 import { setTableAutoFit } from '@gladoffice/docs-core/editor/table-properties'
 import { distributeSelectedColumns } from '@gladoffice/docs-core/editor/table-sizing'

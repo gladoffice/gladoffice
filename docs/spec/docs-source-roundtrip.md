@@ -447,17 +447,25 @@ engine.
   cell's own bytes, patched, wherever the cell stands now (`cellPlace`,
   `packages/docs-core/src/editor/convert/cell-writer.ts`), so its text boxes, charts, bookmarks and
   controls stay. It holds for a column added or taken out, a cell split, a table split in two and a
-  row the assistant wrote again. Only a cell that itself holds what no patch writes (a drop cap, a
-  nested table from elsewhere or with other rows) is generated whole, and loses what the editor does
-  not write; of cells merged into another only the paragraphs, pictures and nested tables come
-  along. Where either would drop a content control, the save is refused.
+  row the assistant wrote again. A merged cell knows every cell it is made of (`cellMerged`,
+  `packages/docs-core/src/editor/merged-cells.ts`) and is written as their content one after the
+  other, as if the file had them in one cell; the assistant's merge too. Only a cell that itself
+  holds what no patch writes (a drop cap, a nested table from elsewhere or with other rows) is
+  generated whole, and loses what the editor does not write. Where it would drop a content control,
+  the save is refused.
   - `a cell that must be generated leaves the other cells of its row as read` (`cell-rebuilt-save.test.ts`, as those below)
   - `a column added on the left keeps what the cells hold, and an edit beside it`, and on the right
   - `a column deleted, a cell filled and a row made higher keep what the other cells hold`
   - `a cell split in two keeps its content in the first`
   - `the rows a table is split into keep what their cells hold`
   - `two cells merged keep the words of both and what the first holds`
-  - `a merge that would lose the control of the other cell refuses the save`
+  - `cells merged keep all they hold: text boxes, charts, bookmarks, controls, nested tables`, also
+    when merged again, typed in and undone
+  - `an empty cell merged into another, or the other way round, keeps its chart`: with the text
+    beside it, without a line of its own
+  - `a text box deleted from a merged cell is the one that goes`
+  - `the assistant merges cells with all they hold`
+  - `a paragraph dropped into another cell takes nothing of that cell, and a merge after it`
   - `a cleared cell keeps what the page does not show, and nothing that was on it`
   - `a picture put into a cell keeps what that cell and the others hold`
   - `a picture put into a table in a control keeps the control`: the control around the table, also with a row added
