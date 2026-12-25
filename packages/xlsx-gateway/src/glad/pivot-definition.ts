@@ -6,7 +6,7 @@ import { formatPivotFormula, parsePivotFormula } from '../domain/pivot-formula'
 import { defaultDataFieldCaption } from '../domain/pivot-value-modes'
 import type { PivotAddition, PivotAddRowLine, PivotArea } from '../gateway/xlsx-pivot-add'
 import type { PivotDefinition, PivotLayoutLine } from '../gateway/xlsx-pivot'
-import { areaText } from './sheet-positions'
+import { areaText } from './move-references'
 
 type NewPivot = Omit<PivotAddition, 'worksheetPath' | 'sourceSheetName'>
 

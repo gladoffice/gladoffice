@@ -4,10 +4,16 @@
 // alone, which the save writes and Undo keeps: its definition is read from there each time.
 import { type IRange, Rectangle } from '@univerjs/core'
 import { newPivotDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
-import { areaText } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-api'
-import { CLEAR_COMMAND_PATTERN, SORT_COMMAND_PATTERN } from './app-constants'
-import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import {
+  CLEAR_COMMAND_PATTERN,
+  MOVE_RANGE_COMMAND,
+  MOVE_ROWS_COMMAND,
+  RANGE_SHIFT_COMMAND_PATTERN,
+  SORT_COMMAND_PATTERN,
+} from './app-constants'
+import { type LazyWorkbookState, pivotSourceSheetName, type UniverRuntime } from './univer-state'
 
 type FileSheet = WorkbookFile['sheets'][number]
 export type SheetPivot = FileSheet['pivotTables'][number]
@@ -57,6 +63,16 @@ export function changesPivotCells(
       (range) => Rectangle.intersects(range, area) && !(clears && Rectangle.contains(range, area)),
     ),
   )
+}
+
+/** Why a command may not move cells of a sheet that shows a PivotTable or that one reads. */
+export function pivotMoveRefusal(state: LazyWorkbookState, sheetId: string, command: string) {
+  const shifts = command === MOVE_ROWS_COMMAND || RANGE_SHIFT_COMMAND_PATTERN.test(command)
+  if (!shifts && command !== MOVE_RANGE_COMMAND) return null
+  if (pivotAreas(state, sheetId).length > 0) return 'appPivotSheetNoMove'
+  return shifts && pivotSourceSheetName(state, sheetId) !== null
+    ? 'appPivotSourceNoStructural'
+    : null
 }
 
 export function pivotDefinition(

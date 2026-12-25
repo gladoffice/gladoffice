@@ -23,7 +23,7 @@ import {
 import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
 import { filterAreaFor, tableOverlapping } from '../plan-operations/gates'
-import { changesPivotCells, pivotAreas } from '../sheet-pivots'
+import { changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import { placeOf, type GridChange } from './change-place'
@@ -834,22 +834,10 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         setMessage(locale.t('sheets-sort-ui.error.formula-array'))
         return
       }
-      if (
-        (event.id === MOVE_RANGE_COMMAND ||
-          event.id === MOVE_ROWS_COMMAND ||
-          RANGE_SHIFT_COMMAND_PATTERN.test(event.id)) &&
-        pivotAreas(state, subUnitId ?? '').length > 0
-      ) {
+      const pivotRefusal = pivotMoveRefusal(state, subUnitId ?? '', event.id)
+      if (pivotRefusal) {
         event.cancel = true
-        setMessage(t('appPivotSheetNoMove'))
-        return
-      }
-      if (
-        (event.id === MOVE_ROWS_COMMAND || RANGE_SHIFT_COMMAND_PATTERN.test(event.id)) &&
-        pivotSourceSheetName(state, subUnitId ?? '') !== null
-      ) {
-        event.cancel = true
-        setMessage(t('appPivotSourceNoStructural'))
+        setMessage(t(pivotRefusal))
         return
       }
       if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, event)) {
