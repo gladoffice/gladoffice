@@ -229,7 +229,9 @@ rules those cases hold:
   with their controls; a control left without a paragraph goes, and the removed
   paragraph's bookmarks, comment markers and drawings go to the paragraph it was joined to
   (the one before it, else the one after). A paragraph moved or copied into a cell is written
-  between the cell's own, with the content control and binding it came in. In the editor a block control in a table cell
+  between the cell's own, with the content control and binding it came in; of a control over
+  several paragraphs only their text comes. A control that came in makes up for none that a row
+  written again would lose: that save is still refused. In the editor a block control in a table cell
   shows as one in the body does: its paragraphs carry the control (`data-sdt`), and with the
   caret in it the control's box and name light up over all its paragraphs; with the caret in
   controls nested in one another (a cell control in a body control around the table), the
@@ -267,6 +269,9 @@ rules those cases hold:
   - `a block control nested in another control keeps both around its paragraph`
   - `a rebuilt cell paragraph stays in the content control around it`
   - `a paragraph pasted into a cell after its text keeps the control beside it`
+  - `paragraphs <first> to <last> of a control over several, moved into a cell, bring their text alone`
+  - `a control that came into a row does not hide one the rebuilt row loses`
+  - `a list of a styled cell paragraph is switched off, so that its style brings none back`
   - `Docs a bound paragraph cut and pasted into a table cell keeps its control and binding` (`own-copy-paste.test.ts`)
   - `Enter in a controlled cell paragraph keeps the control, and a repeating-section item takes the new paragraph`
   - `a nested block control and a nested inline control in a controlled cell survive a save`
@@ -431,8 +436,9 @@ engine.
   - `a paragraph turned right to left in a cell keeps the row`
   - `left and right in a paragraph its style turns right to left`: `in the body keeps its side in the file`,
     `in a table cell keeps its side in the file`, `a body paragraph given the style takes its
-direction` (`edited-paragraph.test.ts`). Limit: a cell paragraph given such a style and a side
-    in one save, and a row written again, still take the side as it is shown
+direction` (`edited-paragraph.test.ts`). Limit: a cell paragraph given such a style, with
+    a side of its own from before or set with it, and one in a row written again, show on the
+    other side when the file is opened
   - `a row written again has the upper cell's format change in the upper cell only`
 - **Bookmarks stay paired.** A paragraph or table-cell paragraph written again after
   typing keeps the bookmark starts and ends it had, with their ids: the starts after its

@@ -50,7 +50,9 @@ export function cellPPr(raw: string, now: CellParaFormat, was: CellParaFormat = 
   // the list of the old style is written with the new one; one the style alone gives is switched off
   if (differs('list') || (style && now.list)) {
     const { ilvl, numId } = now.list ?? { ilvl: 0, numId: '0' }
-    const off = !now.list && (style || out.includes('<w:numPr>'))
+    // the paragraph's own list may stand over one of its style, which would come back
+    const own = out.includes('<w:numPr>') && !out.includes('<w:pStyle ')
+    const off = !now.list && (style || own)
     const xml = `<w:numPr><w:ilvl w:val="${ilvl}"/><w:numId w:val="${escapeXmlAttr(numId)}"/></w:numPr>`
     out = withPPrChild(out, 'w:numPr', off ? null : xml)
   }

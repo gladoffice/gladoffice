@@ -215,6 +215,26 @@ export function rowSources(table: PmNode): Array<number | null> {
   })
 }
 
+/** the controls and custom XML that came into a row with paragraphs from elsewhere */
+export const addedControls = (row: TableModel['rows'][number]): number =>
+  row
+    .flatMap((cell) => cell.richParas ?? [])
+    .map(({ shell }) => shell?.openXml.match(/<w:(?:sdt|customXml)[\s>]/g)?.length ?? 0)
+    .reduce((sum, n) => sum + n, 0)
+
+/** per row, the content controls and custom XML inside its cells, not around them or the row */
+export function cellControls(tableXml: string): number[] {
+  let depth = 0
+  const counts: number[] = []
+  for (const [tag] of tableXml.matchAll(/<\/?w:tc[\s>]|<w:(?:tr|sdt|customXml)[\s>]/g)) {
+    if (tag.startsWith('</')) depth--
+    else if (tag.startsWith('<w:tc')) depth++
+    else if (depth === 0 && tag.startsWith('<w:tr')) counts.push(0)
+    else if (depth > 0 && !tag.startsWith('<w:tr')) counts[counts.length - 1]!++
+  }
+  return counts
+}
+
 /** those of `rowSources` whose changes the cell patch can write */
 export function patchableRows(table: PmNode): Array<number | null> {
   const signatures = (table.attrs?.originalRows as string[] | null | undefined) ?? []
@@ -230,6 +250,13 @@ function paragraphText(node: PmNode): string {
   return inlineToRuns(node.content ?? [])
     .map((run) => run.text)
     .join('')
+}
+
+/** the control a paragraph came into its cell with; of one over several blocks it may hold
+ *  only the opening or closing tags, so its text comes alone */
+function cellShell(paragraph: PmNode) {
+  const shell = nodeShell(paragraph)
+  return shell?.group === undefined ? shell : undefined
 }
 
 /** Convert native table cells back to the physical OOXML-style TableModel grid. */
@@ -364,7 +391,7 @@ export function pmTableToModel(table: PmNode): TableModel {
               ? { source: paragraph.attrs.cellSource }
               : {}),
             ...(paragraph.attrs?.cellBefore ? { before: true as const } : {}),
-            ...(paragraph.attrs?.sdtShell ? { shell: nodeShell(paragraph) } : {}),
+            shell: cellShell(paragraph),
             ...(paragraph.attrs?.pPrChange ? { pPrChange: String(paragraph.attrs.pPrChange) } : {}),
             paraMarkIns: markRevision(paragraph, 'ins') ?? undefined,
             paraMarkDel: markRevision(paragraph, 'del') ?? undefined,

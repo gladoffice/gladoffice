@@ -273,6 +273,54 @@ describe('a table cell holding a content control', () => {
     )
   })
 
+  const line = (text: string) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`
+  const around = (inner: string, name: string) =>
+    `<w:sdt><w:sdtPr><w:alias w:val="${name}"/></w:sdtPr><w:sdtContent>${inner}</w:sdtContent></w:sdt>`
+
+  it.each([
+    ['G2', 'G3'],
+    ['G1', 'G2'],
+    ['G1', 'G3'],
+  ])(
+    'paragraphs %s to %s of a control over several, moved into a cell, bring their text alone',
+    async (first, last) => {
+      const group = around(['G1', 'G2', 'G3'].map(line).join(''), 'Group')
+      const { editor, textAt, save } = await open(group + line('mid') + BODY)
+      // a drag that moves, as ProseMirror does it
+      const [from, to] = [textAt(first), textAt(last) + 2]
+      const slice = editor.state.doc.slice(from, to)
+      const tr = editor.state.tr.delete(from, to)
+      const at = tr.mapping.map(textAt('Notes') + 5)
+      editor.view.dispatch(tr.replaceRange(at, at, slice))
+      const xml = await save()
+      const doc = new DOMParser().parseFromString(xml, 'application/xml')
+      expect(doc.querySelector('parsererror')?.textContent ?? '').toBe('')
+      const table = xml.slice(xml.indexOf('<w:tbl>'))
+      expect(table).toContain(last)
+      expect(table).toContain('w:val="Customer"')
+      expect(table).not.toContain('w:val="Group"')
+    },
+  )
+
+  it('a control that came into a row does not hide one the rebuilt row loses', async () => {
+    const { editor, textAt, save } = await open(around(line('Bound'), 'Bound') + BODY)
+    const bound = editor.state.doc.firstChild!
+    const moved = bound.type.create({ ...bound.attrs, docxIndex: null }, bound.content)
+    editor.view.dispatch(editor.state.tr.delete(0, bound.nodeSize))
+    editor.view.dispatch(editor.state.tr.insert(textAt('Notes') + 6, moved))
+    expect(await save()).toMatch(/w:val="Customer".*w:val="Bound"/s)
+    attr(editor, textAt('Notes') - 1, DROP)
+    await expect(save()).rejects.toThrow(t('appDocsCellControlMoved'))
+  })
+
+  it('a list of a styled cell paragraph is switched off, so that its style brings none back', async () => {
+    const { editor, textAt, save } = await open(
+      TWO_ROWS.replace('<w:keepNext/>', `<w:pStyle w:val="ListParagraph"/>${NUM}`),
+    )
+    attr(editor, textAt('Site') - 1, { kind: null, numId: null, ilvl: null }, 'docParagraph')
+    expect(rowOf(await save())).toContain('<w:numId w:val="0"/>')
+  })
+
   it('a list in a cell changes its level and is taken off', async () => {
     const { editor, textAt, save } = await open(
       TWO_ROWS.replace('<w:keepNext/>', `<w:keepNext/>${NUM}`),

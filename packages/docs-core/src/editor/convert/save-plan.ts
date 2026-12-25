@@ -38,6 +38,8 @@ import type { PmNode } from '../convert'
 import {
   tableStructureSignature,
   tableFormattingSignature,
+  addedControls,
+  cellControls,
   patchableRows,
   pmTableToModel,
   rowSources,
@@ -125,19 +127,6 @@ function reRankedFile(blocks: Block[]): boolean {
 function withoutGroupShell(xml: string, shell?: SdtShell): string {
   if (shell?.group === undefined) return xml
   return xml.slice(shell.openXml.length, xml.length - shell.closeXml.length)
-}
-
-/** per row, the content controls and custom XML inside its cells, not around them or the row */
-function cellControls(tableXml: string): number[] {
-  let depth = 0
-  const counts: number[] = []
-  for (const [tag] of tableXml.matchAll(/<\/?w:tc[\s>]|<w:(?:tr|sdt|customXml)[\s>]/g)) {
-    if (tag.startsWith('</')) depth--
-    else if (tag.startsWith('<w:tc')) depth++
-    else if (depth === 0 && tag.startsWith('<w:tr')) counts.push(0)
-    else if (depth > 0 && !tag.startsWith('<w:tr')) counts[counts.length - 1]!++
-  }
-  return counts
 }
 
 /**
@@ -447,7 +436,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           // silently (docs-source-roundtrip.md); a deleted row takes its controls with it
           const [had, has] = [cellControls(baseXml ?? ''), cellControls(xml)]
           const lost = (row: number | null, r: number) =>
-            row !== null && rows[r] === null && has[r]! < had[row]!
+            row !== null && rows[r] === null && has[r]! - addedControls(model.rows[r]!) < had[row]!
           if (rowSources(node).some(lost)) throw new Error(t('appDocsCellControlMoved'))
           pushBlock({
             kind: 'xml',
