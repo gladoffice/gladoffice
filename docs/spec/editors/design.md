@@ -1264,7 +1264,8 @@ closed with no edit keeps the new name`.
 - **Acceptance** (`store/sessions.test.ts`): `a colour picked with a click on a swatch, or typed as
 HEX, is one undo step`, `a pixel picture put in an empty frame is one undo step`, `%s ends the text
 session, and later edits are their own steps`, `another page ends a crop and Edit Points as steps
-too`, `an emptied text box goes in the step that emptied it`, `a slider or the colour picker pressed
+too`, `an emptied text box goes in the step that emptied it`, `New Slide takes an emptied text box
+away, in the step before the slide`, `a slider or the colour picker pressed
 during a text session leaves it open`, `speaker notes: other edits stay out, and typing after an undo
 is one step`, `are steps of their own, a drag one of them, and the session goes on`, `Undo in the box
 never takes back what came beside it with the typing`, `a late part of an earlier step joins it while

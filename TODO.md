@@ -211,7 +211,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Design to PowerPoint keeps camera data (Inspect covers it): decide whether to take it out — done, 165ca4bf58: taken out
     - [ ] A library picture chosen just before changing page may be dropped without a word when it arrives
     - [ ] Video: the Music lane's picker says nothing when its code cannot load (video/audio/AddClipMenu.svelte)
-    - [ ] A text box emptied and left by New Slide stays as an empty box; an emptied box and its Undo step
     - [ ] Undo stays grey during a document's first text session (untested after 7e8847b614)
     - [ ] An SVG asset file that lands late, during a drag, joins the drag's Undo step (by report)
     - [ ] The unused `transient` option of artboard edits is still there
