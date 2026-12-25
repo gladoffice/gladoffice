@@ -276,7 +276,8 @@ const AGENT_WAYS = {
 /** an edit of a website's generated pages alone (docs/spec/editors/website-app.md, Read-only) */
 const GENERATED =
   'Nothing changed: auto-generated pages cannot be edited. The user can turn one into an ordinary page with Convert to ordinary page.'
-const GENERATED_KEPT = 'auto-generated pages cannot be edited: what was asked of them was left out'
+const GENERATED_KEPT =
+  "Auto-generated pages were not edited themselves: they take the design's colours, fonts and styles when they are made again. An op on one of them alone was left out."
 
 export { sampleTextOf }
 
@@ -384,11 +385,8 @@ export function createArtboardAgentSurface(
   /** Install `next` (from immer on the current document) as one history step. */
   const install = (next: ArtboardDocument, settled = false) => {
     const kept = keepGenerated(store.doc, next)
-    // a whole new document comes without generated pages: they are made again
-    if (kept !== next && next.pages.some(isGenerated)) {
-      if (!kept) throw new AgentSurfaceError('forbidden', GENERATED)
-      undone.generatedPages = GENERATED_KEPT
-    }
+    if (!kept) throw new AgentSurfaceError('forbidden', GENERATED)
+    if (kept !== next) undone.generatedPages = GENERATED_KEPT
     return store.replaceDocument(next, { settled })
   }
   /**
@@ -412,6 +410,8 @@ export function createArtboardAgentSurface(
       undone.changed = false
       return false
     }
+    // a whole new document comes without generated pages, and leaves none out
+    if (whole) undone = {}
     // the AI's change landed: sent annotations are done (docs/spec/ai.md, Annotate for AI)
     marks.landed()
     // forget runs whose start left the history for good (a new document, the history limit)
@@ -866,7 +866,9 @@ export function createArtboardAgentSurface(
             if (!saved) return refused(version && 'edited')
             if (store.masterView)
               throw new AgentSurfaceError('forbidden', 'Close Slide Master view before restoring.')
-            if (!edit(run.id, () => install(saved))) return refused('unchanged')
+            // kept without the generated pages, which stay
+            const pages = [...saved.pages, ...store.doc.pages.filter(isGenerated)]
+            if (!edit(run.id, () => install({ ...saved, pages }))) return refused('unchanged')
             return edited({ restored: true }, 'Kept the version before the review round')
           }
           if (input.snapshot === true) snapshots.set(run.id, snapshot(run.id))

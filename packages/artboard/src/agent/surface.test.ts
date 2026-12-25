@@ -613,6 +613,40 @@ describe('artboard agent surface', () => {
     })
     expect(editor.doc.pages[0]!.role).toBe('home')
     expect(editor.doc.pages[1]).toBe(before.pages[1])
+    // these pages follow a restyle when they are made again: no part of it failed
+    const restyled = await run.call('restyle_design', { font: 'Lora' })
+    expect(restyled).toMatchObject({
+      ok: true,
+      value: { mutated: true, output: expect.stringContaining('when they are made again') },
+    })
+    await run.end()
+  })
+
+  it("a website's only generated page stays: removing it is refused, a restore keeps it", async () => {
+    const doc = design()
+    doc.kind = 'site'
+    doc.site = { standardPages: { lists: true } }
+    const { begin } = open(doc)
+    await vi.waitFor(() => expect(editor.doc.pages).toHaveLength(2), { timeout: 20_000 })
+    const blog = editor.doc.pages[1]
+    const run = await begin('only')
+    const remove = { op: 'removePage', page: 1 }
+    expect(await run.call('design_apply', { ops: [remove] })).toMatchObject({
+      ok: false,
+      message: expect.stringContaining('auto-generated'),
+    })
+    await run.call('design_check', { snapshot: true })
+    expect(await run.call('design_check', { restore: true })).toMatchObject({
+      value: { output: expect.stringContaining('"unchanged"') },
+    })
+    const text = { op: 'setText', id: 'title', text: 'Third' }
+    const both = await run.call('design_apply', { ops: [remove, text] })
+    expect(both).toMatchObject({ value: { output: expect.stringContaining('"generatedPages":') } })
+    const back = await run.call('design_check', { restore: true })
+    expect(back).toMatchObject({ ok: true, value: { mutated: true } })
+    expect(back.ok && back.value.output).not.toContain('generatedPages')
+    expect(byId('title')).toMatchObject({ text: 'Hello {{Name}}' })
+    expect(editor.doc.pages[1]).toBe(blog)
     await run.end()
   })
 
