@@ -823,7 +823,8 @@ by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Reg
   found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
   `"1,5"`, as Excel does), is then read by the region's reader (the engine's
   `CsvRegion`, the same rules without `%` or a missing year); everything else stays text.
-  Money and numbers in brackets are read by `csvAmount` (`region-input.ts`) alone:
+  Money, numbers in brackets and times (`25:30`; also `8:30`, format `h:mm`, so a column of hours is
+  read whole) are read by `csvAmount` (`region-input.ts`) alone:
   `regionCsvReading` (`@gladoffice/sheets-core/csv-amounts`) hands the engine each such field of the text with
   its value and cell style. In en-US they stay text (`$5.50`, `(1,234)`), as `1,234` does there: a column
   with only its negatives read would add up wrong. An untouched one is saved as the file has it.
@@ -957,9 +958,9 @@ Save`; (Rust,
   `csv_import_tests.rs`) `region_csv_reads_numbers_and_dates_and_keeps_the_rest_text`,
   `region_csv_does_not_split_at_a_decimal_comma`, `region_csv_takes_the_amounts_it_is_given`;
   (`packages/sheets-core/tests/csv-amounts.test.ts`) `money and brackets of a CSV are looked up as
-typing reads them`, `en-US looks nothing up, unless its decimal is chosen by hand`;
+typing reads them`, `times of a CSV are looked up below 24 hours too`, `en-US looks nothing up, unless its decimal is chosen by hand`;
   (`apps/sheets/tests/csv-save-live.test.ts`) `an amount opens as a number in its format, and is
-saved as the file has it`;
+saved as the file has it`, `hours open as times, and are saved as the file has them`;
   (`packages/cli/tests/convert-region.test.ts`) `convert --region reads a CSV as that region
 writes it`; E2E `e2e/web/sheets-region.spec.ts`.
   Acceptance (unit, `packages/sheets-core/tests/region-formats.test.ts`):

@@ -203,6 +203,14 @@ it('an amount opens as a number in its format, and is saved as the file has it',
   expect(await rupees.save()).toBe('n,d\n"₹1,23,456",x\n"1,23,456",x\n')
 })
 
+it('hours open as times, and are saved as the file has them', async () => {
+  useRegionFormats('GB')
+  const { sheet, save } = await opened('n,d\n08:30,x\n25:30,x\n')
+  expect(sheet.getRange('A2').getRawValue()).toBe(8.5 / 24)
+  expect(sheet.getRange('A3').getRawValue()).toBe(1.0625)
+  expect(await save()).toBe('n,d\n08:30,x\n25:30,x\n')
+})
+
 it('a file keeps its own delimiter rules: TSV, and a new row and column', async () => {
   const tsv = await opened('a\tb\r\n1.50\t"l1\nl2"\r\nx,y\t2\r\n', { delimiter: '\t' })
   tsv.sheet.getRange('C1').setValue(richText('new column'))

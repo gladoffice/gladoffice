@@ -36,6 +36,14 @@ it('money and brackets of a CSV are looked up as typing reads them', () => {
   expect(lines('"₹1,23,456"')).toEqual(['.,,', '₹1,23,456\t123456\t2', '₹1\t1\t2'])
 })
 
+it('times of a CSV are looked up below 24 hours too', () => {
+  useRegionFormats('GB')
+  expect(regionCsvReading('25:30;08:30;9:05:06;24:60;3:2;12345:00;1:2:3;10:20:30:40')).toEqual({
+    marks: `.,\n25:30\t1.0625\t2\n08:30\t${8.5 / 24}\t3\n9:05:06\t${32706 / 86400}\t4`,
+    formats: ['[h]:mm', 'h:mm', 'h:mm:ss'],
+  })
+})
+
 it('en-US looks nothing up, unless its decimal is chosen by hand', () => {
   expect(regionCsvReading('$5.50,"(1,234)"')).toBeUndefined()
   expect(lines('$5,50;1', ',')).toEqual([',.', '$5,50\t5.5\t2', '$5\t5\t3'])
