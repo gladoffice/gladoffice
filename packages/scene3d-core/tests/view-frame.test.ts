@@ -4,7 +4,7 @@
 import { describe, expect, test } from 'vitest'
 import { PerspectiveCamera, Sphere, Vector3 } from 'three'
 import { SceneDoc } from '../src/doc/index'
-import { findNode, frameBox, frameDistance } from '../src/view/pick'
+import { besideOthers, findNode, frameBox, frameDistance } from '../src/view/pick'
 
 describe('framing', () => {
   test('a light or a camera is framed at its place', async () => {
@@ -32,6 +32,31 @@ describe('framing', () => {
       { op: 'add', node: { kind: 'light', light: 'point', position: [1, 2, 3] } },
     ])
     expect(frameBox([lightsOnly.root], lightsOnly.root).isEmpty()).toBe(true)
+  })
+
+  test('a new object inside others goes beside them, right of every one it meets', async () => {
+    const doc = SceneDoc.create()
+    const box = (id: string, position?: [number, number, number]) => ({
+      op: 'add' as const,
+      id,
+      node: {
+        kind: 'primitive' as const,
+        shape: 'box' as const,
+        ...(position ? { position } : {}),
+      },
+    })
+    await doc.apply([box('new')])
+    const place = () => besideOthers(findNode(doc.root, 'new')!, doc.root)
+    expect(place()).toBeNull()
+    await doc.apply([
+      { op: 'add', id: 'floor', node: { kind: 'primitive', shape: 'plane' } },
+      { op: 'add', id: 'sun', node: { kind: 'light', light: 'point' } },
+      box('far', [5, 0, 0]),
+    ])
+    // on a floor, by a light, away from the others: it stays
+    expect(place()).toBeNull()
+    await doc.apply([box('old'), box('next', [1.2, 0, 0])])
+    expect(place()).toBeCloseTo(2.3)
   })
 
   for (const aspect of [16 / 9, 1, 390 / 600])
