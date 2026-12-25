@@ -51,7 +51,7 @@ import {
 } from '../app-constants'
 import { afterFullLoad } from '../after-full-load'
 import { holdsArrayResults } from '../held-formulas'
-import { deletedLines, laysTableOnTable, partedTable, TABLE_ON_TABLE } from '../line-moves'
+import { deletedLines, partedTable, tableMoveRefusal } from '../line-moves'
 import { t } from '../i18n/locale'
 import { watchKeptState } from '../undo-batch'
 import { netAxisDelta } from '../view-transform'
@@ -259,10 +259,10 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         setMessage(t(pivotRefusal))
         return
       }
-      if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, state, event)) {
+      const table = event.id === MOVE_RANGE_COMMAND && tableMoveRefusal(runtime, state, event)
+      if (table) {
         event.cancel = true
-        const locale = runtime.univer.__getInjector().get(LocaleService)
-        setMessage(locale.t(TABLE_ON_TABLE))
+        setMessage(table)
         return
       }
       const parted = event.id === MOVE_ROWS_COMMAND && partedTable(runtime, state, event)

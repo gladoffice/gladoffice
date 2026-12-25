@@ -3276,7 +3276,13 @@ saves its drawing and undoes`;
   the block covered goes), every reference of the chart parts and the names the editor cannot
   hold; print areas, print titles and page breaks stay where they were. Both sides ask the
   same function (`move-references.ts`). A block moved to another sheet takes its cells, formats
-  and links along; its rules go, and its notes and a table stay on the old sheet. Acceptance
+  and links along. Its rules go and its notes stay on the old sheet. The grid refuses a paste
+  to another sheet if the cut contains a whole table or touches its headers or totals, including
+  tables just created or on a duplicated sheet. Copy and cuts of body cells still work.
+  Undoing a cut and paste of formulas removes the move and leaves no formula edits in the
+  journal. With no other edits, the save returns the original bytes. Acceptance
+  (`table-paste.test.ts`): `Cut across sheets warns and preserves bytes even with the last row filtered`,
+  `Undoing a formula paste leaves no destination edits`;
   (`moved-block-save.test.ts`):
   `links and chart ranges of a moved block follow it on the screen and come back with Undo`,
   `links and chart ranges of a moved block Undo brings back what the block covered, and leaves the chart that reads it alone`,
