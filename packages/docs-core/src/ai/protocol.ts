@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
 import type { PmNode } from '../editor/convert'
+import { effectiveBidi, firstStrongDir } from '../editor/direction'
 import {
   currentEquations,
   inheritFrom,
@@ -352,6 +353,19 @@ export function inheritBlockFormatting(
   })
 }
 
+/** A new table after a right-to-left paragraph begins at the right, as the ribbon's does. */
+function turnTables(editor: Editor, index: number, nodes: PmNode[]): PmNode[] {
+  const before = editor.state.doc.maybeChild(index - 1)
+  let rtl = !!before && effectiveBidi(before.attrs)
+  return nodes.map((node) => {
+    if (node.type === 'docTable')
+      return rtl ? { ...node, attrs: { ...node.attrs, bidiVisual: true } } : node
+    const dir = firstStrongDir(editor.schema.nodeFromJSON(node).textContent)
+    if (dir) rtl = dir === 'rtl'
+    return node
+  })
+}
+
 /**
  * Replace the top-level block range with the parsed nodes (marked aiChanged).
  * The new blocks inherit the replaced blocks' formatting (see
@@ -367,7 +381,8 @@ export function replaceBlockRange(
   if (parsed.length === 0) return false
   // a tracked rewrite keeps the old blocks (struck through) next to the new
   // ones, so the anchors stay with the old blocks until the user accepts
-  const styled = inheritBlockFormatting(editor, startIndex, endIndex, parsed, !track)
+  const turned = turnTables(editor, startIndex, parsed)
+  const styled = inheritBlockFormatting(editor, startIndex, endIndex, turned, !track)
   const nodes = withHeadingStyles(editor, track ? styled.map(withoutHeldMarks) : styled)
   const { from, to } = blockRangePositions(editor, startIndex, endIndex)
   const tr = editor.state.tr.replaceWith(from, to, blocksOf(editor, nodes, track))
@@ -406,7 +421,11 @@ export function insertBlocksAfter(
 ): boolean {
   if (nodes.length === 0) return false
   const { to } = blockRangePositions(editor, index, index)
-  const blocks = blocksOf(editor, withHeadingStyles(editor, nodes), track)
+  const blocks = blocksOf(
+    editor,
+    withHeadingStyles(editor, turnTables(editor, index + 1, nodes)),
+    track,
+  )
   return withTrackRecorder(editor, track, () => {
     editor.view.dispatch(editor.state.tr.insert(to, blocks))
     return true

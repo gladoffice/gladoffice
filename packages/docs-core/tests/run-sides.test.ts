@@ -222,6 +222,24 @@ describe('text put in as a whole', () => {
     expect(blocks(pasted).map((node) => node.attrs.bidi)).toEqual([true, true])
   })
 
+  it('a table after a right-to-left paragraph begins at the right', () => {
+    const table = '<table><tr><td>A</td><td>B</td></tr></table>'
+    const sides = (editor: Editor) =>
+      editor.state.doc.content.content
+        .filter((node) => node.type.name === 'docTable')
+        .map((node) => node.attrs.bidiVisual)
+    const editor = blank()
+    const html = `${table}<p>${ARABIC}</p>${table}<p>English</p>${table}`
+    insertBlocksAfter(editor, 0, parseHtmlFragment(html, { bullet: '1', ordered: '2' }))
+    expect(sides(editor)).toEqual([false, true, false])
+    const beside = editorOf({
+      type: 'doc',
+      content: [{ type: 'docParagraph', attrs: { bidi: true } }],
+    })
+    insertBlocksAfter(beside, 0, parseHtmlFragment(table, { bullet: '1', ordered: '2' }))
+    expect(sides(beside)).toEqual([true])
+  })
+
   it('a replaced word is marked, and a block that only moves is not', async () => {
     await loadMoreOps()
     const editor = editorOf(`<p>${'שלום'} ABC</p><p>one two</p>`)
