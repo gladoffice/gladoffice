@@ -26,6 +26,8 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   Offsets from the page or the margin stay as they are.
 - A paragraph with words of its own beside a floating box is vertical text. Its box keeps its own
   direction and place across the page, whole on the page where the paragraph begins.
+- A table stands sideways like the text, its columns as wide as its words ask, as a cell's width in
+  the file would be the thickness of its row.
 - A section with another text direction than the one before it starts on a new page, whatever its
   start type.
 
@@ -45,5 +47,5 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 
 E2E (`e2e/web/docs-print-text.spec.ts`): `Docs prints every word once in a document with vertical
 text`: paragraphs that run over page ends, landscape pages, a paragraph longer than two pages,
-lines from the left, a picture and a text box over the text, paragraphs with space above them
+lines from the left, a picture and a text box over the text, a table, paragraphs with space above them
 after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box.

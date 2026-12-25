@@ -355,6 +355,9 @@ const VERTICAL: Record<string, Vertical> = {
       spaced('After', 8),
     pictures: 1,
   },
+  'a table between paragraphs': {
+    body: upright('Before', 3) + table('Cell', 30, 6000, '') + upright('After', 4),
+  },
   // long enough for sheets that hold only the text near them (shouldPruneClones)
   'many paragraphs with space above them': {
     body: lines('First', 40) + `<w:p><w:pPr>${sectPr(false)}</w:pPr></w:p>` + spaced('Many', 60),

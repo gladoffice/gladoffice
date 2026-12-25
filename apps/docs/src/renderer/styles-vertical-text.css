@@ -23,6 +23,15 @@
 .pv-content .doc-vert-block {
   --vert-trim: 0px !important;
 }
+/* the shift of the glyphs in a line's height would run along the line, off the page */
+.doc-page:not(.measuring-columns) .doc-vert-block,
+.doc-page:not(.measuring-columns) table.doc-vert-block :is(td, th) > * {
+  --doc-lead-shift: 0px !important;
+}
+/* a cell's width would be the thickness of its row */
+.doc-page:not(.measuring-columns) .doc-vert-block :is(td, th) {
+  width: auto !important;
+}
 /* a box beside a paragraph's own words keeps its direction and its place across the page */
 .doc-page:not(.measuring-columns) .doc-vert-block > .doc-textbox {
   writing-mode: horizontal-tb;
