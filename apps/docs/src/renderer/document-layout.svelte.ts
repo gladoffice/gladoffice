@@ -778,6 +778,7 @@ export function createDocumentLayout(
       editor,
       st.viewMode,
       st.readMode,
+      st.previewsClosed,
       blockMetaOf,
       pageFootnotesOf,
       endnoteItems,
