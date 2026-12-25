@@ -224,14 +224,15 @@ answer "not available headless … use the GladOffice app".
   `setFilterCriteria`) takes the local engine's result, the batch's edits applied
   (`withFormulaValues`); the file's stored results are not read. The op is refused, the cells
   named, where the engine gives an error, where the formula holds what the engine cannot
-  compute, as `sheet check` finds it (`dropBeyondEngine`: `=IFERROR(AGGREGATE(…),0)` is 0 there),
+  compute, as `sheet check` finds it (`countedResults`: `=IFERROR(AGGREGATE(…),0)` is 0 there, and `=C2*2` over it 0 too),
   or where the batch has moved rows, columns or sheets; it never reads an empty value. A filter
   takes an error as a value like any other. `sortRange` keys, pivots, charts and
   `convertToValues` leave out the same formulas (`computedValues`). Acceptance (`packages/cli/tests/xlsx-op-values.test.ts`):
   `removeDuplicates compares and moves the results of formulas`, `a formula's value counts the
 batch's earlier edits`, `a filtered copy, a subtotal and a filter read the results of
 formulas`, `an op that cannot have a value of a formula is refused and writes nothing`, `an op that
-decides by a formula the engine cannot compute is refused and names the cells`, `a filter
+decides by a formula the engine cannot compute is refused and names the cells`, `an op that decides
+by a formula that reads one the engine cannot compute is refused and names the cells`, `a filter
 takes the error of a formula as a value like any other`.
 - **mergeCells** headless does what the grid's merge does: the merged cell takes the first value
   of the range and the other cells are cleared, as values left under a merge are out of sight

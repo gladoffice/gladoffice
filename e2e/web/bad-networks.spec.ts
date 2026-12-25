@@ -15,14 +15,7 @@
 // host can be reached.
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import {
-  expect,
-  test,
-  type BrowserContext,
-  type Download,
-  type FrameLocator,
-  type Page,
-} from '@playwright/test'
+import { expect, test, type BrowserContext, type Download, type Page } from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { TEMPLATE_FOLDER, templateShardFile } from '@gladoffice/templates/shards'
@@ -34,7 +27,6 @@ import {
   editor,
   emulateConnection,
   fallbackFileApis,
-  lanePort,
   openFile,
   recoveryBytes,
   repoRoot,
@@ -47,12 +39,20 @@ import {
 } from './helpers'
 import { TestNetwork, type SiteRoot } from './net-host'
 import { GLAD_MIME, gladBytes } from './glad-file'
+import {
+  built,
+  controlledShell,
+  editA1,
+  listed,
+  lostOnceFetched,
+  main,
+  save,
+  textOf,
+} from './offline-saves'
 import { cell, openSheet } from './sheets-helpers'
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
-const port = Number(process.env.GLADOFFICE_TEST_NET_PORT ?? lanePort(40))
-const main = `http://127.0.0.1:${port}`
 const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
 const pictureSites = process.env.GLADOFFICE_TEST_IMAGES_URL?.split(',').map((url) => url.trim())
 const fontSite = process.env.GLADOFFICE_TEST_FONTS_URL
@@ -70,12 +70,6 @@ const templateBase = templateSite ?? `${main}/templates/`
 const pictureBase = pictureSites?.[0] ?? `${templateBase}img/`
 const fontBase = fontSite ?? `${main}/fonts/`
 
-let built = false
-try {
-  built = !!readFileSync(join(dist, 'editor-preload.json'))
-} catch {
-  /* no build */
-}
 test.skip(!built, 'needs a production build')
 test.use({ baseURL: main, viewport: { width: 1440, height: 900 } })
 test.setTimeout(240_000)
@@ -88,19 +82,6 @@ test.beforeEach(async ({ page }) => {
   net.sent.clear()
   await fallbackFileApis(page)
 })
-
-async function controlledShell(page: Page) {
-  await page.goto('/')
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready
-    if (!navigator.serviceWorker.controller)
-      await new Promise<void>((done) =>
-        navigator.serviceWorker.addEventListener('controllerchange', () => done(), {
-          once: true,
-        }),
-      )
-  })
-}
 
 const failurePanel = (page: Page) => page.locator('.editor-panel:not([hidden]) .editor-error')
 /** the shell's warning that the offline cache is full or unavailable */
@@ -215,51 +196,14 @@ async function cutLora(page: Page) {
   return frame
 }
 
-/** what an opened editor of `kind` fetches while idle, its save's code first */
-const listed = (list: 'editors' | 'likely' | 'save', kind: string): string[] =>
-  built
-    ? (JSON.parse(readFileSync(join(dist, 'editor-preload.json'), 'utf8'))[list][kind] ?? [])
-    : []
 const likelyFiles = (kind: string) => listed('likely', kind)
 
 const activeTab = (page: Page) => page.locator('.tab[aria-selected="true"]')
-
-async function save(page: Page) {
-  const next = page.waitForEvent('download', { timeout: 120_000 })
-  await page.keyboard.press('ControlOrMeta+s')
-  return next
-}
 
 // docs/spec/shell.md, No editor before the first open: a save's code is there before it is needed
 test.describe('the connection lost after a document has opened', () => {
   const workbook = resolve(repoRoot, 'apps/sheets/fixtures/generated/compatibility-basic.xlsx')
 
-  async function editA1(page: Page, frame: FrameLocator, value: string) {
-    await frame.locator('#univer-container [contenteditable="true"]').first().focus()
-    await page.keyboard.type(value)
-    await page.keyboard.press('Enter')
-    await expect.poll(() => cell(frame, 'A1')).toBe(value)
-  }
-  /** the text of every XML part of an Office file */
-  async function textOf(bytes: Uint8Array): Promise<string> {
-    const { strFromU8, unzipSync } = await import('fflate')
-    const parts = Object.entries(unzipSync(bytes)).filter(([name]) => name.endsWith('.xml'))
-    return parts.map(([, part]) => strFromU8(part)).join()
-  }
-  /** The line drops once the browser has what a save of `kind` runs. */
-  async function lostOnceFetched(page: Page, kind: string) {
-    const files = listed('save', kind)
-    expect(files.length).toBeGreaterThan(0)
-    const missing = () =>
-      page.evaluate(async (files) => {
-        const kept = await Promise.all(
-          files.map((file) => caches.match(new URL(file, document.baseURI))),
-        )
-        return files.filter((_, at) => !kept[at])
-      }, files)
-    await expect.poll(missing, { timeout: 120_000 }).toEqual([])
-    net.goDown()
-  }
   /** The edit `text` gets a recovery copy and is saved, with the connection still gone. */
   async function keptAndSaved(page: Page, name: string, text: string) {
     const copy = async () => {
@@ -268,19 +212,9 @@ test.describe('the connection lost after a document has opened', () => {
     }
     await expect.poll(copy, { timeout: 60_000 }).toContain(text)
     const file = await (await save(page)).path()
-    expect(await textOf(new Uint8Array(readFileSync(file)))).toContain(text)
+    expect(textOf(readFileSync(file))).toContain(text)
     await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
   }
-
-  test('an .xlsx edited for the first time offline has a recovery copy and saves', async ({
-    page,
-  }) => {
-    await controlledShell(page)
-    const frame = await openSheet(page, workbook)
-    await lostOnceFetched(page, 'sheets')
-    await editA1(page, frame, 'Typed offline')
-    await keptAndSaved(page, 'compatibility-basic.xlsx', 'Typed offline')
-  })
 
   test('a .docx edited on a metered line has a recovery copy and saves once the line is gone', async ({
     page,
@@ -294,7 +228,7 @@ test.describe('the connection lost after a document has opened', () => {
     await text.click()
     await page.keyboard.type('Typed online ')
     await expect(text).toContainText('Typed online')
-    await lostOnceFetched(page, 'docs')
+    await lostOnceFetched(page, net, 'docs')
     await page.keyboard.type('Typed offline ')
     await expect(text).toContainText('Typed offline')
     await keptAndSaved(page, 'letter.docx', 'Typed offline')
@@ -310,9 +244,11 @@ test.describe('the connection lost after a document has opened', () => {
       await controlledShell(page)
       const files = listed('save', kind)
       const code = (url: URL) => files.includes(below(`${main}/`, url) ?? '')
-      net.hold = [code]
       await page.goto(`/#/new/${type}`)
+      // some of these files an opening runs too, as a workbook's CSV reader: held before it, a
+      // new document never opened
       await editor(page, kind)
+      net.hold = [code]
       const kept = async () => (await savedSession(page)).tabs.map((tab) => tab.kind)
       // a new document whose copy needs none of these files has it at once
       const askedOrKept = async () => net.sendingNow(code, 0) || (await kept()).includes(kind)
@@ -350,7 +286,7 @@ test.describe('the connection lost after a document has opened', () => {
     await expect(activeTab(page)).toHaveClass(/is-dirty/)
     net.up()
     const file = await (await save(page)).path()
-    expect(await textOf(new Uint8Array(readFileSync(file)))).toContain('Typed offline')
+    expect(textOf(readFileSync(file))).toContain('Typed offline')
     // the workbook stays open in its engine
     await expect.poll(() => cell(frame, 'A1')).toBe('Typed offline')
   })

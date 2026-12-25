@@ -3,7 +3,8 @@
 // feature switch is off is in no list, even when the registry names on-use parts for it.
 import type { OutputBundle, OutputChunk } from 'rollup'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { KindBuild } from '../src/shell-registry'
+import { kindRegistry, type KindBuild, type KindEntry } from '../src/shell-registry'
+import { saveCode, savedFormats } from '../src/save-code'
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -117,14 +118,17 @@ it('the build fails on a preload rule or alternative that matches no module', as
 it("the build fails on a part of a kind's save that its offline copy leaves out", async () => {
   vi.resetModules()
   const { saveParts } = await import('../config/editor-preload')
-  const builds = {
-    docs: { saveCode: [{ module: /\/save(?:-job)?\.ts$/, why: 'save', notSaves: /\/print\.ts$/ }] },
-    code: {},
+  const saves = {
+    docs: {
+      formats: ['docx'],
+      starts: ['src/save.ts', 'src/save-job.ts'],
+      leaves: { 'src/print.ts': 'printing' } as Record<string, string>,
+    },
   }
   const imports = {
-    'src/save.ts': ['src/info.ts', 'src/print.ts', 'src/inlined.ts'],
-    'src/save-job.ts': ['src/repair.ts'],
-    'src/ribbon.ts': ['src/dialog.ts'],
+    'src/save.ts': { lazy: ['src/info.ts', 'src/print.ts', 'src/inlined.ts'], still: [] },
+    'src/save-job.ts': { lazy: ['src/repair.ts'], still: [] },
+    'src/ribbon.ts': { lazy: ['src/dialog.ts'], still: [] },
   }
   const modules = {
     'save.js': ['src/save.ts', 'src/save-job.ts'],
@@ -137,27 +141,153 @@ it("the build fails on a part of a kind's save that its offline copy leaves out"
     'worker:other-info.js': ['src/info.ts'],
   }
   const workerImports = { 'worker:job.js': ['job-repair.js'] }
-  const found = (docs: string[]) =>
-    saveParts(imports, modules, workerImports, { docs, code: [] }, ['docs', 'code'], builds)
+  let formats = ['docx']
+  const found = (docs: string[]) => {
+    const kept = { docs, model: [] }
+    const kinds = ['docs', 'model']
+    return saveParts(imports, modules, workerImports, kept, {}, kinds, saves, () => formats)
+  }
   const missing = (docs: string[]) => found(docs).missing
   // neither a worker's copy for the page nor the page's for a worker
   expect(missing(['save.js', 'job.js', 'other-info.js', 'repair.js'])).toEqual([
-    'docs: src/save.ts (save) loads src/info.ts (info.js)',
-    'docs: src/save-job.ts (save) loads src/repair.ts (worker:job-repair.js)',
+    'docs: src/save.ts loads src/info.ts (info.js)',
+    'docs: src/save-job.ts loads src/repair.ts (worker:job-repair.js)',
   ])
   expect(missing(['save.js', 'job.js', 'info.js', 'job-repair.js'])).toEqual([])
-  expect(missing([])).toEqual(['docs: src/save.ts (save)', 'docs: src/save-job.ts (save)'])
+  expect(missing([])).toEqual([
+    'docs: src/save.ts is not kept',
+    'docs: src/save-job.ts is not kept',
+  ])
   // the files the save is in and loads, the worker's own copy of what the worker runs
   expect(found(['save.js', 'job.js', 'info.js', 'job-repair.js', 'print.js']).files).toEqual({
     docs: new Set(['save.js', 'info.js', 'worker:job.js', 'worker:job-repair.js']),
-    code: new Set(),
+    model: new Set(),
   })
+  // a start that was renamed or removed, and an exception for a part that is no more
+  saves.docs.starts.push('src/recovery.ts')
+  saves.docs.leaves['src/preview.ts'] = 'the preview'
+  expect(missing(['save.js', 'job.js', 'info.js', 'job-repair.js'])).toEqual([
+    'docs: src/recovery.ts is no module of the build',
+    'docs: src/preview.ts is no module of the build',
+  ])
+  // a format the kind now writes that no entry names, and an entry for one it writes no more
+  formats = ['epub']
+  expect(missing(['save.js', 'job.js', 'info.js', 'job-repair.js']).slice(0, 2)).toEqual([
+    'docs: epub has no start (apps/web/src/save-code.ts)',
+    'docs: docx is not written (apps/web/src/save-code.ts)',
+  ])
+})
+
+// docs/spec/shell.md, Idle preload of the main editors
+it("every format a kind saves in, from the app's own lists, has a start or a reason", () => {
+  expect(Object.keys(saveCode).sort()).toEqual(
+    Object.keys(kindRegistry)
+      .filter((kind) => !(kindRegistry as Record<string, KindEntry>)[kind]!.viewer)
+      .sort(),
+  )
+  // both halves of the list: what a kind writes back, and what Save As adds
+  expect(savedFormats('docs')).toEqual(expect.arrayContaining(['docx', 'md', 'htm', 'odt', 'txt']))
+  expect(savedFormats('image')).toEqual(expect.arrayContaining(['bmp', 'tga', 'recovery']))
+  expect(savedFormats('docs')).not.toContain('pages')
+  for (const [kind, { formats, online, never }] of Object.entries(saveCode)) {
+    const named = [...formats, ...Object.keys({ ...online, ...never })]
+    expect(named.sort(), kind).toEqual(savedFormats(kind).sort())
+  }
+})
+
+it.each(Object.entries(saveCode))(
+  'a new part, a new part of a part and a new package in the save of %s fail the build',
+  async (kind, { starts, leaves, idle }) => {
+    const { saveParts } = await import('../config/editor-preload')
+    const folder = starts[0]!.replace(/[^/]+$/, '')
+    const [part, deeper, ours] = [`${folder}new-part.ts`, `${folder}deeper.ts`, `${folder}ours.ts`]
+    const own = [...starts, ...Object.keys({ ...leaves, ...idle }), ours]
+    const modules = Object.fromEntries([
+      ...own.map((id) => [`${id}.js`, [id]]),
+      ...[part, deeper, 'node_modules/new/index.js'].map((id) => [`new/${id}.js`, [id]]),
+    ])
+    const kept = { [kind]: own.map((id) => `${id}.js`) }
+    const found = (imports: Record<string, { lazy: string[]; still: string[] }>) =>
+      saveParts(imports, modules, {}, kept, {}, [kind]).missing
+    const lazy = (...parts: string[]) => ({ lazy: parts, still: [] })
+    for (const start of starts) {
+      expect(found({ [start]: lazy(ours, ...Object.keys(leaves ?? {})) })).toEqual([])
+      expect(found({ [start]: lazy(part) }).join()).toContain(`${start} loads ${part}`)
+      expect(found({ [start]: lazy(ours), [ours]: lazy(deeper) }).join()).toContain(
+        `${ours} loads ${deeper}`,
+      )
+      expect(found({ [start]: lazy('node_modules/new/index.js') }).join()).toContain(
+        `${start} loads node_modules/new/index.js`,
+      )
+    }
+  },
+)
+
+it('the build also fails on a part that only a part of the save loads', async () => {
+  vi.resetModules()
+  const { saveParts } = await import('../config/editor-preload')
+  const saves = {
+    pdf: {
+      formats: ['pdf'],
+      starts: ['src/save.ts', 'src/save.worker.ts'],
+      leaves: { 'src/picker.ts': 'the picker' },
+      idle: {} as Record<string, string>,
+    },
+  }
+  const imports = {
+    // of the opening: it loads parts for other things
+    'src/toolbar.ts': { lazy: ['src/dialog.ts'], still: [] },
+    'src/save.ts': { lazy: ['src/text.ts'], still: ['src/toolbar.ts', 'src/zip.ts'] },
+    'src/zip.ts': { lazy: ['src/deflate.ts'], still: [] },
+    'src/text.ts': { lazy: [], still: ['src/fonts.ts', 'src/toolbar.ts'] },
+    'src/fonts.ts': { lazy: ['src/shaping.ts', 'src/picker.ts'], still: ['src/barrel.ts'] },
+    // a worker has only its work
+    'src/save.worker.ts': { lazy: [], still: ['src/engine.ts'] },
+    'src/engine.ts': { lazy: ['src/tables.ts'], still: [] },
+    'src/tables.ts': { lazy: ['src/hash.ts'], still: [] },
+    // not in the build: nothing uses it
+    'src/barrel.ts': { lazy: ['src/dialog.ts'], still: ['src/fonts.ts'] },
+  }
+  const modules = {
+    'editor.js': ['src/toolbar.ts'],
+    'saving.js': ['src/save.ts', 'src/zip.ts'],
+    'deflate.js': ['src/deflate.ts'],
+    'text.js': ['src/text.ts', 'src/fonts.ts'],
+    'shaping.js': ['src/shaping.ts'],
+    'picker.js': ['src/picker.ts'],
+    'dialog.js': ['src/dialog.ts'],
+    'worker:save.js': ['src/save.worker.ts', 'src/engine.ts'],
+    'worker:tables.js': ['src/tables.ts'],
+    'worker:hash.js': ['src/hash.ts'],
+  }
+  const workerImports = { 'worker:save.js': ['tables.js'], 'worker:tables.js': ['hash.js'] }
+  const found = (pdf: string[]) => {
+    const opening = { pdf: ['editor.js'] }
+    const formats = () => ['pdf']
+    return saveParts(imports, modules, workerImports, { pdf }, opening, ['pdf'], saves, formats)
+  }
+  const kept = ['editor.js', 'saving.js', 'text.js', 'save.js', 'tables.js']
+  expect(found(kept).missing).toEqual([
+    'pdf: src/zip.ts loads src/deflate.ts (deflate.js)',
+    'pdf: src/fonts.ts loads src/shaping.ts (shaping.js)',
+    'pdf: src/tables.ts loads src/hash.ts (worker:hash.js)',
+  ])
+  const whole = found([...kept, 'deflate.js', 'shaping.js', 'hash.js'])
+  expect(whole.missing).toEqual([])
+  expect([...whole.files.pdf!]).toEqual(expect.arrayContaining(['shaping.js', 'worker:hash.js']))
+  // a part only some formats need is asked for too, but a metered line's first edit leaves it
+  saves.pdf.idle['src/shaping.ts'] = 'a format'
+  expect(found(kept).missing).toContain('pdf: src/fonts.ts loads src/shaping.ts (shaping.js)')
+  const some = found([...kept, 'deflate.js', 'shaping.js', 'hash.js'])
+  expect(some.missing).toEqual([])
+  expect([...whole.files.pdf!].filter((file) => !some.files.pdf!.has(file))).toEqual(['shaping.js'])
 })
 
 it('what a save runs is fetched while idle, before the other likely parts', async () => {
   vi.resetModules()
   const { editorSources } = await import('../config/build-env')
-  const { workerImportGraph, workerModuleGraph } = await import('../config/capture-worker-graph')
+  const { workerImportGraph, workerModuleGraph, workerStaticImports } =
+    await import('../config/capture-worker-graph')
   const { editorPreload } = await import('../config/editor-preload')
   const { bundle, chunks } = bundleFor(editorSources)
   const lazy = (fileName: string, module: string, code = '') => {
@@ -202,6 +332,13 @@ it('what a save runs is fetched while idle, before the other likely parts', asyn
   expect(lists.likely!.docs).not.toContain('assets/docs.js')
   expect(lists.onUse!.docs).toContain('assets/chart-C.js')
   for (const file of save) expect(lists.onUse!.docs, file).not.toContain(file)
+  // a file one of them imports and no rule keeps fails the build
+  workerStaticImports['worker:assets/repair-R.js'] = ['assets/zip-Z.js']
+  asset('assets/zip-Z.js')
+  expect(() => editorPreload(bundle, chunks, [], fail, () => ({ docs: new Set(saved) }))).toThrow(
+    'A save of docs runs files its offline copy leaves out: assets/zip-Z.js',
+  )
+  delete workerStaticImports['worker:assets/repair-R.js']
 })
 
 it.each(['slides', 'design', 'sheets'])(
