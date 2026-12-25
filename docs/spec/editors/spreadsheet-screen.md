@@ -122,7 +122,7 @@ statistics, whichever they are`.
   the save writes it once and Undo takes the change and then the PivotTable back. Until 2026-12-24
   they needed the workbook saved and opened again.
 - The same limits hold: its cells are not edited, and on its sheet and the sheet of its source no
-  row, column or cell is inserted or deleted. The refusal says why and what helps: another sheet or
+  row, column or cell is inserted or deleted, and no row dragged. The refusal says why and what helps: another sheet or
   a copy of the data. Until then a row inserted above it was accepted, and the save wrote the
   PivotTable at its old cells. Subtotal, which inserts rows, is refused before it writes: beside a
   PivotTable of the file, or in its source, it wrote its totals over the data.

@@ -859,7 +859,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         return
       }
       if (
-        RANGE_SHIFT_COMMAND_PATTERN.test(event.id) &&
+        (event.id === MOVE_ROWS_COMMAND || RANGE_SHIFT_COMMAND_PATTERN.test(event.id)) &&
         pivotSourceSheetName(state, subUnitId ?? '') !== null
       ) {
         event.cancel = true

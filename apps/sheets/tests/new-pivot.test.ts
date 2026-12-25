@@ -3,6 +3,8 @@
 // Refresh on one made since the file was opened, before and after a save.
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { ICommandService } from '@univerjs/core'
+import { SortRangeCommand } from '@univerjs/sheets-sort'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { readSheetFeatures } from '../src/renderer/ai/workbook-readers'
 import { handleCreateSubtotal } from '../src/renderer/data-tools-actions'
@@ -135,12 +137,15 @@ it('Subtotal beside a PivotTable or in its source is refused before it writes', 
   f.messages.length = 0
   const range = { startRow: 1, endRow: 1, startColumn: 0, endColumn: 2 }
   await f.command('sheet.command.insert-range-move-down', { range })
-  expect(f.messages).toEqual([t('appPivotSourceNoStructural')])
+  const row = (at: number) => ({ startRow: at, endRow: at, startColumn: 0, endColumn: 25 })
+  await f.command('sheet.command.move-rows', { range: row(1), fromRange: row(1), toRange: row(4) })
+  expect(f.messages).toEqual(Array(2).fill(t('appPivotSourceNoStructural')))
   expect(cells('A2:C2')).toEqual([['East', 'Ann', 1]])
 })
 
 it('Delete, Clear All and Sort leave the cells of a PivotTable, and a whole one can be cleared', async () => {
   const before = cells('F1:G4')
+  f.runtime.univer.__getInjector().get(ICommandService).registerCommand(SortRangeCommand)
   const over = async (id: string, ...addresses: string[]) => {
     f.messages.length = 0
     const ranges = addresses.map((address) => f.worksheet.getRange(address).getRange())
