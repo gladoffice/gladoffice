@@ -56,7 +56,7 @@ import { installTsvClipboardFix } from '../clipboard-tsv'
 import { installPastePrivacy } from '../paste-privacy'
 import { installRemoteImageGuard } from '../remote-image'
 import { installFilteredCopyHook } from '../filtered-copy'
-import { installFormulaSafeFormatPaste } from '../style-replay-undo'
+import { installFormulaSafeFormatPaste, installStyleReplay } from '../style-replay-undo'
 import { keepFileCriteria } from '../filter-panel'
 import { installFilterRangeOutlineSuppression } from '../filter-range-outline'
 import { installFormulaBarAutosize } from '../formula-bar-autosize'
@@ -384,6 +384,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // see filtered-copy.ts for why the built-in hook is not enough.
   const filteredCopyDisposable = installFilteredCopyHook(runtime)
   const formatPasteDisposable = installFormulaSafeFormatPaste(runtime)
+  installStyleReplay(runtime)
   // Excel-compatible TSV plain text (TRUE/FALSE, quoted newlines).
   const tsvClipboardDisposable = installTsvClipboardFix(runtime)
   // Pasted HTML: remote pictures become links, style imports go (paste-privacy.ts).

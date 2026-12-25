@@ -124,6 +124,18 @@ export function preserveStyleReplay(runtime: UniverRuntime, mutations: IMutation
   }
 }
 
+/** The same for each new step: Clear Formats and the grid's own style commands are in no batch. */
+export function installStyleReplay(runtime: UniverRuntime): void {
+  const history = runtime.univer.__getInjector().get(IUndoRedoService)
+  history.undoRedoStatus$.subscribe(() => {
+    const step = history.pitchTopUndoElement()
+    if (!step || wrapped.has(step)) return
+    wrapped.add(step)
+    preserveStyleReplay(runtime, step.undoMutations)
+    preserveStyleReplay(runtime, step.redoMutations)
+  })
+}
+
 const replay = (params: ReplayParams): IMutationInfo => ({ id: STYLE_REPLAY_MUTATION, params })
 
 /**

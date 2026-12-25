@@ -1050,6 +1050,8 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     changes neither the cell's value nor its type: a bold text `007` stays text. A write of a plain
     value removes the rich text the cell had. Both hold in one place, Univer's `set-range-values`
     mutation, which every write, undo and redo ends in (`cell-write-rule.ts`); a caller adds nothing.
+    Undo and Redo of a style, Clear Formats too, leave the formulas under it calculating
+    (`style-replay-undo.ts`; `taken-format.test.ts`, `a formula goes on calculating after Redo of …`).
     - **Line breaks.** A value with line breaks in a cell that does not wrap is kept as the plain
       value: the grid and print draw it on one line, as Excel does, and on its own lines once the
       cell wraps. The cell editor shows its lines, and an edit keeps the other lines

@@ -5,7 +5,7 @@
 import { ICommandService, LifecycleService, LifecycleStages } from '@univerjs/core'
 import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
 import '@univerjs/sheets-numfmt/facade'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { calculationEnded } from '../src/renderer/calc-options'
 import { toSaveEdits } from '../src/renderer/edit-journal'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
@@ -142,6 +142,28 @@ it('Clear Formats lasts through a calculation, and Undo of it brings the format 
   await f.run('clear-all')
   await f.type('B1', '=A2')
   expect([f.shown('B1'), f.saved('B1')?.style?.numberFormat]).toEqual(['$13.50', MONEY])
+})
+
+it.each([
+  ['Clear Formats', 'sheet.command.clear-selection-format', {}, '3'],
+  [
+    'a style of the grid itself',
+    'sheet.command.set-style',
+    { style: { type: 'bl', value: 1 } },
+    '$3.00',
+  ],
+])('a formula goes on calculating after Redo of %s', async (_name, id, params, shown) => {
+  const f = await open()
+  await f.type('B1', '=A1')
+  f.select('B1')
+  await f.runtime.univerAPI.executeCommand(id, params)
+  await f.calculated(f.undo)
+  await f.redo()
+  await settle()
+  f.sheet().getRange('A1').setValue(3)
+  // Redo may calculate too, before this value
+  await vi.waitFor(() => expect(f.shown('B1')).toBe(shown), { timeout: 3000 })
+  expect(f.saved('B1')?.formula).toBe('=A1')
 })
 
 it("a file's own formula nobody edited stays as it is", async () => {

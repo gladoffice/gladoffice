@@ -23,6 +23,7 @@ import {
 import { ConditionalFormattingRuleModel } from '@univerjs/preset-sheets-conditional-formatting'
 import { installFormatRules } from '../src/renderer/format-rules'
 import { installLineMoves } from '../src/renderer/line-moves'
+import { installStyleReplay } from '../src/renderer/style-replay-undo'
 import { installTakenFormats } from '../src/renderer/taken-format'
 import type { SheetsChrome } from '../src/chrome/store.svelte'
 import type { SheetsAgentOptions } from '../src/renderer/ai/shared-agent'
@@ -119,6 +120,7 @@ export function ribbonOpsFixture(
   }
   if (f.runtime.univer.__getInjector().has(ConditionalFormattingRuleModel))
     installFormatRules(f.runtime)
+  installStyleReplay(f.runtime)
   const listeners = [
     installLineMoves(f.runtime),
     followCalculation(f.runtime, () => visuals),
