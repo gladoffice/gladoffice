@@ -71,9 +71,6 @@ export async function createGridSplit(
     }
     // a link opens the cell that shows its place, one to a whole page the first
     const [from, to] = [source, output];
-    const copies = Array.from({ length: source.pageCount * count }, (_, k) =>
-      Math.floor(k / count),
-    );
     mendLinks(to, from, copies, 1, ({ pageIndex, x, y }) => {
       const { width, height } = from.pageInfo(pageIndex);
       const place =
