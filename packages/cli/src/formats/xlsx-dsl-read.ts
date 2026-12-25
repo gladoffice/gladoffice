@@ -81,7 +81,7 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
       autoFilter: filtered
         ? { range: parseRange(filtered), hasCriteria: /<filterColumn\b/.test(filter!) }
         : null,
-      filteredTables: own.flatMap((t) => (t.filtered ? [{ name: t.name, range: t.area }] : [])),
+      tables: own.map((table) => ({ ...table, range: table.area })),
       hiddenRows: [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*\bhidden="(?:1|true)"/g)].map(
         (m) => Number(m[1]) - 1,
       ),

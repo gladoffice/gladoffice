@@ -22,7 +22,7 @@ import {
 } from '../univer-state'
 import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
-import { filterAreaFor, tableOverlapping } from '../plan-operations/gates'
+import { filterAreaFor, holdTableFilter, tableOverlapping } from '../plan-operations/gates'
 import { changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
@@ -169,6 +169,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
   /** between the mark that cells will be inserted or deleted and the one that they were */
   let movingCells = false
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
+    if (event.id === SET_RANGE_VALUES_MUTATION) holdTableFilter(runtime, lazyWorkbookRef, event)
     if (journalSuppression.active) return
     // The formula engine re-applies cached results with these execution
     // options; they are derived state, never user edits.
@@ -483,7 +484,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
           ?.getSheetBySheetId(structuralSheetId)
           ?.getSheetName() ??
         state.file.sheets.find((sheet) => sheet.id === structuralSheetId)?.name
-      const step = topStep()
       const refills = recordStructuralOp(
         state.editJournal,
         structuralSheetId,
@@ -492,7 +492,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
         isUndo(params),
         sheetNamesOf(runtime),
       )
-      restoring = refills ? { step, filled: false } : undefined
+      restoring = refills ? { step: topStep(), filled: false } : undefined
+      holdTableFilter(runtime, lazyWorkbookRef, event)
       // File visuals shift on-screen too (the save shifts the file's own
       // anchors and c:f refs independently); keeping the in-memory copy in
       // the new space keeps the preview and the live data sync honest.
@@ -852,12 +853,11 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         return
       }
       if (FILTER_AREA_COMMAND_PATTERN.test(event.id) && subUnitId !== undefined) {
-        const params = event.params as { range?: IRange } | undefined
-        const range = params?.range
+        const to = (event.params ?? {}) as { range?: IRange }
         // the save has no place for a sheet's filter that reaches beyond a table
-        const reaches = !!range && tableOverlapping(state, subUnitId, range, true) !== null
+        const reaches = !!to.range && tableOverlapping(state, subUnitId, to.range, true) !== null
         const ofTable = state.filterOrigins.get(subUnitId)?.origin === 'table'
-        if (range && !reaches && !ofTable) params.range = filterAreaFor(state, subUnitId, range)
+        if (to.range) to.range = filterAreaFor(state, subUnitId, to.range) ?? to.range
         if (!reaches && !ofTable) return
         event.cancel = true
         showToast(t(ofTable ? 'appTableFilterNoEdit' : 'appAutoFilterCreateFailed'), 'info')

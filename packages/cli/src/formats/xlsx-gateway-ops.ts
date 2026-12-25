@@ -138,7 +138,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       conditionalFormats: 0,
       validated: false,
       autoFilter: null,
-      filteredTables: [],
+      tables: [],
       hiddenRows: [],
       rowOutline: new Map(),
       colOutline: new Map(),
@@ -159,12 +159,12 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       },
     )
   }
+  const gone = input.tableEdits?.flatMap((edit) => (edit.remove ? edit.name : [])) ?? []
+  const tablesOn = (at: string) => fileState(at).tables.filter((t) => !gone.includes(t.name))
   /** Refuses an op on the filter of a table that has criteria, which this writer would drop. */
   const keepTableCriteria = (index: number, op: string, sheet: string, range?: RangeBounds) => {
-    const table = fileState(sheet).filteredTables.find(
-      (held) =>
-        (!range || areasOverlap(held.range, range)) &&
-        !input.tableEdits?.some((edit) => edit.remove && edit.name === held.name),
+    const table = tablesOn(sheet).find(
+      (held) => held.filtered && (!range || areasOverlap(held.range, range)),
     )
     if (table)
       reject(
@@ -381,8 +381,17 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         break
       case 'setFilter': {
         const sheet = name(op.sheetId)
-        const range = parseRange(op.range)
+        let range = parseRange(op.range)
         keepTableCriteria(i, op.op, sheet, range)
+        // the save writes a filter inside a table over all its rows but the totals
+        const table = tablesOn(sheet).find(
+          ({ range: area }) =>
+            range.startRow >= area.startRow &&
+            range.endRow <= area.endRow &&
+            range.startColumn >= area.startColumn &&
+            range.endColumn <= area.endColumn,
+        )
+        if (table) range = { ...table.range, endRow: table.range.endRow - table.totalsRows }
         filters.set(sheet, { range, columns: new Map(), cleared: false })
         break
       }

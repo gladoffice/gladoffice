@@ -14,6 +14,8 @@ import {
   shiftCellArea,
   StructuralShiftError,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { Rectangle } from '@univerjs/core'
+import { SheetsFilterService } from '@univerjs/sheets-filter'
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
 import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
@@ -337,13 +339,28 @@ export function tableOverlapping(
 /// totals, as the save writes it. A new range, as the grid's selection may hold the given one.
 export function filterAreaFor(state: LazyWorkbookState, sheetId: string, range: RangeBounds) {
   const ops = state.editJournal.structuralOps.get(sheetId) ?? []
+  const first = { ...range, endRow: range.startRow }
   for (const table of state.file.sheets.find(({ id }) => id === sheetId)?.tables ?? []) {
     const area = shiftCellArea(table.range, ops)
-    if (area && range.startRow >= area.startRow && range.endRow <= area.endRow)
-      if (range.startColumn >= area.startColumn && range.endColumn <= area.endColumn)
-        return { ...area, endRow: area.endRow - (table.totalsRowCount ?? 0) }
+    if (area && Rectangle.contains(area, first))
+      return { ...area, endRow: area.endRow - (table.totalsRowCount ?? 0) }
   }
-  return range
+}
+
+/// Univer spreads a filter over what is written just below it, also as the file loads: the filter of
+/// a file's table is cut back to where the table's rows end now. Univer moves it with rows itself.
+export function holdTableFilter(
+  { univer, univerAPI }: UniverRuntime,
+  { current: state }: { current: LazyWorkbookState | null },
+  { params }: { params?: object },
+): void {
+  const { subUnitId: sheetId = '' } = (params ?? {}) as { subUnitId?: string }
+  const injector = univer.__getInjector()
+  const unitId = univerAPI.getActiveWorkbook()?.getId()
+  if (!state || !unitId || !injector.has(SheetsFilterService)) return
+  const model = injector.get(SheetsFilterService).getFilterModel(unitId, sheetId)
+  const endRow = model && filterAreaFor(state, sheetId, model.getRange())?.endRow
+  if (endRow && endRow < model.getRange().endRow) model.setRange({ ...model.getRange(), endRow })
 }
 
 /** Model-facing reasons for the Edit PivotTable refusals. */

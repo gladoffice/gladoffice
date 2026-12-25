@@ -252,6 +252,56 @@ it("a filter laid on a table whose buttons are off covers the table's rows witho
   await open(zipSync(files))
 })
 
+it('the totals row never joins the filter of its table: typed into, undone, below an inserted row, opened again', async () => {
+  const area = () => f.worksheet.getFilter()?.getRange().getA1Notation()
+  await open(withTable('', []))
+  await f.worksheet.getRange('A10').setValue('Total')
+  expect(area()).toBe('A1:C9')
+  await f.command('sheet.command.clear-selection-content', {
+    ranges: [{ startRow: 9, endRow: 9, startColumn: 0, endColumn: 2 }],
+  })
+  await f.command('univer.command.undo')
+  expect(area()).toBe('A1:C9')
+  await f.runOps([{ op: 'set_cell', sheetId: 'data', address: 'B10', value: 7 }])
+  expect(area()).toBe('A1:C9')
+  // a row inserted above the totals and filled is one of the table's, until its Undo
+  const insert = { op: 'insert_rows' as const, sheetId: 'data', row: 10, count: 1 }
+  await f.runOps([insert])
+  await f.worksheet.getRange('A10').setValue(20)
+  expect(area()).toBe('A1:C10')
+  await f.command('univer.command.undo')
+  await f.command('univer.command.undo')
+  expect(area()).toBe('A1:C9')
+  await f.runOps([insert])
+  await f.worksheet.getRange('A10').setValue(20)
+  await f.worksheet.getRange('A11').setValue('Sum')
+  await choose(0, '20')
+  const rows = [3, 4, 5, 6, 7, 8, 9]
+  expect(hiddenOnScreen()).toEqual(rows)
+  await f.command('sheet.command.re-calc-filter')
+  expect(hiddenOnScreen()).toEqual(rows)
+  const { bytes, hidden, table } = await saved()
+  expect(hidden).toEqual(rows)
+  expect(table).toContain('<autoFilter ref="A1:C10">')
+  f.dispose()
+  await open(bytes)
+  await f.command('sheet.command.clear-filter-criteria')
+  expect(hiddenOnScreen()).toEqual([])
+  expect((await saved()).hidden).toEqual([])
+})
+
+it('what is typed below a table stays out of its filter, as the table does not grow, and the save takes it', async () => {
+  const files = unzipSync(withTable('', []))
+  files[TABLE] = strToU8(strFromU8(files[TABLE]!).replace('A1:C10" totalsRowCount="1"', 'A1:C9"'))
+  await open(zipSync(files))
+  await f.worksheet.getRange('A10').setValue(100)
+  await choose(0, '20')
+  expect(hiddenOnScreen()).toEqual([3, 4, 5, 6, 7, 8, 9])
+  const { hidden, table } = await saved()
+  expect(hidden).toEqual([3, 4, 5, 6, 7, 8, 9])
+  expect(table).toContain('<autoFilter ref="A1:C9">')
+})
+
 it("the assistant sets a table's filter as its button does", async () => {
   await open(withTable())
   await f.runOps([

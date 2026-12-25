@@ -95,8 +95,8 @@ export interface SheetFileState {
   conditionalFormats: number
   validated: boolean
   autoFilter: { range: RangeBounds; hasCriteria: boolean } | null
-  /** its tables whose own filter has criteria */
-  filteredTables: { name: string; range: RangeBounds }[]
+  /** its tables; `filtered`: the table's own filter has criteria */
+  tables: { name: string; range: RangeBounds; totalsRows: number; filtered: boolean }[]
   /** 0-based rows the file hides */
   hiddenRows: number[]
   /** 0-based row / column → the file's outline level (levels 1-7 only) */
