@@ -151,7 +151,7 @@ formatted in the document's language (`w:docDefaults` `w:val`), else the Region'
 (`\@`) the field has. Where `w:eastAsia` is Chinese, Japanese or Korean and most letters of the
 document are East Asian, that is its language: Word's Chinese files name `en-US` for the rest.
 Update Fields leaves a picture with letters that are or may be codes of Word we do not know
-(`ggge`, `EEEE`); any other letter is text (the T of `yyyy-MM-ddTHH:mm`). The assistant's and the
+(`ggge`, `EEEE`, the German `TT.MM.JJJJ`); any other letter is text (the T of `yyyy-MM-ddTHH:mm`). The assistant's and the
 CLI's `updateFields` name the pictures left. It leaves CREATEDATE and SAVEDATE
 as the file has them; today is neither of the last two. Errors the controller
 throws (a save that raced an edit, an unready document) carry UI-language messages.

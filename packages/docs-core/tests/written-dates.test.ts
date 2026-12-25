@@ -163,7 +163,7 @@ it('a letter that is no code of a date picture is written as it is', () => {
   editor.destroy()
 })
 
-it.each(['EEEE年O月A日', 'ggge年M月d日'])(
+it.each(['EEEE年O月A日', 'ggge年M月d日', 'TT.MM.JJJJ', 'dd-MM-jjjj'])(
   'a date picture with letters we do not know keeps the stored result (%s)',
   (picture) => {
     const editor = paragraph()

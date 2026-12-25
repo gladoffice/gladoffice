@@ -76,8 +76,8 @@ export function formatFieldDate(date: Date, picture: string, lang?: string): str
 }
 
 /** letters that are codes of Word's we do not write (eras, Chinese digits: `ggge`, `EEEE`) or
- *  may be one; any other letter that is no code is text, as the T of `yyyy-MM-ddTHH:mm` */
-const UNKNOWN = /[abdeghmoprswy]/i
+ *  may be one, and the German and Dutch day and year (`TT.MM.JJJJ`, `jjjj`); any other letter that is no code is text, as the T of `yyyy-MM-ddTHH:mm` */
+const UNKNOWN = /[abdeghmoprswy]|tt|jj/i
 
 /** a DATE or TIME field's result, in its own picture (`\@`) where it has one; empty for a
  *  picture with a letter we do not know */
