@@ -199,19 +199,19 @@ test('on a 320 px phone in German the font notice is one row and Details shows t
   const row = strip.locator('.import-strip-row')
   const details = strip.getByRole('button', { name: 'Details' })
   const close = strip.locator('.import-strip-row > .icon-button')
-  // one row: the text, Details and Close share a line, the text cut with an ellipsis
+  // one row: the text, Details and Close side by side, the text cut to three lines
   const box = (await row.boundingBox())!
-  expect(box.height).toBeLessThan(56)
+  expect(box.height).toBeLessThan(76)
+  expect((await text.boundingBox())!.height).toBeGreaterThan(45)
   for (const control of [details, close]) {
     const b = (await control.boundingBox())!
     expect(b.y).toBeGreaterThanOrEqual(box.y - 1)
     expect(b.y + b.height).toBeLessThanOrEqual(box.y + box.height + 1)
   }
-  expect(await text.evaluate((p) => p.scrollWidth > p.clientWidth)).toBe(true)
-  await expect(text).toHaveCSS('text-overflow', 'ellipsis')
+  expect(await text.evaluate((p) => p.scrollHeight > p.clientHeight)).toBe(true)
   // Details shows the whole sentence, wrapped, above the list
   await details.click()
   await expect(strip.locator('[data-font-notice-details]')).toBeVisible()
+  expect(await text.evaluate((p) => p.scrollHeight <= p.clientHeight)).toBe(true)
   expect(await text.evaluate((p) => p.scrollWidth <= p.clientWidth)).toBe(true)
-  expect((await text.boundingBox())!.height).toBeGreaterThan(30)
 })

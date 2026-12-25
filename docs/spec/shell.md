@@ -1124,9 +1124,11 @@ tab` (`e2e/web/site-pages.spec.ts`).
 - **Layout.** Content keeps to a centred column (at most 1372 px wide). The create cards
   and the whole template strip (its title row, category chips and cards) span the
   whole panel, inside the same side gutter. On a 1366 × 657 window (a common laptop) the template strip's
-  heading shows without scrolling. On narrow phones, the template search shrinks beside
-  See all; at 340 px and below the tools can wrap so Home has no horizontal page scroll.
-  Acceptance: `the create cards and template rows
+  heading shows without scrolling. At 650 px and narrower the template, music and
+  recent-file searches each take a row of their own, as wide as the section (2026-12-25;
+  beside a long See all no typed word showed), and Home has no horizontal page scroll.
+  Acceptance: `Home searches take a row of their own on a phone`
+  (`e2e/web/home-music.spec.ts`), `the create cards and template rows
 span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
 - **Heading first** (2026-11-27, mobile LCP; docs/perf.md). When the app starts, the
@@ -2164,8 +2166,7 @@ and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/T
   its inline end (owner, 2026-10-31). The **search box** is the Home template search's
   (Template search, below): the same markup (a `role="search"` form, the field with its
   faint bottom border and an inset magnifier submit button), sizes and narrow-phone
-  handling (it shrinks beside See all, and can wrap at 340 px and below, with no horizontal
-  page scroll), its placeholder and
+  handling (a row of its own, Layout above), its placeholder and
   accessible name "Search music". Enter or the magnifier opens the music library over Home
   with the words, trimmed, as its search (`#/music-lib?q=<words>`; empty words open
   it unfiltered). **See all {n} pieces** has the template strip's decorative arrow
@@ -2175,8 +2176,8 @@ and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/T
   opens the library, a modified click is the browser's. Acceptance
   (`apps/web/tests/components/home-music.test.ts`): `the Home music search opens the
 library with its words and See all opens the library`; browser (`e2e/web/home-music.spec.ts`):
-  `Home music search submits from its inset button and Enter into the library`, `Home music
-search shrinks beside See all on a phone`.
+  `Home music search submits from its inset button and Enter into the library`, `Home
+searches take a row of their own on a phone`.
   Directly under its heading row is one horizontally scrolling strip, with
   the template strip's scroll arrows (shown on hover-capable pointers when there is more to
   see in that direction, mirrored in RTL) and touch scrolling; it never wraps.

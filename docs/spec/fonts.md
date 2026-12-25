@@ -850,8 +850,8 @@ focused button, when the same fonts are reported again`,
 - **Lazy.** Each editor loads the resolver after the document opened; the shell loads
   the strip only when a report needs it, and the Details list on its first click.
 - **Compact on phones** (owner decision, 2026-11-25). At 480 px wide or narrower the
-  strip is one row: the text, Details and Close side by side, the text cut to one line
-  with an ellipsis. Details shows the full sentence (wrapped) above the list. The strip is
+  strip is one row: the text, Details and Close side by side, the text cut to three lines
+  with an ellipsis (2026-12-25; one line showed only its first words). Details shows the full sentence (wrapped) above the list. The strip is
   the shell's, so Docs, Sheets and Slides get it alike; a 320 × 568 phone in German keeps
   room for the editor's panes.
 

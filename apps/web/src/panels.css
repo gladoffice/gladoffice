@@ -72,17 +72,19 @@
     flex-basis: calc(100% - 64px);
   }
 }
-/* the font notice on a phone: one row, the text cut to a line until Details opens
+/* the font notice on a phone: one row, the text cut to three lines until Details opens
    (docs/spec/fonts.md, Font substitution notice) */
 @media (max-width: 480px) {
   .font-notice .import-strip-row {
     flex-wrap: nowrap;
   }
   .font-notice .import-strip-row > p {
+    display: -webkit-box;
     flex-basis: auto;
     overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
   /* open, the sentence takes the row and the buttons wrap below it: beside them a wide
      face (or a long translation) left too narrow a column for its longest word */
@@ -90,8 +92,8 @@
     flex-wrap: wrap;
   }
   .font-notice.is-open .import-strip-row > p {
+    display: block;
     flex-basis: calc(100% - 64px);
-    white-space: normal;
   }
 }
 .editor-loading {
@@ -447,11 +449,6 @@ body:has(.editor-panel:not([hidden]) > .editor-frame[data-editor-modal])::after 
   margin-top: 28px;
   min-height: 312px;
 }
-@media (max-width: 480px) {
-  .templates-placeholder {
-    min-height: 348px;
-  }
-}
 /* Home's Music section until its strip loads: its heading row and one row of items. The
    section takes the same box from here, not from its chunk's styles, so it holds the place
    even in a frame before those apply (docs/spec/shell.md, Home › Music › Loading). */
@@ -459,6 +456,17 @@ body:has(.editor-panel:not([hidden]) > .editor-frame[data-editor-modal])::after 
 .home-music-section {
   margin-top: 28px;
   min-height: 126px;
+}
+/* the search and See all on rows of their own; Home's grid gives the music section no more
+   than this height */
+@media (max-width: 650px) {
+  .templates-placeholder {
+    min-height: 377px;
+  }
+  .music-placeholder,
+  .home-music-section {
+    min-height: 196px;
+  }
 }
 /* Keyboard shortcuts mean nothing on touch screens; there is no hover to reveal a
    recent file's star and remove buttons. */
@@ -604,6 +612,18 @@ body:has(.editor-panel:not([hidden]) > .editor-frame[data-editor-modal])::after 
 .template-search .search-field input,
 .music-search .search-field input {
   width: 200px;
+}
+/* on a phone each search takes a row of its own: beside a long See all it kept no room for
+   its words */
+@media (max-width: 650px) {
+  .template-search,
+  .music-search,
+  .recent-tools .search-field {
+    flex: 1 0 100%;
+  }
+  :is(.template-search, .music-search, .recent-tools) .search-field input {
+    width: 100%;
+  }
 }
 .recent-tools .search-field > .icon {
   position: absolute;
