@@ -256,7 +256,8 @@ export function pushOperation(
   sheetId: string,
   op: StructuralJournalOp,
 ): void {
-  if (!recordedAt.has(op)) recordedAt.set(op, (recorded += 1))
+  // a Redo of moved cells brings the same operation again, after others that are new ones
+  recordedAt.set(op, (recorded += 1))
   const ops = journal.structuralOps.get(sheetId) ?? []
   ops.push(op)
   journal.structuralOps.set(sheetId, ops)
@@ -341,11 +342,18 @@ export function replayedSheets(journal: EditJournal): ReadonlySet<string> {
   return sheets
 }
 
-/** The operations on `sheets` in the order they happened. */
+/** The operations on `sheets` in the order they happened. That of a sheet's own list always holds:
+ *  a copied sheet keeps old operations beside those it shares, which a Redo gave a new time. */
 export const operationsOf = (journal: EditJournal, sheets: Iterable<string>) =>
   [...sheets]
-    .flatMap((sheetId) => (journal.structuralOps.get(sheetId) ?? []).map((op) => ({ sheetId, op })))
-    .sort((a, b) => timeOf(a.op) - timeOf(b.op))
+    .flatMap((sheetId) => {
+      let at = 0
+      return (journal.structuralOps.get(sheetId) ?? []).map((op) => {
+        at = Math.max(at, timeOf(op))
+        return { sheetId, op, at }
+      })
+    })
+    .sort((a, b) => a.at - b.at)
 
 /** What the save replays: the same with the sheets that get the cells of a block. */
 export function toSaveStructuralOps(journal: EditJournal): WorkbookStructuralOp[] {
