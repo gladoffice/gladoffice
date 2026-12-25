@@ -22,7 +22,7 @@ export function noteDrop(_view: EditorView, event: DragEvent): boolean {
  *  comes from), and none in a control over several blocks */
 export const placeless = ({ attrs }: PmNode): Attrs => ({
   ...attrs,
-  ...{ docxIndex: null, cellSource: null, cellBefore: false, cellSdt: null },
+  ...{ docxIndex: null, rowSource: null, cellSource: null, cellBefore: false, cellSdt: null },
   copyOf: attrs.docxIndex ?? attrs.copyOf,
   sdtShell: attrs.sdtShell?.includes('"group":') ? null : attrs.sdtShell,
 })

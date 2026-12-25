@@ -13,7 +13,9 @@ import {
   patchShapeStyles,
   patchTextboxParas,
   blockRunGroups,
+  firstElement,
   generateTableModelXml,
+  stripPPrChange,
   unwrapBlockRevision,
   type Block,
   type ChartDisplay,
@@ -36,9 +38,9 @@ import type { PmNode } from '../convert'
 import {
   tableStructureSignature,
   tableFormattingSignature,
-  paragraphFormatsOf,
+  patchableRows,
   pmTableToModel,
-  unchangedTableRows,
+  rowSources,
 } from './pm-table-model'
 import {
   tableHasNewImages,
@@ -125,16 +127,17 @@ function withoutGroupShell(xml: string, shell?: SdtShell): string {
   return xml.slice(shell.openXml.length, xml.length - shell.closeXml.length)
 }
 
-/** content controls and custom XML inside a table's cells, not around the table or its rows */
-function cellControls(tableXml: string): number {
+/** per row, the content controls and custom XML inside its cells, not around them or the row */
+function cellControls(tableXml: string): number[] {
   let depth = 0
-  let count = 0
-  for (const [tag] of tableXml.matchAll(/<\/?w:tc[\s>]|<w:(?:sdt|customXml)[\s>]/g)) {
+  const counts: number[] = []
+  for (const [tag] of tableXml.matchAll(/<\/?w:tc[\s>]|<w:(?:tr|sdt|customXml)[\s>]/g)) {
     if (tag.startsWith('</')) depth--
     else if (tag.startsWith('<w:tc')) depth++
-    else if (depth > 0) count++
+    else if (depth === 0 && tag.startsWith('<w:tr')) counts.push(0)
+    else if (depth > 0 && !tag.startsWith('<w:tr')) counts[counts.length - 1]!++
   }
-  return count
+  return counts
 }
 
 /**
@@ -394,8 +397,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         mapAnchor(idx!)
         const structurallyUnchanged =
           node.attrs?.originalStructure === tableStructureSignature(node)
-        const formatting = tableFormattingSignature(node, node.attrs?.originalFormatting)
-        const formattingUnchanged = node.attrs?.originalFormatting === formatting
+        const was = node.attrs?.originalFormatting
+        const looksAsRead = structurallyUnchanged && was === tableFormattingSignature(node, was)
         // edits patch the bare table; a revision it still has is written on it again
         const revisionCleared =
           !!original.blockRevision && original.blockRevision.kind !== revision?.kind
@@ -403,50 +406,36 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           original.blockRevision && original.originalXml
             ? unwrapBlockRevision(original.originalXml)
             : original.originalXml
-        // only the cells' character formatting changed: the cell patch writes it
-        const runsOnly =
-          structurallyUnchanged &&
-          !formattingUnchanged &&
-          paragraphFormatsOf(node.attrs?.originalFormatting) === paragraphFormatsOf(formatting)
-        const tableTexts =
-          structurallyUnchanged && (formattingUnchanged || runsOnly)
-            ? tableTextsPatchFromModel(model, original, runsOnly)
-            : null
-        let unpatched = false
         // the table as it was opened, by the way an edited one takes: the save compares the two
-        const opened = () => pmTableToModel(blockToPmNode(original))
+        let read: TableModel | undefined
+        const opened = () => (read ??= pmTableToModel(blockToPmNode(original)))
+        // the opened rows still there, their cells patched in place; the others are rebuilt
+        const sources = looksAsRead ? model.rows.map((_, r) => r) : patchableRows(node)
+        const failed = new Set<number>()
+        const rebuild = (row: number) => failed.add(row)
+        const texts = looksAsRead
+          ? tableTextsPatchFromModel(model, original, rebuild)
+          : tableTextsPatchFromModel(model, { ...original, table: opened() }, rebuild, sources)
         const patched =
-          tableTexts && tableTexts !== 'regenerate' && baseXml
-            ? patchTableCellTexts(baseXml, tableTexts, opened(), () => (unpatched = true))
-            : null
-        if (patched !== null && !unpatched) {
-          changedCount++
-          pushBlock({ kind: 'xml', xml: patched, docxIndex: idx!, ...retargetOf(model) })
-        } else if (
-          tableTexts === null &&
-          structurallyUnchanged &&
-          (formattingUnchanged || runsOnly)
-        ) {
-          if (revisionCleared && baseXml) {
+          texts && baseXml ? patchTableCellTexts(baseXml, texts, opened(), rebuild) : baseXml
+        const rows = sources.map((row) => (row !== null && failed.has(row) ? null : row))
+        const inPlace = structurallyUnchanged && rows.every((row, r) => row === r)
+        if (inPlace && (patched || !texts)) {
+          if (patched && (texts || revisionCleared)) {
             changedCount++
-            pushBlock({ kind: 'xml', xml: baseXml })
+            const edited = texts && { docxIndex: idx!, ...retargetOf(model) }
+            pushBlock({ kind: 'xml', xml: patched, ...edited })
           } else pushBlock({ kind: 'original', docxIndex: idx! })
         } else {
           changedCount++
           // rows the edit left keep their bytes (docs-source-roundtrip.md, Writer hygiene)
-          const keepRows = baseXml ? unchangedTableRows(node) : null
-          const xml = generateTableModelXml(
-            keepRows ? { ...model, keepRows } : model,
-            baseXml ?? undefined,
-          )
+          const xml = generateTableModelXml({ ...model, keepRows: rows }, patched ?? undefined)
           // a rebuilt row has no content controls: the save refuses rather than drop one
           // silently (docs-source-roundtrip.md); a deleted row takes its controls with it
-          if (
-            baseXml &&
-            model.rows.length >= (original.table?.rows.length ?? 0) &&
-            cellControls(xml) < cellControls(baseXml)
-          )
-            throw new Error(t('appDocsCellControlMoved'))
+          const [had, has] = [cellControls(baseXml ?? ''), cellControls(xml)]
+          const lost = (row: number | null, r: number) =>
+            row !== null && rows[r] === null && has[r]! < had[row]!
+          if (rowSources(node).some(lost)) throw new Error(t('appDocsCellControlMoved'))
           pushBlock({
             kind: 'xml',
             xml,
@@ -814,9 +803,13 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         mapAnchor(idx!)
         applyRawPPr(generated, original!)
       } else if (original) {
-        // A split twin inherits the source node's attrs, but pPrChange belongs only to the
-        // anchored original, and so do the bookmark/comment anchors both hold.
+        // A split twin has the settings and the mark's look of its source, but pPrChange and the
+        // section's end belong only to the anchored original, and so do the bookmark/comment
+        // anchors both hold.
         delete generated.pPrChange
+        const rawPPr = stripPPrChange(original.rawPPr ?? '')
+        const sectPr = firstElement(rawPPr, 'w:sectPr')
+        if (rawPPr) applyRawPPr(generated, { ...original, rawPPr: rawPPr.replace(sectPr, '') })
         const held = markHolders.get(idx)?.attrs
         for (const name of PARAGRAPH_ANCHORS) {
           const left = generated[name]?.filter((id) => !(held?.[name] as string[])?.includes(id))
@@ -835,12 +828,14 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     }
   }
 
-  // of the halves of a split paragraph the first is the original, unless its mark was inserted
-  // or the section ends with the last
+  // of the halves of a split paragraph the first with text is the original, unless its mark was
+  // inserted or the section ends with the last
   const markHolders = new Map<unknown, PmNode>()
   for (const node of doc.content ?? []) {
-    const held = markHolders.get(node.attrs?.docxIndex)?.attrs
-    if (!held || node.attrs?.sectionBreak || (held.paraMarkIns && !held.sectionBreak))
+    const first = markHolders.get(node.attrs?.docxIndex)
+    const held = first?.attrs
+    const later = held?.paraMarkIns || (!first?.content?.length && node.content?.length)
+    if (!held || node.attrs?.sectionBreak || (later && !held.sectionBreak))
       markHolders.set(node.attrs?.docxIndex, node)
   }
   for (const node of doc.content ?? []) {

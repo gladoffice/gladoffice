@@ -17,6 +17,7 @@ import {
   type FormulaDisplay,
   type ImageWrap,
   type NewImage,
+  type ParaFormat,
   type Run,
   type TableCell,
   type TableModel,
@@ -28,7 +29,7 @@ import { replaceEquations } from '../equation'
 import { shapeWrapOf } from '../floating-z-order'
 import type { PmNode } from '../convert'
 import { mergeRuns } from './generated-blocks'
-import { normalizedRuns } from './signatures'
+import { normalizedFormat, normalizedRuns } from './signatures'
 
 export function tableHasNewImages(table: TableModel): boolean {
   return table.rows.some((row) =>
@@ -264,29 +265,44 @@ export function tableTextsPatch(node: PmNode, original: Block): (string[] | null
 }
 
 /**
- * Per-cell text patch of an unchanged-structure table; null when no text changed, and
- * 'regenerate' when a change cannot be expressed as a patch (the table is rebuilt then,
- * never kept as it was: that would drop the edit).
+ * Per-cell patch of the rows of `original`, null when nothing changed; `rebuild` is told of a
+ * row with a change that no patch expresses. `rows`: per row of `current` the row it was read
+ * as; without it they are the same rows, looking the same, and only texts are compared.
  */
 export function tableTextsPatchFromModel(
   current: TableModel,
   original: Block,
-  runsChanged = false,
-): (CellTextsPatch | null)[][] | null | 'regenerate' {
+  rebuild: (row: number) => void,
+  rows?: (number | null)[],
+): (CellTextsPatch | null)[][] | null {
   if (original.type !== 'table' || !original.table) return null
   // a join and an Enter in one cell keep its paragraph count, not each one's place
   const moved = (rich: { source?: number }[]) =>
     rich.some((p, i) => p.source !== undefined && p.source !== i)
-  const placed = ({ runs, source, before }: TableParagraph): CellParaPatch => ({
-    runs,
-    source,
-    before,
-  })
+  const formatOf = (p: ParaFormat) => JSON.stringify(normalizedFormat(p))
+  const placedIn =
+    (was: TableParagraph[] | undefined) =>
+    (p: TableParagraph): CellParaPatch => {
+      const { runs, source, before } = p
+      const from = rows && was?.[source!]
+      if (!from || formatOf(p) === formatOf(from)) return { runs, source, before }
+      return { runs, source, before, format: p, original: from }
+    }
   let changed = false
-  let regenerate = false
-  const texts = current.rows.map((row, r) => {
+  const now = rows
+    ? original.table.rows.map((row, r) => current.rows[rows.indexOf(r)] ?? row)
+    : current.rows
+  const texts = now.map((row, r) => {
     const origRow = patchableCells(original.table!.rows[r])
-    return patchableCells(row).map((cell, c): CellTextsPatch | null => {
+    const cells = patchableCells(row)
+    // moved into another row's vertical merge: its cells no longer stand where the file has them
+    if (
+      cells.some((cell, c) => (cell.vMerge === 'continue') !== (origRow[c]?.vMerge === 'continue'))
+    ) {
+      rebuild(r)
+      return []
+    }
+    return cells.map((cell, c): CellTextsPatch | null => {
       const originalCell = origRow[c]
       // the PM model never carries continuation-cell content: their original bytes stay
       if (!originalCell || cell.vMerge === 'continue') return null
@@ -294,14 +310,14 @@ export function tableTextsPatchFromModel(
       if (cell.nestedTables?.length && originalCell.nestedTables?.length) {
         // the cell's own paragraphs beside its nested tables have no patch of their own
         const own = cell.paras.join('\n')
-        const ownRuns = (paras?: TableParagraph[]) =>
-          JSON.stringify(paras?.map((p) => normalizedRuns(p.runs)))
+        const look = (paras?: TableParagraph[]) =>
+          JSON.stringify(paras?.map((p) => [normalizedRuns(p.runs), normalizedFormat(p)]))
         if (
           (own !== originalCell.paras.join('\n') &&
             own !== parsedCellParaTexts(originalCell).join('\n')) ||
-          (runsChanged && ownRuns(cell.richParas) !== ownRuns(originalCell.richParas))
+          (rows && look(cell.richParas) !== look(originalCell.richParas))
         )
-          regenerate = true
+          rebuild(r)
         const nested = cell.nestedTables.map((nt, i) => {
           const origNt = originalCell.nestedTables![i]
           if (!origNt) return null
@@ -315,25 +331,27 @@ export function tableTextsPatchFromModel(
         return null
       }
       const origTexts = parsedCellParaTexts(originalCell)
-      // character formatting changed somewhere in the table: patch each paragraph whose
-      // runs differ, keeping the others (and their drawings) as written
-      if (runsChanged) {
+      const origRich = originalCell.richParas
+      const placed = placedIn(origRich)
+      // formatting changed somewhere in the table: patch each paragraph whose runs or settings
+      // differ, keeping the others (and their drawings) as written
+      if (rows) {
         const rich = cell.richParas
-        const origRich = originalCell.richParas
         if (!rich || !origRich || rich.length !== origRich.length || moved(rich)) {
-          if (cell.paras.join('\n') === origTexts.join('\n')) return null
           // paragraphs added, removed or joined: each goes back with its source's controls
           if (rich?.every((p) => typeof p.source === 'number')) {
             changed = true
             return rich.map(placed)
           }
-          regenerate = true
+          rebuild(r)
           return null
         }
         const same = (a: Run[], b: Run[]) =>
           JSON.stringify(normalizedRuns(a)) === JSON.stringify(normalizedRuns(b))
         const patch = rich.map((p, i): CellParaPatch =>
-          same(p.runs, origRich[i]!.runs) ? null : { runs: p.runs },
+          same(p.runs, origRich[i]!.runs) && formatOf(p) === formatOf(origRich[i]!)
+            ? null
+            : placed({ ...p, source: i }),
         )
         if (patch.every((p) => p === null)) return null
         changed = true
@@ -355,7 +373,6 @@ export function tableTextsPatchFromModel(
       return cell.paras
     })
   })
-  if (regenerate) return 'regenerate'
   return changed ? texts : null
 }
 

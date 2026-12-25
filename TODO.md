@@ -103,7 +103,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] The page and PDF draw a note's hidden words
     - [x] Pasted tables lose content controls in their cells (paste-word.ts) — done, 600f96296a
     - [ ] Pictures pasted from Word into a text box are left out, with a notice
-    - [ ] A content control in a table is lost in a rare row edit (save-plan.ts, keepRows)
+    - [x] A content control in a table is lost in a rare row edit (save-plan.ts, keepRows)
     - [x] A floating picture on an indented paragraph is off by the indent; needs a redesign (image-actions.ts) — done, 3aed468c84
     - [ ] Data changed in a copied chart is not saved while the original remains (spec limit, docs-native-clipboard.md)
     - [ ] Header and footer: positional tabs, bookmarks in text boxes, picture fields, a last line after a table and per-section watermarks are not handled (docx-engine)

@@ -62,11 +62,13 @@ rules those cases hold:
   - `a tracked table in a control reopens with its revision and the paragraph after it`
   - `an empty paragraph with attributes in a control keeps the bookmark after it`
 - A content control (or custom XML) inside a table cell is never dropped silently. Text
-  edits and paragraph splits in such a cell are patched in place; a change the save can
-  only write by building the row again (a paragraph's alignment or spacing in that row)
-  would lose the control, so the save is refused with a reason
-  (`appDocsCellControlMoved`) and writes nothing. Deleting a whole row is allowed.
-  - `a row written again without its controls refuses the save`
+  edits, paragraph splits and a paragraph's direction, alignment, spacing, indents and tabs are patched
+  in place, also while other rows are inserted, deleted or moved; a change the save can only
+  write by building the row again (a list) would lose the control, so the save is refused
+  with a reason (`appDocsCellControlMoved`) and writes nothing. Deleting a whole row is
+  allowed, and takes that row's controls only.
+  - `a row edited while another is deleted keeps its control and its bytes`
+  - `a row written again without its controls refuses the save, also beside a deleted row`
 - A save declares on the document root the namespaces of what it writes (formulas `m:`,
   links and pictures `r:`, pictures `wp:`) when the original root did not.
   - `the first hyperlink in a document without xmlns:r declares it`
@@ -364,8 +366,10 @@ one; an unedited paragraph costs nothing.
   Another title or another number leaves the number in its field. When the whole text is typed
   anew, a letter that is alike by chance can leave text on both sides of the field.
 - **A note or a comment** changes only the text of its own `w:t`, and needs no merge.
-- **Not merged:** the second half of a paragraph split by Enter is a new paragraph; the first
-  keeps the original. Joined paragraphs of the body keep the original of the first.
+- **Not merged:** the second half of a paragraph split by Enter is a new paragraph with the
+  original's paragraph properties and the look of its mark; the first keeps the original. After
+  Enter before a paragraph's text the one with the text keeps it. Joined paragraphs of the body
+  keep the original of the first.
 
 Tests: `packages/docx-engine/tests/paragraph-merge.test.ts`,
 `apps/docs/tests/edited-paragraph.test.ts`, `apps/docs/tests/field-paragraph-text.test.ts`.
@@ -401,8 +405,21 @@ engine.
   - `inserting a footnote leaves the endnotes part byte-identical`
 - **Untouched table rows keep their bytes.** A table rewritten because its rows
   changed (a row inserted, deleted or moved) writes the rows the edit did not touch
-  exactly as they were read; only the new or changed rows are generated.
+  exactly as they were read. A row knows the opened row it was read as (`rowSource`); its
+  edited cells are patched in that row's XML. The patch names the paragraph attributes it
+  writes; a row where any other one changed (a style, a list, one added to the schema later), or
+  its structure, is generated like a new row. Where that would drop a content control, the save
+  is refused.
+  - `of every paragraph attribute only the ones written in place leave a row in place`
+  - `a style set in a cell is written, or the save refused where a control would go`
+  - `a column added by the assistant refuses the save where a control would go`
+  - `an empty cell that turns with its first letter leaves the control beside it`
+  - `a line break replaced by Enter in a cell is saved as two paragraphs`
+  - `a row moved into a vertical merge keeps every cell`
   - `insertTableRow leaves the existing rows as written`
+  - `a paragraph setting changed in a cell changes that setting only`
+  - `a paragraph turned right to left in a cell keeps the row`
+  - `a row written again has the upper cell's format change in the upper cell only`
 - **Bookmarks stay paired.** A paragraph or table-cell paragraph written again after
   typing keeps the bookmark starts and ends it had, with their ids: the starts after its
   properties, the ends at its end, so a bookmark that ends in another paragraph stays
