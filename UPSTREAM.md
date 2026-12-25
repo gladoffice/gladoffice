@@ -72,7 +72,12 @@ together, and come before docx-engine, which imports pptx-engine.
 
 The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
 again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the
-conflict places. `git merge --abort` gives it up. Then:
+conflict places. `git merge --abort` gives it up.
+
+Before them it prints what upstream changed where ours runs instead: in a function whose first line is
+`if (GLAD) return …`, in what only such functions of the file use (unless it is exported), and in a module
+of `STOOD_IN`. Such a change merges without a conflict and does nothing: read each one, and bring to our
+function what it needs. Then:
 
 1. Resolve them: read why each side changed the line, and use the order above. "Deleted by us"
    (`DU` in `git status --short`) is a file we left out: read upstream's change for what our
