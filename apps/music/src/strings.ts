@@ -171,6 +171,7 @@ export const en = {
   pitchOutOfRange: 'That note would be outside the playable range.',
   tempoRange: 'Tempo must be between {min} and {max}.',
   pasteCut: 'The paste stopped at the end of the section; the rest of the clip was left out.',
+  lyricsCut: 'The track has no more notes for the lyrics; the rest of the words were left out.',
   timeSigRemoved:
     'Notes that no longer fit the new time signature were removed: {count}. Undo brings them back.',
   editRefused: 'That change could not be made.',
@@ -657,6 +658,7 @@ type PendingKey =
   | 'issueVoiceUnplayable'
   | 'sampledFile'
   | 'infoDropped'
+  | 'lyricsCut'
   | 'lyricsVersions'
   | 'lyricsNewVersion'
   | 'lyricsRenameVersion'
