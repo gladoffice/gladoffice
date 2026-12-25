@@ -82,7 +82,7 @@ page content before import, because PDFium page imports do not register their
 AcroForm field tree. It does not promise editable result fields. The dialog
 explains this boundary; the source retains its editable fields and exact bytes.
 Hidden and non-viewable fields do not become visible page content. A link to a place on a page
-opens the cell that shows it; one to a whole page, its first cell.
+opens the cell that shows it; one to a whole page or only to its left edge (/FitV), its first cell.
 
 ## Form fields on duplicated pages
 

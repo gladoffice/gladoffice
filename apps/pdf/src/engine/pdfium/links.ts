@@ -166,6 +166,18 @@ export function moveLinks(doc: PdfDocument, moved: ReadonlyMap<number, number>):
     }
 }
 
+/** `readPlace`, with the place of a /FitH, /FitR or /FitBH destination too. */
+function shownPlace(doc: PdfDocument, dest: number): ReturnType<typeof readPlace> {
+  const place = readPlace(doc, dest);
+  // the number of values (unsigned long), then up to four (float)
+  return withAlloc(doc.m, 20, (ptr) => {
+    const view = doc.m.FPDFDest_GetView(dest, ptr, ptr + 4);
+    const value = (k: number) => readF32(doc.m, ptr + 4 + k * 4);
+    if (view === 3 || view === 7) return { ...place, y: value(0) };
+    return view === 5 ? { ...place, x: value(0), y: value(3) } : place;
+  });
+}
+
 /** The page of a copy and the height there that a link to `place` of the source opens. */
 type CopiedPlace = (place: { pageIndex: number; x?: number; y?: number }) => {
   page: number;
@@ -196,7 +208,7 @@ export function mendLinks(
       const dest = destOf(src, from);
       const now = destOf(doc, to);
       if (dest && now !== null) {
-        const place = readPlace(src, dest);
+        const place = shownPlace(src, dest);
         const target = place.pageIndex >= 0 && copied(place);
         if (target && !(now && readPlace(doc, now).pageIndex === target.page))
           openPage(doc, to, target.page, target.y);
