@@ -52,8 +52,15 @@ test("the Sheets grid's right-click Paste pastes what another program copied", a
   const launched = await launchApp()
   try {
     const { page, app } = launched
+    // `api` reads the grid through the debug hooks, which must be on before a workbook opens; the
+    // app's window is already loading, and with it perhaps the spare Sheets frame: loaded again
+    await page.addInitScript(() => {
+      ;(window as Window & { __gladofficeDebugHooks?: boolean }).__gladofficeDebugHooks = true
+    })
+    await page.reload()
     const sheet = (await openNew(page, 'New Sheet', 'sheets')) as FrameLocator
-    await expect(sheet.locator('#univer-container [contenteditable="true"]').first()).toBeAttached()
+    // while the workbook opens the frame is inert and takes no clicks
+    await expect(sheet.locator('main.app-shell')).toHaveAttribute('aria-busy', 'false')
     await app.evaluate(({ clipboard }) => clipboard.writeText('From another program'))
     const cell = await gridPoint(sheet, { row: 1, column: 1 })
     await page.mouse.click(cell.x, cell.y)
