@@ -8,6 +8,8 @@ import { appendRevision, plainObject } from '../revision';
 const MAX_BYTES = 96 * 1024 * 1024;
 /** In a protected file a string is encrypted for the number of the object that holds it. */
 const STRING = /\(|(?<!<)<(?!<)/;
+/** Without one of these words a file has nothing to lift, unless it is in an object stream. */
+const LIFTED = /\/(?:ObjStm|Shading|Pattern|Separation|DeviceN|Lab|CalRGB|CalGray|Indexed)\b/;
 
 /** The components of a colour space that PDFium does not write, where an ICC profile can have as many. */
 function componentsOf(space: string): number {
@@ -36,14 +38,16 @@ export async function liftResources(
   read?: RawPdf | null,
   imageSpaces?: ReadonlySet<string>,
 ): Promise<Uint8Array | null> {
+  if (bytes.length > MAX_BYTES) return null;
+  const src = toLatin1(bytes);
   // a signed file must stay as it is
-  if (bytes.length > MAX_BYTES || toLatin1(bytes).includes('/ByteRange')) return null;
+  if (src.includes('/ByteRange') || !LIFTED.test(src)) return null;
   const pdf = read ?? (await RawPdf.parse(bytes, true));
   if (!pdf) return null;
   const bodies = new Map<number, string>();
   const spaces = new Map<string, number>();
-  /** Whether there is a space whose numbers a picture reads otherwise than a profile's. */
-  let decodes = false;
+  /** The spaces whose numbers a picture reads otherwise than a profile's. */
+  const decoding = new Set<string>();
   let next = pdf.highestObjectNumber + 1;
 
   const lift = async (dict: string, [key, ...path]: string[], table: string): Promise<string> => {
@@ -69,7 +73,7 @@ export async function liftResources(
       const space = held.kind === 'ref' ? ((await pdf.load(held.num)) ?? '') : span.text;
       const n = key.startsWith('/Default') || imageSpaces?.has(key) ? 0 : componentsOf(space);
       if (!n) continue;
-      decodes ||= /^\s*\[\s*\/(Indexed|Lab)/.test(space);
+      if (/^\s*\[\s*\/(Indexed|Lab)/.test(space)) decoding.add(span.text);
       const profile = spaces.get(span.text) ?? next++;
       spaces.set(span.text, profile);
       const kept = `/N ${n} /Alternate ${span.text} /${KEPT_SPACE} true /Length 0`;
@@ -93,9 +97,11 @@ export async function liftResources(
         await visit(at, ['Resources', table], table);
       at = pdf.dictRef(pdf.objectBody(at) ?? '', 'Parent');
     }
-  if (decodes && !imageSpaces) {
+  if (decoding.size && !imageSpaces) {
     const names = new Set<string>();
     for (const num of pdf.pageNumbers()) {
+      const table = pdf.resolve(pdf.pageInherited(num, 'Resources') ?? '', 'ColorSpace') ?? '';
+      if (![...decoding].some((space) => table.includes(space))) continue;
       const content = toLatin1((await pdf.pageContent(num)) ?? new Uint8Array());
       for (const [, name] of content.matchAll(/\/(?:CS|ColorSpace)\s*(\/[^\s/<>()[\]]+)/g))
         names.add(name!);

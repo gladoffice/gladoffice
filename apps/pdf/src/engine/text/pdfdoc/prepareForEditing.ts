@@ -22,14 +22,14 @@ const MAX_PREPARE_BYTES = 96 * 1024 * 1024;
 export async function prepareForEditing(bytes: Uint8Array): Promise<Uint8Array> {
   if (bytes.length > MAX_PREPARE_BYTES) return bytes;
   let out = bytes;
-  let pdf = await RawPdf.parse(bytes, true).catch(() => null);
-  if (!pdf) return bytes;
+  let pdf: RawPdf | null = null;
 
   // Scanned over the bytes, not a decoded string: this runs on every open,
   // and converting a multi-megabyte file to a string just to answer "is
   // there anything to do?" is pure latency on the load path.
   if (hasContentsArray(out)) {
     try {
+      pdf = await RawPdf.parse(bytes, true);
       const merged = await consolidateContents(out, pdf);
       if (merged) [out, pdf] = [merged.bytes, null];
     } catch {
