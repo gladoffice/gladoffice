@@ -1050,12 +1050,14 @@ typing, Ctrl+Enter and Replace All`.
     cell without a number format shows the format its result brings (`=A1` over `$12.50`), and the
     save writes that format into the cell, as Excel does when the formula is entered. Arithmetic
     brings none in the grid (`=A1*2` shows 25, where Excel takes the currency over too). The cell's
-    own format, its row's or column's, and one chosen for the formula later, General too, stay. Undo
-    of the formula takes the format away with it. A file's formula nobody edited is saved as it is,
-    whatever the grid shows. Acceptance
+    own format, its row's or column's, and one chosen for the formula later, General too, stay, and
+    so does the General that Clear Formats leaves. Undo of the formula takes the format away with it
+    and leaves a General chosen before. A file's formula nobody edited is saved as it is, whatever
+    the grid shows. Acceptance
     (`apps/sheets/tests/taken-format.test.ts`): `a formula typed, filled or pasted is saved in the
 format it shows`, `Undo takes the format away, Redo brings it again`, `a format somebody chose is
-never replaced`, `a file's own formula nobody edited stays as it is`.
+never replaced`, `Undo of a formula leaves the General chosen before it`, `Clear Formats lasts
+through a calculation, and Undo of it brings the format back`, `a file's own formula nobody edited stays as it is`.
   - **CSV and TSV Save** (owner decision, 2026-10-27). Opening either keeps its
     id, name and file handle. Save and Ctrl/Command+S write that format through the
     shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: the active

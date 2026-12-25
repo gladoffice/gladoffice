@@ -117,6 +117,33 @@ it('a format somebody chose is never replaced', async () => {
   }
 })
 
+it('Undo of a formula leaves the General chosen before it', async () => {
+  const f = await open()
+  f.cells.setValue(0, 1, { v: 0.5, t: 2, s: { bl: 1, n: { pattern: '0%' } } })
+  f.sheet().getRange('B1').setNumberFormat('')
+  await f.type('B1', '=A1')
+  await f.undo()
+  await settle()
+  expect([f.shown('B1'), f.saved('B1')?.style?.numberFormat]).toEqual(['0.5', 'General'])
+})
+
+it('Clear Formats lasts through a calculation, and Undo of it brings the format back', async () => {
+  const f = await open()
+  await f.type('B1', '=A1')
+  f.select('B1')
+  await f.run('clear-formats')
+  await f.calculated(() => f.sheet().getRange('A1').setValue(3))
+  expect([f.shown('B1'), f.saved('B1')?.style?.numberFormat]).toEqual(['3', 'General'])
+  await f.calculated(f.undo)
+  await f.undo()
+  await settle()
+  expect([f.shown('B1'), f.saved('B1')?.style?.numberFormat]).toEqual(['$12.50', MONEY])
+  // cleared whole, the cell is as good as new
+  await f.run('clear-all')
+  await f.type('B1', '=A2')
+  expect([f.shown('B1'), f.saved('B1')?.style?.numberFormat]).toEqual(['$13.50', MONEY])
+})
+
 it("a file's own formula nobody edited stays as it is", async () => {
   const f = await open()
   f.cells.setValue(0, 3, { f: '=A1', v: 12.5, t: 2 })

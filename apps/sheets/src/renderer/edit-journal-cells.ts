@@ -243,7 +243,8 @@ function mergeCellIntoEntry(
   // and drop; later deltas stack on the default style.
   if ('s' in data && data.s === null) {
     styleReset = true
-    style = undefined
+    // a formula that stays would take a format over again (taken-format.ts)
+    style = previous?.formula && !('f' in data) ? { numberFormat: 'General' } : undefined
   }
   // Univer's undo of a format the cell lacked: the file's own format applies again
   if ((data.s as { n?: unknown } | undefined)?.n === null) style = withoutNumberFormat(style)

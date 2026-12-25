@@ -35,7 +35,8 @@ export function installTakenFormats(
         const style = typeof cell.s === 'object' ? cell.s : null
         if (!result) {
           // the whole cell from before the format came: Undo takes that away too
-          if ('f' in cell && style && !style.n) cell.s = { ...style, n: null }
+          if ('f' in cell && style && !style.n && sheet.getCellStyle(+row, +column)?.n)
+            cell.s = { ...style, n: null }
           continue
         }
         const own = sheet.getComposedCellStyle(+row, +column).n?.pattern
