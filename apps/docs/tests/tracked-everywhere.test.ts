@@ -2,6 +2,7 @@
 // Accept All and Reject All in every place a Word file keeps tracked changes
 // (docs-word-fidelity.md, 10).
 import { countTrackedChangesXml, settleOutside } from '@gladoffice/docx-engine'
+import type { Node } from '@tiptap/pm/model'
 import JSZip from 'jszip'
 import { flushSync } from 'svelte'
 import { withoutPictures } from '@gladoffice/docs-core/editor/convert/pm-table-model'
@@ -242,6 +243,25 @@ it("a text box's changes are counted once when it has an older copy", async () =
   expect(controller.revisionsElsewhere).toEqual([['body', 2]])
   await all('accept')
   expect(pending(await parts())).toEqual([])
+})
+
+it('a nested table copied before Accept All and pasted after it is named as left', async () => {
+  const { controller, call, all } = await open('nested table')
+  const { editor } = controller
+  const nested = () => {
+    const at: [Node, number][] = []
+    editor.state.doc.descendants(
+      (node, pos) => void (node.type.name === 'docNestedTable' && at.push([node, pos])),
+    )
+    return at[0]!
+  }
+  const [copied] = nested()
+  await call('accept_changes', { all: true })
+  expect((await call('read_revisions', {})).output).not.toContain('also stay')
+  const [node, pos] = nested()
+  const copy = copied.type.create(placeless(copied))
+  editor.view.dispatch(editor.state.tr.insert(pos + node.nodeSize, copy))
+  await all('accept', 'some tracked changes stay in the file')
 })
 
 it('a source that cannot be read again: nothing is changed, and one message says so', async () => {
@@ -504,8 +524,10 @@ describe('nested tables: what is saved and settled is what stands there', () => 
       })
       editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, 'model', model))
       expect((await xml()).match(/descr="\w+"/g)).toEqual(['descr="Two"'])
-      await all('accept')
+      // with a picture settled away no telling which is which: the table keeps its changes
+      await all('accept', isTracked ? 'some tracked changes stay in the file' : ALL.accept)
       const after = await xml()
+      expect(/<w:del /.test(after)).toBe(isTracked)
       expect(after).not.toContain('descr="One"')
       expect(after).toContain(`${text}</w:t>`)
       if (!isTracked) expect(after).toContain('descr="Two"')

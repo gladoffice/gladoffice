@@ -813,6 +813,8 @@ began or ended`.
     `accept all settles the paragraph a text box stands in, its own words and format too`.
   - The changes of a text box are counted once, also when the file holds an older copy of the box
     (`mc:Fallback`): `a text box's changes are counted once when it has an older copy`.
+  - A nested table copied before its own was settled and pasted after it keeps its marks, and is
+    named as left: `a nested table copied before Accept All and pasted after it is named as left`.
   - What stays is said and stays as written: a place the session has edited (its stores are the
     user's, and a new section break holds a copy of the properties, and of the headers once told apart,
     of the section it cut), a vertical merge of cells (`w:cellMerge`) and an old list number
