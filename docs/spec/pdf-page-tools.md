@@ -17,13 +17,17 @@ PDF's pages, extracts and splits into files with the same engine functions
 - `PDF Reverse reverses every page once while retaining bookmark and link targets`
 - `PDF Reverse undo restores the original order and flushed text edits`
 - `PDF Reverse works in a protected PDF, whose password, bookmarks and links stay`
+- `a file cut off in a long last revision is reordered as readers show it`
 - `PDF Reverse leaves a one-page document and empty history unchanged`
 
 Reverse uses the existing page-tree permutation implementation, preserving page
 object identities. It applies to the whole document, independent of the selected
 thumbnails. In a protected document, whose bytes that implementation cannot read,
 Reverse and moving pages use PDFium's own move (`movePages`), which keeps the objects too;
-`pdf_pages_reorder` and `pdf_pages_reverse` of the command line still refuse one.
+`pdf_pages_reorder` and `pdf_pages_reverse` of the command line still refuse one. In a file whose
+tail is cut off, a `startxref` before the last 4,096 bytes is an older revision's: as PDFium does,
+the objects are then looked for in the whole file, so the newest text stays, and PDFium's own
+move writes the file anew, as no revision can be added to it.
 
 ## Scale to paper
 
