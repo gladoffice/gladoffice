@@ -109,3 +109,9 @@ it('the Sheets status message keeps the status bar text colour, not dimmed with 
   const rule = styles.match(/\n\.status-msg \{([^}]*)\}/)![1]!
   expect(rule).not.toMatch(/opacity/)
 })
+
+it('a picture fills its frame, also one stretched by an edge; a note in its place is fitted', () => {
+  const fitted = [...styles.matchAll(/([^{}]*)\{[^}]*object-fit: contain/g)].map(([, to]) => to!)
+  expect(fitted.some((to) => /\.xlsx-image\s*(?:,|$)/.test(to))).toBe(false)
+  expect(fitted.some((to) => to.includes('.xlsx-image-note'))).toBe(true)
+})

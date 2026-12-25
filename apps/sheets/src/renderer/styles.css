@@ -2703,8 +2703,13 @@ textarea:focus {
   flex: 0 0 auto;
 }
 
+/* As Excel draws it: a picture fills its frame, also one stretched by an edge. */
 .xlsx-image {
   display: block;
+}
+
+.xlsx-ole-preview,
+.xlsx-image-note {
   object-fit: contain;
 }
 

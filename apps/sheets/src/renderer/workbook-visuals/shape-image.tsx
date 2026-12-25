@@ -395,7 +395,9 @@ export function ImageVisual({
 
   if (linked) {
     const note = t('appRemotePictureNotLoaded')
-    return <img className="xlsx-image" src={remotePicturePlaceholder(note)} alt={note} />
+    return (
+      <img className="xlsx-image xlsx-image-note" src={remotePicturePlaceholder(note)} alt={note} />
+    )
   }
   if (unavailable) return <div className="xlsx-visual-unavailable" />
   if (!source) return <div className="xlsx-visual-loading">{t('appImageLoading')}</div>
