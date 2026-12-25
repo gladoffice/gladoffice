@@ -5,10 +5,11 @@
 import type { SectionInfo, SectionSettings, TextFlowDirection } from '@gladoffice/docx-engine'
 
 import { mirrorShiftPx } from './page-margins'
-import { columnLineSplits } from './pagination-slices'
+import { columnLineSplits, pinnedFloatPage } from './pagination-slices'
 import type {
   BlockBox,
   ColumnBlockPlacement,
+  FloatBox,
   PageSlice,
   SectionGeom,
   SectionHfHeights,
@@ -708,36 +709,74 @@ export function sectionVertical(set: SectionSettings | undefined): TextFlowDirec
 
 /**
  * Where a block of a vertical-text page paints: `off` is its flow offset from
- * the page start (negative for a paragraph continued from the previous page),
- * `extentPx` its block-axis size. tbRl/tbRlV fill from the right edge, btLr from
- * the left; the translate lifts the block's flow position back to the page top.
+ * the page start (negative for a paragraph continued from the previous page).
+ * tbRl/tbRlV fill from the right edge, btLr from the left; the translate lifts
+ * the block's flow position back to the page top.
  */
 export function verticalBlockShift(
   mode: TextFlowDirection,
   fillWidthPx: number,
   off: number,
-  extentPx: number,
+  b: BlockBox,
 ): { dx: number; dy: number } {
-  return { dx: mode === 'btLr' ? off : fillWidthPx - off - extentPx, dy: 0 - off }
+  const from = off + (b.leadFoldPx ?? 0)
+  return { dx: mode === 'btLr' ? from : fillWidthPx - from - verticalExtentPx(b), dy: 0 - off }
 }
+
+const FLOAT_CARRIER = '.doc-protected-floating, .doc-img-float'
+
+/** The words of a paragraph that also carries floating boxes. */
+export const besideBoxes = (el: HTMLElement) =>
+  el.querySelector<HTMLElement>(':scope > .doc-textbox-stray')
+
+/**
+ * The paragraphs that only carry floating drawings on vertical-text pages, which are no vertical
+ * text: each one's page and the shift that takes its drawings to the page's text area.
+ */
+export function verticalFloatCarriers(
+  floats: FloatBox[],
+  slices: PageSlice[],
+  geoms: SectionGeom[],
+): Map<HTMLElement, { page: number; dy: number }> {
+  const carriers = new Map<HTMLElement, { page: number; dy: number }>()
+  for (const f of floats) {
+    const el = f.el.closest<HTMLElement>(FLOAT_CARRIER)
+    const page = pinnedFloatPage(slices, f.anchorTop)
+    const slice = slices[page]
+    if (el && !besideBoxes(el) && slice && !slice.regions && geoms[slice.section]?.vertical)
+      carriers.set(el, { page, dy: slice.start - f.anchorTop })
+  }
+  return carriers
+}
+
+/** Block-axis size of a vertical-text block's own box: its measured room less the space around it. */
+export const verticalExtentPx = (b: BlockBox): number =>
+  b.height - (b.leadFoldPx ?? 0) - (b.spaceAfterPx ?? 0) - (b.footnoteExtraPx ?? 0)
 
 /**
  * Per-block placement for pages of vertical-text sections. Blocks are measured
  * horizontally at the line length (contentWidth) and paginated against the
  * sideways fill extent (contentHeight); on display each becomes a writing-mode
  * box as tall as the line length, translated to its sideways slot. The box's
- * flow footprint is trimmed back to the measured one via margin-bottom so the
- * page gap math stays that of a horizontal page (the last block also absorbs
- * the flow beyond the physical body height).
+ * flow footprint is trimmed back to the measured one via margin-bottom, also where
+ * the block runs over a page end, so every block below stands where it was measured.
+ * Only the canvas gives back a page's fill beyond its body height (trimPx).
  */
 export function verticalTextSpecs(
   blocks: BlockBox[],
   slices: PageSlice[],
   sections: SectionInfo[],
   geoms: SectionGeom[],
+  floats: FloatBox[] = [],
 ): ColumnBlockPlacement[] {
   const specs: ColumnBlockPlacement[] = []
   if (!sections.some((s) => sectionVertical(s.settings))) return specs
+  const carriers = verticalFloatCarriers(floats, slices, geoms)
+  for (const [el, { dy }] of carriers) specs.push({ el, dx: 0, dy })
+  const flow = blocks.filter((b) => b.el && !b.floated)
+  const at = new Map(flow.map((b, i) => [b, i]))
+  const upright = (b: BlockBox | undefined) =>
+    !!b && !!geoms[b.section ?? 0]?.vertical && !carriers.has(b.el!)
   let bi = 0
   for (const slice of slices) {
     const si = Math.max(0, Math.min(slice.section, sections.length - 1))
@@ -751,22 +790,28 @@ export function verticalTextSpecs(
     const page: BlockBox[] = []
     while (bi < blocks.length && blocks[bi].top < slice.end - 0.5) {
       const b = blocks[bi++]
-      if (b.el && !b.floated && b.top >= slice.start - 0.5) page.push(b)
+      if (b.el && !b.floated && !carriers.has(b.el) && b.top >= slice.start - 0.5) page.push(b)
     }
     const used = slice.end - slice.start
     page.forEach((b, i) => {
       const off = b.top - slice.start
-      const next = page[i + 1]
-      const marginBottomPx = next
-        ? next.top - b.top - lineLen
-        : Math.min(used, lineLen) - off - lineLen
+      const [prev, next] = [flow[at.get(b)! - 1], flow[at.get(b)! + 1]]
+      // the room below holds the space above the next block, whose own margin joins in
+      const nextMarginPx =
+        next && !upright(next) ? parseFloat(getComputedStyle(next.el!).marginTop) || 0 : 0
+      const trimPx = i === page.length - 1 ? Math.max(0, used - lineLen) : 0
       specs.push({
         el: b.el!,
         // extras captured during measurement: with the writing-mode decoration
         // applied, the physical margins no longer hold the indents
         widthPx: Math.max(0, lineLen - (b.inlineExtraPx ?? blockInlineExtraPx(b.el!))),
-        ...verticalBlockShift(mode, g.contentHeight, off, b.height),
-        vertical: { mode, marginBottomPx, firstOnPage: i === 0 },
+        ...verticalBlockShift(mode, g.contentHeight, off, b),
+        vertical: {
+          mode,
+          ...(prev && !upright(prev) ? { lead: true } : {}),
+          marginBottomPx: (next?.top ?? b.top + b.height) - b.top - nextMarginPx - lineLen,
+          ...(trimPx > 0 ? { trimPx } : {}),
+        },
       })
     })
   }
@@ -821,7 +866,11 @@ export function sectionGeoms(
         // continuous section: force a page break if the page size differs from the previous section (e.g. landscape → portrait)
         const prev = sections[i - 1].settings
         const cur = s.settings
-        if (prev.pageWidth !== cur.pageWidth || prev.pageHeight !== cur.pageHeight) {
+        if (
+          prev.pageWidth !== cur.pageWidth ||
+          prev.pageHeight !== cur.pageHeight ||
+          sectionVertical(prev) !== sectionVertical(cur)
+        ) {
           forceBreak = true
         }
       }

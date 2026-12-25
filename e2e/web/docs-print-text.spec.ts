@@ -151,11 +151,11 @@ const KINDS: Record<string, Kind> = {
   },
 }
 
-async function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
+function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
   const { body = () => '', end = '', margins } = kind
-  const bytes = await buildDocx({
-    bodyXml:
-      lines('First', 3) +
+  return openBody(
+    page,
+    lines('First', 3) +
       body('First') +
       lines('First again', 40) +
       end +
@@ -165,7 +165,15 @@ async function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
       `<w:p><w:pPr>${sectPr(!margins)}</w:pPr></w:p>` +
       body('Last') +
       lines('Last again', 45),
-    sectPrXml: sectPr(false, margins?.[1]),
+    sectPr(false, margins?.[1]),
+  )
+}
+
+/** Opens a document whose last line is "Last again line 45". */
+async function openBody(page: Page, bodyXml: string, sectPrXml: string): Promise<FrameLocator> {
+  const bytes = await buildDocx({
+    bodyXml,
+    sectPrXml,
     docRootExtraAttrs:
       'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"',
     extraRels:
@@ -187,7 +195,25 @@ async function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
   )
   const docs = await editor(page, 'docs')
   // the document's own editor comes first: a text box holds one of its own
-  await expect(docs.locator('.editor-scroll .tiptap').first()).toContainText('Last again line 45')
+  const canvas = docs.locator('.editor-scroll .tiptap').first()
+  await expect(canvas).toContainText('Last again line 45')
+  // the sheets are measured once, as they open: with a font still to come they would keep the
+  // places of its stand-in
+  await canvas.evaluate(() => document.fonts.ready.then(() => undefined))
+  let last = ''
+  await expect
+    .poll(
+      async () => {
+        const now = await canvas.evaluate((el) =>
+          [el, ...el.children].map((e) => (e as HTMLElement).style.cssText + e.scrollHeight).join(),
+        )
+        const same = now === last
+        last = now
+        return same
+      },
+      { message: 'the pages still change', intervals: [500] },
+    )
+    .toBe(true)
   return docs
 }
 
@@ -290,5 +316,161 @@ for (const [name, kind] of Object.entries(KINDS)) {
         )
       expect(Math.abs(past)).toBeLessThan(8)
     }
+  })
+}
+
+/** paragraphs of several lines, so that page ends fall inside them */
+const upright = (tag: string, count: number, repeat = 5) =>
+  Array.from({ length: count }, (_, i) =>
+    p(`${tag} ${i} ${'縦書きの 文章です。 上から 下へ 進みます。 '.repeat(repeat * 4)}`),
+  ).join('')
+/** the same with space above and below each */
+const spaced = (tag: string, count: number) =>
+  Array.from({ length: count }, (_, i) =>
+    p(
+      `${tag} ${i} ${'縦書きの 文章です。 上から 下へ 進みます。 '.repeat(12)}`,
+      '<w:spacing w:before="480" w:after="160"/>',
+    ),
+  ).join('')
+interface Vertical {
+  body: string
+  direction?: string
+  landscape?: boolean
+  pictures?: number
+}
+const VERTICAL: Record<string, Vertical> = {
+  'paragraphs that run over page ends': { body: upright('Upright', 14) },
+  'landscape pages, filled further than they are high': {
+    body: upright('Upright', 14),
+    landscape: true,
+  },
+  'a paragraph longer than two pages': { body: upright('Upright', 1, 40) + upright('After', 3) },
+  'lines from the left': { body: upright('Upright', 14), direction: 'btLr' },
+  'paragraphs with space above them, after horizontal text and after a picture': {
+    body:
+      lines('First', 10) +
+      `<w:p><w:pPr>${sectPr(false)}</w:pPr></w:p>` +
+      spaced('Before', 3) +
+      `<w:p>${picture(160, 60, 200, 'wrapNone')}</w:p>` +
+      spaced('After', 8),
+    pictures: 1,
+  },
+  'a table between paragraphs': {
+    body: upright('Before', 3) + table('Cell', 30, 6000, '') + upright('After', 4),
+  },
+  // long enough for sheets that hold only the text near them (shouldPruneClones)
+  'many paragraphs with space above them': {
+    body: lines('First', 40) + `<w:p><w:pPr>${sectPr(false)}</w:pPr></w:p>` + spaced('Many', 60),
+  },
+  'a paragraph with words of its own beside a text box': {
+    body:
+      upright('Before', 3) +
+      p(
+        `Anchor ${'縦書きの 文章です。 上から 下へ 進みます。 '.repeat(8)}`,
+        '',
+        textBox('Boxed words', 120, 60, 20),
+      ) +
+      upright('After', 8),
+  },
+  'a picture and a text box over the text': {
+    pictures: 1,
+    body:
+      upright('Before', 3) +
+      `<w:p>${picture(160, 60, 200, 'wrapNone')}</w:p>` +
+      `<w:p>${textBox('Boxed words', 120, 60, 20)}</w:p>` +
+      upright('After', 5),
+  },
+}
+/**
+ * The lines of vertical text on the sheets that cannot be read as they stand, though every word is
+ * there: outside the page's margins (one inch), squeezed or stretched, or over another line.
+ */
+function misdrawnVerticalLines(body: Element): string[] {
+  const INCH = 96
+  const faults: string[] = []
+  let seen = 0
+  body.querySelectorAll('.pagination-preview .pv-page').forEach((sheet, number) => {
+    const page = sheet.getBoundingClientRect()
+    const lines: { box: DOMRect; text: string }[] = []
+    for (const block of sheet.querySelectorAll('.pv-content > .doc-vert-block')) {
+      if (getComputedStyle(block).visibility !== 'visible') continue
+      const clip = /^inset\((.+)\)$/.exec(getComputedStyle(block).clipPath)?.[1].split(' ')
+      const room = block.getBoundingClientRect()
+      const [right, left] = clip
+        ? [parseFloat(clip[1]) / 100, parseFloat(clip[3] ?? clip[1]) / 100]
+        : [0, 0]
+      const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+      while (texts.nextNode()) {
+        const text = texts.currentNode as Text
+        const host = text.parentElement!
+        // a box over the text keeps its own direction and may cover it
+        if (!text.data.trim() || host.closest('.doc-textbox, .doc-move-handle')) continue
+        const range = document.createRange()
+        range.selectNodeContents(text)
+        const em = parseFloat(getComputedStyle(host).fontSize)
+        for (const box of range.getClientRects()) {
+          const middle = (box.left + box.right) / 2
+          // another sheet's lines of a paragraph that runs over a page end
+          if (middle < room.left + left * room.width || middle > room.right - right * room.width)
+            continue
+          const at = `sheet ${number + 1} "${text.data.slice(0, 12)}"`
+          seen += 1
+          if (box.width < 0.8 * em || box.width > 2.5 * em)
+            faults.push(`${at}: ${box.width / em} em thick`)
+          const out = Math.max(
+            page.left + INCH - box.left,
+            box.right - page.right + INCH,
+            // the first letter would be clipped
+            page.top + INCH - box.top + 1.8,
+            box.bottom - page.bottom + INCH,
+          )
+          if (out > 3) faults.push(`${at}: ${out} px outside the margins`)
+          for (const other of lines) {
+            const across = Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left)
+            const along = Math.min(box.bottom, other.box.bottom) - Math.max(box.top, other.box.top)
+            if (across > 0.4 * em && along > 1) faults.push(`${at}: over "${other.text}"`)
+          }
+          lines.push({ box, text: text.data.slice(0, 12) })
+        }
+      }
+    }
+  })
+  return seen > 0 ? faults : ['no vertical line on any sheet']
+}
+
+for (const [name, kind] of Object.entries(VERTICAL)) {
+  const { body, direction = 'tbRl', landscape = false, pictures: drawn = 0 } = kind
+  test(`Docs prints every word once in a document with vertical text: ${name}`, async ({
+    page,
+  }) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const sect = sectPr(landscape).replace(
+      '</w:sectPr>',
+      `<w:textDirection w:val="${direction}"/></w:sectPr>`,
+    )
+    const docs = await openBody(
+      page,
+      `${body}<w:p><w:pPr>${sect}</w:pPr></w:p>${lines('Last again', 45)}`,
+      sectPr(landscape),
+    )
+    const canvas = docs.locator('.editor-scroll .tiptap').first()
+    await expect(canvas.locator(':scope > .doc-vert-block').first()).toBeAttached()
+    await canvas.press('ControlOrMeta+p')
+    await expect(docs.locator('.pv-page').first()).toBeAttached()
+    await expect
+      .poll(async () => {
+        const { missing, cut, doubled } = await docs.locator('body').evaluate(readPrintedText)
+        return { missing, cut, doubled }
+      })
+      .toEqual({ missing: [], cut: [], doubled: [] })
+    expect(await docs.locator('body').evaluate(misdrawnVerticalLines)).toEqual([])
+    // every sheet draws only what belongs to it, a picture too, which has no words to count
+    const pictures = docs.locator('.pagination-preview .pv-content > .doc-img-float')
+    const shown = () =>
+      pictures.evaluateAll(
+        (all) => all.filter((el) => getComputedStyle(el).visibility === 'visible').length,
+      )
+    await expect.poll(shown).toBe(drawn)
   })
 }

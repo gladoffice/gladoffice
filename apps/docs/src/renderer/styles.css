@@ -3,6 +3,7 @@
 @import '@gladoffice/ui/form-controls.css';
 @import '@gladoffice/ui/dialog-frame.css';
 @import './password-form.css';
+@import './styles-vertical-text.css';
 /* Per-app accent (word-blue family) + docs-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
  * @gladoffice/ui/tokens.css; nothing here may shadow those names. */
@@ -2220,34 +2221,6 @@ th.cell-rev-del {
    keep it — inline wins — a rare combination accepted as-is. */
 .editor-scroll .doc-page:not(.measuring-columns) .doc-col-block [data-page-rel-x='1'] {
   transform: translateX(calc(-1 * var(--col-dx, 0px)));
-}
-
-/* sectPr w:textDirection sections (verticalTextSpecs): blocks are measured as
-   horizontal paragraphs wrapping at the line length (--col-w) and shown as
-   writing-mode boxes of that height, translated to their sideways slot. The
-   negative --vert-mb trims each box's flow footprint back to the measured one
-   so gaps and paper heights stay those of a horizontal page; only the
-   page-leading block keeps its space-before (it defines the flow start).
-   Not gated on .editor-scroll: preview clones position the same way, with
-   --pv-vdx/--pv-vdy overriding per page (verticalPageCss). */
-.doc-page:not(.measuring-columns) .doc-vert-block {
-  writing-mode: vertical-rl;
-  height: var(--col-w);
-  width: fit-content;
-  margin-bottom: var(--vert-mb, 0px) !important;
-  transform: translate(
-    var(--pv-vdx, calc(var(--col-dx, 0px) + var(--page-cx, 0px))),
-    var(--pv-vdy, var(--col-dy, 0px))
-  );
-}
-.doc-page:not(.measuring-columns) .doc-vert-block:not(.doc-vert-first) {
-  margin-top: 0 !important;
-}
-.doc-page:not(.measuring-columns) .doc-vert-tbRlV {
-  text-orientation: sideways;
-}
-.doc-page:not(.measuring-columns) .doc-vert-btLr {
-  writing-mode: sideways-lr;
 }
 
 /* w:framePr paragraph frame: fixed box beside which body text wraps (see para-frame.ts) */

@@ -656,6 +656,7 @@ export function mountPagination(context: PaginationContext): () => void {
       stage('pageGaps')
       const { colSpecs, colGranted, secWSpecs, vertSpecs, charSpecs } = applyLayoutSpecs({
         blocks,
+        floats,
         slices,
         secList,
         ends,

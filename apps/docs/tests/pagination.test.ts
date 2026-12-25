@@ -18,7 +18,6 @@ import {
   newWidthPassState,
   resetWidthPassHistory,
   vAlignShiftSpecs,
-  verticalTextSpecs,
   sectionWidthSpecs,
   paperWidthPx,
   pageLeftPx,
@@ -62,7 +61,7 @@ import {
   type TableRowBox,
 } from '@gladoffice/docs-core/pagination'
 import { rowFillAttrs } from '@gladoffice/docs-core/editor/pagination-gaps'
-import { bodyWindowHeight, verticalPageCss } from '../src/renderer/pagination-preview-model'
+import { bodyWindowHeight } from '../src/renderer/pagination-preview-model'
 
 const block = (top: number, height: number, extra?: Partial<BlockBox>): BlockBox => ({
   top,
@@ -5220,150 +5219,6 @@ describe('computeSectionedSlicesF2 — multi-cell rows split per cell (Word row 
     ])
     expect(res.childOf).toEqual([0, 1, 1])
     expect(res.paraOf).toEqual([0, 1, 1])
-  })
-})
-
-describe('vertical-text sections (sectPr w:textDirection)', () => {
-  // landscape A4, 1800 twips top/bottom, 1440 left/right
-  const vert = (over: Partial<SectionInfo['settings']> = {}) =>
-    sec({
-      pageWidth: 16838,
-      pageHeight: 11906,
-      orientation: 'landscape',
-      marginTop: 1800,
-      marginBottom: 1800,
-      textDirection: 'tbRl',
-      ...over,
-    })
-  const px = (twips: number) => (twips / 1440) * 96
-
-  it('sectionGeoms swaps the axes: capacity is the side-margin width, line length the body height', () => {
-    const [g] = sectionGeoms([vert()])
-    expect(g.vertical).toBe('tbRl')
-    expect(g.contentHeight).toBeCloseTo(px(16838 - 2880), 3)
-    expect(g.contentWidth).toBeCloseTo(px(11906 - 3600), 3)
-    expect(g.firstContentHeight).toBeUndefined()
-    const [h] = sectionGeoms([vert({ textDirection: 'lrTb' })])
-    expect(h.vertical).toBeUndefined()
-    expect(h.contentHeight).toBeCloseTo(px(11906 - 3600), 3)
-  })
-
-  it('verticalTextSpecs places blocks from the right edge and trims their flow footprint', () => {
-    const els = Array.from({ length: 3 }, () => document.createElement('p'))
-    const blocks: BlockBox[] = [
-      { ...lineBlock(0, [40]), section: 0, el: els[0] },
-      { ...lineBlock(50, [100]), section: 0, el: els[1] },
-      { ...lineBlock(150, [30]), section: 0, el: els[2] },
-    ]
-    const slices: PageSlice[] = [{ start: 0, end: 180, section: 0 }]
-    const secs = [vert()]
-    const geoms = sectionGeoms(secs)
-    const specs = verticalTextSpecs(blocks, slices, secs, geoms)
-    const W = geoms[0].contentHeight
-    const L = geoms[0].contentWidth!
-    expect(specs).toHaveLength(3)
-    expect(specs[0]).toMatchObject({ el: els[0], dy: 0, widthPx: L })
-    expect(specs[0].dx).toBeCloseTo(W - 40, 3)
-    expect(specs[0].vertical).toMatchObject({ mode: 'tbRl', firstOnPage: true })
-    // next block starts 50 below: the box is L tall, so margin-bottom pulls 50 - L
-    expect(specs[0].vertical!.marginBottomPx).toBeCloseTo(50 - L, 3)
-    expect(specs[1].dx).toBeCloseTo(W - 50 - 100, 3)
-    expect(specs[1].dy).toBe(-50)
-    expect(specs[1].vertical!.marginBottomPx).toBeCloseTo(100 - L, 3)
-    expect(specs[1].vertical!.firstOnPage).toBe(false)
-    // last block: the page's flow footprint becomes min(used, L) = 180
-    expect(specs[2].vertical!.marginBottomPx).toBeCloseTo(180 - 150 - L, 3)
-  })
-
-  it('measured inline extras win over the live margins when trimming the line length', () => {
-    const el = document.createElement('p')
-    el.style.marginLeft = '30px'
-    const secs = [vert()]
-    const geoms = sectionGeoms(secs)
-    const L = geoms[0].contentWidth!
-    const slices: PageSlice[] = [{ start: 0, end: 40, section: 0 }]
-    const live = verticalTextSpecs([{ ...lineBlock(0, [40]), section: 0, el }], slices, secs, geoms)
-    expect(live[0].widthPx).toBeCloseTo(L - 30, 3)
-    const captured = verticalTextSpecs(
-      [{ ...lineBlock(0, [40]), section: 0, el, inlineExtraPx: 12 }],
-      slices,
-      secs,
-      geoms,
-    )
-    expect(captured[0].widthPx).toBeCloseTo(L - 12, 3)
-  })
-
-  it('a page filled past the body height keeps a body-height footprint; btLr fills from the left', () => {
-    const els = Array.from({ length: 2 }, () => document.createElement('p'))
-    const secs = [vert({ textDirection: 'btLr' })]
-    const geoms = sectionGeoms(secs)
-    const L = geoms[0].contentWidth!
-    const blocks: BlockBox[] = [
-      { ...lineBlock(0, [700]), section: 0, el: els[0] },
-      { ...lineBlock(700, [100]), section: 0, el: els[1] },
-    ]
-    const specs = verticalTextSpecs(blocks, [{ start: 0, end: 800, section: 0 }], secs, geoms)
-    expect(specs[0].dx).toBe(0)
-    expect(specs[1].dx).toBe(700)
-    expect(specs[1].vertical!.marginBottomPx).toBeCloseTo(L - 700 - L, 3)
-    expect(specs[0].vertical!.mode).toBe('btLr')
-  })
-
-  it('vAlign shifts skip vertical-text pages (their contentHeight is the sideways fill)', () => {
-    const el = document.createElement('p')
-    const secs = [vert({ vAlign: 'center' })]
-    const blocks: BlockBox[] = [{ ...lineBlock(0, [40]), section: 0, el }]
-    expect(
-      vAlignShiftSpecs(blocks, [{ start: 0, end: 40, section: 0 }], secs, sectionGeoms(secs)),
-    ).toEqual([])
-  })
-
-  it('horizontal sections and region pages get no vertical specs', () => {
-    const el = document.createElement('p')
-    const blocks: BlockBox[] = [{ ...lineBlock(0, [40]), section: 0, el }]
-    expect(
-      verticalTextSpecs(
-        blocks,
-        [{ start: 0, end: 40, section: 0 }],
-        [sec({})],
-        sectionGeoms([sec({})]),
-      ),
-    ).toEqual([])
-  })
-
-  it('verticalPageCss hides gap chrome siblings and reveals only the blocks on each page', () => {
-    const mk = (idx: number, vert: boolean) => {
-      const el = document.createElement('p')
-      el.dataset.idx = String(idx)
-      if (vert) el.classList.add('doc-vert-block')
-      return el
-    }
-    const blocks: BlockBox[] = [
-      { ...lineBlock(0, [40]), section: 0, el: mk(0, true) },
-      { ...lineBlock(40, [60]), section: 0, el: mk(1, false) },
-      { ...lineBlock(100, [30]), section: 0, el: mk(2, true) },
-    ]
-    const slices: PageSlice[] = [
-      { start: 0, end: 100, section: 0 },
-      { start: 100, end: 130, section: 0 },
-    ]
-    const secs = [vert()]
-    const rules = verticalPageCss(blocks, slices, secs, sectionGeoms(secs)).split('\n')
-    const hide = (i: number) =>
-      `.pv-page[data-pv-page="${i}"] .pv-content > [data-idx],` +
-      `.pv-page[data-pv-page="${i}"] .pv-content > :is([class*="page-gap"],.page-float-host){visibility:hidden;}`
-    expect(rules[0]).toBe(hide(0))
-    expect(rules[1]).toMatch(
-      /^\.pv-page\[data-pv-page="0"\] \.pv-content > \[data-idx="0"\]\{visibility:visible;--pv-vdx:/,
-    )
-    expect(rules[2]).toBe(
-      '.pv-page[data-pv-page="0"] .pv-content > [data-idx="1"]{visibility:visible;}',
-    )
-    expect(rules[3]).toBe(hide(1))
-    expect(rules[4]).toMatch(
-      /^\.pv-page\[data-pv-page="1"\] \.pv-content > \[data-idx="2"\]\{visibility:visible;--pv-vdx:/,
-    )
-    expect(rules).toHaveLength(5)
   })
 })
 
