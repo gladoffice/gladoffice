@@ -52,6 +52,8 @@ import {
   recordDefinedNamesChange,
   recordNoteChange,
   recordStructuralOp,
+  recordLines,
+  undoLines,
   movedWith,
   recordFilterChange,
   recordCfChange,
@@ -350,22 +352,18 @@ export function installJournalListener(deps: JournalListenerDeps) {
         fitted?: true
       }
       const { fitted } = attrParams
-      const sheet =
-        fitted &&
-        runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(params.subUnitId)?.getSheet()
-      const columns = sheet && sheet.getColumnManager()
-      const uniform = axisAttr.axis === 'row' ? attrParams.rowHeight : attrParams.colWidth
+      const sizes = attrParams.rowHeight ?? attrParams.colWidth ?? attrParams.autoHeightInfo
       const toFileSize = (pixels: number): number =>
         axisAttr.axis === 'row'
           ? Math.round(pixels * 0.75 * 100) / 100
           : pixelsToCharacterWidth(pixels)
-      for (const range of attrParams.ranges ?? []) {
+      if (isUndo(params)) undoLines(state.editJournal, params.subUnitId)
+      for (const range of isUndo(params) ? [] : (attrParams.ranges ?? [])) {
         const start = axisAttr.axis === 'row' ? range.startRow : range.startColumn
         const end = axisAttr.axis === 'row' ? range.endRow : range.endColumn
         if (!Number.isInteger(start) || !Number.isInteger(end) || end < start) continue
-        const sizeKind = axisAttr.axis === 'row' ? 'set-row-size' : 'set-col-size'
         if (axisAttr.kind === 'hidden') {
-          recordStructuralOp(state.editJournal, params.subUnitId, {
+          recordLines(state.editJournal, params.subUnitId, {
             kind: axisAttr.axis === 'row' ? 'set-rows-hidden' : 'set-cols-hidden',
             start,
             end,
@@ -374,22 +372,19 @@ export function installJournalListener(deps: JournalListenerDeps) {
         } else {
           // Setting an explicit height ALSO emits the auto-size mutation with
           // autoHeightInfo=0 (auto off) — only auto ON resets the height.
-          const sizes = axisAttr.kind === 'auto-size' ? attrParams.autoHeightInfo : uniform
           const sizeOf = (line: number): number | null | undefined => {
             const size = typeof sizes === 'number' ? sizes : sizes?.[line]
             if (axisAttr.kind === 'auto-size') return size === 1 ? null : undefined
-            // undone back to the sheet's own width, which is no width of the column's
-            if (columns && columns.getColumn(line)?.w === undefined) return null
             return typeof size === 'number' ? toFileSize(size) : undefined
           }
-          // an undo names each line's size: one op a run of equal lines
+          // AutoFit names each column's width: one op a run of equal lines
           let first = start
           for (let line = start; line <= end; line += 1) {
             const size = sizeOf(line)
             if (line < end && sizeOf(line + 1) === size) continue
             if (size !== undefined)
-              recordStructuralOp(state.editJournal, params.subUnitId, {
-                kind: sizeKind,
+              recordLines(state.editJournal, params.subUnitId, {
+                kind: axisAttr.axis === 'row' ? 'set-row-size' : 'set-col-size',
                 start: first,
                 end: line,
                 size,

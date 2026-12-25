@@ -4,8 +4,15 @@
 // real browser shows them. Ribbon controls are selected by their coverage id
 // (data-command="ribbon.<command>", RibbonItem.svelte).
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
-import { gridPoint } from './sheets-nightly-helpers'
+import JSZip from 'jszip'
+import {
+  allowClipboard,
+  clipboardTestOptions,
+  editor,
+  fallbackFileApis,
+  saveDownload,
+} from './helpers'
+import { gridPoint, select as activate } from './sheets-nightly-helpers'
 
 test.use(clipboardTestOptions)
 
@@ -101,6 +108,44 @@ test('Sheets ribbon Cut then Paste moves the cells', async ({ page, browserName 
   await ribbon(frame, 'paste').click()
   await expect.poll(() => values(frame, 'D3:E3')).toEqual([[1, 'two']])
   await expect.poll(() => values(frame, 'A1:B1')).toEqual([[null, null]])
+})
+
+// docs/spec/editors/spreadsheet.md, One undo step
+test('Sheets a filtered block cut and pasted, then Undo: the same rows are hidden, also in the saved file', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  test.skip(browserName === 'webkit', "Linux WebKit's clipboard cannot be read")
+  const frame = await newSheet(page)
+  await facade(
+    frame,
+    `${sheet}; const block = sheet.getRange('A1:B5')
+     block.setValues([['Qty', 'Name'], [10, 'a'], [60, 'b'], [70, 'c'], [20, 'd']])
+     block.createFilter().setColumnFilterCriteria(0, { colId: 0, filters: { filters: ['60', '70'] } })`,
+  )
+  const hidden = () =>
+    facade(frame, `${sheet}; return sheet.getFilter()?.getFilteredOutRows() ?? null`)
+  await expect.poll(hidden).toEqual([1, 4])
+  // a filter calculated anew would hide this row too
+  await facade(frame, `${sheet}; sheet.getRange('A3').setValue(65)`)
+  await expect.poll(() => values(frame, 'A3')).toEqual([[65]])
+  expect(await hidden()).toEqual([1, 4])
+
+  await activate(frame, 'A1:B5')
+  await toClipboard(page, frame, 'cut')
+  await activate(frame, 'A13')
+  await ribbon(frame, 'paste').click()
+  await expect.poll(() => values(frame, 'A13')).toEqual([['Qty']])
+  await expect.poll(() => values(frame, 'A1')).toEqual([[null]])
+  await frame.locator('[data-command="quick.undo"]').click()
+  await expect.poll(() => values(frame, 'A1:A5')).toEqual([['Qty'], [10], [65], [70], [20]])
+  await expect.poll(hidden).toEqual([1, 4])
+
+  const { bytes } = await saveDownload(page, testInfo, 'cut-undone.xlsx')
+  const zip = await JSZip.loadAsync(bytes)
+  const xml = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
+  const rows = [...xml.matchAll(/<row r="(\d+)"[^>]*hidden="1"/g)].map(([, row]) => Number(row))
+  expect(rows).toEqual([2, 5])
 })
 
 test('Sheets ribbon Format Painter paints the copied format once', async ({ page }) => {

@@ -15,7 +15,53 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  					return next(newCell);
  				}
  				return next(cell);
-@@ -4960,7 +4967,6 @@
+@@ -1956,11 +1963,17 @@
+ //#endregion
+ //#region src/commands/mutations/set-col-visible.mutation.ts
++// Modified by GladOffice: Undo of "hide" shows, and of "show" hides, only the lines the edit
++// changed, never those of its ranges that were so before it
++const linesToUndo = (accessor, params, linesOf) => {
++	const sheet = accessor.get(IUniverInstanceService).getUniverSheetInstance(params.unitId).getSheetBySheetId(params.subUnitId);
++	return params.ranges.flatMap((range) => linesOf(sheet, range));
++};
+ const SetColHiddenUndoMutationFactory = (accessor, params) => {
+ 	if (accessor.get(IUniverInstanceService).getUniverSheetInstance(params.unitId) == null) throw new Error("universheet is null error!");
+ 	return {
+ 		unitId: params.unitId,
+ 		subUnitId: params.subUnitId,
+-		ranges: params.ranges
++		ranges: linesToUndo(accessor, params, (sheet, range) => sheet.getColumnManager().getVisibleCols(range.startColumn, range.endColumn).map(({ startColumn, endColumn }) => ({ ...range, startColumn, endColumn })))
+ 	};
+ };
+ const SetColHiddenMutation = {
+@@ -1985,7 +1998,7 @@
+ 	return {
+ 		unitId: params.unitId,
+ 		subUnitId: params.subUnitId,
+-		ranges: params.ranges
++		ranges: linesToUndo(accessor, params, (sheet, range) => sheet.getColumnManager().getHiddenCols(range.startColumn, range.endColumn).map(({ startColumn, endColumn }) => ({ ...range, startColumn, endColumn })))
+ 	};
+ };
+ const SetColVisibleMutation = {
+@@ -2462,7 +2475,7 @@
+ 	return {
+ 		unitId: params.unitId,
+ 		subUnitId: params.subUnitId,
+-		ranges: params.ranges
++		ranges: linesToUndo(accessor, params, (sheet, range) => sheet.getRowManager().getHiddenRows(range.startRow, range.endRow).map(({ startRow, endRow }) => ({ ...range, startRow, endRow })))
+ 	};
+ };
+ const SetRowVisibleMutation = {
+@@ -2487,7 +2500,7 @@
+ 	return {
+ 		unitId: params.unitId,
+ 		subUnitId: params.subUnitId,
+-		ranges: params.ranges
++		ranges: linesToUndo(accessor, params, (sheet, range) => sheet.getRowManager().getVisibleRows(range.startRow, range.endRow).map(({ startRow, endRow }) => ({ ...range, startRow, endRow })))
+ 	};
+ };
+ const SetRowHiddenMutation = {
+@@ -4960,7 +4973,6 @@
  	}
  	return { forOperableEach };
  }
@@ -23,7 +69,7 @@ diff --git a/lib/es/index.js b/lib/es/index.js
  /**
  * Copy the styles of a range of cells to another range. Used for insert row and insert column.
  * @param worksheet
-@@ -4974,7 +4980,9 @@
+@@ -4974,7 +4986,9 @@
  function copyRangeStyles(worksheet, startRow, endRow, startColumn, endColumn, isRow, sourceRangeIndex) {
  	const cellValue = {};
  	for (let row = startRow; row <= endRow; row++) for (let column = startColumn; column <= endColumn; column++) {

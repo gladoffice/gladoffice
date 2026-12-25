@@ -45,6 +45,8 @@ export {
   shiftVisualForStructuralOp,
   movedWith,
   recordStructuralOp,
+  recordLines,
+  undoLines,
 } from './edit-journal-structure'
 export { removeStructuralOp, toSaveStructuralOps } from './edit-journal-moves'
 export {
