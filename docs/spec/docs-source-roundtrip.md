@@ -162,6 +162,8 @@ rules those cases hold:
   - `a bound control in a line loses the binding when its own text changes, not the text beside it`
   - `Enter inside a content control of a header writes its id once` (`apps/docs/tests/hf-editor.test.ts`)
   - `typing beside a phonetic guide in a header keeps its reading` (the same file)
+  - `typing beside a phonetic guide in a header's text box keeps its reading` (the same file), and one
+    in a text box of the body (`textbox-edit.test.ts`)
   - `a page number added above a table that begins the header is saved above it` (the same file)
   - `a footer edit keeps the pictures and tables of a content control, once`
   - `set_header_footer keeps the text after a symbol and refuses a locked line` (docs-core)
