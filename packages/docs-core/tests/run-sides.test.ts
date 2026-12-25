@@ -10,7 +10,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { buildBlankDocx, parseDocx, saveDocx, type SaveOptions } from '@gladoffice/docx-engine'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
-import { insertBlocksAfter, parseHtmlFragment } from '../src/ai/protocol'
+import { insertBlocksAfter, parseHtmlFragment, replaceBlockRange } from '../src/ai/protocol'
 import { loadMoreOps } from '../src/ai/more-op-catalog'
 import { executeOps } from '../src/ai/ops'
 import { setParagraphDirection } from '../src/editor/direction'
@@ -240,6 +240,21 @@ describe('text put in as a whole', () => {
     expect(sides(beside)).toEqual([true])
     insertBlocksAfter(beside, 1, parseHtmlFragment(table, { bullet: '1', ordered: '2' }))
     expect(sides(beside)).toEqual([true, true])
+  })
+
+  it('a table that replaces a right-to-left paragraph at the start begins at the right', () => {
+    const table = parseHtmlFragment('<table><tr><td>A</td></tr></table>', {
+      bullet: '1',
+      ordered: '2',
+    })
+    for (const bidi of [true, false]) {
+      const editor = editorOf({
+        type: 'doc',
+        content: [{ type: 'docParagraph', attrs: { bidi } }, { type: 'docParagraph' }],
+      })
+      replaceBlockRange(editor, 0, 0, table)
+      expect(editor.state.doc.firstChild!.attrs.bidiVisual).toBe(bidi)
+    }
   })
 
   it('text typed inside a field is marked with its whole result', () => {

@@ -354,9 +354,10 @@ export function inheritBlockFormatting(
   })
 }
 
-/** A new table after a right-to-left paragraph or table begins at the right, as the ribbon's does. */
+/** A new table after a right-to-left paragraph or table begins at the right, as the ribbon's does;
+ *  at the start of the document the block that stands there says. */
 function turnTables(editor: Editor, index: number, nodes: PmNode[]): PmNode[] {
-  const before = editor.state.doc.maybeChild(index - 1)
+  const before = editor.state.doc.maybeChild(Math.max(index - 1, 0))
   let rtl = !!before && (effectiveBidi(before.attrs) || before.attrs.bidiVisual === true)
   return nodes.map((node) => {
     if (node.type === 'docTable')
