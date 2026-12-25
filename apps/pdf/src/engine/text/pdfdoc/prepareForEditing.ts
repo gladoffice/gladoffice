@@ -9,6 +9,7 @@
  * is opened exactly as it arrived, which is always a valid outcome.
  */
 import { consolidateContents } from '@/engine/text/pdfdoc/passes/consolidateContents';
+import { liftResources } from '@/engine/text/pdfdoc/passes/liftResources';
 
 /**
  * Above this the parse the passes need costs more than the repairs are worth,
@@ -32,7 +33,11 @@ export async function prepareForEditing(bytes: Uint8Array): Promise<Uint8Array> 
     }
   }
 
-  return out;
+  try {
+    return (await liftResources(out)) ?? out;
+  } catch {
+    return out;
+  }
 }
 
 const CONTENTS = '/Contents';

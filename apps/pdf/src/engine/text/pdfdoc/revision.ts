@@ -37,11 +37,16 @@ export function plainObject(body: string): Uint8Array {
  *
  * Returns null when the file's structure is not one this can extend safely -
  * the caller then keeps the original bytes, which is always a valid outcome.
+ * The objects of a protected file would have to be encrypted, unless they are `plain`: without
+ * streams, and with no string that was not in the same object before.
  */
-export function appendRevision(pdf: RawPdf, objects: RevisionObject[]): Uint8Array | null {
+export function appendRevision(
+  pdf: RawPdf,
+  objects: RevisionObject[],
+  plain = false,
+): Uint8Array | null {
   if (objects.length === 0) return pdf.file;
-  // the objects of a protected file would have to be encrypted
-  if (pdf.startXref < 0 || pdf.encrypted) return null;
+  if (pdf.startXref < 0 || (pdf.encrypted && !plain)) return null;
 
   const sorted = [...objects].sort((a, b) => a.num - b.num);
   for (let i = 1; i < sorted.length; i += 1) {
@@ -84,6 +89,7 @@ export function appendRevision(pdf: RawPdf, objects: RevisionObject[]): Uint8Arr
   );
   // Many readers look for these in the newest trailer alone.
   const carried =
+    (pdf.encrypted ? ` /Encrypt ${pdf.trailerEncrypt}` : '') +
     (pdf.trailerInfo ? ` /Info ${pdf.trailerInfo}` : '') +
     (pdf.trailerId ? ` /ID ${pdf.trailerId}` : '');
 

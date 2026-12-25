@@ -554,6 +554,18 @@ annotations by their place.
 **Tests** (`apps/pdf/tests/app/deleted-content.test.ts`; `tests/engine/pages-merge-forms.test.ts`: `a page that lists
 the pop-up of a deleted note before its fields`).
 
+### What a text edit keeps of its page (2026-12-25)
+
+PDFium writes the whole content of a page anew after an edit in the text editor, and names each gradient (`/Shading`) and
+pattern by its object number. One that is written inline in the page's resources has none: it became `0 0 R`, and was gone from the
+saved file. So before the text editor opens the file, `liftResources` (`prepareForEditing.ts`) gives each of them an object of its
+own, also in a protected file; it changes no drawing. A signed file is never prepared (`editorSession.ts`).
+
+Not kept yet: an inline gradient in a protected file whose objects are in object streams or that holds a string in it, and in what
+writes a page outside the text editor (a background, Compress, a redaction). PDFium also writes a fill or line colour of `CalRGB`, `Lab`, `Indexed`, `Separation` or `DeviceN` as black, inline or not;
+device colours and `ICCBased` stay.
+**Tests** (`apps/pdf/tests/engine/text/inline-resources.test.ts`): `a text edit keeps what the page holds inline`.
+
 ### What redaction and Remove metadata take out (review, 2026-12-16)
 
 A privacy command's result must not hold what the user asked to remove, in any copy the

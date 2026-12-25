@@ -63,6 +63,7 @@ export class RawPdf {
   trailerId: string | null = null;
   /** The reference to the file's title, author and dates. */
   trailerInfo: string | null = null;
+  trailerEncrypt: string | null = null;
   /** True when the file has an /Encrypt dictionary. */
   encrypted = false;
 
@@ -138,7 +139,8 @@ export class RawPdf {
     this.rootNum = parseInt(root[1], 10);
     this.trailerId = values('ID')[0] ?? null;
     this.trailerInfo = values('Info')[0] ?? null;
-    this.encrypted = (values('Encrypt')[0] ?? 'null') !== 'null';
+    this.trailerEncrypt = values('Encrypt')[0] ?? null;
+    this.encrypted = (this.trailerEncrypt ?? 'null') !== 'null';
 
     // Appended objects must number past every revision the file has, not
     // just the newest one, so /Size takes the maximum of all trailers.
