@@ -46,7 +46,14 @@ import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
 import { nearestEffect } from './nearest-effect'
 import { writeNotes } from './notes'
-import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
+import {
+  asMain,
+  dropParagraphEffects,
+  holdSequences,
+  releaseSequences,
+  triggerIds,
+  triggerSequences,
+} from './triggers'
 import { writeComments } from './comments'
 import { hideInPlace, packPptx, slideWithHidden } from './hidden'
 import { slideOfOwnIds } from './shape-ids'
@@ -91,7 +98,7 @@ import {
   patchGroup,
 } from './save-elements'
 import { fitsText, same, unlabelled } from './save-compare'
-import { buildsAnew, keepXml, tidy } from './save-in-place'
+import { keepXml, tidy } from './save-in-place'
 
 export { type PptxBase } from './save-slides'
 
@@ -263,7 +270,7 @@ export async function savePptxOnto(
         slide.structureDirty = true
         inPlace = true
         tidy(opened, index, xml)
-        if (buildsAnew(slide.bodySuffix, spid, xml, kept)) replaced = true
+        dropParagraphEffects(slide, spid, kept)
       }
       // a box only moved keeps its height, which the canvas measured with its own fonts
       const only = same(unlabelled(el), unlabelled(was)) && el.width === was.width

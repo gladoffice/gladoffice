@@ -84,6 +84,26 @@ const HELD = '<p:spTgt held="'
 /** no shape's id: an effect on a shape that is gone has it until it goes too */
 const GONE = 2 ** 32 - 1
 
+/** Takes the effects on paragraphs that shape `spid`, now `xml`, has no more. */
+export function dropParagraphEffects(slide: Slide, spid: number, xml: string): void {
+  const count = xml.split(/<a:p[\s/>]/).length - 1
+  const target = new RegExp(
+    `(<p:spTgt spid=")${spid}("\\s*>\\s*<p:txEl>\\s*<p:pRg st="(\\d+))`,
+    'g',
+  )
+  slide.bodySuffix = slide.bodySuffix.replace(/<p:timing>.*?<\/p:timing>/gs, (timing) => {
+    const bodySuffix = timing.replace(target, (all, head: string, rest: string, st) =>
+      Number(st) < count ? all : head + GONE + rest,
+    )
+    if (bodySuffix === timing) return timing
+    const one = { ...slide, bodySuffix }
+    // with its last effect, the shape's build entry goes too
+    const played = bodySuffix.includes(`<p:spTgt spid="${spid}"`)
+    pruneTimingForSpids(one, new Set(played ? [GONE] : [GONE, spid]))
+    return one.bodySuffix
+  })
+}
+
 /** the slide's sequences that are not held: those of the model */
 const notHeld = (body: string) => triggerSequences(body).filter((s) => !s.xml.includes(HELD))
 export const withoutTriggers = (body: string) => rewritten(body, notHeld(body), () => '')

@@ -26,9 +26,10 @@ import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
 import { canonical, fitsText, graphic, same, unlabelled } from './save-compare'
-import { boxesOf, buildsAnew, hasEquation, keepXml, tidy } from './save-in-place'
+import { boxesOf, hasEquation, keepXml, tidy } from './save-in-place'
 import type { PptxBase } from './save-slides'
 import { ownIds } from './shape-ids'
+import { dropParagraphEffects } from './triggers'
 
 /** Whether `xml` holds an embedded or linked object (a workbook, a Word document). */
 const hasObject = (xml: string): boolean => /<p:oleObj\b/.test(xml)
@@ -402,7 +403,7 @@ export async function patchGroup(
     if (!kept || !patchGroupChildXml(grp, child, () => kept)) return false
     slide().structureDirty = true
     tidy(opened, index, xml)
-    if (buildsAnew(slide().bodySuffix, pieces[0]!, xml, kept)) rewritten = true
+    dropParagraphEffects(slide(), pieces[0]!, kept)
     return true
   }
   /** a child written as on a slide the size of the group's box, moved into its child space */

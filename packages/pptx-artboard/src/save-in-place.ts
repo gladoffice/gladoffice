@@ -63,11 +63,6 @@ export function tidy(opened: OpenedPptx, index: number, gone: string, kept = '')
     cleanupSupersededSlideResources(opened, slide, gone, patchSlideXml(slide) + kept)
 }
 
-/** Whether effects run on the single paragraphs of shape `spid`, and it has more or fewer now. */
-export const buildsAnew = (timing: string, spid: number, was: string, now: string): boolean =>
-  was.split(/<a:p[\s/>]/).length !== now.split(/<a:p[\s/>]/).length &&
-  new RegExp(`\\sspid="${spid}"\\s*>\\s*<p:txEl\\b`).test(timing)
-
 const place = ({ x, y, width, height, rotation }: CanvasElement) => ({
   ...{ x, y, width, height },
   rotation,
