@@ -94,8 +94,15 @@ export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<
   }
 
   const out = appendRevision(pdf, objects);
-  if (!out) throw new PdfError('UNSUPPORTED', 'This file structure cannot be extended');
-  return out;
+  if (out) return out;
+  // a file cut off or without a cross-reference section has nothing a revision could follow
+  const doc = await PdfDocument.open(bytes);
+  try {
+    movePages(doc, order);
+    return doc.save();
+  } finally {
+    doc.dispose();
+  }
 }
 
 /** Raw value text of an inheritable key from the page's ancestors below the root. */

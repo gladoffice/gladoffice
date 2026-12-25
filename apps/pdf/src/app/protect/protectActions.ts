@@ -167,7 +167,7 @@ export const protectActions = {
 
   async loadId(file: OpenedFile, password: string): Promise<DigitalId> {
     const { loadPkcs12 } = await signing();
-    const id = loadPkcs12(file.bytes, password);
+    const id = await loadPkcs12(file.bytes, password);
     signStore.getState().setId(id, `${id.subject} (${file.name})`);
     return id;
   },

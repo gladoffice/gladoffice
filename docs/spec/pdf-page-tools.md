@@ -17,13 +17,17 @@ PDF's pages, extracts and splits into files with the same engine functions
 - `PDF Reverse reverses every page once while retaining bookmark and link targets`
 - `PDF Reverse undo restores the original order and flushed text edits`
 - `PDF Reverse works in a protected PDF, whose password, bookmarks and links stay`
+- `a file cut off in a long last revision is reordered as readers show it`
 - `PDF Reverse leaves a one-page document and empty history unchanged`
 
 Reverse uses the existing page-tree permutation implementation, preserving page
 object identities. It applies to the whole document, independent of the selected
 thumbnails. In a protected document, whose bytes that implementation cannot read,
 Reverse and moving pages use PDFium's own move (`movePages`), which keeps the objects too;
-`pdf_pages_reorder` and `pdf_pages_reverse` of the command line still refuse one.
+`pdf_pages_reorder` and `pdf_pages_reverse` of the command line still refuse one. In a file whose
+tail is cut off, a `startxref` before the last 4,096 bytes is an older revision's: as PDFium does,
+the objects are then looked for in the whole file, so the newest text stays, and PDFium's own
+move writes the file anew, as no revision can be added to it.
 
 ## Scale to paper
 
@@ -65,6 +69,7 @@ interactive fields remain available in the untouched source document.
 - `PDF grid split maps rotated offset crop boxes without losing vector text`
 - `PDF grid split opens its result while retaining the edited source document`
 - `PDF grid split preserves selected button appearances and excludes hidden widgets`
+- `PDF grid split keeps page links: each opens the cell that shows its place`
 - `PDF grid split keeps one copy of a picture that several pages share`
 - `PDF generated page tools remain cancellable through the busy overlay`
 - `PDF generated page tools retain source history and flush pending text into both output modes`
@@ -78,7 +83,8 @@ Derived grid output keeps normal annotations. Widget appearances become vector
 page content before import, because PDFium page imports do not register their
 AcroForm field tree. It does not promise editable result fields. The dialog
 explains this boundary; the source retains its editable fields and exact bytes.
-Hidden and non-viewable fields do not become visible page content.
+Hidden and non-viewable fields do not become visible page content. A link to a place on a page
+opens the cell that shows it; one to a whole page or only to its left edge (/FitV), its first cell.
 
 ## Form fields on duplicated pages
 
@@ -97,6 +103,12 @@ incremental update so the signatures stay valid) and on an encrypted one (a copi
 strings are encrypted for its own object) the copies keep sharing the original's name.
 
 - `PDF Duplicate gives the copied form fields their own names and values`
+
+The copy of a page keeps its links: one to a page copied with it opens that copy, any other the
+page itself (`mendLinks`; before, PDFium's copy of a contents page had lost its links to other
+pages).
+
+- `the copy of a contents page keeps its links, to pages copied with it and to others`
 
 ## What extracted pages leave behind
 

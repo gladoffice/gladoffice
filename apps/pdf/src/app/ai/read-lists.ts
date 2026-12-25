@@ -112,10 +112,22 @@ export async function readSecurity(doc: PdfDocument, bytes: Uint8Array) {
   // the check and its library, loaded for a signed file only
   const sign = countSignatures(doc) ? await import('../../engine/sign') : null;
   if (doc.isDisposed) throw new Error('The PDF was closed.');
+  const reports = sign?.verifySignatures(doc, bytes) ?? [];
+  // The quick check knows RSA only: PKI.js decides on a signature it cannot confirm.
+  if (reports.some((report) => !report.intact)) {
+    const { verifySignaturesDetailed } = await import('../../engine/sign/verifyDetailed');
+    const detailed = doc.isDisposed ? [] : await verifySignaturesDetailed(doc, bytes);
+    detailed.forEach((report, i) => {
+      if (reports[i]!.intact || (reports[i]!.signer && !report.intact)) return;
+      // no trust list here, so what depends on one stays out
+      const { trusted: _t, chainError: _c, ltv: _l, timestamp: _s, ...rest } = report;
+      reports[i] = rest;
+    });
+  }
   return {
     encrypted,
     permissions,
-    signatures: (sign?.verifySignatures(doc, bytes) ?? []).map((report) => ({
+    signatures: reports.map((report) => ({
       ...report,
       signingTime: report.signingTime?.toISOString(),
     })),

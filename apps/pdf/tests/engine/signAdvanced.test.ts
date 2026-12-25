@@ -15,7 +15,7 @@ import {
   loadPkcs12,
   signDocument,
   verifySignatures,
-  type DigitalId,
+  type RsaDigitalId,
 } from '@/engine/sign';
 import { signDetached } from '@/engine/sign/cms';
 import { writeSignaturePlaceholder, type PlaceholderOptions } from '@/engine/sign/placeholder';
@@ -24,6 +24,7 @@ import { verifySignaturesDetailed } from '@/engine/sign/verifyDetailed';
 import { asBuffer, requestTimestamp, SIGNED_DATA, TST_INFO } from '@/engine/sign/pki';
 import { appendValidationData } from '@/engine/sign/ltv';
 import { makeFixture } from './helpers/fixtures';
+import { EC_DIGITAL_ID } from './helpers/ec-digital-id';
 
 let root: forge.pki.Certificate, leaf: forge.pki.Certificate, tsa: forge.pki.Certificate;
 let rootKey: forge.pki.rsa.PrivateKey,
@@ -74,7 +75,7 @@ function certificate(
   cert.sign(key ?? pair.privateKey, forge.md.sha256.create());
   return { cert, key: pair.privateKey };
 }
-function id(): DigitalId {
+function id(): RsaDigitalId {
   return {
     certificate: leaf,
     privateKey: leafKey,
@@ -83,7 +84,7 @@ function id(): DigitalId {
     email: '',
     serialNumber: leaf.serialNumber,
     selfSigned: false,
-  } as DigitalId;
+  } as RsaDigitalId;
 }
 
 beforeAll(() => {
@@ -531,7 +532,7 @@ describe('signature review (docs/spec/pdf-digital-signatures.md)', () => {
     expect(encoded).toEqual([...encoded].sort());
   });
 
-  it("a PKCS#12 file embeds only the signer's issuer chain and refuses a key without its certificate", () => {
+  it("a PKCS#12 file embeds only the signer's issuer chain and refuses a key without its certificate", async () => {
     const other = certificate('Someone else', '06', root, rootKey);
     const p12 = (certs: forge.pki.Certificate[]) =>
       Uint8Array.from(
@@ -540,10 +541,24 @@ describe('signature review (docs/spec/pdf-digital-signatures.md)', () => {
           .getBytes(),
         (v) => v.charCodeAt(0),
       );
-    const loaded = loadPkcs12(p12([other.cert, leaf, root]), 'pw');
+    const loaded = (await loadPkcs12(p12([other.cert, leaf, root]), 'pw')) as RsaDigitalId;
     expect(loaded.certificate.serialNumber).toBe(leaf.serialNumber);
     expect(loaded.chain.map((c) => c.serialNumber)).toEqual([root.serialNumber]);
-    expect(() => loadPkcs12(p12([other.cert, root]), 'pw')).toThrow();
+    await expect(loadPkcs12(p12([other.cert, root]), 'pw')).rejects.toThrow();
+  });
+
+  it('a digital ID with an EC key signs with a trusted timestamp', async () => {
+    await expect(loadPkcs12(EC_DIGITAL_ID, 'no')).rejects.toMatchObject({ code: 'WRONG_PASSWORD' });
+    vi.stubGlobal('fetch', tsaFetch());
+    const bytes = await signDocument(await makeFixture('text'), {
+      id: await loadPkcs12(EC_DIGITAL_ID, 'pw'),
+      pageIndex: 0,
+      timestampUrl: 'https://tsa.test/',
+      trustedCertificates: [der(root)],
+    });
+    const { detailed } = await report(bytes);
+    expect(detailed).toMatchObject({ intact: true, selfSigned: true });
+    expect(detailed.timestamp).toMatchObject({ valid: true, trusted: true });
   });
 
   it('signing keeps non-Latin reason, location and signer name', async () => {
@@ -672,7 +687,7 @@ describe('signature review (docs/spec/pdf-digital-signatures.md)', () => {
       password: 'pw',
       days: 5,
     });
-    const loaded = loadPkcs12(p12, 'pw');
+    const loaded = (await loadPkcs12(p12, 'pw')) as RsaDigitalId;
     expect(loaded.subject).toBe('王五');
     const bytes = await signDocument(await makeFixture('text'), { id: loaded, pageIndex: 0 });
     const { quick, detailed } = await report(bytes, [

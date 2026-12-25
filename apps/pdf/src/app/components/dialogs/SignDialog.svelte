@@ -7,7 +7,6 @@
   import { certifiedWithoutChanges } from '@/engine/pdfium/signatures';
   import { t } from '@/web-svelte/reactive';
   import type { Rect } from '@/engine/pdfium/links';
-  import { UserFacingError } from '@/app/error-message';
   import { protectActions, signStore } from '@/app/protect/protectActions';
   import { uiStore } from '@/app/stores/uiStore';
   import { documentStore } from '@/app/stores/documentStore';
@@ -78,9 +77,11 @@
       // the library's own words are English: the dialog says it in the UI language
       loadError = isPdfError(e, 'WRONG_PASSWORD')
         ? t('dialogs.password.wrong')
-        : e instanceof UserFacingError
-          ? e.message
-          : t('signatures.certificateUnreadable');
+        : isPdfError(e, 'UNSUPPORTED_KEY')
+          ? t('dialogs.error.unsupportedKey')
+          : !isPdfError(e)
+            ? t('dialogs.error.unexpected')
+            : t('signatures.certificateUnreadable');
     }
   };
   const submit = async () => {

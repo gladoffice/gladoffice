@@ -3,7 +3,13 @@
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
 import { readF32, readUtf8, withAlloc, withUtf16, withUtf8, writeF32 } from './memory';
-import { createPageDestination, PDFACTION_GOTO, PDFACTION_URI, readDest } from './bookmarks';
+import {
+  createPageDestination,
+  PDFACTION_GOTO,
+  PDFACTION_URI,
+  readDest,
+  readPlace,
+} from './bookmarks';
 
 const FPDF_ANNOT_LINK = 2;
 /** /F Print. */
@@ -160,12 +166,41 @@ export function moveLinks(doc: PdfDocument, moved: ReadonlyMap<number, number>):
     }
 }
 
+/** `readPlace`, with the place of a /FitH, /FitR or /FitBH destination too. */
+function shownPlace(doc: PdfDocument, dest: number): ReturnType<typeof readPlace> {
+  const place = readPlace(doc, dest);
+  // the number of values (unsigned long), then up to four (float)
+  return withAlloc(doc.m, 20, (ptr) => {
+    const view = doc.m.FPDFDest_GetView(dest, ptr, ptr + 4);
+    const value = (k: number) => readF32(doc.m, ptr + 4 + k * 4);
+    // PDFium gives 0 for a height left out (null)
+    if (view === 3 || view === 7) return { ...place, y: value(0) || undefined };
+    return view === 5 ? { ...place, x: value(0), y: value(3) } : place;
+  });
+}
+
+/** The page of a copy and the height there that a link to `place` of the source opens. */
+type CopiedPlace = (place: { pageIndex: number; x?: number; y?: number }) => {
+  page: number;
+  y?: number;
+} | null;
+
 /**
  * PDFium's import leaves a link to a page that comes later in the list without a target, and one
  * to a named place without it or with the place of that name in `doc`: the copies of `list` in
- * `doc`, from page `at` on, get theirs back.
+ * `doc`, from page `at` on, get theirs back. A link goes to the copy of its page; within one
+ * document, to the page itself where that was not copied.
  */
-export function mendLinks(doc: PdfDocument, src: PdfDocument, list: number[], at: number): void {
+export function mendLinks(
+  doc: PdfDocument,
+  src: PdfDocument,
+  list: number[],
+  at: number,
+  copied: CopiedPlace = ({ pageIndex, y }) => {
+    const k = list.indexOf(pageIndex);
+    return k >= 0 ? { page: at + k, y } : src === doc ? { page: pageIndex, y } : null;
+  },
+): void {
   const m = doc.m;
   list.forEach((page, k) => {
     for (let i = m.EPDFPage_GetAnnotCountRaw(src.handle, page) - 1; i >= 0; i--) {
@@ -174,10 +209,10 @@ export function mendLinks(doc: PdfDocument, src: PdfDocument, list: number[], at
       const dest = destOf(src, from);
       const now = destOf(doc, to);
       if (dest && now !== null) {
-        const { pageIndex, y } = readDest(src, dest);
-        const target = list.indexOf(pageIndex!);
-        const right = now && list[readDest(doc, now).pageIndex! - at] === pageIndex;
-        if (target >= 0 && !right) openPage(doc, to, at + target, y);
+        const place = shownPlace(src, dest);
+        const target = place.pageIndex >= 0 && copied(place);
+        if (target && !(now && readPlace(doc, now).pageIndex === target.page))
+          openPage(doc, to, target.page, target.y);
       }
       m.FPDFPage_CloseAnnot(from);
       m.FPDFPage_CloseAnnot(to);

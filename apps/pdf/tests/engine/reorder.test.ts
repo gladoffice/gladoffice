@@ -169,6 +169,19 @@ describe('reorderPages', () => {
     }
   });
 
+  it('a file cut off in a long last revision is reordered as readers show it', async () => {
+    const base = sound(buildClassicPdf);
+    const cut = `${base}\n4 0 obj\n${page(2, 250)}\nendobj\n7 0 obj\n<< /Length 9000 >>\nstream\n${'x'.repeat(5000)}`;
+    const widths = async (bytes: Uint8Array) => {
+      const doc = await PdfDocument.open(bytes);
+      const all = doc.allPageInfos().map((p) => Math.round(p.width));
+      doc.dispose();
+      return all;
+    };
+    expect(await widths(fromLatin1(cut))).toEqual([100, 250, 300]);
+    expect(await widths(await reorderPages(fromLatin1(cut), [2, 1, 0]))).toEqual([300, 250, 100]);
+  });
+
   it('a page of a later generation is named by it', async () => {
     let row = 0;
     const file = sound(buildClassicPdf)
