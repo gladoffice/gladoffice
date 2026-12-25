@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, PDFHexString } from 'pdf-lib'
 import { expect, it } from 'vitest'
 import {
   drawWords,
@@ -68,6 +68,44 @@ it('Hindi and Thai words extract as their text, their glyphs where the font puts
     await task.destroy()
   }
 }, 30_000)
+
+/** `texts` embedded in a hosted face, each a 36 px word as `extra` has it. */
+async function embedded(path: string, texts: string[], extra: Partial<Word> = {}) {
+  const bytes = await woff2ToSfnt(readFileSync(resolve(repo, 'packages/fonts/hosted', path)))
+  const pdf = await PDFDocument.create()
+  pdf.registerFontkit(fontkit)
+  const words = texts.map((text): Word => ({
+    text,
+    x: 40,
+    top: 40,
+    width: 150,
+    height: 50,
+    size: 36,
+    color: [0, 0, 0, 1],
+    face: { url: 'face', bold: false, italic: false },
+    fakeBold: false,
+    clip: null,
+    ...extra,
+  }))
+  const cut = subsetter(async () => readFileSync(fileURLToPath(subsetWasmUrl)))
+  const faces = await embedFaces(
+    pdf,
+    words,
+    faceLoader(async () => bytes),
+    cut,
+  )
+  return words.map((word) => faces.get('face')!.shapes!.get(word)!)
+}
+
+it('a Hindi glyph of several letters has one code for them, so no virama lies on the next', async () => {
+  const path = 'notosansdevanagari/3b3cae4d2600cb50.woff2'
+  for (const shape of await embedded(path, ['राष्ट्रीय', 'महाराष्ट्र'])) {
+    const codes = shape.text.asArray().filter((item) => item instanceof PDFHexString)
+    expect(codes).toHaveLength(shape.glyphs.filter((glyph) => glyph.text).length)
+  }
+})
+
+
 
 it('shaped RTL glyphs extract as the original Unicode text', async () => {
   const bytes = new Map([

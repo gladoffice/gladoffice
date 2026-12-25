@@ -17,6 +17,7 @@ export interface EncodedShape extends ShapedText {
   outlines: Map<number, string>
 }
 
+
 /**
  * The Encoding CMap maps the `GlyphCodes` to glyph IDs, while ToUnicode preserves each
  * occurrence's text. This also works with CFF faces, where a TrueType-only CIDToGIDMap
@@ -53,25 +54,25 @@ export async function embedShapedFont(
       const x = outlined ? glyph.x - glyph.xOffset : glyph.x
       const adjustment = ((cursor - x) * 1000) / parsed.unitsPerEm
       if (adjustment) text.push(PDFNumber.of(adjustment))
-      const chars = [...glyph.text].map((char, part) => ({
+      // LTR: one code with all the glyph's characters. On codes of their own at its end, a
+      // virama there and the next glyph's own virama lay in one place, and readers dropped one.
+      const rtl = word.direction === 'rtl'
+      const chars = (rtl ? [...glyph.text] : [glyph.text]).map((char, part) => ({
         char,
         id: outlined || part ? blank : glyph.id,
       }))
-      if (word.direction === 'rtl') chars.reverse()
+      if (rtl) chars.reverse()
       const unit = parsed.unitsPerEm / 1000
       let advance = 0
       cursor = x
       for (const { char, id } of chars) {
-        // readers sort characters by place: a ligature's others stand at its start in RTL
-        // text, at its end in LTR text
-        const back = word.direction === 'rtl' ? advance : Math.min(advance, unit)
-        if (back) text.push(PDFNumber.of(back / unit))
+        if (advance) text.push(PDFNumber.of(advance / unit))
         text.push(PDFHexString.of(codes.code(id, char)))
         // PDF.js drops the first half of a ligature across lines when its width is
         // exactly zero. One PDF font unit, cancelled by TJ, keeps it selectable.
         advance = id === blank ? unit : parsed.getGlyph(id).advanceWidth
-        cursor += advance - back
       }
+      cursor = x + advance
     })
     shapes.set(word, { ...shaped, text, outlines })
   }
