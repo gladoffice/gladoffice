@@ -239,8 +239,10 @@ test("a Docs PDF made while a font is on its way draws its text at that font's w
   await asked
   const exportPdf = async () => {
     const download = page.waitForEvent('download')
-    await frame.locator('.gladoffice-file-menu-trigger').click()
-    await frame.getByRole('menuitem', { name: 'Export PDF', exact: true }).click()
+    // by keyboard: the font notice comes above the editor at any moment after the open and
+    // moves it down, from under a click
+    await frame.locator('.gladoffice-file-menu-trigger').press('Enter')
+    await frame.getByRole('menuitem', { name: 'Export PDF', exact: true }).press('Enter')
     return download
   }
   const first = exportPdf()

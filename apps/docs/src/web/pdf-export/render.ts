@@ -74,6 +74,7 @@ export async function renderSheets(
   const headings: OutlineHeading[] = []
   const inPicture: string[] = []
   const holder = createHolder(preview)
+  const late = new Set<FontFace>()
   const pictures = pagePictures(holder, fontCss, ownOriginDataUrl)
   // a page's picture decodes and encodes while the next pages are copied and read
   const inFlight: Promise<void>[] = []
@@ -81,7 +82,7 @@ export async function renderSheets(
     for (const sheet of sheets) {
       check()
       const size = sheetPoints(sheet)
-      const copy = await copySheet(sheet, holder)
+      const copy = await copySheet(sheet, holder, late)
       check()
       const box = copy.getBoundingClientRect()
       const pxToPt = size.width / box.width
@@ -165,11 +166,12 @@ export async function sheetPictures(
   onPage?.(0, sheets.length)
   const pictures: Uint8Array[] = []
   const holder = createHolder(preview)
+  const late = new Set<FontFace>()
   const svgs = pagePictures(holder, fontCss, ownOriginDataUrl)
   try {
     for (const sheet of sheets) {
       check()
-      const copy = await copySheet(sheet, holder)
+      const copy = await copySheet(sheet, holder, late)
       check()
       const { width, height } = copy.getBoundingClientRect()
       pictures.push(await pagePicture(copy, await svgs.svg(copy), ratio(width, height)))

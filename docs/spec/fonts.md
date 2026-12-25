@@ -606,6 +606,13 @@ open in it when a font arrives, and is measured again once it closes`). Acceptan
   `packages/platform/tests/font-loads.test.ts`, `e2e/web/late-fonts.spec.ts` and
   `sheets-fonts.spec.ts` (`a Chinese workbook opens before its slow font, and redraws in it
 once it arrives`).
+  A font file that never comes holds nothing for good (2026-12-25). Face lists and the font
+  bytes an export or a save embeds come through `fetchLive` (`@gladoffice/platform/fetch-live`),
+  which gives a file up once its server has sent nothing for 15 s; a slow one that keeps coming
+  arrives whole. The export then draws the text in the next face (Exports). Browsers set no such
+  limit: with the font site silent, Docs' Export PDF never ended. Acceptance:
+  `packages/platform/tests/fetch-live.test.ts`; `a font file whose server never answers is
+unavailable, not waited for` (`packages/fonts/tests/package.test.ts`).
 - **Docs.**
   - Picking a GladOffice font loads it and redraws the affected text. A document that
     names one loads it on open. A document with an equation declares the math font

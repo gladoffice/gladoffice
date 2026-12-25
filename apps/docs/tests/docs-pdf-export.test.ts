@@ -530,6 +530,21 @@ describe('Docs PDF copy fonts', () => {
     }
   })
 
+  it('the PDF copies wait once for a face that never settles', async () => {
+    const stuck = { status: 'loading', loaded: new Promise(() => {}) } as unknown as FontFace
+    const late = new Set<FontFace>()
+    vi.useFakeTimers()
+    try {
+      const first = facesLoaded(stuckDocument([stuck]), 10_000, late)
+      await vi.advanceTimersByTimeAsync(10_000)
+      await first
+      // the next page: no timer has to pass
+      await facesLoaded(stuckDocument([stuck]), 10_000, late)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('the PDF copy stops waiting for a face that never settles', async () => {
     const stuck = { status: 'loading', loaded: new Promise(() => {}) } as unknown as FontFace
     const started = Date.now()

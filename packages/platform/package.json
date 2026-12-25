@@ -52,6 +52,7 @@
     "./digits": "./src/digits.ts",
     "./css-loads": "./src/css-loads.ts",
     "./font-loads": "./src/font-loads.ts",
+    "./fetch-live": "./src/fetch-live.ts",
     "./file-stem": "./src/file-stem.ts",
     "./author-model": "./src/author-model.ts",
     "./expression": "./src/expression.ts",
