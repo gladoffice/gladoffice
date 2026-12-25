@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Links of copied, added and split pages (docs/spec/pdf-page-tools.md).
 import { expect, it } from 'vitest';
+import { createGridSplit } from '@/engine/pdfdoc/page-tools-grid';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readLinks } from '@/engine/pdfium/links';
 import { duplicatePages, importFilePages } from '@/engine/pdfium/pages';
@@ -59,4 +60,16 @@ it('a link to a page that was not added opens nothing, also where the file has a
   expect(targets(saved, 0)).toEqual([2, 2, 2, 2, 1, 0]);
   expect(targets(saved, 3)).toEqual([undefined, undefined, undefined, undefined, undefined, 3]);
   saved.dispose();
+});
+
+it('PDF grid split: a link opens the part of its page that has the place', async () => {
+  const links = [
+    '/Dest [5 0 R /XYZ null 400 null]',
+    '/Dest [5 0 R /XYZ null 100 null]',
+    '/A << /S /GoTo /D [3 0 R /XYZ null 100 null] >>',
+    '/Dest [4 0 R /Fit]',
+  ];
+  const doc = await PdfDocument.open(await createGridSplit(book(links), 4));
+  for (const cell of [0, 1, 2, 3]) expect(targets(doc, cell)).toEqual([8, 10, 2, 4]);
+  doc.dispose();
 });

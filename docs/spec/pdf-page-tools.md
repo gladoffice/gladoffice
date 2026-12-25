@@ -79,6 +79,10 @@ page content before import, because PDFium page imports do not register their
 AcroForm field tree. It does not promise editable result fields. The dialog
 explains this boundary; the source retains its editable fields and exact bytes.
 Hidden and non-viewable fields do not become visible page content.
+A link to a page opens the first of its parts, in reading order, that has the height it names, and
+the first part of all when it names none.
+
+- `PDF grid split: a link opens the part of its page that has the place`
 
 ## Form fields on duplicated pages
 
