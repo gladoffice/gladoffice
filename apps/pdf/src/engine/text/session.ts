@@ -10,15 +10,16 @@ import { EditorStore } from '@/engine/text/store/EditorStore';
 import { PdfiumTextReader } from '@/engine/text/pdfium/PdfiumTextReader';
 import { PdfiumSave } from '@/engine/text/pdfium/PdfiumSave';
 import { prepareForEditing } from '@/engine/text/pdfdoc/prepareForEditing';
-import { finishEdit, type RawSave } from '@/engine/pdfdoc/finish-save';
+import { finishSave, type RawSave } from '@/engine/pdfdoc/finish-save';
+import { countSignatures } from '@/engine/sign/verify';
 import type { PageSnapshot } from '@/engine/text/types';
 
 export interface EditSession {
   pdf: PdfDocument;
   doc: EditorDocument;
   store: EditorStore;
-  /** The bytes the document was opened from (after `prepareForEditing`). */
-  prepared: Uint8Array;
+  /** The file, as it was before `prepareForEditing`. */
+  opened: Uint8Array;
 }
 
 /**
@@ -34,7 +35,7 @@ export async function prepareBytes(bytes: Uint8Array): Promise<Uint8Array> {
 export async function openForEditing(bytes: Uint8Array, password?: string): Promise<EditSession> {
   const prepared = await prepareBytes(bytes);
   const pdf = await PdfDocument.open(prepared, password);
-  return attachEditor(pdf, prepared);
+  return attachEditor(pdf, bytes);
 }
 
 export class EditorAttachmentSuperseded extends Error {
@@ -46,11 +47,11 @@ export class EditorAttachmentSuperseded extends Error {
 /** Attach an editor to an already-open document (the app's viewer document). */
 export async function attachEditor(
   pdf: PdfDocument,
-  prepared: Uint8Array,
+  opened: Uint8Array,
   store: EditorStore = new EditorStore(),
   initialDirty = false,
 ): Promise<EditSession> {
-  const doc = EditorDocument.fromPdfDocument(pdf, prepared);
+  const doc = EditorDocument.fromPdfDocument(pdf, opened);
   try {
     await store.setDocument(doc, initialDirty);
   } catch (error) {
@@ -74,7 +75,7 @@ export async function attachEditor(
   }
   store.publishPages(snapshots);
   if (store.document !== doc || pdf.isDisposed) throw new EditorAttachmentSuperseded();
-  return { pdf, doc, store, prepared };
+  return { pdf, doc, store, opened };
 }
 
 function snapshotOf(doc: EditorDocument, index: number, previous: PageSnapshot): PageSnapshot {
@@ -131,29 +132,26 @@ interface SerializeOptions {
 
 /**
  * Serialise the edited document. Untouched documents hand back the opened
- * bytes unchanged; edited ones are saved and the shading repair re-applied.
+ * bytes unchanged.
  */
 export async function serialize(
   doc: EditorDocument,
   opts: SerializeOptions = {},
 ): Promise<Uint8Array> {
   const raw = rawEdit(doc, opts);
-  return raw instanceof Uint8Array ? raw : finishEdit(raw);
+  return raw instanceof Uint8Array ? raw : finishSave(raw);
 }
 
 /** The part of `serialize` that needs PDFium, or the opened bytes when nothing changed. */
 export function rawEdit(doc: EditorDocument, opts: SerializeOptions = {}): RawSave | Uint8Array {
   if (documentIsPristine(doc)) return doc.openedBytes;
-  const raw = PdfiumSave.raw(doc, opts.incremental ?? documentIsSigned(doc));
-  // Must be read AFTER the write, which is what marks pages regenerated.
-  const pages = doc.regeneratedPages();
-  if (!pages.length || !doc.openedBytes.length) return raw;
-  return { ...raw, shadings: { opened: doc.openedBytes, pages } };
+  return PdfiumSave.raw(doc, opts.incremental ?? documentIsSigned(doc));
 }
 
 function documentIsSigned(doc: EditorDocument): boolean {
   try {
-    return doc.module.FPDF_GetSignatureCount(doc.docPtr) > 0;
+    // a blank signature field signs nothing
+    return countSignatures(doc.hostDocument!) > 0;
   } catch {
     return false;
   }

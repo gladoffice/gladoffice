@@ -4,10 +4,11 @@
  * (docs/spec/editors/pdf.md, A save keeps nothing that was deleted), and the copies that a
  * redaction or Remove metadata takes out (What redaction and Remove metadata take out).
  */
-import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
+import { fromLatin1, holds, toLatin1 } from '../text/pdfdoc/bytes';
 import { decodeFormContent } from '../text/pdfdoc/formContent';
 import {
   get,
+  KEPT_SPACE,
   name,
   pageNumbers,
   resolveValue,
@@ -172,6 +173,36 @@ function scrubXmp(pdf: CanonicalPdf, root: Value, names: string, removed: Set<nu
   const entry = `<(${names})(\\s[^>]*)?(/>|>[^]*?</\\1>)|\\s(${names})=("[^"]*"|'[^']*')`;
   xmp.stream = fromLatin1(text.replace(new RegExp(entry, 'g'), ''));
   set(xmp.value, 'Length', { kind: 'atom', raw: String(xmp.stream.length) });
+}
+
+/**
+ * What PDFium wrote, with the colour spaces that `liftResources` made alternates of a profile put
+ * back. A file that this cannot read stays as PDFium wrote it.
+ */
+export function withSpaces(bytes: Uint8Array): Uint8Array {
+  if (!holds(bytes, new RegExp(`/${KEPT_SPACE}`))) return bytes;
+  const removed = new Set<number>();
+  const mutate = (pdf: CanonicalPdf): void => {
+    const kept = (held: Value): Value => {
+      const value = resolveValue(pdf, held);
+      const profile = value?.kind === 'array' ? resolveValue(pdf, value.items[1]) : undefined;
+      if (profile && get(profile, KEPT_SPACE)) return get(profile, 'Alternate')!;
+      if (held.kind === 'array') held.items = held.items.map(kept);
+      if (held.kind === 'dict') for (const pair of held.pairs) pair.value = kept(pair.value);
+      return held;
+    };
+    for (const num of pdf.numbers) {
+      const object = pdf.object(num);
+      if (get(object.value, KEPT_SPACE)) removed.add(num);
+      object.value = resolveValue(pdf, kept(object.value)) ?? object.value;
+    }
+  };
+  try {
+    return rewriteCanonicalPdf(bytes, { removed, whole: true, mutate });
+  } catch (error) {
+    if (outOfMemory(error)) throw error;
+    return bytes;
+  }
 }
 
 /**

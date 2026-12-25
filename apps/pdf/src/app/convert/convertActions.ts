@@ -373,7 +373,7 @@ export const convertActions = {
         nothing = result.pagesProcessed === 0;
         if (nothing) throw new DocumentOpCancelled();
       },
-      opts.guard,
+      { ...opts.guard, writesPages: true },
     );
     return ok || nothing ? result : null;
   },

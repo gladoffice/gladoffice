@@ -5,7 +5,6 @@
  * do it (docs/spec/editors/pdf.md, PDFium off the page thread).
  */
 import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
-import { preserveShadings } from '../text/pdfdoc/passes/preserveShadings';
 import { closeXrefGaps, linkInfo } from '../pdfium/xref';
 import {
   get,
@@ -53,13 +52,11 @@ export interface RawSave {
   sources?: { raw: RawSave; pages: [number, number][] }[];
   tooltips?: ReadonlyMap<number, string>;
   passwords?: string[];
-  /** Edit mode: the file as opened, and the pages drawn anew, which may have lost their gradients. */
-  shadings?: { opened: Uint8Array; pages: number[] };
 }
 
-/** Where the value of a set `/NeedAppearances` is, as PDFium writes it from `start` on, or -1. */
+/** Where the value of a set `/NeedAppearances` is, as PDFium or `withSpaces` writes it from `start` on, or -1. */
 export function needAppearances(bytes: Uint8Array, start: number): number {
-  const found = /\/NeedAppearances (?=true[/>])/.exec(toLatin1(bytes.subarray(start)));
+  const found = /\/NeedAppearances (?=true ?[/>])/.exec(toLatin1(bytes.subarray(start)));
   return found ? start + found.index + found[0].length : -1;
 }
 
@@ -114,18 +111,6 @@ export function finishSave(raw: RawSave): Uint8Array {
 /** The undo history holds a save, so it is no view of a larger buffer. */
 const exact = (bytes: Uint8Array) =>
   bytes.length === bytes.buffer.byteLength ? bytes : bytes.slice();
-
-/** `finishSave`, and in edit mode the gradients PDFium leaves out of a page it draws anew. */
-export async function finishEdit(raw: RawSave): Promise<Uint8Array> {
-  const bytes = finishSave(raw);
-  if (!raw.shadings) return bytes;
-  try {
-    const { opened, pages } = raw.shadings;
-    return (await preserveShadings(bytes, opened, { pages })) ?? bytes;
-  } catch {
-    return bytes; // still a correct save
-  }
-}
 
 /**
  * PDFium makes a form dictionary for the font of a text box, without the /Fields that ISO 32000

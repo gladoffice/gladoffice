@@ -4,7 +4,7 @@
  * PDFium worker can do them as the page does (docs/spec/editors/pdf.md, PDFium off the page thread).
  */
 import { zipSync } from 'fflate';
-import { finishEdit } from '../../engine/pdfdoc/finish-save';
+import { finishSave } from '../../engine/pdfdoc/finish-save';
 import { createGridSplit, type GridCount } from '../../engine/pdfdoc/page-tools-grid';
 import type { NupOptions } from '../../engine/pdfdoc/page-tools-layout';
 import { createNup } from '../../engine/pdfdoc/page-tools-nup';
@@ -25,6 +25,7 @@ import {
 } from '../../engine/pdfium/pages';
 import { applyRedactions, markAreaRedaction, redactedText } from '../../engine/pdfium/redact';
 import { drawUndrawnText } from '../../engine/pdfium/undrawn-text';
+import { openToWrite } from '../../engine/text/pdfdoc/prepareForEditing';
 import { encodeJpegInBrowser as encodeJpeg } from '../../engine/text/util/jpegEncoder';
 import { insertPieces } from '../add-files/pieces';
 import { rawDocument } from './saveDocument';
@@ -42,7 +43,7 @@ const onDocument =
     try {
       await change(doc, ...args);
       await drawUndrawnText(doc);
-      return await finishEdit(rawDocument(doc));
+      return finishSave(rawDocument(doc));
     } finally {
       doc.dispose();
     }
@@ -94,7 +95,7 @@ const redact: Operation<
   ],
   RedactedTexts
 > = async (bytes, password, rasterizePages, areas, _signal, progress) => {
-  const doc = await PdfDocument.open(bytes, password);
+  const doc = await openToWrite(bytes, password);
   try {
     for (const { index, rect } of areas) markAreaRedaction(doc, index, rect);
     const terms = [...redactedText(doc)];

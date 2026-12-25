@@ -9,6 +9,7 @@ import {
 } from '../../apps/pdf/src/engine/pdfium/text'
 import { buildClassicPdf, streamBody } from '../../apps/pdf/tests/engine/text/pdfFixtures'
 import { fallbackFileApis } from './helpers'
+import { renderedOverGreen } from './pdf-acceptance-helpers'
 import {
   dragPdf,
   inspectPdf,
@@ -54,6 +55,54 @@ test('pdf edits existing text in place and saves', async ({ page }, info) => {
   await expect(saved.frame.locator('[data-testid^="pdf-editor-run-"]').first()).toContainText(
     'the fox',
   )
+})
+
+// docs/spec/editors/pdf.md, What an edit keeps of its page
+test('pdf keeps two spot colours of a page apart after a text edit and a save', async ({
+  page,
+}, info) => {
+  const ink = (name: string, cmyk: string) =>
+    `[/Separation /${name} /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [${cmyk}] /N 1 >>]`
+  const original = buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+      {
+        num: 3,
+        body: `<< /Type /Page /Parent 2 0 R /Contents 4 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> /ColorSpace << /Red ${ink('InkRed', '0 1 1 0')} /Green ${ink('InkGreen', '1 0 1 0')} >> >> >>`,
+      },
+      {
+        num: 4,
+        body: streamBody(
+          '',
+          '/Red cs 1 scn 72 400 100 100 re f /Green cs 1 scn 272 400 100 100 re f 0 g BT /F1 24 Tf 72 700 Td (Hello) Tj ET',
+        ),
+      },
+      { num: 5, body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>' },
+    ],
+    1,
+  )
+  const colours = async (bytes: Uint8Array) => {
+    const at = await renderedOverGreen(bytes)
+    return { red: at(122, 450), green: at(322, 450) }
+  }
+  const before = await colours(original)
+  expect(before.red).not.toEqual(before.green)
+  const path = info.outputPath('spot-colours.pdf')
+  writeFileSync(path, original)
+  const frame = await openPdf(page, path)
+  await frame.getByTestId('tab-edit').click()
+  const run = frame.getByTestId('edit-overlay-0').locator('[data-testid^="pdf-editor-run-"]')
+  await expect(run).toHaveText('Hello')
+  await run.click()
+  await page.keyboard.press('End')
+  await page.keyboard.type(' world')
+  await expect(run).toHaveText('Hello world')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/dirty/)
+  const saved = await saveAndReopenPdf(page, info, 'spot-colours-edited.pdf')
+  await inspectPdf(saved.bytes, (doc) => expect(extractPageText(doc, 0)).toContain('Hello world'))
+  expect(await colours(saved.bytes)).toEqual(before)
 })
 
 // docs/spec/pdf-reading-ui.md, Edit-mode keys and text commands

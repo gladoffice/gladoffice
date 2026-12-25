@@ -125,6 +125,9 @@ class Reader {
   }
 }
 
+/** The key that marks a profile whose alternate is the colour space the file had (liftResources.ts). */
+export const KEPT_SPACE = 'GladOfficeSpace';
+
 export const get = (value: Value, key: string) =>
   value.kind === 'dict' ? value.pairs.find((p) => name(p.key) === key)?.value : undefined;
 
@@ -318,6 +321,8 @@ export function rewriteCanonicalPdf(
     mutate?: (pdf: EditablePdf) => void;
     /** Into object streams, which `readCanonicalPdf` cannot read; not for a protected file. */
     packed?: boolean;
+    /** What nothing refers to stays: a new Info has its place in the trailer only later. */
+    whole?: boolean;
   },
 ): Uint8Array {
   const removed = options.removed ?? new Set<number>();
@@ -330,7 +335,7 @@ export function rewriteCanonicalPdf(
     return { kind: 'ref', num: next++, gen: 0 };
   };
   options.mutate?.({ trailer, numbers: [...offsets.keys()], object, add });
-  const needed = new Set<number>();
+  const needed = new Set(options.whole ? [...offsets.keys()].filter((n) => !removed.has(n)) : []);
   // each object of a protected file is encrypted in its own way
   const isProtected = !!get(trailer, 'Encrypt');
   const alike = new Map<string, { num: number; stream: Uint8Array }[]>();

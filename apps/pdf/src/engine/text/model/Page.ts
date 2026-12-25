@@ -29,8 +29,7 @@ export class Page {
   // True when commands have mutated PDFium objects on this page but
   // `FPDFPage_GenerateContent` hasn't been called yet.
   needsGenerateContent: boolean;
-  // Sticky: regenerated at least once. Regeneration is what drops shadings, so
-  // the save-time repair needs this long after `dirty` was cleared.
+  // Sticky: regenerated at least once. The save asks long after `dirty` was cleared.
   regenerated: boolean;
 
   constructor(opts: {
