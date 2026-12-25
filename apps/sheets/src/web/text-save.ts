@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // The bytes of a CSV, TSV or JSON save (docs/spec/editors/spreadsheet.md, CSV and TSV Save).
-// Loaded on the save that needs it.
+// Loaded on the save that needs it. What such a save loads it loads from here, the opening only
+// calls it: so the build finds every part of a save (docs/spec/shell.md, Idle preload).
 import { TEXT_ENCODING_LABELS, type DecodedText } from '@gladoffice/platform/text'
 import { encodeText } from '@gladoffice/platform/text-legacy'
 import { decodeCsv } from '@gladoffice/xlsx-gateway/glad/csv-import'
+import { settleEdits } from '../renderer/calc-settle'
+import { activeSheetCsvRequest, type CsvExportContext } from '../renderer/csv-export'
 import { t } from '../renderer/i18n/locale'
 import type { WorkbookFile } from '../shared/desktop-api'
 import { csvBytes } from './csv-bytes'
 import type { CsvSource } from './importable'
+export { chooseDelimitedSave } from '../chrome/delimited-save'
 
 type Format = CsvSource['options']['kind']
 type Opened = { csv?: CsvSource | undefined; metadata: WorkbookFile }
@@ -20,6 +24,25 @@ export const openedText = ({ csv, metadata }: Opened, target: Format): DecodedTe
   !metadata.truncatedColumns
     ? decodeCsv(csv.raw, csv.options.charset)
     : undefined
+
+/** The active sheet as text, or why not; `source`: the text the tab opened from. */
+export async function textRequest(context: CsvExportContext, format: Format, source?: string) {
+  if (format === 'json')
+    return (await import('../renderer/table-export')).activeSheetJsonRequest(context, source)
+  const state = context.lazyWorkbookRef.current
+  const file = state?.file
+  const workbook = context.univerRef.current?.univerAPI.getActiveWorkbook()
+  const sheetId = workbook?.getActiveSheet()?.getSheetId()
+  const form =
+    source !== undefined && file?.textDelimiter
+      ? (await import('../renderer/csv-source')).csvForm(source, file, format, () =>
+          sheetId === file.sheets[0]?.id
+            ? (state?.editJournal.cellMoves.get(sheetId ?? '') ?? [])
+            : undefined,
+        )
+      : undefined
+  return activeSheetCsvRequest(context, format, form, settleEdits)
+}
 
 /** `source`: the text of the tab's own file, whose encoding and byte-order mark the save keeps. */
 export function textBytes(content: string, target: Format, source?: DecodedText | false) {

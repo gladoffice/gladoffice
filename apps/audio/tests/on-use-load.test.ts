@@ -43,7 +43,10 @@ describe("Audio's parts loaded on use", () => {
     expect(mount).not.toMatch(
       /^import [^'"]*['"](?:fflate|@gladoffice\/audio-core\/label-parts|\.\/BitrateDialog\.svelte|\.\/ask-bitrate|\.\/label-export)['"]/m,
     )
-    expect(mount).toMatch(/import\('\.\/ask-bitrate'\)/)
+    // a save's own part, which its own module loads (docs/spec/shell.md, Idle preload)
+    expect(mount).not.toMatch(/import\('\.\/ask-bitrate'\)/)
+    const saving = readFileSync(resolve(__dirname, '../src/sound-info.ts'), 'utf8')
+    expect(saving).toMatch(/import\('\.\/ask-bitrate'\)/)
     expect(mount).toMatch(/import\('\.\/label-export'\)/)
   })
 

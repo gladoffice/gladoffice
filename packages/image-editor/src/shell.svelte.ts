@@ -402,7 +402,9 @@ export async function mountEditor(
         // editor dialog on an AI save)
         const [cards, askOptions] = await Promise.all([
           choosing ? saveOptions() : null,
-          choosing && !options?.agent ? loadOnUse().then((m) => m.askOptions()) : null,
+          choosing && !options?.agent
+            ? import('./formats/ask-options').then((m) => m.askOptions)
+            : null,
         ])
         if (cards?.hasOptions(type)) {
           const answer = askOptions
@@ -474,10 +476,14 @@ export async function mountEditor(
       else adopt()
       // a layered image saved to a flat format: said once that only a PSD keeps the layers
       if (!saidFlat && doc.layers.length > 1)
-        void saveOptions().then(({ keepsLayers }) => {
+        void saveOptions().then(async ({ keepsLayers }) => {
           if (keepsLayers(doc.layers, typeFor(file.name), chosen)) return
           saidFlat = true
-          void sayOnce([['savedFlat']])
+          const lang = uiLang(props.lang)
+          // a save's part, so not through on-use.ts (docs/spec/shell.md, Idle preload)
+          const { default: Notice } = await import('./formats/Notice.svelte')
+          const message = text(await stringsFor(lang), lang, 'savedFlat')
+          props.editor?.openDialog(Notice, { message })
         })
     },
     focus: () => container.querySelector<HTMLElement>('[data-pe-canvas]')?.focus(),

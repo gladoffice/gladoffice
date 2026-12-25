@@ -566,7 +566,7 @@ export async function mountEditor(
 
   /** Save As MP3 or Ogg Opus: the bitrate, asked in a dialog loaded on use; null on Cancel */
   const askBitrate = async (id: FormatId, onProgress?: () => void) =>
-    (await import('./ask-bitrate')).askBitrate(
+    (await (await loadTagParts()).bitrateDialog()).askBitrate(
       container,
       BITRATES[id]!,
       bitrateOf(id)!,

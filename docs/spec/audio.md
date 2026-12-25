@@ -1282,7 +1282,9 @@ as Ogg Opus, offline (`apps/web/tests/editor-preload.test.ts`: `an Audio opened 
 keeps Save's write guard, the label strip and the encode Worker's own parts offline`; E2E
 `e2e/web/offline.spec.ts`: `Audio opened once online shows a WAV's labels and saves it as FLAC,
 MP3 and Ogg offline`). The bundled AAC encoder, which only a browser without its own needs, stays
-in the installed app's full offline copy (video.md, 4 › The bundled AAC encoder). To make room in every editor's first open, the preload list records its sizes
+in the installed app's full offline copy (video.md, 4 › The bundled AAC encoder); without it a
+first save as M4A needs a connection, and is refused with the document kept
+(`apps/web/src/save-code.ts`). To make room in every editor's first open, the preload list records its sizes
 in KiB (architecture.md, Build and hosting). A failed load fails the opening with
 the shell's Try again, or says why in the toolbar for an Import. Record
 loads the decoder before it asks for the microphone, so a take is never lost to a decoder
