@@ -52,7 +52,8 @@ import { editedParagraph } from './glad/paragraph-merge'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
-import { keptRows, trPrChangeOf } from './glad/rows'
+import { nestedSegments } from './glad/nested-tables'
+import { keptRows, rowMarks, trPrChangeOf } from './glad/rows'
 import { codeIn, withBookmarkEnds, withMarkupRuns } from './glad/run-markup'
 import { boxContent, boxOrdinals, boxParagraphs } from './glad/textbox-text'
 import { firstElement } from './glad/values'
@@ -927,7 +928,7 @@ function patchNestedInCell(
   if (!nested || nested.length === 0) return null
   const openTag = /^<w:tc(?: [^>]*)?>/.exec(tcXml)?.[0]
   if (!openTag) return null
-  const tblSegs = xmlSegments(tcXml, 'w:tbl', openTag.length, tcXml.length)
+  const tblSegs = nestedSegments(tcXml, openTag.length)
   if (tblSegs.length === 0) return null
   let out = ''
   let cursor = 0
@@ -3286,7 +3287,7 @@ function tableModelXml(
       // replaced/inserted/removed per the model
       let trPr = resolvedProps(model.rawTrPrs?.[ri] ?? '', 'w:trPrChange', model.rowPrChanges?.[ri])
       if (trPr && !trPr.endsWith('</w:trPr>')) trPr = ''
-      const older = trPrChangeOf(trPr)
+      const older = trPr ? trPrChangeOf(trPr) : rowMarks(model.rowRevisions?.[ri])
       trPr = trPr.replace(older, '')
       let tblPrEx = resolvedProps(
         model.rawTblPrExs?.[ri] ?? '',

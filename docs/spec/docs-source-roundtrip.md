@@ -415,7 +415,9 @@ engine.
   its structure, is generated like a new row. Where that would drop a content control, the save
   is refused.
   A nested table in a generated row is still written from the bytes at its `place`, with the cells
-  typed in patched there; only a new or copied one is generated.
+  typed in patched there, also when it was moved; two that changed places take their bytes along.
+  Only a new or copied one is generated, with the marks of its tracked rows.
+  - `two alike that changed places take their own bytes along`
   - `a row rebuilt for text beside a nested table keeps its tracked rows and every other byte of it`
   - `of every paragraph attribute only the ones written in place leave a row in place`
   - `a style set in a cell is written, or the save refused where a control would go`

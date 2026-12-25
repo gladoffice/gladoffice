@@ -124,7 +124,9 @@ const unpatched = ({ type, attrs }: PmNode) =>
     ? Object.entries(attrs ?? {})
         .filter(([key, value]) => value != null && !IN_PLACE.has(key))
         .sort(([a], [b]) => (a < b ? -1 : 1))
-    : null
+    : type === 'docNestedTable'
+      ? attrs?.place
+      : null
 
 function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
   return (row.content ?? []).map((cell, c) => {

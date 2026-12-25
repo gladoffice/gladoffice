@@ -418,26 +418,45 @@ function nestedTextsDiff(
   return changed ? grid : null
 }
 
-/**
- * A table to be written again from its model: the nested tables `original` has are written as they
- * are there, with the cells typed in (docs-source-roundtrip.md, Writer hygiene)
- */
-export function withNestedXml(model: TableModel, original: Block | undefined): TableModel {
-  const opened = original?.table?.rows.flat().flatMap((cell) => cell.nestedTables ?? [])
-  if (!opened?.length || !original?.originalXml) return model
-  const { originalXml, blockRevision, docxIndex } = original
+/** the tables directly inside a table of the file, null where its XML and its model differ in them */
+export function nestedIn({ table, originalXml, blockRevision }: Block) {
+  const models = table?.rows.flat().flatMap((cell) => cell.nestedTables ?? [])
+  if (!models?.length || !originalXml) return null
   const xmls = nestedTableXmls(blockRevision ? unwrapBlockRevision(originalXml) : originalXml)
-  if (xmls.length !== opened.length) return model
+  return xmls.length === models.length ? { models, xmls } : null
+}
+
+const placesIn = ({ type, attrs, content }: PmNode): unknown[] =>
+  type === 'docNestedTable' ? [attrs?.place] : (content ?? []).flatMap(placesIn)
+
+/**
+ * For the tables of `doc` that are written again from their models: a nested table is written as the
+ * file has it at its place, with the cells typed in, wherever it stands now. A copy, which shares
+ * its place, is generated (docs-source-roundtrip.md, Writer hygiene).
+ */
+export function nestedXmlWriter(doc: PmNode, originals: ReadonlyMap<number, Block>) {
+  const opened = new Map<number, ReturnType<typeof nestedIn>>()
+  let places: unknown[] | undefined
   const written = (table: TableModel): TableModel => {
-    const i = opened.findIndex((_, n) => table.place === `${docxIndex}.${n}`)
-    if (i < 0 || !isTypedIn(table, opened[i]!)) return table
-    const texts = nestedTextsDiff(table, opened[i]!)
-    return { ...table, xml: texts ? patchTableCellTexts(xmls[i]!, texts, opened[i]) : xmls[i] }
+    const [index, i] = (table.place ?? '').split('.').map(Number) as [number, number]
+    const original = originals.get(index)
+    if (!table.place || !original) return table
+    if (!opened.has(index)) opened.set(index, nestedIn(original))
+    const { models, xmls } = opened.get(index) ?? {}
+    places ??= placesIn(doc)
+    const alone = places.indexOf(table.place) === places.lastIndexOf(table.place)
+    if (!models?.[i] || !alone || !isTypedIn(table, models[i])) return table
+    const texts = nestedTextsDiff(table, models[i])
+    return { ...table, xml: texts ? patchTableCellTexts(xmls![i]!, texts, models[i]) : xmls![i] }
   }
-  const rows = model.rows.map((row) =>
-    row.map((cell) => ({ ...cell, nestedTables: cell.nestedTables?.map(written) })),
-  )
-  return { ...model, rows }
+  return (model: TableModel): TableModel => ({
+    ...model,
+    rows: model.rows.map((row) =>
+      row.map((cell) =>
+        cell.nestedTables ? { ...cell, nestedTables: cell.nestedTables.map(written) } : cell,
+      ),
+    ),
+  })
 }
 
 /** rich-run signature of one textbox paragraph, for per-paragraph change detection */

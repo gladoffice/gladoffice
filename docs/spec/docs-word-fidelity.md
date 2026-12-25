@@ -771,8 +771,10 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   column grids and row exceptions (`w:tblPrEx`). The file's source is settled and read again
   (`settleOutside`), and the document goes on from it: each node takes what its own became; a part
   without a change keeps its bytes. A nested table knows its place in the opened file (`place`),
-  so its own is found also beside another or after one was deleted: it takes what that became, with
-  the cells typed in put back, and goes when its rows all go, as text typed into a row goes with it:
+  so its own is found wherever it stands now, also as a copy: it takes what that became, with the
+  cells typed in put back, and goes when its rows all go, as text typed into a row goes with it.
+  Which table and cell became which is read from the settling itself, which carries a name on each
+  cell (`settledNested`), never worked out from the marks a second time:
   `accept all settles the tracked rows of nested tables side by side, one typed into`. The
   app, its assistant and the CLI's `acceptChanges` and `rejectChanges` with `all: true` share it, and
   one Undo takes everything back:

@@ -2,6 +2,7 @@
 // Rows of a table, read and written from its model.
 import { xmlSegments } from '../generate'
 import type { TableCondFormat, TableModel, TableStyleDisplay } from '../types'
+import { markerXml, type BlockRevisionMark } from './block-revision-xml'
 import { firstElement } from './values'
 
 /**
@@ -24,11 +25,9 @@ export function keptRows(model: TableModel, originalTableXml?: string): (string 
   })
 }
 
-/** the bytes of the tables directly inside a table, in their order */
-export function nestedTableXmls(xml: string): string[] {
-  const inside = xml.indexOf('<w:tbl') + '<w:tbl'.length
-  return xmlSegments(xml, 'w:tbl', inside, xml.length).map((seg) => xml.slice(seg.start, seg.end))
-}
+/** the tracked marks of a row that has no `rawTrPrs`: one of a nested table that is generated */
+export const rowMarks = (mark: BlockRevisionMark | null | undefined): string =>
+  mark ? rowMarks(mark.over) + markerXml(mark) : ''
 
 /** a table whose last row went with a settled revision goes too: Word reports one without rows */
 export const withoutEmptiedTables = (xml: string): string =>
