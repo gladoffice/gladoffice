@@ -20,22 +20,30 @@ export interface EncodedShape extends ShapedText {
 /** Joined scripts, whose letters browsers never space apart. */
 const JOINED = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Mongolian}\p{Script=Nko}]/u
 
-/** CSS letter spacing after each character a reader sees, its marks kept on it. */
-function spaceOut(shaped: ShapedText, { text, direction, size, letterSpacing = 0 }: Word): void {
-  const spacing = (letterSpacing / size) * shaped.unitsPerEm
+/**
+ * CSS letter spacing after each character a reader sees, its marks kept on it. The gaps share
+ * what the browser's width has over the glyphs': digits and brackets beside Arabic have none.
+ */
+function spaceOut(shaped: ShapedText, { text, direction, size, width }: Word): void {
   const starts = new Set(Array.from(new Intl.Segmenter().segment(text), (s) => s.index))
   const rtl = direction === 'rtl'
   let source = rtl ? text.length : 0
-  let shift = 0
-  let total = 0
-  for (const glyph of shaped.glyphs) {
+  const spaced = shaped.glyphs.map((glyph) => {
     if (rtl) source -= glyph.text.length
     const first = !!glyph.text && starts.has(source)
     if (!rtl) source += glyph.text.length
+    return { glyph, first, gap: first && !JOINED.test(glyph.text) }
+  })
+  const gaps = spaced.filter(({ gap }) => gap).length
+  if (!gaps) return
+  const spacing = ((width / size) * shaped.unitsPerEm - shaped.advance) / gaps
+  let shift = 0
+  let total = 0
+  for (const { glyph, first, gap } of spaced) {
     // marks follow their letter in LTR text and come before it in RTL text
     if (first || rtl) shift = total
     glyph.x += shift
-    if (first && !JOINED.test(glyph.text)) total += spacing
+    if (gap) total += spacing
   }
   shaped.advance += total
 }
@@ -57,7 +65,7 @@ export async function embedShapedFont(
   const blank = parsed.glyphForCodePoint(32).id
   for (const word of words) {
     const shaped = shapeText(parsed, word.text, word.direction ?? 'ltr')
-    if (word.letterSpacing) spaceOut(shaped, word)
+    if (word.letterSpacing && !word.spread) spaceOut(shaped, word)
     const outlines = new Map<number, string>()
     const text = PDFArray.withContext(pdf.context)
     let cursor = 0
