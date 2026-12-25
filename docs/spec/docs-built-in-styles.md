@@ -108,7 +108,9 @@ Save As HTML is the Markdown export as a page, so the Markdown rows hold for bot
 Code paragraphs (2026-12-24): every export and the assistant's reads ask `isCodeParagraph`
 (`@gladoffice/docs-core/code-paragraph`). It knows the Code style, the code styles of other
 programs by their name (Pandoc's Source Code, LibreOffice's Preformatted Text, Code, Code Block …;
-the whole name, so that Unit Code is none) and the look the assistant's `<pre>` has. The
+the whole name, so that Unit Code is none) and the look the assistant's `<pre>` has: its box and,
+throughout, its font, as a grey box alone is how people set off a remark. A paragraph that holds
+more than text (a picture, a formula) is no code, whatever its style. The
 consecutive paragraphs of a code style are the lines of one block, with their indentation; a
 paragraph with the assistant's look is a block of its own. Word has no place for a fence's
 language, so it does not come back. A code paragraph the assistant writes anew keeps the look of

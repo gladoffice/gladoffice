@@ -998,11 +998,16 @@ describe('partial selection: table cells and code blocks', () => {
   })
 
   it('a code block marks the selected span inside its <pre>', () => {
+    const code = [{ type: 'docTextStyle', attrs: { fontAscii: 'Consolas' } }]
     const editor = createEditor([
       {
         type: 'docParagraph',
         attrs: { docxIndex: null, shadingFill: 'F2F2F2', borders: 'tblr' },
-        content: [text('const a = 1;'), { type: 'hardBreak' }, text('const b = <2>;')],
+        content: [
+          { ...text('const a = 1;'), marks: code },
+          { type: 'hardBreak' },
+          { ...text('const b = <2>;'), marks: code },
+        ],
       },
     ])
     // 'b = <2>' = offsets 19..26 (the hard break occupies one position)

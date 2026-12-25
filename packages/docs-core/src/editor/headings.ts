@@ -49,6 +49,9 @@ export function headingLevelOf(
   return style?.headingOutlineOff ? undefined : style?.headingLevel
 }
 
+/** The level a heading is written with: Word has nine, HTML and Markdown six. */
+export const writtenLevel = (level: unknown): number => Math.min(Math.max(Number(level) || 1, 1), 6)
+
 /** The heading level of a drawn block: an h1 to h6, or a numbered heading (list-numbering.ts). */
 export const shownHeadingLevel = (el: Element): number =>
   Number(/^H([1-6])$/i.exec(el.tagName)?.[1] ?? el.getAttribute('aria-level'))

@@ -721,6 +721,17 @@ it('Markdown export maps Word styles to quotes, fences, inline code and emphasis
       p('Zitat', 'Localized quote'),
       p('Src', 'if x:'),
       p('Src', '    y()'),
+      // Markdown has six levels
+      { ...p(null, 'Appendix A Tables'), type: 'docHeading', attrs: { level: 9 } },
+      // a grey box is a remark
+      {
+        type: 'docParagraph',
+        attrs: { shadingFill: 'F2F2F2', borders: 'tblr' },
+        content: [
+          { type: 'text', text: 'Read', marks: [{ type: 'bold' }] },
+          { type: 'text', text: ' it' },
+        ],
+      },
     ],
   }
   const styles = new Map([
@@ -739,7 +750,8 @@ it('Markdown export maps Word styles to quotes, fences, inline code and emphasis
   if (!result.ok) throw new Error('Export failed')
   expect(result.markdown).toBe(
     '> First quoted\n>\n> Second quoted\n\nBetween\n\n```\nline 1\nline 2\n```\n\n' +
-      '`code` *em* **strong** zitat\n\n> Localized quote\n\n```\nif x:\n    y()\n```\n',
+      '`code` *em* **strong** zitat\n\n> Localized quote\n\n```\nif x:\n    y()\n```\n\n' +
+      '###### Appendix A Tables\n\n**Read** it\n',
   )
 })
 

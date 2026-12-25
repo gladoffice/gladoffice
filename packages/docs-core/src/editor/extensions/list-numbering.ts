@@ -15,7 +15,7 @@ import type {
   StyleDisplay,
   TabStop,
 } from '@gladoffice/docx-engine'
-import { headingLevelOf } from '../headings'
+import { headingLevelOf, writtenLevel } from '../headings'
 import { computeListMarkerInfos, markerTabAdvance, type ListItemRef } from '../numbering'
 import { symbolFontCovers } from '../../font-check'
 import { darkPageColor } from '../dark-page'
@@ -372,7 +372,7 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
           // a numbered heading is drawn as a list item; screen readers, contents page numbers,
           // PDF bookmarks and the HTML export know it by this (shownHeadingLevel)
           if (level) {
-            const attrs = { role: 'heading', 'aria-level': String(Math.min(level, 6)) }
+            const attrs = { role: 'heading', 'aria-level': String(writtenLevel(level)) }
             decos.push(Decoration.node(pos, pos + node.nodeSize, attrs))
           }
           // Original shows the document as if every change were rejected: a deleted or

@@ -3,7 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import { effectiveCellFill, type Run, type TableModel } from '@gladoffice/docx-engine'
 import { pmTableToModel, type PmMark, type PmNode } from '../../editor/convert'
-import { headingLevelOf } from '../../editor/headings'
+import { headingLevelOf, writtenLevel } from '../../editor/headings'
 import { safeLinkHref } from '../../editor/link-actions'
 import { blockRangePositions, isTrackedDeleted } from '../doc-utils'
 import { clip } from './context'
@@ -128,9 +128,7 @@ function codeToHtml(content: PmNode[] | undefined, sel?: InlineSelection): strin
   if (inlineImageMarkup)
     return content
       .map((n) =>
-        n.type === 'docNoteRef'
-          ? inlineAtomToHtml(n)
-          : escapeHtml(inlineToPlainText([n]) || String(n.attrs?.text ?? '')),
+        n.type === 'docNoteRef' ? inlineAtomToHtml(n) : escapeHtml(inlineToPlainText([n])),
       )
       .join('')
   const plain = inlineToPlainText(content)
@@ -311,7 +309,7 @@ function serializeBlocks(
     }
     if (node.type === 'docHeading') {
       flushList()
-      const level = Math.min(Math.max(Number(node.attrs?.level) || 1, 1), 6)
+      const level = writtenLevel(node.attrs?.level)
       parts.push(`<h${level}>${inline()}</h${level}>`)
     } else if (node.type === 'docListItem') {
       const kind = (node.attrs?.kind as string) ?? 'bullet'
@@ -319,7 +317,7 @@ function serializeBlocks(
       pushListItem(kind === 'ordered' ? 'ol' : 'ul', level, inline())
     } else if (node.type === 'docParagraph') {
       flushList()
-      if (isCodeParagraph(node.attrs, styles)) {
+      if (isCodeParagraph(node, styles)) {
         const code = `${targetsOf(node)}${codeToHtml(node.content, inlineSel?.(i))}</pre>`
         const styled = isCodeStyle(node.attrs?.styleId, styles)
         // the consecutive paragraphs of a code style are the lines of one block

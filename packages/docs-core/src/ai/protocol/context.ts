@@ -3,7 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { CommentInfo } from '@gladoffice/docx-engine'
 import type { RevisionRange } from '../../editor/revisions'
-import { headingLevelOf } from '../../editor/headings'
+import { headingLevelOf, writtenLevel } from '../../editor/headings'
 import { countWords } from '../../word-count'
 import { isTrackedDeleted, liveText } from '../doc-utils'
 import { runPicturesIn } from '../../editor/run-picture'
@@ -112,7 +112,7 @@ export function buildDocumentContext(
       if (deleted || live !== node.textContent) hasPendingDeletions = true
       const level = headingLevelOf(node.type.name, node.attrs, styles)
       if (level) {
-        type = `h${Math.min(Math.max(level, 1), 6)}`
+        type = `h${writtenLevel(level)}`
         isHeading = true
       } else if (node.type.name === 'docListItem') {
         type = 'li'

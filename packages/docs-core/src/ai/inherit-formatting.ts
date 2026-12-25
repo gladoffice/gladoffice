@@ -131,7 +131,7 @@ export function inheritFrom(
     if (value != null) attrs[key] = value
   }
   const own = next.attrs ?? {}
-  const styledCode = isCodeStyle(old.attrs.styleId, opts.styles) && isCodeParagraph(own)
+  const styledCode = isCodeStyle(old.attrs.styleId, opts.styles) && isCodeParagraph(next)
   for (const [key, value] of Object.entries(own)) {
     // code that stays code keeps the look of its style
     if (styledCode && (key === 'shadingFill' || key === 'borders')) continue

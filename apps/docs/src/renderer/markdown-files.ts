@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { isCodeParagraph, isCodeStyle } from '@gladoffice/docs-core/code-paragraph'
+import { writtenLevel } from '@gladoffice/docs-core/editor/headings'
 import {
   exportContent,
   type DocumentNotes,
@@ -678,7 +679,7 @@ function exportBlock(
       content: codeContent(node, options),
     }
   }
-  if (!metadata && node.type === 'docParagraph' && isCodeParagraph(node.attrs, options.styles))
+  if (!metadata && node.type === 'docParagraph' && isCodeParagraph(node, options.styles))
     return { type: 'codeBlock', content: codeContent(node, options) }
   // a block outside the LaTeX subset opened as its `$$…$$` source (markdown-docx docx.ts): a
   // formula for as long as its text is one and no more
@@ -703,7 +704,7 @@ function exportBlock(
   if (!metadata?.group && content[0]?.text === '\n') content.shift()
   return {
     type: node.type === 'docHeading' ? 'heading' : 'paragraph',
-    ...(node.type === 'docHeading' ? { attrs: { level: node.attrs?.level ?? 1 } } : {}),
+    ...(node.type === 'docHeading' ? { attrs: { level: writtenLevel(node.attrs?.level) } } : {}),
     content,
   }
 }

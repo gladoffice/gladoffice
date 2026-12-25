@@ -5,6 +5,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { ReplaceStep } from '@tiptap/pm/transform'
 import type { DocDefaults, NumberingDef, StyleInfo } from '@gladoffice/docx-engine'
+import { writtenLevel } from '../headings'
 import { anchorAttrs, clipboardParaAttrs, paraContentSpec, blockAttrs } from './block-attrs'
 
 export const DocParagraph = Node.create({
@@ -136,7 +137,7 @@ export const DocHeading = Node.create({
     }))
   },
   renderHTML({ node }) {
-    const level = Math.min(Math.max(Number(node.attrs.level) || 1, 1), 6)
+    const level = writtenLevel(node.attrs.level)
     const attrs = blockAttrs(node)
     // heading by direct w:outlineLvl alone: the built-in h1-h6 font rules skip this class
     if (node.attrs.outlineOnly) attrs.class = `${attrs.class ?? ''} doc-outline-only`.trim()
