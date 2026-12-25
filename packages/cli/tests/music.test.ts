@@ -584,7 +584,7 @@ describe('music command', () => {
     expect(pdf.json().detail.warnings.join(' ')).toMatch(/right-to-left lyrics/)
   })
 
-  it('music render PDF shapes Devanagari lyrics: the vowel sign i drawn before its consonant', async () => {
+  it('music render PDF shapes Devanagari lyrics, which read back as written', async () => {
     const dir = tempDir()
     const doc = newScore('Hindi lyrics')
     const melody = doc.sections[0]!.bars[0]!.notes
@@ -595,8 +595,8 @@ describe('music command', () => {
     const pdf = await cli(['music', 'render', 'hi.gladmusic', '--out', 'hi.pdf'], dir)
     expect(pdf.code, pdf.stdout).toBe(0)
     const glyphs = await shownGlyphText(new Uint8Array(readFileSync(join(dir, 'hi.pdf'))))
-    // the glyphs as drawn, left to right: ि (U+093F) comes before न, its consonant
-    expect(glyphs.join('')).toContain('दुिनया')
+    // read back as written; the order drawn (ि before न) is pdf-text's own test, indic.test.ts
+    expect(glyphs.join('')).toContain('दुनिया')
   })
 
   it('music render PDF refuses to leave out characters no font draws, unless told to', async () => {

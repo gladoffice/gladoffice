@@ -936,7 +936,7 @@ the hosted fonts`, `a score PDF draws Korean, Hindi and Thai lyrics without the 
   editor and the CLI load fontkit) loads `regenerator-runtime` with it, in the browser and
   in Node. Acceptance:
   `a fontkit layout of Devanagari reorders the vowel sign i before its consonant`,
-  `music render PDF shapes Devanagari lyrics: the vowel sign i drawn before its consonant`.
+  `music render PDF shapes Devanagari lyrics, which read back as written`.
   These words, and Thai's, are drawn as RTL ones are, glyph by glyph where the font puts
   them; before 2026-12-24 pdf-lib laid them out by advances alone, so marks stood beside
   their letters. A syllable whose glyphs are drawn out of reading order spreads its
