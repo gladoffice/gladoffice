@@ -1,13 +1,57 @@
 // SPDX-License-Identifier: Apache-2.0
 // An edited table cell (docs/spec/docs-source-roundtrip.md, An edited paragraph): each written
 // paragraph in the place of the original it came from, inside the content control that held it.
-import type { CellParaPatch } from '../generate'
-import type { TableParagraph } from '../types'
+import {
+  mergeCellParaFormat,
+  PPR_CHILD_ORDER,
+  setPPrChange,
+  splitXmlChildren,
+  stripPPrChange,
+  type CellParaPatch,
+} from '../generate'
+import type { ParaFormat, TableParagraph } from '../types'
 import { editedParagraph, joinedParagraph } from './paragraph-merge'
+import { escapeXmlAttr } from '../xml-utils'
 import { EMPTY_SDT } from './values'
 
 type Seg = { start: number; end: number }
+export type CellParaFormat = ParaFormat & Pick<TableParagraph, 'styleId' | 'list' | 'pPrChange'>
 type RichPatch = Exclude<CellParaPatch, string | null>
+
+/** a w:pPr with one child put in its place, or taken out (null) */
+function withPPrChild(pPr: string, name: string, xml: string | null): string {
+  const open = /^<w:pPr(?: [^>]*)?>/.exec(pPr)?.[0]
+  const children = open ? splitXmlChildren(pPr.slice(open.length, -'</w:pPr>'.length)) : []
+  const others = children.filter((child) => child.name !== name)
+  if (xml) {
+    const rank = PPR_CHILD_ORDER.indexOf(name)
+    const at = others.findIndex((child) => PPR_CHILD_ORDER.indexOf(child.name) > rank)
+    others.splice(at < 0 ? others.length : at, 0, { name, xml })
+  }
+  if (!others.length) return ''
+  return `${open ?? '<w:pPr>'}${others.map((child) => child.xml).join('')}</w:pPr>`
+}
+
+/** the properties of a cell paragraph opened as `was`: only what is other in `now` is written */
+export function cellPPr(raw: string, now: CellParaFormat, was: CellParaFormat = {}): string {
+  const differs = (key: 'styleId' | 'list' | 'pPrChange') =>
+    JSON.stringify(now[key] ?? null) !== JSON.stringify(was[key] ?? null)
+  let out = mergeCellParaFormat(raw, now, was)
+  const style = differs('styleId')
+  if (style) {
+    const xml = now.styleId ? `<w:pStyle w:val="${escapeXmlAttr(now.styleId)}"/>` : null
+    out = withPPrChild(out, 'w:pStyle', xml)
+  }
+  // the list of the old style is written with the new one; one the style alone gives is switched off
+  if (differs('list') || (style && now.list)) {
+    const { ilvl, numId } = now.list ?? { ilvl: 0, numId: '0' }
+    const off = !now.list && (style || out.includes('<w:numPr>'))
+    const xml = `<w:numPr><w:ilvl w:val="${ilvl}"/><w:numId w:val="${escapeXmlAttr(numId)}"/></w:numPr>`
+    out = withPPrChild(out, 'w:numPr', off ? null : xml)
+  }
+  if (!differs('pPrChange')) return out
+  return now.pPrChange ? setPPrChange(out, now.pPrChange) : stripPPrChange(out)
+}
 
 /** a paragraph split from one in a content control: inside a repeating-section item, as
  * Word's own Enter there adds to the item; else after the controls that end with it */

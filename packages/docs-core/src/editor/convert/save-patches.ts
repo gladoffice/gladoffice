@@ -17,7 +17,6 @@ import {
   type FormulaDisplay,
   type ImageWrap,
   type NewImage,
-  type ParaFormat,
   type TableCell,
   type TableModel,
   type TextboxDisplay,
@@ -278,13 +277,14 @@ export function tableTextsPatchFromModel(
   // a join and an Enter in one cell keep its paragraph count, not each one's place
   const moved = (rich: { source?: number }[]) =>
     rich.some((p, i) => p.source !== undefined && p.source !== i)
-  const formatOf = (p: ParaFormat) => JSON.stringify(normalizedFormat(p))
+  const formatOf = (p: TableParagraph) =>
+    JSON.stringify([normalizedFormat(p), p.styleId, p.list, p.pPrChange])
   const marksOf = ({ paraMarkIns, paraMarkDel }: TableParagraph) => ({
     ins: paraMarkIns ?? null,
     del: paraMarkDel ?? null,
   })
   const look = (p: TableParagraph) =>
-    JSON.stringify([normalizedRuns(p.runs), normalizedFormat(p), marksOf(p)])
+    JSON.stringify([normalizedRuns(p.runs), formatOf(p), marksOf(p)])
   const placedIn =
     (was: TableParagraph[] | undefined) =>
     (p: TableParagraph): CellParaPatch => {

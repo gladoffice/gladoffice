@@ -62,9 +62,9 @@ rules those cases hold:
   - `a tracked table in a control reopens with its revision and the paragraph after it`
   - `an empty paragraph with attributes in a control keeps the bookmark after it`
 - A content control (or custom XML) inside a table cell is never dropped silently. Text
-  edits, paragraph splits and a paragraph's direction, alignment, spacing, indents and tabs are patched
+  edits, paragraph splits and a paragraph's style, list and other settings are patched
   in place, also while other rows are inserted, deleted or moved; a change the save can only
-  write by building the row again (a list) would lose the control, so the save is refused
+  write by building the row again (a drop cap, another number of cells) would lose the control, so the save is refused
   with a reason (`appDocsCellControlMoved`) and writes nothing. Deleting a whole row is
   allowed, and takes that row's controls only.
   - `a row edited while another is deleted keeps its control and its bytes`
@@ -358,7 +358,7 @@ one; an unedited paragraph costs nothing.
 - **In a table cell** (`packages/docx-engine/src/glad/cell.ts`) each paragraph is merged the same
   way, at its original's place and in the content control that holds it. A paragraph taken out
   or joined to another leaves what stands beside its text with the paragraph before it. A row
-  written again (other paragraph properties, a pasted paragraph, a changed table) and the text
+  written again (a drop cap, a pasted paragraph, a changed table) and the text
   of a nested table are not merged.
 - **A header or footer line and a paragraph of a text box** are merged too. A page number keeps
   the result the file has. A box paragraph whose page number shows another number than the one
@@ -411,11 +411,14 @@ engine.
   changed (a row inserted, deleted or moved) writes the rows the edit did not touch
   exactly as they were read. A row knows the opened row it was read as (`rowSource`); its
   edited cells are patched in that row's XML. The patch names the paragraph attributes it
-  writes; a row where any other one changed (a style, a list, one added to the schema later), or
+  writes (its style, list, alignment, spacing, indents, tabs, borders, shading, page flags and its
+  tracked change); a row where any other one changed (a drop cap, one added to the schema later), or
   its structure, is generated like a new row. Where that would drop a content control, the save
   is refused.
   - `of every paragraph attribute only the ones written in place leave a row in place`
-  - `a style set in a cell is written, or the save refused where a control would go`
+  - `a style, a list and other settings of a cell keep its row`
+  - `a style set on the second half of an Enter in a cell is saved`
+  - `a list in a cell changes its level and is taken off`
   - `a column added by the assistant refuses the save where a control would go`
   - `an empty cell that turns with its first letter leaves the control beside it`
   - `a line break replaced by Enter in a cell is saved as two paragraphs`

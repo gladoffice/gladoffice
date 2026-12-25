@@ -110,12 +110,12 @@ function readFormatting(signature: unknown): unknown[][][][] {
   }
 }
 
-/** the paragraph attributes the cell patch writes (mergeCellParaFormat, setMarkRevisions) */
+/** the paragraph attributes the cell patch writes (cellPPr, setMarkRevisions) */
 const PATCHED =
-  'bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentFirstLine tabStops paraMarkIns paraMarkDel'
+  'styleId kind numId ilvl bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentRight indentFirstLine tabStops pageBreakBefore keepNext keepLines widowControl suppressLineNumbers contextualSpacing borders borderLines shadingFill pPrChange paraMarkIns paraMarkDel'
 /** those the file has nothing of, and the comment ends: the save takes out a deleted comment's */
 const UNWRITTEN =
-  'docxIndex sectionBreak cellSource cellBefore aiChanged caretMarks markHidden bidiInferred commentStarts commentEnds'
+  'docxIndex sectionBreak cellSource cellBefore aiChanged caretMarks markHidden bidiInferred shadingDisplay shadingClear borderReset commentStarts commentEnds'
 const IN_PLACE = new Set(`${PATCHED} ${UNWRITTEN}`.split(' '))
 
 /** every other attribute, also one that is not known here: a change of it rebuilds the row */
@@ -132,8 +132,9 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
     const sources: unknown[] = []
     let source: unknown = null
     for (const paragraph of cell.content ?? []) {
+      const { styleId, kind, numId, ilvl, pPrChange } = paragraph.attrs ?? {}
       const entry = [
-        normalizedFormat(nodeFormat(paragraph)),
+        [normalizedFormat(nodeFormat(paragraph)), styleId, kind, numId, ilvl, pPrChange],
         unpatched(paragraph),
         inlineFormattingSignature(paragraph.content),
         [paragraph.attrs?.paraMarkIns ?? null, paragraph.attrs?.paraMarkDel ?? null],
@@ -141,13 +142,16 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
       // the second half of an Enter with its source's properties is written by the cell
       // patch like its source, so it does not rewrite the table
       const prev = out.at(-1)
-      const split =
+      const half =
         source != null &&
         paragraph.attrs?.cellSource === source &&
-        JSON.stringify(entry.slice(0, 2)) === JSON.stringify(prev?.slice(0, 2))
+        JSON.stringify(entry[1]) === JSON.stringify(prev?.[1])
+      const split = half && JSON.stringify(entry[0]) === JSON.stringify(prev![0])
       source = paragraph.attrs?.cellSource ?? null
       // after Enter at the very start the text, and its formatting, is in the second part
       if (split && (prev![2] as string[]).length === 0) out[out.length - 1] = entry
+      // a half with a look of its own is an edit, and still written in place
+      else if (half && !split) prev![0] = [prev![0], entry[0]]
       else if (!split) {
         out.push(entry)
         sources.push(source)
