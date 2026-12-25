@@ -71,17 +71,7 @@ beforeEach(async () => {
     ['West', 'Ann', 4],
     ['West', 'Cy', 8],
   ])
-  await f.runOps([
-    {
-      op: 'add_pivot',
-      sheetId: 'data',
-      sourceRange: 'A1:C5',
-      targetCell: 'F1',
-      rowFields: ['Region'],
-      values: [{ field: 'Sales', agg: 'sum' }],
-    },
-  ])
-  await settle()
+  await addAt('F1')
   expect(cells('F1:G4').at(-1)?.[1]).toBe(15)
 })
 const cells = (a1: string) => f.worksheet.getRange(a1).getValues()
@@ -192,19 +182,48 @@ it('a PivotTable reads its source sheet by any name, not the sheet that took the
   expect(readSheetFeatures(f.refs, 'data')).toContain(' source=Sales 2026!A1:C5 ')
 })
 
-it('members that differ only in case are one, on screen, after Refresh and in the records', async () => {
-  f.worksheet.getRange('A3').setValue('EAST')
+async function addAt(targetCell: string) {
   await f.runOps([
     {
       op: 'add_pivot',
       sheetId: 'data',
       sourceRange: 'A1:C5',
-      targetCell: 'J1',
+      targetCell,
       rowFields: ['Region'],
       values: [{ field: 'Sales', agg: 'sum' }],
     },
   ])
   await settle()
+}
+
+it('Refresh splits new text 007 from reformatted 7 in totals, slicers and records', async () => {
+  f.worksheet.getRange('A2:A3').setValues([[7], [7]])
+  f.worksheet.getRange('A3').setNumberFormat('0.0')
+  await addAt('J1')
+  expect(cells('J2:K2')).toEqual([['7.0', 3]])
+  f.select('J2')
+  slicer()
+  f.worksheet.getRange('A2').setNumberFormat('0.00')
+  f.worksheet.getRange('A3').setValue({ v: '007', t: 1 })
+  expect(handleRefreshPivot(ctx)).toBeNull()
+  expect(cells('J2:K5')).toEqual([
+    ['7.00', 1],
+    ['West', 12],
+    ['007', 2],
+    ['Grand Total', 15],
+  ])
+  const { id, members } = slicers[0]!
+  expect(members.map(({ label }) => label)).toEqual(['7', 'West', '007'])
+  handleSlicerToggle(ctx, id, members[0]!.member)
+  expect(cells('K2:K4').flat()).toEqual([12, 2, 14])
+  const { parts } = await f.saved()
+  const records = parts['xl/pivotCache/pivotCacheRecords2.xml']!
+  expect([...records.matchAll(/<r><x v="(\d)"/g)].map(([, at]) => at)).toEqual(['0', '2', '1', '1'])
+})
+
+it('members that differ only in case are one, on screen, after Refresh and in the records', async () => {
+  f.worksheet.getRange('A3').setValue('EAST')
+  await addAt('J1')
   const shown = [
     ['East', 3],
     ['West', 12],

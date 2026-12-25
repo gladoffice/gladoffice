@@ -269,10 +269,8 @@ and by button, and still takes keys`.
 - Texts of a field that differ only in case are one member, named as the first of them is written, as
   in Excel; "007" and 7, or "East" with a space behind and without, are two. Making, Refresh, a slicer
   and the saved records place a row in the same member (`packages/xlsx-gateway/src/glad/pivot-members.ts`).
-  At Refresh a cell that is no member's text goes to the one with the same number, such as 7 shown as
-  7.00 since, or the same text without the spaces around it: "007" or "East " typed since joins 7 or
-  "East" until the PivotTable is laid out anew.
-  Until 2026-12-25 "East" and "east" were two rows, and Refresh wrote the sum of both in each.
+  Refresh matches the exact spelling first, then ignores case and keeps spaces. A number shown
+  as 7.00 still belongs to 7, even when text "007" has been entered since the last Refresh.
 - After Edit PivotTable, by the dialog or the assistant, its slicers show the members that are shown and
   its timelines no range. A panel goes when the new layout has nothing for it: its field was taken out,
   or the PivotTable is the file's, whose new definition is read after a save. Undo brings it back. The
@@ -289,7 +287,8 @@ new PivotTable`, `the assistant is told of a new PivotTable`, `Subtotal beside a
 source is refused before it writes`, `a PivotTable reads its source sheet by any name, not the sheet
 that took the old one`, `Delete, Clear All and Sort leave the cells of a PivotTable, and a whole one
 can be cleared`, `members that differ only in case are one, on screen, after Refresh and in the
-records`, `after Edit PivotTable its slicer shows what is shown, or goes with its field`, `rows inserted in the
+records`, `Refresh splits new text 007 from reformatted 7 in totals, slicers and records`,
+  `after Edit PivotTable its slicer shows what is shown, or goes with its field`, `rows inserted in the
 source of a new PivotTable on another sheet are read by Refresh and the file, and Undo takes them back`,
   `rows inserted in the source of the file's PivotTable go into its definition and its cache once`, `a
 definition that comes after rows were inserted reads the moved source` (the save alone:

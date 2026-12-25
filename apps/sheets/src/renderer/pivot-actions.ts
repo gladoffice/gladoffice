@@ -221,7 +221,7 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
     if (!sourceSheet) {
       throw new Error(t('appPivotSourceSheetMissing', { name: definition.sourceSheet }))
     }
-    const sourceValues = readPivotSourceGrid(
+    const { values: sourceValues, cell } = readPivotSourceGrid(
       sourceSheet.getRange(definition.sourceRef),
       ctx.lazyWorkbookRef.current?.file.date1904 === true,
       pivotSourceValueFields(definition),
@@ -253,8 +253,9 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
       if (pivot.cachePath !== null && newPivotIndex(state, pivot.path) < 0)
         recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
     } else {
-      const newOutputRef = applyGrownPivotOutput(target, grown, data, bounds)
+      const newOutputRef = applyGrownPivotOutput(target, grown, data, bounds, cell)
       adoptPivotOutput(state, sheetMeta, pivot, grown, bounds, newOutputRef)
+      syncSlicers(ctx, pivot.path, grown)
     }
     refreshed += 1
   }
@@ -705,7 +706,7 @@ function applySlicerSelection(
   const sourceSheet = workbook.getSheetBySheetId(pivotSourceSheetId(state, pivot.path) ?? '')
   if (!sourceSheet) return t('appPivotSourceSheetMissing', { name: definition.sourceSheet })
   try {
-    const sourceValues = readPivotSourceGrid(
+    const { values: sourceValues, cell } = readPivotSourceGrid(
       sourceSheet.getRange(definition.sourceRef),
       ctx.lazyWorkbookRef.current?.file.date1904 === true,
       pivotSourceValueFields(definition),
@@ -714,7 +715,7 @@ function applySlicerSelection(
     if (next === definition) return null
     const { data } = recomputePivotData(next, sourceValues)
     const bounds = parseRange(definition.outputRef)
-    const newOutputRef = applyGrownPivotOutput(target, next, data, bounds)
+    const newOutputRef = applyGrownPivotOutput(target, next, data, bounds, cell)
     adoptPivotOutput(state, sheetMeta, pivot, next, bounds, newOutputRef)
     ctx.setPendingEdits(journalSize(state.editJournal), `${slicer.sheetId} pivot table`)
     return null
@@ -749,14 +750,19 @@ function swapPanel<P extends SlicerUiState | TimelineUiState>(
  * as no command could change or remove it: its field is no longer laid out, or the PivotTable is
  * the file's, whose new definition is read only after a save.
  */
-export function panelsAfterPivotEdit(ctx: PivotActionContext, pivotPath: string): void {
-  const definition = pivotDefinition(ctx.lazyWorkbookRef.current!, pivotPath)
-  const { slicers, timelines } = ctx
+function syncSlicers(ctx: PivotActionContext, path: string, definition: FoundPivot['definition']) {
+  const { slicers } = ctx
   for (const slicer of slicers) {
-    if (slicer.pivotPath !== pivotPath) continue
+    if (slicer.pivotPath !== path) continue
     const shown = definition ? slicerMembers(definition, slicer.field) : null
     swapPanel(ctx, ctx.setSlicers, slicers, slicer, shown && { ...slicer, ...shown })
   }
+}
+
+export function panelsAfterPivotEdit(ctx: PivotActionContext, pivotPath: string): void {
+  const definition = pivotDefinition(ctx.lazyWorkbookRef.current!, pivotPath)
+  syncSlicers(ctx, pivotPath, definition)
+  const { timelines } = ctx
   for (const timeline of timelines) {
     if (timeline.pivotPath !== pivotPath) continue
     const { sharedItems = [], grouping } = definition?.fields[timeline.field] ?? {}

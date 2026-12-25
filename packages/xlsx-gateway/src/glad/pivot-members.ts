@@ -3,14 +3,9 @@
 // saved (docs/spec/editors/spreadsheet-screen.md, A new PivotTable).
 type Cell = string | number | boolean | null | undefined
 
-/** What a value goes by, the closest first. The last finds the member of a cell that has another
- *  number format now, "7.00" for 7, and takes "007" and "East " along. */
 function names(value: Cell): string[] {
   const text = String(value ?? '')
-  const bare = text.trim().toLowerCase()
-  const number = Number(bare)
-  const exact = [`=${text}`, `~${text.toLowerCase()}`]
-  return bare === '' ? exact : [...exact, `?${Number.isFinite(number) ? number : bare}`]
+  return [`=${text}`, `~${text.toLowerCase()}`]
 }
 
 export class PivotMembers {
