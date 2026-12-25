@@ -18,6 +18,7 @@ import {
   type KindBuild,
   type WorkerOnUseRule,
 } from '../src/shell-registry'
+import { saveCode, savedFormats, type KindSaves } from '../src/save-code'
 
 /** each kind's likely parts after its opening (src/shell-registry.ts, `likelyAfterOpen`) */
 const likelyAfterOpen: Record<string, AfterOpenRule[]> = Object.fromEntries(
@@ -97,14 +98,15 @@ export function deadPreloadRules(
 /**
  * What each kind's save code (`saveCode`) is in and loads: `files`, those its offline list
  * (`editorAssets`) holds, and `missing`, one message for each it does not, since a save without
- * its part is refused (docs/spec/shell.md, Idle preload of the main editors). `imports`: what
+ * its part is refused, and for each format (`formatsOf`) no entry names, or an entry names and
+ * the kind does not write (docs/spec/shell.md, Idle preload of the main editors). `imports`: what
  * each module imports; `modules`: those of each chunk, a worker's under `worker:`;
  * `workerImports`: the chunks each worker chunk imports. Page and workers have copies of their
  * own, so each is asked for its own; a module a worker runs is the page's too only for when that
  * worker fails. What a start or a part imports counts with its own parts, but not on the page a
  * module of the opening's files (`openingAssets`): those load parts for every command, so one
- * that loads some for a save is a start itself. A start that has left the build, and an
- * exception (`leaves`) that matches nothing in it, are in `missing` too.
+ * that loads some for a save is a start itself. A start or an exception (`leaves`, `idle`) that
+ * has left the build is in `missing` too; an `idle` part is asked for like any, but not in `files`.
  */
 export function saveParts(
   imports: Record<string, ModuleImports>,
@@ -113,11 +115,15 @@ export function saveParts(
   editorAssets: Record<string, string[]>,
   openingAssets: Record<string, string[]>,
   kinds: string[] = Object.keys(editorSources),
-  builds: Record<string, Partial<KindBuild>> = kindBuild,
+  saves: Record<string, KindSaves> = saveCode,
+  formatsOf = savedFormats,
 ): { files: Record<string, Set<string>>; missing: string[] } {
   const isWorker = (file: string) => file.startsWith('worker:')
-  const page = Object.keys(modules).filter((file) => !isWorker(file))
-  const built = new Set(Object.values(modules).flat())
+  const page = new Set(Object.keys(modules).filter((file) => !isWorker(file)))
+  /** the files each module is in */
+  const holders = new Map<string, string[]>()
+  for (const [file, ids] of Object.entries(modules))
+    for (const id of ids) holders.set(id, [...(holders.get(id) ?? []), file])
   // a Set gives a loop also what is added meanwhile
   const reached = (start: string[], next: (one: string) => readonly string[] | undefined) => {
     const seen = new Set(start)
@@ -129,46 +135,52 @@ export function saveParts(
     const needed = (files[kind] = new Set<string>())
     const kept = (file: string) => editorAssets[kind]!.includes(file.replace(/^worker:/, ''))
     const opened = (openingAssets[kind] ?? []).flatMap((file) => modules[file] ?? [])
-    return (builds[kind]?.saveCode ?? []).flatMap(({ starts, why, leaves = [] }) => {
-      const gone = [
-        ...starts.filter((start) => !built.has(start)),
-        ...leaves.flatMap(({ module }) =>
-          [...built].some((id) => module.test(`/${id}`)) ? [] : module.source,
-        ),
-      ].map((name) => `${kind}: ${name} (${why}) matches no module`)
-      const lost = (from: string, within: string[], known: Set<string>) => {
-        const messages: string[] = []
-        const follow = (start: string) =>
-          reached([start], (at) => imports[at]?.still.filter((next) => !known.has(next)))
-        const walked = follow(from)
-        for (const at of walked) {
-          // a module the build left out loads nothing
-          if (!within.some((file) => modules[file]?.includes(at))) continue
-          for (const part of imports[at]?.lazy ?? []) {
-            if (leaves.some(({ module }) => module.test(`/${part}`))) continue
-            const holding = within.filter((file) => modules[file]?.includes(part))
-            const held = holding.filter(kept)
-            for (const file of held) needed.add(file)
-            if (holding.length && !held.length)
-              messages.push(`${kind}: ${at} (${why}) loads ${part} (${holding.join(', ')})`)
-            else if (!known.has(part)) for (const next of follow(part)) walked.add(next)
-          }
+    const own = saves[kind]
+    if (!own) return []
+    const { starts, leaves = {}, idle = {} } = own
+    const named = [...own.formats, ...Object.keys({ ...own.online, ...own.never })]
+    const formats = formatsOf(kind)
+    const gaps = [
+      ...formats.filter((format) => !named.includes(format)).map((f) => `${f} has no start`),
+      ...named.filter((format) => !formats.includes(format)).map((f) => `${f} is not written`),
+    ].map((gap) => `${gap} (apps/web/src/save-code.ts)`)
+    const gone = [...starts, ...Object.keys({ ...leaves, ...idle })]
+      .filter((id) => !holders.has(id))
+      .map((id) => `${id} is no module of the build`)
+    const walk = (from: string, within: Set<string>, known: Set<string>, all = true): string[] => {
+      const messages: string[] = []
+      const follow = (start: string) =>
+        reached([start], (at) => imports[at]?.still.filter((next) => !known.has(next)))
+      const walked = follow(from)
+      const holding = (id: string) => (holders.get(id) ?? []).filter((file) => within.has(file))
+      for (const at of walked) {
+        // a module the build left out loads nothing
+        if (!holding(at).length) continue
+        for (const part of imports[at]?.lazy ?? []) {
+          if (part in leaves || (!all && part in idle)) continue
+          const built = holding(part)
+          const held = built.filter(kept)
+          if (!all) for (const file of held) needed.add(file)
+          if (built.length && !held.length)
+            messages.push(`${at} loads ${part} (${built.join(', ')})`)
+          else if (!known.has(part)) for (const next of follow(part)) walked.add(next)
         }
-        return messages
       }
-      const walks = starts.filter((start) => built.has(start))
-      return gone.concat(
-        walks.flatMap((from) => {
-          const copies = Object.keys(modules).filter((f) => modules[f]!.includes(from) && kept(f))
-          if (!copies.length) return [`${kind}: ${from} (${why})`]
-          const workers = copies.filter(isWorker)
-          for (const file of workers.length ? workers : copies) needed.add(file)
-          if (!workers.length) return lost(from, page, new Set([...opened, ...starts]))
-          const loads = (file: string) => workerImports[file]?.map((f) => `worker:${f}`)
-          return workers.flatMap((file) => lost(from, [...reached([file], loads)], new Set(starts)))
-        }),
-      )
+      // once more for the files the first edit fetches, without the idle parts
+      if (all) walk(from, within, known, false)
+      return messages
+    }
+    const lines = starts.flatMap((from) => {
+      const built = holders.get(from) ?? []
+      const copies = built.filter(kept)
+      if (!copies.length) return built.length ? [`${from} is not kept`] : []
+      const workers = copies.filter(isWorker)
+      for (const file of workers.length ? workers : copies) needed.add(file)
+      if (!workers.length) return walk(from, page, new Set([...opened, ...starts]))
+      const loads = (file: string) => workerImports[file]?.map((f) => `worker:${f}`)
+      return workers.flatMap((file) => walk(from, reached([file], loads), new Set(starts)))
     })
+    return [...gaps, ...gone, ...lines].map((line) => `${kind}: ${line}`)
   })
   return { files, missing: [...new Set(missing)] }
 }

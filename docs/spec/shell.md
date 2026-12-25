@@ -2640,34 +2640,46 @@ worker's own lazy chunks in the offline copy`, `e2e/web/offline.spec.ts`).
       `apps/web/tests/editor-preload.test.ts`).
     - Every part a Save or a recovery copy loads is in the kind's offline list: a save whose
       part does not load is refused, and a browser keeps a failed `import()` failed for as
-      long as the page is open. So the build follows the code from where a Save and a recovery
-      copy start (`saveCode` in the `kindBuild` entry: `starts`, the modules on the page and in
-      every worker that saves; empty when a save loads nothing), through what those modules
-      import and every part they load, to the end, and fails on a part it reaches, or a file such
-      a part imports, that the list leaves out. It fails too on a start that is no longer in the
-      build. A part no save runs is
-      an exception (`leaves`), a line with its reason; one that matches nothing fails as well.
-      A kind that saves and has no `saveCode` does not compile. On the page the modules of the
-      kind's opening are not followed, as they load the parts of every other command: one that
-      loads a part for a save is a start itself. An `import()` of a name put together at run
-      time is not seen: for every kind that holds work, an E2E test edits and saves with the
-      line cut. The page and each worker have
-      copies of their own, and each is asked for its own (`the build fails on a part of a
-kind's save that its offline copy leaves out`, `the build also fails on a part that only a part of
-the save loads`,
+      long as the page is open. One table, `apps/web/src/save-code.ts`, names for each kind the
+      formats it writes, the recovery copy and a text file's other encodings among them, and the
+      modules that write them (`starts`, on the page and in every worker that saves). The build
+      follows the code from there, through what those modules import and every part they load, to
+      the end, and fails on a part it reaches, or a file such a part imports, that the list leaves
+      out. The formats are the app's own (`savedFormats`: what a kind of `kindRegistry` opens and
+      writes back, its Open with formats, and its Save As types in `conversions.json`): the build
+      fails on one the table does not name, and on a named one the kind does not write. A format
+      whose writer is not kept is named with the reason and its save is refused without a line
+      (`online`: the office converter's, and M4A outside the installed app), as is one that is
+      only opened (`never`). A part no
+      save runs is an exception (`leaves`): one module, never a pattern, with its reason. A start
+      or an exception that is no longer in the build fails it. A kind that saves and is not in
+      the table does not compile. On the page the modules of the kind's opening are not followed,
+      as they load the parts of every other command: one that loads a part for a save is a start
+      itself. An `import()` of a name put together at run time is not seen, so an E2E test goes
+      through the same table: format by format it opens a document, waits for the kept files,
+      cuts the line, edits, sees the recovery copy, saves and reads the edit back. The page and
+      each worker have copies of their own, and each is asked for its own (`the build fails on a
+part of a kind's save that its offline copy leaves out`, `the build also fails on a part that only a
+part of the save loads`, `every format a kind saves in, from the app's own lists, has a start or a
+reason`, `a new part, a new part of a part and a new package in the save of %s fail the build`,
       `a first offline save of %s finds the page's last steps, the document properties and the
 macros left out`, the same
-      file; E2E `a .pptx opens, presents and saves with a new picture for the first time
-offline`, `e2e/web/offline.spec.ts`).
+      file; E2E `<kind>: the first edit after the line is gone has a recovery copy and saves as
+<format>`, the usual format of each kind in `e2e/web/offline-saves.spec.ts`, the others in
+      `offline-saves.nightly.spec.ts`; `a .pptx opens, presents and saves with a new picture for
+the first time offline`, `e2e/web/offline.spec.ts`).
+    - An export's code need not be kept: without a line the export is refused with the reason and
+      the document stays as it was (E2E `an export whose code is not there is refused with the
+reason and keeps the document`, `e2e/web/offline-saves.spec.ts`).
     - Those files are the first of the opened editor's likely parts, so a document opened
       online gets its recovery copy and saves when the connection is lost before its first
-      edit; on a metered connection they come with the first edit (`what a save runs is
-fetched while idle, before the other likely parts`, the same file; E2E `an .xlsx edited for
-the first time offline has a recovery copy and saves`, `<kind>: the first edit after the line is
-gone has a recovery copy and saves`, `a .docx edited on a metered line has a
-recovery copy and saves once the line is gone`, `e2e/web/bad-networks.spec.ts`). Two limits: a
-      .docx saved with Embed fonts and a PDF text in a font of ours read a WOFF2 font, which
-      itself comes from the network.
+      edit. The writer of a format few documents have (`idle` in the table: Markdown and HTML,
+      .gladdoc, AVIF, Code & Text's data formats) comes with the on-use parts instead, and on
+      a metered connection with the first recovery copy or save that needs it (`what a save runs is
+fetched while idle, before the other likely parts`, the same file; E2E `a .docx edited on a metered
+line has a recovery copy and saves once the line is gone`, `e2e/web/bad-networks.spec.ts`). Two
+      limits: a .docx saved with Embed fonts and a PDF text in a font of ours read a WOFF2 font,
+      which itself comes from the network, as does the code that reads it.
     - A connection lost before they came refuses the save, and the next one asks again. On the
       page, an `import()` starts only when its files have been
       read: a browser keeps a failed one as failed until the page is loaded again, also under
