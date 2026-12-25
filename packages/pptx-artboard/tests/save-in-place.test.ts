@@ -234,10 +234,12 @@ describe('one small edit of a shape changes only that in the file', () => {
       shape(
         `<p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/>${paragraphs.map((p) => `<a:p>${spaced}${p}</a:p>`).join('')}</p:txBody>`,
       )
-    const xml = box(run('Hello') + br + run('office'), run('Next'))
     /** the saved text of each paragraph, a break as | */
-    const lines = async (edit: (lines: TextParagraph[]) => TextParagraph[]) => {
-      const slide = await saved(xml, (el) => {
+    const lines = async (
+      edit: (lines: TextParagraph[]) => TextParagraph[],
+      first = run('Hello') + br + run('office'),
+    ) => {
+      const slide = await saved(box(first, run('Next')), (el) => {
         const text = (el as GroupElement).children.at(-1) as TextElement
         text.paragraphs = edit(text.paragraphs!)
       })
@@ -267,6 +269,16 @@ describe('one small edit of a shape changes only that in the file', () => {
       'lo|office',
       'Next',
     ])
+    for (const [first, joined] of [
+      ['', 'office'],
+      ['Hello', 'Hellooffice'],
+    ] as const)
+      expect(
+        await lines(
+          ([a, b, ...rest]) => [{ ...a!, runs: [...(first ? a!.runs : []), ...b!.runs] }, ...rest],
+          (first && run(first)) + br + run('office') + br + run('last'),
+        ),
+      ).toEqual([`${joined}|last`, 'Next'])
   })
 
   it('typing at two places of a paragraph, or into an empty one, takes the looks there', async () => {

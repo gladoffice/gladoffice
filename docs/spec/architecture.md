@@ -366,7 +366,8 @@ with no connection asks to connect once`.
   that is gone gets a 404 page) fails its job at once, and every failed conversion forgets
   the module list, so the next attempt reads it again. So does one that cannot be reached,
   also in Safari and Firefox, whose frame then fires no event (`a converter page that cannot be reached
-fails the job within seconds where its frame says nothing`, `frame-offline.test.ts`; E2E,
+fails the job within seconds where its frame says nothing`, `frame-offline.test.ts`; the page is asked for twice, a second apart, for `one broken request
+never fails a converter page that loads slowly`; E2E,
   `offline-saves.nightly.spec.ts`, the saves refused with the line gone). The frame fails a job at once when
   LibreOffice's scripts never open their port or a document cannot be written into its
   file system. Acceptance: `a converter page that loads without saying ready fails the job

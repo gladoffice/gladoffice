@@ -387,7 +387,7 @@ describe('forms engine', () => {
   });
 
   it('of two buttons with one value in /Opt, the one that is ticked is on', async () => {
-    for (const [name, flags] of Object.entries({ radio: 49152, box: 0 })) {
+    for (const [name, flags] of Object.entries({ radio: 49152, box: 0, locked: 49153 })) {
       const button = (state: number) => ({
         num: 11 + state,
         body: `<< /Type /Annot /Subtype /Widget /P 3 0 R /Parent 10 0 R /AS /Off /Rect [20 ${20 + state * 20} 40 ${35 + state * 20}] /AP << /N << /${state} 9 0 R /Off 9 0 R >> >> >>`,
@@ -423,6 +423,7 @@ describe('forms engine', () => {
         expect([name, ticked()]).toEqual([name, [index]]);
       }
       expect(toLatin1(doc.saveWithoutSecurity())).toMatch(/\/V\s*\/2\b/);
+      expect(readFields(doc, 0)[2]!.flags & 1).toBe(flags & 1);
       setFieldValue(doc, 0, 2, false);
       expect(ticked()).toEqual([]);
       // form data names the value only: the first button that has it
@@ -509,6 +510,12 @@ describe('forms engine', () => {
       `${num} 0 obj\n<<${dict} /Length ${body.length}>>\nstream\r\n${body}\r\nendstream\nendobj\n`;
     const packed = `%FDF-1.5\n${stream(2, `/Type /ObjStm /N 2 /First ${head.length} /Filter /FlateDecode`, data)}${stream(4, '/Type /XRef /W [1 1 1] /Size 5 /Root 1 0 R', '\0\0\0')}startxref\n0\n%%EOF`;
     expect(parseFdfValues(packed)).toEqual(values);
+    // another stream before the packed one, and a value that says trailer
+    const picture = stream(6, '/Type /XObject /Filter /DCTDecode', 'jpeg');
+    const said = '7 0 obj\n<< /T (c) /V (boat trailer) >>\nendobj\n';
+    expect(parseFdfValues(packed.replace('2 0 obj', () => `${said}${picture}2 0 obj`))).toEqual(
+      values,
+    );
   });
 
   it('XFDF is read as XML, however another program writes it', () => {

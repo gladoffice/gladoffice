@@ -17,6 +17,7 @@ import {
 import {
   parseRelationships,
   partPathForRels,
+  removePartOverride,
   removeRelationshipById,
   type ParsedRelationship,
 } from './xlsx-sheets'
@@ -215,8 +216,9 @@ async function cleanupRemovedAnchorRelationships(
     new Map([[relsPath, relsXml]]),
   )
   const contentTypesPath = '[Content_Types].xml'
-  const originalContentTypes = removedParts.size === 0 ? '' : await pkg.readText(contentTypesPath)
-  const contentTypes = removePartOverrides(originalContentTypes, removedParts, await pkg.paths())
+  let contentTypes = removedParts.size === 0 ? '' : await pkg.readText(contentTypesPath)
+  const originalContentTypes = contentTypes
+  for (const path of removedParts) contentTypes = removePartOverride(contentTypes, path)
 
   // All validation and relationship-graph reads above complete before the
   // package overlay is mutated, so unsupported chart dependencies fail closed.

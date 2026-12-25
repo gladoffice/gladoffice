@@ -94,6 +94,7 @@ import {
   nextFreeRelationshipId,
   nextFreeRelationshipIds,
   maxSheetIdInWorkbook,
+  parseRelationships,
   parseSheetElements,
   partPathForRels,
   pivotCacheReadsFromSheet,
@@ -2249,7 +2250,7 @@ async function applySheetPlanToPackage(
         const childRelsPath = names.find(relsPathFor(part))
         if (childRelsPath === undefined) continue
         owned.add(childRelsPath)
-        for (const entry of await ours.relationshipsOf(pkg, childRelsPath)) {
+        for (const entry of parseRelationships(await pkg.readText(childRelsPath))) {
           const target = entry.external ? undefined : names.target(part, entry.target)
           if (target !== undefined) queue.push(target)
         }
@@ -2274,7 +2275,7 @@ async function applySheetPlanToPackage(
     if (!/\.rels$/i.test(relsPath) || dyingRelsParts.has(relsPath)) continue
     const owner = names.find(partPathForRels(relsPath)) ?? partPathForRels(relsPath)
     if (removedPathSet.has(owner)) continue
-    for (const entry of await ours.relationshipsOf(pkg, relsPath)) {
+    for (const entry of parseRelationships(await pkg.readText(relsPath))) {
       if (entry.external) continue
       const target = names.target(owner, entry.target)
       if (target !== undefined && removedOwnedParts.has(target)) keepQueue.push(target)
@@ -2285,7 +2286,7 @@ async function applySheetPlanToPackage(
     if (!removedOwnedParts.delete(part)) continue
     const childRelsPath = names.find(relsPathFor(part))
     if (childRelsPath !== undefined && removedOwnedParts.delete(childRelsPath)) {
-      for (const entry of await ours.relationshipsOf(pkg, childRelsPath)) {
+      for (const entry of parseRelationships(await pkg.readText(childRelsPath))) {
         const target = entry.external ? undefined : names.target(part, entry.target)
         if (target !== undefined) keepQueue.push(target)
       }

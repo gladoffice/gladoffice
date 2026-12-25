@@ -787,6 +787,7 @@ export const en = {
   'convert.pagesAsImages': 'Converted to images, not editable text: page {pages}',
   'convert.pagesLeftOut':
     'Not converted to cells: page {pages}. If a page is a scan, run OCR first.',
+  'convert.commentsLeftOut': 'Comments and marks that are not in the new file: {count}',
   'convert.noImages': 'No images found',
   'imageTools.crop': 'Crop image',
   'imageTools.cutout': 'Remove background',

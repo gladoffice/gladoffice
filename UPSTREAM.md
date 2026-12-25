@@ -21,9 +21,9 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 211           |
 | pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 2422          |
+| xlsx-gateway | `6f20ab6380`    | 2409          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
-| docx-engine  | `6f20ab6380`    | 3569          |
+| docx-engine  | `6f20ab6380`    | 3558          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when

@@ -34,7 +34,7 @@ import { canonical, fitsText, graphic, same, unlabelled } from './save-compare'
 import { boxesOf, hasEquation, keepXml, tidy } from './save-in-place'
 import type { PptxBase } from './save-slides'
 import { ownIds } from './shape-ids'
-import { dropParagraphEffects, unplayedParagraphs } from './triggers'
+import { moveParagraphEffects, unplayedParagraphs } from './triggers'
 
 /** Whether `xml` holds an embedded or linked object (a workbook, a Word document). */
 const hasObject = (xml: string): boolean => /<p:oleObj\b/.test(xml)
@@ -190,9 +190,10 @@ export function followShape(
   const slide = opened.deck.slides[index]!
   const timing = slide.bodySuffix
   const unplayed = (xml: string) => unplayedParagraphs(slide, spid, xml, animated)
-  if (unplayed(now) > unplayed(was))
+  const before = unplayed(was)
+  moveParagraphEffects(slide, spid, [was, now])
+  if (unplayed(now) > before)
     notice.push({ page: index, kind: 'animation-effect', element: UNPLAYED })
-  dropParagraphEffects(slide, spid, now)
   tidy(opened, index, was + (slide.bodySuffix === timing ? '' : timing))
 }
 

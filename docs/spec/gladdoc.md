@@ -124,8 +124,17 @@ that holds them already counts as written; any other is refused`, both writers).
     path, and a sheet or page its reader finds unlisted refuses every save until it is gone. The
     app's notice names that file, not one of the package's own, and says to save under another
     name or to move it out of the folder; nothing removes it unasked (`a file an interrupted save
-left is named, with what to do about it`, `packages/platform/tests/package-folder.test.ts`) (`a save run again after one that stopped is refused over what it wrote, and leaves no
-marker`, `unpack run again after a save that stopped is refused: save under another name`).
+left is named, with what to do about it`, `packages/platform/tests/package-folder.test.ts`) (`a save run again after one that stopped without a note is refused over what it wrote`, `unpack run again after a save that stopped is refused: save under another name`).
+    Before its first new file such a save writes a note, `.gladoffice-save`, and removes it when
+    it ends, also when it fails: a line `<sha256> <path>` for each text it writes, then the time,
+    written anew each minute. For ten minutes from that time the save may still run (another
+    window, the CLI), so its files refuse any other save as above; after that a later save
+    counts a file the note names as the package's own, only while it holds exactly those bytes
+    (or none yet), so it is written over or removed as any owned file; one that someone put or
+    changed there is theirs and refuses the save as above (`a save the computer went off in`,
+    `a save run again after one that stopped goes through by its note, never over a changed
+file`, `two saves at once, stopped at every step of both, never leave a manifest whose files are
+missing`). An audio project's folder has its own writer and no note.
   - **Plan.** Before anything is written it refuses, with "save under another name": a save
     that needs a file to become a folder or a folder a file (`a file that becomes a folder is
 refused, nothing written`, `a folder where a file now goes is refused, nothing written or
@@ -163,11 +172,12 @@ replaces files leaves the folder as it was, and goes through later`). What is pu
     two never a manifest whose texts are missing (`one fault at any step leaves a complete version`,
     `two faults at any steps leave no manifest whose texts are missing`). When a file cannot be
     put back, the error says so and the new files stay, for the new text may name them (`a stopped save that cannot
-be undone keeps its new files, which the old ones may name`). Both writers share these steps
+be undone keeps its new files, which the old ones may name`), also on a full disk or a missing drive
+    (`a full disk that also stops the way back is said as a folder that may hold both versions`). Both writers share these steps
     (`@gladoffice/platform/folder-writes`). A temporary
     file's name is short, so a 255-byte name is written (`a name of 255 bytes is written: the
 temporary file name stays short`). Each removal is an owned entry, never recursive; a
-    medium that cannot be removed, or in the app an emptied folder, stays and the save stands; a
+    medium that cannot be removed, or an emptied folder, stays and the save stands; a
     folder goes only when it is left empty (`a folder that gained an entry after the listing is
 left, not removed`, `a folder holding a link is never removed, nor the link`).
   - **Known limits: a folder changed by another program during the save** (owner decision,
@@ -639,13 +649,12 @@ not read`). The CLI lists a folder to at most 100,000 files and folders, a bound
     the listing less the removed files and the folders they leave empty, plus the written files
     and their new folders; `a save never leaves the folder over what a listing walks`; `a save
 that leaves the folder exactly at what a listing walks is made, emptied folders taken off`). A
-    folder the save leaves empty but cannot remove fails the save, named, never a silent
-    success (`a folder the save leaves empty but cannot remove fails the save, named`); a folder
+    folder the save leaves empty but cannot remove stays, named on stderr, and the save stands, for
+    every file is saved by then (`a folder the save leaves empty but cannot remove stays, named, and the save stands`); a folder
     is removed only once it is seen empty, so one the save keeps is never tried, whatever its
     parent's permissions (`a folder the save keeps is never tried, whatever its parent’s
 permissions`); each folder a removal touched is looked at once, deepest first, after all
-    removals, and one it cannot list fails the save, named (`an emptied folder the save cannot
-list fails the save, named`); a concurrent change stays a known limit.
+    removals, and one it cannot list stays the same way (`an emptied folder the save cannot list stays, named, and the save stands`); a concurrent change stays a known limit.
     Every path counts a package's entries one way, its files and the folders that hold
     them (`entryCount`: `a previous package over its entry limit with its folders counted owns
 nothing: nothing removed`). A previous

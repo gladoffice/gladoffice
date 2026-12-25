@@ -462,7 +462,7 @@ box in a PDF without a form leaves a form dictionary with its /Fields`,
     `AFNumber_Format(…)` or `AFPercent_Format(…)` shows its number as that format does
     (`$1,234.50`), read from the call's arguments without running it (`formattedValue`); the
     stored value stays. So does one of `AFDate_FormatEx(…)`, for a date of three numbers in the
-    order of the format or with the year first, and of `AFSpecial_Format(…)` (ZIP codes,
+    order of the format or with the year first, and a time when the format has one, and of `AFSpecial_Format(…)` (ZIP codes,
     telephone and social security numbers), when the digits are as many as it takes. A negative amount in red shows a minus, in black.
     The field's length limit counts what is typed and does not cut the formatted number (`the length
 limit of a field does not cut its formatted number`); a comb with too few cells, and a field
@@ -718,7 +718,7 @@ command line (pdf-agent.md).
   - Named as not searched: attached files of any other kind (by name, with `…` for redacted
     words) and those that are not surely text; XMP that cannot be read, as in a protected
     PDF, whose XMP PDFium does not decrypt; a JPEG or JPEG 2000 whose own bytes hold Exif, XMP, IPTC
-    or a comment; every other stream (a script or a field value
+    or a comment, but for an Exif block in which every byte is part of a number, as Word writes it; every other stream (a script or a field value
     kept as a stream, a program's private data, sound, 3D). A place that is already named as holding the text is not
     named again. When the file's structure cannot be read, every place is named.
   - Neither searched nor named: two things that only a drawing's instructions say, **the

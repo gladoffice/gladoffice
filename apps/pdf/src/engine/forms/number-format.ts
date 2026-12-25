@@ -38,22 +38,44 @@ export function formattedValue(value: string, script: string): string {
   if (date) return formattedDate(value, date[2]!);
   const kind = SPECIAL.exec(script)?.[1];
   if (!kind) return formattedNumber(value, script);
-  const parts = /^[\d\s().-]+$/.test(value) && SPECIALS[+kind]!.exec(value.replace(/\D/g, ''));
+  const parts =
+    /^[\d\s(][\d\s().-]*$/.test(value) && SPECIALS[+kind]!.exec(value.replace(/\D/g, ''));
   if (!parts) return value;
   const [first, ...rest] = parts.slice(1);
   if (kind === '2') return (first ? `(${first}) ` : '') + rest.join('-');
   return [first, ...rest].filter(Boolean).join('-');
 }
 
-/** A date of numbers, in the order of the format's day, month and year, or year first. */
+/** A date of numbers, in the order of the format's day, month and year, or year first, with the
+ * time when the format has one. */
 function formattedDate(value: string, format: string): string {
-  const parts = format.match(/m+|d+|y+|[^mdy]+/g)!;
+  const parts = format.match(/m+|d+|y+|H+|h+|M+|s+|t+|[^mdyHhMst]+/g)!;
   // ddd and dddd are the day of the week
   const order = parts.flatMap((part) => (/^([my]+|dd?)$/.test(part) ? [part[0]!] : []));
-  const numbers = /^(\d{1,4})([-./ ]+)(\d{1,2})\2(\d{1,4})$/.exec(value.trim());
-  // a time or a word in the format is not read here
-  if (!numbers || [...order].sort().join('') !== 'dmy' || /[a-ce-ln-xz]/i.test(format))
+  const numbers =
+    /^(\d{1,4})([-./ ]+)(\d{1,2})\2(\d{1,4})(?: +(\d{1,2}):(\d\d)(?::(\d\d))?(?: *([ap])m)?)?$/i.exec(
+      value.trim(),
+    );
+  // in Acrobat M is a minute; a word in the format is not read here
+  const timed = /[HhMst]/.test(format);
+  if (
+    !numbers ||
+    [...order].sort().join('') !== 'dmy' ||
+    parts.some(
+      (part) => /[a-z]/i.test(part) && !/^(m{1,4}|d{1,4}|yy|yyyy|HH?|hh?|MM?|ss?|tt?)$/.test(part),
+    ) ||
+    timed !== !!numbers[5]
+  )
     return value;
+  const [typed, minute, second] = [numbers[5], numbers[6], numbers[7]].map(Number) as [
+    number,
+    number,
+    number,
+  ];
+  const half = numbers[8]?.toLowerCase();
+  if (half && (typed < 1 || typed > 12)) return value;
+  const hour = half ? (typed % 12) + (half === 'p' ? 12 : 0) : typed;
+  if (hour > 23 || minute > 59 || second > 59) return value;
   const iso = numbers[1]!.length > 2;
   const at = (letter: string) =>
     Number(numbers[[1, 3, 4][(iso ? ['y', 'm', 'd'] : order).indexOf(letter)]!]);
@@ -76,6 +98,16 @@ function formattedDate(value: string, format: string): string {
     mmmm: named({ month: 'long' }),
     yy: two(year % 100),
     yyyy: String(year),
+    H: String(hour),
+    HH: two(hour),
+    h: String(hour % 12 || 12),
+    hh: two(hour % 12 || 12),
+    M: String(minute),
+    MM: two(minute),
+    s: String(second || 0),
+    ss: two(second || 0),
+    t: hour < 12 ? 'a' : 'p',
+    tt: hour < 12 ? 'am' : 'pm',
   };
   return parts.map((part) => shown[part] ?? part).join('');
 }

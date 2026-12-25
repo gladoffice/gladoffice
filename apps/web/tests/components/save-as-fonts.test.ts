@@ -137,6 +137,19 @@ it('a format without fonts, a cancelled dialog or an untouched row chooses nothi
   expect(choose).not.toHaveBeenCalled()
 })
 
+it('the row has its place before its list has loaded, so Save does not move', async () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  void askSaveFormat('a.docx', formats, formats[0], 'docs', {
+    state: async () => state,
+    choose: vi.fn(),
+  }).catch(() => {})
+  flushSync()
+  const row = target.querySelector('.save-format-fonts')
+  expect(row?.childElementCount).toBe(0)
+  await vi.waitFor(() => expect(row?.querySelector('.font-embed-switch input')).toBeTruthy())
+})
+
 it('an editor without a font list leaves the row out', async () => {
   const target = document.body.appendChild(document.createElement('div'))
   component = mount(Dialogs, { target })

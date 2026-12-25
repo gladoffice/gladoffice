@@ -324,7 +324,12 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     ['2026-01-03', 'AFDate_FormatEx("m/d/yy");', '1/3/26'],
     ['3.1.1999', 'AFDate_FormatEx("dddd, d mmmm yyyy")', 'Sunday, 3 January 1999'],
     ['03.01.2026', 'AFDate_FormatEx("dd.mm.yyyy")', '03.01.2026'],
-    // no date in this order, a word, a part of a date, and a format with a time
+    ['1/3/26 14:05', 'AFDate_FormatEx("dd.mm.yyyy HH:MM")', '01.03.2026 14:05'],
+    ['1/3/26 2:05 PM', 'AFDate_FormatEx("m/d/yy h:MM tt")', '1/3/26 2:05 pm'],
+    ['1/3/26 00:05', 'AFDate_FormatEx("m/d/yy h:MM tt")', '1/3/26 12:05 am'],
+    ['1/3/26 25:05', 'AFDate_FormatEx("m/d/yy HH:MM")', '1/3/26 25:05'],
+    ['1/3/26 14:05', 'AFDate_FormatEx("dd.mm.yyyy")', '1/3/26 14:05'],
+    // no date in this order, a word, a part of a date, and a time only one of the two has
     ['25/12/2026', 'AFDate_FormatEx("mm/dd/yyyy")', '25/12/2026'],
     ['3 Jan 2026', 'AFDate_FormatEx("dd.mm.yyyy")', '3 Jan 2026'],
     ['1/26', 'AFDate_FormatEx("mm/yy")', '1/26'],
@@ -334,6 +339,7 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     ['123456789', 'AFSpecial_Format(1);', '12345-6789'],
     ['02108', 'AFSpecial_Format(0);', '02108'],
     ['123456789', 'AFSpecial_Format(3);', '123-45-6789'],
+    ['-12345', 'AFSpecial_Format(0);', '-12345'],
     ['+49 30 1234', 'AFSpecial_Format(2);', '+49 30 1234'],
     ['12', 'AFSpecial_Format(3);', '12'],
   ])('the value %s with %s shows %s', (value, script, shown) => {

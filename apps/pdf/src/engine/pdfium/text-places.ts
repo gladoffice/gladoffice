@@ -10,7 +10,7 @@ import { resolveValue, rewriteCanonicalPdf, set } from '../pdfdoc/compact';
 import type { CanonicalPdf, Value } from '../pdfdoc/compact';
 import { xmpStreams } from '../pdfdoc/scrub';
 import { isText, readText } from '../pdfdoc/stringSecurity';
-import { fromLatin1 } from '../text/pdfdoc/bytes';
+import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 import { decodeFormContent } from '../text/pdfdoc/formContent';
 import { PdfDocument } from './document';
 import { readMetadata } from './metadata';
@@ -46,6 +46,47 @@ const WORDLESS =
 const DRAWS = ['FunctionType', 'ShadingType', 'HalftoneType'];
 /** What a picture's own Exif, XMP, IPTC or comment starts with. */
 const PICTURE_DATA = /Exif\0|http:\/\/ns\.adobe|Photoshop 3|uuid|xml |\xff[\xfe\x64]/;
+
+/** Bytes of a number, by its type in Exif; the other types may hold text. */
+const NUMBERS: Record<number, number> = { 1: 1, 3: 2, 4: 4, 5: 8, 9: 4, 10: 8 };
+
+/** Whether `exif` (from its byte order on) is all numbers, as Word writes it into its pictures:
+ * what is read as one is blanked, and nothing else may be left. */
+function onlyNumbers(exif: string): boolean {
+  const left = fromLatin1(exif);
+  const blank = (at: number, size: number) => left.fill(0, at, at + size);
+  const byte = (at: number) => exif.charCodeAt(at) || 0;
+  const [high, low] = exif[0] === 'I' ? [1, 0] : [0, 1];
+  const u16 = (at: number) => byte(at + high) * 256 + byte(at + low);
+  const u32 = (at: number) => u16(at + high * 2) * 65536 + u16(at + low * 2);
+  const directories = [u32(4)];
+  blank(0, 8);
+  for (const at of directories) {
+    const end = at + 2 + u16(at) * 12;
+    // a second directory describes a thumbnail
+    if (end + 4 > exif.length || directories.length > 4 || u32(end)) return false;
+    blank(at, 2);
+    for (let entry = at + 2; entry < end; entry += 12) {
+      const [tag, type, count] = [u16(entry), u16(entry + 2), u32(entry + 4)];
+      const size = NUMBERS[type];
+      if (!size || count > (size > 1 ? 6 : 1)) return false;
+      if (/^(8769|8825|a005)$/.test(tag.toString(16))) directories.push(u32(entry + 8));
+      const apart = size * count > 4;
+      blank(entry, apart ? 12 : 8);
+      blank(apart ? u32(entry + 8) : entry + 8, size * count);
+    }
+  }
+  return left.every((rest) => rest === 0);
+}
+
+/** Whether a JPEG's or JPEG 2000's own bytes may hold words. */
+function hasOwnText(picture: string): boolean {
+  const at = picture.indexOf('\xff\xe1');
+  const size = picture.charCodeAt(at + 2) * 256 + picture.charCodeAt(at + 3);
+  const block = at < 0 ? '' : picture.slice(at + 4, at + 2 + size);
+  const numbers = block.startsWith('Exif\0\0') && onlyNumbers(block.slice(6));
+  return PICTURE_DATA.test(numbers ? picture.replace(block, '') : picture);
+}
 
 /** One form for every way to write the same words; PDFium's hyphen at a line's end is U+0002. */
 const plain = (text: string) =>
@@ -141,8 +182,8 @@ function searchObjects(pdf: CanonicalPdf, look: Look, miss: Say<void>) {
     else if (get(value, 'Width')) {
       pictures.add(num);
       const filters = JSON.stringify(resolveValue(pdf, get(value, 'Filter')) ?? '');
-      const says = () => PICTURE_DATA.test(new TextDecoder('latin1').decode(stream));
-      if (/DCT|JPX/.test(filters) && (filters.includes(',{') || says())) miss('properties');
+      const says = () => filters.includes(',{') || hasOwnText(toLatin1(stream!));
+      if (/DCT|JPX/.test(filters) && says()) miss('properties');
     } else if (key !== 'Contents' && !DRAWS.some((entry) => get(value, entry))) miss(place);
   };
 

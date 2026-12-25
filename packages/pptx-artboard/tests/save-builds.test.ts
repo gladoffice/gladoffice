@@ -190,7 +190,36 @@ it('a paragraph added to a list a kept click sequence builds is named also when 
   expect(said).toContain('animation-effect paragraph')
 })
 
-it('a paragraph removed from a list that builds by paragraph takes only the effect no paragraph has', async () => {
+it('a paragraph added to a list written again is not named for another list a kept click sequence builds', async () => {
+  const box = (xml: string) => xml.replaceAll('spTgt spid="40"', 'spTgt spid="2"')
+  const played = TIMING.replace('</p:seq>', (end) => end + box(sequence(twice(0))))
+  const { said } = await saves(played, ['One', 'Two', 'Three', 'Four'], (list) => {
+    list.animation = { ...list.animation!, duration: 2 }
+  })
+  expect(said).not.toContain('animation-effect paragraph')
+})
+
+/** the paragraph of each effect, in the order they play */
+const played = (xml: string | undefined) =>
+  [...xml!.matchAll(/<p:pRg st="(\d+)" end="\1"/g)].map((m) => Number(m[1]))
+
+it('a paragraph removed from a list that builds by paragraph takes its own effect, the others go on with theirs', async () => {
   expect(await timing('One', 'Two')).toBe(TIMING.replace(THIRD, ''))
-  expect(await timing('Two', 'Three')).toBe(TIMING.replace(THIRD, ''))
+  // the second came with the first, the third on a click of its own
+  const left = await timing('Two', 'Three')
+  expect(played(left)).toEqual([0, 1])
+  expect([...left!.matchAll(/nodeType="(\w+Effect)"/g)].map((m) => m[1])).toEqual([
+    'withEffect',
+    'clickEffect',
+  ])
+  expect(played(await timing('One', 'Three'))).toEqual([0, 1])
+})
+
+it('paragraphs in another order or typed again keep their effects', async () => {
+  expect(played(await timing('Three', 'One', 'Two'))).toEqual([1, 2, 0])
+  expect(await timing('One', 'Second', 'Three')).toBe(TIMING)
+  expect(played(await timing('Three', 'Second', 'One'))).toEqual([2, 1, 0])
+  const added = await saves(TIMING, ['Zero', 'One', 'Two', 'Three'])
+  expect(played(added.timing)).toEqual([1, 2, 3])
+  expect(added.said).toEqual(['animation-effect paragraph'])
 })

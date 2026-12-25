@@ -42,6 +42,8 @@ export const IDLE_MS = 600_000
  * long-lived tab asking for a release's folder that is gone gets a 404 page.
  */
 export const READY_MS = 5_000
+/** before a converter page that could not be fetched is asked for again */
+export const ASK_AGAIN_MS = 1000
 
 type Job = Parameters<Runner['run']>[1]
 
@@ -208,8 +210,9 @@ function iframe(src: string): ConverterFrame {
       const onLoad = () => handler({ type: 'loaded' })
       addEventListener('message', onMessage)
       frame.addEventListener('load', onLoad)
-      // Safari and Firefox fire no load for a page they could not reach
-      fetch(src).catch(onLoad)
+      // Safari and Firefox fire no load for a page they could not reach. Asked twice: one broken
+      // request says nothing of a frame that is still loading
+      fetch(src).catch(() => setTimeout(() => fetch(src).catch(onLoad), ASK_AGAIN_MS))
       return () => {
         removeEventListener('message', onMessage)
         frame.removeEventListener('load', onLoad)

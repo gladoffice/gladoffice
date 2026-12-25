@@ -30,17 +30,18 @@ export function parseFdfValues(src: string): Map<string, string[]> {
     return value?.kind === 'atom' ? Number(value.raw) : 0;
   };
   // a file with cross-reference streams has no trailer, and its objects packed
-  let trailer = src.includes('trailer')
-    ? parseValue(src.slice(src.lastIndexOf('trailer') + 'trailer'.length))
-    : undefined;
+  const last = [...src.matchAll(/\btrailer\s*(?=<<)/g)].at(-1);
+  let trailer = last && parseValue(src.slice(last.index + last[0].length));
   for (const place of places.values()) {
-    const kind = /^\s*<<[^]{0,2000}?\/Type\s*\/(XRef|ObjStm)\b/.exec(
-      src.slice(place, place + 2100),
-    );
-    if (!kind) continue;
+    // cheap first: most objects are plain fields
+    if (!/^\s*<<[^]{0,2000}?\/Type\s*\/(XRef|ObjStm)\b/.test(src.slice(place, place + 2100)))
+      continue;
     const holder = parseValue(src.slice(place));
-    if (kind[1] === 'XRef') trailer = holder;
-    else {
+    // the words may be the next object's
+    const type = get(holder, 'Type');
+    const kind = type?.kind === 'atom' ? type.raw : '';
+    if (kind === '/XRef') trailer = holder;
+    else if (kind === '/ObjStm') {
       const start = place + /stream\r?\n/.exec(src.slice(place))!.index;
       const at = src.indexOf('\n', start) + 1;
       const data = fromLatin1(src.slice(at, at + number(holder, 'Length')));
