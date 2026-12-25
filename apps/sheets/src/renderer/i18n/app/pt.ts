@@ -202,8 +202,7 @@ export const pt = {
   appWorkbookNotReady: 'A pasta de trabalho não está pronta.',
   appOpenWorkbookFirst: 'Abra uma pasta de trabalho primeiro.',
   appOpenXlsxFirst: 'Abra um arquivo XLSX primeiro.',
-  appPivotCreated:
-    'Tabela Dinâmica criada em {cell}. Para editá-la ou atualizá-la, ou para adicionar segmentações de dados e linhas do tempo, salve a pasta de trabalho e abra-a novamente.',
+  appPivotCreated: 'Tabela Dinâmica criada em {cell}.',
   appPivotCreateFailed: 'Falha ao criar a Tabela Dinâmica.',
   appPutCursorInPivot: 'Posicione o cursor dentro da saída da Tabela Dinâmica que deseja editar.',
   appPivotNoCacheDef: 'Esta Tabela Dinâmica não tem definição de cache e não pode ser editada.',
@@ -314,7 +313,7 @@ export const pt = {
   appMergeClearedNoUndo:
     'A mesclagem mantém apenas o primeiro valor. {count, plural, one {# célula limpa} many {# de células limpas} other {# células limpas}}. A operação é grande demais para ser desfeita.',
   appPivotSheetNoStructural:
-    'Esta planilha contém uma Tabela Dinâmica — alterações estruturais ainda não são suportadas.',
+    'Uma Tabela Dinâmica desta planilha não se moveria junto com suas células — não é possível inserir nem excluir linhas e colunas aqui, nem mesclar células. Faça a alteração em uma planilha sem Tabela Dinâmica, por exemplo em uma cópia dos dados.',
   appPivotSourceNoStructural:
     'Uma Tabela Dinâmica lê seus dados desta planilha — não é possível inserir nem excluir linhas, colunas ou células aqui. Altere os valores diretamente ou trabalhe em uma cópia em outra planilha.',
   appSaveErrPivotSourceShift:
@@ -339,7 +338,7 @@ export const pt = {
   appMergeOverTable:
     'A seleção sobrepõe uma tabela do Excel — mesclar células dentro de uma tabela ainda não é suportado.',
   appTableFilterNoEdit:
-    'O filtro desta planilha pertence a uma tabela do Excel — a edição ainda não pode ser salva.',
+    'Este filtro pertence a uma tabela do Excel — esta alteração ainda não pode ser salva.',
   appAutofillStreaming:
     'O preenchimento automático em uma área ainda em streaming não é permitido por enquanto.',
   appDvNeedsIndexed:

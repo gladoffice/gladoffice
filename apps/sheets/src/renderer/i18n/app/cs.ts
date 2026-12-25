@@ -192,8 +192,7 @@ export const cs = {
   appWorkbookNotReady: 'Sešit není připraven.',
   appOpenWorkbookFirst: 'Nejprve otevřete sešit.',
   appOpenXlsxFirst: 'Nejprve otevřete soubor XLSX.',
-  appPivotCreated:
-    'Kontingenční tabulka vytvořena v {cell}. Chcete-li ji upravit nebo aktualizovat nebo přidat průřezy a časové osy, uložte sešit a znovu ho otevřete.',
+  appPivotCreated: 'Kontingenční tabulka vytvořena v {cell}.',
   appPivotCreateFailed: 'Kontingenční tabulku se nepodařilo vytvořit.',
   appPutCursorInPivot: 'Umístěte kurzor do výstupu kontingenční tabulky, kterou chcete upravit.',
   appPivotNoCacheDef: 'Tato kontingenční tabulka nemá definici mezipaměti a nelze ji upravit.',
@@ -298,7 +297,7 @@ export const cs = {
   appMergeClearedNoUndo:
     'Sloučením se zachová jen první hodnota. {count, plural, one {Vymazána # buňka} few {Vymazány # buňky} many {Vymazáno # buňky} other {Vymazáno # buněk}}. Tato operace je příliš velká na to, aby šla vrátit zpět.',
   appPivotSheetNoStructural:
-    'Tento list obsahuje kontingenční tabulku — strukturální změny zatím nejsou podporovány.',
+    'Kontingenční tabulka na tomto listu by se neposunula spolu se svými buňkami — řádky a sloupce zde nelze vkládat ani odstraňovat a buňky nelze slučovat. Změnu proveďte na listu bez kontingenční tabulky, například v kopii dat.',
   appPivotSourceNoStructural:
     'Kontingenční tabulka čte data z tohoto listu — řádky, sloupce a buňky zde nelze vkládat ani odstraňovat. Měňte hodnoty přímo, nebo pracujte s kopií na jiném listu.',
   appSaveErrPivotSourceShift:
@@ -320,7 +319,7 @@ export const cs = {
     'Tento list obsahuje kontingenční tabulku — přesouvání oblastí zatím není podporováno.',
   appMergeOverTable:
     'Výběr se překrývá s tabulkou Excelu — slučování buněk v tabulce zatím není podporováno.',
-  appTableFilterNoEdit: 'Filtr tohoto listu patří tabulce Excelu — jeho úpravu zatím nelze uložit.',
+  appTableFilterNoEdit: 'Tento filtr patří tabulce Excelu — tuto jeho změnu zatím nelze uložit.',
   appAutofillStreaming:
     'Automatické vyplnění do oblasti, která se stále načítá, zatím není povoleno.',
   appDvNeedsIndexed:

@@ -28,6 +28,7 @@ import {
   tableRowsInsert,
 } from '@gladoffice/sheets-core/table-edits'
 import { freeName } from '@gladoffice/sheets-core/free-name'
+import { newPivotIndex } from './sheet-pivots'
 import { pivotNames, refuseTakenName, tableAndDefinedNames } from './workbook-names'
 import {
   areasOverlap,
@@ -407,17 +408,21 @@ export function applyAiPivotAdd(
     }
     if (areasOverlap(block, existing)) throw new Error(t('appPivotOverlapExisting'))
   }
-  for (const pivot of state.editJournal.pivotAdds) {
-    if (pivot.sheetId !== targetSheetId) continue
+  const { pivotAdds } = state.editJournal
+  const edited = relayout ? newPivotIndex(state, relayout.pivotPath) : -1
+  for (const [at, pivot] of pivotAdds.entries()) {
+    if (pivot.sheetId !== targetSheetId || at === edited) continue
     if (areasOverlap(block, pivot.location)) {
       throw new Error(t('appPivotOverlapSession', { name: pivot.name }))
     }
   }
 
-  // When editing an existing pivot, name is just a placeholder — the saver
+  // When editing a pivot of the file, name is just a placeholder — the saver
   // keeps the original name from the file.
   const names = pivotNames(state)
-  const name = relayout ? 'PivotEdit' : (op.name ?? freeName('Pivot', names))
+  const name = relayout
+    ? (pivotAdds[edited]?.name ?? 'PivotEdit')
+    : (op.name ?? freeName('Pivot', names))
   if (!relayout) refuseTakenName(names, name, 'appPivotNameUsed')
 
   if (relayout) {
@@ -485,6 +490,10 @@ export function applyAiPivotAdd(
     location,
     name,
     ...layout.definition,
+  }
+  if (edited >= 0) {
+    pivotAdds[edited] = additionPayload
+    return
   }
   if (relayout) {
     const newOutputRef =

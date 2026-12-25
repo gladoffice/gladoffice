@@ -200,8 +200,7 @@ export const ja = {
   appWorkbookNotReady: 'ブックの準備ができていません。',
   appOpenWorkbookFirst: '先にブックを開いてください。',
   appOpenXlsxFirst: '先にXLSXファイルを開いてください。',
-  appPivotCreated:
-    'ピボットテーブルを作成しました。対象セルは{cell}です。編集や更新、スライサーやタイムラインの追加を行うには、ブックを保存してから開き直してください。',
+  appPivotCreated: 'ピボットテーブルを作成しました。対象セルは{cell}です。',
   appPivotCreateFailed: 'ピボットテーブルを作成できませんでした。',
   appPutCursorInPivot: '先に編集するピボットテーブルの出力範囲内にカーソルを置いてください。',
   appPivotNoCacheDef: 'このピボットテーブルにはキャッシュ定義がないため編集できません。',
@@ -309,7 +308,7 @@ export const ja = {
   appMergeClearedNoUndo:
     '結合すると最初の値だけが残ります。{count, plural, other {#個のセル}}をクリアしました。この操作は大きすぎるため、元に戻せません。',
   appPivotSheetNoStructural:
-    'このシートにはピボットテーブルが含まれています — 構造の変更には未対応です。',
+    'このシートのピボットテーブルはセルと一緒に移動しません — ここでは行や列の挿入と削除、セルの結合はできません。ピボットテーブルのないシート（データのコピーなど）で変更してください。',
   appPivotSourceNoStructural:
     'ピボットテーブルはこのシートからデータを読み込んでいます — ここでは行、列、セルの挿入や削除はできません。値はそのまま変更するか、別のシートにコピーして作業してください。',
   appSaveErrPivotSourceShift:
@@ -332,7 +331,7 @@ export const ja = {
   appMergeOverTable:
     '選択範囲がExcelテーブルと重なっています — テーブル内のセル結合は現時点では対応していません。',
   appTableFilterNoEdit:
-    'このシートのフィルターはExcelテーブルに属しています — 編集内容は現時点では保存できません。',
+    'このフィルターはExcelテーブルに属しています — この変更は現時点では保存できません。',
   appAutofillStreaming: 'ストリーミング読み込み中の範囲へのオートフィルはまだ許可されていません。',
   appDvNeedsIndexed:
     'データの入力規則を編集するには、このシートのインデックス作成が完了している必要があります — しばらくしてからお試しください。',

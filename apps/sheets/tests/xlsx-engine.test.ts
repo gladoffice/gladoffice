@@ -491,6 +491,7 @@ describe('XLSX engine (WASM)', () => {
           showColumnStripes: false,
           filterActive: true,
           filterColumns: [{ colId: 0, values: ['x'] }],
+          autoFilterXml: expect.stringContaining('<filterColumn colId="0"><filters>'),
           name: 'Table1',
           columns: ['Item', 'B', 'C', 'D'],
           styleName: 'TableStyleMedium2',

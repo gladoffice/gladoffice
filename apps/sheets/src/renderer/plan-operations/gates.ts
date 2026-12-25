@@ -17,6 +17,7 @@ import {
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
 import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
+import { pivotAreas } from '../sheet-pivots'
 import {
   isWholeInGrid,
   type LazyWorkbookState,
@@ -77,6 +78,7 @@ const PIVOT_SOURCE_SHIFT_OPS = new Set([
   'delete_cols',
   'insert_cells',
   'delete_cells',
+  'subtotal',
 ])
 
 const PIVOT_GATED_OPS = new Set([
@@ -176,7 +178,7 @@ export function lazyGateFailure(
   }
   if (
     (operation.op === 'insert_cells' || operation.op === 'delete_cells') &&
-    state.file.sheets.find((sheet) => sheet.id === sheetId)?.pivotRanges.length
+    pivotAreas(state, sheetId).length > 0
   ) {
     return {
       reason: `${operation.op} is blocked on a sheet with a PivotTable: shifting cells would desync the pivot output.`,
@@ -194,11 +196,11 @@ export function lazyGateFailure(
       }
   }
   if (PIVOT_GATED_OPS.has(operation.op)) {
-    const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
-    if (sheetMeta && sheetMeta.pivotRanges.length > 0) {
+    if (pivotAreas(state, sheetId).length > 0) {
+      const name = state.file.sheets.find((sheet) => sheet.id === sheetId)?.name ?? sheetId
       return {
         reason:
-          `Sheet "${sheetMeta.name}" contains a PivotTable — row/column inserts, deletions, and merges ` +
+          `Sheet "${name}" contains a PivotTable — row/column inserts, deletions, and merges ` +
           'are blocked there because a shift would desync the baked pivot output. ' +
           'Make the change on a sheet without pivot tables.',
         messageKey: 'appPivotSheetNoStructural',
@@ -232,9 +234,13 @@ export function lazyGateFailure(
               'Filter changes need the fully-loaded mode — this workbook is too large and streams partially, so filters cannot be edited.',
           }
     }
-    if (state.filterOrigins.get(sheetId)?.origin === 'table') {
+    if (
+      operation.op !== 'set_filter_criteria' &&
+      state.filterOrigins.get(sheetId)?.origin === 'table'
+    ) {
       return {
-        reason: "This sheet's auto-filter belongs to a table — table filters cannot be edited yet.",
+        reason:
+          "This sheet's auto-filter belongs to a table and stays on it — only its criteria can be set.",
         messageKey: 'appTableFilterNoEdit',
       }
     }
@@ -285,20 +291,29 @@ export function lazyGateFailure(
 }
 
 /// Name of the first table (file or added this session) whose range
-/// intersects `bounds` on the sheet, or null. File tables move through the
-/// journaled structural ops by the same rule shiftTablePart applies at save
-/// (not fileRangeToScreenRange, which drops rows inserted inside the table);
-/// session-added tables are recorded in current coordinates already.
+/// intersects `bounds` on the sheet, or null; with `reachingBeyond` a table
+/// that holds all of `bounds` does not count, if its header can carry the
+/// filter. File tables move through the journaled structural ops by the same
+/// rule shiftTablePart applies at save (not fileRangeToScreenRange, which
+/// drops rows inserted inside the table); session-added tables are recorded in
+/// current coordinates already.
 export function tableOverlapping(
   state: LazyWorkbookState,
   sheetId: string,
   bounds: RangeBounds,
+  reachingBeyond = false,
 ): string | null {
-  const overlaps = (area: RangeBounds): boolean =>
+  const inside = (area: RangeBounds): boolean =>
+    bounds.startRow >= area.startRow &&
+    bounds.endRow <= area.endRow &&
+    bounds.startColumn >= area.startColumn &&
+    bounds.endColumn <= area.endColumn
+  const overlaps = (area: RangeBounds, header = true): boolean =>
     bounds.startRow <= area.endRow &&
     bounds.endRow >= area.startRow &&
     bounds.startColumn <= area.endColumn &&
-    bounds.endColumn >= area.startColumn
+    bounds.endColumn >= area.startColumn &&
+    !(reachingBeyond && header && inside(area))
   const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
   const ops = state.editJournal.structuralOps.get(sheetId) ?? []
   for (const table of sheetMeta?.tables ?? []) {
@@ -310,12 +325,25 @@ export function tableOverlapping(
       if (error instanceof StructuralShiftError) return table.name ?? '(unnamed)'
       throw error
     }
-    if (area !== null && overlaps(area)) return table.name ?? '(unnamed)'
+    if (area !== null && overlaps(area, table.headerRowCount > 0)) return table.name ?? '(unnamed)'
   }
   for (const table of state.editJournal.tableAdds) {
     if (table.sheetId === sheetId && overlaps(table.area)) return table.name
   }
   return null
+}
+
+/// Where a filter laid on `range` goes: inside a file's table over that whole table without its
+/// totals, as the save writes it. A new range, as the grid's selection may hold the given one.
+export function filterAreaFor(state: LazyWorkbookState, sheetId: string, range: RangeBounds) {
+  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
+  for (const table of state.file.sheets.find(({ id }) => id === sheetId)?.tables ?? []) {
+    const area = shiftCellArea(table.range, ops)
+    if (area && range.startRow >= area.startRow && range.endRow <= area.endRow)
+      if (range.startColumn >= area.startColumn && range.endColumn <= area.endColumn)
+        return { ...area, endRow: area.endRow - (table.totalsRowCount ?? 0) }
+  }
+  return range
 }
 
 /** Model-facing reasons for the Edit PivotTable refusals. */

@@ -195,8 +195,7 @@ export const ms = {
   appWorkbookNotReady: 'Buku kerja belum sedia.',
   appOpenWorkbookFirst: 'Buka buku kerja dahulu.',
   appOpenXlsxFirst: 'Buka fail XLSX dahulu.',
-  appPivotCreated:
-    'Jadual Pangsi dicipta di {cell}. Untuk mengedit atau menyegarkannya semula, atau menambah penghiris dan garis masa, simpan buku kerja dan buka semula.',
+  appPivotCreated: 'Jadual Pangsi dicipta di {cell}.',
   appPivotCreateFailed: 'Gagal mencipta Jadual Pangsi.',
   appPutCursorInPivot: 'Letakkan kursor dalam output Jadual Pangsi yang ingin anda edit.',
   appPivotNoCacheDef: 'Jadual Pangsi ini tiada takrifan cache dan tidak boleh diedit.',
@@ -296,7 +295,7 @@ export const ms = {
   appMergeClearedNoUndo:
     'Penggabungan hanya mengekalkan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk dibuat asal.',
   appPivotSheetNoStructural:
-    'Helaian ini mengandungi Jadual Pangsi — perubahan struktur belum disokong.',
+    'Jadual Pangsi pada helaian ini tidak akan bergerak bersama selnya — baris dan lajur tidak boleh disisipkan atau dipadam di sini, dan sel tidak boleh dicantumkan. Buat perubahan pada helaian tanpa Jadual Pangsi, contohnya dalam salinan data.',
   appPivotSourceNoStructural:
     'Jadual Pangsi membaca datanya daripada helaian ini — baris, lajur dan sel tidak boleh disisipkan atau dipadam di sini. Ubah nilai di tempatnya, atau kerjakan salinannya di helaian lain.',
   appSaveErrPivotSourceShift:
@@ -317,8 +316,7 @@ export const ms = {
   appPivotSheetNoMove: 'Helaian ini mengandungi Jadual Pangsi — pengalihan julat belum disokong.',
   appMergeOverTable:
     'Pilihan bertindih dengan jadual Excel — mencantumkan sel di dalam jadual belum disokong.',
-  appTableFilterNoEdit:
-    'Penapis helaian ini milik jadual Excel — pengeditannya belum boleh disimpan.',
+  appTableFilterNoEdit: 'Penapis ini milik jadual Excel — perubahan ini belum boleh disimpan.',
   appAutofillStreaming: 'AutoIsi ke kawasan yang masih distrim belum dibenarkan.',
   appDvNeedsIndexed:
     'Mengedit pengesahihan data memerlukan helaian ini diindeks sepenuhnya dahulu — cuba lagi sebentar.',

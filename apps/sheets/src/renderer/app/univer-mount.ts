@@ -134,6 +134,7 @@ import { installSheetRangeReferences } from '../formula-3d-reference'
 import { installFormulaExcelFixes } from '../formula-excel-fixes'
 import { installExtraFunctions } from '../formula-extra-functions'
 import { cellEditRefusal } from '../sheet-edit-guard'
+import { pivotAreas, pivotDefinitionsOf } from '../sheet-pivots'
 import { followCalculation } from '../visual-edit-sync'
 import { hyperlinkEditAt } from '../edit-journal'
 import { getLang, t } from '../i18n/locale'
@@ -439,17 +440,10 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const formulaExcelFixesDisposable = installFormulaExcelFixes(runtime, (sheetId, row, column) =>
     indexedFormulaText(lazyWorkbookRef.current, sheetId, row, column),
   )
-  // GETPIVOTDATA from the file's PivotTables, INFO's offline answers, REGEXTEST.
+  // GETPIVOTDATA from the PivotTables, INFO's offline answers, REGEXTEST.
   const extraFunctionsDisposable = installExtraFunctions(runtime, {
     path: () => lazyWorkbookRef.current?.file.path ?? null,
-    pivots: (sheetId) => {
-      const state = lazyWorkbookRef.current
-      const sheet = state?.file.sheets.find((candidate) => candidate.id === sheetId)
-      return (sheet?.pivotTables ?? []).flatMap((pivot) => {
-        const definition = state?.pivotDefinitions.get(pivot.path)
-        return definition ? [definition] : []
-      })
-    },
+    pivots: (sheetId) => pivotDefinitionsOf(lazyWorkbookRef.current, sheetId),
     manual: () => isManualCalculation(runtime),
   })
   // MINIFS/MAXIFS over zero matching cells return 0, not blank.
@@ -657,7 +651,9 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
       const sheet = state.file.sheets.find((candidate) => candidate.id === sheetId)
       if (!sheet) return
       // Chart sheets and pivot output: protected in every load mode.
-      const refusal = cellEditRefusal(sheet, event.row, event.column)
+      const { chartSheet } = sheet
+      const pivotRanges = pivotAreas(state, sheetId)
+      const refusal = cellEditRefusal({ chartSheet, pivotRanges }, event.row, event.column)
       if (refusal) {
         event.cancel = true
         setMessage(t(refusal))

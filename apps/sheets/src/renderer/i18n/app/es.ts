@@ -202,8 +202,7 @@ export const es = {
   appWorkbookNotReady: 'El libro no está listo.',
   appOpenWorkbookFirst: 'Abre primero un libro.',
   appOpenXlsxFirst: 'Abre primero un archivo XLSX.',
-  appPivotCreated:
-    'Tabla dinámica creada en {cell}. Para editarla o actualizarla, o para añadir segmentaciones de datos y escalas de tiempo, guarda el libro y vuelve a abrirlo.',
+  appPivotCreated: 'Tabla dinámica creada en {cell}.',
   appPivotCreateFailed: 'No se pudo crear la tabla dinámica.',
   appPutCursorInPivot:
     'Coloca el cursor dentro de la salida de la tabla dinámica que quieres editar.',
@@ -312,7 +311,7 @@ export const es = {
   appMergeClearedNoUndo:
     'Al combinar solo se conserva el primer valor. {count, plural, one {Se borró # celda} many {Se borraron # de celdas} other {Se borraron # celdas}}. La operación es demasiado grande para deshacerla.',
   appPivotSheetNoStructural:
-    'Esta hoja contiene una tabla dinámica — los cambios estructurales aún no se admiten.',
+    'Una tabla dinámica de esta hoja no se movería con sus celdas — aquí no se pueden insertar ni eliminar filas y columnas, ni combinar celdas. Haz el cambio en una hoja sin tabla dinámica, por ejemplo en una copia de los datos.',
   appPivotSourceNoStructural:
     'Una tabla dinámica lee sus datos de esta hoja — aquí no se pueden insertar ni eliminar filas, columnas ni celdas. Cambia los valores directamente o trabaja con una copia en otra hoja.',
   appSaveErrPivotSourceShift:
@@ -334,7 +333,7 @@ export const es = {
   appMergeOverTable:
     'La selección se superpone con una tabla de Excel — combinar celdas dentro de una tabla aún no es compatible.',
   appTableFilterNoEdit:
-    'El filtro de esta hoja pertenece a una tabla de Excel — su edición aún no se puede guardar.',
+    'Este filtro pertenece a una tabla de Excel — este cambio aún no se puede guardar.',
   appAutofillStreaming:
     'Aún no se permite el autorrelleno hacia un área que todavía se está cargando de forma progresiva.',
   appDvNeedsIndexed:

@@ -181,8 +181,7 @@ export const zh = {
   appWorkbookNotReady: '工作簿未就绪。',
   appOpenWorkbookFirst: '请先打开工作簿。',
   appOpenXlsxFirst: '请先打开XLSX文件。',
-  appPivotCreated:
-    '已在{cell}创建数据透视表。要编辑或刷新它，或添加切片器和日程表，请保存工作簿后重新打开。',
+  appPivotCreated: '已在{cell}创建数据透视表。',
   appPivotCreateFailed: '创建数据透视表失败。',
   appPutCursorInPivot: '请先把光标放在要编辑的透视表输出区内。',
   appPivotNoCacheDef: '该透视表缺少缓存定义，无法编辑。',
@@ -265,7 +264,8 @@ export const zh = {
     '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。可通过撤销恢复这些值。',
   appMergeClearedNoUndo:
     '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。此操作规模过大，无法撤销。',
-  appPivotSheetNoStructural: '该工作表含数据透视表——暂不支持结构变更。',
+  appPivotSheetNoStructural:
+    '该工作表上的数据透视表不会随其单元格一起移动——这里不能插入或删除行和列，也不能合并单元格。请在没有数据透视表的工作表上进行更改，例如在数据的副本上。',
   appPivotSourceNoStructural:
     '数据透视表的数据来自该工作表——这里不能插入或删除行、列和单元格。请直接修改单元格里的值，或在另一个工作表里处理副本。',
   appSaveErrPivotSourceShift:
@@ -283,7 +283,7 @@ export const zh = {
   appDialogCancel: '取消',
   appPivotSheetNoMove: '该工作表含数据透视表——暂不支持移动区域。',
   appMergeOverTable: '所选区域位于Excel表格内——暂不支持合并表格中的单元格。',
-  appTableFilterNoEdit: '该工作表的筛选属于Excel表格——编辑后暂时无法保存。',
+  appTableFilterNoEdit: '该筛选属于Excel表格——对它的这项更改暂时无法保存。',
   appAutofillStreaming: '暂不允许向仍在流式加载的区域自动填充。',
   appDvNeedsIndexed: '编辑数据验证需要该工作表先完成索引——稍后再试。',
   appPivotSheetNoDuplicate: '该工作表含数据透视表——暂不支持复制该表。',

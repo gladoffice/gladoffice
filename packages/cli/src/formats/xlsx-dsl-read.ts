@@ -69,7 +69,8 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
     if (!sheet.path) continue
     const xml = await file(sheet.path)
     if (!xml) continue
-    tables.push(...(await readTables(file, sheet.name, sheet.path)))
+    const own = await readTables(file, sheet.name, sheet.path)
+    tables.push(...own)
     const refs = [...xml.matchAll(/<mergeCell\b[^>]*\bref="([^"]+)"/g)].map((m) => m[1]!)
     if (refs.length) merges.set(sheet.name, refs)
     const filter = sheetChild(xml, 'autoFilter')
@@ -80,6 +81,7 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
       autoFilter: filtered
         ? { range: parseRange(filtered), hasCriteria: /<filterColumn\b/.test(filter!) }
         : null,
+      filteredTables: own.flatMap((t) => (t.filtered ? [{ name: t.name, range: t.area }] : [])),
       hiddenRows: [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*\bhidden="(?:1|true)"/g)].map(
         (m) => Number(m[1]) - 1,
       ),
@@ -160,6 +162,8 @@ async function readTables(
       columns: [...xml.matchAll(/<tableColumn\b[^>]*?\bname="([^"]*)"/g)].map((m) =>
         unescapeXml(m[1]!),
       ),
+      // a column that only hides its button is empty
+      filtered: /<filterColumn\b[^>]*[^/]>\s*<[^/]/.test(xml),
     })
   }
   return out

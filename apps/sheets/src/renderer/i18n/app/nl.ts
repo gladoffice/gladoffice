@@ -202,8 +202,7 @@ export const nl = {
   appWorkbookNotReady: 'De werkmap is niet gereed.',
   appOpenWorkbookFirst: 'Open eerst een werkmap.',
   appOpenXlsxFirst: 'Open eerst een XLSX-bestand.',
-  appPivotCreated:
-    'Draaitabel gemaakt op {cell}. Sla de werkmap op en open deze opnieuw om de draaitabel te bewerken of te vernieuwen, of om slicers en tijdlijnen toe te voegen.',
+  appPivotCreated: 'Draaitabel gemaakt op {cell}.',
   appPivotCreateFailed: 'Kan de draaitabel niet maken.',
   appPutCursorInPivot: 'Plaats de cursor in de uitvoer van de draaitabel die u wilt bewerken.',
   appPivotNoCacheDef: 'Deze draaitabel heeft geen cachedefinitie en kan niet worden bewerkt.',
@@ -308,7 +307,7 @@ export const nl = {
   appMergeClearedNoUndo:
     'Bij samenvoegen blijft alleen de eerste waarde behouden. {count, plural, one {# cel} other {# cellen}} gewist. Dit is te groot om ongedaan te maken.',
   appPivotSheetNoStructural:
-    'Dit werkblad bevat een draaitabel — structuurwijzigingen worden nog niet ondersteund.',
+    'Een draaitabel op dit werkblad zou niet met zijn cellen meeschuiven — rijen en kolommen kunnen hier niet worden ingevoegd of verwijderd en cellen niet worden samengevoegd. Breng de wijziging aan op een werkblad zonder draaitabel, bijvoorbeeld in een kopie van de gegevens.',
   appPivotSourceNoStructural:
     'Een draaitabel haalt zijn gegevens uit dit werkblad — rijen, kolommen en cellen kunnen hier niet worden ingevoegd of verwijderd. Wijzig waarden ter plekke, of werk met een kopie op een ander werkblad.',
   appSaveErrPivotSourceShift:
@@ -332,7 +331,7 @@ export const nl = {
   appMergeOverTable:
     'De selectie overlapt een Excel-tabel — cellen samenvoegen in een tabel wordt nog niet ondersteund.',
   appTableFilterNoEdit:
-    'Het filter van dit werkblad hoort bij een Excel-tabel — de bewerking kan nog niet worden opgeslagen.',
+    'Dit filter hoort bij een Excel-tabel — deze wijziging kan nog niet worden opgeslagen.',
   appAutofillStreaming:
     'Automatisch doorvoeren naar een gebied dat nog streamend wordt geladen, is nog niet toegestaan.',
   appDvNeedsIndexed:

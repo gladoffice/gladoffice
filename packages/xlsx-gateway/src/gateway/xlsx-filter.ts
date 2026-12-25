@@ -124,7 +124,7 @@ export function applyTableFilterState(
     if (columns !== '') element = `<autoFilter ref="${ref}">${columns}</autoFilter>`
   }
   if (filterPattern.test(tableXml)) {
-    return tableXml.replace(filterPattern, () => element)
+    return tableXml.replace(filterPattern, (own) => keepFilterParts(own, element))
   }
   return tableXml.replace(/<table\b[^>]*>/, (open) => `${open}${element}`)
 }

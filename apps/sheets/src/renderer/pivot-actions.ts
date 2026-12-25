@@ -16,6 +16,7 @@ import {
   timelineSelection,
   type MonthKey,
 } from '@gladoffice/xlsx-gateway/domain/pivot-timeline'
+import { pivotWithDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
 import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-api'
 import { journalSize, recordPivotCacheRefresh, recordPivotRefreshUpdate } from './edit-journal'
 import { t, type StringKey } from './i18n/locale'
@@ -33,6 +34,14 @@ import type {
   TimelineUiState,
 } from './panel-models'
 import { resolvePivotSource } from './pivot-source'
+import {
+  newPivotIndex,
+  pivotAreas,
+  pivotDefinition,
+  pivotSourceSheetId,
+  sheetPivots,
+  type SheetPivot,
+} from './sheet-pivots'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { inOneStep } from './undo-batch'
 import { pushVisualUndo } from './univer-sync'
@@ -81,19 +90,17 @@ function pivotSourceValueFields(definition: WorkbookPivotDefinition): string[] {
 
 interface FoundPivot {
   sheetId: string
-  pivot: WorkbookFile['sheets'][number]['pivotTables'][number]
+  pivot: SheetPivot
   definition: WorkbookPivotDefinition | undefined
 }
 
-/** The file pivot whose output overlaps `area` on the sheet, or null. */
+/** The pivot whose output overlaps `area` on the sheet, or null. */
 export function findPivotAt(
   state: LazyWorkbookState,
   sheetId: string,
   area: { startRow: number; endRow: number; startColumn: number; endColumn: number },
 ): FoundPivot | null {
-  const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
-  if (!sheetMeta) return null
-  for (const pivot of sheetMeta.pivotTables) {
+  for (const pivot of sheetPivots(state, sheetId)) {
     const bounds = parseRange(pivot.outputRef)
     if (
       area.startRow <= bounds.endRow &&
@@ -101,7 +108,7 @@ export function findPivotAt(
       area.startColumn <= bounds.endColumn &&
       area.endColumn >= bounds.startColumn
     ) {
-      return { sheetId, pivot, definition: state.pivotDefinitions.get(pivot.path) }
+      return { sheetId, pivot, definition: pivotDefinition(state, pivot.path) }
     }
   }
   return null
@@ -125,21 +132,38 @@ export function findPivotAtSelection(ctx: PivotActionContext): FoundPivot | null
 
 /**
  * A rebuilt definition (grown by a refresh, or re-filtered by a slicer) and its new output
- * area take over: later refreshes, edit protection and the sheet's pivot range follow them.
+ * area take over: later refreshes, edit protection and the sheet's pivot range follow them,
+ * and the save writes them.
  */
 function adoptPivotOutput(
   state: LazyWorkbookState,
   sheetMeta: WorkbookFile['sheets'][number],
-  pivot: FoundPivot['pivot'],
-  definition: object,
+  pivot: SheetPivot,
+  definition: WorkbookPivotDefinition,
   bounds: ReturnType<typeof parseRange>,
   newOutputRef: string,
 ): void {
-  state.pivotDefinitions.set(pivot.path, {
-    ...definition,
-    outputRef: newOutputRef,
-  } as WorkbookPivotDefinition)
   const newBounds = parseRange(newOutputRef)
+  const { pivotAdds } = state.editJournal
+  const made = newPivotIndex(state, pivot.path)
+  if (made >= 0) {
+    pivotAdds[made] = pivotWithDefinition(pivotAdds[made]!, definition, newBounds)
+    return
+  }
+  if (pivot.cachePath !== null) {
+    // On save, the pivotTableDefinition's location ref becomes the new area; OOXML
+    // write-back of rowItems/colItems, sharedItems and hidden entries is deferred:
+    // refreshOnLoad makes Excel rebuild them on open (see the pivot-engine TODO).
+    recordPivotRefreshUpdate(
+      state.editJournal,
+      pivot.path,
+      pivot.cachePath,
+      sheetMeta.id,
+      newOutputRef,
+    )
+    recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
+  }
+  state.pivotDefinitions.set(pivot.path, { ...definition, outputRef: newOutputRef })
   const staleRange = sheetMeta.pivotRanges.find(
     (range) =>
       range.startRow === bounds.startRow &&
@@ -176,7 +200,8 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
   if (!workbook || !sheetMeta) throw new Error(`Unknown sheet: ${sheetId}`)
-  if (sheetMeta.pivotTables.length === 0) {
+  const pivots = sheetPivots(state, sheetId)
+  if (pivots.length === 0) {
     throw new Error(t('appSheetNoPivot'))
   }
   if (!state.formulaMode || !state.flags.preloadComplete) {
@@ -185,14 +210,12 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
   const target = workbook.getSheetBySheetId(sheetId)
   if (!target) throw new Error(`Unknown sheet: ${sheetId}`)
   let refreshed = 0
-  for (const pivot of sheetMeta.pivotTables) {
-    const definition = state.pivotDefinitions.get(pivot.path)
+  for (const pivot of pivots) {
+    const definition = pivotDefinition(state, pivot.path)
     if (!definition) {
       throw new Error(t('appPivotDefNotLoaded'))
     }
-    const sourceSheet = workbook
-      .getSheets()
-      .find((sheet) => sheet.getSheetName() === definition.sourceSheet)
+    const sourceSheet = workbook.getSheetBySheetId(pivotSourceSheetId(state, pivot.path) ?? '')
     if (!sourceSheet) {
       throw new Error(t('appPivotSourceSheetMissing', { name: definition.sourceSheet }))
     }
@@ -224,25 +247,12 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
       target
         .getRange(dataRange)
         .setValues(data.map((line) => line.map((value) => ({ v: value, f: null, si: null }))))
+      // the save reads a new pivot's records from its source anyway
+      if (pivot.cachePath !== null && newPivotIndex(state, pivot.path) < 0)
+        recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
     } else {
       const newOutputRef = applyGrownPivotOutput(target, grown, data, bounds)
-      if (pivot.cachePath !== null) {
-        // On save, the pivotTableDefinition's location ref is widened to the
-        // new area; OOXML write-back of rowItems/colItems and sharedItems is
-        // deferred — refreshOnLoad makes Excel rebuild them on open (see the
-        // pivot-engine TODO).
-        recordPivotRefreshUpdate(
-          state.editJournal,
-          pivot.path,
-          pivot.cachePath,
-          sheetId,
-          newOutputRef,
-        )
-      }
       adoptPivotOutput(state, sheetMeta, pivot, grown, bounds, newOutputRef)
-    }
-    if (pivot.cachePath !== null) {
-      recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
     }
     refreshed += 1
   }
@@ -369,8 +379,8 @@ export function pivotEditTarget(
   if (definition.dataFields.some((dataField) => !supportedAggs.has(dataField.subtotal))) {
     return { refusal: 'appPivotEditAggUnsupported' }
   }
-  const sourceSheet = state.file.sheets.find((sheet) => sheet.name === definition.sourceSheet)
-  if (!sourceSheet || !runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sourceSheet.id)) {
+  const sourceSheetId = pivotSourceSheetId(state, pivot.path)
+  if (!sourceSheetId || !runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sourceSheetId)) {
     return { refusal: 'appPivotSourceSheetNotFound', params: { name: definition.sourceSheet } }
   }
   const sourceBounds = parseRange(definition.sourceRef)
@@ -383,7 +393,7 @@ export function pivotEditTarget(
   }))
   return {
     context: {
-      sourceSheetId: sourceSheet.id,
+      sourceSheetId,
       targetSheetId: sheetId,
       sourceRange: definition.sourceRef,
       pivotPath: pivot.path,
@@ -482,14 +492,11 @@ export function isSelectionInPivot(ctx: PivotActionContext): boolean {
   const worksheet = workbook?.getActiveSheet()
   const range = workbook?.getActiveRange()
   if (!worksheet || !range) return false
-  const sheetId = worksheet.getSheetId()
-  const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
-  if (!sheetMeta) return false
   const selRow = range.getRow()
   const selCol = range.getColumn()
   const selEndRow = selRow + range.getHeight() - 1
   const selEndCol = selCol + range.getWidth() - 1
-  return sheetMeta.pivotRanges.some(
+  return pivotAreas(state, worksheet.getSheetId()).some(
     (pivot) =>
       selRow <= pivot.endRow &&
       selEndRow >= pivot.startRow &&
@@ -502,7 +509,7 @@ export function isSelectionInPivot(ctx: PivotActionContext): boolean {
 export function handleRefreshAllPivots(ctx: PivotActionContext): string | null {
   const state = ctx.lazyWorkbookRef.current
   if (!ctx.univerRef.current || !state) return t('appOpenXlsxFirst')
-  const pivotSheets = state.file.sheets.filter((sheet) => sheet.pivotTables.length > 0)
+  const pivotSheets = state.file.sheets.filter(({ id }) => sheetPivots(state, id).length > 0)
   if (pivotSheets.length === 0) return t('appWorkbookNoPivot')
   let count = 0
   try {
@@ -525,10 +532,7 @@ export function handleRefreshPivot(ctx: PivotActionContext): string | null {
   const worksheet = workbook?.getActiveSheet()
   if (!worksheet) return t('appNoActiveSheet')
   const sheetId = worksheet.getSheetId()
-  const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
-  if (!sheetMeta || sheetMeta.pivotTables.length === 0) {
-    return t('appCurrentSheetNoPivot')
-  }
+  if (sheetPivots(state, sheetId).length === 0) return t('appCurrentSheetNoPivot')
   try {
     const count = refreshPivotTables(ctx, sheetId)
     ctx.setMessage(t('appPivotsRefreshed', { count }))
@@ -557,7 +561,8 @@ function fieldsWithFilterPanel(ctx: PivotActionContext, pivotPath: string): Set<
 function pickerPivot(
   ctx: PivotActionContext,
 ): { found: FoundPivot; definition: WorkbookPivotDefinition; taken: Set<number> } | null {
-  if (!ctx.lazyWorkbookRef.current) {
+  const state = ctx.lazyWorkbookRef.current
+  if (!state) {
     ctx.setMessage(t('appSlicerNeedsFile'))
     return null
   }
@@ -570,10 +575,13 @@ function pickerPivot(
     ctx.setMessage(t('appPivotDefNotLoaded'))
     return null
   }
+  const { definition, pivot } = found
   return {
     found,
-    definition: found.definition,
-    taken: fieldsWithFilterPanel(ctx, found.pivot.path),
+    // what a report filter hides has no place in a new pivot's journal entry
+    definition:
+      newPivotIndex(state, pivot.path) < 0 ? definition : { ...definition, pageFields: [] },
+    taken: fieldsWithFilterPanel(ctx, pivot.path),
   }
 }
 
@@ -626,7 +634,7 @@ export function handleCreateSlicer(
 ): string | null {
   const state = ctx.lazyWorkbookRef.current
   if (!state) return t('appSlicerPivotStale')
-  const definition = state.pivotDefinitions.get(picker.pivotPath)
+  const definition = pivotDefinition(state, picker.pivotPath)
   if (!definition) return t('appPivotDefNotLoaded')
   const members: SlicerMember[] = []
   const selected: number[] = []
@@ -673,15 +681,13 @@ function applySlicerSelection(
   }
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const sheetMeta = state.file.sheets.find((sheet) => sheet.id === slicer.sheetId)
-  const pivot = sheetMeta?.pivotTables.find((entry) => entry.path === slicer.pivotPath)
+  const pivot = sheetPivots(state, slicer.sheetId).find(({ path }) => path === slicer.pivotPath)
   if (!workbook || !sheetMeta || !pivot) return t('appSlicerPivotMissing')
   const target = workbook.getSheetBySheetId(slicer.sheetId)
   if (!target) return t('appSlicerSheetMissing')
-  const definition = state.pivotDefinitions.get(pivot.path)
+  const definition = pivotDefinition(state, pivot.path)
   if (!definition) return t('appPivotDefNotLoaded')
-  const sourceSheet = workbook
-    .getSheets()
-    .find((sheet) => sheet.getSheetName() === definition.sourceSheet)
+  const sourceSheet = workbook.getSheetBySheetId(pivotSourceSheetId(state, pivot.path) ?? '')
   if (!sourceSheet) return t('appPivotSourceSheetMissing', { name: definition.sourceSheet })
   try {
     const sourceValues = readPivotSourceGrid(
@@ -694,19 +700,6 @@ function applySlicerSelection(
     const { data } = recomputePivotData(next, sourceValues)
     const bounds = parseRange(definition.outputRef)
     const newOutputRef = applyGrownPivotOutput(target, next, data, bounds)
-    if (pivot.cachePath !== null) {
-      // On save, the location ref is widened/shrunk to the new area; OOXML
-      // write-back of the hidden entries themselves relies on refreshOnLoad
-      // letting Excel rebuild (same strategy as the refresh growth path).
-      recordPivotRefreshUpdate(
-        state.editJournal,
-        pivot.path,
-        pivot.cachePath,
-        slicer.sheetId,
-        newOutputRef,
-      )
-      recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
-    }
     adoptPivotOutput(state, sheetMeta, pivot, next, bounds, newOutputRef)
     ctx.setPendingEdits(journalSize(state.editJournal), `${slicer.sheetId} pivot table`)
     return null
@@ -819,7 +812,7 @@ export function handleCreateTimeline(
 ): string | null {
   const state = ctx.lazyWorkbookRef.current
   if (!state) return t('appSlicerPivotStale')
-  const definition = state.pivotDefinitions.get(picker.pivotPath)
+  const definition = pivotDefinition(state, picker.pivotPath)
   if (!definition) return t('appPivotDefNotLoaded')
   const meta = definition.fields[field]
   const domain = timelineDomainOf(meta?.sharedItems ?? [], definition.fieldItems[field] ?? [])

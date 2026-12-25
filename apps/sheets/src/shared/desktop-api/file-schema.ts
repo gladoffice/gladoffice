@@ -224,6 +224,7 @@ const worksheetMetadataSchema = z
           /// visible order while a filter hides rows.
           filterActive: z.boolean().optional(),
           filterColumns: z.array(filterColumnStateSchema).max(1_000).optional(),
+          autoFilterXml: z.string().optional(),
           /// table/@displayName (falling back to @name) — the structured-reference token.
           name: z.string().optional(),
           /// tableColumn/@name in column order, for the formula engine's titleMap.

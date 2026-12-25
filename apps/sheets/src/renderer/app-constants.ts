@@ -134,6 +134,7 @@ export const MOVE_RANGE_COMMAND = 'sheet.command.move-range'
 export const RANGE_SHIFT_COMMAND_PATTERN =
   /^sheet\.command\.(insert|delete)-range-move-(left|right|up|down)$/
 export const CF_RULE_COMMAND_PATTERN = /^sheet\.command\.(add|set)-conditional-rule$/
+export const CLEAR_COMMAND_PATTERN = /^sheet\.command\.clear-selection-(content|all)$/
 export const SORT_COMMAND_PATTERN =
   /^(?:sheet\.command\.(?:sort-range|reorder-range|split-text-to-columns)|gladoffice\.command\.split-text-to-columns)$/
 // Filter changes mark the sheet dirty; the save snapshots the live filter
@@ -181,6 +182,9 @@ export const DV_EDIT_COMMAND_PATTERN =
   /^sheets?\.command\.(addDataValidation|updateDataValidationRuleRange|update-data-validation-(?:setting|options)|clear-range-data-validation|remove-data-validation-rule|remove-all-data-validation)$/
 export const FILTER_COMMAND_PATTERN =
   /^sheet\.command\.(set-filter-criteria|set-filter-range|smart-toggle-filter|clear-filter-criteria|remove-sheet-filter|re-calc-filter)$/
+/// Those that turn a filter on or off or lay it elsewhere, not the ones that choose in it.
+export const FILTER_AREA_COMMAND_PATTERN =
+  /^sheet\.command\.(set-filter-range|smart-toggle-filter|remove-sheet-filter)$/
 // The commands that change a sheet's filter, its area or the rows it hides. By their whole names:
 // those that ask a question first (remove-row-confirm) wait for the answer, then run one of these.
 export const REFILTER_COMMAND_PATTERN = new RegExp(

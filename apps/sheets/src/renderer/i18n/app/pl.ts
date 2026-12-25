@@ -198,8 +198,7 @@ export const pl = {
   appWorkbookNotReady: 'Skoroszyt nie jest gotowy.',
   appOpenWorkbookFirst: 'Najpierw otwórz skoroszyt.',
   appOpenXlsxFirst: 'Najpierw otwórz plik XLSX.',
-  appPivotCreated:
-    'Utworzono tabelę przestawną w {cell}. Aby ją edytować lub odświeżyć albo dodać fragmentatory i osie czasu, zapisz skoroszyt i otwórz go ponownie.',
+  appPivotCreated: 'Utworzono tabelę przestawną w {cell}.',
   appPivotCreateFailed: 'Nie udało się utworzyć tabeli przestawnej.',
   appPutCursorInPivot:
     'Umieść kursor w obszarze wyników tabeli przestawnej, którą chcesz edytować.',
@@ -308,7 +307,7 @@ export const pl = {
   appMergeClearedNoUndo:
     'Scalanie zachowuje tylko pierwszą wartość. {count, plural, one {Wyczyszczono # komórkę} few {Wyczyszczono # komórki} many {Wyczyszczono # komórek} other {Wyczyszczono # komórki}}. Ta operacja jest zbyt duża, aby ją cofnąć.',
   appPivotSheetNoStructural:
-    'Ten arkusz zawiera tabelę przestawną — zmiany strukturalne nie są jeszcze obsługiwane.',
+    'Tabela przestawna w tym arkuszu nie przesunęłaby się razem ze swoimi komórkami — nie można tu wstawiać ani usuwać wierszy i kolumn ani scalać komórek. Wprowadź zmianę w arkuszu bez tabeli przestawnej, na przykład w kopii danych.',
   appPivotSourceNoStructural:
     'Tabela przestawna czyta dane z tego arkusza — nie można tu wstawiać ani usuwać wierszy, kolumn i komórek. Zmieniaj wartości w miejscu albo pracuj na kopii w innym arkuszu.',
   appSaveErrPivotSourceShift:
@@ -333,7 +332,7 @@ export const pl = {
   appMergeOverTable:
     'Zaznaczenie nachodzi na tabelę programu Excel — scalanie komórek w tabeli nie jest jeszcze obsługiwane.',
   appTableFilterNoEdit:
-    'Filtr tego arkusza należy do tabeli programu Excel — edycji nie można jeszcze zapisać.',
+    'Ten filtr należy do tabeli programu Excel — tej zmiany nie można jeszcze zapisać.',
   appAutofillStreaming:
     'Autouzupełnianie do obszaru, który wciąż jest ładowany strumieniowo, nie jest jeszcze dozwolone.',
   appDvNeedsIndexed:

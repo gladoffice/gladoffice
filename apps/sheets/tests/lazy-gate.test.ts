@@ -37,6 +37,7 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
       structuralOps: new Map(),
       sheets: { added: new Map(), removed: new Set() },
       visualAdds: [],
+      pivotAdds: [],
       tableAdds: [],
     },
     loadedRanges: new Map(),
@@ -148,6 +149,7 @@ describe('lazyGateError', () => {
         structuralOps: new Map(),
         sheets: { added: new Set(), removed: new Set() },
         visualAdds: [],
+        pivotAdds: [],
         tableAdds: [
           {
             sheetId: 'sh1',
@@ -280,13 +282,14 @@ describe('lazyGateError', () => {
         structuralOps: new Map(),
         sheets: { added: new Set(['new1']), removed: new Set() },
         visualAdds: [],
+        pivotAdds: [],
         tableAdds: [],
       },
     })
     expect(lazyGateError(state, { op: 'set_filter', sheetId: 'new1', range: 'A1:B5' })).toBeNull()
   })
 
-  it('blocks filter edits on table-owned filters', () => {
+  it('keeps a table its filter, whose criteria can be set', () => {
     const state = lazyState({
       filterOrigins: new Map([
         [
@@ -302,7 +305,8 @@ describe('lazyGateError', () => {
         column: 'A',
         values: ['x'],
       }),
-    ).toContain('table')
+    ).toBeNull()
+    expect(lazyGateError(state, { op: 'clear_filter', sheetId: 'sh1' })).toContain('table')
   })
 
   it('blocks set_data_validation until the sheet is indexed', () => {

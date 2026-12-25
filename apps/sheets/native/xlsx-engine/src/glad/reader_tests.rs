@@ -572,6 +572,53 @@ fn an_empty_logical_or_error_value_is_no_value() {
     assert!(matches!(value(3), Some(CellValue::Boolean(false))));
 }
 
+/// A table's own filter comes in the same way; one without criteria has nothing to give. The
+/// tables come from the top down.
+#[test]
+fn a_tables_filter_comes_as_the_file_writes_it() {
+    let table = |area: &str, filter: &str| {
+        format!(
+            r#"<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="T" displayName="T" ref="{area}">{filter}<tableColumns count="2"><tableColumn id="1" name="C1"/><tableColumn id="2" name="C2"/></tableColumns></table>"#
+        )
+    };
+    let inside = r#"<filterColumn colId="0"><filters><dateGroupItem year="2026" dateTimeGrouping="year"/></filters></filterColumn><filterColumn colId="1" hiddenButton="1"/></autoFilter>"#;
+    let (_dir, path) = open_fixture(&[
+        (
+            "xl/workbook.xml",
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+        ),
+        (
+            "xl/worksheets/sheet1.xml",
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetData/><tableParts count="2"><tablePart r:id="rId1"/><tablePart r:id="rId2"/></tableParts></worksheet>"#,
+        ),
+        (
+            "xl/worksheets/_rels/sheet1.xml.rels",
+            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table3.xml"/></Relationships>"#,
+        ),
+        (
+            "xl/tables/table1.xml",
+            &table("A21:B29", &format!(r#"<autoFilter ref="A21:B29">{inside}"#)),
+        ),
+        (
+            "xl/tables/table2.xml",
+            &table("A1:B9", r#"<autoFilter ref="A1:B9"/>"#),
+        ),
+        ("xl/tables/table3.xml", &table("A11:B19", "")),
+    ]);
+    let metadata = WorkbookSessions::new().open(&path).unwrap();
+    let filters: Vec<_> = metadata.sheets[0]
+        .tables
+        .iter()
+        .map(|table| table.auto_filter_xml.as_str())
+        .collect();
+    // the second has its buttons off
+    assert_eq!(filters, [r#"<autoFilter ref="A1:B9"/>"#, "", inside]);
+}
+
 /// The criteria the grid has no form for come as the file writes them, beside the shown ones.
 #[test]
 fn a_filters_unshown_criteria_come_as_the_file_writes_them() {

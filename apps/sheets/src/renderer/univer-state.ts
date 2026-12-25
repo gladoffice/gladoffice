@@ -97,8 +97,8 @@ export interface LazyWorkbookState {
   readonly hyperlinkTargets: Map<string, Map<string, string>>
   readonly frozenStripKeys: Map<string, string>
   /// Where each sheet's filter button came from: the worksheet's own
-  /// autoFilter (saveable) or a table part (whose filter lives in the table
-  /// XML — editing it is blocked).
+  /// autoFilter or a table part (whose filter lives in the table XML: its
+  /// choices are edited, the filter itself stays on).
   readonly filterOrigins: Map<string, { origin: 'worksheet' | 'table'; range: IRange }>
   /// Data-row span of a filter whose file criteria were restored at install:
   /// the filter model owns row visibility there, so streamed hidden="1" rows
@@ -409,12 +409,15 @@ export const BORDER_LINE_STYLE_TYPES: Record<string, BorderStyleTypes> = {
 }
 
 /**
- * The name of `sheetId` when a file PivotTable reads its data from it (definitions
- * load at open, `pivotDefinitions`), else null.
+ * The name of `sheetId` when a PivotTable reads its data from it, the file's (definitions
+ * load at open, `pivotDefinitions`) or one made since, else null.
  */
 export function pivotSourceSheetName(state: LazyWorkbookState, sheetId: string): string | null {
   const name = state.file.sheets.find((sheet) => sheet.id === sheetId)?.name
   if (name === undefined || state.editJournal.sheets.added.has(sheetId)) return null
+  const { pivotAdds, sheets } = state.editJournal
+  if (pivotAdds.some((add) => add.sourceSheetId === sheetId && !sheets.removed.has(add.sheetId)))
+    return name
   for (const definition of state.pivotDefinitions?.values() ?? [])
     if (definition.sourceSheet.toLowerCase() === name.toLowerCase()) return name
   return null

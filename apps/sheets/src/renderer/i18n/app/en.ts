@@ -191,8 +191,7 @@ export const en = {
   appWorkbookNotReady: 'The workbook is not ready.',
   appOpenWorkbookFirst: 'Open a workbook first.',
   appOpenXlsxFirst: 'Open an XLSX file first.',
-  appPivotCreated:
-    'PivotTable created at {cell}. To edit or refresh it or to add slicers and timelines, save the workbook and open it again.',
+  appPivotCreated: 'PivotTable created at {cell}.',
   appPivotCreateFailed: 'Failed to create the PivotTable.',
   appPutCursorInPivot: 'Place the cursor inside the output of the PivotTable you want to edit.',
   appPivotNoCacheDef: 'This PivotTable has no cache definition and cannot be edited.',
@@ -291,7 +290,7 @@ export const en = {
   appMergeClearedNoUndo:
     'Merging keeps only the first value. {count, plural, one {# cell} other {# cells}} cleared. This is too large to undo.',
   appPivotSheetNoStructural:
-    'This sheet contains a PivotTable — structural changes are not supported yet.',
+    'A PivotTable on this sheet would not move with its cells — rows and columns cannot be inserted or deleted here, nor cells merged. Make the change on a sheet without a PivotTable, for example in a copy of the data.',
   appPivotSourceNoStructural:
     'A PivotTable reads its data from this sheet — rows, columns and cells cannot be inserted or deleted here. Change values in place, or work on a copy on another sheet.',
   appSaveErrPivotSourceShift:
@@ -320,7 +319,7 @@ export const en = {
   appMergeOverTable:
     'The selection overlaps an Excel table — merging cells inside a table is not supported yet.',
   appTableFilterNoEdit:
-    "This sheet's filter belongs to an Excel table — editing it cannot be saved yet.",
+    'This filter belongs to an Excel table — this change to it cannot be saved yet.',
   appAutofillStreaming: 'Autofill into an area that is still streaming in is not allowed yet.',
   appDvNeedsIndexed:
     'Editing data validation needs this sheet fully indexed first — try again in a moment.',

@@ -22,6 +22,8 @@ import {
 } from '../univer-state'
 import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
+import { filterAreaFor, tableOverlapping } from '../plan-operations/gates'
+import { changesPivotCells, pivotAreas } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import { placeOf, type GridChange } from './change-place'
@@ -93,6 +95,7 @@ import {
   STRUCTURAL_EDIT_COMMAND_PATTERN,
   CF_RULE_COMMAND_PATTERN,
   SORT_COMMAND_PATTERN,
+  FILTER_AREA_COMMAND_PATTERN,
   FILTER_COMMAND_PATTERN,
   REFILTER_COMMAND_PATTERN,
   OPEN_FILTER_PANEL_OPERATION,
@@ -404,9 +407,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
       return
     }
     if (FILTER_MUTATIONS.has(event.id)) {
-      // a table's filter is never edited, and goes along with its table
-      if (!onlyFollows(params) && state.filterOrigins.get(params.subUnitId)?.origin !== 'table')
-        recordFilterChange(state.editJournal, params.subUnitId)
+      if (!onlyFollows(params)) recordFilterChange(state.editJournal, params.subUnitId)
       if (pageBreakLayersRef.current.has(params.subUnitId)) installPageBreakLayers(params.subUnitId)
       if (holdsVisuals(state, params.subUnitId)) refreshLazyVisuals(state)
       report(state, event)
@@ -749,12 +750,13 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
       const sheet = state.file.sheets.find((candidate) => candidate.id === subUnitId)
-      if (sheet && sheet.pivotRanges.length > 0) {
+      if (subUnitId !== undefined && pivotAreas(state, subUnitId).length > 0) {
         event.cancel = true
         setMessage(t('appPivotSheetNoStructural'))
         return
       }
-      // The save refuses shifts on a sheet a file PivotTable reads its data from.
+      // The save refuses shifts on a sheet a file's PivotTable reads its data from, and a new
+      // one's area does not move with them.
       if (
         sheet &&
         /^sheet\.command\.(insert|remove)-(row|col)/.test(event.id) &&
@@ -763,6 +765,11 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         event.cancel = true
         setMessage(t('appPivotSourceNoStructural'))
       }
+      return
+    }
+    if (changesPivotCells(runtime, state, event)) {
+      event.cancel = true
+      setMessage(t('appPivotCellNoEdit'))
       return
     }
     if (
@@ -831,10 +838,18 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         (event.id === MOVE_RANGE_COMMAND ||
           event.id === MOVE_ROWS_COMMAND ||
           RANGE_SHIFT_COMMAND_PATTERN.test(event.id)) &&
-        state.file.sheets.find((candidate) => candidate.id === subUnitId)?.pivotRanges.length
+        pivotAreas(state, subUnitId ?? '').length > 0
       ) {
         event.cancel = true
         setMessage(t('appPivotSheetNoMove'))
+        return
+      }
+      if (
+        (event.id === MOVE_ROWS_COMMAND || RANGE_SHIFT_COMMAND_PATTERN.test(event.id)) &&
+        pivotSourceSheetName(state, subUnitId ?? '') !== null
+      ) {
+        event.cancel = true
+        setMessage(t('appPivotSourceNoStructural'))
         return
       }
       if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, event)) {
@@ -848,13 +863,16 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         setMessage(t('appTableNeedsRows'))
         return
       }
-      if (
-        FILTER_COMMAND_PATTERN.test(event.id) &&
-        subUnitId !== undefined &&
-        state.filterOrigins.get(subUnitId)?.origin === 'table'
-      ) {
+      if (FILTER_AREA_COMMAND_PATTERN.test(event.id) && subUnitId !== undefined) {
+        const params = event.params as { range?: IRange } | undefined
+        const range = params?.range
+        // the save has no place for a sheet's filter that reaches beyond a table
+        const reaches = !!range && tableOverlapping(state, subUnitId, range, true) !== null
+        const ofTable = state.filterOrigins.get(subUnitId)?.origin === 'table'
+        if (range && !reaches && !ofTable) params.range = filterAreaFor(state, subUnitId, range)
+        if (!reaches && !ofTable) return
         event.cancel = true
-        showToast(t('appTableFilterNoEdit'), 'info')
+        showToast(t(ofTable ? 'appTableFilterNoEdit' : 'appAutoFilterCreateFailed'), 'info')
       }
       return
     }
@@ -925,7 +943,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
       const isAddedSheet = subUnitId !== undefined && state.editJournal.sheets.added.has(subUnitId)
       const sheet = subUnitId === undefined ? undefined : lazySheetMeta(state, subUnitId)
-      if (sheet && sheet.pivotRanges.length > 0) {
+      if (sheet && pivotAreas(state, sheet.id).length > 0) {
         event.cancel = true
         setMessage(t('appPivotSheetNoDuplicate'))
         return

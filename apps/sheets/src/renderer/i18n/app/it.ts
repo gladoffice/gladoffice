@@ -201,8 +201,7 @@ export const it = {
   appWorkbookNotReady: 'La cartella di lavoro non è pronta.',
   appOpenWorkbookFirst: 'Apri prima una cartella di lavoro.',
   appOpenXlsxFirst: 'Apri prima un file XLSX.',
-  appPivotCreated:
-    'Tabella pivot creata in {cell}. Per modificarla o aggiornarla, o per aggiungere filtri dati e sequenze temporali, salva la cartella di lavoro e riaprila.',
+  appPivotCreated: 'Tabella pivot creata in {cell}.',
   appPivotCreateFailed: 'Creazione della tabella pivot non riuscita.',
   appPutCursorInPivot: "Posiziona il cursore nell'output della tabella pivot da modificare.",
   appPivotNoCacheDef:
@@ -315,7 +314,7 @@ export const it = {
   appMergeClearedNoUndo:
     'L’unione conserva solo il primo valore. {count, plural, one {# cella svuotata} many {# di celle svuotate} other {# celle svuotate}}. L’operazione è troppo grande per essere annullata.',
   appPivotSheetNoStructural:
-    'Questo foglio contiene una tabella pivot — le modifiche strutturali non sono ancora supportate.',
+    'Una tabella pivot di questo foglio non si sposterebbe insieme alle sue celle — qui non è possibile inserire o eliminare righe e colonne, né unire celle. Esegui la modifica in un foglio senza tabelle pivot, ad esempio in una copia dei dati.',
   appPivotSourceNoStructural:
     'Una tabella pivot legge i suoi dati da questo foglio — qui non è possibile inserire o eliminare righe, colonne e celle. Modifica i valori direttamente, oppure lavora su una copia in un altro foglio.',
   appSaveErrPivotSourceShift:
@@ -340,7 +339,7 @@ export const it = {
   appMergeOverTable:
     'La selezione si sovrappone a una tabella di Excel — l’unione di celle in una tabella non è ancora supportata.',
   appTableFilterNoEdit:
-    'Il filtro di questo foglio appartiene a una tabella di Excel — la modifica non può ancora essere salvata.',
+    'Questo filtro appartiene a una tabella di Excel — questa modifica non può ancora essere salvata.',
   appAutofillStreaming:
     "Il riempimento automatico in un'area ancora in streaming non è ancora consentito.",
   appDvNeedsIndexed:

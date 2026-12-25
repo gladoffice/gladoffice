@@ -76,14 +76,40 @@ the format of its neighbour, not the colour a rule shows`.
 
 ### The filter of a file's table
 
-- It cannot be changed yet, as a save does not write it. The panel's Confirm says so in a notice; a
-  line at the foot of the window alone looked as if filtering were broken.
-- Only a sheet's first table shares the sheet's filter. The button of every other table, and of one
-  made since the file was opened, is that of Univer's tables, whose choice no save reads: until
-  2026-12-24 it hid rows that came back with the file. It is refused in the same words.
-- Acceptance (unit): `a filter of a file's table that cannot be changed says so where it is seen`
-  (`apps/sheets/tests/table-filter-notice.test.ts`), `a choice in the button of a table that no save
-writes is refused where it is made` (`apps/sheets/tests/table-filter-choice.test.ts`).
+- On a sheet without a filter of its own, the grid's filter is that of the first table, from the top
+  and then the left, that has a header and its filter buttons on: with them off the table's part has
+  no `<autoFilter>`, and no choice may write one. A choice in it, from its button, Clear, or
+  `set_filter_criteria`, is saved in the table, with the rows it hides. It opens with the choice the
+  file holds, its totals row is outside it, and what the grid has no form for stays in the file (a
+  date group, a hidden button, the sort), as in the sheet's own filter. Until 2026-12-24 no choice in
+  it was taken, as a save would have lost the criteria of the other columns.
+- It cannot be turned off or laid elsewhere, which a notice says. A line at the foot of the window
+  alone looked as if filtering were broken.
+- The button of every other table, and of one made since the file was opened, is that of Univer's
+  tables, whose choice no save reads: until 2026-12-24 it hid rows that came back with the file. It
+  is refused in the same words.
+- Filter (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for
+  such a filter; until 2026-12-24 only the save said so. Within a table made since the file was
+  opened it filters that table. Within a table of the file it covers the whole table without its
+  totals, as the saved filter does.
+- The save finds a table by its relationship, in Transitional and Strict workbooks alike. Where the
+  sheet names a table that the save does not find, it refuses the filter: a sheet's filter written
+  over a table makes a file Excel repairs.
+- Acceptance (unit): `a table whose filter buttons are off gets no filter, and a later table keeps its
+own`, `a filter laid on a table whose buttons are off covers the table's rows without its totals`, `a choice in one column of a file's table keeps the other column's, on screen, in
+the file and opened again`, `what the grid has no form for stays in a table's filter: a date group, a
+hidden button, a sort`, `Clear takes a table's criteria away and shows its rows, and the button
+stays`, `the Undo of a choice in a table's filter leaves nothing to save`, `a choice in a table that
+an inserted row moved is written where the table is`, `a table without a header has no filter, as no
+save could write one`, `the assistant sets a table's filter as its
+button does` (`apps/sheets/tests/table-filter-edit.test.ts`); `the filter of a file's table is not
+turned off, which is said where it is seen` (`apps/sheets/tests/table-filter-notice.test.ts`); `a
+choice in the button of a table that no save writes is refused where it is made`, `Ctrl+Shift+L over
+cells that reach beyond a table is refused, and on the table it is saved`
+  (`apps/sheets/tests/table-filter-choice.test.ts`); `finds the table of a Strict Open XML workbook`,
+  `never lays a sheet's filter over a table it does not find`
+  (`packages/xlsx-gateway/tests/table-filter-persist.test.ts`); Rust:
+  `a_tables_filter_comes_as_the_file_writes_it`.
 
 ### Statistics in the status bar
 
@@ -143,9 +169,36 @@ and by button, and still takes keys`.
 
 ### A new PivotTable
 
-- Refresh, Edit PivotTable, slicers and timelines work on what the file held when it was opened, so
-  a PivotTable made since needs the workbook saved and opened again. The message after making one
-  says so; until 2026-12-24 it promised them after the save alone.
+- Refresh, Refresh All, Edit PivotTable, slicers, timelines, GETPIVOTDATA and the assistant work on
+  a PivotTable made since the file was opened as on one of the file, before and after a save. It
+  lives in the edit journal alone: each command reads its definition from there
+  (`apps/sheets/src/renderer/sheet-pivots.ts`,
+  `packages/xlsx-gateway/src/glad/pivot-definition.ts`) and writes what it changed back there, so
+  the save writes it once and Undo takes the change and then the PivotTable back. Until 2026-12-24
+  they needed the workbook saved and opened again.
+- The same limits hold: its cells are not edited, and on its sheet and the sheet of its source no
+  row, column or cell is inserted or deleted, and no row dragged. The refusal says why and what helps: another sheet or
+  a copy of the data. Until then a row inserted above it was accepted, and the save wrote the
+  PivotTable at its old cells. Subtotal, which inserts rows, is refused before it writes: beside a
+  PivotTable of the file, or in its source, it wrote its totals over the data.
+- The cells of a PivotTable, new or the file's, are not cleared, sorted or split into columns, as in
+  Excel; a selection that holds the whole of it can be cleared. Until 2026-12-25 the grid did all of
+  it, and Refresh then gave numbers without labels.
+- A PivotTable, new or the file's, reads its source sheet whatever the sheet is called now, also when
+  another sheet has taken the old name (`pivotSourceSheetId`). Until 2026-12-25 it said that the
+  sheet was missing, or read the other one.
+- Not offered until the file is opened again: a slicer or timeline on one of its report filters.
+- Acceptance (unit): `a new PivotTable reads as its file will`, `what a refresh finds is kept by a
+new PivotTable` (`packages/xlsx-gateway/tests/pivot-definition.test.ts`); `a slicer on a new
+PivotTable filters it, on screen and in the file`, `Edit PivotTable lays a new PivotTable out anew,
+and the file has it once`, `Refresh of a new PivotTable takes a region its source has since`, `Undo
+takes the slicer back, then the PivotTable, which no command finds any more`, `GETPIVOTDATA reads a
+new PivotTable`, `the assistant is told of a new PivotTable`, `Subtotal beside a PivotTable or in its
+source is refused before it writes`, `a PivotTable reads its source sheet by any name, not the sheet
+that took the old one`, `Delete, Clear All and Sort leave the cells of a PivotTable, and a whole one
+can be cleared`, `rows do not move and
+the sheet is not copied under a new PivotTable, as under a file's`
+  (`apps/sheets/tests/new-pivot.test.ts`).
 
 ### Browser tests
 

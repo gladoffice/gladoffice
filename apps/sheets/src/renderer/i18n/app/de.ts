@@ -203,8 +203,7 @@ export const de = {
   appWorkbookNotReady: 'Die Arbeitsmappe ist nicht bereit.',
   appOpenWorkbookFirst: 'Öffnen Sie zuerst eine Arbeitsmappe.',
   appOpenXlsxFirst: 'Öffnen Sie zuerst eine XLSX-Datei.',
-  appPivotCreated:
-    'PivotTable in {cell} erstellt. Um sie zu bearbeiten oder zu aktualisieren oder Datenschnitte und Zeitachsen hinzuzufügen, speichern Sie die Arbeitsmappe und öffnen Sie sie erneut.',
+  appPivotCreated: 'PivotTable in {cell} erstellt.',
   appPivotCreateFailed: 'PivotTable konnte nicht erstellt werden.',
   appPutCursorInPivot:
     'Setzen Sie den Cursor in den Ausgabebereich der zu bearbeitenden PivotTable.',
@@ -313,7 +312,7 @@ export const de = {
   appMergeClearedNoUndo:
     'Beim Verbinden bleibt nur der erste Wert erhalten. {count, plural, one {# Zelle} other {# Zellen}} geleert. Dieser Vorgang ist zu groß, um ihn rückgängig zu machen.',
   appPivotSheetNoStructural:
-    'Dieses Blatt enthält eine PivotTable — Strukturänderungen werden noch nicht unterstützt.',
+    'Eine PivotTable auf diesem Blatt würde nicht mit ihren Zellen mitwandern — hier können keine Zeilen und Spalten eingefügt oder gelöscht und keine Zellen verbunden werden. Nehmen Sie die Änderung auf einem Blatt ohne PivotTable vor, zum Beispiel in einer Kopie der Daten.',
   appPivotSourceNoStructural:
     'Eine PivotTable liest ihre Daten aus diesem Blatt — Zeilen, Spalten und Zellen können hier nicht eingefügt oder gelöscht werden. Ändern Sie Werte direkt oder arbeiten Sie mit einer Kopie auf einem anderen Blatt.',
   appSaveErrPivotSourceShift:
@@ -337,7 +336,7 @@ export const de = {
   appMergeOverTable:
     'Die Auswahl überschneidet sich mit einer Excel-Tabelle — das Verbinden von Zellen in einer Tabelle wird noch nicht unterstützt.',
   appTableFilterNoEdit:
-    'Der Filter dieses Blatts gehört zu einer Excel-Tabelle — seine Bearbeitung kann noch nicht gespeichert werden.',
+    'Dieser Filter gehört zu einer Excel-Tabelle — diese Änderung daran kann noch nicht gespeichert werden.',
   appAutofillStreaming:
     'Automatisches Ausfüllen in einen noch per Streaming geladenen Bereich ist noch nicht erlaubt.',
   appDvNeedsIndexed:

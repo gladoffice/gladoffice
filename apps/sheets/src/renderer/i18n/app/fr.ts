@@ -207,8 +207,7 @@ export const fr = {
   appWorkbookNotReady: "Le classeur n'est pas prêt.",
   appOpenWorkbookFirst: "Ouvrez d'abord un classeur.",
   appOpenXlsxFirst: "Ouvrez d'abord un fichier XLSX.",
-  appPivotCreated:
-    'Tableau croisé dynamique créé en {cell}. Pour le modifier ou l’actualiser, ou pour ajouter des segments et des chronologies, enregistrez le classeur et rouvrez-le.',
+  appPivotCreated: 'Tableau croisé dynamique créé en {cell}.',
   appPivotCreateFailed: 'Échec de la création du tableau croisé dynamique.',
   appPutCursorInPivot:
     'Placez le curseur dans la zone de sortie du tableau croisé dynamique à modifier.',
@@ -325,7 +324,7 @@ export const fr = {
   appMergeClearedNoUndo:
     'La fusion ne conserve que la première valeur. {count, plural, one {# cellule effacée} many {# de cellules effacées} other {# cellules effacées}}. Cette opération est trop volumineuse pour être annulée.',
   appPivotSheetNoStructural:
-    'Cette feuille contient un tableau croisé dynamique — les modifications structurelles ne sont pas encore prises en charge.',
+    'Un tableau croisé dynamique de cette feuille ne se déplacerait pas avec ses cellules — il est impossible ici d’insérer ou de supprimer des lignes et des colonnes, ou de fusionner des cellules. Effectuez la modification sur une feuille sans tableau croisé dynamique, par exemple sur une copie des données.',
   appPivotSourceNoStructural:
     "Un tableau croisé dynamique lit ses données dans cette feuille — il est impossible d'y insérer ou d'y supprimer des lignes, des colonnes ou des cellules. Modifiez les valeurs sur place, ou travaillez sur une copie dans une autre feuille.",
   appSaveErrPivotSourceShift:
@@ -350,7 +349,7 @@ export const fr = {
   appMergeOverTable:
     'La sélection chevauche un tableau Excel — la fusion de cellules dans un tableau n’est pas encore prise en charge.',
   appTableFilterNoEdit:
-    'Le filtre de cette feuille appartient à un tableau Excel — sa modification ne peut pas encore être enregistrée.',
+    'Ce filtre appartient à un tableau Excel — cette modification ne peut pas encore être enregistrée.',
   appAutofillStreaming:
     "La recopie automatique vers une zone encore en cours de chargement en flux n'est pas encore autorisée.",
   appDvNeedsIndexed:

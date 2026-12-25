@@ -194,8 +194,7 @@ export const vi = {
   appWorkbookNotReady: 'Sổ làm việc chưa sẵn sàng.',
   appOpenWorkbookFirst: 'Trước tiên hãy mở một sổ làm việc.',
   appOpenXlsxFirst: 'Trước tiên hãy mở một tệp XLSX.',
-  appPivotCreated:
-    'Đã tạo PivotTable tại {cell}. Để chỉnh sửa hoặc làm mới, hoặc để thêm bộ cắt dữ liệu và dòng thời gian, hãy lưu sổ làm việc rồi mở lại.',
+  appPivotCreated: 'Đã tạo PivotTable tại {cell}.',
   appPivotCreateFailed: 'Tạo PivotTable thất bại.',
   appPutCursorInPivot: 'Đặt con trỏ vào bên trong đầu ra của PivotTable mà bạn muốn chỉnh sửa.',
   appPivotNoCacheDef: 'PivotTable này không có định nghĩa bộ nhớ đệm và không thể chỉnh sửa.',
@@ -292,7 +291,8 @@ export const vi = {
     'Khi gộp ô, chỉ giá trị đầu tiên được giữ lại. Đã xóa {count, plural, other {# ô}}. Hoàn tác để lấy lại các giá trị.',
   appMergeClearedNoUndo:
     'Khi gộp ô, chỉ giá trị đầu tiên được giữ lại. Đã xóa {count, plural, other {# ô}}. Thao tác này quá lớn nên không thể hoàn tác.',
-  appPivotSheetNoStructural: 'Trang tính này chứa PivotTable — chưa hỗ trợ thay đổi cấu trúc.',
+  appPivotSheetNoStructural:
+    'PivotTable trên trang tính này sẽ không di chuyển cùng các ô của nó — không thể chèn hoặc xóa hàng và cột, cũng không thể hợp nhất ô tại đây. Hãy thực hiện thay đổi trên trang tính không có PivotTable, ví dụ trong một bản sao của dữ liệu.',
   appPivotSourceNoStructural:
     'PivotTable đọc dữ liệu từ trang tính này — không thể chèn hoặc xóa hàng, cột và ô tại đây. Hãy đổi giá trị ngay tại chỗ, hoặc làm việc trên bản sao ở trang tính khác.',
   appSaveErrPivotSourceShift:
@@ -315,7 +315,7 @@ export const vi = {
   appMergeOverTable:
     'Vùng chọn chồng chéo với một bảng Excel — chưa hỗ trợ hợp nhất các ô bên trong bảng.',
   appTableFilterNoEdit:
-    'Bộ lọc của trang tính này thuộc về một bảng Excel — việc chỉnh sửa nó hiện chưa thể lưu.',
+    'Bộ lọc này thuộc về một bảng Excel — thay đổi này đối với bộ lọc hiện chưa thể lưu.',
   appAutofillStreaming: 'Chưa cho phép tự động điền vào khu vực vẫn đang tải theo luồng.',
   appDvNeedsIndexed:
     'Chỉnh sửa xác thực dữ liệu yêu cầu trang tính này phải được lập chỉ mục đầy đủ trước — vui lòng thử lại sau giây lát.',

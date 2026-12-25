@@ -13,15 +13,28 @@ const tableNames = ({ file, editJournal }: LazyWorkbookState): string[] => [
   ...editJournal.tableAdds.map(({ name }) => name),
 ]
 
+const WORKBOOK = 'AllDefaultWorkbook'
+
+/** The grid's defined names and those of the file it could not take, which the save keeps. */
+const definedNames = (
+  runtime: UniverRuntime,
+  { file, uninstalledDefinedNames }: LazyWorkbookState,
+) => [
+  ...univerDefinedNames(runtime).map((defined) => ({
+    name: defined.getName(),
+    scope: defined.getLocalSheetId() ?? WORKBOOK,
+  })),
+  ...[...uninstalledDefinedNames].map(({ name, sheetIndex }) => ({
+    name,
+    scope: sheetIndex === undefined ? WORKBOOK : file.sheets[sheetIndex]?.id,
+  })),
+]
+
 /** The names no new table can have: Excel keeps tables and defined names in one list. */
 export const tableAndDefinedNames = (
   runtime: UniverRuntime,
   state: LazyWorkbookState,
-): string[] => [
-  ...tableNames(state),
-  ...univerDefinedNames(runtime).map((defined) => defined.getName()),
-  ...[...state.uninstalledDefinedNames].map(({ name }) => name),
-]
+): string[] => [...tableNames(state), ...definedNames(runtime, state).map(({ name }) => name)]
 
 export const pivotNames = ({ file, editJournal }: LazyWorkbookState): string[] => [
   ...file.sheets.flatMap(({ pivotTables }) => pivotTables.flatMap(({ name }) => name ?? [])),
@@ -41,11 +54,9 @@ export function refuseTakenDefinedName(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   name: string,
-  scope = 'AllDefaultWorkbook',
+  scope = WORKBOOK,
 ): void {
-  const sameScope = univerDefinedNames(runtime).filter(
-    (defined) => (defined.getLocalSheetId() ?? 'AllDefaultWorkbook') === scope,
-  )
-  const names = [...tableNames(state), ...sameScope.map((defined) => defined.getName())]
+  const sameScope = definedNames(runtime, state).filter((defined) => defined.scope === scope)
+  const names = [...tableNames(state), ...sameScope.map((defined) => defined.name)]
   refuseTakenName(names, name, 'appTableNameUsed')
 }

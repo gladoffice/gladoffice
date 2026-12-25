@@ -195,8 +195,7 @@ export const id = {
   appWorkbookNotReady: 'Buku kerja belum siap.',
   appOpenWorkbookFirst: 'Buka buku kerja dahulu.',
   appOpenXlsxFirst: 'Buka file XLSX dahulu.',
-  appPivotCreated:
-    'PivotTable dibuat di {cell}. Untuk mengedit atau menyegarkannya, atau menambahkan pemotong dan garis waktu, simpan buku kerja lalu buka kembali.',
+  appPivotCreated: 'PivotTable dibuat di {cell}.',
   appPivotCreateFailed: 'Gagal membuat PivotTable.',
   appPutCursorInPivot: 'Letakkan kursor di dalam area keluaran PivotTable yang ingin diedit.',
   appPivotNoCacheDef: 'PivotTable ini tidak memiliki definisi cache dan tidak dapat diedit.',
@@ -295,7 +294,8 @@ export const id = {
     'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Urungkan untuk mengembalikan nilainya.',
   appMergeClearedNoUndo:
     'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk diurungkan.',
-  appPivotSheetNoStructural: 'Lembar ini berisi PivotTable — perubahan struktur belum didukung.',
+  appPivotSheetNoStructural:
+    'PivotTable di lembar ini tidak akan ikut berpindah bersama selnya — baris dan kolom tidak dapat disisipkan atau dihapus di sini, dan sel tidak dapat digabungkan. Lakukan perubahan di lembar tanpa PivotTable, misalnya pada salinan data.',
   appPivotSourceNoStructural:
     'PivotTable membaca datanya dari lembar ini — baris, kolom, dan sel tidak dapat disisipkan atau dihapus di sini. Ubah nilai langsung di tempat, atau kerjakan salinannya di lembar lain.',
   appSaveErrPivotSourceShift:
@@ -316,7 +316,7 @@ export const id = {
   appPivotSheetNoMove: 'Lembar ini berisi PivotTable — memindahkan rentang belum didukung.',
   appMergeOverTable:
     'Pilihan tumpang tindih dengan tabel Excel — menggabungkan sel di dalam tabel belum didukung.',
-  appTableFilterNoEdit: 'Filter lembar ini milik tabel Excel — pengeditannya belum dapat disimpan.',
+  appTableFilterNoEdit: 'Filter ini milik tabel Excel — perubahan ini belum dapat disimpan.',
   appAutofillStreaming: 'Isi Otomatis ke area yang masih dimuat secara streaming belum diizinkan.',
   appDvNeedsIndexed:
     'Mengedit validasi data memerlukan lembar ini terindeks penuh dahulu — coba lagi sebentar lagi.',

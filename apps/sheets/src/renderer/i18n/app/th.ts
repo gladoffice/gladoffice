@@ -187,8 +187,7 @@ export const th = {
   appWorkbookNotReady: 'สมุดงานยังไม่พร้อม',
   appOpenWorkbookFirst: 'เปิดสมุดงานก่อน',
   appOpenXlsxFirst: 'เปิดไฟล์ XLSX ก่อน',
-  appPivotCreated:
-    'สร้าง PivotTable แล้วที่ {cell} หากต้องการแก้ไขหรือรีเฟรช หรือเพิ่มตัวแบ่งส่วนข้อมูลและไทม์ไลน์ ให้บันทึกสมุดงานแล้วเปิดอีกครั้ง',
+  appPivotCreated: 'สร้าง PivotTable แล้วที่ {cell}',
   appPivotCreateFailed: 'สร้าง PivotTable ไม่สำเร็จ',
   appPutCursorInPivot: 'วางเคอร์เซอร์ในพื้นที่แสดงผลของ PivotTable ที่ต้องการแก้ไขก่อน',
   appPivotNoCacheDef: 'PivotTable นี้ไม่มีคำจำกัดความแคช จึงแก้ไขไม่ได้',
@@ -282,7 +281,8 @@ export const th = {
     'การผสานจะเก็บไว้เฉพาะค่าแรก ล้างแล้ว {count, plural, other {# เซลล์}} เลิกทำเพื่อนำค่ากลับมา',
   appMergeClearedNoUndo:
     'การผสานจะเก็บไว้เฉพาะค่าแรก ล้างแล้ว {count, plural, other {# เซลล์}} การดำเนินการนี้ใหญ่เกินกว่าจะเลิกทำได้',
-  appPivotSheetNoStructural: 'แผ่นงานนี้มี PivotTable — ยังไม่รองรับการเปลี่ยนโครงสร้าง',
+  appPivotSheetNoStructural:
+    'PivotTable ในแผ่นงานนี้จะไม่เลื่อนไปพร้อมกับเซลล์ของมัน — ไม่สามารถแทรกหรือลบแถวและคอลัมน์ หรือผสานเซลล์ที่นี่ได้ โปรดทำการเปลี่ยนแปลงในแผ่นงานที่ไม่มี PivotTable เช่น ในสำเนาของข้อมูล',
   appPivotSourceNoStructural:
     'PivotTable อ่านข้อมูลจากแผ่นงานนี้ — ไม่สามารถแทรกหรือลบแถว คอลัมน์ และเซลล์ที่นี่ได้ โปรดเปลี่ยนค่าในตำแหน่งเดิม หรือทำงานกับสำเนาในแผ่นงานอื่น',
   appSaveErrPivotSourceShift:
@@ -301,7 +301,7 @@ export const th = {
   appDialogCancel: 'ยกเลิก',
   appPivotSheetNoMove: 'แผ่นงานนี้มี PivotTable — ยังไม่รองรับการย้ายช่วง',
   appMergeOverTable: 'ส่วนที่เลือกซ้อนทับตาราง Excel — ยังไม่รองรับการผสานเซลล์ภายในตาราง',
-  appTableFilterNoEdit: 'ตัวกรองของแผ่นงานนี้เป็นของตาราง Excel — การแก้ไขยังบันทึกไม่ได้',
+  appTableFilterNoEdit: 'ตัวกรองนี้เป็นของตาราง Excel — การเปลี่ยนแปลงนี้ยังบันทึกไม่ได้',
   appAutofillStreaming: 'ยังไม่อนุญาตให้เติมอัตโนมัติลงในพื้นที่ที่กำลังโหลดแบบสตรีม',
   appDvNeedsIndexed:
     'การแก้ไขการตรวจสอบความถูกต้องของข้อมูลต้องรอให้แผ่นงานนี้ทำดัชนีเสร็จก่อน — ลองใหม่อีกสักครู่',

@@ -1,0 +1,299 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/editors/spreadsheet-screen.md, A new PivotTable: slicers, Edit PivotTable and
+// Refresh on one made since the file was opened, before and after a save.
+import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
+import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { ICommandService } from '@univerjs/core'
+import { SortRangeCommand } from '@univerjs/sheets-sort'
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { readSheetFeatures } from '../src/renderer/ai/workbook-readers'
+import { handleCreateSubtotal } from '../src/renderer/data-tools-actions'
+import { installExtraFunctions } from '../src/renderer/formula-extra-functions'
+import { t } from '../src/renderer/i18n/locale'
+import type { PivotFieldPicker, SlicerUiState } from '../src/renderer/panel-models'
+import {
+  handleCreateSlicer,
+  handleEditPivotApply,
+  handleOpenSlicerPicker,
+  handleRefreshPivot,
+  handleSlicerToggle,
+  pivotEditInitial,
+  type PivotActionContext,
+} from '../src/renderer/pivot-actions'
+import {
+  pivotDefinition,
+  pivotDefinitionsOf,
+  pivotSourceSheetId,
+  sheetPivots,
+} from '../src/renderer/sheet-pivots'
+import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
+import { InProcessWorker } from './helpers/in-process-worker'
+import { computeWorkbook } from './helpers/univer-formulas'
+import { settle } from './ribbon-ops-harness'
+
+const client = new XlsxWorkerClient({
+  workerFactory: () => new InProcessWorker() as unknown as Worker,
+  timeoutMs: 60_000,
+})
+afterAll(() => client.dispose())
+let f: Awaited<ReturnType<typeof editWorkbook>>
+afterEach(() => f.dispose())
+
+let slicers: readonly SlicerUiState[]
+let messages: string[]
+let pickers: PivotFieldPicker[]
+let ctx: PivotActionContext
+
+/** Sum of Sales by Region, made at F1 of the sheet that holds its source, A1:C5. */
+beforeEach(async () => {
+  f = await editWorkbook(client, madeWorkbook())
+  ;[slicers, messages, pickers] = [[], [], []]
+  ctx = {
+    univerRef: f.refs.univerRef,
+    lazyWorkbookRef: f.refs.lazyWorkbookRef,
+    pivotEditContextRef: { current: null },
+    get slicers() {
+      return slicers
+    },
+    setSlicers: (update) => void (slicers = update(slicers)),
+    timelines: [],
+    setTimelines: () => {},
+    openFieldPicker: (_kind, picker) => void pickers.push(picker),
+    setMessage: (message) => void messages.push(message),
+    setPendingEdits: () => {},
+  }
+  f.worksheet.getRange('A1:C5').setValues([
+    ['Region', 'Rep', 'Sales'],
+    ['East', 'Ann', 1],
+    ['East', 'Bob', 2],
+    ['West', 'Ann', 4],
+    ['West', 'Cy', 8],
+  ])
+  await f.runOps([
+    {
+      op: 'add_pivot',
+      sheetId: 'data',
+      sourceRange: 'A1:C5',
+      targetCell: 'F1',
+      rowFields: ['Region'],
+      values: [{ field: 'Sales', agg: 'sum' }],
+    },
+  ])
+  await settle()
+  expect(cells('F1:G4').at(-1)?.[1]).toBe(15)
+})
+const cells = (a1: string) => f.worksheet.getRange(a1).getValues()
+const slicer = () => {
+  handleOpenSlicerPicker(ctx)
+  expect(messages.at(-1) ?? '', 'the picker opens').toBe('')
+  expect(handleCreateSlicer(ctx, pickers.at(-1)!, pickers.at(-1)!.fields[0]!.field)).toBeNull()
+  return slicers.at(-1)!
+}
+/** the file's pivots as a reader finds them: area, source, and the members shown per row field */
+async function saved() {
+  const { parts } = await f.saved()
+  return Object.keys(parts)
+    .filter((name) => /^xl\/pivotTables\/[^/]+\.xml$/.test(name))
+    .map((name) => {
+      const cache = /pivotCacheDefinition\d+\.xml/.exec(
+        parts[name.replace('pivotTables/', 'pivotTables/_rels/') + '.rels']!,
+      )![0]
+      const pivot = parsePivotDefinition(parts[name]!, parts[`xl/pivotCache/${cache}`]!)
+      return {
+        at: pivot.outputRef,
+        source: `${pivot.sourceSheet}!${pivot.sourceRef}`,
+        rows: pivot.rowFields.map((field) =>
+          pivot.fieldItems[field]!.filter((item) => item.x !== null && !item.hidden).map(
+            (item) => pivot.fields[field]!.sharedItems[item.x!],
+          ),
+        ),
+      }
+    })
+}
+
+it('Subtotal beside a PivotTable or in its source is refused before it writes', async () => {
+  const refused = async () => {
+    const before = cells('A1:C9')
+    f.select('A1:C5')
+    const dialog = handleCreateSubtotal(f.data, { groupCol: 0, valueCol: 2, agg: 'sum' })
+    const { ok } = await f.runOps([
+      {
+        op: 'subtotal',
+        sheetId: 'data',
+        range: 'A1:C5',
+        groupBy: 'A',
+        columns: ['C'],
+        function: 'sum',
+      },
+    ])
+    expect(cells('A1:C9')).toEqual(before)
+    return { dialog, op: ok }
+  }
+  const [pivot] = f.state.editJournal.pivotAdds
+  f.state.editJournal.pivotAdds[0] = { ...pivot!, sourceSheetId: 'total' }
+  expect(await refused()).toEqual({ dialog: t('appPivotSheetNoStructural'), op: false })
+  f.state.editJournal.pivotAdds[0] = { ...pivot!, sheetId: 'total' }
+  expect(await refused()).toEqual({ dialog: t('appPivotSourceNoStructural'), op: false })
+  f.messages.length = 0
+  const range = { startRow: 1, endRow: 1, startColumn: 0, endColumn: 2 }
+  await f.command('sheet.command.insert-range-move-down', { range })
+  const row = (at: number) => ({ startRow: at, endRow: at, startColumn: 0, endColumn: 25 })
+  await f.command('sheet.command.move-rows', { range: row(1), fromRange: row(1), toRange: row(4) })
+  expect(f.messages).toEqual(Array(2).fill(t('appPivotSourceNoStructural')))
+  expect(cells('A2:C2')).toEqual([['East', 'Ann', 1]])
+})
+
+it('Delete, Clear All and Sort leave the cells of a PivotTable, and a whole one can be cleared', async () => {
+  const before = cells('F1:G4')
+  f.runtime.univer.__getInjector().get(ICommandService).registerCommand(SortRangeCommand)
+  const over = async (id: string, ...addresses: string[]) => {
+    f.messages.length = 0
+    const ranges = addresses.map((address) => f.worksheet.getRange(address).getRange())
+    const orderRules = [{ colIndex: 6, type: 'desc' }]
+    await f.command(id, id.endsWith('sort-range') ? { range: ranges[0], orderRules } : { ranges })
+    return f.messages.at(-1)
+  }
+  const refusal = t('appPivotCellNoEdit')
+  expect(await over('sheet.command.clear-selection-content', 'J1:J2', 'E3:F9')).toBe(refusal)
+  expect(await over('sheet.command.clear-selection-all', 'G2')).toBe(refusal)
+  expect(await over('sheet.command.sort-range', 'F1:G4')).toBe(refusal)
+  // what the Delete key runs
+  f.select('F3')
+  await f.command('sheet.command.clear-selection-content')
+  expect(f.messages.at(-1)).toBe(refusal)
+  expect(cells('F1:G4')).toEqual(before)
+  expect(await over('sheet.command.clear-selection-content', 'E1:H9')).toBeUndefined()
+  expect(
+    cells('F1:G4')
+      .flat()
+      .every((value) => value === null),
+  ).toBe(true)
+})
+
+it('a PivotTable reads its source sheet by any name, not the sheet that took the old one', async () => {
+  // the same as one of the file, whose definition keeps the file's name
+  const [path] = sheetPivots(f.state, 'data').map((pivot) => pivot.path)
+  f.state.pivotDefinitions.set('xl/pivotTables/pivotTable1.xml', pivotDefinition(f.state, path!)!)
+  const rename = (subUnitId: string, name: string) =>
+    f.command('sheet.command.set-worksheet-name', { subUnitId, name })
+  await rename('data', 'Sales 2026')
+  await rename('total', 'Data')
+  f.worksheet.getRange('C5').setValue(9)
+  f.select('F2')
+  expect(handleRefreshPivot(ctx)).toBeNull()
+  expect(cells('F2:G4').map((row) => row[1])).toEqual([3, 13, 16])
+  messages.length = 0
+  const { id, members } = slicer()
+  handleSlicerToggle(ctx, id, members[0]!.member)
+  expect(cells('F2:G3').map((row) => row[1])).toEqual([13, 13])
+  expect(pivotSourceSheetId(f.state, 'xl/pivotTables/pivotTable1.xml')).toBe('data')
+  expect(readSheetFeatures(f.refs, 'data')).toContain(' source=Sales 2026!A1:C5 ')
+})
+
+describe.each([
+  ['before a save', false],
+  ['after a save', true],
+])('%s', (_when, first) => {
+  beforeEach(async () => {
+    if (first) await f.saved()
+    f.select('F2')
+    messages.length = 0
+  })
+
+  it('a slicer on a new PivotTable filters it, on screen and in the file', async () => {
+    const { id, members } = slicer()
+    expect(members.map(({ label }) => label)).toEqual(['East', 'West'])
+    handleSlicerToggle(ctx, id, members[0]!.member)
+    expect(cells('F2:G4').map((row) => row[1] ?? null)).toEqual([12, 12, null])
+    expect(await saved()).toEqual([{ at: 'F1:G3', source: 'Data!A1:C5', rows: [['West']] }])
+  })
+
+  it('Edit PivotTable lays a new PivotTable out anew, and the file has it once', async () => {
+    const seed = pivotEditInitial(ctx)
+    expect(seed?.initial, messages.join()).toMatchObject({ rowFieldIndices: [0], targetCell: 'F1' })
+    expect(
+      handleEditPivotApply(ctx, {
+        sourceRange: seed!.sourceRange,
+        rowFieldIndices: [1],
+        colFieldIndices: [],
+        groupings: [],
+        labelFilters: [],
+        valueFilters: [],
+        values: [{ fieldIndex: 2, agg: 'max' }],
+        targetCell: 'F1',
+      } as never),
+    ).toBeNull()
+    expect(cells('F2:G5').map((row) => row[1])).toEqual([4, 2, 8, 8])
+    expect(await saved()).toEqual([
+      { at: 'F1:G5', source: 'Data!A1:C5', rows: [['Ann', 'Bob', 'Cy']] },
+    ])
+  })
+
+  it('Refresh of a new PivotTable takes a region its source has since', async () => {
+    f.worksheet.getRange('A5:C5').setValues([['North', 'Cy', 8]])
+    expect(handleRefreshPivot(ctx)).toBeNull()
+    expect(cells('F2:G5')).toEqual([
+      ['East', 3],
+      ['West', 4],
+      ['North', 8],
+      [expect.any(String), 15],
+    ])
+    expect(await saved()).toEqual([
+      { at: 'F1:G5', source: 'Data!A1:C5', rows: [['East', 'West', 'North']] },
+    ])
+  })
+
+  it('Undo takes the slicer back, then the PivotTable, which no command finds any more', async () => {
+    const { id, members } = slicer()
+    handleSlicerToggle(ctx, id, members[0]!.member)
+    await settle()
+    await f.command('univer.command.undo')
+    expect(await saved()).toEqual([{ at: 'F1:G4', source: 'Data!A1:C5', rows: [['East', 'West']] }])
+    await f.command('univer.command.undo')
+    expect(await saved()).toEqual([])
+    expect(pivotEditInitial(ctx)).toBeNull()
+    await f.command('univer.command.redo')
+    expect(pivotEditInitial(ctx)).not.toBeNull()
+  })
+
+  it('GETPIVOTDATA reads a new PivotTable', async () => {
+    const output = Object.fromEntries(
+      cells('F1:G4').flatMap(([label, value], row) => [
+        [`F${row + 1}`, label],
+        [`G${row + 1}`, value],
+      ]),
+    )
+    const formulas = {
+      J1: '=GETPIVOTDATA("Sales",F1,"Region","West")',
+      J2: '=GETPIVOTDATA("Sales",J9)',
+    }
+    const book = await computeWorkbook(
+      { data: { cells: { ...output, ...formulas } } },
+      (runtime) => [
+        installExtraFunctions(runtime, {
+          path: () => null,
+          pivots: (sheetId) => pivotDefinitionsOf(f.state, sheetId),
+        }),
+      ],
+    )
+    expect([book.value('data', 'J1'), book.value('data', 'J2')]).toEqual([12, '#REF!'])
+    book.dispose()
+  })
+
+  it('the assistant is told of a new PivotTable', () => {
+    expect(readSheetFeatures(f.refs, 'data')).toContain(
+      '- F1:G4: rows[Region] cols[] values[Sum of Sales] source=Data!A1:C5 (recomputable)',
+    )
+  })
+
+  it("rows do not move and the sheet is not copied under a new PivotTable, as under a file's", async () => {
+    f.messages.length = 0
+    await f.command('sheet.command.insert-row-after')
+    await f.command('sheet.command.copy-sheet')
+    expect(f.messages).toEqual([t('appPivotSheetNoStructural'), t('appPivotSheetNoDuplicate')])
+    const outcome = await f.runOps([{ op: 'insert_rows', sheetId: 'data', row: 1, count: 1 }])
+    expect(outcome.ok).toBe(false)
+    expect(cells('F4:G4')[0]![1]).toBe(15)
+    expect(await saved()).toEqual([{ at: 'F1:G4', source: 'Data!A1:C5', rows: [['East', 'West']] }])
+  })
+})

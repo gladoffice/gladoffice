@@ -138,6 +138,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       conditionalFormats: 0,
       validated: false,
       autoFilter: null,
+      filteredTables: [],
       hiddenRows: [],
       rowOutline: new Map(),
       colOutline: new Map(),
@@ -157,6 +158,20 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         suggestion: `fix the op against \`gladoffice guide sheets\`, ${RESEND}`,
       },
     )
+  }
+  /** Refuses an op on the filter of a table that has criteria, which this writer would drop. */
+  const keepTableCriteria = (index: number, op: string, sheet: string, range?: RangeBounds) => {
+    const table = fileState(sheet).filteredTables.find(
+      (held) =>
+        (!range || areasOverlap(held.range, range)) &&
+        !input.tableEdits?.some((edit) => edit.remove && edit.name === held.name),
+    )
+    if (table)
+      reject(
+        index,
+        op,
+        `table "${table.name}" has filter criteria, which the CLI cannot keep; change them in the GladOffice app or Excel, or run setFilter on a range outside the table`,
+      )
   }
 
   const hyperlinks = new Map<string, SheetHyperlinkEdits['edits'][number][]>()
@@ -366,12 +381,15 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         break
       case 'setFilter': {
         const sheet = name(op.sheetId)
-        filters.set(sheet, { range: parseRange(op.range), columns: new Map(), cleared: false })
+        const range = parseRange(op.range)
+        keepTableCriteria(i, op.op, sheet, range)
+        filters.set(sheet, { range, columns: new Map(), cleared: false })
         break
       }
       case 'clearFilter': {
         const sheet = name(op.sheetId)
         const current = filters.get(sheet)?.range ?? fileState(sheet).autoFilter?.range
+        keepTableCriteria(i, op.op, sheet, current)
         if (!current) {
           warnings.push(`ops[${i}] (clearFilter): ${sheet} has no filter; nothing to clear`)
           break
@@ -391,6 +409,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         }
         if (!draft) {
           const existing = fileState(sheet).autoFilter
+          keepTableCriteria(i, op.op, sheet, existing?.range)
           if (!existing) reject(i, op.op, `${sheet} has no filter; run setFilter first`)
           if (existing!.hasCriteria) {
             reject(
