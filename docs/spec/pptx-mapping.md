@@ -1136,10 +1136,14 @@ keeps the rest`).
 the slide as it was opened`). A paragraph added to a list that builds by paragraph has no effect, also
   one brought back after a save without it; the notice counts it among the effects left out (`a paragraph added to a list that builds by
 paragraph leaves the timing as it was, and the save says it is not in the build`, `a paragraph brought back
-after a save without it has no effect, and the save says so`).
+after a save without it has no effect, and the save says so`, `a list that lost its only effect with a
+paragraph says so when the paragraph is back`, `a paragraph added to a list a kept click sequence builds
+is named also when the rest is written again`).
   Only the effects on paragraphs past the new end go, each whole, in kept click sequences too (`a paragraph removed from a list that builds by paragraph takes
 only the effect no paragraph has`, `an effect goes with its paragraph as a whole: what it does to the
-whole shape after, its sound, and in a click sequence`). The slide is parsed again after the edits, so a kept embedded font
+whole shape after, its sound, and in a click sequence`), and what holds nothing without them goes too
+  (`the main sequence goes with its only effect when a sound keeps the timing`, `a build entry goes with
+the last effect of its group`). The slide is parsed again after the edits, so a kept embedded font
   subset covers what was typed.
 
 ## Export (artboard → pptx)

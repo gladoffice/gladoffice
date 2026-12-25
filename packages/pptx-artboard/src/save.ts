@@ -274,7 +274,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         live.anchor.originalXml = kept
         slide.structureDirty = true
         inPlace = true
-        followShape(opened, index, spid, [xml, kept], notice)
+        followShape(opened, index, spid, [xml, kept], !!effectsOf(el).length, notice)
       }
       // a box only moved keeps its height, which the canvas measured with its own fonts
       const only = same(unlabelled(el), unlabelled(was)) && el.width === was.width
@@ -482,9 +482,10 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         notice.push({ page: index, kind: 'animation-effect', element: effect }),
       )
       writeTiming(opened, index, [...camera, ...animated], notice, spidOf)
-      // written from the model, a list's build has every paragraph
+      // written from the model, a list's build has every paragraph; one in a kept sequence has not
+      const build = /<p:spTgt held="\d+"\s*>\s*<p:txEl>/.test(opened.deck.slides[index]!.bodySuffix)
       const unplayed = (n: ExportNotice) =>
-        n.page === index && n.kind === 'animation-effect' && n.element === UNPLAYED
+        !build && n.page === index && n.kind === 'animation-effect' && n.element === UNPLAYED
       notice.splice(0, Infinity, ...notice.filter((n) => !unplayed(n)))
       // a preset we do not have is now the effect it plays as: the save says so
       const replacedIn = (els: CanvasElement[]) => {

@@ -44,7 +44,8 @@ const RELS = 'ppt/slides/_rels/slide1.xml.rels'
 const SOUND = 'ppt/media/pop.wav'
 
 /** the slide after saves in which the list says each of `texts`, and what the last one said */
-async function saves(played: string, ...texts: string[][]) {
+async function saves(played: string, ...steps: (string[] | ((list: TextElement) => void))[]) {
+  const texts = steps.filter((step) => Array.isArray(step))
   const zip = unzipSync(new Uint8Array(readFileSync(DECK)))
   const part = (path: string, from: string, to: string) =>
     (zip[path] = strToU8(strFromU8(zip[path]!).replace(from, () => to)))
@@ -67,6 +68,7 @@ async function saves(played: string, ...texts: string[][]) {
   const list = doc.pages[0]!.elements.at(-1) as TextElement
   expect(list.text).toBe('One\nTwo\nThree')
   let said: string[] = []
+  for (const step of steps) if (!Array.isArray(step)) step(list)
   for (const lines of texts) {
     list.text = lines.join('\n')
     const { notice, ...saved } = await savePptxOnto(doc, base)
@@ -81,6 +83,21 @@ async function saves(played: string, ...texts: string[][]) {
   )
   return { timing: /<p:timing>.*<\/p:timing>/s.exec(slide)?.[0], said, parts }
 }
+
+const SEQUENCE = /<p:seq\b.*<\/p:seq>/s
+/** plays on a click on the list itself */
+const sequence = (...effects: string[]) =>
+  '<p:seq concurrent="1" nextAc="seek"><p:cTn id="900" restart="whenNotActive" fill="hold" evtFilter="cancelBubble" nodeType="interactiveSeq"><p:stCondLst><p:cond evt="onClick" delay="0"><p:tgtEl><p:spTgt spid="40"/></p:tgtEl></p:cond></p:stCondLst>' +
+  `<p:endSync evt="end" delay="0"><p:rtn val="all"/></p:endSync><p:childTnLst>${effects.join('')}</p:childTnLst></p:cTn>` +
+  '<p:nextCondLst><p:cond evt="onClick" delay="0"><p:tgtEl><p:spTgt spid="40"/></p:tgtEl></p:cond></p:nextCondLst></p:seq>'
+/** twice, which Slides cannot say */
+const twice = (at: number) =>
+  click(effect(at, 'clickEffect').replace('presetID', 'repeatCount="2000" presetID'))
+/** only the last paragraph comes on a click */
+const LAST = TIMING.replace(
+  /(?<=nodeType="mainSeq"><p:childTnLst>).*(?=<\/p:childTnLst><\/p:cTn><p:prevCondLst>)/s,
+  () => THIRD,
+)
 
 /** the slide's timing when the list says `lines` */
 async function timing(...lines: string[]) {
@@ -112,13 +129,6 @@ it('an effect goes with its paragraph as a whole: what it does to the whole shap
       (end) => end + after,
     ),
   )
-  /** plays twice, which Slides cannot say, on a click on the list itself */
-  const sequence = (...effects: string[]) =>
-    '<p:seq concurrent="1" nextAc="seek"><p:cTn id="900" restart="whenNotActive" fill="hold" evtFilter="cancelBubble" nodeType="interactiveSeq"><p:stCondLst><p:cond evt="onClick" delay="0"><p:tgtEl><p:spTgt spid="40"/></p:tgtEl></p:cond></p:stCondLst>' +
-    `<p:endSync evt="end" delay="0"><p:rtn val="all"/></p:endSync><p:childTnLst>${effects.join('')}</p:childTnLst></p:cTn>` +
-    '<p:nextCondLst><p:cond evt="onClick" delay="0"><p:tgtEl><p:spTgt spid="40"/></p:tgtEl></p:cond></p:nextCondLst></p:seq>'
-  const twice = (at: number) =>
-    click(effect(at, 'clickEffect').replace('presetID', 'repeatCount="2000" presetID'))
   const [first, last] = [twice(0), twice(2)]
   const played = (end: string, ...effects: string[]) =>
     TIMING.replace(THIRD, () => end).replace('</p:seq>', (s) => s + sequence(...effects))
@@ -126,6 +136,39 @@ it('an effect goes with its paragraph as a whole: what it does to the whole shap
   expect(saved.timing).toBe(played('', first))
   expect(saved.parts[SOUND]).toBeUndefined()
   expect(strFromU8(saved.parts[RELS]!)).not.toContain('rId90')
+})
+
+it('a list that lost its only effect with a paragraph says so when the paragraph is back', async () => {
+  const { timing, said } = await saves(LAST, ['One', 'Two'], ['One', 'Two', 'Three'])
+  expect(timing).toBeUndefined()
+  expect(said).toEqual(['animation-effect paragraph'])
+})
+
+it('the main sequence goes with its only effect when a sound keeps the timing', async () => {
+  const sound =
+    '<p:audio><p:cMediaNode vol="80000"><p:cTn id="950" fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="2"/></p:tgtEl></p:cMediaNode></p:audio>'
+  const played = LAST.replace('</p:seq>', (end) => end + sound)
+  const { timing } = await saves(played, ['One', 'Two'])
+  expect(timing).toBe(played.replace(SEQUENCE, '').replace(/<p:bldLst>.*<\/p:bldLst>/, ''))
+})
+
+it('a build entry goes with the last effect of its group', async () => {
+  const exit = THIRD.replace('presetClass="entr"', 'presetClass="exit"').replace(
+    'grpId="0"',
+    'grpId="1"',
+  )
+  const entry = '<p:bldP spid="40" grpId="1" build="p"/>'
+  const played = TIMING.replace(THIRD, () => exit).replace('</p:bldLst>', (end) => entry + end)
+  const { timing } = await saves(played, ['One', 'Two'])
+  expect(timing).toBe(played.replace(exit, '').replace(entry, ''))
+})
+
+it('a paragraph added to a list a kept click sequence builds is named also when the rest is written again', async () => {
+  const played = TIMING.replace('</p:seq>', (end) => end + sequence(twice(0), twice(1), twice(2)))
+  const { said } = await saves(played, ['One', 'Two', 'Three', 'Four'], (list) => {
+    list.animation = { ...list.animation!, duration: 2 }
+  })
+  expect(said).toContain('animation-effect paragraph')
 })
 
 it('a paragraph removed from a list that builds by paragraph takes only the effect no paragraph has', async () => {

@@ -87,14 +87,21 @@ const GONE = 2 ** 32 - 1
 const paragraphs = (xml: string) => xml.split(/<a:p[\s/>]/).slice(1)
 
 /** How many paragraphs with words the shape `spid`, whose XML is `xml`, has that no effect names;
- * 0 when it does not build by paragraph. */
-export function unplayedParagraphs({ bodySuffix }: Slide, spid: number, xml: string): number {
+ * 0 when it does not build by paragraph. One `animated` in the model and by nothing here lost its
+ * effects with its paragraphs, in an earlier save. */
+export function unplayedParagraphs(
+  { bodySuffix }: Slide,
+  spid: number,
+  xml: string,
+  animated: boolean,
+): number {
   const target = new RegExp(
     `<p:spTgt (?:spid|held)="${spid}"\\s*>\\s*<p:txEl>\\s*<p:pRg st="(\\d+)" end="(\\d+)"`,
     'g',
   )
   const played = [...bodySuffix.matchAll(target)].map((m) => [Number(m[1]), Number(m[2])] as const)
-  if (!played.length) return 0
+  const lost = animated && !bodySuffix.includes(`<p:spTgt spid="${spid}"`)
+  if (!played.length && !lost) return 0
   return paragraphs(xml).filter(
     (p, i) => /<a:t>[^<]/.test(p) && !played.some(([st, end]) => st <= i && i <= end),
   ).length
@@ -105,7 +112,7 @@ export function dropParagraphEffects(slide: Slide, spid: number, xml: string): v
   const count = paragraphs(xml).length
   const own = `(<p:spTgt (?:spid|held)=")${spid}"`
   const target = new RegExp(`${own}(\\s*>\\s*<p:txEl>\\s*<p:pRg st="(\\d+))`, 'g')
-  slide.bodySuffix = slide.bodySuffix.replace(/<p:timing>.*?<\/p:timing>/gs, (timing) => {
+  const body = slide.bodySuffix.replace(/<p:timing>.*?<\/p:timing>/gs, (timing) => {
     const marked = timing.replace(target, (all, head: string, rest: string, st) =>
       Number(st) < count ? all : `${head}${GONE}"${rest}`,
     )
@@ -120,11 +127,13 @@ export function dropParagraphEffects(slide: Slide, spid: number, xml: string): v
       )
       .join('')
     const one = { ...slide, bodySuffix }
-    // with its last effect, the shape's build entry goes too
-    const played = bodySuffix.includes(`<p:spTgt spid="${spid}"`)
-    pruneTimingForSpids(one, new Set(played ? [GONE] : [GONE, spid]))
-    return one.bodySuffix
+    pruneTimingForSpids(one, new Set([GONE]))
+    // with the last effect of its group, a build entry goes too
+    const keys = (xml: string) => new Set(effectKeys(xml.replaceAll(HELD, '<p:spTgt spid="')))
+    const [before, left] = [keys(timing), keys(one.bodySuffix)]
+    return withoutBuilds(one.bodySuffix, (key) => before.has(key) && !left.has(key))
   })
+  if (body !== slide.bodySuffix) slide.bodySuffix = settledTiming(body)
 }
 
 /** the slide's sequences that are not held: those of the model */
@@ -161,6 +170,11 @@ const effectKeys = (xml: string) =>
     .slice(1)
     .map((effect) => buildKey(effect))
 
+const withoutBuilds = (xml: string, gone: (key: string) => boolean) =>
+  xml
+    .replace(BUILDS, (entry) => (gone(buildKey(entry)) ? '' : entry))
+    .replace(/<p:bldLst>\s*<\/p:bldLst>/, '')
+
 /** `body` with the build entries its kept sequences had in `was`, for the effects still there: a
  * timing written again has only those of the model's effects, one not written again has all */
 function withBuilds(
@@ -177,10 +191,7 @@ function withBuilds(
   const gone = new Set(
     keptIn(before, was.ours).flatMap((s) => effectKeys(s.xml).filter((key) => !there.has(key))),
   )
-  const xml = body
-    .slice(timing.start, timing.end)
-    .replace(BUILDS, (entry) => (gone.has(buildKey(entry)) ? '' : entry))
-    .replace(/<p:bldLst>\s*<\/p:bldLst>/, '')
+  const xml = withoutBuilds(body.slice(timing.start, timing.end), (key) => gone.has(key))
   const played = new Set(keptIn(body, ours).flatMap((s) => effectKeys(s.xml)))
   for (const [entry] of xml.matchAll(BUILDS)) played.delete(buildKey(entry))
   const missing = [...before.slice(old.start, old.end).matchAll(BUILDS)].flatMap(([entry]) => {

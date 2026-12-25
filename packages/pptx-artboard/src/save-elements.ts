@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Saving onto the original: comparing elements and patching changed ones in place (save.ts).
-import type { ArtboardDocument, CanvasElement, GroupElement } from '@gladoffice/artboard/model'
+import {
+  effectsOf,
+  type ArtboardDocument,
+  type CanvasElement,
+  type GroupElement,
+} from '@gladoffice/artboard/model'
 import {
   cleanupSupersededSlideResources,
   cNvPrIdsInXml,
@@ -173,17 +178,19 @@ export const UNPLAYED = 'paragraph'
 
 /** The slide once shape `spid` keeps its XML, `now` instead of `was`: without the effects on
  * paragraphs that went, and what only those or `was` named. A paragraph more in a list that builds
- * by paragraph has no effect, which the notice says. */
+ * by paragraph has no effect, which the notice says. `animated`: whether its element is. */
 export function followShape(
   opened: OpenedPptx,
   index: number,
   spid: number,
   [was, now]: [string, string],
+  animated: boolean,
   notice: ExportNotice[],
 ): void {
   const slide = opened.deck.slides[index]!
   const timing = slide.bodySuffix
-  if (unplayedParagraphs(slide, spid, now) > unplayedParagraphs(slide, spid, was))
+  const unplayed = (xml: string) => unplayedParagraphs(slide, spid, xml, animated)
+  if (unplayed(now) > unplayed(was))
     notice.push({ page: index, kind: 'animation-effect', element: UNPLAYED })
   dropParagraphEffects(slide, spid, now)
   tidy(opened, index, was + (slide.bodySuffix === timing ? '' : timing))
@@ -446,7 +453,7 @@ export async function patchGroup(
     const kept = child && xml && (await keepXml(on, xml, c, w))
     if (!kept || !patchGroupChildXml(grp, child, () => kept)) return false
     slide().structureDirty = true
-    followShape(opened, index, pieces[0]!, [xml, kept], notice)
+    followShape(opened, index, pieces[0]!, [xml, kept], !!effectsOf(c).length, notice)
     return true
   }
   /** a child written as on a slide the size of the group's box, moved into its child space */
