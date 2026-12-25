@@ -2,10 +2,12 @@
 // Modified by GladOffice.
 import {
   columnIndex,
+  formatAddress,
   parseAddress,
   parseRange,
   rangeAddresses,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { regionLocale } from '@gladoffice/platform/region'
 import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { SheetVisual } from '@gladoffice/xlsx-gateway/domain/chart-visual'
@@ -232,6 +234,8 @@ export const SUPPORTED_DSL_OPS = [...ADAPTER_DSL_OPS, ...GATEWAY_DSL_OPS] as con
 
 /** Gateway ops the adapter refuses to apply to its snapshot (validation still runs through plan()). */
 const ADAPTER_SKIPS = new Set<string>(GATEWAY_DSL_OPS.filter((op) => op !== 'addChart'))
+/** Ops that write values to other cells and leave a picture in a cell behind. */
+const MOVES_VALUES = new Set(['sortRange', 'moveRange', 'removeDuplicates'])
 /** Ops that touch no cell address: they may ride in a structural batch. */
 const TAB_ONLY = new Set([
   'renameSheet',
@@ -398,6 +402,22 @@ export async function runWorkbookDsl(
     const sheetName = imported.sheetNamesById[String(normalized.sheetId)] ?? ''
     if (normalized.op === 'subtotal' && meta.sheets.get(sheetName)?.feedsPivot)
       rejected(index, 'subtotal', 'a pivot reads this sheet and would count the totals as data')
+    if (MOVES_VALUES.has(normalized.op)) {
+      const from = normalized.op === 'moveRange' ? normalized.sourceSheetId : undefined
+      const own = String(from ?? normalized.sheetId)
+      const lost = meta.sheets
+        .get(imported.sheetNamesById[own] ?? '')
+        ?.richCells.map((cell) => shiftBounds(cell, shiftsAfter(ops as BatchOp[], -1, own)))
+        .find(
+          (at) => at && areasOverlap(at, parseRange(String(normalized.source ?? normalized.range))),
+        )
+      if (lost)
+        rejected(
+          index,
+          normalized.op,
+          `${formatAddress(lost.startRow, lost.startColumn)} holds a picture or linked data, which a move of values would lose; leave its cells out`,
+        )
+    }
     // convertToValues expands into several ops that all pin the caller's index
     let expanded: NormalizedOp[] = []
     if (TABLE_OPS.has(normalized.op)) {

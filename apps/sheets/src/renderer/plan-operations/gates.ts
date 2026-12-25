@@ -24,6 +24,7 @@ import {
 } from '../sheet-gates'
 import { pivotAreas } from '../sheet-pivots'
 import { isWholeInGrid, type LazyWorkbookState, type UniverRuntime } from '../univer-state'
+import { holdsCellPictures } from '../visuals-loader'
 
 /** A find_replace over cells an earlier op in the batch writes. Its per-cell
  * expansion reads the grid before the batch, so it would overwrite that
@@ -140,6 +141,20 @@ export function lazyGateFailure(
     !isWholeInGrid(state, sheetId)
   )
     return wholeGridFailure(operation.op)
+  if (
+    (operation.op === 'sort_range' ||
+      operation.op === 'remove_duplicates' ||
+      operation.op === 'move_range') &&
+    holdsCellPictures(
+      state,
+      (operation.op === 'move_range' && operation.sourceSheetId) || sheetId,
+      parseRange(operation.op === 'move_range' ? operation.source : operation.range),
+    )
+  )
+    return {
+      reason: `${operation.op} moves values only and would lose the pictures placed in cells of the range — leave those cells out.`,
+      messageKey: 'appCellPicturesNoMove',
+    }
   if (
     (operation.op === 'insert_cells' || operation.op === 'delete_cells') &&
     pivotAreas(state, sheetId).length > 0

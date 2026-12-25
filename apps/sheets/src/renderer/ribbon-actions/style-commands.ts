@@ -50,6 +50,7 @@ import {
 import { autosumRange } from '../autosum-range'
 import type { RibbonCommandContext } from '../ribbon-actions'
 import { mergeRange } from '../workbook-ops'
+import { holdsCellPictures } from '../visuals-loader'
 
 /// Resolves interned style references and merges row/col/sheet styles —
 /// raw getCellData().s can be a style-id string with no fields on it.
@@ -509,20 +510,21 @@ export function handleStyleCommand(
           ctx.setMessage(t('appDedupeSelectRows'))
           return
         }
+        const bounds = {
+          startRow: range.getRow(),
+          endRow: range.getRow() + range.getHeight() - 1,
+          startColumn: range.getColumn(),
+          endColumn: range.getColumn() + range.getWidth() - 1,
+        }
+        if (state && holdsCellPictures(state, sheetId, bounds)) {
+          ctx.setMessage(t('appCellPicturesNoMove'))
+          return
+        }
         // One undo step for the rows it rewrites.
         const undoBatch = beginUndoBatch(runtime, { userAction: true })
         let removed: number
         try {
-          removed = removeDuplicateRows(
-            worksheet,
-            {
-              startRow: range.getRow(),
-              endRow: range.getRow() + range.getHeight() - 1,
-              startColumn: range.getColumn(),
-              endColumn: range.getColumn() + range.getWidth() - 1,
-            },
-            argument === '1',
-          )
+          removed = removeDuplicateRows(worksheet, bounds, argument === '1')
         } finally {
           undoBatch.settle()
         }
