@@ -17,19 +17,15 @@
   const image = $derived(els[0]?.fillImage)
   let input = $state<HTMLInputElement>()
 
-  const setImage = (next: BackgroundImage | undefined, transient = false, targets = ids) =>
-    editor.updateElements(
-      targets,
-      (el) => {
-        if (el.type !== 'shape') return
-        // a picture replaces a hand-drawn fill
-        if (next) {
-          el.fillImage = next
-          delete el.fillSketch
-        } else delete el.fillImage
-      },
-      { transient },
-    )
+  const setImage = (next: BackgroundImage | undefined, targets = ids) =>
+    editor.updateElements(targets, (el) => {
+      if (el.type !== 'shape') return
+      // a picture replaces a hand-drawn fill
+      if (next) {
+        el.fillImage = next
+        delete el.fillSketch
+      } else delete el.fillImage
+    })
 
   async function pick(file: File | undefined) {
     // the selection can change while the file is read
@@ -45,7 +41,7 @@
       ...(mode === 'tile' ? { tile: await naturalTile(src) } : {}),
       ...(old?.transparency ? { transparency: old.transparency } : {}),
     }
-    setImage(next, false, targets)
+    setImage(next, targets)
   }
 
   async function setMode(mode: BackgroundImage['mode']) {
@@ -56,7 +52,7 @@
     const next: BackgroundImage = { ...old, mode }
     if (tile) next.tile = tile
     else delete next.tile
-    setImage(next, false, targets)
+    setImage(next, targets)
   }
 
   const BUTTON = 'artboard-tool-btn button'
@@ -132,7 +128,7 @@
           value={Math.round((image.transparency ?? 0) * 100)}
           min={0}
           max={100}
-          onChange={(v) => setImage({ ...image, transparency: v / 100 }, true)}
+          onChange={(v) => setImage({ ...image, transparency: v / 100 })}
         />
       {/if}
     </div>

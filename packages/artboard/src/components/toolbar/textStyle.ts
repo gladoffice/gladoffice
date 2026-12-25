@@ -39,18 +39,13 @@ export function shownStyle(el: TextElement): TextRunStyle {
 export function styleText(
   ids: string[],
   patch: TextRunStyle | ((style: ResolvedRunStyle) => TextRunStyle),
-  opts: { transient?: boolean } = {},
 ): void {
   const range = selectedRange()
-  editor.updateElements(
-    range ? [range.id] : ids,
-    (el) => {
-      if (el.type !== 'text') return
-      if (range) styleRange(el, range.start, range.end, patch)
-      else styleWhole(el, patch)
-    },
-    opts,
-  )
+  editor.updateElements(range ? [range.id] : ids, (el) => {
+    if (el.type !== 'text') return
+    if (range) styleRange(el, range.start, range.end, patch)
+    else styleWhole(el, patch)
+  })
 }
 
 /** Grow or shrink font: PowerPoint's sizes in a deck, 2 px in a design (utils/fontSteps). */
@@ -97,16 +92,11 @@ export function shownParagraph(el: TextElement): ParagraphProps & { align: TextA
 export function formatText(
   ids: string[],
   fn: (p: ParagraphProps, el: TextElement) => ParagraphProps,
-  opts: { transient?: boolean } = {},
 ): void {
   const range = paragraphRange()
-  editor.updateElements(
-    range ? [range.id] : ids,
-    (el) => {
-      if (el.type === 'text') formatParagraphs(el, range, (p) => fn(p, el))
-    },
-    opts,
-  )
+  editor.updateElements(range ? [range.id] : ids, (el) => {
+    if (el.type === 'text') formatParagraphs(el, range, (p) => fn(p, el))
+  })
 }
 
 /** Left-to-right and Right-to-left of the Text direction menu */

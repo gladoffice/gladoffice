@@ -32,13 +32,13 @@ const slider = (name: string) =>
 /** the Texture tab on a paper texture, each change fed back as the picker's host does */
 async function texturePicker() {
   const gen = await loadTextures()
-  const changes: { image: BackgroundImage | null; transient?: boolean }[] = []
+  const changes: { image: BackgroundImage | null }[] = []
   const view = render(TexturePicker, {
     props: {
       image: gen.textureFill(textureSpec('paper', '#3366cc')),
       base: '#3366cc',
-      onChange: (image: BackgroundImage | null, transient?: boolean) => {
-        changes.push({ image, transient })
+      onChange: (image: BackgroundImage | null) => {
+        changes.push({ image })
         void view.rerender({ image })
       },
     },
@@ -67,7 +67,7 @@ it('Two colors gives the texture an ink and a ground, Tint goes back to one colo
   expect(document.querySelector('[data-texture-side]')).toBeNull()
 })
 
-it('Scale, Contrast and Opacity set the texture, as one transient step each', async () => {
+it('Scale, Contrast and Opacity set the texture, each keeping the others', async () => {
   const { changes, spec } = await texturePicker()
   for (const [name, value, key, expected] of [
     ['Scale', '200', 'scale', 2],
@@ -78,7 +78,6 @@ it('Scale, Contrast and Opacity set the texture, as one transient step each', as
     await fireEvent.change(slider(name))
     await tick()
     expect(spec()[key]).toBe(expected)
-    expect(changes.at(-1)!.transient).toBe(true)
   }
   // each slider kept the others' values
   expect(spec()).toMatchObject({ kind: 'paper', scale: 2, contrast: 0.4, opacity: 0.25 })
@@ -86,7 +85,7 @@ it('Scale, Contrast and Opacity set the texture, as one transient step each', as
 })
 
 it('Shuffle draws the texture again from another seed', async () => {
-  const { spec, changes } = await texturePicker()
+  const { spec } = await texturePicker()
   await fireEvent.input(slider('Contrast'), { target: { value: '70' } })
   await tick()
   const before = spec()
@@ -95,15 +94,14 @@ it('Shuffle draws the texture again from another seed', async () => {
   await tick()
   expect(spec().seed).toBe((before.seed + 1 + Math.floor(0.5 * 9998)) % 10000)
   expect(spec().seed).not.toBe(before.seed)
-  // only the seed changed, as a step of its own
+  // only the seed changed
   expect({ ...spec(), seed: 0 }).toEqual({ ...before, seed: 0 })
-  expect(changes.at(-1)!.transient).toBeFalsy()
 })
 
 it('Remove texture takes the texture fill away', async () => {
   const { changes } = await texturePicker()
   await fireEvent.click(control('picker.texture.Remove texture'))
-  expect(changes.at(-1)).toEqual({ image: null, transient: undefined })
+  expect(changes.at(-1)).toEqual({ image: null })
 })
 
 /** the colour picker on a value, each change fed back */

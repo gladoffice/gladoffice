@@ -52,14 +52,10 @@
   })
   const untrusted = $derived(digest !== null && !isTrusted(digest))
 
-  function edit(change: (element: CodeElement) => void, transient = false) {
-    editor.updateElements(
-      [el.id],
-      (element) => {
-        if (element.type === 'code') change(element)
-      },
-      { transient },
-    )
+  function edit(change: (element: CodeElement) => void) {
+    editor.updateElements([el.id], (element) => {
+      if (element.type === 'code') change(element)
+    })
   }
 
   async function apply() {
@@ -195,7 +191,7 @@
           edit((element) => {
             if (value > 0) element.posterTime = value
             else delete element.posterTime
-          }, true)}
+          })}
       />
     </div>
   {/snippet}

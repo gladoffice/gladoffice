@@ -100,7 +100,7 @@ duration: 15000, params: { still: 0 } }` on the same image. Its duration is the 
   `lake` (water ripples, clouds, glow, push), `river` (water flow, clouds, push), `sky`
   (clouds, glow, rays, push), `night` (sparkle as stars in the sky mask, push, grade),
   `custom` (whatever the user set). A preset fills `layers`; it is not stored.
-- Undo: a slider drag is one step (transient while dragging, as the filter sliders); one
+- Undo: a slider drag is one step (as the filter sliders); one
   brush stroke, one fill click, Detect, a preset, Remove Living Photo are one step each.
 
 Acceptance (`packages/living-photo/tests/clean.test.ts`,

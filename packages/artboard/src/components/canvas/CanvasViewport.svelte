@@ -321,15 +321,11 @@
           return el?.type === 'line' && (lets(el.connector?.start) || lets(el.connector?.end))
         })
         if (loose.length)
-          editor.updateElements(
-            loose,
-            (d) => {
-              if (d.type !== 'line' || !d.connector) return
-              if (lets(d.connector.start)) delete d.connector.start
-              if (lets(d.connector.end)) delete d.connector.end
-            },
-            { transient: true },
-          )
+          editor.updateElements(loose, (d) => {
+            if (d.type !== 'line' || !d.connector) return
+            if (lets(d.connector.start)) delete d.connector.start
+            if (lets(d.connector.end)) delete d.connector.end
+          })
         snapCandidates = collectSnapCandidates(
           pg,
           editor.doc.width,
@@ -355,16 +351,12 @@
           editor.snapLines = snap.lines
         }
         const local = deltaToLocal(pdx, pdy, ancestorRotation)
-        editor.updateElements(
-          [...startPositions.keys()],
-          (draft) => {
-            const sp = startPositions.get(draft.id)
-            if (!sp) return
-            draft.x = sp.x + local.dx
-            draft.y = sp.y + local.dy
-          },
-          { transient: true },
-        )
+        editor.updateElements([...startPositions.keys()], (draft) => {
+          const sp = startPositions.get(draft.id)
+          if (!sp) return
+          draft.x = sp.x + local.dx
+          draft.y = sp.y + local.dy
+        })
       },
       onEnd: (moved, ev) => {
         drop()

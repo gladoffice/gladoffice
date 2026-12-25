@@ -1230,9 +1230,9 @@ never the browser print`
 
 What is one undo step in Design, Slides, Video and Website & App (`store/steps.svelte.ts`):
 
-- **Every edit is a step.** A gesture (a drag, a slider, a colour being dragged) is one. A change
-  sent as part of a gesture (`transient`) with no gesture open is a step of its own: a click on a
-  swatch, a typed HEX value, the eyedropper.
+- **Every edit is a step.** A gesture (a drag, a slider, a colour being dragged) is one. A
+  change with no gesture open is a step of its own: a click on a swatch, a typed HEX value, the
+  eyedropper.
 - **A session** is the editing of a text or table cell, a crop, Edit Points or typing speaker
   notes. It lasts until Esc, a click elsewhere, the notes losing the focus, another selection,
   another page chosen or Slide Master view, and what it changed is then one step. A slider, the

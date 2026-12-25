@@ -1008,6 +1008,15 @@ elements and scopes "this" to them`; "make this shorter" with the title selected
   footer nav when there is one) in the batch that adds it (`unlinked-page`, above;
   `the site prompt links a new page from the navigation`). One template per request was already a rule (`the prompt cites
 pages by their name, bounds checks and flags invented facts`).
+- **Refused or nothing to do:** every tool changes the design through one function (`edit` in
+  `agent/surface.ts`), so none reports as applied what the editor refused. An edit of a website's
+  generated pages alone, or one that lands once Slide Master view is open, is an error; beside
+  changes that land, also a restyle of the whole design, the answer's `generatedPages` says that
+  these pages follow the design when they are made again and an op on one alone was left out. An edit that finds
+  everything as asked answers `changed: false` and counts as no change. Acceptance
+  (`packages/artboard/src/agent/surface.test.ts`): `an edit the editor refuses is never reported as
+applied`, `a website's only generated page stays: removing it is refused, a restore keeps it`, `an edit that finds everything as asked says that nothing changed`, `an edit that lands
+once Slide Master view is open is refused` (`attachments.test.ts`).
 - `write_content`, `apply_template` and `design_check` name the template's sample
   content left: `sampleText` (texts), `templateContacts` (its e-mail and web addresses
   and phone numbers in a text or a link) and `templatePictures` (its pictures still in

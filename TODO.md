@@ -91,7 +91,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 ### Not started
 
 - [ ] Templates with values the `.glad` reader drops, so the first save shows "Left out or reset…" (2026-12-24, alpha/doc-limits-1224): 27 templates (20 video, 5 mobile video, 2 story; 567 places) have `strokeCap: "butt"`, which is `"flat"` in the format and draws the same. A sample of the 12,303 also showed a few websites with half a `margin`, `autoLayout` or `ctaBar` in `responsive` (g31917, g31764, g33748, g2264), and two a `backgroundImage.texture` with `scale` or `blend` the format has not got (g33405, g32022). Fix them in `gladoffice/assets` and let the template check refuse such values — spec: docs/spec/editors/design.md (Resets are named)
-- [ ] Resize scales a page as a whole only in part (2026-12-24, found on alpha/doc-limits-1224; `packages/artboard/src/utils/resize.ts`): `anchor` pulls an object whose centre is within 4 % of the page's middle onto it, also when both sides scale alike, so every Design-to-PowerPoint export (`pptxDocument`, × 1.5) moves such objects; and `scaleInternals` leaves glow, soft edges, reflection distance, paragraph spacing, column gap, bevel and chart text at their old size — spec: docs/spec/editors/design.md
+- [ ] Resize with "scale content" leaves the px of auto layout (gap, line gap, padding, also per breakpoint) and of a honeycomb at their old size (by reading `packages/artboard/src/utils/resize.ts`, not measured) — spec: docs/spec/editors/design.md
 - [ ] Lyrics that find no note are left out without a word (2026-12-24, review of alpha/doc-limits-1224; `apps/music/src/lyrics.ts`, `pasteLyrics`): 60 characters typed on a track's last note keep 40. Say it in the lyric field, with a new text — spec: docs/spec/music/editor.md
 - [ ] Saving a design as a template says nothing of what the `.glad` file leaves out (`myTemplates.svelte.ts`; 2026-12-24, review of alpha/doc-limits-1224) — spec: docs/spec/editors/design.md (Resets are named)
 - [ ] Findings of the audits and reviews of 24 December 2026 that were still open on alpha/int-1224 when they were entered: small faults and known limits, checked against the code. Several are being worked on already (SVG, Music, Design, the Excel engine). The owner decides which of them the Alpha waits for.
@@ -199,17 +199,13 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - Design
     - [ ] Keeping content: say when plain shapes of a hand-made page go with its design
     - [x] PDF export draws capitalize and lowercase text unchanged (pdf-text/src/words.ts) — done, e3ca649421
-    - [ ] The assistant can report a refused change as applied, as most tools ignore the result of edit() (artboard agent/surface.ts)
     - [ ] Design videos keep their recording dates, and a location in its own track: decide whether to cut the dates too
     - [x] Design to PowerPoint keeps camera data (Inspect covers it): decide whether to take it out — done, 165ca4bf58: taken out
     - [ ] A library picture chosen just before changing page may be dropped without a word when it arrives
     - [ ] Video: the Music lane's picker says nothing when its code cannot load (video/audio/AddClipMenu.svelte)
     - [ ] Undo stays grey during a document's first text session (untested after 7e8847b614)
-    - [ ] An SVG asset file that lands late, during a drag, joins the drag's Undo step (by report)
-    - [ ] The unused `transient` option of artboard edits is still there
     - [ ] Two addresses in one setLink become one address (`https://a.com/x%20https://b.com/y`)
     - [ ] A template change takes apart a person's group that holds an element with a role: its name goes
-    - [ ] A template page that takes an empty slide keeps that slide's id, so its sample notes count as the person's (keep/template-page.ts)
     - [ ] Templates data (gladoffice/assets): video-the-glass-house-new-play-g35328 has the invalid fillRule "nonzero" and mobile-video-streak-habit-app-g35031 an icon path with NaN; correct both and add the check to the validator
   - SVG
     - [x] While a large drawing fills in, later draw turns hold the window 0.64 to 1.2 s (first-draw.svelte.ts) — done, 4d181487fa
