@@ -55,6 +55,7 @@ import {
 import { refreshPivotTables } from '../pivot-actions'
 import { refuseTakenDefinedName } from '../workbook-names'
 import { aiBulkUndoGate, holdsVisuals } from '../univer-state'
+import { inOneStep } from '../undo-batch'
 import { lazyGateFailure, editPivotTarget, tableOverlapping } from '../plan-operations'
 import {
   absRangeRef,
@@ -116,6 +117,14 @@ const SPLIT_DELIMITERS = {
   custom: SplitDelimiterEnum.Custom,
 } as const
 
+function duplicateSheet(op: Extract<PlannedOp, { op: 'duplicate_sheet' }>, run: OpRun): void {
+  const copy = run.workbook.duplicateSheet(run.sheetById(op.sheetId))
+  run.markApplied()
+  if (op.name) copy.setName(op.name)
+  if (holdsVisuals(run.ctx.state, op.sheetId))
+    run.notices.push(`duplicate_sheet: ${t('appDuplicateVisuals')}`)
+}
+
 /**
  * One structural / layout / range-level op against the live workbook. It changes the workbook
  * before its first wait, or in parts of its own after one (`run.write`).
@@ -128,10 +137,17 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   const gate = lazyGateFailure(state, op)
   if (gate) throw new Error(run.userFacing && gate.messageKey ? t(gate.messageKey) : gate.reason)
   if (op.op === 'duplicate_sheet' || op.op === 'delete_sheet') {
-    await afterFullLoad(ctx, '', async () => {})
-    run.assertCurrent()
-  }
-  if (op.op === 'insert_rows') sheetById(op.sheetId).insertRowsBefore(op.row - 1, op.count)
+    const change = () => {
+      if (op.op === 'delete_sheet') workbook.deleteSheet(op.sheetId)
+      else duplicateSheet(op, run)
+    }
+    if (state.flags.preloadRunning && !state.flags.preloadComplete) {
+      await afterFullLoad(ctx, '', async () => run.write(() => inOneStep(runtime, state, change)))
+      run.assertCurrent()
+      return
+    }
+    change()
+  } else if (op.op === 'insert_rows') sheetById(op.sheetId).insertRowsBefore(op.row - 1, op.count)
   else if (op.op === 'delete_rows') sheetById(op.sheetId).deleteRows(op.row - 1, op.count)
   else if (op.op === 'insert_cols')
     sheetById(op.sheetId).insertColumnsBefore(columnIndex(op.column), op.count)
@@ -156,8 +172,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
           }
         : undefined,
     )
-  } else if (op.op === 'delete_sheet') workbook.deleteSheet(op.sheetId)
-  else if (op.op === 'merge_cells') {
+  } else if (op.op === 'merge_cells') {
     const notes = run.userFacing ? undefined : notices
     mergeRange(sheetById(op.sheetId).getRange(op.range), false, notes)
   } else if (op.op === 'unmerge_cells') sheetById(op.sheetId).getRange(op.range).breakApart()
@@ -177,13 +192,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   } else if (op.op === 'set_cols_hidden') {
     if (op.hidden) sheetById(op.sheetId).hideColumns(columnIndex(op.column), op.count)
     else sheetById(op.sheetId).showColumns(columnIndex(op.column), op.count)
-  } else if (op.op === 'duplicate_sheet') {
-    if (!workbook) throw new Error(t('appNoWorkbookOpen'))
-    const copy = workbook.duplicateSheet(sheetById(op.sheetId))
-    run.markApplied()
-    if (op.name) copy.setName(op.name)
-    if (holdsVisuals(state, op.sheetId))
-      notices.push(`duplicate_sheet: ${t('appDuplicateVisuals')}`)
   } else if (op.op === 'set_sheet_hidden') {
     if (op.hidden) sheetById(op.sheetId).hideSheet()
     else sheetById(op.sheetId).showSheet()
