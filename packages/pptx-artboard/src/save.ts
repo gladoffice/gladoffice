@@ -11,11 +11,13 @@ import {
   type GroupElement,
 } from '@gladoffice/artboard/model'
 import {
+  cleanupSupersededSlideResources,
   deleteElement,
   elementSpid,
   cNvPrIdsInXml,
   getSlideAnimations,
   listSlideLayouts,
+  materializeSlide,
   openPptx,
   patchSlideXml,
   reparseDeck,
@@ -80,21 +82,17 @@ import {
 } from './save-slides'
 import {
   findBySpid,
-  frameOnly,
   fromFrame,
-  hasEquation,
   hasMissingPicture,
-  labelEquation,
   loadModel3dFrames,
   lostWith,
   moveFrame,
   notWritten,
   patchGroup,
   pictureCopies,
-  same,
-  typedTextXml,
-  unlabelled,
 } from './save-elements'
+import { fitsText, same, unlabelled } from './save-compare'
+import { keepXml } from './save-in-place'
 
 export { type PptxBase } from './save-slides'
 
@@ -250,18 +248,28 @@ export async function savePptxOnto(
       if (done.written) replaced = true
       return true
     }
-    const typed = (el: CanvasElement, was: CanvasElement, spid: number) => {
+    /** what changed of an element is written into its shape's own XML, so all else of it stays
+     * (./save-in-place); false when the shape has to be written again */
+    const pages = doc.pages.map((p) => p.id)
+    let inPlace = false
+    const keepShape = async (el: CanvasElement, was: CanvasElement, spid: number) => {
       const live = findBySpid(opened, index, spid)
-      const done = live && typedTextXml(live.anchor.originalXml, el, was)
-      if (!done) return false
-      // the parsed runs say which glyphs an embedded font subset must keep: they get the text too
-      const paras = (live as { text?: { paragraphs?: { runs: { text: string }[] }[] } }).text
-        ?.paragraphs
-      if (!done.typed.every(({ k, j, old }) => paras?.[k]?.runs[j]?.text === old)) return false
-      for (const { k, j, text } of done.typed) paras![k]!.runs[j]!.text = text
-      live.anchor.originalXml = done.xml
-      if (el.height !== was.height) moveFrame(live, el, was)
-      opened.deck.slides[index]!.structureDirty = true
+      if (!live) return false
+      const slide = opened.deck.slides[index]!
+      const xml = live.anchor.originalXml
+      const kept = await keepXml({ opened, index, load, pages }, xml, el, was)
+      if (kept === null) return false
+      if (kept !== xml) {
+        const before = patchSlideXml(slide)
+        live.anchor.originalXml = kept
+        slide.structureDirty = true
+        inPlace = true
+        cleanupSupersededSlideResources(opened, slide, before, patchSlideXml(slide))
+      }
+      // a box only moved keeps its height, which the canvas measured with its own fonts
+      const only = same(unlabelled(el), unlabelled(was)) && el.width === was.width
+      const now = only && fitsText(el) ? { ...el, height: was.height } : el
+      if (moveFrame(live, now, was)) slide.structureDirty = true
       return true
     }
     for (const el of page.elements) {
@@ -269,28 +277,12 @@ export async function savePptxOnto(
       const mapped = from.elements[el.id]
       if (!stays(mapped)) continue
       if (was && mapped && same(el, was)) kept.add(el.id)
-      // a picture or chart only moved, resized or turned, or a group only moved or turned,
-      // keeps its original (a chart's workbook, an OLE object, an SVG), as does a shape
-      // that holds an equation: its frame, name and link are patched in place
       else if (
         was &&
         Array.isArray(mapped) &&
         mapped.length === 1 &&
-        (frameOnly(el, was) ||
-          (el.type !== 'group' &&
-            same(unlabelled(el), unlabelled(was)) &&
-            hasEquation(findBySpid(opened, index, mapped[0]!)?.anchor.originalXml)))
-      ) {
-        if (!same([el.name, el.link], [was.name, was.link]))
-          labelEquation(opened, index, mapped[0]!, doc, [el, was])
-        const live = findBySpid(opened, index, mapped[0]!)
-        if (live) {
-          if (moveFrame(live, el, was)) opened.deck.slides[index]!.structureDirty = true
-          kept.add(el.id)
-        }
-      }
-      // typed text goes into its shape's runs, which keeps the rest of the shape
-      else if (was && Array.isArray(mapped) && mapped.length === 1 && typed(el, was, mapped[0]!))
+        (await keepShape(el, was, mapped[0]!))
+      )
         kept.add(el.id)
       // any other change to a group keeps the children the user did not change; only
       // the others are written again, inside it
@@ -537,6 +529,8 @@ export async function savePptxOnto(
     if ((page.notes ?? '') !== (old.notes ?? '')) setSlideNotes(opened, index, page.notes ?? '')
     if (!same(page.comments, old.comments)) comments(from.comments)
     else if (from.comments) entry.comments = from.comments
+    // embedded fonts are kept for the letters of the slides as parsed
+    if (inPlace) materializeSlide(opened, index)
   }
   await writeMasters(opened, doc, base, load, source)
   // sections only when they changed: untouched decks keep presentation.xml as it was

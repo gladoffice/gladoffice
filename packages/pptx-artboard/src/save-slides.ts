@@ -42,7 +42,8 @@ import {
 import type { ChartBooks } from './chart'
 import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
-import { canonical, cxnRef, moveFrame, placementOf, same, unframed } from './save-elements'
+import { canonical, same, unframed } from './save-compare'
+import { cxnRef, moveFrame, placementOf } from './save-elements'
 import { masterOfOwnIds } from './shape-ids'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
@@ -425,7 +426,7 @@ export function rebindConnectors(
         if (one != null && was?.id !== one) patch[which] = { id: one, idx: glued!.site }
         continue
       }
-      const was = live!.connection?.[which]
+      const was = cxnRef(live!.anchor.originalXml, which === 'end' ? 'end' : 'st')
       let next: { id: number; idx: number } | null | undefined
       if (one != null)
         // the file's own site stays while the glue still names that shape

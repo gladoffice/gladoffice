@@ -1,0 +1,230 @@
+// SPDX-License-Identifier: Apache-2.0
+// Saving onto the original: a changed element keeps its own XML, and only what changed is written
+// into it (docs/spec/pptx-mapping.md, A changed shape keeps its own XML).
+import {
+  connectorBox,
+  linkHref,
+  marksAsRuns,
+  type CanvasElement,
+  type ElementLink,
+  type GroupElement,
+  type ShapeElement,
+  type TextElement,
+} from '@gladoffice/artboard/model'
+import {
+  child,
+  children,
+  parse,
+  removeAttr,
+  removeEl,
+  serialize,
+  setAttr,
+  walk,
+  type El,
+} from '@gladoffice/ooxml-repair/xml'
+import {
+  ensureRunLinkRels,
+  escapeXmlAttr,
+  generateParagraphXml,
+  patchedElementXml,
+  type OpenedPptx,
+  type SlideElement,
+} from '@gladoffice/pptx-engine'
+import { carry, carryAttrs, insertedFirst, parseIn } from './carry'
+import { carryText, type LinkXml } from './carry-text'
+import type { LoadImage } from './export-paint'
+import { connectorFrame, line, presetFor, shape } from './export-shapes'
+import { engineRunLink, text } from './export-text'
+import { readsBack } from './read-back'
+import { fitsText, same, unlabelled } from './save-compare'
+
+/** The slide an element is on, and what writing on it takes. */
+export interface OnSlide {
+  opened: OpenedPptx
+  index: number
+  load: LoadImage
+  /** the document's page ids in order, for links to a page */
+  pages: string[]
+}
+
+const place = ({ x, y, width, height, rotation }: CanvasElement) => ({
+  ...{ x, y, width, height },
+  rotation,
+})
+
+/** The boxes (px), turns and flips of an element now and as it was, as its shape's `a:xfrm` says
+ * them; the shape's own moves by the change. */
+export function boxesOf(live: SlideElement, el: CanvasElement, was: CanvasElement) {
+  const turned = !!live.transform.rot || (!el.rotation && !was.rotation)
+  return [boxOf(el, turned), boxOf(was, turned)] as const
+}
+
+/** A plain line's box goes from end to end, unless its shape is a flat one that is `turned`. */
+function boxOf(el: CanvasElement, turned: boolean) {
+  if (el.type === 'line' && el.connector) return connectorFrame(el)
+  const flips = { flipH: 'flipH' in el && !!el.flipH, flipV: 'flipV' in el && !!el.flipV }
+  if (el.type !== 'line') return { ...place(el), ...flips }
+  const [cx, cy, half] = [el.x + el.width / 2, el.y + el.height / 2, el.width / 2]
+  if (turned) return { ...place(el), y: cy, height: 0, ...flips }
+  const angle = (el.rotation * Math.PI) / 180
+  const [dx, dy] = [half * Math.cos(angle), half * Math.sin(angle)]
+  return { ...connectorBox({ x: cx - dx, y: cy - dy }, { x: cx + dx, y: cy + dy }), rotation: 0 }
+}
+
+/** the element as the export writes it, on an empty copy of the slide and without its text; null
+ * for a drawn line or fill, which is several shapes, or when a picture does not load */
+async function written(on: OnSlide, el: CanvasElement): Promise<El | null> {
+  const { opened, index } = on
+  const slide = { ...opened.deck.slides[index]!, elements: [] as SlideElement[] }
+  const slides = opened.deck.slides.map((s, i) => (i === index ? slide : s))
+  const empty = { ...opened, deck: { ...opened.deck, slides } }
+  if ('strokeKind' in el && el.strokeKind) return null
+  if (el.type === 'text')
+    text(empty, index, { ...el, text: '', paragraphs: undefined, field: undefined }, [])
+  else if (el.type === 'line') line(empty, index, slide, el)
+  else if (el.type !== 'shape' || el.fillSketch || !(await shape(empty, slide, el, on.load)))
+    return null
+  return slide.elements.length === 1 ? parse(patchedElementXml(slide.elements[0]!))!.root : null
+}
+
+/** `a:hlinkClick` for a link, with one relationship for it on the slide */
+function linkWriter({ opened, index, pages }: OnSlide): LinkXml {
+  const made = new Map<string, string | undefined>()
+  return (href) => {
+    if (!made.has(href)) {
+      const runs = [{ text: '-', hyperlink: engineRunLink(href, pages) }]
+      ensureRunLinkRels(opened, index, [{ runs }])
+      const xml = generateParagraphXml({ runs } as never)
+      made.set(href, /<a:hlinkClick\b[^>]*>/.exec(xml)?.[0])
+    }
+    return made.get(href)
+  }
+}
+
+/** Writes a shape's name and link on its label. A click that also plays a sound keeps it. */
+function relabel(label: El, el: CanvasElement, was: CanvasElement, link: LinkXml): void {
+  if (!same(el.name, was.name)) setAttr(label, 'name', escapeXmlAttr(el.name ?? ''))
+  if (same(el.link, was.link)) return
+  const markup = el.link && link(linkHref(el.link as ElementLink))
+  const have = child(label, 'a:hlinkClick') ?? insertedFirst(label, '<a:hlinkClick/>')
+  if (!markup && !children(have).length) return removeEl(have)
+  for (const name of ['r:id', 'action']) removeAttr(have, name)
+  carryAttrs(have, undefined, parse(markup ?? NO_LINK)!.root)
+}
+const NO_LINK = '<a:hlinkClick r:id="" action="ppaction://noaction"/>'
+
+/** The elements that are one shape: itself, or a shape and its text in a group, whose opacity is
+ * multiplied into both, as in Export. */
+const partsOf = (el: CanvasElement): CanvasElement[] =>
+  (el.type === 'group'
+    ? el.children.map((c) => ({ ...c, opacity: c.opacity * el.opacity }) as CanvasElement)
+    : [el]
+  ).map((p) => (p.type === 'text' ? marksAsRuns(p) : p))
+
+/** whether a shape and its text still are where the box of both puts them */
+function sameLayout(el: CanvasElement, was: CanvasElement): boolean {
+  if (el.type !== 'group' || was.type !== 'group') return true
+  const [sx, sy] = [el.width / was.width, el.height / was.height]
+  const near = (a: number, b: number) => Math.abs(a - b) < 0.5
+  const turns = (g: GroupElement) =>
+    (g.children as ShapeElement[]).map((c) => [c.id, c.rotation, !!c.flipH, !!c.flipV])
+  const own = (g: GroupElement) => ({ ...unlabelled(g), children: turns(g), opacity: 1 })
+  return (
+    same(own(el), own(was)) &&
+    el.children.every((c, i) => {
+      const o = was.children[i]!
+      const at = near(c.x, o.x * sx) && near(c.y, o.y * sy) && near(c.width, o.width * sx)
+      return at && (fitsText(c) || near(c.height, o.height * sy))
+    })
+  )
+}
+
+/** whether a connector still turns the way it did, or is of the kinds the model draws, whose
+ * bends any turn and flip of the box can say */
+function sameWay(own: El, el: CanvasElement, was: CanvasElement): boolean {
+  const drawn = /prst="(?:line|straightConnector1|(?:bent|curved)Connector3)"/
+  if (own.name !== 'p:cxnSp' || drawn.test(serialize(own))) return true
+  const way = (e: CanvasElement) => ({ ...boxOf(e, false), x: 0, y: 0, width: 0, height: 0 })
+  return same(way(el), way(was))
+}
+
+const table = (root: El) => walk(root).find((el) => el.name === 'a:tbl')!
+
+/** Writes what changed of one part of a shape, its body or its text. */
+async function keepPart(
+  on: OnSlide,
+  own: El,
+  el: CanvasElement,
+  was: CanvasElement,
+  link: LinkXml,
+): Promise<boolean> {
+  const resized = !same([el.width, el.height], [was.width, was.height])
+  // the box moves on its own: at one size, only what else changed differs. A shape of ours that
+  // PowerPoint has not (a pill) is another outline at a new size
+  const outline = resized && el.type === 'shape' && !el.path && !presetFor(el.shapeId, el.adjust)
+  let [before, after] = [{ ...was, ...(outline ? {} : place(el)) } as CanvasElement, el]
+  const picture = (s: CanvasElement) => 'fillImage' in s && s.fillImage && [s.fillImage, s.opacity]
+  if (el.type === 'shape' && same(picture(el), picture(was))) {
+    before = { ...before, fillImage: undefined } as CanvasElement
+    // a picture that covers its shape is cut anew for a new size
+    if (!resized || el.fillImage?.mode !== 'fill') after = { ...el, fillImage: undefined }
+  }
+  if (!outline && same(unlabelled(before), unlabelled(after))) return true
+  const [a, b] = [await written(on, before), await written(on, after)]
+  if (!a || !b) return false
+  const xmls = [serialize(own), serialize(a), serialize(b)] as const
+  carry(child(own, 'p:spPr')!, child(a, 'p:spPr'), child(b, 'p:spPr'))
+  if (el.type === 'text') {
+    const body = child(own, 'p:txBody')
+    if (!body) return false
+    const props = (root: El) => child(child(root, 'p:txBody')!, 'a:bodyPr')
+    carry(child(body, 'a:bodyPr')!, props(a), props(b))
+    if (!carryText(body, el, was as TextElement, link)) return false
+  }
+  return readsBack(on, serialize(own), ...xmls)
+}
+
+/** Whether a shape's XML holds a PowerPoint equation, which the model has only a picture of
+ * unless there are words beside it. */
+export const hasEquation = (xml: string): boolean => /<m:oMath\b/.test(xml)
+
+/**
+ * The XML of a shape (`xml`) that was `was` when the file was opened, with what `el` has
+ * otherwise written into it, but its box (`boxOf`), which is the caller's to move. Null when the
+ * change has no sure place in it; the shape is written anew then.
+ */
+export async function keepXml(
+  on: OnSlide,
+  xml: string,
+  el: CanvasElement,
+  was: CanvasElement,
+): Promise<string | null> {
+  const root = parseIn(on.opened.deck.slides[on.index]!.bodyPrefix, xml)
+  if (!root || el.type !== was.type) return null
+  // the branches of a markup-compatibility block are one shape, and the first is the real one
+  const branches =
+    root.name === 'mc:AlternateContent' ? children(root).flatMap((b) => children(b)) : [root]
+  const own = branches[0]!
+  const [now, old] = [partsOf(el), partsOf(was)]
+  const link = linkWriter(on)
+  const changed = !same(unlabelled(el), unlabelled(was))
+  const resized = !same([el.width, el.height], [was.width, was.height])
+  if (own.name === 'p:sp' || own.name === 'p:cxnSp') {
+    if (!sameLayout(el, was) || !sameWay(own, el, was)) return null
+    if (changed && hasEquation(xml) && !now.some((p) => p.type === 'text')) return null
+    for (const [i, part] of now.entries())
+      if (!(await keepPart(on, own, part, old[i]!, link))) return null
+    // an end glued elsewhere is glued once the page is written (rebindConnectors)
+    if (el.type === 'line' && was.type === 'line')
+      for (const end of walk(own).filter((k) => /^a:(st|end)Cxn$/.test(k.name))) {
+        const which = end.name === 'a:stCxn' ? 'start' : 'end'
+        if (!same(el.connector?.[which], was.connector?.[which])) removeEl(end)
+      }
+    // a picture cut to a shape has another outline at a new size (docs/spec/editors.md)
+  } else if (changed || (resized && el.type === 'image' && el.mask)) return null
+  for (const branch of branches) {
+    const label = children(branch).flatMap((k) => children(k, 'p:cNvPr'))[0]
+    if (label) relabel(label, el, was, link)
+  }
+  return serialize(root)
+}
