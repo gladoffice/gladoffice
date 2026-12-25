@@ -867,9 +867,7 @@ export type CellParaPatch =
   | null
 
 type NestedPatch =
-  | ReadonlyArray<ReadonlyArray<readonly CellParaPatch[] | null | undefined> | null | undefined>
-  | 'gone'
-  | null
+  ReadonlyArray<ReadonlyArray<CellTextsPatch | null | undefined> | null | undefined> | 'gone' | null
 
 /** per-cell patch: paragraph patches, or nested-table cell texts by nested index */
 export type CellTextsPatch =
@@ -882,6 +880,8 @@ export type CellTextsPatch =
       nested?: ReadonlyArray<NestedPatch>
       /** the drawings of deleted text boxes */
       goneBoxes?: readonly CellDrawing[]
+      /** the paragraphs with a deleted picture, less the picture: patched before `paras` */
+      pictures?: readonly CellParaPatch[]
     }
 
 /**
@@ -921,6 +921,8 @@ export function patchTableCellTexts(
       }
       if ('goneBoxes' in entry && entry.goneBoxes?.length)
         patched = withoutDrawings(patched, entry.goneBoxes)
+      if ('pictures' in entry && entry.pictures)
+        patched = take(patchCellXml(patched, entry.pictures, originalCell))
       const paras = 'paras' in entry ? entry.paras : Array.isArray(entry) ? entry : undefined
       if (paras) patched = take(patchCellXml(patched, paras, originalCell))
       if (patched === tcXml) return

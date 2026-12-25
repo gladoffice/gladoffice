@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
+  type Run,
   type TableCell,
   type TableModel,
   type TableParagraph,
@@ -254,14 +255,28 @@ function paragraphText(node: PmNode): string {
     .join('')
 }
 
-/** a nested table is the one opened as `opened`, of which only cells were typed in since: plain text */
+/** `paragraphs` without the pictures of the runs `gone`, counted over all of them; the runs stay */
+export function withoutPictures(
+  paragraphs: readonly TableParagraph[] = [],
+  gone: readonly number[],
+): TableParagraph[] {
+  let at = 0
+  const left = (run: Run) => (gone.includes(at++) ? { ...run, image: undefined } : run)
+  return paragraphs.map((paragraph) => ({ ...paragraph, runs: paragraph.runs.map(left) }))
+}
+
+/** a nested table is the one opened as `opened`, of which only cells were typed in (plain text) or
+ *  lost pictures since */
 export function isTypedIn(table: TableModel, opened: TableModel): boolean {
   const [now, was] = [table, opened].map(({ rows }) => rows.flat())
   const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
   return (
     now!.length === was!.length &&
     same(table.rowRevisions, opened.rowRevisions) &&
-    now!.every((cell, i) => !cell.richParas || same(cell.richParas, was![i]!.richParas))
+    now!.every(({ richParas, gonePictures }, i) => {
+      const own = was![i]!.richParas
+      return !richParas || same(richParas, gonePictures ? withoutPictures(own, gonePictures) : own)
+    })
   )
 }
 

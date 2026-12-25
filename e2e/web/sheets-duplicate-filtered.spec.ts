@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { editor, fallbackFileApis, openFile, saveDownload } from './helpers'
@@ -68,6 +68,17 @@ async function filteredWorkbook(): Promise<Buffer> {
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }
 
+async function sheetNames(page: Page): Promise<string[]> {
+  const frame = await editor(page, 'sheets')
+  await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
+  return frame.locator('body').evaluate(() =>
+    (window as any).__gladofficeDebug.univerAPI
+      .getActiveWorkbook()
+      .getSheets()
+      .map((sheet: any) => sheet.getSheetName() as string),
+  )
+}
+
 test('duplicates a filtered sheet with its own _FilterDatabase and print area', async ({
   page,
 }, testInfo) => {
@@ -78,7 +89,7 @@ test('duplicates a filtered sheet with its own _FilterDatabase and print area', 
   await openFile(page, path)
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
-  const names = await frame.locator('body').evaluate(async () => {
+  await frame.locator('body').evaluate(async () => {
     const { univerAPI } = (window as any).__gladofficeDebug
     const workbook = univerAPI.getActiveWorkbook()
     const data = workbook.getSheets().find((sheet: any) => sheet.getSheetName() === 'Data')
@@ -86,9 +97,10 @@ test('duplicates a filtered sheet with its own _FilterDatabase and print area', 
       unitId: workbook.getId(),
       subUnitId: data.getSheetId(),
     })
-    return workbook.getSheets().map((sheet: any) => sheet.getSheetName())
   })
-  expect(names).toHaveLength(3)
+  // a copy asked for while the workbook loads is made once it has (spreadsheet.md)
+  await expect.poll(() => sheetNames(page)).toHaveLength(3)
+  const names = await sheetNames(page)
   await expect(frame.getByText(/sheet-scoped defined names/)).toHaveCount(0)
   const copyName = names[1] as string
   const saved = await saveDownload(page, testInfo, 'filtered-duplicated.xlsx')
@@ -122,17 +134,7 @@ test('a duplicated sheet with a 25-character name saves and opens again', async 
   await fallbackFileApis(page)
   await page.goto('/')
   await openFile(page, path)
-  const sheetNames = async () => {
-    const frame = await editor(page, 'sheets')
-    await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
-    return frame.locator('body').evaluate(() =>
-      (window as any).__gladofficeDebug.univerAPI
-        .getActiveWorkbook()
-        .getSheets()
-        .map((sheet: any) => sheet.getSheetName() as string),
-    )
-  }
-  expect(await sheetNames()).toEqual(['Data', 'Other'])
+  expect(await sheetNames(page)).toEqual(['Data', 'Other'])
   const frame = await editor(page, 'sheets')
   await frame.locator('body').evaluate(async () => {
     const { univerAPI } = (window as any).__gladofficeDebug
@@ -142,11 +144,11 @@ test('a duplicated sheet with a 25-character name saves and opens again', async 
     await univerAPI.executeCommand('sheet.command.set-worksheet-name', { ...target, name })
     await univerAPI.executeCommand('sheet.command.copy-sheet', target)
   })
-  const names = await sheetNames()
-  expect(names).toHaveLength(3)
+  await expect.poll(() => sheetNames(page)).toHaveLength(3)
+  const names = await sheetNames(page)
   expect(names[0]).toBe('Regional Sales by Quarter')
   expect(names[1].length).toBeLessThanOrEqual(31)
   const saved = await saveDownload(page, testInfo, 'long-name-saved.xlsx')
   await openFile(page, saved.path)
-  expect(await sheetNames()).toEqual(names)
+  await expect.poll(() => sheetNames(page)).toEqual(names)
 })

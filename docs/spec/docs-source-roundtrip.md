@@ -365,13 +365,22 @@ one; an unedited paragraph costs nothing.
   part of another paragraph's field, empty controls, objects the reader does not show.
 - **In a table cell** (`packages/docx-engine/src/glad/cell.ts`) each paragraph is merged the same
   way, at its original's place and in the content control that holds it. A paragraph taken out
-  or joined to another leaves what stands beside its text with the paragraph before it. A row
+  or joined to another leaves what stands beside its text with the paragraph before it; a
+  comment on it alone goes when its text does, as in the body. A row
   written again (a drop cap, a pasted paragraph, a changed table) is not merged.
 - **A cell of a nested table** hands back only the texts of its paragraphs. What changed of a text
   is typed in its original, and bookmarks, comments, pictures and the control round the paragraph
   stay; a field or control in the line becomes text.
   - `typing in a cell of a nested table keeps what stands beside the text` (`apps/docs/tests/nested-table-edit.test.ts`)
   - `text deleted in a cell of a nested table is gone, with its link and field`
+  - `the comment of a paragraph taken out of a nested cell goes, one joined to another stays`: it
+    goes when the cell has fewer paragraphs, each text left is an original's and none has its words
+  - `a picture deleted from a cell of a nested table is gone, also after typing`
+  - `a picture deleted from a nested cell is gone from a row that is written again, the rest as read`
+  - `Accept All leaves out a picture deleted from a nested cell` (`tracked-everywhere.test.ts`)
+  - `a picture deleted from a cell stays in the file while the page shows the same one elsewhere`
+  - `a picture dragged to a cell of this or another nested table stays in the file`, where it was
+  - `whatever is deleted, moved and undone in nested cells, what the page shows is saved`
 - **A header or footer line and a paragraph of a text box** are merged too. A page number keeps
   the result the file has. A box paragraph whose page number shows another number than the one
   written is written as a whole.
@@ -655,6 +664,11 @@ nothing else. It compares the package as opened with the package as written:
 - **Parts** nothing leads to any more, such as a header's picture or a chart's workbook. The data
   store (`customXml`) stays, as in Word.
 - **People** (`people.xml`) whose last comment or tracked change went.
+- **Names of a chart** whose data were edited: its workbook loses the shared strings no cell of any
+  sheet shows (rich and phonetic text too, and what an older version left; the others keep their
+  indexes), and the table over the data takes the new series names. Acceptance
+  (`packages/docx-engine/tests/glad/chart-old-names.test.ts`): `old names leave the shared strings;
+what another sheet shows keeps its index`, `the table over the data takes the new names, each once`.
 
 What was unreachable when the file was opened stays, and so does what it leads to. Only the bytes
 written change, never the open document, so Undo after a save brings a comment or note back with

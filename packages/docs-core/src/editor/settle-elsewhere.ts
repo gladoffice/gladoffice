@@ -14,7 +14,7 @@ import {
 import type { Node } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { blocksToPmDoc, type pmDocOptions } from './convert'
-import { isTypedIn } from './convert/pm-table-model'
+import { isTypedIn, withoutPictures } from './convert/pm-table-model'
 import { nestedIn } from './convert/save-patches'
 import { TRACK_IGNORE } from './revision-fields'
 
@@ -68,7 +68,12 @@ const nestedOf = (block: Node) => {
   return models
 }
 
-/** the cells typed in since a nested table was opened, put into what its own in the file became */
+/** where the runs with a picture stand among all of a cell */
+const picturesIn = ({ richParas = [] }: TableCell) =>
+  richParas.flatMap(({ runs }) => runs).flatMap(({ image }, i) => (image ? [i] : []))
+
+/** the cells typed in, or less a picture, since a nested table was opened, put into what its own in
+ *  the file became */
 function withTyped(
   live: TableModel,
   opened: TableModel,
@@ -79,13 +84,22 @@ function withTyped(
     rows.flat().filter((cell) => !cell.gridGap),
   )
   const isTyped = now!.map(({ paras }, i) => !same(paras, was![i]!.paras))
-  if (!isTyped.includes(true)) return next
+  if (!isTyped.includes(true) && !now!.some((cell) => cell.gonePictures)) return next
   if (was!.length !== of || then!.length !== cells.length) return null
   const from = new Map(then!.map((cell, i) => [cell, cells[i]!]))
+  // a picture that was settled away: no telling which is which
+  const isUnsure = (cell: TableCell, i: number) =>
+    now![i]!.gonePictures && picturesIn(cell).length !== picturesIn(was![i]!).length
+  if (then!.some((cell, at) => isUnsure(cell, cells[at]!))) return null
   const settled = (cell: TableCell): TableCell => {
     const i = from.get(cell)
-    if (i === undefined || !isTyped[i]) return cell
-    return { ...cell, paras: now![i]!.paras, richParas: undefined }
+    if (i === undefined) return cell
+    const pictures = picturesIn(was![i]!)
+    const gonePictures = now![i]!.gonePictures?.map((at) => picturesIn(cell)[pictures.indexOf(at)]!)
+    const left = gonePictures
+      ? { ...cell, gonePictures, richParas: withoutPictures(cell.richParas, gonePictures) }
+      : cell
+    return isTyped[i] ? { ...left, paras: now![i]!.paras, richParas: undefined } : left
   }
   return { ...next, rows: next.rows.map((row) => row.map(settled)) }
 }

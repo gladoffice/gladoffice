@@ -377,6 +377,8 @@ export function typedParagraph(
   original: string,
   text: string,
   write: (text: string) => string,
+  /** the comments that go */
+  cut: ReadonlySet<string> = new Set(),
 ): string {
   const [open, pPr, inner] = partsOf(original)
   const own = itemsOf(inner)
@@ -388,8 +390,12 @@ export function typedParagraph(
     /^(?:$|char)/.test(key) || (UNSEEN.test(key) && !(isWhole && /^(?:code|w:fldChar)/.test(key)))
   const texts = new Set(own.filter(isChar).flatMap((item) => item.path))
   const held = (frame: Frame) => /^w:(?:sdt|fldSimple)$/.test(frame.name) && texts.has(frame)
+  const isCut = ({ mark = '' }: Item) =>
+    mark.startsWith('w:comment') && cut.has(mark.replace(/.*:/, ''))
   const items: Item[] = own.flatMap((item) =>
-    stays(item.key) ? [{ ...item, path: item.path.filter((frame) => !held(frame)) }] : [],
+    stays(item.key) && !isCut(item)
+      ? [{ ...item, path: item.path.filter((frame) => !held(frame)) }]
+      : [],
   )
   const [chars, now] = [items.filter(isChar), [...text]]
   let [from, tail] = [0, 0]

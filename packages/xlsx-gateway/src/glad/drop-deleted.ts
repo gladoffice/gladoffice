@@ -3,6 +3,7 @@
 // spreadsheet.md, Deleted content). It compares the file as opened with the file as planned and
 // never asks which operation ran. What was unreachable before, and what cannot be read, stays.
 import { holdsRelationships, relType, withoutSpans } from '@gladoffice/ooxml-repair/opc'
+import { emptyStrings, STRING_CELL } from '@gladoffice/ooxml-repair/shared-strings'
 import { relsPathFor, type MutablePackage } from '../gateway/xlsx-drawing-add'
 import type { EntrySource, SheetStructuralOps } from '../gateway/xlsx-gateway'
 import { isShiftingOp } from '../gateway/xlsx-structure'
@@ -13,9 +14,6 @@ import { PartNames, removePartOverrides } from './xlsx-part-names'
 
 /** The parts whose cells name shared strings. */
 const CELLS = /^(?:worksheet|dialogsheet|xlMacrosheet|xlIntlMacrosheet|revisionLog)$/
-const STRING_CELL =
-  /\st\s*=\s*["']s["'][^>]*>(?:\s*<(?:\w+:)?f\b(?:[^>]*\/>|[\s\S]*?<\/(?:\w+:)?f>))?\s*<(?:\w+:)?v\b[^>]*>\s*(\d+)/g
-const STRING_ITEM = /<!--[\s\S]*?-->|<((?:\w+:)?)si\b(?:[^>]*\/>|[^>]*>[\s\S]*?<\/\1si>)/g
 const PREFIXED_ATTRIBUTE = /\s[\w.-]+:[\w.-]+\s*=\s*["']([^"']*)/g
 /** `&&` is a written ampersand, not the start of `&G`. */
 const HEADER_PICTURE =
@@ -41,16 +39,6 @@ async function reachable(reader: WorkbookReader, known = reader) {
 
 const namedBy = (xml: string, pattern: RegExp) =>
   new Set(Array.from(xml.matchAll(pattern), ([, value, name]) => (value ?? name)!))
-
-/** Empties the items of `free`; every index stays. */
-function emptyStrings(xml: string, free: ReadonlySet<string>): string {
-  let index = -1
-  return xml.replace(STRING_ITEM, (item: string, prefix: string | undefined) =>
-    prefix === undefined || !free.has(String((index += 1)))
-      ? item
-      : `<${prefix}si><${prefix}t/></${prefix}si>`,
-  )
-}
 
 export async function dropDeleted(
   pkg: SavePackage & MutablePackage & { removedPaths(): readonly string[] },
@@ -142,7 +130,7 @@ export async function dropDeleted(
     for (const name of namedIn(xml)) free.delete(name)
   }
   if (free.size > 0) {
-    const [old, kept] = [await strings(), emptyStrings(await strings(), free)]
+    const [old, kept] = [await strings(), emptyStrings(await strings(), (index) => free.has(index))]
     if (kept !== old) write(table!, kept)
     if (pictures) await blankCellPictures(pkg, kinds, free, touched)
   }

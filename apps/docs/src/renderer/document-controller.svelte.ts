@@ -724,6 +724,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get onDocClick() {
       return events.onDocClick
     },
+    onDocMouseDown: events.onDocMouseDown,
     get onDocContextMenu() {
       return events.onDocContextMenu
     },

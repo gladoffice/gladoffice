@@ -4,9 +4,13 @@
 import { countTrackedChangesXml, settleOutside } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { flushSync } from 'svelte'
+import { withoutPictures } from '@gladoffice/docs-core/editor/convert/pm-table-model'
 import { placeless } from '@gladoffice/docs-core/editor/drag-copy'
 import { describe, expect, it, vi } from 'vitest'
-import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import {
+  buildDocx,
+  IMAGE_PARAGRAPH_XML,
+} from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { PLACES, PLAIN } from '../../../packages/docx-engine/tests/helpers/tracked-places'
 import { fixture } from './helpers/agent-controller-fixture'
 
@@ -385,7 +389,7 @@ describe('nested tables: what is saved and settled is what stands there', () => 
   const struck = row(cell('D1', red) + cell('D2'), del)
 
   const start = async (bodyXml: string) => {
-    const file = await open('nested table', () => ({ bodyXml }))
+    const file = await open('nested table', () => ({ bodyXml, withImage: true }))
     const { editor } = file.controller
     const nested = () => {
       const found: { node: typeof editor.state.doc; pos: number }[] = []
@@ -435,6 +439,44 @@ describe('nested tables: what is saved and settled is what stands there', () => 
       ).toBe(want.replaceAll(' /', ''))
     },
   )
+
+  it.each([
+    ['', 'Words'],
+    [' and a word typed', 'Typed'],
+  ])('Accept All leaves out a picture deleted from a nested cell%s', async (_, text) => {
+    const drawing = /<w:r>.*<\/w:r>/.exec(IMAGE_PARAGRAPH_XML)![0]
+    const picture = (alt: string) =>
+      drawing.replace('<a:graphic ', `<wp:docPr id="1" name="P" descr="${alt}"/>$&`)
+    const word = (tag: string, rest: string) => `<w:${tag} ${by('Ann')}>${rest}</w:${tag}>`
+    const old = word('del', '<w:r><w:delText>old</w:delText></w:r>')
+    // the text struck before them moves the pictures' runs when it goes
+    const cellOf = (gone: string) =>
+      `<w:tc><w:p>${old}<w:r><w:t>Words</w:t></w:r>${picture('One')}${gone}</w:p></w:tc>`
+    for (const isTracked of [false, true]) {
+      const two = isTracked ? word('del', picture('Two')) : picture('Two')
+      const { editor, nested, xml, all } = await start(
+        outer(table(struck, row(cellOf(two) + cell('K2')))),
+      )
+      const [{ node, pos }] = nested() as [{ node: typeof editor.state.doc; pos: number }]
+      const model = structuredClone(node.attrs.model)
+      const own = model.rows[1][0]
+      const runs = own.richParas[0].runs as { image?: unknown }[]
+      const gonePictures = [runs.findIndex((run) => run.image)]
+      Object.assign(own, {
+        gonePictures,
+        ...(text === 'Typed'
+          ? { paras: [text], richParas: undefined }
+          : { richParas: withoutPictures(own.richParas, gonePictures) }),
+      })
+      editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, 'model', model))
+      expect((await xml()).match(/descr="\w+"/g)).toEqual(['descr="Two"'])
+      await all('accept')
+      const after = await xml()
+      expect(after).not.toContain('descr="One"')
+      expect(after).toContain(`${text}</w:t>`)
+      if (!isTracked) expect(after).toContain('descr="Two"')
+    }
+  })
 
   it('a nested table that Reject cannot settle leaves its neighbour alone', async () => {
     const merged = table(

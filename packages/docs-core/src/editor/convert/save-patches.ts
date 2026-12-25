@@ -30,7 +30,7 @@ import { replaceEquations } from '../equation'
 import { shapeWrapOf } from '../floating-z-order'
 import type { PmNode } from '../convert'
 import { mergeRuns } from './generated-blocks'
-import { isTypedIn } from './pm-table-model'
+import { isTypedIn, withoutPictures } from './pm-table-model'
 import { normalizedFormat, normalizedRuns } from './signatures'
 
 export function tableHasNewImages(table: TableModel): boolean {
@@ -465,26 +465,36 @@ function parsedCellParaTexts(cell: TableCell): string[] {
     : cell.paras
 }
 
-/** per-cell text diff of one nested table; null = untouched cell, null entry = untouched paragraph */
+/** per-cell diff of one nested table's texts and deleted pictures; null = untouched cell, null entry = untouched paragraph */
 function nestedTextsDiff(
   current: TableModel,
   original: TableModel,
-): (CellParaPatch[] | null)[][] | null {
+): (CellTextsPatch | null)[][] | null {
   if (current.rows.length !== original.rows.length) return null
   let changed = false
   const grid = current.rows.map((row, r) => {
     const origRow = patchableCells(original.rows[r])
-    return patchableCells(row).map((cell, c): CellParaPatch[] | null => {
+    return patchableCells(row).map((cell, c): CellTextsPatch | null => {
       const originalCell = origRow[c]
       if (!originalCell || cell.vMerge === 'continue') return null
       const text = cell.paras.join('\n')
       const richTexts = parsedCellParaTexts(originalCell)
-      if (text === originalCell.paras.join('\n') || text === richTexts.join('\n')) return null
+      const isSame = text === originalCell.paras.join('\n') || text === richTexts.join('\n')
+      if (isSame && !cell.gonePictures) return null
       changed = true
-      if (cell.paras.length !== originalCell.paras.length) return cell.paras
-      return cell.paras.map((p, i) =>
+      const pictures =
+        cell.gonePictures &&
+        withoutPictures(originalCell.richParas, cell.gonePictures).map(({ runs }, source) =>
+          runs.every((run, i) => run === originalCell.richParas![source]!.runs[i])
+            ? null
+            : { runs, source },
+        )
+      if (isSame) return { pictures }
+      if (cell.paras.length !== originalCell.paras.length) return { pictures, paras: cell.paras }
+      const paras = cell.paras.map((p, i) =>
         p === originalCell.paras[i] || p === richTexts[i] ? null : p,
       )
+      return { pictures, paras }
     })
   })
   return changed ? grid : null

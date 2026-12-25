@@ -149,6 +149,37 @@ it('a deleted floating picture is gone from its cell, its file with it', async (
   expect(files.filter((file) => file.startsWith('word/media/'))).toEqual([])
 })
 
+const COMMENT = (id: number, content: string) =>
+  `<w:commentRangeStart w:id="${id}"/>${content}<w:commentRangeEnd w:id="${id}"/><w:r><w:commentReference w:id="${id}"/></w:r>`
+
+it('the comment of a paragraph taken out of a cell goes, one joined to another keeps it', async () => {
+  const cell = p(run('First')) + p(COMMENT(1, run('Second'))) + p(COMMENT(2, run('Third')))
+  const bodyXml = table(cell, NEIGHBOUR)
+  const { editor, at, save } = await edit(await buildDocx({ bodyXml }))
+  // the words, then Backspace; then Backspace at the start of the next one
+  const [first, second] = at('docParagraph')
+  const { tr } = editor.state
+  tr.delete(second! + 1, second! + 1 + 'Second'.length).join(second!)
+  editor.view.dispatch(tr)
+  const { cell: taken } = await save()
+  expect(taken).not.toMatch(/w:comment\w+ w:id="1"/)
+  expect(taken).toContain(COMMENT(2, run('Third')))
+  editor.view.dispatch(editor.state.tr.join(first! + editor.state.doc.nodeAt(first!)!.nodeSize))
+  const { cell: joined } = await save()
+  expect(joined.replace(/<[^>]+>/g, '')).toBe('FirstThird')
+  expect(joined.match(/<w:comment\w+ w:id="2"/g)).toHaveLength(3)
+})
+
+it('a comment over a paragraph taken out and the next one stays on the next one', async () => {
+  const [start, end] = COMMENT(1, '|').split('|')
+  const cell = p(run('First')) + p(start + run('Second')) + p(run('Third') + end)
+  const bodyXml = table(cell, NEIGHBOUR)
+  const { editor, at, save } = await edit(await buildDocx({ bodyXml }))
+  const second = at('docParagraph')[1]!
+  editor.view.dispatch(editor.state.tr.delete(second, second + 'Second'.length + 2))
+  expect((await save()).cell.match(/<w:comment\w+ w:id="1"/g)).toHaveLength(3)
+})
+
 it('a deleted text box is gone from its cell, also of two paragraphs that read the same', async () => {
   const same = p(run('Words') + box('Boxed'))
   const { at, drop, save } = await open(same + same)

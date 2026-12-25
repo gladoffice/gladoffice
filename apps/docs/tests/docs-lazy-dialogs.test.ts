@@ -297,6 +297,48 @@ it('a right-click past the end of a line, where Safari selected the paragraph br
   expect([from, to]).toEqual([6, 6])
 }, 60_000)
 
+it('a right-click takes what lay under the press, though the page moved before the menu (Windows)', async () => {
+  const { target, controller } = await openDocs()
+  const editor = controller.editor
+  editor.commands.insertContent([
+    { type: 'text', text: 'hello world' },
+    {
+      type: 'docInlineImage',
+      attrs: { dataUrl: 'data:image/png;base64,AAAA', widthPx: 9, heightPx: 9, wrap: 'behind' },
+    },
+  ])
+  const picture = editor.view.dom.querySelector('img.doc-inline-img--behind')!
+  const event = {
+    target: target.querySelector('.doc-page')!,
+    button: 2,
+    clientX: 30,
+    clientY: 30,
+    shiftKey: false,
+    preventDefault() {},
+  } as unknown as Parameters<DocumentController['onDocContextMenu']>[0]
+  const under = (elements: Element[], pos: number) => {
+    Object.defineProperty(document, 'elementsFromPoint', {
+      configurable: true,
+      value: () => elements,
+    })
+    vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({ pos, inside: -1 })
+  }
+  under([picture], 3)
+  controller.onDocMouseDown(event)
+  under([], 8)
+  // the hand moved a little before the release
+  controller.onDocContextMenu({ ...event, clientX: 31, preventDefault() {} } as typeof event)
+  flushSync()
+  expect(editor.state.selection.toJSON()).toEqual({ type: 'node', anchor: 12 })
+  // text beside it: the caret goes where the press was
+  under([], 3)
+  controller.onDocMouseDown(event)
+  under([picture], 8)
+  controller.onDocContextMenu(event)
+  flushSync()
+  expect(editor.state.selection.toJSON()).toEqual({ type: 'text', anchor: 3, head: 3 })
+}, 60_000)
+
 it('a pending menu is dropped when the editor frame loses focus to the shell', async () => {
   let arrive!: () => void
   const fetched = new Promise<void>((resolve) => (arrive = resolve))

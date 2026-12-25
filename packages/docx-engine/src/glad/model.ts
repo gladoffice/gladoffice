@@ -183,6 +183,9 @@ declare module '../types' {
     /** the text boxes an edited cell still holds of the opened one, by the paragraph that anchors
      *  them; -1 for one from elsewhere */
     heldBoxes?: number[]
+    /** the pictures deleted from a cell of a nested table: the places of their runs among all of
+     *  the opened cell */
+    gonePictures?: number[]
   }
 
   interface TableModel {
