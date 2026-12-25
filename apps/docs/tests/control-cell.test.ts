@@ -8,6 +8,8 @@ import JSZip from 'jszip'
 import { afterEach, describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { inheritTableFormatting } from '@gladoffice/docs-core/ai/inherit-formatting'
+import { patchableRows } from '@gladoffice/docs-core/editor/convert/pm-table-model'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 
@@ -106,6 +108,29 @@ describe('a table cell holding a content control', () => {
     expect(rowOf(await save())).toBe(ROW.replace('<w:keepNext/>', `<w:keepNext/>${xml}`))
   })
 
+  it.each([
+    ['', '<w:pPr><w:bidi/></w:pPr>', true, 'שלום'],
+    ['<w:pPr><w:bidi/></w:pPr>', '', false, 'Hello'],
+  ])(
+    'an empty cell that turns with its first letter leaves the control beside it (%s)',
+    async (was, now, bidi, word) => {
+      const cell = (pPr: string, runs: string) =>
+        `<w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr><w:p w:rsidR="00AA0003">${pPr}${runs}</w:p></w:tc>`
+      const row = ROW.replace('<w:tc>', `${cell(was, '')}<w:tc>`)
+      const { editor, save } = await open(BODY.replace('</w:tr>', `</w:tr>${row}`))
+      let at = -1
+      editor.state.doc.firstChild!.descendants((node, pos) => {
+        if (at < 0 && node.isTextblock && !node.childCount) at = pos + 1
+      })
+      attr(editor, at, { bidi })
+      editor.view.dispatch(editor.state.tr.insertText(word, at + 1))
+      const typed = /<w:r>(?:(?!<\/w:r>).)*(?:שלום|Hello)<\/w:t><\/w:r>/
+      const saved = rowOf(await save())
+      expect(saved).toMatch(typed)
+      expect(saved.replace(typed, '')).toBe(row.replace(cell(was, ''), cell(now, '')))
+    },
+  )
+
   it('a row edited while another is deleted keeps its control and its bytes', async () => {
     const { editor, textAt, save } = await open(TWO_ROWS)
     attr(editor, textAt('Site') - 1, { align: 'center' })
@@ -129,6 +154,60 @@ describe('a table cell holding a content control', () => {
     attr(two.editor, two.textAt('Site') - 1, LIST, 'docListItem')
     deleteFirstRow(two.editor)
     await expect(two.save()).rejects.toThrow(t('appDocsCellControlMoved'))
+  })
+
+  it('of every paragraph attribute only the ones written in place leave a row in place', async () => {
+    const { editor, textAt } = await open(TWO_ROWS)
+    const at = textAt('Site') - 1
+    const patched = Object.keys(editor.schema.nodes.docParagraph!.spec.attrs!).filter((name) => {
+      const tr = editor.state.tr.setNodeAttribute(at, name, 'other')
+      return patchableRows(tr.doc.firstChild!.toJSON() as PmNode)[1] === 1
+    })
+    const written =
+      'align bidi indentFirstLine indentLeft lineRawTwips lineRule lineSpacing spaceAfter spaceBefore tabStops'
+    const notOfTheParagraph =
+      'aiChanged bidiInferred caretMarks cellBefore cellSource commentEnds commentStarts docxIndex markHidden sectionBreak'
+    expect(patched.sort()).toEqual(`${written} ${notOfTheParagraph}`.split(' ').sort())
+    expect(patchableRows(editor.getJSON().content![0] as PmNode)).toEqual([0, 1])
+  })
+
+  it.each([{}, { align: 'center' }, { spaceAfter: 120 }, { bidi: true }])(
+    'a style set in a cell is written, or the save refused where a control would go (%o)',
+    async (attrs) => {
+      const { editor, textAt, save } = await open(
+        TWO_ROWS.replace(/<w:sdt>.*?<w:sdtContent>|<\/w:sdtContent><\/w:sdt>/, ''),
+      )
+      const styled = { styleId: 'Heading2', ...attrs }
+      attr(editor, textAt('Notes') - 1, styled)
+      const xml = await save()
+      expect(xml).toContain('<w:pStyle w:val="Heading2"/>')
+      expect(rowOf(xml)).toBe(ROW)
+      attr(editor, textAt('Site') - 1, styled)
+      await expect(save()).rejects.toThrow(t('appDocsCellControlMoved'))
+    },
+  )
+
+  it('a column added by the assistant refuses the save where a control would go', async () => {
+    const { editor, save } = await open(TWO_ROWS)
+    const old = editor.state.doc.firstChild!
+    const cell = (text: string) => ({
+      type: 'docTableCell',
+      content: text
+        .split('|')
+        .map((line) => ({ type: 'docParagraph', content: [{ type: 'text', text: line }] })),
+    })
+    const next = {
+      type: 'docTable',
+      content: ['Alice|Notes', 'Leeds|Site'].map((text) => ({
+        type: 'docTableRow',
+        content: [cell(text), cell('New')],
+      })),
+    }
+    const table = inheritTableFormatting(old, next, { anchor: true })
+    editor.view.dispatch(
+      editor.state.tr.replaceWith(0, old.nodeSize, editor.schema.nodeFromJSON(table)),
+    )
+    await expect(save()).rejects.toThrow(t('appDocsCellControlMoved'))
   })
 
   it('a control around rows never refuses a rebuilt row', async () => {

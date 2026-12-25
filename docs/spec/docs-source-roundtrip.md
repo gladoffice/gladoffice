@@ -406,8 +406,13 @@ engine.
 - **Untouched table rows keep their bytes.** A table rewritten because its rows
   changed (a row inserted, deleted or moved) writes the rows the edit did not touch
   exactly as they were read. A row knows the opened row it was read as (`rowSource`); its
-  edited cells are patched in that row's XML, and only new rows, and rows whose structure or
-  lists changed, are generated.
+  edited cells are patched in that row's XML. The patch names the paragraph attributes it
+  writes; a row where any other one changed (a style, a list, one added to the schema later), or
+  its structure, is generated like a new row. Where that would drop a content control, the save
+  is refused.
+  - `of every paragraph attribute only the ones written in place leave a row in place`
+  - `a style set in a cell is written, or the save refused where a control would go`
+  - `a column added by the assistant refuses the save where a control would go`
   - `insertTableRow leaves the existing rows as written`
   - `a paragraph setting changed in a cell changes that setting only`
   - `a paragraph turned right to left in a cell keeps the row`

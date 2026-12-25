@@ -108,7 +108,23 @@ function readFormatting(signature: unknown): unknown[][][][] {
   }
 }
 
-function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[] {
+/** the paragraph attributes the cell patch writes (mergeCellParaFormat) */
+const PATCHED =
+  'bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentFirstLine tabStops'
+/** those the file has nothing of, and the comment ends: the save takes out a deleted comment's */
+const UNWRITTEN =
+  'docxIndex sectionBreak cellSource cellBefore aiChanged caretMarks markHidden bidiInferred commentStarts commentEnds'
+const IN_PLACE = new Set(`${PATCHED} ${UNWRITTEN}`.split(' '))
+
+/** every other attribute, also one that is not known here: a change of it rebuilds the row */
+const unpatched = ({ type, attrs }: PmNode) =>
+  type === 'docParagraph' || type === 'docListItem'
+    ? Object.entries(attrs ?? {})
+        .filter(([key, value]) => value != null && !IN_PLACE.has(key))
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+    : null
+
+function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[][][] {
   return (row.content ?? []).map((cell, c) => {
     const out: unknown[][] = []
     const sources: unknown[] = []
@@ -116,16 +132,7 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[] {
     for (const paragraph of cell.content ?? []) {
       const entry = [
         normalizedFormat(nodeFormat(paragraph)),
-        // list toggles and an accepted inserted mark must force regeneration (the text patch
-        // keeps old pPr)
-        paragraph.type === 'docListItem'
-          ? [
-              paragraph.attrs?.kind,
-              paragraph.attrs?.numId,
-              paragraph.attrs?.ilvl,
-              paragraph.attrs?.paraMarkIns ?? null,
-            ]
-          : null,
+        unpatched(paragraph),
         inlineFormattingSignature(paragraph.content),
       ]
       // the second half of an Enter with its source's properties is written by the cell
@@ -144,23 +151,24 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[] {
       }
     }
     const read = was?.[c]
-    const removed =
-      Array.isArray(read) &&
-      out.length < read.length &&
-      sources.every(
-        (s, i) =>
-          typeof s === 'number' && s < read.length && (i === 0 || s > Number(sources[i - 1])),
-      )
-    return removed ? read.map((entry, s) => out[sources.indexOf(s)] ?? entry) : out
+    // new paragraphs, and those beside a nested table, have no such place: compared in order
+    if (!Array.isArray(read) || !sources.every((s) => read[s as number])) return out
+    const inOrder = sources.every((s, i) => !i || Number(s) > Number(sources[i - 1]))
+    if (out.length < read.length && inOrder)
+      return read.map((entry, s) => out[sources.indexOf(s)] ?? entry)
+    // one that stands elsewhere in the cell now is patched as the one it was
+    const isOther = ([, rest]: unknown[], i: number) =>
+      JSON.stringify(rest) !== JSON.stringify(read[sources[i] as number]![1])
+    return out.some(isOther) ? [...out, []] : out
   })
 }
 
-/** what of a row the cell patch cannot write: its structure, its cells' lists, the shape of a
- *  nested table and any other block (docs-source-roundtrip.md, Writer hygiene) */
-const rowSignature = (row: PmNode, formatting: unknown[]) =>
+/** what of a row the cell patch cannot write: its structure, its paragraphs' other attributes, the
+ *  shape of a nested table and any other block (docs-source-roundtrip.md, Writer hygiene) */
+const rowSignature = (row: PmNode, formatting: unknown[][][]) =>
   JSON.stringify([
     rowStructure(row),
-    listsOf([formatting]),
+    formatting.map((cell) => cell.map(([, rest]) => rest)),
     (row.content ?? []).map((cell) =>
       (cell.content ?? []).flatMap(({ type, attrs }) => {
         if (type === 'docParagraph' || type === 'docListItem') return []
@@ -194,11 +202,6 @@ export function patchableRows(table: PmNode): Array<number | null> {
     return rowSignature(row, rowFormatting(row, was[source])) === signatures[source] ? source : null
   })
 }
-
-/** a table's formatting without what the cell patch writes, the characters' and most of the
- *  paragraphs': the lists the paragraphs are in */
-const listsOf = (rows: unknown[]): string =>
-  JSON.stringify((rows as unknown[][][][]).map((row) => row.map((cell) => cell.map((p) => p[1]))))
 
 function paragraphText(node: PmNode): string {
   return inlineToRuns(node.content ?? [])

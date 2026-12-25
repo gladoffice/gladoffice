@@ -246,20 +246,6 @@ export function tableTextsPatch(node: PmNode, original: Block): (string[] | null
   return changed ? texts : null
 }
 
-/** the paragraph settings the cell patch writes (mergeCellParaFormat) */
-const CELL_FORMAT = [
-  'bidi',
-  'align',
-  'spaceBefore',
-  'spaceAfter',
-  'lineSpacing',
-  'lineRule',
-  'lineRawTwips',
-  'indentLeft',
-  'indentFirstLine',
-  'tabStops',
-] as const satisfies ReadonlyArray<keyof ParaFormat>
-
 /**
  * Per-cell patch of the rows of `original`, null when nothing changed; `rebuild` is told of a
  * row with a change that no patch expresses. `rows`: per row of `current` the row it was read
@@ -277,13 +263,11 @@ export function tableTextsPatchFromModel(
     rich.some((p, i) => p.source !== undefined && p.source !== i)
   const formatOf = (p: ParaFormat) => JSON.stringify(normalizedFormat(p))
   const placedIn =
-    (was: TableParagraph[] | undefined, r: number) =>
+    (was: TableParagraph[] | undefined) =>
     (p: TableParagraph): CellParaPatch => {
       const { runs, source, before } = p
       const from = rows && was?.[source!]
       if (!from || formatOf(p) === formatOf(from)) return { runs, source, before }
-      const others = Object.fromEntries(CELL_FORMAT.map((key) => [key, from[key]]))
-      if (formatOf({ ...p, ...others }) !== formatOf(from)) rebuild(r)
       return { runs, source, before, format: p, original: from }
     }
   let changed = false
@@ -322,7 +306,7 @@ export function tableTextsPatchFromModel(
       }
       const origTexts = parsedCellParaTexts(originalCell)
       const origRich = originalCell.richParas
-      const placed = placedIn(origRich, r)
+      const placed = placedIn(origRich)
       // formatting changed somewhere in the table: patch each paragraph whose runs or settings
       // differ, keeping the others (and their drawings) as written
       if (rows) {

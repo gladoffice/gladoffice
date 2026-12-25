@@ -543,10 +543,11 @@ export function inheritTableFormatting(
         const left = new Set(template.filter((_, r) => same(newRows[r], r)))
         return newRows.map((row, r) => {
           const j = template[r]
+          // a new row only takes its look from a row that is still there
+          const rowSource = left.has(j) && !same(row, r) ? null : oldRows[j].attrs?.rowSource
           if (sameGrid && exactRow(j, row)) {
             const mapped = mapGridRow(j, row, rowMerged(j))
-            // a new row only takes its look from a row that is still there
-            if (left.has(j) && !same(row, r)) mapped.attrs = { ...mapped.attrs, rowSource: null }
+            mapped.attrs = { ...mapped.attrs, rowSource }
             return mapped
           }
           const oldRow = old.child(j)
@@ -566,7 +567,7 @@ export function inheritTableFormatting(
             }
             return cell
           })
-          const attrs: Record<string, unknown> = { ...(row.attrs ?? {}) }
+          const attrs: Record<string, unknown> = { ...(row.attrs ?? {}), rowSource }
           for (const key of ROW_STYLE_ATTRS) {
             const value = oldRowJson.attrs?.[key]
             if (value != null) attrs[key] = value
