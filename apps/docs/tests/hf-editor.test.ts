@@ -33,6 +33,7 @@ import JSZip from 'jszip'
 import { buildDocx, TINY_PNG_BASE64 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { withPicture } from '@gladoffice/docs-core/ai/hf-access'
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
+import { box, p } from './helpers/cell-file'
 
 const handles: HfEditorHandle[] = []
 afterEach(() => {
@@ -134,14 +135,23 @@ describe('the markup in a header line', () => {
     expect(xml.indexOf(id)).toBeLessThan(xml.indexOf('Smi'))
   })
 
+  const guide = `<w:r><w:ruby><w:rubyPr><w:hps w:val="10"/></w:rubyPr><w:rt>${r('かん')}</w:rt><w:rubyBase>${r('漢')}</w:rubyBase></w:ruby></w:r>`
   it('typing beside a phonetic guide in a header keeps its reading', async () => {
-    const guide = `<w:r><w:ruby><w:rubyPr><w:hps w:val="10"/></w:rubyPr><w:rt>${r('かん')}</w:rt><w:rubyBase>${r('漢')}</w:rubyBase></w:ruby></w:r>`
     const xml = await editedHeader(`<w:p>${guide}${r('One')}</w:p>`, (editor) => {
       expect(editor.getHTML()).toContain('<rt>かん</rt>')
       editor.commands.insertContentAt(editor.state.doc.content.size - 1, ' typed')
     })
     expect(xml).toContain(guide)
     expect(xml).toContain('typed')
+  })
+
+  it('editing a header text box keeps the reading of a phonetic guide', async () => {
+    const header = p(box('One').replace(r('One'), guide + r('One')))
+    const xml = await editedHeader(header, (editor) =>
+      editor.commands.insertContentAt(editor.state.doc.content.size - 1, ' typed'),
+    )
+    expect(xml).toContain('typed')
+    expect(xml).toContain(guide)
   })
 
   it('a page number added above a table that begins the header is saved above it', async () => {

@@ -131,7 +131,7 @@ rules those cases hold:
   line does not show stays. Everything else in the part keeps its bytes:
   tables, content controls (one whose text changed, around the line or in it, loses its data
   binding, or Word would put the old text back) and paragraphs without a line. Text in a text box, floating or in line,
-  is edited in the box.
+  is edited in the box. Typing beside a phonetic guide there keeps its reading.
 - A watermark set, changed or removed goes into the headers of every section, as in Word (each
   section's own or the one it inherits, first-page and even ones too when they are in use), after
   the other header edits of the save; no line is touched, and text beside the old watermark in
@@ -162,6 +162,7 @@ rules those cases hold:
   - `a bound control in a line loses the binding when its own text changes, not the text beside it`
   - `Enter inside a content control of a header writes its id once` (`apps/docs/tests/hf-editor.test.ts`)
   - `typing beside a phonetic guide in a header keeps its reading` (the same file)
+  - `editing a header text box keeps the reading of a phonetic guide` (the same file)
   - `a page number added above a table that begins the header is saved above it` (the same file)
   - `a footer edit keeps the pictures and tables of a content control, once`
   - `set_header_footer keeps the text after a symbol and refuses a locked line` (docs-core)
