@@ -109,8 +109,12 @@ export function unplayedParagraphs(
 }
 
 /** Which paragraph of `now` each one of `was` is: the one with its words, also moved, else the
- * one typed in its place; none when it is gone. */
-function paragraphsNow(was: string, now: string): (number | undefined)[] {
+ * one typed in its place; none when it is gone. `guessed`: those of which some are gone and the
+ * others typed anew, which only their places tell apart. */
+function paragraphsNow(
+  was: string,
+  now: string,
+): { to: (number | undefined)[]; guessed: number[] } {
   const [before, after] = [was, now].map((xml) =>
     paragraphs(xml).map((p) => [...p.matchAll(/<a:t>([^<]*)/g)].map((m) => m[1]).join('')),
   ) as [string[], string[]]
@@ -126,24 +130,31 @@ function paragraphsNow(was: string, now: string): (number | undefined)[] {
         i,
         [...free].find((j) => after[j] === words),
       )
+  const open = [...before.keys()].filter((i) => before[i] && to[i] === undefined)
+  const typed = [...free].filter((j) => after[j]).length
+  const guessed = typed && typed < open.length ? open : []
   let last = -1
   for (const i of before.keys()) {
     // its neighbours may have changed places around it
     if (to[i] === undefined) pair(i, free.has(last + 1) ? last + 1 : i)
     last = to[i] ?? last
   }
-  return to
+  return { to, guessed }
 }
 
-/** The effects on paragraphs of shape `spid`, from `was` to `now`, go with their paragraphs. */
+/** The effects on paragraphs of shape `spid`, from `was` to `now`, go with their paragraphs.
+ * Returns whether it is sure whose each effect is. */
 export function moveParagraphEffects(
   slide: Slide,
   spid: number,
   [was, now]: [string, string],
-): void {
-  const to = paragraphsNow(was, now)
+): boolean {
+  const { to, guessed } = paragraphsNow(was, now)
   const own = `(<p:spTgt (?:spid|held)=")${spid}"`
   const target = new RegExp(`${own}(\\s*>\\s*<p:txEl>\\s*<p:pRg )st="(\\d+)" end="(\\d+)"`, 'g')
+  const sure = ![...slide.bodySuffix.matchAll(target)].some(([, , , st, end]) =>
+    guessed.some((i) => Number(st) <= i && i <= Number(end)),
+  )
   const body = slide.bodySuffix.replace(/<p:timing>.*?<\/p:timing>/gs, (timing) => {
     const marked = timing.replace(target, (_, head: string, rest: string, st, end) => {
       const there = to.slice(Number(st), Number(end) + 1).filter((at) => at !== undefined)
@@ -169,6 +180,7 @@ export function moveParagraphEffects(
     return withoutBuilds(one.bodySuffix, (key) => before.has(key) && !left.has(key))
   })
   if (body !== slide.bodySuffix) slide.bodySuffix = settledTiming(body, 'mainSeq')
+  return sure
 }
 
 /** the slide's sequences that are not held: those of the model */

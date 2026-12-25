@@ -452,6 +452,8 @@ export const he = {
   appSortedCustom: 'מוין לפי הרמות המותאמות אישית שלך.',
   appDedupeNeedsFullLoad:
     'הסרת כפילויות דורשת מצב טעינה מלאה — חוברת עבודה זו גדולה מדי ונטענת בהזרמה חלקית.',
+  appCellPicturesNoMove:
+    'פעולה זו מעבירה ערכים בלבד, והתמונות שמוקמו בתאים יאבדו. בחר טווח שאינו כולל אותן.',
   appDedupeSelectRows: 'בחר תחילה את השורות לבדיקת כפילויות.',
   appNoDuplicates: 'לא נמצאו שורות כפולות בבחירה.',
   appDuplicatesRemoved: '{count} שורות כפולות הוסרו.',

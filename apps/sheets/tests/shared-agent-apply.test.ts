@@ -67,6 +67,26 @@ it('a plan that fails part-way leaves the workbook unchanged and says so', async
   expect(await f.undo()).toBe('gone')
 })
 
+it('a run with a plan too large for the undo history is not said to be undone, and its other plan stays too', async () => {
+  const f = fixture()
+  const sheet = f.workbook.getSheetBySheetId('data')!
+  const write = async (address: string) =>
+    value(
+      await f.execute(run([{ op: 'setCell', sheetId: 'data', address, value: `in ${address}` }])),
+    )
+  await f.begin()
+  expect((await write('B1')).isError).not.toBe(true)
+  const setValues = FRange.prototype.setValues
+  vi.spyOn(FRange.prototype, 'setValues').mockImplementation(function (this: FRange, values) {
+    aiBulkUndoGate.cells = AI_UNDO_CELL_BUDGET
+    return setValues.call(this, values)
+  })
+  expect((await write('B2')).output).toContain('too large for the undo history')
+  await f.end()
+  expect(await f.undo()).toBe('gone')
+  expect(['B1', 'B2'].map((cell) => sheet.getRange(cell).getValue())).toEqual(['in B1', 'in B2'])
+})
+
 it('a plan too large for the undo history that fails part-way says the part before the failure stayed and Undo will not revert it', async () => {
   // sheets-agent.md, Edits and undo: only a batch the undo history dropped keeps its part
   const f = fixture()

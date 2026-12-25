@@ -223,3 +223,11 @@ it('paragraphs in another order or typed again keep their effects', async () => 
   expect(played(added.timing)).toEqual([1, 2, 3])
   expect(added.said).toEqual(['animation-effect paragraph'])
 })
+
+it('a save says so when it cannot tell which paragraph an effect belongs to', async () => {
+  const { timing, said } = await saves(TIMING, ['Another', 'Three'])
+  expect(played(timing)).toEqual([0, 1])
+  expect(said).toEqual(['animation-effect paragraph'])
+  // the two before it have no effect
+  expect((await saves(LAST, ['Another', 'Three'])).said).toEqual([])
+})

@@ -51,6 +51,7 @@ import {
 import { autosumRange } from '../autosum-range'
 import type { RibbonCommandContext } from '../ribbon-actions'
 import { mergeRange } from '../workbook-ops'
+import { holdsCellPictures } from '../visuals-loader'
 
 /// Resolves interned style references and merges row/col/sheet styles —
 /// raw getCellData().s can be a style-id string with no fields on it.
@@ -515,6 +516,10 @@ export function handleStyleCommand(
           endRow: range.getRow() + range.getHeight() - 1,
           startColumn: range.getColumn(),
           endColumn: range.getColumn() + range.getWidth() - 1,
+        }
+        if (state && holdsCellPictures(state, sheetId, bounds)) {
+          ctx.setMessage(t('appCellPicturesNoMove'))
+          return
         }
         const held = state && heldNotice(runtime, state, { sheetId, range: bounds })
         // One undo step for the rows it rewrites.

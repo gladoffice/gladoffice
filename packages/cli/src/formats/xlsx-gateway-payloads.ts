@@ -109,6 +109,8 @@ export interface SheetFileState {
   /** the sheet's protection has a password */
   passwordProtected: boolean
   notes: SheetNote[]
+  /** cells that show a picture or another value only their own markup holds */
+  richCells: RangeBounds[]
   pivots: { name: string; range: RangeBounds }[]
   /** a pivot of the workbook reads its data here */
   feedsPivot: boolean

@@ -29,13 +29,19 @@ export interface InstalledVisual {
 }
 
 const installedFrames = new Map<string, InstalledVisualFrame[]>()
+const installs = new Map<string, number>()
 
 export function installedVisualFrames(sheetId: string): readonly InstalledVisualFrame[] {
   return installedFrames.get(sheetId) ?? []
 }
 
+/// How often the sheet's visuals were installed. An install that was asked for has come when
+/// this has grown; the frames do not tell, as an install may bring none.
+export const visualInstalls = (sheetId: string): number => installs.get(sheetId) ?? 0
+
 export function setInstalledVisualFrames(sheetId: string, frames: InstalledVisualFrame[]): void {
   installedFrames.set(sheetId, frames)
+  installs.set(sheetId, visualInstalls(sheetId) + 1)
 }
 
 /// Sizes of the objects set not to size with their cells, by anchor, and from the corner of

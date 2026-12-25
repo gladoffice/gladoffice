@@ -519,6 +519,8 @@ export const nl = {
   appSortedCustom: 'Gesorteerd op uw aangepaste niveaus.',
   appDedupeNeedsFullLoad:
     'Het verwijderen van dubbele waarden vereist de volledig geladen modus — deze werkmap is te groot en wordt gedeeltelijk streamend geladen.',
+  appCellPicturesNoMove:
+    'Hierbij worden alleen waarden verplaatst en zouden de in cellen geplaatste afbeeldingen verloren gaan. Selecteer een bereik zonder deze afbeeldingen.',
   appDedupeSelectRows: 'Selecteer eerst de rijen die u op dubbele waarden wilt controleren.',
   appNoDuplicates: 'Geen dubbele rijen gevonden in de selectie.',
   appDuplicatesRemoved: '{count} dubbele rij(en) verwijderd.',

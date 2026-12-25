@@ -673,7 +673,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       op.text === null
         ? null
         : {
-            id: `note-${op.sheetId}-${cell.row}-${cell.column}`,
+            // the save tells an edited note of the file from a new one by its id
+            id: before?.id ?? crypto.randomUUID(),
             row: cell.row,
             col: cell.column,
             width: 220,

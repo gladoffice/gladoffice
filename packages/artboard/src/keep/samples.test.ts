@@ -322,6 +322,22 @@ describe("the person's own", () => {
     }
   })
 
+  it('plain shapes and lines of a page made by hand stay with every template', () => {
+    for (const kind of ['design', 'deck', 'site'] as const) {
+      const band = box({ x: 0, y: 0, width: 1080, height: 90 })
+      const rule = createLine({ x: 60, y: 420, width: 700, height: 0 })
+      const plain = [band, box(), box({ x: 700, stroke: '#222222', fill: 'transparent' }), rule]
+      let d = own([createText({ text: 'My title', fontSize: 90 }), ...plain], kind)
+      for (const t of [B, bare, A]) {
+        d = apply(d, t)
+        for (const { id } of plain) {
+          const found = byId(d, id)
+          expect([kind, found.length, found[0]?.hidden ?? false]).toEqual([kind, 1, false])
+        }
+      }
+    }
+  })
+
   it('a video, a table and a chart stay where they took a picture’s place in a group', () => {
     const t = structuredClone(bare)
     const band = box({ x: 0, y: 0, width: 960, height: 600 })

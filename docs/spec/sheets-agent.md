@@ -160,7 +160,9 @@ name has, in any case`.
   native undo for them while they are still the newest entries of the workbook's
   history; after a manual edit it answers `not-latest` and the user undoes with
   Ctrl/Cmd+Z in order. Replacing the source (opening another file in the tab)
-  makes earlier runs `gone`. What an op changes beside the grid (page settings, protection,
+  makes earlier runs `gone`, and so does an edit of the run that was too large for the history: it
+  would stay while the smaller ones go (`a run with a plan too large for the undo history is not said
+to be undone, and its other plan stays too`). What an op changes beside the grid (page settings, protection,
   theme, tables, PivotTables) is in the step as it is for the ribbon
   (editors/spreadsheet.md, One undo step); no op restores it by itself.
 - The dock asks "Allow this action?" for a large deletion or overwrite only when the
@@ -382,6 +384,10 @@ and columns`.
 
 From the documents-and-sheets trial (2026-12-11). No feature switch: these fix existing ops.
 
+- **Lines beside a PivotTable.** The CLI and MCP insert and delete rows and columns above and beside
+  a PivotTable, which goes along; one that would go into it or out of it is refused, as in Excel
+  (`rows and columns go in and out beside a pivot on another sheet than its source, not inside`).
+  The editor changes no lines on a sheet with a PivotTable.
 - **Pivot cells as Excel lays them out.** `addPivot` writes its cached cells where Excel and
   LibreOffice put them when they refresh the pivot, so a refresh moves nothing and a chart on
   the pivot's cells keeps its range (`buildPivotLayout`, shared by the editor and the CLI).

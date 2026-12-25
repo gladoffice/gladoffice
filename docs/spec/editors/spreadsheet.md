@@ -1740,9 +1740,16 @@ where it is when lines under it are hidden`). A print area of hidden cells alone
       seconds for the charts, pictures and shapes (15 for a picture's bytes) and then go on
       without the ones still missing. The status after the print or export says so, as do the
       notice of an agent's export and the text of the AI's render; until 2026-12-24 nothing did.
-      One outside the print area is not counted. Acceptance (unit,
+      One outside the print area is not counted. Print and Export PDF ask for the sheet's
+      objects to be put in again and wait for that install, however many it brings; a sheet
+      whose objects were never put in, as in a workbook just opened for a conversion, gets 15
+      seconds instead of 3. From 2026-12-24 to 2026-12-25 such a sheet was not waited for, and
+      the CLI's PDF had no chart. Acceptance (unit,
       `apps/sheets/tests/ribbon-layout-page-setup.test.ts`): `a chart that is not ready is said
-to be missing from Print and Export PDF, unless it is outside the print area`.
+to be missing from Print and Export PDF, unless it is outside the print area`, `a print waits
+for the install it asked for: the first one, one that comes after charts were there, and one
+that brings none`; (`packages/cli/tests/office-export.test.ts`): `an Excel PDF has the charts of
+every sheet and no notice`.
     - **Paper of a sheet that names none.** A sheet whose file has no paper size, and none
       chosen on Page Layout › Size, uses the Region's paper (Letter or A4; shell.md, Region) in
       Print, Export PDF, the AI's printed render and Page Break Preview; it was always A4 until
@@ -2762,6 +2769,13 @@ deleted with their rows are whole again after Undo`; in
   Acceptance: `a picture in a cell: …` and `a picture in a cell, …: the screen and the save have
 it where the cell is` in `undo-delete-save.test.ts`.
 
+  **Drawings in cells.** A copied sheet shows the pictures in cells of its source (`cellImagesNow`).
+  What writes values into other cells cannot take a picture along, so the assistant's, the CLI's and
+  MCP's `sortRange`, `moveRange` and `removeDuplicates`, and Data › Remove Duplicates, are refused over such a cell, however few cells the
+  range has; the grid's own Sort and a cut move it. A cell with a formula, such as one that shows
+  `#SPILL!`, makes what it shows again and does not count. Acceptance: `cell-drawings.test.ts` (Sheets),
+  `xlsx-cell-pictures.test.ts` (CLI).
+
   Copies that stay, and why:
 
   | Copy                                                                                          | Why it stays                                                                                                                                                                                     |
@@ -3099,7 +3113,9 @@ saves its drawing and undoes`;
   their fonts, box sizes and which are always shown stay. A new or edited note is written as
   plain text, a new one in a default box; an edited one keeps its box, and the other notes stay
   as they were (`an edited note is saved with its new text and leaves the other one as it was`,
-  `a new note leaves the others as they were and gets a box of its own`). A note that a
+  `a new note leaves the others as they were and gets a box of its own`,
+  `a new note in a deleted one’s cell has a box of its own, an edited one keeps its box`: the grid's
+  note id tells the two apart). A note that a
   sort takes to another cell in the same save keeps its fonts and its box with the picture in it
   (`a note a sort moved keeps its fonts and its box beside an edited one, and a copy has none`,
   `a picture goes with its note when a sort moves it, and a new note in its cell has none`). The CLI
@@ -3133,7 +3149,11 @@ saves its drawing and undoes`;
   `a thread and its replies follow the cell of its note`,
   `notes that only moved keep their fonts, their box and that they are shown`,
   `a removed note goes with its box and leaves the other one as it was`.
-- **Filters.** The grid shows a filter's values and conditions. A criterion of the file it has no
+- **Filters.** Criteria that go with their columns, as beside an inserted one, hide the rows they
+  hid; the rows are not filtered anew, which hid every row not yet loaded. Acceptance
+  (`filter-loading-live.test.ts`):
+  `a column inserted in a filtered sheet that is still loading hides no other rows, nor does its Undo`.
+  The grid shows a filter's values and conditions. A criterion of the file it has no
   form for (date groups, top 10, dynamic, colour and icon ones) stays in the grid's filter as the file
   writes it, with its column. Setting or clearing that column's filter, clearing the whole filter or
   taking it off removes it, and Undo brings it back; until then every save writes it. The filter
@@ -3270,7 +3290,9 @@ saves its drawing and undoes`;
   whole rows dragged past it, in it or with it, and Undo puts it back: Univer cut one row too many
   or left it where it was, and took rows deleted on another sheet from the tables of the open one.
   Acceptance (`table-lines.test.ts`):
-  `tables stand on the screen where the file has them, and are back with Undo`.
+  `tables stand on the screen where the file has them, and are back with Undo` (columns deleted
+  while another sheet is open too), `a table made in this session goes from the screen without`
+  its header row or all its rows of data.
   A save writes `#REF!` for a reference to a deleted column of a table, or to a table of the
   session that went with its header row, in cells, calculated columns and names, as Excel does,
   which repairs a file that names what is not there. The CLI writes the same. The grid shows the

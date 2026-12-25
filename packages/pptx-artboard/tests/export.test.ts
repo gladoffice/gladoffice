@@ -309,7 +309,7 @@ describe('PPTX export', () => {
       opened.deck.slides[0]!.elements.filter((e) => e.type === 'picture').length,
     ).toBeGreaterThan(0)
     // shapes and lines export too; only the SVG picture needs the browser to rasterise it
-    expect(result.notice.map((n) => n.kind)).toEqual(['image-source'])
+    expect(result.notice.map((n) => n.kind)).toEqual(['image-source', 'left-out'])
     if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
   })
 
@@ -372,7 +372,20 @@ describe('PPTX export', () => {
       workbooks: 0,
       pictures: 0,
       scaled: false,
+      leftOut: [],
     })
+  })
+
+  it('a lock and a weight PowerPoint does not have are named, once, and not as elements left out', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Left out' })
+    doc.pages[0]!.elements.push(createShape({ locked: true }), createShape({ locked: true }))
+    const at = { width: 600, height: 90, text: 'Hello' }
+    const semi = createText({ ...at, fontWeight: 600 })
+    const mixed = createText({ ...at, fontWeight: 400 })
+    mixed.paragraphs = [{ runs: [{ text: 'Hel' }, { text: 'lo', fontWeight: 500 }] }]
+    doc.pages[0]!.elements.push(semi, mixed, createText({ ...at, fontWeight: 700 }))
+    const { notice } = await exportPptx(doc)
+    expect(exportLosses(notice)).toMatchObject({ lost: [], leftOut: ['Lock', 'Weight'] })
   })
 
   it('PowerPoint gets at steps as a chain', async () => {

@@ -266,10 +266,11 @@ interface PptxLosses {
   effects: string[]
   workbooks: number
   scaled?: boolean
+  leftOut?: string[]
 }
 
 /** The PowerPoint export's notice as warnings, each loss named (pptx-mapping.md, Lossy on export). */
-export function pptxLossWarnings({ lost, effects, workbooks, scaled }: PptxLosses) {
+export function pptxLossWarnings({ lost, effects, workbooks, scaled, leftOut }: PptxLosses) {
   const warnings = []
   if (scaled)
     warnings.push({
@@ -296,6 +297,12 @@ export function pptxLossWarnings({ lost, effects, workbooks, scaled }: PptxLosse
       code: 'chart_workbooks_replaced',
       message: `${workbooks} chart(s) that came from a PowerPoint file have a new Excel workbook with only their values, without the formulas and other sheets of the old one`,
       suggestion: 'to keep the workbooks, edit the PowerPoint file itself with slides apply',
+    })
+  if (leftOut?.length)
+    warnings.push({
+      code: 'settings_left_out',
+      message: `PowerPoint leaves out: ${leftOut.join(', ')} (it has no such lock, only regular and bold, and shows an embed as a linked box)`,
+      suggestion: 'keep the .glad file to go on editing with them',
     })
   return warnings
 }
@@ -613,6 +620,7 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'cta_no_target',
   'option_ignored',
   'pages_scaled',
+  'settings_left_out',
   'pictures_not_converted',
   'fly_through_not_in_pptx',
   'svg_pages_zip',

@@ -33,7 +33,7 @@ import { lazyWorkbookCellReader, measureImage } from '../univer-sync'
 import { csvSheetById, serializeActiveSheetCsv } from '../csv-export'
 import { mergeAttachedWorkbooks } from '../merge-workbooks'
 import { undoLastStep } from '../undo-batch'
-import type { LazyWorkbookState } from '../univer-state'
+import { aiBulkUndoGate, type LazyWorkbookState } from '../univer-state'
 import type { WorkbookFile } from '../../shared/desktop-api'
 import {
   buildWorkbookContext,
@@ -131,11 +131,15 @@ interface RunEdits {
   state: LazyWorkbookState
   sheetId: string
   items: IUndoRedoItem[]
+  /** an edit was too large for the history: the run cannot be taken back whole */
+  stays?: boolean
 }
 
 /** A step an edit of the user's joined while the plan waited is not the run's to undo. */
-const landedIn = (edits: RunEdits, run: AgentSurfaceRun<unknown>) => (step: IUndoRedoItem | null) =>
-  void (step && run.ifAlone(() => edits.items.push(step)))
+const landedIn =
+  (edits: RunEdits, run: AgentSurfaceRun<unknown>) => (step: IUndoRedoItem | null) => {
+    if (step) run.ifAlone(() => edits.items.push(step))
+  }
 
 /** Univer's undo stack of a workbook; the shared AI path read it before too. */
 function undoStack(ctx: OpExecutorContext): IUndoRedoItem[] {
@@ -322,7 +326,10 @@ export function createSheetsAgentSurface(
                   assertCurrent: () => (assertCurrent(), run.check()),
                   commit: (write) => (assertCurrent(), run.commit(write)),
                   ifAlone: run.ifAlone,
-                  landed: landedIn(edits, run),
+                  landed: (step) => {
+                    edits.stays ||= aiBulkUndoGate.dropped
+                    landedIn(edits, run)(step)
+                  },
                 },
                 verifyBeforeApply: () =>
                   planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
@@ -512,7 +519,7 @@ export function createSheetsAgentSurface(
     async undoRun(runId, commit): Promise<UndoStatus> {
       const edits = runs.get(runId)
       const ctx = options.executorContext()
-      if (!edits?.items.length || !ctx || ctx.state !== edits.state) {
+      if (!edits?.items.length || edits.stays || !ctx || ctx.state !== edits.state) {
         runs.delete(runId)
         return 'gone'
       }
