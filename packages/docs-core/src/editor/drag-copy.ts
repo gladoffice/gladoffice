@@ -23,6 +23,7 @@ export function noteDrop(_view: EditorView, event: DragEvent): boolean {
 export const placeless = ({ attrs, type }: PmNode): Attrs => ({
   ...attrs,
   ...{ docxIndex: null, rowSource: null, cellSource: null, cellBefore: false, cellSdt: null },
+  place: null,
   copyOf: attrs.docxIndex ?? attrs.copyOf,
   // a row and a cell take their raw properties along, a table does not
   prChange: type.name === 'docTable' ? null : attrs.prChange,

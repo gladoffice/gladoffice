@@ -322,6 +322,10 @@ function tableNode(
     )
     model = clampTableColWidths(model, paperTwips ?? availTwips)
   }
+  // counted with those in vertically merged cells, which no node holds
+  const nested = model.rows.flat().flatMap((cell) => cell.nestedTables ?? [])
+  const nestedPlace = (table: TableModel) =>
+    docxIndex === null ? null : `${docxIndex}.${nested.indexOf(table)}`
   const positions = model.rows.map((row) => {
     let column = 0
     return row.map((cell) => {
@@ -483,7 +487,7 @@ function tableNode(
               cellRevision: cell.cellRevision ?? null,
               prChange: trackedProps(cell.tcPrChange),
             },
-            content: cellContentNodes(cell),
+            content: cellContentNodes(cell, nestedPlace),
           },
         ]
       }),
@@ -496,7 +500,7 @@ function tableNode(
 }
 
 /** cell paragraphs with nested tables (read-only atoms) spliced in at their anchors */
-function cellContentNodes(cell: TableCell): PmNode[] {
+function cellContentNodes(cell: TableCell, place: (table: TableModel) => string | null): PmNode[] {
   const paraNodes: PmNode[] = (
     cell.richParas?.length
       ? cell.richParas
@@ -552,7 +556,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
   for (let i = 0; i < nested.length; i++) {
     inserts.push({
       at: Math.min(cell.nestedTableAnchors?.[i] ?? paraNodes.length, paraNodes.length),
-      node: { type: 'docNestedTable', attrs: { model: nested[i] } },
+      node: { type: 'docNestedTable', attrs: { model: nested[i], place: place(nested[i]) } },
     })
   }
   // anchored shapes/textboxes (display-only): a zero-width float strut before

@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
+  nestedTableXmls,
   ommlFragmentsOf,
   parseLazyMediaUrl,
+  patchTableCellTexts,
+  unwrapBlockRevision,
   type CellParaPatch,
   type CellTextsPatch,
   type ShapeStylePatch,
@@ -28,6 +31,7 @@ import { replaceEquations } from '../equation'
 import { shapeWrapOf } from '../floating-z-order'
 import type { PmNode } from '../convert'
 import { mergeRuns } from './generated-blocks'
+import { isTypedIn } from './pm-table-model'
 import { normalizedFormat, normalizedRuns } from './signatures'
 
 export function tableHasNewImages(table: TableModel): boolean {
@@ -412,6 +416,28 @@ function nestedTextsDiff(
     })
   })
   return changed ? grid : null
+}
+
+/**
+ * A table to be written again from its model: the nested tables `original` has are written as they
+ * are there, with the cells typed in (docs-source-roundtrip.md, Writer hygiene)
+ */
+export function withNestedXml(model: TableModel, original: Block | undefined): TableModel {
+  const opened = original?.table?.rows.flat().flatMap((cell) => cell.nestedTables ?? [])
+  if (!opened?.length || !original?.originalXml) return model
+  const { originalXml, blockRevision, docxIndex } = original
+  const xmls = nestedTableXmls(blockRevision ? unwrapBlockRevision(originalXml) : originalXml)
+  if (xmls.length !== opened.length) return model
+  const written = (table: TableModel): TableModel => {
+    const i = opened.findIndex((_, n) => table.place === `${docxIndex}.${n}`)
+    if (i < 0 || !isTypedIn(table, opened[i]!)) return table
+    const texts = nestedTextsDiff(table, opened[i]!)
+    return { ...table, xml: texts ? patchTableCellTexts(xmls[i]!, texts, opened[i]) : xmls[i] }
+  }
+  const rows = model.rows.map((row) =>
+    row.map((cell) => ({ ...cell, nestedTables: cell.nestedTables?.map(written) })),
+  )
+  return { ...model, rows }
 }
 
 /** rich-run signature of one textbox paragraph, for per-paragraph change detection */

@@ -24,6 +24,12 @@ export function keptRows(model: TableModel, originalTableXml?: string): (string 
   })
 }
 
+/** the bytes of the tables directly inside a table, in their order */
+export function nestedTableXmls(xml: string): string[] {
+  const inside = xml.indexOf('<w:tbl') + '<w:tbl'.length
+  return xmlSegments(xml, 'w:tbl', inside, xml.length).map((seg) => xml.slice(seg.start, seg.end))
+}
+
 /** a table whose last row went with a settled revision goes too: Word reports one without rows */
 export const withoutEmptiedTables = (xml: string): string =>
   xml.replace(/<w:tbl>(?:(?!<w:tr[\s>]|<w:tbl>)[\s\S])*?<\/w:tbl>/g, '')

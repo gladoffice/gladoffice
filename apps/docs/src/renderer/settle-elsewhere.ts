@@ -58,7 +58,7 @@ export async function settleElsewhere(
     file,
     Object.assign(captureDocsStores(file), { source }, ...next.map(([, stores]) => stores)),
   )
-  return takeSettled(file.editor!.state.tr, was, now, pmDocOptions)
+  return takeSettled(file.editor!.state.tr, was, now, mode, pmDocOptions)
 }
 
 /** For Accept All itself, which goes on from this transaction, so that one Undo takes all back. */

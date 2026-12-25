@@ -59,6 +59,7 @@ import {
   shapeWrapPatchOf,
   fieldTextPatch,
   formulaXmlPatch,
+  withNestedXml,
 } from './save-patches'
 import { applyRawPPr, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
 import { blockToPmNode } from './to-pm'
@@ -381,7 +382,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         }
         pushBlock({
           kind: 'table',
-          table: model,
+          table: withNestedXml(model, original),
           ...(original
             ? {
                 docxIndex: idx!,
@@ -429,7 +430,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         } else {
           changedCount++
           // rows the edit left keep their bytes (docs-source-roundtrip.md, Writer hygiene)
-          const xml = generateTableModelXml({ ...model, keepRows: rows }, patched ?? undefined)
+          const again = { ...withNestedXml(model, original), keepRows: rows }
+          const xml = generateTableModelXml(again, patched ?? undefined)
           // a rebuilt row has no content controls: the save refuses rather than drop one
           // silently (docs-source-roundtrip.md); a deleted row takes its controls with it
           const [had, has] = [cellControls(baseXml ?? ''), cellControls(xml)]

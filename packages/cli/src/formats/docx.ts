@@ -288,7 +288,7 @@ export async function settleElsewhere(
   const bytes = await settleOutside(parsed.internal.originalBytes, mode, kept)
   if (!bytes) return false
   doc.parsed = await parseDocx(bytes, { documentPass: refreshDataBindings })
-  editor.view.dispatch(takeSettled(editor.state.tr, parsed, doc.parsed))
+  editor.view.dispatch(takeSettled(editor.state.tr, parsed, doc.parsed, mode))
   const { hfDoc, comments, footnotes, endnotes, titlePg } = sideStateOf(doc.parsed)
   if (!hfEdited) side.hfDoc = hfDoc
   if (!side.commentsDirty) side.comments = comments

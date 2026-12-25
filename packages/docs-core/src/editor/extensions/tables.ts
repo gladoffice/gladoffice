@@ -560,7 +560,11 @@ export const DocNestedTable = Node.create({
   atom: true,
   selectable: false,
   addAttributes() {
-    return { model: { default: null as TableModel | null } }
+    return {
+      model: { default: null as TableModel | null },
+      /** where the opened file has it: settling its tracked changes finds it by this */
+      place: { default: null as string | null },
+    }
   },
   parseHTML() {
     return []
@@ -663,7 +667,7 @@ export const DocNestedTable = Node.create({
         const pos = getPos()
         if (typeof pos !== 'number') return
         editor.view.dispatch(
-          editor.view.state.tr.setNodeMarkup(pos, undefined, { model: { ...model, rows } }),
+          editor.view.state.tr.setNodeAttribute(pos, 'model', { ...model, rows }),
         )
       }
 

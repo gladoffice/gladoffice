@@ -147,7 +147,7 @@ it.each([
       // as its node view commits a cell typed in
       const model = structuredClone(node.attrs.model)
       Object.assign(model.rows[0][1], { paras: ['Text!'], richParas: undefined })
-      tr.setNodeMarkup(pos, undefined, { model }).insertText('Outer ', pos + node.nodeSize + 1)
+      tr.setNodeAttribute(pos, 'model', model).insertText('Outer ', pos + node.nodeSize + 1)
     })
     view.dispatch(tr)
     await all(action)
@@ -267,6 +267,80 @@ it.each([
     expect(pending(after)).toEqual([])
     expect(words(after)).toEqual([word])
     expect(after['word/document.xml']).toContain('Typed')
+  },
+)
+
+it.each([
+  ['accept', 'del', 'new'],
+  ['reject', 'ins', 'old'],
+] as const)(
+  '%s all settles the tracked rows of nested tables side by side, one typed into',
+  async (action, goes, word) => {
+    const by = 'w:id="7" w:author="Bob"'
+    const cell = (text: string) => `<w:tc>${PLAIN.replace('Text', text)}</w:tc>`
+    const row = (first: string, second: string, ...marks: string[]) =>
+      `<w:tr><w:trPr>${marks.map((mark) => `<w:${mark} ${by}/>`).join('')}</w:trPr>${cell(first)}${cell(second)}</w:tr>`
+    const table = (rows: string) =>
+      `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>${rows}</w:tbl>`
+    const both = /<w:ins .*<\/w:del>/.exec(PLACES['nested table']!.bodyXml)![0]
+    const changed = row('Kept', 'Second').replace('</w:p>', `${both}</w:p>`)
+    const stay = goes === 'del' ? 'ins' : 'del'
+    const nested = [
+      table(row('Gone1', 'Gone2', goes)),
+      table(changed.replace('Kept', 'Beside')),
+      table(
+        row('Gone3', 'Gone4', 'ins', 'del') +
+          row('Gone5', 'Gone6', goes) +
+          row('Stays', 'Third', stay) +
+          changed,
+      ),
+      table(row('Gone7', 'Gone8', goes)),
+    ]
+    const outer = (inner: string) =>
+      table(`<w:tr><w:tc>${inner}<w:p/></w:tc>${cell('Right')}</w:tr>`)
+    const last = `<w:p w:rsidR="00AB12CD"><w:r><w:t>Last</w:t></w:r></w:p>`
+    const { controller, parts, all, serialize } = await open('nested table', () => ({
+      bodyXml: outer(nested.join('')) + last,
+    }))
+    const { state, view } = controller.editor
+    const { tr } = state
+    const typed: [number, number, string][] = [
+      [2, 3, 'Typed'],
+      [3, 0, 'Lost'],
+    ]
+    let at = -1
+    state.doc.descendants((node, pos) => {
+      if (node.type.name !== 'docNestedTable') return
+      at++
+      const model = structuredClone(node.attrs.model)
+      // as its node view commits a cell typed in
+      for (const [table, row, paras] of typed)
+        if (table === at)
+          Object.assign(model.rows[row][1], { paras: [paras], richParas: undefined })
+      tr.setNodeAttribute(pos, 'model', model)
+    })
+    view.dispatch(tr)
+    const edited = await parts()
+    await all(action)
+    const after = await parts()
+    expect(pending(after)).toEqual([])
+    expect(words(after)).toEqual([word])
+    const xml = after['word/document.xml']!
+    expect(xml.match(/(?<=<w:t[^>]*>)[^<]+/g)!.join(' ')).toBe(
+      `Beside ${word} Second Stays Third Kept ${word} Typed Right Last`,
+    )
+    expect(xml.replace(/ w14:paraId="\w+"/g, '')).toContain(last)
+    expect(Object.keys(after).filter((name) => after[name] !== edited[name])).toEqual([
+      'word/document.xml',
+    ])
+    const again = await fixture(new Uint8Array((await serialize()).bytes))
+    expect(again.controller.revisionsElsewhere).toEqual([])
+    controller.editor.commands.undo()
+    flushSync()
+    expect(await parts()).toEqual(edited)
+    controller.editor.commands.redo()
+    flushSync()
+    expect(await parts()).toEqual(after)
   },
 )
 

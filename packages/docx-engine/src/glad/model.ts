@@ -189,6 +189,10 @@ declare module '../types' {
      * generating it, aligned with rows (docs-source-roundtrip.md, Writer hygiene)
      */
     keepRows?: Array<number | null>
+    /** a nested table: its block in the opened file, and which of the tables in that one it is */
+    place?: string | null
+    /** a nested table: what it is written as; without it it is generated */
+    xml?: string
   }
 
   interface Block {

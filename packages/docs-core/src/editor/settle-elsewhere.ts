@@ -7,10 +7,13 @@ import {
   readSections,
   settleInBody,
   type ParsedDocFull,
+  type TableCell,
+  type TableModel,
 } from '@gladoffice/docx-engine'
 import type { Node } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { blocksToPmDoc, type pmDocOptions } from './convert'
+import { isTypedIn } from './convert/pm-table-model'
 import { TRACK_IGNORE } from './revision-fields'
 
 /** how many changes the source holds that the editor does not list, by place */
@@ -38,10 +41,42 @@ function merged(live: unknown, old: unknown, next: unknown): unknown {
   return Array.isArray(live) ? entries.map(([, value]) => value) : Object.fromEntries(entries)
 }
 
+type Mode = 'accept' | 'reject'
+
+const isNested = (node: Node) => node.type.name === 'docNestedTable'
+
+/** the nodes of a block, without the nested tables, which are known by their `place` */
 const nodesOf = (block: Node) => {
   const nodes = [{ node: block, at: 0 }]
-  block.descendants((node, pos) => void nodes.push({ node, at: pos + 1 }))
+  block.descendants((node, pos) => void (isNested(node) || nodes.push({ node, at: pos + 1 })))
   return nodes
+}
+
+/** which cells of a nested table settling leaves, counted through its rows */
+function cellsLeft({ rows, rowRevisions }: TableModel, mode: Mode): number[] {
+  const goes = (change?: { kind: string; over?: unknown } | null) =>
+    mode === 'accept' ? change?.kind === 'del' : change?.kind === 'ins' || !!change?.over
+  const stays = rows.flatMap((row, r) =>
+    row.map((cell) => !cell.gridGap && !goes(rowRevisions?.[r]) && !goes(cell.cellRevision)),
+  )
+  return [...stays.keys()].filter((i) => stays[i])
+}
+
+/**
+ * What a nested table becomes: what its own in the file did, with the cells typed in put back.
+ * As it is when its cells cannot be told: Reject after Shift cells down.
+ */
+function settledTable(live: TableModel, opened: TableModel, next: TableModel, mode: Mode) {
+  const left = cellsLeft(opened, mode)
+  const [now, was] = [live, opened].map(({ rows }) => rows.flat())
+  if (same(live, opened)) return next
+  if (next.rows.flat().filter((cell) => !cell.gridGap).length !== left.length) return live
+  const settled = (cell: TableCell): TableCell => {
+    const at = cell.gridGap ? undefined : left.shift()
+    if (at === undefined || same(now![at]!.paras, was![at]!.paras)) return cell
+    return { ...cell, paras: now![at]!.paras, richParas: undefined }
+  }
+  return { ...next, rows: next.rows.map((row) => row.map(settled)) }
 }
 
 interface Pair {
@@ -49,24 +84,24 @@ interface Pair {
   /** undefined: a nested table whose rows all went */
   next?: Node
 }
-/** the nodes of a block of the file, each beside its own once settled */
-function pairsOf(old: Node, next?: Node): Pair[] {
+/** the nodes of a block of the file, each beside its own once settled; nested tables go to `nested` */
+function pairsOf(pair: Pair, mode: Mode, nested: Map<string, Pair>): Pair[] {
   let i = 0
-  return [
-    { old, next },
-    ...old.children.flatMap((child) => {
-      const own = next?.maybeChild(i)?.type === child.type ? next.child(i++) : undefined
-      return pairsOf(child, own)
-    }),
-  ]
+  const inside = pair.old.children.flatMap((old) => {
+    const { model } = old.attrs
+    const goes = isNested(old) && !cellsLeft(model, mode).length
+    const next =
+      !goes && pair.next?.maybeChild(i)?.type === old.type ? pair.next.child(i++) : undefined
+    if (!isNested(old)) return pairsOf({ old, next }, mode, nested)
+    if (goes || next) nested.set(old.attrs.place, { old, next })
+    return []
+  })
+  return [pair, ...inside]
 }
-
-const cellsOf = (table: Node): string[] =>
-  table.attrs.model?.rows.flat().map((cell: unknown) => JSON.stringify(cell)) ?? []
 
 /**
  * The pair of each node the session holds: at its place and as opened, as opened, the next of its
- * type; for a nested table the one it shares most cells with, as one with changes takes no typing.
+ * type.
  */
 function pairsFor(nodes: Node[], pairs: Pair[]): (Pair | undefined)[] {
   const key = (node: Node) => node.type.name + JSON.stringify(node.attrs)
@@ -82,12 +117,7 @@ function pairsFor(nodes: Node[], pairs: Pair[]): (Pair | undefined)[] {
     if (found[i]) free.delete(found[i])
   }
   live.forEach((is, i) => take(i, (_, opened) => opened === is))
-  nodes.forEach((node, i) => {
-    const cells = found[i] ? [] : cellsOf(node)
-    const shares = ({ old }: Pair) => cellsOf(old).filter((cell) => cells.includes(cell)).length
-    const most = cells.length && Math.max(...[...free.keys()].map(shares))
-    take(i, (pair) => pair.old.type === node.type && shares(pair) === most)
-  })
+  nodes.forEach(({ type }, i) => take(i, ({ old }) => old.type === type))
   return found
 }
 
@@ -99,6 +129,7 @@ export function takeSettled(
   tr: Transaction,
   was: ParsedDocFull,
   now: ParsedDocFull,
+  mode: Mode,
   options?: (parsed: ParsedDocFull) => ReturnType<typeof pmDocOptions>,
 ): Transaction {
   tr.setMeta(TRACK_IGNORE, true)
@@ -108,7 +139,7 @@ export function takeSettled(
     const { children } = tr.doc.type.schema.nodeFromJSON(json) as Node
     return new Map(children.map((block) => [block.attrs.docxIndex as number, block]))
   })
-  const gone: number[] = []
+  const nested = new Map<string, Pair>()
   tr.doc.forEach((block, offset) => {
     const old = before!.get(block.attrs.docxIndex)
     const next = after!.get(block.attrs.docxIndex)
@@ -116,21 +147,26 @@ export function takeSettled(
     const nodes = nodesOf(block)
     const pairs = pairsFor(
       nodes.map(({ node }) => node),
-      pairsOf(old, next),
+      pairsOf({ old, next }, mode, nested),
     )
     nodes.forEach(({ node, at }, i) => {
       const pair = pairs[i]
-      if (!pair?.next) {
-        // one that was edited since stays: it may be another's
-        if (pair && node.type.name === 'docNestedTable' && same(node.attrs, pair.old.attrs))
-          gone.push(offset + at)
-        return
-      }
+      if (!pair?.next) return
       for (const [name, value] of Object.entries(node.attrs)) {
         const settled = merged(value, pair.old.attrs[name], pair.next.attrs[name])
         if (!same(settled, value)) tr.setNodeAttribute(offset + at, name, settled)
       }
     })
+  })
+  const gone: number[] = []
+  tr.doc.descendants((node, pos) => {
+    const pair = isNested(node) && nested.get(node.attrs.place)
+    const { model } = node.attrs
+    if (!pair || !isTypedIn(model, pair.old.attrs.model)) return
+    if (!pair.next) return void gone.push(pos)
+    const { model: next, place } = pair.next.attrs
+    tr.setNodeAttribute(pos, 'model', settledTable(model, pair.old.attrs.model, next, mode))
+    tr.setNodeAttribute(pos, 'place', place)
   })
   // last first: until here attributes alone, which move nothing
   for (const at of gone.reverse()) tr.delete(at, at + 1)

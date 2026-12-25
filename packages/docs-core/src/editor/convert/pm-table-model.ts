@@ -212,6 +212,17 @@ function paragraphText(node: PmNode): string {
     .join('')
 }
 
+/** a nested table is the one opened as `opened`, of which only cells were typed in since: plain text */
+export function isTypedIn(table: TableModel, opened: TableModel): boolean {
+  const [now, was] = [table, opened].map(({ rows }) => rows.flat())
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+  return (
+    now!.length === was!.length &&
+    same(table.rowRevisions, opened.rowRevisions) &&
+    now!.every((cell, i) => !cell.richParas || same(cell.richParas, was![i]!.richParas))
+  )
+}
+
 /** Convert native table cells back to the physical OOXML-style TableModel grid. */
 export function pmTableToModel(table: PmNode): TableModel {
   type ActiveSpan = {
@@ -311,7 +322,7 @@ export function pmTableToModel(table: PmNode): TableModel {
       for (const n of cellNode.content ?? []) {
         if (n.type === 'docParagraph' || n.type === 'docListItem') paraCount++
         else if (n.type === 'docNestedTable' && n.attrs?.model) {
-          nestedModels.push(n.attrs.model as TableModel)
+          nestedModels.push({ ...(n.attrs.model as TableModel), place: n.attrs.place as string })
           nestedAnchors.push(paraCount)
         } else if (n.type === 'docCellBoxes' && Array.isArray(n.attrs?.boxes)) {
           for (const box of n.attrs.boxes as TextboxDisplay[]) {
