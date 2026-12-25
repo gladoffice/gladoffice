@@ -91,11 +91,12 @@ test('SVG Vector’s Edit › Paste places the picture another program copied', 
         ]),
       PNG,
     )
-    const layers = svg.locator('.layer-row')
-    const before = await layers.count()
+    // on the drawing itself: the Layers tab is closed in a new one
+    const pictures = svg.locator('image[href^="data:image/png"]')
+    await expect(pictures).toHaveCount(0)
     await svg.getByRole('button', { name: 'Edit', exact: true }).click()
     await svg.locator('[data-command="svg.edit.paste"]').click()
-    await expect(layers).toHaveCount(before + 1)
+    await expect(pictures).toHaveCount(1)
   } finally {
     await launched.close()
   }
