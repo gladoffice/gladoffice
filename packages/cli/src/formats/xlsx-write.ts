@@ -25,6 +25,7 @@ import {
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { CELL_LIMIT_ERROR, fitsCell } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { returnsCells } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import { batchCells, batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/glad/chart-patch'
@@ -270,12 +271,13 @@ function cellEdit(
   style?: WorkbookStyleEdit,
 ): CellEdit {
   const formula = typeof raw === 'string' && raw.startsWith('=') ? raw : undefined
+  const spills = formula !== undefined && returnsCells(formula)
   return {
     sheetName: sheet,
     row,
     column,
     writeValue: true,
-    cell: formula ? { value: null, formula } : { value: raw },
+    cell: formula ? { value: null, formula, ...(spills ? { spills } : {}) } : { value: raw },
     ...(style ? { style } : {}),
   }
 }

@@ -7,6 +7,7 @@ import {
   rangeAddresses,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { regionLocale } from '@gladoffice/platform/region'
+import { returnsCells } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { SheetVisual } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
@@ -660,7 +661,14 @@ export async function runWorkbookDsl(
   const base = ops.some((op) => REPLAYED_OPS.has(op.op) || op.op === 'renameSheet')
     ? replayStructure(before, ops)
     : before
-  for (const e of diffCells(base, after, namesById)) edits.set(key(e), e)
+  // of a formula an op moved or copied the file knows whether it is an array
+  const written = new Set<unknown>()
+  JSON.stringify(ops, (_field, value: unknown) => (written.add(value), value))
+  for (const e of diffCells(base, after, namesById)) {
+    const { formula } = e.cell
+    const spills = formula !== undefined && written.has(formula) && returnsCells(formula)
+    edits.set(key(e), spills ? { ...e, cell: { ...e.cell, spills } } : e)
+  }
   for (const { position, change } of formatChanges) {
     if (!namesById.has(change.sheetId)) continue
     const sheetName = namesById.get(change.sheetId) ?? change.sheetId

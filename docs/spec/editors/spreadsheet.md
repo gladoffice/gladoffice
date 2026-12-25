@@ -1920,7 +1920,13 @@ user's reach the print, but not with fit to pages`.
   by a function, as in `ROWS(F2#)`, stays an ordinary formula. The text does not always tell
   (`=B2:B5*2`, `=Price*2`, `=Items[Cost]`), so the editor also says which written formulas fill
   more cells than their own, or would if nothing stood in the way (`spills` of a cell edit,
-  `spillFinder` in `save-actions.ts`); the CLI has only the text. Acceptance
+  `spillFinder` in `save-actions.ts`); the CLI and MCP mark the
+  formulas they write whose text shows it: a range of cells, a table's column or an array constant
+  outside every call, or in a function that answers element by element (`returnsCells`,
+  `spill-rule.ts`). A defined name, a whole column (`=B:B*2`) and a formula that an op copied or
+  moved do not show it and stay ordinary. Acceptance
+  (`packages/cli/tests/xlsx-spills.test.ts`):
+  `a written formula that certainly fills more cells does so in the file, and no other`;
   (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`;
