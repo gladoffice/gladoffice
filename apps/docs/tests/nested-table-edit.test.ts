@@ -9,7 +9,11 @@ import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-co
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { contextMenuItems } from '../src/renderer/context-menu-model'
 import { setToastEmitter } from '@gladoffice/ui/toast-bus'
-import { buildDocx, NESTED_TABLE_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import {
+  buildDocx,
+  NESTED_TABLE_XML,
+  TINY_PNG_BASE64,
+} from '../../../packages/docx-engine/tests/helpers/build-docx'
 
 async function openNestedDoc() {
   const bytes = await buildDocx({ bodyXml: NESTED_TABLE_XML })
@@ -111,20 +115,34 @@ it('the comment of a paragraph taken out of a nested cell goes, one joined to an
 })
 
 describe('a picture in a cell of a nested table', () => {
-  const picture = (id: number) =>
-    `<w:r><w:drawing><wp:inline><wp:extent cx="300000" cy="300000"/><wp:docPr id="${id}" name="P" descr="Alt${id}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="P"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId10"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="300000" cy="300000"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
+  const picture = (id: number, file = id) =>
+    `<w:r><w:drawing><wp:inline><wp:extent cx="300000" cy="300000"/><wp:docPr id="${id}" name="P" descr="Alt${id}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="P"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId5${file}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="300000" cy="300000"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
   const table = (...cells: string[]) =>
     `<w:tbl><w:tblPr/><w:tblGrid>${cells.map(() => '<w:gridCol w:w="900"/>').join('')}</w:tblGrid><w:tr>${cells.map((cell) => `<w:tc>${cell}</w:tc>`).join('')}</w:tr></w:tbl>`
-  async function open(...cells: string[]) {
-    const bodyXml = table(table(...cells) + p('')) + p('')
-    const parsed = await parseDocx(await buildDocx({ bodyXml, withImage: true }))
+  const files = [1, 2, 3, 4, 5, 6]
+  const extraRels = files
+    .map(
+      (i) =>
+        `<Relationship Id="rId5${i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/p${i}.png"/>`,
+    )
+    .join('')
+  const binaryParts = files.map((i) => ({
+    path: `word/media/p${i}.png`,
+    base64: btoa(atob(TINY_PNG_BASE64) + i),
+    extension: 'png',
+    contentType: 'image/png',
+  }))
+  const open = (...cells: string[]) => openTables(cells)
+  async function openTables(...tables: string[][]) {
+    const bodyXml = table(tables.map((cells) => table(...cells) + p('')).join('')) + p('')
+    const parsed = await parseDocx(await buildDocx({ bodyXml, extraRels, binaryParts }))
     const element = document.body.appendChild(document.createElement('div'))
     const content = blocksToPmDoc(parsed.blocks) as never
     const editor = new Editor({ element, extensions: editorExtensions, content })
     const tds = () => [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-nested-table td')]
     const pictures = () => editor.view.dom.querySelectorAll('.doc-nested-table .doc-inline-img')
-    const commit = (td: HTMLElement) => {
-      td.dispatchEvent(new Event('input', { bubbles: true }))
+    const commit = (...changed: HTMLElement[]) => {
+      for (const td of changed) td.dispatchEvent(new Event('input', { bubbles: true }))
       window.dispatchEvent(new Event('ai-docs-commit-tables'))
     }
     const save = async () => {
@@ -171,33 +189,102 @@ describe('a picture in a cell of a nested table', () => {
     editor.commands.undo()
     pictures()[0]!.remove()
     commit(tds()[0]!)
-    expect(await save()).toMatchObject({ alts: [], media: [] })
+    const { alts, media } = await save()
+    expect(alts).toEqual([])
+    expect(media).not.toContain('word/media/p1.png')
     editor.destroy()
   })
 
-  it('of one picture used twice in a cell, the deleted one goes and the other keeps its place and file', async () => {
-    const cell = (first: string, second: string) =>
-      p(run('One') + first + run('Two') + second + run('Three'))
-    for (const place of [0, 1]) {
-      const { editor, tds, pictures, commit, save } = await open(cell(picture(1), picture(1)))
-      pictures()[place]!.remove()
-      commit(tds()[0]!)
-      const { xml, media } = await save()
-      expect(xml).toContain(place ? cell(picture(1), '') : cell('', picture(1)))
-      expect(media).toHaveLength(1)
-      editor.commands.undo()
-      expect((await save()).xml).toContain(cell(picture(1), picture(1)))
+  it('a picture deleted from a cell stays in the file while the page shows the same one elsewhere', async () => {
+    const cell = p(run('One') + picture(1) + run('Two') + picture(2, 1))
+    const { editor, tds, pictures, commit, save } = await open(cell)
+    pictures()[0]!.remove()
+    commit(tds()[0]!)
+    expect((await save()).alts).toEqual(['Alt1', 'Alt2'])
+    // once neither is shown, both are gone
+    for (const img of [...pictures()]) img.remove()
+    commit(tds()[0]!)
+    expect(await save()).toMatchObject({ alts: [] })
+    editor.commands.undo()
+    expect((await save()).xml).toContain(cell)
+    editor.destroy()
+  })
+
+  it('a picture dragged to a cell of this or another nested table stays in the file', async () => {
+    for (const cells of [
+      [[p(picture(1)), p(run('Beside'))]],
+      [[p(picture(1))], [p(run('Beside'))]],
+    ])
+      for (const isLate of [false, true]) {
+        const { editor, tds, pictures, commit, save } = await openTables(...cells)
+        const [from, to] = tds()
+        const img = pictures()[0]!
+        img.dispatchEvent(new Event('dragstart', { bubbles: true }))
+        img.remove()
+        // the focus may leave the cell before the picture is in the other one
+        if (isLate) commit(from!)
+        to!.firstElementChild!.append(img.cloneNode())
+        commit(from!, to!)
+        expect(pictures()).toHaveLength(1)
+        expect(await save()).toMatchObject({ alts: ['Alt1'] })
+        editor.destroy()
+      }
+  })
+
+  it('whatever is deleted, moved and undone in nested cells, what the page shows is saved', async () => {
+    for (let seed = 1; seed <= 150; seed++) {
+      let state = seed * 2654435761
+      const pick = (n: number) => ((state = (Math.imul(state, 1103515245) + 12345) >>> 0) >>> 8) % n
+      const line = (i: number) =>
+        p(
+          (i % 2
+            ? COMMENT(run(`Word${i}`)).replaceAll('w:id="1"', `w:id="${i}"`)
+            : run(`Word${i}`)) + (i % 3 ? picture(1 + (i % 6)) : ''),
+        )
+      const { editor, tds, pictures, commit, save } = await openTables(
+        [line(1) + line(2) + line(3), line(4) + line(5)],
+        [line(6) + line(7) + line(8)],
+      )
+      const home = (i: number) => tds()[i < 4 ? 0 : i < 6 ? 1 : 2]!
+      for (let step = 0; step < 6; step++) {
+        const cells = tds()
+        const [from, to] = [cells[pick(3)]!, cells[pick(3)]!]
+        const lines = [...from.children]
+        const imgs = [...from.querySelectorAll('.doc-inline-img')]
+        const act = pick(5)
+        if (act === 4) editor.commands.undo()
+        else if (act < 2 && lines.length > 1) {
+          const moved = lines[pick(lines.length)]!
+          if (act) moved.dispatchEvent(new Event('dragstart', { bubbles: true }))
+          if (act) to.insertBefore(moved, to.children[pick(to.children.length + 1)] ?? null)
+          else moved.remove()
+        } else if (imgs.length) {
+          const img = imgs[pick(imgs.length)]!
+          if (act === 3) {
+            img.dispatchEvent(new Event('dragstart', { bubbles: true }))
+            to.lastElementChild!.append(img)
+          } else img.remove()
+        }
+        if (act !== 4) commit(...(pick(2) ? [from, to] : [to, from]))
+        const { xml, media } = await save()
+        const name = `seed ${seed}, step ${step}`
+        for (const td of tds())
+          for (const word of td.textContent!.match(/Word\d/g) ?? []) {
+            expect(xml.replace(/<[^>]+>/g, ''), name).toContain(word)
+            const i = Number(word.at(-1))
+            if (i % 2 && td === home(i))
+              expect(xml, name).toContain(`<w:commentReference w:id="${i}"/>`)
+          }
+        const shown = new Set([...pictures()].map((img) => img.getAttribute('src')))
+        expect(media.length, name).toBeGreaterThanOrEqual(shown.size)
+        for (const src of shown) {
+          const file = files.find((i) => src!.endsWith(btoa(atob(TINY_PNG_BASE64) + i)))
+          expect(xml, name).toContain(`r:embed="rId5${file}"`)
+        }
+      }
       editor.destroy()
     }
-  })
-
-  it('a picture dragged to another cell of a nested table stays in the file', async () => {
-    const { editor, tds, pictures, commit, save } = await open(p(picture(1)), p(run('Beside')))
-    tds()[1]!.firstElementChild!.append(pictures()[0]!)
-    commit(tds()[0]!)
-    expect((await save()).alts).toEqual(['Alt1'])
-    editor.destroy()
-  })
+  }, 120_000)
 })
 
 it('Delete Table of the menu of a nested table deletes that table, never the one round it', async () => {

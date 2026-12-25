@@ -176,6 +176,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Docs: the notice "Some fonts in this document aren't available" pushes the page and the ribbon down just after opening, so a click on File at that moment misses (cause of late-fonts:222 on GitHub, 25 December). Reserve its place, or show it over the page.
     - [ ] Docs save: a text box deleted from a table cell stays in the file where it cannot be cut out alone: beside a nested table that stays, and a shape of a group or of VML (docs-source-roundtrip.md, Writer hygiene; review 20261225-docs-cell-delete-1, P2-2).
     - [ ] Docs save: a nested table deleted from a cell that also holds a table without rows (not shown) stays in the file (same review, P3-2).
+    - [ ] Docs: Delete Row and Delete Column in the context menu of a nested table act on the outer table (older; review 20261225-dev5-cell-leaks-1, P3).
     - [ ] Docs save: a bookmark that starts before a deleted nested table and ends in it keeps its start without an end, and the reverse (same review, P3-3).
     - [ ] Docs save: a table row that is itself changed so that it must be rebuilt (a cell cleared, a paragraph's format changed) still loses the text boxes and charts of its other cells, without a notice; dev.4 too (same review).
     - [ ] Docs: note numbers stay old after deleting only a section break that holds no mark, and a mark put in while a long file loads can give two notes one number (review 20261225-docs-notes-1, P3-1, P3-2; same on the base).

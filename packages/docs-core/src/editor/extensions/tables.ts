@@ -631,15 +631,18 @@ export const DocNestedTable = Node.create({
         )
       /** the pictures of each cell as drawn */
       const drawn = new Map<HTMLElement, Element[]>()
-      /** the cell without the pictures deleted from its `td`; none is where one was dragged */
+      // a picture dragged out is moved, not deleted: until drawn again the file keeps them all
+      dom.addEventListener('dragstart', () => drawn.clear())
+      /** the cell without the pictures deleted from its `td`: those the page shows nowhere */
       const withoutDeleted = (cell: TableCell, td: HTMLElement): TableCell => {
         const own = drawn.get(td) ?? []
         const places = (cell.richParas ?? [])
           .flatMap(({ runs }) => runs)
           .flatMap(({ image }, i) => (image?.dataUrl && !image.rule ? [i] : []))
-        const gone = places.filter((_, i) => !td.contains(own[i]!))
-        const isMoved = [...drawn].some(([el, was]) => picturesOf(el).some((i) => !was.includes(i)))
-        if (!gone.length || isMoved || places.length !== own.length) return cell
+        if (!dom.isConnected || places.length !== own.length) return cell
+        const shown = new Set(Array.from(document.images, (img) => img.getAttribute('src')))
+        const gone = places.filter((_, i) => !shown.has(own[i]!.getAttribute('src')))
+        if (!gone.length) return cell
         return {
           ...cell,
           richParas: withoutPictures(cell.richParas, gone),
