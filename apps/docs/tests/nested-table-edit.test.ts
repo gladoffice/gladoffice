@@ -36,6 +36,65 @@ function editNestedCell(editor: Editor, newText: string) {
   expect(done).toBe(true)
 }
 
+/** the cell of a nested table as saved after `edit` of its paragraphs' texts */
+async function savedNestedCell(cell: string, edit: (paras: string[]) => string[]) {
+  const table = (content: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc>${content}</w:tc></w:tr></w:tbl>`
+  const bytes = await buildDocx({ bodyXml: table(table(cell) + '<w:p/>') + '<w:p/>' })
+  const parsed = await parseDocx(bytes)
+  const doc = blocksToPmDoc(parsed.blocks)
+  const nested = doc.content![0]!.content![0]!.content![0]!.content![0]!
+  const model = nested.attrs!.model as TableModel
+  const { richParas: _, ...read } = model.rows[0]![0]!
+  nested.attrs!.model = { ...model, rows: [[{ ...read, paras: edit(read.paras) }]] }
+  const zip = await JSZip.loadAsync(
+    await saveDocx(parsed, pmDocToSavePlan(doc, parsed.blocks).saveBlocks),
+  )
+  const xml = await zip.file('word/document.xml')!.async('string')
+  return xml
+    .slice(xml.lastIndexOf('<w:tc>') + 6, xml.indexOf('</w:tc>'))
+    .replace(/ w14:paraId="\w+"/g, '')
+}
+const p = (content: string) => `<w:p>${content}</w:p>`
+const run = (text: string, rPr = '') => `<w:r>${rPr}<w:t xml:space="preserve">${text}</w:t></w:r>`
+const BOLD = '<w:rPr><w:b/></w:rPr>'
+const [START, END] = ['<w:bookmarkStart w:id="3" w:name="bm"/>', '<w:bookmarkEnd w:id="3"/>']
+const COMMENT = (content: string) =>
+  `<w:commentRangeStart w:id="1"/>${content}<w:commentRangeEnd w:id="1"/><w:r><w:commentReference w:id="1"/></w:r>`
+const CONTROL = (content: string) =>
+  `<w:sdt><w:sdtPr><w:id w:val="5"/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+const LINK = (content: string) => `<w:hyperlink w:anchor="bm">${content}</w:hyperlink>`
+const PAGE = (content: string) => `<w:fldSimple w:instr=" PAGE ">${content}</w:fldSimple>`
+const typed = ([first, ...rest]: string[]) => [`${first}X`, ...rest]
+
+describe('typing in a cell of a nested table keeps what stands beside the text', () => {
+  it.each([
+    ['a bookmark', p(START + run('Inner') + END)],
+    ['a bookmark over two paragraphs', p(START + run('Inner')) + p(run('Second') + END)],
+    ['a bookmark round the paragraph', START + p(run('Inner')) + END],
+    ['a comment', p(COMMENT(run('Inner')))],
+    ['a control round the paragraph', CONTROL(p(run('Inner'))) + p('')],
+    ['the look of the other words', p(run('One ', BOLD) + run('Inner'))],
+    ['a link', p(run('See ') + LINK(run('Inner')))],
+  ])('%s', async (_name, cell) => {
+    expect(await savedNestedCell(cell, typed)).toBe(cell.replace('Inner', 'InnerX'))
+  })
+
+  it('a line added or taken out leaves the marks of the others at their text', async () => {
+    const cell = CONTROL(p(run('Inner'))) + p(START + run('Second') + END)
+    const added = await savedNestedCell(cell, ([a, b]) => [a!, 'New', b!])
+    expect(added).toMatch(/^<w:sdt>.*Inner.*<\/w:sdt><w:p>.*New.*<\/w:p><w:p>/)
+    expect(added.endsWith(p(START + run('Second') + END))).toBe(true)
+    expect(await savedNestedCell(cell, ([, b]) => [b!])).toBe(p(START + run('Second') + END))
+  })
+})
+
+it('text deleted in a cell of a nested table is gone, with its link and field', async () => {
+  const cell = p(run('Keep') + LINK(run('Link')) + PAGE(run('7')) + CONTROL(run('Held')))
+  expect(await savedNestedCell(cell, () => ['Keep'])).toBe(p(run('Keep')))
+  expect(await savedNestedCell(cell, () => [''])).toBe(p(''))
+})
+
 describe('nested table editing end to end', () => {
   it('untouched round-trip is byte-identical', async () => {
     const { editor, parsed, bytes } = await openNestedDoc()

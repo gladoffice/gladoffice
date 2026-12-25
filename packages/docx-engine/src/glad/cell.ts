@@ -3,7 +3,7 @@
 // paragraph in the place of the original it came from, inside the content control that held it.
 import { xmlSegments, type CellParaPatch } from '../generate'
 import type { TableParagraph } from '../types'
-import { editedParagraph, joinedParagraph } from './paragraph-merge'
+import { editedParagraph, joinedParagraph, textOf, typedParagraph } from './paragraph-merge'
 import { EMPTY_SDT } from './values'
 
 type Seg = { start: number; end: number }
@@ -75,26 +75,32 @@ export function withoutDrawings(tcXml: string, gone: readonly CellDrawing[]): st
 /**
  * The cell with its paragraphs `paras`; `write` makes one with the properties of `template`.
  * What a removed or joined original holds beside its text goes with the paragraph before it, and
- * what stands between the paragraphs stays. Null without the paragraphs as `opened`, or for a
- * patch that has only text.
+ * what stands between the paragraphs stays. A patch that has only text, as of a nested table, is
+ * typed in its original. Null for another one without the paragraphs as `opened`.
  */
 export function editedCell(
   tcXml: string,
   segs: readonly Seg[],
   paras: readonly CellParaPatch[],
   opened: readonly TableParagraph[] | undefined,
-  write: (patch: RichPatch, template: string) => string,
+  write: (patch: RichPatch | string, template: string) => string,
 ): string | null {
   const aligned = paras.length === segs.length
-  if (!paras.length || !segs.length || opened?.length !== segs.length) return null
-  if (paras.some((entry) => typeof entry === 'string' || (entry === null && !aligned))) return null
-  const patches = paras as readonly (RichPatch | null)[]
+  if (!paras.length || !segs.length || (!aligned && paras.includes(null))) return null
+  const patches = paras.map((entry) => (typeof entry === 'string' ? null : entry))
+  if (opened?.length !== segs.length && patches.some(Boolean)) return null
   const originals = segs.map((seg) => tcXml.slice(seg.start, seg.end))
+  // of plain texts those at the end that stayed are told by their text, the others by their place
+  let tail = 0
+  if (!aligned)
+    while (tail < segs.length && paras.at(-1 - tail) === textOf(originals.at(-1 - tail)!)) tail++
+  const placeOf = (i: number) =>
+    i >= paras.length - tail ? i - paras.length + segs.length : i < segs.length - tail ? i : -1
 
   // the original each was opened as; a new one, or one moved before an earlier one, has none
   let last = 0
   const sources = patches.map((entry, i) => {
-    const source = entry?.source ?? (aligned ? i : -1)
+    const source = entry ? (entry.source ?? (aligned ? i : -1)) : placeOf(i)
     return source >= last && source < segs.length ? (last = source) : undefined
   })
   let place = sources.find((source) => source !== undefined) ?? 0
@@ -105,13 +111,14 @@ export function editedCell(
 
   /** patch `w` as the original `i`, with those the edit removed after it (or before the first) */
   const kept = (w: number, i: number) => {
-    const entry = patches[w]
-    if (!entry) return originals[i]!
+    const [entry, text] = [patches[w], paras[w]]
+    if (text === null) return originals[i]!
     const from = i === places[0] ? 0 : i
     const to = places.find((at) => at > i) ?? segs.length
     const original = joinedParagraph(originals.slice(from, to), i - from)
+    if (!entry) return typedParagraph(original, text as string, (typed) => write(typed, original))
     const now = write(entry, originals[i]!)
-    const runs = opened.slice(from, to).flatMap((paragraph) => paragraph.runs)
+    const runs = opened!.slice(from, to).flatMap((paragraph) => paragraph.runs)
     return editedParagraph(original, write({ runs }, originals[i]!), now, carried)
   }
 
@@ -128,7 +135,7 @@ export function editedCell(
     const own = group.findIndex((w) => sources[w] !== undefined && !patches[w]?.before)
     const lead = own < 0 ? group.length - 1 : own
     const fresh = (ws: number[]) =>
-      ws.map((w) => (patches[w] ? write(patches[w], originals[i]!) : '')).join('')
+      ws.map((w) => (paras[w] === null ? '' : write(paras[w]!, originals[i]!))).join('')
     const before = lead ? startAt(tcXml, seg, cursor) : seg.start
     const at = group.length > lead + 1 ? splitAt(tcXml, seg) : seg.end
     out +=
