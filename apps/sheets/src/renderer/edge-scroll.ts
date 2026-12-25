@@ -6,7 +6,7 @@ import { ScrollTimer } from '@univerjs/engine-render'
  * last column in view, where a range could not be drawn without selecting columns beyond it, on
  * a phone a sixth of the grid. 15 px, as Univer has it at the bottom.
  */
-export const EDGE = { t: 0, r: 15, b: 15, l: 0 }
+const EDGE = { t: 0, r: 15, b: 15, l: 0 }
 
 export function installEdgeScroll(): void {
   ScrollTimer.create = (scene, type, padding = EDGE) => new ScrollTimer(scene, type, padding)
