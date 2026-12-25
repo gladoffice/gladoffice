@@ -11,7 +11,7 @@ import { bounds } from '../selection'
 import { handleReach } from '../frame-reach'
 import type { ToolContext, ToolFactory, ToolHandler, ToolPointer } from './context'
 import CropOptions from './select/CropOptions.svelte'
-import { cropPixels, fitInside, reach, withRatio, type Frame } from './select/crop-frame'
+import { cropDoc, fitInside, reach, withRatio, type Frame } from './select/crop-frame'
 
 export const ASPECTS = ['free', 'original', '1:1', '4:3', '3:2', '16:9', '5:4', 'custom'] as const
 export type Aspect = (typeof ASPECTS)[number]
@@ -333,7 +333,7 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
       // no longer pending before the step: the document applies what is pending before a step
       reset()
       // every layer and every mask
-      doc.resize(w, h, (p) => cropPixels(p, x0, y0, w, h, angle), 'crop')
+      cropDoc(doc, x0, y0, w, h, angle)
       reset()
       ctx.draw()
       return true

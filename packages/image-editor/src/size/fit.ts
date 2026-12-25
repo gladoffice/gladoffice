@@ -3,7 +3,9 @@
 // to the smallest box holding every pixel layer's content (alpha above 0), as one undo step.
 // Layers keep no pixels beyond the canvas, so the box only ever shrinks it.
 import type { PictureDoc } from '../doc'
+import { translate } from '../text/affine'
 import { cropPixels } from '../tools/select/crop-frame'
+import { resizeMapped } from './map-texts'
 
 /** trims the fully transparent edges of the picture; nothing when it is empty or already fits */
 export function fitCanvas(doc: PictureDoc): void {
@@ -27,8 +29,17 @@ export function fitCanvas(doc: PictureDoc): void {
   let selection: Uint8Array | null = null
   if (doc.selection) {
     selection = new Uint8Array(w * h)
-    for (let y = 0; y < h; y++) selection.set(doc.selection.subarray((y0 + y) * width + x0, (y0 + y) * width + x1), y * w)
+    for (let y = 0; y < h; y++)
+      selection.set(doc.selection.subarray((y0 + y) * width + x0, (y0 + y) * width + x1), y * w)
     if (!selection.some(Boolean)) selection = null
   }
-  doc.resize(w, h, (p) => cropPixels(p, x0, y0, w, h, 0), 'fitCanvas', selection)
+  resizeMapped(
+    doc,
+    w,
+    h,
+    (p) => cropPixels(p, x0, y0, w, h, 0),
+    'fitCanvas',
+    translate(-x0, -y0),
+    selection,
+  )
 }
