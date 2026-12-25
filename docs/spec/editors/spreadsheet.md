@@ -79,8 +79,12 @@ durations display negatives and rounded zero`.
     still hold the rest. Formats inside a cut text go. Undo gives back what was there uncut, a
     CSV field past the limit too. Ops and the CLI refuse it with the cell, as an agent can send
     another; where a replace makes a text too long, the op's answer says it was cut.
-  - A formula over 8,192 characters is not entered, and a header or footer whose parts pass 255
-    together (with `&L`, `&C`, `&R`) is refused: cutting either would change what it means.
+  - A formula over 8,192 characters is not entered, nor is one that would hold the page up
+    (`formula-cost.ts`); a message says so. A paste or a fill leaves such a formula out and
+    writes the rest, in the grid as in the file, and is one step of Undo
+    (`refused-formulas.ts`; `apps/sheets/tests/refused-formulas.test.ts`).
+  - A header or footer whose parts pass 255 together (with `&L`, `&C`, `&R`) is refused, as
+    cutting it, like cutting a formula, would change what it means.
   - Quoted text over 255 characters in a formula, a defined name or a conditional format is
     written as pieces joined with `&`; one in an array constant, which takes no `&`, stays
     whole. A formula or a name its pieces take past 8,192 is not entered.

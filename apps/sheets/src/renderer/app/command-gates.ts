@@ -15,13 +15,9 @@ import { changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import { LocaleService, type IRange } from '@univerjs/core'
 import { showToast } from '@gladoffice/ui/toast-bus'
-import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { holdToExcelLimits } from '../excel-limits'
-import {
-  collectCellFormulaTexts,
-  lazyFormulaCostSheets,
-  quadraticFormulaError,
-} from '../formula-cost'
+import { collectCellFormulaTexts } from '../formula-cost'
+import { formulaRefusal, leaveOutRefusedFormulas } from '../refused-formulas'
 import { iconSetSaveable, cfRuleUnsaveableReason } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import {
   COPY_SHEET_COMMAND,
@@ -66,6 +62,7 @@ interface StructuralListenerDeps {
 
 export function installStructuralListener(deps: StructuralListenerDeps) {
   const { runtime, lazyWorkbookRef, setMessage, fullLoadRunning, chrome } = deps
+  leaveOutRefusedFormulas(runtime, lazyWorkbookRef, setMessage)
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
     const state = lazyWorkbookRef.current
     if (journalSuppression.active || !state) return
@@ -110,35 +107,19 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         return
       }
     }
-    if (event.id === SET_RANGE_VALUES_COMMAND || event.id === SET_RANGE_VALUES_MUTATION) {
-      // Quadratic array-criteria formulas (distinct-count COUNTIF idioms
-      // over 80k+ rows) freeze the main-thread formula engine for
-      // minutes; block them at the edit gate. The AI path is rejected
-      // earlier with a model-facing message — this covers typing, and the
-      // mutation id covers paste/autofill, which apply mutations directly.
-      // Engine-derived mutations (result apply, reference rewrites) carry
-      // fromFormula and only restate formulas that already passed.
+    // a paste and a fill write by the mutation alone, whose refused formulas are taken out of it
+    if (event.id === SET_RANGE_VALUES_MUTATION) return
+    if (event.id === SET_RANGE_VALUES_COMMAND) {
       if (options?.fromFormula) return
-      const params = event.params as
-        { subUnitId?: string; value?: unknown; cellValue?: unknown } | undefined
-      const formulas = collectCellFormulaTexts(params?.value ?? params?.cellValue)
-      if (!formulas.every(fitsFormula)) {
+      const params = event.params as { subUnitId?: string; value?: unknown } | undefined
+      const subUnitId =
+        params?.subUnitId ?? runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
+      for (const formula of collectCellFormulaTexts(params?.value)) {
+        const refusal = formulaRefusal(state, subUnitId, formula)
+        if (!refusal) continue
         event.cancel = true
-        setMessage(t('appFormulaTooLong'))
+        setMessage(refusal)
         return
-      }
-      if (formulas.length > 0) {
-        const subUnitId =
-          params?.subUnitId ?? runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
-        const hostName =
-          state.file.sheets.find((candidate) => candidate.id === subUnitId)?.name ?? ''
-        const costSheets = lazyFormulaCostSheets(state)
-        if (
-          formulas.some((formula) => quadraticFormulaError(formula, hostName, costSheets) !== null)
-        ) {
-          event.cancel = true
-          setMessage(t('appFormulaTooExpensive'))
-        }
       }
       return
     }
