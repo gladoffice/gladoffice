@@ -915,10 +915,10 @@ export function applyPartialEditPlan(
       origins[i + 1]! > origins[i]!
     )
       return origins[i + 1]! - origins[i]!;
-    return (
-      textAdvance(text, objFontPtr(m, plan.prevMergedFromPtrs[i] ?? 0)) ??
-      b.right - b.x + trailingWs(text) * spaceAdv
-    );
+    const ink = b.right - Math.min(b.x, origins[i]!) + trailingWs(text) * spaceAdv;
+    const advance = textAdvance(text, objFontPtr(m, plan.prevMergedFromPtrs[i] ?? 0)) ?? ink;
+    // a justified object, or one in another size than the run's first, is not as wide as its glyphs
+    return Math.abs(advance - ink) > run.fontSize / 4 ? ink : advance;
   }
   /** Pen advance of `text` in `font` from on-page glyph advances (null if a glyph is unknown). */
   function textAdvance(text: string, font: number): number | null {

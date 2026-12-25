@@ -150,6 +150,25 @@ for (const [name, from, to, wanted] of [
   });
 }
 
+it('words put in at a joined line end stand after what is there, also when a list number is larger', async () => {
+  const items = ['1.', '2.'].flatMap((number, i) => [
+    { text: number, x: 72, size: 18, row: i },
+    { text: 'an item in a smaller size than its number', x: 95, row: i },
+  ]);
+  const s = await open(await page(items));
+  const [run] = runs(s);
+  expect(run!.fontSize).toBe(18);
+  const nextText = run!.text.replace('\n', ' and more ');
+  expect(nextText).toContain('number and more 2.');
+  s.store.dispatch(new EditTextCommand({ pageIndex: 0, runId: run!.id, nextText }));
+  let end = 0;
+  for (const { x, right } of runs(s)[0]!.paragraphLineSlots[0]!.mergedFromBounds) {
+    expect(x).toBeGreaterThan(end);
+    end = right;
+  }
+  close(s);
+});
+
 for (const [name, { lines, from, to }] of Object.entries(CASES)) {
   it(`${name}: a joined line too wide is broken, its rest at the edge its words had, the others stay`, async () => {
     const s = await open(await page(lines));
