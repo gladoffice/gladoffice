@@ -113,10 +113,12 @@ export function hfPartXml(
 
   // Only paragraphs are replaced, each where it was; tables, controls and every paragraph
   // without a line keep their bytes. Lines go in the model's order: moved ones fill the places
-  // of the paragraphs they came from, a new one follows the line before it.
+  // of the paragraphs they came from, a new one follows the line before it, and those above a
+  // table that begins the part go to its start.
   const slots = content.flatMap((p) => p.source ?? []).sort((a, b) => a - b)
   const written = new Map<number | undefined, string>(slots.map((i) => [i, '']))
-  let slot = slots[0] ?? models.keys().next().value
+  const top = lines.find((para) => para.cells || models.has(para.source ?? -1))
+  let slot = top?.cells && !lines[0]!.cells ? undefined : (slots[0] ?? models.keys().next().value)
   let next = 0
   for (const { xml, source } of content) {
     if (source !== undefined) slot = slots[next++]

@@ -22,7 +22,7 @@ import {
   mountHfEditor,
   type HfEditorHandle,
 } from '@gladoffice/docs-core/editor/hf-editor'
-import { hfWithoutPageMarks, makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
+import { hfWithoutPageMarks, hfWithPageNumber, makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
 import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
 import { hfFromPart } from '@gladoffice/docs-core/editor/hf-sections'
 import JSZip from 'jszip'
@@ -97,11 +97,15 @@ describe('a header that holds tracked changes', () => {
 })
 
 /** the header part of `inner` after `act` in its editor */
-async function editedHeader(inner: string, act: (editor: Editor) => void): Promise<string> {
+async function editedHeader(
+  inner: string,
+  act: (editor: Editor) => void,
+  before = (value: HeaderFooter) => value,
+): Promise<string> {
   const parsed = await parseDocx(
     await buildDocx({ bodyXml: '<w:p><w:r><w:t>Body</w:t></w:r></w:p>', headerXml: inner }),
   )
-  let header: HeaderFooter = { text: '', pageNumber: false, paras: parsed.headerParas! }
+  let header = before({ text: '', pageNumber: false, paras: parsed.headerParas! })
   const { editor, handle } = mount(header, (next) => (header = next))
   act(editor)
   handle.exit()
@@ -134,6 +138,21 @@ describe('the markup in a header line', () => {
     })
     expect(xml).toContain(guide)
     expect(xml).toContain('typed')
+  })
+
+  it('a page number added above a table that begins the header is saved above it', async () => {
+    const table = `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc><w:tcPr/><w:p>${r('Cell')}</w:p></w:tc></w:tr></w:tbl>`
+    for (const typed of [false, true]) {
+      const xml = await editedHeader(
+        `${table}<w:p>${r('Line')}</w:p>`,
+        (editor) => void (typed && editor.commands.insertContentAt(2, 'x')),
+        (value) => hfWithPageNumber(value, undefined, 'center'),
+      )
+      expect(xml).toContain(table)
+      expect(xml.search(/ PAGE /)).toBeGreaterThan(0)
+      expect(xml.search(/ PAGE /)).toBeLessThan(xml.indexOf(table))
+      expect(xml.indexOf('Line')).toBeGreaterThan(xml.indexOf(table))
+    }
   })
 
   it('the assistant writes a line that begins with a phonetic guide as text', () => {
