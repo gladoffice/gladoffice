@@ -568,8 +568,9 @@ document whose pages it may write, `liftResources` changes what the pages' resou
 
 This is done for the text editor (`prepareForEditing`), for a background, header and footer, page numbers, Bates numbers, watermark,
 Compress, OCR, a redaction, the split into a grid and a batch, and for every document the command line changes (`openToWrite`). The file that the app holds
-is never the changed one: without an edit the saved bytes are the opened ones. Only the page tree and the resources of its pages are
-read, so a file that needs nothing costs little.
+is never the changed one: without an edit the saved bytes are the opened ones. A file without object streams
+that names no gradient, pattern or such colour space is not parsed at all; of any other, the cross-references, the page tree and
+the pages' resources are read, and the content of the pages that name an `Indexed` or `Lab` space.
 
 Not kept:
 
