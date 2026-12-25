@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 27            |
 | xlsx-gateway | `6f20ab6380`    | 6953          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
-| docx-engine  | `6f20ab6380`    | 3394          |
+| docx-engine  | `6f20ab6380`    | 3411          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -494,6 +494,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `tests/verify16-p1p2.test.ts`, `tests/vml-textbox.test.ts`, `tests/w14-text-outline.test.ts`,
   `tests/watermark-spec.test.ts`, `tests/zip-local-names.test.ts`: cases of ours beside upstream's,
   and expectations that a change above turns.
+- `src/vendor/emf-converter/README.md`: names no upstream project, as the served licence notices quote it
+  whole. Test: `tools/web-notices/tests/generator.test.mjs`.
 
 ### xlsx-engine
 
