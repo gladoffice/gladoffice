@@ -96,7 +96,7 @@ function canStretch(el: CanvasElement): boolean {
 }
 
 function anchor(start: number, size: number, oldLen: number, newLen: number, newSize: number) {
-  const s = newSize / (size || 1)
+  const s = size ? newSize / size : newLen / oldLen
   // the page itself only scales along this axis: everything keeps its place
   if (Math.abs(newLen / oldLen - s) < 1e-9) return start * s
   const center = start + size / 2
