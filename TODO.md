@@ -96,7 +96,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] A chart's title, axis titles, categories and series names have no limit in the editor (2026-12-24, review of alpha/doc-limits-1224; `ChartDataDialog.svelte`, `ChartControls.svelte`): past 500 characters the `.glad` file cuts them and only the save says so. Refuse with a sentence in a `.glad` document, not in a deck opened from PowerPoint; saving a design as a template says nothing of what it leaves out either (`myTemplates.svelte.ts`) — spec: docs/spec/editors/design.md (Resets are named)
 - [ ] Findings of the audits and reviews of 24 December 2026 that were still open on alpha/int-1224 when they were entered: small faults and known limits, checked against the code. Several are being worked on already (SVG, Music, Design, the Excel engine). The owner decides which of them the Alpha waits for.
   - Docs
-    - [ ] A table whose rows different authors deleted leaves an empty row on Accept; files with the old tracked-table wrapper keep it until the table is edited
+    - [ ] Files with the old tracked-table wrapper keep it until the table is edited
     - [ ] Track Changes records no marks for some cell, row and block edits, emptied section paragraphs and property changes; tracked AI rewrites record no paragraph marks
     - [ ] Rejecting only my changes can lose another author's pending paragraph format: one record is kept per paragraph
     - [ ] Update Table ignores \b and \n until Word refreshes the fields (references.ts, tocSources)

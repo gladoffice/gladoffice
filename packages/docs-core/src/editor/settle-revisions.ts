@@ -258,8 +258,9 @@ export function applyRevisions(
       const removeNode = mode === 'accept' ? revKind === 'del' : revKind === 'ins' || (all && over)
       if (removeNode && isRow) {
         // accepting a deleted row / rejecting an inserted row = remove the whole row; if it is the only row, remove the whole table
-        const $pos = doc.resolve(r.from)
-        if ($pos.parent.childCount <= 1) tr.delete($pos.before(), moved().map($pos.after(), -1))
+        // the rows after it that go have gone already
+        const $pos = tr.doc.resolve(r.from)
+        if ($pos.parent.childCount <= 1) tr.delete($pos.before(), $pos.after())
         else tr.delete(r.from, to)
       } else if (removeNode) {
         // a cell cannot be removed outright (table grid self-repair would re-add an empty one): clear it in place and strip the marker

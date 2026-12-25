@@ -146,6 +146,17 @@ describe('two authors on one thing', () => {
     expect(kept).not.toContain('<w:del ')
   })
 
+  it('a table whose rows different authors deleted goes with the last of them', async () => {
+    const change = `<w:tblPrChange ${by('Bob', 7)}><w:tblPr/></w:tblPrChange>`
+    for (const tblPr of ['', change]) {
+      const rows = row(p('One'), del('Ann', 1)) + row(p('Two'), del('Bob', 2))
+      const body = p('Head') + table(rows, tblPr) + TAIL
+      expect(await look(body, acceptAllRevisions)).toEqual([':Head', ':Tail'])
+      expect(await act(body, acceptAllRevisions)).not.toContain('<w:tbl>')
+      expect(await look(body, rejectAllRevisions)).toEqual([':Head', ':One', ':Two', ':Tail'])
+    }
+  })
+
   it("deleting another author's row keeps the insertion under it", async () => {
     const body = table(row(p('Stay')) + row(p('Row'), ins('Bob', 1))) + TAIL
     const xml = await act(body, (editor) => {
