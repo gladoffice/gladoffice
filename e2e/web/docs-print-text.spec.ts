@@ -23,7 +23,7 @@ const sectPr = (landscape: boolean, margin = 1440) =>
 let drawings = 0
 type X = number | 'right' | 'center'
 /** A floating drawing: at `x` in the column, or aligned to it. */
-function anchor(uri: string, body: string, wrap: string, w: number, h: number, x: X) {
+function anchor(uri: string, body: string, wrap: string, w: number, h: number, x: X, y = 20) {
   drawings += 1
   const place =
     typeof x === 'string' ? `<wp:align>${x}</wp:align>` : `<wp:posOffset>${x * EMU}</wp:posOffset>`
@@ -31,7 +31,7 @@ function anchor(uri: string, body: string, wrap: string, w: number, h: number, x
     '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="114300" distR="114300" simplePos="0" ' +
     `relativeHeight="${drawings}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">` +
     `<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column">${place}</wp:positionH>` +
-    `<wp:positionV relativeFrom="paragraph"><wp:posOffset>${20 * EMU}</wp:posOffset></wp:positionV>` +
+    `<wp:positionV relativeFrom="paragraph"><wp:posOffset>${y * EMU}</wp:posOffset></wp:positionV>` +
     `<wp:extent cx="${w * EMU}" cy="${h * EMU}"/><wp:${wrap}/>` +
     `<wp:docPr id="${drawings}" name="Drawing ${drawings}"/><a:graphic><a:graphicData uri="${uri}">` +
     `${body}</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`
@@ -40,7 +40,7 @@ function anchor(uri: string, body: string, wrap: string, w: number, h: number, x
 const shape = (w: number, h: number) =>
   `<a:xfrm><a:off x="0" y="0"/><a:ext cx="${w * EMU}" cy="${h * EMU}"/></a:xfrm>` +
   '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
-const picture = (w: number, h: number, x: X, wrap = 'wrapSquare wrapText="bothSides"') =>
+const picture = (w: number, h: number, x: X, wrap = 'wrapSquare wrapText="bothSides"', y = 20) =>
   anchor(
     'http://schemas.openxmlformats.org/drawingml/2006/picture',
     '<pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="p"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill>' +
@@ -50,6 +50,7 @@ const picture = (w: number, h: number, x: X, wrap = 'wrapSquare wrapText="bothSi
     w,
     h,
     x,
+    y,
   )
 const textBox = (text: string, w: number, h: number, x: number) =>
   anchor(
@@ -189,6 +190,56 @@ async function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
   await expect(docs.locator('.editor-scroll .tiptap').first()).toContainText('Last again line 45')
   return docs
 }
+
+test('Docs keeps a picture over or under the text beside it where sections differ in width', async ({
+  page,
+}) => {
+  const pictures = [picture(160, 60, 300, 'wrapNone'), picture(160, 90, 40, 'wrapNone', -60)]
+  const kind: Kind = {
+    body: (tag) =>
+      p(`${tag} ${LONG}`) +
+      `<w:p>${pictures[1].replace('behindDoc="0"', 'behindDoc="1"')}</w:p>` +
+      p(`${tag} ${LONG}`) +
+      `<w:p>${pictures[0]}</w:p>` +
+      p(`${tag} ${LONG}`),
+  }
+  await fallbackFileApis(page)
+  await page.goto('/')
+  /** each picture: is it painted over the paragraph it reaches into, and how far down it stands */
+  const read = async (shown: Kind) => {
+    const docs = await openKind(page, shown)
+    const blocks = docs.locator('.editor-scroll .tiptap').first()
+    const shifted = blocks.locator(':scope > .doc-img-float.doc-col-block')
+    await expect(shifted).toHaveCount(shown.margins ? 0 : 4)
+    return blocks.evaluate((root) =>
+      [...root.querySelectorAll(':scope > .doc-img-float')].map((wrap) => {
+        const behind = wrap.matches('.img-wrap-behind')
+        const text = behind ? wrap.previousElementSibling! : wrap.nextElementSibling!
+        text.scrollIntoView({ block: 'center' })
+        const drawn = wrap.querySelector('img')!
+        const [a, b] = [drawn.getBoundingClientRect(), text.getBoundingClientRect()]
+        const y = (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2
+        const stack = document.elementsFromPoint((a.left + a.right) / 2, y)
+        return {
+          behind,
+          over: stack.indexOf(drawn) < stack.findIndex((el) => text.contains(el)),
+          hit: stack.includes(drawn),
+          left: Math.round(a.left - b.left),
+          top: Math.round(a.top - b.top),
+        }
+      }),
+    )
+  }
+  const one = await read({ ...kind, margins: [1440, 1440] })
+  expect(one.map(({ behind, over, hit }) => ({ behind, over, hit }))).toEqual([
+    { behind: true, over: false, hit: true },
+    { behind: false, over: true, hit: true },
+    { behind: true, over: false, hit: true },
+    { behind: false, over: true, hit: true },
+  ])
+  await page.goto('/')
+  expect(await read(kind)).toEqual(one)
+})
 
 for (const [name, kind] of Object.entries(KINDS)) {
   test(`Docs prints every word once in a document of two page widths: ${name}`, async ({

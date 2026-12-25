@@ -66,7 +66,9 @@ export waits or renders hides it until the export ends (Progress above).
   its last paragraphs). Every top-level block, one of no height too (a
   picture in front of the text), has the width and the margins of its own section
   (`--doc-content-w`), and what is placed in it or beside it is placed against those, on the
-  canvas and on the sheet, whether the section is narrower or wider than the canvas.
+  canvas and on the sheet, whether the section is narrower or wider than the canvas. On the
+  canvas a floating picture or text box moves there by `left` and `top`, not by a transform,
+  so it stays over or under the paragraphs beside it.
 - **Print measures in Print Layout.** The preview measures the canvas, so while it is open the
   canvas is in Print Layout, whatever view the document is in; the view comes back when it
   closes.
@@ -433,7 +435,8 @@ widths: …` (`e2e/web/docs-print-text.spec.ts`, small documents: a text box bes
 picture; a picture, a frame and a floating table at the right; a right-aligned table over a
 page; pictures in front of the text; a picture over the border; wide margins before slim ones;
 printed from Web Layout, Outline and Read Mode), `a block of no height has the width of its section too, a
-page gap has none` (`apps/docs/tests/pagination.test.ts`), `Docs preview lays every sheet out at the width the pages were measured at`
+page gap has none` (`apps/docs/tests/pagination.test.ts`), `Docs keeps a picture over or under the
+text beside it where sections differ in width` (`e2e/web/docs-print-text.spec.ts`), `Docs preview lays every sheet out at the width the pages were measured at`
 (`apps/docs/tests/svelte-pagination-preview.test.ts`) and `a float has the room and the place
 of its section, never a width` (`apps/docs/tests/pagination.test.ts`). The same reader goes
 over a corpus of real files with `tools/docs-fidelity/print-text.mjs` (its README, Printed

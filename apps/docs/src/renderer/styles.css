@@ -2194,6 +2194,14 @@ th.cell-rev-del {
 .editor-scroll .doc-page:not(.measuring-columns) .doc-col-block {
   transform: translate(calc(var(--col-dx, 0px) + var(--page-cx, 0px)), var(--col-dy, 0px));
 }
+/* a transform would keep the z-index of what floats over or under the text inside its wrapper */
+.editor-scroll
+  .doc-page:not(.measuring-columns)
+  .doc-col-block:is(.doc-img-float, .doc-protected-floating) {
+  transform: none;
+  left: calc(var(--col-dx, 0px) + var(--page-cx, 0px));
+  top: var(--col-dy, 0px);
+}
 
 /* w:docGrid charSpace character grid (Word probes 2026-09-02): every character
    in a typed linesAndChars section advances by natural width + charSpace/4096pt
