@@ -10,13 +10,15 @@ writing are `@gladoffice/docx-engine`'s.
 
 ## API
 
-Exports `.`, `./diagrams`, `./off-thread`, `./html-code`, `./math-syntax`, `./math-tokens`:
+Exports `.`, `./diagrams`, `./off-thread`, `./html-code`, `./line-starts`, `./math-syntax`,
+`./math-tokens`:
 
 - `markdownToDocx`, `markdownToHtml`, `htmlToMarkdown`, `parseMarkdown`, `serializeMarkdown`,
   `renderMathInHtml` (MathML into the equations of an HTML file).
 - `parseMarkdownOffThread`, `lexMarkdownOffThread`, `MARKUP_LIMITS`, `MarkupLimitError`
   (`./off-thread`): every page-side parse goes through these.
 - `drawDiagram`, `renderDiagramImage`, `sanitizeSvg` (`./diagrams`): needs a DOM; sanitised SVG.
+- `escapeLineStarts` (`./line-starts`): text kept from reading as a block of Markdown.
 - `containsMathSyntax`, `mathTokenizers`: inline math syntax, shared with the worker.
 
 ## Layout

@@ -583,6 +583,49 @@ describe('markdown pipeline', () => {
       ])
     })
 
+    const noteOf = async (note: string) => (await converted(`A[^1]\n\n[^1]: ${note}\n\nEnd`)).notes
+    it.each([
+      ['a year first', '2019. Annual report, p. 4', '2019. Annual report, p. 4'],
+      ['the sign of a heading', '# hash', '# hash'],
+      [
+        'the signs of a list',
+        '- dash\n    - more\n\n    1. one\n    2. two',
+        '- dash|- more|1. one|2. two',
+      ],
+      [
+        'a link named as its file',
+        '[a.pdf](https://a.example/a.pdf)',
+        'a.pdf (https://a.example/a.pdf)',
+      ],
+      ['bare addresses', 'www.a.example, <me@a.example>', 'www.a.example, me@a.example'],
+      ['code', 'As\n\n    ```\n    if a:\n        b\n    ```', 'As|if a:|b'],
+      ['a task', '[x] done', '[x] done'],
+    ])('keep all that is written: %s', async (_name, note, lines) => {
+      expect(await noteOf(note)).toEqual([['1', ...lines.split('|')]])
+    })
+
+    it('go on where a paragraph goes on, and end where it ends', async () => {
+      const wrapped = ['*Journal* 5,', '**bold**', '1.5 m'].join('\n')
+      const { body, notes } = await converted(`A[^1] b[^2]\n\n[^1]: In\n${wrapped}\n[^2]: Two\n- x`)
+      expect(body).toEqual(['A{1} b{2}', 'x'])
+      expect(notes).toEqual([
+        ['1', 'In Journal 5, bold 1.5 m'],
+        ['2', 'Two'],
+      ])
+    })
+
+    it('are found by the reader: beside an address, in any case, not where escaped', async () => {
+      const files = unzipSync(
+        await markdownToDocx('See https://a.example/b[^Note] and \\[^note]\n\n[^note]: N\n'),
+      )
+      expect(strFromU8(files['word/_rels/document.xml.rels']!)).toContain('"https://a.example/b"')
+      const { body, notes } = await converted(
+        'a[^Note] and \\[^note]\n\n> [^note]: N\n\n[^note]: M',
+      )
+      expect(body).toEqual(['a{1} and [^note]', '[^note]: M'])
+      expect(notes).toEqual([['1', 'N']])
+    })
+
     it('leave alone what is none: a mark without a note, a note without a mark, and code', async () => {
       const { body, notes } = await converted(
         'No note[^x], `code[^y]`\n\n```\n[^z]: in code\n```\n\n[^y]: Unmarked\n',

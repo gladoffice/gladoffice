@@ -117,16 +117,28 @@ function plainText(node: JSONContent): string {
   return (node.content ?? []).map(plainText).join('')
 }
 
-/** A note's document as the plain text a new note has: a line a paragraph, a link's address kept. */
-export function noteText(node: JSONContent): string {
-  if (node.type === 'blockMath') return `$$${node.attrs?.latex}$$`
-  if (node.type !== 'paragraph' && node.type !== 'heading' && node.content)
-    return node.content.map(noteText).join('\n')
-  const words = runsFromInline(node.content ?? [node]).map(({ text, math, link }) => {
+/**
+ * A note as the plain text a new note of Word has, a line a paragraph. What that cannot hold is
+ * written out: a list's numbers and signs, a heading's sign, a link's address.
+ */
+export function noteText({ type, attrs, content = [] }: JSONContent): string {
+  const each = content.map(noteText)
+  if (type === 'blockMath') return `$$${attrs?.latex}$$`
+  if (type === 'horizontalRule') return '---'
+  if (type === 'codeBlock') return plainText({ content })
+  if (type === 'tableRow') return each.join(' | ')
+  if (type === 'taskItem') return `[${attrs?.checked ? 'x' : ' '}] ${each.join('\n')}`
+  if (type === 'orderedList')
+    return each.map((t, i) => `${(attrs?.start ?? 1) + i}. ${t}`).join('\n')
+  if (type === 'bulletList' || type === 'taskList') return each.map((t) => `- ${t}`).join('\n')
+  if (type !== 'paragraph' && type !== 'heading') return each.join('\n')
+  const words = runsFromInline(content).map(({ text, math, link, noteRef }) => {
     if (math) return `$${text}$`
-    return link?.href && !link.href.endsWith(text) ? `${text} (${link.href})` : text
+    if (noteRef) return `[^${text}]`
+    const bare = [text, `http://${text}`, `mailto:${text}`]
+    return link?.href && !bare.includes(link.href) ? `${text} (${link.href})` : text
   })
-  return words.join('')
+  return (type === 'heading' ? `${'#'.repeat(attrs?.level)} ` : '') + words.join('').trim()
 }
 
 // ── mapping walker ──

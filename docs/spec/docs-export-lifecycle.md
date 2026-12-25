@@ -92,12 +92,17 @@ What the walk leaves out and keeps:
   count all marks from 1, those in captions and text boxes too. The others number the notes anew (1, 2, 3 and i, ii, iii):
   plain text writes `[1]` and Markdown `[^1]`, in code as well.
 - **Notes from Markdown** (2026-12-24): `markdownToDocx` (the CLI, Code & Text, e-books) makes
-  each mark `[^label]` that has a definition `[^label]: text` a footnote of Word. The note is
-  plain text, a link's address in brackets after its words, and further paragraphs of the
-  definition (indented by four spaces, as our Markdown writes them) are paragraphs of the note. A
+  each mark `[^label]` that has a definition `[^label]: text` a footnote of Word. The reader of
+  the body reads both: a definition holds blocks as a list item does (further ones are indented by
+  four spaces, as our Markdown writes them), ends where a list item ends, and a label is the same
+  in any case. A new note of Word is plain text, a line a paragraph, so what that cannot hold is
+  written out: a list's numbers and signs (`2019. Annual report` too), a heading's `#`, a link's
+  address in brackets after its words. Markdown written from a note escapes such line starts. A
   second mark of a label gets a note of its own with the same text. What has no counterpart stays
-  text: a mark without a definition, a mark in code, and a definition without a mark, which goes
-  to the end. A Markdown file open in Docs still shows its footnotes as text.
+  text: a mark without a definition, a mark in code or escaped (`\[^1]`), and a definition without
+  a mark or with a label already taken, which goes to the end. A Markdown file open in Docs still
+  shows its footnotes as text: its save writes the source of what was not changed, which a note's
+  plain text could not give back.
   Acceptance: `footnotes` in `packages/markdown-docx/tests/markdown-docx.test.ts` and
   `the footnotes of Markdown come back from Word as they were`
   (`packages/cli/tests/docx-html.test.ts`).

@@ -1,42 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
-// Markdown's footnotes on the way to Word (docs/spec/docs-export-lifecycle.md, Notes). The parser
-// would take `[^1]: https://…` for a link's address, so the definitions leave the text first.
+// Markdown's footnotes on the way to Word (docs/spec/docs-export-lifecycle.md, Notes).
 import type { JSONContent } from '@tiptap/core'
 import type { NoteInfo } from '@gladoffice/docx-engine'
+import type { TokenizerExtension } from 'marked'
 
-const DEFINITION = /^ {0,3}\[\^([^\]\s]+)\]:[ \t]*(.*)$/
-const FENCE = /^[\s>]*(?:(?:[-*+]|\d+[.)])\s+)?(`{3,}(?!.*`)|~{3,})/
-const INDENT = /^(?:\s*$| {4}|\t)/
-/** a line that starts a block of its own, so it does not go on a note's paragraph */
-const BLOCK_START = /^ {0,3}(?:[#>|~*+-]|```|\d+[.)])/
+const LABEL = '\\[\\^([^\\]\\s]+)\\]'
+export const NOTE_MARK = new RegExp(`^${LABEL}`)
+const DEFINITION = new RegExp(`^ {0,3}${LABEL}:[ \\t]*`)
+const NEXT_DEFINITION = new RegExp(`\\n(?= {0,3}${LABEL}:)`)
+/** the lines of a paragraph before a definition; never past the paragraph: it is asked at each */
+const PARAGRAPH_PART = new RegExp(`^.*\\n(?:.+\\n)*?(?= {0,3}${LABEL}:)`)
 
-/** The text without its notes' definitions, and the Markdown of each note by its label. */
-export function takeFootnotes(markdown: string): { body: string; notes: Map<string, string> } {
-  const notes = new Map<string, string>()
-  const body: string[] = []
-  let fence = ''
-  let label = ''
-  for (const line of markdown.split(/\r\n?|\n/)) {
-    const [, found, first] = (!fence && DEFINITION.exec(line)) || []
-    const note = notes.get(label)
-    if (found && !notes.has(found)) {
-      notes.set((label = found), first!)
-      // the paragraphs around it stay apart, by one line: a second would be an empty paragraph
-      if (body.at(-1)?.trim()) body.push('')
-    } else if (
-      note !== undefined &&
-      (INDENT.test(line) || !(found || note.endsWith('\n') || BLOCK_START.test(line)))
-    ) {
-      notes.set(label, `${note}\n${line.replace(INDENT, '')}`)
-    } else {
-      label = ''
-      body.push(line)
-      const marks = FENCE.exec(line)?.[1]
-      if (!fence) fence = marks ?? ''
-      else if (marks?.startsWith(fence) && line.trim().endsWith(marks)) fence = ''
-    }
-  }
-  return { body: body.join('\n'), notes }
+/** `[^1]: …` holds blocks as a list item does, so what belongs to it is what marked reads into one. */
+export const footnoteReader: TokenizerExtension = {
+  name: 'footnote',
+  level: 'block',
+  start: (src) => PARAGRAPH_PART.exec(src)?.[0].length,
+  tokenizer(src) {
+    const [opening, label] = DEFINITION.exec(src) ?? []
+    const rest = opening && src.slice(opening.length).split(NEXT_DEFINITION, 1)[0]
+    // four wide, as a definition's further blocks are indented; `- ---` would be a rule
+    const bullet = '1.  '
+    const item = opening && this.lexer.options.tokenizer!.list(bullet + rest)?.items[0]
+    if (!item) return
+    const length = opening.length + Math.max(item.raw.length - bullet.length, 0)
+    const box = item.task ? `[${item.checked ? 'x' : ' '}] ` : ''
+    const tokens = this.lexer.blockTokens(box + item.text, [])
+    return { type: 'footnote', raw: src.slice(0, length), label, tokens }
+  },
 }
 
 /**
@@ -45,25 +36,34 @@ export function takeFootnotes(markdown: string): { body: string; notes: Map<stri
  */
 export function placeFootnotes(
   doc: JSONContent,
-  notes: ReadonlyMap<string, string>,
-  plain: (markdown: string) => string,
+  plain: (note: JSONContent) => string,
 ): { doc: JSONContent; footnotes?: NoteInfo[] } {
   const footnotes: NoteInfo[] = []
-  const unmarked = new Map(notes)
-  const walk = (node: JSONContent): JSONContent[] => {
-    if (node.type === 'codeBlock' || node.marks?.some((mark) => mark.type === 'code')) return [node]
-    if (!node.text) return [node.content ? { ...node, content: node.content.flatMap(walk) } : node]
-    return node.text.split(/(\[\^[^\]\s]+\])/).flatMap((text): JSONContent[] => {
-      const note = text.startsWith('[^') ? notes.get(text.slice(2, -1)) : undefined
-      if (note === undefined) return text ? [{ ...node, text }] : []
-      const id = String(footnotes.length + 1)
-      footnotes.push({ id, text: plain(note), created: true })
-      unmarked.delete(text.slice(2, -1))
-      return [{ type: 'noteRef', attrs: { label: id } }]
-    })
+  const notes: JSONContent[] = []
+  const marked = new Set<JSONContent>()
+  const inside = (node: JSONContent, change: (child: JSONContent) => JSONContent[]) =>
+    node.content ? { ...node, content: node.content.flatMap(change) } : node
+  const take = (node: JSONContent): JSONContent[] => {
+    if (node.type !== 'footnote') return [inside(node, take)]
+    notes.push(node)
+    return []
   }
-  const content = (doc.content ?? []).flatMap(walk)
-  for (const [label, note] of unmarked)
-    content.push({ type: 'paragraph', content: [{ type: 'text', text: `[^${label}]: ${note}` }] })
-  return { doc: { ...doc, content }, footnotes: footnotes.length ? footnotes : undefined }
+  const name = (node: JSONContent) => String(node.attrs?.label).toLowerCase()
+  const place = (node: JSONContent): JSONContent[] => {
+    if (node.type !== 'noteRef') return [inside(node, place)]
+    const note = notes.find((each) => name(each) === name(node))
+    if (!note) return [{ type: 'text', text: `[^${node.attrs?.label}]`, marks: node.marks }]
+    marked.add(note)
+    const id = String(footnotes.length + 1)
+    footnotes.push({ id, text: plain(note), created: true })
+    return [{ type: 'noteRef', attrs: { label: id } }]
+  }
+  const body = inside(inside(doc, take), place)
+  for (const note of notes.filter((each) => !marked.has(each))) {
+    const text = { type: 'text', text: `[^${note.attrs?.label}]: ` }
+    const blocks = inside(note, place).content ?? []
+    const words = blocks[0]?.type === 'paragraph' ? blocks.shift()!.content : undefined
+    body.content!.push({ type: 'paragraph', content: [text, ...(words ?? [])] }, ...blocks)
+  }
+  return { doc: body, footnotes: footnotes.length ? footnotes : undefined }
 }
