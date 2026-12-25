@@ -253,8 +253,7 @@ async function modules(footnotes: boolean) {
         for (const half of ['getMarkOpening', 'getMarkClosing'] as const) {
           const write = manager[half].bind(manager)
           manager[half] = (type, mark, mode) => {
-            const { href, title, open, close } = mark?.attrs ?? {}
-            if (type === 'code' && open) return half === 'getMarkOpening' ? open : close
+            const { href, title } = mark?.attrs ?? {}
             if (type !== 'link' || !href) return write(type, mark, mode)
             const attrs = { href: writtenAddress(href), title: title && writtenTitle(title) }
             return write(type, { ...mark, attrs }, mode)
@@ -282,7 +281,20 @@ async function modules(footnotes: boolean) {
         const followed = new WeakSet<JSONContent>()
         const encode = manager.encodeTextForMarkdown.bind(manager)
         const reader = new Lexer().options.tokenizer!
+        // upstream lets a run of code go on through the bold or the link that ends beside it, and
+        // all signs in code are text: the code is written with its fence, inside its other marks
+        const fences = new WeakMap<JSONContent, string[]>()
+        const withoutCode = (node: JSONContent): JSONContent => {
+          const code = node.type === 'text' && node.marks?.find(isCode)
+          if (!code) return node
+          const bare = { ...node, marks: node.marks!.filter((mark) => mark !== code) }
+          fences.set(bare, code.attrs?.open ? [code.attrs.open, code.attrs.close] : ['`', '`'])
+          return bare
+        }
         manager.encodeTextForMarkdown = (text, node, parent) => {
+          const fence = fences.get(node)
+          // the space at an end stays outside, as with every mark
+          if (fence) return text.replace(/\S(?:[^]*\S)?/, (code) => fence.join(code))
           const marks = node.marks ?? []
           return parent?.type === 'codeBlock' || marks.some((m) => /^(?:code|link)$/.test(m.type))
             ? encode(text, node, parent)
@@ -291,8 +303,9 @@ async function modules(footnotes: boolean) {
                 followed: followed.has(node),
               })
         }
-        manager.renderNodesWithMarkBoundaries = (content, ...rest) => {
-          const nodes = content.flatMap((node, i) => {
+        manager.renderNodesWithMarkBoundaries = (nodeList, ...rest) => {
+          const content = joinCode(nodeList)
+          const whole = content.flatMap((node, i) => {
             // a closing $ right before another $ or a digit closes nothing
             const after = content[i + 1]
             const apart =
@@ -300,11 +313,12 @@ async function modules(footnotes: boolean) {
               (after?.type === 'inlineMath' || /^\d/.test(after?.text ?? ''))
             return apart ? [node, { type: 'text', text: ' ' }] : [withCodeFence(withOwnLink(node))]
           })
-          nodes.forEach((node, i) => {
-            const after = nodes[i + 1]
+          const nodes = whole.map(withoutCode)
+          whole.forEach((node, i) => {
+            const after = whole[i + 1]
             if (!after || after.type === 'hardBreak' || /^\s/.test(after.text ?? '')) return
             if (after.type !== 'text' || (after.marks?.length ?? 0) > (node.marks?.length ?? 0))
-              followed.add(node)
+              followed.add(nodes[i]!)
           })
           const outer = escapeAll
           escapeAll = containsMathSyntax(nodes.map(textOf).join(''))
@@ -375,6 +389,16 @@ function withOwnLink(node: JSONContent): JSONContent {
 }
 
 const isCode = (mark: { type: string }) => mark.type === 'code'
+
+/** neighbouring code with the same marks as one: their fences would read as text between them */
+const joinCode = (nodes: JSONContent[]) =>
+  nodes.reduce<JSONContent[]>((made, node) => {
+    const last = made.at(-1)
+    if (node.marks?.some(isCode) && JSON.stringify(last?.marks) === JSON.stringify(node.marks))
+      made.splice(-1, 1, { ...last, text: `${last!.text}${node.text}` })
+    else made.push(node)
+    return made
+  }, [])
 
 /** the node with its code between `open` and `close` instead of single backquotes */
 const codeBetween = (node: JSONContent, open: string, close: string): JSONContent => ({

@@ -16,7 +16,8 @@ equations. No second Markdown parser or second DOCX converter is introduced.
 Supported edited round trips retain heading levels, bold/italic/strike/inline code,
 links, bullet and ordered lists, nested list items and continuation paragraphs, ordered starts,
 blockquote content, fenced code and its language, dividers, GFM tables, image
-references, embedded raster images and supported LaTeX formulas. Every path through the
+references, embedded raster images and supported LaTeX formulas. Code keeps its fence inside the bold,
+italic or link around it (`code keeps its fence inside the marks beside it`). Every path through the
 shared editor (Docs, Code & Text's Word export, the CLI, e-book to Word) finds `$…$` with
 the strict rule of `math-syntax.ts` that the Code & Text preview uses, so `$5 and $10` and
 `Save $5 (20% off), now $20` stay text; text that would read as a formula when written

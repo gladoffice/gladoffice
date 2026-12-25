@@ -108,7 +108,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Data changed in a copied chart is not saved while the original remains (spec limit, docs-native-clipboard.md)
     - [ ] Header and footer: positional tabs, bookmarks in text boxes, picture fields, a last line after a table and per-section watermarks are not handled (docx-engine)
     - [x] .md: a formula block replaced by a sentence is still written as a formula (markdown-files.ts, near line 667) — done, 05cae551b8
-    - [ ] .md: bold code beside code saves literal **, reference links in lists are lost, a list starting at 0 restarts at 1
     - [x] Markdown to Word: wrapped lines become breaks and embedded pictures lose their links (engine); check after the wrapped-line fixes — done, a913a0e1af and 18658604cb
     - [ ] The assistant's findReplace drops a comment that starts inside its match (read in code, untested)
     - [ ] The ruler shows no first-line indent beside a lone equation when the indent comes from a style (ruler-model.ts)

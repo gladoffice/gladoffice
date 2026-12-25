@@ -15,6 +15,12 @@ import { addressesIn } from '../src/markdown-address'
 
 const documentXml = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)['word/document.xml']!)
 
+/** the texts of a document with the names of their marks */
+const marksIn = (node: JSONContent): string[] =>
+  node.text
+    ? [`${(node.marks ?? []).map((mark) => mark.type).sort()}: ${node.text}`]
+    : (node.content ?? []).flatMap(marksIn)
+
 describe('markdown pipeline', () => {
   it('exposes the shared Markdown document without changing conversions', async () => {
     const document = await parseMarkdown('## Shared\n\n**bold** and `code`\n\n7. seventh\n')
@@ -46,6 +52,29 @@ describe('markdown pipeline', () => {
     } finally {
       spy.mockRestore()
     }
+  })
+  it('code keeps its fence inside the marks beside it', async () => {
+    for (const source of [
+      '**`a`**`b` x',
+      '`b`**`a`** x',
+      '***`a`*** `b` x',
+      '**a `b`** `c`',
+      '[`a`](https://a.example)`b`',
+      '**`` a`b ``**`c`',
+      '~~`a`~~**`b` c**',
+    ]) {
+      const read = await parseMarkdown(source)
+      const again = await parseMarkdown(await serializeMarkdown(read))
+      expect(marksIn(again), source).toEqual(marksIn(read))
+    }
+    const code = (text: string) => ({ type: 'text', text, marks: [{ type: 'code' }] })
+    const written = await serializeMarkdown({
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [code('a '), code('b '), { type: 'text', text: 'c' }] },
+      ],
+    })
+    expect(written.trim()).toBe('`a b` c')
   })
   it('turns headings, lists, tables and formulas into a Word document', async () => {
     const bytes = await markdownToDocx(
