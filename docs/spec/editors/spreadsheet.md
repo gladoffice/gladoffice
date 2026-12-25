@@ -3448,6 +3448,16 @@ saves its drawing and undoes`;
   filled here is a new one and spills, as in Excel. Acceptance (`apps/sheets/tests/own-row.test.ts`):
   `a formula the file has for one cell takes of a range the cell in its own row or column, an array all of them`,
   `is held where the ranges cover different rows, or a function takes them in its own way`.
+- **Numbers in Text cells (2026-12-25).** The type of a value decides, not the format of its cell: a
+  value the file stores as a number is a number in every formula, sort and filter, also where the
+  cell has the format Text, and a number that gets the format Text stays one until it is typed
+  again. A text stays a text, and so does what is typed into a Text cell. Univer decides by the
+  format in two places: the load gives each number its type (`constantCell`), and the engine reads
+  by the type (`formula-null-result.ts`). The cell looks as before. Acceptance
+  (`apps/sheets/tests/text-format-numbers.test.ts`):
+  `a number of the file in a Text cell counts as a number, on opening and after an edit`,
+  `a value typed into a Text cell is a text, a number that gets the format stays a number`,
+  `a number in a Text cell is sorted, filtered and copied as one`.
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// What a cell gets of the engine's result (docs/spec/editors/spreadsheet.md, Own row).
+// What the engine reads of a cell, and what a cell gets of its result (docs/spec/editors/spreadsheet.md,
+// Own row and Numbers in Text cells).
 import {
   BaseReferenceObject,
   ErrorType,
@@ -11,7 +12,7 @@ import {
   type ArrayValueObject,
   type BaseValueObject,
 } from '@univerjs/engine-formula'
-import type { IRange } from '@univerjs/core'
+import { CellValueType, type IRange } from '@univerjs/core'
 import { isOrdinaryFormula } from './file-cells'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
@@ -35,6 +36,15 @@ const asArray = BaseReferenceObject.prototype.toArrayValueObject
 BaseReferenceObject.prototype.toArrayValueObject = function (useCache) {
   read.push(this.getRangePosition())
   return asArray.call(this, useCache)
+}
+
+const valueOf = BaseReferenceObject.prototype.getCellValueObject
+BaseReferenceObject.prototype.getCellValueObject = function (cell) {
+  const value = valueOf.call(this, cell)
+  // Univer reads a number in a cell with the format Text as a text; in Excel the type decides
+  return cell.t === CellValueType.NUMBER && value.isString()
+    ? NumberValueObject.create(Number(cell.v))
+    : value
 }
 
 /** Of the results of a column or a row the one that comes from the formula's own row or column. */
