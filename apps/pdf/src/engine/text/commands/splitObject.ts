@@ -3,6 +3,7 @@ import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 import { readF32, readF64, withAlloc, writeF32 } from '@/engine/pdfium/memory';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { Page } from '@/engine/text/model/Page';
+import { inkOf } from '@/engine/text/pdfium/lineWords';
 import { removeOriginal } from './partialEdit';
 
 /** A letter or space a page draws: its object, its place and the middle of the room it takes. */
@@ -38,14 +39,6 @@ export function lettersOf(m: WrappedPdfiumModule, pagePtr: number): Letter[] {
     m.FPDFText_ClosePage(textPage);
   }
 }
-
-/** `text` without spaces and control characters. */
-export const inkOf = (text: string): string =>
-  text
-    // a hyphen at a line end, which PDFium reads as "-" elsewhere
-    .replaceAll('\u0002', '-')
-    .replace(/[\u00ad\ufffe]/g, '-')
-    .replace(/[\s\p{C}]+/gu, '');
 
 const objectsOf = (m: WrappedPdfiumModule, pagePtr: number): number[] =>
   Array.from({ length: m.FPDFPage_CountObjects(pagePtr) }, (_, i) =>

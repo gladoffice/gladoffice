@@ -3,38 +3,11 @@
 // (docs/spec/pdf-reading-ui.md).
 import '../helpers/pdfium';
 import { expect, it } from 'vitest';
-import { getPdfium } from '@/engine/pdfium/module';
-import { readF32, withAlloc, withUtf16 } from '@/engine/pdfium/memory';
+import { readF32, withAlloc } from '@/engine/pdfium/memory';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { ReflowWrapCommand } from '@/engine/text/commands/ReflowWrapCommand';
 import type { EditSession } from '@/engine/text/session';
-import { saveDocumentBytes } from '../helpers/fixtures';
-import { close, open, runs } from './cov-obj-helpers';
-
-type Line = { text: string; x?: number; centre?: number; size?: number; row?: number };
-
-/** Lines of 12 pt Helvetica, 15 pt apart, at a left edge or around a centre. */
-async function page(lines: Line[]) {
-  const m = await getPdfium();
-  const doc = m.FPDF_CreateNewDocument();
-  const sheet = m.FPDFPage_New(doc, 0, 595, 842);
-  const font = m.FPDFText_LoadStandardFont(doc, 'Helvetica');
-  lines.forEach(({ text, x, centre, size = 12, row }, i) => {
-    const object = m.FPDFPageObj_CreateTextObj(doc, font, size);
-    withUtf16(m, text, (ptr) => m.FPDFText_SetText(object, ptr));
-    const width = withAlloc(m, 16, (p) => {
-      m.FPDFPageObj_GetBounds(object, p, p + 4, p + 8, p + 12);
-      return readF32(m, p + 8);
-    });
-    m.FPDFPageObj_Transform(object, 1, 0, 0, 1, x ?? centre! - width / 2, 700 - (row ?? i) * 15);
-    m.FPDFPage_InsertObject(sheet, object);
-  });
-  m.FPDFPage_GenerateContent(sheet);
-  m.FPDF_ClosePage(sheet);
-  const bytes = saveDocumentBytes(m, doc);
-  m.FPDF_CloseDocument(doc);
-  return bytes;
-}
+import { close, linesPage, open, runs, type Line } from './cov-obj-helpers';
 
 /** The left edge of every line on the page, top first, in tenths of a point. */
 function edges(s: EditSession): number[] {
@@ -100,7 +73,7 @@ it('words put in at a joined line end stand after what is there, also when a lis
     { text: number, x: 72, size: 18, row: i },
     { text: 'an item in a smaller size than its number', x: 95, row: i },
   ]);
-  const s = await open(await page(items));
+  const s = await open(await linesPage(items));
   const [run] = runs(s);
   expect(run!.fontSize).toBe(18);
   const nextText = run!.text.replace('\n', ' and more ');
@@ -116,7 +89,7 @@ it('words put in at a joined line end stand after what is there, also when a lis
 
 for (const [name, { lines, from, to }] of Object.entries(CASES)) {
   it(`${name}: a joined line too wide is broken, its rest at the edge its words had, the others stay`, async () => {
-    const s = await open(await page(lines));
+    const s = await open(await linesPage(lines));
     const run = runs(s).find((r) => r.text.includes(from))!;
     const { text } = run;
     const { width } = run.bounds;

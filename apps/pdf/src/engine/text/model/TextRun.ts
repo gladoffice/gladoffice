@@ -11,6 +11,8 @@ export interface ParagraphLineSlot {
   matrixE: number;
   /** How far right of this line the next one began when an edit joined it to this one. */
   joinedShift?: number;
+  /** True for a line that begins where the one above was broken for its width, not on purpose. */
+  softStart?: boolean;
   containerPtr: number;
   fontId: string;
   fontSize: number;

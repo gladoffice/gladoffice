@@ -167,6 +167,15 @@ rest at the edge its words had, the others stay` for centred lines, a first line
 hanging list (`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
 a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 
+Which line ends the document made for its width only is decided once, when the page is read
+(`lineWords.ts`, `softStart` of a line): the first word of the next line (character, in Chinese and
+Japanese) had no room there, measured from the places of the letters against the right edge of the
+paragraph. In doubt a line end is meant as it is: in a paragraph narrower than 12 em, beside a gap
+of more than 2.5 em (two cells) or leader dots, before a list mark, after a hyphen, and in
+right-to-left text. An edit carries the marks along; a line end typed with Enter is always meant.
+Tests (`apps/pdf/tests/engine/text/soft-line-ends.test.ts`): `a line whose next word had no room ends
+softly`, `cells, list items, contents lines and hyphenated ends are hard`.
+
 Lines that an edit joins or breaks (Delete at a line end, words replaced across it, Enter) keep
 their bold and coloured words: the page's own text objects move to the line they are in now
 (`lineObjects.ts`). An object that is broken in two is cut, not typed again (`splitObject.ts`):

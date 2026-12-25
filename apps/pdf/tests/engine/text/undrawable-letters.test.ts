@@ -52,6 +52,8 @@ async function paragraph() {
   const s = await open(PAGE);
   const [run] = runs(s);
   expect(run!.text.split('\n').map((line) => line.trim())).toEqual(LINES.map(hebrew));
+  // the wrap measures from the left edge
+  expect(run!.paragraphLineSlots.some(({ softStart }) => softStart)).toBe(false);
   return { s, run: run! };
 }
 

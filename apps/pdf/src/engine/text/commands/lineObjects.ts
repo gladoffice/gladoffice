@@ -120,7 +120,7 @@ export function relayLines(
       else lettersLost = true;
     }
     const head = withoutObjects(slot);
-    const tail = { ...withoutObjects(slot), matrixE: x, baselineY: y };
+    const tail = { ...withoutObjects(slot), softStart: false, matrixE: x, baselineY: y };
     const after = [...starts.keys()].filter((k) => starts[k]! >= at);
     take(
       head,
