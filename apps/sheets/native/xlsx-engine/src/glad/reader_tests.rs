@@ -615,7 +615,8 @@ fn a_tables_filter_comes_as_the_file_writes_it() {
         .iter()
         .map(|table| table.auto_filter_xml.as_str())
         .collect();
-    assert_eq!(filters, ["", "", inside]);
+    // the second has its buttons off
+    assert_eq!(filters, [r#"<autoFilter ref="A1:B9"/>"#, "", inside]);
 }
 
 /// The criteria the grid has no form for come as the file writes them, beside the shown ones.

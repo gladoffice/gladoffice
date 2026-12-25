@@ -77,7 +77,8 @@ the format of its neighbour, not the colour a rule shows`.
 ### The filter of a file's table
 
 - On a sheet without a filter of its own, the grid's filter is that of the first table, from the top
-  and then the left, that has a header. A choice in it, from its button, Clear, or
+  and then the left, that has a header and its filter buttons on: with them off the table's part has
+  no `<autoFilter>`, and no choice may write one. A choice in it, from its button, Clear, or
   `set_filter_criteria`, is saved in the table, with the rows it hides. It opens with the choice the
   file holds, its totals row is outside it, and what the grid has no form for stays in the file (a
   date group, a hidden button, the sort), as in the sheet's own filter. Until 2026-12-24 no choice in
@@ -90,7 +91,11 @@ the format of its neighbour, not the colour a rule shows`.
 - Filter (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for
   such a filter; until 2026-12-24 only the save said so. Within a table made since the file was
   opened it filters that table.
-- Acceptance (unit): `a choice in one column of a file's table keeps the other column's, on screen, in
+- The save finds a table by its relationship, in Transitional and Strict workbooks alike. Where the
+  sheet names a table that the save does not find, it refuses the filter: a sheet's filter written
+  over a table makes a file Excel repairs.
+- Acceptance (unit): `a table whose filter buttons are off gets no filter, and a later table keeps its
+own`, `a choice in one column of a file's table keeps the other column's, on screen, in
 the file and opened again`, `what the grid has no form for stays in a table's filter: a date group, a
 hidden button, a sort`, `Clear takes a table's criteria away and shows its rows, and the button
 stays`, `the Undo of a choice in a table's filter leaves nothing to save`, `a choice in a table that
@@ -100,7 +105,9 @@ button does` (`apps/sheets/tests/table-filter-edit.test.ts`); `the filter of a f
 turned off, which is said where it is seen` (`apps/sheets/tests/table-filter-notice.test.ts`); `a
 choice in the button of a table that no save writes is refused where it is made`, `Ctrl+Shift+L over
 cells that reach beyond a table is refused, and on the table it is saved`
-  (`apps/sheets/tests/table-filter-choice.test.ts`); Rust:
+  (`apps/sheets/tests/table-filter-choice.test.ts`); `finds the table of a Strict Open XML workbook`,
+  `never lays a sheet's filter over a table it does not find`
+  (`packages/xlsx-gateway/tests/table-filter-persist.test.ts`); Rust:
   `a_tables_filter_comes_as_the_file_writes_it`.
 
 ### Statistics in the status bar

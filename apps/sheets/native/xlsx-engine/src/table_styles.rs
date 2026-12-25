@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 //! Table (`<tableParts>`) and pivot style palettes: built-in and custom
 //! table styles calibrated against Excel, plus the per-sheet table reader.
@@ -808,6 +809,10 @@ pub(crate) fn read_sheet_tables(
                 }
                 Event::Start(element) if element.local_name().as_ref() == "autoFilter" => {
                     in_auto_filter = true;
+                }
+                // a table without the element shows no filter buttons
+                Event::Empty(element) if element.local_name().as_ref() == "autoFilter" => {
+                    auto_filter_xml.write_event(Event::Empty(element))?;
                 }
                 Event::End(element)
                     if element.local_name().as_ref() == "autoFilter" =>

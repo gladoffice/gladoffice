@@ -66,6 +66,7 @@ export const isRelationshipType = (
     | 'chartsheet'
     | 'dialogsheet'
     | 'sheetMetadata'
+    | 'table'
     | 'xlMacrosheet'
     | 'xlIntlMacrosheet',
 ): boolean =>

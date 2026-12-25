@@ -162,6 +162,56 @@ it('a table without a header has no filter, as no save could write one', async (
   expect(f.worksheet.getFilter()).toBeNull()
 })
 
+it('a table whose filter buttons are off gets no filter, and a later table keeps its own', async () => {
+  const files = unzipSync(withTable('', []))
+  const sales = strFromU8(files[TABLE]!).replace(/<autoFilter.*<\/autoFilter>/, '')
+  files[TABLE] = strToU8(sales)
+  await open(zipSync(files))
+  expect(f.worksheet.getFilter()).toBeNull()
+  await choose(0, '20')
+  expect((await f.saved()).result).toBe('unchanged')
+  f.dispose()
+
+  // Sales is now column A alone, and Later, with its buttons on, is B1:C9
+  const second = TABLE.replace('1.xml', '2.xml')
+  const [item, amount, kind] = sales.match(/<tableColumn .*?\/>/g)!
+  const columns = (...of: string[]) =>
+    `<tableColumns count="${of.length}">${of.join('')}</tableColumns>`
+  files[TABLE] = strToU8(
+    sales.replace('A1:C10', 'A1:A10').replace(/<tableColumns.*<\/tableColumns>/, columns(item!)),
+  )
+  files[second] = strToU8(
+    sales
+      .replace('id="1" name="Sales" displayName="Sales"', 'id="2" name="Later" displayName="Later"')
+      .replace('ref="A1:C10" totalsRowCount="1">', 'ref="B1:C9"><autoFilter ref="B1:C9"/>')
+      .replace(/<tableColumns.*<\/tableColumns>/, columns(amount!, kind!)),
+  )
+  const edit = (name: string, from: string, to: string) => {
+    files[name] = strToU8(strFromU8(files[name]!).replace(from, to))
+  }
+  edit(
+    SHEET,
+    '<tableParts count="1"><tablePart r:id="rId1"/>',
+    '<tableParts count="2"><tablePart r:id="rId1"/><tablePart r:id="rId2"/>',
+  )
+  edit(
+    'xl/worksheets/_rels/sheet1.xml.rels',
+    '</Relationships>',
+    `<Relationship Id="rId2" Type="${OFFICE}/table" Target="../tables/table2.xml"/></Relationships>`,
+  )
+  edit(
+    '[Content_Types].xml',
+    '</Types>',
+    `<Override PartName="/${second}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/></Types>`,
+  )
+  await open(zipSync(files))
+  await choose(1, '21', '31')
+  expect(hiddenOnScreen()).toEqual([4, 5, 6, 7, 8, 9])
+  const { parts } = await f.saved()
+  expect(parts[TABLE]).not.toContain('<autoFilter')
+  expect(parts[second]).toContain('<filterColumn colId="0"')
+})
+
 it("the assistant sets a table's filter as its button does", async () => {
   await open(withTable())
   await f.runOps([

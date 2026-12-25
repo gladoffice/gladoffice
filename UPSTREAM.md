@@ -21,8 +21,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
-| xlsx-gateway | `6f20ab6380`    | 6508          |
-| xlsx-engine  | `6f20ab6380`    | 7164          |
+| xlsx-gateway | `6f20ab6380`    | 6554          |
+| xlsx-engine  | `6f20ab6380`    | 7169          |
 | docx-engine  | `6f20ab6380`    | 3054          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -303,6 +303,9 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `src/gateway/xlsx-table-add.ts` asks it for the sheet's own filter. Test: `tests/sheet-children.test.ts`.
 - `src/gateway/xlsx-filter.ts`: a filter written over the same cells keeps the sort and the hidden
   buttons (`src/glad/filter-parts.ts`), and a column can say its criterion as the file does. Test: `apps/sheets/tests/filter-kept-criteria.test.ts`.
+- `src/gateway/xlsx-table-edit.ts`, `src/gateway/xlsx-table-add.ts`: a Strict workbook's tables are
+  found too (`isRelationshipType`), and `src/gateway/xlsx-gateway.ts` refuses a sheet's filter where a
+  table is not found. Test: `tests/table-filter-persist.test.ts`.
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-structure.ts`: a written header cell renames its
   table column and the formulas that name it (`src/glad/table-headers.ts`). Test:
   `tests/table-headers.test.ts`.
@@ -455,7 +458,8 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
 - `src/workbook.rs`: a shared string is cut to Excel's limit and its runs spell its text
   (`src/glad/shared_text.rs`); only the names the save cannot copy block a sheet's copy. Reader tests.
 - `src/worksheet.rs`, `src/table_styles.rs`, `src/lib.rs`, `src/types.rs`: what stands inside the
-  sheet's `<autoFilter>` and a table's, for the criteria the grid has no form for (`file-criteria.ts` in the editor). Reader tests.
+  sheet's `<autoFilter>` and a table's, for the criteria the grid has no form for (`file-criteria.ts` in the editor);
+  an empty one of a table is told from none, as such a table shows no buttons. Reader tests.
 - `src/worksheet.rs`: page breaks of a saved custom view are not the sheet's; an empty logical value is
   none; ISO dates; the average rules' attributes; `#`, `@` and LET names as Excel shows them
   (`src/glad/display_forms.rs`). Reader tests.

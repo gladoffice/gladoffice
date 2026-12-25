@@ -2677,7 +2677,8 @@ async function applyRoutedFilterState(
 ): Promise<void> {
   const match = state.filter?.range ?? state.visibilityRange
   let routed: { table: LocatedTable; area: TableArea } | undefined
-  for (const table of await sheetTableParts(pkg, worksheetPath)) {
+  const tables = await sheetTableParts(pkg, worksheetPath)
+  for (const table of tables) {
     const area = tablePartArea(table)
     if (area === null) continue
     const contains =
@@ -2698,6 +2699,9 @@ async function applyRoutedFilterState(
   }
   const worksheetXml = await pkg.readText(worksheetPath)
   if (routed === undefined) {
+    // it may lie over the table that was not found
+    if ((worksheetXml.match(/<tablePart\b/g) ?? []).length > tables.length)
+      throw new FilterEditError('A table of this sheet cannot be read, so no filter is saved.')
     pkg.write(
       worksheetPath,
       besideCustomViews(worksheetXml, (xml) => applyFilterState(xml, state)),

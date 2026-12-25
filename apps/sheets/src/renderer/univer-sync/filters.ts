@@ -43,8 +43,10 @@ export function applySheetFilter(
   if (state.appliedFilterSheets.has(sheetId)) return
   const sheet = state.file.sheets.find((candidate) => candidate.id === sheetId)
   // The grid holds one filter per sheet: worksheet autoFilter wins, else that of the
-  // first table with a header, without its totals.
-  const table = autoFilter ? undefined : sheet?.tables.find((each) => each.headerRowCount > 0)
+  // first table with a header and its buttons on, without its totals.
+  const table = autoFilter
+    ? undefined
+    : sheet?.tables.find((each) => each.headerRowCount > 0 && each.autoFilterXml)
   const area = autoFilter ?? table?.range
   if (!area) return
   state.appliedFilterSheets.add(sheetId)

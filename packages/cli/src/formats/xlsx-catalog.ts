@@ -122,7 +122,7 @@ const NOTES: Record<string, string> = {
   setTabColor: 'null removes the color',
   protectWorkbook: 'locks the sheet structure; no password',
   setFilterCriteria:
-    'needs a filter without criteria; values (null clears the column) or conditions, Advanced Filter: "> 100" = {filters: [{operator: greaterThan, value: "100"}]}, two joined by and (default: or)',
+    'needs a filter without criteria (this, setFilter and clearFilter refuse a table whose filter has some: change it in the app or Excel); values (null clears the column) or conditions, Advanced Filter: "> 100" = {filters: [{operator: greaterThan, value: "100"}]}, two joined by and (default: or)',
   setPageSetup:
     'paperSize 9 = A4, 1 = Letter; scale and fitToWidth/fitToHeight are exclusive; margins normal|wide|narrow; printArea/printTitles/header/footer null clears; rowBreaks/colBreaks replace the manual breaks',
   addPivot:

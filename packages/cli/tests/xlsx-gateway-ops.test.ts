@@ -225,6 +225,38 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(sheet).not.toMatch(/hidden="1"/)
   })
 
+  it("refuses an op that would lose the criteria of a table's filter, and names the table", async () => {
+    const out = await book(tempDir())
+    expect((await apply(out, [{ op: 'addTable', range: 'A1:B4', name: 'Sales' }])).code).toBe(0)
+    const setCriteria = { op: 'setFilterCriteria', column: 'A', values: ['North'] }
+    // a table without criteria takes a choice
+    const chosen = [{ op: 'setFilter', range: 'A1:B4' }, setCriteria]
+    expect((await apply(out, chosen)).code).toBe(0)
+    const table = (await parts(out)).get('xl/tables/table1.xml')
+    expect(table).toContain('<filterColumn colId="0"><filters><filter val="North"/>')
+
+    const before = readFileSync(out)
+    for (const ops of [
+      [{ op: 'setFilter', range: 'A1:B4' }],
+      [{ op: 'setFilter', range: 'A1:C4' }],
+      [{ op: 'clearFilter' }],
+      [setCriteria],
+      // the table is looked for where the batch has moved it
+      [
+        { op: 'insertRows', row: 1, count: 5 },
+        { op: 'setFilter', range: 'A6:B9' },
+      ],
+    ]) {
+      const refused = await apply(out, ops)
+      expect(refused.code).toBe(1)
+      expect(refused.json().message).toMatch(/table "Sales" has filter criteria.*GladOffice app/)
+      expect(readFileSync(out).equals(before)).toBe(true)
+    }
+    // beside the table nothing is lost
+    expect((await apply(out, [{ op: 'setFilter', range: 'C1:C4' }])).code).toBe(0)
+    expect((await parts(out)).get('xl/tables/table1.xml')).toBe(table)
+  })
+
   it('filters by condition: amount > 100 hides the other rows and saves the custom filter', async () => {
     const out = await book(tempDir())
     const r = await apply(out, [

@@ -792,6 +792,9 @@ never both.
   text; the four comparisons need a number on both sides, so a text cell fails them. The CLI
   hides the rows it fails, as the editor does.
 - The CLI still refuses criteria on a file filter that already has some (as for `values`).
+- Where a table's own filter has criteria, `sheet apply` and MCP refuse `setFilter` over the table,
+  `setFilterCriteria` and `clearFilter`, as this writer cannot keep them. The refusal names the table
+  and sends the user to the app or Excel. A table without criteria takes a choice.
 
 Acceptance (test names):
 
@@ -800,7 +803,8 @@ filter on numbers, text and wildcards`.
 - `apps/sheets/tests/editor-ops-data.test.ts › set_filter_criteria with conditions filters
 by a comparison in grid and save with undo`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › filters by condition: amount > 100 hides
-the other rows and saves the custom filter`.
+the other rows and saves the custom filter`, `refuses an op that would lose the criteria of a
+table's filter, and names the table`.
 
 ### Format Cells parity
 
