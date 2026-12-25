@@ -19,6 +19,7 @@
     RectangleCircle,
     Trash2,
   } from '../vendor/lucide/icons'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import type { Key } from '../i18n'
@@ -60,7 +61,13 @@
   }
 </script>
 
-<aside class="pe-layers" class:pe-sheet-open={ed.layersOpen} aria-label={ed.t('layers')} {id}>
+<aside
+  class="pe-layers"
+  class:pe-sheet-open={ed.layersOpen}
+  aria-label={ed.t('layers')}
+  {id}
+  {@attach (node) => keepFocus(node)}
+>
   <h3>{ed.t('layers')}</h3>
   <!-- the header: the blend mode (named, not labelled) on its own row, the opacity below -->
   <div class="pe-layers-head" data-pe-layers-head>

@@ -296,6 +296,24 @@ describe('the rail buttons and keys', () => {
     expect(editor.doc.pages.map((p) => p.id)).toEqual(ids)
   })
 
+  it('Delete on a thumbnail hands the focus to the next slide, and keeps it in the rail', async () => {
+    const { rail } = await open()
+    editor.addPage()
+    editor.addPage()
+    flushSync()
+    const press = async (at: number) => {
+      const thumb = thumbs(rail)[at]!
+      editor.setPageIndex(at)
+      thumb.focus()
+      thumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }))
+      flushSync()
+      await new Promise((resolve) => setTimeout(resolve))
+      return document.activeElement
+    }
+    expect(await press(1)).toBe(thumbs(rail)[1])
+    expect(rail.contains(await press(1))).toBe(true)
+  })
+
   it('Ctrl+A in the rail chooses every slide', async () => {
     const { rail } = await open()
     editor.addPage()
