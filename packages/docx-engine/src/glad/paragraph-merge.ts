@@ -4,6 +4,7 @@
 // differ do the new bytes take the place of the original's.
 import { decodeEntities } from '../parse-xml-text'
 import { attrsOfTag, closeOf, splitElement, tokens } from './block-revision-xml'
+import { withDropdownText } from './dropdown-text'
 import { firstElement } from './values'
 
 /** an element round some of the text: a tracked change, a link, a control, a run, its text */
@@ -41,6 +42,8 @@ export function itemsOf(xml: string): Item[] {
   const items: Item[] = []
   let path: readonly Frame[] = []
   const names = new Map<string, string>()
+  /** the begin of each field open here, '' once its separate has come */
+  const fields: string[] = []
   const add = (text: string, key = '', mark?: string) => items.push({ xml: text, path, key, mark })
   const toks = tokens(xml)
   for (let i = 0; i < toks.length; i++) {
@@ -109,7 +112,19 @@ export function itemsOf(xml: string): Item[] {
       add(whole, `char${BREAKS[attrs['w:type']!] ?? (attrs['w:clear'] ? '\u001e' : '\n')}`)
     else if (CHARS[name]) add(whole, `char${CHARS[name]}`)
     else if (SHOWN_CHOICE.test(whole)) add(whole, 'w:drawing')
-    else add(whole, SILENT.test(name) ? '' : name + (attrs['w:fldCharType'] ?? ''))
+    else {
+      const type = attrs['w:fldCharType']
+      if (type === 'begin') fields.push(whole)
+      else if (type === 'separate') fields.splice(-1, 1, '')
+      const begin = type === 'end' && fields.pop()
+      // Word leaves out the separate of a form field and a list's chosen entry, the writer does not
+      if (begin) {
+        add('', 'w:fldCharseparate')
+        const [, chosen = ''] = /<w:t>([^<]*)/.exec(withDropdownText(begin)) ?? []
+        for (const char of decodeEntities(chosen)) add('', `char${char}`)
+      }
+      add(whole, SILENT.test(name) ? '' : name + (type ?? ''))
+    }
     i = last
   }
   return items

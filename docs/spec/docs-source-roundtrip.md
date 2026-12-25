@@ -160,6 +160,9 @@ rules those cases hold:
   - `text in an inline shape is edited in the shape`
   - `a line in a bound content control loses the binding when edited, not before`
   - `a bound control in a line loses the binding when its own text changes, not the text beside it`
+  - `Enter inside a content control of a header writes its id once` (`apps/docs/tests/hf-editor.test.ts`)
+  - `typing beside a phonetic guide in a header keeps its reading` (the same file)
+  - `a page number added above a table that begins the header is saved above it` (the same file)
   - `a footer edit keeps the pictures and tables of a content control, once`
   - `set_header_footer keeps the text after a symbol and refuses a locked line` (docs-core)
   - `set_header_footer leaves a line whose text stays as it was` (docs-core)
@@ -357,6 +360,8 @@ one; an unedited paragraph costs nothing.
 - **A last check of every paragraph written:** text and the parts of a field stand in runs, no
   run in a run, fields begin and end as often as asked for, and the text and objects are the ones
   asked for. A merge that fails it is written as a whole.
+- **A check box or list form field** without a separate, as Word writes it, is read as one whose
+  result is empty, or the list's chosen entry, so its paragraph is merged as any other.
 - **The paragraph's own properties** are written as before, and only when they changed.
 - **When the original cannot be told piece by piece from the paragraph as opened** (an XML
   comment before its properties, `xml:space` on the part's root), or the edit cuts a
@@ -548,6 +553,18 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `goes with the whole paragraph when that is deleted`
   - `outlives Reject All of what was tracked around it`
   - `reaches a paragraph restyled in the same session`
+- **Bookmarks and comment ends stay in a join.** A paragraph joined to the one before keeps the
+  bookmarks and comment ends of both, as Word, so that a cross-reference to it still leads there;
+  deleted whole, or empty, it takes its own along (`apps/docs/tests/bookmark-join.test.ts`).
+  In Word a bookmark is a position in the text; the editor knows only its paragraph. So after a
+  join, Enter leaves all of them with one half, and a cross-reference to the second leads to the
+  first; Undo sets them apart. In a table cell each stays at its text, as the cell's writer keeps
+  the file's own. A bookmark that starts in one paragraph and
+  ends in another still loses its end when the paragraph where it ends is joined
+  - `keep each bookmark exactly once in any order of joins, splits, Undo and Redo`
+  - `in a table cell each keep their bookmark at its text, also after Enter`
+  - `keep the bookmarks of both, by Backspace, Delete or a deleted selection`
+  - `leave a bookmark with the part of its text that a drag takes elsewhere`
 - **Fields and comment ranges stay** (owner decision, 2026-12-08; the round trip found them
   lost, so the field guard refused the save). A field in a table cell or text box that the
   editor does not model (MERGEFIELD, SEQ, a formula, IF with the fields nested in its code,

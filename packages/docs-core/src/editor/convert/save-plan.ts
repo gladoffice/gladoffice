@@ -812,21 +812,24 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         applyRawPPr(generated, base!)
       } else if (original) {
         // A split twin has the settings and the mark's look of its source, but pPrChange and the
-        // section's end belong only to the anchored original, and so do the bookmark/comment
-        // anchors both hold.
+        // section's end belong only to the anchored original.
         delete generated.pPrChange
         const rawPPr = stripPPrChange(base!.rawPPr ?? '')
         const sectPr = firstElement(rawPPr, 'w:sectPr')
         if (rawPPr) applyRawPPr(generated, { ...base!, rawPPr: rawPPr.replace(sectPr, '') })
-        const held = markHolders.get(idx)?.attrs
-        for (const name of PARAGRAPH_ANCHORS) {
-          const left = generated[name]?.filter((id) => !(held?.[name] as string[])?.includes(id))
-          if (left?.length) generated[name] = left
-          else delete generated[name]
-        }
         // A grouped shell (partial open/close of a multi-block sdt) must be emitted
         // exactly once, by the anchor (shellRoundHalves puts it round all halves).
         if (generated.sdtShell?.group !== undefined) delete generated.sdtShell
+      }
+      // what the original holds is its own, and of new halves the first keeps what a join took in
+      const held = original && !replacesOriginal ? markHolders.get(idx)?.attrs : undefined
+      for (const name of replacesOriginal ? [] : PARAGRAPH_ANCHORS) {
+        const left = generated[name]?.filter(
+          (id) => !(held?.[name] as string[])?.includes(id) && !placed.has(`${name} ${id}`),
+        )
+        left?.forEach((id) => placed.add(`${name} ${id}`))
+        if (left?.length) generated[name] = left
+        else delete generated[name]
       }
       pushBlock({
         kind: 'generated',
@@ -839,6 +842,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   // of the halves of a split paragraph the first with text is the original, unless its mark was
   // inserted or the section ends with the last
   const markHolders = new Map<unknown, PmNode>()
+  /** the anchors written on paragraphs that are not the original */
+  const placed = new Set<string>()
   for (const node of doc.content ?? []) {
     const first = markHolders.get(node.attrs?.docxIndex)
     const held = first?.attrs

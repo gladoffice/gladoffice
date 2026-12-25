@@ -437,7 +437,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/parse.ts`: calls into `src/glad/` for whole-block revisions (`tests/block-revision-xml.test.ts`),
   field code kept as read (`tests/fields-set-symbol.test.ts`, `tests/citation-notes.test.ts`), inline
   content controls (`tests/inline-sdt.test.ts`), the lines, boxes and pictures of headers
-  (`tests/hf-paragraphs.test.ts`), hidden drawings, canvases and side wrap
+  (`tests/hf-paragraphs.test.ts`), a phonetic guide in a header line
+  (`apps/docs/tests/hf-editor.test.ts`), hidden drawings, canvases and side wrap
   (`tests/drawing-shapes-fidelity.test.ts`), text beside charts and SmartArt
   (`tests/anchored-drawing-text.test.ts`), linked pictures as a placeholder
   (`tests/linked-image.test.ts`), our equation converter (`tests/math-display.test.ts`), page paper

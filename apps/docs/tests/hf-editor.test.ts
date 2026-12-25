@@ -22,7 +22,11 @@ import {
   mountHfEditor,
   type HfEditorHandle,
 } from '@gladoffice/docs-core/editor/hf-editor'
-import { hfWithoutPageMarks, makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
+import {
+  hfWithoutPageMarks,
+  hfWithPageNumber,
+  makeGapHfEl,
+} from '@gladoffice/docs-core/editor/hf-dom'
 import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
 import { hfFromPart } from '@gladoffice/docs-core/editor/hf-sections'
 import JSZip from 'jszip'
@@ -93,6 +97,72 @@ describe('a header that holds tracked changes', () => {
     const xml = await save((value) => applyHfText(value, hfEditText(value) + '\nMore'))
     expect(xml).toContain('More')
     expect(count(xml)).toEqual(count(was))
+  })
+})
+
+/** the header part of `inner` after `act` in its editor */
+async function editedHeader(
+  inner: string,
+  act: (editor: Editor) => void,
+  before = (value: HeaderFooter) => value,
+): Promise<string> {
+  const parsed = await parseDocx(
+    await buildDocx({ bodyXml: '<w:p><w:r><w:t>Body</w:t></w:r></w:p>', headerXml: inner }),
+  )
+  let header = before({ text: '', pageNumber: false, paras: parsed.headerParas! })
+  const { editor, handle } = mount(header, (next) => (header = next))
+  act(editor)
+  handle.exit()
+  const blocks = parsed.blocks.map(
+    (b) => ({ kind: 'original', docxIndex: b.docxIndex }) as SaveBlock,
+  )
+  const zip = await JSZip.loadAsync(await saveDocx(parsed, blocks, { header }))
+  return zip.file('word/header1.xml')!.async('string')
+}
+
+describe('the markup in a header line', () => {
+  const r = (text: string) => `<w:r><w:t>${text}</w:t></w:r>`
+
+  it('Enter inside a content control of a header writes its id once', async () => {
+    const id = '<w:id w:val="77"/>'
+    const xml = await editedHeader(
+      `<w:p>${r('To')}<w:sdt><w:sdtPr>${id}<w:text/></w:sdtPr><w:sdtContent>${r('Smith')}</w:sdtContent></w:sdt></w:p>`,
+      (editor) => editor.chain().setTextSelection(6).splitBlock().run(),
+    )
+    expect(xml.match(/<w:t[ >][^<]*/g)!.map((t) => t.split('>')[1])).toEqual(['To', 'Smi', 'th'])
+    expect(xml.split(id)).toHaveLength(2)
+    expect(xml.indexOf(id)).toBeLessThan(xml.indexOf('Smi'))
+  })
+
+  it('typing beside a phonetic guide in a header keeps its reading', async () => {
+    const guide = `<w:r><w:ruby><w:rubyPr><w:hps w:val="10"/></w:rubyPr><w:rt>${r('かん')}</w:rt><w:rubyBase>${r('漢')}</w:rubyBase></w:ruby></w:r>`
+    const xml = await editedHeader(`<w:p>${guide}${r('One')}</w:p>`, (editor) => {
+      expect(editor.getHTML()).toContain('<rt>かん</rt>')
+      editor.commands.insertContentAt(editor.state.doc.content.size - 1, ' typed')
+    })
+    expect(xml).toContain(guide)
+    expect(xml).toContain('typed')
+  })
+
+  it('a page number added above a table that begins the header is saved above it', async () => {
+    const table = `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc><w:tcPr/><w:p>${r('Cell')}</w:p></w:tc></w:tr></w:tbl>`
+    for (const typed of [false, true]) {
+      const xml = await editedHeader(
+        `${table}<w:p>${r('Line')}</w:p>`,
+        (editor) => void (typed && editor.commands.insertContentAt(2, 'x')),
+        (value) => hfWithPageNumber(value, undefined, 'center'),
+      )
+      expect(xml).toContain(table)
+      expect(xml.search(/ PAGE /)).toBeGreaterThan(0)
+      expect(xml.search(/ PAGE /)).toBeLessThan(xml.indexOf(table))
+      expect(xml.indexOf('Line')).toBeGreaterThan(xml.indexOf(table))
+    }
+  })
+
+  it('the assistant writes a line that begins with a phonetic guide as text', () => {
+    const ruby = { rt: 'かん', xml: '<w:ruby/>' }
+    const next = applyHfText({ text: '', paras: [{ runs: [{ text: '漢', ruby }] }] }, 'New')
+    expect(next.paras![0]!.runs).toEqual([{ text: 'New' }])
   })
 })
 

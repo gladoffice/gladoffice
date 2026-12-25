@@ -5,6 +5,9 @@ import { Editor } from '@tiptap/core'
 import { nextNoteId, parseDocx, type NoteInfo } from '@gladoffice/docx-engine'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
+import { PHASED_MIN_BLOCKS, setContentPhased } from '@gladoffice/docs-core/phased-content'
+import { appendStreamedNodes } from '../src/renderer/file-load'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { notesPart } from './helpers/notes'
 import { deleteNote, submitNote, type ReviewContext } from '../src/renderer/review-actions'
@@ -207,6 +210,117 @@ describe('the numbers after a mark comes or goes', () => {
     expect(nums(editor)).toEqual([
       ['1', 1],
       ['4', 3],
+    ])
+    editor.destroy()
+  })
+
+  it('a note marked in the caption of a kept picture or chart is counted', async () => {
+    const field = '<w:fldSimple w:instr=" SEQ Figure "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+    const picture =
+      '<w:r><w:drawing><wp:inline><wp:extent cx="9525" cy="9525"/><a:graphic><a:graphicData><pic:pic><pic:blipFill><a:blip r:embed="rIdImg1"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'
+    const caption = `<w:p>${picture}<w:r><w:t>Figure </w:t></w:r>${field}${ref(2)}</w:p>`
+    const editor = await openBody(
+      para('a', ref(1)) + caption + para('b', ref(3)) + para('c', ref(4)),
+    )
+    expect(editor.state.doc.child(1).type.name).toBe('docProtected')
+    takeOut(editor, '4')
+    expect(nums(editor)).toEqual([
+      ['1', 1],
+      ['3', 3],
+    ])
+    takeOut(editor, '1')
+    expect(nums(editor)).toEqual([['3', 2]])
+    // the caption goes, and its note with it
+    editor.commands.setNodeSelection(editor.state.doc.child(0).nodeSize)
+    editor.commands.deleteSelection()
+    expect(nums(editor)).toEqual([['3', 1]])
+    editor.destroy()
+  })
+
+  it('a section break that goes without a mark takes its restart along', async () => {
+    const editor = await openBody(
+      para('a', ref(1)) + para('end', '', BREAK) + para('c', ref(3)),
+      RESTART,
+    )
+    expect(nums(editor).map(([, num]) => num)).toEqual([1, 1])
+    const from = editor.state.doc.child(0).nodeSize
+    editor.view.dispatch(editor.state.tr.delete(from, from + editor.state.doc.child(1).nodeSize))
+    expect(nums(editor).map(([, num]) => num)).toEqual([1, 2])
+    editor.commands.undo()
+    expect(nums(editor).map(([, num]) => num)).toEqual([1, 1])
+    editor.destroy()
+  })
+
+  it('what loads after a mark was put in follows it, also after Undo', async () => {
+    const editor = await openBody(para('a', ref(1)) + para('b'))
+    const late = editor.schema.nodes.docNoteRef!.create({ kind: 'footnote', id: '2', num: 2 })
+    editor.view.dispatch(
+      editor.state.tr.insert(
+        1,
+        editor.schema.nodes.docNoteRef!.create({ kind: 'footnote', id: '9', num: 1 }),
+      ),
+    )
+    const para2 = editor.schema.nodes.docParagraph!.create(null, late)
+    const { tr } = editor.state
+    editor.view.dispatch(
+      tr
+        .insert(tr.doc.content.size, para2)
+        .setMeta('addToHistory', false)
+        .setMeta(PHASED_APPEND, true),
+    )
+    expect(nums(editor)).toEqual([
+      ['9', 1],
+      ['1', 2],
+      ['2', 3],
+    ])
+    editor.commands.undo()
+    expect(nums(editor)).toEqual([
+      ['1', 1],
+      ['2', 2],
+    ])
+    editor.commands.redo()
+    expect(nums(editor).map(([, num]) => num)).toEqual([1, 2, 3])
+    editor.destroy()
+  })
+
+  it('a mark put in while a long file loads counts in its very last block too', async () => {
+    const last = PHASED_MIN_BLOCKS + 99
+    const body = Array.from({ length: last + 1 }, (_, i) =>
+      para(`p${i}`, i === 0 ? ref(1) : i === last ? ref(2) : ''),
+    )
+    const file = await parseDocx(
+      await buildDocx({ bodyXml: body.join(''), ...notesPart('footnote', [1, 2]) }),
+    )
+    const editor = await openBody(para('a'))
+    editor.storage.noteNumbers.file = file
+    const chunks: (() => void)[] = []
+    setContentPhased(
+      {
+        owner: editor.view,
+        setContent: (doc) =>
+          void editor
+            .chain()
+            .setMeta(PHASED_APPEND, true)
+            .setContent(doc as never)
+            .run(),
+        appendNodes: (nodes) => appendStreamedNodes(editor, nodes),
+        isDestroyed: () => false,
+        resetHistory: () => {},
+        setLoading: () => {},
+        getDirty: () => true,
+        setDirty: () => {},
+      },
+      blocksToPmDoc(file.blocks) as never,
+      (chunk) => chunks.push(chunk),
+    )
+    const added = editor.schema.nodes.docNoteRef!.create({ kind: 'footnote', id: '9', num: 1 })
+    editor.view.dispatch(editor.state.tr.insert(1, added))
+    expect(chunks.length).toBeGreaterThan(0)
+    while (chunks.length) chunks.shift()!()
+    expect(nums(editor)).toEqual([
+      ['9', 1],
+      ['1', 2],
+      ['2', 3],
     ])
     editor.destroy()
   })

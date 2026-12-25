@@ -167,6 +167,23 @@ export function editedLine(
   return editedParagraph(pXml, write(model), write(line, typed))
 }
 
+/** the lines, each content control's id only in the first line that holds a part of it */
+export function withIdsOnce(lines: HfParagraph[]): HfParagraph[] {
+  const before = new Set<number>()
+  return lines.map((line) => {
+    const own = new Set<number>()
+    const once = (sdt: InlineSdt): InlineSdt => {
+      own.add(sdt.key)
+      const parent = sdt.parent && once(sdt.parent)
+      const pr = before.has(sdt.key) ? sdt.pr.replace(/<w:id\b[^>]*\/>/g, '') : sdt.pr
+      return { ...sdt, pr, ...(parent ? { parent } : {}) }
+    }
+    const runs = line.runs.map((run) => (run.sdt ? { ...run, sdt: once(run.sdt) } : run))
+    for (const key of own) before.add(key)
+    return own.size ? { ...line, runs } : line
+  })
+}
+
 const textOf = (runs: readonly Run[]) => runs.map((r) => r.text).join('')
 
 /** a line's `runs`, each content control in them unbound once its text is not the one it was read with */

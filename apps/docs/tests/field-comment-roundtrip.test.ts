@@ -441,8 +441,7 @@ describe('kept fields stay one field', () => {
       '<w:r><w:instrText xml:space="preserve"> FORMDROPDOWN </w:instrText></w:r>' +
       '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
     const out = saved(await editAndSave(table([`${run('Dept ')}${dropdown}`]), typeAt('Dept')))
-    expect(out.xml).toMatch(/<w:ddList>.*FORMDROPDOWN.*separate.*Engineering.*fldCharType="end"/)
-    expect(out.xml.match(/Engineering/g)).toHaveLength(2)
+    expect(out.xml).toContain(dropdown)
   })
 
   it('a simple field result formatted in part writes one field', async () => {
