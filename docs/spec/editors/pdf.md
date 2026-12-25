@@ -139,6 +139,14 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     files of the corpus a save went from 1.22 to 0.95 times the size of its file, in the same
     time. Our own readers of a save (`readCanonicalPdf`) ask for it with the objects in the open
     (`save({ open: true })`). Tests: `apps/pdf/tests/engine/packed-save.test.ts`.
+  - **A picture is saved once, however often it is drawn** (2026-12-25). PDFium makes an object of
+    its own for every copy of a watermark picture, and for a page's pictures and fonts with every
+    page it copies. The rewrite of a full save, of Pages per sheet and of Split into grid writes
+    pictures and font programs that are the same, byte for byte, as one object that all of them
+    use (`rewriteCanonicalPdf` in `compact.ts`), except in a protected file. Tests:
+    `a rewrite writes the same picture or font program once, and nothing that differs`
+    (`compact.test.ts`), `saves a watermark picture once, however often it is drawn`
+    (`decorations.test.ts`).
   - **Saves are finished in a worker** (2026-12-24). Only PDFium's write needs the page's
     instance. What follows, our own additions and taking out what was deleted, is bytes and
     plain data in, bytes out (`finish-save.ts`), and runs in a worker without PDFium for a Save, a

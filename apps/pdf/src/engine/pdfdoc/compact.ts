@@ -281,6 +281,21 @@ export function readCanonicalPdf(bytes: Uint8Array): CanonicalPdf {
   return { trailer, numbers: [...offsets.keys()], object };
 }
 
+const setLength = (value: Value, stream: Uint8Array) =>
+  set(value, 'Length', { kind: 'atom', raw: String(stream.length) });
+
+function isPictureOrFont(value: Value): boolean {
+  const subtype = get(value, 'Subtype');
+  return (
+    !!get(value, 'Length1') ||
+    (subtype?.kind === 'atom' &&
+      ['/Image', '/Type1C', '/CIDFontType0C', '/OpenType'].includes(subtype.raw))
+  );
+}
+
+const sameBytes = (a: Uint8Array, b: Uint8Array) =>
+  a.length === b.length && a.every((byte, i) => byte === b[i]);
+
 export function rewriteCanonicalPdf(
   bytes: Uint8Array,
   options: {
@@ -301,6 +316,27 @@ export function rewriteCanonicalPdf(
   };
   options.mutate?.({ trailer, numbers: [...offsets.keys()], object, add });
   const needed = new Set<number>();
+  // each object of a protected file is encrypted in its own way
+  const isProtected = !!get(trailer, 'Encrypt');
+  const alike = new Map<string, { num: number; stream: Uint8Array }[]>();
+  const written = new Map<number, number>();
+  /** The object that is written for `num`: another one when that is the same picture or font program. */
+  const writtenAs = (num: number): number => {
+    const known = written.get(num);
+    if (known !== undefined) return known;
+    written.set(num, num);
+    const { value, stream, gen } = object(num);
+    if (!stream || gen || isProtected || !isPictureOrFont(value)) return num;
+    setLength(value, stream);
+    // a picture's mask is in it as the object that is written for it
+    const key = emit(value)!;
+    const others = alike.get(key) ?? [];
+    alike.set(key, others);
+    const same = others.find((other) => sameBytes(other.stream, stream));
+    if (same) written.set(num, same.num);
+    else others.push({ num, stream });
+    return same?.num ?? num;
+  };
   const emit = (value: Value): string | null => {
     if (value.kind === 'atom') return value.raw;
     if (value.kind === 'ref') {
@@ -308,8 +344,9 @@ export function rewriteCanonicalPdf(
       const entry = added.get(value.num) ?? offsets.get(value.num);
       if (!entry) return 'null';
       if (entry.gen !== value.gen) fail();
-      needed.add(value.num);
-      return `${value.num} ${value.gen} R`;
+      const num = writtenAs(value.num);
+      needed.add(num);
+      return `${num} ${value.gen} R`;
     }
     if (value.kind === 'array')
       return `[${value.items
@@ -327,7 +364,7 @@ export function rewriteCanonicalPdf(
   trailer.pairs = trailer.pairs.filter(
     (p) => !['Size', 'Type', 'DecodeParms'].includes(name(p.key)),
   );
-  const packed = options.packed && !get(trailer, 'Encrypt');
+  const packed = options.packed && !isProtected;
   const trailerText = emit(trailer)!;
   const parts = [fromLatin1(src.slice(0, src.indexOf('\n') + 1) + '%\xE2\xE3\xCF\xD3\n')];
   let at = parts[0]!.length;
@@ -347,8 +384,7 @@ export function rewriteCanonicalPdf(
   for (const num of needed) {
     const obj = object(num);
     // a length must not be in a pack: a reader needs it to find where a stream ends
-    if (packed && obj.stream)
-      set(obj.value, 'Length', { kind: 'atom', raw: String(obj.stream.length) });
+    if (packed && obj.stream) setLength(obj.value, obj.stream);
     const body = emit(obj.value);
     if (body === null) fail();
     if (packed && !obj.stream && !obj.gen) loose.push({ num, body });

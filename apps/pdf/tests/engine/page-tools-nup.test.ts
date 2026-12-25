@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest';
-import { firstCharacterBox, numberedPages } from './helpers/page-tools';
+import { firstCharacterBox, numberedPages, sharedPicture } from './helpers/page-tools';
+import { get } from '@/engine/pdfdoc/compact';
 import { createNup } from '@/engine/pdfdoc/page-tools-nup';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractDocumentText, extractPageText } from '@/engine/pdfium/text';
@@ -90,6 +91,18 @@ it('PDF N-up handles blank, mixed-size and rotated pages and a partially filled 
     source.dispose();
     output.dispose();
   }
+});
+
+it('PDF N-up keeps one copy of a picture that several pages share', async () => {
+  const output = await PdfDocument.open(
+    await createNup(sharedPicture(), { perSheet: 2, direction: 'horizontal', separator: false }),
+  );
+  const pdf = output.readForCopy();
+  expect(output.pageCount).toBe(2);
+  expect(pdf.numbers.filter((num) => get(pdf.object(num).value, 'ColorSpace'))).toHaveLength(1);
+  const { data, width } = renderPage(output, 0, { scale: 1 });
+  for (const x of [50, 150]) expect(data[(100 * width + x) * 4]).toBe('P'.charCodeAt(0));
+  output.dispose();
 });
 
 it('PDF N-up preserves visible annotation and widget appearances as vector content', async () => {
