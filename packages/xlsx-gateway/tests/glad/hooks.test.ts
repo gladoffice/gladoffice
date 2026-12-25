@@ -16,8 +16,9 @@ import { setChartPartPatch } from '../../src/glad/chart-patch'
 import { changed, clear, MARKED, partsOf, withText } from '../deleted-content-kit'
 
 type Plan = Parameters<typeof planCellEditsToXlsx>
+type Wish = { [Place in keyof Plan & `${number}`]?: Plan[Place] }
 /** a save with these arguments of the plan, by their place */
-async function save(book: Buffer, wish: Partial<Plan>, source?: EntrySource) {
+async function save(book: Buffer, wish: Wish, source?: EntrySource) {
   const args = Object.assign([source ?? (await createBufferEntrySource(book)), []], wish)
   // Array.from fills the places left out, which then take their defaults
   const plan = await planCellEditsToXlsx(...(Array.from(args) as unknown as Plan))
