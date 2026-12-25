@@ -5,19 +5,24 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
-import { resolvePropChangeXml } from '@gladoffice/docx-engine'
+import { mergeRPrModel, resolvePropChangeXml } from '@gladoffice/docx-engine'
 import {
   EAST_ASIAN_FIELDS,
+  type FormatChange,
+  formatSnapshot,
   isParagraph,
   joinedAnchors,
   markRevision,
   PARAGRAPH_FORMAT_FIELDS,
   PARAGRAPH_STRUCTURE_FIELDS,
+  parsed,
+  paragraphSnapshot,
   type RevisionRange,
   stripTrackMarker,
   takesFormat,
   TEXT_STYLE_FIELDS,
   TRACK_IGNORE,
+  underAccepted,
 } from './revision-fields'
 
 /** a paragraph mark that is settled; `end`: the end of its text in the document before */
@@ -31,6 +36,7 @@ interface SettledMark {
 
 /** the file's record of a format change, with the run properties before it */
 const RPR_CHANGE = /<w:rPrChange\b(?:[^>]*\/>|[^>]*>([\s\S]*?)<\/w:rPrChange>)/
+const OLD_RPR = /<w:rPr\s*\/>|<w:rPr[\s>][\s\S]*<\/w:rPr>/
 
 /** The attributes of `first` joined with `last`: Word keeps those of the last mark. */
 function joinedAttrs(first: PmNode, last: PmNode, deleted: boolean) {
@@ -144,22 +150,11 @@ export function applyRevisions(
       const nodePos = inside.pos - 1
       const node = inside.deletedAcross ? null : tr.doc.nodeAt(nodePos) // null: gone above
       if (node?.attrs.pPrChange != null) {
+        const info = (parsed(node.attrs.pPrChange) ?? {}) as FormatChange
+        const over = all ? null : info.over
         if (mode === 'reject') {
-          const oldFormatStr = node.attrs.pPrChange as string
-          let old: Record<string, unknown> = {}
-          /** another author's change under this one, which stays */
-          let under: unknown = null
-          try {
-            const info = JSON.parse(oldFormatStr)
-            if (info?.over && !all) {
-              under = info.over.change
-              info.old = info.over.now
-            }
-            old = (info?.old ?? {}) as Record<string, unknown>
-            if (info?.oldAlign !== undefined) old = { ...old, align: info.oldAlign }
-          } catch {
-            /* ignore */
-          }
+          let old = over?.now ?? info.old ?? {}
+          if (info.oldAlign !== undefined) old = { ...old, align: info.oldAlign }
           const oldFormat = (
             old.format && typeof old.format === 'object' ? old.format : old
           ) as Record<string, unknown>
@@ -183,11 +178,13 @@ export function applyRevisions(
           const isSame =
             oldType === node.type &&
             Object.keys(restore).every((field) => restore[field] === (node.attrs[field] ?? null))
-          const pPrChange = under ? JSON.stringify(under) : isSame ? '' : null
+          const pPrChange = over ? JSON.stringify(over.change) : isSame ? '' : null
           tr.setNodeMarkup(nodePos, oldType, { ...node.attrs, pPrChange, ...restore })
         } else {
-          // accept: just clear the pPrChange attr (keep current format)
-          tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, pPrChange: null })
+          // accept: the current format stays, and another author's change under this one
+          const under = over && underAccepted(over.change, over.now, { ...paragraphSnapshot(node) })
+          const pPrChange = under ? JSON.stringify(under) : null
+          tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, pPrChange })
         }
       }
       continue
@@ -206,8 +203,11 @@ export function applyRevisions(
         const ts = node.marks.find((m) => m.type.name === 'docTextStyle')
         const raw = (ts?.attrs.rawRPr ?? null) as string | null
         const record = RPR_CHANGE.exec(raw ?? '')
+        const over = all ? null : rpr?.attrs.over
+        const under =
+          mode === 'accept' && over && underAccepted(over.change, over.now, formatSnapshot(node))
+        if (under) tr.addMark(from, to, rprChange!.create({ ...under, oldRPr: null }))
         if (mode === 'reject' && rpr) {
-          const over = all ? null : rpr.attrs.over
           const old = (over?.now ?? rpr.attrs.old ?? {}) as Record<string, unknown>
           if (over) tr.addMark(from, to, rprChange!.create(over.change))
           for (const flag of ['bold', 'italic', 'underline', 'strike'] as const) {
@@ -234,12 +234,16 @@ export function applyRevisions(
             if (ts || hasAny) tr.addMark(from, to, tsType.create(nextAttrs))
           }
         }
-        if (mode === 'accept' && ts && record)
-          tr.addMark(
-            from,
-            to,
-            ts.type.create({ ...ts.attrs, rawRPr: raw!.replace(record[0], () => '') }),
-          )
+        if (mode === 'accept' && ts && record) {
+          const kept = under
+            ? record[0].replace(
+                OLD_RPR,
+                (rPr) => mergeRPrModel(rPr, { ...under.old, text: '' }, false) || '<w:rPr/>',
+              )
+            : ''
+          const rawRPr = raw!.replace(record[0], () => kept)
+          tr.addMark(from, to, ts.type.create({ ...ts.attrs, rawRPr }))
+        }
       })
       continue
     }

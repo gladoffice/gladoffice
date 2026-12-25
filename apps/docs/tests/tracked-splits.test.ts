@@ -170,6 +170,118 @@ it('a paste before a bookmarked paragraph, typed over: Reject All leaves the boo
   })
 })
 
+describe("one author's format over another's", () => {
+  const FLAGS = ['bold', 'italic', 'strike'] as const
+  const change = (tag: string) =>
+    `<w:${tag}Change w:id="4" w:author="Bob" w:date="2026-12-01T00:00:00Z"><w:${tag}/></w:${tag}Change>`
+  const bold = run('One').replace('<w:r>', `<w:r><w:rPr><w:b/>${change('rPr')}</w:rPr>`)
+  const FILE = `<w:p><w:pPr><w:jc w:val="right"/>${change('pPr')}</w:pPr>${bold}</w:p>${p('Two')}`
+  /** the format of each character and paragraph */
+  const look = (editor: Editor) => {
+    const out: Record<string, unknown> = {}
+    editor.state.doc.descendants((node, pos) => {
+      if (node.isTextblock) out[`${pos} align`] = node.attrs.align ?? null
+      for (let i = 0; node.isText && i < node.text!.length; i++)
+        for (const flag of FLAGS)
+          out[`${pos + i} ${flag}`] = node.marks.some(({ type }) => type.name === flag)
+    })
+    return out
+  }
+  const as = (editor: Editor, author: string) => {
+    track(editor)
+    editor.storage.trackChanges.author = author
+  }
+  /** random formats, one after the other */
+  const format = (editor: Editor, seed: number, author: string) => {
+    let state = seed
+    const random = (n: number) => {
+      state = (state * 1103515245 + 12345) % 2147483648
+      return Math.floor((state / 2147483648) * n)
+    }
+    as(editor, author)
+    for (let i = 0; i < 3; i++) {
+      const from = after(editor, random(2) ? 'One' : 'Two', 0)
+      editor.commands.setTextSelection({ from: from + random(3), to: from + 3 })
+      const flag = FLAGS[random(4)]
+      if (flag) editor.commands.toggleMark(flag)
+      else
+        editor.commands.updateAttributes('docParagraph', {
+          align: ['center', 'both', null][random(3)],
+        })
+    }
+  }
+
+  for (const [name, body] of Object.entries({ 'just made': p('One'), "the file's": FILE }))
+    it(`accepted leaves the other pending, live and saved: ${name}`, async () => {
+      const mine = (editor: Editor) => {
+        const selectAll = () => select(editor, 'One', 'One')
+        if (body !== FILE) {
+          as(editor, 'Bob')
+          selectAll()
+          editor.commands.toggleMark('bold')
+          editor.commands.updateAttributes('docParagraph', { align: 'right' })
+        }
+        as(editor, 'Me')
+        selectAll()
+        editor.commands.toggleMark('italic')
+        editor.commands.updateAttributes('docParagraph', { keepNext: true })
+        applyRevisionsBy(editor, 'Me', 'accept')
+        const left = collectRevisions(editor.state.doc)
+        expect(left.map(({ author, kind }) => [author, kind])).toEqual([
+          ['Bob', 'pPrChange'],
+          ['Bob', 'rPrChange'],
+        ])
+      }
+      const settled = (editor: Editor) => {
+        applyRevisionsBy(editor, 'Bob', 'reject')
+        expect(collectRevisions(editor.state.doc)).toEqual([])
+        expect(look(editor)).toMatchObject({ '0 align': null, '1 bold': false, '1 italic': true })
+        expect(editor.state.doc.firstChild!.attrs.keepNext).toBe(true)
+      }
+      const pending = saved(await editAndSave(body, mine)).xml
+      const reopened = await editAndSave(pending.slice('<w:body>'.length), settled)
+      const live = await editAndSave(body, (editor) => {
+        mine(editor)
+        settled(editor)
+      })
+      for (const { xml } of [saved(live), saved(reopened)]) {
+        expect(xml).toMatch(/<w:keepNext\/>.*<w:i\/>/)
+        expect(xml).not.toMatch(/<w:b\/>|<w:jc |Change/)
+      }
+    })
+
+  it('random formats of two: settling the one settles nothing of the other', async () => {
+    for (let seed = 1; seed <= 40; seed++)
+      for (const body of [FILE, p('One') + p('Two')])
+        await editAndSave(body, (editor) => {
+          const authors = () => collectRevisions(editor.state.doc).map(({ author }) => author)
+          format(editor, seed, 'Bob')
+          const [bobs, bobsChanges] = [look(editor), authors()]
+          format(editor, seed + 500, 'Me')
+          const mine = look(editor)
+          const both = editor.state
+          rejectAllRevisions(editor)
+          const original = look(editor)
+          editor.view.updateState(both)
+
+          applyRevisionsBy(editor, 'Me', 'reject')
+          expect(look(editor), `#${seed}: mine rejected`).toEqual(bobs)
+          expect(authors()).toEqual(bobsChanges)
+          editor.view.updateState(both)
+
+          applyRevisionsBy(editor, 'Me', 'accept')
+          expect(look(editor), `#${seed}: mine accepted`).toEqual(mine)
+          applyRevisionsBy(editor, 'Bob', 'reject')
+          expect(authors(), `#${seed}`).toEqual([])
+          const want = Object.keys(mine).map((key) => [
+            key,
+            mine[key] === bobs[key] ? original[key] : mine[key],
+          ])
+          expect(look(editor), `#${seed}: then Bob's rejected`).toEqual(Object.fromEntries(want))
+        })
+  })
+})
+
 describe('formatted text', () => {
   it("another author's later format takes the record, and rejected gives the first one's back", async () => {
     const old = '<w:rPr><w:lang w:val="fr-FR"/></w:rPr>'

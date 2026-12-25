@@ -774,8 +774,9 @@ began or ended`.
     its record. The paragraph a join takes away keeps its own record until the join is accepted.
     A run's record (`w:rPrChange`) follows the same rule.
   - Until the document is closed the record also holds the other author's change it was made over
-    (`over`), which the file has no place for: rejecting only the last author's changes gives that
-    one back, format and record. A file opened with the one record gives the first properties.
+    (`over`), which the file has no place for: settling only the last author's changes leaves that
+    one pending. Rejected, they give its format and record back; accepted, they go into its old
+    properties too, so that rejecting it later leaves them (`one author's format over another's`). A file opened with the one record gives the first properties.
   - Text put in place of a selection stands in front of the struck words of its paragraph; whole
     struck paragraphs stay in front of the new text.
   - A table cell is a flow of its own, recorded by the same rules, over several selected cells too;

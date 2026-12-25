@@ -93,7 +93,7 @@ export const PARAGRAPH_ANCHORS = [
 /** fields the editor holds as JSON text */
 const JSON_FIELDS = new Set<string>(['borderLines', 'tabStops', 'dropCap'])
 
-function parsed(json: string): unknown {
+export function parsed(json: string): unknown {
   try {
     return JSON.parse(json)
   } catch {
@@ -126,6 +126,29 @@ export function paragraphSnapshot(node: PmNode): ParagraphSnapshot {
     kind: node.attrs.kind ?? null,
     numId: node.attrs.numId ?? null,
     ilvl: node.attrs.ilvl ?? null,
+  }
+}
+
+type Props = Record<string, unknown>
+export interface FormatChange extends Props {
+  old?: Props | null
+  over?: { change: FormatChange; now: Props } | null
+}
+
+/** `change`, under one accepted now that took the properties `now` to `is`: with what that one
+ *  changed in the old properties too, so that rejecting it leaves the accepted one */
+export function underAccepted(change: FormatChange, now: Props, is: Props): FormatChange {
+  const flat = ({ format, ...rest }: Props = {}): Props => ({ ...rest, ...(format as Props) })
+  const [was, got] = [flat(now), flat(is)]
+  const given = Object.keys({ ...was, ...got })
+    .filter((key) => JSON.stringify(was[key] ?? null) !== JSON.stringify(got[key] ?? null))
+    .map((key) => [key, got[key] ?? null])
+  const onto = (props: Props) => ({ ...flat(props), ...Object.fromEntries(given) })
+  const { old, over } = change
+  return {
+    ...change,
+    old: onto(old ?? {}),
+    ...(over && { over: { change: underAccepted(over.change, now, is), now: onto(over.now) } }),
   }
 }
 
