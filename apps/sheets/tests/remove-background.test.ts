@@ -75,6 +75,7 @@ async function rightClickReplacesPicture(label: string, finish: () => Promise<vo
       getRowHeight: () => 20,
       getRange: () => ({}),
       getSheet: () => ({ getConfig: () => ({}) }),
+      getSkeleton: () => undefined,
       addFloatDomToRange: () => ({ dispose() {} }),
     }
     const runtime = {
