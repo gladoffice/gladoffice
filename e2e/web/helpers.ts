@@ -538,6 +538,18 @@ export const chooserOrDownload = (chooser: Locator, next: Promise<Download>) =>
   ])
 
 /**
+ * Save of the Save As dialog. Its "Embed fonts" row can come between the press and the release
+ * and move the button away from under a test's pointer, so a press that closed nothing is repeated.
+ */
+export async function pressSave(chooser: Locator): Promise<void> {
+  await expect(async () => {
+    if (await chooser.isVisible())
+      await chooser.getByRole('button', { name: 'Save', exact: true }).click({ timeout: 5_000 })
+    await expect(chooser).toBeHidden({ timeout: 2_000 })
+  }).toPass({ timeout: 60_000 })
+}
+
+/**
  * Save As by download. An editor that writes several formats first asks for the type
  * (docs/spec/shell.md, Save as type): `format` picks one, else the current one is kept.
  */
@@ -556,7 +568,7 @@ export async function saveDownload(
   const chooser = page.locator('#save-format-dialog')
   if ((await chooserOrDownload(chooser, next)) === 'chooser') {
     if (format) await pickMenu(chooser, format)
-    await chooser.getByRole('button', { name: 'Save', exact: true }).click()
+    await pressSave(chooser)
     // the Image tab asks for the quality of a JPEG, WebP or AVIF before writing it
     // (docs/spec/image-editor.md, Full image editor → Formats): OK keeps the value shown;
     // the Audio tab asks the bitrate of an MP3 or Ogg Opus (docs/spec/audio.md, Formats);
