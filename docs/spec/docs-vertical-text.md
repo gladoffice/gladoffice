@@ -15,6 +15,7 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   stands where it was measured. After horizontal text or a picture it also keeps the space above it that
   it was measured with. The sheets take these rooms from their own measurement, which has no page
   gaps: a gap keeps the margins on its two sides from collapsing, so the canvas may have others.
+  The shortened sheets of a long document (docs-pdf-export.md, Speed) leave the same rooms free.
 - A sheet shows its own blocks only, and of a paragraph that runs over a page end only its own
   lines. Engines space upright lines a little wider or closer than the horizontal ones that were
   measured, so a box is drawn at the width of its measured room. A box is taller than its room in
@@ -45,4 +46,4 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 E2E (`e2e/web/docs-print-text.spec.ts`): `Docs prints every word once in a document with vertical
 text`: paragraphs that run over page ends, landscape pages, a paragraph longer than two pages,
 lines from the left, a picture and a text box over the text, paragraphs with space above them
-after horizontal text and after a picture, a paragraph with words of its own beside a text box.
+after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box.

@@ -47,6 +47,7 @@ import {
   hoistWindow,
   hoistPaperClamp,
   hoistSlotOf,
+  extendVerticalClones,
   verticalPageCss,
   leadLeakCss,
 } from './pagination-preview-model'
@@ -487,11 +488,13 @@ export function snapshotPreview(props: PreviewProps) {
           html: cloneBlockHtml(el),
           vTop,
           vBottom: vTop + h,
-          mt: parseFloat(cs.marginTop) || 0,
+          mt: el.matches('.doc-vert-block:not(.doc-vert-lead)') ? 0 : parseFloat(cs.marginTop) || 0,
           mb: parseFloat(cs.marginBottom) || 0,
           zero: rect.height <= 0,
+          vertical: el.classList.contains('doc-vert-block'),
         })
       }
+      extendVerticalClones(metas)
       state.cloneKids = metas
       state.html = ''
     } else {

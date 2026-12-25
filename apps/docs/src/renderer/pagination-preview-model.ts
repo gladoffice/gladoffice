@@ -441,6 +441,21 @@ export interface CloneChild {
   mb: number
   /** zero-height marker (hidden bookmarks etc.): always kept, never worth pruning */
   zero: boolean
+  vertical?: boolean
+}
+
+/** On a sheet a vertical block reaches as far as its room (verticalPageCss), whatever its margins. */
+export function extendVerticalClones(kids: CloneChild[]): void {
+  let last = -1
+  kids.forEach((kid, i) => {
+    if (kid.zero) return
+    const end = kid.vTop - kid.mt
+    if (last >= 0) Object.assign(kids[last], { vBottom: end, mb: 0 })
+    if (last >= 0)
+      for (const marker of kids.slice(last + 1, i))
+        Object.assign(marker, { vTop: end, vBottom: end, mt: 0, mb: 0 })
+    last = kid.vertical ? i : -1
+  })
 }
 
 /**

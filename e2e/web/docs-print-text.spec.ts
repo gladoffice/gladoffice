@@ -355,6 +355,10 @@ const VERTICAL: Record<string, Vertical> = {
       spaced('After', 8),
     pictures: 1,
   },
+  // long enough for sheets that hold only the text near them (shouldPruneClones)
+  'many paragraphs with space above them': {
+    body: lines('First', 40) + `<w:p><w:pPr>${sectPr(false)}</w:pPr></w:p>` + spaced('Many', 60),
+  },
   'a paragraph with words of its own beside a text box': {
     body:
       upright('Before', 3) +
