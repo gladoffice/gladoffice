@@ -416,6 +416,35 @@ describe('Advanced Filter dialog', () => {
     useRegionFormats(undefined)
   })
 
+  it('finds a text of the column as it is written, also one that reads as a date, a time or a per cent', async () => {
+    const texts = ['1-2', '10:30', '5%', 'Ada']
+    const b = boot(
+      Object.fromEntries(
+        ['Code', ...texts].map((v, row) => [row, { 0: { v, t: CellValueType.STRING } }]),
+      ),
+    )
+    await startFilter(b, 'A1:A5')
+    const shown = async (operator: string, val: string) => {
+      const filters = [{ operator, val }]
+      await handleApplyAdvancedFilter(b.data, { colId: 0, and: true, filters } as never)
+      await settle()
+      return texts.filter((_, i) => !b.sheet.getSheet().getRowFiltered(i + 1))
+    }
+    for (const text of texts) {
+      expect(await shown('equal', text)).toEqual([text])
+      expect(await shown('notEqual', text)).toEqual(texts.filter((other) => other !== text))
+    }
+    // sizes compare numbers, whatever texts stand among them
+    b.sheet.getRange('A5').setValue(46030)
+    await handleApplyAdvancedFilter(b.data, {
+      colId: 0,
+      and: true,
+      filters: [{ operator: 'greaterThan', val: '1-2' }],
+    })
+    await settle()
+    expect(b.sheet.getSheet().getRowFiltered(4)).toBe(false)
+  })
+
   it('reports a filter that is gone instead of applying', async () => {
     const b = boot({ 0: { 0: { v: 'Name' } }, 1: { 0: { v: 'Ada' } } })
     await startFilter(b, 'A1:A2')

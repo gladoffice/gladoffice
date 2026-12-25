@@ -403,7 +403,8 @@ export function openAdvancedFilterDialog(ctx: DataToolsContext): void {
 }
 
 /// The Advanced Filter dialog's OK: lands through the same
-/// applyFilterCriteria path as the AI op set_filter_criteria. A value is read as one typed in a cell.
+/// applyFilterCriteria path as the AI op set_filter_criteria. A value is read as one typed in a
+/// cell, but an equality with a text of the column is one: a code 1-2 is no date there.
 export async function handleApplyAdvancedFilter(
   ctx: DataToolsContext,
   criteria: AdvancedFilterCriteria,
@@ -411,15 +412,22 @@ export async function handleApplyAdvancedFilter(
   const worksheet = ctx.univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()
   const filter = worksheet?.getFilter()
   if (!worksheet || !filter) return t('appAdvFilterGone')
-  const startColumn = filter.getRange().getRange().startColumn
+  const { startRow, endRow, startColumn } = filter.getRange().getRange()
+  const column = startColumn + criteria.colId
+  const isText = (operator: string, text: string) => {
+    if (operator !== 'equal' && operator !== 'notEqual') return false
+    for (let row = startRow + 1; row <= endRow; row++)
+      if (worksheet.getSheet().getCellRaw(row, column)?.v === text) return true
+    return false
+  }
   try {
     const { plainNumber } = await import('./text-to-columns')
     const date1904 = ctx.lazyWorkbookRef.current?.file?.date1904 === true
     const filters = criteria.filters.map(({ operator, val }) => ({
       operator,
-      val: plainNumber(val, date1904),
+      val: isText(operator, val) ? val : plainNumber(val, date1904),
     }))
-    applyFilterCriteria(worksheet, columnLabel(startColumn + criteria.colId), {
+    applyFilterCriteria(worksheet, columnLabel(column), {
       customs: { and: criteria.and, filters },
     })
   } catch (error: unknown) {
