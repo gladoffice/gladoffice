@@ -1710,8 +1710,10 @@ but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `a
       distance from the corner of the sheet, whatever happens to the lines before it
       (`a picture set neither to move nor to size stays where it is on the sheet`). It is measured
       when all rows above it are loaded; until then it stands with its cell. A save does the same
-      for one nobody moved when its lines were hidden, shown, filtered or resized, and leaves every
-      other drawing as it is (`kept-size-save.test.ts`). A turned shape that sizes with its cells
+      for one nobody moved when lines under it (or, for a fixed one, before it) were hidden, shown,
+      filtered or resized and its own ends no longer give that size, and leaves every other drawing
+      as it is (`kept-size-save.test.ts`, `the save leaves the ends of a picture alone while its own
+still give its size`). A turned shape that sizes with its cells
       keeps its size and place on screen when lines under it are hidden (`a turned shape stays
 where it is when lines under it are hidden`). A print area of hidden cells alone gets no page; with nothing left, Print
       says there is nothing to print, and Export HTML writes the sheet's heading without a

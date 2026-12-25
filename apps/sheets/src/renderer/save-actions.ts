@@ -85,7 +85,11 @@ function withKeptSizes(runtime: UniverRuntime | null, { file, editJournal }: Laz
     const sheet = runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)
     // a size the file states itself needs no marker
     if (!sheet || !visual.anchor.explicitTo) continue
-    const anchor = keptAnchor!(sheet, journal.visualEdits.get(id)?.anchor ?? visual.anchor)
+    const anchor = keptAnchor!(
+      sheet,
+      journal.visualEdits.get(id)?.anchor ?? visual.anchor,
+      journal.filterDirty.has(sheetId) ? undefined : journal.structuralOps.get(sheetId),
+    )
     if (anchor) recordVisualEdit(journal, visual, { anchor })
   }
   return journal

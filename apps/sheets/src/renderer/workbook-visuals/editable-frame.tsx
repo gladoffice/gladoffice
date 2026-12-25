@@ -10,6 +10,7 @@ import { linkHost } from '../link-host'
 import { VisualDeleteButton } from '../VisualDeleteButton'
 import { shouldShowVisualDeleteButton } from '../visual-delete-button'
 import type { WorkbookVisualObject } from '../../shared/desktop-api'
+import type { StructuralJournalOp } from '../edit-journal'
 import { shapeTextScaleStyle } from '../shape-text-scale'
 import {
   subscribeVisualSelection,
@@ -191,18 +192,34 @@ type Anchor = WorkbookVisualObject['anchor']
 /// The corner of the sheet.
 export const CORNER: AnchorMarker = { index: 0, offset: 0 }
 
-type ShownLines = Record<'row' | 'column', (index: number) => boolean>
+/// The px of a line; `upTo`: of all lines before one, added up once.
+type LineSize = ((index: number) => number) & { readonly upTo: (index: number) => number }
+type LineSizes = Record<'row' | 'column', LineSize>
 
-/// Which lines show, each asked once: under a filter Univer takes its time over it.
-export function shownLines(worksheet: UniverWorksheet): ShownLines {
+function lineSize(ask: (index: number) => number): LineSize {
+  const known: number[] = []
+  const sums = [0]
+  const size = (index: number) => (known[index] ??= ask(index))
+  const upTo = (index: number) => {
+    while (sums.length <= index) sums.push(sums.at(-1)! + size(sums.length - 1))
+    return sums[index]!
+  }
+  return Object.assign(size, { upTo })
+}
+
+/// What the lines count, each asked once: under a filter Univer takes its time over it.
+export function lineSizes(worksheet: UniverWorksheet): Record<'shown' | 'all', LineSizes> {
   const sheet = worksheet.getSheet()
-  const once = (ask: (index: number) => boolean) => {
-    const known = new Map<number, boolean>()
-    return (index: number): boolean => known.get(index) ?? known.set(index, ask(index)).get(index)!
+  const all = {
+    row: lineSize((index) => Math.max(worksheet.getRowHeight(index), 1)),
+    column: lineSize((index) => Math.max(worksheet.getColumnWidth(index), 1)),
   }
   return {
-    row: once((index) => sheet.getRowVisible(index)),
-    column: once((index) => sheet.getColVisible(index)),
+    all,
+    shown: {
+      row: lineSize((index) => (sheet.getRowVisible(index) ? all.row(index) : 0)),
+      column: lineSize((index) => (sheet.getColVisible(index) ? all.column(index) : 0)),
+    },
   }
 }
 
@@ -213,14 +230,12 @@ export function shownLines(worksheet: UniverWorksheet): ShownLines {
 export function anchorMarkers(
   worksheet: UniverWorksheet,
   anchor: Anchor,
-  shown: ShownLines = shownLines(worksheet),
+  sizes: ReturnType<typeof lineSizes> = lineSizes(worksheet),
+  kept = keptSizes.get(anchor),
 ) {
   const { editAs, explicitTo = false } = anchor
-  const real = explicitTo || editAs !== undefined
-  const columnWidth = (index: number): number =>
-    real && !shown.column(index) ? 0 : Math.max(worksheet.getColumnWidth(index), 1)
-  const rowHeight = (index: number): number =>
-    real && !shown.row(index) ? 0 : Math.max(worksheet.getRowHeight(index), 1)
+  const { row: rowHeight, column: columnWidth } =
+    sizes[explicitTo || editAs !== undefined ? 'shown' : 'all']
   const end = (from: AnchorMarker, own: AnchorMarker, px: typeof rowHeight, size?: number) => {
     const to = clampExplicitTo(own, explicitTo, px)
     if (size === undefined || Math.abs(markerSpan(from, to, px) - size) < 0.5) return to
@@ -232,7 +247,6 @@ export function anchorMarkers(
     if (place === undefined || Math.abs(markerSpan(CORNER, from, px) - place) < 0.5) return from
     return walkMarker(CORNER, place, px, px === rowHeight ? XLSX_MAX_ROW : XLSX_MAX_COLUMN)
   }
-  const kept = keptSizes.get(anchor)
   const fromX = start(anchor.fromColumn, anchor.fromColumnOffset, columnWidth, kept?.left)
   const fromY = start(anchor.fromRow, anchor.fromRowOffset, rowHeight, kept?.top)
   const ownX = markerFrom(anchor.toColumn, anchor.toColumnOffset)
@@ -243,8 +257,31 @@ export function anchorMarkers(
 }
 
 /// The anchor a save writes for an object whose kept size its own no longer gives, else null.
-export const keptAnchor = (worksheet: UniverWorksheet, anchor: Anchor): Anchor | null =>
-  keptSizes.has(anchor) ? movedAnchor(anchorMarkers(worksheet, anchor), anchor) : null
+export function keptAnchor(
+  worksheet: UniverWorksheet,
+  anchor: Anchor,
+  /** what changed the sheet's lines; without it anything may have */
+  ops?: readonly StructuralJournalOp[],
+): Anchor | null {
+  if (!keptSizes.has(anchor) || ops?.every((op) => !reaches(op, anchor))) return null
+  const sizes = lineSizes(worksheet)
+  const [now, own] = [keptSizes.get(anchor), {}].map((kept) => {
+    const { fromX, fromY, toX, toY } = anchorMarkers(worksheet, anchor, sizes, kept)
+    return { fromX, fromY, toX, toY }
+  })
+  // its own ends still give the size, also one that the file has past its line
+  return JSON.stringify(now) === JSON.stringify(own) ? null : movedAnchor(now!, anchor)
+}
+
+/** Whether an operation can change what the lines under an object count, or before a fixed one. */
+function reaches(op: StructuralJournalOp, anchor: Anchor): boolean {
+  if ('index' in op) return true
+  if (!('start' in op)) return false
+  const isRow = /row/.test(op.kind)
+  const first = isRow ? anchor.fromRow : anchor.fromColumn
+  const last = isRow ? anchor.toRow : anchor.toColumn
+  return op.start <= last && (anchor.editAs === 'absolute' || op.end >= first)
+}
 
 /// The anchor at these markers in place of `was`; null when it is the same.
 function movedAnchor(
@@ -289,6 +326,10 @@ export function markerSpan(
   const span = to.offset - from.offset
   const low = Math.min(from.index, to.index)
   const high = Math.max(from.index, to.index)
+  if (low === 0 && 'upTo' in sizeOf) {
+    const before = (sizeOf as LineSize).upTo(high)
+    return span + (from.index <= to.index ? before : -before)
+  }
   let cells = 0
   for (let index = low; index < high; index += 1) cells += sizeOf(index)
   return span + (from.index <= to.index ? cells : -cells)
