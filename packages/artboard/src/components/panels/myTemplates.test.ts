@@ -12,10 +12,12 @@ import type {
   ImageElement,
   MediaElement,
   Template,
+  TextElement,
 } from '../../types'
 import { createDocument, createImage, createPage, createText } from '../../utils/factory'
 import { docFromTemplate } from '../../utils/factory'
 import { readGlad, writeGlad } from '../../export/glad-package'
+import { lastToast } from '../../../dev/src/toasts'
 import { ui } from '../uiState.svelte'
 import {
   deleteMyTemplate,
@@ -256,6 +258,18 @@ describe('my templates', () => {
     expect(doc.pages[0]!.notes).toBeUndefined()
     expect(els.filter((el): el is ImageElement => el.type === 'image').map((el) => el.src)).toEqual(
       ['', 'data:image/png;base64,iVBORw0KGgo='],
+    )
+  })
+
+  it('save as template says how many values its file leaves out', async () => {
+    await opened()
+    await saveAsTemplate(config, editor.documentNow, 'Whole')
+    expect(lastToast()?.text).toBe('Saved as a template: Whole')
+    const doc = sampleDeck()
+    ;(doc.pages[0]!.elements[0] as TextElement).columnGap = 2001
+    await saveAsTemplate(config, doc, 'Cut')
+    expect(lastToast()?.text).toBe(
+      'Saved as a template: Cut. Left out or reset, as the .glad format cannot hold them (values): 1',
     )
   })
 

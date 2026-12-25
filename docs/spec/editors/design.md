@@ -1068,7 +1068,9 @@ notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip'
   as the .glad format cannot hold them (values): 2"; a recovery copy says nothing, the next
   save does; an export an agent asks for has it among its notices), the CLI and MCP with the warning `value_reset`. A document the reader would
   refuse (a width that is no number) is written as it is, and the reader's sentence is told
-  the same way: a save never fails with the person's work only in the editor. A library
+  the same way: a save never fails with the person's work only in the editor. Library templates that name the flat stroke cap as SVG does (`strokeCap: "butt"`) lose
+  nothing, and the save drops the word without telling (`says nothing of a flat cap under SVG's name,
+which a template may have`). A library
   picture's address (`asset:<file>`, [ai.md](../ai.md), Template pictures) is written as it is. The ops and the editor's fields take the reader's own limits (`LIMITS`,
   `glad-limits.ts`; `isFontFamilyName`; `safeLinkUrl`), so a value past one is refused where it
   is given (a chart's fields: design-objects.md, Charts). Acceptance (`glad-limits.test.ts`): `an op takes no value
