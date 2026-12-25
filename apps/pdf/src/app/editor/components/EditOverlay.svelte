@@ -9,7 +9,7 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { watch } from '@/web-svelte/reactive';
+  import { t, watch } from '@/web-svelte/reactive';
   import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
   import type { TextRunSnapshot } from '@/engine/text/types';
   import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
@@ -20,6 +20,8 @@
   import { editorStore, ensurePageRead, withTextFonts } from '@/app/editor/editorSession';
   import { familyOf } from '@/engine/text/util/fontFamily';
   import { warmFamilyFont } from '@/engine/fonts/fallback';
+  import { diffSpan } from '@/engine/text/commands/partialEdit';
+  import { uiStore } from '@/app/stores/uiStore';
   import { viewStore } from '@/app/stores/viewStore';
   import TextRunOverlay from './TextRunOverlay.svelte';
   import ImageHandle from './ImageHandle.svelte';
@@ -67,15 +69,28 @@
   }
 
   function editRun(run: TextRunSnapshot, nextText: string): void {
+    const current = () => editorStore.document?.page(pageIndex).findRun(run.id);
+    const edit = (text: string) => {
+      if ((current()?.text ?? text) === text) return;
+      const command = new EditTextCommand({ pageIndex, runId: run.id, nextText: text });
+      editorStore.dispatch(command);
+      if (command.refused())
+        uiStore.getState().showError(t('dialogs.error.title'), t('dialogs.error.fontCoverage'));
+    };
+    // what takes the place of text goes in whole or not at all, or the text would be lost for a part
+    const editWithout = (lacking: string[]) => {
+      const rest = [...nextText].filter((ch) => !lacking.includes(ch)).join('');
+      const { start, prevEnd } = diffSpan(current()?.text ?? '', rest);
+      if (prevEnd > start) return false;
+      edit(rest);
+      return true;
+    };
     const landing = withTextFonts(
       nextText,
-      () => {
-        const current = editorStore.document?.page(pageIndex).findRun(run.id);
-        if (!current || current.text === nextText) return;
-        editorStore.dispatch(new EditTextCommand({ pageIndex, runId: run.id, nextText }));
-      },
+      () => edit(nextText),
       run.text,
       familyOf(run.fontId),
+      editWithout,
     );
     if (!landing) return;
     const own = { document: editorStore.document, text: nextText };

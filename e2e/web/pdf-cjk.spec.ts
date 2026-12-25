@@ -83,7 +83,6 @@ test('pdf failed CJK font download keeps the original text', async ({ page }) =>
   const frame = await openForEditing(page)
   await page.keyboard.insertText(' 中文测试')
   await expect(frame.getByTestId('error-dialog')).toBeVisible()
-  await expect(frame.getByTestId('error-dialog')).toContainText('The edit was not applied')
-  await expect(frame.getByTestId('status-bar')).not.toContainText('Modified')
+  await expect(frame.getByTestId('error-dialog')).toContainText('left out: 中 文 测 试')
   await expect(frame.locator('[data-testid^="pdf-editor-run-"]').first()).toContainText('lazy dog.')
 })

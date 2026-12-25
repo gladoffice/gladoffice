@@ -218,6 +218,8 @@ export default {
   'dialogs.error.fontDownload':
     'Nepodařilo se načíst písmo potřebné pro tento text. Úprava nebyla použita. Připojte se k internetu a zkuste to znovu.',
   'dialogs.error.fontCoverage': 'Písmo neobsahuje všechny tyto znaky. Úprava nebyla použita.',
+  'dialogs.error.fontLettersLeftOut':
+    'Pro tyto znaky se nepodařilo načíst žádné písmo, proto byly vynechány: {characters}',
   'dialogs.error.title': 'Něco se nepovedlo',
   'dialogs.error.invalidFile': '„{name}“ není platný soubor PDF.',
   'dialogs.error.unsupportedSecurity': '„{name}“ používá nepodporovaný bezpečnostní modul.',

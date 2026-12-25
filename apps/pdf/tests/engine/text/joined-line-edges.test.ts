@@ -11,7 +11,7 @@ import type { EditSession } from '@/engine/text/session';
 import { saveDocumentBytes } from '../helpers/fixtures';
 import { close, open, runs } from './cov-obj-helpers';
 
-type Line = { text: string; x?: number; centre?: number };
+type Line = { text: string; x?: number; centre?: number; size?: number; row?: number };
 
 /** Lines of 12 pt Helvetica, 15 pt apart, at a left edge or around a centre. */
 async function page(lines: Line[]) {
@@ -19,14 +19,14 @@ async function page(lines: Line[]) {
   const doc = m.FPDF_CreateNewDocument();
   const sheet = m.FPDFPage_New(doc, 0, 595, 842);
   const font = m.FPDFText_LoadStandardFont(doc, 'Helvetica');
-  lines.forEach(({ text, x, centre }, i) => {
-    const object = m.FPDFPageObj_CreateTextObj(doc, font, 12);
+  lines.forEach(({ text, x, centre, size = 12, row }, i) => {
+    const object = m.FPDFPageObj_CreateTextObj(doc, font, size);
     withUtf16(m, text, (ptr) => m.FPDFText_SetText(object, ptr));
     const width = withAlloc(m, 16, (p) => {
       m.FPDFPageObj_GetBounds(object, p, p + 4, p + 8, p + 12);
       return readF32(m, p + 8);
     });
-    m.FPDFPageObj_Transform(object, 1, 0, 0, 1, x ?? centre! - width / 2, 700 - i * 15);
+    m.FPDFPageObj_Transform(object, 1, 0, 0, 1, x ?? centre! - width / 2, 700 - (row ?? i) * 15);
     m.FPDFPage_InsertObject(sheet, object);
   });
   m.FPDFPage_GenerateContent(sheet);
@@ -94,6 +94,25 @@ const CASES: Record<string, { lines: Line[]; from: string; to: string }> = {
     to: 'it to',
   },
 };
+
+it('words put in at a joined line end stand after what is there, also when a list number is larger', async () => {
+  const items = ['1.', '2.'].flatMap((number, i) => [
+    { text: number, x: 72, size: 18, row: i },
+    { text: 'an item in a smaller size than its number', x: 95, row: i },
+  ]);
+  const s = await open(await page(items));
+  const [run] = runs(s);
+  expect(run!.fontSize).toBe(18);
+  const nextText = run!.text.replace('\n', ' and more ');
+  expect(nextText).toContain('number and more 2.');
+  s.store.dispatch(new EditTextCommand({ pageIndex: 0, runId: run!.id, nextText }));
+  let end = 0;
+  for (const { x, right } of runs(s)[0]!.paragraphLineSlots[0]!.mergedFromBounds) {
+    expect(x).toBeGreaterThan(end);
+    end = right;
+  }
+  close(s);
+});
 
 for (const [name, { lines, from, to }] of Object.entries(CASES)) {
   it(`${name}: a joined line too wide is broken, its rest at the edge its words had, the others stay`, async () => {

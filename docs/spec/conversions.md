@@ -691,6 +691,10 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   exception is a line that is only a page number and counts with the pages: when it cannot
   become a PAGE field (numbering from 5, or i, ii, iii), it is removed from Word's text and
   kept in Excel's cells (2026-12-22).
+- **Headings in PDF → Word**: a line that is bold as a whole and at least a tenth larger than
+  the line beside it is a paragraph of its own. Where every paragraph is one line, all gaps are
+  equally wide and do not tell where a paragraph ends
+  (`packages/pdf2docx/tests/glad/heading-line.test.ts`).
 
 Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`,
 `packages/pdf2docx/tests/glad/convert-pages.test.ts`):

@@ -167,14 +167,26 @@ rest at the edge its words had, the others stay` for centred lines, a first line
 hanging list (`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
 a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 
+Lines that an edit joins or breaks (Delete at a line end, words replaced across it, Enter) keep
+their bold and coloured words: the page's own text objects move to the line they are in now
+(`lineObjects.ts`). Only an object that is broken in two is drawn anew, in its own font and
+colour. Undo puts back the same objects at the same places. When neither that font nor one at hand
+can draw all its letters again, as with Hebrew stored from its right end, the break is refused
+with the message that the edit was not applied: no letter is lost that nobody deleted. Tests:
+`apps/pdf/tests/engine/text/joined-line-styles.test.ts`, `Enter in a line whose letters no font can
+draw anew is refused, with nothing to undo` (`apps/pdf/tests/engine/text/undrawable-letters.test.ts`).
+
 Typing never stops for a font. A letter the text's font lacks may have to wait for its font
 (fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile
 goes into the box at once and into the document in the same order, once the font is there. The
 box does not go back to the document's text before that, also when it is left and entered again.
 Undo, Redo, Duplicate, Merge and every key outside the box wait, as they would act on a text
-that is not in the document yet. When the font cannot be had, the message says that the edit was
-not applied, and the box shows the text the document has again: with the message, never without a
-word. A box always shows its run's text, with what was typed in it while that waits; this holds
+that is not in the document yet. When the font cannot be had, only the letters that no font at
+hand can draw are taken out; every other letter typed goes into the document, and the message names
+those left out (2026-12-25). What was to take the place of text is refused whole, with the message
+that the edit was not applied, so that the text is not lost for a part of the new one. Either way
+the box shows the text the document has again.
+A box always shows its run's text, with what was typed in it while that waits; this holds
 for a box that first appears or scrolls back into view meanwhile too, so the next letter never
 replaces the line. Tests (`apps/pdf/tests/app/typing-while-font-loads.test.ts`): `every letter
 typed, pasted or deleted while a font loads is in the text, in order`, `a box that appears while a
@@ -183,9 +195,11 @@ its text waits for a font shows what was typed`, `a box left and entered again �
 typed in by turns …`, `letters typed in the middle keep the caret, and Undo waits for them`, `a
 word composed while a font loads …`, `a word an input method composes while the font arrives goes
 on`, `another document opened while a font loads has its own text only`, `a font that cannot be
-had: the message says so as the box goes back to the text of the document`, `a box left before the
-font fails …`; `letters typed while a fallback font loads are all saved`
-(`e2e/web/pdf-cjk.spec.ts`).
+had: the message says so as the box goes back to the text of the document`, `a font that cannot be
+had takes out only the letters that need it`, `a font that cannot be had: what would take the place
+of text is not put in, and the text stays`, `letters the line already has stay when a font
+cannot be had`, `a box left before the font fails …`; `letters typed while a fallback font loads
+are all saved` (`e2e/web/pdf-cjk.spec.ts`).
 
 These letters, copy, cut and paste, and the viewer's H (hand) and V (Select) follow the keyboard
 layout (quality.md, Shortcut letters). With Alt they are no shortcut: AltGr types letters.
