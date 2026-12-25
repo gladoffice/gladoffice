@@ -60,7 +60,7 @@ export function addWorkbookPivotCache(workbookXml: string, cacheId: number, relI
 
 /// The pivots' custom number formats, interned in styles.xml beside the value cells' own
 /// (sheets-agent.md, Pivot number format). Without a stylesheet such a format falls back to
-/// General. Both a new pivot and a layout edit build through this, so a format survives either.
+/// General.
 export async function pivotNumberFormats(
   pkg: MutablePackage,
   layouts: readonly { readonly values: readonly PivotValueSpec[] }[],

@@ -388,6 +388,11 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   a PivotTable, which goes along; one that would go into it or out of it is refused, as in Excel
   (`rows and columns go in and out beside a pivot on another sheet than its source, not inside`).
   The editor changes no lines on a sheet with a PivotTable.
+- A save checks room for a growing PivotTable and writes its new extent after moving rows
+  and columns, before writing the totals. A layout edit and the cells share the same list of
+  number formats. An untouched PivotTable stays byte for byte
+  (`packages/xlsx-gateway/tests/pivot-relayout-roundtrip.test.ts`,
+  `Growth checks shifted cells before writing totals and keeps custom formats`).
 - **Pivot cells as Excel lays them out.** `addPivot` writes its cached cells where Excel and
   LibreOffice put them when they refresh the pivot, so a refresh moves nothing and a chart on
   the pivot's cells keeps its range (`buildPivotLayout`, shared by the editor and the CLI).
