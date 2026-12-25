@@ -22,7 +22,8 @@ Part of [editors.md](../editors.md).
   here takes the direction of its first strong letter by itself, as in Docs (`firstStrongDir`,
   `@gladoffice/i18n/direction`; `text/typed-direction.ts`): Arabic or Hebrew right to left, any
   other script left to right. Only its first letters decide (typed over the old text too), so a
-  paragraph that keeps a letter it had, as in an opened file, stays as it is; and a box whose
+  paragraph that keeps a letter it had, as in an opened file, stays as it is; a line that starts
+  with a Latin word stays right to left while another paragraph of the box is; and a box whose
   direction the menu set, also while it was empty, is left alone. The SVG
   export lays right-to-left paragraphs out left to right (approx).
   **Alignment and direction:** left and right are sides of the page whatever the direction, as

@@ -8,9 +8,13 @@ import { directed } from './runs'
 export const linesOf = (paragraphs: TextParagraph[]): string =>
   paragraphs.map((p) => p.runs.map((r) => r.text).join('')).join('\n')
 
+/** a right-to-left paragraph, by its letters too */
+const isRtl = (p: TextParagraph) => !!p.rtl && firstStrongDir(linesOf([p])) === 'rtl'
+
 /**
  * Gives each paragraph whose letters all came since `before` (the box's text until then) the
- * direction of its first one. True when a paragraph turned.
+ * direction of its first one, but none beside a right-to-left one turns left to right. True
+ * when a paragraph turned.
  */
 export function turnTyped(
   before: string,
@@ -32,6 +36,8 @@ export function turnTyped(
     at += line.length + 1
     const dir = firstStrongDir(line)
     if (!dir || firstStrongDir(kept) || (dir === 'rtl') === !!p.rtl) continue
+    // a Latin word often starts a line of an Arabic or Hebrew text
+    if (dir === 'ltr' && paragraphs.some(isRtl)) continue
     paragraphs[i] = directed(p, dir === 'rtl', box)
     turned = true
   }

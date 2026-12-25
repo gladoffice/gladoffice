@@ -176,9 +176,15 @@ it('a direction set by hand stays, in an empty box too', async () => {
   flushSync()
   type(box, 'A')
   expect(firstRtl()).toBe(true)
+  editor.stopTextEdit()
+  flushSync()
+  // all of its text typed over later
+  const again = editText('text')
+  type(again, 'Hello')
+  expect(firstRtl()).toBe(true)
   directText(['text'], false)
   flushSync()
-  type(box, 'ש')
+  type(again, 'ש')
   expect(firstRtl()).toBe(undefined)
 })
 

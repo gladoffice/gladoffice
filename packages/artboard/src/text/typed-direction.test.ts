@@ -27,7 +27,11 @@ it('a typed paragraph takes the direction of its first letters, and one that kee
   expect(typed('ABC', 'ש ABC')).toEqual([false, 'ltr'])
   // the paragraph Enter made takes over the one above until its own letters come
   expect(typed('שלום', '<שלום', '<')).toEqual([false, 'rtl', 'rtl'])
-  expect(typed('שלום\n', '<שלום', '<H')).toEqual([true, 'rtl', 'ltr'])
+  expect(typed('שלום\n', '<שלום', '<ש')).toEqual([false, 'rtl', 'rtl'])
+  // a Latin word starts a new line of a right-to-left text: the line stays among the others
+  expect(typed('שלום\n', '<שלום', '<AI')).toEqual([false, 'rtl', 'rtl'])
+  // the whole text typed over: no right-to-left line is left
+  expect(typed('שלום\nעולם', '<Hello', '<you')).toEqual([true, 'ltr', 'ltr'])
   // pasted lines, between two that stay
   expect(typed('One\n\nשלום', 'One', 'Two', 'שתיים', 'שלום')).toEqual([
     true,
