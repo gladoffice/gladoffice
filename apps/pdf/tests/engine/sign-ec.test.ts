@@ -6,11 +6,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as pki from 'pkijs';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readPdfSections } from '@/headless/read-sections';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { loadPkcs12, signDocument } from '@/engine/sign';
 import { asBuffer, cmsData } from '@/engine/sign/pki';
+import { signDetachedEc } from '@/engine/sign/ec';
 import type { EcDigitalId } from '@/engine/sign/pkcs12';
 import { verifySignaturesDetailed } from '@/engine/sign/verifyDetailed';
 import { makeFixture } from './helpers/fixtures';
@@ -113,6 +114,31 @@ describe('digital IDs with an elliptic curve key', () => {
     const tampered = signed.slice();
     tampered[tampered.indexOf(0x25, 9) + 1]! ^= 1;
     expect((await read(tampered)).signatures[0]).toMatchObject({ intact: false });
+  });
+
+  it.each([
+    ['prime256v1', 32],
+    ['secp384r1', 48],
+    ['secp521r1', 66],
+  ])('%s: r and s with leading zero bytes are written as minimal DER', async (curve, size) => {
+    certificate('zeros', curve);
+    const id = (await loadPkcs12(p12('zeros', 'zeros'), 'pw')) as EcDigitalId;
+    // r: two zero bytes, then a clear top bit; s: three, then a set one, which needs one zero
+    const raw = new Uint8Array(size * 2).fill(0x11);
+    raw.set([0, 0, 3]);
+    raw.set([0, 0, 0, 0x83], size);
+    const sign = vi.spyOn(crypto.subtle, 'sign').mockResolvedValue(raw.buffer);
+    const cms = cmsData(await signDetachedEc(new Uint8Array(1), id, new Date()));
+    sign.mockRestore();
+    const r = [2, size - 2, ...raw.subarray(2, size)];
+    const s = [2, size - 2, ...raw.subarray(size + 2)];
+    const length = r.length + s.length;
+    expect([...cms.signerInfos[0]!.signature.valueBlock.valueHexView]).toEqual([
+      0x30,
+      ...(length < 0x80 ? [length] : [0x81, length]),
+      ...r,
+      ...s,
+    ]);
   });
 
   it('refuses another curve for its key, and a key without its certificate', async () => {

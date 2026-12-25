@@ -107,9 +107,10 @@ signatures both count), without the trust check.
 - An RSA key signs with SHA-256 (PKCS#1 v1.5, node-forge). An elliptic curve key signs with ECDSA
   (WebCrypto and PKI.js, `ec.ts`, loaded for such a file only) and the digest ISO/TS 32002 (5.1.3)
   pairs with its curve: P-256 with SHA-256, P-384 with SHA-384, P-521 with SHA-512. The signature
-  value is the DER `ECDSA-Sig-Value` (RFC 5753), and the algorithm identifiers have no parameters
+  value is the DER `ECDSA-Sig-Value` (RFC 5753), with r and s as short as DER asks, and the algorithm identifiers have no parameters
   (RFC 5754). The subfilter stays `adbe.pkcs7.detached`, which ISO 32000-2 (Table 260) allows for
-  ECDSA. A file with both kinds of key signs with its RSA key.
+  ECDSA. ISO/TS 32002 (clause 4) asks for an `/Extensions` entry in files that use its additions;
+  none is written, as ECDSA is already part of PDF 2.0 (its 5.1.1). A file with both kinds of key signs with its RSA key.
 - For a key of any other kind, such as another curve or a curve given by its parameters, the Sign
   dialog says that the key is not supported.
 
@@ -151,6 +152,7 @@ otherwise be lost with the session).
 `apps/pdf/tests/engine/sign-ec.test.ts` (keys, certificates and an outside check by OpenSSL):
 
 - `P-256 signs, and OpenSSL and our own checks accept it` (also P-384, P-521)
+- `secp521r1: r and s with leading zero bytes are written as minimal DER` (also the other curves)
 - `refuses another curve for its key, and a key without its certificate`
 
 `apps/pdf/tests/app/protectActions.test.ts`: `validate sees edits that are not saved yet`;

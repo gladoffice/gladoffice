@@ -79,6 +79,14 @@ async function withIssuers(cert: pki.Certificate, certs: pki.Certificate[]) {
   return path;
 }
 
+/** PKI.js drops only one leading zero byte; DER allows no spare one, and OpenSSL refuses it. */
+function minimal(n: asn1.BaseBlock) {
+  const bytes = (n as asn1.Integer).valueBlock.valueHexView;
+  let zeros = 0;
+  while (!bytes[zeros] && bytes[zeros + 1]! < 0x80) zeros++;
+  return new asn1.Integer({ valueHex: asBuffer(bytes.subarray(zeros)) });
+}
+
 /** Detached SignedData over `data` with ECDSA (RFC 5753), as `signDetached` makes it for RSA. */
 export async function signDetachedEc(data: Uint8Array, id: EcDigitalId, signingTime: Date) {
   const digest = await crypto.subtle.digest(id.hash, asBuffer(data));
@@ -103,6 +111,9 @@ export async function signDetachedEc(data: Uint8Array, id: EcDigitalId, signingT
     signerInfos: [signer],
   });
   await cms.sign(id.ecKey, 0, id.hash);
+  const pair = asn1.fromBER(signer.signature.getValue()).result as asn1.Sequence;
+  const value = pair.valueBlock.value.map(minimal);
+  signer.signature = new asn1.OctetString({ valueHex: new asn1.Sequence({ value }).toBER(false) });
   // RFC 5754: SHA-2 identifiers are written without parameters; PKI.js writes NULL
   for (const used of [...cms.digestAlgorithms, signer.digestAlgorithm]) delete used.algorithmParams;
   const info = new pki.ContentInfo({ contentType: SIGNED_DATA, content: cms.toSchema(true) });
