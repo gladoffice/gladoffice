@@ -41,10 +41,7 @@ export const settleOutside = (bytes: Uint8Array, mode: RevisionXmlMode, kept = '
     count: 0,
   }))
 
-/**
- * Replace All in the headers, footers, notes, text boxes and nested tables of the file. The count
- * is without the body's: of those the session may have deleted or edited some (`takenHits`).
- */
+/** Replace All in the headers, footers, notes, text boxes and nested tables of the file. */
 export const replaceOutside = (
   bytes: Uint8Array,
   hits: FindHits,
@@ -52,7 +49,7 @@ export const replaceOutside = (
   kept = '',
 ): Rewritten =>
   rewriteOutside(bytes, kept, (xml, place) => {
-    if (!place) return { xml: replaceInPart(xml, hits, author, true).xml, count: 0 }
+    if (!place) return replaceInPart(xml, hits, author, true)
     return /^(?:header|footer|footnotes|endnotes)$/.test(place)
       ? replaceInPart(xml, hits, author)
       : { xml, count: 0 }

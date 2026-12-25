@@ -2,8 +2,7 @@
 // Where a text still stands that a replacement in the body does not reach: for the Find panel
 // (docs-navigation-ui.md) and findReplace's answer (docs-shared-agent.md).
 import type { Node as PmNode } from '@tiptap/pm/model'
-import type { TextboxDisplay } from '@gladoffice/docx-engine'
-import { liveLine } from '../editor/settle-elsewhere'
+import type { Run, TextboxDisplay } from '@gladoffice/docx-engine'
 import type { FindPlace } from './ops'
 import type { AiCommentsAccess, AiHeaderFooterAccess } from './tools'
 import type { AiNotesAccess } from './note-ops'
@@ -24,6 +23,8 @@ export const textOutsideBody = (
   })),
 ]
 
+const lineOf = (runs: Run[]) => runs.map((run) => (run.del ? '' : run.text)).join('')
+
 function keptBlock({ attrs }: PmNode, index: number): FindPlace {
   const boxes = attrs.textboxes as TextboxDisplay[] | null
   return {
@@ -32,8 +33,8 @@ function keptBlock({ attrs }: PmNode, index: number): FindPlace {
     // the preview of a text box stays as read when the person edits the box
     text: boxes
       ? [
-          liveLine(attrs.strayRuns ?? []),
-          ...boxes.flatMap((box) => box.paras.map((para) => liveLine(para.runs))),
+          lineOf(attrs.strayRuns ?? []),
+          ...boxes.flatMap((box) => box.paras.map((para) => lineOf(para.runs))),
         ].join('\n')
       : String(attrs.previewText ?? ''),
   }

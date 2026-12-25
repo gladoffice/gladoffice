@@ -21,7 +21,7 @@ export {
 } from '@gladoffice/docx-engine'
 
 export const replaceElsewhere = (file: FileActionContext, hits: FindHits, author?: string) =>
-  rewriteElsewhere(file, (bytes, kept) => replaceOutside(bytes, hits, author, kept), hits)
+  rewriteElsewhere(file, (bytes, kept) => replaceOutside(bytes, hits, author, kept))
 
 /** The Find panel's Replace All outside the body. */
 export async function replaceAllElsewhere(

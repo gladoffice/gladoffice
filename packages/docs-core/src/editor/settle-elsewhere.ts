@@ -6,9 +6,7 @@ import {
   countTrackedChangesXml,
   readSections,
   settleInBody,
-  type FindHits,
   type ParsedDocFull,
-  type Run,
 } from '@gladoffice/docx-engine'
 import type { Node } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
@@ -45,30 +43,6 @@ const nodesOf = (block: Node) => {
   block.descendants((node, pos) => void nodes.push({ node, at: pos + 1 }))
   return nodes
 }
-
-/** How many hits the text boxes and nested tables of `was` held that are replaced in `now`. */
-export function takenHits(was: Node, now: Node, hits: FindHits): number {
-  const inValue = (old: unknown, next: unknown): number => {
-    if (same(old, next) || ![old, next].every((value) => value && typeof value === 'object'))
-      return 0
-    if (!Array.isArray(old) || typeof old[0]?.text !== 'string')
-      return Object.entries(old!).reduce(
-        (sum, [key, value]) => sum + inValue(value, (next as Record<string, unknown>)[key]),
-        0,
-      )
-    const [before, after] = [old, next].map((runs) => hits(liveLine(runs as Run[])))
-    // a field, a lock or another's insertion keeps its own; a new text that holds the old is no rest
-    const again = before!.some(({ text }) => hits(text).length)
-    return before!.length - (again ? 0 : after!.length)
-  }
-  let count = 0
-  was.descendants((node, pos) => {
-    count += inValue(node.attrs, now.nodeAt(pos)!.attrs)
-  })
-  return count
-}
-/** a line of a text box or nested table, without what is struck */
-export const liveLine = (runs: Run[]) => runs.map((run) => (run.del ? '' : run.text)).join('')
 
 interface Pair {
   old: Node

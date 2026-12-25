@@ -38,7 +38,8 @@ whole-word match is rejected beside an emoji, and reads whole characters`).
 Find and Replace step through the body text. Replace All also replaces in headers, footers,
 footnotes, endnotes and text boxes, as Word does, in the same Undo step, and as tracked changes
 where Track Changes is on (docs-word-fidelity.md, 10). It can be pressed when only those places
-hold the text. Then the panel says how many it replaced, and names the places that still hold
+hold the text. Then the panel says how many it replaced (counted in the file as it was opened, so too many
+when a text box or nested table was deleted or edited since), and names the places that still hold
 the text, found by the function the assistant's findReplace uses (`ai/find-places.ts`):
 comments, charts, fields, locked or data-bound content controls, another author's pending
 insertion while changes are tracked, the text beside a text box in the paragraph that holds it, and headers, notes and text boxes edited since the last save, which

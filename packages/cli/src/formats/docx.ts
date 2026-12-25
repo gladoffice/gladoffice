@@ -287,32 +287,26 @@ export async function settleElsewhere(
 
 /** findReplace over the whole document, in the same places; how many it replaced */
 export const replaceElsewhere = async (doc: OpenDocument, hits: FindHits, author?: string) =>
-  (await rewriteElsewhere(doc, (bytes, kept) => replaceOutside(bytes, hits, author, kept), hits)) ??
-  0
+  (await rewriteElsewhere(doc, (bytes, kept) => replaceOutside(bytes, hits, author, kept))) ?? 0
 
 async function rewriteElsewhere(
   doc: OpenDocument,
   rewrite: (bytes: Uint8Array, kept: string) => ReturnType<typeof settleOutside>,
-  hits?: FindHits,
 ): Promise<number | null> {
-  const { takenHits, takeSettled } = doc.mods.elsewhere
+  const { takeSettled } = doc.mods.elsewhere
   const { parsed, editor, side } = doc
   const hfEdited = Object.keys({ ...side.hfEdits, ...side.hfLinks }).length > 0
   const kept = `${hfEdited ? 'header footer' : ''} ${side.notesDirty ? 'footnotes endnotes' : ''} ${side.commentsDirty ? 'comments' : ''} ${side.sectPr.size || side.titlePgDirty ? 'sections' : ''}`
   const done = await rewrite(parsed.internal.originalBytes, kept)
   if (!done) return null
-  const now = await parseDocx(done.bytes, { documentPass: refreshDataBindings })
-  const tr = takeSettled(editor.state.tr, parsed, now)
-  const count = done.count + (hits ? takenHits(tr.before, tr.doc, hits) : 0)
-  if (hits && !count) return null
-  doc.parsed = now
-  editor.view.dispatch(tr)
+  doc.parsed = await parseDocx(done.bytes, { documentPass: refreshDataBindings })
+  editor.view.dispatch(takeSettled(editor.state.tr, parsed, doc.parsed))
   const { hfDoc, comments, footnotes, endnotes, titlePg } = sideStateOf(doc.parsed)
   if (!hfEdited) side.hfDoc = hfDoc
   if (!side.commentsDirty) side.comments = comments
   if (!side.notesDirty) Object.assign(side, { footnotes, endnotes })
   if (!side.titlePgDirty) side.titlePg = titlePg
-  return count
+  return done.count
 }
 
 export async function blankDocument(): Promise<OpenDocument> {

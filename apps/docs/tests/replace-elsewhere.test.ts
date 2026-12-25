@@ -2,7 +2,6 @@
 // Replace All in headers, footers, notes and text boxes (docs-navigation-ui.md; docs-word-fidelity.md, 10).
 import { countTrackedChangesXml } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
-import type { Node as PmNode } from '@tiptap/pm/model'
 import { flushSync } from 'svelte'
 import { expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
@@ -104,22 +103,22 @@ it('a header edited in this session stays as it is; the other places are replace
   expect(controller.editor.can().undo()).toBe(true)
 })
 
-it('counts a text box or nested table only where the document still holds it', async () => {
-  const without = async (gone: (node: PmNode) => boolean) => {
-    const { controller, parts, replaceAll } = await open(false, PLACES['nested table']!.bodyXml)
-    const { doc, tr } = controller.editor.state
-    doc.forEach((node, pos) => {
-      if (gone(node)) tr.delete(tr.mapping.map(pos), tr.mapping.map(pos + node.nodeSize))
-    })
-    controller.editor.view.dispatch(tr)
-    const count = await replaceAll('Kept', 'Changed')
-    expect(holding(await parts(), 'Kept')).toEqual([])
-    return count
-  }
-  expect(await without(() => false)).toBe(5)
-  expect(await without((node) => !!node.attrs.textboxes)).toBe(4)
-  expect(await without((node) => node.type.name === 'docTable')).toBe(4)
-})
+const FIELD = '<w:fldSimple w:instr="TITLE"><w:r><w:t>Acme</w:t></w:r></w:fldSimple>'
+it.each([
+  ['a   b', '  ', ' ', 'a  b', 1],
+  ['aabb', 'ab', '', 'ab', 1],
+  ['a    b', '  ', ' ', 'a  b', 2],
+  [`Acme</w:t></w:r>${FIELD}<w:r><w:t>`, 'Acme', 'Acme Ltd', 'Acme LtdAcme', 1],
+])(
+  'a text box and a nested table with "%s", where the text is found again after it',
+  async (text, find, replace, now, count) => {
+    const more = PLACES['text box']!.bodyXml! + PLACES['nested table']!.bodyXml!
+    const { parts, replaceAll } = await open(false, more.replaceAll('>Kept<', `>${text}<`))
+    expect(await replaceAll(find, replace)).toBe(2 * count)
+    const lines = (await parts())['word/document.xml']!.split('</w:p>')
+    expect(lines.filter((line) => line.replace(/<[^>]*>/g, '') === now)).toHaveLength(2)
+  },
+)
 
 it("the assistant's findReplace without a target does the same, and says where the text stays", async () => {
   const { call, undo, parts, stores } = await open()

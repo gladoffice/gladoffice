@@ -117,8 +117,7 @@ it('in the file: every header, footer, note and text box, and neither the body n
     return Object.fromEntries(xml)
   }
   const done = await replaceOutside(bytes, hits('Acme', 'Apex'))
-  // the text box is counted by what the session takes of it (takenHits)
-  expect(done!.count).toBe(2)
+  expect(done!.count).toBe(3)
   expect(await parts(done!.bytes)).toEqual({
     document: 'AcmeApexApex',
     header: 'Apex',
