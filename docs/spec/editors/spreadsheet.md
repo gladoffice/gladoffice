@@ -3276,7 +3276,9 @@ saves its drawing and undoes`;
   whole rows dragged past it, in it or with it, and Undo puts it back: Univer cut one row too many
   or left it where it was, and took rows deleted on another sheet from the tables of the open one.
   Acceptance (`table-lines.test.ts`):
-  `tables stand on the screen where the file has them, and are back with Undo`.
+  `tables stand on the screen where the file has them, and are back with Undo` (columns deleted
+  while another sheet is open too), `a table made in this session goes from the screen without`
+  its header row or all its rows of data.
   A save writes `#REF!` for a reference to a deleted column of a table, or to a table of the
   session that went with its header row, in cells, calculated columns and names, as Excel does,
   which repairs a file that names what is not there. The CLI writes the same. The grid shows the

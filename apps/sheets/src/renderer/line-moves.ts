@@ -44,7 +44,11 @@ import {
   UpdateRuleType,
 } from '@univerjs/data-validation'
 import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
-import { TableManager } from '@univerjs/preset-sheets-table'
+import {
+  AddSheetTableMutation,
+  DeleteSheetTableMutation,
+  TableManager,
+} from '@univerjs/preset-sheets-table'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import {
@@ -227,11 +231,14 @@ const MoveTableMutation: IMutation<{ unitId: string; tableId: string; range: IRa
 
 /** Univer's tables stay where they are when cells or whole rows are dragged, and end wrong after a
  *  deletion of rows across their end: they are put where the save puts them, a table with a block
- *  when all its cells go. */
+ *  when all its cells go. On a sheet that is not open Univer's plugin sees no deletion at all. A table
+ *  made in this session that lost its header or all its data goes, as it does in the journal. */
 function moveTables(injector: Injector, unitId: string, known: GridMove | undefined) {
   const { op, moves = [], sheetId = '' } = known ?? {}
+  const workbook = injector.get(IUniverInstanceService).getUnit<Workbook>(unitId)
+  const open = workbook?.getActiveSheet().getSheetId() === sheetId
   const rows = moves.filter(
-    (move) => (move.kind === 'delete' && move.axis === 'row') || move.kind === 'reorder',
+    (move) => (move.kind === 'delete' && (move.axis === 'row' || !open)) || move.kind === 'reorder',
   )
   if (op ? op.kind === 'remove-sheet' : rows.length === 0) return []
   if (!injector.has(TableManager)) return []
@@ -240,8 +247,23 @@ function moveTables(injector: Injector, unitId: string, known: GridMove | undefi
     const was = table.getRange()
     const after = (area: string | null, move: Move) => area && moveRange(area, move.sheet, move)
     const ref = op ? null : rows.reduce(after, areaText(was) as string | null)
+    const header = rows.reduce(after, areaText({ ...was, endRow: was.startRow }) as string | null)
     const area = op ? shiftCellArea(was, [op as CellMoveOp])! : ref ? areasOf(ref)[0]! : was
     const at = { unitId, tableId: table.getId() }
+    const lost = !op && (header === null ? !open : header === ref && was.endRow > was.startRow)
+    if (lost && at.tableId.startsWith('ai-table-')) {
+      const { name, range, columns, filters, options } = table.toJSON()
+      const own = { ...at, subUnitId: sheetId }
+      const all = { ...options, columns, filters: filters.tableColumnFilterList }
+      const header = columns.map(({ displayName }) => displayName)
+      const back = { ...own, name, range, header, options: all }
+      return {
+        was,
+        area: was,
+        redos: [{ id: DeleteSheetTableMutation.id, params: own }],
+        undos: [{ id: AddSheetTableMutation.id, params: back }],
+      }
+    }
     const put = (range: IRange): IMutationInfo[] =>
       areaText(area) === areaText(was)
         ? []
