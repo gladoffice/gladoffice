@@ -48,4 +48,6 @@ Select Data (rename, repoint, add and remove series) builds its full series set 
 
 Fixture 20 rendering is covered by native import and SVG unit tests in
 `visuals/tests.rs` and `chart-blank-points.test.ts`. Other trendline types,
-trendline legend entries and scatter-series smoothing are outside this correction.
+trendline legend entries and scatter-series smoothing are outside this correction. A scatter point whose
+x is no number is left out, as in the other editors; when no x is a number the points are counted from 1
+(`leaves out a scatter point whose x is no number, and counts the points when none is one`).
