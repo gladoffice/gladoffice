@@ -662,7 +662,7 @@ export function mountPagination(context: PaginationContext): () => void {
       setMeasuringNatural(editor.view, false)
       setPageGaps(editor.view, gaps, firstPageFloats, layoutBatch)
       stage('pageGaps')
-      const { colSpecs, colGranted, secWSpecs, vertSpecs, charSpecs } = applyLayoutSpecs({
+      const { colSpecs, colGranted, secWSpecs, vertSpecs, turned, charSpecs } = applyLayoutSpecs({
         blocks,
         floats,
         slices,
@@ -756,7 +756,7 @@ export function mountPagination(context: PaginationContext): () => void {
       const wSig = [...secWSpecs, ...colSpecs, ...vertSpecs]
         .map((s) => `${Math.round(s.widthPx ?? -1)}:${Math.round(s.contentWPx ?? -1)}`)
         .join(',')
-      if (wSig !== secWidthSig) {
+      if (wSig !== secWidthSig || turned) {
         secWidthSig = wSig
         followUp('width')
       }

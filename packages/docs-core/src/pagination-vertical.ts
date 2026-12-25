@@ -117,12 +117,12 @@ export const verticalExtentPx = (b: BlockBox): number =>
   b.height - (b.leadFoldPx ?? 0) - (b.spaceAfterPx ?? 0) - (b.footnoteExtraPx ?? 0)
 
 /**
- * Per-block placement for pages of vertical-text sections. Blocks are measured
- * horizontally at the line length (contentWidth) and paginated against the
- * sideways fill extent (contentHeight); on display each becomes a writing-mode
- * box as tall as the line length, translated to its sideways slot. The box's
- * flow footprint is trimmed back to the measured one via margin-bottom, also where
- * the block runs over a page end, so every block below stands where it was measured.
+ * Per-block placement for pages of vertical-text sections. Each block is
+ * a writing-mode box as tall as the line length (contentWidth), measured by its
+ * width (linesDown), paginated against the sideways fill extent (contentHeight) and
+ * translated to its sideways slot. The box's flow footprint is trimmed to its
+ * measured room via margin-bottom, also where the block runs over a page end, so
+ * every block below stands where it was measured.
  * Only the canvas gives back a page's fill beyond its body height (trimPx).
  */
 export function verticalTextSpecs(

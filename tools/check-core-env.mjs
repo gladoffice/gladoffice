@@ -322,6 +322,11 @@ const ALLOWED = {
       reason: `pagination: ${EDITOR_DOM}`,
     },
     {
+      path: 'src/pagination-vertical.ts',
+      names: ['getComputedStyle'],
+      reason: `pagination: ${EDITOR_DOM}`,
+    },
+    {
       path: 'src/phased-content.ts',
       names: ['requestAnimationFrame', 'cancelAnimationFrame'],
       reason: `waits for a painted frame, with a timer fallback: ${EDITOR_DOM}`,

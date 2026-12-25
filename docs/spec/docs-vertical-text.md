@@ -7,9 +7,11 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 
 ## How it is paged and drawn
 
-- Blocks are measured as horizontal ones whose line is as long as the page's text area is high,
-  and the flow is cut into pages by the text area's width. The canvas, print and PDF export use
-  the same page breaks.
+- Blocks are measured as they are drawn: upright, with lines as long as the page's text area is
+  high. A block's width is its room in the flow, and the edges between its lines are where a page
+  may end; the flow is cut into pages by the text area's width. Nothing is measured as horizontal
+  text, as an engine gives upright lines another size and with some fonts other line ends. The
+  canvas, print and PDF export use the same measure, so page breaks follow the machine's fonts.
 - A block is drawn as a box as tall as that line, moved to its place on the page. In the flow it
   keeps **exactly its measured room**, also where it runs over a page end, so everything after it
   stands where it was measured. After horizontal text or a picture it also keeps the space above it that
@@ -17,10 +19,9 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   gaps: a gap keeps the margins on its two sides from collapsing, so the canvas may have others.
   The shortened sheets of a long document (docs-pdf-export.md, Speed) leave the same rooms free.
 - A sheet shows its own blocks only, and of a paragraph that runs over a page end only its own
-  lines. Engines space upright lines a little wider or closer than the horizontal ones that were
-  measured, so a box is drawn at the width of its measured room. A box is taller than its room in
-  the flow, so the sheets of the horizontal sections of such a document hide the vertical blocks
-  too.
+  lines, clipped at the measured edge between two lines. Boxes are never stretched. A box is taller
+  than its room in the flow, so the sheets of the horizontal sections of such a document hide the
+  vertical blocks too.
 - What floats is no vertical text: a floating picture or text box keeps its own direction and
   stands at its offsets from the page's text area, on the page of the paragraph it hangs from.
   Offsets from the page or the margin stay as they are.
@@ -40,9 +41,6 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 Known gaps, on the canvas only:
 
 - A vertical table is not divided at a page end: its rows run on across the page's edge.
-- Safari sets upright lines closer than the measured ones, Firefox a little wider, and only the
-  sheets draw a paragraph at the width of its measured room. On the canvas its lines stand too far
-  left in Safari and too far right in Firefox, the more the longer the paragraph is.
 - A page gap between two paragraphs keeps their spaces from collapsing while the next layout is
   measured, in every document. Where the page breaks have moved, as when a font arrives late, a
   page may so end some lines earlier than on the sheets.
@@ -54,6 +52,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a paragraph that runs over a page end keeps its whole room, so what follows it stays in place`
 - `a paragraph over several pages gives back on the canvas what each page is filled further than it is high`
 - `each page shows only its own lines of a paragraph that runs over its end`
+- `a vertical paragraph is measured as it is drawn: its width is its room, its line edges are the cuts`
 - `a paragraph with floating drawings is no vertical text and keeps its drawings on its page`
 - `a vertical paragraph keeps the space above it that it was measured with, whatever stands before it`
 - `a paragraph with words of its own beside a box is vertical text, its box on its first page`
@@ -67,3 +66,5 @@ Each of them also looks at every vertical line on every sheet: within the page's
 first letter on, about as thick as its font is high, and over no other line. Words that are all
 there can still be squashed or clipped. Save for the known gaps, the canvas shows each line on the
 same page and at the same place as the sheets, also after typing on a paragraph's second page.
+`late-fonts.spec.ts`: `Docs Print of vertical text right after opening shows every word once, though a
+font is on its way`.

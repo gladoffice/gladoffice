@@ -226,7 +226,8 @@ async function pdfText(download: Download): Promise<{ str: string; width: number
 const pdfTextWidth = async (download: Download) =>
   (await pdfText(download)).reduce((sum, { width }) => sum + width, 0)
 
-for (const way of ['Print', 'Export PDF']) {
+for (const way of ['Print', 'Print of vertical text', 'Export PDF']) {
+  const prints = way !== 'Export PDF'
   test(`Docs ${way} right after opening shows every word once, though a font is on its way`, async ({
     page,
   }) => {
@@ -237,6 +238,11 @@ for (const way of ['Print', 'Export PDF']) {
     const paras = Array.from({ length: 8 }, (_, i) => words.slice(i * 300, i * 300 + 300).join(' '))
     const bytes = await buildDocx({
       bodyXml: paras.map((text) => `<w:p><w:r>${rPr}<w:t>${text}</w:t></w:r></w:p>`).join(''),
+      ...(way === 'Print of vertical text' && {
+        sectPrXml:
+          '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" ' +
+          'w:bottom="1440" w:left="1440"/><w:textDirection w:val="tbRl"/></w:sectPr>',
+      }),
     })
     await page.goto('/')
     const asked = page.waitForRequest(
@@ -247,8 +253,8 @@ for (const way of ['Print', 'Export PDF']) {
     const root = frame.locator('.editor-scroll .tiptap')
     await expect(root).toContainText('WMOW2399x')
     await asked
-    const download = way === 'Print' ? null : page.waitForEvent('download')
-    if (way === 'Print') await root.press('ControlOrMeta+p')
+    const download = prints ? null : page.waitForEvent('download')
+    if (prints) await root.press('ControlOrMeta+p')
     else {
       const item = frame.getByRole('menuitem', { name: 'Export PDF', exact: true })
       // a click while the document is still being laid out can open no menu

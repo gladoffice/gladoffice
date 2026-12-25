@@ -253,6 +253,8 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
     viewMode === 'print' && !readMode && secList && hfHs
       ? verticalTextSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs), floats)
       : []
+  // measured before it stood upright: measure again
+  const turned = vertSpecs.some((s) => s.vertical && !s.el.classList.contains('doc-vert-block'))
   // one spec per block: mixed-column placement wins the width, translates add up
   const specLists = [
     gridSpecs,
@@ -274,5 +276,5 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
     layoutSpecs = [...mergedSpecs.values()]
   }
   setColumnLayout(editor.view, layoutSpecs, layoutBatch)
-  return { colSpecs, colGranted, secWSpecs, vertSpecs, charSpecs }
+  return { colSpecs, colGranted, secWSpecs, vertSpecs, turned, charSpecs }
 }

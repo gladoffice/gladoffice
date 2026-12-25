@@ -199,7 +199,12 @@ async function openBody(page: Page, bodyXml: string, sectPrXml: string): Promise
   await expect(canvas).toContainText('Last again line 45')
   // the sheets are measured once, as they open: with a font still to come they would keep the
   // places of its stand-in
-  await canvas.evaluate(() => document.fonts.ready.then(() => undefined))
+  // (WebKit may never settle document.fonts.ready once a face with only local() names has failed)
+  const loading = () =>
+    canvas.evaluate(() =>
+      [...document.fonts].filter((face) => face.status === 'loading').map((face) => face.family),
+    )
+  await expect.poll(loading).toEqual([])
   let last = ''
   await expect
     .poll(
@@ -362,6 +367,46 @@ test('Docs vertical alignment moves the drawings that hang from the text, not th
   expect(Math.min(...onSheet.slice(0, 3))).toBeGreaterThan(0)
 })
 
+test('the reader of printed words counts a word the canvas ends a page in once, and one on two sheets twice', async ({
+  page,
+}) => {
+  const hidden = (text: string) => `<span style="visibility:hidden">${text}</span>`
+  const sheet = (text: string) =>
+    `<div class="pv-page"><div class="pv-clip"><div class="pv-content"><p data-idx="0">${text}</p></div></div></div>`
+  const tail = (text: string, run = '', dy = 9) =>
+    `<span class="${run} page-gap-tail" style="--tail-dx:1px;--tail-dy:${dy}px">${text}</span>`
+  const read = async (
+    second: string,
+    first = `one two ${hidden('three')}`,
+    canvas = `one tw${tail('o three')}`,
+  ) => {
+    await page.setContent(
+      `<div class="editor-scroll"><div class="tiptap"><p data-idx="0">${canvas}</p></div></div>` +
+        `<div class="pagination-preview">${sheet(first)}${sheet(second)}</div>`,
+    )
+    const { words, missing, doubled } = await page.evaluate(readPrintedText)
+    return { words, missing, doubled: doubled.map(({ text, on }) => ({ text, on })) }
+  }
+  // runs with spans of their own: page ends inside the first, at the end of it, and inside a tail
+  const run = (text: string) => `<span class="cjk">${text}</span>`
+  for (const canvas of [
+    `${run('th')}${tail('ree four', 'cjk')}${tail('.')}`,
+    `${run('three four')}${tail('.')}`,
+    `${run('th')}${tail('ree fo', 'cjk')}${tail('ur', 'cjk', 18)}${tail('.', '', 18)}`,
+  ])
+    expect(await read(hidden('three four'), `${run('three four')}.`, canvas)).toEqual({
+      words: 3,
+      missing: [],
+      doubled: [],
+    })
+  expect(await read(`${hidden('one two')} three`)).toEqual({ words: 3, missing: [], doubled: [] })
+  expect(await read(`${hidden('one')} two three`)).toEqual({
+    words: 3,
+    missing: [],
+    doubled: [{ text: 'two', on: [1, 2] }],
+  })
+})
+
 /** paragraphs of several lines, so that page ends fall inside them */
 const upright = (tag: string, count: number, repeat = 5) =>
   Array.from({ length: count }, (_, i) =>
@@ -449,9 +494,7 @@ function misdrawnVerticalLines(body: Element): string[] {
       if (getComputedStyle(block).visibility !== 'visible') continue
       const clip = /^inset\((.+)\)$/.exec(getComputedStyle(block).clipPath)?.[1].split(' ')
       const room = block.getBoundingClientRect()
-      const [right, left] = clip
-        ? [parseFloat(clip[1]) / 100, parseFloat(clip[3] ?? clip[1]) / 100]
-        : [0, 0]
+      const [right, left] = clip ? [parseFloat(clip[1]), parseFloat(clip[3] ?? clip[1])] : [0, 0]
       const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
       while (texts.nextNode()) {
         const text = texts.currentNode as Text
@@ -464,8 +507,7 @@ function misdrawnVerticalLines(body: Element): string[] {
         for (const box of range.getClientRects()) {
           const middle = (box.left + box.right) / 2
           // another sheet's lines of a paragraph that runs over a page end
-          if (middle < room.left + left * room.width || middle > room.right - right * room.width)
-            continue
+          if (middle < room.left + left || middle > room.right - right) continue
           const at = `sheet ${number + 1} "${text.data.slice(0, 12)}"`
           seen += 1
           if (box.width < 0.8 * em || box.width > 2.5 * em)
@@ -522,9 +564,7 @@ function verticalPlaces(body: Element, where: 'canvas' | 'sheets'): Record<strin
       if (style.visibility !== 'visible') continue
       const clip = /^inset\((.+)\)$/.exec(style.clipPath)?.[1].split(' ')
       const room = block.getBoundingClientRect()
-      const [right, left] = clip
-        ? [parseFloat(clip[1]) / 100, parseFloat(clip[3] ?? clip[1]) / 100]
-        : [0, 0]
+      const [right, left] = clip ? [parseFloat(clip[1]), parseFloat(clip[3] ?? clip[1])] : [0, 0]
       const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
       // counted over the whole paragraph, as the canvas splits a text where a page ends
       let before = 0
@@ -538,11 +578,7 @@ function verticalPlaces(body: Element, where: 'canvas' | 'sheets'): Record<strin
           const box = range.getBoundingClientRect()
           const middle = (box.left + box.right) / 2
           if (box.height === 0) continue
-          if (
-            clip &&
-            (middle < room.left + left * room.width || middle > room.right - right * room.width)
-          )
-            continue
+          if (clip && (middle < room.left + left || middle > room.right - right)) continue
           const page = pages.map((p) => p.root === root && p.top <= box.top + 1).lastIndexOf(true)
           places[`${block.dataset.idx}:${before + at}`] = [
             page,
@@ -560,7 +596,6 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
   const { body, direction = 'tbRl', landscape = false, pictures: drawn = 0 } = kind
   test(`Docs prints every word once in a document with vertical text: ${name}`, async ({
     page,
-    browserName,
   }) => {
     await fallbackFileApis(page)
     await page.goto('/')
@@ -604,16 +639,14 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
       })
       .toEqual({ missing: [], cut: [], doubled: [] })
     expect(await docs.locator('body').evaluate(misdrawnVerticalLines)).toEqual([])
-    // the canvas shows each line on the same page, at the same place; Firefox and WebKit
-    // space the canvas's lines otherwise than the sheets (docs-vertical-text.md, Known gaps)
-    const across = browserName === 'chromium' ? 12 : Infinity
+    // the canvas shows each line on the same page, at the same place
     const apart = async () => {
       const onSheets = await docs.locator('body').evaluate(verticalPlaces, 'sheets' as const)
       expect(Object.keys(onSheets).length).toBeGreaterThan(50)
       return Object.entries(onSheets)
         .filter(([at, [page, x, y]]) => {
           const [p, cx, cy] = onCanvas[at] ?? [-1, 0, 0]
-          return p !== page || Math.abs(cx - x) > across || Math.abs(cy - y) > 4
+          return p !== page || Math.abs(cx - x) > 3 || Math.abs(cy - y) > 4
         })
         .map(
           ([at, place]) =>

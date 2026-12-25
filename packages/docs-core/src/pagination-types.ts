@@ -55,8 +55,6 @@ export interface BlockBox {
   /** horizontal margin/padding/border total read while measuring (vertical-text
    *  blocks: their writing-mode decoration would remap those margins later) */
   inlineExtraPx?: number
-  /** width a vertical-text block's box is drawn with: engines space upright lines otherwise */
-  drawnPx?: number
   /** CSS-floated block (square/tight/through image wrap, w:tblpPr table): the
    *  wrapped text beside it carries the vertical extent, so it consumes no
    *  column height itself (block boxes in normal flow stack ignoring floats) */
@@ -488,7 +486,7 @@ export interface ColumnBlockPlacement {
    *  undo the column shift alone */
   pageDx?: number
   /** block of a vertical-text section: rendered as a writing-mode box whose
-   *  flow footprint is trimmed back to the measured horizontal one (marginBottomPx) */
+   *  flow footprint is trimmed back to the box's width (marginBottomPx) */
   vertical?: VerticalBlockSpec
   /** paragraph straddling two columns of different widths: widthPx is the wider
    *  one and a leading float shape narrows the head or the tail lines */

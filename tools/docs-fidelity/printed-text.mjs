@@ -59,6 +59,14 @@ export function readPrintedText() {
     }
     return box
   }
+  /** the classes of a run's span, none for bare text; and the page end its tail begins at */
+  const runOf = (node) =>
+    [...(node.classList ?? [])]
+      .filter((name) => name !== 'page-gap-tail')
+      .sort()
+      .join(' ')
+  const tailOf = (node) =>
+    ['--tail-dx', '--tail-dy'].map((name) => node.style?.getPropertyValue(name)).join()
   /** calls `each(n, word, share, node)` for the words of `block`, with the share of its box to see */
   const eachWord = (block, root, near, each) => {
     const range = document.createRange()
@@ -75,8 +83,13 @@ export function readPrintedText() {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (node.nodeType !== 3) continue
       const parent = node.parentElement
+      // the canvas may end a page inside a word, a sheet's text is whole: the halves are one word
+      const before = parent.matches('.page-gap-tail') && parent.previousSibling
+      const split = before && runOf(before) === runOf(parent) && tailOf(before) !== tailOf(parent)
+      const half = split ? /\S+$/.exec(before.textContent)?.[0] : ''
       for (const match of node.nodeValue.matchAll(/\S+/g)) {
-        const at = n++
+        const start = match.index === 0 && half ? half : ''
+        const at = start ? n - 1 : n++
         if (styleOf(parent).hidden) continue
         range.setStart(node, match.index)
         range.setEnd(node, match.index + match[0].length)
@@ -88,7 +101,7 @@ export function readPrintedText() {
         const high = Math.max(0, (seen.bottom - seen.top) / rect.height)
         const wide = Math.max(0, (seen.right - seen.left) / rect.width)
         // a line's neighbours may show an edge: across a vertical line that is its width
-        each(at, match[0], styleOf(parent).upright ? high * wide : wide && high)
+        each(at, start + match[0], styleOf(parent).upright ? high * wide : wide && high)
       }
     }
   }

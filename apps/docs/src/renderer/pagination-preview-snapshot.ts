@@ -31,6 +31,7 @@ import {
   type SectionHfHeights,
   type SliceOutputs,
 } from '@gladoffice/docs-core/pagination'
+import { flowRects } from '@gladoffice/docs-core/upright-rects'
 
 import { hfHeaderGeom, FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 
@@ -124,15 +125,11 @@ export function snapshotPreview(props: PreviewProps) {
         s.settings.vAlign === 'bottom' ||
         sectionVertical(s.settings),
     )
-  const drawnWidths = new Map<Element, number>()
-  for (const el of pm.querySelectorAll(':scope > .doc-vert-block'))
-    drawnWidths.set(el, el.getBoundingClientRect().width)
   const wasMeasuring = pm.classList.contains('measuring-columns')
   if (measureNeutralize) pm.classList.add('measuring-columns')
   try {
     const origin = pm.getBoundingClientRect().top + canvasTop * factor
     const { blocks, totalHeight, floats, sectBreaks } = measureBlocks(pm, origin, factor)
-    for (const b of blocks) if (b.el) b.drawnPx = drawnWidths.get(b.el)
     const live = liveSections(sections, blocks, sectBreaks, delSectBreaks)
     state.secs = live
     if (pm.querySelector(':scope > .doc-col-block[style*="--doc-content-w"]')) {
@@ -465,8 +462,9 @@ export function snapshotPreview(props: PreviewProps) {
     if (shouldPruneClones(computed.length, pm.getElementsByTagName('*').length)) {
       const metas: CloneChild[] = []
       let gapAccum = 0
+      const read = flowRects(pm)
       for (const el of kidEls) {
-        const rect = el.getBoundingClientRect()
+        const rect = read(el.getBoundingClientRect())
         if (el.classList.contains('page-gap') || el.classList.contains('page-float-host')) {
           gapAccum += rect.height
           continue

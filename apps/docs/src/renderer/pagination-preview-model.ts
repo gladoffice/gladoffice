@@ -15,6 +15,7 @@ import {
   type PageSlice,
   type SectionGeom,
 } from '@gladoffice/docs-core/pagination'
+import { flowRects } from '@gladoffice/docs-core/upright-rects'
 
 import type { EditorView } from '@tiptap/pm/view'
 import {
@@ -155,6 +156,7 @@ export function measureCommentSpots(
     balloon: boolean
   }
   const measured: Measured[] = []
+  const read = flowRects(pm)
   for (const c of comments) {
     if (c.parentId || c.done) continue
     const mk = markers.get(c.id)
@@ -176,8 +178,8 @@ export function measureCommentSpots(
     const rects = [...el.getClientRects()].filter((r) => r.height > 0)
     if (rects.length === 0) continue
     const endRects = [...(endEl?.getClientRects() ?? [])].filter((r) => r.height > 0)
-    const first = rects[0]
-    const last = endRects[endRects.length - 1] ?? rects[rects.length - 1]
+    const first = read(rects[0])
+    const last = read(endRects[endRects.length - 1] ?? rects[rects.length - 1])
     // order key = owning block + range-start offset in its XML (exact document
     // order); session threads have no marker and group under their span's block
     const orderEl =
@@ -260,9 +262,12 @@ export function measureRevisionSpots(
   pmContentLeft: number,
 ): RevSpot[] {
   const spots: RevSpot[] = []
+  const read = flowRects(pm)
+  const inFlow = (p: AnchorPoint | null) =>
+    p && read({ ...p, right: p.left, width: 0, height: p.bottom - p.top } as DOMRect)
   if (view) {
     for (const g of revGroupsOf(view.state.doc)) {
-      const p = anchorPointFor(view, pm, g.from)
+      const p = inFlow(anchorPointFor(view, pm, g.from))
       if (!p) continue
       spots.push({
         key: `m${g.from}`,
@@ -281,14 +286,15 @@ export function measureRevisionSpots(
     if (!el) continue
     const rects = [...el.getClientRects()].filter((r) => r.height > 0)
     // a collapsed (fully deleted) block anchors where it sat, like a deleted paragraph
-    const p: AnchorPoint | null =
+    const p = inFlow(
       rects.length > 0
         ? {
             top: rects[0].top,
             bottom: rects[rects.length - 1].bottom,
             left: rects[rects.length - 1].right,
           }
-        : visiblePointNear(el, pm)
+        : visiblePointNear(el, pm),
+    )
     if (!p) continue
     const text = Array.from(
       b.originalXml.matchAll(/<w:delText(?:\s[^>]*)?>([\s\S]*?)<\/w:delText>|<w:tab\/>/g),
@@ -587,8 +593,7 @@ const idxSel = (el: HTMLElement) => `[data-idx="${el.dataset.idx}"]`
  * start (a paragraph continued from the previous page gets a negative offset and
  * its already-shown lines are clipped away, like those that run on past this page)
  * and hide the ride-along copies that belong to other pages, on horizontal pages too:
- * a box is taller than its room in the flow. The measured horizontal height is the
- * sideways extent the box is scaled to (same line count).
+ * a box is taller than its room in the flow.
  */
 export function verticalPageCss(
   blocks: BlockBox[],
@@ -637,17 +642,15 @@ export function verticalPageCss(
       const { dx, dy } = verticalBlockShift(mode, g.contentHeight, b.top - slice.start, b)
       // the lines of the pages before and after this one, at the box's start and end
       const from = b.top + (b.leadFoldPx ?? 0)
-      const extent = verticalExtentPx(b)
-      const cut = [slice.start - from, from + extent - slice.end].map((px) =>
-        ((100 * Math.max(0, px)) / extent).toFixed(3),
+      const cut = [slice.start - from, from + verticalExtentPx(b) - slice.end].map((px) =>
+        Math.max(0, px).toFixed(2),
       )
       if (mode === 'btLr') cut.reverse()
       const words = besideBoxes(b.el) ? `${sel} > .doc-textbox-stray` : sel
-      if (cut.some(Number)) rules.push(`${words}{clip-path:inset(0% ${cut[0]}% 0% ${cut[1]}%);}`)
+      if (cut.some(Number)) rules.push(`${words}{clip-path:inset(0 ${cut[0]}px 0 ${cut[1]}px);}`)
       if (from < slice.start - 0.5) rules.push(`${sel} > .doc-textbox{visibility:hidden;}`)
       rules.push(
-        `${sel}{visibility:visible;--pv-vdx:${dx.toFixed(2)}px;--pv-vdy:${dy.toFixed(2)}px;` +
-          `--pv-vsx:${(extent / (b.drawnPx || extent)).toFixed(4)};}`,
+        `${sel}{visibility:visible;--pv-vdx:${dx.toFixed(2)}px;--pv-vdy:${dy.toFixed(2)}px;}`,
       )
     }
     for (const [el, carrier] of carriers)

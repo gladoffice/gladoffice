@@ -2,13 +2,17 @@
 // Vertical-text sections on the canvas and on the sheets (docs/spec/docs-vertical-text.md)
 import { describe, expect, it } from 'vitest'
 import {
+  lineStartAnchor,
+  measureBlocks,
   sectionGeoms,
+  sliceWithLineSplit,
   vAlignShiftSpecs,
   verticalTextSpecs,
   type BlockBox,
   type FloatBox,
   type PageSlice,
 } from '@gladoffice/docs-core/pagination'
+import { flowRects } from '@gladoffice/docs-core/upright-rects'
 import type { SectionInfo } from '@gladoffice/docx-engine'
 import { verticalPageCss } from '../src/renderer/pagination-preview-model'
 
@@ -105,7 +109,7 @@ describe('vertical-text pages', () => {
   })
 
   it('each page shows only its own lines of a paragraph that runs over its end', () => {
-    const blocks = [block(0, 0, 500), block(1, 500, 210, { spaceAfterPx: 10, drawnPx: 250 })]
+    const blocks = [block(0, 0, 500), block(1, 500, 210, { spaceAfterPx: 10 })]
     const slices: PageSlice[] = [
       { start: 0, end: 600, section: 0 },
       { start: 600, end: 710, section: 0 },
@@ -116,12 +120,45 @@ describe('vertical-text pages', () => {
     expect(css).toContain(
       `.pv-content > [data-idx="1"]{--vert-mb:${(210 - LINE).toFixed(2)}px !important;}`,
     )
-    // the box has room for 200, is drawn 250 wide, and its last half belongs to the next page
-    expect(ruleOf(css, 0, 1)).toContain('--pv-vsx:0.8000')
+    // the box is 200 wide, and its last half belongs to the next page
     expect(ruleOf(css, 0, 1)).toContain(`--pv-vdx:${(FILL - 700).toFixed(2)}px`)
-    expect(ruleOf(css, 0, 1)).toContain('clip-path:inset(0% 0.000% 0% 50.000%)')
+    expect(ruleOf(css, 0, 1)).toContain('clip-path:inset(0 0.00px 0 100.00px)')
     expect(ruleOf(css, 1, 1)).toContain(`--pv-vdx:${(FILL - 100).toFixed(2)}px`)
-    expect(ruleOf(css, 1, 1)).toContain('clip-path:inset(0% 50.000% 0% 0.000%)')
+    expect(ruleOf(css, 1, 1)).toContain('clip-path:inset(0 100.00px 0 0.00px)')
+  })
+
+  it('a vertical paragraph is measured as it is drawn: its width is its room, its line edges are the cuts', () => {
+    const page = document.createElement('div')
+    // drawn: lines 600 long, 20 thick, from the right edge at 700; the next block is horizontal
+    const [first, next] = [paragraph(0, 'doc-vert-block'), paragraph(1)]
+    first.textContent = 'three lines'
+    page.append(first, next)
+    const rect = (left: number, top: number, width: number, height: number) =>
+      new DOMRect(left, top, width, height)
+    first.getBoundingClientRect = () => rect(640, 100, 60, 600)
+    next.getBoundingClientRect = () => rect(100, 710, 600, 30)
+    const lines = [682, 662, 642].map((left) => rect(left, 100, 16, 500))
+    const { getClientRects } = Range.prototype
+    Range.prototype.getClientRects = () => lines as unknown as DOMRectList
+    try {
+      const { blocks } = measureBlocks(page, 100, 1)
+      expect(blocks.map((b) => [b.top, b.domHeight])).toEqual([
+        [0, 60],
+        [70, 30],
+      ])
+      const geoms = [{ contentHeight: 45, forceBreak: false }]
+      const slices = sliceWithLineSplit([{ ...blocks[0], widowControl: false }], geoms, 60, 1)
+      expect(slices.map((s) => [s.start, s.end])).toEqual([
+        [0, 40],
+        [40, 60],
+      ])
+      expect(lineStartAnchor(first, 42, 1)?.node).toBe(first.firstChild)
+      // a balloon's place beside the horizontal text below it, without the 540 px it is taller
+      const { top, left } = flowRects(page)(rect(100, 715, 50, 20))
+      expect([left, top]).toEqual([100, 175])
+    } finally {
+      Range.prototype.getClientRects = getClientRects
+    }
   })
 
   it('a paragraph with floating drawings is no vertical text and keeps its drawings on its page', () => {
@@ -200,9 +237,7 @@ describe('vertical-text pages', () => {
     const floats = [{ el: box, top: 0, height: 60, anchorTop: 0, pinned: false, pageRelV: false }]
     expect(verticalTextSpecs(blocks, slices, [vertical], [geom], floats)[0].vertical).toBeDefined()
     const css = verticalPageCss(blocks, slices, [vertical], [geom], floats)
-    expect(ruleOf(css, 0, 0)).toContain(
-      '.doc-textbox-stray{clip-path:inset(0% 0.000% 0% 50.000%);}',
-    )
+    expect(ruleOf(css, 0, 0)).toContain('.doc-textbox-stray{clip-path:inset(0 0.00px 0 100.00px);}')
     expect(ruleOf(css, 0, 0)).not.toContain('hidden')
     expect(ruleOf(css, 1, 0)).toContain('> .doc-textbox{visibility:hidden;}')
   })
