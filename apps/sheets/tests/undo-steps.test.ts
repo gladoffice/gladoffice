@@ -291,7 +291,9 @@ describe('while an assistant works', () => {
   const run = async (meanwhile: () => unknown) => {
     const batch = beginUndoBatch(f.runtime)
     const set = (setup: object) =>
-      inOneStep(f.runtime, f.state, () => recordPageSetup(f.state.editJournal, 'data', setup))
+      batch.own(() =>
+        inOneStep(f.runtime, f.state, () => recordPageSetup(f.state.editJournal, 'data', setup)),
+      )
     set({ orientation: 'landscape' })
     await settle()
     await meanwhile()
@@ -324,35 +326,45 @@ describe('while an assistant works', () => {
     }
   })
 
-  it("a person's own edit shares its step, as its cells do", async () => {
+  it("a person's own edit is a step of its own, and what the run does after it another", async () => {
     const at = steps()
     await run(() => {
       f.worksheet.getRange('A9').setValue(999)
       handleApplyHeaderFooter(f.pageLayout, { header: { center: 'Draft' }, footer: null })
     })
-    expect(steps() - at).toBe(1)
+    // the run, the number, the header, the rest of the run
+    expect(steps() - at).toBe(4)
     const after = await file()
-    expect(after[SHEET]).toContain('Draft')
+    const there = async () => {
+      const { [SHEET]: sheet } = await file()
+      return ['landscape', '999', 'Draft', 'scale="80"'].filter((part) => sheet!.includes(part))
+    }
+    expect(await there()).toHaveLength(4)
     await undo()
-    expect(f.worksheet.getRange('A9').getValue()).toBe(90)
-    expect((await file())[SHEET]).not.toMatch(/Draft|landscape|999/)
-    await redo()
+    expect(await there()).toEqual(['landscape', '999', 'Draft'])
+    await undo()
+    await undo()
+    expect(await there()).toEqual(['landscape'])
+    await undo()
+    expect(await there()).toEqual([])
+    for (let step = 0; step < 4; step++) await redo()
     expect(await file()).toEqual(after)
   })
 
   it.each([
-    // with no cell of the run in the history yet, the Undo takes the person's last edit, A9
-    ['page settings', () => {}, 'A8'],
-    ['cells and settings', (row: number) => f.worksheet.getRange(row, 5).setValue(row), 'A9'],
-  ])('Undo pressed in the wait, %s: the rest is a step of its own', async (_name, cell, kept) => {
+    ['page settings', () => {}],
+    ['cells and settings', (row: number) => f.worksheet.getRange(row, 5).setValue(row)],
+  ])('Undo pressed in the wait, %s: the rest is a step of its own', async (_name, cell) => {
     for (const address of ['A8', 'A9']) f.worksheet.getRange(address).setValue(999)
     await settle()
     const batch = beginUndoBatch(f.runtime)
     const set = (setup: object, row: number) =>
-      inOneStep(f.runtime, f.state, () => {
-        recordPageSetup(f.state.editJournal, 'data', setup)
-        cell(row)
-      })
+      batch.own(() =>
+        inOneStep(f.runtime, f.state, () => {
+          recordPageSetup(f.state.editJournal, 'data', setup)
+          cell(row)
+        }),
+      )
     set({ orientation: 'landscape' }, 1)
     await settle()
     await undo()
@@ -362,16 +374,18 @@ describe('while an assistant works', () => {
     await undo()
     const { [SHEET]: sheet } = await file()
     expect(sheet).not.toMatch(/landscape|scale=|r="F/)
-    expect(f.worksheet.getRange(kept).getValue(), "the person's own edit").toBe(999)
+    expect(f.worksheet.getRange('A9').getValue(), "the person's own edit").toBe(999)
   })
 
   it('Undo and Redo pressed in the wait: each part of the run keeps its settings with its cells', async () => {
     const batch = beginUndoBatch(f.runtime)
     const set = (setup: object, address: string) =>
-      inOneStep(f.runtime, f.state, () => {
-        recordPageSetup(f.state.editJournal, 'data', setup)
-        f.worksheet.getRange(address).setValue(1)
-      })
+      batch.own(() =>
+        inOneStep(f.runtime, f.state, () => {
+          recordPageSetup(f.state.editJournal, 'data', setup)
+          f.worksheet.getRange(address).setValue(1)
+        }),
+      )
     /** which of the four changes the file has */
     const there = async () => {
       expect(f.pending.count, 'unsaved edits').toBe(journalSize(f.state.editJournal))

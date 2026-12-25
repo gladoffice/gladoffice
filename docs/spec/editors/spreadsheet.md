@@ -2650,7 +2650,9 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
   blank lines and lose what the file had there. Undo always reverses the newest row or
   column operation, and whatever was recorded after it has been undone too: the list of
   operations is cut back to just before it (`edit-journal-structure.ts`), after a check
-  that the Undo is its exact inverse; if not, the Undo is recorded as an operation. So the
+  that the Undo is its exact inverse; if not, the Undo is recorded as an operation. An AI batch
+  too large for the history is not undone with it: its merges and sizes stay in the list, where the
+  Undo moves them. So the
   save writes the file as if nothing had been deleted, with its charts, pictures, links,
   row heights and tables. What the session had changed on those lines before the delete
   (cells, fills, links, page breaks), the places of pictures, allow-edit ranges and the
@@ -2662,7 +2664,8 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
   `a delete that was undone leaves every part of the saved file as it was` (rows and
   columns, seven real workbooks, also with a save in between), `what was edited on the
 deleted lines before the delete is back after Undo, and nothing else`, `a file's chart and picture stand where they stood
-after the Undo`, `merged cells and a size set after the delete do not keep the Undo from
+after the Undo`, `Undo of a delete keeps the merges and sizes of a later batch that the history had
+no room for`, `merged cells and a size set after the delete do not keep the Undo from
 giving the lines back`, `Redo deletes the lines again, and Undo brings them back once
 more`, `rows inserted by hand where rows were deleted stay blank rows`, `one Undo of a batch
 that wrote cells and then deleted rows takes the cells back too`, `a picture added this
@@ -2784,8 +2787,8 @@ it where the cell is` in `undo-delete-save.test.ts`.
   grid's own Undo, which moves them back with those that loaded since. The step is held by its
   entry of the grid's history and goes with it. What loads from the file, or a person does,
   while an assistant's run waits is not read into the run's step by it; a person's own edit in
-  that time shares the step, as its cells do, and after a person's Undo in that time, which
-  takes back the run so far, the rest of the run is a step of its own. Links, cell
+  that time is a step of its own, and after it, or after a person's Undo in that time, which
+  takes back the run so far, the rest of the run is another. Links, cell
   protection, sparklines, charts, slicer and timeline panels and row and column groups put
   themselves back, in the same step. Undo of a row height, a column width or a hidden or shown
   row or column writes no size back: it takes what the edit gave the file out of the save, so

@@ -5,11 +5,12 @@
 // App's journal listeners, then the browser's own save path.
 import fs from 'node:fs'
 import path from 'node:path'
-import { afterAll, afterEach, beforeEach, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { FUniver } from '@univerjs/core/lib/facade'
 import { UniverDataValidationPlugin } from '@univerjs/data-validation'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import '@univerjs/sheets-data-validation/facade'
+import { FRange } from '@univerjs/sheets/facade'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
 import {
   assembleWithJsZip,
@@ -28,6 +29,7 @@ import {
   toSavePageSetupStates,
   toSaveStructuralOps,
 } from '../src/renderer/edit-journal'
+import { AI_UNDO_CELL_BUDGET, aiBulkUndoGate } from '../src/renderer/univer-state'
 import { recordCellsMoved } from '../src/renderer/range-move'
 import { cellImagesNow } from '../src/renderer/workbook-visuals/cell-images-now'
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -273,6 +275,31 @@ it('rules and notes that a delete and its Undo move count as changed only when t
   await remove('row', 3, 4)
   await undo()
   expect([dvDirty.size, noteDirty.size]).toEqual([1, 0])
+})
+
+it('Undo of a delete keeps the merges and sizes of a later batch that the history had no room for', async () => {
+  await remove('row', 3, 4)
+  aiBulkUndoGate.cells = 0
+  const setValues = FRange.prototype.setValues
+  const large = vi.spyOn(FRange.prototype, 'setValues').mockImplementation(function (
+    this: FRange,
+    values,
+  ) {
+    // carries the batch past the budget, as a very large write would
+    aiBulkUndoGate.cells = AI_UNDO_CELL_BUDGET
+    return setValues.call(this, values)
+  })
+  await f.runOps([
+    { op: 'merge_cells', sheetId: 'data', range: 'B8:C9' },
+    { op: 'set_row_height', sheetId: 'data', row: 2, count: 1, heightPoints: 50 },
+    { op: 'set_cell', sheetId: 'data', address: 'D1', value: 'x' },
+  ] as never)
+  large.mockRestore()
+  await undo()
+  const ops = journal().structuralOps
+  expect(ops.map((op) => op.kind)).toEqual(['merge-cells', 'set-row-size'])
+  expect(ops[0]).toMatchObject({ range: { startRow: 9, endRow: 10, startColumn: 1, endColumn: 2 } })
+  expect(ops[1]).toMatchObject({ start: 1, end: 1 })
 })
 
 it('allow-edit ranges cut or deleted with their rows are whole again after Undo', async () => {

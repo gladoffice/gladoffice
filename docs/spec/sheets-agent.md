@@ -88,10 +88,9 @@ formula keeps the grid's last result").
 - What the person does while a plan waits (rows that stream in, results, Goal Seek's
   recalculations) stops it there, a header or a page setup as much as a cell
   ([agent-rpc.md](agent-rpc.md), Places). Nothing is rolled back then: the part of the plan that
-  landed stays, the tool says so, and Undo run is not offered for it. Univer has one undo step for
-  the open plan and puts what the person does meanwhile into the same step, so taking back the plan
-  would take the person's words with it. For the same reason one Ctrl/Cmd+Z of the person's takes
-  back both.
+  landed stays, the tool says so, and Undo run is not offered for it. The assistant's change goes
+  only to its own entry of the history, and each edit of the person's to one of its own (decision
+  2026-12-25): the first Ctrl/Cmd+Z takes back the person's, the next the part of the plan.
 - Goal Seek stopped by the person leaves no guess behind: the changing cell gets its number back
   while it still holds the last guess. When the person typed in that very cell, theirs stays.
 - An operation of a plan changes the workbook before its first wait, or in parts of its own after

@@ -5,7 +5,7 @@ import { keptSizes } from './visual-state'
 import type { WorkbookTableAdd, WorkbookVisualObject } from '../shared/desktop-api'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { moveFormula, type Move } from '@gladoffice/xlsx-gateway/glad/move-references'
-import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import { isCellMove, moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import {
   recordSetRangeValues,
   type JournalBulkConstantFill,
@@ -13,6 +13,8 @@ import {
   type EditJournal,
 } from './edit-journal'
 import {
+  asLasting,
+  lasts,
   moveEntries,
   pushOperation,
   removeStructuralOp,
@@ -230,6 +232,27 @@ export function undoLines(journal: EditJournal, sheetId: string): void {
     if (journal.step?.undone.includes(madeBy.get(op) ?? 0)) removeStructuralOp(journal, sheetId, op)
 }
 
+/** `op`, which gives cells a merge or lines a size, after `shift`; null when they are deleted. */
+function alongWith(shift: RowColumnOp, op: StructuralJournalOp): StructuralJournalOp | null {
+  if ('range' in op) {
+    const range = shiftCellArea(op.range, [shift])
+    return range && { ...op, range }
+  }
+  const isRow = /row/.test(op.kind)
+  if (!('start' in op) || isRow !== /row/.test(shift.kind)) return op
+  const { start, end } = op
+  const area = shiftCellArea(
+    isRow
+      ? { startRow: start, endRow: end, startColumn: 0, endColumn: 0 }
+      : { startRow: 0, endRow: 0, startColumn: start, endColumn: end },
+    [shift],
+  )
+  if (!area) return null
+  return isRow
+    ? { ...op, start: area.startRow, end: area.endRow }
+    : { ...op, start: area.startColumn, end: area.endColumn }
+}
+
 /// The index of the newest row or column op if `op` is its exact inverse, else -1.
 function inverseAt(ops: readonly StructuralJournalOp[], op: StructuralJournalOp): number {
   let at = ops.length - 1
@@ -301,21 +324,27 @@ export function recordStructuralOp(
 ): boolean {
   const ops = journal.structuralOps.get(sheetId) ?? []
   // Undo runs the exact inverse of the newest row or column op, and whatever was recorded
-  // after that op has been undone too: the list goes back to where it stood before it.
+  // after that op has been undone too, but for what the history dropped: the list goes back to
+  // where it stood before it.
   // By hand only a delete right after its insert does the same, so that an insert the save
   // refuses can be cleared; not where the same lines had been deleted before, as Undo would
   // then take the blank ones for those.
   const at = inverseAt(ops, op)
   const past = ops[at]
+  const later = ops.slice(at + 1).filter(lasts)
   const cancels =
     past !== undefined &&
-    (undoing ||
+    ((undoing && !later.some(isCellMove)) ||
       (at === ops.length - 1 &&
         !op.kind.startsWith('insert') &&
         inverseAt(ops.slice(0, at), past) === -1))
   if (cancels) {
     ops.length = at
     if (ops.length === 0) journal.structuralOps.delete(sheetId)
+    for (const one of later) {
+      const moved = alongWith(op as RowColumnOp, one)
+      if (moved) pushOperation(journal, sheetId, asLasting(moved))
+    }
   } else pushOperation(journal, sheetId, op)
 
   // Merges don't move cells; covered-cell clears arrive as value mutations.

@@ -371,7 +371,7 @@ describe('what the person does during a Goal Seek', () => {
     expect(f.sheet().getRange('I6').getValue()).toBe(77)
   })
 
-  it('is one undo step with what the AI had made, which Undo of the run leaves alone', async () => {
+  it('is an undo step of its own over what the AI had made, which Undo of the run leaves alone', async () => {
     const { f } = await during('A9')
     await f.end()
     expect(await f.undo()).toBe('gone')
@@ -379,6 +379,11 @@ describe('what the person does during a Goal Seek', () => {
     await f.runtime.univerAPI.undo()
     await settle()
     expect(f.sheet().getRange('A9').getValue()).not.toBe(77)
+    expect(f.sheet().getRange('I6').getValue()).toBe(1)
+    expect(f.state.editJournal.pageSetup.get('data')?.tabColor).toBeTruthy()
+    await f.runtime.univerAPI.undo()
+    await settle()
+    expect(f.sheet().getRange('I6').getValue()).toBe(1)
     expect(f.state.editJournal.pageSetup.get('data')?.tabColor).toBeFalsy()
   })
 })

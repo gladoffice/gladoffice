@@ -278,7 +278,14 @@ export const AI_UNDO_CELL_BUDGET = 100_000
 /// Raised around an AI plan apply. Batching merges each command's small item
 /// into the stack-top entry, so the budget must be tracked cumulatively over
 /// the activation; `dropped` reports the batch entry was discarded.
-export const aiBulkUndoGate = { active: false, dropped: false, cells: 0, pushed: 0 }
+export const aiBulkUndoGate = {
+  active: false,
+  dropped: false,
+  cells: 0,
+  pushed: 0,
+  /** the history item its newest part went to */
+  item: undefined as unknown,
+}
 
 interface UndoRedoItemLike {
   readonly unitID: string
@@ -345,7 +352,8 @@ export function installJournalSuppressionUndoFilter(): void {
         }
         if (aiBulkUndoGate.pushed > 1) {
           const stack = service._getUndoStack?.(item.unitID)
-          if (Array.isArray(stack) && stack.length > 0) stack.pop()
+          const at = stack?.lastIndexOf(aiBulkUndoGate.item) ?? -1
+          if (at >= 0) stack!.splice(at, 1)
         }
         // The original push clears redo on entry; a batch dropped on its
         // first item must not leave a stale redo replayable over the change.
@@ -356,6 +364,10 @@ export function installJournalSuppressionUndoFilter(): void {
       }
     }
     originalPush.call(this, item)
+    if (aiBulkUndoGate.active)
+      aiBulkUndoGate.item = (this as { _getUndoStack?(unitId: string): unknown[] | null })
+        ._getUndoStack?.(item.unitID)
+        ?.at(-1)
   }
 }
 
