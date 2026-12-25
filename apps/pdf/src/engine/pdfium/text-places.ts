@@ -71,8 +71,9 @@ function onlyNumbers(exif: string): boolean {
       const size = NUMBERS[type];
       if (!size || count > (size > 1 ? 6 : 1)) return false;
       if (/^(8769|8825|a005)$/.test(tag.toString(16))) directories.push(u32(entry + 8));
-      blank(entry, 8);
-      blank(size * count > 4 ? u32(entry + 8) : entry + 8, size * count);
+      const apart = size * count > 4;
+      blank(entry, apart ? 12 : 8);
+      blank(apart ? u32(entry + 8) : entry + 8, size * count);
     }
   }
   return left.every((rest) => rest === 0);
