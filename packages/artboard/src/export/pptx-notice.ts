@@ -6,6 +6,13 @@
 // (docs/spec/fly-through.md, 5), in one toast (the CLI's warnings say the same: exports/design.ts).
 import { t } from '../i18n'
 
+/** A save's one notice: the fonts it could not embed (font-embedding.md, 4), then `losses`. */
+export const saveNotice = (fonts: readonly string[], losses: string | null): string => {
+  const list = { fonts: fonts.join(', ') }
+  const said = t('Exported. Not embedded, so other devices may show another font: {fonts}', list)
+  return [fonts.length && said, losses].filter(Boolean).join('. ')
+}
+
 /** The notice of a `.glad` save or export: the values the file cannot hold (design.md, Resets are named). */
 export const gladLossNotice = (resets: readonly string[]): string | null =>
   resets.length
