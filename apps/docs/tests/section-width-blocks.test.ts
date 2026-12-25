@@ -56,23 +56,21 @@ describe('sectionWidthSpecs: floats and blocks of no height', () => {
 
   it('a block of no height has the width of its section too, a page gap has none', () => {
     const secsList = [
-      { ...sec({}), lastBlockIndex: 1 },
-      {
-        ...sec({ pageWidth: 16838, pageHeight: 11906, orientation: 'landscape' }),
-        lastBlockIndex: 4,
-      },
+      sec({}),
+      sec({ pageWidth: 16838, pageHeight: 11906, orientation: 'landscape' }),
     ]
     const root = document.createElement('div')
     const kids = [0, 1, 2, 3].map((i) => {
       const e = el(i === 2 ? 'div' : 'p')
       if (i === 2) e.className = 'page-gap'
-      else e.dataset.idx = String(i)
       root.append(e)
       return e
     })
     // a picture in front of the text stands alone at 1 (portrait) and 3 (landscape)
     const blocks = [block(0, 100, { section: 0, el: kids[0] })]
-    const specs = sectionWidthSpecs(blocks, secsList, sectionGeoms(secsList))
+    const ends = new Set([kids[1]])
+    const geoms = sectionGeoms(secsList)
+    const specs = sectionWidthSpecs(blocks, secsList, geoms, undefined, ends)
     expect(specs.map((s) => s.el)).toEqual([kids[0], kids[1], kids[3]])
     expect(specs[1].widthPx).toBeCloseTo(((11906 - 2880) / 1440) * 96, 1)
     expect(specs[2].widthPx).toBeCloseTo(((16838 - 2880) / 1440) * 96, 1)

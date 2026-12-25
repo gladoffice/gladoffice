@@ -47,13 +47,15 @@ const read = new WeakMap<PmNode, SectionInfo>()
 /**
  * A section ends at its break. The opened file's (`saved`) are there while the block the save
  * writes them in is; a `docProtected` with a w:sectPr of its own, or pasted as a second one, is
- * a new break. The last section is always there. `deleted`: the breaks a tracked deletion hides.
+ * a new break. The last section is always there. `deleted`: the breaks a tracked deletion hides;
+ * `opening`: the text is still coming in, so the breaks that are missing follow it.
  */
 export function sectionsInText(
   doc: PmNode,
   saved: readonly SectionInfo[],
   file?: Pick<ParsedDoc, 'gutterAtTop' | 'paper'>,
   deleted?: ReadonlySet<number>,
+  opening = false,
 ): SectionInText[] {
   const breaks = new Map(saved.slice(0, -1).map((info) => [info.lastBlockIndex, info]))
   // as the save plan has it: of a split paragraph's halves the last with the mark ends the section
@@ -91,7 +93,9 @@ export function sectionsInText(
     end({ ...read.get(node)!, lastBlockIndex: --made, pendingBreak: true, ...strips }, i)
     next = cut?.next
   })
-  if (saved.length) end(saved.at(-1)!, Math.max(doc.childCount - 1, first))
+  const last = Math.max(doc.childCount - 1, first)
+  if (opening) for (const [at, info] of breaks) if (!holders.has(at)) end(info, last)
+  if (saved.length) end(saved.at(-1)!, last)
   return out
 }
 

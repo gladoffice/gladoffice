@@ -9,7 +9,6 @@ import {
   appendEndnotesBlock,
   applyLeadSpills,
   lineLeadPx,
-  assignSections,
   cellCutYs,
   columnLayoutSpecs,
   columnLineSplits,
@@ -44,7 +43,6 @@ import {
   anchorElement,
   pageAt,
   visiblePageCount,
-  liveSections,
   pageNumbers,
   pageStartBlocks,
   applyBlockMeta,
@@ -488,44 +486,6 @@ describe('multi-section slicing', () => {
       { start: 1, end: 2, section: 1 },
     ]
     expect(pageNumbers(slices2, withStart)).toEqual([1, 7])
-  })
-
-  it('liveSections: deleting a section-break block merges that section into the next one live', () => {
-    const sections = [
-      sec({}, { firstBlockIndex: 0, lastBlockIndex: 2 }),
-      sec({}, { firstBlockIndex: 3, lastBlockIndex: 9 }),
-    ]
-    const allPresent = [
-      block(0, 10, { docxIndex: 0 }),
-      block(10, 10, { docxIndex: 2 }),
-      block(20, 10, { docxIndex: 5 }),
-    ]
-    expect(liveSections(sections, allPresent)).toBe(sections)
-    // Section-break block (docxIndex 2) gone from canvas → section 1 merges into section 2 (using section 2's settings)
-    const deleted = [block(0, 10, { docxIndex: 0 }), block(20, 10, { docxIndex: 5 })]
-    const merged = liveSections(sections, deleted)
-    expect(merged.length).toBe(1)
-    expect(merged[0].firstBlockIndex).toBe(0)
-    expect(merged[0].lastBlockIndex).toBe(9)
-    // The last section's "section break" is a hidden block, excluded from the check: deleting only body blocks does not merge
-    const bodyDeleted = [block(10, 10, { docxIndex: 2 })]
-    expect(liveSections(sections, bodyDeleted).length).toBe(2)
-  })
-
-  it('assignSections: assigns sections by docxIndex; new blocks inherit from the previous block', () => {
-    const sections = [
-      sec({}, { lastBlockIndex: 1 }),
-      sec({}, { firstBlockIndex: 2, lastBlockIndex: 9 }),
-    ]
-    const blocks = [
-      block(0, 10, { docxIndex: 0 }),
-      block(10, 10, { docxIndex: 1 }),
-      block(20, 10, {}), // new block (no docxIndex): inherit section 0? previous block is section 0's break → inherits 0
-      block(30, 10, { docxIndex: 2 }),
-      block(40, 10, { docxIndex: 99 }), // out of range, clamped to the last section
-    ]
-    assignSections(blocks, sections)
-    expect(blocks.map((b) => b.section)).toEqual([0, 0, 0, 1, 1])
   })
 })
 

@@ -31,7 +31,7 @@ const words = ({ controller: { editor } }: Opened) =>
 async function reopened(opened: Opened) {
   const before = [await pages(opened), await headers(opened), await headers(opened, 'footer')]
   const again = await fixture((await opened.serialize()).bytes)
-  expect(again.controller.savedSections).toHaveLength(before[0]!.length)
+  expect(again.controller.sections).toHaveLength(before[0]!.length)
   expect([await pages(again), await headers(again), await headers(again, 'footer')]).toEqual(before)
   expect(words(again)).toEqual(['First part', 'Second part'])
   return again

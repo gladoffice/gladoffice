@@ -101,3 +101,48 @@ test('Docs ruler preserves tab and indent edits through undo', async ({ page }, 
   expect(parsed.blocks[0].format?.tabStops).toEqual([{ pos: 1440, val: 'left' }])
   expect(parsed.blocks[0].format?.indentLeft ?? 0).toBe(0)
 })
+
+test('the pages show a new section at once and drop it when its break is deleted', async ({
+  page,
+}) => {
+  const { frame, content } = await openDocument(page)
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('Wide part')
+  await expect(content.getByText('Wide part', { exact: true })).toBeVisible()
+  await page.keyboard.press('Home')
+  await openRibbonTab(frame, 'layout')
+  await frame.getByRole('button', { name: 'Breaks', exact: true }).click()
+  await frame.locator('[data-command="layout.section-break"][data-value="nextPage"]').click()
+  await expect(frame.locator('.status-msg')).toContainText('Section break inserted (Next Page)')
+  await expect(content.locator('.page-gap:not(.page-gap-carry)')).toHaveCount(1)
+  await frame.getByRole('button', { name: 'Orientation', exact: true }).click()
+  await frame.getByRole('button', { name: 'Landscape', exact: true }).click()
+  const width = (text: string) =>
+    content
+      .getByText(text, { exact: true })
+      .evaluate((element) => Math.round(parseFloat(getComputedStyle(element).width)))
+  await expect.poll(() => width('Wide part')).toBeGreaterThan(800)
+  expect(await width('Page setup target')).toBeLessThan(700)
+
+  // print and PDF are made of the preview's pages
+  await openRibbonTab(frame, 'view')
+  await frame.getByRole('button', { name: 'Page Preview', exact: true }).click()
+  const sheets = frame.locator('.pagination-preview .pv-page')
+  await expect(sheets).toHaveCount(2)
+  const wide = await sheets.evaluateAll((pages) =>
+    pages.map((sheet) => sheet.offsetWidth > sheet.offsetHeight),
+  )
+  expect(wide).toEqual([false, true])
+  await page.keyboard.press('Escape')
+  await expect(sheets).toHaveCount(0)
+
+  // a break has no height to click: Backspace after it selects it
+  await content.getByText('Wide part', { exact: true }).click()
+  await page.keyboard.press('Home')
+  await page.keyboard.press('Backspace')
+  await expect(content.locator('.doc-protected-sectbreak.ProseMirror-selectednode')).toHaveCount(1)
+  await page.keyboard.press('Delete')
+  await expect(content.locator(':scope > .doc-protected-sectbreak')).toHaveCount(0)
+  await expect(content.locator('.page-gap:not(.page-gap-carry)')).toHaveCount(0)
+})

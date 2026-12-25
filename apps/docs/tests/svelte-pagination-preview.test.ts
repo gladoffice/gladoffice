@@ -53,7 +53,6 @@ beforeEach(() => {
     })),
     totalHeight: 2200,
     floats: [],
-    sectBreaks: new Set<number>(),
   }))
 })
 afterEach(async () => {
@@ -81,6 +80,7 @@ async function setup(extra: Partial<PreviewProps> = {}) {
     section: { ...LETTER },
     canvasTop: 0,
     sections: [],
+    sectionEnds: () => new Set(),
     hfParts: {},
     colMode: 'none' as const,
     hf: {
@@ -199,7 +199,6 @@ it('Docs Svelte preview snapshots its own editor and restores zoom and measureme
       blocks: [{ top: 0, height: 2200 }],
       totalHeight: 2200,
       floats: [],
-      sectBreaks: new Set<number>(),
     }
   })
   const ui = await setup({ source: pm, colMode: 'mixed' })

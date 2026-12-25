@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Page setup right after Layout > Breaks, before a save, changes the part the caret is in. */
 import { flushSync } from 'svelte'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+import { readSections } from '@gladoffice/docx-engine'
+import { sectionAt, sectionsInText } from '@gladoffice/docs-core/editor/sections-in-text'
+import { measureBlocks } from '@gladoffice/docs-core/pagination'
 import { fixture } from './helpers/agent-controller-fixture'
 import {
   SIX,
@@ -158,10 +161,45 @@ it('typing does not make a new list of sections', async () => {
   const opened = await fixture(SIX)
   const { controller: c } = opened
   insertBreak(opened, 'A landscape section', 12, 'continuous')
-  const { sections } = c
+  const { sections, paginationContext } = c
   c.editor.commands.insertContent('more words')
   flushSync()
   expect(c.sections).toBe(sections)
+  // the pages are laid out from scratch when it changes
+  expect(c.paginationContext).toBe(paginationContext)
+})
+
+it('the pages have the sections of the text, whatever moved', async () => {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 10))
+  const opened = await fixture(SIX)
+  const { controller: c } = opened
+  const saved = readSections(c.doc!.parsed)
+  const agree = () => {
+    const list = sectionsInText(c.editor.state.doc, saved)
+    const { blocks } = measureBlocks(c.editor.view.dom, 0, 1, c.sectionEnds())
+    const drawn = blocks.map(({ el, section }) => {
+      const place = c.editor.state.doc.resolve(c.editor.view.posAtDOM(el!, 0)).index(0)
+      expect(section, String(place)).toBe(sectionAt(list, place))
+      return section!
+    })
+    return new Set(drawn).size
+  }
+  expect(agree()).toBe(6)
+  // in a paragraph: both halves have the number of the block in the file
+  insertBreak(opened, 'A landscape section', 12, 'continuous')
+  expect(agree()).toBe(7)
+  // at the start of a section: the new one holds the break alone, which has no height
+  insertBreak(opened, 'Monthly')
+  expect(c.sections).toHaveLength(8)
+  expect(agree()).toBe(7)
+  move(opened, newBreaks(opened)[1]!, find(opened, 'A landscape'))
+  agree()
+  deleteBreak(opened)
+  expect(c.sections).toHaveLength(7)
+  agree()
+  step(opened, 'undo')
+  expect(c.sections).toHaveLength(8)
+  agree()
 })
 
 it("cut and pasted, dragged and joined breaks: the list is the saved file's list", async () => {
@@ -211,7 +249,7 @@ it("cut and pasted, dragged and joined breaks: the list is the saved file's list
   const own = doc.children.find(
     ({ type, attrs }) =>
       type.name === 'docProtected' &&
-      six.controller.savedSections.some((s) => s.lastBlockIndex === attrs.docxIndex),
+      six.controller.sections.some((s) => s.lastBlockIndex === attrs.docxIndex),
   )!
   let at = -1
   doc.forEach((node, pos) => {

@@ -8,6 +8,7 @@ import { twipsToPx } from './units'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentEditor } from './document-editor.svelte'
+import type { DocumentHf } from './document-hf.svelte'
 import type { DocumentLayout } from './document-layout.svelte'
 import type { DocumentStylesAgent } from './document-styles-agent.svelte'
 import type { createDocumentRibbonActions } from './document-ribbon-actions.svelte'
@@ -22,6 +23,7 @@ export function createDocumentView(
   st: DocumentState,
   panels: DocumentPanels,
   ed: DocumentEditor,
+  hf: DocumentHf,
   layout: DocumentLayout,
   agent: DocumentStylesAgent,
   ribbon: ReturnType<typeof createDocumentRibbonActions>,
@@ -68,23 +70,23 @@ export function createDocumentView(
     })
   })
 
-  const paperW = $derived(layout.canvasBox ? paperWidthPx(st.sections, layout.canvasSection) : 0)
+  const paperW = $derived(layout.canvasBox ? paperWidthPx(hf.hfSections, layout.canvasSection) : 0)
 
   const pageLeftOf = (set: SectionSettings) => pageLeftPx(set, paperW)
 
   const mixedPaper = $derived(
     st.viewMode === 'print' &&
       !st.readMode &&
-      st.sections.some((s) => pageLeftOf(s.settings) > 0.5),
+      hf.hfSections.some((s) => pageLeftOf(s.settings) > 0.5),
   )
 
-  const lastSection = $derived(st.sections[st.sections.length - 1]?.settings ?? st.section)
+  const lastSection = $derived(hf.hfSections[hf.hfSections.length - 1]?.settings ?? st.section)
 
   const lastBox = $derived(lastSection ? sectionPageBox(lastSection) : null)
 
   const firstPageMargins = $derived(
     layout.canvasSection
-      ? pageMargins(layout.canvasSection, st.sections[0]?.pageNumberStart ?? 1, st.mirrorMargins)
+      ? pageMargins(layout.canvasSection, hf.hfSections[0]?.pageNumberStart ?? 1, st.mirrorMargins)
       : null,
   )
 

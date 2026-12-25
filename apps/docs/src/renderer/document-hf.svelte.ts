@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { SectionInfo, HeaderFooter } from '@gladoffice/docx-engine'
-import { sectionsInText, storeStrips } from '@gladoffice/docs-core/editor/sections-in-text'
+import {
+  sectionsInText,
+  storeStrips,
+  type SectionInText,
+} from '@gladoffice/docs-core/editor/sections-in-text'
+import { isPhasedContentPending } from '@gladoffice/docs-core/phased-content'
 import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
 import {
   type HfSectionState,
@@ -45,8 +50,33 @@ export function createDocumentHf(
   const { dirtyRef, forceRender } = panels
   const hfSectionsMemoRef: { current: SectionInfo[] | null } = { current: null }
 
-  const textSections = () =>
-    sectionsInText(editor.state.doc, st.sections, st.doc?.parsed, panels.delSectBreaks)
+  let read: { of: unknown[]; list: SectionInText[] } | undefined
+  /** the sections with their places in the text as it is now */
+  const textSections = (): SectionInText[] => {
+    const { doc } = editor.state
+    const opening = isPhasedContentPending(editor.view)
+    const of = [doc, st.doc, st.sections, st.titlePg, panels.delSectBreaks, opening]
+    if (!read || of.some((value, i) => value !== read!.of[i])) {
+      // Different First Page is kept beside the last section
+      const saved = st.sections.map((info, i, { length }) =>
+        i === length - 1 ? { ...info, titlePg: st.titlePg } : info,
+      )
+      const list = sectionsInText(doc, saved, st.doc?.parsed, panels.delSectBreaks, opening)
+      read = { of, list }
+    }
+    return read.list
+  }
+  /** the elements that end the sections but the last, of `count` when pages are laid out that
+   *  know fewer */
+  const sectionEnds = (count = textSections().length) => {
+    const lasts = textSections().map(({ last }) => last)
+    const places = new Set(lasts.slice(0, Math.max(0, count - 1)))
+    const ends = new Set<Node | null>()
+    editor.state.doc.forEach((_node, pos, place) => {
+      if (places.has(place)) ends.add(editor.view.nodeDOM(pos))
+    })
+    return ends
+  }
 
   const hfSections = $derived.by(() => {
     void [editor, st.sections, st.doc, panels.delSectBreaks, st.docVersion]
@@ -66,16 +96,6 @@ export function createDocumentHf(
   })
 
   const caretSection = $derived(hfSections[st.activeSection]?.settings ?? st.section)
-
-  /** the section of a page with the caret on it, by its section's end; the pages do not know the
-   *  part before a new break yet */
-  const sectionOnPage = (end?: number): number =>
-    hfSections[st.activeSection]?.pendingBreak
-      ? st.activeSection
-      : Math.max(
-          0,
-          hfSections.findIndex((s) => s.lastBlockIndex === end),
-        )
 
   const stateOf = (sections: SectionInfo[]): HfSectionState =>
     withStrips({
@@ -305,9 +325,8 @@ export function createDocumentHf(
     get hfSections() {
       return hfSections
     },
-    /** the sections with their places in the text as it is now */
     textSections,
-    sectionOnPage,
+    sectionEnds,
     get caretSection() {
       return caretSection
     },

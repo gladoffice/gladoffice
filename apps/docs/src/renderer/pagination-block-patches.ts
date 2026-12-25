@@ -173,6 +173,7 @@ interface LayoutSpecsInput {
   blocks: BlockBox[]
   slices: PageSlice[]
   secList: SectionInfo[] | null
+  ends: ReadonlySet<Node | null> | undefined
   hfHs: SectionHfHeights[] | null
   section: SectionSettings
   viewMode: ViewMode
@@ -195,6 +196,7 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
     blocks,
     slices,
     secList,
+    ends,
     hfHs,
     section,
     viewMode,
@@ -223,7 +225,7 @@ export function applyLayoutSpecs(input: LayoutSpecsInput) {
   // sections whose content width differs from the canvas section: per-block wrap widths
   const secWSpecs =
     viewMode === 'print' && !readMode && secList && hfHs
-      ? sectionWidthSpecs(blocks, secList, sectionGeoms(secList, hfHs), paperWPx)
+      ? sectionWidthSpecs(blocks, secList, sectionGeoms(secList, hfHs), paperWPx, ends)
       : []
   // sections disagreeing on the typed docGrid pitch: per-block pitch vars
   const gridSpecs =

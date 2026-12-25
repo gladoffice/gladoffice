@@ -7,12 +7,10 @@ import { onFontsLoaded } from '@gladoffice/platform/font-loads'
 import {
   appendEndnotesBlock,
   appendFloatSpillBlock,
-  assignSections,
   bumpLineSampleFontEpoch,
   carryStreamedSamples,
   endnotesAnchorY,
   createLineRectsCache,
-  liveSections,
   measureBlocks,
   type LineAnchor,
   pageNumbers,
@@ -103,7 +101,7 @@ export function mountPagination(context: PaginationContext): () => void {
     viewMode,
     hasVertical,
     measureSingleFlow,
-    delSectBreaks,
+    sectionEnds,
     endnoteItems,
     hfHeightsOf,
     colGeomsFor,
@@ -114,7 +112,6 @@ export function mountPagination(context: PaginationContext): () => void {
     dirtyRef,
     readMode,
     pageFootnotesOf,
-    hfSections,
     hfResolveAt,
     pendingWatermarkImage,
     watermarkDirty,
@@ -416,7 +413,9 @@ export function mountPagination(context: PaginationContext): () => void {
     const measured = measureSingleFlow(pm, () => {
       const t0 = performance.now()
       const origin = pm.getBoundingClientRect().top + mTopPx * factor
-      const { blocks, totalHeight, floats, sectBreaks } = measureBlocks(pm, origin, factor)
+      const secList = sections.length > 0 ? sections : null
+      const ends = secList ? sectionEnds(secList.length) : undefined
+      const { blocks, totalHeight, floats } = measureBlocks(pm, origin, factor, ends)
       if (hasVertical)
         for (const b of blocks) if (b.el && !b.floated) b.inlineExtraPx = blockInlineExtraPx(b.el)
       carryStreamedSamples(blocks, lastBlocks, {
@@ -425,11 +424,6 @@ export function mountPagination(context: PaginationContext): () => void {
         lastPassChildCount,
       })
       tMeasure = performance.now() - t0
-      // multi-section: assign blocks to sections by docxIndex; each section has its own content height / forced breaks.
-      // liveSections: when a section-break block is deleted, that section merges into the next in real time (effective before saving)
-      const secList =
-        sections.length > 0 ? liveSections(sections, blocks, sectBreaks, delSectBreaks) : null
-      if (secList) assignSections(blocks, secList)
       // the endnote area takes part in page slicing (placed together at the document end; overflows continue on later pages)
       const withEndnotes = appendEndnotesBlock(
         blocks,
@@ -504,6 +498,7 @@ export function mountPagination(context: PaginationContext): () => void {
       return {
         blocks,
         secList,
+        ends,
         hfHs,
         s,
         floats,
@@ -517,6 +512,7 @@ export function mountPagination(context: PaginationContext): () => void {
     const {
       blocks,
       secList,
+      ends,
       hfHs,
       floats,
       rowFills,
@@ -606,7 +602,6 @@ export function mountPagination(context: PaginationContext): () => void {
           editNote,
           evenOddHf,
           hfResolveAt,
-          hfSections,
           mirrorMargins,
           pageFootnotesOf,
           pendingWatermarkImage,
@@ -663,6 +658,7 @@ export function mountPagination(context: PaginationContext): () => void {
         blocks,
         slices,
         secList,
+        ends,
         hfHs,
         section,
         viewMode,

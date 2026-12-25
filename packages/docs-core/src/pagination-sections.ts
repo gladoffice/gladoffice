@@ -470,17 +470,17 @@ export function blockInlineExtraPx(el: HTMLElement): number {
 
 /** The measured blocks and the ones the measuring skips as they have no height, such as
  *  a picture in front of the text: those stand in a section all the same */
-function topLevelBlocks(blocks: BlockBox[], sections: SectionInfo[]): BlockBox[] {
+function topLevelBlocks(blocks: BlockBox[], ends: ReadonlySet<Node | null>): BlockBox[] {
   const measured = new Set(blocks.map((b) => b.el))
   const flat: BlockBox[] = []
-  let docxIndex = 0
+  let ended = 0
   for (const child of blocks.find((b) => b.el)?.el?.parentElement?.children ?? []) {
     const el = child as HTMLElement
-    docxIndex = Number(el.dataset.idx ?? docxIndex)
+    const section = ended
+    if (ends.has(el)) ended++
     if (measured.has(el) || el.matches('.page-gap, .page-float-host, .page-float-carry')) continue
-    flat.push({ el, docxIndex, top: 0, height: 0 })
+    flat.push({ el, section, top: 0, height: 0 })
   }
-  assignSections(flat, sections)
   return [...blocks, ...flat]
 }
 
@@ -504,6 +504,8 @@ export function sectionWidthSpecs(
   sections: SectionInfo[],
   geoms: SectionGeom[],
   paperW = paperWidthPx(sections),
+  /** as `measureBlocks` takes them */
+  ends: ReadonlySet<Node | null> = new Set(),
 ): ColumnBlockPlacement[] {
   const canvasW = geoms[0]?.contentWidth
   // the canvas pads by sections[0] (App.tsx's canvasSection): placement offsets
@@ -520,7 +522,7 @@ export function sectionWidthSpecs(
   }
   if (canvasW === undefined || !geoms.some((_, i) => differsAt(i))) return []
   const specs: ColumnBlockPlacement[] = []
-  for (const b of topLevelBlocks(blocks, sections)) {
+  for (const b of topLevelBlocks(blocks, ends)) {
     if (!b.el) continue
     const si = Math.max(0, Math.min(b.section ?? 0, geoms.length - 1))
     const w = geoms[si]?.contentWidth
@@ -862,43 +864,8 @@ export function sectionGeoms(
 }
 
 /**
- * Live section list: when a non-final section's break paragraph (the block at
- * lastBlockIndex) has been deleted from the canvas, that section merges into the
- * next (content before a section break takes the following section's
- * page setup). This is derived and doesn't mutate the authoritative sections state,
- * so undoing the deletion restores naturally; readSections rebuilds after saving.
- */
-export function liveSections(
-  sections: SectionInfo[],
-  blocks: BlockBox[],
-  /** boundaries in the DOM but not in the block list (zero-height section-break chips) */
-  extraPresent?: Set<number>,
-  /** break paragraphs whose mark is a tracked deletion: Word's markup view drops the break */
-  trackedDeleted?: Set<number>,
-): SectionInfo[] {
-  if (sections.length <= 1) return sections
-  const present = new Set<number>(extraPresent)
-  for (const b of blocks) if (b.docxIndex !== undefined) present.add(b.docxIndex)
-  if (trackedDeleted) for (const i of trackedDeleted) present.delete(i)
-  const out: SectionInfo[] = []
-  let carryFirst: number | null = null
-  let changed = false
-  sections.forEach((s, i) => {
-    const first = carryFirst ?? s.firstBlockIndex
-    carryFirst = null
-    if (i < sections.length - 1 && !present.has(s.lastBlockIndex)) {
-      changed = true
-      carryFirst = first
-      return
-    }
-    out.push(first === s.firstBlockIndex ? s : { ...s, firstBlockIndex: first })
-  })
-  return changed ? out : sections
-}
-
-/**
- * Same section list by content: entries are identical objects, or (the merged
- * ones liveSections re-creates) objects whose own fields are all identical.
+ * Same section list by content: entries are identical objects, or (the new
+ * ones sectionsInText re-creates) objects whose own fields are all identical.
  * Lets a per-transaction memo keep its identity while a document streams in.
  */
 export function sameSectionInfos(a: readonly SectionInfo[], b: readonly SectionInfo[]): boolean {
@@ -913,19 +880,4 @@ export function sameSectionInfos(a: readonly SectionInfo[], b: readonly SectionI
     for (const k of keys) if (x[k] !== y[k]) return false
   }
   return true
-}
-
-/** Tag each block's owning section by the sections' block ranges (lastBlockIndex); new blocks without docxIndex inherit from the previous block */
-export function assignSections(blocks: BlockBox[], sections: SectionInfo[]): void {
-  const ends = sections.map((s) => s.lastBlockIndex)
-  let prev = 0
-  for (const block of blocks) {
-    let s = prev
-    if (block.docxIndex !== undefined) {
-      const i = ends.findIndex((end) => block.docxIndex! <= end)
-      s = i >= 0 ? i : ends.length - 1
-    }
-    block.section = s
-    prev = s
-  }
 }

@@ -6,11 +6,9 @@ import {
   appendEndnotesBlock,
   appendFloatSpillBlock,
   pageTextEnds,
-  assignSections,
   effectiveBottomPx,
   effectiveHfRefs,
   effectiveTopPx,
-  liveSections,
   measureBlocks,
   markTableSeamSlices,
   paperWidthPx,
@@ -79,7 +77,7 @@ export function snapshotPreview(props: PreviewProps) {
     section,
     canvasTop,
     sections,
-    delSectBreaks,
+    sectionEnds,
     hfParts,
     colMode,
     hf,
@@ -127,15 +125,13 @@ export function snapshotPreview(props: PreviewProps) {
   if (measureNeutralize) pm.classList.add('measuring-columns')
   try {
     const origin = pm.getBoundingClientRect().top + canvasTop * factor
-    const { blocks, totalHeight, floats, sectBreaks } = measureBlocks(pm, origin, factor)
-    const live = liveSections(sections, blocks, sectBreaks, delSectBreaks)
-    state.secs = live
+    const ends = sectionEnds(sections.length)
+    const { blocks, totalHeight, floats } = measureBlocks(pm, origin, factor, ends)
     if (pm.querySelector(':scope > .doc-col-block[style*="--doc-content-w"]')) {
       const canvas = sections[0]?.settings ?? section
       state.flowW =
         paperWidthPx(sections, canvas) - twipsToPx(canvas.marginLeft + canvas.marginRight)
     }
-    if (live.length > 0) assignSections(blocks, live)
     const withEndnotes = appendEndnotesBlock(
       blocks,
       totalHeight,
@@ -144,7 +140,7 @@ export function snapshotPreview(props: PreviewProps) {
     )
     // floating boxes below the flow end still need pages to land on; bottom-
     // margin overhang stays on the page (same allowance as the canvas)
-    const lastSec = live.length > 0 ? live[live.length - 1].settings : section
+    const lastSec = sections.length > 0 ? sections[sections.length - 1].settings : section
     const flowWithFloats = appendFloatSpillBlock(
       blocks,
       withEndnotes?.totalHeight ?? totalHeight,
@@ -159,15 +155,15 @@ export function snapshotPreview(props: PreviewProps) {
     let winEndOf: (s: PageSlice, i: number) => number
     let liveGeoms: SectionGeom[] = []
     let liveHfHs: SectionHfHeights[] = []
-    if (live.length > 0) {
+    if (sections.length > 0) {
       // each section's default-variant header/footer estimated heights → body push-down (matching the canvas)
-      const refs = effectiveHfRefs(live)
-      const hfHs: SectionHfHeights[] = live.map((s, i) => {
+      const refs = effectiveHfRefs(sections)
+      const hfHs: SectionHfHeights[] = sections.map((s, i) => {
         const set = s.settings
         const w = twipsToPx(set.pageWidth - set.marginLeft - set.marginRight)
         const pick = (kind: 'header' | 'footer'): HeaderFooter | null => {
-          if (resolveHf) return resolveHf(live, i, kind, 'default').value
-          if (i === live.length - 1) return kind === 'header' ? hf.header : hf.footer
+          if (resolveHf) return resolveHf(sections, i, kind, 'default').value
+          if (i === sections.length - 1) return kind === 'header' ? hf.header : hf.footer
           const rId = refs[i]?.[kind]?.default
           const part = rId ? hfParts[rId] : undefined
           return part
@@ -175,17 +171,17 @@ export function snapshotPreview(props: PreviewProps) {
             : null
         }
         const imagesOf = (kind: 'header' | 'footer') => {
-          if (resolveHf) return resolveHf(live, i, kind, 'default').images
+          if (resolveHf) return resolveHf(sections, i, kind, 'default').images
           const rId = refs[i]?.[kind]?.default
           const fromPart = rId ? hfParts[rId]?.images : undefined
           if (fromPart?.length) return fromPart
-          return i === live.length - 1 ? hf.images?.[kind] : undefined
+          return i === sections.length - 1 ? hf.images?.[kind] : undefined
         }
         // titlePg first-page variant heights: the section's first page renders
         // these strips (hfFor), so its slice capacity must match or the taller
         // variant's push-down clips slice content off the page (prod100r4/43)
         const firstPart = (kind: 'header' | 'footer') => {
-          if (resolveHf) return resolveHf(live, i, kind, 'first').value
+          if (resolveHf) return resolveHf(sections, i, kind, 'first').value
           const rId = refs[i]?.[kind]?.first
           const part = rId ? hfParts[rId] : undefined
           return part
@@ -193,7 +189,7 @@ export function snapshotPreview(props: PreviewProps) {
             : null
         }
         const firstImagesOf = (kind: 'header' | 'footer') => {
-          if (resolveHf) return resolveHf(live, i, kind, 'first').images
+          if (resolveHf) return resolveHf(sections, i, kind, 'first').images
           const rId = refs[i]?.[kind]?.first
           return rId ? hfParts[rId]?.images : undefined
         }
@@ -208,7 +204,7 @@ export function snapshotPreview(props: PreviewProps) {
           footerPx: hfReservedHeightPx('footer', pick('footer'), w, imagesOf('footer')),
           // a single-section preview follows the live "different first page"
           // toggle (hfFor), so its first-page geometry must too
-          ...((live.length === 1 ? hf.titlePg : s.titlePg)
+          ...((sections.length === 1 ? hf.titlePg : s.titlePg)
             ? {
                 firstHeaderPx: hfReservedHeightPx(
                   'header',
@@ -227,7 +223,7 @@ export function snapshotPreview(props: PreviewProps) {
             : {}),
         }
       })
-      const geoms = sectionGeoms(live, hfHs)
+      const geoms = sectionGeoms(sections, hfHs)
       liveGeoms = geoms
       liveHfHs = hfHs
       // when the canvas column layout is inactive, measure as full-width single flow; the geometry drops column flow to match
@@ -238,7 +234,7 @@ export function snapshotPreview(props: PreviewProps) {
       winEndOf = (s, i) => {
         const g = geoms[Math.min(s.section, geoms.length - 1)]
         const cap = (firsts[i] ? g?.firstContentHeight : undefined) ?? g?.contentHeight ?? flowH
-        const vAlign = live[Math.min(s.section, live.length - 1)]?.settings.vAlign
+        const vAlign = sections[Math.min(s.section, sections.length - 1)]?.settings.vAlign
         const full = i === last && vAlign !== 'center' && vAlign !== 'bottom'
         return full ? s.start + cap : Math.min(s.end, s.start + cap)
       }
@@ -386,8 +382,8 @@ export function snapshotPreview(props: PreviewProps) {
     const hoistFirsts = sectionFirstPages(computed)
     const hoistPageTopPx = (pg: number, section: number): number => {
       const first = liveHfHs[section]?.firstHeaderPx
-      return hoistFirsts[pg] && first !== undefined && live[section]
-        ? effectiveTopPx(live[section].settings, first)
+      return hoistFirsts[pg] && first !== undefined && sections[section]
+        ? effectiveTopPx(sections[section].settings, first)
         : (liveGeoms[section]?.topPx ?? 0)
     }
     const wrapFloats = new Map<HTMLElement, FloatBox[]>()
@@ -433,7 +429,7 @@ export function snapshotPreview(props: PreviewProps) {
     applyLeadSpills(computed, blocks, liveGeoms)
     state.splitCss = rowSplitCss(splitOut.rowSplits ?? [], blocks, computed)
     state.vertCss = liveGeoms.some((g) => g.vertical)
-      ? verticalPageCss(blocks, computed, live, liveGeoms)
+      ? verticalPageCss(blocks, computed, sections, liveGeoms)
       : ''
     state.leakCss = leadLeakCss(blocks, computed)
     state.slices = computed

@@ -40,9 +40,7 @@ import {
   hfVariantOf,
   offsetsInBlock,
   sectionFirstPages,
-  liveSections,
   type SliceOutputs,
-  assignSections,
   sliceWithLineSplit,
   sectionGeoms,
   markPagesBefore,
@@ -50,7 +48,6 @@ import {
 } from '@gladoffice/docs-core/pagination'
 import { hfPhantomSpec, hfLayoutResolved } from './hf-phantom'
 import { hfReservedHeightPx } from '@gladoffice/docs-core/editor/hf-dom'
-import { type HfSectionState, resolveHf } from './hf-sections'
 import type { HfView } from './doc-state'
 import { paraPaginationMeta, tableBreakBefore } from '@gladoffice/docs-core/editor/para-flags'
 import { createNoteMarks } from './note-marks'
@@ -318,7 +315,7 @@ export function createDocumentLayout(
     })()
   })
 
-  const { marked, footnoteIdsOf, readIndexOf } = createNoteMarks(editor, () => blockByDocxIndex)
+  const { marked, footnoteIdsOf, sectionOf } = createNoteMarks(editor, () => blockByDocxIndex, hf)
 
   const noteNo = $derived.by(() => {
     void [st.doc]
@@ -341,20 +338,18 @@ export function createDocumentLayout(
     return markedNotes.split(' ').flatMap((key) => notes.get(key) ?? [])
   }
 
-  const sectionSettingsOf = (docxIndex: number | undefined, el: HTMLElement | undefined) => {
-    const index = readIndexOf(docxIndex, el)
-    return st.sections.find((s) => index <= s.lastBlockIndex)?.settings ?? st.section
-  }
+  const sectionSettingsOf = (el: HTMLElement | undefined) =>
+    hf.hfSections[sectionOf(el)]?.settings ?? st.section
 
   const footnoteBandsOf = $derived.by(() => {
-    void [panels.footnotes, st.sections, st.section, noteRenderInfoOf, noteNo, blockByDocxIndex]
+    void [panels.footnotes, hf.hfSections, st.section, noteRenderInfoOf, noteNo, blockByDocxIndex]
     return (
       docxIndex: number | undefined,
       el: HTMLElement | undefined,
     ): Array<{ heightPx: number }> => {
       if (panels.footnotes.length === 0) return []
       const ids = footnoteIdsOf(docxIndex, el)
-      const sec = ids.length > 0 && sectionSettingsOf(docxIndex, el)
+      const sec = ids.length > 0 && sectionSettingsOf(el)
       if (!sec) return []
       // the once-per-page separator is charged by the pagination engine, not per block
       return ids.map((id) => {
@@ -366,15 +361,15 @@ export function createDocumentLayout(
   })
 
   const gridPitchPt = $derived.by(() => {
-    void [st.sections]
-    return (() => docGridPitchPt(st.sections))()
+    void [hf.hfSections]
+    return (() => docGridPitchPt(hf.hfSections))()
   })
 
   const mixedGridPitchPt = $derived.by(() => {
-    void [st.sections, gridPitchPt]
+    void [hf.hfSections, gridPitchPt]
     return (() => {
       if (gridPitchPt != null) return null
-      for (const s of st.sections) {
+      for (const s of hf.hfSections) {
         const p = sectionGridPitchPt(s)
         if (p != null) return p
       }
@@ -383,8 +378,8 @@ export function createDocumentLayout(
   })
 
   const charSpacePt = $derived.by(() => {
-    void [st.sections]
-    return (() => docCharSpacePt(st.sections))()
+    void [hf.hfSections]
+    return (() => docCharSpacePt(hf.hfSections))()
   })
 
   const hfPhantom = $derived.by(() => {
@@ -437,14 +432,18 @@ export function createDocumentLayout(
     st.section ? effectiveBottomPx(st.section, singleHfPx.footerPx) : 0,
   )
 
-  const canvasSection = $derived(st.sections[0]?.settings ?? st.section)
+  const canvasSection = $derived(hf.hfSections[0]?.settings ?? st.section)
 
   const canvasBox = $derived(canvasSection ? sectionPageBox(canvasSection) : null)
 
   // The canvas starts on page one, whose header can differ from later pages.
   const canvasTop = $derived(
     st.section
-      ? canvasContentTopPx(st.sections, st.section, singleHfPx.firstHeaderPx ?? singleHfPx.headerPx)
+      ? canvasContentTopPx(
+          hf.hfSections,
+          st.section,
+          singleHfPx.firstHeaderPx ?? singleHfPx.headerPx,
+        )
       : 0,
   )
 
@@ -467,13 +466,11 @@ export function createDocumentLayout(
   const hfHeightsOf = $derived.by(() => {
     void [hf.hfState, hfPhantom, st.titlePg, panels.hfMeasureEpoch]
     return (secs: SectionInfo[]): SectionHfHeights[] => {
-      // pending section breaks make `secs` differ from the saved list: resolve against them
-      const liveState: HfSectionState = { ...hf.hfState, sections: secs }
       return secs.map((s, i) => {
         const set = s.settings
         const contentW = twipsToPx(set.pageWidth - set.marginLeft - set.marginRight)
         const strip = (kind: 'header' | 'footer', variant: HfView) =>
-          hfLayoutResolved(kind, resolveHf(liveState, i, kind, variant), hfPhantom)
+          hfLayoutResolved(kind, hf.hfResolveAt(i, kind, variant), hfPhantom)
         const pick = (kind: 'header' | 'footer') => strip(kind, 'default').value
         const imagesOf = (kind: 'header' | 'footer') => strip(kind, 'default').images
         // titlePg first-page variant: the section's first page renders these
@@ -572,7 +569,7 @@ export function createDocumentLayout(
       st.doc,
       blockByDocxIndex,
       panels.footnotes,
-      st.sections,
+      hf.hfSections,
       st.section,
       noteRenderInfoOf,
       noteNo,
@@ -583,7 +580,7 @@ export function createDocumentLayout(
       const noOf = new Map(panels.footnotes.map((f, i) => [f.id, noteNo('footnote', f.id, i)]))
       for (const b of blocks) {
         const ids = footnoteIdsOf(b.docxIndex, b.el)
-        const sec = ids.length > 0 && sectionSettingsOf(b.docxIndex, b.el)
+        const sec = ids.length > 0 && sectionSettingsOf(b.el)
         if (!sec) continue
         const blockPage = pageAt(slices, b.top + 0.5) - 1
         for (let ri = 0; ri < ids.length; ri++) {
@@ -620,10 +617,10 @@ export function createDocumentLayout(
   })
 
   const endnoteItems = $derived.by<PageNoteItem[]>(() => {
-    void [panels.endnotes, st.sections, st.section, noteRenderInfoOf, noteNo]
+    void [panels.endnotes, hf.hfSections, st.section, noteRenderInfoOf, noteNo]
     return (() => {
       if (!st.section || panels.endnotes.length === 0) return []
-      const sec = st.sections[st.sections.length - 1]?.settings ?? st.section
+      const sec = hf.hfSections[hf.hfSections.length - 1]?.settings ?? st.section
       return notesInOrder('endnote').map((n, i) => {
         const no = noteNo('endnote', n.id, i)
         const info = noteRenderInfoOf(n, no, sec, 'endnote')
@@ -651,19 +648,19 @@ export function createDocumentLayout(
   // whole flow balanced the columns across every page at once, so a
   // two-page document's column 1 ran past page 1's bottom (docs/spec/docs-columns.md)
   const colMode = $derived.by<'none' | 'mixed'>(() => {
-    void [st.sections]
-    return (() => (st.sections.some((s) => sectionColumns(s) > 1) ? 'mixed' : 'none'))()
+    void [hf.hfSections]
+    return (() => (hf.hfSections.some((s) => sectionColumns(s) > 1) ? 'mixed' : 'none'))()
   })
 
   const hasVAlign = $derived.by(() => {
-    void [st.sections]
+    void [hf.hfSections]
     return (() =>
-      st.sections.some((s) => s.settings.vAlign === 'center' || s.settings.vAlign === 'bottom'))()
+      hf.hfSections.some((s) => s.settings.vAlign === 'center' || s.settings.vAlign === 'bottom'))()
   })
 
   const hasVertical = $derived.by(() => {
-    void [st.sections]
-    return (() => st.sections.some((s) => sectionVertical(s.settings)))()
+    void [hf.hfSections]
+    return (() => hf.hfSections.some((s) => sectionVertical(s.settings)))()
   })
 
   const measureSingleFlow = $derived.by(() => {
@@ -702,8 +699,7 @@ export function createDocumentLayout(
     void [
       editor,
       st.section,
-      st.sections,
-      panels.delSectBreaks,
+      hf.hfSections,
       st.zoom,
       blockMetaOf,
       canvasTop,
@@ -721,13 +717,13 @@ export function createDocumentLayout(
       const factor = st.zoom / 100
       const { mBlocks, slices, secs } = measureSingleFlow(pm, () => {
         const origin = pm.getBoundingClientRect().top + canvasTop * factor
-        const { blocks, totalHeight, sectBreaks } = measureBlocks(pm, origin, factor)
-        const live = liveSections(st.sections, blocks, sectBreaks, panels.delSectBreaks)
+        const live = hf.hfSections
+        const ends = hf.sectionEnds(live.length)
+        const { blocks, totalHeight } = measureBlocks(pm, origin, factor, ends)
         let s: PageSlice[]
         // same row-split mode as the canvas pass, or TOC page numbers drift
         const splitOut: SliceOutputs = { rowSplits: [] }
         if (live.length > 0) {
-          assignSections(blocks, live)
           s = sliceWithLineSplit(
             blocks,
             colGeomsFor(sectionGeoms(live, hfHeightsOf(live)), live),
@@ -777,7 +773,7 @@ export function createDocumentLayout(
       st.lang,
       st.doc,
       st.section,
-      st.sections,
+      hf.hfSections,
       st.zoom,
       editor,
       st.viewMode,
@@ -801,13 +797,11 @@ export function createDocumentLayout(
       st.evenOddHf,
       st.mirrorMargins,
       hf.hfState,
-      hf.hfSections,
       hf.hfResolveAt,
       panels.comments,
       // display-mode toggles reflow the text (No Markup hides deletions) and gate
       // the change bars, but dispatch no doc change: remeasure must follow them
       panels.revisionDisplay,
-      panels.delSectBreaks,
       panels.pendingWatermarkImage,
       colMode,
       hasVertical,
@@ -823,14 +817,14 @@ export function createDocumentLayout(
         pageLayoutRef,
         zoom: st.zoom,
         canvasTop,
-        sections: st.sections,
+        sections: hf.hfSections,
         effTopSingle,
         effBottomSingle,
         editor,
         viewMode: st.viewMode,
         hasVertical,
         measureSingleFlow,
-        delSectBreaks: panels.delSectBreaks,
+        sectionEnds: hf.sectionEnds,
         endnoteItems,
         hfHeightsOf,
         colGeomsFor,
@@ -841,7 +835,6 @@ export function createDocumentLayout(
         dirtyRef,
         readMode: st.readMode,
         pageFootnotesOf,
-        hfSections: hf.hfSections,
         hfResolveAt: hf.hfResolveAt,
         pendingWatermarkImage: panels.pendingWatermarkImage,
         watermarkDirty: panels.watermarkDirty,
@@ -879,11 +872,12 @@ export function createDocumentLayout(
   const caretHf = (): { section: number; variant: HfView; pageIdx?: number } => {
     const layout = pageLayoutRef.current
     const at = caretBlock()
-    if (!layout || !at) {
+    // the pages of the sections as they were cannot tell
+    if (!layout || !at || layout.sections !== hf.hfSections) {
       return { section: st.activeSection, variant: 'default' }
     }
     const { slices } = layout
-    const sections = layout.sections as SectionInfo[]
+    const { sections } = layout
     let top = at.el.getBoundingClientRect().top
     try {
       top = editor.view.coordsAtPos(editor.state.selection.head).top
@@ -897,13 +891,13 @@ export function createDocumentLayout(
     const first = sectionFirstPages(slices)[pageIdx]!
     const pageNo = pageNumbers(slices, sections)[pageIdx]!
     const variant = hfVariantOf(titlePg, first, st.evenOddHf, pageNo)
-    return { section: hf.sectionOnPage(sections[section]?.lastBlockIndex), variant, pageIdx }
+    return { section, variant, pageIdx }
   }
 
   $effect(() => {
     void [editor, hf.hfSections, st.mirrorMargins]
     return untrack(() => {
-      if (!editor || st.sections.length === 0) {
+      if (!editor || hf.hfSections.length === 0) {
         setActiveSection(0)
         return
       }
@@ -916,7 +910,7 @@ export function createDocumentLayout(
         const at = caretBlock()
         setCaretPageNo(
           at && layout
-            ? (pageNumbers(layout.slices, layout.sections as SectionInfo[])[
+            ? (pageNumbers(layout.slices, layout.sections)[
                 pageAt(layout.slices, at.block.top + 1) - 1
               ] ?? 1)
             : 1,

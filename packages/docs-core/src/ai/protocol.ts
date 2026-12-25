@@ -4,7 +4,8 @@ import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
 import type { PmNode } from '../editor/convert'
-import { effectiveBidi, firstStrongDir } from '../editor/direction'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
+import { effectiveBidi } from '../editor/direction'
 import {
   currentEquations,
   inheritFrom,
