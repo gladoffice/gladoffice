@@ -12,7 +12,7 @@ use std::sync::Mutex;
 use crate::folder::{Folder, Kind, Stat};
 
 /// Gives the new `file` (0600 until here) what the file `name` it will replace has, as far as the
-/// system lets this user; a refusal never fails the save, and never gives anybody more.
+/// system lets this user; a refusal never fails the save, and never gives a group more.
 pub(crate) fn keep_attributes(file: &File, dir: &Folder, name: &OsStr, replaced: &Stat) {
     // the owner first: changing it clears mode bits. Only root gives a file away, but a member
     // of a group may give it to that group.
@@ -65,7 +65,7 @@ mod linux {
         for name in names[..length.max(0) as usize].split_inclusive(|byte| *byte == 0) {
             let Ok(name) = CStr::from_bytes_with_nul(name) else { continue };
             let own = name.to_bytes().starts_with(b"user.") || name == c"security.selinux";
-            if !(own || group && name == ACL) {
+            if !(own || group && (name == ACL || name == c"system.nfs4_acl")) {
                 continue;
             }
             // SAFETY: `name` is NUL-terminated; the read writes at most `value.len()` bytes, and

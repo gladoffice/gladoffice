@@ -52,8 +52,10 @@ and a member of the file's group keeps the group. On Linux it also takes the fil
 ACL gives new files; file capabilities and integrity hashes end with the old content. When the group
 is refused, the new one gets no more than others have, and the ACL goes; the mode is
 as narrow where an ACL cannot be read or copied, as its group bits are then the ACL's mask. When the owner is
-refused, the user, who is the new owner, may always read and write. NFS and SMB ACLs
-are not copied. The mode is set last, so nobody has more in between. A refusal
+refused, the user, who is the new owner, may always read and write. An NFSv4 ACL is
+treated as a local one (by reading, not tried on a server): the mode a Linux server sends has the
+mask too. An SMB ACL is not copied. Known limit: a user or a group that a lost ACL shut out by name
+has the rights of others afterwards; taking those away too would shut out more people. The mode is set last, so nobody has more in between. A refusal
 of any of these never fails the save. macOS ACLs and extended attributes (Finder tags) are not
 kept yet. On Windows a file's permissions are its ACL, which a rename would replace with
 the folder's inherited entries: an existing destination is replaced with `ReplaceFileW`,
