@@ -272,10 +272,7 @@ export function tableTextsPatchFromModel(
   let regenerate = false
   const texts = current.rows.map((row, r) => {
     const origRow = patchableCells(original.table!.rows[r])
-    return patchableCells(row).map((cell, c): CellTextsPatch | null => {
-      const originalCell = origRow[c]
-      // the PM model never carries continuation-cell content: their original bytes stay
-      if (!originalCell || cell.vMerge === 'continue') return null
+    const textsOf = (cell: TableCell, originalCell: TableCell): CellTextsPatch | null => {
       // nested tables: diff cell texts per table; changes go through the recursive surgical patch
       if (cell.nestedTables?.length && originalCell.nestedTables?.length) {
         // the cell's own paragraphs beside its nested tables have no patch of their own
@@ -289,10 +286,11 @@ export function tableTextsPatchFromModel(
         )
           regenerate = true
         const nested = cell.nestedTables.map((nt, i) => {
-          const origNt = originalCell.nestedTables![i]
+          const origNt = originalCell.nestedTables![cell.held?.tables[i] ?? i]
           if (!origNt) return null
-          const grid = nestedTextsDiff(nt, origNt)
-          return grid
+          // a row went when changes were settled: no text patch has a place for the others
+          if (nt.rows.length !== origNt.rows.length) regenerate = true
+          return nestedTextsDiff(nt, origNt)
         })
         if (nested.some((g) => g !== null)) {
           changed = true
@@ -338,6 +336,32 @@ export function tableTextsPatchFromModel(
         return rich.map(placed)
       }
       return cell.paras
+    }
+    return patchableCells(row).map((cell, c): CellTextsPatch | null => {
+      const originalCell = origRow[c]
+      // the PM model never carries continuation-cell content: their original bytes stay
+      if (!originalCell || cell.vMerge === 'continue') return null
+      const patch = textsOf(cell, originalCell)
+      const tables = [...(originalCell.nestedTables ?? []).keys()]
+      const boxes = [...new Set(originalCell.anchoredBoxAnchors)]
+      const held = cell.held ?? { tables, boxes }
+      const goneBoxes = boxes.filter((i) => !held.boxes.includes(i))
+      const inOrder = (now: number[], was: number[]) =>
+        now.every((n, i) => was.includes(n) && (!i || n > now[i - 1]!))
+      if (!inOrder(held.tables, tables) || !inOrder(held.boxes, boxes)) regenerate = true
+      // no paragraph patch beside a nested table that stays
+      if (goneBoxes.length && held.tables.length) regenerate = true
+      if (!goneBoxes.length && held.tables.length === tables.length) return patch
+      changed = true
+      const kept = patch && 'nested' in patch ? patch.nested : undefined
+      const nested = tables.map((i) =>
+        held.tables.includes(i) ? (kept?.[held.tables.indexOf(i)] ?? null) : 'gone',
+      )
+      const own = kept ? null : (patch as readonly CellParaPatch[] | null)
+      const paras = goneBoxes.length
+        ? cell.richParas!.map((p, i) => own?.[i] ?? (goneBoxes.includes(i) ? placed(p) : null))
+        : (own ?? undefined)
+      return { nested, paras, goneBoxes }
     })
   })
   if (regenerate) return 'regenerate'

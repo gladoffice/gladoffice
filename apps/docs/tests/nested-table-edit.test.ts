@@ -30,9 +30,7 @@ function editNestedCell(editor: Editor, newText: string) {
     const rows = model.rows.map((row, r) =>
       row.map((cell, c) => (r === 0 && c === 0 ? { ...cell, paras: [newText] } : cell)),
     )
-    editor.view.dispatch(
-      editor.view.state.tr.setNodeMarkup(pos, undefined, { model: { ...model, rows } }),
-    )
+    editor.view.dispatch(editor.view.state.tr.setNodeAttribute(pos, 'model', { ...model, rows }))
     done = true
   })
   expect(done).toBe(true)

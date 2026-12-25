@@ -551,7 +551,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
   for (let i = 0; i < nested.length; i++) {
     inserts.push({
       at: Math.min(cell.nestedTableAnchors?.[i] ?? paraNodes.length, paraNodes.length),
-      node: { type: 'docNestedTable', attrs: { model: nested[i] } },
+      node: { type: 'docNestedTable', attrs: { model: nested[i], cellSource: i } },
     })
   }
   // anchored shapes/textboxes (display-only): a zero-width float strut before
@@ -566,7 +566,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
     else boxGroups.set(at, [boxes[i]])
   }
   for (const [at, group] of boxGroups) {
-    inserts.push({ at, node: { type: 'docCellBoxes', attrs: { boxes: group } } })
+    inserts.push({ at, node: { type: 'docCellBoxes', attrs: { boxes: group, cellSource: at } } })
   }
   const content = [...paraNodes]
   inserts.sort((a, b) => a.at - b.at)

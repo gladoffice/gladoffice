@@ -43,6 +43,14 @@ function startAt(tcXml: string, seg: Seg, from: number): number {
   }
 }
 
+/** `out`, the cell `tcXml` after a cut, without the controls the cut emptied, and never
+ * without a paragraph: Word asks for one */
+export function withoutEmptied(tcXml: string, out: string): string {
+  if (!EMPTY_SDT.test(tcXml))
+    for (let prev = ''; prev !== out;) [prev, out] = [out, out.replace(EMPTY_SDT, '')]
+  return /<w:p[\s/>]/.test(out) ? out : out.replace(/<\/w:tc>$/, '<w:p/></w:tc>')
+}
+
 export function cellPlacement(tcXml: string, paras: readonly CellParaPatch[], segs: Seg[]) {
   const originals = segs.map((seg) => tcXml.slice(seg.start, seg.end))
   const aligned = paras.length === originals.length
@@ -101,8 +109,8 @@ export function cellPlacement(tcXml: string, paras: readonly CellParaPatch[], se
   return {
     /** the index of the original whose properties written paragraph `i` takes */
     template: (i: number) => home?.[i] ?? Math.min(i, originals.length - 1),
-    /** the originals whose drawings and markers written paragraph `i` takes */
-    owned: (i: number) => originals.filter((_, o) => owner[o] === i),
+    /** the indexes of the originals whose drawings and markers written paragraph `i` takes */
+    owned: (i: number) => [...originals.keys()].filter((o) => owner[o] === i),
 
     /** the cell with each original's first paragraph back where it was, so what wraps it (a
      * content control) and the markers between paragraphs stay as read; null when the
@@ -139,9 +147,7 @@ export function cellPlacement(tcXml: string, paras: readonly CellParaPatch[], se
       })
       out += tcXml.slice(cursor)
       // a control whose only paragraph was removed goes with it
-      if (originals.every((_, o) => home.includes(o)) || EMPTY_SDT.test(tcXml)) return out
-      for (let prev = ''; prev !== out;) [prev, out] = [out, out.replace(EMPTY_SDT, '')]
-      return out
+      return originals.every((_, o) => home.includes(o)) ? out : withoutEmptied(tcXml, out)
     },
 
     /** the paragraphs, the first one with the markers of every original and of the cell itself */

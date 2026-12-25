@@ -113,6 +113,8 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[] {
     const sources: unknown[] = []
     let source: unknown = null
     for (const paragraph of cell.content ?? []) {
+      // the cell patch compares these itself, and cellSource counts paragraphs alone
+      if (paragraph.type === 'docNestedTable' || paragraph.type === 'docCellBoxes') continue
       const entry = [
         normalizedFormat(nodeFormat(paragraph)),
         // list toggles and a tracked format change must force regeneration (the text patch
@@ -316,6 +318,10 @@ export function pmTableToModel(table: PmNode): TableModel {
       let paraCount = 0
       const cellBoxes: TextboxDisplay[] = []
       const cellBoxAnchors: number[] = []
+      const heldOf = (type: string) =>
+        (cellNode.content ?? []).flatMap((n) =>
+          n.type === type ? [(n.attrs?.cellSource as number | null | undefined) ?? -1] : [],
+        )
       for (const n of cellNode.content ?? []) {
         if (n.type === 'docParagraph' || n.type === 'docListItem') paraCount++
         else if (n.type === 'docNestedTable' && n.attrs?.model) {
@@ -362,6 +368,7 @@ export function pmTableToModel(table: PmNode): TableModel {
           ...(cellBoxes.length > 0
             ? { anchoredBoxes: cellBoxes, anchoredBoxAnchors: cellBoxAnchors }
             : {}),
+          held: { tables: heldOf('docNestedTable'), boxes: heldOf('docCellBoxes') },
           colSpan: colspan > 1 ? colspan : undefined,
           vMerge: rowspan > 1 ? 'restart' : undefined,
         },

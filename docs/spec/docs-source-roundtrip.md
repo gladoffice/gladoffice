@@ -352,6 +352,18 @@ engine.
   changed (a row inserted, deleted or moved) writes the rows the edit did not touch
   exactly as they were read; only the new or changed rows are generated.
   - `insertTableRow leaves the existing rows as written`
+- **What is deleted from a table cell is gone from the file** (2026-12-25): a nested table, by
+  itself or beside others, a floating picture and a text box, each with a content control that
+  held nothing else. The rest of the cell and its row keep their bytes, and a cell always keeps
+  one paragraph, as Word asks. `setTableCell` replaces text alone and keeps all of these. A
+  chart in a cell is not shown, so it stays until its paragraph goes. Tables in headers,
+  footers, notes, comments and text boxes are display-only: nothing is deleted in them.
+  Acceptance (`apps/docs/tests/cell-delete-save.test.ts`):
+  - `a deleted nested table is gone from the file, the rest of its cell as read`
+  - `of several nested tables the deleted one goes, and an edit in one that stays lands in it`
+  - `a nested table replaced by text over a selection leaves the text alone`
+  - `a deleted floating picture is gone from its cell, its file with it`
+  - `a deleted text box is gone from its cell, also of two paragraphs that read the same`
 - **Bookmarks stay paired.** A paragraph or table-cell paragraph written again after
   typing keeps the bookmark starts and ends it had, with their ids: the starts after its
   properties, the ends at its end, so a bookmark that ends in another paragraph stays
