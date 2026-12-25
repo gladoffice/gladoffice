@@ -208,7 +208,7 @@ function iframe(src: string): ConverterFrame {
       const onLoad = () => handler({ type: 'loaded' })
       addEventListener('message', onMessage)
       frame.addEventListener('load', onLoad)
-      // Safari fires no load for a page it could not reach
+      // Safari and Firefox fire no load for a page they could not reach
       fetch(src).catch(onLoad)
       return () => {
         removeEventListener('message', onMessage)

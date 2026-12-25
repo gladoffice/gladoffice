@@ -11,7 +11,7 @@ afterEach(() => {
 // docs/spec/architecture.md, No 3-minute hangs
 it('a converter page that cannot be reached fails the job within seconds where its frame says nothing', async () => {
   vi.useFakeTimers()
-  // jsdom loads no frame's page, and says nothing of it, as Safari of a page it cannot reach
+  // jsdom loads no frame's page, and says nothing of it, as Safari and Firefox of a page they cannot reach
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Load failed')))
   const job = {
     bytes: new Uint8Array([1]),
