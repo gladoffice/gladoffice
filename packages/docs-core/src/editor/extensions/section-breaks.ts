@@ -59,8 +59,11 @@ export const SectionBreakKeeper = Extension.create({
             const $to = docBefore.resolve(step.to)
             const { sectionBreak, docxIndex } = $to.parent.attrs
             const breaks = $to.depth === 1 && sectionBreak && docxIndex != null
-            // text of the joined paragraph is left
-            const joins = step.to < $to.end() && !docBefore.resolve(step.from).sameParent($to)
+            // text of the joined paragraph is left; a cell's writer keeps its anchors at their text
+            const joins =
+              $to.depth === 1 &&
+              step.to < $to.end() &&
+              !docBefore.resolve(step.from).sameParent($to)
             if (!$to.parent.isTextblock || (!breaks && !joins)) return
             const end = mapping.slice(i).mapResult($to.end(), 1)
             const $end = tr.doc.resolve(end.pos)

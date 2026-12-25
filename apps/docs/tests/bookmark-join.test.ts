@@ -95,6 +95,91 @@ describe('two paragraphs joined', () => {
     })
   })
 
+  const cell = (content: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="9000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="9000" w:type="dxa"/></w:tcPr>${content}</w:tc></w:tr></w:tbl><w:p/>`
+  /** the saved cell, paragraph by paragraph: its text, with each bookmark's name where it begins */
+  const cellText = (xml: string) =>
+    [...xml.slice(0, xml.indexOf('</w:tc>')).matchAll(/<w:p[ >].*?<\/w:p>/g)].map(([one]) =>
+      one.replace(/<w:bookmarkStart [^>]*w:name="(\w+)"[^>]*>/g, '[$1]').replace(/<[^>]*>/g, ''),
+    )
+
+  it('in a table cell each keep their bookmark at its text, also after Enter', async () => {
+    const act = (keys: string[]) => (editor: Editor) => {
+      editor.commands.setTextSelection(after(editor, 'Two', 0))
+      for (const key of keys) press(editor, key)
+    }
+    const { xml } = saved(await editAndSave(cell(body), act(['Backspace', 'Enter'])))
+    expect(cellText(xml)).toEqual(['[First]One', '[Second]Two', 'Three'])
+  })
+
+  // what random keys gave before a join in the body took bookmarks in: a cell needs no such help
+  const KEPT = [
+    '[One]One[Two]Two|[Six]Six|[Four]Four',
+    '[One]O[Two]||neTwo|[Six]Six[Four]Four',
+    '[One]One[Two]|||Two|[Six]Six|[Four]F|our',
+    '[One]One[Two][Six][Four]||TwoSixFour',
+    '|[One]On|e|[Two]Two|[Six]Six[Four]Four',
+    '[One]One[Two]Two|[Six]Six|||[Four]Four',
+    '[One]O[Two]|||neTwo||[Six]Six|[Four]Four',
+    '|[One]One|[Two]Two[Six]Six|[Four]Four',
+    '|[One]O|ne|[Two]Two[Six]Six[Four]Four',
+    '[One]One||[Two]Two[Six]Six[Four]Four',
+    '[One]O|ne|[Two]Two|[Six]Six|[Four]Four|',
+    '|[One]On||e|[Two]Two[Six]Six|[Four]Four',
+    '[One]One[Two]TwoS||[Six]ix||[Four]F|our',
+    '[One]One||[Two]Two[Six]Six|[Four]F|our',
+    '[One]On[Two][Six]|e|TwoSi||x||[Four]Four',
+    '[One]One[Two]Two[Six]Six|[Four]Fou|r|||',
+    '|[One]O|n||e||[Two]Two|[Six]Six[Four]Four',
+    '|[One]One[Two]Two[Six]Six[Four]Fou||r',
+    '[One]One|[Two]Two||[Six]S|i|x|[Four]Fo|u|r',
+    '[One]O|ne|[Two]Two[Six]|Six|[Four]Four',
+    '[One]On|e|[Two]Tw|o|[Six]S[Four]|ixFour',
+    '|[One]On|e|[Two]Two|[Six]Si|x|[Four]Four',
+    '|[One]One[Two]|Two|[Six]Si|x|[Four]Four|',
+    '||[One]One|[Two]T|wo|[Six]Six|[Four]Four',
+  ]
+
+  it('in a table cell keep the bookmarks where the cell writer puts them, in any order of joins, splits, Undo and Redo', async () => {
+    const words = ['One', 'Two', 'Six', 'Four']
+    const whole = cell(words.map((word, i) => p(word, mark(i + 1, word))).join(''))
+    let seed = 7
+    const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below
+    for (const kept of KEPT) {
+      const done: string[] = []
+      const { xml } = saved(
+        await editAndSave(whole, (editor) => {
+          for (let step = 0; step < 10; step++) {
+            const starts: [number, string][] = []
+            editor.state.doc.firstChild!.descendants((node, pos) => {
+              if (node.isTextblock) starts.push([pos + 2, node.textContent])
+            })
+            const at = random(starts.length)
+            const kind = random(6)
+            if (kind < 2 && at > 0) {
+              editor.commands.setTextSelection(starts[at]![0])
+              press(editor, 'Backspace')
+            } else if (kind < 4) {
+              const [start, text] = starts[at]!
+              // mostly where a word begins, as after a join
+              const word = text.search(/(?<=.)[OTSF]/)
+              const inside = word > 0 && random(3) ? word : random(text.length + 1)
+              editor.commands.setTextSelection(start + inside)
+              press(editor, 'Enter')
+            } else if (kind === 4) editor.commands.undo()
+            else if (kind === 5) editor.commands.redo()
+            const shown: string[] = []
+            editor.state.doc.firstChild!.descendants((node) => {
+              if (node.isTextblock) shown.push(node.textContent)
+            })
+            done.push(shown.join('|'))
+          }
+        }),
+      )
+      expect(cellText(xml).join('|'), done.join(' > ')).toBe(kept)
+    }
+  })
+
   it('leave a bookmark with the part of its text that a drag takes elsewhere', async () => {
     await editAndSave(body, (editor) => {
       const { tr, doc } = editor.state
