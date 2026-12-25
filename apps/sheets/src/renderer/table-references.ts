@@ -222,16 +222,16 @@ export function endsInLoneRow(ask: () => string | undefined): boolean {
 
 export const namesTable = (formula: string) => expandTables(formula) !== formula
 
-/** Called before a deletion of lines, gives what notes after it the tables that are narrower or gone:
- *  a column inserted and deleted again leaves no other trace in the journal. */
+/** An insert and a delete can cancel in the save list. The line move lasts until Undo. */
 export function watchCutTables(state: LazyWorkbookState): () => void {
+  const { lineMoves, step } = state.editJournal
   const width = ({ area }: TableNow) => (area ? area.endColumn - area.startColumn : -1)
   const before = tablesNow(state)
   return () => {
+    const { cutTables } = lineMoves.get(step!.mutation)!
     const now = new Map(tablesNow(state).map((table) => [table.name, width(table)]))
     for (const table of before)
-      if ((now.get(table.name) ?? -1) < width(table))
-        state.editJournal.cutTables.add(table.name.toLowerCase())
+      if ((now.get(table.name) ?? -1) < width(table)) cutTables.push(table.name.toLowerCase())
   }
 }
 
@@ -245,7 +245,9 @@ export function deletedAsErrors(
   const now = new Map(
     tablesNow(state).map((table) => [table.name.toLowerCase(), forEngine(runtime, state, table)]),
   )
-  const { cutTables } = state.editJournal
+  const cutTables = new Set<string>()
+  for (const move of state.editJournal.lineMoves.values())
+    for (const name of move.cutTables) cutTables.add(name)
   const unitId = runtime.univerAPI.getActiveWorkbook()?.getId() ?? ''
   const names = runtime.univer.__getInjector().get(IDefinedNamesService)
   const isDeleted = (name: string) =>

@@ -244,8 +244,6 @@ export interface EditJournal {
   /// Tables created this session; the save writes each as a new xl/tables
   /// part registered on its worksheet.
   readonly tableAdds: WorkbookTableAdd[]
-  /// The tables, by name in lower case, that lost a column or went with their deleted lines.
-  readonly cutTables: Set<string>
   /// Pivots created this session; the baked cells ride the normal cell
   /// journal, the save additionally writes native pivot parts.
   readonly pivotAdds: WorkbookPivotAdd[]
@@ -378,7 +376,6 @@ export function createEditJournal(): EditJournal {
     visualAdds: [],
     visualEdits: new Map(),
     tableAdds: [],
-    cutTables: new Set(),
     pivotAdds: [],
     sparklineAdds: [],
     sheets: {
