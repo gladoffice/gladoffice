@@ -121,6 +121,21 @@ describe.each([
     }
   })
 
+  it('a tracked index entry, accepted or rejected, keeps nothing of the change', async () => {
+    const entry = `${part('begin')}<w:r><w:instrText xml:space="preserve"> XE "Tide" </w:instrText></w:r>${part('end')}`
+    const rev = 'w:id="22" w:author="Ann" w:date="2026-01-01T00:00:00Z"'
+    for (const [tag, settle] of [
+      ['ins', acceptAllRevisions],
+      ['moveTo', acceptAllRevisions],
+      ['del', rejectAllRevisions],
+    ] as const) {
+      const whole = (field: string) => `<w:p>${own('Dear ')}${field}${own('you')}</w:p>`
+      const inside = tag === 'del' ? entry.replaceAll('w:instrText', 'w:delInstrText') : entry
+      const tracked = head + whole(`<w:${tag} ${rev}>${inside}</w:${tag}>`) + tail
+      expect(saved(await editAndSave(tracked, settle)).xml).toContain(whole(entry))
+    }
+  })
+
   it('formatting only', async () => {
     const xml = await save((e) => bold(e, 'you'))
     expect(xml).toBe(

@@ -350,6 +350,8 @@ one; an unedited paragraph costs nothing.
 
 - **Text that changes its look keeps its place.** Formatting, Accept, Reject and a tracked
   deletion change what is round a character, not the character: marks between the characters stay.
+  In a table cell too, where the change holds no text: `a tracked index entry, accepted or rejected,
+keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
 - **Deleted text goes, and what stood unseen inside it** (a proofing mark, an object the reader
   does not know). The ends of a range and the parts of a field begun in another paragraph stay,
   as their other end is elsewhere, and so does a picture the text does not show (a header's logo). A bookmark goes when the document no longer has it. A comment
