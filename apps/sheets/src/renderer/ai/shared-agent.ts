@@ -138,7 +138,6 @@ interface RunEdits {
 /** A step an edit of the user's joined while the plan waited is not the run's to undo. */
 const landedIn =
   (edits: RunEdits, run: AgentSurfaceRun<unknown>) => (step: IUndoRedoItem | null) => {
-    edits.stays ||= aiBulkUndoGate.dropped
     if (step) run.ifAlone(() => edits.items.push(step))
   }
 
@@ -327,7 +326,10 @@ export function createSheetsAgentSurface(
                   assertCurrent: () => (assertCurrent(), run.check()),
                   commit: (write) => (assertCurrent(), run.commit(write)),
                   ifAlone: run.ifAlone,
-                  landed: landedIn(edits, run),
+                  landed: (step) => {
+                    edits.stays ||= aiBulkUndoGate.dropped
+                    landedIn(edits, run)(step)
+                  },
                 },
                 verifyBeforeApply: () =>
                   planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
