@@ -278,7 +278,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
             if (holdsVisuals(state, pendingCopySource)) setMessage(t('appDuplicateVisuals'))
             pendingCopySource = undefined
           } else {
-            recordSheetInsert(state.editJournal, id, name)
+            recordSheetInsert(state.editJournal, id, name, !isUndo(params))
             // back from a deletion, it lacks the rows that were loaded meanwhile
             if (!state.formulaMode && lazySheetMeta(state, id)) state.flags.preloadComplete = false
           }
