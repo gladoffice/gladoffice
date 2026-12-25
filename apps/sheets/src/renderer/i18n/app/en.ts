@@ -734,6 +734,7 @@ export const en = {
   appTabFormulas: 'Formulas',
   appTabData: 'Data',
   appTabReview: 'Review',
+  appRibbonTabs: 'Ribbon tabs',
   appRibbonCollapse: 'Collapse the Ribbon',
   appRibbonExpand: 'Expand the Ribbon',
   appTabView: 'View',

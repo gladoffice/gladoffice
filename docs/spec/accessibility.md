@@ -195,6 +195,7 @@ stop, the picked tab`, `packages/ui/tests/tab-keys.test.ts`). In the Slide Sorte
 to the ends; right-to-left mirrors the arrows` (`packages/ui/tests/tab-keys.test.ts`), `PDF
 ribbon tabs take the arrow keys and Tab enters the tab list once`
   (`apps/pdf/tests/app/ribbon.test.ts`), `Sheets ribbon tabs …`
+  and `the Sheets ribbon's tab list keeps its name whatever tab is chosen`
   (`apps/sheets/tests/keyboard-focus.test.ts`), `the panel tabs take the arrow keys and Tab enters the
 tab list once` (`apps/svg/src/components/SidePanel/SidePanel.test.ts`, `apps/music/tests/editor.test.ts`).
 - **What only scrolls is a Tab stop.** A viewer's scrolling text with no control in it (a plain

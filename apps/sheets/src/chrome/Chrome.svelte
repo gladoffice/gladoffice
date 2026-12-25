@@ -273,7 +273,7 @@
         class="ribbon-tab-list"
         role="tablist"
         tabindex="-1"
-        aria-label={t(current.label)}
+        aria-label={t('appRibbonTabs')}
         onkeydown={(event) =>
           tabListKeydown(
             event,
