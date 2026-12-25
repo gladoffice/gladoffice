@@ -216,6 +216,9 @@ function isSurelyArray(arg: string): boolean {
   text += arg.slice(cursor)
   // a table reference's own colon and `@` stand in brackets
   while (/\[[^[\]]*\]/.test(text)) text = text.replace(/\[[^[\]]*\]/g, '')
+  // `A1:A1` is one cell, and so may be what two ranges share (`A1:C1 B1:B9`)
+  text = text.replace(/\$/g, '').replace(/\b([A-Z]{1,3}\d+):\1\b/gi, '0')
+  if (/[\p{L}\p{N}_)]\s+[\p{L}\p{N}_('\\]/u.test(text)) return false
   return /[:{]/.test(text) && !text.includes('@')
 }
 
