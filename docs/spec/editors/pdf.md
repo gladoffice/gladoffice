@@ -214,7 +214,9 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     - N-up and the grid split have 5 minutes and Cancel. After the limit, an error in the worker or
       its death they end with a message and are not begun on the page, which they would freeze; nor
       is the next one. A new worker takes the place of one that Cancel, the limit or a failure
-      ended, also when another operation lost it. The page does them only where no worker's script
+      ended, also when another operation lost it. A worker that could not load the code of the
+      operations, as when the connection was gone, is replaced after any operation: a worker keeps
+      a failed `import()` failed for as long as it lives. The page does them only where no worker's script
       can run at all, and for a document under 512 KB. The assistant's run the same way, under the
       same overlay, and end with its Stop.
     - Memory for a 300 MB file: the worker's PDFium grows from 353 MB to 972 MB for Rotate, and to
@@ -290,7 +292,8 @@ minutes, then ends with a message and is not begun again; a cancelled one ends a
     the grid split too), `Extract and Split in the worker save the files of the page`, `the assistant's
 N-up runs in the worker under the overlay, and Stop ends it at once`, `an operation short of memory in the worker says so and is not begun again`,
     `nup ends with a message when its worker dies, and has a new one the next time, also after another
-operation lost one`, `N-up is done on the page where a worker is refused` (or fails before its script
+operation lost one`, `a worker that could not load the code of the operations is replaced for the
+next one`, `N-up is done on the page where a worker is refused` (or fails before its script
     runs); `the next version of a file of 100 MB or more gets a new worker, which draws it`
     (`tests/app/page-mirror.test.ts`); `PDF operations on a large document run in the PDFium worker`
     (`e2e/web/pdf-page-tools.spec.ts`); `a file with a 20 MB attachment, reordered twice and saved,

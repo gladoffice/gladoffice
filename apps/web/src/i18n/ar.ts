@@ -325,6 +325,8 @@ export default {
   convertReasonTooLong: 'استغرق التحويل وقتًا طويلًا',
   convertReasonNoVideo: 'لا يدعم هذا المتصفح تصدير الفيديو',
   storageUnavailable: 'تخزين المتصفح غير متاح: {error}',
+  errorDiskFull:
+    'القرص ممتلئ. حرّر مساحة وأعد المحاولة، أو احفظ مستندًا مفتوحًا في مكان آخر باستخدام «حفظ باسم».',
   languageSaveFailed: 'لا يسمح هذا المتصفح بحفظ اختيار اللغة.',
   recoveryAvailable: 'تتوفر نسخة استرداد محلية من «{name}».',
   recoveryAvailableMany: 'أعمال غير محفوظة من جلسة سابقة. عدد المستندات: {n}.',
@@ -332,6 +334,7 @@ export default {
   discardRecovery: 'حذف',
   restored:
     'الملفات المستعادة من الاسترداد المحلي: {n}. احفظ نسخة للاحتفاظ بعملك خارج هذا المتصفح.',
+  openedWithoutChanges: 'تم الفتح من دون أحدث التغييرات لأنه لم يُعثر على نسخة استرداد: {names}.',
   safariKeepsCopies: 'يحتفظ Safari بالنسخ غير المحفوظة لمدة 7 أيام؛ ثبّت التطبيق للاحتفاظ بها.',
   restoreTabsFailed: 'تعذّرت استعادة علامات التبويب المفتوحة: {error}',
   tabsNotReopened:

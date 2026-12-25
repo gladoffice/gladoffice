@@ -330,6 +330,8 @@ export default {
   convertReasonTooLong: 'Quá trình chuyển đổi mất quá nhiều thời gian',
   convertReasonNoVideo: 'Trình duyệt này không thể xuất video',
   storageUnavailable: 'Không dùng được bộ nhớ trình duyệt: {error}',
+  errorDiskFull:
+    'Ổ đĩa đã đầy. Hãy giải phóng dung lượng rồi thử lại, hoặc dùng “Lưu dưới dạng” để lưu tài liệu đang mở vào nơi khác.',
   languageSaveFailed: 'Trình duyệt này không cho phép lưu lựa chọn ngôn ngữ.',
   recoveryAvailable: 'Có bản sao khôi phục cục bộ của “{name}”.',
   recoveryAvailableMany: 'Công việc chưa lưu từ phiên trước: {n} tài liệu.',
@@ -337,6 +339,8 @@ export default {
   discardRecovery: 'Xóa',
   restored:
     'Số tệp đã khôi phục từ bản cục bộ: {n}. Hãy lưu một bản sao để giữ công việc bên ngoài trình duyệt này.',
+  openedWithoutChanges:
+    'Đã mở mà không có các thay đổi mới nhất vì không tìm thấy bản sao khôi phục: {names}.',
   safariKeepsCopies: 'Safari giữ bản sao chưa lưu trong 7 ngày; hãy cài ứng dụng để giữ lâu hơn.',
   restoreTabsFailed: 'Không khôi phục được các thẻ đang mở: {error}',
   tabsNotReopened:

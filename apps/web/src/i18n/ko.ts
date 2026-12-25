@@ -328,6 +328,8 @@ export default {
   convertReasonTooLong: '변환하는 데 너무 오래 걸렸습니다',
   convertReasonNoVideo: '이 브라우저에서는 동영상을 내보낼 수 없습니다',
   storageUnavailable: '브라우저 저장소를 사용할 수 없습니다: {error}',
+  errorDiskFull:
+    '디스크가 가득 찼습니다. 공간을 확보한 후 다시 시도하거나, 열려 있는 문서를 ‘다른 이름으로 저장’으로 다른 위치에 저장하세요.',
   languageSaveFailed: '이 브라우저에서는 언어 선택을 저장할 수 없습니다.',
   recoveryAvailable: '“{name}”의 로컬 복구 사본이 있습니다.',
   recoveryAvailableMany: '이전 세션의 저장되지 않은 작업: 문서 {n}개.',
@@ -335,6 +337,7 @@ export default {
   discardRecovery: '버리기',
   restored:
     '로컬 복구에서 파일 {n}개를 복원했습니다. 이 브라우저 밖에도 작업을 보존하려면 사본을 저장하세요.',
+  openedWithoutChanges: '복구 사본을 찾지 못해 최신 변경 사항 없이 열었습니다: {names}.',
   safariKeepsCopies:
     'Safari는 저장하지 않은 사본을 7일간 보관합니다. 계속 보관하려면 앱을 설치하세요.',
   restoreTabsFailed: '열린 탭을 복원할 수 없습니다: {error}',

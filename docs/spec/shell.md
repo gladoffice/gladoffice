@@ -3094,7 +3094,9 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       (`folder-missing`, `errorFolderMissing`), never to be unreadable for its version. In the
       desktop app the native check tells it, and only of a path that was granted (`a granted file
 whose folder is gone says so`, `apps/desktop/native/core/src/grants.rs`; `a Save to a drive or
-folder that is gone says so`).
+folder that is gone says so`). A save to a disk without room says that the disk is
+      full (`disk-full`, `errorDiskFull`), never that browser storage is, which would send the user
+      to the wrong place (`a Save to a full disk says so, never that browser storage is full`).
     - A recovery copy carries the digest of the file its edits were made on (`OfficeFile.base`).
       A tab restored from it on any other file asks at its next Save. The digest is counted
       ahead, as the file opens (which a second pick needs anyway) and after each save, in a
@@ -3295,7 +3297,13 @@ its Save As under another name too`; until the app is reloaded). An import repor
       after an edit. The session is stored with each recovery copy, not a moment later: a
       never-saved tab has no file to compare its copy with, and the page may be going (`a linked
 tab typed in as the page goes comes back unsaved, so closing it asks`,
-      `save-model.test.ts`). A recovery copy may be in another format than the tab's own file (an
+      `save-model.test.ts`). It also says which tabs had edits (`edited`): one of them that comes
+      back without a recovery copy shows its file as it was before them, so the notice names it as
+      opened without its latest changes, never as restored, at each start until it is saved (`a
+tab whose recovery copy is gone is said to be without its changes, also after the next start`,
+      `disk-changes.test.ts`). A version opened from the history and a tab tried again count too.
+      A document in no file yet that nobody edited is its stored file and
+      counts as restored. A recovery copy may be in another format than the tab's own file (an
       `.xls` file's `.xlsx`): the editor opened
       that format, so a plain Save of such a tab names the own file's format to the editor,
       marked `ownFormat`, as nobody chose it (so does a Save of a tab that was not restored, once

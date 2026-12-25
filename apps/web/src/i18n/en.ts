@@ -419,6 +419,9 @@ export const en = {
   // the drive is unplugged, the share offline, or the folder was renamed; follows "Could not save …:"
   errorFolderMissing:
     'Its drive or folder cannot be found. Connect it and try again, or save an open document elsewhere with Save As.',
+  // the disk the document is saved to, not the browser's own storage; follows "Could not save …:"
+  errorDiskFull:
+    'The disk is full. Free up space and try again, or save an open document elsewhere with Save As.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -426,6 +429,9 @@ export const en = {
   discardRecovery: 'Discard',
   restored:
     'Files restored from local recovery: {n}. Save a copy to keep your work outside this browser.',
+  // {names}: file names, separated by commas; after "Files restored…" when there are both
+  openedWithoutChanges:
+    'Opened without the latest changes, because no recovery copy was found: {names}.',
   safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'Open tabs could not be restored: {error}',
   // {names}: file names, separated by commas; the browser's own question about reading a file

@@ -334,6 +334,8 @@ export default {
   convertReasonTooLong: 'Die Konvertierung hat zu lange gedauert',
   convertReasonNoVideo: 'Dieser Browser kann keine Videos exportieren',
   storageUnavailable: 'Der Browserspeicher ist nicht verfügbar: {error}',
+  errorDiskFull:
+    'Der Datenträger ist voll. Geben Sie Speicherplatz frei und versuchen Sie es erneut, oder speichern Sie ein geöffnetes Dokument mit „Speichern unter“ an einem anderen Ort.',
   languageSaveFailed: 'Dieser Browser erlaubt nicht, die Sprachauswahl zu speichern.',
   recoveryAvailable: 'Eine lokale Wiederherstellungskopie von „{name}“ ist verfügbar.',
   recoveryAvailableMany: 'Ungespeicherte Arbeit aus einer früheren Sitzung: {n} Dokumente.',
@@ -341,6 +343,8 @@ export default {
   discardRecovery: 'Verwerfen',
   restored:
     'Aus der lokalen Wiederherstellung wiederhergestellte Dateien: {n}. Speichern Sie eine Kopie, um Ihre Arbeit außerhalb dieses Browsers zu behalten.',
+  openedWithoutChanges:
+    'Ohne die neuesten Änderungen geöffnet, da keine Wiederherstellungskopie gefunden wurde: {names}.',
   safariKeepsCopies:
     'Safari behält ungespeicherte Kopien 7 Tage. Installieren Sie die App, um sie dauerhaft zu behalten.',
   restoreTabsFailed: 'Geöffnete Tabs konnten nicht wiederhergestellt werden: {error}',

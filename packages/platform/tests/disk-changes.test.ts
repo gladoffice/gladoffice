@@ -96,6 +96,18 @@ describe('a file changed on disk', () => {
     ).rejects.toMatchObject({ code: 'folder-missing' })
   })
 
+  it('a Save to a full disk says so, never that browser storage is full', async () => {
+    const opened = await open()
+    const full = async () => {
+      throw new DOMException('No space', 'QuotaExceededError')
+    }
+    handle.createWritable = async () => ({ write: async () => {}, close: full })
+    const save = () => platform.files.save(edited(opened, 'mine'), { base: opened.bytes })
+    await expect(save()).rejects.toMatchObject({ code: 'disk-full' })
+    handle.createWritable = full
+    await expect(save()).rejects.toMatchObject({ code: 'disk-full' })
+  })
+
   it('a large file is read no further than its first difference', async () => {
     ranges = true
     const piece = 'x'.repeat(4 << 20)

@@ -331,6 +331,8 @@ export default {
   convertReasonTooLong: 'Penukaran mengambil masa terlalu lama',
   convertReasonNoVideo: 'Pelayar ini tidak dapat mengeksport video',
   storageUnavailable: 'Storan pelayar tidak tersedia: {error}',
+  errorDiskFull:
+    'Cakera penuh. Kosongkan ruang dan cuba lagi, atau simpan dokumen yang dibuka di tempat lain dengan Simpan Sebagai.',
   languageSaveFailed: 'Pelayar ini tidak membenarkan pilihan bahasa disimpan.',
   recoveryAvailable: 'Salinan pemulihan setempat untuk “{name}” tersedia.',
   recoveryAvailableMany: 'Kerja yang belum disimpan daripada sesi terdahulu: {n} dokumen.',
@@ -338,6 +340,8 @@ export default {
   discardRecovery: 'Buang',
   restored:
     'Fail yang dipulihkan daripada pemulihan setempat: {n}. Simpan salinan untuk mengekalkan kerja anda di luar pelayar ini.',
+  openedWithoutChanges:
+    'Dibuka tanpa perubahan terkini kerana tiada salinan pemulihan ditemui: {names}.',
   safariKeepsCopies:
     'Safari menyimpan salinan yang belum disimpan selama 7 hari; pasang aplikasi untuk mengekalkannya.',
   restoreTabsFailed: 'Tab yang dibuka tidak dapat dipulihkan: {error}',
