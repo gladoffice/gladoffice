@@ -420,7 +420,12 @@ const loadedOnUse: [string, (frame: FrameLocator) => Promise<void>][] = [
     'dialog equation',
     async (frame) => {
       await railPanel(frame, 'Elements')
-      await frame.getByRole('button', { name: 'Equation', exact: true }).click()
+      const equation = frame.getByRole('button', { name: 'Equation', exact: true })
+      // the click itself scrolls the panel behind the dialog to a different place from run to run
+      await equation.evaluate((button) =>
+        button.scrollIntoView({ block: 'center', behavior: 'instant' }),
+      )
+      await equation.click()
       await expect(frame.getByRole('dialog', { name: 'Equation' })).toBeVisible()
     },
   ],
