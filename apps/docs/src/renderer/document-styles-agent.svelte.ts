@@ -5,6 +5,7 @@ import { untrack } from 'svelte'
 import { docStyleCss } from './doc-style-css'
 import { computeFormatState } from './components/ribbon-format-state'
 import { EDIT_QUEUE_MAX } from '@gladoffice/docs-core/ai/edit-queue'
+import { loadUntilThere } from '@gladoffice/docs-core/editor/load-until-there'
 import {
   addQueueAnchor,
   removeQueueAnchors,
@@ -91,11 +92,14 @@ export function createDocumentStylesAgent(
         return
       }
       let cancelled = false
-      import('./engine-on-use')
-        .then((engine) => engine.previewFontSettings(parsed, upserts, panels.defaultFonts))
+      loadUntilThere(
+        () => import('./engine-on-use'),
+        () => !cancelled,
+      )
+        .then((engine) => engine?.previewFontSettings(parsed, upserts, panels.defaultFonts))
         .then((r) => {
           // a document switch or a save re-parse while resolving: their open path already set fresh styles
-          if (cancelled || fileCtxRef.current.doc?.parsed !== parsed) return
+          if (!r || cancelled || fileCtxRef.current.doc?.parsed !== parsed) return
           setLiveStyles({ parsed, styles: r.styles })
           editor.storage.listNumbering.styles = r.styles
           setDocCss(docStyleCss({ ...parsed, styles: r.styles }))

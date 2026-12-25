@@ -13,6 +13,17 @@ import {
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
+const line = vi.hoisted(() => ({ lost: false }))
+vi.mock('@gladoffice/docs-core/editor/load-until-there', async (original) => {
+  const real = await original<typeof import('@gladoffice/docs-core/editor/load-until-there')>()
+  const loadUntilThere: typeof real.loadUntilThere = (load, wanted) =>
+    real.loadUntilThere(async () => {
+      if (line.lost) throw new TypeError('Failed to fetch dynamically imported module')
+      return load()
+    }, wanted)
+  return { loadUntilThere }
+})
+
 const CAPTION =
   '<w:r><w:t xml:space="preserve">Figure </w:t></w:r>' +
   '<w:fldSimple w:instr=" SEQ Figure \\* ARABIC "><w:r><w:t>1</w:t></w:r></w:fldSimple>' +
@@ -49,6 +60,35 @@ describe('chart caption rendering', () => {
     caption!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
     caption!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, button: 0 }))
     expect(caption!.getAttribute('contenteditable')).toBe('false')
+    editor.destroy()
+  })
+
+  it('a chart opened while the connection is gone gets its plot once it is back', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: CHART_PARAGRAPH_XML,
+        extraRels: CHART_RELS,
+        extraParts: [
+          {
+            path: 'word/charts/chart1.xml',
+            xml: CHART_PART_XML,
+            contentType: 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml',
+          },
+        ],
+      }),
+    )
+    line.lost = true
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(editor.view.dom.querySelector('.doc-protected-chart')).toBeTruthy()
+    expect(editor.view.dom.querySelector('.doc-chart-svg')).toBeNull()
+    line.lost = false
+    window.dispatchEvent(new Event('online'))
+    await vi.waitFor(() => expect(editor.view.dom.querySelector('.doc-chart-svg')).toBeTruthy())
     editor.destroy()
   })
 

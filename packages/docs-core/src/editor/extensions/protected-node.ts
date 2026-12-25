@@ -17,6 +17,7 @@ import type {
   TableModel,
   TextboxDisplay,
 } from '@gladoffice/docx-engine'
+import { loadUntilThere } from '../load-until-there'
 import type { ListItemRef } from '../numbering'
 import { wireChartEditing } from '../protected-render/chart-editing'
 import {
@@ -277,8 +278,12 @@ export const DocProtected = Node.create({
       // the plot's SVG drawing loads on first use (the Docs print parts' chunk), so a
       // document without charts opens without it
       const chartModel = currentNode.attrs.chartDisplay as ChartDisplay | null
+      let shown = true
       if (chartModel?.series.length)
-        void import('../protected-render/chart-svg').then((m) => m.drawChartSvg(dom, chartModel))
+        void loadUntilThere(
+          () => import('../protected-render/chart-svg'),
+          () => shown,
+        ).then((m) => m?.drawChartSvg(dom, chartModel))
       const cleanups = [
         wireProtectedInteractionMode(
           dom,
@@ -292,6 +297,7 @@ export const DocProtected = Node.create({
         formula?.cleanup,
         chart?.cleanup,
         textboxes?.cleanup,
+        () => (shown = false),
       ]
       return {
         dom,
