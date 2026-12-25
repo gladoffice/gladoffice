@@ -8,7 +8,7 @@ import { en, type ShellKey } from '../src/i18n/en'
 vi.mock('../src/i18n/runtime.svelte', () => ({
   t: (key: ShellKey, params?: Record<string, string>) => format(en[key], params),
 }))
-const { messageForError } = await import('../src/lib/error-message')
+const { messageForError, messageForSaveError } = await import('../src/lib/error-message')
 
 const failure = (code: PlatformErrorCode, params?: Record<string, string>) =>
   new PlatformError('An English platform message', code, 'Save file', { params })
@@ -34,6 +34,24 @@ describe('platform errors are shown in the shell language', () => {
     expect(messageForError(failure('wrong-extension', { extension: 'docx' }))).toBe(
       format(en.errorWrongExtension, { extension: 'docx' }),
     )
+  })
+
+  it.each([
+    'Failed to fetch dynamically imported module: https://gladoffice.com/assets/save-a.js',
+    'error loading dynamically imported module: https://gladoffice.com/assets/save-a.js',
+    'Importing a module script failed.',
+    'Failed to fetch',
+    'NetworkError when attempting to fetch resource.',
+    'Load failed',
+  ])('a save that lost the connection asks to check it, never: %s', (message) => {
+    expect(messageForSaveError(new TypeError(message))).toBe(en.installDownloadFailed)
+  })
+
+  it('a save refused for another reason keeps its own words', () => {
+    expect(messageForSaveError(new Error('Undo the change and save again.'))).toBe(
+      'Undo the change and save again.',
+    )
+    expect(messageForSaveError(failure('disk-full'))).toBe(en.errorDiskFull)
   })
 
   it("shows a failed read or write by the browser's own detail", () => {

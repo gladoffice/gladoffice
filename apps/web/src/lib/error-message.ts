@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { PlatformError, type PlatformErrorCode } from '@gladoffice/platform'
+import { isStaleChunkError } from '@gladoffice/platform/stale-chunk'
 import { messageForError as ownMessage } from '../file-kind'
 import type { ShellKey } from '../i18n/en'
 import { t } from '../i18n/runtime.svelte'
@@ -36,3 +37,15 @@ export function messageForError(error: unknown): string {
   }
   return ownMessage(error)
 }
+
+/** Chromium's, Firefox's and Safari's words for a request that found no connection */
+const NO_CONNECTION = /^(?:Failed to fetch|NetworkError when attempting|Load failed)/
+
+/**
+ * Why a save or a recovery copy failed. A save asks the network only for the app's own files,
+ * so a lost connection is said in the UI language, not in the browser's words.
+ */
+export const messageForSaveError = (error: unknown): string =>
+  isStaleChunkError(error) || NO_CONNECTION.test(ownMessage(error))
+    ? t('installDownloadFailed')
+    : messageForError(error)

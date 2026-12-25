@@ -1601,14 +1601,17 @@ it('a slow copy is followed by a pause of three times its own time, at most 20 s
   onPageClock(async ({ step }) => {
     const { state, edit } = await slowCopyTab(4000)
     edit('v1')
-    await step(8000)
+    await step(6000)
     expect(state.began).toHaveLength(1)
+    // while the copy is made
     edit('v2')
-    await step(9500)
+    await step(11_500)
     expect(state.began).toHaveLength(1)
     await step(17_000)
     expect(state.began).toHaveLength(2)
     expect(state.began[1]! - state.began[0]!).toBeGreaterThanOrEqual(16_000)
+    // when the pause ends, not at the next 15 s round
+    expect(state.began[1]! - state.began[0]!).toBeLessThanOrEqual(17_500)
     expect(text(await platform.autosave.get('report'))).toBe('v2')
   }))
 

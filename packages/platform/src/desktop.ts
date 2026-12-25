@@ -325,7 +325,7 @@ function documentHandle(uri: string, name: string, created = false): DocumentHan
         async write(bytes) {
           pending = bytes
         },
-        close: () => invoke<void>('write_document', { uri }, pending),
+        close: () => fileCommand<void>('write_document', { uri }, pending),
       }
     },
   }

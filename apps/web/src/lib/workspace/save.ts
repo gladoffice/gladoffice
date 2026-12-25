@@ -49,7 +49,7 @@ import { firstSaveStem } from '@gladoffice/platform/file-stem'
 import { fileNameFor } from '../../doc-name'
 import { scheduleIdle, whenInputRests } from '../../idle'
 import { isViewer, tileKind } from '../../file-kind'
-import { messageForError } from '../error-message'
+import { messageForError, messageForSaveError } from '../error-message'
 import { isInputError } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { notify } from '../notices.svelte'
@@ -375,7 +375,7 @@ async function persistRecovery(tab: Tab): Promise<void> {
     tab.touched ||= touched
     // an editor that cannot capture now (busy, or edits still landing) is asked again later
     if (error instanceof BackgroundCaptureDeferred || isPlatformCancellation(error)) return
-    const message = messageForError(error)
+    const message = messageForSaveError(error)
     if (message !== tab.lastAutosaveError)
       notify(() => t('recoveryFailed', { name: tab.title, error: message }), true)
     tab.lastAutosaveError = message
@@ -385,6 +385,9 @@ async function persistRecovery(tab: Tab): Promise<void> {
     // nobody waits for a hidden page, which may be gone at any moment
     const rests = took > SLOW_COPY_MS && !(stored && document.hidden)
     tab.copyRestsUntil = rests ? now + Math.min(COPY_REST_MAX_MS, 3 * took) : 0
+    // an edit made meanwhile only joined this copy, which does not hold it
+    const again = () => autosaveWhenIdle(tab, () => unsavedEdit(tab))
+    if (stored && unsavedEdit(tab)) setTimeout(again, tab.copyRestsUntil - now + 1)
   }
 }
 
@@ -895,7 +898,7 @@ export async function saveTab(
     options.onError?.(error)
     if (!isPlatformCancellation(error))
       notify(
-        () => t('saveFailed', { name: tab.title, error: messageForError(error) }),
+        () => t('saveFailed', { name: tab.title, error: messageForSaveError(error) }),
         error,
         // the file stays as it was; a copy elsewhere may still be written (spreadsheet.md,
         // A refused workbook is never saved in place)

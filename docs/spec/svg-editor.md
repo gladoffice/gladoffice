@@ -2067,7 +2067,8 @@ and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   are document content and are the same in both themes.
 - **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
   editor's own entries) above the editor, exactly as in Image and Code & Text
-  (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
+  (shell.md, Shared editor File menu). Save is on from the start in a tab that opens with
+  unsaved work (`a drawing restored with unsaved edits can be saved before the next edit`). The editor draws no title bar, File menu, theme
   switch or language picker of its own. Its menu buttons, menus and tool buttons are the
   reference for the SVG family (shell.md, Editor families) and are drawn by the shared
   pieces in `packages/ui` (`menu-bar.css`, `MenuBar.svelte`); its look is unchanged.

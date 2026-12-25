@@ -116,6 +116,7 @@ export async function mountEditor(
     enterMode(editor, 'design')
   }
   editor.document.edits = documentEdits(context)
+  editor.document.openedUnsaved = !!context.unsaved
 
   const app = mount(App, {
     target: container,
@@ -174,6 +175,7 @@ export async function mountEditor(
       if (captured && sameBytes(captured.bytes, file.bytes))
         editor.document.markSaved(captured.revision)
       captured = null
+      editor.document.openedUnsaved = false
     },
     // the tab's own history, as Quick access and the shortcuts step it
     undo() {

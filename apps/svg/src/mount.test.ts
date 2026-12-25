@@ -506,6 +506,23 @@ describe('SVG editor', () => {
     tab.handle.dispose()
   })
 
+  it('a drawing restored with unsaved edits can be saved before the next edit', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const ctx = { ...context(svgFile(SOURCE)), unsaved: true }
+    const handle = await mountEditor(host, ctx)
+    flushSync()
+    const save = host.querySelector<HTMLButtonElement>('.gladoffice-quick-access button')!
+    expect(save.disabled).toBe(false)
+    // the copy is the document: it is saved byte for byte
+    const file = (await handle.save())!
+    expect(file.bytes).toBe(ctx.file!.bytes)
+    handle.saved!(file)
+    flushSync()
+    expect(save.disabled).toBe(true)
+    handle.dispose()
+    host.remove()
+  })
+
   it('follows language and theme live', async () => {
     const tab = await open(svgFile(SOURCE))
     const root = tab.host.querySelector<HTMLElement>('.gladoffice-svg')!
