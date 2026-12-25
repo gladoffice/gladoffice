@@ -188,6 +188,8 @@ export default {
     'Dopo che hai autorizzato uno strumento di questo tipo, legge senza chiedertelo di nuovo. Questo include due elenchi. Le schede aperte in GladOffice: il nome e il tipo di ciascuna, se ha modifiche non salvate, i formati in cui si può salvare e che cosa sta riproducendo. I file recenti: il nome, il tipo, la dimensione e la data dell’ultima modifica di ciascuno, se lo hai contrassegnato con una stella e se è aperto. Gli elenchi non contengono nulla di ciò che si trova nei file.',
   extensionOpenCheck:
     'Un programma sul tuo computer che indica un file con il percorso completo può sapere, senza chiedertelo, se quel file è aperto in GladOffice e ha modifiche non salvate. In questo modo non sovrascrive il tuo lavoro.',
+  extensionLimitedUse:
+    'L’uso delle informazioni da parte di GladOffice Bridge è conforme alle norme sui dati utente del Chrome Web Store, compresi i requisiti di uso limitato (Limited Use).',
   desktopHeading: 'App desktop e mobili, riga di comando',
   desktopText:
     'Le app desktop e per dispositivi mobili e lo strumento da riga di comando non raccolgono alcun dato. Nelle app, l’AI funziona come descritto sopra, ma le richieste partono dall’app invece che dal browser e le chiavi che scegli di memorizzare vengono conservate nell’archivio sicuro del sistema. Circa una volta al giorno, l’app desktop cerca una nuova versione su GitHub, dove pubblica ogni versione, e come unico dato identificativo invia il numero di versione. In Aggiornamenti e archiviazione puoi scegliere di ricevere prima un avviso o di non eseguire alcun controllo. Lo strumento da riga di comando non effettua richieste di rete di propria iniziativa.',

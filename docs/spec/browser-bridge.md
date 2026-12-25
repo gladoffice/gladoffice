@@ -539,7 +539,8 @@ messages.json`, English the source and default): Chrome's folder names for the 2
 - **Store checklist** (Chrome Web Store, Edge Add-ons, Firefox AMO): single purpose
   ("lets AI tools on this computer work in GladOffice tabs"); `nativeMessaging` and
   `storage` justifications; no remote code; the data forms declare website content, which
-  goes only to the local connector; privacy policy URL `https://gladoffice.com/privacy` with an
+  goes only to the local connector; the privacy page states the Limited Use requirements (`extensionLimitedUse`), which Google
+  asks for; privacy policy URL `https://gladoffice.com/privacy` with an
   extension section (P7);
   icons 16/32/48/128 and screenshots; AMO also gets the source and build instructions
   for the bundled code.
