@@ -240,6 +240,14 @@ describe('one small edit of a shape changes only that in the file', () => {
     expect(slide).toContain(LIST)
   })
 
+  it('text typed and taken back in a box that shrinks it leaves the scale it had', async () => {
+    // the editor measures the scale anew with its own fonts
+    const slide = await saved(TITLE, (el) =>
+      Object.assign(el, { fontScale: 0.8, lnSpcReduction: 0.2 }),
+    )
+    expect(slide).toContain(TITLE)
+  })
+
   it("a new outline width keeps the outline's theme colour", async () => {
     const slide = await saved(shape(), (el) => Object.assign(el, { strokeWidth: 4 }))
     expect(slide).toContain(shape().replace('w="19050"', 'w="25400"'))

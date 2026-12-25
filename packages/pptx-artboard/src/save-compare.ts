@@ -9,7 +9,7 @@ export const fitsText = (el: Partial<CanvasElement>) =>
 /** what the canvas measures or draws, and stores in the element, when the element is shown, and
  * the list of what was styled by hand, which a .pptx does not hold */
 const unsaved = (el: object, key: string) =>
-  ['naturalAspect', 'custom'].includes(key) ||
+  ['naturalAspect', 'custom', 'fontScale', 'lnSpcReduction'].includes(key) ||
   (key === 'height' && fitsText(el)) ||
   ((key === 'poster' || key === 'posterOf') && 'posterOf' in el)
 

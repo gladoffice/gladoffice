@@ -741,7 +741,8 @@ its picture`, `locking an object does not write it again`.
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
   Showing a slide is no edit either: the comparison (`canonical`) leaves out what the canvas
   measures and stores in an element (a picture's natural aspect, the height of a text box that
-  fits its text, a 3D model's drawn poster), wherever the element is: on a slide, in a group,
+  fits its text, the scale of one that shrinks it (`text typed and taken back in a box that shrinks
+it leaves the scale it had`), a 3D model's drawn poster), wherever the element is: on a slide, in a group,
   among the layout's graphics, on a master, in a copied slide. A glued connector that only
   followed such a height is as it was (`unrouted`). Typing that makes a box grow is an edit: the
   box's frame takes the new height in place. Acceptance (`tests/save-looked.test.ts`): `showing a
