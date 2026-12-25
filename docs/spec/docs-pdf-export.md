@@ -91,7 +91,9 @@ export waits or renders hides it until the export ends (Progress above).
   boxes, page-break bands, header and footer guide lines, resize handles and anchor
   markers, and the display equation's Edit button) is hidden in the copy too;
   the sheet's on-screen page number is removed. The copy then waits for the font faces
-  that are loading in the editor's document (each face's own `loaded`, at most 10 s),
+  that are loading in the editor's document (each face's own `loaded`, at most 10 s, and
+  once per export for a face that does not come: `the PDF copies wait once for a face that
+never settles`),
   never for `document.fonts.ready`: WebKit keeps that font set "loading" with no face
   loading, which held one page 30 s to several minutes (`the PDF copy waits only for
 faces that are loading`, `the PDF copy stops waiting for a face that never settles`).
