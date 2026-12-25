@@ -50,6 +50,7 @@ function harness(visuals: WorkbookVisualObject[]) {
     getRowHeight: () => 20,
     getRange: () => ({}),
     getSheet: () => ({ getConfig: () => ({}) }),
+    getSkeleton: () => undefined,
     addFloatDomToRange: () => ({ dispose() {} }),
   }
   const runtime = {

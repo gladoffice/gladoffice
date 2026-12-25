@@ -173,6 +173,23 @@ it('a picture that sizes with the cells is smaller by hidden lines, on the scree
   expect(stated.size()).toEqual([200, 80])
 })
 
+it('a turned shape stays where it is when lines under it are hidden', async () => {
+  const { editAs: _, ...sizes } = over
+  const f = await open({ ...sizes, fromRow: 8, toRow: 12 })
+  const [frameWidth, frameHeight] = [200 * EMU_PER_PIXEL, 80 * EMU_PER_PIXEL]
+  Object.assign(f.visual, { kind: 'shape', rotation: 90, frameWidth, frameHeight })
+  const place = () => {
+    f.install()
+    const { fromRow, fromColumn, marginX, marginY } = installedVisualFrames('data')[0]!
+    return [fromRow, marginY, fromColumn, marginX].map(Math.round)
+  }
+  const was = place()
+  expect(was).toEqual([5, 0, 1, 60])
+  f.sheet.hideRows(9, 2)
+  f.sheet.hideColumns(2, 1)
+  expect(place()).toEqual(was)
+})
+
 it('a picture set neither to move nor to size stays where it is on the sheet', async () => {
   const f = await open({ ...over, fromRowOffset: 5 * EMU_PER_PIXEL, editAs: 'absolute' })
   /** Its corner in px from that of the sheet. */

@@ -9,6 +9,7 @@ import type { ChartEditData, ChartVectorRead } from '../panel-models'
 import { shapeRunFontSize } from '../shape-text-scale'
 import type { ShapeParagraph } from '../shape-text-bullets'
 import {
+  type InstalledVisual,
   type InstalledVisualFrame,
   setInstalledVisualFrames,
   EMU_PER_PIXEL,
@@ -172,14 +173,17 @@ export function installWorkbookVisuals(
     to: number,
     column: number,
   ) => boolean = () => true,
-): Disposable[] {
-  const workbook = runtime.univerAPI.getActiveWorkbook()
-  if (!workbook) return []
-  const disposables: Disposable[] = []
+  before: InstalledVisual[] = [],
+): InstalledVisual[] {
+  const takeOut = () => before.splice(0).forEach((installed) => installed.dispose())
+  const installed: InstalledVisual[] = []
   const frames: InstalledVisualFrame[] = []
   setInstalledVisualFrames(sheetId, frames)
-  const worksheet = workbook.getSheetBySheetId(sheetId)
-  if (!worksheet) return []
+  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)
+  if (!worksheet) {
+    takeOut()
+    return []
+  }
   const shown = shownLines(worksheet)
   for (const visual of file.visuals.filter((candidate) => candidate.sheetId === sheetId)) {
     const componentKey = `xlsx-${file.sessionId}-${visual.id}`
@@ -251,15 +255,18 @@ export function installWorkbookVisuals(
         Math.abs(extWidth * Math.cos(radians)) + Math.abs(extHeight * Math.sin(radians))
       const aabbHeight =
         Math.abs(extWidth * Math.sin(radians)) + Math.abs(extHeight * Math.cos(radians))
+      // it keeps its size over hidden lines, so they count for its centre too
+      const all = { row: () => true, column: () => true }
+      const whole = anchorMarkers(worksheet, visual.anchor, all)
       const fromX = walkMarker(
         { index: fromColumn, offset: marginX },
-        (width - aabbWidth) / 2,
+        (markerSpan(whole.fromX, whole.toX, whole.columnWidth) - aabbWidth) / 2,
         columnWidth,
         maxColumns - 1,
       )
       const fromY = walkMarker(
         { index: fromRow, offset: marginY },
-        (height - aabbHeight) / 2,
+        (markerSpan(whole.fromY, whole.toY, whole.rowHeight) - aabbHeight) / 2,
         rowHeight,
         maxRows - 1,
       )
@@ -315,6 +322,24 @@ export function installWorkbookVisuals(
         })
       : {}
     const frame = framed ? { width: frameWidth, height: frameHeight } : undefined
+    // Univer keeps a float at its first place in the sheet when the lines before it change
+    const grid = worksheet.getSkeleton()
+    const place = JSON.stringify([
+      componentKey,
+      layout,
+      grid?.rowStartY(fromRow),
+      grid?.rowStartY(toRow + 1),
+      grid?.colStartX(fromColumn),
+      grid?.colStartX(toColumn + 1),
+      // a mirrored sheet counts from its other edge
+      rtl && grid?.colStartX(maxColumns),
+    ])
+    if (before[0]?.place === place) {
+      installed.push(before.shift()!)
+      continue
+    }
+    // with all behind it, as the order they are put in is the order they lie in
+    takeOut()
     const component =
       shapeEditing && editable
         ? () => (
@@ -340,7 +365,7 @@ export function installWorkbookVisuals(
               />
             </div>
           )
-    disposables.push(runtime.univerAPI.registerComponent(componentKey, component))
+    const registered = runtime.univerAPI.registerComponent(componentKey, component)
     const floating = worksheet.addFloatDomToRange(
       range,
       {
@@ -351,9 +376,16 @@ export function installWorkbookVisuals(
       layout,
       `${file.sessionId}-${visual.id}`,
     )
-    if (floating) disposables.push(floating)
+    installed.push({
+      place: floating ? place : undefined,
+      dispose() {
+        registered.dispose()
+        floating?.dispose()
+      },
+    })
   }
-  return disposables
+  takeOut()
+  return installed
 }
 
 export interface SparklineGroupState {

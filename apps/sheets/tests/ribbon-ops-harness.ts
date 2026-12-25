@@ -28,6 +28,7 @@ import type { SheetsAgentOptions } from '../src/renderer/ai/shared-agent'
 import {
   applyChartEdit,
   applyShapeEdit,
+  followCalculation,
   queueChartDataSync,
   type VisualSyncContext,
 } from '../src/renderer/visual-edit-sync'
@@ -92,7 +93,7 @@ export function ribbonOpsFixture(
   // charts and shapes as in the App, which also draws them
   const visuals: VisualSyncContext = {
     ...f.refs,
-    chartSyncRef: { current: { timer: null, dirty: new Map(), pending: new Map() } },
+    chartSyncRef: { current: { timer: null, dirty: new Map() } },
     setMessage: (message) => messages.push(message),
     setPendingEdits,
     refreshLazyVisuals() {},
@@ -119,6 +120,7 @@ export function ribbonOpsFixture(
     installFormatRules(f.runtime)
   const listeners = [
     installLineMoves(f.runtime),
+    followCalculation(f.runtime, () => visuals),
     installJournalListener({
       runtime: f.runtime,
       editingCellRef: { current: false },
