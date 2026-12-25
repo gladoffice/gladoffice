@@ -56,6 +56,16 @@ it('a carriage return in a formula that is written out stays a reference', () =>
   expect(written).toContain('B2&amp;"x&#13;"')
 })
 
+it('the rows a filter hid are shown when its header row is deleted', () => {
+  const xml =
+    '<worksheet><sheetData><row r="1"><c r="A1"/></row><row r="2" hidden="1"><c r="A2"/></row>' +
+    '<row r="3"><c r="A3"/></row></sheetData><autoFilter ref="A1:A3"><filterColumn colId="0">' +
+    '<filters><filter val="x"/></filters></filterColumn></autoFilter></worksheet>'
+  const saved = applyStructuralOps(xml, [{ kind: 'remove-rows', index: 0, count: 1 }], 'Data')
+  expect(saved).toContain('<c r="A1"/>')
+  expect(saved).not.toContain('hidden')
+})
+
 it('an outline level set in one pass with a row height is counted for the sheet', () => {
   const xml =
     '<worksheet><sheetFormatPr defaultRowHeight="15"/><sheetData><row r="1"/></sheetData></worksheet>'
