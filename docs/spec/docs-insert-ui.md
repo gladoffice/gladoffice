@@ -62,7 +62,9 @@ assistant (`editor/place.ts`):
   text before the caret. The pages, print and PDF show a new section at once, and drop it when
   its break is deleted: each block is in the section of its place in the text
   (`the pages have the sections of the text, whatever moved`; E2E `the pages show a new section
-at once and drop it when its break is deleted`).
+at once and drop it when its break is deleted`). Backspace at the start of the text after a break
+  deletes the break alone, in one press, and Undo brings the section back with its page setup
+  (`Backspace at the start of the text after a break deletes the break alone, and Undo brings it back`).
 - The list of sections is read from the text (`editor/sections-in-text.ts`), and it is the saved
   file's list: a section ends at its break, wherever the break was moved. A second copy of a break
   that is a paragraph of its own is a new break; a copied paragraph with text leaves its break
