@@ -3624,10 +3624,10 @@ saves its drawing and undoes`;
   criterion `"="` is met only by a cell without a content, `""` by both. An exact `VLOOKUP` or
   `HLOOKUP` of an empty cell looks for 0, and finds neither an empty cell nor a `""`; an empty cell
   as the result of one is 0. The headless engine agrees (`vendor/ironcalc_base`,
-  `test_gladoffice_functions.rs`), and counts a text or logical value written into `SUM` as a constant,
-  a comparison or a join (`SUM("3",5)` is 8). Left: the headless `SUM` skips one that a function
-  gives (`SUM(LEFT("3",1),5)` is 5, in the grid 8), its `MAX` and `PRODUCT` skip every one, and the
-  grid's `SUM` skips a comparison (`SUM(B2>5,5)`).
+  `test_gladoffice_functions.rs`), and counts a text or logical value written into `SUM`, `PRODUCT`,
+  `MIN` or `MAX` as a constant, a comparison or a join, or given by a function (`SUM("3",5)` and
+  `SUM(LEFT("3",1),5)` are 8). Left: it skips one given by `IF`, `IFERROR`, `INDEX` and the others that
+  can give a cell, and the grid's `SUM` skips a comparison (`SUM(B2>5,5)`).
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured

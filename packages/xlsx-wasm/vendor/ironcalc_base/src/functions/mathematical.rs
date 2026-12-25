@@ -5,6 +5,7 @@ use crate::constants::{EXCEL_PRECISION, LAST_COLUMN, LAST_ROW};
 use crate::expressions::parser::ArrayNode;
 use crate::expressions::types::CellReferenceIndex;
 use crate::functions::math_util::{from_roman, to_roman_with_form};
+use crate::functions::Function;
 use crate::number_format::{to_excel_precision, to_precision};
 use crate::single_number_fn;
 use crate::{
@@ -50,10 +51,46 @@ pub fn random() -> f64 {
 }
 
 impl<'a> Model<'a> {
+    /// GladOffice: an argument of SUM, PRODUCT, MIN or MAX. A text or logical value written in the
+    /// formula, or given by a function that returns no reference, counts as a number; one in a cell
+    /// does not.
+    fn evaluate_summand(&mut self, arg: &Node, cell: CellReferenceIndex) -> CalcResult {
+        let value = self.evaluate_node_in_context(arg, cell);
+        let counts = match arg {
+            Node::StringKind(_)
+            | Node::BooleanKind(_)
+            | Node::OpConcatenateKind { .. }
+            | Node::CompareKind { .. } => true,
+            Node::FunctionKind { kind, .. } => !matches!(
+                kind,
+                Function::If
+                    | Function::Ifs
+                    | Function::Iferror
+                    | Function::Ifna
+                    | Function::Switch
+                    | Function::Choose
+                    | Function::Index
+                    | Function::Indirect
+                    | Function::Offset
+                    | Function::Lookup
+                    | Function::Xlookup
+                    | Function::Let
+            ),
+            _ => false,
+        };
+        if !counts || !matches!(value, CalcResult::String(_) | CalcResult::Boolean(_)) {
+            return value;
+        }
+        match self.cast_to_number(value, cell) {
+            Ok(number) => CalcResult::Number(number),
+            Err(error) => error,
+        }
+    }
+
     pub(crate) fn fn_min(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         let mut result = f64::NAN;
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.evaluate_summand(arg, cell) {
                 CalcResult::Number(value) => result = value.min(result),
                 CalcResult::Range { left, right } => {
                     if left.sheet != right.sheet {
@@ -96,7 +133,7 @@ impl<'a> Model<'a> {
     pub(crate) fn fn_max(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         let mut result = f64::NAN;
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.evaluate_summand(arg, cell) {
                 CalcResult::Number(value) => result = value.max(result),
                 CalcResult::Range { left, right } => {
                     if left.sheet != right.sheet {
@@ -548,23 +585,7 @@ impl<'a> Model<'a> {
 
         let mut result = 0.0;
         for arg in args {
-            let value = self.evaluate_node_in_context(arg, cell);
-            // GladOffice: a text or logical value written in the formula counts, one in a cell does not
-            let is_written = matches!(
-                arg,
-                Node::StringKind(_)
-                    | Node::BooleanKind(_)
-                    | Node::OpConcatenateKind { .. }
-                    | Node::CompareKind { .. }
-            );
-            if is_written && matches!(value, CalcResult::String(_) | CalcResult::Boolean(_)) {
-                match self.cast_to_number(value, cell) {
-                    Ok(number) => result += number,
-                    Err(error) => return error,
-                }
-                continue;
-            }
-            match value {
+            match self.evaluate_summand(arg, cell) {
                 CalcResult::Number(value) => result += value,
                 CalcResult::Range { left, right } => {
                     if left.sheet != right.sheet {
@@ -755,7 +776,7 @@ impl<'a> Model<'a> {
         let mut result = 1.0;
         let mut seen_value = false;
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.evaluate_summand(arg, cell) {
                 CalcResult::Number(value) => {
                     seen_value = true;
                     result *= value;
