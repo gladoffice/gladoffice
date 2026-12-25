@@ -114,7 +114,7 @@ export function importPages(
   if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
   labelCopies(insertIndex);
   doc.invalidatePageInfo();
-  if (src !== doc) mendLinks(doc, src, list, insertIndex);
+  mendLinks(doc, src, list, insertIndex);
   return list.length;
 }
 

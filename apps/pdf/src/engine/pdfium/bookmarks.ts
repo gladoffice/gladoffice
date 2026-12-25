@@ -27,16 +27,26 @@ const PDFACTION_LAUNCH = 4;
 type Target = Pick<Bookmark, 'pageIndex' | 'y' | 'uri' | 'file'>;
 
 /** The page and, when the destination sets one, the vertical position, so a rewrite keeps it. */
-export function readDest(doc: PdfDocument, dest: number): Target {
+export function readPlace(
+  doc: PdfDocument,
+  dest: number,
+): { pageIndex: number; x?: number; y?: number } {
   const m = doc.m;
   const pageIndex = m.FPDFDest_GetDestPageIndex(doc.handle, dest);
   // hasX, hasY, hasZoom (FPDF_BOOL), then x, y, zoom (float)
-  const y = withAlloc(m, 24, (ptr) =>
-    m.FPDFDest_GetLocationInPage(dest, ptr, ptr + 4, ptr + 8, ptr + 12, ptr + 16, ptr + 20) &&
-    readI32(m, ptr + 4)
-      ? Math.round(readF32(m, ptr + 16) * 100) / 100
-      : undefined,
-  );
+  return withAlloc(m, 24, (ptr) => {
+    const [x, y, zoom] = [ptr + 12, ptr + 16, ptr + 20];
+    const known = m.FPDFDest_GetLocationInPage(dest, ptr, ptr + 4, ptr + 8, x, y, zoom);
+    const at = (k: number) =>
+      known && readI32(m, ptr + k * 4)
+        ? Math.round(readF32(m, ptr + 12 + k * 4) * 100) / 100
+        : undefined;
+    return { pageIndex, x: at(0), y: at(1) };
+  });
+}
+
+export function readDest(doc: PdfDocument, dest: number): Target {
+  const { pageIndex, y } = readPlace(doc, dest);
   return y === undefined ? { pageIndex } : { pageIndex, y };
 }
 

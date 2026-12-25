@@ -9,6 +9,7 @@ import {
   clearCropBox,
   cropPages,
   deletePages,
+  duplicatePages,
   extractPageRanges,
   extractPages,
   getPageBoxes,
@@ -216,6 +217,40 @@ describe('page operations', () => {
     await importFilePages(other, book, 1);
     expect(await targets(other.save())).toEqual([[], [3, 3, 3, 2, site], [], [1]]);
     other.dispose();
+  });
+
+  it('the copy of a contents page keeps its links, to pages copied with it and to others', async () => {
+    const page = '/Type /Page /Parent 2 0 R /MediaBox [0 0 300 500]';
+    const link = (target: string) =>
+      `<< /Type /Annot /Subtype /Link /Rect [10 10 50 50] /Border [0 0 0] ${target} >>`;
+    const links = [
+      link('/Dest [4 0 R /XYZ null 400 null]'),
+      link('/Dest [5 0 R /XYZ null 300 null]'),
+      link('/A << /S /GoTo /D [5 0 R /Fit] >>'),
+      link('/Dest /place'),
+      link('/Dest [99 0 R /Fit]'),
+    ];
+    const doc = await PdfDocument.open(
+      buildClassicPdf(
+        [
+          { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /Dests << /place [5 0 R /Fit] >> >>' },
+          { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>' },
+          { num: 3, body: `<< ${page} /Annots [${links.join(' ')}] >>` },
+          { num: 4, body: `<< ${page} >>` },
+          { num: 5, body: `<< ${page} >>` },
+        ],
+        1,
+      ),
+    );
+    await duplicatePages(doc, [0, 1]);
+    const targets = (of: PdfDocument, i: number) =>
+      readLinks(of, i).map(({ pageIndex }) => (pageIndex! >= 0 ? pageIndex : undefined));
+    const saved = await PdfDocument.open(doc.save());
+    for (const of of [doc, saved]) {
+      expect(targets(of, 0)).toEqual([1, 4, 4, 4, undefined]);
+      expect(targets(of, 2)).toEqual([3, 4, 4, 4, undefined]);
+      of.dispose();
+    }
   });
 
   it('crops pages', async () => {
