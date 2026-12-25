@@ -65,13 +65,14 @@ function settleWithin(
   })
 }
 
-/** the marks of ranges (a bookmark, a move) that a file has between two paragraphs */
+/** the marks of ranges (a bookmark, a move) that a file has between two paragraphs; not those of
+ * deleted custom XML, which would come to stand round live text */
 function rangeEndsAt($pos: ResolvedPos): PmNode[] {
   const { parent } = $pos
   const marks: PmNode[] = []
   for (let at = $pos.index(); at < parent.childCount; at++) {
     const { invisibleMarker, label } = parent.child(at).attrs
-    if (!invisibleMarker || !/(?:Start|End|Err)$/.test(label)) break
+    if (!invisibleMarker || !/^w:(?!customXml).*(?:Start|End|Err)$/.test(label)) break
     marks.push(parent.child(at))
   }
   return marks

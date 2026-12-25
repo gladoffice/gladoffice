@@ -423,6 +423,12 @@ it('a deleted mark joins its paragraph with the next past the end of a bookmark 
   expect(xml).toMatch(/bookmarkStart w:id="5".*Two.*Three.*bookmarkEnd w:id="5"/s)
 })
 
+it('a joined paragraph never comes to stand in a range of deleted custom XML', async () => {
+  const mark = (end: string) => `<w:customXmlDelRange${end} ${by('Bob', 5)}/>`
+  const body = p('Three', '', del('Bob')) + mark('Start') + mark('End') + p('Four') + TAIL
+  expect(await act(body, acceptAllRevisions)).toMatch(/RangeStart[^>]*><w:customXmlDelRangeEnd/)
+})
+
 it('Enter before a bookmarked paragraph keeps the bookmark in the saved file', async () => {
   const named = `<w:bookmarkStart w:id="5" w:name="here"/>${run('Two')}<w:bookmarkEnd w:id="5"/>`
   const cell = table(row(`${p('One')}<w:p>${named}</w:p>`))

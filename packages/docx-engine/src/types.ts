@@ -2566,6 +2566,7 @@ export interface Block {
       type?: 'docParagraph' | 'docHeading' | 'docListItem'
       styleId?: string
       level?: number
+      outlineOnly?: boolean
       kind?: 'bullet' | 'ordered'
       numId?: string
       ilvl?: number
